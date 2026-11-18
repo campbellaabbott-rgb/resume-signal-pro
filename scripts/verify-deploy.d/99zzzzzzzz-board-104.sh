@@ -12,24 +12,37 @@
 #
 # THE CLOCK. EVERY line is INFO until job-board's preflight answers
 # job-board.2026-09-09.104 or later, and before that nothing past that one
-# preflight is read. Once .104 answers, the code lines (BUILD, AS1, AS2, AS3,
-# PV1, R1's manifest half, DK, RB1, ROOM) are judged at once; every other line
-# waits for a slice of this build (status.sliceStats.build is the serving
+# preflight is read. Once .104 answers, the code lines (BUILD, MAN, AS1, AS2,
+# AS3, PV1, R1's manifest half, DK, RB1, ROOM) are judged at once; every other
+# line waits for a slice of this build (status.sliceStats.build is the serving
 # build) and runs from its buildSince. "A lap" is a wrap that began after
 # buildSince (lastWrapAt - lastWrapMin), recorded in VD104_STATE across runs;
 # "after the first pass end" is a pass end of this build that has finished.
 #
 # THE MANIFEST. src/test/fixtures/board-104-manifest.json (VD104_MANIFEST), the
-# one .104 list the 104-catalogue lane carries (spec 4.0 M-104, 4.2). This
-# section reads: entries[] (or items[], or a top-level array), each with key
-# ("vendor:token"; a spaced Ashby token is allowed), item (C1..C9, A1..A3, B1),
-# action (repoint, append, re-admit, retire, prune, label, name), name,
-# from (a repoint's old key), inWindow (the freeze read's in-window count), at,
-# evidence or provenance, agency (true on C3, and on C9 when labelled), robots
-# ({host, status, allowed}); and searchedRoles[] ({q, before}, the pre-deploy
-# countOnly readings). A checkout without it prints INFO on every line that
-# needs it (RP4, HA1, N1, SM1, ID1, PV1, SR1, FD1, G2, B1's bound) and reads
-# no manifest key: the lane has not merged yet.
+# one .104 list the 104-catalogue lane carries (spec 4.0 M-104, 4.2). Two
+# shapes are read, both M-104's:
+#   - entries[] (or a top-level array; items[] when no grouped list is
+#     present): each entry has key ("vendor:token"; a spaced Ashby token is
+#     allowed), item (C1..C9, A1..A3, B1), action, pair (the other key of a
+#     repoint), name, inWindow (the board's own in-window count, null when
+#     unmeasured), host, condition, agency, evidence or basis, robots
+#     ({host, status, allowed});
+#   - the grouped fixture: repointed[] {item, from, to, name, inWindow},
+#     conditionalRepoint[] {from, to, rule}, appended[] (item C3 there is a
+#     re-admit), renamed[], retired[], pruned[], pruneIfDead[], notAdded[],
+#     labelIfEvidenced[].
+# The action words are mapped exactly, never by pattern: repoint-to (a
+# repoint; its pair is the old key), repoint-from (the old key: never read,
+# never an add), append, readmit-labelled, display-name, retire, prune,
+# prune-if-dead, not-added and label-if-evidenced. A word outside that list,
+# a key that is not "vendor:token" (a not-added name M-104 found no vendor
+# for carries a null key and is skipped), or a manifest file that yields no entry
+# FAILs MAN, and the manifest lines then print INFO, never a vacuous PASS. An
+# entry with a condition (Artificial Analysis, the SurveyMonkey repoint) is
+# judged only as this checkout's catalogue resolved it. searchedRoles[]
+# ({q, before}) are the pre-deploy countOnly readings. A checkout without the
+# file prints INFO on every line that needs it and reads no manifest key.
 #
 # THE CLAIMS, one tagged line each:
 #   ROOM   job-board/** + _shared/** at HEAD is at or under the 4,440,000
@@ -38,22 +51,27 @@
 #          layoff-filings answer 2026-11-19.1 or later (the stamps a later
 #          merge moves set VD104_FJP_STAMP / VD104_LF_STAMP as "DATE N"). No
 #          agent-mcp or public-api stamp: lane SH took them.
+#   MAN    the manifest file, when present, yields entries in the vocabulary
+#          above.
 #   AS1    application-questions on a served Ashby posting answers
 #          supported:false with no questions (ASH-1). Asked only while
 #          status.questionVendors lacks ashby, so this section can never make
 #          production read Ashby's form; when it lists ashby, AS2 FAILs.
 #   AS2    status.questionVendors lacks ashby (ASH-3).
-#   AS3    od14's own lines, re-read: the /v1 index's modes.applicationForm
-#          names no Ashby reader, and with RB_API_KEY_FRESH set (one metered
-#          GET, asked only once the index names no Ashby reader) /v1's
-#          application answer for that posting is not-read-on-this-surface.
-#          The connector's apply_myself line is the connector section's.
+#   AS3    od14's own lines, re-read on both surfaces: the /v1 index's
+#          modes.applicationForm and the connector's apply_myself description
+#          (an unmetered tools/list) name no Ashby reader; with
+#          RB_API_KEY_FRESH set, and only once each surface names no Ashby
+#          reader, /v1's application answer and the connector's apply_myself
+#          answer for the served Ashby posting (one metered call each) are
+#          not-read-on-this-surface. PASS needs both answers read; without the
+#          key the line is INFO.
 #   RP4    each C1/A1 repoint: |served - feedNow| <= max(3, 15% of feedNow)
 #          48 h after buildSince, and none serves 0 after one lap + 24 h while
 #          its feed lists in-window postings. feedNow is this run's re-read.
-#   HA1    each C2/C4/C5/C6 add serves a row after one lap + 24 h, unless its
-#          re-read (this run's feed read, else the manifest's freeze read)
-#          lists 0 in the window.
+#   HA1    each C2/C4/C5/C6/B1 add serves a row after one lap + 24 h, unless
+#          this run's re-read of its feed lists 0 in the window. An add that
+#          serves nothing and was not re-read is unmeasured: INFO, never FAIL.
 #   AG1    24 h after buildSince, every served row of a C3 board, and of a C9
 #          board the manifest labels, carries agency true.
 #   AG2    INFO served per C3 board; FAIL only when a board whose
@@ -62,14 +80,17 @@
 #          largest same-title city count (the ruling: nothing is held).
 #   RT2    workable:afg is not in this checkout's catalogue, and serves no row
 #          after the first pass end.
-#   N1     no add's served rows print its slug where the manifest's name (its
-#          feed's company field) is another.
-#   SM1    when SurveyMonkey was a repoint (manifest), its old key
-#          (workday:momentive~wd1~MC) serves no row after the first pass end.
+#   N1     no new board's served rows print its slug where the manifest's name
+#          (its feed's company field) is another.
+#   SM1    when SurveyMonkey was a repoint (the manifest pairs an old key with
+#          it, and a conditional pairing counts once the checkout's catalogue
+#          no longer carries the old key), the old key serves no row after the
+#          first pass end.
 #   LV1    status.pacing api.lever.co minGapMs >= 1,000 with reads > 0, and
 #          reads > 0 once a lap has ended (else the gate is blind).
 #   WB1    24 h after buildSince every status.oversizeBoards entry carries got
-#          and inWindow (WB-INST); INFO served / inWindow per board.
+#          and inWindow (WB-INST); INFO served / inWindow per board. A bare
+#          oversize key is read as its source plus the token.
 #   AGE1   status.agedInFeed {boards, total, top10} (AGED-INST): after a lap,
 #          boards stamped >= 90% of boards visited (agedInFeed.visited when
 #          stated, else the catalogue, which a lap visits). INFO when status
@@ -81,15 +102,17 @@
 #          board-batch.sh exists (DISC-1; VD104_BATCH_LIB) and defines
 #          board_batch_lines, it is called as
 #          board_batch_lines MANIFEST SERVING_BUILD and prints the four;
-#          otherwise inline: PV1 every add names its provenance and none names
-#          Common Crawl; ID1 every C4/B1 add (and, a lap + 24 h on, every C7
-#          name) serves under the manifest's name, case-sensitive, legal
-#          suffixes allowed; SR1 no searched role's countOnly total is more than
-#          2% under its pre-deploy reading (INFO when a count is unavailable);
-#          FD1 INFO the adds' served category shares, for the changelog.
-#   B1     the first pending at this build is at most adds + repoints + 10
-#          (manifest; VD104_B1_BOUND overrides), and pending never rises at an
-#          unchanged version and catalogue.
+#          otherwise inline: PV1 every add names its provenance (evidence or
+#          basis) and none names Common Crawl; ID1 every C4/B1 add (and, a
+#          lap + 24 h on, every C7 name) serves under the manifest's name,
+#          case-sensitive, legal suffixes allowed; SR1 no searched role's
+#          countOnly total is more than 2% under its pre-deploy reading (INFO
+#          when a count is unavailable); FD1 INFO the adds' served category
+#          shares, for the changelog.
+#   B1     the first pending at this build is at most the new boards (adds,
+#          re-admits and repoints) + 10 (manifest; VD104_B1_BOUND overrides
+#          when there is none), and pending never rises at an unchanged
+#          version and catalogue.
 #   H1     after the first pass end: catalogSize = catalogHighwater and the
 #          orphan prune is not blocked.
 #   G2     after two laps, the adds' and repoints' served rows are at least 50%
@@ -99,41 +122,61 @@
 #          p50 300 or p95 600). PASS needs two laps, four samples and FR1.
 #   FR1    every status read's freshness.computed_at is at most 35 min old.
 #   SMP    INFO: unverified until the T3 one-minute poller runs.
-#   R1     no add's recorded robots read disallows its read path, and no host
-#          this run re-read disallows the feed path (api.ashbyhq.com's 401 is
-#          "unavailable", which RFC 9309 treats as no rule).
+#   R1     no new board's recorded robots read refuses its read path, and no
+#          robots.txt this run read refuses one. A new host is one no .103
+#          board reads from (a Teamtailor tenant or custom host; the shared
+#          Greenhouse, Ashby, Lever and Workable hosts are carried). PASS needs
+#          every new host covered by a record that allows its read path or by
+#          this run's robots read; otherwise INFO naming the hosts.
 #   DK     the deploy notes' 2026-09-09.104 entry names S8-SMALL(b), or a
 #          dated disk reading (a line naming disk, OD6 or S8 with a date and
 #          "N GB") under 28 GB and at most 7 days older than buildSince.
 #   RB1    that entry's ROLLBACK names .104-r and never redeploys .103.
 #
-# THE FEED RE-READS (RP4, UNDER1, and HA1's re-read when the board was read).
+# THE FEED RE-READS (RP4, UNDER1, HA1, and R1's robots reads of new hosts).
 # From 24 h after buildSince only (before that no line can use them), never
-# with VD104_FEEDS=0, and never on a machine the discovery HOME_MACHINE marker
-# does not name. Greenhouse, Ashby and Lever list feeds only; Workable and
-# Common Crawl are refused by host. Per host, one reader: the shared discovery
-# lock (VD104_LOCKS, exclusive create, holder pid; a live holder means the
-# host is not read), robots.txt first (2xx obeyed, path rules and
-# Crawl-delay; 4xx no rule; 5xx or no answer closes the host), then one GET at
-# a time at least max(1.1 s, Crawl-delay) apart. The first 429 or challenge
-# (cf-mitigated, Cloudflare 1015/1020, Attention Required, DataDome) stops the
-# host for the run and for the UTC day, recorded in VD104_STATE.stops (and
-# read from discovery's stops.jsonl); a second stop within 7 days closes it
-# until the owner clears it. A board not read is "unmeasured", never a
-# verdict. No retry, no other client.
+# with VD104_FEEDS=0, and only on the machine discovery's HOME_MACHINE marker
+# names: the marker's machineId is compared with the id discovery's reader
+# computes (sha256 of "discovery-home:" and the platform id, 24 hex), and a
+# missing or unreadable marker means no feed is read. This section keeps
+# discovery's own state in VD104_DISCOVERY (default
+# ~/.config/resumebooster/discovery), in discovery's formats, so the two never
+# read one host at once and each honours the other's stops:
+#   - locks/family.<family>.lock and locks/host.<host>.lock, created whole by
+#     a hard link; a live holder (or one written on another machine) keeps
+#     this run off the host; a dead holder is cleared and logged in
+#     locks/cleared.jsonl, as discovery does;
+#   - stops.jsonl, keyed by vendor family (greenhouse.io, ashbyhq.com,
+#     lever.co, teamtailor.com, jobs.personio.de) or by host: a stop today
+#     closes the key for the UTC day, two stops within 7 days of each other
+#     close it until an owner {clear} row, and this run's own stops are
+#     appended there;
+#   - budget/<key>/<day>.json, discovery's daily request budget, and
+#     requests/<key>/<day>.jsonl, its request ledger.
+# Greenhouse, Ashby and Lever list feeds only; Workable, Recruitee, Common
+# Crawl and the web.archive.org CDX are refused by host. Per host: robots.txt
+# first (200 obeyed, the board-discovery group else "*", path rules and
+# Crawl-delay; 404 or 410 no rule; api.ashbyhq.com's 401 no rule, the .103 R1
+# exception; anything else means the host is not read this run), then one GET
+# at a time, every request at least max(1.1 s, Lever 1.15 s, Crawl-delay)
+# after the last one. The first 429 or challenge (cf-mitigated, Cloudflare
+# 1015/1020, Attention Required, DataDome, PerimeterX, Imperva) stops the key.
+# Three failures in a row close a host for the run. One client (curl) with
+# discovery's user agent; no retry. A board not read is "unmeasured", never a
+# verdict.
 #
 # READ-ONLY. OPTIONS preflights; job-board status, list and
 # application-questions reads with x-rb-budget: probe, x-rb-caller:
-# maintenance and noLog on every list; GETs of the /v1 index (and one keyed
-# /v1 application GET when asked); vendor list feeds as above. No POST that
-# writes, no IndexNow, no vendor write. The only writes are this run's
-# /tmp/vd_104_* files, VD104_STATE, and a host lock removed when its host is
-# done.
+# maintenance and noLog on every list; GETs of the /v1 index; one unmetered
+# agent-mcp tools/list; with RB_API_KEY_FRESH, one keyed /v1 application GET
+# and one keyed apply_myself call; vendor list feeds and robots.txt as above.
+# No POST that writes, no IndexNow, no vendor write. The only writes are this
+# run's /tmp/vd_104_* files, VD104_STATE, and discovery's state files above.
 echo "== 99zzzzzzzz. job-board .104: the Ashby stop, the manifest's repoints and adds, the labelled boards, Lever's second caller, what the readers count, the disk answer and the rollback =="
 
 rm -f /tmp/vd_104_*
 VD104_GUARD=4450000; VD104_TRIGGER=4440000
-VD104_TAGS="BUILD AS1 AS2 AS3 RP4 HA1 AG1 AG2 MILL RT2 N1 SM1 LV1 WB1 AGE1 UNDER1 PV1 ID1 SR1 FD1 B1 H1 G2 L FR1 SMP R1 DK RB1"
+VD104_TAGS="BUILD MAN AS1 AS2 AS3 RP4 HA1 AG1 AG2 MILL RT2 N1 SM1 LV1 WB1 AGE1 UNDER1 PV1 ID1 SR1 FD1 B1 H1 G2 L FR1 SMP R1 DK RB1"
 VD104_TALLY="${VD104_TALLY:-$(git ls-tree -r -l HEAD -- supabase/functions/job-board supabase/functions/_shared 2>/dev/null | awk '{s+=$4} END {print s+0}')}"
 
 curl -s -m 30 -D /tmp/vd_104_opt.txt -o /dev/null -X OPTIONS "$B/functions/v1/job-board" -H "x-rb-budget: probe" -H "x-rb-caller: maintenance" -H "apikey: $K" -H "Authorization: Bearer $K"
@@ -153,6 +196,8 @@ else
   echo "$VD104_ROOM_V  ROOM: $VD104_ROOM"
   # Every job-board read here declares itself: probe header, maintenance caller, and noLog on every list.
   J104() { curl -s -m 60 -X POST "$B/functions/v1/job-board" -H "Content-Type: application/json" -H "x-rb-budget: probe" -H "x-rb-caller: maintenance" -H "apikey: $K" -H "Authorization: Bearer $K" -d "$1"; }
+  # The connector: tools/list is never counted; tools/call goes out only keyed (below).
+  MC104() { curl -s -m 60 -X POST "$B/functions/v1/agent-mcp" -H "Content-Type: application/json" -H "apikey: $K" -H "mcp-protocol-version: 2025-06-18" "$@"; }
   VD104_STATE="${VD104_STATE:-$HOME/.config/resumebooster/verify-state/board-104.json}"
   VD104_MANIFEST="${VD104_MANIFEST:-src/test/fixtures/board-104-manifest.json}"
   VD104_NOTES="${VD104_NOTES:-docs/job-board-deploy-notes.md}"
@@ -176,32 +221,109 @@ const read = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } cat
 const KEY = /^[a-z]+:[^"\\\t\r\n]+$/;
 const vOf = (k) => k.slice(0, k.indexOf(":"));
 const tOf = (k) => k.slice(k.indexOf(":") + 1);
-const actOf = (a) => {
-  const s = String(a ?? "").toLowerCase();
-  return /repoint/.test(s) ? "repoint" : /re-?admit/.test(s) ? "readmit" : /retire/.test(s) ? "retire" : /prune/.test(s) ? "prune"
-    : /label/.test(s) ? "label" : /name/.test(s) ? "name" : /append|add/.test(s) ? "append" : s;
+const str = (x) => (typeof x === "string" && x.trim() ? x.trim() : null);
+// M-104's action words, mapped exactly. A word outside this map is reported by MAN, never guessed.
+const ACT = { "repoint-to": "repoint", "repoint-from": "repoint-from", append: "append", "readmit-labelled": "readmit", "display-name": "name", retire: "retire", prune: "prune", "prune-if-dead": "prune-if-dead", "not-added": "not-added", "label-if-evidenced": "label" };
+// The grouped fixture's lists, and the action word each one means.
+const GROUPS = { appended: "append", renamed: "display-name", retired: "retire", pruned: "prune", pruneIfDead: "prune-if-dead", notAdded: "not-added", labelIfEvidenced: "label-if-evidenced" };
+const NEW = ["append", "readmit", "repoint"];
+const manifestOf = (file) => {
+  const M = { file, present: false, json: false, shape: null, ents: [], unknown: [], badKeys: [], keyless: 0 };
+  let txt; try { txt = fs.readFileSync(file, "utf8"); } catch { return M; }
+  M.present = true;
+  let m; try { m = JSON.parse(txt); } catch { return M; }
+  M.json = true;
+  const raw = [];
+  const obj = m && typeof m === "object" && !Array.isArray(m) ? m : null;
+  const flat = Array.isArray(m) ? m : obj && Array.isArray(obj.entries) ? obj.entries : null;
+  const grouped = !flat && obj && ["repointed", "conditionalRepoint", ...Object.keys(GROUPS)].some((g) => Array.isArray(obj[g]));
+  const list = flat || (!grouped && obj && Array.isArray(obj.items) ? obj.items : null);
+  if (list) {
+    M.shape = "entries";
+    for (const e of list) if (e && typeof e === "object") raw.push({ e, action: e.action, key: e.key, pair: e.pair ?? (e.action === "repoint-to" ? e.from : e.action === "repoint-from" ? e.to : null) });
+  } else if (grouped) {
+    M.shape = "grouped";
+    for (const e of Array.isArray(obj.repointed) ? obj.repointed : []) if (e && typeof e === "object") { raw.push({ e, action: "repoint-from", key: e.from, pair: e.to, from: true }); raw.push({ e, action: "repoint-to", key: e.to, pair: e.from }); }
+    for (const e of Array.isArray(obj.conditionalRepoint) ? obj.conditionalRepoint : []) if (e && typeof e === "object") raw.push({ e: { ...e, condition: e.condition ?? e.rule ?? "conditional" }, action: "repoint-from", key: e.from, pair: e.to, from: true });
+    for (const [g, a] of Object.entries(GROUPS)) for (const e of Array.isArray(obj[g]) ? obj[g] : []) if (e && typeof e === "object") raw.push({ e, action: e.action ?? (g === "appended" && String(e.item ?? "").toUpperCase() === "C3" ? "readmit-labelled" : a), key: e.key, pair: null });
+  }
+  for (const r of raw) {
+    // M-104 leaves key null on a not-added name it found no vendor for: it names no board, so it is no fault.
+    if (r.key == null && r.action === "not-added") { M.keyless++; continue; }
+    if (typeof r.key !== "string" || !KEY.test(r.key)) { M.badKeys.push(r.key === undefined ? null : r.key); continue; }
+    const act = typeof r.action === "string" && Object.prototype.hasOwnProperty.call(ACT, r.action) ? ACT[r.action] : null;
+    if (!act) { M.unknown.push([r.key, r.action ?? null]); continue; }
+    const e = r.e;
+    M.ents.push({
+      key: r.key, act, item: String(e.item ?? "").toUpperCase(), pair: typeof r.pair === "string" && KEY.test(r.pair) ? r.pair : null,
+      name: str(e.name), inWindow: act !== "repoint-from" && typeof e.inWindow === "number" && Number.isFinite(e.inWindow) ? e.inWindow : null,
+      agency: e.agency === true, host: str(e.host), condition: str(e.condition), prov: e.provenance ?? e.evidence ?? e.basis ?? null,
+      robots: e.robots && typeof e.robots === "object" && !Array.isArray(e.robots) ? e.robots : null,
+    });
+  }
+  return M;
 };
-const entriesOf = (m) => {
-  const a = Array.isArray(m) ? m : m && Array.isArray(m.entries) ? m.entries : m && Array.isArray(m.items) ? m.items : [];
-  return a.filter((e) => e && typeof e === "object" && typeof e.key === "string" && KEY.test(e.key))
-    .map((e) => ({ ...e, item: String(e.item ?? "").toUpperCase(), act: actOf(e.action) }));
-};
+// What this checkout's catalogue says of a key: true, false, or null when unread.
+const inCat = (cat, k) => (cat && cat.has && typeof cat.has[k] === "boolean" ? cat.has[k] : null);
+// A conditional new board the checkout's catalogue left out is not part of this build.
+const live = (e, cat) => !(e.condition && NEW.includes(e.act) && inCat(cat, e.key) === false);
 // The eight boards UNDER1 names, and the five recruitment-firm boards the owner admitted labelled (OD1-AGENCY-5).
 const UNDER = ["greenhouse:anthropic", "ashby:openai", "greenhouse:databricks", "greenhouse:cloudflare", "greenhouse:stripe", "greenhouse:xai", "ashby:cohere", "ashby:mistral.ai"];
 const C3_DEFAULT = ["workable:nogigiddy", "workable:weekday-1", "workable:hire-resolve-the-top-recruitment-agency", "workable:mercier-consultancy", "workable:mercier-consultancy-group"];
 const AFG = "workable:afg";
 const MOMENTIVE = "workday:momentive~wd1~MC";
-const c3Of = (ents) => { const k = ents.filter((e) => e.item === "C3").map((e) => e.key); return k.length ? k : C3_DEFAULT; };
-const c9Of = (ents) => ents.filter((e) => e.item === "C9" && e.agency === true).map((e) => e.key);
+const c3Of = (ents) => { const k = ents.filter((e) => e.item === "C3" && NEW.includes(e.act)).map((e) => e.key); return k.length ? k : C3_DEFAULT; };
+const c9Of = (ents) => ents.filter((e) => e.item === "C9" && e.agency).map((e) => e.key);
 const repointsOf = (ents) => ents.filter((e) => e.act === "repoint" && (e.item === "C1" || e.item === "A1"));
 const addsOf = (ents) => ents.filter((e) => e.act === "append");
-const smOf = (ents) => ents.find((e) => /^[a-z]+:surveymonkey$/i.test(e.key)) || null;
+const haOf = (ents) => addsOf(ents).filter((e) => /^(C2|C4|C5|C6|B1)$/.test(e.item));
+const newOf = (ents) => ents.filter((e) => NEW.includes(e.act));
+// SurveyMonkey's repoint: an old key paired with a */surveymonkey key.
+const smOf = (ents) => {
+  const from = ents.find((e) => e.act === "repoint-from" && e.pair && /:surveymonkey$/i.test(e.pair));
+  const to = ents.find((e) => e.act === "repoint" && /:surveymonkey$/i.test(e.key));
+  if (!from && !to) return null;
+  return { old: (from && from.key) || (to && to.pair) || MOMENTIVE, key: (from && from.pair) || to.key, conditional: !!((from && from.condition) || (to && to.condition)) };
+};
 const rolesOf = (m, f) => {
   const r = m && Array.isArray(m.searchedRoles) ? m.searchedRoles : (read(f) || []);
   return (Array.isArray(r) ? r : []).filter((x) => x && typeof x.q === "string" && x.q.trim() && !/["\\\t\r\n]/.test(x.q));
 };
-const oversizeKey = (e) => (e && typeof e.key === "string" ? e.key : e && e.source && e.token ? e.source + ":" + e.token : null);
-module.exports = { fs, read, KEY, vOf, tOf, entriesOf, UNDER, C3_DEFAULT, AFG, MOMENTIVE, c3Of, c9Of, repointsOf, addsOf, smOf, rolesOf, oversizeKey };
+// The list feeds this section re-reads, by vendor: [host, path].
+const READ = {
+  greenhouse: (t) => ["boards-api.greenhouse.io", "/v1/boards/" + encodeURIComponent(t) + "/jobs"],
+  ashby: (t) => ["api.ashbyhq.com", "/posting-api/job-board/" + encodeURIComponent(t)],
+  lever: (t) => ["api.lever.co", "/v0/postings/" + encodeURIComponent(t) + "?mode=json"],
+};
+// The shared vendor hosts .103 already reads; every other host a new board reads from is a new host.
+const CARRIED = ["boards-api.greenhouse.io", "api.ashbyhq.com", "api.lever.co", "apply.workable.com"];
+const readOf = (e) => {
+  const v = vOf(e.key), t = tOf(e.key);
+  if (READ[v]) return READ[v](t);
+  if (v === "workable") return ["apply.workable.com", null];
+  if (v === "teamtailor") return [(e.host || t + ".teamtailor.com").toLowerCase(), "/jobs.rss"];
+  return [e.host ? e.host.toLowerCase() : null, null];
+};
+const newHostsOf = (ents) => {
+  const m = new Map();
+  for (const e of newOf(ents)) {
+    const [h, p] = readOf(e);
+    if (h && CARRIED.includes(h)) continue;
+    const id = h || vOf(e.key) + " (no read host known here)";
+    if (!m.has(id)) m.set(id, { host: h, path: p, keys: [] });
+    m.get(id).keys.push(e.key);
+  }
+  return [...m.values()];
+};
+// status.oversizeBoards[].key is the bare token unless the token is shared: source + ":" + token names the board.
+const oversizeKey = (e) => {
+  if (!e || typeof e !== "object") return null;
+  const k = typeof e.key === "string" && e.key ? e.key : null;
+  if (k && k.includes(":")) return k;
+  const tok = typeof e.token === "string" && e.token ? e.token : k;
+  return tok && typeof e.source === "string" && e.source ? e.source + ":" + tok : null;
+};
+module.exports = { fs, read, KEY, vOf, tOf, NEW, manifestOf, inCat, live, UNDER, C3_DEFAULT, AFG, MOMENTIVE, c3Of, c9Of, repointsOf, addsOf, haOf, newOf, smOf, rolesOf, READ, CARRIED, readOf, newHostsOf, oversizeKey };
 JS
 
   VD104_N="${VD104_READS:-1}"; VD104_I=0
@@ -213,7 +335,7 @@ JS
   VD104_LAST="/tmp/vd_104_st_$((VD104_N - 1)).json"
 
   # AS1 and AS3: one served Ashby posting. Its questions are asked only while status lists no Ashby question
-  # reader, and /v1's keyed answer only once the /v1 index names no Ashby form reader, so neither call can make
+  # reader, and each keyed answer only once its surface names no Ashby form reader, so no call here can make
   # production read Ashby's form.
   J104 '{"action":"list","vendor":["ashby"],"limit":1,"noLog":true}' > /tmp/vd_104_ash.json
   VD104_AID=$(node -e 'try{const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const id=(j.jobs||[])[0]&&j.jobs[0].id;if(typeof id==="string"&&/^ashby:[^"\\\s]+$/.test(id))process.stdout.write(id)}catch{}' /tmp/vd_104_ash.json)
@@ -221,17 +343,23 @@ JS
   if [ -n "$VD104_AID" ] && [ "$VD104_QV" = absent ]; then J104 "{\"action\":\"application-questions\",\"id\":\"$VD104_AID\"}" > /tmp/vd_104_aq.json; fi
   curl -s -m 30 -o /tmp/vd_104_v1.json "$B/functions/v1/public-api/v1"
   VD104_V1=$(node -e 'try{const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const d=String((j.modes||{}).applicationForm||"");process.stdout.write(!d?"unreadable":/Ashby/.test(d)?"names":"clear")}catch{process.stdout.write("unreadable")}' /tmp/vd_104_v1.json)
+  MC104 -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' > /tmp/vd_104_mcptools.json
+  VD104_AM=$(node -e 'try{const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const t=((j.result||{}).tools||[]).find((x)=>x&&x.name==="apply_myself");const d=t?String(t.description||""):"";process.stdout.write(!d?"unreadable":/Ashby/.test(d)?"names":"clear")}catch{process.stdout.write("unreadable")}' /tmp/vd_104_mcptools.json)
   if [ -n "${RB_API_KEY_FRESH:-}" ] && [ -n "$VD104_AID" ] && [ "$VD104_V1" = clear ]; then
     curl -s -m 60 -o /tmp/vd_104_v1app.json "$B/functions/v1/public-api/v1/jobs/$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$VD104_AID")/application" -H "Authorization: Bearer $RB_API_KEY_FRESH" -H "apikey: $K"
   fi
+  if [ -n "${RB_API_KEY_FRESH:-}" ] && [ -n "$VD104_AID" ] && [ "$VD104_AM" = clear ]; then
+    MC104 -H "Authorization: Bearer $RB_API_KEY_FRESH" -d "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"apply_myself\",\"arguments\":{\"id\":\"$VD104_AID\"}}}" > /tmp/vd_104_mcpapp.json
+  fi
 
-  # The plan: one vendor-scoped call per board (counts and row samples), the adds' category sample, the roles.
+  # The plan: one vendor-scoped call per board (counts and row samples), the adds' category sample, the roles,
+  # and the keys whose place in this checkout's catalogue the judge needs.
   VD104_LAST="$VD104_LAST" VD104_MANIFEST="$VD104_MANIFEST" VD104_SR_BEFORE="${VD104_SR_BEFORE:-}" node - <<'NODE'
 const L = require("/tmp/vd_104_lib.js");
 const E = process.env;
 const S = L.read(E.VD104_LAST) || {};
-const M = L.read(E.VD104_MANIFEST);
-const ents = L.entriesOf(M);
+const M = L.manifestOf(E.VD104_MANIFEST);
+const ents = M.ents;
 const plan = [];
 const map = { count: {}, rows: {}, fd: {}, sr: {} };
 const cnt = (k) => {
@@ -252,37 +380,41 @@ for (const k of L.c3Of(ents)) { cnt(k); rows(k, 20); rows(k, 100); }
 for (const k of L.c9Of(ents)) { cnt(k); rows(k, 20); }
 cnt(L.AFG);
 for (const e of ents) {
-  if (["repoint", "append", "readmit", "label"].includes(e.act)) cnt(e.key);
-  if (e.act === "append" || e.act === "name") rows(e.key, 20);
+  if (L.NEW.includes(e.act) || e.act === "label") cnt(e.key);
+  if (e.act === "append" || e.act === "readmit" || e.act === "name") rows(e.key, 20);
 }
 const sm = L.smOf(ents);
-if (sm && sm.act === "repoint") cnt(typeof sm.from === "string" && L.KEY.test(sm.from) ? sm.from : L.MOMENTIVE);
+if (sm) cnt(sm.old);
 for (const e of (Array.isArray(S.oversizeBoards) ? S.oversizeBoards : []).slice(0, 20)) { const k = L.oversizeKey(e); if (k) cnt(k); }
 // FD1: the adds' served rows, one sample per vendor.
 const byV = new Map();
 for (const e of L.addsOf(ents)) { const v = L.vOf(e.key); if (!byV.has(v)) byV.set(v, []); byV.get(v).push(L.tOf(e.key)); }
 for (const [v, toks] of byV) { const n = "fd_" + v; map.fd[v] = n; plan.push([n, { action: "list", companies: toks, vendor: [v], limit: 60, groupSimilar: false, noLog: true }]); }
-L.rolesOf(M, E.VD104_SR_BEFORE).forEach((r, i) => { const n = "sr_" + i; map.sr[r.q] = n; plan.push([n, { action: "list", q: r.q, countOnly: true, noLog: true }]); });
+L.rolesOf(M.json ? L.read(E.VD104_MANIFEST) : null, E.VD104_SR_BEFORE).forEach((r, i) => { const n = "sr_" + i; map.sr[r.q] = n; plan.push([n, { action: "list", q: r.q, countOnly: true, noLog: true }]); });
 L.fs.writeFileSync("/tmp/vd_104_plan.json", JSON.stringify(map));
 L.fs.writeFileSync("/tmp/vd_104_plan.tsv", plan.map(([n, b]) => n + "\t" + JSON.stringify(b)).join("\n") + (plan.length ? "\n" : ""));
+L.fs.writeFileSync("/tmp/vd_104_catkeys.json", JSON.stringify([...new Set([L.AFG, L.MOMENTIVE, ...(sm ? [sm.old] : []), ...ents.map((e) => e.key)])]));
 NODE
   while IFS="$(printf '\t')" read -r VD104_F VD104_BODY; do
     [ -n "$VD104_F" ] || continue
     J104 "$VD104_BODY" > "/tmp/vd_104_$VD104_F.json"
   done < /tmp/vd_104_plan.tsv
 
-  # RT2's catalogue half: this checkout's JOB_SOURCES (VD104_CATALOG, a JSON {size, has}, overrides).
+  # RT2, SM1 and the conditional entries: this checkout's JOB_SOURCES (VD104_CATALOG, a JSON {size, has}, overrides).
   if [ -n "${VD104_CATALOG:-}" ]; then printf '%s' "$VD104_CATALOG" > /tmp/vd_104_catalog.json
-  else npx --no-install tsx --eval 'import { JOB_SOURCES } from "./supabase/functions/job-board/sources.ts"; const keys = new Set(JOB_SOURCES.map((s) => s.source + ":" + s.token)); process.stdout.write(JSON.stringify({ size: JOB_SOURCES.length, has: { "workable:afg": keys.has("workable:afg") } }));' > /tmp/vd_104_catalog.json 2>/dev/null; fi
+  else VD104_CATKEYS=/tmp/vd_104_catkeys.json npx --no-install tsx --eval 'import { readFileSync } from "node:fs"; import { JOB_SOURCES } from "./supabase/functions/job-board/sources.ts"; const keys = new Set(JOB_SOURCES.map((s) => s.source + ":" + s.token)); let want = []; try { want = JSON.parse(readFileSync(String(process.env.VD104_CATKEYS), "utf8")); } catch { want = []; } const has = {}; for (const k of Array.isArray(want) ? want : []) has[k] = keys.has(k); process.stdout.write(JSON.stringify({ size: JOB_SOURCES.length, has }));' > /tmp/vd_104_catalog.json 2>/dev/null; fi
 
-  # The feed re-reads: robots first, one reader per host, paced, stopped at the first 429 or challenge.
-  VD104_H="$VD104_H" VD104_N="$VD104_N" VD104_STATE="$VD104_STATE" VD104_MANIFEST="$VD104_MANIFEST" VD104_FEEDS="${VD104_FEEDS:-1}" \
-  VD104_LOCKS="${VD104_LOCKS:-$HOME/.config/resumebooster/discovery/locks}" VD104_STOPS="${VD104_STOPS:-$HOME/.config/resumebooster/discovery/stops.jsonl}" \
-  VD104_HOME_MARKER="${VD104_HOME_MARKER:-$HOME/.config/resumebooster/discovery/HOME_MACHINE}" node - <<'NODE'
+  # The feed re-reads: discovery's machine, locks, stops and budget; robots first; paced; stopped at the first 429 or challenge.
+  VD104_H="$VD104_H" VD104_N="$VD104_N" VD104_MANIFEST="$VD104_MANIFEST" VD104_FEEDS="${VD104_FEEDS:-1}" \
+  VD104_DISCOVERY="${VD104_DISCOVERY:-$HOME/.config/resumebooster/discovery}" node - <<'NODE'
 const L = require("/tmp/vd_104_lib.js");
-const fs = L.fs, cp = require("child_process"), path = require("path"), os = require("os");
+const fs = L.fs, cp = require("child_process"), path = require("path"), os = require("os"), crypto = require("crypto");
 const E = process.env;
-const HOUR = 3600000, now = Date.now();
+const HOUR = 3600000, DAY = 24 * HOUR, now = Date.now();
+const DIR = E.VD104_DISCOVERY;
+const SCRIPT = "verify-deploy 99zzzzzzzz-board-104";
+// Discovery's user agent and robots token, so a host sees one client and obeys one group.
+const AGENT = "board-discovery/1.0 (read-only; robots honoured; 1 req/s)", TOKEN = "board-discovery";
 const out = { ran: false, why: null, hosts: {}, boards: {}, stops: [] };
 const done = () => { fs.writeFileSync("/tmp/vd_104_feeds.json", JSON.stringify(out)); process.exit(0); };
 const serving = String(E.VD104_H || "").replace(/^job-board\./, "");
@@ -293,85 +425,180 @@ for (let i = Number(E.VD104_N) - 1; i >= 0 && !Number.isFinite(since); i--) {
 }
 if (E.VD104_FEEDS === "0") { out.why = "VD104_FEEDS=0: no feed was re-read"; done(); }
 if (!Number.isFinite(since)) { out.why = "no slice of this build has run, so no feed is re-read"; done(); }
-if (now - since < 24 * HOUR) { out.why = "the feeds are re-read from 24 h after buildSince, when RP4 and UNDER1 can first use them"; done(); }
-try {
-  const want = fs.readFileSync(E.VD104_HOME_MARKER, "utf8").trim();
-  if (want && want !== os.hostname()) { out.why = "this machine is not the one the discovery HOME_MACHINE marker names: vendor feeds are read from one machine only"; done(); }
-} catch { /* no marker: this machine reads */ }
+if (now - since < DAY) { out.why = "the feeds are re-read from 24 h after buildSince, when RP4, HA1 and UNDER1 can first use them"; done(); }
 
-// Which boards, on which host and path.
-const M = L.read(E.VD104_MANIFEST);
-const ents = L.entriesOf(M);
+// HOME_MACHINE, computed and checked as discovery's reader does; no readable marker means no read.
+const machineId = () => {
+  let raw = "";
+  try {
+    if (process.platform === "darwin") raw = (cp.execFileSync("ioreg", ["-rd1", "-c", "IOPlatformExpertDevice"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).match(/"IOPlatformUUID"\s*=\s*"([^"]+)"/) || [])[1] || "";
+    else raw = fs.readFileSync("/etc/machine-id", "utf8").trim();
+  } catch { /* the fallback below */ }
+  if (!raw) raw = "hostname:" + os.hostname();
+  return crypto.createHash("sha256").update("discovery-home:" + raw).digest("hex").slice(0, 24);
+};
+const markerPath = path.join(DIR, "HOME_MACHINE");
+let marker = null; try { marker = JSON.parse(fs.readFileSync(markerPath, "utf8")); } catch { /* none, or not discovery's JSON */ }
+if (!marker || typeof marker !== "object" || typeof marker.machineId !== "string") { out.why = "no readable discovery HOME_MACHINE marker at " + markerPath + ": vendor feeds are read only on the machine it names, so none is read here"; done(); }
+const ME = machineId();
+if (marker.machineId !== ME) { out.why = "the discovery HOME_MACHINE marker names another machine (" + String(marker.label || "?").slice(0, 60) + "): vendor feeds are read from that machine only"; done(); }
+
+// Which boards and which robots checks, on which host.
+const M = L.manifestOf(E.VD104_MANIFEST);
+const cat = L.read("/tmp/vd_104_catalog.json");
+const ents = M.ents.filter((e) => L.live(e, cat));
 const want = [];
 const add = (k, why) => { if (L.KEY.test(k) && !want.some((x) => x.key === k)) want.push({ key: k, why }); };
 for (const k of L.UNDER) add(k, "UNDER1");
 for (const e of L.repointsOf(ents)) add(e.key, "RP4");
-const FEED = {
-  greenhouse: (t) => ["boards-api.greenhouse.io", "/v1/boards/" + encodeURIComponent(t) + "/jobs"],
-  ashby: (t) => ["api.ashbyhq.com", "/posting-api/job-board/" + encodeURIComponent(t)],
-  lever: (t) => ["api.lever.co", "/v0/postings/" + encodeURIComponent(t) + "?mode=json"],
-};
+for (const e of L.haOf(ents)) add(e.key, "HA1");
 const hosts = new Map();
+const slot = (h) => { if (!hosts.has(h)) hosts.set(h, { boards: [], checks: [] }); return hosts.get(h); };
 const un = (b, reason) => { out.boards[b.key] = { why: b.why, state: "unmeasured", reason }; };
 for (const b of want) {
-  const f = FEED[L.vOf(b.key)];
+  const f = L.READ[L.vOf(b.key)];
   if (!f) { un(b, "no feed reader for " + L.vOf(b.key) + " here"); continue; }
   const [h, p] = f(L.tOf(b.key));
-  if (/(^|\.)workable\.com$/i.test(h) || /commoncrawl/i.test(h)) { un(b, h + " is never read from here"); continue; }
-  if (!hosts.has(h)) hosts.set(h, []);
-  hosts.get(h).push({ ...b, path: p });
+  slot(h).boards.push({ ...b, path: p });
 }
+// R1: a new host's robots.txt, judged for its read path; no feed request goes to it.
+for (const x of L.newHostsOf(ents)) if (x.host && x.path) slot(x.host).checks.push({ path: x.path, keys: x.keys });
 
-// Stops already recorded: this section's own, and discovery's.
-let state = {};
-try { state = JSON.parse(fs.readFileSync(E.VD104_STATE, "utf8")) || {}; } catch { /* first run */ }
-const prior = (Array.isArray(state.stops) ? state.stops : []).slice();
-try { for (const l of fs.readFileSync(E.VD104_STOPS, "utf8").split("\n")) { try { const r = JSON.parse(l); if (r && r.host && r.at) prior.push(r); } catch { /* not a row */ } } } catch { /* no file */ }
-const day = (t) => new Date(t).toISOString().slice(0, 10);
-const closedBy = (h) => {
-  const s = prior.filter((x) => x.host === h && Number.isFinite(Date.parse(x.at)));
-  const week = s.filter((x) => now - Date.parse(x.at) <= 7 * 24 * HOUR);
-  if (week.length >= 2) return "two stops on " + h + " within 7 days (" + week.map((x) => x.at).join(", ") + "): closed until the owner clears them";
-  const today = s.find((x) => day(Date.parse(x.at)) === day(now));
-  return today ? "stopped on " + h + " at " + today.at + " (" + (today.why || "a stop") + "): closed for the UTC day" : null;
+// Discovery's state, in its own formats.
+const safe = (s) => String(s).toLowerCase().replace(/[^a-z0-9._-]/g, "_");
+const utcDay = (t) => new Date(t).toISOString().slice(0, 10);
+const iso = (t) => new Date(t).toISOString();
+const appendJsonl = (f, row) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.appendFileSync(f, JSON.stringify(row) + "\n"); };
+const readJsonl = (f) => { let t = ""; try { t = fs.readFileSync(f, "utf8"); } catch { return []; } const o = []; for (const l of t.split("\n")) if (l.trim()) { try { o.push(JSON.parse(l)); } catch { /* not a row */ } } return o; };
+const familyOf = (host) => {
+  const h = String(host).toLowerCase();
+  if (/(^|\.)greenhouse\.io$/.test(h)) return "greenhouse.io";
+  if (/(^|\.)ashbyhq\.com$/.test(h)) return "ashbyhq.com";
+  if (/(^|\.)lever\.co$/.test(h)) return "lever.co";
+  if (/(^|\.)teamtailor\.com$/.test(h)) return "teamtailor.com";
+  if (/(^|\.)jobs\.personio\.(de|com)$/.test(h)) return "jobs.personio.de";
+  return "";
 };
-
-// The shared host lock: exclusive create, holder pid; a live holder means another reader is on the host.
-const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return !!e && e.code === "EPERM"; } };
-const lock = (h) => {
-  const f = path.join(E.VD104_LOCKS, h + ".lock");
-  const take = () => { fs.writeFileSync(f, JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString(), by: "verify-deploy 99zzzzzzzz-board-104" }), { flag: "wx" }); return { f }; };
-  try { fs.mkdirSync(E.VD104_LOCKS, { recursive: true }); } catch { /* below */ }
-  try { return take(); } catch (e) { if (!e || e.code !== "EEXIST") return { why: "the lock for " + h + " could not be created (" + (e && e.code) + ")" }; }
-  let held = null; try { held = JSON.parse(fs.readFileSync(f, "utf8")); } catch { /* unreadable */ }
-  const pid = Number(held && held.pid);
-  if (!(Number.isInteger(pid) && pid > 0)) return { why: "a lock on " + h + " names no holder this run can read, so another reader may be on it" };
-  if (alive(pid)) return { why: "another reader holds " + h + " (pid " + pid + ", since " + (held.startedAt || "?") + ")" };
-  try { fs.unlinkSync(f); return take(); } catch { return { why: "the lock on " + h + " was taken while this run looked" }; }
+const stopKeyOf = (h) => familyOf(h) || String(h).toLowerCase();
+const OFF = [
+  [/commoncrawl/i, "never Common Crawl"],
+  [/^web\.archive\.org$/i, "never the web.archive.org CDX"],
+  [/(^|\.)workable\.com$/i, "Workable is never read from this machine"],
+  [/(^|\.)recruitee\.com$/i, "Recruitee is off"],
+];
+const offReason = (h) => { for (const [re, why] of OFF) if (re.test(String(h))) return h + ": " + why; return ""; };
+const stopsFile = path.join(DIR, "stops.jsonl");
+const closure = (key) => {
+  const rows = readJsonl(stopsFile);
+  const lastClear = Math.max(0, ...rows.filter((r) => r && r.clear === key).map((r) => Date.parse(r.at)).filter(Number.isFinite));
+  const stops = rows.filter((r) => r && r.key === key && !r.clear && Date.parse(r.at) > lastClear).map((r) => Date.parse(r.at)).sort((a, b) => a - b);
+  for (let i = 1; i < stops.length; i++) if (stops[i] - stops[i - 1] <= 7 * DAY) return key + " stopped twice within 7 days (" + iso(stops[i - 1]) + ", " + iso(stops[i]) + "): closed until the owner clears it";
+  const today = stops.filter((s) => utcDay(s) === utcDay(now));
+  return today.length ? key + " stopped at " + iso(today[today.length - 1]) + ": closed for the UTC day " + utcDay(now) : null;
 };
-
-// One GET through curl (the same client every run), headers and body read back and removed.
-let seq = 0;
-const get = (url) => {
-  const i = seq++; const hf = "/tmp/vd_104_vh_" + i + ".txt", bf = "/tmp/vd_104_vb_" + i + ".bin";
-  const r = cp.spawnSync("curl", ["-s", "--compressed", "-m", "120", "-D", hf, "-o", bf, "-w", "%{http_code}", url], { encoding: "utf8", maxBuffer: 1 << 20 });
+const lockFile = (name) => path.join(DIR, "locks", safe(name) + ".lock");
+const procStart = (pid) => { try { return cp.execFileSync("ps", ["-o", "lstart=", "-p", String(pid)], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return ""; } };
+const MY_START = procStart(process.pid);
+const holderState = (h) => {
+  if (!h || !h.pid) return { alive: false, why: "unreadable lock file" };
+  if (h.machineId !== ME) return { alive: true, why: "written on another machine (" + (h.hostname || "?") + "), so never cleared here" };
+  try { process.kill(h.pid, 0); } catch (e) { if (e && e.code === "ESRCH") return { alive: false, why: "pid " + h.pid + " is gone" }; }
+  const st = procStart(h.pid);
+  if (!st) return { alive: false, why: "pid " + h.pid + " is gone" };
+  if (h.procStart && st !== h.procStart) return { alive: false, why: "pid " + h.pid + " now belongs to a process started " + st };
+  return { alive: true, why: "pid " + h.pid + " is alive (started " + st + ")" };
+};
+const held = new Map();
+const acquire = (name) => {
+  const p = lockFile(name);
+  try { fs.mkdirSync(path.dirname(p), { recursive: true }); } catch (e) { return "the lock dir for " + name + " could not be made (" + (e && e.code) + ")"; }
+  const mine = JSON.stringify({ lock: name, pid: process.pid, procStart: MY_START, machineId: ME, hostname: os.hostname(), startedAt: new Date().toISOString(), script: SCRIPT, argv: "" }) + "\n";
+  const tmp = p + ".tmp." + process.pid + "." + crypto.randomBytes(4).toString("hex");
+  fs.writeFileSync(tmp, mine);
+  try {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try { fs.linkSync(tmp, p); held.set(name, mine); return null; } catch (e) { if (!e || e.code !== "EEXIST") return "the lock " + name + " could not be created (" + (e && e.code) + ")"; }
+      let cur; try { cur = fs.readFileSync(p, "utf8"); } catch (e) { if (e && e.code === "ENOENT") continue; return "the lock " + name + " could not be read"; }
+      let h = null; try { h = JSON.parse(cur); } catch { /* unreadable */ }
+      const st = holderState(h);
+      if (st.alive) return "another reader holds " + name + " (pid " + (h && h.pid) + ", " + ((h && h.script) || "?") + ", since " + ((h && h.startedAt) || "?") + "): " + st.why;
+      const tomb = p + ".dead." + process.pid + "." + Date.now();
+      try { fs.renameSync(p, tomb); } catch (e) { if (e && e.code === "ENOENT") continue; return "the dead lock " + name + " could not be cleared"; }
+      const moved = fs.readFileSync(tomb, "utf8");
+      if (moved !== cur) { try { fs.linkSync(tomb, p); } catch { /* the new holder's lock is back in place */ } fs.unlinkSync(tomb); return "another reader took " + name + " while a dead holder was being cleared"; }
+      fs.unlinkSync(tomb);
+      appendJsonl(path.join(DIR, "locks", "cleared.jsonl"), { at: new Date().toISOString(), lock: name, deadHolder: h, why: st.why, clearedByPid: process.pid, script: SCRIPT });
+    }
+    return "the lock " + name + " is contended; gave up after 4 attempts";
+  } finally { try { fs.unlinkSync(tmp); } catch { /* gone */ } }
+};
+const release = (name) => { const mine = held.get(name); if (!mine) return; try { if (fs.readFileSync(lockFile(name), "utf8") === mine) fs.unlinkSync(lockFile(name)); } catch { /* gone */ } held.delete(name); };
+process.on("exit", () => { for (const n of [...held.keys()]) release(n); });
+const lockHost = (h) => {
+  const names = [...(familyOf(h) ? ["family." + familyOf(h)] : []), "host." + h];
+  for (const n of names) { const why = acquire(n); if (why) { names.forEach(release); return { why, names: [] }; } }
+  return { why: null, names };
+};
+const DAILY_CAP = { "greenhouse.io": 5000, "ashbyhq.com": 5000, "lever.co": 1000, "teamtailor.com": 5000, "jobs.personio.de": 2000 };
+const runCount = new Map();
+const budget = (key, h) => {
+  if (!familyOf(h) && (runCount.get(h) || 0) >= 4) return "the per-run cap of 4 requests to " + h + " is reached";
+  const day = utcDay(Date.now()); const cap = DAILY_CAP[key] ?? 10;
+  const f = path.join(DIR, "budget", safe(key), day + ".json");
+  let b = { key, day, cap, count: 0 }; try { b = { ...b, ...JSON.parse(fs.readFileSync(f, "utf8")), cap }; } catch { /* first today */ }
+  if (!(Number(b.count) < cap)) return "discovery's daily budget of " + cap + " for " + key + " is spent (" + day + ")";
+  b.count = Number(b.count) + 1; b.updatedAt = new Date().toISOString();
+  fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(b) + "\n");
+  return null;
+};
+const hval = (hdr, n) => { const m = new RegExp("^" + n + ":\\s*(.*)$", "im").exec(hdr); return m ? m[1].trim() : ""; };
+const STRONG = [[/<title>\s*Just a moment\.\.\.\s*<\/title>/i, "cloudflare interstitial"], [/Attention Required! \| Cloudflare/i, "cloudflare Attention Required"], [/\b_?cf_chl_opt\b/, "cloudflare challenge script"], [/captcha-delivery\.com/i, "DataDome captcha"]];
+const WEAK = [[/error code:?\s*(1015|1020)\b|cf-error-code[^0-9]{0,40}(1015|1020)/i, "cloudflare 1015/1020"], [/datadome/i, "DataDome"], [/px-captcha|_pxCaptcha|perimeterx/i, "PerimeterX"], [/Pardon Our Interruption/i, "Imperva"], [/\/cdn-cgi\/challenge-platform\//i, "cloudflare challenge platform"]];
+const challengeOf = (code, hdr, body) => {
+  const cfm = hval(hdr, "cf-mitigated"); if (/challenge/i.test(cfm)) return "cf-mitigated: " + cfm;
+  if (code >= 400 && hval(hdr, "x-datadome")) return "DataDome (x-datadome header)";
+  const b = body.slice(0, 200000);
+  const html = /text\/html/i.test(hval(hdr, "content-type")) || /^\s*<(!doctype html|html)/i.test(b);
+  if (code >= 400 || html) for (const [re, n] of STRONG) if (re.test(b)) return n;
+  if (code >= 400) for (const [re, n] of WEAK) if (re.test(b)) return n;
+  if ((code === 403 || code === 503) && /cloudflare/i.test(hval(hdr, "server")) && !/^\s*[[{]/.test(b)) return "a Cloudflare " + code + " page";
+  return "";
+};
+const closedRun = new Map(), fails = new Map();
+const recordStop = (key, h, reason, status, url, mk) => {
+  const row = { at: new Date().toISOString(), day: utcDay(Date.now()), key, host: h, reason, status, url, marker: mk, script: SCRIPT, pid: process.pid, rule: "stop at the first 429 or challenge; unmeasured, never dead; no retry, no client switch" };
+  appendJsonl(stopsFile, row); out.stops.push(row);
+  closedRun.set(key, "stopped at " + reason + " on " + h + " (" + row.at + "): " + key + " is closed for the UTC day, no further request");
+};
+// One GET through curl, the one client this section uses: headers and body read back and removed.
+let seq = 0, first = true;
+const send = (h, p, kind, gapS) => {
+  const key = stopKeyOf(h);
+  if (closedRun.has(key)) return { refused: closedRun.get(key) };
+  if (closedRun.has("host:" + h)) return { refused: closedRun.get("host:" + h) };
+  const over = budget(key, h); if (over) return { refused: over };
+  if (!first) cp.spawnSync("sleep", [String(gapS)]);
+  first = false;
+  runCount.set(h, (runCount.get(h) || 0) + 1);
+  const url = "https://" + h + p, i = seq++, hf = "/tmp/vd_104_vh_" + i + ".txt", bf = "/tmp/vd_104_vb_" + i + ".bin";
+  const sentAt = new Date().toISOString(), t0 = Date.now();
+  const r = cp.spawnSync("curl", ["-s", "--compressed", "-m", "60", "-A", AGENT, "-D", hf, "-o", bf, "-w", "%{http_code}", url], { encoding: "utf8", maxBuffer: 1 << 20 });
   const code = Number(String(r.stdout || "").trim().slice(-3)) || 0;
   let hdr = "", body = "";
   try { hdr = fs.readFileSync(hf, "utf8"); } catch { /* none */ }
   try { body = fs.readFileSync(bf, "utf8"); } catch { /* none */ }
   for (const x of [hf, bf]) { try { fs.rmSync(x, { force: true }); } catch { /* gone */ } }
-  return { code, hdr, body };
+  const err = code ? "" : "no answer (curl exit " + r.status + ")";
+  const mk = err ? "" : challengeOf(code, hdr, body);
+  appendJsonl(path.join(DIR, "requests", safe(key), utcDay(Date.now()) + ".jsonl"), { t: new Date().toISOString(), sentAt, ms: Date.now() - t0, script: SCRIPT, pid: process.pid, kind, key, host: h, url, status: code, bytes: body.length, err, marker: mk });
+  const fail = (why) => { const n = (fails.get(h) || 0) + 1; fails.set(h, n); if (n >= 3) closedRun.set("host:" + h, n + " failures in a row on " + h + " (last: " + why + "): closed for this run"); };
+  if (err) { fail(err); return { err, code: 0 }; }
+  if (code === 429 || mk) { const reason = code === 429 ? "429" : "a challenge (" + mk + ")"; recordStop(key, h, reason, code, url, mk); return { stopped: reason, code }; }
+  if (code >= 500) { fail("HTTP " + code); return { code, body, hdr }; }
+  fails.set(h, 0);
+  return { code, body, hdr };
 };
-const stopOf = (r) => {
-  if (r.code === 429) return "429";
-  if (/^cf-mitigated:\s*challenge/im.test(r.hdr)) return "a challenge (cf-mitigated, " + r.code + ")";
-  const head = r.body.slice(0, 4000);
-  const json = /^\s*[[{]/.test(head);
-  if (!json && /error code:?\s*10(15|20)|Attention Required|Just a moment|cf-chl|challenge-platform|captcha-delivery|datadome/i.test(head)) return "a challenge page (" + r.code + ")";
-  if ((r.code === 403 || r.code === 503) && /^server:\s*cloudflare/im.test(r.hdr) && !json) return "a Cloudflare " + r.code + " page";
-  return null;
-};
-// RFC 9309: the group naming curl, else "*"; longest match wins, Allow on a tie; "*" and a final "$" are patterns.
+// robots.txt as discovery reads it: the group naming board-discovery wins over "*"; longest match, Allow on a tie.
 const robotsOf = (txt) => {
   const groups = []; let cur = null, ua = false;
   for (const raw of String(txt).split(/\r?\n/)) {
@@ -381,67 +608,74 @@ const robotsOf = (txt) => {
     if (k === "user-agent") { if (!cur || !ua) { cur = { agents: [], rules: [], delay: null }; groups.push(cur); } cur.agents.push(v.toLowerCase()); ua = true; continue; }
     ua = false; if (!cur) continue;
     if (k === "allow" || k === "disallow") cur.rules.push({ allow: k === "allow", p: v });
-    else if (k === "crawl-delay" && Number.isFinite(Number(v))) cur.delay = Number(v);
+    else if (k === "crawl-delay" && Number.isFinite(Number(v)) && Number(v) >= 0) cur.delay = Number(v);
   }
-  const mine = groups.filter((g) => g.agents.includes("curl"));
-  const use = mine.length ? mine : groups.filter((g) => g.agents.includes("*"));
-  return { rules: use.flatMap((g) => g.rules), delay: use.map((g) => g.delay).find((d) => d !== null) ?? null };
+  let use = groups.filter((g) => g.agents.some((a) => a === TOKEN || a.startsWith(TOKEN + "/")));
+  if (!use.length) use = groups.filter((g) => g.agents.includes("*"));
+  const ds = use.map((g) => g.delay).filter((d) => d !== null);
+  return { rules: use.flatMap((g) => g.rules), delay: ds.length ? Math.max(...ds) : 0 };
 };
-const allowedBy = (rb, p) => {
+const allowedBy = (rules, p) => {
   let best = null;
-  for (const r of rb.rules) {
+  for (const r of rules) {
     if (!r.p) continue;
     const re = new RegExp("^" + r.p.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\\\$$/, "$"));
-    if (re.test(p) && (!best || r.p.length > best.len || (r.p.length === best.len && r.allow))) best = { len: r.p.length, allow: r.allow, rule: (r.allow ? "Allow: " : "Disallow: ") + r.p };
+    if (re.test(p) && (!best || r.p.length > best.p.length || (r.p.length === best.p.length && r.allow))) best = r;
   }
-  return best || { allow: true, rule: "no rule matches" };
+  return best ? { allow: best.allow, rule: (best.allow ? "Allow: " : "Disallow: ") + best.p } : { allow: true, rule: "no rule matches" };
 };
 const inWindowOf = (v, j) => {
-  const cut = now - 30 * 24 * HOUR;
+  const cut = now - 30 * DAY;
   const ok = (x) => { const n = typeof x === "number" ? x : Date.parse(String(x ?? "")); return Number.isFinite(n) && n >= cut; };
   if (v === "greenhouse") { const a = Array.isArray(j && j.jobs) ? j.jobs : []; return { open: a.length, inWindow: a.filter((x) => x && ok(x.first_published)).length }; }
   if (v === "ashby") { const a = (Array.isArray(j && j.jobs) ? j.jobs : []).filter((x) => x && x.isListed !== false); return { open: a.length, inWindow: a.filter((x) => ok(x.publishedAt)).length }; }
   const a = Array.isArray(j) ? j : []; return { open: a.length, inWindow: a.filter((x) => x && ok(x.createdAt)).length };
 };
 
-for (const [h, list] of hosts) {
-  const H = { reads: 0, robots: null, closed: null, disallowed: [], gapS: null };
+const ROBOTS_401 = ["api.ashbyhq.com"];
+for (const [h, plan] of hosts) {
+  const key = stopKeyOf(h);
+  const H = { key, reads: 0, robots: null, closed: null, disallowed: [], allowed: [], gapS: null };
   out.hosts[h] = H;
-  const cb = closedBy(h);
-  if (cb) { H.closed = cb; list.forEach((b) => un(b, cb)); continue; }
-  const lk = lock(h);
-  if (!lk.f) { H.closed = lk.why; list.forEach((b) => un(b, lk.why)); continue; }
+  const shut = (why) => { H.closed = why; for (const b of plan.boards) if (!out.boards[b.key]) un(b, why); };
+  const off = offReason(h); if (off) { shut(off); continue; }
+  if (closedRun.has(key)) { shut(closedRun.get(key)); continue; }
+  const c = closure(key); if (c) { closedRun.set(key, c); shut(c); continue; }
+  const lk = lockHost(h); if (lk.why) { shut(lk.why); continue; }
   try {
-    const stop = (why, where) => { out.stops.push({ host: h, at: new Date().toISOString(), why: why + " on " + where }); H.closed = "stopped at " + why + " on " + where + ": no further request to " + h + " this run, closed for the UTC day"; };
-    const r = get("https://" + h + "/robots.txt"); H.reads++;
-    const st = stopOf(r);
-    if (st) { stop(st, "robots.txt"); list.forEach((b) => un(b, H.closed)); continue; }
-    let rb = { rules: [], delay: null };
-    if (r.code >= 200 && r.code < 300) { rb = robotsOf(r.body); H.robots = { code: r.code, rules: rb.rules.length, delay: rb.delay }; }
-    else if (r.code >= 400 && r.code < 500) H.robots = { code: r.code, note: "unavailable: no rule (RFC 9309 2.3.1.3)" };
-    else { H.robots = { code: r.code }; H.closed = "robots.txt answered " + (r.code || "nothing") + ": unreachable, so the host is closed for the run (RFC 9309)"; list.forEach((b) => un(b, H.closed)); continue; }
-    const gap = Math.max(1.1, Number(rb.delay) || 0); H.gapS = gap;
-    let stopped = false;
-    for (const b of list) {
-      if (stopped) { un(b, H.closed); continue; }
-      const a = allowedBy(rb, b.path);
-      if (!a.allow) { H.disallowed.push({ path: b.path, rule: a.rule }); un(b, "robots.txt disallows " + b.path + " (" + a.rule + ")"); continue; }
-      cp.spawnSync("sleep", [String(gap)]);
-      const f = get("https://" + h + b.path); H.reads++;
-      const s = stopOf(f);
-      if (s) { stopped = true; stop(s, b.key); un(b, H.closed); continue; }
-      if (f.code !== 200) { un(b, "the feed answered " + (f.code || "nothing")); continue; }
+    const pace = familyOf(h) === "lever.co" ? 1.15 : 1.1;
+    const r = send(h, "/robots.txt", "robots", pace);
+    if (r.refused) { shut(r.refused); continue; }
+    H.reads++;
+    if (r.stopped) { shut(closedRun.get(key)); continue; }
+    if (r.err) { H.robots = { code: 0, verdict: "not-read" }; shut("robots.txt: " + r.err + ": the host is not read this run"); continue; }
+    let rb = { rules: [], delay: 0 };
+    if (r.code === 200) { rb = robotsOf(r.body); H.robots = { code: 200, verdict: "read", rules: rb.rules.length, delay: rb.delay }; }
+    else if (r.code === 404 || r.code === 410) H.robots = { code: r.code, verdict: "no-rules" };
+    else if (r.code === 401 && ROBOTS_401.includes(h)) H.robots = { code: 401, verdict: "no-rules", note: "the .103 R1 exception: api.ashbyhq.com answers 401 to every robots read" };
+    else { H.robots = { code: r.code, verdict: "not-read" }; shut("robots.txt answered " + r.code + ": the host is not read this run"); continue; }
+    const gap = Math.max(pace, rb.delay); H.gapS = gap;
+    for (const x of plan.checks) { const a = allowedBy(rb.rules, x.path); (a.allow ? H.allowed : H.disallowed).push({ path: x.path, rule: a.rule, keys: x.keys.slice(0, 5) }); }
+    for (const b of plan.boards) {
+      const a = allowedBy(rb.rules, b.path);
+      if (!a.allow) { H.disallowed.push({ path: b.path, rule: a.rule, keys: [b.key] }); un(b, "robots.txt disallows " + b.path + " (" + a.rule + ")"); continue; }
+      const f = send(h, b.path, "get", gap);
+      if (f.refused) { un(b, f.refused); continue; }
+      H.reads++;
+      if (f.stopped) { H.closed = closedRun.get(key); un(b, H.closed); continue; }
+      if (f.err) { un(b, f.err + ", not retried"); continue; }
+      if (f.code !== 200) { un(b, "the feed answered " + f.code + ", not retried"); continue; }
       let j; try { j = JSON.parse(f.body); } catch { un(b, "the feed answered non-JSON"); continue; }
       out.boards[b.key] = { why: b.why, state: "read", ...inWindowOf(L.vOf(b.key), j), at: new Date().toISOString() };
     }
-  } finally { try { fs.unlinkSync(lk.f); } catch { /* gone */ } }
+  } finally { lk.names.forEach(release); }
 }
 out.ran = true;
 done();
 NODE
 
   VD104_H="$VD104_H" VD104_N="$VD104_N" VD104_STATE="$VD104_STATE" VD104_MANIFEST="$VD104_MANIFEST" VD104_NOTES="$VD104_NOTES" \
-  VD104_SR_BEFORE="${VD104_SR_BEFORE:-}" VD104_B1_BOUND="${VD104_B1_BOUND:-}" VD104_LAP_BAR="${VD104_LAP_BAR:-}" VD104_QV="$VD104_QV" VD104_V1="$VD104_V1" \
+  VD104_SR_BEFORE="${VD104_SR_BEFORE:-}" VD104_B1_BOUND="${VD104_B1_BOUND:-}" VD104_LAP_BAR="${VD104_LAP_BAR:-}" VD104_QV="$VD104_QV" \
   VD104_KEYED="$([ -n "${RB_API_KEY_FRESH:-}" ] && echo 1)" VD104_INLINE_BATCH="$( [ -f "$VD104_BATCH_LIB" ] && (. "$VD104_BATCH_LIB" >/dev/null 2>&1; declare -F board_batch_lines >/dev/null) && echo 0 || echo 1)" \
   VD104_LAPS="${VD104_LAPS:-$HOME/.config/resumebooster/verify-state/cold-wraps.json}" node - <<'NODE'
 const L = require("/tmp/vd_104_lib.js");
@@ -457,9 +691,13 @@ const reads = [];
 for (let i = 0; i < Number(E.VD104_N); i++) { const st = L.read("/tmp/vd_104_st_" + i + ".json"); if (st && typeof st === "object" && !Array.isArray(st)) reads.push({ st, t: tAt(i), ss: st.sliceStats && typeof st.sliceStats === "object" ? st.sliceStats : null }); }
 let state = {}; try { state = JSON.parse(fs.readFileSync(E.VD104_STATE, "utf8")) || {}; } catch { /* first run */ }
 const save = () => { try { fs.mkdirSync(require("path").dirname(E.VD104_STATE), { recursive: true }); fs.writeFileSync(E.VD104_STATE, JSON.stringify(state, null, 1) + "\n"); } catch { /* best effort */ } };
-const M = L.read(E.VD104_MANIFEST);
-const ents = L.entriesOf(M);
+const M = L.manifestOf(E.VD104_MANIFEST);
+const cat = L.read("/tmp/vd_104_catalog.json");
+const inCat = (k) => L.inCat(cat, k);
+const mUse = M.present && M.json && M.ents.length > 0;
 const noM = "the checkout carries no .104 manifest (" + E.VD104_MANIFEST + "): the 104-catalogue lane has not merged";
+const noUse = !M.present ? noM : "the manifest at " + E.VD104_MANIFEST + " yields no usable entry (see MAN), so this line is not judged";
+const ents = mUse ? M.ents.filter((e) => L.live(e, cat)) : [];
 const plan = L.read("/tmp/vd_104_plan.json") || { count: {}, rows: {}, fd: {}, sr: {} };
 const F = L.read("/tmp/vd_104_feeds.json") || { ran: false, why: "the feed reader wrote nothing", hosts: {}, boards: {}, stops: [] };
 const countOf = (k) => { const n = plan.count[k]; const j = n ? L.read("/tmp/vd_104_" + n + ".json") : null; return j && num(j.total) !== null ? j.total : null; };
@@ -468,52 +706,83 @@ const rowsFile = (k, limit) => "/tmp/vd_104_" + (plan.rows[k + "@" + limit] || "
 const feedOf = (k) => { const b = F.boards && F.boards[k]; return b && b.state === "read" && num(b.inWindow) !== null ? b.inWindow : null; };
 const feedWhy = (k) => { const b = F.boards && F.boards[k]; return b ? (b.state === "read" ? "read" : b.reason) : (F.ran ? "not read" : F.why); };
 const inline = E.VD104_INLINE_BATCH !== "0";
-const BATCH = ["PV1", "ID1", "SR1", "FD1"];
-
-// Stops this run's reader recorded are kept whatever else resets: they close a host for the day.
-const keepStops = (Array.isArray(state.stops) ? state.stops : []).concat(Array.isArray(F.stops) ? F.stops : []).filter((x) => x && now - Date.parse(x.at) <= 8 * 24 * HOUR).slice(-50);
 
 // ── the code lines: judged as soon as .104 answers ──
+{ const tag = "MAN";
+  const by = M.ents.reduce((o, e) => { o[e.act] = (o[e.act] || 0) + 1; return o; }, {});
+  if (!M.present) say("INFO", tag, noM);
+  else if (!M.json) say("FAIL", tag, E.VD104_MANIFEST + " is not JSON: " + peek(E.VD104_MANIFEST));
+  else if (!M.ents.length && !M.unknown.length && !M.badKeys.length) say("FAIL", tag, E.VD104_MANIFEST + " yields no entry: it carries neither entries[] (or a top-level array) nor any of the grouped lists (repointed, conditionalRepoint, appended, renamed, retired, pruned, pruneIfDead, notAdded, labelIfEvidenced), so every manifest line would judge nothing");
+  else if (M.unknown.length || M.badKeys.length) say("FAIL", tag, (M.unknown.length ? M.unknown.length + " entr(ies) carry an action outside M-104's vocabulary, first " + JSON.stringify(M.unknown.slice(0, 4)) + ". " : "") + (M.badKeys.length ? M.badKeys.length + " entr(ies) name no vendor:token key, first " + JSON.stringify(M.badKeys.slice(0, 4)) : "") + " (" + M.ents.length + " readable)");
+  else { const cond = M.ents.filter((e) => !L.live(e, cat)).map((e) => e.key);
+    say("PASS", tag, M.ents.length + " entr(ies), " + M.shape + " shape, by action " + JSON.stringify(by) + (M.keyless ? "; " + M.keyless + " not-added name(s) with no vendor key" : "") + (cond.length ? "; " + cond.length + " conditional entr(ies) this checkout's catalogue left out: " + JSON.stringify(cond.slice(0, 4)) : "")); } }
+
 const S = reads.length ? reads[reads.length - 1].st : null;
 { const tag = "AS2"; const q = S && S.questionVendors;
   if (!Array.isArray(q)) say("FAIL", tag, "status carries no questionVendors list: " + peek("/tmp/vd_104_st_0.json"));
   else if (q.includes("ashby")) say("FAIL", tag, "status.questionVendors still lists ashby (" + JSON.stringify(q) + "): ASH-3 did not ship");
   else say("PASS", tag, "status.questionVendors " + JSON.stringify(q) + " lists no ashby"); }
-{ const tag = "AS1"; const a = L.read("/tmp/vd_104_ash.json");
-  const id = a && Array.isArray(a.jobs) && a.jobs[0] && a.jobs[0].id;
-  if (!a || !Array.isArray(a.jobs)) say("FAIL", tag, "the Ashby sample list is unreadable: " + peek("/tmp/vd_104_ash.json"));
-  else if (!id) say("INFO", tag, "no Ashby posting is served, so there is none to ask about");
+const ash = L.read("/tmp/vd_104_ash.json");
+const aid = ash && Array.isArray(ash.jobs) && ash.jobs[0] && typeof ash.jobs[0].id === "string" ? ash.jobs[0].id : null;
+{ const tag = "AS1";
+  if (!ash || !Array.isArray(ash.jobs)) say("FAIL", tag, "the Ashby sample list is unreadable: " + peek("/tmp/vd_104_ash.json"));
+  else if (!aid) say("INFO", tag, "no Ashby posting is served, so there is none to ask about");
   else if (E.VD104_QV !== "absent") say("INFO", tag, "not asked: status lists ashby as a question reader (" + E.VD104_QV + "), so the call could read Ashby's form; AS2 judges the listing");
   else { const q = L.read("/tmp/vd_104_aq.json");
-    if (!q || typeof q !== "object") say("FAIL", tag, id + ": application-questions is unreadable: " + peek("/tmp/vd_104_aq.json"));
-    else if (q.supported === false && (!("questions" in q) || (Array.isArray(q.questions) && q.questions.length === 0))) say("PASS", tag, id + " answers supported:false with no questions" + (q.notReadReason ? " (" + String(q.notReadReason).slice(0, 100) + ")" : ""));
-    else say("FAIL", tag, id + " answers " + JSON.stringify(q).slice(0, 160) + ": job-board still reads Ashby's application form"); } }
-{ const tag = "AS3"; const ix = L.read("/tmp/vd_104_v1.json"); const d = String(((ix && ix.modes) || {}).applicationForm || "");
+    if (!q || typeof q !== "object") say("FAIL", tag, aid + ": application-questions is unreadable: " + peek("/tmp/vd_104_aq.json"));
+    else if (q.supported === false && (!("questions" in q) || (Array.isArray(q.questions) && q.questions.length === 0))) say("PASS", tag, aid + " answers supported:false with no questions" + (q.notReadReason ? " (" + String(q.notReadReason).slice(0, 100) + ")" : ""));
+    else say("FAIL", tag, aid + " answers " + JSON.stringify(q).slice(0, 160) + ": job-board still reads Ashby's application form"); } }
+{ const tag = "AS3"; const NRS = "not-read-on-this-surface";
   const formOf = (j, depth = 0) => { if (!j || typeof j !== "object" || depth > 4) return null; if (j.form && typeof j.form === "object" && "source" in j.form) return j.form; for (const v of Object.values(j)) { const f = formOf(v, depth + 1); if (f) return f; } return null; };
-  if (!d) say("FAIL", tag, "the /v1 index answered no modes.applicationForm: " + peek("/tmp/vd_104_v1.json"));
-  else if (/Ashby/.test(d)) say("FAIL", tag, "the /v1 index's form reader still names Ashby: " + JSON.stringify(d.slice(0, 140)));
-  else if (E.VD104_KEYED === "1" && fs.existsSync("/tmp/vd_104_v1app.json")) {
-    const f = formOf(L.read("/tmp/vd_104_v1app.json"));
-    if (!f) say("FAIL", tag, "/v1's application answer carries no form: " + peek("/tmp/vd_104_v1app.json"));
-    else if (f.source !== "not-read-on-this-surface") say("FAIL", tag, "/v1's application answer for an Ashby posting reads form.source " + JSON.stringify(f.source) + ", not not-read-on-this-surface");
-    else say("PASS", tag, "the /v1 index names no Ashby form reader, and /v1's application answer for an Ashby posting is not-read-on-this-surface");
-  } else say("PASS", tag, "the /v1 index's form reader names no Ashby" + (E.VD104_KEYED === "1" ? " (no Ashby posting to ask /v1 about)" : " (RB_API_KEY_FRESH unset: the keyed application answer is not read)")); }
+  const ix = L.read("/tmp/vd_104_v1.json"); const d = String(((ix && ix.modes) || {}).applicationForm || "");
+  const tl = L.read("/tmp/vd_104_mcptools.json"); const tools = tl && tl.result && Array.isArray(tl.result.tools) ? tl.result.tools : null;
+  const am = tools ? tools.find((t) => t && t.name === "apply_myself") : null; const ad = am ? String(am.description || "") : "";
+  const bad = [], wait = [], good = [];
+  if (!d) bad.push("the /v1 index answered no modes.applicationForm: " + peek("/tmp/vd_104_v1.json") + ".");
+  else if (/Ashby/.test(d)) bad.push("the /v1 index's form reader still names Ashby: " + JSON.stringify(d.slice(0, 140)) + ".");
+  if (!tools) bad.push("the connector's tools/list answered no tool list: " + peek("/tmp/vd_104_mcptools.json") + ".");
+  else if (!am || !ad) bad.push("the connector lists no apply_myself with a description.");
+  else if (/Ashby/.test(ad)) bad.push("the connector's apply_myself still names Ashby as a form reader: " + JSON.stringify(ad.slice(0, 140)) + ".");
+  if (fs.existsSync("/tmp/vd_104_v1app.json")) { const f = formOf(L.read("/tmp/vd_104_v1app.json"));
+    if (!f) bad.push("/v1's application answer for " + aid + " carries no form: " + peek("/tmp/vd_104_v1app.json") + ".");
+    else if (f.source !== NRS) bad.push("/v1's application answer for " + aid + " reads form.source " + JSON.stringify(f.source) + ", not " + NRS + ".");
+    else good.push("/v1"); }
+  if (fs.existsSync("/tmp/vd_104_mcpapp.json")) { const j = L.read("/tmp/vd_104_mcpapp.json"); const r = j && j.result && typeof j.result === "object" ? j.result : null;
+    const text = r ? String(((Array.isArray(r.content) ? r.content : [])[0] || {}).text || "") : "";
+    const sc = r ? (r.structuredContent && typeof r.structuredContent === "object" ? r.structuredContent : (() => { try { return JSON.parse(text); } catch { return null; } })()) : null;
+    const f = formOf(sc);
+    if (!r) bad.push("the connector's apply_myself answered no result for " + aid + ": " + peek("/tmp/vd_104_mcpapp.json") + ".");
+    else if (r.isError && /allowance is spent|Too many/i.test(text)) wait.push("the connector refused for the key's allowance, not the posting (" + text.slice(0, 80) + ")");
+    else if (r.isError) bad.push("the connector's apply_myself refused " + aid + ": " + text.slice(0, 120) + ".");
+    else if (!f && sc && sc.state && sc.state !== "open") wait.push("the posting is " + sc.state + " on the connector, so no form is stated");
+    else if (!f) bad.push("the connector's apply_myself answer for " + aid + " carries no form: " + JSON.stringify(sc).slice(0, 120) + ".");
+    else if (f.source !== NRS) bad.push("the connector's apply_myself answer for " + aid + " reads form.source " + JSON.stringify(f.source) + ", not " + NRS + ".");
+    else good.push("the connector"); }
+  if (bad.length) say("FAIL", tag, bad.join(" "));
+  else if (good.length === 2) say("PASS", tag, "the /v1 index and the connector name no Ashby form reader, and both answer " + NRS + " for " + aid);
+  else say("INFO", tag, "the /v1 index and the connector name no Ashby form reader" + (good.length ? "; " + good.join(" and ") + " answered " + NRS : "") + "; not judged until both answers are read: " + (E.VD104_KEYED !== "1" ? "RB_API_KEY_FRESH is unset, so neither keyed answer was asked" : !aid ? "no Ashby posting is served to ask about" : wait.join("; ") || "an answer is missing")); }
 
 if (inline) { const tag = "PV1"; const adds = L.addsOf(ents);
-  if (!M) say("INFO", tag, noM);
+  const prov = (e) => (Array.isArray(e.prov) ? e.prov.filter((x) => typeof x === "string" && x.trim()).join(" | ") : typeof e.prov === "string" ? e.prov.trim() : "");
+  if (!mUse) say("INFO", tag, noUse);
   else if (!adds.length) say("INFO", tag, "the manifest lists no add");
-  else { const prov = (e) => String(e.provenance ?? e.evidence ?? e.source ?? "").trim();
-    const none = adds.filter((e) => !prov(e)); const cc = adds.filter((e) => /common\s*crawl|commoncrawl|\bcdx\b/i.test(JSON.stringify([e.provenance ?? null, e.evidence ?? null, e.source ?? null])));
+  else { const none = adds.filter((e) => !prov(e)); const cc = adds.filter((e) => /common\s*crawl|commoncrawl|\bcdx\b/i.test(prov(e)));
     if (none.length || cc.length) say("FAIL", tag, (none.length ? none.length + " add(s) name no provenance: " + JSON.stringify(none.slice(0, 5).map((e) => e.key)) + ". " : "") + (cc.length ? cc.length + " add(s) rest on Common Crawl, which this program never uses: " + JSON.stringify(cc.slice(0, 5).map((e) => e.key)) : ""));
     else say("PASS", tag, adds.length + " add(s), each naming its provenance, none Common Crawl"); } }
 
-{ const tag = "R1"; const recs = ents.filter((e) => e.robots && typeof e.robots === "object");
-  const bad = recs.filter((e) => e.robots.allowed === false || (num(e.robots.status) !== null && e.robots.status >= 500));
+{ const tag = "R1";
   const live = Object.entries(F.hosts || {}).filter(([, h]) => h && Array.isArray(h.disallowed) && h.disallowed.length);
-  const read = Object.entries(F.hosts || {}).filter(([, h]) => h && h.robots).map(([h, x]) => h + " " + x.robots.code);
-  if (bad.length || live.length) say("FAIL", tag, (bad.length ? bad.length + " add(s) whose recorded robots read refuses the read path: " + JSON.stringify(bad.slice(0, 5).map((e) => [e.key, e.robots.host ?? null, e.robots.status ?? null])) + ". " : "") + (live.length ? "robots.txt now disallows the read path on " + JSON.stringify(live.map(([h, x]) => [h, x.disallowed[0].rule])) : ""));
-  else if (!recs.length && !read.length) say("INFO", tag, (M ? "the manifest records no robots read" : noM) + "; no host was re-read this run (" + (F.why || "none planned") + ")");
-  else say("PASS", tag, recs.length + " recorded robots read(s) allow the read path; this run's robots reads: " + (read.join(", ") || "none") + " (a 4xx is no rule, RFC 9309)"); }
+  const liveTxt = "this run's robots.txt refuses the read path on " + JSON.stringify(live.map(([h, x]) => [h, x.disallowed[0].path, x.disallowed[0].rule, (x.disallowed[0].keys || [])[0] || null]));
+  if (!mUse) { if (live.length) say("FAIL", tag, liveTxt); else say("INFO", tag, noUse + "; no new host is known to judge"); }
+  else { const recs = L.newOf(ents).filter((e) => e.robots);
+    const bad = recs.filter((e) => e.robots.allowed === false);
+    const nh = L.newHostsOf(ents);
+    const cover = (x) => { if (!x.host) return null; if (recs.some((e) => String(e.robots.host || "").toLowerCase() === x.host && e.robots.allowed === true)) return "record"; const h = F.hosts && F.hosts[x.host]; return h && Array.isArray(h.allowed) && h.allowed.some((a) => a.path === x.path) ? "read " + h.robots.code : null; };
+    const lack = nh.filter((x) => !cover(x));
+    if (bad.length || live.length) say("FAIL", tag, (bad.length ? bad.length + " new board(s) whose recorded robots read refuses the read path: " + JSON.stringify(bad.slice(0, 5).map((e) => [e.key, e.robots.host ?? null, e.robots.status ?? null])) + ". " : "") + (live.length ? liveTxt : ""));
+    else if (!nh.length) say("INFO", tag, "no new board reads from a new host (the shared Greenhouse, Ashby, Lever and Workable hosts are carried); " + recs.length + " recorded robots read(s) allow their path");
+    else if (lack.length) say("INFO", tag, "no robots record and no robots read this run for " + lack.length + " of " + nh.length + " new host(s) [host, first key, why]: " + JSON.stringify(lack.slice(0, 6).map((x) => [x.host, x.keys[0], x.host && F.hosts && F.hosts[x.host] && F.hosts[x.host].closed ? F.hosts[x.host].closed : x.host ? (F.ran ? "not read this run" : F.why) : "no read host known here"])) + "; R1 is not judged until each is covered");
+    else say("PASS", tag, nh.length + " new host(s), each with a recorded robots read or this run's robots read allowing its read path: " + JSON.stringify(nh.slice(0, 6).map((x) => [x.host, x.path, cover(x)]))); } }
 
 // DK and RB1: the deploy notes' .104 entry.
 const notes = (() => { try { return fs.readFileSync(E.VD104_NOTES, "utf8"); } catch { return null; } })();
@@ -547,10 +816,10 @@ const ageH = Number.isFinite(since) ? (now - since) / HOUR : null;
 const clock = !S ? "no status read answered JSON" : !reads[reads.length - 1].ss ? "status carries no sliceStats" : !lo ? "sliceStats.build is " + reads[reads.length - 1].ss.build + ", not the serving " + serving + ": no slice of this build has run yet" : ageH === null ? "status states no sliceStats.buildSince" : "the first slice of this build was " + ageH.toFixed(1) + " h ago";
 say("INFO", "clock", clock + "; " + reads.length + " status read(s); feeds: " + (F.ran ? Object.entries(F.hosts || {}).map(([h, x]) => h + " " + x.reads + " request(s)" + (x.closed ? " (" + x.closed + ")" : "")).join("; ") || "none planned" : F.why));
 const DATA = ["RP4", "HA1", "AG1", "AG2", "MILL", "RT2", "N1", "SM1", "LV1", "WB1", "AGE1", "UNDER1", ...(inline ? ["ID1", "SR1", "FD1"] : []), "B1", "H1", "G2", "L", "FR1"];
-if (!S) { for (const t of DATA) say("FAIL", t, "no status read answered JSON: " + peek("/tmp/vd_104_st_0.json")); say("INFO", "SMP", "unverified: needs the T3 one-minute poll series"); state.stops = keepStops; save(); process.exit(0); }
-if (!lo || ageH === null) { for (const t of DATA) say("INFO", t, "waits for a slice of this build (" + clock + ")"); say("INFO", "SMP", "unverified: needs the T3 one-minute poll series"); state.stops = keepStops; save(); process.exit(0); }
+if (!S) { for (const t of DATA) say("FAIL", t, "no status read answered JSON: " + peek("/tmp/vd_104_st_0.json")); say("INFO", "SMP", "unverified: needs the T3 one-minute poll series"); process.exit(0); }
+if (!lo || ageH === null) { for (const t of DATA) say("INFO", t, "waits for a slice of this build (" + clock + ")"); say("INFO", "SMP", "unverified: needs the T3 one-minute poll series"); process.exit(0); }
 if (state.build !== serving) state = { build: serving };
-state.stops = keepStops;
+delete state.stops;
 for (const k of ["passEnds", "wraps", "fresh", "boot"]) if (!Array.isArray(state[k])) state[k] = [];
 
 // Pass ends and laps of this build, kept across runs.
@@ -566,7 +835,7 @@ const lapWhy = laps ? laps + " lap(s) of this build; the first ended " + new Dat
 
 // RP4: the repoints follow their feed.
 { const tag = "RP4"; const reps = L.repointsOf(ents);
-  if (!M) say("INFO", tag, noM);
+  if (!mUse) say("INFO", tag, noUse);
   else if (!reps.length) say("INFO", tag, "the manifest lists no C1 or A1 repoint");
   else { const c = reps.map((e) => ({ k: e.key, n: countOf(e.key), f: feedOf(e.key), why: feedWhy(e.key) }));
     const bad = c.filter((x) => x.n === null); const meas = c.filter((x) => x.n !== null && x.f !== null);
@@ -579,16 +848,21 @@ const lapWhy = laps ? laps + " lap(s) of this build; the first ended " + new Dat
     else if (!meas.length) say("INFO", tag, s + ": nothing re-read to judge");
     else say("PASS", tag, s + ", each within max(3, 15%) of its feed"); } }
 
-// HA1: the adds serve.
-{ const tag = "HA1"; const adds = L.addsOf(ents).filter((e) => /^(C2|C4|C5|C6|B1)$/.test(e.item));
-  if (!M) say("INFO", tag, noM);
-  else if (!adds.length) say("INFO", tag, "the manifest lists no C2, C4, C5 or C6 add");
-  else { const c = adds.map((e) => ({ k: e.key, n: countOf(e.key), re: feedOf(e.key) ?? num(e.inWindow) }));
-    const bad = c.filter((x) => x.n === null); const none = c.filter((x) => x.n === 0 && x.re !== 0);
+// HA1: the adds serve, unless this run's re-read of the feed lists nothing in the window.
+{ const tag = "HA1"; const adds = L.haOf(ents);
+  if (!mUse) say("INFO", tag, noUse);
+  else if (!adds.length) say("INFO", tag, "the manifest lists no C2, C4, C5, C6 or B1 add");
+  else { const c = adds.map((e) => ({ k: e.key, n: countOf(e.key), re: feedOf(e.key), freeze: e.inWindow, why: feedWhy(e.key) }));
+    const bad = c.filter((x) => x.n === null);
+    const fail = c.filter((x) => x.n === 0 && x.re !== null && x.re > 0);
+    const excused = c.filter((x) => x.n === 0 && x.re === 0);
+    const un0 = c.filter((x) => x.n === 0 && x.re === null);
+    const serve = c.filter((x) => x.n > 0).length;
     if (bad.length) say("FAIL", tag, bad.length + " add count(s) unreadable, first " + bad[0].k);
-    else if (!afterLap24) say("INFO", tag, c.filter((x) => x.n > 0).length + " of " + c.length + " add(s) serve (" + lapWhy + "; judged a lap + 24 h on)");
-    else if (none.length) say("FAIL", tag, none.length + " add(s) serve no row a lap + 24 h on, though their re-read lists in-window postings: " + JSON.stringify(none.slice(0, 8).map((x) => [x.k, x.re])));
-    else say("PASS", tag, c.length + " add(s): each serves, or its re-read lists 0 in the window"); } }
+    else if (!afterLap24) say("INFO", tag, serve + " of " + c.length + " add(s) serve (" + lapWhy + "; judged a lap + 24 h on)");
+    else if (fail.length) say("FAIL", tag, fail.length + " add(s) serve no row a lap + 24 h on, though this run's re-read of their feed lists in-window postings [key, served, re-read]: " + JSON.stringify(fail.slice(0, 8).map((x) => [x.k, x.n, x.re])));
+    else if (un0.length) say("INFO", tag, un0.length + " add(s) serve no row and their feed was not re-read this run, so they are unmeasured, not judged [key, freeze in-window, why]: " + JSON.stringify(un0.slice(0, 8).map((x) => [x.k, x.freeze, x.why])) + "; " + serve + " of " + c.length + " serve");
+    else say("PASS", tag, c.length + " add(s): " + serve + " serve" + (excused.length ? ", " + excused.length + " serve none and this run's re-read lists 0 in the window " + JSON.stringify(excused.slice(0, 6).map((x) => x.k)) : "")); } }
 
 // AG1, AG2, MILL: the recruitment-firm boards.
 const C3 = L.c3Of(ents), C9 = L.c9Of(ents);
@@ -616,36 +890,36 @@ const ovOf = (k) => (OV || []).find((e) => L.oversizeKey(e) === k) || null;
     return [g.k, g.L.length, g.L.length ? Math.round((t.size / g.L.length) * 100) : null, Math.max(0, ...[...t.values()].map((x) => x.size))]; })) + " (the owner ruled: nothing is held automatically)"); }
 
 // RT2: ApexFocusGroup is gone.
-{ const tag = "RT2"; const cat = L.read("/tmp/vd_104_catalog.json"); const has = cat && cat.has && typeof cat.has[L.AFG] === "boolean" ? cat.has[L.AFG] : null; const n = countOf(L.AFG);
+{ const tag = "RT2"; const has = inCat(L.AFG); const n = countOf(L.AFG);
   if (has === true) say("FAIL", tag, "workable:afg is still in this checkout's catalogue (the paid research-panel feed retires under OD1(a))");
   else if (n === null) say("FAIL", tag, "workable:afg's count is unreadable");
   else if (passEndDone && n > 0) say("FAIL", tag, "workable:afg serves " + n + " row(s) after the first pass end");
   else if (!passEndDone || has === null) say("INFO", tag, "workable:afg serves " + n + "; catalogue " + (has === null ? "unreadable here (VD104_CATALOG sets it)" : "without it") + " (" + peWhy + ")");
   else say("PASS", tag, "workable:afg is out of the catalogue and serves no row after the first pass end"); }
 
-// N1: no add prints its slug when its feed names it otherwise.
+// N1: no new board prints its slug when its feed names it otherwise.
 const nrm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
-{ const tag = "N1"; const adds = L.addsOf(ents).filter((e) => typeof e.name === "string" && nrm(e.name) && nrm(e.name) !== nrm(L.tOf(e.key)));
-  if (!M) say("INFO", tag, noM);
-  else if (!adds.length) say("INFO", tag, "no add's name differs from its slug");
+{ const tag = "N1"; const adds = ents.filter((e) => (e.act === "append" || e.act === "readmit") && e.name && nrm(e.name) && nrm(e.name) !== nrm(L.tOf(e.key)));
+  if (!mUse) say("INFO", tag, noUse);
+  else if (!adds.length) say("INFO", tag, "no new board's name differs from its slug");
   else { const got = adds.map((e) => ({ e, L: rowsOf(e.key, 20), f: rowsFile(e.key, 20) })); const bad = got.filter((g) => !g.L);
     const slug = got.filter((g) => g.L && g.L.some((r) => nrm(r.company) === nrm(L.tOf(g.e.key))));
     const judged = got.filter((g) => g.L && g.L.length);
     if (bad.length) say("FAIL", tag, bad.length + " add list(s) unreadable, first " + bad[0].e.key + ": " + peek(bad[0].f));
     else if (slug.length) say("FAIL", tag, slug.map((g) => g.e.key + " serves as " + JSON.stringify(g.L.find((r) => nrm(r.company) === nrm(L.tOf(g.e.key))).company) + ", not " + JSON.stringify(g.e.name)).slice(0, 5).join("; "));
-    else if (!judged.length) say("INFO", tag, "no add whose name differs from its slug serves a row yet");
-    else say("PASS", tag, judged.length + " add(s) serve under a name, not their slug"); } }
+    else if (!judged.length) say("INFO", tag, "no new board whose name differs from its slug serves a row yet");
+    else say("PASS", tag, judged.length + " new board(s) serve under a name, not their slug"); } }
 
 // SM1: SurveyMonkey's old Workday key leaves when it was a repoint.
-{ const tag = "SM1"; const sm = L.smOf(ents);
-  if (!M) say("INFO", tag, noM);
-  else if (!sm) say("INFO", tag, "the manifest names no SurveyMonkey board");
-  else if (sm.act !== "repoint") say("INFO", tag, sm.key + " is an add (" + sm.act + "), not a repoint of " + L.MOMENTIVE + ": nothing leaves");
-  else { const old = typeof sm.from === "string" && L.KEY.test(sm.from) ? sm.from : L.MOMENTIVE; const n = countOf(old);
-    if (n === null) say("FAIL", tag, old + "'s count is unreadable");
-    else if (!passEndDone) say("INFO", tag, old + " serves " + n + " (" + peWhy + ")");
-    else if (n > 0) say("FAIL", tag, old + " serves " + n + " row(s) after the first pass end, though " + sm.key + " replaced it");
-    else say("PASS", tag, old + " serves no row after the first pass end; " + sm.key + " carries SurveyMonkey"); } }
+{ const tag = "SM1"; const sm = mUse ? L.smOf(M.ents) : null;
+  if (!mUse) say("INFO", tag, noUse);
+  else if (!sm) say("INFO", tag, "the manifest pairs no old key with SurveyMonkey: it is an add, so nothing leaves");
+  else if (sm.conditional && inCat(sm.old) !== false) say("INFO", tag, inCat(sm.old) === true ? "this checkout still carries " + sm.old + ": the conditional repoint was not taken, SurveyMonkey is an add and nothing leaves" : "the SurveyMonkey repoint is conditional and this checkout's catalogue is unread here (VD104_CATALOG sets it)");
+  else { const n = countOf(sm.old);
+    if (n === null) say("FAIL", tag, sm.old + "'s count is unreadable");
+    else if (!passEndDone) say("INFO", tag, sm.old + " serves " + n + " (" + peWhy + ")");
+    else if (n > 0) say("FAIL", tag, sm.old + " serves " + n + " row(s) after the first pass end, though " + sm.key + " replaced it");
+    else say("PASS", tag, sm.old + " serves no row after the first pass end; " + sm.key + " carries SurveyMonkey"); } }
 
 // LV1: Lever's gate is wired and sees reads.
 { const tag = "LV1"; const P = S.pacing; const lv = P && typeof P === "object" ? P["api.lever.co"] : null; const reads0 = !(lv && num(lv.reads) > 0);
@@ -690,9 +964,9 @@ const nrm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 if (inline) {
   // ID1: the batch serves under its gate's identity name (case-sensitive, legal suffixes allowed).
   { const tag = "ID1"; const suf = (s) => String(s ?? "").trim().replace(/[\s,]+(inc\.?|incorporated|llc|l\.l\.c\.|ltd\.?|limited|plc|gmbh|ag|sa|s\.a\.|b\.v\.|bv|corp\.?|corporation|co\.?|company|pty\.?\s*ltd\.?|sas|srl|oy|ab|as|aps|nv)$/i, "").trim();
-    const scope = ents.filter((e) => typeof e.name === "string" && ((e.act === "append" && /^(C4|B1)$/.test(e.item)) || (e.act === "name" && afterLap24)));
-    if (!M) say("INFO", tag, noM);
-    else if (!scope.length) say("INFO", tag, "no C4/B1 add (or C7 name past a lap + 24 h) to judge");
+    const scope = ents.filter((e) => e.name && ((e.act === "append" && /^(C4|B1)$/.test(e.item)) || (e.act === "name" && afterLap24)));
+    if (!mUse) say("INFO", tag, noUse);
+    else if (!scope.length) say("INFO", tag, "no named C4/B1 add (or C7 name past a lap + 24 h) to judge");
     else { const got = scope.map((e) => ({ e, L: rowsOf(e.key, 20), f: rowsFile(e.key, 20) })); const bad = got.filter((g) => !g.L);
       const off = got.filter((g) => g.L && g.L.some((r) => suf(r.company) !== suf(g.e.name))); const judged = got.filter((g) => g.L && g.L.length);
       if (bad.length) say("FAIL", tag, bad.length + " list(s) unreadable, first " + bad[0].e.key + ": " + peek(bad[0].f));
@@ -700,8 +974,8 @@ if (inline) {
       else if (!judged.length) say("INFO", tag, "none of " + scope.length + " board(s) serves a row yet");
       else say("PASS", tag, judged.length + " board(s) serve under their identity name"); } }
   // SR1: the searched roles keep their reach.
-  { const tag = "SR1"; const roles = L.rolesOf(M, E.VD104_SR_BEFORE);
-    if (!roles.length) say("INFO", tag, M ? "the manifest records no searchedRoles readings (VD104_SR_BEFORE names a file of them)" : noM);
+  { const tag = "SR1"; const roles = L.rolesOf(M.json ? L.read(E.VD104_MANIFEST) : null, E.VD104_SR_BEFORE);
+    if (!roles.length) say("INFO", tag, M.present ? "the manifest records no searchedRoles readings (VD104_SR_BEFORE names a file of them)" : noM);
     else { const c = roles.map((r) => { const j = plan.sr[r.q] ? L.read("/tmp/vd_104_" + plan.sr[r.q] + ".json") : null; return { q: r.q, before: num(r.before), n: j && num(j.total) !== null ? j.total : null }; });
       const low = c.filter((x) => x.n !== null && x.before !== null && x.n < 0.98 * x.before); const un = c.filter((x) => x.n === null || x.before === null);
       const s = "[role, before, now] " + JSON.stringify(c.map((x) => [x.q, x.before, x.n]));
@@ -710,7 +984,7 @@ if (inline) {
       else say("PASS", tag, s + (un.length ? "; " + un.length + " unavailable (INFO)" : "")); } }
   // FD1: the adds' served category shares, for the changelog.
   { const tag = "FD1"; const vs = Object.entries(plan.fd || {});
-    if (!M) say("INFO", tag, noM);
+    if (!mUse) say("INFO", tag, noUse);
     else if (!vs.length) say("INFO", tag, "the manifest lists no add");
     else { const got = vs.map(([v, n]) => ({ v, j: L.read("/tmp/vd_104_" + n + ".json"), f: "/tmp/vd_104_" + n + ".json" })); const bad = got.filter((g) => !g.j || !Array.isArray(g.j.jobs));
       if (bad.length) say("FAIL", tag, "the adds' " + bad[0].v + " sample is unreadable: " + peek(bad[0].f));
@@ -723,13 +997,14 @@ if (inline) {
   for (const r of reads) { const b = r.st.bootstrapQueue; if (b && b.forVersion === serving && typeof b.pending === "number" && !state.boot.some((x) => x[0] === r.t)) state.boot.push([r.t, b.pending, num(r.st.catalogSize)]); }
   state.boot = state.boot.sort((a, b) => a[0] - b[0]).slice(-200); const Bs = state.boot;
   let rise = null; for (let i = 1; i < Bs.length && !rise; i++) if (Bs[i][2] === Bs[i - 1][2] && Bs[i][1] > Bs[i - 1][1]) rise = [Bs[i - 1], Bs[i]];
-  const bound = M ? L.addsOf(ents).length + ents.filter((e) => e.act === "repoint").length + 10 : num(Number(E.VD104_B1_BOUND || "NaN"));
+  const nb = L.newOf(ents).length;
+  const bound = mUse ? nb + 10 : M.present ? null : num(Number(E.VD104_B1_BOUND || "NaN"));
   const first = Bs.length ? Bs[0][1] : null; const f = (x) => x[1] + " at " + new Date(x[0]).toISOString();
-  const s = "first pending at this build " + first + (bound !== null ? " (bound: adds + repoints + 10 = " + bound + ")" : "") + "; " + Bs.length + " read(s), catalogSize " + cs;
+  const s = "first pending at this build " + first + (bound !== null ? " (bound: new boards + 10 = " + bound + ")" : "") + "; " + Bs.length + " read(s), catalogSize " + cs;
   if (!Bs.length) say("INFO", tag, "no read yet shows the queue at forVersion " + serving);
   else if (rise) say("FAIL", tag, "pending rose from " + f(rise[0]) + " to " + f(rise[1]) + " at an unchanged version and catalogue: the queue was seeded again");
   else if (bound !== null && first > bound) say("FAIL", tag, s + ": the seed holds more than what is new");
-  else say(bound !== null ? "PASS" : "INFO", tag, s + (bound !== null ? "" : " (" + noM + "; VD104_B1_BOUND sets the bound)")); }
+  else say(bound !== null ? "PASS" : "INFO", tag, s + (bound !== null ? "" : " (" + (M.present ? noUse : noM + "; VD104_B1_BOUND sets the bound") + ")")); }
 
 // H1: the catalogue mark follows the catalogue.
 { const tag = "H1"; const cs = num(S.catalogSize), hw = num(S.catalogHighwater), bl = S.orphanPruneBlocked; const s = "catalogSize " + cs + ", catalogHighwater " + hw + ", orphanPruneBlocked " + bl;
@@ -738,8 +1013,8 @@ if (inline) {
   else say("PASS", tag, s + " " + peWhy); }
 
 // G2: the build serves what its freeze read listed.
-{ const tag = "G2"; const g = ents.filter((e) => ["append", "repoint", "readmit"].includes(e.act) && num(e.inWindow) !== null && e.inWindow > 0);
-  if (!M) say("INFO", tag, noM);
+{ const tag = "G2"; const g = ents.filter((e) => L.NEW.includes(e.act) && num(e.inWindow) !== null && e.inWindow > 0);
+  if (!mUse) say("INFO", tag, noUse);
   else if (!g.length) say("INFO", tag, "the manifest states no in-window count to judge against");
   else { const c = g.map((e) => [e.key, countOf(e.key), e.inWindow]); const bad = c.filter((x) => x[1] === null);
     const served = c.reduce((a, x) => a + (x[1] || 0), 0), want = c.reduce((a, x) => a + x[2], 0); const s = served + " served of " + want + " in-window at the freeze read (" + Math.round((served / want) * 100) + "%) over " + c.length + " board(s)";
