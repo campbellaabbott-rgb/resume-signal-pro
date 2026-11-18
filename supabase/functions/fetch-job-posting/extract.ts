@@ -15,8 +15,8 @@
  * JazzHR and USAJOBS pages are tried for a JobPosting; where there is none
  * the person is asked to paste the text.
  *
- * Pure, so vitest runs every parser on captured shapes. The one clock this
- * file touches is the shared host gate's (pacedFetch, below), handed in.
+ * Pure, so vitest runs every parser on captured shapes. The one exception is
+ * slotDeps, at the end, which hands the shared host gate the wall clock.
  */
 import { dropHiddenElements } from "../_shared/posting-text.ts";
 import { awaitHostSlot, hostDelayOf, type GateDeps, type GateStore } from "../_shared/host-gate.ts";
