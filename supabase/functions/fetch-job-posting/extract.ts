@@ -15,9 +15,11 @@
  * JazzHR and USAJOBS pages are tried for a JobPosting; where there is none
  * the person is asked to paste the text.
  *
- * Pure, so vitest runs every parser on captured shapes.
+ * Pure, so vitest runs every parser on captured shapes. The one clock this
+ * file touches is the shared host gate's (pacedFetch, below), handed in.
  */
 import { dropHiddenElements } from "../_shared/posting-text.ts";
+import { awaitHostSlot, hostDelayOf, type GateDeps, type GateStore } from "../_shared/host-gate.ts";
 
 export interface Posting {
   title: string | null;
@@ -195,6 +197,8 @@ export function apiPlanFor(u: URL, vendor: string): ApiPlan | null {
   }
   if (vendor === "lever") {
     // jobs[.eu].lever.co/{token}/{uuid}[/apply]
+    // Both API hosts state a crawl-delay: this URL is only ever sent through
+    // pacedFetch (the end of this file), on the slot job-board's reads take.
     const [token, id] = p;
     if (!SAFE.test(token ?? "") || !/^[0-9a-f-]{36}$/i.test(id ?? "")) return null;
     const api = host.includes(".eu.") ? "api.eu.lever.co" : "api.lever.co";
@@ -364,4 +368,39 @@ export function vendorPageText(html: string, vendor: string): Posting | null {
     return posting(head[0] || null, head.length > 2 ? head[1] : null, end ? rest.slice(0, end.index) : rest.slice(0, 200_000));
   }
   return null;
+}
+
+// ── the shared host gate (board .104, lane 104-lever-gate) ───────────────────
+
+/**
+ * ONE STATED CRAWL-DELAY, EVERY CALLER. Lever's two API hosts state
+ * Crawl-delay: 1, and job-board has kept it since .103 through
+ * _shared/host-gate.ts. This function was the other caller of those hosts and
+ * asked them ungated. Now every request it sends goes through pacedFetch: a
+ * host the gate's table names takes its slot on the same job_board_meta row
+ * job-board's reads take, so the gap holds across both functions and
+ * job-board's status.pacing counts both. A slot not reached inside
+ * SLOT_WAIT_MS is answered busy (429, x-rb-gate: deferred) and nothing is
+ * sent; readPosting then reads the posting's own page, on a host that states
+ * no delay. A host the table does not name is sent at once, gate untouched.
+ */
+export type Send = (url: string, init: RequestInit) => Promise<Response>;
+
+/** The longest a request waits for its slot: the 9 s fetch deadline still leaves the request 5 s. */
+export const SLOT_WAIT_MS = 4_000;
+
+/** One isolate's gate over the shared row store: the wall clock, and its own queue per host. */
+export function slotDeps(store: GateStore | null): GateDeps {
+  return { store, now: Date.now, sleep: (ms) => new Promise((r) => setTimeout(r, ms)), local: new Map(), queue: new Map(), maxWaitMs: SLOT_WAIT_MS };
+}
+
+/** `send` behind the gate. `gate` is asked only for a paced host, so an unpaced read never opens a client. */
+export function pacedFetch(send: Send, gate: () => GateDeps): Send {
+  return async (url, init) => {
+    if (!hostDelayOf(url)) return send(url, init);
+    const admitted = await awaitHostSlot(url, gate());
+    // The fetch's own deadline may have passed while it queued: a request nobody is waiting for is not sent.
+    if (!admitted || init.signal?.aborted) return new Response(null, { status: 429, headers: { "x-rb-gate": "deferred" } });
+    return send(url, init);
+  };
 }
