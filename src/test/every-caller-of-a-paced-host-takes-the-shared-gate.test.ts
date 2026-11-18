@@ -24,15 +24,17 @@
  *     that names a paced host is a gated caller or an exception pinned here
  *     with its reason, every raw fetch in job-board is the gated one, a call to
  *     job-board itself or a pinned exception, and no host job-board paces is one
- *     fetch-job-posting may ask without the gate. A new caller fails here until
- *     it takes the gate or is named.
+ *     fetch-job-posting may ask without the gate, in any spelling its fence
+ *     admits (a trailing dot, capitals, an encoded dot). A new caller fails here
+ *     until it takes the gate or is named.
  *
  * TEETH: the same two callers with fetch-job-posting ungated fail the gap and
  * the count; a planted caller in a string, a packed catalogue entry or a shell
  * line is found while the same host in a line-leading comment is not; an
  * unclassified fetch and a shadowed self-URL are caught; a SQL caller through
  * pg_net is caught; an iCIMS tenant on the vendor's own subdomain would be
- * reachable ungated.
+ * reachable ungated; a gate that judges a link's host as spelled sends a paced
+ * host written with a trailing dot (the review of 2026-11-18 found that build).
  */
 import { describe, expect, it, vi } from "vitest";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -41,7 +43,7 @@ import ts from "typescript";
 import { awaitHostSlot, HOST_DELAY_MS, hostDelayOf, metaGateStore, pacingOf, type GateDeps, type GateStats } from "../../supabase/functions/_shared/host-gate";
 import { pacedFetch, slotDeps, SLOT_WAIT_MS, type Send } from "../../supabase/functions/fetch-job-posting/extract";
 import { readPosting } from "../../supabase/functions/fetch-job-posting/handler";
-import { vendorOfHost } from "../../supabase/functions/fetch-job-posting/hosts";
+import { checkFetchUrl, vendorOfHost } from "../../supabase/functions/fetch-job-posting/hosts";
 import { FETCH_DEADLINE_MS } from "../../supabase/functions/fetch-job-posting/net-guard";
 import { JOB_SOURCES } from "../../supabase/functions/job-board/sources";
 import { compile, fnSource } from "./helpers/lift-index";
@@ -202,6 +204,51 @@ describe("a slot not reached in time is answered busy: nothing is sent to the pa
     expect([pasted.ok, sent]).toEqual([false, []]);
   });
 
+  it("a paced host spelled with a trailing dot, in capitals or on a port of its own is judged by its bare name: held, nothing is sent", async () => {
+    const sent: string[] = [];
+    const raw: Send = async (u) => { sent.push(u); return new Response(LEVER_JSON, asJson); };
+    const held = heldGate();
+    const f = pacedFetch(raw, held.gate);
+    const spelled = [
+      `https://api.lever.co./v0/postings/acme/${UUID}?mode=json`,
+      `https://API.LEVER.CO./v0/postings/acme/${UUID}?mode=json`,
+      `https://api.eu.lever.co./v0/postings/acme/${UUID}?mode=json`,
+      `https://api.lever.co../v0/postings/acme/${UUID}?mode=json`,
+      `https://api.lever.co%2E/v0/postings/acme/${UUID}?mode=json`,
+      `https://api.lever.co:8443/v0/postings/acme/${UUID}?mode=json`,
+    ];
+    for (const u of spelled) expect([u, (await f(u, {})).headers.get("x-rb-gate")]).toEqual([u, "deferred"]);
+    expect(sent).toEqual([]);
+    // Five took the gate's turn; the port of its own is answered without one (the table keys no such host).
+    expect(held.asked()).toBe(5);
+    // TEETH: as spelled, neither host is one the gate's table names, so judged as given they would have been sent.
+    expect([hostDelayOf(spelled[0]), hostDelayOf(spelled[5])]).toEqual([null, null]);
+  });
+
+  it("an admitted dotted spelling takes the bare host's row and is sent under the bare name", async () => {
+    const db = new FakeDb({ job_board_meta: ["k"] });
+    const sent: string[] = [];
+    const f = pacedFetch(async (u) => { sent.push(u); return new Response(LEVER_JSON, asJson); }, () => slotDeps(metaGateStore(db)));
+    expect((await f(`https://api.lever.co./v0/postings/acme/${UUID}?mode=json`, {})).status).toBe(200);
+    expect(sent).toEqual([POSTING_API]);
+    expect(Object.keys(pacingOf(db.rows("job_board_meta") as MetaRow[]))).toEqual(["api.lever.co"]);
+  });
+
+  it("through readPosting: a pasted dotted API link, and a page that redirects to one, send nothing to the API while the slot is held", async () => {
+    const sent: string[] = [];
+    const dotted = `https://api.eu.lever.co./v0/postings/acme/${UUID}?mode=json`;
+    const raw: Send = async (u) => {
+      sent.push(u);
+      return new URL(u).host === "jobs.lever.co" ? new Response(null, { status: 302, headers: { location: dotted } }) : new Response(LEVER_JSON, asJson);
+    };
+    const fetch = pacedFetch(raw, heldGate().gate);
+    const deps = { fetch, resolve: async () => [PUBLIC_V4] };
+    const pasted = await readPosting(new URL(`https://api.lever.co./v0/postings/acme/${UUID}?mode=json`), "lever", deps);
+    expect([pasted.ok, sent]).toEqual([false, []]);
+    const redirected = await readPosting(new URL(POSTING_LINK), "lever", deps);
+    expect([redirected.ok, sent]).toEqual([false, [POSTING_LINK]]);
+  });
+
   it("the wait for a slot leaves the request at least 5 s of its fetch deadline", () => {
     expect(SLOT_WAIT_MS + 5_000).toBeLessThanOrEqual(FETCH_DEADLINE_MS);
   });
@@ -260,6 +307,10 @@ describe("the shipped fetch-job-posting bundle", () => {
       sent.length = 0;
       const third = await handler(post(POSTING_API));
       expect(await third.json()).toMatchObject({ ok: false });
+      expect(sent).toEqual([]);
+      // The same link with the API host spelled with a trailing dot, which the host list admits: refused, nothing sent.
+      const fourth = await handler(post(`https://api.lever.co./v0/postings/acme/${UUID}?mode=json`));
+      expect(await fourth.json()).toMatchObject({ ok: false });
       expect(sent).toEqual([]);
       expect(pacingOf(rows)["api.lever.co"].reads).toBe(1);
     } finally {
@@ -346,6 +397,25 @@ function scan() {
 }
 
 type Pin = { hosts: string[]; why: string };
+
+/** Ways one host can be spelled in a link or a redirect: as catalogued, in capitals, with trailing dots, an encoded or ideographic dot, a port. */
+const spellingsOf = (h: string) => [h, h.toUpperCase(), `${h}.`, `${h.toUpperCase()}.`, `${h}..`, `${h}%2E`, `${h}\u3002`, `${h}:443`, `${h}.:443`, `${h}:8443`];
+
+/** Whether fetch-job-posting's fence (checked on every hop) lets a request go to this spelling. */
+function admits(spelling: string): boolean {
+  try { return checkFetchUrl(new URL(`https://${spelling}/v0/x`)).ok === true; } catch { return false; }
+}
+
+/** The admitted spellings of `hosts` that `wrap` sends while the gate's row holds the next slot a minute out. */
+async function sentWhileHeld(wrap: (send: Send, gate: () => GateDeps) => Send, hosts: string[]): Promise<string[]> {
+  const out: string[] = [];
+  for (const s of hosts.flatMap(spellingsOf).filter((x) => admits(x))) {
+    const sent: string[] = [];
+    await wrap(async (u) => { sent.push(u); return new Response("{}"); }, heldGate().gate)(new URL(`https://${s}/v0/x`).toString(), {});
+    if (sent.length) out.push(s);
+  }
+  return out;
+}
 const LEVER_BOTH = ["api.lever.co", "api.eu.lever.co"];
 
 /** Edge code that builds a request to a paced host, each proven on the gate by a test that runs it. */
@@ -467,15 +537,22 @@ describe("by code: every caller of a paced host is on the gate or named here", (
     expect(all.map((c) => `${c.file}|${c.top}|${c.arg}`)).toEqual(["index.ts|fetchImpl|url"]);
   });
 
-  it("no host job-board paces is one fetch-job-posting may ask without the gate", () => {
+  it("no host job-board paces, in any spelling the fence admits, is one fetch-job-posting may ask without the gate", async () => {
     const icims = JOB_SOURCES.filter((s) => s.source === "icims").map((s) => s.token.toLowerCase());
     expect(icims.length).toBeGreaterThan(0);
-    const reachable = [...PACED, ...icims].filter((h) => vendorOfHost(h) !== null);
-    expect(reachable).toEqual(expect.arrayContaining(LEVER_BOTH));
-    expect(reachable.filter((h) => !hostDelayOf(`https://${h}/`))).toEqual([]);
+    const hosts = [...PACED, ...icims];
+    const admitted = hosts.flatMap(spellingsOf).filter((s) => admits(s));
+    // The fence forgives a trailing dot and capitals, so those spellings reach the fetch: the line after this one is not vacuous.
+    expect(admitted).toEqual(expect.arrayContaining([...LEVER_BOTH, "api.lever.co.", "API.LEVER.CO.", "api.eu.lever.co.", "api.lever.co%2E"]));
+    expect(await sentWhileHeld(pacedFetch, hosts)).toEqual([]);
+    // TEETH: a gate that judges the URL as given (the build the review of 2026-11-18 caught) sends every dotted spelling.
+    const asGiven = (send: Send, gate: () => GateDeps): Send => async (url, init) =>
+      !hostDelayOf(url) || (await awaitHostSlot(url, gate())) ? send(url, init) : new Response(null, { status: 429 });
+    expect(await sentWhileHeld(asGiven, ["api.lever.co"])).toEqual(["api.lever.co.", "API.LEVER.CO.", "api.lever.co%2E", "api.lever.co\u3002", "api.lever.co.:443"]);
     // TEETH: an iCIMS tenant on the vendor's own subdomain is admitted and unpaced, so a catalogue token of that
     // shape would fail the line above.
     expect([vendorOfHost("acme.icims.com"), hostDelayOf("https://acme.icims.com/")]).toEqual(["icims", null]);
+    expect(await sentWhileHeld(pacedFetch, ["acme.icims.com"])).toContain("acme.icims.com");
   });
 });
 

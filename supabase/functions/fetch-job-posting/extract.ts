@@ -383,6 +383,13 @@ export function vendorPageText(html: string, vendor: string): Posting | null {
  * SLOT_WAIT_MS is answered busy (429, x-rb-gate: deferred) and nothing is
  * sent; readPosting then reads the posting's own page, on a host that states
  * no delay. A host the table does not name is sent at once, gate untouched.
+ *
+ * The host is judged bare (review of 2026-11-18): the fence admits a host
+ * spelled with a trailing dot (hosts.ts drops one before it matches), while
+ * the gate's table keys the bare name, so a link judged as spelled was sent
+ * with no slot asked. A paced host is gated and sent under its bare name, so
+ * the slot taken and the request sent name one host; a paced host on a port of
+ * its own has no slot the table keys, and is answered busy, unsent.
  */
 export type Send = (url: string, init: RequestInit) => Promise<Response>;
 
@@ -394,13 +401,29 @@ export function slotDeps(store: GateStore | null): GateDeps {
   return { store, now: Date.now, sleep: (ms) => new Promise((r) => setTimeout(r, ms)), local: new Map(), queue: new Map(), maxWaitMs: SLOT_WAIT_MS };
 }
 
+/** The URL with its host's trailing dots dropped; the URL as given when there are none or it does not parse. */
+export function bareHostUrl(url: string): string {
+  let u: URL;
+  try { u = new URL(url); } catch { return url; }
+  const bare = u.hostname.replace(/\.+$/, "");
+  if (!bare || bare === u.hostname) return url;
+  u.hostname = bare;
+  return u.toString();
+}
+
+const deferred = () => new Response(null, { status: 429, headers: { "x-rb-gate": "deferred" } });
+
 /** `send` behind the gate. `gate` is asked only for a paced host, so an unpaced read never opens a client. */
 export function pacedFetch(send: Send, gate: () => GateDeps): Send {
   return async (url, init) => {
-    if (!hostDelayOf(url)) return send(url, init);
-    const admitted = await awaitHostSlot(url, gate());
+    const bare = bareHostUrl(url);
+    let hostname = "";
+    try { hostname = new URL(bare).hostname; } catch { hostname = ""; }
+    if (!hostname || !hostDelayOf(`https://${hostname}/`)) return send(url, init);
+    if (!hostDelayOf(bare)) return deferred();
+    const admitted = await awaitHostSlot(bare, gate());
     // The fetch's own deadline may have passed while it queued: a request nobody is waiting for is not sent.
-    if (!admitted || init.signal?.aborted) return new Response(null, { status: 429, headers: { "x-rb-gate": "deferred" } });
-    return send(url, init);
+    if (!admitted || init.signal?.aborted) return deferred();
+    return send(bare, init);
   };
 }
