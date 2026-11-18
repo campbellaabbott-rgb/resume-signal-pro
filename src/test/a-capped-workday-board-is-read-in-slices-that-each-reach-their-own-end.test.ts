@@ -28,13 +28,24 @@
  *   3. RECURSION. A slice still at the cap is split again by the answer read
  *      with its own appliedFacets, until every slice is under the cap.
  *   4. PER-SLICE COVERAGE. A slice is complete only when its own walk reached
- *      its own stated total, that total is under the cap, and it is not a
- *      broken read of the count the slice was discovered with.
+ *      its own stated total, from the offsets the record asked for, that
+ *      total is under the cap, and it is not a broken read of the count the
+ *      slice was discovered with.
  *   5. ONE GATE. The record is complete only when every slice is, and
- *      proveLap (complete, fresh within 3 rotations, root check still holding
- *      at the lap's end, end total at least half the opening one) is the only
- *      thing a closure may pass. No input carries a posting date: a capped
- *      total proves nothing, ever.
+ *      proveLap is the only thing a closure may pass. It asks for the four
+ *      conditions of the shrinking-tenant rule (SPEC-W5 section 2): every
+ *      slice reached its end, the end read passes the root check, the rows
+ *      seen reach the board's total less ONE tail slack, and that total is at
+ *      least half the opening one. The third is held against both the slices'
+ *      own totals and the root's, so per-slice slack cannot add up across
+ *      slices, and a shrink after a slice was read cannot hide what it left
+ *      unread. The lap must also be fresh within 3 rotations. No input carries
+ *      a posting date: a capped total proves nothing, ever.
+ *
+ * THE PRICE OF (5). A board that grows by more than one tail slack after its
+ * slices were read refuses that lap: from counts alone that growth looks the
+ * same as a slice that under-stated itself. Refusing is free and closing a
+ * live posting is not, so the build measures how often the 14 boards prove.
  *
  * TEETH. The stub tenant below is the CXS contract as measured (stated totals
  * only at offset 0, the wrap past a list's end, uncapped facet counts, the
@@ -54,7 +65,7 @@ import { resumeAt } from "../../supabase/functions/job-board/read-window";
 import {
   COVERAGE_MIN, MAX_LAP_ROTATIONS, MAX_SLICES, PARTITION_BOARDS, SHRINK_FLOOR, TAIL_SLACK, WORKDAY_RESULT_CAP,
   nextRead, noteSliceVisit, partitionComplete, planPartition, proveLap, readFacets, refineSlice, rootCheck, sliceDone,
-  sliceKey, type Applied, type No, type PartitionRecord,
+  sliceKey, type Applied, type No, type PartitionRecord, type Slice, type Visit,
 } from "../../supabase/functions/job-board/workday-partition";
 import { codeOf } from "./helpers/strip-comments";
 
@@ -69,7 +80,7 @@ const F = JSON.parse(readFileSync(FIX, "utf8")) as {
 
 // ---- a CXS tenant in the measured shape ------------------------------------
 type Posting = { id: string; f: Record<string, string[]> };
-interface Tenant { postings: Posting[]; params: string[]; broken?: string; requests: number }
+interface Tenant { postings: Posting[]; params: string[]; broken?: string; cut?: { key: string; at: number }; requests: number }
 
 function tenant(n: number, assign: (i: number) => Record<string, string[]>, params: string[]): Tenant {
   return { postings: Array.from({ length: n }, (_, i) => ({ id: `p${i}`, f: assign(i) })), params, requests: 0 };
@@ -82,6 +93,8 @@ function cxs(t: Tenant, applied: Applied, offset: number) {
   if (t.broken && sliceKey(applied) === t.broken) set = set.slice(0, 10);
   const visible = Math.min(set.length, WORKDAY_RESULT_CAP);
   const start = offset >= visible ? 0 : offset; // past its end the list answers page 0 again
+  // A list cut short while its total still states the whole slice: pages past the cut are empty.
+  const rows = t.cut && sliceKey(applied) === t.cut.key ? set.slice(0, t.cut.at) : set;
   const facet = (param: string) => {
     const counts = new Map<string, number>();
     for (const p of set) for (const v of p.f[param] ?? []) counts.set(v, (counts.get(v) ?? 0) + 1);
@@ -90,7 +103,7 @@ function cxs(t: Tenant, applied: Applied, offset: number) {
   const loc = t.params.filter((p) => /location/i.test(p)).map(facet);
   return {
     total: offset === 0 ? visible : 0, // stated only at offset 0 (n413)
-    jobPostings: set.slice(start, start + 20).map((p) => ({ title: p.id, externalPath: `/job/${p.id}` })),
+    jobPostings: rows.slice(start, start + 20).map((p) => ({ title: p.id, externalPath: `/job/${p.id}` })),
     facets: [
       ...t.params.filter((p) => !/location/i.test(p)).map(facet),
       ...(loc.length ? [{ facetParameter: "locationMainGroup", descriptor: "Locations", values: loc }] : []),
@@ -123,7 +136,8 @@ function readLap(t: Tenant, rotation = 0, stopAfterVisits = Infinity) {
   let r: PartitionRecord | No = planPartition(cxs(t, {}, 0), rotation);
   const seen = new Set<string>();
   let visits = 0;
-  while (visits < stopAfterVisits && !isNo(r)) {
+  for (let steps = 0; visits < stopAfterVisits && !isNo(r); steps++) {
+    if (steps > 5000) throw new Error("the lap never ended"); // a mutation that stops a slice ending fails, not hangs
     const next = nextRead(r);
     if (!next) break;
     if (next.split) { r = refineSlice(r, next.key, cxs(t, next.a, 0)); continue; }
@@ -138,6 +152,13 @@ function readLap(t: Tenant, rotation = 0, stopAfterVisits = Infinity) {
 /** What a closure pass would close: nothing unless the lap proved. */
 const closures = (stored: string[], seen: Set<string>, proof: { ok: boolean }) =>
   proof.ok ? stored.filter((id) => !seen.has(id)) : [];
+
+/** An unread slice, as split() writes one. */
+const one = (id: string, n: number): Slice => ({ a: { jobFamilyGroup: [id] }, n, t: -1, c: 0, o: 0, d: 0 });
+/** A visit from offset 0 that ended at endOffset, its first page stating feedTotal. */
+const ended = (endOffset: number, feedTotal: number): Visit => ({ startOffset: 0, endOffset, feedTotal, feedEnded: true, nextOffset: 0 });
+/** n postings in k job families, every one full-time: a board whose two families agree on n. */
+const families = (n: number, k: number) => tenant(n, (i) => ({ jobFamilyGroup: [`g${i % k}`], timeType: ["ft"] }), ["jobFamilyGroup", "timeType"]);
 
 const LOCS = 4;
 /** Accenture's shape at 1/8 scale: a 2,600 family over the cap, the measured 1,928 Consulting slice, and a small one. */
@@ -182,6 +203,20 @@ describe("a board stating exactly the cap is partitioned only past the root chec
     const t = tenant(1993, (i) => ({ jobFamilyGroup: [`g${i % 5}`], timeType: ["ft"] }), ["jobFamilyGroup", "timeType"]);
     expect(planPartition(cxs(t, {}, 0), 0)).toEqual({ ok: false, why: "not-capped" });
     expect(rootCheck(cxs(t, {}, 0))).toEqual({ ok: true, total: 1993, capped: false });
+  });
+
+  it("a capped board whose facets agree below 2,000 stays walk-only: the facets miss postings the board has", () => {
+    const body = (n: number) => ({
+      total: WORKDAY_RESULT_CAP, jobPostings: [{ title: "p0" }], facets: [
+        { facetParameter: "jobFamilyGroup", values: [{ id: "a", count: n - 600 }, { id: "b", count: 600 }] },
+        { facetParameter: "timeType", values: [{ id: "ft", count: n }] },
+      ],
+    });
+    // Partitioned on 1,500, a lap would read 1,500 and close every stored posting past them.
+    expect(planPartition(body(1500), 0)).toEqual({ ok: false, why: "root-disagrees" });
+    expect(rootCheck(body(1999))).toEqual({ ok: false, why: "root-disagrees" });
+    // TEETH: at the cap the same two facets are a root.
+    expect(rootCheck(body(2000))).toEqual({ ok: true, total: 2000, capped: true });
   });
 
   it("W5-FX-capped-wrap: a capped answer with no facets to partition by never opens a lap", () => {
@@ -231,6 +266,30 @@ describe("every slice is under the cap, by exact sums and recursion", () => {
     const after = noteSliceVisit(opened, "jobFamilyGroup=se", { ...visit(t, se.a, 0), startOffset: 0 });
     expect(after.f).toBe(1);
     expect(proveLap(after, cxs(t, {}, 0), 0)).toEqual({ ok: false, why: "failed" });
+  });
+
+  it("splits before it walks, so a plan that cannot be cut is refused before any walk is spent", () => {
+    const t = tenant(5000, (i) => ({ jobFamilyGroup: [i < 472 ? "ops" : i < 2400 ? "consulting" : "se"], timeType: ["ft"] }), ["jobFamilyGroup", "timeType"]);
+    const opened = rec(planPartition(cxs(t, {}, 0), 0));
+    expect(opened.sl.map((s) => sliceKey(s.a))).toEqual(["jobFamilyGroup=ops", "jobFamilyGroup=consulting", "jobFamilyGroup=se"]);
+    expect(nextRead(opened)).toMatchObject({ key: "jobFamilyGroup=se", split: true, offset: 0 });
+    // Only a slice still at the cap is split; an unknown key is not one.
+    expect(refineSlice(opened, "jobFamilyGroup=ops", cxs(t, { jobFamilyGroup: ["ops"] }, 0))).toEqual({ ok: false, why: "not-open" });
+    expect(refineSlice(opened, "jobFamilyGroup=nope", cxs(t, {}, 0))).toEqual({ ok: false, why: "not-open" });
+  });
+
+  it("never cuts a slice by the facet it was cut by, even when that facet's echo sums to the slice", () => {
+    const opened = rec(planPartition(cxs(accentureShaped(), {}, 0), 0));
+    const echo = {
+      total: WORKDAY_RESULT_CAP, jobPostings: [{ title: "p0" }], facets: [
+        { facetParameter: "jobFamilyGroup", values: [{ id: "consulting", count: 1928 }, { id: "ops", count: 672 }] },
+        { facetParameter: "timeType", values: [{ id: "ft", count: 2574 }, { id: "pt", count: 26 }] },
+      ],
+    };
+    // Cut by jobFamilyGroup again, "se" would be overwritten and its 2,600 rows read as two other families.
+    expect(rec(refineSlice(opened, "jobFamilyGroup=se", echo)).sl.map((s) => sliceKey(s.a))).toEqual([
+      "jobFamilyGroup=se&timeType=ft", "jobFamilyGroup=se&timeType=pt", "jobFamilyGroup=consulting", "jobFamilyGroup=ops",
+    ]);
   });
 
   it("W5-FX-no-value-posting: one posting with no jobFamilyGroup is read, so it is never closed", () => {
@@ -309,14 +368,87 @@ describe("the record is complete only when every slice read to its own end", () 
     const r: PartitionRecord = { t0: 2500, r: 0, f: 0, sl: [{ ...capped, t: -1, o: 0, d: 0 }] };
     const v = { startOffset: 0, endOffset: 2000, feedTotal: 2000, feedEnded: false, nextOffset: 0 };
     expect(noteSliceVisit(r, "jobFamilyGroup=x", v).f).toBe(1);
+    // and it fails at its first page, not 2,000 rows later
+    expect(noteSliceVisit(r, "jobFamilyGroup=x", { ...v, endOffset: 260, nextOffset: 260 }).f).toBe(1);
   });
 
-  it("a visit at an offset the record did not ask for fails the lap rather than guessing", () => {
+  it("a slice is complete only from a read of its own: never read, or discovered at the cap, it is not complete", () => {
+    expect(sliceDone({ ...one("x", 50), d: 1 })).toBe(false); // a stored record saying it ended, with no total
+    const se: PartitionRecord = { t0: 2600, r: 0, f: 0, sl: [one("se", 2600)] };
+    // Its own read states 1,990, inside the per-slice shrink floor; the 610 its facet counted are unaccounted for.
+    expect(noteSliceVisit(se, "jobFamilyGroup=se", ended(1990, 1990)).f).toBe(1);
+    expect(sliceDone({ ...one("se", 2600), t: 1990, o: 1990, d: 1 })).toBe(false);
+    // TEETH: the same read of a slice discovered under the cap completes.
+    expect(sliceDone({ ...one("se", 1999), t: 1990, o: 1990, d: 1 })).toBe(true);
+    expect(partitionComplete({ t0: 2600, r: 0, f: 0, sl: [] })).toBe(false);
+  });
+
+  /** A 60-row slice at the end of a 2,509 board: 40 short is inside one tail slack of the board, far outside its own. */
+  const tinyLast = () => tenant(2509, (i) => ({ jobFamilyGroup: [i >= 2449 ? "tiny" : `g${i % 4}`], timeType: ["ft"] }), ["jobFamilyGroup", "timeType"]);
+
+  it("a slice whose walk ends short of its own stated total fails the lap, even where the board is inside one slack", () => {
+    const t = tinyLast();
+    t.cut = { key: "jobFamilyGroup=tiny", at: 20 };
+    const { r, seen } = readLap(t);
+    const unread = t.postings.filter((p) => p.f.jobFamilyGroup[0] === "tiny" && !seen.has(p.id));
+    expect(unread).toHaveLength(40); // live, and never read
+    expect(seen.size >= 2509 - TAIL_SLACK).toBe(true); // the board-level count alone would let this lap prove
+    expect(isNo(r) ? 0 : r.f).toBe(1);
+    const proof = proveLap(r as PartitionRecord, cxs(t, {}, 0), 0);
+    expect(proof).toEqual({ ok: false, why: "failed" });
+    expect(closures(t.postings.map((p) => p.id), seen, proof)).toEqual([]);
+    // TEETH: uncut, the same board proves.
+    t.cut = undefined;
+    const whole = readLap(t);
+    expect(proveLap(rec(whole.r), cxs(t, {}, 0), 0)).toEqual({ ok: true, seen: 2509, total: 2509 });
+  });
+
+  it("the slice's own tail slack is the line: 1,400 of a stated 1,500 completes, 1,399 does not", () => {
+    const r: PartitionRecord = { t0: 2500, r: 0, f: 0, sl: [one("x", 1500), one("y", 1000)] };
+    expect(noteSliceVisit(r, "jobFamilyGroup=x", ended(200, 1500)).f).toBe(1);
+    expect(noteSliceVisit(r, "jobFamilyGroup=x", ended(1399, 1500)).f).toBe(1);
+    expect(noteSliceVisit(r, "jobFamilyGroup=x", ended(1400, 1500)).f).toBe(0);
+  });
+
+  it("a read stating 0 that still returns rows fails the lap; a slice that really emptied completes", () => {
+    const r: PartitionRecord = { t0: 2000, r: 0, f: 0, sl: [one("x", 50), one("y", 1950)] };
+    // Taken as an emptied slice, its 20 rows would count for nothing and the other 30 would close.
+    expect(noteSliceVisit(r, "jobFamilyGroup=x", ended(20, 0)).f).toBe(1);
+    expect(noteSliceVisit(r, "jobFamilyGroup=x", ended(0, 0)).f).toBe(0);
+    expect(noteSliceVisit(r, "jobFamilyGroup=x", ended(20, 20)).f).toBe(0);
+  });
+
+  it("a visit that skips ahead of the record's own cursor fails the lap: the offset it reached would count rows never read", () => {
+    const t = accentureShaped(), a = { jobFamilyGroup: ["consulting"] }, key = "jobFamilyGroup=consulting";
+    const r = noteSliceVisit(rec(planPartition(cxs(t, {}, 0), 0)), key, visit(t, a, 0));
+    const s = r.sl.find((x) => sliceKey(x.a) === key)!;
+    expect([r.f, s.t, s.d]).toEqual([0, 1928, 0]);
+    expect(s.c).toBeGreaterThanOrEqual(250);
+    expect(noteSliceVisit(r, key, visit(t, a, s.c + 240)).f).toBe(1);
+    // TEETH: the visit the record asked for is taken.
+    expect(noteSliceVisit(r, key, visit(t, a, s.c)).f).toBe(0);
+  });
+
+  it("a first visit that does not start at offset 0, or names a slice the record lacks, fails the lap", () => {
     const t = accentureShaped();
     const r = rec(planPartition(cxs(t, {}, 0), 0));
     expect(noteSliceVisit(r, "jobFamilyGroup=ops", visit(t, { jobFamilyGroup: ["ops"] }, 40)).f).toBe(1);
     expect(noteSliceVisit(r, "jobFamilyGroup=nope", visit(t, { jobFamilyGroup: ["ops"] }, 0)).f).toBe(1);
     expect(nextRead({ ...r, f: 1 })).toBeNull();
+  });
+
+  it("a second visit to a slice that already ended fails the lap instead of rewriting it", () => {
+    const t = accentureShaped(), a = { jobFamilyGroup: ["ops"] }, key = "jobFamilyGroup=ops";
+    let r = rec(planPartition(cxs(t, {}, 0), 0));
+    for (let off = 0, i = 0; i < 5; i++) {
+      const v = visit(t, a, off);
+      r = noteSliceVisit(r, key, v);
+      off = v.nextOffset;
+      if (off === 0) break;
+    }
+    const ops = r.sl.find((x) => sliceKey(x.a) === key)!;
+    expect([r.f, ops.d, ops.o]).toEqual([0, 1, 472]);
+    expect(noteSliceVisit(r, key, visit(t, a, 0)).f).toBe(1);
   });
 });
 
@@ -334,7 +466,8 @@ describe("proveLap is the only gate a closure passes", () => {
     expect(t.postings).toHaveLength(1993);
     let r: PartitionRecord = opened;
     const seen = new Set<string>();
-    for (let next = nextRead(r); next; next = nextRead(r)) {
+    for (let next = nextRead(r), steps = 0; next; next = nextRead(r)) {
+      if (++steps > 5000) throw new Error("the lap never ended");
       const v = visit(t, next.a, next.offset);
       v.ids.forEach((id) => seen.add(id));
       r = noteSliceVisit(r, next.key, v);
@@ -376,6 +509,64 @@ describe("proveLap is the only gate a closure passes", () => {
     expect(proveLap(done, cxs(t, {}, 0), Number.NaN)).toEqual({ ok: false, why: "stale" });
     const disagree = { ...cxs(t, {}, 0), facets: [{ facetParameter: "jobFamilyGroup", values: [{ id: "g0", count: 2509 }] }] };
     expect(proveLap(done, disagree, 10)).toEqual({ ok: false, why: "root-disagrees" });
+  });
+});
+
+describe("the rows seen reach the board's total less ONE tail slack, not one slack per slice", () => {
+  /** One visit per slice, in record order, each chosen from the slice. */
+  const walkEach = (r0: PartitionRecord, v: (s: Slice, i: number) => Visit) =>
+    r0.sl.reduce((r, s, i) => noteSliceVisit(r, sliceKey(s.a), v(s, i)), r0);
+
+  it("thirty slices that each stated 0 and read nothing prove nothing, though any one of them may have emptied", () => {
+    const t = families(2520, 30);
+    const r = walkEach(rec(planPartition(cxs(t, {}, 0), 0)), () => ended(0, 0));
+    expect(r.sl).toHaveLength(30);
+    expect(partitionComplete(r)).toBe(true); // 84 rows gone from one slice is inside a tail slack
+    const proof = proveLap(r, cxs(t, {}, 0), 0);
+    expect(proof).toEqual({ ok: false, why: "short" });
+    // What the gate stands between: a closure pass on a lap that proved would close every live posting.
+    const stored = t.postings.map((p) => p.id);
+    expect(closures(stored, new Set(), { ok: true })).toHaveLength(2520);
+    expect(closures(stored, new Set(), proof)).toEqual([]);
+  });
+
+  it("slices that each stated half their discovered count prove nothing while the root still counts the whole board", () => {
+    const t = families(3000, 5);
+    const r = walkEach(rec(planPartition(cxs(t, {}, 0), 0)), (s) => ended(s.n / 2, s.n / 2));
+    expect(partitionComplete(r)).toBe(true); // 300 of 600 is the per-slice shrink floor, not under it
+    expect(proveLap(r, cxs(t, {}, 0), 0)).toEqual({ ok: false, why: "short" });
+    // TEETH: the same reads prove once the root agrees the board really halved.
+    t.postings = t.postings.filter((_, i) => i % 2 === 0);
+    expect(proveLap(r, cxs(t, {}, 0), 0)).toEqual({ ok: true, seen: 1500, total: 1500 });
+  });
+
+  it("a tail 100 rows short on each of 20 slices adds up to 2,000 unread, and proves nothing", () => {
+    const t = families(38_000, 20);
+    const opened = rec(planPartition(cxs(t, {}, 0), 0));
+    const short = walkEach(opened, (s) => ended(s.n - TAIL_SLACK, s.n));
+    expect(partitionComplete(short)).toBe(true);
+    expect(proveLap(short, cxs(t, {}, 0), 0)).toEqual({ ok: false, why: "short" });
+    // One tail slack for the whole board, to the row.
+    const shortBy = (k: number[]) => walkEach(opened, (s, i) => ended(s.n - (k[i] ?? 0), s.n));
+    expect(proveLap(shortBy([100]), cxs(t, {}, 0), 0)).toEqual({ ok: true, seen: 37_900, total: 38_000 });
+    expect(proveLap(shortBy([50, 51]), cxs(t, {}, 0), 0)).toEqual({ ok: false, why: "short" });
+  });
+
+  it("a shrink after the slices were read does not hide the rows they left unread", () => {
+    const t = families(38_000, 20);
+    const r = walkEach(rec(planPartition(cxs(t, {}, 0), 0)), (s) => ended(s.n - 45, s.n));
+    t.postings = t.postings.filter((_, i) => i % 40 !== 0); // 950 taken down after the reads
+    expect(rootCheck(cxs(t, {}, 0))).toEqual({ ok: true, total: 37_050, capped: true });
+    // Against the root alone, 37,100 seen of 37,050 would pass; the slices' own totals say 900 rows were never read.
+    expect(37_100 >= 37_050 - TAIL_SLACK).toBe(true);
+    expect(proveLap(r, cxs(t, {}, 0), 0)).toEqual({ ok: false, why: "short" });
+  });
+
+  it("THE PRICE: a board that grew by more than one tail slack after its slices were read refuses that lap", () => {
+    const { r } = readLap(families(2509, 5));
+    const grown = (k: number) => cxs(families(2509 + k, 5), {}, 0);
+    expect(proveLap(rec(r), grown(TAIL_SLACK), 0)).toEqual({ ok: true, seen: 2509, total: 2509 + TAIL_SLACK });
+    expect(proveLap(rec(r), grown(TAIL_SLACK + 1), 0)).toEqual({ ok: false, why: "short" });
   });
 });
 

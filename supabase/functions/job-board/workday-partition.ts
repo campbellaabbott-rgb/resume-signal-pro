@@ -1,4 +1,4 @@
-// W5 (S14X-005): facet-partitioned reads of a Workday board capped at 2,000. Pure, no I/O. Rationale:
+// W5 (S14X-005): facet-partitioned reads of a capped Workday board. Pure. Rationale:
 // src/test/a-capped-workday-board-is-read-in-slices-that-each-reach-their-own-end.test.ts
 export const WORKDAY_RESULT_CAP = 2000;
 export const SHRINK_FLOOR = 0.5;
@@ -29,7 +29,7 @@ const int = (x: unknown) => Math.max(0, Math.trunc(Number(x) || 0));
 const sum = (f: Facet) => f.v.reduce((a, v) => a + v.n, 0);
 const slack = (t: number) => Math.min(TAIL_SLACK, Math.floor((1 - COVERAGE_MIN) * t));
 const fam = (p: string) => /location/i.test(p) ? "location" : /^jobFamily/.test(p) ? "jobFamily" : p;
-const rank = (p: string) => ORDER.includes(p) ? ORDER.indexOf(p) : ORDER.length;
+const rank = (p: string) => ORDER.concat(p).indexOf(p);
 export const sliceKey = (a: Applied) => Object.keys(a).sort().map((k) => `${k}=${a[k].join(",")}`).join("&");
 
 type Raw = { facetParameter?: unknown; values?: Raw[]; id?: unknown; count?: unknown };
@@ -52,7 +52,7 @@ export function readFacets(body: unknown): Facet[] {
   return out;
 }
 
-/** Under the cap, the stated total; at it, the one sum two facets of different families agree on. */
+/** Under the cap, the stated total; at it, the one sum facets of two families agree on. */
 export function rootCheck(body: unknown): { ok: true; total: number; capped: boolean } | No {
   const b = body as { total?: unknown; jobPostings?: unknown } | null, rows = b?.jobPostings, stated = Number(b?.total);
   if (!Number.isInteger(stated) || stated <= 0 || !Array.isArray(rows) || !rows.length) return no("no-total");
@@ -100,9 +100,9 @@ export function sliceDone(s: Slice): boolean {
 
 export function noteSliceVisit(rec: PartitionRecord, key: string, v: Visit): PartitionRecord {
   const s = rec.sl.find((x) => sliceKey(x.a) === key), failed: PartitionRecord = { ...rec, f: 1 };
-  if (rec.f || !s || s.d || s.n >= CAP || v.startOffset !== s.c) return failed;
+  if (rec.f || !s || s.d || v.startOffset !== s.c) return failed;
   const t = v.startOffset === 0 ? int(v.feedTotal) : s.t, o = int(v.endOffset);
-  if (t < 0 || t >= CAP || (t === 0 && o > 0)) return failed;
+  if (t >= CAP || (t === 0 && o > 0)) return failed;
   const ended = v.feedEnded === true || o >= t;
   const next: Slice = { ...s, t, o, c: ended ? 0 : int(v.nextOffset), d: ended ? 1 : 0 };
   return ended && !sliceDone(next) ? failed : { ...rec, sl: rec.sl.map((x) => x === s ? next : x) };
@@ -110,7 +110,7 @@ export function noteSliceVisit(rec: PartitionRecord, key: string, v: Visit): Par
 
 export const partitionComplete = (rec: PartitionRecord) => rec.f === 0 && rec.sl.length > 0 && rec.sl.every(sliceDone);
 
-/** The only gate a closure passes. */
+/** The only gate a closure passes. Seen must reach the slices' and the root's totals, less one tail slack. */
 export function proveLap(rec: PartitionRecord, endBody: unknown, rotationNow: number): { ok: true; seen: number; total: number } | No {
   if (rec.f) return no("failed");
   if (!(rotationNow - rec.r <= MAX_LAP_ROTATIONS)) return no("stale");
@@ -118,5 +118,6 @@ export function proveLap(rec: PartitionRecord, endBody: unknown, rotationNow: nu
   const end = rootCheck(endBody);
   if (end.ok === false) return end;
   if (!(end.total >= SHRINK_FLOOR * rec.t0)) return no("shrink-floor");
-  return { ok: true, seen: rec.sl.reduce((a, s) => a + Math.min(s.o, s.t), 0), total: end.total };
+  const seen = rec.sl.reduce((a, s) => a + Math.min(s.o, s.t), 0), top = Math.max(end.total, rec.sl.reduce((a, s) => a + s.t, 0));
+  return seen < top - slack(top) ? no("short") : { ok: true, seen, total: end.total };
 }
