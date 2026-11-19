@@ -2,10 +2,11 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { assertPaidSession } from "../_shared/paid-session.ts";
-import { clipField, clipText, modelSpendGate } from "../_shared/model-spend-gate.ts";
+import { keepPastBuyerCopy } from "../_shared/past-buyer-copy.ts";
+import { clipField, clipText, isServiceCaller, modelSpendGate } from "../_shared/model-spend-gate.ts";
 import { checkInputLimits, MAX_JOB_DESCRIPTION_LENGTH } from "../_shared/input-limits.ts";
 import { checkAiGatewayResponse } from "../_shared/ai-gateway-response.ts";
-import { callAIWithModelFallback, chainFrom, UnusableModelOutput } from "../_shared/ai-fallback.ts";
+import { callAIWithModelFallback, chainFrom, logAiUsage, UnusableModelOutput } from "../_shared/ai-fallback.ts";
 import { parseReportJson, shapeGamePlan } from "../_shared/career-report-shape.ts";
 import { buildLanguageInstruction } from "../_shared/language-instruction.ts";
 
@@ -25,10 +26,19 @@ import { buildLanguageInstruction } from "../_shared/language-instruction.ts";
 // (no address beside it, written before 2026-08-27 18:00 UTC, not test
 // mode); migration 20261110140000 names the rest from the order, content,
 // checkout and grant records. Nothing else in this bundle changed.
-const FN_BUILD = "generate-graduate-gameplan.2026-11-10.1";
+// 2026-11-10.2 (cost audit 2026-11-08, lane ai): this lane changes no line of this file. The shared
+// model-call helper it imports (_shared/ai-fallback.ts) gained the free-tool
+// chain and a numbers-only usage line, so the build moves with it.
+// 2026-11-10.2 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
+// 2026-11-10.3 (fix/cost-wave, the integration): both lanes' changes above together.
+// cost/ai and cost/ci-edge each stamped 2026-11-10.2 on code of its own, so the merged code
+// takes the next sequence (DEPLOY-LEDGER §3).
+// 2026-11-12.1 (bug round of 2026-11-08, part A, past-buyers lane, RC-S12-007; writing-tools lane, S14X-109): the recovery form's copy is kept, recorded and mailed once, and a gateway out of credits is a retryable 503.
+const FN_BUILD = "generate-graduate-gameplan.2026-11-12.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
+  "Access-Control-Max-Age": "7200",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "x-fn-build": FN_BUILD,
 };
@@ -305,6 +315,7 @@ Create a comprehensive, actionable Graduate Game Plan that gives this new grad/e
       const rateLimitResponse = await checkAiGatewayResponse(call.response, corsHeaders);
       if (rateLimitResponse) return rateLimitResponse;
       const result = await call.response.json().catch(() => null);
+      logAiUsage("generate-graduate-gameplan", call.modelUsed, result);
       const parsed = parseReportJson(result?.choices?.[0]?.message?.content);
       const shaped = parsed ? shapeGamePlan(parsed) : null;
       problems = shaped ? shaped.problems : ["the reply is not JSON"];
@@ -318,6 +329,13 @@ Create a comprehensive, actionable Graduate Game Plan that gives this new grad/e
       if (i <= 0) break;
     }
     if (!graduateGamePlan) throw new UnusableModelOutput(`Graduate Game Plan reply incomplete: ${problems.slice(0, 3).join("; ")}`);
+
+    // A COPY MADE FOR A BROWSER IS KEPT (RC-S12-007): the recovery form is the
+    // only maker of a sale with no résumé bound, and its copy was never saved,
+    // recorded or mailed. Our own servers keep what they make themselves.
+    if (!isServiceCaller(req.headers, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"))) {
+      await keepPastBuyerCopy(supabase, { sessionId, productType: "graduate_gameplan", productName: "Graduate Game Plan", content: graduateGamePlan });
+    }
 
     return new Response(
       JSON.stringify({

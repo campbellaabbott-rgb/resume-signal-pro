@@ -11,7 +11,9 @@ import { APPLY_AGENT_ON } from "../_shared/apply-agent-switch.ts";
 // every heartbeat run since the check shipped. See _shared/search-caller.ts.
 import { searchCallerHeader } from "../_shared/search-caller.ts";
 import { boardTailChecks, dbFailureCheck } from "./board-tail.ts";
-import { AI_PROBE_MS, aiProbeAbortedText, ceilingRefusalCheck, cronAnswersCheck, CRON_ERROR_WINDOW_MIN, CRON_REFUSAL_WINDOW_MIN, E2E_ABORT_MS, e2eAbortedText, HEARTBEAT_PING_ENV, isAbort, mailWatchCheck, pingDeadMan, RUN_BUDGET_MS, runBudgetText } from "./watch.ts";
+import { AI_PROBE_MS, aiProbeAbortedText, aiProbeCheck, ceilingRefusalCheck, cronAnswersCheck, CRON_ERROR_WINDOW_MIN, CRON_REFUSAL_WINDOW_MIN, E2E_ABORT_MS, e2eAbortedText, FACETS_STALE_MIN, HEARTBEAT_PING_ENV, HOURLY, HOURLY_VERDICT_KEY, carriedFailures, carriedText, hourlyVerdictOf, isAbort, isFullRun, worse, mailWatchCheck, NO_MODEL_FIELD, ALERT_STATE_KEY, decideHeartbeatMail, heartbeatMailWords, type HeartbeatMailDecision, noModelScanCheck, pingDeadMan, RUN_BUDGET_MS, runBudgetText, SCAN_PATH_CHECK } from "./watch.ts";
+import { aiUsageLine } from "./ai-usage.ts";
+import { isServiceRoleCaller } from "../_shared/service-caller.ts";
 
 // Declare EdgeRuntime for background tasks
 declare const EdgeRuntime: { waitUntil: (promise: Promise<unknown>) => void };
@@ -21,7 +23,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-admin-key, x-email-cron',
   'Access-Control-Expose-Headers': 'x-fn-build',
   // BUILD_VERSION below, as the other functions carry it.
-  'x-fn-build': 'scan-heartbeat.2026-11-03.1',
+  'x-fn-build': 'scan-heartbeat.2026-11-12.1',
 };
 
 // Test resume for heartbeat checks
@@ -66,6 +68,8 @@ interface HealthCheckResult {
   passed: boolean;
   responseTimeMs?: number;
   error?: string;
+  /** The status a failed hourly check gave the run, when it is not 'degraded' (watch.ts hourlyVerdictOf). */
+  severity?: 'degraded' | 'unhealthy' | 'down';
 }
 
 // Analytics RPCs that aggregate over the whole ~570k-row postings table are slow
@@ -128,7 +132,7 @@ function unanswered(r: { timedOut?: boolean; failed?: boolean }, fn: string, ms:
  *
  * BUMP ON EVERY DEPLOY of this function.
  */
-const BUILD_VERSION = "2026-11-03.1"; // 11-03.1 (audit-rest money, S13-069): the run keeps its own clock: the AI probe gives up at 30 s, the end-to-end scan starts with the checks, the checks get 115 s in all (what is left is a failed run_budget check), and the alert is decided before the row is written, so a slow gateway or database can no longer take the run past the isolate's cut with no row and no alert.  10-11.30: free scans the hourly ceiling refused in the last hour are counted, and more than ten fail scan_ceiling_refused (S12-142's alarm).  10-11.29: the apply worker's offline alarm is read only while the apply agent is switched on (S12-171): with the agent retired, an active mandate left behind rang "worker offline" every six hours.  10-11.28: the cron check reads cron_http_answers and fails on repeated 5xx (S12-157); the end-to-end scan waits past the scanner's own clock and an abort on ours is degraded (S12-159); each run pings its own healthchecks.io check (HC_HEARTBEAT_PING_URL), and a mail-watch whose run stamp is 45 minutes old fails mail_watch_alive (S12-065).  10-09.7: carries both .6 and .3 (wave-3 fix round integration).  10-09.6: fails job_board_refresh_head (3h), job_board_filter_audit (12h) and job_board_pass_end (a pass-end tail that started and never finished, S11-001) and job_board_db_failures (S11-023).  10-09.3: a partial e2e report, a refused (429) e2e scan and a visitor fallback rate of half or more fail their checks (S11-028).  10-09.1: a paid order that never arrived mails the owner, naming it, newest first (decided after the delivery read, not before); a cron call refused (401/403) in the last hour fails cron_http_refusals.  10-08.1: answers only its cron, the service role and the owner's key; the e2e scan is uncached; alerts stamp only after a send that worked; vendor drift skips when unevaluated; delivery reads email_logs too
+const BUILD_VERSION = "2026-11-12.1"; // 11-12.1 (bug round of 2026-11-08, part A, ops-alerts lane): a down state is reminded every two hours and its easing is said, the alert cooldown ends with the incident, a Stripe credential failure reads down, and a stale accuracy reading reads unmeasured.  11-09.2 (cost audit 2026-11-08, heartbeat lane; owner decision 2026-11-08; review 2026-11-15, .2 over the lane tip's 11-09.1): a full run stores its failed hourly checks (job_board_meta heartbeat_hourly_verdict) and the off-hour runs of the next 70 minutes report them again as failed, marked carried, at the severity they gave the run, so an hourly-only failure no longer reads healthy five runs in six, mails a false recovery and resets the alert cooldown; the facets cache is judged against 90 minutes (its rebuild is gated at 40); the full end-to-end scan, the four filter-contract probes, vendor-health, get_storage_footprint and get_stale_board_count run on the first run of each UTC hour (and on every run started by hand); the other five runs skip them as 'runs hourly' and ask free-keyword-scan for its rule-based report with no model call (scan_path); the AI probe passes on any reply that holds a choice, so a thinking model that spent its 100 tokens thinking no longer reads as degraded, and it prints an [AI-USAGE] line; the 10-minute cron, the healthchecks.io ping and job-board status run every time.  11-03.1 (audit-rest money, S13-069): the run keeps its own clock: the AI probe gives up at 30 s, the end-to-end scan starts with the checks, the checks get 115 s in all (what is left is a failed run_budget check), and the alert is decided before the row is written, so a slow gateway or database can no longer take the run past the isolate's cut with no row and no alert.  10-11.30: free scans the hourly ceiling refused in the last hour are counted, and more than ten fail scan_ceiling_refused (S12-142's alarm).  10-11.29: the apply worker's offline alarm is read only while the apply agent is switched on (S12-171): with the agent retired, an active mandate left behind rang "worker offline" every six hours.  10-11.28: the cron check reads cron_http_answers and fails on repeated 5xx (S12-157); the end-to-end scan waits past the scanner's own clock and an abort on ours is degraded (S12-159); each run pings its own healthchecks.io check (HC_HEARTBEAT_PING_URL), and a mail-watch whose run stamp is 45 minutes old fails mail_watch_alive (S12-065).  10-09.7: carries both .6 and .3 (wave-3 fix round integration).  10-09.6: fails job_board_refresh_head (3h), job_board_filter_audit (12h) and job_board_pass_end (a pass-end tail that started and never finished, S11-001) and job_board_db_failures (S11-023).  10-09.3: a partial e2e report, a refused (429) e2e scan and a visitor fallback rate of half or more fail their checks (S11-028).  10-09.1: a paid order that never arrived mails the owner, naming it, newest first (decided after the delivery read, not before); a cron call refused (401/403) in the last hour fails cron_http_refusals.  10-08.1: answers only its cron, the service role and the owner's key; the e2e scan is uncached; alerts stamp only after a send that worked; vendor drift skips when unevaluated; delivery reads email_logs too
 
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -311,6 +315,24 @@ serve(async (req) => {
     );
   }
 
+  // THE HOURLY TIER (cost audit 2026-11-08, Do first #1; watch.ts isFullRun).
+  // The cron's first run of each UTC hour, or any run started by hand, runs
+  // every check; the cron's other five runs of the hour leave out the costly
+  // ones (the full scan's model calls, the four filter probes, vendor-health,
+  // the two whole-table storage reads) and say so with a skip.
+  const byCron = !byOwner && !isServiceRoleCaller(req.headers, supabaseServiceKey);
+  const fullRun = isFullRun(new Date(startTime), byCron);
+
+  // WHAT THE HOUR FOUND (watch.ts carriedFailures). An off-hour run reads the
+  // last full run's failed hourly checks beside its own checks, so a skipped
+  // check that was failing still fails the run.
+  let verdictTimer: ReturnType<typeof setTimeout> | undefined;
+  const hourVerdictP: Promise<unknown> | null = fullRun ? null : Promise.race([
+    Promise.resolve(supabase.from('job_board_meta').select('v').eq('k', HOURLY_VERDICT_KEY).maybeSingle())
+      .then((r) => (r as { data?: { v?: unknown } | null })?.data?.v ?? null, () => null),
+    new Promise<null>((res) => { verdictTimer = setTimeout(() => res(null), 5_000); }),
+  ]).finally(() => clearTimeout(verdictTimer));
+
   // THE CHECKS RUN ON A BUDGET (S13-069; watch.ts RUN_BUDGET_MS). The check
   // phase below keeps its verdict in names of its own that shadow the run's
   // (its body is not re-indented, so the checks read exactly as they did);
@@ -334,10 +356,13 @@ serve(async (req) => {
     // the run (up to E2E_ABORT_MS), and run after every other check it took
     // a slow day past the isolate's cut. It runs beside the checks now and is
     // read in its own place, Check 6, so the checks keep their order.
+    // Off the hour it asks for the rule-based report (NO_MODEL_FIELD), which
+    // the scanner honours only with the heartbeat's secret: without one the
+    // scanner is not called at all, so an off-hour run never makes a model call.
     const e2eStart = Date.now();
-    const e2eScan: Promise<Response> = (() => {
+    const heartbeatSecret = Deno.env.get('HEARTBEAT_SECRET');
+    const e2eScan: Promise<Response> | null = !fullRun && !heartbeatSecret ? null : (() => {
       const anonKey = Deno.env.get('SUPABASE_ANON_KEY') || '';
-      const heartbeatSecret = Deno.env.get('HEARTBEAT_SECRET');
       const controller = new AbortController();
       // Past the scanner's own 85 s model clock and its report (S12-159).
       const timeoutId = setTimeout(() => controller.abort(), E2E_ABORT_MS);
@@ -357,14 +382,14 @@ serve(async (req) => {
         // 'heartbeat' (the secret wins over synthetic; synthetic covers an
         // unset secret) and counts neither in "scanned today", the owner's
         // note, the detection logs nor the cache.
-        body: JSON.stringify({ resumeText: heartbeatResume(), synthetic: true }),
+        body: JSON.stringify({ resumeText: heartbeatResume(), synthetic: true, ...(fullRun ? {} : { [NO_MODEL_FIELD]: true }) }),
         signal: controller.signal,
       });
       call.then(() => clearTimeout(timeoutId), () => clearTimeout(timeoutId));
       return call;
     })();
     // Read at Check 6; a failure is never left unhandled meanwhile.
-    e2eScan.catch(() => {});
+    e2eScan?.catch(() => {});
 
     // Check 1: Database connectivity
     const dbStart = Date.now();
@@ -411,17 +436,13 @@ serve(async (req) => {
           "Authorization": `Bearer ${LOVABLE_API_KEY}`,
           "Content-Type": "application/json",
         },
+        // A one-line question (it was 500 characters of the test résumé):
+        // the probe asks whether the gateway and the model answer, not what
+        // they say, so its input is a few tokens (cost audit 2026-11-08).
         body: JSON.stringify({
           model: AI_MODEL,
           messages: [
-            { 
-              role: "system", 
-              content: "You are a resume analyzer. Respond with a JSON object containing: industry (string), atsScore (number 0-100)." 
-            },
-            { 
-              role: "user", 
-              content: `Analyze this resume briefly:\n\n${TEST_RESUME.substring(0, 500)}\n\nRespond only with JSON.` 
-            }
+            { role: "user", content: "Reply with the single word OK." }
           ],
           max_tokens: 100,
           temperature: 0
@@ -429,25 +450,29 @@ serve(async (req) => {
       }).finally(() => clearTimeout(aiTimeoutId));
 
       const aiTime = Date.now() - aiStart;
-      
+
       if (!aiResponse.ok) {
         const errorBody = await aiResponse.text();
         throw new Error(`AI Gateway error ${aiResponse.status}: ${errorBody.substring(0, 100)}`);
       }
 
       const aiResult = await aiResponse.json();
-      const hasContent = aiResult.choices?.[0]?.message?.content;
-      
+      // Token counts only, never the reply (Do first #11).
+      console.log(aiUsageLine('scan-heartbeat', AI_MODEL, aiResult));
+      // ANY CHOICE IS AN ANSWER (watch.ts aiProbeCheck): an empty reply is a
+      // thinking model that spent the cap thinking, not a gateway that failed.
+      const verdict = aiProbeCheck(aiResult);
+
       checks.push({
         name: 'ai_gateway',
-        passed: !!hasContent,
+        passed: verdict.passed,
         responseTimeMs: aiTime,
-        error: hasContent ? undefined : 'No content in response'
+        error: verdict.error
       });
 
-      if (!hasContent) {
+      if (!verdict.passed) {
         overallStatus = 'degraded';
-        errorMessage = errorMessage || 'AI Gateway: No content in response';
+        errorMessage = errorMessage || `AI Gateway: ${verdict.error}`;
       }
     } catch (e) {
       const aiTime = Date.now() - aiStart;
@@ -499,9 +524,13 @@ serve(async (req) => {
           });
         }
       }
+      // DOWN, NOT DEGRADED (S14X-045): a refused or missing key fails every
+      // checkout, which is an outage of the thing people pay for. As down it
+      // escalates past any cooldown and is reminded every two hours.
       const stripeCheck = checks.find((c) => c.name === 'stripe_credentials');
       if (stripeCheck && !stripeCheck.passed) {
-        if (overallStatus === 'healthy') overallStatus = 'degraded';
+        stripeCheck.severity = 'down';
+        overallStatus = 'down';
         errorMessage = errorMessage || `Stripe: ${stripeCheck.error}`;
       }
     } catch (e) {
@@ -653,8 +682,13 @@ serve(async (req) => {
       // table, so concurrent seq-scans share physical reads instead of repeating them.
       const RPC_MS = 10_000;
       const freshnessP = rpcWithin(supabase.rpc('get_freshness_stats'), RPC_MS);
-      const storageP = rpcWithin(supabase.rpc('get_storage_footprint'), RPC_MS);
-      const staleBoardsP = rpcWithin(supabase.rpc('get_stale_board_count'), RPC_MS);
+      // Hourly (cost audit 2026-11-08): the table sizes of the two largest
+      // tables and a DISTINCT over ~1M index entries move by the hour, not by
+      // ten minutes. Off the hour neither is asked (the RPC is never built, so
+      // it never runs), and both checks skip.
+      const notAsked = () => Promise.resolve({ data: null });
+      const storageP = rpcWithin(fullRun ? supabase.rpc('get_storage_footprint') : notAsked(), RPC_MS);
+      const staleBoardsP = rpcWithin(fullRun ? supabase.rpc('get_stale_board_count') : notAsked(), RPC_MS);
       // Read LIVE, unlike the ghost stats below, because this one no longer
       // aggregates: since the rollup precompute it reads a single row and
       // measures 0.27-1.35s (three calls, 2026-08-08) against the 20s that
@@ -941,7 +975,10 @@ serve(async (req) => {
         .from('job_board_meta').select('v, updated_at').eq('k', 'audit').maybeSingle();
       if (audit) {
         const aV = (audit.v ?? {}) as { accuracyPct?: number | null; live?: number; gone?: number; at?: string; byVendor?: Record<string, { sampled?: number; live?: number; gone?: number; pageCapped?: number; accuracyPct?: number | null }> };
-        const auditAgeH = Math.round((Date.now() - new Date(audit.updated_at).getTime()) / 3600_000);
+        // The reading's own time when it carries one (NB-34): a row rewritten
+        // without a new reading must not make an old figure look current.
+        const readingAt = Number.isFinite(Date.parse(String(aV.at ?? ''))) ? Date.parse(String(aV.at)) : new Date(audit.updated_at).getTime();
+        const auditAgeH = Math.round((Date.now() - readingAt) / 3600_000);
         // Per-vendor floor: the stratified audit samples every vendor, so one
         // broken vendor can't hide inside a healthy blended number. A vendor
         // with a real sample below 80% is an incident even at 99% overall.
@@ -989,18 +1026,27 @@ serve(async (req) => {
             return ((sampled - decided) / sampled) * 100 > UNDECIDABLE_PCT;
           })
           .map(([v, b]) => `${v} ${(b.live ?? 0) + (b.gone ?? 0)}/${b.sampled ?? 0} decided${(b.pageCapped ?? 0) > 0 ? ` (${b.pageCapped} page-capped)` : ''}`);
-        const lowOverall = typeof aV.accuracyPct === 'number' && aV.accuracyPct < 97;
-        const lowAccuracy = lowOverall || badVendors.length > 0;
-        const auditStale = auditAgeH > 48;
+        // STALENESS FIRST (NB-34). The audit is a daily job; a reading older
+        // than AUDIT_STALE_H is not a measurement of today's board, so it is
+        // not judged against the SLA at all. The check used to lead with a
+        // nine-day-old 96.6% as "the board is serving dead listings; check
+        // refresh/prune" and never say the audit had stopped writing.
+        const AUDIT_STALE_H = 26;
+        const auditStale = !(auditAgeH <= AUDIT_STALE_H);
+        const lowOverall = !auditStale && typeof aV.accuracyPct === 'number' && aV.accuracyPct < 97;
+        const lowAccuracy = lowOverall || (!auditStale && badVendors.length > 0);
+        const lastReading = `${typeof aV.accuracyPct === 'number' ? `${aV.accuracyPct}%` : 'no figure'}, ${String(aV.at ?? audit.updated_at ?? 'undated').slice(0, 10)}`;
         checks.push({
           name: 'job_board_accuracy',
           passed: !lowAccuracy && !auditStale,
           responseTimeMs: 0,
-          error: lowAccuracy
+          error: auditStale
+            ? `ground-truth audit has not written a result in ${auditAgeH}h (it runs daily; stale past ${AUDIT_STALE_H}h): its last reading (${lastReading}) is not a current measurement, so accuracy is unmeasured; check the job-board-audit cron and its function's run`
+            : lowAccuracy
             ? (badVendors.length > 0
                 ? `ground-truth audit: vendor(s) below the 80% floor — ${badVendors.join(', ')} (overall ${aV.accuracyPct}%) — that vendor is serving dead listings; check its feed/fetcher`
                 : `ground-truth audit: only ${aV.accuracyPct}% of sampled postings confirmed live at the source (${aV.live}/${(aV.live ?? 0) + (aV.gone ?? 0)}) — the board is serving dead listings; check refresh/prune`)
-            : auditStale ? `ground-truth audit hasn't run in ${auditAgeH}h — accuracy unmeasured; check the job-board-audit cron` : undefined,
+            : undefined,
         });
         // Reported as its OWN check, not folded into the accuracy verdict: an
         // unenforceable floor and a breached floor are different faults with
@@ -1022,10 +1068,12 @@ serve(async (req) => {
           // 97.8% (below 97% SLA)" on 2026-08-06 — self-contradictory, because a
           // per-vendor breach was being reported in the overall-SLA's words, and
           // that summary is what the alert email leads with.
+          // A stale reading is named as stale first (NB-34), never as a breach.
           errorMessage = errorMessage || (
-            lowOverall ? `Board accuracy ${aV.accuracyPct}% (below 97% SLA)`
+            auditStale ? `Board accuracy unmeasured: the daily audit has not written a result in ${auditAgeH}h (last reading ${lastReading})`
+              : lowOverall ? `Board accuracy ${aV.accuracyPct}% (below 97% SLA)`
               : badVendors.length > 0 ? `Board accuracy: vendor(s) below the 80% floor — ${badVendors.join(', ')} (overall ${aV.accuracyPct}%)`
-              : 'Board accuracy audit stale');
+              : 'Board accuracy unmeasured');
         }
       }
 
@@ -1121,10 +1169,13 @@ serve(async (req) => {
       }
 
       // Same skip/degrade contract as transparency_cache, bounds scaled to
-      // each cron: facets runs every 15 minutes (60-min bound = four missed
-      // ticks), explore hourly (the shared 240-min bound).
+      // each cron. Facets: the cron ticks every 15 minutes but rebuilds only
+      // a row older than 40 (20261109120000), so a healthy row reaches about
+      // 55 minutes; the 90-min bound tolerates two missed rebuilds, as the
+      // old 60 tolerated three missed ticks. Explore hourly (the shared
+      // 240-min bound).
       for (const [checkName, prom, boundMin, cadence] of [
-        ['job_board_facets_cache', facetsCacheP, 60, '15-min cron'],
+        ['job_board_facets_cache', facetsCacheP, FACETS_STALE_MIN, 'gated 40-min rebuild'],
         ['job_board_explore_cache', exploreCacheP, SC_STALL_DEGRADE_MIN, 'hourly cron'],
       ] as const) {
         try {
@@ -1276,7 +1327,8 @@ serve(async (req) => {
       // Storage headroom: the scale program pushes the corpus past 300k
       // postings on the plan disk. Alert at 75% database usage — the one
       // failure mode that takes every feature down at once is out-of-disk.
-      try {
+      if (!fullRun) skip('job_board_storage', HOURLY);
+      else try {
         const sfRes = await storageP;
         const sfWhy = unanswered(sfRes, 'get_storage_footprint', RPC_MS);
         if (sfWhy) skip('job_board_storage', sfWhy);
@@ -1392,7 +1444,8 @@ serve(async (req) => {
       // Verification ceiling: boards that still hold live postings but weren't
       // re-verified in 24h — a widening count means a cursor/selection gap the
       // 48h sweep is about to start deleting around.
-      try {
+      if (!fullRun) skip('job_board_verification_ceiling', HOURLY);
+      else try {
         const staleRes = await staleBoardsP;
         const staleWhy = unanswered(staleRes, 'get_stale_board_count', RPC_MS);
         if (staleWhy) skip('job_board_stale_boards', staleWhy);
@@ -1502,7 +1555,10 @@ serve(async (req) => {
       // the exact shape of the fuzzy-tier leak. Cheap (the board's own list
       // path, ~1s) and it fails loudly with the offending row named.
       // Full sweep with every filter: scripts/verify-board-search.mjs.
-      try {
+      // Hourly (cost audit 2026-11-08): four board reads every ten minutes
+      // were 576 of the heartbeat's 864 job-board calls a day.
+      if (!fullRun) skip('job_board_filter_contract', HOURLY);
+      else try {
         const boardUrl = `${supabaseUrl}/functions/v1/job-board`;
         const probe = async (body: Record<string, unknown>) => {
           const r = await fetch(boardUrl, {
@@ -1573,6 +1629,7 @@ serve(async (req) => {
             error: violations.length
               ? `filters returned rows that violate them — ${violations.join(' | ')}`
               : undefined,
+            ...(violations.length ? { severity: 'unhealthy' as const } : {}),
           });
           // Partial coverage still counts as a real check on what it did read,
           // but say which probes never ran rather than implying full coverage.
@@ -1817,8 +1874,10 @@ serve(async (req) => {
     // canary (cached 30 min there) whether any vendor returned raw items that
     // parsed to nothing. Drift pages; a single unreachable vendor is transient
     // and only logged.
+    // Hourly (cost audit 2026-11-08); the canary caches 30 minutes there anyway.
     const vendorStart = Date.now();
-    try {
+    if (!fullRun) skip('job_board_vendors', HOURLY);
+    else try {
       const anonKey = Deno.env.get('SUPABASE_ANON_KEY') || '';
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 20000);
@@ -1871,7 +1930,49 @@ serve(async (req) => {
     // function skips per-IP daily limits (see HEARTBEAT_SECRET there); if the
     // secret isn't configured, a 429 counts as alive-but-unverified, not down.
     // The scan started with the checks (S13-069); its answer is read here.
-    try {
+    //
+    // OFF THE HOUR (cost audit 2026-11-08) the full scan is skipped as
+    // 'runs hourly', and scan_path judges the rule-based report the scanner
+    // answered without a model call (watch.ts noModelScanCheck): an outage of
+    // the scanner itself is still seen within ten minutes, the model path by
+    // the AI probe above, the two together by the hourly full scan.
+    if (!fullRun || !e2eScan) {
+      skip('e2e_scan', HOURLY);
+      if (!e2eScan) {
+        skip(SCAN_PATH_CHECK, 'HEARTBEAT_SECRET is not set, so the scanner cannot be asked to skip its model: it is not called off the hour');
+      } else {
+        try {
+          const scanResp = await e2eScan;
+          const elapsed = Date.now() - e2eStart;
+          const report = scanResp.ok ? await scanResp.json().catch(() => null) : null;
+          const errorText = scanResp.ok ? '' : await scanResp.text().catch(() => '');
+          const v = noModelScanCheck(scanResp.status, report, errorText);
+          checks.push({ name: SCAN_PATH_CHECK, passed: v.passed, responseTimeMs: elapsed, error: v.error });
+          if (!v.passed) {
+            if (v.severity === 'down') overallStatus = 'down';
+            else if (overallStatus !== 'down') overallStatus = 'degraded';
+            errorMessage = errorMessage || `Scan path: ${v.error}`;
+          }
+        } catch (e) {
+          // As for the full scan: our clock running out is slow, not down.
+          const elapsed = Date.now() - e2eStart;
+          const aborted = isAbort(e);
+          checks.push({
+            name: SCAN_PATH_CHECK,
+            passed: false,
+            responseTimeMs: elapsed,
+            error: aborted ? e2eAbortedText(elapsed) : e instanceof Error ? e.message : 'Unknown error',
+          });
+          if (aborted) {
+            if (overallStatus !== 'down') overallStatus = 'degraded';
+            errorMessage = errorMessage || `Scan path: no answer within ${Math.round(E2E_ABORT_MS / 1000)} s`;
+          } else {
+            overallStatus = 'down';
+            errorMessage = errorMessage || `Scan path: ${e instanceof Error ? e.message : 'Unknown'}`;
+          }
+        }
+      }
+    } else try {
       const scanResp = await e2eScan;
       const e2eTime = Date.now() - e2eStart;
 
@@ -1884,7 +1985,7 @@ serve(async (req) => {
         errorMessage = errorMessage || 'E2E scan: 429, the report path was not verified';
       } else if (!scanResp.ok) {
         const bodyText = (await scanResp.text()).substring(0, 200);
-        checks.push({ name: 'e2e_scan', passed: false, responseTimeMs: e2eTime, error: `HTTP ${scanResp.status}: ${bodyText}` });
+        checks.push({ name: 'e2e_scan', passed: false, responseTimeMs: e2eTime, error: `HTTP ${scanResp.status}: ${bodyText}`, severity: 'down' });
         overallStatus = 'down';
         errorMessage = errorMessage || `E2E scan: HTTP ${scanResp.status}`;
       } else {
@@ -1928,6 +2029,7 @@ serve(async (req) => {
         passed: false,
         responseTimeMs: elapsed,
         error: aborted ? e2eAbortedText(elapsed) : e instanceof Error ? e.message : 'Unknown error',
+        ...(aborted ? {} : { severity: 'down' as const }),
       });
       if (aborted) {
         overallStatus = overallStatus === 'down' ? 'down' : 'degraded';
@@ -1998,6 +2100,28 @@ serve(async (req) => {
       errorMessage = errorMessage || `Heartbeat: the checks ran past the ${Math.round(RUN_BUDGET_MS / 1000)} s budget`;
     }
 
+    // THE HOUR'S VERDICT, KEPT AND CARRIED (watch.ts carriedFailures). A full
+    // run stores which hourly checks failed and how badly; an off-hour run
+    // reports each again, marked carried, so its status, row, ping and alert
+    // state say what the hour found instead of a false recovery.
+    if (fullRun) {
+      const verdict = hourlyVerdictOf(new Date(startTime), checks);
+      EdgeRuntime.waitUntil(Promise.resolve(supabase.from('job_board_meta').upsert(
+        { k: HOURLY_VERDICT_KEY, v: verdict, updated_at: new Date().toISOString() }, { onConflict: 'k' },
+      )).then(() => {}, (e) => console.error('[SCAN-HEARTBEAT] the hourly verdict was not stored:', e)));
+    } else if (hourVerdictP) {
+      const carried = carriedFailures(await hourVerdictP, new Date());
+      if (carried) {
+        const names = new Set(carried.failed.map((f) => f.name));
+        for (let i = skipped.length - 1; i >= 0; i--) if (names.has(skipped[i].name) && skipped[i].reason === HOURLY) skipped.splice(i, 1);
+        for (const f of carried.failed) {
+          checks.push({ name: f.name, passed: false, error: carriedText(carried.from, f.error), severity: f.severity });
+          overallStatus = worse(overallStatus, f.severity);
+        }
+        errorMessage = errorMessage || `Heartbeat: ${[...names].join(', ')} failed at the ${carried.from} full run`;
+      }
+    }
+
     // Calculate total response time and adjust status based on latency
     const totalTime = Date.now() - startTime;
     if (overallStatus === 'healthy' && totalTime > DEGRADED_RESPONSE_TIME_MS) {
@@ -2015,16 +2139,13 @@ serve(async (req) => {
       return acc;
     }, {} as Record<string, any>);
 
-    // THE ALERT IS DECIDED FIRST (S13-069): it reads nothing below, and a
+    // THE MAIL IS DECIDED FIRST (S13-069): it reads nothing below, and a
     // database slow enough to hold the row or the delivery reads must not
-    // hold the owner's mail too. A single recovery note when a previously
-    // alerted state clears, so the inbox learns the incident ended without
-    // anyone re-curling the endpoint.
-    if (overallStatus !== 'healthy') {
-      EdgeRuntime.waitUntil(sendHeartbeatAlert(overallStatus, errorMessage, checks, totalTime));
-    } else {
-      EdgeRuntime.waitUntil(sendRecoveryIfAlerted());
-    }
+    // hold the owner's mail too. Asked on every run, healthy or not: a
+    // reminder while it stays down, a 'no longer down' note, and a single
+    // recovery note when an announced incident clears, so the inbox learns
+    // how an incident went without anyone re-curling the endpoint.
+    EdgeRuntime.waitUntil(sendHeartbeatMail(overallStatus, errorMessage, checks, totalTime));
 
     await supabase.rpc('log_heartbeat_result', {
       p_function_name: 'free-keyword-scan',
@@ -2033,7 +2154,9 @@ serve(async (req) => {
       p_test_passed: allPassed && overallStatus !== 'down',
       p_error_message: errorMessage,
       p_checks_passed: checksPassedJson,
-      p_metadata: { ai_model: AI_MODEL, test_time: new Date().toISOString() }
+      // full_run: whether this run carried the hourly checks (the full scan
+      // among them), so a day of rows counts the scans the monitor paid for.
+      p_metadata: { ai_model: AI_MODEL, test_time: new Date().toISOString(), full_run: fullRun }
     });
 
     console.log(`[SCAN-HEARTBEAT] ${overallStatus} | Total: ${totalTime}ms | Checks: ${checks.map(c => `${c.name}:${c.passed}`).join(', ')}${skipped.length ? ` | SKIPPED: ${skipped.map(s => s.name).join(', ')}` : ''}`);
@@ -2112,6 +2235,9 @@ serve(async (req) => {
         // First field after the verdict, deliberately: when this endpoint says
         // something surprising, "which bundle said it" is the next question.
         buildVersion: BUILD_VERSION,
+        // true: the hourly run (or one started by hand), every check; false:
+        // an off-hour run, its hourly checks in `skipped` as 'runs hourly'.
+        fullRun,
         timestamp: new Date().toISOString(),
         responseTimeMs: totalTime,
         checks,
@@ -2161,7 +2287,7 @@ serve(async (req) => {
       p_metadata: {}
     });
 
-    EdgeRuntime.waitUntil(sendHeartbeatAlert('down', error instanceof Error ? error.message : 'Unknown', checks, totalTime));
+    EdgeRuntime.waitUntil(sendHeartbeatMail('down', error instanceof Error ? error.message : 'Unknown', checks, totalTime));
     EdgeRuntime.waitUntil(pingDeadMan(Deno.env.get(HEARTBEAT_PING_ENV), 'down'));
 
     return new Response(
@@ -2695,57 +2821,16 @@ async function sendSenderOfflineAlert(state: SenderState): Promise<void> {
   }
 }
 
-// One recovery note when a previously-alerted state clears. Reads the same
-// durable fingerprint the alert path writes; sends nothing when the last
-// stored state was already healthy (or absent), so a healthy board costs zero
-// email. Best-effort throughout.
-async function sendRecoveryIfAlerted(): Promise<void> {
-  try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!supabaseUrl || !serviceKey) return;
-    // Its own client, like sendHeartbeatAlert's dedupeClient: passing the
-    // outer client fails deno check on generics (see evaluateSenderState's
-    // note), and this path runs a handful of times a day at most.
-    const client = createClient(supabaseUrl, serviceKey);
-    const { data: st } = await client
-      .from('job_board_meta').select('v').eq('k', 'heartbeat_alert_state').maybeSingle();
-    const prev = ((st as { v?: unknown } | null)?.v ?? {}) as { fingerprint?: string };
-    if (!prev.fingerprint || prev.fingerprint.startsWith('healthy')) return;
-    // The state turns healthy only once the note is out (register L10-05):
-    // it was written first, so a refused note was never retried.
-    const markHealthy = () => client.from('job_board_meta').upsert(
-      { k: 'heartbeat_alert_state', v: { fingerprint: 'healthy', lastSentAt: new Date().toISOString() }, updated_at: new Date().toISOString() },
-      { onConflict: 'k' },
-    );
-    const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-    const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || "resumeboostersupp@gmail.com";
-    if (!RESEND_API_KEY) { await markHealthy(); return; }
-    const noteRes = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { "Authorization": `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: "Resume Booster Alerts <onboarding@resend.dev>",
-        to: [ADMIN_EMAIL],
-        subject: `✅ Heartbeat recovered: all checks passing`,
-        html: `<h2>Heartbeat recovered</h2><p>The previously reported failing state (<code>${prev.fingerprint}</code>) has cleared — all checks pass as of ${new Date().toISOString()}.</p>`,
-      }),
-    });
-    if (!noteRes.ok) {
-      console.error(`[SCAN-HEARTBEAT] Recovery email REFUSED by Resend: HTTP ${noteRes.status}; the state stays alerted and the note is retried next healthy run`);
-      return;
-    }
-    await markHealthy();
-    console.log('[SCAN-HEARTBEAT] Recovery email sent');
-  } catch (e) {
-    console.error('[SCAN-HEARTBEAT] Recovery email failed:', e);
-  }
-}
-
-// Send alert email for heartbeat failures
-async function sendHeartbeatAlert(
-  status: string, 
-  errorMessage: string | null, 
+// THE OWNER'S HEARTBEAT MAIL (watch.ts decideHeartbeatMail says which, and
+// why). Every run, healthy or not, asks once: an alert while something fails,
+// a reminder while it stays down or stays the same for a day, a 'no longer
+// down' note, and one recovery note when an announced incident clears. The
+// state lives in job_board_meta so it survives isolates. Every read and write
+// is best-effort: a failed read of the state must never swallow a real alert,
+// so on any error an unhealthy run falls through to the backstop and sends.
+async function sendHeartbeatMail(
+  status: string,
+  errorMessage: string | null,
   checks: HealthCheckResult[],
   responseTime: number
 ): Promise<void> {
@@ -2754,142 +2839,86 @@ async function sendHeartbeatAlert(
     // Fallback must be a real inbox: the old admin@resumebooster.com default
     // was a dead letter on a domain we don't even use (.com, site is .work).
     const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || "resumeboostersupp@gmail.com";
-
-    if (!RESEND_API_KEY) return;
-
     const failedChecks = checks.filter(c => !c.passed);
+    const failedNames = failedChecks.map((c) => c.name);
+    const nowMs = Date.now();
 
-    // ALERT ON CHANGE, REMIND RARELY. The old gate was a 2/hour rate cap — on
-    // a 10-minute cron a PERSISTENT degraded state (a slow census digestion, a
-    // week of a miscalibrated SLA) meant 48 identical emails a day, and the
-    // inbox learned to ignore them, which is how alerting dies. The state that
-    // matters is the FAILING SET: email when it changes (a new check fails,
-    // the status escalates, part of it recovers), remind at most once a day
-    // while it persists, and send one recovery note when it clears. The
-    // fingerprint lives in job_board_meta so it survives isolates; every read
-    // and write is best-effort — a dedupe failure must never swallow a real
-    // alert, so on any error we fall through to the rate cap below and send.
-    const fingerprint = `${status}|${failedChecks.map((c) => c.name).sort().join(",")}`;
     // Written only AFTER Resend accepted the mail (register L10-05). It was
     // written before the backstop (which could then return) and before the
     // send (whose Response was discarded), so a refused alert -- a 429, a
     // 5xx, a 403 if ADMIN_EMAIL stops matching the Resend account -- marked
     // every failing check announced and silenced it for a day.
     let stampAfterSend: (() => PromiseLike<unknown>) | null = null;
+    let decision: HeartbeatMailDecision | null = null;
     try {
       const supabaseUrl = Deno.env.get("SUPABASE_URL");
       const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
       if (supabaseUrl && serviceKey) {
+        // Its own client: passing the outer client fails deno check on
+        // generics (see evaluateSenderState's note).
         const stateClient = createClient(supabaseUrl, serviceKey);
-        const { data: st } = await stateClient
-          .from('job_board_meta').select('v').eq('k', 'heartbeat_alert_state').maybeSingle();
-        const prev = (st?.v ?? {}) as { fingerprint?: string; lastSentAt?: string; alerted?: Record<string, string> };
-        const lastSent = Date.parse(prev.lastSentAt ?? '');
-        const REMIND_MS = 24 * 60 * 60_000;
-        const alerted = (prev.alerted && typeof prev.alerted === 'object') ? prev.alerted : {};
-
-        // FLAP-PROOF, measured on the user's own inbox: verification_ceiling
-        // oscillated in and out of the failing set as rotation caught up, and
-        // under fingerprint-equality EVERY flip emailed — including the SHRINK
-        // (an email whose news was "less is wrong than before"). Two rules
-        // replace equality:
-        //   * a check is NEWS only if it has not been alerted in 24h — a
-        //     flapping check emails once per day, not once per flip;
-        //   * a shrink is never news — the whole-board recovery note is the
-        //     only "getting better" email worth sending.
-        // Escalation to DOWN always sends: a worsening severity is news even
-        // when the failing set is unchanged.
-        const now = Date.now();
-        const newsChecks = failedChecks.filter((c) => {
-          const at = Date.parse(alerted[c.name] ?? '');
-          return !Number.isFinite(at) || now - at >= REMIND_MS;
-        });
-        const escalated = status === 'down' && !String(prev.fingerprint ?? '').startsWith('down');
-        const remindDue = prev.fingerprint === fingerprint && Number.isFinite(lastSent) && now - lastSent >= REMIND_MS;
-        // ONE INCIDENT, ONE EMAIL PER FOUR HOURS. During a real incident the
-        // failing set grows in waves — facets stalls, then the deploy check
-        // trips on the same load — and "a new member is news" sent an email
-        // per wave (three in one morning, measured on the user's inbox, all
-        // one underlying story). Degraded-severity emails now share a 4-hour
-        // cooldown; a check that trips inside it is announced when the window
-        // opens, IF it is still failing. Escalation to DOWN and the recovery
-        // note bypass the cooldown — a worsening board and a healed board are
-        // always worth one email.
-        const DEGRADED_COOLDOWN_MS = 4 * 60 * 60_000;
-        const cooled = status !== 'down' && Number.isFinite(lastSent) && now - lastSent < DEGRADED_COOLDOWN_MS;
-        const shouldSend = (newsChecks.length > 0 && !cooled) || escalated || remindDue;
-
-        // The state row is kept CURRENT even when silent, so the recovery note
-        // and the reminder clock stay truthful across silent shrinks. But a
-        // check is stamped as announced ONLY when an email actually went out:
-        // initializing first-seen names on silent runs consumed their news
-        // slot with no email ever sent, so a check that first failed during a
-        // cooldown would stay unannounced for a full day.
-        const nextAlerted: Record<string, string> = {};
-        for (const c of failedChecks) {
-          if (shouldSend) nextAlerted[c.name] = new Date().toISOString();
-          else if (alerted[c.name]) nextAlerted[c.name] = alerted[c.name];
-        }
-        const writeState = () => stateClient.from('job_board_meta').upsert(
-          {
-            k: 'heartbeat_alert_state',
-            v: {
-              fingerprint,
-              lastSentAt: shouldSend ? new Date().toISOString() : (prev.lastSentAt ?? new Date().toISOString()),
-              alerted: nextAlerted,
-            },
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: 'k' },
-        );
-        if (shouldSend) stampAfterSend = writeState;
-        else await writeState();
-        if (!shouldSend) {
-          console.log(`[SCAN-HEARTBEAT] Alert suppressed — no unalerted check (24h/check), no escalation, no reminder due (${fingerprint})`);
-          return;
+        const { data: st, error: stErr } = await stateClient
+          .from('job_board_meta').select('v').eq('k', ALERT_STATE_KEY).maybeSingle();
+        if (!stErr) {
+          decision = decideHeartbeatMail((st as { v?: unknown } | null)?.v ?? null, status, failedNames, nowMs);
+          const next = decision.next;
+          const writeState = next
+            ? () => stateClient.from('job_board_meta').upsert(
+              { k: ALERT_STATE_KEY, v: next, updated_at: new Date().toISOString() },
+              { onConflict: 'k' },
+            )
+            : null;
+          // With no key nothing can be sent, so nothing is stamped announced;
+          // a healthy run still clears the state, as it always has.
+          if (!RESEND_API_KEY) { if (status === 'healthy' && writeState) await writeState(); return; }
+          if (decision.kind) stampAfterSend = writeState;
+          else if (writeState) await writeState();
+          if (!decision.kind) {
+            if (status !== 'healthy') console.log(`[SCAN-HEARTBEAT] Alert suppressed: ${decision.reason} (${status}|${[...failedNames].sort().join(',')})`);
+            return;
+          }
         }
       }
-    } catch (_e) { /* fall through — the cap below still bounds the volume */ }
+    } catch (_e) { /* fall through: an unhealthy run still reaches the backstop and sends */ }
 
-    // The rate cap survives as a BACKSTOP for a flapping fingerprint (a check
-    // oscillating in and out of the failing set would otherwise email every
-    // flip): still at most 2 emails an hour, no matter what.
-    try {
-      const supabaseUrl = Deno.env.get("SUPABASE_URL");
-      const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-      if (supabaseUrl && serviceKey) {
-        const dedupeClient = createClient(supabaseUrl, serviceKey);
-        const { data: allowed } = await dedupeClient.rpc('check_rate_limit', {
-          p_function: 'alert:heartbeat',
-          p_ip: 'global',
-          p_max_requests: 2,
-          p_window_minutes: 60,
-        });
-        if (allowed === false) {
-          console.log('[SCAN-HEARTBEAT] Alert suppressed (2/hour global cap)');
-          return;
+    if (!RESEND_API_KEY) return;
+    // A state that could not be read: a healthy run sends nothing (there is
+    // nothing to say it recovered from), an unhealthy one alerts.
+    if (!decision) {
+      if (status === 'healthy') return;
+      decision = { kind: 'alert', next: null, prevStatus: 'unknown', reason: 'the alert state could not be read' };
+    }
+
+    // The rate cap survives as a BACKSTOP for a flapping set: at most 2
+    // alerts an hour, no matter what. The recovery note is outside it, and
+    // follows only an alert that went out, so it is bounded by it too.
+    if (decision.kind !== 'recovered') {
+      try {
+        const supabaseUrl = Deno.env.get("SUPABASE_URL");
+        const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+        if (supabaseUrl && serviceKey) {
+          const dedupeClient = createClient(supabaseUrl, serviceKey);
+          const { data: allowed } = await dedupeClient.rpc('check_rate_limit', {
+            p_function: 'alert:heartbeat',
+            p_ip: 'global',
+            p_max_requests: 2,
+            p_window_minutes: 60,
+          });
+          if (allowed === false) {
+            console.log('[SCAN-HEARTBEAT] Alert suppressed (2/hour global cap)');
+            return;
+          }
         }
-      }
-    } catch (_e) { /* fall through and send */ }
-    const statusEmoji = status === 'down' ? '🔴' : '🟡';
+      } catch (_e) { /* fall through and send */ }
+    }
 
-    const alertRes = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: "Resume Booster Alerts <onboarding@resend.dev>",
-        to: [ADMIN_EMAIL],
-        // The failing set in the subject: identical subjects for different
-        // incidents thread together in Gmail and hide each other; a stable
-        // subject PER FINGERPRINT threads one incident as one conversation.
-        subject: `${statusEmoji} Heartbeat ${status.toUpperCase()}: ${failedChecks.map((c) => c.name.replace(/^job_board_/, "")).sort().join(", ").slice(0, 140) || "no failing checks"}`,
-        html: `
-          <h2>Free Scan Heartbeat Alert</h2>
-          <p><strong>Status:</strong> ${status.toUpperCase()}</p>
-          <p><strong>Time:</strong> ${new Date().toISOString()}</p>
+    const words = heartbeatMailWords(decision, status, failedNames);
+    const html = decision.kind === 'recovered'
+      ? `<h2>Heartbeat recovered</h2><p>The failing state that was reported has cleared: all checks pass as of ${new Date(nowMs).toISOString()}.</p>`
+      : `
+          <h2>${words.lead}</h2>
+          <p><strong>Status:</strong> ${status.toUpperCase()}${decision.prevStatus !== 'unknown' && decision.prevStatus !== status ? ` (was ${decision.prevStatus})` : ''}</p>
+          <p><strong>Time:</strong> ${new Date(nowMs).toISOString()}</p>
           <p><strong>Response Time:</strong> ${responseTime}ms</p>
           ${errorMessage ? `<p><strong>Error:</strong> ${errorMessage}</p>` : ''}
           
@@ -2910,19 +2939,31 @@ async function sendHeartbeatAlert(
               ${failedChecks.map(c => `<li>${c.name}: ${c.error}</li>`).join('')}
             </ul>
           ` : ''}
-        `,
+          <p>While it stays down, a reminder goes every 2 hours; the same degraded set is reminded once a day.</p>
+        `;
+
+    const mailRes = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: "Resume Booster Alerts <onboarding@resend.dev>",
+        to: [ADMIN_EMAIL],
+        subject: words.subject,
+        html,
       }),
     });
-    if (!alertRes.ok) {
-      console.error(`[SCAN-HEARTBEAT] Alert email REFUSED by Resend: HTTP ${alertRes.status} ${(await alertRes.text().catch(() => '')).slice(0, 200)}; nothing is marked announced, so the next run tries again`);
+    if (!mailRes.ok) {
+      console.error(`[SCAN-HEARTBEAT] ${decision.kind} mail REFUSED by Resend: HTTP ${mailRes.status} ${(await mailRes.text().catch(() => '')).slice(0, 200)}; nothing is marked, so the next run tries again`);
       return;
     }
     if (stampAfterSend) {
-      try { await stampAfterSend(); } catch (e) { console.error('[SCAN-HEARTBEAT] alert state write failed after a sent alert:', e); }
+      try { await stampAfterSend(); } catch (e) { console.error('[SCAN-HEARTBEAT] alert state write failed after a sent mail:', e); }
     }
-
-    console.log(`[SCAN-HEARTBEAT] Alert email sent for status: ${status}`);
+    console.log(`[SCAN-HEARTBEAT] ${decision.kind} mail sent for status: ${status} (${decision.reason})`);
   } catch (e) {
-    console.error("[SCAN-HEARTBEAT] Failed to send alert:", e);
+    console.error("[SCAN-HEARTBEAT] Failed to send the heartbeat mail:", e);
   }
 }

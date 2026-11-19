@@ -1,8 +1,11 @@
-# Deployment checklist 1c0c217d
-- [x] Synced checkout is exactly 1c0c217dd390776b106d79e50ebfbd334bc3dda4.
-- [x] Re-ran deploy ledger using a /tmp copy with Git fetch disabled (sync-managed refs); zero toDeploy/unreachable/liveAhead/late. Five existing same-build source-change warnings; no code changed. User-applied secret migrations remain absent from the repo ledger; not retried.
-- [ ] Apply 20261103120000 and 20261103221000 in order: live readback on November 6 confirmed both missing. First migration retry refused with "Agent access to secrets is not allowed." Requires owner SQL execution; stopped before the second migration.
-- [x] Applied ten migrations individually in order as 0210–0219, each cmp-identical to its repo file; self-checks passed. Readback: four expected columns, 51 connector policies, zero retired-filter rows, completed-only scan total.
-- [x] Deployed all 61 functions; every OPTIONS x-fn-build matched, including job-board.2026-09-09.101 (stripe-webhook returns HTTP 405 with the correct header).
-- [x] Frontend HTTP 200 serves full commit 1c0c217dd390776b106d79e50ebfbd334bc3dda4; no republish needed.
-- [x] Keep 20261011103000 held and docs/deploy-ledger.json untouched; never apply 20260928003117.
+# Deployment checklist 9c9234e9a — resumed round A
+- [x] Confirm requested commit is included; re-run deployment ledger on HEAD 66f895a6. Ledger agrees with all 29 pre-deploy migrations, 64 functions and four gated migrations; no order, late-migration, unreachable or build conflicts.
+- [x] Apply first 14 pre-deploy migrations individually in uploaded order (drizzle 0244–0257); source files untouched. Applied 0245 differs from source by two indentation spaces on one self-check line, with no SQL behavior difference; every other applied copy is byte-identical.
+- [x] Confirm HEAD is exactly requested commit 9c9234e9a; corrected unapplied source now names scan_industry_known. Owner accepts applied 0245 whitespace difference.
+- [x] Apply steps 1.1–1.7 in order: 20261112170000, 180000, 181000, 182000, 190000, 191000, 191500. Six schema migrations applied as drizzle 0258–0263, all byte-exact against source. Data-only 20261112190000 ran unchanged through the data query tool, passed its self-check, and is recorded in appliedOutsideDrizzle. Live read-back confirmed scan refund/helper, four refused wage tokens, retention, first-read preservation, revenue corrections, and both trend watch gates.
+- [x] Continue at 1.8 through 20261112211000 under uploaded 2026-11-18 continuation, HEAD 4fe791740. Eight unchanged files applied individually as drizzle 0264–0271. Staged lengths and MD5 values matched every source byte, including both owner-specified large-file fingerprints. No failures or retries; live catalogue confirms returned-role rules, ghost window columns, scan floor, staffing exclusion, fit refund table and shortlist deletion functions.
+- [x] Deploy all 64 listed functions in four batches; all 64 OPTIONS responses answer the exact requested x-fn-build. Stripe webhook OPTIONS is 405 with the correct build marker; other 63 are 200. Function source files untouched.
+- [x] Apply four gated updates in order after required build verification: affiliate migrations as drizzle 0272–0274; data-only 20261112163000 executed unchanged through the data query tool and recorded in appliedOutsideDrizzle. All staged gated files match their source bytes, including affiliate sign-in length 39180 and MD5 f3fd812dedf9347deb8a9ef81f0216d4. Self-checks passed.
+- [x] Live homepage serves data-commit-sha 4fe7917403ff8e1ce4ec468fdf2d3114d7cee40c; no redundant frontend publish.
+- [x] Previous-turn preview test typing fix retained; current preview build OK. The previously refused give_back_scan_day function now exists, confirmed by live read-back this turn.
+- [x] Never-apply files excluded; preserve migration files and function sources.

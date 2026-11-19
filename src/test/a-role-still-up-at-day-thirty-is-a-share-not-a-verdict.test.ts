@@ -58,6 +58,8 @@ const PRIOR = "20260909200000_a_closed_at_that_is_known_to_be_late.sql";
 const COMPANY_FILE = "20260909217000_a_role_still_up_at_day_thirty_is_a_share_not_a_verdict.sql";
 const CATEGORY_FILE = "20260909217500_a_field_is_only_as_open_as_the_boards_we_can_read.sql";
 const TABLE_FILE = "20260909217800_the_bucket_we_computed_and_threw_away.sql";
+/** The live refresh since the cost audit of 2026-11-08: a verdict is rewritten only when it moved. */
+const VERDICT_FILE = "20261109140000_a_board_verdict_is_rewritten_only_when_the_board_changed_bucket.sql";
 // MOVED, NOT DROPPED -- the rule this repo applies whenever a re-issue lands.
 // Both curves were re-issued on 2026-09-25 to give sufficient_30 the positive
 // control it never had: its four terms all pass VACUOUSLY on a cohort with no
@@ -99,7 +101,11 @@ const TABLE_FILE = "20260909217800_the_bucket_we_computed_and_threw_away.sql";
 const SEEN_AGAIN_COMPANY_FILE = "20261008110000_a_role_is_counted_once_and_a_posting_seen_again_never_came_down.sql";
 const SEEN_AGAIN_CATEGORY_FILE = "20261008110500_a_field_pools_a_posting_seen_again_after_a_dark_batch_once.sql";
 const WATCH_FLOOR_COMPANY_FILE = "20261002121417_a_board_is_judged_at_day_thirty_only_on_roles_posted_while_we_were_reading_it_in_full.sql";
-const LIVE_COMPANY_FILE = "20261012121000_a_fill_share_counts_only_roles_the_board_was_watched_for.sql";
+// The bug round re-issued both curves on 2026-11-12 so a role that came back
+// is no fill: each re-issue restates its contract and runs, and neither drops
+// the catalogue, so the company curve's `shape` stays on 20261012121000 and
+// the category curve's on 20261012122000.
+const LIVE_COMPANY_FILE = "20261112192000_a_role_that_came_back_is_no_fill_in_the_chain.sql";
 // TWO NOUNS, BECAUSE A RE-ISSUE CAN MOVE ONE WITHOUT THE OTHER. On 2026-09-27
 // the category curve was re-issued a third time with ONLY its own header
 // raised (its sixty seconds had become a blank section on two pages); the
@@ -112,7 +118,7 @@ const LIVE_COMPANY_FILE = "20261012121000_a_fill_share_counts_only_roles_the_boa
 // shape file. A check below computes all three from the migration lane rather
 // than trusting any constant.
 const WATCH_FLOOR_CATEGORY_FILE = "20261002121843_a_field_pools_only_the_roles_whose_whole_thirty_days_we_could_see.sql";
-const LIVE_CATEGORY_FILE = "20261012122000_a_field_admits_a_board_by_what_it_could_see_before_the_cohort.sql";
+const LIVE_CATEGORY_FILE = "20261112192500_a_role_that_came_back_is_no_fill_in_the_field_pool.sql";
 /** The re-issues that repeat the observability table's DDL without owning it. */
 const WATCH_FLOOR_FILES = [
   WATCH_FLOOR_COMPANY_FILE,
@@ -321,7 +327,7 @@ function mirrorViolations(code: string): string[] {
  * that wrote the function's stored comment -- the text the database carries.
  */
 const CURVES: Array<{ fn: string; grain: "tok" | "cat"; file: string; shape: string; contract: string }> = [
-  { fn: "get_company_fill_curve", grain: "tok", file: LIVE_COMPANY_FILE, shape: LIVE_COMPANY_FILE, contract: LIVE_COMPANY_FILE },
+  { fn: "get_company_fill_curve", grain: "tok", file: LIVE_COMPANY_FILE, shape: "20261012121000_a_fill_share_counts_only_roles_the_board_was_watched_for.sql", contract: LIVE_COMPANY_FILE },
   { fn: "get_category_fill_curve", grain: "cat", file: LIVE_CATEGORY_FILE, shape: SHAPE_CATEGORY_FILE, contract: LIVE_CATEGORY_FILE },
 ];
 
@@ -452,16 +458,22 @@ describe("still advertised at day 30 is published as a share, gated, and never p
     };
 
     it("is written by the live refresh, in the same statement as the counts, and pruned", () => {
-      expect(refresh.file).toBe(TABLE_FILE);
+      expect(refresh.file).toBe(VERDICT_FILE);
       expect(refresh.code).toMatch(/INSERT INTO public\.job_board_board_observability AS o \(company_token, bucket, lap_w0, as_of\)/);
-      expect(refresh.code).toMatch(/FROM classed x\s+ON CONFLICT \(company_token\) DO UPDATE/);
+      // Only a board that is new or moved is offered to the upsert (cost wave
+      // review, 2026-11-15): ON CONFLICT locks every conflicting row before
+      // its WHERE is read, so an unchanged board must not reach it.
+      expect(refresh.code).toMatch(/FROM classed x\s+LEFT JOIN public\.job_board_board_observability cur ON cur\.company_token = x\.company_token\s+WHERE cur\.company_token IS NULL\s+OR \(cur\.bucket, cur\.lap_w0\) IS DISTINCT FROM \(x\.bucket, x\.lap_w0\)\s+ON CONFLICT \(company_token\) DO UPDATE/);
       // The write and the counts read ONE classification: the INSERT is a CTE
       // of the SELECT ... INTO payload, not a second pass.
       const write = refresh.code.indexOf("INSERT INTO public.job_board_board_observability");
       const into = refresh.code.indexOf("INTO payload");
       expect(write).toBeGreaterThan(0);
       expect(write).toBeLessThan(into);
-      expect(refresh.code).toMatch(/DELETE FROM public\.job_board_board_observability o\s+WHERE o\.as_of < v_as_of/);
+      // Written only where the verdict moved, and a board that left the window
+      // is deleted by name in the same statement (as_of no longer marks a pass).
+      expect(refresh.code).toMatch(/WHERE \(o\.bucket, o\.lap_w0\) IS DISTINCT FROM \(EXCLUDED\.bucket, EXCLUDED\.lap_w0\)/);
+      expect(refresh.code).toMatch(/DELETE FROM public\.job_board_board_observability o\s+WHERE NOT EXISTS \(SELECT 1 FROM classed x WHERE x\.company_token = o\.company_token\)/);
       // The five buckets it writes are the five the readers gate on.
       for (const b of ["full_read", "lap_proven", "lap_pending", "unprovable", "unobserved"]) {
         expect(refresh.code).toMatch(new RegExp(`'${b}'`));

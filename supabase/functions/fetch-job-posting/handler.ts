@@ -22,6 +22,7 @@ import { meterFetch, type Rpc } from "./budget.ts";
 
 export const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
+  "Access-Control-Max-Age": "7200",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-rb-budget",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
@@ -125,5 +126,7 @@ export async function handleFetchJobPosting(req: Request, deps: HandlerDeps): Pr
     title: out.posting.title,
     company: out.posting.company,
     text: out.posting.text,
+    // The posting's end was cut to fit the scan (S14X-270); the page may say so.
+    ...(out.posting.truncated ? { truncated: true } : {}),
   });
 }
