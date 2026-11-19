@@ -99,8 +99,18 @@
 #          2026-11-19 found live) under whatever item the manifest files them,
 #          by key or by name, judged by their default key when the manifest
 #          leaves one out; never Lindy or 8090 (both answered 404 then). An add
-#          that serves nothing and was not re-read is unmeasured: INFO, never
-#          FAIL.
+#          on the list that this checkout's catalogue does not carry FAILs at
+#          once, whatever the clock: .104 can never serve it (a named board the
+#          manifest leaves out is looked up by its default key, so .104
+#          shipping without Radfield, Vår Omtanke or Lyzr FAILs). No feed
+#          reader here re-reads Teamtailor, so a named board is held to the
+#          2026-11-19 read instead (31, 10 and 5 in-window postings;
+#          HA1_READ_1119): one that has served no row in any run at this build
+#          (VD104_STATE ha1Served) a lap + 24 h on FAILs, which is how a
+#          broken token or host shows. Any other add that serves nothing and
+#          was not re-read is unmeasured, INFO, never FAIL; so is a named board
+#          that served at this build and serves nothing now (its reader
+#          worked; the board may have emptied).
 #   AG1    24 h after buildSince, every served row of a C3 board, and of a C9
 #          board the manifest labels, carries agency true.
 #   AG2    INFO served per C3 board; FAIL only when a board whose
@@ -332,11 +342,16 @@ const nrm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 // two that answered 404 at that read.
 const HA1_ADD = [["teamtailor:radfieldhomecare", "Radfield Home Care", "careers.radfieldhomecare.co.uk"], ["teamtailor:varomtanke-1636017729", "Vår Omtanke", null], ["teamtailor:lyzr", "Lyzr", "careers.lyzr.ai"]];
 const HA1_DROP = ["ashby:8090", "teamtailor:lindy"];
+// The in-window (0-30 day) postings the permission-free read of 2026-11-19 (01:49-01:50Z) listed on each named
+// board, by default key (more-good-jobs-2026-11-18, permission-free-reads-2026-11-19/analysis.json). No feed reader
+// here re-reads Teamtailor, so a named board that never served at this build is held to this read.
+const HA1_READ_1119 = [["teamtailor:radfieldhomecare", 31], ["teamtailor:varomtanke-1636017729", 10], ["teamtailor:lyzr", 5]];
+// Each add on the list carries ha1: the default key of the named board it is, or null for a C2/C4/C5/C6/B1 add.
 const haOf = (ents) => {
   const named = (e) => HA1_ADD.find(([k, n]) => e.key === k || (e.name && nrm(e.name) === nrm(n)));
-  const out = addsOf(ents).filter((e) => !HA1_DROP.includes(e.key) && (/^(C2|C4|C5|C6|B1)$/.test(e.item) || named(e)));
+  const out = addsOf(ents).filter((e) => !HA1_DROP.includes(e.key) && (/^(C2|C4|C5|C6|B1)$/.test(e.item) || named(e))).map((e) => ({ ...e, ha1: named(e) ? named(e)[0] : null }));
   // A named board the manifest leaves out is still judged, by its default key: .104 adds it.
-  for (const [k, n, h] of HA1_ADD) if (!out.some((e) => named(e) && named(e)[0] === k)) out.push({ key: k, act: "append", item: "HA1", pair: null, name: n, inWindow: null, agency: false, host: h, condition: null, prov: null, robots: null, unlisted: true });
+  for (const [k, n, h] of HA1_ADD) if (!out.some((e) => e.ha1 === k)) out.push({ key: k, act: "append", item: "HA1", pair: null, name: n, inWindow: null, agency: false, host: h, condition: null, prov: null, robots: null, unlisted: true, ha1: k });
   return out;
 };
 // The five age bands status.agedInFeed states (src/test/fixtures/verify-104-age-bands-and-federal.json), and the
@@ -390,7 +405,7 @@ const oversizeKey = (e) => {
   const tok = typeof e.token === "string" && e.token ? e.token : k;
   return tok && typeof e.source === "string" && e.source ? e.source + ":" + tok : null;
 };
-module.exports = { fs, read, KEY, vOf, tOf, NEW, manifestOf, inCat, live, UNDER, C3_DEFAULT, AFG, MOMENTIVE, c3Of, c9Of, repointsOf, addsOf, nrm, HA1_ADD, HA1_DROP, haOf, BANDS, UNDATED, UNDATED_VENDORS, newOf, smOf, rolesOf, READ, CARRIED, readOf, newHostsOf, oversizeKey };
+module.exports = { fs, read, KEY, vOf, tOf, NEW, manifestOf, inCat, live, UNDER, C3_DEFAULT, AFG, MOMENTIVE, c3Of, c9Of, repointsOf, addsOf, nrm, HA1_ADD, HA1_DROP, HA1_READ_1119, haOf, BANDS, UNDATED, UNDATED_VENDORS, newOf, smOf, rolesOf, READ, CARRIED, readOf, newHostsOf, oversizeKey };
 JS
 
   VD104_N="${VD104_READS:-1}"; VD104_I=0
@@ -465,7 +480,9 @@ for (const [v, toks] of byV) { const n = "fd_" + v; map.fd[v] = n; plan.push([n,
 L.rolesOf(M.json ? L.read(E.VD104_MANIFEST) : null, E.VD104_SR_BEFORE).forEach((r, i) => { const n = "sr_" + i; map.sr[r.q] = n; plan.push([n, { action: "list", q: r.q, countOnly: true, noLog: true }]); });
 L.fs.writeFileSync("/tmp/vd_104_plan.json", JSON.stringify(map));
 L.fs.writeFileSync("/tmp/vd_104_plan.tsv", plan.map(([n, b]) => n + "\t" + JSON.stringify(b)).join("\n") + (plan.length ? "\n" : ""));
-L.fs.writeFileSync("/tmp/vd_104_catkeys.json", JSON.stringify([...new Set([L.AFG, L.MOMENTIVE, ...(sm ? [sm.old] : []), ...ents.map((e) => e.key), ...(ents.length ? L.haOf(ents).map((e) => e.key) : [])])]));
+// HA1's named boards' default keys are always looked up (no request): the judge falls back to one whenever the
+// manifest entry that names the board is a conditional this catalogue left out.
+L.fs.writeFileSync("/tmp/vd_104_catkeys.json", JSON.stringify([...new Set([L.AFG, L.MOMENTIVE, ...(sm ? [sm.old] : []), ...ents.map((e) => e.key), ...(ents.length ? L.haOf(ents).map((e) => e.key) : []), ...L.HA1_ADD.map(([k]) => k)])]));
 NODE
   while IFS="$(printf '\t')" read -r VD104_F VD104_BODY; do
     [ -n "$VD104_F" ] || continue
@@ -890,7 +907,7 @@ if (!S) { for (const t of DATA) say("FAIL", t, "no status read answered JSON: " 
 if (!lo || ageH === null) { for (const t of DATA) say("INFO", t, "waits for a slice of this build (" + clock + ")"); say("INFO", "SMP", "unverified: needs the T3 one-minute poll series"); process.exit(0); }
 if (state.build !== serving) state = { build: serving };
 delete state.stops;
-for (const k of ["passEnds", "wraps", "fresh", "boot"]) if (!Array.isArray(state[k])) state[k] = [];
+for (const k of ["passEnds", "wraps", "fresh", "boot", "ha1Served"]) if (!Array.isArray(state[k])) state[k] = [];
 
 // Pass ends and laps of this build, kept across runs.
 const pe = S.passEnd && typeof S.passEnd === "object" ? S.passEnd : null;
@@ -918,21 +935,29 @@ const lapWhy = laps ? laps + " lap(s) of this build; the first ended " + new Dat
     else if (!meas.length) say("INFO", tag, s + ": nothing re-read to judge");
     else say("PASS", tag, s + ", each within max(3, 15%) of its feed"); } }
 
-// HA1: the adds on its list serve, unless this run's re-read of the feed lists nothing in the window.
+// HA1: the adds on its list serve, unless this run's re-read of the feed lists nothing in the window. An add this
+// checkout's catalogue does not carry can never serve, so it FAILs at once. No reader here re-reads Teamtailor, so a
+// named board is held to the 2026-11-19 read: never having served at this build a lap + 24 h on FAILs.
 { const tag = "HA1"; const adds = mUse ? L.haOf(ents) : [];
   if (!mUse) say("INFO", tag, noUse);
-  else { const c = adds.map((e) => ({ k: e.key, n: countOf(e.key), re: feedOf(e.key), freeze: e.inWindow, why: feedWhy(e.key) }));
+  else { const then = new Map(L.HA1_READ_1119);
+    const c = adds.map((e) => ({ k: e.key, n: countOf(e.key), re: feedOf(e.key), freeze: e.inWindow, why: feedWhy(e.key), cat: inCat(e.key), ha1: e.ha1 || null, then: e.ha1 ? then.get(e.ha1) ?? null : null }));
+    // Which adds have served a row in any run at this build (state resets with the build).
+    for (const x of c) if (x.n > 0 && !state.ha1Served.includes(x.k)) state.ha1Served.push(x.k);
     const out = adds.filter((e) => e.unlisted).map((e) => e.key);
     const list = " (HA1's list: the C2/C4/C5/C6/B1 adds and " + L.HA1_ADD.map(([k]) => k).join(", ") + (out.length ? ", " + out.length + " of them judged by default key because the manifest names none: " + JSON.stringify(out) : "") + "; never " + L.HA1_DROP.join(" or ") + ")";
     const bad = c.filter((x) => x.n === null);
+    const absent = c.filter((x) => x.cat === false);
     const fail = c.filter((x) => x.n === 0 && x.re !== null && x.re > 0);
+    const never = c.filter((x) => x.ha1 && x.n === 0 && x.re === null && x.then !== null && x.then > 0 && !state.ha1Served.includes(x.k));
     const excused = c.filter((x) => x.n === 0 && x.re === 0);
-    const un0 = c.filter((x) => x.n === 0 && x.re === null);
+    const un0 = c.filter((x) => x.n === 0 && x.re === null && !never.includes(x));
     const serve = c.filter((x) => x.n > 0).length;
-    if (bad.length) say("FAIL", tag, bad.length + " add count(s) unreadable, first " + bad[0].k);
+    const as = (x) => (!x.ha1 ? "a manifest add" : x.k === x.ha1 ? "named, by its default key" : "named " + x.ha1 + ", by the manifest's key");
+    if (bad.length || absent.length) say("FAIL", tag, [bad.length ? bad.length + " add count(s) unreadable, first " + bad[0].k + "." : "", absent.length ? absent.length + " add(s) on the list are not in this checkout's catalogue (supabase/functions/job-board/sources.ts), so .104 can never serve them [key, judged as]: " + JSON.stringify(absent.slice(0, 8).map((x) => [x.k, as(x)])) + "." : ""].filter(Boolean).join(" ") + list);
     else if (!afterLap24) say("INFO", tag, serve + " of " + c.length + " add(s) serve (" + lapWhy + "; judged a lap + 24 h on)" + list);
-    else if (fail.length) say("FAIL", tag, fail.length + " add(s) serve no row a lap + 24 h on, though this run's re-read of their feed lists in-window postings [key, served, re-read]: " + JSON.stringify(fail.slice(0, 8).map((x) => [x.k, x.n, x.re])) + list);
-    else if (un0.length) say("INFO", tag, un0.length + " add(s) serve no row and their feed was not re-read this run, so they are unmeasured, not judged [key, freeze in-window, why]: " + JSON.stringify(un0.slice(0, 8).map((x) => [x.k, x.freeze, x.why])) + "; " + serve + " of " + c.length + " serve" + list);
+    else if (fail.length || never.length) say("FAIL", tag, [fail.length ? fail.length + " add(s) serve no row a lap + 24 h on, though this run's re-read of their feed lists in-window postings [key, served, re-read]: " + JSON.stringify(fail.slice(0, 8).map((x) => [x.k, x.n, x.re])) + "." : "", never.length ? never.length + " named board(s) have served no row in any run at this build a lap + 24 h on, though the permission-free read of 2026-11-19 listed in-window postings, and no reader here re-reads their feed (a token or host .104 cannot read) [key, served, in-window 2026-11-19]: " + JSON.stringify(never.slice(0, 8).map((x) => [x.k, x.n, x.then])) + "." : ""].filter(Boolean).join(" ") + list);
+    else if (un0.length) say("INFO", tag, un0.length + " add(s) serve no row and their feed was not re-read this run, so they are unmeasured, not judged [key, freeze in-window, why]: " + JSON.stringify(un0.slice(0, 8).map((x) => [x.k, x.freeze, x.ha1 && state.ha1Served.includes(x.k) ? "served earlier at this build; " + x.why : x.why])) + "; " + serve + " of " + c.length + " serve" + list);
     else say("PASS", tag, c.length + " add(s): " + serve + " serve" + (excused.length ? ", " + excused.length + " serve none and this run's re-read lists 0 in the window " + JSON.stringify(excused.slice(0, 6).map((x) => x.k)) : "") + list); } }
 
 // AG1, AG2, MILL: the recruitment-firm boards.

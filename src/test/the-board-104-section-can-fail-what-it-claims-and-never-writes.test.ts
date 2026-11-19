@@ -33,7 +33,8 @@
  *   - each line FAILs alone on a fixture that breaks only its own claim: a
  *     missing age band, an undated band on greenhouse, too few boards
  *     stating all five, a federal feedTotal of 0, a lap's read over 10,000,
- *     who-may-apply under 95%, an added board that serves 0;
+ *     who-may-apply under 95%, an added board that serves 0, a named
+ *     board this checkout's catalogue does not carry;
  *   - the .104 widening (2026-11-19): AGE1 reads five bands, UJ1 and WMA1
  *     read status.usajobs, HA1's list gains Radfield, Vår Omtanke and Lyzr
  *     and loses Lindy and 8090, DK is INFO only (the owner's no-disk-gate
@@ -45,8 +46,13 @@
  *   - the manifest is read in both shapes M-104 writes, with its action words
  *     mapped exactly; a file that yields nothing FAILs MAN and leaves the
  *     manifest lines INFO, never PASS;
- *   - HA1 FAILs only on a re-read that lists postings, and AS3 and R1 PASS
- *     only on what they evaluated;
+ *   - HA1 FAILs on a re-read that lists postings, on any add on its list
+ *     this checkout's catalogue lacks (a named board the manifest leaves out
+ *     is looked up by its default key), and on a named Teamtailor board,
+ *     which no reader here re-reads, that has served nothing at this build a
+ *     lap + 24 h on though the 2026-11-19 read listed in-window postings;
+ *     any other unread add that serves nothing is INFO; AS3 and R1 PASS only
+ *     on what they evaluated;
  *   - the feeds are read only where discovery's HOME_MACHINE marker names
  *     this machine, robots first, one host at a time, at least
  *     max(1.1 s, Crawl-delay) apart, under discovery's own host and family
@@ -271,8 +277,9 @@ const ROWS = (): Record<string, unknown[]> => ({
   [`${FD_ASHBY}@60`]: [0, 1, 2].map((i) => row("Mistral AI", i)),
   "greenhouse:veramed@60": [0].map((i) => row("Veramed", i)),
 });
-// This checkout's catalogue: afg retired, the SurveyMonkey repoint taken, Artificial Analysis left out by its condition.
-const CATALOG = (has: Record<string, boolean> = {}) => JSON.stringify({ size: 44_187, has: { "workable:afg": false, "workday:momentive~wd1~MC": false, "ashby:surveymonkey": true, "ashby:artificialanalysis": false, ...has } });
+// This checkout's catalogue: afg retired, the SurveyMonkey repoint taken, Artificial Analysis left out by its condition,
+// and HA1's three named Teamtailor boards carried under their default keys.
+const CATALOG = (has: Record<string, boolean> = {}) => JSON.stringify({ size: 44_187, has: { "workable:afg": false, "workday:momentive~wd1~MC": false, "ashby:surveymonkey": true, "ashby:artificialanalysis": false, "teamtailor:radfieldhomecare": true, "teamtailor:varomtanke-1636017729": true, "teamtailor:lyzr": true, ...has } });
 const GOOD_NOTES = "DISK. S8-SMALL(b), the owner's yes.\n\nROLLBACK\n- job-board: deploy .104-r (this build with the catalogue reverted and ASH-1 kept); never redeploy .103 after .104.\n- layoff-filings: redeploy 2026-11-17.2.";
 const NOTES = (block = GOOD_NOTES) => `# job-board deploy notes\n\n## 2026-09-09.104\n\nBOARD-104 test entry.\n\n${block}\n\nOWNER STEPS. Paste the generated message.\n\n## 2026-09-09.103\n\nROLLBACK\n- job-board: redeploy .102.\n`;
 const MCP_TOOLS = (desc = "Hands your own AI the employer's application form, when the hiring system publishes one (Greenhouse, Lever or Recruitee).") => ({ jsonrpc: "2.0", id: 1, result: { tools: [{ name: "search_jobs", description: "Search the board." }, { name: "apply_myself", description: desc }] } });
@@ -440,6 +447,8 @@ describe("section 99zzzzzzzz-board-104: each line fails alone", () => {
     ["a repoint serves a third of its feed 48 h in", () => ({ world: WORLD({ counts: { ...COUNTS(), "ashby:amplitude": 10 } }) }), ["RP4"]],
     ["a repoint serves nothing a lap + 24 h in while its feed lists postings", () => ({ world: WORLD({ counts: { ...COUNTS(), "ashby:whoop": 0 } }) }), ["RP4"]],
     ["an add serves nothing a lap + 24 h in while this run's re-read lists postings", () => ({ world: WORLD({ counts: { ...COUNTS(), "greenhouse:veramed": 0 }, rows: { ...ROWS(), "greenhouse:veramed@20": [] } }) }), ["HA1"]],
+    ["this checkout's catalogue lacks Lyzr, which the manifest leaves to its default key", () => ({ world: WORLD(), opts: { env: { VD104_CATALOG: CATALOG({ "teamtailor:lyzr": false }) } } }), ["HA1"]],
+    ["Vår Omtanke has served nothing at this build a lap + 24 h in, though the 2026-11-19 read listed 10", () => ({ world: WORLD({ counts: { ...COUNTS(), "teamtailor:varomtanke-1636017729": 0 } }) }), ["HA1"]],
     ["a Weekday AI row lost its agency flag", () => ({ world: WORLD({ rows: { ...ROWS(), "workable:weekday-1@20": [row("Weekday AI", 0, { agency: true }), row("Weekday AI", 1)] } }) }), ["AG1"]],
     ["a recruitment-firm board serves 0 after two laps though its reader counted postings (production's bare oversize key)", () => ({
       world: WORLD({
@@ -632,15 +641,23 @@ describe("section 99zzzzzzzz-board-104: HA1's list of 2026-11-19", () => {
   const add = (o: Partial<Entry> & { key: string }): Entry => ({ item: "C2", action: "append", vendor: o.key.slice(0, o.key.indexOf(":")), inWindow: null, basis: "R 2026-11-19 permission-free reads", ...o });
   it("judges Radfield under whatever item the manifest files it, by name, and Vår Omtanke and Lyzr by their default keys when the manifest names neither", () => {
     const manifest = MANIFEST([...ENTRIES(), add({ item: "P1", key: "teamtailor:radfield-home-care", name: "Radfield Home Care", host: "careers.radfieldhomecare.co.uk" })]);
-    const r = run(WORLD({ counts: { ...COUNTS(), "teamtailor:radfield-home-care": 0 } }), { manifest });
+    // Radfield served under the manifest's key in an earlier run at this build, so a 0 now is unmeasured, not a fault.
+    const r = run(WORLD({ counts: { ...COUNTS(), "teamtailor:radfield-home-care": 0 } }), { manifest, state: { ...STATE(), ha1Served: ["teamtailor:radfield-home-care"] } });
     expect(verdict(r.lines, "HA1")).toEqual(["INFO"]);
-    expect(line(r.lines, "HA1")).toContain('["teamtailor:radfield-home-care",null,');
+    expect(line(r.lines, "HA1")).toContain('["teamtailor:radfield-home-care",null,"served earlier at this build; ');
     expect(line(r.lines, "HA1")).toContain('judged by default key because the manifest names none: ["teamtailor:varomtanke-1636017729","teamtailor:lyzr"]');
     const asked = r.calls.filter((c) => c.data && /job-board$/.test(c.url as string)).map((c) => JSON.parse(c.data as string) as { companies?: string[]; vendor?: string[]; countOnly?: boolean });
     for (const t of ["radfield-home-care", "varomtanke-1636017729", "lyzr"]) expect(asked.some((b) => b.countOnly && b.vendor?.[0] === "teamtailor" && (b.companies ?? []).includes(t)), t).toBe(true);
     // Radfield is matched by name, so its default key is never asked for as well.
     expect(asked.some((b) => (b.companies ?? []).includes("radfieldhomecare"))).toBe(false);
     expect(fails(r.lines)).toEqual([]);
+  });
+  it("fails Radfield, matched by name under the manifest's key, when it has served nothing at this build a lap + 24 h on, against the 31 in-window postings the 2026-11-19 read listed", () => {
+    const manifest = MANIFEST([...ENTRIES(), add({ item: "P1", key: "teamtailor:radfield-home-care", name: "Radfield Home Care", host: "careers.radfieldhomecare.co.uk" })]);
+    const r = run(WORLD({ counts: { ...COUNTS(), "teamtailor:radfield-home-care": 0 } }), { manifest });
+    expect(failTags(r.lines)).toEqual(["HA1"]);
+    expect(line(r.lines, "HA1")).toContain('[["teamtailor:radfield-home-care",0,31]]');
+    expect(line(r.lines, "HA1")).toContain("no reader here re-reads their feed");
   });
   it("never judges Lindy or 8090, and never re-reads 8090's feed, though both serve nothing and 8090's feed lists postings", () => {
     const manifest = MANIFEST([...ENTRIES(), add({ item: "C5", key: "ashby:8090", name: "8090" }), add({ item: "C6", key: "teamtailor:lindy", name: "Lindy", host: "lindy.na.teamtailor.com" })]);
@@ -649,6 +666,38 @@ describe("section 99zzzzzzzz-board-104: HA1's list of 2026-11-19", () => {
     expect(verdict(r.lines, "HA1")).toEqual(["PASS"]);
     expect(vendorCalls(r.calls).some((c) => c.url === feedUrl("ashby:8090"))).toBe(false);
     expect(fails(r.lines)).toEqual([]);
+  });
+});
+
+describe("section 99zzzzzzzz-board-104: HA1 can fail the three boards the .104 widening adds", () => {
+  it("fails at once, before any lap has ended, when this checkout's catalogue lacks a named board the manifest leaves to its default key", () => {
+    // No lap of this build seen before this run; the one this run's status reports ended an hour ago.
+    const r = run(WORLD(), { state: { ...STATE(), wraps: [] }, env: { VD104_CATALOG: CATALOG({ "teamtailor:lyzr": false }) } });
+    expect(verdict(r.lines, "HA1")).toEqual(["FAIL"]);
+    expect(line(r.lines, "HA1")).toContain('[["teamtailor:lyzr","named, by its default key"]]');
+    expect(line(r.lines, "HA1")).toContain("not in this checkout's catalogue");
+    // With the catalogue carrying it, the same run waits for a lap + 24 h.
+    const ok = run(WORLD(), { state: { ...STATE(), wraps: [] } });
+    expect(verdict(ok.lines, "HA1")).toEqual(["INFO"]);
+  });
+  it("asks the catalogue for every named board's default key, even one the manifest names under another key", () => {
+    // Radfield is matched by name under the manifest's key; its default key is still looked up (locally, no request).
+    const manifest = MANIFEST([...ENTRIES(), { item: "P1", key: "teamtailor:radfield-home-care", action: "append", vendor: "teamtailor", name: "Radfield Home Care", host: "careers.radfieldhomecare.co.uk", inWindow: null, basis: "R 2026-11-19 permission-free reads" }]);
+    const r = run(WORLD(), { manifest });
+    const keys = JSON.parse(readFileSync(join(r.dir, "vd_104_catkeys.json"), "utf8")) as string[];
+    for (const a of CONTRACT.ha1.add) expect(keys, a.key).toContain(a.key);
+    expect(keys).toContain("teamtailor:radfield-home-care");
+  });
+  it("records which adds served at this build, so a named board that served once and is empty now is INFO, not FAIL", () => {
+    const good = run(WORLD());
+    expect(verdict(good.lines, "HA1")).toEqual(["PASS"]);
+    expect((good.state as { ha1Served: string[] }).ha1Served).toEqual(expect.arrayContaining(CONTRACT.ha1.add.map((a) => a.key)));
+    const empty = run(WORLD({ counts: { ...COUNTS(), "teamtailor:lyzr": 0 } }), { state: { ...STATE(), ha1Served: ["teamtailor:lyzr"] } });
+    expect(verdict(empty.lines, "HA1")).toEqual(["INFO"]);
+    expect(line(empty.lines, "HA1")).toContain('"teamtailor:lyzr",null,"served earlier at this build; ');
+    const never = run(WORLD({ counts: { ...COUNTS(), "teamtailor:lyzr": 0 } }));
+    expect(verdict(never.lines, "HA1")).toEqual(["FAIL"]);
+    expect(line(never.lines, "HA1")).toContain('[["teamtailor:lyzr",0,5]]');
   });
 });
 
@@ -680,6 +729,10 @@ describe("section 99zzzzzzzz-board-104: its lists are the contract's", () => {
     expect(constOf("UNDATED_VENDORS")).toEqual(CONTRACT.agedInFeed.undatedVendors);
     expect(constOf("HA1_ADD")).toEqual(CONTRACT.ha1.add.map((a) => [a.key, a.name, a.host]));
     expect(constOf("HA1_DROP")).toEqual(CONTRACT.ha1.drop);
+    // The 2026-11-19 permission-free read's in-window (0-30 day) counts, one per named board, in the contract's order
+    // (more-good-jobs-2026-11-18 permission-free-reads-2026-11-19/analysis.json, read 01:49-01:50Z).
+    expect(constOf("HA1_READ_1119")).toEqual([["teamtailor:radfieldhomecare", 31], ["teamtailor:varomtanke-1636017729", 10], ["teamtailor:lyzr", 5]]);
+    expect((constOf("HA1_READ_1119") as Array<[string, number]>).map(([k]) => k)).toEqual(CONTRACT.ha1.add.map((a) => a.key));
     expect(CONTRACT.agedInFeed.bandKeys).toHaveLength(5);
     for (const v of Object.values(CONTRACT.agedInFeed.example.byVendor)) expect(Object.keys(v).sort()).toEqual([...CONTRACT.agedInFeed.bandKeys].sort());
   });
