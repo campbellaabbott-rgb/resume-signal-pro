@@ -64,7 +64,10 @@
 #   H1       H8: once a pass end of this build has finished after a run saw the
 #            orphan prune unblocked (stamped in VD103_STATE), no held Workable
 #            board serves a row (pre-paste weekday-1 153,
-#            mercier-consultancy-group 13).
+#            mercier-consultancy-group 13). Judged only while job-board answers
+#            .103: board .104 re-admits the five labelled (OD1-AGENCY-5), so
+#            from .104 the line is INFO and section 99zzzzzzzz-board-104's AG1
+#            and AG2 judge them.
 #   PR1      6 h after buildSince: catalogSize equals this checkout's
 #            JOB_SOURCES.length (VD103_CATALOG_SIZE overrides), catalogHighwater
 #            equals catalogSize, and orphanPruneBlocked is false (20261117110000
@@ -134,6 +137,9 @@ VD103_LIVE=0
 if [ -z "$VD103_H" ]; then echo "FAIL  build: job-board preflight carries no x-fn-build (the function is not deployed, or its preflight does not answer)"
 elif build_ge job-board "$VD103_H" "2026-09-09" "103"; then echo "PASS  build: job-board preflight x-fn-build = $VD103_H (job-board.2026-09-09.103 or later)"; VD103_LIVE=1
 else echo "INFO  build: job-board preflight x-fn-build = $VD103_H: job-board.2026-09-09.103 is not serving yet, so every .103 line waits for it"; fi
+# The held five are .103's: from .104 they serve again, labelled.
+VD103_AT104=0
+build_ge job-board "$VD103_H" "2026-09-09" "104" && VD103_AT104=1
 
 if [ "$VD103_LIVE" = 1 ]; then
   rm -f /tmp/vd_103_*.json /tmp/vd_103_*.t /tmp/vd_103_*.txt
@@ -202,7 +208,7 @@ console.log(out.join("\n"))' "$VD103_FIXTURE" 2>/dev/null)"
   else VD103_SIZE=$(npx --no-install tsx --eval 'import { JOB_SOURCES } from "./supabase/functions/job-board/sources.ts"; process.stdout.write(String(JOB_SOURCES.length));' 2>/dev/null); fi
   VD103_DELAYS="${VD103_DELAYS:-$(node -e 'try{const s=require("fs").readFileSync("supabase/functions/_shared/host-gate.ts","utf8");const b=/HOST_DELAY_MS[^=]*=\s*\{([\s\S]*?)\};/.exec(s);const o={};for(const m of (b?b[1]:"").matchAll(/"([a-z0-9.-]+)"\s*:\s*([0-9_]+)/g))o[m[1]]=Number(m[2].replace(/_/g,""));const d=/ICIMS_DEFAULT_DELAY_MS\s*=\s*([0-9_]+)/.exec(s);o["*"]=d?Number(d[1].replace(/_/g,"")):5000;process.stdout.write(JSON.stringify(o))}catch{}')}"
 
-  VD103_H="$VD103_H" VD103_N="$VD103_N" VD103_STATE="$VD103_STATE" VD103_HELD="$VD103_HELD" VD103_GH="$VD103_GH" VD103_SIZE="$VD103_SIZE" VD103_DELAYS="$VD103_DELAYS" \
+  VD103_H="$VD103_H" VD103_N="$VD103_N" VD103_STATE="$VD103_STATE" VD103_HELD="$VD103_HELD" VD103_AT104="$VD103_AT104" VD103_GH="$VD103_GH" VD103_SIZE="$VD103_SIZE" VD103_DELAYS="$VD103_DELAYS" \
   VD103_FIXTURE="$VD103_FIXTURE" VD103_ROWA="$VD103_ROWA" VD103_NONCE="$VD103_NONCE" VD103_COST2_APPLIED_AT="${VD103_COST2_APPLIED_AT:-}" VD103_LAP_BAR="${VD103_LAP_BAR:-}" VD103_M6="${VD103_M6:-}" \
   VD103_LAPS="${VD103_LAPS:-$HOME/.config/resumebooster/verify-state/cold-wraps.json}" node -e '
 const fs=require("fs");const E=process.env;const H=3600000,MIN=60000,now=Date.now();
@@ -360,7 +366,8 @@ const afterWhy=prunedAfter?"a pass end finished after the prune was seen unblock
   else say("PASS",tag,s);}
 {const tag="H1";const c=String(E.VD103_HELD).split(" ").map((t)=>[t,total(read("/tmp/vd_103_held_"+t+".json"))]);
   const bad=c.filter(([,n])=>n===null);const serv=c.filter(([,n])=>n>0);
-  if(bad.length)say("FAIL",tag,"unreadable count for "+bad.map(([t])=>t).join(", ")+": "+peek("/tmp/vd_103_held_"+bad[0][0]+".json"));
+  if(E.VD103_AT104==="1")say("INFO",tag,JSON.stringify(c)+": job-board answers "+serving+", which re-admits the five labelled (OD1-AGENCY-5), so the held list is judged only while .103 answers; section 99zzzzzzzz-board-104\x27s AG1 and AG2 judge them now");
+  else if(bad.length)say("FAIL",tag,"unreadable count for "+bad.map(([t])=>t).join(", ")+": "+peek("/tmp/vd_103_held_"+bad[0][0]+".json"));
   else if(!prunedAfter)say("INFO",tag,JSON.stringify(c)+" ("+afterWhy+")");
   else if(serv.length)say("FAIL",tag,JSON.stringify(serv)+": a held board still serves rows after the pass end that prunes them");
   else say("PASS",tag,"the five held boards serve no row ("+afterWhy+")");}
