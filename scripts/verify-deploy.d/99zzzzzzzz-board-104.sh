@@ -2,9 +2,12 @@
 # ── 99zzzzzzzz-board-104. JOB-BOARD .104: job-board's own Ashby questions call
 # stops, the held boards come back labelled, the .104 manifest's repoints and
 # adds serve, Lever's second caller takes the gate, oversize boards and every
-# board count what they read, and the deploy notes name the disk answer and
-# the .104-r rollback (reservation board-104; all-jobs-api4-2026-11-18
-# spec.md section 4.2, jobs-release.md section 3.1).
+# board count what they read in five age bands, the federal feed states its
+# whole count once a lap and who may apply on every row it reads, and the
+# deploy notes name the .104-r rollback (reservation board-104;
+# all-jobs-api4-2026-11-18 spec.md section 4.2, jobs-release.md section 3.1;
+# the .104 widening of add-all-jobs-2026-11-19, on the owner's 2026-11-19
+# answers addAllPermissionFree_2026_11_19 and diskNoGate_2026_11_19).
 #
 # Named 99zzzzzzzz so it sorts after every 99zzzzzzz- file in byte order and
 # under a collating locale (verify-deploy.d/README.md). One file: the 9-z
@@ -13,14 +16,18 @@
 # THE CLOCK. EVERY line is INFO until job-board's preflight answers
 # job-board.2026-09-09.104 or later, and before that nothing past that one
 # preflight is read. Once .104 answers, the code lines (BUILD, MAN, AS1, AS2,
-# AS3, PV1, R1's manifest half, DK, RB1, ROOM) are judged at once; every other
-# line waits for a slice of this build (status.sliceStats.build is the serving
-# build) and runs from its buildSince. "A lap" is a wrap that began after
-# buildSince (lastWrapAt - lastWrapMin), recorded in VD104_STATE across runs;
-# "after the first pass end" is a pass end of this build that has finished.
+# AS3, PV1, R1's manifest half, RB1, ROOM) are judged at once and DK prints
+# its INFO; every other line waits for a slice of this build
+# (status.sliceStats.build is the serving build) and runs from its buildSince.
+# "A lap" is a wrap that began after buildSince (lastWrapAt - lastWrapMin),
+# recorded in VD104_STATE across runs; "after the first pass end" is a pass end
+# of this build that has finished.
 #
-# THE MANIFEST. src/test/fixtures/board-104-manifest.json (VD104_MANIFEST), the
-# one .104 list the 104-catalogue lane carries (spec 4.0 M-104, 4.2). Two
+# THE MANIFEST. src/test/fixtures/board-104-manifest.json (VD104_FIXTURE), the
+# one .104 list the hot lane (grow/104-board) carries (spec 4.0 M-104, 4.2).
+# Until that lane merges, a checkout without the file reads M-104's draft,
+# ~/.config/resumebooster/all-jobs-api4-2026-11-18/manifest-104/manifest.json
+# (VD104_DRAFT), and MAN says so. VD104_MANIFEST names a file outright. Two
 # shapes are read, both M-104's:
 #   - entries[] (or a top-level array; items[] when no grouped list is
 #     present): each entry has key ("vendor:token"; a spaced Ashby token is
@@ -41,8 +48,24 @@
 # FAILs MAN, and the manifest lines then print INFO, never a vacuous PASS. An
 # entry with a condition (Artificial Analysis, the SurveyMonkey repoint) is
 # judged only as this checkout's catalogue resolved it. searchedRoles[]
-# ({q, before}) are the pre-deploy countOnly readings. A checkout without the
-# file prints INFO on every line that needs it and reads no manifest key.
+# ({q, before}) are the pre-deploy countOnly readings. A checkout with neither
+# the file nor the draft prints INFO on every line that needs one and reads no
+# manifest key.
+#
+# THE STATUS FIELDS .104 ADDS (the contract both lanes pin:
+# src/test/fixtures/verify-104-age-bands-and-federal.json):
+#   agedInFeed {visited, boards, total, bands, byVendor, top10}: visited is the
+#          boards visited since the deploy, boards those whose row states all
+#          five bands, total the four dated bands summed, bands and each
+#          byVendor[vendor] the roles per band, keyed "31-60", "61-90",
+#          "91-180", ">180" and "undated" (the undated / 30+ band, for the
+#          vendors that drop or re-stamp dates: never a size for them).
+#   usajobs {feedTotal, readThisLap, labelled, readSinceDeploy}: the feed's own
+#          whole count (one DatePosted=30 count a lap), the postings this lap
+#          read (the search API pages to 10,000), and of the federal rows read
+#          since the deploy, those that carry who may apply.
+#   dbBand {band, at[, gb]}: cost2's banded database size (null until its ring
+#          stamps one).
 #
 # THE CLAIMS, one tagged line each:
 #   ROOM   job-board/** + _shared/** at HEAD is at or under the 4,440,000
@@ -69,9 +92,15 @@
 #   RP4    each C1/A1 repoint: |served - feedNow| <= max(3, 15% of feedNow)
 #          48 h after buildSince, and none serves 0 after one lap + 24 h while
 #          its feed lists in-window postings. feedNow is this run's re-read.
-#   HA1    each C2/C4/C5/C6/B1 add serves a row after one lap + 24 h, unless
-#          this run's re-read of its feed lists 0 in the window. An add that
-#          serves nothing and was not re-read is unmeasured: INFO, never FAIL.
+#   HA1    each add on HA1's list serves a row after one lap + 24 h, unless
+#          this run's re-read of its feed lists 0 in the window. The list
+#          (2026-11-19): every C2/C4/C5/C6/B1 add, and Radfield Home Care, Vår
+#          Omtanke and Lyzr (the Teamtailor boards the permission-free reads of
+#          2026-11-19 found live) under whatever item the manifest files them,
+#          by key or by name, judged by their default key when the manifest
+#          leaves one out; never Lindy or 8090 (both answered 404 then). An add
+#          that serves nothing and was not re-read is unmeasured: INFO, never
+#          FAIL.
 #   AG1    24 h after buildSince, every served row of a C3 board, and of a C9
 #          board the manifest labels, carries agency true.
 #   AG2    INFO served per C3 board; FAIL only when a board whose
@@ -91,10 +120,18 @@
 #   WB1    24 h after buildSince every status.oversizeBoards entry carries got
 #          and inWindow (WB-INST); INFO served / inWindow per board. A bare
 #          oversize key is read as its source plus the token.
-#   AGE1   status.agedInFeed {boards, total, top10} (AGED-INST): after a lap,
-#          boards stamped >= 90% of boards visited (agedInFeed.visited when
-#          stated, else the catalogue, which a lap visits). INFO when status
-#          carries no agedInFeed; INFO totals by vendor and the owner's SQL.
+#   AGE1   status.agedInFeed in five bands (AGED-INST): all five band keys
+#          present and numbers in bands; boards stating all five >= 90% of the
+#          boards visited since the deploy (agedInFeed.visited, else after a
+#          lap the catalogue, which a lap visits); the undated band non-zero
+#          only on workday, ukg and paylocity in byVendor. No agedInFeed is
+#          INFO before a lap and FAIL after one. INFO totals by vendor and
+#          band.
+#   UJ1    status.usajobs: readThisLap <= 10,000 at any read, and feedTotal > 0
+#          once a lap has ended (INFO before). INFO feedTotal against the
+#          federal rows the board carries (one vendor-scoped countOnly).
+#   WMA1   status.usajobs.labelled / readSinceDeploy >= 95%, judged from 200
+#          rows read or a lap; no federal row read in a whole lap FAILs.
 #   UNDER1 Anthropic, OpenAI, Databricks, Cloudflare, Stripe, xAI, Cohere and
 #          Mistral AI each serve >= 85% of this run's in-window re-read of
 #          their feed, 48 h after buildSince.
@@ -128,10 +165,14 @@
 #          Greenhouse, Ashby, Lever and Workable hosts are carried). PASS needs
 #          every new host covered by a record that allows its read path or by
 #          this run's robots read; otherwise INFO naming the hosts.
-#   DK     the deploy notes' 2026-09-09.104 entry names S8-SMALL(b), or a
-#          dated disk reading (a line naming disk, OD6 or S8 with a date and
-#          "N GB") under 28 GB and at most 7 days older than buildSince.
-#   RB1    that entry's ROLLBACK names .104-r and never redeploys .103.
+#   DK     INFO only, never a verdict: the owner's 2026-11-19 answer
+#          (diskNoGate_2026_11_19) is that disk space never gates adding
+#          permission-free jobs, so no dated reading is asked for. It prints
+#          status.dbBand when status carries one, and names it near 36 GB
+#          (band "≥34", or a stated gb of 34 or more), where the disk
+#          autoscale changes the bill and the owner hears of it.
+#   RB1    the deploy notes' 2026-09-09.104 entry's ROLLBACK names .104-r and
+#          never redeploys .103. INFO until the notes carry that entry.
 #
 # THE FEED RE-READS (RP4, UNDER1, HA1, and R1's robots reads of new hosts).
 # From 24 h after buildSince only (before that no line can use them), never
@@ -165,18 +206,19 @@
 # discovery's user agent; no retry. A board not read is "unmeasured", never a
 # verdict.
 #
-# READ-ONLY. OPTIONS preflights; job-board status, list and
-# application-questions reads with x-rb-budget: probe, x-rb-caller:
-# maintenance and noLog on every list; GETs of the /v1 index; one unmetered
+# READ-ONLY. OPTIONS preflights; job-board status, list (one of them the
+# vendor-scoped federal countOnly) and application-questions reads with
+# x-rb-budget: probe, x-rb-caller: maintenance and noLog on every list; GETs of
+# the /v1 index; one unmetered
 # agent-mcp tools/list; with RB_API_KEY_FRESH, one keyed /v1 application GET
 # and one keyed apply_myself call; vendor list feeds and robots.txt as above.
 # No POST that writes, no IndexNow, no vendor write. The only writes are this
 # run's /tmp/vd_104_* files, VD104_STATE, and discovery's state files above.
-echo "== 99zzzzzzzz. job-board .104: the Ashby stop, the manifest's repoints and adds, the labelled boards, Lever's second caller, what the readers count, the disk answer and the rollback =="
+echo "== 99zzzzzzzz. job-board .104: the Ashby stop, the manifest's repoints and adds, the labelled boards, Lever's second caller, what the readers count by age band, the federal count and who may apply, the database size and the rollback =="
 
 rm -f /tmp/vd_104_*
 VD104_GUARD=4450000; VD104_TRIGGER=4440000
-VD104_TAGS="BUILD MAN AS1 AS2 AS3 RP4 HA1 AG1 AG2 MILL RT2 N1 SM1 LV1 WB1 AGE1 UNDER1 PV1 ID1 SR1 FD1 B1 H1 G2 L FR1 SMP R1 DK RB1"
+VD104_TAGS="BUILD MAN AS1 AS2 AS3 RP4 HA1 AG1 AG2 MILL RT2 N1 SM1 LV1 WB1 AGE1 UJ1 WMA1 UNDER1 PV1 ID1 SR1 FD1 B1 H1 G2 L FR1 SMP R1 DK RB1"
 VD104_TALLY="${VD104_TALLY:-$(git ls-tree -r -l HEAD -- supabase/functions/job-board supabase/functions/_shared 2>/dev/null | awk '{s+=$4} END {print s+0}')}"
 
 curl -s -m 30 -D /tmp/vd_104_opt.txt -o /dev/null -X OPTIONS "$B/functions/v1/job-board" -H "x-rb-budget: probe" -H "x-rb-caller: maintenance" -H "apikey: $K" -H "Authorization: Bearer $K"
@@ -199,7 +241,15 @@ else
   # The connector: tools/list is never counted; tools/call goes out only keyed (below).
   MC104() { curl -s -m 60 -X POST "$B/functions/v1/agent-mcp" -H "Content-Type: application/json" -H "apikey: $K" -H "mcp-protocol-version: 2025-06-18" "$@"; }
   VD104_STATE="${VD104_STATE:-$HOME/.config/resumebooster/verify-state/board-104.json}"
-  VD104_MANIFEST="${VD104_MANIFEST:-src/test/fixtures/board-104-manifest.json}"
+  # The manifest: VD104_MANIFEST when given; else the hot lane's fixture in this checkout; else M-104's draft.
+  VD104_FIXTURE="${VD104_FIXTURE:-src/test/fixtures/board-104-manifest.json}"
+  VD104_DRAFT="${VD104_DRAFT:-$HOME/.config/resumebooster/all-jobs-api4-2026-11-18/manifest-104/manifest.json}"
+  VD104_MFROM=given
+  if [ -z "${VD104_MANIFEST:-}" ]; then
+    if [ -f "$VD104_FIXTURE" ]; then VD104_MANIFEST="$VD104_FIXTURE"; VD104_MFROM=fixture
+    elif [ -f "$VD104_DRAFT" ]; then VD104_MANIFEST="$VD104_DRAFT"; VD104_MFROM=draft
+    else VD104_MANIFEST="$VD104_FIXTURE"; VD104_MFROM=none; fi
+  fi
   VD104_NOTES="${VD104_NOTES:-docs/job-board-deploy-notes.md}"
   VD104_BATCH_LIB="${VD104_BATCH_LIB:-scripts/verify-deploy.d/lib/board-batch.sh}"
 
@@ -276,7 +326,24 @@ const c3Of = (ents) => { const k = ents.filter((e) => e.item === "C3" && NEW.inc
 const c9Of = (ents) => ents.filter((e) => e.item === "C9" && e.agency).map((e) => e.key);
 const repointsOf = (ents) => ents.filter((e) => e.act === "repoint" && (e.item === "C1" || e.item === "A1"));
 const addsOf = (ents) => ents.filter((e) => e.act === "append");
-const haOf = (ents) => addsOf(ents).filter((e) => /^(C2|C4|C5|C6|B1)$/.test(e.item));
+const nrm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+// HA1's list (2026-11-19): the C2/C4/C5/C6/B1 adds, plus three Teamtailor boards the permission-free reads found
+// live, matched by key or by name whatever item the manifest files them under ([default key, name, host]); minus
+// two that answered 404 at that read.
+const HA1_ADD = [["teamtailor:radfieldhomecare", "Radfield Home Care", "careers.radfieldhomecare.co.uk"], ["teamtailor:varomtanke-1636017729", "Vår Omtanke", null], ["teamtailor:lyzr", "Lyzr", "careers.lyzr.ai"]];
+const HA1_DROP = ["ashby:8090", "teamtailor:lindy"];
+const haOf = (ents) => {
+  const named = (e) => HA1_ADD.find(([k, n]) => e.key === k || (e.name && nrm(e.name) === nrm(n)));
+  const out = addsOf(ents).filter((e) => !HA1_DROP.includes(e.key) && (/^(C2|C4|C5|C6|B1)$/.test(e.item) || named(e)));
+  // A named board the manifest leaves out is still judged, by its default key: .104 adds it.
+  for (const [k, n, h] of HA1_ADD) if (!out.some((e) => named(e) && named(e)[0] === k)) out.push({ key: k, act: "append", item: "HA1", pair: null, name: n, inWindow: null, agency: false, host: h, condition: null, prov: null, robots: null, unlisted: true });
+  return out;
+};
+// The five age bands status.agedInFeed states (src/test/fixtures/verify-104-age-bands-and-federal.json), and the
+// vendors whose dates are dropped or re-stamped, the only ones whose undated band may be non-zero.
+const BANDS = ["31-60", "61-90", "91-180", ">180", "undated"];
+const UNDATED = "undated";
+const UNDATED_VENDORS = ["workday", "ukg", "paylocity"];
 const newOf = (ents) => ents.filter((e) => NEW.includes(e.act));
 // SurveyMonkey's repoint: an old key paired with a */surveymonkey key.
 const smOf = (ents) => {
@@ -323,7 +390,7 @@ const oversizeKey = (e) => {
   const tok = typeof e.token === "string" && e.token ? e.token : k;
   return tok && typeof e.source === "string" && e.source ? e.source + ":" + tok : null;
 };
-module.exports = { fs, read, KEY, vOf, tOf, NEW, manifestOf, inCat, live, UNDER, C3_DEFAULT, AFG, MOMENTIVE, c3Of, c9Of, repointsOf, addsOf, haOf, newOf, smOf, rolesOf, READ, CARRIED, readOf, newHostsOf, oversizeKey };
+module.exports = { fs, read, KEY, vOf, tOf, NEW, manifestOf, inCat, live, UNDER, C3_DEFAULT, AFG, MOMENTIVE, c3Of, c9Of, repointsOf, addsOf, nrm, HA1_ADD, HA1_DROP, haOf, BANDS, UNDATED, UNDATED_VENDORS, newOf, smOf, rolesOf, READ, CARRIED, readOf, newHostsOf, oversizeKey };
 JS
 
   VD104_N="${VD104_READS:-1}"; VD104_I=0
@@ -383,6 +450,11 @@ for (const e of ents) {
   if (L.NEW.includes(e.act) || e.act === "label") cnt(e.key);
   if (e.act === "append" || e.act === "readmit" || e.act === "name") rows(e.key, 20);
 }
+// HA1's named boards, by their default key when the manifest leaves one out (never without a manifest).
+if (ents.length) for (const e of L.haOf(ents)) cnt(e.key);
+// UJ1: the federal rows the board carries, one vendor-scoped count.
+map.usajobs = "cnt_usajobs";
+plan.push(["cnt_usajobs", { action: "list", vendor: ["usajobs"], countOnly: true, noLog: true }]);
 const sm = L.smOf(ents);
 if (sm) cnt(sm.old);
 for (const e of (Array.isArray(S.oversizeBoards) ? S.oversizeBoards : []).slice(0, 20)) { const k = L.oversizeKey(e); if (k) cnt(k); }
@@ -393,7 +465,7 @@ for (const [v, toks] of byV) { const n = "fd_" + v; map.fd[v] = n; plan.push([n,
 L.rolesOf(M.json ? L.read(E.VD104_MANIFEST) : null, E.VD104_SR_BEFORE).forEach((r, i) => { const n = "sr_" + i; map.sr[r.q] = n; plan.push([n, { action: "list", q: r.q, countOnly: true, noLog: true }]); });
 L.fs.writeFileSync("/tmp/vd_104_plan.json", JSON.stringify(map));
 L.fs.writeFileSync("/tmp/vd_104_plan.tsv", plan.map(([n, b]) => n + "\t" + JSON.stringify(b)).join("\n") + (plan.length ? "\n" : ""));
-L.fs.writeFileSync("/tmp/vd_104_catkeys.json", JSON.stringify([...new Set([L.AFG, L.MOMENTIVE, ...(sm ? [sm.old] : []), ...ents.map((e) => e.key)])]));
+L.fs.writeFileSync("/tmp/vd_104_catkeys.json", JSON.stringify([...new Set([L.AFG, L.MOMENTIVE, ...(sm ? [sm.old] : []), ...ents.map((e) => e.key), ...(ents.length ? L.haOf(ents).map((e) => e.key) : [])])]));
 NODE
   while IFS="$(printf '\t')" read -r VD104_F VD104_BODY; do
     [ -n "$VD104_F" ] || continue
@@ -451,7 +523,7 @@ const want = [];
 const add = (k, why) => { if (L.KEY.test(k) && !want.some((x) => x.key === k)) want.push({ key: k, why }); };
 for (const k of L.UNDER) add(k, "UNDER1");
 for (const e of L.repointsOf(ents)) add(e.key, "RP4");
-for (const e of L.haOf(ents)) add(e.key, "HA1");
+if (ents.length) for (const e of L.haOf(ents)) add(e.key, "HA1");
 const hosts = new Map();
 const slot = (h) => { if (!hosts.has(h)) hosts.set(h, { boards: [], checks: [] }); return hosts.get(h); };
 const un = (b, reason) => { out.boards[b.key] = { why: b.why, state: "unmeasured", reason }; };
@@ -675,6 +747,7 @@ done();
 NODE
 
   VD104_H="$VD104_H" VD104_N="$VD104_N" VD104_STATE="$VD104_STATE" VD104_MANIFEST="$VD104_MANIFEST" VD104_NOTES="$VD104_NOTES" \
+  VD104_MFROM="$VD104_MFROM" VD104_FIXTURE="$VD104_FIXTURE" VD104_DRAFT="$VD104_DRAFT" \
   VD104_SR_BEFORE="${VD104_SR_BEFORE:-}" VD104_B1_BOUND="${VD104_B1_BOUND:-}" VD104_LAP_BAR="${VD104_LAP_BAR:-}" VD104_QV="$VD104_QV" \
   VD104_KEYED="$([ -n "${RB_API_KEY_FRESH:-}" ] && echo 1)" VD104_INLINE_BATCH="$( [ -f "$VD104_BATCH_LIB" ] && (. "$VD104_BATCH_LIB" >/dev/null 2>&1; declare -F board_batch_lines >/dev/null) && echo 0 || echo 1)" \
   VD104_LAPS="${VD104_LAPS:-$HOME/.config/resumebooster/verify-state/cold-wraps.json}" node - <<'NODE'
@@ -695,7 +768,9 @@ const M = L.manifestOf(E.VD104_MANIFEST);
 const cat = L.read("/tmp/vd_104_catalog.json");
 const inCat = (k) => L.inCat(cat, k);
 const mUse = M.present && M.json && M.ents.length > 0;
-const noM = "the checkout carries no .104 manifest (" + E.VD104_MANIFEST + "): the 104-catalogue lane has not merged";
+const noM = E.VD104_MFROM === "none" ? "the checkout carries no .104 manifest (" + E.VD104_FIXTURE + ": the hot lane has not merged) and no M-104 draft is at " + E.VD104_DRAFT : "no .104 manifest at " + E.VD104_MANIFEST;
+// Read from M-104's draft, a line says so: the hot lane's fixture is the list .104 ships.
+const fromDraft = E.VD104_MFROM === "draft" ? " (read from M-104's draft at " + E.VD104_MANIFEST + ": the hot lane's " + E.VD104_FIXTURE + " is not in this checkout)" : "";
 const noUse = !M.present ? noM : "the manifest at " + E.VD104_MANIFEST + " yields no usable entry (see MAN), so this line is not judged";
 const ents = mUse ? M.ents.filter((e) => L.live(e, cat)) : [];
 const plan = L.read("/tmp/vd_104_plan.json") || { count: {}, rows: {}, fd: {}, sr: {} };
@@ -715,7 +790,7 @@ const inline = E.VD104_INLINE_BATCH !== "0";
   else if (!M.ents.length && !M.unknown.length && !M.badKeys.length) say("FAIL", tag, E.VD104_MANIFEST + " yields no entry: it carries neither entries[] (or a top-level array) nor any of the grouped lists (repointed, conditionalRepoint, appended, renamed, retired, pruned, pruneIfDead, notAdded, labelIfEvidenced), so every manifest line would judge nothing");
   else if (M.unknown.length || M.badKeys.length) say("FAIL", tag, (M.unknown.length ? M.unknown.length + " entr(ies) carry an action outside M-104's vocabulary, first " + JSON.stringify(M.unknown.slice(0, 4)) + ". " : "") + (M.badKeys.length ? M.badKeys.length + " entr(ies) name no vendor:token key, first " + JSON.stringify(M.badKeys.slice(0, 4)) : "") + " (" + M.ents.length + " readable)");
   else { const cond = M.ents.filter((e) => !L.live(e, cat)).map((e) => e.key);
-    say("PASS", tag, M.ents.length + " entr(ies), " + M.shape + " shape, by action " + JSON.stringify(by) + (M.keyless ? "; " + M.keyless + " not-added name(s) with no vendor key" : "") + (cond.length ? "; " + cond.length + " conditional entr(ies) this checkout's catalogue left out: " + JSON.stringify(cond.slice(0, 4)) : "")); } }
+    say("PASS", tag, M.ents.length + " entr(ies), " + M.shape + " shape, by action " + JSON.stringify(by) + (M.keyless ? "; " + M.keyless + " not-added name(s) with no vendor key" : "") + (cond.length ? "; " + cond.length + " conditional entr(ies) this checkout's catalogue left out: " + JSON.stringify(cond.slice(0, 4)) : "") + fromDraft); } }
 
 const S = reads.length ? reads[reads.length - 1].st : null;
 { const tag = "AS2"; const q = S && S.questionVendors;
@@ -784,27 +859,22 @@ if (inline) { const tag = "PV1"; const adds = L.addsOf(ents);
     else if (lack.length) say("INFO", tag, "no robots record and no robots read this run for " + lack.length + " of " + nh.length + " new host(s) [host, first key, why]: " + JSON.stringify(lack.slice(0, 6).map((x) => [x.host, x.keys[0], x.host && F.hosts && F.hosts[x.host] && F.hosts[x.host].closed ? F.hosts[x.host].closed : x.host ? (F.ran ? "not read this run" : F.why) : "no read host known here"])) + "; R1 is not judged until each is covered");
     else say("PASS", tag, nh.length + " new host(s), each with a recorded robots read or this run's robots read allowing its read path: " + JSON.stringify(nh.slice(0, 6).map((x) => [x.host, x.path, cover(x)]))); } }
 
-// DK and RB1: the deploy notes' .104 entry.
+// DK: the database size, never a gate. RB1: the deploy notes' .104 entry.
 const notes = (() => { try { return fs.readFileSync(E.VD104_NOTES, "utf8"); } catch { return null; } })();
 const blk = (() => { if (!notes) return null; const i = notes.search(/^## 2026-09-09\.104(?![-\w])/m); if (i < 0) return null; const rest = notes.slice(i + 1); const j = rest.search(/^## /m); return j < 0 ? notes.slice(i) : notes.slice(i, i + 1 + j); })();
 const lo = reads.filter((r) => r.ss && r.ss.build === serving).pop() || null;
 const since = lo ? ms(lo.ss.buildSince) : NaN;
 const ageH = Number.isFinite(since) ? (now - since) / HOUR : null;
-{ const tag = "DK";
-  if (!blk) say("FAIL", tag, "the deploy notes (" + E.VD104_NOTES + ") carry no ## 2026-09-09.104 entry, so no S8 answer and no disk reading is named");
-  else if (/S8-SMALL\s*\(\s*b\s*\)/i.test(blk)) say("PASS", tag, "the .104 notes name S8-SMALL(b)");
-  else { const rs = [];
-    for (const line of blk.split("\n")) { if (!/disk|OD6|\bS8\b|reading/i.test(line)) continue;
-      const m = /(20\d\d-\d\d-\d\d)[^\n]*?\b(\d{1,3}(?:\.\d+)?)(?:\s*(?:-|–|to)\s*(\d{1,3}(?:\.\d+)?))?\s*GB\b/.exec(line);
-      if (m) rs.push({ on: m[1], gb: Number(m[3] ?? m[2]) }); }
-    const r = rs[0]; const ref = Number.isFinite(since) ? since : now;
-    if (!r) say("FAIL", tag, "the .104 notes name no S8-SMALL(b) answer and no dated disk reading (a line naming disk, OD6 or S8 with a date and N GB)");
-    else if (r.gb >= 28) say("FAIL", tag, "the named reading (" + r.on + ", " + r.gb + " GB) is at or over 28 GB: section 6 stops every net-add batch there");
-    else if (ref - Date.parse(r.on + "T00:00:00Z") > 8 * 24 * HOUR) say("FAIL", tag, "the named reading (" + r.on + ", " + r.gb + " GB) is more than 7 days older than the deploy: a fresh OD6 reading is required");
-    else say("PASS", tag, "the .104 notes name a disk reading of " + r.gb + " GB on " + r.on); } }
+{ const tag = "DK"; const why = "disk space never gates adding permission-free jobs (the owner, 2026-11-19, diskNoGate_2026_11_19), so no dated reading is asked for and this line never blocks";
+  const has = !!S && Object.prototype.hasOwnProperty.call(S, "dbBand"); const b = has ? S.dbBand : null;
+  const gb = b && typeof b === "object" ? num(b.gb) : null; const band = b && typeof b === "object" && typeof b.band === "string" ? b.band : null;
+  const near = (gb !== null && gb >= 34) || band === "\u226534";
+  if (!S) say("INFO", tag, why + "; no status read answered, so no database size is read");
+  else if (!has || !b || typeof b !== "object") say("INFO", tag, why + "; status carries " + (has ? "dbBand " + JSON.stringify(b) + " (cost2's ring has stamped no size yet)" : "no dbBand") + ", so no database size is printed");
+  else say("INFO", tag, (near ? "the database is near 36 GB, where the disk autoscale changes the bill: tell the owner. " : "") + "database " + (gb !== null ? gb + " GB, " : "") + "band " + JSON.stringify(band) + " at " + JSON.stringify(b.at ?? null) + "; " + why); }
 { const tag = "RB1";
   const i = blk ? blk.search(/^\s*(?:#+\s*|-\s*)?ROLLBACK\b/im) : -1;
-  if (!blk) say("FAIL", tag, "no ## 2026-09-09.104 entry in the deploy notes, so no rollback is named");
+  if (!blk) say("INFO", tag, "the deploy notes (" + E.VD104_NOTES + ") carry no ## 2026-09-09.104 entry yet: RB1 is judged once the entry exists");
   else if (i < 0) say("FAIL", tag, "the .104 entry has no ROLLBACK paragraph");
   else { let t = blk.slice(i); const e = t.slice(1).search(/\n\s*\n(?=[A-Z][A-Z0-9 ()/-]{3,}[.:]|#)/); if (e >= 0) t = t.slice(0, e + 1);
     const back = [...t.matchAll(/(redeploy|roll(?:ing)?\s+back\s+to|back\s+to)\s+(?:job-board\s+)?[`\x27"]?(?:job-board\.)?(?:2026-09-09)?\.103\b/gi)].filter((m) => !/never|\bnot\b|n\x27t|instead of|rather than/i.test(t.slice(Math.max(0, m.index - 40), m.index)));
@@ -815,7 +885,7 @@ const ageH = Number.isFinite(since) ? (now - since) / HOUR : null;
 // ── the data lines: wait for a slice of this build ──
 const clock = !S ? "no status read answered JSON" : !reads[reads.length - 1].ss ? "status carries no sliceStats" : !lo ? "sliceStats.build is " + reads[reads.length - 1].ss.build + ", not the serving " + serving + ": no slice of this build has run yet" : ageH === null ? "status states no sliceStats.buildSince" : "the first slice of this build was " + ageH.toFixed(1) + " h ago";
 say("INFO", "clock", clock + "; " + reads.length + " status read(s); feeds: " + (F.ran ? Object.entries(F.hosts || {}).map(([h, x]) => h + " " + x.reads + " request(s)" + (x.closed ? " (" + x.closed + ")" : "")).join("; ") || "none planned" : F.why));
-const DATA = ["RP4", "HA1", "AG1", "AG2", "MILL", "RT2", "N1", "SM1", "LV1", "WB1", "AGE1", "UNDER1", ...(inline ? ["ID1", "SR1", "FD1"] : []), "B1", "H1", "G2", "L", "FR1"];
+const DATA = ["RP4", "HA1", "AG1", "AG2", "MILL", "RT2", "N1", "SM1", "LV1", "WB1", "AGE1", "UJ1", "WMA1", "UNDER1", ...(inline ? ["ID1", "SR1", "FD1"] : []), "B1", "H1", "G2", "L", "FR1"];
 if (!S) { for (const t of DATA) say("FAIL", t, "no status read answered JSON: " + peek("/tmp/vd_104_st_0.json")); say("INFO", "SMP", "unverified: needs the T3 one-minute poll series"); process.exit(0); }
 if (!lo || ageH === null) { for (const t of DATA) say("INFO", t, "waits for a slice of this build (" + clock + ")"); say("INFO", "SMP", "unverified: needs the T3 one-minute poll series"); process.exit(0); }
 if (state.build !== serving) state = { build: serving };
@@ -848,21 +918,22 @@ const lapWhy = laps ? laps + " lap(s) of this build; the first ended " + new Dat
     else if (!meas.length) say("INFO", tag, s + ": nothing re-read to judge");
     else say("PASS", tag, s + ", each within max(3, 15%) of its feed"); } }
 
-// HA1: the adds serve, unless this run's re-read of the feed lists nothing in the window.
-{ const tag = "HA1"; const adds = L.haOf(ents);
+// HA1: the adds on its list serve, unless this run's re-read of the feed lists nothing in the window.
+{ const tag = "HA1"; const adds = mUse ? L.haOf(ents) : [];
   if (!mUse) say("INFO", tag, noUse);
-  else if (!adds.length) say("INFO", tag, "the manifest lists no C2, C4, C5, C6 or B1 add");
   else { const c = adds.map((e) => ({ k: e.key, n: countOf(e.key), re: feedOf(e.key), freeze: e.inWindow, why: feedWhy(e.key) }));
+    const out = adds.filter((e) => e.unlisted).map((e) => e.key);
+    const list = " (HA1's list: the C2/C4/C5/C6/B1 adds and " + L.HA1_ADD.map(([k]) => k).join(", ") + (out.length ? ", " + out.length + " of them judged by default key because the manifest names none: " + JSON.stringify(out) : "") + "; never " + L.HA1_DROP.join(" or ") + ")";
     const bad = c.filter((x) => x.n === null);
     const fail = c.filter((x) => x.n === 0 && x.re !== null && x.re > 0);
     const excused = c.filter((x) => x.n === 0 && x.re === 0);
     const un0 = c.filter((x) => x.n === 0 && x.re === null);
     const serve = c.filter((x) => x.n > 0).length;
     if (bad.length) say("FAIL", tag, bad.length + " add count(s) unreadable, first " + bad[0].k);
-    else if (!afterLap24) say("INFO", tag, serve + " of " + c.length + " add(s) serve (" + lapWhy + "; judged a lap + 24 h on)");
-    else if (fail.length) say("FAIL", tag, fail.length + " add(s) serve no row a lap + 24 h on, though this run's re-read of their feed lists in-window postings [key, served, re-read]: " + JSON.stringify(fail.slice(0, 8).map((x) => [x.k, x.n, x.re])));
-    else if (un0.length) say("INFO", tag, un0.length + " add(s) serve no row and their feed was not re-read this run, so they are unmeasured, not judged [key, freeze in-window, why]: " + JSON.stringify(un0.slice(0, 8).map((x) => [x.k, x.freeze, x.why])) + "; " + serve + " of " + c.length + " serve");
-    else say("PASS", tag, c.length + " add(s): " + serve + " serve" + (excused.length ? ", " + excused.length + " serve none and this run's re-read lists 0 in the window " + JSON.stringify(excused.slice(0, 6).map((x) => x.k)) : "")); } }
+    else if (!afterLap24) say("INFO", tag, serve + " of " + c.length + " add(s) serve (" + lapWhy + "; judged a lap + 24 h on)" + list);
+    else if (fail.length) say("FAIL", tag, fail.length + " add(s) serve no row a lap + 24 h on, though this run's re-read of their feed lists in-window postings [key, served, re-read]: " + JSON.stringify(fail.slice(0, 8).map((x) => [x.k, x.n, x.re])) + list);
+    else if (un0.length) say("INFO", tag, un0.length + " add(s) serve no row and their feed was not re-read this run, so they are unmeasured, not judged [key, freeze in-window, why]: " + JSON.stringify(un0.slice(0, 8).map((x) => [x.k, x.freeze, x.why])) + "; " + serve + " of " + c.length + " serve" + list);
+    else say("PASS", tag, c.length + " add(s): " + serve + " serve" + (excused.length ? ", " + excused.length + " serve none and this run's re-read lists 0 in the window " + JSON.stringify(excused.slice(0, 6).map((x) => x.k)) : "") + list); } }
 
 // AG1, AG2, MILL: the recruitment-firm boards.
 const C3 = L.c3Of(ents), C9 = L.c9Of(ents);
@@ -940,16 +1011,51 @@ const nrm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
     else if (lack.length) say("INFO", tag, lack.length + " of " + OV.length + " entr(ies) lack got/inWindow (judged 24 h after buildSince)");
     else say("PASS", tag, "each of " + OV.length + " oversize entr(ies) states got and inWindow"); } }
 
-// AGE1: the listed roles the window left out, counted per board.
-{ const tag = "AGE1"; const A = S.agedInFeed;
-  if (!A || typeof A !== "object") say("INFO", tag, "status carries no agedInFeed (AGED-INST): unjudged");
-  else { const b = num(A.boards); const den = num(A.visited) ?? (laps ? num(S.catalogSize) : null);
-    const by = A.byVendor && typeof A.byVendor === "object" ? A.byVendor : (Array.isArray(A.top10) ? A.top10.reduce((o, x) => { const v = String((x && (x.source ?? (typeof x.key === "string" ? x.key.split(":")[0] : null))) ?? "?"); o[v] = (o[v] || 0) + (num(x && (x.aged ?? x.count ?? x.n)) || 0); return o; }, {}) : {});
-    say("INFO", "AGE1 totals", "roles listed but dated past our window, in what we read: total " + num(A.total) + " on " + b + " board(s); by vendor " + JSON.stringify(by) + "; owner, service role: SELECT source, count(*) FILTER (WHERE aged_in_feed IS NOT NULL) AS stamped, count(*) AS visited, sum(aged_in_feed) AS aged FROM job_board_board_state WHERE observed_at >= \x27" + lo.ss.buildSince + "\x27 GROUP BY 1 ORDER BY 4 DESC NULLS LAST;");
-    if (b === null) say("FAIL", tag, "agedInFeed states no boards count: " + JSON.stringify(A).slice(0, 120));
-    else if (den === null || den <= 0) say("INFO", tag, b + " board(s) stamped (" + lapWhy + "; judged against the catalogue once a lap has visited it)");
-    else if (b / den < 0.9) say("FAIL", tag, b + " of " + den + " board(s) visited carry aged_in_feed (" + ((b / den) * 100).toFixed(1) + "%, under 90%)");
-    else say("PASS", tag, b + " of " + den + " board(s) visited carry aged_in_feed (" + ((b / den) * 100).toFixed(1) + "%)"); } }
+// AGE1: the listed roles the window left out, counted per board in five age bands.
+const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+const lapLate = (what) => (laps ? " after a lap of this build: " + what : " (" + lapWhy + "; FAIL once a lap has ended)");
+{ const tag = "AGE1"; const A = S.agedInFeed; const B = L.BANDS, U0 = L.UNDATED;
+  if (!isObj(A)) say(laps ? "FAIL" : "INFO", tag, "status carries no agedInFeed (AGED-INST)" + lapLate("the five-band counter is not serving"));
+  else { const bands = isObj(A.bands) ? A.bands : null; const byV = isObj(A.byVendor) ? A.byVendor : null;
+    const missing = B.filter((k) => !bands || num(bands[k]) === null);
+    const rowOf = (v) => { const x = isObj(byV[v]) ? byV[v] : {}; return B.map((k) => num(x[k]) ?? 0); };
+    const undatedOff = byV ? Object.keys(byV).filter((v) => !L.UNDATED_VENDORS.includes(v) && rowOf(v)[B.indexOf(U0)] > 0) : [];
+    const b = num(A.boards); const den = num(A.visited) ?? (laps ? num(S.catalogSize) : null);
+    const pct = b !== null && den ? ((b / den) * 100).toFixed(1) + "%" : null;
+    const sum = (r) => r.slice(1).reduce((t, x) => t + x, 0);
+    say("INFO", "AGE1 totals", "roles listed but dated past our window, in what we read, by band " + JSON.stringify(B) + ": " + JSON.stringify(B.map((k) => (bands ? num(bands[k]) : null))) + "; [vendor, ...bands] " + (byV ? JSON.stringify(Object.keys(byV).map((v) => [v, ...rowOf(v)]).sort((x, y) => sum(y) - sum(x)).slice(0, 25)) : "(no byVendor)") + "; dated total " + num(A.total) + "; " + b + " board(s) state all five of " + num(A.visited) + " visited since the deploy (the undated band never sizes " + L.UNDATED_VENDORS.join(", ") + ")");
+    const why = [];
+    if (missing.length) why.push("a missing band: agedInFeed.bands lacks " + JSON.stringify(missing) + " (each of " + JSON.stringify(B) + " must be a number)");
+    if (!byV) why.push("agedInFeed states no byVendor, so the undated band cannot be judged per vendor");
+    else if (undatedOff.length) why.push("the undated band is non-zero on " + JSON.stringify(undatedOff.map((v) => [v, rowOf(v)[B.indexOf(U0)]])) + ", though only " + L.UNDATED_VENDORS.join(", ") + " drop or re-stamp dates");
+    if (b === null) why.push("agedInFeed states no boards count");
+    else if (den !== null && den > 0 && b / den < 0.9) why.push(b + " of " + den + " board(s) visited state all five bands (" + pct + ", under 90%)");
+    if (why.length) say("FAIL", tag, why.join("; "));
+    else if (den === null || den <= 0) say("INFO", tag, b + " board(s) state all five bands; no visited count yet (" + lapWhy + "; judged against agedInFeed.visited, or the catalogue once a lap has visited it)");
+    else say("PASS", tag, b + " of " + den + " board(s) visited state all five bands (" + pct + "); the undated band is non-zero only on " + L.UNDATED_VENDORS.join(", ")); } }
+
+// UJ1 and WMA1: the federal feed's own whole count once a lap, the lap's read under the search API's 10,000, and who may apply.
+const UJ = isObj(S.usajobs) ? S.usajobs : null;
+const noUJ = "status carries no usajobs object (" + String(JSON.stringify(S.usajobs ?? null)).slice(0, 80) + ")";
+{ const tag = "UJ1";
+  if (!UJ) say(laps ? "FAIL" : "INFO", tag, noUJ + lapLate("the federal count is not serving"));
+  else { const ft = num(UJ.feedTotal), rl = num(UJ.readThisLap);
+    const cj = L.read("/tmp/vd_104_" + (plan.usajobs || "none") + ".json"); const carried = cj && num(cj.total) !== null ? cj.total : null;
+    say("INFO", "UJ1 carried", "the feed's own count " + ft + " against " + carried + " federal row(s) the board carries (one vendor-scoped countOnly); this lap read " + rl + (ft && carried !== null ? " (" + ((carried / ft) * 100).toFixed(1) + "% carried)" : ""));
+    if (rl !== null && rl > 10000) say("FAIL", tag, "readThisLap " + rl + " is over 10,000, the most the search API pages to: the lap's federal read is miscounted");
+    else if (ft === null || ft <= 0) say(laps ? "FAIL" : "INFO", tag, "feedTotal " + JSON.stringify(UJ.feedTotal ?? null) + lapLate("the once-a-lap count did not land"));
+    else if (rl === null) say(laps ? "FAIL" : "INFO", tag, "feedTotal " + ft + ", but readThisLap is " + JSON.stringify(UJ.readThisLap ?? null) + lapLate("the lap's read is not counted"));
+    else say("PASS", tag, "feedTotal " + ft + "; readThisLap " + rl + " (at most 10,000)"); } }
+{ const tag = "WMA1";
+  if (!UJ) say(laps ? "FAIL" : "INFO", tag, noUJ + lapLate("who may apply is not counted"));
+  else { const lb = num(UJ.labelled), rd = num(UJ.readSinceDeploy);
+    const s = lb + " of " + rd + " federal row(s) read since the deploy carry who may apply" + (lb !== null && rd ? " (" + ((lb / rd) * 100).toFixed(1) + "%)" : "");
+    if (lb === null || rd === null) say(laps ? "FAIL" : "INFO", tag, "usajobs states labelled " + JSON.stringify(UJ.labelled ?? null) + " and readSinceDeploy " + JSON.stringify(UJ.readSinceDeploy ?? null) + lapLate("who may apply is not counted"));
+    else if (lb > rd) say("FAIL", tag, s + ": more labelled than read, so the two counts disagree");
+    else if (rd === 0) say(laps ? "FAIL" : "INFO", tag, laps ? "no federal row read since the deploy in a whole lap, so who may apply is unjudgeable" : "no federal row read since the deploy yet (" + lapWhy + ")");
+    else if (rd < 200 && !laps) say("INFO", tag, s + " (judged from 200 rows read or a lap)");
+    else if (lb / rd < 0.95) say("FAIL", tag, s + ": under 95%");
+    else say("PASS", tag, s); } }
 
 // UNDER1: the big AI and tech boards serve what their feeds list.
 { const tag = "UNDER1"; const c = L.UNDER.map((k) => ({ k, n: countOf(k), f: feedOf(k), why: feedWhy(k) }));

@@ -30,7 +30,18 @@
  *   - .104 answering before any slice of it judges the code lines and leaves
  *     every data line INFO, with no vendor request;
  *   - a good .104, two days in, prints PASS for every claim and no FAIL;
- *   - each line FAILs alone on a fixture that breaks only its own claim;
+ *   - each line FAILs alone on a fixture that breaks only its own claim: a
+ *     missing age band, an undated band on greenhouse, too few boards
+ *     stating all five, a federal feedTotal of 0, a lap's read over 10,000,
+ *     who-may-apply under 95%, an added board that serves 0;
+ *   - the .104 widening (2026-11-19): AGE1 reads five bands, UJ1 and WMA1
+ *     read status.usajobs, HA1's list gains Radfield, Vår Omtanke and Lyzr
+ *     and loses Lindy and 8090, DK is INFO only (the owner's no-disk-gate
+ *     answer) and flags a database near 36 GB, RB1 waits for the notes'
+ *     .104 entry, and the manifest falls back to M-104's draft until the
+ *     hot lane's fixture is in the checkout;
+ *   - the bands, the undated vendors and HA1's list are the ones the
+ *     contract fixture (verify-104-age-bands-and-federal.json) names;
  *   - the manifest is read in both shapes M-104 writes, with its action words
  *     mapped exactly; a file that yields nothing FAILs MAN and leaves the
  *     manifest lines INFO, never PASS;
@@ -61,6 +72,13 @@ const SCRIPT = readFileSync(resolve(ROOT, "scripts/verify-deploy.sh"), "utf8");
 const SECTION = readFileSync(resolve(ROOT, "scripts/verify-deploy.d/99zzzzzzzz-board-104.sh"), "utf8");
 const BUILD_GE = /^build_ge\(\) \{[\s\S]*?^\}$/m.exec(SCRIPT)?.[0] ?? "";
 const KEY = "pk_test_SECRET_marker_board_104";
+// The status fields .104 adds and HA1's list, as one contract both lanes pin.
+const CONTRACT = JSON.parse(readFileSync(resolve(ROOT, "src/test/fixtures/verify-104-age-bands-and-federal.json"), "utf8")) as {
+  agedInFeed: { bandKeys: string[]; undatedBand: string; undatedVendors: string[]; example: Record<string, unknown> & { bands: Record<string, number>; byVendor: Record<string, Record<string, number>> } };
+  usajobs: { example: Record<string, number> };
+  dbBand: { example: Record<string, unknown> };
+  ha1: { add: Array<{ key: string; name: string; host: string | null }>; drop: string[] };
+};
 const FRESH = "rb_test_FRESH_marker_board_104";
 
 // The fake curl answers job-board (status, list counts and rows keyed
@@ -86,6 +104,7 @@ else if(method==="POST"&&fn("job-board")){const b=JSON.parse(data||"{}");
   if(b.action==="status")body=JSON.stringify(W.status);
   else if(b.action==="application-questions")body=JSON.stringify(W.aq);
   else if(b.action==="list"&&typeof b.q==="string")body=JSON.stringify(W.search[b.q]||{jobs:[],total:null,countUnavailable:true});
+  else if(b.action==="list"&&!b.companies&&b.countOnly)body=JSON.stringify({total:W.counts[(b.vendor||[])[0]+":*"]??0,jobs:[]});
   else if(b.action==="list"&&!b.companies)body=JSON.stringify(W.ashList);
   else if(b.action==="list"){const k=(b.vendor||[])[0]+":"+b.companies.join(",");const kl=k+"@"+b.limit;
     if(!b.countOnly&&W.raw[kl]!==undefined)body=W.raw[kl];
@@ -195,6 +214,8 @@ const ROBOTS = (): Record<string, Reply> => ({
   "careers.opplane.com": { code: 200, body: "User-agent: *\nDisallow: /admin\n" },
 });
 
+// The five-band counter as the contract's example states it; o patches it.
+const AGED = (o: Record<string, unknown> = {}) => ({ ...structuredClone(CONTRACT.agedInFeed.example), ...o });
 // Production's oversize rows: key is the bare token unless the token is shared (oversize-registry.ts, dormancy.ts boardKey).
 const STATUS = (o: Record<string, unknown> = {}): Record<string, unknown> => ({
   version: BUILD,
@@ -208,7 +229,9 @@ const STATUS = (o: Record<string, unknown> = {}): Record<string, unknown> => ({
     { token: "weekday-1", key: "weekday-1", source: "workable", mb: 6.1, at: iso(2 * H), got: 905, inWindow: 140 },
     { token: "cxg", key: "cxg", source: "workable", mb: 4.4, at: iso(3 * H), bare: true, got: 70, inWindow: 52 },
   ],
-  agedInFeed: { boards: 43_000, total: 9_514, top10: [{ key: "greenhouse:palantir", source: "greenhouse", aged: 400 }] },
+  agedInFeed: AGED(),
+  usajobs: { ...CONTRACT.usajobs.example },
+  dbBand: { ...CONTRACT.dbBand.example },
   catalogSize: 44_187, catalogHighwater: 44_187, orphanPruneBlocked: false,
   lastWrapMin: 430, lastWrapAt: iso(H),
   ...o,
@@ -227,6 +250,10 @@ const COUNTS = (): Record<string, number> => ({
   ...Object.fromEntries(UNDER),
   "ashby:amplitude": 28, "ashby:whoop": 31, "ashby:recursive-si": 4, "greenhouse:veramed": 5, "teamtailor:opplane": 3, "ashby:Hippocratic AI": 20, "ashby:surveymonkey": 25,
   "workable:weekday-1": 129, "workable:nogigiddy": 40, "workable:tehora": 10, "workable:afg": 0, "workday:momentive~wd1~MC": 0, "workable:cxg": 50,
+  // HA1's three named Teamtailor boards, which this manifest leaves out (judged by their default keys).
+  "teamtailor:radfieldhomecare": 30, "teamtailor:varomtanke-1636017729": 12, "teamtailor:lyzr": 6,
+  // The federal rows the board carries (one vendor-scoped countOnly).
+  "usajobs:*": 18_200,
 });
 const row = (company: string, i: number, o: Record<string, unknown> = {}) => ({ id: `r:${company}:${i}`, company, title: `Role ${i % 4}`, location: `City ${i}`, category: i % 2 ? "data_ai" : "engineering", ...o });
 const ROWS = (): Record<string, unknown[]> => ({
@@ -325,11 +352,11 @@ const lockFiles = (r: Run) => (existsSync(join(r.disc, "locks")) ? readdirSync(j
 const holder = (o: Record<string, unknown> = {}) => JSON.stringify({ lock: "x", pid: process.pid, machineId: THIS_MACHINE, hostname: "test", startedAt: iso(MIN), script: "probe.mjs", ...o }) + "\n";
 const stopRow = (key: string, host: string, msAgo: number) => JSON.stringify({ at: iso(msAgo), day: iso(msAgo).slice(0, 10), key, host, reason: "429", status: 429, script: "probe.mjs" });
 
-const TAGS = ["BUILD", "MAN", "AS1", "AS2", "AS3", "RP4", "HA1", "AG1", "AG2", "MILL", "RT2", "N1", "SM1", "LV1", "WB1", "AGE1", "UNDER1", "PV1", "ID1", "SR1", "FD1", "B1", "H1", "G2", "L", "FR1", "SMP", "R1", "DK", "RB1"];
-const CODE_TAGS = ["BUILD", "MAN", "AS1", "AS2", "AS3", "PV1", "DK", "RB1"];
-const DATA_TAGS = ["RP4", "HA1", "AG1", "AG2", "MILL", "RT2", "N1", "SM1", "LV1", "WB1", "AGE1", "UNDER1", "ID1", "SR1", "FD1", "B1", "H1", "G2", "L", "FR1"];
-const PASS_TAGS = ["BUILD", "MAN", "AS1", "AS2", "RP4", "HA1", "AG1", "RT2", "N1", "SM1", "LV1", "WB1", "AGE1", "UNDER1", "PV1", "ID1", "SR1", "B1", "H1", "G2", "L", "FR1", "R1", "DK", "RB1"];
-const INFO_TAGS = ["ROOM", "AS3", "AG2", "MILL", "FD1", "SMP", "clock", "WB1 served", "AGE1 totals"];
+const TAGS = ["BUILD", "MAN", "AS1", "AS2", "AS3", "RP4", "HA1", "AG1", "AG2", "MILL", "RT2", "N1", "SM1", "LV1", "WB1", "AGE1", "UJ1", "WMA1", "UNDER1", "PV1", "ID1", "SR1", "FD1", "B1", "H1", "G2", "L", "FR1", "SMP", "R1", "DK", "RB1"];
+const CODE_TAGS = ["BUILD", "MAN", "AS1", "AS2", "AS3", "PV1", "RB1"];
+const DATA_TAGS = ["RP4", "HA1", "AG1", "AG2", "MILL", "RT2", "N1", "SM1", "LV1", "WB1", "AGE1", "UJ1", "WMA1", "UNDER1", "ID1", "SR1", "FD1", "B1", "H1", "G2", "L", "FR1"];
+const PASS_TAGS = ["BUILD", "MAN", "AS1", "AS2", "RP4", "HA1", "AG1", "RT2", "N1", "SM1", "LV1", "WB1", "AGE1", "UJ1", "WMA1", "UNDER1", "PV1", "ID1", "SR1", "B1", "H1", "G2", "L", "FR1", "R1", "RB1"];
+const INFO_TAGS = ["ROOM", "AS3", "AG2", "MILL", "FD1", "SMP", "clock", "WB1 served", "AGE1 totals", "UJ1 carried", "DK"];
 const MANIFEST_TAGS = ["RP4", "HA1", "N1", "SM1", "PV1", "ID1", "FD1", "G2", "R1", "B1"];
 
 describe("section 99zzzzzzzz-board-104: before .104 serves", () => {
@@ -343,7 +370,7 @@ describe("section 99zzzzzzzz-board-104: before .104 serves", () => {
     const r = run(WORLD({ status: STATUS({ sliceStats: { build: "2026-09-09.103", buildSince: iso(9 * DAY) } }) }), { state: null, env: { RB_API_KEY_FRESH: FRESH } });
     expect(fails(r.lines)).toEqual([]);
     for (const t of CODE_TAGS) expect(verdict(r.lines, t), t).toEqual(["PASS"]);
-    for (const t of [...DATA_TAGS, "SMP"]) expect(verdict(r.lines, t), t).toEqual(["INFO"]);
+    for (const t of [...DATA_TAGS, "SMP", "DK"]) expect(verdict(r.lines, t), t).toEqual(["INFO"]);
     // No record covers the new Teamtailor host and nothing was re-read, so R1 waits.
     expect(verdict(r.lines, "R1")).toEqual(["INFO"]);
     expect(line(r.lines, "R1")).toContain("careers.opplane.com");
@@ -393,7 +420,6 @@ describe("section 99zzzzzzzz-board-104: a good .104, two days in", () => {
 
 describe("section 99zzzzzzzz-board-104: each line fails alone", () => {
   const block = (s: string) => NOTES(s);
-  const sinceDay = (days: number) => new Date(Date.parse(SINCE) - days * DAY).toISOString().slice(0, 10);
   const withEntry = (key: string, patch: Record<string, unknown>, drop: string[] = []) => ENTRIES().map((e) => {
     if (e.key !== key) return e;
     const x: Entry = { ...e, ...patch };
@@ -431,7 +457,24 @@ describe("section 99zzzzzzzz-board-104: each line fails alone", () => {
     ["an oversize entry lacks got and inWindow a day in", () => ({
       world: WORLD({ status: STATUS({ oversizeBoards: [(STATUS().oversizeBoards as unknown[])[0], { token: "cxg", key: "cxg", source: "workable", mb: 4.4, at: iso(3 * H), bare: true }] }) }),
     }), ["WB1"]],
-    ["under 90% of the boards a lap visited carry aged_in_feed", () => ({ world: WORLD({ status: STATUS({ agedInFeed: { boards: 20_000, total: 4_000, top10: [] } }) }) }), ["AGE1"]],
+    ["under 90% of the boards visited since the deploy state all five bands", () => ({ world: WORLD({ status: STATUS({ agedInFeed: AGED({ boards: 20_000 }) }) }) }), ["AGE1"]],
+    ["a band is missing from agedInFeed", () => {
+      const a = AGED(); delete (a.bands as Record<string, number>)[">180"];
+      return { world: WORLD({ status: STATUS({ agedInFeed: a }) }) };
+    }, ["AGE1"]],
+    ["a band reads null", () => { const a = AGED(); (a.bands as Record<string, unknown>)["31-60"] = null; return { world: WORLD({ status: STATUS({ agedInFeed: a }) }) }; }, ["AGE1"]],
+    ["the undated band is non-zero on greenhouse", () => {
+      const a = AGED(); (a.byVendor as Record<string, Record<string, number>>).greenhouse.undated = 40;
+      return { world: WORLD({ status: STATUS({ agedInFeed: a }) }) };
+    }, ["AGE1"]],
+    ["agedInFeed states no byVendor", () => { const a = AGED(); delete a.byVendor; return { world: WORLD({ status: STATUS({ agedInFeed: a }) }) }; }, ["AGE1"]],
+    ["status carries no agedInFeed after a lap", () => { const st = STATUS(); delete st.agedInFeed; return { world: WORLD({ status: st }) }; }, ["AGE1"]],
+    ["the federal feed's own count is 0 after a lap", () => ({ world: WORLD({ status: STATUS({ usajobs: { ...CONTRACT.usajobs.example, feedTotal: 0 } }) }) }), ["UJ1"]],
+    ["the lap read more federal postings than the search API pages to", () => ({ world: WORLD({ status: STATUS({ usajobs: { ...CONTRACT.usajobs.example, readThisLap: 12_000 } }) }) }), ["UJ1"]],
+    ["who may apply reaches under 95% of the federal rows read", () => ({ world: WORLD({ status: STATUS({ usajobs: { ...CONTRACT.usajobs.example, labelled: 9_000 } }) }) }), ["WMA1"]],
+    ["more federal rows are labelled than were read", () => ({ world: WORLD({ status: STATUS({ usajobs: { ...CONTRACT.usajobs.example, labelled: 10_400 } }) }) }), ["WMA1"]],
+    ["no federal row was read in a whole lap", () => ({ world: WORLD({ status: STATUS({ usajobs: { ...CONTRACT.usajobs.example, labelled: 0, readSinceDeploy: 0 } }) }) }), ["WMA1"]],
+    ["status carries no usajobs after a lap", () => { const st = STATUS(); delete st.usajobs; return { world: WORLD({ status: st }) }; }, ["UJ1", "WMA1"]],
     ["Anthropic serves half of its feed's in-window postings", () => ({ world: WORLD({ counts: { ...COUNTS(), "greenhouse:anthropic": 10 } }) }), ["UNDER1"]],
     ["an add rests on Common Crawl", () => ({ world: WORLD(), opts: { manifest: MANIFEST(withEntry("ashby:mistral.ai", { evidence: ["Common Crawl CDX census, 2026-10"] })) } }), ["PV1"]],
     ["an add names no provenance", () => ({ world: WORLD(), opts: { manifest: MANIFEST(withEntry("greenhouse:veramed", {}, ["evidence", "basis"])) } }), ["PV1"]],
@@ -460,9 +503,7 @@ describe("section 99zzzzzzzz-board-104: each line fails alone", () => {
     ["robots.txt now disallows the feed path", () => ({
       world: WORLD({ robots: { ...ROBOTS(), "boards-api.greenhouse.io": { code: 200, body: "User-agent: *\nDisallow: /v1/boards/\n" } } }),
     }), ["R1"]],
-    ["the notes name no S8 answer and no reading", () => ({ world: WORLD(), opts: { notes: block("DISK. Nothing named.\n\nROLLBACK\n- job-board: deploy .104-r.") } }), ["DK"]],
-    ["the named disk reading is 29 GB", () => ({ world: WORLD(), opts: { notes: block(`DISK. OD6 reading ${sinceDay(1)}: 29.2 GB used of 40 GB.\n\nROLLBACK\n- job-board: deploy .104-r.`) } }), ["DK"]],
-    ["the named disk reading is 12 days older than the deploy", () => ({ world: WORLD(), opts: { notes: block(`DISK. OD6 reading ${sinceDay(12)}: 26.0 GB used of 40 GB.\n\nROLLBACK\n- job-board: deploy .104-r.`) } }), ["DK"]],
+    ["the notes' .104 entry has no ROLLBACK paragraph", () => ({ world: WORLD(), opts: { notes: block("DISK. Nothing to gate.") } }), ["RB1"]],
     ["the notes roll back to .103", () => ({ world: WORLD(), opts: { notes: block("DISK. S8-SMALL(b).\n\nROLLBACK\n- job-board: redeploy .103 and layoff-filings 2026-11-17.2.") } }), ["RB1"]],
     ["the notes' rollback names no .104-r", () => ({ world: WORLD(), opts: { notes: block("DISK. S8-SMALL(b).\n\nROLLBACK\n- job-board: redeploy the previous build.") } }), ["RB1"]],
     ["the upload is over the 4,440,000 trigger", () => ({ world: WORLD(), opts: { env: { VD104_TALLY: "4445000" } } }), ["ROOM"]],
@@ -472,10 +513,63 @@ describe("section 99zzzzzzzz-board-104: each line fails alone", () => {
     const r = run(world, opts);
     expect(failTags(r.lines).sort()).toEqual([...want].sort());
   });
-  it("a dated disk reading under 28 GB and two days old passes DK", () => {
-    const r = run(WORLD(), { notes: block(`DISK. OD6 reading ${sinceDay(2)}: 27.1 GB used of 40 GB.\n\nROLLBACK\n- job-board: deploy .104-r.`) });
-    expect(verdict(r.lines, "DK")).toEqual(["PASS"]);
+});
+
+describe("section 99zzzzzzzz-board-104: disk never gates and the rollback waits for its entry", () => {
+  const block = (s: string) => NOTES(s);
+  const sinceDay = (days: number) => new Date(Date.parse(SINCE) - days * DAY).toISOString().slice(0, 10);
+  it("DK is INFO whatever the notes say: no S8 answer, a 29 GB reading or a stale one never FAILs, and the line names the owner's no-disk-gate answer", () => {
+    for (const notes of [block("DISK. Nothing named.\n\nROLLBACK\n- job-board: deploy .104-r."), block(`DISK. OD6 reading ${sinceDay(1)}: 29.2 GB used of 40 GB.\n\nROLLBACK\n- job-board: deploy .104-r.`), block(`DISK. OD6 reading ${sinceDay(12)}: 26.0 GB used of 40 GB.\n\nROLLBACK\n- job-board: deploy .104-r.`), "# no notes\n"]) {
+      const r = run(WORLD(), { notes });
+      expect(verdict(r.lines, "DK"), notes).toEqual(["INFO"]);
+      expect(line(r.lines, "DK")).toContain("diskNoGate_2026_11_19");
+      expect(failTags(r.lines).filter((t) => t === "DK"), notes).toEqual([]);
+    }
+  });
+  it("DK prints the database size from status.dbBand and names it near 36 GB from the 34 GB band, still INFO", () => {
+    const low = run(WORLD());
+    expect(line(low.lines, "DK")).toContain('band "<28"');
+    expect(line(low.lines, "DK")).not.toContain("near 36 GB");
+    for (const dbBand of [{ band: "\u226534", at: iso(2 * H) }, { band: "32-34", at: iso(2 * H), gb: 35.2 }]) {
+      const near = run(WORLD({ status: STATUS({ dbBand }) }));
+      expect(verdict(near.lines, "DK"), JSON.stringify(dbBand)).toEqual(["INFO"]);
+      expect(line(near.lines, "DK"), JSON.stringify(dbBand)).toContain("near 36 GB");
+      expect(fails(near.lines)).toEqual([]);
+    }
+    for (const st of [STATUS({ dbBand: null }), (() => { const x = STATUS(); delete x.dbBand; return x; })()]) {
+      const none = run(WORLD({ status: st }));
+      expect(verdict(none.lines, "DK")).toEqual(["INFO"]);
+      expect(line(none.lines, "DK")).toContain("no database size is printed");
+    }
+  });
+  it("RB1 is INFO, not FAIL, while the deploy notes carry no .104 entry", () => {
+    const r = run(WORLD(), { notes: "# job-board deploy notes\n\n## 2026-09-09.103\n\nROLLBACK\n- job-board: redeploy .102.\n" });
+    expect(verdict(r.lines, "RB1")).toEqual(["INFO"]);
+    expect(line(r.lines, "RB1")).toContain("no ## 2026-09-09.104 entry yet");
     expect(fails(r.lines)).toEqual([]);
+  });
+});
+
+describe("section 99zzzzzzzz-board-104: the five bands and the federal lines wait for a lap", () => {
+  it("prints AGE1, UJ1 and WMA1 INFO before a lap of this build, whatever status lacks, and FAILs nothing", () => {
+    const st = STATUS({ lastWrapAt: iso(50 * H + MIN), usajobs: { feedTotal: null, readThisLap: 40, labelled: 3, readSinceDeploy: 4 } });
+    delete st.agedInFeed;
+    const r = run(WORLD({ status: st }), { state: { ...STATE(), wraps: [] } });
+    for (const t of ["AGE1", "UJ1", "WMA1"]) expect(verdict(r.lines, t), t).toEqual(["INFO"]);
+    expect(line(r.lines, "UJ1")).toContain("FAIL once a lap has ended");
+    expect(fails(r.lines).filter((l) => /^FAIL {2}(AGE1|UJ1|WMA1):/.test(l))).toEqual([]);
+  });
+  it("UJ1 FAILs a lap's read over 10,000 at once, before any lap", () => {
+    const st = STATUS({ lastWrapAt: iso(50 * H + MIN), usajobs: { ...CONTRACT.usajobs.example, readThisLap: 10_001 } });
+    expect(verdict(run(WORLD({ status: st }), { state: { ...STATE(), wraps: [] } }).lines, "UJ1")).toEqual(["FAIL"]);
+  });
+  it("prints the totals by vendor and band, and the federal count against the rows the board carries", () => {
+    const r = run(WORLD());
+    expect(line(r.lines, "AGE1 totals")).toContain('["workday",0,0,0,0,3000]');
+    expect(line(r.lines, "AGE1 totals")).toContain('["31-60","61-90","91-180",">180","undated"]');
+    expect(line(r.lines, "UJ1 carried")).toContain("18505 against 18200");
+    const asked = r.calls.filter((c) => c.data && /job-board$/.test(c.url as string)).map((c) => JSON.parse(c.data as string));
+    expect(asked.filter((b) => b.action === "list" && !b.companies && b.vendor && b.countOnly)).toEqual([{ action: "list", vendor: ["usajobs"], countOnly: true, noLog: true }]);
   });
 });
 
@@ -531,6 +625,63 @@ describe("section 99zzzzzzzz-board-104: the manifest M-104 writes", () => {
     expect(verdict(bare.lines, "PV1")).toEqual(["PASS"]);
     expect(line(bare.lines, "PV1")).not.toContain("lib");
     expect(bare.lines.some((l) => l.startsWith("INFO  batch lib:"))).toBe(true);
+  });
+});
+
+describe("section 99zzzzzzzz-board-104: HA1's list of 2026-11-19", () => {
+  const add = (o: Partial<Entry> & { key: string }): Entry => ({ item: "C2", action: "append", vendor: o.key.slice(0, o.key.indexOf(":")), inWindow: null, basis: "R 2026-11-19 permission-free reads", ...o });
+  it("judges Radfield under whatever item the manifest files it, by name, and Vår Omtanke and Lyzr by their default keys when the manifest names neither", () => {
+    const manifest = MANIFEST([...ENTRIES(), add({ item: "P1", key: "teamtailor:radfield-home-care", name: "Radfield Home Care", host: "careers.radfieldhomecare.co.uk" })]);
+    const r = run(WORLD({ counts: { ...COUNTS(), "teamtailor:radfield-home-care": 0 } }), { manifest });
+    expect(verdict(r.lines, "HA1")).toEqual(["INFO"]);
+    expect(line(r.lines, "HA1")).toContain('["teamtailor:radfield-home-care",null,');
+    expect(line(r.lines, "HA1")).toContain('judged by default key because the manifest names none: ["teamtailor:varomtanke-1636017729","teamtailor:lyzr"]');
+    const asked = r.calls.filter((c) => c.data && /job-board$/.test(c.url as string)).map((c) => JSON.parse(c.data as string) as { companies?: string[]; vendor?: string[]; countOnly?: boolean });
+    for (const t of ["radfield-home-care", "varomtanke-1636017729", "lyzr"]) expect(asked.some((b) => b.countOnly && b.vendor?.[0] === "teamtailor" && (b.companies ?? []).includes(t)), t).toBe(true);
+    // Radfield is matched by name, so its default key is never asked for as well.
+    expect(asked.some((b) => (b.companies ?? []).includes("radfieldhomecare"))).toBe(false);
+    expect(fails(r.lines)).toEqual([]);
+  });
+  it("never judges Lindy or 8090, and never re-reads 8090's feed, though both serve nothing and 8090's feed lists postings", () => {
+    const manifest = MANIFEST([...ENTRIES(), add({ item: "C5", key: "ashby:8090", name: "8090" }), add({ item: "C6", key: "teamtailor:lindy", name: "Lindy", host: "lindy.na.teamtailor.com" })]);
+    const feeds = { ...FEEDS(), [feedUrl("ashby:8090")]: { code: 200, body: ashFeed(5) } };
+    const r = run(WORLD({ feeds, counts: { ...COUNTS(), "ashby:8090": 0, "teamtailor:lindy": 0 } }), { manifest });
+    expect(verdict(r.lines, "HA1")).toEqual(["PASS"]);
+    expect(vendorCalls(r.calls).some((c) => c.url === feedUrl("ashby:8090"))).toBe(false);
+    expect(fails(r.lines)).toEqual([]);
+  });
+});
+
+describe("section 99zzzzzzzz-board-104: which manifest it reads", () => {
+  it("reads the hot lane's fixture when the checkout carries it, else M-104's draft and says so, else neither and judges no manifest line", () => {
+    const fixture = run(WORLD(), { env: { VD104_MANIFEST: "", VD104_FIXTURE: "__DIR__/manifest.json", VD104_DRAFT: "__DIR__/draft.json" }, files: { "draft.json": "{ not json" } });
+    expect(verdict(fixture.lines, "MAN")).toEqual(["PASS"]);
+    expect(line(fixture.lines, "MAN")).not.toContain("draft");
+    const draft = run(WORLD(), { env: { VD104_MANIFEST: "", VD104_FIXTURE: "__DIR__/no-fixture.json", VD104_DRAFT: "__DIR__/manifest.json" } });
+    expect(verdict(draft.lines, "MAN")).toEqual(["PASS"]);
+    expect(line(draft.lines, "MAN")).toContain("read from M-104's draft");
+    expect(fails(draft.lines)).toEqual([]);
+    const neither = run(WORLD(), { env: { VD104_MANIFEST: "", VD104_FIXTURE: "__DIR__/no-fixture.json", VD104_DRAFT: "__DIR__/no-draft.json" } });
+    expect(verdict(neither.lines, "MAN")).toEqual(["INFO"]);
+    expect(line(neither.lines, "MAN")).toContain("no M-104 draft is at");
+    for (const t of MANIFEST_TAGS) expect(verdict(neither.lines, t), t).toEqual(["INFO"]);
+  });
+  it("defaults the draft to M-104's place under HOME", () => {
+    const r = run(WORLD(), { env: { VD104_MANIFEST: "", VD104_FIXTURE: "__DIR__/no-fixture.json" }, files: { ".config/resumebooster/all-jobs-api4-2026-11-18/manifest-104/manifest.json": JSON.stringify(MANIFEST()) } });
+    expect(line(r.lines, "MAN")).toContain(".config/resumebooster/all-jobs-api4-2026-11-18/manifest-104/manifest.json");
+  });
+});
+
+describe("section 99zzzzzzzz-board-104: its lists are the contract's", () => {
+  const constOf = (name: string) => JSON.parse(/^const NAME = (\[[^\n]*\]);$/m.exec(SECTION.replace(/^const (\w+) = /gm, (m, n) => (n === name ? "const NAME = " : m)))?.[1] ?? "null");
+  it("judges the five bands, the undated vendors and HA1's additions and drops the contract fixture names", () => {
+    expect(constOf("BANDS")).toEqual(CONTRACT.agedInFeed.bandKeys);
+    expect(JSON.parse(/^const UNDATED = ("[^"]+");$/m.exec(SECTION)?.[1] ?? "null")).toBe(CONTRACT.agedInFeed.undatedBand);
+    expect(constOf("UNDATED_VENDORS")).toEqual(CONTRACT.agedInFeed.undatedVendors);
+    expect(constOf("HA1_ADD")).toEqual(CONTRACT.ha1.add.map((a) => [a.key, a.name, a.host]));
+    expect(constOf("HA1_DROP")).toEqual(CONTRACT.ha1.drop);
+    expect(CONTRACT.agedInFeed.bandKeys).toHaveLength(5);
+    for (const v of Object.values(CONTRACT.agedInFeed.example.byVendor)) expect(Object.keys(v).sort()).toEqual([...CONTRACT.agedInFeed.bandKeys].sort());
   });
 });
 
