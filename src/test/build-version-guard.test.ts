@@ -332,7 +332,14 @@ const PINNED = {
   // integration's review, the thirty repoints onto Ashby went back to their
   // .102 records for OD14(b) (CardFlight's name with them) and DroneShield
   // took the case its board prints; layoff-filings ships that as 2026-11-17.2.
-  sourcesHash: "93b1641e9d9cfa3f",
+  // 2026-09-09.104 (board-104, grow/104-board on .103's tip 7bd623258; the
+  // M-104 manifest, src/test/fixtures/board-104-manifest.json): the thirty
+  // held repoints and Whoop and Qonto move onto Ashby in place, ApexFocusGroup's
+  // Workable twin and Kraken's old Lever board leave, four boards take their
+  // employers' names, and 29 boards are appended after row A (the five
+  // Workable recruitment firms back as agencies, Lyzr, Opplane and Sharegain
+  // with a Teamtailor host). layoff-filings carries the copy as 2026-11-19.1.
+  sourcesHash: "4dd9ac78c0504f25",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -376,8 +383,14 @@ const PINNED = {
   // Castelion Corporation, Aidoc, Dropzone AI, SiPearl, Upscale AI and Mythic,
   // appended after Convergint so no board's place moves. 44,163. Migration
   // 20261117110000 lowers the high-water to the same figure after .103 slices.
-  catalogSize: 44_163,
-  catalogHash: "eeaddde4f9367ba5",
+  // 44,190 since 2026-09-09.104, UP 27: 29 boards appended after row A's last
+  // (Mythic), so no board's place moves, less workable:afg (OD1(a); its token
+  // stays on bamboohr:afg) and lever:kraken123 (Kraken is carried as
+  // ashby:kraken.com), which shift every later index back by up to two. The
+  // thirty-two repoints onto Ashby and four renames move the content hash.
+  // The high-water rises with the catalogue, so no migration lowers it.
+  catalogSize: 44_190,
+  catalogHash: "4826cfceceaa7f5f",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
@@ -1573,13 +1586,21 @@ const PINNED = {
   // changed the copy the lane stamped .1). job-board/** + _shared/** measures
   // 4,421,316 B (git ls-tree -r -l), 18,684 under the 4,440,000 trigger, which
   // the-upload-fits-under-the-trigger-before-it-merges.test.ts enforces.
-  buildVersion: "2026-09-09.103",
+  // 2026-09-09.104 (board-104, grow/104-board on .103's tip and the Lever
+  // gate): job-board asks Ashby for no application form and status lists no
+  // Ashby questions (ASH-1, ASH-3), a spaced Ashby board name is a company
+  // token (TS-1), the held Workable set is empty and a bare read states what
+  // it got (WB-INST), each visit counts the listed roles past the window by
+  // age band (AGED-INST), the federal board's feed total is its lap's stated
+  // count, and a federal posting keeps who may apply (READER_VERSION usajobs
+  // 1). sources.ts CHANGED (catalogSize 44,190, above).
+  buildVersion: "2026-09-09.104",
 };
 
 /**
  * The catalog as one string, in file order, from the shared reader.
  *
- * Every field a board is fetched by (vendor, token), rendered by (name), or
+ * Every field a board is fetched by (vendor, token, host), rendered by (name), or
  * budgeted by (pages, agency) is in here, and so is POSITION — the index leads
  * each record because the refresh cursor is positional, so a reordered catalog
  * is a re-crawled catalog even when the membership is identical.
@@ -1593,7 +1614,9 @@ const catalogFingerprint = (): string => {
   const h = createHash("sha256");
   for (const e of CATALOG) {
     h.update(
-      JSON.stringify([e.index, e.name, e.source, e.token, e.pages ?? null, e.agency ?? false]),
+      // A host joins the record only where one is set (board .104's first ones), so every
+      // earlier catalogue's fingerprint is unchanged by the field being read.
+      JSON.stringify([e.index, e.name, e.source, e.token, e.pages ?? null, e.agency ?? false, ...(e.host ? [e.host] : [])]),
     );
     h.update("\n");
   }

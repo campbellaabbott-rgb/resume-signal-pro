@@ -212,8 +212,9 @@ async function loadShipped(reg: Map<string, OversizeEntry>, boards: unknown): Pr
   const client = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { v: { boards } }, error: null }) }) }) }) };
   const load = run<(c: unknown) => Promise<void>>(
     `${metaRead}\n${FN.includes("async function readMetaRow(") ? lifted("readMetaRow") : ""}\n${lifted("loadOversizeBoards")}\nreturn loadOversizeBoards;`,
-    // CATALOGUE_KEYS unbound to a set: board .102's catalogue prune has its own test.
-    { ...MODULE, OVERSIZE_BOARDS: reg, SHARED_TOKENS: SHIPPED_SHARED, CATALOGUE_KEYS: undefined, console: { warn: () => {}, log: () => {} } },
+    // CATALOGUE_KEYS unbound to a set: board .102's catalogue prune has its own test. OVERSIZE_READS is
+    // board .104's record of each bare read (WB-INST), loaded from the same row.
+    { ...MODULE, OVERSIZE_BOARDS: reg, OVERSIZE_READS: new Map(), SHARED_TOKENS: SHIPPED_SHARED, CATALOGUE_KEYS: undefined, console: { warn: () => {}, log: () => {} } },
   );
   await load(client);
 }
@@ -391,8 +392,12 @@ describe("index.ts keys the oversize registry by board", () => {
     const overMeta = { data: { v: { boards: { "greenhouse:pulse": { source: "greenhouse", mb: 20.6, at: "x" }, bigco: { source: "teamtailor", mb: 15, at: "y" } } } } };
     const rows = run<Array<Record<string, unknown>>>(`return ${expr};`, { ...MODULE, overMeta });
     expect(rows).toEqual([
-      { token: "pulse", key: "greenhouse:pulse", source: "greenhouse", mb: 20.6, at: "x" },
-      { token: "bigco", key: "bigco", source: "teamtailor", mb: 15, at: "y" },
+      { token: "pulse", key: "greenhouse:pulse", source: "greenhouse", mb: 20.6, at: "x", got: null, inWindow: null },
+      { token: "bigco", key: "bigco", source: "teamtailor", mb: 15, at: "y", got: null, inWindow: null },
     ]);
+    // WB-INST (board .104): a board's last bare read states what it got and how many sat inside the window.
+    const withReads = { data: { v: { ...overMeta.data.v, reads: { "greenhouse:pulse": { got: 120, inWindow: 40, at: "z" } } } } };
+    const read = run<Array<Record<string, unknown>>>(`return ${expr};`, { ...MODULE, overMeta: withReads });
+    expect(read.map((r) => [r.key, r.got, r.inWindow])).toEqual([["greenhouse:pulse", 120, 40], ["bigco", null, null]]);
   });
 });

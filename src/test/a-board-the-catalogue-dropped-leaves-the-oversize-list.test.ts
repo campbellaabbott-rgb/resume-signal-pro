@@ -46,6 +46,7 @@ describe("a board the catalogue dropped leaves the oversize list", () => {
       loadOversizeEntries,
       persistOversizeBoards: async () => { persisted++; },
       OVERSIZE_BOARDS: reg,
+      OVERSIZE_READS: new Map(),
       SHARED_TOKENS: SHARED,
       CATALOGUE_KEYS: new Set(["big-co"]),
       console: { warn: () => {} },

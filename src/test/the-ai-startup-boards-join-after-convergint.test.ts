@@ -19,6 +19,10 @@
  *  - LEVER RIDES THE GATE. api.lever.co asks for a one-second Crawl-delay. The two Lever boards are
  *    valid only in a build whose shared host gate paces that host at 1,000 ms or more (item 18).
  *    grow/103-integration carries the gate; this branch's BUILD_VERSION is still .102's.
+ *
+ * Board .104 appends its own boards after row A, the eleven Ashby boards among them, once the Ashby gate opens
+ * (src/test/fixtures/board-104-manifest.json). This file judges the catalogue with .104's manifest undone
+ * (helpers/board-104-manifest.ts), so "nothing follows row A" stays a statement about .103.
  */
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
@@ -28,6 +32,7 @@ import { isUnreviewedTenantName } from "../lib/company-display";
 import { censusNameReason } from "../../scripts/census-names.mjs";
 import { codeOf } from "./helpers/strip-comments";
 import { ashbyGate, ashbyNewIn103 } from "./helpers/ashby-gate";
+import { as103 } from "./helpers/board-104-manifest";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
@@ -45,7 +50,9 @@ const DEAD = JSON.parse(read("src/test/fixtures/board-103-catalogue-2026-11-17.j
 
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 const tokenOf = (k: string) => k.slice(k.indexOf(":") + 1);
-const KEYS = JOB_SOURCES.map(key);
+/** The catalogue as .103 left it: board .104's appends, repoints, renames and removals undone (helpers/board-104-manifest.ts). */
+const BOARDS = as103(JOB_SOURCES.map((s) => ({ key: key(s), name: s.name })));
+const KEYS = BOARDS.map((b) => b.key);
 const ROW_A = FIX.added.map((a) => a.key);
 
 describe("row A is carried, after Convergint, under the names its postings print", () => {
@@ -54,7 +61,7 @@ describe("row A is carried, after Convergint, under the names its postings print
     const at = KEYS.indexOf(FIX.appendedAfter);
     expect(at, `${FIX.appendedAfter} is not catalogued`).toBeGreaterThan(0);
     expect(KEYS.slice(at + 1)).toEqual(ROW_A);
-    for (const a of FIX.added) expect(JOB_SOURCES[KEYS.indexOf(a.key)].name, a.key).toBe(a.name);
+    for (const a of FIX.added) expect(BOARDS[KEYS.indexOf(a.key)].name, a.key).toBe(a.name);
   });
 
   it("each token is carried once, by one vendor, so no board name is shared with another employer's", () => {
@@ -114,9 +121,9 @@ describe("each board was read live, robots first, and is worth reading", () => {
 });
 
 describe("the Ashby boards wait for OD14(b)", () => {
-  it("none of the eleven is carried, under any vendor", () => {
+  it("none of the eleven is carried in .103, under any vendor (board .104 appends them)", () => {
     expect(FIX.held).toHaveLength(11);
-    const tokens = new Set(JOB_SOURCES.map((s) => s.token.toLowerCase()));
+    const tokens = new Set(KEYS.map((k) => tokenOf(k).toLowerCase()));
     for (const h of FIX.held) {
       expect(h.key.startsWith("ashby:"), h.key).toBe(true);
       expect(h.reason, h.key).toMatch(/OD14\(b\)/);
