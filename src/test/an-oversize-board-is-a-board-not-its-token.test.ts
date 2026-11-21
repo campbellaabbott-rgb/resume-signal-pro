@@ -391,13 +391,16 @@ describe("index.ts keys the oversize registry by board", () => {
     const expr = propertyExpr("oversizeBoards", CODE.indexOf("oversizeBoards:"));
     const overMeta = { data: { v: { boards: { "greenhouse:pulse": { source: "greenhouse", mb: 20.6, at: "x" }, bigco: { source: "teamtailor", mb: 15, at: "y" } } } } };
     const rows = run<Array<Record<string, unknown>>>(`return ${expr};`, { ...MODULE, overMeta });
+    // WB-INST (board .104, n1605): an entry not marked bare is a board no read has reached, so it states 0 and 0.
     expect(rows).toEqual([
-      { token: "pulse", key: "greenhouse:pulse", source: "greenhouse", mb: 20.6, at: "x", got: null, inWindow: null },
-      { token: "bigco", key: "bigco", source: "teamtailor", mb: 15, at: "y", got: null, inWindow: null },
+      { token: "pulse", key: "greenhouse:pulse", source: "greenhouse", mb: 20.6, at: "x", got: 0, inWindow: 0 },
+      { token: "bigco", key: "bigco", source: "teamtailor", mb: 15, at: "y", got: 0, inWindow: 0 },
     ]);
-    // WB-INST (board .104): a board's last bare read states what it got and how many sat inside the window.
-    const withReads = { data: { v: { ...overMeta.data.v, reads: { "greenhouse:pulse": { got: 120, inWindow: 40, at: "z" } } } } };
+    // A board's last bare read states what it got and how many sat inside the window; a bare entry with no record
+    // (one a build before .104 wrote) is the only null.
+    const bare = { ...overMeta.data.v.boards, cxg: { source: "workable", mb: 4.4, at: "w", bare: true }, tehora: { source: "workable", mb: 4.1, at: "v", bare: true } };
+    const withReads = { data: { v: { boards: bare, reads: { "greenhouse:pulse": { got: 120, inWindow: 40, at: "z" }, cxg: { got: 812, inWindow: 644, at: "z" } } } } };
     const read = run<Array<Record<string, unknown>>>(`return ${expr};`, { ...MODULE, overMeta: withReads });
-    expect(read.map((r) => [r.key, r.got, r.inWindow])).toEqual([["greenhouse:pulse", 120, 40], ["bigco", null, null]]);
+    expect(read.map((r) => [r.key, r.got, r.inWindow])).toEqual([["greenhouse:pulse", 120, 40], ["bigco", 0, 0], ["cxg", 812, 644], ["tehora", null, null]]);
   });
 });

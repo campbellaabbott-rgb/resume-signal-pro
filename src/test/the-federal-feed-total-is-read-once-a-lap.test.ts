@@ -6,7 +6,9 @@
  * lap record's t0). The federal board's state row took each visit's own total instead, and a visit whose
  * pages sit past the API's 10,000-result cap reads no page, so its row had no total at all. The row now
  * carries the lap's count, stated once a lap, and status.usajobs prints it beside how far this lap's walk
- * reached and the cap, labelled as the count USAJOBS stated.
+ * reached and the cap, with a `label` saying it is the count USAJOBS stated. That sentence first sat under
+ * `labelled`, the name the .104 verifier reads as a count of federal rows (WMA1); `labelled` is that count now
+ * (the-hot-lane-serves-the-status-the-104-verifier-reads.test.ts).
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -42,7 +44,9 @@ describe("one count a lap", () => {
   it("status.usajobs reads the walk's lap record: the stated count, how far this lap reached, the cap", () => {
     expect(usajobsStatus({ __laps: { "usajobs:usajobs": LAP } }, "usajobs:usajobs", 10_000)).toMatchObject({ feedTotal: 18_505, readThisLap: 4_200, cap: 10_000, lapStartedAt: LAP.t });
     expect(usajobsStatus({}, "usajobs:usajobs", 10_000)).toMatchObject({ feedTotal: null, readThisLap: null, cap: 10_000 });
-    expect(usajobsStatus(null, "usajobs:usajobs", 10_000).labelled).toMatch(/SearchResultCountAll/);
+    const none = usajobsStatus(null, "usajobs:usajobs", 10_000);
+    expect(none.label).toMatch(/SearchResultCountAll/);
+    expect([none.labelled, none.readSinceDeploy], "counts, 0 before this build has read a federal row").toEqual([0, 0]);
   });
 });
 
@@ -62,6 +66,7 @@ describe("status prints it", () => {
       q.table === "job_board_meta" && eqs(q, "k", "deep_cursor") ? { data: { v: { usajobs: 4_200, __laps: { "usajobs:usajobs": LAP } }, updated_at: LAP.t }, error: null } : undefined);
     const r = await board.post({ action: "status" }, { authorization: `Bearer ${SVC}` });
     expect(r.usajobs).toMatchObject({ feedTotal: 18_505, readThisLap: 4_200, cap: 10_000, lapStartedAt: LAP.t });
-    expect(String((r.usajobs as { labelled: string }).labelled)).toMatch(/at most 10000 a lap/);
+    expect(String((r.usajobs as { label: string }).label)).toMatch(/at most 10000 a lap/);
+    expect((r.usajobs as { labelled: unknown }).labelled, "labelled is a count, never the sentence").toBe(0);
   });
 });

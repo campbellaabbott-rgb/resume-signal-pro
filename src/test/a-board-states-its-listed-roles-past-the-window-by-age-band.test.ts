@@ -6,8 +6,11 @@
  * many. One number would oversize every older-roles step (roles over 180 days were 28% of the older roles on
  * the AI boards), so each visit counts them in four bands, 31-60, 61-90, 91-180 and over 180 days, and writes
  * them to its job_board_board_state row (20261119100000). Workday, UKG and Paylocity get one undated count
- * instead, never used to size them: their list dates cannot say how old a role is. status.agedInFeed prints
- * the last whole lap from one meta row, each board counted once a lap.
+ * instead, never used to size them: their list dates cannot say how old a role is. A counted visit states
+ * all five numbers (0 where the vendor has none), so an unset column only ever means the visit did not count.
+ * status.agedInFeed prints the last whole lap from one meta row, each board counted once a lap, in the five
+ * band keys the .104 verifier reads (the-hot-lane-serves-the-status-the-104-verifier-reads.test.ts pins them
+ * to the contract fixture).
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -23,24 +26,29 @@ const NOW = Date.parse("2026-11-19T12:00:00Z");
 const DAY = 86_400_000;
 const CUTOFF = NOW - 30 * DAY;
 const ago = (days: number) => new Date(NOW - days * DAY).toISOString();
-const bands = (b: Partial<AgeBands>): AgeBands => ({ aged_31_60: null, aged_61_90: null, aged_91_180: null, aged_over_180: null, aged_undated: null, ...b });
+const bands = (b: Partial<AgeBands>): AgeBands => ({ aged_31_60: 0, aged_61_90: 0, aged_91_180: 0, aged_over_180: 0, aged_undated: 0, ...b });
 
-describe("one visit, four bands", () => {
+describe("one visit, four dated bands and one undated", () => {
   it("counts each listed role dated before the window in its band, by age on the visit, and nothing inside the window", () => {
     const posted = [ago(1), ago(29.9), ago(31), ago(60), ago(60.5), ago(90), ago(91), ago(180), ago(181), ago(900), null, "not a date"];
     expect(ageBands("greenhouse", posted, CUTOFF, NOW)).toEqual(bands({ aged_31_60: 2, aged_61_90: 2, aged_91_180: 2, aged_over_180: 2 }));
   });
 
-  it("Workday, UKG and Paylocity get one undated count past the window, and their bands stay unset", () => {
+  it("Workday, UKG and Paylocity get one undated count past the window, and their four dated bands state 0", () => {
     expect([...AGE_UNDATED_VENDORS].sort()).toEqual(["paylocity", "ukg", "workday"]);
     for (const v of AGE_UNDATED_VENDORS) {
-      expect(ageBands(v, [ago(2), ago(31), ago(400)], CUTOFF, NOW), v).toEqual(bands({ aged_undated: 2 }));
+      expect(ageBands(v, [ago(2), ago(31), ago(400)], CUTOFF, NOW), v).toEqual({ aged_31_60: 0, aged_61_90: 0, aged_91_180: 0, aged_over_180: 0, aged_undated: 2 });
     }
-    expect(ageBands("ashby", [ago(31)], CUTOFF, NOW).aged_undated, "every other vendor's undated column stays unset").toBeNull();
+    expect(ageBands("ashby", [ago(31)], CUTOFF, NOW).aged_undated, "every other vendor's undated count is 0").toBe(0);
   });
 
-  it("a board with nothing past the window states zeros, not unset", () => {
-    expect(ageBands("lever", [ago(3)], CUTOFF, NOW)).toEqual(bands({ aged_31_60: 0, aged_61_90: 0, aged_91_180: 0, aged_over_180: 0 }));
+  it("a counted visit states all five bands as numbers: nothing past the window is five zeros, never an unset column", () => {
+    expect(ageBands("lever", [ago(3)], CUTOFF, NOW)).toEqual({ aged_31_60: 0, aged_61_90: 0, aged_91_180: 0, aged_over_180: 0, aged_undated: 0 });
+    for (const v of ["greenhouse", "workday", "ukg", "paylocity", "teamtailor"]) {
+      const b = ageBands(v, [ago(45), null], CUTOFF, NOW);
+      expect(Object.keys(b), v).toEqual(["aged_31_60", "aged_61_90", "aged_91_180", "aged_over_180", "aged_undated"]);
+      for (const n of Object.values(b)) expect(typeof n, v).toBe("number");
+    }
   });
 });
 
@@ -56,14 +64,19 @@ describe("the lap's tally", () => {
     expect(m.last).toBeNull();
   });
 
-  it("the wrap closes the lap, and status prints the last whole lap with the undated count apart from the total", () => {
+  it("the wrap closes the lap, and status prints the last whole lap in five bands, the undated one never in the total", () => {
     let m = foldAged(null, [v("greenhouse:a", bands({ aged_31_60: 3, aged_61_90: 0, aged_91_180: 1, aged_over_180: 5 })), v("workday:w", bands({ aged_undated: 40 }))], "2026-11-19T00:00:00Z", true);
     m = foldAged(m, [v("greenhouse:b", bands({ aged_31_60: 100, aged_61_90: 0, aged_91_180: 0, aged_over_180: 0 }))], "2026-11-19T03:00:00Z", false);
     const s = agedStatus(m)!;
     expect(s.lap).toBe("last");
-    expect(s).toMatchObject({ total: 9, bands: { "31-60": 3, "61-90": 0, "91-180": 1, over180: 5 }, undated: 40, boards: 2 });
-    expect(s.byVendor.workday).toEqual({ visited: 1, boards: 1, aged: 0, bands: { "31-60": 0, "61-90": 0, "91-180": 0, over180: 0 }, undated: 40 });
-    expect(s.top10).toEqual([{ key: "greenhouse:a", source: "greenhouse", aged: 9, bands: { "31-60": 3, "61-90": 0, "91-180": 1, over180: 5 } }]);
+    expect(s).toMatchObject({ visited: 2, boards: 2, total: 9, bands: { "31-60": 3, "61-90": 0, "91-180": 1, ">180": 5, undated: 40 } });
+    expect(s, "the undated count is a band, not a field beside them").not.toHaveProperty("undated");
+    expect(s.byVendor).toEqual({
+      greenhouse: { "31-60": 3, "61-90": 0, "91-180": 1, ">180": 5, undated: 0 },
+      workday: { "31-60": 0, "61-90": 0, "91-180": 0, ">180": 0, undated: 40 },
+    });
+    expect(s.visitsByVendor, "each vendor's visits and counted boards, beside the bands").toEqual({ greenhouse: { visited: 1, boards: 1 }, workday: { visited: 1, boards: 1 } });
+    expect(s.top10).toEqual([{ key: "greenhouse:a", source: "greenhouse", aged: 9, bands: { "31-60": 3, "61-90": 0, "91-180": 1, ">180": 5, undated: 0 } }]);
     expect(agedStatus(null), "no lap yet: nothing printed").toBeNull();
   });
 

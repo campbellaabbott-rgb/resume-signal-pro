@@ -119,7 +119,7 @@ import { selectDeepLane } from "./deep-lane.ts";
 import { nameSyncQueue, nameSyncTarget, overrideFor, overrideTable, type NameSyncProgress } from "./name-sync.ts";
 import { foldApostrophes, foldTypedText, sameButApostrophes } from "./typed-text.ts";
 import { carriedCountsAt } from "./facet-carry.ts";
-import { ageBands, agedStatus, federalFeedTotal, foldAged, usajobsStatus, type AgedVisit } from "./aged-in-feed.ts";
+import { addFederal, ageBands, agedStatus, federalFeedTotal, foldAged, foldFederal, usajobsStatus, type AgedVisit } from "./aged-in-feed.ts";
 
 // .88 (abuse-guards.ts): what one anonymous call may cost. verify fans out to
 // vendors, report and click each write a row; a person never needs more.
@@ -3225,6 +3225,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
   // AGED-INST: this slice's visits, folded into the lap's tally after the loop (n1606).
   const agedVisits: AgedVisit[] = [];
   const tallied = (s: JobSource) => baseSlice.includes(s);
+  // This slice's federal rows read, and those that carry who may apply (n1609).
+  let fedRead: ReturnType<typeof addFederal> | null = null;
   // Boards whose feed read but whose rows OUR database would not read or
   // store (S11-023): neither a vendor failure nor a stored visit.
   const dbFailedKeys: string[] = [];
@@ -4203,7 +4205,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           const [who_may_apply, hiring_paths] = JSON.parse(k) as [string | null, string[] | null];
           for (let i = 0; i < ids.length; i += 200) {
             const { error } = await client.from("job_board_postings").update({ who_may_apply, hiring_paths }).in("id", ids.slice(i, i + 200));
-            if (error) { console.warn(`[JOB-BOARD] ${s.token}: who-may-apply patch failed (non-fatal):`, String(error.message).slice(0, 120)); break; }
+            if (error) { whoCol = ""; console.warn(`[JOB-BOARD] ${s.token}: who-may-apply patch failed (non-fatal):`, String(error.message).slice(0, 120)); break; }
           }
         }
         if (corrections.length) {
@@ -4269,6 +4271,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           }
           // Before 20261119110000.
           if (/who_may_apply|hiring_paths/.test(error?.message ?? "")) {
+            whoCol = "";
             const stripped = newRows.slice(i, i + 250).map((r) => { const { who_may_apply: _w, hiring_paths: _h, ...rest } = r as Record<string, unknown>; return rest; });
             ({ error } = await client.from("job_board_postings").upsert(stripped, { onConflict: "id" }));
           }
@@ -4363,6 +4366,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           }
         }
         okKeys.push(boardKeyOf(s));
+        if (s.source === "usajobs") fedRead = addFederal(fedRead, rows, existingById, !!whoCol);
         // Rationale: docs/job-board-index-notes.md#n623-if-clearoversize-oversize_boards-s-share
         // D7: a board read without its details stays registered, marked bare, so the description sweep goes straight to the filler.
         if (bareRead ? noteOversize(OVERSIZE_BOARDS, s, Number(failReason.match(/([\d.]+)MB/)?.[1]) || 0, SHARED_TOKENS, undefined, "bare") : clearOversize(OVERSIZE_BOARDS, s, SHARED_TOKENS)) oversizeDirty = true;
@@ -4486,11 +4490,12 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
       { onConflict: "k" },
     );
   }
-  if (agedVisits.length || wrapped) {
+  if (agedVisits.length || wrapped || fedRead) {
     await (async () => {
       const { data, error } = await client.from("job_board_meta").select("v").eq("k", "aged_in_feed").maybeSingle();
       if (error) return;
-      await client.from("job_board_meta").upsert({ k: "aged_in_feed", v: foldAged(data?.v, agedVisits, new Date().toISOString(), wrapped), updated_at: new Date().toISOString() }, { onConflict: "k" });
+      const federal = foldFederal((data?.v as { federal?: unknown } | null)?.federal, BUILD_VERSION, new Date().toISOString(), fedRead);
+      await client.from("job_board_meta").upsert({ k: "aged_in_feed", v: { ...foldAged(data?.v, agedVisits, new Date().toISOString(), wrapped), federal }, updated_at: new Date().toISOString() }, { onConflict: "k" });
     })().catch(() => {});
   }
   const passDone = isPassDone(progressAfter, HOT_LIST.length, COLD_SLICES_PER_PASS);
@@ -7304,7 +7309,7 @@ async function handleRequest(req: Request): Promise<Response> {
         // By age band, last whole lap (n1606).
         agedInFeed: agedStatus(((await agedRead) as { data?: { v?: unknown } | null } | null)?.data?.v),
         // The federal feed's stated count (n1607).
-        usajobs: usajobsStatus(deepCur.data?.v, "usajobs:usajobs", USAJOBS_RESULT_CAP),
+        usajobs: usajobsStatus(deepCur.data?.v, "usajobs:usajobs", USAJOBS_RESULT_CAP, ((await agedRead) as { data?: { v?: { federal?: unknown } | null } | null } | null)?.data?.v?.federal, BUILD_VERSION),
         audit: await auditRead.then((r) => {
           const at = new Map(((r as { data?: Array<{ k: string; updated_at: string }> } | null)?.data ?? []).map((x) => [x.k, x.updated_at]));
           return { startedAt: at.get("audit_run") ?? null, doneAt: at.get("audit") ?? null };
@@ -7313,7 +7318,9 @@ async function handleRequest(req: Request): Promise<Response> {
         // Rationale: docs/job-board-index-notes.md#n741-oversizeboards-oversizestatusrows-overme
         oversizeBoards: oversizeStatusRows((overMeta as { data?: { v?: { boards?: unknown } } } | null)?.data?.v?.boards).map((e) => {
           const rd = ((overMeta as { data?: { v?: { reads?: Record<string, { got?: unknown; inWindow?: unknown }> } } } | null)?.data?.v?.reads ?? {})[e.key];
-          return { ...e, got: rd && Number.isFinite(Number(rd.got)) ? Number(rd.got) : null, inWindow: rd && Number.isFinite(Number(rd.inWindow)) ? Number(rd.inWindow) : null };
+          // WB-INST: an entry not marked bare is a board no read has reached, so it states 0 and 0 (n1605).
+          const un = e.bare ? null : 0;
+          return { ...e, got: rd && Number.isFinite(Number(rd.got)) ? Number(rd.got) : un, inWindow: rd && Number.isFinite(Number(rd.inWindow)) ? Number(rd.inWindow) : un };
         }),
         oversizeBoardCount: Object.keys(((overMeta as { data?: { v?: { boards?: Record<string, unknown> } } } | null)?.data?.v?.boards) ?? {}).length,
         descCoverageAgeMin: ageMin((descCov as { data?: { computed_at?: string } } | null)?.data?.computed_at ?? null),
