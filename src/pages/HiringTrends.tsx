@@ -43,6 +43,37 @@ interface CatTrend {
   category: string;
   last7: number;
   prior7: number;
+  /** Where both windows end (20261121150000): the start of the UTC day three
+   *  days back, the same on every row. Absent on a row written before it. */
+  window_end?: string | null;
+}
+
+const DAY_MS = 86_400_000;
+const utcDay = (ms: number) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+/**
+ * THE TWO WEEKS THE FIELD TABLE COMPARES, OR NULL (DS-1.29).
+ *
+ * The field rows used to end both windows at the moment they were computed,
+ * so the later week was still being admitted while the earlier one was
+ * finished, and the change read lower at 02:05Z than at 15:30Z of the same
+ * day. The rows now end both at a settled edge and say where (window_end).
+ * The table prints its change only when every row names the same edge; a row
+ * from before (no window_end) or a set that disagrees is the old, unsettled
+ * comparison, and its change is withheld. The labels are UTC calendar days:
+ * the later week runs from seven days before the edge to the day before it.
+ */
+export function fieldWeeks(cats: readonly CatTrend[]): { last: string; prior: string; edge: string } | null {
+  if (cats.length === 0) return null;
+  const edges = new Set(cats.map((c) => (typeof c.window_end === "string" ? Date.parse(c.window_end) : NaN)));
+  if (edges.size !== 1) return null;
+  const e = [...edges][0];
+  if (!Number.isFinite(e)) return null;
+  return {
+    last: `${utcDay(e - 7 * DAY_MS)} – ${utcDay(e - DAY_MS)}`,
+    prior: `${utcDay(e - 14 * DAY_MS)} – ${utcDay(e - 8 * DAY_MS)}`,
+    edge: new Date(e).toISOString(),
+  };
 }
 
 const rpc = (fn: string, args?: Record<string, unknown>) =>
@@ -133,9 +164,12 @@ export default function HiringTrends() {
   const wow = wowMature && lastFull && prevFull && prevFull.new_postings > 0
     ? Math.round((100 * (lastFull.new_postings - prevFull.new_postings)) / prevFull.new_postings)
     : null;
-  // Same idea for the rolling 7d-vs-prior-7d category deltas: meaningful only
-  // once the prior rolling window falls inside fully-tracked territory.
-  const deltasMature = !!prevFull && prevFull.new_postings > 0;
+  // Same idea for the field deltas: meaningful only once the earlier window
+  // falls inside fully-tracked territory, and only between two settled weeks
+  // the rows name (fieldWeeks); rows that name none are the old comparison of
+  // a week still filling in with a finished one, and print no change.
+  const settledWeeks = fieldWeeks(cats);
+  const deltasMature = !!settledWeeks && !!prevFull && prevFull.new_postings > 0;
   // Last week's takedown figure, or the reason it is withheld. Never printed
   // unconditionally: the number that was is the incident in the header.
   const lastClosure = lastFull ? closureVerdict(lastFull, ghost) : null;
@@ -258,7 +292,7 @@ export default function HiringTrends() {
         {cats.length > 0 && (
           <div className="mb-8">
             <h2 className="text-lg font-semibold flex items-center gap-2 mb-3">
-              <TrendingUp className="w-4 h-4 text-primary" /> Which fields are hiring this week
+              <TrendingUp className="w-4 h-4 text-primary" /> Which fields are hiring
             </h2>
             <div className="rounded-2xl border border-border bg-card overflow-hidden">
               {cats.map((c, i) => {
@@ -279,9 +313,18 @@ export default function HiringTrends() {
                 );
               })}
             </div>
-            <p className="text-[11px] text-muted-foreground mt-2">
-              New postings in the last 7 days vs the 7 days before, per field (minimum 20 this week).
-            </p>
+            {settledWeeks ? (
+              <p data-field-weeks={settledWeeks.edge} className="text-[11px] text-muted-foreground mt-2">
+                New postings dated {settledWeeks.last} vs {settledWeeks.prior} (UTC), per field (minimum 20 in the later
+                week). Both weeks end three days back: a posting can take up to three days to reach us, so a more recent
+                week would still be filling in.
+              </p>
+            ) : (
+              <p data-field-weeks="" className="text-[11px] text-muted-foreground mt-2">
+                New postings in the last 7 days, per field (minimum 20). The change against the week before is withheld
+                until the figures are recomputed over two finished weeks.
+              </p>
+            )}
           </div>
         )}
 
