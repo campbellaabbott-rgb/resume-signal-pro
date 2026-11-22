@@ -103,6 +103,88 @@ export function liftTrailingPlace(q: string, filler: ReadonlySet<string>): Place
 }
 
 /**
+ * A location asking for the searcher's own surroundings ("near me", "nearby",
+ * "my area"). The board never learns where a searcher is, so it names no
+ * place; searched as words it matched nothing (2026-11-22: "registered nurse"
+ * with location "near me" found 0, with no location 10,000).
+ */
+const NEAR_THE_SEARCHER = /^(?:(?:jobs?\s+)?(?:near|around|close\s+to)\s+(?:me|here|my\s+(?:area|location|city|town|home))|near\s*by|my\s+(?:area|location|city|town)|current\s+location|local(?:ly)?)$/i;
+export const nearTheSearcher = (raw: unknown): boolean =>
+  typeof raw === "string" && NEAR_THE_SEARCHER.test(raw.replace(/[\s.!?]+/g, " ").trim());
+
+/**
+ * A head ending on a word that makes the place part of a name: "university of
+ * texas", "bank at boston", "jobs for the city of chicago" are employers, not
+ * places to search in.
+ */
+const NAME_BEFORE_PLACE = /(?:^|\s)(?:of|at|for|the|and|&|de|du|del|la|le|bei|north|south|east|west|northern|southern|eastern|western|central|coastal|greater|upper|lower|upstate|downstate|metro)$/i;
+
+/** "Account Executive, Texas", "Intern - Texas": a separator before the place makes it a title's own place. */
+const SEPARATOR_BEFORE_PLACE = /[,;:|()–—/-]$/;
+
+/** "houston tx", "seattle wa": a city the table knows, then its state's code in either case. */
+function cityThenCode(words: string[]): { k: number; place: string; patch: { location: string } } | null {
+  const code = words[words.length - 1];
+  if (!/^[A-Za-z]{2}$/.test(code) || !stateOf(code.toUpperCase())) return null;
+  for (let c = Math.min(3, words.length - 2); c >= 1; c--) {
+    const city = words.slice(-(c + 1), -1).join(" ").replace(/,$/, "");
+    if (CITY_NOT_FROM_QUERY.has(city.toLowerCase()) || cityCountry(city) === null) continue;
+    const place = `${city}, ${code.toUpperCase()}`;
+    const patch = knownPlace(place);
+    if (patch && "location" in patch) return { k: c + 1, place, patch };
+  }
+  return null;
+}
+
+/**
+ * A PLACE TYPED AFTER THE ROLE WITH NO "IN" (2026-11-22).
+ *
+ * "registered nurse new york" matched 2 titles and "software engineer new
+ * york" 1, while the same words with location New York found 632 and
+ * hundreds: the board searched "new" and "york" as title words. People type
+ * the place straight after the role far more often than "in <place>", so the
+ * last three, two or one words move into the location filter when
+ * knownPlace knows them, longest first ("new york city" before "york city").
+ *
+ * What stays words: a two-letter code (PA is a physician assistant and OR an
+ * operating room, however they are typed), a place after a negation (S12-172)
+ * or after "of / at / for" (an employer's name), and a query that is only the
+ * place. Disclosed in intentFilters and undone by noIntent, as the "in" form is.
+ */
+export function liftBarePlace(q: string, filler: ReadonlySet<string>): PlaceLift | null {
+  const words = q.trim().replace(/[\s.!?]+$/, "").split(/\s+/).filter(Boolean);
+  const lifted = (k: number, patch: PlaceLift["patch"]): PlaceLift | null => {
+    const headRaw = words.slice(0, -k).join(" ");
+    const head = headRaw.trim();
+    if (!head || SEPARATOR_BEFORE_PLACE.test(headRaw) || NEGATION_BEFORE_PLACE.test(head) || NAME_BEFORE_PLACE.test(head)) return null;
+    const onlyFiller = head.toLowerCase().split(/\s+/).every((w) => filler.has(w));
+    return { label: words.slice(-k).join(" "), head: onlyFiller ? "" : head, patch };
+  };
+  const cs = cityThenCode(words);
+  if (cs) return words.length > cs.k ? lifted(cs.k, cs.patch) : null;
+  for (let k = Math.min(3, words.length - 1); k >= 1; k--) {
+    const place = words.slice(-k).join(" ").replace(/’/g, "'");
+    if (place.replace(/[^\p{L}]/gu, "").length <= 2) continue;
+    if (!/^[\p{L}][\p{L} .'-]*$/u.test(place)) continue;
+    const patch = knownPlace(place);
+    if (patch) return lifted(k, patch);
+  }
+  return null;
+}
+
+/**
+ * The first page of a search read with a bare place: up to `keep` rows of the
+ * words as typed, then the rows in the place, each posting once. A title typed
+ * whole ("Teller Washington", whose posting is in Amarillo) still finds its own
+ * row first, and "registered nurse new york" finds the nurses in New York.
+ */
+export function typedRowsFirst<T extends { id?: unknown }>(typed: T[], placed: T[], keep = 3): T[] {
+  const head = typed.slice(0, keep);
+  const seen = new Set(head.map((r) => String(r.id ?? "")));
+  return [...head, ...placed.filter((r) => !seen.has(String(r.id ?? "")))];
+}
+
+/**
  * A known place typed after a negation ("nurse jobs not in Texas"): the board
  * cannot leave a place out, and left as words the search matched nurse AND
  * texas, all Texas rows. The head without the negation and the place, which
