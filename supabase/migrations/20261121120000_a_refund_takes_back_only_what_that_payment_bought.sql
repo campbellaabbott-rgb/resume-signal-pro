@@ -116,6 +116,14 @@ BEGIN
 END
 $drop$;
 
+-- The two signatures 20261008131000 created, named as well. The loop above
+-- has already removed them (and any the migrations never described), so on a
+-- database these two are no-ops; they are here so that whoever reads the
+-- migrations as text, as the one-signature guard does, sees the old shapes
+-- leave before the new ones arrive.
+DROP FUNCTION IF EXISTS public.payment_revoke_credits(text, integer);
+DROP FUNCTION IF EXISTS public.payment_revoke(text, text, text, text, text, text, uuid, integer, text, timestamptz);
+
 -- ── 3. the credit claw-back: only what that purchase left unspent ───────────
 CREATE FUNCTION public.payment_revoke_credits(p_email text, p_credits integer, p_session_hash text DEFAULT NULL)
 RETURNS integer

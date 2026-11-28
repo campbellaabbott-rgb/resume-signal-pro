@@ -2,8 +2,10 @@
 # ── 99zzzzzzz-fix1119-payments-webhook. THE BUG ROUND OF 2026-11-19, LANE
 # payments-webhook (branch fix/1119-payments-webhook): stripe-webhook and
 # verify-product-purchase at 2026-11-21.1, and the two checkouts that bundle
-# the same shared résumé reference (create-product-checkout and
-# create-checkout, restamped 2026-11-21.1 with no change of their own), and
+# the same shared résumé reference at 2026-11-21.1 or later with no change of
+# their own (neither file changes on this branch: create-checkout's restamp
+# rides lane money's one bump, create-product-checkout's is the integration
+# lane's stamp line, so a paste without them reads as partial below), and
 # two migrations that apply BEFORE the webhook (the integrator assigns their
 # final stamps):
 #   20261121120000 a refund takes back only what that payment bought
