@@ -68,8 +68,7 @@ import { REHEARSAL_UNCONFIGURED, rehearsalKeyOf } from "./owner-rehearsal.ts";
 // code of its own, so the merged code takes the next sequence (DEPLOY-LEDGER §3).
 // 2026-11-10.3 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, payments lane, S14X-078, S14X-079, RC-S13-063): a grant carries the window of the month that paid for it, a member's second press is handed the newest unopened grant, and the buyer's network key is recorded.
-// 2026-11-21.1 (bug round of 2026-11-19, payments-webhook lane, S10-075, through _shared/checkout-resume-ref.ts): no change of its own; the module it bundles tells a résumé reference that could not be read from one that was never kept. This function only writes the reference.
-const FN_BUILD = "create-checkout.2026-11-21.1";
+const FN_BUILD = "create-checkout.2026-11-12.1";
 
 /** How long the checkout waits for the résumé reference before answering without it. */
 const RESUME_REF_WAIT_MS = 2_000;
