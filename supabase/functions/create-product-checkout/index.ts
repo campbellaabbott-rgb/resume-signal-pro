@@ -53,7 +53,8 @@ import { proIncludes } from "../_shared/pro-perks.ts";
 // 2026-11-10.2 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, payments lane, S14X-078, S14X-079, RC-S13-063, through the shared plan, perk and buyer-record modules): the Pro perk list names the Full Analysis cap; this function still answers retired and hands the buyer record no address.
 // 2026-11-18.2 (bug round part B, the owner's S14X-143 pick B of 2026-11-18, through _shared/product-cuts.ts): a cut product's sentence says a past buyer's link keeps working and names no day count; it sorts above 2026-11-18.1, the owner branch's Add to Claude build.
-const FN_BUILD = "create-product-checkout.2026-11-18.2";
+// 2026-11-21.1 (bug round of 2026-11-19, payments-webhook lane, S10-075, through _shared/checkout-resume-ref.ts): no change of its own; the module it bundles tells a résumé reference that could not be read from one that was never kept. This function only writes the reference.
+const FN_BUILD = "create-product-checkout.2026-11-21.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
