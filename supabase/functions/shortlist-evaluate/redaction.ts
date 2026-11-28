@@ -203,9 +203,53 @@ const CJK_NOT_NAME = /^(?:(?:个人|求职)?简历|履歴書|職務経歴書|工
 const CJK_ROLE = /(?:师|師|员|員|经理|經理|主管|总监|總監|专员|助理|顾问|顧問|会计|會計|医生|醫生|护士|老师|教授|部長|課長|社長|社員)$/u;
 const HONORIFIC_PREFIX = /^(?:dr|prof|mr|mrs|ms|mx|miss|sir|dame|rev)\.?\s+/i;
 
-interface FoundName { name: string; aliases: string[] }
+/** readings: the name written in kana beside a labelled name (S14X-105), masked as written. */
+interface FoundName { name: string; aliases: string[]; readings?: string[] }
 
 const labelOf = (l: string) => l.match(/^(?:(?:full\s+)?name\s*[:\-–：]|(?:姓|氏)[ \t　]*名[ \t　]*[:：]?|お?名[ \t　]*前[ \t　]*[:：]?|(?:이[ \t]*름|성[ \t]*명)[ \t]*[:：]?)[ \t　]*(.+)$/iu)?.[1];
+
+// A Japanese résumé writes the name's reading next to the 氏名 line: a
+// ふりがな / フリガナ / よみ line above or below it, or, in the printed
+// templates, a bare kana line directly above it (S14X-105).
+const READING_WORD = "(?:ふり[ \\t\\u3000]*がな|フリ[ \\t\\u3000]*ガナ|よみがな|ヨミガナ|よみ|ヨミ|読み|カナ)";
+const READING_LABEL = new RegExp(`^${READING_WORD}(?:[ \\t\\u3000]*[:：][ \\t\\u3000]*|[ \\t\\u3000]+)(.+)$`, "u");
+const READING_WORD_ALONE = new RegExp(`^${READING_WORD}[ \\t\\u3000]*[:：]?$`, "u");
+const KANA_RUN = /^[\p{Script=Hiragana}\p{Script=Katakana}ー・]+$/u;
+
+/** The kana reading a line holds, or null: kana only, one to four parts, two to twenty letters, never the label word alone. */
+function kanaReading(value: string): string | null {
+  const parts = value.trim().split(/[ \t\u3000]+/).filter(Boolean);
+  if (parts.length === 0 || parts.length > 4 || !parts.every((p) => KANA_RUN.test(p))) return null;
+  if (READING_WORD_ALONE.test(value.trim())) return null;
+  const n = parts.join("").replace(/[ー・]/g, "").length;
+  return n >= 2 && n <= 20 ? parts.join(" ") : null;
+}
+
+/** A labelled reading line ("ふりがな やまだ はなこ"): its reading, else null. */
+const labelledReading = (line: string) => {
+  const m = line.match(READING_LABEL);
+  return m ? kanaReading(m[1]) : null;
+};
+
+/**
+ * The readings beside a labelled name at lines[i]: a labelled reading on the
+ * line above or below, or a bare kana line directly above with as many parts
+ * as the name has.
+ */
+function readingsBeside(lines: string[], i: number, name: string): string[] {
+  const out: string[] = [];
+  const nameParts = name.trim().split(/[ \t\u3000]+/).length;
+  for (const j of [i - 1, i + 1]) {
+    const line = lines[j]?.trim();
+    if (!line) continue;
+    const labelled = labelledReading(line);
+    const bare = !labelled && j === i - 1 ? kanaReading(line) : null;
+    if (bare && nameParts >= 2 && bare.split(" ").length !== nameParts) continue;
+    const reading = labelled ?? bare;
+    if (reading) out.push(reading);
+  }
+  return out;
+}
 
 /**
  * The candidate's name from the header block (every line of it, S14X-072), or
@@ -214,16 +258,29 @@ const labelOf = (l: string) => l.match(/^(?:(?:full\s+)?name\s*[:\-–：]|(?:�
 function findName(text: string, hint?: string): FoundName | null {
   const all = text.split("\n");
   const head = all.slice(0, headerLineCount(text)).filter((l) => l.trim()).length;
-  const lines = all.map((l) => l.trim()).filter((l) => l.length > 0).slice(0, Math.max(6, head));
+  const nonEmpty = all.map((l) => l.trim()).filter((l) => l.length > 0);
+  const lines = nonEmpty.slice(0, Math.max(6, head));
+  const withReadings = (found: FoundName, at: number): FoundName => {
+    const readings = readingsBeside(nonEmpty, at, found.name);
+    return readings.length ? { ...found, readings } : found;
+  };
   for (let i = 0; i < lines.length; i++) {
-    const found = readLine(labelOf(lines[i]) ?? lines[i], i);
-    if (found) return found;
+    // A reading, or its label alone, is never the name itself: the labelled name beside it is.
+    if (labelledReading(lines[i]) || READING_WORD_ALONE.test(lines[i])) continue;
+    const labelled = labelOf(lines[i]);
+    const found = readLine(labelled ?? lines[i], i);
+    if (!found) continue;
+    if (labelled) return withReadings(found, i);
+    // A short bare kana line directly above a labelled name is that name's reading.
+    const next = kanaReading(lines[i]) ? labelOf(nonEmpty[i + 1] ?? "") : undefined;
+    const named = next ? readLine(next, i + 1) : null;
+    return named ? withReadings(named, i + 1) : found;
   }
-  for (const line of text.split("\n")) {
-    const labelled = labelOf(line.trim());
+  for (let i = 0; i < nonEmpty.length; i++) {
+    const labelled = labelOf(nonEmpty[i]);
     if (labelled) {
       const found = readLine(labelled, 0);
-      if (found) return found;
+      if (found) return withReadings(found, i);
     }
   }
   // "Senior Software Engineer | Jane Doe": read only when no line led with a name.
@@ -425,6 +482,28 @@ function headerLineCount(text: string): number {
 // Văn An" is masked through the full name instead).
 const FUNCTION_WORDS = new Set("an as at be by do go he if in is it me my no of on or so to up us we".split(" "));
 
+/**
+ * A kana reading of the name ("やまだ はなこ"), as written or run together,
+ * and each part of two letters or more on its own (S14X-105). Kana run on
+ * inside a Japanese sentence, so a part is masked only where no letter of its
+ * own script (or a Latin one) touches it: "ハナコとして" loses the name, and
+ * "マサチューセッツ" never loses "サチ".
+ */
+function maskReading(text: string, reading: string): { text: string; count: number } {
+  const edge = (p: string) => {
+    const own = /^[\p{Script=Katakana}ー・]+$/u.test(p) ? "\\p{Script=Katakana}ー" : /^[\p{Script=Hiragana}ー・]+$/u.test(p) ? "\\p{Script=Hiragana}ー" : "\\p{L}";
+    return { B: `(?<![${own}\\p{Script=Latin}\\p{M}])`, E: `(?![${own}\\p{Script=Latin}\\p{M}])` };
+  };
+  const parts = reading.split(" ");
+  const whole = parts.map(escapeRe).join("[ \\t\\u3000]*");
+  const forms: Array<[string, { B: string; E: string }]> = [[whole, { B: "(?<![\\p{L}\\p{M}])", E: "(?![\\p{L}\\p{M}])" }]];
+  for (const p of parts) if (p.replace(/[ー・]/g, "").length >= 2) forms.push([escapeRe(p), edge(p)]);
+  let count = 0;
+  let out = text;
+  for (const [form, { B, E }] of forms) out = out.replace(new RegExp(`${B}${form}${E}`, "gu"), () => { count++; return "[CANDIDATE]"; });
+  return { text: out, count };
+}
+
 /** A nickname from the header ("Liz"), masked as a name token is. */
 function maskAlias(text: string, alias: string): { text: string; count: number } {
   let count = 0;
@@ -436,11 +515,10 @@ function maskName(text: string, name: string): { text: string; count: number } {
   let count = 0;
   let out = text;
   if (CJK_NAME.test(name)) {
-    const compact = name.replace(/\s+/g, "");
-    for (const variant of new Set([name, compact])) {
-      out = out.split(variant).join("\u0000");
-    }
-    out = out.replace(/\u0000/g, () => { count++; return "[CANDIDATE]"; });
+    // Inside any run of characters, its parts run together or apart by any
+    // space, the ideographic one (U+3000) too: 山田 and 花子 apart (S14X-105).
+    const parts = name.split(/\s+/).filter(Boolean).map(escapeRe);
+    out = out.replace(new RegExp(parts.join("[ \\t\\u3000]*"), "gu"), () => { count++; return "[CANDIDATE]"; });
     return { text: out, count };
   }
   const B = "(?<![\\p{L}\\p{M}])", E = "(?![\\p{L}\\p{M}])";
@@ -638,6 +716,14 @@ const NEUTRAL_ROLE: Record<string, string> = {
   stewardess: "flight attendant", stewardesses: "flight attendants", headmistress: "head teacher", headmaster: "head teacher",
   alumna: "alum", alumnae: "alums", alumnus: "alum",
 };
+// A team, a league, a club, a squad, a choir or a crew named by its members' sex (S14X-106).
+const TEAM_WORD = "[\\p{L}\\p{N}][\\p{L}\\p{N}'’&.-]*";
+const TEAM_SPORT = "basketball|football|soccer|rugby|hockey|volleyball|softball|baseball|lacrosse|tennis|golf|swim|swimming|diving|track|cross[- ]country|athletics|rowing|cricket|netball|polo|handball|fencing|gymnastics|wrestling|ultimate|squash|badminton|sailing|cycling|ski|skiing|climbing|boxing|judo|karate|taekwondo|debate|chess|varsity|intramural|national";
+const GENDERED_TEAM = new RegExp(
+  "(?<![\\p{L}])(?:wom[ae]n['’]s|wom[ae]ns|men['’]s|mens|lad(?:y|ie)s['’]|girls['’]|boys['’])(?![\\p{L}])" +
+  `(?=[ \\t]+(?:(?:${TEAM_WORD}[ \\t]+){0,3}?(?:league|club|squad|choir|chorus|crew)|(?:${TEAM_WORD}[ \\t]+){0,2}?(?:${TEAM_SPORT})(?:[ \\t]+${TEAM_WORD}){0,2}?[ \\t]+teams?)(?![\\p{L}]))`,
+  "giu",
+);
 const keepCase = (src: string, word: string) =>
   src === src.toUpperCase() ? word.toUpperCase() : /^\p{Lu}/u.test(src) ? word[0].toUpperCase() + word.slice(1) : word;
 
@@ -649,7 +735,8 @@ const INLINE_RULES: Rule[] = [
     pattern: /(?<!\d)\d{2}[\s-]?(?:years?|yrs?)[\s-]old(?![\p{L}])(?!\s+(?:company|firm|business|brand|system|systems|codebase|platform|product|building|organi[sz]ation|startup|website|app|application|infrastructure|network|plant|facility|fleet|program|legacy|bank|institution|tradition|code|monolith|software|stack))/giu,
     replacement: "[REDACTED-AGE]",
   },
-  { feature: "explicit_age", pattern: /(?<![\p{L}])(?:i am|i'm|i’m)\s+\d{2}(?=\s*(?:years|yrs|[,.;]|$))/giu, replacement: "[REDACTED-AGE]" },
+  // "I am 66 and semi-retired", "I'm 34, ...", "I am 52 years ...": a word may follow the age (S14X-106), never a figure ("I am 24/7", "I'm 10 for 10").
+  { feature: "explicit_age", pattern: /(?<![\p{L}])(?:i am|i'm|i’m)[ \t]+\d{2}(?![\p{N}%])(?![.,]\d)(?=[ \t]+(?:and|years?|yrs?|y\.?o\.?|now)(?![\p{L}])|[ \t]*(?:[,.;!)]|\n|$))/giu, replacement: "[REDACTED-AGE]" },
   // "54 Jahre alt", "âgée de 54 ans", "54 años de edad", "54 jaar oud", "54岁", "満54歳" (S14X-022)
   { feature: "explicit_age", pattern: /(?<![\p{N}])\d{2}[ \t]+(?:jahre[ \t]+alt|jaar[ \t]+oud|años[ \t]+de[ \t]+edad|anos[ \t]+de[ \t]+idade)(?![\p{L}])|(?<![\p{L}])âgée?[ \t]+de[ \t]+\d{2}[ \t]+ans(?![\p{L}])|[満满]?(?<![\p{N}])\d{1,2}[ \t]?周?[歳岁歲]/giu, replacement: "[REDACTED-AGE]" },
   // "Over-50 professional", "60 years young", "in my fifties" (S14X-106)
@@ -756,6 +843,10 @@ const INLINE_RULES: Rule[] = [
   },
   { feature: "gendered_terms", pattern: /(?<![\p{L}])(?:he|she|they|ze|xe)\s*\/\s*(?:him|her|them|hir|zir|xem)(?:\s*\/\s*(?:his|hers|theirs|hirs|zirs|xyrs))?(?![\p{L}])|(?<![\p{L}])pronouns\s*[:\-]\s*[\p{L}/]+/giu, replacement: "[REDACTED-GENDER]" },
   { feature: "gendered_terms", pattern: /(?<![\p{L}])(?:eagle[ \t]+scouts?|boy[ \t]+scouts?(?:[ \t]+of[ \t]+america)?|girl[ \t]+scouts?(?:[ \t]+of[ \t]+the[ \t]+usa)?|girl[ \t]+guides?)(?![\p{L}])/giu, replacement: "[REDACTED-GENDER]" },
+  // A team named by its players' sex: "Captain, Women's Basketball Team", "the men's rowing crew" (S14X-106).
+  // Only the possessive goes, so the sport and the team stay as evidence. A "team" needs a sport or
+  // a school word before it, so a work team ("the women's apparel team", "men's footwear team") stays.
+  { feature: "gendered_terms", pattern: GENDERED_TEAM, replacement: "[REDACTED-GENDER]" },
   {
     feature: "gendered_terms",
     pattern: new RegExp(`(?<![\\p{L}])(?:${Object.keys(NEUTRAL_ROLE).sort((a, b) => b.length - a.length).join("|")})(?![\\p{L}])`, "giu"),
@@ -894,6 +985,11 @@ export function redactForScoring(rawText: string, config: RedactionConfig = {}):
       const nick = CJK_NAME.test(alias) ? maskName(text, alias) : maskAlias(text, alias);
       bump("candidate_name", nick.count);
       text = nick.text;
+    }
+    for (const reading of found.readings ?? []) {
+      const kana = maskReading(text, reading);
+      bump("candidate_name", kana.count);
+      text = kana.text;
     }
   }
 
