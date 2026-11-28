@@ -20,9 +20,29 @@
 # The developer tool at /dev/checkout-test is NOT disallowed: a crawler that
 # may not fetch it can never read its noindex (the app's, and the small page
 # the bake writes there), and a linked URL could still be indexed address-only.
+# Every route under /admin/ is the owner's (today /admin/claims, the claims
+# review): no page links one, and each served the homepage copy, indexable, to
+# a reader that runs no JavaScript (SEO audit 2026-11-18, CRAWL-4), so every
+# group disallows the folder. It is the /admin/ entry of PRIVATE_PREFIXES in
+# src/test/sitemap-prerender-parity.test.ts.
+# No group opens with a line that allows the whole site. Allowing is the
+# default, so the line added nothing, and a reader that obeys the FIRST rule
+# that matches (Python's urllib.robotparser, and small crawlers built on it)
+# stopped there and read every private route below it as allowed. Google,
+# Bing and RFC 9309 take the longest match, which these groups satisfy too;
+# the guard parses this file both ways (SEO audit 2026-11-18, CRAWL-6).
+
+# CODE OF CONDUCT FOR AI (owner's rule, 2026-11-27): our job listings may be
+# shown in search results and in AI answers, but may NOT be used to train AI
+# models. Every group carries Cloudflare's Content-Signal line saying so, and
+# the crawlers that exist only to collect training data (GPTBot, ClaudeBot,
+# anthropic-ai, CCBot, Applebot-Extended) may read nothing. The search and
+# answer agents (OAI-SearchBot, ChatGPT-User, PerplexityBot, Googlebot, Bingbot)
+# stay welcome. Agents that want to search the jobs should use the AI connector
+# described at /agents and in /llms.txt, not load the pages.
 
 User-agent: Googlebot
-Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Disallow: /auth
 Disallow: /account
 Disallow: /success
@@ -37,9 +57,10 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /email/unsubscribe
+Disallow: /admin/
 
 User-agent: Bingbot
-Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Disallow: /auth
 Disallow: /account
 Disallow: /success
@@ -54,6 +75,7 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /email/unsubscribe
+Disallow: /admin/
 
 # AI / answer engines — explicitly welcome. Our pages are prerendered static
 # HTML with cited sources; being read and cited by these is the point. The
@@ -62,221 +84,7 @@ Disallow: /email/unsubscribe
 # See also: /llms.txt (overview) and /llms-full.txt (full guide text).
 
 User-agent: GPTBot
-Allow: /
-Disallow: /auth
-Disallow: /account
-Disallow: /success
-Disallow: /product-success
-Disallow: /payment-failed
-Disallow: /analytics
-Disallow: /errors
-Disallow: /health-check
-Disallow: /scan-metrics
-Disallow: /agents/pass
-Disallow: /oauth/consent
-Disallow: /market-pulse/confirm
-Disallow: /fix-plan/confirm
-Disallow: /email/unsubscribe
-
-User-agent: OAI-SearchBot
-Allow: /
-Disallow: /auth
-Disallow: /account
-Disallow: /success
-Disallow: /product-success
-Disallow: /payment-failed
-Disallow: /analytics
-Disallow: /errors
-Disallow: /health-check
-Disallow: /scan-metrics
-Disallow: /agents/pass
-Disallow: /oauth/consent
-Disallow: /market-pulse/confirm
-Disallow: /fix-plan/confirm
-Disallow: /email/unsubscribe
-
-User-agent: ChatGPT-User
-Allow: /
-Disallow: /auth
-Disallow: /account
-Disallow: /success
-Disallow: /product-success
-Disallow: /payment-failed
-Disallow: /analytics
-Disallow: /errors
-Disallow: /health-check
-Disallow: /scan-metrics
-Disallow: /agents/pass
-Disallow: /oauth/consent
-Disallow: /market-pulse/confirm
-Disallow: /fix-plan/confirm
-Disallow: /email/unsubscribe
-
-User-agent: ClaudeBot
-Allow: /
-Disallow: /auth
-Disallow: /account
-Disallow: /success
-Disallow: /product-success
-Disallow: /payment-failed
-Disallow: /analytics
-Disallow: /errors
-Disallow: /health-check
-Disallow: /scan-metrics
-Disallow: /agents/pass
-Disallow: /oauth/consent
-Disallow: /market-pulse/confirm
-Disallow: /fix-plan/confirm
-Disallow: /email/unsubscribe
-
-User-agent: Claude-Web
-Allow: /
-Disallow: /auth
-Disallow: /account
-Disallow: /success
-Disallow: /product-success
-Disallow: /payment-failed
-Disallow: /analytics
-Disallow: /errors
-Disallow: /health-check
-Disallow: /scan-metrics
-Disallow: /agents/pass
-Disallow: /oauth/consent
-Disallow: /market-pulse/confirm
-Disallow: /fix-plan/confirm
-Disallow: /email/unsubscribe
-
-User-agent: anthropic-ai
-Allow: /
-Disallow: /auth
-Disallow: /account
-Disallow: /success
-Disallow: /product-success
-Disallow: /payment-failed
-Disallow: /analytics
-Disallow: /errors
-Disallow: /health-check
-Disallow: /scan-metrics
-Disallow: /agents/pass
-Disallow: /oauth/consent
-Disallow: /market-pulse/confirm
-Disallow: /fix-plan/confirm
-Disallow: /email/unsubscribe
-
-User-agent: PerplexityBot
-Allow: /
-Disallow: /auth
-Disallow: /account
-Disallow: /success
-Disallow: /product-success
-Disallow: /payment-failed
-Disallow: /analytics
-Disallow: /errors
-Disallow: /health-check
-Disallow: /scan-metrics
-Disallow: /agents/pass
-Disallow: /oauth/consent
-Disallow: /market-pulse/confirm
-Disallow: /fix-plan/confirm
-Disallow: /email/unsubscribe
-
-User-agent: Google-Extended
-Allow: /
-Disallow: /auth
-Disallow: /account
-Disallow: /success
-Disallow: /product-success
-Disallow: /payment-failed
-Disallow: /analytics
-Disallow: /errors
-Disallow: /health-check
-Disallow: /scan-metrics
-Disallow: /agents/pass
-Disallow: /oauth/consent
-Disallow: /market-pulse/confirm
-Disallow: /fix-plan/confirm
-Disallow: /email/unsubscribe
-
-User-agent: Applebot-Extended
-Allow: /
-Disallow: /auth
-Disallow: /account
-Disallow: /success
-Disallow: /product-success
-Disallow: /payment-failed
-Disallow: /analytics
-Disallow: /errors
-Disallow: /health-check
-Disallow: /scan-metrics
-Disallow: /agents/pass
-Disallow: /oauth/consent
-Disallow: /market-pulse/confirm
-Disallow: /fix-plan/confirm
-Disallow: /email/unsubscribe
-
-User-agent: CCBot
-Allow: /
-Disallow: /auth
-Disallow: /account
-Disallow: /success
-Disallow: /product-success
-Disallow: /payment-failed
-Disallow: /analytics
-Disallow: /errors
-Disallow: /health-check
-Disallow: /scan-metrics
-Disallow: /agents/pass
-Disallow: /oauth/consent
-Disallow: /market-pulse/confirm
-Disallow: /fix-plan/confirm
-Disallow: /email/unsubscribe
-
-# Social preview fetchers
-
-User-agent: Twitterbot
-Allow: /
-Disallow: /auth
-Disallow: /account
-Disallow: /success
-Disallow: /product-success
-Disallow: /payment-failed
-Disallow: /analytics
-Disallow: /errors
-Disallow: /health-check
-Disallow: /scan-metrics
-Disallow: /agents/pass
-Disallow: /oauth/consent
-Disallow: /market-pulse/confirm
-Disallow: /fix-plan/confirm
-Disallow: /email/unsubscribe
-
-User-agent: facebookexternalhit
-Allow: /
-Disallow: /auth
-Disallow: /account
-Disallow: /success
-Disallow: /product-success
-Disallow: /payment-failed
-Disallow: /analytics
-Disallow: /errors
-Disallow: /health-check
-Disallow: /scan-metrics
-Disallow: /agents/pass
-Disallow: /oauth/consent
-Disallow: /market-pulse/confirm
-Disallow: /fix-plan/confirm
-Disallow: /email/unsubscribe
-
-# Meta's AI training crawler. On 2026-10-03 it rendered /jobs as an app from
-# 57.141.0.0/16 and read the job board about 2,400 times an hour, about 85% of
-# all board traffic, while sending no visitors. The board has refused its
-# network since job-board .87; this stops it loading the pages as well. Meta
-# documents that this agent obeys robots.txt. Link previews on Facebook,
-# Instagram and WhatsApp come from facebookexternalhit, above, and are
-# unaffected. The private routes are listed again because every block must
-# name them (src/test/the-board-hands-a-job-and-a-search-to-the-agent.test.tsx).
-
-User-agent: meta-externalagent
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Disallow: /
 Disallow: /auth
 Disallow: /account
@@ -292,9 +100,10 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /email/unsubscribe
+Disallow: /admin/
 
-User-agent: *
-Allow: /
+User-agent: OAI-SearchBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Disallow: /auth
 Disallow: /account
 Disallow: /success
@@ -309,6 +118,239 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /email/unsubscribe
+Disallow: /admin/
+
+User-agent: ChatGPT-User
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /auth
+Disallow: /account
+Disallow: /success
+Disallow: /product-success
+Disallow: /payment-failed
+Disallow: /analytics
+Disallow: /errors
+Disallow: /health-check
+Disallow: /scan-metrics
+Disallow: /agents/pass
+Disallow: /oauth/consent
+Disallow: /market-pulse/confirm
+Disallow: /fix-plan/confirm
+Disallow: /email/unsubscribe
+Disallow: /admin/
+
+User-agent: ClaudeBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /
+Disallow: /auth
+Disallow: /account
+Disallow: /success
+Disallow: /product-success
+Disallow: /payment-failed
+Disallow: /analytics
+Disallow: /errors
+Disallow: /health-check
+Disallow: /scan-metrics
+Disallow: /agents/pass
+Disallow: /oauth/consent
+Disallow: /market-pulse/confirm
+Disallow: /fix-plan/confirm
+Disallow: /email/unsubscribe
+Disallow: /admin/
+
+User-agent: Claude-Web
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /auth
+Disallow: /account
+Disallow: /success
+Disallow: /product-success
+Disallow: /payment-failed
+Disallow: /analytics
+Disallow: /errors
+Disallow: /health-check
+Disallow: /scan-metrics
+Disallow: /agents/pass
+Disallow: /oauth/consent
+Disallow: /market-pulse/confirm
+Disallow: /fix-plan/confirm
+Disallow: /email/unsubscribe
+Disallow: /admin/
+
+User-agent: anthropic-ai
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /
+Disallow: /auth
+Disallow: /account
+Disallow: /success
+Disallow: /product-success
+Disallow: /payment-failed
+Disallow: /analytics
+Disallow: /errors
+Disallow: /health-check
+Disallow: /scan-metrics
+Disallow: /agents/pass
+Disallow: /oauth/consent
+Disallow: /market-pulse/confirm
+Disallow: /fix-plan/confirm
+Disallow: /email/unsubscribe
+Disallow: /admin/
+
+User-agent: PerplexityBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /auth
+Disallow: /account
+Disallow: /success
+Disallow: /product-success
+Disallow: /payment-failed
+Disallow: /analytics
+Disallow: /errors
+Disallow: /health-check
+Disallow: /scan-metrics
+Disallow: /agents/pass
+Disallow: /oauth/consent
+Disallow: /market-pulse/confirm
+Disallow: /fix-plan/confirm
+Disallow: /email/unsubscribe
+Disallow: /admin/
+
+User-agent: Google-Extended
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /auth
+Disallow: /account
+Disallow: /success
+Disallow: /product-success
+Disallow: /payment-failed
+Disallow: /analytics
+Disallow: /errors
+Disallow: /health-check
+Disallow: /scan-metrics
+Disallow: /agents/pass
+Disallow: /oauth/consent
+Disallow: /market-pulse/confirm
+Disallow: /fix-plan/confirm
+Disallow: /email/unsubscribe
+Disallow: /admin/
+
+User-agent: Applebot-Extended
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /
+Disallow: /auth
+Disallow: /account
+Disallow: /success
+Disallow: /product-success
+Disallow: /payment-failed
+Disallow: /analytics
+Disallow: /errors
+Disallow: /health-check
+Disallow: /scan-metrics
+Disallow: /agents/pass
+Disallow: /oauth/consent
+Disallow: /market-pulse/confirm
+Disallow: /fix-plan/confirm
+Disallow: /email/unsubscribe
+Disallow: /admin/
+
+User-agent: CCBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /
+Disallow: /auth
+Disallow: /account
+Disallow: /success
+Disallow: /product-success
+Disallow: /payment-failed
+Disallow: /analytics
+Disallow: /errors
+Disallow: /health-check
+Disallow: /scan-metrics
+Disallow: /agents/pass
+Disallow: /oauth/consent
+Disallow: /market-pulse/confirm
+Disallow: /fix-plan/confirm
+Disallow: /email/unsubscribe
+Disallow: /admin/
+
+# Social preview fetchers
+
+User-agent: Twitterbot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /auth
+Disallow: /account
+Disallow: /success
+Disallow: /product-success
+Disallow: /payment-failed
+Disallow: /analytics
+Disallow: /errors
+Disallow: /health-check
+Disallow: /scan-metrics
+Disallow: /agents/pass
+Disallow: /oauth/consent
+Disallow: /market-pulse/confirm
+Disallow: /fix-plan/confirm
+Disallow: /email/unsubscribe
+Disallow: /admin/
+
+User-agent: facebookexternalhit
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /auth
+Disallow: /account
+Disallow: /success
+Disallow: /product-success
+Disallow: /payment-failed
+Disallow: /analytics
+Disallow: /errors
+Disallow: /health-check
+Disallow: /scan-metrics
+Disallow: /agents/pass
+Disallow: /oauth/consent
+Disallow: /market-pulse/confirm
+Disallow: /fix-plan/confirm
+Disallow: /email/unsubscribe
+Disallow: /admin/
+
+# Meta's AI training crawler. On 2026-10-03 it rendered /jobs as an app from
+# 57.141.0.0/16 and read the job board about 2,400 times an hour, about 85% of
+# all board traffic, while sending no visitors. The board has refused its
+# network since job-board .87; this stops it loading the pages as well. Meta
+# documents that this agent obeys robots.txt. Link previews on Facebook,
+# Instagram and WhatsApp come from facebookexternalhit, above, and are
+# unaffected. The private routes are listed again because every block must
+# name them (src/test/the-board-hands-a-job-and-a-search-to-the-agent.test.tsx).
+
+User-agent: meta-externalagent
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /
+Disallow: /auth
+Disallow: /account
+Disallow: /success
+Disallow: /product-success
+Disallow: /payment-failed
+Disallow: /analytics
+Disallow: /errors
+Disallow: /health-check
+Disallow: /scan-metrics
+Disallow: /agents/pass
+Disallow: /oauth/consent
+Disallow: /market-pulse/confirm
+Disallow: /fix-plan/confirm
+Disallow: /email/unsubscribe
+Disallow: /admin/
+
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /auth
+Disallow: /account
+Disallow: /success
+Disallow: /product-success
+Disallow: /payment-failed
+Disallow: /analytics
+Disallow: /errors
+Disallow: /health-check
+Disallow: /scan-metrics
+Disallow: /agents/pass
+Disallow: /oauth/consent
+Disallow: /market-pulse/confirm
+Disallow: /fix-plan/confirm
+Disallow: /email/unsubscribe
+Disallow: /admin/
 
 Sitemap: https://resumebooster.work/sitemap.xml
 
