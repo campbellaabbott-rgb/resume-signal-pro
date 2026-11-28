@@ -39,7 +39,8 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null, session: null }) }));
 
-import HiringTrends, { fieldWeeks } from "../pages/HiringTrends";
+import HiringTrends from "../pages/HiringTrends";
+import { fieldWeeks } from "../lib/field-weeks";
 
 vi.setConfig({ hookTimeout: 180_000, testTimeout: 60_000 });
 

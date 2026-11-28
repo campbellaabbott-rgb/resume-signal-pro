@@ -24,6 +24,14 @@
 #   C2  S10-036   the same curve asked for 24 boards, what the board sends,
 #                 answers 200 with 24 rows.
 #   L1  S10-122   a get_employer_layoff_filings row carries lf_is_temporary.
+#   B1  DS-1.29   the served /hiring-trends bake labels its field table by
+#                 the rule the browser page uses (src/lib/field-weeks.ts): a
+#                 table marked with one edge names the two dated weeks in its
+#                 heading and both columns and never the last seven days; a
+#                 table marked with none prints no change column. A table
+#                 with no mark was baked before this lane: INFO until the
+#                 trending migration applies, then a FAIL, because from then
+#                 on the old bake's heading is false of the rows it reads.
 #   I1            what only the suite or a browser can see (INFO only).
 #
 # NOT PROVABLE FROM OUTSIDE, so proved in the suite: that the two weeks do
@@ -39,7 +47,8 @@
 # READ-ONLY. Four GETs of anon read RPCs: the trending fields, the company
 # curve for 61 and for 24 boards that exist nowhere (no board is read when
 # the cap refuses; an unknown board's row reads nothing), and the layoff
-# reader for one board that exists nowhere. Nothing is written.
+# reader for one board that exists nowhere; and one GET of the served
+# /hiring-trends page, as a crawler reads it. Nothing is written.
 echo "== 99zzzzzzz-fix1119-data-pages. bug-fix build 2026-11-21, data-pages: the trending weeks end three days back, the company curve takes at most 60 boards a call, a temporary layoff reads as temporary =="
 
 rm -f /tmp/vd_fdp_*
@@ -52,6 +61,7 @@ vdfdp_rpc get_trending_categories "p_watch_days=14" /tmp/vd_fdp_trend
 vdfdp_rpc get_company_fill_curve "p_tokens=$(vdfdp_tokens 61)" /tmp/vd_fdp_curve61
 vdfdp_rpc get_company_fill_curve "p_tokens=$(vdfdp_tokens 24)" /tmp/vd_fdp_curve24
 vdfdp_rpc get_employer_layoff_filings "p_tokens=%7Bvd-fdp-no-such-board%7D" /tmp/vd_fdp_layoff
+curl -s -m 30 -A "$UA" -w '\n%{http_code}' "$SITE/hiring-trends" -o /tmp/vd_fdp_bake.body > /tmp/vd_fdp_bake.code 2>/dev/null
 
 VDFDP_P=/tmp/vd_fdp_ VDFDP_DRIZZLE="$VDFDP_DRIZZLE" VDFDP_MIGDIR="$VDFDP_MIGDIR" node -e '
 const fs = require("fs");
@@ -138,6 +148,48 @@ const staged = (k, good, m, why) => say(good ? "PASS" : applied[k] ? "FAIL" : "I
     const v = row.lf_is_temporary;
     if (has && !(v === null || v === true || v === false)) say("FAIL", "L1 S10-122 lf_is_temporary is " + head(v) + ", not TRUE, FALSE or NULL");
     else staged("layoff", has, "L1 S10-122 get_employer_layoff_filings " + (has ? "returns lf_is_temporary beside lf_workforce (" + Object.keys(row).length + " columns): a temporary notice can be printed as temporary" : "returns no lf_is_temporary: every closure notice still prints as a site closure"));
+  }
+}
+
+// ---- B1 DS-1.29: the baked field table names the weeks its rows count ----
+{
+  const s = txt("bake.body");
+  const code = Number(txt("bake.code").trim().split("\n").pop()) || 0;
+  const strip = (h) => String(h).replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, "\"").replace(/\s+/g, " ").trim();
+  const at = s.search(/<h2[^>]*>Which fields are hiring/);
+  if (code !== 200) say("FAIL", "B1 DS-1.29 /hiring-trends answered HTTP " + code + " " + head(s));
+  else if (at < 0) say("INFO", "B1 DS-1.29 the served /hiring-trends bakes no field table (its build read no field rows), so there is no label to read");
+  else {
+    const start = s.lastIndexOf("<section", at);
+    const end = s.indexOf("</section>", at);
+    const sec = s.slice(start, end < 0 ? undefined : end);
+    const tag = (/^<section[^>]*>/.exec(sec) || [""])[0];
+    const mark = /\sdata-field-weeks="([^"]*)"/.exec(tag);
+    const h2 = strip((/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(sec) || [])[1] || "");
+    const heads = [...sec.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((x) => strip(x[1]));
+    const cells = [...sec.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((x) => strip(x[1]));
+    const rolling = /last 7 days|7 days before/i.test(strip(sec));
+    if (!mark) staged("trend", false, "B1 DS-1.29 the served /hiring-trends field table carries no data-field-weeks, so it was baked before this lane: it prints " + JSON.stringify(h2) + " under the columns " + JSON.stringify(heads.join(" | ")), "the trending weeks still end now, so its heading is still true; " + FILES.trend + " has not applied yet");
+    else if (mark[1] === "") {
+      if (heads.length === 2 && !cells.some((c) => /%$/.test(c))) say("PASS", "B1 DS-1.29 the served /hiring-trends field table was baked from rows that name no settled edge and prints no change column (" + JSON.stringify(heads.join(" | ")) + "); the next build after the hourly cache carries window_end dates it");
+      else say("FAIL", "B1 DS-1.29 the served /hiring-trends field table names no settled weeks but prints a comparison: " + JSON.stringify(heads.join(" | ")));
+    } else {
+      const e = Date.parse(mark[1]);
+      const DAY = 86400000;
+      const day = (ms) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+      const now = new Date();
+      const settledEdge = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 3);
+      if (!Number.isFinite(e)) say("FAIL", "B1 DS-1.29 the served /hiring-trends data-field-weeks does not parse: " + head(mark[1]));
+      else {
+        const last = day(e - 7 * DAY) + " – " + day(e - DAY);
+        const prior = day(e - 14 * DAY) + " – " + day(e - 8 * DAY);
+        const want = ["Field", "New postings, " + last, "vs " + prior];
+        const ok = h2.includes(last + " vs " + prior) && JSON.stringify(heads) === JSON.stringify(want) && !rolling;
+        if (e > settledEdge) say("FAIL", "B1 DS-1.29 the served /hiring-trends field table ends its weeks at " + mark[1] + ", later than the start of today (UTC) less three days");
+        else if (ok) say("PASS", "B1 DS-1.29 the served /hiring-trends field table names the weeks its rows count, " + last + " vs " + prior + " (UTC, edge " + mark[1] + "), in its heading and both columns, and never the last seven days");
+        else say("FAIL", "B1 DS-1.29 the served /hiring-trends field table is marked with the edge " + mark[1] + " (" + last + " vs " + prior + ") but prints " + JSON.stringify(h2) + " under the columns " + JSON.stringify(heads.join(" | ")));
+      }
+    }
   }
 }
 

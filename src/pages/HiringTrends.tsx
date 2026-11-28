@@ -25,6 +25,8 @@ import { isBoardCategory } from "@/lib/job-board-categories";
 import { WeeklyBars } from "@/components/DataViz";
 import { HowWeMeasure } from "@/components/HowWeMeasure";
 import { closureVerdict, heldClosureSentence, remoteShareOf, weekInsideFence, type ClosureRecord } from "@/lib/hiring-trends-trust";
+// The two weeks the field table compares (DS-1.29), one rule shared with the bake.
+import { fieldWeeks } from "@/lib/field-weeks";
 
 interface WeekRow {
   week_start: string;
@@ -44,36 +46,9 @@ interface CatTrend {
   last7: number;
   prior7: number;
   /** Where both windows end (20261121150000): the start of the UTC day three
-   *  days back, the same on every row. Absent on a row written before it. */
+   *  days back, the same on every row. Absent on a row written before it.
+   *  fieldWeeks (src/lib/field-weeks.ts) reads it. */
   window_end?: string | null;
-}
-
-const DAY_MS = 86_400_000;
-const utcDay = (ms: number) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-
-/**
- * THE TWO WEEKS THE FIELD TABLE COMPARES, OR NULL (DS-1.29).
- *
- * The field rows used to end both windows at the moment they were computed,
- * so the later week was still being admitted while the earlier one was
- * finished, and the change read lower at 02:05Z than at 15:30Z of the same
- * day. The rows now end both at a settled edge and say where (window_end).
- * The table prints its change only when every row names the same edge; a row
- * from before (no window_end) or a set that disagrees is the old, unsettled
- * comparison, and its change is withheld. The labels are UTC calendar days:
- * the later week runs from seven days before the edge to the day before it.
- */
-export function fieldWeeks(cats: readonly CatTrend[]): { last: string; prior: string; edge: string } | null {
-  if (cats.length === 0) return null;
-  const edges = new Set(cats.map((c) => (typeof c.window_end === "string" ? Date.parse(c.window_end) : NaN)));
-  if (edges.size !== 1) return null;
-  const e = [...edges][0];
-  if (!Number.isFinite(e)) return null;
-  return {
-    last: `${utcDay(e - 7 * DAY_MS)} – ${utcDay(e - DAY_MS)}`,
-    prior: `${utcDay(e - 14 * DAY_MS)} – ${utcDay(e - 8 * DAY_MS)}`,
-    edge: new Date(e).toISOString(),
-  };
 }
 
 const rpc = (fn: string, args?: Record<string, unknown>) =>

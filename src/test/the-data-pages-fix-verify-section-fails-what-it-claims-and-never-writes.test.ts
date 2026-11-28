@@ -11,20 +11,27 @@
  *   - before the migrations apply (main's answers, no stub) it prints INFO
  *     for every claim the migrations make true, and the one claim already
  *     true on main (24 boards answer) PASSes;
- *   - a good deploy PASSes all four claims and prints no FAIL;
+ *   - a good deploy PASSes all five claims and prints no FAIL;
  *   - once a migration applied, a trending row with no window_end, a
  *     window_end later than three days back, rows that disagree, a curve that
  *     answers 61 boards, a curve that refuses 24, and a layoff row with no
  *     temporary flag each print a FAIL;
+ *   - the served /hiring-trends bake (B1, DS-1.29): a field table baked
+ *     before this lane is INFO until the trending migration applies and a
+ *     FAIL after; one marked with an edge PASSes only when its heading and
+ *     both columns name the two weeks that edge closes, and one marked with
+ *     none only when it prints no change column. The pages it is shown are
+ *     the shipped builder's own output, sliced out of the bake;
  *   - a stub that holds the file's SQL under another name counts as applied;
- *   - every call is a GET of a read RPC, and the publishable key is never
- *     printed.
+ *   - every call is a GET of a read RPC or of the served page, and the
+ *     publishable key is never printed.
  */
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { fieldWeeks } from "../lib/field-weeks";
 
 vi.setConfig({ testTimeout: 180_000 });
 
@@ -99,8 +106,22 @@ const curveRows = (n: number) => JSON.stringify(Array.from({ length: n }, (_, i)
 const REFUSED = JSON.stringify({ code: "22023", details: null, hint: "Ask in batches of 60 or fewer; the board asks 12, then 24 at a time.", message: "get_company_fill_curve answers at most 60 boards a call; this call asked for 61" });
 const layoffRow = (withFlag: boolean) => JSON.stringify([{ lf_company_token: "vd-fdp-no-such-board", lf_source: null, lf_workforce: null, ...(withFlag ? { lf_is_temporary: null } : {}) }]);
 
-function routes(o: { trend?: string; curve61?: Answer; curve24?: Answer; layoff?: string } = {}): Route[] {
+// THE SERVED /hiring-trends PAGE (B1): the shipped builder's own field table,
+// sliced out of the bake, and the table main's bake serves.
+const PRERENDER = readFileSync(resolve(ROOT, "scripts/prerender-seo.mjs"), "utf8");
+const figures = new Function(`${PRERENDER.slice(PRERENDER.indexOf("// >>> DATA-PAGE FIGURE BUILDER START"), PRERENDER.indexOf("// <<< DATA-PAGE FIGURE BUILDER END"))}; return dataPageFigures;`)() as (p: unknown) => { trends: { html: string } };
+const WEEKS = [
+  { week_start: "2026-11-02", new_postings: 280000, closed: 100, closed_flagged: 0, remote_new: 1, entry_new: 1 },
+  { week_start: "2026-11-09", new_postings: 288808, closed: 100, closed_flagged: 0, remote_new: 1, entry_new: 1 },
+  { week_start: "2026-11-16", new_postings: 291000, closed: 100, closed_flagged: 0, remote_new: 1, entry_new: 1 },
+];
+const page = (body: string) => `<!doctype html><html><body><h1>Weekly Hiring Trends</h1>${body}</body></html>`;
+const baked = (rows: string) => page(figures({ stats: { computed_at: new Date().toISOString(), hiring_trends: WEEKS, trending_categories: JSON.parse(rows) }, fieldWeeks }).trends.html);
+const MAIN_BAKE = page(`<section class="mb-8"><h2 class="text-xl font-bold mb-3">Which fields are hiring, last 7 days</h2><table class="w-full text-sm"><thead><tr><th class="text-left py-1 pr-3 font-medium">Field</th><th class="text-left py-1 pr-3 font-medium">New postings</th><th class="text-left py-1 pr-3 font-medium">vs the 7 days before</th></tr></thead><tbody><tr><td class="py-1 pr-3">Engineering &amp; IT</td><td class="py-1 pr-3">40</td><td class="py-1 pr-3">+33%</td></tr></tbody></table><p class="text-xs text-muted-foreground mt-3">basis</p></section>`);
+
+function routes(o: { trend?: string; curve61?: Answer; curve24?: Answer; layoff?: string; bake?: Answer } = {}): Route[] {
   return [
+    { match: "^GET https://site\\.test/hiring-trends$", ...(o.bake ?? { body: MAIN_BAKE }) },
     { match: "^GET .*/rest/v1/rpc/get_trending_categories\\?p_watch_days=14$", body: o.trend ?? fields(null) },
     { match: "^GET .*/rest/v1/rpc/get_company_fill_curve\\?p_tokens=.*vd-fdp-no-such-board-61%7D$", ...(o.curve61 ?? { body: curveRows(61) }) },
     { match: "^GET .*/rest/v1/rpc/get_company_fill_curve\\?p_tokens=.*vd-fdp-no-such-board-24%7D$", ...(o.curve24 ?? { body: curveRows(24) }) },
@@ -108,7 +129,7 @@ function routes(o: { trend?: string; curve61?: Answer; curve24?: Answer; layoff?
   ];
 }
 const ALL_APPLIED = Object.fromEntries(FILES.map((f, i) => [`00${i}_${f}.sql`, "-- stub\n"]));
-const GOOD = () => routes({ trend: fields(utcMidnight(4)), curve61: { status: 400, body: REFUSED }, layoff: layoffRow(true) });
+const GOOD = () => routes({ trend: fields(utcMidnight(4)), curve61: { status: 400, body: REFUSED }, layoff: layoffRow(true), bake: { body: baked(fields(utcMidnight(4))) } });
 const line = (lines: string[], id: string) => lines.filter((l) => new RegExp(`^(PASS|FAIL|INFO)  ${id} `).test(l));
 const verdict = (lines: string[], id: string) => {
   const ls = line(lines, id);
@@ -124,6 +145,7 @@ describe("before the migrations apply (main's answers, no drizzle stub)", () => 
     expect(verdict(r.lines, "C1")).toBe("INFO");
     expect(verdict(r.lines, "C2")).toBe("PASS");
     expect(verdict(r.lines, "L1")).toBe("INFO");
+    expect(verdict(r.lines, "B1")).toBe("INFO");
     expect(r.lines[0]).toMatch(/^INFO  stages: .*trending_fields_compare_two_settled_weeks pending/);
   });
 });
@@ -132,13 +154,14 @@ describe("a good deploy", () => {
   const r = run(GOOD(), ALL_APPLIED);
   it("PASSes every claim and prints no FAIL", () => {
     expect(r.lines.filter((l) => l.startsWith("FAIL")), r.out).toEqual([]);
-    for (const id of ["T1", "C1", "C2", "L1"]) expect(verdict(r.lines, id), id).toBe("PASS");
+    for (const id of ["T1", "C1", "C2", "L1", "B1"]) expect(verdict(r.lines, id), id).toBe("PASS");
     expect(r.lines[0]).toMatch(/trending_fields_compare_two_settled_weeks applied/);
   });
 
-  it("calls only GETs of read RPCs, and never prints the publishable key", () => {
-    expect(r.calls.length).toBe(4);
-    for (const c of r.calls) expect(c).toMatch(/^curl\tGET https:\/\/p\.supabase\.co\/rest\/v1\/rpc\/(get_trending_categories|get_company_fill_curve|get_employer_layoff_filings)\?/);
+  it("calls only GETs of read RPCs and of the served page, and never prints the publishable key", () => {
+    expect(r.calls.length).toBe(5);
+    expect(r.calls.filter((c) => c === "curl\tGET https://site.test/hiring-trends")).toHaveLength(1);
+    for (const c of r.calls.filter((x) => !x.includes("site.test"))) expect(c).toMatch(/^curl\tGET https:\/\/p\.supabase\.co\/rest\/v1\/rpc\/(get_trending_categories|get_company_fill_curve|get_employer_layoff_filings)\?/);
     expect(r.out).not.toContain(KEY);
   });
 
@@ -191,10 +214,47 @@ describe("once the migrations applied, a broken answer FAILs", () => {
     expect(verdict(run(routes({ layoff: layoffRow(false) }), ALL_APPLIED).lines, "L1")).toBe("FAIL");
   });
 
+  it("a served field table baked before this lane, once the trending weeks moved", () => {
+    const r = run(GOOD().map((x) => (x.match.includes("site") ? { ...x, body: MAIN_BAKE } : x)), ALL_APPLIED);
+    expect(verdict(r.lines, "B1")).toBe("FAIL");
+    expect(line(r.lines, "B1")[0]).toMatch(/carries no data-field-weeks.*last 7 days.*although trending_fields_compare_two_settled_weeks applied/);
+  });
+
+  it("a served field table marked with an edge whose heading still says the last seven days", () => {
+    const wrong = baked(fields(utcMidnight(4))).replace(/(<h2[^>]*>)Which fields are hiring:[^<]*/, "$1Which fields are hiring, last 7 days");
+    const r = run(routes({ bake: { body: wrong } }), ALL_APPLIED);
+    expect(verdict(r.lines, "B1")).toBe("FAIL");
+    expect(line(r.lines, "B1")[0]).toMatch(/is marked with the edge/);
+  });
+
+  it("a served field table marked with an edge later than three days back", () => {
+    const r = run(routes({ bake: { body: baked(fields(utcMidnight(0))) } }), ALL_APPLIED);
+    expect(verdict(r.lines, "B1")).toBe("FAIL");
+    expect(line(r.lines, "B1")[0]).toMatch(/later than the start of today/);
+  });
+
+  it("a served field table that names no weeks but prints a change column", () => {
+    const r = run(routes({ bake: { body: MAIN_BAKE.replace('<section class="mb-8">', '<section class="mb-8" data-field-weeks="">') } }), ALL_APPLIED);
+    expect(verdict(r.lines, "B1")).toBe("FAIL");
+    expect(line(r.lines, "B1")[0]).toMatch(/names no settled weeks but prints a comparison/);
+  });
+
+  it("a served page that does not answer", () => {
+    expect(verdict(run(routes({ bake: { status: 503, body: "busy" } })).lines, "B1")).toBe("FAIL");
+  });
+
   it("an answer that is not JSON", () => {
     const r = run(routes({ trend: "<html>", layoff: "oops" }), ALL_APPLIED);
     expect(verdict(r.lines, "T1")).toBe("FAIL");
     expect(verdict(r.lines, "L1")).toBe("FAIL");
+  });
+});
+
+describe("the served field table, from rows that name no settled edge", () => {
+  it("PASSes when the shipped builder prints it, with no change column", () => {
+    const r = run(routes({ bake: { body: baked(fields(null)) } }), ALL_APPLIED);
+    expect(verdict(r.lines, "B1")).toBe("PASS");
+    expect(line(r.lines, "B1")[0]).toMatch(/prints no change column/);
   });
 });
 
