@@ -11,7 +11,7 @@ import { APPLY_AGENT_ON } from "../_shared/apply-agent-switch.ts";
 // every heartbeat run since the check shipped. See _shared/search-caller.ts.
 import { searchCallerHeader } from "../_shared/search-caller.ts";
 import { boardTailChecks, dbFailureCheck } from "./board-tail.ts";
-import { AI_PROBE_MS, aiProbeAbortedText, aiProbeCheck, ceilingRefusalCheck, cronAnswersCheck, CRON_ERROR_WINDOW_MIN, CRON_REFUSAL_WINDOW_MIN, E2E_ABORT_MS, e2eAbortedText, FACETS_STALE_MIN, HEARTBEAT_PING_ENV, HOURLY, HOURLY_VERDICT_KEY, carriedFailures, carriedText, hourlyVerdictOf, isAbort, isFullRun, worse, mailWatchCheck, NO_MODEL_FIELD, ALERT_STATE_KEY, decideHeartbeatMail, heartbeatMailWords, type HeartbeatMailDecision, noModelScanCheck, pingDeadMan, RUN_BUDGET_MS, runBudgetText, SCAN_PATH_CHECK } from "./watch.ts";
+import { AI_PROBE_MS, aiProbeAbortedText, aiProbeCheck, ceilingRefusalCheck, cronAnswersCheck, CRON_ERROR_WINDOW_MIN, CRON_REFUSAL_WINDOW_MIN, E2E_ABORT_MS, e2eAbortedText, FACETS_STALE_MIN, HEARTBEAT_PING_ENV, HOURLY, HOURLY_VERDICT_KEY, carriedFailures, carriedText, hourlyVerdictOf, isAbort, isFullRun, worse, mailWatchCheck, NO_MODEL_FIELD, ALERT_STATE_KEY, decideHeartbeatMail, heartbeatMailWords, type HeartbeatMailDecision, noModelScanCheck, pingDeadMan, RUN_BUDGET_MS, runBudgetText, runLatencyCheck, SCAN_PATH_CHECK } from "./watch.ts";
 import { aiUsageLine } from "./ai-usage.ts";
 import { isServiceRoleCaller } from "../_shared/service-caller.ts";
 
@@ -23,7 +23,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-admin-key, x-email-cron',
   'Access-Control-Expose-Headers': 'x-fn-build',
   // BUILD_VERSION below, as the other functions carry it.
-  'x-fn-build': 'scan-heartbeat.2026-11-12.1',
+  'x-fn-build': 'scan-heartbeat.2026-11-21.1',
 };
 
 // Test resume for heartbeat checks
@@ -56,7 +56,7 @@ function heartbeatResume(): string {
 
 // Thresholds for health determination
 const HEALTHY_RESPONSE_TIME_MS = 30000; // 30s
-const DEGRADED_RESPONSE_TIME_MS = 60000; // 60s
+// The degraded bar (60 s) is watch.ts RUN_LATENCY_MS: a run over it is the failed run_latency check.
 // Check 6b (S11-028): half or more of an hour's visitor scans on the
 // rule-based fallback fails it; under four scans an hour it is not judged.
 const FALLBACK_RATE_ALARM = 0.5;
@@ -132,7 +132,7 @@ function unanswered(r: { timedOut?: boolean; failed?: boolean }, fn: string, ms:
  *
  * BUMP ON EVERY DEPLOY of this function.
  */
-const BUILD_VERSION = "2026-11-12.1"; // 11-12.1 (bug round of 2026-11-08, part A, ops-alerts lane): a down state is reminded every two hours and its easing is said, the alert cooldown ends with the incident, a Stripe credential failure reads down, and a stale accuracy reading reads unmeasured.  11-09.2 (cost audit 2026-11-08, heartbeat lane; owner decision 2026-11-08; review 2026-11-15, .2 over the lane tip's 11-09.1): a full run stores its failed hourly checks (job_board_meta heartbeat_hourly_verdict) and the off-hour runs of the next 70 minutes report them again as failed, marked carried, at the severity they gave the run, so an hourly-only failure no longer reads healthy five runs in six, mails a false recovery and resets the alert cooldown; the facets cache is judged against 90 minutes (its rebuild is gated at 40); the full end-to-end scan, the four filter-contract probes, vendor-health, get_storage_footprint and get_stale_board_count run on the first run of each UTC hour (and on every run started by hand); the other five runs skip them as 'runs hourly' and ask free-keyword-scan for its rule-based report with no model call (scan_path); the AI probe passes on any reply that holds a choice, so a thinking model that spent its 100 tokens thinking no longer reads as degraded, and it prints an [AI-USAGE] line; the 10-minute cron, the healthchecks.io ping and job-board status run every time.  11-03.1 (audit-rest money, S13-069): the run keeps its own clock: the AI probe gives up at 30 s, the end-to-end scan starts with the checks, the checks get 115 s in all (what is left is a failed run_budget check), and the alert is decided before the row is written, so a slow gateway or database can no longer take the run past the isolate's cut with no row and no alert.  10-11.30: free scans the hourly ceiling refused in the last hour are counted, and more than ten fail scan_ceiling_refused (S12-142's alarm).  10-11.29: the apply worker's offline alarm is read only while the apply agent is switched on (S12-171): with the agent retired, an active mandate left behind rang "worker offline" every six hours.  10-11.28: the cron check reads cron_http_answers and fails on repeated 5xx (S12-157); the end-to-end scan waits past the scanner's own clock and an abort on ours is degraded (S12-159); each run pings its own healthchecks.io check (HC_HEARTBEAT_PING_URL), and a mail-watch whose run stamp is 45 minutes old fails mail_watch_alive (S12-065).  10-09.7: carries both .6 and .3 (wave-3 fix round integration).  10-09.6: fails job_board_refresh_head (3h), job_board_filter_audit (12h) and job_board_pass_end (a pass-end tail that started and never finished, S11-001) and job_board_db_failures (S11-023).  10-09.3: a partial e2e report, a refused (429) e2e scan and a visitor fallback rate of half or more fail their checks (S11-028).  10-09.1: a paid order that never arrived mails the owner, naming it, newest first (decided after the delivery read, not before); a cron call refused (401/403) in the last hour fails cron_http_refusals.  10-08.1: answers only its cron, the service role and the owner's key; the e2e scan is uncached; alerts stamp only after a send that worked; vendor drift skips when unevaluated; delivery reads email_logs too
+const BUILD_VERSION = "2026-11-21.1"; // 11-21.1 (bug round of 2026-11-19, ops-alerts lane): a stalled or missing stats_cache is the failed job_board_stats_cache check and a run over 60 s the failed run_latency check (a slow full run carried by the off-hour runs, like an hourly check), so neither degraded state goes unmailed for want of a named check (S10-040); a missing mail_watch_run stamp fails mail_watch_alive instead of skipping it (BA1031-W4).  11-12.1 (bug round of 2026-11-08, part A, ops-alerts lane): a down state is reminded every two hours and its easing is said, the alert cooldown ends with the incident, a Stripe credential failure reads down, and a stale accuracy reading reads unmeasured.  11-09.2 (cost audit 2026-11-08, heartbeat lane; owner decision 2026-11-08; review 2026-11-15, .2 over the lane tip's 11-09.1): a full run stores its failed hourly checks (job_board_meta heartbeat_hourly_verdict) and the off-hour runs of the next 70 minutes report them again as failed, marked carried, at the severity they gave the run, so an hourly-only failure no longer reads healthy five runs in six, mails a false recovery and resets the alert cooldown; the facets cache is judged against 90 minutes (its rebuild is gated at 40); the full end-to-end scan, the four filter-contract probes, vendor-health, get_storage_footprint and get_stale_board_count run on the first run of each UTC hour (and on every run started by hand); the other five runs skip them as 'runs hourly' and ask free-keyword-scan for its rule-based report with no model call (scan_path); the AI probe passes on any reply that holds a choice, so a thinking model that spent its 100 tokens thinking no longer reads as degraded, and it prints an [AI-USAGE] line; the 10-minute cron, the healthchecks.io ping and job-board status run every time.  11-03.1 (audit-rest money, S13-069): the run keeps its own clock: the AI probe gives up at 30 s, the end-to-end scan starts with the checks, the checks get 115 s in all (what is left is a failed run_budget check), and the alert is decided before the row is written, so a slow gateway or database can no longer take the run past the isolate's cut with no row and no alert.  10-11.30: free scans the hourly ceiling refused in the last hour are counted, and more than ten fail scan_ceiling_refused (S12-142's alarm).  10-11.29: the apply worker's offline alarm is read only while the apply agent is switched on (S12-171): with the agent retired, an active mandate left behind rang "worker offline" every six hours.  10-11.28: the cron check reads cron_http_answers and fails on repeated 5xx (S12-157); the end-to-end scan waits past the scanner's own clock and an abort on ours is degraded (S12-159); each run pings its own healthchecks.io check (HC_HEARTBEAT_PING_URL), and a mail-watch whose run stamp is 45 minutes old fails mail_watch_alive (S12-065).  10-09.7: carries both .6 and .3 (wave-3 fix round integration).  10-09.6: fails job_board_refresh_head (3h), job_board_filter_audit (12h) and job_board_pass_end (a pass-end tail that started and never finished, S11-001) and job_board_db_failures (S11-023).  10-09.3: a partial e2e report, a refused (429) e2e scan and a visitor fallback rate of half or more fail their checks (S11-028).  10-09.1: a paid order that never arrived mails the owner, naming it, newest first (decided after the delivery read, not before); a cron call refused (401/403) in the last hour fails cron_http_refusals.  10-08.1: answers only its cron, the service role and the owner's key; the e2e scan is uncached; alerts stamp only after a send that worked; vendor drift skips when unevaluated; delivery reads email_logs too
 
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -564,12 +564,13 @@ serve(async (req) => {
     // Check 2d: the other half of the dead-man pair (S12-065). mail-watch
     // alarms when this heartbeat's cron stops; this alarms when mail-watch's
     // run stamp is older than three of its 15-minute runs.
+    // A missing stamp fails too (BA1031-W4, watch.ts mailWatchCheck): only an
+    // unreadable job_board_meta leaves it unevaluated.
     try {
       const { data, error } = await supabase.from('job_board_meta').select('updated_at').eq('k', 'mail_watch_run').maybeSingle();
-      const verdict = error ? null : mailWatchCheck((data as { updated_at?: string } | null)?.updated_at);
       if (error) skip('mail_watch_alive', `job_board_meta unreadable (${error.message?.slice(0, 80) ?? 'error'}) — mail-watch not evaluated`);
-      else if (!verdict) skip('mail_watch_alive', 'mail-watch has not run here yet — nothing to watch');
       else {
+        const verdict = mailWatchCheck((data as { updated_at?: string } | null)?.updated_at);
         checks.push({ name: 'mail_watch_alive', passed: verdict.passed, responseTimeMs: 0, error: verdict.error });
         if (!verdict.passed) {
           if (overallStatus === 'healthy') overallStatus = 'degraded';
@@ -1088,13 +1089,15 @@ serve(async (req) => {
       // numbers no longer describe the board and judging them would be worse
       // than not judging at all — we skip loudly instead of alerting on stale
       // inputs (and the skip reason names the stall, which is the real fault).
-      const { data: scRow } = await statsCacheP;
+      const { data: scRow, error: scErr } = await statsCacheP;
       const scAgeMin = scRow ? Math.round((Date.now() - new Date(scRow.updated_at).getTime()) / 60000) : null;
       const scFresh = scAgeMin !== null && scAgeMin <= 180;
       const statsCache = (scFresh ? (scRow?.v ?? null) : null) as
         | { ghost_stats?: Record<string, unknown>; date_coverage?: Array<Record<string, unknown>> }
         | null;
-      const scWhy = scRow === null || scRow === undefined
+      const scWhy = scErr
+        ? `stats_cache unreadable (${scErr.message?.slice(0, 80) ?? 'error'})`
+        : scRow === null || scRow === undefined
         ? 'stats_cache row missing — refresh_stats_cache() has never run'
         : `stats_cache is ${scAgeMin} min old (hourly cron; 180 min bound) — the refresh-stats-cache job looks stalled`;
 
@@ -1128,11 +1131,26 @@ serve(async (req) => {
       // hours = three consecutive missed hourly refreshes: past any hiccup,
       // and it would have caught the six-hour stall at hour four instead of
       // never.
+      //
+      // A NAMED CHECK, NOT A BARE STATUS (bug round of 2026-11-19, S10-040).
+      // The stall set 'degraded' and pushed no failed check, and the owner's
+      // mail is decided on failed checks only (watch.ts decideHeartbeatMail),
+      // so this stall was written to the row and mailed to nobody. It is the
+      // job_board_stats_cache check now, read every run: passed under the
+      // bound, failed past it or with no row, which the alert names.
       const SC_STALL_DEGRADE_MIN = 240;
       if (scAgeMin === null || scAgeMin > SC_STALL_DEGRADE_MIN) {
         if (overallStatus === 'healthy') overallStatus = 'degraded';
         errorMessage = errorMessage
           ?? `${scWhy} — two board checks have been unevaluated for ${scAgeMin === null ? 'as long as this row has been missing' : `${Math.round(scAgeMin / 60)}h`}`;
+        checks.push({
+          name: 'job_board_stats_cache',
+          passed: false,
+          responseTimeMs: 0,
+          error: `${scAgeMin === null ? scWhy : `stats_cache is ${scAgeMin} min old (hourly cron; ${SC_STALL_DEGRADE_MIN} min bound) — the refresh-stats-cache job has stalled`}: two board checks (the Ghost Job Index's figures, the date coverage) go unjudged until it is refreshed`,
+        });
+      } else {
+        checks.push({ name: 'job_board_stats_cache', passed: true, responseTimeMs: 0 });
       }
 
       // The page names its own measurement time now, so a stale cache is
@@ -2100,11 +2118,31 @@ serve(async (req) => {
       errorMessage = errorMessage || `Heartbeat: the checks ran past the ${Math.round(RUN_BUDGET_MS / 1000)} s budget`;
     }
 
+    // THE RUN'S OWN LATENCY, A NAMED CHECK (S10-040; watch.ts
+    // runLatencyCheck). Over the bar on a run every check called healthy, it
+    // is the failed run_latency check, so the owner's mail names it. A full
+    // run judges it before its verdict is kept, so the off-hour runs carry a
+    // slow full run; an off-hour run judges its own after the carry.
+    const judgeLatency = () => {
+      if (overallStatus !== 'healthy') return;
+      const ms = Date.now() - startTime;
+      const slow = runLatencyCheck(ms);
+      if (slow) {
+        checks.push(slow);
+        overallStatus = 'degraded';
+        errorMessage = `High latency: ${ms}ms`;
+      } else if (ms > HEALTHY_RESPONSE_TIME_MS) {
+        // Just log as info, not degraded
+        console.log(`[SCAN-HEARTBEAT] Response time elevated: ${ms}ms`);
+      }
+    };
+
     // THE HOUR'S VERDICT, KEPT AND CARRIED (watch.ts carriedFailures). A full
     // run stores which hourly checks failed and how badly; an off-hour run
     // reports each again, marked carried, so its status, row, ping and alert
     // state say what the hour found instead of a false recovery.
     if (fullRun) {
+      judgeLatency();
       const verdict = hourlyVerdictOf(new Date(startTime), checks);
       EdgeRuntime.waitUntil(Promise.resolve(supabase.from('job_board_meta').upsert(
         { k: HOURLY_VERDICT_KEY, v: verdict, updated_at: new Date().toISOString() }, { onConflict: 'k' },
@@ -2121,16 +2159,9 @@ serve(async (req) => {
         errorMessage = errorMessage || `Heartbeat: ${[...names].join(', ')} failed at the ${carried.from} full run`;
       }
     }
+    if (!fullRun) judgeLatency();
 
-    // Calculate total response time and adjust status based on latency
     const totalTime = Date.now() - startTime;
-    if (overallStatus === 'healthy' && totalTime > DEGRADED_RESPONSE_TIME_MS) {
-      overallStatus = 'degraded';
-      errorMessage = `High latency: ${totalTime}ms`;
-    } else if (overallStatus === 'healthy' && totalTime > HEALTHY_RESPONSE_TIME_MS) {
-      // Just log as info, not degraded
-      console.log(`[SCAN-HEARTBEAT] Response time elevated: ${totalTime}ms`);
-    }
 
     // Log heartbeat result to database
     const allPassed = checks.every(c => c.passed);
