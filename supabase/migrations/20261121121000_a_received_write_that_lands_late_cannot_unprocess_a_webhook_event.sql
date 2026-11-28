@@ -1,4 +1,4 @@
--- lovable-cron-fallback-reviewed: no cron; this file schedules nothing (written 2026-11-21 in the bug round of 2026-11-19, payments-webhook lane).
+-- lovable-cron-fallback-reviewed: no cron; this file schedules nothing (reviewed 2026-11-21, bug round of 2026-11-19, lane payments-webhook, S11-080).
 --
 -- A 'RECEIVED' WRITE THAT LANDS LATE CANNOT UNPROCESS A WEBHOOK EVENT (bug
 -- round of 2026-11-19, payments-webhook lane: S11-080).
