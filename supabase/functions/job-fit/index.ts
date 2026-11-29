@@ -28,7 +28,8 @@
 // is in every browser bundle, so a header alone would let a curl user pick
 // any bucket they liked and walk out of the IP allowance.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { computeFit, resumeRoleTerms, scanResume } from "../_shared/fit-score.ts";
+import { scoreBoardPosting } from "../_shared/board-fit.ts";
+import { resumeRoleTerms, scanResume } from "../_shared/fit-score.ts";
 import { spendAddressKey } from "../_shared/model-spend-gate.ts";
 import { unscoredReason, type UnscoredReason } from "./score-rows.ts";
 
@@ -38,7 +39,8 @@ import { unscoredReason, type UnscoredReason } from "./score-rows.ts";
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, board-ui lane, S14X-052): each posting left unscored carries the reason it was not scored.
 // 2026-11-12.2 (the round's integration, S14X-052): a résumé the scan recognised no term in scores every held description null with no_resume_terms, not 0%.
-const FN_BUILD = "job-fit.2026-11-12.2";
+// 2026-11-21.1 (reconcile lane fit-digest, MATCH-04): a posting is scored by _shared/board-fit.ts, the one scorer the tracker shares, with its equal-opportunity and benefits sentences taken out, so "veteran", "dental" or "life insurance" is never a skill to add.
+const FN_BUILD = "job-fit.2026-11-21.1";
 
 // x-rb-bucket is deliberately NOT in Allow-Headers: a browser cannot send it,
 // and a server caller does not preflight.
@@ -55,8 +57,9 @@ const json = (b: unknown, status = 200, extra: Record<string, string> = {}) =>
 
 /** Mirrors job-board: twenty survives a shared worker pool where sixty did not. */
 const FIT_BATCH_MAX = 20;
-/** Mirrors job-board: computeFit walks the whole dictionary against the text. */
-const FIT_DESC_CHARS = 20_000;
+// The description bound (20,000 characters, job-board's) and the 40 terms
+// now live in _shared/board-fit.ts, beside the boilerplate filter, so the
+// tracker cannot drift from them.
 /**
  * The site's allowance per reader address, per HOUR: job-board's
  * FIT_PER_ADDRESS_HOUR (abuse-guards.ts; a test holds the two equal). Hourly
@@ -165,7 +168,9 @@ Deno.serve(async (req) => {
       for (const r of rows ?? []) {
         if (r.description && r.description.length > 150) {
           const minYears = typeof r.min_years === "number" ? r.min_years : null;
-          const f = computeFit(r.description.slice(0, FIT_DESC_CHARS), resumeScan, 40, minYears);
+          // The first 20,000 characters, their equal-opportunity and benefits
+          // sentences out, 40 terms and the stated minimum: the tracker's call too.
+          const f = scoreBoardPosting(r.description, resumeScan, minYears);
           // A résumé the scan recognised nothing in is no measurement, not a 0%.
           const why = unscoredReason(r.description, f.pct, resumeScan.terms.length);
           fits[r.id] = why === "no_resume_terms" ? null : f.pct;
