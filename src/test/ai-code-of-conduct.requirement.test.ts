@@ -38,6 +38,14 @@ describe("AI may show our jobs in search and answers but not train on them", () 
       expect(mcp).toMatch(/\/functions\/v1\/agent-mcp$/);
       expect(rules).toContain(mcp);
       expect(rules).toContain("https://resumebooster.work/data-api");
+      expect(rules).toMatch(/\/functions\/v1\/public-api\/v1\b/);
+    });
+    it("The rules claim no limit the pages do not have", () => {
+      // Only the board API is metered; the pages are not rate-limited
+      // (scraper-defence plan 2026-11-28). The rules say reads are counted
+      // per address and pages may meet a Cloudflare check, both true.
+      expect(rules).not.toMatch(/rate-limited/);
+      expect(rules).toMatch(/counted per address and may be refused/);
     });
     it("Scraping, headless browsers and the site's own page endpoints are ruled out", () => {
       expect(rules).toMatch(/Do not load the job pages to get job data/);
