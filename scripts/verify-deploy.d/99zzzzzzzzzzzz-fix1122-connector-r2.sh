@@ -31,8 +31,10 @@
 #         (CTR-1); INFO, never PASS, while neither answer names them;
 #   R2-10 (call A) limit -5 is read as the default page of 10 (a1);
 #   R2-11 (call A) the board ran in eu-west-1 (b1), with an INFO timing line;
-#   R2-12 (calls A and B) a Workable card links one redirect fewer (c1); an
-#         iCIMS card on *.icims.com says to hand the person the link (c2);
+#   R2-12 (calls A and B) a Workable card links one redirect fewer (c1); a
+#         page holding an iCIMS card on *.icims.com says once, naming that
+#         host, to hand the person the link, and no card carries it (c2: the
+#         sentence per card took a page of ten past 8 KB);
 #   R2-14 (VERIFY_KEYLESS_CALLS=1, call C, counted) get_job sent ids [X] reads
 #         it as id (N2), and an iCIMS posting's detail says the same (c2);
 #   R2-13 (needs RB_API_KEY_FRESH, x-api-key) /v1 takes "Korea, Republic of"
@@ -355,10 +357,14 @@ if (E.VDR2_KEYLESS !== "1") {
     // An iCIMS card on *.icims.com, the code's rule (a custom-domain iCIMS site says nothing).
     const isOn = (j) => !!j && String(j.id).startsWith("icims:") && host(j.applyUrl).endsWith(".icims.com");
     const on = jobs.filter(isOn);
-    const lacks = on.filter((j) => !j.openYourself);
-    const stray = jobs.filter((j) => !isOn(j) && j && j.openYourself);
-    if (lacks.length || stray.length) say("FAIL", `R2-12b ${lacks.length} *.icims.com card${lacks.length === 1 ? "" : "s"} without openYourself and ${stray.length} card${stray.length === 1 ? "" : "s"} off *.icims.com with it (${short((lacks[0] || stray[0]).applyUrl)})`);
-    else if (on.length) say("PASS", `R2-12b all ${on.length} *.icims.com cards say to hand the person the link (openYourself), and no other card does`);
+    // Said once on the page, naming the host; never on a card.
+    const said = Bc.data.openYourself;
+    const names = typeof said === "string" && said.includes("*.icims.com");
+    const carded = jobs.filter((j) => j && j.openYourself !== undefined);
+    if (carded.length) say("FAIL", `R2-12b ${carded.length} card${carded.length === 1 ? "" : "s"} carry openYourself, ${short(carded[0].applyUrl)} (want it said once on the page: per card it took a page of ten past 8 KB)`);
+    else if (on.length && !names) say("FAIL", `R2-12b call B holds ${on.length} *.icims.com card${on.length === 1 ? "" : "s"} and its openYourself is ${short(said)} (want one sentence naming *.icims.com)`);
+    else if (!on.length && said !== undefined) say("FAIL", `R2-12b call B holds no *.icims.com card and still says openYourself: ${short(said)}`);
+    else if (on.length) say("PASS", `R2-12b the page with ${on.length} *.icims.com card${on.length === 1 ? "" : "s"} says once, naming that host, to hand the person the link (openYourself), and no card carries it`);
     else say("INFO", "R2-12b call B holds no iCIMS card on *.icims.com: nothing to judge");
   }
   // R2-14
@@ -374,8 +380,8 @@ if (E.VDR2_KEYLESS !== "1") {
     else {
       say("PASS", `R2-14 get_job sent ids [${id}] answers the posting and says ids was read as id`);
       if (!icims) say("INFO", "R2-14 the card read is not an iCIMS card on *.icims.com, so the detail's openYourself is not judged");
-      else if (d.openYourself) say("PASS", "R2-14 the iCIMS posting's detail says to hand the person the link (openYourself)");
-      else say("FAIL", `R2-14 the iCIMS posting's detail, ${short(d.applyUrl)}, carries no openYourself`);
+      else if (typeof d.openYourself === "string" && d.openYourself.includes("*.icims.com")) say("PASS", "R2-14 the iCIMS posting's detail says to hand the person the link (openYourself)");
+      else say("FAIL", `R2-14 the iCIMS posting's detail, ${short(d.applyUrl)}, carries openYourself ${short(d.openYourself)} (want the sentence naming *.icims.com)`);
     }
   }
 }

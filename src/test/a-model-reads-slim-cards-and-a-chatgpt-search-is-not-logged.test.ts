@@ -7,6 +7,8 @@
  *     or less, compact JSON, no resource_link blocks, fields a posting does
  *     not state are absent, and get_jobs cuts its descriptions to 15,000
  *     characters in all (40,000 until connect W3), saying truncatedForSize;
+ *     a page of iCIMS cards on *.icims.com fits too, its openYourself
+ *     sentence said once on the page (lane fix/1122-connector-r2);
  *   - a keyless caller pages to offset 200, and the next page is withheld by
  *     name (pageLimitReached), never by an empty page; a count the page has
  *     already passed is reported as a floor (totalAtLeast);
@@ -33,6 +35,11 @@ const card = (i: number) => ({
   salaryMinAnnual: 48000, salaryMaxAnnual: 57000, salaryPeriod: "year", salaryCurrency: "GBP", experienceBand: "senior", minYears: 3,
   department: "Critical Care", category: "healthcare", matchScope: "title", recheckedAt: "2026-10-12T08:00:00Z",
   description: "x".repeat(4000), snippet: "y".repeat(400), agency: false, closeMatch: null,
+});
+/** The same posting on an iCIMS career site on *.icims.com, its link shaped as iCIMS shapes one. */
+const icimsCard = (i: number) => ({
+  ...card(i), id: `icims:acme${i}:${100000 + i}`, source: "icims",
+  applyUrl: `https://careers-acme${i}.icims.com/jobs/${100000 + i}/senior-registered-nurse/job`,
 });
 
 beforeAll(async () => {
@@ -99,6 +106,24 @@ describe("slim cards for a model", () => {
       expect(c).not.toHaveProperty("description");
       expect(c).not.toHaveProperty("agentReady");
       expect(c.applyForm).toBe(true);
+    }
+  });
+
+  // An iCIMS card on *.icims.com is what a page tells the agent to hand the
+  // person (lane fix/1122-connector-r2, c2): the budget is measured on those
+  // cards too, and the sentence is said once on the page, never per card.
+  it("a ten-row keyless page of iCIMS cards on *.icims.com fits in 8 KB too, saying openYourself once and on no card", async () => {
+    listAnswer = { ...listAnswer, jobs: Array.from({ length: 10 }, (_, i) => icimsCard(i)) };
+    const r = await call("search_jobs", { query: "nurse" });
+    const page = r.content[0].text!;
+    expect(Buffer.byteLength(page)).toBeLessThanOrEqual(8_192);
+    expect(r.sc.openYourself).toEqual(expect.stringContaining("*.icims.com"));
+    expect(page.split('"openYourself"')).toHaveLength(2);
+    const cards = r.sc.jobs as Array<Record<string, unknown>>;
+    expect(cards).toHaveLength(10);
+    for (const c of cards) {
+      expect(c).not.toHaveProperty("openYourself");
+      expect(String(c.applyUrl)).toMatch(/^https:\/\/careers-acme\d\.icims\.com\//);
     }
   });
 

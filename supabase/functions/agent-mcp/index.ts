@@ -390,7 +390,7 @@ const SUPPORTED_METHODS = ["initialize", "tools/list", "tools/call", "prompts/li
 // 2026-11-19.1 (OD16, lane api4/od16-federal, owner's yes of 2026-11-18): U.S. federal rows leave the withheld list; search, debug, fit, get_job, get_jobs, apply_myself and check_apply_support hand on a federal posting only once the agency's who-may-apply statement is stored (read beside the page, fenced), each card carrying a federal block (agency, who may apply, closing date, on our board since, official link, OPM's notice) and no postedAt, and each result federalAttribution with the date the board last read the feed; check_jobs_open checks federal ids. Needs job-board .104's migration 20261119110000 (who_may_apply) applied first.
 // 2026-11-21.1 (lane fix/1121-connector-errors, the owner's "people are getting errors when using the mcp and API - lets fix it"): a search page refills past withheld rows (at most two more reads, the shortfall only, 3 s to start and 6 s to answer) and its total leaves them out only when a count read proves the same search; a wrong argument name is read as the one meant and said back, and (owner D3) a name a search tool does not take is answered without, said on the answer's first line with a did-you-mean and counted would_refuse, never refused in this build, sponsorship and seniority names get fixed answers, string booleans and spec-3's value synonyms are read and said, a corrected call is counted corrected (migration 20261206130000 first), and an empty value is not sent; a country is read by name (USA, UK, Ireland) or refused naming both readings; a keyless limit above the cap says the page it got; both employer tools take an employer's name and resolve it in one board call, a name they cannot place being a row with candidates; key_status answers with no key; a revoked key on a keyless tool gets its answer, keyless; full-time, junior and on-site reach the board as its values and posted today is not every posting; ids in one comma string are checked one by one; a refused call is counted under its tool or under unknown; the card keeps the employer match label and the guide says total counts title, employer-name and department matches; every search answer carries feedFreshness; initialize answers 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05 as asked, a 2025-03-26 batch is read, a 2026-07-28 request is told to fall back to initialize, and an SSE client is told the transport.
 // 2026-11-21.2 (lane fix/1121-connector-errors, the review of 2026-11-22): a misspelt argument name's suggestion is argumentDidYouMean, declared in search_jobs' outputSchema, and a reader's note never overwrites a key the answer already carries, so the board's own didYouMean (a string) survives and a client that checks structuredContent against the schema accepts the answer; a page that withheld rows keeps refilling while it is short, says more and has a refill read left (a refill the board answered short no longer ends it), so a short page that withheld rows always names pageShortBecause; a country typed with punctuation (N/A, n.a.) is unread, never the code its letters spell.
-// 2026-11-22.1 (lane fix/1122-connector-r2, round 2 of the owner's "people are getting errors when using the mcp and API - lets fix it"): a limit under 1 or not a number is the default page and a fraction is read down, said in limitApplied; the board is asked to run beside the database (x-region eu-west-1 unless BOARD_REGION says otherwise, one retry without it when the gateway answers) and the answer says where it ran (x-rb-board-region); each isolate logs once which secret keys the keyless buckets, by a six-hex key id; a Workable card links one redirect fewer and an iCIMS card on *.icims.com says to hand the person the link; search_jobs says cards carry no description and declares feedFreshness; the annual salary is in the posting's currency; a revoked key is told the three ways a key is retired; a search the board could not finish says to narrow it and a board not reached says so, each with only what is known about counting; a listening GET is not told to change transport and every 405 carries Allow; one job id under the other tool's name is read; a legal form after a comma is never an employer; debug_search keeps the no-log wish and a fit row carries the caller's edition.
+// 2026-11-22.1 (lane fix/1122-connector-r2, round 2 of the owner's "people are getting errors when using the mcp and API - lets fix it"): a limit under 1 or not a number is the default page and a fraction is read down, said in limitApplied; the board is asked to run beside the database (x-region eu-west-1 unless BOARD_REGION says otherwise, one retry without it when the gateway answers) and the answer says where it ran (x-rb-board-region); each isolate logs once which secret keys the keyless buckets, by a six-hex key id; a Workable card links one redirect fewer and an answer holding an iCIMS card on *.icims.com says once to hand the person the link; search_jobs says cards carry no description and declares feedFreshness; the annual salary is in the posting's currency; a revoked key is told the three ways a key is retired; a search the board could not finish says to narrow it and a board not reached says so, each with only what is known about counting; a listening GET is not told to change transport and every 405 carries Allow; one job id under the other tool's name is read; a legal form after a comma is never an employer; debug_search keeps the no-log wish and a fit row carries the caller's edition.
 const FN_BUILD = "agent-mcp.2026-11-22.1";
 /** Where a free key is minted — the page every refusal in this file points at. */
 const MINT_URL = "https://resumebooster.work/data-api";
@@ -1136,10 +1136,10 @@ function compactJob(j: Record<string, unknown>, ctx: Ctx = KEYED_CTX, detail = f
   ] as const) {
     if (v !== undefined && v !== null && v !== "") out[k] = v;
   }
-  // One redirect fewer on a Workable card (c1); an iCIMS card on a host that
-  // asks automated readers to stay out says to hand the person the link (c2).
+  // One redirect fewer on a Workable card (c1). An iCIMS card on a host that
+  // asks automated readers to stay out carries nothing here: the answer that
+  // holds it says so once (openYourselfOn, c2).
   if (typeof out.applyUrl === "string") out.applyUrl = workableAccountLink(j.id, out.applyUrl);
-  if (asksReadersOut(j)) out.openYourself = OPEN_YOURSELF;
   for (const k of CARD_STRUCTURED_FIELDS) {
     if (j[k] !== undefined && j[k] !== null) out[k] = j[k];
   }
@@ -1167,11 +1167,19 @@ function compactJob(j: Record<string, unknown>, ctx: Ctx = KEYED_CTX, detail = f
  * AN EMPLOYER'S SITE THAT ASKS AUTOMATED READERS TO STAY OUT (lane
  * fix/1122-connector-r2, c2): iCIMS career sites on *.icims.com answer
  * robots.txt with a disallow for every automated reader. The posting is real
- * and stays; the person opens it. Undeclared in JOB_CARD_SCHEMA on purpose
+ * and stays; the person opens it. SAID ONCE PER ANSWER, never per card: the
+ * sentence on each of ten iCIMS cards took a keyless page past the slim
+ * page's 8 KB (a-model-reads-slim-cards-and-a-chatgpt-search-is-not-logged),
+ * so the answer holding such a card carries it at its top level, naming the
+ * cards by their link's host. Undeclared in the output schemas on purpose
  * (additionalProperties is true, and the keyed listing has no bytes to spare).
  */
 const OPEN_YOURSELF =
-  "This employer's career site asks automated readers not to open its pages: give the person applyUrl to open in their own browser.";
+  "Cards linking to *.icims.com: those sites ask automated readers to stay out, so give the person applyUrl to open it themselves.";
+/** The answer-level openYourself sentence when any row or card in it links an iCIMS site on *.icims.com, else nothing. */
+function openYourselfOn(rows: ReadonlyArray<Record<string, unknown>>): { openYourself?: string } {
+  return rows.some(asksReadersOut) ? { openYourself: OPEN_YOURSELF } : {};
+}
 function asksReadersOut(j: Record<string, unknown>): boolean {
   const vendor = String(j.source ?? "") || vendorOfId(j.id);
   if (vendor !== "icims" || typeof j.applyUrl !== "string") return false;
@@ -2417,7 +2425,7 @@ function guideText(edition: Edition, keyed: boolean): string {
     `- \`unknownCompanies\` names an employer this board does not carry under that name, and \`companiesUnresolved\` a name that matched no single employer, or only a board with under 10 open roles, which we carry, with candidates to ask about before you use one: neither is an employer with no openings.`,
     `- Pay and seniority arrive parsed (\`salaryMinAnnual\`, \`salaryMaxAnnual\`, \`experienceBand\`, \`minYears\`) and are ABSENT when the posting states none: absence is not zero.`,
     `- \`applyForm: true\` on a card means \`${tool("apply_myself")}\` can read that employer's form for you.`,
-    `- \`openYourself\` on a card means the employer's career site asks automated readers not to open its pages: give the person \`applyUrl\` to open in their own browser, and do not open it yourself.`,
+    `- \`openYourself\` on an answer names the cards whose career site asks automated readers not to open its pages (those linking to *.icims.com): give the person their \`applyUrl\` to open in their own browser, and do not open it yourself.`,
     ``,
     `## The ledger`,
     ``,
@@ -3143,7 +3151,7 @@ async function runSearchJobs(
   // redistribution filter: a count only, never the rows.
   const answered = fill.answered;
   const jobs = fill.rows;
-  const out: Record<string, unknown> = { jobs: jobs.map((j) => compactJob(j, ctx)), ...disclosures(r), ...federalAttribution(jobs) };
+  const out: Record<string, unknown> = { jobs: jobs.map((j) => compactJob(j, ctx)), ...disclosures(r), ...federalAttribution(jobs), ...openYourselfOn(jobs) };
   // The next page is the one after the last read kept (item 1).
   if (fill.last !== r) {
     if (fill.last.hasMore !== undefined) out.hasMore = fill.last.hasMore;
@@ -3436,7 +3444,7 @@ async function detailOf(id: string, descCap: number, truncNote: string, ctx: Ctx
 async function runGetJob(args: Record<string, unknown>, ctx: Ctx = KEYED_CTX): Promise<unknown> {
   const id = jobIdArg(args.id, "get_job");
   const out = await detailOf(id, 24_000, "\n[truncated]", ctx);
-  if (out.ok) return out.card;
+  if (out.ok) return { ...out.card, ...openYourselfOn([out.card]) };
   // The exact answers this tool has always given, so no client that learned
   // the closed/agedOut shape has to learn a second one.
   if (out.reason === "closed") return { id, job: null, closed: out.detail, note: "This posting closed — the board watched it come down from the employer's feed." };
@@ -3523,6 +3531,7 @@ async function runGetJobs(args: Record<string, unknown>, ctx: Ctx = KEYED_CTX): 
     jobs,
     unavailable,
     ...(truncatedForSize ? { truncatedForSize: true } : {}),
+    ...openYourselfOn(jobs),
     ...(!includeDescription && jobs.length ? { descriptionsOmitted: `Cards only for ${ids.length} ids: get_job reads one whole description, or send includeDescription:true for all of them within ${GET_JOBS_TEXT_BUDGET.toLocaleString("en-US")} characters.` } : {}),
     // NAMED, NOT DROPPED. A silently truncated id list is a shortlist the
     // agent believes it verified.
@@ -3730,6 +3739,7 @@ async function runFitResume(args: Record<string, unknown>, apiKeyId: string, ctx
     ...(fill.pageShortBecause ? { pageShortBecause: fill.pageShortBecause } : {}),
     ...(withheldCount(fill.dropped) ? { withheld: withheldCount(fill.dropped) } : {}),
     ...federalAttribution(jobs),
+    ...openYourselfOn(jobs),
   };
   // The next page is the one after the last read kept, as search_jobs pages
   // (a4): never the first read's nextOffset after a refill, and none on a
@@ -3897,7 +3907,7 @@ async function runApplyMyself(client: SupabaseClient, args: Record<string, unkno
     postedAt: fedLabel ? null : text(j.postedAt), applyUrl: storedApplyUrl === null ? null : workableAccountLink(id, storedApplyUrl),
     siteUrl: SITE_JOB_URL_TRACKED(id, "apply", ctx.edition),
   };
-  const openYourself = asksReadersOut(j) ? { openYourself: OPEN_YOURSELF } : {};
+  const openYourself = openYourselfOn([j]);
   const read = await readApplicationForm(
     { id, source: String(j.source ?? vendorOfId(id)), token: String(j.token ?? id.split(":")[1] ?? ""), applyUrl: storedApplyUrl },
     { fetch, cache: formCacheOf(client), vendors: formVendorsFor(ctx.edition) },

@@ -142,7 +142,7 @@ const toolErr = (error: string, headers?: Record<string, string>): Ans =>
   ok({ jsonrpc: "2.0", id: 1, result: { content: [{ type: "text", text: JSON.stringify({ error, fix: "Send it again as the message says." }) }], isError: true } }, headers);
 
 const SENTENCE = "Cards carry no description: get_job returns one whole, and get_jobs returns up to 10.";
-const OPEN = "This employer's career site asks automated readers not to open its pages: give the person applyUrl to open in their own browser.";
+const OPEN = "Cards linking to *.icims.com: those sites ask automated readers to stay out, so give the person applyUrl to open it themselves.";
 const FF_SCHEMA = { type: "object", properties: { p50Minutes: { type: "number" }, p95Minutes: { type: "number" }, asOf: { type: "string" }, basis: { type: "string" } } };
 const KEY_ID = "a1b2c3";
 
@@ -163,7 +163,7 @@ const wkRow = (i: number, link: "account" | "short" = "account") => {
   const code = `AB${100 + i}C`;
   return { id: `workable:fuse-energy:${code}`, title: "Operations Manager", company: "Fuse Energy", applyUrl: link === "account" ? `https://apply.workable.com/fuse-energy/j/${code}` : `https://apply.workable.com/j/${code}` };
 };
-const icRow = (i: number, open = true) => ({ id: `icims:acme:${4000 + i}`, title: "Store Manager", company: "Acme", applyUrl: `https://careers-acme.icims.com/jobs/${4000 + i}/store-manager/job`, ...(open ? { openYourself: OPEN } : {}) });
+const icRow = (i: number) => ({ id: `icims:acme:${4000 + i}`, title: "Store Manager", company: "Acme", applyUrl: `https://careers-acme.icims.com/jobs/${4000 + i}/store-manager/job` });
 const CUSTOM = { id: "icims:beta:77", title: "Store Manager", company: "Beta", applyUrl: "https://jobs.beta.example/jobs/77/store-manager/job" };
 const ghRow = (i: number) => ({ id: `greenhouse:acme:${i}`, title: "Manager", company: "Acme", applyUrl: `https://boards.greenhouse.io/acme/jobs/${i}` });
 
@@ -175,11 +175,11 @@ const A_SC = (): Record<string, unknown> => ({
 });
 const A_HEADERS = { "x-rb-board-region": "eu-west-1", "x-envoy-upstream-service-time": "612", "x-unkeyed-remaining": "97" };
 const B_SC = (): Record<string, unknown> => ({
-  jobs: [icRow(0), icRow(1), CUSTOM], total: 3, hasMore: false,
+  jobs: [icRow(0), icRow(1), CUSTOM], total: 3, hasMore: false, openYourself: OPEN,
   limitAsked: -5, limitApplied: 10,
   unkeyed: { callsLeftToday: 96, ipCap: 100, keyId: KEY_ID, addressSource: "cf" },
 });
-const C_SC = (): Record<string, unknown> => ({ ...icRow(0), description: "Run the store.", argumentsRead: { ids: "id" }, unkeyed: { callsLeftToday: 95, keyId: KEY_ID, addressSource: "cf" } });
+const C_SC = (): Record<string, unknown> => ({ ...icRow(0), description: "Run the store.", openYourself: OPEN, argumentsRead: { ids: "id" }, unkeyed: { callsLeftToday: 95, keyId: KEY_ID, addressSource: "cf" } });
 
 /** /v1/openapi.json, in the shapes the section reads. */
 function openapi(o: { pattern: boolean; fourth: boolean; terms: boolean; disclosures: boolean }) {
@@ -231,7 +231,7 @@ const MAIN_UNDER_NEW_STAMPS = (): World => {
     sse,
     keyStatus: toolAns({ key: { tier: "none", paid: false }, keyless: { lookupsPerDay: 100 }, getAKey: "https://resumebooster.work/data-api" }),
     a: toolAns({ jobs: [wkRow(0, "short")], total: 412, hasMore: true, nextOffset: 1, unkeyed: { callsLeftToday: 97, ipCap: 100 } }, { "x-envoy-upstream-service-time": "1245" }),
-    b: toolAns({ jobs: [icRow(0, false), icRow(1, false)], total: 2, hasMore: false, unkeyed: { callsLeftToday: 96, ipCap: 100 } }),
+    b: toolAns({ jobs: [icRow(0), icRow(1)], total: 2, hasMore: false, unkeyed: { callsLeftToday: 96, ipCap: 100 } }),
     c: toolErr("get_job needs id: one id from a search card."),
     doc: ok(openapi({ pattern: true, fourth: false, terms: false, disclosures: false })),
     rev: at(403, { error: { code: "key_revoked", message: "This key has been revoked. Get a new one at https://resumebooster.work/data-api (we email you a link)." } }),
@@ -417,12 +417,18 @@ const BREAKS: Break[] = [
   ["R2-11", "no board region", (w) => { w.a = toolAns(A_SC(), { "x-envoy-upstream-service-time": "1245" }); }],
   ["R2-11", "the board in us-east-1", (w) => { w.a = toolAns(A_SC(), { ...A_HEADERS, "x-rb-board-region": "us-east-1" }); }],
   ["R2-12a", "a Workable card on the short link", (w) => { w.a = toolAns({ ...A_SC(), jobs: [wkRow(0), wkRow(1, "short"), ...Array.from({ length: 8 }, (_, i) => wkRow(i + 2))] }, A_HEADERS); }],
-  ["R2-12b", "an iCIMS card on *.icims.com without openYourself", (w) => { w.b = toolAns({ ...B_SC(), jobs: [icRow(0), icRow(1, false), CUSTOM] }); }],
+  ["R2-12b", "a page of *.icims.com cards that does not say openYourself", (w) => { const sc = B_SC(); delete sc.openYourself; w.b = toolAns(sc); }],
+  ["R2-12b", "an openYourself that does not name *.icims.com", (w) => { w.b = toolAns({ ...B_SC(), openYourself: "This employer's career site asks automated readers not to open its pages." }); }],
+  // The lane as first built: the sentence on every iCIMS card took a page of ten past 8 KB.
+  ["R2-12b", "the sentence on each *.icims.com card", (w) => { w.b = toolAns({ ...B_SC(), jobs: [{ ...icRow(0), openYourself: OPEN }, { ...icRow(1), openYourself: OPEN }, CUSTOM] }); }],
   ["R2-12b", "a custom-domain card with openYourself", (w) => { w.b = toolAns({ ...B_SC(), jobs: [icRow(0), { ...CUSTOM, openYourself: OPEN }] }); }],
+  // Call C then reads call A's first card.
+  ["R2-12b", "a page with no *.icims.com card that says openYourself", (w) => { w.b = toolAns({ ...B_SC(), jobs: [CUSTOM] }); w.c = toolAns({ ...wkRow(0), argumentsRead: { ids: "id" } }); }],
   ["R2-14", "ids not said back as read", (w) => { const sc = C_SC(); delete sc.argumentsRead; w.c = toolAns(sc); }],
   ["R2-14", "get_job refusing ids", (w) => { w.c = toolErr("get_job needs id."); }],
   ["R2-14", "another posting answered", (w) => { w.c = toolAns({ ...C_SC(), id: icRow(1).id }); }],
   ["R2-14", "the iCIMS detail without openYourself", (w) => { const sc = C_SC(); delete sc.openYourself; w.c = toolAns(sc); }],
+  ["R2-14", "the iCIMS detail's openYourself not naming *.icims.com", (w) => { w.c = toolAns({ ...C_SC(), openYourself: true }); }],
   ["R2-13", "Korea's name refused", (w) => { w.kr = at(400, { error: { code: "invalid_value", message: "country names 6 countries; one search takes up to 5." } }); }],
   ["R2-13", "KSA read as something else", (w) => { w.sa = ok({ data: [], disclosures: { countryRead: { read: { KSA: "KZ" } } } }); }],
   ["R2-13", "KSA refused", (w) => { w.sa = at(400, { error: { code: "invalid_value" } }); }],
@@ -477,7 +483,7 @@ describe("what cannot be judged is INFO, never a pass", () => {
 
   it("call B with no iCIMS card on *.icims.com leaves R2-12b INFO, and C reads call A's first card", () => {
     const w = GOOD();
-    w.b = toolAns({ ...B_SC(), jobs: [CUSTOM] });
+    w.b = toolAns({ ...B_SC(), jobs: [CUSTOM], openYourself: undefined });
     w.c = toolAns({ ...wkRow(0), argumentsRead: { ids: "id" } });
     const r = run(routes(w), { keyless: true });
     expect(has(r.lines, "INFO", "R2-12b"), r.out).toBe(true);
@@ -490,7 +496,7 @@ describe("what cannot be judged is INFO, never a pass", () => {
   it("neither page holding a card sends no call C, and R2-14 is INFO", () => {
     const w = GOOD();
     w.a = toolAns({ ...A_SC(), jobs: [], total: 0 }, A_HEADERS);
-    w.b = toolAns({ ...B_SC(), jobs: [], total: 0 });
+    w.b = toolAns({ ...B_SC(), jobs: [], total: 0, openYourself: undefined });
     const r = run(routes(w), { keyless: true });
     expect(counted(r.calls), r.calls.join("\n")).toHaveLength(2);
     expect(r.lines.some((l) => /^INFO  R2-14 not sent: neither page held a card/.test(l)), r.out).toBe(true);
