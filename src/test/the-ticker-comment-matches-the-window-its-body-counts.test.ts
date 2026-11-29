@@ -21,6 +21,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { definitionOf, migFile, migFiles } from "./helpers/fixed-clock-sql";
+import { SUPABASE_DEFAULTS } from "./helpers/supabase-defaults";
 
 vi.setConfig({ hookTimeout: 120_000, testTimeout: 60_000 });
 
@@ -36,7 +37,7 @@ const FIX = file("20261207153000_");
 
 const SCHEMA = `
   SET TIME ZONE 'UTC';
-  CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
+  ${SUPABASE_DEFAULTS}
   CREATE TABLE public.job_board_closures (
     posting_id text, source text, company_token text, category text NOT NULL DEFAULT '',
     first_seen timestamptz, posted_at timestamptz, closed_at timestamptz NOT NULL DEFAULT now(),
