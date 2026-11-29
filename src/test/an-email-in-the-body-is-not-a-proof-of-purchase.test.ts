@@ -28,6 +28,20 @@ const CONFIG = readFileSync(resolve(__dirname, "../../supabase/config.toml"), "u
 /** Comments stripped: this file explains the bug using the broken shapes. */
 const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
 const FN_CODE = code(FN);
+/**
+ * The region of FN_CODE between two spellings of CODE. Both ends must be
+ * found, the end after the start, or the test fails by name: the grant block
+ * used to end on a comment, which the strip above removes, so its end was -1
+ * and the block ran to the end of the file, where its assertions could pass
+ * on unrelated code.
+ */
+const between = (startAt: string, endAt: string, what: string): string => {
+  const start = FN_CODE.indexOf(startAt);
+  expect(start, `${what}: its start is no longer in create-product-checkout — RE-ANCHOR this guard`).toBeGreaterThan(-1);
+  const end = FN_CODE.indexOf(endAt, start);
+  expect(end, `${what}: its end is no longer after its start — RE-ANCHOR this guard, do not widen the slice`).toBeGreaterThan(start);
+  return FN_CODE.slice(start, end);
+};
 
 describe("an email in the body is not a proof of purchase", () => {
   it("still runs unauthenticated — so the session check is the only thing standing between a stranger and a grant", () => {
@@ -51,7 +65,8 @@ describe("an email in the body is not a proof of purchase", () => {
 
   it("never keys the entitlement on the body email", () => {
     // The three places that decide or record WHO the grant belongs to.
-    const grantBlock = FN_CODE.slice(FN_CODE.indexOf("if (proEmail) {"), FN_CODE.indexOf("// Create Stripe session"));
+    // The block ends where the Stripe session is created for everyone else.
+    const grantBlock = between("if (proEmail) {", "const session = await stripe.checkout.sessions.create(", "the grant block");
     expect(grantBlock.length, "grant block not found — the assertions below would be vacuous").toBeGreaterThan(200);
     // The subscription check is keyed on the verified ACCOUNT (the one rule,
     // both caches, by user id) -- not even on the session's address.
@@ -66,7 +81,7 @@ describe("an email in the body is not a proof of purchase", () => {
   it("a bad token is an anonymous request, never a fallback to the body email", () => {
     // The failure mode that would quietly restore the bug: catch the auth error
     // and carry on with whatever the caller typed.
-    const authBlock = FN_CODE.slice(FN_CODE.indexOf("const caller = await checkoutCaller"), FN_CODE.indexOf("if (proEmail) {"));
+    const authBlock = between("const caller = await checkoutCaller", "if (proEmail) {", "the token path");
     expect(authBlock.length).toBeGreaterThan(100);
     expect(
       /proEmail = normalizedEmail|proEmail = email|proEmail \?\?= /.test(authBlock),

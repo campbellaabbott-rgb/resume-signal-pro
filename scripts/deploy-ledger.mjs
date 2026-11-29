@@ -42,7 +42,7 @@
 // network (src/test/an-integration-reused-a-build-string-on-different-code.test.ts).
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // fileURLToPath, never URL.pathname: the repo path has spaces (%20 breaks fs).
@@ -50,6 +50,7 @@ const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const FN_DIR = join(ROOT, "supabase/functions");
 const MIG_DIR = join(ROOT, "supabase/migrations");
 const DRIZZLE_DIR = join(ROOT, "drizzle/migrations");
+const SITE_URL = "https://resumebooster.work";
 const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28 }).trim();
 
 // ── functions ───────────────────────────────────────────────────────────────
@@ -196,15 +197,43 @@ export function sharedReservation(policy, { ref, head, mainJobBoard = null }) {
   return new Set([build]);
 }
 
+/**
+ * THE _shared MODULES A FUNCTION REACHES, CLOSED OVER _shared'S OWN IMPORTS
+ * (S11-126). This used to be the `../_shared/x` specifiers in the function's
+ * own files and nothing further, so a change to a module reached THROUGH
+ * another (create-product-checkout imports pro.ts, and pro.ts imports
+ * agent.ts) was never in the MUST BUMP diff, the --against diff or the
+ * functions a push must answer for: the function shipped the new code under
+ * its old build stamp. Each relative specifier is resolved against the file
+ * that names it; one that lands inside _shared joins the set and is read in
+ * turn. Pure: `seeds` are [path, text] pairs of the function's own files and
+ * `read(path)` gives a _shared file's text, or null for one it cannot read
+ * (still listed, as a direct import always was, but not followed).
+ */
+const SHARED_DIR = "supabase/functions/_shared/";
+const RELATIVE_FROM = /from\s+["'](\.{1,2}\/[^"']+)["']/g;
+export function sharedClosure(seeds, read) {
+  const out = new Set();
+  const queue = [];
+  const visit = (from, text) => {
+    for (const m of String(text ?? "").matchAll(RELATIVE_FROM)) {
+      const p = posix.normalize(posix.join(posix.dirname(from), m[1]));
+      if (!p.startsWith(SHARED_DIR) || out.has(p)) continue;
+      out.add(p);
+      const t = read(p);
+      if (t !== null && t !== undefined) queue.push([p, t]);
+    }
+  };
+  for (const [path, text] of seeds) visit(path, text);
+  while (queue.length) visit(...queue.shift());
+  return [...out].sort();
+}
+
 function sharedImports(fn, root = ROOT) {
   const dir = join(root, "supabase/functions", fn);
   const files = readdirSync(dir).filter((f) => f.endsWith(".ts"));
-  const out = new Set();
-  for (const f of files) {
-    const src = readFileSync(join(dir, f), "utf8");
-    for (const m of src.matchAll(/from\s+["']\.\.\/_shared\/([^"']+)["']/g)) out.add(`supabase/functions/_shared/${m[1]}`);
-  }
-  return [...out];
+  const seeds = files.map((f) => [`supabase/functions/${fn}/${f}`, readFileSync(join(dir, f), "utf8")]);
+  return sharedClosure(seeds, (p) => { try { return readFileSync(join(root, p), "utf8"); } catch { return null; } });
 }
 
 /**
@@ -293,12 +322,10 @@ function sendsBuildHeader(fn) {
 // A path absent at the ref (a new function) is null, quietly.
 const showAt = (ref, p) => { try { return execFileSync("git", ["show", `${ref}:${p}`], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }); } catch { return null; } };
 const filesAt = (ref, dir) => { try { return git("ls-tree", "-r", "--name-only", ref, "--", dir).split("\n").filter(Boolean); } catch { return []; } };
+/** sharedClosure at a git ref: what fn's files there reach inside _shared there. */
 function importsAt(ref, fn) {
-  const out = new Set();
-  for (const f of filesAt(ref, `supabase/functions/${fn}`).filter((x) => x.endsWith(".ts"))) {
-    for (const m of (showAt(ref, f) ?? "").matchAll(/from\s+["']\.\.\/_shared\/([^"']+)["']/g)) out.add(`supabase/functions/_shared/${m[1]}`);
-  }
-  return out;
+  const own = filesAt(ref, `supabase/functions/${fn}`).filter((x) => x.endsWith(".ts"));
+  return new Set(sharedClosure(own.map((f) => [f, showAt(ref, f) ?? ""]), (p) => showAt(ref, p)));
 }
 /** Does fn's code (its folder, or a _shared module it imports at either end) differ between ref and HEAD, its own marker line aside? */
 function codeChanged(ref, fn, headRef = "HEAD") {
@@ -393,9 +420,34 @@ export function overlapReport(changes, policy = {}) {
 }
 
 /**
+ * The changed _shared modules at `ref` and every _shared module there that
+ * reaches one of them through _shared's own imports (S11-126): a function
+ * importing pro.ts runs a changed agent.ts. Read from _shared's small files
+ * only, then handed to the one `git grep` below.
+ */
+function sharedReachingAt(ref, changed) {
+  if (!changed.length) return [];
+  const importers = new Map();
+  for (const f of filesAt(ref, SHARED_DIR.slice(0, -1)).filter((x) => x.endsWith(".ts"))) {
+    // A reader that follows nothing gives the file's direct imports alone.
+    for (const p of sharedClosure([[f, showAt(ref, f) ?? ""]], () => null)) {
+      if (!importers.has(p)) importers.set(p, new Set());
+      importers.get(p).add(f);
+    }
+  }
+  const out = new Set(changed);
+  const queue = [...changed];
+  while (queue.length) {
+    for (const f of importers.get(queue.shift()) ?? []) if (!out.has(f)) { out.add(f); queue.push(f); }
+  }
+  return [...out].sort();
+}
+
+/**
  * The functions a set of changed paths reaches at `ref`: every function whose
  * own folder changed, and every function that imports a changed _shared
- * module there (the same reach the ledger's MUST BUMP and --against use).
+ * module there, directly or through another _shared module (the same reach
+ * the ledger's MUST BUMP and --against use).
  */
 function functionsTouched(ref, files) {
   const out = new Set();
@@ -403,7 +455,7 @@ function functionsTouched(ref, files) {
     const m = /^supabase\/functions\/([^/]+)\//.exec(f);
     if (m && m[1] !== "_shared") out.add(m[1]);
   }
-  const shared = files.filter((f) => f.startsWith("supabase/functions/_shared/"));
+  const shared = sharedReachingAt(ref, files.filter((f) => f.startsWith(SHARED_DIR)));
   if (shared.length) {
     // One `git grep` at the ref for the import specifiers, not a read of every
     // function's files (that took minutes on job-board's 4 MB catalogue).
@@ -515,6 +567,48 @@ export async function liveBuild(base, fn, { tries = 2, timeoutMs = 20_000, pause
     } catch { /* tried again, then unreachable */ }
   }
   return undefined;
+}
+
+/**
+ * WHICH COMMIT THE SITE SERVES (S11-124). Every production build writes
+ * /build.json naming the commit it was built from (vite.config.ts
+ * buildStamp). Until it did, the message could only say "publish again only
+ * if the site does not serve this commit", which nobody could check, so the
+ * frontend could be ahead of or behind its functions unseen. One GET, with a
+ * fresh copy asked for. Returns { sha, source } or { error }: an answer that
+ * is not JSON is the host's app page standing in for a missing file.
+ */
+export async function servedBuild(site, { timeoutMs = 20_000, fetchImpl = fetch } = {}) {
+  let r;
+  try {
+    r = await fetchImpl(`${site}/build.json`, { cache: "no-store", headers: { "cache-control": "no-cache" }, signal: AbortSignal.timeout(timeoutMs) });
+  } catch (e) {
+    return { error: `it did not answer (${String(e?.name ?? e).slice(0, 60)})` };
+  }
+  if (!r.ok) return { error: `it answered HTTP ${r.status}` };
+  let j;
+  try { j = JSON.parse(await r.text()); } catch { return { error: "it is not JSON: the host served its app page, so this build wrote no build.json" }; }
+  const sha = typeof j?.sha === "string" ? j.sha.trim().toLowerCase() : "";
+  if (!/^[0-9a-f]{7,64}$/.test(sha)) return { error: `it names no commit (${JSON.stringify(j?.sha ?? null).slice(0, 40)}${j?.source ? `, ${String(j.source).slice(0, 40)}` : ""})` };
+  return { sha, source: typeof j?.source === "string" ? j.source : null };
+}
+
+/**
+ * The frontend step's verdict: FRONTEND LIVE when the site serves this
+ * commit or one that contains it, PUBLISH otherwise, with the reason. Pure:
+ * `contains(a, b)` answers whether commit a has commit b in its history
+ * (git merge-base --is-ancestor b a), and is false for a commit it cannot
+ * read. `served` null means it was not read, and the message keeps its
+ * unchecked line.
+ */
+export function frontendVerdict(head, served, contains = () => false) {
+  if (!served) return null;
+  const short = (x) => String(x).slice(0, 12);
+  if (served.error) return { live: false, sha: null, line: `PUBLISH the frontend: the site's /build.json could not be read (${served.error}), so the ledger cannot tell which commit it serves.` };
+  const a = served.sha, b = String(head).toLowerCase();
+  if (a.startsWith(b) || b.startsWith(a)) return { live: true, sha: a, line: `FRONTEND LIVE at ${short(a)}, this commit (the site's /build.json): publish nothing.` };
+  if (contains(a, b)) return { live: true, sha: a, line: `FRONTEND LIVE at ${short(a)}, which contains this commit (the site's /build.json): publish nothing.` };
+  return { live: false, sha: a, line: `PUBLISH the frontend: the site serves ${short(a)} (its /build.json), not this commit.` };
 }
 
 /** The publishable key this checkout's site ships (.env), or the environment's. */
@@ -1359,8 +1453,12 @@ export function checkoutRefusal({ head, originMain, fetched = true, behind = 0, 
  * one line before step 1 tells the owner to run them in the SQL editor
  * before sending, and tells Lovable they are not its steps. A held one is
  * left to the hold line.
+ *
+ * THE FRONTEND STEP READS THE SITE (S11-124). `frontend` is frontendVerdict's
+ * answer: FRONTEND LIVE at the commit /build.json names, or PUBLISH with the
+ * reason. Without it the step keeps the instruction nobody could check.
  */
-export function lovableMessage({ head, draftOf = null, phases, hold = [], holds = null, neverApply = [], neverApplyWhy = {}, toDeploy = [], unreachable = [], liveAhead = [], dated = [], ownerSteps = [] }) {
+export function lovableMessage({ head, draftOf = null, phases, hold = [], holds = null, neverApply = [], neverApplyWhy = {}, toDeploy = [], unreachable = [], liveAhead = [], dated = [], ownerSteps = [], frontend = null }) {
   const L = [];
   const holdsAny = hold.length || (holds && holds.length) || neverApply.length;
   const backendSteps = (phases.pre.length || holdsAny ? 1 : 0) + (toDeploy.length ? 1 : 0) + (phases.afterFunctions.length ? 1 : 0);
@@ -1430,7 +1528,9 @@ export function lovableMessage({ head, draftOf = null, phases, hold = [], holds 
       : `Only once the function each one names answers its build (check with an OPTIONS request), apply ${these(phases.afterFunctions.length)}:`;
     migs(phases.afterFunctions, lead);
   }
-  L.push(`${++step}. Publish the frontend. The merge into main has usually published it already: publish again only if the site does not serve this commit.`);
+  // The site's own answer when the ledger read it (frontendVerdict); the
+  // unchecked instruction only when it did not.
+  L.push(`${++step}. ${frontend?.line ?? "Publish the frontend. The merge into main has usually published it already: publish again only if the site does not serve this commit."}`);
   if (phases.afterFrontend.length) {
     migs(phases.afterFrontend.map((m) => ({ file: m.file })), `Only once the frontend is published, apply ${these(phases.afterFrontend.length)}:`);
   }
@@ -1584,6 +1684,9 @@ async function main(argv) {
   } catch { dirty = ["(git status failed)"]; }
   const refusal = checkoutRefusal({ head: headFull, originMain, fetched, behind, ahead, dirty });
   const checkout = { head: headFull, originMain, behind, ahead, refusal };
+  // Which commit the site serves (S11-124): one GET of its /build.json.
+  const served = await servedBuild(POLICY.siteUrl ?? SITE_URL);
+  const frontend = { ...served, ...frontendVerdict(headFull, served, (a, b) => isAncestor(b, a)) };
 
   // Exit: 5 refused (not main), 6 a function calls ahead of its migration or an
   // order rule cannot be met, 7 a late-stamped migration would revert a later
@@ -1600,7 +1703,7 @@ async function main(argv) {
     // names would push the JSON past the 64 KB a pipe takes before exit cuts it
     // off (section 49 reads it through one), so only its length is printed.
     const { applied, ...migOut } = mig;
-    console.log(JSON.stringify({ head, checkout, stubs, toDeploy, unreachable, unbumped, sharedOnly, noMarker, migrations: { ...migOut, appliedCount: applied.length }, phases, ownerSteps, aheadOfMigration: callsAhead, holds: holds.holds, staleHolds: holds.stale, staleRollbacks: rb.stale, late, liveAhead, dated, rows }, null, 2));
+    console.log(JSON.stringify({ head, checkout, frontend, stubs, toDeploy, unreachable, unbumped, sharedOnly, noMarker, migrations: { ...migOut, appliedCount: applied.length }, phases, ownerSteps, aheadOfMigration: callsAhead, holds: holds.holds, staleHolds: holds.stale, staleRollbacks: rb.stale, late, liveAhead, dated, rows }, null, 2));
     process.exit(exitFor(false));
   }
   if (args.has("--record-deploy")) {
@@ -1614,6 +1717,7 @@ async function main(argv) {
   }
   console.log(`DEPLOY LEDGER at ${head} (${new Date().toISOString()})\n`);
   console.log(refusal ? `Checkout: NOT GitHub main (${refusal}).` : `Checkout: HEAD is origin/main.`);
+  console.log(`Frontend: ${frontend.line}`);
   console.log(`Staged-runner record: ${stubs.count} stubs, newest ${stubs.newest ?? "none"}.\n`);
   console.log(`Functions: ${rows.length} (${rows.filter((r) => r.state === "live").length} live at the repo build, ${toDeploy.length} to deploy, ${unreachable.length} could not be checked, ${noMarker.length} without a build marker)`);
   for (const r of toDeploy) console.log(`  DEPLOY  ${r.fn.padEnd(32)} live ${r.have ?? "-"}  ->  ${r.want}${r.rollbackFrom ? "  (a declared rollback)" : ""}`);
@@ -1696,7 +1800,7 @@ async function main(argv) {
       let branch = "";
       try { branch = git("rev-parse", "--abbrev-ref", "HEAD"); } catch { /* detached */ }
       const draftOf = args.has("--message") ? null : (branch && branch !== "HEAD" ? branch : head);
-      for (const l of lovableMessage({ head, draftOf, phases, hold: mig.hold, holds: holds.holds, neverApply: mig.neverApplyPresent, neverApplyWhy: mig.neverApplyWhy, toDeploy, unreachable, liveAhead, dated: dated.checks, ownerSteps })) console.log(l);
+      for (const l of lovableMessage({ head, draftOf, phases, hold: mig.hold, holds: holds.holds, neverApply: mig.neverApplyPresent, neverApplyWhy: mig.neverApplyWhy, toDeploy, unreachable, liveAhead, dated: dated.checks, frontend, ownerSteps })) console.log(l);
     }
   }
   process.exitCode = exitWithDated(args.has("--message"));
