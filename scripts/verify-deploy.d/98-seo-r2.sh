@@ -58,7 +58,8 @@
 # the employers' own endpoints. Nothing is sent or written.
 echo "== 98-r2. the SEO round of 2026-11-07: closed-but-baked share, the bake's own employer reads, the STOP switch, employer-closed stubs, employer names, system names, internal-only postings, survey ads =="
 
-VD98R2_SWITCH=$(/usr/bin/grep -Eo '^export const JOB_POSTING_MARKUP = (true|false);' src/config/seo-switches.ts 2>/dev/null | /usr/bin/grep -Eo '(true|false)' || echo "")
+# The switch as committed; a test hands its own copy by VD98R2_SWITCH_FILE.
+VD98R2_SWITCH=$(/usr/bin/grep -Eo '^export const JOB_POSTING_MARKUP = (true|false);' "${VD98R2_SWITCH_FILE:-src/config/seo-switches.ts}" 2>/dev/null | /usr/bin/grep -Eo '(true|false)' || echo "")
 
 VD98R2_OUT=$(node scripts/posting-closure-check.mjs --site "$SITE" --json 2>&1)
 VD98R2_CODE=$?
@@ -86,7 +87,14 @@ const jobBlocks = (h) => [...String(h).matchAll(/<script type="application\/ld\+
     const pct = (x) => (x === null || x === undefined ? "n/a" : `${(x * 100).toFixed(1)}%`);
     const head = `G1 ${rec.date}: ${rec.checked} live posting pages asked of their employers: ${rec.open} open, ${rec.closed} closed, ${rec.unknown} unknown; closed share ${pct(rec.closedShare)} (95% CI ${pct(rec.wilson95[0])}-${pct(rec.wilson95[1])}), unknown ${pct(rec.unknownShare)}`;
     const judgedRun = !(rec.unknownShare === null || rec.unknownShare > 0.2);
+    // MARKUP OFF, MEASURING FOR RE-ENABLE (2026-11-29): once the switch is
+    // off as served (the ledger entry of every live page says markupWithheld
+    // "switch", which the check records as markup "off"), a share over the
+    // line is the measurement the re-enable decision of the owner reads, not
+    // a breach: the remedy is live, so it is INFO. (No apostrophes in this
+    // block: it sits inside single quotes.)
     if (!judgedRun) out("INFO", `${head} — NOT JUDGED (over 20% unknown)`);
+    else if (rec.markup === "off") out("INFO", `${head} — markup off on every live posting page (the remedy of the STOP rule is live); measuring for re-enable, which the owner decides`);
     else out(rec.closedShare > 0.05 ? "FAIL" : "PASS", `${head} — the owner line is 5%; twice in a row fires the STOP rule`);
     for (const p of (rec.closedPaths ?? []).slice(0, 12)) out("INFO", `G1   closed at the employer: ${p}`);
     // PER VENDOR (SEO check 2026-11-15, F01): the overall share hid four

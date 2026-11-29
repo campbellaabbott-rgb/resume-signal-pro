@@ -36,9 +36,13 @@ if(!r)return new Response("",{status:404,headers:{"content-type":"text/plain"}})
 return new Response(r.body??"",{status:r.status??200,headers:{"content-type":r.type??"text/html"}});};
 `;
 
-function runSection(routes: Route[]): string[] {
+// The switch the section reads is the test's own copy (VD98R2_SWITCH_FILE):
+// these cases were written for the switch on, and the committed file says
+// false since the STOP rule fired (2026-11-29). The off case below hands false.
+function runSection(routes: Route[], markup: "true" | "false" = "true"): string[] {
   const dir = mkdtempSync(join(tmpdir(), "vd-98r2-"));
   dirs.push(dir);
+  writeFileSync(join(dir, "seo-switches.ts"), `export const JOB_POSTING_MARKUP = ${markup};\n`);
   writeFileSync(join(dir, "fetch.cjs"), FETCH_STUB);
   writeFileSync(join(dir, "routes.json"), JSON.stringify(routes));
   writeFileSync(join(dir, "run.sh"), `set -u\nSITE=${SITE}; UA=ua\n. ${JSON.stringify(resolve(ROOT, "scripts/verify-deploy.d/98-seo-r2.sh"))}\n`);
@@ -46,6 +50,7 @@ function runSection(routes: Route[]): string[] {
     ...process.env,
     PATH: `${dirname(process.execPath)}:${process.env.PATH ?? ""}`,
     VD_ROUTES: join(dir, "routes.json"),
+    VD98R2_SWITCH_FILE: join(dir, "seo-switches.ts"),
     NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --require ${join(dir, "fetch.cjs")}`.trim(),
   };
   let out = "";
@@ -100,6 +105,42 @@ function site(fixed: boolean): Route[] {
     { match: "^https://boards-api\\.greenhouse\\.io/v1/boards/acme/jobs/1002$", status: fixed ? 200 : 404, body: "{}", type: "application/json" },
   ];
 }
+
+// THE SWITCH-OFF PUBLISH (2026-11-29): every live page carries no JobPosting
+// and says markupWithheld "switch" in the ledger. G2 must pass it as OFF, and
+// G1 must read a share over the line as the measurement for re-enable (INFO),
+// not a breach; one page still marked up, or a ledger without the reason,
+// keeps G1 judging as before.
+function offSite(allSwitch: boolean): Route[] {
+  const ledger = {
+    postings: {
+      [A]: { state: "live", applyUrl: "https://job-boards.greenhouse.io/acme/jobs/1001", markupWithheld: "switch" },
+      [B]: { state: "live", applyUrl: "https://job-boards.greenhouse.io/acme/jobs/1002", ...(allSwitch ? { markupWithheld: "switch" } : {}) },
+    },
+  };
+  return [
+    { match: `^${esc(`${SITE}/sitemap.xml`)}$`, body: `<urlset>${[A, B].map((p) => `<url><loc>${SITE}${p}</loc></url>`).join("")}</urlset>`, type: "application/xml" },
+    { match: `^${esc(`${SITE}/prerender-ledger.json`)}$`, body: JSON.stringify(ledger), type: "application/json" },
+    { match: `^${esc(`${SITE}${A}`)}$`, body: page("") },
+    { match: `^${esc(`${SITE}${B}`)}$`, body: page("") },
+    { match: "^https://boards-api\\.greenhouse\\.io/v1/boards/acme/jobs/1001$", body: "{}", type: "application/json" },
+    // The employer closed B: 50% closed, over the line.
+    { match: "^https://boards-api\\.greenhouse\\.io/v1/boards/acme/jobs/1002$", status: 404, body: "{}", type: "application/json" },
+  ];
+}
+
+describe("section 98-r2 reads the switch-off publish as the remedy, not a breach", () => {
+  const off = runSection(offSite(true), "false");
+  const mixed = runSection(offSite(false), "false");
+  it("G2 passes the switch OFF on pages serving no JobPosting", () => {
+    expect(has(off, "PASS", /G2 switch OFF: 2 of 2 sitemap posting pages serve no JobPosting/), show(off)).toBe(true);
+  });
+  it("G1 is INFO, measuring for re-enable, when every live page says switch; FAIL when one does not", () => {
+    expect(has(off, "INFO", /G1 .*closed share 50\.0% .*markup off on every live posting page .*measuring for re-enable/), show(off)).toBe(true);
+    expect(has(off, "FAIL", /^FAIL\s+G1 /), show(off)).toBe(false);
+    expect(has(mixed, "FAIL", /G1 .*closed share 50\.0% .*the owner line is 5%/), show(mixed)).toBe(true);
+  });
+});
 
 describe("section 98-r2 judges what it says it judges", () => {
   const bad = runSection(site(false));
