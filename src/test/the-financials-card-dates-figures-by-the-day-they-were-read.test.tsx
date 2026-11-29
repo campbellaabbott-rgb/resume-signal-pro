@@ -157,8 +157,10 @@ describe("the card prints that day, and no other", () => {
     expect(container.querySelector("[data-sec-loaded]")?.getAttribute("data-sec-loaded")).toBe("2026-11-17");
   });
 
-  it("prints July under figures loaded in July", async () => {
-    const { container } = render(<PublicCompanyCardView fin={readFinancials(await fin(after, BX_SITE))} />);
+  it("prints July under figures loaded in July, because the row says July", async () => {
+    const card = readFinancials(await fin(after, BX_SITE));
+    expect(card?.loaded_at).toBe("2026-07-23");
+    const { container } = render(<PublicCompanyCardView fin={card} />);
     expect(container.textContent).toContain(`Figures loaded ${D("2026-07-23")}.`);
   });
 
@@ -186,7 +188,9 @@ describe("the card prints that day, and no other", () => {
 
 describe("the migration", () => {
   it("changes nothing when it runs a second time", async () => {
+    expect(THIS_FILE).toBeTruthy();
     const once = await fin(after, UHAUL);
+    expect(once).toHaveProperty("loaded_at", "2026-11-17");
     await after.exec(strip(FIX));
     expect(await fin(after, UHAUL)).toEqual(once);
   });
