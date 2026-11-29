@@ -37,6 +37,7 @@ import { NO_STREAM_ON_GET, SSE_TRANSPORT_SENTENCE } from "../../supabase/functio
 import { bootKeylessMcp, type KeylessMcp } from "./helpers/keyless-mcp";
 import { ALLOWED, RecordingDb, callApi, loadPublicApi, useDb } from "./helpers/public-api-harness";
 import type { EdgeHandler } from "./helpers/edge-harness";
+import { outOfPlace, rungOf } from "./helpers/section-order";
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 180_000 });
 
@@ -654,10 +655,19 @@ describe("the section never writes, reads job data only through the connector, a
     expect(counted([`POST ${MCP}?forceFunctionRegion=eu-west-1 AUTH:NONE XKEY:NONE PV:2025-06-18 BUDGET:probe DATA:{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"get_job","arguments":{"id":"a:b:c"}}}`])).toHaveLength(1);
   });
 
-  it("the section sorts after every other section, so it reads last", () => {
+  // A later round's section, a rung higher, reads after this one: "sorts
+  // last" held only until it came (round 2's turned round 1's test red).
+  it("the section sorts after every section on its rung or below, and before every section on a higher rung", () => {
     const names = readdirSync(resolve(ROOT, "scripts/verify-deploy.d")).filter((f) => f.endsWith(".sh"));
-    expect([...names].sort().at(-1)).toBe(NAME);
-    expect([...names].sort((a, b) => a.localeCompare(b, "en-US")).at(-1)).toBe(NAME);
+    expect(names.filter((n) => n !== NAME && rungOf(n) <= rungOf(NAME)).length).toBeGreaterThan(10);
+    expect(outOfPlace(names, NAME)).toEqual([]);
+  });
+
+  it("TEETH: a section on its rung that sorts after it is out of place, and one a rung higher is not", () => {
+    const names = readdirSync(resolve(ROOT, "scripts/verify-deploy.d")).filter((f) => f.endsWith(".sh"));
+    expect(outOfPlace([...names, "99zzzzzzzzzzzz-zz-a-later-topic.sh"], NAME)).toHaveLength(3);
+    expect(outOfPlace([...names, "99zzzzzzzzzzzzz-a-later-round.sh"], NAME)).toEqual([]);
+    expect(outOfPlace(names.filter((n) => n !== NAME), NAME)).toHaveLength(1);
   });
 });
 
