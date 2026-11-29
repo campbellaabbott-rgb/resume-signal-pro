@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { count as fmtCount } from "@/lib/format";
+import { useTranslation } from "react-i18next";
+import { money } from "@/lib/format";
 
 interface CurrencyInfo {
   code: string;
@@ -69,7 +70,7 @@ const CURRENCY_MAP: Record<string, CurrencyInfo> = {
   MO: { code: "MOP", symbol: "MOP$", rate: 8.05 },   // Macau
   KW: { code: "KWD", symbol: "د.ك", rate: 0.31 },    // Kuwait
   QA: { code: "QAR", symbol: "ر.ق", rate: 3.64 },    // Qatar
-  BH: { code: "BHR", symbol: "د.ب", rate: 0.38 },    // Bahrain
+  BH: { code: "BHD", symbol: "د.ب", rate: 0.38 },    // Bahrain
   OM: { code: "OMR", symbol: "ر.ع.", rate: 0.38 },   // Oman
   JO: { code: "JOD", symbol: "د.ا", rate: 0.71 },    // Jordan
   KZ: { code: "KZT", symbol: "₸", rate: 520 },       // Kazakhstan
@@ -137,6 +138,27 @@ const CURRENCY_MAP: Record<string, CurrencyInfo> = {
   LV: { code: "EUR", symbol: "€", rate: 0.92 },       // Latvia
   LT: { code: "EUR", symbol: "€", rate: 0.92 },       // Lithuania
 };
+
+/**
+ * THE APPROXIMATIONS THIS PAGE NO LONGER PRINTS (SH-09).
+ *
+ * The rates above were set in December 2025 and do not move. Checkout charges
+ * every currency below in US dollars (none is in create-checkout's table), so
+ * the local figure beside the dollar price is only a conversion, and for
+ * these it goes wrong within months: their cumulative inflation over the
+ * three years to December 2024 approached or passed 100%, the IAS 29 mark of
+ * a hyperinflationary economy, and the 2026-11-18 sweep measured TRY, ARS,
+ * NGN, EGP and VES misstating what the reader is charged. ZWL no longer
+ * circulates (the Zimbabwe gold replaced it in 2024), and the rates for CUP
+ * and MMK are official ones far from what the money trades at.
+ *
+ * For these the page shows the dollar price alone, which is what checkout
+ * charges. The currency itself is unchanged: it is still what the page sends
+ * to checkout.
+ */
+export const STALE_RATE_CURRENCIES: ReadonlySet<string> = new Set([
+  "ARS", "CUP", "EGP", "ETB", "GHS", "HTG", "LAK", "MMK", "NGN", "SDG", "SRD", "TRY", "VES", "ZWL",
+]);
 
 // Map timezone to country code (approximate)
 function getCountryFromTimezone(): string {
@@ -319,10 +341,13 @@ export interface UseCurrencyResult {
   countryCode: string;
   convertFromUSD: (usdAmount: number) => number;
   formatPrice: (usdAmount: number, showUSD?: boolean) => string;
+  /** True when the page should print a local figure beside the dollar price:
+   *  a currency other than the dollar whose rate has not gone stale. */
   isLocalCurrency: boolean;
 }
 
 export function useCurrency(): UseCurrencyResult {
+  const { i18n } = useTranslation();
   const [countryCode, setCountryCode] = useState<string>("US");
 
   useEffect(() => {
@@ -338,33 +363,23 @@ export function useCurrency(): UseCurrencyResult {
   }, []);
 
   const currency = CURRENCY_MAP[countryCode] || CURRENCY_MAP["US"];
-  const isLocalCurrency = currency.code !== "USD";
+  const isLocalCurrency = currency.code !== "USD" && !STALE_RATE_CURRENCIES.has(currency.code);
 
   const convertFromUSD = (usdAmount: number): number => {
     return Math.round(usdAmount * currency.rate);
   };
 
+  // SH-09: the figure is written the reader's language's way (German puts
+  // the euro after the number, Dutch before it with a space), in whole
+  // units, through the one money formatter every pricing surface uses. It
+  // used to glue the map's symbol in front of the number in every language.
+  // A currency whose rate is stale prints the dollar price, which is what
+  // checkout charges.
   const formatPrice = (usdAmount: number, showUSD = false): string => {
-    const localAmount = convertFromUSD(usdAmount);
-    
-    // Format based on currency
-    let formatted: string;
-    if (currency.rate >= 100) {
-      // Large numbers - no decimals
-      formatted = `${currency.symbol}${fmtCount(localAmount)}`;
-    } else if (currency.rate >= 1) {
-      // Medium - maybe 1 decimal for non-round numbers
-      formatted = `${currency.symbol}${localAmount}`;
-    } else {
-      // Small rate (like GBP, EUR) - show decimals
-      const precise = (usdAmount * currency.rate).toFixed(0);
-      formatted = `${currency.symbol}${precise}`;
-    }
-    
-    if (showUSD && isLocalCurrency) {
-      return `${formatted} (~$${usdAmount} USD)`;
-    }
-    
+    const lng = i18n.language;
+    if (!isLocalCurrency) return money(usdAmount, "USD", { digits: 0, lng });
+    const formatted = money(usdAmount * currency.rate, currency.code, { digits: 0, lng });
+    if (showUSD) return `${formatted} (~${money(usdAmount, "USD", { digits: 0, lng })})`;
     return formatted;
   };
 
