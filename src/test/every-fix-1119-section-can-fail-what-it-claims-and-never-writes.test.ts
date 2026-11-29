@@ -22,9 +22,11 @@
  *     check on main's); git is never asked to fetch or to write; the key is
  *     never printed.
  * The sections sort where their names say: after every 99zzzzzzz-bugs-
- * section and before 99zzzzzzzz-board-103, with the fix1121 section still
- * last, in byte order, in en-US order and in bash's own glob order. No
- * section names a build above the one this checkout stamps on that function.
+ * section and before 99zzzzzzzz-board-103, with the fix1121 section in its
+ * rung's place (after every section on its rung or below, before every one a
+ * rung higher, such as round 2's 99zzzzzzzzzzzz-fix1122-connector-r2), in
+ * byte order, in en-US order and in bash's own glob order. No section names
+ * a build above the one this checkout stamps on that function.
  *
  * Where a section reads an all-old production as "not pasted yet" (INFO) by
  * design, the old answer is the mix that section exists to catch:
@@ -71,6 +73,22 @@ type Lane = (typeof LANES)[number];
 /** The fix1119 sections an earlier merge already put on main: not this ship's. */
 const EARLIER = ["account", "board-ui", "free-scan-page", "home-scan", "paid-results", "payments-delivery"];
 const fileOf = (lane: string) => `99zzzzzzz-fix1119-${lane}.sh`;
+
+/**
+ * A section's rung: the count of z's after its "99" (-1 off the ladder). A
+ * section meant to read after the others does so by its rung, so a later
+ * round's section, a rung higher, reads after the fix1121 one: pinning
+ * fix1121 as the LAST name went red the day fix/1122-connector-r2 added
+ * 99zzzzzzzzzzzz-fix1122-connector-r2.sh, with nothing judged changed.
+ */
+const rungOf = (name: string): number => /^99(z*)-/.exec(name)?.[1].length ?? -1;
+const FIX1121 = "99zzzzzzzzzzz-fix1121-connector-errors.sh";
+/** The names in `sorted` out of place around `name`: on its rung or below yet after it, or a rung higher yet before it. */
+function outOfRung(sorted: readonly string[], name: string): string[] {
+  const at = sorted.indexOf(name);
+  if (at < 0) return [`${name} is not among the sections`];
+  return sorted.filter((other, i) => other !== name && (rungOf(other) > rungOf(name)) !== (i > at));
+}
 
 type Route = { match: string; status?: number; headers?: Record<string, string>; body?: string };
 type Run = { lines: string[]; calls: string[]; out: string };
@@ -530,7 +548,7 @@ describe("the fix-1119 ship's verify sections", () => {
     expect(writes([`git-refused\tfetch --quiet origin main`, `curl\tOPTIONS https://p.supabase.co/functions/v1/job-fit\theaders:`])).toEqual([]);
   });
 
-  it("each section sorts where its name says: after every bugs section, before board-103, with the fix1121 section last", () => {
+  it("each section sorts where its name says: after every bugs section, before board-103, with the fix1121 section in its rung's place", () => {
     const names = readdirSync(DIR).filter((f) => f.endsWith(".sh"));
     const bash = (lc: string | null) => {
       const env = { ...process.env };
@@ -552,8 +570,17 @@ describe("the fix-1119 ship's verify sections", () => {
         expect(i, `${what}: ${fileOf(lane)}`).toBeGreaterThan(at("49-deploy-ledger.sh"));
         expect(i, `${what}: ${fileOf(lane)}`).toBeLessThan(at("99zzzzzzzz-board-103.sh"));
       }
-      expect(sorted.at(-1), what).toBe("99zzzzzzzzzzz-fix1121-connector-errors.sh");
+      expect(outOfRung(sorted, FIX1121), what).toEqual([]);
     }
+  });
+
+  it("TEETH: a later round's section a rung higher leaves the fix1121 section in place, and one on its rung after it does not", () => {
+    const names = readdirSync(DIR).filter((f) => f.endsWith(".sh"));
+    const byBytes = (list: string[]) => [...list].sort();
+    expect(outOfRung(byBytes([...names, "99zzzzzzzzzzzz-fix1122-connector-r2.sh"]), FIX1121)).toEqual([]);
+    expect(outOfRung(byBytes([...names, "99zzzzzzzzzzzzz-a-later-round.sh"]), FIX1121)).toEqual([]);
+    expect(outOfRung(byBytes([...names, "99zzzzzzzzzzz-zz-a-later-topic.sh"]), FIX1121)).toEqual(["99zzzzzzzzzzz-zz-a-later-topic.sh"]);
+    expect(outOfRung(byBytes(names.filter((n) => n !== FIX1121)), FIX1121)).toEqual([`${FIX1121} is not among the sections`]);
   });
 
   // Section 49 and every fix1119 B line judge a function by the build it
