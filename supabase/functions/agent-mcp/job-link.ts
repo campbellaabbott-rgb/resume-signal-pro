@@ -14,7 +14,9 @@
 //   - resumebooster.work/jobs/posting/<source>/<token>/<key>[/], each segment
 //     URL-decoded, and the older single-segment /jobs/posting/<id>;
 //   - an employer's own Greenhouse, Lever or Ashby posting link, whose path
-//     names the board token and the posting key the board stores.
+//     names the board token and the posting key the board stores;
+//   - a Workable account link, apply.workable.com/<token>/j/<code>, the
+//     form search cards carry (lane fix/1122-connector-r2, c1).
 //
 // Pure: no I/O.
 
@@ -54,7 +56,36 @@ function employerLink(u: URL): string | null {
   if (/(?:^|\.)lever\.co$/.test(host) && seg.length >= 2 && /^[0-9a-f-]{36}$/i.test(seg[1])) return `lever:${eu}${seg[0]}:${seg[1]}`;
   // jobs.ashbyhq.com/<token>/<uuid>[/application]
   if (/(?:^|\.)ashbyhq\.com$/.test(host) && seg.length >= 2 && /^[0-9a-f-]{36}$/i.test(seg[1])) return `ashby:${seg[0]}:${seg[1]}`;
+  // apply.workable.com/<token>/j/<code>[/], the account link a card carries
+  if (host === "apply.workable.com" && seg.length >= 3 && seg[1] === "j" && WORKABLE_TOKEN.test(seg[0]) && WORKABLE_CODE.test(seg[2])) {
+    return `workable:${seg[0]}:${seg[2]}`;
+  }
   return null;
+}
+
+const WORKABLE_TOKEN = /^[a-z0-9][a-z0-9-]*$/;
+const WORKABLE_CODE = /^[A-Za-z0-9]+$/;
+
+/**
+ * A WORKABLE CARD'S LINK, ONE REDIRECT FEWER (lane fix/1122-connector-r2, c1).
+ * The board stores https://apply.workable.com/j/<code>, which Workable
+ * answers with a 301 to https://apply.workable.com/<token>/j/<code>, the
+ * address under the employer's Workable account (15 of 15 rows measured on
+ * 2026-11-21). That address is built here from the id, so a click skips that
+ * one redirect. An account served on the employer's own domain redirects once
+ * more from there (2 of the 15), so this is one redirect fewer and nothing
+ * more. Only when the id is workable:<token>:<code>, the stored link is
+ * exactly the short form for that code, and the token is lower-case letters,
+ * digits and hyphens; any other link is answered unchanged.
+ */
+export function workableAccountLink(id: unknown, url: unknown): string {
+  const link = typeof url === "string" ? url : String(url ?? "");
+  const m = /^workable:([^:]+):([^:]+)$/.exec(String(id ?? ""));
+  if (!m) return link;
+  const [, token, code] = m;
+  if (!WORKABLE_TOKEN.test(token) || !WORKABLE_CODE.test(code)) return link;
+  if (link !== `https://apply.workable.com/j/${code}`) return link;
+  return `https://apply.workable.com/${token}/j/${code}`;
 }
 
 /** The board id a pasted id or link names, or null when it names none. */

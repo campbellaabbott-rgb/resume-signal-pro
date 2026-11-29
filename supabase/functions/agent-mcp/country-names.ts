@@ -21,6 +21,20 @@
 // country; a part of a country the filter cannot bind (England, Scotland,
 // Wales, Northern Ireland) is read as the country WITH a note that says so;
 // nothing is matched by substring.
+//
+// ROUND 2 (lane fix/1122-connector-r2, a8), judged first against a labelled
+// corpus of over 300 cases frozen in src/test/fixtures/country-names-corpus-r2.json
+// (ISO 3166-1 short names and codes, the frozen ICU and CLDR forms, the 182
+// typed names of 2026-11-21, the reviewer's six and the misses found while
+// building), none of which may read worse than before. Rules, not spellings:
+// (1) " and the " folds to " and "; (2) the part of an ICU "X & Y" name before
+// the "&" reads as that code when it folds to no other name and is not a
+// region or a part of a country, except Turks, Heard and South Georgia (a
+// region of the US state); (3) KSA and Saudi read SA; (4) inside a comma list
+// an ISO inverted "Name, qualifier" is joined back before it is read;
+// (5) Antigua reads AG: in a country field it names the island state, and the
+// city of Antigua Guatemala is searched with country GT. An unread name is
+// still refused.
 
 export const COUNTRY_CODES: readonly string[] = ("AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ " +
   "CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR " +
@@ -76,6 +90,7 @@ const TYPED_NAMES: Readonly<Record<string, readonly string[]>> = {
   BS: ["The Bahamas"], GM: ["The Gambia"], PH: ["The Philippines"], VG: ["Virgin Islands, British"], VI: ["US Virgin Islands", "Virgin Islands, U.S."],
   FK: ["Falkland Islands (Malvinas)", "Falklands"], RE: ["Reunion"], CW: ["Curacao"], SX: ["St. Maarten", "Saint Maarten"], MF: ["Saint-Martin"],
   ST: ["Sao Tome and Principe"], SH: ["Saint Helena, Ascension and Tristan da Cunha"], KG: ["Kyrgyz Republic"], SK: ["Slovak Republic"], ZA: ["RSA"], NZ: ["Aotearoa"],
+  SA: ["KSA", "Saudi"],
 };
 
 // ONE NAME, TWO READINGS: refused, naming both, never guessed.
@@ -88,6 +103,9 @@ const TWO_READINGS: Readonly<Record<string, string>> = {
 const PART_OF: Readonly<Record<string, string>> = { england: "GB", scotland: "GB", wales: "GB", "northern ireland": "GB" };
 // Never a country.
 const REGIONS: ReadonlySet<string> = new Set(["eu", "europe", "european union", "emea", "apac", "latam", "scandinavia", "nordics", "asia", "africa", "middle east", "north america", "south america", "worldwide", "global", "anywhere", "remote"]);
+// The first names of ICU's "X & Y" pairs that are never read alone (rule 2):
+// a people, half of an island pair named for one island, and a region of the US state of Georgia.
+const PAIR_HEADS_NOT_READ: ReadonlySet<string> = new Set(["turks", "heard", "south georgia"]);
 
 const A3: ReadonlyMap<string, string> = new Map(COUNTRY_CODES.map((c, i) => [ALPHA3[i], c]));
 const CODE_SET: ReadonlySet<string> = new Set(COUNTRY_CODES);
@@ -100,26 +118,33 @@ const CODE_SET: ReadonlySet<string> = new Set(COUNTRY_CODES);
 export function foldCountryName(s: unknown): string {
   return String(s ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
     .replace(/&/g, " and ").replace(/['\u2018\u2019`]/g, "").replace(/\./g, "")
-    .replace(/[^a-z0-9]+/g, " ").trim().replace(/^the /, "").replace(/^st /, "saint ").replace(/ st /g, " saint ").trim();
+    .replace(/[^a-z0-9]+/g, " ").trim().replace(/ and the /g, " and ").replace(/^the /, "").replace(/^st /, "saint ").replace(/ st /g, " saint ").trim();
 }
 
-const NAMES: ReadonlyMap<string, string> = (() => {
-  const m = new Map<string, string>();
-  const put = (name: string, code: string) => {
-    const k = foldCountryName(name);
-    if (k) m.set(k, code);
-  };
-  for (const c of COUNTRY_CODES) put(ICU_NAMES[c], c);
-  for (const [c, list] of Object.entries(TYPED_NAMES)) for (const n of list) put(n, c);
-  return m;
-})();
-
-/** Every folded name and the code it reads as: for the test that no name belongs to two codes. */
-export function countryNameTable(): ReadonlyArray<readonly [string, string]> {
+/** Every folded name and the code it reads as, in the order they are put. */
+const TABLE: ReadonlyArray<readonly [string, string]> = (() => {
   const out: Array<readonly [string, string]> = [];
   for (const c of COUNTRY_CODES) out.push([foldCountryName(ICU_NAMES[c]), c]);
   for (const [c, list] of Object.entries(TYPED_NAMES)) for (const n of list) out.push([foldCountryName(n), c]);
-  return out;
+  // Rule 2: the first name of an ICU pair, when it names nothing else.
+  const taken = new Set(out.map(([k]) => k));
+  for (const c of COUNTRY_CODES) {
+    const name = ICU_NAMES[c];
+    if (!name.includes("&")) continue;
+    const head = foldCountryName(name.split("&")[0]);
+    if (!head || taken.has(head) || REGIONS.has(head) || PAIR_HEADS_NOT_READ.has(head)) continue;
+    if (Object.prototype.hasOwnProperty.call(PART_OF, head) || Object.prototype.hasOwnProperty.call(TWO_READINGS, head)) continue;
+    out.push([head, c]);
+    taken.add(head);
+  }
+  return out.filter(([k]) => !!k);
+})();
+
+const NAMES: ReadonlyMap<string, string> = new Map(TABLE);
+
+/** Every folded name and the code it reads as: for the test that no name belongs to two codes. */
+export function countryNameTable(): ReadonlyArray<readonly [string, string]> {
+  return TABLE;
 }
 
 /** The alpha-3 code of a code the board accepts. */
@@ -188,9 +213,24 @@ export function countryArg(value: unknown): CountryArg {
   if (value === undefined || value === null) return out;
   const whole = Array.isArray(value) ? null : readCountry(value);
   const wholeRead = whole !== null && ("code" in whole || "ambiguous" in whole);
-  const parts = wholeRead
+  const pieces = wholeRead
     ? [String(value)]
     : (Array.isArray(value) ? value : String(value).split(",")).map((x) => String(x ?? "").trim()).filter(Boolean);
+  // Rule 4: inside a comma list an ISO inverted name ("Korea, Republic of") is
+  // one entry, joined back when the pair reads as a country and its second
+  // half does not.
+  const parts: string[] = [];
+  for (let i = 0; i < pieces.length; i++) {
+    if (!wholeRead && !Array.isArray(value) && i + 1 < pieces.length) {
+      const pair = `${pieces[i]}, ${pieces[i + 1]}`;
+      if ("code" in readCountry(pair) && !("code" in readCountry(pieces[i + 1]))) {
+        parts.push(pair);
+        i++;
+        continue;
+      }
+    }
+    parts.push(pieces[i]);
+  }
   for (const p of parts) {
     const r = readCountry(p);
     if ("absent" in r) continue;

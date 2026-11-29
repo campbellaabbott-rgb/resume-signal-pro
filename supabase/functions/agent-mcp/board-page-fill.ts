@@ -100,6 +100,13 @@ export type FillResult = {
   refillReads: number;
   /** Set when the page is short while the published hasMore is true. */
   pageShortBecause?: PageShortReason;
+  /**
+   * Set only when the reads answered more rows than the page holds and the
+   * page was cut: the board position after the last row kept. The caller
+   * publishes it as nextOffset, with hasMore true, so no row is skipped
+   * (lane fix/1122-connector-r2, a9).
+   */
+  cutNextOffset?: number;
   count: CountOutcome;
 };
 
@@ -194,6 +201,8 @@ async function settled(p: Promise<BoardAnswer>): Promise<{ ok: true; r: BoardAns
 export async function fillPage(input: FillInput): Promise<FillResult> {
   const now = input.now ?? (() => Date.now());
   const t0 = input.startedAt ?? now();
+  // A fraction is read down, so no refill ever asks for part of a row (a1).
+  const limit = Math.floor(input.limit);
   const controller = new AbortController();
   const abortTimer = setTimeout(() => controller.abort(), Math.max(0, REFILL_ABORT_MS - (now() - t0)));
   try {
@@ -202,6 +211,9 @@ export async function fillPage(input: FillInput): Promise<FillResult> {
     const firstGate = await input.gate(firstRows);
     const rows: Row[] = [...firstGate.kept];
     const seen = new Set(firstRows.map(idOf));
+    // Each row's board position: its read's offset plus its place in that read (a9).
+    const positionOf = new Map<string, number>();
+    firstRows.forEach((j, i) => { if (!positionOf.has(idOf(j))) positionOf.set(idOf(j), input.offset + i); });
     let dropped = firstGate.dropped;
     let answered = firstRows.length;
     let last = first;
@@ -212,13 +224,14 @@ export async function fillPage(input: FillInput): Promise<FillResult> {
     let because: PageShortReason | undefined;
     let countP: Promise<CountOutcome> | null = null;
 
-    while (refilling && rows.length < input.limit && last.hasMore === true) {
+    while (refilling && rows.length < limit && last.hasMore === true) {
       const next = last.nextOffset;
       if (typeof next !== "number" || !Number.isFinite(next) || next <= askedOffset) { because = "no_next_offset"; break; }
       if (refillReads >= MAX_REFILL_READS) { because = "refill_limit"; break; }
       if (next > input.deepestOffset) { because = "deepest_offset"; break; }
       if (now() - t0 >= REFILL_START_BUDGET_MS) { because = "time_budget"; break; }
-      const missing = input.limit - rows.length;
+      const missing = limit - rows.length;
+      if (missing < 1) break;
       const refillBody = { ...input.body, offset: next, limit: missing, noLog: true };
       refillReads++;
       if (input.countRead && !countP && countReadAllowed(input.body, first, firstGate.dropped)) {
@@ -231,6 +244,7 @@ export async function fillPage(input: FillInput): Promise<FillResult> {
       if (gotRows.some((j) => seen.has(idOf(j)))) { because = "board_moved"; break; }
       const g = await input.gate(gotRows);
       for (const j of gotRows) seen.add(idOf(j));
+      gotRows.forEach((j, i) => { if (!positionOf.has(idOf(j))) positionOf.set(idOf(j), next + i); });
       rows.push(...g.kept);
       dropped = addDropped(dropped, g.dropped);
       answered += gotRows.length;
@@ -238,7 +252,10 @@ export async function fillPage(input: FillInput): Promise<FillResult> {
       askedOffset = next;
     }
     // The reason is published only for a page that is short while it says more exists.
-    const pageShortBecause = rows.length < input.limit && last.hasMore === true ? because : undefined;
+    const pageShortBecause = rows.length < limit && last.hasMore === true ? because : undefined;
+    // A page cut to its limit points past its last kept row, never past rows it dropped (a9).
+    const lastKept = rows.length > limit && limit >= 1 ? positionOf.get(idOf(rows[limit - 1])) : undefined;
+    const cutNextOffset = typeof lastKept === "number" ? lastKept + 1 : undefined;
 
     let count: CountOutcome = { state: "none" };
     if (countP) {
@@ -246,8 +263,9 @@ export async function fillPage(input: FillInput): Promise<FillResult> {
       count = await Promise.race([countP, late]);
     }
     return {
-      rows: rows.slice(0, input.limit), first, last, answered, dropped, refillReads,
+      rows: rows.slice(0, limit), first, last, answered, dropped, refillReads,
       ...(pageShortBecause ? { pageShortBecause } : {}),
+      ...(cutNextOffset !== undefined ? { cutNextOffset } : {}),
       count,
     };
   } finally {

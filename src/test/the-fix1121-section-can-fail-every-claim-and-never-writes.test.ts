@@ -38,6 +38,7 @@ import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { readToolArgs } from "../../supabase/functions/agent-mcp/tool-args.ts";
+import { outOfPlace, rungOf } from "./helpers/section-order";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -667,10 +668,19 @@ describe("the section never writes and never prints a key", () => {
     expect(counted([`POST ${MCP} AUTH:NONE XKEY:NONE BUDGET:probe DATA:{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"get_job","arguments":{"id":"a:b:c"}}}`])).toHaveLength(1);
   });
 
-  it("the section sorts after every other section, so it reads last", () => {
+  // A later round's section, a rung higher, reads after this one: "sorts
+  // last" held only until it came (round 2's turned round 1's test red).
+  it("the section sorts after every section on its rung or below, and before every section on a higher rung", () => {
     const names = readdirSync(resolve(ROOT, "scripts/verify-deploy.d")).filter((f) => f.endsWith(".sh"));
-    expect([...names].sort().at(-1)).toBe(NAME);
-    expect([...names].sort((a, b) => a.localeCompare(b, "en-US")).at(-1)).toBe(NAME);
+    expect(names.filter((n) => n !== NAME && rungOf(n) <= rungOf(NAME)).length).toBeGreaterThan(10);
+    expect(outOfPlace(names, NAME)).toEqual([]);
+  });
+
+  it("TEETH: a section on its rung that sorts after it is out of place, and one a rung higher is not", () => {
+    const names = readdirSync(resolve(ROOT, "scripts/verify-deploy.d")).filter((f) => f.endsWith(".sh"));
+    expect(outOfPlace([...names, "99zzzzzzzzzzz-zz-a-later-topic.sh"], NAME)).toHaveLength(3);
+    expect(outOfPlace([...names, "99zzzzzzzzzzzz-a-later-round.sh"], NAME)).toEqual([]);
+    expect(outOfPlace(names.filter((n) => n !== NAME), NAME)).toHaveLength(1);
   });
 });
 

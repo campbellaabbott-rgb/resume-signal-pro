@@ -62,11 +62,17 @@ export function statsFeedFreshness(row: FreshnessRow): Record<string, unknown> |
 export const FRESHNESS_TTL_MS = 5 * 60_000;
 /** How long past the page an answer waits for a read still in flight. */
 export const FRESHNESS_GRACE_MS = 250;
+/** How long a failed read is remembered, so a source that is down is asked once a minute (lane fix/1122-connector-r2, a5). */
+export const FRESHNESS_FAIL_TTL_MS = 60_000;
+/** A read still unsettled after this long is a failure. */
+export const FRESHNESS_READ_DEADLINE_MS = 2_000;
 
 /**
  * The per-isolate memory: `get()` starts (or shares) one read and resolves to
  * the row, or null on any failure; a row read inside FRESHNESS_TTL_MS is
- * answered without a read.
+ * answered without a read. A failure (a rejection, or a read past
+ * FRESHNESS_READ_DEADLINE_MS) is remembered for FRESHNESS_FAIL_TTL_MS, so
+ * every search in that minute answers at once without the field.
  */
 export function freshnessCache(readRow: () => Promise<FreshnessRow>, now: () => number = () => Date.now()) {
   let held: { at: number; row: FreshnessRow } | null = null;
@@ -75,13 +81,23 @@ export function freshnessCache(readRow: () => Promise<FreshnessRow>, now: () => 
     get(): Promise<FreshnessRow> {
       if (held && now() - held.at < FRESHNESS_TTL_MS) return Promise.resolve(held.row);
       if (inFlight) return inFlight;
-      inFlight = readRow()
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const deadline = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("freshness read past its deadline")), FRESHNESS_READ_DEADLINE_MS);
+      });
+      inFlight = Promise.race([readRow(), deadline])
         .then((row) => {
           held = { at: now(), row };
           return row;
         })
-        .catch(() => null)
-        .finally(() => { inFlight = null; });
+        .catch(() => {
+          held = { at: now() - FRESHNESS_TTL_MS + FRESHNESS_FAIL_TTL_MS, row: null };
+          return null;
+        })
+        .finally(() => {
+          if (timer !== undefined) clearTimeout(timer);
+          inFlight = null;
+        });
       return inFlight;
     },
   };

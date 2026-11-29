@@ -103,7 +103,10 @@ import { postingExcerptOf } from "./posting-excerpt.ts";
 // query (spec D2 §2.3). An employer name is resolved by job-board itself, one
 // rule for every spelling (sweep S12-080).
 import { locationAsField, placeHint, placeInQuery, readLocationArg, readQuery, sponsorshipOnly, type QueryReading } from "./query-place.ts";
-import { parseJobId } from "./job-link.ts";
+import { parseJobId, workableAccountLink } from "./job-link.ts";
+// Where the board runs when this server calls it: beside the database (lane
+// fix/1122-connector-r2, b1). A byte-identical copy of public-api's module.
+import { EDGE_REGION_HEADER, boardRegionHeader, pinnedRead } from "./board-region.ts";
 // OpenAI's published ChatGPT egress as last read, for when the live list
 // cannot be (sweep S12-085).
 import { BUNDLED_CHATGPT_EGRESS_V4 } from "./chatgpt-egress.ts";
@@ -133,6 +136,7 @@ import {
   type Edition,
   type MeterDecision,
   type Partition,
+  secretKeyId,
 } from "./allowance.ts";
 // OAuth for the hosts that hold only a token (claude.ai, ChatGPT): the token
 // is verified by the module, its subject mapped to the account's one live
@@ -183,11 +187,13 @@ import {
   isModernRequest,
   modernFallback,
   negotiatedVersion,
+  isStreamableListen,
+  NO_STREAM_ON_GET,
   wantsEventStream,
 } from "./protocol.ts";
 // A tool's arguments read as the caller meant them, or answered without and
 // said first (owner D3); a value left empty is not sent (items 2, 11 and 12).
-import { BACKSTOPPED_FILTERS, dropUnsent, isSent, readFilterValues, readToolArgs, splitIds, type ArgNotes, type ArgOutcome, type DeclaredArg } from "./tool-args.ts";
+import { BACKSTOPPED_FILTERS, companyNamesOf, dropUnsent, foldName, isLegalForm, isSent, pageLimit, readFilterValues, readToolArgs, splitIds, type ArgNotes, type ArgOutcome, type DeclaredArg } from "./tool-args.ts";
 // A country given by name, read as its code from a fixed table (item 3). A
 // byte-identical copy of public-api's module.
 import { COUNTRY_FIX, countryArg } from "./country-names.ts";
@@ -384,7 +390,8 @@ const SUPPORTED_METHODS = ["initialize", "tools/list", "tools/call", "prompts/li
 // 2026-11-19.1 (OD16, lane api4/od16-federal, owner's yes of 2026-11-18): U.S. federal rows leave the withheld list; search, debug, fit, get_job, get_jobs, apply_myself and check_apply_support hand on a federal posting only once the agency's who-may-apply statement is stored (read beside the page, fenced), each card carrying a federal block (agency, who may apply, closing date, on our board since, official link, OPM's notice) and no postedAt, and each result federalAttribution with the date the board last read the feed; check_jobs_open checks federal ids. Needs job-board .104's migration 20261119110000 (who_may_apply) applied first.
 // 2026-11-21.1 (lane fix/1121-connector-errors, the owner's "people are getting errors when using the mcp and API - lets fix it"): a search page refills past withheld rows (at most two more reads, the shortfall only, 3 s to start and 6 s to answer) and its total leaves them out only when a count read proves the same search; a wrong argument name is read as the one meant and said back, and (owner D3) a name a search tool does not take is answered without, said on the answer's first line with a did-you-mean and counted would_refuse, never refused in this build, sponsorship and seniority names get fixed answers, string booleans and spec-3's value synonyms are read and said, a corrected call is counted corrected (migration 20261206130000 first), and an empty value is not sent; a country is read by name (USA, UK, Ireland) or refused naming both readings; a keyless limit above the cap says the page it got; both employer tools take an employer's name and resolve it in one board call, a name they cannot place being a row with candidates; key_status answers with no key; a revoked key on a keyless tool gets its answer, keyless; full-time, junior and on-site reach the board as its values and posted today is not every posting; ids in one comma string are checked one by one; a refused call is counted under its tool or under unknown; the card keeps the employer match label and the guide says total counts title, employer-name and department matches; every search answer carries feedFreshness; initialize answers 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05 as asked, a 2025-03-26 batch is read, a 2026-07-28 request is told to fall back to initialize, and an SSE client is told the transport.
 // 2026-11-21.2 (lane fix/1121-connector-errors, the review of 2026-11-22): a misspelt argument name's suggestion is argumentDidYouMean, declared in search_jobs' outputSchema, and a reader's note never overwrites a key the answer already carries, so the board's own didYouMean (a string) survives and a client that checks structuredContent against the schema accepts the answer; a page that withheld rows keeps refilling while it is short, says more and has a refill read left (a refill the board answered short no longer ends it), so a short page that withheld rows always names pageShortBecause; a country typed with punctuation (N/A, n.a.) is unread, never the code its letters spell.
-const FN_BUILD = "agent-mcp.2026-11-21.2";
+// 2026-11-22.1 (lane fix/1122-connector-r2, round 2 of the owner's "people are getting errors when using the mcp and API - lets fix it"): a limit under 1 or not a number is the default page and a fraction is read down, said in limitApplied; the board is asked to run beside the database (x-region eu-west-1 unless BOARD_REGION says otherwise, one retry without it when the gateway answers) and the answer says where it ran (x-rb-board-region); each isolate logs once which secret keys the keyless buckets, by a six-hex key id; a Workable card links one redirect fewer and an answer holding an iCIMS card on *.icims.com says once to hand the person the link; search_jobs says cards carry no description and declares feedFreshness; the annual salary is in the posting's currency; a revoked key is told the three ways a key is retired; a search the board could not finish says to narrow it and a board not reached says so, each with only what is known about counting; a listening GET is not told to change transport and every 405 carries Allow; one job id under the other tool's name is read; a legal form after a comma is never an employer; debug_search keeps the no-log wish and a fit row carries the caller's edition.
+const FN_BUILD = "agent-mcp.2026-11-22.1";
 /** Where a free key is minted — the page every refusal in this file points at. */
 const MINT_URL = "https://resumebooster.work/data-api";
 /** Where a pass is bought, signed in — the fix every pass refusal names. */
@@ -480,6 +487,13 @@ const CHECK_JOBS_OPEN_MAX = 200;
 const GET_JOBS_MAX = 10;
 const GET_JOBS_CONCURRENCY = 5;
 /**
+ * The description cuts (lane fix/1122-connector-r2, d6): get_jobs' per
+ * posting, and get_job's whole one. runGetJob's call site still spells its
+ * cut as a number (a guard pins it there); a test holds the two equal.
+ */
+const GET_JOBS_DESCRIPTION_CUT = 8_000;
+const GET_JOB_DESCRIPTION_CUT = 24_000;
+/**
  * The characters of description get_jobs hands back in all, across its ten
  * cards. Ten descriptions of 8,000 each is a page no model reads whole; past
  * this the longest are cut further and the answer says truncatedForSize.
@@ -522,7 +536,7 @@ const KEY_REFUSALS = {
   ],
   revoked: [
     "This key has been revoked.",
-    `A newer key replaced it, it went unused for 30 days, or it was a free key issued before keys needed a confirmed email (2026-10-04). Use your newest key, or get one at ${MINT_URL} (we email you a link) and update every app that holds the old one.`,
+    `The key was revoked: a fourth key confirmed for the same mailbox retired it as the least recently used of three, it went unused for 30 days, or it was a free key issued before keys needed a confirmed email (2026-10-04). Use your newest key, or get one at ${MINT_URL} (we email you a link) and update every app that holds the old one.`,
   ] as [string, string],
   unknown_key: [
     "That key is not recognised.",
@@ -667,6 +681,11 @@ function bucketSecret(): string {
   const own = (Deno.env.get("MCP_BUCKET_SECRET") ?? "").trim();
   return own || `service-role:${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""}`;
 }
+/** Which secret keyed the buckets: the owner's own, or the service-role fallback (CTR-1). */
+const bucketSecretSource = (): "MCP_BUCKET_SECRET" | "service-role" =>
+  (Deno.env.get("MCP_BUCKET_SECRET") ?? "").trim() ? "MCP_BUCKET_SECRET" : "service-role";
+/** One log line per isolate naming the bucket secret's source and its key id, never the secret. */
+let keyIdLogged = "";
 
 async function sha256Hex(s: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -717,10 +736,12 @@ function browserGated(handle: (req: Request) => Promise<Response>): (req: Reques
   };
 }
 
+// Every 405 names what this address takes (RFC 9110; lane fix/1122-connector-r2, L3):
+// POST, and OPTIONS for the preflight; a GET is answered 405 here.
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json", ...cors, ...extra },
+    headers: { "Content-Type": "application/json", ...cors, ...(status === 405 ? { Allow: "POST, OPTIONS" } : {}), ...extra },
   });
 
 // ── JSON-RPC plumbing ───────────────────────────────────────────────────────
@@ -815,8 +836,18 @@ type Ctx = {
   noLog: boolean;
   /** A keyless caller: one page of ten, offsets to 200, fifty ids to check. */
   keyless: boolean;
+  /**
+   * What this request's board reads recorded (lane fix/1122-connector-r2,
+   * b1): the region the board ran in. One holder per request, shared by the
+   * shallow copies a runner makes; the shared default KEYED_CTX has none, so
+   * nothing is recorded across requests.
+   */
+  record?: { boardRegion?: string };
 };
 const KEYED_CTX: Ctx = { edition: "other", noLog: false, keyless: false };
+/** The response header that says where this request's board reads ran (b1). */
+const boardRegionOut = (record: { boardRegion?: string } | undefined): Record<string, string> =>
+  record?.boardRegion ? { "x-rb-board-region": record.boardRegion.slice(0, 40) } : {};
 
 /**
  * Internal POST to the job-board function. The anon key is the right
@@ -825,9 +856,13 @@ const KEYED_CTX: Ctx = { edition: "other", noLog: false, keyless: false };
  */
 async function board(body: Record<string, unknown>, ctx: Ctx = KEYED_CTX, signal?: AbortSignal): Promise<Record<string, unknown>> {
   const anon = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-  let res: Response;
-  try {
-    res = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/job-board`, {
+  // A ChatGPT caller's search is not written to the board's demand log
+  // (owner decision 2026-10-11; OpenAI forbids collecting query
+  // patterns). job-board honours the flag only beside the reader proof
+  // below, from job-board .93 on; until then it is ignored, never refused.
+  const sent = JSON.stringify(ctx.noLog ? { ...body, noLog: true } : body);
+  const send = async (region: Record<string, string>) =>
+    fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/job-board`, {
       method: "POST",
       // Only a refill or count read passes a signal (item 1): it is abandoned
       // when its page's time is up; every other read runs as it always has.
@@ -835,17 +870,20 @@ async function board(body: Record<string, unknown>, ctx: Ctx = KEYED_CTX, signal
       headers: {
         "Content-Type": "application/json", Authorization: `Bearer ${anon}`, apikey: anon, ...searchCallerHeader("mcp"),
         ...(await boardReaderHeader(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "")),
+        // Beside the database (b1): one more read without it when the gateway answered for a pinned one.
+        ...region,
       },
-      // A ChatGPT caller's search is not written to the board's demand log
-      // (owner decision 2026-10-11; OpenAI forbids collecting query
-      // patterns). job-board honours the flag only beside the reader proof
-      // above, from job-board .93 on; until then it is ignored, never refused.
-      body: JSON.stringify(ctx.noLog ? { ...body, noLog: true } : body),
+      body: sent,
     });
+  let res: Response;
+  try {
+    res = await pinnedRead(boardRegionHeader(Deno.env.get("BOARD_REGION")), send, () => !!signal?.aborted);
   } catch (e) {
     if (signal?.aborted) throw e;
     throw new BoardTransportError(`board unreachable: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
   }
+  const ran = res.headers.get(EDGE_REGION_HEADER);
+  if (ran && ctx.record) ctx.record.boardRegion = ran;
   // A gateway that never reached the board (502, 503) is transport; a 504 is
   // the board running out of time, which is the expensive case and is NOT.
   if (res.status === 502 || res.status === 503) throw new BoardTransportError(`board answered ${res.status}`);
@@ -1098,6 +1136,10 @@ function compactJob(j: Record<string, unknown>, ctx: Ctx = KEYED_CTX, detail = f
   ] as const) {
     if (v !== undefined && v !== null && v !== "") out[k] = v;
   }
+  // One redirect fewer on a Workable card (c1). An iCIMS card on a host that
+  // asks automated readers to stay out carries nothing here: the answer that
+  // holds it says so once (openYourselfOn, c2).
+  if (typeof out.applyUrl === "string") out.applyUrl = workableAccountLink(j.id, out.applyUrl);
   for (const k of CARD_STRUCTURED_FIELDS) {
     if (j[k] !== undefined && j[k] !== null) out[k] = j[k];
   }
@@ -1119,6 +1161,33 @@ function compactJob(j: Record<string, unknown>, ctx: Ctx = KEYED_CTX, detail = f
   if (typeof j.id === "string" && j.id) out.siteUrl = SITE_JOB_URL_TRACKED(j.id, "search", ctx.edition);
   if (federal) out.federal = federal;
   return out;
+}
+
+/**
+ * AN EMPLOYER'S SITE THAT ASKS AUTOMATED READERS TO STAY OUT (lane
+ * fix/1122-connector-r2, c2): iCIMS career sites on *.icims.com answer
+ * robots.txt with a disallow for every automated reader. The posting is real
+ * and stays; the person opens it. SAID ONCE PER ANSWER, never per card: the
+ * sentence on each of ten iCIMS cards took a keyless page past the slim
+ * page's 8 KB (a-model-reads-slim-cards-and-a-chatgpt-search-is-not-logged),
+ * so the answer holding such a card carries it at its top level, naming the
+ * cards by their link's host. Undeclared in the output schemas on purpose
+ * (additionalProperties is true, and the keyed listing has no bytes to spare).
+ */
+const OPEN_YOURSELF =
+  "Cards linking to *.icims.com: those sites ask automated readers to stay out, so give the person applyUrl to open it themselves.";
+/** The answer-level openYourself sentence when any row or card in it links an iCIMS site on *.icims.com, else nothing. */
+function openYourselfOn(rows: ReadonlyArray<Record<string, unknown>>): { openYourself?: string } {
+  return rows.some(asksReadersOut) ? { openYourself: OPEN_YOURSELF } : {};
+}
+function asksReadersOut(j: Record<string, unknown>): boolean {
+  const vendor = String(j.source ?? "") || vendorOfId(j.id);
+  if (vendor !== "icims" || typeof j.applyUrl !== "string") return false;
+  try {
+    return new URL(j.applyUrl).hostname.toLowerCase().endsWith(".icims.com");
+  } catch {
+    return false;
+  }
 }
 
 /** Every honesty field the board published, passed through under one roof. */
@@ -1227,8 +1296,8 @@ const JOB_CARD_SCHEMA = {
     employmentType: { type: "string" },
     department: { type: "string" },
     salary: { type: "string", description: "The posting's pay as text: the employer's pay field, as the vendor gives it or written out by the board from its figures, or a pay line the board read from the description, which on rare postings is a business figure (a deal size, a revenue), not pay." },
-    salaryMinAnnual: { type: "number", description: "Annual USD-equivalent floor parsed by the board; absent when unstated (absence is not zero)." },
-    salaryMaxAnnual: { type: "number" },
+    salaryMinAnnual: { type: "number", description: "Annual floor in the posting's own currency (salaryCurrency), parsed by the board; absent when unstated (absence is not zero)." },
+    salaryMaxAnnual: { type: "number", description: "Annual ceiling in the posting's own currency (salaryCurrency)." },
     salaryPeriod: { type: "string" },
     salaryCurrency: { type: "string" },
     experienceBand: { type: "string", enum: ["entry", "mid", "senior", "expert"] },
@@ -1590,7 +1659,8 @@ const TOOLS = [
       "Returns slim job cards with the board's parsed pay (salaryMinAnnual/salaryMaxAnnual) and seniority, plus its honesty " +
       "disclosures: totals (a floor when countCapped; countUnavailable when unknown), filters it could not honour (ignoredFilters), " +
       "words it read as filters (intentFilters) and spelling suggestions. Answers with no key: one page of " +
-      `${ANON_SEARCH_LIMIT} rows to offset ${ANON_ALLOWANCE.maxOffset}; a key pages up to ${KEYED_SEARCH_LIMIT}.`,
+      `${ANON_SEARCH_LIMIT} rows to offset ${ANON_ALLOWANCE.maxOffset}; a key pages up to ${KEYED_SEARCH_LIMIT}. ` +
+      `Cards carry no description: get_job returns one whole, and get_jobs returns up to ${GET_JOBS_MAX}.`,
     annotations: READS_THE_BOARD,
     inputSchema: {
       type: "object",
@@ -1598,7 +1668,10 @@ const TOOLS = [
     },
     outputSchema: {
       type: "object",
-      properties: { jobs: { type: "array", items: JOB_CARD_SCHEMA }, ...DISCLOSURE_SCHEMA },
+      properties: {
+        jobs: { type: "array", items: JOB_CARD_SCHEMA }, ...DISCLOSURE_SCHEMA,
+        feedFreshness: { type: "object", description: "How fresh the board is: p50Minutes, p95Minutes, asOf and basis; absent when unknown." },
+      },
       required: ["jobs"],
       additionalProperties: true,
     },
@@ -1622,7 +1695,7 @@ const TOOLS = [
       type: "object",
       properties: {
         ...JOB_CARD_SCHEMA.properties,
-        description: { type: "string", description: "The posting's full text, cut at 24,000 characters with a [truncated] marker." },
+        description: { type: "string", description: `The posting's full text, cut at ${GET_JOB_DESCRIPTION_CUT.toLocaleString("en-US")} characters with a [truncated] marker.` },
         job: { type: "null", description: "Present and null when there is no posting; read closed / agedOut / notFound beside it." },
         closed: { type: "object", additionalProperties: true },
         agedOut: { type: "object", additionalProperties: true },
@@ -1952,11 +2025,10 @@ const TOOLS = [
             accountLinked: { type: "boolean" },
             id: { type: ["string", "null"], description: "The key's row id, not the key, which the server never holds." },
           },
-          required: ["tier", "paid", "accountLinked"],
           additionalProperties: true,
         },
-        rate: { type: "object", properties: { limit: { type: "integer" }, used: { type: "integer" }, remaining: { type: "integer" }, resetsInSeconds: { type: "integer" } }, required: ["limit", "remaining"], additionalProperties: true },
-        quota: { type: "object", properties: { limit: { type: "integer" }, used: { type: "integer" }, remaining: { type: "integer" }, resetsInSeconds: { type: "integer" } }, required: ["limit", "remaining"], additionalProperties: true },
+        rate: { type: "object", properties: { limit: { type: "integer" }, used: { type: "integer" }, remaining: { type: "integer" }, resetsInSeconds: { type: "integer" } }, additionalProperties: true },
+        quota: { type: "object", properties: { limit: { type: "integer" }, used: { type: "integer" }, remaining: { type: "integer" }, resetsInSeconds: { type: "integer" } }, additionalProperties: true },
         features: {
           type: "object",
           properties: {
@@ -1965,7 +2037,6 @@ const TOOLS = [
             fitFreeLeftToday: { type: ["integer", "null"], description: "Free scorings left today; null when the key has the full allowance." },
             rankedEngine: { type: "boolean", description: "/v1/jobs?engine=ranked on the data API: paid tiers only." },
           },
-          required: ["fit_resume", "fitDailyLimit", "rankedEngine"],
           additionalProperties: true,
         },
         counted: { type: "string" },
@@ -2354,6 +2425,7 @@ function guideText(edition: Edition, keyed: boolean): string {
     `- \`unknownCompanies\` names an employer this board does not carry under that name, and \`companiesUnresolved\` a name that matched no single employer, or only a board with under 10 open roles, which we carry, with candidates to ask about before you use one: neither is an employer with no openings.`,
     `- Pay and seniority arrive parsed (\`salaryMinAnnual\`, \`salaryMaxAnnual\`, \`experienceBand\`, \`minYears\`) and are ABSENT when the posting states none: absence is not zero.`,
     `- \`applyForm: true\` on a card means \`${tool("apply_myself")}\` can read that employer's form for you.`,
+    `- \`openYourself\` on an answer names the cards whose career site asks automated readers not to open its pages (those linking to *.icims.com): give the person their \`applyUrl\` to open in their own browser, and do not open it yourself.`,
     ``,
     `## The ledger`,
     ``,
@@ -2615,10 +2687,13 @@ async function answerRead(client: SupabaseClient, read: MeteredRead, d: Decision
  * disclosures() passes through — a second cap in this file would only be a
  * silent one.
  */
+// A piece that is exactly a legal form after another piece ("Stripe, Inc.")
+// is the tail of the name before it, never an employer of its own: dropped,
+// so it never spends one of the board's five name lookups (lane
+// fix/1122-connector-r2, N3; tool-args.ts companyNamesOf).
 const companyTokens = (v: unknown): string[] =>
-  (Array.isArray(v) ? v : String(v ?? "").split(","))
-    .map((c) => String(c ?? "").trim())
-    .filter(Boolean);
+  // A comma string's pieces lose a legal form after another piece (N3); an array is taken whole.
+  companyNamesOf(Array.isArray(v) ? v : String(v ?? "").split(","), { split: !Array.isArray(v) }).names;
 
 /**
  * Employers one search may name (review of 9fe3bc0d). A token-shaped entry
@@ -2686,7 +2761,8 @@ function readIds(sent: readonly string[]): { ids: string[]; asSent: Map<string, 
 
 /** The board `list` body for a tool's args — one mapping, shared by search and debug. */
 function searchBody(args: Record<string, unknown>): Record<string, unknown> {
-  const limit = Math.max(1, Math.min(KEYED_SEARCH_LIMIT, Number(args.limit ?? 20) || 20));
+  // The page size pageLimit reads (a1: under 1, not a number or a fraction), held to the cap.
+  const limit = Math.min(KEYED_SEARCH_LIMIT, Number(args.limit === undefined ? 20 : pageLimit(args.limit, KEYED_SEARCH_LIMIT, 20)));
   const companies = companyTokens(args.companies);
   if (companies.length > COMPANIES_PER_CALL) {
     throw new ToolArgumentError(
@@ -2994,7 +3070,13 @@ function unboundScope(asked: readonly string[], r: Record<string, unknown>): Rec
  * `employerNotes` is set only on the re-run below: the board's words about an
  * employer name it did not resolve, carried onto the answer searched as typed.
  */
-async function runSearchJobs(input: Record<string, unknown>, ctx: Ctx = KEYED_CTX, employerNotes: Record<string, unknown> | null = null): Promise<unknown> {
+async function runSearchJobs(
+  input: Record<string, unknown>,
+  ctx: Ctx = KEYED_CTX,
+  employerNotes: Record<string, unknown> | null = null,
+  /** Set only on N3's one re-read: what was swapped, said in companiesNote; never a second re-read. */
+  legalFormRead: { notes: string[] } | null = null,
+): Promise<unknown> {
   // THE COUNTRY AS ITS CODES BEFORE ANYTHING READS IT (item 3): "Ireland" was
   // sent to the board as typed, dropped there, and the search ran over every
   // country. The reading of the query and of "City, <country>" get the codes.
@@ -3024,6 +3106,9 @@ async function runSearchJobs(input: Record<string, unknown>, ctx: Ctx = KEYED_CT
   const body = searchBody(args);
   const offset = Math.max(0, Number(args.offset ?? 0) || 0);
   const scope = companyTokens(args.companies);
+  // A NAME WITH ITS LEGAL FORM, READ THE OTHER WAY ONCE (N3): a miss the other
+  // form can fix is read again inside this counted call, at most once.
+  const legal = !employerNotes && !legalFormRead ? legalFormFallback(input.companies, r) : null;
   // A PAGE OF ROWS THIS SERVER MAY HAND ON (item 1): refilled, at most twice,
   // only for rows actually dropped; see board-page-fill.ts for every bound.
   const fill = await fillPage({
@@ -3038,8 +3123,9 @@ async function runSearchJobs(input: Record<string, unknown>, ctx: Ctx = KEYED_CT
     countRead: true,
     // A page this call will not serve is never refilled.
     proceed: (first) =>
-      !(!employerNotes && reading?.companies && employerUnread(first, scope)) && !unboundScope(scope, first) && !ignoredSentFilter(body, first),
+      !legal && !(!employerNotes && reading?.companies && employerUnread(first, scope)) && !unboundScope(scope, first) && !ignoredSentFilter(body, first),
   });
+  if (legal) return await runSearchJobs({ ...input, companies: legal.companies }, ctx, null, { notes: legal.notes });
   // "jobs at <Name>" that the board resolved to no employer is searched again
   // as typed (connect W1, BR-09), inside the same counted call, and the
   // board's own words about the name ride along.
@@ -3065,16 +3151,23 @@ async function runSearchJobs(input: Record<string, unknown>, ctx: Ctx = KEYED_CT
   // redistribution filter: a count only, never the rows.
   const answered = fill.answered;
   const jobs = fill.rows;
-  const out: Record<string, unknown> = { jobs: jobs.map((j) => compactJob(j, ctx)), ...disclosures(r), ...federalAttribution(jobs) };
+  const out: Record<string, unknown> = { jobs: jobs.map((j) => compactJob(j, ctx)), ...disclosures(r), ...federalAttribution(jobs), ...openYourselfOn(jobs) };
   // The next page is the one after the last read kept (item 1).
   if (fill.last !== r) {
     if (fill.last.hasMore !== undefined) out.hasMore = fill.last.hasMore;
     if (typeof fill.last.nextOffset === "number") out.nextOffset = fill.last.nextOffset;
     else delete out.nextOffset;
   }
+  // A page cut to its limit points past its last kept row (a9).
+  if (fill.cutNextOffset !== undefined) {
+    out.nextOffset = fill.cutNextOffset;
+    out.hasMore = true;
+  }
   if (fill.refillReads) out.refillReads = fill.refillReads;
   if (fill.pageShortBecause) out.pageShortBecause = fill.pageShortBecause;
   if (reading) out.locationInterpreted = reading;
+  const companiesNote = [...droppedLegalFormNotes(input.companies), ...(legalFormRead?.notes ?? [])];
+  if (companiesNote.length) out.companiesNote = companiesNote.join(" ");
   if (locationNote) out.locationNote = locationNote;
   if (employerNotes) Object.assign(out, employerNotes);
   if (reading?.sponsorship) out.sponsorshipNote = SPONSORSHIP_NOTE;
@@ -3120,15 +3213,19 @@ async function runSearchJobs(input: Record<string, unknown>, ctx: Ctx = KEYED_CT
   }
   // A count the board gave and the page has already passed is a floor, not
   // the number: say so rather than print a total smaller than what was paged.
+  // In total's own units (a3): when the total leaves withheld rows out, so does the floor.
   const total = typeof r.total === "number" ? r.total : null;
-  if (total !== null && offset + answered > total) out.totalAtLeast = offset + answered;
+  if (typeof out.withheldTotal === "number" && typeof out.total === "number") {
+    const floor = offset + answered - out.withheldTotal;
+    if (floor > out.total) out.totalAtLeast = floor;
+  } else if (total !== null && offset + answered > total) out.totalAtLeast = offset + answered;
   // A keyless caller pages no deeper than ANON_ALLOWANCE.maxOffset: the next
   // page is withheld by name, never by silence (an empty page reads as "no
   // more jobs").
   // An exhausted search has no next page (connect W1, BR-04): the board's
   // nextOffset beside hasMore:false named none, and read as a page limit.
-  if (fill.last.hasMore === false) delete out.nextOffset;
-  if (ctx.keyless && fill.last.hasMore !== false && typeof out.nextOffset === "number" && out.nextOffset > ANON_ALLOWANCE.maxOffset) {
+  if (fill.last.hasMore === false && fill.cutNextOffset === undefined) delete out.nextOffset;
+  if (ctx.keyless && (fill.last.hasMore !== false || fill.cutNextOffset !== undefined) && typeof out.nextOffset === "number" && out.nextOffset > ANON_ALLOWANCE.maxOffset) {
     delete out.nextOffset;
     out.pageLimitReached = true;
     out.pageLimitNote = `A keyless search pages to offset ${ANON_ALLOWANCE.maxOffset}. Narrow it with a place, a filter or newer postings to see the rest.`;
@@ -3146,6 +3243,68 @@ async function runSearchJobs(input: Record<string, unknown>, ctx: Ctx = KEYED_CT
   const freshness = await freshnessWithin(fresh);
   if (freshness) out.feedFreshness = freshness;
   return out;
+}
+
+/** What a comma string's dropped legal-form pieces were read as (N3). */
+function droppedLegalFormNotes(sent: unknown): string[] {
+  return companyNamesOf(sent).dropped.map(({ piece, base }) =>
+    `${JSON.stringify(`${base}, ${piece}`.slice(0, 120))} was looked up as ${JSON.stringify(base.slice(0, 120))}: a legal form after a comma is not part of the name the board matches.`
+  );
+}
+
+/** A trailing ", <legal form>" on one employer entry: the name before it, else null. */
+function legalFormBase(entry: string): string | null {
+  const m = /^(.*\S)\s*,\s*([^,]+)$/.exec(entry.trim());
+  return m && isLegalForm(m[2]) ? m[1] : null;
+}
+
+/**
+ * N3'S ONE FALLBACK READ: the companies to read the search with once more,
+ * or null. What was looked up first is exactly what was looked up before this
+ * lane (minus a dropped piece), so the fallback runs only on a miss the other
+ * form can fix. A comma STRING was looked up as "<base>": when the board
+ * answers that base unresolved, not ambiguous, with a candidate whose name
+ * folds to the whole "<base>, <form>", it is read as the whole name. An ARRAY
+ * entry "<base>, <form>" was looked up whole: when the board answers it as
+ * unknown, or unresolved with no candidates, it is read as "<base>".
+ */
+function legalFormFallback(sent: unknown, r: Record<string, unknown>): { companies: string[]; notes: string[] } | null {
+  type Unresolved = { asked?: unknown; candidates?: unknown; ambiguous?: unknown };
+  const unresolved = Array.isArray(r.companiesUnresolved) ? (r.companiesUnresolved as Unresolved[]).filter((u) => !!u && typeof u === "object") : [];
+  const unknown = Array.isArray(r.unknownCompanies) ? (r.unknownCompanies as unknown[]).map(String) : [];
+  const unresolvedOf = (name: string) => unresolved.find((u) => u.asked === name);
+  const candidatesOf = (u: Unresolved | undefined) => (Array.isArray(u?.candidates) ? (u!.candidates as Array<{ name?: unknown }>) : []);
+  const notes: string[] = [];
+  if (Array.isArray(sent)) {
+    const names = companyNamesOf(sent).names;
+    let swapped = false;
+    const companies = names.map((n) => {
+      const base = legalFormBase(n);
+      if (!base) return n;
+      const u = unresolvedOf(n);
+      const missed = unknown.includes(n) || (!!u && !u.ambiguous && candidatesOf(u).length === 0);
+      if (!missed) return n;
+      swapped = true;
+      notes.push(`${JSON.stringify(n.slice(0, 120))} matched no employer under the whole name, so it was looked up as ${JSON.stringify(base.slice(0, 120))}: a legal form after a comma is not part of the name the board matches.`);
+      return base;
+    });
+    return swapped ? { companies, notes } : null;
+  }
+  if (typeof sent !== "string") return null;
+  const { names, dropped } = companyNamesOf(sent);
+  if (!dropped.length) return null;
+  const companies = [...names];
+  for (const { piece, base } of dropped) {
+    const whole = `${base}, ${piece}`;
+    const u = unresolvedOf(base);
+    if (!u || u.ambiguous) continue;
+    if (!candidatesOf(u).some((c) => foldName(String(c?.name ?? "")) === foldName(whole))) continue;
+    const at = companies.indexOf(base);
+    if (at < 0) continue;
+    companies[at] = whole;
+    notes.push(`${JSON.stringify(whole.slice(0, 120))} was looked up as ${JSON.stringify(base.slice(0, 120))}, which matched no employer by itself, then as the whole name, which the board carries.`);
+  }
+  return notes.length ? { companies, notes } : null;
 }
 
 /**
@@ -3168,8 +3327,17 @@ const feedFreshness = freshnessCache(async () => {
   return (data ?? null) as { v: unknown; computed_at?: unknown } | null;
 });
 
+/**
+ * The tool arguments of a call whose caller asked not to be logged (lane
+ * fix/1122-connector-r2, N6): debug_search's body then carries noLog, so its
+ * trace read, its run and its refills (each built from that body) all do,
+ * as board() adds it for a ctx that says so. Held weakly: one call's args.
+ */
+const NO_LOG_ARGS = new WeakSet<object>();
+
 async function runDebugSearch(args: Record<string, unknown>): Promise<unknown> {
   const base = await servableSearchBody(args);
+  if (NO_LOG_ARGS.has(args)) base.noLog = true;
   // Decision (no SQL) and outcome (the real run) in parallel — the board's own
   // trace plus what actually happened, so an agent sees BOTH why the board
   // decided and what it then served.
@@ -3276,7 +3444,7 @@ async function detailOf(id: string, descCap: number, truncNote: string, ctx: Ctx
 async function runGetJob(args: Record<string, unknown>, ctx: Ctx = KEYED_CTX): Promise<unknown> {
   const id = jobIdArg(args.id, "get_job");
   const out = await detailOf(id, 24_000, "\n[truncated]", ctx);
-  if (out.ok) return out.card;
+  if (out.ok) return { ...out.card, ...openYourselfOn([out.card]) };
   // The exact answers this tool has always given, so no client that learned
   // the closed/agedOut shape has to learn a second one.
   if (out.reason === "closed") return { id, job: null, closed: out.detail, note: "This posting closed — the board watched it come down from the employer's feed." };
@@ -3325,7 +3493,7 @@ async function runGetJobs(args: Record<string, unknown>, ctx: Ctx = KEYED_CTX): 
       try {
         return await detailOf(
           id,
-          includeDescription ? 8_000 : 0,
+          includeDescription ? GET_JOBS_DESCRIPTION_CUT : 0,
           "\n[truncated — call get_job with this id for the whole description]",
           ctx,
         );
@@ -3363,6 +3531,7 @@ async function runGetJobs(args: Record<string, unknown>, ctx: Ctx = KEYED_CTX): 
     jobs,
     unavailable,
     ...(truncatedForSize ? { truncatedForSize: true } : {}),
+    ...openYourselfOn(jobs),
     ...(!includeDescription && jobs.length ? { descriptionsOmitted: `Cards only for ${ids.length} ids: get_job reads one whole description, or send includeDescription:true for all of them within ${GET_JOBS_TEXT_BUDGET.toLocaleString("en-US")} characters.` } : {}),
     // NAMED, NOT DROPPED. A silently truncated id list is a shortlist the
     // agent believes it verified.
@@ -3507,7 +3676,7 @@ async function runFitResume(args: Record<string, unknown>, apiKeyId: string, ctx
   if (!query) {
     return { terms, query: null, jobs: [], note: "No occupation the scanner recognises appears in this résumé — pass `query` with a job title." };
   }
-  const limit = Math.max(1, Math.min(20, Number(args.limit ?? 20) || 20));
+  const limit = pageLimit(args.limit, 20, 20);
   // A title read out of the CV is not written to the board's search log
   // (GP-NOLOG-1): nothing taken from the CV goes into any log. A title the
   // caller typed is searched as any other search is.
@@ -3556,21 +3725,35 @@ async function runFitResume(args: Record<string, unknown>, apiKeyId: string, ctx
     fits = f.fits; matched = f.matched ?? {}; missing = f.missing ?? {};
     unscored = f.unscored && typeof f.unscored === "object" ? f.unscored : {};
   }
-  return {
+  const out: Record<string, unknown> = {
     terms, query,
     jobs: jobs.map((j) => {
       const id = String(j.id);
       const fit = fits[id] ?? null;
       const why = fit === null && typeof unscored[id] === "string" ? { unscored: unscored[id] as string } : {};
-      return { ...compactJob(j), fit, ...why, matched: matched[id] ?? [], missing: missing[id] ?? [] };
+      // The caller's edition, so applyForm and siteUrl are the caller's (N7).
+      return { ...compactJob(j, ctx), fit, ...why, matched: matched[id] ?? [], missing: missing[id] ?? [] };
     }),
     ...disclosures(r),
-    ...(fill.last !== r ? { hasMore: fill.last.hasMore, ...(typeof fill.last.nextOffset === "number" ? { nextOffset: fill.last.nextOffset } : {}) } : {}),
     ...(fill.refillReads ? { refillReads: fill.refillReads } : {}),
     ...(fill.pageShortBecause ? { pageShortBecause: fill.pageShortBecause } : {}),
     ...(withheldCount(fill.dropped) ? { withheld: withheldCount(fill.dropped) } : {}),
     ...federalAttribution(jobs),
+    ...openYourselfOn(jobs),
   };
+  // The next page is the one after the last read kept, as search_jobs pages
+  // (a4): never the first read's nextOffset after a refill, and none on a
+  // last page.
+  if (fill.last !== r) {
+    out.hasMore = fill.last.hasMore;
+    if (typeof fill.last.nextOffset === "number") out.nextOffset = fill.last.nextOffset;
+    else delete out.nextOffset;
+  }
+  if (fill.cutNextOffset !== undefined) {
+    out.nextOffset = fill.cutNextOffset;
+    out.hasMore = true;
+  } else if (fill.last.hasMore === false) delete out.nextOffset;
+  return out;
 }
 
 // ── The two names ChatGPT's research connector calls ────────────────────────
@@ -3715,14 +3898,18 @@ async function runApplyMyself(client: SupabaseClient, args: Record<string, unkno
   const fedLabel = await federalLabelOf(id);
   if (fedLabel === null) return { jobId: id, state: "restricted", note: FEDERAL_UNLABELLED_NOTE, siteUrl: SITE_JOB_URL(id) };
   const text = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
+  // The person's link is one redirect fewer on Workable (c1); the form reader
+  // is handed the link the board stores, as before.
+  const storedApplyUrl = text(j.applyUrl);
   const posting: ApplyPosting = {
     id,
     title: text(j.title), company: text(j.company), location: text(j.location), pay: text(j.salary),
-    postedAt: fedLabel ? null : text(j.postedAt), applyUrl: text(j.applyUrl),
+    postedAt: fedLabel ? null : text(j.postedAt), applyUrl: storedApplyUrl === null ? null : workableAccountLink(id, storedApplyUrl),
     siteUrl: SITE_JOB_URL_TRACKED(id, "apply", ctx.edition),
   };
+  const openYourself = openYourselfOn([j]);
   const read = await readApplicationForm(
-    { id, source: String(j.source ?? vendorOfId(id)), token: String(j.token ?? id.split(":")[1] ?? ""), applyUrl: posting.applyUrl },
+    { id, source: String(j.source ?? vendorOfId(id)), token: String(j.token ?? id.split(":")[1] ?? ""), applyUrl: storedApplyUrl },
     { fetch, cache: formCacheOf(client), vendors: formVendorsFor(ctx.edition) },
   );
   const description = String(r.description ?? j.description ?? "");
@@ -3742,8 +3929,8 @@ async function runApplyMyself(client: SupabaseClient, args: Record<string, unkno
   const fedBlock = fedJob ? federalCardBlock(fedJob) : null;
   const fedExtra = fedJob && fedBlock ? { federal: fedBlock, ...federalAttribution([fedJob]) } : {};
   return markdown
-    ? { ...summary, jobId: id, state: "open", form: { source: form.source, vendor: form.vendor, readAt: form.readAt }, route, postingTerms, postingExcerpt, ...fedExtra, markdown: applyMyselfMarkdown(answer) }
-    : { ...summary, jobId: id, state: "open", form, route, postingTerms, postingExcerpt, ...fedExtra };
+    ? { ...summary, ...openYourself, jobId: id, state: "open", form: { source: form.source, vendor: form.vendor, readAt: form.readAt }, route, postingTerms, postingExcerpt, ...fedExtra, markdown: applyMyselfMarkdown(answer) }
+    : { ...summary, ...openYourself, jobId: id, state: "open", form, route, postingTerms, postingExcerpt, ...fedExtra };
 }
 
 /**
@@ -4972,6 +5159,8 @@ async function callTool(
   args: Record<string, unknown>,
   ctx: Ctx = KEYED_CTX,
 ): Promise<unknown> {
+  // debug_search keeps a no-log wish on its body (N6): see NO_LOG_ARGS.
+  if (name === "debug_search" && ctx.noLog) NO_LOG_ARGS.add(args);
   switch (name) {
     // No resource_link blocks: a model pays for every block it is handed,
     // and a card's siteUrl already names the posting.
@@ -5210,7 +5399,9 @@ async function answerUnkeyed(
   // ChatGPT is now never logged: the most a script gains by saying so is a
   // search missing from the demand log; who pays is still the verified
   // address alone (`host`).
-  const ctx: Ctx = { edition, noLog: claimsChatGpt, keyless: true };
+  // Where this call's board reads ran (b1), said in the answer's headers.
+  const record: { boardRegion?: string } = {};
+  const ctx: Ctx = { edition, noLog: claimsChatGpt, keyless: true, record };
   const partition: Partition = host ?? "other";
   const connection = connectionOf(address);
   // The day's keyed hashes (S12-175): the connection and ChatGPT's per-person
@@ -5219,6 +5410,14 @@ async function answerUnkeyed(
   const subject = host === "chatgpt" ? openaiSubjectOf(params) : "";
   const subjectHash = subject ? await bucketHash(secret, utcDay(), subject) : "";
   const lookups = lookupBucket(host, subjectHash, await bucketHash(secret, utcDay(), connection));
+  // WHICH KEY COUNTED THIS CALL (lane fix/1122-connector-r2, CTR-1): six hex
+  // naming the secret (never the secret, never per address or day), logged
+  // once per isolate. Who pays is unchanged.
+  const keyId = await secretKeyId(secret);
+  if (keyIdLogged !== keyId) {
+    keyIdLogged = keyId;
+    console.log(`[AGENT-MCP] keyless buckets keyed by ${bucketSecretSource()} keyId=${keyId}`);
+  }
 
   if (toolName === "board_stats") {
     // Bounded per allowance bucket, at the bucket's size (S12-176): every
@@ -5248,8 +5447,10 @@ async function answerUnkeyed(
   }
 
   if (toolName === "key_status") {
-    // NO KEY, NO REFUSAL (item 6): what this caller has without one, uncounted,
-    // held to board_stats' per-minute gate in this isolate. No database read.
+    // NO KEY, NO REFUSAL (item 6): what this caller has without one, never
+    // counted against the keyless allowance, held to board_stats' per-minute
+    // gate in this isolate. Tallied in mcp_calls_daily like board_stats (the
+    // one count of how often agents ask it with no key); no allowance read.
     const perMinute = boardStatsPerMinuteFor(lookups);
     if (!boardStatsAllowed(lookups.bucket, perMinute)) {
       const secs = secondsLeftInMinute();
@@ -5264,7 +5465,7 @@ async function answerUnkeyed(
         key: { tier: "none", paid: false, accountLinked: false, id: null },
         keyless: keylessBlock(edition, lookups),
         ...(edition === "other" ? { getAKey: GET_A_KEY } : {}),
-        counted: "key_status with no key is never counted.",
+        counted: "key_status with no key is never counted against the keyless allowance.",
         docs: DOCS_URL,
       })),
       headers: {},
@@ -5343,7 +5544,7 @@ async function answerUnkeyed(
     };
 
     // One page of ten, whatever was asked (the offset was bounded before the call was counted).
-    const clamped = { ...args, limit: Math.max(1, Math.min(ANON_SEARCH_LIMIT, Number(args.limit ?? ANON_SEARCH_LIMIT) || ANON_SEARCH_LIMIT)) };
+    const clamped = { ...args, limit: Math.min(ANON_SEARCH_LIMIT, pageLimit(args.limit, ANON_SEARCH_LIMIT, ANON_SEARCH_LIMIT)) };
     let out: Record<string, unknown>;
     try {
       switch (toolName) {
@@ -5390,9 +5591,15 @@ async function answerUnkeyed(
     };
     // The allowance's sentence rides in the unkeyed block, never over the
     // tool's own `note` (a closed posting's note is the answer).
-    return { rpc: rpcResult(rpcId, toolOk({ ...out, unkeyed: { ...unkeyed, note } })), headers: { "X-Unkeyed-Remaining": String(left) } };
+    return { rpc: rpcResult(rpcId, toolOk({ ...out, unkeyed: { ...unkeyed, note } })), headers: { "X-Unkeyed-Remaining": String(left), ...boardRegionOut(record) } };
   }
 }
+
+/** What a search the board could not finish is told (L1). */
+const SEARCH_NOT_FINISHED =
+  "The job board could not finish this search. A broad search can run out of time: narrow it (more words in query, or location, country, companies or maxAgeDays) before calling again; if it was already narrow, try again in a minute.";
+/** What any tool is told when the board could not be reached (L1). */
+const BOARD_NOT_REACHED = "The job board could not be reached just now; the call itself was not the problem. Try again in a minute.";
 
 /** Carried in the unkeyed block when a key was sent and not recognised, and the call ran without it. */
 const UNKNOWN_KEY_NOTE = "The key sent was not recognised (keys start with rb_live_); this call ran without it.";
@@ -5415,7 +5622,7 @@ function withUnkeyedNote(rpc: unknown, note: string): unknown {
 
 /** Carried in the unkeyed block when a revoked key was sent to a tool that answers with no key (item 10). */
 const REVOKED_KEY_NOTE =
-  `The key sent has been revoked (a newer key replaced it, it went unused for 30 days, or it was issued before keys needed a confirmed email); this call ran without it. A new key comes from ${MINT_URL}.`;
+  `The key sent has been revoked (a fourth key confirmed for the same mailbox retired it as the least recently used of three, it went unused for 30 days, or it was issued before keys needed a confirmed email); this call ran without it. A new key comes from ${MINT_URL}.`;
 
 /**
  * The key-check refusals a keyless tool answers through, keyless, and the
@@ -5498,6 +5705,7 @@ function argSpecOf(toolName: string) {
     pages: STRICT_ARG_TOOLS.includes(toolName),
     ...(toolName === "search" ? { searchJobsNames: [...Object.keys(SEARCH_PROPERTIES), "agentReadyOnly"] } : {}),
     ...(toolName === "employer_hiring_record" || toolName === "employer_growth" ? { employerArg: "companyTokens" } : {}),
+    getJobsMax: GET_JOBS_MAX,
   };
 }
 
@@ -5516,13 +5724,17 @@ function limitNotesOf(toolName: string, args: Record<string, unknown>, keyless: 
   const fallback = fit ? 20 : keyless ? ANON_SEARCH_LIMIT : 20;
   const n = Number(args.limit);
   const usable = Number.isFinite(n) && n >= 1;
-  if (usable && n <= cap) return {};
-  const note = fit
+  if (usable && n <= cap && Number.isInteger(n)) return {};
+  // The same reader as the page itself (a1), so the note never disagrees with it.
+  const applied = pageLimit(args.limit, cap, fallback);
+  const note = usable && n <= cap
+    ? `limit is a whole number of rows: ${n} was read as ${applied}.`
+    : fit
     ? "fit_resume scores at most 20 postings a call."
     : keyless
     ? `A search with no key returns ${ANON_SEARCH_LIMIT} rows a page; ask for the next page with offset = nextOffset.${edition === "other" ? ` (${KEYED_SEARCH_LIMIT} a page with a free key from ${MINT_URL})` : ""}`
     : `A page holds at most ${KEYED_SEARCH_LIMIT} rows; ask for the next with offset = nextOffset.`;
-  return { limitAsked: args.limit, limitApplied: usable ? cap : fallback, limitNote: note };
+  return { limitAsked: args.limit, limitApplied: applied, limitNote: note };
 }
 
 /**
@@ -5783,6 +5995,10 @@ Deno.serve(browserGated(async function answer(req: Request, element?: { message:
         if (state === "on") return protectedResourceResponse(cors);
         return json({ error: "Sign-in through this server is not switched on yet; every listed tool answers with no key.", docs: DOCS_URL }, 404);
       }
+      // A Streamable HTTP client opening its optional listening stream names
+      // its protocol or session: told there is no stream here, never to change
+      // its transport (lane fix/1122-connector-r2, L3).
+      if (wantsEventStream(req.headers.get("accept")) && isStreamableListen(req.headers)) return json({ error: NO_STREAM_ON_GET, docs: DOCS_URL }, 405);
       // A client set to the old sse transport asks for an event stream: told
       // which transport this is (item 8d), never the web-page sentence.
       if (wantsEventStream(req.headers.get("accept"))) return json({ error: SSE_TRANSPORT_SENTENCE, docs: DOCS_URL }, 405);
@@ -6158,7 +6374,9 @@ Deno.serve(browserGated(async function answer(req: Request, element?: { message:
   // (fail-closed, S12-085); who pays still follows the verified address.
   const claimsChatGpt = isChatGptCaller(req.headers, params);
   const verifiedHost = await egressHost(callerAddress(req.headers), claimsChatGpt);
-  const ctx: Ctx = { edition, noLog: claimsChatGpt, keyless: false };
+  // Where this request's board reads ran (b1), said on its answer.
+  const record: { boardRegion?: string } = {};
+  const ctx: Ctx = { edition, noLog: claimsChatGpt, keyless: false, record };
   try {
     if (!d) {
       // No key, one of ANON_TOOLS: counted by mcp_anon_check_v2, then
@@ -6182,7 +6400,7 @@ Deno.serve(browserGated(async function answer(req: Request, element?: { message:
       : await callTool(client, d.api_key_id ?? "", d.key_tier, toolName, toolArgs, ctx);
     if (result === null) return json(rpcError(id, -32602, `unknown tool: ${toolName} — call tools/list for the names`));
     countCall(client, host, "key", toolName, (result as { isError?: boolean }).isError ? "refused_key" : argOutcome);
-    return json(withArgNotes(rpcResult(id, result), { ...argNotes, ...limitNotesOf(toolName, toolArgs, false, edition) }, toolName), 200, rateHeaders);
+    return json(withArgNotes(rpcResult(id, result), { ...argNotes, ...limitNotesOf(toolName, toolArgs, false, edition) }, toolName), 200, { ...rateHeaders, ...boardRegionOut(record) });
   } catch (e) {
     if (e instanceof ScorerLimited) {
       // Not an internal error, and not retryable in a minute: the scorer's
@@ -6198,6 +6416,21 @@ Deno.serve(browserGated(async function answer(req: Request, element?: { message:
     if (e instanceof ToolArgumentError) {
       // The call as sent cannot be answered, and the agent can change it.
       return json(rpcResult(id, toolErr(e.message, e.fix)), 200, rateHeaders);
+    }
+    // A SEARCH THE BOARD COULD NOT FINISH (lane fix/1122-connector-r2, L1):
+    // the board answered 5xx after doing its work (job-board's catch-all 500,
+    // the platform's 546, a gateway 504). A broad search fails the same way
+    // again, so the words say to narrow it. Keyless, the try was counted
+    // before the runner ran, and nothing gives back a 5xx that is not 502/503.
+    if (toolName === "search_jobs" && e instanceof BoardHttpError && e.status >= 500) {
+      console.error(`[AGENT-MCP] tool ${toolName} failed: board ${e.status}:`, ctx.noLog ? String((e as Error)?.name ?? "Error") : String((e as Error)?.message ?? e).slice(0, 300));
+      return json(rpcResult(id, toolErr(`${SEARCH_NOT_FINISHED}${d === null ? " This try was counted against the keyless allowance." : ""}`)), 200, { ...rateHeaders, ...boardRegionOut(record) });
+    }
+    // THE BOARD NOT REACHED (L1): a fetch failure, 502 or 503. Keyless, a few
+    // a day are given back, in the background and capped, so the words hedge.
+    if (e instanceof BoardTransportError) {
+      console.error(`[AGENT-MCP] tool ${toolName} failed: board not reached:`, ctx.noLog ? String((e as Error)?.name ?? "Error") : String((e as Error)?.message ?? e).slice(0, 300));
+      return json(rpcResult(id, toolErr(`${BOARD_NOT_REACHED}${d === null ? " A failure like this should not count: a few a day are given back to the keyless allowance." : ""}`)), 200, { ...rateHeaders, ...boardRegionOut(record) });
     }
     // A tool failure is a RESULT with isError, not a protocol error. The
     // DETAILED error stays server-side; the client gets a generic line.

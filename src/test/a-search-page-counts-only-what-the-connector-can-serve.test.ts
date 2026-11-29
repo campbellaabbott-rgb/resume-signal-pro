@@ -85,6 +85,35 @@ describe("through the connector: the page is filled past the withheld rows", () 
     expect(all).toEqual(servable.slice(0, all.length));
   });
 
+  it("a refill that answers more rows than asked loses no row across two pages", async () => {
+    // A board that answers 15 rows whatever it is asked for, with its own
+    // nextOffset after the 15th (lane fix/1122-connector-r2, a9).
+    const over = (rows: Row[]) => (body: Record<string, unknown>): BoardAnswer => {
+      const offset = Number(body.offset ?? 0);
+      return { jobs: rows.slice(offset, offset + 15), total: rows.length, hasMore: offset + 15 < rows.length, nextOffset: offset + 15 };
+    };
+    for (const withheldAt of [[], [3, 5], [8, 9]]) {
+      const rows = pool(withheldAt);
+      const board = over(rows);
+      m.board = (b) => new Response(JSON.stringify(board(b)), { status: 200 });
+      m.boardCalls.length = 0;
+      const one = await answer({ query: "Manager", country: "IT", limit: 10 });
+      const first = one.body.jobs as Array<{ id: string }>;
+      expect(first, JSON.stringify(withheldAt)).toHaveLength(10);
+      expect(one.body.hasMore).toBe(true);
+      const two = await answer({ query: "Manager", country: "IT", limit: 10, offset: one.body.nextOffset });
+      const all = [...first, ...(two.body.jobs as Array<{ id: string }>)].map((j) => j.id);
+      const servable = rows.filter((x) => x.source !== "smartrecruiters").map((x) => String(x.id));
+      expect(new Set(all).size).toBe(all.length);
+      expect(all, JSON.stringify(withheldAt)).toEqual(servable.slice(0, all.length));
+    }
+    // With nothing withheld, page 2 starts at the 11th row.
+    const board = over(pool([]));
+    m.board = (b) => new Response(JSON.stringify(board(b)), { status: 200 });
+    const one = await answer({ query: "Manager", country: "IT", limit: 10 });
+    expect(one.body.nextOffset).toBe(10);
+  });
+
   it("a withheld row at the last slot leaves 9, and the page says the two refills ran out", async () => {
     const board = exactBoard(pool([3, 5, 8, 9, 12, 14]));
     m.board = (b) => new Response(JSON.stringify(board(b)), { status: 200 });

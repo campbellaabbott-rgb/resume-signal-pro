@@ -51,10 +51,12 @@ describe("a limit above the cap is cut, and the answer says so", () => {
     expect(r.body).toMatchObject({ limitAsked: 500, limitApplied: 60 });
     expect(String(r.body.limitNote)).toMatch(/at most 60 rows; ask for the next with offset = nextOffset/);
   });
-  it.each(["lots", 0])("limit %j is the default page, with the note", async (limit) => {
+  it.each(["lots", 0, -5, 0.5])("limit %j is the default page, with the note", async (limit) => {
     const r = await call({ query: "nurse", limit });
     expect(r.isError).toBe(false);
     expect(r.body).toMatchObject({ limitAsked: limit, limitApplied: 10 });
+    // The page is the one the note names (lane fix/1122-connector-r2, a1).
+    expect(m.boardCalls[0].limit).toBe(r.body.limitApplied);
   });
   it.each([null, "", 10, 5])("limit %j adds no field", async (limit) => {
     const r = await call({ query: "nurse", limit });

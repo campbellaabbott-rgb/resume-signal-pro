@@ -172,6 +172,8 @@ export const MCP_FIT_ALLOWANCE = `${MCP_FIT_FREE_PER_DAY} scorings a day on a co
  * line).
  */
 export const MCP_KEYED_CAPS = { searchRows: 60, checkJobsOpenIds: 200 } as const;
+/** get_jobs' most ids in one call (agent-mcp GET_JOBS_MAX), named in search_jobs' sentence about descriptions. */
+export const MCP_GET_JOBS_MAX = 10;
 
 export interface McpTool {
   /** The `name` the server registers — the string an agent calls. */
@@ -185,7 +187,7 @@ export const MCP_TOOLS: readonly McpTool[] = [
   {
     name: "search_jobs",
     tier: "read",
-    body: "Search the live board. Returns compact job cards with the board's own parsed pay and experience fields, plus its honesty disclosures: exact totals when knowable, filters it couldn't honour, words it read as filters, spelling suggestions.",
+    body: `Search the live board. Returns compact job cards with the board's own parsed pay and experience fields, plus its honesty disclosures: exact totals when knowable, filters it couldn't honour, words it read as filters, spelling suggestions. Cards carry no description: get_job returns one whole, and get_jobs returns up to ${MCP_GET_JOBS_MAX}.`,
   },
   {
     name: "get_job",
@@ -1298,13 +1300,13 @@ export const MCP_TROUBLESHOOTING: readonly TroubleRow[] = [
     id: "key-not-recognised",
     see: "\"That key is not recognised.\"",
     why: "The key was cut off, or the header lacks `Bearer ` with the space.",
-    fix: "The header must read `Authorization: Bearer rb_live_…`. A key is shown once; get a new one if lost (the old one stops working).",
+    fix: "The header must read `Authorization: Bearer rb_live_…`. A key is shown once; get a new one if lost (a new key confirmed for the same mailbox retires the least recently used of its three).",
     source: { kind: "server", pin: "That key is not recognised.", file: "index.ts" },
   },
   {
     id: "key-revoked",
     see: "\"This key has been revoked.\"",
-    why: "A newer key replaced it, it went unused for 30 days, or it was a free key issued before keys needed a confirmed email (4 October 2026).",
+    why: "A fourth key confirmed for the same mailbox retired it as the least recently used of three, it went unused for 30 days, or it was a free key issued before keys needed a confirmed email (4 October 2026).",
     fix: "Use your newest key, or get one at /data-api (we email you a link) and update every app that holds the old one.",
     source: { kind: "server", pin: "This key has been revoked.", file: "index.ts" },
   },
