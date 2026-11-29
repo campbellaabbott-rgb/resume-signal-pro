@@ -12,7 +12,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 // 2026-10-09.1 (wave3/board-data-ingest): the fit score is capped at 100 (_shared/fit-score.ts, L8-13).
 // Provable from outside: every response, the preflight included, carries it.
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
-// 2026-11-21.1 (reconcile lane fit-digest, MATCH-11 and MATCH-04): the posting is scored by _shared/board-fit.ts, the board's own scorer (40 terms, the stated minimum years of a board posting named by jobId, its equal-opportunity and benefits sentences out), so the tracker's tier is the board badge's.
+// 2026-11-21.1 (reconcile lane fit-digest, MATCH-11 and MATCH-04): the posting is scored by _shared/board-fit.ts, the board's own scorer (40 terms, the stated minimum years of a board posting named by jobId), so the tracker's tier is the board badge's; the gap list leaves out terms the posting states only in its equal-opportunity and benefits sentences.
 const FN_BUILD = "application-fit.2026-11-21.1";
 
 /** A board posting id, as the board and the tracker name a posting ("greenhouse:stripe:123"): one word of at most 300 characters. */

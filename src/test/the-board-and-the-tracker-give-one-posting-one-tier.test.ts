@@ -18,11 +18,24 @@
  * shapes are reproduced beside them from fit-score.ts, which this lane does
  * not change, so the corpus is shown to tell them apart: if it ever cannot,
  * the agreement below would prove nothing.
+ *
+ * The offline corpus's postings carry no equal-opportunity or benefits
+ * paragraph, so a change to how those are scored could not move one of its
+ * pairs. Scoring the posting with those sentences taken out was this lane's
+ * first build, and on 1,160 labelled real postings it ranked 121 pairs main
+ * had right worse against 107 fixed (the review of 2026-11-28: an accountant
+ * made a Possible for a CBT therapist posting).
+ * So "never ranked worse" runs on real postings too
+ * (fixtures/fit-labelled-postings-with-boilerplate-2026-11.json, each with
+ * such a sentence and its board's function label), and the corpus is shown
+ * to catch that build first.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { computeFit, scanResume } from "../../supabase/functions/_shared/fit-score";
+import { SENTENCE_BREAK, withoutBoilerplate } from "../../supabase/functions/_shared/self-apply";
+import { detectExperience } from "../../supabase/functions/job-board/experience";
 import { fitTier } from "@/components/jobs/listing/JobCard";
 import { FakeDb, loadEdgeHandler, type EdgeHandler } from "./helpers/edge-harness";
 import { STAMPED } from "./fixtures/cv-matching-harness";
@@ -31,6 +44,13 @@ import { RESUMES } from "./fixtures/cv-matching-corpus";
 type Tier = "strong" | "possible" | "stretch" | "none";
 const tierOf = (pct: number | null | undefined): Tier => (typeof pct === "number" ? fitTier(pct) : "none");
 const RANK: Record<Tier, number> = { none: -1, stretch: 0, possible: 1, strong: 2 };
+
+type RealPosting = { id: string; title: string; function: string; description: string };
+const REAL = JSON.parse(readFileSync(resolve(__dirname, "fixtures/fit-labelled-postings-with-boilerplate-2026-11.json"), "utf8")) as {
+  resumeFunctions: Record<string, string[]>; rows: RealPosting[];
+};
+/** Stamped the way ingestion stamps the table, as the offline corpus is. */
+const REAL_STAMPED = REAL.rows.map((p) => ({ ...p, minYears: detectExperience(p.title, p.description).minYears }));
 
 let jobFit: EdgeHandler;
 let applicationFit: EdgeHandler;
@@ -42,7 +62,10 @@ beforeAll(async () => {
   g.Deno = { env: { get: (k: string) => env[k] }, serve: (h: unknown) => { g.__edgeHandler = h; } };
   db = new FakeDb();
   db.rpcs.check_rate_limit = () => ({ data: true, error: null });
-  db.tables.job_board_postings = STAMPED.map((p) => ({ id: p.id, description: p.description, min_years: p.minYears }));
+  db.tables.job_board_postings = [
+    ...STAMPED.map((p) => ({ id: p.id, description: p.description, min_years: p.minYears })),
+    ...REAL_STAMPED.map((p) => ({ id: p.id, description: p.description, min_years: p.minYears })),
+  ];
   g.__fitDb = db;
   const stub = "export function createClient() { return globalThis.__fitDb; }";
   jobFit = await loadEdgeHandler("job-fit", { "https://esm.sh/@supabase/supabase-js@2.45.0": stub });
@@ -160,4 +183,90 @@ describe("the board and the tracker give one posting one tier", () => {
     expect(fn).toMatch(/if \(pct >= 10\) return \{ key: "accountPage\.acPossible"/);
     expect([fitTier(20), fitTier(19), fitTier(10), fitTier(9)]).toEqual(["strong", "possible", "possible", "stretch"]);
   });
+});
+
+type RealPair = { resume: string; posting: string; title: string; good: boolean; minYears: number | null; board: number | null; main: number | null; stripped: number | null };
+let REAL_PAIRS: RealPair[] | null = null;
+
+/** Every real posting against every résumé the review labelled a field for: the board's score, main's, and a score of the stripped text. */
+async function realPairs(): Promise<RealPair[]> {
+  if (REAL_PAIRS) return REAL_PAIRS;
+  const out: RealPair[] = [];
+  for (const r of RESUMES) {
+    const own = REAL.resumeFunctions[r.id];
+    if (!own) continue;
+    const board: Record<string, number | null> = {};
+    for (let i = 0; i < REAL_STAMPED.length; i += 20) {
+      const ids = REAL_STAMPED.slice(i, i + 20).map((p) => p.id);
+      const res = await post(jobFit, "job-fit", { action: "fit-batch", ids, resumeText: r.text });
+      expect(res.status, `job-fit fit-batch for ${r.id}`).toBe(200);
+      Object.assign(board, ((await res.json()) as { fits: Record<string, number | null> }).fits);
+    }
+    const scan = scanResume(r.text);
+    for (const p of REAL_STAMPED) {
+      const window = p.description.slice(0, 20_000);
+      out.push({
+        resume: r.id, posting: p.id, title: p.title, good: own.includes(p.function), minYears: p.minYears,
+        board: board[p.id] ?? null,
+        // Main's job-fit call, and the call this lane first built.
+        main: computeFit(window, scan, 40, p.minYears).pct,
+        stripped: computeFit(withoutBoilerplate(window), scan, 40, p.minYears).pct,
+      });
+    }
+  }
+  return (REAL_PAIRS = out);
+}
+
+/** Right on main: a posting in the reader's field Possible or better, one outside it a Stretch. */
+const rightOnMain = (p: RealPair) => (p.good ? RANK[tierOf(p.main)] >= RANK.possible : tierOf(p.main) === "stretch");
+/** Worse: the first falls a tier, the second rises one. */
+const worseThanMain = (p: RealPair, pct: number | null) =>
+  p.good ? RANK[tierOf(pct)] < RANK[tierOf(p.main)] : RANK[tierOf(pct)] > RANK[tierOf(p.main)];
+const showReal = (ps: RealPair[], k: "board" | "stripped" = "board") =>
+  ps.slice(0, 12).map((p) => `${p.resume} x ${p.title} [${p.posting}] (${p.good ? "in" : "out of"} field): main ${p.main}, ${k} ${p[k]}`).join("\n");
+
+describe("on labelled real postings that carry equal-opportunity and benefits sentences", () => {
+  it("the corpus catches a score that reads the posting without those sentences, the review's four cases among them", async () => {
+    expect(REAL.rows.length).toBeGreaterThanOrEqual(25);
+    for (const p of REAL.rows) {
+      const window = p.description.slice(0, 20_000);
+      expect(withoutBoilerplate(window), `${p.id} holds a sentence the filter takes out`).not.toBe(window.split(SENTENCE_BREAK).join("\n"));
+    }
+    const ps = await realPairs();
+    expect(ps.length).toBe(REAL.rows.length * Object.keys(REAL.resumeFunctions).length);
+    expect(ps.filter((p) => p.good).length, "in-field pairs").toBeGreaterThan(20);
+    expect(ps.filter(rightOnMain).length).toBeGreaterThan(200);
+    const caught = ps.filter((p) => rightOnMain(p) && worseThanMain(p, p.stripped));
+    expect(caught.length, "a corpus that cannot fail the stripped score proves nothing below").toBeGreaterThanOrEqual(10);
+    const has = (resume: string, title: string) => caught.some((p) => p.resume === resume && p.title.startsWith(title));
+    expect(has("accountant", "CBT Therapist"), showReal(caught, "stripped")).toBe(true);
+    expect(has("nurse-icu", "Electrical & Instrumentation Controls (EIC) Technician"), showReal(caught, "stripped")).toBe(true);
+    expect(has("nurse-icu", "Director, R&D Learning Business Partner"), showReal(caught, "stripped")).toBe(true);
+    expect(has("nurse-icu", "VN Instructor - Per Diem"), showReal(caught, "stripped")).toBe(true);
+  }, 300_000);
+
+  it("no pair main's board ranked correctly is ranked worse, because the board gives every pair main's score", async () => {
+    const ps = await realPairs();
+    const worse = ps.filter((p) => rightOnMain(p) && worseThanMain(p, p.board));
+    expect(worse, `pairs main's board ranked right that the board now ranks worse:\n${showReal(worse)}`).toEqual([]);
+    // Held for the fit-score round, which recalibrates the tiers: until then
+    // no score moves at all, the right way or the wrong one.
+    const moved = ps.filter((p) => p.board !== p.main);
+    expect(moved, `pairs the board now scores differently from main:\n${showReal(moved)}`).toEqual([]);
+  }, 300_000);
+
+  it("the tracker gives every posting the board shows as a match the board's score", async () => {
+    const ps = (await realPairs()).filter((p) => RANK[tierOf(p.board)] >= RANK.possible);
+    expect(ps.length).toBeGreaterThan(20);
+    const text = new Map(RESUMES.map((r) => [r.id, r.text]));
+    const desc = new Map(REAL_STAMPED.map((p) => [p.id, p.description]));
+    const off: string[] = [];
+    for (const p of ps) {
+      const res = await post(applicationFit, "application-fit", { jobPosting: desc.get(p.posting), resumeText: text.get(p.resume), jobId: p.posting });
+      expect(res.status).toBe(200);
+      const pct = ((await res.json()) as { data: { pct: number | null } }).data.pct;
+      if (pct !== p.board) off.push(`${p.resume} x ${p.title}: board ${p.board}, tracker ${pct}`);
+    }
+    expect(off).toEqual([]);
+  }, 300_000);
 });

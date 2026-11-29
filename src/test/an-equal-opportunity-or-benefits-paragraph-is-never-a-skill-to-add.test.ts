@@ -11,18 +11,23 @@
  * about what stands between them and the interview. The tracker's gap list
  * (application-fit) carried the same words.
  *
- * Both scorers now score the posting with its equal-opportunity, benefits,
- * privacy and agency-notice SENTENCES taken out (_shared/board-fit.ts, using
- * the filter the posting terms already use). Run on the shipped handlers with
- * only the database faked, and on the 35 real postings the filter was
- * reviewed on (fixtures/posting-terms-boilerplate-2026-11.json): every term
- * the fit no longer reads is one the review found only in boilerplate.
+ * Both scorers now keep out of matched and missing every term the posting
+ * states only in its equal-opportunity, benefits, privacy and agency-notice
+ * SENTENCES (_shared/board-fit.ts, using the filter the posting terms already
+ * use). The score itself is main's board score, unchanged: scoring the
+ * stripped text moved tiers the wrong way on real postings (the guard is in
+ * the-board-and-the-tracker-give-one-posting-one-tier.test.ts). Run on the
+ * shipped handlers with only the database faked, and on the 35 real postings
+ * the filter was reviewed on (fixtures/posting-terms-boilerplate-2026-11.json):
+ * every term the chips no longer name is one the review found only in
+ * boilerplate, and every chip is a term the score counts.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { computeFit } from "../../supabase/functions/_shared/fit-score";
 import { scoreBoardPosting } from "../../supabase/functions/_shared/board-fit";
+import { withoutBoilerplate } from "../../supabase/functions/_shared/self-apply";
 import { FakeDb, loadEdgeHandler, type EdgeHandler } from "./helpers/edge-harness";
 import { POSTINGS, RESUMES } from "./fixtures/cv-matching-corpus";
 
@@ -84,10 +89,19 @@ describe("an equal-opportunity or benefits paragraph is never a skill to add", (
     expect(data.matched.length).toBeGreaterThan(0);
   });
 
-  it("the paragraphs cost the reader nothing: the score is the duties' score", () => {
-    const duties = scoreBoardPosting(DUTIES, READER, null).pct;
-    expect(scoreBoardPosting(POSTING, READER, null).pct).toBe(duties);
-    expect(computeFit(POSTING, READER, 40).pct, "main scored the same engineer lower for the benefits list").toBeLessThan(duties ?? 0);
+  it("the paragraphs leave the chips, not the number: the score is main's board score", () => {
+    const board = computeFit(POSTING.slice(0, 20_000), READER, 40);
+    const now = scoreBoardPosting(POSTING, READER, null);
+    expect(now.pct).toBe(board.pct);
+    expect(now.totalRecognized).toBe(board.totalRecognized);
+    // The chips are the board's own terms, in its order, less the closing's:
+    // every term the duties state is still there.
+    const duties = new Set(computeFit(DUTIES, "", Number.POSITIVE_INFINITY).missing);
+    for (const k of ["missing", "matched"] as const) {
+      expect(now[k], k).toEqual(board[k].filter((t) => now[k].includes(t)));
+      expect(now[k].filter((t) => duties.has(t)), k).toEqual(board[k].filter((t) => duties.has(t)));
+    }
+    expect(now.missing.length + now.matched.length).toBeLessThan(board.missing.length + board.matched.length);
   });
 
   it("sentences are judged, never words: a duty that says medical, compensation or benefits keeps it", () => {
@@ -119,5 +133,31 @@ describe("an equal-opportunity or benefits paragraph is never a skill to add", (
       expect(real, `${r.id}: a term the review found outside the boilerplate`).toEqual([]);
     }
     expect(droppedSomewhere, "the filter must take something out of the real postings").toBeGreaterThan(10);
+  }, 60_000);
+
+  it("on those real postings every chip is a term the score counts, and a term is left out only where the posting states it nowhere else", () => {
+    // Taking the sentences out of the scored text let terms further down the
+    // dictionary into the 40 slots ('clients' and 'federal' matched an
+    // accountant to a therapist posting): a chip the score never counted, so
+    // adding it to the résumé could not move the number beside it. The chips
+    // are the score's own terms, and one is dropped only when computeFit
+    // itself finds it nowhere in the text the filter keeps.
+    type Row = { id: string; description: string };
+    const FIX = JSON.parse(readFileSync(resolve(__dirname, "fixtures/posting-terms-boilerplate-2026-11.json"), "utf8")) as { rows: Row[] };
+    const readers = ["", READER, RESUMES.find((r) => r.id === "nurse-icu")!.text];
+    let left = 0;
+    for (const r of FIX.rows) {
+      const window = r.description.slice(0, 20_000);
+      const kept = new Set(computeFit(withoutBoilerplate(window), "", Number.POSITIVE_INFINITY).missing);
+      for (const reader of readers) {
+        const board = computeFit(window, reader, 40);
+        const now = scoreBoardPosting(r.description, reader, null);
+        expect(now.pct, r.id).toBe(board.pct);
+        expect(now.missing, `${r.id}: missing`).toEqual(board.missing.filter((t) => kept.has(t)));
+        expect(now.matched, `${r.id}: matched`).toEqual(board.matched.filter((t) => kept.has(t)));
+        left += board.missing.length + board.matched.length - now.missing.length - now.matched.length;
+      }
+    }
+    expect(left, "the chips must leave something out of the real postings").toBeGreaterThan(10);
   }, 60_000);
 });
