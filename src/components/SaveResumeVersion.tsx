@@ -96,11 +96,15 @@ export function SaveResumeVersion({
         {t("saveResume.versionExplainer", "Stored in your account until you delete it — this is the only time we keep résumé content, and only because you asked. It powers fit scores on the openings you browse on the job board, automatic fit scores on tracked applications, and the which-version-lands-interviews view.")}
       </p>
       <div className="flex gap-2">
+        {/* SH-07: the box was named only by an English hint that vanishes as
+            the reader types. It is named, and hinted, by the account page's
+            own key for naming a version, which all nine languages carry. */}
         <input
           value={label}
           onChange={(e) => setLabel(e.target.value)}
           maxLength={80}
-          placeholder="Version label"
+          placeholder={t("accountPage.namePlaceholder", "Name this version…")}
+          aria-label={t("accountPage.namePlaceholder", "Name this version…")}
           className="flex-1 rounded-lg border border-border bg-background px-3 py-1.5 text-xs text-foreground"
         />
         <button
