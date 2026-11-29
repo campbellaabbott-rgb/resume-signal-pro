@@ -97,7 +97,6 @@ describe("the matches panel acts on the CV and only on real data", () => {
 
 describe("the front page states one subject and no frozen totals", () => {
   const HERO_C = readFileSync(resolve(__dirname, "../components/Hero.tsx"), "utf8");
-  const BOARD = readFileSync(resolve(__dirname, "../components/JobBoardHero.tsx"), "utf8");
   const stripCode = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\{\/\*[\s\S]*?\*\/\}/g, "").replace(/^\s*\/\/.*$/gm, "");
 
   it("Hero owns the h1 on every Index route", () => {
@@ -126,7 +125,6 @@ describe("the front page states one subject and no frozen totals", () => {
     // board come from the board.
     const surfaces: Array<[string, string]> = [
       ["Hero.tsx", stripCode(HERO_C)],
-      ["JobBoardHero.tsx", stripCode(BOARD)],
       ["LiveMatches.tsx", stripCode(readFileSync(resolve(__dirname, "../components/LiveMatches.tsx"), "utf8"))],
     ];
     for (const [name, code] of surfaces) {

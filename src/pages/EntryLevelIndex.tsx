@@ -198,10 +198,10 @@ export default function EntryLevelIndex() {
         {leaders.length > 0 && (
           <div className="mb-8">
             <h2 className="text-lg font-semibold flex items-center gap-2 mb-3">
-              {/* S13-090: the list is ranked by SHARE, so the heading says
-                  where a beginner's chance is best (the bake's words), not who
-                  hires the most. */}
-              <Briefcase className="w-4 h-4 text-primary" /> {t("entryLevelIndex.leadersHeading", "Where a beginner has the best chance right now — ranked by share")}
+              {/* The list is ranked by SHARE (S13-090), so the heading names
+                  the share it is ranked on, and promises no one their odds
+                  (FACTS-06, the owner's decision of 2026-11-19). */}
+              <Briefcase className="w-4 h-4 text-primary" /> {t("entryLevelIndex.leadersHeading", "Boards with the largest early-career share right now")}
             </h2>
             <div className="rounded-2xl border border-border bg-card overflow-hidden">
               {leaders.map((c, i) => (
