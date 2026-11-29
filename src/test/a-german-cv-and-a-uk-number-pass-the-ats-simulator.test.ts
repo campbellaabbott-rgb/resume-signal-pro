@@ -117,6 +117,12 @@ describe("a phone number outside North America is a phone number", () => {
     expect(c.detailKey).toBe("contactBoth");
   });
 
+  it("a UK number beside the driving licence the CV holds passes the contact check", () => {
+    const c = check(ENGLISH_CV("Full UK driving licence | 07700 900123"), "contact");
+    expect(c.status).toBe("pass");
+    expect(c.detailKey).toBe("contactBoth");
+  });
+
   it("control: a North American number still passes", () => {
     expect(check(ENGLISH_CV("(555) 123-4567"), "contact").status).toBe("pass");
   });

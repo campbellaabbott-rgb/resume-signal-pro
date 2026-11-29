@@ -25,6 +25,12 @@
  * every reader still does. An ID word before the number word ("Student No.",
  * "Passport No.") still makes the number an ID, and a ZIP+4 that opens with 0
  * is one only after its state, since "04523-1234" is also a German number.
+ *
+ * An ID word with only a separator after it does not make a 0 or 00 number
+ * an ID either: driver and security CVs write the licence they hold beside
+ * their number ("HGV Class 1 Licence | 07700 900123"), and main's scanners
+ * read that number as a phone. With a colon, a "#" or a number word after
+ * it ("Licence No.:", "Passport:") the ID word still names the ID's number.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -131,6 +137,33 @@ describe("a number word that names no phone does not make a 0 number an ID", () 
   });
 
   it.each(AN_ID_WORD_FIRST)("%j, an ID or a ZIP code, is not a phone number to any reader", (text) => {
+    expect(everyReader(text)).toEqual(all(false));
+  });
+});
+
+// Driver and security CVs put the licence they hold in the header, beside the
+// number or on the line above it. The scanners on origin/main read each of
+// these as a phone: an ID word with only a separator after it names what the
+// person holds, not whose number follows.
+const BESIDE_A_LICENCE_HELD = [
+  "Sam Hart\nHGV Class 1 Licence | 07700 900123",
+  "Sam Hart\nSIA Licence | 07700 900123 | sam@example.co.uk",
+  "Sam Hart\nLeeds | Full UK driving licence | 07700 900123 | sam@example.co.uk",
+  "Sam Hart\nsam@example.co.uk\nFull clean driving licence\n07700 900123",
+  "Ana Silva\nana@example.com\nDriver Licence | 0412 345 678",
+  "Priya\npriya@example.in\nPassport | 022 2345 6789",
+  "Sam Hart\nsam@example.co.uk\nLinkedIn account | 07700 900123",
+  "Jamie Ward | London | ADR licence | 0044 7700 900123",
+];
+// With a colon, a "#" or a number word after it, the ID word names the number.
+const AN_ID_WORD_AND_ITS_MARK = ["Licence No.: 012345678", "Passport: 012345678", "Driving Licence #: 012345678", "Bank account no. 012345678", "Passeport n° 012345678"];
+
+describe("an ID word with only a separator after it does not make a 0 number an ID", () => {
+  it.each(BESIDE_A_LICENCE_HELD)("%j is a phone number to every reader, as main's scanners read it", (text) => {
+    expect(everyReader(text)).toEqual(all(true));
+  });
+
+  it.each(AN_ID_WORD_AND_ITS_MARK)("%j, an ID's own number, is not a phone number to any reader", (text) => {
     expect(everyReader(text)).toEqual(all(false));
   });
 });

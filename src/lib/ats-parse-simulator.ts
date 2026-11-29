@@ -221,7 +221,17 @@ const PHONE_LABEL = /(?:^|[^\p{L}])(?:phone|telephone|ph|tel|tél|téléphone|te
 // with a colon, a dot or a "#" after it; a word that names an ID only beside
 // a number word ("Student No.", "Roll No.", "Employee Number") counts only
 // with one; and any of them may carry one ("Passport No.:", "ID Nr.").
-const ID_LABEL = /(?:^|[^\p{L}])(?:(?:dni|nif|cpf|cnpj|ssn|sss|bsn|nss|aadhaar|aadhar|passport|pasaporte|passaporte|passeport|reisepass|licen[cs]e|licencia|matr[íi]cula|matricule|philhealth|pag-?ibig|hdmf|umid|gsis|curp|rfc|ctps|steuernummer|iban|account|cuenta|conta)\.?(?:\s*(?:no|nr|number|número|numero|n[°º])\.?)?|(?:student|employee|emp|staff|roll|registration|enrol{1,2}ment|admission|membership|member|payroll|personnel|policy|candidate|seat|badge|certificate|security|insurance)\.?\s*(?:no|nr|number|número|numero|n[°º])\.?)[^\p{L}\p{N}]{0,5}$|(?:^|[^\p{L}])(?:id|nie|rg|tin|pan|prc|pis|ref|reg)\.?(?:\s*(?:no|nr|number|número|numero|n[°º]))?\s*[.:#：][^\p{L}\p{N}]{0,4}$/iu;
+// ID_WORD is a word that names an ID by itself ("Passport", "Licence").
+const ID_WORD = String.raw`(?:dni|nif|cpf|cnpj|ssn|sss|bsn|nss|aadhaar|aadhar|passport|pasaporte|passaporte|passeport|reisepass|licen[cs]e|licencia|matr[íi]cula|matricule|philhealth|pag-?ibig|hdmf|umid|gsis|curp|rfc|ctps|steuernummer|iban|account|cuenta|conta)\.?`;
+const NUMBER_WORD = String.raw`(?:no|nr|number|número|numero|n[°º])`;
+const ID_LABEL = new RegExp(String.raw`(?:^|[^\p{L}])(?:${ID_WORD}(?:\s*${NUMBER_WORD}\.?)?|(?:student|employee|emp|staff|roll|registration|enrol{1,2}ment|admission|membership|member|payroll|personnel|policy|candidate|seat|badge|certificate|security|insurance)\.?\s*${NUMBER_WORD}\.?)[^\p{L}\p{N}]{0,5}$|(?:^|[^\p{L}])(?:id|nie|rg|tin|pan|prc|pis|ref|reg)\.?(?:\s*${NUMBER_WORD})?\s*[.:#：][^\p{L}\p{N}]{0,4}$`, "iu");
+// An ID_WORD with no colon, no "#" and no number word after it, only a
+// separator. Before a 0 or 00 number, which is how a phone is dialled, the
+// word names what the person holds and the number is their phone ("HGV Class
+// 1 Licence | 07700 900123", "Passport | 022 2345 6789"); with a colon or a
+// number word it is the ID's own number ("Licence No.: 012345678",
+// "Passport: 012345678").
+const ID_WORD_BARE = new RegExp(String.raw`(?:^|[^\p{L}])${ID_WORD}[^\p{L}\p{N}:#：]{0,5}$`, "iu");
 // A number word with no phone word and no ID word before it ("No.:", "Nr.",
 // "Número:", "Office No.:", "Home No:"). A 0 or 00 number after it is a phone,
 // as it always was; a number with no 0 after it is not guessed at.
@@ -262,6 +272,9 @@ function headerEndOf(text: string): number {
  * an ID: "Office No.: 020 7946 0958", "Home No: 01632 960123", "Nr.: 030 12
  * 34 56 78" and "Número: 0412 345 678" are phones, as the scanners always
  * read them; "Student No.: 012345678" and "Passport No.: 012345678" are not.
+ * An ID word with only a separator after it does not make a 0 or 00 number
+ * an ID either: "SIA Licence | 07700 900123" and "Full clean driving
+ * licence" above "07700 900123" carry a phone, as the scanners always read.
  */
 export function hasPhoneNumber(text: string): boolean {
   if (NANP_PHONE.test(text)) return true;
@@ -277,10 +290,12 @@ export function hasPhoneNumber(text: string): boolean {
     const before = from > 0 ? text.slice(from, at).replace(/^[\p{L}\p{M}]+/u, "") : text.slice(0, at);
     const labelled = PHONE_LABEL.test(before);
     const zip = ZIP_PLUS_4.test(run) && (!run.startsWith("0") || STATE_BEFORE.test(before));
-    if (!labelled && (ID_SHAPE.test(run) || zip || ID_LABEL.test(before))) continue;
+    const dialled = /^\(?0/.test(run);
+    const idLabelled = ID_LABEL.test(before) && !(dialled && ID_WORD_BARE.test(before));
+    if (!labelled && (ID_SHAPE.test(run) || zip || idLabelled)) continue;
     // "00" dials out only to a country code, which never opens with 0 ("0000-0002-1825-0097" is an ORCID).
     if (run.startsWith("00")) { if (/^00[ \t]?\(?[1-9]/.test(run) && digits - 2 >= 8 && digits - 2 <= 15) return true; continue; }
-    if (/^\(?0/.test(run)) { if (digits >= 9 && digits <= 11) return true; continue; }
+    if (dialled) { if (digits >= 9 && digits <= 11) return true; continue; }
     if (digits < 9 || digits > 11 || (!labelled && NUMBER_LABEL.test(before))) continue;
     const groups = run.split(/\D+/).filter(Boolean);
     if (groups.some((g) => YEAR_GROUP.test(g)) || (THOUSANDS.test(run) && run.endsWith("000"))) continue;
