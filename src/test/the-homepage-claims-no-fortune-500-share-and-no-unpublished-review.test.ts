@@ -25,6 +25,7 @@ import { createElement as h } from "react";
 import { render } from "@testing-library/react";
 import { LOCALE_FILES, readMainLocale, stringLeaves } from "./helpers/locale-strings";
 import { HowItWorks } from "@/components/HowItWorks";
+import { SCAN_CHECKS } from "@/config/scan-checks";
 
 type Tree = Record<string, Record<string, unknown>>;
 const locale = (file: string) => readMainLocale(file) as Tree;
@@ -82,8 +83,10 @@ describe("no locale string cites a Fortune 500 share or an unpublished review", 
 });
 
 describe("the HowItWorks grid lists only checks the scan makes, and counts them", () => {
-  it("names no industry benchmark", () => {
+  it("names no industry benchmark, in the grid or in the list of checks it draws", () => {
     expect(HOW).not.toMatch(/industryBenchmark/);
+    expect(SCAN_CHECKS as readonly string[]).not.toContain("industryBenchmark");
+    expect(SCAN_CHECKS.length).toBeGreaterThan(10);
   });
 
   it("the title's count is the number of checks the grid shows", () => {

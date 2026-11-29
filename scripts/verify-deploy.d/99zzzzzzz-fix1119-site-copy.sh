@@ -12,7 +12,10 @@
 # key is "en-GB"; each must hold entryLevelIndex), the Success page's chunk,
 # and the Entry-Level Index page's chunk. The recovery form rides in the
 # Success chunk or in a chunk it imports: the one that reads
-# resumeRecovery.title.
+# resumeRecovery.title. The scanner landing's own chunk (Index-*.js, with the
+# HowItWorks chunk it names when the grid is split out), the ATS vendor
+# guide's chunk and the guides' data chunk (guides-*.js, which the guide page
+# imports) carry every count of the scanner's checks a visitor reads.
 #
 # THE STAGE: four marks, one per surface: the en-GB chunk's "Live openings
 # matching this CV", the German chunk's agentConnect.pickerHeading, the
@@ -24,6 +27,12 @@
 #   L0       every chunk below can be read (FAIL when the layout moved).
 #   L1       the stage; FAIL when only some of the four marks are published.
 #   ORPH-06  no bundle read holds a Fortune 500 share (the entry included).
+#   CHECKS   one count of checks: the stats row's figure over "Checks per
+#            scan", the chat-window section's "runs N checks", the ATS vendor
+#            guide's "N-point scan" and the guides' "N-point check" are each
+#            derived or equal to the list src/config/scan-checks.ts holds (the
+#            grid draws one cell per entry), and the grid's title is given
+#            that count; no figure carries a plus.
 #   L4-16    the en-GB chunk holds no "matching this resume" or "Scan your
 #            resume first".
 #   ORPH-11b the recovery form holds "Upload File" and "Paste Text" only as
@@ -47,7 +56,9 @@
 #
 # THE RECORD, as built (for the deploy message and the changelog): the UK
 # pages say CV; the scanner's ATS explainer and tooltip no longer cite a
-# Fortune 500 share, and the How It Works grid counts the checks it lists;
+# Fortune 500 share, and the How It Works grid counts the checks it lists,
+# and the stats row, the chat-window section, the ATS vendor guides and the
+# guides state that same count;
 # the payment recovery form, the agents page's question and help lines, and
 # the server test's report are in the reader's language; the board's median
 # line says taken down for good, its for-you note names the keyword fit
@@ -60,7 +71,8 @@ echo "== 99zzzzzzz-fix1119-site-copy. bug reconcile 2026-11-19, site-copy lane: 
 
 rm -f /tmp/vd_f19sc_home.html /tmp/vd_f19sc_entry.js /tmp/vd_f19sc_enall.js /tmp/vd_f19sc_enjobs.js /tmp/vd_f19sc_jobs.js \
   /tmp/vd_f19sc_success.js /tmp/vd_f19sc_recovery.js /tmp/vd_f19sc_cand.js /tmp/vd_f19sc_eli.js \
-  /tmp/vd_f19sc_eli.html /tmp/vd_f19sc_agents.html
+  /tmp/vd_f19sc_eli.html /tmp/vd_f19sc_agents.html \
+  /tmp/vd_f19sc_index.js /tmp/vd_f19sc_how.js /tmp/vd_f19sc_ats.js /tmp/vd_f19sc_guidepage.js /tmp/vd_f19sc_guides.js
 for VDF19SC_L in en-GB de es fr hi nl pt tl; do rm -f "/tmp/vd_f19sc_loc_$VDF19SC_L.js"; done
 
 curl -s -m 30 -A "$UA" "$SITE/" > /tmp/vd_f19sc_home.html
@@ -76,6 +88,18 @@ VDF19SC_JOBS=$( { [ -f /tmp/vd_f19sc_entry.js ] && grep -aoE 'assets/Jobs-[A-Za-
 [ -n "$VDF19SC_SUCCESS" ] && curl -s -m 60 -A "$UA" "$SITE/assets/$VDF19SC_SUCCESS" > /tmp/vd_f19sc_success.js
 [ -n "$VDF19SC_ELI" ] && curl -s -m 60 -A "$UA" "$SITE/assets/$VDF19SC_ELI" > /tmp/vd_f19sc_eli.js
 [ -n "$VDF19SC_JOBS" ] && curl -s -m 60 -A "$UA" "$SITE/assets/$VDF19SC_JOBS" > /tmp/vd_f19sc_jobs.js
+
+# The scanner's count of its checks: the landing, the ATS vendor guide and the guides' data.
+VDF19SC_INDEX=$( { [ -f /tmp/vd_f19sc_entry.js ] && grep -aoE '"\./Index-[A-Za-z0-9_-]+\.js' /tmp/vd_f19sc_entry.js; } | head -1 | sed 's/^"\.\///')
+VDF19SC_ATS=$( { [ -f /tmp/vd_f19sc_entry.js ] && grep -aoE '"\./AtsVendorGuide-[A-Za-z0-9_-]+\.js' /tmp/vd_f19sc_entry.js; } | head -1 | sed 's/^"\.\///')
+VDF19SC_GUIDEPAGE=$( { [ -f /tmp/vd_f19sc_entry.js ] && grep -aoE '"\./GuideArticle-[A-Za-z0-9_-]+\.js' /tmp/vd_f19sc_entry.js; } | head -1 | sed 's/^"\.\///')
+[ -n "$VDF19SC_INDEX" ] && curl -s -m 60 -A "$UA" "$SITE/assets/$VDF19SC_INDEX" > /tmp/vd_f19sc_index.js
+VDF19SC_HOW=$( { [ -f /tmp/vd_f19sc_index.js ] && grep -aoE '"\./HowItWorks-[A-Za-z0-9_-]+\.js' /tmp/vd_f19sc_index.js; } | head -1 | sed 's/^"\.\///')
+[ -n "$VDF19SC_HOW" ] && curl -s -m 60 -A "$UA" "$SITE/assets/$VDF19SC_HOW" > /tmp/vd_f19sc_how.js
+[ -n "$VDF19SC_ATS" ] && curl -s -m 60 -A "$UA" "$SITE/assets/$VDF19SC_ATS" > /tmp/vd_f19sc_ats.js
+[ -n "$VDF19SC_GUIDEPAGE" ] && curl -s -m 60 -A "$UA" "$SITE/assets/$VDF19SC_GUIDEPAGE" > /tmp/vd_f19sc_guidepage.js
+VDF19SC_GUIDES=$( { [ -f /tmp/vd_f19sc_guidepage.js ] && grep -aoE 'from"\./guides-[A-Za-z0-9_-]+\.js"' /tmp/vd_f19sc_guidepage.js; } | head -1 | sed -E 's/^from"\.\/(.*)"$/\1/')
+[ -n "$VDF19SC_GUIDES" ] && curl -s -m 60 -A "$UA" "$SITE/assets/$VDF19SC_GUIDES" > /tmp/vd_f19sc_guides.js
 
 # The main-locale chunks: the loader map whose first key is "en-GB", as lng=chunk words.
 VDF19SC_PAIRS=$(node -e '
@@ -116,7 +140,8 @@ curl -s -m 30 -A "$UA" "$SITE/entry-level-index" > /tmp/vd_f19sc_eli.html
 curl -s -m 30 -A "$UA" "$SITE/agents" > /tmp/vd_f19sc_agents.html
 
 VDF19SC_N_MAIN="$VDF19SC_MAIN" VDF19SC_N_ENALL="$VDF19SC_ENALL" VDF19SC_N_ENJOBS="$VDF19SC_ENJOBS" VDF19SC_N_SUCCESS="$VDF19SC_SUCCESS" \
-VDF19SC_N_RECOVERY="$VDF19SC_RECOVERY" VDF19SC_N_ELI="$VDF19SC_ELI" VDF19SC_N_JOBS="$VDF19SC_JOBS" VDF19SC_N_PAIRS="$VDF19SC_PAIRS" node -e '
+VDF19SC_N_RECOVERY="$VDF19SC_RECOVERY" VDF19SC_N_ELI="$VDF19SC_ELI" VDF19SC_N_JOBS="$VDF19SC_JOBS" VDF19SC_N_PAIRS="$VDF19SC_PAIRS" \
+VDF19SC_N_INDEX="$VDF19SC_INDEX" VDF19SC_N_HOW="$VDF19SC_HOW" VDF19SC_N_ATS="$VDF19SC_ATS" VDF19SC_N_GUIDES="$VDF19SC_GUIDES" node -e '
 const fs = require("fs");
 const rd = (p) => { try { return fs.readFileSync(p, "utf8"); } catch { return ""; } };
 const E = process.env;
@@ -125,6 +150,7 @@ const LNGS = ["en-GB", "de", "es", "fr", "hi", "nl", "pt", "tl"];
 const entry = rd("/tmp/vd_f19sc_entry.js"), enall = rd("/tmp/vd_f19sc_enall.js"), enjobs = rd("/tmp/vd_f19sc_enjobs.js");
 const recovery = rd("/tmp/vd_f19sc_recovery.js"), eli = rd("/tmp/vd_f19sc_eli.js"), jobs = rd("/tmp/vd_f19sc_jobs.js");
 const loc = Object.fromEntries(LNGS.map((l) => [l, rd("/tmp/vd_f19sc_loc_" + l + ".js")]));
+const landing = rd("/tmp/vd_f19sc_index.js"), how = rd("/tmp/vd_f19sc_how.js"), ats = rd("/tmp/vd_f19sc_ats.js"), guides = rd("/tmp/vd_f19sc_guides.js");
 
 // L0: the layout.
 const unread = [];
@@ -136,6 +162,10 @@ else {
   else if (!E.VDF19SC_N_RECOVERY || !recovery) unread.push("the recovery form (neither the Success chunk nor a chunk it imports reads resumeRecovery.title)");
   if (!E.VDF19SC_N_ELI || !eli) unread.push("the Entry-Level Index page (no readable EntryLevelIndex-*.js)");
   if (!E.VDF19SC_N_JOBS || !jobs) unread.push("the board page (the entry names no readable Jobs-*.js)");
+  if (!E.VDF19SC_N_INDEX || !landing) unread.push("the scanner landing (the entry names no readable Index-*.js)");
+  if (E.VDF19SC_N_HOW && !how) unread.push("the How It Works grid (the landing names " + E.VDF19SC_N_HOW + " but it could not be read)");
+  if (!E.VDF19SC_N_ATS || !ats) unread.push("the ATS vendor guide (the entry names no readable AtsVendorGuide-*.js)");
+  if (!E.VDF19SC_N_GUIDES || !guides) unread.push("the guides\x27 data (the guide page imports no readable guides-*.js)");
   const missing = LNGS.filter((l) => !loc[l] || !loc[l].includes("entryLevelIndex"));
   if (missing.length) unread.push("the main-locale chunk of " + missing.join(", ") + " (the loader map whose first key is en-GB names none that holds entryLevelIndex)");
 }
@@ -143,7 +173,7 @@ if (unread.length) {
   say("FAIL", "L0", "could not read " + unread.join("; ") + ": the bundle layout moved, so this lane cannot be judged");
   process.exit(0);
 }
-say("INFO", "L0", "chunks read: " + [E.VDF19SC_N_MAIN.replace("/assets/", ""), E.VDF19SC_N_ENALL, E.VDF19SC_N_ENJOBS, E.VDF19SC_N_RECOVERY, E.VDF19SC_N_ELI, E.VDF19SC_N_JOBS].join(", ") + ", and " + E.VDF19SC_N_PAIRS);
+say("INFO", "L0", "chunks read: " + [E.VDF19SC_N_MAIN.replace("/assets/", ""), E.VDF19SC_N_ENALL, E.VDF19SC_N_ENJOBS, E.VDF19SC_N_RECOVERY, E.VDF19SC_N_ELI, E.VDF19SC_N_JOBS, E.VDF19SC_N_INDEX, E.VDF19SC_N_HOW, E.VDF19SC_N_ATS, E.VDF19SC_N_GUIDES].filter(Boolean).join(", ") + ", and " + E.VDF19SC_N_PAIRS);
 
 /** Every value a bundle gives one key, quoted keys (JSON) or bare (an object literal). */
 const values = (src, key) => {
@@ -176,6 +206,34 @@ const verdict = (id, holds, what, why) => {
 const FORTUNE = /Fortune[\s-]?500/i;
 const fortune = [["the entry", entry], ...BUNDLES.map(([n, , s]) => [n, s])].filter(([, s]) => FORTUNE.test(s)).map(([n]) => n);
 verdict("ORPH-06", fortune.length === 0, "the scanner\x27s ATS explainer and tooltip cite no Fortune 500 share in any language", "a Fortune 500 share is still in " + fortune.join(", "));
+
+// CHECKS: one count of the scanner\x27s checks. The count is the list the grid draws (src/config/scan-checks.ts,
+// read from the checkout being verified); a surface passes when its figure is derived (no digits in the
+// bundle) or equals that count, and fails on any other figure, a plus included.
+const listBody = (rd("src/config/scan-checks.ts").match(/export const SCAN_CHECKS = \[([\s\S]*?)\] as const;/) || ["", ""])[1];
+const EXPECT = String((listBody.match(/"[A-Za-z]+"/g) || []).length);
+if (EXPECT === "0") say("FAIL", "CHECKS", "src/config/scan-checks.ts holds no SCAN_CHECKS list in this checkout, so the count cannot be judged");
+else {
+  const off = [], unseen = [];
+  const figureOf = (v) => (/^"/.test(v) ? v.slice(1, -1) : /^\d+$/.test(v) ? v : null);
+  const stat = landing.match(/children:([^{}]*?)\}\),[\w$]+\.jsx\("p",\{className:"[^"]*",children:[\w$]+\("hero\.stats\.checksPerScan"/);
+  if (!stat) unseen.push("the stats row\x27s figure over hero.stats.checksPerScan in " + E.VDF19SC_N_INDEX);
+  else { const f = figureOf(stat[1].trim()); if (f !== null && f !== EXPECT) off.push("the stats row prints " + JSON.stringify(f)); }
+  const sayings = [
+    ["the chat-window section", landing, /The scan runs (?:its )?/, /The scan runs (?:its )?(\d+\+?) checks/g],
+    ["the ATS vendor guide", ats, /parsing behaviors \(and /, /(\d+\+?)(?:-point scan| other checks)/g],
+    ["the guides", guides, /-point check in this same order/, /(\d+\+?)-point (?:check|scan)/g],
+  ];
+  for (const [name, src, there, re] of sayings) {
+    if (!there.test(src)) { unseen.push(name + "\x27s sentence"); continue; }
+    for (const m of src.matchAll(re)) if (m[1] !== EXPECT) off.push(name + " says " + JSON.stringify(m[0]));
+  }
+  const grid = how || landing;
+  if (!/\("howItWorks\.title"/.test(grid)) unseen.push("the grid\x27s title call in " + (E.VDF19SC_N_HOW || E.VDF19SC_N_INDEX));
+  else if (!/\("howItWorks\.title",\{checks:/.test(grid)) off.push("the grid\x27s title is given no count of its own");
+  if (unseen.length) say("FAIL", "CHECKS", "no figure to judge for " + unseen.join(", ") + ": the bundle layout moved, so the claim cannot be judged");
+  else verdict("CHECKS", off.length === 0, "the scanner landing\x27s stats row, chat-window section and grid title, the ATS vendor guide and the guides state one count of checks, the " + EXPECT + " the grid draws", off.join("; "));
+}
 
 // L4-16: the UK pages say CV.
 const gbNoun = ["matching this resume", "Scan your resume first"].filter((s) => loc["en-GB"].includes(s));
@@ -240,5 +298,5 @@ const bakedOdds = (eliHtml.match(/[^<>]{0,60}\bbest chance[^<>]{0,40}/i) || [""]
 const bakedShare = eliHtml.includes("largest early-career share");
 say("INFO", "BAKE", "the prerendered /entry-level-index " + (bakedOdds ? "still tells a beginner their chance (" + JSON.stringify(bakedOdds) + "): lane bake owns scripts/prerender-seo.mjs" : bakedShare ? "heads its leaderboard by the share it is ranked on" : "holds neither heading (" + eliHtml.length + " bytes read)") + "; the baked /agents " + (agentsHtml.includes(enPick) ? "asks " + JSON.stringify(enPick) + " in English, as the bake writes the English page" : "holds no question the English file holds (" + agentsHtml.length + " bytes read)"));
 
-say("INFO", "X1", "the rest is proved in the suite: the-uk-pages-say-cv-and-every-key-a-page-asks-for-exists, the-homepage-claims-no-fortune-500-share-and-no-unpublished-review, the-recovery-form-labels-its-two-modes-in-the-readers-language, german-addresses-the-reader-one-way, the-field-curve-says-taken-down-not-filled-in-nine-languages, the-for-you-note-calls-the-score-a-fit-score-not-coverage, the-agents-page-asks-which-agent-in-the-readers-language, seo-react-entry-level-heading-says-ranked-by-share, and src/i18n/index.test.ts");
+say("INFO", "X1", "the rest is proved in the suite: the-uk-pages-say-cv-and-every-key-a-page-asks-for-exists, the-homepage-claims-no-fortune-500-share-and-no-unpublished-review, the-scanner-page-states-one-count-of-its-checks, the-recovery-form-labels-its-two-modes-in-the-readers-language, german-addresses-the-reader-one-way, the-field-curve-says-taken-down-not-filled-in-nine-languages, the-for-you-note-calls-the-score-a-fit-score-not-coverage, the-agents-page-asks-which-agent-in-the-readers-language, seo-react-entry-level-heading-says-ranked-by-share, and src/i18n/index.test.ts");
 '
