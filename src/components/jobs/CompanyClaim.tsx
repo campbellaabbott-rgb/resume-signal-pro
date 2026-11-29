@@ -149,7 +149,7 @@ export function CompanyClaim({ companyToken, companyName, variant = "inline", op
 
   const declinedNote = declined ? (
     <p role="status" className="text-meta text-muted-foreground max-w-md">
-      {t("companyProfile.claim.declined", { company: companyName })}
+      {t("companyProfile.claim.declined", "Your claim of {{company}} was reviewed and declined. Its link no longer works, and no new one is sent.", { company: companyName })}
     </p>
   ) : null;
 
