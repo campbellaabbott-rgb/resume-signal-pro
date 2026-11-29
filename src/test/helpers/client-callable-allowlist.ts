@@ -299,7 +299,7 @@ export const CLOSED_BY_CENSUS: Array<{ sig: string; why: string; served: string 
   { sig: "public.cleanup_expired_cache()", why: "anonymous maintenance writes", served: "nobody calls it with a client key" },
   { sig: "public.log_industry_detection(integer,text,text,text,text,text,text,integer,text[],text,text,text,text,boolean,boolean,jsonb,integer,text[],integer,boolean)", why: "anonymous writes into classifier telemetry", served: "free-keyword-scan(-stream) with the service key" },
   { sig: "public.log_parse_failure(text,text,text,integer,text,jsonb)", why: "anonymous writes into parse telemetry", served: "parse-pdf, parse-docx with the service key" },
-  { sig: "public.save_free_scan_lead(text,text,integer)", why: "anyone could add any address to the lead list", served: "save-lead, send-scan-report with the service key" },
+  { sig: "public.save_free_scan_lead(text,text,integer)", why: "anyone could add any address to the lead list", served: "nobody: since 20261112103000 it keeps nothing, send-scan-report no longer calls it, and save-lead is retired (it answers 410, REG-03)" },
   { sig: "public.build_missing_since_index_oneshot()", why: "anonymous CREATE INDEX and cron.unschedule", served: "nobody (a finished one-shot)" },
   { sig: "public.build_sitemap_day_index_oneshot()", why: "anonymous CREATE INDEX and cron.unschedule", served: "nobody (a finished one-shot)" },
   { sig: "public.store_temp_resume(text,text)", why: "the two-argument overload; every caller passes three named arguments", served: "nobody (store_temp_resume(text,text,text) stays open)" },

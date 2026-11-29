@@ -44,25 +44,19 @@ describe("ipinfo is disclosed for what it is asked: a free scan's country", () =
   });
 });
 
-// S14X-181 (privacy-retention): save-lead asks ipinfo.io for the country of
-// a request to email a scan report (its region refusal), and the line named
-// the free scan only. And a sign-in email Lovable cannot send goes out through
-// Resend, which the processors list must say.
-describe("ipinfo is named for the report email too, and sign-in mail for its fallback", () => {
-  it("the ipinfo line names the emailed report beside the free scan, and still no purchase", () => {
-    const line = /<li data-ipinfo>([^<]+)<\/li>/.exec(privacy)?.[1] ?? "";
-    expect(line).toMatch(/email you a scan report/);
-    expect(line).toMatch(/refuse a report email from a region we do not serve/);
-  });
-
-  // Since S14X-101 ('remove', 2026-11-15) save-lead keeps no address, so the
-  // lookup comes before the owner's alert, the one thing the request still does.
-  it("the path: save-lead asks ipinfo.io before it answers a request and alerts the owner, and process-email-queue falls back to Resend for sign-in mail", () => {
+// S14X-181 (privacy-retention): save-lead asked ipinfo.io for the country of
+// a request to email a scan report (its region refusal) while the line named
+// the free scan only, so the line gained that clause. Since the sweep's REG-03
+// (2026-11-21) save-lead is retired and asks ipinfo nothing: the clause now
+// names a lookup no code makes, which says more than the code does and never
+// less. Its wording waits for the Privacy text the owner approves (lane
+// scan-server handed it in), so it is not pinned here. And a sign-in email
+// Lovable cannot send goes out through Resend, which the processors list must
+// say.
+describe("the retired lead address asks ipinfo nothing, and sign-in mail is named for its fallback", () => {
+  it("the path: save-lead makes no country lookup and keeps no address, and process-email-queue falls back to Resend for sign-in mail", () => {
     const lead = codeOf(read("supabase/functions/save-lead/index.ts"));
-    expect(lead).toMatch(/https:\/\/ipinfo\.io\//);
-    expect(lead.indexOf("isBlockedCountry(req")).toBeGreaterThan(-1);
-    expect(lead.indexOf("alertOwnerOfLead(supabase")).toBeGreaterThan(-1);
-    expect(lead.indexOf("isBlockedCountry(req")).toBeLessThan(lead.indexOf("alertOwnerOfLead(supabase"));
+    expect(lead).not.toMatch(/ipinfo/i);
     expect(lead).not.toMatch(/save_free_scan_lead/);
     const queue = codeOf(read("supabase/functions/process-email-queue/index.ts"));
     expect(queue).toMatch(/async function sendAuthThroughResend\(/);
