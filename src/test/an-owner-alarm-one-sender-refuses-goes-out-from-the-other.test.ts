@@ -9,9 +9,9 @@
  * another sender, so a whole class of owner alarms could fail every time
  * without anyone hearing. They now take mail-watch's way: our own domain
  * first (alerts@resumebooster.work), then Resend's onboarding sender, which
- * always reaches the account's own address. And check-error-spikes gives its
- * six-hour door back when no sender accepted the mail, so the next run tries
- * again instead of keeping quiet for six hours about a mail nobody got.
+ * always reaches the account's own address. And check-error-spikes gives the
+ * six-hour doors it took back when no sender accepted the mail, so the next run
+ * tries again instead of keeping quiet for six hours about a mail nobody got.
  *
  * Run here as they ship, with Resend and the database faked.
  */
@@ -129,7 +129,9 @@ describe("check-error-spikes", () => {
       },
     };
     (globalThis as Record<string, unknown>).__nb36Client = {
-      rpc: async (fn: string) => {
+      rpc: async (fn: string, a: Record<string, unknown> = {}) => {
+        // A door handed back (mail_door_give, 20261103165000): recorded like main's delete of its one bucket was.
+        if (fn === "mail_door_give") { givenBack.push({ door: a.p_door, bucket: a.p_bucket }); return { data: true, error: null }; }
         if (fn === "detect_user_error_spikes") {
           return { data: [{ visitor_id: "v1", recent_error_count: 12, baseline_hourly_rate: 0.5, spike_multiplier: 96, recent_error_types: ["client"], last_error_at: new Date().toISOString(), is_spike: true }], error: null };
         }
@@ -156,10 +158,14 @@ describe("check-error-spikes", () => {
     expect(givenBack).toEqual([]);
   });
 
-  it("a spike mail every sender refused is said, and its six-hour door is given back so the next run tries again", async () => {
+  it("a spike mail every sender refused is said, and the six-hour doors it took are given back so the next run tries again", async () => {
     refuse = new Set([OURS, ONBOARDING]);
     expect(await run()).toMatchObject({ mailed: false, mail_skipped: "send refused: HTTP 403" });
     expect(sends.map((s) => s.from)).toEqual([OURS, ONBOARDING]);
-    expect(givenBack).toEqual([{ door: "check-error-spikes:owner", bucket: "all" }]);
+    // Its error code's door (OPS-2, one door per code) and the alarm's ceiling.
+    expect(givenBack).toEqual([
+      { door: "check-error-spikes:owner", bucket: "code:UPLOAD_FAILED" },
+      { door: "check-error-spikes:owner", bucket: "all" },
+    ]);
   });
 });
