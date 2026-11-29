@@ -23,8 +23,10 @@ const RouteDefaultHead = lazy(() => import("./components/RouteDefaultHead").then
 // once one ~3.3MB chunk). The scanner page (Index: Hero, ResumeUploader,
 // AnalysisPreview, CheckoutOverlay, ~60-70KB gz) serves /resume-checker and
 // the other tool landings; first paint on every baked address is the
-// prerendered HTML, so the tradeoff is a spinner-flash on client-side
-// navigation, not a blank landing.
+// prerendered HTML. On a client-side click to a page whose chunk has not
+// arrived yet, the router below keeps the current page (header included) on
+// screen until it has (SH-01): before, the route Suspense's empty fallback
+// replaced the whole screen for the length of the download.
 const Index = lazy(() => import("./pages/Index"));
 // "/" is the job search with live postings (the board-first homepage); the
 // free scanner lives at /resume-checker (docs/homepage-pricing/README.md).
@@ -110,7 +112,10 @@ const App = () => (
     <Sonner />
     {/* The roles question every ATS Defense buy button asks (S11-074). */}
     <Suspense fallback={null}><TargetRolesDialog /></Suspense>
-    <BrowserRouter>
+    {/* Every navigation is a React transition, so a page that suspends while
+        its chunk loads leaves the page being left on screen instead of the
+        empty fallback (SH-01). */}
+    <BrowserRouter future={{ v7_startTransition: true }}>
       {/* First, so it reads the landing address before any page edits it. */}
       <VisitSource />
       <SkipLinkFallback />
