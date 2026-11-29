@@ -19,9 +19,15 @@
  *   - the confirming browser keeps its own session when it sends it, and only
  *     when that session is this account's: another affiliate's session is
  *     neither kept for this account nor touched;
+ *   - the notice says what was done to the sessions and nothing more: every
+ *     device when none was kept, every other device (and that the confirming
+ *     one is still signed in) when one was, and no sign-out at all when
+ *     ending them failed. A thief who confirms with a stolen session stays
+ *     signed in, so a notice that said "every device" would tell the owner
+ *     the account was safe when it was not;
  *   - a link that is refused (expired, or an address another affiliate
  *     took) mails nobody and ends nothing;
- *   - the function answers its preflight at 2026-11-21.1 or later.
+ *   - the function answers its preflight at 2026-11-21.2 or later.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
@@ -89,9 +95,9 @@ const changeLink = async (session: string, to: string) => {
 };
 
 describe("the preflight", () => {
-  it("answers affiliate-account at 2026-11-21.1 or later", async () => {
+  it("answers affiliate-account at 2026-11-21.2 or later", async () => {
     const res = await handler(new Request("https://harness.supabase.co/functions/v1/affiliate-account", { method: "OPTIONS" }));
-    expect(buildIsAtLeast(res.headers.get("x-fn-build"), "affiliate-account", "2026-11-21"), String(res.headers.get("x-fn-build"))).toBe(true);
+    expect(buildIsAtLeast(res.headers.get("x-fn-build"), "affiliate-account", "2026-11-21", 2), String(res.headers.get("x-fn-build"))).toBe(true);
   });
 });
 
@@ -137,6 +143,54 @@ describe("a confirmed address change", () => {
     expect((await post({ action: "email-confirm", token, sessionToken: here })).body).toEqual({ status: "changed" });
     expect(await alive(here), "the browser that confirmed was signed out").toBe(true);
     expect(await alive(other), "another device kept its session after the change").toBe(false);
+  });
+
+  it("tells the old address that every device was signed out when none was kept", async () => {
+    await register("owner-seven@example.com");
+    const t = await signIn("owner-seven@example.com");
+    const token = await changeLink(t, "moved-seven@example.com");
+    expect((await post({ action: "email-confirm", token })).body).toEqual({ status: "changed" });
+    const [n] = mail.filter((m) => m.to === "owner-seven@example.com");
+    for (const body of [n.html, n.text ?? ""]) {
+      expect(body).toContain("Every device signed in to the account was signed out.");
+      expect(body).not.toMatch(/still signed in/i);
+    }
+  });
+
+  it("tells the old address that the device that confirmed is still signed in when its session was kept", async () => {
+    const here = await register("owner-eight@example.com");
+    await signIn("owner-eight@example.com");
+    const token = await changeLink(here, "moved-eight@example.com");
+    expect((await post({ action: "email-confirm", token, sessionToken: here })).body).toEqual({ status: "changed" });
+    expect(await alive(here)).toBe(true);
+    const notice = mail.filter((m) => m.to === "owner-eight@example.com");
+    expect(notice).toHaveLength(1);
+    for (const body of [notice[0].html, notice[0].text ?? ""]) {
+      expect(body, "the notice said every device was signed out while the confirming one was still in").not.toContain("Every device signed in to the account was signed out");
+      expect(body).toContain("Every other device signed in to the account was signed out");
+      expect(body).toMatch(/the one that confirmed the change is still signed in/);
+      expect(body).toMatch(/reply to this mail and we will undo/i);
+    }
+  });
+
+  it("makes no sign-out claim when ending the sessions failed, and still tells the old address", async () => {
+    await register("owner-nine@example.com");
+    const t = await signIn("owner-nine@example.com");
+    const token = await changeLink(t, "moved-nine@example.com");
+    await db.exec("ALTER FUNCTION public.affiliate_sign_out_everywhere(uuid) RENAME TO affiliate_sign_out_everywhere_gone");
+    try {
+      expect((await post({ action: "email-confirm", token })).body).toEqual({ status: "changed" });
+    } finally {
+      await db.exec("ALTER FUNCTION public.affiliate_sign_out_everywhere_gone(uuid) RENAME TO affiliate_sign_out_everywhere");
+    }
+    expect(await alive(t), "the harness did not make ending the sessions fail").toBe(true);
+    const notice = mail.filter((m) => m.to === "owner-nine@example.com");
+    expect(notice, "a failed sign-out kept the old address from hearing of the change").toHaveLength(1);
+    for (const body of [notice[0].html, notice[0].text ?? ""]) {
+      expect(body).toContain("m***@example.com");
+      expect(body, "the notice claimed a sign-out that did not happen").not.toMatch(/signed out/i);
+      expect(body).toMatch(/reply to this mail and we will undo/i);
+    }
   });
 
   it("keeps no session of another affiliate for this account, and leaves that affiliate signed in", async () => {

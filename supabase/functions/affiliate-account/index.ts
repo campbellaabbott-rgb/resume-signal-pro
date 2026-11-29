@@ -39,7 +39,9 @@
 // confirm it there, and the owner heard nothing while every other device
 // stayed signed in. Now a confirmed change mails the address it replaced
 // (the new one masked, "reply to undo") and ends the account's other
-// sessions. The browser that confirms keeps its own when it sends it.
+// sessions. The browser that confirms keeps its own when it sends it, and the
+// notice then says the confirming device is still signed in; when ending the
+// sessions failed it makes no sign-out claim.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { networkBucket } from "../_shared/network-bucket.ts";
 import { sendMail } from "../_shared/send-mail.ts";
@@ -47,7 +49,9 @@ import { CUSTOMER_REPLY_TO } from "../_shared/customer-mail.ts";
 
 // 2026-11-21.1 (bug reconcile of 2026-11-19, lane identity, AUTH-RLS-01): a
 // confirmed address change mails the old address and ends every other session.
-const FN_BUILD = "affiliate-account.2026-11-21.1";
+// 2026-11-21.2: the notice says what was ended (every device, every other
+// device, or no sign-out claim when ending them failed).
+const FN_BUILD = "affiliate-account.2026-11-21.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -125,10 +129,23 @@ function maskAddress(email: string): string {
   return `${email.slice(0, 1)}***@${email.slice(at + 1)}`;
 }
 
+/**
+ * What a confirmed change did to the account's sessions, as the notice may
+ * say it: "all" ended, every one but the confirming browser's ("others"), or
+ * nothing it can vouch for (null: the account was not found or ending them
+ * failed, so the notice makes no sign-out claim at all).
+ */
+type SignedOut = "all" | "others" | null;
+
 /** The notice to the address a confirmed change replaced. */
-function changedMail(newEmail: string): { subject: string; html: string; text: string } {
+function changedMail(newEmail: string, signedOut: SignedOut): { subject: string; html: string; text: string } {
   const masked = maskAddress(newEmail);
-  const line = `The address of the Resume Booster affiliate account that used this address was changed to ${masked}. Every device signed in to the account was signed out.`;
+  const sessions = signedOut === "all"
+    ? " Every device signed in to the account was signed out."
+    : signedOut === "others"
+    ? " Every other device signed in to the account was signed out; the one that confirmed the change is still signed in."
+    : "";
+  const line = `The address of the Resume Booster affiliate account that used this address was changed to ${masked}.${sessions}`;
   const undo = "If this was not you, reply to this mail and we will undo the change.";
   return {
     subject: "Your affiliate address was changed",
@@ -143,10 +160,11 @@ function changedMail(newEmail: string): { subject: string; html: string; text: s
 /**
  * After a confirmed address change: end every session of the account but the
  * one the confirming browser sent (when it is this account's), then tell the
- * old address. Both are best effort: the change has already been made, and a
- * failure is logged rather than answered as one.
+ * old address what was done, and only that. Both are best effort: the change
+ * has already been made, and a failure is logged rather than answered as one.
  */
 async function afterAddressChange(admin: Admin, previous: string, current: string, token: string, keep: unknown): Promise<void> {
+  let signedOut: SignedOut = null;
   try {
     const { data: row, error } = await admin.from("affiliates").select("id").eq("email", current).maybeSingle();
     const affiliateId = !error && row && typeof row.id === "string" ? row.id : null;
@@ -158,11 +176,12 @@ async function afterAddressChange(admin: Admin, previous: string, current: strin
         ? await admin.from("affiliate_sessions").delete().eq("affiliate_id", affiliateId).neq("token_hash", await sha256Hex(kept))
         : await admin.rpc("affiliate_sign_out_everywhere", { p_affiliate_id: affiliateId });
       if (ended?.error) console.error(`[AFFILIATE-ACCOUNT] address changed but the other sessions were not ended: ${ended.error.message}`);
+      else signedOut = kept ? "others" : "all";
     }
   } catch (e) {
     console.error("[AFFILIATE-ACCOUNT] address changed but the other sessions were not ended:", e);
   }
-  const m = changedMail(current);
+  const m = changedMail(current, signedOut);
   const sent = await sendMail({
     cls: "transactional", kind: "affiliate-email-changed", to: previous, from: FROM, subject: m.subject, html: m.html, text: m.text,
     replyTo: CUSTOMER_REPLY_TO, idempotencyKey: `affiliate-email-changed:${(await sha256Hex(token)).slice(0, 32)}`,
