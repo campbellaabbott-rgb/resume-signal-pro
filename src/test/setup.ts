@@ -1,6 +1,17 @@
 import "@testing-library/jest-dom/vitest";
 import { afterAll, afterEach, vi } from "vitest";
 
+// JOB MARKUP IS ON IN TESTS UNLESS A TEST SAYS OTHERWISE (2026-11-29). The
+// owner's STOP rule fired and src/config/seo-switches.ts ships
+// JOB_POSTING_MARKUP = false, so production writes no JobPosting until the
+// owner turns it back on. The markup tests still check what the markup says
+// when it is on (that path comes back on re-enable), so every test sees it on.
+// The switch as shipped is judged elsewhere: the-job-markup-switch test mocks
+// it off and checks every writer goes quiet; the closure check, verify 98-r2
+// G1/G2 and 5v read the file itself; and the live ledger says markupWithheld
+// "switch" on every page once it is published.
+vi.mock("@/config/seo-switches", () => ({ JOB_POSTING_MARKUP: true }));
+
 // The Claude Code harness passes --localstorage-file without a valid path,
 // which causes jsdom to replace window.localStorage with a broken stub that
 // lacks standard methods (clear, key, length). Install a working in-memory
