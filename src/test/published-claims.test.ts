@@ -1860,18 +1860,11 @@ describe("the board does not hand consecutive slots to one employer", () => {
     expect(fn).toMatch(/function interleaveByCompany/);
   });
 
-  it("runs AFTER the page is cut — the opposite of what this test first asserted", () => {
-    // This guard originally pinned "BEFORE the cut", encoding the buggy design
-    // as an invariant: applying it to an already-truncated slice seemed to cap
-    // nothing the user sees. It was wrong, and it would have blocked the fix.
-    // nextOffset advances in DB order over the PRE-slice buffer, so permuting
-    // that buffer moves rows across a page boundary the cursor cannot see —
-    // measured 1-2 duplicated and 1 dropped forever per boundary.
-    // A test can be confidently wrong; this one was.
-    const cut = fn.indexOf("const grouped = groupSimilar");
-    const mix = fn.indexOf("grouped.jobs = interleaveByCompany(grouped.jobs)");
-    expect(mix).toBeGreaterThan(cut);
-  });
+  // S10-170: the "runs AFTER the page is cut" copy that stood here searched
+  // for the literal "const grouped = groupSimilar", which became `let` when
+  // the clustering top-up shipped, so it compared against -1 and held
+  // nothing. Its twin in "the same-employer interleave cannot lose a
+  // posting" below matches const or let and asserts the cut was found.
 
   it("defers rather than drops — every posting still appears", () => {
     // Assert the PROPERTY (deferred rows are always flushed), not the exact
