@@ -42,7 +42,16 @@
 // nothing to the site and nothing to main: a person merges.
 // Exit: 0 judged and the rule did not fire; 3 the rule fired; 4 not judged
 // (over 20% unknown, or nothing to check); 2 the sitemap or ledger could not
-// be read.
+// be read; 5 the rule's condition holds but its remedy is already live.
+//
+// THE REMEDY, SEEN (2026-11-29). Once the switch is off and published, every
+// live posting's ledger entry says markupWithheld "switch" (the bake's
+// postingMarkupWithheld). The check reads that, keeps measuring (the history
+// is what turning the markup back on would be judged by), records
+// markup "off" on the day's record, and where the rule would fire answers
+// exit 5, "markup off; measuring for re-enable", instead of 3: the workflow
+// stops raising the alarm for a remedy that is already live. Turning the
+// markup back on is the owner's decision, not this script's.
 
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync, realpathSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -252,6 +261,34 @@ export function stopRuleVerdict(history, date) {
   return { code: 0, fired: false, today, previous, message: `${date}: ${pct(today)} closed (${today.closed} of ${today.open + today.closed} with a definite answer; 95% CI ${(today.wilson95[0] * 100).toFixed(1)}-${(today.wilson95[1] * 100).toFixed(1)}%), ${why}` };
 }
 
+/**
+ * WHETHER THE STOP SWITCH IS OFF AS SERVED: every live posting page the check
+ * reads carries markupWithheld "switch" in the live ledger. Nothing to read,
+ * or any page still marked up or withheld for another reason, is "on": the
+ * rule stays armed unless the remedy is seen on every page.
+ */
+export function markupOffInLedger(ledger, paths) {
+  const list = Array.isArray(paths) ? paths : [];
+  return list.length > 0 && list.every((p) => ledger?.postings?.[p]?.markupWithheld === "switch");
+}
+
+/**
+ * THE VERDICT WITH THE SWITCH SEEN. A record whose markup is "off" turns a
+ * firing (3) into 5, "markup off; measuring for re-enable"; a judged run
+ * under the line (0) keeps its code and says the markup is off. Anything
+ * else (4, or a record with markup "on" or unrecorded) is the verdict as it
+ * was.
+ */
+export function withMarkupState(verdict, record) {
+  if (!verdict || !record || record.markup !== "off") return verdict;
+  const owner = "turning JobPosting back on is the owner's decision (src/config/seo-switches.ts)";
+  if (verdict.code === 3) {
+    return { ...verdict, code: 5, fired: false, markupOff: true, message: `MARKUP OFF; MEASURING FOR RE-ENABLE: the STOP rule's condition still holds (${verdict.message.replace(/^STOP RULE FIRED: /, "").replace(/ Set JOB_POSTING_MARKUP to false in src\/config\/seo-switches\.ts and publish\.$/, "")}), and its remedy is live: every live posting page carries markupWithheld "switch". ${owner[0].toUpperCase()}${owner.slice(1)}.` };
+  }
+  if (verdict.code === 0) return { ...verdict, markupOff: true, message: `${verdict.message}; markup is off on every live posting page, and ${owner}` };
+  return verdict;
+}
+
 /** The history with today's record put in (one per UTC date): a judged record for a date is kept over an unjudged one. */
 export function withRecord(history, rec) {
   const rest = (Array.isArray(history) ? history : []).filter((r) => r && r.date !== rec.date);
@@ -305,9 +342,9 @@ export async function runClosureCheck({ site = "https://resumebooster.work", dat
   // UKG is read too (STRUCTURED-B14): its opportunity page answers for itself.
   const results = await readEmployers(rows, { fetchImpl, budgetMs });
   const answers = new Map(rows.map((r) => [r.path, results.get(r.id) ?? { vendor: "?", state: "unknown", why: "unread" }]));
-  const record = closureRecord(date, answers);
+  const record = { ...closureRecord(date, answers), markup: markupOffInLedger(ledger, paths) ? "off" : "on" };
   const next = withRecord(history, record);
-  const verdict = stopRuleVerdict(next, date);
+  const verdict = withMarkupState(stopRuleVerdict(next, date), record);
   // What each employer stated rides out beside the record (STRUCTURED-B2).
   const reads = new Map([...answers].map(([path, r]) => [path, { state: r.state, stated: r.stated ?? null }]));
   return { code: verdict.code, record, verdict, history: next, reads };
@@ -348,7 +385,7 @@ if (isMain && process.argv.includes("--propose")) {
   const already = history.find((r) => r && r.date === date);
   let out;
   if (already && judged(already)) {
-    const verdict = stopRuleVerdict(history, date);
+    const verdict = withMarkupState(stopRuleVerdict(history, date), already);
     out = { code: verdict.code, record: already, verdict, history };
     console.log(`posting closure: ${date} was already measured today; re-reading its verdict`);
   } else {

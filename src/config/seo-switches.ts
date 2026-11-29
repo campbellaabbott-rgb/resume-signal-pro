@@ -20,5 +20,12 @@
  *
  * Static hosting cannot change a served file between publishes, so the switch
  * takes effect when someone publishes. The daily check names the day it fired.
+ *
+ * FIRED, AND SET TO FALSE (2026-11-29): the daily check measured 9.7% closed
+ * on 2026-11-28 and 9.9% on 2026-11-29 (48 of 483 with a definite answer,
+ * 3.0% unknown), two consecutive checks over 5%, and it had been over the line
+ * every day since 2026-11-26. Turning the markup back on is the owner's
+ * decision; while it is off the daily check keeps measuring and says so
+ * (exit 5) instead of firing again.
  */
-export const JOB_POSTING_MARKUP = true;
+export const JOB_POSTING_MARKUP = false;
