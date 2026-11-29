@@ -8,12 +8,25 @@
  * flag the missing phone. One matcher now serves every reader
  * (resume-structure.ts hasPhoneNumber), and outside the US the model is not
  * told to flag a phone the matcher did not find.
+ *
+ * SCAN-06 (sweep 2026-11-18): a national number written with no "+" and no
+ * leading 0 was still "not detected": Spain's "612 345 678", Brazil's "(11)
+ * 98765-4321", Mexico's "55 1234 5678", India's "98765 43210". It is read
+ * after a phone label, or in the header lines when it is written in groups,
+ * and never when it is a date, an amount or an ID. The parse simulator
+ * (src/lib/ats-parse-simulator.ts) carries the same rule, so the report's
+ * parse check and the scan agree on every number. Corpus-first: on the
+ * public cases in fixtures/phone-and-heading-corpus-2026-11-21.json no case
+ * origin/main's rule read correctly is read worse.
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { EdgeHandler } from "./helpers/edge-harness";
 import { loadScanners, resetWorld, scanPrimary, world } from "./helpers/free-scan-world";
 import { hasPhoneNumber } from "../../supabase/functions/free-keyword-scan/resume-structure";
 import { hasPhoneNumber as streamHasPhoneNumber } from "../../supabase/functions/free-keyword-scan-stream/resume-structure";
+import { hasPhoneNumber as simulatorHasPhoneNumber, simulateAtsParse } from "@/lib/ats-parse-simulator";
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 240_000 });
 
@@ -42,6 +55,68 @@ describe("one phone matcher for every reader", () => {
   it.each(PHONES)("%s -> %s, in both copies", (text, want) => {
     expect(hasPhoneNumber(text)).toBe(want);
     expect(streamHasPhoneNumber(text)).toBe(want);
+  });
+});
+
+// The parse simulator's contact check: true when it found a phone number.
+const simulatorReadsAPhone = (text: string) =>
+  ["contactBoth", "contactBothLinkedIn", "contactPhoneOnly"].includes(simulateAtsParse(text).checks.find((c) => c.id === "contact")!.detailKey);
+const everyReader = (text: string) => ({
+  server: hasPhoneNumber(text),
+  stream: streamHasPhoneNumber(text),
+  simulator: simulatorHasPhoneNumber(text),
+  simulatorCheck: simulatorReadsAPhone(text),
+});
+const all = (v: boolean) => ({ server: v, stream: v, simulator: v, simulatorCheck: v });
+
+// National numbers with no "+" and no leading 0 (SCAN-06).
+const NATIONAL = ["612 345 678", "612 34 56 78", "912 345 678", "(11) 98765-4321", "11 98765-4321", "55 1234 5678", "98765 43210"];
+// Dates, IDs, an address, an amount and a code that are not numbers to dial.
+const NOT_PHONES = [
+  "2019-06 - 2021", "12 2019 - 2021", "06 2019 - 2021", "CPF: 123.456.789-09", "RG: 12.345.678-9", "SSS No.: 34-1234567-8",
+  "TIN: 123-456-789", "BSN: 123456789", "Student no. 012345678", "Columbus, OH 43215-1234", "Budget of 150.000.000 VND",
+  "ORCID 0000-0002-1825-0097",
+];
+
+describe("a national number with no plus and no leading 0 is a phone number to every reader", () => {
+  it.each(NATIONAL)("%s is read by both scanners and the parse simulator", (text) => {
+    expect(everyReader(text)).toEqual(all(true));
+  });
+
+  it.each(["Móvil: 612345678", "Celular: (11) 98765-4321", "Cel. 55 1234 5678", "Mobile No.: 98765 43210"])("%s, after a label, is read by every reader", (text) => {
+    expect(everyReader(text)).toEqual(all(true));
+  });
+
+  it.each(NOT_PHONES)("%s is not a phone number to any reader", (text) => {
+    expect(everyReader(text)).toEqual(all(false));
+  });
+
+  it("a national number deep in a CV with no label is not guessed at", () => {
+    const body = Array.from({ length: 12 }, (_, i) => `- Shipped release ${i + 1} on time`).join("\n");
+    expect(everyReader(`Ana García\nana.garcia@example.com\n${body}\nOrder book 612 345 678`)).toEqual(all(false));
+    expect(everyReader(`Ana García\nana.garcia@example.com\n${body}\nTeléfono: 612 345 678`)).toEqual(all(true));
+  });
+});
+
+type PhoneCase = { id: string; text: string; phone: boolean; mainServer: boolean; mainSimulator: boolean };
+const CORPUS = (JSON.parse(readFileSync(resolve(__dirname, "fixtures/phone-and-heading-corpus-2026-11-21.json"), "utf8")) as { phone: PhoneCase[] }).phone;
+
+describe("the corpus: public numbers, read no worse than main read them", () => {
+  it("holds at least 300 numbers and texts that are not numbers", () => {
+    expect(CORPUS.length).toBeGreaterThanOrEqual(300);
+    expect(CORPUS.filter((c) => !c.phone).length).toBeGreaterThanOrEqual(100);
+  });
+
+  it("the scanners and the parse simulator agree on every case", () => {
+    const apart = CORPUS.filter((c) => new Set(Object.values(everyReader(c.text))).size !== 1).map((c) => c.id);
+    expect(apart).toEqual([]);
+  });
+
+  it("every case main's server rule or main's simulator read correctly is read correctly, and more are read", () => {
+    const worse = CORPUS.filter((c) => (c.mainServer === c.phone || c.mainSimulator === c.phone) && hasPhoneNumber(c.text) !== c.phone).map((c) => c.id);
+    expect(worse).toEqual([]);
+    const right = CORPUS.filter((c) => hasPhoneNumber(c.text) === c.phone).length;
+    expect(right).toBeGreaterThan(CORPUS.filter((c) => c.mainServer === c.phone).length);
   });
 });
 
