@@ -30,6 +30,7 @@
     "breadcrumbJobs": "Empleos",
     "breadcrumbLabel": "Ruta de navegación",
     "claim": {
+      "declined": "Tu reclamo de {{company}} se revisó y fue rechazado. Su enlace ya no funciona y no se envía uno nuevo.",
       "emailLabel": "Correo del trabajo"
     },
     "collision": {

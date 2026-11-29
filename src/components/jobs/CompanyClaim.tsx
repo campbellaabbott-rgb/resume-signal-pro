@@ -3,6 +3,13 @@
 // that opens a one-field form (work email). The boundary is stated in the form
 // itself: verification is identity only — it never changes the hiring data we
 // show. Also handles the ?claim_verify= email-link landing for this company.
+//
+// A DECLINED CLAIM SAYS SO (CRITIC-01). company-claim answers 410 with code
+// claim_declined when the owner declined the claim, to a new request and to
+// its link alike. supabase-js hands a non-2xx answer back as an error with the
+// body on error.context, so the card read only "could not send" or "the link
+// didn't work" and invited the retry that could never succeed. It now reads
+// the body and says the claim was declined.
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -11,6 +18,14 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { peekStashed, stashedValueFor, takeStashed } from "@/lib/auth-fragment";
+import { errorBodyOf } from "@/lib/confirm-link";
+
+/** Whether a company-claim refusal is the owner's decline (410, code claim_declined). */
+async function isDeclined(error: unknown): Promise<boolean> {
+  if (!error) return false;
+  const body = (await errorBodyOf(error)) as { code?: unknown } | null;
+  return body?.code === "claim_declined";
+}
 
 interface Props {
   companyToken: string;
@@ -40,6 +55,7 @@ export function CompanyClaim({ companyToken, companyName, variant = "inline", op
   // the page's script must not complete a stranger's claim.
   const [pendingVerify, setPendingVerify] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [declined, setDeclined] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -96,6 +112,8 @@ export function CompanyClaim({ companyToken, companyName, variant = "inline", op
         toast({ title: t("jobsPage.claim.verifyOk", "Claim verified — {{company}} now shows as a verified employer.", { company: companyName }) });
       } else if (!error && status === "email_confirmed") {
         toast({ title: t("jobsPage.claim.verifyPending", "Email confirmed. Your domain doesn't obviously match this company, so we'll review the claim by hand — usually within a day.") });
+      } else if (await isDeclined(error)) {
+        setDeclined(true);
       } else {
         toast({ title: t("jobsPage.claim.verifyFail", "That verification link didn't work — it may be stale. Request a fresh one below."), variant: "destructive" });
       }
@@ -129,6 +147,12 @@ export function CompanyClaim({ companyToken, companyName, variant = "inline", op
     </div>
   ) : null;
 
+  const declinedNote = declined ? (
+    <p role="status" className="text-meta text-muted-foreground max-w-md">
+      {t("companyProfile.claim.declined", { company: companyName })}
+    </p>
+  ) : null;
+
   const submit = async () => {
     if (sending || !email.trim()) return;
     setSending(true);
@@ -138,6 +162,10 @@ export function CompanyClaim({ companyToken, companyName, variant = "inline", op
         // "verified" notice (S13-102); the live build ignores a field it does not read.
         body: { action: "request", companyToken, companyName, workEmail: email.trim(), language: i18n.language },
       });
+      if (await isDeclined(error)) {
+        setDeclined(true);
+        return;
+      }
       const err = error ? t("jobsPage.claim.sendFail", "Could not send the verification email — please try again.") : (data as { error?: string } | null)?.error;
       if (err) {
         toast({ title: err, variant: "destructive" });
@@ -182,12 +210,12 @@ export function CompanyClaim({ companyToken, companyName, variant = "inline", op
 
   // The menu variant prints nothing until the header's ⋯ menu opens the form
   // (or an emailed confirm link lands here).
-  if (variant === "menu" && !open && !confirmBox) return null;
+  if (variant === "menu" && !open && !confirmBox && !declinedNote) return null;
 
   return (
     <div className="mb-2" data-company-claim={variant}>
       {confirmBox}
-      {!open ? (
+      {declinedNote ?? (!open ? (
         variant === "menu" ? null : (
           <button
             type="button"
@@ -231,7 +259,7 @@ export function CompanyClaim({ companyToken, companyName, variant = "inline", op
             </button>
           </div>
         </div>
-      )}
+      ))}
     </div>
   );
 }

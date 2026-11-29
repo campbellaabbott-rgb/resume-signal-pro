@@ -29,6 +29,7 @@
     "breadcrumbJobs": "Vacatures",
     "breadcrumbLabel": "Kruimelpad",
     "claim": {
+      "declined": "Je claim van {{company}} is beoordeeld en afgewezen. De link werkt niet meer, en er wordt geen nieuwe gestuurd.",
       "emailLabel": "Zakelijk e-mailadres"
     },
     "collision": {
