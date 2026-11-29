@@ -165,7 +165,13 @@ describe("a job that asks for eight years and a reader with two", () => {
     const RAW = readFileSync(resolve(__dirname, "../../supabase/functions/job-fit/index.ts"), "utf8");
     const CODE = RAW.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
     expect(CODE, "fit-batch must select the column").toMatch(/select\("id, description, min_years"\)/);
-    expect(CODE, "and hand it to the scorer").toMatch(/computeFit\([^;]*, 40, minYears\)/);
+    // Since 2026-11-21.1 the call is the shared board scorer (MATCH-11: the
+    // tracker calls it too), which hands the column to computeFit itself.
+    expect(CODE, "and hand it to the scorer").toMatch(/scoreBoardPosting\(r\.description, resumeScan, minYears\)/);
+    const SHARED = readFileSync(resolve(__dirname, "../../supabase/functions/_shared/board-fit.ts"), "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
+    expect(SHARED, "which passes it on with the board's 40 terms, on the window main's board scored").toMatch(/computeFit\(window, scan, BOARD_FIT_TERMS, stated\)/);
+    expect(SHARED).toMatch(/export const BOARD_FIT_TERMS = 40;/);
     expect(CODE, "a non-number stays null rather than becoming 0")
       .toMatch(/typeof r\.min_years === "number" \? r\.min_years : null/);
     expect(CODE, "a row with no description still scores null").toMatch(/fits\[r\.id\] = null;/);
