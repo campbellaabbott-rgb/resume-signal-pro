@@ -231,22 +231,51 @@ const labelledReading = (line: string) => {
   return m ? kanaReading(m[1]) : null;
 };
 
+// Letters a loanword is written with and a Japanese name's reading is not: the
+// long-vowel bar, the small vowels and ヴ ("プロフィール", "サマリー", "ファイル").
+const LOANWORD_KANA = /[ーァィゥェォヮヴヵヶぁぃぅぇぉゎ]/u;
+const HIRAGANA_READING = /^[\p{Script=Hiragana} ]+$/u;
+
+/** A reading's shape fits the name part it reads: each character of it one to three kana, and one more. */
+const readingFits = (reading: string, namePart: string) => {
+  const kana = reading.replace(/[ ・]/g, "").length;
+  const chars = [...namePart].length;
+  return kana >= chars && kana <= chars * 3 + 1;
+};
+
+/**
+ * A bare kana line directly above a labelled name is its reading only when
+ * its shape is a reading's (S14X-105): beside a name written in two or more
+ * parts, as many parts, each fitting its own, and no loanword letter; beside
+ * a name written in one ("山田花子"), hiragana in one or two parts that fit
+ * the whole. A katakana heading ("プロフィール", "キャリアサマリー") is never
+ * the reading of a name written in one.
+ */
+function bareReadingFits(reading: string, name: string): boolean {
+  if (!CJK_NAME.test(name)) return false;
+  const parts = reading.split(" ");
+  const nameParts = name.trim().split(/[ \t\u3000]+/);
+  if (nameParts.length >= 2) {
+    return parts.length === nameParts.length && !LOANWORD_KANA.test(reading) &&
+      parts.every((p, k) => readingFits(p, nameParts[k]));
+  }
+  return HIRAGANA_READING.test(reading) && parts.length <= 2 && readingFits(reading, nameParts[0]);
+}
+
 /**
  * The readings beside a labelled name at lines[i]: a labelled reading on the
- * line above or below, or a bare kana line directly above with as many parts
- * as the name has.
+ * line above or below, or a bare kana line directly above whose shape is the
+ * name's reading (bareReadingFits).
  */
 function readingsBeside(lines: string[], i: number, name: string): string[] {
   const out: string[] = [];
-  const nameParts = name.trim().split(/[ \t\u3000]+/).length;
   for (const j of [i - 1, i + 1]) {
     const line = lines[j]?.trim();
     if (!line) continue;
     const labelled = labelledReading(line);
-    const bare = !labelled && j === i - 1 ? kanaReading(line) : null;
-    if (bare && nameParts >= 2 && bare.split(" ").length !== nameParts) continue;
-    const reading = labelled ?? bare;
-    if (reading) out.push(reading);
+    if (labelled) { out.push(labelled); continue; }
+    const bare = j === i - 1 ? kanaReading(line) : null;
+    if (bare && bareReadingFits(bare, name)) out.push(bare);
   }
   return out;
 }
@@ -483,21 +512,32 @@ function headerLineCount(text: string): number {
 const FUNCTION_WORDS = new Set("an as at be by do go he if in is it me my no of on or so to up us we".split(" "));
 
 /**
+ * Where one part of a kana reading may be masked on its own. Japanese runs
+ * kana into kanji, and kana into kana, inside ordinary words, so a part that
+ * any letter touches is inside a word ("けん引免許", "見積もり書", "住まい探し",
+ * "マサチューセッツ"), never the name. A hiragana part is also a word the
+ * language uses on its own ("なお、", "ただし、"), so it is masked only between
+ * spaces or line ends; a katakana part may stand before or after punctuation
+ * and hiragana ("サチとして"), never against kanji ("リン酸").
+ */
+function partEdge(part: string): { B: string; E: string } {
+  if (/^[\p{Script=Katakana}ー・]+$/u.test(part)) {
+    const word = "[\\p{Script=Katakana}\\p{Script=Han}ー\\p{Script=Latin}\\p{N}\\p{M}]";
+    return { B: `(?<!${word})`, E: `(?!${word})` };
+  }
+  return { B: "(?<![^\\s])", E: "(?![^\\s])" };
+}
+
+/**
  * A kana reading of the name ("やまだ はなこ"), as written or run together,
- * and each part of two letters or more on its own (S14X-105). Kana run on
- * inside a Japanese sentence, so a part is masked only where no letter of its
- * own script (or a Latin one) touches it: "ハナコとして" loses the name, and
- * "マサチューセッツ" never loses "サチ".
+ * where no letter touches it, and each part of two letters or more where
+ * partEdge lets it stand alone (S14X-105).
  */
 function maskReading(text: string, reading: string): { text: string; count: number } {
-  const edge = (p: string) => {
-    const own = /^[\p{Script=Katakana}ー・]+$/u.test(p) ? "\\p{Script=Katakana}ー" : /^[\p{Script=Hiragana}ー・]+$/u.test(p) ? "\\p{Script=Hiragana}ー" : "\\p{L}";
-    return { B: `(?<![${own}\\p{Script=Latin}\\p{M}])`, E: `(?![${own}\\p{Script=Latin}\\p{M}])` };
-  };
   const parts = reading.split(" ");
   const whole = parts.map(escapeRe).join("[ \\t\\u3000]*");
   const forms: Array<[string, { B: string; E: string }]> = [[whole, { B: "(?<![\\p{L}\\p{M}])", E: "(?![\\p{L}\\p{M}])" }]];
-  for (const p of parts) if (p.replace(/[ー・]/g, "").length >= 2) forms.push([escapeRe(p), edge(p)]);
+  for (const p of parts) if (p.replace(/[ー・]/g, "").length >= 2) forms.push([escapeRe(p), partEdge(p)]);
   let count = 0;
   let out = text;
   for (const [form, { B, E }] of forms) out = out.replace(new RegExp(`${B}${form}${E}`, "gu"), () => { count++; return "[CANDIDATE]"; });
