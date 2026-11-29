@@ -83,4 +83,4 @@ else console.log("PASS  C check-error-spikes active, "+what+" in the last 3 hour
 '
 
 echo "INFO  OPS-M1 (ten rows of one error with no visitor id, or three crash, circuit-breaker or paid-function rows, mail the owner; an error at its usual rate does not; the cron gate posts for exactly those rows and keeps the visitor arm) writes rows and sends a mail to show: proven in src/test/an-error-wave-with-no-visitor-ids-mails-the-owner.test.ts"
-echo "INFO  OPS-2 (a second error code mails inside the first one's six hours; the same code is one mail; a refused mail hands back only its own doors; four mails in six hours at most) needs mails to show: proven in src/test/one-noisy-visitor-does-not-hold-back-a-different-incident.test.ts"
+echo "INFO  OPS-2 (a second error code mails inside the first one's six hours; the same code is one mail; a refused mail hands back only its own doors; a wave's door apart from a visitor spike's; no cap across codes) needs mails to show: proven in src/test/one-noisy-visitor-does-not-hold-back-a-different-incident.test.ts"
