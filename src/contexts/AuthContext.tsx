@@ -252,28 +252,31 @@ function writeGuardCache(c: GuardCache): void {
 }
 
 /**
- * HOW LONG THE GUARD IS WAITED FOR (AR-03). The ask had no clock: a hung
- * auth-signed-in call left ensureGuard pending for good, and the Google
- * account's Terms record, which waits for the guard, was never written. After
- * this long the ask settles as failed ("timeout"): the Terms write goes on,
- * a reset or a password change refuses as it does for any failed ask, and a
- * failed ask is asked again once its cache window passes.
+ * HOW LONG THE TERMS WRITE WAITS FOR THE GUARD (AR-03). The Google account's
+ * Terms record waits for the guard, and a hung auth-signed-in call held it
+ * for good. After this long the Terms write goes on without the answer.
+ *
+ * THE CLOCK IS THE TERMS WRITE'S ALONE. The guard itself is never given up
+ * on: auth-signed-in can still be clearing a pre-proof password (it rotates
+ * it as this session) when the clock runs out, and its contract is that the
+ * site waits for its answer before it lets the person set a password. So
+ * ensureGuard settles only with the real answer: the account page's password
+ * change and the reset wait for it, a fresh re-ask shares the call still
+ * running, and a late answer is kept and cached like any other, with its
+ * notices (old password cleared, keys turned off) and its sign-out.
  */
 export const GUARD_TIMEOUT_MS = 10_000;
 
-async function askGuard(accessToken: string): Promise<GuardResult> {
+/** The guard's answer, or "timeout" once GUARD_TIMEOUT_MS has passed; the ask itself goes on. */
+function guardOrClock(ask: Promise<GuardResult>): Promise<GuardResult | "timeout"> {
   let clock: ReturnType<typeof setTimeout> | undefined;
-  const timedOut = new Promise<GuardResult>((resolve) => {
-    clock = setTimeout(() => resolve({ ...GUARD_IDLE, state: "failed", reason: "timeout" }), GUARD_TIMEOUT_MS);
+  const timedOut = new Promise<"timeout">((resolve) => {
+    clock = setTimeout(() => resolve("timeout"), GUARD_TIMEOUT_MS);
   });
-  try {
-    return await Promise.race([callGuard(accessToken), timedOut]);
-  } finally {
-    clearTimeout(clock);
-  }
+  return Promise.race([ask, timedOut]).finally(() => clearTimeout(clock));
 }
 
-async function callGuard(accessToken: string): Promise<GuardResult> {
+async function askGuard(accessToken: string): Promise<GuardResult> {
   try {
     const { data, error } = await supabase.functions.invoke("auth-signed-in", {
       method: "POST",
@@ -611,10 +614,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // (changed_since_sign_in) when the account changed since it, so written
         // alongside the guard it usually cost the new account its proof. Read
         // when the guard has answered: an earlier event may have written them,
-        // or this session may have ended.
+        // or this session may have ended. A guard that has not answered within
+        // GUARD_TIMEOUT_MS no longer holds them (AR-03); the guard's own ask
+        // runs on, and whoever needs its answer still waits for it.
         const timer = setTimeout(() => {
           timers.delete(timer);
-          void ensureGuard(s).catch(() => undefined).then(() => {
+          void guardOrClock(ensureGuard(s)).catch(() => undefined).then(() => {
             if (currentKey.current !== key) return;
             const terms = termsToRecord(s.user);
             if (terms) void recordTerms(terms);

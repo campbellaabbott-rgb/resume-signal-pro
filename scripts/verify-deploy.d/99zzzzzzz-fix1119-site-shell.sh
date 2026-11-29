@@ -21,7 +21,12 @@
 #       or a shape that is neither, is FAIL: it cannot be judged.
 #   SS2 AR-03: the account guard's auth-signed-in call has a timer beside it
 #       (a setTimeout, a Promise.race and the "timeout" answer within the
-#       stretch before the call). No call found is FAIL.
+#       stretch before the call), and that clock is the Terms write's: the
+#       function that makes the call is never itself the one raced. A clock
+#       that races the call settles the guard for every caller, so a
+#       password could be set while the guard still clears the old one (the
+#       lane review's form, never published): FAIL. A clock no code calls is
+#       FAIL too. No call found is FAIL.
 #   SS3 L4-15 is INFO: a Googlebot-UA GET of /fr/normes-cv/* runs no script,
 #       so the late languageChanged it is about cannot happen in it.
 #   SS4 S10-152, AUTH-RLS-03 and REG-02 are INFO: none has a surface a
@@ -57,12 +62,24 @@ for(let i=s.indexOf("source:\"page\"");i>=0;i=s.indexOf("source:\"page\"",i+1)){
   if(both&&w.includes("\"popstate\"")){b="NEW";break}
   b="SHAPE";
 }
-// SS2: the stretch before the guard call holds its clock.
+// SS2: the stretch before the guard call holds its clock, the clock races
+// no call of the function that asks the guard, and some code calls it.
 let g="NOCALL";
 const c=s.indexOf("\"auth-signed-in\"");
 if(c>=0){
   const w=s.slice(Math.max(0,c-900),c);
-  g=(/setTimeout\(/.test(w)&&/Promise\.race\(/.test(w)&&/reason:\s*"timeout"/.test(w))?"NEW":"OLD";
+  const esc=(x)=>x.replace(/\$/g,"\\$");
+  const fns=[...w.matchAll(new RegExp("function ("+id+")\\(","g"))];
+  const ask=fns.length?fns[fns.length-1][1]:null;
+  const r=w.lastIndexOf("Promise.race(");
+  if(!(/setTimeout\(/.test(w)&&r>=0&&/"timeout"/.test(w)))g="OLD";
+  else if(ask&&new RegExp("Promise\\.race\\(\\["+esc(ask)+"\\(").test(s))g="WRAPPED";
+  else{
+    const defs=[...w.slice(0,r).matchAll(new RegExp("function ("+id+")\\(","g"))];
+    const clock=defs.length?defs[defs.length-1][1]:null;
+    const uses=clock?(s.match(new RegExp("(?:^|[^\\w$.])"+esc(clock)+"\\(","g"))||[]).length:0;
+    g=clock&&uses>=2?"NEW":"UNUSED";
+  }
 }
 console.log(b+" "+g);' "$VDSS_JS" 2>/dev/null)
   VDSS_B=${VDSS_READ%% *}
@@ -80,7 +97,9 @@ console.log(b+" "+g);' "$VDSS_JS" 2>/dev/null)
   esac
 
   case "$VDSS_G" in
-    NEW) echo "PASS  SS2 AR-03 the published account guard ($VDSS_MAIN) races its auth-signed-in call against a timer that answers \"timeout\": a hung call no longer holds a Google account's Terms record" ;;
+    NEW) echo "PASS  SS2 AR-03 the published account guard ($VDSS_MAIN) has a clock beside its auth-signed-in call that answers \"timeout\" to the Terms write alone: a hung call no longer holds a Google account's Terms record, and the guard's own answer is still waited for before a password is set" ;;
+    WRAPPED) echo "FAIL  SS2 AR-03 the published account guard ($VDSS_MAIN) races the auth-signed-in call itself against the clock: the timeout settles the guard for every caller, so the account page's password change and a reset can set a password while the guard still clears the old one" ;;
+    UNUSED) echo "FAIL  SS2 AR-03 the published account guard ($VDSS_MAIN) carries the clock beside its auth-signed-in call, and no code calls it: the Terms write still waits on a hung guard" ;;
     OLD)
       if [ "$VDSS_PUB" = 1 ]; then echo "FAIL  SS2 AR-03 the published auth-signed-in call ($VDSS_MAIN) has no timer beside it while this lane's route boundary is published: a hung guard still holds the Terms record for good"
       else echo "INFO  SS2 AR-03 the published auth-signed-in call ($VDSS_MAIN) has no timer beside it: this lane's frontend has not published yet"; fi ;;
