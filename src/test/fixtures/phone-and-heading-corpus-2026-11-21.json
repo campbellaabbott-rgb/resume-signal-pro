@@ -1,5 +1,5 @@
 {
- "about": "Lane scan-report (SCAN-03, SCAN-06), 2026-11-21: the phone rule (resume-structure.ts hasPhoneNumber, carried byte for byte by src/lib/ats-parse-simulator.ts) and the simulator's native section headings, read on public data only. 'phone' is the truth for each text; 'mainServer' and 'mainSimulator' are what origin/main 93d6798b4 read (the server's hasPhoneNumber, the simulator's contact check), recorded by running that code. For headings, 'sections' is the truth (does the template head that section) and 'main' what origin/main's simulator found. A case main reads correctly must be read correctly by the new rule.",
+ "about": "Lane scan-report (SCAN-03, SCAN-06), 2026-11-21: the phone rule (resume-structure.ts hasPhoneNumber, carried byte for byte by src/lib/ats-parse-simulator.ts) and the simulator's native section headings, read on public data only. 'phone' is the truth for each text; 'mainServer' and 'mainSimulator' are what origin/main 93d6798b4 read (the server's hasPhoneNumber, the simulator's contact check), recorded by running that code. For headings, 'sections' is the truth (does the template head that section) and 'main' what origin/main's simulator found. A case main reads correctly must be read correctly by the new rule. Cases 406 to 527 (added 2026-11-29) hold a 0 or 00 national number after a word that is not a phone word, or none, and a number word (No., Nr., Number, Número, N°), which the scanners on main read as a phone; the same number word after an ID word; a ZIP+4 that opens with 0; and a German number written in that shape. Their mainServer and mainSimulator were recorded the same way, on origin/main 3e30a4c8c, whose phone rule and simulator are 93d6798b4's.",
  "provenance": "Numbers are written in each country's published national format (the regulators' numbering plans), from ranges reserved for fiction where the regulator publishes one (Ofcom drama numbers, ACMA fictitious numbers, NANPA 555-0100..0199, ARCEP fiction blocks); other digits are placeholders in that format. ID, date, postcode and amount texts follow the issuers' and CLDR's published formats with placeholder digits. Headings are the section titles of public CV templates and employment-service guides (Europass, Bundesagentur für Arbeit, SEPE, France Travail, IEFP, UWV, Harvard OCS, National Careers Service). No user's résumé text.",
  "phone": [
   {
@@ -4050,6 +4050,1226 @@
    "source": "CV headers that carry IDs or dates",
    "context": "a CV header with IDs and dates, no phone",
    "mainServer": false,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-406",
+   "text": "Office No.: 020 7946 0958",
+   "phone": true,
+   "country": "GB",
+   "source": "Ofcom, TV and radio drama numbers (reserved for fiction); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-407",
+   "text": "Sam Hart\nsam.hart@example.co.uk\nHome No: 01632 960123\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "GB",
+   "source": "Ofcom, TV and radio drama numbers (reserved for fiction); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-408",
+   "text": "Sam Hart\nsam.hart@example.co.uk\nLeeds\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nWork No.: 07700 900123",
+   "phone": true,
+   "country": "GB",
+   "source": "Ofcom, TV and radio drama numbers (reserved for fiction); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-409",
+   "text": "Daytime No.: 01632 960123",
+   "phone": true,
+   "country": "GB",
+   "source": "Ofcom, TV and radio drama numbers (reserved for fiction); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-410",
+   "text": "Sam Hart\nsam.hart@example.co.uk\nEvening No.: 028 9649 6123\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "GB",
+   "source": "Ofcom, TV and radio drama numbers (reserved for fiction); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-411",
+   "text": "Sam Hart\nsam.hart@example.co.uk\nLeeds\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nHome Number: 029 2018 0123",
+   "phone": true,
+   "country": "GB",
+   "source": "Ofcom, TV and radio drama numbers (reserved for fiction); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-412",
+   "text": "Work Number: 020 7946 0123",
+   "phone": true,
+   "country": "GB",
+   "source": "Ofcom, TV and radio drama numbers (reserved for fiction); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-413",
+   "text": "Sam Hart\nsam.hart@example.co.uk\nDaytime Number: 07700 900456\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "GB",
+   "source": "Ofcom, TV and radio drama numbers (reserved for fiction); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-414",
+   "text": "Sam Hart\nsam.hart@example.co.uk\nLeeds\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nLandline No.: 01632 960456",
+   "phone": true,
+   "country": "GB",
+   "source": "Ofcom, TV and radio drama numbers (reserved for fiction); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-415",
+   "text": "Alternative No.: 07700 900789",
+   "phone": true,
+   "country": "GB",
+   "source": "Ofcom, TV and radio drama numbers (reserved for fiction); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-416",
+   "text": "Sam Hart\nsam.hart@example.co.uk\nDirect No.: 020 7946 0456\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "GB",
+   "source": "Ofcom, TV and radio drama numbers (reserved for fiction); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-417",
+   "text": "Sam Hart\nsam.hart@example.co.uk\nLeeds\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nPersonal No.: 07700 900321",
+   "phone": true,
+   "country": "GB",
+   "source": "Ofcom, TV and radio drama numbers (reserved for fiction); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-418",
+   "text": "No.: 07700 900654",
+   "phone": true,
+   "country": "GB",
+   "source": "Ofcom, TV and radio drama numbers (reserved for fiction); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-419",
+   "text": "Sam Hart\nsam.hart@example.co.uk\nNumber: 020 7946 0789\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "GB",
+   "source": "Ofcom, TV and radio drama numbers (reserved for fiction); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-420",
+   "text": "Sam Hart\nsam.hart@example.co.uk\nLeeds\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nEmergency No.: 07700 900987",
+   "phone": true,
+   "country": "GB",
+   "source": "Ofcom, TV and radio drama numbers (reserved for fiction); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-421",
+   "text": "Landline No.: 022 2345 6789",
+   "phone": true,
+   "country": "IN",
+   "source": "published national numbering plan format (TRAI, an STD code with its trunk 0, then the subscriber number); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-422",
+   "text": "Priya Sharma\npriya.sharma@example.in\nRes. No.: 022 2345 6789\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "IN",
+   "source": "published national numbering plan format (TRAI, an STD code with its trunk 0, then the subscriber number); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-423",
+   "text": "Priya Sharma\npriya.sharma@example.in\nMumbai\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nResi. No.: 011 2345 6789",
+   "phone": true,
+   "country": "IN",
+   "source": "published national numbering plan format (TRAI, an STD code with its trunk 0, then the subscriber number); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-424",
+   "text": "Off. No.: 080 2345 6789",
+   "phone": true,
+   "country": "IN",
+   "source": "published national numbering plan format (TRAI, an STD code with its trunk 0, then the subscriber number); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-425",
+   "text": "Priya Sharma\npriya.sharma@example.in\nAlternate No.: 044 2345 6789\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "IN",
+   "source": "published national numbering plan format (TRAI, an STD code with its trunk 0, then the subscriber number); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-426",
+   "text": "Priya Sharma\npriya.sharma@example.in\nMumbai\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nAlt. No.: 033 2345 6789",
+   "phone": true,
+   "country": "IN",
+   "source": "published national numbering plan format (TRAI, an STD code with its trunk 0, then the subscriber number); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-427",
+   "text": "Residence No.: 040 2345 6789",
+   "phone": true,
+   "country": "IN",
+   "source": "published national numbering plan format (TRAI, an STD code with its trunk 0, then the subscriber number); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-428",
+   "text": "Priya Sharma\npriya.sharma@example.in\nOffice No.: 020 2345 6789\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "IN",
+   "source": "published national numbering plan format (TRAI, an STD code with its trunk 0, then the subscriber number); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-429",
+   "text": "Priya Sharma\npriya.sharma@example.in\nMumbai\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nEmergency No.: 011 2345 6789",
+   "phone": true,
+   "country": "IN",
+   "source": "published national numbering plan format (TRAI, an STD code with its trunk 0, then the subscriber number); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-430",
+   "text": "Cont. No.: 080 2345 6789",
+   "phone": true,
+   "country": "IN",
+   "source": "published national numbering plan format (TRAI, an STD code with its trunk 0, then the subscriber number); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-431",
+   "text": "Priya Sharma\npriya.sharma@example.in\nAlternate No.: 09876 543210\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "IN",
+   "source": "published national numbering plan format (TRAI, a ten-digit mobile after the trunk 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-432",
+   "text": "Priya Sharma\npriya.sharma@example.in\nMumbai\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nEmergency No.: 098765 43210",
+   "phone": true,
+   "country": "IN",
+   "source": "published national numbering plan format (TRAI, a ten-digit mobile after the trunk 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-433",
+   "text": "Home No.: (02) 5550 1234",
+   "phone": true,
+   "country": "AU",
+   "source": "ACMA, phone numbers for use in TV and radio (fictitious ranges); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-434",
+   "text": "Ana Lee\nana.lee@example.com.au\nWork No.: (03) 7010 4321\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "AU",
+   "source": "ACMA, phone numbers for use in TV and radio (fictitious ranges); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-435",
+   "text": "Ana Lee\nana.lee@example.com.au\nSydney\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nEmergency No.: 0491 570 156",
+   "phone": true,
+   "country": "AU",
+   "source": "ACMA, phone numbers for use in TV and radio (fictitious ranges); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-436",
+   "text": "Number: 0412 345 678",
+   "phone": true,
+   "country": "AU",
+   "source": "published national numbering plan format (ACMA, 04xx xxx xxx mobile); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-437",
+   "text": "Ana Lee\nana.lee@example.com.au\nNúmero: 0412 345 678\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "AU",
+   "source": "published national numbering plan format (ACMA, 04xx xxx xxx mobile); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-438",
+   "text": "Ana Lee\nana.lee@example.com.au\nSydney\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nAfter Hours No.: (07) 5550 1234",
+   "phone": true,
+   "country": "AU",
+   "source": "ACMA, phone numbers for use in TV and radio (fictitious ranges); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-439",
+   "text": "Business No.: (08) 5550 4321",
+   "phone": true,
+   "country": "AU",
+   "source": "ACMA, phone numbers for use in TV and radio (fictitious ranges); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-440",
+   "text": "Ana Lee\nana.lee@example.com.au\nNo.: 0491 571 266\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "AU",
+   "source": "ACMA, phone numbers for use in TV and radio (fictitious ranges); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-441",
+   "text": "Ana Lee\nana.lee@example.com.au\nSydney\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nAlternative No.: 0491 572 549",
+   "phone": true,
+   "country": "AU",
+   "source": "ACMA, phone numbers for use in TV and radio (fictitious ranges); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-442",
+   "text": "Emergency No.: 0412 345 678",
+   "phone": true,
+   "country": "AU",
+   "source": "published national numbering plan format (ACMA, 04xx xxx xxx mobile); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-443",
+   "text": "Camille Martin\ncamille.martin@example.fr\nN° : 01 99 00 12 34\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "FR",
+   "source": "ARCEP, numbers reserved for audiovisual fiction; the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-444",
+   "text": "Camille Martin\ncamille.martin@example.fr\nLyon\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nNº : 02 61 91 56 78",
+   "phone": true,
+   "country": "FR",
+   "source": "ARCEP, numbers reserved for audiovisual fiction; the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-445",
+   "text": "N°: 03 53 01 98 76",
+   "phone": true,
+   "country": "FR",
+   "source": "ARCEP, numbers reserved for audiovisual fiction; the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-446",
+   "text": "Camille Martin\ncamille.martin@example.fr\nNuméro : 01 99 00 56 78\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "FR",
+   "source": "ARCEP, numbers reserved for audiovisual fiction; the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-447",
+   "text": "Max Mustermann\nmax.mustermann@example.de\nBerlin\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nNr.: 030 12 34 56 78",
+   "phone": true,
+   "country": "DE",
+   "source": "published national numbering plan format (Bundesnetzagentur, trunk prefix 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-448",
+   "text": "Festnetz-Nr.: 030 12 34 56 78",
+   "phone": true,
+   "country": "DE",
+   "source": "published national numbering plan format (Bundesnetzagentur, trunk prefix 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-449",
+   "text": "Max Mustermann\nmax.mustermann@example.de\nPrivat-Nr.: 040 12 34 56 78\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "DE",
+   "source": "published national numbering plan format (Bundesnetzagentur, trunk prefix 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-450",
+   "text": "Max Mustermann\nmax.mustermann@example.de\nBerlin\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nBüro-Nr.: 030 98 76 54 32",
+   "phone": true,
+   "country": "DE",
+   "source": "published national numbering plan format (Bundesnetzagentur, trunk prefix 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-451",
+   "text": "Tel.-Nr.: 030 12 34 56 78",
+   "phone": true,
+   "country": "DE",
+   "source": "published national numbering plan format (Bundesnetzagentur, trunk prefix 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-452",
+   "text": "Max Mustermann\nmax.mustermann@example.de\nTelefon-Nr.: 040 12 34 56 78\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "DE",
+   "source": "published national numbering plan format (Bundesnetzagentur, trunk prefix 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-453",
+   "text": "Max Mustermann\nmax.mustermann@example.de\nBerlin\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nMobil-Nr.: 0171 123 45 67",
+   "phone": true,
+   "country": "DE",
+   "source": "published national numbering plan format (Bundesnetzagentur, trunk prefix 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-454",
+   "text": "Handy-Nr.: 0171 987 65 43",
+   "phone": true,
+   "country": "DE",
+   "source": "published national numbering plan format (Bundesnetzagentur, trunk prefix 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-455",
+   "text": "Max Mustermann\nmax.mustermann@example.de\nNr.: 04523 1234\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "DE",
+   "source": "published national numbering plan format (Bundesnetzagentur, a five-digit area code with its 0, then a four-digit subscriber number); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-456",
+   "text": "Sanne de Vries\nsanne.devries@example.nl\nRotterdam\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nVast nr.: 010 123 45 67",
+   "phone": true,
+   "country": "NL",
+   "source": "published national numbering plan format (ACM, ten digits beginning 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-457",
+   "text": "Privé nr.: 06 12345678",
+   "phone": true,
+   "country": "NL",
+   "source": "published national numbering plan format (ACM, ten digits beginning 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-458",
+   "text": "Lotte Peeters\nlotte.peeters@example.be\nN° : 02 123 45 67\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "BE",
+   "source": "published national numbering plan format (BIPT); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-459",
+   "text": "Lotte Peeters\nlotte.peeters@example.be\nBrussel\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nNr.: 0470 12 34 56",
+   "phone": true,
+   "country": "BE",
+   "source": "published national numbering plan format (BIPT); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-460",
+   "text": "Nr.: 044 123 45 67",
+   "phone": true,
+   "country": "CH",
+   "source": "published national numbering plan format (OFCOM Switzerland); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-461",
+   "text": "Lena Meier\nlena.meier@example.ch\nGeschäft Nr.: 031 123 45 67\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "CH",
+   "source": "published national numbering plan format (OFCOM Switzerland); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-462",
+   "text": "Giulia Rossi\ngiulia.rossi@example.it\nRoma\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nNumero: 06 1234 5678",
+   "phone": true,
+   "country": "IT",
+   "source": "published national numbering plan format (AGCOM, geographic numbers beginning 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-463",
+   "text": "N°: 02 1234 5678",
+   "phone": true,
+   "country": "IT",
+   "source": "published national numbering plan format (AGCOM, geographic numbers beginning 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-464",
+   "text": "Aoife Byrne\naoife.byrne@example.ie\nHome No.: 01 234 5678\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "IE",
+   "source": "published national numbering plan format (ComReg); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-465",
+   "text": "Aoife Byrne\naoife.byrne@example.ie\nDublin\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nWork No.: 091 123456",
+   "phone": true,
+   "country": "IE",
+   "source": "published national numbering plan format (ComReg); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-466",
+   "text": "Home No.: 09 123 4567",
+   "phone": true,
+   "country": "NZ",
+   "source": "published national numbering plan format (MBIE); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-467",
+   "text": "Mere Smith\nmere.smith@example.co.nz\nWork No.: 04 123 4567\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "NZ",
+   "source": "published national numbering plan format (MBIE); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-468",
+   "text": "Wanjiru Kamau\nwanjiru.kamau@example.co.ke\nNairobi\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nAlternative No.: 0712 345678",
+   "phone": true,
+   "country": "KE",
+   "source": "published national numbering plan format (CA Kenya); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-469",
+   "text": "Landline No.: (02) 8123 4567",
+   "phone": true,
+   "country": "PH",
+   "source": "published national numbering plan format (NTC, Metro Manila landlines (02) then eight digits); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-470",
+   "text": "Jose Reyes\njose.reyes@example.ph\nHome No.: (02) 8765 4321\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "PH",
+   "source": "published national numbering plan format (NTC, Metro Manila landlines (02) then eight digits); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-471",
+   "text": "Yuki Sato\nyuki.sato@example.jp\nTokyo\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nHome No.: 03-1234-5678",
+   "phone": true,
+   "country": "JP",
+   "source": "published national numbering plan format (MIC, trunk prefix 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-472",
+   "text": "No.: 090-1234-5678",
+   "phone": true,
+   "country": "JP",
+   "source": "published national numbering plan format (MIC, trunk prefix 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-473",
+   "text": "Minjun Kim\nminjun.kim@example.kr\nOffice No.: 02-123-4567\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "KR",
+   "source": "published national numbering plan format (MSIT, trunk prefix 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-474",
+   "text": "Minjun Kim\nminjun.kim@example.kr\nSeoul\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nNo.: 010-1234-5678",
+   "phone": true,
+   "country": "KR",
+   "source": "published national numbering plan format (MSIT, trunk prefix 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-475",
+   "text": "No.: 0044 20 7946 0958",
+   "phone": true,
+   "country": "GB",
+   "source": "Ofcom, TV and radio drama numbers (reserved for fiction); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-476",
+   "text": "Max Mustermann\nmax.mustermann@example.de\nNr.: 0049 30 12 34 56 78\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "DE",
+   "source": "published national numbering plan format (Bundesnetzagentur, trunk prefix 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-477",
+   "text": "Ana Lee\nana.lee@example.com.au\nSydney\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP\nCONTACT\nNumber: 0061 491 570 156",
+   "phone": true,
+   "country": "AU",
+   "source": "ACMA, phone numbers for use in TV and radio (fictitious ranges); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, at the end of a CV",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-478",
+   "text": "Número: (011) 4123-4567",
+   "phone": true,
+   "country": "AR",
+   "source": "published national numbering plan format (ENACOM, ten digits); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-479",
+   "text": "Lucía Torres\nlucia.torres@example.pe\nNº: (01) 234 5678\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "PE",
+   "source": "published national numbering plan format (MTC, Lima landlines (01) then seven digits); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-480",
+   "text": "Sam Hart\nsam.hart@example.co.uk\nOffice No.: 020 7946 0958",
+   "phone": true,
+   "country": "GB",
+   "source": "Ofcom, TV and radio drama numbers (reserved for fiction); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, under a name and email",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-481",
+   "text": "Priya Sharma\npriya.sharma@example.in\nLandline No.: 022 2345 6789",
+   "phone": true,
+   "country": "IN",
+   "source": "published national numbering plan format (TRAI, an STD code with its trunk 0, then the subscriber number); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, under a name and email",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-482",
+   "text": "Ana Lee\nana.lee@example.com.au\nNúmero: 0412 345 678",
+   "phone": true,
+   "country": "AU",
+   "source": "published national numbering plan format (ACMA, 04xx xxx xxx mobile); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, under a name and email",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-483",
+   "text": "Camille Martin\ncamille.martin@example.fr\nN° : 01 99 00 12 34",
+   "phone": true,
+   "country": "FR",
+   "source": "ARCEP, numbers reserved for audiovisual fiction; the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, under a name and email",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-484",
+   "text": "Max Mustermann\nmax.mustermann@example.de\nTel.-Nr.: 030 12 34 56 78",
+   "phone": true,
+   "country": "DE",
+   "source": "published national numbering plan format (Bundesnetzagentur, trunk prefix 0); the label is a word that is not a phone word, or none, then a number word (No., Nr., Number, Número, N°), as CV contact lines write it",
+   "context": "after a number word with no phone word, under a name and email",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-485",
+   "text": "04523-1234",
+   "phone": true,
+   "country": "DE",
+   "source": "published national numbering plan format (Bundesnetzagentur, a five-digit area code with its 0, then a four-digit subscriber number)",
+   "context": "a five-digit area code and four digits, hyphenated, alone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-486",
+   "text": "Max Mustermann | max.mustermann@example.de | 04523-1234 | Eutin",
+   "phone": true,
+   "country": "DE",
+   "source": "published national numbering plan format (Bundesnetzagentur, a five-digit area code with its 0, then a four-digit subscriber number)",
+   "context": "a five-digit area code and four digits, hyphenated, in a one-line header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-487",
+   "text": "Max Mustermann\nmax.mustermann@example.de\n09831-1234\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": true,
+   "country": "DE",
+   "source": "published national numbering plan format (Bundesnetzagentur, a five-digit area code with its 0, then a four-digit subscriber number)",
+   "context": "a five-digit area code and four digits, hyphenated, in the header",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "phone-488",
+   "text": "Tel.-Nr.: 03838-1234",
+   "phone": true,
+   "country": "DE",
+   "source": "published national numbering plan format (Bundesnetzagentur, a five-digit area code with its 0, then a four-digit subscriber number)",
+   "context": "a five-digit area code and four digits, hyphenated, after a compound label",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-489",
+   "text": "Student No.: 012345678",
+   "phone": false,
+   "country": "GB",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-490",
+   "text": "Student Number: 012345678",
+   "phone": false,
+   "country": "AU",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-491",
+   "text": "Employee No.: 012345678",
+   "phone": false,
+   "country": "GB",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-492",
+   "text": "Priya Sharma\npriya.sharma@example.in\nEmp. No.: 012345678\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": false,
+   "country": "IN",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word, in a CV header with no phone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-493",
+   "text": "Staff No.: 012345678",
+   "phone": false,
+   "country": "GB",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-494",
+   "text": "Payroll No.: 012345678",
+   "phone": false,
+   "country": "GB",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-495",
+   "text": "Personnel No.: 012345678",
+   "phone": false,
+   "country": "DE",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-496",
+   "text": "Priya Sharma\npriya.sharma@example.in\nRoll No.: 012345678\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": false,
+   "country": "IN",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word, in a CV header with no phone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-497",
+   "text": "Registration No.: 012345678",
+   "phone": false,
+   "country": "IN",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-498",
+   "text": "Enrolment No.: 012345678",
+   "phone": false,
+   "country": "IN",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-499",
+   "text": "Enrollment No.: 012345678",
+   "phone": false,
+   "country": "PH",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-500",
+   "text": "Priya Sharma\npriya.sharma@example.in\nAdmission No.: 012345678\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": false,
+   "country": "IN",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word, in a CV header with no phone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-501",
+   "text": "Membership No.: 012345678",
+   "phone": false,
+   "country": "GB",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-502",
+   "text": "Member No.: 012345678",
+   "phone": false,
+   "country": "AU",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-503",
+   "text": "Candidate No.: 012345678",
+   "phone": false,
+   "country": "GB",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-504",
+   "text": "Priya Sharma\npriya.sharma@example.in\nPolicy No.: 012345678\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": false,
+   "country": "IN",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word, in a CV header with no phone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-505",
+   "text": "Certificate No.: 012345678",
+   "phone": false,
+   "country": "IN",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-506",
+   "text": "Badge No.: 012345678",
+   "phone": false,
+   "country": "US",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-507",
+   "text": "Seat No.: 012345678",
+   "phone": false,
+   "country": "IN",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-508",
+   "text": "Jordan Lee\njordan.lee@example.com\nSocial Security Number: 012345678\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": false,
+   "country": "US",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word, in a CV header with no phone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-509",
+   "text": "Insurance No.: 012345678",
+   "phone": false,
+   "country": "DE",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-510",
+   "text": "Passport No.: 012345678",
+   "phone": false,
+   "country": "US",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-511",
+   "text": "Licence No.: 012345678",
+   "phone": false,
+   "country": "AU",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-512",
+   "text": "Priya Sharma\npriya.sharma@example.in\nAccount No.: 012345678\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": false,
+   "country": "IN",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word, in a CV header with no phone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-513",
+   "text": "ID No.: 012345678",
+   "phone": false,
+   "country": "PH",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-514",
+   "text": "Reg. No.: 012345678",
+   "phone": false,
+   "country": "IN",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-515",
+   "text": "Ref. No.: 012345678",
+   "phone": false,
+   "country": "GB",
+   "source": "institutional ID numbers (student, employee, roll, registration, membership, policy numbers) written after their name and a number word; nine placeholder digits that open with 0",
+   "context": "an ID word then a number word",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-516",
+   "text": "Cambridge, MA 02139-4307",
+   "phone": false,
+   "country": "US",
+   "source": "postal code formats (USPS ZIP+4 and national postal services)",
+   "context": "a ZIP+4 that opens with 0, after its state",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-517",
+   "text": "Boston, MA 02110-1234",
+   "phone": false,
+   "country": "US",
+   "source": "postal code formats (USPS ZIP+4 and national postal services)",
+   "context": "a ZIP+4 that opens with 0, after its state",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-518",
+   "text": "Hartford, CT 06103-1234",
+   "phone": false,
+   "country": "US",
+   "source": "postal code formats (USPS ZIP+4 and national postal services)",
+   "context": "a ZIP+4 that opens with 0, after its state",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-519",
+   "text": "Newark, NJ 07102-1234",
+   "phone": false,
+   "country": "US",
+   "source": "postal code formats (USPS ZIP+4 and national postal services)",
+   "context": "a ZIP+4 that opens with 0, after its state",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-520",
+   "text": "Princeton, NJ 08540-1234",
+   "phone": false,
+   "country": "US",
+   "source": "postal code formats (USPS ZIP+4 and national postal services)",
+   "context": "a ZIP+4 that opens with 0, after its state",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-521",
+   "text": "Burlington, VT 05401-1234",
+   "phone": false,
+   "country": "US",
+   "source": "postal code formats (USPS ZIP+4 and national postal services)",
+   "context": "a ZIP+4 that opens with 0, after its state",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-522",
+   "text": "Portland, ME 04101-1234",
+   "phone": false,
+   "country": "US",
+   "source": "postal code formats (USPS ZIP+4 and national postal services)",
+   "context": "a ZIP+4 that opens with 0, after its state",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-523",
+   "text": "Providence, RI 02903-1234",
+   "phone": false,
+   "country": "US",
+   "source": "postal code formats (USPS ZIP+4 and national postal services)",
+   "context": "a ZIP+4 that opens with 0, after its state",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-524",
+   "text": "Manchester, NH 03101-1234",
+   "phone": false,
+   "country": "US",
+   "source": "postal code formats (USPS ZIP+4 and national postal services)",
+   "context": "a ZIP+4 that opens with 0, after its state",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-525",
+   "text": "San Juan, PR 00901-1234",
+   "phone": false,
+   "country": "US",
+   "source": "postal code formats (USPS ZIP+4 and national postal services)",
+   "context": "a ZIP+4 that opens with 0, after its state",
+   "mainServer": false,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-526",
+   "text": "Jordan Lee\nBoston, MA 02110-1234\njordan.lee@example.com\nPROFESSIONAL SUMMARY\nOperations coordinator with six years in logistics, scheduling and supplier management.\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, Jan 2020 - Present\n- Cut late deliveries by 18% by rebuilding the weekly dispatch plan\n- Trained 12 new coordinators on the routing system\nLogistics Assistant, Contoso Freight, Mar 2017 - Dec 2019\n- Reconciled 400 shipments a month against carrier invoices\nEDUCATION\nBA Business Administration, 2016\nSKILLS\nScheduling, supplier management, Excel, SAP",
+   "phone": false,
+   "country": "US",
+   "source": "postal code formats (USPS ZIP+4 and national postal services)",
+   "context": "a CV header with a ZIP+4 that opens with 0, no phone",
+   "mainServer": true,
+   "mainSimulator": false
+  },
+  {
+   "id": "not-phone-527",
+   "text": "Jordan Lee | jordan.lee@example.com | Hartford, CT 06103-1234",
+   "phone": false,
+   "country": "US",
+   "source": "postal code formats (USPS ZIP+4 and national postal services)",
+   "context": "a one-line header with a ZIP+4 that opens with 0, no phone",
+   "mainServer": true,
    "mainSimulator": false
   }
  ],

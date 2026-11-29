@@ -18,6 +18,13 @@
  * parse check and the scan agree on every number. Corpus-first: on the
  * public cases in fixtures/phone-and-heading-corpus-2026-11-21.json no case
  * origin/main's rule read correctly is read worse.
+ *
+ * A number word with no phone word before it ("Office No.:", "Home No:",
+ * "Nr.:", "Número:", "N° :") does not make a 0 or 00 number an ID: the
+ * scanners on origin/main read "Office No.: 020 7946 0958" as a phone, and
+ * every reader still does. An ID word before the number word ("Student No.",
+ * "Passport No.") still makes the number an ID, and a ZIP+4 that opens with 0
+ * is one only after its state, since "04523-1234" is also a German number.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -95,6 +102,36 @@ describe("a national number with no plus and no leading 0 is a phone number to e
     const body = Array.from({ length: 12 }, (_, i) => `- Shipped release ${i + 1} on time`).join("\n");
     expect(everyReader(`Ana García\nana.garcia@example.com\n${body}\nOrder book 612 345 678`)).toEqual(all(false));
     expect(everyReader(`Ana García\nana.garcia@example.com\n${body}\nTeléfono: 612 345 678`)).toEqual(all(true));
+  });
+});
+
+// The scanners on origin/main read each of these as a phone; the number word
+// before it names no phone and no ID.
+const UNDER_A_BARE_NUMBER_WORD = [
+  "Sam Hart\nsam@example.co.uk\nOffice No.: 020 7946 0958",
+  "Sam Hart\nsam@example.co.uk\nHome No: 01632 960123",
+  "Sam Hart\nsam@example.co.uk\nWork No.: 07700 900123",
+  "Sam Hart\nsam@example.co.uk\nDaytime No.: 01632 960123",
+  "Priya Sharma\npriya@example.in\nLandline No.: 022 2345 6789",
+  "Ravi\nravi@example.in\nRes. No.: 022 2345 6789",
+  "Ana\nana@example.com\nEmergency No.: 0412 345 678",
+  "Ana\nana@example.com\nNúmero: 0412 345 678",
+  "Ana\nana@example.com\nNumber: 0412 345 678",
+  "Max Mustermann\nmax.mustermann@example.de\nTel.-Nr.: 030 12 34 56 78",
+  "Camille Martin\ncamille.martin@example.fr\nN° : 01 99 00 12 34",
+  "Sam Hart\nsam@example.co.uk\nNo.: 0044 20 7946 0958",
+  "Max Mustermann | max.mustermann@example.de | 04523-1234 | Eutin",
+];
+// The scanners on origin/main read each of these as a phone too; each is an ID or a ZIP code.
+const AN_ID_WORD_FIRST = ["Student No.: 012345678", "Roll No.: 012345678", "Passport No.: 012345678", "Social Security Number: 012345678", "Cambridge, MA 02139-4307"];
+
+describe("a number word that names no phone does not make a 0 number an ID", () => {
+  it.each(UNDER_A_BARE_NUMBER_WORD)("%j is a phone number to every reader, as main's scanners read it", (text) => {
+    expect(everyReader(text)).toEqual(all(true));
+  });
+
+  it.each(AN_ID_WORD_FIRST)("%j, an ID or a ZIP code, is not a phone number to any reader", (text) => {
+    expect(everyReader(text)).toEqual(all(false));
   });
 });
 

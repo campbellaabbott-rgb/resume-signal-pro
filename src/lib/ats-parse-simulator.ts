@@ -206,15 +206,26 @@ const MONTH_YEAR = /(?:^|\D)(?:0?[1-9]|1[0-2])\.(?:19|20)\d\d(?!\d)/;
 // "06 2019 - 2021": a year beside a spaced dash is a date range.
 const DATE_RANGE = /(?:^|\D)(?:19|20)\d\d\s+-\s+|\s+-\s+(?:19|20)\d\d(?!\d)/;
 // IDs by their shape: Brazil's CPF and RG, the Philippines' SSS, a US social
-// security number, a ZIP+4.
-const ID_SHAPE = /^(?:\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}-\d|\d{2}-\d{7}-\d|\d{3}-\d{2}-\d{4}|\d{5}-\d{4})$/;
+// security number.
+const ID_SHAPE = /^(?:\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}-\d|\d{2}-\d{7}-\d|\d{3}-\d{2}-\d{4})$/;
+// A ZIP+4. One that opens with 0 is also how a German number with a five-digit
+// area code is written ("04523-1234"), so that one is a ZIP only after a state
+// ("MA 02139-4307").
+const ZIP_PLUS_4 = /^\d{5}-\d{4}$/;
+const STATE_BEFORE = /(?:^|[^\p{L}])[A-Z]{2}[ \t]*$/u;
 // What a résumé writes before its number, in the report's languages:
 // "Tel.", "Móvil:", "Handy", "Phone No.", "T:", "📞".
 const PHONE_LABEL = /(?:^|[^\p{L}])(?:phone|telephone|ph|tel|tél|téléphone|telefon|telefono|teléfono|telefone|telefoon|telepono|tlf|tfno|telf|fono|mobile|mobil|mobiel|mob|móvil|movil|cell|cellphone|cellulare|celular|cel|handy|portable|telemóvel|telemovel|whatsapp|contact|contacto|contato|contatto|kontakt|тел|телефон|моб|फ़ोन|फोन|मोबाइल|दूरभाष)\.?(?:\s*(?:no|nr|number|número|numero|n[°º])\.?)?[^\p{L}\p{N}]{0,5}$|(?:^|[^\p{L}])[tmpc][:：][^\p{L}\p{N}]{0,3}$|(?:📞|☎|📱)[^\p{L}\p{N}]{0,4}$/iu;
 // What a résumé writes before an ID: such a number is never read as a phone.
 // A short label that is also a name ("Wei Pan", "Tin", "Nie") counts only
-// with a colon, a dot or a "#" after it.
-const ID_LABEL = /(?:^|[^\p{L}])(?:dni|nif|cpf|cnpj|ssn|sss|bsn|nss|aadhaar|aadhar|passport|pasaporte|passaporte|passeport|reisepass|licen[cs]e|licencia|matr[íi]cula|matricule|philhealth|pag-?ibig|hdmf|umid|gsis|curp|rfc|ctps|steuernummer|iban|account|cuenta|conta)\.?[^\p{L}\p{N}]{0,5}$|(?:^|[^\p{L}])(?:id|nie|rg|tin|pan|prc|pis|n[°º]|no|nr|número|numero|number|ref|reg)\s*[.:#：][^\p{L}\p{N}]{0,4}$/iu;
+// with a colon, a dot or a "#" after it; a word that names an ID only beside
+// a number word ("Student No.", "Roll No.", "Employee Number") counts only
+// with one; and any of them may carry one ("Passport No.:", "ID Nr.").
+const ID_LABEL = /(?:^|[^\p{L}])(?:(?:dni|nif|cpf|cnpj|ssn|sss|bsn|nss|aadhaar|aadhar|passport|pasaporte|passaporte|passeport|reisepass|licen[cs]e|licencia|matr[íi]cula|matricule|philhealth|pag-?ibig|hdmf|umid|gsis|curp|rfc|ctps|steuernummer|iban|account|cuenta|conta)\.?(?:\s*(?:no|nr|number|número|numero|n[°º])\.?)?|(?:student|employee|emp|staff|roll|registration|enrol{1,2}ment|admission|membership|member|payroll|personnel|policy|candidate|seat|badge|certificate|security|insurance)\.?\s*(?:no|nr|number|número|numero|n[°º])\.?)[^\p{L}\p{N}]{0,5}$|(?:^|[^\p{L}])(?:id|nie|rg|tin|pan|prc|pis|ref|reg)\.?(?:\s*(?:no|nr|number|número|numero|n[°º]))?\s*[.:#：][^\p{L}\p{N}]{0,4}$/iu;
+// A number word with no phone word and no ID word before it ("No.:", "Nr.",
+// "Número:", "Office No.:", "Home No:"). A 0 or 00 number after it is a phone,
+// as it always was; a number with no 0 after it is not guessed at.
+const NUMBER_LABEL = /(?:^|[^\p{L}])(?:no|nr|number|número|numero|n[°º])\s*[.:#：][^\p{L}\p{N}]{0,4}$/iu;
 const YEAR_GROUP = /^(?:19|20)\d\d$/;
 const THOUSANDS = /^\d{1,3}(?:[. ]\d{3})+$/;
 const CURRENCY_BEFORE = /(?:[$€£¥₹₱₫₩₦₺₽]|r\$|(?:^|[^\p{L}])(?:rp|idr|vnd|cop|clp|ars|mxn|brl|inr|php|eur|usd|gbp|pesos?|reais|rupees?))\s*$/iu;
@@ -244,9 +255,13 @@ function headerEndOf(text: string): number {
  * India's "98765 43210". That last kind counts after a phone label, or in the
  * header lines when it is written in groups of five digits or fewer (a bare
  * run of digits there is as likely an ID), and never when it is a date (a
- * 19xx or 20xx group), an amount (thousands, or a currency beside it), or an
- * ID by its shape or its label (a phone label wins over the shape). A date
- * range or an ID is not read as a 0 or 00 number either.
+ * 19xx or 20xx group), an amount (thousands, or a currency beside it), an
+ * ID by its shape or its label (a phone label wins over the shape), or after
+ * a bare number word ("Office No.:", "Nr."). A date range or an ID is not
+ * read as a 0 or 00 number either, but a bare number word does not make one
+ * an ID: "Office No.: 020 7946 0958", "Home No: 01632 960123", "Nr.: 030 12
+ * 34 56 78" and "Número: 0412 345 678" are phones, as the scanners always
+ * read them; "Student No.: 012345678" and "Passport No.: 012345678" are not.
  */
 export function hasPhoneNumber(text: string): boolean {
   if (NANP_PHONE.test(text)) return true;
@@ -261,11 +276,12 @@ export function hasPhoneNumber(text: string): boolean {
     const from = Math.max(0, at - 40);
     const before = from > 0 ? text.slice(from, at).replace(/^[\p{L}\p{M}]+/u, "") : text.slice(0, at);
     const labelled = PHONE_LABEL.test(before);
-    if (!labelled && (ID_SHAPE.test(run) || ID_LABEL.test(before))) continue;
+    const zip = ZIP_PLUS_4.test(run) && (!run.startsWith("0") || STATE_BEFORE.test(before));
+    if (!labelled && (ID_SHAPE.test(run) || zip || ID_LABEL.test(before))) continue;
     // "00" dials out only to a country code, which never opens with 0 ("0000-0002-1825-0097" is an ORCID).
     if (run.startsWith("00")) { if (/^00[ \t]?\(?[1-9]/.test(run) && digits - 2 >= 8 && digits - 2 <= 15) return true; continue; }
     if (/^\(?0/.test(run)) { if (digits >= 9 && digits <= 11) return true; continue; }
-    if (digits < 9 || digits > 11) continue;
+    if (digits < 9 || digits > 11 || (!labelled && NUMBER_LABEL.test(before))) continue;
     const groups = run.split(/\D+/).filter(Boolean);
     if (groups.some((g) => YEAR_GROUP.test(g)) || (THOUSANDS.test(run) && run.endsWith("000"))) continue;
     if (CURRENCY_BEFORE.test(before) || CURRENCY_AFTER.test(text.slice(at + run.length, at + run.length + 8))) continue;
