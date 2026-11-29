@@ -16,7 +16,7 @@ import { describe, expect, it } from "vitest";
 
 const FN = resolve(__dirname, "../../supabase/functions");
 const read = (rel: string) => readFileSync(resolve(FN, rel), "utf8");
-const MODULES = ["country-names.ts", "board-page-fill.ts", "feed-freshness.ts"] as const;
+const MODULES = ["country-names.ts", "board-page-fill.ts", "feed-freshness.ts", "board-region.ts"] as const;
 const importsOf = (src: string) => [...src.matchAll(/^\s*(?:import|export)\b[^;]*?from\s+"([^"]+)"/gm)].map((m) => m[1]);
 
 describe("the copies are one file", () => {

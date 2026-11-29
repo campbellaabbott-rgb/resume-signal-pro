@@ -208,7 +208,8 @@ const JOBS_PARAM_DOCS: Readonly<Record<string, ParamDoc>> = {
   category: { description: "Job fields. An unknown value answers 400 unsupported_param.", items: closedItems("category") },
   country: {
     description: "ISO 3166-1 alpha-2 or alpha-3 codes, or country names (Ireland, United Kingdom, USA, Deutschland), any case; disclosures.countryRead says what each name was searched as. England, Scotland, Wales and Northern Ireland are searched as GB, said in countryRead.notes. A name with two readings (Georgia), a region (EU, EMEA) or anything else answers 400 invalid_value naming it.",
-    items: { type: "string", pattern: "^[A-Za-z]{2}$" },
+    // A name is a value this param takes (lane fix/1122-connector-r2, d8): no two-letter pattern.
+    items: { type: "string", minLength: 1 },
   },
   work_mode: { description: "How the work is done.", items: closedItems("work_mode") },
   experience_band: { description: "Experience bands.", items: closedItems("experience_band") },
@@ -556,7 +557,7 @@ const UNKNOWN_PARAMETER: ErrorDoc = [400, "unknown_parameter", "A query paramete
 const KEY_ERRORS: readonly ErrorDoc[] = [
   [401, "missing_key", "No key was sent, in Authorization: Bearer <key> or in x-api-key. The body's getAKey names the page and the one step that gets a free key, and the response carries WWW-Authenticate."],
   [401, "invalid_key", "The key is not recognised. The body carries the same getAKey block as missing_key."],
-  [403, "key_revoked", "The key was revoked: a newer key replaced it, it went unused for 30 days, or it was issued before keys needed a confirmed mailbox. Get a new one from the docs page."],
+  [403, "key_revoked", "The key was revoked: a fourth key confirmed for the same mailbox retired it as the least recently used of three, it went unused for 30 days, or it was issued before keys needed a confirmed mailbox (2026-10-04). Get a new one from the docs page."],
   [429, "rate_limited", "Over the key's per-minute limit. Retry-After says 60."],
   [429, "quota_exceeded", "The key's daily quota is used. It resets at midnight UTC, and Retry-After counts the seconds to then."],
   [503, "auth_unavailable", "The key could not be checked just now. Retry shortly."],
@@ -1160,6 +1161,16 @@ function components(f: RouterFacts): Json {
           },
           allowance: { type: "object", description: "The fit allowance after this call." },
           note: { type: "string" },
+          disclosures: {
+            type: "object",
+            description: "How the call was read, in /v1/jobs' shapes.",
+            properties: {
+              countryRead: { type: "object", description: "Each country entry that was not already its code, and the code it was searched as." },
+              ignoredFilters: { type: "array", items: { type: "string" }, description: "Filters the board could not apply." },
+              droppedTerms: { type: "array", items: { type: "string" }, description: "Words the board left out of the search." },
+              excludedSources: { type: "object", description: "The hiring systems this API may not redistribute, and why." },
+            },
+          },
         },
       },
       Index: {
@@ -1198,6 +1209,7 @@ export function openApiDocument(f: RouterFacts, serverUrl: string): Json {
     info: {
       title: "Resume Booster hiring data API",
       version: f.apiVersion,
+      termsOfService: "https://resumebooster.work/terms",
       summary: "Live job postings read from employers' own hiring systems, and what opened and closed.",
       description: [
         `Every row is a live posting: not withdrawn by the employer, and dated within the last ${f.freshWindowDays} days.`,

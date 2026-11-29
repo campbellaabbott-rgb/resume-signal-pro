@@ -25,6 +25,7 @@
 // is the search it would have been without them.
 
 import { BOARD_VENDORS, EMPLOYMENT_TYPES, EXPERIENCE_BANDS, JOB_CATEGORIES, WORK_MODES } from "../_shared/board-domains.ts";
+import { parseJobId } from "./job-link.ts";
 
 /** A value the caller actually gave: not undefined, null, a blank string or an empty array. */
 export function isSent(v: unknown): boolean {
@@ -64,6 +65,28 @@ const EMPLOYER_ALIASES: ReadonlySet<string> = new Set([
   "company", "companies", "companytoken", "companytokens", "companyname", "employer", "employers", "name", "names",
 ]);
 
+/**
+ * ONE JOB ID SENT UNDER THE OTHER TOOL'S NAME (lane fix/1122-connector-r2,
+ * N2), keyed by the argument it is read as, each entry the loose form of a
+ * name sent. Read in a second pass, after every other name is placed, and only
+ * on a tool that takes that argument and not the other one (get_jobs and
+ * check_jobs_open take ids; get_job, apply_myself and fetch take id), and
+ * only while that argument holds no value yet. Never in ALIASES: rule (3)
+ * would refuse a call that sends both names, and such calls answer today.
+ */
+export const CROSS_ID_ALIASES: Readonly<Record<"ids" | "id", readonly string[]>> = {
+  ids: ["id", "jobid", "url", "link", "urls", "links"],
+  id: ["ids", "jobids", "urls", "links"],
+};
+/** The argument a cross-tool id name is read as on this tool, or undefined. */
+function crossIdTargetOf(accepted: Readonly<Record<string, DeclaredArg>>, name: string): "ids" | "id" | undefined {
+  const l = loose(name);
+  const takes = (n: string) => Object.prototype.hasOwnProperty.call(accepted, n);
+  if (takes("ids") && !takes("id") && CROSS_ID_ALIASES.ids.includes(l)) return "ids";
+  if (takes("id") && !takes("ids") && CROSS_ID_ALIASES.id.includes(l)) return "id";
+  return undefined;
+}
+
 /** A declared argument as the registry declares it: its type, and its enum where it has one. */
 export type DeclaredArg = { type?: unknown; enum?: readonly unknown[] };
 
@@ -83,6 +106,8 @@ export type ToolArgSpec = {
   searchJobsNames?: readonly string[];
   /** On the employer tools: employer names map to this argument. */
   employerArg?: string;
+  /** The most ids get_jobs reads in one call, named when a one-id tool is sent several (N2). */
+  getJobsMax?: number;
 };
 
 export type ArgNotes = {
@@ -274,6 +299,7 @@ export function readToolArgs(spec: ToolArgSpec, raw: unknown): ArgReading {
   const unknown: string[] = [];
   const pointed: string[] = [];
   const fixed: string[] = [];
+  const crossSent: Array<{ name: string; value: unknown; target: "ids" | "id" }> = [];
   let pageNote: string | undefined;
 
   for (const [name, value] of Object.entries(sent)) {
@@ -282,6 +308,10 @@ export function readToolArgs(spec: ToolArgSpec, raw: unknown): ArgReading {
     if (!target) {
       const alias = Object.prototype.hasOwnProperty.call(ALIASES, loose(name)) ? ALIASES[loose(name)] : undefined;
       if (alias && Object.prototype.hasOwnProperty.call(spec.accepted, alias)) target = alias;
+    }
+    if (!target) {
+      const cross = crossIdTargetOf(spec.accepted, name);
+      if (cross) { crossSent.push({ name, value, target: cross }); continue; }
     }
     if (!target) {
       if (loose(name) === "page" && spec.pages) {
@@ -322,6 +352,46 @@ export function readToolArgs(spec: ToolArgSpec, raw: unknown): ArgReading {
     if (target !== name) argumentsRead[name] = target;
   }
 
+  // (3a) THE SECOND PASS (N2): a job id sent under the other tool's name is
+  // read only when the argument it lands on holds no value yet; otherwise it
+  // is not applied, and the first line says so. On ids the values are
+  // gathered in the order sent; on id exactly one entry is read, and several
+  // are refused before anything is counted.
+  const crossLines: string[] = [];
+  if (crossSent.length) {
+    const target = crossSent[0].target;
+    if (Object.prototype.hasOwnProperty.call(args, target)) {
+      for (const c of crossSent) {
+        ignored.push(c.name);
+        crossLines.push(`${JSON.stringify(c.name.slice(0, 40))} was not applied: ${spec.tool} was sent ${target}.`);
+      }
+    } else if (target === "ids") {
+      const gathered: unknown[] = [];
+      for (const c of crossSent) {
+        if (Array.isArray(c.value)) gathered.push(...c.value);
+        else gathered.push(c.value);
+        argumentsRead[c.name] = "ids";
+      }
+      args.ids = gathered;
+      from.ids = crossSent[0].name;
+    } else {
+      const entries = splitIds(crossSent.map((c) => c.value), (s) => parseJobId(s) !== null);
+      if (entries.length > 1) {
+        return refuse(
+          `${spec.tool} takes one id; get_jobs takes up to ${spec.getJobsMax ?? 10}.`,
+          `Send one id, or send the list to get_jobs as ids.`,
+        );
+      }
+      if (entries.length === 1) {
+        args.id = entries[0];
+        from.id = crossSent[0].name;
+        for (const c of crossSent) argumentsRead[c.name] = "id";
+      } else {
+        for (const c of crossSent) ignored.push(c.name);
+      }
+    }
+  }
+
   // (6) THE VALUES OF THE DECLARED BOOLEANS AND ENUMS.
   const valuesRead: Record<string, string | boolean> = {};
   for (const [target, value] of Object.entries(args)) {
@@ -354,7 +424,7 @@ export function readToolArgs(spec: ToolArgSpec, raw: unknown): ArgReading {
   }
 
   // (4) WHAT WAS NOT APPLIED, said first (D3).
-  const notApplied: string[] = [];
+  const notApplied: string[] = [...crossLines];
   const didYouMean: Record<string, string> = {};
   for (const n of unknown) {
     const d = didYouMeanOf(n, acceptedNames);
@@ -508,3 +578,67 @@ export function splitIds(v: unknown, isId: (s: string) => boolean): string[] {
   one(v);
   return out;
 }
+
+// ── round 2 (lane fix/1122-connector-r2): a page's size, and employer names ──
+
+/**
+ * THE PAGE A LIMIT ASKS FOR (a1, L4, N4): a value that is not a finite number
+ * or is under 1 is read as the default page; a fraction is read down; above
+ * the cap is cut. One reader for every clamp and for the note that says what
+ * was applied, so the note can never disagree with the page.
+ */
+export function pageLimit(raw: unknown, cap: number, fallback: number): number {
+  const n = Number(raw ?? fallback);
+  if (!Number.isFinite(n) || n < 1) return fallback;
+  return Math.min(cap, Math.floor(n));
+}
+
+/**
+ * A LEGAL FORM, compared after lower-casing and removing dots, spaces, "/"
+ * and "&" (N3): a closed list, so a piece of a comma list that is exactly one
+ * of these, after another piece, is the tail of the name before it and never
+ * an employer of its own.
+ */
+export const LEGAL_FORMS: ReadonlySet<string> = new Set([
+  "inc", "incorporated", "llc", "ltd", "limited", "gmbh", "gmbhcokg", "co", "corp", "corporation", "plc",
+  "sa", "sarl", "sas", "se", "bv", "ag", "kg", "nv", "lp", "llp", "pty", "ptyltd", "spa", "srl", "spzoo",
+  "kk", "oy", "ab", "as", "asa",
+]);
+const legalFormSpelling = (s: string): string => s.toLowerCase().replace(/[.\s/&]+/g, "");
+/** True when a piece is exactly a legal form. */
+export function isLegalForm(piece: string): boolean {
+  return LEGAL_FORMS.has(legalFormSpelling(piece));
+}
+
+/** A piece dropped from a comma string, and the piece it followed. */
+export type DroppedLegalForm = { piece: string; base: string };
+
+/**
+ * The employer names a companies argument sends (N3). A comma string is split
+ * as it always was; a piece that is exactly a legal form and follows another
+ * piece is dropped (never sent, never merged back), and a lone legal form is
+ * kept as sent. An array entry is sent whole.
+ */
+export function companyNamesOf(v: unknown, o: { split?: boolean } = {}): { names: string[]; dropped: DroppedLegalForm[] } {
+  // An array is taken whole, unless it is a comma string's own pieces (o.split).
+  if (Array.isArray(v) && !o.split) return { names: v.map((c) => String(c ?? "").trim()).filter(Boolean), dropped: [] };
+  const pieces = (Array.isArray(v) ? v : String(v ?? "").split(",")).map((c) => String(c ?? "").trim()).filter(Boolean);
+  const names: string[] = [];
+  const dropped: DroppedLegalForm[] = [];
+  for (let i = 0; i < pieces.length; i++) {
+    if (i > 0 && isLegalForm(pieces[i])) {
+      dropped.push({ piece: pieces[i], base: names[names.length - 1] });
+      continue;
+    }
+    names.push(pieces[i]);
+  }
+  return { names, dropped };
+}
+
+/**
+ * THE BOARD'S NAME FOLD, re-stated (agent-mcp imports nothing from
+ * job-board): job-board/search-routing.ts foldTypeahead, which
+ * resolveCompanyNames matches employer names by. A test holds the two equal.
+ */
+export const foldName = (s: string): string =>
+  s.normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase().replace(/ς/g, "σ").replace(/[^\p{L}\p{N}]+/gu, "");

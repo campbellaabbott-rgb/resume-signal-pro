@@ -98,3 +98,13 @@ export function wantsEventStream(accept: string | null): boolean {
 }
 export const SSE_TRANSPORT_SENTENCE =
   "This server speaks Streamable HTTP only: set the transport type to http, not sse, and POST to this same address.";
+
+/**
+ * A GET from a Streamable HTTP client opening its optional listening stream
+ * (lane fix/1122-connector-r2, L3): it sends MCP-Protocol-Version, and
+ * Mcp-Session-Id once it holds one. The old HTTP+SSE client sends neither.
+ */
+export function isStreamableListen(headers: { get(name: string): string | null }): boolean {
+  return !!(headers.get("mcp-protocol-version") ?? "").trim() || !!(headers.get("mcp-session-id") ?? "").trim();
+}
+export const NO_STREAM_ON_GET = "This server opens no event stream on GET: send each message as a POST to this address.";

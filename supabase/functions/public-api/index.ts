@@ -43,6 +43,9 @@ import { APPLICATION_ENDPOINT, FIT_ENDPOINT, applicationIdSegment, meteredEndpoi
 import { COUNTRY_FIX, countryArg } from "./country-names.ts";
 import { fillPage, type DroppedCounts, type FillResult } from "./board-page-fill.ts";
 import { freshnessCache, freshnessWithin, statsFeedFreshness } from "./feed-freshness.ts";
+// Where the board runs when /v1 calls it: beside the database (lane
+// fix/1122-connector-r2, b2). A byte-identical copy of agent-mcp's module.
+import { boardRegionHeader, pinnedRead } from "./board-region.ts";
 import { GET_A_KEY_STEP, KEYLESS_SAMPLE, OPENAPI_PATH, openApiDocument, publicApiServer, type RouterFacts } from "./openapi.ts";
 // THE APPLY-MYSELF TWIN: the /v1 shape around the shared form reader and the
 // shared default-deny who-answers rule (./application.ts), deciding nothing.
@@ -639,7 +642,8 @@ const LIST_FILTERS = [
 // 2026-11-19.1 (OD16, lane api4/od16-federal, owner's yes of 2026-11-18): U.S. federal rows leave the withheld list and are served once the agency's who-may-apply statement is stored (FEDERAL_GATE_OR in SQL, and in memory on the proxied paths), with closes_at, who_may_apply, hiring_paths, a federal block (agency, official link, on_board_since, open until the agency's closing date, OPM's notice) and first_seen null on /v1/jobs; meta.attribution names OPM's credit and our retrieval date; /v1/companies credits each agency in federalAgencies; apiVersion 2026-11-19.1. /v1/changes shapes and credits a federal closure as it does an opened row (federal block, first_seen null, meta.attribution.federal with the read date) and names the opened backlog it cannot show in federalCoverage, which the keyless index repeats in federal.changes; coverage.note on /v1/jobs says a federal row is open until the agency's closing date, not that our last read listed it. Before job-board .104's migration 20261119110000 (who_may_apply) is applied, every postings read is sent again without the federal columns and with no federal row (./federal-columns.ts), so this build may deploy first and serves every other vendor as before.
 // 2026-11-21.1 (lane fix/1121-connector-errors, items 1, 3, 4, 7, 9 and 14, the /v1 half): GET /v1/openapi.json (and /openapi.json) answers the OpenAPI document from ./openapi.ts with no key and unmetered, built once per isolate from the router's own constants; an unknown path answers 404 no_such_endpoint before the key is read (./endpoint.ts routeOf), one trailing slash is stripped, and HEAD is GET without a body; the key is read from Authorization or x-api-key (an rb_live_ key in either wins), CORS allows x-api-key, and the root, the 401s and the document carry getAKey and keylessSample {offered: false}, the 401s with WWW-Authenticate; ?country= takes a name or alpha-3 through ./country-names.ts and says disclosures.countryRead, and POST /v1/fit refuses a country it cannot read; disclosures.limitCapped and page.maxLimit on every list route; engine=ranked and POST /v1/fit refill a page the withheld systems thinned (./board-page-fill.ts, at most two reads), page.returned and openedReturned count only rows served; coverage.feedFreshness on /v1/jobs (./feed-freshness.ts, which /v1/stats' feedFreshness now comes from too); match_scope passes employer through.
 // 2026-11-21.2 (lane fix/1121-connector-errors, the review of 2026-11-22): POST /v1/fit reads a country sent as a list of codes or names, and refuses any other shape that is not a string (it was scored with no country, unsaid); engine=ranked and POST /v1/fit keep refilling a page that withheld rows while it is short, says more and has a refill read left, so engine=ranked names page.pageShortBecause whenever such a page is short; a country typed with punctuation (N/A, n.a.) is a 400, never the code its letters spell (./board-page-fill.ts and ./country-names.ts, the connector's copies).
-const FN_BUILD = "public-api.2026-11-21.2";
+// 2026-11-22.1 (lane fix/1122-connector-r2, the /v1 half): the ranked engine's and /v1/fit's board reads ask the board to run beside the database (BOARD_REGION, one retry without it when the gateway answers) and ask it to leave out the withheld source (the board ignores the key until it reads it; rows are still dropped after the read), and a fit candidate read never folds an employer's postings; a country name holding a comma takes one of the five places; a /v1/fit answer carries the CORS headers, its build and disclosures of how it read the country; the OpenAPI document takes a country by name, names its terms and declares fit's disclosures; a revoked key is told the three ways a key is retired.
+const FN_BUILD = "public-api.2026-11-22.1";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -913,7 +917,7 @@ Deno.serve(headAsGet(async (req) => {
     // A free key is revoked when a newer one replaced it, when it went unused
     // for 30 days, or when it was issued before keys needed a confirmed
     // mailbox (2026-10-04); in every case the fix is a new key from the page.
-    if (reason === "revoked") return fail(403, "key_revoked", "This key has been revoked. Get a new one at https://resumebooster.work/data-api (we email you a link).", headers);
+    if (reason === "revoked") return fail(403, "key_revoked", "This key has been revoked. Get a new one at https://resumebooster.work/data-api (we email you a link). A key is revoked when a fourth key confirmed for the same mailbox retires it as the least recently used of three, when it goes unused for 30 days, or when it was issued before keys needed a confirmed mailbox (2026-10-04).", headers);
     return fail(401, "invalid_key", `That key is not recognised. ${GET_A_KEY_STEP} (${DATA_API_URL})`, WWW_AUTHENTICATE, KEY_HELP);
   }
 
@@ -1155,7 +1159,8 @@ const COMPANIES_DEFAULT_LIMIT = 100;
  */
 async function board(body: Record<string, unknown>, signal?: AbortSignal): Promise<Record<string, unknown>> {
   const anon = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-  const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/job-board`, {
+  const sent = JSON.stringify(body);
+  const send = async (region: Record<string, string>) => fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/job-board`, {
     method: "POST",
     // caller=api on BOTH proxied routes — /v1/jobs?engine=ranked and POST
     // /v1/fit both come through here — so a customer's query is countable as
@@ -1163,11 +1168,14 @@ async function board(body: Record<string, unknown>, signal?: AbortSignal): Promi
     headers: {
       "Content-Type": "application/json", Authorization: `Bearer ${anon}`, apikey: anon, ...searchCallerHeader("api"),
       ...(await boardReaderHeader(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "")),
+      // Beside the database (b2), the connector's rule: one more read without it when the gateway answered.
+      ...region,
     },
-    body: JSON.stringify(body),
+    body: sent,
     // A refill read (./board-page-fill.ts) is abandoned at its deadline.
     ...(signal ? { signal } : {}),
   });
+  const res = await pinnedRead(boardRegionHeader(Deno.env.get("BOARD_REGION")), send, () => !!signal?.aborted);
   const out = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(String((out as { error?: string }).error ?? `board ${res.status}`));
   return out as Record<string, unknown>;
@@ -1196,6 +1204,10 @@ async function proxiedPageGate(rows: Array<Record<string, unknown>>): Promise<{ 
   ));
   return { kept, dropped: { bySource, federalUnlabelled: withheldFederal } };
 }
+
+/** True when the board says it left the withheld source out of its answer (it echoes excludedSources once it reads the key; a2). */
+const boardLeftOut = (r: Record<string, unknown>): boolean =>
+  Array.isArray(r.excludedSources) && NO_REDISTRIBUTION_SOURCES.every((s) => (r.excludedSources as unknown[]).includes(s));
 
 /** A proxied page filled to its limit when the board has the rows within two more reads (no count read: /v1's total.note already says withheld rows are counted). */
 const fillProxiedPage = (body: Record<string, unknown>, first: Record<string, unknown>, startedAt: number, limit: number, offset: number): Promise<FillResult> =>
@@ -1294,6 +1306,10 @@ async function listJobsRanked(url: URL, headers: Record<string, string>, lists: 
   // companies, source -> vendor, experience_band -> experience).
   const body: Record<string, unknown> = {
     action: "list", limit, offset, includeFacets: false,
+    // The withheld source, asked to be left out (lane fix/1122-connector-r2,
+    // a2): the board ignores the key until it reads it, and the rows are
+    // still dropped after the read either way.
+    excludeSources: [...NO_REDISTRIBUTION_SOURCES],
     // EVERY POSTING, NOT ONE CARD PER TITLE (S8-029). The board folds an
     // employer's same-title postings into one card for people and advances
     // nextOffset past the siblings; /v1 rows carry no postingCount or
@@ -1440,7 +1456,10 @@ async function listJobsRanked(url: URL, headers: Record<string, string>, lists: 
       offset,
       returned: rows.length,
       nextCursor: null,
-      nextOffset: last.hasMore === true && typeof last.nextOffset === "number" && (last.nextOffset as number) <= MAX_OFFSET ? last.nextOffset : null,
+      // A page cut to its limit points past its last kept row (a9).
+      nextOffset: fill.cutNextOffset !== undefined
+        ? (fill.cutNextOffset <= MAX_OFFSET ? fill.cutNextOffset : null)
+        : last.hasMore === true && typeof last.nextOffset === "number" && (last.nextOffset as number) <= MAX_OFFSET ? last.nextOffset : null,
       // How many more board reads filled this page, and why it is short when
       // it is (refill_limit, deepest_offset, time_budget, board_moved, ...).
       refillReads: fill.refillReads,
@@ -1454,7 +1473,10 @@ async function listJobsRanked(url: URL, headers: Record<string, string>, lists: 
       basis: r.countUnavailable === true ? "unavailable" : (r.countCapped === true ? "capped" : "ranked"),
       ...(typeof r.titleTotal === "number" ? { titleTotal: r.titleTotal } : {}),
       ...(typeof r.employerTotal === "number" ? { employerTotal: r.employerTotal } : {}),
-      note: "value counts postings whose title, employer name or department matched; related counts the further postings matched in the description only (null when the board did not count them). When the board splits value, titleTotal and employerTotal say how many matched in the title and how many in the employer's name or department. A row's match_scope says where it matched, and is null when the board does not say. Postings from the withheld hiring systems, and federal announcements whose who-may-apply statement is not stored yet, are counted here and not returned.",
+      note: "value counts postings whose title, employer name or department matched; related counts the further postings matched in the description only (null when the board did not count them). When the board splits value, titleTotal and employerTotal say how many matched in the title and how many in the employer's name or department. A row's match_scope says where it matched, and is null when the board does not say. " +
+        (boardLeftOut(r)
+          ? "Federal announcements whose who-may-apply statement is not stored yet are counted here and not returned."
+          : "Postings from the withheld hiring systems, and federal announcements whose who-may-apply statement is not stored yet, are counted here and not returned."),
     },
     coverage: {
       freshnessWindowDays: FRESH_WINDOW_DAYS,
@@ -1528,9 +1550,17 @@ async function listJobs(client: SupabaseClient, url: URL, headers: Record<string
         .map((x) => (f.param === "country" && x === "UK" ? "GB" : x)),
     )];
     if (asked.length > f.cap) {
-      return fail(400, "invalid_value",
-        `${f.param} accepts at most ${f.cap} comma-separated values, got ${asked.length}. This is the same cap the board applies.`,
-        headers);
+      // A country list longer than the cap in comma pieces is judged by the
+      // countries it names when its entries read as countries (a7): a name can
+      // hold a comma ("Korea, Republic of"), six spellings of one country are
+      // one, and countryArg below caps the countries read (the same five as
+      // f.cap). Otherwise the cap on pieces stands.
+      const c = f.param === "country" ? countryArg(raw ?? "") : null;
+      if (!c || (c.errors.length > 0 && c.codes.length <= f.cap)) {
+        return fail(400, "invalid_value",
+          `${f.param} accepts at most ${f.cap} comma-separated values, got ${asked.length}. This is the same cap the board applies.`,
+          headers);
+      }
     }
     if (f.domain) {
       const unknown = asked.filter((x) => !(f.domain as readonly string[]).includes(x));
@@ -2861,9 +2891,9 @@ async function fitResumeScored(
   const typedQ = typeof body.q === "string" && body.q.trim() ? body.q.trim().slice(0, 200) : "";
   const q = typedQ || (terms[0] ?? "");
   if (!q) {
-    return new Response(JSON.stringify({ apiVersion: API_VERSION, terms, query: null, data: [],
-      note: "No occupation the scanner recognises appears in this résumé — pass q with a job title." }),
-      { status: 200, headers: { "Content-Type": "application/json", ...headers } });
+    // Through json(), so a browser page can read it: CORS and the build (N1).
+    return json({ apiVersion: API_VERSION, terms, query: null, data: [],
+      note: "No occupation the scanner recognises appears in this résumé — pass q with a job title." }, 200, headers);
   }
   const limit = Math.max(1, Math.min(20, Number(body.limit ?? 20) || 20));
   // A COUNTRY IT CANNOT READ IS REFUSED (item 3), never a search scored
@@ -2889,6 +2919,10 @@ async function fitResumeScored(
     // job-board honours noLog only from a reader that proves it (x-rb-reader,
     // which board() sends). A query the caller typed keeps today's body.
     ...(typedQ ? {} : { noLog: true }),
+    // The withheld source, asked to be left out (a2), and every posting
+    // scored as /v1/jobs serves it, never one card per title (N5).
+    excludeSources: [...NO_REDISTRIBUTION_SOURCES],
+    groupSimilar: false,
     ...(fitCountry && fitCountry.codes.length ? { country: fitCountry.codes.join(",") } : {}),
     ...(body.remote === true ? { remote: true } : {}) };
   const r = await board(fitBody);
@@ -2936,7 +2970,19 @@ async function fitResumeScored(
     return { closes_at: v.closes_at, who_may_apply: v.who_may_apply, hiring_paths: v.hiring_paths, federal: v.federal };
   };
   const credit = federalMeta(jobs.map((j) => ({ source: j.source, last_verified_at: typeof j.recheckedAt === "string" ? j.recheckedAt : null })));
-  return new Response(JSON.stringify({
+  // HOW THE CALL WAS READ (L2), in /v1/jobs' shapes: the country as read, and
+  // the board's own words about filters and terms it did not apply.
+  const fitDisclosures: Record<string, unknown> = {
+    ...(fitCountry && (Object.keys(fitCountry.read).length || fitCountry.notes.length)
+      ? { countryRead: { read: fitCountry.read, ...(fitCountry.notes.length ? { notes: fitCountry.notes } : {}) } }
+      : {}),
+    ...(r.ignoredFilters !== undefined && r.ignoredFilters !== null ? { ignoredFilters: r.ignoredFilters } : {}),
+    ...(r.droppedTerms !== undefined && r.droppedTerms !== null ? { droppedTerms: r.droppedTerms } : {}),
+    excludedSources: { sources: [...NO_REDISTRIBUTION_SOURCES], reason: NO_REDISTRIBUTION_REASON },
+  };
+  // Through json(), so a browser page that passed the preflight can read the
+  // answer it was counted for: CORS, the exposed headers and the build (N1).
+  return json({
     apiVersion: API_VERSION, terms, query: q,
     ...credit,
     data: jobs.map((j) => ({ id: j.id, title: j.title, company: j.company, company_token: j.token, location: j.location,
@@ -2944,7 +2990,8 @@ async function fitResumeScored(
     // Which allowance scored this call, and what is left of it today. null
     // limits mean the scorer's own per-key ceiling rather than the free one.
     allowance: fitAllowanceBody(gate),
-  }), { status: 200, headers: { "Content-Type": "application/json", ...headers } });
+    disclosures: fitDisclosures,
+  }, 200, headers);
 }
 
 /** The fit gate for this key. The rule is ./fit-allowance.ts; this reads the three facts it needs. */

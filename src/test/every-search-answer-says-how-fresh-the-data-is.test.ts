@@ -12,7 +12,9 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { bootKeylessMcp, type KeylessMcp } from "./helpers/keyless-mcp";
 import { ALLOWED, RecordingDb, callApi, loadPublicApi, useDb, type Fetched } from "./helpers/public-api-harness";
 import type { EdgeHandler } from "./helpers/edge-harness";
-import { feedFreshnessOf, freshnessWithin, statsFeedFreshness } from "../../supabase/functions/agent-mcp/feed-freshness.ts";
+import {
+  FRESHNESS_FAIL_TTL_MS, FRESHNESS_READ_DEADLINE_MS, feedFreshnessOf, freshnessCache, freshnessWithin, statsFeedFreshness,
+} from "../../supabase/functions/agent-mcp/feed-freshness.ts";
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 120_000 });
 
@@ -77,6 +79,58 @@ describe("feedFreshness on every search answer", () => {
     const r = await search();
     expect(Date.now() - t0).toBeLessThan(5_000);
     expect(r).not.toHaveProperty("feedFreshness");
+  });
+  it("a failed freshness read is asked once a minute and the next search waits for nothing", async () => {
+    // Through the handler: a rejecting read is made once, and the second
+    // search answers without asking again (lane fix/1122-connector-r2, a5).
+    rollup = async () => { throw new Error("rollup down"); };
+    const one = await search();
+    const t0 = Date.now();
+    const two = await search();
+    expect(Date.now() - t0).toBeLessThan(240);
+    expect(rollupReads).toBe(1);
+    expect(one).not.toHaveProperty("feedFreshness");
+    expect(two.jobs).toHaveLength(1);
+    expect(two).not.toHaveProperty("feedFreshness");
+
+    // The cache alone, its clock faked: a read that never settles is cut at
+    // 2 s and remembered as a failure for a minute, then asked again.
+    expect(FRESHNESS_READ_DEADLINE_MS).toBe(2_000);
+    expect(FRESHNESS_FAIL_TTL_MS).toBe(60_000);
+    vi.useFakeTimers();
+    try {
+      let reads = 0;
+      const cache = freshnessCache(() => { reads++; return new Promise(() => {}); });
+      const first = cache.get();
+      await vi.advanceTimersByTimeAsync(FRESHNESS_READ_DEADLINE_MS);
+      await expect(first).resolves.toBeNull();
+      let settled = false;
+      const second = cache.get().then((r) => { settled = true; return r; });
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(settled).toBe(true);
+      await expect(second).resolves.toBeNull();
+      expect(reads).toBe(1);
+      await vi.advanceTimersByTimeAsync(FRESHNESS_FAIL_TTL_MS - FRESHNESS_READ_DEADLINE_MS - 1);
+      void cache.get();
+      expect(reads).toBe(1);
+      await vi.advanceTimersByTimeAsync(FRESHNESS_READ_DEADLINE_MS + 2);
+      void cache.get();
+      expect(reads).toBe(2);
+      await vi.advanceTimersByTimeAsync(FRESHNESS_READ_DEADLINE_MS);
+
+      // A rejecting read, likewise once a minute.
+      let rejects = 0;
+      const down = freshnessCache(() => { rejects++; return Promise.reject(new Error("down")); });
+      await expect(down.get()).resolves.toBeNull();
+      await expect(down.get()).resolves.toBeNull();
+      expect(rejects).toBe(1);
+      await vi.advanceTimersByTimeAsync(FRESHNESS_FAIL_TTL_MS + 1);
+      await expect(down.get()).resolves.toBeNull();
+      expect(rejects).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it("/v1/stats' object is built by the same module, as it answers today", () => {
     expect(statsFeedFreshness(ROW)).toEqual({
