@@ -13,9 +13,12 @@
  *     reloading first, and reloads once; a second failure inside its guard is
  *     left alone;
  *   - while the page reloads, the boundary shows "Loading the new version"
- *     in the reader's language and files nothing;
- *   - a chunk the browser could not fetch is treated the same, in Chrome's,
- *     Firefox's and Safari's words, with or without the mark;
+ *     in the reader's language and files nothing, whatever the error says
+ *     (a chunk the browser could not fetch, in Chrome's, Firefox's and
+ *     Safari's words, among them);
+ *   - only while it reloads: a chunk still missing after the reload, with no
+ *     mark, is a crash (REG-02, a-chunk-that-stays-missing-is-filed-and-not-
+ *     called-a-new-version);
  *   - an ordinary crash is still the crash screen, and still filed (to the
  *     error log since NB-42, src/lib/client-crash-report.ts; never the funnel);
  *   - main.tsx hands the event to the handler and cancels nothing itself.
@@ -121,7 +124,8 @@ describe("the error boundary during a deploy", () => {
     ["Firefox", "error loading dynamically imported module: https://resumebooster.work/assets/Jobs-Cq3x9a1F.js"],
     ["Safari", "Importing a module script failed."],
   ] as const) {
-    it(`a chunk the browser could not fetch (${browser}) shows the same and files nothing, without the mark`, () => {
+    it(`a chunk the browser could not fetch (${browser}) while the page reloads shows the same and files nothing`, () => {
+      reloadForNewVersion(preloadError(), () => {}, NOW);
       crashWith(new TypeError(message));
       expect(screen.getByRole("status").textContent).toContain("Loading the new version…");
       expect(screen.getByRole("button", { name: "Reload now" })).toBeTruthy();
@@ -131,6 +135,7 @@ describe("the error boundary during a deploy", () => {
 
   it("speaks the reader's language", async () => {
     await readIn("de");
+    reloadForNewVersion(preloadError(), () => {}, NOW);
     crashWith(new TypeError("Importing a module script failed."));
     expect(screen.getByRole("status").textContent).toContain(i18n.t("siteShell.newVersion.loading"));
     expect(screen.getByRole("status").textContent).not.toContain("Loading the new version");

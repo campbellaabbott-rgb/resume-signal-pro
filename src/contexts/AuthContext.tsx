@@ -10,7 +10,7 @@ import { lovable } from "@/integrations/lovable";
 import { TERMS_VERSION } from "@/config/terms";
 import { GOOGLE_TERMS_KEY, clearTermsShown, noteTermsShown, termsToRecord } from "@/lib/google-terms";
 import { toast } from "@/hooks/use-toast";
-import { clearLocalResumeCopies } from "@/lib/local-resume-copies";
+import { LOCAL_RESUME_COPY_KEYS, LOCAL_RESUME_COPY_PREFIXES, clearLocalResumeCopies } from "@/lib/local-resume-copies";
 import { CREDIT_SESSIONS_KEY, FREELANCE_PURCHASE_KEY } from "@/lib/purchase-proofs";
 import { resolveTokens, revoke, type Probed } from "@/lib/auth-probe";
 import {
@@ -143,6 +143,45 @@ export function clearPersonalBrowserData(opts?: { keepWork?: boolean }): void {
 }
 
 /**
+ * WHAT ACCOUNT A HELD HERE, KEPT IN MEMORY WHILE ANOTHER ACCOUNT'S LINK IS
+ * HANDED OVER (AUTH-RLS-03). The clear must come before the handover
+ * (S14X-099: B never inherits A's data), but a handover that then fails
+ * leaves A signed in with nothing: the builder draft that exists nowhere
+ * else, the scans, the résumé this tab carried. So the values the clear is
+ * about to remove (the personal keys, this tab's session copies and banner,
+ * the résumé copies) are read first, and a failed handover that leaves A's
+ * session in place puts them back. No new copy is kept anywhere: the
+ * snapshot lives in this page's memory for the length of one handover.
+ */
+type BrowserDataSnapshot = { local: Array<[string, string]>; session: Array<[string, string]> };
+function snapshotPersonalBrowserData(): BrowserDataSnapshot {
+  const local: Array<[string, string]> = [];
+  const session: Array<[string, string]> = [];
+  try {
+    const exact = new Set<string>([...PERSONAL_LOCAL_KEYS, ...Object.values(LOCAL_RESUME_COPY_KEYS)]);
+    const prefixes = Object.values(LOCAL_RESUME_COPY_PREFIXES);
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !(exact.has(k) || prefixes.some((p) => k.startsWith(p)))) continue;
+      const v = localStorage.getItem(k);
+      if (v !== null) local.push([k, v]);
+    }
+  } catch { /* storage blocked: nothing to keep, and nothing will be cleared */ }
+  try {
+    for (const k of [...PERSONAL_SESSION_KEYS, LINK_BANNER_KEY]) {
+      const v = sessionStorage.getItem(k);
+      if (v !== null) session.push([k, v]);
+    }
+  } catch { /* storage blocked */ }
+  return { local, session };
+}
+/** Puts back what the snapshot held, never over a value written since. */
+function restorePersonalBrowserData(snap: BrowserDataSnapshot): void {
+  try { for (const [k, v] of snap.local) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); } catch { /* storage blocked */ }
+  try { for (const [k, v] of snap.session) if (sessionStorage.getItem(k) === null) sessionStorage.setItem(k, v); } catch { /* storage blocked */ }
+}
+
+/**
  * WHAT A SESSION TURNED AWAY LEFT HERE, AND NOTHING ELSE (review of R1). The
  * person who presses "Not you?" after a link signed them in is NOT that
  * account's owner: their own builder draft, scans and reports stay. Only what
@@ -212,7 +251,29 @@ function writeGuardCache(c: GuardCache): void {
   try { localStorage.setItem(GUARD_CACHE_KEY, JSON.stringify(c)); } catch { /* asked again next load */ }
 }
 
+/**
+ * HOW LONG THE GUARD IS WAITED FOR (AR-03). The ask had no clock: a hung
+ * auth-signed-in call left ensureGuard pending for good, and the Google
+ * account's Terms record, which waits for the guard, was never written. After
+ * this long the ask settles as failed ("timeout"): the Terms write goes on,
+ * a reset or a password change refuses as it does for any failed ask, and a
+ * failed ask is asked again once its cache window passes.
+ */
+export const GUARD_TIMEOUT_MS = 10_000;
+
 async function askGuard(accessToken: string): Promise<GuardResult> {
+  let clock: ReturnType<typeof setTimeout> | undefined;
+  const timedOut = new Promise<GuardResult>((resolve) => {
+    clock = setTimeout(() => resolve({ ...GUARD_IDLE, state: "failed", reason: "timeout" }), GUARD_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([callGuard(accessToken), timedOut]);
+  } finally {
+    clearTimeout(clock);
+  }
+}
+
+async function callGuard(accessToken: string): Promise<GuardResult> {
   try {
     const { data, error } = await supabase.functions.invoke("auth-signed-in", {
       method: "POST",
@@ -616,23 +677,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * it (in every tab, through the mark), so the new account never inherits
    * the first one's credits, addresses or résumé copies. The same account
    * clears nothing.
+   *
+   * A HANDOVER THAT FAILS GIVES THE FIRST ACCOUNT ITS WORK BACK (AUTH-RLS-03).
+   * What the clear removes is read into memory first; when the handover then
+   * comes back transient or refused and this browser's session still names
+   * the first account, it is put back and the sign-out mark is withdrawn, so
+   * the first account carries on as it was. If the first session went too,
+   * nothing is put back: no account is signed in to own it.
    */
   const adoptSession = useCallback(async (p: Probed, opts?: { recovery?: boolean; banner?: boolean }): Promise<AdoptResult> => {
     if (opts?.recovery) resetUnderway.current = true;
+    let first: { user: User; data: BrowserDataSnapshot; mark: string | null } | null = null;
+    const giveBack = async (): Promise<void> => {
+      if (!first) return;
+      const held = first;
+      first = null;
+      let still: User | null = null;
+      try { still = (await supabase.auth.getSession())?.data?.session?.user ?? null; } catch { /* nothing readable: put nothing back */ }
+      if (!still || still.id !== held.user.id) return;
+      restorePersonalBrowserData(held.data);
+      try { if (held.mark !== null && localStorage.getItem(SIGN_OUT_MARK_KEY) === held.mark) localStorage.removeItem(SIGN_OUT_MARK_KEY); } catch { /* storage blocked */ }
+    };
     try {
       let here: User | null = null;
       try { here = (await supabase.auth.getSession())?.data?.session?.user ?? null; } catch { /* nothing readable here */ }
       const id = p.session.user?.id;
       if (here && (id ? here.id !== id : (here.email ?? "").toLowerCase() !== p.email)) {
+        const data = snapshotPersonalBrowserData();
         mark(SIGN_OUT_MARK_KEY);
+        let marked: string | null = null;
+        try { marked = localStorage.getItem(SIGN_OUT_MARK_KEY); } catch { /* storage blocked */ }
+        first = { user: here, data, mark: marked };
         clearPersonalBrowserData();
       }
       const { error } = await supabase.auth.setSession({ access_token: p.session.access_token, refresh_token: p.session.refresh_token });
       // A blip after the link was verified is not an expired link (S14X-208).
-      if (error) return retryable(error) ? "transient" : "refused";
+      if (error) {
+        await giveBack();
+        return retryable(error) ? "transient" : "refused";
+      }
       if (opts?.banner) setBanner({ email: p.email });
       return "ok";
     } catch {
+      await giveBack();
       return "transient";
     }
   }, [setBanner]);
