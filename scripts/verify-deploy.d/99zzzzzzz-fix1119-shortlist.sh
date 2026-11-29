@@ -92,4 +92,4 @@ else
   fi
 fi
 
-echo "INFO  S1 S14X-105, S14X-106 and S11-111 need an employer session and an upload or a model call, which this verifier never makes: a name's furigana and a bare kana line above it are masked, a women's or men's team keeps its sport and loses the possessive, \"I am 66 and ...\" is masked while \"I'm 15.2% ahead\" is kept (a-name-in-kana-a-womens-team-and-i-am-66-are-masked), and a 429 upload says the limit is reached and when it opens again (a-rate-limited-upload-says-so-on-the-shortlist), all proved in the suite"
+echo "INFO  S1 S14X-105, S14X-106 and S11-111 need an employer session and an upload or a model call, which this verifier never makes: a name's furigana, labelled or a bare hiragana line above it, is masked while a katakana title above it (システム エンジニア) and a company joined by a middle dot (ケイ・エス株式会社) are kept, a women's or men's team keeps its sport and loses the possessive, \"I am 66 and ...\" is masked while \"I'm 15.2% ahead\" is kept (a-name-in-kana-a-womens-team-and-i-am-66-are-masked), and a 429 upload says the limit is reached and when it opens again (a-rate-limited-upload-says-so-on-the-shortlist), all proved in the suite"

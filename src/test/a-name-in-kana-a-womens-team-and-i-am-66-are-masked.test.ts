@@ -19,19 +19,29 @@
  *
  * WHAT HOLDS NOW: the reading row (a ふりがな / フリガナ / よみ line above or
  * below the labelled name) is masked, and the whole reading wherever no
- * letter touches it; a part of it is masked on its own, a hiragana part only
- * between spaces or line ends, a katakana part only where no katakana, kanji,
- * Latin letter or digit touches it ("サチとして" loses it); a bare
- * kana line above the name is its reading only in a reading's shape (as many
- * parts as the name, each fitting its own, no loanword letter; or, beside a
- * name written in one part, hiragana that fits it). The Japanese corpus
- * (fixtures/shortlist-japanese-reading-corpus-2026-11-28.json: 421 real
- * lines that hold a reading inside a word, 400 real katakana words) holds
- * both. A team, league, club, squad, choir or crew named by its members' sex
- * loses the possessive and keeps the sport; the age rule takes a following
- * word and never a figure. The English near misses below reach the scorer
- * exactly as written, as the 314-line corpus does
+ * letter touches it (a katakana one, run together or joined by a middle dot,
+ * wherever a katakana part may stand); a part of it is masked on its own, a
+ * hiragana part only between spaces or line ends, a katakana part only where
+ * no katakana, kanji, Latin letter, digit or middle dot touches it
+ * ("サチとして" loses it, "ケイ・エス株式会社" keeps it); a bare kana line
+ * above the name is its reading only in hiragana, in a reading's shape (as
+ * many parts as the name, each fitting its own, no small vowel; or, beside a
+ * name written in one part, one or two parts that fit it); a katakana line
+ * there is one only under フリガナ on a line of its own. The Japanese corpus
+ * (fixtures/shortlist-japanese-reading-corpus-2026-11-28.json: 443 real
+ * lines that hold a reading inside a word, 400 real katakana words, set one
+ * and two to a line) holds both. A team, league, club, squad, choir or crew
+ * named by its members' sex loses the possessive and keeps the sport; the age
+ * rule takes a following word and never a figure. The English near misses
+ * below reach the scorer exactly as written, as the 314-line corpus does
  * (shortlist-redaction-passed-english-prose-proxies.test.ts).
+ *
+ * THE SECOND REVIEW (2026-11-28). A bare katakana line in two words above a
+ * name written in two parts was taken for its reading: "システム エンジニア"
+ * above 氏名 山田 花子 lost the title, and システム and エンジニア were masked
+ * across the résumé wherever hiragana or punctuation touched them
+ * ("[CANDIDATE]の設計"). And the middle dot was not part of a katakana word,
+ * so the reading タナカ ケイ cost "ケイ・エス株式会社" its company.
  */
 import { describe, expect, it } from "vitest";
 import { redactForScoring } from "../../supabase/functions/shortlist-evaluate/redaction";
@@ -89,6 +99,15 @@ describe("a reading part inside a Japanese word is never the name", () => {
     expect(surnameAlone.redacted).toBe("履歴書\nふりがな [CANDIDATE]\n氏名 [CANDIDATE]\n職歴\n見積もり書の作成");
   });
 
+  it("a reading part beside a middle dot is a company's, and the name written with a middle dot is masked whole", () => {
+    expect(redactForScoring("履歴書\nフリガナ タナカ ケイ\n氏名 田中 圭\n職歴\nケイ・エス株式会社").redacted)
+      .toBe("履歴書\nフリガナ [CANDIDATE]\n氏名 [CANDIDATE]\n職歴\nケイ・エス株式会社");
+    expect(redactForScoring("履歴書\nフリガナ\nモリ ケン\n氏名 森 健\n職歴\nケン・コーポレーション、モリ・ビルディング").redacted)
+      .toBe("履歴書\nフリガナ\n[CANDIDATE]\n氏名 [CANDIDATE]\n職歴\nケン・コーポレーション、モリ・ビルディング");
+    expect(redactForScoring("履歴書\nフリガナ タナカ ケイ\n氏名 田中 圭\n職歴\nタナカ・ケイとして登録").redacted)
+      .toBe("履歴書\nフリガナ [CANDIDATE]\n氏名 [CANDIDATE]\n職歴\n[CANDIDATE]として登録");
+  });
+
   it("a katakana heading above a name written in one part stays a heading and stays evidence, and a hiragana reading there is masked", () => {
     expect(redactForScoring("履歴書\nプロフィール\n氏名 山田花子\n職歴\nプロフィール作成とマーケティング").redacted)
       .toBe("履歴書\nプロフィール\n氏名 [CANDIDATE]\n職歴\nプロフィール作成とマーケティング");
@@ -109,7 +128,7 @@ const readingRows = (s: Kana, g: Kana, line: string) => [
   `履歴書\n氏名 ${s.kanji} ${g.kanji}\nフリガナ ${s.kata} ${g.kata}\n職歴\n${line}`,
   `履歴書\n${s.hira} ${g.hira}\n氏名 ${s.kanji} ${g.kanji}\n職歴\n${line}`,
   `履歴書\n${s.hira}${g.hira}\n氏名 ${s.kanji}${g.kanji}\n職歴\n${line}`,
-  `履歴書\n${s.kata} ${g.kata}\n氏名 ${s.kanji} ${g.kanji}\n職歴\n${line}`,
+  `履歴書\nフリガナ\n${s.kata} ${g.kata}\n氏名 ${s.kanji} ${g.kanji}\n職歴\n${line}`,
 ];
 
 describe("the Japanese corpus: real lines and real headings beside a name read in kana", () => {
@@ -131,7 +150,7 @@ describe("the Japanese corpus: real lines and real headings beside a name read i
           const out = redactForScoring(resume).redacted.split("\n");
           const evidence = out[out.length - 1];
           if (evidence !== line) damaged.push(`${s.hira} ${g.hira}: ${evidence}`);
-          const row = out.slice(1, 3).join("\n");
+          const row = out.slice(1, out.indexOf("職歴")).join("\n");
           if ([s.hira, g.hira, s.kata, g.kata].some((r) => row.includes(r))) leaked.push(`${s.hira} ${g.hira}: ${row}`);
         }
       }
@@ -141,7 +160,7 @@ describe("the Japanese corpus: real lines and real headings beside a name read i
     expect(leaked).toEqual([]);
   });
 
-  it(`${corpus.headings.length} real katakana words above the name stay as written, and the name is masked`, () => {
+  it(`${corpus.headings.length} real katakana words above the name, one and two to a line, stay as written, and the name is masked`, () => {
     expect(corpus.headings.length).toBeGreaterThanOrEqual(300);
     const wrong: string[] = [];
     for (const { text: heading } of corpus.headings) {
@@ -151,6 +170,19 @@ describe("the Japanese corpus: real lines and real headings beside a name read i
         if (out !== want) wrong.push(`${name}: ${JSON.stringify(out)}`);
       }
     }
+    // Two words to a line ("システム エンジニア") above a name written in two parts: a title, not its reading.
+    const words = corpus.headings.map(({ text }) => text);
+    const pairs: Array<[string, string]> = [["システム", "エンジニア"], ["インフラ", "エンジニア"]];
+    words.forEach((w, k) => pairs.push([w, words[(k + 1) % words.length]]));
+    for (const [a, b] of pairs) {
+      for (const name of ["山田 花子", "佐藤 健一"]) {
+        const body = `${a}${b}として5年。${a}の設計と${b}の育成を担当、${a}、${b}。`;
+        const out = redactForScoring(`職務経歴書\n${a} ${b}\n氏名 ${name}\n職務要約\n${body}`).redacted;
+        const want = `職務経歴書\n${a} ${b}\n氏名 [CANDIDATE]\n職務要約\n${body}`;
+        if (out !== want) wrong.push(`${name}: ${JSON.stringify(out)}`);
+      }
+    }
+    expect(pairs.length).toBeGreaterThanOrEqual(400);
     expect(wrong).toEqual([]);
   });
 });

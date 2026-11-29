@@ -1,8 +1,10 @@
 {
  "about": [
   "The Japanese corpus behind shortlist-evaluate's kana-reading rules (S14X-105, the review of 2026-11-28): a-name-in-kana-a-womens-team-and-i-am-66-are-masked.test.ts reads it.",
-  "evidence: real Japanese lines, each holding one or more readings of the names below inside it (もり in 見積もり, にし in 明確にし, かつ in 迅速かつ, なお in （なお2020年, サカイ in サカイ引越センター). Each is set as the job evidence of a 履歴書 whose name's reading is written five ways (ふりがな above, フリガナ below, a bare hiragana line above, a bare run-together line above a name written in one part, a bare katakana line above), and must reach the scorer word for word while the reading row is masked. On 2026-11-28, over 13,120 such cases built from 3,574 real lines, origin/main's redactor kept every line, fix/1119-shortlist's first commit (f8dd73bf0) damaged 298, a rule that blocks a hiragana part at any letter damaged 88, and a katakana part that kanji does not block damaged 36; the rules now in redaction.ts damaged none. Every one of the 119 lines any of those damaged that origin/main keeps word for word (other rules change 9 of the 1,742 lines that hold a reading: an age, a nationality) is here, with 302 more drawn by source.",
+  "evidence: real Japanese lines, each holding one or more readings of the names below inside it (もり in 見積もり, にし in 明確にし, かつ in 迅速かつ, なお in （なお2020年, サカイ in サカイ引越センター). Each is set as the job evidence of a 履歴書 whose name's reading is written five ways (ふりがな above, フリガナ below, a bare hiragana line above, a bare run-together line above a name written in one part, a katakana line above under フリガナ on a line of its own; before the second review, a bare katakana line above), and must reach the scorer word for word while the reading row is masked. On 2026-11-28, over 13,120 such cases built from 3,574 real lines, origin/main's redactor kept every line, fix/1119-shortlist's first commit (f8dd73bf0) damaged 298, a rule that blocks a hiragana part at any letter damaged 88, and a katakana part that kanji does not block damaged 36; the rules now in redaction.ts damaged none. Every one of the 119 lines any of those damaged that origin/main keeps word for word (other rules change 9 of the 1,742 lines that hold a reading: an age, a nationality) is here, with 302 more drawn by source.",
+  "evidence, the second review of 2026-11-28: a katakana word joined to another by a middle dot (ケイ・オプティコム, アイ・オー・データ機器) is one word, and a reading part inside it is not the name. 4,777 lines of eight Japanese Wikipedia articles were read on 2026-11-28 (six of the 日本の企業一覧 company lists, アイオーデータ and オプテージ; the five the lines below come from are listed under wikipediaPages), 1,899 of them hold a reading of a name below, 12,870 cases in all: fix/1119-shortlist's 3942fee66 damaged 52 lines, the rules now damage 12, every one of them also among those 52: ten where a reading stands alone as a company's whole name or a nickname (ヤマシタ, フジタ（東証2・1725）, あさひ (企業), アイちゃん), which is masked as the name, and two that origin/main damages too, by its handle rule. The 22 lines of up to forty characters that hold a middle dot, that 3942fee66 damaged beside a labelled reading, and that origin/main and the rules now keep word for word in every way the reading is written, are here.",
   "headings: real katakana words and kana-only lines from the same text, each set directly above 氏名 and in the evidence, for a name written in one part and in two. They must stay as written and the name must be masked. On 2026-11-28, of 1,135 such words, origin/main took 221 for the candidate's name (masked the heading and not the name), f8dd73bf0 masked 1,134 as the name's reading, and the rules now kept all 1,135. All 221 are here, with 179 more drawn at random.",
+  "headings, the second review of 2026-11-28: each word is also set beside the one after it as a two-word line (システム エンジニア) directly above a name written in two parts, with both words in the evidence. A bare katakana line above a labelled name is a heading or a job title as often as it is a reading, so the rules take one as a reading only under its label; on 2026-11-28, of 2,560 such résumés built from the 256 words with no loanword letter (each beside the five after it, above 山田 花子 and above 佐藤 健一), 3942fee66 got 2,370 wrong (the line taken as the name's reading, its words masked across the résumé), origin/main 42 (a short line taken for the name), the rules now none.",
   "names: common Japanese surnames and given names with their readings, the parameters each line is tried with (only names that fit a four-character CJK name are tried, the redactor's own limit).",
   "Sources (read 2026-11-28, public): greenhouse:paypay:<job id> is a line of a PayPay posting on the public Greenhouse job board API (boards-api.greenhouse.io/v1/boards/paypay/jobs); ja.wikipedia:<page id> is a sentence of a Japanese Wikipedia article (CC BY-SA 4.0; the articles are listed under wikipediaPages); fixture:<file> is a line already in that fixture of this repo."
  ],
@@ -16,7 +18,12 @@
   "484037": "牽引自動車",
   "5402": "宅配便",
   "68973": "運転免許",
-  "782347": "見積"
+  "782347": "見積",
+  "321810": "日本の企業一覧 (情報・通信)",
+  "99702": "日本の企業一覧 (化学)",
+  "23377": "日本の企業一覧 (電気機器)",
+  "33052": "日本の企業一覧 (サービス)",
+  "72590": "オプテージ"
  },
  "names": {
   "surnames": [
@@ -3233,6 +3240,94 @@
   {
    "text": "（昼勤→昼勤→夜勤→夜勤→ 4 日間休み→昼勤→昼勤→夜勤→夜勤→ 4 日間休み … のサイクル）",
    "source": "fixture:posting-selection-screen-2026-11-15.json"
+  },
+  {
+   "text": "アイ・アール ジャパンホールディングス",
+   "source": "ja.wikipedia:33052"
+  },
+  {
+   "text": "アイ・オー・データ機器 《PC周辺機器》",
+   "source": "ja.wikipedia:23377"
+  },
+  {
+   "text": "アイ・ディ・ケイ《映像機器》",
+   "source": "ja.wikipedia:23377"
+  },
+  {
+   "text": "ミナト・アドバンスト・テクノロジーズ 《電子機器》",
+   "source": "ja.wikipedia:23377"
+  },
+  {
+   "text": "ヤマト・インダストリー（東証スタンダード・7886）",
+   "source": "ja.wikipedia:99702"
+  },
+  {
+   "text": "（当初のケイ・キャットとの提携は奈良県全域と大阪府四條畷市田原地区を除く）",
+   "source": "ja.wikipedia:72590"
+  },
+  {
+   "text": "7月5日 -「ケイ・オプティコム マラソン応援ソング」が誕生。",
+   "source": "ja.wikipedia:72590"
+  },
+  {
+   "text": "ビジネス光は、ケイ・オプティコムの大企業・公共向けサービスのブランド名である。",
+   "source": "ja.wikipedia:72590"
+  },
+  {
+   "text": "アイ・エックス・アイ",
+   "source": "ja.wikipedia:321810"
+  },
+  {
+   "text": "アイ・エス・ビー（東証プライム・9702）",
+   "source": "ja.wikipedia:321810"
+  },
+  {
+   "text": "アイ・エム・ジェイ",
+   "source": "ja.wikipedia:321810"
+  },
+  {
+   "text": "アイ・クリエイト (渋谷区)",
+   "source": "ja.wikipedia:321810"
+  },
+  {
+   "text": "アイ・ティー・シーネットワーク → コネクシオ",
+   "source": "ja.wikipedia:321810"
+  },
+  {
+   "text": "アイ・ピー・エス (東京都)（東証プライム・4390）",
+   "source": "ja.wikipedia:321810"
+  },
+  {
+   "text": "アイ・ピー・エス (大阪府)（東証スタンダード・4335）",
+   "source": "ja.wikipedia:321810"
+  },
+  {
+   "text": "アイ・ビー・シー（東証スタンダード・3920）",
+   "source": "ja.wikipedia:321810"
+  },
+  {
+   "text": "エー・アンド・アイ システム → ラック (情報システム)",
+   "source": "ja.wikipedia:321810"
+  },
+  {
+   "text": "エイ・アイ・エス",
+   "source": "ja.wikipedia:321810"
+  },
+  {
+   "text": "エス・アンド・アイ",
+   "source": "ja.wikipedia:321810"
+  },
+  {
+   "text": "システム・テクノロジー・アイ → アイスタディ",
+   "source": "ja.wikipedia:321810"
+  },
+  {
+   "text": "ディ・アイ・システム（東証スタンダード・4421）",
+   "source": "ja.wikipedia:321810"
+  },
+  {
+   "text": "富士通エフ・アイ・ピー",
+   "source": "ja.wikipedia:321810"
   }
  ],
  "headings": [

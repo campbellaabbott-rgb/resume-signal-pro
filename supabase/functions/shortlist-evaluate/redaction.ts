@@ -210,7 +210,7 @@ const labelOf = (l: string) => l.match(/^(?:(?:full\s+)?name\s*[:\-–：]|(?:�
 
 // A Japanese résumé writes the name's reading next to the 氏名 line: a
 // ふりがな / フリガナ / よみ line above or below it, or, in the printed
-// templates, a bare kana line directly above it (S14X-105).
+// templates, a bare hiragana line directly above it (S14X-105).
 const READING_WORD = "(?:ふり[ \\t\\u3000]*がな|フリ[ \\t\\u3000]*ガナ|よみがな|ヨミガナ|よみ|ヨミ|読み|カナ)";
 const READING_LABEL = new RegExp(`^${READING_WORD}(?:[ \\t\\u3000]*[:：][ \\t\\u3000]*|[ \\t\\u3000]+)(.+)$`, "u");
 const READING_WORD_ALONE = new RegExp(`^${READING_WORD}[ \\t\\u3000]*[:：]?$`, "u");
@@ -235,6 +235,7 @@ const labelledReading = (line: string) => {
 // long-vowel bar, the small vowels and ヴ ("プロフィール", "サマリー", "ファイル").
 const LOANWORD_KANA = /[ーァィゥェォヮヴヵヶぁぃぅぇぉゎ]/u;
 const HIRAGANA_READING = /^[\p{Script=Hiragana} ]+$/u;
+const KATAKANA_READING = /^[\p{Script=Katakana}ー・]+$/u;
 
 /** A reading's shape fits the name part it reads: each character of it one to three kana, and one more. */
 const readingFits = (reading: string, namePart: string) => {
@@ -244,28 +245,32 @@ const readingFits = (reading: string, namePart: string) => {
 };
 
 /**
- * A bare kana line directly above a labelled name is its reading only when
- * its shape is a reading's (S14X-105): beside a name written in two or more
- * parts, as many parts, each fitting its own, and no loanword letter; beside
- * a name written in one ("山田花子"), hiragana in one or two parts that fit
- * the whole. A katakana heading ("プロフィール", "キャリアサマリー") is never
- * the reading of a name written in one.
+ * A bare kana line directly above a labelled name is its reading only when it
+ * is hiragana in a reading's shape (S14X-105): beside a name written in two
+ * or more parts, as many parts, each fitting its own, and no small vowel;
+ * beside a name written in one ("山田花子"), one or two parts that fit the
+ * whole. A katakana line there is a job title or a heading as often as it is
+ * a reading, in one word or in two ("システム エンジニア", "インフラ エンジニア",
+ * "プロフィール"), and its words are the résumé's own, so it is a reading only
+ * under its label (readingsBeside).
  */
 function bareReadingFits(reading: string, name: string): boolean {
-  if (!CJK_NAME.test(name)) return false;
+  if (!CJK_NAME.test(name) || !HIRAGANA_READING.test(reading)) return false;
   const parts = reading.split(" ");
   const nameParts = name.trim().split(/[ \t\u3000]+/);
   if (nameParts.length >= 2) {
     return parts.length === nameParts.length && !LOANWORD_KANA.test(reading) &&
       parts.every((p, k) => readingFits(p, nameParts[k]));
   }
-  return HIRAGANA_READING.test(reading) && parts.length <= 2 && readingFits(reading, nameParts[0]);
+  return parts.length <= 2 && readingFits(reading, nameParts[0]);
 }
 
 /**
  * The readings beside a labelled name at lines[i]: a labelled reading on the
- * line above or below, or a bare kana line directly above whose shape is the
- * name's reading (bareReadingFits).
+ * line above or below; a kana line directly above under the reading's label
+ * on a line of its own (a form read row by row: フリガナ, then the reading);
+ * or a bare kana line directly above whose shape is the name's reading
+ * (bareReadingFits).
  */
 function readingsBeside(lines: string[], i: number, name: string): string[] {
   const out: string[] = [];
@@ -275,7 +280,8 @@ function readingsBeside(lines: string[], i: number, name: string): string[] {
     const labelled = labelledReading(line);
     if (labelled) { out.push(labelled); continue; }
     const bare = j === i - 1 ? kanaReading(line) : null;
-    if (bare && bareReadingFits(bare, name)) out.push(bare);
+    if (!bare) continue;
+    if (READING_WORD_ALONE.test(lines[j - 1]?.trim() ?? "") || bareReadingFits(bare, name)) out.push(bare);
   }
   return out;
 }
@@ -518,25 +524,30 @@ const FUNCTION_WORDS = new Set("an as at be by do go he if in is it me my no of 
  * "マサチューセッツ"), never the name. A hiragana part is also a word the
  * language uses on its own ("なお、", "ただし、"), so it is masked only between
  * spaces or line ends; a katakana part may stand before or after punctuation
- * and hiragana ("サチとして"), never against kanji ("リン酸").
+ * and hiragana ("サチとして"), never against kanji ("リン酸") or a middle dot
+ * that joins it to another katakana word.
  */
 function partEdge(part: string): { B: string; E: string } {
-  if (/^[\p{Script=Katakana}ー・]+$/u.test(part)) {
-    const word = "[\\p{Script=Katakana}\\p{Script=Han}ー\\p{Script=Latin}\\p{N}\\p{M}]";
+  if (KATAKANA_READING.test(part)) {
+    // The middle dot (U+30FB) and the long-vowel bar belong to no one script,
+    // and sit inside a katakana word as its letters do ("ケイ・エス株式会社").
+    const word = "[\\p{Script=Katakana}\\p{Script=Han}ー・\\p{Script=Latin}\\p{N}\\p{M}]";
     return { B: `(?<!${word})`, E: `(?!${word})` };
   }
   return { B: "(?<![^\\s])", E: "(?![^\\s])" };
 }
 
 /**
- * A kana reading of the name ("やまだ はなこ"), as written or run together,
- * where no letter touches it, and each part of two letters or more where
- * partEdge lets it stand alone (S14X-105).
+ * A kana reading of the name ("やまだ はなこ"), as written, run together or
+ * joined by a middle dot ("タナカ・ケイ"), where no letter touches it (a
+ * katakana one where partEdge lets a katakana part stand), and each part of
+ * two letters or more where partEdge lets it stand alone (S14X-105).
  */
 function maskReading(text: string, reading: string): { text: string; count: number } {
   const parts = reading.split(" ");
-  const whole = parts.map(escapeRe).join("[ \\t\\u3000]*");
-  const forms: Array<[string, { B: string; E: string }]> = [[whole, { B: "(?<![\\p{L}\\p{M}])", E: "(?![\\p{L}\\p{M}])" }]];
+  const whole = parts.map(escapeRe).join("[ \\t\\u3000・]*");
+  const wholeEdge = KATAKANA_READING.test(parts.join("")) ? partEdge(parts.join("")) : { B: "(?<![\\p{L}\\p{M}])", E: "(?![\\p{L}\\p{M}])" };
+  const forms: Array<[string, { B: string; E: string }]> = [[whole, wholeEdge]];
   for (const p of parts) if (p.replace(/[ー・]/g, "").length >= 2) forms.push([escapeRe(p), partEdge(p)]);
   let count = 0;
   let out = text;
