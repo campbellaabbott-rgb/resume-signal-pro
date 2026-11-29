@@ -121,7 +121,7 @@ beforeAll(async () => {
   await db.exec(MIG("20261008131000_a_refunded_payment_takes_back_what_it_bought.sql"));
   // payment_revoke as it now stands: a refund takes back only what that
   // payment bought (S9-026, S9-027; a-refund-takes-back-only-what-that-payment-bought).
-  await db.exec(MIG("20261121120000_a_refund_takes_back_only_what_that_payment_bought.sql"));
+  await db.exec(MIG("20261207120000_a_refund_takes_back_only_what_that_payment_bought.sql"));
   // The close a refund makes is a close like any other: the settlement runs too,
   // after the file that takes the signed-in role's writes off agent_passes.
   await db.exec(MIG("20261008131500_a_signed_in_account_reads_its_pass_and_never_writes_it.sql"));

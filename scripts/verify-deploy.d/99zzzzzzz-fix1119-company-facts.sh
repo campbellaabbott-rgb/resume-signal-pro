@@ -5,7 +5,7 @@
 # row's own updated_at, and the SEC card on an employer page prints that day,
 # or no date line when the row carries none, instead of one fixed July day
 # for every company. One migration (a_companys_figures_name_the_day_they_were_
-# read, placeholder stamp 20261121160000; the integrator sets the final one),
+# read, stamp 20261207160000, set by the ship branch fix/1129-ship),
 # matched here by its title. No function changes.
 #
 # Named 99zzzzzzz-* as the bug-round sections are: it sorts after every

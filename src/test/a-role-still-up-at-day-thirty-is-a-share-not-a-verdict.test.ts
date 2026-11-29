@@ -110,7 +110,7 @@ const WATCH_FLOOR_COMPANY_FILE = "20261002121417_a_board_is_judged_at_day_thirty
 // of the token list pass through the token cap, with its contract restated
 // and the cap's sentence appended. No catalogue drop, so `shape` stays put;
 // every day-30 property pinned here is carried verbatim.
-const LIVE_COMPANY_FILE = "20261121151000_a_company_curve_takes_no_more_boards_than_a_page_sends.sql";
+const LIVE_COMPANY_FILE = "20261207151000_a_company_curve_takes_no_more_boards_than_a_page_sends.sql";
 // TWO NOUNS, BECAUSE A RE-ISSUE CAN MOVE ONE WITHOUT THE OTHER. On 2026-09-27
 // the category curve was re-issued a third time with ONLY its own header
 // raised (its sixty seconds had become a blank section on two pages); the

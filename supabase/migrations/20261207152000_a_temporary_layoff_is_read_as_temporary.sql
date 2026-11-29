@@ -169,7 +169,7 @@ COMMENT ON FUNCTION public.get_employer_layoff_filings(text[]) IS
   'notice, the parser''s is_workforce_event for an 8-K (NULL/FALSE = an exit-cost filing that '
   'describes no workforce event we could read). lf_is_temporary: the notice''s own permanent or '
   'temporary wording as stored (TRUE temporary, FALSE permanent, NULL when it says neither and for '
-  'every 8-K), so a temporary closure is never printed as a site closure (20261121152000).';
+  'every 8-K), so a temporary closure is never printed as a site closure (20261207152000).';
 
 REVOKE ALL ON FUNCTION public.get_employer_layoff_filings(text[]) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_employer_layoff_filings(text[]) TO anon, authenticated, service_role;
@@ -264,7 +264,7 @@ COMMENT ON FUNCTION public.get_employer_layoff_filings_all(text) IS
   'the predicates get_employer_layoff_filings uses (alias or exact_multitoken match, status active, a '
   'source_url, the display window, not after our read, the WARN worker bar, never an 8-K/A). '
   'la_total_n is the count before the limit. Lander only; zero rows prints nothing. la_site, '
-  'la_workforce and la_is_temporary as lf_site, lf_workforce and lf_is_temporary (20261121152000).';
+  'la_workforce and la_is_temporary as lf_site, lf_workforce and lf_is_temporary (20261207152000).';
 
 REVOKE ALL ON FUNCTION public.get_employer_layoff_filings_all(text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_employer_layoff_filings_all(text) TO anon, authenticated, service_role;

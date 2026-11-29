@@ -12,7 +12,7 @@
  * written_by 'service', save 2,000 more, and repeat: storage without limit
  * for one account.
  *
- * WHAT HOLDS NOW (20261121141000): a BEFORE UPDATE OF written_by trigger
+ * WHAT HOLDS NOW (20261207141000): a BEFORE UPDATE OF written_by trigger
  * keeps the old value unless the caller is the service role.
  *
  * WHAT THIS FILE HOLDS, in a real Postgres (pglite) started from Supabase's

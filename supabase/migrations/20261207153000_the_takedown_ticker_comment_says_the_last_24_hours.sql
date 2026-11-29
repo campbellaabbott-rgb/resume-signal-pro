@@ -29,7 +29,7 @@ COMMENT ON FUNCTION public.get_takedowns_today() IS
   'midnight UTC, so the figure means the same thing to a reader in any '
   'timezone (20261008111000: at 17:18 PT the since-midnight count read 63 '
   'beside a board logging tens of thousands of admissible takedowns a day; '
-  'description restated by 20261121153000). An events-per-day RATE, dated '
+  'description restated by 20261207153000). An events-per-day RATE, dated '
   'entirely by closed_at. SECURITY DEFINER because '
   'job_board_closures is service_role-only; as INVOKER it returns 0 with a '
   '200, which is indistinguishable from a quiet day (20260820174500). '

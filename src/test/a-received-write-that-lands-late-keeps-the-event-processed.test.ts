@@ -14,7 +14,7 @@
  *
  * NOW. The webhook waits for the received write before it does the work, and
  * the database keeps processed and the first payload whatever order two
- * writes arrive in (20261121121000, run here in pglite with its self-checks).
+ * writes arrive in (20261207121000, run here in pglite with its self-checks).
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -27,7 +27,7 @@ vi.setConfig({ testTimeout: 60_000, hookTimeout: 240_000 });
 
 const MIG = (f: string) => readFileSync(resolve(__dirname, "../../supabase/migrations", f), "utf8");
 
-describe("the database keeps a finished event finished (20261121121000)", () => {
+describe("the database keeps a finished event finished (20261207121000)", () => {
   let db: PGlite;
   beforeAll(async () => {
     db = await agentDb({
@@ -40,7 +40,7 @@ describe("the database keeps a finished event finished (20261121121000)", () => 
         ALTER TABLE public.webhook_events ENABLE ROW LEVEL SECURITY;
         CREATE POLICY "Service role only" ON public.webhook_events FOR ALL USING (false) WITH CHECK (false);`,
     });
-    await db.exec(MIG("20261121121000_a_received_write_that_lands_late_cannot_unprocess_a_webhook_event.sql"));
+    await db.exec(MIG("20261207121000_a_received_write_that_lands_late_cannot_unprocess_a_webhook_event.sql"));
   }, 240_000);
   afterAll(async () => { await db?.close(); });
 

@@ -16,7 +16,7 @@
  *           $45 plan's.
  *
  * Held on the shipped stripe-webhook, Stripe faked, calling the real
- * payment_revoke of 20261121120000 in pglite (its own self-checks run here
+ * payment_revoke of 20261207120000 in pglite (its own self-checks run here
  * too), and on the function's catalogue.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -98,7 +98,7 @@ beforeAll(async () => {
   db = await agentDb({ seed: STAND_INS });
   await db.exec(MIG("20261008130000_a_plan_is_read_by_the_account_that_bought_it_by_one_rule.sql"));
   await db.exec(MIG("20261008131000_a_refunded_payment_takes_back_what_it_bought.sql"));
-  await db.exec(MIG("20261121120000_a_refund_takes_back_only_what_that_payment_bought.sql"));
+  await db.exec(MIG("20261207120000_a_refund_takes_back_only_what_that_payment_bought.sql"));
   const client = new PgSupabase(db);
   const g = globalThis as Record<string, unknown>;
   g.Deno = { env: { get: (k: string) => ENV[k] }, serve: (h: unknown) => { g.__edgeHandler = h; } };

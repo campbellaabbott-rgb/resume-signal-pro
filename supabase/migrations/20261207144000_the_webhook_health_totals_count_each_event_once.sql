@@ -96,7 +96,7 @@ COMMENT ON FUNCTION public.get_webhook_health(integer) IS
   'Stripe webhook events in the last p_hours_back hours: each event counted once (received, processed without '
   'an error, failed), the success rate, the average processing time, the count per event type, and the five newest '
   'failures, newest first. Read by admin-ops for /health-check and by check-alerts. service_role only. '
-  '20251223224123, 20261121144000 (S10-128).';
+  '20251223224123, 20261207144000 (S10-128).';
 
 REVOKE ALL ON FUNCTION public.get_webhook_health(integer) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_webhook_health(integer) TO service_role;

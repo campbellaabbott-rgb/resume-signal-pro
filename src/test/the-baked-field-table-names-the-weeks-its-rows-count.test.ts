@@ -3,7 +3,7 @@
  * THE BAKED FIELD TABLE NAMES THE WEEKS ITS ROWS COUNT (DS-1.29, owner
  * decision 8 of 2026-11-21: "label the table with that date").
  *
- * 20261121150000 moved both of get_trending_categories' windows back to a
+ * 20261207150000 moved both of get_trending_categories' windows back to a
  * settled edge three days before the day began, and each row says where
  * (window_end). The browser page captions its field table with the two dated
  * weeks (fieldWeeks). The bake, the copy crawlers index and every visitor sees

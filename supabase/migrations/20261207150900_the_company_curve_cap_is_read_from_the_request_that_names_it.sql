@@ -56,7 +56,7 @@ $$;
 COMMENT ON FUNCTION public.fill_curve_tokens_within_cap(text[], text, text) IS
   'The token list get_company_fill_curve reads, passed through unchanged, or a 22023 refusal when a '
   'request running as anon or authenticated names get_company_fill_curve itself and asks for more than '
-  'sixty boards (S10-036, 20261121150900). p_role is the request''s role setting and p_query the '
+  'sixty boards (S10-036, 20261207150900). p_role is the request''s role setting and p_query the '
   'statement the client sent; the curve passes current_setting(''role'', true) and current_query(). '
   'The service role, the database''s own jobs, and a definer reader that hands the curve boards of its '
   'own choosing (get_actively_hiring_companies, up to 200) are not held to the cap. Called by the '

@@ -13,7 +13,7 @@
  * employers it lost answering no row. No lock held two loads apart and
  * nothing judged the size of what was swapped in.
  *
- * WHAT HOLDS NOW (20261121143000), in a real Postgres (pglite) started from
+ * WHAT HOLDS NOW (20261207143000), in a real Postgres (pglite) started from
  * Supabase's default grants, replaying the wage lane's migrations and
  * driving the chunk plan the deploy builds (planLcaChunks):
  *   - a newer run's swap leaves an older run's staged chunks, so the older

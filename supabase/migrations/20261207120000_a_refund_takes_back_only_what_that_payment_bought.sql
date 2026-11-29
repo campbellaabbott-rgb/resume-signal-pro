@@ -59,7 +59,7 @@ SET LOCAL statement_timeout = '2min';
 ALTER TABLE public.pro_grants ADD COLUMN IF NOT EXISTS funded_tier text;
 COMMENT ON COLUMN public.pro_grants.funded_tier IS
   'Which plan funded this grant when it was minted: pro or agent, from pro_entitlement_rows (Pro first). '
-  'A refund of one plan''s payment revokes only that plan''s grants; NULL (minted before 20261121120000, or '
+  'A refund of one plan''s payment revokes only that plan''s grants; NULL (minted before 20261207120000, or '
   'with no plan row readable) is treated as funded by either. Stamped by the pro_grants_funded_tier trigger.';
 
 CREATE OR REPLACE FUNCTION public.pro_grants_funded_tier()
@@ -92,7 +92,7 @@ REVOKE ALL ON FUNCTION public.pro_grants_funded_tier() FROM PUBLIC, anon, authen
 GRANT EXECUTE ON FUNCTION public.pro_grants_funded_tier() TO service_role;
 COMMENT ON FUNCTION public.pro_grants_funded_tier() IS
   'BEFORE INSERT on pro_grants: stamps funded_tier from the minting account''s active plan rows, Pro first. '
-  'A failed read leaves it NULL. 20261121120000.';
+  'A failed read leaves it NULL. 20261207120000.';
 
 DROP TRIGGER IF EXISTS pro_grants_funded_tier ON public.pro_grants;
 CREATE TRIGGER pro_grants_funded_tier
@@ -170,7 +170,7 @@ GRANT EXECUTE ON FUNCTION public.payment_revoke_credits(text, integer, text) TO 
 COMMENT ON FUNCTION public.payment_revoke_credits(text, integer, text) IS
   'Takes back the credits one refunded purchase (named by its session hash) left unspent: least(bought - used, '
   'p_credits, the pool beyond every other purchase''s unspent credits). No grant row, nothing taken. Internal to '
-  'payment_revoke. service_role only. 20261121120000.';
+  'payment_revoke. service_role only. 20261207120000.';
 
 -- ── 4. the revocation: that payment's period and that plan's grants ─────────
 CREATE FUNCTION public.payment_revoke(
@@ -353,7 +353,7 @@ COMMENT ON FUNCTION public.payment_revoke(text, text, text, text, text, text, uu
   'Agent Pass and its unsent applications, the credits that purchase''s own grant row proves unspent, and the Pro '
   'grants minted inside the refunded period by the plan that paid for it. The receipt''s credits_unproven says a '
   'purchase had no grant row to prove anything unspent, so nothing was taken. Called by stripe-webhook. '
-  'service_role only. 20261008131000, 20261121120000.';
+  'service_role only. 20261008131000, 20261207120000.';
 
 -- ── self-check: the catalogue ───────────────────────────────────────────────
 DO $$

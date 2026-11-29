@@ -68,7 +68,7 @@ $kept$;
 COMMENT ON FUNCTION public.user_applications_written_by_kept() IS
   'BEFORE UPDATE OF written_by on user_applications: a caller that is not the service role keeps the row''s '
   'written_by, so a member cannot mark their own rows as the agent mirror''s and lift the 2,000-row cap. '
-  'Trigger only. 20261121141000 (S8-103).';
+  'Trigger only. 20261207141000 (S8-103).';
 
 REVOKE ALL ON FUNCTION public.user_applications_written_by_kept() FROM PUBLIC, anon, authenticated;
 

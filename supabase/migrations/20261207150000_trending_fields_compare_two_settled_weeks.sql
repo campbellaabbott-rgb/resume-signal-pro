@@ -140,7 +140,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public SET statement_time
 $$;
 COMMENT ON FUNCTION public.get_trending_categories(int) IS
   'Fields by new postings dated in the seven days before window_end, with the '
-  'seven days before those as a comparison (20261121150000). window_end is the '
+  'seven days before those as a comparison (20261207150000). window_end is the '
   'start of today (UTC) less three days, the first_seen allowance, and is the '
   'same on every row: a posting first seen today or later carries a date after '
   'it, so neither window can still be filling in when it is read, and the '

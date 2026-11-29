@@ -12,7 +12,7 @@
  * Read from the migrations in apply order, the last description says the
  * last 24 hours (on main it says since midnight). On pglite, with the ticker
  * main serves (20261113102000) and main's description (20261008140000):
- * 20261121153000 leaves a description that says the last 24 hours and keeps
+ * 20261207153000 leaves a description that says the last 24 hours and keeps
  * the feed's opt-in and the absence-basis paragraph; the body it describes
  * counts a closure 23 hours old and not one 25 hours old; it runs twice; and
  * its last block refuses a body that no longer counts the rolling 24 hours
@@ -32,7 +32,7 @@ const file = (prefix: string) => {
 };
 const TICKER = definitionOf(migFile(file("20261113102000_")), "get_takedowns_today");
 const MAIN_COMMENT = file("20261008140000_");
-const FIX = file("20261121153000_");
+const FIX = file("20261207153000_");
 
 const SCHEMA = `
   SET TIME ZONE 'UTC';
@@ -77,7 +77,7 @@ describe("the last description the migrations leave on the ticker", () => {
   });
 });
 
-describe("20261121153000 on the ticker main serves", () => {
+describe("20261207153000 on the ticker main serves", () => {
   it("starts from main's description, which says since midnight (the positive control)", async () => {
     const d = await boot();
     try {

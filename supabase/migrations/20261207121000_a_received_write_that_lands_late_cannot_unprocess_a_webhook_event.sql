@@ -65,7 +65,7 @@ GRANT EXECUTE ON FUNCTION public.log_webhook_event(text, text, jsonb, boolean, t
 COMMENT ON FUNCTION public.log_webhook_event(text, text, jsonb, boolean, text, integer) IS
   'Records one Stripe event by its id: a received write (processed false, with the payload) and a completion write '
   '(processed true, with the error and the time). Whatever order they land in, a processed event stays processed and '
-  'the first payload is kept. Called by stripe-webhook. service_role only. 20251223224123, 20261121121000.';
+  'the first payload is kept. Called by stripe-webhook. service_role only. 20251223224123, 20261207121000.';
 
 -- ── self-check: the catalogue ───────────────────────────────────────────────
 DO $$

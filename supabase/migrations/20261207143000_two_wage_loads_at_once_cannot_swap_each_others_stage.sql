@@ -183,7 +183,7 @@ COMMENT ON FUNCTION public.oflc_lca_wages_load(jsonb, timestamptz, boolean) IS
   'A completing call whose stage is empty, or holds under half the cells served for the same fiscal year, is '
   'refused and the served period stays whole. The run stamp is required. lo_upserted counts rows staged by this '
   'call; lo_total and lo_tokens describe the live table after it. service_role only. 20260925150412, '
-  '20260926143012, 20261121143000 (S10-124).';
+  '20260926143012, 20261207143000 (S10-124).';
 
 REVOKE ALL ON FUNCTION public.oflc_lca_wages_load(jsonb, timestamptz, boolean) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.oflc_lca_wages_load(jsonb, timestamptz, boolean) TO service_role;

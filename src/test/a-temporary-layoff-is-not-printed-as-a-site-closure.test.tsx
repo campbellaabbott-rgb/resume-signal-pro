@@ -9,7 +9,7 @@
  *
  * On pglite, from Supabase's default grants: the layoff lane's migrations,
  * the readers as production serves them (20261009160000, 20261009160100,
- * 20261113110000) and the census, then this lane's 20261121152000.
+ * 20261113110000) and the census, then this lane's 20261207152000.
  *
  *   main's readers answer no temporary flag, so a temporary closure notice
  *   prints " (site closure)" (the positive control);
@@ -50,7 +50,7 @@ const CHAIN = [
   file("20261113110000_"),
 ];
 const CENSUS = definitionOf(migFile(file("20261113101000_")), "client_callable_census");
-const FIX = file("20261121152000_");
+const FIX = file("20261207152000_");
 
 const STAND_INS = `
   SET TIME ZONE 'UTC';

@@ -12,7 +12,7 @@
  * three days arrive, as they do on the live board.
  *
  *   main's definition (20261112191000), read at both hours: last7 moves;
- *   this lane's (20261121150000): the same last7, prior7 and window_end at
+ *   this lane's (20261207150000): the same last7, prior7 and window_end at
  *   02:05Z, at 15:30Z and at 23:59Z, both windows ending at 2026-11-16 00:00Z,
  *   and the table moves only when the UTC day turns. The file itself applies
  *   on pglite (its self-check runs the body over its own copies of the tables),
@@ -50,7 +50,7 @@ const file = (prefix: string) => {
   return f;
 };
 const MAIN = file("20261112191000_");
-const FIX = file("20261121150000_");
+const FIX = file("20261207150000_");
 
 const SCHEMA = `
   SET TIME ZONE 'UTC';

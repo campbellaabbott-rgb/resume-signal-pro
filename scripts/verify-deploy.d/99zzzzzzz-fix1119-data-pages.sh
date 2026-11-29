@@ -4,8 +4,8 @@
 # finished weeks ending three days back (owner decision 8), the company curve
 # refuses more boards a call than a page sends, both layoff readers return the
 # notice's temporary flag, and the takedown ticker's description says the
-# last 24 hours. Five migrations (20261121150000, 150900, 151000, 152000,
-# 153000; the integrator sets the final stamps). No function changes.
+# last 24 hours. Five migrations (20261207150000, 150900, 151000, 152000,
+# 153000, the final stamps set by the ship branch fix/1129-ship). No function changes.
 #
 # THE STAGES, read from production and the repo, never assumed: a migration
 # has applied once a drizzle stub in drizzle/migrations names its file or

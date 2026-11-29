@@ -7,8 +7,8 @@
  * the closure ledger that a stranger holding the publishable key could start
  * for thousands of boards at once. The pages ask for 12, then 24 at a time,
  * and at most 60 (Explore). On pglite, main's live definition
- * (20261112192000) first, then this lane's two files (20261121150900, the
- * cap; 20261121151000, the curve re-issued through it):
+ * (20261112192000) first, then this lane's two files (20261207150900, the
+ * cap; 20261207151000, the curve re-issued through it):
  *
  *   main answers anon's call for 61 boards with 61 rows (the defect);
  *   now anon's and a signed-in reader's 61 are refused with 22023 before any
@@ -32,8 +32,8 @@ const file = (prefix: string) => {
   return f;
 };
 const MAIN = file("20261112192000_");
-const CAP = file("20261121150900_");
-const FIX = file("20261121151000_");
+const CAP = file("20261207150900_");
+const FIX = file("20261207151000_");
 
 const SCHEMA = `
   SET TIME ZONE 'UTC';
@@ -184,7 +184,7 @@ describe("the curve now", () => {
     await db.exec(migFile(CAP));
     await db.exec(migFile(FIX));
     const d = (await db.query<{ d: string }>(`SELECT obj_description('public.get_company_fill_curve(text[])'::regprocedure, 'pg_proc') AS d`)).rows[0].d;
-    expect(d.split("TOKEN CAP (20261121151000)")).toHaveLength(2);
+    expect(d.split("TOKEN CAP (20261207151000)")).toHaveLength(2);
     await expect(asRole("anon", boards(61))).rejects.toMatchObject({ code: "22023" });
   });
 });

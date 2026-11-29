@@ -11,7 +11,7 @@
 --
 -- The curve's two reads of p_tokens (the token list and the multi-site
 -- helper's argument) now pass through public.fill_curve_tokens_within_cap
--- (20261121150900) with the request's role setting and the statement the
+-- (20261207150900) with the request's role setting and the statement the
 -- client sent: a request as anon or authenticated that names the curve and
 -- asks for more than sixty boards is refused with 22023 (a 400) before any
 -- board is read; the service role (agent-mcp, agent-runner), the database's
@@ -30,7 +30,7 @@
 -- unchanged (client-callable, allowlisted), so the census is not re-issued.
 --
 -- The last block reads the end state back and raises if any part did not
--- land. Must apply after 20261121150900. Safe to run twice.
+-- land. Must apply after 20261207150900. Safe to run twice.
 
 -- 0. the tables the curve reads, repeated exactly as 20261112192000 repeats
 -- them, so this file loads alone onto the schemas the guards build (a
@@ -1449,7 +1449,7 @@ COMMENT ON FUNCTION public.get_company_fill_curve(text[]) IS
   'closure of a role whose kept rows hold more than one closure, a '
   'superseded closure or a live row is a re-list event, never a fill, '
   'in the chain and in the event totals alike.'
-  ' TOKEN CAP (20261121151000): a request as anon or authenticated that names this '
+  ' TOKEN CAP (20261207151000): a request as anon or authenticated that names this '
   'function and asks for more than sixty boards is refused with 22023 before any '
   'board is read (public.fill_curve_tokens_within_cap); the pages ask for 12, then '
   '24 at a time, and at most 60. The service role, the database''s own jobs and '
@@ -1486,10 +1486,10 @@ BEGIN
     RAISE EXCEPTION 'get_company_fill_curve: a read of p_tokens does not pass through the token cap';
   END IF;
   IF to_regprocedure('public.fill_curve_tokens_within_cap(text[],text,text)') IS NULL THEN
-    RAISE EXCEPTION 'get_company_fill_curve: the token cap it calls is missing (apply 20261121150900 first)';
+    RAISE EXCEPTION 'get_company_fill_curve: the token cap it calls is missing (apply 20261207150900 first)';
   END IF;
   IF position('A ROLE THAT CAME BACK IS NO FILL (20261112192000)' IN COALESCE(obj_description(f, 'pg_proc'), '')) = 0
-     OR position('TOKEN CAP (20261121151000)' IN COALESCE(obj_description(f, 'pg_proc'), '')) = 0 THEN
+     OR position('TOKEN CAP (20261207151000)' IN COALESCE(obj_description(f, 'pg_proc'), '')) = 0 THEN
     RAISE EXCEPTION 'get_company_fill_curve: the contract does not state every rule it runs';
   END IF;
   IF NOT has_function_privilege('anon', f, 'EXECUTE') OR NOT has_function_privilege('authenticated', f, 'EXECUTE') THEN
@@ -1498,7 +1498,7 @@ BEGIN
   IF EXISTS (SELECT 1 FROM pg_proc p, aclexplode(p.proacl) a WHERE p.oid = f AND a.grantee = 0) THEN
     RAISE EXCEPTION 'get_company_fill_curve is granted to PUBLIC';
   END IF;
-  IF (SELECT count(*) FROM public.get_company_fill_curve(ARRAY['20261121151000-a', '20261121151000-b'])) <> 2 THEN
+  IF (SELECT count(*) FROM public.get_company_fill_curve(ARRAY['20261207151000-a', '20261207151000-b'])) <> 2 THEN
     RAISE EXCEPTION 'get_company_fill_curve: a batch of boards with no data must answer one row per board';
   END IF;
 END $verify$;

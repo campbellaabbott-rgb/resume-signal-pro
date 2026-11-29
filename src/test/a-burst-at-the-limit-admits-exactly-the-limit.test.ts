@@ -11,7 +11,7 @@
  * a purchase's generator calls, the parsers, the board's allowances) was a
  * rate, not a cap.
  *
- * WHAT HOLDS NOW (20261121142000): the count is taken and answered by one
+ * WHAT HOLDS NOW (20261207142000): the count is taken and answered by one
  * INSERT ... ON CONFLICT DO UPDATE ... RETURNING. Postgres locks the
  * conflicting row before it evaluates the update's condition, so a second
  * caller on the key waits for the first and judges the count the first

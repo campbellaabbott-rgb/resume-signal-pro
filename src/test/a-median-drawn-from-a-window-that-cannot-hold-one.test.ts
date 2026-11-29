@@ -582,7 +582,7 @@ describe("a median drawn from a window that cannot hold one — the seven-day fl
     // through a cap on how many boards a page may ask for at once. The
     // seven-day-floor property is untouched; the pin follows the definition
     // that runs.
-    const COMPANY_CURVE = "20261121151000_a_company_curve_takes_no_more_boards_than_a_page_sends.sql";
+    const COMPANY_CURVE = "20261207151000_a_company_curve_takes_no_more_boards_than_a_page_sends.sql";
     const CATEGORY_CURVE = "20261112192500_a_role_that_came_back_is_no_fill_in_the_field_pool.sql";
     expect(LIVE.get("get_company_fill_curve")?.file).toBe(COMPANY_CURVE);
     expect(LIVE.get("get_category_fill_curve")?.file).toBe(CATEGORY_CURVE);

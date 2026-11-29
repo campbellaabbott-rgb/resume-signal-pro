@@ -100,7 +100,7 @@ COMMENT ON FUNCTION public.check_rate_limit(text, text, integer, integer) IS
   'One call against a per-key allowance of p_max_requests in p_window_minutes: counted and answered by a single '
   'INSERT ... ON CONFLICT DO UPDATE on the locked rate_limits row, so a burst at the limit admits exactly the limit. '
   'A refused call is not counted. Sweeps rows older than 1,440 minutes on one call in a hundred. service_role only. '
-  '20261009110000, 20261121142000 (S10-081).';
+  '20261009110000, 20261207142000 (S10-081).';
 
 REVOKE ALL ON FUNCTION public.check_rate_limit(text, text, integer, integer) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.check_rate_limit(text, text, integer, integer) TO service_role;

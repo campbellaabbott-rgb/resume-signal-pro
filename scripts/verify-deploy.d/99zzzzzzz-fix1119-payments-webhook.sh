@@ -8,10 +8,10 @@
 # lane's stamp line, so a paste without them reads as partial below), and
 # two migrations that apply BEFORE the webhook (the integrator assigns their
 # final stamps):
-#   20261121120000 a refund takes back only what that payment bought
+#   20261207120000 a refund takes back only what that payment bought
 #                  (S9-026, S9-027): payment_revoke takes the invoice's
 #                  period, payment_revoke_credits the purchase's hash;
-#   20261121121000 a received write that lands late cannot unprocess a
+#   20261207121000 a received write that lands late cannot unprocess a
 #                  webhook event (S11-080): log_webhook_event's conflict arm.
 #
 # THE STAGES, read from production and the repo, never assumed:
@@ -133,8 +133,8 @@ const A = [
 ];
 const m1BySignature = refused(a(1)) || refused(a(2));
 for (const [tag, fn, line, mig] of A) {
-  if (refused(line)) say("PASS", tag + " " + fn + " refuses the publishable key (42501)" + (mig ? ": its 20261121120000 signature is present" : ""));
-  else if (absent(line) && mig) say(webhookLive ? "FAIL" : "INFO", tag + " " + fn + " has no 20261121120000 signature (PGRST202)" + (webhookLive ? " while stripe-webhook serves the lane: the function went out before its migration" : ": the migration has not applied"));
+  if (refused(line)) say("PASS", tag + " " + fn + " refuses the publishable key (42501)" + (mig ? ": its 20261207120000 signature is present" : ""));
+  else if (absent(line) && mig) say(webhookLive ? "FAIL" : "INFO", tag + " " + fn + " has no 20261207120000 signature (PGRST202)" + (webhookLive ? " while stripe-webhook serves the lane: the function went out before its migration" : ": the migration has not applied"));
   else if (/25006/.test(line)) say("FAIL", tag + " " + fn + " is callable by the publishable key: only the read-only GET stopped it (" + line.slice(0, 160) + ")");
   else say("FAIL", tag + " " + fn + " was not refused with 401 or 42501: " + line.slice(0, 200));
 }
