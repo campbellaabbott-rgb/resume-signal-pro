@@ -22,7 +22,10 @@
 //                                      nothing, and the same answer. An
 //                                      address gets three an hour, whoever
 //                                      asks, and an affiliate asks five a day.
-//   email-confirm { token }            changes the address and proves it.
+//   email-confirm { token, sessionToken? }
+//                                      changes the address and proves it,
+//                                      tells the old address, and ends every
+//                                      other session (below).
 //   sign-out-everywhere { sessionToken }
 //   export { sessionToken }            what the program holds about them.
 //   erase { sessionToken, confirm: "ERASE" }
@@ -30,12 +33,21 @@
 // The SQL does the work (20261112120000, 20261112121000): every helper is
 // service_role only and stores links and sessions as sha256. Mail goes
 // through _shared/send-mail.ts, which logs each try.
+//
+// A CHANGED ADDRESS WAS SILENT (AUTH-RLS-01, the bug sweep of 2026-11-18). A
+// stolen session could move the account to an address the thief reads,
+// confirm it there, and the owner heard nothing while every other device
+// stayed signed in. Now a confirmed change mails the address it replaced
+// (the new one masked, "reply to undo") and ends the account's other
+// sessions. The browser that confirms keeps its own when it sends it.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { networkBucket } from "../_shared/network-bucket.ts";
 import { sendMail } from "../_shared/send-mail.ts";
 import { CUSTOMER_REPLY_TO } from "../_shared/customer-mail.ts";
 
-const FN_BUILD = "affiliate-account.2026-11-12.2";
+// 2026-11-21.1 (bug reconcile of 2026-11-19, lane identity, AUTH-RLS-01): a
+// confirmed address change mails the old address and ends every other session.
+const FN_BUILD = "affiliate-account.2026-11-21.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -106,6 +118,58 @@ async function owner(admin: Admin, token: unknown): Promise<string | null> {
   return typeof data === "string" && data ? data : null;
 }
 
+/** "new-address@example.com" -> "n***@example.com": enough for the owner to know it, not to read it whole. */
+function maskAddress(email: string): string {
+  const at = email.lastIndexOf("@");
+  if (at < 1) return "***";
+  return `${email.slice(0, 1)}***@${email.slice(at + 1)}`;
+}
+
+/** The notice to the address a confirmed change replaced. */
+function changedMail(newEmail: string): { subject: string; html: string; text: string } {
+  const masked = maskAddress(newEmail);
+  const line = `The address of the Resume Booster affiliate account that used this address was changed to ${masked}. Every device signed in to the account was signed out.`;
+  const undo = "If this was not you, reply to this mail and we will undo the change.";
+  return {
+    subject: "Your affiliate address was changed",
+    text: `${line}\n\n${undo}\n`,
+    html: `<div style="font-family:Helvetica,Arial,sans-serif;font-size:14px;color:#111">
+      <p>${escapeHtml(line)}</p>
+      <p>${escapeHtml(undo)}</p>
+    </div>`,
+  };
+}
+
+/**
+ * After a confirmed address change: end every session of the account but the
+ * one the confirming browser sent (when it is this account's), then tell the
+ * old address. Both are best effort: the change has already been made, and a
+ * failure is logged rather than answered as one.
+ */
+async function afterAddressChange(admin: Admin, previous: string, current: string, token: string, keep: unknown): Promise<void> {
+  try {
+    const { data: row, error } = await admin.from("affiliates").select("id").eq("email", current).maybeSingle();
+    const affiliateId = !error && row && typeof row.id === "string" ? row.id : null;
+    if (!affiliateId) {
+      console.error(`[AFFILIATE-ACCOUNT] address changed but the account was not found to end its sessions: ${error?.message ?? "no row"}`);
+    } else {
+      const kept = await owner(admin, keep).catch(() => null) === affiliateId ? String(keep) : null;
+      const ended = kept
+        ? await admin.from("affiliate_sessions").delete().eq("affiliate_id", affiliateId).neq("token_hash", await sha256Hex(kept))
+        : await admin.rpc("affiliate_sign_out_everywhere", { p_affiliate_id: affiliateId });
+      if (ended?.error) console.error(`[AFFILIATE-ACCOUNT] address changed but the other sessions were not ended: ${ended.error.message}`);
+    }
+  } catch (e) {
+    console.error("[AFFILIATE-ACCOUNT] address changed but the other sessions were not ended:", e);
+  }
+  const m = changedMail(current);
+  const sent = await sendMail({
+    cls: "transactional", kind: "affiliate-email-changed", to: previous, from: FROM, subject: m.subject, html: m.html, text: m.text,
+    replyTo: CUSTOMER_REPLY_TO, idempotencyKey: `affiliate-email-changed:${(await sha256Hex(token)).slice(0, 32)}`,
+  }, { admin });
+  if (!sent.ok) console.error(`[AFFILIATE-ACCOUNT] the old address was not told of the change (${sent.status}): ${sent.error ?? "refused"}`);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
@@ -155,6 +219,9 @@ Deno.serve(async (req) => {
       if (!data || data.ok !== true) {
         const why = data?.error === "taken" ? "taken" : data?.error === "weak-password" ? "weak_password" : "expired";
         return json({ status: why }, 400);
+      }
+      if (action === "email-confirm" && typeof data.previous === "string" && typeof data.email === "string" && data.previous && data.email && data.previous !== data.email) {
+        await afterAddressChange(admin, data.previous, data.email, token, body.sessionToken);
       }
       return json({ status: action === "reset" ? "reset" : action === "confirm" ? "confirmed" : "changed" });
     }
