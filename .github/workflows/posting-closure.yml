@@ -13,7 +13,11 @@
 # or comments on a `posting-closure` issue and fails the run: the remedy is to
 # set JOB_POSTING_MARKUP to false in src/config/seo-switches.ts and publish.
 # A run that cannot judge (exit 4) or cannot read the site (exit 2) does the
-# same, so a silent check is never mistaken for a clean one.
+# same, so a silent check is never mistaken for a clean one. Once the switch
+# is off and published, every live posting's ledger entry says markupWithheld
+# "switch": the check then answers exit 5 where the rule would fire ("markup
+# off; measuring for re-enable"), and the run passes with a notice instead of
+# raising the alarm for a remedy that is already live (2026-11-29).
 #
 # ONE RUN PER UTC DATE, THREE SLOTS A DAY. GitHub drops most scheduled runs
 # (board-health gets about 5 of its 48 slots), so the cron asks three times a
@@ -97,6 +101,7 @@ jobs:
             0) echo "failed=" >> "$GITHUB_OUTPUT";;
             3) echo "failed=fired" >> "$GITHUB_OUTPUT"; echo "note=the STOP rule fired: two consecutive daily checks over 5% closed at the employer. Set JOB_POSTING_MARKUP to false in src/config/seo-switches.ts and publish." >> "$GITHUB_OUTPUT";;
             4) echo "failed=unjudged" >> "$GITHUB_OUTPUT"; echo "note=the check could not judge today (more than 20% of employer answers unknown, or nothing to check)" >> "$GITHUB_OUTPUT";;
+            5) echo "failed=" >> "$GITHUB_OUTPUT"; echo "::notice title=Posting closure::markup off; measuring for re-enable. The STOP rule's condition still holds and its remedy is live (every live posting page carries markupWithheld switch). Turning JobPosting back on is the owner's decision.";;
             *) echo "failed=unreadable" >> "$GITHUB_OUTPUT"; echo "note=the check could not read the live sitemap or ledger (exit $CODE)" >> "$GITHUB_OUTPUT";;
           esac
 
