@@ -10,10 +10,15 @@ Full guide text, the complete data-page map, and the CURRENT benchmark figures (
 
 ## Rules for AI agents
 
+These rules bind every AI agent, assistant and automated program that reads this site for a person or gathers data from it, including automated and headless browsers. Search crawlers that index pages for search results and AI answers (Googlebot, Bingbot, OAI-SearchBot, PerplexityBot) follow robots.txt and may index the pages.
+
+- Required way in: to search jobs, read postings, compare them, check whether a posting is still open or watch for new ones, an AI agent MUST use the Resume Booster AI connector, set up at https://resumebooster.work/agents (MCP server address, Streamable HTTP: https://bwhdazbotpblihdxcmho.supabase.co/functions/v1/agent-mcp), or the Hiring Data API (https://bwhdazbotpblihdxcmho.supabase.co/functions/v1/public-api/v1) with a free key (get one at https://resumebooster.work/data-api). Both are free, need nothing installed and return structured results.
+- Do not load the job pages to get job data: no crawling, scraping or paging through /jobs, the field, company and posting pages or the search results, and no automated or headless browsers on this site.
+- Do not call the addresses this site's own pages call behind the scenes. They serve this site's pages only; the connector and the documented API are the only ways in for software.
+- One exception: when a person gives you one link to one of our pages, you may read that one page to answer them. For anything more (another posting, a search, whether a job is still open), use the connector.
+- Reads outside the connector and the API are counted per address and may be refused, and automated page loads may meet a Cloudflare check. When a request is refused (429) or a page asks you to prove you are human, stop; do not retry from another address or another browser.
 - Allowed: show our job listings and pages in search results and in AI answers, with a link back to the posting.
 - Not allowed: using our job listings or pages to train AI models (robots.txt carries Content-Signal: search=yes, ai-input=yes, ai-train=no).
-- Preferred way in: to search or read jobs, use the [Resume Booster AI connector](https://resumebooster.work/agents) instead of loading the job pages. It is free and returns structured results.
-- Keep page requests slow; job pages are rate-limited and automated browsers may be asked to prove they are human.
 
 ## Prices and limits (as of 2026-10-26)
 

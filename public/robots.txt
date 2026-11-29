@@ -38,8 +38,14 @@
 # the crawlers that exist only to collect training data (GPTBot, ClaudeBot,
 # anthropic-ai, CCBot, Applebot-Extended) may read nothing. The search and
 # answer agents (OAI-SearchBot, ChatGPT-User, PerplexityBot, Googlebot, Bingbot)
-# stay welcome. Agents that want to search the jobs should use the AI connector
-# described at /agents and in /llms.txt, not load the pages.
+# stay welcome.
+# AI AGENTS MUST USE THE CONNECTOR (owner's rule, 2026-11-28): an AI agent or
+# automated program that wants job data (a search, a posting, whether a job is
+# still open) MUST use the AI connector described at /agents or the API at
+# /data-api, never the pages: no crawling, scraping or automated or headless
+# browsers on the job pages, and no calls to the addresses the site's own pages
+# call. The one exception is a single page a person hands their AI. The full
+# rules are under "Rules for AI agents" in /llms.txt.
 
 User-agent: Googlebot
 Content-Signal: search=yes, ai-input=yes, ai-train=no
