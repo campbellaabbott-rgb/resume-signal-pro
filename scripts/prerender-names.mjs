@@ -132,6 +132,39 @@ const CAREERS_SITE_ADDRESS = /^[a-z0-9-]*(?:careers?|jobs)[a-z0-9-]*(?:\.[a-z0-9
 /** An email address is not a name ("info@bodymasters.de", a Recruitee board's company field). */
 const EMAIL_ADDRESS = /^[^\s@]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,24}$/i;
 
+/**
+ * A file's path where the employer's name belongs (S14X-060). An ADP board
+ * takes its company name from the logo its administrator uploaded, and an old
+ * browser sent that file's whole path, so on the live board of 2026-11-18 16
+ * boards with 270 roles (268 open) were named "C:UsersjozwikjDesktopLogosDentalDreams",
+ * "S:HRLycraTheLycraCo" or "U:My DocumentsInsider docslogo": the separators
+ * dropped, the extension cut, and words no image-word count reads (folder
+ * names). The board printed each as the employer.
+ *
+ * Three shapes, measured on 45,125 boards and names (the live board of
+ * 2026-11-18, the catalogue and live list of 2026-11-15 and today's
+ * catalogue), where they take the 26 boards named by a path (the 16 live ones
+ * and 10 more in the catalogue) and nothing else:
+ *   - a drive as Windows writes it: one capital letter and a colon with no
+ *     space after it, or any letter, a colon and a separator. A space after
+ *     the colon is a name ("X: The Moonshot Factory"), and so are two or more
+ *     letters before it ("Re:Build Manufacturing", "co:collective", "RE:GEN
+ *     Group") and a small letter and a colon run into a word ("e:fs TechHub
+ *     GmbH", "m:con", employers that write their names so);
+ *   - a network share's path, which opens with a backslash ("\FS
+ *     MAINusers$michelle.bassMy PicturesFirst Oklahoma Bank", three catalogue
+ *     boards). No name in the corpus opens with one; a forward slash stays a
+ *     name ("/dev/color");
+ *   - a home folder between separators, as a Mac or Windows path keeps it
+ *     ("/Users/<name>/Desktop/logo"). A slash between words is a name
+ *     ("GenScript/ProBio", "RE/SPEC Inc.", "M/I Homes", "Better Collective A/S").
+ * A real name in the first shape (a capital, a colon and a word, with no space)
+ * would be refused: none is in the corpus, and its board would take a name
+ * override like any other.
+ */
+const PATH_START = /^(?:[A-Z]:\S|[a-z]:[\\/]|\\)/;
+const HOME_FOLDER_PATH = /[\\/](?:users|desktop|documents|downloads|pictures)[\\/]/i;
+
 /** Colour words, as a logo caption lists its palette. */
 const COLOUR_WORDS = new Set([
   "black", "white", "red", "blue", "green", "gold", "silver", "grey", "gray", "navy", "coral", "burgundy",
@@ -243,6 +276,7 @@ export function unpublishableNameReason(name, { codeShaped = false } = {}) {
   if (!n) return "empty";
   if (codeShaped) return "tenant code";
   if (/\.(?:png|jpe?g|gif|svg|webp|bmp|tiff?|pdf|eps)\b/i.test(n)) return "file name";
+  if (PATH_START.test(n) || HOME_FOLDER_PATH.test(n)) return "file name";
   if (/\bcmyk\b|\bscreenshot at\b/i.test(n)) return "logo or image text";
   // An image file's print and screen sizes: a Pantone number ("CornerstoneBankLogo
   // PMS195"), a retina or pixel suffix ("PUREHomeRiver Logo@2x", "Hori
