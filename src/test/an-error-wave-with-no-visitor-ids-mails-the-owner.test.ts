@@ -147,7 +147,7 @@ describe("the shipped handler", () => {
     expect(await run()).toMatchObject({ mailed: true });
     expect(world.mails[0].text).not.toMatch(/https?:\/\/|www\.|\b[a-z0-9-]+\.(com|example|net|org|io|work)\b|mailto:|javascript:|@/i);
     const doors = world.knocks.map((k) => k.bucket);
-    expect(doors).toEqual([expect.stringMatching(/^code:#[0-9a-f]{16}$/), "all"]);
+    expect(doors).toEqual([expect.stringMatching(/^code:#[0-9a-f]{16}$/)]);
   });
 });
 

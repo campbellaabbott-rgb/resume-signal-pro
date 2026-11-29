@@ -162,10 +162,7 @@ describe("check-error-spikes", () => {
     refuse = new Set([OURS, ONBOARDING]);
     expect(await run()).toMatchObject({ mailed: false, mail_skipped: "send refused: HTTP 403" });
     expect(sends.map((s) => s.from)).toEqual([OURS, ONBOARDING]);
-    // Its error code's door (OPS-2, one door per code) and the alarm's ceiling.
-    expect(givenBack).toEqual([
-      { door: "check-error-spikes:owner", bucket: "code:UPLOAD_FAILED" },
-      { door: "check-error-spikes:owner", bucket: "all" },
-    ]);
+    // The one door it took: its error code's, in the visitor spikes' own door space (OPS-2).
+    expect(givenBack).toEqual([{ door: "check-error-spikes:owner", bucket: "visitor:UPLOAD_FAILED" }]);
   });
 });

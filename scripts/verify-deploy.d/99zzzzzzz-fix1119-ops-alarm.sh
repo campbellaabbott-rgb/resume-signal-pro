@@ -5,7 +5,8 @@
 # wave with no visitor id (10 rows of one error in 15 minutes, 3 for a crash,
 # a circuit breaker opening or a paid function, and more than three times its
 # own 24-hour average), and keeps one six-hour door per error code instead of
-# one for 'all', under a ceiling of four mails in six hours. One function
+# one for 'all', a wave's apart from a visitor spike's, with no cap across
+# codes. One function
 # (check-error-spikes 2026-11-21.1) and one migration (an error wave with no
 # visitor id still reaches the owner), which widens the cron gate of
 # 20261113121000 to match. No frontend change.

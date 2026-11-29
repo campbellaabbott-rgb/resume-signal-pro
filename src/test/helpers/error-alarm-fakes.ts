@@ -6,9 +6,10 @@
  * read (select, gte, order, limit), the baseline's exact counts (select with
  * count and head, eq, in, gte, lt), the spike reader over the same rows with
  * 20251223173908's arithmetic, and mail_door_take / mail_door_give with
- * 20261004100000's and 20261103165000's rules (a knock counts, a count past
- * p_max is refused, a give never goes below zero). Time does not pass inside
- * a test, so a door's six hours never end unless the test ends them.
+ * 20261004100000's and 20261103165000's rules (a door or bucket of 1 to 64
+ * characters, or the call raises; a knock counts, a count past p_max is
+ * refused, a give never goes below zero). Time does not pass inside a test, so
+ * a door's six hours never end unless the test ends them.
  */
 export type ErrorRow = {
   id: string;
@@ -41,6 +42,19 @@ export const errorRow = (o: { type?: string; code: string; fn?: string | null; v
 export const many = (n: number, o: Parameters<typeof errorRow>[0]): ErrorRow[] => Array.from({ length: n }, () => errorRow(o));
 
 type Filter = (r: ErrorRow) => boolean;
+
+/** mail_door_take's and mail_door_give's argument check: what they raise 22023 for. */
+const doorArgsBad = (a: Record<string, unknown>, take: boolean): boolean => {
+  const len = (v: unknown) => (typeof v === "string" ? v.length : 0);
+  if (len(a.p_door) < 1 || len(a.p_door) > 64 || len(a.p_bucket) < 1 || len(a.p_bucket) > 64) return true;
+  const w = Number(a.p_window_minutes);
+  if (!Number.isInteger(w) || w < 1 || w > 43200) return true;
+  if (take) {
+    const m = Number(a.p_max);
+    if (!Number.isInteger(m) || m < 1 || m > 100000) return true;
+  }
+  return false;
+};
 
 class Query implements PromiseLike<{ data: unknown; error: null; count?: number | null }> {
   private filters: Filter[] = [];
@@ -78,6 +92,8 @@ export class AlarmWorld {
   doors = new Map<string, number>();
   /** Every knock, in order. */
   knocks: Array<{ bucket: string; max: number; due: boolean }> = [];
+  /** Knocks and gives the database would have raised on, as their buckets. */
+  refusedArgs: string[] = [];
   given: string[] = [];
   /** main's way of giving its one door back: a delete of the bucket's row. */
   deleted: Array<Record<string, unknown>> = [];
@@ -99,6 +115,10 @@ export class AlarmWorld {
         if (fn === "alerts_cron_key_matches") return { data: true, error: null };
         if (fn === "detect_user_error_spikes") return { data: world.spikes(Number(a.p_spike_threshold), Number(a.p_recent_minutes), Number(a.p_baseline_hours)), error: null };
         if (fn === "get_error_diagnostics") return { data: [], error: null };
+        if ((fn === "mail_door_take" || fn === "mail_door_give") && doorArgsBad(a, fn === "mail_door_take")) {
+          world.refusedArgs.push(String(a.p_bucket));
+          return { data: null, error: { message: `${fn}: invalid arguments`, code: "22023" } };
+        }
         if (fn === "mail_door_take") {
           const key = `${a.p_door}|${a.p_bucket}`;
           const hits = (world.doors.get(key) ?? 0) + 1;

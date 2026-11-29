@@ -28,12 +28,15 @@
 //
 // ONE DOOR PER ERROR CODE (OPS-2). The six-hour cooldown had one door, 'all':
 // one noisy visitor's spike kept every other incident out of the owner's
-// inbox for six hours. Each incident now knocks at the door of its own error
-// code (a visitor spike at the doors of the codes its rows carry), so the same
-// error is mailed once in six hours and a different one is mailed when it
-// starts. Since anyone holding the publishable key can write error rows, the
-// whole alarm also keeps a ceiling of MAIL_CEILING mails in six hours. A mail
-// nobody accepted gives back every door it took.
+// inbox for six hours. Each incident now knocks at a door of its own error
+// code, and the two kinds never share one: a wave knocks in the wave doors, a
+// visitor spike in the spike doors (one for each code its rows carry), a paid
+// function's rows apart in both (doorFor). So one visitor's spike is mailed
+// once in six hours, a wave of that same error is still mailed when it
+// starts, and a different error is mailed when it starts. Nothing caps the
+// mails across codes (none was approved): a run sends at most one mail, and
+// the schedule runs it every 15 minutes. A mail nobody accepted gives back
+// every door it took.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { defang } from './defang.ts';
 import { keyMatches } from '../_shared/admin-key.ts';
@@ -41,17 +44,16 @@ import { keyMatches } from '../_shared/admin-key.ts';
 // Provable from outside without the key: every response, the preflight
 // included, carries this in x-fn-build.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, ops-alerts lane): the spike mail is sent from our own domain first and Resend's onboarding sender second, and one nobody accepted gives its six-hour door back.
-// 2026-11-21.1 (bug round of 2026-11-19, ops-alarm lane, OPS-M1 and OPS-2): an error wave with no visitor id mails the owner, and each error code has its own six-hour door.
+// 2026-11-21.1 (bug round of 2026-11-19, ops-alarm lane, OPS-M1 and OPS-2): an error wave with no visitor id mails the owner, and each error code has its own six-hour door, a wave's apart from a visitor spike's.
 const FN_BUILD = 'check-error-spikes.2026-11-21.1';
 
-/** At most one mail per error code per this many minutes, however often it runs. */
+/** At most one mail per door per this many minutes, however often it runs. */
 const MAIL_COOLDOWN_MINUTES = 360;
-/** The cooldown's doors: one bucket per error code, given back when no sender accepted the mail. */
+/** The cooldown's doors: one bucket per error code and kind, given back when no sender accepted the mail. */
 const MAIL_DOOR = 'check-error-spikes:owner';
-/** The whole alarm's bucket: at most MAIL_CEILING mails per cooldown, whatever codes they carry. */
-const CEILING_BUCKET = 'all';
-const MAIL_CEILING = 4;
-/** A visitor spike whose rows the window read did not reach knocks here. */
+/** mail_door_take refuses a bucket longer than this (20261004100000), so no door name is. */
+const BUCKET_MAX = 64;
+/** A visitor spike whose rows the window read did not reach knocks here, in the spike doors. */
 const UNREAD_SPIKE_BUCKET = 'visitor-spike';
 /**
  * WHO THE MAIL COMES FROM (NB-36). It went from alerts@resend.dev only, which
@@ -163,15 +165,24 @@ const isPaid = (row: ErrorRow): boolean => PAID_FUNCTIONS.has(text(row.function_
 const isCritical = (code: string, paid: boolean): boolean =>
   paid || code.startsWith('CRASH_') || code === 'CIRCUIT_BREAKER_OPEN';
 
+/** Which incident knocks: an error wave (any visitor) or one visitor's spike. */
+type IncidentKind = 'wave' | 'spike';
+const DOOR_PREFIX: Record<IncidentKind, { free: string; paid: string }> = {
+  wave: { free: 'code:', paid: 'paid:' },
+  spike: { free: 'visitor:', paid: 'visitor-paid:' },
+};
+
 /**
- * The door an error code knocks at. Our own codes are upper-case words and
- * name their bucket; any other text a browser wrote is hashed, so the
- * counter table never holds a stranger's words (its comment: "never an
- * address").
+ * The door an error code knocks at, in its incident kind's own door space:
+ * a spike never takes the door a wave of the same error needs, nor the
+ * reverse. Our own codes are upper-case words and name their bucket when it
+ * fits mail_door_take's length; any other text a browser wrote, or a name too
+ * long, is hashed, so the counter table never holds a stranger's words (its
+ * comment: "never an address") and the knock is never refused for its length.
  */
-async function doorFor(code: string, paid: boolean): Promise<string> {
-  const prefix = paid ? 'paid:' : 'code:';
-  if (/^[A-Z0-9_]{1,56}$/.test(code)) return prefix + code;
+async function doorFor(kind: IncidentKind, code: string, paid: boolean): Promise<string> {
+  const prefix = paid ? DOOR_PREFIX[kind].paid : DOOR_PREFIX[kind].free;
+  if (/^[A-Z0-9_]+$/.test(code) && prefix.length + code.length <= BUCKET_MAX) return prefix + code;
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code));
   const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
   return `${prefix}#${hex.slice(0, 16)}`;
@@ -304,19 +315,20 @@ Deno.serve(async (req) => {
         visitors: new Set(g.rows.map((r) => text(r.visitor_id)).filter(Boolean)).size,
         functions: [...new Set(g.rows.map((r) => text(r.function_name)).filter(Boolean))].slice(0, 5),
         sample_message: text(g.rows[0]?.error_message),
-        door: await doorFor(g.code, g.paid),
+        door: await doorFor('wave', g.code, g.paid),
       });
     }
     const activeWaves = waves.filter((w) => w.is_wave);
 
-    // Each incident and the doors it knocks at: a wave at its code's, a
-    // visitor spike at the codes its rows in the window carry.
+    // Each incident and the doors it knocks at: a wave at its code's wave
+    // door, a visitor spike at the spike doors of the codes its rows in the
+    // window carry. A spike mailed earlier never holds back a wave.
     const spikeDoors: string[][] = [];
     for (const s of activeSpikes) {
       const doors = new Set<string>();
       for (const e of siteErrors) {
         if (text(e.visitor_id) !== text(s.visitor_id)) continue;
-        doors.add(await doorFor(text(e.error_code), isPaid(e)));
+        doors.add(await doorFor('spike', text(e.error_code), isPaid(e)));
       }
       spikeDoors.push(doors.size > 0 ? [...doors] : [UNREAD_SPIKE_BUCKET]);
     }
@@ -340,8 +352,8 @@ Deno.serve(async (req) => {
     };
 
     // An INCIDENT is the alert. Errors alone are in the response and on
-    // /errors. One mail per error code per cooldown, so an incident that
-    // lasts an hour is one message, and a different one is not held behind it.
+    // /errors. One mail per door per cooldown, so an incident that lasts an
+    // hour is one message, and a different one is not held behind it.
     let mailed = false;
     const opened: string[] = [];
     let mailSkipped: string | null = activeSpikes.length === 0 && activeWaves.length === 0 ? 'no spike' : null;
@@ -357,15 +369,6 @@ Deno.serve(async (req) => {
       }
       if (opened.length === 0) {
         mailSkipped = doorUnread ? 'cooldown count unavailable' : 'cooldown: a spike mail went out in the last 6 hours';
-      } else {
-        const { data: underCeiling, error: ceilingErr } = await supabase.rpc('mail_door_take', {
-          p_door: MAIL_DOOR, p_bucket: CEILING_BUCKET, p_max: MAIL_CEILING, p_window_minutes: MAIL_COOLDOWN_MINUTES,
-        });
-        if (ceilingErr || underCeiling !== true) {
-          mailSkipped = ceilingErr ? 'cooldown count unavailable' : `ceiling: ${MAIL_CEILING} alarm mails went out in the last 6 hours`;
-          // Not sent, so not spent: the next run may still mail these codes.
-          await giveBack(opened.splice(0));
-        }
       }
     }
 
@@ -430,7 +433,7 @@ ${spikeDetails}
 ${diagnosticSummary || 'No errors in the last hour'}
 
 ---
-Resume Booster error monitoring (check-error-spikes): one mail per error code every 6 hours, and at most ${MAIL_CEILING} mails in 6 hours.
+Resume Booster error monitoring (check-error-spikes): one mail per error code every 6 hours for a wave, and one for a visitor's spike.
       `.trim();
 
       // Each sender in turn until one is accepted; the last refusal is the one said.
@@ -467,7 +470,7 @@ Resume Booster error monitoring (check-error-spikes): one mail per error code ev
       // Nobody got it: every door it took goes back, so the next run tries
       // again rather than keeping quiet for six hours about a mail that never
       // left.
-      if (!mailed) await giveBack([...opened, CEILING_BUCKET]);
+      if (!mailed) await giveBack(opened);
     }
 
     // Store detection results for historical tracking
