@@ -31,7 +31,6 @@ export function HowItWorks() {
     { icon: CheckCircle2, labelKey: "howItWorks.points.powerWords", color: "text-success" },
     { icon: AlertTriangle, labelKey: "howItWorks.points.weakPhrases", color: "text-warning" },
     { icon: Clock, labelKey: "howItWorks.points.timelineAnalysis", color: "text-primary" },
-    { icon: BarChart3, labelKey: "howItWorks.points.industryBenchmark", color: "text-success" },
     { icon: Zap, labelKey: "howItWorks.points.quickWins", color: "text-warning" },
     { icon: Sparkles, labelKey: "howItWorks.points.sampleRewrite", color: "text-primary" },
     { icon: Target, labelKey: "howItWorks.points.careerTrajectory", color: "text-success" },
@@ -47,7 +46,7 @@ export function HowItWorks() {
             {t("howItWorks.badge")}
           </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-3">
-            {t("howItWorks.title")}
+            {t("howItWorks.title", { checks: analysisPoints.length })}
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             {t("howItWorks.subtitle")}
@@ -87,7 +86,7 @@ export function HowItWorks() {
           </div>
         </div>
 
-        {/* 24-Point Grid */}
+        {/* The checks grid */}
         <div className="rounded-2xl bg-gradient-to-br from-card to-muted/30 border border-border p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="font-semibold">{t("howItWorks.whatWeAnalyze")}</h3>
