@@ -23,7 +23,8 @@
  *     never printed.
  * The sections sort where their names say: after every 99zzzzzzz-bugs-
  * section and before 99zzzzzzzz-board-103, with the fix1121 section still
- * last, in byte order, in en-US order and in bash's own glob order.
+ * last, in byte order, in en-US order and in bash's own glob order. No
+ * section names a build above the one this checkout stamps on that function.
  *
  * Where a section reads an all-old production as "not pasted yet" (INFO) by
  * design, the old answer is the mix that section exists to catch:
@@ -553,6 +554,29 @@ describe("the fix-1119 ship's verify sections", () => {
       }
       expect(sorted.at(-1), what).toBe("99zzzzzzzzzzz-fix1121-connector-errors.sh");
     }
+  });
+
+  // Section 49 and every fix1119 B line judge a function by the build it
+  // serves; a section that names a build above the one this checkout stamps
+  // can never pass after the deploy, and main stays frozen.
+  it("each section names no build of a function above the build this checkout stamps on it", () => {
+    const stamped = (fn: string) => {
+      try { return /\.(20\d\d-\d\d-\d\d)\.(\d+)$/.exec(shipped(fn)); } catch { return null; }
+    };
+    const above: string[] = [];
+    let named = 0;
+    for (const lane of LANES) {
+      const text = readFileSync(join(DIR, fileOf(lane)), "utf8");
+      for (const m of text.matchAll(/(?<![a-z0-9-])([a-z][a-z0-9-]*?)[:.](20\d\d-\d\d-\d\d)[:.](\d+)(?!\d)/g)) {
+        const [, fn, day, n] = m;
+        if (!existsSync(resolve(ROOT, `supabase/functions/${fn}/index.ts`))) continue;
+        named++;
+        const s = stamped(fn);
+        if (!s || s[1] < day || (s[1] === day && Number(s[2]) < Number(n))) above.push(`${fileOf(lane)}: ${m[0]} (this checkout stamps ${s ? fn + s[0] : "no build"})`);
+      }
+    }
+    expect(named).toBeGreaterThanOrEqual(10);
+    expect(above).toEqual([]);
   });
 
   it("each section's banner names its own file and lane", () => {

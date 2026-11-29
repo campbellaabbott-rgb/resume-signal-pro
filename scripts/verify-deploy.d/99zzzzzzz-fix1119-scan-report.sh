@@ -2,17 +2,18 @@
 # ── 99zzzzzzz-fix1119-scan-report. BUG RECONCILE OF 2026-11-19, LANE
 # SCAN-REPORT (branch fix/1119-scan-report). The ATS parse simulator the free
 # report and the paid ATS Defense report show reads section headings in the
-# report's languages and the scanners' phone rule (SCAN-03), the scanners'
-# phone rule reads a national number with no "+" and no leading 0 (SCAN-06),
-# and the local standards card cites no unpublished review (ORPH-06's card
-# half).
+# report's languages and the scanners' phone rule (SCAN-03), and the local
+# standards card cites no unpublished review (ORPH-06's card half). In the
+# fix/1129-ship merge the scanners' own rule is origin/main's, the one they
+# serve: SCAN-06 (a national number with no "+" and no leading 0) changes
+# both resume-structure.ts copies, whose functions' build stamps sit in lane
+# free-scan-engine's index.ts files, so it ships with that lane's two build
+# bumps and its own section, and this section asks nothing of either
+# scanner.
 #
 # THE CLAIMS, one line each:
 #   B   generate-ats-defense (it bundles the simulator) serves 2026-11-21.1 or
-#       later, and free-keyword-scan and free-keyword-scan-stream (each bundles
-#       a resume-structure.ts copy this lane changed) serve lane
-#       free-scan-engine's builds, 2026-11-21.1, or later. Older, or no
-#       x-fn-build, is a FAIL.
+#       later. Older, or no x-fn-build, is a FAIL.
 #   P   the published parse simulator: the site chunk that holds the
 #       simulator (found by its "Contact Info Extraction" label among the
 #       scanner page's chunks) no longer holds the North-American-only phone
@@ -31,14 +32,14 @@
 #   S   INFO: this section runs no scan (a model call with a body); what a
 #       scan reads is judged by the lane's tests.
 #
-# READ-ONLY. Three OPTIONS preflights and GETs of /resume-checker and its
+# READ-ONLY. One OPTIONS preflight and GETs of /resume-checker and its
 # chunks. Nothing is posted and no scan is run.
 echo "== 99zzzzzzz-fix1119-scan-report. bug reconcile 2026-11-19 scan-report: the parse simulator's headings and phone rule =="
 
-VDSR1121_WANT="${VDSR1121_WANT:-generate-ats-defense:2026-11-21:1 free-keyword-scan:2026-11-21:1 free-keyword-scan-stream:2026-11-21:1}"
+VDSR1121_WANT="${VDSR1121_WANT:-generate-ats-defense:2026-11-21:1}"
 VDSR1121_LIVE=0
 
-# B: the three builds.
+# B: the build.
 for VDSR1121_W in $VDSR1121_WANT; do
   VDSR1121_F=${VDSR1121_W%%:*}; VDSR1121_R=${VDSR1121_W#*:}; VDSR1121_D=${VDSR1121_R%%:*}; VDSR1121_N=${VDSR1121_R#*:}
   rm -f /tmp/vd_sr1121_hdr
@@ -97,7 +98,7 @@ else
   if grep -aqF "$VDSR1121_OLD" "$VDSR1121_SIM"; then VDSR1121_P=0; else VDSR1121_P=1; fi
   grep -aqF "$VDSR1121_NEW" "$VDSR1121_SIM" || VDSR1121_P=0
   vdsr1121_judge P "$VDSR1121_P" \
-    "the published simulator (/assets/$VDSR1121_SIMNAME) holds the scanners' phone-run pattern /$VDSR1121_NEW/ and not the North-American-only one (SCAN-03, SCAN-06)" \
+    "the published simulator (/assets/$VDSR1121_SIMNAME) holds the scanners' phone-run pattern /$VDSR1121_NEW/ and not the North-American-only one (SCAN-03)" \
     "the published simulator (/assets/$VDSR1121_SIMNAME) still holds the North-American-only phone pattern ${VDSR1121_BUILT:-/$VDSR1121_OLD/} or lacks the scanners' phone-run pattern (SCAN-03)"
   # H: the section tables (the word alone: the build may quote it with " or `).
   if grep -aqF 'zusammenfassung' "$VDSR1121_SIM"; then VDSR1121_HT=1; else VDSR1121_HT=0; fi
@@ -113,4 +114,4 @@ fi
 rm -rf /tmp/vd_sr1121_chunks
 
 # S: what this section does not see.
-echo "INFO  S the scan-report lane changes how the parse simulator and both scanners read headings and phone numbers; this verifier runs no scan (a model call with a body), so that behaviour is judged by the lane's tests (src/test/a-german-cv-and-a-uk-number-pass-the-ats-simulator.test.ts, src/test/an-international-phone-number-is-not-reported-missing.test.ts), not here"
+echo "INFO  S the scan-report lane changes how the parse simulator reads headings and phone numbers, and leaves the scanners on the rule and the builds they serve (SCAN-06 ships with lane free-scan-engine); this verifier runs no scan (a model call with a body), so that behaviour is judged by the lane's tests (src/test/a-german-cv-and-a-uk-number-pass-the-ats-simulator.test.ts, src/test/an-international-phone-number-is-not-reported-missing.test.ts), not here"
