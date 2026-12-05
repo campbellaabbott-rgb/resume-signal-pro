@@ -1,3 +1,7 @@
+# Open tasks — 2026-12-05
+- [x] Googlebot 403s checked in Cloudflare (Nov 28–Dec 5): real Google addresses had zero 403s; all 2,215 came from two US home/office addresses using Googlebot's name. No rule changed.
+- [ ] Cancel the owner's own paying subscription in Stripe (identify it first; waits on the Stripe lookup approval).
+
 # Deployment checklist 55ea9bc59 — 2026-11-22
 - [x] Synced checkout is exactly 55ea9bc59120d189b1e1fbdb6c6d85501da81ff2; all requested source files are present.
 - [x] Applied 20261121130000, 20261206100000, 20261206110000, and 20261206130000 unchanged, individually in that order as drizzle 0283–0286; all byte-exact, all self-checks passed, live database read-back confirmed. No failures, retries, staging, or never-apply files touched.
