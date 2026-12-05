@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { fieldWeeks } from "../lib/field-weeks";
 
 /**
  * A DATA PAGE THAT SERVES NO NUMBER IS AN EMPTY PAGE.
@@ -313,7 +314,9 @@ describe("a data page that serves no number is an empty page", () => {
       { week_start: "2026-09-14", new_postings: 12, entry_new: 1, remote_new: 1, closed: 3 },
       { week_start: "2026-09-21", new_postings: 144411, entry_new: 16998, remote_new: 6064, closed: 339137 },
     ];
-    young.stats.trending_categories = [{ category: "other", last7: 45116, prior7: 19 }];
+    // Two settled weeks (DS-1.29), so the table has a change column to judge.
+    young.stats.trending_categories = [{ category: "other", last7: 45116, prior7: 19, window_end: "2026-09-19T00:00:00+00:00" }];
+    young.fieldWeeks = fieldWeeks;
     const out = build(young);
     expect(text(out.trends.html)).not.toMatch(/against the week before/);
     // And a field whose prior window holds under twenty postings prints a dash.

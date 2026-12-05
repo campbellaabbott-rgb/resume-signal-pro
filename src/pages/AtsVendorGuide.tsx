@@ -2,19 +2,24 @@
 // ("does Workday read two-column resumes?"), sourced from the same documented
 // parser behaviors the scanner's vendor checks run on every resume.
 
-import { useParams, Link, Navigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
 import { PageJsonLd } from "@/components/seo/PageJsonLd";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import NotFound from "./NotFound";
 
 import { VENDORS } from "@/data/ats-vendors";
+import { SCAN_CHECK_COUNT } from "@/config/scan-checks";
 
 export default function AtsVendorGuide() {
   const { vendor } = useParams();
   const data = vendor ? VENDORS[vendor] : undefined;
-  if (!vendor || !data) return <Navigate to="/" replace />;
+  // An address with no vendor guide behind it is a not-found page, marked noindex
+  // there (SH-05). It used to be sent to the homepage: a "not found" that answers
+  // as a normal page, which Search Console reports as a soft 404.
+  if (!vendor || !data) return <NotFound />;
 
   const faqLd = JSON.stringify({
     "@context": "https://schema.org",
@@ -57,7 +62,7 @@ export default function AtsVendorGuide() {
             <h2 className="text-xl font-bold mb-2">Test your resume against {data.name} — free</h2>
             <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
               Our free scan checks your actual file against {data.name}'s parsing behaviors (and Workday, Greenhouse,
-              Lever, and iCIMS) plus 24+ other checks. No signup; your resume is deleted within 7 days.
+              Lever, and iCIMS) as part of its {SCAN_CHECK_COUNT}-point scan. No signup; your resume is deleted within 7 days.
             </p>
             <Link to="/resume-checker" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors">
               Run the free check <ArrowRight className="w-4 h-4" />

@@ -11,14 +11,19 @@
  *   - a file that creates the roles holding nothing and asserts a refusal;
  *   - a new file that creates them holding nothing at all (the list of such
  *     files that assert no refusal only shrinks);
- *   - a new file that asserts a refusal over a helper that creates them
- *     holding nothing (the four such helpers are another workstream's);
+ *   - a file that asserts a refusal over a helper that creates them holding
+ *     nothing (the four shared helpers that did, email-ops-db,
+ *     field-curve-fixture, mail-door-db and seen-again-fixture, start from
+ *     the defaults since the 2026-11-19 reconcile, so the fifteen refusals
+ *     over them are held to the rule and the list that excused them is empty);
  *   - an entry on either list that no longer needs to be there.
  * It is shown catching a fixture of each kind, so it is not passing on an
  * empty scan.
  */
 import { describe, expect, it } from "vitest";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { codeOf } from "./helpers/strip-comments";
 import {
   BARE_WITHOUT_A_REFUSAL,
   CONVERTED_BY_ANOTHER_LANE,
@@ -39,8 +44,31 @@ describe("the scan finds the harnesses it judges", () => {
     expect(webhook, "the webhook-log harness is not in the scan").toBeTruthy();
     expect(webhook!.refuses).toBe(true);
     expect(webhook!.bare, "the webhook-log harness still creates its roles holding nothing").toBe(false);
-    const helper = harnesses.find((h) => h.file === "src/test/helpers/mail-door-db.ts");
-    expect(helper?.bare, "a helper that makes bare roles reads as bare").toBe(true);
+    // The four shared helpers start from the defaults, and are still seen.
+    for (const name of ["email-ops-db", "field-curve-fixture", "mail-door-db", "seen-again-fixture"]) {
+      const helper = harnesses.find((h) => h.file === `src/test/helpers/${name}.ts`);
+      expect(helper, `${name} is not in the scan`).toBeTruthy();
+      expect(helper!.bare, `${name} creates the client roles holding nothing again`).toBe(false);
+    }
+  });
+
+  it("holds every refusal over the four shared helpers to the rule (S14X-140)", () => {
+    // The fifteen files the list used to excuse import one of the four
+    // helpers and assert a refusal. None of them now reads it over roles
+    // holding nothing, and the list that excused them is empty.
+    const HELPER = /(?:\bfrom\s+|\bimport\s*\(\s*)["']\.\/helpers\/(?:email-ops-db|field-curve-fixture|mail-door-db|seen-again-fixture)["']/;
+    const REFUSAL = /permission denied|42501|has_[a-z_]+_privilege/;
+    const dir = resolve(ROOT, "src/test");
+    const overHelpers = readdirSync(dir).filter((f) => f.endsWith(".ts"))
+      .filter((f) => { const c = codeOf(readFileSync(resolve(dir, f), "utf8")); return HELPER.test(c) && REFUSAL.test(c); })
+      .map((f) => `src/test/${f}`);
+    expect(overHelpers.length, "the files that refuse over the four helpers were not found").toBeGreaterThanOrEqual(15);
+    for (const f of ["src/test/a-key-nobody-can-get-is-not-a-product.test.ts", "src/test/the-field-curve-the-page-waited-a-minute-for-joins-the-hourly-cache.test.ts"]) {
+      expect(overHelpers, `${f} no longer refuses over a shared helper: pick another`).toContain(f);
+    }
+    const stillBare = harnesses.filter((h) => overHelpers.includes(h.file) && h.bareVia.length > 0).map((h) => `${h.file} over ${h.bareVia.join(", ")}`);
+    expect(stillBare, "a refusal reads over a helper that makes bare roles").toEqual([]);
+    expect(REFUSES_OVER_A_BARE_HELPER).toEqual([]);
   });
 
   it("catches a bare harness that asserts a refusal, and one that refuses over a bare helper", () => {
@@ -72,9 +100,9 @@ describe("the checkout", () => {
     expect(violations(harnesses)).toEqual([]);
   });
 
-  it("the lists only shrink: thirty bare files that assert no refusal, fifteen that refuse over a bare helper, none converted elsewhere", () => {
-    expect(BARE_WITHOUT_A_REFUSAL.length).toBeLessThanOrEqual(30);
-    expect(REFUSES_OVER_A_BARE_HELPER.length).toBeLessThanOrEqual(15);
+  it("the lists only shrink: twenty-six bare files that assert no refusal, none that refuse over a bare helper, none converted elsewhere", () => {
+    expect(BARE_WITHOUT_A_REFUSAL.length).toBeLessThanOrEqual(26);
+    expect(REFUSES_OVER_A_BARE_HELPER).toEqual([]);
     expect(Object.keys(CONVERTED_BY_ANOTHER_LANE)).toEqual([]);
     for (const list of [BARE_WITHOUT_A_REFUSAL, REFUSES_OVER_A_BARE_HELPER]) expect(new Set(list).size).toBe(list.length);
   });

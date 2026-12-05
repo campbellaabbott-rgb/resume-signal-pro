@@ -13,6 +13,7 @@ import { REPORT_CACHE_DAYS } from "@/lib/resume-retention";
 import { useABTest } from "@/hooks/use-ab-test";
 import { SampleReportPreview } from "./SampleReportPreview";
 import { DETECTED_INDUSTRY_COUNT } from "@/config/scan-coverage";
+import { SCAN_CHECK_COUNT } from "@/config/scan-checks";
 import { LANGUAGE_COUNT } from "@/i18n/languages";
 
 // Animated result preview component - shows what users get
@@ -70,7 +71,8 @@ export function HeroStatsBar() {
           <FileText className="w-4 h-4 text-success" />
         </div>
         <div className="text-left">
-          <p className="text-lg sm:text-xl font-bold text-foreground">24+</p>
+          {/* Derived, never typed: the HowItWorks grid lists these same checks and its title counts them. */}
+          <p className="text-lg sm:text-xl font-bold text-foreground" data-stat="checks">{SCAN_CHECK_COUNT}</p>
           <p className="text-xs text-muted-foreground">{t('hero.stats.checksPerScan', 'Checks per scan')}</p>
         </div>
       </div>

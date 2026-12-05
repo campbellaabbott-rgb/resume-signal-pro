@@ -29,6 +29,7 @@
     "breadcrumbJobs": "Jobs",
     "breadcrumbLabel": "Breadcrumb",
     "claim": {
+      "declined": "Your claim of {{company}} was reviewed and declined. Its link no longer works, and no new one is sent.",
       "emailLabel": "Work email"
     },
     "collision": {

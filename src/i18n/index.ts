@@ -200,9 +200,39 @@ i18n.on('languageChanged', (lng) => {
 //
 // Applied here rather than in the picker so it holds for EVERY path into a
 // language — detection, picker, and any future deep link.
-function syncDocumentLang(lng: string) {
+//
+// A PAGE WRITTEN IN ONE LANGUAGE KEEPS IT (L4-15). /fr/normes-cv/* and the
+// other translated CV pages, and /es/industrias/*, are written in one
+// language whatever the reader's. useDocumentLang put that language on
+// <html> when the page mounted, but a German reader's locale (de.json and its
+// shards, some 580 KB) usually finished loading after the small page chunk,
+// and the languageChanged it fired wrote "de" over the page's "fr" for good.
+// The page now pins its language here, and every write reads the pin first:
+// whatever language event comes later, the page's language stays on <html>
+// until the page goes.
+let pageLangPin: { lang: string } | null = null;
+
+function syncDocumentLang(readerLng: string) {
   if (typeof document === 'undefined') return;
+  const lng = pageLangPin?.lang ?? readerLng;
   document.documentElement.lang = lng;
+}
+
+/**
+ * Pin <html lang> to the language a page is written in, until the returned
+ * release is called. The release clears only its own pin (a page that
+ * mounted meanwhile keeps its own) and hands the attribute back to the
+ * reader's language.
+ */
+export function pinDocumentLang(lang: string): () => void {
+  const pin = { lang };
+  pageLangPin = pin;
+  syncDocumentLang(i18n.language || 'en');
+  return () => {
+    if (pageLangPin !== pin) return;
+    pageLangPin = null;
+    syncDocumentLang(i18n.language || 'en');
+  };
 }
 
 // The initial detection happens during init(), before this listener is

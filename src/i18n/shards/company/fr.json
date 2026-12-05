@@ -30,6 +30,7 @@
     "breadcrumbJobs": "Offres",
     "breadcrumbLabel": "Fil d'Ariane",
     "claim": {
+      "declined": "Votre revendication de {{company}} a été examinée et refusée. Son lien ne fonctionne plus, et aucun nouveau lien n'est envoyé.",
       "emailLabel": "E-mail professionnel"
     },
     "collision": {

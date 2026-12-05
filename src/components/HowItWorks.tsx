@@ -1,41 +1,44 @@
 import { 
   Target, FileCheck, Hash, Pencil, FileText, Type, LayoutList, Phone,
   Trophy, AlertTriangle, Zap, Eye, BarChart3, TrendingUp, Sparkles,
-  Clock, CheckCircle2, Brain, Shield
+  Clock, CheckCircle2, Brain, Shield, type LucideIcon
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { SCAN_RESULTS_WITHIN_SECONDS } from "@/config/scan-timing";
+import { SCAN_CHECKS, SCAN_CHECK_COUNT, type ScanCheck } from "@/config/scan-checks";
+
+/** How each check's cell looks; which checks there are is SCAN_CHECKS. */
+const POINT_LOOK: Record<ScanCheck, { icon: LucideIcon; color: string }> = {
+  atsScore: { icon: Target, color: "text-primary" },
+  formatGrade: { icon: FileCheck, color: "text-success" },
+  resumeLength: { icon: FileText, color: "text-warning" },
+  wordCount: { icon: Type, color: "text-primary" },
+  experienceLevel: { icon: BarChart3, color: "text-success" },
+  sectionCheck: { icon: LayoutList, color: "text-warning" },
+  contactInfo: { icon: Phone, color: "text-primary" },
+  topStrength: { icon: Trophy, color: "text-success" },
+  quantification: { icon: Hash, color: "text-warning" },
+  actionVerbs: { icon: Pencil, color: "text-primary" },
+  redFlags: { icon: AlertTriangle, color: "text-destructive" },
+  keywords: { icon: Zap, color: "text-success" },
+  readability: { icon: Eye, color: "text-warning" },
+  bulletImpact: { icon: TrendingUp, color: "text-primary" },
+  keywordDensity: { icon: BarChart3, color: "text-success" },
+  improvementPotential: { icon: Sparkles, color: "text-warning" },
+  skipReasons: { icon: AlertTriangle, color: "text-destructive" },
+  powerWords: { icon: CheckCircle2, color: "text-success" },
+  weakPhrases: { icon: AlertTriangle, color: "text-warning" },
+  timelineAnalysis: { icon: Clock, color: "text-primary" },
+  quickWins: { icon: Zap, color: "text-warning" },
+  sampleRewrite: { icon: Sparkles, color: "text-primary" },
+  careerTrajectory: { icon: Target, color: "text-success" },
+};
+
+const analysisPoints = SCAN_CHECKS.map((id) => ({ ...POINT_LOOK[id], labelKey: `howItWorks.points.${id}` }));
 
 export function HowItWorks() {
   const { t } = useTranslation();
-
-  const analysisPoints = [
-    { icon: Target, labelKey: "howItWorks.points.atsScore", color: "text-primary" },
-    { icon: FileCheck, labelKey: "howItWorks.points.formatGrade", color: "text-success" },
-    { icon: FileText, labelKey: "howItWorks.points.resumeLength", color: "text-warning" },
-    { icon: Type, labelKey: "howItWorks.points.wordCount", color: "text-primary" },
-    { icon: BarChart3, labelKey: "howItWorks.points.experienceLevel", color: "text-success" },
-    { icon: LayoutList, labelKey: "howItWorks.points.sectionCheck", color: "text-warning" },
-    { icon: Phone, labelKey: "howItWorks.points.contactInfo", color: "text-primary" },
-    { icon: Trophy, labelKey: "howItWorks.points.topStrength", color: "text-success" },
-    { icon: Hash, labelKey: "howItWorks.points.quantification", color: "text-warning" },
-    { icon: Pencil, labelKey: "howItWorks.points.actionVerbs", color: "text-primary" },
-    { icon: AlertTriangle, labelKey: "howItWorks.points.redFlags", color: "text-destructive" },
-    { icon: Zap, labelKey: "howItWorks.points.keywords", color: "text-success" },
-    { icon: Eye, labelKey: "howItWorks.points.readability", color: "text-warning" },
-    { icon: TrendingUp, labelKey: "howItWorks.points.bulletImpact", color: "text-primary" },
-    { icon: BarChart3, labelKey: "howItWorks.points.keywordDensity", color: "text-success" },
-    { icon: Sparkles, labelKey: "howItWorks.points.improvementPotential", color: "text-warning" },
-    { icon: AlertTriangle, labelKey: "howItWorks.points.skipReasons", color: "text-destructive" },
-    { icon: CheckCircle2, labelKey: "howItWorks.points.powerWords", color: "text-success" },
-    { icon: AlertTriangle, labelKey: "howItWorks.points.weakPhrases", color: "text-warning" },
-    { icon: Clock, labelKey: "howItWorks.points.timelineAnalysis", color: "text-primary" },
-    { icon: BarChart3, labelKey: "howItWorks.points.industryBenchmark", color: "text-success" },
-    { icon: Zap, labelKey: "howItWorks.points.quickWins", color: "text-warning" },
-    { icon: Sparkles, labelKey: "howItWorks.points.sampleRewrite", color: "text-primary" },
-    { icon: Target, labelKey: "howItWorks.points.careerTrajectory", color: "text-success" },
-  ];
 
   return (
     <section className="py-16 px-4">
@@ -47,7 +50,7 @@ export function HowItWorks() {
             {t("howItWorks.badge")}
           </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-3">
-            {t("howItWorks.title")}
+            {t("howItWorks.title", { checks: SCAN_CHECK_COUNT })}
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             {t("howItWorks.subtitle")}
@@ -72,7 +75,7 @@ export function HowItWorks() {
             </div>
             <h3 className="font-semibold mb-2">{t("howItWorks.steps.analysis.title")}</h3>
             <p className="text-sm text-muted-foreground">
-              {t("howItWorks.steps.analysis.description", { seconds: SCAN_RESULTS_WITHIN_SECONDS, checks: analysisPoints.length })}
+              {t("howItWorks.steps.analysis.description", { seconds: SCAN_RESULTS_WITHIN_SECONDS, checks: SCAN_CHECK_COUNT })}
             </p>
           </div>
           
@@ -87,7 +90,7 @@ export function HowItWorks() {
           </div>
         </div>
 
-        {/* 24-Point Grid */}
+        {/* The checks grid */}
         <div className="rounded-2xl bg-gradient-to-br from-card to-muted/30 border border-border p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="font-semibold">{t("howItWorks.whatWeAnalyze")}</h3>

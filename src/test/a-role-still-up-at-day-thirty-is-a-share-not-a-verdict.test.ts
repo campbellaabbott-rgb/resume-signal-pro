@@ -105,7 +105,12 @@ const WATCH_FLOOR_COMPANY_FILE = "20261002121417_a_board_is_judged_at_day_thirty
 // is no fill: each re-issue restates its contract and runs, and neither drops
 // the catalogue, so the company curve's `shape` stays on 20261012121000 and
 // the category curve's on 20261012122000.
-const LIVE_COMPANY_FILE = "20261112192000_a_role_that_came_back_is_no_fill_in_the_chain.sql";
+// MOVED AGAIN 2026-11-21 (bug-fix build, data-pages lane, S10-036), the
+// company curve alone: re-issued letter for letter except that its two reads
+// of the token list pass through the token cap, with its contract restated
+// and the cap's sentence appended. No catalogue drop, so `shape` stays put;
+// every day-30 property pinned here is carried verbatim.
+const LIVE_COMPANY_FILE = "20261207151000_a_company_curve_takes_no_more_boards_than_a_page_sends.sql";
 // TWO NOUNS, BECAUSE A RE-ISSUE CAN MOVE ONE WITHOUT THE OTHER. On 2026-09-27
 // the category curve was re-issued a third time with ONLY its own header
 // raised (its sixty seconds had become a blank section on two pages); the
