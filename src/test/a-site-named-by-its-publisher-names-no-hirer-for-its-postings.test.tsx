@@ -21,7 +21,7 @@
  * Each case below runs beside a control on a board that names its hirer, so a
  * refusal is shown to come from the board, not from a field the row lacks.
  */
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { MOUNT_TEST_BUDGET, SLOW } from "./helpers/mount-budget";
@@ -51,6 +51,7 @@ import Jobs from "../pages/Jobs";
 import * as postingPage from "../components/jobs/posting-page";
 import * as companyDisplay from "../lib/company-display";
 import { postingRowEligible } from "../../scripts/prerender-pages.mjs";
+import { setPostingManifestForTests } from "../lib/seo/posting-manifest";
 import {
   EMPLOYER_NAME_OVERRIDES,
   PUBLISHER_ONLY_BOARDS,
@@ -124,7 +125,11 @@ describe("the two LCS sites are named by their publisher and name no hirer for t
 });
 
 describe("the board's detail pane writes no JobPosting for a posting of an LCS site", () => {
+  // CRAWL-1 (2026-12-05): the pane takes over the head only for a posting the
+  // manifest lists as a written page. Each row is listed here, the LCS one
+  // too, so what withholds its markup is the board, not a missing page.
   function mount(row: typeof LCS_ROW) {
+    setPostingManifestForTests([postingPage.postingPagePath(row.id)!]);
     window.history.replaceState({}, "", `/jobs?job=${encodeURIComponent(row.id)}`);
     rpc.mockImplementation(async () => ({ data: [], error: null }));
     invoke.mockImplementation(async (fn: string, o: { body?: Record<string, unknown> } | undefined) => {
@@ -147,6 +152,7 @@ describe("the board's detail pane writes no JobPosting for a posting of an LCS s
     try { sessionStorage.clear(); localStorage.clear(); } catch { /* blocked */ }
     invoke.mockReset(); rpc.mockReset();
   });
+  afterEach(() => setPostingManifestForTests(null));
 
   it("the control's pane writes one, naming its employer", async () => {
     const v = mount(CONTROL_ROW);
@@ -159,7 +165,7 @@ describe("the board's detail pane writes no JobPosting for a posting of an LCS s
   it("the LCS posting's pane opens with its description (its canonical moves to it) and writes none", async () => {
     const v = mount(LCS_ROW);
     await waitFor(() => expect(document.body.textContent ?? "").toContain("Friendship Village is seeking"), SLOW);
-    expect(canonical()).toContain(encodeURIComponent(LCS_ROW.id));
+    await waitFor(() => expect(canonical()).toBe(`${SITE}${postingPage.postingPagePath(LCS_ROW.id)}`), SLOW);
     expect(tag(), "a JobPosting naming the site's publisher as the hirer").toBeNull();
     v.unmount();
   });

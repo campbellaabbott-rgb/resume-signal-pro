@@ -89,7 +89,8 @@ import { applySystem, cleanApplyUrl } from "@/lib/listing/apply-url";
 import { listingEmployer } from "@/lib/listing/employer";
 import { listingAge, readerTimeZone } from "@/lib/listing/age";
 import { displayLocation as listingDisplayLocation } from "@/lib/listing/location";
-import { postingJsonLd } from "@/components/jobs/posting-page";
+import { postingJsonLd, postingPagePath } from "@/components/jobs/posting-page";
+import { useBakedPostingPath } from "@/lib/seo/posting-manifest";
 import { LcaFiledWagesLine } from "@/components/jobs/LcaFiledWagesLine";
 import { EmployerLcaFiledWagesLine } from "@/components/jobs/LcaFiledWagesLine";
 import { OntarioEsaDisclosures } from "@/components/jobs/OntarioEsaDisclosures";
@@ -201,17 +202,31 @@ export function unreachableFeeds(
 }
 
 /**
- * THE DETAIL "ROUTE" IS A QUERY PARAM, NOT A PATH SEGMENT.
+ * THE BOARD'S OWN ADDRESS FOR AN OPEN POSTING: /jobs?job=<id>.
  *
- * App.tsx routes exactly three board paths — /jobs, /jobs/field/:category and
- * /jobs/company/:companyToken — so a POSTING is addressed as /jobs?job=<id>.
- * That is the shape the sitemap emits (job-board/index.ts), the shape the
- * canonical link takes while a panel is open, and the `url` in the JobPosting
- * JSON-LD. Every job-title anchor must use this one, or the crawlable href and
- * the indexed URL disagree and the deep link is worthless.
+ * It reopens the pane on a reload and in a shared link. It is not a page of
+ * its own: the sitemap lists no ?job= address (the list was removed; see the
+ * robots.txt footnote), and a posting's indexable page is the one the bake
+ * wrote under /jobs/posting/... (boardCardLink).
  */
 export function jobDetailHref(id: string): string {
   return `/jobs?job=${encodeURIComponent(id)}`;
+}
+
+/**
+ * A BOARD CARD LINKS THE PAGE THE BAKE WROTE (SEO audit 2026-11-28, upgrade 4;
+ * CRAWL-1). When the posting manifest lists the posting's page as live, the
+ * card's href is that page, followed. Every other card keeps the board's
+ * ?job= address with rel="nofollow", so up to a million pane addresses are not
+ * offered to crawlers as pages. A plain click opens the pane either way; only
+ * a new-tab click follows the href.
+ */
+export function boardCardLink(
+  id: string,
+  baked: (path: string | null | undefined) => string | null,
+): { href: string; rel?: "nofollow" } {
+  const written = baked(postingPagePath(id));
+  return written ? { href: written } : { href: jobDetailHref(id), rel: "nofollow" };
 }
 
 /**
@@ -2643,6 +2658,8 @@ export default function Jobs() {
 
 function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMemo }) {
   const { t, i18n } = useTranslation();
+  // CRAWL-1: the posting manifest, so a card and the open pane can name the page the bake wrote.
+  const bakedPath = useBakedPostingPath();
   // A SCRAPER OR A DRIVEN BROWSER IS NOT SHOWN THE DECORATION (cost audit
   // 2026-11-08). The employer badges (fill curve, growth, layoff filings), the
   // country counts, the salary benchmarks and the takedown ticker are reads a
@@ -5015,6 +5032,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // the posting row itself, so deep links work even when the posting isn't in
   // the currently loaded list.
   const [detailJob, setDetailJob] = useState<BoardJob | null>(null);
+  // The page the bake wrote for the open posting, once the manifest names it live.
+  const detailBakedPath = detailJob ? bakedPath(postingPagePath(detailJob.id)) : null;
   const [detailDesc, setDetailDesc] = useState<string | null>(null);
   /** The posting the wide-screen auto-select opened, which never takes over the head. */
   const autoSelectedId = useRef<string | null>(null);
@@ -5054,16 +5073,15 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // Only a posting the reader or the address chose takes over the head.
     if (detailJob && autoSelectedId.current === detailJob.id) return;
 
-    // CANONICAL: the prerendered /jobs page ships canonical=/jobs, which told
-    // Google every ?job=<id> deep link — all ~70k sitemap URLs — was the same
-    // page, silently defeating the per-posting sitemaps. While a posting is
-    // open, the canonical points at ITS deep link; on close it is restored,
-    // so filter/browse states still fold into /jobs as intended.
+    // CANONICAL (CRAWL-1, SEO audit 2026-11-28 upgrade 4): a ?job= address is
+    // the board with a pane open, not a page, so it keeps the canonical the
+    // server sent (/jobs, the field's or the lander's own). Only a posting the
+    // bake wrote a page for names that page while its pane is open; on close
+    // the served canonical comes back.
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     const originalCanonical = canonical?.getAttribute("href") ?? null;
-    if (canonical && detailJob) {
-      canonical.setAttribute("href", `https://resumebooster.work/jobs?job=${encodeURIComponent(detailJob.id)}`);
-    }
+    const paneUrl = detailBakedPath ? `https://resumebooster.work${detailBakedPath}` : null;
+    if (canonical && paneUrl) canonical.setAttribute("href", paneUrl);
     const restoreCanonical = () => {
       if (canonical && originalCanonical) canonical.setAttribute("href", originalCanonical);
     };
@@ -5078,7 +5096,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       : !!detailJob?.location;
     // A site named by its publisher states no hirer for its postings, and the
     // markup would name the publisher as one: it emits nothing.
-    if (!detailJob || !detailDesc || detailDesc.length < 100 || !hasDate || !hasPlace || !boardNamesItsHirer(detailJob.token)) {
+    if (!paneUrl || !detailJob || !detailDesc || detailDesc.length < 100 || !hasDate || !hasPlace || !boardNamesItsHirer(detailJob.token)) {
       return restoreCanonical;
     }
     // THE BAKE'S OWN MARKUP, AT THE PANE'S ADDRESS (the trusted-pages round,
@@ -5089,21 +5107,18 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // writes for the row: this pane used to build a block of its own, with the
     // stored company as the hiring organisation (a repaired name or a tenant
     // code's override never reached it: "Chubb External", "Ms"), TELECOMMUTE on
-    // any remote label and the location string as the locality. Only the url
-    // differs: while the pane is open its canonical is the ?job= link.
+    // any remote label and the location string as the locality. Its url is
+    // the canonical: the written page, and an unwritten posting gets none.
     const baked = postingJsonLd(detailJob, detailDesc, { site: "https://resumebooster.work" });
     if (!baked) return restoreCanonical;
-    const ld: Record<string, unknown> = {
-      ...baked,
-      url: `https://resumebooster.work/jobs?job=${encodeURIComponent(detailJob.id)}`,
-    };
+    const ld: Record<string, unknown> = { ...baked, url: paneUrl };
     const tag = document.createElement("script");
     tag.type = "application/ld+json";
     tag.id = TAG_ID;
     tag.textContent = JSON.stringify(ld);
     document.head.appendChild(tag);
     return () => { document.getElementById(TAG_ID)?.remove(); restoreCanonical(); };
-  }, [detailJob, detailDesc]);
+  }, [detailJob, detailDesc, detailBakedPath]);
   const [detailLoading, setDetailLoading] = useState(false);
   // The description could not be FETCHED — distinct from "this employer wrote
   // none", which renders as ordinary empty. Conflating the two told visitors a
@@ -12527,7 +12542,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                         hideEmployer: landerOneEmployer && !!job.token && (landerScope ?? [landerCompany]).includes(job.token),
                         selected: detailJob?.id === job.id,
                       }}
-                      href={jobDetailHref(job.id)}
+                      href={boardCardLink(job.id, bakedPath).href}
+                      hrefRel={boardCardLink(job.id, bakedPath).rel}
                       fit={fit === null ? { kind: "unscored", reason: cardFitWhy(fitWhy[job.id]) } : typeof fit === "number" ? { kind: "score", pct: fit } : null}
                       fitKeywords={fitRanking ? { have: strengths, missing: gaps } : undefined}
                       saved={savedIds.has(job.id)}
