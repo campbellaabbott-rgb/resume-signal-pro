@@ -543,6 +543,17 @@ const MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024; // Matches parse-pdf/parse-docx'
 const PENDING_REPORT_KEY = "rb_pending_report";
 const PENDING_REPORT_MAX_MS = 30 * 60 * 1000;
 
+// Brings the free results into view once React has painted them. The page can
+// be gone by the time the timer fires (a closed tab, a finished test), so a
+// missing document means there is nothing to scroll and nothing was viewed.
+function scrollToFreeResults(onShown?: () => void): void {
+  setTimeout(() => {
+    if (typeof document === "undefined") return;
+    document.getElementById("free-results")?.scrollIntoView({ behavior: "smooth" });
+    onShown?.();
+  }, 100);
+}
+
 const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLanding } = {}) => {
   const { t, i18n } = useTranslation();
 
@@ -1603,10 +1614,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
         trackScanCompleted(result.atsScoreEstimate || 0, result.industry || 'General');
         
         // Scroll to results and track results viewed
-        setTimeout(() => {
-          document.getElementById("free-results")?.scrollIntoView({ behavior: "smooth" });
-          trackResultsViewed(result.atsScoreEstimate || 0);
-        }, 100);
+        scrollToFreeResults(() => trackResultsViewed(result.atsScoreEstimate || 0));
       } else if (result) {
         throw new Error(result.error || "Failed to analyze resume");
       }
@@ -1774,9 +1782,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
           description: t('homepage.toast.jobAnalysisCompleteDescription', { jobTitle, jobCompany }),
         });
         
-        setTimeout(() => {
-          document.getElementById("free-results")?.scrollIntoView({ behavior: "smooth" });
-        }, 100);
+        scrollToFreeResults();
       } else {
         throw new Error(data?.error || "Failed to analyze");
       }
@@ -1917,7 +1923,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
     }
     setFreeKeywordResult(kept.result as FreeKeywordResult);
     setPendingIntent(kept.intent === "interview" ? "interview" : "tailor");
-    setTimeout(() => document.getElementById("free-results")?.scrollIntoView({ behavior: "smooth" }), 100);
+    scrollToFreeResults();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.user?.id]);
 
