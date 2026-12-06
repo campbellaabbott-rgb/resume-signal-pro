@@ -106,6 +106,7 @@
       "seeAll": "Alle offenen Stellen bei {{employer}} ansehen",
       "loading": "Weitere Stellen werden geladen …"
     },
+    "otherFields": "Weitere Bereiche",
     "bakedPostings": {
       "title": "Stellen mit eigener Seite"
     }
