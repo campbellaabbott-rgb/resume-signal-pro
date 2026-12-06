@@ -164,6 +164,7 @@
     "navAriaLabel": "Footer-navigatie",
     "jobs": "Vacaturebank",
     "explore": "Verkennen op vakgebied",
+    "jobsByField": "Vacatures per vakgebied",
     "resourcesAriaLabel": "Bronnen",
     "links": {
       "companies": "Bedrijven die werven",
@@ -3814,7 +3815,7 @@
       "product": "Product",
       "marketing": "Marketing & communicatie",
       "sales": "Sales & partnerships",
-      "customer": "Customer success & support",
+      "customer": "Klantenservice & support",
       "finance": "Financiën & boekhouding",
       "legal": "Juridisch & compliance",
       "people_hr": "HR & recruitment",
@@ -3823,7 +3824,7 @@
       "science": "Wetenschap & onderzoek",
       "education": "Onderwijs",
       "hospitality_retail": "Horeca & retail",
-      "security": "Security & trust",
+      "security": "Beveiliging & cybersecurity",
       "admin": "Administratief",
       "other": "Overig"
     },
