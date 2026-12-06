@@ -51,7 +51,8 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.hostname === "resumebooster.work") {
     if (p === "/") return new Response("<html></html>", { status: 200 });
     if (p === "/sitemap.xml") return new Response(readFileSync(E.SMOKE_STUB_SITEMAP, "utf8"), { status: 200 });
-    if (p === "/industries/healthcare") return new Response(E.SMOKE_STUB_SPA === "1" ? "<div id=root></div>" : "<html><meta name=x-prerendered></html>", { status: 200 });
+    // The pages every bake writes (scripts/baked-page-verdict.mjs ALWAYS_BAKED): baked with their own canonical, or the app template a failed bake serves.
+    if (["/pricing", "/about", "/guides", "/ats/workday", "/industries/healthcare"].includes(p)) return new Response(E.SMOKE_STUB_SPA === "1" ? "<div id=root></div>" : '<html><meta name="x-prerendered" content="1"><link rel="canonical" href="https://resumebooster.work' + p + '"></html>', { status: 200 });
     if (p === "/prerender-ledger.json") return json(200, { builtAt: "2026-11-17", pages: { "/jobs": { thChanged: "2026-11-17" } }, postings: {} });
     const key = p.match(/^\\/([0-9a-f]{16,})\\.txt$/);
     if (key) return new Response(key[1], { status: 200 });
@@ -149,7 +150,8 @@ describe("the post-publish verifier: a check not run is SKIP, and the run is PAR
   it("a reading that judges nothing is INFO, never PASS", () => {
     const r = smoke({ SMOKE_STUB_SPA: "1" }, "readings");
     expect(r.lines.some((l) => l.startsWith("PASS  prerendered pages served")), "the SPA fallback was a PASS").toBe(false);
-    expect(r.lines.some((l) => l.startsWith("INFO  prerendered pages served — NOT SERVED"))).toBe(true);
+    // A failed bake is no longer a reading but an alarm (SEO audit 2026-11-28, upgrade 13; a-failed-bake-is-an-alarm.test.ts).
+    expect(r.lines.some((l) => l.startsWith("FAIL  prerendered pages served — /pricing: no x-prerendered marker"))).toBe(true);
     expect(r.lines.some((l) => l.startsWith("INFO  filed-wage panel: reader present"))).toBe(true);
     expect(r.lines.some((l) => l.startsWith("INFO  authorization server metadata read"))).toBe(true);
     expect(r.lines.some((l) => /^PASS {2}(filed-wage panel|authorization server metadata read)/.test(l))).toBe(false);
