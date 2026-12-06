@@ -205,6 +205,33 @@ export const POSTING_EXPIRY_NEAR_DAYS = 3;
 /** A page retired as expiring stays retired this long (postingRetiredHeld). */
 export const POSTING_EXPIRY_HOLD_DAYS = POSTING_EXPIRY_NEAR_DAYS + 1;
 
+// THE PUBLISH RUNWAY (SEO audit 2026-12-06, upgrade 3). Static pages cannot
+// change between publishes, and the owner publishes about weekly (the
+// ledger's "gone" dates fell on 11-15, 11-22, 11-29 and 12-06). Of 50 posting
+// pages sampled from the 12-06 bake, 16 were already 28-30 days past their
+// employer's date, so from 12-07 they broke their own sentence ("served for at
+// most 30 days") and stayed in the sitemap as index, follow until the next
+// publish. A page is written live only with POSTING_MIN_DAYS_LEFT days of its
+// window still ahead: a carried page with less retires (basis "expiring"),
+// and a new pick with less is not taken, so the budget goes to fresher ones.
+export const POSTING_MIN_DAYS_LEFT = 7;
+
+/** True when the window closing on `validThrough` is at least `minDays` whole days after `today`; an unreadable date is not judged here. */
+export function postingHasRunway(validThrough, today, minDays = POSTING_MIN_DAYS_LEFT) {
+  if (typeof validThrough !== "string") return true;
+  const d = dayDiff(today, validThrough);
+  return d === null || d >= minDays;
+}
+
+/** The carried live pages with less than `minDays` of window left. Returns NEW lists to keep and to retire, each in the order given. */
+export function postingRunwaySplit(carried, { today, validThroughOf, minDays = POSTING_MIN_DAYS_LEFT }) {
+  const list = Array.isArray(carried) ? carried : [];
+  const keep = [];
+  const retire = [];
+  for (const x of list) (postingHasRunway(validThroughOf(x), today, minDays) ? keep : retire).push(x);
+  return { keep, retire };
+}
+
 /**
  * The carried live pages that give up their page so the fresh reserve fits:
  * only those whose validThrough is POSTING_EXPIRY_NEAR_DAYS away or less, the
@@ -456,7 +483,7 @@ export function postingStubPage({ path, id, state, since, title, company, compan
       : basis === "ceiling"
         ? `${what} is still on the live board, but this site keeps at most ${typeof ceiling === "number" ? ceiling : "a fixed number of"} posting pages and gives the places to the most recently posted ones, so this page states nothing more about it. ${boardLink("Open it on the live board")}.`
         : basis === "expiring"
-          ? `${what} is still on the live board, but the date its employer put on it leaves it only a few days in the board's window, so this site gave its page to a newer posting and this page states nothing more about it. ${boardLink("Open it on the live board")}.`
+          ? `${what} is still on the live board, but the date its employer put on it leaves it less than a week in the board's window, so this site gave its page to a newer posting and this page states nothing more about it. ${boardLink("Open it on the live board")}.`
           : `${what} is still on the live board, but no longer carries everything a page of its own must state, so this page states nothing more about it. ${boardLink("Open it on the live board")}.`;
   // CLOSED AT THE EMPLOYER (B01): the bake asked the employer's own system
   // and it answered that it no longer serves the posting, so this page says
@@ -653,7 +680,12 @@ export const D7_TRUSTED_COMPANY_TOKENS = Object.freeze([
   "jobportal.martinbrower.com", // Martin Brower
 ]);
 
-export function selectLanders(companyFacet, { openOf, displayName = (c) => c.name.trim(), unreadable = () => false, max = 500, min = 8, keep = null, keepRatio = 0.5, pin = null, demand = null, demandMin = 50, demandCap = 40 }) {
+/** A live company page stays while its board holds this many open roles (selectLanders `keepFloor`). */
+export const LANDER_KEEP_FLOOR = 50;
+/** At most this many such pages above the ceiling, so the set cannot creep without bound. */
+export const LANDER_KEEP_FLOOR_CAP = 120;
+
+export function selectLanders(companyFacet, { openOf, displayName = (c) => c.name.trim(), unreadable = () => false, max = 500, min = 8, keep = null, keepRatio = 0.5, keepFloor = LANDER_KEEP_FLOOR, keepFloorCap = LANDER_KEEP_FLOOR_CAP, pin = null, demand = null, demandMin = 50, demandCap = 40 }) {
   const size = (c) => (typeof c.open === "number" ? c.open : (c.count ?? 0));
   const ranked = (Array.isArray(companyFacet) ? companyFacet : [])
     // Tilde is allowed: Oracle/Workday compound tokens (tenant~dc~site) are
@@ -694,6 +726,21 @@ export function selectLanders(companyFacet, { openOf, displayName = (c) => c.nam
       chosen = [...chosen.filter((c) => !drop.has(c.token)), ...held.slice(0, n)]
         .sort((a, b) => (openOf(b) ?? b.count ?? 0) - (openOf(a) ?? a.count ?? 0));
     }
+  }
+  // A LIVE PAGE KEEPS ITS PLACE WHILE ITS BOARD HAS ROLES (SEO audit
+  // 2026-12-06, upgrade 4). The ratio above is relative: on 2026-12-06 the cut
+  // stood at 273, so Cinemark (116), Tory Burch (125) and VITAS (132), each
+  // indexable since 2026-10-18, went to a stub while their boards still
+  // listed over a hundred roles, and the rank their "[brand] jobs" pages had
+  // built went with them. A board indexable today (`keep`) that is still out
+  // after the swap stays while it holds at least `keepFloor` open roles, the
+  // largest first, at most `keepFloorCap` of them above the ceiling. It adds
+  // no page new to the index, and every later rule (the name gate, the
+  // duplicate and thin rules) judges it as any other.
+  if (keep && keep.size && keepFloor > 0 && keepFloorCap > 0) {
+    const have = new Set(chosen.map((c) => c.token));
+    const floor = ranked.filter((c) => isKept(c) && !have.has(c.token) && (openOf(c) ?? c.count ?? 0) >= keepFloor).slice(0, keepFloorCap);
+    if (floor.length) chosen = [...chosen, ...floor].sort((a, b) => (openOf(b) ?? b.count ?? 0) - (openOf(a) ?? a.count ?? 0));
   }
   // DEMAND BOARDS ABOVE THE CEILING (SEO audit 2026-11-18, OPP-1;
   // src/data/demand-employers.ts): a board in `demand` that the volume cut
@@ -1390,15 +1437,18 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
     ? `<h2>Is ${esc(nm)} hiring?</h2>
             <p data-hiring-line="">${esc(hiringLine.trim())}</p>`
     : "";
+  // The ?country= and ?category= links serve this page's bytes with this
+  // page's canonical (SEO audit 2026-12-06, upgrade 6): a person still gets the
+  // filtered board, a crawler spends nothing on the copies.
   const factsHtml = [
     answerHtml,
     facts?.countries?.length
       ? `<h2>${where}</h2>
-            <p>The countries holding the most of its roles ${factsScope}: ${facts.countries.map((x) => `<a href="${href}?country=${encodeURIComponent(x.code)}">${esc(x.name)}</a>`).join(", ")}.</p>`
+            <p>The countries holding the most of its roles ${factsScope}: ${facts.countries.map((x) => `<a href="${href}?country=${encodeURIComponent(x.code)}" rel="nofollow">${esc(x.name)}</a>`).join(", ")}.</p>`
       : "",
     facts?.fields?.length
       ? `<h2>${fieldsHead}</h2>
-            <p>The fields holding the most of its roles ${factsScope}: ${facts.fields.map((x) => `<a href="${href}?category=${encodeURIComponent(x.slug)}">${esc(x.label)}</a>`).join(", ")}. Fields are our own sorting of each posting's title, never a label the employer applied.</p>
+            <p>The fields holding the most of its roles ${factsScope}: ${facts.fields.map((x) => `<a href="${href}?category=${encodeURIComponent(x.slug)}" rel="nofollow">${esc(x.label)}</a>`).join(", ")}. Fields are our own sorting of each posting's title, never a label the employer applied.</p>
             <p>Every employer's openings in ${facts.fields.length === 1 ? "that field" : "those fields"}: ${facts.fields.map((x) => `<a href="/jobs/field/${encodeURIComponent(x.slug)}">${esc(x.label)} jobs</a>`).join(" · ")}.</p>`
       : "",
     // GEO-3: React's pay line, under its gate and in its words, dated the day the bake read it.
