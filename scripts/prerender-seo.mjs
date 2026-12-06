@@ -40,7 +40,7 @@ import { readAgencyTokens } from "./prerender-agency.mjs";
 // The SEO round of 2026-10-18: one source sentence, the conditional re-check,
 // the banned phrases, the entity graph, the board snapshot, the legal text
 // read from the pages the app renders, and the route-chunk preloads.
-import { postingReserveSplit, boardVendorOf, POSTING_EXPIRY_NEAR_DAYS } from "./prerender-pages.mjs";
+import { postingReserveSplit, postingRunwaySplit, postingHasRunway, boardVendorOf, POSTING_EXPIRY_NEAR_DAYS, POSTING_MIN_DAYS_LEFT } from "./prerender-pages.mjs";
 import {
   SOURCE_SENTENCE, BOARD_SOURCE_SENTENCE, RECHECK_CLAUSE, postingSourceSentence, SEEKER_HOSTS_LABEL, OFF_PAGE_HOST_NAMES,
   bannedSourcePhrasesIn, orgNode, orgRef, websiteRef, withWebsiteGraph, boardSnapshot, asOfPhrase, ORG_ID, fitSentence,
@@ -3521,6 +3521,17 @@ export { fieldWeeks } from "../src/lib/field-weeks";
         detailed.length = 0;
         detailed.push(...split.keep);
       }
+      // THE PUBLISH RUNWAY (upgrade 3, postingRunwaySplit): a carried page
+      // whose window closes before the next publish could replace it retires
+      // now, to the honest page, rather than outlive its own 30-day sentence.
+      let retiredRunway = 0;
+      {
+        const split = postingRunwaySplit(detailed, { today: TODAY, validThroughOf: (d) => D.postingValidThrough(d.job) });
+        for (const d of split.retire) stubs.push({ id: d.job.id, path: D.postingPagePath(d.job.id), state: "retired", basis: "expiring", job: d.job, title: d.job.title, company: d.job.company });
+        retiredRunway = split.retire.length;
+        detailed.length = 0;
+        detailed.push(...split.keep);
+      }
       const carriedLive = detailed.length;
 
       // Rule 3 — the rest of the budget goes to the newest eligible postings.
@@ -3578,6 +3589,8 @@ export { fieldWeeks } from "../src/lib/field-weeks";
       if (poolDuplicates) console.warn(`[prerender-seo] posting pool: ${poolDuplicates} duplicate row(s) across offset pages — the board shifted under the walk; deduped by id`);
 
       let freshNameRefused = 0;
+      let freshShortRunway = 0;
+      const hasRunway = (j) => postingHasRunway(D.postingValidThrough(j), TODAY);
       let freshNameUnreviewed = 0;
       // B04 (LINK-07, F09): the budget goes first to employers with a company
       // page this bake writes, one per employer a round and up to three each
@@ -3599,6 +3612,7 @@ export { fieldWeeks } from "../src/lib/field-weeks";
       // only) after it, by the same rules, on the row the board returns.
       const preJudge = (j) => {
         if (!eligibleRow(j)) return false;
+        if (!hasRunway(j)) { freshShortRunway++; return false; }
         const nameWhy = freshNameReason(j);
         if (nameWhy === "unreviewed tenant name") { freshNameUnreviewed++; return false; }
         if (nameWhy) { freshNameRefused++; return false; }
@@ -3627,6 +3641,7 @@ export { fieldWeeks } from "../src/lib/field-weeks";
         const cachedIds = new Set(picked.filter((j) => j.cached).map((j) => j.id));
         for (const c of await readDetails(picked.map((j) => j.id))) {
           if (c.state !== "found" || !eligibleRow(c.job) || !describedEnough(c.description)) continue;
+          if (!hasRunway(c.job)) { freshShortRunway++; continue; }
           if (cachedIds.has(c.id)) {
             const nameWhy = freshNameReason(c.job);
             if (nameWhy === "unreviewed tenant name") { freshNameUnreviewed++; continue; }
@@ -3848,7 +3863,7 @@ export { fieldWeeks } from "../src/lib/field-weeks";
             </ul>
           </section>`;
       }
-      console.log(`[prerender-seo] posting pages: carried ${carriedPaths.length} / live ${postingPaths.length} of a ceiling of ${POSTING_PAGE_CEILING} (${carriedLive} carried, ${freshWritten} new (${freshFromCache} read from company pages' cached openings) from a pool of ${pool.length} over ${poolPagesRead} list page${poolPagesRead === 1 ? "" : "s"}, ${eligible.length} eligible, ${freshNameRefused} new refused for an employer name that cannot be printed, ${freshNameUnreviewed} new refused for a name no one wrote (the board's own code)) / gone ${stubCount("gone")} / retired ${stubCount("retired")} / seeded ${stubCount("seeded")} (published before the ledger, never re-read; ${seededPostings.added} added this bake) / unchecked ${stubCount("unchecked")} / tombstones ${stubCount("tombstone")}; ${withPay} show employer-stated pay on the page (none in the markup); ${titlesDisambiguated} title${titlesDisambiguated === 1 ? "" : "s"} took its town, its stated date or a short reference to stay unique; fresh budget ${freshBudget} (carried live ${carriedLive}, ceiling ${POSTING_PAGE_CEILING}; ${retiredExpiring} expiring within ${POSTING_EXPIRY_NEAR_DAYS} days gave way to the reserve); ${countryMismatch} with a location ending in another country (job markup withheld; a carried one keeps its page under D7 and is on the dry run); ${nameWithheld} carried with an employer name the gate refuses (job markup withheld, "the employer" printed, on the dry run); ${unreadWithheld} Workday page${unreadWithheld === 1 ? "" : "s"} neither this bake nor a daily check from the last ${OPEN_READ_FRESH_HOURS} h read as open (${CHECK_READS.size} check read${CHECK_READS.size === 1 ? "" : "s"} in scripts/seo-seed/employer-stated.txt; job markup withheld, the page kept; the rule ${CHECK_READS_FRESH ? "on" : `OFF, the file's newest line ${CHECK_READS.size ? `older than ${OPEN_READ_FRESH_HOURS} h` : "missing"}`}); carry base: live sitemap ${liveSitemap ? "read" : "UNREAD"}, ledger ${ledgerSource}; job markup ${D.JOB_POSTING_MARKUP === false ? "OFF by the owner's STOP switch (src/config/seo-switches.ts): every live page kept, none marked up" : "on"}`);
+      console.log(`[prerender-seo] posting pages: carried ${carriedPaths.length} / live ${postingPaths.length} of a ceiling of ${POSTING_PAGE_CEILING} (${carriedLive} carried, ${freshWritten} new (${freshFromCache} read from company pages' cached openings) from a pool of ${pool.length} over ${poolPagesRead} list page${poolPagesRead === 1 ? "" : "s"}, ${eligible.length} eligible, ${freshNameRefused} new refused for an employer name that cannot be printed, ${freshNameUnreviewed} new refused for a name no one wrote (the board's own code)) / gone ${stubCount("gone")} / retired ${stubCount("retired")} / seeded ${stubCount("seeded")} (published before the ledger, never re-read; ${seededPostings.added} added this bake) / unchecked ${stubCount("unchecked")} / tombstones ${stubCount("tombstone")}; ${withPay} show employer-stated pay on the page (none in the markup); ${titlesDisambiguated} title${titlesDisambiguated === 1 ? "" : "s"} took its town, its stated date or a short reference to stay unique; fresh budget ${freshBudget} (carried live ${carriedLive}, ceiling ${POSTING_PAGE_CEILING}; ${retiredExpiring} expiring within ${POSTING_EXPIRY_NEAR_DAYS} days gave way to the reserve; ${retiredRunway} carried and ${freshShortRunway} new with under ${POSTING_MIN_DAYS_LEFT} days of window left not written live); ${countryMismatch} with a location ending in another country (job markup withheld; a carried one keeps its page under D7 and is on the dry run); ${nameWithheld} carried with an employer name the gate refuses (job markup withheld, "the employer" printed, on the dry run); ${unreadWithheld} Workday page${unreadWithheld === 1 ? "" : "s"} neither this bake nor a daily check from the last ${OPEN_READ_FRESH_HOURS} h read as open (${CHECK_READS.size} check read${CHECK_READS.size === 1 ? "" : "s"} in scripts/seo-seed/employer-stated.txt; job markup withheld, the page kept; the rule ${CHECK_READS_FRESH ? "on" : `OFF, the file's newest line ${CHECK_READS.size ? `older than ${OPEN_READ_FRESH_HOURS} h` : "missing"}`}); carry base: live sitemap ${liveSitemap ? "read" : "UNREAD"}, ledger ${ledgerSource}; job markup ${D.JOB_POSTING_MARKUP === false ? "OFF by the owner's STOP switch (src/config/seo-switches.ts): every live page kept, none marked up" : "on"}`);
       // CONTENT-9: new postings left out as the same job as a page claimed before them.
       console.log(`[prerender-seo] posting pages: ${freshSameJob} new posting${freshSameJob === 1 ? "" : "s"} left out as the same job as a page already claimed (same employer and place, a title a typo apart, descriptions 0.95 the same); a carried duplicate is a retired stub naming its twin`);
       // A carried page the board did not answer for is the symptom to look at
