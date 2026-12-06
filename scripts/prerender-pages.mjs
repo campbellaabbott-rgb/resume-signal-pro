@@ -1086,6 +1086,29 @@ export async function readCompanyIntel({ tokens, fetchIntel, deadlineMs = 90_000
   return { intelOf, skipped };
 }
 
+/**
+ * THE GROWTH READ FOR THE EMPLOYER PAGES' "IS {X} HIRING?" LINE (SEO audit
+ * 2026-11-28, upgrade 7): ONE batched get_company_growth call over every
+ * lander token, never one per token, taken from the bake's board-call
+ * ceiling (`budget`, one read reserved from boardBudget before the posting
+ * block can spend it). `fetchGrowth(tokens)` answers the parsed rows, or
+ * null on a refusal. Any outcome but an array of rows -- no budget left, a
+ * refusal, a throw, a timeout -- is `state` "skipped" or "failed" with no
+ * rows, and every page then prints no growth sentence: a read we did not make
+ * is our side, never a reading of the employer.
+ */
+export async function readLanderGrowth({ tokens, budget, fetchGrowth }) {
+  const asked = [...new Set((tokens ?? []).filter((t) => typeof t === "string" && t))];
+  if (!asked.length) return { rows: null, state: "none", asked: 0 };
+  if (!budget || !budget.take()) return { rows: null, state: "skipped", asked: asked.length };
+  try {
+    const rows = await fetchGrowth(asked);
+    return Array.isArray(rows) ? { rows, state: "read", asked: asked.length } : { rows: null, state: "failed", asked: asked.length };
+  } catch {
+    return { rows: null, state: "failed", asked: asked.length };
+  }
+}
+
 /** Up to three named places and three named fields from one get_company_intel answer. */
 export function landerFacts(intel, { countryName, fieldLabel }) {
   const rows = (v, key) => (Array.isArray(v) ? v : [])
@@ -1319,7 +1342,7 @@ export function landerPayHtml(pay, { openN = null, readOn = null, esc, copy = LA
             <p>${esc(C.payBasis)}</p>`;
 }
 
-export function companyLanderPage({ token, name, primaryToken, robots = null, canonicalTo = null, openN, countedOn = null, intelOn = null, facts, openings = [], openingsAt = null, vendor = null, boards = 1, nameShared = false, collision = null, boardCompanies, site, esc, possessive, fmt, href: hrefOf, kind = "employer", copy = LANDER_KIND_COPY }) {
+export function companyLanderPage({ token, name, primaryToken, robots = null, canonicalTo = null, openN, countedOn = null, intelOn = null, facts, openings = [], openingsAt = null, vendor = null, boards = 1, nameShared = false, collision = null, boardCompanies, site, esc, possessive, fmt, href: hrefOf, kind = "employer", copy = LANDER_KIND_COPY, hiringLine = null }) {
   const C = { ...LANDER_KIND_COPY, ...(copy ?? {}) };
   const nm = name;
   const isPrimary = primaryToken === token;
@@ -1357,7 +1380,18 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
   const openingRow = (p) => (typeof p.href === "string" && p.href
     ? `<li><a href="${esc(p.href)}">${esc(p.title)}</a>${p.place ? ` — ${esc(p.place)}` : ""}</li>`
     : `<li>${esc(p.title)}${p.place ? ` — ${esc(p.place)}` : ""}</li>`);
+  // "IS {X} HIRING?" (SEO audit 2026-11-28, upgrade 7): the line the bake
+  // built with src/lib/company/hiring-line.ts, the same function the React
+  // card calls -- the count above restated with its date, and a growth
+  // sentence only when this token's own reading grew or stayed under the bar.
+  // An employer's own board only: never the federal listing site, an agency's
+  // clients' roles, or a name two hiring systems share.
+  const answerHtml = !usajobs && !agency && !collided && hasN && typeof hiringLine === "string" && hiringLine.trim()
+    ? `<h2>Is ${esc(nm)} hiring?</h2>
+            <p data-hiring-line="">${esc(hiringLine.trim())}</p>`
+    : "";
   const factsHtml = [
+    answerHtml,
     facts?.countries?.length
       ? `<h2>${where}</h2>
             <p>The countries holding the most of its roles ${factsScope}: ${facts.countries.map((x) => `<a href="${href}?country=${encodeURIComponent(x.code)}">${esc(x.name)}</a>`).join(", ")}.</p>`

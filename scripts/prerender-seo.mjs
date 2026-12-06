@@ -26,7 +26,7 @@ import { dirname, join, resolve } from "node:path";
 import {
   PRERENDER_LEDGER_PATH, POSTING_STUB_KEEP_DAYS, callBudget, companyLanderPage, contentFingerprint, landerFacts, landerHasOwnContent, landerRobots, landerThinBreaker,
   bakeLanders, D7_TRUSTED_COMPANY_TOKENS, employerBoardsOf, employerPageOf, pooledMembersOf, carrySitemaps, pageLastmod, postingCarryBase, postingCheckState, postingFreshBudget, freshPoolOrder, postingFreshNameReason, postingPoolWalksOn, postingRowEligible, postingStubEntry, postingStubPage, keptPostingStub, postingStubPageBasis, withRetiredMark,
-  LANDER_OPENINGS_READS, LANDER_OPENINGS_SHOWN, LLMS_TXT_COMPANIES, companiesLlmsLine, readCompanyIntel, llmsTxtCompaniesCount, duplicateSkeletons, landerBreakers, landerOpenings, landerSkeleton, nextOpeningsCache, openingsFromList, openingsToRead,
+  LANDER_OPENINGS_READS, LANDER_OPENINGS_SHOWN, LLMS_TXT_COMPANIES, companiesLlmsLine, readCompanyIntel, readLanderGrowth, llmsTxtCompaniesCount, duplicateSkeletons, landerBreakers, landerOpenings, landerSkeleton, nextOpeningsCache, openingsFromList, openingsToRead,
 } from "./prerender-pages.mjs";
 // The once-published pages, the ceiling, the dates and the duplicate groups
 // (SEO-002, SEO-025, SEO-036 and decision 5 of the design upgrade's README).
@@ -883,6 +883,7 @@ export { systemLabel } from "../src/lib/listing/apply-url";
 export { POSTING_MIN_DESCRIPTION, postingDescribedEnough, postingMarkupGate, postingNameVerdict } from "../src/components/jobs/posting-page";
 export { isCollidedToken } from "../src/lib/board-collisions";
 export { FEDERAL_LISTING_RESULT_CAP, isFederalListingBoard } from "../src/lib/company/lander-model";
+export { hiringLine, growthRowsByToken, HIRING_LINE_GROWTH_MIN_RATE_PCT } from "../src/lib/company/hiring-line";
 export { default as EN_COMPANY_SHARD } from "../src/i18n/shards/company/en.json";
 export { default as EN_HOME_SHARD } from "../src/i18n/shards/home/en.json";
 export { default as EN_PRICING_SHARD } from "../src/i18n/shards/pricing/en.json";
@@ -921,6 +922,11 @@ export { fieldWeeks } from "../src/lib/field-weeks";
   const BAKE_BOARD_CALL_BUDGET = 721;
   const boardBudget = callBudget(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS);
   const openingsBudget = callBudget(LANDER_OPENINGS_READS);
+  // The employer pages' one batched growth read (readLanderGrowth) is taken
+  // from boardBudget HERE, before the posting block can spend it, so it is
+  // inside the same ceiling and never starved by it; a bake whose budget is
+  // already gone holds none, and every page then prints no growth sentence.
+  const growthBudget = callBudget(boardBudget.take() ? 1 : 0);
   const TODAY = new Date().toISOString().slice(0, 10);
 
   // ---- What the LIVE site published last time ----
@@ -4155,6 +4161,33 @@ export { fieldWeeks } from "../src/lib/field-weeks";
         for (const [t, j] of intelRead) intelOf.set(t, j);
         if (intelSkipped) console.warn(`[prerender-seo] company intel: stopped early (deadline or repeated failures) — ${intelSkipped} of ${intelAsked.length} employer pages state no places or fields this bake`);
       }
+      // "IS {X} HIRING?" (SEO audit 2026-11-28, upgrade 7): get_company_growth
+      // for every lander token in ONE call, from growthBudget (boardBudget's
+      // reserved read). Rows are keyed by their own company_token and a page
+      // reads only its own token's row. A skipped or failed read leaves the
+      // map empty: every page prints its count sentence and no growth one.
+      const growthOf = new Map();
+      {
+        const growthAsked = LANDERS.filter((c) => !D.isCollidedToken(c.token) && landerKindOf(c.token) === "employer").map((c) => c.token);
+        const growthRead = supaUrl6 && supaKey6
+          ? await readLanderGrowth({
+            tokens: growthAsked,
+            budget: growthBudget,
+            fetchGrowth: async (tokens) => {
+              const r = await fetch(`${supaUrl6}/rest/v1/rpc/get_company_growth`, {
+                method: "POST",
+                headers: { apikey: supaKey6, Authorization: `Bearer ${supaKey6}`, "Content-Type": "application/json" },
+                body: JSON.stringify({ p_tokens: tokens }),
+                signal: AbortSignal.timeout(30000),
+              });
+              return r.ok ? await r.json() : null;
+            },
+          })
+          : { rows: null, state: "skipped", asked: growthAsked.length };
+        for (const [t, row] of D.growthRowsByToken(growthRead.rows)) growthOf.set(t, row);
+        if (growthRead.state !== "read" && growthRead.asked) console.warn(`[prerender-seo] company growth: ${growthRead.state === "failed" ? "the batched read failed" : "not read (offline or no board-call budget left)"} — none of ${growthRead.asked} employer pages prints a growth sentence this bake`);
+        else if (growthRead.state === "read") console.log(`[prerender-seo] company growth: one read, ${growthOf.size} of ${growthRead.asked} tokens answered`);
+      }
       // Each employer's listing: the never-read and oldest first, one board
       // read each from openingsBudget; every answer joins the ledger's cache.
       const listedTokens = primaries0.filter((c) => !c.unreadable).map((c) => c.token);
@@ -4244,8 +4277,15 @@ export { fieldWeeks } from "../src/lib/field-weeks";
         const openN = openRolesOf(c);
         const pooled = pooledOpen(c);
         const nameShared = c.primary !== c.token && c.sameEmployer === false;
+        const growthRow = growthOf.get(c.token) ?? null;
+        // The same sentence React's card prints (src/lib/company/hiring-line.ts),
+        // from this page's own count, its counted day and its OWN token's row.
+        const hiringLine = D.hiringLine({
+          name: c.name, openN: pooled ? pooled.open : openN, countedOn: COUNTED_ON, boards: pooled ? pooled.boards : 1,
+          growth: growthRow ? { verdict: growthRow.verdict, row: growthRow } : null, minRatePct: D.HIRING_LINE_GROWTH_MIN_RATE_PCT, lang: "en",
+        });
         return companyLanderPage({
-          token: c.token, name: c.name, primaryToken: info.primary.token, robots, canonicalTo, openN: pooled ? pooled.open : openN, boards: pooled ? pooled.boards : 1,
+          token: c.token, name: c.name, primaryToken: info.primary.token, robots, canonicalTo, openN: pooled ? pooled.open : openN, boards: pooled ? pooled.boards : 1, hiringLine,
           countedOn: COUNTED_ON, intelOn: TODAY, facts: info.facts, openings: info.openings, openingsAt: info.at, vendor: vendorOfToken(c.token), nameShared, collision: collisionOf(c.token), boardCompanies,
           site: SITE, esc, possessive, fmt: (n) => fmt(n), href: landerPath, kind: landerKindOf(c.token), copy: KIND_COPY,
         });

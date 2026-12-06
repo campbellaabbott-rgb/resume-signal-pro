@@ -22,7 +22,13 @@
 // line names what it counts -- rows served on our daily read, counted
 // differently from open roles -- and a rise under the bar reads "Not a rise of
 // 25% or more: 69 on Oct 4, 72 on Oct 11", never "No rise" over a rise. The
-// card does not repeat the open-roles figure: the header owns that number.
+// card does not repeat the open-roles figure: the header owns that number --
+// save in one place. "IS {X} HIRING?" (SEO audit 2026-11-28, upgrade 7): when
+// the page hands it `answer`, the card opens with the sentence the baked
+// lander prints (src/lib/company/hiring-line.ts, one function for both
+// runtimes): the page's own count restated with its date, then a growth
+// sentence only for "grew" or "no-growth" on this board, and nothing about
+// growth when the reading is unknown.
 import { Activity, Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -39,6 +45,7 @@ import { tPlural } from "@/lib/company/plural";
 import type { ActivelyHiringInput, GatedRecordInput, GrowthVerdictInput } from "@/lib/company/lander-model";
 import { Chip } from "@/components/ui/chip";
 import { ProfileSection, WhyDisclosure } from "./parts";
+import { hiringLine } from "@/lib/company/hiring-line";
 
 /** One row of get_company_fill_curve, as much of it as the card prints. */
 export interface RecordCurve extends HiringRecordRow {
@@ -97,6 +104,30 @@ export interface HiringRecordInput {
    * is never read as the pooled count. Absent or null with one board.
    */
   oneBoardOf?: { n: number; board: string } | null;
+  /**
+   * The "Is {X} hiring?" line's inputs, from the page (SEO audit 2026-11-28,
+   * upgrade 7): the employer's printed name and the page's one open-roles
+   * figure with the time it was counted. Absent or null: no line. Only an
+   * employer's own board hands it (never USAJOBS, an agency, a shared name).
+   */
+  answer?: { name: string | null; value: number; floor: boolean; asOf: string | null; boards?: number | null } | null;
+}
+
+/**
+ * The "Is {X} hiring?" sentence for this card, or null: hiringLine over the
+ * page's figure and this board's growth reading, the bar from the page's
+ * constant. English readers only for now -- the bake is English and the
+ * sentence has no locale strings yet -- so no other reader gets an English
+ * sentence in the middle of their own language.
+ */
+export function recordAnswerLine(input: HiringRecordInput | null | undefined, lang: string): string | null {
+  const a = input?.answer;
+  if (!a || !/^en\b/i.test(lang || "")) return null;
+  return hiringLine({
+    name: a.name, openN: a.value, floor: a.floor, countedOn: a.asOf, boards: a.boards ?? 1,
+    growth: { verdict: input!.growth.verdict, row: input!.growth.row },
+    minRatePct: input!.bars.growthMinRatePct, lang,
+  });
 }
 
 const num = (v: unknown): number => {
@@ -188,6 +219,7 @@ export function HiringRecordCard({ input, floorOnly = false, headingLevel = 2, l
   const tracking = num(c.tracking_days) || 0;
   const g = input.growth.row;
   const lead = recordLead(t, input, lang);
+  const answer = recordAnswerLine(input, lang);
   const positive = input.actively === "positive";
   const why = t("companyProfile.record.why", "Why?");
   const title = t("companyProfile.record.title", "Hiring record");
@@ -299,6 +331,9 @@ export function HiringRecordCard({ input, floorOnly = false, headingLevel = 2, l
         <p className="text-xs font-medium text-muted-foreground" data-record-one-board="">
           {t("boardUi.recordOneBoard", "Hiring record for one of this employer's {{n}} boards: {{board}}", { n: input.oneBoardOf.n, board: input.oneBoardOf.board })}
         </p>
+      )}
+      {answer && (
+        <p className="text-sm text-foreground" data-hiring-line="">{answer}</p>
       )}
       <p className="flex items-start gap-2 text-sm font-medium text-foreground" data-record-lead="">
         <Activity className={positive ? "mt-0.5 h-4 w-4 shrink-0 text-signal" : "mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"} aria-hidden="true" />

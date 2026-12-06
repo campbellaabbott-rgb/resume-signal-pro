@@ -7371,6 +7371,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     computedAt: curveAnsweredAt,
     // The record reads the page's own board; on a pooled page it says so.
     oneBoardOf: landerModel?.recordBoard && landerModel.pooledBoards ? { n: landerModel.pooledBoards, board: landerModel.recordBoard } : null,
+    // "Is {X} hiring?" (SEO audit 2026-11-28, upgrade 7): the page's one figure and its name, on an employer's own board only.
+    answer: landerModel?.variant === "standard" && !landerModel.name.generic && landerModel.openRoles
+      ? { name: landerModel.name.name, value: landerModel.openRoles.value, floor: landerModel.openRoles.floor, asOf: landerModel.openRoles.asOf, boards: landerModel.pooledBoards }
+      : null,
   } : null;
 
   // Company-page fill curve: one lifecycle-derived lookup per company page.
