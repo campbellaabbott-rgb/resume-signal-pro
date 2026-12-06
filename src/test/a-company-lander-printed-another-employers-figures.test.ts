@@ -22,6 +22,7 @@ import { resolve } from "node:path";
 const rpc = vi.fn(async (_f: string, _a?: Record<string, unknown>) => ({ data: null }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: (f: string, a?: Record<string, unknown>) => rpc(f, a) } }));
 import { getEmployerCtx } from "@/lib/employer-context";
+import { growthRowsByToken, hiringLine } from "@/lib/company/hiring-line";
 
 vi.setConfig({ hookTimeout: 120_000, testTimeout: 30_000 });
 
@@ -100,5 +101,41 @@ describe("a company lander printed another employer's figures", () => {
     await getEmployerCtx("acme~wd1~Careers", "workday");
     await getEmployerCtx("acme~wd1~Campus", "workday");
     expect(rpc.mock.calls.filter(([f]) => f === "get_company_intel").length).toBe(1);
+  });
+});
+
+// The "Is {X} hiring?" line (SEO audit 2026-11-28, upgrade 7) adds two fields
+// to every baked lander: a growth verdict and its 7-day counts. They are read
+// in ONE batched get_company_growth call over all the lander tokens, so a
+// page must take the row whose company_token is its own -- never the batch's
+// first row, never a row by position, never a sibling site's.
+describe("the hiring line's growth figures are the page's own token's", () => {
+  const rows = [
+    { company_token: "eu~rubyhotels", verdict: "grew", baseline_day: "2026-11-27", baseline_served: 100, latest_day: "2026-12-04", latest_served: 140, rate: 0.4 },
+    { company_token: "pwc~wd3~Tax", verdict: "grew", baseline_day: "2026-11-27", baseline_served: 200, latest_day: "2026-12-04", latest_served: 300, rate: 0.5 },
+    { company_token: "eu~lookers", verdict: "no-growth", baseline_day: "2026-11-27", baseline_served: 31, latest_day: "2026-12-04", latest_served: 33, rate: 0.0645 },
+  ];
+  const byToken = growthRowsByToken(rows);
+  const lineFor = (token: string, name: string) => {
+    const r = byToken.get(token) ?? null;
+    return hiringLine({ name, openN: 40, countedOn: "2026-12-04", growth: r ? { verdict: r.verdict, row: r } : null, minRatePct: 25, lang: "en" });
+  };
+
+  it("each token reads its own row, and a token with no row reads none", () => {
+    expect(byToken.get("eu~lookers")?.latest_served).toBe(33);
+    expect(lineFor("eu~lookers", "Lookers")).toMatch(/31 on .*, 33 on /);
+    expect(lineFor("eu~lookers", "Lookers")).not.toMatch(/\b140\b|\b300\b|rise of 40%|rise of 50%/);
+    // A Workday site with no row of its own does not borrow its sibling's.
+    expect(byToken.has("pwc~wd3~Advisory")).toBe(false);
+    expect(lineFor("pwc~wd3~Advisory", "PwC")).not.toMatch(/rise|rows served/i);
+    // Rows with no token of their own are dropped, never assigned by position.
+    expect(growthRowsByToken([{ ...rows[0], company_token: null }, null, 7]).size).toBe(0);
+  });
+
+  it("the bake hands each page the row keyed by its own token", () => {
+    const bake = readFileSync(resolve(__dirname, "../../scripts/prerender-seo.mjs"), "utf8");
+    expect(bake).toMatch(/for \(const \[t, row\] of D\.growthRowsByToken\(growthRead\.rows\)\) growthOf\.set\(t, row\);/);
+    expect(bake).toMatch(/const growthRow = growthOf\.get\(c\.token\) \?\? null;/);
+    expect(bake).toMatch(/hiringLine = D\.hiringLine\(\{\s*name: c\.name, openN: pooled \? pooled\.open : openN, countedOn: COUNTED_ON,/);
   });
 });
