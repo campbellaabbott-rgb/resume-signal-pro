@@ -1,6 +1,6 @@
 # Open tasks — 2026-12-05
 - [x] Googlebot 403s checked in Cloudflare (Nov 28–Dec 5): Google addresses had 332 successful job-page requests and zero 403s; 2,215 refusals came from other addresses (2,206 from two US ISP addresses). Both job rules already exempt verified bots. No rule changed.
-- [ ] Cancel the owner's own paying subscription in Stripe: one active $45/month subscription found; waiting for the owner to confirm this is theirs before cancellation.
+- [x] Owner confirmed the $45/month subscription; renewal cancelled in Stripe and verified by read-back. Paid access ends January 4, 2027 at 16:07 UTC; no refund or immediate termination requested.
 
 # Deployment checklist 55ea9bc59 — 2026-11-22
 - [x] Synced checkout is exactly 55ea9bc59120d189b1e1fbdb6c6d85501da81ff2; all requested source files are present.
