@@ -83,6 +83,8 @@ const RULES: Array<[string, EventRule]> = [
   ["optimization_features", { view: WORD, conversion: WORD }],
   ["cache_reanalyze", { conversion: oneOf(["button_click"]) }],
   ["agents", { view: WORD }],
+  // src/lib/web-vitals.ts: `${page kind}:${metric}:${rating}`.
+  ["web_vitals", { view: /^(?:home|jobs|field|company|posting|pricing|other):(?:lcp|inp|cls):(?:good|ni|poor)$/ }],
   ...Object.entries(AB_TEST_VARIANTS).flatMap(([name, variants]): Array<[string, EventRule]> => [
     [name, { view: oneOf(variants), conversion: oneOf(variants), purchase: true }],
     [clickTestName(name), { view: oneOf(variants) }],
