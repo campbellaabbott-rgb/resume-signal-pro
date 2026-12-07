@@ -87,7 +87,7 @@ function checkout(o: { ci?: string; deploy?: string; smoke?: string; s92?: strin
   put(".github/workflows/deploy.yml", o.deploy ?? DEPLOY);
   cp("scripts/check-functions.sh");
   put("scripts/post-publish-smoke.mjs", o.smoke ?? SMOKE);
-  for (const p of ["scripts/indexnow-ping.mjs", "scripts/google-indexing-notify.mjs", "scripts/seo-previous-publish.mjs", ".env", "public/sitemap.xml",
+  for (const p of ["scripts/indexnow-ping.mjs", "scripts/baked-page-verdict.mjs", "scripts/google-indexing-notify.mjs", "scripts/seo-previous-publish.mjs", ".env", "public/sitemap.xml",
     "supabase/functions/free-keyword-scan/index.ts", "supabase/functions/agent-mcp/oauth.ts", "supabase/functions/agent-mcp/as-probe.ts"]) cp(p);
   put("scripts/verify-deploy.d/92-w4b-payments-delivery.sh", o.s92 ?? S92);
   // The ledger prints the fixture and lends the real buildOf and buildAtLeast.
