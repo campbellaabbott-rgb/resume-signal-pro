@@ -109,6 +109,7 @@
       "seeAll": "Ver todas as vagas abertas na {{employer}}",
       "loading": "Carregando mais vagas…"
     },
+    "otherFields": "Outras áreas",
     "bakedPostings": {
       "title": "Vagas com página própria"
     }

@@ -85,6 +85,8 @@ describe("the page and the bake read the model, not the guess", () => {
   it("a description opens with a capital (SEO-F16)", () => {
     expect(capitalizeFirst("enfermería, paciente")).toBe("Enfermería, paciente");
     // The five are the list with no word twice (CONTENT-N6), still opened with a capital.
-    expect(page).toContain("capitalizeFirst(descriptionKeywords(esKeywords, slug).slice(0, 5).join(\", \"))");
+    // Since 2026-12-06 the page and the bake print one head (esIndustryKeywordsHead), which capitalises the first of the five.
+    expect(page).toContain("esIndustryKeywordsHead(slug, name, esKeywords)");
+    expect(readFileSync(resolve(__dirname, "../lib/seo/keyword-pages.ts"), "utf8")).toContain("descriptionKeywords(esKeywords, slug).slice(0, 5).map((k, i) => (i === 0 ? capitalizeFirst(k) : k))");
   });
 });

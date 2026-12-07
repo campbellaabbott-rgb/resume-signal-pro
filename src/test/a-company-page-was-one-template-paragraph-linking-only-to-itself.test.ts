@@ -56,8 +56,12 @@ const skeleton = (html: string, name: string) =>
 describe("a company page carries what the board knows about that employer and no other", () => {
   it("names where its roles are and in which fields, each linked into the board filtered that way", () => {
     const p = page("ms~wd5~external", "Morgan Stanley", 605, MS);
-    expect(p.content).toContain(`<a href="/jobs/company/ms~wd5~external?country=IN">India</a>`);
-    expect(p.content).toContain(`<a href="/jobs/company/ms~wd5~external?category=finance">Finance &amp; Accounting</a>`);
+    expect(p.content).toContain(`<a href="/jobs/company/ms~wd5~external?country=IN" rel="nofollow">India</a>`);
+    expect(p.content).toContain(`<a href="/jobs/company/ms~wd5~external?category=finance" rel="nofollow">Finance &amp; Accounting</a>`);
+    // SEO audit 2026-12-06, upgrade 6: each filter link serves this page's own bytes, so none is followed.
+    const filterLinks = [...p.content.matchAll(/<a href="\/jobs\/company\/[^"]*\?[^"]*"[^>]*>/g)].map((m) => m[0]);
+    expect(filterLinks.length).toBeGreaterThanOrEqual(2);
+    for (const a of filterLinks) expect(a).toContain('rel="nofollow"');
     expect(p.title).toBe("Morgan Stanley jobs: 605 open roles from their own hiring system");
   });
 

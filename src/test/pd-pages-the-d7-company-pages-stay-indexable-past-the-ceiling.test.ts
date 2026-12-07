@@ -72,12 +72,20 @@ describe("the four D7 company pages are one named list", () => {
 describe("main's ceiling rotated Martin Brower out (the defect, measured)", () => {
   it("without the pin, Martin Brower (107, under half of the 299 cut) is not chosen, even counted as indexable today", () => {
     const keep = new Set(["jobportal.martinbrower.com", "talent.reyesholdings.com", "icfcjb~ocs~CX_1", "eexs~us2~CX_3001"]);
-    const chosen = tokens(selectLanders(facet, { openOf, max: 500, keep }));
+    // The ratio rule as main had it (keepFloor: 0, the floor came 2026-12-06).
+    const chosen = tokens(selectLanders(facet, { openOf, max: 500, keep, keepFloor: 0 }));
     expect(chosen).toHaveLength(500);
     expect(chosen).not.toContain("jobportal.martinbrower.com");
     expect(chosen).not.toContain("eexs~us2~CX_3001");
     // Reyes Beverage Group (269) still clears half the cut, and Honeywell is in the plain top 500.
     expect(chosen).toEqual(expect.arrayContaining(["talent.reyesholdings.com", "icfcjb~ocs~CX_1"]));
+  });
+
+  it("with the live-page floor (SEO audit 2026-12-06, upgrade 4), Martin Brower's 107 roles keep it even unpinned; LCS's 13 do not", () => {
+    const keep = new Set(["jobportal.martinbrower.com", "talent.reyesholdings.com", "icfcjb~ocs~CX_1", "eexs~us2~CX_3001"]);
+    const chosen = tokens(selectLanders(facet, { openOf, max: 500, keep }));
+    expect(chosen).toContain("jobportal.martinbrower.com");
+    expect(chosen).not.toContain("eexs~us2~CX_3001");
   });
 });
 

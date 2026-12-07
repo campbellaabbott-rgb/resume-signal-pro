@@ -26,7 +26,7 @@ import { dirname, join, resolve } from "node:path";
 import {
   PRERENDER_LEDGER_PATH, POSTING_STUB_KEEP_DAYS, callBudget, companyLanderPage, contentFingerprint, landerFacts, landerHasOwnContent, landerRobots, landerThinBreaker,
   bakeLanders, D7_TRUSTED_COMPANY_TOKENS, employerBoardsOf, employerPageOf, pooledMembersOf, carrySitemaps, pageLastmod, postingCarryBase, postingCheckState, postingFreshBudget, freshPoolOrder, postingFreshNameReason, postingPoolWalksOn, postingRowEligible, postingStubEntry, postingStubPage, keptPostingStub, postingStubPageBasis, withRetiredMark,
-  LANDER_OPENINGS_READS, LANDER_OPENINGS_SHOWN, LLMS_TXT_COMPANIES, companiesLlmsLine, readCompanyIntel, llmsTxtCompaniesCount, duplicateSkeletons, landerBreakers, landerOpenings, landerSkeleton, nextOpeningsCache, openingsFromList, openingsToRead,
+  LANDER_OPENINGS_READS, LANDER_OPENINGS_SHOWN, LLMS_TXT_COMPANIES, companiesLlmsLine, readCompanyIntel, readLanderGrowth, llmsTxtCompaniesCount, duplicateSkeletons, landerBreakers, landerOpenings, landerSkeleton, nextOpeningsCache, openingsFromList, openingsToRead,
 } from "./prerender-pages.mjs";
 // The once-published pages, the ceiling, the dates and the duplicate groups
 // (SEO-002, SEO-025, SEO-036 and decision 5 of the design upgrade's README).
@@ -40,7 +40,7 @@ import { readAgencyTokens } from "./prerender-agency.mjs";
 // The SEO round of 2026-10-18: one source sentence, the conditional re-check,
 // the banned phrases, the entity graph, the board snapshot, the legal text
 // read from the pages the app renders, and the route-chunk preloads.
-import { postingReserveSplit, boardVendorOf, POSTING_EXPIRY_NEAR_DAYS } from "./prerender-pages.mjs";
+import { postingReserveSplit, postingRunwaySplit, postingHasRunway, boardVendorOf, POSTING_EXPIRY_NEAR_DAYS, POSTING_MIN_DAYS_LEFT } from "./prerender-pages.mjs";
 import {
   SOURCE_SENTENCE, BOARD_SOURCE_SENTENCE, RECHECK_CLAUSE, postingSourceSentence, SEEKER_HOSTS_LABEL, OFF_PAGE_HOST_NAMES,
   bannedSourcePhrasesIn, orgNode, orgRef, websiteRef, withWebsiteGraph, boardSnapshot, asOfPhrase, ORG_ID, fitSentence,
@@ -832,7 +832,7 @@ export { onetForRole } from "../src/lib/onet-match";
 export { roleListCopy } from "../src/lib/role-page-copy";
 export { ROLE_PAGES, rolesForIndustry, indexableRolesForIndustry, siblingRolePages } from "../src/data/roles";
 export { displayKeyword, industryLabel, inSentence, withArticle } from "../src/lib/seo/display-case";
-export { descriptionKeywords, industryKeywordsHead, roleKeywordsHead } from "../src/lib/seo/keyword-pages";
+export { descriptionKeywords, esIndustryKeywordsHead, industryKeywordsHead, roleKeywordsHead } from "../src/lib/seo/keyword-pages";
 export { TOOL_LANDINGS } from "../src/data/tool-landings";
 export { SCAN_RESULTS_WITHIN_SECONDS } from "../src/config/scan-timing";
 export { COMPETITORS, competitorWords } from "../src/data/competitors";
@@ -883,6 +883,7 @@ export { systemLabel } from "../src/lib/listing/apply-url";
 export { POSTING_MIN_DESCRIPTION, postingDescribedEnough, postingMarkupGate, postingNameVerdict } from "../src/components/jobs/posting-page";
 export { isCollidedToken } from "../src/lib/board-collisions";
 export { FEDERAL_LISTING_RESULT_CAP, isFederalListingBoard } from "../src/lib/company/lander-model";
+export { hiringLine, growthRowsByToken, HIRING_LINE_GROWTH_MIN_RATE_PCT } from "../src/lib/company/hiring-line";
 export { default as EN_COMPANY_SHARD } from "../src/i18n/shards/company/en.json";
 export { default as EN_HOME_SHARD } from "../src/i18n/shards/home/en.json";
 export { default as EN_PRICING_SHARD } from "../src/i18n/shards/pricing/en.json";
@@ -921,6 +922,11 @@ export { fieldWeeks } from "../src/lib/field-weeks";
   const BAKE_BOARD_CALL_BUDGET = 721;
   const boardBudget = callBudget(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS);
   const openingsBudget = callBudget(LANDER_OPENINGS_READS);
+  // The employer pages' one batched growth read (readLanderGrowth) is taken
+  // from boardBudget HERE, before the posting block can spend it, so it is
+  // inside the same ceiling and never starved by it; a bake whose budget is
+  // already gone holds none, and every page then prints no growth sentence.
+  const growthBudget = callBudget(boardBudget.take() ? 1 : 0);
   const TODAY = new Date().toISOString().slice(0, 10);
 
   // ---- What the LIVE site published last time ----
@@ -2019,13 +2025,6 @@ export { fieldWeeks } from "../src/lib/field-weeks";
   // fits; listDesc puts as many of a page's own items in front of its
   // sentence as fit, and drops them all before it would cut the sentence.
   const fitDesc = (...options) => options.find((o) => typeof o === "string" && o.length <= 160) ?? options[options.length - 1];
-  const listDesc = (items, joiner, tail) => {
-    for (let n = Math.min(items.length, 6); n >= 1; n--) {
-      const d = `${items.slice(0, n).join(", ")}${joiner}${tail}`;
-      if (d.length <= 160) return d;
-    }
-    return `${tail[0].toUpperCase()}${tail.slice(1)}`;
-  };
   // A description another module owns is kept whole to its last sentence
   // that fits (fitSentence, prerender-copy.mjs: never at an abbreviation,
   // never with a bracket left open); one whose first sentence alone is too
@@ -2458,9 +2457,9 @@ export { fieldWeeks } from "../src/lib/field-weeks";
       path: `/es/industrias/${slug}`,
       lang: "es",
       hreflang: { en: `/industries/${slug}`, es: `/es/industrias/${slug}` },
-      title: `Palabras Clave para Currículum de ${name} — Qué Buscan los ATS`.length > 68 ? `Palabras Clave para CV de ${name} — Guía ATS` : `Palabras Clave para Currículum de ${name} — Qué Buscan los ATS`,
-      // A snippet opens with a capital (SEO-F16).
-      description: listDesc(D.descriptionKeywords(esKeywords, slug).slice(0, 5).map((k, i) => (i === 0 ? D.capitalizeFirst(k) : k)), " y más: ", `las palabras clave, títulos y certificaciones que nuestro escáner busca en ${name.toLowerCase()}. Escaneo gratis.`),
+      // One head with the React page (upgrade 14, esIndustryKeywordsHead); a snippet opens with a capital (SEO-F16).
+      title: D.esIndustryKeywordsHead(slug, name, esKeywords).title,
+      description: D.esIndustryKeywordsHead(slug, name, esKeywords).description,
       // The Spanish pages carried no breadcrumb markup while the English
       // twins did (SEO-034).
       jsonLd: [breadcrumbLd([{ name: "Inicio", path: "/" }, { name: "Industrias", path: "/industries" }, { name, path: `/es/industrias/${slug}` }])],
@@ -3515,6 +3514,17 @@ export { fieldWeeks } from "../src/lib/field-weeks";
         detailed.length = 0;
         detailed.push(...split.keep);
       }
+      // THE PUBLISH RUNWAY (upgrade 3, postingRunwaySplit): a carried page
+      // whose window closes before the next publish could replace it retires
+      // now, to the honest page, rather than outlive its own 30-day sentence.
+      let retiredRunway = 0;
+      {
+        const split = postingRunwaySplit(detailed, { today: TODAY, validThroughOf: (d) => D.postingValidThrough(d.job) });
+        for (const d of split.retire) stubs.push({ id: d.job.id, path: D.postingPagePath(d.job.id), state: "retired", basis: "expiring", job: d.job, title: d.job.title, company: d.job.company });
+        retiredRunway = split.retire.length;
+        detailed.length = 0;
+        detailed.push(...split.keep);
+      }
       const carriedLive = detailed.length;
 
       // Rule 3 — the rest of the budget goes to the newest eligible postings.
@@ -3572,6 +3582,8 @@ export { fieldWeeks } from "../src/lib/field-weeks";
       if (poolDuplicates) console.warn(`[prerender-seo] posting pool: ${poolDuplicates} duplicate row(s) across offset pages — the board shifted under the walk; deduped by id`);
 
       let freshNameRefused = 0;
+      let freshShortRunway = 0;
+      const hasRunway = (j) => postingHasRunway(D.postingValidThrough(j), TODAY);
       let freshNameUnreviewed = 0;
       // B04 (LINK-07, F09): the budget goes first to employers with a company
       // page this bake writes, one per employer a round and up to three each
@@ -3593,6 +3605,7 @@ export { fieldWeeks } from "../src/lib/field-weeks";
       // only) after it, by the same rules, on the row the board returns.
       const preJudge = (j) => {
         if (!eligibleRow(j)) return false;
+        if (!hasRunway(j)) { freshShortRunway++; return false; }
         const nameWhy = freshNameReason(j);
         if (nameWhy === "unreviewed tenant name") { freshNameUnreviewed++; return false; }
         if (nameWhy) { freshNameRefused++; return false; }
@@ -3621,6 +3634,7 @@ export { fieldWeeks } from "../src/lib/field-weeks";
         const cachedIds = new Set(picked.filter((j) => j.cached).map((j) => j.id));
         for (const c of await readDetails(picked.map((j) => j.id))) {
           if (c.state !== "found" || !eligibleRow(c.job) || !describedEnough(c.description)) continue;
+          if (!hasRunway(c.job)) { freshShortRunway++; continue; }
           if (cachedIds.has(c.id)) {
             const nameWhy = freshNameReason(c.job);
             if (nameWhy === "unreviewed tenant name") { freshNameUnreviewed++; continue; }
@@ -3842,7 +3856,7 @@ export { fieldWeeks } from "../src/lib/field-weeks";
             </ul>
           </section>`;
       }
-      console.log(`[prerender-seo] posting pages: carried ${carriedPaths.length} / live ${postingPaths.length} of a ceiling of ${POSTING_PAGE_CEILING} (${carriedLive} carried, ${freshWritten} new (${freshFromCache} read from company pages' cached openings) from a pool of ${pool.length} over ${poolPagesRead} list page${poolPagesRead === 1 ? "" : "s"}, ${eligible.length} eligible, ${freshNameRefused} new refused for an employer name that cannot be printed, ${freshNameUnreviewed} new refused for a name no one wrote (the board's own code)) / gone ${stubCount("gone")} / retired ${stubCount("retired")} / seeded ${stubCount("seeded")} (published before the ledger, never re-read; ${seededPostings.added} added this bake) / unchecked ${stubCount("unchecked")} / tombstones ${stubCount("tombstone")}; ${withPay} show employer-stated pay on the page (none in the markup); ${titlesDisambiguated} title${titlesDisambiguated === 1 ? "" : "s"} took its town, its stated date or a short reference to stay unique; fresh budget ${freshBudget} (carried live ${carriedLive}, ceiling ${POSTING_PAGE_CEILING}; ${retiredExpiring} expiring within ${POSTING_EXPIRY_NEAR_DAYS} days gave way to the reserve); ${countryMismatch} with a location ending in another country (job markup withheld; a carried one keeps its page under D7 and is on the dry run); ${nameWithheld} carried with an employer name the gate refuses (job markup withheld, "the employer" printed, on the dry run); ${unreadWithheld} Workday page${unreadWithheld === 1 ? "" : "s"} neither this bake nor a daily check from the last ${OPEN_READ_FRESH_HOURS} h read as open (${CHECK_READS.size} check read${CHECK_READS.size === 1 ? "" : "s"} in scripts/seo-seed/employer-stated.txt; job markup withheld, the page kept; the rule ${CHECK_READS_FRESH ? "on" : `OFF, the file's newest line ${CHECK_READS.size ? `older than ${OPEN_READ_FRESH_HOURS} h` : "missing"}`}); carry base: live sitemap ${liveSitemap ? "read" : "UNREAD"}, ledger ${ledgerSource}; job markup ${D.JOB_POSTING_MARKUP === false ? "OFF by the owner's STOP switch (src/config/seo-switches.ts): every live page kept, none marked up" : "on"}`);
+      console.log(`[prerender-seo] posting pages: carried ${carriedPaths.length} / live ${postingPaths.length} of a ceiling of ${POSTING_PAGE_CEILING} (${carriedLive} carried, ${freshWritten} new (${freshFromCache} read from company pages' cached openings) from a pool of ${pool.length} over ${poolPagesRead} list page${poolPagesRead === 1 ? "" : "s"}, ${eligible.length} eligible, ${freshNameRefused} new refused for an employer name that cannot be printed, ${freshNameUnreviewed} new refused for a name no one wrote (the board's own code)) / gone ${stubCount("gone")} / retired ${stubCount("retired")} / seeded ${stubCount("seeded")} (published before the ledger, never re-read; ${seededPostings.added} added this bake) / unchecked ${stubCount("unchecked")} / tombstones ${stubCount("tombstone")}; ${withPay} show employer-stated pay on the page (none in the markup); ${titlesDisambiguated} title${titlesDisambiguated === 1 ? "" : "s"} took its town, its stated date or a short reference to stay unique; fresh budget ${freshBudget} (carried live ${carriedLive}, ceiling ${POSTING_PAGE_CEILING}; ${retiredExpiring} expiring within ${POSTING_EXPIRY_NEAR_DAYS} days gave way to the reserve; ${retiredRunway} carried and ${freshShortRunway} new with under ${POSTING_MIN_DAYS_LEFT} days of window left not written live); ${countryMismatch} with a location ending in another country (job markup withheld; a carried one keeps its page under D7 and is on the dry run); ${nameWithheld} carried with an employer name the gate refuses (job markup withheld, "the employer" printed, on the dry run); ${unreadWithheld} Workday page${unreadWithheld === 1 ? "" : "s"} neither this bake nor a daily check from the last ${OPEN_READ_FRESH_HOURS} h read as open (${CHECK_READS.size} check read${CHECK_READS.size === 1 ? "" : "s"} in scripts/seo-seed/employer-stated.txt; job markup withheld, the page kept; the rule ${CHECK_READS_FRESH ? "on" : `OFF, the file's newest line ${CHECK_READS.size ? `older than ${OPEN_READ_FRESH_HOURS} h` : "missing"}`}); carry base: live sitemap ${liveSitemap ? "read" : "UNREAD"}, ledger ${ledgerSource}; job markup ${D.JOB_POSTING_MARKUP === false ? "OFF by the owner's STOP switch (src/config/seo-switches.ts): every live page kept, none marked up" : "on"}`);
       // CONTENT-9: new postings left out as the same job as a page claimed before them.
       console.log(`[prerender-seo] posting pages: ${freshSameJob} new posting${freshSameJob === 1 ? "" : "s"} left out as the same job as a page already claimed (same employer and place, a title a typo apart, descriptions 0.95 the same); a carried duplicate is a retired stub naming its twin`);
       // A carried page the board did not answer for is the symptom to look at
@@ -4155,6 +4169,33 @@ export { fieldWeeks } from "../src/lib/field-weeks";
         for (const [t, j] of intelRead) intelOf.set(t, j);
         if (intelSkipped) console.warn(`[prerender-seo] company intel: stopped early (deadline or repeated failures) — ${intelSkipped} of ${intelAsked.length} employer pages state no places or fields this bake`);
       }
+      // "IS {X} HIRING?" (SEO audit 2026-11-28, upgrade 7): get_company_growth
+      // for every lander token in ONE call, from growthBudget (boardBudget's
+      // reserved read). Rows are keyed by their own company_token and a page
+      // reads only its own token's row. A skipped or failed read leaves the
+      // map empty: every page prints its count sentence and no growth one.
+      const growthOf = new Map();
+      {
+        const growthAsked = LANDERS.filter((c) => !D.isCollidedToken(c.token) && landerKindOf(c.token) === "employer").map((c) => c.token);
+        const growthRead = supaUrl6 && supaKey6
+          ? await readLanderGrowth({
+            tokens: growthAsked,
+            budget: growthBudget,
+            fetchGrowth: async (tokens) => {
+              const r = await fetch(`${supaUrl6}/rest/v1/rpc/get_company_growth`, {
+                method: "POST",
+                headers: { apikey: supaKey6, Authorization: `Bearer ${supaKey6}`, "Content-Type": "application/json" },
+                body: JSON.stringify({ p_tokens: tokens }),
+                signal: AbortSignal.timeout(30000),
+              });
+              return r.ok ? await r.json() : null;
+            },
+          })
+          : { rows: null, state: "skipped", asked: growthAsked.length };
+        for (const [t, row] of D.growthRowsByToken(growthRead.rows)) growthOf.set(t, row);
+        if (growthRead.state !== "read" && growthRead.asked) console.warn(`[prerender-seo] company growth: ${growthRead.state === "failed" ? "the batched read failed" : "not read (offline or no board-call budget left)"} — none of ${growthRead.asked} employer pages prints a growth sentence this bake`);
+        else if (growthRead.state === "read") console.log(`[prerender-seo] company growth: one read, ${growthOf.size} of ${growthRead.asked} tokens answered`);
+      }
       // Each employer's listing: the never-read and oldest first, one board
       // read each from openingsBudget; every answer joins the ledger's cache.
       const listedTokens = primaries0.filter((c) => !c.unreadable).map((c) => c.token);
@@ -4244,8 +4285,15 @@ export { fieldWeeks } from "../src/lib/field-weeks";
         const openN = openRolesOf(c);
         const pooled = pooledOpen(c);
         const nameShared = c.primary !== c.token && c.sameEmployer === false;
+        const growthRow = growthOf.get(c.token) ?? null;
+        // The same sentence React's card prints (src/lib/company/hiring-line.ts),
+        // from this page's own count, its counted day and its OWN token's row.
+        const hiringLine = D.hiringLine({
+          name: c.name, openN: pooled ? pooled.open : openN, countedOn: COUNTED_ON, boards: pooled ? pooled.boards : 1,
+          growth: growthRow ? { verdict: growthRow.verdict, row: growthRow } : null, minRatePct: D.HIRING_LINE_GROWTH_MIN_RATE_PCT, lang: "en",
+        });
         return companyLanderPage({
-          token: c.token, name: c.name, primaryToken: info.primary.token, robots, canonicalTo, openN: pooled ? pooled.open : openN, boards: pooled ? pooled.boards : 1,
+          token: c.token, name: c.name, primaryToken: info.primary.token, robots, canonicalTo, openN: pooled ? pooled.open : openN, boards: pooled ? pooled.boards : 1, hiringLine,
           countedOn: COUNTED_ON, intelOn: TODAY, facts: info.facts, openings: info.openings, openingsAt: info.at, vendor: vendorOfToken(c.token), nameShared, collision: collisionOf(c.token), boardCompanies,
           site: SITE, esc, possessive, fmt: (n) => fmt(n), href: landerPath, kind: landerKindOf(c.token), copy: KIND_COPY,
         });

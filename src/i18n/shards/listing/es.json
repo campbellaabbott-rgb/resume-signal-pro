@@ -109,6 +109,7 @@
       "seeAll": "Ver todos los puestos abiertos en {{employer}}",
       "loading": "Cargando más puestos…"
     },
+    "otherFields": "Otras áreas",
     "bakedPostings": {
       "title": "Ofertas con página propia"
     }
