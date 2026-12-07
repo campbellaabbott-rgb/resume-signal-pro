@@ -4926,6 +4926,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     benchmarksAttempted.current = true;
     // A crawler sees what a thin sample shows a person: no benchmark line.
     if (crawlerVisit) return;
+    // A page that is gone takes no state (a test's teardown removed window
+    // under a pending setBenchmarks: "window is not defined", an unhandled
+    // rejection that failed a push). A read cut short re-arms the once-only
+    // guard, so a remount (React's dev double effect) still fetches.
+    let live = true;
+    let done = false;
     (async () => {
       // Promise.resolve assimilates the PostgREST builder (a thenable WITHOUT
       // .catch — calling .catch on it throws) into a real Promise.
@@ -4940,8 +4946,11 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       // Cold-cache RPCs can time out once and succeed warm — one spaced retry.
       if (!Array.isArray(rows) || rows.length === 0) {
         await new Promise((r) => setTimeout(r, 1500));
+        if (!live) return;
         ({ data: rows } = await call());
       }
+      if (!live) return;
+      done = true;
       if (!Array.isArray(rows)) return;
       const map: Record<string, { n: number; median: number; currency: string }> = {};
       for (const r of rows as Array<{ category: string; currency?: string; n: number; median_annual_min: number }>) {
@@ -4954,6 +4963,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       }
       setBenchmarks(map);
     })();
+    return () => {
+      live = false;
+      if (!done) benchmarksAttempted.current = false;
+    };
   }, [crawlerVisit]);
 
   // Debounced re-query on filter change (immediate on first mount).
