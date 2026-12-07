@@ -6,7 +6,7 @@ import { MapPin, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { count as fmtCount } from "@/lib/format";
 import { utcStamp } from "@/lib/home/stamps";
-import { searchHref, TRY_CHIPS } from "@/lib/home/search";
+import { searchHref, TRY_CHIP_REL, TRY_CHIPS } from "@/lib/home/search";
 import { HOME_H1_CLASS, HOME_SUB_CLASS } from "@/lib/home/hero-classes";
 import { bakedField, claimBakedField } from "@/lib/keep-prerendered-page";
 
@@ -132,6 +132,7 @@ export function HomeSearchHero({ openTotal, asOf }: HomeSearchHeroProps) {
             <Link
               key={c.key}
               to={c.to}
+              rel={TRY_CHIP_REL}
               className={`inline-flex h-9 items-center rounded-md border border-border-strong bg-card px-3 text-sm font-medium text-foreground transition-colors duration-fast hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background coarse:h-11 ${c.optional ? "max-[479px]:hidden" : ""}`}
             >
               {t(`home.hero.try.${c.key}`)}

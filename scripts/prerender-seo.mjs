@@ -899,7 +899,7 @@ export { APP_FOOTER_LINKS, BAKED_FOOTER_LINKS, BAKED_HEADER_LINKS, DATA_PAGE_LIN
 export { sourcesTable, namedSystems, aiReach } from "../src/lib/home/board-figures";
 export { HOME_FREE_SCANS_PER_DAY, HOME_SIGNED_IN_SCANS_PER_DAY, HOME_SCAN_SECONDS, HOME_RESUME_TEXT_HOURS, HOME_FREE_REPORT_DAYS, HOME_PAID_REPORT_DAYS, HOME_FULL_ANALYSIS_USD, HOME_PRO_USD_PER_MONTH, HOME_PRO_WRITING_PER_DAY, HOME_PRO_WRITING_PER_MONTH } from "../src/lib/home/facts";
 export { HOME_ROWS_WINDOW_DAYS, homeStripRows } from "../src/lib/home/rows";
-export { TRY_CHIPS } from "../src/lib/home/search";
+export { TRY_CHIP_REL, TRY_CHIPS } from "../src/lib/home/search";
 export { HOME_H1_CLASS, HOME_SUB_CLASS } from "../src/lib/home/hero-classes";
 export { parseVendorCounts } from "../src/lib/home/vendor-counts";
 export { utcStamp, andList as homeAndList } from "../src/lib/home/stamps";
@@ -2835,7 +2835,7 @@ export { fieldWeeks } from "../src/lib/field-weeks";
           <input id="home-location" name="location" type="text" placeholder="${esc(H.hero.locationPlaceholder)}" class="h-11 rounded-md border border-input bg-background px-3" />
           <button type="submit" class="h-11 rounded-md bg-primary px-4 font-semibold text-primary-foreground">${esc(H.hero.submit)}</button>
         </form>
-        <p class="mt-2.5 text-sm text-muted-foreground">${esc(H.hero.tryLabel)} ${D.TRY_CHIPS.map((c) => `<a href="${esc(c.to)}" class="text-primary underline">${esc(H.hero.try[c.key])}</a>`).join(" · ")}</p>
+        <p class="mt-2.5 text-sm text-muted-foreground">${esc(H.hero.tryLabel)} ${D.TRY_CHIPS.map((c) => `<a href="${esc(c.to)}" rel="${D.TRY_CHIP_REL}" class="text-primary underline">${esc(H.hero.try[c.key])}</a>`).join(" · ")}</p>
         <p class="mt-3 text-sm text-muted-foreground" data-home-count="">${countLine}</p>
         <p class="mt-1.5 text-sm text-muted-foreground">${esc(H.hero.scanLead)} <a href="/resume-checker#upload" class="text-primary underline">${esc(H.hero.scanLink)}</a></p>
       </section>
