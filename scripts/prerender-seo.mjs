@@ -832,7 +832,7 @@ export { onetForRole } from "../src/lib/onet-match";
 export { roleListCopy } from "../src/lib/role-page-copy";
 export { ROLE_PAGES, rolesForIndustry, indexableRolesForIndustry, siblingRolePages } from "../src/data/roles";
 export { displayKeyword, industryLabel, inSentence, withArticle } from "../src/lib/seo/display-case";
-export { descriptionKeywords, industryKeywordsHead, roleKeywordsHead } from "../src/lib/seo/keyword-pages";
+export { descriptionKeywords, esIndustryKeywordsHead, industryKeywordsHead, roleKeywordsHead } from "../src/lib/seo/keyword-pages";
 export { TOOL_LANDINGS } from "../src/data/tool-landings";
 export { SCAN_RESULTS_WITHIN_SECONDS } from "../src/config/scan-timing";
 export { COMPETITORS, competitorWords } from "../src/data/competitors";
@@ -2025,13 +2025,6 @@ export { fieldWeeks } from "../src/lib/field-weeks";
   // fits; listDesc puts as many of a page's own items in front of its
   // sentence as fit, and drops them all before it would cut the sentence.
   const fitDesc = (...options) => options.find((o) => typeof o === "string" && o.length <= 160) ?? options[options.length - 1];
-  const listDesc = (items, joiner, tail) => {
-    for (let n = Math.min(items.length, 6); n >= 1; n--) {
-      const d = `${items.slice(0, n).join(", ")}${joiner}${tail}`;
-      if (d.length <= 160) return d;
-    }
-    return `${tail[0].toUpperCase()}${tail.slice(1)}`;
-  };
   // A description another module owns is kept whole to its last sentence
   // that fits (fitSentence, prerender-copy.mjs: never at an abbreviation,
   // never with a bracket left open); one whose first sentence alone is too
@@ -2464,9 +2457,9 @@ export { fieldWeeks } from "../src/lib/field-weeks";
       path: `/es/industrias/${slug}`,
       lang: "es",
       hreflang: { en: `/industries/${slug}`, es: `/es/industrias/${slug}` },
-      title: `Palabras Clave para Currículum de ${name} — Qué Buscan los ATS`.length > 68 ? `Palabras Clave para CV de ${name} — Guía ATS` : `Palabras Clave para Currículum de ${name} — Qué Buscan los ATS`,
-      // A snippet opens with a capital (SEO-F16).
-      description: listDesc(D.descriptionKeywords(esKeywords, slug).slice(0, 5).map((k, i) => (i === 0 ? D.capitalizeFirst(k) : k)), " y más: ", `las palabras clave, títulos y certificaciones que nuestro escáner busca en ${name.toLowerCase()}. Escaneo gratis.`),
+      // One head with the React page (upgrade 14, esIndustryKeywordsHead); a snippet opens with a capital (SEO-F16).
+      title: D.esIndustryKeywordsHead(slug, name, esKeywords).title,
+      description: D.esIndustryKeywordsHead(slug, name, esKeywords).description,
       // The Spanish pages carried no breadcrumb markup while the English
       // twins did (SEO-034).
       jsonLd: [breadcrumbLd([{ name: "Inicio", path: "/" }, { name: "Industrias", path: "/industries" }, { name, path: `/es/industrias/${slug}` }])],

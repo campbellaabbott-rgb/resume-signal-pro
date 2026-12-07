@@ -12,8 +12,8 @@ import { Footer } from "@/components/Footer";
 import NotFound from "./NotFound";
 import { INDUSTRY_KEYWORDS } from "../../supabase/functions/free-keyword-scan/industry-detection";
 
-import { ES_INDUSTRIES, capitalizeFirst, esIndustryTerms } from "@/data/es-industries";
-import { descriptionKeywords } from "@/lib/seo/keyword-pages";
+import { ES_INDUSTRIES, esIndustryTerms } from "@/data/es-industries";
+import { esIndustryKeywordsHead } from "@/lib/seo/keyword-pages";
 import { INDUSTRY_TO_CATEGORY } from "@/lib/job-board-categories";
 
 export default function IndustryKeywordsEs() {
@@ -33,12 +33,14 @@ export default function IndustryKeywordsEs() {
   // Every Spanish term and title the engine knows, from the copy of its own
   // table (S14X-214), not an accent guess over the merged lists.
   const { esKeywords, esTitles, enKeywords } = esIndustryTerms(slug, data);
+  // The bake prints the same head (esIndustryKeywordsHead, SEO audit 2026-11-28 upgrade 14).
+  const head = esIndustryKeywordsHead(slug, name, esKeywords);
 
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title={`Palabras Clave para Currículum de ${name} — Qué Buscan los ATS`}
-        description={`${capitalizeFirst(descriptionKeywords(esKeywords, slug).slice(0, 5).join(", "))} y más: las palabras clave, títulos y certificaciones que nuestro escáner de currículums busca en el sector de ${name.toLowerCase()}. Escaneo gratis incluido.`}
+        title={head.title}
+        description={head.description}
         path={`/es/industrias/${slug}`}
       />
       <link rel="alternate" hrefLang="en" href={`https://resumebooster.work/industries/${slug}`} />
