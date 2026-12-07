@@ -164,6 +164,7 @@
     "navAriaLabel": "Footer navigation",
     "jobs": "Job board",
     "explore": "Tuklasin ayon sa larangan",
+    "jobsByField": "Mga trabaho ayon sa larangan",
     "resourcesAriaLabel": "Mga mapagkukunan",
     "links": {
       "companies": "Mga kumpanyang nagha-hire",
@@ -3814,7 +3815,7 @@
       "product": "Produkto",
       "marketing": "Marketing at komunikasyon",
       "sales": "Sales at partnership",
-      "customer": "Customer success at suporta",
+      "customer": "Customer service at suporta",
       "finance": "Pananalapi at accounting",
       "legal": "Legal at compliance",
       "people_hr": "HR at recruitment",
@@ -3823,7 +3824,7 @@
       "science": "Agham at pananaliksik",
       "education": "Edukasyon",
       "hospitality_retail": "Hospitality at retail",
-      "security": "Seguridad at trust",
+      "security": "Seguridad at cybersecurity",
       "admin": "Administratibo",
       "other": "Iba pa"
     },

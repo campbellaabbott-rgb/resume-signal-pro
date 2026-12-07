@@ -164,6 +164,7 @@
     "navAriaLabel": "Footer-Navigation",
     "jobs": "Jobbörse",
     "explore": "Nach Bereich erkunden",
+    "jobsByField": "Jobs nach Bereich",
     "resourcesAriaLabel": "Ressourcen",
     "links": {
       "companies": "Unternehmen, die einstellen",
@@ -3814,7 +3815,7 @@
       "product": "Produkt",
       "marketing": "Marketing & Kommunikation",
       "sales": "Vertrieb & Partnerschaften",
-      "customer": "Customer Success & Support",
+      "customer": "Kundenservice & Support",
       "finance": "Finanzen & Buchhaltung",
       "legal": "Recht & Compliance",
       "people_hr": "HR & Recruiting",
@@ -3823,7 +3824,7 @@
       "science": "Wissenschaft & Forschung",
       "education": "Bildung",
       "hospitality_retail": "Gastgewerbe & Handel",
-      "security": "Sicherheit & Trust",
+      "security": "Sicherheit & Cybersecurity",
       "admin": "Verwaltung",
       "other": "Sonstiges"
     },
