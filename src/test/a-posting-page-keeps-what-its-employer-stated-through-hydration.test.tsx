@@ -155,12 +155,19 @@ describe("the bake reads what the employer states and the markup says it", () =>
   });
 
   it("askEmployersAbout keeps the statements beside the row, and the bake's page is decided on the stated row", async () => {
+    // The recorded answer states 2026-11-06, and the bake marks a page up only
+    // inside the board's 30-day window from that date: read on the wall clock
+    // this case went dark on 2026-12-07. It is read two days after, as the
+    // cases above are.
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-08T12:00:00Z") });
+    try {
     const fetchImpl = async (url: string) => ({ status: 200, url, text: async () => rec("workday-allstate-200.json") });
     const live = row({ postedAt: ago(1), location: "US - Remote" });
     const { keep } = await askEmployersAbout([{ job: live, description: DESC, carried: true }], { D, deadline: Date.now() + 30_000, readOpts: { fetchImpl } });
     expect(keep[0].stated).toEqual({ postedAt: "2026-11-06", employmentType: "Full time", remote: true, country: "US" });
     const page = bakePostingPage(keep[0].job, DESC, { D, SITE, carried: true });
     expect(page.ld).toMatchObject({ employmentType: "FULL_TIME", jobLocationType: "TELECOMMUTE" });
+    } finally { vi.useRealTimers(); }
   });
 
   it("the baked head carries the statements, checked, for the page that hydrates over it", () => {
