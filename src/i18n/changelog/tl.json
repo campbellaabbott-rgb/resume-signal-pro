@@ -1671,6 +1671,34 @@
     "affiliateBannersAreTheSizeTheirLabelsSay": {
       "title": "Ang mga affiliate banner ay nasa laking sinasabi ng label nila, sa mga nakapirming address",
       "description": "Ang bawat banner sa affiliate marketing kit ay nasa laki na ngayon na sinasabi ng label nito, bilang PNG at bilang SVG, sa isang nakapirming address sa aming site. Ang banner na in-embed mo mula sa naunang kit ay naglo-load pa rin mula sa luma nitong address, ngayon ay nasa laking sinabi ng label nito. Inilalarawan na ngayon ng newsletter template ng kit ang libreng scan ayon sa ipinapakita nito: kung paano binabasa ang iyong file, at kung aling mga keyword ang kulang sa iyong resume."
+    },
+    "theTrackerListsEveryApplicationAndDatesAMoveTheDayItMoved": {
+      "title": "Ipinapakita na ng application tracker mo ang bawat application, at may petsa ng araw na iyon ang trabahong inilipat mo sa Applied",
+      "description": "Ang application tracker sa account mo ay nagpapakita lang noon ng mga pinakabago mong application at iyon lang ang binibilang. Ngayon ay binibilang na nito ang bawat application na na-save mo at ipinapakita ang mga ito nang paisa-isang page, na may button sa ibaba para i-load ang mga mas luma. Kapag inilipat mo ang isang naka-save na trabaho sa ibang stage, gaya ng Applied, itinatala na ngayon ng tracker ang araw na inilipat mo ito."
+    },
+    "theBoardSaysWhenToNarrowASearchAndWhenYourResumeIsWhyItCannotOrderByFit": {
+      "title": "Sinasabi ng board kung kailan dapat paliitin ang paghahanap, at kung kailan ang résumé mo ang dahilan kung bakit hindi ito makapag-ayos ayon sa fit",
+      "description": "Kapag na-load mo na ang kasing-daming page ng isang paghahanap na kayang daanan ng job board, inaalis na nito ngayon ang button na Load more at hinihiling na paliitin mo ang paghahanap. Kapag hindi maayos ng board ang isang paghahanap ayon sa fit dahil wala itong nakitang skill o salitang pantrabaho sa résumé mo, sinasabi na ngayon ng heading na ang résumé mo ang dahilan. Kapag hindi natuloy ang pag-check namin kung bukas pa ang isang trabaho, hindi na ipinapahiwatig ng board na ang listing ng employer ang may mali. At hindi na gumagana ang mga keyboard shortcut na j at k kapag pinindot mo ang mga ito kasabay ng Cmd, Ctrl o Alt, o habang nagta-type ka ng mga character na kailangan ng higit sa isang key."
+    },
+    "theFreeReportCountsEveryRedFlagAndMoreJobTitlesGetTheRightAdvice": {
+      "title": "Binibilang na ng libreng report ang bawat red flag, at mas maraming job title ang nakakakuha ng tamang payo",
+      "description": "Binibilang na ngayon ng libreng report ang bawat red flag na nakikita ng scan sa summary nito, sa listahan ng mga nakita, sa PDF at sa email, kung saan may ilang naiiwan noon. May mga heading na sa wika mo ang mas detalyadong mga card ng report at ang breakdown ng score, at ang paalala sa ilalim ng industriyang hindi sigurado ang scan ay nagsasabi na ngayon, sa wika mo, kung ano ang nababago kapag itinama mo ito. May ilang job title na napupunta noon sa maling payo: ang isang marketing, HR o payroll specialist ay maaaring makakuha ng payong para sa mga doktor, at ang isang sales director ng payong para sa mga sales representative. Ngayon ay payo na para sa sarili nilang trabaho ang nakukuha nila. Kasama na ngayon ang Kuwait, Qatar, Bahrain at Oman sa listahan ng mga bansang puwede mong sabihing pinag-a-applyan mo. At sa résumé builder, pinapangalanan na para sa mga screen reader ang mga box ng skills at certifications ayon sa heading ng section nila."
+    },
+    "theHomepageScansTailoringIsNotesAndProMembersAreAskedToSignInFirst": {
+      "title": "Mga tala na ang tailoring mula sa scan sa homepage, hindi résumé na ipapadala, at pinapa-sign in muna ang mga Pro member bago magbayad",
+      "description": "Pagkatapos ng libreng scan sa homepage, mga tala na para sa résumé mo ang tailoring na puwede mong i-download, na may pangalan ng scan mo sa itaas. Hindi na nito ipinapakilala ang sarili bilang résumé na ipapadala, at wala na itong placeholder na pangalan, simula ng cover letter o mga tip sa pag-apply. Hindi na nagpapakita ang tailoring card ng hinulaang pagbuti sa keyword match. Kung Pro member ka at nag-expire na ang session mo, pinapa-sign in ka na muna ngayon ng button ng Full Analysis sa halip na dalhin ka agad sa checkout. At pagkatapos ng bagong scan, niraranggo na ng job board ang mga trabaho ayon sa pinakabagong scan na iyon."
+    },
+    "thePaidAnalysisSaysWhatThePostingAsksForAndTheAtsDefensePdfPrintsCleanly": {
+      "title": "Sinasabi ng bayad na analysis kung ano ang hinihingi ng posting na hindi ipinapakita ng résumé mo, at malinis nang nai-print ang ATS Defense PDF",
+      "description": "Sa bayad na analysis, ang mga requirement mula sa job posting na hindi ipinapakita ng résumé mo ay nakalista na ngayon bilang hinihingi sa posting, hindi na parang nasa résumé mo na. At hindi na nagpi-print ang ATS Defense PDF ng mga sirang character kung saan gumagamit ito ng check mark, ekis, babalang simbolo at arrow."
+    },
+    "ourConnectorInClaudeSaysWhatASearchGotWrong": {
+      "title": "Sinasabi ng connector namin sa Claude kung ano ang mali sa isang paghahanap, at hindi na ito binibilang",
+      "description": "Kapag nagpadala si Claude ng job search sa connector namin na may setting na hindi tinatanggap ng connector, gaya ng page number, bansang hindi nito kilala, uri ng trabahong hindi nito inaalok o maximum age na zero na araw, sumasagot na ngayon ang connector kung ano ang mali at kung anong setting ang tinatanggap nito. Hindi binibilang ang ganitong paghahanap sa daily allowance mo. Kapag ang pangalan ng isang bansa ay pangalan din ng isang estado sa US, gaya ng Georgia, binabanggit ng sagot ang dalawa."
+    },
+    "pagesInAnotherLanguageHaveAHeaderAndFooterInThatLanguageAndFieldPagesNameTheirRoles": {
+      "title": "Nasa wika ng page ang header at footer ng mga page sa ibang wika, at pinapangalanan ng mga field page ang mga role nila",
+      "description": "Sa isang page na nakasulat sa ibang wika, gaya ng French na gabay sa mga CV sa France, nasa wika na ngayon ng page na iyon ang header at footer, anuman ang wikang hinihingi ng browser mo. Pinapangalanan na ngayon ng mga field page, gaya ng mga trabaho sa healthcare, ang mga role na sakop nila at may link sa mga ito, at may link na sa mga field page ang mga page ng industriya, kumpanya at data."
     }
   }
 }

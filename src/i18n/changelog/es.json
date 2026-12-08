@@ -1671,6 +1671,34 @@
     "affiliateBannersAreTheSizeTheirLabelsSay": {
       "title": "Los banners de afiliados tienen el tamaño que indica su etiqueta, en direcciones fijas",
       "description": "Cada banner del kit de marketing de afiliados tiene ahora el tamaño que indica su etiqueta, en PNG y en SVG, en una dirección fija de nuestro sitio. Un banner que insertaste desde el kit anterior sigue cargando desde su dirección antigua, ahora con el tamaño que indicaba su etiqueta. La plantilla de boletín del kit describe ahora el escaneo gratis por lo que muestra: cómo se lee tu archivo y qué palabras clave le faltan a tu currículum."
+    },
+    "theTrackerListsEveryApplicationAndDatesAMoveTheDayItMoved": {
+      "title": "Tu seguimiento de candidaturas muestra todas tus candidaturas, y un empleo que pasas a «Postulado» lleva la fecha de ese día",
+      "description": "El seguimiento de candidaturas de tu cuenta solo mostraba tus candidaturas más recientes y solo contaba esas. Ahora cuenta todas las candidaturas que has guardado y las muestra página a página, con un botón al final para cargar las más antiguas. Cuando pasas un empleo guardado a otra etapa, como «Postulado», el seguimiento ahora registra el día en que lo moviste."
+    },
+    "theBoardSaysWhenToNarrowASearchAndWhenYourResumeIsWhyItCannotOrderByFit": {
+      "title": "El tablón te dice cuándo acotar una búsqueda y cuándo es tu currículum la razón de que no pueda ordenar por afinidad",
+      "description": "Cuando has cargado tantas páginas de una búsqueda como el tablón de empleos puede recorrer, ahora quita el botón «Cargar más» y te pide que acotes la búsqueda. Cuando el tablón no puede ordenar una búsqueda por afinidad porque no encontró habilidades ni palabras del puesto en tu currículum, el encabezado ahora dice que la razón es tu currículum. Cuando nuestra comprobación de si un empleo sigue abierto no llega a completarse, el tablón ya no da a entender que la culpa es del anuncio del empleador. Y los atajos de teclado j y k ya no se activan si los pulsas junto con Cmd, Ctrl o Alt, ni mientras escribes caracteres que necesitan más de una tecla."
+    },
+    "theFreeReportCountsEveryRedFlagAndMoreJobTitlesGetTheRightAdvice": {
+      "title": "El informe gratuito cuenta todas las señales de alerta, y más cargos reciben los consejos adecuados",
+      "description": "El informe gratuito ahora cuenta todas las señales de alerta que encuentra el análisis en su resumen, en su lista de hallazgos, en el PDF y en el correo, donde antes faltaban algunas. Las tarjetas de detalle del informe y el desglose de la puntuación ahora tienen títulos en tu idioma, y la nota bajo un sector del que el análisis no estaba seguro ahora explica en tu idioma qué cambia si lo corriges. Algunos cargos recibían consejos equivocados: un especialista en marketing, recursos humanos o nóminas podía recibir los consejos pensados para médicos, y un director de ventas los pensados para representantes comerciales. Ahora reciben consejos para su propio trabajo. La lista de países a los que puedes indicar que te postulas ahora incluye Kuwait, Catar, Baréin y Omán. Y en el creador de currículums, los campos de habilidades y certificaciones ahora se anuncian a los lectores de pantalla con el título de su sección."
+    },
+    "theHomepageScansTailoringIsNotesAndProMembersAreAskedToSignInFirst": {
+      "title": "Los ajustes del análisis de la página de inicio son notas, no un currículum para enviar, y a los miembros Pro se les pide iniciar sesión antes de pagar",
+      "description": "Después del análisis gratuito de la página de inicio, los ajustes que puedes descargar son ahora notas para tu currículum, encabezadas con el nombre de tu análisis. Ya no se presentan como un currículum para enviar, ni incluyen un nombre de ejemplo, un inicio de carta de presentación o consejos para postularte. La tarjeta de ajustes ya no muestra una mejora estimada en la coincidencia de palabras clave. Si eres miembro Pro y tu sesión ha caducado, el botón del Análisis completo ahora te pide iniciar sesión primero en lugar de llevarte directamente al pago. Y después de un análisis nuevo, el tablón de empleos ordena los empleos según ese análisis más reciente."
+    },
+    "thePaidAnalysisSaysWhatThePostingAsksForAndTheAtsDefensePdfPrintsCleanly": {
+      "title": "El análisis de pago indica lo que pide la oferta y tu currículum no muestra, y el PDF de ATS Defense se imprime bien",
+      "description": "En el análisis de pago, los requisitos de la oferta de empleo que tu currículum no muestra ahora aparecen como pedidos en la oferta, y no como si ya estuvieran en tu currículum. Y el PDF de ATS Defense ya no imprime caracteres rotos donde usaba marcas de verificación, cruces, señales de advertencia y flechas."
+    },
+    "ourConnectorInClaudeSaysWhatASearchGotWrong": {
+      "title": "Nuestro conector en Claude dice qué falló en una búsqueda, y no la cuenta",
+      "description": "Cuando Claude envía una búsqueda de empleo a través de nuestro conector con un ajuste que el conector no acepta, como un número de página, un país que no conoce, un tipo de empleo que no ofrece o una antigüedad máxima de cero días, el conector ahora responde con lo que estaba mal y el ajuste que sí acepta. Esa búsqueda no cuenta para tu cupo diario. Cuando el nombre de un país es también el de un estado de EE. UU., como Georgia, la respuesta nombra los dos."
+    },
+    "pagesInAnotherLanguageHaveAHeaderAndFooterInThatLanguageAndFieldPagesNameTheirRoles": {
+      "title": "Las páginas en otro idioma tienen la cabecera y el pie en ese idioma, y las páginas por área nombran sus puestos",
+      "description": "En una página escrita en otro idioma, como la guía en francés sobre el currículum en Francia, la cabecera y el pie de página están ahora en el idioma de esa página, sea cual sea el idioma que pida tu navegador. Las páginas por área, como la de empleos en salud, ahora nombran los puestos que abarcan y enlazan a ellos, y las páginas de sectores, empresas y datos enlazan a las páginas por área."
     }
   }
 }
