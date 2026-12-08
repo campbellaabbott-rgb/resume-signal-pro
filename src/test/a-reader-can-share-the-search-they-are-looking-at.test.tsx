@@ -4,7 +4,7 @@
  *
  * The board's address is the search, so "Copy a link to this search" copies
  * it, tagged utm_source=share&utm_medium=search_link so the visit it brings is
- * counted, and records one job_board view, share_search_copy. Held here: the
+ * counted (the click itself sends no event). Held here: the
  * link keeps every filter and drops what is not the search (an open posting, a
  * save request, old campaign tags, the fragment); the click copies it and
  * says so; the strings exist in all nine languages; the board shows it only
@@ -44,19 +44,16 @@ describe("the link", () => {
 });
 
 describe("the button", () => {
-  it("copies the tagged address, says so, and records share_search_copy", async () => {
+  it("copies the tagged address, says so, and sends no event of its own", async () => {
     window.history.replaceState(null, "", "/jobs?q=welder&job=x");
     render(<ShareSearchLink />);
     fireEvent.click(screen.getByRole("button"));
     await waitFor(() => expect(copied).toHaveLength(1));
     expect(copied[0]).toMatch(/\/jobs\?q=welder&utm_source=share&utm_medium=search_link$/);
-    expect(posted).toEqual([expect.objectContaining({ testName: "job_board", variant: "share_search_copy", eventType: "view" })]);
+    expect(posted).toEqual([]);
     await waitFor(() => expect(screen.getByRole("status").textContent).not.toBe(""));
   });
 
-  it("the variant fits the event writer's job_board rule", () => {
-    expect("share_search_copy").toMatch(/^[a-z][a-z0-9_]{0,29}$/);
-  });
 });
 
 describe("the strings and the board", () => {

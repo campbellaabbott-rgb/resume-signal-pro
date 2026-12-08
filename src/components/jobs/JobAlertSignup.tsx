@@ -137,9 +137,10 @@ export function JobAlertSignup({ params, label, page, className, surface = "boar
  * SHARE THIS SEARCH (owner, 2026-12-08: "continue with our plg motion"). The
  * board's address already is the search (Jobs.tsx writes every filter into
  * it), so sharing is copying it, tagged utm_source=share&utm_medium=search_link
- * so a visit it brings is counted as one. Only the address is copied: never
- * the page's state, a posting the reader opened, or anything about them. One
- * job_board view, share_search_copy, says it was used.
+ * so a visit it brings is counted as one (that arrival is the measure; the
+ * click itself sends nothing, keeping the per-visitor event budget for the
+ * board's milestones). Only the address is copied: never the page's state, a
+ * posting the reader opened, or anything about them.
  */
 export function shareSearchUrl(href: string): string {
   const u = new URL(href);
@@ -155,7 +156,6 @@ export function ShareSearchLink({ className }: { className?: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const [url, setUrl] = useState("");
   const copy = async () => {
-    postTrackEvent({ testName: "job_board", variant: "share_search_copy", eventType: "view", visitorId: getVisitorId() });
     const link = shareSearchUrl(window.location.href);
     setUrl(link);
     const { copyText } = await import("@/lib/agent-handoff");

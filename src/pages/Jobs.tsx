@@ -5905,6 +5905,19 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     const visitorId = getVisitorId();
     postTrackEvent({ testName: "job_board", variant, eventType: "view", visitorId, metadata });
   };
+  // HOW FAR A VISIT GOT ON THE BOARD (owner, 2026-12-08: "understand our users
+  // better"; behaviour plan step 1). One milestone here: fit_on, the board
+  // ranking by the reader's résumé, saying whether a résumé was dropped on the
+  // board in this tab first. A search, its result count and the posting a
+  // search led to are already recorded by the server (job_board_search_events
+  // and the click beacon), so they are not sent twice; board_view and the rest
+  // of the plan's milestones wait for step 2, which raises the per-visitor
+  // budget they would otherwise crowd (a-budget-that-charged-the-office...).
+  const resumeDroppedRef = useRef(false);
+  useEffect(() => {
+    if (fitRanking) trackBoard("fit_on", { fromDrop: resumeDroppedRef.current });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fitRanking]);
   // THE ORDER THE SORT CONTROL SHOWS, computed once: the select's value and
   // the search handed to an agent read the same expression, so the two
   // cannot disagree about which order the person was looking at.
@@ -6053,6 +6066,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
 
   const handleBoardResumeFile = async (file: File) => {
     if (parsingResume) return;
+    resumeDroppedRef.current = true;
     if (file.size > 10 * 1024 * 1024) {
       toast({ title: t("jobsPage.dropTooLarge", "That file is over 10 MB — export a lighter copy and try again."), variant: "destructive" });
       return;
