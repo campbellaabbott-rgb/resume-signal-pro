@@ -41,7 +41,7 @@ import { networkBucket } from "../_shared/network-bucket.ts";
 import { DIGEST_COPY, formatCount } from "../send-search-digest/copy.ts";
 import { postedDaysAgo } from "../send-search-digest/posted.ts";
 import { alertBoardUrl, alertKey, alertLabel, normaliseAlertParams, normaliseEmail, type AlertParams } from "./alert.ts";
-import { CONFIRM_COPY, alertLanguage } from "./copy.ts";
+import { ACCOUNT_COPY, CONFIRM_COPY, alertLanguage } from "./copy.ts";
 
 const FN_BUILD = "job-alerts.2026-12-08.1";
 const SITE_URL = "https://resumebooster.work";
@@ -269,16 +269,22 @@ Deno.serve(async (req) => {
         const board = alertBoardUrl(p);
         const viewUrl = `${board}${board.includes("?") ? "&" : "?"}utm_source=email&utm_medium=job_alert`;
         const runDay = new Date();
+        const acct = ACCOUNT_COPY[lang];
+        // Sign-in comes back to the alert's own board (a path on this site, as Auth's safeNextPath accepts).
+        const boardPath = (() => { const u = new URL(board); return `${u.pathname}${u.search}`; })();
+        const accountUrl = `${SITE_URL}/auth?next=${encodeURIComponent(boardPath)}&utm_source=email&utm_medium=job_alert&utm_content=account`;
         const rows = fresh.slice(0, SHOWN).map((j) => {
           const d = postedDaysAgo(j, runDay);
           const posted = d === null ? "" : d === 0 ? c.postedToday : d === 1 ? c.postedYesterday : c.postedDaysAgo(d);
           const rowUrl = j.id ? `${SITE_URL}/jobs?job=${encodeURIComponent(j.id)}&utm_source=email&utm_medium=job_alert` : j.applyUrl;
+          // The board's save prompt (SaveFromLinkPrompt): signs a reader in first, saves nothing until they choose.
+          const saveUrl = j.id ? `${SITE_URL}/jobs?job=${encodeURIComponent(j.id)}&save=1&utm_source=email&utm_medium=job_alert&utm_content=save` : null;
           return `
         <tr><td style="padding:10px 0;border-bottom:1px solid #eef2f7">
           <div style="font-size:14px;font-weight:600;color:#0f172a"><a href="${escapeHtml(rowUrl)}" style="color:#0f172a;text-decoration:none">${escapeHtml(j.title)}</a></div>
           <div style="font-size:12px;color:#64748b">${escapeHtml(j.company)}${j.location ? " · " + escapeHtml(j.location) : ""}${posted ? ` · ${escapeHtml(posted)}` : ""}</div>
         </td><td style="padding:10px 0;border-bottom:1px solid #eef2f7;text-align:right;vertical-align:middle">
-          <a href="${escapeHtml(rowUrl)}" style="font-size:12px;color:#2563eb;text-decoration:none;font-weight:600">${c.view}&nbsp;→</a>
+          <a href="${escapeHtml(rowUrl)}" style="font-size:12px;color:#2563eb;text-decoration:none;font-weight:600">${c.view}&nbsp;→</a>${saveUrl ? `<br><a href="${escapeHtml(saveUrl)}" style="font-size:12px;color:#64748b;text-decoration:none">${acct.save}</a>` : ""}
         </td></tr>`;
         }).join("");
         const html = `<!DOCTYPE html><html lang="${lang}"><body style="margin:0;padding:0;background:#f1f5f9;font-family:Helvetica,Arial,sans-serif">
@@ -295,6 +301,7 @@ Deno.serve(async (req) => {
         <a href="${escapeHtml(viewUrl)}" style="display:inline-block;background:#2563eb;color:#fff;font-size:14px;font-weight:700;padding:11px 22px;border-radius:10px;text-decoration:none">${c.seeAll(escapeHtml(shown))}</a>
       </div>
       <p style="font-size:12px;color:#94a3b8;text-align:center;margin:10px 0 0">${c.tip((text) => `<a href="${SITE_URL}/resume-checker?utm_source=email&amp;utm_medium=job_alert" style="color:#2563eb;text-decoration:none">${text}</a>`)}</p>
+      <p style="font-size:12px;color:#94a3b8;text-align:center;margin:8px 0 0" data-alert-account="">${acct.tracker((text) => `<a href="${escapeHtml(accountUrl)}" style="color:#2563eb;text-decoration:none">${text}</a>`)}</p>
     </div>
     <p style="font-size:11px;color:#94a3b8;text-align:center;margin:14px 0 0">
       ${c.footer((text) => `<a href="${escapeHtml(unsubUrl)}" style="color:#94a3b8">${text}</a>`)}

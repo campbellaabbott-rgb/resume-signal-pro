@@ -82,3 +82,35 @@ export const CONFIRM_COPY: Record<AlertLanguage, ConfirmCopy> = {
     ignore: "Hindi mo ito hiniling? Huwag pansinin ang email na ito at walang ipapadala.",
   },
 };
+
+/**
+ * THE WEEKLY ALERT'S WAY INTO AN ACCOUNT (owner, 2026-12-08: "continue with our
+ * plg motion"). Each emailed opening gets a Save link beside View: it opens the
+ * posting with the board's own save prompt (/jobs?job=…&save=1,
+ * SaveFromLinkPrompt), which asks a signed-out reader to sign in first and
+ * saves nothing until they choose. One closing line says what the free
+ * tracker does, in the words the save prompt already uses, and links to
+ * sign-in with the alert's board as the page to come back to. No price, no
+ * plan name: the tracker is free.
+ */
+export interface AccountCopy {
+  save: string;
+  tracker: (link: (text: string) => string) => string;
+}
+
+const ACCOUNT_EN: AccountCopy = {
+  save: "Save",
+  tracker: (a) => `Applying to some of these? ${a("A free account")} keeps what you applied to, where and when.`,
+};
+
+export const ACCOUNT_COPY: Record<AlertLanguage, AccountCopy> = {
+  en: ACCOUNT_EN,
+  "en-GB": ACCOUNT_EN,
+  de: { save: "Merken", tracker: (a) => `Bewerben Sie sich auf einige davon? ${a("Ein kostenloses Konto")} hält fest, worauf Sie sich beworben haben, wo und wann.` },
+  es: { save: "Guardar", tracker: (a) => `¿Vas a postularte a alguna? ${a("Una cuenta gratuita")} guarda a qué te postulaste, dónde y cuándo.` },
+  fr: { save: "Enregistrer", tracker: (a) => `Vous postulez à certaines de ces offres ? ${a("Un compte gratuit")} garde la trace de vos candidatures : où et quand.` },
+  hi: { save: "सेव करें", tracker: (a) => `इनमें से किसी पर आवेदन कर रहे हैं? ${a("एक मुफ़्त खाता")} याद रखता है कि आपने कहाँ और कब आवेदन किया।` },
+  nl: { save: "Bewaren", tracker: (a) => `Solliciteer je op een paar hiervan? ${a("Een gratis account")} houdt bij waarop je solliciteerde, waar en wanneer.` },
+  pt: { save: "Salvar", tracker: (a) => `Vai se candidatar a alguma dessas? ${a("Uma conta gratuita")} guarda onde e quando você se candidatou.` },
+  tl: { save: "I-save", tracker: (a) => `Mag-a-apply ka ba sa ilan dito? ${a("Ang libreng account")} ay nagtatala kung saan at kailan ka nag-apply.` },
+};
