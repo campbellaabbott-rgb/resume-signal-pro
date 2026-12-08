@@ -153,10 +153,13 @@ export function shareSearchUrl(href: string): string {
 export function ShareSearchLink({ className }: { className?: string }) {
   const { t } = useTranslation();
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const [url, setUrl] = useState("");
   const copy = async () => {
     postTrackEvent({ testName: "job_board", variant: "share_search_copy", eventType: "view", visitorId: getVisitorId() });
+    const link = shareSearchUrl(window.location.href);
+    setUrl(link);
     const { copyText } = await import("@/lib/agent-handoff");
-    setState((await copyText(shareSearchUrl(window.location.href))) ? "copied" : "failed");
+    setState((await copyText(link)) ? "copied" : "failed");
   };
   return (
     <p className={`text-sm ${className ?? ""}`} data-share-search="">
@@ -167,6 +170,18 @@ export function ShareSearchLink({ className }: { className?: string }) {
       <span role="status" className="ml-2 text-muted-foreground">
         {state === "copied" ? t("jobAlerts.shareCopied", "Link copied: anyone can open this search") : state === "failed" ? t("jobAlerts.shareFailed", "Couldn't copy the link") : ""}
       </span>
+      {/* A browser that refuses the clipboard still gets the link, selected, to copy by hand. */}
+      {state === "failed" && url && (
+        <input
+          readOnly
+          value={url}
+          aria-label={t("jobAlerts.shareSearch", "Copy a link to this search")}
+          onFocus={(e) => e.currentTarget.select()}
+          autoFocus
+          className="mt-2 block w-full max-w-xl rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground"
+          data-share-search-url=""
+        />
+      )}
     </p>
   );
 }

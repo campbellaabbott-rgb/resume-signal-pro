@@ -17,11 +17,12 @@ import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/re
 const posted: Array<Record<string, unknown>> = [];
 vi.mock("@/lib/track-transport", () => ({ postTrackEvent: (e: Record<string, unknown>) => { posted.push(e); }, getVisitorId: () => "00000000-0000-4000-8000-000000000000" }));
 const copied: string[] = [];
-vi.mock("@/lib/agent-handoff", () => ({ copyText: async (s: string) => { copied.push(s); return true; } }));
+const clipboard = { refuses: false };
+vi.mock("@/lib/agent-handoff", () => ({ copyText: async (s: string) => { copied.push(s); return !clipboard.refuses; } }));
 
 import { ShareSearchLink, shareSearchUrl } from "@/components/jobs/JobAlertSignup";
 
-afterEach(() => { cleanup(); posted.length = 0; copied.length = 0; });
+afterEach(() => { cleanup(); posted.length = 0; copied.length = 0; clipboard.refuses = false; });
 
 describe("the link", () => {
   it("keeps every filter and drops what is not the search", () => {
@@ -72,5 +73,20 @@ describe("the strings and the board", () => {
   it("the board shows it only once a search or filter is set", () => {
     const src = readFileSync("src/pages/Jobs.tsx", "utf8");
     expect(src).toMatch(/\{\(q\.trim\(\) \|\| category \|\| company \|\| country \|\| workMode \|\| location\.trim\(\)\) && \(\n\s*<div className="container mt-10">\n\s*<ShareSearchLink \/>/);
+  });
+});
+
+describe("a browser that refuses the clipboard", () => {
+  it("still gets the link, shown to copy by hand", async () => {
+    clipboard.refuses = true;
+    window.history.replaceState(null, "", "/jobs?q=welder");
+    render(<ShareSearchLink />);
+    fireEvent.click(screen.getByRole("button"));
+    const box = await waitFor(() => {
+      const el = document.querySelector("[data-share-search-url]") as HTMLInputElement | null;
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(box.value).toMatch(/\/jobs\?q=welder&utm_source=share&utm_medium=search_link$/);
   });
 });
