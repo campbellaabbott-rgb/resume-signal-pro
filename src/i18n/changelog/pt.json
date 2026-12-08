@@ -1673,12 +1673,12 @@
       "description": "Cada banner do kit de marketing de afiliados agora tem o tamanho que o rótulo indica, em PNG e em SVG, em um endereço fixo no nosso site. Um banner que você incorporou a partir do kit anterior continua carregando do endereço antigo, agora no tamanho que o rótulo dele indicava. O modelo de newsletter do kit agora descreve a análise gratuita pelo que ela mostra: como o seu arquivo é lido e quais palavras-chave faltam no seu currículo."
     },
     "theTrackerListsEveryApplicationAndDatesAMoveTheDayItMoved": {
-      "title": "Seu acompanhamento de candidaturas lista todas elas, e uma vaga movida para “Candidatei-me” fica com a data daquele dia",
-      "description": "O acompanhamento de candidaturas da sua conta mostrava só as candidaturas mais recentes e contava só essas. Agora ele conta todas as candidaturas que você salvou e as mostra uma página por vez, com um botão no fim para carregar as mais antigas. Quando você move uma vaga salva para outra etapa, como “Candidatei-me”, o acompanhamento agora registra o dia em que você a moveu."
+      "title": "Seu acompanhamento de candidaturas lista todas elas, e uma vaga que muda de etapa fica com a data daquele dia",
+      "description": "O acompanhamento de candidaturas da sua conta mostrava só as candidaturas mais recentes e contava só essas. Agora ele conta todas as candidaturas que você salvou e as mostra uma página por vez, com um botão no fim para carregar as mais antigas. Quando você move uma vaga salva para outra etapa, por exemplo depois de se candidatar, o acompanhamento agora registra o dia em que você a moveu."
     },
     "theBoardSaysWhenToNarrowASearchAndWhenYourResumeIsWhyItCannotOrderByFit": {
       "title": "O quadro diz quando refinar uma busca e quando o seu currículo é o motivo de ele não conseguir ordenar por compatibilidade",
-      "description": "Quando você já carregou tantas páginas de uma busca quanto o quadro de vagas consegue percorrer, ele agora tira o botão “Carregar mais” e pede que você refine a busca. Quando o quadro não consegue ordenar uma busca por compatibilidade porque não encontrou habilidades nem palavras da profissão no seu currículo, o título agora diz que o motivo é o seu currículo. Quando a nossa verificação de que uma vaga continua aberta não se completa, o quadro não sugere mais que o problema está no anúncio do empregador. E os atalhos de teclado j e k não disparam mais quando você os aperta com Cmd, Ctrl ou Alt, nem enquanto você digita caracteres que precisam de mais de uma tecla."
+      "description": "Quando você já carregou tantas páginas de uma busca quanto o quadro de vagas consegue percorrer, ele agora tira o botão para carregar mais e pede que você refine a busca. Quando o quadro não consegue ordenar uma busca por compatibilidade porque não encontrou habilidades nem palavras da profissão no seu currículo, o título agora diz que o motivo é o seu currículo. Quando a nossa verificação de que uma vaga continua aberta não se completa, o quadro não sugere mais que o problema está no anúncio do empregador. E os atalhos de teclado j e k não disparam mais quando você os aperta com Cmd, Ctrl ou Alt, nem enquanto você digita caracteres que precisam de mais de uma tecla."
     },
     "theFreeReportCountsEveryRedFlagAndMoreJobTitlesGetTheRightAdvice": {
       "title": "O relatório gratuito conta todos os sinais de alerta, e mais cargos recebem as dicas certas",
@@ -1693,12 +1693,12 @@
       "description": "Na análise paga, os requisitos da vaga que o seu currículo não mostra agora aparecem como pedidos na vaga, e não como se já estivessem no seu currículo. E o PDF do ATS Defense não imprime mais caracteres quebrados onde usava sinais de visto, xis, sinais de alerta e setas."
     },
     "ourConnectorInClaudeSaysWhatASearchGotWrong": {
-      "title": "Nosso conector no Claude diz o que deu errado numa busca, e não a conta",
+      "title": "Nosso conector no Claude diz o que deu errado em uma busca, e não a conta",
       "description": "Quando o Claude envia uma busca de vagas pelo nosso conector com uma configuração que o conector não aceita, como um número de página, um país que ele não conhece, um tipo de contratação que ele não oferece ou uma idade máxima de zero dias, o conector agora responde dizendo o que estava errado e qual configuração ele aceita. Essa busca não conta no seu limite diário. Quando o nome de um país também é o de um estado dos EUA, como Geórgia, a resposta cita os dois."
     },
     "pagesInAnotherLanguageHaveAHeaderAndFooterInThatLanguageAndFieldPagesNameTheirRoles": {
       "title": "Páginas em outro idioma têm cabeçalho e rodapé nesse idioma, e as páginas por área citam suas funções",
-      "description": "Numa página escrita em outro idioma, como o guia em francês sobre currículos na França, o cabeçalho e o rodapé agora ficam no idioma dessa página, qualquer que seja o idioma que o seu navegador pedir. As páginas por área, como a de vagas na saúde, agora citam as funções que cobrem e levam a elas, e as páginas de setores, empresas e dados levam às páginas por área."
+      "description": "Em uma página escrita em outro idioma, como o guia em francês sobre currículos na França, o cabeçalho e o rodapé agora ficam no idioma dessa página, qualquer que seja o idioma que o seu navegador pedir. As páginas por área, como a de vagas na saúde, agora citam as funções que cobrem e levam a elas, e as páginas de setores, empresas e dados levam às páginas por área."
     }
   }
 }
