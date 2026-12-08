@@ -1,3 +1,7 @@
+// Stale-board classification for a cold-slice "stale lane". WIRED in 2026-09-09.69: the lane sits between
+// the retry lane and the base slice, STALE_PER_SLICE = 3 boards at most; a board older than STALE_LANE_MIN_AGE_H
+// is the lane's business until STALE_TRIES_MAX tries leave it unresolved; status publishes
+// staleLane { ..., excludedUnresolved: unresolvedTokens(tries) }. The full plan: the notes doc, t105-41.
 // Rationale: docs/job-board-index-notes.md#t105-41
 
 /** Boards the stale lane may add to one cold slice. A ceiling, not a plan. */

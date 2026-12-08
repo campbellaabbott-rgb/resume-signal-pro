@@ -18,7 +18,20 @@ export interface RefreshProgress {
 
 // Rationale: docs/job-board-index-notes.md#t105-54
 
-// Rationale: docs/job-board-index-notes.md#t105-55
+/**
+ * Advance the cursors for one hop.
+ *
+ * `baseSliceLen` MUST be the number of COLD_LIST boards this hop consumed —
+ * i.e. the length of the slice taken at the cursor, before demand/bootstrap
+ * boards are prepended. It is deliberately not derived from the fetched slice:
+ * every board fetched outside the cursor window is extra work, never progress.
+ * At the tail this is shorter than a full COLD_SLICE, which is also why the
+ * caller must not substitute the constant.
+ *
+ * `wrapped` is true exactly when this hop carried the cursor past the end of
+ * COLD_LIST — the moment the entire cold tail has been re-verified, which is
+ * what the cold_rotation freshness stamp records.
+ */
 export function advanceProgress(params: {
   prev: RefreshProgress;
   inHotPhase: boolean;
