@@ -101,6 +101,7 @@ import { BoardCollisionNotice } from "@/components/jobs/BoardCollisionNotice";
 import { SimilarCompanies } from "@/components/jobs/SimilarCompanies";
 import { BoardLanderLinks } from "@/components/jobs/listing/BoardLanderLinks";
 import { JobAlertSignup, type JobAlertParams } from "@/components/jobs/JobAlertSignup";
+import { useHoldBakedPage } from "@/lib/hold-baked-page";
 import type { TailoredResumeContent } from "@/components/TailoredResumeModal";
 import { Suspense, lazy } from "react";
 // Loaded on the first press that drafts one (PERF-03): a company page, a field
@@ -3659,6 +3660,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobs.length]);
   const [loading, setLoading] = useState(true);
+  // The baked board stays on screen until the first list read answers, so the
+  // reader never goes from the baked rows to skeletons and back (2026-12-08,
+  // src/lib/hold-baked-page.ts).
+  const holdBaked = useHoldBakedPage(!loading);
   const [loadingMore, setLoadingMore] = useState(false);
   const [fitFetching, setFitFetching] = useState<string | null>(null);
   const [error, setError] = useState(false);
@@ -9237,7 +9242,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   const boardHead = jobsBoardHead({ t: headT });
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background" {...holdBaked}>
       <SEO
         title={fieldHead
           ? fieldHead.title
