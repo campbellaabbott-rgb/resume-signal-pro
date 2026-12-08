@@ -84,7 +84,7 @@ import { tokenMapFromRecord, tokenMapToRecord } from "./token-map.ts";
 import { firstPostedPatch, ukgFirstPosted } from "./reposted.ts";
 import { cxsAnswer, s22Verdict } from "./workday-s22.ts";
 import { PARTITION_BOARDS, type Applied, type PartitionRecord } from "./workday-partition.ts";
-import { partitionVisit, PARTITION_ROTATION_MS, readParts } from "./workday-walk.ts";
+import { lapClosedShare, partitionVisit, PARTITION_ROTATION_MS, readParts } from "./workday-walk.ts";
 import { decideRekick } from "./chain-watchdog.ts";
 import { awaitHostSlot, hostDelayOf, ICIMS_DEFAULT_DELAY_MS, metaGateStore, pacingOf, type GateDeps } from "../_shared/host-gate.ts";
 import { bootstrapSeed, clearRepointedFailures, readersChanged, repointedTokens } from "./bootstrap-seed.ts";
@@ -1313,6 +1313,9 @@ type LapState = {
   w?: string;
   // Rationale: docs/job-board-index-notes.md#n1151-w0-string
   w0?: string;
+  /** At the last proof: rows found absent, rows held (n1835). */
+  c?: number;
+  h?: number;
 };
 /** A refresh slice's partition records (deep_cursor.__wdpart) and the boards it visited (n1831). */
 type WdParts = { recs: Map<string, PartitionRecord>; touched: Set<string> };
@@ -3031,6 +3034,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           t0: Number.isFinite(o.t0) ? Number(o.t0) : 0,
           ...(typeof o.w === "string" ? { w: o.w } : {}),
           ...(typeof o.w0 === "string" ? { w0: o.w0 } : {}),
+          ...(Number.isFinite(o.c) && Number.isFinite(o.h) ? { c: Number(o.c), h: Number(o.h) } : {}),
         };
       }
     }
@@ -4314,6 +4318,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         let removableBefore = 0; // = existing.size minus this pass's freshness-cap age-outs
         for (const id of existing) if (!agedOutIds.has(id)) removableBefore += 1;
         const absentInPass = absenceCount;
+        if (lapMode && deepLaps[lapKey]) Object.assign(deepLaps[lapKey], { c: absentInPass, h: removableBefore });
         const removedInBatch = vanished.reduce((n, id) => n + (agedOutIds.has(id) ? 0 : 1), 0);
         const servedInPass = lapMode ? lapSeen : r.jobs.length;
         const shareImplausible = absentInPass > Math.max(5, 0.30 * removableBefore);
@@ -7088,7 +7093,7 @@ async function handleRequest(req: Request): Promise<Response> {
                 // Rationale: docs/job-board-index-notes.md#n729-if-typeof-rec-w0-string-first
                 if (typeof rec.w0 === "string" && (!first || rec.w0 < first)) first = rec.w0;
               }
-              return { tracking: recs.length, proven, disarmed, lastProvenAt: last, firstLapAt: first, partitioned: readParts((deepCur.data?.v as Record<string, unknown> | null)?.__wdpart).size };
+              return { tracking: recs.length, proven, disarmed, lastProvenAt: last, firstLapAt: first, workdayClosedShare: lapClosedShare(raw), partitioned: readParts((deepCur.data?.v as Record<string, unknown> | null)?.__wdpart).size };
             })(),
           };
         })(),

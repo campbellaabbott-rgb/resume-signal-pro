@@ -59,3 +59,12 @@ export function readParts(raw: unknown): Map<string, PartitionRecord> {
   return m;
 }
 
+/** Workday's closed share from its own proven laps: rows each board's latest lap found gone, over the rows it held. */
+export function lapClosedShare(laps: unknown, vendor = "workday") {
+  let boards = 0, closed = 0, held = 0;
+  for (const [k, v] of Object.entries(laps && typeof laps === "object" ? laps as Record<string, { w?: unknown; c?: unknown; h?: unknown }> : {})) {
+    if (!k.startsWith(`${vendor}:`) || typeof v?.w !== "string" || !Number.isFinite(v.c) || !(Number(v.h) > 0)) continue;
+    boards++; closed += Number(v.c); held += Number(v.h);
+  }
+  return { boards, closed, held, share: held ? Math.round((closed / held) * 10_000) / 10_000 : null };
+}

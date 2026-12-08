@@ -26138,3 +26138,9 @@ In `supabase/functions/job-board/reposted.ts` and the description sweep (board .
 
 Paylocity's feed PublishedDate and UKG's list PostedDate move when a posting is re-posted under the same id; the posting page keeps the first date (Paylocity's JobPosting datePosted, UKG's OpportunityDetail PostedDate). The description sweep already fetches that page for each new row, so it now reads the first date there and, when it is more than a day before posted_at, writes first_posted_at (migration 20261208120000) in an update of its own, whose error before the migration is ignored. posted_at, effective_posted and the 30-day window are unchanged. The pane's and posting page's Posted row says "First posted ..., re-posted ..." where the row carries the date (listing-text.ts postedFactText); a card prints no age for these systems already.
 
+
+## n1835-workday-closed-share
+
+In `supabase/functions/job-board/index.ts`, the lap closure step and status (board .105, jobs audit 2026-12-08 fix 9).
+
+On the one visit that proves a lap, the lap record keeps c (the rows the lap found absent, age-outs excluded) and h (the rows the board held, age-outs excluded). status.deepCursor.laps.workdayClosedShare pools each Workday board's latest proven lap: closed / held is the share of served rows the board's own reads found gone. It replaces the outside closure check that Workday's Cloudflare challenges since 2026-12-02. Rows on Workday boards read whole in one visit close on that visit and are not in it.
