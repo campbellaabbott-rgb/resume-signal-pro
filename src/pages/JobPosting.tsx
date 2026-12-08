@@ -71,6 +71,8 @@ import {
 import { possessive } from "@/lib/company-display";
 import { postingLiveness, shownPosting } from "@/lib/listing/liveness";
 import { listingEmployer } from "@/lib/listing/employer";
+import { cleanApplyUrl } from "@/lib/listing/apply-url";
+import { postingSource } from "@/lib/employer-key";
 import { PostingDetail } from "@/components/jobs/listing/PostingDetail";
 import { moreRolesAllowed } from "@/lib/listing/more-roles";
 import { isBoardCategory } from "@/lib/job-board-categories";
@@ -78,6 +80,10 @@ import { ROUTE_PENDING_ATTRIBUTE, prerenderedPageShowing } from "@/lib/keep-prer
 
 // BELOW THE FOLD, SO NOT IN THE FIRST LOAD. The section and the card it
 // prints are fetched only when their place nears the viewport (MoreRolesSlot).
+// USE THIS JOB IN YOUR OWN AI (2026-12-08): the board pane's hand-off, loaded
+// after first paint (it reads the connector's tool table).
+const PostingAgentHandoff = lazy(() => import("@/components/jobs/listing/PostingAgentHandoff"));
+
 const MoreRolesAtEmployer = lazy(() =>
   import("@/components/jobs/listing/MoreRolesAtEmployer").then((m) => ({ default: m.MoreRolesAtEmployer })),
 );
@@ -549,6 +555,16 @@ export default function JobPosting() {
                   showPayAbsence
                   onApply={recordApply}
                   onCheckFit={canScore ? scoreAgainstThisJob : undefined}
+                  slots={{
+                    agentHandoff: (
+                      <Suspense fallback={null}>
+                        <PostingAgentHandoff
+                          job={{ id: shown.id, applyUrl: cleanApplyUrl(shown.applyUrl), title: shown.title, company: listingEmployer(shown) }}
+                          source={postingSource(shown)}
+                        />
+                      </Suspense>
+                    ),
+                  }}
                   sectionsOpen={99}
                   descriptionHeading={
                     <h2 className="mb-3 text-lg font-semibold text-foreground">
