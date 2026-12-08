@@ -1,3 +1,5 @@
+-- lovable-cron-fallback-reviewed: no cron; this file creates or changes no cron schedule, and the job-alerts send is scheduled by 20261208100100, which the owner runs by hand (reviewed 2026-12-08).
+--
 -- A VISITOR CAN GET NEW JOBS BY EMAIL WITHOUT AN ACCOUNT (owner, 2026-12-06:
 -- "we need to have a really good plg motion").
 --
@@ -105,26 +107,6 @@ GRANT EXECUTE ON FUNCTION public.job_alert_prune_sent() TO service_role;
 
 COMMENT ON TABLE public.job_alerts IS 'Email-only job alerts (no account): double opt-in, written only by the job-alerts function. The IP is kept only as a keyed hash, to rate-limit sign-ups.';
 
--- The weekly send, on the same vault-held cron key as the saved-search digest,
--- an hour after it. Pending alerts are never mailed by it.
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'cron') THEN
-    RAISE NOTICE 'pg_cron is not installed here; job alerts were not scheduled';
-    RETURN;
-  END IF;
-  IF EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'job-alerts') THEN
-    PERFORM cron.unschedule('job-alerts');
-  END IF;
-  PERFORM cron.schedule('job-alerts', '23 15 * * *', format($job$
-    SELECT net.http_post(
-      url := %L,
-      headers := jsonb_build_object(
-        'Content-Type', 'application/json',
-        'x-email-cron', (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'email_cron_key' LIMIT 1)
-      ),
-      body := '{"action":"send"}'::jsonb
-    )
-    WHERE EXISTS (SELECT 1 FROM vault.decrypted_secrets WHERE name = 'email_cron_key');
-    $job$, 'https://bwhdazbotpblihdxcmho.supabase.co/functions/v1/job-alerts'));
-END $$;
+-- The daily send that mails each due alert is scheduled by 20261208100100, run
+-- by the owner in the SQL editor after the job-alerts function is deployed:
+-- Lovable's agent will not run a file that reads the scheduler's key.

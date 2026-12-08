@@ -290,7 +290,7 @@ describe("(d) no migration Lovable refuses can reach a deploy message", () => {
   });
 
   it("positive control: without them on the ledger, the guard names both", () => {
-    expect(unrefusable("20261103000000", { neverApply: ["20260928003117"], appliedOutsideDrizzle: LEDGER.appliedOutsideDrizzle }).map((f) => f.slice(0, 14)))
+    expect(unrefusable("20261103000000", { neverApply: LEDGER.neverApply.filter((s) => s !== "20261103120000" && s !== "20261103221000"), appliedOutsideDrizzle: LEDGER.appliedOutsideDrizzle }).map((f) => f.slice(0, 14)))
       .toEqual(["20261103120000", "20261103221000"]);
   });
 });

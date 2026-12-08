@@ -28,6 +28,9 @@ afterEach(() => { cleanup(); invoke.mockReset(); window.history.replaceState(nul
 
 const FN = readFileSync("supabase/functions/job-alerts/index.ts", "utf8");
 const SQL = readFileSync("supabase/migrations/20261208100000_a_visitor_can_get_new_jobs_by_email_without_an_account.sql", "utf8");
+// The send's schedule reads the scheduler's key, which Lovable's agent refuses, so it is its own file the owner runs by hand.
+const SCHEDULE = readFileSync("supabase/migrations/20261208100100_job_alerts_are_sent_daily_on_the_scheduler_key.sql", "utf8");
+const LEDGER = JSON.parse(readFileSync("docs/deploy-ledger.json", "utf8")) as { neverApply: string[] };
 
 describe("an alert watches only the view's own filters", () => {
   it("keeps the six it can ask the board for, in the board's shapes, and drops the rest", () => {
@@ -105,7 +108,10 @@ describe("the tables", () => {
     }
     expect(SQL).toMatch(/WHERE a\.status = 'confirmed'/);
     expect(SQL).toMatch(/FOR UPDATE SKIP LOCKED/);
-    expect(SQL).toMatch(/'x-email-cron', \(SELECT decrypted_secret FROM vault\.decrypted_secrets WHERE name = 'email_cron_key' LIMIT 1\)/);
+    expect(SQL).not.toMatch(/vault|secret|decrypt/i);
+    expect(LEDGER.neverApply).toContain("20261208100100");
+    expect(SCHEDULE).toMatch(/cron\.schedule\('job-alerts'/);
+    expect(SCHEDULE).toMatch(/'x-email-cron', \(SELECT decrypted_secret FROM vault\.decrypted_secrets WHERE name = 'email_cron_key' LIMIT 1\)/);
   });
 });
 
