@@ -8,6 +8,17 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.106
+
+BOARD-105-QUALITY (branch grow/105-quality, cut from grow/105-fixes; result-quality audit 2026-12-08, "everyone's searches working with no errors"). Not deployed: deploy after .105. No migration, no other function.
+
+WHAT .106 DOES
+- One requisition is one posting on a page (n1836): connector pages (groupSimilar:false, the MCP's) now pass collapseClusters with a requisition key (Workday tenant + req id less a 1-2 digit copy suffix after 3+ digits, or the ADP item id, + title + place). Grouped pages are unchanged. Corpus: 46 rows fold, 0 with another title or place; 144 same-title groups that are distinct requisitions stay.
+- A place that names its country is filed under it (n1837-n1839, COUNTRY_MAP_VERSION 14): "SF Office", "HQ: X", "X (Hybrid)" read their city; a UKG alpha-3 head ("KAZ - Almaty") reads its country; Metro Manila, Almaty, Saipan, Yarraville, SF added. USAJOBS keeps its own country first, so Saipan stays US. 3,870 served places: 67 filled, 0 earlier readings changed.
+- 42 catalogue names that were logo captions, file names or slugs take the name the board's own postings use (n1840, NAME_SYNC_VERSION 8 renames stored rows): e.g. merged -> Texas Windstorm Insurance Association, Umusic -> Universal Music Group, Gohealthuc -> GoHealth Urgent Care, Mlscnet -> Micronesian Legal Services Corporation.
+
+Verify: scripts/verify-deploy.d/99zzzzzzzzzzz-board-105-quality.sh (B106-1 to B106-3). Corpus and measurements: ~/.config/resumebooster/result-quality-2026-12-08/.
+
 ## 2026-09-09.105
 
 BOARD-105 (branch grow/105-fixes, cut from fix/1122-search-place, which stacks on grow/104-board, with grow/105-w5-partition merged in; jobs audit 2026-12-08, "fix everything"). Not deployed: the owner deploys job-board and applies one migration.
