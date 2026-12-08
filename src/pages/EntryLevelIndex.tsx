@@ -55,10 +55,10 @@ const fmt = (n: number | null | undefined) => (typeof n === "number" ? n.toLocal
 // jobsPage.categories in en.json (this page doesn't load i18n).
 const CAT_LABELS: Record<string, string> = {
   engineering: "Engineering & IT", data_ai: "Data & AI", design: "Design", product: "Product",
-  marketing: "Marketing & Comms", sales: "Sales & Partnerships", customer: "Customer Success & Support",
-  finance: "Finance & Accounting", legal: "Legal & Compliance", people_hr: "People & Recruiting",
+  marketing: "Marketing & Comms", sales: "Sales & Partnerships", customer: "Customer Service & Support",
+  finance: "Finance & Accounting", legal: "Legal & Compliance", people_hr: "HR & Recruiting",
   operations: "Operations & Logistics", healthcare: "Healthcare & Clinical", science: "Science & Research",
-  education: "Education", hospitality_retail: "Hospitality & Retail", security: "Security & Trust",
+  education: "Education", hospitality_retail: "Hospitality & Retail", security: "Security & Cybersecurity",
   admin: "Administrative", other: "Other",
 };
 
