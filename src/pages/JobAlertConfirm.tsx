@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { BellRing, Check, Loader2 } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
 import { supabase } from "@/integrations/supabase/client";
+import { trackJobAlert } from "@/components/jobs/JobAlertSignup";
 import { forgetConfirmFragment } from "@/lib/confirm-link";
 import { stashedFragment, takeStashed } from "@/lib/auth-fragment";
 
@@ -56,6 +57,7 @@ export default function JobAlertConfirm() {
         setLabel(typeof answer.label === "string" ? answer.label : null);
         setBoard(ownBoard(answer.url));
         setState("done");
+        trackJobAlert("confirmed");
         return;
       }
       const status = (error as { context?: { status?: number } } | null)?.context?.status;

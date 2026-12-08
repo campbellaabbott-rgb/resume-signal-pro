@@ -1,8 +1,9 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { BellRing, Check, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { getVisitorId, postTrackEvent } from "@/lib/track-transport";
 
 /**
  * GET NEW JOBS BY EMAIL, NO ACCOUNT (owner, 2026-12-06: "a really good plg
@@ -26,14 +27,36 @@ export interface JobAlertParams {
 
 type State = "idle" | "sending" | "sent" | "invalid" | "error";
 
+/**
+ * WHERE THE BOX IS, so the funnel can say which door works (2026-12-08). The
+ * board's own pages (/jobs, a field page, a company page) or the free scan
+ * report, under the openings that matched the résumé just scanned.
+ */
+export type JobAlertSurface = "board" | "scan";
+
+/**
+ * THE ALERT FUNNEL IS COUNTED, or a box nobody fills in looks the same as one
+ * everybody does. Each step is a job_board view, a lower-case word the
+ * writer's list already admits (track-ab-event allowlist.ts), so it needs no
+ * function deploy, and like every event it leaves only for a visitor who
+ * allowed analytics. The address is never in it.
+ */
+export type JobAlertStep = "shown" | "submit" | "sent" | "failed" | "confirmed";
+export const jobAlertVariant = (step: JobAlertStep, surface?: JobAlertSurface): string =>
+  step === "confirmed" ? "alert_confirmed" : `alert_${step}_${surface ?? "board"}`;
+export function trackJobAlert(step: JobAlertStep, surface?: JobAlertSurface): void {
+  postTrackEvent({ testName: "job_board", variant: jobAlertVariant(step, surface), eventType: "view", visitorId: getVisitorId() });
+}
+
 const EMAIL = /^[^@\s<>,;"']+@[^@\s<>,;"']+\.[^@\s<>,;"'.]{2,}$/;
 
-export function JobAlertSignup({ params, label, page, className }: { params: JobAlertParams; label: string; page: string; className?: string }) {
+export function JobAlertSignup({ params, label, page, className, surface = "board" }: { params: JobAlertParams; label: string; page: string; className?: string; surface?: JobAlertSurface }) {
   const { t, i18n } = useTranslation();
   const inputId = useId();
   const [email, setEmail] = useState("");
   const [state, setState] = useState<State>("idle");
   const [message, setMessage] = useState<string | null>(null);
+  useEffect(() => { trackJobAlert("shown", surface); }, [surface]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,16 +64,19 @@ export function JobAlertSignup({ params, label, page, className }: { params: Job
     if (!EMAIL.test(address)) { setState("invalid"); setMessage(null); return; }
     setState("sending");
     setMessage(null);
+    trackJobAlert("submit", surface);
     try {
       const { data, error } = await supabase.functions.invoke("job-alerts", {
         body: { action: "subscribe", email: address, params, label, page, locale: i18n.language },
       });
-      if (!error && (data as { ok?: boolean } | null)?.ok === true) { setState("sent"); return; }
+      if (!error && (data as { ok?: boolean } | null)?.ok === true) { setState("sent"); trackJobAlert("sent", surface); return; }
       const status = (error as { context?: { status?: number } } | null)?.context?.status;
       setState(status === 400 ? "invalid" : "error");
+      trackJobAlert("failed", surface);
       if (status === 429) setMessage(t("jobAlerts.tooMany", "Too many sign-ups from this network. Try again later."));
     } catch {
       setState("error");
+      trackJobAlert("failed", surface);
     }
   };
 
