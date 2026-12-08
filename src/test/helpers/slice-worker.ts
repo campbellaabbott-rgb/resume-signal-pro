@@ -237,7 +237,7 @@ export interface VisitOut {
 
 export async function runVisit(env: VisitEnv): Promise<VisitOut> {
   const raw = RAW();
-  const fetchAt = raw.indexOf("r = await fetchBoard(s, (m) => { failReason = m; }, deepCursors.get(s.token) ?? 0);");
+  const fetchAt = raw.indexOf("r = await fetchBoard(s, (m) => { failReason = m; }, deepCursors.get(s.token) ?? 0, wdParts);");
   if (fetchAt < 0) throw new Error("the worker's first fetch moved — re-point this harness");
   const release = "finally { inFlightReserve -= reserve; }";
   const startAt = raw.indexOf(release, fetchAt);

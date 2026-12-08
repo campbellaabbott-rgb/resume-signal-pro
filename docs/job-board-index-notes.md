@@ -26099,3 +26099,20 @@ In `supabase/functions/job-board/index.ts`, above: `...(cappedRes?.capped ? { co
 
 The count stopped at the cap: the real figure is higher, so the client
 renders "10,000+" rather than presenting the cap as an exact total.
+
+
+## n1831-workday-walk
+
+In `supabase/functions/job-board/workday-walk.ts` (board .105, jobs audit 2026-12-08 fix 3).
+
+The W5 partition module (workday-partition.ts) plans and judges a facet-partitioned walk of a capped Workday board; this file runs one visit of it, and index.ts calls it from fetchBoard for the 14 PARTITION_BOARDS when the refresh loop asks (fetchBoard's fourth argument). One visit is one of four things, each bounded like today's visit (at most one 20-row page, or one walk of at most MAX_POSTINGS_PER_VISIT rows):
+
+- PLAN: the board's cursor is 0. One offset-0 read of the root with its facets; planPartition either opens a record (the lap opens: nextOffset > 0) or refuses, and the visit is today's plain walk from 0. A board that is mid-way through a plain walk when .105 deploys finishes that walk first (no record and a cursor past 0 is walk-only), so the first partition lap opens at its next wrap.
+- SPLIT: the next slice is at or over the cap. One offset-0 read with the slice's appliedFacets; refineSlice cuts it, or the record fails (f = 1).
+- WALK: the slice is walked from its own cursor with its appliedFacets, stopping at its own stated total (stopAt), so the wrap past its end is never asked for; a first visit that still runs past its stated end is clipped to it (clip), because those rows are page 0 again. noteSliceVisit records the visit.
+- END: nothing is left to read (every slice ended, or the record failed). One root offset-0 read; proveLap is the only gate. The visit returns nextOffset 0, and the lap proves only when proveLap says so, the lap record's epoch held (rec.f 0) and the cursor was past 0. A failed record ends the lap without proving and the next visit plans again.
+
+The cursor a partitioned board keeps in deep_cursor is not an offset: it is 1 + the rows the slices have read + the slice count, so it is above 0 for the whole lap (the deep lane keeps visiting the board) and moves on every visit. status.deepCursor.top/maxOffset therefore show it for these 14 boards. The records live in deep_cursor.__wdpart keyed like __laps ("workday:<token>"); readParts drops a malformed one (its board re-plans). A record another isolate wrote is kept unless this isolate visited that board; a record this isolate finished is removed.
+
+The rotation proveLap's staleness bound counts is PARTITION_ROTATION_MS (7 days), so a lap must finish within 3 to 4 weeks of opening; the lap record itself is pruned at 45 days. On a board the deep lane visits about three times a day, Accenture's ~40k rows (about 160 visits) may take longer than that and refuse its lap; it still serves the rows the cap hid. Measure status.cursor.cold twice after the deploy (project rotation cadence): a partitioned visit costs no more than a plain one.
+

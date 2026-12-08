@@ -81,6 +81,8 @@ import { extractSalary, parseSalaryStructured } from "../_shared/salary-extract.
 import { boardKey, classifyDormancy, DB_FAIL_ALARM_VISITS, dbFailingBoards, dropBareSharedKeys, foldDbFailures, foldDeferrals, keySource, keyToken, rearmIncompletePrunes, selectRetries, updateBoardFailures, type BoardFailureState } from "./dormancy.ts";
 import { STALE_LANE_MIN_AGE_H, STALE_PER_SLICE, bumpStaleTries, classifyStale, countByClass, keysOf, readStaleTries, selectStaleLane, staleExclusion, unresolvedTokens, writeStaleTries, type StaleClass, type StaleRow, type StaleVerdict } from "./stale-lane.ts";
 import { tokenMapFromRecord, tokenMapToRecord } from "./token-map.ts";
+import { PARTITION_BOARDS, type Applied, type PartitionRecord } from "./workday-partition.ts";
+import { partitionVisit, PARTITION_ROTATION_MS, readParts } from "./workday-walk.ts";
 import { decideRekick } from "./chain-watchdog.ts";
 import { awaitHostSlot, hostDelayOf, ICIMS_DEFAULT_DELAY_MS, metaGateStore, pacingOf, type GateDeps } from "../_shared/host-gate.ts";
 import { bootstrapSeed, clearRepointedFailures, readersChanged, repointedTokens } from "./bootstrap-seed.ts";
@@ -148,7 +150,7 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002-build-version
-const BUILD_VERSION = "2026-09-09.104"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.105"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003-stored-names-do-not-heal-themselves-the-refr
 
 // Rationale: docs/job-board-index-notes.md#n483-const-name_sync_version
@@ -1310,6 +1312,8 @@ type LapState = {
   // Rationale: docs/job-board-index-notes.md#n1151-w0-string
   w0?: string;
 };
+/** A refresh slice's partition records (deep_cursor.__wdpart) and the boards it visited (n1831). */
+type WdParts = { recs: Map<string, PartitionRecord>; touched: Set<string> };
 
 // Rationale: docs/job-board-index-notes.md#n1152-const-lap_coverage_min
 const LAP_COVERAGE_MIN = 0.9;
@@ -1331,7 +1335,7 @@ const ORACLE_SITE_RANK: ReadonlyMap<string, number> = rankOracleSites(JOB_SOURCE
 let oracleReqKeyMissingUntil = 0;
 const ORACLE_REQ_KEY_BACKOFF_MS = 10 * 60_000;
 // Rationale: docs/job-board-index-notes.md#n029-fetchworkday
-async function fetchWorkday(s: JobSource, startOffset = 0): Promise<{ jobPostings: unknown[]; raw: unknown; windowed: boolean; feedTotal: number; nextOffset: number; feedEnded: boolean; endOffset: number }> {
+async function fetchWorkday(s: JobSource, startOffset = 0, applied: Applied = {}, stopAt = Infinity): Promise<{ jobPostings: unknown[]; raw: unknown; windowed: boolean; feedTotal: number; nextOffset: number; feedEnded: boolean; endOffset: number }> {
   const [tenant, dc, site] = s.token.split("~");
   if (!tenant || !dc || !site) throw new Error("bad workday token");
   const url = `https://${tenant}.${dc}.myworkdayjobs.com/wday/cxs/${tenant}/${site}/jobs`;
@@ -1343,14 +1347,15 @@ async function fetchWorkday(s: JobSource, startOffset = 0): Promise<{ jobPosting
   const WORKDAY_CHUNK = 4;
   outer: for (let start = 0; start < workdayPageCap; start += WORKDAY_CHUNK) {
     const pages: number[] = [];
-    for (let p = start; p < Math.min(start + WORKDAY_CHUNK, workdayPageCap); p++) pages.push(p);
+    for (let p = start; p < Math.min(start + WORKDAY_CHUNK, workdayPageCap); p++) if (startOffset + p * 20 < stopAt) pages.push(p);
+    if (!pages.length) break;
     // Fetch concurrently, read one at a time — see MAX_RESPONSE_BYTES.
     const responses = await Promise.all(pages.map(async (page) => {
       try {
         const res = await fetchWithTimeout(url, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({ limit: 20, offset: startOffset + page * 20, searchText: "", appliedFacets: {} }),
+          body: JSON.stringify({ limit: 20, offset: startOffset + page * 20, searchText: "", appliedFacets: applied }),
         });
         if (!res.ok) { discardBody(res); if (page === 0) throw new Error(`HTTP ${res.status}`); return null; }
         return res;
@@ -1383,12 +1388,32 @@ async function fetchWorkday(s: JobSource, startOffset = 0): Promise<{ jobPosting
   const empty = emptyFirstPage(startOffset, all.length, feedTotal);
   if (empty === "refused") throw new Error(`empty page but total=${feedTotal}`);
   if (empty) exhausted = empty === "ended";
+  if (startOffset + all.length >= stopAt) exhausted = true;
   // Rationale: docs/job-board-index-notes.md#n030-advanced
   const advanced = startOffset + all.length;
   const nextOffset = exhausted || empty === "restart" || (feedTotal > 0 && advanced >= feedTotal) ? 0 : advanced;
   // Rationale: docs/job-board-index-notes.md#n031-return-jobpostings-all-raw-jobpostings-a
   // Rationale: docs/job-board-index-notes.md#n413-workday-total-past-offset-zero
   return { jobPostings: all, raw: { jobPostings: all }, windowed: workdayWindowed(startOffset, feedTotal, all.length, exhausted), feedTotal, nextOffset, feedEnded: exhausted, endOffset: advanced };
+}
+
+/** One visit of a partitioned board (n1831); null = today's walk. */
+async function workdayPartVisit(s: JobSource, startOffset: number, wd: WdParts) {
+  const key = `workday:${s.token}`, [tenant, dc, site] = s.token.split("~");
+  const url = `https://${tenant}.${dc}.myworkdayjobs.com/wday/cxs/${tenant}/${site}/jobs`;
+  if (startOffset === 0 && wd.recs.delete(key)) wd.touched.add(key);
+  const v = await partitionVisit(wd.recs.get(key) ?? null, startOffset, Math.floor(Date.now() / PARTITION_ROTATION_MS), {
+    page: async (a) => {
+      const res = await fetchWithTimeout(url, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify({ limit: 20, offset: 0, searchText: "", appliedFacets: a }) });
+      if (!res.ok) { discardBody(res); throw new Error(`HTTP ${res.status}`); }
+      const { body, over } = await readChunkPage(res);
+      if (over || body === undefined) throw new Error("workday payload unreadable");
+      return body as never;
+    },
+    walk: (a, o, stop) => fetchWorkday(s, o, a, stop),
+  });
+  if (v) { wd.touched.add(key); if (v.rec) wd.recs.set(key, v.rec); else wd.recs.delete(key); }
+  return v;
 }
 
 // Rationale: docs/job-board-index-notes.md#n032-fetchoracle
@@ -1683,7 +1708,8 @@ async function fetchBoard(
   onFail?: (reason: string) => void,
   // Rationale: docs/job-board-index-notes.md#n522-startoffset
   startOffset = 0,
-): Promise<{ jobs: JobPosting[]; raw: unknown; windowed?: boolean; feedTotal?: number; nextOffset?: number; feedEnded?: boolean; endOffset?: number; capFloor?: string } | null> {
+  wd?: WdParts,
+): Promise<{ jobs: JobPosting[]; raw: unknown; windowed?: boolean; feedTotal?: number; nextOffset?: number; feedEnded?: boolean; endOffset?: number; capFloor?: string; part?: { proven: boolean; why: string } } | null> {
   try {
     if (s.source === "oracle") {
       const { items, ...r } = await fetchOracle(s, startOffset);
@@ -1734,6 +1760,8 @@ async function fetchBoard(
       return { jobs: normalizeAdp(items as never, s.name, s.token), ...r };
     }
     if (s.source === "workday") {
+      const pv = wd && PARTITION_BOARDS.has(s.token) ? await workdayPartVisit(s, startOffset, wd) : null;
+      if (pv) return { jobs: normalizeWorkday(pv.jobPostings as never, s.name, s.token), raw: { jobPostings: pv.jobPostings }, windowed: true, feedTotal: pv.feedTotal, nextOffset: pv.nextOffset, feedEnded: pv.feedEnded, endOffset: pv.endOffset, part: { proven: pv.proven, why: pv.why } };
       const { jobPostings, raw, windowed, feedTotal, nextOffset, feedEnded, endOffset } = await fetchWorkday(s, startOffset);
       return { jobs: normalizeWorkday(jobPostings as never, s.name, s.token), raw, windowed, feedTotal, nextOffset, feedEnded, endOffset };
     }
@@ -3007,6 +3035,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
     return out;
   })();
   let deepCursorsDirty = false;
+  const wdParts: WdParts = { recs: readParts(deepCursorRow.__wdpart), touched: new Set() };
 
   // Rationale: docs/job-board-index-notes.md#n067-deepboards
   let deepBoards: JobSource[] = [];
@@ -3288,7 +3317,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         baseConsumed.add(boardKeyOf(s));
         inFlightReserve += reserve;
         let r: Awaited<ReturnType<typeof fetchBoard>>;
-        try { r = await fetchBoard(s, (m) => { failReason = m; }, deepCursors.get(s.token) ?? 0); }
+        try { r = await fetchBoard(s, (m) => { failReason = m; }, deepCursors.get(s.token) ?? 0, wdParts); }
         finally { inFlightReserve -= reserve; }
         // Rationale: docs/job-board-index-notes.md#n081-light-reread-in-the-same-visit
         let lightOversize = false;
@@ -3426,7 +3455,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             const totalNow = lapTotal(r.feedTotal, cursorBefore, rec.t0);
             const totalRef = Math.max(totalNow, 0);
             const tailSlack = Math.min(LAP_TAIL_SLACK, Math.floor((1 - LAP_COVERAGE_MIN) * totalRef));
-            if (r.nextOffset === 0 && cursorBefore > 0 && rec.f === 0 &&
+            if (r.part) lapProven = r.part.proven && r.nextOffset === 0 && cursorBefore > 0 && rec.f === 0;
+            else if (r.nextOffset === 0 && cursorBefore > 0 && rec.f === 0 &&
                 (typeof r.capFloor === "string" ? capLapCovers(lapSeen, r.capFloor, freshCutoffMs)
                   : r.feedEnded === true && !emptyInsideLapTotal(cursorBefore, r.endOffset, rec.t0) && lapSeen >= totalRef - tailSlack) &&
                 totalRef > 0 && totalNow >= LAP_COVERAGE_MIN * rec.t0) {
@@ -4534,7 +4564,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         { k: "board_failures", v: { streaks, dormant, failedAt, firstFailedAt, dbStreaks: sliceDbStreaks, deferredAt: deferral.deferredAt, ...(retryLane ? { lastRetryLane: retryLane } : {}) }, updated_at: new Date().toISOString() },
         { onConflict: "k" },
       );
-      if (deepCursorsDirty || deepLane) {
+      if (deepCursorsDirty || deepLane || wdParts.touched.size) {
+        let partsOut = (deepCursorRow.__wdpart ?? {}) as Record<string, PartitionRecord>;
         // Rationale: docs/job-board-index-notes.md#n136-lapcutoff
         const lapCutoff = Date.now() - 45 * 86_400_000;
         const lapsOut: Record<string, LapState> = {};
@@ -4546,7 +4577,9 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         // Rationale: docs/job-board-index-notes.md#n137-try
         try {
           const { data: fresh } = await client.from("job_board_meta").select("v").eq("k", "deep_cursor").maybeSingle();
-          const stored = (fresh?.v as Record<string, unknown> | null | undefined)?.__laps;
+          const fv = fresh?.v as Record<string, unknown> | null | undefined;
+          if (fv?.__wdpart && typeof fv.__wdpart === "object") partsOut = fv.__wdpart as Record<string, PartitionRecord>;
+          const stored = fv?.__laps;
           if (stored && typeof stored === "object" && !Array.isArray(stored)) {
             for (const [k, v] of Object.entries(stored as Record<string, Partial<LapState> | null>)) {
               const o = v;
@@ -4559,8 +4592,10 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             // Rationale: docs/job-board-index-notes.md#n631-block
           }
         } catch { /* fold is best-effort; the write below still lands */ }
+        partsOut = { ...partsOut };
+        for (const k of wdParts.touched) { const m = wdParts.recs.get(k); if (m) partsOut[k] = m; else delete partsOut[k]; }
         await client.from("job_board_meta")
-          .upsert({ k: "deep_cursor", v: { ...tokenMapToRecord(deepCursors), ...(deepLane ? { __lane: deepLane } : {}), ...(Object.keys(lapsOut).length ? { __laps: lapsOut } : {}) }, updated_at: new Date().toISOString() }, { onConflict: "k" })
+          .upsert({ k: "deep_cursor", v: { ...tokenMapToRecord(deepCursors), ...(deepLane ? { __lane: deepLane } : {}), ...(Object.keys(lapsOut).length ? { __laps: lapsOut } : {}), ...(Object.keys(partsOut).length ? { __wdpart: partsOut } : {}) }, updated_at: new Date().toISOString() }, { onConflict: "k" })
           .then(({ error }) => { if (error) console.warn("[JOB-BOARD] deep_cursor write failed:", error.message?.slice(0, 120)); });
       }
     }
@@ -7045,7 +7080,7 @@ async function handleRequest(req: Request): Promise<Response> {
                 // Rationale: docs/job-board-index-notes.md#n729-if-typeof-rec-w0-string-first
                 if (typeof rec.w0 === "string" && (!first || rec.w0 < first)) first = rec.w0;
               }
-              return { tracking: recs.length, proven, disarmed, lastProvenAt: last, firstLapAt: first };
+              return { tracking: recs.length, proven, disarmed, lastProvenAt: last, firstLapAt: first, partitioned: readParts((deepCur.data?.v as Record<string, unknown> | null)?.__wdpart).size };
             })(),
           };
         })(),
