@@ -26122,3 +26122,12 @@ The rotation proveLap's staleness bound counts is PARTITION_ROTATION_MS (7 days)
 In `supabase/functions/job-board/index.ts`, fetchUsajobs (board .105, jobs audit 2026-12-08 fix 4).
 
 The search API pages to 10,000 rows. Read in its default order with no date filter, the walk covered an undated slice of the open announcements, past-cap laps restarted without proving, and closed announcements lingered (2 of 12 sampled were closed). .105 asks DatePosted=30 (announcements opened in the last 30 days, the board's own window) sorted by opendate, newest first, so the walk reads the announcements the board can serve, a lap ends at the feed's end, and an announcement that leaves the feed closes after a proven lap. An announcement whose stated close date has passed was already closed by XR-1 (statedClosed at ingest, closeStatedClosed in the sweep).
+
+## n1832-workday-s22
+
+In `supabase/functions/job-board/workday-s22.ts` and checkLive's Workday branch (board .105, BUILD-QUEUE 1g).
+
+Workday's CXS posting read answers 403 with {"errorCode":"S22","message":"permission denied"} for a posting the employer took down (3 of 3 in the Datacircle round 2 check, 7 of 10 fresh closures in the 10-10 audit). checkLive read that as unknown. .105 reads the errorCode and, when WORKDAY_S22_CLOSES is on, reads the posting again and answers closed only if the second read is also 403 S22. A Cloudflare challenge (a 403 with an HTML body) carries no errorCode and stays unknown.
+
+WORKDAY_S22_CLOSES ships false: the build queue asks for a 300-row corpus of S22 answers checked against the employer's own page before one closes a posting (feedback: corpus first), and no such corpus exists offline. Until it is turned on the second read is never made and behaviour is .104's.
+

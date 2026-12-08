@@ -81,6 +81,7 @@ import { extractSalary, parseSalaryStructured } from "../_shared/salary-extract.
 import { boardKey, classifyDormancy, DB_FAIL_ALARM_VISITS, dbFailingBoards, dropBareSharedKeys, foldDbFailures, foldDeferrals, keySource, keyToken, rearmIncompletePrunes, selectRetries, updateBoardFailures, type BoardFailureState } from "./dormancy.ts";
 import { STALE_LANE_MIN_AGE_H, STALE_PER_SLICE, bumpStaleTries, classifyStale, countByClass, keysOf, readStaleTries, selectStaleLane, staleExclusion, unresolvedTokens, writeStaleTries, type StaleClass, type StaleRow, type StaleVerdict } from "./stale-lane.ts";
 import { tokenMapFromRecord, tokenMapToRecord } from "./token-map.ts";
+import { cxsAnswer, s22Verdict } from "./workday-s22.ts";
 import { PARTITION_BOARDS, type Applied, type PartitionRecord } from "./workday-partition.ts";
 import { partitionVisit, PARTITION_ROTATION_MS, readParts } from "./workday-walk.ts";
 import { decideRekick } from "./chain-watchdog.ts";
@@ -5888,6 +5889,7 @@ async function checkLive(src: JobSource, externalId: string, applyUrl?: string |
       if (cxs) {
         const det = await fetchWithTimeout(cxs);
         if (det.status === 404) return false;
+        if (det.status === 403) return await s22Verdict(await cxsAnswer(det), async () => cxsAnswer(await fetchWithTimeout(cxs)));
         if (!det.ok) return null;
         const body = await det.json().catch(() => null) as { jobPostingInfo?: unknown } | null;
         return !!body?.jobPostingInfo;
