@@ -81,6 +81,7 @@ import { extractSalary, parseSalaryStructured } from "../_shared/salary-extract.
 import { boardKey, classifyDormancy, DB_FAIL_ALARM_VISITS, dbFailingBoards, dropBareSharedKeys, foldDbFailures, foldDeferrals, keySource, keyToken, rearmIncompletePrunes, selectRetries, updateBoardFailures, type BoardFailureState } from "./dormancy.ts";
 import { STALE_LANE_MIN_AGE_H, STALE_PER_SLICE, bumpStaleTries, classifyStale, countByClass, keysOf, readStaleTries, selectStaleLane, staleExclusion, unresolvedTokens, writeStaleTries, type StaleClass, type StaleRow, type StaleVerdict } from "./stale-lane.ts";
 import { tokenMapFromRecord, tokenMapToRecord } from "./token-map.ts";
+import { firstPostedPatch, ukgFirstPosted } from "./reposted.ts";
 import { cxsAnswer, s22Verdict } from "./workday-s22.ts";
 import { PARTITION_BOARDS, type Applied, type PartitionRecord } from "./workday-partition.ts";
 import { partitionVisit, PARTITION_ROTATION_MS, readParts } from "./workday-walk.ts";
@@ -6033,7 +6034,10 @@ async function fetchVendorDetail(
   additionalSites: number;
   // Rationale: docs/job-board-index-notes.md#n1185-pay-string-null
   pay: string | null;
+  /** Paylocity/UKG: the posting page's first date (n1833). */
+  firstPosted?: string | null;
 }> {
+  let firstPosted: string | null = null;
   let text: string | null = null;
   // Rationale: docs/job-board-index-notes.md#n183-country
   let country: string | null = null;
@@ -6147,6 +6151,7 @@ async function fetchVendorDetail(
         const m = /CandidateOpportunityDetail\((\{[\s\S]*?\})\);/.exec(await res.text());
         if (m) {
           const j = JSON.parse(m[1]) as { Description?: string } | null;
+          firstPosted = ukgFirstPosted(j);
           const html = typeof j?.Description === "string" ? j.Description : "";
           text = html ? htmlToText(html).slice(0, DESC_CAP) || null : null;
         }
@@ -6161,6 +6166,7 @@ async function fetchVendorDetail(
       // Rationale: docs/job-board-index-notes.md#n1427-a-paylocity-page-with-no-structured-data
       text = (ld.description ? htmlToText(ld.description) : paylocityPageText(html)).slice(0, DESC_CAP) || null;
       pay = ldBaseSalaryText(ld.pay);
+      firstPosted = ld.posted;
     }
   } else if (src.source === "adp") {
     // Rationale: docs/job-board-index-notes.md#n681-const-cid-ccid-adpboardparams-src-token
@@ -6221,7 +6227,7 @@ async function fetchVendorDetail(
   }
   // Everything else — rippling today — has no public description source.
   // Returning null here is a measured fact, not an unfinished branch.
-  return { text, postedAt, workMode, country, location, additionalSites, pay };
+  return { text, postedAt, workMode, country, location, additionalSites, pay, firstPosted };
 }
 
 // Rationale: docs/job-board-index-notes.md#n1186-function-placewrite
@@ -8619,8 +8625,10 @@ async function handleRequest(req: Request): Promise<Response> {
           const externalId = String(row.id).split(":").slice(2).join(":");
           if (!externalId) continue;
           try {
-            const { text, postedAt, workMode: wmVendor, country: vCountry, location: vLocation, additionalSites, pay: vendorPay } =
+            const { text, postedAt, workMode: wmVendor, country: vCountry, location: vLocation, additionalSites, pay: vendorPay, firstPosted } =
               await fetchVendorDetail(src, row.id, externalId, row.apply_url);
+            const fp = firstPosted ? firstPostedPatch(row.source, firstPosted, row.posted_at) : null;
+            if (fp) await client.from("job_board_postings").update(fp).eq("id", row.id); // before 20261208120000 the error is ignored
             // Rationale: docs/job-board-index-notes.md#n796-const-placepatch-placewrite-row-vcountry
             const placePatch = placeWrite(row, vCountry, vLocation, additionalSites);
             if (!text) {
@@ -9447,10 +9455,19 @@ async function attachRecheckedAt(
     const kept = excluded.length
       ? jobs.filter((j) => !titleExcluded(String((j as { title?: unknown }).title ?? ""), excluded))
       : jobs;
-    return await attachRecheckedAtInner(client, kept);
+    return (await Promise.all([attachRecheckedAtInner(client, kept), attachFirstPosted(client, kept)]))[0];
   } finally {
     attachMsAccum += Date.now() - tAttach;
   }
+}
+
+/** A re-post's first date on the rows of a list (n1833); before 20261208120000 nothing is added. */
+async function attachFirstPosted(client: SupabaseClient, jobs: Array<Record<string, unknown>>): Promise<void> {
+  const ids = jobs.filter((j) => j.source === "paylocity" || j.source === "ukg").map((j) => String(j.id)).slice(0, 100);
+  if (!ids.length) return;
+  const { data } = await withDeadline(client.from("job_board_postings").select("id,first_posted_at").in("id", ids).not("first_posted_at", "is", null), 1_500) as { data: Array<{ id: string; first_posted_at: string }> | null };
+  const by = new Map((data ?? []).map((r) => [r.id, r.first_posted_at]));
+  for (const j of jobs) if (by.has(String(j.id))) j.firstPostedAt = by.get(String(j.id));
 }
 
 async function attachRecheckedAtInner(
@@ -9519,6 +9536,7 @@ const rowToJob = (r: any) => ({
   department: r.department,
   category: r.category,
   postedAt: r.posted_at,
+  ...(r.first_posted_at ? { firstPostedAt: r.first_posted_at } : {}),
   applyUrl: r.apply_url,
   salary: r.salary ?? null,
   salaryMinAnnual: typeof r.salary_min_annual === "number" ? r.salary_min_annual : (r.salary_min_annual != null ? Number(r.salary_min_annual) : null),

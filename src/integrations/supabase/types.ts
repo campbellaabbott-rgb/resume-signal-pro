@@ -3469,6 +3469,7 @@ export type Database = {
           effective_posted: string | null
           employment_type: string | null
           experience_band: string | null
+          first_posted_at: string | null
           first_seen: string
           id: string
           lap_epoch: number | null
@@ -3511,6 +3512,7 @@ export type Database = {
           effective_posted?: string | null
           employment_type?: string | null
           experience_band?: string | null
+          first_posted_at?: string | null
           first_seen?: string
           id: string
           lap_epoch?: number | null
@@ -3553,6 +3555,7 @@ export type Database = {
           effective_posted?: string | null
           employment_type?: string | null
           experience_band?: string | null
+          first_posted_at?: string | null
           first_seen?: string
           id?: string
           lap_epoch?: number | null

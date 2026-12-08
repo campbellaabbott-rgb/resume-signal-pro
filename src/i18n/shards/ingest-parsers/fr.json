@@ -29,6 +29,9 @@
       "rtlUnreliableDescription": "Les PDF ne conservent pas de façon fiable les lettres arabes liées : des parties de ce texte peuvent se lire dans le désordre. Pour l'analyse la plus précise, téléversez un .docx ou collez le texte de votre CV.",
       "imagePagesSkipped": "Certaines pages ne contenaient pas de texte",
       "imagePagesSkippedDescription": "Pages sans texte lisible : {{pages}}. Nous avons lu le reste. Si ces pages font partie de votre CV, téléversez un .docx ou collez le texte."
+    },
+    "reposted": {
+      "postedFact": "Publiée pour la première fois le {{first}}, republiée le {{date}}, selon les dates du système de l'employeur"
     }
   }
 }

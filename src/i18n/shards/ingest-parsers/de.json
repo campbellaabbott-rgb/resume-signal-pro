@@ -29,6 +29,9 @@
       "rtlUnreliableDescription": "PDFs speichern verbundene arabische Buchstaben nicht zuverlässig, daher kann Text hier in falscher Reihenfolge stehen. Für den genauesten Scan lade eine .docx-Datei hoch oder füge den Text deines Lebenslaufs ein.",
       "imagePagesSkipped": "Einige Seiten enthielten keinen Text",
       "imagePagesSkippedDescription": "Seiten ohne lesbaren Text: {{pages}}. Den Rest haben wir gelesen. Gehören diese Seiten zu deinem Lebenslauf, lade eine .docx-Datei hoch oder füge den Text ein."
+    },
+    "reposted": {
+      "postedFact": "Erstmals veröffentlicht am {{first}}, erneut veröffentlicht am {{date}}, wie das System des Arbeitgebers sie angibt"
     }
   }
 }

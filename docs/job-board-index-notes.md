@@ -26131,3 +26131,10 @@ Workday's CXS posting read answers 403 with {"errorCode":"S22","message":"permis
 
 WORKDAY_S22_CLOSES ships false: the build queue asks for a 300-row corpus of S22 answers checked against the employer's own page before one closes a posting (feedback: corpus first), and no such corpus exists offline. Until it is turned on the second read is never made and behaviour is .104's.
 
+
+## n1833-reposted
+
+In `supabase/functions/job-board/reposted.ts` and the description sweep (board .105, jobs audit 2026-12-08 finding 4).
+
+Paylocity's feed PublishedDate and UKG's list PostedDate move when a posting is re-posted under the same id; the posting page keeps the first date (Paylocity's JobPosting datePosted, UKG's OpportunityDetail PostedDate). The description sweep already fetches that page for each new row, so it now reads the first date there and, when it is more than a day before posted_at, writes first_posted_at (migration 20261208120000) in an update of its own, whose error before the migration is ignored. posted_at, effective_posted and the 30-day window are unchanged. The pane's and posting page's Posted row says "First posted ..., re-posted ..." where the row carries the date (listing-text.ts postedFactText); a card prints no age for these systems already.
+

@@ -44,11 +44,16 @@ export function cardAgeText(t: TFunction, job: Pick<ListingJob, "id" | "source" 
 }
 
 /** The pane's and page's Posted row: dated, re-dated (hedged) or undated — never a first-seen date. */
-export function postedFactText(t: TFunction, job: Pick<ListingJob, "id" | "source" | "postedAt">, lng: string, now?: Date): string {
+export function postedFactText(t: TFunction, job: Pick<ListingJob, "id" | "source" | "postedAt" | "firstPostedAt">, lng: string, now?: Date): string {
   const age = listingAge(job, now);
   if (age.kind === "undated") return t("listing.facts.postedUndated", "The employer's system states no posting date");
   const date = fmtDate(age.day, { lng });
   if (age.kind === "dated") return t("listing.facts.postedDated", { defaultValue: "{{date}}, as the employer's system states it", date });
+  // A re-post (Paylocity, UKG): the posting page's own first date, beside the feed's newer one. The 30-day window still reads the feed's.
+  const first = typeof job.firstPostedAt === "string" ? job.firstPostedAt.slice(0, 10) : "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(first) && first < age.day) {
+    return t("ingestParsers.reposted.postedFact", { defaultValue: "First posted {{first}}, re-posted {{date}}, as the employer's system states them", first: fmtDate(first, { lng }), date });
+  }
   const system = systemLabel(listingSource(job));
   return system
     ? t("listing.facts.postedRedated", { defaultValue: "Feed date {{date}}; {{system}} can move this date when a posting is edited, so it may be older", date, system })
