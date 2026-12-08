@@ -1,4 +1,4 @@
--- lovable-cron-fallback-reviewed: no cron; adds one nullable column only.
+-- lovable-cron-fallback-reviewed: no cron; this file schedules nothing and adds one nullable column (reviewed 2026-12-08 in board .105).
 --
 -- A RE-POSTED ROLE KEEPS THE DATE IT WAS FIRST POSTED.
 --
