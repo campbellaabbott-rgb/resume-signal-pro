@@ -1411,9 +1411,10 @@ async function workdayPartVisit(s: JobSource, startOffset: number, wd: WdParts) 
     page: async (a) => {
       const res = await fetchWithTimeout(url, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify({ limit: 20, offset: 0, searchText: "", appliedFacets: a }) });
       if (!res.ok) { discardBody(res); throw new Error(`HTTP ${res.status}`); }
-      const { body, over } = await readChunkPage(res);
-      if (over || body === undefined) throw new Error("workday payload unreadable");
-      return body as never;
+      const pg = await readChunkPage(res);
+      if (pg.late) throw pg.late;
+      if (pg.over || pg.body === undefined) throw new Error("workday payload unreadable");
+      return pg.body as never;
     },
     walk: (a, o, stop) => fetchWorkday(s, o, a, stop),
   });

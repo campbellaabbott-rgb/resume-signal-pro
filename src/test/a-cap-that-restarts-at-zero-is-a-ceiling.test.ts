@@ -56,7 +56,7 @@ describe("a cap that restarts at zero is a ceiling", () => {
   it.each(["fetchWorkday", "fetchOracle", "fetchRippling", "fetchSmartRecruiters"])(
     "%s resumes from a caller-supplied offset", (fn) => {
       expect(CODE, `${fn} still starts every pass at 0`)
-        .toMatch(new RegExp(`async function ${fn}\\(s: JobSource, startOffset = 0\\)`));
+        .toMatch(new RegExp(`async function ${fn}\\(s: JobSource, startOffset = 0[,)]`));
     },
   );
 
