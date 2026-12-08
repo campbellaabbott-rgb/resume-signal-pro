@@ -12,7 +12,8 @@ import { clientAddressOr } from "../_shared/client-address.ts";
 // OPTIONS request that writes no row and spends no budget.
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, site-shell lane, S14X-153, S14X-154, S14X-155): a purchase conversion carrying a Checkout id is a duplicate only of a row naming that id, an event the site never sends is refused before any read, a conversion whose Checkout id we never minted writes nothing, and a known purchase takes its own site hour.
-const BUILD_VERSION = "2026-11-12.1";
+// 2026-12-08.1 (perf/1206-web-vitals): accepts the web_vitals event, one bucketed rating per page kind and metric, sent only for a visitor who allowed analytics.
+const BUILD_VERSION = "2026-12-08.1";
 
 // OPTIMIZATION: Removed alert system - not needed for tracking events
 // Removed EdgeRuntime dependency for simpler, faster execution
