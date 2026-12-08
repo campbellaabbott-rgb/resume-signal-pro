@@ -25,7 +25,15 @@ import { searchCallerHeader } from "../_shared/search-caller.ts";
 import { boardReaderHeader } from "../_shared/board-reader-key.ts";
 import { isScheduledCaller } from "../_shared/email-cron.ts";
 import { sameSecret } from "../_shared/service-caller.ts";
-import { oneClickHeaders, oneClickUrl, redirectToConfirm, unsubscribeParams, unsubscribePageUrl } from "../_shared/unsubscribe-link.ts";
+import { SITE_URL as UNSUB_SITE, oneClickHeaders, oneClickUrl, unsubscribeParams } from "../_shared/unsubscribe-link.ts";
+
+// The confirm page's list name lives here, not in the shared UnsubscribeList
+// type: widening that type changes the source of every mailer importing it,
+// so each would need a new build stamp and a deploy for no runtime change.
+const unsubscribePageUrl = (params: Record<string, string>): string =>
+  `${UNSUB_SITE}/email/unsubscribe#${new URLSearchParams({ list: "job-alert", ...params }).toString()}`;
+const redirectToConfirm = (params: Record<string, string>): Response =>
+  new Response(null, { status: 303, headers: { Location: unsubscribePageUrl(params), "Cache-Control": "no-store" } });
 import { sellerFooterHtml } from "../_shared/seller.ts";
 import { CUSTOMER_REPLY_TO } from "../_shared/customer-mail.ts";
 import { mailSafeText } from "../_shared/mail-text.ts";
@@ -87,7 +95,7 @@ Deno.serve(async (req) => {
 
   // ── Unsubscribe: a GET opens the confirm page, a POST unsubscribes ──
   if (req.method === "GET" && url.searchParams.get("action") === "unsubscribe") {
-    return redirectToConfirm("job-alert", { id: url.searchParams.get("id") ?? "", token: url.searchParams.get("token") ?? "" });
+    return redirectToConfirm({ id: url.searchParams.get("id") ?? "", token: url.searchParams.get("token") ?? "" });
   }
   if (req.method === "GET") return json({ build: FN_BUILD });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
@@ -257,7 +265,7 @@ Deno.serve(async (req) => {
         const name = mailSafeText(a.ja_label, 80) || c.tagline;
         const shown = lowerBound ? `${formatCount(newCount, lang)}+` : String(newCount);
         const unsubParams = { id: a.ja_id, token: await unsubToken(a.ja_id) };
-        const unsubUrl = unsubscribePageUrl("job-alert", unsubParams);
+        const unsubUrl = unsubscribePageUrl(unsubParams);
         const board = alertBoardUrl(p);
         const viewUrl = `${board}${board.includes("?") ? "&" : "?"}utm_source=email&utm_medium=job_alert`;
         const runDay = new Date();
