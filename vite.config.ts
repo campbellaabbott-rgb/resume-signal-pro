@@ -16,6 +16,14 @@ const prerenderSeo = (): Plugin => ({
   apply: "build",
   closeBundle() {
     execSync("node scripts/prerender-seo.mjs", { stdio: "inherit" });
+    // Each baked page then carries the CSS rules its own markup uses and loads
+    // the stylesheet without blocking its first paint (2026-12-08,
+    // scripts/inline-critical-css.mjs). Never blocks a publish either.
+    try {
+      execSync("node scripts/inline-critical-css.mjs", { stdio: "inherit" });
+    } catch {
+      console.error("[critical-css] skipped: the baked pages wait for the stylesheet as before");
+    }
     // The bake is gated on being run as a script; a gate that did not open
     // exits 0 with an SPA-only dist and every prerendered page gone. That is
     // not blocked here (the never-block policy above stands) but it is never
