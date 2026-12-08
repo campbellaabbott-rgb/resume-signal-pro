@@ -339,7 +339,7 @@ const PINNED = {
   // employers' names, and 29 boards are appended after row A (the five
   // Workable recruitment firms back as agencies, Lyzr, Opplane and Sharegain
   // with a Teamtailor host). layoff-filings carries the copy as 2026-11-19.1.
-  sourcesHash: "4dd9ac78c0504f25",
+  sourcesHash: "32e7cbbb95c3758a",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -389,8 +389,11 @@ const PINNED = {
   // ashby:kraken.com), which shift every later index back by up to two. The
   // thirty-two repoints onto Ashby and four renames move the content hash.
   // The high-water rises with the catalogue, so no migration lowers it.
+  // 44,190 still at 2026-09-09.106: 42 boards renamed in place from their own
+  // postings (logo captions, file names, slugs; n1840), nothing added, removed
+  // or moved, so only the content hash moves.
   catalogSize: 44_190,
-  catalogHash: "4826cfceceaa7f5f",
+  catalogHash: "604be1da805fa7d4",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
@@ -1601,7 +1604,15 @@ const PINNED = {
   // a posting only when a second read agrees (flag off), a re-posted Paylocity
   // or UKG role keeps the date it was first posted, and status reports
   // Workday's closed share from its own lap reads. sources.ts unchanged.
-  buildVersion: "2026-09-09.105",
+  // 2026-09-09.106 (board-105-quality, grow/105-quality on grow/105-fixes;
+  // result-quality round 2026-12-08): an ungrouped page folds one Workday or
+  // ADP requisition two career sites carry, a place naming its country by an
+  // alpha-3 lead, an office or HQ label or five served places is filed under
+  // it (COUNTRY_MAP_VERSION 14), and 42 boards named by a logo caption, a logo
+  // file or a tenant code take the name their own postings use
+  // (NAME_SYNC_VERSION 8). sources.ts CHANGED (42 names; catalogSize 44,190
+  // holds, only the content hash moves).
+  buildVersion: "2026-09-09.106",
 };
 
 /**

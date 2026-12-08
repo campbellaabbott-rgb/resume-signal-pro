@@ -152,11 +152,12 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002-build-version
-const BUILD_VERSION = "2026-09-09.105"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.106"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003-stored-names-do-not-heal-themselves-the-refr
 
 // Rationale: docs/job-board-index-notes.md#n483-const-name_sync_version
-const NAME_SYNC_VERSION = 7;
+const NAME_SYNC_VERSION = 8;
+// Rationale: docs/job-board-index-notes.md#n1840-name-sync-8
 // Rationale: docs/job-board-index-notes.md#n484-boards-whose-catalog-display-name-was
 
 // Rationale: docs/job-board-index-notes.md#n1135-const-renamed_tokens-readonly-string
@@ -10335,9 +10336,7 @@ async function serveList(
     {
       // No pay-ordered row on page one is said out loud; the recency ILIKE never stands in (L8-01, L8-02).
       const salJobs = ((salRows ?? []) as unknown[]).map(rowToJob) as Array<Record<string, unknown>>;
-      const salGrouped = groupSimilar
-        ? collapseClusters(salJobs, limit)
-        : { jobs: salJobs.slice(0, limit), rawConsumed: Math.min(salJobs.length, limit) };
+      const salGrouped = collapseClusters(salJobs, limit, groupSimilar);
       const salServed = preferMatchedLocation(await attachRecheckedAt(client, salGrouped.jobs, excludedTerms), locationTerms(body.location).terms);
       logSearch("ranked", salGrouped.jobs.length, null, null, salServed);
       return json({
@@ -10412,9 +10411,7 @@ async function serveList(
     if (newRows === null) console.warn(`[JOB-BOARD] newest-sorted search hit its deadline for q=${qLog}`);
     if (!newErr && Array.isArray(newRows) && newRows.length > 0) {
       const newJobs = (newRows as unknown[]).map(rowToJob) as Array<Record<string, unknown>>;
-      const newGrouped = groupSimilar
-        ? collapseClusters(newJobs, limit)
-        : { jobs: newJobs.slice(0, limit), rawConsumed: Math.min(newJobs.length, limit) };
+      const newGrouped = collapseClusters(newJobs, limit, groupSimilar);
       const newServed = preferMatchedLocation(await attachRecheckedAt(client, newGrouped.jobs, excludedTerms), locationTerms(body.location).terms);
       // Rationale: docs/job-board-index-notes.md#n334-logsearch-ranked-newgrouped-jobs-length-null
       logSearch("ranked", newGrouped.jobs.length, null, null, newServed);
@@ -10505,9 +10502,7 @@ async function serveList(
       // IS the tail, so blockStart + its length is a real total.
       const blockFull = ordered.length >= ROUTE_WINDOW;
       const knownTotal = blockFull ? null : blockStart + ordered.length;
-      const routedGrouped = groupSimilar
-        ? collapseClusters(page, limit)
-        : { jobs: page.slice(0, limit), rawConsumed: Math.min(page.length, limit) };
+      const routedGrouped = collapseClusters(page, limit, groupSimilar);
       if (routedGrouped.jobs.length > 0) {
         const routedServed = preferMatchedLocation(await attachRecheckedAt(client, routedGrouped.jobs, excludedTerms), locationTerms(body.location).terms);
         logSearch("ranked", routedGrouped.jobs.length, knownTotal, null, routedServed);
@@ -10852,9 +10847,7 @@ async function serveList(
                   ? won.rows.filter((r) => !titleExcluded(String(r.title ?? ""), excludedTerms))
                   : won.rows;
                 const splitScored = rerankWindow(splitJobs, [won.head]);
-                const splitGrouped = groupSimilar
-                  ? collapseClusters(splitScored, limit)
-                  : { jobs: splitScored.slice(0, limit), rawConsumed: Math.min(splitScored.length, limit) };
+                const splitGrouped = collapseClusters(splitScored, limit, groupSimilar);
                 if (splitGrouped.jobs.length > 0) {
                   const splitServed = preferMatchedLocation(
                     await attachRecheckedAt(client, splitGrouped.jobs, excludedTerms),
@@ -10969,9 +10962,7 @@ async function serveList(
                   seenSimple.add(id);
                   return true;
                 });
-              const simpleGrouped = groupSimilar
-                ? collapseClusters(simpleJobs, limit)
-                : { jobs: simpleJobs.slice(0, limit), rawConsumed: Math.min(simpleJobs.length, limit) };
+              const simpleGrouped = collapseClusters(simpleJobs, limit, groupSimilar);
               logMiss("fuzzy");
               const simpleServed = preferMatchedLocation(await attachRecheckedAt(client, simpleGrouped.jobs, excludedTerms), locationTerms(body.location).terms);
               logSearch("ranked", simpleGrouped.jobs.length, null, "fuzzy", simpleServed);
@@ -11022,9 +11013,7 @@ async function serveList(
             if (!fErr && Array.isArray(fuzzy) && fuzzy.length > 0) {
               // Rationale: docs/job-board-index-notes.md#n912-const-fuzzyrows-fuzzy-as-unknown-map
               const fuzzyRows = (fuzzy as unknown[]).map(rowToJob) as Array<Record<string, unknown>>;
-              const fuzzyGrouped = groupSimilar
-                ? collapseClusters(fuzzyRows, limit)
-                : { jobs: fuzzyRows.slice(0, limit), rawConsumed: Math.min(fuzzyRows.length, limit) };
+              const fuzzyGrouped = collapseClusters(fuzzyRows, limit, groupSimilar);
               logMiss("fuzzy");
               // Rationale: docs/job-board-index-notes.md#n370-fuzzy-rpc-cap
               const FUZZY_RPC_CAP = 60;
@@ -11075,9 +11064,7 @@ async function serveList(
                 if (semSource.length > 0) {
                   // Rationale: docs/job-board-index-notes.md#n917-const-semrows-semsource-as-unknown-map
                   const semRows = (semSource as unknown[]).map(rowToJob) as Array<Record<string, unknown>>;
-                  const semGrouped = groupSimilar
-                    ? collapseClusters(semRows, limit)
-                    : { jobs: semRows.slice(0, limit), rawConsumed: Math.min(semRows.length, limit) };
+                  const semGrouped = collapseClusters(semRows, limit, groupSimilar);
                   logMiss("semantic");
                   const semServed = preferMatchedLocation(await attachRecheckedAt(client, semGrouped.jobs, excludedTerms), locationTerms(body.location).terms);
                   logSearch("semantic", semGrouped.jobs.length, semGrouped.jobs.length, "semantic", semServed);
@@ -11182,9 +11169,7 @@ async function serveList(
         // Rationale: docs/job-board-index-notes.md#n378-rankedwindow
         const rankedWindow = rankedScored.slice(pagePlan.sliceStart, pagePlan.sliceEnd);
         const rankedSequence = rankedWindow;
-        let rankedGrouped = groupSimilar
-          ? collapseClusters(rankedWindow, limit)
-          : { jobs: rankedWindow.slice(0, limit), rawConsumed: Math.min(rankedWindow.length, limit) };
+        let rankedGrouped = collapseClusters(rankedWindow, limit, groupSimilar);
         // Rationale: docs/job-board-index-notes.md#t105-141
         if (deepRingRawUsed) {
           rankedGrouped = { ...rankedGrouped, rawConsumed: deepRingRawUsed(rankedGrouped.rawConsumed) };
@@ -11243,7 +11228,7 @@ async function serveList(
               const novel = fuzzyRows.filter((r) =>
                 !haveKeys.has(rowClusterKey(r)) &&
                 !(excludedTerms.length && titleExcluded(String(r.title ?? ""), excludedTerms)));
-              const extra = (groupSimilar ? collapseClusters(novel, room).jobs : novel.slice(0, room))
+              const extra = collapseClusters(novel, room, groupSimilar).jobs
                 .map((j) => ({ ...(j as Record<string, unknown>), closeMatch: true }));
               if (extra.length > 0) {
                 // Rationale: docs/job-board-index-notes.md#n383-terms
@@ -11279,7 +11264,7 @@ async function serveList(
               // Rationale: docs/job-board-index-notes.md#n929-const-novelsem-semsource-as-unknown-map
               const novelSem = ((semSource as unknown[]).map(rowToJob) as Array<Record<string, unknown>>)
                 .filter((r) => !(excludedTerms.length && titleExcluded(String(r.title ?? ""), excludedTerms)));
-              const semExtra = (groupSimilar ? collapseClusters(novelSem, room).jobs : novelSem.slice(0, room))
+              const semExtra = collapseClusters(novelSem, room, groupSimilar).jobs
                 .map((j) => ({ ...(j as Record<string, unknown>), semanticMatch: true }));
               if (semExtra.length > 0) {
                 rankedGrouped = { ...rankedGrouped, jobs: [...rankedGrouped.jobs, ...semExtra] };
@@ -11588,9 +11573,7 @@ async function serveList(
   let rawSequence = mappedRows;
   // Rationale: docs/job-board-index-notes.md#n402-rawkeys
   let rawKeys = (data ?? []) as Array<{ effective_posted?: string; id?: string }>;
-  let grouped = groupSimilar
-    ? collapseClusters(mappedRows, limit)
-    : { jobs: mappedRows.slice(0, limit), rawConsumed: Math.min(mappedRows.length, limit) };
+  let grouped = collapseClusters(mappedRows, limit, groupSimilar);
 
   // Rationale: docs/job-board-index-notes.md#n403-if
   if (

@@ -61,9 +61,18 @@ export function visibleCategories(
   return typeof n === "number" ? { [activeCategory]: n } : undefined;
 }
 
+// Rationale: docs/job-board-index-notes.md#n1836-one-requisition-two-sites
+export function requisitionKey(r: Record<string, unknown>): string | null {
+  const [src, tok = "", req = ""] = String(r.id ?? "").split(":");
+  const own = src === "workday" ? req.replace(/(\d{3}.*)-\d{1,2}$/, "$1") : src === "adp" ? req : "";
+  const f = (v: unknown) => String(v ?? "").trim().toLowerCase();
+  return own ? [src, tok.split("~")[0], own, f(r.title), f(r.location)].join("\u0002") : null;
+}
+
 export function collapseClusters(
   rows: Array<Record<string, unknown>>,
   limit: number,
+  similar = true,
 ): { jobs: Array<Record<string, unknown>>; rawConsumed: number } {
   const out: Array<Record<string, unknown>> = [];
   const byKey = new Map<string, Record<string, unknown>>();
@@ -73,7 +82,7 @@ export function collapseClusters(
   const locSets = new Map<string, Set<string>>();
   for (const r of rows) {
     // Rationale: docs/job-board-index-notes.md#n1331-const-key-rowclusterkey-r
-    const key = rowClusterKey(r);
+    const key = similar ? rowClusterKey(r) : requisitionKey(r) ?? `\u0003${r.id}`;
     const hit = byKey.get(key);
     if (!hit && out.length >= limit) break; // next page starts exactly here
     rawConsumed++;
