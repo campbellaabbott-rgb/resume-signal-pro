@@ -100,7 +100,7 @@ import { collidedBoards, isCollidedToken } from "@/lib/board-collisions";
 import { BoardCollisionNotice } from "@/components/jobs/BoardCollisionNotice";
 import { SimilarCompanies } from "@/components/jobs/SimilarCompanies";
 import { BoardLanderLinks } from "@/components/jobs/listing/BoardLanderLinks";
-import { JobAlertSignup, type JobAlertParams } from "@/components/jobs/JobAlertSignup";
+import { JobAlertSignup, ShareSearchLink, type JobAlertParams } from "@/components/jobs/JobAlertSignup";
 import { useHoldBakedPage } from "@/lib/hold-baked-page";
 import type { TailoredResumeContent } from "@/components/TailoredResumeModal";
 import { Suspense, lazy } from "react";
@@ -13608,6 +13608,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       </Dialog>
       {/* NEW JOBS BY EMAIL, NO ACCOUNT (2026-12-06, JobAlertSignup.tsx): the
           view's own filters, for a reader with no saved searches to keep. */}
+      {/* SHARE THIS SEARCH (2026-12-08): any reader, once a search or filter is set. */}
+      {(q.trim() || category || company || country || workMode || location.trim()) && (
+        <div className="container mt-10">
+          <ShareSearchLink />
+        </div>
+      )}
       {!session && (() => {
         const qText = q.trim();
         const one = (v: string, re: RegExp) => (re.test(v) ? v : undefined);

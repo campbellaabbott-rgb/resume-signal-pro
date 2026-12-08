@@ -30,6 +30,9 @@
       "invalid": "Dieser Link ist ungültig oder wurde bereits verwendet. Melden Sie sich auf einer beliebigen Jobseite neu an.",
       "error": "Etwas ist schiefgelaufen. Versuchen Sie es in einer Minute erneut.",
       "missing": "Öffnen Sie den Link aus Ihrer Bestätigungs-E-Mail, um den Alarm zu aktivieren."
-    }
+    },
+    "shareSearch": "Link zu dieser Suche kopieren",
+    "shareCopied": "Link kopiert: Jeder kann diese Suche öffnen",
+    "shareFailed": "Link konnte nicht kopiert werden"
   }
 }

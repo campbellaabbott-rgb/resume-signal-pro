@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BellRing, Check, Loader2 } from "lucide-react";
+import { BellRing, Check, Link2, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getVisitorId, postTrackEvent } from "@/lib/track-transport";
 
@@ -130,5 +130,43 @@ export function JobAlertSignup({ params, label, page, className, surface = "boar
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * SHARE THIS SEARCH (owner, 2026-12-08: "continue with our plg motion"). The
+ * board's address already is the search (Jobs.tsx writes every filter into
+ * it), so sharing is copying it, tagged utm_source=share&utm_medium=search_link
+ * so a visit it brings is counted as one. Only the address is copied: never
+ * the page's state, a posting the reader opened, or anything about them. One
+ * job_board view, share_search_copy, says it was used.
+ */
+export function shareSearchUrl(href: string): string {
+  const u = new URL(href);
+  for (const k of ["job", "save", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) u.searchParams.delete(k);
+  u.searchParams.set("utm_source", "share");
+  u.searchParams.set("utm_medium", "search_link");
+  u.hash = "";
+  return u.toString();
+}
+
+export function ShareSearchLink({ className }: { className?: string }) {
+  const { t } = useTranslation();
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const copy = async () => {
+    postTrackEvent({ testName: "job_board", variant: "share_search_copy", eventType: "view", visitorId: getVisitorId() });
+    const { copyText } = await import("@/lib/agent-handoff");
+    setState((await copyText(shareSearchUrl(window.location.href))) ? "copied" : "failed");
+  };
+  return (
+    <p className={`text-sm ${className ?? ""}`} data-share-search="">
+      <button type="button" onClick={() => void copy()} className="link inline-flex items-center gap-1.5">
+        <Link2 aria-hidden="true" className="h-3.5 w-3.5" />
+        {t("jobAlerts.shareSearch", "Copy a link to this search")}
+      </button>
+      <span role="status" className="ml-2 text-muted-foreground">
+        {state === "copied" ? t("jobAlerts.shareCopied", "Link copied: anyone can open this search") : state === "failed" ? t("jobAlerts.shareFailed", "Couldn't copy the link") : ""}
+      </span>
+    </p>
   );
 }

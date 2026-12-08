@@ -30,6 +30,9 @@
       "invalid": "This link is not valid or was already used. Sign up again from any jobs page.",
       "error": "Something went wrong. Try again in a minute.",
       "missing": "Open the link from your confirmation email to turn on your alert."
-    }
+    },
+    "shareSearch": "Copy a link to this search",
+    "shareCopied": "Link copied: anyone can open this search",
+    "shareFailed": "Couldn't copy the link"
   }
 }

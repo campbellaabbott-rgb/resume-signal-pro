@@ -30,6 +30,9 @@
       "invalid": "Hindi valid ang link na ito o nagamit na. Mag-sign up ulit mula sa kahit anong jobs page.",
       "error": "May nagkamali. Subukan ulit pagkalipas ng isang minuto.",
       "missing": "Buksan ang link mula sa confirmation email mo para buksan ang alert."
-    }
+    },
+    "shareSearch": "Kopyahin ang link ng paghahanap na ito",
+    "shareCopied": "Nakopya ang link: kahit sino ay puwedeng magbukas ng paghahanap na ito",
+    "shareFailed": "Hindi makopya ang link"
   }
 }
