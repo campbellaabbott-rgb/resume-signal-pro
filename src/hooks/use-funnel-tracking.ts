@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { postTrackEvent } from '@/lib/track-transport';
 import { getCohortData, initCohortTracking } from './use-cohort-tracking';
+import { entryFields } from '@/lib/visit';
 import { analyticsSessionGet, analyticsSessionSet, persistAnalyticsSession } from '@/lib/analytics-session-store';
 import { CONSENT_EVENT, analyticsAllowed } from '@/lib/consent';
 // Funnel stages in order
@@ -201,6 +202,10 @@ export const initFunnelTracking = () => {
     utmMedium: cohortData.utmMedium,
     utmCampaign: cohortData.utmCampaign,
     trafficSource: cohortData.trafficSource,
+    // The visit's entry (kind of page, referrer host, the finer source class
+    // with `ai`, utm_content) and whether the browser looks automated
+    // (src/lib/visit.ts). Pathname and host only, never a query string.
+    ...entryFields(),
   };
   // Track landing immediately with cohort context; before the visitor chose,
   // the landing as it is now waits for their answer (S14X-040).

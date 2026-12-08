@@ -23,6 +23,7 @@
 
 import { analyticsAllowed, setAnalyticsConsent } from "./consent";
 import { forgetAnalyticsSession } from "./analytics-session-store";
+import { humanInputSeen, nextVisitStamp } from "./visit";
 
 const SUPA_URL = import.meta.env.VITE_SUPABASE_URL as string;
 const SUPA_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
@@ -84,8 +85,10 @@ export function referrerOnly(value: string): string {
  * The body that actually leaves the browser. Two rewrites, both unconditional:
  * the visitor id is THIS browser's one id whatever the caller passed, and
  * every page-naming field of the metadata is cut to a pathname. Nothing else
- * is touched — no key is added, none removed — so a caller's payload shape is
- * exactly what the reader on the other side sees.
+ * is touched here — no key is added, none removed. The one addition is made
+ * at send time, after the repeat check: postTrackEvent adds the visit stamp
+ * (VISIT_STAMP_KEYS, withVisitStamp below) to the metadata of every event
+ * that leaves.
  */
 export function prepareTrackBody(body: unknown): Record<string, unknown> {
   const src = body && typeof body === "object" && !Array.isArray(body)
@@ -167,6 +170,41 @@ function markSent(key: string, now: number = Date.now()): void {
   writeSent(map);
 }
 
+// ── The visit stamp ─────────────────────────────────────────────────────────
+// Every event that LEAVES carries the visit it belongs to (src/lib/visit.ts):
+// `sid`, the visit's id, which rolls after thirty idle minutes; `seq`, its
+// place in the visit (1, 2, 3, …), so a visit's rows read in the order they
+// happened even though the writer keeps one row per (test, variant, visitor,
+// type) a day; and `human`, whether a real pointer, key, touch or wheel input
+// has reached the page yet. Inside metadata, because the writer stores
+// metadata whole and reads no other new field (track-ab-event/index.ts);
+// named `sid`, not `sessionId`, because the writer reads `sessionId` as a
+// purchase's Stripe session (allowlist.ts stripeSessionOf). Added after the
+// repeat check, so a suppressed repeat neither counts nor moves the visit.
+
+/** track-ab-event/budget.ts METADATA_MAX_CHARS: the writer's cap on a body's metadata. */
+export const TRACK_METADATA_MAX_CHARS = 2048;
+
+/** The metadata keys the transport adds to every event it sends. */
+export const VISIT_STAMP_KEYS = ["sid", "seq", "human"] as const;
+
+/** `prepared` with the visit stamp in its metadata. Never throws: without a stamp the event still goes. */
+export function withVisitStamp(prepared: Record<string, unknown>, now: number = Date.now()): Record<string, unknown> {
+  try {
+    // Metadata that is not an object is the caller's own shape: sent as given.
+    if (prepared.metadata !== undefined && (prepared.metadata === null || typeof prepared.metadata !== "object" || Array.isArray(prepared.metadata))) return prepared;
+    const meta = (prepared.metadata as Record<string, unknown> | undefined) ?? {};
+    const { sid, seq } = nextVisitStamp(now);
+    const stamped = { ...meta, sid, seq, human: humanInputSeen() };
+    // The writer refuses metadata over METADATA_MAX_CHARS (track-ab-event/budget.ts)
+    // with a 400: an event the stamp would push past it goes unstamped instead.
+    if (JSON.stringify(stamped).length > TRACK_METADATA_MAX_CHARS) return prepared;
+    return { ...prepared, metadata: stamped };
+  } catch {
+    return prepared;
+  }
+}
+
 /**
  * Did the server keep the row, or already have it? Anything else -- a rate
  * limit on either tier, a 4xx, a 5xx, an unreadable body -- leaves the event
@@ -195,6 +233,7 @@ export function postTrackEvent(body: unknown): void {
     const key = eventKeyOf(prepared);
     if (key && (inFlight.has(key) || wasSentRecently(key))) return;
     if (key) inFlight.add(key);
+    const stamped = withVisitStamp(prepared);
     void fetch(`${SUPA_URL}/functions/v1/track-ab-event`, {
       method: "POST",
       headers: {
@@ -202,7 +241,7 @@ export function postTrackEvent(body: unknown): void {
         apikey: SUPA_KEY,
         Authorization: `Bearer ${SUPA_KEY}`,
       },
-      body: JSON.stringify(prepared),
+      body: JSON.stringify(stamped),
       keepalive: true,
     })
       .then(async (r) => {
