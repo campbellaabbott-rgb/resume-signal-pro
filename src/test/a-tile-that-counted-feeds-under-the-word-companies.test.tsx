@@ -39,7 +39,9 @@
 //
 // Promised a ranking the click could not deliver: /jobs ranks nothing until a
 // résumé is dropped on it, and the button did not say so. The label now says
-// what happens. New key (rankCta2), because the meaning changed.
+// what happens. New key (rankCta2), because the meaning changed. The hero
+// itself, imported by no page, was deleted on 2026-11-21 (L4-16), and this
+// section's check went with it.
 //
 // ── 4. jobsPage.welcomeFillers (item 9, deferred from the control fix) ──────
 //
@@ -80,7 +82,6 @@ const ROOT = resolve(__dirname, "../..");
 const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
 const GHOST = strip(readFileSync(resolve(ROOT, "src/pages/GhostJobIndex.tsx"), "utf8"));
 const COMPANIES = strip(readFileSync(resolve(ROOT, "src/pages/Companies.tsx"), "utf8"));
-const HERO = strip(readFileSync(resolve(ROOT, "src/components/JobBoardHero.tsx"), "utf8"));
 const JOBS = strip(readFileSync(resolve(ROOT, "src/pages/Jobs.tsx"), "utf8"));
 const LOCALES = resolve(ROOT, "src/i18n/locales");
 const LOCALE_FILES = readdirSync(LOCALES).filter((f) => f.endsWith(".json")).sort();
@@ -216,22 +217,6 @@ describe("2. a /companies row links the scope its number was summed over", () =>
     expect(COMPANIES).not.toMatch(/company=\$\{encodeURIComponent\(c\.token\)\}/);
     // And the wire shape admits the group, so tsc sees the read.
     expect(COMPANIES).toMatch(/tokens\?: string\[\]/);
-  });
-});
-
-describe("3. the hero's second CTA says what happens", () => {
-  it("calls rankCta2, and the English locales carry it; rankCta is called nowhere and lives in no locale", () => {
-    expect(HERO).toMatch(/t\("boardHero\.rankCta2"/);
-    expect(HERO).not.toMatch(/t\("boardHero\.rankCta"/);
-    for (const f of ["en.json", "en-GB.json"]) {
-      const s = String(locale(f).boardHero?.rankCta2 ?? "");
-      expect(s, `${f} lacks boardHero.rankCta2`).not.toBe("");
-      // The label names the action the click actually leads to.
-      expect(s.toLowerCase()).toMatch(/drop/);
-    }
-    // en-GB says CV where en says resume — the one variance that file exists for.
-    expect(String(locale("en-GB.json").boardHero.rankCta2)).toMatch(/\bCV\b/);
-    for (const f of LOCALE_FILES) expect("rankCta" in (locale(f).boardHero ?? {}), `${f} carries a retired boardHero.rankCta`).toBe(false);
   });
 });
 

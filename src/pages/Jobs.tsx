@@ -1038,8 +1038,10 @@ interface FieldCurve {
   relist_rate_14: number;
   still_open_14: number;
   /** Same definition and the same copy rule as FillCurve.median_days_to_fill:
-   *  min{t <= 30 : R(t) >= 0.5}, the median of the FILL incidence, so its
-   *  renderers say "filled by day N" and never "off the board by day N". */
+   *  min{t <= 30 : R(t) >= 0.5}, the median of the FILL incidence (a
+   *  takedown that stayed down, re-listings held out), so its renderers say
+   *  "taken down for good by day N" (S11-064: a takedown is not known to be
+   *  a hire) and never "off the board by day N". */
   median_days_to_fill: number | null;
   median_censored: boolean;
   dated_coverage: number;
@@ -4906,6 +4908,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     benchmarksAttempted.current = true;
     // A crawler sees what a thin sample shows a person: no benchmark line.
     if (crawlerVisit) return;
+    // A page that is gone takes no state (a test's teardown removed window
+    // under a pending setBenchmarks: "window is not defined", an unhandled
+    // rejection that failed a push). A read cut short re-arms the once-only
+    // guard, so a remount (React's dev double effect) still fetches.
+    let live = true;
+    let done = false;
     (async () => {
       // Promise.resolve assimilates the PostgREST builder (a thenable WITHOUT
       // .catch — calling .catch on it throws) into a real Promise.
@@ -4920,8 +4928,11 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       // Cold-cache RPCs can time out once and succeed warm — one spaced retry.
       if (!Array.isArray(rows) || rows.length === 0) {
         await new Promise((r) => setTimeout(r, 1500));
+        if (!live) return;
         ({ data: rows } = await call());
       }
+      if (!live) return;
+      done = true;
       if (!Array.isArray(rows)) return;
       const map: Record<string, { n: number; median: number; currency: string }> = {};
       for (const r of rows as Array<{ category: string; currency?: string; n: number; median_annual_min: number }>) {
@@ -4934,6 +4945,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       }
       setBenchmarks(map);
     })();
+    return () => {
+      live = false;
+      if (!done) benchmarksAttempted.current = false;
+    };
   }, [crawlerVisit]);
 
   // Debounced re-query on filter change (immediate on first mount).
@@ -8891,7 +8906,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                         {field.median_censored ? (
                           <> {t("jobsPage.fieldMedianCensored", "We did not see half of them come down inside {{d}} days, so there is no typical figure to give.", { d: FILL_SUPPORT_MAX_DAYS })}</>
                         ) : (
-                          <> {t("jobsPage.fieldMedian", "Half of these roles are filled by day {{d}}.", { d: Math.round(field.median_days_to_fill ?? 0) })}</>
+                          <> {t("jobsPage.fieldMedian", "Half of these roles were taken down for good by day {{d}}.", { d: Math.round(field.median_days_to_fill ?? 0) })}</>
                         )}
                         {/* THE TABLE'S OWN DATE, on every clause drawn from it:
                             the stamp of the run that computed the map, and
@@ -9473,7 +9488,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 {fieldCurve!.median_censored ? (
                   <> {t("jobsPage.fieldMedianCensored", "We did not see half of them come down inside {{d}} days, so there is no typical figure to give.", { d: FILL_SUPPORT_MAX_DAYS })}</>
                 ) : (
-                  <> {t("jobsPage.fieldMedian", "Half of these roles are filled by day {{d}}.", { d: Math.round(fieldCurve!.median_days_to_fill ?? 0) })}</>
+                  <> {t("jobsPage.fieldMedian", "Half of these roles were taken down for good by day {{d}}.", { d: Math.round(fieldCurve!.median_days_to_fill ?? 0) })}</>
                 )}
                 {coverageBand(fieldCurve!.dated_coverage) === "qualified" && (
                   <> {t("jobsPage.fillCoverageQualifier", "Across the {{pct}}% of these roles that carry a posting date from the company itself.", { pct: asPct(fieldCurve!.dated_coverage) })}</>

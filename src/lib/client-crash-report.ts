@@ -16,9 +16,10 @@
  * log data every visit leaves. The writer itself caps the text and budgets
  * each address.
  *
- * Not a crash, so never written: a deploy (a chunk that cannot be fetched,
- * a page reloading for the new build: src/lib/new-version-reload.ts), a
- * cross-origin "Script error." that says nothing, an extension's own error,
+ * Not a crash, so never written: a deploy (a page reloading for the new
+ * build: src/lib/new-version-reload.ts), a chunk that could not be fetched
+ * for an import nobody awaited (a window error or a rejection: it opened no
+ * page), a cross-origin "Script error." that says nothing, an extension's own error,
  * the ResizeObserver notice, and a request the network refused or the page
  * aborted. One crash is written once a page, and at most
  * MAX_CRASH_REPORTS_PER_PAGE a page. Its text keeps no e-mail address, no
@@ -94,7 +95,13 @@ const NETWORK = /^(Failed to fetch|Load failed|NetworkError when attempting to f
 /** A deploy, the browser's noise, or a request that never reached us: not a crash of ours. */
 export function isNotACrash(report: CrashReport, message: string): boolean {
   const { error, filename } = report;
-  if (isReloadingForNewVersion() || isChunkLoadError(error) || isChunkLoadError({ message })) return true;
+  if (isReloadingForNewVersion()) return true;
+  // A CHUNK THAT STAYS MISSING IS A CRASH WHERE IT STOPS A PAGE (REG-02): a
+  // boundary that caught one with no reload under way files it. Only an
+  // import nobody awaited (a prefetch's rejection, a window error) is left
+  // out: it opened nothing, and the page that needs the chunk files it.
+  const unawaited = report.source === "window" || report.source === "promise";
+  if (unawaited && (isChunkLoadError(error) || isChunkLoadError({ message }))) return true;
   if (/^Script error\.?$/i.test(message.trim())) return true;
   if (/^ResizeObserver loop/i.test(message.trim())) return true;
   if ((error as { name?: unknown } | null)?.name === "AbortError") return true;

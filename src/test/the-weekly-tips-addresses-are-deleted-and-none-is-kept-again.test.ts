@@ -111,9 +111,13 @@ describe("no function keeps an address", () => {
   it("save-lead and send-scan-report no longer call the lead-saving function", () => {
     for (const fn of ["save-lead", "send-scan-report"]) expect(read(fn), fn).not.toMatch(/save_free_scan_lead/);
   });
-  it("save-lead's alert and ceiling notice no longer say the lead is saved", () => {
+  // Since the sweep's REG-03 (2026-11-21) save-lead is retired: it sends no
+  // alert at all, so none can say a lead is saved, and it calls no database
+  // function, so it has no path to the lead list (its 410 is run in
+  // the-retired-lead-address-answers-410-and-mails-no-one.test.ts).
+  it("save-lead says no lead is saved, and has no path to the database that could keep one", () => {
     const lead = read("save-lead");
     expect(lead).not.toMatch(/lead is saved|still saved|New lead saved/);
-    expect(lead).toMatch(/No address is kept/);
+    expect(lead).not.toMatch(/\.rpc\(|\.from\(|createClient/);
   });
 });

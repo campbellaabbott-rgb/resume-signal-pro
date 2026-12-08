@@ -30,6 +30,7 @@
     "breadcrumbJobs": "Vagas",
     "breadcrumbLabel": "Navegação estrutural",
     "claim": {
+      "declined": "Sua reivindicação de {{company}} foi analisada e recusada. O link dela não funciona mais, e nenhum novo é enviado.",
       "emailLabel": "E-mail de trabalho"
     },
     "collision": {

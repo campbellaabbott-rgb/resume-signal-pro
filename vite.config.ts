@@ -26,6 +26,43 @@ const prerenderSeo = (): Plugin => ({
   },
 });
 
+// ---- The site says which commit it serves (S11-124) ----
+//
+// Every production build writes dist/build.json, served at /build.json:
+// {"sha": the commit it was built from, "source": where that was read}. The
+// deploy ledger reads it, so its message says FRONTEND LIVE at that commit
+// or PUBLISH, where it used to say "publish again only if the site does not
+// serve this commit", which nobody could check: the frontend could run ahead
+// of the functions it calls, or behind them, unseen. The commit comes from
+// git when the build has a checkout, else from the build host's environment;
+// with neither the file says so ("sha": null) rather than guess, and never
+// blocks a publish (the bake's never-block policy above).
+const COMMIT_ENV = ["GITHUB_SHA", "COMMIT_REF", "VERCEL_GIT_COMMIT_SHA", "CF_PAGES_COMMIT_SHA", "SOURCE_VERSION", "COMMIT_SHA"];
+export function commitOf(
+  env: Record<string, string | undefined> = process.env,
+  gitHead: () => string = () => execSync("git rev-parse HEAD", { cwd: __dirname, stdio: ["ignore", "pipe", "ignore"], encoding: "utf8" }),
+): { sha: string | null; source: string } {
+  const hex = (v: unknown) => (typeof v === "string" && /^[0-9a-f]{7,64}$/i.test(v.trim()) ? v.trim().toLowerCase() : null);
+  try {
+    const sha = hex(gitHead());
+    if (sha) return { sha, source: "git" };
+  } catch { /* no checkout here: the host's environment, below */ }
+  for (const k of COMMIT_ENV) {
+    const sha = hex(env[k]);
+    if (sha) return { sha, source: `env:${k}` };
+  }
+  return { sha: null, source: "none: no git checkout and no commit in the build environment" };
+}
+export const buildStamp = (read: () => { sha: string | null; source: string } = () => commitOf()): Plugin => ({
+  name: "rb-build-stamp",
+  apply: "build",
+  generateBundle() {
+    let stamp: { sha: string | null; source: string };
+    try { stamp = read(); } catch (e) { stamp = { sha: null, source: `none: ${String((e as Error)?.message ?? e).slice(0, 80)}` }; }
+    this.emitFile({ type: "asset", fileName: "build.json", source: `${JSON.stringify(stamp)}\n` });
+  },
+});
+
 // ---- The English strings travel with the code that reads them (SEO-040) ----
 //
 // The entry chunk carried the whole English locale, every page's strings, to
@@ -226,7 +263,7 @@ export default defineConfig(({ mode }) => ({
     // dev servers against this repo); default stays 8080 for humans.
     port: Number(process.env.PORT) || 8080,
   },
-  plugins: [react(), mode === "development" && componentTagger(), enNamespaces(), prerenderSeo()].filter(Boolean),
+  plugins: [react(), mode === "development" && componentTagger(), enNamespaces(), buildStamp(), prerenderSeo()].filter(Boolean),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

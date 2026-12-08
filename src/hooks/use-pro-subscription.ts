@@ -8,6 +8,8 @@ import { consentWasRequired, purchaseTerms, purchaseTermsUnused } from "@/lib/pu
 import { checkoutRefusalOf } from "@/lib/checkout-refusal";
 import { stashedSessionIdFor } from "@/lib/auth-fragment";
 import { PRO_SUPPORT_EMAIL } from "@/config/pro-support";
+import { SUBSCRIPTIONS } from "@/config/products";
+import { trackFunnel } from "@/hooks/use-funnel-tracking";
 
 /** How often, and how many times, a buyer back from Stripe is re-checked until the plan reads live. */
 export const PRO_CONFIRM_INTERVAL_MS = 3000;
@@ -202,6 +204,12 @@ export function useProSubscription() {
         }
         if (data?.url) {
           localStorage.setItem("scanCreditsEmail", email);
+          // THE FUNNEL SEES A PRO CHECKOUT START (S14X-152). Every one-time
+          // product's buy button recorded this stage and Pro's never did, so
+          // the funnel showed Pro buyers arriving at a purchase from nowhere.
+          // Sent on the keepalive transport, which outlives the redirect, and
+          // only with the visitor's analytics consent, as every stage is.
+          void trackFunnel("checkout_started", { productId: SUBSCRIPTIONS.pro.key, price: SUBSCRIPTIONS.pro.priceUsd });
           window.location.href = data.url;
           return true;
         }

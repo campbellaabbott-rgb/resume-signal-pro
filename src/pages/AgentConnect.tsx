@@ -78,7 +78,7 @@ import {
   MCP_SIGN_IN_META_KEY, MCP_ADD_TO_CLAUDE_LIVE, MCP_CONNECTOR_NAME, troubleRowsFor, troubleFix, stepSegments, hostTakesKey, curlInitialize, SIGN_IN_UNKNOWN, andList,
   type McpHost, type McpHostId, type McpStep, type McpMoreHost, type SignInFact, type TroubleRow, type TroubleAudience,
 } from "@/config/mcp-tools";
-import { MCP_URL, runServerTest, describeTest, readSignInFromServer } from "@/lib/mcp-test";
+import { MCP_URL, runServerTest, describeTest, readSignInFromServer, type Say, type ListJoin } from "@/lib/mcp-test";
 import { rememberedHostChoice, rememberHostName } from "@/lib/agent-handoff";
 import { postTrackEvent, getVisitorId } from "@/lib/track-transport";
 import { FREE_KEY_RATE_PER_MIN } from "@/config/free-key-limits";
@@ -320,7 +320,7 @@ export function HostPanel({ host, url, fact, keyValue, onKey, addToClaude = MCP_
         </p>
       )}
       <p className="text-sm text-muted-foreground mt-4" data-sign-in={fact.state}><StepText text={host.signIn(fact.state)} /></p>
-      <p className="text-sm mt-3"><span className="font-medium text-foreground">How you know it worked:</span> <StepText text={host.verify} className="text-muted-foreground" /></p>
+      <p className="text-sm mt-3"><span className="font-medium text-foreground">{t("agentConnect.verifyLabel", "How you know it worked:")}</span> <StepText text={host.verify} className="text-muted-foreground" /></p>
       <p className="text-xs text-muted-foreground mt-2"><StepText text={MCP_NEEDS_ACCOUNT_LINE} /></p>
       <p className="text-xs text-muted-foreground mt-2" data-allowance>{host.allowance ?? MCP_ADDRESS_GLOSS}</p>
       {host.keyed && (
@@ -402,6 +402,7 @@ export function initialHostId(): McpHostId | null {
 }
 
 export function Switchboard({ fact, probe, picked, onPick }: { fact: SignInFact; probe: () => void; picked: McpHostId | null; onPick: (id: McpHostId) => void }) {
+  const { t } = useTranslation();
   const [keyValue, setKeyValue] = useState("");
   useEffect(() => { if (picked) probe(); }, [picked, probe]);
   const pick = (h: McpHost) => {
@@ -413,9 +414,9 @@ export function Switchboard({ fact, probe, picked, onPick }: { fact: SignInFact;
   const host = picked ? MCP_PAGE_HOSTS.find((h) => h.id === picked) ?? null : null;
   return (
     <div>
-      <h2 className="text-3xl font-bold mb-2 text-center">Which agent do you use?</h2>
-      <p className="text-muted-foreground text-center mb-6">Pick one. You will see only the steps for that app.</p>
-      <div role="group" aria-label="Which agent do you use?" className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-3">
+      <h2 className="text-3xl font-bold mb-2 text-center">{t("agentConnect.pickerHeading", "Which agent do you use?")}</h2>
+      <p className="text-muted-foreground text-center mb-6">{t("agentConnect.pickerLead", "Pick one. You will see only the steps for that app.")}</p>
+      <div role="group" aria-label={t("agentConnect.pickerHeading", "Which agent do you use?")} className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-3">
         {MCP_PAGE_HOSTS.map((h) => (
           <button
             key={h.id} type="button" onClick={() => pick(h)} aria-pressed={h.id === picked} data-host={h.id}
@@ -458,6 +459,7 @@ export function CopyThePrompt({ fact }: { fact: SignInFact }) {
  * the answer in words. Disabled for a minute after a run.
  */
 export function TestServer({ fact, onFact, hostId }: { fact: SignInFact; onFact: (f: SignInFact) => void; hostId: string | null }) {
+  const { t, i18n } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(false);
@@ -465,7 +467,12 @@ export function TestServer({ fact, onFact, hostId }: { fact: SignInFact; onFact:
     setBusy(true);
     try {
       const report = await runServerTest(MCP_URL);
-      setText(describeTest(report));
+      // In the reader's language (SH-03): the page's t, and names joined the
+      // way that language joins them; English keeps the mirror's own joiner.
+      const lng = i18n.language || "en";
+      const say: Say = (key, english, values) => String(t(key, english, values ?? {}));
+      const list: ListJoin = (xs) => (lng.startsWith("en") ? andList(xs) : langList(xs, lng));
+      setText(describeTest(report, say, list));
       if (report.reached) onFact(report.signIn);
       trackAgents("agents_test_server", { host: hostId, state: report.reached ? report.signIn.state : "unreached" });
     } finally {
@@ -658,9 +665,10 @@ export default function AgentConnect() {
           <div className="container">
             <div className="max-w-3xl mx-auto">
               <details className="p-6 rounded-2xl bg-card border border-border" data-trouble-count={troubleRows.length}>
-                <summary className="font-semibold cursor-pointer">If it does not work</summary>
+                <summary className="font-semibold cursor-pointer">{t("agentConnect.troubleTitle", "If it does not work")}</summary>
                 <p className="text-sm text-muted-foreground mt-3 mb-3">
-                  Each row quotes what the server or your app actually says. {MCP_TROUBLESHOOTING.length - troubleRows.length > 0 ? "Rows for the other sign-in state are hidden." : ""}
+                  {t("agentConnect.troubleLead", "Each row quotes what the server or your app actually says.")}{" "}
+                  {MCP_TROUBLESHOOTING.length - troubleRows.length > 0 ? t("agentConnect.troubleHidden", "Rows for the other sign-in state are hidden.") : ""}
                 </p>
                 <TroubleTable rows={troubleRows} audience={troubleAudience} />
               </details>

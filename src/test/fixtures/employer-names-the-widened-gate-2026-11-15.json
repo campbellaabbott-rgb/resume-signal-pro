@@ -294,8 +294,8 @@
   {
    "name": "Z:DepartmentsHRAdminAdmin Tasks DutiesLogos templatesLogo vo",
    "board": "adp:cd80a0db-72b5-4ec5-b466-835f7055da79",
-   "refused": "logo or image text",
-   "why": "an ADP board named by its logo file's caption"
+   "refused": "file name",
+   "why": "an ADP board named by its logo file's path: refused as logo or image text when this was read, and as a file name since S14X-060 (2026-11-21), a refusal of the text either way, so the board prints no employer for it"
   },
   {
    "name": "OC Aqua Navy",

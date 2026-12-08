@@ -88,6 +88,7 @@ import { MCP_URL, runServerTest, describeTest, readSignInFromServer, signInLine 
 import { agentPrompt, searchPrompt } from "../lib/agent-handoff";
 import { bakeAgents } from "./helpers/agents-bake";
 import AgentConnect from "../pages/AgentConnect";
+import en from "../i18n/locales/en.json";
 
 vi.setConfig({ testTimeout: 30_000 });
 const SLOW = { timeout: 4000 } as const;
@@ -636,7 +637,10 @@ describe("G9: the switchboard's clicks, judged by the request body", () => {
   it("opens with the question, the owner's three tiles, the GitHub line under them, the prose fallback, no panel, and nothing above the fold names the jargon", () => {
     hookFetch("off");
     mount();
-    const group = screen.getByRole("group", { name: "Which agent do you use?" });
+    // The question is an agentConnect key in all nine locales (SH-03); the
+    // English render reads it from the English file.
+    const group = screen.getByRole("group", { name: en.agentConnect.pickerHeading });
+    expect(screen.getByRole("heading", { level: 2, name: en.agentConnect.pickerHeading })).toBeTruthy();
     const buttons = Array.from(group.querySelectorAll("button"));
     expect(tileOffences(buttons.map((b) => b.getAttribute("data-host")))).toEqual([]);
     expect(buttons.map((b) => b.querySelector("span")!.textContent)).toEqual(["Claude", "ChatGPT", "Claude Code"]);

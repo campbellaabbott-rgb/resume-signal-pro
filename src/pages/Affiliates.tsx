@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAffiliateAuth, type AffiliateRangeStats } from '@/hooks/use-affiliate-auth';
 import { AFFILIATE_POLL_MS, useAffiliateUpdates } from '@/hooks/use-affiliate-realtime';
@@ -138,15 +138,26 @@ export default function Affiliates() {
 
   // A link from an affiliate mail. The token leaves the address bar at once;
   // a reset link opens the new-password form, the other two are spent here.
+  //
+  // A confirmed address change ends every session of the account but the one
+  // the confirming browser sends (AUTH-RLS-01), so a change link carries this
+  // browser's session. The stored session is read in useAffiliateAuth's own
+  // first effect, after this page's first render, so the link waits for
+  // isLoading to settle: on the first render `session` is always null, and a
+  // signed-in affiliate's dashboard would be signed out under its own toast.
+  const linkHandled = useRef(false);
   useEffect(() => {
+    if (isLoading || linkHandled.current) return;
+    linkHandled.current = true;
     const m = LINK_FRAGMENT.exec(window.location.hash);
     if (!m) return;
     window.history.replaceState(null, '', window.location.pathname + window.location.search);
     const kind = m[1].toLowerCase();
     const token = m[2].toLowerCase();
     if (kind === 'reset') { setResetToken(token); return; }
+    const own = kind === 'email' && session?.sessionToken ? { sessionToken: session.sessionToken } : {};
     void (async () => {
-      const { ok, body } = await callAccount({ action: kind === 'confirm' ? 'confirm' : 'email-confirm', token });
+      const { ok, body } = await callAccount({ action: kind === 'confirm' ? 'confirm' : 'email-confirm', token, ...own });
       if (ok) {
         toast.success(kind === 'confirm' ? t('affiliateProgram.auth.addressConfirmed') : t('affiliateProgram.auth.emailChanged'));
         setDashboardReload((n) => n + 1);
@@ -154,9 +165,9 @@ export default function Affiliates() {
         toast.error(body.status === 'taken' ? t('affiliateProgram.auth.emailTaken') : body.status === 'expired' ? t('affiliateProgram.auth.linkExpired') : failed());
       }
     })();
-    // Once, on arrival.
+    // Once, on arrival, as soon as the stored session has been read.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isLoading]);
 
   // New clicks and sales, read every 30 s while the page is open (register
   // L3-10: the Realtime subscription could never receive a row).

@@ -221,11 +221,16 @@ function fieldsOfReader(sql: string): string[] {
 
 /**
  * Reader columns the MCP field does not carry YET, each named with why. Empty
- * since S14X-135: workforce (20261009160000, sweep S8-026, whether an 8-K's
- * Item 2.05 section describes a workforce event) is carried, so every reader
- * column is held here.
+ * from S14X-135 (workforce, 20261009160000, carried) until 2026-11-21:
+ *   is_temporary  20261207152000 (S10-122): the notice's own permanent or
+ *                 temporary wording, returned so the page prints a temporary
+ *                 closure as temporary. The connector's file is held by other
+ *                 workstreams this build, so carrying it is handed to them;
+ *                 the connector's answers are unchanged meanwhile (its field
+ *                 admits no key it does not declare, and it declares none
+ *                 for this column).
  */
-const NOT_YET_ON_THE_CONNECTOR: string[] = [];
+const NOT_YET_ON_THE_CONNECTOR: string[] = ["is_temporary"];
 
 /** The fields the server's filing schema declares, and the ones it requires. */
 function fieldsOfSchema(schemaSrc: string): { declared: string[]; required: string[] } {
@@ -283,7 +288,10 @@ describe("the bars an agent is told about a filing are the reader's bars", () =>
     // RE-ANCHORED 2026-10-09. The reader was re-created to return lf_workforce
     // (S8-026); its k CTE, and so both bars this file mirrors, is the
     // 20260918100500 text unchanged.
-    expect(READER_MIG).toBe("supabase/migrations/20261009160000_an_exit_cost_filing_is_not_printed_as_a_workforce_reduction.sql");
+    // RE-ANCHORED 2026-11-21. Re-created again to return lf_is_temporary
+    // (S10-122) with 20261113110000's site expression; its k CTE, and so both
+    // bars, is still the 20260918100500 text.
+    expect(READER_MIG).toBe("supabase/migrations/20261207152000_a_temporary_layoff_is_read_as_temporary.sql");
     // RE-ANCHORED 2026-09-25. refresh_layoff_partition was re-issued to give its
     // day-30 gate the positive control the other two copies of that gate got the
     // same day; this assertion exists so that move is a visible diff rather than
