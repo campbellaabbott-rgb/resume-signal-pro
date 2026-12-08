@@ -39,6 +39,6 @@ describe("rule (6) holds in any answer", () => {
   });
 
   it("the build stamp moved with it", () => {
-    expect(MCP).toMatch(/const FN_BUILD = "agent-mcp\.2026-12-08\.1";/);
+    expect(MCP).toMatch(/const FN_BUILD = "agent-mcp\.2026-12-08\.3";/);
   });
 });

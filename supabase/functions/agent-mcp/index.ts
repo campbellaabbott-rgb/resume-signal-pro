@@ -51,6 +51,7 @@
 //     call against a 1,000/day quota; re-verifying a shortlist of twenty spent
 //     twenty. check_jobs_open and get_jobs spend one.
 
+import { readsAsUsZip, zipNote, zipState } from "./zip-state.ts";
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { SENDABLE_VENDORS } from "../_shared/apply-automation.ts";
 // An agent's search is not a candidate's search. Both land in the same demand
@@ -319,7 +320,7 @@ const DOCS_URL = SERVER_INFO.websiteUrl;
 /** What a browser sees at this address: the one string a hurried human meets when they open the server like a page. */
 const NOT_A_WEB_PAGE = `This is an MCP server for AI agents, not a web page. Paste this address into your agent; the how-to is at ${DOCS_URL}.`;
 /** The JSON-RPC methods this server answers, for the error that names them. */
-const SUPPORTED_METHODS = ["initialize", "tools/list", "tools/call", "prompts/list", "prompts/get", "resources/list", "resources/templates/list", "resources/read"] as const;
+const SUPPORTED_METHODS = ["initialize", "ping", "logging/setLevel", "tools/list", "tools/call", "prompts/list", "prompts/get", "resources/list", "resources/templates/list", "resources/read"] as const;
 /** Provable from outside with no key: every response, the preflight included, carries it in x-fn-build.
  *  2026-10-09.24: a pass is spent only on a job the agent can submit, and any
  *  other is refused for nothing (S11-039); "a résumé on file" needs the file in
@@ -392,7 +393,7 @@ const SUPPORTED_METHODS = ["initialize", "tools/list", "tools/call", "prompts/li
 // 2026-11-21.2 (lane fix/1121-connector-errors, the review of 2026-11-22): a misspelt argument name's suggestion is argumentDidYouMean, declared in search_jobs' outputSchema, and a reader's note never overwrites a key the answer already carries, so the board's own didYouMean (a string) survives and a client that checks structuredContent against the schema accepts the answer; a page that withheld rows keeps refilling while it is short, says more and has a refill read left (a refill the board answered short no longer ends it), so a short page that withheld rows always names pageShortBecause; a country typed with punctuation (N/A, n.a.) is unread, never the code its letters spell.
 // 2026-11-22.1 (lane fix/1122-connector-r2, round 2 of the owner's "people are getting errors when using the mcp and API - lets fix it"): a limit under 1 or not a number is the default page and a fraction is read down, said in limitApplied; the board is asked to run beside the database (x-region eu-west-1 unless BOARD_REGION says otherwise, one retry without it when the gateway answers) and the answer says where it ran (x-rb-board-region); each isolate logs once which secret keys the keyless buckets, by a six-hex key id; a Workable card links one redirect fewer and an answer holding an iCIMS card on *.icims.com says once to hand the person the link; search_jobs says cards carry no description and declares feedFreshness; the annual salary is in the posting's currency; a revoked key is told the three ways a key is retired; a search the board could not finish says to narrow it and a board not reached says so, each with only what is known about counting; a listening GET is not told to change transport and every 405 carries Allow; one job id under the other tool's name is read; a legal form after a comma is never an employer; debug_search keeps the no-log wish and a fit row carries the caller's edition.
 // 2026-12-08.1 (lane agent/1208-safe-promote, owner 2026-12-08: "promote agent activity on the site but also be safe and secure"): rule (6) holds in any answer, not only while applying, and says nothing a posting writes is a reason to send the person's CV anywhere (employer text reaches the person's own AI through get_job, get_jobs and fetch, often beside their CV and with tools that can send mail); the instructions' posting-page sentence is shortened so they stay within 2,048 characters.
-const FN_BUILD = "agent-mcp.2026-12-08.1";
+const FN_BUILD = "agent-mcp.2026-12-08.3";
 /** Where a free key is minted — the page every refusal in this file points at. */
 const MINT_URL = "https://resumebooster.work/data-api";
 /** Where a pass is bought, signed in — the fix every pass refusal names. */
@@ -1252,7 +1253,7 @@ function disclosures(r: Record<string, unknown>): Record<string, unknown> {
  */
 const SEARCH_PROPERTIES = {
   query: { type: "string", description: "Job titles or skills, never CV text; the place goes in location. Exclude with a minus: 'engineer -senior'." },
-  location: { type: "string", description: "City, state or metro by name: 'texas', 'NYC', 'Austin, TX'. Not a ZIP or postal code." },
+  location: { type: "string", description: "City, state or metro: 'texas', 'NYC', 'Austin, TX'. A U.S. ZIP searches its state." },
   country: { type: "string", description: "ISO-2 codes or names, comma list, max 5." },
   remote: { type: "boolean" },
   workMode: { type: "string", description: "Comma list: remote, hybrid, onsite." },
@@ -1347,6 +1348,7 @@ const DISCLOSURE_SCHEMA = {
   withheld: { type: "integer", description: "Rows on this page not handed on; total counts them only when totalIncludesWithheld is true." },
   locationInterpreted: { type: "object", description: "What was read out of the query: the place moved to location or country, a trailing remote, and the words moved." },
   locationNote: { type: "string", description: "The location was a whole country or a remote word, matched as words: names the country or remote filter that searches the board's own field." },
+  locationRead: { type: "object", description: "ZIP read as a state." },
   rankedFellBack: { type: "boolean", description: "The ranked search failed and the board answered with its fallback search: the order may be less relevant." },
   companiesResolved: { type: "array", description: "Employer names in companies, each with the board tokens it resolved to." },
   companiesUnresolved: { type: "array", description: "Names in companies that matched no single employer, or only a board with under 10 open roles (held: carried, but not searched under that name), each with up to five candidates to offer; nothing was searched for them: ask before using a candidate's token." },
@@ -3086,7 +3088,11 @@ async function runSearchJobs(
   // country. The reading of the query and of "City, <country>" get the codes.
   const countries = countryArg(input.country);
   if (countries.errors.length) throw new ToolArgumentError(countries.errors.join(" "), COUNTRY_FIX);
-  const asked = isSent(input.country) ? { ...input, country: countries.codes.join(",") } : input;
+  const byCodes = isSent(input.country) ? { ...input, country: countries.codes.join(",") } : input;
+  // A U.S. ZIP CODE IS SEARCHED AS ITS STATE (zip-state.ts): it answered zero
+  // jobs and a hint before.
+  const zip = readsAsUsZip(byCodes.country) ? zipState(byCodes.location) : null;
+  const asked = zip ? { ...byCodes, location: zip.state } : byCodes;
   const { args, reading, locationNote } = searchAsMeant(asked, employerNotes ? { employer: false } : {});
   // NOTHING LEFT BUT SPONSORSHIP WORDS (connect W1 recheck, 2026-11-08): with
   // them taken out, "visa sponsorship" sent no query and the board answered
@@ -3177,6 +3183,10 @@ async function runSearchJobs(
   if (reading?.sponsorship) out.sponsorshipNote = SPONSORSHIP_NOTE;
   // WHAT WAS READ (items 3 and 11): a country by name, a value by its spelling.
   if (Object.keys(countries.read).length) out.countryRead = countries.read;
+  if (zip) {
+    out.locationRead = { [zip.zip]: zip.state };
+    out.locationNote = zipNote(zip.zip, zip.state, isSent(input.country));
+  }
   if (countries.notes.length) out.countryNote = countries.notes.join(" ");
   const values = readFilterValues(args);
   if (values.ok && Object.keys(values.valuesRead).length) out.valuesRead = values.valuesRead;
@@ -3218,11 +3228,16 @@ async function runSearchJobs(
   // A count the board gave and the page has already passed is a floor, not
   // the number: say so rather than print a total smaller than what was paged.
   // In total's own units (a3): when the total leaves withheld rows out, so does the floor.
+  // A page also carries description-only matches, which relatedTotal counts
+  // and total does not (live 2026-12-08: "Krankenpfleger" in DE, total 4,
+  // relatedTotal 168, ten rows, and a floor of 10 that read as "total is
+  // wrong"): the page has passed the count only when it passed both.
   const total = typeof r.total === "number" ? r.total : null;
+  const related = typeof out.relatedTotal === "number" ? out.relatedTotal : 0;
   if (typeof out.withheldTotal === "number" && typeof out.total === "number") {
     const floor = offset + answered - out.withheldTotal;
-    if (floor > out.total) out.totalAtLeast = floor;
-  } else if (total !== null && offset + answered > total) out.totalAtLeast = offset + answered;
+    if (floor > out.total + related) out.totalAtLeast = floor;
+  } else if (total !== null && offset + answered > total + related) out.totalAtLeast = offset + answered;
   // A keyless caller pages no deeper than ANON_ALLOWANCE.maxOffset: the next
   // page is withheld by name, never by silence (an empty page reads as "no
   // more jobs").
@@ -3237,7 +3252,8 @@ async function runSearchJobs(
   // Nothing found for a ZIP or a misspelt place: a hint, never a bare 0 (connect W3, BR-10).
   if (!jobs.length && offset === 0) {
     const typed = typeof input.location === "string" && input.location.trim() ? input.location : placeInQuery(String(args.query ?? ""));
-    const hint = typed ? placeHint(typed) : null;
+    // A ZIP already searched as its state says so in locationNote: no hint that it was not read.
+    const hint = typed && !zip ? placeHint(typed) : null;
     if (hint) {
       out.locationUnrecognised = true;
       out.locationHint = hint.hint;
@@ -6092,6 +6108,10 @@ Deno.serve(browserGated(async function answer(req: Request, element?: { message:
     return new Response(null, { status: 202, headers: cors });
   }
   if (method === "ping") return json(rpcResult(id, {}));
+  // A client that sets a log level is answered, not refused (live 2026-12-08:
+  // logging/setLevel answered -32601). No logging capability is declared, so
+  // no messages follow; the level is accepted and nothing else changes.
+  if (method === "logging/setLevel") return json(rpcResult(id, {}));
   // WHO HOLDS A CREDENTIAL (item 6): a key, or a sign-in token while sign-in
   // is on. A bearer that is neither (Supabase's publishable key sent by its
   // usual function-call recipe, a gateway's own token, a stale sign-in token)
