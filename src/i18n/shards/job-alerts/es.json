@@ -1,0 +1,35 @@
+{
+  "jobAlerts": {
+    "heading": "Recibe por email nuevos {{label}}",
+    "lede": "Una vez por semana, directo de las páginas de empleo de las empresas. Sin cuenta, y un clic para dejarlo.",
+    "check": "Revisa tu bandeja de entrada: te enviamos un enlace para activar la alerta.",
+    "emailLabel": "Correo electrónico",
+    "placeholder": "tu@ejemplo.com",
+    "submit": "Envíame nuevos empleos",
+    "invalid": "Escribe un correo electrónico válido.",
+    "error": "Algo salió mal. Inténtalo de nuevo en un minuto.",
+    "tooMany": "Demasiadas suscripciones desde esta red. Inténtalo más tarde.",
+    "privacyNote": "Usamos tu correo solo para estas alertas.",
+    "privacyLink": "Privacidad",
+    "unsubscribe": "Dejar de recibir esta alerta semanal de empleo. Las demás alertas de esta dirección no cambian.",
+    "labelAll": "empleos",
+    "labelField": "empleos de {{field}}",
+    "labelCompany": "empleos en {{company}}",
+    "labelSearch": "empleos de «{{q}}»",
+    "confirm": {
+      "metaTitle": "Confirma tu alerta de empleo | Resume Booster",
+      "metaDescription": "Activa la alerta semanal de empleo que pediste.",
+      "title": "Activa tu alerta de empleo",
+      "lede": "Pulsa el botón y te enviaremos las nuevas ofertas una vez por semana. Puedes darte de baja desde cualquiera de esos correos.",
+      "button": "Activar mi alerta",
+      "doneNamed": "Listo. Cada semana te enviaremos las nuevas ofertas de {{label}}.",
+      "done": "Listo. Cada semana te enviaremos las nuevas ofertas.",
+      "seeJobs": "Ver los empleos ahora",
+      "scanTip": "Antes de postularte, revisa tu currículum frente a una oferta con el escaneo gratuito.",
+      "scanLink": "Escanear mi currículum",
+      "invalid": "Este enlace no es válido o ya se usó. Vuelve a suscribirte desde cualquier página de empleos.",
+      "error": "Algo salió mal. Inténtalo de nuevo en un minuto.",
+      "missing": "Abre el enlace de tu correo de confirmación para activar la alerta."
+    }
+  }
+}

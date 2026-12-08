@@ -50,6 +50,8 @@ export default function EmailUnsubscribe() {
     ? t("emailUnsubscribe.searchDigest", "Stop the digest emails for this saved search. Your other saved searches are not affected.")
     : target?.list === "market-pulse"
       ? t("emailUnsubscribe.marketPulse", "Stop the monthly market pulse emails to this address.")
+      : target?.list === "job-alert"
+        ? t("jobAlerts.unsubscribe", "Stop this weekly job alert. Any other alerts to this address are not affected.")
       : target?.list === "agent-digest"
         ? t("emailUnsubscribe.agentDigest", "Stop the morning shortlist emails. The apply agent has been retired and applies nowhere; this stops any of its emails still scheduled to this address.")
         : t("emailUnsubscribe.scanReport", "Stop all emails from Resume Booster to this address, including any fix-plan emails still to come.");

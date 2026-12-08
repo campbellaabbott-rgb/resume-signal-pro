@@ -1,0 +1,35 @@
+{
+  "jobAlerts": {
+    "heading": "Recevez par e-mail les nouvelles {{label}}",
+    "lede": "Une fois par semaine, directement depuis les sites carrières des entreprises. Sans compte, et un clic pour arrêter.",
+    "check": "Consultez votre boîte de réception : nous vous avons envoyé un lien pour activer l'alerte.",
+    "emailLabel": "Adresse e-mail",
+    "placeholder": "vous@exemple.com",
+    "submit": "Recevoir les nouvelles offres",
+    "invalid": "Saisissez une adresse e-mail valide.",
+    "error": "Une erreur est survenue. Réessayez dans une minute.",
+    "tooMany": "Trop d'inscriptions depuis ce réseau. Réessayez plus tard.",
+    "privacyNote": "Nous utilisons votre adresse uniquement pour ces alertes.",
+    "privacyLink": "Confidentialité",
+    "unsubscribe": "Arrêter cette alerte emploi hebdomadaire. Les autres alertes de cette adresse ne changent pas.",
+    "labelAll": "offres",
+    "labelField": "offres en {{field}}",
+    "labelCompany": "offres chez {{company}}",
+    "labelSearch": "offres « {{q}} »",
+    "confirm": {
+      "metaTitle": "Confirmez votre alerte emploi | Resume Booster",
+      "metaDescription": "Activez l'alerte emploi hebdomadaire que vous avez demandée.",
+      "title": "Activez votre alerte emploi",
+      "lede": "Appuyez sur le bouton et nous vous enverrons les nouvelles offres une fois par semaine. Vous pouvez l'arrêter depuis chacun de ces e-mails.",
+      "button": "Activer mon alerte",
+      "doneNamed": "C'est fait. Chaque semaine, nous vous enverrons les nouvelles offres pour {{label}}.",
+      "done": "C'est fait. Chaque semaine, nous vous enverrons les nouvelles offres.",
+      "seeJobs": "Voir les offres maintenant",
+      "scanTip": "Avant de postuler, comparez votre CV à une offre avec l'analyse gratuite.",
+      "scanLink": "Analyser mon CV",
+      "invalid": "Ce lien n'est pas valide ou a déjà été utilisé. Réinscrivez-vous depuis n'importe quelle page d'offres.",
+      "error": "Une erreur est survenue. Réessayez dans une minute.",
+      "missing": "Ouvrez le lien de votre e-mail de confirmation pour activer l'alerte."
+    }
+  }
+}

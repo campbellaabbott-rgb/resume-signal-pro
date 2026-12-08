@@ -1,0 +1,35 @@
+{
+  "jobAlerts": {
+    "heading": "Receba por e-mail novas {{label}}",
+    "lede": "Uma vez por semana, direto das páginas de carreira das empresas. Sem conta, e um clique para parar.",
+    "check": "Confira sua caixa de entrada: enviamos um link para ativar o alerta.",
+    "emailLabel": "Endereço de e-mail",
+    "placeholder": "voce@exemplo.com",
+    "submit": "Quero receber novas vagas",
+    "invalid": "Digite um e-mail válido.",
+    "error": "Algo deu errado. Tente de novo em um minuto.",
+    "tooMany": "Muitas inscrições desta rede. Tente mais tarde.",
+    "privacyNote": "Usamos seu endereço apenas para estes alertas.",
+    "privacyLink": "Privacidade",
+    "unsubscribe": "Parar este alerta semanal de vagas. Outros alertas deste endereço não mudam.",
+    "labelAll": "vagas",
+    "labelField": "vagas de {{field}}",
+    "labelCompany": "vagas na {{company}}",
+    "labelSearch": "vagas de “{{q}}”",
+    "confirm": {
+      "metaTitle": "Confirme seu alerta de vagas | Resume Booster",
+      "metaDescription": "Ative o alerta semanal de vagas que você pediu.",
+      "title": "Ative seu alerta de vagas",
+      "lede": "Aperte o botão e enviaremos as novas vagas uma vez por semana. Você pode cancelar em qualquer um desses e-mails.",
+      "button": "Ativar meu alerta",
+      "doneNamed": "Pronto. Toda semana enviaremos as novas vagas de {{label}}.",
+      "done": "Pronto. Toda semana enviaremos as novas vagas.",
+      "seeJobs": "Ver as vagas agora",
+      "scanTip": "Antes de se candidatar, compare seu currículo com uma vaga usando a análise gratuita.",
+      "scanLink": "Analisar meu currículo",
+      "invalid": "Este link não é válido ou já foi usado. Inscreva-se de novo em qualquer página de vagas.",
+      "error": "Algo deu errado. Tente de novo em um minuto.",
+      "missing": "Abra o link do seu e-mail de confirmação para ativar o alerta."
+    }
+  }
+}

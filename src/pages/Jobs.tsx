@@ -100,6 +100,7 @@ import { collidedBoards, isCollidedToken } from "@/lib/board-collisions";
 import { BoardCollisionNotice } from "@/components/jobs/BoardCollisionNotice";
 import { SimilarCompanies } from "@/components/jobs/SimilarCompanies";
 import { BoardLanderLinks } from "@/components/jobs/listing/BoardLanderLinks";
+import { JobAlertSignup, type JobAlertParams } from "@/components/jobs/JobAlertSignup";
 import type { TailoredResumeContent } from "@/components/TailoredResumeModal";
 import { Suspense, lazy } from "react";
 // Loaded on the first press that drafts one (PERF-03): a company page, a field
@@ -13600,6 +13601,33 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           )}
         </DialogContent>
       </Dialog>
+      {/* NEW JOBS BY EMAIL, NO ACCOUNT (2026-12-06, JobAlertSignup.tsx): the
+          view's own filters, for a reader with no saved searches to keep. */}
+      {!session && (() => {
+        const qText = q.trim();
+        const one = (v: string, re: RegExp) => (re.test(v) ? v : undefined);
+        const companies = company ? company.split(",").map((c) => c.trim()).filter(Boolean) : [];
+        const params: JobAlertParams = {
+          q: qText || undefined,
+          category: category || undefined,
+          companies: companies.length ? companies : undefined,
+          country: one(country, /^[A-Za-z]{2}$/),
+          workMode: one(workMode, /^(remote|hybrid|onsite)$/),
+          location: location.trim() || undefined,
+        };
+        const label = landerCompany && landerCompanyName
+          ? t("jobAlerts.labelCompany", "jobs at {{company}}", { company: landerCompanyName })
+          : category
+            ? t("jobAlerts.labelField", "{{field}} jobs", { field: t(`jobsPage.categories.${category}`, category) })
+            : qText
+              ? t("jobAlerts.labelSearch", "“{{q}}” jobs", { q: qText.slice(0, 60) })
+              : t("jobAlerts.labelAll", "jobs");
+        return (
+          <div className="container mt-10">
+            <JobAlertSignup params={params} label={label} page={typeof window === "undefined" ? "/jobs" : window.location.pathname} />
+          </div>
+        );
+      })()}
       {/* CRAWL18B-4: the bake's posting-page and field links, drawn again for the rendered page. */}
       <BoardLanderLinks field={landerCategory ?? null} token={landerCompany && !landerCollision ? landerCompany : null} />
       {/* Lander hub: other companies hiring in this company's dominant field. */}
