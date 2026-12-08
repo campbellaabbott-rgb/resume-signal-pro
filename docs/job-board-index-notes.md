@@ -26116,3 +26116,9 @@ The cursor a partitioned board keeps in deep_cursor is not an offset: it is 1 + 
 
 The rotation proveLap's staleness bound counts is PARTITION_ROTATION_MS (7 days), so a lap must finish within 3 to 4 weeks of opening; the lap record itself is pruned at 45 days. On a board the deep lane visits about three times a day, Accenture's ~40k rows (about 160 visits) may take longer than that and refuse its lap; it still serves the rows the cap hid. Measure status.cursor.cold twice after the deploy (project rotation cadence): a partitioned visit costs no more than a plain one.
 
+
+## n1834-usajobs-window
+
+In `supabase/functions/job-board/index.ts`, fetchUsajobs (board .105, jobs audit 2026-12-08 fix 4).
+
+The search API pages to 10,000 rows. Read in its default order with no date filter, the walk covered an undated slice of the open announcements, past-cap laps restarted without proving, and closed announcements lingered (2 of 12 sampled were closed). .105 asks DatePosted=30 (announcements opened in the last 30 days, the board's own window) sorted by opendate, newest first, so the walk reads the announcements the board can serve, a lap ends at the feed's end, and an announcement that leaves the feed closes after a proven lap. An announcement whose stated close date has passed was already closed by XR-1 (statedClosed at ingest, closeStatedClosed in the sweep).

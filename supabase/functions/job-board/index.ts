@@ -1579,7 +1579,7 @@ async function fetchUsajobs(s: JobSource, startOffset: number, key: string, ua: 
   let feedTotal = 0, exhausted = false;
   for (let page = startPage; page <= lastPage; page++) {
     const first = page === startPage;
-    const url = `https://data.usajobs.gov/api/search?ResultsPerPage=${PAGE}&Page=${page}`;
+    const url = `https://data.usajobs.gov/api/search?ResultsPerPage=${PAGE}&Page=${page}&DatePosted=30&SortField=opendate&SortDirection=desc`;
     let res: Response;
     try {
       res = await fetchWithTimeout(url, {
