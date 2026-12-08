@@ -433,7 +433,7 @@ function leadingStatedState(s: string): string | null {
 const P_CA_PROV_NAME = /\b(?:ontario|quebec|british columbia|alberta|manitoba|saskatchewan|nova scotia|new brunswick|newfoundland)\b/i;
 
 // Rationale: docs/job-board-index-notes.md#n983-export-const-country_map_version
-export const COUNTRY_MAP_VERSION = 13;
+export const COUNTRY_MAP_VERSION = 14;
 const CITY_COUNTRY = new Map<string, string>([
   ["aarhus", "DK"],
   ["aberdeen", "GB"],
@@ -759,13 +759,16 @@ const CITY_COUNTRY = new Map<string, string>([
   ["zaragoza", "ES"],
   ["zuerich", "CH"],
   ["zurich", "CH"],
+  // Rationale: docs/job-board-index-notes.md#n1839-served-places
+  ["metro manila", "PH"], ["almaty", "KZ"], ["saipan", "MP"], ["yarraville", "AU"], ["sf", "US"],
 ]);
 
 /** Country from a bare city segment; exact segment match only, else null. */
 export function cityCountry(location: string): string | null {
   for (const seg of location.toLowerCase().split(/[,;·|/]+/)) {
     const t = seg.trim().replace(/\s+/g, " ");
-    const hit = CITY_COUNTRY.get(t);
+    // Rationale: docs/job-board-index-notes.md#n1837-office-hq-place
+    const hit = CITY_COUNTRY.get(t) ?? CITY_COUNTRY.get(t.replace(/\s*\([^)]*\)$|^(?:hq|hybrid)\s*[:\-–]\s*|\s+(?:office|hq)$/g, ""));
     if (hit) return hit;
   }
   return null;
@@ -831,6 +834,9 @@ function countryOf(location: string | null | undefined, guessFromCity: boolean):
   if (usStreetAddress(s)) return "US";
   if (P_CA_PROV_CODE.test(s) || P_CA_PROV_NAME.test(s)) return "CA";
   if (/\bUS\b/.test(s)) return "US"; // "Remote - US", "US Remote" — after state codes so ", USA" paths won
+  // Rationale: docs/job-board-index-notes.md#n1838-alpha3-lead
+  const a3 = UKG_ALPHA3[/^([A-Z]{3})\s*[-–—]/.exec(s)?.[1] ?? ""];
+  if (a3) return a3;
   return guessFromCity ? cityCountry(s) : null;
 }
 
@@ -2181,6 +2187,8 @@ const UKG_ALPHA3: Record<string, string> = {
   DEU: "DE", FRA: "FR", ESP: "ES", ITA: "IT", NLD: "NL", BEL: "BE", CHE: "CH",
   AUT: "AT", SWE: "SE", NOR: "NO", DNK: "DK", FIN: "FI", POL: "PL", PRT: "PT",
   MEX: "MX", BRA: "BR", JPN: "JP", CHN: "CN", SGP: "SG", ZAF: "ZA", ARE: "AE",
+  KAZ: "KZ", PHL: "PH", TWN: "TW", KOR: "KR", CRI: "CR", ISR: "IL", HKG: "HK", MYS: "MY", THA: "TH",
+  IDN: "ID", VNM: "VN", ARG: "AR", COL: "CO", CHL: "CL", TUR: "TR", ROU: "RO", HUN: "HU", CZE: "CZ",
 };
 
 export function normalizeUkg(items: UkgOpportunity[], company: string, token: string): JobPosting[] {
@@ -2611,7 +2619,7 @@ export function normalizeUsajobs(items: UsajobsItem[], _company: string, token: 
         : null;
       // Rationale: docs/job-board-index-notes.md#n1048-const-cc-string-first-countrycode-trim
       const cc = String(first?.CountryCode ?? "").trim();
-      const country = (cc ? detectCountry(cc) : null) ?? detectCountry(loc) ?? (!cc || /united states/i.test(cc) || USAJOBS_US_TERRITORY.test(cc) ? "US" : null);
+      const country = (cc ? detectCountry(cc) : null) ?? (USAJOBS_US_TERRITORY.test(cc) ? "US" : detectCountry(loc)) ?? (!cc || /united states/i.test(cc) ? "US" : null);
       return {
         id: `usajobs:${token}:${externalId}`,
         source: "usajobs" as const,
