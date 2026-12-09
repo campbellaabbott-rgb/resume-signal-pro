@@ -123,6 +123,7 @@ import { selectDeepLane } from "./deep-lane.ts";
 import { nameSyncQueue, nameSyncTarget, overrideFor, overrideTable, type NameSyncProgress } from "./name-sync.ts";
 import { foldApostrophes, foldTypedText, sameButApostrophes } from "./typed-text.ts";
 import { carriedCountsAt } from "./facet-carry.ts";
+import { dropHead, heldHead, holdHead } from "./meta-cache.ts";
 import { addFederal, ageBands, agedStatus, federalFeedTotal, foldAged, foldFederal, usajobsStatus, type AgedVisit } from "./aged-in-feed.ts";
 
 // Rationale: docs/job-board-index-notes.md#t105-71
@@ -152,7 +153,7 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002-build-version
-const BUILD_VERSION = "2026-09-09.106"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.107"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003-stored-names-do-not-heal-themselves-the-refr
 
 // Rationale: docs/job-board-index-notes.md#n483-const-name_sync_version
@@ -5113,6 +5114,7 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
     })(),
   };
   await client.from("job_board_meta").upsert({ k: "refresh_head", v: vHead, updated_at: new Date().toISOString() }, { onConflict: "k" });
+  dropHead();
   // Rationale: docs/job-board-index-notes.md#n162-hotexcluded
   const hotExcluded = new Set<string>();
   try {
@@ -8127,7 +8129,9 @@ async function handleRequest(req: Request): Promise<Response> {
         ]);
 
       let metaTimedOut = false;
-      const headRes = await raceMeta(
+      // Held in this isolate for HEAD_HOLD_MS (meta-cache.ts): measured 135–343 ms a read.
+      const heldRow = heldHead();
+      const headRes = heldRow ? { data: heldRow } : await raceMeta(
         client.from("job_board_meta").select("v, updated_at").eq("k", "refresh_head").maybeSingle(),
       );
       if (headRes === META_TIMEOUT) metaTimedOut = true;
@@ -8137,6 +8141,7 @@ async function handleRequest(req: Request): Promise<Response> {
       let meta = (headRow && typeof (headRow.v as Record<string, unknown> | null)?.companiesCount === "number"
         ? headRow
         : null) as { v: Record<string, unknown>; updated_at: string } | null;
+      if (meta && !heldRow) holdHead(meta);
       if (!meta && !metaTimedOut) {
         // Rationale: docs/job-board-index-notes.md#n774-const-fatres-await-racemeta
         const fatRes = await raceMeta(
