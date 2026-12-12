@@ -44,7 +44,7 @@ import { postedDaysAgo } from "../send-search-digest/posted.ts";
 import { alertBoardUrl, alertKey, alertLabel, normaliseAlertParams, normaliseEmail, type AlertParams } from "./alert.ts";
 import { ACCOUNT_COPY, CONFIRM_COPY, alertLanguage } from "./copy.ts";
 
-const FN_BUILD = "job-alerts.2026-12-12.1";
+const FN_BUILD = "job-alerts.2026-12-12.2";
 const SITE_URL = "https://resumebooster.work";
 const FROM = "Resume Booster <reports@resumebooster.work>";
 const corsHeaders = {
@@ -304,6 +304,10 @@ Deno.serve(async (req) => {
       </div>
       <p style="font-size:12px;color:#94a3b8;text-align:center;margin:10px 0 0">${c.tip((text) => `<a href="${SITE_URL}/resume-checker?utm_source=email&amp;utm_medium=job_alert" style="color:#2563eb;text-decoration:none">${text}</a>`)}</p>
       <p style="font-size:12px;color:#94a3b8;text-align:center;margin:8px 0 0" data-alert-account="">${acct.tracker((text) => `<a href="${escapeHtml(accountUrl)}" style="color:#2563eb;text-decoration:none">${text}</a>`)}</p>
+      <p style="font-size:12px;color:#94a3b8;text-align:center;margin:8px 0 0" data-alert-another="">${acct.another(
+        (text) => `<a href="${SITE_URL}/job-alerts?utm_source=email&amp;utm_medium=job_alert&amp;utm_content=another" style="color:#2563eb;text-decoration:none">${text}</a>`,
+        (text) => `<a href="${SITE_URL}/job-alerts?utm_source=email&amp;utm_medium=job_alert&amp;utm_content=friend" style="color:#2563eb;text-decoration:none">${text}</a>`,
+      )}</p>
     </div>
     <p style="font-size:11px;color:#94a3b8;text-align:center;margin:14px 0 0">
       ${c.footer((text) => `<a href="${escapeHtml(unsubUrl)}" style="color:#94a3b8">${text}</a>`)}
