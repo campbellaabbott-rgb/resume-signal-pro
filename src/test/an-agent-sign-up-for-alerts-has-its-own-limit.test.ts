@@ -32,6 +32,6 @@ describe("the agent channel", () => {
   it("keeps the browser path and the double opt-in as they were", () => {
     expect(sub.match(/\.insert\(\{ email, params, alert_key: key, label, page, locale, confirm_token_hash: tokenHash, confirm_sent_at: now, ip_hash: ipHash \}\)/g)).toHaveLength(1);
     expect(sub).not.toMatch(/status: "active"/);
-    expect(src).toMatch(/const FN_BUILD = "job-alerts\.2026-12-12\.3";/);
+    expect(src).toMatch(/const FN_BUILD = "job-alerts\.2026-12-12\.\d+";/);
   });
 });

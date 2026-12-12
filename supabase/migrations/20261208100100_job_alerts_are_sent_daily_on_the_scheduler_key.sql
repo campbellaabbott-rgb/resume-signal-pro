@@ -8,8 +8,11 @@
 -- to appliedOutsideDrizzle. Each run of the job mails only alerts that are due
 -- and confirmed; pending alerts are never mailed by it.
 --
--- The weekly send, on the same vault-held cron key as the saved-search digest,
--- an hour after it. Pending alerts are never mailed by it.
+-- Every hour at :23, on the same vault-held cron key as the saved-search digest.
+-- An alert is due 20 hours after its last mail (20261212100000), so it still
+-- gets at most one a day; hourly runs only drain what one run's 100-second
+-- budget left over. Once a day, a run that reaches ~50-100 alerts left the rest
+-- waiting days. Pending alerts are never mailed by it.
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'cron') THEN
@@ -19,7 +22,7 @@ BEGIN
   IF EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'job-alerts') THEN
     PERFORM cron.unschedule('job-alerts');
   END IF;
-  PERFORM cron.schedule('job-alerts', '23 15 * * *', format($job$
+  PERFORM cron.schedule('job-alerts', '23 * * * *', format($job$
     SELECT net.http_post(
       url := %L,
       headers := jsonb_build_object(

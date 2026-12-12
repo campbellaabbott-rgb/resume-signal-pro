@@ -44,7 +44,7 @@ import { postedDaysAgo } from "../send-search-digest/posted.ts";
 import { alertBoardUrl, alertKey, alertLabel, normaliseAlertParams, normaliseEmail, type AlertParams } from "./alert.ts";
 import { ACCOUNT_COPY, CONFIRM_COPY, alertLanguage } from "./copy.ts";
 
-const FN_BUILD = "job-alerts.2026-12-12.3";
+const FN_BUILD = "job-alerts.2026-12-12.4";
 const SITE_URL = "https://resumebooster.work";
 const FROM = "Resume Booster <reports@resumebooster.work>";
 const corsHeaders = {
@@ -74,7 +74,16 @@ const PER_AGENT_BUCKET_HOUR = 5;
 const PER_AGENT_CHANNEL_HOUR = 60;
 const AGENT_BUCKET = /^[0-9a-f]{16,64}$/;
 const PER_ADDRESS_DAY = 5;
+// A pending alert's confirmation may be sent again: every 10 minutes in the
+// hour after it was asked for (the mail went to spam, the person asked twice),
+// then once a day. A resend updates the row instead of inserting one, so the
+// insert counts above never see it: without these, repeating the same sign-up
+// every 10 minutes mailed one address ~144 times a day per search.
 const RESEND_CONFIRM_AFTER_MS = 10 * 60 * 1000;
+const RESEND_FAST_FOR_MS = 60 * 60 * 1000;
+const RESEND_CONFIRM_SLOW_MS = 24 * 60 * 60 * 1000;
+// Confirmation mails one address may get in a day, across all its pending alerts.
+const CONFIRMS_PER_ADDRESS_DAY = 5;
 const CLAIM_BATCH = 25;
 const RUN_MAX = 400;
 const RUN_BUDGET_MS = 100_000;
@@ -164,10 +173,16 @@ Deno.serve(async (req) => {
     if (stopErr) { console.error("[JOB-ALERTS] do-not-mail read failed:", stopErr.message); return json({ error: "Try again in a minute." }, 503); }
     if (stop) return accepted;
 
-    const { data: live, error: liveErr } = await db.from("job_alerts").select("id, status, confirm_sent_at").eq("email", email).eq("alert_key", key).neq("status", "unsubscribed").maybeSingle();
+    const { data: live, error: liveErr } = await db.from("job_alerts").select("id, status, confirm_sent_at, created_at").eq("email", email).eq("alert_key", key).neq("status", "unsubscribed").maybeSingle();
     if (liveErr) { console.error("[JOB-ALERTS] live read failed:", liveErr.message); return json({ error: "Try again in a minute." }, 503); }
     if (live?.status === "confirmed") return accepted;
-    if (live && live.confirm_sent_at && Date.now() - Date.parse(live.confirm_sent_at) < RESEND_CONFIRM_AFTER_MS) return accepted;
+    if (live && live.confirm_sent_at) {
+      const young = Date.now() - Date.parse(live.created_at) < RESEND_FAST_FOR_MS;
+      if (Date.now() - Date.parse(live.confirm_sent_at) < (young ? RESEND_CONFIRM_AFTER_MS : RESEND_CONFIRM_SLOW_MS)) return accepted;
+    }
+    const { count: confirmsToday, error: sentErr } = await db.from("job_alerts").select("id", { count: "exact", head: true }).eq("email", email).eq("status", "pending").gte("confirm_sent_at", dayAgo);
+    if (sentErr) { console.error("[JOB-ALERTS] confirm count read failed:", sentErr.message); return json({ error: "Try again in a minute." }, 503); }
+    if ((confirmsToday ?? 0) >= CONFIRMS_PER_ADDRESS_DAY) return accepted;
 
     const token = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, "0")).join("");
     const tokenHash = await sha256Hex(token);
@@ -216,7 +231,9 @@ Deno.serve(async (req) => {
     if (!/^[0-9a-f-]{36}$/i.test(id) || !/^[0-9a-f]{48}$/.test(token)) return json({ error: "This confirmation link is not valid." }, 400);
     const { data: row, error } = await db.from("job_alerts").select("id, status, confirm_token_hash, params, label").eq("id", id).maybeSingle();
     if (error) return json({ error: "Try again in a minute." }, 503);
-    if (row?.status === "confirmed") return json({ confirmed: true, label: row.label, url: alertBoardUrl(normaliseAlertParams(row.params)) });
+    // Already on: say so, but not what it is for. The token was spent (its hash
+    // is gone), so nothing here proves the caller holds this person's link.
+    if (row?.status === "confirmed") return json({ confirmed: true });
     if (!row || row.status !== "pending" || !row.confirm_token_hash || !sameSecret(await sha256Hex(token), row.confirm_token_hash)) {
       return json({ error: "This confirmation link is not valid or has expired." }, 400);
     }
@@ -339,7 +356,7 @@ Deno.serve(async (req) => {
       )}</p>
     </div>
     <p style="font-size:11px;color:#94a3b8;text-align:center;margin:14px 0 0">
-      ${c.footer((text) => `<a href="${escapeHtml(unsubUrl)}" style="color:#94a3b8">${text}</a>`)}
+      ${acct.stop((text) => `<a href="${escapeHtml(unsubUrl)}" style="color:#94a3b8">${text}</a>`)}
     </p>${sellerFooterHtml()}
   </div>
 </body></html>`;

@@ -98,22 +98,25 @@ export interface AccountCopy {
   tracker: (link: (text: string) => string) => string;
   /** One line: another role of their own, or the page for a friend who is looking (2026-12-12). */
   another: (mine: (text: string) => string, friend: (text: string) => string) => string;
+  /** The digest's last line, beside its stop link: an alert, not a saved search (no account). */
+  stop: (link: (text: string) => string) => string;
 }
 
 const ACCOUNT_EN: AccountCopy = {
   save: "Save",
   tracker: (a) => `Applying to some of these? ${a("A free account")} keeps what you applied to, where and when.`,
   another: (m, f) => `${m("Add an alert for another role")}, or ${f("send the free alerts to a friend")} who is looking.`,
+  stop: (a) => `You asked for this job alert. ${a("Stop it")}.`,
 };
 
 export const ACCOUNT_COPY: Record<AlertLanguage, AccountCopy> = {
   en: ACCOUNT_EN,
   "en-GB": ACCOUNT_EN,
-  de: { save: "Merken", tracker: (a) => `Bewerben Sie sich auf einige davon? ${a("Ein kostenloses Konto")} hält fest, worauf Sie sich beworben haben, wo und wann.`, another: (m, f) => `${m("Alarm für eine weitere Stelle hinzufügen")} oder ${f("die kostenlosen Alarme an jemanden weitergeben")}, der sucht.` },
-  es: { save: "Guardar", tracker: (a) => `¿Vas a postularte a alguna? ${a("Una cuenta gratuita")} guarda a qué te postulaste, dónde y cuándo.`, another: (m, f) => `${m("Añade una alerta para otro puesto")} o ${f("envía las alertas gratis a alguien")} que esté buscando.` },
-  fr: { save: "Enregistrer", tracker: (a) => `Vous postulez à certaines de ces offres ? ${a("Un compte gratuit")} garde la trace de vos candidatures : où et quand.`, another: (m, f) => `${m("Ajoutez une alerte pour un autre poste")}, ou ${f("envoyez les alertes gratuites à un proche")} qui cherche.` },
-  hi: { save: "सेव करें", tracker: (a) => `इनमें से किसी पर आवेदन कर रहे हैं? ${a("एक मुफ़्त खाता")} याद रखता है कि आपने कहाँ और कब आवेदन किया।`, another: (m, f) => `${m("किसी और भूमिका के लिए अलर्ट जोड़ें")}, या ${f("मुफ़्त अलर्ट किसी दोस्त को भेजें")} जो नौकरी ढूँढ रहा है।` },
-  nl: { save: "Bewaren", tracker: (a) => `Solliciteer je op een paar hiervan? ${a("Een gratis account")} houdt bij waarop je solliciteerde, waar en wanneer.`, another: (m, f) => `${m("Voeg een alert toe voor een andere functie")}, of ${f("stuur de gratis alerts naar iemand")} die zoekt.` },
-  pt: { save: "Salvar", tracker: (a) => `Vai se candidatar a alguma dessas? ${a("Uma conta gratuita")} guarda onde e quando você se candidatou.`, another: (m, f) => `${m("Adicione um alerta para outra vaga")} ou ${f("envie os alertas grátis para alguém")} que esteja procurando.` },
-  tl: { save: "I-save", tracker: (a) => `Mag-a-apply ka ba sa ilan dito? ${a("Ang libreng account")} ay nagtatala kung saan at kailan ka nag-apply.`, another: (m, f) => `${m("Magdagdag ng alert para sa ibang trabaho")}, o ${f("ipadala ang libreng alert sa kaibigan")} na naghahanap.` },
+  de: { save: "Merken", tracker: (a) => `Bewerben Sie sich auf einige davon? ${a("Ein kostenloses Konto")} hält fest, worauf Sie sich beworben haben, wo und wann.`, another: (m, f) => `${m("Alarm für eine weitere Stelle hinzufügen")} oder ${f("die kostenlosen Alarme an jemanden weitergeben")}, der sucht.`, stop: (a) => `Sie haben diesen Job-Alarm angefordert. ${a("Beenden")}.` },
+  es: { save: "Guardar", tracker: (a) => `¿Vas a postularte a alguna? ${a("Una cuenta gratuita")} guarda a qué te postulaste, dónde y cuándo.`, another: (m, f) => `${m("Añade una alerta para otro puesto")} o ${f("envía las alertas gratis a alguien")} que esté buscando.`, stop: (a) => `Pediste esta alerta de empleo. ${a("Cancelarla")}.` },
+  fr: { save: "Enregistrer", tracker: (a) => `Vous postulez à certaines de ces offres ? ${a("Un compte gratuit")} garde la trace de vos candidatures : où et quand.`, another: (m, f) => `${m("Ajoutez une alerte pour un autre poste")}, ou ${f("envoyez les alertes gratuites à un proche")} qui cherche.`, stop: (a) => `Vous avez demandé cette alerte emploi. ${a("L’arrêter")}.` },
+  hi: { save: "सेव करें", tracker: (a) => `इनमें से किसी पर आवेदन कर रहे हैं? ${a("एक मुफ़्त खाता")} याद रखता है कि आपने कहाँ और कब आवेदन किया।`, another: (m, f) => `${m("किसी और भूमिका के लिए अलर्ट जोड़ें")}, या ${f("मुफ़्त अलर्ट किसी दोस्त को भेजें")} जो नौकरी ढूँढ रहा है।`, stop: (a) => `आपने यह जॉब अलर्ट मांगा था। ${a("इसे बंद करें")}।` },
+  nl: { save: "Bewaren", tracker: (a) => `Solliciteer je op een paar hiervan? ${a("Een gratis account")} houdt bij waarop je solliciteerde, waar en wanneer.`, another: (m, f) => `${m("Voeg een alert toe voor een andere functie")}, of ${f("stuur de gratis alerts naar iemand")} die zoekt.`, stop: (a) => `Je hebt deze vacature-alert aangevraagd. ${a("Stoppen")}.` },
+  pt: { save: "Salvar", tracker: (a) => `Vai se candidatar a alguma dessas? ${a("Uma conta gratuita")} guarda onde e quando você se candidatou.`, another: (m, f) => `${m("Adicione um alerta para outra vaga")} ou ${f("envie os alertas grátis para alguém")} que esteja procurando.`, stop: (a) => `Você pediu este alerta de vagas. ${a("Parar")}.` },
+  tl: { save: "I-save", tracker: (a) => `Mag-a-apply ka ba sa ilan dito? ${a("Ang libreng account")} ay nagtatala kung saan at kailan ka nag-apply.`, another: (m, f) => `${m("Magdagdag ng alert para sa ibang trabaho")}, o ${f("ipadala ang libreng alert sa kaibigan")} na naghahanap.`, stop: (a) => `Hiniling mo ang job alert na ito. ${a("Ihinto ito")}.` },
 };
