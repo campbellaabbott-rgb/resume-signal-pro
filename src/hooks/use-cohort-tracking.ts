@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { postTrackEvent } from '@/lib/track-transport';
 import { analyticsSessionGet, analyticsSessionSet } from '@/lib/analytics-session-store';
+import { browserOf, classifySource, osOf, type SourceClass } from '@/lib/visit';
 
 // Cohort dimensions for segmentation
 export const TRAFFIC_SOURCES = ['organic','paid','social','referral','direct','email'] as const;
@@ -8,6 +9,8 @@ export const TRAFFIC_SOURCES = ['organic','paid','social','referral','direct','e
 export interface CohortData {
   // Traffic source cohorts
   trafficSource: (typeof TRAFFIC_SOURCES)[number];
+  /** The finer class, `ai` included, which the writer does not admit as a variant yet (src/lib/visit.ts). */
+  sourceClass: SourceClass;
   utmSource: string | null;
   utmMedium: string | null;
   utmCampaign: string | null;
@@ -90,65 +93,38 @@ const getReferrerDomain = (): string | null => {
  * already parses the host properly for referrerDomain; this now uses it.
  */
 
-/** `host` is `name` or a subdomain of it — never a substring of either. */
-const hostIs = (host: string, name: string): boolean =>
-  host === name || host.endsWith(`.${name}`);
-const hostIn = (host: string, names: readonly string[]): boolean =>
-  names.some((n) => hostIs(host, n));
+/*
+ * THE CLASSIFIER LIVES IN src/lib/visit.ts (classifySource), with its host
+ * and campaign lists, so the visit's entry and this cohort read one answer.
+ * Two of its fixes (2026-12-08): a campaign word is matched WHOLE, where this
+ * file used to ask whether utm_source contained the first label of any social
+ * host -- and "t.co" made that "t", so chatgpt.com, newsletter and
+ * freelance_boost all read social; and the AI assistants are a class of their
+ * own, `ai`.
+ *
+ * `ai` IS NOT A VARIANT THE WRITER ADMITS YET: the cohort's variant must be
+ * one of TRAFFIC_SOURCES, which the writer's allowlist holds to this file
+ * (track-ab-event/allowlist.ts). Until the allowlist names it (behaviour plan
+ * step 2), an `ai` visit is sent under `referral`, what an assistant's link
+ * is, and its own class rides in metadata as `sourceClass`.
+ */
 
-const SOCIAL_HOSTS = [
-  'facebook.com', 'fb.com', 'twitter.com', 'x.com', 'linkedin.com', 'lnkd.in',
-  'instagram.com', 'tiktok.com', 'youtube.com', 'youtu.be', 'reddit.com',
-  'pinterest.com', 'threads.net', 'bsky.app', 't.co',
-] as const;
+/** The class of this visit as the writer admits it: `ai` is sent as `referral`. */
+export const admittedSource = (c: SourceClass): CohortData['trafficSource'] => (c === 'ai' ? 'referral' : c);
 
-const SEARCH_HOSTS = [
-  'bing.com', 'duckduckgo.com', 'yahoo.com', 'search.yahoo.com', 'baidu.com',
-  'yandex.com', 'yandex.ru', 'ecosia.org', 'startpage.com', 'qwant.com',
-  'search.brave.com', 'naver.com', 'sogou.com', 'ask.com', 'aol.com',
-  'seznam.cz', 'mojeek.com',
-] as const;
-
-/* Google needs its own test: it serves search from ~190 ccTLDs (google.co.uk,
- * google.de, …) that no fixed list keeps up with, while several of its
- * subdomains are not search at all and must stay 'referral' rather than be
- * counted as a search visit we did not earn. GB is a first-class market for
- * this board, so reading google.co.uk as a blog link is not a rounding error. */
-const GOOGLE_HOST = /(^|\.)google(\.[a-z]{2,3}){1,2}$/;
-const GOOGLE_NOT_SEARCH = ['mail', 'docs', 'drive', 'groups', 'news', 'translate', 'sites', 'meet'];
-const isGoogleSearch = (host: string): boolean =>
-  GOOGLE_HOST.test(host) && !GOOGLE_NOT_SEARCH.includes(host.split('.')[0]);
-
-// Detect traffic source from URL and referrer
-export const detectTrafficSource = (): CohortData['trafficSource'] => {
+/** The finer class of this visit, `ai` included. */
+export const detectSourceClass = (): SourceClass => {
   const params = new URLSearchParams(window.location.search);
-  const utmSource = params.get('utm_source')?.toLowerCase();
-  const utmMedium = params.get('utm_medium')?.toLowerCase();
-  const refHost = getReferrerDomain();
-
-  // A campaign the visitor arrived under outranks where they came from: a paid
-  // click and an email click both usually carry a referrer too.
-  if (utmMedium === 'cpc' || utmMedium === 'ppc' || utmMedium === 'paid') {
-    return 'paid';
-  }
-  if (utmSource === 'email' || utmMedium === 'email') {
-    return 'email';
-  }
-  if (utmSource && SOCIAL_HOSTS.some((h) => utmSource.includes(h.split('.')[0]))) {
-    return 'social';
-  }
-
-  // No referrer, or our own pages: nothing external brought them here.
-  if (!refHost) return 'direct';
-  if (hostIs(refHost, window.location.hostname)) return 'direct';
-
-  // Named sources BEFORE the catch-all, which is the ordering bug this block
-  // exists to end. 'referral' means "external, and none of the above" — put it
-  // first and every other label becomes unreachable.
-  if (hostIn(refHost, SOCIAL_HOSTS)) return 'social';
-  if (isGoogleSearch(refHost) || hostIn(refHost, SEARCH_HOSTS)) return 'organic';
-  return 'referral';
+  return classifySource({
+    utmSource: params.get('utm_source'),
+    utmMedium: params.get('utm_medium'),
+    referrerHost: getReferrerDomain(),
+    ownHost: window.location.hostname,
+  });
 };
+
+// Detect traffic source from URL and referrer, as a variant the writer admits.
+export const detectTrafficSource = (): CohortData['trafficSource'] => admittedSource(detectSourceClass());
 
 // Get device type
 const getDeviceType = (): CohortData['deviceType'] => {
@@ -158,27 +134,10 @@ const getDeviceType = (): CohortData['deviceType'] => {
   return 'desktop';
 };
 
-// Get browser name
-const getBrowser = (): string => {
-  const ua = navigator.userAgent;
-  if (ua.includes('Firefox')) return 'Firefox';
-  if (ua.includes('Chrome')) return 'Chrome';
-  if (ua.includes('Safari')) return 'Safari';
-  if (ua.includes('Edge')) return 'Edge';
-  if (ua.includes('Opera')) return 'Opera';
-  return 'Other';
-};
-
-// Get OS name
-const getOS = (): string => {
-  const ua = navigator.userAgent;
-  if (ua.includes('Windows')) return 'Windows';
-  if (ua.includes('Mac')) return 'macOS';
-  if (ua.includes('Linux')) return 'Linux';
-  if (ua.includes('Android')) return 'Android';
-  if (ua.includes('iOS') || ua.includes('iPhone') || ua.includes('iPad')) return 'iOS';
-  return 'Other';
-};
+// Browser and system: Edge and Opera before Chrome, Android before Linux,
+// iOS before macOS (src/lib/visit.ts).
+const getBrowser = (): string => browserOf(navigator.userAgent);
+const getOS = (): string => osOf(navigator.userAgent);
 
 // Get referrer domain
 // Get week number
@@ -232,8 +191,10 @@ const buildCohortData = (): CohortData => {
   const now = new Date();
   const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   
+  const sourceClass = detectSourceClass();
   return {
-    trafficSource: detectTrafficSource(),
+    trafficSource: admittedSource(sourceClass),
+    sourceClass,
     utmSource: params.get('utm_source'),
     utmMedium: params.get('utm_medium'),
     utmCampaign: params.get('utm_campaign'),
@@ -290,6 +251,7 @@ const trackCohortEvent = async (
         eventType,
         // Flatten cohort data for easier querying
         trafficSource: cohortData.trafficSource,
+        sourceClass: cohortData.sourceClass ?? cohortData.trafficSource,
         utmSource: cohortData.utmSource,
         utmMedium: cohortData.utmMedium,
         utmCampaign: cohortData.utmCampaign,
