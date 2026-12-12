@@ -1,0 +1,322 @@
+// deploy-stamp: 2026-12-08T10:00Z
+// EMAIL-ONLY JOB ALERTS (owner, 2026-12-06: "a really good plg motion").
+//
+// A visitor on /jobs, a field page or a company page leaves an address and
+// gets that view's new openings once a week, with no account. Four actions:
+//
+//   subscribe   (browser) writes a PENDING alert and mails one confirmation
+//               link. Always answers the same "check your inbox", so it
+//               never tells a caller whether an address is already on a list.
+//               Limited to 8 sign-ups an hour per network (a keyed hash,
+//               _shared/network-bucket.ts) and 5 a day per address.
+//   confirm     (the site's /alerts/confirm page, a POST) turns it on. The
+//               link in the mail opens that page; a mail scanner following a
+//               GET confirms nothing.
+//   unsubscribe the digest's one-click pattern (_shared/unsubscribe-link.ts).
+//   send        (the scheduler only, x-email-cron) mails each confirmed alert
+//               its new openings since the last mail, in the saved-search
+//               digest's words, at most weekly, never a posting twice.
+//
+// Pending alerts are never mailed anything but their one confirmation, and an
+// address on suppressed_emails is never mailed at all.
+import { Resend } from "https://esm.sh/resend@2.0.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { searchCallerHeader } from "../_shared/search-caller.ts";
+import { boardReaderHeader } from "../_shared/board-reader-key.ts";
+import { isScheduledCaller } from "../_shared/email-cron.ts";
+import { sameSecret } from "../_shared/service-caller.ts";
+import { SITE_URL as UNSUB_SITE, oneClickHeaders, oneClickUrl, unsubscribeParams } from "../_shared/unsubscribe-link.ts";
+
+// The confirm page's list name lives here, not in the shared UnsubscribeList
+// type: widening that type changes the source of every mailer importing it,
+// so each would need a new build stamp and a deploy for no runtime change.
+const unsubscribePageUrl = (params: Record<string, string>): string =>
+  `${UNSUB_SITE}/email/unsubscribe#${new URLSearchParams({ list: "job-alert", ...params }).toString()}`;
+const redirectToConfirm = (params: Record<string, string>): Response =>
+  new Response(null, { status: 303, headers: { Location: unsubscribePageUrl(params), "Cache-Control": "no-store" } });
+import { sellerFooterHtml } from "../_shared/seller.ts";
+import { CUSTOMER_REPLY_TO } from "../_shared/customer-mail.ts";
+import { mailSafeText } from "../_shared/mail-text.ts";
+import { networkBucket } from "../_shared/network-bucket.ts";
+import { DIGEST_COPY, formatCount } from "../send-search-digest/copy.ts";
+import { postedDaysAgo } from "../send-search-digest/posted.ts";
+import { alertBoardUrl, alertKey, alertLabel, normaliseAlertParams, normaliseEmail, type AlertParams } from "./alert.ts";
+import { CONFIRM_COPY, alertLanguage } from "./copy.ts";
+
+const FN_BUILD = "job-alerts.2026-12-08.1";
+const SITE_URL = "https://resumebooster.work";
+const FROM = "Resume Booster <reports@resumebooster.work>";
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Max-Age": "7200",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "x-fn-build": FN_BUILD,
+};
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+const PER_NETWORK_HOUR = 8;
+const PER_ADDRESS_DAY = 5;
+const RESEND_CONFIRM_AFTER_MS = 10 * 60 * 1000;
+const CLAIM_BATCH = 25;
+const RUN_MAX = 400;
+const RUN_BUDGET_MS = 100_000;
+const BOARD_CALL_MS = 20_000;
+const CANDIDATES = 60;
+const SHOWN = 5;
+
+const escapeHtml = (t: unknown) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+async function sha256Hex(s: string): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** The unsubscribe token: an HMAC of the alert id under the service key, as the digest's. */
+async function unsubToken(id: string): Promise<string> {
+  const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "job-alerts-secret";
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(`job-alerts:${secret}`), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(id.toLowerCase()));
+  return Array.from(new Uint8Array(sig)).slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** The board's answer for THIS window, or null when the board did not echo the window it applied (send-search-digest's rule). */
+function windowAnswer(j: unknown, since: string): unknown {
+  if (!j || typeof j !== "object") return null;
+  const echoed = (j as { newSince?: unknown }).newSince;
+  if (typeof echoed !== "string" || Date.parse(echoed) !== Date.parse(since)) return null;
+  return j;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", serviceKey);
+  const url = new URL(req.url);
+
+  // ── Unsubscribe: a GET opens the confirm page, a POST unsubscribes ──
+  if (req.method === "GET" && url.searchParams.get("action") === "unsubscribe") {
+    return redirectToConfirm({ id: url.searchParams.get("id") ?? "", token: url.searchParams.get("token") ?? "" });
+  }
+  if (req.method === "GET") return json({ build: FN_BUILD });
+  if (req.method !== "POST") return json({ error: "POST only" }, 405);
+  const un = await unsubscribeParams(req, url);
+  if (un) {
+    const id = un.id ?? "";
+    if (!/^[0-9a-f-]{36}$/i.test(id) || !sameSecret(un.token ?? "", await unsubToken(id))) return json({ error: "invalid unsubscribe link" }, 400);
+    const { error } = await db.from("job_alerts").update({ status: "unsubscribed", unsubscribed_at: new Date().toISOString(), confirm_token_hash: null }).eq("id", id);
+    if (error) { console.error("[JOB-ALERTS] unsubscribe failed:", error.message); return json({ error: "could not unsubscribe right now" }, 503); }
+    return json({ unsubscribed: true });
+  }
+
+  const body = await req.json().catch(() => ({})) as Record<string, unknown>;
+
+  // ── Subscribe ──
+  if (body.action === "subscribe") {
+    const email = normaliseEmail(body.email);
+    if (!email) return json({ error: "Enter a valid email address." }, 400);
+    const params: AlertParams = normaliseAlertParams(body.params);
+    const key = alertKey(params);
+    const label = mailSafeText(alertLabel(body.label), 120) || "New jobs";
+    const page = typeof body.page === "string" && body.page.startsWith("/") ? body.page.slice(0, 300) : null;
+    const locale = alertLanguage(body.locale);
+    const ipHash = await networkBucket(req.headers, serviceKey, "job-alerts");
+    const accepted = json({ ok: true, check: "inbox" });
+
+    const hourAgo = new Date(Date.now() - 3600_000).toISOString();
+    const { count: fromNet, error: netErr } = await db.from("job_alerts").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", hourAgo);
+    if (netErr) { console.error("[JOB-ALERTS] rate read failed:", netErr.message); return json({ error: "Try again in a minute." }, 503); }
+    if ((fromNet ?? 0) >= PER_NETWORK_HOUR) return json({ error: "Too many sign-ups from this network. Try again later." }, 429);
+    const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
+    const { count: forAddress } = await db.from("job_alerts").select("id", { count: "exact", head: true }).eq("email", email).gte("created_at", dayAgo);
+    if ((forAddress ?? 0) >= PER_ADDRESS_DAY) return accepted;
+
+    const { data: stop, error: stopErr } = await db.from("suppressed_emails").select("reason").eq("email", email).maybeSingle();
+    if (stopErr) { console.error("[JOB-ALERTS] do-not-mail read failed:", stopErr.message); return json({ error: "Try again in a minute." }, 503); }
+    if (stop) return accepted;
+
+    const { data: live, error: liveErr } = await db.from("job_alerts").select("id, status, confirm_sent_at").eq("email", email).eq("alert_key", key).neq("status", "unsubscribed").maybeSingle();
+    if (liveErr) { console.error("[JOB-ALERTS] live read failed:", liveErr.message); return json({ error: "Try again in a minute." }, 503); }
+    if (live?.status === "confirmed") return accepted;
+    if (live && live.confirm_sent_at && Date.now() - Date.parse(live.confirm_sent_at) < RESEND_CONFIRM_AFTER_MS) return accepted;
+
+    const token = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, "0")).join("");
+    const tokenHash = await sha256Hex(token);
+    const now = new Date().toISOString();
+    let id: string;
+    if (live) {
+      const { error } = await db.from("job_alerts").update({ confirm_token_hash: tokenHash, confirm_sent_at: now, label, page, locale }).eq("id", live.id);
+      if (error) { console.error("[JOB-ALERTS] pending update failed:", error.message); return json({ error: "Try again in a minute." }, 503); }
+      id = live.id;
+    } else {
+      const { data: row, error } = await db.from("job_alerts")
+        .insert({ email, params, alert_key: key, label, page, locale, confirm_token_hash: tokenHash, confirm_sent_at: now, ip_hash: ipHash })
+        .select("id").single();
+      if (error || !row) { console.error("[JOB-ALERTS] insert failed:", error?.message); return json({ error: "Try again in a minute." }, 503); }
+      id = row.id;
+    }
+
+    const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+    if (!RESEND_API_KEY) return json({ error: "Email is not available right now." }, 503);
+    const c = CONFIRM_COPY[locale];
+    const confirmUrl = `${SITE_URL}/alerts/confirm#${new URLSearchParams({ id, token }).toString()}`;
+    const html = `<!DOCTYPE html><html lang="${locale}"><body style="margin:0;padding:0;background:#f1f5f9;font-family:Helvetica,Arial,sans-serif">
+  <div style="max-width:520px;margin:0 auto;padding:24px 16px">
+    <div style="text-align:center;padding:0 0 14px"><span style="font-size:17px;font-weight:800;color:#0f172a">Resume <span style="color:#2563eb">Booster</span></span></div>
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:22px;text-align:center">
+      <p style="font-size:17px;font-weight:700;color:#0f172a;margin:0 0 10px">${c.heading}</p>
+      <p style="font-size:14px;color:#334155;margin:0 0 20px">${c.body(escapeHtml(label))}</p>
+      <a href="${escapeHtml(confirmUrl)}" style="display:inline-block;background:#2563eb;color:#fff;font-size:14px;font-weight:700;padding:11px 22px;border-radius:10px;text-decoration:none">${c.button}</a>
+      <p style="font-size:12px;color:#94a3b8;margin:18px 0 0">${c.ignore}</p>
+    </div>${sellerFooterHtml()}
+  </div>
+</body></html>`;
+    const { error: sendErr } = await new Resend(RESEND_API_KEY).emails.send({ from: FROM, to: email, reply_to: CUSTOMER_REPLY_TO, subject: c.subject(label), html });
+    if (sendErr) {
+      console.error("[JOB-ALERTS] confirmation refused:", String((sendErr as { message?: string }).message ?? ""));
+      await db.from("job_alerts").update({ confirm_sent_at: null }).eq("id", id);
+      return json({ error: "We couldn't send the confirmation email. Try again in a minute." }, 503);
+    }
+    return accepted;
+  }
+
+  // ── Confirm ──
+  if (body.action === "confirm") {
+    const id = typeof body.id === "string" ? body.id : "";
+    const token = typeof body.token === "string" ? body.token : "";
+    if (!/^[0-9a-f-]{36}$/i.test(id) || !/^[0-9a-f]{48}$/.test(token)) return json({ error: "This confirmation link is not valid." }, 400);
+    const { data: row, error } = await db.from("job_alerts").select("id, status, confirm_token_hash, params, label").eq("id", id).maybeSingle();
+    if (error) return json({ error: "Try again in a minute." }, 503);
+    if (row?.status === "confirmed") return json({ confirmed: true, label: row.label, url: alertBoardUrl(normaliseAlertParams(row.params)) });
+    if (!row || row.status !== "pending" || !row.confirm_token_hash || !sameSecret(await sha256Hex(token), row.confirm_token_hash)) {
+      return json({ error: "This confirmation link is not valid or has expired." }, 400);
+    }
+    const { error: upErr } = await db.from("job_alerts").update({ status: "confirmed", confirmed_at: new Date().toISOString(), confirm_token_hash: null }).eq("id", id).eq("status", "pending");
+    if (upErr) return json({ error: "Try again in a minute." }, 503);
+    return json({ confirmed: true, label: row.label, url: alertBoardUrl(normaliseAlertParams(row.params)) });
+  }
+
+  // ── Send (the scheduler only) ──
+  if (body.action === "send") {
+    if (!(await isScheduledCaller(req.headers, db, serviceKey))) return json({ error: "The batch send is for the scheduler only." }, 401);
+    const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+    if (!RESEND_API_KEY) return json({ error: "RESEND_API_KEY not configured" }, 503);
+    const resend = new Resend(RESEND_API_KEY);
+    const boardBase = `${Deno.env.get("SUPABASE_URL")}/functions/v1/job-board`;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+    const readerProof = await boardReaderHeader(serviceKey);
+    const startedAt = Date.now();
+    const overBudget = () => Date.now() - startedAt >= RUN_BUDGET_MS;
+    let sent = 0, skipped = 0, considered = 0, givenBack = 0, suppressed = 0;
+    type Claimed = { ja_id: string; ja_email: string; ja_params: unknown; ja_label: string; ja_locale: string | null; ja_prev_sent_at: string | null; ja_confirmed_at: string | null };
+    const giveBack = async (a: Claimed) => {
+      givenBack++;
+      const { error } = await db.from("job_alerts").update({ last_sent_at: a.ja_prev_sent_at }).eq("id", a.ja_id);
+      if (error) console.error(`[JOB-ALERTS] claim on ${a.ja_id} not handed back:`, error.message);
+    };
+    await db.rpc("job_alert_prune_sent");
+
+    claiming: while (considered < RUN_MAX && !overBudget()) {
+      const { data: claimed, error } = await db.rpc("job_alert_claim_batch", { p_limit: Math.min(CLAIM_BATCH, RUN_MAX - considered) });
+      if (error) { if (considered === 0) return json({ error: "claim failed" }, 500); break; }
+      const batch = (claimed ?? []) as Claimed[];
+      if (!batch.length) break;
+      considered += batch.length;
+      for (let i = 0; i < batch.length; i++) {
+        const a = batch[i];
+        if (overBudget()) { for (const rest of batch.slice(i)) await giveBack(rest); break claiming; }
+        const { data: stop, error: stopErr } = await db.from("suppressed_emails").select("reason").eq("email", a.ja_email).maybeSingle();
+        if (stopErr) { await giveBack(a); skipped++; continue; }
+        if (stop) { suppressed++; skipped++; continue; }
+        const p = normaliseAlertParams(a.ja_params);
+        // New since the last mail; for the first, since the alert was confirmed (at most a week back).
+        const weekAgo = Date.now() - 7 * 86_400_000;
+        const since = a.ja_prev_sent_at ?? new Date(Math.max(weekAgo, Date.parse(a.ja_confirmed_at ?? "") || weekAgo)).toISOString();
+        const callBoard = (extra: Record<string, unknown>) => fetch(boardBase, {
+          method: "POST",
+          signal: AbortSignal.timeout(BOARD_CALL_MS),
+          headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}`, "Content-Type": "application/json", ...searchCallerHeader("digest"), ...readerProof },
+          body: JSON.stringify({
+            action: "list", q: p.q, category: p.category, companies: p.companies, country: p.country,
+            workMode: p.workMode, location: p.location, includeFacets: false, groupSimilar: false, ...extra,
+          }),
+        }).then((r) => (r.ok ? r.json() : null)).then((j) => windowAnswer(j, since)).catch(() => null);
+
+        const countRes = await callBoard({ countOnly: true, newSince: since }) as { total?: unknown; countCapped?: boolean } | null;
+        const total = countRes?.total;
+        if (typeof total !== "number" || !Number.isFinite(total)) { await giveBack(a); skipped++; continue; }
+        if (total === 0) { skipped++; continue; }
+        const listRes = await callBoard({ limit: CANDIDATES, offset: 0, newSince: since }) as { jobs?: unknown } | null;
+        const all = Array.isArray(listRes?.jobs) ? listRes!.jobs as Array<{ id?: string; source?: string | null; company: string; title: string; location: string; applyUrl: string; postedAt?: string | null }> : null;
+        if (!all || !all.length) { await giveBack(a); skipped++; continue; }
+        const ids = all.map((j) => j.id).filter((x): x is string => !!x);
+        const { data: sentRows, error: sentErr } = ids.length
+          ? await db.from("job_alert_sent").select("posting_id").eq("alert_id", a.ja_id).in("posting_id", ids)
+          : { data: [], error: null };
+        if (sentErr) { await giveBack(a); skipped++; continue; }
+        const before = new Set((sentRows ?? []).map((r: { posting_id: string }) => r.posting_id));
+        const fresh = all.filter((j) => !j.id || !before.has(j.id));
+        if (!fresh.length) { skipped++; continue; }
+        const sawAll = total <= all.length;
+        const newCount = sawAll ? fresh.length : total - (all.length - fresh.length);
+        const lowerBound = !sawAll && countRes?.countCapped === true;
+
+        const lang = alertLanguage(a.ja_locale);
+        const c = DIGEST_COPY[lang];
+        const name = mailSafeText(a.ja_label, 80) || c.tagline;
+        const shown = lowerBound ? `${formatCount(newCount, lang)}+` : String(newCount);
+        const unsubParams = { id: a.ja_id, token: await unsubToken(a.ja_id) };
+        const unsubUrl = unsubscribePageUrl(unsubParams);
+        const board = alertBoardUrl(p);
+        const viewUrl = `${board}${board.includes("?") ? "&" : "?"}utm_source=email&utm_medium=job_alert`;
+        const runDay = new Date();
+        const rows = fresh.slice(0, SHOWN).map((j) => {
+          const d = postedDaysAgo(j, runDay);
+          const posted = d === null ? "" : d === 0 ? c.postedToday : d === 1 ? c.postedYesterday : c.postedDaysAgo(d);
+          const rowUrl = j.id ? `${SITE_URL}/jobs?job=${encodeURIComponent(j.id)}&utm_source=email&utm_medium=job_alert` : j.applyUrl;
+          return `
+        <tr><td style="padding:10px 0;border-bottom:1px solid #eef2f7">
+          <div style="font-size:14px;font-weight:600;color:#0f172a"><a href="${escapeHtml(rowUrl)}" style="color:#0f172a;text-decoration:none">${escapeHtml(j.title)}</a></div>
+          <div style="font-size:12px;color:#64748b">${escapeHtml(j.company)}${j.location ? " · " + escapeHtml(j.location) : ""}${posted ? ` · ${escapeHtml(posted)}` : ""}</div>
+        </td><td style="padding:10px 0;border-bottom:1px solid #eef2f7;text-align:right;vertical-align:middle">
+          <a href="${escapeHtml(rowUrl)}" style="font-size:12px;color:#2563eb;text-decoration:none;font-weight:600">${c.view}&nbsp;→</a>
+        </td></tr>`;
+        }).join("");
+        const html = `<!DOCTYPE html><html lang="${lang}"><body style="margin:0;padding:0;background:#f1f5f9;font-family:Helvetica,Arial,sans-serif">
+  <div style="max-width:560px;margin:0 auto;padding:24px 16px">
+    <div style="text-align:center;padding:0 0 14px">
+      <span style="font-size:17px;font-weight:800;color:#0f172a">Resume <span style="color:#2563eb">Booster</span></span>
+      <div style="font-size:11px;color:#94a3b8;margin-top:2px">${escapeHtml(name)}</div>
+    </div>
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:22px">
+      <p style="font-size:15px;color:#0f172a;margin:0 0 4px">${c.countLine(escapeHtml(shown), newCount, false)}</p>
+      <p style="font-size:13px;color:#64748b;margin:0 0 16px">${c.lead(escapeHtml(name), newCount, false)}</p>
+      <table style="width:100%;border-collapse:collapse">${rows}</table>
+      <div style="text-align:center;margin:20px 0 4px">
+        <a href="${escapeHtml(viewUrl)}" style="display:inline-block;background:#2563eb;color:#fff;font-size:14px;font-weight:700;padding:11px 22px;border-radius:10px;text-decoration:none">${c.seeAll(escapeHtml(shown))}</a>
+      </div>
+      <p style="font-size:12px;color:#94a3b8;text-align:center;margin:10px 0 0">${c.tip((text) => `<a href="${SITE_URL}/resume-checker?utm_source=email&amp;utm_medium=job_alert" style="color:#2563eb;text-decoration:none">${text}</a>`)}</p>
+    </div>
+    <p style="font-size:11px;color:#94a3b8;text-align:center;margin:14px 0 0">
+      ${c.footer((text) => `<a href="${escapeHtml(unsubUrl)}" style="color:#94a3b8">${text}</a>`)}
+    </p>${sellerFooterHtml()}
+  </div>
+</body></html>`;
+        const what = p.category ? (c.category[p.category] ?? null) : null;
+        const { error: sendErr } = await resend.emails.send({
+          from: FROM, to: a.ja_email, reply_to: CUSTOMER_REPLY_TO, subject: c.subjectPlain(shown, newCount, what, name), html,
+          headers: oneClickHeaders(oneClickUrl(Deno.env.get("SUPABASE_URL") ?? "", "job-alerts", unsubParams)),
+        });
+        if (sendErr) { console.error("[JOB-ALERTS] send refused:", String((sendErr as { message?: string }).message ?? "")); await giveBack(a); skipped++; continue; }
+        sent++;
+        const mailed = fresh.map((j) => j.id).filter((x): x is string => !!x).map((posting_id) => ({ alert_id: a.ja_id, posting_id }));
+        if (mailed.length) {
+          const { error: recErr } = await db.from("job_alert_sent").upsert(mailed, { onConflict: "alert_id,posting_id" });
+          if (recErr) console.error("[JOB-ALERTS] sent record failed:", recErr.message);
+        }
+      }
+    }
+    return json({ ok: true, sent, skipped, considered, givenBack, suppressed });
+  }
+
+  return json({ error: "Unknown action" }, 400);
+});

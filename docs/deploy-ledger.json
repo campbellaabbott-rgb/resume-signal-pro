@@ -4,12 +4,14 @@
   "neverApply": [
     "20260928003117",
     "20261103120000",
-    "20261103221000"
+    "20261103221000",
+    "20261208100100"
   ],
   "_neverApplyWhyNote": "Per never-applied stamp, the reason the message's NEVER apply line and section 49's INFO line print beside the file (the upkeep hotfix, 2026-11-07); a stamp with no entry reads 'superseded'. neverApply holds superseded files (applying one would revert a later one) and, since 2026-11-06, any file that reads the vault, which Lovable's agent refuses ('Agent access to secrets is not allowed'). Entries stay plain stamps, matched by startsWith. A file the owner later applies by hand moves to appliedOutsideDrizzle.",
   "neverApplyWhy": {
     "20261103120000": "reads the vault (cron_disarmed_jobs for mail-watch R10); Lovable's agent refused it 2026-11-06 ('Agent access to secrets is not allowed'), so no message carries it; R10 says a disarmed job is not judged; the owner may run it in the SQL editor, then move it to appliedOutsideDrizzle",
-    "20261103221000": "superseded by 20261107100000: the dead-chain kick runs in SQL without the scheduler's key; this file's vault-keyed upkeep job was refused 2026-11-06 and is never scheduled from the repo"
+    "20261103221000": "superseded by 20261107100000: the dead-chain kick runs in SQL without the scheduler's key; this file's vault-keyed upkeep job was refused 2026-11-06 and is never scheduled from the repo",
+    "20261208100100": "reads the vault (email_cron_key, for the job-alerts daily send); Lovable's agent refuses any file that does (2026-11-06), so no message carries it. The owner runs it in the SQL editor once job-alerts is serving, and it then moves to appliedOutsideDrizzle."
   },
   "_retypedReadNote": "Per migration stamp, what reading the diff found when Lovable's stub ran another text than the repo file, comments and whitespace aside (the upkeep hotfix review, 2026-11-07; scripts/deploy-ledger.mjs retypedStubs). Lovable's agent retypes migration SQL and does not pipe the file, so the stub it writes is what ran. Section 49 prints a difference with an entry here as INFO and one without as a FAIL, so a retyped file is read once, by a person, and never found by chance. A stub that only runs SQL staged under a name holds no text and is not compared, and neither is a file applied with no stub (appliedByBehaviour proves a job by its name, not its command).",
   "retypedRead": {

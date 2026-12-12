@@ -109,6 +109,7 @@
       "seeAll": "Voir tous les postes ouverts chez {{employer}}",
       "loading": "Chargement d'autres postes…"
     },
+    "otherFields": "Autres domaines",
     "bakedPostings": {
       "title": "Offres ayant leur propre page"
     }

@@ -1,0 +1,35 @@
+{
+  "jobAlerts": {
+    "heading": "Neue {{label}} per E-Mail erhalten",
+    "lede": "Einmal pro Woche, direkt von den Karriereseiten der Unternehmen. Ohne Konto, mit einem Klick abbestellbar.",
+    "check": "Sehen Sie in Ihr Postfach: Wir haben Ihnen einen Link zum Aktivieren des Alarms geschickt.",
+    "emailLabel": "E-Mail-Adresse",
+    "placeholder": "sie@beispiel.de",
+    "submit": "Neue Jobs per E-Mail",
+    "invalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
+    "error": "Etwas ist schiefgelaufen. Versuchen Sie es in einer Minute erneut.",
+    "tooMany": "Zu viele Anmeldungen aus diesem Netzwerk. Versuchen Sie es später erneut.",
+    "privacyNote": "Wir nutzen Ihre Adresse nur für diese Alarme.",
+    "privacyLink": "Datenschutz",
+    "unsubscribe": "Diesen wöchentlichen Job-Alarm beenden. Andere Alarme an diese Adresse bleiben unverändert.",
+    "labelAll": "Jobs",
+    "labelField": "{{field}}-Jobs",
+    "labelCompany": "Jobs bei {{company}}",
+    "labelSearch": "Jobs für „{{q}}“",
+    "confirm": {
+      "metaTitle": "Job-Alarm bestätigen | Resume Booster",
+      "metaDescription": "Aktivieren Sie den wöchentlichen Job-Alarm, den Sie angefordert haben.",
+      "title": "Job-Alarm aktivieren",
+      "lede": "Drücken Sie den Button, und wir senden Ihnen einmal pro Woche die neuen Stellen. Sie können ihn in jeder dieser E-Mails abbestellen.",
+      "button": "Alarm aktivieren",
+      "doneNamed": "Fertig. Einmal pro Woche senden wir Ihnen die neuen Stellen für {{label}}.",
+      "done": "Fertig. Einmal pro Woche senden wir Ihnen die neuen Stellen.",
+      "seeJobs": "Jobs jetzt ansehen",
+      "scanTip": "Prüfen Sie vor der Bewerbung Ihren Lebenslauf mit dem kostenlosen Scan gegen eine Stelle.",
+      "scanLink": "Lebenslauf scannen",
+      "invalid": "Dieser Link ist ungültig oder wurde bereits verwendet. Melden Sie sich auf einer beliebigen Jobseite neu an.",
+      "error": "Etwas ist schiefgelaufen. Versuchen Sie es in einer Minute erneut.",
+      "missing": "Öffnen Sie den Link aus Ihrer Bestätigungs-E-Mail, um den Alarm zu aktivieren."
+    }
+  }
+}

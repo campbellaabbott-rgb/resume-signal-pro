@@ -164,6 +164,7 @@
     "navAriaLabel": "Navegación del pie de página",
     "jobs": "Bolsa de empleo",
     "explore": "Explorar por campo",
+    "jobsByField": "Empleos por área",
     "resourcesAriaLabel": "Recursos",
     "links": {
       "companies": "Empresas que contratan",
@@ -746,7 +747,8 @@
       "jurisdictionsCa": "16.2 California",
       "jurisdictionsNv": "16.3 Nevada",
       "contactUs": "17. Contáctanos",
-      "mcp": "Uso de Resume Booster desde tu propia IA"
+      "mcp": "Uso de Resume Booster desde tu propia IA",
+      "jobAlerts": "Alertas de empleo por correo"
     },
     "changeConsent": "Cambiar mi elección sobre analítica"
   },
@@ -3851,16 +3853,16 @@
       "product": "Producto",
       "marketing": "Marketing y comunicación",
       "sales": "Ventas y alianzas",
-      "customer": "Éxito y soporte al cliente",
+      "customer": "Atención al cliente y soporte",
       "finance": "Finanzas y contabilidad",
       "legal": "Legal y cumplimiento",
-      "people_hr": "Personas y selección",
+      "people_hr": "RR. HH. y selección",
       "operations": "Operaciones y logística",
       "healthcare": "Salud y clínica",
       "science": "Ciencia e investigación",
       "education": "Educación",
       "hospitality_retail": "Hostelería y retail",
-      "security": "Seguridad y confianza",
+      "security": "Seguridad y ciberseguridad",
       "admin": "Administración",
       "other": "Otros"
     },

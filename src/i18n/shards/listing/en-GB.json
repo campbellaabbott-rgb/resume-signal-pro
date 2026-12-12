@@ -106,6 +106,7 @@
       "seeAll": "See every open role at {{employer}}",
       "loading": "Loading more roles…"
     },
+    "otherFields": "Other fields",
     "bakedPostings": {
       "title": "Openings with a page of their own"
     }

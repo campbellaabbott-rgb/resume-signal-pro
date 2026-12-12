@@ -1,0 +1,35 @@
+{
+  "jobAlerts": {
+    "heading": "Get new {{label}} by email",
+    "lede": "Once a week, straight from companies' own job boards. No account, and one click to stop.",
+    "check": "Check your inbox: we sent a link to turn the alert on.",
+    "emailLabel": "Email address",
+    "placeholder": "you@example.com",
+    "submit": "Email me new jobs",
+    "invalid": "Enter a valid email address.",
+    "error": "Something went wrong. Try again in a minute.",
+    "tooMany": "Too many sign-ups from this network. Try again later.",
+    "privacyNote": "We use your address only for these alerts.",
+    "privacyLink": "Privacy",
+    "unsubscribe": "Stop this weekly job alert. Any other alerts to this address are not affected.",
+    "labelAll": "jobs",
+    "labelField": "{{field}} jobs",
+    "labelCompany": "jobs at {{company}}",
+    "labelSearch": "“{{q}}” jobs",
+    "confirm": {
+      "metaTitle": "Confirm your job alert | Resume Booster",
+      "metaDescription": "Turn on the weekly job alert you asked for.",
+      "title": "Turn on your job alert",
+      "lede": "Press the button and we'll email you the new openings once a week. You can stop it from any of those emails.",
+      "button": "Turn on my alert",
+      "doneNamed": "You're set. Once a week we'll email you the new openings for {{label}}.",
+      "done": "You're set. Once a week we'll email you the new openings.",
+      "seeJobs": "See the jobs now",
+      "scanTip": "Before you apply, check your resume against a posting with the free scan.",
+      "scanLink": "Scan my resume",
+      "invalid": "This link is not valid or was already used. Sign up again from any jobs page.",
+      "error": "Something went wrong. Try again in a minute.",
+      "missing": "Open the link from your confirmation email to turn on your alert."
+    }
+  }
+}

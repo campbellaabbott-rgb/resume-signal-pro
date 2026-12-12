@@ -36,7 +36,7 @@ const CACHED = [
   "fetch-job-posting", "generate-apply-package", "generate-ats-defense", "generate-career-path",
   "generate-career-snapshot", "generate-cover-letter", "generate-freelance-boost", "generate-graduate-gameplan",
   "generate-interview-coach", "generate-keyword-fix", "generate-premium-package", "generate-tailored-resume",
-  "get-account-data", "get-analytics", "get-error-telemetry", "health-check", "job-fit", "parse-docx", "parse-pdf",
+  "get-account-data", "get-analytics", "get-error-telemetry", "health-check", "job-alerts", "job-fit", "parse-docx", "parse-pdf",
   "parse-resume-structured", "parse-spreadsheet", "recover-purchase", "save-lead", "scan-credits",
   "send-agent-digest", "send-market-pulse", "send-scan-report", "send-search-digest", "shortlist-evaluate",
   "test-ai-fallback", "track-ab-event", "verify-product-purchase", "verify-scan-pack-purchase", "withdraw-subscription",
