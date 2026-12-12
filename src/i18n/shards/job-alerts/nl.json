@@ -51,6 +51,9 @@
       "another": "Nog een functie toevoegen",
       "seeNow": "Bekijk nu passende vacatures",
       "how": "Zo werkt het: één e-mail om te bevestigen. Daarna komt er alleen een e-mail op dagen met nieuwe treffers, nooit een lege."
+    },
+    "posting": {
+      "goneLink": "Ontvang gratis e-mailalerts voor functies zoals deze"
     }
   }
 }

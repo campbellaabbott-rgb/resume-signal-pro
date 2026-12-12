@@ -51,6 +51,9 @@
       "another": "Weitere Stelle hinzufügen",
       "seeNow": "Passende Stellen jetzt ansehen",
       "how": "So funktioniert es: eine E-Mail zur Bestätigung, danach eine E-Mail nur an Tagen mit neuen Treffern, nie eine leere."
+    },
+    "posting": {
+      "goneLink": "Kostenlose E-Mail-Alarme für Stellen wie diese"
     }
   }
 }

@@ -32,9 +32,10 @@ type State = "idle" | "sending" | "sent" | "invalid" | "error";
  * board's own pages (/jobs, a field page, a company page) or the free scan
  * report, under the openings that matched the résumé just scanned; or the
  * job alerts page itself (/job-alerts, 2026-12-12), where a reader names the
- * role they want without searching first.
+ * role they want without searching first; or a posting's own page, set to
+ * that posting's role and place (PostingAlert, 2026-12-12).
  */
-export type JobAlertSurface = "board" | "scan" | "page";
+export type JobAlertSurface = "board" | "scan" | "page" | "posting";
 
 /**
  * THE ALERT FUNNEL IS COUNTED, or a box nobody fills in looks the same as one
@@ -52,13 +53,13 @@ export function trackJobAlert(step: JobAlertStep, surface?: JobAlertSurface): vo
 
 export const ALERT_EMAIL = /^[^@\s<>,;"']+@[^@\s<>,;"']+\.[^@\s<>,;"'.]{2,}$/;
 
-export function JobAlertSignup({ params, label, page, className, surface = "board" }: { params: JobAlertParams; label: string; page: string; className?: string; surface?: JobAlertSurface }) {
+export function JobAlertSignup({ params, label, page, className, surface = "board", countShown = true }: { params: JobAlertParams; label: string; page: string; className?: string; surface?: JobAlertSurface; countShown?: boolean }) {
   const { t, i18n } = useTranslation();
   const inputId = useId();
   const [email, setEmail] = useState("");
   const [state, setState] = useState<State>("idle");
   const [message, setMessage] = useState<string | null>(null);
-  useEffect(() => { trackJobAlert("shown", surface); }, [surface]);
+  useEffect(() => { if (countShown) trackJobAlert("shown", surface); }, [surface, countShown]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

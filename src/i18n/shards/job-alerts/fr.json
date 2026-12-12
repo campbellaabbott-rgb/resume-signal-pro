@@ -51,6 +51,9 @@
       "another": "Ajouter un autre poste",
       "seeNow": "Voir les offres maintenant",
       "how": "Comment ça marche : un e-mail de confirmation, puis un e-mail seulement les jours où il y a du nouveau, jamais un e-mail vide."
+    },
+    "posting": {
+      "goneLink": "Recevez des alertes gratuites par e-mail pour des postes comme celui-ci"
     }
   }
 }

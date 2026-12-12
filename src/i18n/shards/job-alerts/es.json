@@ -51,6 +51,9 @@
       "another": "Añadir otro puesto",
       "seeNow": "Ver ofertas ahora",
       "how": "Cómo funciona: enviamos un correo para confirmar. Después, solo llega un correo los días con nuevas ofertas, nunca uno vacío."
+    },
+    "posting": {
+      "goneLink": "Recibe alertas gratis por correo de puestos como este"
     }
   }
 }

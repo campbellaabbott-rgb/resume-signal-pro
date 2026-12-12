@@ -51,6 +51,9 @@
       "another": "Add another role",
       "seeNow": "See matching jobs now",
       "how": "How it works: we send one email to confirm. After that, an email arrives only on days with new matches, never one with nothing in it."
+    },
+    "posting": {
+      "goneLink": "Get free email alerts for roles like this"
     }
   }
 }
