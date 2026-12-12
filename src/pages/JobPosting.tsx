@@ -83,6 +83,8 @@ import { ROUTE_PENDING_ATTRIBUTE, prerenderedPageShowing } from "@/lib/keep-prer
 // USE THIS JOB IN YOUR OWN AI (2026-12-08): the board pane's hand-off, loaded
 // after first paint (it reads the connector's tool table).
 const PostingAgentHandoff = lazy(() => import("@/components/jobs/listing/PostingAgentHandoff"));
+// Lazy for the same reason: it copies through agent-handoff, which the first paint does not need.
+const PostingShare = lazy(() => import("@/components/jobs/listing/PostingShare"));
 
 const MoreRolesAtEmployer = lazy(() =>
   import("@/components/jobs/listing/MoreRolesAtEmployer").then((m) => ({ default: m.MoreRolesAtEmployer })),
@@ -562,6 +564,9 @@ export default function JobPosting() {
                           job={{ id: shown.id, applyUrl: cleanApplyUrl(shown.applyUrl), title: shown.title, company: listingEmployer(shown) }}
                           source={postingSource(shown)}
                         />
+                        <div className="mt-3">
+                          <PostingShare id={shown.id} title={seoTitle} />
+                        </div>
                       </Suspense>
                     ),
                   }}
