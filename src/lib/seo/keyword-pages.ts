@@ -13,6 +13,7 @@
  * ("… — ATS Guide" when the long form does not fit).
  */
 import { displayKeyword, displayTitle, inSentence } from "./display-case";
+import { capitalizeFirst } from "../../data/es-industries";
 
 const DESCRIPTION_MAX = 160;
 const TITLE_MAX = 68;
@@ -89,6 +90,25 @@ export function industryKeywordsHead(slug: string, keywords: string[]): KeywordP
       6,
     ),
   };
+}
+
+/**
+ * /es/industrias/<slug>: `name` is the Spanish display name (ES_INDUSTRIES),
+ * `esKeywords` the Spanish terms esIndustryTerms returns. The bake and the
+ * React page both print this head (SEO audit 2026-11-28, upgrade 14): React
+ * kept the long title past TITLE_MAX and its own longer description, so the
+ * page Google renders said something other than the file it fetched.
+ */
+export function esIndustryKeywordsHead(slug: string, name: string, esKeywords: readonly string[]): KeywordPageHead {
+  const long = `Palabras Clave para Currículum de ${name} — Qué Buscan los ATS`;
+  const items = descriptionKeywords(esKeywords, slug).slice(0, 5).map((k, i) => (i === 0 ? capitalizeFirst(k) : k));
+  const tail = `las palabras clave, títulos y certificaciones que nuestro escáner busca en ${name.toLowerCase()}. Escaneo gratis.`;
+  let description = `${tail[0].toUpperCase()}${tail.slice(1)}`;
+  for (let n = Math.min(items.length, 6); n >= 1; n--) {
+    const d = `${items.slice(0, n).join(", ")} y más: ${tail}`;
+    if (d.length <= DESCRIPTION_MAX) { description = d; break; }
+  }
+  return { name, title: long.length > TITLE_MAX ? `Palabras Clave para CV de ${name} — Guía ATS` : long, description };
 }
 
 /** /roles/<slug>: `roleTitle` is the role's display title (ROLE_PAGES), `keywords` its field's primary table. */

@@ -70,9 +70,12 @@ describe("a Spanish industry description", () => {
       expect(new Set(ks).size, slug).toBe(ks.length);
     }
     const bake = readFileSync(resolve(__dirname, "../../scripts/prerender-seo.mjs"), "utf8");
-    expect(bake).toMatch(/description: listDesc\(D\.descriptionKeywords\(esKeywords, slug\)\.slice\(0, 5\)/);
+    // Both print one head since 2026-12-06 (esIndustryKeywordsHead), which draws its five from descriptionKeywords.
+    expect(bake).toMatch(/description: D\.esIndustryKeywordsHead\(slug, name, esKeywords\)\.description/);
     const page = readFileSync(resolve(__dirname, "../../src/pages/IndustryKeywordsEs.tsx"), "utf8");
-    expect(page).toMatch(/capitalizeFirst\(descriptionKeywords\(esKeywords, slug\)\.slice\(0, 5\)\.join\(", "\)\)/);
+    expect(page).toMatch(/esIndustryKeywordsHead\(slug, name, esKeywords\)/);
+    const lib = readFileSync(resolve(__dirname, "../../src/lib/seo/keyword-pages.ts"), "utf8");
+    expect(lib).toMatch(/descriptionKeywords\(esKeywords, slug\)\.slice\(0, 5\)/);
   });
 });
 
