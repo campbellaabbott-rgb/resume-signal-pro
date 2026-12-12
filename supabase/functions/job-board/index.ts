@@ -81,6 +81,10 @@ import { extractSalary, parseSalaryStructured } from "../_shared/salary-extract.
 import { boardKey, classifyDormancy, DB_FAIL_ALARM_VISITS, dbFailingBoards, dropBareSharedKeys, foldDbFailures, foldDeferrals, keySource, keyToken, rearmIncompletePrunes, selectRetries, updateBoardFailures, type BoardFailureState } from "./dormancy.ts";
 import { STALE_LANE_MIN_AGE_H, STALE_PER_SLICE, bumpStaleTries, classifyStale, countByClass, keysOf, readStaleTries, selectStaleLane, staleExclusion, unresolvedTokens, writeStaleTries, type StaleClass, type StaleRow, type StaleVerdict } from "./stale-lane.ts";
 import { tokenMapFromRecord, tokenMapToRecord } from "./token-map.ts";
+import { firstPostedPatch, ukgFirstPosted } from "./reposted.ts";
+import { cxsAnswer, s22Verdict } from "./workday-s22.ts";
+import { PARTITION_BOARDS, type Applied, type PartitionRecord } from "./workday-partition.ts";
+import { lapClosedShare, partitionVisit, PARTITION_ROTATION_MS, readParts } from "./workday-walk.ts";
 import { decideRekick } from "./chain-watchdog.ts";
 import { awaitHostSlot, hostDelayOf, ICIMS_DEFAULT_DELAY_MS, metaGateStore, pacingOf, type GateDeps } from "../_shared/host-gate.ts";
 import { bootstrapSeed, clearRepointedFailures, readersChanged, repointedTokens } from "./bootstrap-seed.ts";
@@ -121,8 +125,7 @@ import { foldApostrophes, foldTypedText, sameButApostrophes } from "./typed-text
 import { carriedCountsAt } from "./facet-carry.ts";
 import { addFederal, ageBands, agedStatus, federalFeedTotal, foldAged, foldFederal, usajobsStatus, type AgedVisit } from "./aged-in-feed.ts";
 
-// .88 (abuse-guards.ts): what one anonymous call may cost. verify fans out to
-// vendors, report and click each write a row; a person never needs more.
+// Rationale: docs/job-board-index-notes.md#t105-71
 const VERIFY_MAX_IDS = 5;
 /** semantic-search is a diagnostic no page calls: ten rows unless the caller is ours. */
 const SEMANTIC_PROBE_ROWS = 10;
@@ -149,7 +152,7 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002-build-version
-const BUILD_VERSION = "2026-09-09.104"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.105"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003-stored-names-do-not-heal-themselves-the-refr
 
 // Rationale: docs/job-board-index-notes.md#n483-const-name_sync_version
@@ -763,13 +766,10 @@ async function enrolDynamicLight(client: SupabaseClient, board: Pick<JobSource, 
 
 // Rationale: docs/job-board-index-notes.md#n021-startoffset-is-honoured-only-by-the-paginatin
 
-// startOffset is honoured only by the paginating vendors; every other branch
-// fetches a whole feed and ignores it.
+// Rationale: docs/job-board-index-notes.md#t105-72
 const listUrl = (s: JobSource, startOffset = 0, details = !isLight(s)) =>
   s.source === "greenhouse"
-    // content=true costs a bigger payload but delivers every description in
-    // ONE call — fit-ranking coverage for GH boards, plus real departments.
-    // pay_transparency=true adds the board's own stated pay ranges, light or not (S9-010, n1602).
+    // Rationale: docs/job-board-index-notes.md#t105-73
     ? (({ host, token }) => `https://${host}/v1/boards/${token}/jobs?${isLight(s) ? "" : "content=true&"}pay_transparency=true`)(greenhouseApi(s.token))
     : s.source === "lever"
       ? (({ host, token }) => `https://${host}/v0/postings/${token}?mode=json`)(leverApi(s.token))
@@ -1010,8 +1010,7 @@ function boundBody(src: Response | Request, limit = MAX_RESPONSE_BYTES): Respons
   }
   const status = (src as Response).status || 200;
   const body = src.body;
-  // 204/205/304 may not carry a body at all; constructing one with a stream
-  // throws. Nothing to bound either way.
+  // Rationale: docs/job-board-index-notes.md#t105-74
   if (!body || status === 204 || status === 205 || status === 304) return src as Response;
   let seen = 0;
   const bounded = body.pipeThrough(
@@ -1073,8 +1072,7 @@ async function fetchWithTimeout(url: string, init?: RequestInit, limit = MAX_RES
   if (busy(res)) {
     const ra = Number(res.headers.get("retry-after"));
     const waitMs = Number.isFinite(ra) && ra > 0 ? Math.min(ra * 1000, 4000) : 1500;
-    // The 429's own body is never read. Release it rather than leave the
-    // connection hanging while we sleep out the Retry-After.
+    // Rationale: docs/job-board-index-notes.md#t105-75
     discardBody(res);
     await new Promise((r) => setTimeout(r, waitMs));
     const again = await once();
@@ -1150,8 +1148,7 @@ async function fetchRippling(s: JobSource, startOffset = 0): Promise<{ items: un
   return {
     items,
     raw: html,
-    // A board inside the cap read from the top, all the way down, is read
-    // whole, so absence IS provable and the prune must stay on for it.
+    // Rationale: docs/job-board-index-notes.md#t105-76
     windowed: totalPages > RIPPLING_PAGE_CAP || startPage > 0 || broke,
     feedTotal,
     nextOffset: broke ? brokeResume : reachedEnd ? 0 : lastPage * RIPPLING_PER_PAGE,
@@ -1227,8 +1224,7 @@ async function fetchUkg(s: JobSource, startOffset = 0): Promise<{ items: unknown
 // Rationale: docs/job-board-index-notes.md#n027-adp-page
 const ADP_PAGE = 20;
 const ADP_PAGE_CAP = 15; // 15 × 20 = 300 postings/board/pass
-// Four concurrent page fetches per board, matching the census tooling's
-// politeness ceiling — same chunking rationale as oracle and icims.
+// Rationale: docs/job-board-index-notes.md#t105-77
 const ADP_CHUNK = 4;
 async function fetchAdp(s: JobSource, startOffset = 0): Promise<{ items: unknown[]; raw: unknown; windowed: boolean; feedTotal: number; nextOffset: number; feedEnded: boolean; endOffset: number }> {
   const { cid, ccId } = adpBoardParams(s.token);
@@ -1257,8 +1253,7 @@ async function fetchAdp(s: JobSource, startOffset = 0): Promise<{ items: unknown
         const res = responses[i];
         read = i + 1;
         if (res === null) break outer; // mid-walk HTTP failure — keep what we have
-        // undefined = body unreadable, distinct from a mid-walk HTTP miss; `over`
-        // = the byte bound aborted it, which ends the walk, never fails the board.
+        // Rationale: docs/job-board-index-notes.md#t105-78
         const { body, over, late } = await readChunkPage(res);
         if (late && all.length === 0) throw late;
         if (over) { if (all.length === 0) throw new Error(`${OVERSIZE_MARKER} over ${MAX_RESPONSE_BYTES} on page ${pages[i]}`); break outer; }
@@ -1318,7 +1313,12 @@ type LapState = {
   w?: string;
   // Rationale: docs/job-board-index-notes.md#n1151-w0-string
   w0?: string;
+  /** At the last proof: rows found absent, rows held (n1835). */
+  c?: number;
+  h?: number;
 };
+/** A refresh slice's partition records (deep_cursor.__wdpart) and the boards it visited (n1831). */
+type WdParts = { recs: Map<string, PartitionRecord>; touched: Set<string> };
 
 // Rationale: docs/job-board-index-notes.md#n1152-const-lap_coverage_min
 const LAP_COVERAGE_MIN = 0.9;
@@ -1331,8 +1331,7 @@ const FIT_BATCH_MAX = 20;
 const FIT_DESC_CHARS = 20_000;
 
 const WORKDAY_PAGE_CAP = 25; // 25 × 20 = up to 500 postings/board/pass
-// Oracle CE REST accepts a larger page than Workday; 20 × 100 = up to 2000
-// postings/board/pass, which exhausts every tenant in the first tranche.
+// Rationale: docs/job-board-index-notes.md#t105-79
 const ORACLE_PAGE_SIZE = 100;
 const ORACLE_PAGE_CAP = 20;
 // Rationale: docs/job-board-index-notes.md#n508-const-oracle_site_rank-readonlymap-strin
@@ -1341,7 +1340,7 @@ const ORACLE_SITE_RANK: ReadonlyMap<string, number> = rankOracleSites(JOB_SOURCE
 let oracleReqKeyMissingUntil = 0;
 const ORACLE_REQ_KEY_BACKOFF_MS = 10 * 60_000;
 // Rationale: docs/job-board-index-notes.md#n029-fetchworkday
-async function fetchWorkday(s: JobSource, startOffset = 0): Promise<{ jobPostings: unknown[]; raw: unknown; windowed: boolean; feedTotal: number; nextOffset: number; feedEnded: boolean; endOffset: number }> {
+async function fetchWorkday(s: JobSource, startOffset = 0, applied: Applied = {}, stopAt = Infinity): Promise<{ jobPostings: unknown[]; raw: unknown; windowed: boolean; feedTotal: number; nextOffset: number; feedEnded: boolean; endOffset: number }> {
   const [tenant, dc, site] = s.token.split("~");
   if (!tenant || !dc || !site) throw new Error("bad workday token");
   const url = `https://${tenant}.${dc}.myworkdayjobs.com/wday/cxs/${tenant}/${site}/jobs`;
@@ -1353,14 +1352,15 @@ async function fetchWorkday(s: JobSource, startOffset = 0): Promise<{ jobPosting
   const WORKDAY_CHUNK = 4;
   outer: for (let start = 0; start < workdayPageCap; start += WORKDAY_CHUNK) {
     const pages: number[] = [];
-    for (let p = start; p < Math.min(start + WORKDAY_CHUNK, workdayPageCap); p++) pages.push(p);
+    for (let p = start; p < Math.min(start + WORKDAY_CHUNK, workdayPageCap); p++) if (startOffset + p * 20 < stopAt) pages.push(p);
+    if (!pages.length) break;
     // Fetch concurrently, read one at a time — see MAX_RESPONSE_BYTES.
     const responses = await Promise.all(pages.map(async (page) => {
       try {
         const res = await fetchWithTimeout(url, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({ limit: 20, offset: startOffset + page * 20, searchText: "", appliedFacets: {} }),
+          body: JSON.stringify({ limit: 20, offset: startOffset + page * 20, searchText: "", appliedFacets: applied }),
         });
         if (!res.ok) { discardBody(res); if (page === 0) throw new Error(`HTTP ${res.status}`); return null; }
         return res;
@@ -1393,12 +1393,33 @@ async function fetchWorkday(s: JobSource, startOffset = 0): Promise<{ jobPosting
   const empty = emptyFirstPage(startOffset, all.length, feedTotal);
   if (empty === "refused") throw new Error(`empty page but total=${feedTotal}`);
   if (empty) exhausted = empty === "ended";
+  if (startOffset + all.length >= stopAt) exhausted = true;
   // Rationale: docs/job-board-index-notes.md#n030-advanced
   const advanced = startOffset + all.length;
   const nextOffset = exhausted || empty === "restart" || (feedTotal > 0 && advanced >= feedTotal) ? 0 : advanced;
   // Rationale: docs/job-board-index-notes.md#n031-return-jobpostings-all-raw-jobpostings-a
   // Rationale: docs/job-board-index-notes.md#n413-workday-total-past-offset-zero
   return { jobPostings: all, raw: { jobPostings: all }, windowed: workdayWindowed(startOffset, feedTotal, all.length, exhausted), feedTotal, nextOffset, feedEnded: exhausted, endOffset: advanced };
+}
+
+/** One visit of a partitioned board (n1831); null = today's walk. */
+async function workdayPartVisit(s: JobSource, startOffset: number, wd: WdParts) {
+  const key = `workday:${s.token}`, [tenant, dc, site] = s.token.split("~");
+  const url = `https://${tenant}.${dc}.myworkdayjobs.com/wday/cxs/${tenant}/${site}/jobs`;
+  if (startOffset === 0 && wd.recs.delete(key)) wd.touched.add(key);
+  const v = await partitionVisit(wd.recs.get(key) ?? null, startOffset, Math.floor(Date.now() / PARTITION_ROTATION_MS), {
+    page: async (a) => {
+      const res = await fetchWithTimeout(url, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify({ limit: 20, offset: 0, searchText: "", appliedFacets: a }) });
+      if (!res.ok) { discardBody(res); throw new Error(`HTTP ${res.status}`); }
+      const pg = await readChunkPage(res);
+      if (pg.late) throw pg.late;
+      if (pg.over || pg.body === undefined) throw new Error("workday payload unreadable");
+      return pg.body as never;
+    },
+    walk: (a, o, stop) => fetchWorkday(s, o, a, stop),
+  });
+  if (v) { wd.touched.add(key); if (v.rec) wd.recs.set(key, v.rec); else wd.recs.delete(key); }
+  return v;
 }
 
 // Rationale: docs/job-board-index-notes.md#n032-fetchoracle
@@ -1513,8 +1534,7 @@ async function fetchIcims(s: JobSource, startOffset: number, pageSize: number): 
         // A short page inside a chunk ends the walk — later chunk members
         // past the end return empty and must not be treated as data.
         if (batch.length < pageSize) { exhausted = true; break outer; }
-        // Memory ceiling, not end-of-feed: `exhausted` stays false so
-        // nextOffset resumes here rather than wrapping to the top.
+        // Rationale: docs/job-board-index-notes.md#t105-80
         if (all.length >= MAX_POSTINGS_PER_VISIT) break outer;
       }
     } finally { discardRest(responses, read); }
@@ -1558,15 +1578,14 @@ async function fetchUsajobs(s: JobSource, startOffset: number, key: string, ua: 
   const PAGE = 100, MAX_PAGES = Math.max(1, s.pages ?? 40);
   const startPage = Math.floor(startOffset / PAGE) + 1;
   const base = (startPage - 1) * PAGE;
-  // Past the deepest page the API serves nothing is asked: the walk restarts
-  // the lap below without claiming the feed's end (n420).
+  // Rationale: docs/job-board-index-notes.md#t105-81
   const pastCap = base >= USAJOBS_RESULT_CAP;
   const lastPage = pastCap ? startPage - 1 : Math.min(startPage + MAX_PAGES - 1, USAJOBS_RESULT_CAP / PAGE);
   const all: unknown[] = [];
   let feedTotal = 0, exhausted = false;
   for (let page = startPage; page <= lastPage; page++) {
     const first = page === startPage;
-    const url = `https://data.usajobs.gov/api/search?ResultsPerPage=${PAGE}&Page=${page}`;
+    const url = `https://data.usajobs.gov/api/search?ResultsPerPage=${PAGE}&Page=${page}&DatePosted=30&SortField=opendate&SortDirection=desc`;
     let res: Response;
     try {
       res = await fetchWithTimeout(url, {
@@ -1695,7 +1714,8 @@ async function fetchBoard(
   onFail?: (reason: string) => void,
   // Rationale: docs/job-board-index-notes.md#n522-startoffset
   startOffset = 0,
-): Promise<{ jobs: JobPosting[]; raw: unknown; windowed?: boolean; feedTotal?: number; nextOffset?: number; feedEnded?: boolean; endOffset?: number; capFloor?: string } | null> {
+  wd?: WdParts,
+): Promise<{ jobs: JobPosting[]; raw: unknown; windowed?: boolean; feedTotal?: number; nextOffset?: number; feedEnded?: boolean; endOffset?: number; capFloor?: string; part?: { proven: boolean; why: string } } | null> {
   try {
     if (s.source === "oracle") {
       const { items, ...r } = await fetchOracle(s, startOffset);
@@ -1729,8 +1749,7 @@ async function fetchBoard(
       return { jobs: normalizePinpoint(data as never, s.name, s.token), raw: body };
     }
     if (s.source === "jazzhr") {
-      // HTML career page, one unpaginated list. The adapter owns the parse,
-      // the row cap and the notfound-at-200 guard (vendors/jazzhr.ts).
+      // Rationale: docs/job-board-index-notes.md#t105-82
       const { jobs, raw, windowed, feedTotal } = await fetchJazzhr(s, fetchWithTimeout);
       return { jobs, raw, windowed, feedTotal };
     }
@@ -1747,6 +1766,8 @@ async function fetchBoard(
       return { jobs: normalizeAdp(items as never, s.name, s.token), ...r };
     }
     if (s.source === "workday") {
+      const pv = wd && PARTITION_BOARDS.has(s.token) ? await workdayPartVisit(s, startOffset, wd) : null;
+      if (pv) return { jobs: normalizeWorkday(pv.jobPostings as never, s.name, s.token), raw: { jobPostings: pv.jobPostings }, windowed: true, feedTotal: pv.feedTotal, nextOffset: pv.nextOffset, feedEnded: pv.feedEnded, endOffset: pv.endOffset, part: { proven: pv.proven, why: pv.why } };
       const { jobPostings, raw, windowed, feedTotal, nextOffset, feedEnded, endOffset } = await fetchWorkday(s, startOffset);
       return { jobs: normalizeWorkday(jobPostings as never, s.name, s.token), raw, windowed, feedTotal, nextOffset, feedEnded, endOffset };
     }
@@ -2041,8 +2062,7 @@ function resolveCaller(req: Request, body: Record<string, unknown>): string | nu
   if (SEARCH_CALLERS.has(declared)) return declared;
   const auth = req.headers.get("authorization") ?? "";
   const svc = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-  // A LABEL, not an authorisation decision — the platform already
-  // authenticated whatever this token is before the request reached us.
+  // Rationale: docs/job-board-index-notes.md#t105-83
   if (svc && (auth === `Bearer ${svc}` || req.headers.get("apikey") === svc)) return "maintenance";
   // Our verify and diagnostic probes send x-rb-budget: probe; their searches are not visitors' (push-all plan).
   if ((req.headers.get(BOARD_BUDGET_HEADER) ?? "").trim().toLowerCase() === "probe") return "maintenance";
@@ -2265,8 +2285,7 @@ async function closeVanishedChunk(
       const { error: rawClErr } = await client.from("job_board_closures").insert(closureRows);
       const clErr = await settleInsertError(client, "job_board_closures", rawClErr, () => closureRows, CLOSURE_OPTIONAL_COLS, s.token);
       if (clErr) {
-        // Keep exactly the rows whose closures did not land; an aged row
-        // above may go only if its exit landed (kept above otherwise).
+        // Rationale: docs/job-board-index-notes.md#t105-84
         for (const r of rows) keep.add(String(r.id));
         console.warn(`[JOB-BOARD] closure insert failed for ${s.token} (${rows.length} kept, retried next visit):`, clErr.message?.slice(0, 150));
       }
@@ -3016,12 +3035,14 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           t0: Number.isFinite(o.t0) ? Number(o.t0) : 0,
           ...(typeof o.w === "string" ? { w: o.w } : {}),
           ...(typeof o.w0 === "string" ? { w0: o.w0 } : {}),
+          ...(Number.isFinite(o.c) && Number.isFinite(o.h) ? { c: Number(o.c), h: Number(o.h) } : {}),
         };
       }
     }
     return out;
   })();
   let deepCursorsDirty = false;
+  const wdParts: WdParts = { recs: readParts(deepCursorRow.__wdpart), touched: new Set() };
 
   // Rationale: docs/job-board-index-notes.md#n067-deepboards
   let deepBoards: JobSource[] = [];
@@ -3215,8 +3236,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
     if ((pc?.v as { startedAt?: string } | null)?.startedAt === passEndAt) return;
     await client.from("job_board_meta").upsert({ k: "pass_chain", v: { startedAt: passEndAt, hop0At: new Date().toISOString() }, updated_at: new Date().toISOString() }, { onConflict: "k" });
   })().catch(() => {});
-  // The demand board this admitted slice took starts its cooldown and counts
-  // against the hour, in the row only the refresh writes.
+  // Rationale: docs/job-board-index-notes.md#t105-85
   if (demandTaken.length) await stampDemandServed(client, demandTaken, Date.now()).catch(() => {});
 
   const queue = [...slice];
@@ -3227,8 +3247,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
   const tallied = (s: JobSource) => baseSlice.includes(s);
   // This slice's federal rows read, and those that carry who may apply (n1609).
   let fedRead: ReturnType<typeof addFederal> | null = null;
-  // Boards whose feed read but whose rows OUR database would not read or
-  // store (S11-023): neither a vendor failure nor a stored visit.
+  // Rationale: docs/job-board-index-notes.md#t105-86
   const dbFailedKeys: string[] = [];
   const failed: string[] = [];
   let sliceTotal = 0;
@@ -3274,8 +3293,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
       for (;;) {
         const s = queue.shift();
         if (!s) return;
-        // Dormant, not due for recheck: skip the dead fetch (no postings to gain,
-        // ~20s of FETCH_TIMEOUT to lose). Not counted as attempted below.
+        // Rationale: docs/job-board-index-notes.md#t105-87
         if (skipTokens.has(boardKeyOf(s))) { baseConsumed.add(boardKeyOf(s)); continue; }
         // Checked before STARTING a board: landed postings, board count, wall and heap defer it; a full reservation waits.
         const gate = canStart(true);
@@ -3306,7 +3324,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         baseConsumed.add(boardKeyOf(s));
         inFlightReserve += reserve;
         let r: Awaited<ReturnType<typeof fetchBoard>>;
-        try { r = await fetchBoard(s, (m) => { failReason = m; }, deepCursors.get(s.token) ?? 0); }
+        try { r = await fetchBoard(s, (m) => { failReason = m; }, deepCursors.get(s.token) ?? 0, wdParts); }
         finally { inFlightReserve -= reserve; }
         // Rationale: docs/job-board-index-notes.md#n081-light-reread-in-the-same-visit
         let lightOversize = false;
@@ -3407,8 +3425,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         let lapEpoch = 0;
         let lapProven = false;
         let lapSeen = 0;
-        // See LapState: token-keyed would let a same-token board on ANOTHER
-        // vendor read and delete this board's lap.
+        // Rationale: docs/job-board-index-notes.md#t105-88
         const lapKey = `${s.source}:${s.token}`;
         // Rationale: docs/job-board-index-notes.md#n084-lapopens
         const lapOpens = cursorBefore === 0 && typeof r.nextOffset === "number" && r.nextOffset > 0;
@@ -3445,7 +3462,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             const totalNow = lapTotal(r.feedTotal, cursorBefore, rec.t0);
             const totalRef = Math.max(totalNow, 0);
             const tailSlack = Math.min(LAP_TAIL_SLACK, Math.floor((1 - LAP_COVERAGE_MIN) * totalRef));
-            if (r.nextOffset === 0 && cursorBefore > 0 && rec.f === 0 &&
+            if (r.part) lapProven = r.part.proven && r.nextOffset === 0 && cursorBefore > 0 && rec.f === 0;
+            else if (r.nextOffset === 0 && cursorBefore > 0 && rec.f === 0 &&
                 (typeof r.capFloor === "string" ? capLapCovers(lapSeen, r.capFloor, freshCutoffMs)
                   : r.feedEnded === true && !emptyInsideLapTotal(cursorBefore, r.endOffset, rec.t0) && lapSeen >= totalRef - tailSlack) &&
                 totalRef > 0 && totalNow >= LAP_COVERAGE_MIN * rec.t0) {
@@ -3609,8 +3627,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           if (isDatedBefore(posted, freshCutoffMs)) { agedOutIds.add(j.id); continue; }
           // XR-1: an announcement past the close date its agency states is not stored.
           if (statedClosed(j, Date.now())) continue;
-          // Experience band from the best text we have this pass (title + the
-          // fetched description where the vendor provides one). null → "unspecified".
+          // Rationale: docs/job-board-index-notes.md#t105-89
           const exp = detectExperience(j.title ?? "", lightDescs ? null : (descs.get(j.id) ?? null), j.level);
           const rowCountry = j.country ?? detectCountry(j.location);
           if (j.employmentTypeText) scheduleWordsById.set(j.id, j.employmentTypeText);
@@ -3650,8 +3667,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             })(),
             experience_band: exp.band ?? "unspecified",
             min_years: exp.minYears,
-            // Light boards omit the column so previously stored descriptions
-            // survive the upsert instead of being nulled.
+            // Rationale: docs/job-board-index-notes.md#t105-90
             ...(lightDescs ? {} : { description: clean(descs.get(j.id) ?? null) }),
             ...(j.closesAt ? { closes_at: j.closesAt } : {}),
             ...(j.whoMayApply ? { who_may_apply: j.whoMayApply } : {}),
@@ -3677,8 +3693,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         };
         const existingRows: Array<ExistingRow> = [];
         let missingColUnknown = false; // pre-migration: column absent → legacy single-pass behavior
-        // pre-migration: region_code absent → never patch it, or every visited
-        // row of every board queues a no-op correction forever (below).
+        // Rationale: docs/job-board-index-notes.md#t105-91
         let regionColUnknown = false;
         // Rationale: docs/job-board-index-notes.md#n093-lapcolunknown
         let lapColUnknown = false;
@@ -4015,8 +4030,6 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         // Rationale: docs/job-board-index-notes.md#n108-vendor-field-first-read
         const VENDOR_FIELD_FIRST_READ = new Set(["personio:salary"]);
         const OUR_READING_CHANGED = new Set([
-          // Remove after 2026-11-30 (n1426).
-          "lever:employment_type", "bamboohr:employment_type", "recruitee:employment_type", "breezy:employment_type", "personio:employment_type", "breezy:salary", "lever:salary",
           // Remove after 2026-12-31 (n1602): a greenhouse board's own stated pay replaces our mined reading on its first lap.
           "greenhouse:salary"]);
         const FIELD_CHANGES_PER_VISIT = 500;
@@ -4035,11 +4048,9 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           const prev = existingById.get(id);
           if (!prev) continue; // brand new — handled by newRows below
           const patch: Record<string, unknown> = {};
-          // Where this posting's notes begin, so the cap can cut on a whole
-          // posting rather than between two of its fields.
+          // Rationale: docs/job-board-index-notes.md#t105-92
           const logMark = changeLog.length;
-          // A NUL byte is legal in a JS string and illegal in a Postgres text
-          // value: one would fail the entire batched insert.
+          // Rationale: docs/job-board-index-notes.md#t105-93
           const capped = (v: unknown): string | null =>
             v === null || v === undefined ? null : String(v).replace(/\u0000/g, "").slice(0, VALUE_CAP);
           const note = (field: string, oldV: unknown, newV: unknown) => {
@@ -4146,8 +4157,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           // S14X-216: a department stored before the decode heals, unlogged.
           if (typeof prev.department === "string" && row.department !== prev.department && unescapeEntities(prev.department) === row.department) patch.department = row.department;
           if (Object.keys(patch).length) corrections.push({ id, ...patch });
-          // Keep the marks index-aligned with the array above: one entry per
-          // queued patch, holding the log length at that moment.
+          // Rationale: docs/job-board-index-notes.md#t105-94
           if (changeMarks.length < corrections.length) changeMarks.push(changeLog.length);
           // The change log's high-water mark at the moment the cap is reached.
           // Everything after this index belongs to a patch the cap will drop.
@@ -4307,6 +4317,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         let removableBefore = 0; // = existing.size minus this pass's freshness-cap age-outs
         for (const id of existing) if (!agedOutIds.has(id)) removableBefore += 1;
         const absentInPass = absenceCount;
+        if (lapMode && deepLaps[lapKey]) Object.assign(deepLaps[lapKey], { c: absentInPass, h: removableBefore });
         const removedInBatch = vanished.reduce((n, id) => n + (agedOutIds.has(id) ? 0 : 1), 0);
         const servedInPass = lapMode ? lapSeen : r.jobs.length;
         const shareImplausible = absentInPass > Math.max(5, 0.30 * removableBefore);
@@ -4403,8 +4414,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           for (const row of rows) {
             const posted = row.posted_at ? Date.parse(String(row.posted_at)) : NaN;
             if (Number.isFinite(posted)) { if (posted >= freshCutoffMs) liveCount++; continue; }
-            // Undated: effective_posted is first_seen — ours for a row we
-            // already hold, and now for one this pass is inserting.
+            // Rationale: docs/job-board-index-notes.md#t105-95
             const seen = existingById.get(String(row.id))?.first_seen;
             const fs = seen ? Date.parse(String(seen)) : NaN;
             if (!Number.isFinite(fs) || fs >= freshCutoffMs) liveCount++;
@@ -4560,7 +4570,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         { k: "board_failures", v: { streaks, dormant, failedAt, firstFailedAt, dbStreaks: sliceDbStreaks, deferredAt: deferral.deferredAt, ...(retryLane ? { lastRetryLane: retryLane } : {}) }, updated_at: new Date().toISOString() },
         { onConflict: "k" },
       );
-      if (deepCursorsDirty || deepLane) {
+      if (deepCursorsDirty || deepLane || wdParts.touched.size) {
+        let partsOut = (deepCursorRow.__wdpart ?? {}) as Record<string, PartitionRecord>;
         // Rationale: docs/job-board-index-notes.md#n136-lapcutoff
         const lapCutoff = Date.now() - 45 * 86_400_000;
         const lapsOut: Record<string, LapState> = {};
@@ -4572,7 +4583,9 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         // Rationale: docs/job-board-index-notes.md#n137-try
         try {
           const { data: fresh } = await client.from("job_board_meta").select("v").eq("k", "deep_cursor").maybeSingle();
-          const stored = (fresh?.v as Record<string, unknown> | null | undefined)?.__laps;
+          const fv = fresh?.v as Record<string, unknown> | null | undefined;
+          if (fv?.__wdpart && typeof fv.__wdpart === "object") partsOut = fv.__wdpart as Record<string, PartitionRecord>;
+          const stored = fv?.__laps;
           if (stored && typeof stored === "object" && !Array.isArray(stored)) {
             for (const [k, v] of Object.entries(stored as Record<string, Partial<LapState> | null>)) {
               const o = v;
@@ -4585,8 +4598,10 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             // Rationale: docs/job-board-index-notes.md#n631-block
           }
         } catch { /* fold is best-effort; the write below still lands */ }
+        partsOut = { ...partsOut };
+        for (const k of wdParts.touched) { const m = wdParts.recs.get(k); if (m) partsOut[k] = m; else delete partsOut[k]; }
         await client.from("job_board_meta")
-          .upsert({ k: "deep_cursor", v: { ...tokenMapToRecord(deepCursors), ...(deepLane ? { __lane: deepLane } : {}), ...(Object.keys(lapsOut).length ? { __laps: lapsOut } : {}) }, updated_at: new Date().toISOString() }, { onConflict: "k" })
+          .upsert({ k: "deep_cursor", v: { ...tokenMapToRecord(deepCursors), ...(deepLane ? { __lane: deepLane } : {}), ...(Object.keys(lapsOut).length ? { __laps: lapsOut } : {}), ...(Object.keys(partsOut).length ? { __wdpart: partsOut } : {}) }, updated_at: new Date().toISOString() }, { onConflict: "k" })
           .then(({ error }) => { if (error) console.warn("[JOB-BOARD] deep_cursor write failed:", error.message?.slice(0, 120)); });
       }
     }
@@ -4834,8 +4849,7 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
   let facetsCountedAt: string | null = null;
   if (!facetsOk) {
     console.warn("[JOB-BOARD] facets RPC unavailable — carrying previous facets, maintenance continues:", facetsErr?.message ?? "empty result");
-    // Attempt receipt: without it, "the cron ran and the aggregate failed"
-    // and "nothing ever fired" are indistinguishable from meta alone.
+    // Rationale: docs/job-board-index-notes.md#t105-96
     waitUntil(Promise.resolve(client.from("job_board_meta").upsert(
       { k: "facets_attempt", v: { at: new Date().toISOString(), error: String(facetsErr?.message ?? "empty result").slice(0, 200) }, updated_at: new Date().toISOString() },
       { onConflict: "k" },
@@ -4940,8 +4954,7 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
       }
       return count ?? null;
     };
-    // The previous figures, read by JSON PATH so this costs a few bytes rather
-    // than the 1.3-1.6MB the whole meta row weighs.
+    // Rationale: docs/job-board-index-notes.md#t105-97
     const prevCoverage = await (async () => {
       try {
         const { data } = await client.from("job_board_meta")
@@ -5156,8 +5169,7 @@ async function passEndKicks(client: SupabaseClient): Promise<{ ok: boolean; deta
       })).then((r) => discardBody(r)).catch(() => {}));
     }
   }
-  // Country not yet backfilled (fresh column on existing rows)? Same
-  // self-chaining sweep pattern; new rows carry country from ingestion.
+  // Rationale: docs/job-board-index-notes.md#t105-98
   const { data: coVer } = await client.from("job_board_meta").select("v").eq("k", "country_version").maybeSingle();
   if ((coVer?.v as { version?: number } | null)?.version !== COUNTRY_VERSION) {
     const url = `${Deno.env.get("SUPABASE_URL")}/functions/v1/job-board`;
@@ -5197,8 +5209,7 @@ async function passEndKicks(client: SupabaseClient): Promise<{ ok: boolean; deta
   const { data: pbVer } = await client.from("job_board_meta").select("v").eq("k", "posted_backfill").maybeSingle();
   const pbV = (pbVer?.v ?? {}) as { version?: number; resumeVersion?: number; phase?: string; cursor?: string; at?: string; sweptAt?: string; backlogAtSweep?: number };
   const pbAlive = typeof pbV.at === "string" && Date.now() - Date.parse(pbV.at) < 5 * 60_000;
-  // Read the backlog only when the cheap checks have not already decided, so
-  // the common "not due" path costs no extra query.
+  // Rationale: docs/job-board-index-notes.md#t105-99
   const pbBacklog = pbAlive ? null : await undatedBacklog(client);
   if (postedBackfillDue(pbV, pbBacklog) && !pbAlive) {
     const url = `${Deno.env.get("SUPABASE_URL")}/functions/v1/job-board`;
@@ -5381,8 +5392,7 @@ async function freshnessSweep(client: SupabaseClient, freshCutoffMs: number, sli
       dropped += Math.min(200, ids.length - i);
     }
     swept += dropped;
-    // A chunk that would not delete is read again first next time: stop
-    // rather than spin on it until the clock runs out.
+    // Rationale: docs/job-board-index-notes.md#t105-100
     if (dropped < ids.length) { sweepStop = "delete-error"; break; }
     if (ids.length < take) break;
   }
@@ -5414,8 +5424,7 @@ async function passEndCapacity(client: SupabaseClient): Promise<{ ok: boolean; d
   }
   if (corpusBasis === "exact" && (corpusSize as number) > CORPUS_CEILING) {
     const overflow = (corpusSize as number) - CORPUS_TARGET;
-    // Page the oldest ids (PostgREST caps a response at 1,000 rows) so a big
-    // jump — e.g. a wider board selection — can be shed in one pass.
+    // Rationale: docs/job-board-index-notes.md#t105-101
     const ids: string[] = [];
     for (let from = 0; ids.length < overflow; from += 1000) {
       const take = Math.min(1000, overflow - ids.length);
@@ -5503,8 +5512,7 @@ async function passEndNames(client: SupabaseClient, sliceWallStart: number): Pro
         await client.from("job_board_meta").upsert({ k: "name_sync_progress", v: mid, updated_at: mid.at }, { onConflict: "k" });
       }
       let tokenFailed = false;
-      // Each board on the token, by its own vendor: a twin never takes the
-      // other vendor's name (n417).
+      // Rationale: docs/job-board-index-notes.md#t105-102
       for (const src of JOB_SOURCES.filter((s) => s.token === tk)) {
         const target = nameSyncTarget(src, overrides);
         // Rationale: docs/job-board-index-notes.md#n659-const-data-stale-await-client-from
@@ -5868,8 +5876,7 @@ async function checkLive(src: JobSource, externalId: string, applyUrl?: string |
         const body = await res.json();
         return (body as { jobPostings?: Array<{ externalPath?: string; bulletFields?: string[] }> }).jobPostings ?? [];
       };
-      // The FULL stored id must appear, even when the base id is what we asked
-      // for — a sibling `JR3085-2` being open says nothing about `JR3085-1`.
+      // Rationale: docs/job-board-index-notes.md#t105-103
       const holds = (items: Array<{ externalPath?: string; bulletFields?: string[] }>) =>
         items.some((j) => String(j.externalPath ?? "").includes(externalId) || (j.bulletFields ?? []).includes(externalId));
 
@@ -5887,14 +5894,14 @@ async function checkLive(src: JobSource, externalId: string, applyUrl?: string |
       if (cxs) {
         const det = await fetchWithTimeout(cxs);
         if (det.status === 404) return false;
+        if (det.status === 403) return await s22Verdict(await cxsAnswer(det), async () => cxsAnswer(await fetchWithTimeout(cxs)));
         if (!det.ok) return null;
         const body = await det.json().catch(() => null) as { jobPostingInfo?: unknown } | null;
         return !!body?.jobPostingInfo;
       }
       return false;
     }
-    // The remaining vendors have no cheap per-job endpoint — fetch the board
-    // once (memoized per request) and check membership.
+    // Rationale: docs/job-board-index-notes.md#t105-104
     const memoKey = `${src.source}:${src.token}`;
     let memo = liveBoardMemo.get(memoKey);
     if (!memo) {
@@ -5949,8 +5956,7 @@ function listPayloadDescriptions(s: JobSource, raw: unknown): Map<string, string
       if (ext && text) out.set(`workable:${s.token}:${ext}`, text.slice(0, STORED_DESC_CAP));
     }
   } else if (s.source === "icims") {
-    // iCIMS ships the full description (plus responsibilities/qualifications)
-    // on every LIST item — no per-posting fetch is ever needed for this vendor.
+    // Rationale: docs/job-board-index-notes.md#t105-105
     for (const it of (((raw as { items?: Array<{ data?: Record<string, unknown> }> }).items) ?? [])) {
       const d = it?.data ?? {};
       const ext = String(d.req_id ?? d.slug ?? "").trim();
@@ -6032,7 +6038,10 @@ async function fetchVendorDetail(
   additionalSites: number;
   // Rationale: docs/job-board-index-notes.md#n1185-pay-string-null
   pay: string | null;
+  /** Paylocity/UKG: the posting page's first date (n1833). */
+  firstPosted?: string | null;
 }> {
+  let firstPosted: string | null = null;
   let text: string | null = null;
   // Rationale: docs/job-board-index-notes.md#n183-country
   let country: string | null = null;
@@ -6118,8 +6127,7 @@ async function fetchVendorDetail(
       postedAt = isoDateOnly(j?.result?.jobOpening?.datePosted);
     }
   } else if (src.source === "breezy") {
-    // No description on the /json list — it only exists on the posting page,
-    // as the schema.org JobPosting block Breezy emits for Google Jobs.
+    // Rationale: docs/job-board-index-notes.md#t105-106
     const url = applyUrl || `https://${src.token}.breezy.hr/p/${externalId}`;
     const res = await fetchWithTimeout(url);
     if (res.ok) {
@@ -6147,6 +6155,7 @@ async function fetchVendorDetail(
         const m = /CandidateOpportunityDetail\((\{[\s\S]*?\})\);/.exec(await res.text());
         if (m) {
           const j = JSON.parse(m[1]) as { Description?: string } | null;
+          firstPosted = ukgFirstPosted(j);
           const html = typeof j?.Description === "string" ? j.Description : "";
           text = html ? htmlToText(html).slice(0, DESC_CAP) || null : null;
         }
@@ -6161,6 +6170,7 @@ async function fetchVendorDetail(
       // Rationale: docs/job-board-index-notes.md#n1427-a-paylocity-page-with-no-structured-data
       text = (ld.description ? htmlToText(ld.description) : paylocityPageText(html)).slice(0, DESC_CAP) || null;
       pay = ldBaseSalaryText(ld.pay);
+      firstPosted = ld.posted;
     }
   } else if (src.source === "adp") {
     // Rationale: docs/job-board-index-notes.md#n681-const-cid-ccid-adpboardparams-src-token
@@ -6221,7 +6231,7 @@ async function fetchVendorDetail(
   }
   // Everything else — rippling today — has no public description source.
   // Returning null here is a measured fact, not an unfinished branch.
-  return { text, postedAt, workMode, country, location, additionalSites, pay };
+  return { text, postedAt, workMode, country, location, additionalSites, pay, firstPosted };
 }
 
 // Rationale: docs/job-board-index-notes.md#n1186-function-placewrite
@@ -6988,8 +6998,7 @@ async function handleRequest(req: Request): Promise<Response> {
                 cronAgeMin: ageMin(cronAt),
                 buildVersion: v.buildVersion ?? null,
                 mandates: v.mandates ?? null,
-                // `prepared` is searches run, `released` is picks queued — the
-                // runner's two counts, under the stamp's shared field names.
+                // Rationale: docs/job-board-index-notes.md#t105-107
                 searches: v.prepared ?? null,
                 picked: v.released ?? null,
                 // Nightly, so a full day of slack before this cries wolf.
@@ -7083,7 +7092,7 @@ async function handleRequest(req: Request): Promise<Response> {
                 // Rationale: docs/job-board-index-notes.md#n729-if-typeof-rec-w0-string-first
                 if (typeof rec.w0 === "string" && (!first || rec.w0 < first)) first = rec.w0;
               }
-              return { tracking: recs.length, proven, disarmed, lastProvenAt: last, firstLapAt: first };
+              return { tracking: recs.length, proven, disarmed, lastProvenAt: last, firstLapAt: first, workdayClosedShare: lapClosedShare(raw), partitioned: readParts((deepCur.data?.v as Record<string, unknown> | null)?.__wdpart).size };
             })(),
           };
         })(),
@@ -7117,8 +7126,7 @@ async function handleRequest(req: Request): Promise<Response> {
           scanned: ((ssMeta.data?.v ?? {}) as { scanned?: number }).scanned ?? null,
           filled: ((ssMeta.data?.v ?? {}) as { filled?: number }).filled ?? null,
           doneAt: ((ssMeta.data?.v ?? {}) as { doneAt?: string }).doneAt ?? null,
-          // The final page's id window — the forensic detail the 17:50 pass
-          // lacked. Readable from outside without SQL access.
+          // Rationale: docs/job-board-index-notes.md#t105-108
           firstId: ((ssMeta.data?.v ?? {}) as { firstId?: string }).firstId ?? null,
           lastId: ((ssMeta.data?.v ?? {}) as { lastId?: string }).lastId ?? null,
           pageLen: ((ssMeta.data?.v ?? {}) as { pageLen?: number }).pageLen ?? null,
@@ -7157,8 +7165,7 @@ async function handleRequest(req: Request): Promise<Response> {
             cases: v.cases ?? null,
             findings: Array.isArray(v.findings) ? v.findings.slice(0, 12) : null,
             findingCount: Array.isArray(v.findings) ? v.findings.length : null,
-            // "could not measure" vs "measured broken", visible where red is
-            // actually read — the stored payload had this and status hid it.
+            // Rationale: docs/job-board-index-notes.md#t105-109
             throttledCases: v.throttledCases ?? null,
             p95Ms: v.p95Ms ?? null,
             slowCases: v.slowCases ?? null,
@@ -7259,8 +7266,7 @@ async function handleRequest(req: Request): Promise<Response> {
             ageMin: ageMin(staleMeta.data?.updated_at ?? null),
             rpc: v.rpc ?? null,
             asked: Number(v.asked) || 0,
-            // The window is clogged with boards no fetch can move; the stale
-            // tail behind it is going unexamined. Absent on a pre-.69 row.
+            // Rationale: docs/job-board-index-notes.md#t105-110
             windowFull: typeof v.windowFull === "boolean" ? v.windowFull : null,
             // Rationale: docs/job-board-index-notes.md#n737-excluded-typeof-v-excluded-number-v
             excluded: typeof v.excluded === "number" ? v.excluded : null,
@@ -7360,8 +7366,7 @@ async function handleRequest(req: Request): Promise<Response> {
       // Rationale: docs/job-board-index-notes.md#n744-const-ttl_ms-_000
       const TTL_MS = 30 * 60_000;
       const { data: cached } = await client.from("job_board_meta").select("v, updated_at").eq("k", "vendor_health").maybeSingle();
-      // force re-probes every canary vendor: maintenance only (.88), or any
-      // anonymous loop could make each request a dozen vendor fetches.
+      // Rationale: docs/job-board-index-notes.md#t105-111
       const vhForced = body.force === true && await isMaintenance(req, body);
       if (cached && !vhForced && Date.now() - new Date(cached.updated_at).getTime() < TTL_MS) {
         return json({ ...(cached.v as Record<string, unknown>), cached: true });
@@ -7401,15 +7406,13 @@ async function handleRequest(req: Request): Promise<Response> {
         try {
           // Rationale: docs/job-board-index-notes.md#n745-const-body-json-stringify-action-list
           const body = JSON.stringify({ action: "list", limit: 60, groupSimilar: false, caller: "maintenance", ...payload });
-          // IN-PROCESS (.93): this bundle's own handler, not the network, whose
-          // per-trace cap on self-calls left the audit incomplete on 2026-10-12.
+          // Rationale: docs/job-board-index-notes.md#t105-112
           const send = () => handleRequest(new Request(self, {
             method: "POST",
             headers: { "content-type": "application/json", apikey: svc, Authorization: `Bearer ${svc}` },
             body,
           }));
-          // The runtime refuses a self-call by THROWING RateLimitError, and answers
-          // 503/546 under load: throttling, not a board defect (L1-07).
+          // Rationale: docs/job-board-index-notes.md#t105-113
           const attempt = () => send().then((res) => ({ res, err: null as unknown }), (err: unknown) => ({ res: null, err }));
           const refused = (a: { res: Response | null; err: unknown }) =>
             a.res ? [429, 503, 546].includes(a.res.status) : /RateLimitError|rate limit/i.test(`${(a.err as Error)?.name ?? ""} ${String(a.err)}`);
@@ -7465,8 +7468,7 @@ async function handleRequest(req: Request): Promise<Response> {
         { name: "experience=[senior,bogus]", body: { experience: ["senior", "bogus"] }, expect: "experience" },
         { name: "category=nonsense", body: { category: "nonsense" }, expect: "category" },
         { name: "workMode=hovering", body: { workMode: "hovering" }, expect: "workMode" },
-        // The query-string boolean shape — the exact sendableOnly:"true"
-        // silence, pointed at the newest strict-boolean filter.
+        // Rationale: docs/job-board-index-notes.md#t105-114
         { name: 'excludeAgencies="true"', body: { excludeAgencies: "true" }, expect: "excludeAgencies" },
       ];
       // Rationale: docs/job-board-index-notes.md#n747-const-query_cases-array-q-string-mintota
@@ -7503,8 +7505,7 @@ async function handleRequest(req: Request): Promise<Response> {
         timings.push({ case: c.name, ms: r.ms });
         if (!r.ok) { findings.push({ case: c.name, kind: r.throttled ? "throttled" : "request-failed", detail: String(r.body.error ?? "").slice(0, 80) }); return; }
         const jobs = Array.isArray(r.body.jobs) ? r.body.jobs as Array<Record<string, unknown>> : [];
-        // PRECISION — reuse the SAME predicate the live self-check uses, so the
-        // audit and the request agree by construction rather than by discipline.
+        // Rationale: docs/job-board-index-notes.md#t105-115
         const { applied: ap } = normalizeFilters(c.body, JOB_SOURCES.length);
         const bad = filterViolations(jobs, ap);
         if (bad.length) {
@@ -7527,8 +7528,7 @@ async function handleRequest(req: Request): Promise<Response> {
         }
         if (c.col && c.val && r.body.countCapped !== true && typeof r.body.total === "number") {
           const truth = await exactCount(c.col, c.val);
-          // Rows shift under the maintenance track between the two reads, so a
-          // small delta is the measurement, not a defect. 1% or 50 rows.
+          // Rationale: docs/job-board-index-notes.md#t105-116
           if (truth !== null) {
             const slack = Math.max(50, Math.round(truth * 0.01));
             if (Math.abs(truth - (r.body.total as number)) > slack) {
@@ -7812,8 +7812,7 @@ async function handleRequest(req: Request): Promise<Response> {
           byBoard.set(tk, g);
           cursor = r.id as string;
         }
-        // A short page only exhausts the phase if we CONSUMED it fully — a
-        // budget break mid-page must leave the remainder for the next hop.
+        // Rationale: docs/job-board-index-notes.md#t105-117
         if (!brokeEarly && (!rows || rows.length < 500)) exhausted = true;
         // Made no forward progress on this page? Then another draw cannot help.
         if (cursor === lastCursor && !brokeEarly) exhausted = true;
@@ -7854,8 +7853,7 @@ async function handleRequest(req: Request): Promise<Response> {
             const data = ((r?.raw as { data?: Array<{ id?: string | number; url?: string }> })?.data) ?? [];
             const urlById = new Map<string, string>();
             for (const it of data) if (it?.id != null && it.url) urlById.set(String(it.id), String(it.url));
-            // Same pool of 5 the bamboohr/rippling branch uses — the hop budget
-            // is already sized for per-posting work on those phases.
+            // Rationale: docs/job-board-index-notes.md#t105-118
             const ppool = 5;
             for (let i = 0; i < ids.length; i += ppool) {
               await Promise.all(ids.slice(i, i + ppool).map(async (rowId) => {
@@ -7930,8 +7928,7 @@ async function handleRequest(req: Request): Promise<Response> {
       );
       const chain = (nextBody: Record<string, unknown>) => {
         const url = `${Deno.env.get("SUPABASE_URL")}/functions/v1/job-board`;
-        // Paced like the embed chain: back-to-back per-posting hops are a
-        // burst the vendors' CDNs eventually answer with throttling.
+        // Rationale: docs/job-board-index-notes.md#t105-119
         waitUntil(new Promise((r) => setTimeout(r, BACKFILL_HOP_PAUSE_MS))
           .then(() => chainKey())
           .then((key) => fetch(url, {
@@ -8210,11 +8207,9 @@ async function handleRequest(req: Request): Promise<Response> {
         .in("id", ids);
       if (error) throw error;
       const fits: Record<string, number | null> = {};
-      // Top missing keywords per posting — the "add these to compete" signal
-      // that turns a bare score into an actionable one on each card.
+      // Rationale: docs/job-board-index-notes.md#t105-120
       const missing: Record<string, string[]> = {};
-      // Top MATCHED keywords — the "why you fit" half, so the score is explainable
-      // ("you already have: React, TypeScript") not just a bare number.
+      // Rationale: docs/job-board-index-notes.md#t105-121
       const matched: Record<string, string[]> = {};
       let scored = 0;
       // Rationale: docs/job-board-index-notes.md#n779-const-resumescan-scanresume-resumetext
@@ -8245,8 +8240,7 @@ async function handleRequest(req: Request): Promise<Response> {
       const BOARDS = descBackfillBoards();
       const PER_HOP = 50; // small per-job fetches; keeps each invocation light
       let ti = Math.max(0, Number(body.ti) || 0);
-      // Touch meta each hop so the 24h staleness trigger can't spawn an
-      // overlapping sweep while this one is chaining.
+      // Rationale: docs/job-board-index-notes.md#t105-122
       await client.from("job_board_meta").upsert(
         { k: "desc_backfill", v: { runningTi: ti }, updated_at: new Date().toISOString() },
         { onConflict: "k" },
@@ -8393,8 +8387,7 @@ async function handleRequest(req: Request): Promise<Response> {
       }
       const rows = (batch ?? []) as Array<{ id: string; title: string | null; company: string | null; location: string | null; descr: string | null; has_desc: boolean }>;
       if (rows.length === 0) {
-        // Same guard on the empty path: an empty batch during seeding just
-        // means the queue hasn't caught up to the picker yet.
+        // Rationale: docs/job-board-index-notes.md#t105-123
         if (!seedV.done && seeded > 0) {
           const url0 = `${Deno.env.get("SUPABASE_URL")}/functions/v1/job-board`;
           waitUntil(new Promise((r) => setTimeout(r, EMBED_HOP_PAUSE_MS))
@@ -8428,8 +8421,7 @@ async function handleRequest(req: Request): Promise<Response> {
         );
         if (!uErr) embedded++;
       }
-      // Zero embedded from a non-empty batch means inference is unavailable in
-      // this runtime — settle instead of chaining a no-op loop forever.
+      // Rationale: docs/job-board-index-notes.md#t105-124
       if (embedded === 0) {
         await client.from("job_board_meta").upsert(
           { k: "embed_sweep", v: { doneAt: new Date().toISOString(), note: "inference unavailable" }, updated_at: new Date().toISOString() },
@@ -8637,8 +8629,10 @@ async function handleRequest(req: Request): Promise<Response> {
           const externalId = String(row.id).split(":").slice(2).join(":");
           if (!externalId) continue;
           try {
-            const { text, postedAt, workMode: wmVendor, country: vCountry, location: vLocation, additionalSites, pay: vendorPay } =
+            const { text, postedAt, workMode: wmVendor, country: vCountry, location: vLocation, additionalSites, pay: vendorPay, firstPosted } =
               await fetchVendorDetail(src, row.id, externalId, row.apply_url);
+            const fp = firstPosted ? firstPostedPatch(row.source, firstPosted, row.posted_at) : null;
+            if (fp) await client.from("job_board_postings").update(fp).eq("id", row.id); // before 20261208120000 the error is ignored
             // Rationale: docs/job-board-index-notes.md#n796-const-placepatch-placewrite-row-vcountry
             const placePatch = placeWrite(row, vCountry, vLocation, additionalSites);
             if (!text) {
@@ -8901,8 +8895,7 @@ async function handleRequest(req: Request): Promise<Response> {
           }
           : { company_token: null, category: null, salary_present: null }
       ).catch(() => ({ company_token: null, category: null, salary_present: null }));
-      // .88: past an hour's allowance per address the beacon still answers,
-      // and records nothing (abuse-guards.ts addressAllowance).
+      // Rationale: docs/job-board-index-notes.md#t105-125
       const clickAllowed = addressAllowance((n, a) => client.rpc(n, a), req.headers, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", "job-board-click", CLICK_PER_ADDRESS_HOUR);
       waitUntil(Promise.all([clickStamps, clickAllowed]).then(([stamps, ok]) => !ok ? undefined :
         client.from("job_board_search_clicks").insert({
@@ -8927,8 +8920,7 @@ async function handleRequest(req: Request): Promise<Response> {
       // Rationale: docs/job-board-index-notes.md#n815-const-ids-array-isarray-body-ids
       const ids = Array.isArray(body.ids) ? body.ids.filter((x): x is string => typeof x === "string").slice(0, VERIFY_MAX_IDS) : [];
       if (ids.length === 0) return json({ live: {} });
-      // Its own allowance on top of the board meter, because a call fans out to
-      // vendors. No answer is not a closure: both callers keep the posting.
+      // Rationale: docs/job-board-index-notes.md#t105-126
       if (!(await addressAllowance((n, a) => client.rpc(n, a), req.headers, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", "job-board-verify", VERIFY_PER_ADDRESS_HOUR))) {
         return json({ error: "Too many live checks from this address; try again within the hour.", rateLimited: true }, 429);
       }
@@ -9016,8 +9008,7 @@ async function handleRequest(req: Request): Promise<Response> {
           let q = client.from("job_board_postings").select("id, apply_url").eq("source", v)
             .gt("id", `${v}:${anchor.token}:`).order("id").limit(per);
           let { data: page, error: pErr } = await q;
-          // A board at the end of the id range yields nothing; wrap to the
-          // vendor's start rather than silently contributing zero.
+          // Rationale: docs/job-board-index-notes.md#t105-127
           if (!pErr && (!page || page.length === 0)) {
             ({ data: page, error: pErr } = await client.from("job_board_postings")
               .select("id, apply_url").eq("source", v).order("id").limit(per));
@@ -9155,8 +9146,7 @@ async function handleRequest(req: Request): Promise<Response> {
       const prevHistory = ((prevAudit?.v as { history?: Array<Record<string, unknown>> } | null)?.history ?? []).slice(-29);
       // Rationale: docs/job-board-index-notes.md#n270-sampledsources
       const sampledSources = new Set(Object.keys(byVendor));
-      // A vendor whose count is unknown (null) is treated as POSSIBLY having
-      // postings, so it is reported missing rather than quietly written off.
+      // Rationale: docs/job-board-index-notes.md#t105-128
       const missingSources = Object.entries(vendorRows)
         .filter(([v, n]) => (n === null || n > 0) && !sampledSources.has(v))
         .map(([v, n]) => ({
@@ -9172,8 +9162,7 @@ async function handleRequest(req: Request): Promise<Response> {
       const countsUnavailable = Object.entries(vendorRows).filter(([, n]) => n === null).map(([v]) => v);
       const coverage = {
         coveredSharePct: corpus > 0 ? Math.round((coveredPostings / corpus) * 1000) / 10 : null,
-        // Coverage shares are planner estimates, not a census — named here so a
-        // reader is never left to assume the stronger claim.
+        // Rationale: docs/job-board-index-notes.md#t105-129
         basis: "planner estimate" as const,
         sourcesSampled: sampledSources.size,
         sourcesWithRows: Object.values(vendorRows).filter((n) => n === null || n > 0).length,
@@ -9342,8 +9331,7 @@ async function handleRequest(req: Request): Promise<Response> {
         const statedParse = statedPay ? parseSalaryStructured(statedPay, jobRow.country as string | null, { title: jobRow.title as string | null, description }) : null;
         // Rationale: docs/job-board-index-notes.md#n831-const-expread-detectexperience-string-jo
         const expRead = detectExperience(String(jobRow.title ?? ""), description);
-        // Description deliberately NOT passed — see the note at the desc-sweep
-        // call site. detectWorkMode is title/location only, by contract.
+        // Rationale: docs/job-board-index-notes.md#t105-130
         const wmRead = jobRow.work_mode ? null : detectWorkMode(jobRow.location as string | null, jobRow.title as string | null);
         waitUntil((async () => {
           try {
@@ -9419,8 +9407,7 @@ async function handleRequest(req: Request): Promise<Response> {
           const v = String(offer[key] ?? "off");
           if (v === "required" || v === "optional") requirements.push(`${name} (${v})`);
         }
-        // supported means "we saw the real form" — a form with no custom
-        // questions is still real, and its document list still helps.
+        // Rationale: docs/job-board-index-notes.md#t105-131
         return json({ vendor: source, supported: true, questions, requirements });
       }
 
@@ -9472,10 +9459,19 @@ async function attachRecheckedAt(
     const kept = excluded.length
       ? jobs.filter((j) => !titleExcluded(String((j as { title?: unknown }).title ?? ""), excluded))
       : jobs;
-    return await attachRecheckedAtInner(client, kept);
+    return (await Promise.all([attachRecheckedAtInner(client, kept), attachFirstPosted(client, kept)]))[0];
   } finally {
     attachMsAccum += Date.now() - tAttach;
   }
+}
+
+/** A re-post's first date on the rows of a list (n1833); before 20261208120000 nothing is added. */
+async function attachFirstPosted(client: SupabaseClient, jobs: Array<Record<string, unknown>>): Promise<void> {
+  const ids = jobs.filter((j) => j.source === "paylocity" || j.source === "ukg").map((j) => String(j.id)).slice(0, 100);
+  if (!ids.length) return;
+  const { data } = await withDeadline(client.from("job_board_postings").select("id,first_posted_at").in("id", ids).not("first_posted_at", "is", null), 1_500) as { data: Array<{ id: string; first_posted_at: string }> | null };
+  const by = new Map((data ?? []).map((r) => [r.id, r.first_posted_at]));
+  for (const j of jobs) if (by.has(String(j.id))) j.firstPostedAt = by.get(String(j.id));
 }
 
 async function attachRecheckedAtInner(
@@ -9491,8 +9487,7 @@ async function attachRecheckedAtInner(
     client.from("job_board_verifications").select("company_token,verified_at").in("company_token", keys),
     1_500,
   ) as { data: unknown[] | null; error?: unknown };
-  // On failure leave the field ABSENT. Falling back to last_seen would restore
-  // the exact bug this removes.
+  // Rationale: docs/job-board-index-notes.md#t105-132
   if (error || !Array.isArray(data)) return jobs;
   const byKey = new Map<string, string>();
   for (const r of data) {
@@ -9545,6 +9540,7 @@ const rowToJob = (r: any) => ({
   department: r.department,
   category: r.category,
   postedAt: r.posted_at,
+  ...(r.first_posted_at ? { firstPostedAt: r.first_posted_at } : {}),
   applyUrl: r.apply_url,
   salary: r.salary ?? null,
   salaryMinAnnual: typeof r.salary_min_annual === "number" ? r.salary_min_annual : (r.salary_min_annual != null ? Number(r.salary_min_annual) : null),
@@ -9562,8 +9558,7 @@ const rowToJob = (r: any) => ({
       agency: r.agency,
     }
     : {}),
-  // Tier-2 ranked searches only: the ts_headline fragment showing WHERE a
-  // description-matched result matched ([[ ]] delimiters, client-rendered).
+  // Rationale: docs/job-board-index-notes.md#t105-133
   ...(typeof r.snippet === "string" && r.snippet.includes("[[") ? { snippet: r.snippet } : {}),
   // Rationale: docs/job-board-index-notes.md#n839-typeof-r-title_match-boolean
   ...(typeof r.title_match === "boolean"
@@ -9571,8 +9566,7 @@ const rowToJob = (r: any) => ({
     : {}),
 });
 
-// Cluster folding lives in ./clusters.ts so a test can WALK it — see the
-// header there for the phantom-location incident that forced the move.
+// Rationale: docs/job-board-index-notes.md#t105-134
 
 // mergeCompanyFacet lives in ./clusters.ts with the other page-shaping folds.
 
@@ -9676,8 +9670,7 @@ async function serveList(
     const id = typeof c.id === "string" ? c.id : "";
     // Rationale: docs/job-board-index-notes.md#n282-wantk
     const wantK = body.sort === "newest" ? "pa" : "ep";
-    // Absent means "ep": a cursor issued by the previous deploy, which only ever
-    // issued them for the effective_posted walk, still seeks instead of 500ing.
+    // Rationale: docs/job-board-index-notes.md#t105-135
     const k = c.k === undefined ? "ep" : typeof c.k === "string" ? c.k : "";
     if (!ep || !id || id.length > 200) return null;
     if (k !== wantK) return null;
@@ -9777,8 +9770,7 @@ async function serveList(
         ...core,
         // Rationale: docs/job-board-index-notes.md#n844-caller-caller
         ...(caller ? { caller } : {}),
-        // The denominator: the head of the page this response returns. Never
-        // for an AI's search (owner, 2026-10-11): MCP rows keep the query only.
+        // Rationale: docs/job-board-index-notes.md#t105-136
         ...(caller === "mcp" ? {} : { shown: shownSet(shownJobs) }),
       }).then(({ error }) => {
         if (!error) return;
@@ -10452,8 +10444,7 @@ async function serveList(
         searchRoute: "NEWEST",
         searchRouteReason: "date-sorted text search, ordered on posted_at over the whole title-match set",
         ...exclusionCountsCaveat(excludedTerms),
-        // The SERVABLE board-wide count, beside the withheld per-search one —
-        // the same figure `total` publishes on the unfiltered browse.
+        // Rationale: docs/job-board-index-notes.md#t105-137
         totalAllCompanies: safeMetaTotal ?? 0,
         ...(trackedTotal !== null ? { trackedTotal } : {}),
         companies: [],
@@ -10507,8 +10498,7 @@ async function serveList(
       // Rationale: docs/job-board-index-notes.md#n883-const-orderreadings-qtext-routedsplit-si
       const orderReadings = [qText, ...(routedSplit ? [singularReading(qText)] : []), ...routedAliases];
       const ordered = routedRetriever === "company" ? mapped : rerankWindow(mapped, orderReadings);
-      // Sliced INSIDE the block: `offset` is a global position, the window is
-      // now a block of it.
+      // Rationale: docs/job-board-index-notes.md#t105-138
       const inBlock = offset - blockStart;
       const page = ordered.slice(inBlock, inBlock + limit);
       // A full block means there is more behind it; a short one means the block
@@ -10552,8 +10542,7 @@ async function serveList(
           ...(routedSplit ? { aliases: routedSplit.expansions.length ? routedSplit.expansions : undefined } : {}),
           ...(routeDecision.matchedName ? { companyMatched: routeDecision.matchedName } : {}),
           ...exclusionCountsCaveat(excludedTerms),
-          // The pre-exclusion figure, republished as the labelled ceiling it
-          // is. knownTotal is null at the cap, so a full block offers nothing.
+          // Rationale: docs/job-board-index-notes.md#t105-139
           ...exclusionCeiling(excludedTerms, knownTotal),
           totalAllCompanies: safeMetaTotal ?? 0,
           ...(trackedTotal !== null ? { trackedTotal } : {}),
@@ -10791,8 +10780,7 @@ async function serveList(
           ...extraFilterParams(applied),
           p_work_mode: applied.workMode,
           ...(applied.employmentType ? { p_employment_type: applied.employmentType } : {}),
-          // One producer for the vendor list; this function spells the parameter
-          // differently for the reason recorded in the migration.
+          // Rationale: docs/job-board-index-notes.md#t105-140
           ...rescueVendorsParam(applied),
         } : {};
         // Rationale: docs/job-board-index-notes.md#n358-if
@@ -11197,8 +11185,7 @@ async function serveList(
         let rankedGrouped = groupSimilar
           ? collapseClusters(rankedWindow, limit)
           : { jobs: rankedWindow.slice(0, limit), rawConsumed: Math.min(rankedWindow.length, limit) };
-        // Ring-merged deep page: convert rawConsumed from survivor units to
-        // RAW SQL rows so nextOffset keeps walking SQL rank — see the mapper.
+        // Rationale: docs/job-board-index-notes.md#t105-141
         if (deepRingRawUsed) {
           rankedGrouped = { ...rankedGrouped, rawConsumed: deepRingRawUsed(rankedGrouped.rawConsumed) };
         }
@@ -11667,8 +11654,7 @@ async function serveList(
         const rp = rawKeys[Math.max(0, grouped.rawConsumed - 1)] as { posted_at?: string; id?: string } | undefined;
         return rp?.posted_at && rp?.id ? { ep: rp.posted_at, id: rp.id, k: "pa" } : null;
       }
-      // The SAME condition the cursor READER uses, for the discovery order:
-      // (effective_posted, id), untagged, unchanged.
+      // Rationale: docs/job-board-index-notes.md#t105-142
       if (twoSubset || sortSalary || newestFirst) return null;
       const r = rawKeys[Math.max(0, grouped.rawConsumed - 1)];
       return r?.effective_posted && r?.id ? { ep: r.effective_posted, id: r.id } : null;
@@ -11677,8 +11663,7 @@ async function serveList(
     // trip the zero-state on a page that is visibly full of results.
     total: countUnavailable ? null : (wantCount ? (count ?? 0) : safeMetaTotal),
     ...(countUnavailable || (!wantCount && safeMetaTotal === null) ? { countUnavailable: true } : {}),
-    // The count stopped at the cap: the real figure is higher, so the client
-    // renders "10,000+" rather than presenting the cap as an exact total.
+    // Rationale: docs/job-board-index-notes.md#t105-143
     ...(cappedRes?.capped ? { countCapped: true } : {}),
     // Rationale: docs/job-board-index-notes.md#n956-hasmore-data-length-grouped-rawconsumed
     hasMore: (data ?? []).length > grouped.rawConsumed || (data ?? []).length === fetchUsed,

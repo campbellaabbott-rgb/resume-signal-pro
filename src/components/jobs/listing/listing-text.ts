@@ -55,11 +55,16 @@ export function cardAgeText(t: TFunction, job: Pick<ListingJob, "id" | "source" 
  * the reader's local date of a full timestamp, the employer's own calendar
  * date for a date-only stamp. null is no zone at all: the UTC day.
  */
-export function postedFactText(t: TFunction, job: Pick<ListingJob, "id" | "source" | "postedAt">, lng: string, now?: Date, timeZone: string | null = readerTimeZone() ?? null): string {
+export function postedFactText(t: TFunction, job: Pick<ListingJob, "id" | "source" | "postedAt" | "firstPostedAt">, lng: string, now?: Date, timeZone: string | null = readerTimeZone() ?? null): string {
   const age = listingAge(job, now, timeZone ?? undefined);
   if (age.kind === "undated") return t("listing.facts.postedUndated", "The employer's system states no posting date");
   const date = fmtDate(age.day, { lng });
   if (age.kind === "dated") return t("listing.facts.postedDated", { defaultValue: "{{date}}, as the employer's system states it", date });
+  // A re-post (Paylocity, UKG): the posting page's own first date, beside the feed's newer one. The 30-day window still reads the feed's.
+  const first = typeof job.firstPostedAt === "string" ? job.firstPostedAt.slice(0, 10) : "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(first) && first < age.day) {
+    return t("ingestParsers.reposted.postedFact", { defaultValue: "First posted {{first}}, re-posted {{date}}, as the employer's system states them", first: fmtDate(first, { lng }), date });
+  }
   const system = systemLabel(listingSource(job));
   return system
     ? t("listing.facts.postedRedated", { defaultValue: "Feed date {{date}}; {{system}} can move this date when a posting is edited, so it may be older", date, system })

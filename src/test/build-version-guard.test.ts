@@ -1594,7 +1594,14 @@ const PINNED = {
   // age band (AGED-INST), the federal board's feed total is its lap's stated
   // count, and a federal posting keeps who may apply (READER_VERSION usajobs
   // 1). sources.ts CHANGED (catalogSize 44,190, above).
-  buildVersion: "2026-09-09.104",
+  // 2026-09-09.105 (board-105, grow/105-fixes on fix/1122-search-place and
+  // grow/105-w5-partition; jobs audit 2026-12-08): a capped Workday board is
+  // walked by its facet slices and finishes a lap (workday-walk.ts), the
+  // federal feed is read newest first inside thirty days, a Workday 403 closes
+  // a posting only when a second read agrees (flag off), a re-posted Paylocity
+  // or UKG role keeps the date it was first posted, and status reports
+  // Workday's closed share from its own lap reads. sources.ts unchanged.
+  buildVersion: "2026-09-09.105",
 };
 
 /**

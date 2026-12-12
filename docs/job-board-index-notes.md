@@ -24888,3 +24888,1259 @@ bands, as `federal` {build, since, read, labelled}, in the same read and
 write. "Since the deploy" is the build: a tally written by another
 BUILD_VERSION starts again, and status prints 0 and 0 until this build has
 read a federal row, with `readSince` the time of its first.
+
+## t105-1
+
+In `supabase/functions/job-board/normalize.ts`, above: `workMode: "remote" | "hybrid" | "onsite" | null;`
+
+Definitive work mode: vendor structured field first, explicit title/location
+text second, null when the posting doesn't say — and the UI shows nothing.
+
+## t105-2
+
+In `supabase/functions/job-board/normalize.ts`, above: `country?: string | null;`
+
+ISO-3166 alpha-2 when the FEED states it structurally (Rippling does);
+absent → ingest falls back to detectCountry(location).
+
+## t105-3
+
+In `supabase/functions/job-board/normalize.ts`, above: `"\\b(?:non|sans|aucun)[-\\s]?t[ée]l[ée]travail\\b",`
+
+FR — "non-télétravail", "pas de télétravail", "sans télétravail",
+     "aucun télétravail", "télétravail : non"
+
+## t105-4
+
+In `supabase/functions/job-board/normalize.ts`, above: `export const SITE_LABEL_NUMBER_SOURCE = "^[0-9]{3,}$";`
+
+A cost-centre number. Three digits minimum: a one- or two-digit residue is
+ as likely to be a street number or a floor.
+
+## t105-5
+
+In `supabase/functions/job-board/normalize.ts`, above: `const COUNTRY_NAMES_17: ReadonlyArray<readonly [RegExp, string]> = [`
+
+Ahead of the comma-state rule ("Lagos, LA, Nigeria"), and never a name a street word follows.
+Jordan and Lebanon are US towns: last segment only, and never with a US state's name in the text.
+
+## t105-6
+
+In `supabase/functions/job-board/normalize.ts`, above: `const P_US_STATE_CODE = /,\s*(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR`
+
+Comma-prefixed uppercase state/province codes only — "Austin, TX" yes,
+stray "in" or "or" inside words no.
+
+## t105-7
+
+In `supabase/functions/job-board/normalize.ts`, above: `if (countryWordNamesAUsTown(s)) return "US";`
+
+The two measured US towns whose names are countries — see the docblock on
+countryWordNamesAUsTown for why this is a named pair and not a reordering.
+
+## t105-8
+
+In `supabase/functions/job-board/normalize.ts`, above: `if (leadingStatedState(s) !== null) return "US";`
+
+The state-first form with its punctuation (S11-027), ahead of the country
+words only because it already refuses a string that names a country.
+
+## t105-9
+
+In `supabase/functions/job-board/normalize.ts`, above: `const s = String(location).slice(0, 300);`
+
+The same 300-char window detectCountry reads, so the two can never
+disagree about which part of a long location string they looked at.
+
+## t105-10
+
+In `supabase/functions/job-board/normalize.ts`, above: `const lead = leadingPunctuatedState(s);`
+
+The punctuated state-first form ("SD, Sioux Falls") names its state
+unless a spelled-out state elsewhere in the string disagrees with it.
+
+## t105-11
+
+In `supabase/functions/job-board/normalize.ts`, above: `const sameLocation = (isPlacelessLocation(row.location) && !isPlacelessLocation(prev.location)) ||`
+
+A placeholder over a stored place says nothing about the place, so it
+counts as the same location; the title can still have changed.
+
+## t105-12
+
+In `supabase/functions/job-board/normalize.ts`, above: `export function workdayDetailPlace(payload: unknown): WorkdayDetailPlace {`
+
+Read the place out of a Workday CXS job-detail payload. Pure: the caller
+fetches, this only parses.
+
+THE COUNTRY COMES FROM THE CODE, AND THE CODE MUST AGREE WITH THE PLACE WE
+ARE ABOUT TO STORE. The payload states the country twice — once as an
+alpha-2 code under the requisition's location, once as a spelled-out
+`country.descriptor` beside the display location. On 366 of 367 live
+postings they agree. On the 367th the display location read "Germany -
+Munich" with descriptor "Germany" while the requisition's own country code
+said IE: a multi-site requisition whose primary site is in a different
+country from the site being displayed.
+
+We store the display location, so a country that contradicts it would put a
+Munich-labelled row in the Ireland bucket — the right number under the wrong
+noun. Where they disagree this returns null and the row stays unplaced,
+which is the board's stated behaviour for anything it cannot place.
+
+THE CHECK READS THE DISPLAY LOCATION AS WELL AS THE DESCRIPTOR, because the
+descriptor is the field that can be ABSENT. Across 253 live payloads the
+alpha-2 code is present on 252 and `jobPostingInfo.country.descriptor` on
+251 — one carries the code with no descriptor, and on that shape the refusal
+could not fire at all: the salesforce payload with its descriptor deleted
+returns country IE beside the location "Germany - Munich", a Munich row in
+the Ireland bucket, which is the exact failure this paragraph says it
+prevents. So the code is checked against BOTH readings, and a contradiction
+from either refuses. Both names are resolved through detectCountry, the same
+table every other surface uses, so there is no second country vocabulary to
+drift from the first.
+
+THE SITE COUNT RIDES OUT WITH THEM, because the caller cannot judge the
+precision of what it is being handed without it. A requisition listing 52
+sites hands us ONE display location, and a subdivision derived from that one
+site is written into a longitudinal series that outlives the posting.
+
+NOTHING HERE READS THE APPLY URL. The path slug of a Workday apply URL names
+a place for most of these rows, and reading it through a gazetteer was
+measured at 14.4% wrong — "Beth Israel Deaconess Medical Center" resolving
+to Israel, "Poland Remote" to the United States. The employer answers this
+question directly in the payload; there is no reason to guess at a URL.
+
+## t105-13
+
+In `supabase/functions/job-board/normalize.ts`, above: `const code = typeof raw === "string" && /^[A-Za-z]{2}$/.test(raw.trim()) ? raw.trim().toUpperCase() : null;`
+
+Uppercase two letters or nothing: a well-formed code is the only thing
+that gets written into a column the country filter reads.
+
+## t105-14
+
+In `supabase/functions/job-board/normalize.ts`, above: `const fromDescriptor = typeof descRaw === "string" ? detectCountry(descRaw) : null;`
+
+The two readings of the SAME claim: the country the payload names beside
+the display location, and the country the display location itself names.
+
+## t105-15
+
+In `supabase/functions/job-board/normalize.ts`, above: `const cities = location.split(/[;|/]/).map((p) => p.split(",")[0].trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).filter((c) => c.length >= 3`
+
+A board that labels each zone by its cities ("Zone 2 (Denver, CO; Westlake, TX)"): the range naming the
+posting's own city is read first, so a Westlake posting is not handed Zone 1's band.
+
+## t105-16
+
+In `supabase/functions/job-board/normalize.ts`, above: `if (cur === "EUR" && vendorPayPeriod(r.title) === null && (max ?? min) < 1_000 && Number.isInteger(min) && Number.isInteger(max ?? min)) con`
+
+"€32.000 – €33.000" typed into the pay form is stored as 32.00 - 33.00: a whole-euro range under
+1,000 with no period on its label is a salary that lost its thousands, never an hourly wage.
+
+## t105-17
+
+In `supabase/functions/job-board/normalize.ts`, above: `id: string;`
+
+categories.commitment carries employment type ("Full-time", "Permanent",
+"Internship") — proven by the captured fixture and live probes.
+
+## t105-18
+
+In `supabase/functions/job-board/normalize.ts`, above: `const period = vendorPayPeriod(r.interval);`
+
+The vendor's own interval, through the one formatter whose output the
+parser reads back to the same figures (statedPayText), when it maps.
+
+## t105-19
+
+In `supabase/functions/job-board/normalize.ts`, above: `const workMode = o.hybrid === true ? "hybrid" as const`
+
+Hybrid first — see the SmartRecruiters note; Recruitee exposes all
+three booleans and a hybrid offer commonly sets `remote` too.
+
+## t105-20
+
+In `supabase/functions/job-board/normalize.ts`, above: `export function normalizePersonio(xml: string, company: string, token: string, host: string): JobPosting[] {`
+
+Personio's official XML feed ({token}.jobs.personio.de/xml). `host` is the
+ feed host that answered (.de or .com) so Apply lands on the right domain.
+
+## t105-21
+
+In `supabase/functions/job-board/normalize.ts`, above: `const workMode = detectWorkMode(office, title, schedule);`
+
+<schedule> is an enum (full-time | part-time | …), NOT a description —
+the "never infer from prose" rule is intact.
+
+## t105-22
+
+In `supabase/functions/job-board/normalize.ts`, above: `employmentType: (et !== "permanent" && normalizeEmploymentType(schedule) !== "part_time" && normalizeEmploymentType(et)) || normalizeEmploym`
+
+<schedule> is full-time | part-time | full-or-part-time; the mapper
+reads full-or-part-time as full_time (the role CAN be full-time).
+A part-time schedule keeps part_time: the stored type is the re-sweep's only part-time signal (n1421).
+
+## t105-23
+
+In `supabase/functions/job-board/normalize.ts`, above: `const sub = (P_US_STATE_CODE.exec(first) ?? P_CA_PROV_CODE.exec(first))?.[1];`
+
+A non-US/CA code stands on a bare code that is its own subdivision ("Chennai, TN" with IN), never on a state or
+province in words, nor FR at "Paris, TX" or GB at "London, ON" (S14X-120).
+
+## t105-24
+
+In `supabase/functions/job-board/normalize.ts`, above: `moduleTitle: typeof data.ModuleTitle === "string" && data.ModuleTitle.trim() ? data.ModuleTitle.trim() : null,`
+
+The board's self-chosen display name — census tooling reads it so a
+token never has to ship with a guessed employer name.
+
+## t105-25
+
+In `supabase/functions/job-board/normalize.ts`, above: `postedAt: safeIso(j.PublishedDate),`
+
+The feed states a real publish date; the shared ingest window drops
+anything older, so no pre-filtering here.
+
+## t105-26
+
+In `supabase/functions/job-board/normalize.ts`, above: `const workMode = detectWorkMode(location, title, dept);`
+
+No structured work-mode field anywhere in the measured payloads —
+text detection or nothing, per the trinary-or-nothing contract.
+
+## t105-27
+
+In `supabase/functions/job-board/normalize.ts`, above: `postedAt: safeIso(j.postDate),`
+
+A real ISO timestamp with offset; the shared ingest window does the
+age filtering, the adapter does none of its own.
+
+## t105-28
+
+In `supabase/functions/job-board/normalize.ts`, above: `if (!/^recruiting[0-9]*$/.test(pod)) return null;`
+
+The pod is part of the hostname; anything but the known shapes is a
+malformed token, not a new pod to trust blindly.
+
+## t105-29
+
+In `supabase/functions/job-board/normalize.ts`, above: `const locFull = [loc.name, loc.city, loc.province, loc.country].filter(Boolean).join(", ");`
+
+Detect from ALL location fields — the display name alone often lacks
+the province/country ("Hybrid - Toronto").
+
+## t105-30
+
+In `supabase/functions/job-board/normalize.ts`, above: `const WD_TODAY = /\b(today|hoy|aujourd'?hui|heute|vandaag|hoje|oggi|i dag|idag|今天|本日)\b|ausgeschrieben heute/i;`
+
+Relative Workday age → days, or null when unparseable. "Posted Today"=0,
+ "Posted Yesterday"=1, "Posted N Days Ago"=N, "Posted 30+ Days Ago"=31.
+
+## t105-31
+
+In `supabase/functions/job-board/normalize.ts`, above: `const WD_DAY_WORD = /\b(days?|d[ií]as?|jours?|tagen?|tage|dagen?|dagar?|giorni?|giorno|päivää?)\b|[天日]/i;`
+
+Day nouns across the locales Workday serves. Chinese/Japanese carry no word
+boundaries, so they are matched as bare characters.
+
+## t105-32
+
+In `supabase/functions/job-board/normalize.ts`, above: `const WD_MORE_THAN = /\+|\bm[áa]s de\b|\bplus de\b|\bmehr als\b|\bmeer dan\b|\bmais de\b|\bpi[uù] di\b|\bover\b|\bou plus\b|\boder mehr\b|\b`
+
+"more than N" in the same locales, plus Workday's own "N+" shorthand and
+the trailing "or more" forms (fr "ou plus", de "oder mehr", zh "以上").
+
+## t105-33
+
+In `supabase/functions/job-board/normalize.ts`, above: `if (!WD_DAY_WORD.test(s)) return null;`
+
+A day word is required before any number is believed — see the location
+tenant above.
+
+## t105-34
+
+In `supabase/functions/job-board/normalize.ts`, above: `return WD_MORE_THAN.test(s) ? n + 1 : n;`
+
+"30+" and "more than 30" both mean strictly more than 30, so they must
+land past the cap rather than exactly on it.
+
+## t105-35
+
+In `supabase/functions/job-board/normalize.ts`, above: `const days = workdayPostedDays(j.postedOn);`
+
+"2 Locations" is a multi-site placeholder, not a place — keep it as
+display text but it won't resolve to a country (honest).
+
+## t105-36
+
+In `supabase/functions/job-board/normalize.ts`, above: `const posted = /^\d{4}-\d{2}-\d{2}/.test(String(j.PostedDate ?? ""))`
+
+PostedDate is a plain YYYY-MM-DD the employer stated — keep it as a
+real date (unlike Workday's relative "Posted 3 Days Ago").
+
+## t105-37
+
+In `supabase/functions/job-board/normalize.ts`, above: `country: (typeof j.PrimaryLocationCountry === "string" && /^[A-Za-z]{2}$/.test(j.PrimaryLocationCountry))`
+
+PrimaryLocationCountry is a 2-letter ISO code straight from the
+employer — trust it over parsing the free-text location.
+
+## t105-38
+
+In `supabase/functions/job-board/normalize.ts`, above: `export function filterJobs(jobs: JobPosting[], f: JobFilter): JobPosting[] {`
+
+Multi-term AND across title+company+department; location is its own field
+so "engineer berlin" in q doesn't silently return nothing.
+
+## t105-39
+
+In `supabase/functions/job-board/normalize.ts`, above: `const agency = String(d.OrganizationName ?? d.DepartmentName ?? "").trim();`
+
+The agency IS the employer here; OrganizationName is the parent
+department, DepartmentName the sub-agency. Prefer the specific one.
+
+## t105-40
+
+In `supabase/functions/job-board/normalize.ts`, above: `for (const h of rows) {`
+
+This site serves it and is the best live holder (or the only ranked
+one). Shed lower-ranked live copies, and every stamped ranked copy.
+
+## t105-41
+
+In `supabase/functions/job-board/stale-lane.ts`, above: `/** Boards the stale lane may add to one cold slice. A ceiling, not a plan. */`
+
+Stale-board classification for a cold-slice "stale lane".
+
+WIRED in 2026-09-09.69: index.ts imports this module and follows the plan
+below step for step (the lane sits between the retry lane and the base
+slice; its fold and the `stale_lane` meta write sit beside the
+board_failures write at hop end; status publishes `staleLane`). Everything
+here is pure and unit-tested
+(src/test/every-stale-board-is-named-and-classified.test.ts), which also
+pins the wiring sites in index.ts.
+
+WHAT IT ANSWERS. get_freshness_stats() says the oldest stamp is 14.6 days
+old and names nobody. get_stalest_boards() (20260909218000) names the
+boards; this module says WHY each one is stale, so the lane fetches only the
+ones a fetch could fix and a human reads only the ones it cannot.
+
+MEASURED 2026-09-10 (rows in the 20260909218000 header): of the twelve
+oldest stamps, SEVEN are in the OVERSIZE registry (cgsfederal 36.5 MB,
+cscgeneration-2, paytmpayments, gopuff, trilongroup, gorh, aaff) — the list
+response aborts over the byte budget before parse, so a visit can never
+succeed and no stamp can land, hot phase or cold. Fetching them again is
+the one thing that cannot help, which is the first thing a stale lane has
+to know. A theory that they were uncatalogued was refuted by evaluating
+JOB_SOURCES (both 'constructor' and 'applied' are ashby boards, packed
+`u(...)` entries a quoted-token grep cannot see).
+
+And the oldest of all, 'constructor', is stale for a reason no fetch fixes
+either: it is a property of Object.prototype, so every `Record<string, …>`
+keyed by token in the fetch path reads a FUNCTION for it where it expects
+undefined:
+
+  dormant[t]                   -> Object   (dormancy.ts classifyDormancy: `now - Object`
+                                            is NaN, the board is SKIPPED as dormant on
+                                            every cold slice since 2026-07-14)
+  params.streaks[token] ?? 1   -> Object   (dormancy.ts selectRetries — NaN backoff)
+  deepCursors[s.token] ?? 0    -> Object   (index.ts — NaN offset, if it ever got that far)
+
+That is why its only stamps come from demand fetches, which bypass the
+skip-list. This repo has hit the trap three times before; this is the
+fourth, and it is live. So the FIRST class below is 'prototype_name', it is
+decided before anything else, and this module never indexes a Record by
+token: every collection in StaleContext is a Set or a Map, and the one
+helper that ingests a meta Record (tokensOf) walks OWN keys.
+
+── WIRING PLAN (for index.ts, after the cold slice is sealed) ──────────────
+
+  1. Read the tail once per cold hop, not per board:
+       const { data } = await client.rpc("get_stalest_boards",
+         { p_limit: STALE_RPC_LIMIT, p_min_age_hours: STALE_LANE_MIN_AGE_H });
+     A null/error result means "no lane this hop" — never a failure.
+     STALE_RPC_LIMIT is index.ts's (60 in .69, raised from 20): the head of
+     the oldest-first list is where permanent residents live — oversize
+     boards never stamp, unresolved tokens stay — and a 20-row window
+     clogged with them silently. So did the 60-row one: the first live
+     pass after .70 read asked 60 / oversize 59 / prototype_name 1 /
+     unexplained 0, windowFull, fetched 0 — the residents outnumber any
+     window. Since .71 the call passes p_exclude = staleExclusion(...)
+     (migration 20260909222000): the prototype names ∪ OVERSIZE_BOARDS
+     ∪ the unresolved tokens, so none of them occupies the window and
+     `windowFull` now means "60 rows AFTER exclusion and still nothing
+     unexplained" — a state index.ts also writes as a warn line.
+
+  2. Build the context from state the hop already holds. Every field is a
+     Set/Map; convert meta Records with tokensOf() (own keys only):
+       catalogued:         new Set(JOB_SOURCES.map((s) => s.token))
+       quarantinedVendors: quarantinedVendors                 (already a Set)
+       oversize:           the registry's tokens (its keys are board keys since .90, n422)
+       dormant:            tokensOf(boardFailures.dormant)
+       failing:            tokensOf(boardFailures.failedAt) ∪ tokensOf(streaks)
+       tries:              readStaleTries(staleMeta?.v)       (meta k = "stale_lane")
+
+  3. verdicts = classifyStale(rows, ctx);
+     lane = selectStaleLane(verdicts, { perSlice: STALE_PER_SLICE,
+              exclude: tokens already in this slice ∪ retry lane });
+     Append lane's JobSource entries to the slice the way the retry lane
+     appends retryBoards — same fetch, same stamp, same failure fold.
+     STALE_PER_SLICE = 3 keeps the lane inside the slice's posting budget
+     (three boards at MAX_POSTINGS_PER_VISIT is under one DEEP_PER_SLICE
+     board); it is a ceiling, not a plan.
+
+  4. After the fetch, fold the attempt: tries = bumpStaleTries(tries, lane,
+     okTokens) — a token that STAMPED this slice leaves the map, whether
+     this lane fetched it or the rotation did (okTokens is every stamp the
+     slice landed, so an 'unresolved' board the rotation later fixes is
+     forgotten on the hop that fixes it and starts from zero if it ever
+     goes stale again); a lane-fetched token that did not stamp counts one
+     more try. Persist writeStaleTries(tries) under meta k = "stale_lane"
+     beside `at`. At STALE_TRIES_MAX the token classifies as 'unresolved',
+     the lane stops spending fetches on it, and since .71 it is EXCLUDED
+     from the window (step 1) — so it must be named from the tries map
+     (unresolvedTokens), not from the window it no longer occupies.
+
+  5. Surface the verdicts on /status as `staleLane: { at, classes:
+     {class: count}, unresolved: [tokens], prototypeNames: [tokens],
+     excludedUnresolved: unresolvedTokens(tries) }` so the classes no fetch
+     can fix are visible without a log grep — including the unresolved
+     tokens the exclusion keeps out of every window row.
+
+  Guard already in place: src/test/a-token-named-constructor-reads-a-
+  function-from-the-map.test.ts flags any Record<string, …> read by a token
+  key on the fetch path. Adding a new token-keyed Record for this lane fails
+  that test; use a Map.
+──────────────────────────────────────────────────────────────────────────
+
+## t105-42
+
+In `supabase/functions/job-board/query-place.ts`, above: `import { locationTerms, METRO_ALIASES, sanitizeTerm, STATE_ALIASES } from "../_shared/location-terms.ts";`
+
+A PLACE TYPED INTO THE SEARCH BOX IS A PLACE (wave 4, job-board .93).
+
+"nurse jobs in Texas" matched 104 titles; q "nurse" + location "Texas" 1,592
+(live 2026-10-12). A trailing "in / near / around <place>" moves into the
+location (or country) filter only when the board knows the place by name: a
+state or province, a metro alias, normalize.ts's city table, "City, ST" or a
+country. "Engineer in Training" stays text. Named in intentFilters, undone
+by noIntent.
+
+"City, ST" is the city in that state under every spelling: "Austin, TX" held
+2,564 rows, "Austin, Texas" 1,297 more, bare "Austin" 5,505 with Austin MN.
+
+Pure, so vitest walks it.
+
+## t105-43
+
+In `supabase/functions/job-board/query-place.ts`, above: `export const COUNTRY_NAMES: Readonly<Record<string, string>> = {`
+
+Country names as people type them, with the code the country column holds.
+The test reads every entry through normalize.ts's statedCountry, so this
+cannot name a country differently from the column. Short forms count only in
+capitals ("in US", "in UK"), never "us".
+
+## t105-44
+
+In `supabase/functions/job-board/query-place.ts`, above: `const CITY_NOT_FROM_QUERY: ReadonlySet<string> = new Set(["reading", "nice", "cali", "bern", "gent", "roma"]);`
+
+City-table entries never taken from a query: English words ("in reading",
+"nice") and fragments of other names ("cali", "bern", "gent", "roma").
+
+## t105-45
+
+In `supabase/functions/job-board/query-place.ts`, above: `export function liftTrailingPlace(q: string, filler: ReadonlySet<string>): PlaceLift | null {`
+
+The trailing place a query names, or null. `filler` is the board's own list
+of words that cannot be in a title: when the head is only those ("jobs in
+Texas"), the head becomes "" and the request browses the place.
+
+## t105-46
+
+In `supabase/functions/job-board/query-place.ts`, above: `if (NEGATION_BEFORE_PLACE.test(m[1])) return null;`
+
+S12-172: a place after a negation is the place NOT wanted. "nurse jobs not
+in Texas" was searched as location Texas; the board has no place
+exclusion, so the words stay words.
+
+## t105-47
+
+In `supabase/functions/job-board/query-place.ts`, above: `const NEAR_THE_SEARCHER = /^(?:(?:jobs?\s+)?(?:near|around|close\s+to)\s+(?:me|here|my\s+(?:area|location|city|town|home))|near\s*by|my\s+(?`
+
+A location asking for the searcher's own surroundings ("near me", "nearby",
+"my area"). The board never learns where a searcher is, so it names no
+place; searched as words it matched nothing (2026-11-22: "registered nurse"
+with location "near me" found 0, with no location 10,000).
+
+## t105-48
+
+In `supabase/functions/job-board/query-place.ts`, above: `const NAME_BEFORE_PLACE = /(?:^|\s)(?:of|at|for|the|and|&|de|du|del|la|le|bei|north|south|east|west|northern|southern|eastern|western|centra`
+
+A head ending on a word that makes the place part of a name: "university of
+texas", "bank at boston", "jobs for the city of chicago" are employers, not
+places to search in.
+
+## t105-49
+
+In `supabase/functions/job-board/query-place.ts`, above: `export function liftBarePlace(q: string, filler: ReadonlySet<string>): PlaceLift | null {`
+
+A PLACE TYPED AFTER THE ROLE WITH NO "IN" (2026-11-22).
+
+"registered nurse new york" matched 2 titles and "software engineer new
+york" 1, while the same words with location New York found 632 and
+hundreds: the board searched "new" and "york" as title words. People type
+the place straight after the role far more often than "in <place>", so the
+last three, two or one words move into the location filter when
+knownPlace knows them, longest first ("new york city" before "york city").
+
+What stays words: a two-letter code (PA is a physician assistant and OR an
+operating room, however they are typed), a place after a negation (S12-172)
+or after "of / at / for" (an employer's name), and a query that is only the
+place. Disclosed in intentFilters and undone by noIntent, as the "in" form is.
+
+## t105-50
+
+In `supabase/functions/job-board/query-place.ts`, above: `export function typedRowsFirst<T extends { id?: unknown }>(typed: T[], placed: T[], keep = 3): T[] {`
+
+The first page of a search read with a bare place: up to `keep` rows of the
+words as typed, then the rows in the place, each posting once. A title typed
+whole ("Teller Washington", whose posting is in Amarillo) still finds its own
+row first, and "registered nurse new york" finds the nurses in New York.
+
+## t105-51
+
+In `supabase/functions/job-board/query-place.ts`, above: `export function negatedTrailingPlace(q: string, filler: ReadonlySet<string> = new Set()): { head: string; place: string } | null {`
+
+A known place typed after a negation ("nurse jobs not in Texas"): the board
+cannot leave a place out, and left as words the search matched nurse AND
+texas, all Texas rows. The head without the negation and the place, which
+the caller searches instead and discloses as an exclusion it could not apply.
+`filler` as liftTrailingPlace reads it: a head of only those words is ""
+("jobs not in London" browses, rather than search titles saying "Jobs").
+
+## t105-52
+
+In `supabase/functions/job-board/query-place.ts`, above: `export function placeTerms(raw: unknown): { terms: string[]; expandedFrom: string | null } {`
+
+The location strings to search, as locationTerms answers, except that
+"City, ST" / "City, State" searches the city in that state under each
+spelling the employers use: "Austin, TX", "Austin, Texas", "Austin,TX".
+
+## t105-53
+
+In `supabase/functions/job-board/rotation.ts`, above: `failedTotal?: number;`
+
+How many boards actually failed this pass. failedAcc is CAPPED at the last
+120 entries, and every consumer read that ceiling as the count — so a pass
+failing 120 boards looked identical to one failing 3,000, and any class
+breakdown drawn from the array samples the pass's tail rather than its
+population. The cap stays (the array lives in a meta row); the count
+travels beside it.
+
+## t105-54
+
+In `supabase/functions/job-board/rotation.ts`, above: `/**`
+
+NOTE FOR THE NEXT FIELD ADDED HERE: advanceProgress builds `next` as an
+EXPLICIT object literal, not a spread of `prev`. A field added to this
+interface and passed in by the caller is therefore dropped on every slice
+unless it is also listed in both return paths below — which is precisely
+how failedTotal shipped reading 0 forever in 2026-08-24.18, one build after
+it was introduced to fix a different silently-dropped number.
+
+## t105-55
+
+In `supabase/functions/job-board/rotation.ts`, above: `export function advanceProgress(params: {`
+
+Advance the cursors for one hop.
+
+`baseSliceLen` MUST be the number of COLD_LIST boards this hop consumed —
+i.e. the length of the slice taken at the cursor, before demand/bootstrap
+boards are prepended. It is deliberately not derived from the fetched slice:
+every board fetched outside the cursor window is extra work, never progress.
+At the tail this is shorter than a full COLD_SLICE, which is also why the
+caller must not substitute the constant.
+
+`wrapped` is true exactly when this hop carried the cursor past the end of
+COLD_LIST — the moment the entire cold tail has been re-verified, which is
+what the cold_rotation freshness stamp records.
+
+## t105-56
+
+In `supabase/functions/job-board/rotation.ts`, above: `wrapped: baseSliceLen > 0 && cold < prev.cold,`
+
+A hop that consumed nothing (empty tail slice) hasn't wrapped, even
+though cold === prev.cold satisfies a naive "went backwards" test.
+
+## t105-57
+
+In `supabase/functions/job-board/rotation.ts`, above: `export function baseConsumedPrefix(baseKeys: readonly string[], consumed: ReadonlySet<string>): number {`
+
+How many base boards the cold cursor passes after a slice that survived: up
+to the first one neither started nor skipped as dormant. A count of starts
+re-read the board after each dormant skip, and passed a board deferred ahead
+of later starts (sweep S8-087; rationale n446 in docs/job-board-index-notes.md).
+
+## t105-58
+
+In `supabase/functions/job-board/shadow.ts`, above: `export const CATEGORY_SHADOW_VERSION = 1;`
+
+The employer table rides THIS version, not CATEGORIZE_VERSION: a shadow
+re-pass can be kicked without touching the rules version (journal pipeline,
+STEP 6). Bump when an employer entry or guard changes.
+
+## t105-59
+
+In `supabase/functions/job-board/shadow.ts`, above: `/** Neighbours per query over the 2,272 title-only anchors (mechA/classify.mjs K = 15). */`
+
+── Mechanism 3: EMBED gates (F2; mechA/score.mjs; 160 hand-judged rows) ───
+Mirrored in embed-classify.ts, which owns the scorer; a guard asserts the
+two spellings agree so the gate that is audited is the gate that ships.
+
+## t105-60
+
+In `supabase/functions/job-board/shadow.ts`, above: `{`
+
+JCPenney — 130/131 unguarded; the survivor is "Program Mgr Wholesale
+Digital" (product), now guarded out.
+
+## t105-61
+
+In `supabase/functions/job-board/shadow.ts`, above: `{`
+
+Dollar Tree — 130/133 unguarded (two WMS coordinators, one 2nd-shift
+department supervisor); WMS/shift/distribution/DC rows stay.
+
+## t105-62
+
+In `supabase/functions/job-board/shadow.ts`, above: `{`
+
+Kroger — 115/120 unguarded. Titles are "DEPARTMENT/ROLE"; the guard reads
+ONLY the text before the first slash (DISTRIBUTION - ORDER SELECTOR,
+TRANSPORTATION/HOSTLER, LOSS PREV/... stay; GROCERY/DISTRIBUTION HELPER
+does not trip it). Two ambiguous HR-support rows are KEPT and count
+against: 115/117 = 0.983.
+
+## t105-63
+
+In `supabase/functions/job-board/shadow.ts`, above: `{`
+
+Myview (the paradox_careers tenant: the FR grocery titles) — 114/120
+unguarded, exactly the bar; Director / Senior Manager / Coordinator /
+Co-Op rows stay. Two ambiguous rows kept (Store Administrator, Receiver):
+114/116 = 0.983.
+
+## t105-64
+
+In `supabase/functions/job-board/shadow.ts`, above: `{`
+
+Albertsons — CONDITIONAL: 112/120 unguarded (0.933 fails the bar);
+guarded 112/112 on both pages. fuel / receiver / (prod) / insights /
+senior manager rows stay.
+
+## t105-65
+
+In `supabase/functions/job-board/slim-stream.ts`, above: `export async function beforeDeadline<T>(p: Promise<T>, deadlineAt: number, late: (v: T) => void): Promise<T> {`
+
+Settle `p` before `deadlineAt` or reject. A result that lands late is handed
+to `late`, so a response nobody waited for is still released.
+
+## t105-66
+
+In `supabase/functions/job-board/slim-stream.ts`, above: `export async function* jsonArrayElements(`
+
+Yield the bytes of each object (or array) element of one array in a JSON
+document, without ever holding the document. `key` null: the document is the
+array. Otherwise the array is the value of that key at depth 1 only.
+
+Throws on a document whose first byte is the wrong shape, on a target that
+never appears, on EOF before the document closes, on one element larger than
+`maxElementBytes`, and when a read does not arrive by `deadlineAt`.
+
+## t105-67
+
+In `supabase/functions/job-board/slim-stream.ts`, above: `let bs = -2;`
+
+Next backslash at or after the last search; -1 none left in this chunk,
+-2 not searched. Cached, or a long run of strings with no escape in them
+rescans the rest of the chunk once per string.
+
+## t105-68
+
+In `supabase/functions/job-board/slim-stream.ts`, above: `export async function streamSlim(`
+
+The vendor's own document shape with only the normaliser's fields kept, and
+each in-window posting's description pre-built into `descriptionPlain`, the
+field index.ts's description code reads first for both vendors.
+
+## t105-69
+
+In `supabase/functions/job-board/slim-stream.ts`, above: `const held: Array<{ ms: number; row: J; len: number }> = [];`
+
+An undated posting holds its text at ms Infinity: it outranks every dated
+arrival and is the last thing given up.
+
+## t105-70
+
+In `supabase/functions/job-board/slim-stream.ts`, above: `while (meta + descChars > o.descCeiling && held.length > 0) evict(oldestHeld());`
+
+Metadata outranks EVERY held description, undated ones included, so the
+ceiling bounds the two together and retained never passes maxBytes.
+
+## t105-71
+
+In `supabase/functions/job-board/index.ts`, above: `const VERIFY_MAX_IDS = 5;`
+
+.88 (abuse-guards.ts): what one anonymous call may cost. verify fans out to
+vendors, report and click each write a row; a person never needs more.
+
+## t105-72
+
+In `supabase/functions/job-board/index.ts`, above: `const listUrl = (s: JobSource, startOffset = 0, details = !isLight(s)) =>`
+
+startOffset is honoured only by the paginating vendors; every other branch
+fetches a whole feed and ignores it.
+
+## t105-73
+
+In `supabase/functions/job-board/index.ts`, above: `? (({ host, token }) => 'https://${host}/v1/boards/${token}/jobs?${isLight(s) ? "" : "content=true&"}pay_transparency=true')(greenhouseApi(s`
+
+content=true costs a bigger payload but delivers every description in
+ONE call — fit-ranking coverage for GH boards, plus real departments.
+pay_transparency=true adds the board's own stated pay ranges, light or not (S9-010, n1602).
+
+## t105-74
+
+In `supabase/functions/job-board/index.ts`, above: `if (!body || status === 204 || status === 205 || status === 304) return src as Response;`
+
+204/205/304 may not carry a body at all; constructing one with a stream
+throws. Nothing to bound either way.
+
+## t105-75
+
+In `supabase/functions/job-board/index.ts`, above: `discardBody(res);`
+
+The 429's own body is never read. Release it rather than leave the
+connection hanging while we sleep out the Retry-After.
+
+## t105-76
+
+In `supabase/functions/job-board/index.ts`, above: `windowed: totalPages > RIPPLING_PAGE_CAP || startPage > 0 || broke,`
+
+A board inside the cap read from the top, all the way down, is read
+whole, so absence IS provable and the prune must stay on for it.
+
+## t105-77
+
+In `supabase/functions/job-board/index.ts`, above: `const ADP_CHUNK = 4;`
+
+Four concurrent page fetches per board, matching the census tooling's
+politeness ceiling — same chunking rationale as oracle and icims.
+
+## t105-78
+
+In `supabase/functions/job-board/index.ts`, above: `const { body, over, late } = await readChunkPage(res);`
+
+undefined = body unreadable, distinct from a mid-walk HTTP miss; `over`
+= the byte bound aborted it, which ends the walk, never fails the board.
+
+## t105-79
+
+In `supabase/functions/job-board/index.ts`, above: `const ORACLE_PAGE_SIZE = 100;`
+
+Oracle CE REST accepts a larger page than Workday; 20 × 100 = up to 2000
+postings/board/pass, which exhausts every tenant in the first tranche.
+
+## t105-80
+
+In `supabase/functions/job-board/index.ts`, above: `if (all.length >= MAX_POSTINGS_PER_VISIT) break outer;`
+
+Memory ceiling, not end-of-feed: `exhausted` stays false so
+nextOffset resumes here rather than wrapping to the top.
+
+## t105-81
+
+In `supabase/functions/job-board/index.ts`, above: `const pastCap = base >= USAJOBS_RESULT_CAP;`
+
+Past the deepest page the API serves nothing is asked: the walk restarts
+the lap below without claiming the feed's end (n420).
+
+## t105-82
+
+In `supabase/functions/job-board/index.ts`, above: `const { jobs, raw, windowed, feedTotal } = await fetchJazzhr(s, fetchWithTimeout);`
+
+HTML career page, one unpaginated list. The adapter owns the parse,
+the row cap and the notfound-at-200 guard (vendors/jazzhr.ts).
+
+## t105-83
+
+In `supabase/functions/job-board/index.ts`, above: `if (svc && (auth === 'Bearer ${svc}' || req.headers.get("apikey") === svc)) return "maintenance";`
+
+A LABEL, not an authorisation decision — the platform already
+authenticated whatever this token is before the request reached us.
+
+## t105-84
+
+In `supabase/functions/job-board/index.ts`, above: `for (const r of rows) keep.add(String(r.id));`
+
+Keep exactly the rows whose closures did not land; an aged row
+above may go only if its exit landed (kept above otherwise).
+
+## t105-85
+
+In `supabase/functions/job-board/index.ts`, above: `if (demandTaken.length) await stampDemandServed(client, demandTaken, Date.now()).catch(() => {});`
+
+The demand board this admitted slice took starts its cooldown and counts
+against the hour, in the row only the refresh writes.
+
+## t105-86
+
+In `supabase/functions/job-board/index.ts`, above: `const dbFailedKeys: string[] = [];`
+
+Boards whose feed read but whose rows OUR database would not read or
+store (S11-023): neither a vendor failure nor a stored visit.
+
+## t105-87
+
+In `supabase/functions/job-board/index.ts`, above: `if (skipTokens.has(boardKeyOf(s))) { baseConsumed.add(boardKeyOf(s)); continue; }`
+
+Dormant, not due for recheck: skip the dead fetch (no postings to gain,
+~20s of FETCH_TIMEOUT to lose). Not counted as attempted below.
+
+## t105-88
+
+In `supabase/functions/job-board/index.ts`, above: `const lapKey = '${s.source}:${s.token}';`
+
+See LapState: token-keyed would let a same-token board on ANOTHER
+vendor read and delete this board's lap.
+
+## t105-89
+
+In `supabase/functions/job-board/index.ts`, above: `const exp = detectExperience(j.title ?? "", lightDescs ? null : (descs.get(j.id) ?? null), j.level);`
+
+Experience band from the best text we have this pass (title + the
+fetched description where the vendor provides one). null → "unspecified".
+
+## t105-90
+
+In `supabase/functions/job-board/index.ts`, above: `...(lightDescs ? {} : { description: clean(descs.get(j.id) ?? null) }),`
+
+Light boards omit the column so previously stored descriptions
+survive the upsert instead of being nulled.
+
+## t105-91
+
+In `supabase/functions/job-board/index.ts`, above: `let regionColUnknown = false;`
+
+pre-migration: region_code absent → never patch it, or every visited
+row of every board queues a no-op correction forever (below).
+
+## t105-92
+
+In `supabase/functions/job-board/index.ts`, above: `const logMark = changeLog.length;`
+
+Where this posting's notes begin, so the cap can cut on a whole
+posting rather than between two of its fields.
+
+## t105-93
+
+In `supabase/functions/job-board/index.ts`, above: `const capped = (v: unknown): string | null =>`
+
+A NUL byte is legal in a JS string and illegal in a Postgres text
+value: one would fail the entire batched insert.
+
+## t105-94
+
+In `supabase/functions/job-board/index.ts`, above: `if (changeMarks.length < corrections.length) changeMarks.push(changeLog.length);`
+
+Keep the marks index-aligned with the array above: one entry per
+queued patch, holding the log length at that moment.
+
+## t105-95
+
+In `supabase/functions/job-board/index.ts`, above: `const seen = existingById.get(String(row.id))?.first_seen;`
+
+Undated: effective_posted is first_seen — ours for a row we
+already hold, and now for one this pass is inserting.
+
+## t105-96
+
+In `supabase/functions/job-board/index.ts`, above: `waitUntil(Promise.resolve(client.from("job_board_meta").upsert(`
+
+Attempt receipt: without it, "the cron ran and the aggregate failed"
+and "nothing ever fired" are indistinguishable from meta alone.
+
+## t105-97
+
+In `supabase/functions/job-board/index.ts`, above: `const prevCoverage = await (async () => {`
+
+The previous figures, read by JSON PATH so this costs a few bytes rather
+than the 1.3-1.6MB the whole meta row weighs.
+
+## t105-98
+
+In `supabase/functions/job-board/index.ts`, above: `const { data: coVer } = await client.from("job_board_meta").select("v").eq("k", "country_version").maybeSingle();`
+
+Country not yet backfilled (fresh column on existing rows)? Same
+self-chaining sweep pattern; new rows carry country from ingestion.
+
+## t105-99
+
+In `supabase/functions/job-board/index.ts`, above: `const pbBacklog = pbAlive ? null : await undatedBacklog(client);`
+
+Read the backlog only when the cheap checks have not already decided, so
+the common "not due" path costs no extra query.
+
+## t105-100
+
+In `supabase/functions/job-board/index.ts`, above: `if (dropped < ids.length) { sweepStop = "delete-error"; break; }`
+
+A chunk that would not delete is read again first next time: stop
+rather than spin on it until the clock runs out.
+
+## t105-101
+
+In `supabase/functions/job-board/index.ts`, above: `const ids: string[] = [];`
+
+Page the oldest ids (PostgREST caps a response at 1,000 rows) so a big
+jump — e.g. a wider board selection — can be shed in one pass.
+
+## t105-102
+
+In `supabase/functions/job-board/index.ts`, above: `for (const src of JOB_SOURCES.filter((s) => s.token === tk)) {`
+
+Each board on the token, by its own vendor: a twin never takes the
+other vendor's name (n417).
+
+## t105-103
+
+In `supabase/functions/job-board/index.ts`, above: `const holds = (items: Array<{ externalPath?: string; bulletFields?: string[] }>) =>`
+
+The FULL stored id must appear, even when the base id is what we asked
+for — a sibling `JR3085-2` being open says nothing about `JR3085-1`.
+
+## t105-104
+
+In `supabase/functions/job-board/index.ts`, above: `const memoKey = '${src.source}:${src.token}';`
+
+The remaining vendors have no cheap per-job endpoint — fetch the board
+once (memoized per request) and check membership.
+
+## t105-105
+
+In `supabase/functions/job-board/index.ts`, above: `for (const it of (((raw as { items?: Array<{ data?: Record<string, unknown> }> }).items) ?? [])) {`
+
+iCIMS ships the full description (plus responsibilities/qualifications)
+on every LIST item — no per-posting fetch is ever needed for this vendor.
+
+## t105-106
+
+In `supabase/functions/job-board/index.ts`, above: `const url = applyUrl || 'https://${src.token}.breezy.hr/p/${externalId}';`
+
+No description on the /json list — it only exists on the posting page,
+as the schema.org JobPosting block Breezy emits for Google Jobs.
+
+## t105-107
+
+In `supabase/functions/job-board/index.ts`, above: `searches: v.prepared ?? null,`
+
+`prepared` is searches run, `released` is picks queued — the
+runner's two counts, under the stamp's shared field names.
+
+## t105-108
+
+In `supabase/functions/job-board/index.ts`, above: `firstId: ((ssMeta.data?.v ?? {}) as { firstId?: string }).firstId ?? null,`
+
+The final page's id window — the forensic detail the 17:50 pass
+lacked. Readable from outside without SQL access.
+
+## t105-109
+
+In `supabase/functions/job-board/index.ts`, above: `throttledCases: v.throttledCases ?? null,`
+
+"could not measure" vs "measured broken", visible where red is
+actually read — the stored payload had this and status hid it.
+
+## t105-110
+
+In `supabase/functions/job-board/index.ts`, above: `windowFull: typeof v.windowFull === "boolean" ? v.windowFull : null,`
+
+The window is clogged with boards no fetch can move; the stale
+tail behind it is going unexamined. Absent on a pre-.69 row.
+
+## t105-111
+
+In `supabase/functions/job-board/index.ts`, above: `const vhForced = body.force === true && await isMaintenance(req, body);`
+
+force re-probes every canary vendor: maintenance only (.88), or any
+anonymous loop could make each request a dozen vendor fetches.
+
+## t105-112
+
+In `supabase/functions/job-board/index.ts`, above: `const send = () => handleRequest(new Request(self, {`
+
+IN-PROCESS (.93): this bundle's own handler, not the network, whose
+per-trace cap on self-calls left the audit incomplete on 2026-10-12.
+
+## t105-113
+
+In `supabase/functions/job-board/index.ts`, above: `const attempt = () => send().then((res) => ({ res, err: null as unknown }), (err: unknown) => ({ res: null, err }));`
+
+The runtime refuses a self-call by THROWING RateLimitError, and answers
+503/546 under load: throttling, not a board defect (L1-07).
+
+## t105-114
+
+In `supabase/functions/job-board/index.ts`, above: `{ name: 'excludeAgencies="true"', body: { excludeAgencies: "true" }, expect: "excludeAgencies" },`
+
+The query-string boolean shape — the exact sendableOnly:"true"
+silence, pointed at the newest strict-boolean filter.
+
+## t105-115
+
+In `supabase/functions/job-board/index.ts`, above: `const { applied: ap } = normalizeFilters(c.body, JOB_SOURCES.length);`
+
+PRECISION — reuse the SAME predicate the live self-check uses, so the
+audit and the request agree by construction rather than by discipline.
+
+## t105-116
+
+In `supabase/functions/job-board/index.ts`, above: `if (truth !== null) {`
+
+Rows shift under the maintenance track between the two reads, so a
+small delta is the measurement, not a defect. 1% or 50 rows.
+
+## t105-117
+
+In `supabase/functions/job-board/index.ts`, above: `if (!brokeEarly && (!rows || rows.length < 500)) exhausted = true;`
+
+A short page only exhausts the phase if we CONSUMED it fully — a
+budget break mid-page must leave the remainder for the next hop.
+
+## t105-118
+
+In `supabase/functions/job-board/index.ts`, above: `const ppool = 5;`
+
+Same pool of 5 the bamboohr/rippling branch uses — the hop budget
+is already sized for per-posting work on those phases.
+
+## t105-119
+
+In `supabase/functions/job-board/index.ts`, above: `waitUntil(new Promise((r) => setTimeout(r, BACKFILL_HOP_PAUSE_MS))`
+
+Paced like the embed chain: back-to-back per-posting hops are a
+burst the vendors' CDNs eventually answer with throttling.
+
+## t105-120
+
+In `supabase/functions/job-board/index.ts`, above: `const missing: Record<string, string[]> = {};`
+
+Top missing keywords per posting — the "add these to compete" signal
+that turns a bare score into an actionable one on each card.
+
+## t105-121
+
+In `supabase/functions/job-board/index.ts`, above: `const matched: Record<string, string[]> = {};`
+
+Top MATCHED keywords — the "why you fit" half, so the score is explainable
+("you already have: React, TypeScript") not just a bare number.
+
+## t105-122
+
+In `supabase/functions/job-board/index.ts`, above: `await client.from("job_board_meta").upsert(`
+
+Touch meta each hop so the 24h staleness trigger can't spawn an
+overlapping sweep while this one is chaining.
+
+## t105-123
+
+In `supabase/functions/job-board/index.ts`, above: `if (!seedV.done && seeded > 0) {`
+
+Same guard on the empty path: an empty batch during seeding just
+means the queue hasn't caught up to the picker yet.
+
+## t105-124
+
+In `supabase/functions/job-board/index.ts`, above: `if (embedded === 0) {`
+
+Zero embedded from a non-empty batch means inference is unavailable in
+this runtime — settle instead of chaining a no-op loop forever.
+
+## t105-125
+
+In `supabase/functions/job-board/index.ts`, above: `const clickAllowed = addressAllowance((n, a) => client.rpc(n, a), req.headers, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", "job-board-c`
+
+.88: past an hour's allowance per address the beacon still answers,
+and records nothing (abuse-guards.ts addressAllowance).
+
+## t105-126
+
+In `supabase/functions/job-board/index.ts`, above: `if (!(await addressAllowance((n, a) => client.rpc(n, a), req.headers, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", "job-board-verify", V`
+
+Its own allowance on top of the board meter, because a call fans out to
+vendors. No answer is not a closure: both callers keep the posting.
+
+## t105-127
+
+In `supabase/functions/job-board/index.ts`, above: `if (!pErr && (!page || page.length === 0)) {`
+
+A board at the end of the id range yields nothing; wrap to the
+vendor's start rather than silently contributing zero.
+
+## t105-128
+
+In `supabase/functions/job-board/index.ts`, above: `const missingSources = Object.entries(vendorRows)`
+
+A vendor whose count is unknown (null) is treated as POSSIBLY having
+postings, so it is reported missing rather than quietly written off.
+
+## t105-129
+
+In `supabase/functions/job-board/index.ts`, above: `basis: "planner estimate" as const,`
+
+Coverage shares are planner estimates, not a census — named here so a
+reader is never left to assume the stronger claim.
+
+## t105-130
+
+In `supabase/functions/job-board/index.ts`, above: `const wmRead = jobRow.work_mode ? null : detectWorkMode(jobRow.location as string | null, jobRow.title as string | null);`
+
+Description deliberately NOT passed — see the note at the desc-sweep
+call site. detectWorkMode is title/location only, by contract.
+
+## t105-131
+
+In `supabase/functions/job-board/index.ts`, above: `return json({ vendor: source, supported: true, questions, requirements });`
+
+supported means "we saw the real form" — a form with no custom
+questions is still real, and its document list still helps.
+
+## t105-132
+
+In `supabase/functions/job-board/index.ts`, above: `if (error || !Array.isArray(data)) return jobs;`
+
+On failure leave the field ABSENT. Falling back to last_seen would restore
+the exact bug this removes.
+
+## t105-133
+
+In `supabase/functions/job-board/index.ts`, above: `...(typeof r.snippet === "string" && r.snippet.includes("[[") ? { snippet: r.snippet } : {}),`
+
+Tier-2 ranked searches only: the ts_headline fragment showing WHERE a
+description-matched result matched ([[ ]] delimiters, client-rendered).
+
+## t105-134
+
+In `supabase/functions/job-board/index.ts`, above: `/** What a name scope did, for the answer: resolved names, and refused ones with their candidates. */`
+
+Cluster folding lives in ./clusters.ts so a test can WALK it — see the
+header there for the phantom-location incident that forced the move.
+
+## t105-135
+
+In `supabase/functions/job-board/index.ts`, above: `const k = c.k === undefined ? "ep" : typeof c.k === "string" ? c.k : "";`
+
+Absent means "ep": a cursor issued by the previous deploy, which only ever
+issued them for the effective_posted walk, still seeks instead of 500ing.
+
+## t105-136
+
+In `supabase/functions/job-board/index.ts`, above: `...(caller === "mcp" ? {} : { shown: shownSet(shownJobs) }),`
+
+The denominator: the head of the page this response returns. Never
+for an AI's search (owner, 2026-10-11): MCP rows keep the query only.
+
+## t105-137
+
+In `supabase/functions/job-board/index.ts`, above: `totalAllCompanies: safeMetaTotal ?? 0,`
+
+The SERVABLE board-wide count, beside the withheld per-search one —
+the same figure `total` publishes on the unfiltered browse.
+
+## t105-138
+
+In `supabase/functions/job-board/index.ts`, above: `const inBlock = offset - blockStart;`
+
+Sliced INSIDE the block: `offset` is a global position, the window is
+now a block of it.
+
+## t105-139
+
+In `supabase/functions/job-board/index.ts`, above: `...exclusionCeiling(excludedTerms, knownTotal),`
+
+The pre-exclusion figure, republished as the labelled ceiling it
+is. knownTotal is null at the cap, so a full block offers nothing.
+
+## t105-140
+
+In `supabase/functions/job-board/index.ts`, above: `...rescueVendorsParam(applied),`
+
+One producer for the vendor list; this function spells the parameter
+differently for the reason recorded in the migration.
+
+## t105-141
+
+In `supabase/functions/job-board/index.ts`, above: `if (deepRingRawUsed) {`
+
+Ring-merged deep page: convert rawConsumed from survivor units to
+RAW SQL rows so nextOffset keeps walking SQL rank — see the mapper.
+
+## t105-142
+
+In `supabase/functions/job-board/index.ts`, above: `if (twoSubset || sortSalary || newestFirst) return null;`
+
+The SAME condition the cursor READER uses, for the discovery order:
+(effective_posted, id), untagged, unchanged.
+
+## t105-143
+
+In `supabase/functions/job-board/index.ts`, above: `...(cappedRes?.capped ? { countCapped: true } : {}),`
+
+The count stopped at the cap: the real figure is higher, so the client
+renders "10,000+" rather than presenting the cap as an exact total.
+
+
+## n1831-workday-walk
+
+In `supabase/functions/job-board/workday-walk.ts` (board .105, jobs audit 2026-12-08 fix 3).
+
+The W5 partition module (workday-partition.ts) plans and judges a facet-partitioned walk of a capped Workday board; this file runs one visit of it, and index.ts calls it from fetchBoard for the 14 PARTITION_BOARDS when the refresh loop asks (fetchBoard's fourth argument). One visit is one of four things, each bounded like today's visit (at most one 20-row page, or one walk of at most MAX_POSTINGS_PER_VISIT rows):
+
+- PLAN: the board's cursor is 0. One offset-0 read of the root with its facets; planPartition either opens a record (the lap opens: nextOffset > 0) or refuses, and the visit is today's plain walk from 0. A board that is mid-way through a plain walk when .105 deploys finishes that walk first (no record and a cursor past 0 is walk-only), so the first partition lap opens at its next wrap.
+- SPLIT: the next slice is at or over the cap. One offset-0 read with the slice's appliedFacets; refineSlice cuts it, or the record fails (f = 1).
+- WALK: the slice is walked from its own cursor with its appliedFacets, stopping at its own stated total (stopAt), so the wrap past its end is never asked for; a first visit that still runs past its stated end is clipped to it (clip), because those rows are page 0 again. noteSliceVisit records the visit.
+- END: nothing is left to read (every slice ended, or the record failed). One root offset-0 read; proveLap is the only gate. The visit returns nextOffset 0, and the lap proves only when proveLap says so, the lap record's epoch held (rec.f 0) and the cursor was past 0. A failed record ends the lap without proving and the next visit plans again.
+
+The cursor a partitioned board keeps in deep_cursor is not an offset: it is 1 + the rows the slices have read + the slice count, so it is above 0 for the whole lap (the deep lane keeps visiting the board) and moves on every visit. status.deepCursor.top/maxOffset therefore show it for these 14 boards. The records live in deep_cursor.__wdpart keyed like __laps ("workday:<token>"); readParts drops a malformed one (its board re-plans). A record another isolate wrote is kept unless this isolate visited that board; a record this isolate finished is removed.
+
+The rotation proveLap's staleness bound counts is PARTITION_ROTATION_MS (7 days), so a lap must finish within 3 to 4 weeks of opening; the lap record itself is pruned at 45 days. On a board the deep lane visits about three times a day, Accenture's ~40k rows (about 160 visits) may take longer than that and refuse its lap; it still serves the rows the cap hid. Measure status.cursor.cold twice after the deploy (project rotation cadence): a partitioned visit costs no more than a plain one.
+
+
+## n1834-usajobs-window
+
+In `supabase/functions/job-board/index.ts`, fetchUsajobs (board .105, jobs audit 2026-12-08 fix 4).
+
+The search API pages to 10,000 rows. Read in its default order with no date filter, the walk covered an undated slice of the open announcements, past-cap laps restarted without proving, and closed announcements lingered (2 of 12 sampled were closed). .105 asks DatePosted=30 (announcements opened in the last 30 days, the board's own window) sorted by opendate, newest first, so the walk reads the announcements the board can serve, a lap ends at the feed's end, and an announcement that leaves the feed closes after a proven lap. An announcement whose stated close date has passed was already closed by XR-1 (statedClosed at ingest, closeStatedClosed in the sweep).
+
+## n1832-workday-s22
+
+In `supabase/functions/job-board/workday-s22.ts` and checkLive's Workday branch (board .105, BUILD-QUEUE 1g).
+
+Workday's CXS posting read answers 403 with {"errorCode":"S22","message":"permission denied"} for a posting the employer took down (3 of 3 in the Datacircle round 2 check, 7 of 10 fresh closures in the 10-10 audit). checkLive read that as unknown. .105 reads the errorCode and, when WORKDAY_S22_CLOSES is on, reads the posting again and answers closed only if the second read is also 403 S22. A Cloudflare challenge (a 403 with an HTML body) carries no errorCode and stays unknown.
+
+WORKDAY_S22_CLOSES ships false: the build queue asks for a 300-row corpus of S22 answers checked against the employer's own page before one closes a posting (feedback: corpus first), and no such corpus exists offline. Until it is turned on the second read is never made and behaviour is .104's.
+
+
+## n1833-reposted
+
+In `supabase/functions/job-board/reposted.ts` and the description sweep (board .105, jobs audit 2026-12-08 finding 4).
+
+Paylocity's feed PublishedDate and UKG's list PostedDate move when a posting is re-posted under the same id; the posting page keeps the first date (Paylocity's JobPosting datePosted, UKG's OpportunityDetail PostedDate). The description sweep already fetches that page for each new row, so it now reads the first date there and, when it is more than a day before posted_at, writes first_posted_at (migration 20261208120000) in an update of its own, whose error before the migration is ignored. posted_at, effective_posted and the 30-day window are unchanged. The pane's and posting page's Posted row says "First posted ..., re-posted ..." where the row carries the date (listing-text.ts postedFactText); a card prints no age for these systems already.
+
+
+## n1835-workday-closed-share
+
+In `supabase/functions/job-board/index.ts`, the lap closure step and status (board .105, jobs audit 2026-12-08 fix 9).
+
+On the one visit that proves a lap, the lap record keeps c (the rows the lap found absent, age-outs excluded) and h (the rows the board held, age-outs excluded). status.deepCursor.laps.workdayClosedShare pools each Workday board's latest proven lap: closed / held is the share of served rows the board's own reads found gone. It replaces the outside closure check that Workday's Cloudflare challenges since 2026-12-02. Rows on Workday boards read whole in one visit close on that visit and are not in it.

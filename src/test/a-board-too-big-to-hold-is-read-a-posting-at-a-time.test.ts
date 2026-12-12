@@ -594,7 +594,7 @@ describe("(d) retention is bounded and the newest descriptions survive", () => {
 });
 
 describe("(e) the retry is a separate statement that never writes the failure verdict", () => {
-  const call = "r = await fetchBoard(s, (m) => { failReason = m; }, deepCursors.get(s.token) ?? 0);";
+  const call = "r = await fetchBoard(s, (m) => { failReason = m; }, deepCursors.get(s.token) ?? 0, wdParts);";
   const fetchAt = CODE.indexOf(call);
   const countAt = CODE.indexOf("if (r) fetchedInSlice += r.jobs.length;");
   const between = CODE.slice(fetchAt, countAt);
@@ -839,7 +839,7 @@ describe("(f) readOversizeBoard and the worker's retry, executed — not spelled
   // THE RETRY, lifted whole: the statement between the pinned fetch and the
   // landed-postings count, run with the worker's own names bound to a stub.
   const retryBlock = (() => {
-    const a = CODE.indexOf("r = await fetchBoard(s, (m) => { failReason = m; }, deepCursors.get(s.token) ?? 0);");
+    const a = CODE.indexOf("r = await fetchBoard(s, (m) => { failReason = m; }, deepCursors.get(s.token) ?? 0, wdParts);");
     const b = CODE.indexOf("if (r) fetchedInSlice += r.jobs.length;", a);
     const seg = CODE.slice(a, b);
     const i = seg.indexOf("if (!r && ");
@@ -919,7 +919,7 @@ describe("(f) readOversizeBoard and the worker's retry, executed — not spelled
 describe("(f2) CAP-8: one streamed read a slice, in either phase, after a heap preflight sized by the vendor; a refused board waits", () => {
   const RAWI = readFileSync(`${FN}/index.ts`, "utf8");
   const HEAP = num("HEAP_SOFT_LIMIT_MB");
-  const a = CODE.indexOf("r = await fetchBoard(s, (m) => { failReason = m; }, deepCursors.get(s.token) ?? 0);");
+  const a = CODE.indexOf("r = await fetchBoard(s, (m) => { failReason = m; }, deepCursors.get(s.token) ?? 0, wdParts);");
   const block = CODE.slice(a, CODE.indexOf("if (r) fetchedInSlice += r.jobs.length;", a));
   const retry = block.slice(block.indexOf("if (!r && "));
   const run = async (o: { source: string; hot?: boolean; streamedBefore?: number; heapMb?: number; light?: boolean }) => {

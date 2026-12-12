@@ -43,6 +43,8 @@ export interface BoardJob {
   remote: boolean;
   department: string | null;
   postedAt: string | null;
+  /** A re-post's first date from the employer's posting page (Paylocity, UKG); absent when none was read. */
+  firstPostedAt?: string | null;
   applyUrl: string;
   salary?: string | null;
   /** Definitive employer-stated work mode; null = the posting doesn't say (no tag shown). */

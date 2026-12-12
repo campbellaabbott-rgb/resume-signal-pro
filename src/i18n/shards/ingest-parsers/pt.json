@@ -29,6 +29,9 @@
       "rtlUnreliableDescription": "PDFs não guardam com segurança as letras árabes ligadas, então partes deste texto podem aparecer fora de ordem. Para a análise mais precisa, envie um .docx ou cole o texto do seu currículo.",
       "imagePagesSkipped": "Algumas páginas não tinham texto",
       "imagePagesSkippedDescription": "Páginas sem texto legível: {{pages}}. Lemos o resto. Se essas páginas fazem parte do seu currículo, envie um .docx ou cole o texto."
+    },
+    "reposted": {
+      "postedFact": "Publicada pela primeira vez em {{first}}, republicada em {{date}}, conforme as datas do sistema do empregador"
     }
   }
 }

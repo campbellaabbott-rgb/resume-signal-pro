@@ -7,11 +7,7 @@ import { CATEGORIZE_VERSION, proposeCategory } from "./categories.ts";
 export type Field = Exclude<JobCategory, "other">;
 
 // ── Versions ───────────────────────────────────────────────────────────────
-/**
- * The employer table rides THIS version, not CATEGORIZE_VERSION: a shadow
- * re-pass can be kicked without touching the rules version (journal pipeline,
- * STEP 6). Bump when an employer entry or guard changes.
- */
+// Rationale: docs/job-board-index-notes.md#t105-58
 export const CATEGORY_SHADOW_VERSION = 1;
 // Rationale: docs/job-board-index-notes.md#n1360-export-const-employer_defaults_valid_thr
 export const EMPLOYER_DEFAULTS_VALID_THROUGH_CATEGORIZE_VERSION = 10;
@@ -34,9 +30,7 @@ export const EMPLOYER_SECOND_PAGE_MIN = 0.95;
 // Rationale: docs/job-board-index-notes.md#n1361-export-const-employer_second_page_offset
 export const EMPLOYER_SECOND_PAGE_OFFSET_BAND: readonly [number, number] = [0.4, 0.6];
 
-// ── Mechanism 3: EMBED gates (F2; mechA/score.mjs; 160 hand-judged rows) ───
-// Mirrored in embed-classify.ts, which owns the scorer; a guard asserts the
-// two spellings agree so the gate that is audited is the gate that ships.
+// Rationale: docs/job-board-index-notes.md#t105-59
 /** Neighbours per query over the 2,272 title-only anchors (mechA/classify.mjs K = 15). */
 export const EMBED_K = 15;
 /** Similarity-weighted share of the top field among the K neighbours (share >= 0.6 alone is 15% wrong; with the bars below, 5/160 = 3.1%). */
@@ -124,42 +118,31 @@ export const EMPLOYER_DEFAULTS: ReadonlyArray<EmployerDefault> = [
     target: "hospitality_retail", mode: "strict", guard: null,
     purity: 120 / 120, n: 120, unguarded: { right: 120, n: 120 }, secondPage: { right: 60, n: 60, offset: 150 }, bucketTotal: 317,
   },
-  // JCPenney — 130/131 unguarded; the survivor is "Program Mgr Wholesale
-  // Digital" (product), now guarded out.
+  // Rationale: docs/job-board-index-notes.md#t105-60
   {
     token: "jobs.jcp.com", name: "JCPenney", judgedKey: "jobs.jcp.com",
     target: "hospitality_retail", mode: "strict", guard: /Program Mgr/i,
     purity: 130 / 130, n: 130, unguarded: { right: 130, n: 131 }, secondPage: { right: 60, n: 60, offset: 400 }, bucketTotal: 830,
   },
-  // Dollar Tree — 130/133 unguarded (two WMS coordinators, one 2nd-shift
-  // department supervisor); WMS/shift/distribution/DC rows stay.
+  // Rationale: docs/job-board-index-notes.md#t105-61
   {
     token: "dollartree~wd5~dollartreeus", name: "Dollar Tree", judgedKey: "dollartree~wd5~dollartreeus",
     target: "hospitality_retail", mode: "strict", guard: /WMS|shift|distribution|\bDC\b/i,
     purity: 130 / 130, n: 130, unguarded: { right: 130, n: 133 }, secondPage: { right: 57, n: 57, offset: 1500 }, bucketTotal: 3156,
   },
-  // Kroger — 115/120 unguarded. Titles are "DEPARTMENT/ROLE"; the guard reads
-  // ONLY the text before the first slash (DISTRIBUTION - ORDER SELECTOR,
-  // TRANSPORTATION/HOSTLER, LOSS PREV/... stay; GROCERY/DISTRIBUTION HELPER
-  // does not trip it). Two ambiguous HR-support rows are KEPT and count
-  // against: 115/117 = 0.983.
+  // Rationale: docs/job-board-index-notes.md#t105-62
   {
     token: "eluq~us2~CX_1", name: "The Kroger Co.", judgedKey: "eluq~us2~CX_1",
     target: "hospitality_retail", mode: "strict", guard: /^[^/]*\b(DISTRIBUTION|TRANSPORTATION|LOSS PREV)\b/i,
     purity: 115 / 117, n: 117, unguarded: { right: 115, n: 120 }, secondPage: { right: 57, n: 57, offset: 380 }, bucketTotal: 760,
   },
-  // Myview (the paradox_careers tenant: the FR grocery titles) — 114/120
-  // unguarded, exactly the bar; Director / Senior Manager / Coordinator /
-  // Co-Op rows stay. Two ambiguous rows kept (Store Administrator, Receiver):
-  // 114/116 = 0.983.
+  // Rationale: docs/job-board-index-notes.md#t105-63
   {
     token: "myview~wd3~paradox_careers", name: "Myview", judgedKey: "myview~wd3~paradox_careers",
     target: "hospitality_retail", mode: "strict", guard: /Director|Senior Manager|Coordinator|Co-Op/i,
     purity: 114 / 116, n: 116, unguarded: { right: 114, n: 120 }, secondPage: { right: 58, n: 58, offset: 750 }, bucketTotal: 1501,
   },
-  // Albertsons — CONDITIONAL: 112/120 unguarded (0.933 fails the bar);
-  // guarded 112/112 on both pages. fuel / receiver / (prod) / insights /
-  // senior manager rows stay.
+  // Rationale: docs/job-board-index-notes.md#t105-64
   {
     token: "eofd~us6~CX_1", name: "Albertsons Companies", judgedKey: "eofd~us6~CX_1",
     target: "hospitality_retail", mode: "conditional", guard: /fuel|receiver|\(prod\)|insights|senior manager/i,
