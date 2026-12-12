@@ -208,16 +208,20 @@ try {
   record("frontend + sitemap", false, String(e));
 }
 
-// ---- 6. Prerendered SEO pages actually served (informational) ----
-try {
-  const r = await fetch(`${SITE}/industries/healthcare`, { signal: AbortSignal.timeout(10000) });
-  const html = await r.text();
-  const served = html.includes("x-prerendered");
-  // Informational: the SPA fallback is reported, never passed.
-  if (served) record("prerendered pages served", true, "static HTML live — all crawlers see content");
-  else info("prerendered pages served", "NOT SERVED: the host answers with the SPA fallback, so only Google renders it (investigate hosting config)");
-} catch (e) {
-  record("prerendered pages served", false, String(e));
+// ---- 6. Prerendered SEO pages actually served (SEO audit 2026-11-28, upgrade 13) ----
+// A FAILURE, not information: with no marker, or with the homepage's canonical,
+// every address is an indexable copy of the homepage (scripts/baked-page-verdict.mjs).
+{
+  const { bakedPageVerdict, ALWAYS_BAKED } = await import("./baked-page-verdict.mjs");
+  for (const path of ALWAYS_BAKED.slice(0, 3)) {
+    try {
+      const r = await fetch(`${SITE}${path}`, { signal: AbortSignal.timeout(10000) });
+      const v = bakedPageVerdict(SITE, path, r.status, await r.text(), r.headers.get("cf-mitigated") ? `cf-mitigated: ${r.headers.get("cf-mitigated")}` : "");
+      record("prerendered pages served", v.ok, v.detail);
+    } catch (e) {
+      record("prerendered pages served", false, `${path}: ${String(e)}`);
+    }
+  }
 }
 
 // ---- 7. Migrations APPLIED — critical DB objects reachable (PGRST202/205 = unapplied) ----
