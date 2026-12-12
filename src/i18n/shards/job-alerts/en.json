@@ -1,7 +1,7 @@
 {
   "jobAlerts": {
     "heading": "Get new {{label}} by email",
-    "lede": "Once a week, straight from companies' own job boards. No account, and one click to stop.",
+    "lede": "On any day new matches appear on companies' own job boards. No account, and one click to stop.",
     "check": "Check your inbox: we sent a link to turn the alert on.",
     "emailLabel": "Email address",
     "placeholder": "you@example.com",
@@ -11,19 +11,19 @@
     "tooMany": "Too many sign-ups from this network. Try again later.",
     "privacyNote": "We use your address only for these alerts.",
     "privacyLink": "Privacy",
-    "unsubscribe": "Stop this weekly job alert. Any other alerts to this address are not affected.",
+    "unsubscribe": "Stop this job alert. Any other alerts to this address are not affected.",
     "labelAll": "jobs",
     "labelField": "{{field}} jobs",
     "labelCompany": "jobs at {{company}}",
     "labelSearch": "“{{q}}” jobs",
     "confirm": {
       "metaTitle": "Confirm your job alert | Resume Booster",
-      "metaDescription": "Turn on the weekly job alert you asked for.",
+      "metaDescription": "Turn on the job alert you asked for.",
       "title": "Turn on your job alert",
-      "lede": "Press the button and we'll email you the new openings once a week. You can stop it from any of those emails.",
+      "lede": "Press the button and we'll email you new openings on any day some appear. You can stop it from any of those emails.",
       "button": "Turn on my alert",
-      "doneNamed": "You're set. Once a week we'll email you the new openings for {{label}}.",
-      "done": "You're set. Once a week we'll email you the new openings.",
+      "doneNamed": "You're set. On any day new openings for {{label}} appear, we'll email them to you.",
+      "done": "You're set. On any day new openings appear, we'll email them to you.",
       "seeJobs": "See the jobs now",
       "scanTip": "Before you apply, check your resume against a posting with the free scan.",
       "scanLink": "Scan my resume",
@@ -33,6 +33,24 @@
     },
     "shareSearch": "Copy a link to this search",
     "shareCopied": "Link copied: anyone can open this search",
-    "shareFailed": "Couldn't copy the link"
+    "shareFailed": "Couldn't copy the link",
+    "nav": "Job alerts",
+    "labelSearchIn": "“{{q}}” jobs in {{place}}",
+    "labelRemote": "remote “{{q}}” jobs",
+    "page": {
+      "metaTitle": "Free job alerts by email | Resume Booster",
+      "metaDescription": "Tell us the role you want and where. We email you new openings from companies' own job boards on any day some appear. Free, no account.",
+      "title": "Free job alerts for the roles you want",
+      "lede": "Tell us the role and the place. On any day companies post new matching jobs on their own job boards, we email them to you. Free, no account, one click to stop.",
+      "roleLabel": "Role you want",
+      "rolePlaceholder": "e.g. registered nurse",
+      "placeLabel": "Place (optional)",
+      "placePlaceholder": "e.g. Austin, TX",
+      "remote": "Remote jobs only",
+      "needRole": "Enter the role you want.",
+      "another": "Add another role",
+      "seeNow": "See matching jobs now",
+      "how": "How it works: we send one email to confirm. After that, an email arrives only on days with new matches, never one with nothing in it."
+    }
   }
 }

@@ -13,7 +13,7 @@ import { getVisitorId, postTrackEvent } from "@/lib/track-transport";
  * no way to hear about new openings without making an account, and the board
  * re-reads employers' feeds all day. This box takes an address for the view
  * they are on; the job-alerts function mails one confirmation link (double
- * opt-in) and then the new openings once a week. Signed-in readers keep their
+ * opt-in) and then the new openings on any day some appear (20261212100000). Signed-in readers keep their
  * saved searches and company watches instead, so the page shows them neither.
  */
 export interface JobAlertParams {
@@ -30,9 +30,11 @@ type State = "idle" | "sending" | "sent" | "invalid" | "error";
 /**
  * WHERE THE BOX IS, so the funnel can say which door works (2026-12-08). The
  * board's own pages (/jobs, a field page, a company page) or the free scan
- * report, under the openings that matched the résumé just scanned.
+ * report, under the openings that matched the résumé just scanned; or the
+ * job alerts page itself (/job-alerts, 2026-12-12), where a reader names the
+ * role they want without searching first.
  */
-export type JobAlertSurface = "board" | "scan";
+export type JobAlertSurface = "board" | "scan" | "page";
 
 /**
  * THE ALERT FUNNEL IS COUNTED, or a box nobody fills in looks the same as one
@@ -48,7 +50,7 @@ export function trackJobAlert(step: JobAlertStep, surface?: JobAlertSurface): vo
   postTrackEvent({ testName: "job_board", variant: jobAlertVariant(step, surface), eventType: "view", visitorId: getVisitorId() });
 }
 
-const EMAIL = /^[^@\s<>,;"']+@[^@\s<>,;"']+\.[^@\s<>,;"'.]{2,}$/;
+export const ALERT_EMAIL = /^[^@\s<>,;"']+@[^@\s<>,;"']+\.[^@\s<>,;"'.]{2,}$/;
 
 export function JobAlertSignup({ params, label, page, className, surface = "board" }: { params: JobAlertParams; label: string; page: string; className?: string; surface?: JobAlertSurface }) {
   const { t, i18n } = useTranslation();
@@ -61,7 +63,7 @@ export function JobAlertSignup({ params, label, page, className, surface = "boar
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const address = email.trim();
-    if (!EMAIL.test(address)) { setState("invalid"); setMessage(null); return; }
+    if (!ALERT_EMAIL.test(address)) { setState("invalid"); setMessage(null); return; }
     setState("sending");
     setMessage(null);
     trackJobAlert("submit", surface);
@@ -89,7 +91,7 @@ export function JobAlertSignup({ params, label, page, className, surface = "boar
             {t("jobAlerts.heading", "Get new {{label}} by email", { label })}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {t("jobAlerts.lede", "Once a week, straight from companies' own job boards. No account, and one click to stop.")}
+            {t("jobAlerts.lede", "On any day new matches appear on companies' own job boards. No account, and one click to stop.")}
           </p>
           {state === "sent" ? (
             <p role="status" className="mt-3 flex items-center gap-2 text-sm font-medium text-foreground">

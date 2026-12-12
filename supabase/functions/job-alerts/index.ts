@@ -1,8 +1,9 @@
-// deploy-stamp: 2026-12-08T10:00Z
+// deploy-stamp: 2026-12-12T10:00Z
 // EMAIL-ONLY JOB ALERTS (owner, 2026-12-06: "a really good plg motion").
 //
 // A visitor on /jobs, a field page or a company page leaves an address and
-// gets that view's new openings once a week, with no account. Four actions:
+// gets that view's new openings on any day the board adds some (owner,
+// 2026-12-12; 20261212100000), with no account. Four actions:
 //
 //   subscribe   (browser) writes a PENDING alert and mails one confirmation
 //               link. Always answers the same "check your inbox", so it
@@ -15,7 +16,7 @@
 //   unsubscribe the digest's one-click pattern (_shared/unsubscribe-link.ts).
 //   send        (the scheduler only, x-email-cron) mails each confirmed alert
 //               its new openings since the last mail, in the saved-search
-//               digest's words, at most weekly, never a posting twice.
+//               digest's words, at most daily, never a posting twice.
 //
 // Pending alerts are never mailed anything but their one confirmation, and an
 // address on suppressed_emails is never mailed at all.
@@ -43,7 +44,7 @@ import { postedDaysAgo } from "../send-search-digest/posted.ts";
 import { alertBoardUrl, alertKey, alertLabel, normaliseAlertParams, normaliseEmail, type AlertParams } from "./alert.ts";
 import { ACCOUNT_COPY, CONFIRM_COPY, alertLanguage } from "./copy.ts";
 
-const FN_BUILD = "job-alerts.2026-12-08.1";
+const FN_BUILD = "job-alerts.2026-12-12.1";
 const SITE_URL = "https://resumebooster.work";
 const FROM = "Resume Booster <reports@resumebooster.work>";
 const corsHeaders = {
@@ -229,6 +230,7 @@ Deno.serve(async (req) => {
         if (stop) { suppressed++; skipped++; continue; }
         const p = normaliseAlertParams(a.ja_params);
         // New since the last mail; for the first, since the alert was confirmed (at most a week back).
+        // A daily alert (20261212100000) reads about a day: the claim is due 20 hours after the last.
         const weekAgo = Date.now() - 7 * 86_400_000;
         const since = a.ja_prev_sent_at ?? new Date(Math.max(weekAgo, Date.parse(a.ja_confirmed_at ?? "") || weekAgo)).toISOString();
         const callBoard = (extra: Record<string, unknown>) => fetch(boardBase, {

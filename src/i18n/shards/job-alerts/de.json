@@ -1,7 +1,7 @@
 {
   "jobAlerts": {
     "heading": "Neue {{label}} per E-Mail erhalten",
-    "lede": "Einmal pro Woche, direkt von den Karriereseiten der Unternehmen. Ohne Konto, mit einem Klick abbestellbar.",
+    "lede": "An jedem Tag, an dem neue Treffer auf den Karriereseiten der Unternehmen erscheinen. Kein Konto, ein Klick zum Beenden.",
     "check": "Sehen Sie in Ihr Postfach: Wir haben Ihnen einen Link zum Aktivieren des Alarms geschickt.",
     "emailLabel": "E-Mail-Adresse",
     "placeholder": "sie@beispiel.de",
@@ -11,19 +11,19 @@
     "tooMany": "Zu viele Anmeldungen aus diesem Netzwerk. Versuchen Sie es später erneut.",
     "privacyNote": "Wir nutzen Ihre Adresse nur für diese Alarme.",
     "privacyLink": "Datenschutz",
-    "unsubscribe": "Diesen wöchentlichen Job-Alarm beenden. Andere Alarme an diese Adresse bleiben unverändert.",
+    "unsubscribe": "Diesen Job-Alarm beenden. Andere Alarme an diese Adresse bleiben bestehen.",
     "labelAll": "Jobs",
     "labelField": "{{field}}-Jobs",
     "labelCompany": "Jobs bei {{company}}",
     "labelSearch": "Jobs für „{{q}}“",
     "confirm": {
       "metaTitle": "Job-Alarm bestätigen | Resume Booster",
-      "metaDescription": "Aktivieren Sie den wöchentlichen Job-Alarm, den Sie angefordert haben.",
+      "metaDescription": "Aktivieren Sie den angeforderten Job-Alarm.",
       "title": "Job-Alarm aktivieren",
-      "lede": "Drücken Sie den Button, und wir senden Ihnen einmal pro Woche die neuen Stellen. Sie können ihn in jeder dieser E-Mails abbestellen.",
+      "lede": "Drücken Sie den Knopf, und wir senden Ihnen neue Stellen an jedem Tag, an dem welche erscheinen. Sie können ihn in jeder dieser E-Mails beenden.",
       "button": "Alarm aktivieren",
-      "doneNamed": "Fertig. Einmal pro Woche senden wir Ihnen die neuen Stellen für {{label}}.",
-      "done": "Fertig. Einmal pro Woche senden wir Ihnen die neuen Stellen.",
+      "doneNamed": "Fertig. An jedem Tag, an dem neue Stellen für {{label}} erscheinen, senden wir sie Ihnen.",
+      "done": "Fertig. An jedem Tag, an dem neue Stellen erscheinen, senden wir sie Ihnen.",
       "seeJobs": "Jobs jetzt ansehen",
       "scanTip": "Prüfen Sie vor der Bewerbung Ihren Lebenslauf mit dem kostenlosen Scan gegen eine Stelle.",
       "scanLink": "Lebenslauf scannen",
@@ -33,6 +33,24 @@
     },
     "shareSearch": "Link zu dieser Suche kopieren",
     "shareCopied": "Link kopiert: Jeder kann diese Suche öffnen",
-    "shareFailed": "Link konnte nicht kopiert werden"
+    "shareFailed": "Link konnte nicht kopiert werden",
+    "nav": "Job-Alarme",
+    "labelSearchIn": "„{{q}}“-Jobs in {{place}}",
+    "labelRemote": "„{{q}}“-Jobs im Homeoffice",
+    "page": {
+      "metaTitle": "Kostenlose Job-Alarme per E-Mail | Resume Booster",
+      "metaDescription": "Sagen Sie uns, welche Stelle Sie suchen und wo. Wir senden Ihnen neue Stellen von den Karriereseiten der Unternehmen an jedem Tag, an dem welche erscheinen. Kostenlos, ohne Konto.",
+      "title": "Kostenlose Job-Alarme für die Stellen, die Sie suchen",
+      "lede": "Nennen Sie Stelle und Ort. An jedem Tag, an dem Unternehmen passende neue Stellen auf ihren eigenen Karriereseiten veröffentlichen, senden wir sie Ihnen. Kostenlos, ohne Konto, ein Klick zum Beenden.",
+      "roleLabel": "Gesuchte Stelle",
+      "rolePlaceholder": "z. B. Pflegefachkraft",
+      "placeLabel": "Ort (optional)",
+      "placePlaceholder": "z. B. Berlin",
+      "remote": "Nur Homeoffice-Stellen",
+      "needRole": "Geben Sie die gesuchte Stelle ein.",
+      "another": "Weitere Stelle hinzufügen",
+      "seeNow": "Passende Stellen jetzt ansehen",
+      "how": "So funktioniert es: eine E-Mail zur Bestätigung, danach eine E-Mail nur an Tagen mit neuen Treffern, nie eine leere."
+    }
   }
 }
