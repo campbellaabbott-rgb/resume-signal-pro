@@ -23,6 +23,13 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  { id: "theTrackerListsEveryApplicationAndDatesAMoveTheDayItMoved", date: "2026-11-22", tags: ["fixed"] },
+  { id: "theBoardSaysWhenToNarrowASearchAndWhenYourResumeIsWhyItCannotOrderByFit", date: "2026-11-22", tags: ["fixed", "improved"] },
+  { id: "theFreeReportCountsEveryRedFlagAndMoreJobTitlesGetTheRightAdvice", date: "2026-11-22", tags: ["fixed", "improved"] },
+  { id: "theHomepageScansTailoringIsNotesAndProMembersAreAskedToSignInFirst", date: "2026-11-22", tags: ["fixed"] },
+  { id: "thePaidAnalysisSaysWhatThePostingAsksForAndTheAtsDefensePdfPrintsCleanly", date: "2026-11-22", tags: ["fixed"] },
+  { id: "ourConnectorInClaudeSaysWhatASearchGotWrong", date: "2026-11-22", tags: ["improved", "fixed"] },
+  { id: "pagesInAnotherLanguageHaveAHeaderAndFooterInThatLanguageAndFieldPagesNameTheirRoles", date: "2026-11-22", tags: ["improved"] },
   { id: "boardSearchesReadBothSpellingsAndListMoreEmployers", date: "2026-11-21", tags: ["new", "improved"] },
   { id: "companyPagesSayWhenAFigureCountsAWholeHiringSystem", date: "2026-11-21", tags: ["fixed"] },
   { id: "figuresDatesReleaseNotesAndSkipLinkFollowYourLanguage", date: "2026-11-21", tags: ["fixed", "improved"] },
