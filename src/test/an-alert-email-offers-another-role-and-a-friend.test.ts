@@ -23,6 +23,6 @@ describe("the closing line", () => {
     expect(src).toContain('data-alert-another=""');
     expect(src).toContain("/job-alerts?utm_source=email&amp;utm_medium=job_alert&amp;utm_content=another");
     expect(src).toContain("/job-alerts?utm_source=email&amp;utm_medium=job_alert&amp;utm_content=friend");
-    expect(src).toContain('const FN_BUILD = "job-alerts.2026-12-12.2";');
+    expect(src).toMatch(/const FN_BUILD = "job-alerts\.2026-12-12\.\d+";/);
   });
 });

@@ -44,7 +44,7 @@ import { postedDaysAgo } from "../send-search-digest/posted.ts";
 import { alertBoardUrl, alertKey, alertLabel, normaliseAlertParams, normaliseEmail, type AlertParams } from "./alert.ts";
 import { ACCOUNT_COPY, CONFIRM_COPY, alertLanguage } from "./copy.ts";
 
-const FN_BUILD = "job-alerts.2026-12-12.2";
+const FN_BUILD = "job-alerts.2026-12-12.3";
 const SITE_URL = "https://resumebooster.work";
 const FROM = "Resume Booster <reports@resumebooster.work>";
 const corsHeaders = {
@@ -56,6 +56,20 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 const PER_NETWORK_HOUR = 8;
+/**
+ * SIGN-UPS FROM THE CONNECTOR (2026-12-12: a person in Claude or ChatGPT asks
+ * for an alert; agent-mcp create_job_alert). Every such call reaches us from
+ * the connector's own address, and the people behind it from a few platform
+ * egress ranges, so the per-network figure above would refuse all but eight
+ * an hour. The connector instead sends the service key, channel "agent" and
+ * agentBucket: a hash of the caller's keyless allowance bucket, never an
+ * address. Each bucket may start PER_AGENT_BUCKET_HOUR sign-ups an hour, the
+ * whole channel PER_AGENT_CHANNEL_HOUR. The double opt-in is unchanged: the
+ * address gets one confirmation link and nothing else until its owner presses it.
+ */
+const PER_AGENT_BUCKET_HOUR = 5;
+const PER_AGENT_CHANNEL_HOUR = 60;
+const AGENT_BUCKET = /^[0-9a-f]{16,64}$/;
 const PER_ADDRESS_DAY = 5;
 const RESEND_CONFIRM_AFTER_MS = 10 * 60 * 1000;
 const CLAIM_BATCH = 25;
@@ -120,13 +134,24 @@ Deno.serve(async (req) => {
     const label = mailSafeText(alertLabel(body.label), 120) || "New jobs";
     const page = typeof body.page === "string" && body.page.startsWith("/") ? body.page.slice(0, 300) : null;
     const locale = alertLanguage(body.locale);
-    const ipHash = await networkBucket(req.headers, serviceKey, "job-alerts");
+    const agent = body.channel === "agent";
+    if (agent) {
+      const bearer = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+      if (!serviceKey || !sameSecret(bearer, serviceKey)) return json({ error: "The agent channel is for the connector only." }, 401);
+      if (typeof body.agentBucket !== "string" || !AGENT_BUCKET.test(body.agentBucket)) return json({ error: "agentBucket must be a hex hash." }, 400);
+    }
+    const ipHash = agent ? `agent:${body.agentBucket}` : await networkBucket(req.headers, serviceKey, "job-alerts");
     const accepted = json({ ok: true, check: "inbox" });
 
     const hourAgo = new Date(Date.now() - 3600_000).toISOString();
     const { count: fromNet, error: netErr } = await db.from("job_alerts").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", hourAgo);
     if (netErr) { console.error("[JOB-ALERTS] rate read failed:", netErr.message); return json({ error: "Try again in a minute." }, 503); }
-    if ((fromNet ?? 0) >= PER_NETWORK_HOUR) return json({ error: "Too many sign-ups from this network. Try again later." }, 429);
+    if ((fromNet ?? 0) >= (agent ? PER_AGENT_BUCKET_HOUR : PER_NETWORK_HOUR)) return json({ error: "Too many sign-ups from this network. Try again later." }, 429);
+    if (agent) {
+      const { count: fromAgents, error: chanErr } = await db.from("job_alerts").select("id", { count: "exact", head: true }).like("ip_hash", "agent:%").gte("created_at", hourAgo);
+      if (chanErr) { console.error("[JOB-ALERTS] agent rate read failed:", chanErr.message); return json({ error: "Try again in a minute." }, 503); }
+      if ((fromAgents ?? 0) >= PER_AGENT_CHANNEL_HOUR) return json({ error: "Too many sign-ups through assistants right now. Try again later." }, 429);
+    }
     const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
     const { count: forAddress } = await db.from("job_alerts").select("id", { count: "exact", head: true }).eq("email", email).gte("created_at", dayAgo);
     if ((forAddress ?? 0) >= PER_ADDRESS_DAY) return accepted;
