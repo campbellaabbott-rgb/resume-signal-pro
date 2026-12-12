@@ -69,8 +69,8 @@ describe("the posting page's source note", () => {
 });
 
 describe("the strings", () => {
-  // agentHero.* is rendered only by AgentHero, which nothing mounts (its one
-  // importer, JobBoardHero, is itself unused); it is not a page's text.
+  // agentHero.* is rendered only by AgentHero, which nothing imports; it is
+  // not a page's text.
   const DEAD = /^agentHero\./;
 
   it.each(LOCALE_FILES)("%s: no string a page renders makes a banned source claim", (file) => {
@@ -101,7 +101,7 @@ describe("the strings", () => {
 describe("the code of the pages that printed the phrases", () => {
   const FILES = [
     "src/pages/JobPosting.tsx", "src/pages/GhostJobIndex.tsx", "src/pages/EntryLevelIndex.tsx", "src/pages/Jobs.tsx",
-    "src/pages/DataApi.tsx", "src/pages/Companies.tsx", "src/components/LiveMatches.tsx", "src/components/JobBoardHero.tsx",
+    "src/pages/DataApi.tsx", "src/pages/Companies.tsx", "src/components/LiveMatches.tsx",
   ];
   it.each(FILES)("%s prints none of them, even as a default", (f) => {
     const code = codeOf(readFileSync(resolve(__dirname, "../..", f), "utf8"));

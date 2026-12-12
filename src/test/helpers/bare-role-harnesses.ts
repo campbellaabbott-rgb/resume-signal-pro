@@ -10,7 +10,8 @@
  *
  *   bare       it creates anon and neither applies ALTER DEFAULT PRIVILEGES
  *              nor imports supabase-defaults (or agent-db, whose stand-ins
- *              start from the same defaults);
+ *              start from the same defaults), from src/test or, for another
+ *              helper, from beside it in helpers/;
  *   refuses    it asserts a refusal: "permission denied", 42501, or a
  *              has_*_privilege answer;
  *   bareVia    the bare files it imports (a helper that makes bare roles).
@@ -32,7 +33,7 @@ import { codeOf } from "./strip-comments";
 export const REPO_ROOT = resolve(__dirname, "../../..");
 
 const CREATES_ANON = /\bCREATE\s+ROLE\s+(?:IF\s+NOT\s+EXISTS\s+)?"?anon"?(?![\w-])/i;
-const DEFAULT_GRANTS = /\bALTER\s+DEFAULT\s+PRIVILEGES\b|helpers\/(?:supabase-defaults|agent-db)(?:\.ts)?["']/;
+const DEFAULT_GRANTS = /\bALTER\s+DEFAULT\s+PRIVILEGES\b|(?:helpers|["']\.)\/(?:supabase-defaults|agent-db)(?:\.ts)?["']/;
 const REFUSAL = /permission denied|42501|has_[a-z_]+_privilege/;
 const SPECIFIER = /(?:\bfrom\s+|\bimport\s*\(\s*)["'](\.{1,2}\/[^"']+)["']/g;
 
@@ -114,10 +115,6 @@ export const BARE_WITHOUT_A_REFUSAL: readonly string[] = [
   "src/test/a-week-reaching-past-the-fence-drew-half-its-postings.test.ts",
   "src/test/an-api-key-and-a-connector-were-taken-with-no-terms.test.ts",
   "src/test/an-exit-cost-filing-was-printed-and-counted-as-a-workforce-reduction.test.ts",
-  "src/test/helpers/email-ops-db.ts",
-  "src/test/helpers/field-curve-fixture.ts",
-  "src/test/helpers/mail-door-db.ts",
-  "src/test/helpers/seen-again-fixture.ts",
   "src/test/one-feed-is-read-once-and-a-pooling-site-ranks-last.test.ts",
   "src/test/one-row-per-asked-token-and-no-row-is-never-a-refusal-to-sponsor.test.ts",
   "src/test/the-closure-split-is-counted-from-an-index-of-its-basis.test.ts",
@@ -134,28 +131,15 @@ export const BARE_WITHOUT_A_REFUSAL: readonly string[] = [
 ];
 
 /**
- * Files that assert a refusal over one of the four bare helpers above. The
- * refusal proves nothing until the helper starts from Supabase's grants; the
- * helpers are not the bug round's ci-tooling files, so they are named here
- * instead of converted. Shrink only.
+ * Files that assert a refusal over a bare helper. Empty since the four
+ * helpers it named (email-ops-db, field-curve-fixture, mail-door-db,
+ * seen-again-fixture) start from helpers/supabase-defaults.ts (S14X-140): a
+ * refusal over them now fails the moment the REVOKE it proves is missing, so
+ * the fifteen files listed here until then are held to the rule like any
+ * other, and a refusal over a bare helper is refused. Shrink only: it stays
+ * empty.
  */
-export const REFUSES_OVER_A_BARE_HELPER: readonly string[] = [
-  "src/test/a-cheap-domain-does-not-make-its-owner-an-employer.test.ts",
-  "src/test/a-claim-mail-the-provider-refused-is-never-reported-sent.test.ts",
-  "src/test/a-confirmed-free-key-scores-fit-twenty-five-times-a-day.test.ts",
-  "src/test/a-digest-is-sent-by-the-scheduler-once.test.ts",
-  "src/test/a-key-link-the-provider-refused-does-not-use-up-the-mailbox.test.ts",
-  "src/test/a-key-nobody-can-get-is-not-a-product.test.ts",
-  "src/test/a-payout-request-is-a-row-the-owner-can-act-on.test.ts",
-  "src/test/a-pulse-confirmation-that-never-left-locked-its-address-out.test.ts",
-  "src/test/a-pulse-goes-only-to-an-address-that-clicked.test.ts",
-  "src/test/a-report-mail-counts-the-inbox-not-the-header.test.ts",
-  "src/test/a-role-that-closed-twice-is-one-relisted-role-not-two-fills.test.ts",
-  "src/test/a-saved-search-mails-what-is-new-to-the-board-and-an-unanswered-count-is-not-zero.test.ts",
-  "src/test/a-sentinel-anyone-can-run-is-a-load-generator-and-a-cached-scan-proves-nothing.test.ts",
-  "src/test/one-refused-sender-must-not-starve-the-queue-behind-it.test.ts",
-  "src/test/the-field-curve-the-page-waited-a-minute-for-joins-the-hourly-cache.test.ts",
-];
+export const REFUSES_OVER_A_BARE_HELPER: readonly string[] = [];
 
 /**
  * A bare harness that asserts a refusal and is converted by another lane of

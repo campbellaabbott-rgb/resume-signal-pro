@@ -6,9 +6,11 @@
 // Renders nothing for companies without a filing row — never a guess.
 //
 // WHAT THE AUDIT CHANGED (CP19, plan D11):
-//   - the card says when its figures were loaded: the row's loaded_at when the
-//     reader returns one, else SEC_FIGURES_LOADED_ON, the day the table was
-//     measured as loaded (plan 2026-10-11, D11);
+//   - the card says when its figures were loaded: the day of the row's own
+//     loaded_at, which get_company_financials returns since the migration
+//     a_companys_figures_name_the_day_they_were_read (FACTS-05). A row that carries no day prints no date line: the card
+//     once fell back to the day the whole table was first loaded, and printed
+//     that July day under figures re-read in November;
 //   - a fiscal year with no revenue collapses its block instead of leaving an
 //     empty band above the net-income line;
 //   - each bar is labelled "FY'25" with its value printed beside it, and the
@@ -25,9 +27,6 @@ import { inflight } from "@/lib/company/inflight";
 import { date as fmtDate, money as fmtMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-/** The day company_financials was measured as loaded (plan 2026-10-11, D11): the basis when a row carries none. */
-export const SEC_FIGURES_LOADED_ON = "2026-07-23";
-
 interface FyRow { fy: number; revenue: number | null; net_income: number | null }
 export interface Financials {
   ticker: string;
@@ -36,7 +35,7 @@ export interface Financials {
   cik: number;
   currency: string;
   series: FyRow[];
-  /** When the row was loaded, when the reader returns it. */
+  /** The day the row's figures were loaded ('YYYY-MM-DD'), as the reader returns it. */
   loaded_at?: string | null;
 }
 
@@ -78,10 +77,10 @@ export function readFinancials(data: unknown): Financials | null {
   };
 }
 
-/** When the figures were loaded: the row's own stamp, else the measured load day. */
-export function financialsLoadedOn(fin: Pick<Financials, "loaded_at">): string {
+/** The day the figures were loaded: the row's own stamp, or null when it carries no day (then the card prints no date). */
+export function financialsLoadedOn(fin: Pick<Financials, "loaded_at">): string | null {
   const v = fin.loaded_at;
-  return typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : SEC_FIGURES_LOADED_ON;
+  return typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null;
 }
 
 /** get_company_financials for one token, asked once while in flight. */
@@ -120,6 +119,7 @@ export function PublicCompanyCardView({ fin, bare = false }: { fin: Financials |
   const bars = [...fin.series].sort((a, b) => a.fy - b.fy).filter((s) => s.revenue != null) as Array<FyRow & { revenue: number }>;
   const maxRev = Math.max(...bars.map((b) => b.revenue), 1);
   const profitable = newest.net_income != null ? newest.net_income > 0 : null;
+  const loadedOn = financialsLoadedOn(fin);
 
   return (
     <div data-public-company="" className={cn(!bare && "rounded-lg border border-border bg-card p-4")}>
@@ -195,10 +195,15 @@ export function PublicCompanyCardView({ fin, bare = false }: { fin: Financials |
       )}
 
       <p className="text-xs text-subtle-foreground mt-2.5">
-        {t("jobsPage.publicCo.sourceLine", "Source: {{name}}'s own SEC filings (10-K/20-F). Figures as filed; not investment advice.", { name: fin.sec_name })}{" "}
-        <span data-sec-loaded={financialsLoadedOn(fin)}>
-          {t("companyProfile.sec.loaded", "Figures loaded {{date}}.", { date: fmtDate(financialsLoadedOn(fin), { lng: lang }) })}
-        </span>
+        {t("jobsPage.publicCo.sourceLine", "Source: {{name}}'s own SEC filings (10-K/20-F). Figures as filed; not investment advice.", { name: fin.sec_name })}
+        {loadedOn && (
+          <>
+            {" "}
+            <span data-sec-loaded={loadedOn}>
+              {t("companyProfile.sec.loaded", "Figures loaded {{date}}.", { date: fmtDate(loadedOn, { lng: lang }) })}
+            </span>
+          </>
+        )}
       </p>
     </div>
   );

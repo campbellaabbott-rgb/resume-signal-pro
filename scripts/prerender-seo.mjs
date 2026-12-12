@@ -906,6 +906,7 @@ export { utcStamp, andList as homeAndList } from "../src/lib/home/stamps";
 export { count as fmtCount, money as fmtMoney, date as fmtDate } from "../src/lib/format";
 export { studyBasisLine, studyFaqs } from "../src/lib/score-study";
 export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCAN_SIGNED_IN_PER_DAY } from "../src/config/scan-allowance";
+export { fieldWeeks } from "../src/lib/field-weeks";
 `));
   const bundle = OUT ? join(OUT, ".prerender-data.mjs") : join(root, "scripts", ".prerender-data.mjs");
   execSync(`npx esbuild "${entry}" --bundle --format=esm --outfile="${bundle}" --log-level=error`, { cwd: root, stdio: "inherit" });
@@ -1386,9 +1387,9 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
         + `<ul class="space-y-1.5 text-sm">${usable.map((r) => `<li><b class="text-foreground">${r.value}</b> — ${r.label}</li>`).join("")}</ul>`
         + `<p class="text-xs text-muted-foreground mt-3">${basis}</p></section>`;
     };
-    const table = (heading, head, rows, basis) => {
+    const table = (heading, head, rows, basis, attrs = "") => {
       if (rows.length === 0) return "";
-      return `<section class="mb-8"><h2 class="text-xl font-bold mb-3">${heading}</h2>`
+      return `<section class="mb-8"${attrs}><h2 class="text-xl font-bold mb-3">${heading}</h2>`
         + `<table class="w-full text-sm"><thead><tr>${head.map((h) => `<th class="text-left py-1 pr-3 font-medium">${h}</th>`).join("")}</tr></thead>`
         + `<tbody>${rows.map((cells) => `<tr>${cells.map((c) => `<td class="py-1 pr-3">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`
         + `<p class="text-xs text-muted-foreground mt-3">${basis}</p></section>`;
@@ -1409,6 +1410,10 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
     // CONTENT-N2 (SEO audit 2026-11-18): a field a table names links its
     // lander when the board has one (P.fieldHref), in the bytes a crawler reads.
     const fieldHref = typeof P.fieldHref === "function" ? P.fieldHref : () => null;
+    // THE TWO WEEKS THE FIELD ROWS COUNT (DS-1.29), by the rule /hiring-trends
+    // labels them with in the browser (src/lib/field-weeks.ts), handed in by
+    // the caller. A caller that hands in none gets no weeks, and so no change.
+    const fieldWeeks = typeof P.fieldWeeks === "function" ? P.fieldWeeks : () => null;
     const fieldCell = (slug) => {
       const href = fieldHref(slug);
       return href ? `<a href="${esc(href)}">${esc(fieldLabel(slug))}</a>` : esc(fieldLabel(slug));
@@ -1691,23 +1696,50 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
             { value: wow !== null ? `${wow > 0 ? "+" : ""}${wow}%` : null, label: "against the week before, on the new-roles figure alone — printed only when both weeks were fully observed, otherwise omitted rather than estimated" },
           ], basis)
         : "";
-      const deltasMature = !!prevFull && num(prevFull.new_postings) > 0;
+      // THE FIELD TABLE NAMES THE TWO WEEKS ITS ROWS COUNT (DS-1.29, owner
+      // decision 8). Since 20261121150000 a row counts postings dated in the
+      // two weeks before a settled edge three days back and says where
+      // (window_end), so a heading of the last seven days against the seven
+      // before them would be false of it by three days. When every row names
+      // one edge, the heading and both columns print the two dated weeks, as
+      // the browser's caption does. Otherwise the rows are the old comparison
+      // of a week still filling in with a finished one, or a set that
+      // disagrees, and the table prints no change column at all: no
+      // comparison it cannot date.
+      const settled = fieldWeeks(cats);
+      const deltasMature = !!settled && !!prevFull && num(prevFull.new_postings) > 0;
       const catRows = cats
         .filter((c) => typeof c.category === "string" && num(c.last7) !== null)
         .slice(0, 10)
         .map((c) => {
+          const cells = [fieldCell(String(c.category)), fmt(c.last7)];
+          if (!settled) return cells;
           const d = deltasMature && num(c.prior7) >= 20 ? Math.round((100 * (c.last7 - c.prior7)) / c.prior7) : null;
-          return [fieldCell(String(c.category)), fmt(c.last7), d === null ? "—" : `${d > 0 ? "+" : ""}${d}%`];
+          return [...cells, d === null ? "—" : `${d > 0 ? "+" : ""}${d}%`];
         });
-      const fields = catRows.length
-        ? table("Which fields are hiring, last 7 days", ["Field", "New postings", "vs the 7 days before"], catRows,
-            `${basis} A change is printed only where the prior window was fully observed and held at least twenty postings; everything else prints a dash rather than a number.`)
-        : "";
+      // A row from before 20261121150000 carries no edge and counted the seven
+      // days before it was measured; a set that names edges it disagrees on
+      // counted windows no one sentence can name, so it is given none.
+      const rolling = cats.every((c) => typeof c.window_end !== "string");
+      const fields = !catRows.length
+        ? ""
+        : settled
+          ? table(`Which fields are hiring: new postings dated ${settled.last} vs ${settled.prior} (UTC)`,
+              ["Field", `New postings, ${settled.last}`, `vs ${settled.prior}`], catRows,
+              `${basis} Both weeks end three days before the figures were measured: a posting can take up to three days to reach us, so a more recent week would still be filling in. A change is printed only where the earlier week was fully observed and held at least twenty postings; everything else prints a dash rather than a number.`,
+              ` data-field-weeks="${esc(settled.edge)}"`)
+          : table("Which fields are hiring", ["Field", rolling ? "New postings, last 7 days" : "New postings"], catRows,
+              `${basis} ${rolling ? "Counted over the seven days before the figures were measured. " : ""}The change against the week before is withheld until the figures are recomputed over two finished weeks.`,
+              ' data-field-weeks=""');
       const html = head + fields;
       if (!html) return unread();
       return {
         html,
         modified: isoOf(P.stats?.computed_at),
+        // The Dataset's name for the field rows, by the same rule as the table.
+        fieldVariable: settled
+          ? `new postings by field dated ${settled.last} against ${settled.prior} (UTC)`
+          : rolling && catRows.length ? "new postings by field, last 7 days" : "new postings by field",
         desc: lastFull
           ? `${fmt(lastFull.new_postings)} roles employers dated in the last complete week${wk ? ` (from ${wk})` : ""}${closurePublished ? `, and ${fmt(closure.closed)} closure events logged` : ""}.`
           : null,
@@ -3895,6 +3927,8 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
     systemName: (source) => D.systemLabel(source) ?? String(source ?? ""),
     fieldLabel: (slug) => (slug === "other" ? "Roles we could not sort into a field" : CATEGORY_LANDERS.find(([s]) => s === slug)?.[1] ?? String(slug).replace(/_/g, " ")),
     fieldHref: (slug) => (CATEGORY_LANDERS.some(([s]) => s === slug) ? `/jobs/field/${slug}` : null),
+    // The field table's two weeks, by the browser page's own rule (DS-1.29).
+    fieldWeeks: (cats) => D.fieldWeeks(cats),
   });
   for (const [k, v] of Object.entries(DATA_FIGURES)) {
     if (!v.read) console.warn(`[prerender-seo] /${k} data page: figures UNREAD — it ships its prose and says so`);
@@ -4622,7 +4656,7 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
         jsonLd: [datasetLd({
           name: "Resume Booster Weekly Hiring Trends",
           windowDays: 35,
-          variables: ["roles employers dated each week", "closure events logged each week", "remote and early-career roles each week (floors)", "new postings by field, last 7 days against the 7 before"],
+          variables: ["roles employers dated each week", "closure events logged each week", "remote and early-career roles each week (floors)", DATA_FIGURES.trends.fieldVariable ?? "new postings by field"],
           description: "Weekly hiring data computed from official company job boards: roles employers dated each week, the fields they are in, and the closure events logged each week, where a posting coming down is never called a hire.",
           path: "/hiring-trends",
           modified: DATA_FIGURES.trends.modified,

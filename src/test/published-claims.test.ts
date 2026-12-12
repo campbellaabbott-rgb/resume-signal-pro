@@ -591,12 +591,6 @@ describe("the 30-day cap is never stated as covering the whole board", () => {
     });
   }
 
-  it("the hero's inline default is honest too", () => {
-    const hero = readFileSync(resolve(root, "src/components/JobBoardHero.tsx"), "utf8");
-    expect(hero).not.toMatch(/Nothing older than 30 days/);
-    expect(hero).toMatch(/undated ones show no age/);
-  });
-
   // MEASURED 2026-08-25. The block above was written on 2026-07-28 and it
   // passed every day since — while the page Google actually indexes said the
   // opposite. `curl -A Googlebot/2.1 https://resumebooster.work/jobs` returned
@@ -651,8 +645,9 @@ describe("the 30-day cap is never stated as covering the whole board", () => {
   // instance of all. Adding files here is not the durable fix; the durable
   // fix is the sweep below, which greps the WHOLE of src/ and public/ so a
   // new surface cannot quietly opt out of the guard by not being listed.
+  // The board's old hero (src/components/JobBoardHero.tsx) left this list
+  // when it was deleted on 2026-11-21 (L4-16): no page imported it.
   const appCopyFiles = [
-    "src/components/JobBoardHero.tsx",
     "src/pages/EntryLevelIndex.tsx",
     "public/llms.txt",
   ];
@@ -1234,7 +1229,7 @@ describe("Ghost Job Index age stats use the company's date, not our discovery ti
     expect(jobsCODE).toMatch(/roles that passed our 30-day cap, are counted as unfinished rather than left out/);
   });
 
-  it("a median names what it is the median of — filled, not merely off the board", () => {
+  it("a median names what it is the median of — taken down for good, not merely off the board", () => {
     // median_days_to_fill IS THE MEDIAN OF THE FILL CUMULATIVE INCIDENCE:
     // min{t <= 30 : R(t) >= 0.5}, computed in both migrations as
     // `min(c.tt) FILTER (WHERE c.tt <= 30 AND c.r_cif >= 0.5)`. It is NOT read
@@ -1249,15 +1244,23 @@ describe("Ghost Job Index age stats use the company's date, not our discovery ti
     // 'half of the roles are FILLED by day N', not 'half are off the board by
     // day N', and any API field that mirrors it must move with it."
     //
-    // The inline English defaults in Jobs.tsx already say "filled". The LOCALE
-    // VALUES do not, in any of the nine — and a locale value overrides an
-    // inline default, so what users actually read is the forbidden sentence.
-    // That is this repo's trap in its other direction: the code is right and
-    // the shipped string is wrong. Note "off the board" IS the correct phrase
-    // for the adjacent 1 − still_open_14 figure, so the forbidden phrasing is
-    // scoped to these two keys and nothing else.
+    // What the fill arm counts is a takedown that stayed down: a hire, a
+    // cancelled role and a withdrawn one look the same from outside. So since
+    // S11-064 (2026-11-21) the line names it the way the board's other
+    // closure lines do, as taken down for good, in the nine locales and in
+    // both inline English defaults, and the word for a hire is gone from it
+    // (the-field-curve-says-taken-down-not-filled-in-nine-languages holds the
+    // locales to that). A locale value overrides an inline default, so both
+    // are asserted. Note "off the board" IS the correct phrase for the
+    // adjacent 1 − still_open_14 figure, so the forbidden phrasing is scoped
+    // to these two keys and nothing else.
     const jobsCODE = strip(readFileSync(resolve(root, "src/pages/Jobs.tsx"), "utf8"));
-    expect(jobsCODE, "the inline default must name the fill").toMatch(/Half of these roles are filled by day \{\{d\}\}\./);
+    const medianDefaults = jobsCODE.match(/t\("jobsPage\.fieldMedian", "[^"]*"/g) ?? [];
+    expect(medianDefaults.length, "both renderers of the field median carry an inline default").toBe(2);
+    for (const d of medianDefaults) {
+      expect(d, "the inline default must name the takedown that stayed down").toMatch(/Half of these roles were taken down for good by day \{\{d\}\}\./);
+      expect(d, "the inline default calls a takedown a hire").not.toMatch(/\bfilled\b/);
+    }
     expect(jobsCODE, "the survival phrasing is back in the median's default")
       .not.toMatch(/Half are off the board by day/);
 
@@ -1857,18 +1860,11 @@ describe("the board does not hand consecutive slots to one employer", () => {
     expect(fn).toMatch(/function interleaveByCompany/);
   });
 
-  it("runs AFTER the page is cut — the opposite of what this test first asserted", () => {
-    // This guard originally pinned "BEFORE the cut", encoding the buggy design
-    // as an invariant: applying it to an already-truncated slice seemed to cap
-    // nothing the user sees. It was wrong, and it would have blocked the fix.
-    // nextOffset advances in DB order over the PRE-slice buffer, so permuting
-    // that buffer moves rows across a page boundary the cursor cannot see —
-    // measured 1-2 duplicated and 1 dropped forever per boundary.
-    // A test can be confidently wrong; this one was.
-    const cut = fn.indexOf("const grouped = groupSimilar");
-    const mix = fn.indexOf("grouped.jobs = interleaveByCompany(grouped.jobs)");
-    expect(mix).toBeGreaterThan(cut);
-  });
+  // S10-170: the "runs AFTER the page is cut" copy that stood here searched
+  // for the literal "const grouped = groupSimilar", which became `let` when
+  // the clustering top-up shipped, so it compared against -1 and held
+  // nothing. Its twin in "the same-employer interleave cannot lose a
+  // posting" below matches const or let and asserts the cut was found.
 
   it("defers rather than drops — every posting still appears", () => {
     // Assert the PROPERTY (deferred rows are always flushed), not the exact

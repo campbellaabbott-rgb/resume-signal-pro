@@ -14,6 +14,7 @@ import {
   refusedCallerBody,
 } from "../_shared/checkout-buyer.ts";
 import { planPaid, UNPAID_PLAN_NOTE } from "../_shared/consumable-paid.ts";
+import { PRO_GRANTS_PER_DAY } from "../_shared/pro-perks.ts";
 // The owner's test-mode rehearsal only (S13-043).
 import { REHEARSAL_UNCONFIGURED, rehearsalKeyOf } from "./owner-rehearsal.ts";
 
@@ -68,7 +69,9 @@ import { REHEARSAL_UNCONFIGURED, rehearsalKeyOf } from "./owner-rehearsal.ts";
 // code of its own, so the merged code takes the next sequence (DEPLOY-LEDGER §3).
 // 2026-11-10.3 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, payments lane, S14X-078, S14X-079, RC-S13-063): a grant carries the window of the month that paid for it, a member's second press is handed the newest unopened grant, and the buyer's network key is recorded.
-const FN_BUILD = "create-checkout.2026-11-12.1";
+// 2026-11-21.1 (bug round of 2026-11-19, lane money, MONEY-1118-01): a member's open grant is handed back only while nothing has begun on it. A grant with a run working on it (a live analysis_run_leases row for pro_<id>) or an analysis already delivered (a purchased_content row for pro_<id> whose consumed_at stamp is not written) is never moved to another résumé: the press takes the newest idle grant of the day, or mints one, and the day's cap still bounds the mint. Before, a second press with another résumé during the run moved the running grant, and the second résumé was served the first one's analysis. The same build carries the payments-webhook lane's S10-075 through _shared/checkout-resume-ref.ts (the module it bundles tells a résumé reference that could not be read from one that was never kept; this function only writes the reference), and now bundles _shared/pro-perks.ts for the day's cap.
+// 2026-11-21.2 (the ship branch fix/1129-ship, DEPLOY-LEDGER §3): 2026-11-21.1 is lane money's build, stamped on code without the payments-webhook lane's _shared/checkout-resume-ref.ts; the merged bundle carries both, so it takes the next sequence. No line of this function changed.
+const FN_BUILD = "create-checkout.2026-11-21.2";
 
 /** How long the checkout waits for the résumé reference before answering without it. */
 const RESUME_REF_WAIT_MS = 2_000;
@@ -135,11 +138,42 @@ async function sendAlert(alertType: string, subject: string, details: Record<str
 // deno-lint-ignore no-explicit-any
 type Db = { from: (t: string) => any; rpc: (fn: string, args: Record<string, unknown>) => any };
 
+/** The session id a grant's analysis runs, leases and is redeemed under (analyze-resume reads pro_<id>). */
+const grantSessionOf = (grantId: string) => `pro_${grantId}`;
+
+/**
+ * THE GRANTS WHOSE ANALYSIS HAS BEGUN (MONEY-1118-01), as their pro_<id>
+ * session ids: a live run lease (analysis_run_leases, expires_at still ahead:
+ * a run is working on it now) or a redemption row (purchased_content: the
+ * analysis is delivered, and its consumed_at stamp, written after it, is not
+ * there yet or never landed). Either way the grant's analysis is of the
+ * résumé it was pressed with, so moving it to another résumé would serve that
+ * résumé someone else's analysis. Both tables are read here, in place:
+ * analyze-resume's lease helpers stay in their own function. A lease past its
+ * time is a run the platform killed, so it does not count. null when either
+ * read fails: whether a grant is idle is then unknown, and the caller mints.
+ */
+async function grantSessionsBegun(db: Db, grantIds: string[]): Promise<Set<string> | null> {
+  const sessions = grantIds.map(grantSessionOf);
+  const [leases, redeemed] = await Promise.all([
+    db.from("analysis_run_leases").select("session_id").in("session_id", sessions).gt("expires_at", new Date().toISOString()),
+    db.from("purchased_content").select("stripe_session_id").in("stripe_session_id", sessions),
+  ]);
+  if (leases?.error || redeemed?.error || !Array.isArray(leases?.data) || !Array.isArray(redeemed?.data)) return null;
+  const begun = new Set<string>();
+  for (const row of leases.data) if (typeof row?.session_id === "string") begun.add(row.session_id);
+  for (const row of redeemed.data) if (typeof row?.stripe_session_id === "string") begun.add(row.stripe_session_id);
+  return begun;
+}
+
 /**
  * ONE OPEN GRANT A DAY (S14X-079): the member's newest unopened, unrevoked
  * Full Analysis grant of the last day, moved to the résumé of this press,
  * instead of a new row each press (a reload or a second tab used one of the
- * day's ten). null when there is none or it cannot be read: then one is minted.
+ * day's ten). ONLY AN IDLE ONE (MONEY-1118-01): a grant whose analysis is
+ * running or delivered (grantSessionsBegun) is skipped, and the next idle one
+ * of the day is taken. null when none is idle, or when the grants or their
+ * runs cannot be read: then one is minted, and pro_grants_cap still bounds it.
  */
 async function openAnalysisGrant(db: Db, userId: string, resumeSessionId: string | null): Promise<string | null> {
   try {
@@ -147,12 +181,22 @@ async function openAnalysisGrant(db: Db, userId: string, resumeSessionId: string
       .eq("user_id", userId).eq("product_type", FULL_ANALYSIS_PRODUCT_TYPE)
       .is("consumed_at", null).is("revoked_at", null)
       .gt("created_at", new Date(Date.now() - 86_400_000).toISOString())
-      .order("created_at", { ascending: false }).limit(1);
-    const id = !error && Array.isArray(data) ? data[0]?.id : null;
-    if (typeof id !== "string") return null;
-    const { data: moved, error: moveError } = await db.from("pro_grants").update({ resume_session_id: resumeSessionId })
-      .eq("id", id).is("consumed_at", null).select("id");
-    return !moveError && Array.isArray(moved) && moved.length ? id : null;
+      .order("created_at", { ascending: false }).limit(PRO_GRANTS_PER_DAY);
+    const ids = !error && Array.isArray(data)
+      ? data.map((g: { id?: unknown }) => g?.id).filter((id: unknown): id is string => typeof id === "string")
+      : [];
+    if (!ids.length) return null;
+    const begun = await grantSessionsBegun(db, ids);
+    if (!begun) return null;
+    for (const id of ids) {
+      if (begun.has(grantSessionOf(id))) continue;
+      const { data: moved, error: moveError } = await db.from("pro_grants").update({ resume_session_id: resumeSessionId })
+        .eq("id", id).is("consumed_at", null).select("id");
+      if (moveError) return null;
+      // Spent between the read and the move: the next idle one, if any.
+      if (Array.isArray(moved) && moved.length) return id;
+    }
+    return null;
   } catch (_) {
     return null;
   }

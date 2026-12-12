@@ -29,6 +29,7 @@
     "breadcrumbJobs": "Jobs",
     "breadcrumbLabel": "Brotkrümelnavigation",
     "claim": {
+      "declined": "Dein Anspruch auf {{company}} wurde geprüft und abgelehnt. Sein Link funktioniert nicht mehr, und es wird kein neuer gesendet.",
       "emailLabel": "Geschäftliche E-Mail"
     },
     "collision": {

@@ -104,7 +104,9 @@ describe("a notice dated by our own first read says so", () => {
 
 describe("the shard carries the strings in every language", () => {
   const LANGS = ["en", "en-GB", "de", "es", "fr", "hi", "nl", "pt", "tl"];
-  const KEYS = ["readVia", "tipVia", "lineWarnFirstRead", "lcaChip"];
+  // kindTemporaryClosure and kindTemporary: a notice the state marks
+  // temporary is printed as temporary, never as a site closure (S10-122).
+  const KEYS = ["readVia", "tipVia", "lineWarnFirstRead", "lcaChip", "kindTemporaryClosure", "kindTemporary"];
   const shard = (l: string) => JSON.parse(readFileSync(resolve(ROOT, `src/i18n/shards/layoff-filings/${l}.json`), "utf8")) as { layoffFilings: Record<string, string> };
   const placeholders = (s: string) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
   it("every language has every key, with the English placeholders, and names Big Local News where the English does", () => {

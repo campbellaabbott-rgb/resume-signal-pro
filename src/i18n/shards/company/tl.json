@@ -29,6 +29,7 @@
     "breadcrumbJobs": "Mga trabaho",
     "breadcrumbLabel": "Breadcrumb",
     "claim": {
+      "declined": "Nasuri at tinanggihan ang iyong claim sa {{company}}. Hindi na gumagana ang link nito, at walang bagong ipapadala.",
       "emailLabel": "Email sa trabaho"
     },
     "collision": {

@@ -121,7 +121,8 @@ describe("the app's boundaries", () => {
   it("the root boundary stays outside the router, and the route boundary wraps the routes inside it", () => {
     const order = [
       at("<ErrorBoundary>"),
-      at("<BrowserRouter>"),
+      // The opening tag carries the router's future flags (SH-01).
+      at("<BrowserRouter "),
       at("<RouteErrorBoundary>"),
       at("<Routes>"),
       at("</Routes>"),

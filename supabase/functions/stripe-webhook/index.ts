@@ -39,7 +39,7 @@ import { FULL_ANALYSIS_PRODUCT_TYPE } from "../_shared/full-analysis.ts";
 // What of an event is stored: never the résumé text old sessions carry.
 import { withoutResumeText } from "../_shared/webhook-payload.ts";
 // Which résumé a product is delivered from: kept on our side, never in Stripe.
-import { resumeSessionForCheckout } from "../_shared/checkout-resume-ref.ts";
+import { resumeRefUnreadable, resumeSessionForCheckout } from "../_shared/checkout-resume-ref.ts";
 // The roles an ATS Defense buyer named at checkout (S11-074).
 import { targetRolesOf } from "../_shared/target-roles.ts";
 // What wave 4 retired (2026-10-11): the Agent plan, the Agent Pass and the $7
@@ -88,7 +88,8 @@ import { commissionCentsFor } from "../_shared/affiliate-commission.ts";
 // _shared/pro.ts no longer nulls a row's customer when an address search
 // finds nothing.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, payments lane, S14X-076, S14X-081, S14X-084, S14X-152, S14X-042): a second live Pro plan alerts the owner, a redelivered expired or failed checkout is one row and one mail, an abandoned checkout keeps no address, a refunded first invoice reaches its commission, and a paid session records one conversion.
-const FN_BUILD = "stripe-webhook.2026-11-12.1";
+// 2026-11-21.1 (bug reconcile 2026-11-19, lane payments-webhook: S9-026, S9-027, S10-074, S10-075, S11-066, S11-080, S14X-152, AR-02): a refund takes back only the grants of the period it paid for and only its own pack's unspent credits; a claim or an order row the database could not write, a résumé reference it could not read and a delivery that threw answer 500 so Stripe sends the event again; the 'received' log row is written before the work; a paid session reaches the funnel's last stage; and a decline whose mail door cannot be asked still mails the owner.
+const FN_BUILD = "stripe-webhook.2026-11-21.1";
 const BUILD_HEADER = { "x-fn-build": FN_BUILD };
 
 // HOW LONG A MAKER HOLDS AN ORDER (20261011144000, CP-019). The lease
@@ -266,6 +267,15 @@ async function sessionDoor(supabase: SupabaseClient<any, any, any>, door: string
  * that session (20261112140517), so the page's event and a redelivery are the
  * same purchase whichever arrives first, and a returning buyer's next purchase
  * is a row of its own. Before that writer, its 90-day visitor rule holds both.
+ *
+ * AND THE FUNNEL'S LAST STAGE (S14X-152). The owner's conversion funnel
+ * (conversion_funnel, which get_funnel_cohort_stats and the A/B table read)
+ * heard of a purchase only from the Full Analysis's success page, after the
+ * analysis finished in the tab that paid: a Pro subscription, and a buyer who
+ * closed the tab, never reached purchase_completed. The same event, the
+ * funnel's own name in its own table, goes from here too, under the same
+ * visitor and naming the same session (stripeSessionId), so the page's event
+ * and this one are one purchase whichever lands first.
  */
 // deno-lint-ignore no-explicit-any
 async function recordPaidConversion(supabase: SupabaseClient<any, any, any>, session: Stripe.Checkout.Session): Promise<void> {
@@ -275,11 +285,17 @@ async function recordPaidConversion(supabase: SupabaseClient<any, any, any>, ses
     const variant = productType === "pro_subscription" ? "pro" : start?.product_id ?? session.metadata?.product_id ?? null;
     if (!variant) return;
     const visitor = typeof start?.visitor_id === "string" && start.visitor_id ? start.visitor_id : `session:${session.id.slice(-48)}`;
+    const writer = { p_event_type: "conversion", p_visitor_id: visitor, p_client_ip: "stripe-webhook", p_max_requests: 100000, p_window_minutes: 60 };
     const { error } = await supabase.rpc("track_ab_event_optimized", {
-      p_test_name: "product_conversion", p_variant: variant, p_event_type: "conversion", p_visitor_id: visitor,
-      p_metadata: { source: "stripe-webhook", productType, stripeSessionId: session.id }, p_client_ip: "stripe-webhook", p_max_requests: 100000, p_window_minutes: 60,
+      ...writer, p_test_name: "product_conversion", p_variant: variant,
+      p_metadata: { source: "stripe-webhook", productType, stripeSessionId: session.id },
     });
     if (error) logStep("Paid conversion not recorded", { error: error.message });
+    const { error: funnelError } = await supabase.rpc("track_ab_event_optimized", {
+      ...writer, p_test_name: "conversion_funnel", p_variant: "purchase_completed",
+      p_metadata: { source: "stripe-webhook", productType, productId: variant, stripeSessionId: session.id },
+    });
+    if (funnelError) logStep("Funnel purchase not recorded", { error: funnelError.message });
   } catch (e) {
     logStep("Paid conversion threw", { error: String(e).slice(0, 200) });
   }
@@ -339,24 +355,40 @@ function sendFailureAlertBackground(details: {
   EdgeRuntime.waitUntil((async () => {
     // ONCE PER PAYMENT, AND A CEILING AN HOUR (S13-059). The per-payment door
     // first, so a redelivered event spends nothing of the hour; that door is
-    // given back when no sender accepted the mail. A door that cannot be
-    // asked sends nothing: the row in payment_failures is the record.
+    // given back when no sender accepted the mail.
+    //
+    // A DOOR THAT CANNOT BE ASKED STILL SENDS (AR-02, bug round of
+    // 2026-11-19). An error or a throw from either door used to send
+    // nothing, so a database hiccup during a decline meant the owner never
+    // heard of it; recordDeclineOnce and sessionDoor in this file already
+    // treat an unanswerable door as go-ahead. Only a real answer holds the
+    // mail back: false from the payment's door (already mailed), or false
+    // from the hour's ceiling (ten went out this hour). A rare duplicate is
+    // better than no notice.
     const supabase = getSupabase();
     const door = "owner-alert:payment-failed";
     const slot = String(details.paymentIntentId || "unknown").slice(0, 64);
+    let tookDoor = false;
     if (details.oncePerPayment) {
-      try {
-        const { data: first, error } = await supabase.rpc("mail_door_take", { p_door: door, p_bucket: slot, p_max: 1, p_window_minutes: 43200 });
-        if (error || first !== true) return;
-        const { data: inHour, error: hourError } = await supabase.rpc("mail_door_take", {
-          p_door: `${door}:hour`, p_bucket: "all", p_max: FAILURE_ALERTS_PER_HOUR, p_window_minutes: 60,
-        });
-        if (hourError || inHour !== true) {
-          logStep("Payment-failure mail not sent: the hour's ceiling is reached (the row is recorded)", { type: details.type });
-          return;
+      const ask = async (args: Record<string, unknown>): Promise<boolean | null> => {
+        try {
+          const { data, error } = await supabase.rpc("mail_door_take", args);
+          if (error) {
+            logStep("A payment-failure mail door could not be asked; sending anyway", { door: args.p_door, error: error.message });
+            return null;
+          }
+          return data === true ? true : data === false ? false : null;
+        } catch (e) {
+          logStep("A payment-failure mail door threw; sending anyway", { door: args.p_door, error: String(e).slice(0, 200) });
+          return null;
         }
-      } catch (e) {
-        logStep("Payment-failure mail not sent: its door could not be asked", { error: String(e).slice(0, 200) });
+      };
+      const first = await ask({ p_door: door, p_bucket: slot, p_max: 1, p_window_minutes: 43200 });
+      if (first === false) return;
+      tookDoor = first === true;
+      const inHour = await ask({ p_door: `${door}:hour`, p_bucket: "all", p_max: FAILURE_ALERTS_PER_HOUR, p_window_minutes: 60 });
+      if (inHour === false) {
+        logStep("Payment-failure mail not sent: the hour's ceiling is reached (the row is recorded)", { type: details.type });
         return;
       }
     }
@@ -378,7 +410,7 @@ function sendFailureAlertBackground(details: {
           </div>
         `,
     );
-    if (!sent.ok && details.oncePerPayment) {
+    if (!sent.ok && tookDoor) {
       await supabase.from("mail_door_counts").delete().eq("door", door).eq("bucket", slot);
     }
   })());
@@ -924,7 +956,27 @@ type RevocationTarget = {
   subscriptionId: string | null;
   customerId: string | null;
   paidAt: string | null;
+  /**
+   * The service period a subscription payment paid for (S9-026): its
+   * invoice's line period, [start, end). payment_revoke takes back only the
+   * grants minted inside it; null for anything that is not a subscription
+   * invoice, or one whose lines name no period.
+   */
+  periodStart: string | null;
+  periodEnd: string | null;
 };
+
+/** The period an invoice's first line with one paid for, as two ISO times; nulls when none does. */
+function servicePeriodOf(invoice: unknown): { start: string | null; end: string | null } {
+  const lines = (invoice as { lines?: { data?: unknown } } | null)?.lines?.data;
+  for (const line of Array.isArray(lines) ? lines : []) {
+    const p = (line as { period?: { start?: unknown; end?: unknown } } | null)?.period;
+    if (typeof p?.start === "number" && typeof p?.end === "number" && Number.isFinite(p.start) && p.end > p.start) {
+      return { start: new Date(p.start * 1000).toISOString(), end: new Date(p.end * 1000).toISOString() };
+    }
+  }
+  return { start: null, end: null };
+}
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -956,6 +1008,8 @@ async function revocationTarget(
       subscriptionId: null,
       customerId: refId(s.customer),
       paidAt,
+      periodStart: null,
+      periodEnd: null,
     };
   }
   let invoiceId = refId(charge?.invoice);
@@ -977,6 +1031,7 @@ async function revocationTarget(
         sessionId = (await stripe.checkout.sessions.list({ subscription: subscriptionId, limit: 1 })).data?.[0]?.id ?? null;
       } catch (_) { /* the revocation goes ahead without it, as before */ }
     }
+    const period = servicePeriodOf(invoice);
     return {
       sessionId,
       productType: sub && isAgentPriced(sub.items?.data as ReadonlyArray<{ price?: unknown }> | undefined) ? "apply_agent" : "pro_subscription",
@@ -986,9 +1041,14 @@ async function revocationTarget(
       subscriptionId,
       customerId: refId(invoice.customer),
       paidAt,
+      periodStart: period.start,
+      periodEnd: period.end,
     };
   }
-  return { sessionId: null, productType: null, email: charge?.billing_details?.email ?? null, userId: null, credits: 0, subscriptionId: null, customerId: null, paidAt };
+  return {
+    sessionId: null, productType: null, email: charge?.billing_details?.email ?? null, userId: null, credits: 0,
+    subscriptionId: null, customerId: null, paidAt, periodStart: null, periodEnd: null,
+  };
 }
 
 // Trigger product delivery for a completed checkout
@@ -1078,6 +1138,28 @@ async function mailAffiliateCommission(
   }
 }
 
+/**
+ * Whether triggerProductDelivery makes this sale from the buyer's résumé (a
+ * content product). Every other kind (a retired product, a plan, a scan
+ * pack, the freelance products, the Full Analysis, the pass) is settled
+ * before the résumé is read, in the order the function below tests them.
+ */
+function madeFromAResume(productType: string | undefined, session: Stripe.Checkout.Session): boolean {
+  const t = productType ?? '';
+  if (retiredReasonOf(productType, session)) return false;
+  if (ENTITLEMENT_PRODUCT_TYPES.includes(t) || SCAN_CREDIT_PRODUCT_TYPES.includes(t)) return false;
+  return t !== 'freelance_boost' && t !== 'freelance_transition_pro' && t !== FULL_ANALYSIS_PRODUCT_TYPE && t !== PASS_PRODUCT_TYPE;
+}
+
+/**
+ * WORK STRIPE MUST SEND AGAIN (S10-074, S10-075, S11-066). triggerProductDelivery
+ * answers this when the sale was not recorded and nothing of it is held: the
+ * caller answers 500 and Stripe redelivers the event, which finds no claim and
+ * runs the delivery from the start. A claim another deliverer holds (23505) is
+ * never this: that sale is that deliverer's, and the answer stays 200.
+ */
+type MustRedeliver = { retry: true; error: string };
+
 async function triggerProductDelivery(
   session: Stripe.Checkout.Session,
   supabase: SupabaseClient<any, any, any>,
@@ -1091,7 +1173,15 @@ async function triggerProductDelivery(
   // Looked up by the Stripe session id in checkout_resume_refs; the
   // temporary-store id is no longer written to Stripe (it is a bearer key to
   // the text). Sessions minted before that change still carry it in metadata.
-  const resumeSessionId = await resumeSessionForCheckout(supabase, sessionId, session.metadata);
+  const resumeRef = await resumeSessionForCheckout(supabase, sessionId, session.metadata);
+  // A LOOKUP THAT FAILED IS NOT "NO RÉSUMÉ" (S10-075). Before the claim, so
+  // the redelivery finds the session unclaimed and reads the reference again;
+  // only a sale made from the résumé waits for it.
+  if (resumeRefUnreadable(resumeRef) && madeFromAResume(productType, session)) {
+    logStep("The résumé reference could not be read; Stripe will redeliver", { sessionId, error: resumeRef.error });
+    return { retry: true, error: `checkout_resume_refs unreadable: ${resumeRef.error}` } satisfies MustRedeliver;
+  }
+  const resumeSessionId = resumeRefUnreadable(resumeRef) ? null : resumeRef;
 
   logStep("Triggering product delivery", { sessionId, productType });
 
@@ -1116,10 +1206,14 @@ async function triggerProductDelivery(
       if (retiredFirst && !isRetiredAgentPlan(productType, session)) {
         await alertRetiredSale(supabase, session, productType, customerEmail, retiredFirst);
       }
-    } else {
-      logStep("Error claiming session, aborting delivery", { error: claimError.message });
+      return { alreadyProcessed: true };
     }
-    return { alreadyProcessed: true };
+    // ANY OTHER CLAIM ERROR IS A WRITE THAT DID NOT HAPPEN (S10-074): nobody
+    // holds the sale, so it is not "already processed". It answered 200, and
+    // Stripe never sent the event again; nothing showed the paid session until
+    // reconcile-stripe flagged it as an orphan the next day.
+    logStep("The claim could not be written; Stripe will redeliver", { sessionId, error: claimError.message });
+    return { retry: true, error: `used_stripe_sessions: ${claimError.message}` } satisfies MustRedeliver;
   }
 
   const isScanProduct = SCAN_CREDIT_PRODUCT_TYPES.includes(productType ?? '');
@@ -1129,7 +1223,7 @@ async function triggerProductDelivery(
   const retired = retiredReasonOf(productType, session);
   const isEntitlement = ENTITLEMENT_PRODUCT_TYPES.includes(productType ?? '') && !retired;
   const deliveredAt = new Date().toISOString();
-  const deliveryRecord = await supabase.from('product_deliveries').insert({
+  let deliveryRecord = await supabase.from('product_deliveries').insert({
     stripe_session_id: sessionId,
     product_type: productType || 'unknown',
     product_name: productName,
@@ -1161,9 +1255,34 @@ async function triggerProductDelivery(
     }
   }).select().single();
 
-  if (deliveryRecord.error) {
-    logStep("Failed to create delivery record", { error: deliveryRecord.error.message, sessionId });
-    // Continue processing — payment was received, delivery tracking failure shouldn't block fulfillment
+  // NO ORDER ROW, NO CLAIM (S11-066). Delivery went on without the row, so
+  // every later failure path (a missing résumé, a failed generation, a mail
+  // refused) recorded itself against an id that did not exist: nothing was
+  // written, the retry sweep had no row to finish, and reconcile-stripe,
+  // which looks only for paid sessions with no claim, never looked again.
+  // The claim this call wrote a moment ago is given back and Stripe is asked
+  // to send the event again, which claims and records the sale afresh.
+  //
+  // An error can also come back for an insert that did commit (a timeout on
+  // the answer): the session's row is looked for first, and when it is there
+  // delivery goes on with it, so a redelivery never writes the order twice.
+  if (deliveryRecord.error || !deliveryRecord.data?.id) {
+    const { data: written } = await supabase.from('product_deliveries')
+      .select('id').eq('stripe_session_id', sessionId).order('created_at', { ascending: true }).limit(1);
+    const found = Array.isArray(written) ? written[0] : null;
+    if (found?.id) {
+      logStep("The order row's answer was lost but the row is there; delivering with it", { sessionId, error: deliveryRecord.error?.message ?? null });
+      deliveryRecord = { ...deliveryRecord, data: found, error: null } as typeof deliveryRecord;
+    }
+  }
+  if (deliveryRecord.error || !deliveryRecord.data?.id) {
+    const why = deliveryRecord.error?.message ?? "no row returned";
+    const { error: releaseError } = await supabase.from('used_stripe_sessions').delete().eq('session_id', sessionId);
+    logStep(releaseError
+      ? "The order row could not be written and the claim could not be given back; the success page or the sweep must finish it"
+      : "The order row could not be written; the claim is given back and Stripe will redeliver",
+      { sessionId, error: why, ...(releaseError ? { releaseError: releaseError.message } : {}) });
+    return { retry: true, error: `product_deliveries: ${why}` } satisfies MustRedeliver;
   }
 
   // A RETIRED PRODUCT IS RECORDED AND TOLD, NEVER DELIVERED (S12-169). The
@@ -1680,21 +1799,30 @@ serve(async (req) => {
     const supabase = getSupabase();
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     
-    // OPTIMIZATION: Log webhook received in background. The stored payload
-    // drops any résumé-bearing metadata key: full-analysis sessions minted
-    // before 2026-10-04 carry the top of the buyer's résumé, and their events
-    // keep arriving. Only the copy written down is changed; the handler below
-    // reads the event exactly as Stripe sent it.
-    EdgeRuntime.waitUntil(
-      Promise.resolve(
-        supabase.rpc('log_webhook_event', {
-          p_event_type: event.type,
-          p_event_id: event.id,
-          p_payload: withoutResumeText(event.data.object),
-          p_processed: false
-        })
-      )
-    );
+    // THE 'RECEIVED' ROW IS WRITTEN BEFORE THE WORK, AND WAITED FOR (S11-080).
+    // It was sent in the background, so it raced the completion row written
+    // at the end: when it landed second it set processed back to false on an
+    // event this handler had finished, and the completion row, which carries
+    // no payload, left the event with none. Waiting for it puts it first; the
+    // database's conflict arm (20261121121000) keeps processed and the payload
+    // whichever order two deliveries' writes arrive in. A write that fails is
+    // logged and the event is still handled.
+    //
+    // The stored payload drops any résumé-bearing metadata key: full-analysis
+    // sessions minted before 2026-10-04 carry the top of the buyer's résumé,
+    // and their events keep arriving. Only the copy written down is changed;
+    // the handler below reads the event exactly as Stripe sent it.
+    try {
+      const { error: receivedError } = await supabase.rpc('log_webhook_event', {
+        p_event_type: event.type,
+        p_event_id: event.id,
+        p_payload: withoutResumeText(event.data.object),
+        p_processed: false
+      });
+      if (receivedError) logStep("Received row not written; handling the event anyway", { error: receivedError.message });
+    } catch (err) {
+      logStep("Received row not written; handling the event anyway", { error: String(err) });
+    }
 
     let processingError: string | null = null;
     // Set when work Stripe must redeliver the event for did not finish: the
@@ -1872,6 +2000,15 @@ serve(async (req) => {
           try {
             const result = await triggerProductDelivery(session, supabase, supabaseUrl, passGrant);
             logStep("Delivery result", result);
+            // NOTHING OF THIS SALE WAS RECORDED (S10-074, S10-075, S11-066):
+            // answered 500, so Stripe sends the event again. The conversion
+            // and the affiliate's commission are written by that delivery.
+            if ("retry" in result && result.retry === true) {
+              processingError = result.error.slice(0, 500);
+              mustRetry = true;
+              logStep("Delivery not recorded; answering 500 so Stripe redelivers", { sessionId: session.id, error: processingError });
+              break;
+            }
             if (!testMode && session.livemode !== false) EdgeRuntime.waitUntil(recordPaidConversion(supabase, session));
             
             // Affiliate conversion (background)
@@ -1916,8 +2053,13 @@ serve(async (req) => {
               );
             }
           } catch (err) {
-            processingError = String(err);
-            logStep("Delivery failed", { error: processingError });
+            // A delivery that threw answers 500 too (S10-074): this handler
+            // answered 200 whatever processingError held, so Stripe never
+            // sent it again. A redelivery finds a claim the throw left as
+            // that sale's, and answers 200 from there.
+            processingError = String(err).slice(0, 500);
+            mustRetry = true;
+            logStep("Delivery threw; answering 500 so Stripe redelivers", { error: processingError });
           }
         }
         break;
@@ -2299,12 +2441,23 @@ serve(async (req) => {
               p_credits: target.credits,
               p_subscription_id: target.subscriptionId,
               p_paid_at: target.paidAt,
+              // THE PERIOD THIS PAYMENT PAID FOR (S9-026): a refunded month
+              // takes back the grants made inside that month, not the ones a
+              // later month's payment funded. Sent only when the invoice
+              // states one, so the call still resolves against a database
+              // that has not taken 20261121120000 yet.
+              ...(target.periodStart && target.periodEnd
+                ? { p_period_start: target.periodStart, p_period_end: target.periodEnd }
+                : {}),
             });
             if (revokeError) throw new Error(`payment_revoke: ${revokeError.message}`);
             const r = (receipt ?? {}) as Record<string, unknown>;
             summary = r.duplicate === true
               ? "already taken back by an earlier event for this payment"
-              : `claim revoked ${r.claim_revoked === true}, pass closed ${r.pass_closed === true}, applications stopped ${r.applications_stopped ?? 0}, credits taken back ${r.credits_clawed ?? 0}, Pro grants revoked ${r.grants_revoked ?? 0}`;
+              : `claim revoked ${r.claim_revoked === true}, pass closed ${r.pass_closed === true}, applications stopped ${r.applications_stopped ?? 0}, credits taken back ${r.credits_clawed ?? 0}, Pro grants revoked ${r.grants_revoked ?? 0}`
+                + (r.credits_unproven === true
+                  ? "; no credits taken: the database kept no record of what this checkout granted, so none could be shown unspent (check the balance by hand)"
+                  : "");
 
             if (target.subscriptionId) {
               const sub = await stripe.subscriptions.retrieve(target.subscriptionId);

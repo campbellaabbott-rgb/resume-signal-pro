@@ -8,12 +8,33 @@
  * flag the missing phone. One matcher now serves every reader
  * (resume-structure.ts hasPhoneNumber), and outside the US the model is not
  * told to flag a phone the matcher did not find.
+ *
+ * SCAN-03 (sweep 2026-11-18): the parse simulator the free report and the
+ * paid ATS Defense report show (src/lib/ats-parse-simulator.ts, and
+ * generate-ats-defense's copy of it) read a phone with a North American
+ * pattern of its own, so one report could find "07700 900123" in the scan's
+ * contact card and call it missing in the simulator's. The simulator now
+ * carries the scanners' hasPhoneNumber block byte for byte, and every reader
+ * reads every number one way. On the public cases in
+ * fixtures/phone-and-heading-corpus-2026-11-21.json each reader reads exactly
+ * what origin/main's scanners read (the corpus's mainServer): the rule the
+ * live scanners serve, so the two cards of one report never disagree.
+ *
+ * SCAN-06 (a national number with no "+" and no leading 0, such as Spain's
+ * "612 345 678") changes the scanners' own rule, and the scanners' build
+ * stamps sit in lane free-scan-engine's index.ts files, so it ships with
+ * that lane's two FN_BUILD bumps and not here: in this ship both
+ * resume-structure.ts copies are origin/main's, and the scanners keep the
+ * build they serve.
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { EdgeHandler } from "./helpers/edge-harness";
 import { loadScanners, resetWorld, scanPrimary, world } from "./helpers/free-scan-world";
 import { hasPhoneNumber } from "../../supabase/functions/free-keyword-scan/resume-structure";
 import { hasPhoneNumber as streamHasPhoneNumber } from "../../supabase/functions/free-keyword-scan-stream/resume-structure";
+import { hasPhoneNumber as simulatorHasPhoneNumber, simulateAtsParse } from "@/lib/ats-parse-simulator";
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 240_000 });
 
@@ -42,6 +63,65 @@ describe("one phone matcher for every reader", () => {
   it.each(PHONES)("%s -> %s, in both copies", (text, want) => {
     expect(hasPhoneNumber(text)).toBe(want);
     expect(streamHasPhoneNumber(text)).toBe(want);
+  });
+});
+
+// The parse simulator's contact check: true when it found a phone number.
+const simulatorReadsAPhone = (text: string) =>
+  ["contactBoth", "contactBothLinkedIn", "contactPhoneOnly"].includes(simulateAtsParse(text).checks.find((c) => c.id === "contact")!.detailKey);
+const everyReader = (text: string) => ({
+  server: hasPhoneNumber(text),
+  stream: streamHasPhoneNumber(text),
+  simulator: simulatorHasPhoneNumber(text),
+  simulatorCheck: simulatorReadsAPhone(text),
+});
+const all = (v: boolean) => ({ server: v, stream: v, simulator: v, simulatorCheck: v });
+
+/** The phone block: from its "Phone numbers" banner to the end of hasPhoneNumber. */
+const phoneBlockOf = (path: string) => {
+  const src = readFileSync(resolve(__dirname, "../..", path), "utf8");
+  const start = src.indexOf("// ── Phone numbers, as the world writes them");
+  const fn = src.indexOf("export function hasPhoneNumber(", start);
+  const end = src.indexOf("\n}\n", fn);
+  return start >= 0 && fn > start && end > fn ? src.slice(start, end + 3) : "";
+};
+
+describe("the parse simulator reads every number as the scanners read it (SCAN-03)", () => {
+  it("carries the scanners' phone block byte for byte, in both of its copies", () => {
+    const scanner = phoneBlockOf("supabase/functions/free-keyword-scan/resume-structure.ts");
+    expect(scanner).toContain("export function hasPhoneNumber(");
+    expect(phoneBlockOf("supabase/functions/free-keyword-scan-stream/resume-structure.ts")).toBe(scanner);
+    expect(phoneBlockOf("src/lib/ats-parse-simulator.ts")).toBe(scanner);
+    expect(phoneBlockOf("supabase/functions/generate-ats-defense/ats-parse-simulator.ts")).toBe(scanner);
+  });
+
+  it.each(PHONES)("%s -> %s, to both scanners and the parse simulator's contact check", (text, want) => {
+    expect(everyReader(text)).toEqual(all(want));
+  });
+});
+
+type PhoneCase = { id: string; text: string; phone: boolean; mainServer: boolean; mainSimulator: boolean };
+const CORPUS = (JSON.parse(readFileSync(resolve(__dirname, "fixtures/phone-and-heading-corpus-2026-11-21.json"), "utf8")) as { phone: PhoneCase[] }).phone;
+
+describe("the corpus: public numbers, read by every reader as the live scanners read them", () => {
+  it("holds at least 300 numbers and texts that are not numbers", () => {
+    expect(CORPUS.length).toBeGreaterThanOrEqual(300);
+    expect(CORPUS.filter((c) => !c.phone).length).toBeGreaterThanOrEqual(100);
+  });
+
+  it("the scanners and the parse simulator agree on every case", () => {
+    const apart = CORPUS.filter((c) => new Set(Object.values(everyReader(c.text))).size !== 1).map((c) => c.id);
+    expect(apart).toEqual([]);
+  });
+
+  it("every reader reads each case as origin/main's scanners read it, the rule the live scanners serve", () => {
+    const moved = CORPUS.filter((c) => Object.values(everyReader(c.text)).some((v) => v !== c.mainServer)).map((c) => c.id);
+    expect(moved).toEqual([]);
+  });
+
+  it("the parse simulator reads more cases right than main's simulator read", () => {
+    const right = CORPUS.filter((c) => simulatorReadsAPhone(c.text) === c.phone).length;
+    expect(right).toBeGreaterThan(CORPUS.filter((c) => c.mainSimulator === c.phone).length);
   });
 });
 

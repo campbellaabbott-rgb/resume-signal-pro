@@ -10,9 +10,11 @@
  * too; and notify-owner put each new account's address in its subject and
  * body. The owner's answer: the box goes, and owner alerts carry counts or a
  * reference only. Running the shipped handlers with their network faked:
- *   - save-lead's lead alert names the industry, the score and a short
- *     reference (a keyed hash of the address), never the address, the IP or a
- *     country, and its performance alert carries no IP;
+ *   - save-lead sends the owner nothing at all: since the sweep's REG-03
+ *     (2026-11-21) it is retired and answers 410, so no lead alert and no
+ *     performance alert can carry the address, the IP or a country (until
+ *     then its lead alert named the industry, the score and a short
+ *     reference, and its performance alert carried no IP);
  *   - notify-owner's new-account note says an account was created and when,
  *     never the address;
  *   - the report no longer calls save-lead.
@@ -86,24 +88,17 @@ const carriesNone = (text: string) => {
 };
 
 describe("save-lead's alerts", () => {
-  it("the lead alert names the industry, the score and a reference, and no address, IP or country", async () => {
-    expect((await postLead({ email: ADDRESS, industry: "technology", atsScore: 61 })).status).toBe(200);
-    const lead = fetched.find((m) => /NEW LEAD/.test(m.subject));
-    expect(lead, "no lead alert was sent").toBeTruthy();
-    carriesNone(said(lead!));
-    expect(lead!.html).not.toMatch(/mailto:/);
-    expect(lead!.html).toContain("technology");
-    expect(lead!.html).toContain("61");
-    expect(lead!.html).toMatch(/Reference: [0-9a-f]{8}\b/);
+  it("a lead with an address, an industry and a score is answered 410, and the owner is mailed nothing", async () => {
+    const res = await postLead({ email: ADDRESS, industry: "technology", atsScore: 61 });
+    expect(res.status).toBe(410);
+    expect(fetched, "the retired function mailed the owner").toEqual([]);
+    carriesNone(await res.text());
   });
 
-  it("a failure's performance alert carries no IP", async () => {
+  it("a limiter that would have fallen over is never asked, so no failure alert can go either", async () => {
     db.rpcs.check_rate_limit = () => { throw new Error("fake: the limiter fell over"); };
-    expect((await postLead({ email: ADDRESS, industry: "technology", atsScore: 61 })).status).toBe(500);
-    const alert = fetched.find((m) => /save-lead/.test(m.subject));
-    expect(alert, "no performance alert was sent").toBeTruthy();
-    expect(said(alert!)).not.toContain(IP);
-    expect(alert!.html).not.toMatch(/"ip"/);
+    expect((await postLead({ email: ADDRESS, industry: "technology", atsScore: 61 })).status).toBe(410);
+    expect(fetched).toEqual([]);
   });
 });
 

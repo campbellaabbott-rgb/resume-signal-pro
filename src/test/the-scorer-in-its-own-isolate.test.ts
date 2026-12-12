@@ -35,7 +35,10 @@ describe("the scorer in its own isolate", () => {
     expect(FIT).toMatch(/action === "fit-terms"/);
     expect(FIT).toMatch(/action === "fit-batch"/);
     expect(FIT).toMatch(/const FIT_BATCH_MAX = 20;/);
-    expect(FIT).toMatch(/const FIT_DESC_CHARS = 20_000;/);
+    // The description bound moved into the scorer job-fit and the tracker
+    // share (_shared/board-fit.ts, 2026-11-21.1): still job-board's 20,000.
+    expect(FIT).toMatch(/import \{ scoreBoardPosting \} from "\.\.\/_shared\/board-fit\.ts";/);
+    expect(strip(read("supabase/functions/_shared/board-fit.ts"))).toMatch(/export const BOARD_FIT_DESC_CHARS = 20_000;/);
     expect(FIT, "same rate-limit bucket as the job-board copy, so a reader has ONE daily allowance").toMatch(/p_function: "job-board-fit"/);
     expect(read("supabase/config.toml")).toMatch(/\[functions\.job-fit\]\n\s+verify_jwt = false/);
   });
