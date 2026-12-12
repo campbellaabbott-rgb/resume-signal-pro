@@ -21,6 +21,8 @@ import { rolesForIndustry } from "@/data/roles";
 import { roundedFloor } from "@/hooks/use-board-totals";
 import { count as fmtCount } from "@/lib/format";
 import { SCAN_INDUSTRY_TO_CATEGORY } from "@/lib/job-board-categories";
+import { useAuth } from "@/contexts/AuthContext";
+import { JobAlertSignup, type JobAlertParams } from "@/components/jobs/JobAlertSignup";
 
 interface MatchJob {
   id: string;
@@ -115,6 +117,7 @@ async function resumeRoleQuery(resumeText: string): Promise<string> {
 
 export function LiveMatches({ resumeText, industry }: { resumeText: string; industry: string }) {
   const { t } = useTranslation();
+  const { session, loading: authLoading } = useAuth();
   // NO EXTRA REQUEST FOR THE NUMBER. This component already calls the board;
   // its list response carries `total`, so the CTAs below read the count from a
   // round trip that was happening anyway. Adding useBoardTotals here would have
@@ -422,6 +425,33 @@ export function LiveMatches({ resumeText, industry }: { resumeText: string; indu
               ? t("freeResults.matches.openBoardNoteLive", "{{n}}+ openings live now · save searches, watch companies, track applications", { n: fmtCount(roundedFloor(boardTotal)) })
               : t("freeResults.matches.openBoardNotePlain", "Live openings · save searches, watch companies, track applications")}
           </p>
+          {/* THE SCAN'S MATCHES, BY EMAIL, NO ACCOUNT (owner, 2026-12-06: "a
+              really good plg motion"). The reader just saw the openings for
+              their résumé; most never come back for the next ones. The alert
+              watches the SAME search the card ran: the occupation the résumé
+              names when it was searched by it, else the field, else the
+              industry's first title, so the mail never claims to match a
+              résumé the search was not built from. The résumé itself is never
+              sent: only that search. Signed-in readers save searches instead,
+              and nothing shows until sign-in has settled. */}
+          {!authLoading && !session && retrieval && (() => {
+            const category = SCAN_INDUSTRY_TO_CATEGORY[industry];
+            const q = retrieval.by === "resume" ? retrieval.role : category ? "" : (rolesForIndustry(industry)[0]?.title ?? "");
+            if (!q && !category) return null;
+            const params: JobAlertParams = q ? { q } : { category };
+            const label = q
+              ? t("jobAlerts.labelSearch", "“{{q}}” jobs", { q: q.slice(0, 60) })
+              : t("jobAlerts.labelField", "{{field}} jobs", { field: t(`jobsPage.categories.${category}`, category) });
+            return (
+              <JobAlertSignup
+                className="mt-4"
+                params={params}
+                label={label}
+                page={typeof window === "undefined" ? "/" : window.location.pathname}
+                surface="scan"
+              />
+            );
+          })()}
         </>
       )}
     </div>

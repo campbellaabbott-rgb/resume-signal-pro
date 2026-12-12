@@ -30,6 +30,9 @@
       "invalid": "Este enlace no es válido o ya se usó. Vuelve a suscribirte desde cualquier página de empleos.",
       "error": "Algo salió mal. Inténtalo de nuevo en un minuto.",
       "missing": "Abre el enlace de tu correo de confirmación para activar la alerta."
-    }
+    },
+    "shareSearch": "Copiar un enlace a esta búsqueda",
+    "shareCopied": "Enlace copiado: cualquiera puede abrir esta búsqueda",
+    "shareFailed": "No se pudo copiar el enlace"
   }
 }

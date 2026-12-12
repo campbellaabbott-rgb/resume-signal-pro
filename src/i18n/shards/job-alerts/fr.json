@@ -30,6 +30,9 @@
       "invalid": "Ce lien n'est pas valide ou a déjà été utilisé. Réinscrivez-vous depuis n'importe quelle page d'offres.",
       "error": "Une erreur est survenue. Réessayez dans une minute.",
       "missing": "Ouvrez le lien de votre e-mail de confirmation pour activer l'alerte."
-    }
+    },
+    "shareSearch": "Copier un lien vers cette recherche",
+    "shareCopied": "Lien copié : tout le monde peut ouvrir cette recherche",
+    "shareFailed": "Impossible de copier le lien"
   }
 }

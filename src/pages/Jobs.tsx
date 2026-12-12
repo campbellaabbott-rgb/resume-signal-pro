@@ -100,7 +100,8 @@ import { collidedBoards, isCollidedToken } from "@/lib/board-collisions";
 import { BoardCollisionNotice } from "@/components/jobs/BoardCollisionNotice";
 import { SimilarCompanies } from "@/components/jobs/SimilarCompanies";
 import { BoardLanderLinks } from "@/components/jobs/listing/BoardLanderLinks";
-import { JobAlertSignup, type JobAlertParams } from "@/components/jobs/JobAlertSignup";
+import { JobAlertSignup, ShareSearchLink, type JobAlertParams } from "@/components/jobs/JobAlertSignup";
+import { useHoldBakedPage } from "@/lib/hold-baked-page";
 import type { TailoredResumeContent } from "@/components/TailoredResumeModal";
 import { Suspense, lazy } from "react";
 // Loaded on the first press that drafts one (PERF-03): a company page, a field
@@ -3659,6 +3660,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobs.length]);
   const [loading, setLoading] = useState(true);
+  // The baked board stays on screen until the first list read answers, so the
+  // reader never goes from the baked rows to skeletons and back (2026-12-08,
+  // src/lib/hold-baked-page.ts).
+  const holdBaked = useHoldBakedPage(!loading);
   const [loadingMore, setLoadingMore] = useState(false);
   const [fitFetching, setFitFetching] = useState<string | null>(null);
   const [error, setError] = useState(false);
@@ -5900,6 +5905,19 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     const visitorId = getVisitorId();
     postTrackEvent({ testName: "job_board", variant, eventType: "view", visitorId, metadata });
   };
+  // HOW FAR A VISIT GOT ON THE BOARD (owner, 2026-12-08: "understand our users
+  // better"; behaviour plan step 1). One milestone here: fit_on, the board
+  // ranking by the reader's résumé, saying whether a résumé was dropped on the
+  // board in this tab first. A search, its result count and the posting a
+  // search led to are already recorded by the server (job_board_search_events
+  // and the click beacon), so they are not sent twice; board_view and the rest
+  // of the plan's milestones wait for step 2, which raises the per-visitor
+  // budget they would otherwise crowd (a-budget-that-charged-the-office...).
+  const resumeDroppedRef = useRef(false);
+  useEffect(() => {
+    if (fitRanking) trackBoard("fit_on", { fromDrop: resumeDroppedRef.current });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fitRanking]);
   // THE ORDER THE SORT CONTROL SHOWS, computed once: the select's value and
   // the search handed to an agent read the same expression, so the two
   // cannot disagree about which order the person was looking at.
@@ -6048,6 +6066,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
 
   const handleBoardResumeFile = async (file: File) => {
     if (parsingResume) return;
+    resumeDroppedRef.current = true;
     if (file.size > 10 * 1024 * 1024) {
       toast({ title: t("jobsPage.dropTooLarge", "That file is over 10 MB — export a lighter copy and try again."), variant: "destructive" });
       return;
@@ -9237,7 +9256,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   const boardHead = jobsBoardHead({ t: headT });
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background" {...holdBaked}>
       <SEO
         title={fieldHead
           ? fieldHead.title
@@ -13603,6 +13622,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       </Dialog>
       {/* NEW JOBS BY EMAIL, NO ACCOUNT (2026-12-06, JobAlertSignup.tsx): the
           view's own filters, for a reader with no saved searches to keep. */}
+      {/* SHARE THIS SEARCH (2026-12-08): any reader, once a search or filter is set. */}
+      {(q.trim() || category || company || country || workMode || location.trim()) && (
+        <div className="container mt-10">
+          <ShareSearchLink />
+        </div>
+      )}
       {!session && (() => {
         const qText = q.trim();
         const one = (v: string, re: RegExp) => (re.test(v) ? v : undefined);

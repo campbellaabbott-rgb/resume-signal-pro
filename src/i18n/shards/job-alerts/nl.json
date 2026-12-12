@@ -30,6 +30,9 @@
       "invalid": "Deze link is ongeldig of al gebruikt. Meld je opnieuw aan vanaf een vacaturepagina.",
       "error": "Er ging iets mis. Probeer het over een minuut opnieuw.",
       "missing": "Open de link uit je bevestigingsmail om de alert aan te zetten."
-    }
+    },
+    "shareSearch": "Kopieer een link naar deze zoekopdracht",
+    "shareCopied": "Link gekopieerd: iedereen kan deze zoekopdracht openen",
+    "shareFailed": "De link kon niet worden gekopieerd"
   }
 }
