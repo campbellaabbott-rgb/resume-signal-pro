@@ -25,7 +25,8 @@ describe("the agent channel", () => {
     expect(src).toContain("const PER_AGENT_CHANNEL_HOUR = 60;");
     expect(src).toContain("const PER_NETWORK_HOUR = 8;");
     expect(sub).toContain('const ipHash = agent ? `agent:${body.agentBucket}` : await networkBucket(req.headers, serviceKey, "job-alerts");');
-    expect(sub).toContain("(agent ? PER_AGENT_BUCKET_HOUR : PER_NETWORK_HOUR)");
+    expect(sub).toContain("const shared = agent && body.agentShared === true;");
+    expect(sub).toContain("if (!shared && (fromNet ?? 0) >= (agent ? PER_AGENT_BUCKET_HOUR : PER_NETWORK_HOUR))");
     expect(sub).toMatch(/\.like\("ip_hash", "agent:%"\)[\s\S]{0,400}>= PER_AGENT_CHANNEL_HOUR\) return json\([^)]*\}, 429\)/);
   });
   it("keeps the browser path and the double opt-in as they were", () => {

@@ -64,7 +64,10 @@ const PER_NETWORK_HOUR = 8;
  * an hour. The connector instead sends the service key, channel "agent" and
  * agentBucket: a hash of the caller's keyless allowance bucket, never an
  * address. Each bucket may start PER_AGENT_BUCKET_HOUR sign-ups an hour, the
- * whole channel PER_AGENT_CHANNEL_HOUR. The double opt-in is unchanged: the
+ * whole channel PER_AGENT_CHANNEL_HOUR. A bucket the connector marks
+ * agentShared is a whole platform's (every Claude user is one bucket there):
+ * it is held only by the channel figure, so one person cannot spend everyone's
+ * hour. The double opt-in is unchanged: the
  * address gets one confirmation link and nothing else until its owner presses it.
  */
 const PER_AGENT_BUCKET_HOUR = 5;
@@ -146,7 +149,8 @@ Deno.serve(async (req) => {
     const hourAgo = new Date(Date.now() - 3600_000).toISOString();
     const { count: fromNet, error: netErr } = await db.from("job_alerts").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", hourAgo);
     if (netErr) { console.error("[JOB-ALERTS] rate read failed:", netErr.message); return json({ error: "Try again in a minute." }, 503); }
-    if ((fromNet ?? 0) >= (agent ? PER_AGENT_BUCKET_HOUR : PER_NETWORK_HOUR)) return json({ error: "Too many sign-ups from this network. Try again later." }, 429);
+    const shared = agent && body.agentShared === true;
+    if (!shared && (fromNet ?? 0) >= (agent ? PER_AGENT_BUCKET_HOUR : PER_NETWORK_HOUR)) return json({ error: "Too many sign-ups from this network. Try again later." }, 429);
     if (agent) {
       const { count: fromAgents, error: chanErr } = await db.from("job_alerts").select("id", { count: "exact", head: true }).like("ip_hash", "agent:%").gte("created_at", hourAgo);
       if (chanErr) { console.error("[JOB-ALERTS] agent rate read failed:", chanErr.message); return json({ error: "Try again in a minute." }, 503); }
