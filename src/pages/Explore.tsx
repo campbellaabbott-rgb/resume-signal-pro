@@ -514,9 +514,9 @@ const TILE_ROLE_NAMES = 3;
 const CATEGORY_LABELS: Record<string, string> = {
   engineering: "Engineering & IT", data_ai: "Data & AI", design: "Design", product: "Product",
   marketing: "Marketing & Comms", sales: "Sales & Partnerships", customer: "Customer Success",
-  finance: "Finance & Accounting", legal: "Legal & Compliance", people_hr: "People & Recruiting",
+  finance: "Finance & Accounting", legal: "Legal & Compliance", people_hr: "HR & Recruiting",
   operations: "Operations & Logistics", healthcare: "Healthcare & Clinical", science: "Science & Research",
-  education: "Education", hospitality_retail: "Hospitality & Retail", security: "Security & Trust",
+  education: "Education", hospitality_retail: "Hospitality & Retail", security: "Security & Cybersecurity",
   admin: "Administrative", [UNCATEGORISED]: "Other",
 };
 

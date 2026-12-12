@@ -164,6 +164,7 @@
     "navAriaLabel": "Navigation du pied de page",
     "jobs": "Offres d'emploi",
     "explore": "Explorer par domaine",
+    "jobsByField": "Emplois par domaine",
     "resourcesAriaLabel": "Ressources",
     "links": {
       "companies": "Entreprises qui recrutent",
@@ -3851,7 +3852,7 @@
       "product": "Produit",
       "marketing": "Marketing & communication",
       "sales": "Ventes & partenariats",
-      "customer": "Succès & support client",
+      "customer": "Service client & support",
       "finance": "Finance & comptabilité",
       "legal": "Juridique & conformité",
       "people_hr": "RH & recrutement",
@@ -3860,7 +3861,7 @@
       "science": "Science & recherche",
       "education": "Éducation",
       "hospitality_retail": "Hôtellerie & commerce",
-      "security": "Sécurité & confiance",
+      "security": "Sécurité & cybersécurité",
       "admin": "Administratif",
       "other": "Autres"
     },

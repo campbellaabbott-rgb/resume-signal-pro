@@ -3,7 +3,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Mail } from "lucide-react";
 import { SellerIdentity } from "@/components/SellerIdentity";
 import { ThemeSwitch } from "@/components/ui/theme-switch";
-import { FOOTER_BOTTOM, FOOTER_RESOURCES } from "@/lib/site-links";
+import { FIELD_PAGE_LINKS, FOOTER_BOTTOM, FOOTER_RESOURCES } from "@/lib/site-links";
 import { useSiteShellT } from "@/lib/locale-from-path";
 
 /**
@@ -44,6 +44,19 @@ export function Footer() {
               phone always renders (explore-claims.test.ts holds it). */}
           <Link to="/explore" className={linkClass}>{t("footer.explore", "Explore by field")}</Link>
           {FOOTER_RESOURCES.map((r) => (
+            <Link key={r.to} to={r.to} className={linkClass}>
+              {t(r.key, r.fallback)}
+            </Link>
+          ))}
+        </nav>
+
+        {/* Every field page, so each is linked from every page (SEO audit upgrade 6). */}
+        <nav
+          aria-label={t("footer.jobsByField", "Jobs by field")}
+          className="mb-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 border-b border-border pb-8 text-sm"
+        >
+          <span className="font-medium text-foreground">{t("footer.jobsByField", "Jobs by field")}</span>
+          {FIELD_PAGE_LINKS.map((r) => (
             <Link key={r.to} to={r.to} className={linkClass}>
               {t(r.key, r.fallback)}
             </Link>

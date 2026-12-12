@@ -292,7 +292,10 @@ describe("what crawlers and Find can read", () => {
     expect(hrefs.length).toBeGreaterThanOrEqual(6);
     for (const h of hrefs) expect(BOARD_CATEGORY_SLUGS as readonly string[]).toContain(h);
     expect(hrefs).toContain("hospitality_retail");
-    expect(screen.getByRole("link", { name: "Hospitality & Retail" })).toHaveAttribute("href", "/jobs/field/hospitality_retail");
+    // The body's chip and the footer's "Jobs by field" row both name it; every one goes to the field page.
+    const hosp = screen.getAllByRole("link", { name: "Hospitality & Retail" });
+    expect(hosp.length).toBeGreaterThanOrEqual(1);
+    for (const a of hosp) expect(a).toHaveAttribute("href", "/jobs/field/hospitality_retail");
     expect(screen.getByRole("link", { name: "All fields" })).toHaveAttribute("href", "/explore");
     await ready();
   });

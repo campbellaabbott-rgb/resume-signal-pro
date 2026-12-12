@@ -60,6 +60,32 @@ export const FOOTER_RESOURCES: readonly SiteLink[] = [
   { to: "/agents", key: "footer.links.agents", fallback: "Connect your agent" },
 ];
 
+/**
+ * Every field page the board serves (SEO audit 2026-11-28, upgrade 6), in
+ * BOARD_CATEGORY_SLUGS order, each labelled by the board's own filter name.
+ * Only / linked field pages before, six of the seventeen. Spelled out because
+ * this module imports nothing; a test holds it equal to the slug list.
+ */
+export const FIELD_PAGE_LINKS: readonly SiteLink[] = [
+  { to: "/jobs/field/engineering", key: "jobsPage.categories.engineering", fallback: "Engineering & IT" },
+  { to: "/jobs/field/data_ai", key: "jobsPage.categories.data_ai", fallback: "Data & AI" },
+  { to: "/jobs/field/design", key: "jobsPage.categories.design", fallback: "Design" },
+  { to: "/jobs/field/product", key: "jobsPage.categories.product", fallback: "Product" },
+  { to: "/jobs/field/marketing", key: "jobsPage.categories.marketing", fallback: "Marketing & Comms" },
+  { to: "/jobs/field/sales", key: "jobsPage.categories.sales", fallback: "Sales & Partnerships" },
+  { to: "/jobs/field/customer", key: "jobsPage.categories.customer", fallback: "Customer Service & Support" },
+  { to: "/jobs/field/finance", key: "jobsPage.categories.finance", fallback: "Finance & Accounting" },
+  { to: "/jobs/field/legal", key: "jobsPage.categories.legal", fallback: "Legal & Compliance" },
+  { to: "/jobs/field/people_hr", key: "jobsPage.categories.people_hr", fallback: "HR & Recruiting" },
+  { to: "/jobs/field/operations", key: "jobsPage.categories.operations", fallback: "Operations & Logistics" },
+  { to: "/jobs/field/healthcare", key: "jobsPage.categories.healthcare", fallback: "Healthcare & Clinical" },
+  { to: "/jobs/field/science", key: "jobsPage.categories.science", fallback: "Science & Research" },
+  { to: "/jobs/field/education", key: "jobsPage.categories.education", fallback: "Education" },
+  { to: "/jobs/field/hospitality_retail", key: "jobsPage.categories.hospitality_retail", fallback: "Hospitality & Retail" },
+  { to: "/jobs/field/security", key: "jobsPage.categories.security", fallback: "Security & Cybersecurity" },
+  { to: "/jobs/field/admin", key: "jobsPage.categories.admin", fallback: "Administrative" },
+];
+
 /** The footer's bottom row: the price page, the board, what is new, and the two legal pages. */
 export const FOOTER_BOTTOM: readonly SiteLink[] = [
   { to: "/pricing", key: "footer.pricing", fallback: "Pricing" },
@@ -81,7 +107,7 @@ export const BAKED_FOOTER_EXTRA: readonly SiteLink[] = [
 ];
 
 /** Every link the app's footer renders, in its order. */
-export const APP_FOOTER_LINKS: readonly SiteLink[] = [FOOTER_EXPLORE_LINK, ...FOOTER_RESOURCES, ...FOOTER_BOTTOM];
+export const APP_FOOTER_LINKS: readonly SiteLink[] = [FOOTER_EXPLORE_LINK, ...FOOTER_RESOURCES, ...FIELD_PAGE_LINKS, ...FOOTER_BOTTOM];
 
 /** Every link the baked footer renders, in its order: the app's, then the crawler's extras. */
 export const BAKED_FOOTER_LINKS: readonly SiteLink[] = [...APP_FOOTER_LINKS, ...BAKED_FOOTER_EXTRA];
