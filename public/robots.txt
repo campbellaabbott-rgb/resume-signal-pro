@@ -8,7 +8,8 @@
 # request), the market-pulse confirmation page (/market-pulse/confirm --
 # opened only from a single-use link in a confirmation mail) and the fix-plan
 # confirmation page (/fix-plan/confirm -- opened only from the button in a
-# report mail) and the unsubscribe page (/email/unsubscribe -- opened only from
+# report mail), the job-alert confirmation page (/alerts/confirm -- opened
+# only from the link in a job alert's confirmation mail) and the unsubscribe page (/email/unsubscribe -- opened only from
 # the link in one of our mails) have zero search value and must never be indexed. (Lovable's
 # route-vs-sitemap checker flags these as "missing" — that is expected; do NOT
 # add them to the sitemap.)
@@ -62,6 +63,7 @@ Disallow: /agents/pass
 Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -80,6 +82,7 @@ Disallow: /agents/pass
 Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -105,6 +108,7 @@ Disallow: /agents/pass
 Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -123,6 +127,7 @@ Disallow: /agents/pass
 Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -141,6 +146,7 @@ Disallow: /agents/pass
 Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -160,6 +166,7 @@ Disallow: /agents/pass
 Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -178,6 +185,7 @@ Disallow: /agents/pass
 Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -197,6 +205,7 @@ Disallow: /agents/pass
 Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -215,6 +224,7 @@ Disallow: /agents/pass
 Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -233,6 +243,7 @@ Disallow: /agents/pass
 Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -252,6 +263,7 @@ Disallow: /agents/pass
 Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -271,6 +283,7 @@ Disallow: /agents/pass
 Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -291,6 +304,7 @@ Disallow: /agents/pass
 Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -309,6 +323,7 @@ Disallow: /agents/pass
 Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -337,6 +352,7 @@ Disallow: /agents/pass
 Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -355,6 +371,7 @@ Disallow: /agents/pass
 Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
 Disallow: /email/unsubscribe
 Disallow: /admin/
 

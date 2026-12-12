@@ -86,6 +86,7 @@ const Companies = lazy(() => import("./pages/Companies"));
 const MarketPulseConfirm = lazy(() => import("./pages/MarketPulseConfirm"));
 const FixPlanConfirm = lazy(() => import("./pages/FixPlanConfirm"));
 const EmailUnsubscribe = lazy(() => import("./pages/EmailUnsubscribe"));
+const JobAlertConfirm = lazy(() => import("./pages/JobAlertConfirm"));
 
 const queryClient = new QueryClient();
 
@@ -189,6 +190,7 @@ const App = () => (
           <Route path="/market-pulse/confirm" element={<MarketPulseConfirm />} />
           <Route path="/fix-plan/confirm" element={<FixPlanConfirm />} />
           <Route path="/email/unsubscribe" element={<EmailUnsubscribe />} />
+          <Route path="/alerts/confirm" element={<JobAlertConfirm />} />
           <Route path="/r/:code" element={<AffiliateRedirect />} />
           <Route path="/dev/checkout-test" element={<DevCheckoutTest />} />
           <Route path="/analytics" element={<ForceDark><AnalyticsDashboard /></ForceDark>} />

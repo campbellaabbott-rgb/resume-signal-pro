@@ -46,6 +46,8 @@ export const SHARD_ROOT_KEYS: Readonly<Record<string, string>> = {
   // The bug round of 2026-11-19: the homepage scan's tailoring notes and
   // outcome card (fix/1119-home-scan).
   "home-scan": "homeScan",
+  // The email-only job alert box and its confirm page (2026-12-06).
+  "job-alerts": "jobAlerts",
   // The Shortlist page in the employer's language (fix/1119-shortlist).
   shortlist: "shortlistPage",
 };

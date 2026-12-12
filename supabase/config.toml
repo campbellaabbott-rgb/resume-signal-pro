@@ -171,6 +171,9 @@ project_id = "bwhdazbotpblihdxcmho"
   # unsubscribe link (a plain browser click with no JWT) works. Safe: the send
   # action is opt-in only and self-throttled to once per search per 6 days, and
   # unsubscribe requires a valid HMAC token.
+  # Email-only job alerts: the browser signs up and confirms with no account, and the cron sends.
+  [functions.job-alerts]
+    verify_jwt = false
   [functions.send-search-digest]
     verify_jwt = false
   # Same rationale as send-search-digest: the cron trigger posts without auth,

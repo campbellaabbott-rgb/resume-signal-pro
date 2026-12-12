@@ -1,0 +1,35 @@
+{
+  "jobAlerts": {
+    "heading": "Kumuha ng bagong {{label}} sa email",
+    "lede": "Isang beses bawat linggo, mula mismo sa job board ng mga kumpanya. Walang account, at isang click para ihinto.",
+    "check": "Tingnan ang inbox mo: nagpadala kami ng link para buksan ang alert.",
+    "emailLabel": "Email address",
+    "placeholder": "ikaw@halimbawa.com",
+    "submit": "I-email sa akin ang bagong trabaho",
+    "invalid": "Maglagay ng tamang email address.",
+    "error": "May nagkamali. Subukan ulit pagkalipas ng isang minuto.",
+    "tooMany": "Masyadong maraming sign-up mula sa network na ito. Subukan ulit mamaya.",
+    "privacyNote": "Ginagamit lang namin ang address mo para sa mga alert na ito.",
+    "privacyLink": "Privacy",
+    "unsubscribe": "Ihinto ang lingguhang job alert na ito. Hindi apektado ang ibang alert sa address na ito.",
+    "labelAll": "trabaho",
+    "labelField": "trabaho sa {{field}}",
+    "labelCompany": "trabaho sa {{company}}",
+    "labelSearch": "trabahong “{{q}}”",
+    "confirm": {
+      "metaTitle": "Kumpirmahin ang job alert mo | Resume Booster",
+      "metaDescription": "Buksan ang lingguhang job alert na hiniling mo.",
+      "title": "Buksan ang job alert mo",
+      "lede": "Pindutin ang button at ie-email namin sa iyo ang mga bagong trabaho bawat linggo. Puwede mo itong ihinto mula sa alinman sa mga email na iyon.",
+      "button": "Buksan ang alert ko",
+      "doneNamed": "Ayos na. Bawat linggo, ie-email namin ang mga bagong trabaho para sa {{label}}.",
+      "done": "Ayos na. Bawat linggo, ie-email namin ang mga bagong trabaho.",
+      "seeJobs": "Tingnan ang mga trabaho ngayon",
+      "scanTip": "Bago mag-apply, ikumpara ang resume mo sa isang posting gamit ang libreng scan.",
+      "scanLink": "I-scan ang resume ko",
+      "invalid": "Hindi valid ang link na ito o nagamit na. Mag-sign up ulit mula sa kahit anong jobs page.",
+      "error": "May nagkamali. Subukan ulit pagkalipas ng isang minuto.",
+      "missing": "Buksan ang link mula sa confirmation email mo para buksan ang alert."
+    }
+  }
+}

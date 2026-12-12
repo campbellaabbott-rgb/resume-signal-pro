@@ -87,6 +87,9 @@ const PRIVATE_ROUTES = [
   // The fix-plan confirmation page: opened only from the button in a report
   // mail (#d=...), noindex, nothing to bake for a crawler.
   "/fix-plan/confirm",
+  // The job-alert confirmation page: opened only from the single-use link in
+  // a confirmation mail (#id=...&token=...), noindex, nothing to bake for a crawler.
+  "/alerts/confirm",
   // The unsubscribe page: opened only from the link in one of our mails
   // (#list=...&token=...), noindex, nothing to bake for a crawler.
   "/email/unsubscribe",

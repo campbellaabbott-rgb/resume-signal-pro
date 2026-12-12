@@ -1,0 +1,35 @@
+{
+  "jobAlerts": {
+    "heading": "Ontvang nieuwe {{label}} per e-mail",
+    "lede": "Eén keer per week, rechtstreeks van de vacaturesites van bedrijven. Geen account, en met één klik te stoppen.",
+    "check": "Kijk in je inbox: we hebben je een link gestuurd om de alert aan te zetten.",
+    "emailLabel": "E-mailadres",
+    "placeholder": "jij@voorbeeld.nl",
+    "submit": "Mail mij nieuwe vacatures",
+    "invalid": "Vul een geldig e-mailadres in.",
+    "error": "Er ging iets mis. Probeer het over een minuut opnieuw.",
+    "tooMany": "Te veel aanmeldingen vanaf dit netwerk. Probeer het later opnieuw.",
+    "privacyNote": "We gebruiken je adres alleen voor deze alerts.",
+    "privacyLink": "Privacy",
+    "unsubscribe": "Stop deze wekelijkse vacature-alert. Andere alerts naar dit adres blijven ongewijzigd.",
+    "labelAll": "vacatures",
+    "labelField": "vacatures in {{field}}",
+    "labelCompany": "vacatures bij {{company}}",
+    "labelSearch": "vacatures voor ‘{{q}}’",
+    "confirm": {
+      "metaTitle": "Bevestig je vacature-alert | Resume Booster",
+      "metaDescription": "Zet de wekelijkse vacature-alert aan die je hebt aangevraagd.",
+      "title": "Zet je vacature-alert aan",
+      "lede": "Druk op de knop en we mailen je één keer per week de nieuwe vacatures. Je kunt hem in elke van die e-mails stoppen.",
+      "button": "Mijn alert aanzetten",
+      "doneNamed": "Klaar. Elke week mailen we je de nieuwe vacatures voor {{label}}.",
+      "done": "Klaar. Elke week mailen we je de nieuwe vacatures.",
+      "seeJobs": "Bekijk de vacatures nu",
+      "scanTip": "Vergelijk voor je solliciteert je cv met een vacature via de gratis scan.",
+      "scanLink": "Mijn cv scannen",
+      "invalid": "Deze link is ongeldig of al gebruikt. Meld je opnieuw aan vanaf een vacaturepagina.",
+      "error": "Er ging iets mis. Probeer het over een minuut opnieuw.",
+      "missing": "Open de link uit je bevestigingsmail om de alert aan te zetten."
+    }
+  }
+}

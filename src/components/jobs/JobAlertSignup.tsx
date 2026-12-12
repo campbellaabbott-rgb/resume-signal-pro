@@ -1,0 +1,108 @@
+import { useId, useState } from "react";
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { BellRing, Check, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+
+/**
+ * GET NEW JOBS BY EMAIL, NO ACCOUNT (owner, 2026-12-06: "a really good plg
+ * motion").
+ *
+ * A person who lands on /jobs, a field page or a company page from search had
+ * no way to hear about new openings without making an account, and the board
+ * re-reads employers' feeds all day. This box takes an address for the view
+ * they are on; the job-alerts function mails one confirmation link (double
+ * opt-in) and then the new openings once a week. Signed-in readers keep their
+ * saved searches and company watches instead, so the page shows them neither.
+ */
+export interface JobAlertParams {
+  q?: string;
+  category?: string;
+  companies?: string[];
+  country?: string;
+  workMode?: string;
+  location?: string;
+}
+
+type State = "idle" | "sending" | "sent" | "invalid" | "error";
+
+const EMAIL = /^[^@\s<>,;"']+@[^@\s<>,;"']+\.[^@\s<>,;"'.]{2,}$/;
+
+export function JobAlertSignup({ params, label, page, className }: { params: JobAlertParams; label: string; page: string; className?: string }) {
+  const { t, i18n } = useTranslation();
+  const inputId = useId();
+  const [email, setEmail] = useState("");
+  const [state, setState] = useState<State>("idle");
+  const [message, setMessage] = useState<string | null>(null);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const address = email.trim();
+    if (!EMAIL.test(address)) { setState("invalid"); setMessage(null); return; }
+    setState("sending");
+    setMessage(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("job-alerts", {
+        body: { action: "subscribe", email: address, params, label, page, locale: i18n.language },
+      });
+      if (!error && (data as { ok?: boolean } | null)?.ok === true) { setState("sent"); return; }
+      const status = (error as { context?: { status?: number } } | null)?.context?.status;
+      setState(status === 400 ? "invalid" : "error");
+      if (status === 429) setMessage(t("jobAlerts.tooMany", "Too many sign-ups from this network. Try again later."));
+    } catch {
+      setState("error");
+    }
+  };
+
+  return (
+    <section data-job-alert-signup="" aria-labelledby={`${inputId}-h`} className={`rounded-2xl border border-primary/30 bg-primary/5 p-5 ${className ?? ""}`}>
+      <div className="flex items-start gap-3">
+        <div className="mt-0.5 rounded-full bg-primary/10 p-2"><BellRing className="h-4 w-4 text-primary" aria-hidden /></div>
+        <div className="min-w-0 flex-1">
+          <h2 id={`${inputId}-h`} className="text-base font-semibold text-foreground">
+            {t("jobAlerts.heading", "Get new {{label}} by email", { label })}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t("jobAlerts.lede", "Once a week, straight from companies' own job boards. No account, and one click to stop.")}
+          </p>
+          {state === "sent" ? (
+            <p role="status" className="mt-3 flex items-center gap-2 text-sm font-medium text-foreground">
+              <Check className="h-4 w-4 text-success" aria-hidden />
+              {t("jobAlerts.check", "Check your inbox: we sent a link to turn the alert on.")}
+            </p>
+          ) : (
+            <form onSubmit={submit} className="mt-3 flex flex-col gap-2 sm:flex-row" noValidate>
+              <label htmlFor={inputId} className="sr-only">{t("jobAlerts.emailLabel", "Email address")}</label>
+              <input
+                id={inputId}
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => { setEmail(e.target.value); if (state === "invalid") setState("idle"); }}
+                placeholder={t("jobAlerts.placeholder", "you@example.com")}
+                aria-invalid={state === "invalid"}
+                className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+              />
+              <button
+                type="submit"
+                disabled={state === "sending"}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+              >
+                {state === "sending" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+                {t("jobAlerts.submit", "Email me new jobs")}
+              </button>
+            </form>
+          )}
+          {state === "invalid" && <p role="alert" className="mt-2 text-sm text-destructive">{t("jobAlerts.invalid", "Enter a valid email address.")}</p>}
+          {state === "error" && <p role="alert" className="mt-2 text-sm text-destructive">{message ?? t("jobAlerts.error", "Something went wrong. Try again in a minute.")}</p>}
+          <p className="mt-2 text-xs text-muted-foreground">
+            {t("jobAlerts.privacyNote", "We use your address only for these alerts.")}{" "}
+            <Link to="/privacy#job-alerts" className="underline underline-offset-2 hover:text-foreground">{t("jobAlerts.privacyLink", "Privacy")}</Link>
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
