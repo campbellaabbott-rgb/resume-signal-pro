@@ -841,7 +841,7 @@ export { DEMAND_EMPLOYER_TOKENS, DEMAND_EMPLOYER_MIN_OPEN, DEMAND_EMPLOYER_CAP }
 export { BOARD_CATEGORY_SLUGS, INDUSTRY_TO_CATEGORY } from "../src/lib/job-board-categories";
 export { BOARD_CATEGORY_LABELS } from "../src/lib/board-category-labels";
 export { relatedIndustries } from "../src/lib/seo/related-industries";
-export { VENDORS } from "../src/data/ats-vendors";
+export { VENDORS, atsGuideCountSentence } from "../src/data/ats-vendors";
 export { ES_INDUSTRIES, isSpanish, esIndustryTerms, capitalizeFirst } from "../src/data/es-industries";
 export { SCREENER_NOTES } from "../src/data/screener-notes";
 export { GUIDES, GUIDES_INDEX_DESCRIPTION, GUIDES_INDEX_TITLE, GUIDES_INTRO, GUIDE_ARTICLE_IMAGE_PATH, guideGrounding } from "../src/data/guides";
@@ -2425,7 +2425,15 @@ export { fieldWeeks } from "../src/lib/field-weeks";
   }
 
   // ---- /ats/:vendor (4) ----
+  // EACH GUIDE'S DATED COUNT (SEO audit 2026-11-28, upgrade 12): the system's
+  // row in the transparency cache this bake already read for /pay-transparency
+  // (coverage.by_source), dated by the cache's own computed_at, in the words
+  // the React page prints (D.atsGuideCountSentence). Unread or no row: no line.
+  const atsBySource = transparencyCache && typeof transparencyCache === "object" ? transparencyCache.coverage?.by_source : null;
+  const atsCountAt = transparencyCache && typeof transparencyCache === "object" ? transparencyCache.computed_at : null;
   for (const [vendor, data] of Object.entries(D.VENDORS)) {
+    const countLine = D.atsGuideCountSentence(data, atsBySource, atsCountAt);
+    if (!countLine) console.warn(`[prerender-seo] /ats/${vendor}: no per-source count for "${data.source}" — the page prints no count line`);
     write({
       path: `/ats/${vendor}`,
       title: `${data.headline} | Resume Booster`,
@@ -2441,7 +2449,9 @@ export { fieldWeeks } from "../src/lib/field-weeks";
         ${breadcrumbNav([{ name: "Home", href: "/" }, { name: "ATS guides" }, { name: data.name }])}
         <h1 class="text-3xl font-bold mb-3">${esc(data.headline)}</h1>
         <p class="text-muted-foreground mb-8">These are the documented parsing behaviors our scanner tests every resume against — not speculation. The free scan runs these exact checks on your file.</p>
+        ${countLine ? `<p class="text-sm text-muted-foreground mb-8" data-ats-count="${esc(data.source)}">${esc(countLine)}</p>` : ""}
         <div class="space-y-5 mb-10">${data.behaviors.map((b) => `<section class="rounded-2xl border border-border bg-card p-5"><h2 class="font-semibold text-foreground mb-2">${esc(b.q)}</h2><p class="text-sm text-muted-foreground">${esc(b.a)}</p></section>`).join("")}</div>
+        ${data.form ? `<section class="mb-10" data-ats-form="${esc(data.source)}"><h2 class="text-xl font-bold mb-3">What the application form asks</h2><p class="text-sm text-muted-foreground mb-3">${esc(data.form.intro)}</p><ul class="list-disc pl-5 space-y-1.5 text-sm text-muted-foreground mb-3">${data.form.asks.map((a) => `<li>${esc(a)}</li>`).join("")}</ul><p class="text-sm text-muted-foreground">${esc(data.form.note)}</p></section>` : ""}
         ${cta(`Test your resume against ${data.name} — free`, `Our free scan checks your actual file against ${data.name}'s parsing behaviors plus 24+ other checks. No signup; your resume is deleted within 7 days.`, "Run the free check")}
         <nav class="mt-6 flex flex-wrap gap-2 text-xs">${Object.keys(D.VENDORS).filter((v) => v !== vendor).map((v) => pill(`/ats/${v}`, `${D.VENDORS[v].name} guide →`)).join("")}</nav>`,
     });
