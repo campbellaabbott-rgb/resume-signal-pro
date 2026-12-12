@@ -1,4 +1,4 @@
-import { Bot, BookOpen, Briefcase, Building2, ChevronDown, Compass, CreditCard, Megaphone, Menu, Shield, User as UserIcon } from "lucide-react";
+import { BellRing, Bot, BookOpen, Briefcase, Building2, ChevronDown, Compass, CreditCard, Megaphone, Menu, Shield, User as UserIcon } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -185,6 +185,7 @@ export function Header({ variant = "default" }: { variant?: "default" | "quiet" 
     { to: "/pricing", label: t("header.pricing", "Pricing"), icon: CreditCard },
   ];
   const more = [
+    { to: "/job-alerts", label: t("jobAlerts.nav", "Job alerts"), icon: BellRing },
     { to: "/explore", label: t("header.explore", "Explore"), icon: Compass },
     { to: "/guides", label: t("header.guides", "Guides"), icon: BookOpen },
     { to: "/trust", label: t("header.trust", "Trust"), icon: Shield },

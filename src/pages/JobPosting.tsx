@@ -85,6 +85,8 @@ import { ROUTE_PENDING_ATTRIBUTE, prerenderedPageShowing } from "@/lib/keep-prer
 const PostingAgentHandoff = lazy(() => import("@/components/jobs/listing/PostingAgentHandoff"));
 // Lazy for the same reason: it copies through agent-handoff, which the first paint does not need.
 const PostingShare = lazy(() => import("@/components/jobs/listing/PostingShare"));
+// The job alert for roles like this one (PostingAlert): below the fold, so lazy.
+const PostingAlert = lazy(() => import("@/components/jobs/listing/PostingAlert"));
 
 const MoreRolesAtEmployer = lazy(() =>
   import("@/components/jobs/listing/MoreRolesAtEmployer").then((m) => ({ default: m.MoreRolesAtEmployer })),
@@ -538,6 +540,9 @@ export default function JobPosting() {
               <Button asChild size="sm">
                 <Link to="/jobs">{t("jobPostingPage.goneCta", "Search the live board")}</Link>
               </Button>
+              <Suspense fallback={null}>
+                <PostingAlert job={null} gone page={path} />
+              </Suspense>
             </div>
           )}
 
@@ -628,6 +633,10 @@ export default function JobPosting() {
                   </Link>
                 </p>
               )}
+
+              <Suspense fallback={null}>
+                <PostingAlert job={shown} page={path} />
+              </Suspense>
 
               {/* ONE LAZY READ, on scroll, of four more roles at this employer —
                   never on a token two hiring systems share or on USAJOBS,

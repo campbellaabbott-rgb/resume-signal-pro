@@ -71,7 +71,7 @@ export default function JobAlertConfirm() {
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <SEO
         title={t("jobAlerts.confirm.metaTitle", "Confirm your job alert | Resume Booster")}
-        description={t("jobAlerts.confirm.metaDescription", "Turn on the weekly job alert you asked for.")}
+        description={t("jobAlerts.confirm.metaDescription", "Turn on the job alert you asked for.")}
         path="/alerts/confirm"
         noIndex
       />
@@ -84,7 +84,7 @@ export default function JobAlertConfirm() {
         {(state === "ready" || state === "confirming" || state === "error") && (
           <>
             <p className="text-sm text-muted-foreground mb-5">
-              {t("jobAlerts.confirm.lede", "Press the button and we'll email you the new openings once a week. You can stop it from any of those emails.")}
+              {t("jobAlerts.confirm.lede", "Press the button and we'll email you new openings on any day some appear. You can stop it from any of those emails.")}
             </p>
             <button
               type="button"
@@ -102,12 +102,20 @@ export default function JobAlertConfirm() {
           <>
             <p role="status" className="text-sm text-muted-foreground mb-5">
               {label
-                ? t("jobAlerts.confirm.doneNamed", "You're set. Once a week we'll email you the new openings for {{label}}.", { label })
-                : t("jobAlerts.confirm.done", "You're set. Once a week we'll email you the new openings.")}
+                ? t("jobAlerts.confirm.doneNamed", "You're set. On any day new openings for {{label}} appear, we'll email them to you.", { label })
+                : t("jobAlerts.confirm.done", "You're set. On any day new openings appear, we'll email them to you.")}
             </p>
             <Link to={board ?? "/jobs"} className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90">
               {t("jobAlerts.confirm.seeJobs", "See the jobs now")}
             </Link>
+            {/* ANOTHER ROLE (2026-12-12): the moment an alert turns on is when a
+                reader knows it works; the alerts page keeps no email, so this
+                is one link, not a second form. */}
+            <p className="mt-3">
+              <Link to="/job-alerts" data-alert-another="" className="text-sm text-primary underline underline-offset-2">
+                {t("jobAlerts.page.another", "Add another role")}
+              </Link>
+            </p>
             <p className="mt-4 text-sm text-muted-foreground">
               {t("jobAlerts.confirm.scanTip", "Before you apply, check your resume against a posting with the free scan.")}{" "}
               <Link to="/resume-checker" className="text-primary underline underline-offset-2">{t("jobAlerts.confirm.scanLink", "Scan my resume")}</Link>
@@ -115,7 +123,12 @@ export default function JobAlertConfirm() {
           </>
         )}
 
-        {state === "invalid" && <p role="alert" className="text-sm text-muted-foreground">{t("jobAlerts.confirm.invalid", "This link is not valid or was already used. Sign up again from any jobs page.")}</p>}
+        {state === "invalid" && (
+          <>
+            <p role="alert" className="text-sm text-muted-foreground">{t("jobAlerts.confirm.invalid", "This link is not valid or was already used. Sign up again from any jobs page.")}</p>
+            <Link to="/job-alerts" className="mt-3 inline-block text-sm text-primary underline underline-offset-2">{t("jobAlerts.nav", "Job alerts")}</Link>
+          </>
+        )}
         {state === "error" && <p role="alert" className="text-sm text-destructive mt-3">{t("jobAlerts.confirm.error", "Something went wrong. Try again in a minute.")}</p>}
         {state === "missing" && <p className="text-sm text-muted-foreground">{t("jobAlerts.confirm.missing", "Open the link from your confirmation email to turn on your alert.")}</p>}
       </div>

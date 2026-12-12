@@ -13,6 +13,8 @@
 # the link in one of our mails) have zero search value and must never be indexed. (Lovable's
 # route-vs-sitemap checker flags these as "missing" — that is expected; do NOT
 # add them to the sitemap.)
+# The job alerts sign-up page (/job-alerts, 2026-12-12) is disallowed and noindex
+# only until its baked page is written; then it joins the sitemap.
 # Disallow is repeated per named group on purpose: a crawler obeys only its own
 # most-specific User-agent block and never inherits rules from "*". The list is
 # the PRIVATE_ROUTES allowlist in src/test/sitemap-prerender-parity.test.ts,
@@ -64,6 +66,7 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
+Disallow: /job-alerts
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -83,6 +86,7 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
+Disallow: /job-alerts
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -109,6 +113,7 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
+Disallow: /job-alerts
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -128,6 +133,7 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
+Disallow: /job-alerts
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -147,6 +153,7 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
+Disallow: /job-alerts
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -167,6 +174,7 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
+Disallow: /job-alerts
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -186,6 +194,7 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
+Disallow: /job-alerts
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -206,6 +215,7 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
+Disallow: /job-alerts
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -225,6 +235,7 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
+Disallow: /job-alerts
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -244,6 +255,7 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
+Disallow: /job-alerts
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -264,6 +276,7 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
+Disallow: /job-alerts
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -284,6 +297,7 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
+Disallow: /job-alerts
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -305,6 +319,7 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
+Disallow: /job-alerts
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -324,6 +339,7 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
+Disallow: /job-alerts
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -353,6 +369,7 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
+Disallow: /job-alerts
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -372,6 +389,7 @@ Disallow: /oauth/consent
 Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
+Disallow: /job-alerts
 Disallow: /email/unsubscribe
 Disallow: /admin/
 

@@ -90,6 +90,10 @@ const PRIVATE_ROUTES = [
   // The job-alert confirmation page: opened only from the single-use link in
   // a confirmation mail (#id=...&token=...), noindex, nothing to bake for a crawler.
   "/alerts/confirm",
+  // The job alerts sign-up page (2026-12-12): noindex until its baked page is
+  // written. scripts/prerender-seo.mjs is held by six SEO branches; once they
+  // merge, /job-alerts gets its prerender entry and joins the sitemap.
+  "/job-alerts",
   // The unsubscribe page: opened only from the link in one of our mails
   // (#list=...&token=...), noindex, nothing to bake for a crawler.
   "/email/unsubscribe",

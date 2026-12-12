@@ -1,8 +1,9 @@
-// deploy-stamp: 2026-12-08T10:00Z
+// deploy-stamp: 2026-12-12T10:00Z
 // EMAIL-ONLY JOB ALERTS (owner, 2026-12-06: "a really good plg motion").
 //
 // A visitor on /jobs, a field page or a company page leaves an address and
-// gets that view's new openings once a week, with no account. Four actions:
+// gets that view's new openings on any day the board adds some (owner,
+// 2026-12-12; 20261212100000), with no account. Four actions:
 //
 //   subscribe   (browser) writes a PENDING alert and mails one confirmation
 //               link. Always answers the same "check your inbox", so it
@@ -15,7 +16,7 @@
 //   unsubscribe the digest's one-click pattern (_shared/unsubscribe-link.ts).
 //   send        (the scheduler only, x-email-cron) mails each confirmed alert
 //               its new openings since the last mail, in the saved-search
-//               digest's words, at most weekly, never a posting twice.
+//               digest's words, at most daily, never a posting twice.
 //
 // Pending alerts are never mailed anything but their one confirmation, and an
 // address on suppressed_emails is never mailed at all.
@@ -43,7 +44,7 @@ import { postedDaysAgo } from "../send-search-digest/posted.ts";
 import { alertBoardUrl, alertKey, alertLabel, normaliseAlertParams, normaliseEmail, type AlertParams } from "./alert.ts";
 import { ACCOUNT_COPY, CONFIRM_COPY, alertLanguage } from "./copy.ts";
 
-const FN_BUILD = "job-alerts.2026-12-08.1";
+const FN_BUILD = "job-alerts.2026-12-12.4";
 const SITE_URL = "https://resumebooster.work";
 const FROM = "Resume Booster <reports@resumebooster.work>";
 const corsHeaders = {
@@ -55,8 +56,34 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 const PER_NETWORK_HOUR = 8;
+/**
+ * SIGN-UPS FROM THE CONNECTOR (2026-12-12: a person in Claude or ChatGPT asks
+ * for an alert; agent-mcp create_job_alert). Every such call reaches us from
+ * the connector's own address, and the people behind it from a few platform
+ * egress ranges, so the per-network figure above would refuse all but eight
+ * an hour. The connector instead sends the service key, channel "agent" and
+ * agentBucket: a hash of the caller's keyless allowance bucket, never an
+ * address. Each bucket may start PER_AGENT_BUCKET_HOUR sign-ups an hour, the
+ * whole channel PER_AGENT_CHANNEL_HOUR. A bucket the connector marks
+ * agentShared is a whole platform's (every Claude user is one bucket there):
+ * it is held only by the channel figure, so one person cannot spend everyone's
+ * hour. The double opt-in is unchanged: the
+ * address gets one confirmation link and nothing else until its owner presses it.
+ */
+const PER_AGENT_BUCKET_HOUR = 5;
+const PER_AGENT_CHANNEL_HOUR = 60;
+const AGENT_BUCKET = /^[0-9a-f]{16,64}$/;
 const PER_ADDRESS_DAY = 5;
+// A pending alert's confirmation may be sent again: every 10 minutes in the
+// hour after it was asked for (the mail went to spam, the person asked twice),
+// then once a day. A resend updates the row instead of inserting one, so the
+// insert counts above never see it: without these, repeating the same sign-up
+// every 10 minutes mailed one address ~144 times a day per search.
 const RESEND_CONFIRM_AFTER_MS = 10 * 60 * 1000;
+const RESEND_FAST_FOR_MS = 60 * 60 * 1000;
+const RESEND_CONFIRM_SLOW_MS = 24 * 60 * 60 * 1000;
+// Confirmation mails one address may get in a day, across all its pending alerts.
+const CONFIRMS_PER_ADDRESS_DAY = 5;
 const CLAIM_BATCH = 25;
 const RUN_MAX = 400;
 const RUN_BUDGET_MS = 100_000;
@@ -119,13 +146,25 @@ Deno.serve(async (req) => {
     const label = mailSafeText(alertLabel(body.label), 120) || "New jobs";
     const page = typeof body.page === "string" && body.page.startsWith("/") ? body.page.slice(0, 300) : null;
     const locale = alertLanguage(body.locale);
-    const ipHash = await networkBucket(req.headers, serviceKey, "job-alerts");
+    const agent = body.channel === "agent";
+    if (agent) {
+      const bearer = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+      if (!serviceKey || !sameSecret(bearer, serviceKey)) return json({ error: "The agent channel is for the connector only." }, 401);
+      if (typeof body.agentBucket !== "string" || !AGENT_BUCKET.test(body.agentBucket)) return json({ error: "agentBucket must be a hex hash." }, 400);
+    }
+    const ipHash = agent ? `agent:${body.agentBucket}` : await networkBucket(req.headers, serviceKey, "job-alerts");
     const accepted = json({ ok: true, check: "inbox" });
 
     const hourAgo = new Date(Date.now() - 3600_000).toISOString();
     const { count: fromNet, error: netErr } = await db.from("job_alerts").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", hourAgo);
     if (netErr) { console.error("[JOB-ALERTS] rate read failed:", netErr.message); return json({ error: "Try again in a minute." }, 503); }
-    if ((fromNet ?? 0) >= PER_NETWORK_HOUR) return json({ error: "Too many sign-ups from this network. Try again later." }, 429);
+    const shared = agent && body.agentShared === true;
+    if (!shared && (fromNet ?? 0) >= (agent ? PER_AGENT_BUCKET_HOUR : PER_NETWORK_HOUR)) return json({ error: "Too many sign-ups from this network. Try again later." }, 429);
+    if (agent) {
+      const { count: fromAgents, error: chanErr } = await db.from("job_alerts").select("id", { count: "exact", head: true }).like("ip_hash", "agent:%").gte("created_at", hourAgo);
+      if (chanErr) { console.error("[JOB-ALERTS] agent rate read failed:", chanErr.message); return json({ error: "Try again in a minute." }, 503); }
+      if ((fromAgents ?? 0) >= PER_AGENT_CHANNEL_HOUR) return json({ error: "Too many sign-ups through assistants right now. Try again later." }, 429);
+    }
     const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
     const { count: forAddress } = await db.from("job_alerts").select("id", { count: "exact", head: true }).eq("email", email).gte("created_at", dayAgo);
     if ((forAddress ?? 0) >= PER_ADDRESS_DAY) return accepted;
@@ -134,10 +173,16 @@ Deno.serve(async (req) => {
     if (stopErr) { console.error("[JOB-ALERTS] do-not-mail read failed:", stopErr.message); return json({ error: "Try again in a minute." }, 503); }
     if (stop) return accepted;
 
-    const { data: live, error: liveErr } = await db.from("job_alerts").select("id, status, confirm_sent_at").eq("email", email).eq("alert_key", key).neq("status", "unsubscribed").maybeSingle();
+    const { data: live, error: liveErr } = await db.from("job_alerts").select("id, status, confirm_sent_at, created_at").eq("email", email).eq("alert_key", key).neq("status", "unsubscribed").maybeSingle();
     if (liveErr) { console.error("[JOB-ALERTS] live read failed:", liveErr.message); return json({ error: "Try again in a minute." }, 503); }
     if (live?.status === "confirmed") return accepted;
-    if (live && live.confirm_sent_at && Date.now() - Date.parse(live.confirm_sent_at) < RESEND_CONFIRM_AFTER_MS) return accepted;
+    if (live && live.confirm_sent_at) {
+      const young = Date.now() - Date.parse(live.created_at) < RESEND_FAST_FOR_MS;
+      if (Date.now() - Date.parse(live.confirm_sent_at) < (young ? RESEND_CONFIRM_AFTER_MS : RESEND_CONFIRM_SLOW_MS)) return accepted;
+    }
+    const { count: confirmsToday, error: sentErr } = await db.from("job_alerts").select("id", { count: "exact", head: true }).eq("email", email).eq("status", "pending").gte("confirm_sent_at", dayAgo);
+    if (sentErr) { console.error("[JOB-ALERTS] confirm count read failed:", sentErr.message); return json({ error: "Try again in a minute." }, 503); }
+    if ((confirmsToday ?? 0) >= CONFIRMS_PER_ADDRESS_DAY) return accepted;
 
     const token = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, "0")).join("");
     const tokenHash = await sha256Hex(token);
@@ -186,7 +231,9 @@ Deno.serve(async (req) => {
     if (!/^[0-9a-f-]{36}$/i.test(id) || !/^[0-9a-f]{48}$/.test(token)) return json({ error: "This confirmation link is not valid." }, 400);
     const { data: row, error } = await db.from("job_alerts").select("id, status, confirm_token_hash, params, label").eq("id", id).maybeSingle();
     if (error) return json({ error: "Try again in a minute." }, 503);
-    if (row?.status === "confirmed") return json({ confirmed: true, label: row.label, url: alertBoardUrl(normaliseAlertParams(row.params)) });
+    // Already on: say so, but not what it is for. The token was spent (its hash
+    // is gone), so nothing here proves the caller holds this person's link.
+    if (row?.status === "confirmed") return json({ confirmed: true });
     if (!row || row.status !== "pending" || !row.confirm_token_hash || !sameSecret(await sha256Hex(token), row.confirm_token_hash)) {
       return json({ error: "This confirmation link is not valid or has expired." }, 400);
     }
@@ -229,6 +276,7 @@ Deno.serve(async (req) => {
         if (stop) { suppressed++; skipped++; continue; }
         const p = normaliseAlertParams(a.ja_params);
         // New since the last mail; for the first, since the alert was confirmed (at most a week back).
+        // A daily alert (20261212100000) reads about a day: the claim is due 20 hours after the last.
         const weekAgo = Date.now() - 7 * 86_400_000;
         const since = a.ja_prev_sent_at ?? new Date(Math.max(weekAgo, Date.parse(a.ja_confirmed_at ?? "") || weekAgo)).toISOString();
         const callBoard = (extra: Record<string, unknown>) => fetch(boardBase, {
@@ -302,9 +350,13 @@ Deno.serve(async (req) => {
       </div>
       <p style="font-size:12px;color:#94a3b8;text-align:center;margin:10px 0 0">${c.tip((text) => `<a href="${SITE_URL}/resume-checker?utm_source=email&amp;utm_medium=job_alert" style="color:#2563eb;text-decoration:none">${text}</a>`)}</p>
       <p style="font-size:12px;color:#94a3b8;text-align:center;margin:8px 0 0" data-alert-account="">${acct.tracker((text) => `<a href="${escapeHtml(accountUrl)}" style="color:#2563eb;text-decoration:none">${text}</a>`)}</p>
+      <p style="font-size:12px;color:#94a3b8;text-align:center;margin:8px 0 0" data-alert-another="">${acct.another(
+        (text) => `<a href="${SITE_URL}/job-alerts?utm_source=email&amp;utm_medium=job_alert&amp;utm_content=another" style="color:#2563eb;text-decoration:none">${text}</a>`,
+        (text) => `<a href="${SITE_URL}/job-alerts?utm_source=email&amp;utm_medium=job_alert&amp;utm_content=friend" style="color:#2563eb;text-decoration:none">${text}</a>`,
+      )}</p>
     </div>
     <p style="font-size:11px;color:#94a3b8;text-align:center;margin:14px 0 0">
-      ${c.footer((text) => `<a href="${escapeHtml(unsubUrl)}" style="color:#94a3b8">${text}</a>`)}
+      ${acct.stop((text) => `<a href="${escapeHtml(unsubUrl)}" style="color:#94a3b8">${text}</a>`)}
     </p>${sellerFooterHtml()}
   </div>
 </body></html>`;
