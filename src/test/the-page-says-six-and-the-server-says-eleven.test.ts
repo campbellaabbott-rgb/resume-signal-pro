@@ -99,8 +99,11 @@ const runnerBody = (fnName: string) => {
   const n = next.exec(MCP);
   return MCP.slice(start, n ? n.index : MCP.length);
 };
-const serverTier = (name: string): "read" | "paid" | "apply" => {
+const serverTier = (name: string): "read" | "paid" | "apply" | "alert" => {
   const chunk = caseChunk(name);
+  // The job alert sign-up (agent-mcp.2026-12-12.1): no gate, like a read, but
+  // it asks the job-alerts function for an alert, so the mirror badges it apart.
+  if (/\brunCreateJobAlert\(/.test(chunk)) return "alert";
   // The paid gate is the shared fit predicate (key-tier.ts): paid tiers and
   // a live pass — what the mirror's "paid" tier describes.
   if (/\b(?:hasFitAccess|isPaidKeyTier)\(/.test(chunk)) return "paid";

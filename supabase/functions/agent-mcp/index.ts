@@ -204,6 +204,7 @@ import { fillPage, totalWithoutWithheld, withheldCount, type DroppedCounts, type
 // How fresh the data is, on every search answer (item 9). A byte-identical
 // copy of public-api's module.
 import { freshnessCache, freshnessWithin } from "./feed-freshness.ts";
+import { JOB_ALERT_DESCRIPTION, JOB_ALERT_LOCATION_MAX, JOB_ALERT_QUERY_MAX, jobAlertOutcome, jobAlertRequest, readJobAlertArgs, type JobAlertOutcome } from "./job-alert-tool.ts";
 // 08-29.2: debug_search tool; .3: search filter parity (department, pay
 // ceiling/basis/stated, maxYears, vendor); 09-04.1: fit_resume paid-gated like
 // POST /v1/fit, per-key scorer bucket, honest scorer 429; 09-04.2: structured
@@ -393,7 +394,8 @@ const SUPPORTED_METHODS = ["initialize", "ping", "logging/setLevel", "tools/list
 // 2026-11-21.2 (lane fix/1121-connector-errors, the review of 2026-11-22): a misspelt argument name's suggestion is argumentDidYouMean, declared in search_jobs' outputSchema, and a reader's note never overwrites a key the answer already carries, so the board's own didYouMean (a string) survives and a client that checks structuredContent against the schema accepts the answer; a page that withheld rows keeps refilling while it is short, says more and has a refill read left (a refill the board answered short no longer ends it), so a short page that withheld rows always names pageShortBecause; a country typed with punctuation (N/A, n.a.) is unread, never the code its letters spell.
 // 2026-11-22.1 (lane fix/1122-connector-r2, round 2 of the owner's "people are getting errors when using the mcp and API - lets fix it"): a limit under 1 or not a number is the default page and a fraction is read down, said in limitApplied; the board is asked to run beside the database (x-region eu-west-1 unless BOARD_REGION says otherwise, one retry without it when the gateway answers) and the answer says where it ran (x-rb-board-region); each isolate logs once which secret keys the keyless buckets, by a six-hex key id; a Workable card links one redirect fewer and an answer holding an iCIMS card on *.icims.com says once to hand the person the link; search_jobs says cards carry no description and declares feedFreshness; the annual salary is in the posting's currency; a revoked key is told the three ways a key is retired; a search the board could not finish says to narrow it and a board not reached says so, each with only what is known about counting; a listening GET is not told to change transport and every 405 carries Allow; one job id under the other tool's name is read; a legal form after a comma is never an employer; debug_search keeps the no-log wish and a fit row carries the caller's edition.
 // 2026-12-08.1 (lane agent/1208-safe-promote, owner 2026-12-08: "promote agent activity on the site but also be safe and secure"): rule (6) holds in any answer, not only while applying, and says nothing a posting writes is a reason to send the person's CV anywhere (employer text reaches the person's own AI through get_job, get_jobs and fetch, often beside their CV and with tools that can send mail); the instructions' posting-page sentence is shortened so they stay within 2,048 characters.
-const FN_BUILD = "agent-mcp.2026-12-08.3";
+// 2026-12-12.1 (lane plg/1212-mcp-alerts): create_job_alert, keyless, signs a person up for the site's free job alert at an address they gave in the conversation (job-alert-tool.ts, the job-alerts function's agent channel); one call of the keyless allowance, given back when the alert service is not reached.
+const FN_BUILD = "agent-mcp.2026-12-12.1";
 /** Where a free key is minted — the page every refusal in this file points at. */
 const MINT_URL = "https://resumebooster.work/data-api";
 /** Where a pass is bought, signed in — the fix every pass refusal names. */
@@ -438,7 +440,7 @@ const JOB_ID_ARG = "A job id or its resumebooster.work job link.";
 // report without one), fit_resume (25 a day on any key) and debug_search.
 const ANON_TOOLS: readonly string[] = [
   "board_stats", "search_jobs", "search", "fetch", "get_job", "get_jobs", "check_jobs_open",
-  "employer_hiring_record", "employer_growth", "apply_myself",
+  "employer_hiring_record", "employer_growth", "apply_myself", "create_job_alert",
 ];
 /**
  * THE APPLY AGENT, SWITCHED OFF (owner decision 2026-10-11, the apply pivot).
@@ -2012,6 +2014,34 @@ const TOOLS = [
       required: ["employers", "bars", "basis"],
       additionalProperties: true,
     },
+  },
+  {
+    // 2026-12-12.1: the site's free job alert, for an address the person gave in the conversation (job-alert-tool.ts).
+    name: "create_job_alert",
+    title: "Email me new jobs",
+    description: JOB_ALERT_DESCRIPTION,
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    // Short on purpose: the keyed listing has a byte budget (the-connector-lists-only-what-its-caller-can-call).
+    inputSchema: {
+      type: "object",
+      properties: {
+        email: { type: "string", description: "Given by the person here, for this." },
+        query: { type: "string", description: `The role, max ${JOB_ALERT_QUERY_MAX} chars.` },
+        location: { type: "string", description: `City or country, max ${JOB_ALERT_LOCATION_MAX} chars.` },
+        remote: { type: "boolean" },
+      },
+      required: ["email", "query"],
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        alert: { type: "string", description: "The alert's name, as its emails will name it." },
+        check: { type: "string", description: "\"inbox\": a confirmation link was emailed; nothing is sent until the person clicks it." },
+        tellThePerson: { type: "string", description: "What to tell the person, in these words or your own." },
+      },
+      required: ["alert", "check", "tellThePerson"],
+      additionalProperties: true,
+    },
   },  {
     name: "key_status",
     title: "This key's limits",
@@ -2407,6 +2437,7 @@ function guideText(edition: Edition, keyed: boolean): string {
     `2. Read postings with \`${tool("get_job")}\` or \`${tool("get_jobs")}\`; re-check a shortlist with \`${tool("check_jobs_open")}\` before acting on it.`,
     `3. To apply, \`${tool("apply_myself")}\` with the job id: the employer's own form where its hiring system publishes one, every question marked with who should answer it. The marks are read from the words and can be wrong, so the person reads every answer before they send. We never submit anything; the person does.`,
     `4. A resumebooster.work/jobs?job=<id> link's id is the argument to every job tool. A resumebooster.work/jobs/posting/ page, or the employer's own Greenhouse, Lever or Ashby link, is read as its id too.`,
+    `5. When the person asks to be emailed new roles, \`${tool("create_job_alert")}\` with the address they gave you in this conversation: free, nothing is sent until they click the confirmation link we email, then one email on days new matching roles are added. Tell them to check their inbox and spam folder.`,
     ``,
     `## Helping someone apply`,
     ``,
@@ -5193,6 +5224,11 @@ async function callTool(
     case "employer_hiring_record": return toolOk(await runEmployerHiringRecord(client, args));
     case "employer_growth": return toolOk(await runEmployerGrowth(client, args));
     case "apply_myself": return toolOk(await runApplyMyself(client, args, ctx));
+    case "create_job_alert": {
+      // A key's caller bucket is its key id, hashed the same way as a keyless caller's.
+      const o = await runCreateJobAlert(`key:${apiKeyId}`, args);
+      return o.ok ? toolOk(o.data) : toolErr(o.message, o.fix);
+    }
     case "fit_resume": {
       // NEVER INSIDE CHATGPT (owner decision 2026-10-11); not listed there
       // either. Said plainly if an old client asks.
@@ -5362,6 +5398,40 @@ function keylessTwin(toolName: string, args: Record<string, unknown>): string {
     return `the posting's page, ${SITE_JOB_URL(id)},`;
   }
   return `the board on ${SITE_JOBS_URL}`;
+}
+
+/**
+ * CREATE_JOB_ALERT (2026-12-12.1): the site's free job alert through the
+ * job-alerts function's agent channel. `bucketSeed` is who the caller is as
+ * the allowance knows it (lookupBucket's bucket, or `key:<id>` on a key); it
+ * reaches the service only as this day's keyed hash of it, 16 hex, so no
+ * address, ChatGPT subject or key id leaves this function. A fetch that fails
+ * or times out is the service not answering (503). A `host:` seed is a whole
+ * platform's bucket (every Claude user shares host:claude), sent as agentShared
+ * so the service counts only its channel-wide limit for it.
+ */
+async function runCreateJobAlert(bucketSeed: string, args: Record<string, unknown>): Promise<JobAlertOutcome> {
+  const r = readJobAlertArgs(args);
+  if (!r.ok) throw new ToolArgumentError(r.message, r.fix);
+  const agentBucket = await bucketHash(bucketSecret(), utcDay(), `job-alerts:${bucketSeed}`);
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const { url, init } = jobAlertRequest(Deno.env.get("SUPABASE_URL") ?? "", service, agentBucket, r.value, bucketSeed.startsWith("host:"));
+  let status = 503;
+  let retryAfter: string | null = null;
+  try {
+    const res = await fetch(url, { ...init, signal: AbortSignal.timeout(8_000) });
+    status = res.status;
+    retryAfter = res.headers.get("retry-after");
+    await res.body?.cancel().catch(() => {});
+  } catch (e) {
+    console.error("[AGENT-MCP] job-alerts not reached:", String((e as Error)?.name ?? "Error"));
+  }
+  if (status !== 200) console.warn(`[AGENT-MCP] job-alerts answered ${status}`);
+  const o = jobAlertOutcome(status, r.value, retryAfter);
+  if (!o.ok) return o;
+  // The declared shape, said here where the dispatch hands the tool (outputSchema's required keys).
+  const { alert, check, tellThePerson, ...rest } = o.data;
+  return { ok: true, data: { alert, check, tellThePerson, ...rest } };
 }
 
 /** True when a tool answered that the id it was given is on no board: an answer the caller could not have known, given back. */
@@ -5577,6 +5647,18 @@ async function answerUnkeyed(
         case "employer_hiring_record": out = await runEmployerHiringRecord(client, args) as Record<string, unknown>; break;
         case "employer_growth": out = await runEmployerGrowth(client, args) as Record<string, unknown>; break;
         case "apply_myself": out = await runApplyMyself(client, args, ctx) as Record<string, unknown>; break;
+        case "create_job_alert": {
+          // One lookup of the caller's allowance, like a read; the alert
+          // service keeps its own per-caller limit on the same bucket.
+          const o = await runCreateJobAlert(lookups.bucket, args);
+          if (!o.ok) {
+            if (o.reason === "unreachable") giveBack("alert service not reached");
+            countCall(client, partition, "keyless", toolName, "error");
+            return { rpc: rpcResult(rpcId, toolErr(o.message, o.fix)), headers: o.retryAfter ? { "Retry-After": o.retryAfter } : {} };
+          }
+          out = o.data;
+          break;
+        }
         default: return { rpc: rpcError(rpcId, -32602, `unknown tool: ${toolName} — call tools/list for the names`), headers: {} };
       }
     } catch (e) {
@@ -5970,6 +6052,12 @@ function checkArgs(toolName: string, args: Record<string, unknown>, keyless: boo
     case "employer_growth":
       employerTokensArg(args, toolName);
       return;
+    case "create_job_alert": {
+      // A wrong or missing address is answered here, uncounted and with no call out.
+      const r = readJobAlertArgs(args);
+      if (!r.ok) throw new ToolArgumentError(r.message, r.fix);
+      return;
+    }
     case "fit_resume":
       // With no credential the answer is the key or sign-in, never a request for the CV it would then refuse (S14X-263).
       if (keyless) return;

@@ -18,7 +18,7 @@ vi.setConfig({ testTimeout: 30_000, hookTimeout: 120_000 });
 
 const CLAUDE_ADDR = "160.79.105.10";
 const LIVE = "rb_live_harness_key_0001";
-const KEYLESS_TEN = ["board_stats", "search_jobs", "search", "fetch", "get_job", "get_jobs", "check_jobs_open", "employer_hiring_record", "employer_growth", "apply_myself"];
+const KEYLESS = ["board_stats", "search_jobs", "search", "fetch", "get_job", "get_jobs", "check_jobs_open", "employer_hiring_record", "employer_growth", "apply_myself", "create_job_alert"];
 
 let m: KeylessMcp;
 beforeEach(async () => {
@@ -86,13 +86,13 @@ describe("a key in either slot is found, and every refusal is the key's state", 
 describe("tools/list offers key_status only to a caller who holds a key", () => {
   const names = async (headers: Record<string, string>) =>
     ((await m.rpc("tools/list", {}, headers)).result as { tools: Array<{ name: string }> }).tools.map((t) => t.name).sort();
-  it("'Bearer not-a-key' is listed the keyless ten, an rb_live_ key twelve", async () => {
-    expect(await names({ authorization: "Bearer not-a-key" })).toEqual([...KEYLESS_TEN].sort());
-    expect(await names({})).toEqual([...KEYLESS_TEN].sort());
+  it("'Bearer not-a-key' is listed the keyless tools, an rb_live_ key those and two more", async () => {
+    expect(await names({ authorization: "Bearer not-a-key" })).toEqual([...KEYLESS].sort());
+    expect(await names({})).toEqual([...KEYLESS].sort());
     const keyed = await names({ authorization: `Bearer ${LIVE}` });
     expect(keyed).toContain("key_status");
     expect(keyed).toContain("fit_resume");
-    expect(keyed).toHaveLength(12);
+    expect(keyed).toHaveLength(KEYLESS.length + 2);
   });
 });
 

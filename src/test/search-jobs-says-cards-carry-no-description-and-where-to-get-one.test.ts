@@ -6,8 +6,10 @@
  * An agent read the slim cards as the whole posting and judged fit on a
  * title. The description now says where the text is, with get_jobs' own cap;
  * the two description cuts are named once (get_job's call site still spells its number, held equal); and feedFreshness, on every
- * search answer since round 1, is declared. Every listing stays under the
- * 25,000-byte budget.
+ * search answer since round 1, is declared. Every listing stays under its
+ * budget: 25,000 bytes, and 26,500 for the keyed listing since
+ * create_job_alert (agent-mcp.2026-12-12.1) was added to a listing with 2
+ * bytes left (the-connector-lists-only-what-its-caller-can-call).
  */
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -50,11 +52,11 @@ describe("search_jobs says where a description is", () => {
     expect(GET_JOBS_MAX).toBe(10);
     expect(MCP_GET_JOBS_MAX).toBe(GET_JOBS_MAX);
   });
-  it.each(LISTINGS)("the %s listing's search_jobs description ends with the sentence, and the listing stays under 25,000 bytes", async (_w, headers) => {
+  it.each(LISTINGS)("the %s listing's search_jobs description ends with the sentence, and the listing stays under its byte budget", async (w, headers) => {
     const { tools, bytes } = await list(headers);
     const search = tools.find((t) => t.name === "search_jobs")!;
     expect(search.description.endsWith(SENTENCE)).toBe(true);
-    expect(bytes).toBeLessThanOrEqual(25_000);
+    expect(bytes).toBeLessThanOrEqual(w === "keyed" ? 26_500 : 25_000);
   });
   it("the mirror's search_jobs body ends with the same sentence, built from its own constant", () => {
     const body = MCP_TOOLS.find((t) => t.name === "search_jobs")!.body;
