@@ -266,7 +266,7 @@ describe("82: the keyless surface", () => {
     expect(fails(lines), show(lines)).toEqual([]);
     for (const re of [
       /agent-mcp preflight x-fn-build = agent-mcp\.2026-(10-11|1[12]-[0-3]\d)\./, /instructions open with search_jobs/, /six apply rules/, /no price and no Agent plan/,
-      /names the ten keyless tools/, /no oauth2 scheme/, /bytes \(want 25,000 or less\)/, /four explicit boolean hints/, /no retired apply-agent tool/,
+      /names the 11 keyless tools/, /no oauth2 scheme/, /bytes \(want 25,000 or less\)/, /four explicit boolean hints/, /no retired apply-agent tool/,
       /read as ChatGPT names no price/, /Greenhouse and Recruitee only/, /four keyless prompts/, /takes no CV argument/,
       /board_stats answers and is never counted/, /malformed id is refused in band before anything is counted/,
       /keyless search_jobs answers/, /keyless fetch answers/, /keyless get_jobs answers/, /keyless check_jobs_open answers/,
@@ -295,7 +295,7 @@ describe("82: the keyless surface", () => {
       init: { match: `^POST ${esc(MCP)} ua= .*"method":"initialize"`, body: JSON.stringify(init) },
       prompts: { match: `^POST ${esc(MCP)} ua= .*"method":"prompts/list"`, body: JSON.stringify(prompts) },
     }));
-    for (const re of [/names the ten keyless tools/, /no oauth2 scheme/, /no retired apply-agent tool/, /no price and no Agent plan/, /takes no CV argument/]) {
+    for (const re of [/names the 11 keyless tools/, /no oauth2 scheme/, /no retired apply-agent tool/, /no price and no Agent plan/, /takes no CV argument/]) {
       expect(has(lines, "FAIL", re), `${re}${show(lines)}`).toBe(true);
     }
   });

@@ -27,7 +27,7 @@
 //           nobody, so the mirror lists none; the type keeps the word so a
 //           guard can assert the tier is empty on both sides.
 
-export type McpToolTier = "read" | "paid" | "apply";
+export type McpToolTier = "read" | "paid" | "apply" | "alert";
 
 /**
  * The hiring systems whose application form a connected AI can read: the
@@ -225,6 +225,12 @@ export const MCP_TOOLS: readonly McpTool[] = [
     body: "Whether an employer's board served more roles than a week earlier, asked by companyToken values from job cards, or employer names (five names a call are looked up), judged by the board itself from our own daily observation and passed through untouched: grew, no-growth, or unknown with the gate that refused named — an unknown is never a no, one board is never summed with another, and nothing here ranks employers.",
   },
   {
+    // 2026-12-12 (agent-mcp.2026-12-12.1): the site's free job alert, set up from a chat. Not a read, so its own tier.
+    name: "create_job_alert",
+    tier: "alert",
+    body: "Sign a person up for the site's free job alert, at an email address they gave in the conversation: we email a confirmation link and send nothing until they click it, then one email on any day new roles matching their search are added (none on days with none), each with a one-click stop link.",
+  },
+  {
     name: "key_status",
     tier: "read",
     body: "What this key is and may do: tier, requests left this minute, calls left today and which tools answer on it — with any blocker named, so nothing has to be discovered by refusal.",
@@ -263,7 +269,7 @@ export const MCP_APPLY_TOOLS = MCP_TOOLS.filter((t) => t.tier === "apply");
  * key" to those, and the page labels the two that need one with
  * MCP_KEYED_READ_BADGE.
  */
-export const MCP_TIER_BADGE: Record<McpToolTier, string> = { read: "read-only", paid: `free key, ${MCP_FIT_FREE_PER_DAY} scorings a day`, apply: "dormant" };
+export const MCP_TIER_BADGE: Record<McpToolTier, string> = { read: "read-only", paid: `free key, ${MCP_FIT_FREE_PER_DAY} scorings a day`, apply: "dormant", alert: "free, confirmed by email" };
 /** A read tool the server answers only with a credential (key_status, debug_search). */
 export const MCP_KEYED_READ_BADGE = "read-only, any free key";
 
@@ -280,7 +286,7 @@ export const MCP_KEYED_READ_BADGE = "read-only, any free key";
  */
 export const MCP_ANON_TOOL_NAMES: readonly string[] = [
   "board_stats", "search_jobs", "search", "fetch", "get_job", "get_jobs", "check_jobs_open",
-  "employer_hiring_record", "employer_growth", "apply_myself",
+  "employer_hiring_record", "employer_growth", "apply_myself", "create_job_alert",
 ];
 export const MCP_ANON_TOOLS = MCP_TOOLS.filter((t) => MCP_ANON_TOOL_NAMES.includes(t.name));
 /** Calls a day on a free key — api_key_issue's c_quota (migration 20260826214700), mirrored. */

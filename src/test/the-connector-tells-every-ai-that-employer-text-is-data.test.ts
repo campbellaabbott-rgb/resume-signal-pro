@@ -39,6 +39,7 @@ describe("rule (6) holds in any answer", () => {
   });
 
   it("the build stamp moved with it", () => {
-    expect(MCP).toMatch(/const FN_BUILD = "agent-mcp\.2026-12-08\.3";/);
+    // 2026-12-08.3 or a later build (2026-12-12.1 added create_job_alert).
+    expect(MCP).toMatch(/const FN_BUILD = "agent-mcp\.2026-12-(?:08\.3|(?:09|[1-3]\d)\.\d+)";/);
   });
 });
