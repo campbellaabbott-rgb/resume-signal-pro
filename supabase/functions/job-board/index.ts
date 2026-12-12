@@ -119,6 +119,7 @@ import { selectDeepLane } from "./deep-lane.ts";
 import { nameSyncQueue, nameSyncTarget, overrideFor, overrideTable, type NameSyncProgress } from "./name-sync.ts";
 import { foldApostrophes, foldTypedText, sameButApostrophes } from "./typed-text.ts";
 import { carriedCountsAt } from "./facet-carry.ts";
+import { addFederal, ageBands, agedStatus, federalFeedTotal, foldAged, foldFederal, usajobsStatus, type AgedVisit } from "./aged-in-feed.ts";
 
 // .88 (abuse-guards.ts): what one anonymous call may cost. verify fans out to
 // vendors, report and click each write a row; a person never needs more.
@@ -148,7 +149,7 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002-build-version
-const BUILD_VERSION = "2026-09-09.103"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.104"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003-stored-names-do-not-heal-themselves-the-refr
 
 // Rationale: docs/job-board-index-notes.md#n483-const-name_sync_version
@@ -532,10 +533,14 @@ const boardByKey = (key: string): JobSource | undefined => {
 };
 /** Every catalogued board's key, once: the stale lane's 'uncatalogued' test (n428). */
 const CATALOGUE_KEYS: ReadonlySet<string> = new Set(JOB_SOURCES.map(boardKeyOf));
-/** Retired vendor:token boards whose token another vendor still carries, so the token-keyed orphan prune never reaches them (board .102; .103 adds its repoints' old keys). */
-const RETIRED_TWIN_KEYS: readonly string[] = ["pinpoint:helsing", "greenhouse:wayve", "greenhouse:clickhouse", "lever:swordhealth", "greenhouse:lovable", "greenhouse:kalshi", "greenhouse:webflow", "greenhouse:worldlabs", "ashby:stay22", "bamboohr:everstand", "bamboohr:couriernewsroom", "rippling:droneshield"];
+/** Retired vendor:token boards whose token another vendor still carries, so the token-keyed orphan prune never reaches them (.102; .103 and .104 add the keys their repoints and retirements left). */
+const RETIRED_TWIN_KEYS: readonly string[] = ["pinpoint:helsing", "greenhouse:wayve", "greenhouse:clickhouse", "lever:swordhealth", "greenhouse:lovable", "greenhouse:kalshi", "greenhouse:webflow", "greenhouse:worldlabs", "ashby:stay22", "bamboohr:everstand", "bamboohr:couriernewsroom", "rippling:droneshield", "greenhouse:amplitude", "lever:ledger", "greenhouse:outschool", "greenhouse:7shifts", "greenhouse:alt", "greenhouse:hivewatch", "greenhouse:inspiren", "greenhouse:companycam", "greenhouse:1uphealth", "greenhouse:cardflight", "greenhouse:inovalon", "greenhouse:toogoodtogo", "greenhouse:neighborsbank", "greenhouse:shelf", "greenhouse:philo", "greenhouse:regscale", "greenhouse:whop", "greenhouse:rockbot", "greenhouse:ferocia", "greenhouse:sisense", "greenhouse:amenitiz", "greenhouse:radixark", "personio:egym", "personio:vaeridion", "rippling:plenful", "greenhouse:capitalize", "greenhouse:evermore", "greenhouse:simply", "personio:futrue", "rippling:ujv", "lever:whoop", "lever:qonto", "workable:afg"];
+/** OD14-ASHBY: vendors whose application form is not read, with what a caller is told (n1603). */
+const QUESTIONS_NOT_READ: Readonly<Record<string, string>> = {
+  ashby: "Not read: Ashby's robots file disallows the request that returns an application form. The posting's own page shows its questions.",
+};
 /** W4-1: bump a vendor's entry when its reader changes what an empty board can yield, and the next deploy seeds that vendor's empties (bootstrap-seed.ts). */
-const READER_VERSION: Readonly<Record<string, number>> = {};
+const READER_VERSION: Readonly<Record<string, number>> = { usajobs: 1 };
 /** One cold hop's stale-lane run, as persisted under meta k = "stale_lane" beside `tries`, and as status reads it. */
 interface StaleLaneRun {
   at: string;
@@ -683,12 +688,18 @@ async function loadDynamicLight(client: SupabaseClient): Promise<void> {
 // Rationale: docs/job-board-index-notes.md#n020-oversize-boards
 const OVERSIZE_BOARDS = new Map<string, OversizeEntry>();
 const OVERSIZE_CAP = 200;
+/** WB-INST: each registered board's last bare read, by key (n1605). */
+const OVERSIZE_READS = new Map<string, { got: number; inWindow: number; at: string }>();
 async function loadOversizeBoards(client: SupabaseClient): Promise<void> {
   const row = await readMetaRow(client, "oversize_boards");
   META_READ.oversize = row.read;
   if (!row.read) {
     console.warn(`[JOB-BOARD] oversize registry unread (${row.why}): previous registry kept, not persisted, and the freshness sweep skipped this slice`);
     return;
+  }
+  OVERSIZE_READS.clear();
+  for (const [k, e] of Object.entries(((row.v as { reads?: unknown } | null)?.reads ?? {}) as Record<string, { got?: unknown; inWindow?: unknown; at?: unknown } | null>)) {
+    if (e && Number.isFinite(Number(e.got)) && Number.isFinite(Number(e.inWindow))) OVERSIZE_READS.set(k, { got: Number(e.got), inWindow: Number(e.inWindow), at: String(e.at ?? "") });
   }
   if (loadOversizeEntries(OVERSIZE_BOARDS, (row.v as { boards?: unknown } | null)?.boards, SHARED_TOKENS, CATALOGUE_KEYS)) await persistOversizeBoards(client);
 }
@@ -701,7 +712,7 @@ async function persistOversizeBoards(client: SupabaseClient): Promise<void> {
     OVERSIZE_BOARDS.clear();
     for (const [k, v] of entries) OVERSIZE_BOARDS.set(k, v);
     const { error } = await client.from("job_board_meta").upsert(
-      { k: "oversize_boards", v: { boards: Object.fromEntries(entries), updatedAt: new Date().toISOString() }, updated_at: new Date().toISOString() },
+      { k: "oversize_boards", v: { boards: Object.fromEntries(entries), reads: Object.fromEntries([...OVERSIZE_READS].filter(([k]) => OVERSIZE_BOARDS.has(k))), updatedAt: new Date().toISOString() }, updated_at: new Date().toISOString() },
       { onConflict: "k" },
     );
     if (error) console.warn("[JOB-BOARD] oversize registry persist failed (non-fatal):", error.message?.slice(0, 120));
@@ -763,7 +774,8 @@ const listUrl = (s: JobSource, startOffset = 0, details = !isLight(s)) =>
     : s.source === "lever"
       ? (({ host, token }) => `https://${host}/v0/postings/${token}?mode=json`)(leverApi(s.token))
       : s.source === "ashby"
-        ? `https://api.ashbyhq.com/posting-api/job-board/${s.token}?includeCompensation=true`
+        // A board name with a space ("Hippocratic AI") is sent URL-encoded (n1604).
+        ? `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(s.token)}?includeCompensation=true`
         : s.source === "smartrecruiters"
           ? `https://api.smartrecruiters.com/v1/companies/${s.token}/postings?limit=100${startOffset ? `&offset=${startOffset}` : ""}`
           : s.source === "workable"
@@ -1665,8 +1677,8 @@ async function readOversizeBoard(s: JobSource, deadlineAt: number, freshCutoffMs
   }
 }
 
-/** D7, H8: held until OD1. No lane reads a held board, whatever its size, and the pass-end prune removes its rows. */
-const WORKABLE_OVERSIZE_HELD: ReadonlySet<string> = new Set(["nogigiddy", "weekday-1", "hire-resolve-the-top-recruitment-agency", "mercier-consultancy", "mercier-consultancy-group"]);
+/** D7, H8: no lane reads a held board and the pass end prunes its rows. Empty since .104 (n1605). */
+const WORKABLE_OVERSIZE_HELD: ReadonlySet<string> = new Set([]);
 /** A Workable list with details=false (listUrl's third argument). Not light mode: the board stays out of DYNAMIC_LIGHT (n017). */
 async function readWorkableBare(s: JobSource): Promise<{ jobs: JobPosting[]; raw: unknown } | null> {
   try {
@@ -3210,6 +3222,11 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
   const queue = [...slice];
   // Boards that read, by board key (n417): the failure state and, since .91, the stale lane (n428).
   const okKeys: string[] = [];
+  // AGED-INST: this slice's visits, folded into the lap's tally after the loop (n1606).
+  const agedVisits: AgedVisit[] = [];
+  const tallied = (s: JobSource) => baseSlice.includes(s);
+  // This slice's federal rows read, and those that carry who may apply (n1609).
+  let fedRead: ReturnType<typeof addFederal> | null = null;
   // Boards whose feed read but whose rows OUR database would not read or
   // store (S11-023): neither a vendor failure nor a stored visit.
   const dbFailedKeys: string[] = [];
@@ -3352,6 +3369,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             continue;
           }
           failed.push(`${s.name} (vendor${failReason ? `: ${failReason}` : ""})`);
+          if (tallied(s)) agedVisits.push({ key: boardKeyOf(s), source: s.source, hot: inHotPhase, bands: null });
           // Rationale: docs/job-board-index-notes.md#n082-waituntil-promise-resolve-client-from-job-board
           waitUntil(Promise.resolve(client.from("job_board_board_state").upsert(
             {
@@ -3636,6 +3654,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             // survive the upsert instead of being nulled.
             ...(lightDescs ? {} : { description: clean(descs.get(j.id) ?? null) }),
             ...(j.closesAt ? { closes_at: j.closesAt } : {}),
+            ...(j.whoMayApply ? { who_may_apply: j.whoMayApply } : {}),
+            ...(j.hiringPaths?.length ? { hiring_paths: j.hiringPaths } : {}),
             last_seen: startIso, // set at INSERT only — semantically first_seen; rows are never rewritten
           });
         }
@@ -3651,7 +3671,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           apply_url?: string | null; work_mode?: string | null; remote?: boolean | null;
           salary?: string | null; agency?: boolean | null; employment_type?: string | null;
           region_code?: string | null; first_seen?: string | null; posted_at?: string | null;
-          department?: string | null; closes_at?: string | null;
+          department?: string | null; closes_at?: string | null; who_may_apply?: string | null; hiring_paths?: string[] | null;
           /** Which lap last SERVED this row. See deepLaps. Absent/NULL = never, or not read this visit. */
           lap_epoch?: number | null;
         };
@@ -3664,16 +3684,19 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         let lapColUnknown = false;
         // XR-1: a USAJOBS row's stored close date, so a read can move it.
         let closesCol = s.source === "usajobs" ? ",closes_at" : "";
+        // Who may apply (n1608).
+        let whoCol = s.source === "usajobs" ? ",who_may_apply,hiring_paths" : "";
         for (let from = 0; ; from += 1000) {
           // Rationale: docs/job-board-index-notes.md#n094-res
           let res = await client
             .from("job_board_postings")
-            .select(`id,lap_epoch,missing_since,title,location,country,region_code,apply_url,work_mode,employment_type,remote,salary,agency,first_seen,posted_at,department${closesCol}`)
+            .select(`id,lap_epoch,missing_since,title,location,country,region_code,apply_url,work_mode,employment_type,remote,salary,agency,first_seen,posted_at,department${closesCol}${whoCol}`)
             .eq("company_token", s.token)
             .order("id")
             .range(from, from + 999);
           // Before 20261111100000 the column is absent: the same page again without it.
           if (closesCol && res.error?.message?.includes("closes_at")) { closesCol = ""; from -= 1000; continue; }
+          if (whoCol && /who_may_apply|hiring_paths/.test(res.error?.message ?? "")) { whoCol = ""; from -= 1000; continue; }
           // The lap column's own deploy window, FIRST because its fallback is
           // the exact select the other three already know how to degrade.
           if (res.error?.message?.includes("lap_epoch")) {
@@ -3734,6 +3757,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             first_seen: (r as { first_seen?: string | null }).first_seen ?? null,
             posted_at: r.posted_at ?? null, // the cap floor reads it (n1430)
             department: r.department ?? null, closes_at: r.closes_at ?? null, // the heal and XR-1 patch compare them
+            who_may_apply: r.who_may_apply ?? null, hiring_paths: r.hiring_paths ?? null,
             // Rationale: docs/job-board-index-notes.md#n598-lap_epoch-r-as-lap_epoch-number-null
             lap_epoch: (r as { lap_epoch?: number | null }).lap_epoch ?? null,
           })));
@@ -3980,6 +4004,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
 
         // Rationale: docs/job-board-index-notes.md#n106-corrections
         const corrections: Array<Record<string, unknown>> = [];
+        // Who may apply lands by its own update, one per value (n1608).
+        const whoPatches = new Map<string, string[]>();
         // Rationale: docs/job-board-index-notes.md#n606-const-changemarks-number
         const changeMarks: number[] = [];
         // Rationale: docs/job-board-index-notes.md#n107-derived-not-employer-edits
@@ -4109,6 +4135,14 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           }
           // XR-1: the stated close date is our reading of the feed, so an extension moves it, unlogged.
           if (closesCol && row.closes_at && Date.parse(String(row.closes_at)) !== Date.parse(String(prev.closes_at))) patch.closes_at = row.closes_at;
+          // A changed statement moves, unlogged; silence keeps it (n1608).
+          if (whoCol) {
+            const w = (row.who_may_apply as string | undefined) ?? prev.who_may_apply ?? null, h = (row.hiring_paths as string[] | undefined) ?? prev.hiring_paths ?? null;
+            if (w !== (prev.who_may_apply ?? null) || String(h) !== String(prev.hiring_paths ?? null)) {
+              const k = JSON.stringify([w, h]);
+              whoPatches.set(k, [...(whoPatches.get(k) ?? []), id]);
+            }
+          }
           // S14X-216: a department stored before the decode heals, unlogged.
           if (typeof prev.department === "string" && row.department !== prev.department && unescapeEntities(prev.department) === row.department) patch.department = row.department;
           if (Object.keys(patch).length) corrections.push({ id, ...patch });
@@ -4165,6 +4199,13 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
               appliedThrough = Math.min(appliedThrough, i);
               break;
             }
+          }
+        }
+        for (const [k, ids] of whoPatches) {
+          const [who_may_apply, hiring_paths] = JSON.parse(k) as [string | null, string[] | null];
+          for (let i = 0; i < ids.length; i += 200) {
+            const { error } = await client.from("job_board_postings").update({ who_may_apply, hiring_paths }).in("id", ids.slice(i, i + 200));
+            if (error) { whoCol = ""; console.warn(`[JOB-BOARD] ${s.token}: who-may-apply patch failed (non-fatal):`, String(error.message).slice(0, 120)); break; }
           }
         }
         if (corrections.length) {
@@ -4226,6 +4267,12 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           // XR-1: deployed before 20261111100000 added the column.
           if (error?.message?.includes("closes_at")) {
             const stripped = newRows.slice(i, i + 250).map((r) => { const { closes_at: _z, ...rest } = r as Record<string, unknown>; return rest; });
+            ({ error } = await client.from("job_board_postings").upsert(stripped, { onConflict: "id" }));
+          }
+          // Before 20261119110000.
+          if (/who_may_apply|hiring_paths/.test(error?.message ?? "")) {
+            whoCol = "";
+            const stripped = newRows.slice(i, i + 250).map((r) => { const { who_may_apply: _w, hiring_paths: _h, ...rest } = r as Record<string, unknown>; return rest; });
             ({ error } = await client.from("job_board_postings").upsert(stripped, { onConflict: "id" }));
           }
           if (error) {
@@ -4319,9 +4366,12 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           }
         }
         okKeys.push(boardKeyOf(s));
+        if (s.source === "usajobs") fedRead = addFederal(fedRead, rows, existingById, !!whoCol);
         // Rationale: docs/job-board-index-notes.md#n623-if-clearoversize-oversize_boards-s-share
         // D7: a board read without its details stays registered, marked bare, so the description sweep goes straight to the filler.
         if (bareRead ? noteOversize(OVERSIZE_BOARDS, s, Number(failReason.match(/([\d.]+)MB/)?.[1]) || 0, SHARED_TOKENS, undefined, "bare") : clearOversize(OVERSIZE_BOARDS, s, SHARED_TOKENS)) oversizeDirty = true;
+        // WB-INST (n1605).
+        if (bareRead) { OVERSIZE_READS.set(boardKeyOf(s), { got: r.jobs.length, inWindow: rows.length, at: new Date().toISOString() }); oversizeDirty = true; }
         // Rationale: docs/job-board-index-notes.md#n624-try
         try {
           // Rationale: docs/job-board-index-notes.md#n625-const-stamptotal-stampfeedtotal-r-feedto
@@ -4360,26 +4410,31 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             if (!Number.isFinite(fs) || fs >= freshCutoffMs) liveCount++;
           }
           const storedCount = Math.max(0, existingById.size + newRows.length - vanished.length);
-          waitUntil(Promise.resolve(client.from("job_board_board_state").upsert(
-            {
-              company_token: s.token,
-              source: s.source,
-              observed_at: new Date().toISOString(),
-              live_count: liveCount,
-              stored_count: storedCount,
-              // Rationale: docs/job-board-index-notes.md#n130-feed-total-derived-feed-total-sources-has-s-sou
-              feed_total: DERIVED_FEED_TOTAL_SOURCES.has(s.source)
-                ? null
-                : (typeof r.feedTotal === "number" && Number.isFinite(r.feedTotal) && r.feedTotal > 0 ? r.feedTotal : null),
-              // Rationale: docs/job-board-index-notes.md#n131-state-r-windowed-true
-              state: r.windowed === true
-                ? "truncated"
-                : (servedThisVisit === 0 ? (existingById.size > 0 ? "dark" : "empty") : "ok"),
-            },
-            { onConflict: "company_token,observed_on" },
-          )).then(({ error }) => {
-            if (error) console.warn(`[JOB-BOARD] board-state write failed for ${s.token} (non-fatal):`, String(error.message ?? error).slice(0, 150));
-          }).catch(() => {}));
+          const bands = ageBands(s.source, r.jobs.map((j) => sanePostedAt(j.postedAt)), freshCutoffMs, Date.now());
+          if (tallied(s)) agedVisits.push({ key: boardKeyOf(s), source: s.source, hot: inHotPhase, bands });
+          const stateRow = {
+            company_token: s.token,
+            source: s.source,
+            observed_at: new Date().toISOString(),
+            live_count: liveCount,
+            stored_count: storedCount,
+            // Rationale: docs/job-board-index-notes.md#n130-feed-total-derived-feed-total-sources-has-s-sou
+            feed_total: DERIVED_FEED_TOTAL_SOURCES.has(s.source)
+              ? null
+              // The lap's stated count (n1607).
+              : s.source === "usajobs" ? federalFeedTotal(deepLaps[lapKey]?.t0, r.feedTotal)
+              : (typeof r.feedTotal === "number" && Number.isFinite(r.feedTotal) && r.feedTotal > 0 ? r.feedTotal : null),
+            // Rationale: docs/job-board-index-notes.md#n131-state-r-windowed-true
+            state: r.windowed === true
+              ? "truncated"
+              : (servedThisVisit === 0 ? (existingById.size > 0 ? "dark" : "empty") : "ok"),
+          };
+          waitUntil(Promise.resolve(client.from("job_board_board_state").upsert({ ...stateRow, ...bands }, { onConflict: "company_token,observed_on" }))
+            // Without the band columns before 20261119100000.
+            .then(async ({ error }) => (error && /aged_/.test(String(error.message)) ? (await client.from("job_board_board_state").upsert(stateRow, { onConflict: "company_token,observed_on" })).error : error))
+            .then((error) => {
+              if (error) console.warn(`[JOB-BOARD] board-state write failed for ${s.token} (non-fatal):`, String(error.message ?? error).slice(0, 150));
+            }).catch(() => {}));
         }
         sliceTotal += rows.length;
         // Rationale: docs/job-board-index-notes.md#n626-await-breadcrumb-client-board-stored-boa
@@ -4434,6 +4489,14 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
       },
       { onConflict: "k" },
     );
+  }
+  if (agedVisits.length || wrapped || fedRead) {
+    await (async () => {
+      const { data, error } = await client.from("job_board_meta").select("v").eq("k", "aged_in_feed").maybeSingle();
+      if (error) return;
+      const federal = foldFederal((data?.v as { federal?: unknown } | null)?.federal, BUILD_VERSION, new Date().toISOString(), fedRead);
+      await client.from("job_board_meta").upsert({ k: "aged_in_feed", v: { ...foldAged(data?.v, agedVisits, new Date().toISOString(), wrapped), federal }, updated_at: new Date().toISOString() }, { onConflict: "k" });
+    })().catch(() => {});
   }
   const passDone = isPassDone(progressAfter, HOT_LIST.length, COLD_SLICES_PER_PASS);
 
@@ -6798,6 +6861,7 @@ async function handleRequest(req: Request): Promise<Response> {
       ).catch(() => null);
       // Item 18: each paced host's gate row (_shared/host-gate.ts).
       const pacingRead = Promise.resolve(client.from("job_board_meta").select("k, v").like("k", "host_gate:%")).catch(() => null);
+      const agedRead = Promise.resolve(client.from("job_board_meta").select("v").eq("k", "aged_in_feed").maybeSingle()).catch(() => null);
       // NB-35: when an audit run last started (audit_run) and last finished (audit); the stamps only.
       const auditRead = Promise.resolve(client.from("job_board_meta").select("k, updated_at").in("k", ["audit", "audit_run"])).catch(() => null);
       // The disk band (disk-band.ts): the ring's newest stamp only, never the ring.
@@ -6885,7 +6949,7 @@ async function handleRequest(req: Request): Promise<Response> {
         anonBudget: anonBudgetStatus((anonBudgetRow as { data?: { v?: unknown } | null } | null)?.data?.v ?? null, { passConfigured: !!Deno.env.get("TURNSTILE_SECRET_KEY") }),
         demandLane: demandLaneStatus(demandRow.queue, demandRow.served, now),
         // Rationale: docs/job-board-index-notes.md#n211-questionvendors-realquestionvendors
-        questionVendors: realQuestionVendors(),
+        questionVendors: realQuestionVendors().filter((v) => !Object.hasOwn(QUESTIONS_NOT_READ, v)),
         // Rationale: docs/job-board-index-notes.md#n212-applyagent-aameta-data-v
         applyAgent: aaMeta.data?.v
           ? (() => {
@@ -7242,13 +7306,22 @@ async function handleRequest(req: Request): Promise<Response> {
         passEnd: passEndWithHop0(((passEndRow as { data?: { v?: unknown } } | null)?.data?.v ?? null) as Record<string, unknown> | null, instRows.get("pass_chain")),
         inst: instStatus(instRows, (traceRow as { data?: { v?: unknown } } | null)?.data?.v ?? null),
         pacing: pacingOf(((await pacingRead) as { data?: Array<{ k: string; v: unknown }> } | null)?.data),
+        // By age band, last whole lap (n1606).
+        agedInFeed: agedStatus(((await agedRead) as { data?: { v?: unknown } | null } | null)?.data?.v),
+        // The federal feed's stated count (n1607).
+        usajobs: usajobsStatus(deepCur.data?.v, "usajobs:usajobs", USAJOBS_RESULT_CAP, ((await agedRead) as { data?: { v?: { federal?: unknown } | null } | null } | null)?.data?.v?.federal, BUILD_VERSION),
         audit: await auditRead.then((r) => {
           const at = new Map(((r as { data?: Array<{ k: string; updated_at: string }> } | null)?.data ?? []).map((x) => [x.k, x.updated_at]));
           return { startedAt: at.get("audit_run") ?? null, doneAt: at.get("audit") ?? null };
         }),
         dbBand: dbBandOf(((await ringRead) as { data?: { head?: unknown } } | null)?.data?.head),
         // Rationale: docs/job-board-index-notes.md#n741-oversizeboards-oversizestatusrows-overme
-        oversizeBoards: oversizeStatusRows((overMeta as { data?: { v?: { boards?: unknown } } } | null)?.data?.v?.boards),
+        oversizeBoards: oversizeStatusRows((overMeta as { data?: { v?: { boards?: unknown } } } | null)?.data?.v?.boards).map((e) => {
+          const rd = ((overMeta as { data?: { v?: { reads?: Record<string, { got?: unknown; inWindow?: unknown }> } } } | null)?.data?.v?.reads ?? {})[e.key];
+          // WB-INST: an entry not marked bare is a board no read has reached, so it states 0 and 0 (n1605).
+          const un = e.bare ? null : 0;
+          return { ...e, got: rd && Number.isFinite(Number(rd.got)) ? Number(rd.got) : un, inWindow: rd && Number.isFinite(Number(rd.inWindow)) ? Number(rd.inWindow) : un };
+        }),
         oversizeBoardCount: Object.keys(((overMeta as { data?: { v?: { boards?: Record<string, unknown> } } } | null)?.data?.v?.boards) ?? {}).length,
         descCoverageAgeMin: ageMin((descCov as { data?: { computed_at?: string } } | null)?.data?.computed_at ?? null),
         descCoverage: Array.isArray((descCov as { data?: { v?: unknown } } | null)?.data?.v)
@@ -9303,6 +9376,8 @@ async function handleRequest(req: Request): Promise<Response> {
       const src = JOB_SOURCES.find((s) => s.source === source && s.token === token);
       if (!src || !externalId) return json({ error: "Unknown job id" }, 404);
       const unsupported = () => json({ vendor: source, supported: false, questions: [] });
+      // Rationale: docs/job-board-index-notes.md#n1603-a-form-the-owner-stopped-reading
+      if (Object.hasOwn(QUESTIONS_NOT_READ, source)) return json({ vendor: source, supported: false, questions: [], notReadReason: QUESTIONS_NOT_READ[source] });
       type Q = { label: string; required: boolean; type: string; class: string };
       const docsFrom = (questions: Q[]) =>
         questions.filter((q) => q.class === "file").map((q) => `${q.label}${q.required ? " (required)" : " (optional)"}`);
@@ -9320,37 +9395,6 @@ async function handleRequest(req: Request): Promise<Response> {
             return { label, required: !!q.required, type, class: classifyQuestion(label, type) };
           })
           .filter((q) => q.label);
-        return json({ vendor: source, supported: true, questions, requirements: docsFrom(questions) });
-      }
-
-      if (source === "ashby") {
-        // token = the org's hosted-jobs-page name, externalId = posting UUID —
-        // the same pair the apply URL uses (jobs.ashbyhq.com/{token}/{id}).
-        const res = await fetchWithTimeout("https://jobs.ashbyhq.com/api/non-user-graphql?op=ApiJobPosting", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            operationName: "ApiJobPosting",
-            variables: { organizationHostedJobsPageName: token, jobPostingId: externalId },
-            query: "query ApiJobPosting($organizationHostedJobsPageName: String!, $jobPostingId: String!) { jobPosting(organizationHostedJobsPageName: $organizationHostedJobsPageName, jobPostingId: $jobPostingId) { id applicationForm { sections { title fieldEntries { isRequired field } } } } }",
-          }),
-        });
-        if (!res.ok) return unsupported();
-        // deno-lint-ignore no-explicit-any
-        const gql = await res.json() as any;
-        const sections = gql?.data?.jobPosting?.applicationForm?.sections;
-        if (!Array.isArray(sections)) return unsupported();
-        const questions: Q[] = [];
-        for (const s of sections) {
-          for (const fe of (s?.fieldEntries ?? [])) {
-            const f = fe?.field ?? {};
-            const label = String(f.title ?? "").trim();
-            if (!label) continue;
-            const type = String(f.type ?? "");
-            questions.push({ label, required: !!fe?.isRequired, type, class: classifyQuestion(label, type) });
-          }
-        }
-        if (questions.length === 0) return unsupported();
         return json({ vendor: source, supported: true, questions, requirements: docsFrom(questions) });
       }
 

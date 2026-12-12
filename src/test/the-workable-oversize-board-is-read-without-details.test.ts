@@ -7,7 +7,8 @@
  * that text one posting at a time from Workable's per-job endpoint: at most
  * WORKABLE_DETAIL_PER_HOP a hop, never two in flight, at least 1,100 ms apart,
  * stopping 20 s and one fetch's timeout before the wall of the hop it started
- * in. Three tokens are held dark until a mill screen and an owner call.
+ * in. The held tokens stayed dark until OD1; since board .104 the hold is empty
+ * (the five are catalogued as labelled agencies) and is judged with a doctored set.
  *
  * The details=false read is a whole-body read of up to MAX_RESPONSE_BYTES, so
  * it runs under CAP-8's clock and a heap preflight sized for two such bodies;
@@ -55,10 +56,19 @@ describe("the oversize retry reads a Workable board without its details", () => 
     expect(x.streamCalls, "Workable has no stream spec").toEqual([]);
   });
 
-  it("a held token is never read again: nogigiddy, weekday-1, hire-resolve and both Mercier boards stay dark (H8 holds them from every read)", async () => {
-    expect([...workableHeld()].sort()).toEqual(["hire-resolve-the-top-recruitment-agency", "mercier-consultancy", "mercier-consultancy-group", "nogigiddy", "weekday-1"]);
-    for (const token of workableHeld()) {
+  const FIVE = ["hire-resolve-the-top-recruitment-agency", "mercier-consultancy", "mercier-consultancy-group", "nogigiddy", "weekday-1"];
+  it("the shipped hold is empty since board .104: the five it named are read bare like any oversize Workable board", async () => {
+    expect([...workableHeld()]).toEqual([]);
+    for (const token of FIVE) {
       const x = await runVisit({ board: { source: "workable", token }, failReason: "oversize 9.1MB", bare: () => ({ jobs: [1], raw: feed(1) }) });
+      expect(x.bareCalls.map((c) => c.token), token).toEqual([token]);
+      expect(x.r?.jobs.length, token).toBe(1);
+    }
+  });
+
+  it("a held token is never read again: with the five held (as .103 held them), each stays dark (H8 holds them from every read)", async () => {
+    for (const token of FIVE) {
+      const x = await runVisit({ board: { source: "workable", token }, failReason: "oversize 9.1MB", bare: () => ({ jobs: [1], raw: feed(1) }), held: new Set(FIVE) });
       expect(x.bareCalls, token).toEqual([]);
       expect(x.r, token).toBeNull();
     }

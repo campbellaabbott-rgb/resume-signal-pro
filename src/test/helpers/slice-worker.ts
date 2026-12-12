@@ -202,6 +202,8 @@ export interface VisitEnv {
   registry?: Map<string, OversizeEntry>;
   /** What the Workable details=false read (readWorkableBare, D7) answers. */
   bare?: () => Read;
+  /** WORKABLE_OVERSIZE_HELD as the span sees it (default: the shipped set). */
+  held?: ReadonlySet<string>;
 }
 export interface VisitOut {
   r: Read;
@@ -229,6 +231,8 @@ export interface VisitOut {
   registry: Map<string, OversizeEntry>;
   gateAsked: unknown[];
   stats: LightRereadStats;
+  /** Age-band visits the span recorded (a base-slice board only; a failed read records null bands). */
+  agedVisits: Array<{ key: string; source: string; hot: boolean; bands: unknown }>;
 }
 
 export async function runVisit(env: VisitEnv): Promise<VisitOut> {
@@ -246,7 +250,7 @@ export async function runVisit(env: VisitEnv): Promise<VisitOut> {
     "HEAP_SOFT_LIMIT_MB", "readOversizeBoard", "freshCutoffMs", "breadcrumb", "deepLane", "deepTokens", "oversized", "noteOversize",
     "OVERSIZE_BOARDS", "SHARED_TOKENS", "budgetSkipped", "failed", "waitUntil", "boardFailures", "boardKeyOf", "cursorAfterFailure",
     "deepCursors", "baseTokens", "inHotPhase", "sliceReads", "SLIM_ELEMENT_BYTES", "SLIM_RETAINED_BYTES", "WORKABLE_OVERSIZE_HELD",
-    "readWorkableBare", "MAX_RESPONSE_BYTES",
+    "readWorkableBare", "MAX_RESPONSE_BYTES", "tallied", "agedVisits",
   ];
   const run = compile(`async function __run() {
     let r = env.r, failReason = env.failReason, inFlightReserve = env.inFlightReserve, fetchedInSlice = 0, boardsDone = 0;
@@ -268,6 +272,7 @@ export async function runVisit(env: VisitEnv): Promise<VisitOut> {
   const gateAsked: unknown[] = [];
   const registry = env.registry ?? new Map<string, OversizeEntry>();
   const deferred: string[] = [], oversized: string[] = [], failed: string[] = [];
+  const agedVisits: VisitOut["agedVisits"] = [];
   const stats = env.stats ?? lightRereadStats();
   const inner: { r: Read; failReason: string; inFlightReserve: number; baseAttempted: number; reserveNow?: () => number } = {
     r: env.firstRead ?? null, failReason: env.failReason, inFlightReserve: env.inFlightReserve ?? 7, baseAttempted: env.baseAttempted ?? 0,
@@ -327,15 +332,17 @@ export async function runVisit(env: VisitEnv): Promise<VisitOut> {
     sliceReads,
     SLIM_ELEMENT_BYTES: constOf("SLIM_ELEMENT_BYTES"),
     SLIM_RETAINED_BYTES: constOf("SLIM_RETAINED_BYTES"),
-    WORKABLE_OVERSIZE_HELD: workableHeld(),
+    WORKABLE_OVERSIZE_HELD: env.held ?? workableHeld(),
     readWorkableBare: async (b: Board) => {
       bareCalls.push({ token: b.token, reserveDuring: inner.reserveNow!() });
       return env.bare ? env.bare() : null;
     },
     MAX_RESPONSE_BYTES: constOf("MAX_RESPONSE_BYTES"),
+    tallied: () => env.base ?? false,
+    agedVisits,
   };
   const out = await (run(...names.map((n) => scope[n])) as () => Promise<{ r: Read; failReason: string; inFlightReserve: number; fetchedInSlice: number; boardsDone: number; baseAttempted: number }>)();
-  return { ...out, fetchCalls, streamCalls, bareCalls, streamed: sliceReads.streamed, bare: sliceReads.bare, rateLimited: sliceReads.rateLimited, enrolCalls, light: lightSet.has(key), deferred, oversized, failed, registry, gateAsked, stats };
+  return { ...out, fetchCalls, streamCalls, bareCalls, streamed: sliceReads.streamed, bare: sliceReads.bare, rateLimited: sliceReads.rateLimited, enrolCalls, light: lightSet.has(key), deferred, oversized, failed, registry, gateAsked, stats, agedVisits };
 }
 
 // ── lanes ───────────────────────────────────────────────────────────────────

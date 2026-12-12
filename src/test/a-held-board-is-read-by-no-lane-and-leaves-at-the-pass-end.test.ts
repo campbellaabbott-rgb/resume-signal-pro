@@ -12,18 +12,28 @@
  * its skip set before any read, and the pass-end prune removes what a held
  * board still serves by its own vendor, logged as untracked, in the same
  * branch as the retired twins (only while the orphan prune is not blocked).
+ *
+ * Board .104: OD1 re-admitted the five as labelled agencies (agency: true in
+ * the catalogue), so the hold is empty. The mechanism stays, and is judged
+ * below with a set naming the five, so a later hold is one name away.
  */
 import { describe, expect, it } from "vitest";
 import ts from "typescript";
 import { compile, constSource, FN } from "./helpers/lift-index";
 import { classifyDormancy } from "../../supabase/functions/job-board/dormancy";
+import { JOB_SOURCES } from "../../supabase/functions/job-board/sources";
 
 const HELD = ["hire-resolve-the-top-recruitment-agency", "mercier-consultancy", "mercier-consultancy-group", "nogigiddy", "weekday-1"];
-const held = async () => await compile(constSource("WORKABLE_OVERSIZE_HELD"), "return WORKABLE_OVERSIZE_HELD;")({}) as Set<string>;
+const shipped = async () => await compile(constSource("WORKABLE_OVERSIZE_HELD"), "return WORKABLE_OVERSIZE_HELD;")({}) as Set<string>;
+/** The mechanism is judged with a hold naming the five .103 held, whatever the shipped set holds. */
+const held = async () => new Set(HELD);
 
 describe("the hold", () => {
-  it("names the five boards waiting on OD1", async () => {
-    expect([...(await held())].sort()).toEqual(HELD);
+  it("is empty since .104, and the five it named are catalogued as labelled agencies on Workable", async () => {
+    expect([...(await shipped())]).toEqual([]);
+    for (const t of HELD) {
+      expect(JOB_SOURCES.filter((s) => s.token === t).map((s) => [s.source, s.agency]), t).toEqual([["workable", true]]);
+    }
   });
 });
 

@@ -35,6 +35,7 @@ import * as normalize from "../../supabase/functions/job-board/normalize";
 import { pickRoute } from "../../supabase/functions/job-board/search-routing";
 import { ORACLE_RESULT_CAP } from "../../supabase/functions/job-board/read-window";
 import { EMPLOYER_ALIASES } from "../../supabase/functions/job-board/employer-aliases";
+import { as103 } from "./helpers/board-104-manifest";
 import { JOB_SOURCES as LAYOFF_COPY } from "../../supabase/functions/layoff-filings/board-sources";
 
 const ROOT = resolve(__dirname, "../..");
@@ -294,7 +295,10 @@ describe("the catalogue", () => {
     };
     const WAS_103 = new Map(F103.repointed.map((r) => [r.to, r.from]));
     const asEntry = (k: string) => ({ source: k.slice(0, k.indexOf(":")), token: k.slice(k.indexOf(":") + 1) });
-    const at103 = CATALOG.slice(0, jpmc[0]?.index ?? 0);
+    // job-board .104 removed two boards before JPMorgan (lever:kraken123 and workable:afg) and moved thirty-two
+    // in place onto Ashby; helpers/board-104-manifest.ts undoes that first, which rebuilds .103's order exactly.
+    const cat103 = as103(CATALOG.map((e) => ({ key: `${e.source}:${e.token}`, name: e.name })));
+    const at103 = cat103.slice(0, cat103.findIndex((b) => b.key === `oracle:${REGIONLESS}`)).map((b) => asEntry(b.key));
     const JPMC_102 = 44_519 - RETIRED_102.length;
     const left = F103.left102.filter(([i]) => i < JPMC_102);
     expect(at103.length).toBe(JPMC_102 - left.length);

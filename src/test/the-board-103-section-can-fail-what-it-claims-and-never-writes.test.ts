@@ -309,6 +309,27 @@ describe("section 99zzzzzzzz-board-103: each claim fails alone", () => {
   });
 });
 
+describe("section 99zzzzzzzz-board-103: the held five once .104 serves", () => {
+  // Board .104 re-admits the five held Workable boards labelled (OD1-AGENCY-5), so H1's
+  // "no held board serves a row" is .103's claim only: on .104 it is INFO and names the
+  // section that judges them now, though weekday-1 serves 153 rows.
+  const at104 = () => {
+    const b = "2026-09-09.104";
+    return run(
+      WORLD({ build: b, status: STATUS({ version: b, sliceStats: { build: b, buildSince: SINCE, at: iso(MIN), hop: 41, workAt: iso(MIN + 12_000), workHop: 41 }, bootstrapQueue: { pending: 0, forVersion: b, lastSlice: null } }), counts: { "ashby:amplitude": 30, "workable:weekday-1": 153 } }),
+      { state: { ...STATE, build: b } },
+    );
+  };
+  it("judges the held list only while job-board answers .103, and leaves it to the .104 section after", () => {
+    const r = at104();
+    expect(verdict(r.lines, "H1")).toEqual(["INFO"]);
+    expect(r.lines.find((l) => l.slice(6).startsWith("H1:"))).toContain("99zzzzzzzz-board-104");
+    expect(failTags(r.lines)).not.toContain("H1");
+    // On .103 the same rows still FAIL it.
+    expect(failTags(run(WORLD({ counts: { "ashby:amplitude": 30, "workable:weekday-1": 153 } })).lines)).toEqual(["H1"]);
+  });
+});
+
 describe("section 99zzzzzzzz-board-103: a fixture missing from the checkout", () => {
   it("FAILs every catalogue line as unjudgeable (the lane merged into .103) and reads no catalogue key", () => {
     const r = run(WORLD(), { fixture: null });

@@ -132,8 +132,8 @@ const asBands = (v: unknown): string[] =>
 const sent = (v: unknown): boolean =>
   Array.isArray(v) ? v.length > 0 : String(v ?? "").trim() !== "";
 
-/** A company token as the catalogue spells them: nothing PostgREST would read as list syntax. */
-export const COMPANY_TOKEN_SHAPE = /^[A-Za-z0-9~_.:-]{1,128}$/;
+/** A company token as the catalogue spells them: no list syntax, %, / or "..", a space only singly between words. Rationale: docs/job-board-index-notes.md#n1604-a-spaced-ashby-token */
+export const COMPANY_TOKEN_SHAPE = /^(?=.{1,128}$)(?!.*\.\.)[A-Za-z0-9~_.:-]+(?: [A-Za-z0-9~_.:-]+)*$/;
 
 /** An ISO-8601 date, or date and time with an optional Z or +hh:mm / +hhmm zone. Group 1 is the zone. */
 export const POSTED_AFTER_SHAPE = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(Z|[+-]\d{2}:?\d{2})?)?$/;

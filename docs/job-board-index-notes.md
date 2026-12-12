@@ -24713,3 +24713,178 @@ text of rows the miner had read ("$166,000—$232,400" -> "USD 166,000.00 –
 232,400.00"): same money patches unlogged already (statesTheSameMoney); the
 rest is our reading too (Robinhood Toronto read as USD, now CAD), so
 "greenhouse:salary" sits in OUR_READING_CHANGED until 2026-12-31.
+
+## n1603-a-form-the-owner-stopped-reading
+
+In `supabase/functions/job-board/index.ts`, above: `if (Object.hasOwn(QUESTIONS_NOT_READ, source)) return json({ vendor: source, supported: false, questions: [], notReadReason: QUESTIONS_NOT_READ[source] });`
+
+ASH-1 and ASH-3 (board .104, OD14-ASHBY). Ashby's robots file disallows
+jobs.ashbyhq.com/api/, and the only request there was the GraphQL call that
+returned a posting's application form. _shared/application-form.ts stopped it
+on main (FORM_STOPPED_VENDORS, lane SH); job-board kept its own copy in the
+application-questions action. That copy is gone: an Ashby id now answers
+{vendor, supported: false, questions: [], notReadReason} before any request,
+and status.questionVendors leaves ashby out, so no caller is told Ashby
+questions are read. The posting list (api.ashbyhq.com/posting-api) is not
+under that path and is read as before.
+
+QUESTIONS_NOT_READ is a table, not an `if (source === "ashby")`, so a later
+vendor the owner stops is one row, and the status list and the action read
+the same row. The test helpers/ashby-gate.ts judges the request by code with
+its comments gone; this note keeps the path out of index.ts's comments too.
+
+## n1604-a-spaced-ashby-token
+
+In `supabase/functions/job-board/filters.ts`, above: `export const COMPANY_TOKEN_SHAPE = /^(?=.{1,128}$)(?!.*\.\.)[A-Za-z0-9~_.:-]+(?: [A-Za-z0-9~_.:-]+)*$/;`
+
+TS-1 (past-audits 2026-11-17). An Ashby board is named by its hosted page
+name, and some of those carry a space: "Hippocratic AI", "Flock Safety",
+"Applied Compute" (api.ashbyhq.com/posting-api/job-board/Hippocratic%20AI
+answers 200). The shape refused any space, so a company page or a company
+filter for such a board answered 400 and the board could never be scoped.
+
+The shape now takes single spaces between runs of the old characters, never
+at either end and never two together. It still refuses a percent sign (an
+encoded token would be decoded twice), a slash and anything PostgREST reads
+as list syntax (comma, parentheses, quotes), and now refuses two dots in a
+row (a path step once the token sits in a URL path); no catalogued token
+has either. listUrl sends the token through encodeURIComponent, which leaves
+every token without a space unchanged, so no other board's request moves.
+
+## n1605-the-held-workable-boards-come-back-labelled
+
+In `supabase/functions/job-board/index.ts`, above: `const WORKABLE_OVERSIZE_HELD: ReadonlySet<string> = new Set([]);`
+
+D7 and H8 held five Workable boards by name until OD1: NoGigiddy, Weekday
+AI, Hire Resolve, and the two Mercier Consultancy boards, all recruitment
+firms. OD1 (2026-10-10, superseded corporate-only) admits agencies with the
+agency label, so board .104 carries them again as `agency: true` object
+entries (C3) and the held set is empty. The mechanism stays: a later hold is
+one name in the set, and the held-board test still proves no lane reads a
+held board and the pass end prunes its rows.
+
+WB-INST: a bare read (details=false, oversize boards) records what it got
+and how many of those sat inside the window under the registry's `reads`,
+by board key, and status.oversizeBoards prints got and inWindow beside each
+entry. Served counts can then be set against what the feed listed, without
+a second request.
+
+Every entry states both (verify line WB1 reads them a day after the
+deploy). The registry holds two kinds of board: one read bare, marked
+`bare`, and one no read has reached (unreadKeys in oversize-registry.ts: a
+streamed or whole read that lands clears the entry, so a board still listed
+without the mark is waiting for the slice's one stream, or its stream
+failed). The second kind has no read to record, so status states 0 and 0
+for it rather than null: nothing was read, which is why it is listed. An
+entry that waits after an earlier bare read keeps that read's numbers. Null
+is left for one case only, a bare entry with no record, which is one a
+build before .104 wrote; its next bare read, within a lap, records it.
+
+## n1606-the-listed-roles-past-the-window-by-age-band
+
+In `supabase/functions/job-board/aged-in-feed.ts`, above: `/** Lists whose dates cannot size an older role: one undated band. */`
+
+AGED-INST, as age bands (board .104). Every visit drops the roles a feed
+still lists but dates before the 30-day window. A single count oversized
+every older-roles step: on the AI boards, roles over 180 days were 3,722 of
+13,236 hidden older roles (28%). Each visit now counts them in four bands,
+31-60, 61-90, 91-180 and over 180 days, measured from the visit, and writes
+them to its job_board_board_state row (20261119100000). Workday, UKG and
+Paylocity get one undated count instead: Workday's "30+ Days Ago" has no
+upper end and the other two re-stamp their list dates, so the undated count
+is never used to size them. A counted visit states all five numbers: the
+four dated bands are 0 on those three vendors and the undated one is 0 on
+every other, so a NULL column only ever means the visit did not count (a
+failed read, or a row a .103 build wrote). The verify contract
+(src/test/fixtures/verify-104-age-bands-and-federal.json) counts a board as
+stating its bands only when none of the five is null.
+
+status.agedInFeed reads one meta row, aged_in_feed {cur, last}, not the
+44,000-row state table (PostgREST would stop at 1,000 rows). Each slice folds
+its visits in after the board loop, and only its rotation's own boards (the
+hot list's in the hot phase, the cold slice's after it; a board the demand,
+bootstrap, retry, stale or deep lane pulled in is counted on its rotation
+visit instead): a cold-rotation board is visited once a lap, and a hot board
+counts on its first hot visit of the lap only, so no board counts twice. The pass wrap closes the lap into `last`; status prints
+the last whole lap, or the lap in progress before the first wrap, with the
+bands, the boards counted, each vendor's row and the ten boards with most.
+
+The printed shape is the verify contract's, which section
+99zzzzzzzz-board-104's AGE1 reads: `bands` and each `byVendor[vendor]` are
+the same five keys, "31-60", "61-90", "91-180", ">180" and "undated", all
+numbers, a vendor's row flat. `total` is the four dated bands; the undated
+band is never in it. `visited` and `boards` are the lap's visits and the
+visits that counted (AGE1 wants boards at 90% of visited), and
+`visitsByVendor` carries the same two per vendor, beside the bands rather
+than inside them. The first shape keyed the last band over180, printed the
+undated count beside the bands and nested each vendor's row, which AGE1
+read as a missing band. The contract's words say "since the deploy"; what
+is printed is one lap, named by `lap`, `since` and `at`, because a count
+that adds every lap sizes nothing.
+
+## n1607-the-federal-count-once-a-lap
+
+In `supabase/functions/job-board/aged-in-feed.ts`, above: `export const federalFeedTotal = (lapT0: number | undefined, visitTotal: number | undefined): number | null =>`
+
+USAJOBS states SearchResultCountAll on every page, and the walk already
+keeps the count its lap opened on (the deep lap record's t0). The federal
+board's feed_total is now that lap count, so a visit whose pages sit past
+the 10,000-result cap (USAJOBS_RESULT_CAP) or that read no page keeps the
+lap's figure instead of blanking it or printing a page's partial count. It
+falls back to the visit's own total only before the lap has one.
+status.usajobs prints {feedTotal, readThisLap, cap, lapStartedAt}: the
+stated count, how far this lap's walk reached, and the cap, with a `label`
+saying they are open announcements as USAJOBS stated them when the lap
+opened. `labelled` is a count (n1609); the sentence that first sat under
+that name is `label`.
+
+## n1608-who-may-apply
+
+In `supabase/functions/job-board/normalize.ts`, above: `export function usajobsWhoMayApply(det: UsajobsDetails): { whoMayApply: string | null; hiringPaths: string[] | null } {`
+
+WHO-MAY-APPLY (board .104; OD16 serves it). Not every federal announcement
+takes the public: "Temp Promo" takes current staff, some take only Guard
+members, and an announcement often comes as two consecutive-id twins, one
+public and one internal. The agency says which in UserArea.Details:
+WhoMayApply {Name, Code} and HiringPath (codes such as public,
+fed-internal-search, vet). The reader downloaded both on every read and
+stored neither.
+
+Read as stated: the Name with whitespace collapsed (300 characters at most);
+the paths lowercased, deduplicated, at most 20. Silence is NULL, never a
+guess. Ingest writes both on insert (20261119110000) and reads them back for
+stored federal rows; a change is patched by its own grouped update, one per
+distinct value, because apply_posting_corrections drops keys it was never
+taught. The rows learn them because the federal walk re-reads its pages
+every lap and a stored row whose statement differs is patched on that read,
+so every row the walk reaches after the deploy carries them, up to the 10,000
+a lap. READER_VERSION usajobs 1 records the reader change in bootstrap_seen;
+it seeds only a federal board that holds no rows (bootstrap-seed.ts reads
+empties), so it moves nothing on today's board and is not what re-reads it.
+Before the migration lands, an insert naming the columns is sent again
+without them and the stored-row read drops them on the column's error.
+
+## n1609-the-federal-rows-that-carry-who-may-apply
+
+In `supabase/functions/job-board/aged-in-feed.ts`, above: `type Who = { who_may_apply?: unknown; hiring_paths?: unknown };`
+
+Verify line WMA1 judges status.usajobs.labelled against readSinceDeploy
+(95%, from 200 rows read or a lap), and OD16 serves a federal row only when
+it carries who may apply, so the two counts say how much of the federal
+board the API and the connector can show. Nothing counted them: `labelled`
+was a sentence and `readSinceDeploy` did not exist.
+
+A federal visit is counted once its rows are stored (after the db-write
+check, beside okKeys): every row it read, and of those the rows that carry
+who may apply, meaning this read or the stored row states WhoMayApply or a
+hiring path (silence keeps a stored statement, n1608). A visit counts none
+as carrying it when the database could not take the columns: the stored-row
+read, the grouped patch or the insert answered with an error, so whoCol is
+cleared at each of the three. That undercounts a visit whose patch failed
+once, which is the safe direction for a line that gates OD16.
+
+The slice's count is folded into the aged_in_feed meta row beside the age
+bands, as `federal` {build, since, read, labelled}, in the same read and
+write. "Since the deploy" is the build: a tally written by another
+BUILD_VERSION starts again, and status prints 0 and 0 until this build has
+read a federal row, with `readSince` the time of its first.

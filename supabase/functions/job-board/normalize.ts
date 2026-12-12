@@ -40,6 +40,9 @@ export interface JobPosting {
   level?: StatedLevel | null;
   /** The day the employer says the posting closes. */
   closesAt?: string | null;
+  /** USAJOBS: who the agency takes applications from, in its own words, and its hiring paths (n1608). */
+  whoMayApply?: string | null;
+  hiringPaths?: string[] | null;
 }
 
 export type EmploymentType = "full_time" | "part_time" | "contract" | "temporary" | "internship";
@@ -2609,7 +2612,7 @@ export function sortJobs(jobs: JobPosting[]): JobPosting[] {
 // Rationale: docs/job-board-index-notes.md#n1251-interface-usajobsremuneration-minimumran
 interface UsajobsRemuneration { MinimumRange?: unknown; MaximumRange?: unknown; RateIntervalCode?: unknown; Description?: unknown }
 /** UserArea.Details: where the API puts the summary, the duties and the telework fields (S8-023). */
-interface UsajobsDetails { JobSummary?: unknown; MajorDuties?: unknown; TeleworkEligible?: unknown; RemoteIndicator?: unknown }
+interface UsajobsDetails { JobSummary?: unknown; MajorDuties?: unknown; TeleworkEligible?: unknown; RemoteIndicator?: unknown; WhoMayApply?: unknown; HiringPath?: unknown }
 interface UsajobsDescriptor {
   PositionID?: unknown; PositionTitle?: unknown; OrganizationName?: unknown; DepartmentName?: unknown;
   PositionLocation?: Array<{ LocationName?: unknown; CountryCode?: unknown }>; PositionLocationDisplay?: unknown;
@@ -2641,6 +2644,15 @@ export function usajobsDescriptions(items: unknown, token: string): Map<string, 
     if (id && text) out.set(`usajobs:${token}:${id}`, text);
   }
   return out;
+}
+
+/** Details.WhoMayApply ({Name, Code}, or a bare string) as the agency words it, and Details.HiringPath's codes ("public", "fed-internal-search", ...). Rationale: docs/job-board-index-notes.md#n1608-who-may-apply */
+export function usajobsWhoMayApply(det: UsajobsDetails): { whoMayApply: string | null; hiringPaths: string[] | null } {
+  const w = det.WhoMayApply;
+  const name = String((w && typeof w === "object" ? (w as { Name?: unknown }).Name : w) ?? "").replace(/\s+/g, " ").trim().slice(0, 300);
+  const paths = (Array.isArray(det.HiringPath) ? det.HiringPath : det.HiringPath == null ? [] : [det.HiringPath])
+    .map((x) => String(x ?? "").trim().toLowerCase().slice(0, 60)).filter(Boolean).slice(0, 20);
+  return { whoMayApply: name || null, hiringPaths: paths.length ? [...new Set(paths)] : null };
 }
 
 const USAJOBS_US_TERRITORY = /^(puerto rico|guam|american samoa|northern mariana islands|(u\.?s\.? )?virgin islands(,? u\.?s\.?)?|wake island|midway islands?|johnston atoll)$/i;
@@ -2697,6 +2709,7 @@ export function normalizeUsajobs(items: UsajobsItem[], _company: string, token: 
         country,
         // PositionEndDate when no ApplicationCloseDate. Both are zoneless Eastern wall time.
         closesAt: easternClose(d.ApplicationCloseDate) ?? easternClose(d.PositionEndDate),
+        ...usajobsWhoMayApply(det),
         applyUrl: safeUrl(String(d.ApplyURI?.[0] ?? d.PositionURI ?? "")),
       };
     })
