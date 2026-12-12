@@ -1671,6 +1671,34 @@
     "affiliateBannersAreTheSizeTheirLabelsSay": {
       "title": "Affiliatebanners hebben de maat die hun label noemt, op vaste adressen",
       "description": "Elke banner in de marketingkit van het partnerprogramma heeft nu de maat die zijn label aangeeft, als PNG en als SVG, op een vast adres op onze site. Een banner die je uit de eerdere kit hebt ingesloten, laadt nog steeds vanaf zijn oude adres, nu in de maat die zijn label noemde. Het nieuwsbriefsjabloon van de kit beschrijft de gratis scan nu met wat die laat zien: hoe je bestand wordt gelezen, en welke trefwoorden je cv mist."
+    },
+    "theTrackerListsEveryApplicationAndDatesAMoveTheDayItMoved": {
+      "title": "Je sollicitatietracker toont elke sollicitatie, en een vacature die je naar een andere fase verplaatst krijgt de datum van die dag",
+      "description": "De sollicitatietracker in je account toonde alleen je meest recente sollicitaties en telde ook alleen die. Nu telt hij elke sollicitatie die je hebt bewaard en toont ze pagina voor pagina, met onderaan een knop om oudere sollicitaties te laden. Als je een bewaarde vacature naar een andere fase verplaatst, bijvoorbeeld als je hebt gesolliciteerd, legt de tracker nu de dag vast waarop je dat deed."
+    },
+    "theBoardSaysWhenToNarrowASearchAndWhenYourResumeIsWhyItCannotOrderByFit": {
+      "title": "Het bord zegt wanneer je een zoekopdracht moet verfijnen, en wanneer je cv de reden is dat het niet op match kan sorteren",
+      "description": "Als je zoveel pagina’s van een zoekopdracht hebt geladen als het vacaturebord kan doorlopen, haalt het nu de knop om meer te laden weg en vraagt het je de zoekopdracht te verfijnen. Als het bord een zoekopdracht niet op match kan sorteren omdat het in je cv geen vaardigheden of vakwoorden vond, zegt de kop nu dat je cv de reden is. Als onze controle of een vacature nog open is niet lukt, suggereert het bord niet langer dat de vacature van de werkgever de oorzaak is. En de sneltoetsen j en k reageren niet meer als je ze samen met Cmd, Ctrl of Alt indrukt, of terwijl je tekens typt waarvoor meer dan één toets nodig is."
+    },
+    "theFreeReportCountsEveryRedFlagAndMoreJobTitlesGetTheRightAdvice": {
+      "title": "Het gratis rapport telt elk waarschuwingssignaal, en meer functietitels krijgen het juiste advies",
+      "description": "Het gratis rapport telt nu elk waarschuwingssignaal dat de scan vindt in de samenvatting, de lijst met bevindingen, de pdf en de e-mail, waar er eerder een paar ontbraken. De verdiepende kaarten van het rapport en de uitsplitsing van de score hebben nu koppen in jouw taal, en de toelichting onder een sector waar de scan niet zeker van was, zegt nu in jouw taal wat een correctie verandert. Sommige functietitels kregen het verkeerde advies: een specialist in marketing, hr of salarisadministratie kon het advies voor artsen krijgen, en een salesdirecteur het advies voor vertegenwoordigers. Ze krijgen nu advies voor hun eigen werk. De lijst met landen waarin je kunt aangeven dat je solliciteert, bevat nu ook Koeweit, Qatar, Bahrein en Oman. En in de cv-bouwer worden de velden voor vaardigheden en certificaten nu voor schermlezers benoemd met de kop van hun sectie."
+    },
+    "theHomepageScansTailoringIsNotesAndProMembersAreAskedToSignInFirst": {
+      "title": "De aanpassingen uit de scan op de homepage zijn notities, geen cv om te versturen, en Pro-leden wordt gevraagd eerst in te loggen voordat ze betalen",
+      "description": "Na de gratis scan op de homepage zijn de aanpassingen die je kunt downloaden nu notities voor je cv, met de naam van je scan erboven. Ze doen zich niet meer voor als een cv om te versturen en bevatten geen voorbeeldnaam, opening van een motivatiebrief of sollicitatietips meer. De kaart met aanpassingen toont geen geschatte verbetering van de trefwoordmatch meer. Ben je Pro-lid en is je sessie verlopen, dan vraagt de knop voor de volledige analyse je nu eerst in te loggen in plaats van je meteen naar de betaling te sturen. En na een nieuwe scan rangschikt het vacaturebord de vacatures op basis van die nieuwste scan."
+    },
+    "thePaidAnalysisSaysWhatThePostingAsksForAndTheAtsDefensePdfPrintsCleanly": {
+      "title": "De betaalde analyse noemt wat de vacature vraagt en je cv niet laat zien, en de ATS Defense-pdf wordt netjes afgedrukt",
+      "description": "In de betaalde analyse staan eisen uit de vacature die je cv niet laat zien nu vermeld als gevraagd in de vacature, en niet alsof ze al in je cv staan. En de ATS Defense-pdf drukt geen kapotte tekens meer af op de plekken waar hij vinkjes, kruisjes, waarschuwingstekens en pijlen gebruikte."
+    },
+    "ourConnectorInClaudeSaysWhatASearchGotWrong": {
+      "title": "Onze connector in Claude zegt wat er mis was aan een zoekopdracht, en telt die niet mee",
+      "description": "Als Claude via onze connector een zoekopdracht stuurt met een instelling die de connector niet aanneemt, zoals een paginanummer, een land dat hij niet kent, een dienstverband dat hij niet aanbiedt of een maximale leeftijd van nul dagen, antwoordt de connector nu met wat er mis was en met de instelling die hij wel aanneemt. Zo’n zoekopdracht telt niet mee voor je dagelijkse tegoed. Als de naam van een land ook die van een Amerikaanse staat is, zoals Georgia, noemt het antwoord ze allebei."
+    },
+    "pagesInAnotherLanguageHaveAHeaderAndFooterInThatLanguageAndFieldPagesNameTheirRoles": {
+      "title": "Pagina’s in een andere taal hebben een kop- en voettekst in die taal, en vakgebiedpagina’s noemen hun functies",
+      "description": "Op een pagina die in een andere taal is geschreven, zoals de Franse gids over het cv in Frankrijk, staan de kop- en voettekst nu in de taal van die pagina, welke taal je browser ook vraagt. Vakgebiedpagina’s, zoals die voor banen in de zorg, noemen nu de functies die ze omvatten en linken ernaar, en pagina’s over sectoren, bedrijven en data linken naar de vakgebiedpagina’s."
     }
   }
 }

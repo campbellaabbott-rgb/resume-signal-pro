@@ -1671,6 +1671,34 @@
     "affiliateBannersAreTheSizeTheirLabelsSay": {
       "title": "Affiliate-Banner haben die Größe, die ihre Beschriftung nennt, unter festen Adressen",
       "description": "Jedes Banner im Marketing-Kit des Partnerprogramms hat jetzt die Größe, die seine Beschriftung angibt, als PNG und als SVG, unter einer festen Adresse auf unserer Website. Ein Banner, das du aus dem früheren Kit eingebunden hast, lädt weiterhin von seiner alten Adresse, jetzt in der Größe, die seine Beschriftung nannte. Die Newsletter-Vorlage des Kits beschreibt den kostenlosen Scan jetzt mit dem, was er zeigt: wie deine Datei gelesen wird und welche Schlüsselwörter deinem Lebenslauf fehlen."
+    },
+    "theTrackerListsEveryApplicationAndDatesAMoveTheDayItMoved": {
+      "title": "Dein Bewerbungs-Tracker zeigt jede Bewerbung, und eine Stelle in einer neuen Phase trägt das Datum des Tages, an dem du sie verschoben hast",
+      "description": "Der Bewerbungs-Tracker in deinem Konto zeigte nur deine neuesten Bewerbungen und zählte auch nur diese. Jetzt zählt er jede Bewerbung, die du gespeichert hast, und zeigt sie Seite für Seite an, mit einer Schaltfläche zum Laden älterer Bewerbungen ganz unten. Wenn du eine gespeicherte Stelle in eine andere Phase verschiebst, etwa weil du dich beworben hast, hält der Tracker jetzt den Tag fest, an dem du sie verschoben hast."
+    },
+    "theBoardSaysWhenToNarrowASearchAndWhenYourResumeIsWhyItCannotOrderByFit": {
+      "title": "Das Board sagt, wann du eine Suche eingrenzen solltest und wann dein Lebenslauf der Grund ist, dass es nicht nach Passung sortieren kann",
+      "description": "Wenn du so viele Seiten einer Suche geladen hast, wie das Job-Board durchgehen kann, entfernt es jetzt die Schaltfläche zum Weiterladen und bittet dich, die Suche einzugrenzen. Wenn das Board eine Suche nicht nach Passung sortieren kann, weil es in deinem Lebenslauf keine Fähigkeiten oder Berufsbegriffe gefunden hat, sagt die Überschrift jetzt, dass dein Lebenslauf der Grund ist. Wenn unsere Prüfung, ob eine Stelle noch offen ist, nicht durchgeht, deutet das Board nicht mehr an, dass die Anzeige des Arbeitgebers schuld sei. Und die Tastenkürzel j und k reagieren nicht mehr, wenn du sie zusammen mit Cmd, Strg oder Alt drückst oder gerade Zeichen eingibst, die mehr als einen Tastendruck brauchen."
+    },
+    "theFreeReportCountsEveryRedFlagAndMoreJobTitlesGetTheRightAdvice": {
+      "title": "Der kostenlose Bericht zählt jedes Warnsignal, und mehr Berufsbezeichnungen bekommen die passenden Tipps",
+      "description": "Der kostenlose Bericht zählt jetzt jedes Warnsignal, das der Scan findet, in seiner Zusammenfassung, seiner Liste der Befunde, im PDF und in der E-Mail; bisher fehlten dort manche. Die vertiefenden Karten des Berichts und die Aufschlüsselung der Punktzahl haben jetzt Überschriften in deiner Sprache, und der Hinweis unter einer Branche, bei der sich der Scan unsicher war, sagt jetzt in deiner Sprache, was eine Korrektur ändert. Manche Berufsbezeichnungen wurden den falschen Tipps zugeordnet: Fachkräfte in Marketing, Personal oder Lohnbuchhaltung konnten die Tipps für Ärztinnen und Ärzte bekommen und eine Vertriebsleitung die Tipps für Außendienstmitarbeitende. Jetzt bekommen sie Tipps für ihre eigene Arbeit. Die Liste der Länder, in denen du dich bewirbst, enthält jetzt auch Kuwait, Katar, Bahrain und Oman. Und im Lebenslauf-Builder sind die Felder für Fähigkeiten und Zertifikate für Screenreader jetzt nach ihrer Abschnittsüberschrift benannt."
+    },
+    "theHomepageScansTailoringIsNotesAndProMembersAreAskedToSignInFirst": {
+      "title": "Die Anpassung aus dem Scan auf der Startseite sind Notizen, kein Lebenslauf zum Versenden, und Pro-Mitglieder werden vor dem Bezahlen um die Anmeldung gebeten",
+      "description": "Nach dem kostenlosen Scan auf der Startseite ist die Anpassung, die du herunterladen kannst, jetzt eine Sammlung von Notizen für deinen Lebenslauf, überschrieben mit dem Namen deines Scans. Sie gibt sich nicht mehr als Lebenslauf zum Versenden aus und enthält keinen Platzhalternamen, keinen Anschreiben-Einstieg und keine Bewerbungstipps mehr. Die Anpassungskarte zeigt keine geschätzte Verbesserung der Keyword-Abdeckung mehr. Wenn du Pro-Mitglied bist und deine Sitzung abgelaufen ist, bittet dich die Schaltfläche für die Vollanalyse jetzt zuerst um die Anmeldung, statt dich direkt zur Kasse zu schicken. Und nach einem neuen Scan ordnet das Job-Board die Stellen nach diesem neuesten Scan."
+    },
+    "thePaidAnalysisSaysWhatThePostingAsksForAndTheAtsDefensePdfPrintsCleanly": {
+      "title": "Die kostenpflichtige Analyse nennt, was die Stellenanzeige verlangt, aber dein Lebenslauf nicht zeigt, und das ATS-Defense-PDF druckt sauber",
+      "description": "In der kostenpflichtigen Analyse werden Anforderungen aus der Stellenanzeige, die dein Lebenslauf nicht zeigt, jetzt als in der Anzeige verlangt aufgeführt und nicht mehr so, als stünden sie schon in deinem Lebenslauf. Und das ATS-Defense-PDF druckt keine kaputten Zeichen mehr an den Stellen, an denen es Häkchen, Kreuze, Warnzeichen und Pfeile verwendet hat."
+    },
+    "ourConnectorInClaudeSaysWhatASearchGotWrong": {
+      "title": "Unser Connector in Claude sagt, was an einer Suche falsch war, und zählt sie nicht",
+      "description": "Wenn Claude über unseren Connector eine Jobsuche mit einer Einstellung schickt, die der Connector nicht annimmt, etwa einer Seitenzahl, einem Land, das er nicht kennt, einer Beschäftigungsart, die er nicht anbietet, oder einem Höchstalter von null Tagen, antwortet der Connector jetzt mit dem, was falsch war, und mit der Einstellung, die er stattdessen annimmt. Eine solche Suche wird nicht auf dein tägliches Kontingent angerechnet. Wenn der Name eines Landes auch der eines US-Bundesstaats ist, etwa Georgia, nennt die Antwort beide."
+    },
+    "pagesInAnotherLanguageHaveAHeaderAndFooterInThatLanguageAndFieldPagesNameTheirRoles": {
+      "title": "Seiten in einer anderen Sprache haben Kopf- und Fußzeile in dieser Sprache, und Berufsfeld-Seiten nennen ihre Rollen",
+      "description": "Auf einer Seite, die in einer anderen Sprache geschrieben ist, etwa dem französischen Leitfaden zu Lebensläufen in Frankreich, sind Kopf- und Fußzeile jetzt in der Sprache dieser Seite, egal welche Sprache dein Browser anfragt. Berufsfeld-Seiten, etwa zu Jobs im Gesundheitswesen, nennen jetzt die Rollen, die sie abdecken, und verlinken sie, und Branchen-, Unternehmens- und Datenseiten verlinken auf die Berufsfeld-Seiten."
     }
   }
 }
