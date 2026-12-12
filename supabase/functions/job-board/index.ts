@@ -69,7 +69,7 @@ import { categorize, CATEGORIZE_VERSION, JOB_CATEGORIES } from "./categories.ts"
 import { computeFit, resumeRoleTerms, scanResume } from "../_shared/fit-score.ts";
 import { METRO_ALIASES, sanitizeTerm, STATE_ALIASES } from "../_shared/location-terms.ts";
 // The board's place terms: _shared's aliases, and "City, ST" as the city in that state (query-place.ts).
-import { COUNTRY_NAMES, liftTrailingPlace, negatedTrailingPlace, placeTerms as locationTerms, rankedPlaceParam as rankedLocationParam } from "./query-place.ts";
+import { COUNTRY_NAMES, liftBarePlace, liftTrailingPlace, nearTheSearcher, negatedTrailingPlace, placeTerms as locationTerms, rankedPlaceParam as rankedLocationParam, typedRowsFirst } from "./query-place.ts";
 import { askedByName, resolveCompanyNames, type CompanyScope } from "./company-names.ts";
 import { nextPassEndStep, namesOutOfTime, PASS_END_NAME_HOPS, PASS_END_RETRIES, PASS_END_STEPS, stalledPassEndStep, withStepReceipt, isPassEndStep, type PassEndRow, type PassEndStep, type StepReceipt } from "./pass-end.ts";
 import {
@@ -8171,12 +8171,12 @@ async function handleRequest(req: Request): Promise<Response> {
         // Rationale: docs/job-board-index-notes.md#n240-metatimedout-waituntil-runrefresh-clie
         if (!metaTimedOut) waitUntil(runRefresh(client, true));
         else console.warn(`[JOB-BOARD] meta read expired after ${Date.now() - t_meta}ms — serving without the headline, NOT seeding`);
-        return withCompanyNames(await serveList(client, body, undefined, t_entry, preMs), named);
+        return withCompanyNames(await serveListReadingBarePlace(client, body, undefined, t_entry, preMs), named);
       }
       if (Date.now() - new Date(meta.updated_at).getTime() > STALE_MS) {
         waitUntil(runRefresh(client)); // serve stale, refresh behind the scenes
       }
-      return withCompanyNames(await serveList(client, body, meta, t_entry, preMs), named);
+      return withCompanyNames(await serveListReadingBarePlace(client, body, meta, t_entry, preMs), named);
     }
 
     if (action === "fit-terms") {
@@ -9598,6 +9598,49 @@ async function withCompanyNames(res: Response, n: CompanyScope | null): Promise<
   }, res.status);
 }
 
+/**
+ * A place typed after the role with no "in" (query-place.ts liftBarePlace,
+ * 2026-11-22): "registered nurse new york" searched "new" and "york" as title
+ * words and found 2 where location New York finds 632. The place is searched
+ * as the location and named in intentFilters, whose undo sends noIntent. Page
+ * one leads with up to three rows of the words as typed, so a title typed
+ * whole ("Teller Washington", posted in Amarillo) still finds its own row.
+ */
+async function serveListReadingBarePlace(
+  client: SupabaseClient,
+  body: Record<string, unknown>,
+  meta: { v: Record<string, unknown>; updated_at: string } | null | undefined,
+  entryAt: number,
+  pre: Record<string, number>,
+): Promise<Response> {
+  const q = typeof body.q === "string" ? body.q : "";
+  const placeGiven = ["location", "country"].some((f) => sanitizeTerm(String(body[f] ?? ""))) && !nearTheSearcher(body.location);
+  const lift = q && body.noIntent !== true && !placeGiven && !liftTrailingPlace(q, QUERY_FILLER) && !negatedTrailingPlace(q, QUERY_FILLER)
+    ? liftBarePlace(q, QUERY_FILLER)
+    : null;
+  if (!lift) return serveList(client, body, meta, entryAt, pre);
+  const firstPage = !cursorPaged(body) && !(Number(body.offset) > 0) && body.countOnly !== true;
+  const [res, typedRes] = await Promise.all([
+    serveList(client, { ...body, q: lift.head, ...lift.patch }, meta, entryAt, pre),
+    firstPage ? serveList(client, { ...body, noIntent: true, noLog: true, limit: 3 }, meta, entryAt, pre).catch(() => null) : Promise.resolve(null),
+  ]);
+  if (res.status !== 200) return res;
+  const out = await boundBody(res.clone(), MAX_REQUEST_BYTES).json().catch(() => null) as Record<string, unknown> | null;
+  if (!out || typeof out !== "object" || !Array.isArray(out.jobs)) return res;
+  const typed = typedRes?.status === 200
+    ? await boundBody(typedRes, MAX_REQUEST_BYTES).json().catch(() => null) as Record<string, unknown> | null
+    : null;
+  const placedJobs = out.jobs as Array<Record<string, unknown>>;
+  const labels = Array.isArray(out.intentFilters) ? out.intentFilters as string[] : [];
+  return json({
+    ...out,
+    jobs: Array.isArray(typed?.jobs) ? typedRowsFirst(typed!.jobs as Array<Record<string, unknown>>, placedJobs) : placedJobs,
+    intentFilters: [...labels, lift.label],
+    // The next page continues the place's rows: the typed rows ahead of them never shift its offset.
+    ...(firstPage && out.nextOffset === undefined ? { nextOffset: placedJobs.length } : {}),
+  }, res.status);
+}
+
 async function serveList(
   client: SupabaseClient,
   body: Record<string, unknown>,
@@ -9613,6 +9656,12 @@ async function serveList(
   // S12-124: q and location are text, NUL-free, and named when dropped (filters.ts textFieldShape).
   const textShape = textFieldShape(body, locationTerms);
   body = textShape.body;
+  // A location of "near me" names no place the board can read, and searched as
+  // words it found nothing: dropped before the place lift, and named (query-place.ts).
+  if (nearTheSearcher(body.location)) {
+    body = { ...body, location: "" };
+    if (!textShape.ignored.includes("location")) textShape.ignored.push("location");
+  }
   // Rationale: docs/job-board-index-notes.md#n280-limitraw
   const limitRaw = Number(body.limit);
   const limit = Number.isFinite(limitRaw) && limitRaw >= 1 ? Math.min(Math.floor(limitRaw), 200) : 60;
