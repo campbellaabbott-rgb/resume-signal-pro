@@ -8,6 +8,15 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.107
+
+Load-time round, 2026-12-08. Every list call read `job_board_meta` k='refresh_head'
+before searching: 135-343 ms of a 710-1,145 ms answer, measured on live calls
+(`phaseMs.meta_read`). The row moves once per refresh pass, so `meta-cache.ts`
+holds it in the isolate for 15 seconds and hands each request its own copy; this
+isolate's own write of the row drops the hold. A held answer reports
+`phaseMs.meta_read` near 0. No migration; deploy after .106.
+
 ## 2026-09-09.106
 
 BOARD-105-QUALITY (branch grow/105-quality, cut from grow/105-fixes; result-quality audit 2026-12-08, "everyone's searches working with no errors"). Not deployed: deploy after .105. No migration, no other function.

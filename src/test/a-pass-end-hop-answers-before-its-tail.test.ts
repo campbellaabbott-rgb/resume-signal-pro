@@ -178,6 +178,7 @@ function world(opts: { aged?: number; now?: () => number } = {}) {
   const META_READ = { light: true, oversize: false };
   const deps: Record<string, unknown> = {
     client,
+    dropHead: () => {}, // meta-cache.ts: the serve step's head write ends this isolate's hold
     console: { log: () => {}, warn: () => {}, error: () => {} },
     waitUntil: (p: Promise<unknown>) => { background.push(Promise.resolve(p).catch(() => {})); },
     fetch: async (_url: string, init: { body: string }) => {

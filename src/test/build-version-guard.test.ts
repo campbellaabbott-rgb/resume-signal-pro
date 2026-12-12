@@ -1612,7 +1612,11 @@ const PINNED = {
   // file or a tenant code take the name their own postings use
   // (NAME_SYNC_VERSION 8). sources.ts CHANGED (42 names; catalogSize 44,190
   // holds, only the content hash moves).
-  buildVersion: "2026-09-09.106",
+  // 2026-09-09.107 (perf-search-speed, perf/1208-search-speed on
+  // grow/105-quality; load-time round 2026-12-08): a list call reuses the
+  // board's headline row this isolate read in the last fifteen seconds
+  // (meta-cache.ts) instead of a fresh 135-343 ms read. sources.ts unchanged.
+  buildVersion: "2026-09-09.107",
 };
 
 /**
