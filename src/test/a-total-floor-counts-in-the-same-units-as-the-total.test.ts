@@ -42,3 +42,25 @@ describe("a total floor", () => {
     expect(out.totalAtLeast).toBe(23);
   });
 });
+
+/**
+ * A FLOOR NEVER COUNTS DESCRIPTION-ONLY ROWS AGAINST A TITLE TOTAL (live
+ * 2026-12-08: "Krankenpfleger" in DE answered total 4, relatedTotal 168, ten
+ * rows and totalAtLeast 10, so an agent read the total as wrong). total counts
+ * title, employer and department matches and relatedTotal the rest; a page has
+ * passed the count only when it has passed both together.
+ */
+describe("a floor beside a relatedTotal", () => {
+  it("total 4 and relatedTotal 168 with ten rows on the first page: no totalAtLeast", async () => {
+    m.board = () => new Response(JSON.stringify({ jobs: Array.from({ length: 10 }, (_, i) => GH(i)), total: 4, relatedTotal: 168, hasMore: true, nextOffset: 10 }), { status: 200 });
+    const out = await search({ query: "krankenpfleger" });
+    expect(out.total).toBe(4);
+    expect(out.relatedTotal).toBe(168);
+    expect(out.totalAtLeast).toBeUndefined();
+  });
+  it("a page past both counts still says so", async () => {
+    m.board = () => new Response(JSON.stringify({ jobs: [GH(20), GH(21), GH(22)], total: 15, relatedTotal: 6, hasMore: false }), { status: 200 });
+    const out = await search({ query: "nurse", offset: 20 });
+    expect(out.totalAtLeast).toBe(23);
+  });
+});
