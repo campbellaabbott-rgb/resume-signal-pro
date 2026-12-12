@@ -5406,14 +5406,16 @@ function keylessTwin(toolName: string, args: Record<string, unknown>): string {
  * the allowance knows it (lookupBucket's bucket, or `key:<id>` on a key); it
  * reaches the service only as this day's keyed hash of it, 16 hex, so no
  * address, ChatGPT subject or key id leaves this function. A fetch that fails
- * or times out is the service not answering (503).
+ * or times out is the service not answering (503). A `host:` seed is a whole
+ * platform's bucket (every Claude user shares host:claude), sent as agentShared
+ * so the service counts only its channel-wide limit for it.
  */
 async function runCreateJobAlert(bucketSeed: string, args: Record<string, unknown>): Promise<JobAlertOutcome> {
   const r = readJobAlertArgs(args);
   if (!r.ok) throw new ToolArgumentError(r.message, r.fix);
   const agentBucket = await bucketHash(bucketSecret(), utcDay(), `job-alerts:${bucketSeed}`);
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-  const { url, init } = jobAlertRequest(Deno.env.get("SUPABASE_URL") ?? "", service, agentBucket, r.value);
+  const { url, init } = jobAlertRequest(Deno.env.get("SUPABASE_URL") ?? "", service, agentBucket, r.value, bucketSeed.startsWith("host:"));
   let status = 503;
   let retryAfter: string | null = null;
   try {

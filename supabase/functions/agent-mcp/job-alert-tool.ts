@@ -96,6 +96,8 @@ export function jobAlertRequest(
   serviceKey: string,
   agentBucket: string,
   a: JobAlertArgs,
+  /** True when the bucket is a whole platform's (every Claude user is one): the service then counts only its channel-wide limit. */
+  agentShared = false,
 ): { url: string; init: { method: "POST"; headers: Record<string, string>; body: string } } {
   if (!isAgentBucket(agentBucket)) throw new Error("agentBucket must be lowercase hex, 16-64 characters");
   return {
@@ -107,6 +109,7 @@ export function jobAlertRequest(
         action: "subscribe",
         channel: "agent",
         agentBucket,
+        ...(agentShared ? { agentShared: true } : {}),
         email: a.email,
         params: jobAlertParams(a),
         label: jobAlertLabel(a),

@@ -191,3 +191,14 @@ describe("the shipped connector, keyless", () => {
     expect(m.rpcs.filter((x) => x.name === "mcp_anon_refund")).toHaveLength(1);
   });
 });
+
+describe("a platform-wide bucket", () => {
+  it("is sent as agentShared, so one Claude user cannot spend every Claude user's sign-ups", async () => {
+    const { jobAlertRequest } = await import("../../supabase/functions/agent-mcp/job-alert-tool");
+    const a = { email: "me@example.com", q: "Nurse", remote: false };
+    expect(JSON.parse(jobAlertRequest("https://x.supabase.co", "k", "a".repeat(16), a, true).init.body).agentShared).toBe(true);
+    expect(JSON.parse(jobAlertRequest("https://x.supabase.co", "k", "a".repeat(16), a).init.body)).not.toHaveProperty("agentShared");
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync("supabase/functions/agent-mcp/index.ts", "utf8")).toContain('r.value, bucketSeed.startsWith("host:"));');
+  });
+});
