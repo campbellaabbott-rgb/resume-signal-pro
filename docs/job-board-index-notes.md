@@ -26144,3 +26144,34 @@ Paylocity's feed PublishedDate and UKG's list PostedDate move when a posting is 
 In `supabase/functions/job-board/index.ts`, the lap closure step and status (board .105, jobs audit 2026-12-08 fix 9).
 
 On the one visit that proves a lap, the lap record keeps c (the rows the lap found absent, age-outs excluded) and h (the rows the board held, age-outs excluded). status.deepCursor.laps.workdayClosedShare pools each Workday board's latest proven lap: closed / held is the share of served rows the board's own reads found gone. It replaces the outside closure check that Workday's Cloudflare challenges since 2026-12-02. Rows on Workday boards read whole in one visit close on that visit and are not in it.
+
+
+## n1836-one-requisition-two-sites
+
+In `supabase/functions/job-board/clusters.ts`, requisitionKey and collapseClusters' third argument (board .106, result-quality round 2026-12-08).
+
+The connector asks the board for every posting (`groupSimilar: false`, S8-029), and that path skipped collapseClusters entirely, so one requisition a Workday tenant lists on two career sites (`R0020555` on broadbean_external and `R0020555-1` on Hyperion_External; `R-01030509-1` on linkedin and `R-01030509-2` on fk_careers_de) or an ADP client lists in two career centres (L7-03: `adp:<cid>~<ccId>:<itemID>` and `adp:<cid>:<itemID>`) reached the agent as two jobs. The ingest rule (n087) only drops a NEW suffixed copy whose exact unsuffixed id is already stored, so a pair of suffixed copies, a base that arrived after its copy, and every ADP pair are stored twice. Now the ungrouped page folds rows that share vendor, tenant (the token's first segment), requisition (a Workday id's `-N` copy suffix taken off, the same 3-digit rule as n087), title and place; the folded row stays openable in `siblings`. Grouped pages are unchanged (their key already folds same company, title and country).
+
+Measured on 131 live pages (6,457 rows, `groupSimilar: false`, ~/.config/resumebooster/result-quality-2026-12-08/measure-duplicates.json): 46 rows fold, all 46 the same title and place as the row they fold into; 185 groups of same employer, title and place were on those pages and 41 of them collapse. The other 144 carry different requisition ids (Terex lists six Electrician I requisitions in Ocala; Universal Music lists UMG-28237 and UMG-28241, both Data Analyst in Kings Cross) and stay: the employer's own system calls them separate openings. Rows already stored twice stay stored; retiring them needs the Oracle-style exit (untracked, logged), which is not in this build.
+
+## n1837-office-hq-place
+
+In `supabase/functions/job-board/normalize.ts`, cityCountry.
+
+A place segment the city table misses is looked up once more with a trailing "(...)", a leading "HQ:" or "Hybrid -", or a trailing "office" or "HQ" taken off: "NYC Office", "San Francisco (HQ)", "Berlin office", "Manila (One Ayala Tower 2)". On the 3,870 distinct served places of the corpus this filled 30 rows that had no country and changed no country any place already had.
+
+## n1838-alpha3-lead
+
+In `supabase/functions/job-board/normalize.ts`, countryOf.
+
+A place that opens with an ISO 3166 alpha-3 code and a dash ("KAZ - Almaty - Almaty", "AUS - Melbourne - Remote", "IND-Hyderabad-GCC", "TWN - Taipei") states its country. It is read from UKG_ALPHA3, which gained 18 codes (KAZ, PHL, TWN, KOR, CRI, ISR, HKG, MYS, THA, IDN, VNM, ARG, COL, CHL, TUR, ROU, HUN, CZE); UKG's own Country.Code reads the same table, so a UKG posting in those countries is now filed by its stated code too. Checked last, after every US, Canadian and named-country rule, so it never overrides one. On the corpus the rule filled 19 places: 11 where the employer's structured country was stored agree with it (11 of 11), 8 had no country.
+
+## n1839-served-places
+
+In `supabase/functions/job-board/normalize.ts`, CITY_COUNTRY: five places served live with no country on 2026-12-08: Metro Manila (PH), Almaty (KZ), Saipan (MP), Yarraville (AU) and SF (US). Saipan is filed MP (ISO), except on USAJOBS, whose territory rule now runs before the place text so a federal posting in a US territory stays US as before. COUNTRY_MAP_VERSION 14 re-derives country on stored rows (n107) and the backfill fills the rows still null.
+
+## n1840-name-sync-8
+
+In `supabase/functions/job-board/index.ts`, NAME_SYNC_VERSION 8 (board .106).
+
+sources.ts renames 42 boards whose catalogue name was a logo caption, a logo file's name, a web address or a title-cased tenant code, each to the name the employer's own postings use, read live 2026-12-08 through the board's own list snippets (one reader, 2.5 s apart): ~/.config/resumebooster/result-quality-2026-12-08/renames.json holds every old name, new name and the words that ground it. The rule for a name: two postings name the employer, or one posting names it and the logo caption carries the same name, or one posting states it outright ("At Texas Windstorm Insurance Association (TWIA), we're looking for"). The refresh is insert-only, so the bump makes the name-sync lane walk every board again and rename the stored rows; a board with a company_name_overrides row keeps its override. Boards with no such words are left as they were (the site already prints no employer for a name its gate refuses as text): 65 caption names, 17 logo file names and one fragment remain in the catalogue, listed in measure-names.json.
