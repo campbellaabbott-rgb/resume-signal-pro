@@ -1932,36 +1932,7 @@ function exitReasonFor(postedAt: unknown, firstSeen: unknown): "aged_out" | "bac
   return p < f - BACKDATE_SLACK_MS ? "backdated" : "aged_out";
 }
 
-/**
- * HOW LONG THE ROLE WAS UP, AND WHICH CLOCK SAID SO.
- *
- * days_on_board was written at four sites as
- * `(posted_at ?? first_seen)` — a PER-ROW MIXED CLOCK with nothing in the
- * table to say which one a given row used. posted_at is the EMPLOYER'S OWN
- * STATED posting date; first_seen is OUR DISCOVERY DATE and is never a
- * posting age. Coalescing them silently turns "we found this board last
- * Tuesday" into "this role was open for six days", and this repo has already
- * shipped one number (the 2.8-day median) built exactly that way.
- *
- * It matters right now because the hiring-health estimator takes its
- * right-censoring times from exits rows, so two of the four write sites were
- * feeding mixed-clock durations into the censoring input of the model built
- * to remove that error.
- *
- * THE CHOICE MADE HERE, applied identically at all four sites: always emit a
- * duration when one can be computed, and always say which clock produced it.
- *   origin_basis 'stated'     — measured from the employer's posted_at.
- *                               Clean; this is the only population an
- *                               estimator should use without thinking.
- *   origin_basis 'discovered' — posted_at was null, so this is measured from
- *                               OUR first_seen. It is a lower bound on the
- *                               real tenure, NOT a posting age.
- *   days null, basis null     — neither clock was readable.
- * Writing the discovered value rather than null keeps the row usable for
- * coverage/volume work while `WHERE origin_basis = 'stated'` recovers exactly
- * the clean series. The reverse (null) would have destroyed information that
- * cannot be recollected.
- */
+// Rationale: docs/job-board-index-notes.md#n1841-function-tenuredays
 function tenureDays(
   postedAt: unknown,
   firstSeen: unknown,
@@ -2414,11 +2385,7 @@ const LIVE_KEY_REFUSE: ReadonlySet<string> = new Set([
 const ROUTE_TABLE = withLiveBrands({ ...EMPLOYER_ALIASES, ...ROUTE_BRANDS }, Object.values(EMPLOYER_ALIASES).map((e) => ({ ...e, open: BRAND_MIN_OPEN })), LIVE_KEY_REFUSE);
 let liveRouteAliases: { at: number; aliases: typeof EMPLOYER_ALIASES } | null = null;
 let liveRouteBuilding = false;
-/**
- * The router's keys, never waited for: the live set this isolate built last
- * (within ROUTE_ALIAS_STALE_MS), else the table. A set older than the suggest
- * memo is rebuilt after the response (the employer read costs ~0.9 s).
- */
+// Rationale: docs/job-board-index-notes.md#n1842-export-function-routealiasesfor-client-s
 export function routeAliasesFor(client: SupabaseClient): typeof EMPLOYER_ALIASES {
   const now = Date.now();
   const built = liveRouteAliases && now - liveRouteAliases.at < ROUTE_ALIAS_STALE_MS ? liveRouteAliases : null;
@@ -2573,18 +2540,7 @@ function chainNextSlice(hop: number, client?: SupabaseClient, nextBoards?: numbe
 
 // Rationale: docs/job-board-index-notes.md#n544-const-slice_stats_write_ms-_000
 
-// Slice-duration recorder — called at runRefresh's TERMINAL returns so the
-// wall time covers everything a slice actually does: the fetch loop AND the
-// tail (dormancy pruning, deep-cursor writes, and on pass-end the facets
-// recompute + headline recount — measured 0.63s+ on its own). The first
-// version stamped before that tail and undercounted ~27% on pass-end slices;
-// a review caught it. EMA alpha 0.2, per phase. Fire-and-forget by design.
-//
-// KNOWN, ACCEPTED RACE (review finding, low): chain hops force past the slice
-// lock, so two near-simultaneous slices can interleave this read-modify-write
-// — the `slices` counter undercounts by one and the OTHER phase's EMA reverts
-// by one sample (self-correcting). Instrumentation-grade data; the wrapMin
-// stamp remains the load-bearing freshness measurement.
+// Rationale: docs/job-board-index-notes.md#n1843-const-slice_stats_write_ms-_000
 const SLICE_STATS_WRITE_MS = 5_000;
 
 // Rationale: docs/job-board-index-notes.md#n1175-async-function-stampslicework-client-sup
@@ -2782,10 +2738,7 @@ async function admitSlice(
 }
 
 async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, boardBudget = MIN_BOARDS_PER_SLICE, after = "", passEndAt = ""): Promise<{ ok: boolean; detail: string }> {
-  // Checked at the ENTRY too, not only at the hop: pausing must also stop a
-  // fresh chain started by pg_cron, a manual refresh, or any other trigger.
-  // `force` does NOT override this — force exists to bypass the slice lock, and
-  // an operator stopping a struggling database means it.
+  // Rationale: docs/job-board-index-notes.md#n1844-if-await-isingestpaused-client
   if (await isIngestPaused(client)) {
     return { ok: true, detail: "ingest paused — set job_board_meta.ingest_paused.paused=false to resume" };
   }
@@ -2942,9 +2895,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             const takeArgs = { p_n: bootstrapTake, p_skip: [...sliceTokens], p_version: BUILD_VERSION, p_stamp_version: appendDone };
             const take = await client.rpc("bootstrap_queue_take", takeArgs);
             if (take.error) throw take.error;
-            // W4-1: what was seeded is committed only once the take stamped the version. A take that fails leaves
-            // the version unstamped, and the next slice's re-seed must still name this build's repointed tokens.
-            // A commit that fails costs a re-seed of the same tokens at the next version, never this slice's boards.
+            // Rationale: docs/job-board-index-notes.md#n1845-if-commitseed-await-commitseed-catch
             if (commitSeed) await commitSeed().catch(() => {});
             const res = take.data as { taken?: string[]; drained?: number; remaining?: number } | null;
             const taken = Array.isArray(res?.taken) ? (res!.taken as string[]) : [];
@@ -5787,26 +5738,7 @@ function withDeadline<T>(p: PromiseLike<T>, ms: number): Promise<T | { data: nul
 
 // ── detail: one posting's description (bounded memo, no bulk caching) ─────
 
-/**
- * IN-ISOLATE STATE DOES NOT SURVIVE BETWEEN REQUESTS HERE. DO NOT ADD A CACHE.
- *
- * Two were added on 2026-08-27 and both were inert: a 60s TTL cache of the
- * 1.3-1.6MB facet row, and a 10-minute cooldown that was meant to stand the
- * semantic tier down after an infrastructure failure. Neither ever fired.
- *
- * Measured on the offset-ceiling exit, which reads the meta row and runs no
- * query of its own: fourteen consecutive requests — six of them issued on ONE
- * TCP connection less than a second apart — cost 452-1,034ms each against a
- * 60,000ms TTL. Zero hits out of fourteen. The cache was provably being SEEDED
- * on those same requests (the responses carried totals read off the row), so
- * this is a demonstration, not an inference: the module is warm, its heap is not.
- *
- * The facet read is fixed by not reading the fat row at all — see `refresh_head`
- * at the writer and the read site. The semantic cooldown is simply removed: it
- * guarded against a dead ANN, the ANN is fixed, each attempt is still bounded by
- * its own 5s deadline, and semanticDegraded reports it from outside. A guard
- * that cannot fire is worse than no guard, because it reads as protection.
- */
+// Rationale: docs/job-board-index-notes.md#n1846-const-detailcache-new-map-string-at
 
 // Rationale: docs/job-board-index-notes.md#n670-const-detailcache-new-map-string-at
 const detailCache = new Map<string, { at: number; text: string; pay: string | null }>();
@@ -5912,14 +5844,7 @@ async function checkLive(src: JobSource, externalId: string, applyUrl?: string |
       // refused is remembered across ids and requests by the reader instead.
       const r = await readBoardForDetail(src);
       if (!r) return null;
-      // FIFTEEN vendors reach here, not three. Only greenhouse / lever /
-      // smartrecruiters / oracle / workday return above; everything else in
-      // JobSourceKind falls through to membership — ashby, workable, bamboohr,
-      // recruitee, teamtailor, personio, breezy, pinpoint, paylocity, rippling,
-      // icims, adp, ukg, jazzhr, usajobs. The old comment here still named the
-      // original three, and that staleness is exactly what hid the missing
-      // windowed guard below: the vendors that CAN window (icims, rippling,
-      // adp, ukg, usajobs, jazzhr) all arrived after the comment was written.
+      // Rationale: docs/job-board-index-notes.md#n1847-const-ids-new-set-string
       const ids = new Set<string>();
       if (src.source === "ashby") for (const j of ((r.raw as { jobs?: Array<{ id: string }> }).jobs ?? [])) ids.add(String(j.id));
       else for (const j of r.jobs) ids.add(j.id.split(":").slice(2).join(":")); // `source:token:externalId` — strip our prefix
@@ -6545,15 +6470,7 @@ function searchDisclosures(
   if (applied.newSince) out.newSince = applied.newSince;
   // Rationale: docs/job-board-index-notes.md#n694-if-applied-excludeagencies-out-agenciese
   if (applied.excludeAgencies) out.agenciesExcluded = true;
-  // NO describedOnly DISCLOSURE FLAG. A filtered page must say so — but the
-  // only caller that sets hasDescription is the client's own résumé browse, so
-  // it already knows, and a server flag telling it what it just asked for
-  // would be an emitter with no reader (the defect
-  // a-disclosure-nobody-renders-is-not-a-disclosure.test.ts exists to catch).
-  // If this filter ever gains a caller that is NOT the thing rendering the
-  // copy, it needs a real disclosure here and a reader for it.
-  // A typo that exactly matches other people's typos defeats every rescue
-  // tier — the exact hits are real rows, just not what the searcher meant.
+  // Rationale: docs/job-board-index-notes.md#n1848-const-dym-did_you_mean-string-body-q
   const dym = DID_YOU_MEAN[String(body.q ?? "").trim().toLowerCase()];
   if (dym) out.didYouMean = dym;
   return out;
@@ -9598,14 +9515,7 @@ async function withCompanyNames(res: Response, n: CompanyScope | null): Promise<
   }, res.status);
 }
 
-/**
- * A place typed after the role with no "in" (query-place.ts liftBarePlace,
- * 2026-11-22): "registered nurse new york" searched "new" and "york" as title
- * words and found 2 where location New York finds 632. The place is searched
- * as the location and named in intentFilters, whose undo sends noIntent. Page
- * one leads with up to three rows of the words as typed, so a title typed
- * whole ("Teller Washington", posted in Amarillo) still finds its own row.
- */
+// Rationale: docs/job-board-index-notes.md#n1849-async-function-servelistreadingbareplace
 async function serveListReadingBarePlace(
   client: SupabaseClient,
   body: Record<string, unknown>,
@@ -9621,8 +9531,10 @@ async function serveListReadingBarePlace(
   if (!lift) return serveList(client, body, meta, entryAt, pre);
   const firstPage = !cursorPaged(body) && !(Number(body.offset) > 0) && body.countOnly !== true;
   const [res, typedRes] = await Promise.all([
-    serveList(client, { ...body, q: lift.head, ...lift.patch }, meta, entryAt, pre),
-    firstPage ? serveList(client, { ...body, noIntent: true, noLog: true, limit: 3 }, meta, entryAt, pre).catch(() => null) : Promise.resolve(null),
+    // noRescue on both (2026-12-13): the place is already read. Split again, the placed search's head offered its
+    // last word as a place ("senior pilot" in GB probed location "pilot"), and the typed search re-ran the placed one.
+    serveList(client, { ...body, q: lift.head, ...lift.patch, noRescue: true }, meta, entryAt, pre),
+    firstPage ? serveList(client, { ...body, noIntent: true, noLog: true, noRescue: true, limit: 3 }, meta, entryAt, pre).catch(() => null) : Promise.resolve(null),
   ]);
   if (res.status !== 200) return res;
   const out = await boundBody(res.clone(), MAX_REQUEST_BYTES).json().catch(() => null) as Record<string, unknown> | null;
@@ -10025,9 +9937,7 @@ async function serveList(
 
   // Rationale: docs/job-board-index-notes.md#n311-qt
   const qt = queryTerms(body.q);
-  // phraseText, not a plain join: a quoted phrase is one term here and must
-  // reach the tsquery parser back inside its quotes, or the tip is a lie.
-  // "back end" / "back-end" / "backend" are one word to every title tier (search-alias.ts, n1600).
+  // Rationale: docs/job-board-index-notes.md#n1850-const-qtext-joincompoundrolewords-phrase
   const qText = joinCompoundRoleWords(phraseText(qt.terms).slice(0, 200) || (qt.liftedSalary ? "" : String(body.q ?? "").trim().slice(0, 200)));
   // S13-104: a search our servers ask not to log reaches no log line, its words or an error's text, which can quote them.
   const qLog = noLog ? "(not logged)" : JSON.stringify(qText);
@@ -10786,7 +10696,7 @@ async function serveList(
         // Rationale: docs/job-board-index-notes.md#n358-if
         if (
           total !== null && total < 30 && ranked.length > 0 && offset === 0 && !countOnly &&
-          !applied.location && !newestFirst
+          !applied.location && !newestFirst && body.noRescue !== true
         ) {
           try {
             const words = qText.trim().split(/\s+/).filter(Boolean);
@@ -11441,23 +11351,7 @@ async function serveList(
     const aCount = await buildQuery(dateCol, true, applied.category!).range(0, 0);
     if (aCount.error) return aCount;
     const countA = aCount.count ?? 0;
-    // NO GROUPING OVER-FETCH ON THIS PATH, and the cliff is steep.
-    //
-    // `fetchLimit` is 3x `limit` when grouping is on, so it asks the `other`
-    // half for a much wider range. Measured on legal+DE at offset 60:
-    //
-    //     fetchLimit 180   500 after 43s
-    //     fetchLimit  60   200 in   5.1s
-    //
-    // Reading the unsorted bucket is simply expensive — it is 162,800 rows with
-    // no index supporting this shape — and the over-fetch multiplies exactly
-    // the query that cannot afford it. Grouping still runs, with `limit`
-    // candidates instead of 3x; slightly less clustering on a rare opt-in path
-    // is worth incomparably more than a 43-second 500 on page two.
-    //
-    // This BOUNDS the cost, it does not fix it: ~5s against a normal ~0.3s
-    // page. The real fix is an index for (category, country, effective_posted),
-    // which is a migration and a separate decision.
+    // Rationale: docs/job-board-index-notes.md#n1851-const-s-splitpage-offset-twosubsetlimit
     const s = splitPage(offset, twoSubsetLimit, countA);
 
     const [ra, rb] = await Promise.all([

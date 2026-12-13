@@ -16,6 +16,8 @@
 
 /** Every bare city name job-board's CITY_COUNTRY table carries, lower case. */
 export const KNOWN_CITIES: ReadonlySet<string> = new Set([
+  // Added to CITY_COUNTRY by the board rounds after .104 (mirrored 2026-12-13).
+  "almaty", "metro manila", "saipan", "sf", "yarraville",
   "aarhus", "aberdeen", "abu dhabi", "abuja", "adelaide", "ahmedabad", "al khobar", "albuquerque",
   "alexandria", "amsterdam", "ankara", "antwerp", "antwerpen", "astana", "atlanta", "auckland", "austin",
   "baltimore", "bandung", "bangalore", "bangkok", "barcelona", "barranquilla", "basel", "beijing", "belfast",

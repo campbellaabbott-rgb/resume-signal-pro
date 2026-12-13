@@ -548,29 +548,7 @@ export function filterViolations(
     if (a.remote && r.remote !== true) push("remote", "true", r.remote);
     // Rationale: docs/job-board-index-notes.md#n1095-if-a-excludeagencies-r-agency-true
     if (a.excludeAgencies && r.agency === true) push("excludeAgencies", "agency=false", r.agency);
-    // NO SELF-CHECK FOR hasDescription, deliberately. rowToJob does not emit
-    // `description` on list rows — it is the largest field on the table and the
-    // list route leaves it out on purpose — so any check here reads undefined
-    // and flags every row, which is the companyToken mistake recorded a few
-    // lines below, repeated. The sensor this filter would need is a column the
-    // rows do not carry; adding one to carry it would cost every list request
-    // the field the route exists to avoid.
-    // `token` is what rowToJob actually emits for the company feed token — NOT
-    // `companyToken`, which is what this line read when it was first written.
-    // Consequence had it shipped: with a companies filter active every row would
-    // have compared undefined against the token list and been flagged, so every
-    // company lander page — a primary SEO surface — would have logged an error,
-    // written a false incident, and returned filterIntegrity to the client. A
-    // permanent red light on a board that was working.
-    //
-    // Caught by reading rowToJob's emitted keys, not by the tests: all 26 passed,
-    // because the fixtures were written with the same wrong name the code used.
-    // A test that invents its own field names only proves the code agrees with
-    // the test. The guard in board-filter-contract.test.ts now parses the real
-    // emitted names out of index.ts so this cannot drift again.
-    // No `?? r.companyToken` fallback: the guard rejected it, correctly. rowToJob
-    // is the only producer of these rows, it emits `token`, and a fallback to a
-    // name nothing emits is dead code that quietly re-legitimises the mistake.
+    // Rationale: docs/job-board-index-notes.md#n1852-const-tok-string-r-token
     const tok = String(r.token ?? "");
     if (a.companies.length && !a.companies.includes(tok)) {
       push("companies", `${a.companies.length} token(s)`, tok);

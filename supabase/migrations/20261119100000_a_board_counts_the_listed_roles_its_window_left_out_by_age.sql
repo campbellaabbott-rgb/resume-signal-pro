@@ -1,4 +1,4 @@
--- lovable-cron-fallback-reviewed: no cron; adds nullable columns only.
+-- lovable-cron-fallback-reviewed: no cron; adds nullable columns only (reviewed 2026-11-19).
 --
 -- A BOARD COUNTS THE LISTED ROLES ITS WINDOW LEFT OUT, BY AGE.
 --

@@ -95,7 +95,7 @@ import {
 // four boards as their employers print them, and appends 29 boards after row A, the five Workable
 // recruitment firms among them labelled agencies; the alias copy takes Weekday AI and Mercier
 // Consultancy Group back. 44,190 boards in the copy.
-export const BUILD_VERSION = "2026-11-19.1";
+export const BUILD_VERSION = "2026-12-13.1";
 
 // ── mirror constants (src/config/layoffs.ts names this file) ──────────────
 export const LAYOFF_LOOKBACK_DAYS = 90;

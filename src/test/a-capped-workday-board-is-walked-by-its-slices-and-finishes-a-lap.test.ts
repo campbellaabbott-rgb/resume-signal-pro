@@ -187,7 +187,8 @@ describe("index.ts wires the partition into the Workday walk", () => {
     expect(idx).toMatch(/__wdpart: partsOut/);
   });
 
-  it("job-board says it is build .105", () => {
-    expect(idx).toMatch(/const BUILD_VERSION = "2026-09-09\.105";/);
+  it("job-board says it is build .105 or later", () => {
+    // .105 or any later build (the ship of 2026-12-12 serves .107).
+    expect(Number(/const BUILD_VERSION = "2026-09-09\.(\d+)";/.exec(idx)?.[1])).toBeGreaterThanOrEqual(105);
   });
 });

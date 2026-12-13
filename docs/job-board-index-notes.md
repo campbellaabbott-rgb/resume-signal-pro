@@ -26175,3 +26175,197 @@ In `supabase/functions/job-board/normalize.ts`, CITY_COUNTRY: five places served
 In `supabase/functions/job-board/index.ts`, NAME_SYNC_VERSION 8 (board .106).
 
 sources.ts renames 42 boards whose catalogue name was a logo caption, a logo file's name, a web address or a title-cased tenant code, each to the name the employer's own postings use, read live 2026-12-08 through the board's own list snippets (one reader, 2.5 s apart): ~/.config/resumebooster/result-quality-2026-12-08/renames.json holds every old name, new name and the words that ground it. The rule for a name: two postings name the employer, or one posting names it and the logo caption carries the same name, or one posting states it outright ("At Texas Windstorm Insurance Association (TWIA), we're looking for"). The refresh is insert-only, so the bump makes the name-sync lane walk every board again and rename the stored rows; a board with a company_name_overrides row keeps its override. Boards with no such words are left as they were (the site already prints no employer for a name its gate refuses as text): 65 caption names, 17 logo file names and one fragment remain in the catalogue, listed in measure-names.json.
+
+## n1841-function-tenuredays
+
+In `supabase/functions/job-board/index.ts`, above: `function tenureDays(`
+
+HOW LONG THE ROLE WAS UP, AND WHICH CLOCK SAID SO.
+
+days_on_board was written at four sites as
+`(posted_at ?? first_seen)` — a PER-ROW MIXED CLOCK with nothing in the
+table to say which one a given row used. posted_at is the EMPLOYER'S OWN
+STATED posting date; first_seen is OUR DISCOVERY DATE and is never a
+posting age. Coalescing them silently turns "we found this board last
+Tuesday" into "this role was open for six days", and this repo has already
+shipped one number (the 2.8-day median) built exactly that way.
+
+It matters right now because the hiring-health estimator takes its
+right-censoring times from exits rows, so two of the four write sites were
+feeding mixed-clock durations into the censoring input of the model built
+to remove that error.
+
+THE CHOICE MADE HERE, applied identically at all four sites: always emit a
+duration when one can be computed, and always say which clock produced it.
+  origin_basis 'stated'     — measured from the employer's posted_at.
+                              Clean; this is the only population an
+                              estimator should use without thinking.
+  origin_basis 'discovered' — posted_at was null, so this is measured from
+                              OUR first_seen. It is a lower bound on the
+                              real tenure, NOT a posting age.
+  days null, basis null     — neither clock was readable.
+Writing the discovered value rather than null keeps the row usable for
+coverage/volume work while `WHERE origin_basis = 'stated'` recovers exactly
+the clean series. The reverse (null) would have destroyed information that
+cannot be recollected.
+
+## n1842-export-function-routealiasesfor-client-s
+
+In `supabase/functions/job-board/index.ts`, above: `export function routeAliasesFor(client: SupabaseClient): typeof EMPLOYER_ALIASES {`
+
+The router's keys, never waited for: the live set this isolate built last
+(within ROUTE_ALIAS_STALE_MS), else the table. A set older than the suggest
+memo is rebuilt after the response (the employer read costs ~0.9 s).
+
+## n1843-const-slice_stats_write_ms-_000
+
+In `supabase/functions/job-board/index.ts`, above: `const SLICE_STATS_WRITE_MS = 5_000;`
+
+Slice-duration recorder — called at runRefresh's TERMINAL returns so the
+wall time covers everything a slice actually does: the fetch loop AND the
+tail (dormancy pruning, deep-cursor writes, and on pass-end the facets
+recompute + headline recount — measured 0.63s+ on its own). The first
+version stamped before that tail and undercounted ~27% on pass-end slices;
+a review caught it. EMA alpha 0.2, per phase. Fire-and-forget by design.
+
+KNOWN, ACCEPTED RACE (review finding, low): chain hops force past the slice
+lock, so two near-simultaneous slices can interleave this read-modify-write
+— the `slices` counter undercounts by one and the OTHER phase's EMA reverts
+by one sample (self-correcting). Instrumentation-grade data; the wrapMin
+stamp remains the load-bearing freshness measurement.
+
+## n1844-if-await-isingestpaused-client
+
+In `supabase/functions/job-board/index.ts`, above: `if (await isIngestPaused(client)) {`
+
+Checked at the ENTRY too, not only at the hop: pausing must also stop a
+fresh chain started by pg_cron, a manual refresh, or any other trigger.
+`force` does NOT override this — force exists to bypass the slice lock, and
+an operator stopping a struggling database means it.
+
+## n1845-if-commitseed-await-commitseed-catch
+
+In `supabase/functions/job-board/index.ts`, above: `if (commitSeed) await commitSeed().catch(() => {});`
+
+W4-1: what was seeded is committed only once the take stamped the version. A take that fails leaves
+the version unstamped, and the next slice's re-seed must still name this build's repointed tokens.
+A commit that fails costs a re-seed of the same tokens at the next version, never this slice's boards.
+
+## n1846-const-detailcache-new-map-string-at
+
+In `supabase/functions/job-board/index.ts`, above: `const detailCache = new Map<string, { at: number; text: string; pay: string | null }>();`
+
+IN-ISOLATE STATE DOES NOT SURVIVE BETWEEN REQUESTS HERE. DO NOT ADD A CACHE.
+
+Two were added on 2026-08-27 and both were inert: a 60s TTL cache of the
+1.3-1.6MB facet row, and a 10-minute cooldown that was meant to stand the
+semantic tier down after an infrastructure failure. Neither ever fired.
+
+Measured on the offset-ceiling exit, which reads the meta row and runs no
+query of its own: fourteen consecutive requests — six of them issued on ONE
+TCP connection less than a second apart — cost 452-1,034ms each against a
+60,000ms TTL. Zero hits out of fourteen. The cache was provably being SEEDED
+on those same requests (the responses carried totals read off the row), so
+this is a demonstration, not an inference: the module is warm, its heap is not.
+
+The facet read is fixed by not reading the fat row at all — see `refresh_head`
+at the writer and the read site. The semantic cooldown is simply removed: it
+guarded against a dead ANN, the ANN is fixed, each attempt is still bounded by
+its own 5s deadline, and semanticDegraded reports it from outside. A guard
+that cannot fire is worse than no guard, because it reads as protection.
+
+## n1847-const-ids-new-set-string
+
+In `supabase/functions/job-board/index.ts`, above: `const ids = new Set<string>();`
+
+FIFTEEN vendors reach here, not three. Only greenhouse / lever /
+smartrecruiters / oracle / workday return above; everything else in
+JobSourceKind falls through to membership — ashby, workable, bamboohr,
+recruitee, teamtailor, personio, breezy, pinpoint, paylocity, rippling,
+icims, adp, ukg, jazzhr, usajobs. The old comment here still named the
+original three, and that staleness is exactly what hid the missing
+windowed guard below: the vendors that CAN window (icims, rippling,
+adp, ukg, usajobs, jazzhr) all arrived after the comment was written.
+
+## n1848-const-dym-did_you_mean-string-body-q
+
+In `supabase/functions/job-board/index.ts`, above: `const dym = DID_YOU_MEAN[String(body.q ?? "").trim().toLowerCase()];`
+
+NO describedOnly DISCLOSURE FLAG. A filtered page must say so — but the
+only caller that sets hasDescription is the client's own résumé browse, so
+it already knows, and a server flag telling it what it just asked for
+would be an emitter with no reader (the defect
+a-disclosure-nobody-renders-is-not-a-disclosure.test.ts exists to catch).
+If this filter ever gains a caller that is NOT the thing rendering the
+copy, it needs a real disclosure here and a reader for it.
+A typo that exactly matches other people's typos defeats every rescue
+tier — the exact hits are real rows, just not what the searcher meant.
+
+## n1849-async-function-servelistreadingbareplace
+
+In `supabase/functions/job-board/index.ts`, above: `async function serveListReadingBarePlace(`
+
+A place typed after the role with no "in" (query-place.ts liftBarePlace,
+2026-11-22): "registered nurse new york" searched "new" and "york" as title
+words and found 2 where location New York finds 632. The place is searched
+as the location and named in intentFilters, whose undo sends noIntent. Page
+one leads with up to three rows of the words as typed, so a title typed
+whole ("Teller Washington", posted in Amarillo) still finds its own row.
+
+## n1850-const-qtext-joincompoundrolewords-phrase
+
+In `supabase/functions/job-board/index.ts`, above: `const qText = joinCompoundRoleWords(phraseText(qt.terms).slice(0, 200) || (qt.liftedSalary ? "" : String(body.q ?? "").trim().slice(0, 200))`
+
+phraseText, not a plain join: a quoted phrase is one term here and must
+reach the tsquery parser back inside its quotes, or the tip is a lie.
+"back end" / "back-end" / "backend" are one word to every title tier (search-alias.ts, n1600).
+
+## n1851-const-s-splitpage-offset-twosubsetlimit
+
+In `supabase/functions/job-board/index.ts`, above: `const s = splitPage(offset, twoSubsetLimit, countA);`
+
+NO GROUPING OVER-FETCH ON THIS PATH, and the cliff is steep.
+
+`fetchLimit` is 3x `limit` when grouping is on, so it asks the `other`
+half for a much wider range. Measured on legal+DE at offset 60:
+
+    fetchLimit 180   500 after 43s
+    fetchLimit  60   200 in   5.1s
+
+Reading the unsorted bucket is simply expensive — it is 162,800 rows with
+no index supporting this shape — and the over-fetch multiplies exactly
+the query that cannot afford it. Grouping still runs, with `limit`
+candidates instead of 3x; slightly less clustering on a rare opt-in path
+is worth incomparably more than a 43-second 500 on page two.
+
+This BOUNDS the cost, it does not fix it: ~5s against a normal ~0.3s
+page. The real fix is an index for (category, country, effective_posted),
+which is a migration and a separate decision.
+
+## n1852-const-tok-string-r-token
+
+In `supabase/functions/job-board/filters.ts`, above: `const tok = String(r.token ?? "");`
+
+NO SELF-CHECK FOR hasDescription, deliberately. rowToJob does not emit
+`description` on list rows — it is the largest field on the table and the
+list route leaves it out on purpose — so any check here reads undefined
+and flags every row, which is the companyToken mistake recorded a few
+lines below, repeated. The sensor this filter would need is a column the
+rows do not carry; adding one to carry it would cost every list request
+the field the route exists to avoid.
+`token` is what rowToJob actually emits for the company feed token — NOT
+`companyToken`, which is what this line read when it was first written.
+Consequence had it shipped: with a companies filter active every row would
+have compared undefined against the token list and been flagged, so every
+company lander page — a primary SEO surface — would have logged an error,
+written a false incident, and returned filterIntegrity to the client. A
+permanent red light on a board that was working.
+
+Caught by reading rowToJob's emitted keys, not by the tests: all 26 passed,
+because the fixtures were written with the same wrong name the code used.
+A test that invents its own field names only proves the code agrees with
+the test. The guard in board-filter-contract.test.ts now parses the real
+emitted names out of index.ts so this cannot drift again.
+No `?? r.companyToken` fallback: the guard rejected it, correctly. rowToJob
+is the only producer of these rows, it emits `token`, and a fallback to a
+name nothing emits is dead code that quietly re-legitimises the mistake.

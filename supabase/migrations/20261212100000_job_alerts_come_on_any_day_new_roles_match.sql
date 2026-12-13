@@ -1,3 +1,5 @@
+-- lovable-cron-fallback-reviewed: no cron; this file creates or changes no cron schedule, the job-alerts send keeps the scheduler entry of 20261208100100 (reviewed 2026-12-13).
+--
 -- JOB ALERTS COME ON ANY DAY NEW ROLES MATCH (owner, 2026-12-12: "send them
 -- email notifications to their emails once we add roles like they identified").
 --

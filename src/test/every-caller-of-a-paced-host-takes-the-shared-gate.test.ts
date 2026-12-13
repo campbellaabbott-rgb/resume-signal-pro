@@ -448,6 +448,7 @@ const OFF_EDGE: Record<string, Pin> = {
   "scripts/verify-deploy.d/89-job-board-ingest.sh": { hosts: ["api.lever.co"], why: "the verify run's one feed read per named Lever board" },
   "scripts/verify-deploy.d/99zzzz-board-fields.sh": { hosts: ["api.lever.co"], why: "one posting read, after a 1.2 s sleep" },
   "scripts/verify-deploy.d/99zzzzzzzz-board-103.sh": { hosts: ["api.lever.co"], why: "reads our own status.pacing for the host; sends nothing to Lever" },
+  "scripts/verify-deploy.d/99zzzzzzzz-board-104.sh": { hosts: ["api.lever.co"], why: "reads our own status.pacing for the host (LV1) and lists it among the carried hosts it never re-reads; sends nothing to Lever" },
 };
 
 const sameOrder = (hosts: string[]) => PACED.filter((h) => hosts.includes(h));
