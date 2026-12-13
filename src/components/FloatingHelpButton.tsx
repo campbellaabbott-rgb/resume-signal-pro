@@ -53,6 +53,8 @@ export function FloatingHelpButton() {
 function FloatingHelpButtonOnPage() {
   const { pathname } = useLocation();
   const isMobile = useIsMobile();
+  // A job board widget (/embed/jobs) is a frame on someone else's page: no help button inside it.
+  if (pathname.startsWith("/embed/")) return null;
   return <HelpButtonBox agentNav={isMobile && isAgentConsole(pathname)} />;
 }
 

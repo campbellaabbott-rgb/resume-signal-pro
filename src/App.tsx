@@ -88,6 +88,9 @@ const FixPlanConfirm = lazy(() => import("./pages/FixPlanConfirm"));
 const EmailUnsubscribe = lazy(() => import("./pages/EmailUnsubscribe"));
 const JobAlertConfirm = lazy(() => import("./pages/JobAlertConfirm"));
 const JobAlertsPage = lazy(() => import("./pages/JobAlertsPage"));
+// The job board widget: the builder, and the board a site owner's page frames (src/lib/job-widget.ts).
+const JobWidgetPage = lazy(() => import("./pages/JobWidgetPage"));
+const EmbedJobs = lazy(() => import("./pages/EmbedJobs"));
 
 const queryClient = new QueryClient();
 
@@ -192,6 +195,8 @@ const App = () => (
           <Route path="/fix-plan/confirm" element={<FixPlanConfirm />} />
           <Route path="/email/unsubscribe" element={<EmailUnsubscribe />} />
           <Route path="/job-alerts" element={<JobAlertsPage />} />
+          <Route path="/job-board-widget" element={<JobWidgetPage />} />
+          <Route path="/embed/jobs" element={<EmbedJobs />} />
           <Route path="/alerts/confirm" element={<JobAlertConfirm />} />
           <Route path="/r/:code" element={<AffiliateRedirect />} />
           <Route path="/dev/checkout-test" element={<DevCheckoutTest />} />

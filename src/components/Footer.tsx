@@ -43,6 +43,8 @@ export function Footer() {
           {/* First, and spelled out: the one footer path to /explore that a
               phone always renders (explore-claims.test.ts holds it). */}
           <Link to="/explore" className={linkClass}>{t("footer.explore", "Explore by field")}</Link>
+          {/* The job board widget's builder: site owners find the copy-and-paste board here (2026-12-13). */}
+          <Link to="/job-board-widget" className={linkClass}>{t("jobWidget.nav", "Job board for your site")}</Link>
           {FOOTER_RESOURCES.map((r) => (
             <Link key={r.to} to={r.to} className={linkClass}>
               {t(r.key, r.fallback)}
