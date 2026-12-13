@@ -119,7 +119,8 @@ describe("the list serves the bare reading", () => {
 
   it("names the reading, and the typed read is neither logged nor read for intent", () => {
     expect(wrapper).toMatch(/intentFilters: \[\.\.\.labels, lift\.label\]/);
-    expect(wrapper).toMatch(/noIntent: true, noLog: true, limit: 3/);
+    // noRescue (2026-12-12): the typed read never runs the no-results rescue either.
+    expect(wrapper).toMatch(/noIntent: true, noLog: true, noRescue: true, limit: 3/);
     expect(wrapper).toMatch(/typedRowsFirst\(/);
   });
 

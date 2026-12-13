@@ -51,7 +51,7 @@ describe("the files are what the deploy rules ask", () => {
     it(`${file.slice(0, 14)}: the reviewed header, a five-second lock wait, no transaction, and nothing but nullable ADD COLUMNs`, () => {
       const sql = migration(file);
       const lines = sql.split("\n");
-      expect(lines.slice(0, 2)).toEqual(["-- lovable-cron-fallback-reviewed: no cron; adds nullable columns only.", "--"]);
+      expect(lines.slice(0, 2)).toEqual(["-- lovable-cron-fallback-reviewed: no cron; adds nullable columns only (reviewed 2026-11-19).", "--"]);
       expect(sql).toContain("SET lock_timeout = '5s';");
       const code = sql.replace(/--[^\n]*/g, "");
       expect(code).not.toMatch(/\b(BEGIN|COMMIT)\s*;/i);
