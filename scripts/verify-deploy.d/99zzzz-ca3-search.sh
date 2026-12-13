@@ -27,7 +27,9 @@
 #       default, and says so;
 #   C1  ChatGPT's search titles are at most 120 characters and carry more
 #       than the title (employer, place, the employer's date);
-#   Z1  a ZIP code that found nothing gets a hint, never a bare zero.
+#   Z1  a U.S. ZIP code is searched as its state and the answer says so
+#       (locationRead {zip: state} and a locationNote), never a bare zero;
+#       since agent-mcp.2026-12-08.3, INFO before it.
 #
 # WHAT WAITS FOR WHAT. Every claim waits for agent-mcp.2026-11-08.1 and prints
 # INFO until it serves.
@@ -81,7 +83,8 @@ if [ "$VD99CS_LIVE" = 1 ]; then
   vd99cs_call /tmp/vd_99cs_c1.json search '{"query":"software engineer"}' chatgpt
   vd99cs_call /tmp/vd_99cs_z1.json search_jobs '{"query":"registered nurse","location":"78701"}'
 
-  VD99CS_ID1="$VD99CS_ID1" VD99CS_EU="$VD99CS_EU" VD99CS_IDS="$VD99CS_IDS" node -e '
+  VD99CS_ZIP=0; build_ge agent-mcp "$VD99CS_MCP" "2026-12-08" "3" && VD99CS_ZIP=1
+  VD99CS_ZIP="$VD99CS_ZIP" VD99CS_MCP="$VD99CS_MCP" VD99CS_ID1="$VD99CS_ID1" VD99CS_EU="$VD99CS_EU" VD99CS_IDS="$VD99CS_IDS" node -e '
 const fs=require("fs");const ok=(c,m)=>console.log((c?"PASS":"FAIL")+"  "+m);const info=(m)=>console.log("INFO  "+m);
 const raw=(f)=>{try{return fs.readFileSync(f,"utf8")}catch{return ""}};
 const res=(f)=>{let j=null;try{j=JSON.parse(raw(f))}catch{}const r=(j&&j.result)||null;if(!r)return null;const text=String(((r.content||[])[0]||{}).text||"");let sc=r.structuredContent;if(!sc){try{sc=JSON.parse(text)}catch{sc={}}}return {r,sc,text}};
@@ -132,8 +135,9 @@ judge("C1","/tmp/vd_99cs_c1.json",(sc)=>{const rs=sc.results||[];
   const long=rs.filter((r)=>String(r.title||"").length>120);const rich=rs.filter((r)=>String(r.title||"").includes(" — "));
   ok(long.length===0&&rich.length>0,"C1 ChatGPT\x27s search: "+rs.length+" titles, longest "+Math.max(...rs.map((r)=>String(r.title||"").length))+" characters, "+rich.length+" carrying the employer, place or date (want at most 120, and more than the title)")});
 judge("Z1","/tmp/vd_99cs_z1.json",(sc)=>{
-  if(Array.isArray(sc.jobs)&&sc.jobs.length){info("Z1 location 78701 matched "+sc.jobs.length+" rows today, so there was no empty answer to hint on");return}
-  ok(sc.locationUnrecognised===true&&/ZIP/.test(String(sc.locationHint||"")),"Z1 location 78701 that found nothing: locationHint "+JSON.stringify(String(sc.locationHint||"").slice(0,90))+" (want the ZIP hint, not a bare zero)")});'
+  if(process.env.VD99CS_ZIP!=="1"){info("Z1 waits for agent-mcp.2026-12-08.3 (a ZIP searched as its state); serving "+process.env.VD99CS_MCP);return}
+  const st=(sc.locationRead||{})["78701"];
+  ok(typeof st==="string"&&st.length>0&&/78701/.test(String(sc.locationNote||"")),"Z1 location 78701: locationRead "+JSON.stringify(sc.locationRead||null)+", locationNote "+JSON.stringify(String(sc.locationNote||"").slice(0,80))+" (want the ZIP read as its state, and said)")});'
 else
   echo "INFO  S1-S8, L1-L2, G1-G2, C1 and Z1 wait for agent-mcp.2026-11-08.1"
 fi

@@ -429,7 +429,10 @@ describe("what the entries name is what the code holds", () => {
   });
 
   it("job-board declares the build section 52i asks its preflight for", () => {
-    expect(source("supabase/functions/job-board/index.ts")).toMatch(/const BUILD_VERSION = "2026-09-09\.103";/);
+    // .103 or any later build: a later board build carries what this entry names (the ship of 2026-12-12 serves .107).
+    const build = /const BUILD_VERSION = "2026-09-09\.(\d+)";/.exec(source("supabase/functions/job-board/index.ts"));
+    expect(build, "job-board declares a 2026-09-09.N build").not.toBeNull();
+    expect(Number(build![1])).toBeGreaterThanOrEqual(103);
     expect(sectionText()).toMatch(/build_ge job-board "\$VD52I_BUILD" 2026-09-09 103/);
   });
 

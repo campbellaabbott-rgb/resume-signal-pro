@@ -40,7 +40,7 @@ const ROOT = resolve(__dirname, "../..");
 const COPY = "supabase/functions/agent-mcp/board-collisions.ts";
 type Pin = { list: string; from: string | null };
 /** The list agent-mcp carries (sha256, first 16) and the first build stamped with it: null until the merge that ships the list writes one. */
-const PIN: Pin = { list: "999269d16a267ee7", from: null };
+const PIN: Pin = { list: "999269d16a267ee7", from: "agent-mcp.2026-12-12.1" };
 /** Declared while the list still held afg. */
 const BEFORE_THE_LIST_MOVED = ["agent-mcp.2026-11-18.1", "agent-mcp.2026-11-18.2", "agent-mcp.2026-11-19.1"];
 const STEP = "stamp agent-mcp above every build it has carried (agent-mcp.2026-11-19.2, or live + 1 if that is later) in the commit that merges this list, and write that build in PIN.from";

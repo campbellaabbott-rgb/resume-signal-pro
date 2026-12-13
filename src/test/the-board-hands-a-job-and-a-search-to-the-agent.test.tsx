@@ -94,6 +94,12 @@ import {
   searchPrompt, setupPath, toSearchJobsArgs, tool, isWithheldSource, withheldVendorLabels,
 } from "../lib/agent-handoff";
 
+/** The hand-off's own fields: every tracked event also carries the visit stamp (sid, seq, human; src/lib/track-transport.ts VISIT_STAMP_KEYS), judged in a-visit-is-one-sitting-and-every-event-says-which-and-where-it-came-from. */
+function ownMeta(m: unknown): Record<string, unknown> {
+  const { sid: _sid, seq: _seq, human: _human, ...rest } = (m ?? {}) as Record<string, unknown>;
+  return rest;
+}
+
 vi.setConfig({ testTimeout: 30_000 });
 
 const ROOT = resolve(__dirname, "../..");
@@ -403,7 +409,7 @@ describe("2. the hand-offs on /jobs, judged by the request body", () => {
     expect(ev.variant).toBe("agent_handoff_job");
     expect(ev.eventType).toBe("view");
     expect(String(ev.visitorId)).toMatch(/^[0-9a-f-]{36}$/);
-    expect(ev.metadata).toEqual({ host: MCP_HOSTS[0].name, id: "breezy:acme:1", sendable: true });
+    expect(ownMeta(ev.metadata)).toEqual({ host: MCP_HOSTS[0].name, id: "breezy:acme:1", sendable: true });
     await waitFor(() => expect(toastSpy).toHaveBeenCalledTimes(1), SLOW);
     const t = toastSpy.mock.calls[0][0] as { title: string; description: ReactElement<{ href: string; children: string }> };
     expect(t.title).toBe("Prompt copied — paste it to your agent. It names this posting and our MCP server.");
@@ -455,7 +461,7 @@ describe("2. the hand-offs on /jobs, judged by the request body", () => {
     await waitFor(() => expect(tracked(fetchSpy).length).toBe(before + 1), SLOW);
     const ev = tracked(fetchSpy).at(-1)!;
     expect(ev.variant).toBe("agent_deeplink_job");
-    expect(ev.metadata).toEqual({ host, id: "workday:beta:2" });
+    expect(ownMeta(ev.metadata)).toEqual({ host, id: "workday:beta:2" });
   });
 
   it("the card's copy of the control copies for the remembered host and asks nothing", async () => {
@@ -471,7 +477,7 @@ describe("2. the hand-offs on /jobs, judged by the request body", () => {
     await waitFor(() => expect(clipboard().length).toBe(1), SLOW);
     expect(clipboard()[0]).toContain('job id "workday:beta:2"');
     await waitFor(() => expect(tracked(fetchSpy).length).toBe(before + 1), SLOW);
-    expect(tracked(fetchSpy).at(-1)!.metadata).toEqual({ host: MCP_HOSTS[1].name, id: "workday:beta:2", sendable: false });
+    expect(ownMeta(tracked(fetchSpy).at(-1)!.metadata)).toEqual({ host: MCP_HOSTS[1].name, id: "workday:beta:2", sendable: false });
     // A card click did not also open the panel (stopPropagation).
     panelClosed();
   });
@@ -507,7 +513,7 @@ describe("2. the hand-offs on /jobs, judged by the request body", () => {
     const ev = tracked(fetchSpy).at(-1)!;
     expect(ev.testName).toBe("job_board");
     expect(ev.variant).toBe("agent_handoff_search");
-    expect(ev.metadata).toEqual({ keys: Object.keys(args), host: MCP_HOSTS[0].name });
+    expect(ownMeta(ev.metadata)).toEqual({ keys: Object.keys(args), host: MCP_HOSTS[0].name });
     // The toast names the browser-side filter as not included, in the
     // guarded moat wording the saved-search toast already uses.
     await waitFor(() => expect(toastSpy).toHaveBeenCalledTimes(1), SLOW);

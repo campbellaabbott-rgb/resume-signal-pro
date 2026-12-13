@@ -2222,7 +2222,8 @@ describe("the same-employer interleave cannot lose a posting", () => {
     // being protected. It became `let` when the clustering top-up shipped, and
     // an indexOf on the literal returned -1, so this guard silently stopped
     // asserting the ordering it exists for.
-    const cut = fn.search(/\b(const|let) grouped = groupSimilar/);
+    // The cut is collapseClusters since the cluster fold moved (it was groupSimilar); either name is the cut.
+    const cut = fn.search(/\b(const|let) grouped = (groupSimilar|collapseClusters)\(/);
     const mix = fn.indexOf("grouped.jobs = interleaveByCompany(grouped.jobs)");
     expect(cut).toBeGreaterThan(-1);
     expect(mix).toBeGreaterThan(cut);
