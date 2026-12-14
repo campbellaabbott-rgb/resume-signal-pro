@@ -5251,10 +5251,7 @@ async function callTool(
     case "employer_hiring_record": return toolOk(await runEmployerHiringRecord(client, args));
     case "employer_growth": return toolOk(await runEmployerGrowth(client, args));
     case "apply_myself": return toolOk(await runApplyMyself(client, args, ctx));
-    case "make_job_board_widget": {
-      const r = readWidgetArgs(args);
-      return r.ok ? toolOk(widgetAnswer(r.boards)) : toolErr(r.message, r.fix);
-    }
+    case "make_job_board_widget": return toolOk(await runMakeJobBoardWidget(args));
     case "create_job_alert": {
       // A key's caller bucket is its key id, hashed the same way as a keyless caller's.
       const o = await runCreateJobAlert(`key:${apiKeyId}`, args);
@@ -5441,6 +5438,15 @@ function keylessTwin(toolName: string, args: Record<string, unknown>): string {
  * platform's bucket (every Claude user shares host:claude), sent as agentShared
  * so the service counts only its channel-wide limit for it.
  */
+/** make_job_board_widget: the widget's code for a site owner (widget-tool.ts). Pure: no read, no write, no count. */
+async function runMakeJobBoardWidget(args: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const r = readWidgetArgs(args);
+  if (r.ok === false) throw new ToolArgumentError(r.message, r.fix);
+  // The declared shape, said here where the dispatch hands the tool (outputSchema's required keys).
+  const { code, boards, howToInstall, ...rest } = widgetAnswer(r.boards);
+  return { code, boards, howToInstall, ...rest };
+}
+
 async function runCreateJobAlert(bucketSeed: string, args: Record<string, unknown>): Promise<JobAlertOutcome> {
   const r = readJobAlertArgs(args);
   if (!r.ok) throw new ToolArgumentError(r.message, r.fix);
@@ -5570,9 +5576,15 @@ async function answerUnkeyed(
   if (toolName === "make_job_board_widget") {
     // PURE (widget-tool.ts): nothing read, nothing stored, so never counted
     // against the keyless allowance; tallied like board_stats.
-    const r = readWidgetArgs(args);
-    countCall(client, partition, "keyless", toolName, r.ok ? "free" : "error");
-    return { rpc: rpcResult(rpcId, r.ok ? toolOk(widgetAnswer(r.boards)) : toolErr(r.message, r.fix)), headers: {} };
+    try {
+      const out = await runMakeJobBoardWidget(args);
+      countCall(client, partition, "keyless", toolName, "free");
+      return { rpc: rpcResult(rpcId, toolOk(out)), headers: {} };
+    } catch (e) {
+      if (!(e instanceof ToolArgumentError)) throw e;
+      countCall(client, partition, "keyless", toolName, "error");
+      return { rpc: rpcResult(rpcId, toolErr(e.message, e.fix)), headers: {} };
+    }
   }
 
   if (toolName === "key_status") {
