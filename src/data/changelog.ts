@@ -23,6 +23,7 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  { id: "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty", date: "2026-12-14", tags: ["new"] },
   { id: "theTrackerListsEveryApplicationAndDatesAMoveTheDayItMoved", date: "2026-11-22", tags: ["fixed"] },
   { id: "theBoardSaysWhenToNarrowASearchAndWhenYourResumeIsWhyItCannotOrderByFit", date: "2026-11-22", tags: ["fixed", "improved"] },
   { id: "theFreeReportCountsEveryRedFlagAndMoreJobTitlesGetTheRightAdvice", date: "2026-11-22", tags: ["fixed", "improved"] },

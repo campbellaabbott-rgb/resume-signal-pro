@@ -1699,6 +1699,10 @@
     "pagesInAnotherLanguageHaveAHeaderAndFooterInThatLanguageAndFieldPagesNameTheirRoles": {
       "title": "Pagina’s in een andere taal hebben een kop- en voettekst in die taal, en vakgebiedpagina’s noemen hun functies",
       "description": "Op een pagina die in een andere taal is geschreven, zoals de Franse gids over het cv in Frankrijk, staan de kop- en voettekst nu in de taal van die pagina, welke taal je browser ook vraagt. Vakgebiedpagina’s, zoals die voor banen in de zorg, noemen nu de functies die ze omvatten en linken ernaar, en pagina’s over sectoren, bedrijven en data linken naar de vakgebiedpagina’s."
+    },
+    "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty": {
+      "title": "Zet onze vacaturebank op je eigen site: één bank, of één per specialisme",
+      "description": "Heb je een website, dan geeft de nieuwe pagina Vacaturebank voor je site (in het menu Meer) je twee regels code die actuele vacatures rechtstreeks van de eigen vacaturepagina’s van werkgevers op je site tonen. Kies een kant-en-klare bank, alle vakgebieden of één specialisme zoals zorg of techniek, druk op Code kopiëren en plak hem in je pagina. Je kunt ook je eigen bank maken met een functie, een plaats, alleen op afstand, hoeveel vacatures en een licht of donker uiterlijk, en meerdere specialismen op één pagina zetten. Het is gratis, je hebt geen account nodig en elke bank past zijn hoogte zelf aan."
     }
   }
 }
