@@ -184,7 +184,7 @@ export default function JobWidgetPage() {
         <section aria-labelledby={`${id}-ready`} className="mb-12" data-ready-boards="">
           <h2 id={`${id}-ready`} className="text-xl font-semibold">{t("jobWidget.page.readyTitle", "Ready-made boards: copy, paste, done")}</h2>
           <p className="mb-4 mt-1 max-w-2xl text-sm text-muted-foreground">{t("jobWidget.page.readyLead", "Find the board you want, press its Copy button, and paste the code into your site where the board should appear. Nothing else to set up.")}</p>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
             <ReadyBoard featured name={readyName(null)} code={widgetSnippet(DEFAULT_WIDGET, linkText(DEFAULT_WIDGET))} onPreview={() => previewBoard(null)} />
             {WIDGET_FIELDS.map((f) => {
               const c = { ...DEFAULT_WIDGET, field: f };
@@ -195,7 +195,7 @@ export default function JobWidgetPage() {
 
         <h2 className="mb-1 text-xl font-semibold">{t("jobWidget.page.customTitle", "Or make your own")}</h2>
         <p className="mb-6 max-w-2xl text-sm text-muted-foreground">{t("jobWidget.page.customLead", "Limit a board to a role or a place, show remote jobs only, change its size or colors, or put a board for each of several specialties on one page.")}</p>
-        <div className="grid gap-8 lg:grid-cols-2">
+        <div className="grid gap-8 lg:grid-cols-2 [&>*]:min-w-0">
           <section aria-labelledby={`${id}-choose`} className="space-y-5">
             <h2 id={`${id}-choose`} className="text-lg font-semibold">{t("jobWidget.page.step1", "1. Choose your board")}</h2>
 

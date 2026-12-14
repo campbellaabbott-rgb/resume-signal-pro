@@ -235,3 +235,18 @@ describe("the site around it", () => {
     expect(readFileSync("src/components/FloatingHelpButton.tsx", "utf8")).toContain('if (pathname.startsWith("/embed/")) return null;');
   });
 });
+
+describe("the builder fits a phone", () => {
+  // 2026-12-14: at 375 px the page measured 1,082 px wide. A one-column grid
+  // track sizes to its widest child's min-content, and the code block's
+  // longest line set it. Every grid on the page lets its children shrink, so
+  // the code scrolls inside its own box instead of widening the page.
+  it("lets every grid's children shrink below their longest line", () => {
+    const page = readFileSync("src/pages/JobWidgetPage.tsx", "utf8");
+    const grids = [...page.matchAll(/className="(grid [^"]*)"/g)].map((m) => m[1]).filter((c) => /cols-/.test(c) && !/grid-cols-1 /.test(c));
+    expect(grids.length).toBeGreaterThan(1);
+    const outer = grids.filter((c) => /lg:grid-cols/.test(c));
+    for (const c of outer) expect(c, c).toContain("[&>*]:min-w-0");
+    expect(page).toMatch(/<pre className="[^"]*overflow-auto[^"]*" data-widget-code/);
+  });
+});
