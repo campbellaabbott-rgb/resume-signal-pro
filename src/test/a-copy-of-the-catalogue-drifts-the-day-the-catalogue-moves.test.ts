@@ -43,6 +43,13 @@ const PAIRS: Array<[original: string, copy: string]> = [
   ["job-board/employer-aliases.ts", "layoff-filings/board-employer-aliases.ts"],
 ];
 
+// job-alerts mails in the saved-search digest's words (deploy 2026-12-14: same
+// bundling limit). Kept apart from PAIRS, which the layoff-filings pin hashes.
+const DIGEST_PAIRS: Array<[original: string, copy: string]> = [
+  ["send-search-digest/copy.ts", "job-alerts/digest-copy.ts"],
+  ["send-search-digest/posted.ts", "job-alerts/digest-posted.ts"],
+];
+
 describe("a copy of the catalogue drifts the day the catalogue moves", () => {
   for (const [original, copy] of PAIRS) {
     it(`${copy} is byte-identical to ${original}`, () => {
@@ -132,5 +139,18 @@ describe("a copy of the catalogue drifts the day the catalogue moves", () => {
     for (const [, copy] of PAIRS) {
       expect(lstatSync(resolve(FN, copy)).isSymbolicLink(), `${copy} must be a regular file`).toBe(false);
     }
+  });
+
+  for (const [original, copy] of DIGEST_PAIRS) {
+    it(`${copy} is byte-identical to ${original}`, () => {
+      expect(readFileSync(resolve(FN, original)).equals(readFileSync(resolve(FN, copy))), `run: cp supabase/functions/${original} supabase/functions/${copy}`).toBe(true);
+    });
+  }
+
+  it("job-alerts imports its digest copies, not ../send-search-digest (which the deploy cannot bundle)", () => {
+    const src = readFileSync(resolve(FN, "job-alerts/index.ts"), "utf8");
+    expect(src).toMatch(/from "\.\/digest-copy\.ts"/);
+    expect(src).toMatch(/from "\.\/digest-posted\.ts"/);
+    expect(src).not.toMatch(/from "\.\.\/send-search-digest\//);
   });
 });

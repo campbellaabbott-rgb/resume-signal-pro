@@ -39,8 +39,11 @@ import { sellerFooterHtml } from "../_shared/seller.ts";
 import { CUSTOMER_REPLY_TO } from "../_shared/customer-mail.ts";
 import { mailSafeText } from "../_shared/mail-text.ts";
 import { networkBucket } from "../_shared/network-bucket.ts";
-import { DIGEST_COPY, formatCount } from "../send-search-digest/copy.ts";
-import { postedDaysAgo } from "../send-search-digest/posted.ts";
+// Byte-identical copies of ../send-search-digest/copy.ts and posted.ts: the
+// platform uploads one function's folder (plus _shared), so an import from a
+// sibling function does not bundle. Never edit the copies; cp the originals.
+import { DIGEST_COPY, formatCount } from "./digest-copy.ts";
+import { postedDaysAgo } from "./digest-posted.ts";
 import { alertBoardUrl, alertKey, alertLabel, normaliseAlertParams, normaliseEmail, type AlertParams } from "./alert.ts";
 import { ACCOUNT_COPY, CONFIRM_COPY, alertLanguage } from "./copy.ts";
 
