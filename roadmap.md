@@ -2,8 +2,8 @@
 - [x] Retried unchanged 20261119110000 successfully, then applied the remaining 15 pre-publication updates individually in order (drizzle 0288–0303). All copies are byte-exact; live read-back confirms federal eligibility, original posting date, refund tier, private alert tables and daily alert claim window. Previously applied 0287 remains in place.
 - [x] Re-ran the ledger integration check against both requested commits: both are contained in HEAD, with zero function-code differences and zero violations.
 - [x] Deployed 19 of 20 requested functions and verified exact requested OPTIONS build headers. Stripe webhook returns 405 with its correct marker; the other 18 return 200.
-- [ ] Job-alerts deployment is blocked by imports of send-search-digest/copy.ts and posted.ts outside its deployable package. Its live OPTIONS returns 404. Awaiting owner approval for a packaging-only source fix or corrected source; no function source has been edited.
-- [ ] Publish the frontend after job-alerts deploys and verifies, then apply unchanged 20261207150000. Never-apply files remain untouched.
+- [x] Owner approved the packaging-only fix: job-alerts now imports byte-identical local copies (digest-copy.ts, digest-posted.ts) pinned by the copy-drift test; deployed, OPTIONS 200 with job-alerts.2026-12-12.4. No other function imports a sibling function's folder.
+- [x] Publish requested; live site serves 83a57d762, which contains both requested commits. Then applied unchanged 20261207150000 as drizzle 0304 (byte-exact). Never-apply files untouched.
 - [x] Existing regression checks passed: 84 tests across nine files. Latest preview build OK. Live schema read-back also confirms tracker protection, atomic request counting and preserved webhook completion.
 
 # Open tasks — 2026-12-05

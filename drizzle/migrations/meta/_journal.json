@@ -2129,6 +2129,13 @@
       "when": 1797258356816,
       "tag": "0303_job_alerts_come_on_any_day_new_roles_match",
       "breakpoints": true
+    },
+    {
+      "idx": 304,
+      "version": "7",
+      "when": 1797259809598,
+      "tag": "0304_20261207150000_trending_fields_compare_two_settled_weeks",
+      "breakpoints": true
     }
   ]
 }

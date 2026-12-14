@@ -8151,6 +8151,7 @@ export type Database = {
           category: string
           last7: number
           prior7: number
+          window_end: string
         }[]
       }
       get_trending_companies: {
