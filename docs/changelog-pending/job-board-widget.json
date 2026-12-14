@@ -1,0 +1,45 @@
+{
+  "date": "DATE_OF_DEPLOY",
+  "entries": [
+    {
+      "key": "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty",
+      "category": "new",
+      "en": {
+        "title": "Put our job board on your own site: one board, or one per specialty",
+        "description": "If you run a website, the new Job board for your site page (in the More menu) gives you two lines of code that show live jobs straight from employers' own career pages on your site. Pick a ready-made board, either every field or one specialty such as healthcare or engineering, press Copy and paste it into your page. You can also build your own with a role, a place, remote only, how many jobs to show and a light or dark look, and put several specialty boards on one page. It is free, needs no account, and each board sizes itself to fit."
+      },
+      "en-GB": {
+        "title": "Put our job board on your own site: one board, or one per specialism",
+        "description": "If you run a website, the new Job board for your site page (in the More menu) gives you two lines of code that show live jobs straight from employers' own careers pages on your site. Pick a ready-made board, either every field or one specialism such as healthcare or engineering, press Copy and paste it into your page. You can also build your own with a role, a place, remote only, how many jobs to show and a light or dark look, and put several specialism boards on one page. It is free, needs no account, and each board sizes itself to fit."
+      },
+      "de": {
+        "title": "Unsere Jobbörse auf Ihrer eigenen Website: eine Börse oder eine pro Fachgebiet",
+        "description": "Wenn Sie eine Website betreiben, gibt Ihnen die neue Seite „Jobbörse für Ihre Website“ (im Menü „Mehr“) zwei Zeilen Code, die aktuelle Stellen direkt von den Karriereseiten der Arbeitgeber auf Ihrer Website zeigen. Wählen Sie eine fertige Börse, alle Bereiche oder ein Fachgebiet wie Gesundheitswesen oder Technik, tippen Sie auf „Code kopieren“ und fügen Sie den Code in Ihre Seite ein. Sie können auch eine eigene erstellen, mit Beruf, Ort, nur Remote, Anzahl der Stellen und hellem oder dunklem Aussehen, und mehrere Fachgebiets-Börsen auf eine Seite stellen. Es ist kostenlos, braucht kein Konto, und jede Börse passt ihre Höhe selbst an."
+      },
+      "es": {
+        "title": "Pon nuestra bolsa de empleo en tu propio sitio: una bolsa o una por especialidad",
+        "description": "Si tienes un sitio web, la nueva página Bolsa de empleo para tu web (en el menú Más) te da dos líneas de código que muestran en tu sitio ofertas actuales tomadas directamente de las páginas de empleo de las propias empresas. Elige una bolsa ya hecha, con todos los sectores o con una especialidad como salud o ingeniería, pulsa Copiar código y pégala en tu página. También puedes crear la tuya con un puesto, un lugar, solo remoto, cuántas ofertas mostrar y un aspecto claro u oscuro, y poner varias bolsas por especialidad en una misma página. Es gratis, no necesita cuenta y cada bolsa ajusta su altura sola."
+      },
+      "fr": {
+        "title": "Mettez notre tableau d’offres sur votre propre site : un tableau, ou un par spécialité",
+        "description": "Si vous gérez un site web, la nouvelle page Offres d’emploi pour votre site (dans le menu Plus) vous donne deux lignes de code qui affichent sur votre site des offres en cours, prises directement sur les pages carrières des employeurs. Choisissez un tableau prêt à l’emploi, tous domaines ou une spécialité comme la santé ou l’ingénierie, appuyez sur Copier le code et collez-le dans votre page. Vous pouvez aussi créer le vôtre avec un poste, un lieu, télétravail uniquement, le nombre d’offres et un thème clair ou sombre, et placer plusieurs tableaux de spécialité sur une même page. C’est gratuit, sans compte, et chaque tableau ajuste sa hauteur tout seul."
+      },
+      "hi": {
+        "title": "हमारा जॉब बोर्ड अपनी वेबसाइट पर लगाएँ: एक बोर्ड, या हर विशेषज्ञता के लिए एक",
+        "description": "अगर आपकी कोई वेबसाइट है, तो नया ‘आपकी साइट के लिए जॉब बोर्ड’ पेज (और मेन्यू में) आपको कोड की दो पंक्तियाँ देता है, जो नियोक्ताओं के अपने करियर पेजों से सीधे ली गई मौजूदा नौकरियाँ आपकी साइट पर दिखाती हैं। एक तैयार बोर्ड चुनें, सभी क्षेत्र या कोई एक विशेषज्ञता जैसे हेल्थकेयर या इंजीनियरिंग, कोड कॉपी करें दबाएँ और अपने पेज में चिपका दें। आप भूमिका, जगह, सिर्फ़ रिमोट, कितनी नौकरियाँ दिखें और हल्का या गहरा रूप चुनकर अपना बोर्ड भी बना सकते हैं, और एक ही पेज पर कई विशेषज्ञता बोर्ड लगा सकते हैं। यह मुफ़्त है, खाते की ज़रूरत नहीं, और हर बोर्ड अपनी ऊँचाई ख़ुद ठीक कर लेता है।"
+      },
+      "nl": {
+        "title": "Zet onze vacaturebank op je eigen site: één bank, of één per specialisme",
+        "description": "Heb je een website, dan geeft de nieuwe pagina Vacaturebank voor je site (in het menu Meer) je twee regels code die actuele vacatures rechtstreeks van de eigen vacaturepagina’s van werkgevers op je site tonen. Kies een kant-en-klare bank, alle vakgebieden of één specialisme zoals zorg of techniek, druk op Code kopiëren en plak hem in je pagina. Je kunt ook je eigen bank maken met een functie, een plaats, alleen op afstand, hoeveel vacatures en een licht of donker uiterlijk, en meerdere specialismen op één pagina zetten. Het is gratis, je hebt geen account nodig en elke bank past zijn hoogte zelf aan."
+      },
+      "pt": {
+        "title": "Coloque nosso painel de vagas no seu próprio site: um painel, ou um por especialidade",
+        "description": "Se você tem um site, a nova página Quadro de vagas para o seu site (no menu Mais) dá duas linhas de código que mostram no seu site vagas atuais tiradas diretamente das páginas de carreira das próprias empresas. Escolha um painel pronto, com todas as áreas ou uma especialidade como saúde ou engenharia, toque em Copiar código e cole na sua página. Você também pode montar o seu com um cargo, um local, só remoto, quantas vagas mostrar e um visual claro ou escuro, e colocar vários painéis de especialidade numa mesma página. É grátis, não precisa de conta e cada painel ajusta a própria altura."
+      },
+      "tl": {
+        "title": "Ilagay ang aming job board sa sarili mong site: isang board, o isa bawat espesyalidad",
+        "description": "Kung may website ka, ang bagong pahinang Job board para sa site mo (nasa menu na Higit pa) ay nagbibigay ng dalawang linya ng code na nagpapakita sa site mo ng mga kasalukuyang trabaho na direktang galing sa sariling career page ng mga employer. Pumili ng handang board, lahat ng larangan o isang espesyalidad tulad ng healthcare o engineering, pindutin ang Kopyahin ang code at i-paste sa iyong pahina. Puwede ka ring gumawa ng sarili mo gamit ang trabaho, lugar, remote lang, ilang trabaho ang ipapakita at maliwanag o madilim na itsura, at maglagay ng ilang board ng espesyalidad sa isang pahina. Libre ito, walang account na kailangan, at kusang inaayos ng bawat board ang taas nito."
+      }
+    }
+  ]
+}

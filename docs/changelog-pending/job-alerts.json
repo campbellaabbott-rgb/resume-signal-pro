@@ -1,0 +1,45 @@
+{
+  "date": "DATE_OF_DEPLOY",
+  "entries": [
+    {
+      "key": "freeJobAlertsByEmailForTheRolesYouWant",
+      "category": "new",
+      "en": {
+        "title": "Free job alerts by email for the roles you want",
+        "description": "Tell us a role and, if you like, a place or remote only, and we email you on any day companies post new matching jobs on their own job boards, never an email with nothing in it. It is free, needs no account, starts with one confirmation email and stops with one click. Job alerts is in the More menu, a job page offers an alert for roles like it, and you can ask for one from Claude or ChatGPT through our connector."
+      },
+      "en-GB": {
+        "title": "Free job alerts by email for the roles you want",
+        "description": "Tell us a role and, if you like, a place or remote only, and we email you on any day companies post new matching jobs on their own job boards, never an email with nothing in it. It is free, needs no account, starts with one confirmation email and stops with one click. Job alerts is in the More menu, a job page offers an alert for roles like it, and you can ask for one from Claude or ChatGPT through our connector."
+      },
+      "de": {
+        "title": "Kostenlose Job-Alarme per E-Mail für die Stellen, die Sie suchen",
+        "description": "Nennen Sie uns einen Beruf und, wenn Sie möchten, einen Ort oder nur Remote, und wir schreiben Ihnen an jedem Tag, an dem Unternehmen neue passende Stellen auf ihren eigenen Jobbörsen veröffentlichen, nie eine leere E-Mail. Es ist kostenlos, braucht kein Konto, beginnt mit einer Bestätigungs-E-Mail und endet mit einem Klick. Job-Alarme finden Sie im Menü „Mehr“, eine Stellenseite bietet einen Job-Alarm für ähnliche Stellen an, und Sie können sie über unseren Connector auch in Claude oder ChatGPT anfordern."
+      },
+      "es": {
+        "title": "Alertas de empleo gratis por correo para los puestos que buscas",
+        "description": "Dinos un puesto y, si quieres, un lugar o solo remoto, y te escribimos cualquier día en que las empresas publiquen nuevas ofertas que coincidan en sus propias bolsas de empleo, nunca un correo vacío. Es gratis, no necesita cuenta, empieza con un correo de confirmación y se cancela con un clic. Alertas de empleo está en el menú Más, la página de una oferta te propone una alerta para puestos parecidos y puedes pedir una desde Claude o ChatGPT con nuestro conector."
+      },
+      "fr": {
+        "title": "Alertes emploi gratuites par e-mail pour les postes que vous cherchez",
+        "description": "Indiquez un poste et, si vous le souhaitez, un lieu ou le télétravail uniquement, et nous vous écrivons chaque jour où des entreprises publient de nouvelles offres correspondantes sur leurs propres pages carrières, jamais un e-mail vide. C’est gratuit, sans compte, cela commence par un e-mail de confirmation et s’arrête en un clic. Les alertes emploi sont dans le menu Plus, une page d’offre propose une alerte pour des postes similaires, et vous pouvez en demander une depuis Claude ou ChatGPT avec notre connecteur."
+      },
+      "hi": {
+        "title": "आपकी चाही भूमिकाओं के लिए ईमेल से मुफ़्त जॉब अलर्ट",
+        "description": "हमें कोई भूमिका बताएँ और चाहें तो जगह या सिर्फ़ रिमोट, और जिस दिन कंपनियाँ अपने जॉब बोर्ड पर मेल खाती नई नौकरियाँ डालेंगी, उस दिन हम आपको ईमेल करेंगे, कभी खाली ईमेल नहीं। यह मुफ़्त है, खाते की ज़रूरत नहीं, एक पुष्टि ईमेल से शुरू होता है और एक क्लिक में बंद होता है। जॉब अलर्ट और मेन्यू में है, नौकरी का पेज मिलती-जुलती भूमिकाओं के लिए अलर्ट देता है, और आप हमारे कनेक्टर से Claude या ChatGPT में भी अलर्ट माँग सकते हैं।"
+      },
+      "nl": {
+        "title": "Gratis vacature-alerts per e-mail voor de functies die je zoekt",
+        "description": "Geef een functie op en, als je wilt, een plaats of alleen op afstand, en we mailen je op elke dag dat bedrijven nieuwe passende vacatures op hun eigen vacaturepagina’s zetten, nooit een lege e-mail. Het is gratis, je hebt geen account nodig, het begint met één bevestigingsmail en stopt met één klik. Vacature-alerts staat in het menu Meer, een vacaturepagina biedt een alert voor vergelijkbare functies, en je kunt er een aanvragen vanuit Claude of ChatGPT via onze connector."
+      },
+      "pt": {
+        "title": "Alertas de vagas grátis por e-mail para os cargos que você procura",
+        "description": "Diga um cargo e, se quiser, um local ou só remoto, e enviamos um e-mail em qualquer dia em que empresas publicarem novas vagas compatíveis nas próprias páginas de carreira, nunca um e-mail vazio. É grátis, não precisa de conta, começa com um e-mail de confirmação e para com um clique. Alertas de vagas fica no menu Mais, a página de uma vaga oferece um alerta para cargos parecidos e você pode pedir um pelo Claude ou pelo ChatGPT com nosso conector."
+      },
+      "tl": {
+        "title": "Libreng job alert sa email para sa mga trabahong gusto mo",
+        "description": "Sabihin sa amin ang isang trabaho at, kung gusto mo, isang lugar o remote lang, at mag-e-email kami sa anumang araw na maglagay ang mga kumpanya ng bagong tugmang trabaho sa sarili nilang job board, hindi kailanman email na walang laman. Libre ito, walang account na kailangan, nagsisimula sa isang email ng kumpirmasyon at humihinto sa isang click. Nasa menu na Higit pa ang Job alerts, nag-aalok ang pahina ng trabaho ng alert para sa katulad na trabaho, at puwede kang humingi ng isa mula sa Claude o ChatGPT gamit ang aming connector."
+      }
+    }
+  ]
+}
