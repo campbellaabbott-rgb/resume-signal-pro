@@ -53,7 +53,8 @@
       "needRole": "Ilagay ang trabahong gusto mo.",
       "another": "Magdagdag ng isa pang trabaho",
       "seeNow": "Tingnan ang mga tugmang trabaho ngayon",
-      "how": "Paano ito gumagana: isang email para kumpirmahin. Pagkatapos, may email lang sa mga araw na may bagong tugma, hindi kailanman walang laman."
+      "how": "Paano ito gumagana: isang email para kumpirmahin. Pagkatapos, may email lang sa mga araw na may bagong tugma, hindi kailanman walang laman.",
+      "anyField": "Kahit anong larangan"
     },
     "posting": {
       "goneLink": "Kumuha ng libreng email alert para sa mga trabahong tulad nito"

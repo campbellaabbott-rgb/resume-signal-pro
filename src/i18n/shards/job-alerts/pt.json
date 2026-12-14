@@ -53,7 +53,8 @@
       "needRole": "Digite a função que você procura.",
       "another": "Adicionar outra função",
       "seeNow": "Ver vagas agora",
-      "how": "Como funciona: um e-mail para confirmar. Depois, um e-mail só nos dias com novas vagas, nunca um vazio."
+      "how": "Como funciona: um e-mail para confirmar. Depois, um e-mail só nos dias com novas vagas, nunca um vazio.",
+      "anyField": "Qualquer área"
     },
     "posting": {
       "goneLink": "Receba alertas grátis por e-mail de vagas como esta"

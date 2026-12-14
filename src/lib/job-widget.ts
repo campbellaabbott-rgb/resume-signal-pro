@@ -147,6 +147,21 @@ export function widgetBoardHref(c: WidgetConfig, host: string): string {
   return tagged(`/jobs${qs ? `?${qs}` : ""}`, host);
 }
 
+/**
+ * The widget's "get these jobs by email" line: the job alerts page with the
+ * board's own search already filled in (JobAlertsPage reads the same names),
+ * so a reader on the host site leaves only an address.
+ */
+export function widgetAlertsHref(c: WidgetConfig, host: string): string {
+  const sp = new URLSearchParams();
+  if (c.q.trim()) sp.set("q", cleanText(c.q));
+  if (c.location.trim()) sp.set("location", cleanText(c.location));
+  if (c.field) sp.set("field", c.field);
+  if (c.remote) sp.set("remote", "1");
+  const qs = sp.toString();
+  return tagged(`/job-alerts${qs ? `?${qs}` : ""}`, host);
+}
+
 /** A row's link: the posting's own page here, else the board opened on it. */
 export function widgetPostingHref(id: string, host: string): string {
   return tagged(homePostingPath(id) ?? `/jobs?job=${encodeURIComponent(id)}`, host);

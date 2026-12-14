@@ -15,7 +15,8 @@
       "posted": "Publicado el {{date}}",
       "seeAllCount": "Ver los {{formattedCount}} empleos",
       "seeAll": "Ver más empleos",
-      "poweredBy": "Bolsa de empleo de Resume Booster"
+      "poweredBy": "Bolsa de empleo de Resume Booster",
+      "alerts": "Recibe estos empleos por correo"
     },
     "page": {
       "linkField": "Empleos de {{field}} en Resume Booster",

@@ -53,7 +53,8 @@
       "needRole": "Escribe el puesto que buscas.",
       "another": "Añadir otro puesto",
       "seeNow": "Ver ofertas ahora",
-      "how": "Cómo funciona: enviamos un correo para confirmar. Después, solo llega un correo los días con nuevas ofertas, nunca uno vacío."
+      "how": "Cómo funciona: enviamos un correo para confirmar. Después, solo llega un correo los días con nuevas ofertas, nunca uno vacío.",
+      "anyField": "Cualquier área"
     },
     "posting": {
       "goneLink": "Recibe alertas gratis por correo de puestos como este"

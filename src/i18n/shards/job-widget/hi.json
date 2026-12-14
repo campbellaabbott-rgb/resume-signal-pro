@@ -15,7 +15,8 @@
       "posted": "{{date}} को पोस्ट की गई",
       "seeAllCount": "सभी {{formattedCount}} नौकरियाँ देखें",
       "seeAll": "और नौकरियाँ देखें",
-      "poweredBy": "Resume Booster का जॉब बोर्ड"
+      "poweredBy": "Resume Booster का जॉब बोर्ड",
+      "alerts": "ये नौकरियाँ ईमेल पर पाएँ"
     },
     "page": {
       "linkField": "Resume Booster पर {{field}} नौकरियाँ",
