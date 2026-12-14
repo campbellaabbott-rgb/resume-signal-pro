@@ -17,6 +17,23 @@
 
 /** The page a person can set the same alert up on themselves. */
 export const JOB_ALERTS_PAGE_URL = "https://resumebooster.work/job-alerts";
+/**
+ * The same page with the person's search already filled in (src/pages/JobAlertsPage.tsx
+ * reads q, location and remote=1), so a person who would rather not hand an
+ * address to the chat, or whose confirmation did not arrive, types only the
+ * address. Owner, 2026-12-14: "get job alerts super easy".
+ */
+export function jobAlertPageLink(a: { q?: string; location?: string; remote?: boolean }): string {
+  const sp = new URLSearchParams();
+  const q = (a.q ?? "").trim().replace(/\s+/g, " ").slice(0, JOB_ALERT_QUERY_MAX);
+  const where = (a.location ?? "").trim().replace(/\s+/g, " ").slice(0, JOB_ALERT_LOCATION_MAX);
+  if (q) sp.set("q", q);
+  if (where) sp.set("location", where);
+  if (a.remote) sp.set("remote", "1");
+  const qs = sp.toString();
+  return qs ? `${JOB_ALERTS_PAGE_URL}?${qs}` : JOB_ALERTS_PAGE_URL;
+}
+
 /** The longest role the alert takes, as on the site. */
 export const JOB_ALERT_QUERY_MAX = 60;
 /** The longest place the alert takes. */
@@ -58,7 +75,10 @@ export function readJobAlertArgs(args: Record<string, unknown>): JobAlertReading
   const q = typeof args.query === "string" ? args.query.trim().replace(/\s+/g, " ") : "";
   const location = typeof args.location === "string" ? args.location.trim().replace(/\s+/g, " ") : "";
   if (!email) {
-    return { ok: false, message: "create_job_alert needs the email address the person asked for alerts at.", fix: "Ask the person which address to send their job alert to, then call again with {email, query}." };
+    const own = q && q.length <= JOB_ALERT_QUERY_MAX && location.length <= JOB_ALERT_LOCATION_MAX
+      ? ` Or give them this link, already filled in, where they only type their address: ${jobAlertPageLink({ q, location, remote: isTrue(args.remote) })}`
+      : "";
+    return { ok: false, message: "create_job_alert needs the email address the person asked for alerts at.", fix: `Ask the person which address to send their job alert to, then call again with {email, query}.${own}` };
   }
   if (!isEmailShape(email)) {
     return { ok: false, message: "That does not look like an email address, so no alert was set up.", fix: "Check the address with the person (for example name@example.com) and call again." };
@@ -130,6 +150,7 @@ export type JobAlertOutcome =
  */
 export function jobAlertOutcome(status: number, a: JobAlertArgs, retryAfter?: string | null): JobAlertOutcome {
   const label = jobAlertLabel(a);
+  const own = jobAlertPageLink(a);
   if (status === 200) {
     return {
       ok: true,
@@ -141,8 +162,8 @@ export function jobAlertOutcome(status: number, a: JobAlertArgs, retryAfter?: st
         tellThePerson:
           `Check your inbox (and your spam folder) for an email from Resume Booster with a confirmation link for ${label}. ` +
           "Nothing is sent until you click it; after that you get an email on any day new matching roles are added, none on days with none, and every email has a one-click stop link.",
-        note: "If the person does not see the confirmation email within a few minutes, they can set the alert up themselves at " + JOB_ALERTS_PAGE_URL + ".",
-        manage: JOB_ALERTS_PAGE_URL,
+        note: "If the person does not see the confirmation email within a few minutes, they can set the same alert up themselves at " + own + " (already filled in).",
+        manage: own,
       },
     };
   }
@@ -154,7 +175,7 @@ export function jobAlertOutcome(status: number, a: JobAlertArgs, retryAfter?: st
       ok: false,
       reason: "limited",
       message: "Too many job alerts have been requested through this connector just now, so this one was not set up.",
-      fix: `Try again later, or the person can set it up themselves at ${JOB_ALERTS_PAGE_URL}.`,
+      fix: `Try again later, or the person can set it up themselves at ${own} (already filled in).`,
       ...(retryAfter && /^\d+$/.test(retryAfter) ? { retryAfter } : {}),
     };
   }
@@ -162,6 +183,6 @@ export function jobAlertOutcome(status: number, a: JobAlertArgs, retryAfter?: st
     ok: false,
     reason: "unreachable",
     message: "The job alert service could not be reached just now, so no alert was set up.",
-    fix: `Try again in a few minutes, or the person can set it up themselves at ${JOB_ALERTS_PAGE_URL}.`,
+    fix: `Try again in a few minutes, or the person can set it up themselves at ${own} (already filled in).`,
   };
 }
