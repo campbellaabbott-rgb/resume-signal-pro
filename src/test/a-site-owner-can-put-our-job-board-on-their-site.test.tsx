@@ -16,7 +16,7 @@
  *   - public/embed.js reads the same attributes, sends the same height message,
  *     and sizes a frame only for a message from its own origin and frame;
  *   - the framed board draws the rows and posts its height;
- *   - the routes exist, are disallowed in robots.txt, and the header and footer link the builder.
+ *   - the routes exist, are disallowed in robots.txt, and the header links the builder (the footer types no path but /explore: sitemap-prerender-parity B04).
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -228,7 +228,7 @@ describe("the site around it", () => {
     const robots = readFileSync("public/robots.txt", "utf8");
     expect(robots.match(/^Disallow: \/embed\/$/gm)?.length).toBe(robots.match(/^Disallow: \/job-alerts$/gm)?.length);
     expect(robots.match(/^Disallow: \/job-board-widget$/gm)?.length).toBe(robots.match(/^Disallow: \/job-alerts$/gm)?.length);
-    expect(readFileSync("src/components/Footer.tsx", "utf8")).toContain('<Link to="/job-board-widget" className={linkClass}>{t("jobWidget.nav", "Job board for your site")}</Link>');
+    expect(readFileSync("src/components/Footer.tsx", "utf8")).not.toContain("/job-board-widget");
     expect(readFileSync("src/components/Header.tsx", "utf8")).toContain('{ to: "/job-board-widget", label: t("jobWidget.nav", "Job board for your site"), icon: LayoutList }');
     // Nothing of ours inside someone else's page but the board.
     expect(readFileSync("src/main.tsx", "utf8")).toContain('if (!window.location.pathname.startsWith("/embed/"))');
