@@ -8,6 +8,19 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.108
+
+The connector sweep, 2026-12-14 (owner: "make sure every search on mcp works").
+Measured live: "nurse" in "Bay Area" found 135, in "San Francisco Bay Area" (how
+people and LinkedIn write it) found zero, because a location with no alias is
+matched as the literal string. `_shared/location-terms.ts` now lists "san
+francisco bay area" and "sf bay area" as the Bay Area's three cities, and a
+place in a region's wrapper words ("Greater Seattle Area", "Atlanta Metro",
+"Greater London") is searched as the place inside them (`regionCore`, through an
+alias when the core is one). The core is a substring of what was typed, so every
+posting the typed string matched still matches. public-api and agent-mcp carry
+the same file and move with it. No migration; deploy after .107.
+
 ## 2026-09-09.107
 
 Load-time round, 2026-12-08. Every list call read `job_board_meta` k='refresh_head'
