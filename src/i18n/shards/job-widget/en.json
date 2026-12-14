@@ -15,7 +15,8 @@
       "posted": "Posted {{date}}",
       "seeAllCount": "See all {{formattedCount}} jobs",
       "seeAll": "See more jobs",
-      "poweredBy": "Job board by Resume Booster"
+      "poweredBy": "Job board by Resume Booster",
+      "alerts": "Get these jobs by email"
     },
     "page": {
       "linkField": "{{field}} jobs on Resume Booster",

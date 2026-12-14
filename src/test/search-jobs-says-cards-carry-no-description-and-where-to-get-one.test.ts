@@ -7,7 +7,7 @@
  * title. The description now says where the text is, with get_jobs' own cap;
  * the two description cuts are named once (get_job's call site still spells its number, held equal); and feedFreshness, on every
  * search answer since round 1, is declared. Every listing stays under its
- * budget: 25,000 bytes, and 26,500 for the keyed listing since
+ * budget: 25,000 bytes, and 27,500 (26,500 before make_job_board_widget) for the keyed listing since
  * create_job_alert (agent-mcp.2026-12-12.1) was added to a listing with 2
  * bytes left (the-connector-lists-only-what-its-caller-can-call).
  */
@@ -56,7 +56,7 @@ describe("search_jobs says where a description is", () => {
     const { tools, bytes } = await list(headers);
     const search = tools.find((t) => t.name === "search_jobs")!;
     expect(search.description.endsWith(SENTENCE)).toBe(true);
-    expect(bytes).toBeLessThanOrEqual(w === "keyed" ? 26_500 : 25_000);
+    expect(bytes).toBeLessThanOrEqual(w === "keyed" ? 27_500 : 25_000);
   });
   it("the mirror's search_jobs body ends with the same sentence, built from its own constant", () => {
     const body = MCP_TOOLS.find((t) => t.name === "search_jobs")!.body;

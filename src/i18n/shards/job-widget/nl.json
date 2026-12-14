@@ -15,7 +15,8 @@
       "posted": "Geplaatst op {{date}}",
       "seeAllCount": "Alle {{formattedCount}} vacatures bekijken",
       "seeAll": "Meer vacatures bekijken",
-      "poweredBy": "Vacaturebank van Resume Booster"
+      "poweredBy": "Vacaturebank van Resume Booster",
+      "alerts": "Ontvang deze vacatures per e-mail"
     },
     "page": {
       "linkField": "Vacatures {{field}} op Resume Booster",

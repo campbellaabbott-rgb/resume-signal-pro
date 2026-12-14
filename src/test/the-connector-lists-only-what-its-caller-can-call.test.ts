@@ -99,14 +99,16 @@ const toolsFor = async (o: Opts = {}) => {
   const { body, text } = await rpc("tools/list", {}, o);
   return { tools: body.result.tools as Array<Record<string, unknown>>, bytes: Buffer.byteLength(text) };
 };
-const KEYLESS = ["board_stats", "search_jobs", "search", "fetch", "get_job", "get_jobs", "check_jobs_open", "employer_hiring_record", "employer_growth", "apply_myself", "create_job_alert"];
+const KEYLESS = ["board_stats", "search_jobs", "search", "fetch", "get_job", "get_jobs", "check_jobs_open", "employer_hiring_record", "employer_growth", "apply_myself", "create_job_alert", "make_job_board_widget"];
 /**
  * The keyed listing's budget. 25,000 bytes until 2026-12-12, when it had 2
  * bytes left; create_job_alert (agent-mcp.2026-12-12.1, about 1,100 bytes
- * listed, its schema already cut short) raised it to 26,500. The keyless
+ * listed, its schema already cut short) raised it to 26,500, and
+ * make_job_board_widget (agent-mcp.2026-12-14.1, about 650 bytes, enum-free)
+ * to 27,500. The keyless
  * listing keeps 25,000.
  */
-const KEYED_LISTING_BYTES = 26_500;
+const KEYED_LISTING_BYTES = 27_500;
 const RETIRED = ["request_application", "application_status", "check_apply_support"];
 
 describe("tools/list shows a caller only what it can call", () => {
@@ -191,6 +193,7 @@ describe("every listed keyless tool answers valid arguments with no key", () => 
       get_job: { id: "greenhouse:acme:1" }, get_jobs: { ids: ["greenhouse:acme:1"] }, check_jobs_open: { ids: ["greenhouse:acme:1"] },
       employer_hiring_record: { companyTokens: ["acme"] }, employer_growth: { companyTokens: ["acme"] }, apply_myself: { id: "greenhouse:acme:1" },
       create_job_alert: { email: "person@example.com", query: "nurse", location: "Austin, TX" },
+      make_job_board_widget: { fields: ["healthcare"] },
     };
     expect(Object.keys(valid).sort()).toEqual([...KEYLESS].sort());
     for (const [name, args] of Object.entries(valid)) {

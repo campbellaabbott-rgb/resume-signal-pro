@@ -24,7 +24,7 @@ import { MCP_HOSTS } from "../config/mcp-tools";
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 120_000 });
 
-const KEYLESS = ["board_stats", "search_jobs", "search", "fetch", "get_job", "get_jobs", "check_jobs_open", "employer_hiring_record", "employer_growth", "apply_myself", "create_job_alert"];
+const KEYLESS = ["board_stats", "search_jobs", "search", "fetch", "get_job", "get_jobs", "check_jobs_open", "employer_hiring_record", "employer_growth", "apply_myself", "create_job_alert", "make_job_board_widget"];
 const FULL_DOCUMENT = {
   issuer: AUTH_ISSUER,
   registration_endpoint: `${AUTH_ISSUER}/oauth/clients/register`,

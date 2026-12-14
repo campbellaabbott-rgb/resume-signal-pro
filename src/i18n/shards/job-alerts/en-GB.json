@@ -53,7 +53,8 @@
       "needRole": "Enter the role you want.",
       "another": "Add another role",
       "seeNow": "See matching jobs now",
-      "how": "How it works: we send one email to confirm. After that, an email arrives only on days with new matches, never one with nothing in it."
+      "how": "How it works: we send one email to confirm. After that, an email arrives only on days with new matches, never one with nothing in it.",
+      "anyField": "Any field"
     },
     "posting": {
       "goneLink": "Get free email alerts for roles like this"

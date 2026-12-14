@@ -18,7 +18,7 @@ vi.setConfig({ testTimeout: 30_000, hookTimeout: 120_000 });
 
 const CLAUDE_ADDR = "160.79.105.10";
 const LIVE = "rb_live_harness_key_0001";
-const KEYLESS = ["board_stats", "search_jobs", "search", "fetch", "get_job", "get_jobs", "check_jobs_open", "employer_hiring_record", "employer_growth", "apply_myself", "create_job_alert"];
+const KEYLESS = ["board_stats", "search_jobs", "search", "fetch", "get_job", "get_jobs", "check_jobs_open", "employer_hiring_record", "employer_growth", "apply_myself", "create_job_alert", "make_job_board_widget"];
 
 let m: KeylessMcp;
 beforeEach(async () => {

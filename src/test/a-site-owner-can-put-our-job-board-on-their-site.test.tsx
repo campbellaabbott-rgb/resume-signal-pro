@@ -180,6 +180,9 @@ describe("the framed board", () => {
     expect(a.getAttribute("target")).toBe("_blank");
     expect(a.getAttribute("href")).toContain("/jobs/posting/greenhouse/acme/123?utm_source=clinic.example.org");
     expect(screen.getByText(/See all 412 jobs/)).toBeTruthy();
+    const alerts = screen.getByText("Get these jobs by email").closest("a")!;
+    expect(alerts.getAttribute("target")).toBe("_blank");
+    expect(alerts.getAttribute("href")).toMatch(/^https:\/\/resumebooster\.work\/job-alerts\?field=healthcare&utm_source=clinic\.example\.org&utm_medium=widget/);
     await waitFor(() => expect(parent.postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: WIDGET_HEIGHT_MESSAGE, id: "rbj-1" }), "*"));
     spy.mockRestore();
     window.history.replaceState(null, "", "/");

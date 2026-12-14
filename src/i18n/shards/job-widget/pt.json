@@ -15,7 +15,8 @@
       "posted": "Publicada em {{date}}",
       "seeAllCount": "Ver todas as {{formattedCount}} vagas",
       "seeAll": "Ver mais vagas",
-      "poweredBy": "Quadro de vagas do Resume Booster"
+      "poweredBy": "Quadro de vagas do Resume Booster",
+      "alerts": "Receba estas vagas por e-mail"
     },
     "page": {
       "linkField": "Vagas de {{field}} no Resume Booster",

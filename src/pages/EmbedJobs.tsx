@@ -13,14 +13,14 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowUpRight, Briefcase, MapPin } from "lucide-react";
+import { ArrowUpRight, BellRing, Briefcase, MapPin } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
 import { invokeJobBoard } from "@/lib/invoke-job-board";
 import { BOARD_CATEGORY_LABELS } from "@/lib/board-category-labels";
 import { listingEmployer } from "@/lib/listing/employer";
 import type { ListingJob } from "@/lib/listing/types";
 import {
-  EMBED_PATH, WIDGET_HEIGHT_MESSAGE, WIDGET_ORIGIN, parseWidgetParams, widgetBoardHref, widgetListBody, widgetPostingHref,
+  EMBED_PATH, WIDGET_HEIGHT_MESSAGE, WIDGET_ORIGIN, parseWidgetParams, widgetAlertsHref, widgetBoardHref, widgetListBody, widgetPostingHref,
 } from "@/lib/job-widget";
 
 type Row = ListingJob;
@@ -150,6 +150,10 @@ export default function EmbedJobs() {
               ? t("jobWidget.embed.seeAllCount", "See all {{formattedCount}} jobs", { formattedCount: load.total.toLocaleString(i18n.language) })
               : t("jobWidget.embed.seeAll", "See more jobs")}
             {" →"}
+          </a>
+          <a href={widgetAlertsHref(cfg, cfg.host)} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-medium text-primary underline-offset-2 hover:underline" data-embed-alerts="">
+            <BellRing className="h-3 w-3" aria-hidden />
+            {t("jobWidget.embed.alerts", "Get these jobs by email")}
           </a>
           <a href={`${WIDGET_ORIGIN}/job-board-widget?utm_source=${encodeURIComponent(cfg.host || "widget")}&utm_medium=widget&utm_campaign=powered_by`} target="_blank" rel="noopener" className="text-muted-foreground hover:underline">
             {t("jobWidget.embed.poweredBy", "Job board by Resume Booster")}

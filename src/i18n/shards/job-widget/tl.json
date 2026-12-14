@@ -15,7 +15,8 @@
       "posted": "Na-post noong {{date}}",
       "seeAllCount": "Tingnan ang lahat ng {{formattedCount}} trabaho",
       "seeAll": "Tumingin ng iba pang trabaho",
-      "poweredBy": "Job board ng Resume Booster"
+      "poweredBy": "Job board ng Resume Booster",
+      "alerts": "Kunin ang mga trabahong ito sa email"
     },
     "page": {
       "linkField": "Mga trabaho sa {{field}} sa Resume Booster",

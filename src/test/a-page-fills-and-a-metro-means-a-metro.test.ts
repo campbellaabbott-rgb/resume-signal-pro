@@ -246,7 +246,9 @@ describe("a metro abbreviation searches the metro", () => {
   });
 
   it("leaves a non-alias location exactly as typed", () => {
+    // 2026-12-14: only a region's wrapper words ("Greater … Area") fall back to the place
+    // inside them (a-region-written-out-is-the-place-inside-it); anything else is as typed.
     const fn = /function locationTerms\([\s\S]*?\n}/.exec(SHARED)?.[0] ?? "";
-    expect(fn).toMatch(/if \(!hit\) return \{ terms: \[clean\], expandedFrom: null \};/);
+    expect(fn).toMatch(/if \(!core\) return \{ terms: \[clean\], expandedFrom: null \};/);
   });
 });

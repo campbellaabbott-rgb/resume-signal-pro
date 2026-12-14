@@ -10,8 +10,9 @@
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
-  JOB_ALERT_DESCRIPTION, isAgentBucket, isEmailShape, jobAlertLabel, jobAlertOutcome, jobAlertParams, jobAlertRequest, readJobAlertArgs,
+  JOB_ALERT_DESCRIPTION, isAgentBucket, isEmailShape, jobAlertLabel, jobAlertOutcome, jobAlertPageLink, jobAlertParams, jobAlertRequest, readJobAlertArgs,
 } from "../../supabase/functions/agent-mcp/job-alert-tool";
+import { readFileSync } from "node:fs";
 import { bootKeylessMcp, type KeylessMcp } from "./helpers/keyless-mcp";
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 120_000 });
@@ -50,6 +51,31 @@ describe("the arguments are judged before anything calls out", () => {
     expect(r.ok).toBe(false);
     expect(r.ok === false && r.message).toMatch(/email address/);
     expect(r.ok === false && r.fix).toBeTruthy();
+  });
+});
+
+describe("the person can always finish it themselves from a filled-in page (owner, 2026-12-14)", () => {
+  it("the link carries the search the site's page reads, and nothing else", () => {
+    expect(jobAlertPageLink({ q: " registered  nurse ", location: "Austin, TX", remote: true }))
+      .toBe("https://resumebooster.work/job-alerts?q=registered+nurse&location=Austin%2C+TX&remote=1");
+    expect(jobAlertPageLink({})).toBe("https://resumebooster.work/job-alerts");
+    const page = readFileSync("src/pages/JobAlertsPage.tsx", "utf8");
+    for (const k of ['text("q")', 'text("location")', 'sp.get("remote")']) expect(page).toContain(k);
+  });
+  it("with no address, the refusal offers that link for the role asked; with no role, it offers none", () => {
+    const r = readJobAlertArgs({ query: "welder", location: "Ohio" });
+    expect(r.ok === false && r.fix).toContain("https://resumebooster.work/job-alerts?q=welder&location=Ohio");
+    const none = readJobAlertArgs({});
+    expect(none.ok === false && none.fix).not.toContain("job-alerts?");
+  });
+  it("every answer after a call names the filled-in page, never the bare one", () => {
+    const a = { email: "a@b.co", q: "nurse", location: "Austin", remote: false };
+    const ok = jobAlertOutcome(200, a);
+    expect(ok.ok && ok.data.manage).toBe("https://resumebooster.work/job-alerts?q=nurse&location=Austin");
+    for (const s of [429, 503]) {
+      const o = jobAlertOutcome(s, a);
+      expect(o.ok === false && o.fix, String(s)).toContain("job-alerts?q=nurse&location=Austin");
+    }
   });
 });
 

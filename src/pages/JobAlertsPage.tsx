@@ -13,8 +13,8 @@
  * After a sign-up the reader can add another role at once; the address stays.
  * Counted as the box is counted, surface "page" (job_board alert_*_page).
  */
-import { useEffect, useId, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useId, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { BellRing, Check, Loader2, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,16 +22,42 @@ import { SEO } from "@/components/seo/SEO";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ALERT_EMAIL, trackJobAlert, type JobAlertParams } from "@/components/jobs/JobAlertSignup";
+import { BOARD_CATEGORY_SLUGS, type BoardCategorySlug } from "@/lib/job-board-categories";
+import { BOARD_CATEGORY_LABELS } from "@/lib/board-category-labels";
 
 type State = "idle" | "sending" | "sent" | "needRole" | "invalid" | "error";
 
-/** What the alert watches: the role's words, the place as typed, remote as the board's work mode. */
-export function rolesAlertParams(role: string, place: string, remote: boolean): JobAlertParams {
-  const p: JobAlertParams = { q: role.trim().replace(/\s+/g, " ").slice(0, 80) };
+/** What the alert watches: the role's words, the field, the place as typed, remote as the board's work mode. */
+export function rolesAlertParams(role: string, place: string, remote: boolean, field: BoardCategorySlug | null = null): JobAlertParams {
+  const p: JobAlertParams = {};
+  const q = role.trim().replace(/\s+/g, " ").slice(0, 80);
+  if (q) p.q = q;
+  if (field) p.category = field;
   const where = place.trim().replace(/\s+/g, " ").slice(0, 80);
   if (where) p.location = where;
   if (remote) p.workMode = "remote";
   return p;
+}
+
+/**
+ * A link can fill the form in (owner, 2026-12-14: "people can ... get job
+ * alerts super easy"): the widget's "get these jobs by email" line, an
+ * assistant, or anyone sharing an alert sends /job-alerts?q=&location=&remote=1&field=,
+ * so the reader only leaves an address. Read once, never trusted: text is
+ * trimmed and cut, a field must be one of the board's own.
+ */
+export interface AlertPrefill { role: string; place: string; remote: boolean; field: BoardCategorySlug | null }
+export function alertPrefill(search: string): AlertPrefill {
+  const sp = new URLSearchParams(search);
+  const text = (k: string) => (sp.get(k) ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  const f = (sp.get("field") ?? sp.get("category") ?? "").trim().toLowerCase();
+  const mode = (sp.get("mode") ?? sp.get("workMode") ?? "").toLowerCase();
+  return {
+    role: text("q") || text("role"),
+    place: text("location"),
+    remote: ["1", "true", "yes"].includes((sp.get("remote") ?? "").toLowerCase()) || mode === "remote",
+    field: (BOARD_CATEGORY_SLUGS as readonly string[]).includes(f) ? (f as BoardCategorySlug) : null,
+  };
 }
 
 /** The board link for the same search, so a reader can see today's matches. */
@@ -39,6 +65,7 @@ export function rolesBoardPath(p: JobAlertParams): string {
   const qs = new URLSearchParams();
   if (p.q) qs.set("q", p.q);
   if (p.location) qs.set("location", p.location);
+  if (p.category) qs.set("category", p.category);
   if (p.workMode) qs.set("mode", p.workMode);
   return `/jobs?${qs.toString()}`;
 }
@@ -46,17 +73,26 @@ export function rolesBoardPath(p: JobAlertParams): string {
 export default function JobAlertsPage() {
   const { t, i18n } = useTranslation();
   const id = useId();
-  const [role, setRole] = useState("");
-  const [place, setPlace] = useState("");
-  const [remote, setRemote] = useState(false);
+  const { search } = useLocation();
+  const [prefill] = useState<AlertPrefill>(() => alertPrefill(search));
+  const [role, setRole] = useState(prefill.role);
+  const [place, setPlace] = useState(prefill.place);
+  const [remote, setRemote] = useState(prefill.remote);
+  const [area, setArea] = useState<BoardCategorySlug | null>(prefill.field);
+  const emailRef = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState("");
   const [state, setState] = useState<State>("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [lastParams, setLastParams] = useState<JobAlertParams | null>(null);
   useEffect(() => { trackJobAlert("shown", "page"); }, []);
+  // Arrived with the search filled in: the address is the only thing left to type.
+  useEffect(() => { if (prefill.role || prefill.field) emailRef.current?.focus({ preventScroll: true }); }, [prefill]);
+  const fieldName = (f: string) => t(`jobsPage.categories.${f}`, BOARD_CATEGORY_LABELS[f as BoardCategorySlug] ?? f);
 
   const label = (p: JobAlertParams): string =>
-    p.workMode === "remote"
+    !p.q
+      ? p.category ? t("jobAlerts.labelField", "{{field}} jobs", { field: fieldName(p.category) }) : t("jobAlerts.labelAll", "jobs")
+      : p.workMode === "remote"
       ? t("jobAlerts.labelRemote", "remote “{{q}}” jobs", { q: p.q })
       : p.location
         ? t("jobAlerts.labelSearchIn", "“{{q}}” jobs in {{place}}", { q: p.q, place: p.location })
@@ -64,10 +100,10 @@ export default function JobAlertsPage() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!role.trim()) { setState("needRole"); return; }
+    if (!role.trim() && !area) { setState("needRole"); return; }
     const address = email.trim();
     if (!ALERT_EMAIL.test(address)) { setState("invalid"); return; }
-    const params = rolesAlertParams(role, place, remote);
+    const params = rolesAlertParams(role, place, remote, area);
     setState("sending");
     setMessage(null);
     trackJobAlert("submit", "page");
@@ -91,7 +127,7 @@ export default function JobAlertsPage() {
     }
   };
 
-  const another = () => { setRole(""); setPlace(""); setRemote(false); setState("idle"); };
+  const another = () => { setRole(""); setPlace(""); setRemote(false); setArea(null); setState("idle"); };
   const field = "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40";
 
   return (
@@ -135,6 +171,14 @@ export default function JobAlertsPage() {
           <form onSubmit={submit} noValidate className="space-y-4 rounded-2xl border border-border bg-card p-5">
             <div>
               <label htmlFor={`${id}-role`} className="mb-1 block text-sm font-medium text-foreground">{t("jobAlerts.page.roleLabel", "Role you want")}</label>
+              {area && (
+                <p className="mb-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground" data-alert-field={area}>
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">{fieldName(area)}</span>
+                  <button type="button" onClick={() => setArea(null)} className="underline underline-offset-2 hover:text-foreground">
+                    {t("jobAlerts.page.anyField", "Any field")}
+                  </button>
+                </p>
+              )}
               <input id={`${id}-role`} type="text" value={role} maxLength={80} autoComplete="organization-title"
                 onChange={(e) => { setRole(e.target.value); if (state === "needRole") setState("idle"); }}
                 placeholder={t("jobAlerts.page.rolePlaceholder", "e.g. registered nurse")}
@@ -152,7 +196,7 @@ export default function JobAlertsPage() {
             </label>
             <div>
               <label htmlFor={`${id}-email`} className="mb-1 block text-sm font-medium text-foreground">{t("jobAlerts.emailLabel", "Email address")}</label>
-              <input id={`${id}-email`} type="email" inputMode="email" autoComplete="email" value={email}
+              <input ref={emailRef} id={`${id}-email`} type="email" inputMode="email" autoComplete="email" value={email}
                 onChange={(e) => { setEmail(e.target.value); if (state === "invalid") setState("idle"); }}
                 placeholder={t("jobAlerts.placeholder", "you@example.com")}
                 aria-invalid={state === "invalid"} className={field} />
