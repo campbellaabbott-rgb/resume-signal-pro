@@ -1671,6 +1671,34 @@
     "affiliateBannersAreTheSizeTheirLabelsSay": {
       "title": "Affiliate banners are the size their labels say, at fixed addresses",
       "description": "Each banner in the affiliate marketing kit is now the size its label states, as a PNG and as an SVG, at a fixed address on our site. A banner you embedded from the earlier kit still loads from its old address, now at the size its label named. The kit's newsletter template now describes the free scan by what it shows: how your file parses, and the keywords your CV is missing."
+    },
+    "theTrackerListsEveryApplicationAndDatesAMoveTheDayItMoved": {
+      "title": "Your application tracker lists every application, and a job moved to Applied is dated that day",
+      "description": "The application tracker in your account showed only your most recent applications and counted only those. It now counts every application you have saved and shows them a page at a time, with a Load older applications button at the bottom. When you move a saved job to another stage, such as Applied, the tracker now records the day you moved it."
+    },
+    "theBoardSaysWhenToNarrowASearchAndWhenYourResumeIsWhyItCannotOrderByFit": {
+      "title": "The board says when to narrow a search, and when your CV is why it can't order by fit",
+      "description": "When you have loaded as many pages of a search as the job board can go through, it now removes the Load more button and asks you to narrow your search. When the board can't order a search by fit because it found no skills or job words in your CV, the heading now says your CV is the reason. When our check of whether a job is still open doesn't go through, the board no longer suggests the employer's listing is at fault. And the j and k keyboard shortcuts no longer fire when you press them with Cmd, Ctrl or Alt, or while you are typing characters that take more than one key."
+    },
+    "theFreeReportCountsEveryRedFlagAndMoreJobTitlesGetTheRightAdvice": {
+      "title": "The free report counts every red flag, and more job titles get the right advice",
+      "description": "The free report now counts every red flag the scan finds in its summary, its list of findings, the PDF and the email, where some were left out before. The report's deeper cards and its score breakdown now have headings in your language, and the note under an industry the scan was unsure of now says, in your language, what correcting it changes. Some job titles were matched to the wrong advice: a marketing, HR or payroll specialist could get the advice meant for physicians, and a sales director the advice meant for sales representatives. They now get advice for their own work. The list of countries you can say you are applying in now includes Kuwait, Qatar, Bahrain and Oman. And in the CV builder, the skills and certifications boxes are now named by their section heading for screen readers."
+    },
+    "theHomepageScansTailoringIsNotesAndProMembersAreAskedToSignInFirst": {
+      "title": "The homepage scan's tailoring is notes, not a CV to send, and Pro members are asked to sign in before paying",
+      "description": "After the free scan on the homepage, the tailoring you can download is now notes for your CV, headed with your scan's name. It no longer offers itself as a CV to send, and it no longer includes a placeholder name, a cover letter opening or application tips. The tailoring card no longer shows a guessed improvement in keyword match. If you are a Pro member and your session has ended, the Full Analysis button now asks you to sign in first instead of going straight to checkout. And after a new scan, the job board ranks jobs by that newest scan."
+    },
+    "thePaidAnalysisSaysWhatThePostingAsksForAndTheAtsDefensePdfPrintsCleanly": {
+      "title": "The paid analysis says what the posting asks for that your CV doesn't show, and the ATS Defense PDF prints cleanly",
+      "description": "In the paid analysis, requirements from the job posting that your CV doesn't show are now listed as asked for in the posting, not as already on your CV. And the ATS Defense PDF no longer prints broken characters where it used check marks, crosses, warning signs and arrows."
+    },
+    "ourConnectorInClaudeSaysWhatASearchGotWrong": {
+      "title": "Our connector in Claude says what a search got wrong, and doesn't count it",
+      "description": "When Claude sends a job search through our connector with a setting the connector doesn't take, such as a page number, a country it doesn't know, an employment type it doesn't offer or a maximum age of zero days, the connector now answers with what was wrong and the setting it does take. Such a search doesn't count against your daily allowance. Where a country's name is also a US state's, such as Georgia, the answer names both."
+    },
+    "pagesInAnotherLanguageHaveAHeaderAndFooterInThatLanguageAndFieldPagesNameTheirRoles": {
+      "title": "Pages in another language have a header and footer in that language, and field pages name their roles",
+      "description": "On a page written in another language, such as the French guide to CVs in France, the header and footer are now in that page's language, whatever language your browser asks for. Field pages, such as healthcare jobs, now name the roles they cover and link to them, and industry, company and data pages link to the field pages."
     }
   }
 }

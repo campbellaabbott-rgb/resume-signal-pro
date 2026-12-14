@@ -89,7 +89,8 @@ import { applySystem, cleanApplyUrl } from "@/lib/listing/apply-url";
 import { listingEmployer } from "@/lib/listing/employer";
 import { listingAge, readerTimeZone } from "@/lib/listing/age";
 import { displayLocation as listingDisplayLocation } from "@/lib/listing/location";
-import { postingJsonLd } from "@/components/jobs/posting-page";
+import { postingJsonLd, postingPagePath } from "@/components/jobs/posting-page";
+import { useBakedPostingPath } from "@/lib/seo/posting-manifest";
 import { LcaFiledWagesLine } from "@/components/jobs/LcaFiledWagesLine";
 import { EmployerLcaFiledWagesLine } from "@/components/jobs/LcaFiledWagesLine";
 import { OntarioEsaDisclosures } from "@/components/jobs/OntarioEsaDisclosures";
@@ -98,6 +99,9 @@ import { postingSource } from "@/lib/employer-key";
 import { collidedBoards, isCollidedToken } from "@/lib/board-collisions";
 import { BoardCollisionNotice } from "@/components/jobs/BoardCollisionNotice";
 import { SimilarCompanies } from "@/components/jobs/SimilarCompanies";
+import { BoardLanderLinks } from "@/components/jobs/listing/BoardLanderLinks";
+import { JobAlertSignup, ShareSearchLink, type JobAlertParams } from "@/components/jobs/JobAlertSignup";
+import { useHoldBakedPage } from "@/lib/hold-baked-page";
 import type { TailoredResumeContent } from "@/components/TailoredResumeModal";
 import { Suspense, lazy } from "react";
 // Loaded on the first press that drafts one (PERF-03): a company page, a field
@@ -201,17 +205,31 @@ export function unreachableFeeds(
 }
 
 /**
- * THE DETAIL "ROUTE" IS A QUERY PARAM, NOT A PATH SEGMENT.
+ * THE BOARD'S OWN ADDRESS FOR AN OPEN POSTING: /jobs?job=<id>.
  *
- * App.tsx routes exactly three board paths — /jobs, /jobs/field/:category and
- * /jobs/company/:companyToken — so a POSTING is addressed as /jobs?job=<id>.
- * That is the shape the sitemap emits (job-board/index.ts), the shape the
- * canonical link takes while a panel is open, and the `url` in the JobPosting
- * JSON-LD. Every job-title anchor must use this one, or the crawlable href and
- * the indexed URL disagree and the deep link is worthless.
+ * It reopens the pane on a reload and in a shared link. It is not a page of
+ * its own: the sitemap lists no ?job= address (the list was removed; see the
+ * robots.txt footnote), and a posting's indexable page is the one the bake
+ * wrote under /jobs/posting/... (boardCardLink).
  */
 export function jobDetailHref(id: string): string {
   return `/jobs?job=${encodeURIComponent(id)}`;
+}
+
+/**
+ * A BOARD CARD LINKS THE PAGE THE BAKE WROTE (SEO audit 2026-11-28, upgrade 4;
+ * CRAWL-1). When the posting manifest lists the posting's page as live, the
+ * card's href is that page, followed. Every other card keeps the board's
+ * ?job= address with rel="nofollow", so up to a million pane addresses are not
+ * offered to crawlers as pages. A plain click opens the pane either way; only
+ * a new-tab click follows the href.
+ */
+export function boardCardLink(
+  id: string,
+  baked: (path: string | null | undefined) => string | null,
+): { href: string; rel?: "nofollow" } {
+  const written = baked(postingPagePath(id));
+  return written ? { href: written } : { href: jobDetailHref(id), rel: "nofollow" };
 }
 
 /**
@@ -1038,8 +1056,10 @@ interface FieldCurve {
   relist_rate_14: number;
   still_open_14: number;
   /** Same definition and the same copy rule as FillCurve.median_days_to_fill:
-   *  min{t <= 30 : R(t) >= 0.5}, the median of the FILL incidence, so its
-   *  renderers say "filled by day N" and never "off the board by day N". */
+   *  min{t <= 30 : R(t) >= 0.5}, the median of the FILL incidence (a
+   *  takedown that stayed down, re-listings held out), so its renderers say
+   *  "taken down for good by day N" (S11-064: a takedown is not known to be
+   *  a hire) and never "off the board by day N". */
   median_days_to_fill: number | null;
   median_censored: boolean;
   dated_coverage: number;
@@ -2641,6 +2661,8 @@ export default function Jobs() {
 
 function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMemo }) {
   const { t, i18n } = useTranslation();
+  // CRAWL-1: the posting manifest, so a card and the open pane can name the page the bake wrote.
+  const bakedPath = useBakedPostingPath();
   // A SCRAPER OR A DRIVEN BROWSER IS NOT SHOWN THE DECORATION (cost audit
   // 2026-11-08). The employer badges (fill curve, growth, layoff filings), the
   // country counts, the salary benchmarks and the takedown ticker are reads a
@@ -3638,6 +3660,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobs.length]);
   const [loading, setLoading] = useState(true);
+  // The baked board stays on screen until the first list read answers, so the
+  // reader never goes from the baked rows to skeletons and back (2026-12-08,
+  // src/lib/hold-baked-page.ts).
+  const holdBaked = useHoldBakedPage(!loading);
   const [loadingMore, setLoadingMore] = useState(false);
   const [fitFetching, setFitFetching] = useState<string | null>(null);
   const [error, setError] = useState(false);
@@ -4906,6 +4932,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     benchmarksAttempted.current = true;
     // A crawler sees what a thin sample shows a person: no benchmark line.
     if (crawlerVisit) return;
+    // A page that is gone takes no state (a test's teardown removed window
+    // under a pending setBenchmarks: "window is not defined", an unhandled
+    // rejection that failed a push). A read cut short re-arms the once-only
+    // guard, so a remount (React's dev double effect) still fetches.
+    let live = true;
+    let done = false;
     (async () => {
       // Promise.resolve assimilates the PostgREST builder (a thenable WITHOUT
       // .catch — calling .catch on it throws) into a real Promise.
@@ -4920,8 +4952,11 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       // Cold-cache RPCs can time out once and succeed warm — one spaced retry.
       if (!Array.isArray(rows) || rows.length === 0) {
         await new Promise((r) => setTimeout(r, 1500));
+        if (!live) return;
         ({ data: rows } = await call());
       }
+      if (!live) return;
+      done = true;
       if (!Array.isArray(rows)) return;
       const map: Record<string, { n: number; median: number; currency: string }> = {};
       for (const r of rows as Array<{ category: string; currency?: string; n: number; median_annual_min: number }>) {
@@ -4934,6 +4969,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       }
       setBenchmarks(map);
     })();
+    return () => {
+      live = false;
+      if (!done) benchmarksAttempted.current = false;
+    };
   }, [crawlerVisit]);
 
   // Debounced re-query on filter change (immediate on first mount).
@@ -5013,6 +5052,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // the posting row itself, so deep links work even when the posting isn't in
   // the currently loaded list.
   const [detailJob, setDetailJob] = useState<BoardJob | null>(null);
+  // The page the bake wrote for the open posting, once the manifest names it live.
+  const detailBakedPath = detailJob ? bakedPath(postingPagePath(detailJob.id)) : null;
   const [detailDesc, setDetailDesc] = useState<string | null>(null);
   /** The posting the wide-screen auto-select opened, which never takes over the head. */
   const autoSelectedId = useRef<string | null>(null);
@@ -5052,16 +5093,15 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // Only a posting the reader or the address chose takes over the head.
     if (detailJob && autoSelectedId.current === detailJob.id) return;
 
-    // CANONICAL: the prerendered /jobs page ships canonical=/jobs, which told
-    // Google every ?job=<id> deep link — all ~70k sitemap URLs — was the same
-    // page, silently defeating the per-posting sitemaps. While a posting is
-    // open, the canonical points at ITS deep link; on close it is restored,
-    // so filter/browse states still fold into /jobs as intended.
+    // CANONICAL (CRAWL-1, SEO audit 2026-11-28 upgrade 4): a ?job= address is
+    // the board with a pane open, not a page, so it keeps the canonical the
+    // server sent (/jobs, the field's or the lander's own). Only a posting the
+    // bake wrote a page for names that page while its pane is open; on close
+    // the served canonical comes back.
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     const originalCanonical = canonical?.getAttribute("href") ?? null;
-    if (canonical && detailJob) {
-      canonical.setAttribute("href", `https://resumebooster.work/jobs?job=${encodeURIComponent(detailJob.id)}`);
-    }
+    const paneUrl = detailBakedPath ? `https://resumebooster.work${detailBakedPath}` : null;
+    if (canonical && paneUrl) canonical.setAttribute("href", paneUrl);
     const restoreCanonical = () => {
       if (canonical && originalCanonical) canonical.setAttribute("href", originalCanonical);
     };
@@ -5076,7 +5116,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       : !!detailJob?.location;
     // A site named by its publisher states no hirer for its postings, and the
     // markup would name the publisher as one: it emits nothing.
-    if (!detailJob || !detailDesc || detailDesc.length < 100 || !hasDate || !hasPlace || !boardNamesItsHirer(detailJob.token)) {
+    if (!paneUrl || !detailJob || !detailDesc || detailDesc.length < 100 || !hasDate || !hasPlace || !boardNamesItsHirer(detailJob.token)) {
       return restoreCanonical;
     }
     // THE BAKE'S OWN MARKUP, AT THE PANE'S ADDRESS (the trusted-pages round,
@@ -5087,21 +5127,18 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // writes for the row: this pane used to build a block of its own, with the
     // stored company as the hiring organisation (a repaired name or a tenant
     // code's override never reached it: "Chubb External", "Ms"), TELECOMMUTE on
-    // any remote label and the location string as the locality. Only the url
-    // differs: while the pane is open its canonical is the ?job= link.
+    // any remote label and the location string as the locality. Its url is
+    // the canonical: the written page, and an unwritten posting gets none.
     const baked = postingJsonLd(detailJob, detailDesc, { site: "https://resumebooster.work" });
     if (!baked) return restoreCanonical;
-    const ld: Record<string, unknown> = {
-      ...baked,
-      url: `https://resumebooster.work/jobs?job=${encodeURIComponent(detailJob.id)}`,
-    };
+    const ld: Record<string, unknown> = { ...baked, url: paneUrl };
     const tag = document.createElement("script");
     tag.type = "application/ld+json";
     tag.id = TAG_ID;
     tag.textContent = JSON.stringify(ld);
     document.head.appendChild(tag);
     return () => { document.getElementById(TAG_ID)?.remove(); restoreCanonical(); };
-  }, [detailJob, detailDesc]);
+  }, [detailJob, detailDesc, detailBakedPath]);
   const [detailLoading, setDetailLoading] = useState(false);
   // The description could not be FETCHED — distinct from "this employer wrote
   // none", which renders as ordinary empty. Conflating the two told visitors a
@@ -5868,6 +5905,19 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     const visitorId = getVisitorId();
     postTrackEvent({ testName: "job_board", variant, eventType: "view", visitorId, metadata });
   };
+  // HOW FAR A VISIT GOT ON THE BOARD (owner, 2026-12-08: "understand our users
+  // better"; behaviour plan step 1). One milestone here: fit_on, the board
+  // ranking by the reader's résumé, saying whether a résumé was dropped on the
+  // board in this tab first. A search, its result count and the posting a
+  // search led to are already recorded by the server (job_board_search_events
+  // and the click beacon), so they are not sent twice; board_view and the rest
+  // of the plan's milestones wait for step 2, which raises the per-visitor
+  // budget they would otherwise crowd (a-budget-that-charged-the-office...).
+  const resumeDroppedRef = useRef(false);
+  useEffect(() => {
+    if (fitRanking) trackBoard("fit_on", { fromDrop: resumeDroppedRef.current });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fitRanking]);
   // THE ORDER THE SORT CONTROL SHOWS, computed once: the select's value and
   // the search handed to an agent read the same expression, so the two
   // cannot disagree about which order the person was looking at.
@@ -6016,6 +6066,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
 
   const handleBoardResumeFile = async (file: File) => {
     if (parsingResume) return;
+    resumeDroppedRef.current = true;
     if (file.size > 10 * 1024 * 1024) {
       toast({ title: t("jobsPage.dropTooLarge", "That file is over 10 MB — export a lighter copy and try again."), variant: "destructive" });
       return;
@@ -7353,6 +7404,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     computedAt: curveAnsweredAt,
     // The record reads the page's own board; on a pooled page it says so.
     oneBoardOf: landerModel?.recordBoard && landerModel.pooledBoards ? { n: landerModel.pooledBoards, board: landerModel.recordBoard } : null,
+    // "Is {X} hiring?" (SEO audit 2026-11-28, upgrade 7): the page's one figure and its name, on an employer's own board only.
+    answer: landerModel?.variant === "standard" && !landerModel.name.generic && landerModel.openRoles
+      ? { name: landerModel.name.name, value: landerModel.openRoles.value, floor: landerModel.openRoles.floor, asOf: landerModel.openRoles.asOf, boards: landerModel.pooledBoards }
+      : null,
   } : null;
 
   // Company-page fill curve: one lifecycle-derived lookup per company page.
@@ -8891,7 +8946,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                         {field.median_censored ? (
                           <> {t("jobsPage.fieldMedianCensored", "We did not see half of them come down inside {{d}} days, so there is no typical figure to give.", { d: FILL_SUPPORT_MAX_DAYS })}</>
                         ) : (
-                          <> {t("jobsPage.fieldMedian", "Half of these roles are filled by day {{d}}.", { d: Math.round(field.median_days_to_fill ?? 0) })}</>
+                          <> {t("jobsPage.fieldMedian", "Half of these roles were taken down for good by day {{d}}.", { d: Math.round(field.median_days_to_fill ?? 0) })}</>
                         )}
                         {/* THE TABLE'S OWN DATE, on every clause drawn from it:
                             the stamp of the run that computed the map, and
@@ -9201,7 +9256,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   const boardHead = jobsBoardHead({ t: headT });
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background" {...holdBaked}>
       <SEO
         title={fieldHead
           ? fieldHead.title
@@ -9473,7 +9528,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 {fieldCurve!.median_censored ? (
                   <> {t("jobsPage.fieldMedianCensored", "We did not see half of them come down inside {{d}} days, so there is no typical figure to give.", { d: FILL_SUPPORT_MAX_DAYS })}</>
                 ) : (
-                  <> {t("jobsPage.fieldMedian", "Half of these roles are filled by day {{d}}.", { d: Math.round(fieldCurve!.median_days_to_fill ?? 0) })}</>
+                  <> {t("jobsPage.fieldMedian", "Half of these roles were taken down for good by day {{d}}.", { d: Math.round(fieldCurve!.median_days_to_fill ?? 0) })}</>
                 )}
                 {coverageBand(fieldCurve!.dated_coverage) === "qualified" && (
                   <> {t("jobsPage.fillCoverageQualifier", "Across the {{pct}}% of these roles that carry a posting date from the company itself.", { pct: asPct(fieldCurve!.dated_coverage) })}</>
@@ -12525,7 +12580,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                         hideEmployer: landerOneEmployer && !!job.token && (landerScope ?? [landerCompany]).includes(job.token),
                         selected: detailJob?.id === job.id,
                       }}
-                      href={jobDetailHref(job.id)}
+                      href={boardCardLink(job.id, bakedPath).href}
+                      hrefRel={boardCardLink(job.id, bakedPath).rel}
                       fit={fit === null ? { kind: "unscored", reason: cardFitWhy(fitWhy[job.id]) } : typeof fit === "number" ? { kind: "score", pct: fit } : null}
                       fitKeywords={fitRanking ? { have: strengths, missing: gaps } : undefined}
                       saved={savedIds.has(job.id)}
@@ -13564,6 +13620,41 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           )}
         </DialogContent>
       </Dialog>
+      {/* NEW JOBS BY EMAIL, NO ACCOUNT (2026-12-06, JobAlertSignup.tsx): the
+          view's own filters, for a reader with no saved searches to keep. */}
+      {/* SHARE THIS SEARCH (2026-12-08): any reader, once a search or filter is set. */}
+      {(q.trim() || category || company || country || workMode || location.trim()) && (
+        <div className="container mt-10">
+          <ShareSearchLink />
+        </div>
+      )}
+      {!session && (() => {
+        const qText = q.trim();
+        const one = (v: string, re: RegExp) => (re.test(v) ? v : undefined);
+        const companies = company ? company.split(",").map((c) => c.trim()).filter(Boolean) : [];
+        const params: JobAlertParams = {
+          q: qText || undefined,
+          category: category || undefined,
+          companies: companies.length ? companies : undefined,
+          country: one(country, /^[A-Za-z]{2}$/),
+          workMode: one(workMode, /^(remote|hybrid|onsite)$/),
+          location: location.trim() || undefined,
+        };
+        const label = landerCompany && landerCompanyName
+          ? t("jobAlerts.labelCompany", "jobs at {{company}}", { company: landerCompanyName })
+          : category
+            ? t("jobAlerts.labelField", "{{field}} jobs", { field: t(`jobsPage.categories.${category}`, category) })
+            : qText
+              ? t("jobAlerts.labelSearch", "“{{q}}” jobs", { q: qText.slice(0, 60) })
+              : t("jobAlerts.labelAll", "jobs");
+        return (
+          <div className="container mt-10">
+            <JobAlertSignup params={params} label={label} page={typeof window === "undefined" ? "/jobs" : window.location.pathname} />
+          </div>
+        );
+      })()}
+      {/* CRAWL18B-4: the bake's posting-page and field links, drawn again for the rendered page. */}
+      <BoardLanderLinks field={landerCategory ?? null} token={landerCompany && !landerCollision ? landerCompany : null} />
       {/* Lander hub: other companies hiring in this company's dominant field. */}
       {landerCompany && !landerCollision && <SimilarCompanies companyToken={landerCompany} />}
       <Footer />

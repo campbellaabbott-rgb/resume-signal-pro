@@ -26,7 +26,7 @@ import { dirname, join, resolve } from "node:path";
 import {
   PRERENDER_LEDGER_PATH, POSTING_STUB_KEEP_DAYS, callBudget, companyLanderPage, contentFingerprint, landerFacts, landerHasOwnContent, landerRobots, landerThinBreaker,
   bakeLanders, D7_TRUSTED_COMPANY_TOKENS, employerBoardsOf, employerPageOf, pooledMembersOf, carrySitemaps, pageLastmod, postingCarryBase, postingCheckState, postingFreshBudget, freshPoolOrder, postingFreshNameReason, postingPoolWalksOn, postingRowEligible, postingStubEntry, postingStubPage, keptPostingStub, postingStubPageBasis, withRetiredMark,
-  LANDER_OPENINGS_READS, LANDER_OPENINGS_SHOWN, LLMS_TXT_COMPANIES, companiesLlmsLine, readCompanyIntel, llmsTxtCompaniesCount, duplicateSkeletons, landerBreakers, landerOpenings, landerSkeleton, nextOpeningsCache, openingsFromList, openingsToRead,
+  LANDER_OPENINGS_READS, LANDER_OPENINGS_SHOWN, LLMS_TXT_COMPANIES, companiesLlmsLine, readCompanyIntel, readLanderGrowth, llmsTxtCompaniesCount, duplicateSkeletons, landerBreakers, landerOpenings, landerSkeleton, nextOpeningsCache, openingsFromList, openingsToRead,
 } from "./prerender-pages.mjs";
 // The once-published pages, the ceiling, the dates and the duplicate groups
 // (SEO-002, SEO-025, SEO-036 and decision 5 of the design upgrade's README).
@@ -40,7 +40,7 @@ import { readAgencyTokens } from "./prerender-agency.mjs";
 // The SEO round of 2026-10-18: one source sentence, the conditional re-check,
 // the banned phrases, the entity graph, the board snapshot, the legal text
 // read from the pages the app renders, and the route-chunk preloads.
-import { postingReserveSplit, boardVendorOf, POSTING_EXPIRY_NEAR_DAYS } from "./prerender-pages.mjs";
+import { postingReserveSplit, postingRunwaySplit, postingHasRunway, boardVendorOf, POSTING_EXPIRY_NEAR_DAYS, POSTING_MIN_DAYS_LEFT } from "./prerender-pages.mjs";
 import {
   SOURCE_SENTENCE, BOARD_SOURCE_SENTENCE, RECHECK_CLAUSE, postingSourceSentence, SEEKER_HOSTS_LABEL, OFF_PAGE_HOST_NAMES,
   bannedSourcePhrasesIn, orgNode, orgRef, websiteRef, withWebsiteGraph, boardSnapshot, asOfPhrase, ORG_ID, fitSentence,
@@ -832,7 +832,7 @@ export { onetForRole } from "../src/lib/onet-match";
 export { roleListCopy } from "../src/lib/role-page-copy";
 export { ROLE_PAGES, rolesForIndustry, indexableRolesForIndustry, siblingRolePages } from "../src/data/roles";
 export { displayKeyword, industryLabel, inSentence, withArticle } from "../src/lib/seo/display-case";
-export { descriptionKeywords, industryKeywordsHead, roleKeywordsHead } from "../src/lib/seo/keyword-pages";
+export { descriptionKeywords, esIndustryKeywordsHead, industryKeywordsHead, roleKeywordsHead } from "../src/lib/seo/keyword-pages";
 export { TOOL_LANDINGS } from "../src/data/tool-landings";
 export { SCAN_RESULTS_WITHIN_SECONDS } from "../src/config/scan-timing";
 export { COMPETITORS, competitorWords } from "../src/data/competitors";
@@ -841,7 +841,7 @@ export { DEMAND_EMPLOYER_TOKENS, DEMAND_EMPLOYER_MIN_OPEN, DEMAND_EMPLOYER_CAP }
 export { BOARD_CATEGORY_SLUGS, INDUSTRY_TO_CATEGORY } from "../src/lib/job-board-categories";
 export { BOARD_CATEGORY_LABELS } from "../src/lib/board-category-labels";
 export { relatedIndustries } from "../src/lib/seo/related-industries";
-export { VENDORS } from "../src/data/ats-vendors";
+export { VENDORS, atsGuideCountSentence } from "../src/data/ats-vendors";
 export { ES_INDUSTRIES, isSpanish, esIndustryTerms, capitalizeFirst } from "../src/data/es-industries";
 export { SCREENER_NOTES } from "../src/data/screener-notes";
 export { GUIDES, GUIDES_INDEX_DESCRIPTION, GUIDES_INDEX_TITLE, GUIDES_INTRO, GUIDE_ARTICLE_IMAGE_PATH, guideGrounding } from "../src/data/guides";
@@ -883,6 +883,7 @@ export { systemLabel } from "../src/lib/listing/apply-url";
 export { POSTING_MIN_DESCRIPTION, postingDescribedEnough, postingMarkupGate, postingNameVerdict } from "../src/components/jobs/posting-page";
 export { isCollidedToken } from "../src/lib/board-collisions";
 export { FEDERAL_LISTING_RESULT_CAP, isFederalListingBoard } from "../src/lib/company/lander-model";
+export { hiringLine, growthRowsByToken, HIRING_LINE_GROWTH_MIN_RATE_PCT } from "../src/lib/company/hiring-line";
 export { default as EN_COMPANY_SHARD } from "../src/i18n/shards/company/en.json";
 export { default as EN_HOME_SHARD } from "../src/i18n/shards/home/en.json";
 export { default as EN_PRICING_SHARD } from "../src/i18n/shards/pricing/en.json";
@@ -899,13 +900,14 @@ export { APP_FOOTER_LINKS, BAKED_FOOTER_LINKS, BAKED_HEADER_LINKS, DATA_PAGE_LIN
 export { sourcesTable, namedSystems, aiReach } from "../src/lib/home/board-figures";
 export { HOME_FREE_SCANS_PER_DAY, HOME_SIGNED_IN_SCANS_PER_DAY, HOME_SCAN_SECONDS, HOME_RESUME_TEXT_HOURS, HOME_FREE_REPORT_DAYS, HOME_PAID_REPORT_DAYS, HOME_FULL_ANALYSIS_USD, HOME_PRO_USD_PER_MONTH, HOME_PRO_WRITING_PER_DAY, HOME_PRO_WRITING_PER_MONTH } from "../src/lib/home/facts";
 export { HOME_ROWS_WINDOW_DAYS, homeStripRows } from "../src/lib/home/rows";
-export { TRY_CHIPS } from "../src/lib/home/search";
+export { TRY_CHIP_REL, TRY_CHIPS } from "../src/lib/home/search";
 export { HOME_H1_CLASS, HOME_SUB_CLASS } from "../src/lib/home/hero-classes";
 export { parseVendorCounts } from "../src/lib/home/vendor-counts";
 export { utcStamp, andList as homeAndList } from "../src/lib/home/stamps";
 export { count as fmtCount, money as fmtMoney, date as fmtDate } from "../src/lib/format";
 export { studyBasisLine, studyFaqs } from "../src/lib/score-study";
 export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCAN_SIGNED_IN_PER_DAY } from "../src/config/scan-allowance";
+export { fieldWeeks } from "../src/lib/field-weeks";
 `));
   const bundle = OUT ? join(OUT, ".prerender-data.mjs") : join(root, "scripts", ".prerender-data.mjs");
   execSync(`npx esbuild "${entry}" --bundle --format=esm --outfile="${bundle}" --log-level=error`, { cwd: root, stdio: "inherit" });
@@ -920,6 +922,11 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
   const BAKE_BOARD_CALL_BUDGET = 721;
   const boardBudget = callBudget(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS);
   const openingsBudget = callBudget(LANDER_OPENINGS_READS);
+  // The employer pages' one batched growth read (readLanderGrowth) is taken
+  // from boardBudget HERE, before the posting block can spend it, so it is
+  // inside the same ceiling and never starved by it; a bake whose budget is
+  // already gone holds none, and every page then prints no growth sentence.
+  const growthBudget = callBudget(boardBudget.take() ? 1 : 0);
   const TODAY = new Date().toISOString().slice(0, 10);
 
   // ---- What the LIVE site published last time ----
@@ -1386,9 +1393,9 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
         + `<ul class="space-y-1.5 text-sm">${usable.map((r) => `<li><b class="text-foreground">${r.value}</b> — ${r.label}</li>`).join("")}</ul>`
         + `<p class="text-xs text-muted-foreground mt-3">${basis}</p></section>`;
     };
-    const table = (heading, head, rows, basis) => {
+    const table = (heading, head, rows, basis, attrs = "") => {
       if (rows.length === 0) return "";
-      return `<section class="mb-8"><h2 class="text-xl font-bold mb-3">${heading}</h2>`
+      return `<section class="mb-8"${attrs}><h2 class="text-xl font-bold mb-3">${heading}</h2>`
         + `<table class="w-full text-sm"><thead><tr>${head.map((h) => `<th class="text-left py-1 pr-3 font-medium">${h}</th>`).join("")}</tr></thead>`
         + `<tbody>${rows.map((cells) => `<tr>${cells.map((c) => `<td class="py-1 pr-3">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`
         + `<p class="text-xs text-muted-foreground mt-3">${basis}</p></section>`;
@@ -1409,6 +1416,10 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
     // CONTENT-N2 (SEO audit 2026-11-18): a field a table names links its
     // lander when the board has one (P.fieldHref), in the bytes a crawler reads.
     const fieldHref = typeof P.fieldHref === "function" ? P.fieldHref : () => null;
+    // THE TWO WEEKS THE FIELD ROWS COUNT (DS-1.29), by the rule /hiring-trends
+    // labels them with in the browser (src/lib/field-weeks.ts), handed in by
+    // the caller. A caller that hands in none gets no weeks, and so no change.
+    const fieldWeeks = typeof P.fieldWeeks === "function" ? P.fieldWeeks : () => null;
     const fieldCell = (slug) => {
       const href = fieldHref(slug);
       return href ? `<a href="${esc(href)}">${esc(fieldLabel(slug))}</a>` : esc(fieldLabel(slug));
@@ -1691,23 +1702,50 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
             { value: wow !== null ? `${wow > 0 ? "+" : ""}${wow}%` : null, label: "against the week before, on the new-roles figure alone — printed only when both weeks were fully observed, otherwise omitted rather than estimated" },
           ], basis)
         : "";
-      const deltasMature = !!prevFull && num(prevFull.new_postings) > 0;
+      // THE FIELD TABLE NAMES THE TWO WEEKS ITS ROWS COUNT (DS-1.29, owner
+      // decision 8). Since 20261121150000 a row counts postings dated in the
+      // two weeks before a settled edge three days back and says where
+      // (window_end), so a heading of the last seven days against the seven
+      // before them would be false of it by three days. When every row names
+      // one edge, the heading and both columns print the two dated weeks, as
+      // the browser's caption does. Otherwise the rows are the old comparison
+      // of a week still filling in with a finished one, or a set that
+      // disagrees, and the table prints no change column at all: no
+      // comparison it cannot date.
+      const settled = fieldWeeks(cats);
+      const deltasMature = !!settled && !!prevFull && num(prevFull.new_postings) > 0;
       const catRows = cats
         .filter((c) => typeof c.category === "string" && num(c.last7) !== null)
         .slice(0, 10)
         .map((c) => {
+          const cells = [fieldCell(String(c.category)), fmt(c.last7)];
+          if (!settled) return cells;
           const d = deltasMature && num(c.prior7) >= 20 ? Math.round((100 * (c.last7 - c.prior7)) / c.prior7) : null;
-          return [fieldCell(String(c.category)), fmt(c.last7), d === null ? "—" : `${d > 0 ? "+" : ""}${d}%`];
+          return [...cells, d === null ? "—" : `${d > 0 ? "+" : ""}${d}%`];
         });
-      const fields = catRows.length
-        ? table("Which fields are hiring, last 7 days", ["Field", "New postings", "vs the 7 days before"], catRows,
-            `${basis} A change is printed only where the prior window was fully observed and held at least twenty postings; everything else prints a dash rather than a number.`)
-        : "";
+      // A row from before 20261121150000 carries no edge and counted the seven
+      // days before it was measured; a set that names edges it disagrees on
+      // counted windows no one sentence can name, so it is given none.
+      const rolling = cats.every((c) => typeof c.window_end !== "string");
+      const fields = !catRows.length
+        ? ""
+        : settled
+          ? table(`Which fields are hiring: new postings dated ${settled.last} vs ${settled.prior} (UTC)`,
+              ["Field", `New postings, ${settled.last}`, `vs ${settled.prior}`], catRows,
+              `${basis} Both weeks end three days before the figures were measured: a posting can take up to three days to reach us, so a more recent week would still be filling in. A change is printed only where the earlier week was fully observed and held at least twenty postings; everything else prints a dash rather than a number.`,
+              ` data-field-weeks="${esc(settled.edge)}"`)
+          : table("Which fields are hiring", ["Field", rolling ? "New postings, last 7 days" : "New postings"], catRows,
+              `${basis} ${rolling ? "Counted over the seven days before the figures were measured. " : ""}The change against the week before is withheld until the figures are recomputed over two finished weeks.`,
+              ' data-field-weeks=""');
       const html = head + fields;
       if (!html) return unread();
       return {
         html,
         modified: isoOf(P.stats?.computed_at),
+        // The Dataset's name for the field rows, by the same rule as the table.
+        fieldVariable: settled
+          ? `new postings by field dated ${settled.last} against ${settled.prior} (UTC)`
+          : rolling && catRows.length ? "new postings by field, last 7 days" : "new postings by field",
         desc: lastFull
           ? `${fmt(lastFull.new_postings)} roles employers dated in the last complete week${wk ? ` (from ${wk})` : ""}${closurePublished ? `, and ${fmt(closure.closed)} closure events logged` : ""}.`
           : null,
@@ -1987,13 +2025,6 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
   // fits; listDesc puts as many of a page's own items in front of its
   // sentence as fit, and drops them all before it would cut the sentence.
   const fitDesc = (...options) => options.find((o) => typeof o === "string" && o.length <= 160) ?? options[options.length - 1];
-  const listDesc = (items, joiner, tail) => {
-    for (let n = Math.min(items.length, 6); n >= 1; n--) {
-      const d = `${items.slice(0, n).join(", ")}${joiner}${tail}`;
-      if (d.length <= 160) return d;
-    }
-    return `${tail[0].toUpperCase()}${tail.slice(1)}`;
-  };
   // A description another module owns is kept whole to its last sentence
   // that fits (fitSentence, prerender-copy.mjs: never at an abbreviation,
   // never with a bracket left open); one whose first sentence alone is too
@@ -2393,7 +2424,15 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
   }
 
   // ---- /ats/:vendor (4) ----
+  // EACH GUIDE'S DATED COUNT (SEO audit 2026-11-28, upgrade 12): the system's
+  // row in the transparency cache this bake already read for /pay-transparency
+  // (coverage.by_source), dated by the cache's own computed_at, in the words
+  // the React page prints (D.atsGuideCountSentence). Unread or no row: no line.
+  const atsBySource = transparencyCache && typeof transparencyCache === "object" ? transparencyCache.coverage?.by_source : null;
+  const atsCountAt = transparencyCache && typeof transparencyCache === "object" ? transparencyCache.computed_at : null;
   for (const [vendor, data] of Object.entries(D.VENDORS)) {
+    const countLine = D.atsGuideCountSentence(data, atsBySource, atsCountAt);
+    if (!countLine) console.warn(`[prerender-seo] /ats/${vendor}: no per-source count for "${data.source}" — the page prints no count line`);
     write({
       path: `/ats/${vendor}`,
       title: `${data.headline} | Resume Booster`,
@@ -2409,7 +2448,9 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
         ${breadcrumbNav([{ name: "Home", href: "/" }, { name: "ATS guides" }, { name: data.name }])}
         <h1 class="text-3xl font-bold mb-3">${esc(data.headline)}</h1>
         <p class="text-muted-foreground mb-8">These are the documented parsing behaviors our scanner tests every resume against — not speculation. The free scan runs these exact checks on your file.</p>
+        ${countLine ? `<p class="text-sm text-muted-foreground mb-8" data-ats-count="${esc(data.source)}">${esc(countLine)}</p>` : ""}
         <div class="space-y-5 mb-10">${data.behaviors.map((b) => `<section class="rounded-2xl border border-border bg-card p-5"><h2 class="font-semibold text-foreground mb-2">${esc(b.q)}</h2><p class="text-sm text-muted-foreground">${esc(b.a)}</p></section>`).join("")}</div>
+        ${data.form ? `<section class="mb-10" data-ats-form="${esc(data.source)}"><h2 class="text-xl font-bold mb-3">What the application form asks</h2><p class="text-sm text-muted-foreground mb-3">${esc(data.form.intro)}</p><ul class="list-disc pl-5 space-y-1.5 text-sm text-muted-foreground mb-3">${data.form.asks.map((a) => `<li>${esc(a)}</li>`).join("")}</ul><p class="text-sm text-muted-foreground">${esc(data.form.note)}</p></section>` : ""}
         ${cta(`Test your resume against ${data.name} — free`, `Our free scan checks your actual file against ${data.name}'s parsing behaviors plus 24+ other checks. No signup; your resume is deleted within 7 days.`, "Run the free check")}
         <nav class="mt-6 flex flex-wrap gap-2 text-xs">${Object.keys(D.VENDORS).filter((v) => v !== vendor).map((v) => pill(`/ats/${v}`, `${D.VENDORS[v].name} guide →`)).join("")}</nav>`,
     });
@@ -2426,9 +2467,9 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
       path: `/es/industrias/${slug}`,
       lang: "es",
       hreflang: { en: `/industries/${slug}`, es: `/es/industrias/${slug}` },
-      title: `Palabras Clave para Currículum de ${name} — Qué Buscan los ATS`.length > 68 ? `Palabras Clave para CV de ${name} — Guía ATS` : `Palabras Clave para Currículum de ${name} — Qué Buscan los ATS`,
-      // A snippet opens with a capital (SEO-F16).
-      description: listDesc(D.descriptionKeywords(esKeywords, slug).slice(0, 5).map((k, i) => (i === 0 ? D.capitalizeFirst(k) : k)), " y más: ", `las palabras clave, títulos y certificaciones que nuestro escáner busca en ${name.toLowerCase()}. Escaneo gratis.`),
+      // One head with the React page (upgrade 14, esIndustryKeywordsHead); a snippet opens with a capital (SEO-F16).
+      title: D.esIndustryKeywordsHead(slug, name, esKeywords).title,
+      description: D.esIndustryKeywordsHead(slug, name, esKeywords).description,
       // The Spanish pages carried no breadcrumb markup while the English
       // twins did (SEO-034).
       jsonLd: [breadcrumbLd([{ name: "Inicio", path: "/" }, { name: "Industrias", path: "/industries" }, { name, path: `/es/industrias/${slug}` }])],
@@ -2803,7 +2844,7 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
           <input id="home-location" name="location" type="text" placeholder="${esc(H.hero.locationPlaceholder)}" class="h-11 rounded-md border border-input bg-background px-3" />
           <button type="submit" class="h-11 rounded-md bg-primary px-4 font-semibold text-primary-foreground">${esc(H.hero.submit)}</button>
         </form>
-        <p class="mt-2.5 text-sm text-muted-foreground">${esc(H.hero.tryLabel)} ${D.TRY_CHIPS.map((c) => `<a href="${esc(c.to)}" class="text-primary underline">${esc(H.hero.try[c.key])}</a>`).join(" · ")}</p>
+        <p class="mt-2.5 text-sm text-muted-foreground">${esc(H.hero.tryLabel)} ${D.TRY_CHIPS.map((c) => `<a href="${esc(c.to)}" rel="${D.TRY_CHIP_REL}" class="text-primary underline">${esc(H.hero.try[c.key])}</a>`).join(" · ")}</p>
         <p class="mt-3 text-sm text-muted-foreground" data-home-count="">${countLine}</p>
         <p class="mt-1.5 text-sm text-muted-foreground">${esc(H.hero.scanLead)} <a href="/resume-checker#upload" class="text-primary underline">${esc(H.hero.scanLink)}</a></p>
       </section>
@@ -3483,6 +3524,17 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
         detailed.length = 0;
         detailed.push(...split.keep);
       }
+      // THE PUBLISH RUNWAY (upgrade 3, postingRunwaySplit): a carried page
+      // whose window closes before the next publish could replace it retires
+      // now, to the honest page, rather than outlive its own 30-day sentence.
+      let retiredRunway = 0;
+      {
+        const split = postingRunwaySplit(detailed, { today: TODAY, validThroughOf: (d) => D.postingValidThrough(d.job) });
+        for (const d of split.retire) stubs.push({ id: d.job.id, path: D.postingPagePath(d.job.id), state: "retired", basis: "expiring", job: d.job, title: d.job.title, company: d.job.company });
+        retiredRunway = split.retire.length;
+        detailed.length = 0;
+        detailed.push(...split.keep);
+      }
       const carriedLive = detailed.length;
 
       // Rule 3 — the rest of the budget goes to the newest eligible postings.
@@ -3540,6 +3592,8 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
       if (poolDuplicates) console.warn(`[prerender-seo] posting pool: ${poolDuplicates} duplicate row(s) across offset pages — the board shifted under the walk; deduped by id`);
 
       let freshNameRefused = 0;
+      let freshShortRunway = 0;
+      const hasRunway = (j) => postingHasRunway(D.postingValidThrough(j), TODAY);
       let freshNameUnreviewed = 0;
       // B04 (LINK-07, F09): the budget goes first to employers with a company
       // page this bake writes, one per employer a round and up to three each
@@ -3561,6 +3615,7 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
       // only) after it, by the same rules, on the row the board returns.
       const preJudge = (j) => {
         if (!eligibleRow(j)) return false;
+        if (!hasRunway(j)) { freshShortRunway++; return false; }
         const nameWhy = freshNameReason(j);
         if (nameWhy === "unreviewed tenant name") { freshNameUnreviewed++; return false; }
         if (nameWhy) { freshNameRefused++; return false; }
@@ -3589,6 +3644,7 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
         const cachedIds = new Set(picked.filter((j) => j.cached).map((j) => j.id));
         for (const c of await readDetails(picked.map((j) => j.id))) {
           if (c.state !== "found" || !eligibleRow(c.job) || !describedEnough(c.description)) continue;
+          if (!hasRunway(c.job)) { freshShortRunway++; continue; }
           if (cachedIds.has(c.id)) {
             const nameWhy = freshNameReason(c.job);
             if (nameWhy === "unreviewed tenant name") { freshNameUnreviewed++; continue; }
@@ -3810,7 +3866,7 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
             </ul>
           </section>`;
       }
-      console.log(`[prerender-seo] posting pages: carried ${carriedPaths.length} / live ${postingPaths.length} of a ceiling of ${POSTING_PAGE_CEILING} (${carriedLive} carried, ${freshWritten} new (${freshFromCache} read from company pages' cached openings) from a pool of ${pool.length} over ${poolPagesRead} list page${poolPagesRead === 1 ? "" : "s"}, ${eligible.length} eligible, ${freshNameRefused} new refused for an employer name that cannot be printed, ${freshNameUnreviewed} new refused for a name no one wrote (the board's own code)) / gone ${stubCount("gone")} / retired ${stubCount("retired")} / seeded ${stubCount("seeded")} (published before the ledger, never re-read; ${seededPostings.added} added this bake) / unchecked ${stubCount("unchecked")} / tombstones ${stubCount("tombstone")}; ${withPay} show employer-stated pay on the page (none in the markup); ${titlesDisambiguated} title${titlesDisambiguated === 1 ? "" : "s"} took its town, its stated date or a short reference to stay unique; fresh budget ${freshBudget} (carried live ${carriedLive}, ceiling ${POSTING_PAGE_CEILING}; ${retiredExpiring} expiring within ${POSTING_EXPIRY_NEAR_DAYS} days gave way to the reserve); ${countryMismatch} with a location ending in another country (job markup withheld; a carried one keeps its page under D7 and is on the dry run); ${nameWithheld} carried with an employer name the gate refuses (job markup withheld, "the employer" printed, on the dry run); ${unreadWithheld} Workday page${unreadWithheld === 1 ? "" : "s"} neither this bake nor a daily check from the last ${OPEN_READ_FRESH_HOURS} h read as open (${CHECK_READS.size} check read${CHECK_READS.size === 1 ? "" : "s"} in scripts/seo-seed/employer-stated.txt; job markup withheld, the page kept; the rule ${CHECK_READS_FRESH ? "on" : `OFF, the file's newest line ${CHECK_READS.size ? `older than ${OPEN_READ_FRESH_HOURS} h` : "missing"}`}); carry base: live sitemap ${liveSitemap ? "read" : "UNREAD"}, ledger ${ledgerSource}; job markup ${D.JOB_POSTING_MARKUP === false ? "OFF by the owner's STOP switch (src/config/seo-switches.ts): every live page kept, none marked up" : "on"}`);
+      console.log(`[prerender-seo] posting pages: carried ${carriedPaths.length} / live ${postingPaths.length} of a ceiling of ${POSTING_PAGE_CEILING} (${carriedLive} carried, ${freshWritten} new (${freshFromCache} read from company pages' cached openings) from a pool of ${pool.length} over ${poolPagesRead} list page${poolPagesRead === 1 ? "" : "s"}, ${eligible.length} eligible, ${freshNameRefused} new refused for an employer name that cannot be printed, ${freshNameUnreviewed} new refused for a name no one wrote (the board's own code)) / gone ${stubCount("gone")} / retired ${stubCount("retired")} / seeded ${stubCount("seeded")} (published before the ledger, never re-read; ${seededPostings.added} added this bake) / unchecked ${stubCount("unchecked")} / tombstones ${stubCount("tombstone")}; ${withPay} show employer-stated pay on the page (none in the markup); ${titlesDisambiguated} title${titlesDisambiguated === 1 ? "" : "s"} took its town, its stated date or a short reference to stay unique; fresh budget ${freshBudget} (carried live ${carriedLive}, ceiling ${POSTING_PAGE_CEILING}; ${retiredExpiring} expiring within ${POSTING_EXPIRY_NEAR_DAYS} days gave way to the reserve; ${retiredRunway} carried and ${freshShortRunway} new with under ${POSTING_MIN_DAYS_LEFT} days of window left not written live); ${countryMismatch} with a location ending in another country (job markup withheld; a carried one keeps its page under D7 and is on the dry run); ${nameWithheld} carried with an employer name the gate refuses (job markup withheld, "the employer" printed, on the dry run); ${unreadWithheld} Workday page${unreadWithheld === 1 ? "" : "s"} neither this bake nor a daily check from the last ${OPEN_READ_FRESH_HOURS} h read as open (${CHECK_READS.size} check read${CHECK_READS.size === 1 ? "" : "s"} in scripts/seo-seed/employer-stated.txt; job markup withheld, the page kept; the rule ${CHECK_READS_FRESH ? "on" : `OFF, the file's newest line ${CHECK_READS.size ? `older than ${OPEN_READ_FRESH_HOURS} h` : "missing"}`}); carry base: live sitemap ${liveSitemap ? "read" : "UNREAD"}, ledger ${ledgerSource}; job markup ${D.JOB_POSTING_MARKUP === false ? "OFF by the owner's STOP switch (src/config/seo-switches.ts): every live page kept, none marked up" : "on"}`);
       // CONTENT-9: new postings left out as the same job as a page claimed before them.
       console.log(`[prerender-seo] posting pages: ${freshSameJob} new posting${freshSameJob === 1 ? "" : "s"} left out as the same job as a page already claimed (same employer and place, a title a typo apart, descriptions 0.95 the same); a carried duplicate is a retired stub naming its twin`);
       // A carried page the board did not answer for is the symptom to look at
@@ -3895,6 +3951,8 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
     systemName: (source) => D.systemLabel(source) ?? String(source ?? ""),
     fieldLabel: (slug) => (slug === "other" ? "Roles we could not sort into a field" : CATEGORY_LANDERS.find(([s]) => s === slug)?.[1] ?? String(slug).replace(/_/g, " ")),
     fieldHref: (slug) => (CATEGORY_LANDERS.some(([s]) => s === slug) ? `/jobs/field/${slug}` : null),
+    // The field table's two weeks, by the browser page's own rule (DS-1.29).
+    fieldWeeks: (cats) => D.fieldWeeks(cats),
   });
   for (const [k, v] of Object.entries(DATA_FIGURES)) {
     if (!v.read) console.warn(`[prerender-seo] /${k} data page: figures UNREAD — it ships its prose and says so`);
@@ -4121,6 +4179,33 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
         for (const [t, j] of intelRead) intelOf.set(t, j);
         if (intelSkipped) console.warn(`[prerender-seo] company intel: stopped early (deadline or repeated failures) — ${intelSkipped} of ${intelAsked.length} employer pages state no places or fields this bake`);
       }
+      // "IS {X} HIRING?" (SEO audit 2026-11-28, upgrade 7): get_company_growth
+      // for every lander token in ONE call, from growthBudget (boardBudget's
+      // reserved read). Rows are keyed by their own company_token and a page
+      // reads only its own token's row. A skipped or failed read leaves the
+      // map empty: every page prints its count sentence and no growth one.
+      const growthOf = new Map();
+      {
+        const growthAsked = LANDERS.filter((c) => !D.isCollidedToken(c.token) && landerKindOf(c.token) === "employer").map((c) => c.token);
+        const growthRead = supaUrl6 && supaKey6
+          ? await readLanderGrowth({
+            tokens: growthAsked,
+            budget: growthBudget,
+            fetchGrowth: async (tokens) => {
+              const r = await fetch(`${supaUrl6}/rest/v1/rpc/get_company_growth`, {
+                method: "POST",
+                headers: { apikey: supaKey6, Authorization: `Bearer ${supaKey6}`, "Content-Type": "application/json" },
+                body: JSON.stringify({ p_tokens: tokens }),
+                signal: AbortSignal.timeout(30000),
+              });
+              return r.ok ? await r.json() : null;
+            },
+          })
+          : { rows: null, state: "skipped", asked: growthAsked.length };
+        for (const [t, row] of D.growthRowsByToken(growthRead.rows)) growthOf.set(t, row);
+        if (growthRead.state !== "read" && growthRead.asked) console.warn(`[prerender-seo] company growth: ${growthRead.state === "failed" ? "the batched read failed" : "not read (offline or no board-call budget left)"} — none of ${growthRead.asked} employer pages prints a growth sentence this bake`);
+        else if (growthRead.state === "read") console.log(`[prerender-seo] company growth: one read, ${growthOf.size} of ${growthRead.asked} tokens answered`);
+      }
       // Each employer's listing: the never-read and oldest first, one board
       // read each from openingsBudget; every answer joins the ledger's cache.
       const listedTokens = primaries0.filter((c) => !c.unreadable).map((c) => c.token);
@@ -4210,8 +4295,15 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
         const openN = openRolesOf(c);
         const pooled = pooledOpen(c);
         const nameShared = c.primary !== c.token && c.sameEmployer === false;
+        const growthRow = growthOf.get(c.token) ?? null;
+        // The same sentence React's card prints (src/lib/company/hiring-line.ts),
+        // from this page's own count, its counted day and its OWN token's row.
+        const hiringLine = D.hiringLine({
+          name: c.name, openN: pooled ? pooled.open : openN, countedOn: COUNTED_ON, boards: pooled ? pooled.boards : 1,
+          growth: growthRow ? { verdict: growthRow.verdict, row: growthRow } : null, minRatePct: D.HIRING_LINE_GROWTH_MIN_RATE_PCT, lang: "en",
+        });
         return companyLanderPage({
-          token: c.token, name: c.name, primaryToken: info.primary.token, robots, canonicalTo, openN: pooled ? pooled.open : openN, boards: pooled ? pooled.boards : 1,
+          token: c.token, name: c.name, primaryToken: info.primary.token, robots, canonicalTo, openN: pooled ? pooled.open : openN, boards: pooled ? pooled.boards : 1, hiringLine,
           countedOn: COUNTED_ON, intelOn: TODAY, facts: info.facts, openings: info.openings, openingsAt: info.at, vendor: vendorOfToken(c.token), nameShared, collision: collisionOf(c.token), boardCompanies,
           site: SITE, esc, possessive, fmt: (n) => fmt(n), href: landerPath, kind: landerKindOf(c.token), copy: KIND_COPY,
         });
@@ -4622,7 +4714,7 @@ export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCA
         jsonLd: [datasetLd({
           name: "Resume Booster Weekly Hiring Trends",
           windowDays: 35,
-          variables: ["roles employers dated each week", "closure events logged each week", "remote and early-career roles each week (floors)", "new postings by field, last 7 days against the 7 before"],
+          variables: ["roles employers dated each week", "closure events logged each week", "remote and early-career roles each week (floors)", DATA_FIGURES.trends.fieldVariable ?? "new postings by field"],
           description: "Weekly hiring data computed from official company job boards: roles employers dated each week, the fields they are in, and the closure events logged each week, where a posting coming down is never called a hire.",
           path: "/hiring-trends",
           modified: DATA_FIGURES.trends.modified,

@@ -576,7 +576,13 @@ describe("a median drawn from a window that cannot hold one — the seven-day fl
     // text with one change, a role that came back counted as a re-list rather
     // than a second fill. The seven-day-floor property is untouched; the pins
     // follow the definitions that run.
-    const COMPANY_CURVE = "20261112192000_a_role_that_came_back_is_no_fill_in_the_chain.sql";
+    // MOVED, NOT DROPPED, a tenth time, the company curve alone: on
+    // 2026-11-21 (bug-fix build, data-pages lane, S10-036) it is re-issued
+    // letter for letter except that its two reads of the token list pass
+    // through a cap on how many boards a page may ask for at once. The
+    // seven-day-floor property is untouched; the pin follows the definition
+    // that runs.
+    const COMPANY_CURVE = "20261207151000_a_company_curve_takes_no_more_boards_than_a_page_sends.sql";
     const CATEGORY_CURVE = "20261112192500_a_role_that_came_back_is_no_fill_in_the_field_pool.sql";
     expect(LIVE.get("get_company_fill_curve")?.file).toBe(COMPANY_CURVE);
     expect(LIVE.get("get_category_fill_curve")?.file).toBe(CATEGORY_CURVE);

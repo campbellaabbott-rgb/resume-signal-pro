@@ -10,25 +10,13 @@ export interface RefreshProgress {
   coldDone: number;
   /** recent failed board names, for the status endpoint (bounded by the caller) */
   failedAcc: string[];
-  /**
-   * How many boards actually failed this pass. failedAcc is CAPPED at the last
-   * 120 entries, and every consumer read that ceiling as the count — so a pass
-   * failing 120 boards looked identical to one failing 3,000, and any class
-   * breakdown drawn from the array samples the pass's tail rather than its
-   * population. The cap stays (the array lives in a meta row); the count
-   * travels beside it.
-   */
+  // Rationale: docs/job-board-index-notes.md#t105-53
   failedTotal?: number;
   /** SUP-a: the chain hop whose admission or slice end wrote this stamp (runRefresh adds it; advanceProgress never carries it). */
   hop?: number;
 }
 
-// NOTE FOR THE NEXT FIELD ADDED HERE: advanceProgress builds `next` as an
-// EXPLICIT object literal, not a spread of `prev`. A field added to this
-// interface and passed in by the caller is therefore dropped on every slice
-// unless it is also listed in both return paths below — which is precisely
-// how failedTotal shipped reading 0 forever in 2026-08-24.18, one build after
-// it was introduced to fix a different silently-dropped number.
+// Rationale: docs/job-board-index-notes.md#t105-54
 
 /**
  * Advance the cursors for one hop.
@@ -62,8 +50,7 @@ export function advanceProgress(params: {
   const cold = (prev.cold + baseSliceLen) % len;
   return {
     next: { hot: prev.hot, cold, coldDone: prev.coldDone + 1, failedAcc: prev.failedAcc, failedTotal: prev.failedTotal },
-    // A hop that consumed nothing (empty tail slice) hasn't wrapped, even
-    // though cold === prev.cold satisfies a naive "went backwards" test.
+    // Rationale: docs/job-board-index-notes.md#t105-56
     wrapped: baseSliceLen > 0 && cold < prev.cold,
   };
 }
@@ -73,12 +60,7 @@ export function isPassDone(p: RefreshProgress, hotListLen: number, coldSlicesPer
   return p.hot >= hotListLen && p.coldDone >= coldSlicesPerPass;
 }
 
-/**
- * How many base boards the cold cursor passes after a slice that survived: up
- * to the first one neither started nor skipped as dormant. A count of starts
- * re-read the board after each dormant skip, and passed a board deferred ahead
- * of later starts (sweep S8-087; rationale n446 in docs/job-board-index-notes.md).
- */
+// Rationale: docs/job-board-index-notes.md#t105-57
 export function baseConsumedPrefix(baseKeys: readonly string[], consumed: ReadonlySet<string>): number {
   const i = baseKeys.findIndex((k) => !consumed.has(k));
   return i === -1 ? baseKeys.length : i;

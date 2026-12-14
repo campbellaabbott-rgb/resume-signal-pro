@@ -753,7 +753,8 @@ describe("a lap may not carry evidence it did not gather", () => {
     // reports the WRAP as an ending re-opens the self-certifying denominator.
     // Each of these returns must carry the field explicitly.
     for (const fn of ["fetchWorkday", "fetchOracle", "fetchSmartRecruiters", "fetchRippling"]) {
-      const sig = new RegExp(`async function ${fn}\\(s: JobSource, startOffset = 0\\): Promise<\\{([^}]*)\\}`);
+      // .105: fetchWorkday also takes a slice's appliedFacets and its stated end (n1831).
+      const sig = new RegExp(`async function ${fn}\\(s: JobSource, startOffset = 0(?:, [^)]*)?\\): Promise<\\{([^}]*)\\}`);
       const m = sig.exec(CODE);
       expect(m, `${fn} moved or changed shape — re-anchor`).toBeTruthy();
       expect(m![1], `${fn} must report feedEnded`).toContain("feedEnded");

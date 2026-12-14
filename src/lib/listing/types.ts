@@ -28,6 +28,8 @@ export interface ListingJob {
   department?: string | null;
   category?: string | null;
   postedAt?: string | null;
+  /** Paylocity/UKG re-posts: the date the employer's posting page says it was first posted (job_board_postings.first_posted_at). */
+  firstPostedAt?: string | null;
   missingSince?: string | null;
   /** When we last read THIS BOARD's feed (job_board_verifications.verified_at). */
   recheckedAt?: string | null;

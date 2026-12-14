@@ -1,0 +1,62 @@
+{
+  "jobAlerts": {
+    "heading": "Recevez par e-mail les nouvelles {{label}}",
+    "lede": "Chaque jour où de nouvelles offres paraissent sur les sites carrières des entreprises. Sans compte, et un clic pour arrêter.",
+    "check": "Consultez votre boîte de réception : nous vous avons envoyé un lien pour activer l'alerte.",
+    "emailLabel": "Adresse e-mail",
+    "placeholder": "vous@exemple.com",
+    "submit": "Recevoir les nouvelles offres",
+    "invalid": "Saisissez une adresse e-mail valide.",
+    "error": "Une erreur est survenue. Réessayez dans une minute.",
+    "tooMany": "Trop d'inscriptions depuis ce réseau. Réessayez plus tard.",
+    "privacyNote": "Nous utilisons votre adresse uniquement pour ces alertes.",
+    "privacyLink": "Confidentialité",
+    "unsubscribe": "Arrêter cette alerte emploi. Les autres alertes de cette adresse ne changent pas.",
+    "unsubscribeSwitch": "Les offres ne correspondent pas ? Vous pouvez demander un autre poste à la place.",
+    "unsubscribeSwitchDone": "Toujours en recherche ? Vous pouvez demander des alertes pour un autre poste.",
+    "unsubscribeSwitchLink": "Choisir un poste",
+    "labelAll": "offres",
+    "labelField": "offres en {{field}}",
+    "labelCompany": "offres chez {{company}}",
+    "labelSearch": "offres « {{q}} »",
+    "confirm": {
+      "metaTitle": "Confirmez votre alerte emploi | Resume Booster",
+      "metaDescription": "Activez l'alerte emploi que vous avez demandée.",
+      "title": "Activez votre alerte emploi",
+      "lede": "Appuyez sur le bouton et nous vous enverrons les nouvelles offres chaque jour où il y en a. Vous pouvez l'arrêter depuis n'importe lequel de ces e-mails.",
+      "button": "Activer mon alerte",
+      "doneNamed": "C'est fait. Chaque jour où de nouvelles offres pour {{label}} paraissent, nous vous les enverrons.",
+      "done": "C'est fait. Chaque jour où de nouvelles offres paraissent, nous vous les enverrons.",
+      "seeJobs": "Voir les offres maintenant",
+      "scanTip": "Avant de postuler, comparez votre CV à une offre avec l'analyse gratuite.",
+      "scanLink": "Analyser mon CV",
+      "invalid": "Ce lien n'est pas valide ou a déjà été utilisé. Réinscrivez-vous depuis n'importe quelle page d'offres.",
+      "error": "Une erreur est survenue. Réessayez dans une minute.",
+      "missing": "Ouvrez le lien de votre e-mail de confirmation pour activer l'alerte."
+    },
+    "shareSearch": "Copier un lien vers cette recherche",
+    "shareCopied": "Lien copié : tout le monde peut ouvrir cette recherche",
+    "shareFailed": "Impossible de copier le lien",
+    "nav": "Alertes emploi",
+    "labelSearchIn": "offres « {{q}} » à {{place}}",
+    "labelRemote": "offres « {{q}} » en télétravail",
+    "page": {
+      "metaTitle": "Alertes emploi gratuites par e-mail | Resume Booster",
+      "metaDescription": "Dites-nous le poste recherché et où. Nous vous envoyons les nouvelles offres des sites carrières des entreprises chaque jour où il y en a. Gratuit, sans compte.",
+      "title": "Des alertes emploi gratuites pour les postes que vous voulez",
+      "lede": "Indiquez le poste et le lieu. Chaque jour où des entreprises publient de nouvelles offres correspondantes sur leurs propres sites carrières, nous vous les envoyons. Gratuit, sans compte, un clic pour arrêter.",
+      "roleLabel": "Poste recherché",
+      "rolePlaceholder": "ex. infirmier diplômé",
+      "placeLabel": "Lieu (facultatif)",
+      "placePlaceholder": "ex. Lyon",
+      "remote": "Télétravail uniquement",
+      "needRole": "Indiquez le poste recherché.",
+      "another": "Ajouter un autre poste",
+      "seeNow": "Voir les offres maintenant",
+      "how": "Comment ça marche : un e-mail de confirmation, puis un e-mail seulement les jours où il y a du nouveau, jamais un e-mail vide."
+    },
+    "posting": {
+      "goneLink": "Recevez des alertes gratuites par e-mail pour des postes comme celui-ci"
+    }
+  }
+}

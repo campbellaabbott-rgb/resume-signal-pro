@@ -8,7 +8,8 @@
 #   - initialize's instructions start with search_jobs, carry the six apply
 #     rules, name no price and no Agent plan or Pass, and fit in 2,048
 #     characters;
-#   - a keyless tools/list lists exactly the ten keyless tools, carries no
+#   - a keyless tools/list lists exactly the keyless tools (ten, and
+#     create_job_alert since agent-mcp.2026-12-12.1), carries no
 #     oauth2 scheme while sign-in is off, gives every tool a title and the
 #     four explicit hints, and is 25,000 bytes or less; the same list read as
 #     ChatGPT's user agent names no price, plan, checkout or tracking tag;
@@ -42,7 +43,7 @@ node -e '
 const fs=require("fs");const ok=(c,m)=>console.log((c?"PASS":"FAIL")+"  "+m);
 const rd=(f)=>{try{return JSON.parse(fs.readFileSync(f,"utf8"))}catch{return null}};
 const raw=(f)=>{try{return fs.readFileSync(f,"utf8")}catch{return ""}};
-const KEYLESS=["board_stats","search_jobs","search","fetch","get_job","get_jobs","check_jobs_open","employer_hiring_record","employer_growth","apply_myself"];
+const KEYLESS=["board_stats","search_jobs","search","fetch","get_job","get_jobs","check_jobs_open","employer_hiring_record","employer_growth","apply_myself","create_job_alert"];
 const PROMPTS=["browse_jobs","find_roles_for_my_cv","apply_myself","apply_to_my_shortlist"];
 const ins=String((((rd("/tmp/vd_82_init.json")||{}).result)||{}).instructions||"");
 if(!ins)console.log("FAIL  initialize answered no instructions");
@@ -58,7 +59,7 @@ const body=raw("/tmp/vd_82_tools.json");const tools=(((rd("/tmp/vd_82_tools.json
 if(!tools.length)console.log("FAIL  keyless tools/list answered no tools: "+body.slice(0,140));
 else{
   const names=tools.map((t)=>t.name).sort();
-  ok(JSON.stringify(names)===JSON.stringify([...KEYLESS].sort()),"keyless tools/list names the ten keyless tools ("+names.join(", ")+")");
+  ok(JSON.stringify(names)===JSON.stringify([...KEYLESS].sort()),"keyless tools/list names the "+KEYLESS.length+" keyless tools ("+names.join(", ")+")");
   ok(!/"oauth2"/.test(body),"keyless tools/list carries no oauth2 scheme (present = a list that offers a sign-in that cannot finish while sign-in is off)");
   const bytes=Buffer.byteLength(body);ok(bytes<=25000,"keyless tools/list is "+bytes+" bytes (want 25,000 or less)");
   const bad=tools.filter((t)=>!t.title||!t.annotations||["readOnlyHint","destructiveHint","idempotentHint","openWorldHint"].some((h)=>typeof t.annotations[h]!=="boolean")).map((t)=>t.name);

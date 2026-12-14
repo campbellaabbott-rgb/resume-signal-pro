@@ -32,7 +32,19 @@ export const MCP_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/agent-
  * The hosts that sign a person in (no key field) — the server's fact is
  * about all of them, so the full table. Read off the host mirror, never typed.
  */
-const chatHosts = () => andList(MCP_HOSTS.filter((h) => !h.header).map((h) => h.name));
+const chatHosts = (list: ListJoin = andList) => list(MCP_HOSTS.filter((h) => !h.header).map((h) => h.name));
+
+/**
+ * THE SENTENCES IN THE READER'S LANGUAGE (sweep SH-03). Each sentence the
+ * test prints is an agentConnect key in all nine locales; the page hands in
+ * its t (key, English, values) as `say` and a list joiner in the reader's
+ * language as `list`. A caller that hands in neither (the guard, a script)
+ * gets the English, with the values put in the same way i18next puts them.
+ */
+export type Say = (key: string, english: string, values?: Record<string, string | number>) => string;
+export type ListJoin = (items: readonly string[]) => string;
+export const inEnglish: Say = (_key, english, values = {}) =>
+  english.replace(/\{\{(\w+)\}\}/g, (_m, name: string) => String(values[name] ?? ""));
 
 export interface McpTestReport {
   /** Whether initialize answered at all; the sentence below explains either way. */
@@ -170,40 +182,73 @@ export async function readSignInFromServer(url: string, fetchImpl: Fetch = (i, i
 }
 
 /** The sign-in clause of the sentence, by state — the only branch the page takes on the fact. */
-export function signInLine(state: SignInState, checkedAt: string | null): string {
+export function signInLine(state: SignInState, checkedAt: string | null, say: Say = inEnglish, list: ListJoin = andList): string {
   switch (state) {
     case "on":
-      return "switched on — those apps show a Connect card when a tool needs your account.";
+      return say("agentConnect.signInOn", "switched on — those apps show a Connect card when a tool needs your account.");
     case "off":
       // CJ-08: what works is said as enough, because it is; no chat reader
       // is sent to another app for a key they do not need.
-      return `not available yet, and not needed to search, read postings in full or apply yourself: from those apps ${andList(MCP_ANON_TOOL_NAMES)} answer with no sign-in, and a tool that needs your account says so in words instead of showing a card.`;
+      return say(
+        "agentConnect.signInOff",
+        "not available yet, and not needed to search, read postings in full or apply yourself: from those apps {{tools}} answer with no sign-in, and a tool that needs your account says so in words instead of showing a card.",
+        { tools: list(MCP_ANON_TOOL_NAMES) },
+      );
     default:
-      return `could not be checked just now${checkedAt ? ` (the server's last check was ${checkedAt})` : ""}; try again in a minute.`;
+      return checkedAt
+        ? say("agentConnect.signInUnknownChecked", "could not be checked just now (the server's last check was {{checkedAt}}); try again in a minute.", { checkedAt })
+        : say("agentConnect.signInUnknown", "could not be checked just now; try again in a minute.");
   }
 }
 
 /** The report, in words. Every number comes from the report or the mirrors. */
-export function describeTest(r: McpTestReport): string {
+export function describeTest(r: McpTestReport, say: Say = inEnglish, list: ListJoin = andList): string {
   if (!r.reached) {
-    const what = r.rpcError ? r.rpcError : r.status ? `HTTP ${r.status}` : "no response";
-    return `Could not reach the server from this browser: ${what}. Your agent may still reach it — try step 1 for your app, or check the troubleshooting list below.`;
+    const what = r.rpcError ? r.rpcError : r.status ? `HTTP ${r.status}` : say("agentConnect.testNoResponse", "no response");
+    return say(
+      "agentConnect.testUnreached",
+      "Could not reach the server from this browser: {{what}}. Your agent may still reach it — try step 1 for your app, or check the troubleshooting list below.",
+      { what },
+    );
   }
-  const head = `The server answered: ${r.serverName ?? "unnamed"}, version ${r.serverVersion ?? "unknown"} — ${r.toolCount ?? "?"} tools, ${r.promptCount ?? "?"} prompts.`;
+  const head = say("agentConnect.testHead", "The server answered: {{name}}, version {{version}} — {{tools}} tools, {{prompts}} prompts.", {
+    name: r.serverName ?? say("agentConnect.testUnnamed", "unnamed"),
+    version: r.serverVersion ?? say("agentConnect.testUnknownVersion", "unknown"),
+    tools: r.toolCount ?? "?",
+    prompts: r.promptCount ?? "?",
+  });
   let searchLine: string;
   if (r.search?.ok) {
-    const left = r.search.left !== null ? `${r.search.left} of ${r.search.ipCap ?? MCP_ANON_CAPS.otherPerConnection}` : "an unknown number of";
-    const world = r.search.left !== null && r.search.globalLeft !== null && r.search.globalLeft < r.search.left ? ` (${r.search.globalLeft} across every unkeyed caller — that number binds first)` : "";
-    searchLine = `Search works with no key: asked for the ${MCP_ANON_CAPS.searchRows} results an unkeyed search allows for "${MCP_TEST_QUERY}" and got ${r.search.rows}; ${left} free calls left today from your network address${world}.`;
+    const asked = { asked: MCP_ANON_CAPS.searchRows, query: MCP_TEST_QUERY, got: r.search.rows };
+    if (r.search.left !== null) {
+      const world = r.search.globalLeft !== null && r.search.globalLeft < r.search.left
+        ? ` ${say("agentConnect.testWorld", "({{n}} across every unkeyed caller — that number binds first)", { n: r.search.globalLeft })}`
+        : "";
+      searchLine = say(
+        "agentConnect.testSearchOk",
+        "Search works with no key: asked for the {{asked}} results an unkeyed search allows for \"{{query}}\" and got {{got}}; {{left}} of {{cap}} free calls left today from your network address{{world}}.",
+        { ...asked, left: r.search.left, cap: r.search.ipCap ?? MCP_ANON_CAPS.otherPerConnection, world },
+      );
+    } else {
+      searchLine = say(
+        "agentConnect.testSearchOkLeftUnknown",
+        "Search works with no key: asked for the {{asked}} results an unkeyed search allows for \"{{query}}\" and got {{got}}; an unknown number of free calls left today from your network address.",
+        asked,
+      );
+    }
   } else if (r.search && r.search.ok === false) {
     const refused = r.search;
-    searchLine = `The search was refused: ${refused.error}${refused.fix ? ` ${refused.fix}` : ""}`;
+    searchLine = say("agentConnect.testRefused", "The search was refused: {{error}}{{fix}}", { error: refused.error, fix: refused.fix ? ` ${refused.fix}` : "" });
   } else if (r.rpcError) {
-    searchLine = `The search did not run: ${r.rpcError}.`;
+    searchLine = say("agentConnect.testDidNotRun", "The search did not run: {{error}}.", { error: r.rpcError });
   } else {
-    searchLine = "The search did not answer.";
+    searchLine = say("agentConnect.testNoAnswer", "The search did not answer.");
   }
-  return `${head} ${searchLine} Sign-in for ${chatHosts()}: ${signInLine(r.signIn.state, r.signIn.checkedAt)}`;
+  const signIn = say("agentConnect.testSignIn", "Sign-in for {{hosts}}: {{clause}}", {
+    hosts: chatHosts(list),
+    clause: signInLine(r.signIn.state, r.signIn.checkedAt, say, list),
+  });
+  return `${head} ${searchLine} ${signIn}`;
 }
 
 export { MCP_SIGN_IN_META_KEY };

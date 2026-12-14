@@ -86,7 +86,7 @@ export interface LdBaseSalary {
 }
 
 // Rationale: docs/job-board-index-notes.md#n1303-export-function-jobpostingld-html-string
-export function jobPostingLd(html: string): { description: string | null; pay: LdBaseSalary | null } {
+export function jobPostingLd(html: string): { description: string | null; pay: LdBaseSalary | null; posted: string | null } {
   const re = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
   for (const m of (html || "").matchAll(re)) {
     let parsed: unknown;
@@ -97,13 +97,13 @@ export function jobPostingLd(html: string): { description: string | null; pay: L
     }
     const nodes = Array.isArray(parsed) ? parsed : [parsed];
     for (const node of nodes) {
-      const n = node as { "@type"?: unknown; description?: unknown; baseSalary?: unknown } | null;
+      const n = node as { "@type"?: unknown; description?: unknown; baseSalary?: unknown; datePosted?: unknown } | null;
       if (n && n["@type"] === "JobPosting" && typeof n.description === "string" && n.description.length > 100) {
-        return { description: n.description, pay: ldBaseSalary(n.baseSalary) };
+        return { description: n.description, pay: ldBaseSalary(n.baseSalary), posted: typeof n.datePosted === "string" ? n.datePosted : null };
       }
     }
   }
-  return { description: null, pay: null };
+  return { description: null, pay: null, posted: null };
 }
 
 /** The MonetaryAmount's figures, unchanged. Null when there is nothing to read. */

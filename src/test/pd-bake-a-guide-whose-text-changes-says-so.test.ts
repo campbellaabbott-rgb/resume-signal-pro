@@ -17,7 +17,8 @@ import { createHash } from "node:crypto";
 import { GUIDES, type Guide } from "@/data/guides";
 
 const RECORDED: Record<string, { hash: string; updated: string }> = {
-  "why-resumes-get-rejected": { hash: "16227d3ef5313fba", updated: "2026-07-06" },
+  // 2026-11-28 (ORPH-06): the scanner's count of its checks is read from the list the scanner page draws.
+  "why-resumes-get-rejected": { hash: "a42595c16fa72580", updated: "2026-11-28" },
   "ats-auto-rejection-myth": { hash: "393684fd362a65c7", updated: "2026-07-06" },
   "resume-keywords-guide": { hash: "3eeb80151ceb3f02", updated: "2026-07-06" },
   "career-change-resume": { hash: "4178157bbd57fede", updated: "2026-10-24" },

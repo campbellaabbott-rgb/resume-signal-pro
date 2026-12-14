@@ -8,6 +8,48 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.107
+
+Load-time round, 2026-12-08. Every list call read `job_board_meta` k='refresh_head'
+before searching: 135-343 ms of a 710-1,145 ms answer, measured on live calls
+(`phaseMs.meta_read`). The row moves once per refresh pass, so `meta-cache.ts`
+holds it in the isolate for 15 seconds and hands each request its own copy; this
+isolate's own write of the row drops the hold. A held answer reports
+`phaseMs.meta_read` near 0. No migration; deploy after .106.
+
+## 2026-09-09.106
+
+BOARD-105-QUALITY (branch grow/105-quality, cut from grow/105-fixes; result-quality audit 2026-12-08, "everyone's searches working with no errors"). Not deployed: deploy after .105. No migration, no other function.
+
+WHAT .106 DOES
+- One requisition is one posting on a page (n1836): connector pages (groupSimilar:false, the MCP's) now pass collapseClusters with a requisition key (Workday tenant + req id less a 1-2 digit copy suffix after 3+ digits, or the ADP item id, + title + place). Grouped pages are unchanged. Corpus: 46 rows fold, 0 with another title or place; 144 same-title groups that are distinct requisitions stay.
+- A place that names its country is filed under it (n1837-n1839, COUNTRY_MAP_VERSION 14): "SF Office", "HQ: X", "X (Hybrid)" read their city; a UKG alpha-3 head ("KAZ - Almaty") reads its country; Metro Manila, Almaty, Saipan, Yarraville, SF added. USAJOBS keeps its own country first, so Saipan stays US. 3,870 served places: 67 filled, 0 earlier readings changed.
+- 42 catalogue names that were logo captions, file names or slugs take the name the board's own postings use (n1840, NAME_SYNC_VERSION 8 renames stored rows): e.g. merged -> Texas Windstorm Insurance Association, Umusic -> Universal Music Group, Gohealthuc -> GoHealth Urgent Care, Mlscnet -> Micronesian Legal Services Corporation.
+
+Verify: scripts/verify-deploy.d/99zzzzzzzzzzz-board-105-quality.sh (B106-1 to B106-3). Corpus and measurements: ~/.config/resumebooster/result-quality-2026-12-08/.
+
+## 2026-09-09.105
+
+BOARD-105 (branch grow/105-fixes, cut from fix/1122-search-place, which stacks on grow/104-board, with grow/105-w5-partition merged in; jobs audit 2026-12-08, "fix everything"). Not deployed: the owner deploys job-board and applies one migration.
+
+Ships:
+- job-board 2026-09-09.105. No other function: the new modules (workday-walk.ts, workday-s22.ts, reposted.ts, and workday-partition.ts from the W5 branch) are imported by job-board alone.
+- One migration, 20261208120000 (job_board_postings.first_posted_at, nullable, catalog-only). Either order with the function: .105 writes the column in its own update and ignores the error until the column exists.
+- A frontend publish (the merge into main makes it): the Posted row says "First posted ..., re-posted ..." where a row carries the first date, in nine locales (ingest-parsers shard).
+- Room step first (e1baea433): two-line comment runs in index.ts and the comment runs of six small job-board files moved to docs/job-board-index-notes.md, so job-board + _shared measure under the 4,440,000-byte trigger after .105.
+
+WHAT .105 DOES
+- Capped Workday boards (n1831): the 14 PARTITION_BOARDS are walked by facet slices, each visit one page or one bounded slice walk that stops at the slice's own stated end; the lap proves only through proveLap. Records in deep_cursor.__wdpart; status.deepCursor.laps.partitioned counts them. A board mid-walk at the deploy finishes that walk first.
+- USAJOBS (n1834): every search page asks DatePosted=30&SortField=opendate&SortDirection=desc. A passed close date was already closed by XR-1.
+- Workday 403 S22 (n1832): checkLive reads the errorCode; with WORKDAY_S22_CLOSES a second S22 read closes the posting. THE FLAG SHIPS OFF (false): no 300-row corpus exists, so behaviour is .104's.
+- Re-posts (n1833): the description sweep stores the posting page's first date for Paylocity/UKG when over a day before posted_at. posted_at, effective_posted and the 30-day fence are unchanged. Rows already described get the date only when re-admitted and described again.
+- Workday closed share (n1835): the proving visit keeps c/h on the lap record; status.deepCursor.laps.workdayClosedShare pools each Workday board's latest lap.
+
+AFTER THE DEPLOY
+- scripts/verify-deploy.d/99zzzzzzzzzz-board-105.sh (B105-1 to B105-4), read-only.
+- Read status.cursor.cold twice, an hour apart (rotation cadence): a partitioned visit costs no more than a plain one.
+- PR #103 (seo/1206-bake-keep) carries POSTING_MIN_DAYS_LEFT = 7 in scripts/prerender-seo.mjs; untouched here.
+
 ## 2026-09-09.103
 
 BOARD-103 (branch grow/103-integration on bug round B's tip 0b9d5dfab, which carries bug round A and GitHub main c2b1bd743; since the review it also carries B's later tip ed83910c6 and GitHub main 9c9234e9a; reservation `board-103`, deployOrder 4.6, after the bug round). The CLEAR-jobs program's first build (~/.config/resumebooster/jobs-clear-2026-11-17/spec.md section 3 and spec-final.md section 3). Four lanes cut from 0b9d5dfab, merged with git merge --no-ff in the order grow/103-db (d1368a7a2), grow/103-catalogue, grow/103-core-lap (b4433a3d0), grow/103-core-search-pay (81999b326). One conflict, in docs/job-board-index-notes.md: core-lap's n1585-n1591 and core-search-pay's n1600-n1602, both kept in that order (no number collided). index.ts merged without a conflict.

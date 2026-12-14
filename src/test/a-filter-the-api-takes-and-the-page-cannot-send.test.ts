@@ -89,6 +89,20 @@ const CHIP_BLOCK = (() => {
   if (end <= start) throw new Error("the activeFilters dependency list moved — RE-ANCHOR this guard, do not widen the slice");
   return JOBS_CODE.slice(start, end);
 })();
+/**
+ * A region of JOBS_CODE between two spellings of CODE, or a throw. The two
+ * slices below used to call `slice(indexOf(a), indexOf(b))` directly, and both
+ * end spellings had left Jobs.tsx: indexOf returned -1, each slice ran to the
+ * end of the file, and each guard passed on whatever text came later. A
+ * missing anchor now fails the test by name instead of widening it.
+ */
+const between = (startAt: string, endAt: string, what: string): string => {
+  const start = JOBS_CODE.indexOf(startAt);
+  if (start < 0) throw new Error(`${what}: its start moved out of Jobs.tsx — RE-ANCHOR this guard`);
+  const end = JOBS_CODE.indexOf(endAt, start);
+  if (end <= start) throw new Error(`${what}: its end moved out of Jobs.tsx — RE-ANCHOR this guard, do not widen the slice`);
+  return JOBS_CODE.slice(start, end);
+};
 const LOCALES = resolve(root, "src/i18n/locales");
 const LOCALE_FILES = readdirSync(LOCALES).filter((f) => f.endsWith(".json"));
 
@@ -365,9 +379,11 @@ describe("one derivation, and everything downstream reads it", () => {
     // survives Clear all and narrows the board invisibly — which is exactly what
     // agentOnly, inclUncat and activelyHiring each did.
     const chipBlock = CHIP_BLOCK;
-    const relaxBlock = JOBS_CODE.slice(
-      JOBS_CODE.indexOf("const RELAX: Record<string, Partial<BoardFilterState>>"),
-      JOBS_CODE.indexOf("const candidates = activeFilters.slice(0, 4);"),
+    // The table ends where the rescue picks which chips to probe.
+    const relaxBlock = between(
+      "const RELAX: Record<string, Partial<BoardFilterState>>",
+      "const candidates = relaxableFilters.slice(",
+      "the relaxation table",
     );
     expect(chipBlock.length, "the chip array did not parse").toBeGreaterThan(400);
     expect(relaxBlock.length, "the relaxation table did not parse").toBeGreaterThan(200);
@@ -462,9 +478,11 @@ describe("a filter over a column employers leave blank says so", () => {
     // filters only, and a fraction on screen that nobody renders is not a
     // disclosure. `vendor` is 100% and is rendered anyway, so the line's silence
     // about it cannot be confused with the silence about an inactive filter.
-    const cov = JOBS_CODE.slice(
-      JOBS_CODE.indexOf("const fc = data?.filterCoverage;"),
-      JOBS_CODE.indexOf('t("jobsPage.filterCoverage"'),
+    // The clauses end where the dated coverage sentence renders them.
+    const cov = between(
+      "const fc = data?.filterCoverage;",
+      't("jobsPage.filterCoverageDated"',
+      "the coverage renderer",
     );
     expect(cov.length, "the coverage renderer did not parse").toBeGreaterThan(400);
     for (const [field, key] of [

@@ -46,7 +46,7 @@ describe("the board's field names", () => {
       { category: "security", total: 250, pay_pct: 50.5 },
     ]);
     expect(rows.map((r) => [r.label, r.total, r.pay_pct])).toEqual([
-      ["Product", 400, 60], ["Security & Trust", 250, 50.5], ["Other", 400, 30],
+      ["Product", 400, 60], ["Security & Cybersecurity", 250, 50.5], ["Other", 400, 30],
     ]);
   });
 });
@@ -68,9 +68,9 @@ describe("/pay-transparency's By field table", () => {
       },
     }));
     render(<MemoryRouter><PayTransparencyIndex /></MemoryRouter>);
-    await waitFor(() => expect(screen.getByText("Security & Trust")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Security & Cybersecurity")).toBeTruthy());
     const fields = [...document.querySelectorAll("[data-field]")].map((el) => el.querySelector("span")?.textContent);
-    expect(fields).toEqual(["Product", "Security & Trust", "People & Recruiting", "Other"]);
+    expect(fields).toEqual(["Product", "Security & Cybersecurity", "HR & Recruiting", "Other"]);
     for (const raw of ["product", "security", "other", "creative", "Media & Creative", "People & HR"]) {
       expect(fields, raw).not.toContain(raw);
     }

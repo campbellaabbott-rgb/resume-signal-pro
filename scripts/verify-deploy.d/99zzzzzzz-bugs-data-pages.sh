@@ -74,7 +74,9 @@
 #                 stated country (INFO until the reader states one).
 #   B14 S14X-269  llms.txt's quote promise rides on the grounded engine
 #                 (free-keyword-scan 2026-11-15.2 or later, above the hotfix).
-#   O1  NB-5      no staffing board on the actively-hiring list.
+#   O1  NB-5      no staffing board on the actively-hiring list: Distro and
+#                 the five Workable boards board .104 re-admits labelled
+#                 (OD1-AGENCY-5), which serve again from .104.
 #   O2  SEO-F24   the data pages' Dataset markup names a licence.
 #   O3  SEO-F03   /jobs/company/usasurveyjob is not indexable.
 #   O4  SEO-F10   an unbaked address is not served as an indexable homepage.
@@ -373,7 +375,8 @@ const bakeVerdict = (good, m) => say(good ? "PASS" : BAKE ? "FAIL" : "INFO", m +
     const sc = json("sc.json");
     const rowsOf = (c) => { const a = c && c.actively_hiring; return Array.isArray(a) ? a : a && Array.isArray(a.rows) ? a.rows : null; };
     const rows = sc.ok ? rowsOf(one(sc.j)) : null;
-    const named = ["weekday-1", "distro", "mercier-consultancy-group"];
+    // Distro and the held five, which board .104 re-admits labelled (OD1-AGENCY-5): from .104 they serve again.
+    const named = ["distro", "nogigiddy", "weekday-1", "hire-resolve-the-top-recruitment-agency", "mercier-consultancy", "mercier-consultancy-group"];
     if (!rows) say("INFO", "O1 NB-5 the stats cache carries no actively_hiring rows to judge (" + (sc.ok ? "no part" : "non-JSON") + ")");
     else if (/label/i.test(o1)) say("INFO", "O1 NB-5 the owner chose to label (" + o1 + "): the list keeps them, labelled by the lane that builds it");
     else { const hit = rows.filter((r) => named.includes(r.company_token)); say(hit.length ? "FAIL" : "PASS", "O1 NB-5 (" + o1 + ") the actively-hiring list holds " + (hit.length ? hit.map((r) => r.company_token).join(", ") : "none of the named staffing boards") + " over " + rows.length + " rows"); }

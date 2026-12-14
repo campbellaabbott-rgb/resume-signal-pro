@@ -121,6 +121,7 @@ function isolate() {
   const src = `function __isolate() {
     ${metaRead}
     const OVERSIZE_BOARDS = new Map();
+    const OVERSIZE_READS = new Map();
     ${liftedIfPresent("readMetaRow")}
     ${lifted("loadDynamicLight")}
     ${lifted("enrolDynamicLight")}

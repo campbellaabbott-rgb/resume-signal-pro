@@ -71,6 +71,8 @@ import {
 import { possessive } from "@/lib/company-display";
 import { postingLiveness, shownPosting } from "@/lib/listing/liveness";
 import { listingEmployer } from "@/lib/listing/employer";
+import { cleanApplyUrl } from "@/lib/listing/apply-url";
+import { postingSource } from "@/lib/employer-key";
 import { PostingDetail } from "@/components/jobs/listing/PostingDetail";
 import { moreRolesAllowed } from "@/lib/listing/more-roles";
 import { isBoardCategory } from "@/lib/job-board-categories";
@@ -78,6 +80,14 @@ import { ROUTE_PENDING_ATTRIBUTE, prerenderedPageShowing } from "@/lib/keep-prer
 
 // BELOW THE FOLD, SO NOT IN THE FIRST LOAD. The section and the card it
 // prints are fetched only when their place nears the viewport (MoreRolesSlot).
+// USE THIS JOB IN YOUR OWN AI (2026-12-08): the board pane's hand-off, loaded
+// after first paint (it reads the connector's tool table).
+const PostingAgentHandoff = lazy(() => import("@/components/jobs/listing/PostingAgentHandoff"));
+// Lazy for the same reason: it copies through agent-handoff, which the first paint does not need.
+const PostingShare = lazy(() => import("@/components/jobs/listing/PostingShare"));
+// The job alert for roles like this one (PostingAlert): below the fold, so lazy.
+const PostingAlert = lazy(() => import("@/components/jobs/listing/PostingAlert"));
+
 const MoreRolesAtEmployer = lazy(() =>
   import("@/components/jobs/listing/MoreRolesAtEmployer").then((m) => ({ default: m.MoreRolesAtEmployer })),
 );
@@ -385,6 +395,26 @@ export default function JobPosting() {
     postTrackEvent({ testName: "job_page", variant: "score_against_job", eventType: "view", metadata: { page: path } });
     navigate("/resume-checker#upload");
   };
+  // AN APPLY CLICK ON THIS PAGE IS RECORDED (behaviour plan 2026-12-08). The
+  // page never passed onApply, so the outbound click on the pages search
+  // engines send people to -- the nearest thing we see to helping someone
+  // get a job -- was recorded nowhere. Two records, as the board makes them:
+  // the job-board click beacon (job_board_search_clicks, no search id, since
+  // no search on this site produced the click), and an analytics row. The
+  // row is job_board/posting_apply, a variant the writer admits today; the
+  // plan's job_page/apply_click needs the allowlist change of its step 2.
+  // Fire-and-forget: the link opens the employer's page whatever happens.
+  const recordApply = () => {
+    if (!id) return;
+    void invokeJobBoard({ body: { action: "click", postingId: id, q: "", kind: "apply" } })
+      .catch((e) => console.warn("[JobPosting] click beacon failed:", e));
+    postTrackEvent({
+      testName: "job_board",
+      variant: "posting_apply",
+      eventType: "view",
+      metadata: { page: path, company: company || null, title: (shown?.title ?? "").slice(0, 120) || null },
+    });
+  };
   // THE GONE COPY IS FOR "GONE" ONLY. It used to cover every state that was
   // not ready, so a renderer that snapshotted while loading, after a transient
   // failure or under a budget refusal read "This posting is no longer live" as
@@ -510,6 +540,9 @@ export default function JobPosting() {
               <Button asChild size="sm">
                 <Link to="/jobs">{t("jobPostingPage.goneCta", "Search the live board")}</Link>
               </Button>
+              <Suspense fallback={null}>
+                <PostingAlert job={null} gone page={path} />
+              </Suspense>
             </div>
           )}
 
@@ -527,7 +560,21 @@ export default function JobPosting() {
                   surface="page"
                   description={{ text: description, state: description ? "loaded" : "unavailable" }}
                   showPayAbsence
+                  onApply={recordApply}
                   onCheckFit={canScore ? scoreAgainstThisJob : undefined}
+                  slots={{
+                    agentHandoff: (
+                      <Suspense fallback={null}>
+                        <PostingAgentHandoff
+                          job={{ id: shown.id, applyUrl: cleanApplyUrl(shown.applyUrl), title: shown.title, company: listingEmployer(shown) }}
+                          source={postingSource(shown)}
+                        />
+                        <div className="mt-3">
+                          <PostingShare id={shown.id} title={seoTitle} />
+                        </div>
+                      </Suspense>
+                    ),
+                  }}
                   sectionsOpen={99}
                   descriptionHeading={
                     <h2 className="mb-3 text-lg font-semibold text-foreground">
@@ -586,6 +633,10 @@ export default function JobPosting() {
                   </Link>
                 </p>
               )}
+
+              <Suspense fallback={null}>
+                <PostingAlert job={shown} page={path} />
+              </Suspense>
 
               {/* ONE LAZY READ, on scroll, of four more roles at this employer —
                   never on a token two hiring systems share or on USAJOBS,

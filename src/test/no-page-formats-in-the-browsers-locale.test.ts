@@ -21,8 +21,9 @@
  *   - except OWNER_ENGLISH: the owner's five dashboards, which are English and
  *     read by the owner alone, and the dashboard parts only they import (a
  *     listed part that a reader's page imports fails here, so the list cannot
- *     hide a reader's page), and UNSHIPPED, a component nothing imports (the
- *     same check: once something imports it, it is judged);
+ *     hide a reader's page). The one unimported component once left out, the
+ *     board's old hero, was deleted on 2026-11-21 (L4-16), so every other
+ *     source file is judged;
  *   - a filter's counts and a layoff line asked for in German print German
  *     figures, which the browser's default (en-US here) never did.
  * A region's name (Intl.DisplayNames) is not a number or a date and is not
@@ -57,7 +58,6 @@ const OWNER_PARTS = [
   "src/components/dashboard/WebhookTrendChart.tsx",
 ];
 const OWNER_ENGLISH = new Set([...OWNER_PAGES, ...OWNER_PARTS]);
-const UNSHIPPED = ["src/components/JobBoardHero.tsx"];
 
 /** Every non-test TypeScript source under src, as a repo-relative path. */
 function sources(dir = SRC): string[] {
@@ -142,7 +142,7 @@ describe("the scanner reads what it judges", () => {
 });
 
 describe("no page lets the browser pick the language of a number or a date", () => {
-  it.each(FILES.filter((f) => !OWNER_ENGLISH.has(f) && !UNSHIPPED.includes(f)))("%s", (file) => {
+  it.each(FILES.filter((f) => !OWNER_ENGLISH.has(f)))("%s", (file) => {
     expect(browserLocaleCalls(codeOf(readFileSync(join(ROOT, file), "utf8"))), "calls that follow the browser's language").toEqual([]);
   });
 });
@@ -158,11 +158,6 @@ describe("the files left out are read by no reader", () => {
     const importers = importersOf(part, FILES);
     expect(importers.length).toBeGreaterThan(0);
     expect(importers.filter((f) => !OWNER_ENGLISH.has(f)), "a reader's page imports an owner-English part").toEqual([]);
-  });
-
-  it.each(UNSHIPPED)("%s is imported by nothing", (file) => {
-    expect(existsSync(join(ROOT, file)), `${file} is gone: take it off UNSHIPPED`).toBe(true);
-    expect(importersOf(file, FILES), "it is shipped now, so it is judged: take it off UNSHIPPED").toEqual([]);
   });
 });
 

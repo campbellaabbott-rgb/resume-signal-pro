@@ -85,6 +85,7 @@ async function visits(n: number) {
       dbFailedKeys: [BOARD.token],
       recheckTokens: new Set(due ? [BOARD.token] : []),
       boardFailures: state,
+      wdParts: { recs: new Map(), touched: new Set() },
       bfV: state,
       boardKeyOf: (s: { token: string }) => s.token,
       boardByKey: () => BOARD,

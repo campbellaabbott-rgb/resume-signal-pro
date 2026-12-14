@@ -331,16 +331,6 @@ describe("the denominator obeys the same rule as the numerator", () => {
     expect(c).toMatch(/feeds: number \| null/);
   });
 
-  it("the board hero drops the clause instead of falling back", () => {
-    // The scanner's old homepage hero (HomeHero.tsx) left with the homepage
-    // switch-over; the new homepage prints the open-postings count only.
-    for (const p of ["src/components/JobBoardHero.tsx"]) {
-      const c = code(read(p));
-      expect(c, `${p} must not read companiesCount`).not.toMatch(/companiesCount/);
-      expect(c, `${p} must gate on a measured value`).toMatch(/totals\.feeds !== null|feeds !== null/);
-    }
-  });
-
   it("the changed noun got NEW i18n keys in all nine locales", () => {
     // A locale VALUE overrides an inline English default, so reusing
     // boardHero.companies would leave eight locales rendering "companies"
@@ -421,7 +411,6 @@ describe("every consumer of the employer facet, found rather than listed", () =>
     expect(paths.length, "no facet consumers found — the sweep is broken").toBeGreaterThanOrEqual(4);
     expect(paths, "the page the hand-written list missed").toContain("src/pages/Companies.tsx");
     expect(paths).toContain("src/pages/Jobs.tsx");
-    expect(paths).toContain("src/components/JobBoardHero.tsx");
   });
 
   it("no facet consumer reads `count` off an employer row", () => {

@@ -17,6 +17,10 @@ import { runDeepLane, runLaneTakes } from "./helpers/slice-worker";
  * left on default autovacuum while taking mass UPDATE waves (the migration).
  */
 const BOARD = readFileSync(resolve(__dirname, "../../supabase/functions/job-board/index.ts"), "utf8");
+// The prose moved to docs/job-board-index-notes.md with the comment trim of
+// 2026-12-13 (job-board's upload sits under Lovable's 4.44 MB trigger); the
+// source keeps a "Rationale:" pointer to it.
+const NOTES = readFileSync(resolve(__dirname, "../../docs/job-board-index-notes.md"), "utf8");
 const ROTATION = readFileSync(resolve(__dirname, "../../supabase/functions/job-board/rotation.ts"), "utf8");
 const VAC = readFileSync(resolve(__dirname, "../../supabase/migrations/20260830200000_the_hot_table_was_left_on_default_autovacuum.sql"), "utf8");
 
@@ -98,7 +102,7 @@ describe("the rotation reads its own pulse and stands down", () => {
     expect(PAUSE).toMatch(/'paused', true/);
     expect(PAUSE).toMatch(/RAISE EXCEPTION 'ingest_paused flag did not persist'/);
     // force must NOT override the pause — the code's own words.
-    expect(BOARD).toMatch(/`force` does NOT override this/);
+    expect(NOTES).toMatch(/`force` does NOT override this/);
     // ARMED 2026-08-30 after six stability ticks (browse 0.4-1.1s, search
     // trending 8.7s -> 0.7s) — the held form served its purpose and the resume
     // is now an ordinary migration. The restart is guarded by the fail-closed

@@ -262,8 +262,12 @@ const BANNED_SOURCE_PROSE: RegExp[] = [
 /* 1. The locales                                                      */
 /* ------------------------------------------------------------------ */
 
-/** Namespaces the report shares with other pages: only the keys it uses are its strings. */
-const SHARED_NAMESPACES = new Set(["common", "auth", "jobsPage", "uploader", "purchaseTerms", "checkoutGate"]);
+/**
+ * Namespaces the report shares with other pages: only the keys it uses are its
+ * strings. The account page's namespace is the account's; the report's
+ * save-a-version box borrows its one key for naming a version (SH-07).
+ */
+const SHARED_NAMESPACES = new Set(["common", "auth", "jobsPage", "uploader", "purchaseTerms", "checkoutGate", "accountPage"]);
 
 function keysUsed(): { whole: Set<string>; exact: Set<string> } {
   const whole = new Set<string>();

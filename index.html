@@ -30,7 +30,7 @@
           var E = ["error", "error_code", "error_description"];
           var G = T.concat("expires_at", "expires_in", "token_type", "type", E), N = {}, S = {}, h = L.hash.slice(1), ok = 0, o, i, k, v, W;
           var q = new URLSearchParams(L.search), q2 = new URLSearchParams(L.search), f = null, f2 = null;
-          var qh = 0, qs = 0, fh = 0, fs = 0, whole = /^\/(email\/unsubscribe|market-pulse\/confirm|fix-plan\/confirm)$/.test(P);
+          var qh = 0, qs = 0, fh = 0, fs = 0, whole = /^\/(email\/unsubscribe|market-pulse\/confirm|fix-plan\/confirm|alerts\/confirm)$/.test(P);
           var any = function (p, list) { for (var j = 0; j < list.length; j++) if (p.has(list[j])) return 1; return 0; };
           var cut = function (p, p2) { var c = 0; for (var j = 0; j < G.length; j++) { var w = p.get(G[j]); if (w !== null) { N[G[j]] = w; p["delete"](G[j]); p2["delete"](G[j]); c = 1; } } return c; };
           if (whole) { if (h) { S.fragment = "#" + h; S.fragment_path = P; fs = 1; } }

@@ -8,21 +8,71 @@
 # not type-check Supabase edge functions — that blind spot shipped a live outage
 # before, and the AI-spend edge bugs on 2026-07-13 pushed without any gate at all.
 #
-# Scope: compares HEAD against the upstream branch so a docs/config push stays
-# instant. No upstream (first push of a branch) → run the full battery.
+# IT TESTS THE COMMIT BEING PUSHED (S11-130). The gates run in this working
+# tree, so they can only judge what is pushed when the tree IS that commit.
+# The hook used to ignore what git hands it, scope by @{u}...HEAD and run on
+# whatever the tree held: a dirty tree was tested as something no commit
+# holds, and `git push origin other-branch` tested HEAD, not other-branch.
+# Now it reads the refs git passes on stdin (local_ref local_sha remote_ref
+# remote_sha, one line per ref), refuses a tree with changes to tracked files
+# and a pushed commit that is not HEAD, and scopes each gate by what the push
+# carries: remote_sha..local_sha, or everything for a ref the remote does not
+# have yet (or a remote commit this clone cannot read). A push that only
+# deletes refs carries no code and runs nothing. Run by hand from a terminal,
+# with no refs on stdin, it judges HEAD as a push of everything.
 #
 # Bypass an intentional WIP push with:  git push --no-verify
 
 fail=0
+zero() { case "$1" in *[!0]*) return 1 ;; *) return 0 ;; esac; }
 
-range=""
-if git rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1; then
-  range="@{u}...HEAD"
-fi
-if [ -n "$range" ]; then
-  changed=$(git diff --name-only $range 2>/dev/null || echo "ALL")
+head=$(git rev-parse HEAD 2>/dev/null)
+if [ -t 0 ]; then
+  refs="HEAD $head HEAD 0"
 else
-  changed="ALL"
+  refs=$(cat)
+fi
+changed=""
+carries=0
+refused=""
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -n "$local_sha" ] || continue
+  zero "$local_sha" && continue # a deletion: nothing to test
+  carries=1
+  # A tag names its commit through the tag object.
+  commit=$(git rev-parse --verify --quiet "${local_sha}^{commit}" 2>/dev/null) || commit="$local_sha"
+  if [ "$commit" != "$head" ]; then
+    refused="${refused}[pre-push] ✗ ${local_ref} is ${commit}, but this tree is HEAD ${head}: the gates would test HEAD, not what is pushed. Check out ${local_ref} (or push from a worktree at it) and push again.
+"
+    continue
+  fi
+  if zero "$remote_sha" || ! git cat-file -e "${remote_sha}^{commit}" 2>/dev/null; then
+    changed="ALL"
+  elif [ "$changed" != "ALL" ]; then
+    more=$(git diff --name-only "$remote_sha" "$commit" 2>/dev/null) || more="ALL"
+    if [ "$more" = "ALL" ]; then changed="ALL"; else changed=$(printf '%s\n%s' "$changed" "$more"); fi
+  fi
+done <<REFS
+$refs
+REFS
+
+if [ -n "$refused" ]; then
+  printf '%s' "$refused"
+  echo "[pre-push] blocked — nothing was tested."
+  exit 1
+fi
+
+if [ "$carries" -eq 0 ]; then
+  echo "[pre-push] ✓ this push carries no commit (a deletion, or nothing to send): no gate to run"
+  exit 0
+fi
+
+dirty=$(git status --porcelain --untracked-files=no 2>/dev/null)
+if [ -n "$dirty" ]; then
+  echo "[pre-push] ✗ the working tree has changes to tracked files that the pushed commit does not hold, so the gates would test a tree no commit holds:"
+  printf '%s\n' "$dirty" | sed 's/^/[pre-push]     /'
+  echo "[pre-push] blocked — commit them, or push from a clean worktree at this commit. Nothing was tested."
+  exit 1
 fi
 
 run() { # label, command

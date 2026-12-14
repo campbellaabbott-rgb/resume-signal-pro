@@ -29,6 +29,9 @@
       "rtlUnreliableDescription": "PDFs don't keep joined Arabic letters reliably, so parts of this text may read out of order. For the most accurate scan, upload a .docx or paste your resume text.",
       "imagePagesSkipped": "Some pages had no text",
       "imagePagesSkippedDescription": "Pages with no text we could read: {{pages}}. We read the rest. If those pages are part of your resume, upload a .docx or paste the text."
+    },
+    "reposted": {
+      "postedFact": "First posted {{first}}, re-posted {{date}}, as the employer's system states them"
     }
   }
 }

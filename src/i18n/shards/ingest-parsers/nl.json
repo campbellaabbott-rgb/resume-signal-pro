@@ -29,6 +29,9 @@
       "rtlUnreliableDescription": "PDF's bewaren verbonden Arabische letters niet betrouwbaar, dus delen van deze tekst kunnen in de verkeerde volgorde staan. Upload voor de nauwkeurigste scan een .docx of plak de tekst van je cv.",
       "imagePagesSkipped": "Sommige pagina's bevatten geen tekst",
       "imagePagesSkippedDescription": "Pagina's zonder leesbare tekst: {{pages}}. De rest hebben we gelezen. Horen die pagina's bij je cv, upload dan een .docx of plak de tekst."
+    },
+    "reposted": {
+      "postedFact": "Voor het eerst geplaatst op {{first}}, opnieuw geplaatst op {{date}}, zoals het systeem van de werkgever ze vermeldt"
     }
   }
 }

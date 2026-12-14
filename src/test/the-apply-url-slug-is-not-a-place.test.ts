@@ -138,7 +138,8 @@ describe("the apply url slug is not read as a place", () => {
     // reading prose. Both phrases are comment text in their own file today.
     expect(INDEX_RAW).toContain("Returning null here is a measured fact");
     expect(INDEX).not.toContain("Returning null here is a measured fact");
-    expect(NORMALIZE_RAW).toContain("NOTHING HERE READS THE APPLY URL");
-    expect(NORMALIZE).not.toContain("NOTHING HERE READS THE APPLY URL");
+    // (normalize.ts's old phrase, NOTHING HERE READS THE APPLY URL, moved to docs/job-board-index-notes.md with its comment run.)
+    expect(NORMALIZE_RAW).toContain("Stated twice, disagreeing on either reading");
+    expect(NORMALIZE).not.toContain("Stated twice, disagreeing on either reading");
   });
 });

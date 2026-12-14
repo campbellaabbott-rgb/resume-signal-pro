@@ -166,7 +166,7 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
             type="button"
           >
             <Upload className="w-4 h-4" />
-            Upload File
+            {t("resumeRecovery.uploadFile")}
           </button>
           <button
             onClick={() => setMode("paste")}
@@ -179,7 +179,7 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
             type="button"
           >
             <FileText className="w-4 h-4" />
-            Paste Text
+            {t("resumeRecovery.pasteText")}
           </button>
         </div>
       </div>
@@ -222,6 +222,7 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
                   }}
                   className="p-1 hover:bg-muted rounded-lg transition-colors"
                   type="button"
+                  aria-label={t("resumeRecovery.removeFile")}
                 >
                   <X className="w-4 h-4 text-muted-foreground" />
                 </button>
@@ -249,7 +250,7 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
                 <Button variant="outline" size="lg" className="gap-2" asChild>
                   <span>
                     <FileText className="w-4 h-4" />
-                    Browse Files
+                    {t("resumeRecovery.browseFiles")}
                   </span>
                 </Button>
               </label>
@@ -263,10 +264,11 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
               value={textInput}
               onChange={(e) => setTextInput(e.target.value)}
               placeholder={t("resumeRecovery.pastePlaceholder")}
+              aria-label={t("resumeRecovery.pastePlaceholder")}
               className="w-full h-56 p-4 rounded-xl bg-background/50 border border-border/50 text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 resize-none text-sm leading-relaxed transition-all"
             />
             <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-card/80 border border-border text-xs text-muted-foreground">
-              {fmtCount(textInput.length)} chars
+              {fmtCount(textInput.length)} {t("resumeRecovery.chars")}
             </div>
           </div>
         </div>
@@ -305,17 +307,17 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
           {isExtracting ? (
             <>
               <Loader2 className="w-5 h-5 animate-spin" />
-              Extracting...
+              {t("resumeRecovery.extractingBtn")}
             </>
           ) : (
             <>
               <Sparkles className="w-5 h-5" />
-              Generate Analysis
+              {t("resumeRecovery.generateAnalysis")}
             </>
           )}
         </Button>
         <p className="text-xs text-muted-foreground">
-          Your analysis will be ready in seconds
+          {t("resumeRecovery.readyInSeconds")}
         </p>
       </div>
     </div>

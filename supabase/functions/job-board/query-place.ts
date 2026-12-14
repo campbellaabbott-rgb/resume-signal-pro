@@ -1,18 +1,4 @@
-/**
- * A PLACE TYPED INTO THE SEARCH BOX IS A PLACE (wave 4, job-board .93).
- *
- * "nurse jobs in Texas" matched 104 titles; q "nurse" + location "Texas" 1,592
- * (live 2026-10-12). A trailing "in / near / around <place>" moves into the
- * location (or country) filter only when the board knows the place by name: a
- * state or province, a metro alias, normalize.ts's city table, "City, ST" or a
- * country. "Engineer in Training" stays text. Named in intentFilters, undone
- * by noIntent.
- *
- * "City, ST" is the city in that state under every spelling: "Austin, TX" held
- * 2,564 rows, "Austin, Texas" 1,297 more, bare "Austin" 5,505 with Austin MN.
- *
- * Pure, so vitest walks it.
- */
+// Rationale: docs/job-board-index-notes.md#t105-42
 import { locationTerms, METRO_ALIASES, sanitizeTerm, STATE_ALIASES } from "../_shared/location-terms.ts";
 import { cityCountry } from "./normalize.ts";
 
@@ -24,12 +10,7 @@ export type PlaceLift = {
   patch: { location: string } | { country: string };
 };
 
-/**
- * Country names as people type them, with the code the country column holds.
- * The test reads every entry through normalize.ts's statedCountry, so this
- * cannot name a country differently from the column. Short forms count only in
- * capitals ("in US", "in UK"), never "us".
- */
+// Rationale: docs/job-board-index-notes.md#t105-43
 export const COUNTRY_NAMES: Readonly<Record<string, string>> = {
   "united states": "US", "usa": "US", "us": "US", "united kingdom": "GB", "uk": "GB",
   "germany": "DE", "canada": "CA", "france": "FR", "netherlands": "NL",
@@ -45,10 +26,7 @@ export const COUNTRY_NAMES: Readonly<Record<string, string>> = {
 /** State codes that are also words a query ends on ("nurse in OR" is the operating room). */
 const CODE_IS_A_WORD: ReadonlySet<string> = new Set(["OR", "ME", "IN", "OK", "HI", "ID"]);
 
-/**
- * City-table entries never taken from a query: English words ("in reading",
- * "nice") and fragments of other names ("cali", "bern", "gent", "roma").
- */
+// Rationale: docs/job-board-index-notes.md#t105-44
 const CITY_NOT_FROM_QUERY: ReadonlySet<string> = new Set(["reading", "nice", "cali", "bern", "gent", "roma"]);
 
 const stateOf = (s: string) => STATE_ALIASES[s.trim().toLowerCase()];
@@ -81,17 +59,11 @@ const NEGATION_BEFORE_PLACE = /(?:^|\s)(?:not|except|excluding|exclude|but|outsi
 /** The last "in / near / around", then the place to the end (a leading "the" dropped). */
 const TRAILING_PLACE = /^(.*\S)\s+(in|near|around)\s+(?:the\s+)?([\p{L}][\p{L} .'’,-]*?)[\s.!?]*$/iu;
 
-/**
- * The trailing place a query names, or null. `filler` is the board's own list
- * of words that cannot be in a title: when the head is only those ("jobs in
- * Texas"), the head becomes "" and the request browses the place.
- */
+// Rationale: docs/job-board-index-notes.md#t105-45
 export function liftTrailingPlace(q: string, filler: ReadonlySet<string>): PlaceLift | null {
   const m = TRAILING_PLACE.exec(q.trim());
   if (!m) return null;
-  // S12-172: a place after a negation is the place NOT wanted. "nurse jobs not
-  // in Texas" was searched as location Texas; the board has no place
-  // exclusion, so the words stay words.
+  // Rationale: docs/job-board-index-notes.md#t105-46
   if (NEGATION_BEFORE_PLACE.test(m[1])) return null;
   const place = m[3].replace(/’/g, "'").replace(/\s+/g, " ").trim();
   if (!place || place.split(" ").length > 4) return null;
@@ -102,14 +74,61 @@ export function liftTrailingPlace(q: string, filler: ReadonlySet<string>): Place
   return { label: `${m[2].toLowerCase()} ${m[3].trim()}`, head: onlyFiller ? "" : head, patch };
 }
 
-/**
- * A known place typed after a negation ("nurse jobs not in Texas"): the board
- * cannot leave a place out, and left as words the search matched nurse AND
- * texas, all Texas rows. The head without the negation and the place, which
- * the caller searches instead and discloses as an exclusion it could not apply.
- * `filler` as liftTrailingPlace reads it: a head of only those words is ""
- * ("jobs not in London" browses, rather than search titles saying "Jobs").
- */
+// Rationale: docs/job-board-index-notes.md#t105-47
+const NEAR_THE_SEARCHER = /^(?:(?:jobs?\s+)?(?:near|around|close\s+to)\s+(?:me|here|my\s+(?:area|location|city|town|home))|near\s*by|my\s+(?:area|location|city|town)|current\s+location|local(?:ly)?)$/i;
+export const nearTheSearcher = (raw: unknown): boolean =>
+  typeof raw === "string" && NEAR_THE_SEARCHER.test(raw.replace(/[\s.!?]+/g, " ").trim());
+
+// Rationale: docs/job-board-index-notes.md#t105-48
+const NAME_BEFORE_PLACE = /(?:^|\s)(?:of|at|for|the|and|&|de|du|del|la|le|bei|north|south|east|west|northern|southern|eastern|western|central|coastal|greater|upper|lower|upstate|downstate|metro)$/i;
+
+/** "Account Executive, Texas", "Intern - Texas": a separator before the place makes it a title's own place. */
+const SEPARATOR_BEFORE_PLACE = /[,;:|()–—/-]$/;
+
+/** "houston tx", "seattle wa": a city the table knows, then its state's code in either case. */
+function cityThenCode(words: string[]): { k: number; place: string; patch: { location: string } } | null {
+  const code = words[words.length - 1];
+  if (!/^[A-Za-z]{2}$/.test(code) || !stateOf(code.toUpperCase())) return null;
+  for (let c = Math.min(3, words.length - 2); c >= 1; c--) {
+    const city = words.slice(-(c + 1), -1).join(" ").replace(/,$/, "");
+    if (CITY_NOT_FROM_QUERY.has(city.toLowerCase()) || cityCountry(city) === null) continue;
+    const place = `${city}, ${code.toUpperCase()}`;
+    const patch = knownPlace(place);
+    if (patch && "location" in patch) return { k: c + 1, place, patch };
+  }
+  return null;
+}
+
+// Rationale: docs/job-board-index-notes.md#t105-49
+export function liftBarePlace(q: string, filler: ReadonlySet<string>): PlaceLift | null {
+  const words = q.trim().replace(/[\s.!?]+$/, "").split(/\s+/).filter(Boolean);
+  const lifted = (k: number, patch: PlaceLift["patch"]): PlaceLift | null => {
+    const headRaw = words.slice(0, -k).join(" ");
+    const head = headRaw.trim();
+    if (!head || SEPARATOR_BEFORE_PLACE.test(headRaw) || NEGATION_BEFORE_PLACE.test(head) || NAME_BEFORE_PLACE.test(head)) return null;
+    const onlyFiller = head.toLowerCase().split(/\s+/).every((w) => filler.has(w));
+    return { label: words.slice(-k).join(" "), head: onlyFiller ? "" : head, patch };
+  };
+  const cs = cityThenCode(words);
+  if (cs) return words.length > cs.k ? lifted(cs.k, cs.patch) : null;
+  for (let k = Math.min(3, words.length - 1); k >= 1; k--) {
+    const place = words.slice(-k).join(" ").replace(/’/g, "'");
+    if (place.replace(/[^\p{L}]/gu, "").length <= 2) continue;
+    if (!/^[\p{L}][\p{L} .'-]*$/u.test(place)) continue;
+    const patch = knownPlace(place);
+    if (patch) return lifted(k, patch);
+  }
+  return null;
+}
+
+// Rationale: docs/job-board-index-notes.md#t105-50
+export function typedRowsFirst<T extends { id?: unknown }>(typed: T[], placed: T[], keep = 3): T[] {
+  const head = typed.slice(0, keep);
+  const seen = new Set(head.map((r) => String(r.id ?? "")));
+  return [...head, ...placed.filter((r) => !seen.has(String(r.id ?? "")))];
+}
+
+// Rationale: docs/job-board-index-notes.md#t105-51
 export function negatedTrailingPlace(q: string, filler: ReadonlySet<string> = new Set()): { head: string; place: string } | null {
   const m = TRAILING_PLACE.exec(q.trim());
   if (!m || !NEGATION_BEFORE_PLACE.test(m[1])) return null;
@@ -121,11 +140,7 @@ export function negatedTrailingPlace(q: string, filler: ReadonlySet<string> = ne
   return { head: onlyFiller ? "" : head, place };
 }
 
-/**
- * The location strings to search, as locationTerms answers, except that
- * "City, ST" / "City, State" searches the city in that state under each
- * spelling the employers use: "Austin, TX", "Austin, Texas", "Austin,TX".
- */
+// Rationale: docs/job-board-index-notes.md#t105-52
 export function placeTerms(raw: unknown): { terms: string[]; expandedFrom: string | null } {
   const clean = sanitizeTerm(String(raw ?? ""));
   const cs = cityState(clean);

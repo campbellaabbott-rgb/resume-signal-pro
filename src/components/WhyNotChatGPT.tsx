@@ -1,5 +1,6 @@
 import { Ruler, FileSearch, BarChart3, History, FileDown, MessageSquareOff } from "lucide-react";
 import { REPORT_CACHE_DAYS } from "@/lib/resume-retention";
+import { SCAN_CHECK_COUNT } from "@/config/scan-checks";
 
 // Answers the question skeptical visitors actually ask: "why not just paste
 // my resume into ChatGPT?" Every claim here must be structurally true — things
@@ -41,7 +42,7 @@ const DIFFERENCES = [
     icon: MessageSquareOff,
     title: "No prompting skill required",
     chat: "The quality of the answer depends on knowing what to ask.",
-    us: "The scan runs 24+ checks in the right order, calibrated to your industry — including the questions you didn't know to ask.",
+    us: `The scan runs its ${SCAN_CHECK_COUNT} checks in the right order, calibrated to your industry — including the questions you didn't know to ask.`,
   },
 ] as const;
 

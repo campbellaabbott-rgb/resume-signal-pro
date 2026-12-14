@@ -17,11 +17,13 @@ import { analyticsAllowed } from "./consent";
 /**
  * Every fixed analytics key a tab keeps: the funnel's (its progress too, which
  * only decides whether a purchase is counted), the cohort's, the session
- * clock the optimisation events carry, and the transport's sent-event dedup.
+ * clock the optimisation events carry, the transport's sent-event dedup, and
+ * the visit every event is stamped with (src/lib/visit.ts).
  */
 export const ANALYTICS_SESSION_KEYS = [
   "funnel_session_id", "funnel_initialized", "funnel_landing_time", "funnel_progress",
   "cohort_session_id", "cohort_data", "cohort_initialized", "session_start", "rb_sent_events",
+  "rb_visit",
 ] as const;
 /** Per-page and per-purchase analytics keys: scroll_tracked_<page>_<date>, time_tracked_<page>_<date>, purchase_tracked_<id>. */
 export const ANALYTICS_SESSION_PREFIXES = ["scroll_tracked_", "time_tracked_", "purchase_tracked_"] as const;

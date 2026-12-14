@@ -469,8 +469,11 @@ describe("2. the gate is derived from the request body, so a filter added later 
       /const cov = \([\s\S]{0,200}coverageStillBoardWide\(narrowing, family\)\) parts\.push\(clause\);/,
     );
     // Every emitted key goes through cov(), and cov() is the only writer.
-    const emitted = [...new Set([...FN.slice(FN.indexOf("function coverageDisclosure("))
-      .matchAll(/\bout\.(\w+)\s*=/g)].map((m) => m[1]))];
+    // The function's own body only: from its declaration to the first closing brace at column 0. Sliced to the
+    // end of the file it read every later `out.x =` too (a list reply's out.nextOffset) as a coverage key.
+    const fnStart = FN.indexOf("function coverageDisclosure(");
+    const fnBody = FN.slice(fnStart, FN.indexOf("\n}\n", fnStart) + 2);
+    const emitted = [...new Set([...fnBody.matchAll(/\bout\.(\w+)\s*=/g)].map((m) => m[1]))];
     expect(emitted.length, "the emitted set shrank — re-point this guard").toBeGreaterThanOrEqual(11);
     for (const k of emitted) {
       expect(block, `filterCoverage.${k} is rendered without a family`).toMatch(

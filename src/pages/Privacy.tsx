@@ -56,7 +56,7 @@ export default function Privacy() {
               <h3 className="text-xl font-medium mb-3 text-foreground">{t('privacy.sections.infoAuto')}</h3>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
                 <li><strong className="text-foreground">Device Information:</strong> Browser type, operating system, device identifiers</li>
-                <li><strong className="text-foreground">Usage Data:</strong> Pages visited, time spent, features used, click patterns, and the searches run on the job board with the results opened from them (no account, address or visitor id is stored with a search)</li>
+                <li><strong className="text-foreground">Usage Data:</strong> Pages visited, time spent, features used, click patterns, how quickly pages load and respond on your device, and the searches run on the job board with the results opened from them (no account, address or visitor id is stored with a search)</li>
                 <li><strong className="text-foreground">Log Data:</strong> IP address, access times, referring URLs, error logs</li>
                 <li><strong className="text-foreground">Cookies and Browser Storage:</strong> What keeps you signed in and remembers your settings, and, only if you allow it, an analytics visitor id (see the Cookies section)</li>
               </ul>
@@ -132,6 +132,13 @@ export default function Privacy() {
               </ul>
             </section>
 
+            <section id="job-alerts" data-privacy-job-alerts className="scroll-mt-24">
+              <h2 className="text-2xl font-semibold mb-4 text-foreground">{t('privacy.sections.jobAlerts', 'Job alerts by email')}</h2>
+              <p className="text-muted-foreground leading-relaxed">
+                When you ask for new jobs by email from a jobs page or the job alerts page, we keep your email address, the search the alert follows (its words, field, company, country, work mode and place), the page and language you asked from, and a keyed hash of your network address, which we use only to limit how many sign-ups one network can make. We do not keep the network address itself. Nothing is sent until you press the button in the confirmation email. After that we email you the new openings for that search at most once a day, and only on a day there are some, and we keep a record of the postings each email listed, for 30 days, so none is sent twice. Every alert email has a link that stops it in one click. We send these emails through Resend. You can ask us to delete an alert and its records at any time.
+              </p>
+            </section>
+
             {/* DRAFT FOR COUNSEL REVIEW (owner action 9, connect spec §3.8): the
                 section below states what each way of reaching us from an AI
                 receives and stores. The rows are src/config/mcp-privacy.ts,
@@ -140,6 +147,7 @@ export default function Privacy() {
                 the address on our own domain publishes; until then it is the
                 engineering statement of fact, kept true by the guard that
                 reads this table. Nothing in the visible copy says "draft". */}
+
             <section data-privacy-mcp>
               <h2 className="text-2xl font-semibold mb-4 text-foreground">{t('privacy.sections.mcp', 'Using Resume Booster from your own AI')}</h2>
               <p className="text-muted-foreground leading-relaxed mb-4">
@@ -226,7 +234,7 @@ export default function Privacy() {
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
                 <li><strong className="text-foreground">Essential:</strong> keeping you signed in, security, and the choice you make below</li>
                 <li><strong className="text-foreground">Preferences:</strong> remembering your settings, recent searches and the resumes and reports you keep in this browser</li>
-                <li><strong className="text-foreground">Analytics, only if you allow it:</strong> an anonymous visitor id kept in this browser, and a record of which pages and steps you use. Until you choose, our own analytics stores and sends nothing; choosing no removes the id and the records this browser kept for it</li>
+                <li><strong className="text-foreground">Analytics, only if you allow it:</strong> an anonymous visitor id kept in this browser, and a record of which pages and steps you use and how quickly they load and respond. Until you choose, our own analytics stores and sends nothing; choosing no removes the id and the records this browser kept for it</li>
                 <li data-affiliate-cookie><strong className="text-foreground">Affiliate program, only if you allow analytics:</strong> the affiliate_ref cookie and the same entry in this browser's storage, holding the code of the referral link you arrived on for 30 days; choosing No thanks, then or later, clears both</li>
               </ul>
               <p className="text-muted-foreground leading-relaxed mt-4">

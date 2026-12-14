@@ -27,10 +27,9 @@ import { I18N_DIR, LOCALE_FILES, readLocale } from "./helpers/locale-strings";
 
 const SRC = resolve(__dirname, "..");
 
-const KNOWN_UNSERVED: Record<string, string> = {
-  // Imported by nothing (checked below): no reader can be shown its keys.
-  "components/JobBoardHero.tsx": "the board's old hero, imported by no page",
-};
+// Empty since the board's old hero, imported by no page, was deleted
+// (L4-16, 2026-11-21): its ten keys were the only ones no language served.
+const KNOWN_UNSERVED: Record<string, string> = {};
 const KNOWN_UNSERVED_CAP = 3;
 
 function sourceFiles(dir: string): string[] {
@@ -142,7 +141,8 @@ describe("every key a page asks for is served in nine languages", () => {
     }
   });
 
-  it("the unimported hero is listed only while no file imports it", () => {
+  it("the board's old hero is gone, and no file imports it", () => {
+    expect(existsSync(join(SRC, "components/JobBoardHero.tsx")), "the unimported hero is back: its keys are served in no language").toBe(false);
     const importers = sourceFiles(SRC).filter((f) => /from\s+["'][^"']*\/JobBoardHero["']|import\(\s*["'][^"']*\/JobBoardHero["']\s*\)/.test(readFileSync(f, "utf8")));
     expect(importers.map((f) => relative(SRC, f))).toEqual([]);
   });

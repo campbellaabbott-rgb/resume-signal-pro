@@ -5,7 +5,10 @@
  * empty 40px band where a missing revenue would be, kept its bar values in
  * title tooltips a phone cannot reach, labelled the axis "23 24 25", and
  * hand-built "$14.5B" in every language. Held here: "figures loaded <date>"
- * from the row's loaded_at, else the measured load day 2026-07-23 (pinned);
+ * from the row's own loaded_at, and no date line for a row that carries none
+ * (FACTS-05: the card once fell back to the table's first load day and
+ * printed it under figures re-read months later; the reader's answer is
+ * proved in the-financials-card-dates-figures-by-the-day-they-were-read);
  * the revenue block collapses for a year with none; bars read "FY'25" with
  * the value printed beside each and the same figures in a table for screen
  * readers; money in the reader's language.
@@ -13,7 +16,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import i18n from "i18next";
-import { PublicCompanyCardView, SEC_FIGURES_LOADED_ON, financialsLoadedOn, readFinancials } from "@/components/jobs/PublicCompanyCard";
+import { PublicCompanyCardView, financialsLoadedOn, readFinancials } from "@/components/jobs/PublicCompanyCard";
 import { loadCompanyShard } from "./helpers/company-shard";
 import { date as fmtDate } from "@/lib/format";
 // Dates as the site's one formatter prints them for English readers (src/lib/format.ts: day, month, year), so the guard keeps its "reader's language" claim without pinning one calendar style.
@@ -29,20 +32,27 @@ const BX = {
     { fy: 2024, revenue: 13_230_000_000, net_income: 2_780_000_000 },
     { fy: 2023, revenue: 8_020_000_000, net_income: 1_390_000_000 },
   ],
+  loaded_at: "2026-11-17",
 };
 
 describe("the load date", () => {
-  it("is the plan's measured day when the row carries none, and the row's own stamp when it does", () => {
-    expect(SEC_FIGURES_LOADED_ON).toBe("2026-07-23");
-    expect(financialsLoadedOn({ loaded_at: null })).toBe("2026-07-23");
+  it("is the row's own stamp when it carries one, and none when it does not", () => {
     expect(financialsLoadedOn({ loaded_at: "2026-10-01T04:00:00Z" })).toBe("2026-10-01");
-    expect(financialsLoadedOn({ loaded_at: "not a date" })).toBe("2026-07-23");
+    expect(financialsLoadedOn({ loaded_at: null })).toBeNull();
+    expect(financialsLoadedOn({ loaded_at: "not a date" })).toBeNull();
   });
 
   it("is printed on the card, in the reader's language", () => {
     const { container } = render(<PublicCompanyCardView fin={readFinancials(BX)} />);
-    expect(container.textContent).toContain(`Figures loaded ${D("2026-07-23")}.`);
-    expect(container.querySelector("[data-sec-loaded]")?.getAttribute("data-sec-loaded")).toBe("2026-07-23");
+    expect(container.textContent).toContain(`Figures loaded ${D("2026-11-17")}.`);
+    expect(container.querySelector("[data-sec-loaded]")?.getAttribute("data-sec-loaded")).toBe("2026-11-17");
+  });
+
+  it("is left out, with no stand-in day, when the row carries none", () => {
+    const { loaded_at: _none, ...undated } = BX;
+    const { container } = render(<PublicCompanyCardView fin={readFinancials(undated)} />);
+    expect(container.querySelector("[data-sec-loaded]")).toBeNull();
+    expect(container.textContent).not.toMatch(/Figures loaded/);
   });
 });
 
@@ -74,7 +84,7 @@ describe("the figures", () => {
     await i18n.changeLanguage("de");
     const { container } = render(<PublicCompanyCardView fin={readFinancials(BX)} />);
     expect(container.textContent).toMatch(/14,5\s?Mrd\.\s?\$/);
-    expect(container.textContent).toContain("Zahlen geladen am 23. Juli 2026.");
+    expect(container.textContent).toMatch(/Zahlen geladen am 17\. Nov\.? 2026\./);
     await i18n.changeLanguage("en");
   });
 

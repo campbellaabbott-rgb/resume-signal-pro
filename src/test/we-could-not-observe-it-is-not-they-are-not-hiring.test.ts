@@ -98,6 +98,13 @@ import {
   type HiringRecordVerdict,
 } from "../pages/Jobs";
 import { changelog } from "../data/changelog";
+import { createElement } from "react";
+import { render } from "@testing-library/react";
+import { GROWTH_MIN_RATE } from "../pages/Jobs";
+import { HIRING_LINE_GROWTH_MIN_RATE_PCT, hiringLine } from "../lib/company/hiring-line";
+import { HiringRecordCard, type HiringRecordInput } from "../components/jobs/company/HiringRecordCard";
+import { companyLanderPage } from "../../scripts/prerender-pages.mjs";
+import { possessive } from "../lib/company-display";
 
 const ROOT = resolve(__dirname, "../..");
 /** Comment bodies blanked, LINE NUMBERS AND OFFSETS PRESERVED, so a site's
@@ -1035,5 +1042,81 @@ describe("we could not observe it is not they are not hiring", () => {
     expect(joinedText).not.toMatch(CALENDAR_DATE);
     expect(joinedText, "the joining entry may quote the old promise only as the thing it keeps, never as a new one").not.toMatch(/joins once|not yet part/i);
     expect(changelog.find((e) => e.id === "newPostingsJoinActivelyHiring"), "the joining entry must be dated after the promise").toMatchObject({ date: "2026-09-14" });
+  });
+});
+
+// ── 2026-12-05: THE BAKED LANDER ANSWERS "IS {X} HIRING?" (SEO audit
+// 2026-11-28, upgrade 7) ─────────────────────────────────────────────────────
+//
+// The company page's served HTML and its React card now print one sentence
+// built by src/lib/company/hiring-line.ts: the page's dated count, then a
+// growth sentence from get_company_growth's verdict for the page's own token.
+// The same property, at a new site: UNKNOWN PRINTS NOTHING ABOUT GROWTH,
+// no-growth prints the hiring record's own under-the-bar words (never a no),
+// "not hiring" appears nowhere, and the bake and React say the same thing.
+describe("the baked lander's hiring line: unknown is silence, never a no", () => {
+  const COMPANY_EN = JSON.parse(read("src/i18n/shards/company/en.json")) as { companyProfile: { record: Record<string, string> } };
+  const REC = COMPANY_EN.companyProfile.record;
+  const esc = (x: string) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const unesc = (x: string) => x.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  const g = (verdict: string, reason: string | null = null) => ({
+    company_token: "acme", verdict, unknown_reason: reason, baseline_day: "2026-11-27", baseline_served: 69, latest_day: "2026-12-04", latest_served: verdict === "grew" ? 90 : 72, rate: verdict === "grew" ? 0.3043 : 0.0435,
+  });
+  const sentence = (r: ReturnType<typeof g> | null) => hiringLine({
+    name: "Acme", openN: 412, countedOn: "2026-12-04", growth: r ? { verdict: r.verdict, row: r } : null,
+    minRatePct: HIRING_LINE_GROWTH_MIN_RATE_PCT, lang: "en",
+  });
+  const page = (r: ReturnType<typeof g> | null) => companyLanderPage({
+    token: "acme", name: "Acme", primaryToken: "acme", openN: 412, countedOn: "2026-12-04", facts: null, boardCompanies: 1000,
+    site: "https://example.test", esc, possessive, fmt: (n: number) => n.toLocaleString("en-US"), href: (tk: string) => `/jobs/company/${tk}`,
+    hiringLine: sentence(r),
+  });
+  const bakedLine = (html: string) => { const m = /<p data-hiring-line="">([^<]*)<\/p>/.exec(html); return m ? unesc(m[1]) : null; };
+  const reactLine = (r: ReturnType<typeof g> | null) => {
+    const verdict = r?.verdict === "grew" || r?.verdict === "no-growth" ? r.verdict : "unknown";
+    const input: HiringRecordInput = {
+      curve: { open_roles: 412, filled_roles_90d: 0, relisted_roles_90d: 0, tracking_days: 40, observability_bucket: "full_read", sufficient: false, dated_coverage: 0.5 },
+      gated: { verdict: "unknown", withheld: null }, actively: "unknown", admitted: null, relistCaution: false,
+      growth: { verdict, row: r, why: null },
+      bars: { growthMinRatePct: Math.round(GROWTH_MIN_RATE * 100), growthWindowDays: 7, closedWindowDays: 90, shareDays: 14, supportDays: 30 },
+      answer: { name: "Acme", value: 412, floor: false, asOf: "2026-12-04" },
+    };
+    return render(createElement(HiringRecordCard, { input })).container.querySelector("[data-hiring-line]")?.textContent ?? null;
+  };
+
+  it("the bar the bake prints is the board's constant", () => {
+    expect(HIRING_LINE_GROWTH_MIN_RATE_PCT).toBe(Math.round(GROWTH_MIN_RATE * 100));
+  });
+
+  it("an unknown reading, for any reason, prints the count and nothing about growth", () => {
+    for (const reason of ["windowed_read", "failed_read", "not_in_ledger", "too_new", "too_small", "series_gap", "series_stale", "pool_replaced", "excluded", "ledger_gap", null]) {
+      const html = page(g("unknown", reason)).content;
+      expect(bakedLine(html), reason ?? "no reason").toMatch(/^Acme lists 412 open roles on its own job board, counted [^.]+\.$/);
+      expect(html).not.toMatch(/rise of|rows served|growth/i);
+    }
+    expect(bakedLine(page(null).content)).toBe(bakedLine(page(g("unknown", "windowed_read")).content));
+  });
+
+  it("no-growth prints the hiring record's own under-the-bar words, from the shard", () => {
+    const html = page(g("no-growth")).content;
+    const expected = REC.growthNone.replace("{{minRate}}", String(Math.round(GROWTH_MIN_RATE * 100))).split("{{")[0];
+    expect(bakedLine(html)).toContain(expected);
+    expect(bakedLine(html)).toContain(REC.growthLabel);
+    expect(html).not.toMatch(/\bno rise\b|\bno growth\b|shrink|declin/i);
+  });
+
+  it("'not hiring' appears nowhere on the baked lander or in the line, whatever the reading", () => {
+    for (const r of [g("grew"), g("no-growth"), g("unknown", "windowed_read"), null]) {
+      const p = page(r);
+      expect(`${p.title} ${p.description} ${p.content} ${JSON.stringify(p.jsonLd)}`).not.toMatch(/not hiring/i);
+    }
+  });
+
+  it("the bake and the React card give the identical sentence", () => {
+    for (const r of [g("grew"), g("no-growth"), g("unknown", "too_small"), null]) {
+      const fromBake = bakedLine(page(r).content);
+      expect(fromBake).not.toBeNull();
+      expect(reactLine(r)).toBe(fromBake);
+    }
   });
 });

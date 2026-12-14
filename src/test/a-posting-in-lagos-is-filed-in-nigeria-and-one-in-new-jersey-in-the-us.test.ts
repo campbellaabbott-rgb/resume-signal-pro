@@ -191,6 +191,11 @@ describe("the corpus: every distinct live location string answers what the reade
     "NY - Greece": "US",
     "Store 2706993 Lake Wales FL": "US",
     "Store0006 Greece NY": "US",
+    // Board .106 (COUNTRY_MAP_VERSION 14, n1837/n1839): a place that names its country, unplaced until now.
+    // A USAJOBS row keeps US from its own CountryCode first (normalizeUsajobs), so only other vendors' rows read MP.
+    "Amsterdam (HQ), North Holland": "NL",
+    "Saipan, Mariana Island, Northern Mariana Islands": "MP",
+    "Saipan, Northern Mariana Islands": "MP",
   };
   /** Strings the fix takes from a wrong country to none, where the vendor's own field says US. */
   const UNPLACED: Record<string, null> = { "Lake Wales (1250)": null };
@@ -220,7 +225,7 @@ describe("the corpus: every distinct live location string answers what the reade
 
   it("the map version moved, so the backfill sweep re-reads the rows stored with no country", () => {
     // 11 for this fix; 12 since trust round 3 (US towns named after countries); 13 since .102.
-    expect(COUNTRY_MAP_VERSION).toBe(13);
+    expect(COUNTRY_MAP_VERSION).toBe(14);
   });
 });
 

@@ -77,8 +77,9 @@
 
 import { isPurchase, stripeSessionOf } from "./allowlist.ts";
 
-export const VISITOR_BUDGET_PER_HOUR = 180;
-export const ADDRESS_CEILING_PER_HOUR = 1800;
+// 200 since 2026-12-13: the board's hand-off and alert events made one journey 61 events, and 3 x 61 = 183 > 180.
+export const VISITOR_BUDGET_PER_HOUR = 200;
+export const ADDRESS_CEILING_PER_HOUR = 2000;
 export const BUDGET_WINDOW_MINUTES = 60;
 
 // TIER 3 -- THE WHOLE SITE'S HOUR (S8-019). The address tier is keyed on an

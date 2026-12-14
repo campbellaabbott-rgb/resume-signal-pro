@@ -72,6 +72,8 @@ describe("a page written in one language keeps that language on <html>", () => {
 
   it("the translated CV pages and the Spanish industry pages use it", () => {
     expect(codeOf(readFileSync(resolve(ROOT, "src/pages/CvStandards.tsx"), "utf8"))).toMatch(/useDocumentLang\(cfg\?\.htmlLang \?\? "en"\)/);
-    expect(codeOf(readFileSync(resolve(ROOT, "src/pages/IndustryKeywordsEs.tsx"), "utf8"))).toMatch(/useDocumentLang\("es"\)/);
+    // The Spanish page claims Spanish only when it has a page to show; its
+    // not-found answer is in the reader's language (SH-05).
+    expect(codeOf(readFileSync(resolve(ROOT, "src/pages/IndustryKeywordsEs.tsx"), "utf8"))).toMatch(/useDocumentLang\(found \? "es" : null\)/);
   });
 });

@@ -63,7 +63,11 @@ function listExits(): Array<{ line: number; block: string }> {
       else if (FN[j] === "}" && --depth === 0) break;
     }
     const block = FN.slice(i, j + 1);
-    if (block.includes("jobs:")) out.push({ line: FN.slice(0, i).split("\n").length, block });
+    // serveListReadingBarePlace returns `...out`, a whole serveList reply (itself one of the exits judged here),
+    // with jobs re-ordered: its shape is that exit's, which this brace matcher cannot see through a spread.
+    const wrapper = FN.lastIndexOf("async function serveListReadingBarePlace(", i);
+    const wrapped = wrapper > -1 && FN.indexOf("\nasync function serveList(", wrapper) > i && /^return json\(\{\s*\.\.\.out,/.test(block);
+    if (block.includes("jobs:") && !wrapped) out.push({ line: FN.slice(0, i).split("\n").length, block });
   }
   return out;
 }

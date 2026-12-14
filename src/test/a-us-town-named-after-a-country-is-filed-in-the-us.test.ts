@@ -46,6 +46,14 @@ const CHANGED: Record<string, { want: string | null; why: string }> = {
   "IL - Peru": { want: "US", why: "CVS Health, the string names Illinois" },
 };
 
+/** Strings board .106 fills (COUNTRY_MAP_VERSION 14, n1837/n1839): each read no country before and names its
+ *  own (a USAJOBS row keeps US from its CountryCode first, so only other vendors' rows read MP). */
+const FILLED_106: Record<string, string> = {
+  "Amsterdam (HQ), North Holland": "NL",
+  "Saipan, Mariana Island, Northern Mariana Islands": "MP",
+  "Saipan, Northern Mariana Islands": "MP",
+};
+
 /** Strings .102 moves, each labelled and judged in country-corpus-2026-11-11.json. */
 const FX_102 = JSON.parse(readFileSync(resolve(__dirname, "fixtures/country-corpus-2026-11-11.json"), "utf8")) as {
   moved: Record<string, string | null>;
@@ -68,6 +76,10 @@ describe("the corpus: every distinct live location string reads as it did at 4b6
       const wantD = c ? c.want : has(FX_102.moved, loc) ? FX_102.moved[loc] : d0;
       const wantS = c ? c.want : has(FX_102.movedStated, loc) ? FX_102.movedStated[loc] : s0;
       const d = detectCountry(loc), s = statedCountry(loc);
+      if (!c && has(FILLED_106, loc) && d0 === null && d === FILLED_106[loc]) {
+        if (s !== wantS) drift.push(`statedCountry(${JSON.stringify(loc)}) = ${s}, want ${wantS} (was ${s0})`);
+        continue;
+      }
       if (d !== wantD) drift.push(`detectCountry(${JSON.stringify(loc)}) = ${d}, want ${wantD} (was ${d0})`);
       if (s !== wantS) drift.push(`statedCountry(${JSON.stringify(loc)}) = ${s}, want ${wantS} (was ${s0})`);
     }
@@ -118,6 +130,6 @@ describe("the rule needs a state the string names, upper case and one of the fif
   });
 
   it("the map version moved, so the backfill sweep re-reads the rows stored with no country", () => {
-    expect(COUNTRY_MAP_VERSION).toBe(13);
+    expect(COUNTRY_MAP_VERSION).toBe(14);
   });
 });

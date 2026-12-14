@@ -223,8 +223,11 @@ describe("annotations say which call needs a human", () => {
   it("no registered tool acts: the one that did (request_application) is retired with the apply agent", () => {
     // Owner decision 2026-10-11: we never submit anything. apply_myself reads
     // the employer's published form and submits nothing, so it is read-only too.
+    // The one tool that writes (agent-mcp.2026-12-12.1) asks for a job alert
+    // the person confirms by email; it sends no application and changes nothing else.
     const acting = TOOL_BLOCKS.filter((t) => /readOnlyHint: false/.test(annotationsOf(t.src))).map((t) => t.name);
-    expect(acting).toEqual([]);
+    expect(acting).toEqual(["create_job_alert"]);
+    expect(annotationsOf(block("create_job_alert"))).toMatch(/destructiveHint: false/);
     expect(TOOL_BLOCKS.map((t) => t.name)).not.toContain("request_application");
     expect(/const RETIRED_TOOLS: readonly string\[\] = \[[^\]]*"request_application"/.test(MCP)).toBe(true);
     expect(annotationsOf(block("apply_myself"))).toMatch(/readOnlyHint: true/);
