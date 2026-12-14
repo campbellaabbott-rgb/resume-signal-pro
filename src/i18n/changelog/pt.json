@@ -1699,6 +1699,10 @@
     "pagesInAnotherLanguageHaveAHeaderAndFooterInThatLanguageAndFieldPagesNameTheirRoles": {
       "title": "Páginas em outro idioma têm cabeçalho e rodapé nesse idioma, e as páginas por área citam suas funções",
       "description": "Em uma página escrita em outro idioma, como o guia em francês sobre currículos na França, o cabeçalho e o rodapé agora ficam no idioma dessa página, qualquer que seja o idioma que o seu navegador pedir. As páginas por área, como a de vagas na saúde, agora citam as funções que cobrem e levam a elas, e as páginas de setores, empresas e dados levam às páginas por área."
+    },
+    "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty": {
+      "title": "Coloque nosso painel de vagas no seu próprio site: um painel, ou um por especialidade",
+      "description": "Se você tem um site, a nova página Quadro de vagas para o seu site (no menu Mais) dá duas linhas de código que mostram no seu site vagas atuais tiradas diretamente das páginas de carreira das próprias empresas. Escolha um painel pronto, com todas as áreas ou uma especialidade como saúde ou engenharia, toque em Copiar código e cole na sua página. Você também pode montar o seu com um cargo, um local, só remoto, quantas vagas mostrar e um visual claro ou escuro, e colocar vários painéis de especialidade numa mesma página. É grátis, não precisa de conta e cada painel ajusta a própria altura."
     }
   }
 }

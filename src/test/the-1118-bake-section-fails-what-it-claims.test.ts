@@ -270,7 +270,12 @@ globalThis.fetch = async (input) => {
   edit("vs/chatgpt/index.html", (h) => h.replace("ChatGPT &amp; Claude are trademarks of their owners", "ChatGPT &amp; Claude is a trademark of its owner").replace(/ChatGPT &amp; Claude are genuinely stronger/g, "ChatGPT &amp; Claude is genuinely stronger"));
   edit("changelog/index.html", (h) => {
     const newest = (/<h2[^>]*>([^<]+)<\/h2>/.exec(h) || [])[1] ?? "";
-    return h.replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="What changed and when, newest first — including honest postmortems. Latest (2026-11-17): ${newest.slice(0, 11)}…"`);
+    // Cut INSIDE a word, whatever the newest title is: a cut at a fixed 11
+    // characters landed on a space when the newest entry became "Put our job
+    // board on your own site…" (2026-12-14), and the defect vanished.
+    let cut = 11;
+    while (cut < newest.length - 1 && (/\s/.test(newest.charAt(cut)) || /\s/.test(newest.charAt(cut - 1)))) cut++;
+    return h.replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="What changed and when, newest first — including honest postmortems. Latest (2026-11-17): ${newest.slice(0, cut)}…"`);
   });
   edit("data-api/index.html", (h) => h.replace("a sample is re-checked against them, scheduled daily", "a daily sample is re-checked against them"));
   edit("llms.txt", (t) => t.replace(/(When the employer uses )[^;]*?(, your AI can read the employer's published application form)/, "$1Greenhouse, Ashby, Recruitee, Breezy or Pinpoint$2"));

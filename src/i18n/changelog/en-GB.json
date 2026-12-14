@@ -1699,6 +1699,10 @@
     "pagesInAnotherLanguageHaveAHeaderAndFooterInThatLanguageAndFieldPagesNameTheirRoles": {
       "title": "Pages in another language have a header and footer in that language, and field pages name their roles",
       "description": "On a page written in another language, such as the French guide to CVs in France, the header and footer are now in that page's language, whatever language your browser asks for. Field pages, such as healthcare jobs, now name the roles they cover and link to them, and industry, company and data pages link to the field pages."
+    },
+    "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty": {
+      "title": "Put our job board on your own site: one board, or one per specialism",
+      "description": "If you run a website, the new Job board for your site page (in the More menu) gives you two lines of code that show live jobs straight from employers' own careers pages on your site. Pick a ready-made board, either every field or one specialism such as healthcare or engineering, press Copy and paste it into your page. You can also build your own with a role, a place, remote only, how many jobs to show and a light or dark look, and put several specialism boards on one page. It is free, needs no account, and each board sizes itself to fit."
     }
   }
 }

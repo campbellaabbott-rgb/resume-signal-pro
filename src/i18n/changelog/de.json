@@ -1699,6 +1699,10 @@
     "pagesInAnotherLanguageHaveAHeaderAndFooterInThatLanguageAndFieldPagesNameTheirRoles": {
       "title": "Seiten in einer anderen Sprache haben Kopf- und Fußzeile in dieser Sprache, und Berufsfeld-Seiten nennen ihre Rollen",
       "description": "Auf einer Seite, die in einer anderen Sprache geschrieben ist, etwa dem französischen Leitfaden zu Lebensläufen in Frankreich, sind Kopf- und Fußzeile jetzt in der Sprache dieser Seite, egal welche Sprache dein Browser anfragt. Berufsfeld-Seiten, etwa zu Jobs im Gesundheitswesen, nennen jetzt die Rollen, die sie abdecken, und verlinken sie, und Branchen-, Unternehmens- und Datenseiten verlinken auf die Berufsfeld-Seiten."
+    },
+    "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty": {
+      "title": "Unsere Jobbörse auf Ihrer eigenen Website: eine Börse oder eine pro Fachgebiet",
+      "description": "Wenn Sie eine Website betreiben, gibt Ihnen die neue Seite „Jobbörse für Ihre Website“ (im Menü „Mehr“) zwei Zeilen Code, die aktuelle Stellen direkt von den Karriereseiten der Arbeitgeber auf Ihrer Website zeigen. Wählen Sie eine fertige Börse, alle Bereiche oder ein Fachgebiet wie Gesundheitswesen oder Technik, tippen Sie auf „Code kopieren“ und fügen Sie den Code in Ihre Seite ein. Sie können auch eine eigene erstellen, mit Beruf, Ort, nur Remote, Anzahl der Stellen und hellem oder dunklem Aussehen, und mehrere Fachgebiets-Börsen auf eine Seite stellen. Es ist kostenlos, braucht kein Konto, und jede Börse passt ihre Höhe selbst an."
     }
   }
 }

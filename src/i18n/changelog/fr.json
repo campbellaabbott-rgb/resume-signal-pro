@@ -1699,6 +1699,10 @@
     "pagesInAnotherLanguageHaveAHeaderAndFooterInThatLanguageAndFieldPagesNameTheirRoles": {
       "title": "Les pages dans une autre langue ont un en-tête et un pied de page dans cette langue, et les pages par domaine nomment leurs métiers",
       "description": "Sur une page rédigée dans une autre langue, comme le guide en français sur le CV en France, l’en-tête et le pied de page sont désormais dans la langue de cette page, quelle que soit la langue demandée par votre navigateur. Les pages par domaine, comme celle des emplois dans la santé, nomment maintenant les métiers qu’elles couvrent et renvoient vers eux, et les pages des secteurs, des entreprises et des données renvoient vers les pages par domaine."
+    },
+    "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty": {
+      "title": "Mettez notre tableau d’offres sur votre propre site : un tableau, ou un par spécialité",
+      "description": "Si vous gérez un site web, la nouvelle page Offres d’emploi pour votre site (dans le menu Plus) vous donne deux lignes de code qui affichent sur votre site des offres en cours, prises directement sur les pages carrières des employeurs. Choisissez un tableau prêt à l’emploi, tous domaines ou une spécialité comme la santé ou l’ingénierie, appuyez sur Copier le code et collez-le dans votre page. Vous pouvez aussi créer le vôtre avec un poste, un lieu, télétravail uniquement, le nombre d’offres et un thème clair ou sombre, et placer plusieurs tableaux de spécialité sur une même page. C’est gratuit, sans compte, et chaque tableau ajuste sa hauteur tout seul."
     }
   }
 }
