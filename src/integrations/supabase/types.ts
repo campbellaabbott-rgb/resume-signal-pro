@@ -2678,6 +2678,91 @@ export type Database = {
         }
         Relationships: []
       }
+      job_alert_sent: {
+        Row: {
+          alert_id: string
+          posting_id: string
+          sent_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          alert_id: string
+          posting_id: string
+          sent_at?: string
+        }
+        Update: {
+          alert_id?: string
+          posting_id?: string
+          sent_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_alert_sent_alert_id_fkey"
+            columns: ["alert_id"]
+            isOneToOne: false
+            referencedRelation: "job_alerts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_alerts: {
+        Row: {
+          alert_key: string
+          confirm_sent_at: string | null
+          confirm_token_hash: string | null
+          confirmed_at: string | null
+          created_at: string
+          email: string
+          id: string
+          ip_hash: string | null
+          label: string
+          last_attempted_at: string | null
+          last_sent_at: string | null
+          locale: string | null
+          page: string | null
+          params: NonNullable<Json>
+          status: string
+          unsubscribed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          alert_key: string
+          confirm_sent_at?: string | null
+          confirm_token_hash?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          ip_hash?: string | null
+          label: string
+          last_attempted_at?: string | null
+          last_sent_at?: string | null
+          locale?: string | null
+          page?: string | null
+          params?: NonNullable<Json>
+          status?: string
+          unsubscribed_at?: string | null
+        }
+        Update: {
+          alert_key?: string
+          confirm_sent_at?: string | null
+          confirm_token_hash?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          ip_hash?: string | null
+          label?: string
+          last_attempted_at?: string | null
+          last_sent_at?: string | null
+          locale?: string | null
+          page?: string | null
+          params?: NonNullable<Json>
+          status?: string
+          unsubscribed_at?: string | null
+        }
+        Relationships: []
+      }
       job_board_aged_out: {
         Row: {
           aged_at: string
@@ -3630,7 +3715,9 @@ export type Database = {
           effective_posted: string | null
           employment_type: string | null
           experience_band: string | null
+          first_posted_at: string | null
           first_seen: string
+          hiring_paths: string[] | null
           id: string
           lap_epoch: number | null
           last_seen: string
@@ -3651,6 +3738,7 @@ export type Database = {
           source: string
           title: string
           title_tsv: unknown
+          who_may_apply: string | null
           work_mode: string | null
         }
         ComputedFields: never
@@ -3673,7 +3761,9 @@ export type Database = {
           effective_posted?: never
           employment_type?: string | null
           experience_band?: string | null
+          first_posted_at?: string | null
           first_seen?: string
+          hiring_paths?: string[] | null
           id: string
           lap_epoch?: number | null
           last_seen?: string
@@ -3694,6 +3784,7 @@ export type Database = {
           source: string
           title: string
           title_tsv?: never
+          who_may_apply?: string | null
           work_mode?: string | null
         }
         Update: {
@@ -3715,7 +3806,9 @@ export type Database = {
           effective_posted?: never
           employment_type?: string | null
           experience_band?: string | null
+          first_posted_at?: string | null
           first_seen?: string
+          hiring_paths?: string[] | null
           id?: string
           lap_epoch?: number | null
           last_seen?: string
@@ -3736,6 +3829,7 @@ export type Database = {
           source?: string
           title?: string
           title_tsv?: never
+          who_may_apply?: string | null
           work_mode?: string | null
         }
         Relationships: []
@@ -4844,6 +4938,7 @@ export type Database = {
           created_at: string
           credits: number | null
           email: string
+          funded_tier: string | null
           id: string
           job_company: string | null
           job_title: string | null
@@ -4863,6 +4958,7 @@ export type Database = {
           created_at?: string
           credits?: number | null
           email: string
+          funded_tier?: string | null
           id?: string
           job_company?: string | null
           job_title?: string | null
@@ -4881,6 +4977,7 @@ export type Database = {
           created_at?: string
           credits?: number | null
           email?: string
+          funded_tier?: string | null
           id?: string
           job_company?: string | null
           job_title?: string | null
@@ -6902,6 +6999,10 @@ export type Database = {
         Args: { delay_seconds: number; payload: Json; queue_name: string }
         Returns: number
       }
+      fill_curve_tokens_within_cap: {
+        Args: { p_query: string; p_role: string; p_tokens: string[] }
+        Returns: string[]
+      }
       finish_delivery_generation: {
         Args: {
           p_duration_ms?: number
@@ -7422,6 +7523,7 @@ export type Database = {
           lf_filer: string
           lf_form: string
           lf_headcount: number
+          lf_is_temporary: boolean
           lf_more_n: number
           lf_pct: number
           lf_public_basis: string
@@ -7448,6 +7550,7 @@ export type Database = {
           la_filer: string
           la_form: string
           la_headcount: number
+          la_is_temporary: boolean
           la_pct: number
           la_public_basis: string
           la_public_date: string
@@ -8106,6 +8209,22 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      job_alert_claim_batch: {
+        Args: { p_limit: number }
+        Returns: {
+          ja_confirmed_at: string
+          ja_email: string
+          ja_id: string
+          ja_label: string
+          ja_locale: string
+          ja_params: Json
+          ja_prev_sent_at: string
+        }[]
+      }
+      job_alert_prune_sent: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       job_board_anon_check: {
         Args: {
           p_address_cap: number
@@ -8508,6 +8627,8 @@ export type Database = {
           p_email?: string
           p_paid_at?: string
           p_payment_intent_id: string
+          p_period_end?: string
+          p_period_start?: string
           p_product_type?: string
           p_reason: string
           p_stripe_event_id?: string
@@ -8518,7 +8639,7 @@ export type Database = {
         Returns: Json
       }
       payment_revoke_credits: {
-        Args: { p_credits: number; p_email: string }
+        Args: { p_credits: number; p_email: string; p_session_hash?: string }
         Returns: number
       }
       posting_truth: {
