@@ -739,14 +739,24 @@ export function objectsOf(sql) {
   const code = String(sql ?? "").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/--[^\n]*/g, " ");
   const defines = new Set([...code.matchAll(DEFINES)].map((m) => m[1].toLowerCase()));
   const touches = new Set([...defines, ...[...code.matchAll(ALTERS)].map((m) => m[1].toLowerCase())]);
-  return { defines, touches };
+  // What this file could put back over a later definition (2026-12-14): a
+  // CREATE ... IF NOT EXISTS does nothing to an object that exists, so it
+  // reverts nothing; pg_temp is the session's scratch schema, never a stored
+  // object (DROP TABLE IF EXISTS pg_temp.x read as an object named pg_temp).
+  const reverts = new Set([
+    ...[...code.matchAll(DEFINES)].filter((m) => !/\bIF\s+NOT\s+EXISTS\b/i.test(m[0])).map((m) => m[1].toLowerCase()),
+    ...[...code.matchAll(ALTERS)].map((m) => m[1].toLowerCase()),
+  ].filter((o) => o !== "pg_temp"));
+  return { defines, touches, reverts };
 }
 
 /**
  * THE LATE-STAMP RULE (spec 2026-10-11 §3.3). A migration stamp need not sort
  * in deploy order: wave 4's 20261011* deploys after profiles' 20261012*. An
  * unapplied migration that defines or alters an object an APPLIED migration
- * with a later stamp defines would put the older definition back. `pending`
+ * with a later stamp defines would put the older definition back. Only what it
+ * could revert counts (objectsOf's reverts): CREATE ... IF NOT EXISTS of an
+ * object that exists changes nothing. `pending`
  * and `applied` are file names; `sqlOf(file)` reads one. Returns every such
  * pair with the objects they share, in file order. Pure apart from sqlOf.
  */
@@ -758,7 +768,7 @@ export function lateStampViolations(pending, applied, sqlOf) {
   for (const p of [...pending].sort()) {
     for (const a of [...applied].sort()) {
       if (stamp(a) <= stamp(p)) continue;
-      const shared = [...objs(p).touches].filter((o) => objs(a).defines.has(o)).sort();
+      const shared = [...objs(p).reverts].filter((o) => objs(a).defines.has(o)).sort();
       if (shared.length) out.push({ pending: p, applied: a, objects: shared });
     }
   }

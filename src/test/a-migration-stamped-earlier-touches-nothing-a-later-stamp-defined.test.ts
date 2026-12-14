@@ -49,6 +49,25 @@ describe("the late-stamp rule", () => {
     expect(v).toEqual([{ pending: "20261011100000_early.sql", applied: "20261012100000_later.sql", objects: ["employer_key"] }]);
   });
 
+  it("a CREATE ... IF NOT EXISTS reverts nothing, and pg_temp is no stored object (2026-12-14: 20261207150000 vs 20261207151000)", () => {
+    // Both files carry the same CREATE TABLE IF NOT EXISTS job_board_board_watch;
+    // the earlier one, applied last, does nothing to the table that exists.
+    const files: Record<string, string> = {
+      "20261207150000_early.sql": "CREATE TABLE IF NOT EXISTS public.job_board_board_watch (company_token text PRIMARY KEY); CREATE OR REPLACE FUNCTION public.get_trending_categories() RETURNS int LANGUAGE sql AS $$ SELECT 1 $$; DROP TABLE IF EXISTS pg_temp.fdp_watch;",
+      "20261207151000_later.sql": "CREATE TABLE IF NOT EXISTS public.job_board_board_watch (company_token text PRIMARY KEY); DROP TABLE IF EXISTS pg_temp.x; CREATE TEMP TABLE fdp (a int);",
+    };
+    expect(lateStampViolations(["20261207150000_early.sql"], ["20261207151000_later.sql"], (f: string) => files[f])).toEqual([]);
+    expect(objectsOf(files["20261207150000_early.sql"]).reverts.has("pg_temp")).toBe(false);
+    // Teeth: the same earlier file REPLACING what the later one defines is still named.
+    const replacing = { ...files, "20261207151000_later.sql": "CREATE OR REPLACE FUNCTION public.get_trending_categories() RETURNS int LANGUAGE sql AS $$ SELECT 2 $$;" };
+    expect(lateStampViolations(["20261207150000_early.sql"], ["20261207151000_later.sql"], (f: string) => replacing[f as keyof typeof replacing]))
+      .toEqual([{ pending: "20261207150000_early.sql", applied: "20261207151000_later.sql", objects: ["get_trending_categories"] }]);
+    // And an earlier ALTER of a table the later file creates is still named.
+    const altering = { "a_20261201000000.sql": "ALTER TABLE public.t ADD COLUMN y int;", "b_20261202000000.sql": "CREATE TABLE IF NOT EXISTS public.t (x int);" };
+    expect(lateStampViolations(["20261201000000_a.sql"], ["20261202000000_b.sql"], (f: string) => (f.startsWith("20261201") ? altering["a_20261201000000.sql"] : altering["b_20261202000000.sql"])))
+      .toEqual([{ pending: "20261201000000_a.sql", applied: "20261202000000_b.sql", objects: ["t"] }]);
+  });
+
   it("an earlier APPLIED migration never counts, nor an index on a table that a later file only reads", () => {
     expect(lateStampViolations(["20261012100000_later.sql"], ["20261011100000_early.sql"], sqlOf)).toEqual([]);
     // 20261012110000 defines an index ON job_board_postings, not the table itself.
