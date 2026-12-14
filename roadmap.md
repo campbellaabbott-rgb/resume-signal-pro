@@ -4,7 +4,7 @@
 - [x] Deployed 19 of 20 requested functions and verified exact requested OPTIONS build headers. Stripe webhook returns 405 with its correct marker; the other 18 return 200.
 - [ ] Job-alerts deployment is blocked by imports of send-search-digest/copy.ts and posted.ts outside its deployable package. Its live OPTIONS returns 404. Awaiting owner approval for a packaging-only source fix or corrected source; no function source has been edited.
 - [ ] Publish the frontend after job-alerts deploys and verifies, then apply unchanged 20261207150000. Never-apply files remain untouched.
-- [ ] Finish existing regression checks for the applied updates (running).
+- [x] Existing regression checks passed: 84 tests across nine files. Latest preview build OK. Live schema read-back also confirms tracker protection, atomic request counting and preserved webhook completion.
 
 # Open tasks — 2026-12-05
 - [x] Googlebot 403s checked in Cloudflare (Nov 28–Dec 5): Google addresses had 332 successful job-page requests and zero 403s; 2,215 refusals came from other addresses (2,206 from two US ISP addresses). Both job rules already exempt verified bots. No rule changed.
