@@ -50,7 +50,7 @@
       "copy": "Code kopiëren",
       "works": "Werkt op elke site waar je HTML kunt toevoegen: WordPress (een blok Aangepaste HTML), Squarespace (een codeblok), Wix (Code insluiten), Webflow (Embed) of je eigen pagina’s.",
       "step3": "3. Dit zien je bezoekers",
-      "previewFirst": "Je ziet de eerste van je {{count}} vacaturebanken.",
+      "previewFirst": "Je ziet de eerste van je {{boards}} vacaturebanken.",
       "previewTitle": "Voorbeeld van de widget",
       "preview": "Voorbeeld",
       "copyBoard": "Code kopiëren: {{name}}",

@@ -50,7 +50,7 @@
       "copy": "Copy code",
       "works": "Works on any site that lets you add HTML: WordPress (a Custom HTML block), Squarespace (a Code block), Wix (Embed code), Webflow (Embed), or your own pages.",
       "step3": "3. What your visitors see",
-      "previewFirst": "Showing the first of your {{count}} boards.",
+      "previewFirst": "Showing the first of your {{boards}} boards.",
       "previewTitle": "Widget preview",
       "preview": "Preview",
       "copyBoard": "Copy {{name}} code",

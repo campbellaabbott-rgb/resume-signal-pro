@@ -50,7 +50,7 @@
       "copy": "Kopyahin ang code",
       "works": "Gumagana sa anumang site na hinahayaan kang magdagdag ng HTML: WordPress (isang Custom HTML block), Squarespace (isang Code block), Wix (Embed code), Webflow (Embed), o sarili mong mga page.",
       "step3": "3. Ang makikita ng mga bisita mo",
-      "previewFirst": "Ipinapakita ang una sa {{count}} board mo.",
+      "previewFirst": "Ipinapakita ang una sa {{boards}} board mo.",
       "previewTitle": "Preview ng widget",
       "preview": "Preview",
       "copyBoard": "Kopyahin ang code ng {{name}}",

@@ -226,7 +226,7 @@ describe("the site around it", () => {
     expect(app).toContain('<Route path="/job-board-widget" element={<JobWidgetPage />} />');
     expect(app).toContain('<Route path="/embed/jobs" element={<EmbedJobs />} />');
     const robots = readFileSync("public/robots.txt", "utf8");
-    expect(robots.match(/^Disallow: \/embed\/$/gm)?.length).toBe(robots.match(/^Disallow: \/job-alerts$/gm)?.length);
+    expect(robots.match(/^Disallow: \/embed\/jobs$/gm)?.length).toBe(robots.match(/^Disallow: \/job-alerts$/gm)?.length);
     expect(robots.match(/^Disallow: \/job-board-widget$/gm)?.length).toBe(robots.match(/^Disallow: \/job-alerts$/gm)?.length);
     expect(readFileSync("src/components/Footer.tsx", "utf8")).not.toContain("/job-board-widget");
     expect(readFileSync("src/components/Header.tsx", "utf8")).toContain('{ to: "/job-board-widget", label: t("jobWidget.nav", "Job board for your site"), icon: LayoutList }');

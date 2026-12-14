@@ -50,7 +50,7 @@
       "copy": "कोड कॉपी करें",
       "works": "हर उस साइट पर काम करता है जहाँ आप HTML जोड़ सकते हैं: WordPress (Custom HTML ब्लॉक), Squarespace (Code ब्लॉक), Wix (Embed code), Webflow (Embed), या आपके अपने पेज।",
       "step3": "3. आपके विज़िटर क्या देखेंगे",
-      "previewFirst": "आपके {{count}} बोर्ड में से पहला दिखाया जा रहा है।",
+      "previewFirst": "आपके {{boards}} बोर्ड में से पहला दिखाया जा रहा है।",
       "previewTitle": "विजेट का पूर्वावलोकन",
       "preview": "पूर्वावलोकन",
       "copyBoard": "{{name}} का कोड कॉपी करें",

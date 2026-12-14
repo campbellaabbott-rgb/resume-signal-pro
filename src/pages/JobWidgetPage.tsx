@@ -287,7 +287,7 @@ export default function JobWidgetPage() {
           <section aria-labelledby={`${id}-preview`} ref={previewRef} className="scroll-mt-20">
             <h2 id={`${id}-preview`} className="mb-3 text-lg font-semibold">{t("jobWidget.page.step3", "3. What your visitors see")}</h2>
             {mode === "each" && each.length > 1 && (
-              <p className="mb-2 text-xs text-muted-foreground">{t("jobWidget.page.previewFirst", "Showing the first of your {{count}} boards.", { count: each.length })}</p>
+              <p className="mb-2 text-xs text-muted-foreground">{t("jobWidget.page.previewFirst", "Showing the first of your {{boards}} boards.", { boards: each.length })}</p>
             )}
             <div className="rounded-lg border border-dashed border-border p-2">
               <iframe ref={frame} key={previewSrc} src={previewSrc} title={t("jobWidget.page.previewTitle", "Widget preview")} className="block w-full border-0" style={{ height: 360 }} scrolling="no" data-widget-preview="" />

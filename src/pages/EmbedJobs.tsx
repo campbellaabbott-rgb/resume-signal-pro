@@ -147,7 +147,7 @@ export default function EmbedJobs() {
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <a href={seeAll} target="_blank" rel="noopener" className="font-medium text-primary underline-offset-2 hover:underline" data-embed-see-all="">
             {load.state === "done" && load.total !== null && load.total > load.rows.length
-              ? t("jobWidget.embed.seeAllCount", "See all {{formattedCount}} jobs", { count: load.total, formattedCount: load.total.toLocaleString(i18n.language) })
+              ? t("jobWidget.embed.seeAllCount", "See all {{formattedCount}} jobs", { formattedCount: load.total.toLocaleString(i18n.language) })
               : t("jobWidget.embed.seeAll", "See more jobs")}
             {" →"}
           </a>

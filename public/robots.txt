@@ -70,7 +70,7 @@ Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
 Disallow: /job-board-widget
-Disallow: /embed/
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -92,7 +92,7 @@ Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
 Disallow: /job-board-widget
-Disallow: /embed/
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -121,7 +121,7 @@ Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
 Disallow: /job-board-widget
-Disallow: /embed/
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -143,7 +143,7 @@ Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
 Disallow: /job-board-widget
-Disallow: /embed/
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -165,7 +165,7 @@ Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
 Disallow: /job-board-widget
-Disallow: /embed/
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -188,7 +188,7 @@ Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
 Disallow: /job-board-widget
-Disallow: /embed/
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -210,7 +210,7 @@ Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
 Disallow: /job-board-widget
-Disallow: /embed/
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -233,7 +233,7 @@ Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
 Disallow: /job-board-widget
-Disallow: /embed/
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -255,7 +255,7 @@ Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
 Disallow: /job-board-widget
-Disallow: /embed/
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -277,7 +277,7 @@ Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
 Disallow: /job-board-widget
-Disallow: /embed/
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -300,7 +300,7 @@ Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
 Disallow: /job-board-widget
-Disallow: /embed/
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -323,7 +323,7 @@ Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
 Disallow: /job-board-widget
-Disallow: /embed/
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -347,7 +347,7 @@ Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
 Disallow: /job-board-widget
-Disallow: /embed/
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -369,7 +369,7 @@ Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
 Disallow: /job-board-widget
-Disallow: /embed/
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -401,7 +401,7 @@ Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
 Disallow: /job-board-widget
-Disallow: /embed/
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -423,7 +423,7 @@ Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
 Disallow: /job-board-widget
-Disallow: /embed/
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 

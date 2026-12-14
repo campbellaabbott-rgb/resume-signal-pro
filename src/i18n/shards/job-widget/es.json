@@ -50,7 +50,7 @@
       "copy": "Copiar código",
       "works": "Funciona en cualquier web que te deje añadir HTML: WordPress (un bloque HTML personalizado), Squarespace (un bloque de código), Wix (Insertar código), Webflow (Embed) o tus propias páginas.",
       "step3": "3. Lo que ven tus visitantes",
-      "previewFirst": "Se muestra la primera de tus {{count}} bolsas.",
+      "previewFirst": "Se muestra la primera de tus {{boards}} bolsas.",
       "previewTitle": "Vista previa del widget",
       "preview": "Vista previa",
       "copyBoard": "Copiar código: {{name}}",
