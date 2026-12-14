@@ -2811,6 +2811,11 @@ export type Database = {
       }
       job_board_board_state: {
         Row: {
+          aged_31_60: number | null
+          aged_61_90: number | null
+          aged_91_180: number | null
+          aged_over_180: number | null
+          aged_undated: number | null
           company_token: string
           feed_total: number | null
           live_count: number | null
@@ -2822,6 +2827,11 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          aged_31_60?: number | null
+          aged_61_90?: number | null
+          aged_91_180?: number | null
+          aged_over_180?: number | null
+          aged_undated?: number | null
           company_token: string
           feed_total?: number | null
           live_count?: number | null
@@ -2832,6 +2842,11 @@ export type Database = {
           stored_count?: number | null
         }
         Update: {
+          aged_31_60?: number | null
+          aged_61_90?: number | null
+          aged_91_180?: number | null
+          aged_over_180?: number | null
+          aged_undated?: number | null
           company_token?: string
           feed_total?: number | null
           live_count?: number | null
