@@ -14,7 +14,9 @@
 # route-vs-sitemap checker flags these as "missing" — that is expected; do NOT
 # add them to the sitemap.)
 # The job alerts sign-up page (/job-alerts, 2026-12-12) is disallowed and noindex
-# only until its baked page is written; then it joins the sitemap.
+# only until its baked page is written; then it joins the sitemap. So is the job
+# board widget's builder (/job-board-widget, 2026-12-13). The widget itself
+# (/embed/jobs) is a frame on other sites' pages, noindex and never a page here.
 # Disallow is repeated per named group on purpose: a crawler obeys only its own
 # most-specific User-agent block and never inherits rules from "*". The list is
 # the PRIVATE_ROUTES allowlist in src/test/sitemap-prerender-parity.test.ts,
@@ -67,6 +69,8 @@ Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -87,6 +91,8 @@ Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -114,6 +120,8 @@ Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -134,6 +142,8 @@ Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -154,6 +164,8 @@ Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -175,6 +187,8 @@ Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -195,6 +209,8 @@ Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -216,6 +232,8 @@ Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -236,6 +254,8 @@ Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -256,6 +276,8 @@ Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -277,6 +299,8 @@ Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -298,6 +322,8 @@ Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -320,6 +346,8 @@ Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -340,6 +368,8 @@ Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -370,6 +400,8 @@ Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 
@@ -390,6 +422,8 @@ Disallow: /market-pulse/confirm
 Disallow: /fix-plan/confirm
 Disallow: /alerts/confirm
 Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
 Disallow: /email/unsubscribe
 Disallow: /admin/
 

@@ -94,6 +94,11 @@ const PRIVATE_ROUTES = [
   // written. scripts/prerender-seo.mjs is held by six SEO branches; once they
   // merge, /job-alerts gets its prerender entry and joins the sitemap.
   "/job-alerts",
+  // The job board widget's builder (2026-12-13): noindex until its baked page
+  // is written, as /job-alerts.
+  "/job-board-widget",
+  // The job board widget itself: a frame on other sites' pages, never a page here.
+  "/embed/jobs",
   // The unsubscribe page: opened only from the link in one of our mails
   // (#list=...&token=...), noindex, nothing to bake for a crawler.
   "/email/unsubscribe",

@@ -48,6 +48,8 @@ export const SHARD_ROOT_KEYS: Readonly<Record<string, string>> = {
   "home-scan": "homeScan",
   // The email-only job alert box and its confirm page (2026-12-06).
   "job-alerts": "jobAlerts",
+  // The job board widget: its builder page and the framed board (2026-12-13).
+  "job-widget": "jobWidget",
   // The Shortlist page in the employer's language (fix/1119-shortlist).
   shortlist: "shortlistPage",
 };
