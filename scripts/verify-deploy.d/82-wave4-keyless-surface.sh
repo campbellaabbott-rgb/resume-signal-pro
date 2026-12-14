@@ -39,11 +39,12 @@ MC -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion"
 MC -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' > /tmp/vd_82_tools.json
 MC -A "ChatGPT-User/1.0; +https://openai.com/bot" -d '{"jsonrpc":"2.0","id":3,"method":"tools/list","params":{}}' > /tmp/vd_82_tools_gpt.json
 MC -d '{"jsonrpc":"2.0","id":4,"method":"prompts/list","params":{}}' > /tmp/vd_82_prompts.json
-node -e '
+# make_job_board_widget is keyless from agent-mcp.2026-12-14.1 (lane plg/1214-alerts-widget-easy).
+VD82_MCP_BUILD="$VD82_H" node -e '
 const fs=require("fs");const ok=(c,m)=>console.log((c?"PASS":"FAIL")+"  "+m);
 const rd=(f)=>{try{return JSON.parse(fs.readFileSync(f,"utf8"))}catch{return null}};
 const raw=(f)=>{try{return fs.readFileSync(f,"utf8")}catch{return ""}};
-const KEYLESS=["board_stats","search_jobs","search","fetch","get_job","get_jobs","check_jobs_open","employer_hiring_record","employer_growth","apply_myself","create_job_alert"];
+const KEYLESS=["board_stats","search_jobs","search","fetch","get_job","get_jobs","check_jobs_open","employer_hiring_record","employer_growth","apply_myself","create_job_alert"].concat(/^agent-mcp\.(?:2026-12-(?:1[4-9]|[23]\d)|20(?:2[7-9]|[3-9]\d))/.test(process.env.VD82_MCP_BUILD||"")?["make_job_board_widget"]:[]);
 const PROMPTS=["browse_jobs","find_roles_for_my_cv","apply_myself","apply_to_my_shortlist"];
 const ins=String((((rd("/tmp/vd_82_init.json")||{}).result)||{}).instructions||"");
 if(!ins)console.log("FAIL  initialize answered no instructions");

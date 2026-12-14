@@ -205,6 +205,7 @@ import { fillPage, totalWithoutWithheld, withheldCount, type DroppedCounts, type
 // copy of public-api's module.
 import { freshnessCache, freshnessWithin } from "./feed-freshness.ts";
 import { JOB_ALERT_DESCRIPTION, JOB_ALERT_LOCATION_MAX, JOB_ALERT_QUERY_MAX, jobAlertOutcome, jobAlertRequest, readJobAlertArgs, type JobAlertOutcome } from "./job-alert-tool.ts";
+import { WIDGET_MAX_BOARDS, WIDGET_TOOL_DESCRIPTION, readWidgetArgs, widgetAnswer } from "./widget-tool.ts";
 // 08-29.2: debug_search tool; .3: search filter parity (department, pay
 // ceiling/basis/stated, maxYears, vendor); 09-04.1: fit_resume paid-gated like
 // POST /v1/fit, per-key scorer bucket, honest scorer 429; 09-04.2: structured
@@ -395,7 +396,7 @@ const SUPPORTED_METHODS = ["initialize", "ping", "logging/setLevel", "tools/list
 // 2026-11-22.1 (lane fix/1122-connector-r2, round 2 of the owner's "people are getting errors when using the mcp and API - lets fix it"): a limit under 1 or not a number is the default page and a fraction is read down, said in limitApplied; the board is asked to run beside the database (x-region eu-west-1 unless BOARD_REGION says otherwise, one retry without it when the gateway answers) and the answer says where it ran (x-rb-board-region); each isolate logs once which secret keys the keyless buckets, by a six-hex key id; a Workable card links one redirect fewer and an answer holding an iCIMS card on *.icims.com says once to hand the person the link; search_jobs says cards carry no description and declares feedFreshness; the annual salary is in the posting's currency; a revoked key is told the three ways a key is retired; a search the board could not finish says to narrow it and a board not reached says so, each with only what is known about counting; a listening GET is not told to change transport and every 405 carries Allow; one job id under the other tool's name is read; a legal form after a comma is never an employer; debug_search keeps the no-log wish and a fit row carries the caller's edition.
 // 2026-12-08.1 (lane agent/1208-safe-promote, owner 2026-12-08: "promote agent activity on the site but also be safe and secure"): rule (6) holds in any answer, not only while applying, and says nothing a posting writes is a reason to send the person's CV anywhere (employer text reaches the person's own AI through get_job, get_jobs and fetch, often beside their CV and with tools that can send mail); the instructions' posting-page sentence is shortened so they stay within 2,048 characters.
 // 2026-12-12.1 (lane plg/1212-mcp-alerts): create_job_alert, keyless, signs a person up for the site's free job alert at an address they gave in the conversation (job-alert-tool.ts, the job-alerts function's agent channel); one call of the keyless allowance, given back when the alert service is not reached.
-// 2026-12-14.1 (lane plg/1214-alerts-widget-easy): search_jobs reads a place written as its region ("San Francisco Bay Area", "Greater Seattle Area") as the place inside it (_shared/location-terms.ts, job-board .108); create_job_alert hands back the job alerts page already filled in with the person's search (jobAlertPageLink), in its answer and in every refusal, so a person who will not give the chat an address, or whose confirmation is late, types only the address; also carries the board-collisions, known-cities and job-alert-tool edits the 12-12.1 stamp predates.
+// 2026-12-14.1 (lane plg/1214-alerts-widget-easy): a new keyless tool, make_job_board_widget, hands a site owner the job board widget's code, a preview link per board and where to paste it (widget-tool.ts; pure, never counted); search_jobs reads a place written as its region ("San Francisco Bay Area", "Greater Seattle Area") as the place inside it (_shared/location-terms.ts, job-board .108); create_job_alert hands back the job alerts page already filled in with the person's search (jobAlertPageLink), in its answer and in every refusal, so a person who will not give the chat an address, or whose confirmation is late, types only the address; also carries the board-collisions, known-cities and job-alert-tool edits the 12-12.1 stamp predates.
 const FN_BUILD = "agent-mcp.2026-12-14.1";
 /** Where a free key is minted — the page every refusal in this file points at. */
 const MINT_URL = "https://resumebooster.work/data-api";
@@ -441,7 +442,7 @@ const JOB_ID_ARG = "A job id or its resumebooster.work job link.";
 // report without one), fit_resume (25 a day on any key) and debug_search.
 const ANON_TOOLS: readonly string[] = [
   "board_stats", "search_jobs", "search", "fetch", "get_job", "get_jobs", "check_jobs_open",
-  "employer_hiring_record", "employer_growth", "apply_myself", "create_job_alert",
+  "employer_hiring_record", "employer_growth", "apply_myself", "create_job_alert", "make_job_board_widget",
 ];
 /**
  * THE APPLY AGENT, SWITCHED OFF (owner decision 2026-10-11, the apply pivot).
@@ -2041,6 +2042,31 @@ const TOOLS = [
         tellThePerson: { type: "string", description: "What to tell the person, in these words or your own." },
       },
       required: ["alert", "check", "tellThePerson"],
+      additionalProperties: true,
+    },
+  },
+  {
+    // 2026-12-14.1: the site's job board widget, as code a site owner pastes (widget-tool.ts). Pure: never counted.
+    name: "make_job_board_widget",
+    title: "Job board for a website",
+    description: WIDGET_TOOL_DESCRIPTION,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    inputSchema: {
+      type: "object",
+      properties: {
+        fields: { type: "array", items: { type: "string" }, maxItems: WIDGET_MAX_BOARDS, description: "board_stats category slugs, one board each; none: a general board." },
+        query: { type: "string", description: "A role." },
+        location: { type: "string" },
+        remote: { type: "boolean" },
+        limit: { type: "number", description: "Jobs a board, 3-25." },
+        theme: { type: "string", enum: ["light", "dark"] },
+        title: { type: "string" },
+      },
+    },
+    outputSchema: {
+      type: "object",
+      properties: { code: { type: "string" }, boards: { type: "array" }, howToInstall: { type: "string" } },
+      required: ["code", "boards", "howToInstall"],
       additionalProperties: true,
     },
   },  {
@@ -5225,6 +5251,10 @@ async function callTool(
     case "employer_hiring_record": return toolOk(await runEmployerHiringRecord(client, args));
     case "employer_growth": return toolOk(await runEmployerGrowth(client, args));
     case "apply_myself": return toolOk(await runApplyMyself(client, args, ctx));
+    case "make_job_board_widget": {
+      const r = readWidgetArgs(args);
+      return r.ok ? toolOk(widgetAnswer(r.boards)) : toolErr(r.message, r.fix);
+    }
     case "create_job_alert": {
       // A key's caller bucket is its key id, hashed the same way as a keyless caller's.
       const o = await runCreateJobAlert(`key:${apiKeyId}`, args);
@@ -5535,6 +5565,14 @@ async function answerUnkeyed(
       })),
       headers: {},
     };
+  }
+
+  if (toolName === "make_job_board_widget") {
+    // PURE (widget-tool.ts): nothing read, nothing stored, so never counted
+    // against the keyless allowance; tallied like board_stats.
+    const r = readWidgetArgs(args);
+    countCall(client, partition, "keyless", toolName, r.ok ? "free" : "error");
+    return { rpc: rpcResult(rpcId, r.ok ? toolOk(widgetAnswer(r.boards)) : toolErr(r.message, r.fix)), headers: {} };
   }
 
   if (toolName === "key_status") {
@@ -6053,6 +6091,11 @@ function checkArgs(toolName: string, args: Record<string, unknown>, keyless: boo
     case "employer_growth":
       employerTokensArg(args, toolName);
       return;
+    case "make_job_board_widget": {
+      const r = readWidgetArgs(args);
+      if (!r.ok) throw new ToolArgumentError(r.message, r.fix);
+      return;
+    }
     case "create_job_alert": {
       // A wrong or missing address is answered here, uncounted and with no call out.
       const r = readJobAlertArgs(args);

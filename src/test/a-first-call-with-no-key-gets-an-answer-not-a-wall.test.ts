@@ -188,10 +188,10 @@ function newestDefining(fn: string): string {
 
 const UNKEYED = functionText(MCP, "answerUnkeyed");
 const ALLOWANCE = stripTs(read("supabase/functions/agent-mcp/allowance.ts"));
-/** The keyless set, owner decision 2026-10-11: every read tool, and applying yourself; since 2026-12-12 also the free job alert. */
+/** The keyless set, owner decision 2026-10-11: every read tool, and applying yourself; since 2026-12-12 also the free job alert, and since 2026-12-14 the job board widget's code. */
 const WAVE4_KEYLESS = [
   "board_stats", "search_jobs", "search", "fetch", "get_job", "get_jobs", "check_jobs_open",
-  "employer_hiring_record", "employer_growth", "apply_myself", "create_job_alert",
+  "employer_hiring_record", "employer_growth", "apply_myself", "create_job_alert", "make_job_board_widget",
 ];
 
 describe("the unkeyed set is one constant, mirrored, and registered", () => {

@@ -231,6 +231,12 @@ export const MCP_TOOLS: readonly McpTool[] = [
     body: "Sign a person up for the site's free job alert, at an email address they gave in the conversation: we email a confirmation link and send nothing until they click it, then one email on any day new roles matching their search are added (none on days with none), each with a one-click stop link.",
   },
   {
+    // 2026-12-14 (agent-mcp.2026-12-14.1): the job board widget's code, for a site owner. Reads nothing, stores nothing.
+    name: "make_job_board_widget",
+    tier: "read",
+    body: "The code that puts this live job board on a website (WordPress, Wix, Squarespace or any HTML): a general board, one per field, or a role and place, with a preview link for each board and where to paste it. Free, nothing stored.",
+  },
+  {
     name: "key_status",
     tier: "read",
     body: "What this key is and may do: tier, requests left this minute, calls left today and which tools answer on it — with any blocker named, so nothing has to be discovered by refusal.",
@@ -286,7 +292,7 @@ export const MCP_KEYED_READ_BADGE = "read-only, any free key";
  */
 export const MCP_ANON_TOOL_NAMES: readonly string[] = [
   "board_stats", "search_jobs", "search", "fetch", "get_job", "get_jobs", "check_jobs_open",
-  "employer_hiring_record", "employer_growth", "apply_myself", "create_job_alert",
+  "employer_hiring_record", "employer_growth", "apply_myself", "create_job_alert", "make_job_board_widget",
 ];
 export const MCP_ANON_TOOLS = MCP_TOOLS.filter((t) => MCP_ANON_TOOL_NAMES.includes(t.name));
 /** Calls a day on a free key — api_key_issue's c_quota (migration 20260826214700), mirrored. */
