@@ -143,6 +143,13 @@
     "insightsNextRole": "Stellen als {{role}} antworten Ihnen am häufigsten ({{r}} von {{a}} beantwortet). Suchen Sie mehr davon.",
     "insightsSearchRole": "Börse durchsuchen",
     "insightsNextNothing": "Diesen Monat noch nichts gesendet. Beginnen Sie mit den Stellen, die zu Ihrem Lebenslauf passen.",
-    "insightsNextKeep": "Erfassen Sie noch {{n}} Bewerbungen, dann erscheint die Antwortquote. Verschieben Sie jede, sobald eine Antwort kommt, Absagen eingeschlossen."
+    "insightsNextKeep": "Erfassen Sie noch {{n}} Bewerbungen, dann erscheint die Antwortquote. Verschieben Sie jede, sobald eine Antwort kommt, Absagen eingeschlossen.",
+    "matchingSaveFailed": "Ihr Abgleich-Lebenslauf konnte nicht gespeichert werden. Nichts wurde geändert: Versuchen Sie es erneut.",
+    "trackerCapReached": "Ihr Tracker hat sein Limit von {{n}} Bewerbungen erreicht. Löschen Sie alte, um neue hinzuzufügen.",
+    "trackerAddFailed": "Diese Bewerbung konnte nicht hinzugefügt werden. Ihre Eingabe ist noch da: Versuchen Sie es erneut.",
+    "followUpSaveFailed": "Ihr Nachfassen konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "interviewSaveFailed": "Das Gesprächsdatum konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "deleteFailed": "Diese Bewerbung konnte nicht gelöscht werden. Sie ist noch in Ihrem Tracker.",
+    "weekCountCapped": "Die Zählung dieser Woche liest die {{n}} neuesten Zeilen auf dieser Seite; laden Sie ältere Bewerbungen, um den Rest zu zählen."
   }
 }

@@ -143,6 +143,13 @@
     "insightsNextRole": "Les postes de {{role}} vous répondent le plus souvent ({{r}} sur {{a}} ont répondu). Cherchez-en d'autres.",
     "insightsSearchRole": "Chercher sur le site",
     "insightsNextNothing": "Rien d'envoyé ce mois-ci. Commencez par les offres adaptées à votre CV.",
-    "insightsNextKeep": "Enregistrez encore {{n}} candidatures et le taux de réponse apparaîtra. Faites avancer chacune quand on vous répond, refus compris."
+    "insightsNextKeep": "Enregistrez encore {{n}} candidatures et le taux de réponse apparaîtra. Faites avancer chacune quand on vous répond, refus compris.",
+    "matchingSaveFailed": "Impossible d'enregistrer votre CV de correspondance. Rien n'a changé : réessayez.",
+    "trackerCapReached": "Votre suivi a atteint sa limite de {{n}} candidatures. Supprimez-en d'anciennes pour en ajouter.",
+    "trackerAddFailed": "Impossible d'ajouter cette candidature. Ce que vous avez saisi est toujours là : réessayez.",
+    "followUpSaveFailed": "Impossible d'enregistrer votre relance. Réessayez.",
+    "interviewSaveFailed": "Impossible d'enregistrer la date de l'entretien. Réessayez.",
+    "deleteFailed": "Impossible de supprimer cette candidature. Elle est toujours dans votre suivi.",
+    "weekCountCapped": "Le décompte de la semaine lit les {{n}} lignes les plus récentes de cette page ; chargez les candidatures plus anciennes pour compter le reste."
   }
 }

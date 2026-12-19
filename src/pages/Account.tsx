@@ -72,6 +72,7 @@ import { JobsForYouCard } from "@/components/account/JobsForYouCard";
 import { useResumeFileImport } from "@/components/account/ResumeFileImport";
 import { WeeklyGoal } from "@/components/account/WeeklyGoal";
 import { FollowUpNudge } from "@/components/account/FollowUpNudge";
+import { appliedDay, weekStart, weeklyProgress, type GoalRow } from "@/lib/weekly-goal";
 import { TrackerRowIntel, useTrackerIntel } from "@/components/account/TrackerRowIntel";
 import { ApplicationInsights } from "@/components/account/ApplicationInsights";
 import { daysQuiet, QUIET_NUDGE_DAYS } from "@/lib/follow-up";
@@ -253,6 +254,10 @@ const STATUS_STYLES: Record<string, string> = {
 /** A posting the closure log says is gone or going: nothing offers to apply to it (S14X-200). */
 const POSTING_GONE = new Set(["came_down", "going_down"]);
 
+/** The most rows one account's tracker holds (the server's cap, Postgres 54000 past it). */
+const TRACKER_ROW_CAP = 2000;
+/** The server's refusal past a cap: the tracker's 2,000 rows or the 100 saved searches. */
+const isCapRefusal = (e: unknown) => (e as { code?: string } | null)?.code === "54000";
 /** How many tracker rows one read brings (S10-069). */
 const TRACKER_PAGE = 100;
 
@@ -281,6 +286,11 @@ export default function Account() {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const { session, user, loading, signOut } = useAuth();
+  // The reads key on WHO is signed in, never on the session object: AuthContext
+  // hands over a new one on every auth event, the hourly token refresh
+  // included, and keying on it re-ran every read, spent the closure check's
+  // daily allowance again and remounted Jobs for you each hour (debug A).
+  const uid = session?.user.id ?? null;
   const { pro } = useProSubscription();
   const navigate = useNavigate();
   const [scans, setScans] = useState<UserScan[]>([]);
@@ -290,6 +300,11 @@ export default function Account() {
   // S12-155: a failed get-account-data read is said, never shown as "0 credits".
   const [accountFailed, setAccountFailed] = useState(false);
   const [applications, setApplications] = useState<Application[]>([]);
+  // Every sent application's stage and date, read apart from the tracker's
+  // pages (debug F): the weekly goal, the week tile and the bars counted only
+  // the first page, newest saved first, so a busy week could read short.
+  // null = that read failed and the counts fall back to the rows on the page.
+  const [goalRows, setGoalRows] = useState<Array<GoalRow & { id: string }> | null>(null);
   // S14X-258: the scans or the tracker could not be read on the last load.
   const [trackerFailed, setTrackerFailed] = useState(false);
   // S10-069: how many rows the tracker holds (the read's exact count, kept in
@@ -324,9 +339,9 @@ export default function Account() {
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasteDraft, setPasteDraft] = useState("");
   const profTable = () => (supabase as unknown as { from: (t: string) => any }).from("user_profiles");
-  const saveMatching = async (next: { scanId: string | null; text: string | null }, label: string) => {
-    if (!session) return;
-    setMatching(next);
+  /** Saves the matching résumé; the screen moves only once the save lands, and false says it did not (debug B). */
+  const saveMatching = async (next: { scanId: string | null; text: string | null }, label: string): Promise<boolean> => {
+    if (!session) return false;
     const { error } = await profTable().upsert({
       user_id: session.user.id,
       matching_scan_id: next.scanId,
@@ -334,12 +349,21 @@ export default function Account() {
       matching_resume_updated_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     });
-    if (error) toast.error("Couldn't save your matching résumé — try again.");
-    else toast.success(label);
+    if (error) {
+      toast.error(t("accountView.matchingSaveFailed", "Couldn't save your matching résumé. Nothing changed: try again."));
+      return false;
+    }
+    setMatching(next);
+    toast.success(label);
+    return true;
   };
   // A PDF or Word file read into the matching résumé, saved by the paste's own path.
   const fileImport = useResumeFileImport({
-    onUse: (text) => { setPasteOpen(false); return saveMatching({ scanId: null, text }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé.")); },
+    onUse: async (text) => {
+      const ok = await saveMatching({ scanId: null, text }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé."));
+      if (ok) setPasteOpen(false);
+      return ok;
+    },
   });
   // The résumé text matching should use, in explicit-choice-first order.
   const matchingResume = matching.text
@@ -393,7 +417,7 @@ export default function Account() {
   // page, so the board's own fit on a save keeps its allowance.
   const gapPausedUntil = useRef(0);
   useEffect(() => {
-    if (!session || !gapResume) { setFreshFits({}); return; }
+    if (!uid || !gapResume) { setFreshFits({}); return; }
     const fp = resumeFingerprint(gapResume);
     let fits = readGapFits(fp);
     setFreshFits(fits);
@@ -421,7 +445,7 @@ export default function Account() {
       }
     })();
     return () => { cancelled = true; };
-  }, [session, gapResume, gapBasis, gapRowsKey]);
+  }, [uid, gapResume, gapBasis, gapRowsKey]);
   const skillGap = useMemo(() => skillGapOf(applications, gapBasis, freshFits), [applications, gapBasis, freshFits]);
   // ACC1: pipeline lane filter over the tracker ("" = all stages).
   const [appFilter, setAppFilter] = useState<string>("");
@@ -433,10 +457,21 @@ export default function Account() {
     return c;
   }, [applications]);
   // ACC2: the HQ stat band — measured from the tracker, no estimates.
+  // What the week figures count: every sent application when that read
+  // landed, else the rows on the page (and the goal says it is capped).
+  // A row on the page is the newest word on it (a stage moved here, a row
+  // just added); the read adds the rows the page has not reached.
+  const weekRows: GoalRow[] = useMemo(() => {
+    if (!goalRows) return applications;
+    const onPage = new Set(applications.map((a) => a.id));
+    return [...applications, ...goalRows.filter((r) => !onPage.has(r.id))];
+  }, [goalRows, applications]);
+  const weekRowsCapped = goalRows === null && appsMore;
   const hqStats = useMemo(() => {
     const nonSaved = applications.filter((a) => a.status !== "saved");
-    const weekAgo = Date.now() - 7 * 86_400_000;
-    const appliedThisWeek = nonSaved.filter((a) => a.applied_at && Date.parse(a.applied_at) > weekAgo).length;
+    // The same Monday week, in the reader's calendar, that the weekly goal
+    // counts (debug C): the tile used to count the last 7 days in UTC.
+    const appliedThisWeek = weeklyProgress(weekRows, 1).applied;
     const interviews = applications.filter((a) => a.status === "interviewing").length;
     const offers = applications.filter((a) => a.status === "offer").length;
     // A recorded rejection IS a response — excluding it punished honest
@@ -447,7 +482,7 @@ export default function Account() {
       appliedThisWeek, interviews, offers,
       responseRate: nonSaved.length >= 5 ? Math.round((responded / nonSaved.length) * 100) : null,
     };
-  }, [applications]);
+  }, [applications, weekRows]);
   // ACC3 "Do next": ONE synthesized answer to "what should I do right now",
   // from data already on the tracker — upcoming interviews first (a date you
   // must not miss), then quiet applications worth a nudge, then saved jobs
@@ -475,17 +510,21 @@ export default function Account() {
   // ACC4 momentum: applies per ISO week over the last 8 weeks (saved rows
   // excluded — saving isn't applying). Real personal data, no estimates.
   const momentum = useMemo(() => {
+    // Calendar weeks, Monday first, in the reader's calendar (debug C): the
+    // last bar is the week the tile and the weekly goal count.
     const weeks = new Array(8).fill(0);
-    const now = Date.now();
-    for (const a of applications) {
-      if (a.status === "saved" || !a.applied_at) continue;
-      const age = now - Date.parse(a.applied_at);
-      if (age < 0) continue;
-      const w = Math.floor(age / (7 * 86_400_000));
-      if (w < 8) weeks[7 - w]++;
+    const thisMonday = weekStart(new Date());
+    const mondays = weeks.map((_, i) => { const d = new Date(thisMonday); d.setDate(d.getDate() - 7 * (7 - i)); return d.getTime(); });
+    for (const a of weekRows) {
+      if (a.status === "saved") continue;
+      const d = appliedDay(a.applied_at);
+      if (!d) continue;
+      const k = weekStart(d).getTime();
+      const i = mondays.indexOf(k);
+      if (i >= 0) weeks[i]++;
     }
     return { weeks, max: Math.max(...weeks, 1), total: weeks.reduce((s, n) => s + n, 0) };
-  }, [applications]);
+  }, [weekRows]);
   const [targetScore, setTargetScore] = useState<number | null>(null);
   const [fetching, setFetching] = useState(true);
   const [compareIds, setCompareIds] = useState<string[]>([]);
@@ -558,16 +597,20 @@ export default function Account() {
   };
 
   const loadAll = useCallback(async () => {
-    if (!session) return;
+    if (!uid) return;
     setFetching(true);
-    const [scansRes, accountRes, appsRes, profileRes] = await Promise.all([
+    const [scansRes, accountRes, appsRes, profileRes, weekRes] = await Promise.all([
       supabase.from("user_scans").select("*").order("created_at", { ascending: false }).limit(50),
       supabase.functions.invoke("get-account-data").catch(() => ({ data: null, error: true })),
       readTrackerPage(0),
       // matching_* columns postdate the generated DB types — untyped access,
       // same pattern as other fresh columns until Lovable regenerates types.ts.
       (supabase as unknown as { from: (t: string) => any }).from("user_profiles")
-        .select("target_score, matching_scan_id, matching_resume_text").eq("user_id", session.user.id).maybeSingle(),
+        .select("target_score, matching_scan_id, matching_resume_text").eq("user_id", uid).maybeSingle(),
+      // Every sent row's stage and date for the week counts (debug F): two
+      // short columns, up to the tracker's own 2,000-row cap, so none is missed.
+      (supabase as unknown as { from: (t: string) => any }).from("user_applications")
+        .select("id, status, applied_at").neq("status", "saved").order("applied_at", { ascending: false }).limit(TRACKER_ROW_CAP),
     ]);
     // S14X-258: a read that failed is said, and what the page held stays. An
     // empty list here would offer every local scan for re-import and show the
@@ -580,12 +623,14 @@ export default function Account() {
       // Local scan history from before the account existed, and the résumé this
       // tab scanned last (S12-025): offered on the page, added or saved only
       // when the person says so (lib/account-history-import).
-      const offeredScans = localScansToOffer(session.user.id, cloudScans);
-      const offeredResume = lastScanResumeToOffer(session.user.id);
+      const offeredScans = localScansToOffer(uid, cloudScans);
+      const offeredResume = lastScanResumeToOffer(uid);
       setLocalOffer(offeredScans.length || offeredResume ? { scans: offeredScans, resume: offeredResume } : null);
 
       setScans(cloudScans);
       setApplications(apps);
+      const week = weekRes as { data?: unknown; error?: unknown } | undefined;
+      setGoalRows(!week?.error && Array.isArray(week?.data) ? week.data as Array<GoalRow & { id: string }> : null);
       // The exact count, never the page's length (S10-069): 150 rows read as
       // "100 tracked" and the oldest fifty were out of reach.
       const total = (appsRes as { count?: number | null }).count;
@@ -599,7 +644,7 @@ export default function Account() {
     applyAccount(accountRes);
     setFetching(false);
     if (!failed) void checkPostingFreshness(apps);
-  }, [session]);
+  }, [uid]);
 
   // Feature 7: tell the user which tracked postings are still open. A job_id
   // the live board no longer serves means the company took the posting down
@@ -747,19 +792,24 @@ export default function Account() {
     const version = newAppScanId === "latest"
       ? scans[0]
       : scans.find(s => s.id === newAppScanId);
-    const { data } = await supabase.from("user_applications").insert({
+    const { data, error } = await supabase.from("user_applications").insert({
       user_id: session.user.id,
       company: newApp.company.trim(),
       role: newApp.role.trim(),
       scan_id: version?.id ?? null,
       scan_score: version?.ats_score ?? null,
     }).select().single();
-    if (data) {
-      setApplications([data as unknown as Application, ...applications]);
-      // The new row is the newest: every older one moves down a place (S10-069).
-      setAppsOffset((o) => o + 1);
-      setAppsTotal((n) => (n === null ? n : n + 1));
+    // A refused add keeps what was typed and says why (debug E).
+    if (error || !data) {
+      toast.error(isCapRefusal(error)
+        ? t("accountView.trackerCapReached", "Your tracker holds its limit of {{n}} applications. Delete old ones to add more.", { n: fmtCount(TRACKER_ROW_CAP, { lng }) })
+        : t("accountView.trackerAddFailed", "Couldn't add that application. What you typed is still here: try again."));
+      return;
     }
+    setApplications([data as unknown as Application, ...applications]);
+    // The new row is the newest: every older one moves down a place (S10-069).
+    setAppsOffset((o) => o + 1);
+    setAppsTotal((n) => (n === null ? n : n + 1));
     setNewApp({ company: "", role: "" });
   };
 
@@ -810,24 +860,50 @@ export default function Account() {
 
   const showWelcome = scans.length === 0 && !fetching && !trackerFailed;
 
+  // A write the database refused, by an error or by touching no row (a row
+  // RLS will not let this account change answers with no error and no rows).
+  const writeRefused = (r: { error?: unknown; data?: unknown }) => !!r.error || (Array.isArray(r.data) && r.data.length === 0);
+
+  // Each of these three shows the change at once and takes it back, saying
+  // so, when the write is refused (debug E): it used to stay as if saved.
   const markFollowedUp = async (id: string) => {
     const now = new Date().toISOString();
-    setApplications(applications.map(a => a.id === id ? { ...a, followed_up_at: now } : a));
-    await supabase.from("user_applications").update({ followed_up_at: now }).eq("id", id);
+    const before = applications.find((a) => a.id === id)?.followed_up_at ?? null;
+    setApplications((prev) => prev.map(a => a.id === id ? { ...a, followed_up_at: now } : a));
+    const res = await supabase.from("user_applications").update({ followed_up_at: now }).eq("id", id).select("id");
+    if (writeRefused(res)) {
+      setApplications((prev) => prev.map(a => a.id === id ? { ...a, followed_up_at: before } : a));
+      toast.error(t("accountView.followUpSaveFailed", "Couldn't save that you followed up. Try again."));
+    }
   };
 
   const setInterviewDate = async (id: string, date: string) => {
     const v = date || null;
-    setApplications(applications.map(a => a.id === id ? { ...a, interview_at: v } : a));
-    await supabase.from("user_applications").update({ interview_at: v }).eq("id", id);
+    const before = applications.find((a) => a.id === id)?.interview_at ?? null;
+    setApplications((prev) => prev.map(a => a.id === id ? { ...a, interview_at: v } : a));
+    const res = await supabase.from("user_applications").update({ interview_at: v }).eq("id", id).select("id");
+    if (writeRefused(res)) {
+      setApplications((prev) => prev.map(a => a.id === id ? { ...a, interview_at: before } : a));
+      toast.error(t("accountView.interviewSaveFailed", "Couldn't save the interview date. Try again."));
+    }
   };
 
   const deleteApplication = async (id: string) => {
-    setApplications(applications.filter(a => a.id !== id));
+    const at = applications.findIndex((a) => a.id === id);
+    const row = at >= 0 ? applications[at] : null;
+    setApplications((prev) => prev.filter(a => a.id !== id));
     // One row fewer above the next page (S10-069).
     setAppsOffset((o) => Math.max(0, o - 1));
     setAppsTotal((n) => (n === null ? n : Math.max(0, n - 1)));
-    await supabase.from("user_applications").delete().eq("id", id);
+    const res = await supabase.from("user_applications").delete().eq("id", id).select("id");
+    if (writeRefused(res)) {
+      if (row) setApplications((prev) => (prev.some((a) => a.id === id) ? prev : [...prev.slice(0, at), row, ...prev.slice(at)]));
+      setAppsOffset((o) => o + 1);
+      setAppsTotal((n) => (n === null ? n : n + 1));
+      toast.error(t("accountView.deleteFailed", "Couldn't delete that application. It is still in your tracker."));
+      return;
+    }
+    setGoalRows((prev) => (prev ? prev.filter((r) => r.id !== id) : prev));
   };
 
   const [labelEditing, setLabelEditing] = useState<string | null>(null);
@@ -994,7 +1070,9 @@ export default function Account() {
         {/* JOBS FOR YOU: live postings for the matching résumé, in its place,
             fit-ranked, each one click from the tracker. Waits for the first
             load so a résumé still loading never reads as "add one". */}
-        {user && !fetching && (gapResume || !showWelcome) && (
+        {/* A failed read is not "add a résumé" (debug D): with no text and a
+            failed read the card waits for Try again. */}
+        {user && !fetching && (gapResume || (!showWelcome && !trackerFailed)) && (
           <JobsForYouCard
             userId={user.id}
             resumeText={gapResume}
@@ -1352,9 +1430,12 @@ export default function Account() {
               <button
                 onClick={() => {
                   if (pasteDraft.trim().length < 100) { toast.error(t("accountPage.matchingTooShort", "That's too short to match against. Paste the full résumé.")); return; }
-                  void saveMatching({ scanId: null, text: pasteDraft.trim() }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé."));
-                  setPasteOpen(false);
-                  setPasteDraft("");
+                  // The box closes and empties only once the save lands (debug B).
+                  void saveMatching({ scanId: null, text: pasteDraft.trim() }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé.")).then((ok) => {
+                    if (!ok) return;
+                    setPasteOpen(false);
+                    setPasteDraft("");
+                  });
                 }}
                 className="mt-2 text-xs font-semibold text-primary-foreground bg-primary rounded-lg px-3 py-1.5 hover:bg-primary/90"
               >
@@ -1535,7 +1616,12 @@ export default function Account() {
             <h2 className="font-semibold text-foreground text-sm">{t("accountPage.tracker", "Application tracker")}</h2>
             <span className="ml-auto text-xs text-muted-foreground" data-tracked-count>{t("accountPage.tracked", "{{count}} tracked", { count: trackedTotal })}</span>
           </div>
-          {user && <WeeklyGoal userId={user.id} rows={applications} />}
+          {user && <WeeklyGoal userId={user.id} rows={weekRows} />}
+          {weekRowsCapped && (
+            <p className="text-xs text-muted-foreground -mt-2 mb-3" data-week-capped>
+              {t("accountView.weekCountCapped", "This week's count reads the {{n}} newest rows on this page; load older applications to count the rest.", { n: fmtCount(applications.length, { lng }) })}
+            </p>
+          )}
           <div className="flex gap-2 mb-3">
             <input
               value={newApp.company}

@@ -156,7 +156,8 @@ describe("S14X-202: a scan the account already holds is not offered because two 
 describe("the page wires the offer, and the signed-out card returns to it", () => {
   it("Account.tsx reads the offer and imports nothing on load", () => {
     const page = readFileSync(resolve(__dirname, "../pages/Account.tsx"), "utf8");
-    expect(page).toMatch(/const offeredScans = localScansToOffer\(session\.user\.id, cloudScans\);/);
+    // The loader keys on the signed-in user id, `uid` (debug A, 2026-12-19).
+    expect(page).toMatch(/const offeredScans = localScansToOffer\((?:session\.user\.id|uid), cloudScans\);/);
     expect(page).toMatch(/<LocalHistoryOffer/);
     expect(page).not.toMatch(/importLocalHistory|importLocalScans\(/);
   });

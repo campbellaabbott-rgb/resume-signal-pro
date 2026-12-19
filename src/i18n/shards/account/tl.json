@@ -143,6 +143,13 @@
     "insightsNextRole": "Ang mga posisyong {{role}} ang pinakamadalas sumagot sa iyo ({{r}} sa {{a}} ang sumagot). Maghanap pa ng ganito.",
     "insightsSearchRole": "Maghanap sa board",
     "insightsNextNothing": "Wala ka pang naipadala ngayong buwan. Magsimula sa mga trabahong tugma sa iyong résumé.",
-    "insightsNextKeep": "Mag-log ng {{n}} pang aplikasyon at lalabas ang reply rate. Ilipat ang bawat isa kapag sumagot sila, kasama ang mga pagtanggi."
+    "insightsNextKeep": "Mag-log ng {{n}} pang aplikasyon at lalabas ang reply rate. Ilipat ang bawat isa kapag sumagot sila, kasama ang mga pagtanggi.",
+    "matchingSaveFailed": "Hindi na-save ang iyong matching résumé. Walang nagbago: subukan ulit.",
+    "trackerCapReached": "Naabot na ng iyong tracker ang limitasyon nitong {{n}} aplikasyon. Magbura ng mga luma para makapagdagdag.",
+    "trackerAddFailed": "Hindi naidagdag ang aplikasyong iyon. Nandito pa ang tinype mo: subukan ulit.",
+    "followUpSaveFailed": "Hindi na-save na nag-follow up ka. Subukan ulit.",
+    "interviewSaveFailed": "Hindi na-save ang petsa ng interview. Subukan ulit.",
+    "deleteFailed": "Hindi nabura ang aplikasyong iyon. Nasa tracker mo pa ito.",
+    "weekCountCapped": "Binabasa ng bilang ngayong linggo ang {{n}} pinakabagong row sa pahinang ito; mag-load ng mas lumang aplikasyon para mabilang ang iba."
   }
 }

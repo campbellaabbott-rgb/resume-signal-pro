@@ -23,10 +23,17 @@ const keysOf = (file: string) =>
 const at = (bundle: Record<string, unknown>, k: string) =>
   k.split(".").reduce<unknown>((o, p) => (o && typeof o === "object" ? (o as Record<string, unknown>)[p] : undefined), bundle);
 const shard = (lng: string) => JSON.parse(readFileSync(resolve(root, `src/i18n/shards/account/${lng}.json`), "utf8")).accountView as Record<string, string>;
-const NEW_KEYS = [...new Set(FILES.flatMap(keysOf))].filter((k) => k.startsWith("accountView.")).map((k) => k.slice("accountView.".length));
+// The page's own new lines from the debug pass's six defects (Account.tsx).
+const PAGE_KEYS = ["matchingSaveFailed", "trackerCapReached", "trackerAddFailed", "followUpSaveFailed", "interviewSaveFailed", "deleteFailed", "weekCountCapped"];
+const NEW_KEYS = [...new Set([...FILES.flatMap(keysOf).filter((k) => k.startsWith("accountView.")).map((k) => k.slice("accountView.".length)), ...PAGE_KEYS])];
 const placeholders = (s: string) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
 
 describe("the tracker facts and the insights panel, in every language", () => {
+  it("the page asks for each of its new keys", () => {
+    const page = codeOf(readFileSync(resolve(root, "src/pages/Account.tsx"), "utf8"));
+    for (const k of PAGE_KEYS) expect(page, k).toContain(`"accountView.${k}"`);
+  });
+
   it("reads the keys it says", () => {
     expect(NEW_KEYS).toEqual(expect.arrayContaining(["intelChecked", "intelHiring", "intelPay", "insightsTitle", "insightsRate", "insightsNextNoReplies", "insightsTally"]));
     expect(LOCALE_FILES).toHaveLength(9);

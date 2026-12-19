@@ -143,6 +143,13 @@
     "insightsNextRole": "Vagas de {{role}} respondem a você com mais frequência ({{r}} de {{a}} responderam). Procure mais delas.",
     "insightsSearchRole": "Buscar no portal",
     "insightsNextNothing": "Nada enviado este mês ainda. Comece pelas vagas compatíveis com seu currículo.",
-    "insightsNextKeep": "Registre mais {{n}} candidaturas e a taxa de resposta aparece. Avance cada uma quando responderem, recusas incluídas."
+    "insightsNextKeep": "Registre mais {{n}} candidaturas e a taxa de resposta aparece. Avance cada uma quando responderem, recusas incluídas.",
+    "matchingSaveFailed": "Não foi possível salvar seu currículo de correspondência. Nada mudou: tente de novo.",
+    "trackerCapReached": "Seu acompanhamento atingiu o limite de {{n}} candidaturas. Exclua as antigas para adicionar mais.",
+    "trackerAddFailed": "Não foi possível adicionar essa candidatura. O que você digitou continua aqui: tente de novo.",
+    "followUpSaveFailed": "Não foi possível salvar que você fez o acompanhamento. Tente de novo.",
+    "interviewSaveFailed": "Não foi possível salvar a data da entrevista. Tente de novo.",
+    "deleteFailed": "Não foi possível excluir essa candidatura. Ela continua no seu acompanhamento.",
+    "weekCountCapped": "A contagem desta semana lê as {{n}} linhas mais recentes desta página; carregue candidaturas mais antigas para contar o resto."
   }
 }

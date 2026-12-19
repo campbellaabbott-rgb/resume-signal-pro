@@ -143,6 +143,13 @@
     "insightsNextRole": "{{role}} roles answer you most often ({{r}} of {{a}} replied). Look for more of them.",
     "insightsSearchRole": "Search the board",
     "insightsNextNothing": "Nothing sent this month yet. Start with the jobs matched to your résumé.",
-    "insightsNextKeep": "Log {{n}} more applications and the reply rate appears. Move each one on when they answer, rejections included."
+    "insightsNextKeep": "Log {{n}} more applications and the reply rate appears. Move each one on when they answer, rejections included.",
+    "matchingSaveFailed": "Couldn't save your matching résumé. Nothing changed: try again.",
+    "trackerCapReached": "Your tracker holds its limit of {{n}} applications. Delete old ones to add more.",
+    "trackerAddFailed": "Couldn't add that application. What you typed is still here: try again.",
+    "followUpSaveFailed": "Couldn't save that you followed up. Try again.",
+    "interviewSaveFailed": "Couldn't save the interview date. Try again.",
+    "deleteFailed": "Couldn't delete that application. It is still in your tracker.",
+    "weekCountCapped": "This week's count reads the {{n}} newest rows on this page; load older applications to count the rest."
   }
 }

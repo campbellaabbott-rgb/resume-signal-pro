@@ -143,6 +143,13 @@
     "insightsNextRole": "Functies als {{role}} reageren het vaakst ({{r}} van {{a}} reageerden). Zoek er meer van.",
     "insightsSearchRole": "Zoek in de vacaturebank",
     "insightsNextNothing": "Deze maand nog niets verstuurd. Begin met de vacatures die bij je cv passen.",
-    "insightsNextKeep": "Leg nog {{n}} sollicitaties vast en het reactiepercentage verschijnt. Zet elke sollicitatie door zodra er antwoord komt, afwijzingen inbegrepen."
+    "insightsNextKeep": "Leg nog {{n}} sollicitaties vast en het reactiepercentage verschijnt. Zet elke sollicitatie door zodra er antwoord komt, afwijzingen inbegrepen.",
+    "matchingSaveFailed": "Je match-cv kon niet worden opgeslagen. Er is niets veranderd: probeer het opnieuw.",
+    "trackerCapReached": "Je tracker heeft zijn limiet van {{n}} sollicitaties bereikt. Verwijder oude om er meer toe te voegen.",
+    "trackerAddFailed": "Die sollicitatie kon niet worden toegevoegd. Wat je typte staat er nog: probeer het opnieuw.",
+    "followUpSaveFailed": "Je opvolging kon niet worden opgeslagen. Probeer het opnieuw.",
+    "interviewSaveFailed": "De gespreksdatum kon niet worden opgeslagen. Probeer het opnieuw.",
+    "deleteFailed": "Die sollicitatie kon niet worden verwijderd. Hij staat nog in je tracker.",
+    "weekCountCapped": "De telling van deze week leest de {{n}} nieuwste rijen op deze pagina; laad oudere sollicitaties om de rest te tellen."
   }
 }
