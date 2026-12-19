@@ -61,7 +61,9 @@ describe("1. nothing but the table's own migration and long-open.ts names the ta
     const block = src.slice(at, src.indexOf("continue;", at) + 9);
     expect(block).toMatch(/longRows\.push\(lo\)/);
     expect(block).not.toMatch(/rowsById/);
-    expect(src).toMatch(/waitUntil\(syncLongOpen\(client, s\.source, s\.token, longRows, r\.windowed !== true && r\.jobs\.length > 0, loNow\)/);
+    // A windowed read only adds: the sync reuses the closure prune's own flag (`const truncatedFetch = r.windowed === true;`), spelled once.
+    expect(src).toMatch(/waitUntil\(syncLongOpen\(client, s\.source, s\.token, longRows, !truncatedFetch && r\.jobs\.length > 0, loNow\)/);
+    expect(src.indexOf("const truncatedFetch = r.windowed === true;")).toBeLessThan(src.indexOf("waitUntil(syncLongOpen("));
   });
 });
 

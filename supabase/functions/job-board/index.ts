@@ -4315,10 +4315,10 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           );
           if (rdErr) console.warn(`[JOB-BOARD] ${s.token}: re-admitted tombstones not moved (a re-dated row may re-enter once more):`, String(rdErr.message ?? "").slice(0, 120));
         }
-        if (loOn) waitUntil(syncLongOpen(client, s.source, s.token, longRows, r.windowed !== true && r.jobs.length > 0, loNow)
-          .catch((e) => console.warn(`[JOB-BOARD] ${s.token}: older roles not synced:`, String((e as Error)?.message ?? e).slice(0, 120))));
         // Rationale: docs/job-board-index-notes.md#n120-truncatedfetch
         const truncatedFetch = r.windowed === true;
+        if (loOn) waitUntil(syncLongOpen(client, s.source, s.token, longRows, !truncatedFetch && r.jobs.length > 0, loNow)
+          .catch((e) => console.warn(`[JOB-BOARD] ${s.token}: older roles not synced:`, String((e as Error)?.message ?? e).slice(0, 120))));
         // Rationale: docs/job-board-index-notes.md#n1477-const-feed_short_ratio
         // Marked, never suppressed. The closure log is the asset that cannot be
         // re-derived; a batch we doubt is still INSERTED, carrying the numbers
