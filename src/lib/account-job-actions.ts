@@ -12,13 +12,21 @@
  *  - an alert is a user_job_searches row named by searchName, its digest on at
  *    the daily cadence, written with the page's language (writeWithDigestLocale);
  *    a database without the cadence column takes the opt-in alone, and a
- *    search saved earlier under the same name has its alert switched on.
+ *    search saved earlier under the same name has its alert switched on;
+ *  - A NAME IS NOT A SEARCH (the board's NB-4 / BOARD-05 rule, debug
+ *    2026-12-19): a row holding that name for DIFFERENT filters is another
+ *    search and is left alone. This search goes beside it under "name (2)"…
+ *    "name (9)", or onto the numbered row that already holds it, as the
+ *    board's own save does. It used to switch on the other search's mail.
+ *
+ * A successful alert says so to the page (SEARCHES_CHANGED_EVENT), so the
+ * Saved searches card the toast points to shows the row without a reload.
  *
  * Nothing here sends anything: the digest is the person's own opt-in mail.
  */
 import { supabase } from "@/integrations/supabase/client";
 import { writeWithDigestLocale } from "@/lib/saved-search-locale";
-import { searchName, type JobSearchParams } from "@/lib/job-search-params";
+import { searchName, searchToQuery, type JobSearchParams } from "@/lib/job-search-params";
 import { invokeJobBoard } from "@/lib/invoke-job-board";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -30,8 +38,9 @@ export type TrackerSaveResult = { ok: true; already: boolean; row: Record<string
 export async function saveJobToTracker(userId: string, job: TrackerJob): Promise<TrackerSaveResult> {
   let latestScan: { id: string; ats_score: number | null } | null = null;
   try {
+    // Only what the row carries: the résumé text is not read for a save.
     const { data: scans } = await table("user_scans")
-      .select("id, ats_score, resume_text")
+      .select("id, ats_score")
       .order("created_at", { ascending: false })
       .limit(1);
     latestScan = (scans as Array<{ id: string; ats_score: number | null }> | null)?.[0] ?? null;
@@ -84,33 +93,83 @@ export async function enrichTrackedJob(
 
 export type AlertSaveResult = "created" | "alertOn" | "failed";
 
+/** Said on window when a saved search was added or its alert switched on. */
+export const SEARCHES_CHANGED_EVENT = "rb:saved-searches-changed";
+const announce = () => {
+  try { window.dispatchEvent(new CustomEvent(SEARCHES_CHANGED_EVENT)); } catch { /* no window */ }
+};
+
 export async function saveSearchWithAlert(
   userId: string,
   params: JobSearchParams,
   language: string | null | undefined,
   categoryLabel?: string,
 ): Promise<AlertSaveResult> {
-  const name = searchName(params, categoryLabel);
+  const out = await saveSearchWithAlertQuiet(userId, params, language, categoryLabel);
+  if (out !== "failed") announce();
+  return out;
+}
+
+async function saveSearchWithAlertQuiet(
+  userId: string,
+  params: JobSearchParams,
+  language: string | null | undefined,
+  categoryLabel?: string,
+): Promise<AlertSaveResult> {
+  const base = searchName(params, categoryLabel);
   const searches = () => table("user_job_searches");
-  let { error } = await writeWithDigestLocale(language, (lang) => searches().insert({
-    user_id: userId, name, params, ...lang, digest_opt_in: true, digest_cadence: "daily",
-  }));
-  if (error && /digest_cadence/.test(error.message ?? "")) {
-    ({ error } = await writeWithDigestLocale(language, (lang) => searches().insert({
-      user_id: userId, name, params, ...lang, digest_opt_in: true,
-    })));
-  }
-  if (!error) return "created";
-  if (error.code !== "23505") return "failed";
+  const insertAs = async (name: string) => {
+    let { error } = await writeWithDigestLocale(language, (lang) => searches().insert({
+      user_id: userId, name, params, ...lang, digest_opt_in: true, digest_cadence: "daily",
+    }));
+    if (error && /digest_cadence/.test(error.message ?? "")) {
+      ({ error } = await writeWithDigestLocale(language, (lang) => searches().insert({
+        user_id: userId, name, params, ...lang, digest_opt_in: true,
+      })));
+    }
+    return error as { code?: string; message?: string } | null | undefined;
+  };
   // Saved before under this name: the person just asked to be emailed, so the
   // alert goes on there, at the cadence an alert promises.
-  let { error: upErr } = await writeWithDigestLocale(language, (lang) => searches()
-    .update({ digest_opt_in: true, digest_cadence: "daily", ...lang })
-    .eq("user_id", userId).eq("name", name));
-  if (upErr && /digest_cadence/.test(upErr.message ?? "")) {
-    ({ error: upErr } = await writeWithDigestLocale(language, (lang) => searches()
-      .update({ digest_opt_in: true, ...lang })
-      .eq("user_id", userId).eq("name", name)));
+  const alertOn = async (name: string): Promise<AlertSaveResult> => {
+    let { error: upErr } = await writeWithDigestLocale(language, (lang) => searches()
+      .update({ digest_opt_in: true, digest_cadence: "daily", ...lang })
+      .eq("user_id", userId).eq("name", name));
+    if (upErr && /digest_cadence/.test(upErr.message ?? "")) {
+      ({ error: upErr } = await writeWithDigestLocale(language, (lang) => searches()
+        .update({ digest_opt_in: true, ...lang })
+        .eq("user_id", userId).eq("name", name)));
+    }
+    return upErr ? "failed" : "alertOn";
+  };
+  /** The filters saved under `name`; undefined when nothing is there or it cannot be read. */
+  const heldAt = async (name: string): Promise<JobSearchParams | undefined> => {
+    try {
+      const { data } = await searches().select("params").eq("user_id", userId).eq("name", name).maybeSingle();
+      const p = (data as { params?: unknown } | null)?.params;
+      return p && typeof p === "object" ? (p as JobSearchParams) : undefined;
+    } catch { return undefined; }
+  };
+
+  let error = await insertAs(base);
+  if (!error) return "created";
+  if (error.code !== "23505") return "failed";
+  const thisSearch = searchToQuery(params);
+  const held = await heldAt(base);
+  // Unreadable, or this very search: its row takes the alert.
+  if (!held || searchToQuery(held) === thisSearch) return alertOn(base);
+  // Another search holds the name: never its mail. A numbered name that holds
+  // this search is this search's row; a free one takes the insert.
+  for (let n = 2; n <= 9; n++) {
+    const numbered = `${base} (${n})`;
+    const row = await heldAt(numbered);
+    if (row) {
+      if (searchToQuery(row) === thisSearch) return alertOn(numbered);
+      continue;
+    }
+    error = await insertAs(numbered);
+    if (!error) return "created";
+    if (error.code !== "23505") return "failed";
   }
-  return upErr ? "failed" : "alertOn";
+  return "failed";
 }
