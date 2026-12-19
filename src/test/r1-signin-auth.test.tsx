@@ -372,9 +372,11 @@ describe("a confirmation link from the mail (?mode=confirm)", () => {
     marker("/jobs", "me@example.com");
     h.verifyLink.mockResolvedValue({ error: "Token has expired or is invalid" });
     mount("/auth?mode=confirm");
-    await screen.findByRole("heading", { name: "Finish signing in" });
+    // A sign-up's link is named as what it is (2026-12-19).
+    await screen.findByRole("heading", { name: "Confirm your email" });
     await press(/^Continue$/);
     expect(await screen.findByRole("alert")).toHaveTextContent(/expired or was already used/);
+    expect(screen.getByRole("alert")).toHaveTextContent(/If you already confirmed your address, just sign in/);
     expect(localStorage.getItem("rb_auth_pending")).toBeNull();
   });
 });

@@ -1,0 +1,58 @@
+{
+  "settingsCards": {
+    "boundary": {
+      "failed": "Dit deel van je account kon niet worden geladen. Er is niets in gewijzigd.",
+      "retry": "Opnieuw proberen"
+    },
+    "call": {
+      "network": "We konden onze server niet bereiken. Controleer je verbinding en probeer het opnieuw.",
+      "rateLimited": "Te veel pogingen in korte tijd. Wacht een paar minuten en probeer het dan opnieuw.",
+      "timeout": "Het antwoord duurde te lang, dus niets wordt als gedaan getoond. Controleer je verbinding en probeer het opnieuw."
+    },
+    "connected": {
+      "loading": "Je gekoppelde AI's en e-mailinstellingen worden gelezen…",
+      "revokeAsk": "Deze AI de toegang tot je account ontnemen?",
+      "revokeYes": "Ja, intrekken"
+    },
+    "mail": {
+      "others": "E-mails over opgeslagen zoekopdrachten en de ochtendmail van de Apply Agent zet je aan en uit op de kaart E-mails & meldingen hierboven, die elke e-mail toont die we kunnen sturen. Elke andere e-mail van ons heeft een eigen afmeldlink.",
+      "othersOpen": "Naar E-mails & meldingen"
+    },
+    "notif": {
+      "accountMail": "altijd verstuurd, omdat elk ervan over je account of een bestelling gaat. We sturen geen nieuwsbrieven.",
+      "accountMailLabel": "Inloggen, bonnen en wat je kocht",
+      "agentSaveFailed": "Die wijziging aan je ochtendmail kon niet worden opgeslagen, dus alles staat weer zoals het was. Probeer het opnieuw.",
+      "agentSwitchedOff": "(niet verstuurd zolang de Apply Agent uit staat)",
+      "findJobs": "Vacatures zoeken",
+      "fitChange": "Wijzig de matchgrens bij de opgeslagen zoekopdracht hierboven",
+      "hereTitle": "Hier aan en uit te zetten",
+      "jobAlerts": "ze zijn niet aan dit account gekoppeld en staan daarom niet hier. Elke e-mail ervan heeft een afmeldlink met één klik.",
+      "jobAlertsLabel": "Vacaturemeldingen gemaakt met alleen je e-mailadres",
+      "loading": "Je e-mailschakelaars worden gelezen…",
+      "noSearches": "Nog geen opgeslagen zoekopdrachten. Sla een zoekopdracht op in de vacaturebank en nieuwe vacatures ervan kunnen per e-mail naar je toe komen.",
+      "notSaved": "Die wijziging is niet opgeslagen.",
+      "otherTitle": "Elke andere e-mail die we kunnen sturen",
+      "pulse": "de status en de stopknop staan op de kaart E-mailvoorkeuren hieronder.",
+      "pulseOpen": "Naar E-mailvoorkeuren",
+      "readFailed": "We konden je e-mailschakelaars nu niet lezen, dus geen enkele wordt als aan of uit getoond. Er is niets gewijzigd.",
+      "scanReports": "alleen verstuurd als je er na een scan om vraagt, met hooguit één opvolging; elk heeft een afmeldlink.",
+      "scanReportsLabel": "Scanrapporten"
+    },
+    "privacy": {
+      "deleteFailed": "Je account is niet verwijderd. Probeer het over een minuut opnieuw.",
+      "deleteTimeout": "Het verwijderen gaf niet op tijd antwoord, dus we weten niet of het klaar is. Laad deze pagina opnieuw: ben je uitgelogd, dan is het account verwijderd; zo niet, dan bestaat het nog en kun je het opnieuw proberen.",
+      "exportDone": "Je bestand wordt gedownload: resume-booster-data.json.",
+      "exportFailed": "We konden je bestand nu niet samenstellen. Er is niets gewijzigd; probeer het opnieuw.",
+      "exporting": "Je bestand wordt samengesteld…",
+      "keptList": "betalingsgegevens (de Stripe-referentie, het bedrag, de datum en het adres op de bon) zolang de belastingwet dat vereist. Zodra je adres bevestigd is, een niet-mailen-notitie ervoor, zodat geen al ingeplande e-mail het bereikt. Scantegoed dat zonder account op je adres is gekocht, blijft bij dat adres. Vacaturemeldingen gemaakt met alleen je e-mailadres horen niet bij het account en worden hier niet verwijderd: elke e-mail ervan heeft een eigen afmeldlink."
+    },
+    "security": {
+      "emailFailed": "Je adres is niet gewijzigd. Probeer het over een minuut opnieuw.",
+      "emailTaken": "We konden niet overstappen naar dat adres. Heeft het hier al een account, log dan in op dat account.",
+      "pwChangedElsewhere": "Ergens ingelogd waar je het niet herkent? Gebruik Overal uitloggen hieronder."
+    },
+    "withdraw": {
+      "retry": "De herroeping opnieuw proberen"
+    }
+  }
+}

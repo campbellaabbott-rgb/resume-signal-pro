@@ -72,8 +72,24 @@ const COVERED_DIRS = [
   "src/components/company",
   "src/lib/listing",
   "src/lib/company",
+  // The account's settings cards' shared parts (2026-12-19).
+  "src/components/account-settings",
+  // The account's market, interview and negotiation tools (feat/1219-account-tools).
+  "src/components/account-tools",
 ];
 const COVERED_FILES = [
+  // The account's settings cards (feat/1219-account-settings).
+  "src/components/account/NotificationsPanel.tsx",
+  "src/components/account/DataPrivacyCard.tsx",
+  "src/components/account/SecurityCard.tsx",
+  "src/components/account/ConnectedAIsCard.tsx",
+  "src/components/account/WithdrawalPanel.tsx",
+  "src/components/account/CreditsAndPurchases.tsx",
+  // Apply before it closes and Companies you follow (feat/1219-account-unique);
+  // a path not on this branch yet is skipped by the existsSync filter below.
+  "src/components/account/ClosingSoon.tsx",
+  "src/components/account/CompaniesYouFollow.tsx",
+  "src/components/account/AccountCardBoundary.tsx",
   "src/components/Header.tsx",
   "src/components/Footer.tsx",
   "src/components/LanguageSwitcher.tsx",
