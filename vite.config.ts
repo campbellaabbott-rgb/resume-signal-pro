@@ -4,6 +4,7 @@ import path from "path";
 import { execSync } from "child_process";
 import { existsSync, readdirSync, readFileSync } from "fs";
 import { componentTagger } from "lovable-tagger";
+import { codeOf } from "./src/test/helpers/strip-comments";
 
 // After every production build, render the ~260 data-driven SEO routes to
 // static HTML in dist/ (crawlers that don't run JS — Bing, DuckDuckGo, AI
@@ -113,6 +114,21 @@ export const EN_CORE_ID = "\0rb-en:core";
 export const EN_ALL_ID = "\0rb-en:all";
 export const EN_NAMESPACE_ID = "\0rb-en:ns:";
 export const EN_SHARD_EMPTY_ID = "\0rb-en:shard-empty:";
+export const EN_PART_ID = "\0rb-en:part:";
+
+// ---- A namespace's one part, for code that names only that part (first-visit round, 2026-12-19) ----
+//
+// The footer labels its seventeen field links with the board's own filter
+// names, jobsPage.categories.* (src/lib/site-links.ts, held there by
+// every-field-page-is-in-the-footer.test.ts). Naming them brought the whole
+// jobsPage namespace, 78 KB (20 KB brotli) of the board's strings, to every
+// page that renders the footer, the homepage's first paint included. A module
+// whose every mention of a namespace below is under one of its listed parts
+// imports that part alone, in a chunk of its own (rb-en_part_<ns>_<part>);
+// any other mention still brings the whole namespace. A part does not count as
+// its namespace having loaded, so a key outside it that no module foresaw
+// still fetches the whole English file (registryModule).
+export const EN_PARTS: Readonly<Record<string, readonly string[]>> = { jobsPage: ["categories"] };
 
 // ---- The English shards travel the same way (the bug round's review, 2026-11-16) ----
 //
@@ -166,6 +182,32 @@ export function namespacesNamedIn(code: string, names: ReadonlySet<string>): str
   return [...found].sort();
 }
 
+/**
+ * What `code` names of the English strings: a whole namespace ("ns") or, when
+ * every mention of a namespace in `parts` is under one listed part, that part
+ * ("ns:part"). Read the code with its comments gone.
+ */
+export function englishNamedIn(code: string, names: ReadonlySet<string>, parts: Readonly<Record<string, readonly string[]>> = EN_PARTS): string[] {
+  const whole = new Set<string>();
+  const some = new Set<string>();
+  for (const m of code.matchAll(/(["'`])([A-Za-z_$][\w$-]*)(?=\.|\1)/g)) {
+    const ns = m[2];
+    if (!names.has(ns)) continue;
+    const rest = code.slice((m.index ?? 0) + m[0].length);
+    const part = (parts[ns] ?? []).find((p) => rest.startsWith(`.${p}.`) || rest.startsWith(`.${p}${m[1]}`));
+    if (part) some.add(`${ns}:${part}`);
+    else whole.add(ns);
+  }
+  return [...whole, ...[...some].filter((p) => !whole.has(p.split(":")[0]))].sort();
+}
+
+/** The module source that registers one part of one namespace, without counting the namespace as loaded. */
+export function namespacePartModule(ns: string, part: string, strings: unknown): string {
+  const json = JSON.stringify({ [ns]: { [part]: strings } });
+  const data = json.length > JSON_PARSE_ABOVE ? `JSON.parse(${JSON.stringify(json)})` : json;
+  return `import { addEnglishPart } from ${JSON.stringify(EN_REGISTRY_ID)};\naddEnglishPart(${data});\n`;
+}
+
 /** The module source that registers a part of the English strings (one namespace, or all of them). */
 export function namespaceModule(part: Record<string, unknown>): string {
   const json = JSON.stringify(part);
@@ -178,8 +220,14 @@ export function registryModule(names: readonly string[]): string {
   return [
     `import i18n from "i18next";`,
     `export const EN = {};`,
+    `const WHOLE = new Set();`,
     `export function addEnglish(part) {`,
+    `  for (const ns of Object.keys(part)) WHOLE.add(ns);`,
     `  Object.assign(EN, part);`,
+    `  if (i18n.store) i18n.addResourceBundle("en", "translation", part, true, true);`,
+    `}`,
+    `export function addEnglishPart(part) {`,
+    `  for (const ns of Object.keys(part)) if (!WHOLE.has(ns)) EN[ns] = Object.assign({}, EN[ns], part[ns]);`,
     `  if (i18n.store) i18n.addResourceBundle("en", "translation", part, true, true);`,
     `}`,
     `const NAMES = new Set(${JSON.stringify([...names])});`,
@@ -190,7 +238,7 @@ export function registryModule(names: readonly string[]): string {
     `const previous = i18n.options.parseMissingKeyHandler;`,
     `i18n.options.parseMissingKeyHandler = (key, defaultValue, options) => {`,
     `  const ns = String(key).split(".")[0];`,
-    `  if (NAMES.has(ns) && !EN[ns]) loadEverything();`,
+    `  if (NAMES.has(ns) && !WHOLE.has(ns)) loadEverything();`,
     `  if (typeof previous === "function") return previous(key, defaultValue, options);`,
     `  return defaultValue === undefined ? key : defaultValue;`,
     `};`,
@@ -223,7 +271,7 @@ export const enNamespaces = (localeFile = EN_LOCALE_FILE, srcDir = SRC_DIR, shar
       this.addWatchFile(localeFile);
     },
     resolveId(source, importer) {
-      if (source === EN_REGISTRY_ID || source === EN_CORE_ID || source === EN_ALL_ID || source.startsWith(EN_NAMESPACE_ID) || source.startsWith(EN_SHARD_EMPTY_ID)) return source;
+      if (source === EN_REGISTRY_ID || source === EN_CORE_ID || source === EN_ALL_ID || source.startsWith(EN_NAMESPACE_ID) || source.startsWith(EN_PART_ID) || source.startsWith(EN_SHARD_EMPTY_ID)) return source;
       // The entry's glob of a deferred English shard: its strings arrive with
       // the code that names its root, so the glob reads an empty bundle.
       if (importer && /\.json$/.test(source) && /[\\/]src[\\/]i18n[\\/]index\.ts$/.test(importer)) {
@@ -243,6 +291,12 @@ export const enNamespaces = (localeFile = EN_LOCALE_FILE, srcDir = SRC_DIR, shar
       if (id === EN_CORE_ID) return `import { EN } from ${JSON.stringify(EN_REGISTRY_ID)};\nexport default EN;\n`;
       if (id === EN_ALL_ID) return namespaceModule(en);
       if (id.startsWith(EN_SHARD_EMPTY_ID)) return "export default {};\n";
+      if (id.startsWith(EN_PART_ID)) {
+        const [ns, part] = id.slice(EN_PART_ID.length).split(":");
+        const strings = (en[ns] as Record<string, unknown> | undefined)?.[part];
+        if (!names.has(ns) || strings === undefined) this.error(`en.json has no part "${ns}.${part}"`);
+        return namespacePartModule(ns, part, strings);
+      }
       if (id.startsWith(EN_NAMESPACE_ID)) {
         const ns = id.slice(EN_NAMESPACE_ID.length);
         if (!names.has(ns)) this.error(`en.json has no namespace "${ns}"`);
@@ -255,9 +309,13 @@ export const enNamespaces = (localeFile = EN_LOCALE_FILE, srcDir = SRC_DIR, shar
       // src/i18n names every shard root as data (merge-shards.ts's table);
       // only the code that renders a root's strings brings them.
       const inI18n = id.startsWith(i18nDir);
-      const used = namespacesNamedIn(code, names).filter((ns) => !(inI18n && shardRoots.has(ns)));
+      // Read with its comments gone (first-visit round, 2026-12-19): a word in
+      // a comment renders nothing, yet merge-shards.ts's note naming the
+      // account page's namespace put those 20 KB of strings in the entry, and
+      // button.tsx's note on its variants put the old hero section's there.
+      const used = englishNamedIn(codeOf(code), names).filter((ns) => !(inI18n && shardRoots.has(ns.split(":")[0])));
       if (used.length === 0) return null;
-      const imports = used.map((ns) => `import ${JSON.stringify(EN_NAMESPACE_ID + ns)};`).join("");
+      const imports = used.map((ns) => `import ${JSON.stringify((ns.includes(":") ? EN_PART_ID : EN_NAMESPACE_ID) + ns)};`).join("");
       return { code: imports + code, map: null };
     },
   };

@@ -158,6 +158,20 @@ export function staticImportsOf(code) {
 }
 
 /**
+ * HOW MANY FILES A ROUTE'S HINT LIST NAMES (first-visit round, 2026-12-19).
+ *
+ * Twelve, except on "/": the homepage renders nothing until every file its
+ * chunk imports statically is in, so its whole static closure is its critical
+ * path. Capped at twelve, the hints covered the homepage chunk and eleven of
+ * its 45 files; the other 33 (the header and footer's own imports among them)
+ * were found only after the entry had downloaded and run and the homepage
+ * chunk had been parsed, one more round trip on a phone's first visit.
+ */
+export function preloadCapFor(prefix) {
+  return prefix === "HomePage" ? 64 : 12;
+}
+
+/**
  * The files to preload for a route chunk: the chunk, then everything it
  * imports statically, transitively, leaving out the entry (the page's own
  * script tag already loads it) and anything in `skip`. Capped, because a hint
