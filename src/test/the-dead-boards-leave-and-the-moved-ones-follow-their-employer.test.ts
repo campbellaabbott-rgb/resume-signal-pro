@@ -44,6 +44,7 @@ import { EMPLOYER_ALIASES } from "../../supabase/functions/job-board/employer-al
 import { codeOf } from "./helpers/strip-comments";
 import { ashbyGate, ashbyNewIn103, newAshbyBoards, ASHBY_102 } from "./helpers/ashby-gate";
 import { as103, M104 } from "./helpers/board-104-manifest";
+import { M111 } from "./helpers/board-111-demand";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
@@ -180,7 +181,8 @@ describe("the moved boards follow their employer, in place", () => {
     const twins103 = TWINS.slice(0, TWINS_102.length + stillCarried.length);
     expect(twins103.slice(0, TWINS_102.length)).toEqual(TWINS_102);
     expect(new Set(twins103.slice(TWINS_102.length))).toEqual(new Set(stillCarried));
-    expect(TWINS.slice(twins103.length), ".104's twins follow .103's (the board-104 test judges them)").toEqual(M104.retiredTwinKeysAdded);
+    expect(TWINS.slice(twins103.length, twins103.length + M104.retiredTwinKeysAdded.length), ".104's twins follow .103's (the board-104 test judges them)").toEqual(M104.retiredTwinKeysAdded);
+    expect(TWINS.slice(twins103.length + M104.retiredTwinKeysAdded.length), "then .111's (the demand-boards test judges them)").toEqual(M111.retiredTwinKeysAdded);
     for (const k of twins103) expect(HAS.has(k), `${k} is a twin key the catalogue still carries`).toBe(false);
   });
 });

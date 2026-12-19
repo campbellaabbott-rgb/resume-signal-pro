@@ -8,6 +8,20 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.111
+
+Demand adds, 2026-12-19 (demand-1219). The owner's 30-day search record names Chicago IL,
+Colorado and Austin TX, and nurse, warehouse and customer service. Each big employer of
+those roles there was traced to its own careers site (src/test/fixtures/board-1219-demand-adds.json).
+The hospital systems run Workday, Oracle, iCIMS, Taleo or Phenom, so none is added (OD17
+counsel; listed under notAdded with counts). sources.ts changes three boards, all onto a
+vendor that needs nobody's permission: Arrive Logistics follows its employer from Lever
+(the Lever board answers []) to Greenhouse in place, and lever:arrivelogistics joins
+RETIRED_TWIN_KEYS; Ibotta follows its employer from Workday (0 rows served) to Ashby in
+place, its old rows left to the orphan prune; SpotHero is appended last. 44,190 -> 44,191
+boards; layoff-filings ships the copy as 2026-12-19.1. index.ts changes only the twin key
+and BUILD_VERSION.
+
 ## 2026-09-09.110
 
 The vendor-outage breaker, 2026-12-19 (breaker-1219). Since 2026-12-17 every iCIMS read

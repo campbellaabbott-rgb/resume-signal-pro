@@ -339,7 +339,7 @@ const PINNED = {
   // employers' names, and 29 boards are appended after row A (the five
   // Workable recruitment firms back as agencies, Lyzr, Opplane and Sharegain
   // with a Teamtailor host). layoff-filings carries the copy as 2026-11-19.1.
-  sourcesHash: "32e7cbbb95c3758a",
+  sourcesHash: "fbc863f0580938c1",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -392,8 +392,12 @@ const PINNED = {
   // 44,190 still at 2026-09-09.106: 42 boards renamed in place from their own
   // postings (logo captions, file names, slugs; n1840), nothing added, removed
   // or moved, so only the content hash moves.
-  catalogSize: 44_190,
-  catalogHash: "604be1da805fa7d4",
+  // 44,191 since 2026-09-09.111, UP 1: demand adds where seekers search
+  // (src/test/fixtures/board-1219-demand-adds.json). SpotHero appended last,
+  // so no board's place moves; Arrive Logistics (Lever to Greenhouse) and
+  // Ibotta (Workday to Ashby) follow their employer in place.
+  catalogSize: 44_191,
+  catalogHash: "c4131539c9f1dcf6",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
@@ -1631,7 +1635,12 @@ const PINNED = {
   // challenge) is OUT: one sample board a slice, no failure of its boards
   // counted, no dormancy, no prune; back on the first sample that reads
   // (vendor-outage.ts). sources.ts unchanged.
-  buildVersion: "2026-09-09.110",
+  // 2026-09-09.111 (demand-1219, board/1219-demand-adds on land/1219-all):
+  // the owner's 30-day search record (Chicago IL, Colorado, Austin TX; nurse,
+  // warehouse, customer service) names where the board is thin; two dead
+  // boards follow their employer in place and SpotHero joins. sources.ts
+  // CHANGED (catalogSize 44,191, above).
+  buildVersion: "2026-09-09.111",
 };
 
 /**
