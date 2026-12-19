@@ -24,6 +24,7 @@ import { companiesOf, type JobSearchParams } from "@/lib/job-search-params";
 import { SEARCHES_CHANGED_EVENT } from "@/lib/account-job-actions";
 import { isCollidedToken } from "@/lib/board-collisions";
 import { withTimeout } from "@/lib/account-reads";
+import { readSavedSearches } from "@/lib/saved-searches-read";
 
 /** The most saved searches an account holds (owner_row_cap): the read takes them all. */
 export const FOLLOW_READ_CAP = 100;
@@ -83,10 +84,8 @@ export async function loadFollows(): Promise<void> {
   const seq = ++readSeq;
   set({ ...state, status: state.status === "ok" ? "ok" : "loading" });
   try {
-    const { data, error } = await withTimeout(table()
-      .select("id,name,params,last_seen_at,digest_opt_in,digest_cadence")
-      .order("created_at", { ascending: false })
-      .limit(FOLLOW_READ_CAP)) as { data?: unknown; error?: unknown };
+    // The page's one read of the saved searches, shared with the other cards (lib/saved-searches-read).
+    const { data, error } = await withTimeout(readSavedSearches());
     if (seq !== readSeq) return;
     if (error || !Array.isArray(data)) { set({ status: "failed", rows: state.rows }); return; }
     // A row missing its id or params is skipped, never a crash.
@@ -118,7 +117,8 @@ export function useFollows(enabled = true): FollowState {
   return snap;
 }
 
-export type FollowResult = "followed" | "already" | "failed";
+/** "full": the account holds its 100 saved searches, and a follow is one. */
+export type FollowResult = "followed" | "already" | "failed" | "full";
 
 /** One follow in flight per board: a second click while it saves gets the same answer, never a second row. */
 const inflight = new Map<string, Promise<FollowResult>>();
@@ -163,6 +163,7 @@ async function followOnce(
       const held = (data as { params?: unknown } | null)?.params;
       return isFollow(held) && (companiesOf(held) ?? []).includes(token) ? "already" : "failed";
     }
+    if (error && error.code === "54000") return "full";
     if (error) return "failed";
   } catch {
     // No answer in time: the row may have landed, so the page reads the truth again.

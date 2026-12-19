@@ -32,6 +32,7 @@ import { writeWithDigestLocale } from "@/lib/saved-search-locale";
 import { homePostingPath } from "@/lib/home/posting-href";
 import { count as fmtCount, dateTime as fmtDateTime } from "@/lib/format";
 import { withTimeout } from "@/lib/account-reads";
+import { SAVED_SEARCH_LIMIT } from "@/lib/account-job-actions";
 import { boardBudgetRefusal, markBoardBudgetRefused, readBoardBudgetRefusal, useBoardBudgetRefusal } from "@/lib/board-budget";
 import { hiringSignal } from "@/lib/tracker-intel";
 import { FOLLOW_CARD_MAX, followCompany, followTokens, follows, followableToken, loadFollows, setFollowMail, unfollow, useFollows, type FollowRow } from "@/lib/company-follows";
@@ -72,6 +73,7 @@ export function FollowButton({ userId, token, company, compact = false }: { user
     const r = await followCompany(userId, token, nameOf(company), i18n.language);
     busyRef.current = false;
     setBusy(false);
+    if (r === "full") { toast.error(t("accountView.savedSearchesFull", "You have {{n}} saved searches, the most an account holds, and a followed company is one of them. Delete one under Saved searches, then try again.", { n: fmtCount(SAVED_SEARCH_LIMIT, { lng: i18n.language }) })); return; }
     if (r === "failed") { toast.error(t("accountView.followFailed", "Couldn't follow {{company}}. Try again.", { company })); return; }
     toast.success(r === "already"
       ? t("accountView.followAlready", "You already follow {{company}}.", { company })
@@ -134,6 +136,7 @@ function FollowByName({ userId }: { userId: string }) {
     const r = await followCompany(userId, boards[0], nameOf(h.name), i18n.language, boards);
     busyRef.current = false;
     setBusy(null);
+    if (r === "full") { toast.error(t("accountView.savedSearchesFull", "You have {{n}} saved searches, the most an account holds, and a followed company is one of them. Delete one under Saved searches, then try again.", { n: fmtCount(SAVED_SEARCH_LIMIT, { lng: i18n.language }) })); return; }
     if (r === "failed") { toast.error(t("accountView.followFailed", "Couldn't follow {{company}}. Try again.", { company: h.name })); return; }
     toast.success(r === "already" ? t("accountView.followAlready", "You already follow {{company}}.", { company: h.name }) : t("accountView.followDoneHere", "Following {{company}}.", { company: h.name }));
     setQ("");

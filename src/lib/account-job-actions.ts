@@ -91,7 +91,15 @@ export async function enrichTrackedJob(
   return out;
 }
 
-export type AlertSaveResult = "created" | "alertOn" | "failed";
+/**
+ * "full": the account holds its 100 saved searches (owner_row_cap refuses the
+ * insert with Postgres 54000), said as that, never as "try again".
+ */
+export type AlertSaveResult = "created" | "alertOn" | "failed" | "full";
+/** The most saved searches one account holds (owner_row_cap on user_job_searches). */
+export const SAVED_SEARCH_LIMIT = 100;
+/** The server's refusal past a row cap. */
+export const isRowCapRefusal = (e: unknown) => (e as { code?: string } | null | undefined)?.code === "54000";
 
 /** Said on window when a saved search was added or its alert switched on. */
 export const SEARCHES_CHANGED_EVENT = "rb:saved-searches-changed";
@@ -106,7 +114,7 @@ export async function saveSearchWithAlert(
   categoryLabel?: string,
 ): Promise<AlertSaveResult> {
   const out = await saveSearchWithAlertQuiet(userId, params, language, categoryLabel);
-  if (out !== "failed") announce();
+  if (out === "created" || out === "alertOn") announce();
   return out;
 }
 
@@ -153,6 +161,7 @@ async function saveSearchWithAlertQuiet(
 
   let error = await insertAs(base);
   if (!error) return "created";
+  if (isRowCapRefusal(error)) return "full";
   if (error.code !== "23505") return "failed";
   const thisSearch = searchToQuery(params);
   const held = await heldAt(base);
@@ -169,6 +178,7 @@ async function saveSearchWithAlertQuiet(
     }
     error = await insertAs(numbered);
     if (!error) return "created";
+    if (isRowCapRefusal(error)) return "full";
     if (error.code !== "23505") return "failed";
   }
   return "failed";
