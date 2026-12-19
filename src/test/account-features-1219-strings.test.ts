@@ -32,7 +32,7 @@ const placeholders = (s: string) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) =>
 
 describe("the account's job features, in every language", () => {
   it("reads the keys it says", () => {
-    expect(NEW_KEYS).toEqual(expect.arrayContaining(["jfyTitle", "jfySave", "jfyEmailMe", "fileUpload", "goalLine", "goalStreak", "followUpChip"]));
+    expect(NEW_KEYS).toEqual(expect.arrayContaining(["jfyTitle", "jfySave", "jfyEmailMe", "fileUpload", "goalLine", "goalStreak_other", "followUpChip"]));
     expect(LOCALE_FILES).toHaveLength(9);
   });
 
