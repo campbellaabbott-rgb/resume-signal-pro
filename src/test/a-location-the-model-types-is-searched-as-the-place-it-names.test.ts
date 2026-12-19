@@ -24,6 +24,7 @@
  * answer says so in locationInterpreted; n1461's cost (a row listing several
  * cities filed under another country's code) is the price, stated there.
  */
+import { AUSTIN_METRO } from "../../supabase/functions/_shared/location-terms";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { placeTerms } from "../../supabase/functions/job-board/query-place";
 import { locationTerms } from "../../supabase/functions/_shared/location-terms";
@@ -34,9 +35,12 @@ vi.setConfig({ testTimeout: 30_000, hookTimeout: 120_000 });
 
 describe("job-board: 'City, ST' however the model types it is the city in that state", () => {
   it.each([
-    ["Austin, TX 78701", ["Austin, TX", "Austin, Texas", "Austin,TX"]],
+    ["Columbus, OH 43215", ["Columbus, OH", "Columbus, Ohio", "Columbus,OH"]],
     ["Salt Lake City, UT 84101", ["Salt Lake City, UT", "Salt Lake City, Utah", "Salt Lake City,UT"]],
-    ["Austin TX", ["Austin, TX", "Austin, Texas", "Austin,TX", "Austin TX"]],
+    ["Columbus OH", ["Columbus, OH", "Columbus, Ohio", "Columbus,OH", "Columbus OH"]],
+    // A city with a metro of its own searches the metro however it is typed (2026-12-19).
+    ["Austin TX", AUSTIN_METRO],
+    ["Austin, TX 78701", AUSTIN_METRO],
     ["New York NY", ["New York, NY", "New York, New York", "New York,NY", "New York NY"]],
     ["Washington DC", ["Washington, DC", "Washington, District of Columbia", "Washington,DC", "Washington DC"]],
     ["Washington, D.C.", ["Washington, DC", "Washington, District of Columbia", "Washington,DC", "Washington, D.C."]],
@@ -47,10 +51,10 @@ describe("job-board: 'City, ST' however the model types it is the city in that s
   });
 
   it("what was typed stays a term unless a generated spelling already holds it", () => {
-    for (const typed of ["Austin TX", "Washington DC", "New York NY", "Seattle WA 98101"]) {
+    for (const typed of ["Columbus OH", "Washington DC", "New York NY", "Seattle WA 98101"]) {
       expect(placeTerms(typed).terms, typed).toContain(typed);
     }
-    expect(placeTerms("Austin, TX").terms).toEqual(["Austin, TX", "Austin, Texas", "Austin,TX"]);
+    expect(placeTerms("Columbus, OH").terms).toEqual(["Columbus, OH", "Columbus, Ohio", "Columbus,OH"]);
   });
 
   it.each([

@@ -5,7 +5,7 @@ import { type PassState, passStateOf, readBoardPass } from "./board-pass.ts";
 
 /** Actions that hand out postings: counted, and a pass can be required for them. A body with no action is a list. */
 export const BUDGETED_ACTIONS: ReadonlySet<string> = new Set([
-  "list", "detail", "facets", "company-suggest", "exists", "semantic-search", "application-questions", "verify",
+  "list", "detail", "facets", "company-suggest", "exists", "resolve", "semantic-search", "application-questions", "verify",
 ]);
 // Rationale: docs/job-board-index-notes.md#n1571-export-const-metered_actions-readonlyset
 export const METERED_ACTIONS: ReadonlySet<string> = new Set([...BUDGETED_ACTIONS, "status"]);

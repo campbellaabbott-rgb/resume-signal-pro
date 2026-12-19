@@ -320,8 +320,8 @@ describe("refusals a chat user meets carry no header advice and name the keyless
 });
 
 describe("arguments are judged before anything is counted", () => {
-  it("a malformed id, a missing query and an empty id list cost nothing", async () => {
-    for (const [name, args] of [["get_job", { id: "not-an-id" }], ["search", {}], ["get_jobs", { ids: [] }], ["apply_myself", { id: "" }], ["search_jobs", { maxYears: 1.5 }]] as const) {
+  it("words sent as an id, a missing id and an empty id list cost nothing (an empty search answers the newest postings since mcp/1219-every-call)", async () => {
+    for (const [name, args] of [["get_job", { id: "not an id at all" }], ["fetch", {}], ["get_jobs", { ids: [] }], ["apply_myself", { id: "" }], ["search_jobs", { maxYears: 1.5 }]] as const) {
       const { body } = await rpc("tools/call", { name, arguments: args });
       expect(body.result.isError, name).toBe(true);
     }
