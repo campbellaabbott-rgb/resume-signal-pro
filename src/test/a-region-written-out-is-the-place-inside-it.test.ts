@@ -15,7 +15,7 @@
  * a place with no wrapper is untouched.
  */
 import { describe, expect, it } from "vitest";
-import { locationTerms, rankedLocationParam, regionCore } from "../../supabase/functions/_shared/location-terms";
+import { DENVER_METRO, locationTerms, rankedLocationParam, regionCore } from "../../supabase/functions/_shared/location-terms";
 
 const BAY = ["San Francisco", "Oakland", "San Jose"];
 
@@ -32,13 +32,15 @@ describe("a region's wrapper words", () => {
   it("fall back to the place inside them, said as expanded from what was typed", () => {
     expect(locationTerms("Greater Seattle Area")).toEqual({ terms: ["Seattle"], expandedFrom: "Greater Seattle Area" });
     expect(locationTerms("Atlanta Metro").terms).toEqual(["Atlanta"]);
-    expect(locationTerms("Denver Metropolitan Area").terms).toEqual(["Denver"]);
+    expect(locationTerms("Phoenix Metropolitan Area").terms).toEqual(["Phoenix"]);
     expect(locationTerms("Greater London").terms).toEqual(["London"]);
   });
   it("go through an alias when the core is one", () => {
     expect(locationTerms("Greater NYC Area").terms).toEqual(["NYC", "New York"]);
     expect(locationTerms("DFW Metro").terms).toEqual(["Dallas", "Fort Worth"]);
     expect(locationTerms("Greater Texas").terms).toEqual(["Texas", ", TX"]);
+    // Denver became a metro of its own on 2026-12-19 (a-chicago-search-includes-the-suburbs...): its suburbs come with it.
+    expect(locationTerms("Denver Metropolitan Area").terms).toEqual(DENVER_METRO);
   });
   it("the core is always inside what was typed, so a wrapper only widens", () => {
     for (const s of ["Greater Boston Area", "Phoenix Metro Area", "Greater Toronto Area", "Greater Manchester"]) {
