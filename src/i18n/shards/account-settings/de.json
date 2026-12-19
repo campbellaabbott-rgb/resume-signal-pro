@@ -44,7 +44,8 @@
       "exportDone": "Ihre Datei wird heruntergeladen: resume-booster-data.json.",
       "exportFailed": "Wir konnten Ihre Datei gerade nicht zusammenstellen. Es wurde nichts geändert; versuchen Sie es erneut.",
       "exporting": "Ihre Datei wird zusammengestellt…",
-      "keptList": "Zahlungsbelege (die Stripe-Referenz, Betrag, Datum und die Adresse auf dem Beleg), so lange das Steuerrecht es verlangt. Sobald Ihre Adresse bestätigt ist, ein Nicht-mehr-anschreiben-Vermerk dafür, damit keine bereits geplante E-Mail sie erreicht. Scan-Guthaben, die ohne Konto unter Ihrer Adresse gekauft wurden, bleiben bei dieser Adresse. Job-Alerts, die nur mit Ihrer E-Mail-Adresse erstellt wurden, gehören nicht zum Konto und werden hier nicht gelöscht: Jede dieser E-Mails hat einen eigenen Abmeldelink."
+      "keptList": "Zahlungsbelege (die Stripe-Referenz, Betrag, Datum und die Adresse auf dem Beleg), so lange das Steuerrecht es verlangt. Sobald Ihre Adresse bestätigt ist, ein Nicht-mehr-anschreiben-Vermerk dafür, damit keine bereits geplante E-Mail sie erreicht. Scan-Guthaben, die ohne Konto unter Ihrer Adresse gekauft wurden, bleiben bei dieser Adresse. Job-Alerts, die nur mit Ihrer E-Mail-Adresse erstellt wurden, gehören nicht zum Konto und werden hier nicht gelöscht: Jede dieser E-Mails hat einen eigenen Abmeldelink.",
+      "exportSlow": "Ihre Datei wird noch zusammengestellt. Sie wird von selbst heruntergeladen, sobald sie fertig ist: Lassen Sie diese Seite geöffnet."
     },
     "security": {
       "emailFailed": "Ihre Adresse wurde nicht geändert. Versuchen Sie es in einer Minute erneut.",
@@ -52,7 +53,8 @@
       "pwChangedElsewhere": "Irgendwo angemeldet, wo Sie es nicht erkennen? Nutzen Sie unten „Überall abmelden“."
     },
     "withdraw": {
-      "retry": "Widerruf erneut versuchen"
+      "retry": "Widerruf erneut versuchen",
+      "timeout": "Der Widerruf hat nicht rechtzeitig geantwortet, daher wissen wir nicht, ob er durchgegangen ist. Laden Sie diese Seite neu, bevor Sie es erneut versuchen: Ist er durchgegangen, wird er nicht mehr angeboten."
     }
   }
 }

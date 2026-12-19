@@ -67,7 +67,7 @@ export function ApplicationInsights({ rows, loading, failed, now }: ApplicationI
 
   const tiles: Array<{ key: string; value: string; label: string; note?: string }> = [
     { key: "month", value: n(ins.appliedThisMonth), label: t("accountView.insightsMonth", "Applied this month") },
-    { key: "replies", value: n(ins.replies), label: t("accountView.insightsReplies", "Replies of {{n}} applications", { n: n(ins.applications) }) },
+    { key: "replies", value: n(ins.replies), label: t("accountView.insightsReplies", { count: ins.applications, n: n(ins.applications), defaultValue: ins.applications === 1 ? "Replies of {{n}} application" : "Replies of {{n}} applications" }) },
     {
       key: "rate",
       value: ins.replyRate !== null ? `${ins.replyRate}%` : "–",
@@ -76,7 +76,7 @@ export function ApplicationInsights({ rows, loading, failed, now }: ApplicationI
     },
     {
       key: "median",
-      value: ins.medianDaysToReply !== null ? t("accountView.insightsDays", "{{d}} days", { d: n(ins.medianDaysToReply) }) : "–",
+      value: ins.medianDaysToReply !== null ? t("accountView.insightsDays", { count: ins.medianDaysToReply, d: n(ins.medianDaysToReply), defaultValue: ins.medianDaysToReply === 1 ? "{{d}} day" : "{{d}} days" }) : "–",
       label: t("accountView.insightsMedian", "Typical wait for a reply"),
       note: ins.medianDaysToReply === null
         ? t("accountView.insightsMedianNeed", "Shown from {{min}} dated replies", { min: MEDIAN_MIN_REPLIES })
@@ -147,7 +147,7 @@ function NextStepLine({ step, n }: { step: NextStep; n: (x: number) => string })
       link = { to: "#jobs-for-you", label: t("accountView.insightsGoMatches", "See jobs that fit your résumé") };
       break;
     case "keepLogging":
-      text = t("accountView.insightsNextKeep", "Log {{n}} more applications and the reply rate appears. Move each one on when they answer, rejections included.", { n: n(step.need) });
+      text = t("accountView.insightsNextKeep", { count: step.need, n: n(step.need), defaultValue: step.need === 1 ? "Log {{n}} more application and the reply rate appears. Move each one on when they answer, rejections included." : "Log {{n}} more applications and the reply rate appears. Move each one on when they answer, rejections included." });
       break;
   }
   return (

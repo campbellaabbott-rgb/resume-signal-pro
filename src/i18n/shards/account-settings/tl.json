@@ -44,7 +44,8 @@
       "exportDone": "Dina-download na ang iyong file: resume-booster-data.json.",
       "exportFailed": "Hindi namin mabuo ang iyong file ngayon. Walang binago; subukan ulit.",
       "exporting": "Binubuo ang iyong file…",
-      "keptList": "mga rekord ng bayad (ang Stripe reference, halaga, petsa at ang address sa resibo) hangga't hinihingi ng batas sa buwis. Kapag napatunayan na ang iyong address, isang tala na huwag na itong padalhan ng email, para walang email na nakapila na ang makarating dito. Ang mga scan credit na binili sa iyong address nang walang account ay nananatili sa address na iyon. Ang mga job alert na ginawa gamit lang ang iyong email address ay hindi bahagi ng account at hindi dine-delete dito: bawat email nila ay may sariling link para mag-unsubscribe."
+      "keptList": "mga rekord ng bayad (ang Stripe reference, halaga, petsa at ang address sa resibo) hangga't hinihingi ng batas sa buwis. Kapag napatunayan na ang iyong address, isang tala na huwag na itong padalhan ng email, para walang email na nakapila na ang makarating dito. Ang mga scan credit na binili sa iyong address nang walang account ay nananatili sa address na iyon. Ang mga job alert na ginawa gamit lang ang iyong email address ay hindi bahagi ng account at hindi dine-delete dito: bawat email nila ay may sariling link para mag-unsubscribe.",
+      "exportSlow": "Binubuo pa ang file mo. Kusa itong mada-download kapag handa na: huwag isara ang page na ito."
     },
     "security": {
       "emailFailed": "Hindi napalitan ang iyong address. Subukan ulit pagkalipas ng isang minuto.",
@@ -52,7 +53,8 @@
       "pwChangedElsewhere": "May naka-sign in sa lugar na hindi mo kilala? Gamitin ang Mag-sign out kahit saan sa ibaba."
     },
     "withdraw": {
-      "retry": "Subukan ulit ang pag-withdraw"
+      "retry": "Subukan ulit ang pag-withdraw",
+      "timeout": "Hindi sumagot sa oras ang pag-withdraw, kaya hindi namin masabi kung natuloy ito. I-reload ang page na ito bago subukan ulit: kung natuloy, hindi na ito iaalok."
     }
   }
 }

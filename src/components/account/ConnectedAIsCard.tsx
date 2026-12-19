@@ -179,7 +179,7 @@ export function AccountSettingsCards() {
 }
 
 function AccountSettingsCardsBody() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [settings, setSettings] = useState<AccountSettings | null>(null);
   const [failed, setFailed] = useState<CallFailure | null>(null);
   const [busy, setBusy] = useState(false);
@@ -212,8 +212,11 @@ function AccountSettingsCardsBody() {
       if (!mounted.current) return;
       if (error || !data) {
         const kind = error ? failureOf(error) : "refused";
+        // The server's reason is in English: it is shown only to an English
+        // page, every other language gets its own sentence (debug2).
+        const said = kind === "refused" && /^en\b/.test(i18n.language ?? "") ? await errorText(error) : undefined;
         toast.error(kind === "refused"
-          ? ((await errorText(error)) ?? t("accountConnected.actionFailed", "That didn't work. Try again in a minute."))
+          ? (said ?? t("accountConnected.actionFailed", "That didn't work. Try again in a minute."))
           : failureText(t, kind, ""));
         return;
       }

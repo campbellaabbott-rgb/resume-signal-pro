@@ -106,7 +106,7 @@ describe("fit-terms answers the place beside the terms", () => {
   const src = codeOf(readFileSync(resolve(__dirname, "../../supabase/functions/job-fit/index.ts"), "utf8"));
 
   it("returns terms, place, placeSearch and years from the shared readers", () => {
-    expect(src).toMatch(/import \{ placeSearch, readResumePlace \} from "\.\.\/_shared\/resume-place\.ts"/);
+    expect(src).toMatch(/import \{ placeSearch, readResumePlace \} from "\.\/resume-place\.ts"/);
     const branch = src.slice(src.indexOf('action === "fit-terms"'), src.indexOf('action === "fit-batch"'));
     expect(branch).toMatch(/readResumePlace\(resumeText\)/);
     expect(branch).toMatch(/json\(\{ terms: resumeRoleTerms\(resumeText, 4\), place, placeSearch: placeSearch\(place\), years: resumeYears\(resumeText\) \}\)/);

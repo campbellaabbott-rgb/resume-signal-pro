@@ -14,7 +14,10 @@
  *    no employer date says so here instead of showing nothing.
  *  - THE EMPLOYER'S HIRING SIGNAL: the board's own "Actively hiring" verdict,
  *    through the same gate and the same three-valued combination the board
- *    uses (gatedVerdict, growthVerdict, activelyHiringVerdict in Jobs.tsx).
+ *    uses (gatedVerdict, growthVerdict, activelyHiringVerdict in Jobs.tsx),
+ *    handed in by the page as a HiringVerdictFn: a library cannot import the
+ *    board page, so it never re-derives the verdict, and with none handed in
+ *    the answer is unknown.
  *    Only a positive verdict prints. Unknown is never "not hiring", and a
  *    negative is not "slowing": the verdict does not measure a slowdown.
  *  - STATED PAY: the board's own pay reader (extractSalary) over the posting
@@ -26,7 +29,6 @@
  */
 import { extractSalary } from "../../supabase/functions/_shared/salary-extract";
 import { isCollidedToken } from "@/lib/board-collisions";
-import { activelyHiringVerdict, gatedVerdict, growthVerdict, type ActivelyHiringVerdict } from "@/pages/Jobs";
 import type { FillCurve } from "@/lib/board-job";
 
 /** The tracker row fields this module reads. */
@@ -72,12 +74,21 @@ export function statedPay(posting: string | null | undefined): string | null {
   try { return extractSalary(posting); } catch { return null; }
 }
 
-/** The board's combined verdict for one employer; unknown with no rows. */
+/** The board page's three-valued verdict (Jobs.tsx); the contracts test pins it to the page's type. */
+export type ActivelyHiringVerdict = "positive" | "negative" | "unknown";
+/** The board page's verdict over one employer's two halves, handed in by a page. */
+export type HiringVerdictFn = (
+  curve: Partial<FillCurve> | null | undefined,
+  growth: { verdict: string } | null | undefined,
+) => ActivelyHiringVerdict;
+
+/** The board's combined verdict for one employer; unknown with no rows or no verdict handed in. */
 export function hiringSignal(
   curve: Partial<FillCurve> | null | undefined,
   growth: { verdict: string } | null | undefined,
+  verdict: HiringVerdictFn | null | undefined,
 ): ActivelyHiringVerdict {
-  return activelyHiringVerdict(gatedVerdict((curve ?? undefined) as FillCurve | undefined), growthVerdict(growth ?? null));
+  return verdict ? verdict(curve ?? null, growth ?? null) : "unknown";
 }
 
 export interface RowIntel {
@@ -97,13 +108,14 @@ export function rowIntel(
   row: IntelRow,
   curveOf: (tok: string) => Partial<FillCurve> | null | undefined,
   growthOf: (tok: string) => { verdict: string } | null | undefined,
+  verdict: HiringVerdictFn | null | undefined,
 ): RowIntel {
   const token = employerToken(row.job_id);
   const answered = !!row.lifecycle_outcome;
   return {
     checkedAt: answered && row.posting_checked_at && Number.isFinite(Date.parse(row.posting_checked_at)) ? row.posting_checked_at : null,
     ageUnstated: row.lifecycle_outcome === "still_standing" && typeof row.days_standing !== "number",
-    activelyHiring: token ? hiringSignal(curveOf(token), growthOf(token)) === "positive" : false,
+    activelyHiring: token ? hiringSignal(curveOf(token), growthOf(token), verdict) === "positive" : false,
     pay: statedPay(row.job_posting),
     token,
   };

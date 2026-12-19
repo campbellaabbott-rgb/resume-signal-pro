@@ -44,7 +44,8 @@
       "exportDone": "Tu archivo se está descargando: resume-booster-data.json.",
       "exportFailed": "No pudimos preparar tu archivo ahora mismo. No se cambió nada; inténtalo de nuevo.",
       "exporting": "Preparando tu archivo…",
-      "keptList": "los registros de pago (la referencia de Stripe, el importe, la fecha y la dirección del recibo) durante el tiempo que exija la ley fiscal. Cuando tu dirección esté verificada, una nota de no enviar correo para ella, para que ningún correo ya en cola le llegue. Los créditos de escaneo comprados con tu dirección sin cuenta se quedan con esa dirección. Las alertas de empleo creadas solo con tu correo no forman parte de la cuenta y no se eliminan aquí: cada correo suyo tiene su propio enlace para darse de baja."
+      "keptList": "los registros de pago (la referencia de Stripe, el importe, la fecha y la dirección del recibo) durante el tiempo que exija la ley fiscal. Cuando tu dirección esté verificada, una nota de no enviar correo para ella, para que ningún correo ya en cola le llegue. Los créditos de escaneo comprados con tu dirección sin cuenta se quedan con esa dirección. Las alertas de empleo creadas solo con tu correo no forman parte de la cuenta y no se eliminan aquí: cada correo suyo tiene su propio enlace para darse de baja.",
+      "exportSlow": "Seguimos preparando tu archivo. Se descargará solo cuando esté listo: deja esta página abierta."
     },
     "security": {
       "emailFailed": "Tu dirección no se cambió. Inténtalo de nuevo en un minuto.",
@@ -52,7 +53,8 @@
       "pwChangedElsewhere": "¿Hay una sesión iniciada en algún lugar que no reconoces? Usa Cerrar sesión en todas partes, más abajo."
     },
     "withdraw": {
-      "retry": "Intentar el desistimiento de nuevo"
+      "retry": "Intentar el desistimiento de nuevo",
+      "timeout": "El desistimiento no respondió a tiempo, así que no sabemos si se completó. Recarga esta página antes de volver a intentarlo: si se completó, ya no se ofrece."
     }
   }
 }

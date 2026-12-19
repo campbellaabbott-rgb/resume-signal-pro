@@ -2505,7 +2505,8 @@ function guideText(edition: Edition, keyed: boolean): string {
     ``,
     `- "The unkeyed allowance is spent" names whose allowance it was and when it resets; the board on ${SITE_JOBS_URL} needs nothing meanwhile.`,
     `- "Too many keyless calls this minute": wait the seconds it names; nothing was counted.`,
-    `- "needs the job" or "is words, not a job": send a card's id, its applyUrl or its resumebooster.work link, e.g. {"id": "greenhouse:acme:12345"}. A link or id no posting answers to comes back \`notFound\` with the next step; \`${tool("check_jobs_open")}\` lists such entries in \`unknown\`, never as closed.`,
+    `- "That is not a job id from this board." (a resources/read link): use the id from a search card, e.g. greenhouse:acme:12345, or the posting's resumebooster.work link. \`${tool("check_jobs_open")}\` lists such entries in \`unknown\`, never as closed.`,
+    `- "needs the job" or "is words, not a job": send a card's id, its applyUrl or its resumebooster.work link, e.g. {"id": "greenhouse:acme:12345"}. A link or id no posting answers to comes back \`notFound\` with the next step.`,
     `- "unknown tool" names the tools there are (get_job_details, find_jobs and other common names are read as the tool they mean, and said); the methods are ${SUPPORTED_METHODS.join(", ")}.`,
     `- "${RETIRED_SENTENCE}": the tool belonged to the apply agent; \`${tool("apply_myself")}\` is how to apply now.`,
     ...(chat ? [] : [
@@ -4203,7 +4204,7 @@ function employerTokensArg(args: Record<string, unknown>, tool: string): string[
   const tokens = [...new Set(companyTokens(employerArgOf(args.companyTokens)))];
   if (!tokens.length) {
     throw new ToolArgumentError(
-      `${tool} needs the employer: a name, a companyToken, or a job id of theirs (up to ${EMPLOYER_TOKENS_MAX}).`,
+      `${tool} needs companyTokens: employer names or companyToken values (up to ${EMPLOYER_TOKENS_MAX}); a job id or link of theirs works too.`,
       `Send {"companyTokens": ["Anthropic"]}; {"company": "Stripe"} and a card's companyToken work too.`,
     );
   }

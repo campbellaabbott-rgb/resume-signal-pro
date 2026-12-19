@@ -21,7 +21,7 @@ import { Activity, Clock, Coins, CalendarOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { dateTime as fmtDateTime } from "@/lib/format";
 import { LayoffFilingChip, useEmployerLayoffFilings, type LayoffFiling } from "@/components/jobs/LayoffFilingLine";
-import { hasIntel, rowIntel, trackerTokens, type IntelRow } from "@/lib/tracker-intel";
+import { hasIntel, rowIntel, trackerTokens, type HiringVerdictFn, type IntelRow } from "@/lib/tracker-intel";
 import type { FillCurve } from "@/lib/board-job";
 
 const GROWTH_CACHE_MS = 30 * 60 * 1000;
@@ -69,24 +69,27 @@ export interface TrackerIntel {
   curveOf: (tok: string) => Partial<FillCurve> | undefined;
   growthOf: (tok: string) => GrowthAnswer | undefined;
   layoffOf: (tok?: string | null) => LayoffFiling | null | undefined;
+  /** The board page's verdict, handed in by the page (a component cannot import it). */
+  verdict: HiringVerdictFn;
 }
 
 /** The page's one set of employer reads for the whole tracker. */
 export function useTrackerIntel(
   rows: ReadonlyArray<Pick<IntelRow, "job_id">>,
   curves: Record<string, unknown>,
+  verdict: HiringVerdictFn,
 ): TrackerIntel {
   const tokens = useMemo(() => trackerTokens(rows), [rows]);
   const growthOf = useGrowthVerdicts(tokens);
   const layoffOf = useEmployerLayoffFilings(tokens);
   const curveOf = (tok: string) => curves[tok] as Partial<FillCurve> | undefined;
-  return { curveOf, growthOf, layoffOf };
+  return { curveOf, growthOf, layoffOf, verdict };
 }
 
 export function TrackerRowIntel({ app, intel }: { app: IntelRow; intel: TrackerIntel }) {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
-  const info = rowIntel(app, intel.curveOf, (tok) => intel.growthOf(tok) ?? null);
+  const info = rowIntel(app, intel.curveOf, (tok) => intel.growthOf(tok) ?? null, intel.verdict);
   const filing = info.token ? intel.layoffOf(info.token) : undefined;
   if (!hasIntel(info, !!filing)) return null;
   const item = "inline-flex items-center gap-1 whitespace-nowrap";

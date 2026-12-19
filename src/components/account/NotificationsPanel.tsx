@@ -31,6 +31,7 @@ import { writeWithDigestLocale } from "@/lib/saved-search-locale";
 import { APPLY_AGENT_ON } from "../../../supabase/functions/_shared/apply-agent-switch";
 import { CardBoundary } from "@/components/account-settings/CardBoundary";
 import { failureOf, failureText, withTimeout, type CallFailure } from "@/lib/settings-call";
+import { readSavedSearches } from "@/lib/saved-searches-read";
 
 interface SearchRow { id: string; name: string; digest_opt_in: boolean; digest_cadence?: string | null; fit_threshold?: number | null }
 interface MandateRow { user_id: string; active: boolean; email_opt_in: boolean }
@@ -73,10 +74,8 @@ function NotificationsPanelBody() {
     const mine = ++seq.current;
     setState((s) => (s === "ready" ? s : "loading"));
     try {
-      const res = await withTimeout(table()
-        .select("id,name,digest_opt_in,digest_cadence,fit_threshold")
-        .order("created_at", { ascending: false })
-        .limit(NOTIF_SEARCH_CAP) as PromiseLike<{ data?: unknown; error?: unknown }>);
+      // The page's one read of the saved searches, shared with the other cards (lib/saved-searches-read).
+      const res = await withTimeout(readSavedSearches());
       if (mine !== seq.current) return;
       if (refused(res) || !Array.isArray(res?.data)) { setFailure(failureOf(res?.error)); setState("failed"); return; }
       setRows(res.data as SearchRow[]);

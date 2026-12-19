@@ -12,6 +12,9 @@
  * rate, a median or a comparison prints, and one next step from the numbers;
  * loading, empty and failed states.
  */
+import { activelyHiringVerdict, gatedVerdict, growthVerdict } from "@/pages/Jobs";
+import type { HiringVerdictFn } from "@/lib/tracker-intel";
+import type { FillCurve } from "@/lib/board-job";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -52,6 +55,11 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+
+/** What the account page hands the tracker: the board page's own verdict. */
+const boardVerdict: HiringVerdictFn = (curve, growth) =>
+  activelyHiringVerdict(gatedVerdict((curve ?? undefined) as FillCurve | undefined), growthVerdict(growth ?? null));
+
 describe("tracker intel: the data shapes", () => {
   it("reads the board token from a posting id, and none for a shared board name", () => {
     expect(boardToken("greenhouse:acme:123")).toBe("acme");
@@ -74,29 +82,29 @@ describe("tracker intel: the data shapes", () => {
   });
 
   it("prints 'Actively hiring' only for a positive verdict; no rows is unknown, never no", () => {
-    expect(hiringSignal(null, null)).toBe("unknown");
-    expect(hiringSignal(null, { verdict: "grew" })).toBe("positive");
-    expect(hiringSignal(null, { verdict: "no-growth" })).toBe("unknown");
-    expect(hiringSignal(null, { verdict: "something-new" })).toBe("unknown");
+    expect(hiringSignal(null, null, boardVerdict)).toBe("unknown");
+    expect(hiringSignal(null, { verdict: "grew" }, boardVerdict)).toBe("positive");
+    expect(hiringSignal(null, { verdict: "no-growth" }, boardVerdict)).toBe("unknown");
+    expect(hiringSignal(null, { verdict: "something-new" }, boardVerdict)).toBe("unknown");
     // A curve with no 90-day record at all is our side, not the employer's.
-    expect(hiringSignal({ filled_roles_90d: 0, relisted_roles_90d: 0 }, { verdict: "no-growth" })).toBe("unknown");
+    expect(hiringSignal({ filled_roles_90d: 0, relisted_roles_90d: 0 }, { verdict: "no-growth" }, boardVerdict)).toBe("unknown");
   });
 
   it("says checked only when the lifecycle read answered, and an unstated date only on a listed posting with none", () => {
     const none = () => undefined;
     const base: IntelRow = { status: "applied", job_id: "gh:a:1" };
-    expect(rowIntel({ ...base, posting_checked_at: "2026-12-19T10:00:00Z" }, none, none).checkedAt).toBeNull();
-    const answered = rowIntel({ ...base, lifecycle_outcome: "still_standing", days_standing: null, posting_checked_at: "2026-12-19T10:00:00Z" }, none, none);
+    expect(rowIntel({ ...base, posting_checked_at: "2026-12-19T10:00:00Z" }, none, none, boardVerdict).checkedAt).toBeNull();
+    const answered = rowIntel({ ...base, lifecycle_outcome: "still_standing", days_standing: null, posting_checked_at: "2026-12-19T10:00:00Z" }, none, none, boardVerdict);
     expect(answered).toMatchObject({ checkedAt: "2026-12-19T10:00:00Z", ageUnstated: true, activelyHiring: false, pay: null, token: "a" });
-    expect(rowIntel({ ...base, lifecycle_outcome: "still_standing", days_standing: 12 }, none, none).ageUnstated).toBe(false);
-    expect(rowIntel({ ...base, lifecycle_outcome: "came_down", days_standing: null }, none, none).ageUnstated).toBe(false);
-    expect(hasIntel(rowIntel(base, none, none), false)).toBe(false);
-    expect(hasIntel(rowIntel(base, none, none), true)).toBe(true);
+    expect(rowIntel({ ...base, lifecycle_outcome: "still_standing", days_standing: 12 }, none, none, boardVerdict).ageUnstated).toBe(false);
+    expect(rowIntel({ ...base, lifecycle_outcome: "came_down", days_standing: null }, none, none, boardVerdict).ageUnstated).toBe(false);
+    expect(hasIntel(rowIntel(base, none, none, boardVerdict), false)).toBe(false);
+    expect(hasIntel(rowIntel(base, none, none, boardVerdict), true)).toBe(true);
   });
 });
 
 function Rows({ rows }: { rows: IntelRow[] }) {
-  const intel = useTrackerIntel(rows, {});
+  const intel = useTrackerIntel(rows, {}, boardVerdict);
   return <>{rows.map((r, i) => <div key={i} data-row={i}><TrackerRowIntel app={r} intel={intel} /></div>)}</>;
 }
 const LAYOFF = {

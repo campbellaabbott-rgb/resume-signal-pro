@@ -96,10 +96,16 @@ function WithdrawalPanelBody() {
       <p className="text-xs text-muted-foreground mb-3">{t("accountPage.withdraw.body", { days: WITHDRAWAL_DAYS })}</p>
       {outcome?.kind === "failed" && (
         <p className="text-xs text-destructive mb-2" role="alert" data-withdraw-failed={outcome.why}>
-          {failureText(t, outcome.why, t("accountPage.withdraw.failed", { days: WITHDRAWAL_DAYS }))}
+          {/* A TIMEOUT IS NOT A REFUSAL (debug2). The withdrawal may have run
+              on the server after the clock gave up, so it is said as unknown
+              and not offered again here: a reload asks the server afresh,
+              and a withdrawal that went through is not offered at all. */}
+          {outcome.why === "timeout"
+            ? t("settingsCards.withdraw.timeout", "The withdrawal didn't answer in time, so we can't tell whether it went through. Reload this page before trying again: if it went through, it is no longer offered.")
+            : failureText(t, outcome.why, t("accountPage.withdraw.failed", { days: WITHDRAWAL_DAYS }))}
         </p>
       )}
-      {(outcome && outcome.kind !== "failed") || offer === "notLinked" ? (
+      {outcome?.kind === "failed" && outcome.why === "timeout" ? null : (outcome && outcome.kind !== "failed") || offer === "notLinked" ? (
         <p className="text-xs text-foreground" role="status">
           {!outcome
             ? t("accountPage.withdraw.notLinked")
