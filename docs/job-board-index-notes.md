@@ -27412,3 +27412,48 @@ labelled résumés it produced a byte-identical term list for every one of
 them, because the grade strip above already rescues the case it was written
 for. Deleting a rule that survives its own mutation test is cheaper than
 carrying one whose only argument is that it sounds right.
+
+## n1923-if-a-hasstatedpay-typeof-r-salary
+
+In `supabase/functions/job-board/filters.ts`, above: `if (a.hasStatedPay && (typeof r.salary !== "string" || r.salary.trim() === "")) {`
+
+THE SENSOR READS THE COLUMN THE PREDICATE READS, or it reports every row
+the filter correctly admitted as a violation. This checked the annualised
+figure while the query bound it too; on 2026-09-27 the query moved to the
+employer's verbatim pay field, and a sensor left behind would have flagged
+roughly 33,000 legitimately-admitted postings board-wide — an integrity
+channel that floods is an integrity channel somebody switches off.
+rowToJob maps the column straight through, so a served row that carries no
+pay text under this filter is the defect, exactly as an undated row under
+maxAgeDays is.
+
+DELIBERATELY STRICTER THAN THE QUERY ON ONE CASE, AND THAT ASYMMETRY IS
+NAMED RATHER THAN GLOSSED. Every query arm is a bare NOT-NULL test — the
+edge builder's and all three SQL bodies' — so a pay field holding only
+whitespace is ADMITTED by all four, while this test also rejects a blank.
+The asymmetry cannot stop such a row being served, and claiming the two
+tests are the same one would be exactly the kind of comment this change
+exists to retire. What it can do, and all it does, is turn one bad row into
+a reported incident on every page that serves it — a FALSE incident by the
+predicate's own definition, since the query admitted the row on purpose.
+The cost is bounded and the population is unobserved: 0 blank or
+whitespace-only pay strings in 12,000 rows walked live 2026-09-27T03:30Z
+and 0 in the earlier 18,000-row walk. It is kept strict because a vendor
+sending whitespace is a real ingest defect worth one console line — clean()
+strips NUL bytes and the writers' `|| null` turns "" into null, but neither
+trims, so "   " can reach the column. Closing it properly means trimming at
+the writers (an ingest change) or a btrim arm in four runtimes, one of
+which — PostgREST — cannot express btrim; not a comment's decision to make.
+
+## n1925-older-roles-still-open
+
+OLDER ROLES STILL OPEN (job-board 2026-09-09.112, lane longopen-1219; owner 2026-12-19: "Ok add everything else except those [Workday/Oracle]", the older-roles lever of OD-LONG-OPEN, approved 2026-11-18, widened 2026-11-19).
+
+A role the employer dated 31 to 90 days ago that its own board still lists is written to `job_board_long_open`, its own table, by the board read that saw it, and never to `job_board_postings`. So no count, lifecycle, closure-log, fill-curve, S(30), ghost-index, sitemap or default-search reader can see it: each reads `job_board_postings` or a ledger written from it, and a guard (src/test/older-roles-still-open-live-in-their-own-table.test.ts) fails if any migration other than the table's own, or any function file but the readers named there, names the table.
+
+* Writers: the board read of Greenhouse, Workable, Ashby, Teamtailor and Personio boards only (LONG_OPEN_VENDORS; the table's CHECK holds the same five). Workday, Oracle, BambooHR, SmartRecruiters, UKG, Breezy, ADP and every other vendor write nothing.
+* posting_kind gate: a talent pool, talent network, pipeline requisition, evergreen ad, general or open application or "don't see your role" listing is not a role (isPoolPosting; src/test/fixtures/long-open-kind.json is its corpus).
+* Dated by the employer: a row with no employer date never enters; one past 90 days is deleted at the board's next read and never served.
+* Still listed: a whole read (not windowed, not empty) deletes every row of the board it did not list; a windowed read only adds. The reader serves a board's rows only when the board was read in the last 3 days (job_board_verifications.verified_at), and says when (checkedAt). An oversize board read by the stream adds none.
+* Readers: the `long-open` action (budgeted like `list`), for one to five employers. The employer page shows them as a separate list, "Older roles still open (posted 31-90 days ago)", each with its age; /v1/jobs answers them in `longOpen` only with include_long_open=true and a company_token; the MCP's search_jobs answers them in `longOpen` only with includeLongOpen true and companies. The action reads `tokens` (not `companies`, which is the list filter's name). get_job and the site's posting page do not read these rows: each links to the employer's own page (apply_url). Never in default search, Jobs for you, alerts, digests or the sitemap.
+* Off switch: LONG_OPEN_SWITCH = false in long-open.ts, or the function env LONG_OPEN=off (writers stop, the action answers no rows with off: true); then `TRUNCATE public.job_board_long_open;` frees the space. Nothing else holds the rows, so both steps are reversible by turning the switch back on (the next lap refills).

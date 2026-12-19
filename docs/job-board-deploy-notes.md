@@ -8,6 +8,29 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.112
+
+Older roles still open, 2026-12-19 (longopen-1219; owner 2026-12-19: "Ok add everything
+else except those [Workday/Oracle]", the older-roles lever of OD-LONG-OPEN). A role the
+employer dated 31-90 days ago that its own Greenhouse, Workable, Ashby, Teamtailor or
+Personio board still lists is written to its own table, job_board_long_open
+(migration 20261219210000, APPLY BEFORE this build: until it is, every sync logs "older
+roles not synced" and the long-open action answers 500, which the employer page, /v1 and
+the MCP read as no older roles). Never job_board_postings, so no count, closure, fill
+curve, S(30), ghost index, sitemap or search sees them (n1925). A talent pool, pipeline,
+evergreen or open application listing is refused (isPoolPosting, a 413-title corpus). A
+whole read deletes the board's rows it did not list; a row past 90 days goes at the
+board's next read. New action `long-open` {tokens: 1-5, limit}, budgeted like list.
+Readers: the employer page's "Older roles still open (posted 31-90 days ago)" list,
+/v1/jobs?include_long_open=true&company_token= (public-api.2026-12-19.2), MCP search_jobs
+includeLongOpen with companies (agent-mcp.2026-12-19.2). Deploy job-board first, then
+agent-mcp and public-api. Expected size after one lap: up to ~114,700 rows (the last
+lap's 31-90 counts: Greenhouse 52,501, Workable 24,769, Ashby 19,424, Teamtailor
+12,176, Personio 5,795, less ~0.4% pool ads and less what the stream-read oversize
+boards hold), ~0.3-0.5 GB. OFF SWITCH: LONG_OPEN_SWITCH = false in long-open.ts (a .113)
+or the function env LONG_OPEN=off, then `TRUNCATE public.job_board_long_open;`.
+filters.ts loses one comment run to the notes (n1923). sources.ts unchanged.
+
 ## 2026-09-09.111
 
 Demand adds, 2026-12-19 (demand-1219). The owner's 30-day search record names Chicago IL,

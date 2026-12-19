@@ -99,6 +99,7 @@ import { postingSource } from "@/lib/employer-key";
 import { collidedBoards, isCollidedToken } from "@/lib/board-collisions";
 import { BoardCollisionNotice } from "@/components/jobs/BoardCollisionNotice";
 import { SimilarCompanies } from "@/components/jobs/SimilarCompanies";
+import { OlderRolesStillOpen } from "@/components/jobs/OlderRolesStillOpen";
 import { BoardLanderLinks } from "@/components/jobs/listing/BoardLanderLinks";
 import { JobAlertSignup, ShareSearchLink, type JobAlertParams } from "@/components/jobs/JobAlertSignup";
 import { useHoldBakedPage } from "@/lib/hold-baked-page";
@@ -13879,6 +13880,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       })()}
       {/* CRAWL18B-4: the bake's posting-page and field links, drawn again for the rendered page. */}
       <BoardLanderLinks field={landerCategory ?? null} token={landerCompany && !landerCollision ? landerCompany : null} />
+      {/* Older roles still open (31-90 days, its own list; never in the search above): job-board .112. */}
+      {landerCompany && !landerCollision && <OlderRolesStillOpen companyToken={landerCompany} />}
       {/* Lander hub: other companies hiring in this company's dominant field. */}
       {landerCompany && !landerCollision && <SimilarCompanies companyToken={landerCompany} />}
       <Footer />

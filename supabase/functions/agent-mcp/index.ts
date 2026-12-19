@@ -399,7 +399,8 @@ const SUPPORTED_METHODS = ["initialize", "ping", "logging/setLevel", "tools/list
 // 2026-12-12.1 (lane plg/1212-mcp-alerts): create_job_alert, keyless, signs a person up for the site's free job alert at an address they gave in the conversation (job-alert-tool.ts, the job-alerts function's agent channel); one call of the keyless allowance, given back when the alert service is not reached.
 // 2026-12-14.1 (lane plg/1214-alerts-widget-easy): a new keyless tool, make_job_board_widget, hands a site owner the job board widget's code, a preview link per board and where to paste it (widget-tool.ts; pure, never counted); search_jobs reads a place written as its region ("San Francisco Bay Area", "Greater Seattle Area") as the place inside it (_shared/location-terms.ts, job-board .108); create_job_alert hands back the job alerts page already filled in with the person's search (jobAlertPageLink), in its answer and in every refusal, so a person who will not give the chat an address, or whose confirmation is late, types only the address; also carries the board-collisions, known-cities and job-alert-tool edits the 12-12.1 stamp predates.
 // 2026-12-19.1 (lane mcp/1219-every-call, the owner's 30-day stats: get_job refused 184 of 189 calls as invalid arguments): every job tool reads the job however an AI sends it — a card's applyUrl on any hiring system the board carries, "<token>:<key>", "<vendor>:<key>" and a requisition number through job-board's new read-only resolve (.109), a whole card or {id} object, a list of one, a number, applyUrl/posting_id/job/siteUrl and the other names for it, and arguments sent as a bare string or list; a ref no posting answers to is a notFound answer with its next step, never an argument refusal; search with no query answers the newest postings and says so; the employer tools read token, query, organization, domain, a job id and a careers link as the employer; a tool name with a client's namespace, another spelling or a common name (get_job_details, find_jobs, list_jobs) is answered by the tool it means and said first, and an unknown one lists the tools there are (tool-names.ts); every refusal's fix carries a concrete example.
-const FN_BUILD = "agent-mcp.2026-12-19.1";
+// 2026-12-19.2 (lane longopen-1219): search_jobs takes includeLongOpen; with companies it adds a separate longOpen block, the employers' roles dated 31-90 days ago that their own Greenhouse, Workable, Ashby, Teamtailor or Personio board still lists (job-board .112's long-open action), never mixed into jobs.
+const FN_BUILD = "agent-mcp.2026-12-19.2";
 /** Where a free key is minted — the page every refusal in this file points at. */
 const MINT_URL = "https://resumebooster.work/data-api";
 /** Where a pass is bought, signed in — the fix every pass refusal names. */
@@ -1269,6 +1270,7 @@ const SEARCH_PROPERTIES = {
   companies: { type: "string", description: "Comma list of companyToken values or employer names." },
   experience: { type: "string", description: "Comma list: entry, mid, senior, expert (the posting's band)." },
   maxAgeDays: { type: "number", description: "Postings from the last N days (1-30)." },
+  includeLongOpen: { type: "boolean", description: "With companies: also their roles dated 31-90 days ago and still listed, in longOpen (never in jobs)." },
   postedAfter: { type: "string", description: "ISO date; postings the employer dated after it." },
   salaryMin: { type: "number", description: "Annual USD-equivalent floor (filterCoverage gives the share of postings that state one)." },
   salaryMax: { type: "number", description: "Annual USD-equivalent ceiling." },
@@ -3323,6 +3325,19 @@ async function runSearchJobs(
       out.locationUnrecognised = true;
       out.locationHint = hint.hint;
       if (hint.didYouMean) out.locationDidYouMean = hint.didYouMean;
+    }
+  }
+  // OLDER ROLES STILL OPEN (job-board .112): only on includeLongOpen with
+  // companies, in their own block from the board's long-open action; jobs
+  // keeps the 30-day window.
+  if (input.includeLongOpen === true) {
+    const toks = [...new Set([...scope, ...jobs.map((j) => String(j.token ?? ""))].filter(Boolean))].slice(0, 5);
+    if (!toks.length) out.longOpen = { rows: [], note: "includeLongOpen reads named employers' older roles: send companies." };
+    else {
+      const lo = await board({ action: "long-open", tokens: toks, limit: 50 }, ctx).catch(() => null);
+      out.longOpen = lo
+        ? { window: "dated 31-90 days ago by the employer", basis: lo.basis, checkedAt: lo.checkedAt, note: "Open each applyUrl on the employer's site; get_job reads only the 30-day board.", rows: Array.isArray(lo.rows) ? (lo.rows as Array<Record<string, unknown>>).filter((x) => !isNoRedistributionSource(x.source)).map(({ description: _d, ...x }) => x) : [] }
+        : { rows: [], unavailable: true };
     }
   }
   const freshness = await freshnessWithin(fresh);

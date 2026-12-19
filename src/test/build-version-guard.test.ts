@@ -1640,7 +1640,13 @@ const PINNED = {
   // warehouse, customer service) names where the board is thin; two dead
   // boards follow their employer in place and SpotHero joins. sources.ts
   // CHANGED (catalogSize 44,191, above).
-  buildVersion: "2026-09-09.111",
+  // 2026-09-09.112 (longopen-1219, board/1219-long-open on board/1219-demand-adds):
+  // older roles still open -- a CLEAR-vendor role the employer dated 31-90
+  // days ago that its board still lists goes to its own table
+  // (job_board_long_open, long-open.ts), never job_board_postings, and the
+  // long-open action reads it for the employer page, /v1's include_long_open
+  // and the MCP's includeLongOpen. sources.ts unchanged.
+  buildVersion: "2026-09-09.112",
 };
 
 /**

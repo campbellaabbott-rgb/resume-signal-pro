@@ -126,6 +126,7 @@ import { foldApostrophes, foldTypedText, sameButApostrophes } from "./typed-text
 import { carriedCountsAt } from "./facet-carry.ts";
 import { dropHead, heldHead, holdHead } from "./meta-cache.ts";
 import { addFederal, ageBands, agedStatus, federalFeedTotal, foldAged, foldFederal, usajobsStatus, type AgedVisit } from "./aged-in-feed.ts";
+import { LONG_OPEN_VENDORS, type LongRow, longOpenOn, longOpenRow, readLongOpen, syncLongOpen } from "./long-open.ts";
 import { pickResolved, planResolve } from "./id-resolve.ts";
 
 // Rationale: docs/job-board-index-notes.md#t105-71
@@ -155,7 +156,7 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002-build-version
-const BUILD_VERSION = "2026-09-09.111"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.112"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003-stored-names-do-not-heal-themselves-the-refr
 
 // Rationale: docs/job-board-index-notes.md#n483-const-name_sync_version
@@ -3620,13 +3621,20 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         const scheduleWordsById = new Map<string, string>();
         // Rationale: docs/job-board-index-notes.md#n587-const-agedoutids-new-set-string
         const agedOutIds = new Set<string>();
+        // Older roles (n1925): their own table, never a row here.
+        const loOn = longOpenOn() && LONG_OPEN_VENDORS.has(s.source), longRows: LongRow[] = [], loNow = Date.now();
         for (const j of r.jobs) {
           const posted = sanePostedAt(j.postedAt); // reject garbage feed dates at the door
           // Salary resolves once — vendor text wins, else description mining —
           // and the structured parse feeds the salary-floor filter/benchmarks.
           const salaryText = (clean(j.salary?.slice(0, 200) ?? null) || null) ?? (lightDescs ? null : extractSalary(descs.get(j.id) ?? null));
           // Rationale: docs/job-board-index-notes.md#n588-if-isdatedbefore-posted-freshcutoffms-ag
-          if (isDatedBefore(posted, freshCutoffMs)) { agedOutIds.add(j.id); continue; }
+          if (isDatedBefore(posted, freshCutoffMs)) {
+            agedOutIds.add(j.id);
+            const lo = loOn ? longOpenRow(j, posted, freshCutoffMs, loNow, lightDescs ? null : (descs.get(j.id) ?? null), s.agency === true) : null;
+            if (lo) longRows.push(lo);
+            continue;
+          }
           // XR-1: an announcement past the close date its agency states is not stored.
           if (statedClosed(j, Date.now())) continue;
           // Rationale: docs/job-board-index-notes.md#t105-89
@@ -4307,6 +4315,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           );
           if (rdErr) console.warn(`[JOB-BOARD] ${s.token}: re-admitted tombstones not moved (a re-dated row may re-enter once more):`, String(rdErr.message ?? "").slice(0, 120));
         }
+        if (loOn) waitUntil(syncLongOpen(client, s.source, s.token, longRows, r.windowed !== true && r.jobs.length > 0, loNow)
+          .catch((e) => console.warn(`[JOB-BOARD] ${s.token}: older roles not synced:`, String((e as Error)?.message ?? e).slice(0, 120))));
         // Rationale: docs/job-board-index-notes.md#n120-truncatedfetch
         const truncatedFetch = r.windowed === true;
         // Rationale: docs/job-board-index-notes.md#n1477-const-feed_short_ratio
@@ -9234,6 +9244,12 @@ async function handleRequest(req: Request): Promise<Response> {
       if (toks.length > 5) unknownIds = null; else await held("job_board_exits", "posting_id", toks);
       // The answer names its test; check_jobs_open's basis follows it (n1464).
       return json({ open: openMap, rowTest: "served", unknown: unknownIds });
+    }
+
+    if (action === "long-open") {
+      const asked = Array.isArray(body.tokens) ? body.tokens.filter((x): x is string => typeof x === "string") : [];
+      const carried = (t: string) => JOB_SOURCES.some((x) => x.token === t && LONG_OPEN_VENDORS.has(x.source));
+      return json(await readLongOpen(client, asked, carried, Number(body.limit) || 50, Date.now()));
     }
 
     if (action === "resolve") {

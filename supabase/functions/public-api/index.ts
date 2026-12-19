@@ -644,7 +644,8 @@ const LIST_FILTERS = [
 // 2026-11-21.2 (lane fix/1121-connector-errors, the review of 2026-11-22): POST /v1/fit reads a country sent as a list of codes or names, and refuses any other shape that is not a string (it was scored with no country, unsaid); engine=ranked and POST /v1/fit keep refilling a page that withheld rows while it is short, says more and has a refill read left, so engine=ranked names page.pageShortBecause whenever such a page is short; a country typed with punctuation (N/A, n.a.) is a 400, never the code its letters spell (./board-page-fill.ts and ./country-names.ts, the connector's copies).
 // 2026-11-22.1 (lane fix/1122-connector-r2, the /v1 half): the ranked engine's and /v1/fit's board reads ask the board to run beside the database (BOARD_REGION, one retry without it when the gateway answers) and ask it to leave out the withheld source (the board ignores the key until it reads it; rows are still dropped after the read), and a fit candidate read never folds an employer's postings; a country name holding a comma takes one of the five places; a /v1/fit answer carries the CORS headers, its build and disclosures of how it read the country; the OpenAPI document takes a country by name, names its terms and declares fit's disclosures; a revoked key is told the three ways a key is retired.
 // 2026-12-14.1 (lane plg/1214-alerts-widget-easy): carries _shared/location-terms.ts's region rule, so /v1's location= reads "San Francisco Bay Area" or "Greater Seattle Area" as the board does (job-board .108).
-const FN_BUILD = "public-api.2026-12-19.1";
+// 2026-12-19.2 (lane longopen-1219): /v1/jobs?include_long_open=true&company_token= adds a separate longOpen block, the employers' roles dated 31-90 days ago that their own Greenhouse, Workable, Ashby, Teamtailor or Personio board still lists (job-board .112's long-open action); data keeps the 30-day window.
+const FN_BUILD = "public-api.2026-12-19.2";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -952,7 +953,7 @@ Deno.serve(headAsGet(async (req) => {
   };
 
   try {
-    if (path === "/v1/jobs") return await conditional(await listJobs(client, url, rateHeaders, d.key_tier));
+    if (path === "/v1/jobs") return await conditional(await withLongOpen(url, await listJobs(client, url, rateHeaders, d.key_tier)));
     // BEFORE the /v1/jobs/ prefix, or the form route is a posting lookup for
     // the id "<id>/application" and answers 404.
     const applicationSegment = applicationIdSegment(path);
@@ -1138,6 +1139,9 @@ const JOBS_PARAMS = [
   // /v1's default title/company websearch. Opt-in, because it is the heavier
   // path; the default stays cheap and flat-latency for high-volume callers.
   "engine",
+  // include_long_open=true (job-board .112): a separate longOpen block of the
+  // named employers' roles dated 31-90 days ago; data keeps the 30-day window.
+  "include_long_open",
   // include=description adds the posting body to every row on this route and
   // drops the page-size cap to MAX_LIMIT_WITH_DESCRIPTION for that request.
   // A comma list, so a later opt-in field costs no new parameter.
@@ -1490,6 +1494,43 @@ async function listJobsRanked(url: URL, headers: Record<string, string>, lists: 
     // every restriction but ours is the one place a reader would not look.
     disclosures: { ...disc, excludedSources: { sources: [...NO_REDISTRIBUTION_SOURCES], reason: NO_REDISTRIBUTION_REASON } },
   }, 200, headers);
+}
+
+/**
+ * OLDER ROLES STILL OPEN, ONLY WHEN ASKED (job-board .112, lane longopen-1219).
+ * include_long_open=true adds `longOpen` beside a 200 page: the named
+ * employers' roles dated 31-90 days ago by the employer, still listed by its
+ * own board when last read (job-board's long-open action, their own table).
+ * Never mixed into data, which keeps the 30-day window; without a
+ * company_token the block is empty and says why.
+ */
+async function withLongOpen(url: URL, res: Response): Promise<Response> {
+  if (res.status !== 200 || (url.searchParams.get("include_long_open") ?? "").toLowerCase() !== "true") return res;
+  const tokens = [...new Set((url.searchParams.get("company_token") ?? "").split(",").map((x) => x.trim()).filter(Boolean))].slice(0, 5);
+  const page = await res.json() as Record<string, unknown>;
+  let longOpen: Record<string, unknown> = {
+    window: "dated 31-90 days ago by the employer", rows: [],
+    note: "include_long_open reads named employers' older roles: send company_token (1 to 5).",
+  };
+  if (tokens.length) {
+    try {
+      const out = await board({ action: "long-open", tokens, limit: 200 });
+      const desc = (url.searchParams.get("include") ?? "").toLowerCase().split(",").map((x) => x.trim()).includes("description");
+      longOpen = {
+        window: "dated 31-90 days ago by the employer", basis: out.basis, checkedAt: out.checkedAt ?? {},
+        rows: withoutNoRedistribution((Array.isArray(out.rows) ? out.rows : []) as Array<Record<string, unknown>>).map((r) => ({
+          id: r.id, source: r.source, company_token: r.token, company: r.company, title: r.title, location: r.location,
+          country: r.country, work_mode: r.workMode, employment_type: r.employmentType, department: r.department,
+          posted_at: r.postedAt, age_days: r.ageDays, apply_url: r.applyUrl, salary: r.salary, agency: r.agency,
+          ...(desc ? { description: r.description } : {}), last_verified_at: r.checkedAt, older_role: true,
+        })),
+      };
+    } catch (e) {
+      longOpen = { window: "dated 31-90 days ago by the employer", rows: [], unavailable: true, note: String((e as Error)?.message ?? e).slice(0, 120) };
+    }
+  }
+  const headers = new Headers([...res.headers].filter(([k]) => k.toLowerCase() !== "content-length"));
+  return new Response(JSON.stringify({ ...page, longOpen }), { status: 200, headers });
 }
 
 async function listJobs(client: SupabaseClient, url: URL, headers: Record<string, string>, tier: string | null = null) {

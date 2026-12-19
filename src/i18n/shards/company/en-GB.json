@@ -190,6 +190,15 @@
     "boardTotal_one": "Their board listed {{total}} role in all when we read it {{ago}}.",
     "boardTotal_other": "Their board listed {{total}} roles in all when we read it {{ago}}.",
     "pooledBoards": "Counted across {{n}} of this employer's hiring-system boards",
-    "employerChipOneBoard": "Hiring record for one of this employer's {{n}} boards: {{board}}"
+    "employerChipOneBoard": "Hiring record for one of this employer's {{n}} boards: {{board}}",
+    "olderRoles": {
+      "heading": "Older roles still open (posted {{from}}-{{to}} days ago)",
+      "lead": "Posted by the employer {{from}} to {{to}} days ago and still listed on its own hiring system when we last read it, {{ago}}. They are kept out of the job search, which shows only roles dated in the last {{window}} days.",
+      "age_one": "posted {{n}} day ago",
+      "age_other": "posted {{n}} days ago",
+      "showAll_one": "Show the {{n}} older role",
+      "showAll_other": "Show all {{n}} older roles",
+      "linkTitle": "Opens the employer's own posting"
+    }
   }
 }

@@ -503,33 +503,7 @@ export function filterViolations(
       const ok = a.payBasis === "hourly" ? per === "hour" : (SALARIED_PERIODS as readonly string[]).includes(per);
       if (!ok) push("payBasis", a.payBasis, r.salaryPeriod);
     }
-    // THE SENSOR READS THE COLUMN THE PREDICATE READS, or it reports every row
-    // the filter correctly admitted as a violation. This checked the annualised
-    // figure while the query bound it too; on 2026-09-27 the query moved to the
-    // employer's verbatim pay field, and a sensor left behind would have flagged
-    // roughly 33,000 legitimately-admitted postings board-wide — an integrity
-    // channel that floods is an integrity channel somebody switches off.
-    // rowToJob maps the column straight through, so a served row that carries no
-    // pay text under this filter is the defect, exactly as an undated row under
-    // maxAgeDays is.
-    //
-    // DELIBERATELY STRICTER THAN THE QUERY ON ONE CASE, AND THAT ASYMMETRY IS
-    // NAMED RATHER THAN GLOSSED. Every query arm is a bare NOT-NULL test — the
-    // edge builder's and all three SQL bodies' — so a pay field holding only
-    // whitespace is ADMITTED by all four, while this test also rejects a blank.
-    // The asymmetry cannot stop such a row being served, and claiming the two
-    // tests are the same one would be exactly the kind of comment this change
-    // exists to retire. What it can do, and all it does, is turn one bad row into
-    // a reported incident on every page that serves it — a FALSE incident by the
-    // predicate's own definition, since the query admitted the row on purpose.
-    // The cost is bounded and the population is unobserved: 0 blank or
-    // whitespace-only pay strings in 12,000 rows walked live 2026-09-27T03:30Z
-    // and 0 in the earlier 18,000-row walk. It is kept strict because a vendor
-    // sending whitespace is a real ingest defect worth one console line — clean()
-    // strips NUL bytes and the writers' `|| null` turns "" into null, but neither
-    // trims, so "   " can reach the column. Closing it properly means trimming at
-    // the writers (an ingest change) or a btrim arm in four runtimes, one of
-    // which — PostgREST — cannot express btrim; not a comment's decision to make.
+    // Rationale: docs/job-board-index-notes.md#n1923-if-a-hasstatedpay-typeof-r-salary
     if (a.hasStatedPay && (typeof r.salary !== "string" || r.salary.trim() === "")) {
       push("hasStatedPay", "stated", r.salary);
     }
