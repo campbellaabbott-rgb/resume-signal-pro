@@ -51,6 +51,14 @@
     "trackerShowing": "Je nieuwste {{shown}} van {{total}}",
     "trackerLoadMore": "Oudere sollicitaties laden",
     "trackerLoadMoreFailed": "We konden je oudere sollicitaties niet laden. Probeer het opnieuw.",
-    "digestSaveFailed": "Die wijziging aan je e-mailalert kon niet worden opgeslagen, dus hij staat weer zoals hij was. Probeer het opnieuw."
+    "digestSaveFailed": "Die wijziging aan je e-mailalert kon niet worden opgeslagen, dus hij staat weer zoals hij was. Probeer het opnieuw.",
+    "welcomeJobs": "Welkom! Laten we vacatures vinden die je kunt krijgen",
+    "welcomeJobsSub": "Drie stappen, allemaal gratis:",
+    "welcomeJobsStep1": "Voeg je cv toe: plak het hieronder bij Cv voor matching, of doe een gratis scan",
+    "welcomeJobsStep2": "Zoek op het vacaturebord, waar vacatures gerangschikt zijn op hoe goed je cv past, en bewaar een zoekopdracht om nieuwe matches per e-mail te krijgen",
+    "welcomeJobsStep3": "Volg al je sollicitaties op één plek",
+    "welcomeJobsCtaFit": "Vacatures gerangschikt op mijn cv →",
+    "welcomeJobsCta": "Bekijk actuele vacatures →",
+    "welcomeJobsScan": "Mijn cv gratis scannen"
   }
 }

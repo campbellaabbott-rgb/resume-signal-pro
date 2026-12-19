@@ -996,25 +996,42 @@ export default function Account() {
             like a starting line, not a broken page */}
         {scans.length === 0 && !fetching && !trackerFailed && (
           <div className="rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/10 to-transparent p-6 mb-6">
-            <h2 className="text-lg font-bold text-foreground mb-1">{t("accountPage.welcome", "Welcome! Let's get your first score 🎯")}</h2>
-            <p className="text-xs text-muted-foreground mb-4">{t("accountPage.welcomeSteps", "Three steps and your dashboard comes alive:")}</p>
-            <div className="space-y-2 mb-4">
+            {/* JOB-FIRST (owner 2026-12-19, "create a optimal experience"): a new
+                account's first card led with a score and a target; the product
+                is finding a job, so the steps are the job loop, each with its
+                live state, and the scan is the second way in. */}
+            <h2 className="text-lg font-bold text-foreground mb-1">{t("accountView.welcomeJobs", "Welcome! Let's find jobs you can get")}</h2>
+            <p className="text-xs text-muted-foreground mb-4">{t("accountView.welcomeJobsSub", "Three steps, all free:")}</p>
+            <div className="space-y-2 mb-4" data-testid="welcome-job-steps">
               {[
-                { n: 1, text: t("accountPage.welcomeStep1", "Run a free scan — it saves here automatically"), done: false },
-                { n: 2, text: t("accountPage.welcomeStep2", "Set your target score (we've suggested 80)"), done: targetScore != null },
-                { n: 3, text: t("accountPage.welcomeStep3", "Work the fix checklist, then rescan to watch your score climb"), done: false },
+                { n: 1, text: t("accountView.welcomeJobsStep1", "Add your résumé: paste it under Matching résumé below, or run a free scan"), done: !!matchingResume, href: "#matching-resume" },
+                { n: 2, text: t("accountView.welcomeJobsStep2", "Search the board, where jobs are ranked by how well your résumé fits, and save a search to get new matches by email"), done: false, href: null },
+                { n: 3, text: t("accountView.welcomeJobsStep3", "Track every application in one place"), done: applications.length > 0, href: "#pipeline" },
               ].map(step => (
                 <div key={step.n} className="flex items-center gap-2.5 text-sm">
                   <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${step.done ? "bg-success text-success-foreground" : "bg-primary/15 text-primary"}`}>
                     {step.done ? "✓" : step.n}
                   </span>
-                  <span className={step.done ? "text-muted-foreground line-through" : "text-foreground"}>{step.text}</span>
+                  {step.done ? (
+                    <span className="text-muted-foreground line-through">{step.text}</span>
+                  ) : step.href ? (
+                    <a href={step.href} className="text-foreground hover:text-primary">{step.text}</a>
+                  ) : (
+                    <span className="text-foreground">{step.text}</span>
+                  )}
                 </div>
               ))}
             </div>
-            <Link to="/resume-checker#upload" className="inline-block px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
-              {t("accountPage.welcomeCta", "Scan my resume free →")}
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link to="/jobs" className="inline-block px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
+                {matchingResume
+                  ? t("accountView.welcomeJobsCtaFit", "See jobs ranked for my résumé →")
+                  : t("accountView.welcomeJobsCta", "Browse live jobs →")}
+              </Link>
+              <Link to="/resume-checker#upload" className="text-sm font-medium text-primary hover:underline">
+                {t("accountView.welcomeJobsScan", "Scan my résumé free")}
+              </Link>
+            </div>
           </div>
         )}
 
@@ -1263,7 +1280,7 @@ export default function Account() {
         {/* Matching résumé: the explicit choice every matcher references —
             board fit ranking, threshold digests, and apply-agent grounding.
             Default (nothing pinned) stays what it always was: the latest scan. */}
-        <div className="rounded-2xl border border-border bg-card p-5 mb-6">
+        <div id="matching-resume" className="rounded-2xl border border-border bg-card p-5 mb-6 scroll-mt-28">
           <div className="flex flex-wrap items-center gap-2">
             <ScanSearch className="w-4 h-4 text-primary" />
             <h2 className="font-semibold text-foreground text-sm">{t("accountPage.matchingResume", "Matching résumé")}</h2>
@@ -2106,22 +2123,18 @@ export default function Account() {
         {/* Credits + purchases (L3-22, L6-12) */}
         <CreditsAndPurchases fetching={fetching} account={account} email={user?.email ?? ""} failed={accountFailed} onRetry={() => void reloadAccount()} />
 
-        {/* Cross-link: the employer-side product */}
-        <div className="rounded-2xl border border-border bg-gradient-to-r from-primary/5 to-transparent p-5 mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-          <div className="flex-1">
-            <p className="text-sm font-semibold text-foreground mb-0.5">{t("accountPage.shortlistTitle", "Hiring? Screen candidates with Shortlist")} <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-semibold uppercase align-middle ml-1">{t("accountPage.shortlistBeta", "Beta")}</span></p>
-            <p className="text-xs text-muted-foreground">{t("accountPage.shortlistBody", "Paste a job description and the resumes you are allowed to have scored: get a ranked, explainable shortlist with an audit trail. Free during beta.")}</p>
-          </div>
-          <Link to="/shortlist" className="shrink-0 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors">
-            {t("accountPage.shortlistOpen", "Open Shortlist →")}
-          </Link>
-        </div>
-
         {/* Sign-in and security, then the data card: export and delete (S12-060, S12-137, D9) */}
         <SecurityCard proven={account ? account.mailboxProven : undefined} proof={account?.mailboxProof ?? null} />
         {/* Connected AIs and the mail this account gets (plan CP-H, D12) */}
         <AccountSettingsCards />
         <DataPrivacyCard onExport={exportData} onDelete={deleteAccount} />
+        {/* The employer-side product, as one line at the foot: it sat as a
+            full promo card between a seeker's credits and their security
+            settings (account walk 2026-12-19). */}
+        <p className="text-xs text-muted-foreground text-center mt-2 mb-6" data-testid="shortlist-crosslink">
+          {t("accountPage.shortlistTitle", "Hiring? Screen candidates with Shortlist")}{" "}
+          <Link to="/shortlist" className="text-primary hover:underline">{t("accountPage.shortlistOpen", "Open Shortlist →")}</Link>
+        </p>
       </main>
       <Footer />
     </div>

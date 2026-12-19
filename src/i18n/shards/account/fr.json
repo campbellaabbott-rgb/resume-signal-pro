@@ -51,6 +51,14 @@
     "trackerShowing": "Vos {{shown}} plus récentes sur {{total}}",
     "trackerLoadMore": "Charger les candidatures plus anciennes",
     "trackerLoadMoreFailed": "Impossible de charger vos candidatures plus anciennes. Réessayez.",
-    "digestSaveFailed": "Impossible d'enregistrer cette modification de votre alerte e-mail : elle est revenue à son état précédent. Réessayez."
+    "digestSaveFailed": "Impossible d'enregistrer cette modification de votre alerte e-mail : elle est revenue à son état précédent. Réessayez.",
+    "welcomeJobs": "Bienvenue ! Trouvons des postes que vous pouvez obtenir",
+    "welcomeJobsSub": "Trois étapes, toutes gratuites :",
+    "welcomeJobsStep1": "Ajoutez votre CV : collez-le ci-dessous dans CV de correspondance, ou lancez une analyse gratuite",
+    "welcomeJobsStep2": "Cherchez sur le tableau, où les offres sont classées selon l’adéquation de votre CV, et enregistrez une recherche pour recevoir les nouvelles offres par e-mail",
+    "welcomeJobsStep3": "Suivez toutes vos candidatures au même endroit",
+    "welcomeJobsCtaFit": "Voir les offres classées pour mon CV →",
+    "welcomeJobsCta": "Voir les offres en ligne →",
+    "welcomeJobsScan": "Analyser mon CV gratuitement"
   }
 }
