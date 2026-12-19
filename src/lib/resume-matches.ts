@@ -19,6 +19,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { invokeJobBoard } from "@/lib/invoke-job-board";
+import { withTimeout } from "@/lib/account-reads";
 import { rolesForIndustry } from "@/data/roles";
 import { SCAN_INDUSTRY_TO_CATEGORY } from "@/lib/job-board-categories";
 import { cardPlaceFrom, seniorityOff, SENIORITY_DEMOTION, type CardPlace, type PlaceFilter } from "@/components/LiveMatches";
@@ -79,7 +80,7 @@ async function fitRefusal(error: unknown): Promise<{ status: number | null; body
 async function readRole(resumeText: string): Promise<RoleRead> {
   if (resumeText.trim().length < FIT_MIN_CHARS) return { role: "", place: null, years: null };
   try {
-    const { data } = await supabase.functions.invoke("job-fit", { body: { action: "fit-terms", resumeText } });
+    const { data } = await withTimeout(supabase.functions.invoke("job-fit", { body: { action: "fit-terms", resumeText } }));
     const terms = ((data as { terms?: unknown[] } | null)?.terms ?? [])
       .filter((x): x is string => typeof x === "string" && x.length > 0);
     const years = (data as { years?: unknown } | null)?.years;
@@ -123,14 +124,14 @@ export async function findResumeMatches(
 
   const placeOf = (f: PlaceFilter | undefined): PlaceFilter => (f ? { ...f } : {});
   let search: JobSearchParams = q ? { q, ...placeOf(place?.filter) } : { category, ...placeOf(place?.filter) };
-  const { data: first, error: firstErr } = await invokeJobBoard({ body: { action: "list", limit: 30, ...search } });
+  const { data: first, error: firstErr } = await withTimeout(invokeJobBoard({ body: { action: "list", limit: 30, ...search } }));
   if (firstErr && !first) throw firstErr;
   let res: unknown = first;
   const titleTotal = (res as { total?: number | null } | null)?.total;
   const firstCount = typeof titleTotal === "number" ? titleTotal : rowsOf(res).length;
   if (q && place?.wider && firstCount < THIN_POOL) {
     const wider = place.wider;
-    const { data: wres } = await invokeJobBoard({ body: { action: "list", q, limit: 30, ...wider.filter } });
+    const { data: wres } = await withTimeout(invokeJobBoard({ body: { action: "list", q, limit: 30, ...wider.filter } })).catch(() => ({ data: null }));
     const wTotal = (wres as { total?: number | null } | null)?.total;
     const wRows = rowsOf(wres).length;
     if (wRows > 0 && (typeof wTotal === "number" ? wTotal : wRows) > firstCount) {
@@ -152,7 +153,7 @@ export async function findResumeMatches(
     // "See all" became the field's, and a field list that failed or came back
     // empty threw away the few title rows the card already held.
     let cres: unknown = null;
-    try { ({ data: cres } = await invokeJobBoard({ body: { action: "list", category, limit: 30, ...placeOf(place?.filter) } })); } catch { cres = null; }
+    try { ({ data: cres } = await withTimeout(invokeJobBoard({ body: { action: "list", category, limit: 30, ...placeOf(place?.filter) } }))); } catch { cres = null; }
     const cRows = rowsOf(cres);
     if (cRows.length > jobs.length) {
       jobs = cRows;
@@ -175,7 +176,10 @@ export async function findResumeMatches(
   let fitLimit: FitLimit | null = null;
   for (let i = 0; i < jobs.length; i += FIT_BATCH) {
     const ids = jobs.slice(i, i + FIT_BATCH).map((j) => String(j.id));
-    const { data, error } = await supabase.functions.invoke("job-fit", { body: { action: "fit-batch", resumeText, ids } });
+    // A batch that does not answer in 15 seconds is counted unscored, like a failed one.
+    let data: unknown = null;
+    let error: unknown = null;
+    try { ({ data, error } = await withTimeout(supabase.functions.invoke("job-fit", { body: { action: "fit-batch", resumeText, ids } }))); } catch (e) { error = e; }
     const payload = data as { fits?: Record<string, number | null> } | null;
     if (error || !payload?.fits) {
       const refusal = await fitRefusal(error);
@@ -214,7 +218,7 @@ export async function findResumeMatches(
   let matches = ranked;
   if (ranked.length > 0) {
     try {
-      const { data: vr } = await invokeJobBoard({ body: { action: "verify", ids: ranked.map((r) => r.id) } });
+      const { data: vr } = await withTimeout(invokeJobBoard({ body: { action: "verify", ids: ranked.map((r) => r.id) } }));
       const live = (vr as { live?: Record<string, boolean | null> } | null)?.live;
       if (live) matches = ranked.filter((r) => live[r.id] !== false);
     } catch { /* unverifiable rows are kept: never a false close */ }

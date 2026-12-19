@@ -199,6 +199,7 @@ export function SavedSearchesCard() {
         <h2 className="font-semibold text-foreground text-sm">{t("accountPage.ssTitle", "Saved job searches")}</h2>
         <span className="ml-auto text-xs text-muted-foreground">{t("accountPage.ssSavedCount", "{{count}} saved", { count: searches.length })}</span>
       </div>
+      <p className="text-xs text-muted-foreground -mt-2 mb-3">{t("accountView.ssPurpose", "Searches you saved: what is new since your last visit, and which of them email you.")}</p>
       {totalNew > 0 && (
         <button
           onClick={() => {

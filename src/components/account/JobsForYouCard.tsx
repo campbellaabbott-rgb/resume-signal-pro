@@ -26,7 +26,12 @@ import { saveJobToTracker, saveSearchWithAlert, enrichTrackedJob } from "@/lib/a
 import { searchToQuery } from "@/lib/job-search-params";
 import { homePostingPath } from "@/lib/home/posting-href";
 import { resumeFingerprint } from "@/lib/gap-report";
-import { count as fmtCount } from "@/lib/format";
+import { count as fmtCount, dateTime as fmtDateTime } from "@/lib/format";
+import { boardBudgetRefusal, markBoardBudgetRefused, readBoardBudgetRefusal, useBoardBudgetRefusal } from "@/lib/board-budget";
+import { withTimeout } from "@/lib/account-reads";
+import { employerToken } from "@/lib/tracker-intel";
+import { CloseWindowLine, CurvesFailedLine, useFillCurves } from "@/components/account/ClosingSoon";
+import { FollowButton } from "@/components/account/CompaniesYouFollow";
 
 const CACHE_MS = 30 * 60 * 1000;
 const cacheKey = (text: string) => `rb:jobs-for-you:${resumeFingerprint(text)}`;
@@ -63,9 +68,11 @@ export interface JobsForYouCardProps {
   trackedJobIds: ReadonlySet<string>;
   /** A posting just saved to the tracker, with what the save wrote. */
   onTracked?: (row: Record<string, unknown>) => void;
+  /** The job title read from the résumé (null when none could be read), for Companies you follow. */
+  onRole?: (role: string | null) => void;
 }
 
-export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, onTracked }: JobsForYouCardProps) {
+export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, onTracked, onRole }: JobsForYouCardProps) {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const text = (resumeText ?? "").trim();
@@ -83,9 +90,16 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
     if (cached) { setResult(cached); setFailed(false); return; }
     setResult(null);
     setFailed(false);
-    findResumeMatches(text, industry, { top: 6 }).then(
+    // A standing board refusal is said, not asked again (never retried on its own).
+    if (boardBudgetRefusal()) { setFailed(true); return; }
+    // Each read inside has its own 15-second clock; this one bounds the whole card.
+    withTimeout(findResumeMatches(text, industry, { top: 6 }), 60_000).then(
       (r) => { if (!cancelled) { setResult(r); writeCache(text, r); } },
-      () => { if (!cancelled) setFailed(true); },
+      async (e) => {
+        const refused = await readBoardBudgetRefusal(e).catch(() => null);
+        if (refused) markBoardBudgetRefused(refused);
+        if (!cancelled) setFailed(true);
+      },
     );
     return () => { cancelled = true; };
   }, [text, industry, attempt]);
@@ -98,12 +112,30 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
   searchKeyRef.current = searchKey;
   useEffect(() => { setAlert("idle"); }, [searchKey]);
 
-  const retry = () => setAttempt((a) => a + 1);
+  const refusal = useBoardBudgetRefusal();
+  const retry = () => { if (!boardBudgetRefusal()) setAttempt((a) => a + 1); };
 
+  // The title the résumé names, as the board search read it.
+  const readRole = result?.retrieval ? (result.retrieval.by === "resume" ? result.retrieval.role : result.retrieval.readRole ?? null) : null;
+  const onRoleRef = useRef(onRole);
+  onRoleRef.current = onRole;
+  useEffect(() => { if (result) onRoleRef.current?.(readRole || null); }, [result, readRole]);
+
+  // APPLY BEFORE IT CLOSES: each employer's usual window, one batched read.
+  const curves = useFillCurves((result?.matches ?? []).map((m) => employerToken(m.id)).filter((x): x is string => !!x));
+  const curveOf = curves.curveOf;
+
+  // NO DOUBLE SUBMIT: a second click before the screen re-renders reads the
+  // ref, not the state the first click has not yet changed.
+  const savingRef = useRef<Set<string>>(new Set());
+  const alertBusy = useRef(false);
   const save = async (m: ResumeMatch) => {
-    if (saving.has(m.id) || saved.has(m.id) || trackedJobIds.has(m.id)) return;
+    if (savingRef.current.has(m.id) || saving.has(m.id) || saved.has(m.id) || trackedJobIds.has(m.id)) return;
+    savingRef.current.add(m.id);
     setSaving((s) => new Set(s).add(m.id));
-    const r = await saveJobToTracker(userId, { id: m.id, company: m.company, title: m.title, applyUrl: m.applyUrl, location: m.location || null });
+    const r = await withTimeout(saveJobToTracker(userId, { id: m.id, company: m.company, title: m.title, applyUrl: m.applyUrl, location: m.location || null }))
+      .catch((): { ok: false } => ({ ok: false }));
+    savingRef.current.delete(m.id);
     setSaving((s) => { const n = new Set(s); n.delete(m.id); return n; });
     if (!r.ok) { toast.error(t("accountView.jfySaveFailed", "Couldn't save that job. Try again.")); return; }
     setSaved((s) => new Set(s).add(m.id));
@@ -119,11 +151,14 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
   };
 
   const emailMe = async () => {
-    if (!result?.search || alert === "busy" || alert === "on") return;
+    if (!result?.search || alertBusy.current || alert === "busy" || alert === "on") return;
+    alertBusy.current = true;
     setAlert("busy");
     const asked = searchKeyRef.current;
     const cat = result.search.category;
-    const out = await saveSearchWithAlert(userId, result.search, lng, cat ? t(`jobsPage.categories.${cat}`, cat) : undefined);
+    const out = await withTimeout(saveSearchWithAlert(userId, result.search, lng, cat ? t(`jobsPage.categories.${cat}`, cat) : undefined))
+      .catch(() => "failed" as const);
+    alertBusy.current = false;
     // Answered for a search no longer on screen: the toast says it, the button does not.
     const stale = searchKeyRef.current !== asked;
     if (out === "failed") {
@@ -190,7 +225,13 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
       </div>
       {sub && <p className="text-xs text-muted-foreground mb-3">{sub}</p>}
 
-      {failed ? (
+      {failed && refusal ? (
+        <p className="py-2 text-sm text-muted-foreground" role="status" data-board-refused>
+          {refusal.resetAt
+            ? t("accountView.boardRefused", "The job board's allowance for your connection is used up. It resets at {{when}}.", { when: fmtDateTime(refusal.resetAt, { lng }) })
+            : t("accountView.boardRefusedNoTime", "The job board's allowance for your connection is used up for now. Try again later.")}
+        </p>
+      ) : failed ? (
         <div className="py-2" role="status">
           <p className="text-sm text-muted-foreground mb-2">{t("accountView.jfyError", "The job board didn't answer just now.")}</p>
           <button type="button" onClick={retry} className="text-xs font-semibold text-primary hover:underline">{t("accountView.jfyRetry", "Try again")}</button>
@@ -234,6 +275,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                         </span>
                       )}
                     </div>
+                    {(() => { const tok = employerToken(m.id); return tok ? <CloseWindowLine company={m.company} age={days} curve={curveOf(tok)} /> : null; })()}
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       <button
                         type="button"
@@ -247,6 +289,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : isTracked ? <BookmarkCheck className="w-3.5 h-3.5" /> : <BookmarkPlus className="w-3.5 h-3.5" />}
                         {isTracked ? t("accountView.jfyTracked", "In tracker") : t("accountView.jfySave", "Save to tracker")}
                       </button>
+                      <FollowButton userId={userId} token={employerToken(m.id)} company={m.company} />
                       {page ? (
                         <Link to={page} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted">
                           {t("accountView.jfyOpen", "Open")}
@@ -262,6 +305,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
               })}
             </ul>
           )}
+          {result.matches.length > 0 && curves.failed && <CurvesFailedLine onRetry={curves.retry} />}
           {result.fitFailed > 0 && result.fitLimit && (
             <p className="text-xs text-warning mb-3" data-fit-limited="">
               {t("accountView.jfyFitLimited", "The fit-scoring allowance is used up for now, so some jobs aren't ranked yet. The board shows them all.")}
