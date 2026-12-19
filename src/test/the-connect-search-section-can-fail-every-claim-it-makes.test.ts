@@ -100,7 +100,7 @@ const EU_ID = "greenhouse:eu~imc:4960533101";
 const EU_LINK = "https://job-boards.eu.greenhouse.io/imc/jobs/4960533101";
 const LINK1 = `https://resumebooster.work/jobs?job=${encodeURIComponent(GH_IDS[0])}`;
 const CALLS: Record<string, { tool: string; args: Record<string, unknown>; ua?: string }> = {
-  S1: { tool: "search_jobs", args: { query: "registered nurse jobs Austin TX" } },
+  S1: { tool: "search_jobs", args: { query: "registered nurse jobs Columbus OH" } },
   S2: { tool: "search_jobs", args: { query: "Customer Service TX" } },
   S3: { tool: "search_jobs", args: { query: "software engineer", location: "London, UK" } },
   S4: { tool: "search_jobs", args: { query: "part-time jobs near Manchester UK" } },
@@ -156,7 +156,7 @@ const without = (o: Record<string, unknown>, ...keys: string[]) => Object.fromEn
 
 describe("the connect search section", () => {
   it("the shipped handler's answers are the ones the claims are about", () => {
-    expect(GOOD.S1.locationInterpreted).toMatchObject({ query: "registered nurse", location: "Austin, TX" });
+    expect(GOOD.S1.locationInterpreted).toMatchObject({ query: "registered nurse", location: "Columbus, OH" });
     expect(GOOD.S2.locationInterpreted).toBeUndefined();
     expect(GOOD.S8).toMatchObject({ notSearched: true, jobs: [] });
     expect(GOOD.L.readAs).toMatchObject({ [EU_LINK]: EU_ID, [LINK1]: GH_IDS[0] });

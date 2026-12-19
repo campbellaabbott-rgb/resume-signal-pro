@@ -1,22 +1,4 @@
-// A LINK OR A PIECE OF AN ID, READ AS THE BOARD ID IT NAMES (job-board .109,
-// lane mcp/1219-every-call; the owner's 30-day connector stats: get_job 184 of
-// 189 calls refused as invalid arguments).
-//
-// A search card hands an AI two things it may paste back: the id
-// (paylocity:<token>:<key>) and the employer's applyUrl
-// (https://recruiting.paylocity.com/recruiting/jobs/Details/4691542). Measured
-// live 2026-12-19, get_job refused the applyUrl, the bare key and the id
-// without its vendor as "not a job id from this board", although the board held
-// the posting. agent-mcp reads the Greenhouse, Lever, Ashby and Workable links
-// itself; everything else is planned here and looked up by the `resolve`
-// action, read-only.
-//
-// THE PLAN, NEVER A SCAN. Every candidate is a whole primary key
-// (<source>:<token>:<key>) built from the catalogue in memory, or an apply_url
-// read under at most twenty company_token values (job_board_postings_company_token_idx).
-// No LIKE, no unindexed column: an id the plan cannot name is not looked up.
-//
-// Pure: no I/O. The action in index.ts runs the plan.
+// Rationale: docs/job-board-index-notes.md#n1853-import-type-jobsource-from-sources-ts
 
 import type { JobSource } from "./sources.ts";
 
@@ -115,14 +97,7 @@ export function comparableUrl(raw: string): string {
   }
 }
 
-/**
- * The keys a link may carry, the most likely first: from the last path segment
- * back, each segment's leading number ("8788406-manager", Teamtailor), its
- * part after the last "_" ("Manager_R1135308-1", Workday), the segment whole
- * (a Breezy key keeps its slug), then each query
- * value (opportunityId, gh_jid). A key holds a digit: "jobs", "en-US" and
- * "careers" are never tried.
- */
+// Rationale: docs/job-board-index-notes.md#n1854-export-function-keysofurl-u-url-string
 export function keysOfUrl(u: URL): string[] {
   const out: string[] = [];
   const seg = u.pathname.split("/").filter(Boolean).map(decode);
@@ -193,15 +168,7 @@ function idsFor(boards: readonly JobSource[], keys: readonly string[], cap: numb
   return out;
 }
 
-/**
- * THE PLAN FOR ONE REF. A link: the boards it names (its host's catalogue
- * entry, a token it spells, a tenant~dc~site whose parts it spells) under its
- * keys; its apply_url under the boards it names; and, only when it names no
- * board (a Paylocity or iCIMS link names none), every board of the hiring
- * system its host belongs to under its first key (wideIds). "<token>:<key>" and "<vendor>:<key>": every board holding that token,
- * or every board of that vendor. A bare key, or text: nothing (no vendor and
- * no employer to try it under).
- */
+// Rationale: docs/job-board-index-notes.md#n1855-export-function-planresolve-ref-string-c
 export function planResolve(ref: string, catalog: readonly JobSource[]): ResolvePlan {
   const empty: ResolvePlan = { ids: [], wideIds: [], tokens: [], urls: [] };
   let s = String(ref ?? "").trim();
@@ -236,11 +203,7 @@ export function planResolve(ref: string, catalog: readonly JobSource[]): Resolve
   return empty;
 }
 
-/**
- * The one id the rows found name: the row whose apply_url is the link sent,
- * else the only row, else none (ambiguous: an iCIMS requisition number is
- * per employer, so "4956" can be two postings).
- */
+// Rationale: docs/job-board-index-notes.md#n1856-export-function-pickresolved-ref-string
 export function pickResolved(ref: string, plan: ResolvePlan, rows: ReadonlyArray<{ id: string; apply_url?: string | null }>): { id: string | null; candidates?: string[] } {
   const ids = uniq(rows.map((r) => r.id));
   if (!ids.length) return { id: null };

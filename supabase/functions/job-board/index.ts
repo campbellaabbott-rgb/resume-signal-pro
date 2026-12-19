@@ -9237,9 +9237,7 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "resolve") {
-      // A link or a piece of an id, read as the board id it names (.109,
-      // id-resolve.ts). Read-only; every read is a whole primary key or an
-      // apply_url under at most twenty company_token values. Up to 10 refs.
+      // Rationale: docs/job-board-index-notes.md#n1857-const-refs-array-isarray-body-refs
       const refs = Array.isArray(body.refs) ? [...new Set(body.refs.filter((x): x is string => typeof x === "string" && x.trim() !== ""))].slice(0, 10) : [];
       const resolved: Record<string, { id: string | null; candidates?: string[] }> = {};
       const byIds = async (ids: string[]): Promise<Array<{ id: string; apply_url: string | null }>> => {

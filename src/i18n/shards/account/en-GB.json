@@ -54,7 +54,7 @@
     "digestSaveFailed": "Couldn't save that change to your email alert, so it is back as it was. Try again.",
     "welcomeJobs": "Welcome! Let's find jobs you can get",
     "welcomeJobsSub": "Three steps, all free:",
-    "welcomeJobsStep1": "Add your CV: paste it under Matching résumé below, or run a free scan",
+    "welcomeJobsStep1": "Add your CV: paste it under Matching CV below, or run a free scan",
     "welcomeJobsStep2": "Search the board, where jobs are ranked by how well your CV fits, and save a search to get new matches by email",
     "welcomeJobsStep3": "Track every application in one place",
     "welcomeJobsCtaFit": "See jobs ranked for my CV →",

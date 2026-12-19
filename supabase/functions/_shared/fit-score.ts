@@ -1,7 +1,4 @@
-// Deterministic posting↔resume fit, shared by application-fit (single) and
-// job-board fit-batch (many). The dictionary is the scanner's own detection
-// tables, so a term only counts when it's both in the posting and something
-// the engine actually recognizes. No AI — fast, free, reproducible.
+// Rationale: docs/job-board-index-notes.md#n1896-import-industry_keywords-from-industry-d
 
 import { INDUSTRY_KEYWORDS } from "./industry-detection.ts";
 
@@ -21,12 +18,7 @@ const DICTIONARY: string[] = (() => {
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// One compiled RegExp per dictionary term, built on first use. The old code
-// compiled a fresh RegExp on EVERY containsTerm call — and a fit-batch call
-// makes hundreds of thousands of them (dictionary x 60 postings, plus
-// dictionary x 60 identical resume scans). The cache is bounded by the
-// dictionary and is a per-isolate compile cache, not cross-request state —
-// its only job is to stop the same pattern being compiled twice in one call.
+// Rationale: docs/job-board-index-notes.md#n1897-const-term_re-new-map-string-regexp
 const TERM_RE = new Map<string, RegExp>();
 const containsTerm = (haystack: string, term: string) => {
   let re = TERM_RE.get(term);
@@ -48,46 +40,11 @@ export interface FitResult {
   /** Share of the RÉSUMÉ's terms this job is about. Low for a broad CV against
    *  a narrow role — that is correct, and it is what stops padding paying. */
   precision: number;
-  /** What the reach demotion multiplied the keyword score by. 1 means the
-   *  posting states no minimum, the résumé states no history, or the reader is
-   *  within reach of it — the three cases where seniority says nothing. */
+  // Rationale: docs/job-board-index-notes.md#n1898-reach-number
   reach: number;
 }
 
-/**
- * THE SCORE HAD NO RÉSUMÉ TERM IN ITS DENOMINATOR, SO PADDING WAS FREE.
- *
- * It was `matched / postingTerms` — pure recall. That asks only "what share of
- * this job's terms appear somewhere in the résumé", and nothing about how much
- * of the résumé is actually about this job. A document containing every term
- * the scorer knows therefore matched ~100% of every posting.
- *
- * MEASURED, 25 live "software engineer" postings and 15 live "registered nurse"
- * postings, four résumés of the same nine-year career:
- *
- *                        OLD (recall)      NEW (F1)
- *   prose SWE                  11.4          13.5
- *   same career, skills list   37.4          32.8
- *   the dictionary itself     100.0           1.4     <- the exploit
- *   nurse résumé (control)      1.8           2.0
- *
- * On nursing postings the nurse résumé stays top (24.2) and the software
- * résumé stays low (5.3), so cross-field separation is preserved — it was the
- * thing most at risk from adding a precision term, and it did not move.
- *
- * WHY F1 AND NOT A PRETTIER CURVE. A sqrt rescale makes real matches look
- * better (prose 13.5 -> 36) and was tempting, but it also revives the exploit
- * to 11.9 and leaks cross-field (a software résumé scores 20.9 on nursing
- * jobs). That is cosmetics dressed as measurement. The raw harmonic mean is
- * the number we can defend; if the RANGE reads low, the fix is a labelled band
- * in the UI, not a curve that flatters the input.
- *
- * WHAT THIS DOES NOT FIX. Prose still scores below the same career written as
- * a skills list — 2.4x, down from 3.3x but not gone. That gap is inherent to
- * substring matching: "led the migration to Kubernetes" and "Kubernetes" are
- * the same fact and only one of them is a term. Closing it needs semantic
- * matching, not arithmetic.
- */
+// Rationale: docs/job-board-index-notes.md#n1899-export-interface-resumescan
 /** A résumé scanned once, reusable across a whole batch of postings. */
 export interface ResumeScan {
   lower: string;
@@ -96,38 +53,7 @@ export interface ResumeScan {
   years: number | null;
 }
 
-/**
- * THE SCORE READ EVERY WORD OF THE POSTING EXCEPT THE ONE THAT DECIDES.
- *
- * A posting that says "minimum of 8 years" is not a match for a reader with
- * two, however many of its words they share — and the words are exactly what
- * they DO share, because a new graduate's résumé and a staff engineer's are
- * written about the same technologies. Measured on the offline corpus
- * (src/test/fixtures/cv-matching-corpus.ts) before this existed: a new
- * graduate's CV scored the Staff Software Engineer posting 37 and the
- * Software Engineer II posting 35, so the one job that would not interview her
- * came first. Across the corpus, in-reach postings outranked out-of-reach ones
- * in their own occupation 76% of the time — a coin-flip dressed as a ranking.
- *
- * The two inputs are already honest and already stored. `min_years` on the
- * posting is a real number pulled from the posting's own text by
- * job-board/experience.ts — never inferred, null when the posting does not say.
- * The reader's side is read here, from employment date ranges and from any
- * explicit "N years of experience" claim, and is null when the document gives
- * nothing to read. Null on EITHER side means no adjustment: a fit we cannot
- * ground is left exactly where the keyword score put it.
- *
- * WHY A DEMOTION AND NOT A FILTER. A stretch is a real application, people make
- * them every day, and the board's own copy calls the bottom tier "stretch". The
- * posting keeps its score, its explanation and its place in the list; it stops
- * outranking the jobs the reader can actually get.
- *
- * WHY NOTHING HAPPENS IN THE OTHER DIRECTION. Over-qualification is not a
- * mismatch: a fourteen-year driver taking a local route and an eleven-year
- * teacher taking a classroom are both ordinary. The corpus was labelled for it
- * and the labels came out contested, so no penalty is applied — a rule nobody
- * can label is a preference, not an accuracy fix.
- */
+// Rationale: docs/job-board-index-notes.md#n1900-export-const-reach_margin_years
 /** Years short of a stated minimum that still counts as within reach. */
 export const REACH_MARGIN_YEARS = 3;
 
@@ -162,25 +88,7 @@ export function reachFactor(postingMinYears: number | null, resumeYears: number 
   return Math.max(0.4, 0.6 - 0.02 * short);
 }
 
-/**
- * Years of experience the résumé evidences. Two readings, and the LARGER wins,
- * because every way this number can be wrong should make the reader look more
- * senior, not less: an inflated estimate leaves a posting where the keyword
- * score put it, while a deflated one demotes a job the reader could have had.
- *
- *   1. The span of the EMPLOYMENT dates — first start to last end.
- *   2. Any explicit "N years of experience" the document claims.
- *
- * A DEGREE IS NOT EXPERIENCE (match bench, 2026-12-19). The span used to read
- * every date range in the document, so a degree's range counted: a four-year
- * analyst read 10 (B.S. 2016-2020 to Present), a new graduate read 4-5
- * (B.S. 2021-2025), and the seniority rerank could not tell a new grad from a
- * mid-level hire. Now, when the résumé has an Experience/Employment/Work
- * heading, only the ranges under it count; without one, a line that names a
- * degree or a school is skipped. Internship, extern, student and co-op lines
- * are not employment either way. "Inflated is the safe direction" was true of
- * one demotion; it stopped being true once seniority also reorders the list.
- */
+// Rationale: docs/job-board-index-notes.md#n1901-const-experience_heading-professional-wo
 const EXPERIENCE_HEADING = /^(?:professional |work |relevant |clinical |teaching |career |employment )?(?:experience|employment(?: history)?|work history|career history|professional background)\s*:?$/i;
 const OTHER_HEADING = /^(?:education(?: (?:&|and) training)?|academic(?: background)?|skills|technical skills|core competencies|summary|professional summary|profile|objective|certifications?|licen[cs]es?(?: (?:&|and) certifications?)?|projects?|volunteer(?:ing)?(?: experience)?|publications|awards|qualifications|training|coursework|interests|references|languages)\s*:?$/i;
 const DEGREE_LINE = /\b(?:bachelor|master'?s|b\.?\s?s\.?c?\.?|b\.?\s?a\.?|m\.?\s?s\.?c?\.?|m\.?\s?ed\.?|mba|ph\.?\s?d|bsn|msn|a\.?\s?s\.?|associate'?s degree|degree|diploma|gpa|graduated|university|college|polytechnic|high school diploma)\b/i;
@@ -226,21 +134,10 @@ export function resumeYears(resumeText: string): number | null {
   return best < 0 ? null : Math.min(45, best);
 }
 
-/**
- * THE RÉSUMÉ DOES NOT CHANGE BETWEEN POSTING 1 AND POSTING 60.
- *
- * fit-batch called computeFit(posting, resumeText) in a loop, and every call
- * re-lowercased the same 50KB résumé and re-walked the ENTIRE dictionary
- * against it to rebuild the identical resumeTerms list — the full-corpus scan,
- * the expensive half of the function, sixty times for one answer. Scan it once
- * here and hand the result to every computeFit in the batch.
- */
+// Rationale: docs/job-board-index-notes.md#n1902-export-function-scanresume-resumetext-st
 export function scanResume(resumeText: string): ResumeScan {
   const lower = resumeText.toLowerCase();
-  // The résumé's own breadth, scanned the SAME way as the posting so the two
-  // sides are commensurable. Deliberately uncapped: capping it at maxTerms
-  // would re-open the padding exploit, because a padded résumé would have its
-  // denominator truncated to the same 60 the posting gets.
+  // Rationale: docs/job-board-index-notes.md#n1903-const-terms-string
   const terms: string[] = [];
   for (const term of DICTIONARY) {
     if (terms.some((p) => p.includes(term))) continue;
@@ -251,11 +148,7 @@ export function scanResume(resumeText: string): ResumeScan {
   return { lower, terms, years: resumeYears(resumeText) };
 }
 
-/**
- * @param postingMinYears the posting's OWN stated minimum, from `min_years`.
- *   null (the default, and what every caller that does not read the column
- *   passes) means no experience adjustment at all.
- */
+// Rationale: docs/job-board-index-notes.md#n1904-export-function-computefit
 export function computeFit(
   jobPosting: string,
   resume: string | ResumeScan,
@@ -272,25 +165,17 @@ export function computeFit(
     if (containsTerm(postingLower, term)) postingTerms.push(term);
   }
 
-  // Against the résumé TEXT, not its term list: a posting term can be covered
-  // by a longer résumé term ("management" inside "project management") and
-  // still be a genuine match.
+  // Rationale: docs/job-board-index-notes.md#n1905-const-matched-postingterms-filter-t-cont
   const matched = postingTerms.filter((t) => containsTerm(scan.lower, t));
   const missing = postingTerms.filter((t) => !containsTerm(scan.lower, t));
 
   if (postingTerms.length === 0) {
-    // NOT ZERO. Zero says "you are a bad match"; this says "we could not read
-    // this posting". The reach factor is 1 here rather than 0 for the same
-    // reason — there is nothing to demote.
+    // Rationale: docs/job-board-index-notes.md#n1906-return-pct-null-matched-missing-totalrec
     return { pct: null, matched, missing, totalRecognized: 0, coverage: 0, precision: 0, reach: 1 };
   }
 
   const coverage = matched.length / postingTerms.length;
-  // A SHARE, SO AT MOST ONE (L8-13). The numerator counts posting terms found
-  // anywhere in the résumé TEXT, the denominator the résumé's own term list,
-  // which drops a term contained in a longer one; a compound-heavy résumé
-  // ("osha compliance dental, activation funnel") read precision 2.33 and the
-  // score 127-140, outside the 0-100 /v1/fit and fit_resume document.
+  // Rationale: docs/job-board-index-notes.md#n1907-const-precision-scan-terms-length-math
   const precision = scan.terms.length ? Math.min(1, matched.length / scan.terms.length) : 0;
   const reach = reachFactor(postingMinYears, scan.years);
   const raw = coverage === 0 || precision === 0
@@ -303,59 +188,8 @@ export function computeFit(
   return { pct, matched, missing, totalRecognized: postingTerms.length, coverage, precision, reach };
 }
 
-/**
- * THE RÉSUMÉ COULD SCORE A POSTING BUT NEVER FIND ONE.
- *
- * Reported 2026-09-01: "I tried this drop resume feature and it didn't match me
- * to applicable jobs." The scorer was not the problem — the candidates were.
- * Dropping a résumé scored ONLY the postings already loaded in the board's
- * window and re-sorted those. On the default browse that window is the newest
- * 60 of 814,859 openings, chosen by recency and related to nobody's résumé, so
- * the feature reordered sixty irrelevant rows under a header claiming fit
- * ranking. Nothing was ever retrieved.
- *
- * Measured live, four résumés, mean fit over the scored window:
- *
- *                  loaded window    résumé-derived search
- *   senior SWE           4.5               17.1
- *   ICU nurse            2.9               12.5
- *   sales AE             3.8               11.6
- *   accountant           1.4               15.3
- *
- * and rows scoring zero fell from 7-14 of 20 to 0-1.
- *
- * THE RETRIEVAL KEY IS THE ROLE, NOT THE SKILL LIST. Searching "TypeScript"
- * returns everything that mentions it; "software engineer" returns the job. So
- * this reads role TITLES out of the résumé and hands them to the ordinary
- * search — the same path a typed query takes, keeping its ranking, its filters
- * and its disclosure rather than inventing a second retrieval engine.
- *
- * WHY SINGLE-WORD TITLES ARE TREATED DIFFERENTLY. "electrician", "paralegal"
- * and "welder" are whole occupations and have to work. "manager" and "analyst"
- * sit in the same list and appear in half of all résumés as a fragment of
- * something else. A single word therefore counts only where the headline lives
- * — the top of the document — while a multi-word title counts anywhere. Any
- * term contained in a longer match is then dropped as the vaguer way to say the
- * same thing, which is also what keeps "manager" from beating "product manager".
- */
-/**
- * A FOUNDER'S RÉSUMÉ SEARCHED THE BOARD FOR "GO-TO-MARKET".
- *
- * Reported 2026-09-03 as "the drop didn't work". Reproduced against fit-terms:
- * every résumé that mentions go-to-market got it as the FIRST term — ahead of
- * the actual job title even on a software engineer's CV — and for a Founder &
- * CEO or a Chief of Staff it was the ONLY term. The client searches terms[0],
- * so the board ran q=go-to-market, a strategy phrase that names no job, and
- * fit-ranked whatever that returned. It looked like nothing happened.
- *
- * Two causes. The sales `titles` list carries "gtm" and "go-to-market" as if
- * they were occupations (the same phrase sits in product_management.primary,
- * where it belongs: it is a skill). And the scanner has no executive titles
- * at all, so a founder's headline resolves to nothing and a stray skill wins.
- * The classifier's dictionary is frozen at v9 and feeds industry detection, so
- * it is not edited; the exclusion and the supplement live here, at the one
- * place that turns that dictionary into search queries.
- */
+// Rationale: docs/job-board-index-notes.md#n1908-const-not_an_occupation-new-set-gtm-go
+// Rationale: docs/job-board-index-notes.md#n1909-const-not_an_occupation-new-set-gtm-go
 const NOT_AN_OCCUPATION = new Set(["gtm", "go-to-market"]);
 /** Roles the industry lists never carried because no industry owns them. */
 const GENERAL_TITLES = [
@@ -364,17 +198,7 @@ const GENERAL_TITLES = [
   "cfo", "chief financial officer", "chief of staff", "managing director",
   "general manager", "vice president", "executive director",
 ];
-/**
- * FOUND FROM THE BOARD'S OWN TITLES, NOT GUESSED. scripts/role-vocab-gaps.ts
- * (2026-09-03, 800 newest postings, 455 distinct headline titles) ran the
- * scanner over each title as a résumé headline: only 43% resolved to a term.
- * The industry dictionary is professional and clinical; the board is also
- * grocery aisles, auto-parts counters and bank branches, and a reader whose
- * headline is "Deli Clerk" or "Relationship Banker" got the silent fallback.
- * These are the unresolved titles that name an occupation (activities and
- * fragments the normaliser produced — "packaged", "program", "checker" — are
- * deliberately not here). Multi-word so they cannot false-match a bullet.
- */
+// Rationale: docs/job-board-index-notes.md#n1910-const-common_titles
 const COMMON_TITLES = [
   "store driver", "retail parts pro", "commercial parts pro", "parts pro",
   "relationship banker", "personal banker", "leasing professional", "leasing consultant",
@@ -383,11 +207,7 @@ const COMMON_TITLES = [
   "coffee shop barista", "facilities coordinator", "mechanical technician",
   "application developer", "client services representative", "operating engineer",
   "mechatronics technician", "robotics technician", "order fulfillment associate",
-  // LEADS AND SUPERVISORS (match bench, 2026-12-19). A "Warehouse Lead"
-  // headline resolved to nothing in the vocabulary, so the search ran on the
-  // certification in the summary ("forklift operator") and returned plasma
-  // tables and landfill equipment. The floor's own titles for the person who
-  // runs a shift.
+  // Rationale: docs/job-board-index-notes.md#n1911-warehouse-lead-warehouse-supervisor-ware
   "warehouse lead", "warehouse supervisor", "warehouse manager", "shift lead",
   "shift supervisor", "shift manager", "inventory lead",
   "inventory supervisor", "shipping lead", "receiving lead", "shipping supervisor",
@@ -406,28 +226,13 @@ const TITLE_VOCAB: string[] = (() => {
       if (t.includes(" ") ? t.length >= 4 : t.length >= 6) set.add(t);
     }
   }
-  // The supplement bypasses the length rule ("ceo" is three letters and a
-  // job); as bare words they still need to be in the headline to count, which
-  // is what stops "reported to the CEO" in a bullet from hijacking the query.
+  // Rationale: docs/job-board-index-notes.md#n1912-for-const-t-of-general_titles-set
   for (const t of GENERAL_TITLES) set.add(t);
   for (const t of COMMON_TITLES) set.add(t);
   return [...set];
 })();
 
-/**
- * Bare words in the title list that are a rank, a state or a fragment rather
- * than an occupation. Each appears in ordinary résumé prose, and each as a
- * whole-board query returns a different job than the reader does. "veteran" is
- * the clearest case: it is in the vocabulary, it is not a job, and it sits in
- * the header of every résumé that mentions military service.
- *
- * The asymmetry that decides membership: stoplisting a real occupation costs
- * that reader the retrieval and leaves them browsing normally — the behaviour
- * everyone had before this existed. Admitting a noise word silently searches
- * the WRONG career and presents it as their match. An ambiguous word is
- * therefore excluded. Multi-word titles are untouched, because "account
- * manager" is precise even though "manager" is not.
- */
+// Rationale: docs/job-board-index-notes.md#n1913-const-generic_singles-new-set
 const GENERIC_SINGLES = new Set([
   "manager", "analyst", "director", "associate", "specialist", "consultant",
   "partner", "principal", "fellow", "veteran", "captain", "server", "doctor",
@@ -435,62 +240,18 @@ const GENERIC_SINGLES = new Set([
   "postdoctoral",
 ]);
 
-/**
- * Rank modifiers, which narrow the SEARCH without improving the match —
- * seniority already reaches the score through the description terms computeFit
- * reads. Measured against the live board, candidate pool graded vs plain:
- *
- *   journeyman electrician    139  vs  electrician        1,181   (8.5x)
- *   staff accountant          453  vs  accountant       10,000+   (22x)
- *   charge nurse              309  vs  registered nurse 10,000+   (22x)
- *
- * A journeyman electrician shown 139 openings instead of 1,181 has been
- * filtered, not matched. The strip is deliberately conservative: it fires only
- * where the remainder is ITSELF a title this résumé claimed, so it can only
- * ever swap one real occupation for a broader real occupation.
- */
-/**
- * "assistant" and "associate" join the list on the same evidence and for the
- * same reason. A STORE MANAGER's résumé searched the board for "loss
- * prevention": her own title never reached the ranking, because the containment
- * rule below reads "store manager" as the vaguer way of saying "assistant store
- * manager" — a job she held five years ago and was promoted out of. With her
- * title gone the best remaining candidate was a department name.
- *
- * WHAT THE "REMAINDER IS ALSO CLAIMED" GUARD ACTUALLY BUYS, because the comment
- * above overstated it until a test said otherwise: nothing, for a suffix. A
- * résumé containing "assistant store manager" contains "store manager" by
- * construction, exactly as one containing "journeyman electrician" contains
- * "electrician" — so a graded title ALWAYS widens to its plain form, and a
- * reader who has only ever been an assistant store manager is searched as a
- * store manager. That is the behaviour the live pool sizes above argue for and
- * the behaviour every existing grade already had; the guard only bites on a
- * prefix that is not a suffix of anything ("entry level" alone).
- */
+// Rationale: docs/job-board-index-notes.md#n1914-const-grade_prefixes
+// Rationale: docs/job-board-index-notes.md#n1915-const-grade_prefixes
 const GRADE_PREFIXES = [
   "journeyman", "apprentice", "trainee", "senior", "junior", "staff", "lead",
   "master", "entry level", "entry-level", "sr", "jr", "assistant", "associate",
 ];
 
-/**
- * THE LINES A RÉSUMÉ WRITES ITS TITLE ON — the only place a term is allowed to
- * be COINED rather than looked up, because a guess is only defensible where a
- * reader is stating their occupation rather than describing their work.
- *
- * Two lines, because a name on one and a title on the next is as common as
- * both on one, and capped in characters because a PDF that parses to a single
- * blob has no lines at all — the cap is what keeps this a headline rule rather
- * than a whole-document rule in that case.
- *
- * This window was also tried as a RANKING tier above the 400-character
- * headline window and refuted; see the sort at the end of resumeRoleTerms.
- */
+// Rationale: docs/job-board-index-notes.md#n1916-const-title_line_chars
 const TITLE_LINE_CHARS = 200;
 function titleLines(lower: string): string[] {
   const out: string[] = [];
-  // The lines stay SEPARATE, and the budget is shared between them: a job title
-  // does not span a line break, so the last word of the name line must never
-  // become the modifier of the first word of the next one.
+  // Rationale: docs/job-board-index-notes.md#n1917-let-budget-title_line_chars
   let budget = TITLE_LINE_CHARS;
   for (const raw of lower.split("\n")) {
     const line = raw.trim();
@@ -539,47 +300,7 @@ const CONNECTORS = new Set([
   "as", "de", "del", "la", "el", "y", "und", "der", "die", "des",
 ]);
 
-/**
- * THE COURT REPORTER SEARCHED THE BOARD FOR JOURNALISM.
- *
- * Measured on the offline corpus: of three résumés whose occupation the frozen
- * dictionary does not carry, one came back with a confident wrong answer. A
- * stenographer with twelve years of depositions got `reporter` — a real query,
- * for a real job, in somebody else's career, captioned as her match. The other
- * two got nothing, which is the honest outcome and costs the reader only the
- * upgrade. A wrong occupation costs them the board.
- *
- * The reader had already written the answer: her headline says "Court
- * Reporter". So this reads the two-word phrase out of the headline when the
- * vocabulary's own counts say the bare word cannot stand for it. Two cases,
- * and each needs its own evidence:
- *
- *   1. The bare word IS a vocabulary title, but the vocabulary never builds a
- *      compound on it (count 0): reporter, welder, photographer. A modifier in
- *      front of such a word names an occupation the dictionary does not model,
- *      so the compound leads and the bare word follows as the runner-up chip.
- *
- *   2. The bare word is NO query at all — stoplisted, or not a title in the
- *      first place — but the vocabulary builds dozens of titles on it (count
- *      >= 10): manager, director, engineer, technician. "Project Manager" and
- *      "Funeral Director" have nowhere else to land; before this they resolved
- *      to nothing at all.
- *
- * TWO THINGS KEEP THIS FROM INVENTING QUERIES. The modifier must not itself be
- * a title, so "Founder CEO" stays two jobs rather than becoming one; and the
- * compound must appear at least TWICE in the document. Real résumés state their
- * occupation in the headline and again in the employment history, while a
- * chance adjacency in a page header appears once — which is what stops
- * "Campbell Abbott Founder", the shape a PDF that lost its punctuation leaves
- * behind, from becoming a query about somebody called Abbott.
- *
- * A THIRD RULE WAS WRITTEN AND DELETED: the two words had to be separated by a
- * single space, so a dash or a comma could not glue a compound together.
- * Mutation-testing it found nothing, and the reason is that it was already
- * enforced twice over — a compound is only ever kept if the LITERAL phrase
- * occurs in the document, which a pair spanning " — " cannot do. A rule with no
- * effect is a rule the next reader has to disprove again.
- */
+// Rationale: docs/job-board-index-notes.md#n1918-function-headlinecompounds-lower-string
 function headlineCompounds(lower: string, lines: string[]): string[] {
   const out: string[] = [];
   for (const line of lines) {
@@ -602,12 +323,7 @@ function headlineCompounds(lower: string, lines: string[]): string[] {
   return out;
 }
 
-/**
- * Role titles this résumé actually claims, best first — the search terms that
- * turn "score what's on screen" into "find what fits". Empty when the document
- * names no occupation the vocabulary knows, which the caller must treat as
- * "keep browsing normally", never as "no jobs match you".
- */
+// Rationale: docs/job-board-index-notes.md#n1919-export-function-resumeroleterms-resumete
 export function resumeRoleTerms(resumeText: string, limit = 4): string[] {
   const lower = resumeText.toLowerCase();
   if (lower.trim().length < 100) return [];
@@ -626,10 +342,7 @@ export function resumeRoleTerms(resumeText: string, limit = 4): string[] {
     const inHead = containsTerm(head, term);
     if (single && !inHead) continue; // a bare word counts only as a headline
     const first = lower.indexOf(term);
-    // REPETITION IS CAPPED. Uncapped, a phrase repeated in three bullets
-    // (go-to-market x3 = 25) outscored the headline title mentioned once
-    // (software engineer = 24), and the bullets became the search. Two
-    // mentions is all the evidence repetition gets to contribute.
+    // Rationale: docs/job-board-index-notes.md#n1920-const-freq-math-min-lower-split
     const freq = Math.min(2, lower.split(term).length - 1);
     found.push({
       term,
@@ -646,23 +359,11 @@ export function resumeRoleTerms(resumeText: string, limit = 4): string[] {
     const p = GRADE_PREFIXES.find((g) => f.term.startsWith(g + " "));
     return !(p && found.some((o) => o.term === f.term.slice(p.length + 1)));
   });
-  // "engineer" inside "software engineer" is the same claim, less precise.
-  // A COINED compound does not get to delete the word it was built from: it is
-  // the guess, and the vocabulary word is the fallback the reader can click if
-  // the guess is wrong. That is the whole reason coining is safe to do at all.
+  // Rationale: docs/job-board-index-notes.md#n1921-const-kept-ungraded-filter-a
   const kept = ungraded.filter((a) =>
     !ungraded.some((b) => b.term !== a.term && !b.coined && b.term.includes(a.term))
   );
-  // The headline outranks the body outright: what a résumé LEADS with is the
-  // role, however often something else is mentioned further down.
-  //
-  // A THIRD TIER FOR THE FIRST TWO LINES WAS TRIED HERE AND REMOVED. It is the
-  // obvious next move — inside the 400-character window a bullet competes with
-  // the name line on equal terms — and it changed NOTHING: over the sixteen
-  // labelled résumés it produced a byte-identical term list for every one of
-  // them, because the grade strip above already rescues the case it was written
-  // for. Deleting a rule that survives its own mutation test is cheaper than
-  // carrying one whose only argument is that it sounds right.
+  // Rationale: docs/job-board-index-notes.md#n1922-kept-sort-a-b
   kept.sort((a, b) =>
     Number(b.inHead) - Number(a.inHead) ||
     b.score - a.score || a.first - b.first

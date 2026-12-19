@@ -7871,7 +7871,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   useEffect(() => {
     if (!resumePlace || resumePlace.widened || !resumePlace.search.wider || !resumePlaceOnPage) return;
     if (!orderClaimCurrent || !data) return;
-    const total = typeof data.total === "number" ? data.total : data.jobs.length;
+    const total = typeof data.total === "number" ? data.total : (data.jobs?.length ?? 0);
     if (total >= 10) return;
     const here = resumePlace;
     const w = here.search.wider;
