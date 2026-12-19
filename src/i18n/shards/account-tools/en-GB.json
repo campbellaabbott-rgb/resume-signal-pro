@@ -49,7 +49,7 @@
     "prepMustTitle": "What they require",
     "prepNiceTitle": "Nice to have",
     "prepFromPhrases": "This posting has no requirements heading, so these are the lines whose own wording says required or preferred.",
-    "prepNoneFound": "This posting doesn't list its requirements in a way we can read. Use the questions below and the posting itself.",
+    "prepNoneFound": "This posting doesn't list its requirements in a way we can read. Read the posting itself before the interview.",
     "prepEvidence": "Your CV:",
     "prepNoEvidence": "Not on your CV yet. Prepare a real example, or say how you'd learn it.",
     "prepMissingTerms": "Not named on your CV: {{terms}}",
@@ -162,6 +162,7 @@
     "negNoteAskNeutral": "Based on what I'd bring to the role, is there room to improve the base pay?",
     "negAskNone": "There are too few postings at this level stating pay to point to, so no figure is suggested. The note asks for room without naming a number.",
     "negLevelLeftOut": "{{n}} more postings name a different level in their title, such as senior or intern, and are left out.",
-    "negOfferUnderPosting": "Your offer is below the lowest pay this posting itself states. That is the strongest fact to raise."
+    "negOfferUnderPosting": "Your offer is below the lowest pay this posting itself states. That is the strongest fact to raise.",
+    "mktPayLevelLeftOut": "Set aside from these pay figures: {{n}} postings at a different level from your experience."
   }
 }

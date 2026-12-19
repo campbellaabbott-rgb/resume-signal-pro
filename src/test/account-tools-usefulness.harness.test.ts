@@ -72,7 +72,7 @@ import { fetchMarket, type MarketSummary } from "@/lib/market-sample";
 import { fetchRolePay, postingPay, counterAsk, parseAmount, annualOf, placeIn, type OfferPeriod, type RolePay } from "@/lib/negotiation";
 import { buildPrep, type PrepModel } from "@/lib/interview-prep";
 import { computeInsights } from "@/lib/application-insights";
-import { closeWindow, urgency, type WindowCurve } from "@/lib/closing-window";
+import { closeWindow, employerPace, type WindowCurve } from "@/lib/closing-window";
 import { findResumeMatches, fitTier, type ResumeMatchResult } from "@/lib/resume-matches";
 import { weeklyProgress } from "@/lib/weekly-goal";
 import { daysQuiet, needsFollowUp } from "@/lib/follow-up";
@@ -139,7 +139,7 @@ export interface PersonaOut {
   insights: ReturnType<typeof computeInsights>;
   weekly: ReturnType<typeof weeklyProgress>;
   followUps: Array<{ company: string; quiet: number | null; nudge: boolean }>;
-  closing: Array<{ company: string; age: number | null; window: ReturnType<typeof closeWindow>; urgency: string | null }>;
+  closing: Array<{ company: string; age: number | null; window: ReturnType<typeof closeWindow>; pace: ReturnType<typeof employerPace> }>;
   errors: string[];
 }
 
@@ -188,7 +188,7 @@ beforeAll(async () => {
       const curve = curves.find((c) => (c as { company_token?: string }).company_token === tok) ?? null;
       const win = closeWindow(curve);
       const age = r.postedAt ? Math.floor((NOW.getTime() - new Date(r.postedAt).getTime()) / 86_400_000) : null;
-      return { company: r.company, age, window: win, urgency: urgency(win, age) };
+      return { company: r.company, age, window: win, pace: employerPace(curve, age) };
     });
 
     out.push({

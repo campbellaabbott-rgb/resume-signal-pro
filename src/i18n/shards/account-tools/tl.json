@@ -49,7 +49,7 @@
     "prepMustTitle": "Ang kailangan nila",
     "prepNiceTitle": "Mabuti kung mayroon",
     "prepFromPhrases": "Walang heading para sa mga requirement ang posting na ito, kaya ito ang mga linyang mismong nagsasabing kailangan o mas gusto.",
-    "prepNoneFound": "Hindi nakalista ang mga requirement ng posting na ito sa paraang nababasa namin. Gamitin ang mga tanong sa ibaba at ang posting mismo.",
+    "prepNoneFound": "Hindi nakalista ang mga requirement ng posting na ito sa paraang nababasa namin. Basahin ang posting mismo bago ang interview.",
     "prepEvidence": "Ang résumé mo:",
     "prepNoEvidence": "Wala pa sa résumé mo. Maghanda ng totoong halimbawa, o sabihin kung paano mo ito matututunan.",
     "prepMissingTerms": "Hindi binanggit sa résumé mo: {{terms}}",
@@ -162,6 +162,7 @@
     "negNoteAskNeutral": "Batay sa maiaambag ko sa tungkulin, may puwang pa ba para mapabuti ang base pay?",
     "negAskNone": "Kakaunti ang mga posting sa antas na ito na nagsasaad ng sahod para maging batayan, kaya walang iminumungkahing halaga. Humihingi ang mensahe ng puwang nang hindi nagbabanggit ng numero.",
     "negLevelLeftOut": "May {{n}} pang posting na ibang antas ang nakasaad sa pamagat, gaya ng senior o intern, kaya hindi isinama.",
-    "negOfferUnderPosting": "Mas mababa ang alok sa iyo kaysa sa pinakamababang sahod na nakasaad mismo sa posting na ito. Ito ang pinakamatibay na puntong maibabangon mo."
+    "negOfferUnderPosting": "Mas mababa ang alok sa iyo kaysa sa pinakamababang sahod na nakasaad mismo sa posting na ito. Ito ang pinakamatibay na puntong maibabangon mo.",
+    "mktPayLevelLeftOut": "Hindi isinama sa mga numerong ito ng sahod: {{n}} posting na iba ang antas sa iyong karanasan."
   }
 }

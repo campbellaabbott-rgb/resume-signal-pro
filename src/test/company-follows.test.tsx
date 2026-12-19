@@ -74,7 +74,7 @@ vi.mock("@/lib/invoke-job-board", () => ({
 
 import { followCompany, followParams, follows, followableToken, isFollow, loadFollows, resetFollows, setFollowMail, type FollowRow } from "@/lib/company-follows";
 import { CompaniesYouFollow, FollowButton, filedWithin } from "@/components/account/CompaniesYouFollow";
-import { ClosingSoonStrip, CloseWindowLine, clearFillCurveCache } from "@/components/account/ClosingSoon";
+import { CloseWindowLine, clearFillCurveCache } from "@/components/account/ClosingSoon";
 import { clearTrackerIntelCache } from "@/components/account/TrackerRowIntel";
 import { BOARD_COLLISION_ROWS } from "@/lib/board-collisions";
 import type { WindowCurve } from "@/lib/closing-window";
@@ -261,44 +261,9 @@ describe("Companies you follow", () => {
   });
 });
 
-describe("the window line and the closing-soon strip", () => {
-  it("states the window with its sample, and marks a posting past it", () => {
-    render(<CloseWindowLine company="Acme" age={14} curve={CURVE} />);
-    const line = screen.getByTestId("close-window");
-    expect(line).toHaveAttribute("data-urgency", "past");
-    expect(line).toHaveTextContent("Apply this week");
-    expect(line).toHaveTextContent("Posted 14 days ago.");
-    expect(line).toHaveTextContent("Half of Acme's postings are taken down, and not put back up, within 12 days: measured over 140 postings Acme dated itself.");
-  });
-
-  it("an early posting gets the line and no marker; no age says so; no window prints nothing", () => {
-    const { rerender, container } = render(<CloseWindowLine company="Acme" age={2} curve={CURVE} />);
-    expect(screen.getByTestId("close-window")).not.toHaveTextContent("Apply this week");
-    rerender(<CloseWindowLine company="Acme" age={null} curve={CURVE} />);
-    expect(screen.getByTestId("close-window")).toHaveTextContent("The employer gives no posting date.");
-    rerender(<CloseWindowLine company="Acme" age={20} curve={{ ...CURVE, median_censored: true }} />);
-    expect(container.querySelector("[data-testid=close-window]")).toBeNull();
-  });
-
-  it("lists the urgent Saved rows, most urgent first, with the apply link", () => {
-    const rows = [
-      { id: "1", company: "Beta", role: "Analyst", status: "saved", job_id: "greenhouse:beta:1", lifecycle_outcome: "still_standing", days_standing: 8, apply_url: "https://beta.example/apply" },
-      { id: "2", company: "Acme", role: "Engineer", status: "saved", job_id: "greenhouse:acme:1", lifecycle_outcome: "still_standing", days_standing: 30, apply_url: null },
-      { id: "3", company: "Acme", role: "Old", status: "applied", job_id: "greenhouse:acme:2", lifecycle_outcome: "still_standing", days_standing: 30 },
-    ];
-    render(<ClosingSoonStrip rows={rows} curveOf={() => CURVE} />);
-    const strip = screen.getByTestId("closing-soon");
-    expect(strip).toHaveTextContent("Closing soon at these employers");
-    const items = strip.querySelectorAll("[data-closing-row]");
-    expect([...items].map((i) => i.getAttribute("data-closing-row"))).toEqual(["2", "1"]);
-    expect(items[0]).toHaveTextContent("Posted 30 days ago; half of Acme's postings are down by day 12.");
-    expect(items[1]).toHaveTextContent("Posted 8 days ago; half of Beta's postings are down by day 12, 4 days from now.");
-    expect(items[1]).toHaveTextContent("From 140 postings it dated itself.");
-    expect(items[1].querySelector("a")).toHaveAttribute("href", "https://beta.example/apply");
-  });
-
-  it("renders nothing when no Saved row is near its window", () => {
-    const { container } = render(<ClosingSoonStrip rows={[]} curveOf={() => CURVE} />);
-    expect(container.innerHTML).toBe("");
+describe("the pace line", () => {
+  it("prints no median window and no 'Apply this week' marker, even on a curve with a median", () => {
+    const { container } = render(<CloseWindowLine company="Acme" age={14} curve={CURVE} />);
+    expect(container).not.toHaveTextContent(/Apply this week|Half of Acme/);
   });
 });

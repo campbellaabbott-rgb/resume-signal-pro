@@ -49,7 +49,7 @@
     "prepMustTitle": "Lo que exigen",
     "prepNiceTitle": "Deseable",
     "prepFromPhrases": "Esta oferta no tiene un apartado de requisitos, así que estas son las líneas que por sí mismas dicen requerido o deseable.",
-    "prepNoneFound": "Esta oferta no enumera sus requisitos de forma que podamos leerlos. Usa las preguntas de abajo y la propia oferta.",
+    "prepNoneFound": "Esta oferta no enumera sus requisitos de forma que podamos leerlos. Lee la propia oferta antes de la entrevista.",
     "prepEvidence": "Tu currículum:",
     "prepNoEvidence": "Aún no está en tu currículum. Prepara un ejemplo real o explica cómo lo aprenderías.",
     "prepMissingTerms": "No aparece en tu currículum: {{terms}}",
@@ -162,6 +162,7 @@
     "negNoteAskNeutral": "Teniendo en cuenta lo que aportaría al puesto, ¿hay margen para mejorar el salario base?",
     "negAskNone": "Hay muy pocas ofertas de este nivel que indiquen el salario como para citarlas, así que no sugerimos una cifra. La nota pide margen sin dar un número.",
     "negLevelLeftOut": "Otras {{n}} ofertas indican otro nivel en el título, como sénior o prácticas, y se dejan fuera.",
-    "negOfferUnderPosting": "Tu oferta está por debajo del salario más bajo que indica la propia oferta de empleo. Es el dato más sólido que puedes plantear."
+    "negOfferUnderPosting": "Tu oferta está por debajo del salario más bajo que indica la propia oferta de empleo. Es el dato más sólido que puedes plantear.",
+    "mktPayLevelLeftOut": "Fuera de estas cifras de sueldo: {{n}} ofertas de un nivel distinto a tu experiencia."
   }
 }

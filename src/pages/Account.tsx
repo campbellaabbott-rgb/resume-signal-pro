@@ -42,7 +42,7 @@ import { useTranslation } from "react-i18next";
 // where a comma is a separator. Same reason mandateProposal strips them.
 import { toMandateField } from "@/lib/mandateProposal";
 import {
-  TrendingUp, LogOut, Loader2, ScanSearch, Target,
+  TrendingUp, LogOut, Loader2, ScanSearch,
   ListChecks, GitCompare, Briefcase, Plus, Trash2, AlertTriangle, ExternalLink, Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -84,7 +84,7 @@ import { FollowUpNudge } from "@/components/account/FollowUpNudge";
 import { appliedDay, weekStart, weeklyProgress, type GoalRow } from "@/lib/weekly-goal";
 import { TrackerRowIntel, useTrackerIntel } from "@/components/account/TrackerRowIntel";
 import { ApplicationInsights } from "@/components/account/ApplicationInsights";
-import { ClosingSoonStrip, CloseWindowLine } from "@/components/account/ClosingSoon";
+import { CloseWindowLine } from "@/components/account/ClosingSoon";
 import { AccountCardBoundary } from "@/components/account/AccountCardBoundary";
 import { CompaniesYouFollow, FollowButton } from "@/components/account/CompaniesYouFollow";
 import { employerToken } from "@/lib/tracker-intel";
@@ -792,12 +792,6 @@ export default function Account() {
     setFetching(false);
   };
 
-  const saveTarget = async (value: number) => {
-    if (!session) return;
-    setTargetScore(value);
-    await supabase.from("user_profiles").upsert({ user_id: session.user.id, target_score: value, updated_at: new Date().toISOString() });
-  };
-
   const toggleFixItem = async (scanId: string, index: number) => {
     const scan = scans.find(s => s.id === scanId);
     if (!scan?.fix_plan) return;
@@ -893,6 +887,35 @@ export default function Account() {
   };
 
   const showWelcome = scans.length === 0 && !fetching && !trackerFailed;
+  // A NEW ACCOUNT SEES ONE THING TO DO (ease audit 2026-12-19): with no résumé
+  // text anywhere and no tracker row, the page is the welcome card, the
+  // matching résumé and the account's own settings; every tool that would
+  // only say "nothing yet" waits behind one "Show all account tools" button,
+  // and any in-page link (the nav, a step) opens them.
+  const [showAll, setShowAll] = useState(false);
+  // Scans kept only in this browser are something to show: their offer and the tracker stay open.
+  const newAccount = !fetching && !trackerFailed && !matchingResume && !latestResume && applications.length === 0 && !localOffer;
+  const quiet = newAccount && !showAll;
+  useEffect(() => {
+    if (!quiet) return;
+    const open = () => {
+      setShowAll(true);
+      const id = window.location.hash.slice(1);
+      if (id) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView?.({ block: "start" }));
+    };
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, [quiet]);
+  const [welcomeDraft, setWelcomeDraft] = useState("");
+  const [welcomeSaving, setWelcomeSaving] = useState(false);
+  const welcomeShort = welcomeDraft.trim().length < 80;
+  const showMyJobs = async () => {
+    if (welcomeShort || welcomeSaving) return;
+    setWelcomeSaving(true);
+    const ok = await saveMatching({ scanId: null, text: welcomeDraft.trim() }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé."));
+    setWelcomeSaving(false);
+    if (ok) requestAnimationFrame(() => document.getElementById("jobs-for-you")?.scrollIntoView?.({ block: "start" }));
+  };
 
   // A write the database refused, by an error or by touching no row (a row
   // RLS will not let this account change answers with no error and no rows).
@@ -1008,9 +1031,6 @@ export default function Account() {
   const best = scans.length ? Math.max(...scans.map(s => s.ats_score)) : null;
   const latest = scans[0] ?? null;
   const delta = scans.length >= 2 ? scans[0].ats_score - scans[1].ats_score : null;
-  const goal = targetScore ?? 80;
-  const goalProgress = latest ? Math.min(100, Math.round((latest.ats_score / goal) * 100)) : 0;
-  const goalHit = latest != null && latest.ats_score >= goal;
   const latestFixPlan = scans.find(s => s.fix_plan && s.fix_plan.length > 0);
   const doneFixes = latestFixPlan?.fix_plan?.filter(f => f.done).length ?? 0;
 
@@ -1031,7 +1051,6 @@ export default function Account() {
     const y = H - 12 - (s.ats_score / 100) * (H - 28);
     return { x, y, score: s.ats_score };
   });
-  const goalY = H - 12 - (goal / 100) * (H - 28);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -1080,6 +1099,36 @@ export default function Account() {
                 live state, and the scan is the second way in. */}
             <h2 className="text-lg font-bold text-foreground mb-1">{t("accountView.welcomeJobs", "Welcome! Let's find jobs you can get")}</h2>
             <p className="text-xs text-muted-foreground mb-4">{t("accountView.welcomeJobsSub", "Three steps, all free:")}</p>
+            {!matchingResume && (
+              <div className="mb-4" data-testid="welcome-resume">
+                <label htmlFor="welcome-resume-text" className="block text-sm font-semibold text-foreground mb-1.5">
+                  {t("accountView.welcomeResumeLabel", "Paste your résumé to see jobs that fit it")}
+                </label>
+                <p id="welcome-resume-hint" className="text-xs text-muted-foreground mb-1.5">{t("accountView.welcomeResumePlaceholder", "Paste the whole résumé: your job titles, dates, skills and where you live.")}</p>
+                <textarea
+                  id="welcome-resume-text"
+                  aria-describedby="welcome-resume-hint"
+                  value={welcomeDraft}
+                  onChange={(e) => setWelcomeDraft(e.target.value)}
+                  rows={7}
+                  className="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                />
+                <div className="flex flex-wrap items-center gap-3 mt-2">
+                  <button
+                    type="button"
+                    onClick={() => void showMyJobs()}
+                    disabled={welcomeShort || welcomeSaving}
+                    data-testid="welcome-show-jobs"
+                    className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
+                  >
+                    {welcomeSaving ? t("accountView.welcomeShowJobsSaving", "Finding jobs…") : t("accountView.welcomeShowJobs", "Show my jobs")}
+                  </button>
+                  <button type="button" onClick={() => document.getElementById("matching-resume")?.scrollIntoView?.({ block: "start" })} className="text-sm font-medium text-primary hover:underline">
+                    {t("accountView.welcomeResumeFile", "Or upload a PDF or Word file")}
+                  </button>
+                </div>
+              </div>
+            )}
             <div className="space-y-2 mb-4" data-testid="welcome-job-steps">
               {[
                 { n: 1, text: t("accountView.welcomeJobsStep1", "Add your résumé: paste it under Matching résumé below, or run a free scan"), done: !!matchingResume, href: "#matching-resume" },
@@ -1119,19 +1168,7 @@ export default function Account() {
             straight from the tracker; the board CTA lands in For-you mode. */}
         {applications.length > 0 && (
           <div className="mb-6">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
-              {([
-                ["saved", t("accountPage.hqSaved", "Saved"), "text-foreground"],
-                ["applied", t("accountPage.hqApplied", "Applied"), "text-primary"],
-                ["interviewing", t("accountPage.hqInterviewing", "Interviewing"), "text-warning"],
-                ["offer", t("accountPage.hqOffers", "Offers"), "text-success"],
-              ] as const).map(([key, label, color]) => (
-                <div key={key} className="rounded-xl border border-border bg-card p-3">
-                  <p className={`text-2xl font-bold ${color}`}>{applications.filter((a) => a.status === key).length}</p>
-                  <p className="text-[11px] text-muted-foreground">{label}</p>
-                </div>
-              ))}
-            </div>
+            {/* One stat-tile set: the counts sit in the tiles above Application insights (ease audit 2026-12-19). */}
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 to="/jobs"
@@ -1139,11 +1176,6 @@ export default function Account() {
               >
                 {t("accountPage.rankedBoardCta", "Open your ranked board — new postings score themselves against your resume →")}
               </Link>
-              {skillGap && skillGap.top.length > 0 && (
-                <span className="text-[11px] text-muted-foreground">
-                  · {t("accountPage.topGapLabel", "Top gap across your applications:")} <span className="text-warning font-medium">{skillGap.top[0][0]}</span>
-                </span>
-              )}
             </div>
           </div>
         )}
@@ -1230,6 +1262,15 @@ export default function Account() {
             </ul>
           </div>
         )}
+        {quiet && (
+          <div className="rounded-2xl border border-border bg-card p-4 mb-6 flex flex-wrap items-center gap-3" data-testid="quiet-tools">
+            <p className="text-xs text-muted-foreground flex-1 min-w-0">{t("accountView.quietToolsNote", "Your tracker, followed companies, interview prep and the rest fill in once you add a résumé or save a job.")}</p>
+            <button type="button" onClick={() => setShowAll(true)} className="px-3.5 py-2 rounded-lg border border-border text-xs font-semibold text-foreground hover:bg-secondary/40">
+              {t("accountView.quietToolsShow", "Show all account tools")}
+            </button>
+          </div>
+        )}
+        {!quiet && (<>
         <AccountCardBoundary name="interviews"><InterviewsHub applications={applications} /></AccountCardBoundary>
 
         <div id="pipeline" className="scroll-mt-28" />
@@ -1240,9 +1281,9 @@ export default function Account() {
             <span className="ml-auto text-xs text-muted-foreground" data-tracked-count>{t("accountPage.tracked", "{{count}} tracked", { count: trackedTotal })}</span>
           </div>
           <p className="text-xs text-muted-foreground -mt-2 mb-3">{t("accountView.trackerPurpose", "Every job you saved or applied to, with what happened to its posting and what to do next.")}</p>
-          {/* CLOSING SOON: Saved rows past or near their employer's usual window, most urgent first. */}
-          <AccountCardBoundary name="closing-soon"><ClosingSoonStrip rows={applications} curveOf={(tok) => appHealth[tok] as WindowCurve | undefined} /></AccountCardBoundary>
-          {user && <AccountCardBoundary name="weekly-goal"><WeeklyGoal userId={user.id} rows={weekRows} /></AccountCardBoundary>}
+          {/* The Closing soon strip is cut (2026-12-19): its window was censored for 46 of 47 employers. */}
+          {/* Hidden until the first application: a goal of applications means nothing before one (ease audit 2026-12-19). */}
+          {user && applications.some((a) => a.status !== "saved") && <AccountCardBoundary name="weekly-goal"><WeeklyGoal userId={user.id} rows={weekRows} /></AccountCardBoundary>}
           {weekRowsCapped && (
             <p className="text-xs text-muted-foreground -mt-2 mb-3" data-week-capped>
               {t("accountView.weekCountCapped", "This week's count reads the {{n}} newest rows on this page; load older applications to count the rest.", { n: fmtCount(applications.length, { lng }) })}
@@ -1316,26 +1357,7 @@ export default function Account() {
               )}
             </div>
           )}
-          {skillGap && (
-            <div className="rounded-xl border border-border bg-muted/30 p-3 mb-3">
-              <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                <Target className="w-4 h-4 text-primary" /> {t("accountPage.skillGapTitle", "Your skill gaps, from your own applications")}
-              </h3>
-              <p className="text-[11px] text-muted-foreground mt-0.5">
-                {t("accountPage.skillGapBody", "The keywords most often missing across the {{n}} postings you checked your fit against:", { n: skillGap.withFit })}
-              </p>
-              <ul className="mt-1.5 flex flex-wrap gap-1.5">
-                {skillGap.top.map(([k, n]) => (
-                  <li key={k} className="text-[11px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
-                    {k} <span className="text-muted-foreground font-normal">· {n}×</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="text-[11px] text-muted-foreground mt-2">
-                {t("accountPage.skillGapHave", "If you genuinely have these, put them on your résumé:")} <Link to="/resume-checker#upload" className="text-primary hover:underline">{t("accountPage.skillGapRescan", "rescan to see the difference")}</Link>. {t("accountPage.skillGapLearn", "If not, they're your clearest learning targets.")}
-              </p>
-            </div>
-          )}
+          {/* The skill-gap list lives once, in GapReport below (ease audit 2026-12-19). */}
           {applications.length === 0 && trackerFailed ? null : applications.length === 0 ? (
             <div className="text-center py-4">
               <p className="text-xs text-muted-foreground mb-2">{t("accountPage.trackerEmpty", "Track where you've applied — status, dates, and the score you applied with, all in one place.")}</p>
@@ -1386,8 +1408,9 @@ export default function Account() {
                 const version = a.scan_id ? scans.find(s => s.id === a.scan_id) : null;
                 return (
                 <div key={a.id} className="border border-border/50 rounded-lg px-3 py-2">
-                  <div className="flex items-center gap-2">
-                  <div className="flex-1 min-w-0">
+                  {/* Wraps at 360px: the controls drop under the name instead of squeezing it (ease audit 2026-12-19). */}
+                  <div className="flex flex-wrap items-center gap-2" data-testid="tracker-row-strip">
+                  <div className="flex-1 min-w-[12rem]">
                     <p className="text-sm font-medium text-foreground truncate">{a.company}{a.role ? <span className="text-muted-foreground font-normal"> · {a.role}</span> : null}</p>
                     <p className="text-[11px] text-muted-foreground">
                       {fmtDate(a.applied_at, { lng })}
@@ -1642,13 +1665,12 @@ export default function Account() {
                     <InterviewPrepPanel app={a} resumeText={gapResume} intel={trackerIntel} />
                     {/* KNOW YOUR NUMBER: stated pay for this role and place, for rows at Offer (preview at Interviewing). */}
                     {user && <NegotiationPanel app={a} userId={user.id} resumeText={gapResume} />}
-                    {/* APPLY BEFORE IT CLOSES: a Saved, still-listed posting against its employer's usual window. */}
+                    {/* HOW FAST THIS EMPLOYER MOVES: a Saved, still-listed posting and its employer's pace, said only where the record supports it. */}
                     {a.status === "saved" && a.lifecycle_outcome === "still_standing" && employerToken(a.job_id) && (
                       <AccountCardBoundary name="row-window" quiet><CloseWindowLine
                         company={a.company}
                         age={typeof a.days_standing === "number" ? Math.floor(a.days_standing) : null}
                         curve={appHealth[employerToken(a.job_id) as string] as WindowCurve | undefined}
-                        sayUnstated={false}
                       /></AccountCardBoundary>
                     )}
                     {user && <AccountCardBoundary name="row-follow" quiet><FollowButton userId={user.id} token={employerToken(a.job_id)} company={a.company} compact /></AccountCardBoundary>}
@@ -1678,7 +1700,7 @@ export default function Account() {
                          outcome, which is what feeds every analytics widget
                          (2026-07-25 audit upgrade). Rejected keeps the
                          interview in the stats via interview_at. */
-                      <p className="text-[11px] mt-1 flex items-center gap-2.5">
+                      <p className="text-[11px] mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
                         <span className="text-muted-foreground">{t("accountView.ivOutcomeQ", "How did the interview go?")}</span>
                         <button onClick={() => void updateAppStatus(a.id, "offer")} className="text-success font-medium hover:underline">
                           {t("accountView.ivOutcomeOffer", "Got an offer")}
@@ -1930,6 +1952,7 @@ export default function Account() {
           /></AccountCardBoundary>
         )}
 
+        </>)}
         {/* Matching résumé: the explicit choice every matcher references —
             board fit ranking, threshold digests, and apply-agent grounding.
             Default (nothing pinned) stays what it always was: the latest scan. */}
@@ -1998,11 +2021,14 @@ export default function Account() {
             onScans={setScans}
           /></AccountCardBoundary>
         )}
+        {!quiet && (<>
         <AccountCardBoundary name="setup"><SetupChecklist hasScan={scans.length > 0} hasApplication={applications.length > 0} /></AccountCardBoundary>
 
         {/* Stat tiles */}
         <div id="resume-tools" className="scroll-mt-28" />
-        <div className="grid grid-cols-3 gap-3 mb-6">
+        {/* Only with a scan: "? / ? / 0" said nothing to a new account (ease audit 2026-12-19). */}
+        {latest && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6" data-testid="score-tiles">
           <div className="rounded-2xl border border-border bg-card p-4 text-center">
             <p className={`text-3xl font-bold ${latest ? (latest.ats_score >= 70 ? "text-success" : latest.ats_score >= 50 ? "text-warning" : "text-destructive") : "text-muted-foreground/40"}`}>
               {latest ? latest.ats_score : "?"}
@@ -2020,47 +2046,11 @@ export default function Account() {
             <p className="text-[11px] text-muted-foreground mt-0.5">🪙 {t("accountPage.statCredits", "Scan credits")}</p>
           </div>
         </div>
+        )}
 
-        {/* Target score goal */}
-        <div className={`rounded-2xl border p-5 mb-6 ${goalHit ? "border-success/40 bg-success/5" : "border-border bg-card"}`}>
-          <div className="flex items-center gap-2 mb-2">
-            <Target className={`w-4 h-4 ${goalHit ? "text-success" : "text-primary"}`} />
-            <h2 className="font-semibold text-foreground text-sm">{t("accountPage.targetScore", "Target score")}</h2>
-            <div className="ml-auto flex items-center gap-1.5">
-              <input
-                type="number"
-                min={1}
-                max={100}
-                value={goal}
-                onChange={(e) => {
-                  const v = parseInt(e.target.value, 10);
-                  if (Number.isFinite(v) && v >= 1 && v <= 100) saveTarget(v);
-                }}
-                className="w-16 px-2 py-1 rounded-lg bg-background border border-border text-sm text-foreground text-center focus:outline-none focus:ring-2 focus:ring-primary/40"
-                aria-label={t("accountPage.targetAria", "Target ATS score")}
-              />
-            </div>
-          </div>
-          {goalHit ? (
-            <p className="text-sm text-success font-semibold">🎉 {t("accountPage.goalHit", "Goal hit: your latest scan beat your target. Raise the bar?")}</p>
-          ) : (
-            <>
-              {latest ? (
-                <>
-                  <div className="h-2.5 rounded-full bg-muted overflow-hidden mb-1">
-                    <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${goalProgress}%` }} />
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {t("accountPage.goalProgress", "{{score}} of {{goal}}: {{left}} points to go.", { score: latest.ats_score, goal, left: Math.max(0, goal - latest.ats_score) })}
-                  </p>
-                </>
-              ) : (
-                <p className="text-xs text-muted-foreground">{t("accountPage.goalFirst", "Your first scan starts the progress bar toward {{goal}}.", { goal })}</p>
-              )}
-            </>
-          )}
-        </div>
-
+        {/* TARGET SCORE CUT (ease audit 2026-12-19): a number to aim a résumé
+            score at is not a step toward a job, and a new account saw it before
+            any job. The saved target_score column is left as it is. */}
         {/* Fix checklist */}
         {latestFixPlan?.fix_plan && (
           <div className="rounded-2xl border border-border bg-card p-5 mb-6">
@@ -2113,8 +2103,6 @@ export default function Account() {
             <>
               {points.length >= 2 && (
                 <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-28 mb-3" role="img" aria-label={t("accountPage.historyAria", "ATS score over time")}>
-                  <line x1={10} y1={goalY} x2={W - 10} y2={goalY} className="stroke-success/40" strokeWidth={1} strokeDasharray="4 4" />
-                  <text x={W - 12} y={goalY - 4} textAnchor="end" className="fill-current text-[9px] text-success/70">{t("accountPage.goalMark", "goal {{goal}}", { goal })}</text>
                   <polyline points={points.map(p => `${p.x},${p.y}`).join(" ")} className="fill-none stroke-primary" strokeWidth={2} />
                   {points.map((p, i) => (
                     <circle key={i} cx={p.x} cy={p.y} r={3} className={p.score >= 70 ? "fill-success" : p.score >= 50 ? "fill-warning" : "fill-destructive"} />
@@ -2128,7 +2116,7 @@ export default function Account() {
               )}
               <div className="space-y-1.5 max-h-56 overflow-y-auto">
                 {scans.map((s) => (
-                  <label key={s.id} className={`flex items-center gap-3 text-sm border rounded-lg px-3 py-2 cursor-pointer transition-colors ${compareIds.includes(s.id) ? "border-primary/50 bg-primary/5" : "border-border/50 hover:bg-muted/20"}`}>
+                  <label key={s.id} data-testid="score-history-row" className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-sm border rounded-lg px-3 py-2 cursor-pointer transition-colors ${compareIds.includes(s.id) ? "border-primary/50 bg-primary/5" : "border-border/50 hover:bg-muted/20"}`}>
                     {scans.length >= 2 && (
                       <input
                         type="checkbox"
@@ -2138,7 +2126,7 @@ export default function Account() {
                       />
                     )}
                     <span className={`font-bold w-8 ${s.ats_score >= 70 ? "text-success" : s.ats_score >= 50 ? "text-warning" : "text-destructive"}`}>{s.ats_score}</span>
-                    <span className="text-muted-foreground text-xs flex-1 truncate">
+                    <span className="text-muted-foreground text-xs flex-1 min-w-[8rem] truncate">
                       {labelEditing === s.id ? (
                         <input
                           autoFocus
@@ -2300,6 +2288,7 @@ export default function Account() {
           onStatus={updateAppStatus}
         /></AccountCardBoundary>
 
+        </>)}
         {/* Pro subscription: the plan, its next charge and Manage or cancel (#plan) */}
         <div className="mb-6 scroll-mt-28" id="plan">
           <AccountCardBoundary name="plan"><ProSubscriptionCard compact /></AccountCardBoundary>

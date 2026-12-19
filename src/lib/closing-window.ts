@@ -1,40 +1,33 @@
 /**
- * APPLY BEFORE IT CLOSES (account, 2026-12-19).
+ * HOW FAST THIS EMPLOYER MOVES (account, 2026-12-19; was "Apply before it closes").
  *
- * How long an employer's postings usually stay up, set against how old this
- * posting is, from two facts only we hold:
+ * The first version printed each employer's fill median as a window and
+ * marked postings "Apply this week". Read against 47 real fill curves, the
+ * median is censored for all but one employer (half its postings never come
+ * down inside 30 days), so the window was dark for nearly everyone. What the
+ * closure log does support is the employer's pace, said only where its own
+ * interval allows (employerPace): a fast taker-down with a young posting, or
+ * an employer whose postings mostly stay up past a month.
  *
- *  - THE WINDOW is the employer's fill median from get_company_fill_curve
- *    (median_days_to_fill): the day by which half of the employer's dated
- *    postings were taken down and not put back up. It is printed only where
- *    the employer page itself would print it (hiringRecordGate's `median`:
- *    a board read to its end, the RPC's own sufficiency, enough employer
- *    dates, 21 days of watching, a share inside its interval), and only over
- *    at least WINDOW_MIN_DATED postings carrying the employer's own date
- *    (dated_n, the sample every duration is computed over). A censored median
- *    (half never came down inside 30 days) is no window: we never invent one.
- *  - THE AGE is the employer's own posted date: days_standing from
- *    get_application_lifecycle (the employer's date or nothing, 20261206110000)
- *    on a tracker row, the board row's postedAt (the employer's date, never our
- *    first sighting) on a Jobs-for-you row. Our discovery date is never an age.
- *
- * Nothing here decides whether to apply. It says where a posting sits against
- * its employer's usual window: "past" (as old as the window or older), "near"
- * (it reaches the window within a week, and is at least half way there), or
- * "early". Past and near carry the "Apply this week" marker.
+ * The age is the employer's own posted date (days_standing on a tracker row,
+ * the board row's postedAt on a Jobs-for-you row); our discovery date is
+ * never an age. Nothing here decides whether to apply.
  */
 import { coverageBand, hiringRecordGate, type HiringRecordRow } from "@/lib/hiring-record-gate";
-import { employerToken } from "@/lib/tracker-intel";
 
 /** The fewest employer-dated postings a window may be stated over. */
 export const WINDOW_MIN_DATED = 30;
-/** "Near": the posting reaches the employer's window within this many days. */
-export const NEAR_DAYS = 7;
-/** How many rows the closing-soon strip lists. */
-export const CLOSING_SOON_MAX = 5;
 
 /** One row of get_company_fill_curve, as much as the window reads. */
-export type WindowCurve = HiringRecordRow & { dated_n?: number | string | null };
+export type WindowCurve = HiringRecordRow & {
+  dated_n?: number | string | null;
+  /** The postings the fourteen-day share was computed over. */
+  n_at_risk_14?: number | string | null;
+  /** The postings the thirty-day share was computed over. */
+  n_at_risk_30?: number | string | null;
+  still_open_30?: number | string | null;
+  still_open_30_hi?: number | string | null;
+};
 
 export interface CloseWindow {
   /** Half of the employer's dated postings were taken down, and not re-listed, by this day. */
@@ -51,7 +44,13 @@ const num = (v: unknown): number => {
   return NaN;
 };
 
-/** The employer's usual window, or null when the record does not support one. */
+/**
+ * The employer's usual window, or null when the record does not support one.
+ * NOT PRINTED ANY MORE (2026-12-19): the median is censored for all but one of
+ * 47 employers read (closing-window-real-curves), so the account says the
+ * employer's pace instead (employerPace below). Kept as the employer page's
+ * own median gate, pinned by that test.
+ */
 export function closeWindow(row: WindowCurve | null | undefined): CloseWindow | null {
   if (!row) return null;
   if (!hiringRecordGate(row).median.ok) return null;
@@ -65,59 +64,49 @@ export function closeWindow(row: WindowCurve | null | undefined): CloseWindow | 
   return { days: Math.max(1, Math.round(median)), sample: Math.round(sample), coverage: band };
 }
 
-export type Urgency = "past" | "near" | "early";
+/** The fourteen-day line needs the LOWER bound of the share at or above this. */
+export const PACE_FAST_MIN_LO = 0.2;
+/** ...and a posting younger than this, by the employer's own date. */
+export const PACE_FAST_MAX_AGE = 14;
+/** The thirty-day line needs this share still up at day 30, with its lower bound past a half. */
+export const PACE_SLOW_MIN_STILL_OPEN = 0.6;
 
-/** Where a posting of this age sits against the window; null without both. */
-export function urgency(win: CloseWindow | null, ageDays: number | null | undefined): Urgency | null {
-  if (!win || typeof ageDays !== "number" || !Number.isFinite(ageDays) || ageDays < 0) return null;
-  if (ageDays >= win.days) return "past";
-  if (ageDays + NEAR_DAYS >= win.days && ageDays * 2 >= win.days) return "near";
-  return "early";
-}
-
-export const applyThisWeek = (u: Urgency | null): boolean => u === "past" || u === "near";
-
-/** The tracker row fields the strip reads. */
-export interface ClosingRow {
-  id: string;
-  company: string;
-  role: string;
-  status: string;
-  job_id?: string | null;
-  apply_url?: string | null;
-  lifecycle_outcome?: string | null;
-  days_standing?: number | null;
-}
-
-export interface ClosingEntry<R extends ClosingRow = ClosingRow> {
-  row: R;
-  age: number;
-  win: CloseWindow;
-  urgency: "past" | "near";
-}
+export type EmployerPace =
+  /** "{{company}} takes down about 1 in {{oneIn}} of its postings within 14 days — this one is {{age}} days old." */
+  | { kind: "fast"; oneIn: number; age: number; sample: number; days: number }
+  /** "Most of {{company}}'s postings stay up past a month — no rush, but don't wait for it." */
+  | { kind: "slow"; sample: number; days: number };
 
 /**
- * The Saved rows to apply to first: still listed, aged from the employer's own
- * date, at an employer with a stated window, past or near it. Most urgent
- * first (age over window), then the shorter window, then the company name.
+ * HOW FAST THIS EMPLOYER MOVES (2026-12-19), from the closure log only:
+ *
+ *  - fast: the fourteen-day share is printable (hiringRecordGate share14), its
+ *    LOWER bound is at least 20%, the posting is under 14 days old by the
+ *    employer's own date, and "1 in N" (N the share's nearest whole inverse)
+ *    sits inside the share's interval. Toast 25% [23%, 27%] is "1 in 4".
+ *  - slow: the thirty-day share is printable (share30), at least 60% of the
+ *    postings were still up at day 30, and the lower bound is past a half.
+ *
+ * Nothing otherwise: no window is ever invented, and a lap-read board is dark.
+ * `age` is whole days since the employer's own date, or null without one.
  */
-export function closingSoon<R extends ClosingRow>(
-  rows: ReadonlyArray<R>,
-  curveOf: (tok: string) => WindowCurve | null | undefined,
-  max = CLOSING_SOON_MAX,
-): ClosingEntry<R>[] {
-  const out: ClosingEntry<R>[] = [];
-  for (const row of rows) {
-    if (row.status !== "saved" || row.lifecycle_outcome !== "still_standing") continue;
-    const age = row.days_standing;
-    if (typeof age !== "number" || !Number.isFinite(age)) continue;
-    const tok = employerToken(row.job_id);
-    if (!tok) continue;
-    const win = closeWindow(curveOf(tok));
-    const u = urgency(win, age);
-    if (!win || (u !== "past" && u !== "near")) continue;
-    out.push({ row, age: Math.floor(age), win, urgency: u });
+export function employerPace(row: WindowCurve | null | undefined, age: number | null | undefined): EmployerPace | null {
+  if (!row) return null;
+  const gate = hiringRecordGate(row);
+  const days = Math.round(num(row.tracking_days));
+  const rate = num(row.fill_rate_14), lo = num(row.fill_rate_14_lo), hi = num(row.fill_rate_14_hi);
+  const n14 = num(row.n_at_risk_14);
+  if (gate.share14.ok && lo >= PACE_FAST_MIN_LO && rate > 0 && n14 > 0 && days > 0
+      && typeof age === "number" && Number.isFinite(age) && age >= 0 && age < PACE_FAST_MAX_AGE) {
+    const oneIn = Math.round(1 / rate);
+    const said = 1 / oneIn;
+    if (oneIn >= 2 && said >= lo && (!Number.isFinite(hi) || said <= hi)) {
+      return { kind: "fast", oneIn, age: Math.floor(age), sample: Math.round(n14), days };
+    }
   }
-  out.sort((a, b) => (b.age / b.win.days - a.age / a.win.days) || (a.win.days - b.win.days) || a.row.company.localeCompare(b.row.company));
-  return out.slice(0, max);
+  const up = num(row.still_open_30), upLo = num(row.still_open_30_lo), n30 = num(row.n_at_risk_30);
+  if (gate.share30.ok && up >= PACE_SLOW_MIN_STILL_OPEN && upLo > 0.5 && n30 > 0 && days > 0) {
+    return { kind: "slow", sample: Math.round(n30), days };
+  }
+  return null;
 }

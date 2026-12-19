@@ -42,25 +42,25 @@ Many files on the page are held by `acct-debug2-1219` (`fix/1219-account-debug2`
 
 | Tool / feature | Value verdict | Ease-of-use verdict | Done here |
 |---|---|---|---|
-| Jobs for you | keep, fix owed | fix owed | — (files held) |
+| Jobs for you | keep, fix owed (match lane) | **fixed** | one filled button per card |
 | Your market: live count, top employers, work mode | keep | keep | — |
-| Your market: pay range | **fixed** | keep | same-level filter, floor 8 |
+| Your market: pay range | **fixed** | **fixed** | same-level filter, floor 8; says how many other-level postings it set aside |
 | Your market: "what these postings ask for" | **fixed** | fix owed (copy) | noise filter, 20 % share floor, plain-language limit copy |
 | Interview prep: must/nice checklist with résumé evidence | **fixed** | keep (collapsed by default) | headings, paragraphs, credentials, degrees, years |
-| Interview prep: questions | **fixed** (was cut-grade) | keep | skill terms only, gap first, years only when short |
-| Know your number (negotiation) | **fixed**, but **not on the page** | fix owed (wire it) | same-level sample, no invented ask, posting floor, ask ≤ posting top |
-| Apply before it closes | **dark: shows nothing** | n/a | — (data, not code) |
-| Companies you follow | keep | fix owed (empty-state copy) | — |
+| Interview prep: questions | **fixed** (was cut-grade) | **fixed** | skill terms only, gap first, years only when short (reads fit-terms years); hidden when only "why us" |
+| Know your number (negotiation) | **fixed**; mounted by round2 | keep | same-level sample, no invented ask, posting floor, ask ≤ posting top |
+| Apply before it closes → **How fast this employer moves** | **replaced** (median censored for 46 of 47 employers) | **fixed** | window line, "Apply this week" and Closing soon strip cut; a 14-day pace line or a stays-up-past-a-month line where the record supports it |
+| Companies you follow | keep | **fixed** | the empty text says what following does and how |
 | Application insights | **fixed** | keep | tallies wait for the floor, role labels |
-| Weekly goal | keep (low value) | fix owed (collapse for new accounts) | — |
+| Weekly goal | keep (low value) | **fixed** | hidden until the first application |
 | Follow-up nudges | keep | keep | — |
-| Gap report / skill gaps | keep one, cut two | fix owed (three copies) | — |
-| Matching résumé | keep (vital) | **fix owed: the main blocker** | — |
-| Score tiles / Target score / Score history | keep history; cut or collapse tiles and target | fix owed | — |
-| Saved searches / Emails & alerts / Email preferences | keep one, merge | fix owed | — |
-| Apply kit / Apply co-pilot | keep one | fix owed | — |
+| Gap report / skill gaps | keep one, cut two | **fixed** | the tracker's inline list and the HQ "top gap" cut; GapReport is the one list |
+| Matching résumé | keep (vital) | **fixed** | the welcome card carries the résumé box and "Show my jobs": one tap to the first result |
+| Score tiles / Target score / Score history | keep history; cut target | **fixed** | Target score cut; score tiles only with a scan; one stat-tile set (HQ tiles cut); tiles, tracker strip and history rows wrap at 360px |
+| Saved searches / Emails & alerts / Email preferences | keep one, merge | **left** | not merged: three write paths, a rewrite rather than an ease fix |
+| Apply kit / Apply co-pilot | keep both | **left** | not redundant: the kit is per row, the co-pilot writes owed letters across saved jobs |
 | Agent surfaces (bridge, queue, status, profile, questions, morning queue) | dormant (APPLY_AGENT_ON=false) | n/a | — |
-| Pro card, credits, security, connected AIs, your data | keep | collapse for a new account | — |
+| Pro card, credits, security, connected AIs, your data | keep | keep | stay visible; every other tool folds for a new account behind "Show all account tools" |
 
 ## Tool by tool: real output before and after
 
@@ -203,13 +203,20 @@ Evidence is now right in these cases:
 
 The marketing case leans on the parser's annualisation and is worth a check by the salary-extract owner.
 
-### 5. Apply before it closes (dark: no output for anyone)
+### 5. Apply before it closes → How fast this employer moves (replaced)
 
-For all 10 Saved-row employers, `get_company_fill_curve` returned `median_days_to_fill: null` and `median_censored: true`. That includes Northwestern Medicine (8,169 dated postings), Workday-scale BD (1,901) and a 48,064-posting Oracle tenant. `sufficient: false` everywhere.
+The first read: for all 10 Saved-row employers, `get_company_fill_curve` returned `median_days_to_fill: null` and `median_censored: true`. A later read of 47 employers (fix/1219-fill-curve, `src/test/closing-window-real-curves.test.ts`) found the median censored for 46 of them: half of most employers' postings are still up at day 30. So the window line, the "Apply this week" marker and the Closing soon strip had nothing true to say. They are cut.
 
-So `ClosingSoonStrip` and `CloseWindowLine` render nothing for every persona. The code is correct and harmless. The value is zero until the fill-curve median is produced.
+What the closure log does support, read for five employers on 2026-12-19 (`src/test/fixtures/fill-curves-2026-12-19.json`):
 
-This is a board/RPC question, not something the account can fix. No migrations or edge functions were allowed here. Verdict: keep the code, report the data gap to the board lane, and don't advertise the feature.
+| Employer | Record | Line now |
+|---|---|---|
+| Toast | 14-day share 25% [22.7%, 27.4%] over 398 | "Toast takes down about 1 in 4 of its postings within 14 days — this one is 6 days old." (postings under 14 days old) |
+| Canva | 35% [28.3%, 42.6%] over 78 | "about 1 in 3" |
+| Stripe | 11% at 14 days; 73% [69.5%, 76.5%] still up at day 30 | "Most of Stripe's postings stay up past a month — no rush, but don't wait for it." |
+| Target, CVS | read in laps | nothing |
+
+Each line's basis ("Over M postings Toast dated itself, last 90 days.") sits in its title. The 14-day line needs the share's own gate, a lower bound of at least 20%, a posting under 14 days old by the employer's date, and a "1 in N" that falls inside the interval. The month line needs the 30-day gate, at least 60% still up, and a lower bound above one half. Otherwise nothing prints.
 
 ### 6. Application insights (fix, done)
 
@@ -380,3 +387,27 @@ These counts come from reading the code (see the inventory below).
 - Tests:
   - new: `src/test/account-tools-usefulness-fixes.test.ts`, `src/test/account-tools-usefulness.harness.test.ts` (real-data assertions)
   - updated: `interview-prep`, `market-sample`, `negotiation-1219`, `negotiation-panel-1219`, `account-tools-1219`, `account-value-1219`
+
+## Ease round 2 (files debug2 held, now in round2)
+
+- `src/pages/Account.tsx`:
+  - The welcome card has a labelled résumé box and one "Show my jobs" button. It saves the matching résumé and scrolls to Jobs for you, which answers. That is one tap from paste to the first result.
+  - A new account (no résumé text anywhere and no tracker row) sees the welcome card, the matching résumé, local history and the account's settings. Everything else waits behind "Show all account tools". Any in-page link (the nav) opens it.
+  - Cut: Target score with its goal line, the "? / ? / 0" score tiles (they now need a scan), the HQ Saved/Applied/Interviewing/Offers tiles (they duplicated the stat tiles), the tracker's inline skill-gap list and the HQ "top gap" (GapReport is the one list), and the Closing soon strip.
+  - The weekly goal waits for the first application.
+  - The tracker row strip, the score tiles and the score-history rows wrap at 360px.
+- `src/components/account/JobsForYouCard.tsx`: each row's Save is outlined, so "See all on the board" is the card's one filled button. The allowance line is in plain words.
+- `src/components/account/CompaniesYouFollow.tsx`: the empty text says what following does.
+- `src/components/account/ClosingSoon.tsx` and `src/lib/closing-window.ts`: `employerPace` and the pace line replace the window.
+- `src/components/account-tools/InterviewPrepPanel.tsx`: reads the résumé's years (fit-terms, unmetered, cached per résumé) and hides a questions list that holds only "why us".
+- `src/components/account-tools/YourMarketCard.tsx`: prints `payLevel.leftOut`.
+- `src/i18n/shards/account/*.json` (9 locales, es/fr/pt with `_many`):
+  - new: `welcome*`, `quietTools*`, `pace*`
+  - rewritten: `jfyFitLimited`, `followEmpty`
+  - removed: `closeWindow*`, `closeAge*`, `closingSoon*`, `applyThisWeek`
+- `src/i18n/shards/account-tools/*.json`: `mktPayLevelLeftOut`.
+- Left as they are, with the reasons:
+  - The three email cards (Saved searches, Emails & alerts, Email preferences) are not merged. Each has its own write path, so a merge would be a rewrite rather than an ease fix. It was not attempted.
+  - The apply co-pilot is not redundant with the per-row apply kit. The co-pilot writes the letters still owed across saved jobs; the kit works on one row.
+  - "Agent Pass" wording stays only where it tells past buyers what happens to what they paid for (`passRetired`, `queueGivenBack`), which is still true. The mandate seed link already renders only while `APPLY_AGENT_ON`.
+- Tests: `src/test/acct-audit-1219/new-account-one-thing-to-do.test.tsx` (mounted page) and `src/test/employer-pace-real-curves.test.tsx` (real rows). Updated: `closing-window`, `company-follows`, `account-unique-robust`, `account-unique-1219`, and the harness.

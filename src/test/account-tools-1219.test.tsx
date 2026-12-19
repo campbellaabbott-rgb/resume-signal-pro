@@ -290,8 +290,10 @@ describe("Interview prep", () => {
     expect(it.asked).toEqual(expect.arrayContaining(["curve:acmefreight", "growth:acmefreight", "layoff:acmefreight"]));
     expect(h.rpcs).toEqual([]);
     expect(document.querySelector('[data-prep-signal="pay"]')?.textContent).toMatch(/Pay stated in the posting: /);
-    expect(h.invokes.map((i) => i.fn)).toEqual(["application-fit"]);
-    expect(h.invokes[0].body).toMatchObject({ jobId: "greenhouse:acmefreight:77" });
+    // application-fit for the posting, and fit-terms (unmetered) for the résumé's years.
+    expect(h.invokes.map((i) => i.fn).sort()).toEqual(["application-fit", "job-fit"]);
+    expect(h.invokes.find((i) => i.fn === "application-fit")?.body).toMatchObject({ jobId: "greenhouse:acmefreight:77" });
+    expect(h.invokes.find((i) => i.fn === "job-fit")?.body).toMatchObject({ action: "fit-terms" });
   });
 
   it("prints Actively hiring when the board's verdict is positive", async () => {
@@ -528,11 +530,12 @@ describe("Interview prep, whenever it is used", () => {
     expect(h.invokes).toEqual([]);
   });
 
-  it("(5) a posting with no readable requirements says so and still asks why-us", async () => {
+  it("(5) a posting with no readable requirements says so, and a why-us-only list is not shown (ease audit 2026-12-19)", async () => {
     mountPrep({ app: app({ job_posting: "Join our friendly team! We love what we do and so will you. ".repeat(3) }) });
     fireEvent.click(screen.getByText("Prepare for this interview"));
-    await screen.findByText(/doesn't list its requirements in a way we can read/);
-    expect(screen.getByText("Why Acme Freight, and why this role now?")).toBeTruthy();
+    await screen.findByText(/doesn't list its requirements in a way we can read\. Read the posting itself/);
+    expect(screen.queryByText("Why Acme Freight, and why this role now?")).toBeNull();
+    expect(document.querySelector('[data-prep="questions"]')).toBeNull();
   });
 
   it("(6) an answer for the résumé before is dropped when the résumé changes", async () => {

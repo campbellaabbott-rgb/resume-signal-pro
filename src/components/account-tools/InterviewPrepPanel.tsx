@@ -28,8 +28,11 @@ import { resumeFingerprint } from "@/lib/gap-report";
 import { dateTime as fmtDateTime } from "@/lib/format";
 import { LayoffFilingChip } from "@/components/jobs/LayoffFilingLine";
 import { ToolBoundary } from "@/components/account-tools/ToolBoundary";
-import { ReadTimeout, withTimeout } from "@/lib/market-sample";
+import { ReadTimeout, readResumeRole, withTimeout } from "@/lib/market-sample";
 import type { TrackerIntel } from "@/components/account/TrackerRowIntel";
+
+/** The years fit-terms reads off the résumé's own employment dates, per résumé, for this tab. */
+const yearsCache = new Map<string, number | null>();
 
 export interface PrepRow extends IntelRow {
   id: string;
@@ -100,6 +103,22 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: Inte
   const [fitFail, setFitFail] = useState<"limit" | "timeout" | "failed" | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [copying, setCopying] = useState(false);
+  // The résumé's years, from its employment dates (fit-terms, unmetered), so a
+  // years question is asked only when the résumé shows fewer than the posting asks.
+  const yearsKey = resume.length >= 100 ? resumeFingerprint(resume) : "";
+  const [years, setYears] = useState<number | null | undefined>(() => (yearsKey && yearsCache.has(yearsKey) ? yearsCache.get(yearsKey) : undefined));
+  useEffect(() => {
+    if (!open || !yearsKey || !canFit || app.status !== "interviewing") return;
+    if (yearsCache.has(yearsKey)) { setYears(yearsCache.get(yearsKey)); return; }
+    let cancelled = false;
+    void readResumeRole(resume).then((r) => {
+      const y = typeof r.years === "number" ? r.years : null;
+      yearsCache.set(yearsKey, y);
+      if (!cancelled) setYears(y);
+    });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, yearsKey, app.status]);
 
   useEffect(() => {
     if (!canFit) { setFit(null); setFitFail(null); return; }
@@ -126,8 +145,8 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: Inte
   }, [open, key, app.status, attempt]);
 
   const model: PrepModel | null = useMemo(
-    () => (open && posting && fit !== undefined ? buildPrep(posting, resume, fit) : null),
-    [open, posting, resume, fit],
+    () => (open && posting && fit !== undefined ? buildPrep(posting, resume, fit, years ?? null) : null),
+    [open, posting, resume, fit, years],
   );
 
   if (app.status !== "interviewing") return null;
@@ -265,7 +284,7 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: Inte
               )}
               {!resume && <p className="text-xs text-muted-foreground">{t("accountTools.prepNoResume", "Add your résumé to see which of these requirements it already shows.")}</p>}
               {model.source === "phrases" && <p className="text-xs text-muted-foreground">{t("accountTools.prepFromPhrases", "This posting has no requirements heading, so these are the lines whose own wording says required or preferred.")}</p>}
-              {model.source === "none" && <p className="text-xs text-muted-foreground">{t("accountTools.prepNoneFound", "This posting doesn't list its requirements in a way we can read. Use the questions below and the posting itself.")}</p>}
+              {model.source === "none" && <p className="text-xs text-muted-foreground">{t("accountTools.prepNoneFound", "This posting doesn\'t list its requirements in a way we can read. Read the posting itself before the interview.")}</p>}
               {itemList(t("accountTools.prepMustTitle", "What they require"), model.must, "must")}
               {itemList(t("accountTools.prepNiceTitle", "Nice to have"), model.nice, "nice")}
 
@@ -282,12 +301,13 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: Inte
                 </div>
               </div>
 
-              <div data-prep="questions">
+              {/* Hidden when the only question is "why us": every interview asks it, so it is no prep (ease audit 2026-12-19). */}
+              {model.questions.some((q) => q.kind !== "why") && <div data-prep="questions">
                 <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">{t("accountTools.prepQuestionsTitle", "Questions to expect")}</h4>
                 <ol className="list-decimal space-y-1.5 pl-5 text-sm text-foreground">
                   {model.questions.map((q, i) => <li key={`${q.kind}-${i}`}>{questionText(q)}</li>)}
                 </ol>
-              </div>
+              </div>}
 
               <div className="flex flex-col gap-2 sm:flex-row">
                 <button type="button" onClick={() => void copy(model)} disabled={copying} className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90">

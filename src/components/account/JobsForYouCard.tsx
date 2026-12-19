@@ -284,7 +284,8 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                       )}
                     </div>
                     {(() => { const tok = employerToken(m.id); return tok ? <CloseWindowLine company={m.company} age={days} curve={curveOf(tok)} /> : null; })()}
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {/* One filled button on the card, "See all on the board"; each row's actions are outlined (ease audit 2026-12-19). */}
+                    <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="jfy-row-actions">
                       <button
                         type="button"
                         onClick={() => void save(m)}
@@ -292,7 +293,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                         aria-label={isTracked
                           ? t("accountView.jfyTrackedLabel", "{{title}} is in your tracker", { title: m.title })
                           : t("accountView.jfySaveLabel", "Save {{title}} to your tracker", { title: m.title })}
-                        className={`inline-flex min-h-9 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${isTracked ? "bg-success/10 text-success" : "bg-primary text-primary-foreground hover:bg-primary/90"} disabled:cursor-default`}
+                        className={`inline-flex min-h-9 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${isTracked ? "bg-success/10 text-success" : "border border-primary/40 text-primary hover:bg-primary/10"} disabled:cursor-default`}
                       >
                         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : isTracked ? <BookmarkCheck className="w-3.5 h-3.5" /> : <BookmarkPlus className="w-3.5 h-3.5" />}
                         {isTracked ? t("accountView.jfyTracked", "In tracker") : t("accountView.jfySave", "Save to tracker")}
@@ -316,7 +317,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
           {result.matches.length > 0 && curves.failed && <CurvesFailedLine onRetry={curves.retry} />}
           {result.fitFailed > 0 && result.fitLimit && (
             <p className="text-xs text-warning mb-3" data-fit-limited="">
-              {t("accountView.jfyFitLimited", "The fit-scoring allowance is used up for now, so some jobs aren't ranked yet. The board shows them all.")}
+              {t("accountView.jfyFitLimited", "We've ranked as many jobs as we can for now, so some aren't ranked yet. The board shows them all.")}
             </p>
           )}
           {result.fitFailed > 0 && !result.fitLimit && (

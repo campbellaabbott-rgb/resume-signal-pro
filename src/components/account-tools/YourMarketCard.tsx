@@ -196,6 +196,10 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
           ) : (
             <p className={note}>{t("accountTools.mktPayNone", "None of these postings states pay.")}</p>
           )}
+          {/* The pay figures read only postings at the résumé's own level; say how many were set aside. */}
+          {(summary.payLevel?.leftOut ?? 0) > 0 && (
+            <p className={note} data-mkt="pay-level-left-out">{t("accountTools.mktPayLevelLeftOut", "Set aside from these pay figures: {{n}} postings at a different level from your experience.", { n: fmtCount(summary.payLevel?.leftOut ?? 0, { lng }) })}</p>
+          )}
         </div>
 
         <div data-mkt="modes">

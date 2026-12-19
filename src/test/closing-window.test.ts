@@ -9,7 +9,7 @@
  * rows by how far through their employer's window they are.
  */
 import { describe, expect, it } from "vitest";
-import { applyThisWeek, closeWindow, closingSoon, urgency, WINDOW_MIN_DATED, type ClosingRow, type WindowCurve } from "@/lib/closing-window";
+import { closeWindow, WINDOW_MIN_DATED, type WindowCurve } from "@/lib/closing-window";
 import { BOARD_COLLISION_ROWS } from "@/lib/board-collisions";
 
 const CURVE: WindowCurve = {
@@ -60,77 +60,5 @@ describe("the employer's window", () => {
   });
 });
 
-describe("where a posting sits against it", () => {
-  const win = closeWindow(CURVE)!;
-  it("is past at or beyond the window, near within a week and half way, early before", () => {
-    expect(urgency(win, 12)).toBe("past");
-    expect(urgency(win, 30)).toBe("past");
-    expect(urgency(win, 6)).toBe("near");
-    expect(urgency(win, 5)).toBe("early");
-    expect(urgency(win, 0)).toBe("early");
-  });
-
-  it("needs both the window and an employer-stated age", () => {
-    expect(urgency(null, 20)).toBeNull();
-    expect(urgency(win, null)).toBeNull();
-    expect(urgency(win, -1)).toBeNull();
-    expect(urgency(win, Number.NaN)).toBeNull();
-  });
-
-  it("a short window does not mark a posting on its first days", () => {
-    const short = closeWindow({ ...CURVE, median_days_to_fill: 4 })!;
-    expect(urgency(short, 1)).toBe("early");
-    expect(urgency(short, 2)).toBe("near");
-  });
-
-  it("marks past and near only", () => {
-    expect(applyThisWeek("past")).toBe(true);
-    expect(applyThisWeek("near")).toBe(true);
-    expect(applyThisWeek("early")).toBe(false);
-    expect(applyThisWeek(null)).toBe(false);
-  });
-});
-
-describe("the closing-soon strip's rows", () => {
-  const row = (id: string, over: Partial<ClosingRow>): ClosingRow => ({
-    id, company: id.toUpperCase(), role: "Analyst", status: "saved", job_id: `greenhouse:${id}:1`, lifecycle_outcome: "still_standing", days_standing: 20, ...over,
-  });
-  const curves: Record<string, WindowCurve> = {
-    a: CURVE, // window 12
-    b: { ...CURVE, median_days_to_fill: 30 }, // window 30
-    c: { ...CURVE, median_days_to_fill: 10 },
-  };
-  const curveOf = (tok: string) => curves[tok];
-
-  it("orders Saved, still-listed rows by how far through the window they are", () => {
-    const rows = [
-      row("b", { days_standing: 25 }), // 25/30 near
-      row("a", { days_standing: 20 }), // 20/12 past
-      row("c", { days_standing: 11 }), // 11/10 past
-    ];
-    const out = closingSoon(rows, curveOf);
-    expect(out.map((e) => e.row.id)).toEqual(["a", "c", "b"]);
-    expect(out.map((e) => e.urgency)).toEqual(["past", "past", "near"]);
-    expect(out[0].win).toEqual({ days: 12, sample: 140, coverage: "plain" });
-  });
-
-  it("leaves out applied rows, postings no longer listed, undated postings, unknown and shared employers, and early ones", () => {
-    const shared = BOARD_COLLISION_ROWS[0][0];
-    const rows = [
-      row("a", { status: "applied" }),
-      row("a", { lifecycle_outcome: "came_down" }),
-      row("a", { lifecycle_outcome: null }),
-      row("a", { days_standing: null }),
-      row("z", {}),
-      row("s", { job_id: `lever:${shared}:1` }),
-      row("b", { days_standing: 3 }),
-      row("m", { job_id: null }),
-    ];
-    expect(closingSoon(rows, (tok) => (tok === shared ? CURVE : curves[tok]))).toEqual([]);
-  });
-
-  it("lists at most five", () => {
-    const rows = Array.from({ length: 8 }, (_, i) => row("a", { id: `r${i}`, days_standing: 20 + i }));
-    expect(closingSoon(rows, curveOf)).toHaveLength(5);
-  });
-});
+// Where a posting sits against the window, and the closing-soon strip, are cut
+// (2026-12-19): the account says the employer's pace instead (employer-pace-real-curves).

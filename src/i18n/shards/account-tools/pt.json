@@ -49,7 +49,7 @@
     "prepMustTitle": "O que exigem",
     "prepNiceTitle": "Desejável",
     "prepFromPhrases": "Este anúncio não tem uma seção de requisitos, então estas são as linhas que dizem, com as próprias palavras, obrigatório ou desejável.",
-    "prepNoneFound": "Este anúncio não lista os requisitos de um jeito que conseguimos ler. Use as perguntas abaixo e o próprio anúncio.",
+    "prepNoneFound": "Este anúncio não lista os requisitos de um jeito que conseguimos ler. Leia o próprio anúncio antes da entrevista.",
     "prepEvidence": "Seu currículo:",
     "prepNoEvidence": "Ainda não está no seu currículo. Prepare um exemplo real ou diga como você aprenderia.",
     "prepMissingTerms": "Não aparece no seu currículo: {{terms}}",
@@ -162,6 +162,7 @@
     "negNoteAskNeutral": "Considerando o que eu traria para a função, há margem para melhorar o salário-base?",
     "negAskNone": "Há poucas vagas deste nível que informam o salário para servir de referência, por isso nenhum valor é sugerido. A mensagem pede margem sem citar um número.",
     "negLevelLeftOut": "Mais {{n}} vagas indicam outro nível no título, como sênior ou estágio, e ficam de fora.",
-    "negOfferUnderPosting": "Sua oferta está abaixo do menor salário que a própria vaga informa. Esse é o argumento mais forte para levantar."
+    "negOfferUnderPosting": "Sua oferta está abaixo do menor salário que a própria vaga informa. Esse é o argumento mais forte para levantar.",
+    "mktPayLevelLeftOut": "Deixadas fora destes números de salário: {{n}} vagas de um nível diferente da sua experiência."
   }
 }

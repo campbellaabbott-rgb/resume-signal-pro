@@ -36,8 +36,8 @@ const at = (bundle: Record<string, unknown>, k: string) =>
   k.split(".").reduce<unknown>((o, p) => (o && typeof o === "object" ? (o as Record<string, unknown>)[p] : undefined), bundle);
 const shard = (lng: string) => JSON.parse(read(`src/i18n/shards/account/${lng}.json`)).accountView as Record<string, string>;
 const NEW = [
-  "closeWindow_one", "closeWindow_other", "closeWindowQualified", "applyThisWeek", "closeAgeToday", "closeAge_one", "closeAge_other", "closeAgeUnstated",
-  "closingSoonTitle", "closingSoonSub", "closingSoonRow", "closingSoonPast_one", "closingSoonPast_other", "closingSoonNear_one", "closingSoonNear_other", "closingSoonSample",
+  "paceFast_one", "paceFast_other", "paceFastToday", "paceSlow", "paceBasis",
+  "welcomeResumeLabel", "welcomeResumePlaceholder", "welcomeShowJobs", "welcomeShowJobsSaving", "welcomeResumeFile", "quietToolsNote", "quietToolsShow",
   "followName", "followFailed", "followAlready", "followDone", "followingLabel", "followLabel", "following", "follow", "followDoneHere",
   "followSearchPh", "followSearchError", "followSearchNone", "followHitOpen", "followShort", "unfollowFailed",
   "followReading", "followReadFailed", "followOpenRole", "followOpenAll", "followNew", "followMailOn", "followMailOff", "unfollowLabel", "unfollow",
@@ -74,10 +74,11 @@ describe("the new account lines, in every language", () => {
     }
   });
 
-  it("the window line says what the number is and never calls our discovery date an age", () => {
+  it("the pace line says what the number is and never calls our discovery date an age", () => {
     const en = shard("en");
-    expect(en.closeWindow_other).toMatch(/Half of \{\{company\}\}'s postings are taken down, and not put back up, within \{\{count\}\} days/);
-    expect(en.closeWindow_other).toMatch(/measured over \{\{m\}\} postings \{\{company\}\} dated itself/);
+    expect(en.paceFast_other).toMatch(/takes down about 1 in \{\{n\}\} of its postings within 14 days — this one is \{\{count\}\} days old/);
+    expect(en.paceBasis).toMatch(/Over \{\{m\}\} postings \{\{company\}\} dated itself, last \{\{days\}\} days/);
+    for (const gone of ["closeWindow_other", "applyThisWeek", "closingSoonTitle"]) expect(en[gone], gone).toBeUndefined();
     const src = codeOf(read("src/components/account/ClosingSoon.tsx")) + codeOf(read("src/lib/closing-window.ts"));
     expect(src).not.toMatch(/first_seen|firstSeen|lastSeen|created_at/);
   });
@@ -114,16 +115,16 @@ describe("the account's order", () => {
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
-  it("opens the tracker with its purpose and the closing-soon strip, and each saved row carries its window and a follow", () => {
+  it("opens the tracker with its purpose, no closing-soon strip, and each saved row carries its employer's pace and a follow", () => {
     const tracker = page.slice(pos('id="pipeline"'), pos("<CompaniesYouFollow"));
-    expect(tracker.indexOf("accountView.trackerPurpose")).toBeLessThan(tracker.indexOf("<ClosingSoonStrip"));
-    expect(tracker.indexOf("<ClosingSoonStrip")).toBeLessThan(tracker.indexOf("<WeeklyGoal"));
+    expect(tracker).not.toContain("<ClosingSoonStrip");
+    expect(tracker.indexOf("accountView.trackerPurpose")).toBeLessThan(tracker.indexOf("<WeeklyGoal"));
     expect(tracker).toMatch(/a\.status === "saved" && a\.lifecycle_outcome === "still_standing" && employerToken\(a\.job_id\) && \(\s*<AccountCardBoundary name="row-window" quiet><CloseWindowLine/);
     expect(tracker).toContain("<FollowButton userId={user.id} token={employerToken(a.job_id)}");
   });
 
   it("puts every card and every row piece inside its own boundary", () => {
-    for (const card of ["JobsForYouCard", "InterviewsHub", "ClosingSoonStrip", "WeeklyGoal", "CompaniesYouFollow", "SavedSearchesCard", "NotificationsPanel",
+    for (const card of ["JobsForYouCard", "InterviewsHub", "WeeklyGoal", "CompaniesYouFollow", "SavedSearchesCard", "NotificationsPanel",
       "ClosedReplacementsPanel", "ApplicationInsights", "GapReport", "LocalHistoryOffer", "SetupChecklist", "AgentBridgeCard", "ApplyQueuePanel",
       "ApplyCopilotPanel", "ProSubscriptionCard", "WithdrawalPanel", "CreditsAndPurchases", "SecurityCard", "AccountSettingsCards", "DataPrivacyCard",
       "TrackerRowIntel", "CloseWindowLine", "FollowButton", "FollowUpNudge"]) {

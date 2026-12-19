@@ -49,7 +49,7 @@
     "prepMustTitle": "Ce qui est exigé",
     "prepNiceTitle": "Souhaité",
     "prepFromPhrases": "Cette offre n'a pas de rubrique d'exigences : voici les lignes qui disent elles-mêmes « requis » ou « souhaité ».",
-    "prepNoneFound": "Cette offre ne liste pas ses exigences d'une façon que nous pouvons lire. Servez-vous des questions ci-dessous et de l'offre elle-même.",
+    "prepNoneFound": "Cette offre ne liste pas ses exigences d'une façon que nous pouvons lire. Lisez l'offre elle-même avant l'entretien.",
     "prepEvidence": "Votre CV :",
     "prepNoEvidence": "Pas encore dans votre CV. Préparez un exemple réel, ou dites comment vous l'apprendriez.",
     "prepMissingTerms": "Absent de votre CV : {{terms}}",
@@ -162,6 +162,7 @@
     "negNoteAskNeutral": "Compte tenu de ce que j'apporterais au poste, y a-t-il une marge pour améliorer le salaire de base ?",
     "negAskNone": "Trop peu d'offres de ce niveau indiquent un salaire pour s'y appuyer : aucun chiffre n'est donc proposé. Le message demande une marge sans citer de montant.",
     "negLevelLeftOut": "{{n}} autres offres indiquent un autre niveau dans leur intitulé, comme senior ou stage, et sont écartées.",
-    "negOfferUnderPosting": "Votre offre est inférieure au salaire le plus bas indiqué par l'annonce elle-même. C'est l'argument le plus solide à avancer."
+    "negOfferUnderPosting": "Votre offre est inférieure au salaire le plus bas indiqué par l'annonce elle-même. C'est l'argument le plus solide à avancer.",
+    "mktPayLevelLeftOut": "Écartées de ces chiffres de salaire : {{n}} offres d'un autre niveau que votre expérience."
   }
 }

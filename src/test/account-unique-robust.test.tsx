@@ -97,7 +97,7 @@ vi.mock("@/lib/account-job-actions", async (orig) => {
 
 import { AccountCardBoundary } from "@/components/account/AccountCardBoundary";
 import { CompaniesYouFollow } from "@/components/account/CompaniesYouFollow";
-import { ClosingSoonStrip, clearFillCurveCache, useFillCurves, CurvesFailedLine } from "@/components/account/ClosingSoon";
+import { CloseWindowLine, clearFillCurveCache, useFillCurves, CurvesFailedLine } from "@/components/account/ClosingSoon";
 import { JobsForYouCard } from "@/components/account/JobsForYouCard";
 import { clearTrackerIntelCache } from "@/components/account/TrackerRowIntel";
 import { followCompany, resetFollows, type FollowRow } from "@/lib/company-follows";
@@ -360,25 +360,13 @@ describe("Apply before it closes", () => {
     err.mockRestore();
   });
 
-  it("(5) 2,000 tracker rows: the strip lists the five most urgent", () => {
-    const rows = Array.from({ length: 2000 }, (_, i) => ({
-      id: `r${i}`, company: `Co${i}`, role: "Analyst", status: i % 3 === 0 ? "saved" : "applied", job_id: `greenhouse:co${i % 40}:${i}`,
-      lifecycle_outcome: "still_standing", days_standing: i % 30,
-    }));
-    render(<ClosingSoonStrip rows={rows} curveOf={() => CURVE} />);
-    expect(document.querySelectorAll("[data-closing-row]")).toHaveLength(5);
-  });
-
-  it("(5) rows and curves missing optional fields render nothing rather than break", () => {
-    const rows = [
-      { id: "a", company: "A", role: "", status: "saved", job_id: "greenhouse:a:1", lifecycle_outcome: "still_standing", days_standing: 20 },
-      { id: "b", company: "B", role: "R", status: "saved" },
-      { id: "c", company: "C", role: "R", status: "saved", job_id: "greenhouse:c:1", lifecycle_outcome: "still_standing", days_standing: 20 },
-    ];
-    render(<ClosingSoonStrip rows={rows} curveOf={(tok) => (tok === "a" ? CURVE : ({ median_days_to_fill: 5 } as WindowCurve))} />);
-    const items = document.querySelectorAll("[data-closing-row]");
-    expect(items).toHaveLength(1);
-    expect(items[0]).toHaveTextContent("A");
+  it("(5) curves missing optional fields print no pace line rather than break", () => {
+    const { container } = render(<>
+      <CloseWindowLine company="A" age={3} curve={CURVE} />
+      <CloseWindowLine company="B" age={3} curve={{ median_days_to_fill: 5 } as WindowCurve} />
+      <CloseWindowLine company="C" age={null} curve={undefined} />
+    </>);
+    expect(container.querySelectorAll("[data-testid=close-window]")).toHaveLength(0);
   });
 });
 

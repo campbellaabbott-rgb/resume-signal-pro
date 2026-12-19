@@ -1,26 +1,25 @@
 /**
- * APPLY BEFORE IT CLOSES, ON THE ACCOUNT PAGE (2026-12-19).
- *
- * Three pieces, one rule (lib/closing-window): an employer's usual window is
- * its fill median from the closure log, stated with its sample, and a
- * posting's age is the employer's own date.
+ * HOW FAST THIS EMPLOYER MOVES, ON THE ACCOUNT PAGE (2026-12-19).
  *
  *  - CloseWindowLine: one line under a Saved tracker row or a Jobs-for-you
- *    row, "Half of Acme's postings are taken down within 12 days ...", with
- *    the "Apply this week" marker when the posting is past or near it.
- *  - ClosingSoonStrip: at the top of the tracker, the Saved rows past or near
- *    their employer's window, most urgent first.
+ *    row, from lib/closing-window's employerPace: "Toast takes down about 1 in
+ *    4 of its postings within 14 days — this one is 6 days old." or "Most of
+ *    Stripe's postings stay up past a month — no rush, but don't wait for it.",
+ *    with its basis in the line's title. Nothing otherwise.
  *  - useFillCurves: one batched get_company_fill_curve read for tokens the
  *    page does not already hold (Jobs for you, followed companies), kept for
- *    this tab for 30 minutes, with a 15-second clock. A failed read prints no
- *    window and offers Try again (CurvesFailedLine).
+ *    this tab for 30 minutes, with a 15-second clock. A failed read prints
+ *    nothing and offers Try again (CurvesFailedLine).
+ *
+ * The median window line, the "Apply this week" marker and the Closing soon
+ * strip are gone: the median was censored for 46 of 47 employers read.
  */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlarmClock, ExternalLink, Hourglass } from "lucide-react";
+import { Hourglass } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { withTimeout } from "@/lib/account-reads";
-import { applyThisWeek, closeWindow, closingSoon, urgency, type ClosingRow, type CloseWindow, type WindowCurve } from "@/lib/closing-window";
+import { employerPace, type WindowCurve } from "@/lib/closing-window";
 
 const CURVE_CACHE_MS = 30 * 60 * 1000;
 /** The fill-curve read's own cap on tokens per call. */
@@ -92,87 +91,25 @@ export function CurvesFailedLine({ onRetry, what = "windows" }: { onRetry: () =>
   );
 }
 
-/** "Half of Acme's postings ..." with its sample, and the coverage caveat where it applies. */
-function windowSentence(t: ReturnType<typeof useTranslation>["t"], company: string, win: CloseWindow): string {
-  const base = t("accountView.closeWindow", "Half of {{company}}'s postings are taken down, and not put back up, within {{count}} days: measured over {{m}} postings {{company}} dated itself.", { company, count: win.days, m: win.sample });
-  return win.coverage === "qualified"
-    ? `${base} ${t("accountView.closeWindowQualified", "Many of its postings carry no date, so this speaks for the ones that do.")}`
-    : base;
-}
-
-export function ApplyThisWeekMarker() {
-  const { t } = useTranslation();
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-xs font-semibold text-warning whitespace-nowrap" data-apply-this-week>
-      <AlarmClock className="w-3 h-3 shrink-0" />
-      {t("accountView.applyThisWeek", "Apply this week")}
-    </span>
-  );
-}
-
 /**
- * The window line for one posting. `age` is whole days since the employer's
- * own posted date, or null when it gave none. Renders nothing without a
- * stated window.
+ * The employer's pace for one posting. `age` is whole days since the
+ * employer's own posted date, or null when it gave none. Renders nothing when
+ * the record does not support a line.
  */
-export function CloseWindowLine({ company, age, curve, sayUnstated = true }: { company: string; age: number | null; curve: WindowCurve | null | undefined; sayUnstated?: boolean }) {
+export function CloseWindowLine({ company, age, curve }: { company: string; age: number | null; curve: WindowCurve | null | undefined }) {
   const { t } = useTranslation();
-  const win = closeWindow(curve);
-  if (!win) return null;
-  const u = urgency(win, age);
+  const pace = employerPace(curve, age);
+  if (!pace) return null;
+  const basis = t("accountView.paceBasis", "Over {{m}} postings {{company}} dated itself, last {{days}} days.", { m: pace.sample, company, days: pace.days });
+  const line = pace.kind === "fast"
+    ? (pace.age === 0
+      ? t("accountView.paceFastToday", "{{company}} takes down about 1 in {{n}} of its postings within 14 days — this one was posted today.", { company, n: pace.oneIn })
+      : t("accountView.paceFast", "{{company}} takes down about 1 in {{n}} of its postings within 14 days — this one is {{count}} days old.", { company, n: pace.oneIn, count: pace.age }))
+    : t("accountView.paceSlow", "Most of {{company}}'s postings stay up past a month — no rush, but don't wait for it.", { company });
   return (
-    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground" data-testid="close-window" data-urgency={u ?? "unknown"}>
-      {applyThisWeek(u) && <ApplyThisWeekMarker />}
-      <span className="inline-flex items-start gap-1">
-        <Hourglass className="w-3 h-3 mt-0.5 shrink-0" />
-        <span>
-          {typeof age === "number"
-            ? `${age === 0 ? t("accountView.closeAgeToday", "Posted today.") : t("accountView.closeAge", "Posted {{count}} days ago.", { count: age })} `
-            : sayUnstated ? `${t("accountView.closeAgeUnstated", "The employer gives no posting date.")} ` : ""}
-          {windowSentence(t, company, win)}
-        </span>
-      </span>
+    <p className="mt-1 flex items-start gap-1 text-xs text-muted-foreground" data-testid="close-window" data-pace={pace.kind} title={basis}>
+      <Hourglass className="w-3 h-3 mt-0.5 shrink-0" />
+      <span>{line} <span className="sr-only">{basis}</span></span>
     </p>
-  );
-}
-
-/** The Saved rows past or near their employer's window, most urgent first; nothing when none are. */
-export function ClosingSoonStrip<R extends ClosingRow>({ rows, curveOf }: { rows: ReadonlyArray<R>; curveOf: (tok: string) => WindowCurve | null | undefined }) {
-  const { t } = useTranslation();
-  const entries = closingSoon(rows, curveOf);
-  if (entries.length === 0) return null;
-  return (
-    <section className="rounded-xl border border-warning/30 bg-warning/5 p-3 mb-3" data-testid="closing-soon" aria-labelledby="closing-soon-title">
-      <h3 id="closing-soon-title" className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-        <AlarmClock className="w-4 h-4 text-warning shrink-0" />
-        {t("accountView.closingSoonTitle", "Closing soon at these employers")}
-      </h3>
-      <p className="text-xs text-muted-foreground mt-0.5 mb-2">
-        {t("accountView.closingSoonSub", "Saved jobs as old as, or nearly as old as, the time this employer's postings usually stay up. From the postings we watched come down, aged by the employer's own date.")}
-      </p>
-      <ol className="space-y-2">
-        {entries.map(({ row, age, win, urgency: u }) => (
-          <li key={row.id} className="rounded-lg border border-border bg-card px-3 py-2" data-closing-row={row.id}>
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="min-w-0 flex-1 text-sm font-medium text-foreground">
-                {row.role ? t("accountView.closingSoonRow", "{{role}} at {{company}}", { role: row.role, company: row.company }) : row.company}
-              </p>
-              {row.apply_url && (
-                <a href={row.apply_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90">
-                  {t("accountPage.doApplyNow", "Apply now")} <ExternalLink className="w-3 h-3" />
-                </a>
-              )}
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {u === "past"
-                ? t("accountView.closingSoonPast", "Posted {{count}} days ago; half of {{company}}'s postings are down by day {{n}}.", { count: age, company: row.company, n: win.days })
-                : t("accountView.closingSoonNear", "Posted {{age}} days ago; half of {{company}}'s postings are down by day {{n}}, {{count}} days from now.", { age, company: row.company, n: win.days, count: win.days - age })}
-              {" "}
-              {t("accountView.closingSoonSample", "From {{m}} postings it dated itself.", { m: win.sample })}
-            </p>
-          </li>
-        ))}
-      </ol>
-    </section>
   );
 }

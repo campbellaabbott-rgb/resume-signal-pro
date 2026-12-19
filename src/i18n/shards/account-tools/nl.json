@@ -49,7 +49,7 @@
     "prepMustTitle": "Wat ze eisen",
     "prepNiceTitle": "Pré",
     "prepFromPhrases": "Deze vacature heeft geen kopje met eisen, dus dit zijn de regels die zelf vereist of gewenst zeggen.",
-    "prepNoneFound": "Deze vacature somt haar eisen niet op een manier op die we kunnen lezen. Gebruik de vragen hieronder en de vacature zelf.",
+    "prepNoneFound": "Deze vacature somt haar eisen niet op een manier op die we kunnen lezen. Lees de vacature zelf vóór het gesprek.",
     "prepEvidence": "Je cv:",
     "prepNoEvidence": "Nog niet in je cv. Bereid een echt voorbeeld voor, of vertel hoe je het zou leren.",
     "prepMissingTerms": "Niet genoemd in je cv: {{terms}}",
@@ -162,6 +162,7 @@
     "negNoteAskNeutral": "Gezien wat ik in deze rol meebreng: is er ruimte om het basissalaris te verbeteren?",
     "negAskNone": "Te weinig vacatures op dit niveau noemen een salaris om naar te verwijzen, dus we stellen geen bedrag voor. Het bericht vraagt om ruimte zonder een bedrag te noemen.",
     "negLevelLeftOut": "Nog {{n}} vacatures noemen een ander niveau in de titel, zoals senior of stage, en tellen niet mee.",
-    "negOfferUnderPosting": "Je aanbod ligt onder het laagste salaris dat deze vacature zelf noemt. Dat is het sterkste punt om aan te kaarten."
+    "negOfferUnderPosting": "Je aanbod ligt onder het laagste salaris dat deze vacature zelf noemt. Dat is het sterkste punt om aan te kaarten.",
+    "mktPayLevelLeftOut": "Buiten deze salariscijfers gelaten: {{n}} vacatures op een ander niveau dan je ervaring."
   }
 }

@@ -49,7 +49,7 @@
     "prepMustTitle": "Was verlangt wird",
     "prepNiceTitle": "Wünschenswert",
     "prepFromPhrases": "Diese Anzeige hat keine Überschrift für Anforderungen, daher sind dies die Zeilen, die selbst „erforderlich“ oder „wünschenswert“ sagen.",
-    "prepNoneFound": "Diese Anzeige listet ihre Anforderungen nicht so auf, dass wir sie lesen können. Nutze die Fragen unten und die Anzeige selbst.",
+    "prepNoneFound": "Diese Anzeige listet ihre Anforderungen nicht so auf, dass wir sie lesen können. Lies vor dem Gespräch die Anzeige selbst.",
     "prepEvidence": "Dein Lebenslauf:",
     "prepNoEvidence": "Noch nicht in deinem Lebenslauf. Bereite ein echtes Beispiel vor oder sag, wie du es lernen würdest.",
     "prepMissingTerms": "Nicht in deinem Lebenslauf genannt: {{terms}}",
@@ -162,6 +162,7 @@
     "negNoteAskNeutral": "Mit Blick auf das, was ich in die Rolle einbringe: Gibt es beim Grundgehalt noch Spielraum?",
     "negAskNone": "Zu wenige Stellenanzeigen auf dieser Stufe nennen ein Gehalt, um sich darauf zu berufen, daher schlagen wir keine Zahl vor. Die Nachricht fragt nach Spielraum, ohne eine Zahl zu nennen.",
     "negLevelLeftOut": "{{n}} weitere Stellenanzeigen nennen im Titel eine andere Stufe, etwa Senior oder Praktikum, und werden nicht mitgezählt.",
-    "negOfferUnderPosting": "Dein Angebot liegt unter dem niedrigsten Gehalt, das diese Stellenanzeige selbst nennt. Das ist das stärkste Argument, das du ansprechen kannst."
+    "negOfferUnderPosting": "Dein Angebot liegt unter dem niedrigsten Gehalt, das diese Stellenanzeige selbst nennt. Das ist das stärkste Argument, das du ansprechen kannst.",
+    "mktPayLevelLeftOut": "Bei diesen Gehaltszahlen außen vor: {{n}} Stellenanzeigen auf einer anderen Stufe als deine Erfahrung."
   }
 }
