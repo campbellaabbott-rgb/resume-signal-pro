@@ -86,7 +86,17 @@ describe("the bake ran and checked itself", () => {
 describe("SEO-011a: one Organization on every page, and everything that means us points at it", () => {
   it("every written page carries the #org node and the WebSite's @id and publisher", () => {
     let read = 0;
-    for (const rel of filesUnder(DIST).filter((f) => f.endsWith("index.html")).slice(0, 400)) {
+    // A TOMBSTONE IS NOT A PAGE OF OURS TO MARK UP. The bake writes a
+    // sub-kilobyte "No longer a page on this site" page, with no app and no
+    // JSON-LD by design (prerender-pages.mjs, companyCarryState), for an
+    // address whose stub outlived COMPANY_STUB_KEEP_DAYS. The offline bake
+    // reads the committed ledger, so its company stubs turned into tombstones
+    // on 2026-12-17 (60 days after the ledger was built) and this check began
+    // failing on them. Every other written page still carries the #org node.
+    const pages = filesUnder(DIST).filter((f) => f.endsWith("index.html"))
+      .filter((f) => !readFileSync(join(DIST, f), "utf8").includes("<title>No longer a page on this site</title>"));
+    expect(pages.length).toBeGreaterThan(50);
+    for (const rel of pages.slice(0, 400)) {
       const blocks = jsonLdBlocks(readFileSync(join(DIST, rel), "utf8")) as Array<Record<string, unknown>>;
       const org = blocks.find((b) => b["@type"] === "Organization" && b["@id"] === `${SITE}/#org`);
       expect(org, rel).toBeTruthy();
