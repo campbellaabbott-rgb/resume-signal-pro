@@ -16,7 +16,7 @@
  * Results are kept for this tab for 30 minutes per résumé, so reloading the
  * account page does not spend the fit-scoring allowance again.
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Bell, BookmarkCheck, BookmarkPlus, ExternalLink, Loader2, Sparkles } from "lucide-react";
@@ -90,6 +90,14 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
     return () => { cancelled = true; };
   }, [text, industry, attempt]);
 
+  // The alert button speaks for the search on screen. A new résumé (or a
+  // retry that found a different search) is a search with no alert yet, and
+  // "Emailing you new matches daily" carried over from the last one was false.
+  const searchKey = result?.search ? searchToQuery(result.search) : "";
+  const searchKeyRef = useRef(searchKey);
+  searchKeyRef.current = searchKey;
+  useEffect(() => { setAlert("idle"); }, [searchKey]);
+
   const retry = () => setAttempt((a) => a + 1);
 
   const save = async (m: ResumeMatch) => {
@@ -113,14 +121,17 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
   const emailMe = async () => {
     if (!result?.search || alert === "busy" || alert === "on") return;
     setAlert("busy");
+    const asked = searchKeyRef.current;
     const cat = result.search.category;
     const out = await saveSearchWithAlert(userId, result.search, lng, cat ? t(`jobsPage.categories.${cat}`, cat) : undefined);
+    // Answered for a search no longer on screen: the toast says it, the button does not.
+    const stale = searchKeyRef.current !== asked;
     if (out === "failed") {
-      setAlert("failed");
+      if (!stale) setAlert("failed");
       toast.error(t("accountView.jfyAlertFailed", "Couldn't turn on the email. Try again."));
       return;
     }
-    setAlert("on");
+    if (!stale) setAlert("on");
     toast.success(t("accountView.jfyAlertOn", "Done: new matches like these arrive by email each day. Change it under Saved searches."));
   };
 

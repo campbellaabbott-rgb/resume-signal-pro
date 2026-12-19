@@ -139,15 +139,27 @@ export async function findResumeMatches(
       search = { q, ...placeOf(wider.filter) };
     }
   }
-  const t0 = (res as { total?: number } | null)?.total;
-  const boardTotal = typeof t0 === "number" && t0 > 0 ? t0 : null;
+  const totalOf = (r: unknown): number | null => {
+    const n = (r as { total?: number } | null)?.total;
+    return typeof n === "number" && n > 0 ? n : null;
+  };
+  let boardTotal = totalOf(res);
   let jobs = rowsOf(res);
   const thin = by === "resume" ? jobs.length === 0 : jobs.length < 5;
   if (thin && q && category) {
-    const { data: cres } = await invokeJobBoard({ body: { action: "list", category, limit: 30, ...placeOf(place?.filter) } });
-    jobs = rowsOf(cres);
-    by = "industry";
-    search = { category, ...placeOf(place?.filter) };
+    // THE FIELD'S ROWS, ITS COUNT AND ITS LINK TOGETHER (debug 2026-12-19).
+    // The header's "N live" stayed the title search's count while the rows and
+    // "See all" became the field's, and a field list that failed or came back
+    // empty threw away the few title rows the card already held.
+    let cres: unknown = null;
+    try { ({ data: cres } = await invokeJobBoard({ body: { action: "list", category, limit: 30, ...placeOf(place?.filter) } })); } catch { cres = null; }
+    const cRows = rowsOf(cres);
+    if (cRows.length > jobs.length) {
+      jobs = cRows;
+      boardTotal = totalOf(cres);
+      by = "industry";
+      search = { category, ...placeOf(place?.filter) };
+    }
   }
   const retrieval: MatchRetrieval = by === "resume" && role
     ? { by, role, ...(place ? { place: { kind: place.kind, label: place.label } } : {}) }

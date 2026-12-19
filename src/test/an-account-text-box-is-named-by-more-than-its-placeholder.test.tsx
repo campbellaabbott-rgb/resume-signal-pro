@@ -61,7 +61,12 @@ vi.mock("@/hooks/useAgentSender", () => ({ useAgentSender: () => ({ online: true
 // The queue's criteria render only with the agent's switch on, as the agent
 // suites load the panel; the source sweep below covers the shipped build.
 vi.mock("../../supabase/functions/_shared/apply-agent-switch", () => ({ APPLY_AGENT_ON: true, AGENT_PRODUCTS_ON_SALE: true, APPLY_ASSISTANT_ON_SALE: false }));
-vi.mock("@/pages/Jobs", async () => ({ FILL_RATE_MIN_TRACKING_DAYS: (await import("@/lib/hiring-record-gate")).FILL_RATE_MIN_TRACKING_DAYS }));
+// The tracker rows' board facts read the board's verdict functions; this file
+// does not judge them, so every employer reads as unknown (nothing prints).
+vi.mock("@/pages/Jobs", async () => ({
+  FILL_RATE_MIN_TRACKING_DAYS: (await import("@/lib/hiring-record-gate")).FILL_RATE_MIN_TRACKING_DAYS,
+  gatedVerdict: () => "unknown", growthVerdict: () => "unknown", activelyHiringVerdict: () => "unknown",
+}));
 vi.mock("@/components/Header", () => ({ Header: () => null }));
 vi.mock("@/components/Footer", () => ({ Footer: () => null }));
 vi.mock("@/components/ProSubscriptionCard", () => ({ ProSubscriptionCard: () => null }));
