@@ -30,6 +30,12 @@
     "orderFitScoring": "comparaison de ces offres à votre CV…",
     "orderFitLimited": "pas encore classées — le quota d'évaluation d'adéquation est épuisé pour l'instant, ces offres n'ont donc pas été évaluées.",
     "orderFitFailed": "non classées — l'évaluateur n'a pas répondu pour ces offres à l'instant.",
-    "orderFitUnreadable": "non classées — l'évaluateur n'a pas pu lire ces offres : il ne lit que des mots-clés en anglais et n'a reconnu aucune compétence ni aucun outil dans les descriptions que nous avons."
+    "orderFitUnreadable": "non classées — l'évaluateur n'a pas pu lire ces offres : il ne lit que des mots-clés en anglais et n'a reconnu aucune compétence ni aucun outil dans les descriptions que nous avons.",
+    "resumePlaceNear": "Près de {{place}} (d’après votre CV)",
+    "resumePlaceRemote": "En télétravail en {{place}} (d’après votre CV)",
+    "resumePlaceWidened": "Peu d’offres près de {{from}} en ce moment : nous avons élargi aux postes en télétravail en {{to}}.",
+    "resumeDescriptionOnlyHidden": "{{n}} offres qui ne citent « {{role}} » que dans leur description sont écartées — lancez la recherche vous-même pour les voir.",
+    "matchesSearchedNear": "Recherche de {{role}} près de {{place}} sur les sites carrière des entreprises — le métier et le lieu indiqués par ce CV — puis classement avec le même score d’adéquation déterministe que votre rapport.",
+    "matchesSearchedRemote": "Recherche de postes de {{role}} en télétravail en {{place}} sur les sites carrière des entreprises — le métier et le lieu indiqués par ce CV — puis classement avec le même score d’adéquation déterministe que votre rapport."
   }
 }
