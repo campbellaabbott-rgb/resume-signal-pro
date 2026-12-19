@@ -644,7 +644,7 @@ const LIST_FILTERS = [
 // 2026-11-21.2 (lane fix/1121-connector-errors, the review of 2026-11-22): POST /v1/fit reads a country sent as a list of codes or names, and refuses any other shape that is not a string (it was scored with no country, unsaid); engine=ranked and POST /v1/fit keep refilling a page that withheld rows while it is short, says more and has a refill read left, so engine=ranked names page.pageShortBecause whenever such a page is short; a country typed with punctuation (N/A, n.a.) is a 400, never the code its letters spell (./board-page-fill.ts and ./country-names.ts, the connector's copies).
 // 2026-11-22.1 (lane fix/1122-connector-r2, the /v1 half): the ranked engine's and /v1/fit's board reads ask the board to run beside the database (BOARD_REGION, one retry without it when the gateway answers) and ask it to leave out the withheld source (the board ignores the key until it reads it; rows are still dropped after the read), and a fit candidate read never folds an employer's postings; a country name holding a comma takes one of the five places; a /v1/fit answer carries the CORS headers, its build and disclosures of how it read the country; the OpenAPI document takes a country by name, names its terms and declares fit's disclosures; a revoked key is told the three ways a key is retired.
 // 2026-12-14.1 (lane plg/1214-alerts-widget-easy): carries _shared/location-terms.ts's region rule, so /v1's location= reads "San Francisco Bay Area" or "Greater Seattle Area" as the board does (job-board .108).
-const FN_BUILD = "public-api.2026-12-14.1";
+const FN_BUILD = "public-api.2026-12-19.1";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",

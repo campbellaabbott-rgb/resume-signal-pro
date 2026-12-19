@@ -1,5 +1,5 @@
 // Rationale: docs/job-board-index-notes.md#t105-42
-import { locationTerms, METRO_ALIASES, sanitizeTerm, STATE_ALIASES } from "../_shared/location-terms.ts";
+import { locationTerms, METRO_ALIASES, METRO_STATE, sanitizeTerm, STATE_ALIASES } from "../_shared/location-terms.ts";
 import { cityCountry } from "./normalize.ts";
 
 export type PlaceLift = {
@@ -148,6 +148,11 @@ export function placeTerms(raw: unknown): { terms: string[]; expandedFrom: strin
   const { city, st } = cs;
   const code = st.names.find((n) => n.startsWith(", "))?.slice(2) ?? "";
   const name = st.names.find((n) => !n.startsWith(", ")) ?? "";
+  // "Chicago, IL" IS THE CHICAGO METRO (2026-12-19). The three spellings below
+  // found 4,425 Chicago postings where "Chicago" alone found 6,249 ("IL -
+  // Chicago", "US-IL-Chicago") and none in Schaumburg or Naperville. A city
+  // with a metro in its own state searches that metro; "Austin, MN" does not.
+  if (code && METRO_STATE[city.toLowerCase()] === code) return { terms: locationTerms(city).terms, expandedFrom: clean };
   const terms = [...new Set([`${city}, ${code}`, `${city}, ${name}`, `${city},${code}`].filter((t) => !/, ?$/.test(t)))];
   // What was typed stays a term unless one above holds it.
   if (!terms.some((t) => clean.toLowerCase().includes(t.toLowerCase()))) terms.push(clean);
