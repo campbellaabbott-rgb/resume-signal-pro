@@ -196,7 +196,7 @@ describe("Your market", () => {
   it("says the fit allowance is spent rather than dropping the card", async () => {
     h.fitStatus = 429;
     mountMarket();
-    await screen.findByText(/The fit-scoring allowance is used up for now/);
+    await screen.findByText(/matched a lot of jobs to your résumé this hour/);
     expect(screen.getByText("412 live postings match")).toBeTruthy();
   });
 
@@ -392,7 +392,7 @@ describe("Your market, whenever it is used", () => {
   it("(2) a spent fit allowance says when it comes back and is not asked again", async () => {
     h.fitStatus = 429;
     mountMarket();
-    await screen.findByText(/It comes back within the hour\./);
+    await screen.findByText(/will show again within the hour\./);
     expect(h.invokes.filter((i) => i.body.action === "fit-batch")).toHaveLength(1);
   });
 
@@ -486,7 +486,7 @@ describe("Interview prep, whenever it is used", () => {
     h.appFitMode = "429";
     mountPrep();
     fireEvent.click(screen.getByText("Prepare for this interview"));
-    await screen.findByText(/It comes back within the hour\./);
+    await screen.findByText(/Full matching comes back within the hour\./);
     expect(document.querySelector('[data-prep-fit="limit"] button')).toBeNull();
     await new Promise((r) => setTimeout(r, 50));
     expect(h.invokes.filter((i) => i.fn === "application-fit")).toHaveLength(1);
@@ -521,7 +521,7 @@ describe("Interview prep, whenever it is used", () => {
     await screen.findByText("What they require");
     expect(screen.getByText("Interview prep: Acme Freight")).toBeTruthy();
     expect(screen.getByText(/Add your résumé to see which of these requirements/)).toBeTruthy();
-    expect(screen.getByText("No hiring signal on record for this employer.")).toBeTruthy();
+    expect(screen.getByText("We have no hiring record for this employer yet.")).toBeTruthy();
     expect(h.invokes).toEqual([]);
   });
 

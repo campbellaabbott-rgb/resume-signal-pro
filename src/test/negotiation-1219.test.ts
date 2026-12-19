@@ -165,7 +165,8 @@ describe("the offer", () => {
   it("leans on the posting's own top when it is higher, and ignores a range in another currency", () => {
     const own = { text: "$85,000 - $105,000", low: 85000, high: 105000, currency: "USD", period: "year" };
     expect(counterAsk({ amount: 90000, currency: "USD", period: "year" }, { ...RANGE, median: 92000, midHigh: 95000 }, own)).toMatchObject({ ask: 105000, basis: "posting" });
-    expect(counterAsk({ amount: 90000, currency: "EUR", period: "year" }, RANGE, own)).toMatchObject({ ask: 95000, basis: "none" });
+    // Nothing in the offer's currency to lean on: no invented "5% more" figure.
+    expect(counterAsk({ amount: 90000, currency: "EUR", period: "year" }, RANGE, own)).toMatchObject({ ask: null, basis: "none" });
   });
 
   it("is kept under the user and the row, and a refused write says false", () => {

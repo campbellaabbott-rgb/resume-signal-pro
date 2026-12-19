@@ -191,9 +191,17 @@ describe("insights: the arithmetic", () => {
     expect(sourceOf({ job_id: null })).toBe("manual");
     expect(sourceOf({ job_id: "gh:a:1", written_by: "service" })).toBe("service");
     expect(roleKey("Senior Data Analyst (Remote)")).toBe(roleKey("data analyst"));
-    const ins = computeInsights([app({ status: "interviewing" }), app({ role: "Sr. Data Analyst" }), app({ role: "Designer", job_id: null })], NOW);
-    expect(ins.repliedRoles).toEqual([{ role: "Data Analyst", applied: 2, replies: 1 }]);
-    expect(ins.bySource).toEqual([{ source: "board", applied: 2, replies: 1 }, { source: "manual", applied: 1, replies: 0 }]);
+    // Under the five-application floor neither tally prints: "1 of 1 replied" is one row (audit 2026-12-19).
+    const few = computeInsights([app({ status: "interviewing" }), app({ role: "Sr. Data Analyst" }), app({ role: "Designer", job_id: null })], NOW);
+    expect(few.repliedRoles).toEqual([]);
+    expect(few.bySource).toEqual([]);
+    // Over it, the group is named by the title most of its rows carry, and a role needs three applications.
+    const ins = computeInsights([
+      app({ status: "interviewing", role: "Sr. Data Analyst" }), app(), app(),
+      app({ status: "interviewing", role: "Designer", job_id: null }), app({ role: "Designer", job_id: null }),
+    ], NOW);
+    expect(ins.repliedRoles).toEqual([{ role: "Data Analyst", applied: 3, replies: 1 }]);
+    expect(ins.bySource).toEqual([{ source: "board", applied: 3, replies: 1 }, { source: "manual", applied: 2, replies: 1 }]);
   });
 
   it("picks one next step from the numbers", () => {
@@ -203,8 +211,11 @@ describe("insights: the arithmetic", () => {
     const board = [...many(3, { status: "interviewing" }), ...many(3)];
     const manual = many(6, { job_id: null, role: "Analyst" });
     expect(computeInsights([...board, ...manual], NOW).next).toMatchObject({ kind: "sourceEdge", better: "board", worse: "manual", a: { applied: 6, replies: 3 }, b: { applied: 6, replies: 0 } });
-    const roles = [...many(2, { status: "interviewing", role: "Nurse" }), ...many(6, { role: "Clerk" })];
-    expect(computeInsights(roles, NOW).next).toMatchObject({ kind: "roleEdge", role: "Nurse", tally: { applied: 2, replies: 2 } });
+    const roles = [...many(3, { status: "interviewing", role: "Nurse" }), ...many(9, { role: "Clerk" })];
+    expect(computeInsights(roles, NOW).next).toMatchObject({ kind: "roleEdge", role: "Nurse", tally: { applied: 3, replies: 3 } });
+    // Two of two is not a pattern: a role needs three applications before it is named.
+    const two = [...many(2, { status: "interviewing", role: "Nurse" }), ...many(6, { role: "Clerk" })];
+    expect(computeInsights(two, NOW).next).not.toMatchObject({ kind: "roleEdge" });
     expect(computeInsights([app({ applied_at: "2026-10-01" })], NOW).next).toEqual({ kind: "nothingThisMonth" });
     expect(computeInsights([app()], NOW).next).toEqual({ kind: "keepLogging", need: 4 });
     expect(computeInsights([app({ status: "saved" })], NOW).next).toBeNull();
@@ -241,8 +252,8 @@ describe("insights: the panel's states", () => {
     expect(document.querySelector('[data-insight="replies"]')!.textContent).toMatch(/^2Replies of 3 applications/);
     expect(document.querySelector('[data-insight="rate"]')!.textContent).toMatch(/Shown from 5 applications/);
     expect(document.querySelector('[data-insight="median"]')!.textContent).toMatch(/Shown from 3 dated replies/);
-    expect(screen.getByTestId("insights-what-worked").textContent).toMatch(/Data Analyst: 2 of 2 replied/);
-    expect(screen.getByTestId("insights-what-worked").textContent).toMatch(/Jobs from our board: 2 of 2 replied/);
+    // Three applications: no "what got replies" tallies yet.
+    expect(screen.queryByTestId("insights-what-worked")).toBeNull();
     expect(screen.getByTestId("insights-next").getAttribute("data-next")).toBe("keepLogging");
   });
 

@@ -225,8 +225,9 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
     }
     if (own) facts.push(t("accountView.negNotePosting", "The posting for this role stated {{pay}}.", { pay: own.text }));
     if (ask) {
-      facts.push(ask.basis === "none"
-        ? t("accountView.negNoteAskPlain", "Based on what I'd bring to the role, I'd like to ask for a base of {{ask}} {{per}}. Is there room to get there?", { ask: m(ask.ask, form.currency), per: per(form.period) })
+      // No same-level figure to point to: the note asks for room and names no number.
+      facts.push(ask.ask === null
+        ? t("accountView.negNoteAskNeutral", "Based on what I'd bring to the role, is there room to improve the base pay?")
         : t("accountView.negNoteAskData", "Given that, and what I'd bring to the role, I'd like to ask for a base of {{ask}} {{per}}. Is there room to get there?", { ask: m(ask.ask, form.currency), per: per(form.period) }));
     }
     lines.push(facts.join(" "), "", t("accountView.negNoteClose", "Thank you again. I look forward to hearing from you."));
@@ -314,6 +315,7 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
         ) : (
           <p className={noteCls} data-neg="none">{t("accountView.negNone", "None of the {{total}} postings for this role and place states a yearly figure.", { total: fmtCount(pay.sampled, { lng }) })}</p>
         )}
+        {(pay.levelLeftOut ?? 0) > 0 && <p className={noteCls} data-neg="level-left-out">{t("accountView.negLevelLeftOut", "{{n}} more postings name a different level in their title, such as senior or intern, and are left out.", { n: fmtCount(pay.levelLeftOut ?? 0, { lng }) })}</p>}
         {pay.otherCurrency > 0 && <p className={noteCls} data-neg="other-currency">{t("accountView.negOtherCurrency", "{{n}} more state pay in another currency and are left out.", { n: fmtCount(pay.otherCurrency, { lng }) })}</p>}
         {pay.unannualised > 0 && <p className={noteCls} data-neg="unannualised">{t("accountView.negUnannualised", "{{n}} state pay we can't put on a yearly scale, such as an hourly rate with no hours, and are left out.", { n: fmtCount(pay.unannualised, { lng }) })}</p>}
       </>
@@ -339,6 +341,9 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
         ) : range && own.currency !== range.currency ? (
           <p className={noteCls}>{t("accountView.negPostingOtherCurrency", "It isn't in {{currency}}, so it isn't placed against these postings.", { currency: range.currency })}</p>
         ) : null}
+        {offerAnnual !== null && own.low !== null && own.currency === form.currency && offerAnnual < own.low && (
+          <p className="text-sm font-medium text-foreground" data-neg-posting="offer-under">{t("accountView.negOfferUnderPosting", "Your offer is below the lowest pay this posting itself states. That is the strongest fact to raise.")}</p>
+        )}
       </div>
     );
   };
@@ -416,16 +421,22 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
   const noteBlock = (): ReactNode => !ask ? null : (
     <div data-neg="note">
       <h4 className={heading}>{t("accountView.negNoteTitle", "A counter-offer note")}</h4>
-      <p className="text-sm text-foreground" data-neg-ask={ask.basis}>
-        {t("accountView.negAsk", "A figure to ask for: {{ask}} {{per}}.", { ask: m(ask.ask, form.currency), per: per(form.period) })}
-      </p>
-      <p className={`${noteCls} mb-2`}>
-        {ask.basis === "market"
-          ? t("accountView.negAskMarket", "Set from the range these postings state, and never more than a fifth over your offer.")
-          : ask.basis === "posting"
-            ? t("accountView.negAskPosting", "Set from the top of the pay this posting states, and never more than a fifth over your offer.")
-            : t("accountView.negAskPlain", "With no range in your offer's currency to point to, this is a modest 5% over your offer.")}
-      </p>
+      {ask.ask === null ? (
+        <p className={`${noteCls} mb-2`} data-neg-ask="none">
+          {t("accountView.negAskNone", "There are too few postings at this level stating pay to point to, so no figure is suggested. The note asks for room without naming a number.")}
+        </p>
+      ) : (
+        <>
+          <p className="text-sm text-foreground" data-neg-ask={ask.basis}>
+            {t("accountView.negAsk", "A figure to ask for: {{ask}} {{per}}.", { ask: m(ask.ask, form.currency), per: per(form.period) })}
+          </p>
+          <p className={`${noteCls} mb-2`}>
+            {ask.basis === "market"
+              ? t("accountView.negAskMarket", "Set from the range these postings state, and never more than a fifth over your offer.")
+              : t("accountView.negAskPosting", "Set from the top of the pay this posting states, and never more than a fifth over your offer.")}
+          </p>
+        </>
+      )}
       <textarea
         value={note}
         onChange={(e) => { touched.current = true; setForm((f) => ({ ...f, note: e.target.value.slice(0, 4000) })); setSaveMsg(null); }}

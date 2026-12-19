@@ -131,31 +131,42 @@ describe("the whole prep", () => {
     expect(m.must[2].evidence).toBe("Presented findings to non-technical stakeholders every month");
   });
 
-  it("asks five questions from the requirements, the years one included and why-us last", () => {
+  it("asks about the skills the posting names: the gap first, an evidenced one next, why-us last", () => {
     const m = buildPrep(POSTING, RESUME, fit);
-    expect(m.questions).toHaveLength(QUESTION_COUNT);
-    expect(m.questions[0]).toEqual({ kind: "evidence", topic: "sql" });
-    expect(m.questions.map((q) => q.kind)).toContain("years");
-    expect(m.questions.find((q) => q.kind === "years")?.years).toBe(5);
+    expect(m.questions[0]).toEqual({ kind: "gap", topic: "tableau" });
+    expect(m.questions[1]).toEqual({ kind: "evidence", topic: "sql" });
     expect(m.questions[m.questions.length - 1]).toEqual({ kind: "why", topic: "" });
+    expect(m.questions.length).toBeLessThanOrEqual(QUESTION_COUNT);
     const topics = m.questions.map((q) => q.topic).filter(Boolean);
     expect(new Set(topics).size).toBe(topics.length);
+    // 2019–2025 is six years against a stated five: no years question.
+    expect(m.resumeYears).toBe(6);
+    expect(m.questions.map((q) => q.kind)).not.toContain("years");
+  });
+
+  it("asks about the stated years when the résumé's dates fall short of them or date nothing", () => {
+    const undated = buildPrep(POSTING, RESUME.replace("(2019–2025)", ""), fit);
+    expect(undated.questions.find((q) => q.kind === "years")?.years).toBe(5);
+    const short = buildPrep(POSTING, RESUME.replace("(2019–2025)", "(2023–2025)"), fit);
+    expect(short.questions.find((q) => q.kind === "years")?.years).toBe(5);
   });
 
   it("still asks why-us with no requirements at all", () => {
     expect(likelyQuestions([], [], null)).toEqual([{ kind: "why", topic: "" }]);
   });
 
-  it("names a requirement with no recognised term by its own words, cut at a word", () => {
+  it("gives no question for a requirement that names no recognised term (never half a sentence)", () => {
     const item: PrepItem = { kind: "must", text: "Comfortable lifting fifty pounds repeatedly during long warehouse shifts in summer heat", terms: [], evidence: null, missingTerms: [] };
-    const q = likelyQuestions([item], [], null)[0];
-    expect(q.kind).toBe("gap");
-    expect(q.topic.startsWith("comfortable lifting")).toBe(true);
-    expect(q.topic.length).toBeLessThanOrEqual(70);
+    expect(likelyQuestions([item], [], null)).toEqual([{ kind: "why", topic: "" }]);
   });
 
   it("reads the largest stated years", () => {
     expect(statedYearsOf(["3+ years of Java", "at least 7 years in finance", "a 401 plan"])).toBe(7);
     expect(statedYearsOf(["no number here"])).toBeNull();
+    // A range states its lower end; a deadline or a "more than N years ... may" is not a requirement.
+    expect(statedYearsOf(["3–5 years of experience in marketing coordination"])).toBe(3);
+    expect(statedYearsOf(["all nurses must receive their BSN within 5 years of the date of hire"])).toBeNull();
+    expect(statedYearsOf(["RNs with more than 20 years of experience as an RN may pursue it voluntarily"])).toBeNull();
+    expect(statedYearsOf(["four (4) years of relevant software engineering experience"])).toBe(4);
   });
 });

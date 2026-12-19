@@ -10,8 +10,10 @@
  *    "at least" when it gives only a floor, else the sample's own size);
  *  - the employers with the most rows in the sample;
  *  - the pay range the rows STATE: only rows carrying a stated figure, in the
- *    currency most of them state, with how many stated one. Fewer than
- *    MIN_STATED and nothing is printed but that count;
+ *    currency most of them state, with how many stated one, read only from
+ *    rows whose title states the résumé's level or no level (lib/title-level,
+ *    from the years fit-terms reads; audit 2026-12-19). Fewer than
+ *    PAY_MIN_STATED and nothing is printed but that count;
  *  - the work-mode split from rows that state a mode (never inferred from the
  *    `remote` boolean every row carries), skipped when the search itself was
  *    filtered to remote;
@@ -33,6 +35,8 @@ import { rolesForIndustry } from "@/data/roles";
 import { SCAN_INDUSTRY_TO_CATEGORY } from "@/lib/job-board-categories";
 import { cardPlaceFrom, type CardPlace } from "@/components/LiveMatches";
 import type { JobSearchParams } from "@/lib/job-search-params";
+import { atLevel, resumeLevel, type TitleLevel } from "@/lib/title-level";
+import { isNoiseTerm } from "@/lib/term-noise";
 
 /** Rows in the one list call. */
 export const MARKET_SAMPLE = 50;
@@ -40,6 +44,15 @@ export const MARKET_SAMPLE = 50;
 export const FIT_BATCH = 20;
 /** Fewer rows stating a figure (pay, mode) or readable postings (terms) than this, and the figure is not printed. */
 export const MIN_STATED = 5;
+/**
+ * Fewer rows at the person's level stating pay than this, and no pay range
+ * is printed (audit 2026-12-19: a range over five or six postings moved by
+ * one posting from end to end).
+ */
+export const PAY_MIN_STATED = 8;
+/** A term is listed only when at least this share of the readable postings name it (and at least MIN_TERM_POSTINGS). */
+export const TERM_MIN_SHARE = 0.2;
+export const MIN_TERM_POSTINGS = 3;
 export const TOP_EMPLOYERS = 5;
 export const TOP_TERMS = 8;
 
@@ -76,6 +89,8 @@ export type WorkMode = "remote" | "hybrid" | "onsite";
 export interface MarketRow {
   id: string;
   company: string;
+  /** The posting's title, as the board lists it ("" when absent). */
+  title?: string;
   workMode: WorkMode | null;
   salaryMinAnnual: number | null;
   salaryMaxAnnual: number | null;
@@ -121,6 +136,12 @@ export interface MarketSummary {
   /** Rows that stated any pay figure (all currencies). */
   payStated: number;
   pay: StatedPay | null;
+  /**
+   * The level pay was read at, and the stating rows left out because their
+   * title states another level. Null level: the résumé's years are unknown,
+   * nothing was filtered.
+   */
+  payLevel?: { level: TitleLevel | null; leftOut: number; min: number };
   /** Rows that stated a work mode. */
   modeStated: number;
   modes: ModeSplit | null;
@@ -144,6 +165,7 @@ export function marketRowOf(raw: Record<string, unknown>): MarketRow | null {
   return {
     id,
     company: typeof raw.company === "string" ? raw.company.trim() : "",
+    title: typeof raw.title === "string" ? raw.title.trim() : "",
     workMode: wm === "remote" || wm === "hybrid" || wm === "onsite" ? wm : null,
     salaryMinAnnual: num(raw.salaryMinAnnual),
     salaryMaxAnnual: num(raw.salaryMaxAnnual),
@@ -240,7 +262,9 @@ export interface FitTermsPayload {
 /**
  * The terms most often named across the postings the scorer read. The
  * searched title itself ("data analyst" in every data-analyst posting) is
- * left out: it is how the rows were found, not something they ask for.
+ * left out: it is how the rows were found, not something they ask for. So
+ * are lib/term-noise's generic words ("education", "requirements"), and any
+ * term fewer than TERM_MIN_SHARE of the readable postings name.
  */
 export function topTerms(payloads: FitTermsPayload[], top = TOP_TERMS, min = MIN_STATED, searched = ""): MarketTerms {
   const role = searched.trim().toLowerCase();
@@ -255,14 +279,18 @@ export function topTerms(payloads: FitTermsPayload[], top = TOP_TERMS, min = MIN
       const m = (p.matched?.[id] ?? []).map((t) => t.toLowerCase());
       const x = (p.missing?.[id] ?? []).map((t) => t.toLowerCase());
       for (const t of m) inResume.add(t);
-      for (const t of new Set([...m, ...x])) if (t !== role) postings.set(t, (postings.get(t) ?? 0) + 1);
+      for (const t of new Set([...m, ...x])) if (!isNoiseTerm(t, role)) postings.set(t, (postings.get(t) ?? 0) + 1);
     }
   }
   const read = readIds.size;
   if (read < min) return { read, top: [] };
+  // A term a fifth of the postings name is a pattern; one named by two of
+  // fifty is an accident of the sample.
+  const floor = Math.max(MIN_TERM_POSTINGS, Math.ceil(read * TERM_MIN_SHARE));
   return {
     read,
     top: [...postings.entries()]
+      .filter(([, n]) => n >= floor)
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .slice(0, top)
       .map(([term, n]) => ({ term, postings: n, inResume: inResume.has(term) })),
@@ -288,9 +316,15 @@ export function summarizeMarket(input: {
   fit: FitTermsPayload[];
   fitUnavailable: "limit" | "failed" | null;
   fitWindow?: "1h" | "24h" | null;
+  /** The résumé's years (fit-terms), for the level pay is read at. */
+  years?: number | null;
 }): MarketSummary {
   const { rows } = input;
-  const pay = statedPay(rows);
+  const level = resumeLevel(input.years);
+  const role = input.search?.q ?? "";
+  const lv = atLevel(rows, (r) => r.title ?? "", level, role);
+  const pay = statedPay(lv.kept, PAY_MIN_STATED);
+  const leftOutStating = rows.filter((r) => !lv.kept.includes(r) && r.salaryCurrency && (r.salaryMinAnnual !== null || r.salaryMaxAnnual !== null)).length;
   const modeFiltered = input.search?.workMode === "remote";
   const modes = modeSplit(rows);
   const terms = input.fitUnavailable && input.fit.length === 0 ? null : topTerms(input.fit, TOP_TERMS, MIN_STATED, input.search?.q ?? "");
@@ -303,6 +337,7 @@ export function summarizeMarket(input: {
     employers: topEmployers(rows),
     payStated: pay.stated,
     pay: pay.pay,
+    payLevel: { level, leftOut: leftOutStating, min: PAY_MIN_STATED },
     modeStated: modes.stated,
     modes: modeFiltered ? null : modes.modes,
     modeFiltered,
@@ -313,12 +348,17 @@ export function summarizeMarket(input: {
 }
 
 /** The occupation, place and nothing else fit-terms reads from the résumé. */
-export async function readResumeRole(resumeText: string): Promise<{ role: string; place: CardPlace | null }> {
+export async function readResumeRole(resumeText: string): Promise<{ role: string; place: CardPlace | null; years?: number | null }> {
   if (resumeText.trim().length < 100) return { role: "", place: null };
   try {
     const { data } = await withTimeout(supabase.functions.invoke("job-fit", { body: { action: "fit-terms", resumeText } }));
     const terms = ((data as { terms?: unknown[] } | null)?.terms ?? []).filter((x): x is string => typeof x === "string" && x.length > 0);
-    return { role: terms[0] ?? "", place: cardPlaceFrom((data as { placeSearch?: unknown } | null)?.placeSearch) };
+    const years = (data as { years?: unknown } | null)?.years;
+    return {
+      role: terms[0] ?? "",
+      place: cardPlaceFrom((data as { placeSearch?: unknown } | null)?.placeSearch),
+      years: typeof years === "number" && Number.isFinite(years) ? years : null,
+    };
   } catch {
     return { role: "", place: null };
   }
@@ -414,5 +454,5 @@ export async function fetchMarket(resumeText: string, industry: string | null | 
       }
     }
   }
-  return summarizeMarket({ rows, res: data, retrieval, search, at, fit, fitUnavailable, fitWindow });
+  return summarizeMarket({ rows, res: data, retrieval, search, at, fit, fitUnavailable, fitWindow, years: read.years ?? null });
 }

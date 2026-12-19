@@ -18,6 +18,12 @@
  * Every figure has a floor before it prints (a rate over 5 applications, a
  * median over 3 replies, a comparison over 5 applications a side); below it
  * the panel says how many more it needs rather than printing a ratio of two.
+ * The "what got replies" tallies wait for the same floor, and a role is
+ * listed only over ROLE_MIN_APPLIED applications (audit 2026-12-19: on five
+ * real tracker rows the panel printed "Painter Lead - 2nd Shift: 1 of 1
+ * replied", a 100% that is one row). A role group is named by the title most
+ * of its rows carry, never by whichever row came first ("Sr. Accountant" was
+ * the label over two plain "Accountant" rows).
  */
 import { appliedDay } from "@/lib/weekly-goal";
 
@@ -37,6 +43,8 @@ export const COMPARE_MIN_SIDE = 5;
 export const NO_REPLY_ALARM = 15;
 export const LOW_RATE_MIN_APPLICATIONS = 10;
 export const LOW_RATE_PCT = 10;
+/** A role is listed under "what got replies" only over this many applications to it. */
+export const ROLE_MIN_APPLIED = 3;
 
 export type Source = "board" | "service" | "manual";
 export function sourceOf(r: Pick<InsightRow, "job_id" | "written_by">): Source {
@@ -126,6 +134,7 @@ export function computeInsights(rows: ReadonlyArray<InsightRow>, now: Date = new
   const bySource = [...src.entries()].map(([source, t]) => ({ source, ...t })).sort((x, y) => y.applied - x.applied);
 
   const roles = new Map<string, { role: string } & Tally>();
+  const titles = new Map<string, Map<string, number>>();
   for (const r of apps) {
     const k = roleKey(r.role);
     if (!k) continue;
@@ -133,9 +142,20 @@ export function computeInsights(rows: ReadonlyArray<InsightRow>, now: Date = new
     t.applied += 1;
     if (isReply(r)) t.replies += 1;
     roles.set(k, t);
+    const raw = (r.role ?? "").trim().replace(/\s+/g, " ");
+    const seen = titles.get(k) ?? new Map<string, number>();
+    seen.set(raw, (seen.get(raw) ?? 0) + 1);
+    titles.set(k, seen);
   }
-  const repliedRoles = [...roles.values()]
-    .filter((t) => t.replies > 0)
+  // The group's name: the title most of its rows carry, the shortest on a tie.
+  for (const [k, t] of roles) {
+    const seen = [...(titles.get(k) ?? new Map<string, number>()).entries()];
+    seen.sort((a, b) => b[1] - a[1] || a[0].length - b[0].length || a[0].localeCompare(b[0]));
+    if (seen[0]) t.role = seen[0][0];
+  }
+  const enough = apps.length >= RATE_MIN_APPLICATIONS;
+  const repliedRoles = !enough ? [] : [...roles.values()]
+    .filter((t) => t.replies > 0 && t.applied >= ROLE_MIN_APPLIED)
     .sort((x, y) => y.replies - x.replies || pct(y) - pct(x))
     .slice(0, 3);
 
@@ -146,7 +166,8 @@ export function computeInsights(rows: ReadonlyArray<InsightRow>, now: Date = new
     replyRate,
     medianDaysToReply: dated.length >= MEDIAN_MIN_REPLIES ? median(dated) : null,
     datedReplies: dated.length,
-    bySource,
+    // Under the floor a source tally is a ratio of two; it waits like the rate.
+    bySource: enough ? bySource : [],
     repliedRoles,
     next: nextStep(apps.length, replies.length, appliedThisMonth, bySource, [...roles.values()]),
   };
@@ -174,7 +195,7 @@ function nextStep(
   }
   // A role replied to at least twice, at twice the overall rate, beside others that were not.
   const best = roles
-    .filter((t) => t.replies >= 2 && t.applied < applications)
+    .filter((t) => t.replies >= 2 && t.applied >= ROLE_MIN_APPLIED && t.applied < applications)
     .sort((p, q) => pct(q) - pct(p) || q.replies - p.replies)[0];
   if (best && pct(best) >= 2 * Math.max(rate, 1)) return { kind: "roleEdge", role: best.role, tally: { applied: best.applied, replies: best.replies } };
   if (appliedThisMonth === 0) return { kind: "nothingThisMonth" };

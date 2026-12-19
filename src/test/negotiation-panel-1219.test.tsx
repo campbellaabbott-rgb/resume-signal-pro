@@ -312,14 +312,15 @@ describe("Know your number, whenever it is used", () => {
     expect(h.board[1]).toEqual({ action: "list", limit: 50, q: "Data Analyst" });
   });
 
-  it("(5) no stated pay anywhere, no posting: says so, and the ask is a modest 5%", async () => {
+  it("(5) no stated pay anywhere, no posting: says so, and suggests no figure", async () => {
     h.listRes = { jobs: Array.from({ length: 12 }, (_, i) => raw(i)) };
     mount({ job_posting: null });
     await screen.findByText("None of the 12 postings for this role and place states a yearly figure.");
     expect(screen.getByText("Save the job posting on this application to see the pay it states.")).toBeTruthy();
     typeOffer("80000");
-    expect(screen.getByText("A figure to ask for: $84,000 a year.")).toBeTruthy();
-    expect(screen.getByText("With no range in your offer's currency to point to, this is a modest 5% over your offer.")).toBeTruthy();
+    expect(screen.queryByText(/A figure to ask for/)).toBeNull();
+    expect(screen.getByText(/no figure is suggested/)).toBeTruthy();
+    expect((document.querySelector('[data-neg-input="note"]') as HTMLTextAreaElement).value).toMatch(/is there room to improve the base pay\?/);
   });
 
   it("(5) too few, mixed currencies and hourly-only figures are counted and left out", async () => {

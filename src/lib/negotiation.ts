@@ -9,8 +9,11 @@
  *    the row's role title and the row's place, else the résumé's place (read
  *    by job-fit's fit-terms, unmetered), else no place. Only the board's own
  *    annualised figures (salaryMinAnnual / salaryMaxAnnual), only rows stating
- *    one, only the currency most of them state; under MIN_STATED rows and no
- *    figure is printed but the count. Rows whose pay text the board could not
+ *    one, only the currency most of them state, only rows whose title states
+ *    the tracked role's own level or none (lib/title-level: a "Software
+ *    Engineer" offer is never set against "Senior", "Staff" or "Intern"
+ *    postings; audit 2026-12-19); under PAY_MIN_STATED rows and no figure is
+ *    printed but the count. Rows whose pay text the board could not
  *    put on a yearly scale (an hourly rate with no hours, a day rate) and rows
  *    in another currency are counted and left out, and the panel says so.
  *  - THE POSTING'S OWN STATED PAY: the saved posting text through the board's
@@ -20,12 +23,17 @@
  *    board's own multipliers (hour 2080, month 12) and said so.
  *  - THE ASK: a deterministic figure from the range and the offer, rounded
  *    to a figure a person would say aloud. Never more than 20% over the
- *    offer, never less than 3% over it.
+ *    offer (unless the posting's own stated floor is higher: then that floor),
+ *    never less than 3% over it, never rounded past the posting's own stated
+ *    top. With neither a same-level range in the offer's currency nor
+ *    a posting top over the offer there is nothing to lean on, and no figure
+ *    is suggested (the note asks without one).
  *
  * Stated pay in public postings, not what anyone was paid. No AI call,
  * nothing written to the server, nothing sent to anyone.
  */
-import { listSample, MIN_STATED, readResumeRole, statedPayDetail, type StatedPay } from "@/lib/market-sample";
+import { listSample, PAY_MIN_STATED, readResumeRole, statedPayDetail, type StatedPay } from "@/lib/market-sample";
+import { atLevel, titleLevel, type TitleLevel } from "@/lib/title-level";
 import { statedPay as postingPayText } from "@/lib/tracker-intel";
 import { parseSalaryStructured, PERIOD_MULTIPLIER } from "../../supabase/functions/_shared/salary-extract";
 import type { JobSearchParams } from "@/lib/job-search-params";
@@ -55,6 +63,10 @@ export interface RolePay {
   otherCurrency: number;
   /** Rows with pay text the board could not annualise (hourly with no hours, a day rate): left out. */
   unannualised: number;
+  /** The level the role's own title states (null: none, compared with unstated and mid-level titles). */
+  level?: TitleLevel | null;
+  /** Sampled rows left out because their title states another level. */
+  levelLeftOut?: number;
 }
 
 /** The row's own place as a board filter: a remote row searches remote roles; anything else is the place as written. */
@@ -81,7 +93,10 @@ export async function roleSearch(role: string | null | undefined, location: stri
 
 /** Everything but the fetching: what the sample's rows state, as the panel prints it. */
 export function summarizeRolePay(input: { role: string; place: RolePay["place"]; search: JobSearchParams; at: string; rows: Parameters<typeof statedPayDetail>[0]; raw: Array<Record<string, unknown>> }): RolePay {
-  const d = statedPayDetail(input.rows, MIN_STATED);
+  // The role's own level; a title stating none is compared with unstated and mid-level titles.
+  const level = titleLevel(input.role);
+  const lv = atLevel(input.rows, (r) => r.title ?? "", level ?? "mid");
+  const d = statedPayDetail(lv.kept, PAY_MIN_STATED);
   const unannualised = input.raw.filter((j) =>
     typeof j.salary === "string" && j.salary.trim() !== "" && !(typeof j.salaryMinAnnual === "number" && j.salaryMinAnnual > 0) && !(typeof j.salaryMaxAnnual === "number" && j.salaryMaxAnnual > 0)
   ).length;
@@ -90,11 +105,13 @@ export function summarizeRolePay(input: { role: string; place: RolePay["place"];
     place: input.place,
     search: input.search,
     at: input.at,
-    sampled: input.rows.length,
+    sampled: lv.kept.length,
     stated: d.stated,
     pay: d.pay,
     otherCurrency: d.otherCurrency,
     unannualised,
+    level,
+    levelLeftOut: lv.leftOut,
   };
 }
 
@@ -190,8 +207,8 @@ export function roundAsk(value: number, period: OfferPeriod): number {
 export type AskBasis = "market" | "posting" | "none";
 
 export interface CounterAsk {
-  /** The ask in the offer's own period, rounded. */
-  ask: number;
+  /** The ask in the offer's own period, rounded; null when nothing supports a figure (basis "none"). */
+  ask: number | null;
   /** The ask per year (unrounded basis for the placement). */
   annual: number;
   /** What the ask leans on. */
@@ -223,9 +240,23 @@ export function counterAsk(
     else if (annualOffer < market.midHigh) target = market.midHigh;
   }
   if (own !== null && own > target) { target = own; basis = "posting"; }
-  target = Math.min(annualOffer * ASK_CAP, Math.max(annualOffer * ASK_FLOOR, target));
+  // An offer under the posting's OWN stated floor: that floor is the employer's
+  // published figure, and the ask reaches it even past ASK_CAP.
+  const ownLow = posting && posting.low !== null && posting.currency === offer.currency && posting.low > annualOffer ? posting.low : null;
+  const cap = Math.max(annualOffer * ASK_CAP, ownLow ?? 0);
+  if (ownLow !== null) basis = basis === "market" && target >= ownLow ? "market" : "posting";
+  target = Math.min(cap, Math.max(annualOffer * ASK_FLOOR, target, ownLow ?? 0));
   const mult = PERIOD_MULTIPLIER[offer.period];
-  return { ask: roundAsk(target / mult, offer.period), annual: target, basis };
+  // Nothing to lean on: a "5% more" figure would be invented, so none is given.
+  if (basis === "none") return { ask: null, annual: target, basis };
+  let ask = roundAsk(target / mult, offer.period);
+  // Rounding up never asks past what the posting itself states as its top.
+  if (basis === "posting" && own !== null && ask * mult > own) {
+    const step = askStep(target / mult, offer.period);
+    ask = Math.round(Math.floor(own / mult / step + 1e-9) * step * 100) / 100;
+    if (ask * mult <= annualOffer) ask = Math.round((own / mult) * 100) / 100;
+  }
+  return { ask, annual: target, basis };
 }
 
 /** The browser key one person's offer for one tracker row is kept under. */

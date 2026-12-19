@@ -78,7 +78,7 @@ beforeEach(() => {
 describe("a board row as the summary reads it", () => {
   it("keeps the stated fields and drops what is not a statement", () => {
     expect(marketRowOf({ id: "a:b:1", company: " Acme ", workMode: "hybrid", salaryMinAnnual: 50000, salaryMaxAnnual: 70000, salaryCurrency: "USD", remote: true }))
-      .toEqual({ id: "a:b:1", company: "Acme", workMode: "hybrid", salaryMinAnnual: 50000, salaryMaxAnnual: 70000, salaryCurrency: "USD" });
+      .toEqual({ id: "a:b:1", company: "Acme", title: "", workMode: "hybrid", salaryMinAnnual: 50000, salaryMaxAnnual: 70000, salaryCurrency: "USD" });
     // `remote: true` is not a stated work mode; a bad currency is no currency; zero pay is no pay.
     expect(marketRowOf({ id: "a:b:2", workMode: "anywhere", remote: true, salaryMinAnnual: 0, salaryCurrency: "dollars" }))
       .toMatchObject({ workMode: null, salaryMinAnnual: null, salaryCurrency: null });
