@@ -46,6 +46,7 @@ import { join, resolve } from "node:path";
 import { deferredPreloadFiles, deferredPreloadHtml, defersRouteHints, fallbackPreloadHtml, fontHeadProblems, modulepreloadTag, preloadClosure } from "../../scripts/prerender-preload.mjs";
 import { codeOf } from "./helpers/strip-comments";
 import { skipWithoutDist } from "./helpers/built-output";
+import { bakeClockEnv } from "./helpers/bake-clock";
 
 const ROOT = resolve(__dirname, "../..");
 const BAKE = codeOf(readFileSync(resolve(ROOT, "scripts/prerender-seo.mjs"), "utf8"));
@@ -204,7 +205,7 @@ describe("the baked pages", () => {
     for (const [f, code] of Object.entries(CHUNKS)) writeFileSync(join(OUT, "dist", "assets", f), code);
     execFileSync("node", [join(ROOT, "scripts/prerender-seo.mjs")], {
       cwd: ROOT,
-      env: { ...process.env, PRERENDER_OUT: OUT, PRERENDER_OFFLINE: "1", VITE_SUPABASE_URL: "", VITE_SUPABASE_PUBLISHABLE_KEY: "" },
+      env: { ...process.env, ...bakeClockEnv(), PRERENDER_OUT: OUT, PRERENDER_OFFLINE: "1", VITE_SUPABASE_URL: "", VITE_SUPABASE_PUBLISHABLE_KEY: "" },
       stdio: ["ignore", "pipe", "pipe"],
       maxBuffer: 64 * 1024 * 1024,
     });
@@ -221,10 +222,17 @@ describe("the baked pages", () => {
     return files;
   };
   const head = (html: string) => (/<head[^>]*>([\s\S]*?)<\/head>/.exec(html) || [])[1] ?? "";
+  // The first page the bake wrote for this route, in name order, that is a
+  // page: the bake also writes a bare "No longer a page on this site" stub
+  // (noindex, no head hints) at each address the ledger once published, and
+  // readdirSync's order is the filesystem's, so on macOS the walk met an adp
+  // stub first while Linux's order happened to reach a real page.
+  const isStub = (file: string) => /<title>No longer a page on this site<\/title>/.test(readFileSync(file, "utf8"));
   const firstPage = (dist: string, dir: string) => {
     const walk = (d: string): string | null => {
-      if (existsSync(join(d, "index.html")) && d !== join(dist, dir)) return join(d, "index.html");
-      for (const e of readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { const hit = walk(join(d, e.name)); if (hit) return hit; }
+      const file = join(d, "index.html");
+      if (existsSync(file) && d !== join(dist, dir) && !isStub(file)) return file;
+      for (const e of readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) if (e.isDirectory()) { const hit = walk(join(d, e.name)); if (hit) return hit; }
       return null;
     };
     return walk(join(dist, dir));

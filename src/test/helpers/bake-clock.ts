@@ -1,0 +1,30 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+/**
+ * The clock an offline test bake runs on: the day after the committed
+ * public/prerender-ledger.json was built.
+ *
+ * An offline bake reads that committed ledger (no live one is fetched), and a
+ * posting it carries keeps a real page for POSTING_STUB_KEEP_DAYS from the
+ * ledger's dates; past that it bakes as a "No longer a page on this site"
+ * stub. A test bake on the wall clock therefore broke on its own once the
+ * ledger aged: built 2026-10-18, every carried posting turned into a stub on
+ * 2026-12-17 and the route-hint tests found no posting page. Pinning the bake's
+ * Date to the ledger's own date keeps the input and the clock in step, so the
+ * same commit bakes the same pages on any day.
+ */
+export function ledgerBuiltAt(root = resolve(__dirname, "../../..")): string {
+  const ledger = JSON.parse(readFileSync(resolve(root, "public/prerender-ledger.json"), "utf8")) as { builtAt?: string };
+  const at = Date.parse(String(ledger.builtAt ?? ""));
+  if (!Number.isFinite(at)) throw new Error("public/prerender-ledger.json has no readable builtAt");
+  return new Date(at).toISOString();
+}
+
+/** NODE_OPTIONS for a child `node scripts/prerender-seo.mjs` whose Date reads one day after the ledger was built. */
+export function bakeClockEnv(root?: string, existing = process.env.NODE_OPTIONS ?? ""): { NODE_OPTIONS: string } {
+  const now = Date.parse(ledgerBuiltAt(root)) + 86_400_000;
+  const src = `const R=Date,o=${now}-R.now();globalThis.Date=class extends R{constructor(...a){a.length?super(...a):super(R.now()+o)}static now(){return R.now()+o}};`;
+  const flag = `--import=data:text/javascript,${encodeURIComponent(src)}`;
+  return { NODE_OPTIONS: `${existing} ${flag}`.trim() };
+}
