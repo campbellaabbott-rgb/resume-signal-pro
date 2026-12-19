@@ -265,6 +265,25 @@ describe("the password path: sign in first, a new account only when asked", () =
     expect(await screen.findByRole("alert")).toHaveTextContent("A new account needs a password of at least 8 characters.");
   });
 
+  it("a new account's password rule is shown with the offer, and a weak password keeps the offer up to try again", async () => {
+    h.signInWithPassword.mockResolvedValue({ data: {}, error: { message: "Invalid login credentials" } });
+    h.signUp.mockResolvedValueOnce({ data: { user: null, session: null }, error: { message: "Password is known to be weak and easy to guess, please choose a different one." } });
+    mount("/auth");
+    typeIn(/^Email$/, "new@example.com");
+    typeIn(/^Password$/, "Password1");
+    await press(/^Continue$/);
+    expect(screen.getByTestId("offer-create-rule")).toHaveTextContent("A new password needs at least 8 characters and can't be a common one.");
+    expect(screen.getByRole("alert").className, "the first step of a sign-up reads as a failure").not.toMatch(/text-destructive/);
+    await press("Create a new account");
+    expect(await screen.findByRole("alert")).toHaveTextContent("That password is too weak or too common.");
+    expect(screen.getByTestId("offer-create"), "a weak password sent the person back to Continue").toBeInTheDocument();
+    h.signUp.mockResolvedValueOnce({ data: { session: sessionFor("new@example.com"), user: { identities: [{}] } }, error: null });
+    typeIn(/^Password$/, "a-much-longer-phrase-9");
+    await press("Create a new account");
+    expect(h.signUp).toHaveBeenCalledTimes(2);
+    expect((h.signUp.mock.calls[1][0] as { password: string }).password).toBe("a-much-longer-phrase-9");
+  });
+
   it("any other refusal clears a marker left from an earlier request, and names the support address", async () => {
     marker("/jobs", "member@example.com");
     h.signInWithPassword.mockResolvedValue({ data: {}, error: { message: "Database error querying schema" } });

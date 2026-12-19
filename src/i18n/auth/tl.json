@@ -43,6 +43,7 @@
       "button": "Gumawa ng bagong account",
       "offer": "Bago ka rito? Puwede kang gumawa ng account para sa {{email}} gamit ang password na ito.",
       "refused": "Hindi kami makagawa ng account gamit ang email at password na iyan.",
+      "rule": "Kailangan ng bagong password ng hindi bababa sa 8 character at hindi ito puwedeng karaniwang password.",
       "tooShort": "Kailangan ng bagong account ang password na hindi bababa sa 8 character."
     },
     "email": {

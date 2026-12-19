@@ -282,6 +282,10 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
       }
       trackAuth("signup_failure", up.error ?? "");
       const m = up.error;
+      // A password the auth server finds weak or common is the one refusal the
+      // person fixes on this screen: the offer stays, so they edit the password
+      // and press Create again, instead of starting over from Continue.
+      if (/weak|should be at least|pwned|known to be|easy to guess/i.test(m ?? "")) setOfferCreate(addr);
       setError((t) => explainAuthError(t, m));
     } finally {
       setBusy(false);
@@ -440,14 +444,19 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
           </>
         )}
 
-        {error && <p id={errorId} role="alert" className="text-xs text-destructive mb-3">{error(t)}</p>}
+        {/* While the create offer is up, the refusal is the first step of a sign-up for
+            most people who see it, so it reads as a note, not a red failure. */}
+        {error && <p id={errorId} role="alert" className={`text-xs mb-3 ${offerCreate ? "text-foreground" : "text-destructive"}`}>{error(t)}</p>}
         {wrongPassword && <WrongPasswordLink next={next} />}
         {offerCreate && (
           <div className="mb-3 rounded-lg border border-border p-3" data-testid="offer-create">
             <p className="text-xs text-muted-foreground mb-2">
               {t("auth.create.offer", "New here? You can create an account for {{email}} with this password.", { email: offerCreate })}
             </p>
-            <button type="button" disabled={busy} onClick={() => void createAccount()} className={`${quietBtn} border border-border w-full`}>
+            <p className="text-xs text-muted-foreground mb-2" data-testid="offer-create-rule">
+              {t("auth.create.rule", "A new password needs at least 8 characters and can't be a common one.")}
+            </p>
+            <button type="button" disabled={busy} onClick={() => void createAccount()} className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
               {t("auth.create.button", "Create a new account")}
             </button>
           </div>

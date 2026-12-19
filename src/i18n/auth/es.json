@@ -43,6 +43,7 @@
       "button": "Crear una cuenta nueva",
       "offer": "¿Eres nuevo? Puedes crear una cuenta para {{email}} con esta contraseña.",
       "refused": "No pudimos crear una cuenta con ese correo y esa contraseña.",
+      "rule": "Una contraseña nueva necesita al menos 8 caracteres y no puede ser una común.",
       "tooShort": "Una cuenta nueva necesita una contraseña de al menos 8 caracteres."
     },
     "email": {
