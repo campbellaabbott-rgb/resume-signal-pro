@@ -32,6 +32,8 @@
 //             moved, in the reader's own calendar; the "which resume gets
 //             interviews" table counts only rows that were sent.
 
+import { YourMarketCard } from "@/components/account-tools/YourMarketCard";
+import { InterviewPrepPanel } from "@/components/account-tools/InterviewPrepPanel";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -1135,6 +1137,10 @@ export default function Account() {
             onRole={setResumeRole}
           /></AccountCardBoundary>
         )}
+        {/* YOUR MARKET: the résumé's role and place across live postings (stated pay, work mode, most-asked terms). */}
+        {user && !fetching && gapResume && (
+          <AccountCardBoundary name="your-market"><YourMarketCard resumeText={gapResume} industry={matchIndustry} /></AccountCardBoundary>
+        )}
 
         {/* ACC3: ONE synthesized "what should I do right now" — interviews
             first, then quiet applications, then aging saved jobs. Rendered
@@ -1604,6 +1610,8 @@ export default function Account() {
                         Basis is the row's own dates (stage change / follow-up /
                         the user's stated applied date) — never a guess. */}
                     <AccountCardBoundary name="row-intel" quiet><TrackerRowIntel app={a} intel={trackerIntel} /></AccountCardBoundary>
+                    {/* INTERVIEW PREP: renders only for rows at Interviewing. */}
+                    <InterviewPrepPanel app={a} resumeText={gapResume} intel={trackerIntel} />
                     {/* APPLY BEFORE IT CLOSES: a Saved, still-listed posting against its employer's usual window. */}
                     {a.status === "saved" && a.lifecycle_outcome === "still_standing" && employerToken(a.job_id) && (
                       <AccountCardBoundary name="row-window" quiet><CloseWindowLine
