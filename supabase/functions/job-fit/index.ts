@@ -30,7 +30,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { scoreBoardPosting } from "../_shared/board-fit.ts";
 import { resumeRoleTerms, resumeYears, scanResume } from "../_shared/fit-score.ts";
-import { placeSearch, readResumePlace } from "../_shared/resume-place.ts";
+import { placeSearch, readResumePlace } from "./resume-place.ts";
 import { spendAddressKey } from "../_shared/model-spend-gate.ts";
 import { unscoredReason, type UnscoredReason } from "./score-rows.ts";
 

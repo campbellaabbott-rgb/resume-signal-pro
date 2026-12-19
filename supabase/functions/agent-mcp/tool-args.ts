@@ -200,8 +200,11 @@ function asObject(raw: unknown): { ok: true; value: Record<string, unknown> } | 
  * not a JSON object ("nurse", an id, a link), a JSON string or number, or an
  * array. The value, or undefined when it is none of those.
  */
-function bareArguments(raw: unknown): unknown {
-  if (Array.isArray(raw)) return raw.length ? raw : undefined;
+function bareArguments(raw: unknown, primaryArg?: string): unknown {
+  // A list is arguments only for a tool whose one argument is a list (get_jobs, check_jobs_open);
+  // to any other tool it stays an argument error.
+  const listOk = primaryArg === "ids";
+  if (Array.isArray(raw)) return raw.length && listOk ? raw : undefined;
   if (typeof raw === "number" && Number.isFinite(raw)) return String(raw);
   if (typeof raw !== "string") return undefined;
   const t = raw.trim();
@@ -209,7 +212,7 @@ function bareArguments(raw: unknown): unknown {
   try {
     const v = JSON.parse(t);
     if (typeof v === "string" || typeof v === "number") return String(v).trim() || undefined;
-    if (Array.isArray(v)) return v.length ? v : undefined;
+    if (Array.isArray(v)) return v.length && listOk ? v : undefined;
     return undefined;
   } catch {
     return t;
@@ -335,7 +338,7 @@ function unknownLine(tool: string, unknown: readonly string[], acceptedNames: re
  */
 export function readToolArgs(spec: ToolArgSpec, raw: unknown): ArgReading {
   let parsed = asObject(raw);
-  const bare = !parsed.ok && spec.primaryArg ? bareArguments(raw) : undefined;
+  const bare = !parsed.ok && spec.primaryArg ? bareArguments(raw, spec.primaryArg) : undefined;
   if (bare !== undefined && spec.primaryArg) parsed = { ok: true, value: { [spec.primaryArg]: bare } };
   if (!parsed.ok) {
     return refuse(
@@ -449,7 +452,7 @@ export function readToolArgs(spec: ToolArgSpec, raw: unknown): ArgReading {
       if (entries.length > 1) {
         return refuse(
           `${spec.tool} takes one id; get_jobs takes up to ${spec.getJobsMax ?? 10}.`,
-          `Send one id, e.g. {"id": "greenhouse:acme:12345"}, or send the list to get_jobs as {"ids": [...]}.`,
+          `Send one id, e.g. {"id": "greenhouse:acme:12345"}, or send the list to get_jobs as ids: {"ids": ["greenhouse:acme:12345", "lever:acme:2f0c6c4e-9a8b-4c1d-8e2f-0a1b2c3d4e5f"]}.`,
         );
       }
       if (entries.length === 1) {

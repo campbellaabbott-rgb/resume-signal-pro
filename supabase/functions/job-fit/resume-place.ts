@@ -32,8 +32,8 @@
  * Pure, deterministic, no model call, no network: job-fit's fit-terms returns
  * it beside the terms, and the site turns it into a visible, clearable chip.
  */
-import { STATE_ALIASES } from "./location-terms.ts";
-import { countryMentions } from "./work-countries.ts";
+import { STATE_ALIASES } from "../_shared/location-terms.ts";
+import { countryMentions } from "../_shared/work-countries.ts";
 
 export const RESUME_PLACE_VERSION = "2026-12-19.1";
 

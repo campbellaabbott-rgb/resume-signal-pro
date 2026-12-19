@@ -1322,7 +1322,7 @@ export function boardFilterBody(s: BoardFilterState): Record<string, unknown> {
 
 /**
  * THE RÉSUMÉ'S OWN PLACE, AS THE BOARD FILTER job-fit's fit-terms ANSWERS
- * (`placeSearch`, read off the résumé header by _shared/resume-place.ts).
+ * (`placeSearch`, read off the résumé header by job-fit/resume-place.ts).
  *
  * Measured live 2026-12-19 (match bench, twelve résumés): with no place, 93.8%
  * of the résumé flow's top-20 rows were in places the person cannot work and

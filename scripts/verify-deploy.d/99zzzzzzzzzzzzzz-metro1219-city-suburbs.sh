@@ -17,11 +17,11 @@
 # READ-ONLY. One OPTIONS preflight and one job-board list call (limit 1).
 echo "== 99zzzzzzzzzzzzzz. 2026-12-19: Chicago, Austin and Denver searches include their suburbs =="
 
-VDMC_BUILD=$(curl -s -m 30 -D - -o /dev/null -X OPTIONS "$B/functions/v1/job-board" -H "apikey: $K" \
+VDMC_BUILD=$(curl -s -m 30 -D - -o /dev/null -X OPTIONS "$B/functions/v1/job-board" -H "x-rb-budget: probe" -H "apikey: $K" \
   -H "Origin: https://resumebooster.work" -H "Access-Control-Request-Method: POST" | tr -d '\r' | grep -i '^x-fn-build:' | head -1 | sed -E 's/^[^:]+: *//; s/[[:space:]]+//g')
 if build_ge job-board "${VDMC_BUILD:-none}" 2026-09-09 109; then
   echo "PASS  MC-0 job-board $VDMC_BUILD: this lane is serving"
-  VDMC_BODY=$(curl -s -m 60 -X POST "$B/functions/v1/job-board" -H "apikey: $K" -H "Authorization: Bearer $K" \
+  VDMC_BODY=$(curl -s -m 60 -X POST "$B/functions/v1/job-board" -H "x-rb-budget: probe" -H "apikey: $K" -H "Authorization: Bearer $K" \
     -H "Content-Type: application/json" -d '{"action":"list","q":"accountant","location":"Chicago, IL","limit":1}')
   VDMC_SEARCHED=$(printf '%s' "$VDMC_BODY" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);process.stdout.write((j.locationSearched||[]).join("|")+" total="+j.total)}catch{process.stdout.write("unreadable")}})')
   case "$VDMC_SEARCHED" in
