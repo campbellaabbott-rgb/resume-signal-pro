@@ -64,7 +64,13 @@ import { AccountNav } from "@/components/account/AccountNav";
 // it, every surface that publishes a fourteen-day fill claim reads the same
 // number. A second literal here is how one page starts publishing what another
 // refuses about the same employer.
-import { FILL_RATE_MIN_TRACKING_DAYS } from "@/pages/Jobs";
+import { FILL_RATE_MIN_TRACKING_DAYS, activelyHiringVerdict, gatedVerdict, growthVerdict } from "@/pages/Jobs";
+import type { HiringVerdictFn } from "@/lib/tracker-intel";
+import type { FillCurve } from "@/lib/board-job";
+
+/** The board's own verdict, handed to the tracker's reads: the library and its components never import the board page. */
+const boardHiringVerdict: HiringVerdictFn = (curve, growth) =>
+  activelyHiringVerdict(gatedVerdict((curve ?? undefined) as FillCurve | undefined), growthVerdict(growth ?? null));
 import { GapReport } from "@/components/account/GapReport";
 import { type Fit, REMEASURE_PAUSE_MS, REMEASURE_PER_LOAD, autoRemeasureAllowance, gapBasisScanId, readGapFits, remeasureKey, resumeFingerprint, rowsToRemeasure, skillGapOf, spendAutoRemeasure, writeGapFits } from "@/lib/gap-report";
 import { InterviewsHub } from "@/components/account/InterviewsHub";
@@ -843,7 +849,7 @@ export default function Account() {
   // fallback search, and a save made on the card shown in the tracker at once.
   const trackedJobIds = useMemo(() => new Set(applications.map((a) => a.job_id).filter((x): x is string => !!x)), [applications]);
   // The board's facts beside each tracker row: one batched read per page load.
-  const trackerIntel = useTrackerIntel(applications, appHealth);
+  const trackerIntel = useTrackerIntel(applications, appHealth, boardHiringVerdict);
   const matchIndustry = (matching.scanId ? scans.find((s) => s.id === matching.scanId)?.industry : null) ?? scansWithText[0]?.industry ?? null;
   const onJobTracked = (row: Record<string, unknown>) => {
     const id = String(row.id ?? "");
