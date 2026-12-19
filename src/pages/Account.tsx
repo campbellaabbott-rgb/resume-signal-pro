@@ -68,6 +68,11 @@ import { FILL_RATE_MIN_TRACKING_DAYS } from "@/pages/Jobs";
 import { GapReport } from "@/components/account/GapReport";
 import { type Fit, REMEASURE_PAUSE_MS, REMEASURE_PER_LOAD, autoRemeasureAllowance, gapBasisScanId, readGapFits, remeasureKey, resumeFingerprint, rowsToRemeasure, skillGapOf, spendAutoRemeasure, writeGapFits } from "@/lib/gap-report";
 import { InterviewsHub } from "@/components/account/InterviewsHub";
+import { JobsForYouCard } from "@/components/account/JobsForYouCard";
+import { useResumeFileImport } from "@/components/account/ResumeFileImport";
+import { WeeklyGoal } from "@/components/account/WeeklyGoal";
+import { FollowUpNudge } from "@/components/account/FollowUpNudge";
+import { daysQuiet, QUIET_NUDGE_DAYS } from "@/lib/follow-up";
 import { SetupChecklist } from "@/components/account/SetupChecklist";
 import { AgentBridgeCard } from "@/components/account/AgentBridgeCard";
 import { AgentStatusBand } from "@/components/account/AgentStatusBand";
@@ -145,20 +150,8 @@ interface Application {
   interview_at?: string | null;
 }
 
-// Days since the row last MOVED (stage change, follow-up, or the user's own
-// applied date as the honest fallback for rows predating the rhythm columns).
-const daysQuiet = (a: Application): number => {
-  const basis = Math.max(
-    Date.parse(a.status_changed_at ?? "") || 0,
-    Date.parse(a.followed_up_at ?? "") || 0,
-    Date.parse(a.applied_at ?? "") || 0,
-  );
-  if (!basis) return 0;
-  return Math.floor((Date.now() - basis) / 86_400_000);
-};
-// Follow-up nudge threshold: an application quiet this long has measurably
-// worse odds of a cold reply — a polite nudge is the standard play.
-const QUIET_NUDGE_DAYS = 7;
+// Days since the row last MOVED, and the follow-up threshold (7 days): both
+// in lib/follow-up, which the tracker row's Follow up chip reads too.
 // Saved-but-never-applied staleness: postings close; after this long the
 // honest prompt is "apply or archive".
 const SAVED_STALE_DAYS = 5;
@@ -342,6 +335,10 @@ export default function Account() {
     if (error) toast.error("Couldn't save your matching résumé — try again.");
     else toast.success(label);
   };
+  // A PDF or Word file read into the matching résumé, saved by the paste's own path.
+  const fileImport = useResumeFileImport({
+    onUse: (text) => { setPasteOpen(false); return saveMatching({ scanId: null, text }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé.")); },
+  });
   // The résumé text matching should use, in explicit-choice-first order.
   const matchingResume = matching.text
     ?? (matching.scanId ? scans.find((s) => s.id === matching.scanId)?.resume_text ?? null : null);
@@ -790,6 +787,25 @@ export default function Account() {
     }
   };
 
+  // Jobs for you: the board ids already tracked, the scan's field for the
+  // fallback search, and a save made on the card shown in the tracker at once.
+  const trackedJobIds = useMemo(() => new Set(applications.map((a) => a.job_id).filter((x): x is string => !!x)), [applications]);
+  const matchIndustry = (matching.scanId ? scans.find((s) => s.id === matching.scanId)?.industry : null) ?? scansWithText[0]?.industry ?? null;
+  const onJobTracked = (row: Record<string, unknown>) => {
+    const id = String(row.id ?? "");
+    if (!id) return;
+    const added = !gapRowsRef.current.some((a) => a.id === id);
+    setApplications((prev) => (prev.some((a) => a.id === id)
+      ? prev.map((a) => (a.id === id ? { ...a, ...(row as Partial<Application>) } : a))
+      : [row as unknown as Application, ...prev]));
+    if (added) {
+      setAppsOffset((o) => o + 1);
+      setAppsTotal((n) => (n === null ? n : n + 1));
+    }
+  };
+
+  const showWelcome = scans.length === 0 && !fetching && !trackerFailed;
+
   const markFollowedUp = async (id: string) => {
     const now = new Date().toISOString();
     setApplications(applications.map(a => a.id === id ? { ...a, followed_up_at: now } : a));
@@ -971,6 +987,18 @@ export default function Account() {
             aggregated gap report, the search-setup checklist, and the bridge
             to the Morning Queue. Every card renders only when it has
             something real to say. */}
+        {/* JOBS FOR YOU: live postings for the matching résumé, in its place,
+            fit-ranked, each one click from the tracker. Waits for the first
+            load so a résumé still loading never reads as "add one". */}
+        {user && !fetching && (gapResume || !showWelcome) && (
+          <JobsForYouCard
+            userId={user.id}
+            resumeText={gapResume}
+            industry={matchIndustry}
+            trackedJobIds={trackedJobIds}
+            onTracked={onJobTracked}
+          />
+        )}
         <InterviewsHub applications={applications} />
         {skillGap && (
           <GapReport
@@ -994,7 +1022,7 @@ export default function Account() {
 
         {/* First-visit activation checklist — an empty dashboard should feel
             like a starting line, not a broken page */}
-        {scans.length === 0 && !fetching && !trackerFailed && (
+        {showWelcome && (
           <div className="rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/10 to-transparent p-6 mb-6">
             {/* JOB-FIRST (owner 2026-12-19, "create a optimal experience"): a new
                 account's first card led with a score and a target; the product
@@ -1291,17 +1319,19 @@ export default function Account() {
                 ? (() => { const s = scans.find((x) => x.id === matching.scanId); return s ? t("accountPage.matchingPinnedScan", "Pinned: {{name}} · {{date}}", { name: s.label ?? (s.industry ?? t("accountPage.matchingScan", "scan")).replace(/_/g, " "), date: fmtDate(s.created_at, { lng }) }) : t("accountPage.matchingPinnedGone", "Pinned scan (no longer in your history)"); })()
                 : t("accountPage.matchingLatest", "Latest scan (default)")}
             </span>
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
               {(matching.scanId || matching.text) && (
                 <button onClick={() => void saveMatching({ scanId: null, text: null }, t("accountPage.matchingReset", "Back to your latest scan."))} className="text-[11px] text-muted-foreground hover:text-foreground underline">
                   {t("accountPage.matchingResetButton", "Reset to latest scan")}
                 </button>
               )}
+              {fileImport.button}
               <button onClick={() => setPasteOpen((v) => !v)} className="text-[11px] text-primary hover:underline">
                 {pasteOpen ? t("accountPage.matchingClose", "Close") : t("accountPage.matchingPaste", "Paste a résumé")}
               </button>
             </div>
           </div>
+          {fileImport.panel}
           <p className="text-[11px] text-muted-foreground mt-1">
             {t("accountPage.matchingNote", "The job board's fit ranking and your email match alerts are both grounded in this document. Pin a scan below, or paste the exact résumé you're sending out.")}
           </p>
@@ -1500,6 +1530,7 @@ export default function Account() {
             <h2 className="font-semibold text-foreground text-sm">{t("accountPage.tracker", "Application tracker")}</h2>
             <span className="ml-auto text-xs text-muted-foreground" data-tracked-count>{t("accountPage.tracked", "{{count}} tracked", { count: trackedTotal })}</span>
           </div>
+          {user && <WeeklyGoal userId={user.id} rows={applications} />}
           <div className="flex gap-2 mb-3">
             <input
               value={newApp.company}
@@ -1887,15 +1918,7 @@ export default function Account() {
                     {/* Follow-up rhythm: quiet-clock chip + one-tap nudge marker.
                         Basis is the row's own dates (stage change / follow-up /
                         the user's stated applied date) — never a guess. */}
-                    {a.status === "applied" && daysQuiet(a) >= QUIET_NUDGE_DAYS && (
-                      <p className="text-[11px] text-warning/90 mt-0.5">
-                        {t("accountPage.quietChip", "quiet for {{n}} days", { n: daysQuiet(a) })}
-                        {" · "}
-                        <button type="button" className="underline hover:text-warning" onClick={() => markFollowedUp(a.id)}>
-                          {t("accountPage.markFollowedUp", "Mark followed up")}
-                        </button>
-                      </p>
-                    )}
+                    <FollowUpNudge app={a} onMarked={markFollowedUp} />
                     {a.status === "applied" && a.followed_up_at && daysQuiet(a) < QUIET_NUDGE_DAYS && (
                       <p className="text-[11px] text-muted-foreground/80 mt-0.5">
                         {t("accountPage.followedUpOn", "followed up {{date}}", { date: fmtDate(a.followed_up_at, { lng }) })}

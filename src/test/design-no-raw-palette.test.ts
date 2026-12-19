@@ -92,6 +92,11 @@ const COVERED_FILES = [
   "src/lib/apply-mechanics.ts",
   "src/lib/theme.ts",
   "src/App.tsx",
+  // The account's job features (2026-12-19).
+  "src/components/account/JobsForYouCard.tsx",
+  "src/components/account/ResumeFileImport.tsx",
+  "src/components/account/WeeklyGoal.tsx",
+  "src/components/account/FollowUpNudge.tsx",
 ];
 
 /**
