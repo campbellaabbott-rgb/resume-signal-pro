@@ -173,17 +173,29 @@ export function topEmployers(rows: MarketRow[], top = TOP_EMPLOYERS): Array<{ co
   return [...by.values()].sort((a, b) => b.n - a.n || a.company.localeCompare(b.company)).slice(0, top);
 }
 
-/** The pay the rows state, in the currency most of them state; null below MIN_STATED. */
-export function statedPay(rows: MarketRow[], min = MIN_STATED): { stated: number; pay: StatedPay | null } {
+/** Rows stating any annual figure, grouped by currency, the most-stated currency first (ties by code). */
+function payGroups(rows: MarketRow[]): { withPay: MarketRow[]; groups: Array<[string, MarketRow[]]> } {
   const withPay = rows.filter((r) => r.salaryCurrency && (r.salaryMinAnnual !== null || r.salaryMaxAnnual !== null));
-  if (withPay.length === 0) return { stated: 0, pay: null };
   const byCur = new Map<string, MarketRow[]>();
   for (const r of withPay) byCur.set(r.salaryCurrency!, [...(byCur.get(r.salaryCurrency!) ?? []), r]);
-  const [currency, rs] = [...byCur.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))[0];
-  if (rs.length < min) return { stated: withPay.length, pay: null };
+  return { withPay, groups: [...byCur.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])) };
+}
+
+/** Each row's stated low, high and midpoint (a one-sided figure is both ends). */
+function payEnds(rs: MarketRow[]): { lows: number[]; highs: number[]; mids: number[] } {
   const lows = rs.map((r) => Math.min(r.salaryMinAnnual ?? r.salaryMaxAnnual!, r.salaryMaxAnnual ?? r.salaryMinAnnual!));
   const highs = rs.map((r) => Math.max(r.salaryMinAnnual ?? r.salaryMaxAnnual!, r.salaryMaxAnnual ?? r.salaryMinAnnual!));
   const mids = rs.map((_, i) => (lows[i] + highs[i]) / 2).sort((a, b) => a - b);
+  return { lows, highs, mids };
+}
+
+/** The pay the rows state, in the currency most of them state; null below MIN_STATED. */
+export function statedPay(rows: MarketRow[], min = MIN_STATED): { stated: number; pay: StatedPay | null } {
+  const { withPay, groups } = payGroups(rows);
+  if (withPay.length === 0) return { stated: 0, pay: null };
+  const [currency, rs] = groups[0];
+  if (rs.length < min) return { stated: withPay.length, pay: null };
+  const { lows, highs, mids } = payEnds(rs);
   return {
     stated: withPay.length,
     pay: {
@@ -195,6 +207,21 @@ export function statedPay(rows: MarketRow[], min = MIN_STATED): { stated: number
       midHigh: Math.round(quantile(mids, 0.75)),
     },
   };
+}
+
+/** statedPay plus the median stated midpoint, and how many stating rows another currency held. */
+export function statedPayDetail(rows: MarketRow[], min = MIN_STATED): {
+  stated: number;
+  pay: (StatedPay & { median: number }) | null;
+  /** Rows stating pay in a currency other than the majority's (left out of every figure). */
+  otherCurrency: number;
+} {
+  const base = statedPay(rows, min);
+  const { groups } = payGroups(rows);
+  const otherCurrency = groups.slice(1).reduce((n, [, rs]) => n + rs.length, 0);
+  if (!base.pay) return { stated: base.stated, pay: null, otherCurrency };
+  const { mids } = payEnds(groups[0][1]);
+  return { stated: base.stated, pay: { ...base.pay, median: Math.round(quantile(mids, 0.5)) }, otherCurrency };
 }
 
 /** The work-mode split of rows that state one; null below MIN_STATED. */
@@ -310,6 +337,39 @@ async function refusalOf(error: unknown): Promise<{ status: number | null; windo
 }
 
 /**
+ * The one counted board list call every account sample makes: at most
+ * MARKET_SAMPLE rows for the search, kept to the rows found by title when the
+ * search has a title, within READ_TIMEOUT_MS. Throws a MarketError when the
+ * board does not answer, refuses (its allowance, with the reset; never asked
+ * again by itself) or is too slow. `raw` is the kept rows as the board sent
+ * them, for fields MarketRow does not carry.
+ */
+export async function listSample(search: JobSearchParams): Promise<{ data: unknown; rows: MarketRow[]; raw: Array<Record<string, unknown>> }> {
+  let data: unknown;
+  let error: unknown;
+  try {
+    ({ data, error } = await withTimeout(invokeJobBoard({ body: { action: "list", limit: MARKET_SAMPLE, ...search } })));
+  } catch (e) {
+    throw new MarketError(e instanceof ReadTimeout ? "timeout" : "failed");
+  }
+  if (error && !data) {
+    const budget = await readBoardBudgetRefusal(error);
+    throw budget ? new MarketError("budget", budget.resetAt) : new MarketError("failed");
+  }
+  let raw = ((data as { jobs?: Array<Record<string, unknown>> } | null)?.jobs ?? []);
+  // A title search keeps the rows found by title, as Jobs for you does.
+  if (search.q && raw.some((j) => j.matchScope !== "description")) raw = raw.filter((j) => j.matchScope !== "description");
+  raw = raw.slice(0, MARKET_SAMPLE);
+  const kept: Array<Record<string, unknown>> = [];
+  const rows: MarketRow[] = [];
+  for (const j of raw) {
+    const r = marketRowOf(j);
+    if (r) { rows.push(r); kept.push(j); }
+  }
+  return { data, rows, raw: kept };
+}
+
+/**
  * Read the sample and summarise it. Throws a MarketError only when the board
  * does not answer the list call, refuses it, or takes longer than
  * READ_TIMEOUT_MS (the card shows that state with its own Try again).
@@ -330,21 +390,7 @@ export async function fetchMarket(resumeText: string, industry: string | null | 
     return summarizeMarket({ rows: [], res: null, retrieval, search: null, at, fit: [], fitUnavailable: null });
   }
   const search: JobSearchParams = q ? { q, ...placeFilter } : { category, ...placeFilter };
-  let data: unknown;
-  let error: unknown;
-  try {
-    ({ data, error } = await withTimeout(invokeJobBoard({ body: { action: "list", limit: MARKET_SAMPLE, ...search } })));
-  } catch (e) {
-    throw new MarketError(e instanceof ReadTimeout ? "timeout" : "failed");
-  }
-  if (error && !data) {
-    const budget = await readBoardBudgetRefusal(error);
-    throw budget ? new MarketError("budget", budget.resetAt) : new MarketError("failed");
-  }
-  let raw = ((data as { jobs?: Array<Record<string, unknown>> } | null)?.jobs ?? []);
-  // A title search keeps the rows found by title, as Jobs for you does.
-  if (q && raw.some((j) => j.matchScope !== "description")) raw = raw.filter((j) => j.matchScope !== "description");
-  const rows = raw.slice(0, MARKET_SAMPLE).map(marketRowOf).filter((r): r is MarketRow => r !== null);
+  const { data, rows } = await listSample(search);
 
   const fit: FitTermsPayload[] = [];
   let fitUnavailable: "limit" | "failed" | null = null;
