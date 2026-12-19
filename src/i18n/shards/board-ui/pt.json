@@ -30,6 +30,12 @@
     "orderFitScoring": "pontuando estas vagas com o seu currículo…",
     "orderFitLimited": "ainda sem ordenação — a cota de pontuação de afinidade está esgotada por enquanto, então estas vagas não foram pontuadas.",
     "orderFitFailed": "sem ordenação — o avaliador não respondeu para estas vagas agora mesmo.",
-    "orderFitUnreadable": "sem ordenação — o avaliador não conseguiu ler estas vagas: ele lê apenas palavras-chave em inglês e não reconheceu nenhuma habilidade nem ferramenta nas descrições que temos."
+    "orderFitUnreadable": "sem ordenação — o avaliador não conseguiu ler estas vagas: ele lê apenas palavras-chave em inglês e não reconheceu nenhuma habilidade nem ferramenta nas descrições que temos.",
+    "resumePlaceNear": "Perto de {{place}} (do seu currículo)",
+    "resumePlaceRemote": "Remoto em {{place}} (do seu currículo)",
+    "resumePlaceWidened": "Há poucas vagas perto de {{from}} agora, então ampliamos para vagas remotas em {{to}}.",
+    "resumeDescriptionOnlyHidden": "{{n}} vagas que citam “{{role}}” só na descrição ficaram de fora — pesquise você mesmo para vê-las.",
+    "matchesSearchedNear": "Pesquisamos {{role}} perto de {{place}} nos sites de vagas das empresas — a profissão e o local que este currículo indica — e ordenamos com a mesma pontuação de compatibilidade determinística do seu relatório.",
+    "matchesSearchedRemote": "Pesquisamos vagas remotas de {{role}} em {{place}} nos sites de vagas das empresas — a profissão e o local que este currículo indica — e ordenamos com a mesma pontuação de compatibilidade determinística do seu relatório."
   }
 }

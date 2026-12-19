@@ -30,6 +30,12 @@
     "orderFitScoring": "puntuando estas ofertas con tu currículum…",
     "orderFitLimited": "sin ordenar todavía: el cupo de puntuación de afinidad está agotado por ahora, así que estas ofertas no se han puntuado.",
     "orderFitFailed": "sin ordenar: el evaluador no respondió para estas ofertas ahora mismo.",
-    "orderFitUnreadable": "sin ordenar: el evaluador no pudo leer estas ofertas; solo lee palabras clave en inglés y no reconoció ninguna habilidad ni herramienta en las descripciones que tenemos."
+    "orderFitUnreadable": "sin ordenar: el evaluador no pudo leer estas ofertas; solo lee palabras clave en inglés y no reconoció ninguna habilidad ni herramienta en las descripciones que tenemos.",
+    "resumePlaceNear": "Cerca de {{place}} (según tu currículum)",
+    "resumePlaceRemote": "En remoto en {{place}} (según tu currículum)",
+    "resumePlaceWidened": "Hay pocas vacantes cerca de {{from}} ahora mismo, así que ampliamos a puestos en remoto en {{to}}.",
+    "resumeDescriptionOnlyHidden": "Se omiten {{n}} ofertas que mencionan «{{role}}» solo en su descripción; búscalo tú mismo para verlas.",
+    "matchesSearchedNear": "Buscamos {{role}} cerca de {{place}} en las bolsas de empleo de las empresas —la ocupación y el lugar que indica este currículum— y ordenamos con la misma puntuación de ajuste determinista que tu informe.",
+    "matchesSearchedRemote": "Buscamos puestos de {{role}} en remoto en {{place}} en las bolsas de empleo de las empresas —la ocupación y el lugar que indica este currículum— y ordenamos con la misma puntuación de ajuste determinista que tu informe."
   }
 }

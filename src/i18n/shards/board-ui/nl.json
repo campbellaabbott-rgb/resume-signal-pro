@@ -30,6 +30,12 @@
     "orderFitScoring": "deze vacatures worden vergeleken met je cv…",
     "orderFitLimited": "nog niet gerangschikt — het tegoed voor matchbeoordeling is voorlopig op, dus deze vacatures zijn niet beoordeeld.",
     "orderFitFailed": "niet gerangschikt — de beoordelaar gaf voor deze vacatures zojuist geen antwoord.",
-    "orderFitUnreadable": "niet gerangschikt — de beoordelaar kon deze vacatures niet lezen: hij leest alleen Engelse trefwoorden en herkende geen vaardigheid of tool in de beschrijvingen die we hebben."
+    "orderFitUnreadable": "niet gerangschikt — de beoordelaar kon deze vacatures niet lezen: hij leest alleen Engelse trefwoorden en herkende geen vaardigheid of tool in de beschrijvingen die we hebben.",
+    "resumePlaceNear": "In de buurt van {{place}} (uit je cv)",
+    "resumePlaceRemote": "Op afstand in {{place}} (uit je cv)",
+    "resumePlaceWidened": "Er zijn nu weinig vacatures in de buurt van {{from}}, dus we hebben verbreed naar vacatures op afstand in {{to}}.",
+    "resumeDescriptionOnlyHidden": "{{n}} vacatures die „{{role}}” alleen in hun omschrijving noemen, zijn weggelaten — zoek er zelf op om ze te zien.",
+    "matchesSearchedNear": "Live vacaturesites van bedrijven doorzocht op {{role}} in de buurt van {{place}} — het beroep en de plaats die dit cv noemt — en daarna gerangschikt met dezelfde deterministische matchscore als je rapport.",
+    "matchesSearchedRemote": "Live vacaturesites van bedrijven doorzocht op {{role}}-vacatures op afstand in {{place}} — het beroep en de plaats die dit cv noemt — en daarna gerangschikt met dezelfde deterministische matchscore als je rapport."
   }
 }
