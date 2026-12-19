@@ -12327,12 +12327,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                     two honest readings is common, and picking one silently
                     would hide the other. */}
                 {fitRanking && resumeDescriptionDropped > 0 && (
-                  <span className="block text-[12px] text-muted-foreground mt-1">
+                  <span className="block text-xs text-muted-foreground mt-1">
                     {t("boardUi.resumeDescriptionOnlyHidden", "{{n}} postings that name “{{role}}” only in their description are left out — search it yourself to see them.", { n: resumeDescriptionDropped, role: q })}
                   </span>
                 )}
                 {fitRanking && fitTerms.length > 0 && (
-                  <span className="block text-[12px] text-muted-foreground mt-1">
+                  <span className="block text-xs text-muted-foreground mt-1">
                     {fitTerms[0] === q
                       ? t("jobsPage.fitTermsSearched", "“{{role}}” came from your résumé — clear it to browse everything.", { role: q })
                       : t("jobsPage.fitTermsAvailable", "From your résumé:")}{" "}
