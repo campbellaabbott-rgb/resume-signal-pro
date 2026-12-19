@@ -1,0 +1,58 @@
+{
+  "settingsCards": {
+    "boundary": {
+      "failed": "This part of your account couldn't load. Nothing in it was changed.",
+      "retry": "Try again"
+    },
+    "call": {
+      "network": "We couldn't reach our server. Check your connection and try again.",
+      "rateLimited": "Too many tries in a short time. Wait a few minutes, then try again.",
+      "timeout": "That took too long to answer, so nothing is shown as done. Check your connection and try again."
+    },
+    "connected": {
+      "loading": "Reading your connected AIs and mail settings…",
+      "revokeAsk": "Stop this AI reaching your account?",
+      "revokeYes": "Yes, revoke"
+    },
+    "mail": {
+      "others": "Saved-search emails and the Apply Agent's morning email are switched on the Emails & alerts card above, which lists every email we may send. Every other mail we send carries its own unsubscribe link.",
+      "othersOpen": "Go to Emails & alerts"
+    },
+    "notif": {
+      "accountMail": "always sent, because each is about your account or an order. We send no newsletters.",
+      "accountMailLabel": "Sign-in, receipts and what you bought",
+      "agentSaveFailed": "Couldn't save that change to your morning email, so it is back as it was. Try again.",
+      "agentSwitchedOff": "(not sent while the Apply Agent is switched off)",
+      "findJobs": "Find jobs",
+      "fitChange": "Change the fit bar on the saved search above",
+      "hereTitle": "Switched on and off here",
+      "jobAlerts": "they are not tied to this account, so they are not listed here. Each one's email has a one-click unsubscribe link.",
+      "jobAlertsLabel": "Job alerts made with only your email address",
+      "loading": "Reading your email switches…",
+      "noSearches": "No saved searches yet. Save a search on the job board and its new openings can come to you by email.",
+      "notSaved": "That change was not saved.",
+      "otherTitle": "Every other email we may send",
+      "pulse": "its state and its Stop button are on the Email preferences card below.",
+      "pulseOpen": "Go to Email preferences",
+      "readFailed": "We couldn't read your email switches just now, so none is shown as on or off. Nothing was changed.",
+      "scanReports": "sent only when you ask for one after a scan, with at most one follow-up; each has an unsubscribe link.",
+      "scanReportsLabel": "Scan reports"
+    },
+    "privacy": {
+      "deleteFailed": "Your account was not deleted. Try again in a minute.",
+      "deleteTimeout": "The delete didn't answer in time, so we can't tell whether it finished. Reload this page: if you are signed out, the account was deleted; if not, it is still here and you can try again.",
+      "exportDone": "Your file is downloading: resume-booster-data.json.",
+      "exportFailed": "We couldn't put your file together just now. Nothing was changed; try again.",
+      "exporting": "Putting your file together…",
+      "keptList": "payment records (the Stripe reference, amount, date and the address on the receipt) for as long as tax law requires. Once your address is proven, a do-not-mail note for it, so no mail already queued reaches it. Scan credits bought under your address without an account stay with that address. Job alerts made with only your email address are not part of the account and are not deleted here: each one's email has its own unsubscribe link."
+    },
+    "security": {
+      "emailFailed": "Your address was not changed. Try again in a minute.",
+      "emailTaken": "We couldn't change to that address. If it already has an account here, sign in to that account instead.",
+      "pwChangedElsewhere": "Signed in somewhere you don't recognise? Use Sign out everywhere below."
+    },
+    "withdraw": {
+      "retry": "Try the withdrawal again"
+    }
+  }
+}

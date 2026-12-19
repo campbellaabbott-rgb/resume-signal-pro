@@ -67,6 +67,9 @@ describe("Connected AIs", () => {
     expect(row.textContent).toMatch(/rb_live_ab12cd34…/);
     expect(row.textContent).toMatch(/Not used yet/);
     fireEvent.click(screen.getByText("Revoke"));
+    // Revoke asks first (2026-12-19): nothing is sent until the yes.
+    expect(invoked.some((c) => (c as { action?: string }).action === "revoke_connector")).toBe(false);
+    fireEvent.click(screen.getByText("Yes, revoke"));
     await waitFor(() => expect(document.querySelector("[data-connected-empty]")).not.toBeNull());
     expect(invoked).toContainEqual({ fn: "account-settings", action: "revoke_connector", keyId: KEY.id });
   });

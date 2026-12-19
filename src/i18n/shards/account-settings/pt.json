@@ -1,0 +1,58 @@
+{
+  "settingsCards": {
+    "boundary": {
+      "failed": "Esta parte da sua conta não pôde ser carregada. Nada nela foi alterado.",
+      "retry": "Tentar novamente"
+    },
+    "call": {
+      "network": "Não conseguimos contactar o nosso servidor. Verifique a sua ligação e tente novamente.",
+      "rateLimited": "Demasiadas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.",
+      "timeout": "A resposta demorou demasiado, por isso nada aparece como feito. Verifique a sua ligação e tente novamente."
+    },
+    "connected": {
+      "loading": "A ler as suas IA ligadas e as definições de e-mail…",
+      "revokeAsk": "Impedir que esta IA aceda à sua conta?",
+      "revokeYes": "Sim, revogar"
+    },
+    "mail": {
+      "others": "Os e-mails das pesquisas guardadas e o e-mail matinal do Apply Agent ligam-se no cartão E-mails e alertas acima, que lista todos os e-mails que podemos enviar. Qualquer outro e-mail nosso tem o seu próprio link para cancelar a subscrição.",
+      "othersOpen": "Ir para E-mails e alertas"
+    },
+    "notif": {
+      "accountMail": "enviados sempre, porque cada um diz respeito à sua conta ou a uma encomenda. Não enviamos newsletters.",
+      "accountMailLabel": "Início de sessão, recibos e o que comprou",
+      "agentSaveFailed": "Não foi possível guardar essa alteração ao seu e-mail matinal, por isso ficou como estava. Tente novamente.",
+      "agentSwitchedOff": "(não é enviado enquanto o Apply Agent estiver desligado)",
+      "findJobs": "Procurar empregos",
+      "fitChange": "Altere o nível de compatibilidade na pesquisa guardada acima",
+      "hereTitle": "Ligados e desligados aqui",
+      "jobAlerts": "não estão associados a esta conta, por isso não aparecem aqui. Cada e-mail deles tem um link para cancelar com um clique.",
+      "jobAlertsLabel": "Alertas de emprego criados só com o seu e-mail",
+      "loading": "A ler os seus interruptores de e-mail…",
+      "noSearches": "Ainda não tem pesquisas guardadas. Guarde uma pesquisa no quadro de empregos e as novas vagas podem chegar-lhe por e-mail.",
+      "notSaved": "Essa alteração não foi guardada.",
+      "otherTitle": "Todos os outros e-mails que podemos enviar",
+      "pulse": "o estado e o botão para parar estão no cartão Preferências de e-mail, mais abaixo.",
+      "pulseOpen": "Ir para Preferências de e-mail",
+      "readFailed": "Não conseguimos ler os seus interruptores de e-mail agora, por isso nenhum aparece como ligado ou desligado. Nada foi alterado.",
+      "scanReports": "enviados só quando pede um depois de uma análise, com no máximo um seguimento; cada um tem um link para cancelar a subscrição.",
+      "scanReportsLabel": "Relatórios de análise"
+    },
+    "privacy": {
+      "deleteFailed": "A sua conta não foi eliminada. Tente novamente dentro de um minuto.",
+      "deleteTimeout": "A eliminação não respondeu a tempo, por isso não sabemos se terminou. Recarregue esta página: se a sessão estiver terminada, a conta foi eliminada; se não, continua aqui e pode tentar novamente.",
+      "exportDone": "O seu ficheiro está a ser transferido: resume-booster-data.json.",
+      "exportFailed": "Não conseguimos preparar o seu ficheiro agora. Nada foi alterado; tente novamente.",
+      "exporting": "A preparar o seu ficheiro…",
+      "keptList": "os registos de pagamento (a referência Stripe, o valor, a data e o endereço do recibo) durante o tempo que a lei fiscal exigir. Depois de o seu endereço estar comprovado, uma nota de não enviar e-mails para ele, para que nenhum e-mail já em fila lhe chegue. Os créditos de análise comprados com o seu endereço sem conta ficam com esse endereço. Os alertas de emprego criados só com o seu e-mail não fazem parte da conta e não são eliminados aqui: cada e-mail deles tem o seu próprio link para cancelar a subscrição."
+    },
+    "security": {
+      "emailFailed": "O seu endereço não foi alterado. Tente novamente dentro de um minuto.",
+      "emailTaken": "Não conseguimos mudar para esse endereço. Se já tiver uma conta aqui, inicie sessão nessa conta.",
+      "pwChangedElsewhere": "Sessão iniciada num sítio que não reconhece? Use Terminar sessão em todo o lado, abaixo."
+    },
+    "withdraw": {
+      "retry": "Tentar a desistência novamente"
+    }
+  }
+}

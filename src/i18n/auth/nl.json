@@ -35,7 +35,10 @@
       "retry": "Opnieuw proberen",
       "title": "Inloggen afronden",
       "unreachable": "We konden de aanmeldserver niet bereiken. Controleer je verbinding en probeer het opnieuw; de link is nog geldig.",
-      "working": "Je wordt ingelogd…"
+      "working": "Je wordt ingelogd…",
+      "signupBody": "Druk op Doorgaan om je adres te bevestigen en je account te openen. De link werkt één keer.",
+      "signupExpired": "Deze bevestigingslink is verlopen of al gebruikt. Heb je je adres al bevestigd, log dan gewoon in. Zo niet, log dan in met je e-mailadres en wachtwoord en we bieden aan een nieuwe link te sturen.",
+      "signupTitle": "Bevestig je e-mailadres"
     },
     "confirmationOnItsWay": "Als dit adres kan inloggen, is er een bevestigingsmail onderweg. Die komt meestal binnen een minuut aan.",
     "continue": "Doorgaan",
@@ -153,6 +156,9 @@
     "title": "Log in of maak je gratis account aan",
     "usePassword": "Liever een wachtwoord gebruiken",
     "weakPassword": "Dat wachtwoord is te zwak of te gangbaar. Gebruik minstens 8 tekens die moeilijk te raden zijn.",
-    "whatWeKeep": "Wat we bewaren"
+    "whatWeKeep": "Wat we bewaren",
+    "confirmAnyDevice": "De link werkt op elk apparaat en opent je account, waar je eerste stap het toevoegen van je cv is.",
+    "network": "We konden de inlogserver niet bereiken. Controleer je verbinding en probeer het opnieuw.",
+    "timeout": "De inlogserver deed er te lang over om te antwoorden. Controleer je verbinding en probeer het opnieuw."
   }
 }
