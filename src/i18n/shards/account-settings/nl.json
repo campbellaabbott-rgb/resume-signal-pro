@@ -44,7 +44,8 @@
       "exportDone": "Je bestand wordt gedownload: resume-booster-data.json.",
       "exportFailed": "We konden je bestand nu niet samenstellen. Er is niets gewijzigd; probeer het opnieuw.",
       "exporting": "Je bestand wordt samengesteld…",
-      "keptList": "betalingsgegevens (de Stripe-referentie, het bedrag, de datum en het adres op de bon) zolang de belastingwet dat vereist. Zodra je adres bevestigd is, een niet-mailen-notitie ervoor, zodat geen al ingeplande e-mail het bereikt. Scantegoed dat zonder account op je adres is gekocht, blijft bij dat adres. Vacaturemeldingen gemaakt met alleen je e-mailadres horen niet bij het account en worden hier niet verwijderd: elke e-mail ervan heeft een eigen afmeldlink."
+      "keptList": "betalingsgegevens (de Stripe-referentie, het bedrag, de datum en het adres op de bon) zolang de belastingwet dat vereist. Zodra je adres bevestigd is, een niet-mailen-notitie ervoor, zodat geen al ingeplande e-mail het bereikt. Scantegoed dat zonder account op je adres is gekocht, blijft bij dat adres. Vacaturemeldingen gemaakt met alleen je e-mailadres horen niet bij het account en worden hier niet verwijderd: elke e-mail ervan heeft een eigen afmeldlink.",
+      "exportSlow": "Je bestand wordt nog samengesteld. Het wordt vanzelf gedownload zodra het klaar is: laat deze pagina open."
     },
     "security": {
       "emailFailed": "Je adres is niet gewijzigd. Probeer het over een minuut opnieuw.",
@@ -52,7 +53,8 @@
       "pwChangedElsewhere": "Ergens ingelogd waar je het niet herkent? Gebruik Overal uitloggen hieronder."
     },
     "withdraw": {
-      "retry": "De herroeping opnieuw proberen"
+      "retry": "De herroeping opnieuw proberen",
+      "timeout": "De herroeping antwoordde niet op tijd, dus we weten niet of die gelukt is. Laad deze pagina opnieuw voordat je het nog eens probeert: is het gelukt, dan wordt het niet meer aangeboden."
     }
   }
 }

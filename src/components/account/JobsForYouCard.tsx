@@ -22,7 +22,7 @@ import { useTranslation } from "react-i18next";
 import { Bell, BookmarkCheck, BookmarkPlus, ExternalLink, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { findResumeMatches, fitTier, type ResumeMatch, type ResumeMatchResult } from "@/lib/resume-matches";
-import { saveJobToTracker, saveSearchWithAlert, enrichTrackedJob } from "@/lib/account-job-actions";
+import { saveJobToTracker, saveSearchWithAlert, enrichTrackedJob, SAVED_SEARCH_LIMIT } from "@/lib/account-job-actions";
 import { searchToQuery } from "@/lib/job-search-params";
 import { homePostingPath } from "@/lib/home/posting-href";
 import { resumeFingerprint } from "@/lib/gap-report";
@@ -66,8 +66,8 @@ export interface JobsForYouCardProps {
   industry: string | null;
   /** Board posting ids already in the tracker. */
   trackedJobIds: ReadonlySet<string>;
-  /** A posting just saved to the tracker, with what the save wrote. */
-  onTracked?: (row: Record<string, unknown>) => void;
+  /** A posting just saved to the tracker, with what the save wrote; `update` when it only adds to a row already sent. */
+  onTracked?: (row: Record<string, unknown>, opts?: { update?: boolean }) => void;
   /** The job title read from the résumé (null when none could be read), for Companies you follow. */
   onRole?: (role: string | null) => void;
 }
@@ -145,7 +145,9 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
       onTracked?.(r.row);
       // The board's follow-on: the description onto the row, then its fit.
       void enrichTrackedJob(userId, m.id, text).then((extra) => {
-        if (Object.keys(extra).length > 0) onTracked?.({ ...r.row, ...extra });
+        // An update to a row already shown, never a second add: a row deleted
+        // from the tracker while this ran must not come back (debug2).
+        if (Object.keys(extra).length > 0) onTracked?.({ ...r.row, ...extra }, { update: true });
       });
     }
   };
@@ -161,6 +163,12 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
     alertBusy.current = false;
     // Answered for a search no longer on screen: the toast says it, the button does not.
     const stale = searchKeyRef.current !== asked;
+    if (out === "full") {
+      // The cap is not a failure to try again: it says what to do instead.
+      if (!stale) setAlert("idle");
+      toast.error(t("accountView.savedSearchesFull", "You have {{n}} saved searches, the most an account holds, and a followed company is one of them. Delete one under Saved searches, then try again.", { n: fmtCount(SAVED_SEARCH_LIMIT, { lng }) }));
+      return;
+    }
     if (out === "failed") {
       if (!stale) setAlert("failed");
       toast.error(t("accountView.jfyAlertFailed", "Couldn't turn on the email. Try again."));
@@ -313,7 +321,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
           )}
           {result.fitFailed > 0 && !result.fitLimit && (
             <p className="text-xs text-warning mb-3">
-              {t("accountView.jfyFitFailed", "{{n}} jobs couldn't be scored just now.", { n: result.fitFailed })}{" "}
+              {t("accountView.jfyFitFailed", { count: result.fitFailed, n: fmtCount(result.fitFailed, { lng }), defaultValue: result.fitFailed === 1 ? "{{n}} job couldn't be scored just now." : "{{n}} jobs couldn't be scored just now." })}{" "}
               <button type="button" onClick={retry} className="underline hover:text-foreground">{t("accountView.jfyRetry", "Try again")}</button>
             </p>
           )}

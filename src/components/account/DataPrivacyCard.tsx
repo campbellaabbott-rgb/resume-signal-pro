@@ -21,7 +21,7 @@ import { AlertTriangle, Download, Loader2 } from "lucide-react";
 import { AUTH_SUPPORT_EMAIL } from "@/config/auth-providers";
 import type { DeleteRefusalView } from "@/lib/account-delete";
 import { CardBoundary } from "@/components/account-settings/CardBoundary";
-import { failureOf, failureText, withTimeout } from "@/lib/settings-call";
+import { CALL_TIMEOUT_MS, failureOf, failureText, withTimeout } from "@/lib/settings-call";
 
 type Props = {
   onExport: () => void | Promise<void>;
@@ -76,12 +76,21 @@ function DataPrivacyCardBody({ onExport, onDelete }: Props) {
     inFlight.current = true;
     setExporting(true);
     setExportMsg(null);
+    // A SLOW EXPORT IS SLOW, NOT FAILED (debug2). The export is gathered in
+    // this tab and cannot be called back: a large account's took past the
+    // 15-second clock, the card said "too long, try again", the file still
+    // downloaded, and a second press downloaded it twice. Past the clock the
+    // card now says it is still working and holds the button until it ends.
+    const slow = setTimeout(() => {
+      if (mounted.current) setExportMsg({ ok: true, text: t("settingsCards.privacy.exportSlow", "Still putting your file together. It downloads by itself when it is ready: keep this page open.") });
+    }, CALL_TIMEOUT_MS);
     try {
-      await withTimeout(Promise.resolve(onExport()));
+      await Promise.resolve(onExport());
       if (mounted.current) setExportMsg({ ok: true, text: t("settingsCards.privacy.exportDone", "Your file is downloading: resume-booster-data.json.") });
     } catch (e) {
       if (mounted.current) setExportMsg({ ok: false, text: failureText(t, failureOf(e), t("settingsCards.privacy.exportFailed", "We couldn't put your file together just now. Nothing was changed; try again.")) });
     } finally {
+      clearTimeout(slow);
       inFlight.current = false;
       if (mounted.current) setExporting(false);
     }

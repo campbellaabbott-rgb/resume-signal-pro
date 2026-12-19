@@ -399,12 +399,25 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
     }
   };
 
+  // A call that throws (offline, the provider's script blocked) used to leave
+  // every button disabled with a spinner and nothing said (debug2): it is said
+  // as the refusal is, and a second press waits for the first.
   const google = async () => {
+    if (busy || inFlight.current) return;
+    inFlight.current = true;
     clear();
     setBusy(true);
-    const { error: err } = await signInWithGoogle(next, { termsShown: true });
-    setBusy(false);
-    if (err) setError((t) => t("auth.provider.failed", "That sign-in didn't finish. Try again, or use your password."));
+    let failed = false;
+    try {
+      const { error: err } = await signInWithGoogle(next, { termsShown: true });
+      failed = !!err;
+    } catch {
+      failed = true;
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+    if (failed) setError((t) => t("auth.provider.failed", "That sign-in didn't finish. Try again, or use your password."));
   };
 
   const submit = (e: FormEvent) => {
