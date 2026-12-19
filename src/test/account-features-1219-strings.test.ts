@@ -25,7 +25,9 @@ const keysOf = (file: string) =>
 const at = (bundle: Record<string, unknown>, k: string) =>
   k.split(".").reduce<unknown>((o, p) => (o && typeof o === "object" ? (o as Record<string, unknown>)[p] : undefined), bundle);
 const shard = (lng: string) => JSON.parse(readFileSync(resolve(root, `src/i18n/shards/account/${lng}.json`), "utf8")).accountView as Record<string, string>;
-const NEW_KEYS = [...new Set(FILES.flatMap(keysOf))].filter((k) => k.startsWith("accountView.")).map((k) => k.slice("accountView.".length));
+// A counted line is held as its plural forms: the key read is its "_other" leaf.
+const leafOf = (k: string) => (typeof shard("en")[k] === "string" ? k : `${k}_other`);
+const NEW_KEYS = ([...new Set(FILES.flatMap(keysOf))].filter((k) => k.startsWith("accountView.")).map((k) => k.slice("accountView.".length))).map(leafOf);
 const placeholders = (s: string) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
 
 describe("the account's job features, in every language", () => {

@@ -153,7 +153,18 @@ function SecurityCardBody({ proven, proof }: SecurityCardProps) {
   };
 
   /** The code comes in a password-reset email, written in the reader's language; its link also works, on the sign-in page. */
+  // One ask at a time (debug2): a double tap sent two reset emails, and the
+  // second's rate limit replaced "a code is on its way" for a mail that went.
+  const asking = useRef(false);
+  const [askBusy, setAskBusy] = useState(false);
   const askForCode = async () => {
+    if (asking.current) return;
+    asking.current = true;
+    setAskBusy(true);
+    try { await askForCodeOnce(); } finally { asking.current = false; if (mounted.current) setAskBusy(false); }
+  };
+  const askForCodeOnce = async () => {
+    const say = (m: { ok: boolean; text: string } | null) => { if (mounted.current) setPwMsg(m); };
     setPwMsg(null);
     const email = user?.email ?? "";
     let failed = !email;
@@ -162,16 +173,17 @@ function SecurityCardBody({ proven, proof }: SecurityCardProps) {
       setPendingSignIn("/account", undefined, email);
       try {
         const { error } = await withTimeout(supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth?mode=reset${mailLanguageParam()}` }));
-        if (error && failureOf(error) === "rateLimited") { setPwMsg({ ok: false, text: failureText(t, "rateLimited", "") }); return; }
+        if (error && failureOf(error) === "rateLimited") { say({ ok: false, text: failureText(t, "rateLimited", "") }); return; }
         failed = !!error;
       } catch (e) {
-        if (failureOf(e) === "timeout") { setPwMsg({ ok: false, text: failureText(t, "timeout", "") }); return; }
+        if (failureOf(e) === "timeout") { say({ ok: false, text: failureText(t, "timeout", "") }); return; }
         failed = true;
       }
     }
-    if (failed) { setPwMsg({ ok: false, text: t("auth.security.codeFailed", "We couldn't ask for a code right now. Try again in a minute.") }); return; }
+    if (failed) { say({ ok: false, text: t("auth.security.codeFailed", "We couldn't ask for a code right now. Try again in a minute.") }); return; }
+    if (!mounted.current) return;
     setCodeAsked(true);
-    setPwMsg({ ok: true, text: t("auth.security.codeOnItsWay", "If your address can receive mail, a password-reset email with a 6-digit code is on its way to {{email}}. Enter the code here.", { email }) });
+    say({ ok: true, text: t("auth.security.codeOnItsWay", "If your address can receive mail, a password-reset email with a 6-digit code is on its way to {{email}}. Enter the code here.", { email }) });
   };
 
   /**
@@ -281,7 +293,7 @@ function SecurityCardBody({ proven, proof }: SecurityCardProps) {
                 <input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)}
                   placeholder={t("auth.security.codeField", "Code from the password-reset email")} aria-label={t("auth.security.codeField", "Code from the password-reset email")} className={`${input} w-full`} />
               ) : (
-                <button type="button" onClick={() => void askForCode()} className="text-xs text-primary hover:underline">
+                <button type="button" onClick={() => void askForCode()} disabled={askBusy} aria-busy={askBusy || undefined} className="text-xs text-primary hover:underline disabled:opacity-60">
                   {t("auth.security.askCode", "No password yet, or forgotten it? Email me a code instead")}
                 </button>
               )

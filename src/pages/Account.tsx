@@ -566,7 +566,10 @@ export default function Account() {
         setFreshFits(rest);
         writeGapFits(resumeFingerprint(gapResume), rest);
       }
-      setApplications(applications.map(x => x.id === a.id ? { ...x, fit_pct: pct, fit_missing: missing, job_posting: fitPosting } : x));
+      // From the rows as they are now, not as they were when the check began:
+      // a save from Jobs for you or the lifecycle read that landed during the
+      // check stays (debug2).
+      setApplications((prev) => prev.map(x => x.id === a.id ? { ...x, fit_pct: pct, fit_missing: missing, job_posting: fitPosting } : x));
       await supabase.from("user_applications").update({
         job_posting: fitPosting.slice(0, 20000), fit_pct: pct, fit_missing: missing,
       } as never).eq("id", a.id);
@@ -655,11 +658,11 @@ export default function Account() {
     if (!failed) void checkPostingFreshness(apps);
   }, [uid]);
 
-  // Feature 7: tell the user which tracked postings are still open. A job_id
-  // the live board no longer serves means the company took the posting down
-  // (the board deletes vanished ids within the hour). We stamp posting_closed_at
-  // once and never un-close — a reopened req is rare and a stale "closed" is
-  // safer than pinging the board on every visit. Best-effort; never blocks load.
+  // Feature 7: what happened to each tracked posting, from the closure log
+  // (get_application_lifecycle), and each employer's fill curve beside it. A
+  // measured takedown that stayed down is written to posting_closed_at once
+  // and never un-closed; everything else lives in this session only (see the
+  // notes below). Best-effort; never blocks the load.
   const checkPostingFreshness = async (apps: Application[]) => {
     const toCheck = apps.filter((a) => a.job_id && !a.posting_closed_at).map((a) => a.job_id as string);
     // Batch the lifecycle facts for these rows' companies (single RPC).
@@ -796,8 +799,16 @@ export default function Account() {
     await supabase.from("user_scans").update({ fix_plan: fixPlanToJson(updated) }).eq("id", scanId);
   };
 
+  // One add at a time: Enter in the role box and a press on Add, or two
+  // presses before the answer, made two rows of the same application (debug2).
+  const adding = useRef(false);
   const addApplication = async () => {
-    if (!session || !newApp.company.trim()) return;
+    if (!session || !newApp.company.trim() || adding.current) return;
+    adding.current = true;
+    try { await addApplicationOnce(); } finally { adding.current = false; }
+  };
+  const addApplicationOnce = async () => {
+    if (!session) return;
     const version = newAppScanId === "latest"
       ? scans[0]
       : scans.find(s => s.id === newAppScanId);
@@ -815,7 +826,8 @@ export default function Account() {
         : t("accountView.trackerAddFailed", "Couldn't add that application. What you typed is still here: try again."));
       return;
     }
-    setApplications([data as unknown as Application, ...applications]);
+    // Onto the rows as they are now: a row saved or moved during the insert stays (debug2).
+    setApplications((prev) => [data as unknown as Application, ...prev.filter((x) => x.id !== (data as { id?: string }).id)]);
     // The new row is the newest: every older one moves down a place (S10-069).
     setAppsOffset((o) => o + 1);
     setAppsTotal((n) => (n === null ? n : n + 1));
@@ -854,10 +866,16 @@ export default function Account() {
   // The board's facts beside each tracker row: one batched read per page load.
   const trackerIntel = useTrackerIntel(applications, appHealth);
   const matchIndustry = (matching.scanId ? scans.find((s) => s.id === matching.scanId)?.industry : null) ?? scansWithText[0]?.industry ?? null;
-  const onJobTracked = (row: Record<string, unknown>) => {
+  const onJobTracked = (row: Record<string, unknown>, opts?: { update?: boolean }) => {
     const id = String(row.id ?? "");
     if (!id) return;
     const added = !gapRowsRef.current.some((a) => a.id === id);
+    // The posting's description and fit, landing after the save: they add to
+    // the row on the page, and a row deleted meanwhile is not put back (debug2).
+    if (opts?.update) {
+      if (!added) setApplications((prev) => prev.map((a) => (a.id === id ? { ...a, ...(row as Partial<Application>) } : a)));
+      return;
+    }
     setApplications((prev) => (prev.some((a) => a.id === id)
       ? prev.map((a) => (a.id === id ? { ...a, ...(row as Partial<Application>) } : a))
       : [row as unknown as Application, ...prev]));
@@ -922,7 +940,8 @@ export default function Account() {
     // "All my data" must mean all of it: every table the account can read by
     // its own id, all rows, and the stored CV files (L3-14; lib/account-export).
     const uid = user?.id ?? "";
-    if (!uid) return;
+    // Signed out meanwhile: said as a failure, never "your file is downloading" (debug2).
+    if (!uid) throw new Error("signed_out");
     const [records, serverRecords] = await Promise.all([
       collectAccountExport(supabase as unknown as ExportClient, uid),
       // What only the server can read (S14X-100): the documents made for the
@@ -1155,7 +1174,7 @@ export default function Account() {
                     <span>
                       {n === 0
                         ? t("accountPage.doInterviewToday", "Interview with {{company}} today — {{role}}", { company: app.company, role: app.role })
-                        : t("accountPage.doInterviewDays", "Interview with {{company}} in {{n}} day(s) — {{role}}", { company: app.company, role: app.role, n })}
+                        : t("accountView.doInterviewIn", { count: n, company: app.company, role: app.role, defaultValue: n === 1 ? "Interview with {{company}} tomorrow — {{role}}" : "Interview with {{company}} in {{count}} days — {{role}}" })}
                     </span>
                   )}
                   {kind === "followup" && (
@@ -1365,7 +1384,9 @@ export default function Account() {
                     <p className="text-sm font-medium text-foreground truncate">{a.company}{a.role ? <span className="text-muted-foreground font-normal"> · {a.role}</span> : null}</p>
                     <p className="text-[11px] text-muted-foreground">
                       {fmtDate(a.applied_at, { lng })}
-                      {version ? ` · sent "${versionName(version)}" (score ${a.scan_score ?? version.ats_score})` : (a.scan_score ? ` · applied with score ${a.scan_score}` : "")}
+                      {version
+                        ? ` · ${t("accountView.rowSentVersion", "sent “{{name}}” (score {{score}})", { name: versionName(version), score: a.scan_score ?? version.ats_score })}`
+                        : (a.scan_score ? ` · ${t("accountView.rowAppliedScore", "applied with score {{score}}", { score: a.scan_score })}` : "")}
                     </p>
                     {/* SAVED, AND THE AGENT COULD FINISH IT. A saved row is a
                         job somebody meant to apply to and has not — the single
@@ -1606,9 +1627,9 @@ export default function Account() {
                         </p>
                       );
                     })()}
-                    {/* Follow-up rhythm: quiet-clock chip + one-tap nudge marker.
-                        Basis is the row's own dates (stage change / follow-up /
-                        the user's stated applied date) — never a guess. */}
+                    {/* The board's facts on this posting and its employer (one
+                        batched read for every row, TrackerRowIntel). The
+                        follow-up chip is FollowUpNudge, further down the row. */}
                     <AccountCardBoundary name="row-intel" quiet><TrackerRowIntel app={a} intel={trackerIntel} /></AccountCardBoundary>
                     {/* INTERVIEW PREP: renders only for rows at Interviewing. */}
                     <InterviewPrepPanel app={a} resumeText={gapResume} intel={trackerIntel} />
@@ -1664,7 +1685,7 @@ export default function Account() {
                       onClick={() => { setFitOpenId(fitOpenId === a.id ? null : a.id); setFitPosting(a.job_posting ?? ""); }}
                       className={`text-[11px] px-2 py-1 rounded-full border shrink-0 transition-colors ${a.fit_pct != null ? (a.fit_pct >= 20 ? "border-success/40 text-success" : "border-warning/40 text-warning") : "border-border text-muted-foreground hover:text-foreground"}`}
                     >
-                      {a.fit_pct != null ? `fit ${a.fit_pct}%` : "check fit"}
+                      {a.fit_pct != null ? t("accountView.rowFitPct", "fit {{pct}}%", { pct: a.fit_pct }) : t("accountView.rowCheckFit", "check fit")}
                     </button>
                   )}
                   {a.apply_url && (

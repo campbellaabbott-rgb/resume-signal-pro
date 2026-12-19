@@ -65,9 +65,10 @@ export function InterviewsHub({ applications }: { applications: AppRow[] }) {
       case "closed-after":
         return {
           tone: "text-success",
-          text: t("accountView.ivhClosedAfter",
-            "This posting came down {{d}} days after your interview, and hasn't gone back up.",
-            { d: s.days }),
+          text: t("accountView.ivhClosedAfter", {
+            count: s.days, d: s.days,
+            defaultValue: s.days === 0 ? "This posting came down the day of your interview, and hasn't gone back up." : s.days === 1 ? "This posting came down {{d}} day after your interview, and hasn't gone back up." : "This posting came down {{d}} days after your interview, and hasn't gone back up.",
+          }),
         };
       case "relisted-after":
         return {
@@ -79,9 +80,10 @@ export function InterviewsHub({ applications }: { applications: AppRow[] }) {
       case "still-open":
         return {
           tone: "text-muted-foreground",
-          text: t("accountView.ivhStillOpen",
-            "Still live on the company's own feed, {{d}} days after your interview.",
-            { d: s.days }),
+          text: t("accountView.ivhStillOpen", {
+            count: s.days, d: s.days,
+            defaultValue: s.days === 1 ? "Still live on the company's own feed, {{d}} day after your interview." : "Still live on the company's own feed, {{d}} days after your interview.",
+          }),
         };
       case "closed-before":
         return {

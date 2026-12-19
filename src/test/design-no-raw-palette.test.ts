@@ -90,6 +90,8 @@ const COVERED_FILES = [
   "src/components/account/ClosingSoon.tsx",
   "src/components/account/CompaniesYouFollow.tsx",
   "src/components/account/AccountCardBoundary.tsx",
+  // The one boundary every account card, settings card and tool sits in (debug2).
+  "src/components/shared/CardBoundary.tsx",
   "src/components/Header.tsx",
   "src/components/Footer.tsx",
   "src/components/LanguageSwitcher.tsx",
