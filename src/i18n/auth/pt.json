@@ -43,6 +43,7 @@
       "button": "Criar uma conta nova",
       "offer": "É novo por aqui? Você pode criar uma conta para {{email}} com esta senha.",
       "refused": "Não conseguimos criar uma conta com esse e-mail e essa senha.",
+      "rule": "Uma nova senha precisa de pelo menos 8 caracteres e não pode ser uma senha comum.",
       "tooShort": "Uma conta nova precisa de uma senha com pelo menos 8 caracteres."
     },
     "email": {

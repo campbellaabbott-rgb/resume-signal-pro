@@ -43,6 +43,7 @@
       "button": "Nieuw account maken",
       "offer": "Nieuw hier? Je kunt met dit wachtwoord een account maken voor {{email}}.",
       "refused": "We konden geen account maken met dit e-mailadres en wachtwoord.",
+      "rule": "Een nieuw wachtwoord heeft minstens 8 tekens nodig en mag geen veelgebruikt wachtwoord zijn.",
       "tooShort": "Een nieuw account heeft een wachtwoord van minstens 8 tekens nodig."
     },
     "email": {

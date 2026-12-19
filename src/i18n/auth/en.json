@@ -43,6 +43,7 @@
       "button": "Create a new account",
       "offer": "New here? You can create an account for {{email}} with this password.",
       "refused": "We couldn't create an account with that email and password.",
+      "rule": "A new password needs at least 8 characters and can't be a common one.",
       "tooShort": "A new account needs a password of at least 8 characters."
     },
     "email": {
