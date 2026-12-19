@@ -470,7 +470,9 @@ describe("every keyed tool says what it needs, a shortlist read with no ids is a
     // One reader for both shortlist tools; a plain Error would reach the
     // caller as "internal", and a typed cap would drift from its constant.
     const ids = functionText(MCP, "idsArg");
-    expect(ids).toMatch(/if \(!ids\.length\) throw new ToolArgumentError\(`ids is required — an array of job ids from search_jobs \(up to \$\{cap\}\)\.`, "Send \{ids: \[\.\.\.\]\}\."\);/);
+    expect(ids).toMatch(/if \(!ids\.length\) throw new ToolArgumentError\(`ids is required — a list of job ids or links from search_jobs \(up to \$\{cap\}\)\.`, IDS_FIX\);/);
+    // The fix carries a concrete example (lane mcp/1219-every-call).
+    expect(MCP).toMatch(/const IDS_FIX = `Send \{"ids": \["greenhouse:acme:12345"/);
     expect(functionText(MCP, "runGetJobs")).toMatch(/idsArg\(args\.ids, GET_JOBS_MAX\)/);
     const open = functionText(MCP, "runCheckJobsOpen");
     expect(open).toMatch(/const cap = ctx\.keyless \? ANON_ALLOWANCE\.checkJobsOpenIds : CHECK_JOBS_OPEN_MAX;/);
@@ -584,7 +586,9 @@ describe("every keyed tool says what it needs, a shortlist read with no ids is a
     expect(MCP).not.toMatch(/POST-only|"method not allowed"/);
     expect(MCP).toMatch(/rpcError\(null, -32700, "The request body is not JSON\. Send one JSON-RPC 2\.0 message per POST\."\), 400\)/);
     expect(MCP).not.toMatch(/-32700, "parse error"/);
-    expect(MCP.match(/`unknown tool: \$\{toolName\} — call tools\/list for the names`/g)?.length).toBe(3);
+    // The door's unknown tool lists the tools there are (tool-names.ts, lane mcp/1219-every-call); the two inner fallbacks keep the line.
+    expect(MCP).toMatch(/return json\(rpcError\(id, -32602, unknownToolMessage\(toolName, callable\)\)\);/);
+    expect(MCP.match(/`unknown tool: \$\{toolName\} — call tools\/list for the names`/g)?.length).toBe(2);
     expect(MCP).not.toMatch(/`unknown tool: \$\{toolName\}`/);
     const methods = [...(/const SUPPORTED_METHODS = \[([^\]]*)\] as const;/.exec(MCP)?.[1] ?? "").matchAll(/"([a-zA-Z/]+)"/g)].map((m) => m[1]);
     // resources/templates/list joined 2026-10-05: the resources capability is

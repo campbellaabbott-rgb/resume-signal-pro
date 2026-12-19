@@ -115,3 +115,48 @@ export function parseJobId(raw: unknown): string | null {
   }
   return isJobIdShape(s) ? s : null;
 }
+
+/**
+ * WHAT AN AI SENDS AS "THE JOB", READ AS ONE STRING (lane mcp/1219-every-call).
+ * A whole search card or {id: ...} object (its id, else its link), a list of
+ * one, a number (a requisition number sent as 4691542), or a string. Empty when
+ * nothing in it names a job.
+ */
+const REF_FIELDS = [
+  "id", "jobId", "job_id", "postingId", "posting_id", "siteUrl", "site_url", "url", "applyUrl", "apply_url",
+  "jobUrl", "job_url", "link", "href", "uri",
+] as const;
+export function jobRefText(v: unknown, depth = 0): string {
+  if (v === undefined || v === null || depth > 3) return "";
+  if (typeof v === "string") return v.trim();
+  if (typeof v === "number" || typeof v === "bigint") return Number.isFinite(Number(v)) ? String(v) : "";
+  if (Array.isArray(v)) return v.length === 1 ? jobRefText(v[0], depth + 1) : "";
+  if (typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    for (const k of REF_FIELDS) {
+      const t = jobRefText(o[k], depth + 1);
+      if (t) return t;
+    }
+  }
+  return "";
+}
+
+/**
+ * One job as sent: the board id (read here), a ref the board can look up (any
+ * other link, a "<token>:<key>" or "<vendor>:<key>" piece, a bare requisition
+ * number; job-board's `resolve`), words (a search, not an id), or nothing.
+ */
+export type JobRef =
+  | { kind: "id"; id: string; sent: string }
+  | { kind: "lookup"; sent: string }
+  | { kind: "words"; sent: string }
+  | { kind: "empty" };
+export function readJobRef(v: unknown): JobRef {
+  const sent = jobRefText(v);
+  if (!sent) return { kind: "empty" };
+  const id = parseJobId(sent);
+  if (id) return { kind: "id", id, sent };
+  if (/^https?:\/\//i.test(sent) || /^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+\//i.test(sent)) return sent.length <= 2_000 ? { kind: "lookup", sent } : { kind: "words", sent };
+  if (!/\s/.test(sent) && sent.length <= 300 && /[0-9]/.test(sent)) return { kind: "lookup", sent };
+  return { kind: "words", sent };
+}

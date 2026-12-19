@@ -25,7 +25,7 @@
 // is the search it would have been without them.
 
 import { BOARD_VENDORS, EMPLOYMENT_TYPES, EXPERIENCE_BANDS, JOB_CATEGORIES, WORK_MODES } from "../_shared/board-domains.ts";
-import { parseJobId } from "./job-link.ts";
+import { jobRefText, parseJobId } from "./job-link.ts";
 
 /** A value the caller actually gave: not undefined, null, a blank string or an empty array. */
 export function isSent(v: unknown): boolean {
@@ -59,10 +59,22 @@ const ALIASES: Readonly<Record<string, string>> = {
   pagesize: "limit", perpage: "limit", size: "limit", maxresults: "limit", count: "limit",
   jobid: "id", url: "id", link: "id",
   jobids: "ids",
+  // Lane mcp/1219-every-call: the names a card's own fields and an AI's habits give a job.
+  applyurl: "id", applylink: "id", applicationurl: "id", joburl: "id", joblink: "id", postingid: "id", postingurl: "id",
+  posting: "id", job: "id", jobkey: "id", jobref: "id", reference: "id", ref: "id", uri: "id", href: "id", siteurl: "id",
+  permalink: "id", identifier: "id", requisitionid: "id", reqid: "id",
+  jobs: "ids", postings: "ids", postingids: "ids", applyurls: "ids", joburls: "ids", siteurls: "ids", jobidlist: "ids",
+  searchquery: "query", searchterm: "query", searchterms: "query", text: "query", input: "query", prompt: "query",
+  question: "query", jobtitle: "query", position: "query", occupation: "query",
 };
 /** On employer_hiring_record and employer_growth: every employer name the caller may send. */
 const EMPLOYER_ALIASES: ReadonlySet<string> = new Set([
   "company", "companies", "companytoken", "companytokens", "companyname", "employer", "employers", "name", "names",
+  // Lane mcp/1219-every-call: what else an AI calls the employer, and a job of
+  // theirs (an id or link names its employer; employerEntryOf).
+  "companynames", "employername", "employernames", "token", "tokens", "org", "orgs", "organization", "organizations",
+  "organisation", "organisations", "businessname", "brand", "firm", "companyid", "companyurl", "domain", "website",
+  "query", "q", "search", "keyword", "keywords", "url", "link", "id", "jobid", "ids", "jobids",
 ]);
 
 /**
@@ -75,8 +87,11 @@ const EMPLOYER_ALIASES: ReadonlySet<string> = new Set([
  * would refuse a call that sends both names, and such calls answer today.
  */
 export const CROSS_ID_ALIASES: Readonly<Record<"ids" | "id", readonly string[]>> = {
-  ids: ["id", "jobid", "url", "link", "urls", "links"],
-  id: ["ids", "jobids", "urls", "links"],
+  ids: [
+    "id", "jobid", "url", "link", "urls", "links",
+    "job", "posting", "postingid", "applyurl", "joburl", "siteurl", "uri", "href", "reference",
+  ],
+  id: ["ids", "jobids", "urls", "links", "jobs", "postings", "postingids", "applyurls", "joburls", "siteurls"],
 };
 /** The argument a cross-tool id name is read as on this tool, or undefined. */
 function crossIdTargetOf(accepted: Readonly<Record<string, DeclaredArg>>, name: string): "ids" | "id" | undefined {
@@ -108,6 +123,12 @@ export type ToolArgSpec = {
   employerArg?: string;
   /** The most ids get_jobs reads in one call, named when a one-id tool is sent several (N2). */
   getJobsMax?: number;
+  /**
+   * The argument a tool's arguments are read as when they arrive as a bare
+   * value, not an object: "nurse" to search as its query, an id to get_job as
+   * its id, a list to get_jobs as its ids (lane mcp/1219-every-call).
+   */
+  primaryArg?: string;
 };
 
 export type ArgNotes = {
@@ -132,6 +153,8 @@ export type ArgNotes = {
   argumentDidYouMean?: Record<string, string>;
   /** Said when `page` was read as the first page. */
   pageNote?: string;
+  /** The tool name sent, the tool it was read as, and the first-line sentence (tool-names.ts; set by the dispatcher). */
+  toolNameRead?: { sent: string; read: string; line: string };
 };
 
 /**
@@ -148,6 +171,14 @@ export type ArgReading =
 
 const refuse = (message: string, fix: string): ArgReading => ({ ok: false, message, fix });
 
+/** A call's arguments that work, for the tool's refusal of arguments that are not an object. */
+function argumentsExample(spec: ToolArgSpec): string {
+  if (spec.primaryArg === "id") return `{"id": "greenhouse:acme:12345"}`;
+  if (spec.primaryArg === "ids") return `{"ids": ["greenhouse:acme:12345"]}`;
+  if (spec.primaryArg === "companyTokens") return `{"companyTokens": ["Stripe"]}`;
+  return `{"query": "nurse", "location": "Dublin"}`;
+}
+
 /** A string of JSON, read as the object it holds; anything else as sent. */
 function asObject(raw: unknown): { ok: true; value: Record<string, unknown> } | { ok: false } {
   if (raw === undefined || raw === null) return { ok: true, value: {} };
@@ -162,6 +193,27 @@ function asObject(raw: unknown): { ok: true; value: Record<string, unknown> } | 
   }
   if (!v || typeof v !== "object" || Array.isArray(v)) return { ok: false };
   return { ok: true, value: v as Record<string, unknown> };
+}
+
+/**
+ * Arguments sent as a bare value (lane mcp/1219-every-call): a string that is
+ * not a JSON object ("nurse", an id, a link), a JSON string or number, or an
+ * array. The value, or undefined when it is none of those.
+ */
+function bareArguments(raw: unknown): unknown {
+  if (Array.isArray(raw)) return raw.length ? raw : undefined;
+  if (typeof raw === "number" && Number.isFinite(raw)) return String(raw);
+  if (typeof raw !== "string") return undefined;
+  const t = raw.trim();
+  if (!t || t.startsWith("{")) return undefined;
+  try {
+    const v = JSON.parse(t);
+    if (typeof v === "string" || typeof v === "number") return String(v).trim() || undefined;
+    if (Array.isArray(v)) return v.length ? v : undefined;
+    return undefined;
+  } catch {
+    return t;
+  }
 }
 
 /** true, false, 1, 0, or the strings true, false, yes, no, 1 and 0 in any case: the boolean, else null (D3). */
@@ -282,11 +334,13 @@ function unknownLine(tool: string, unknown: readonly string[], acceptedNames: re
  * argumentsRead names every name not sent as declared.
  */
 export function readToolArgs(spec: ToolArgSpec, raw: unknown): ArgReading {
-  const parsed = asObject(raw);
+  let parsed = asObject(raw);
+  const bare = !parsed.ok && spec.primaryArg ? bareArguments(raw) : undefined;
+  if (bare !== undefined && spec.primaryArg) parsed = { ok: true, value: { [spec.primaryArg]: bare } };
   if (!parsed.ok) {
     return refuse(
       `${spec.tool} takes its arguments as one JSON object of names and values.`,
-      `Send arguments like {"query": "nurse", "location": "Dublin"}${spec.tool === "search_jobs" ? "" : ` (the names ${spec.tool} takes are in tools/list)`}.`,
+      `Send arguments like ${argumentsExample(spec)}${spec.tool === "search_jobs" ? "" : ` (the names ${spec.tool} takes are in tools/list)`}.`,
     );
   }
   const sent = dropUnsent(parsed.value);
@@ -300,6 +354,7 @@ export function readToolArgs(spec: ToolArgSpec, raw: unknown): ArgReading {
   const pointed: string[] = [];
   const fixed: string[] = [];
   const crossSent: Array<{ name: string; value: unknown; target: "ids" | "id" }> = [];
+  const idLines: string[] = [];
   let pageNote: string | undefined;
 
   for (const [name, value] of Object.entries(sent)) {
@@ -321,7 +376,7 @@ export function readToolArgs(spec: ToolArgSpec, raw: unknown): ArgReading {
           pageNote = "page is not read here: this is the first page, and the next page is offset = nextOffset.";
           continue;
         }
-        return refuse(`${spec.tool} pages by offset: send offset = nextOffset from the previous answer.`, "Leave page out; send offset = nextOffset (0 for the first page).");
+        return refuse(`${spec.tool} pages by offset: send offset = nextOffset from the previous answer.`, `Leave page out; send offset = nextOffset, e.g. {"query": "nurse", "offset": 10} (0 for the first page).`);
       }
       if (spec.searchJobsNames) {
         const alias = Object.prototype.hasOwnProperty.call(ALIASES, loose(name)) ? ALIASES[loose(name)] : undefined;
@@ -339,10 +394,25 @@ export function readToolArgs(spec: ToolArgSpec, raw: unknown): ArgReading {
       continue;
     }
     if (Object.prototype.hasOwnProperty.call(args, target)) {
+      // A card's id and its link sent together (lane mcp/1219-every-call): the
+      // one that reads as the board's id is kept, the other is said not applied.
+      if (target === "id" && JSON.stringify(args[target]) !== JSON.stringify(value)) {
+        const keepNew = !parseJobId(jobRefText(args[target])) && !!parseJobId(jobRefText(value));
+        const dropped = keepNew ? from[target] : name;
+        if (keepNew) {
+          if (from[target] !== target) delete argumentsRead[from[target]];
+          args[target] = value;
+          from[target] = name;
+          if (target !== name) argumentsRead[name] = target;
+        }
+        ignored.push(dropped);
+        idLines.push(`${JSON.stringify(dropped.slice(0, 40))} was not applied: ${spec.tool} read ${JSON.stringify(from[target].slice(0, 40))} as the job.`);
+        continue;
+      }
       if (JSON.stringify(args[target]) !== JSON.stringify(value)) {
         return refuse(
           `${spec.tool} was sent both "${from[target]}" and "${name}", which are the same argument (${target}), with different values.`,
-          `Send ${target} once.`,
+          `Send ${target} once, e.g. {"${target}": ${JSON.stringify(args[target]).slice(0, 80)}}.`,
         );
       }
       continue;
@@ -379,7 +449,7 @@ export function readToolArgs(spec: ToolArgSpec, raw: unknown): ArgReading {
       if (entries.length > 1) {
         return refuse(
           `${spec.tool} takes one id; get_jobs takes up to ${spec.getJobsMax ?? 10}.`,
-          `Send one id, or send the list to get_jobs as ids.`,
+          `Send one id, e.g. {"id": "greenhouse:acme:12345"}, or send the list to get_jobs as {"ids": [...]}.`,
         );
       }
       if (entries.length === 1) {
@@ -399,7 +469,7 @@ export function readToolArgs(spec: ToolArgSpec, raw: unknown): ArgReading {
     if (decl.type === "boolean") {
       const b = asBoolean(value);
       if (b === null) {
-        return refuse(`${target} takes true or false (or yes, no, 1, 0), got ${JSON.stringify(value)}.`, `Send ${target}: true, or leave it out.`);
+        return refuse(`${target} takes true or false (or yes, no, 1, 0), got ${JSON.stringify(value)}.`, `Send {"${target}": true}, or leave it out.`);
       }
       if (value !== b) valuesRead[String(value).trim()] = b;
       args[target] = b;
@@ -417,14 +487,14 @@ export function readToolArgs(spec: ToolArgSpec, raw: unknown): ArgReading {
         }
       }
       if (!hit) {
-        return refuse(`${target} takes one of: ${choices.join(", ")}; got ${JSON.stringify(value)}.`, `Send ${target} as one of those, or leave it out.`);
+        return refuse(`${target} takes one of: ${choices.join(", ")}; got ${JSON.stringify(value)}.`, `Send ${target} as one of those, e.g. {"${target}": ${JSON.stringify(choices[0])}}, or leave it out.`);
       }
       args[target] = hit;
     }
   }
 
   // (4) WHAT WAS NOT APPLIED, said first (D3).
-  const notApplied: string[] = [...crossLines];
+  const notApplied: string[] = [...idLines, ...crossLines];
   const didYouMean: Record<string, string> = {};
   for (const n of unknown) {
     const d = didYouMeanOf(n, acceptedNames);
@@ -434,6 +504,7 @@ export function readToolArgs(spec: ToolArgSpec, raw: unknown): ArgReading {
   if (unknown.length) notApplied.push(unknownLine(spec.tool, unknown, acceptedNames, didYouMean));
   for (const line of fixed) if (!notApplied.includes(line)) notApplied.push(line);
 
+  if (bare !== undefined && spec.primaryArg) argumentsRead["(arguments)"] = spec.primaryArg;
   const notes: ArgNotes = {};
   if (notApplied.length) notes.notApplied = notApplied;
   if (Object.keys(argumentsRead).length) notes.argumentsRead = argumentsRead;
@@ -509,14 +580,14 @@ export function readFilterValues(args: Record<string, unknown>): FilterValues {
         return {
           ok: false,
           message: `${name} ${JSON.stringify(e)} is not one this board files postings under. It takes: ${set.join(", ")}.`,
-          fix: `Send ${name} as a comma list of those values, or leave it out.`,
+          fix: `Send ${name} as a comma list of those values, e.g. {"${name}": ${JSON.stringify(set.slice(0, 2).join(","))}}, or leave it out.`,
         };
       }
       if (v !== e) valuesRead[e] = v;
       if (!out.includes(v)) out.push(v);
     }
     if (name === "category" && out.length > CATEGORIES_PER_SEARCH) {
-      return { ok: false, message: `category names ${out.length} categories; one search takes up to ${CATEGORIES_PER_SEARCH}.`, fix: "Send the three that matter most." };
+      return { ok: false, message: `category names ${out.length} categories; one search takes up to ${CATEGORIES_PER_SEARCH}.`, fix: `Send the three that matter most, e.g. {"category": ${JSON.stringify(out.slice(0, 3).join(","))}}.` };
     }
     if (out.length) values[name] = out.join(",");
   }
@@ -528,14 +599,14 @@ export function readFilterValues(args: Record<string, unknown>): FilterValues {
         return {
           ok: false,
           message: `vendor ${JSON.stringify(e)} is not a hiring system this board reads. It reads: ${BOARD_VENDORS.join(", ")}.`,
-          fix: "Send vendor as a comma list of those, or leave it out.",
+          fix: `Send vendor as a comma list of those, e.g. {"vendor": "greenhouse,lever"}, or leave it out.`,
         };
       }
       if (v !== e) valuesRead[e] = v;
       if (!out.includes(v)) out.push(v);
     }
     if (out.length > VENDORS_PER_SEARCH) {
-      return { ok: false, message: `vendor names ${out.length} hiring systems; one search takes up to ${VENDORS_PER_SEARCH}.`, fix: "Send up to eight, or leave vendor out." };
+      return { ok: false, message: `vendor names ${out.length} hiring systems; one search takes up to ${VENDORS_PER_SEARCH}.`, fix: `Send up to eight, e.g. {"vendor": ${JSON.stringify(out.slice(0, 8).join(","))}}, or leave vendor out.` };
     }
     if (out.length) values.vendor = out.join(",");
   }
@@ -563,6 +634,8 @@ export function splitIds(v: unknown, isId: (s: string) => boolean): string[] {
   const one = (x: unknown): void => {
     if (x === undefined || x === null) return;
     if (Array.isArray(x)) { for (const y of x) one(y); return; }
+    // A whole card or {id: ...} in the list is the job it names (lane mcp/1219-every-call).
+    if (typeof x === "object") { const t = jobRefText(x); if (t) out.push(t); return; }
     const s = String(x).trim();
     if (!s) return;
     if (s.startsWith("[")) {
@@ -642,3 +715,58 @@ export function companyNamesOf(v: unknown, o: { split?: boolean } = {}): { names
  */
 export const foldName = (s: string): string =>
   s.normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase().replace(/ς/g, "σ").replace(/[^\p{L}\p{N}]+/gu, "");
+
+/**
+ * ONE EMPLOYER AS SENT, READ AS THE NAME OR TOKEN IT IS (lane
+ * mcp/1219-every-call): an object's name or token; a job id or a job link, the
+ * employer token it carries (greenhouse:stripe:123 is stripe); a careers link
+ * or a domain, its employer label (careers.acme.co.uk and acme.com are acme;
+ * boards.greenhouse.io/acme is acme). Anything else as sent.
+ */
+const EMPLOYER_FIELDS = ["name", "companyToken", "company_token", "token", "company", "companyName", "company_name", "employer"] as const;
+const VENDOR_HOST = /(?:^|\.)(?:greenhouse\.io|lever\.co|ashbyhq\.com|workable\.com|smartrecruiters\.com|bamboohr\.com|recruitee\.com|teamtailor\.com|breezy\.hr|personio\.(?:de|com)|myworkdayjobs\.com|rippling\.com|pinpointhq\.com|applytojob\.com|icims\.com)$/i;
+const SECOND_LEVEL = new Set(["co", "com", "org", "net", "ac", "gov", "edu"]);
+export function employerEntryOf(v: unknown, depth = 0): string {
+  if (v === undefined || v === null || depth > 3) return "";
+  if (typeof v === "object" && !Array.isArray(v)) {
+    for (const k of EMPLOYER_FIELDS) {
+      const t = employerEntryOf((v as Record<string, unknown>)[k], depth + 1);
+      if (t) return t;
+    }
+    return "";
+  }
+  const s = String(v).trim();
+  if (!s) return "";
+  const id = parseJobId(s);
+  if (id) return id.split(":")[1] ?? s;
+  const looksLink = /^https?:\/\//i.test(s) || /^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/.*)?$/i.test(s);
+  if (!looksLink || /\s/.test(s)) return s;
+  let u: URL;
+  try {
+    u = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`);
+  } catch {
+    return s;
+  }
+  const host = u.hostname.toLowerCase();
+  if (VENDOR_HOST.test(host)) {
+    const first = u.pathname.split("/").filter(Boolean)[0];
+    const sub = host.split(".")[0];
+    if (/(?:bamboohr|recruitee|teamtailor|breezy|personio|applytojob|icims)/.test(host) && !["www", "jobs", "boards", "job-boards", "apply", "careers"].includes(sub)) return sub;
+    return first ?? s;
+  }
+  const labels = host.replace(/^www\./, "").split(".").filter(Boolean);
+  if (labels.length < 2) return s;
+  let i = labels.length - 2;
+  if (i > 0 && SECOND_LEVEL.has(labels[i]) && labels[labels.length - 1].length === 2) i--;
+  return labels[i] ?? s;
+}
+
+/** An employer argument as sent, each entry read by employerEntryOf; a comma string stays a comma string. */
+export function employerArgOf(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map((x) => employerEntryOf(x)).filter(Boolean);
+  if (v && typeof v === "object") return [employerEntryOf(v)].filter(Boolean);
+  if (typeof v === "number") return String(v);
+  if (typeof v !== "string") return v;
+  const one = employerEntryOf(v);
+  return one !== v.trim() ? one : v;
+}
