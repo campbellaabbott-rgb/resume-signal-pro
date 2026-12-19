@@ -125,6 +125,7 @@ import { foldApostrophes, foldTypedText, sameButApostrophes } from "./typed-text
 import { carriedCountsAt } from "./facet-carry.ts";
 import { dropHead, heldHead, holdHead } from "./meta-cache.ts";
 import { addFederal, ageBands, agedStatus, federalFeedTotal, foldAged, foldFederal, usajobsStatus, type AgedVisit } from "./aged-in-feed.ts";
+import { pickResolved, planResolve } from "./id-resolve.ts";
 
 // Rationale: docs/job-board-index-notes.md#t105-71
 const VERIFY_MAX_IDS = 5;
@@ -153,7 +154,7 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002-build-version
-const BUILD_VERSION = "2026-09-09.108"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.109"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003-stored-names-do-not-heal-themselves-the-refr
 
 // Rationale: docs/job-board-index-notes.md#n483-const-name_sync_version
@@ -9171,6 +9172,43 @@ async function handleRequest(req: Request): Promise<Response> {
       if (toks.length > 5) unknownIds = null; else await held("job_board_exits", "posting_id", toks);
       // The answer names its test; check_jobs_open's basis follows it (n1464).
       return json({ open: openMap, rowTest: "served", unknown: unknownIds });
+    }
+
+    if (action === "resolve") {
+      // A link or a piece of an id, read as the board id it names (.109,
+      // id-resolve.ts). Read-only; every read is a whole primary key or an
+      // apply_url under at most twenty company_token values. Up to 10 refs.
+      const refs = Array.isArray(body.refs) ? [...new Set(body.refs.filter((x): x is string => typeof x === "string" && x.trim() !== ""))].slice(0, 10) : [];
+      const resolved: Record<string, { id: string | null; candidates?: string[] }> = {};
+      const byIds = async (ids: string[]): Promise<Array<{ id: string; apply_url: string | null }>> => {
+        const chunks: string[][] = [];
+        for (let i = 0; i < ids.length; i += 200) chunks.push(ids.slice(i, i + 200).filter((id) => id.length <= EXISTS_ID_MAX));
+        const rows: Array<{ id: string; apply_url: string | null }> = [];
+        for (let i = 0; i < chunks.length; i += 8) {
+          const wave = await Promise.all(chunks.slice(i, i + 8).map(async (c) => {
+            if (!c.length) return [];
+            const { data, error } = await client.from("job_board_postings").select("id, apply_url").in("id", c);
+            if (error) throw error;
+            return (data ?? []) as Array<{ id: string; apply_url: string | null }>;
+          }));
+          for (const w of wave) rows.push(...w);
+          if (rows.length) break;
+        }
+        return rows;
+      };
+      for (const ref of refs) {
+        const plan = planResolve(ref, JOB_SOURCES);
+        let rows = plan.ids.length ? await byIds(plan.ids) : [];
+        if (!rows.length && plan.tokens.length && plan.urls.length) {
+          const { data, error } = await client.from("job_board_postings").select("id, apply_url")
+            .in("company_token", plan.tokens).in("apply_url", plan.urls).limit(5);
+          if (error) throw error;
+          rows = (data ?? []) as Array<{ id: string; apply_url: string | null }>;
+        }
+        if (!rows.length && plan.wideIds.length) rows = await byIds(plan.wideIds);
+        resolved[ref] = pickResolved(ref, plan, rows);
+      }
+      return json({ resolved });
     }
 
     if (action === "semantic-search") {

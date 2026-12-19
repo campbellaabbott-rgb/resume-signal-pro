@@ -1621,7 +1621,12 @@ const PINNED = {
   // Francisco Bay Area", "Greater Seattle Area", "Atlanta Metro") is searched as
   // the place inside it (_shared/location-terms.ts regionCore, two Bay Area
   // aliases). sources.ts unchanged.
-  buildVersion: "2026-09-09.108",
+  // 2026-09-09.109 (mcp-every-call, mcp/1219-every-call): a read-only
+  // `resolve` action reads an employer's applyUrl, "<token>:<key>" or
+  // "<vendor>:<key>" as the board id it names, by whole primary keys built
+  // from the catalogue or an apply_url under at most twenty company_token
+  // values (id-resolve.ts); budgeted like exists. sources.ts unchanged.
+  buildVersion: "2026-09-09.109",
 };
 
 /**

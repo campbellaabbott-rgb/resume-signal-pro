@@ -8,6 +8,25 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.109
+
+The connector's every-call lane, 2026-12-19 (owner's 30-day stats: get_job refused
+184 of 189 calls as invalid arguments). Measured live: get_job refused the applyUrl a
+search card carries (recruiting.paylocity.com/recruiting/jobs/Details/4691542 for
+paylocity:99e4c963-…:4691542), the bare requisition number and the id without its
+vendor. A new read-only action, `resolve` ({refs: [...]}, up to 10), answers
+{resolved: {<ref>: {id, candidates?}}}. `id-resolve.ts` plans each ref from the
+catalogue in memory: the boards a link names (its host entry, a token it spells, a
+tenant~dc~site whose parts it spells) under the keys it carries, as whole primary
+keys; its apply_url under at most twenty company_token values
+(job_board_postings_company_token_idx); and, only for a link on a hiring system's
+own host that names no board (Paylocity, iCIMS), every board of that system under
+its first key (at most 7,000 ids, 200 a read). No LIKE, no unindexed read. Several
+rows for one ref pick the one whose apply_url is the link, else answer none with the
+candidates. Budgeted like `exists` (anon-budget.ts). agent-mcp 2026-12-19.1 calls
+it; an older board answers it as no action and every ref reads notFound. No
+migration.
+
 ## 2026-09-09.108
 
 The connector sweep, 2026-12-14 (owner: "make sure every search on mcp works").
