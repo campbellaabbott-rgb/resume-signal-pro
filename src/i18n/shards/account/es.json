@@ -51,6 +51,14 @@
     "trackerShowing": "Se muestran tus {{shown}} más recientes de {{total}}",
     "trackerLoadMore": "Cargar postulaciones anteriores",
     "trackerLoadMoreFailed": "No pudimos cargar tus postulaciones anteriores. Inténtalo de nuevo.",
-    "digestSaveFailed": "No se pudo guardar ese cambio en tu alerta por correo, así que quedó como estaba. Inténtalo de nuevo."
+    "digestSaveFailed": "No se pudo guardar ese cambio en tu alerta por correo, así que quedó como estaba. Inténtalo de nuevo.",
+    "welcomeJobs": "¡Bienvenido! Busquemos empleos que puedes conseguir",
+    "welcomeJobsSub": "Tres pasos, todos gratis:",
+    "welcomeJobsStep1": "Añade tu currículum: pégalo abajo en Currículum para coincidencias o haz un análisis gratis",
+    "welcomeJobsStep2": "Busca en la bolsa, donde las ofertas se ordenan según lo bien que encaja tu currículum, y guarda una búsqueda para recibir nuevas coincidencias por correo",
+    "welcomeJobsStep3": "Sigue todas tus candidaturas en un solo lugar",
+    "welcomeJobsCtaFit": "Ver ofertas ordenadas para mi currículum →",
+    "welcomeJobsCta": "Ver ofertas activas →",
+    "welcomeJobsScan": "Analizar mi currículum gratis"
   }
 }

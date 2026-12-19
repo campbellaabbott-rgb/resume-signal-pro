@@ -51,6 +51,14 @@
     "trackerShowing": "Du siehst deine neuesten {{shown}} von {{total}}",
     "trackerLoadMore": "Ältere Bewerbungen laden",
     "trackerLoadMoreFailed": "Deine älteren Bewerbungen konnten nicht geladen werden. Versuch es noch einmal.",
-    "digestSaveFailed": "Diese Änderung an deinem E-Mail-Alert konnte nicht gespeichert werden, deshalb steht er wieder wie vorher. Versuch es noch einmal."
+    "digestSaveFailed": "Diese Änderung an deinem E-Mail-Alert konnte nicht gespeichert werden, deshalb steht er wieder wie vorher. Versuch es noch einmal.",
+    "welcomeJobs": "Willkommen! Finden wir Stellen, die Sie bekommen können",
+    "welcomeJobsSub": "Drei Schritte, alle kostenlos:",
+    "welcomeJobsStep1": "Lebenslauf hinzufügen: unten unter „Lebenslauf für den Abgleich“ einfügen oder einen kostenlosen Scan starten",
+    "welcomeJobsStep2": "Durchsuchen Sie die Jobbörse, deren Stellen danach sortiert sind, wie gut Ihr Lebenslauf passt, und speichern Sie eine Suche, um neue Treffer per E-Mail zu bekommen",
+    "welcomeJobsStep3": "Alle Bewerbungen an einem Ort verfolgen",
+    "welcomeJobsCtaFit": "Stellen passend zu meinem Lebenslauf →",
+    "welcomeJobsCta": "Aktuelle Stellen ansehen →",
+    "welcomeJobsScan": "Lebenslauf kostenlos prüfen"
   }
 }

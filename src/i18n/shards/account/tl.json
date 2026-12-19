@@ -51,6 +51,14 @@
     "trackerShowing": "Ipinapakita ang pinakabago mong {{shown}} sa {{total}}",
     "trackerLoadMore": "I-load ang mas lumang mga aplikasyon",
     "trackerLoadMoreFailed": "Hindi namin ma-load ang mas luma mong mga aplikasyon. Subukan ulit.",
-    "digestSaveFailed": "Hindi na-save ang pagbabagong iyon sa email alert mo, kaya ibinalik ito sa dati. Subukan ulit."
+    "digestSaveFailed": "Hindi na-save ang pagbabagong iyon sa email alert mo, kaya ibinalik ito sa dati. Subukan ulit.",
+    "welcomeJobs": "Maligayang pagdating! Hanapin natin ang mga trabahong kaya mong makuha",
+    "welcomeJobsSub": "Tatlong hakbang, lahat libre:",
+    "welcomeJobsStep1": "Idagdag ang résumé mo: i-paste sa Matching résumé sa ibaba, o magpatakbo ng libreng scan",
+    "welcomeJobsStep2": "Maghanap sa board, kung saan nakaayos ang mga trabaho ayon sa kung gaano kabagay ang résumé mo, at mag-save ng search para makatanggap ng bagong tugma sa email",
+    "welcomeJobsStep3": "Subaybayan ang bawat application sa iisang lugar",
+    "welcomeJobsCtaFit": "Tingnan ang mga trabahong naka-rank para sa résumé ko →",
+    "welcomeJobsCta": "Tingnan ang mga live na trabaho →",
+    "welcomeJobsScan": "I-scan nang libre ang résumé ko"
   }
 }
