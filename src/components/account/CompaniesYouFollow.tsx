@@ -34,7 +34,7 @@ import { count as fmtCount, dateTime as fmtDateTime } from "@/lib/format";
 import { withTimeout } from "@/lib/account-reads";
 import { SAVED_SEARCH_LIMIT } from "@/lib/account-job-actions";
 import { boardBudgetRefusal, markBoardBudgetRefused, readBoardBudgetRefusal, useBoardBudgetRefusal } from "@/lib/board-budget";
-import { hiringSignal } from "@/lib/tracker-intel";
+import { hiringSignal, type HiringVerdictFn } from "@/lib/tracker-intel";
 import { FOLLOW_CARD_MAX, followCompany, followTokens, follows, followableToken, loadFollows, setFollowMail, unfollow, useFollows, type FollowRow } from "@/lib/company-follows";
 import { CurvesFailedLine, useFillCurves } from "@/components/account/ClosingSoon";
 import { useGrowthVerdicts } from "@/components/account/TrackerRowIntel";
@@ -355,7 +355,8 @@ function FollowedCompany({ row, role, hiring, filing }: { row: FollowRow; role: 
   );
 }
 
-export function CompaniesYouFollow({ userId, role }: { userId: string; role: string | null }) {
+/** `verdict` is the board page's own hiring verdict, handed in by the account page (a component cannot import the board page). */
+export function CompaniesYouFollow({ userId, role, verdict }: { userId: string; role: string | null; verdict: HiringVerdictFn }) {
   const { t } = useTranslation();
   const { status, rows } = useFollows(!!userId);
   const shown = rows.slice(0, FOLLOW_CARD_MAX);
@@ -390,7 +391,7 @@ export function CompaniesYouFollow({ userId, role }: { userId: string; role: str
                 key={r.id}
                 row={r}
                 role={role}
-                hiring={lead ? hiringSignal(curveOf(lead) as Partial<FillCurve> | null | undefined, growthOf(lead) ?? null) === "positive" : false}
+                hiring={lead ? hiringSignal(curveOf(lead) as Partial<FillCurve> | null | undefined, growthOf(lead) ?? null, verdict) === "positive" : false}
                 filing={lead ? layoffOf(lead) : undefined}
               />
             );

@@ -14,6 +14,9 @@
  *   (6) an answer that lands after the résumé, the search or the page changed
  *       is ignored.
  */
+import { activelyHiringVerdict, gatedVerdict, growthVerdict } from "@/pages/Jobs";
+import type { HiringVerdictFn } from "@/lib/tracker-intel";
+import type { FillCurve as BoardFillCurve } from "@/lib/board-job";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -124,6 +127,11 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
+
+/** What the account page hands the card: the board page's own verdict. */
+const boardVerdict: HiringVerdictFn = (curve, growth) =>
+  activelyHiringVerdict(gatedVerdict((curve ?? undefined) as BoardFillCurve | undefined), growthVerdict(growth ?? null));
+
 describe("the read clock", () => {
   it("rejects with a timeout after 15 seconds, and passes an answer through", async () => {
     vi.useFakeTimers();
@@ -168,7 +176,7 @@ describe("Companies you follow", () => {
   it("(2) a follows read that never answers is failed at 15 seconds, with Try again", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     h.searchRead = NEVER;
-    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} /></MemoryRouter>);
+    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} verdict={boardVerdict} /></MemoryRouter>);
     expect(screen.getByText("Loading the companies you follow…")).toBeInTheDocument();
     await advance(READ_TIMEOUT_MS + 10);
     expect(await screen.findByText(/couldn't load the companies you follow/)).toBeInTheDocument();
@@ -182,7 +190,7 @@ describe("Companies you follow", () => {
     h.searches = [follow()];
     let calls = 0;
     h.board = async () => { calls++; return calls <= 2 ? { data: null, error: { message: "down" } } : { data: { total: 4, jobs: [] }, error: null }; };
-    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} /></MemoryRouter>);
+    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} verdict={boardVerdict} /></MemoryRouter>);
     expect(await screen.findByText(/Their board didn't answer just now/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("4 open jobs")).toBeInTheDocument();
@@ -192,7 +200,7 @@ describe("Companies you follow", () => {
     h.searches = [follow(), follow({ id: "f2", params: { company: "beta" }, name: "New roles at Beta" })];
     const resetAt = new Date(Date.now() + 3_600_000).toISOString();
     h.board = async () => refusal429(resetAt);
-    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} /></MemoryRouter>);
+    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} verdict={boardVerdict} /></MemoryRouter>);
     await waitFor(() => expect(document.querySelectorAll("[data-board-refused]").length).toBeGreaterThan(0));
     expect(document.querySelector("[data-board-refused]")).toHaveTextContent(/used up\. It resets at/);
     const asked = h.boardCalls.length;
@@ -205,7 +213,7 @@ describe("Companies you follow", () => {
     h.searches = [follow()];
     let fail = true;
     h.rpc = async (fn) => (fn === "get_company_fill_curve" && fail ? { data: null, error: { message: "down" } } : { data: [], error: null });
-    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} /></MemoryRouter>);
+    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} verdict={boardVerdict} /></MemoryRouter>);
     const line = await screen.findByText(/couldn't read these employers' hiring records/);
     fail = false;
     fireEvent.click(line.querySelector("button")!);
@@ -213,7 +221,7 @@ describe("Companies you follow", () => {
   });
 
   it("(3) two quick clicks on Follow write one row", async () => {
-    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} /></MemoryRouter>);
+    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} verdict={boardVerdict} /></MemoryRouter>);
     await screen.findByText(/You don't follow any company yet/);
     h.rpc = async (fn) => (fn === "get_company_suggest" ? { data: [{ name: "Acme", tokens: ["acme"] }], error: null } : { data: [], error: null });
     fireEvent.change(screen.getByLabelText("Follow a company: type its name"), { target: { value: "acm" } });
@@ -236,7 +244,7 @@ describe("Companies you follow", () => {
 
   it("(3) two quick clicks on the bell write once", async () => {
     h.searches = [follow()];
-    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} /></MemoryRouter>);
+    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} verdict={boardVerdict} /></MemoryRouter>);
     const bell = await screen.findByRole("button", { name: "Email me their new roles" });
     fireEvent.click(bell);
     fireEvent.click(bell);
@@ -246,14 +254,14 @@ describe("Companies you follow", () => {
   it("(4) a refused bell goes back to off and says so", async () => {
     h.searches = [follow()];
     h.updateError = { message: "denied" };
-    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} /></MemoryRouter>);
+    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} verdict={boardVerdict} /></MemoryRouter>);
     fireEvent.click(await screen.findByRole("button", { name: "Email me their new roles" }));
     await waitFor(() => expect(h.toasts.some((t) => /back as it was/.test(t))).toBe(true));
     expect(screen.getByRole("button", { name: "Email me their new roles" })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("(2) a company lookup that fails says so with Try again", async () => {
-    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} /></MemoryRouter>);
+    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} verdict={boardVerdict} /></MemoryRouter>);
     await screen.findByText(/You don't follow any company yet/);
     let fail = true;
     h.rpc = async (fn) => (fn === "get_company_suggest" ? (fail ? { data: null, error: { message: "x" } } : { data: [{ name: "Acme", tokens: ["acme"] }], error: null }) : { data: [], error: null });
@@ -269,7 +277,7 @@ describe("Companies you follow", () => {
       ? follow({ id: `f${i}`, params: { company: `co${i}` }, name: `New roles at Co${i}` })
       : { id: `s${i}`, name: `search ${i}`, params: { q: `role ${i}` }, last_seen_at: null }));
     h.board = async () => ({ data: { total: 1, jobs: [] }, error: null });
-    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} /></MemoryRouter>);
+    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} verdict={boardVerdict} /></MemoryRouter>);
     expect(await screen.findByText("50 followed")).toBeInTheDocument();
     expect(document.querySelectorAll("[data-followed]")).toHaveLength(8);
     expect(screen.getByText("42 more under Saved searches.")).toBeInTheDocument();
@@ -284,7 +292,7 @@ describe("Companies you follow", () => {
       null,
     ];
     h.board = async () => ({ data: { jobs: [{ id: 5 }, null, { title: "Analyst" }] }, error: null });
-    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} /></MemoryRouter>);
+    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} verdict={boardVerdict} /></MemoryRouter>);
     expect(await screen.findByText("1 followed")).toBeInTheDocument();
     expect(await screen.findByText("0 open jobs")).toBeInTheDocument();
     expect(screen.getByText("Analyst")).toBeInTheDocument();
@@ -295,7 +303,7 @@ describe("Companies you follow", () => {
     h.searches = [follow({ last_seen_at: null })];
     const d = deferred<unknown>();
     h.board = () => d.promise;
-    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} /></MemoryRouter>);
+    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} verdict={boardVerdict} /></MemoryRouter>);
     expect(await screen.findByText("Reading their board…")).toBeInTheDocument();
     await act(async () => { d.resolve({ data: { total: 9, jobs: [] }, error: null }); });
     expect(await screen.findByText("9 open jobs")).toBeInTheDocument();
@@ -305,9 +313,9 @@ describe("Companies you follow", () => {
     h.searches = [follow({ last_seen_at: null })];
     const old = deferred<unknown>();
     h.board = (body) => (body.q === "Nurse" ? old.promise : Promise.resolve({ data: { total: 3, jobs: [] }, error: null }));
-    const { rerender } = render(<MemoryRouter><CompaniesYouFollow userId="u1" role="Nurse" /></MemoryRouter>);
+    const { rerender } = render(<MemoryRouter><CompaniesYouFollow userId="u1" role="Nurse" verdict={boardVerdict} /></MemoryRouter>);
     await screen.findByText("Reading their board…");
-    rerender(<MemoryRouter><CompaniesYouFollow userId="u1" role="Analyst" /></MemoryRouter>);
+    rerender(<MemoryRouter><CompaniesYouFollow userId="u1" role="Analyst" verdict={boardVerdict} /></MemoryRouter>);
     expect(await screen.findByText("3 open Analyst jobs")).toBeInTheDocument();
     await act(async () => { old.resolve({ data: { total: 99, jobs: [] }, error: null }); });
     expect(screen.queryByText(/99 open/)).toBeNull();

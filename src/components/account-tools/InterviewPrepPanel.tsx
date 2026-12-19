@@ -132,7 +132,7 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: Inte
 
   if (app.status !== "interviewing") return null;
 
-  const info = rowIntel(app, intel.curveOf, (tok) => intel.growthOf(tok) ?? null);
+  const info = rowIntel(app, intel.curveOf, (tok) => intel.growthOf(tok) ?? null, intel.verdict);
   const filing = info.token ? intel.layoffOf(info.token) : undefined;
   const title = app.role
     ? t("accountView.prepTitle", "Interview prep: {{role}} at {{company}}", { role: app.role, company: app.company })
