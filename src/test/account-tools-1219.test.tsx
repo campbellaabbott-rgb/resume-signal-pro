@@ -17,6 +17,8 @@
  *    named, every t() key present, served through the shard merge; and both
  *    components use design tokens only.
  */
+import { activelyHiringVerdict, gatedVerdict, growthVerdict } from "@/pages/Jobs";
+import type { FillCurve as BoardFillCurve } from "@/lib/board-job";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -235,6 +237,7 @@ const intel = (over: Partial<TrackerIntel> = {}): TrackerIntel & { asked: string
     curveOf: (tok) => { asked.push(`curve:${tok}`); return undefined; },
     growthOf: (tok) => { asked.push(`growth:${tok}`); return { verdict: "growing" }; },
     layoffOf: (tok) => { asked.push(`layoff:${tok}`); return null; },
+    verdict: (curve, growth) => activelyHiringVerdict(gatedVerdict((curve ?? undefined) as BoardFillCurve | undefined), growthVerdict(growth ?? null)),
     ...over,
   };
 };
@@ -299,7 +302,7 @@ describe("Interview prep", () => {
     // Whether this fake curve passes the board's gate is the board's decision; the
     // panel prints exactly what rowIntel says, nothing else.
     const { rowIntel } = await import("@/lib/tracker-intel");
-    const expected = rowIntel(app(), () => curve as never, () => ({ verdict: "growing" })).activelyHiring;
+    const expected = rowIntel(app(), () => curve as never, () => ({ verdict: "growing" }), intel().verdict).activelyHiring;
     expect(!!document.querySelector('[data-prep-signal="hiring"]')).toBe(expected);
     expect(!!document.querySelector('[data-prep-signal="none"]')).toBe(!expected);
   });

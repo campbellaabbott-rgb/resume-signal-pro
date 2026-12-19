@@ -34,6 +34,7 @@
 
 import { YourMarketCard } from "@/components/account-tools/YourMarketCard";
 import { InterviewPrepPanel } from "@/components/account-tools/InterviewPrepPanel";
+import { NegotiationPanel } from "@/components/account-tools/NegotiationPanel";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -1639,6 +1640,8 @@ export default function Account() {
                     <AccountCardBoundary name="row-intel" quiet><TrackerRowIntel app={a} intel={trackerIntel} /></AccountCardBoundary>
                     {/* INTERVIEW PREP: renders only for rows at Interviewing. */}
                     <InterviewPrepPanel app={a} resumeText={gapResume} intel={trackerIntel} />
+                    {/* KNOW YOUR NUMBER: stated pay for this role and place, for rows at Offer (preview at Interviewing). */}
+                    {user && <NegotiationPanel app={a} userId={user.id} resumeText={gapResume} />}
                     {/* APPLY BEFORE IT CLOSES: a Saved, still-listed posting against its employer's usual window. */}
                     {a.status === "saved" && a.lifecycle_outcome === "still_standing" && employerToken(a.job_id) && (
                       <AccountCardBoundary name="row-window" quiet><CloseWindowLine
@@ -1869,7 +1872,7 @@ export default function Account() {
 
         {/* COMPANIES YOU FOLLOW: employers followed from a job row or by name, each
             a saved search the digest can mail once its bell is on. */}
-        {user && <AccountCardBoundary name="companies"><CompaniesYouFollow userId={user.id} role={resumeRole} /></AccountCardBoundary>}
+        {user && <AccountCardBoundary name="companies"><CompaniesYouFollow userId={user.id} role={resumeRole} verdict={boardHiringVerdict} /></AccountCardBoundary>}
 
         {/* Saved searches + email controls */}
         <div id="searches" className="scroll-mt-28" />

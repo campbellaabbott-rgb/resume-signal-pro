@@ -10,6 +10,9 @@
  * loading, empty and failed states. The window line and the closing-soon
  * strip print only a stated window, with its sample.
  */
+import { activelyHiringVerdict, gatedVerdict, growthVerdict } from "@/pages/Jobs";
+import type { HiringVerdictFn } from "@/lib/tracker-intel";
+import type { FillCurve as BoardFillCurve } from "@/lib/board-job";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -99,6 +102,11 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+
+/** What the account page hands the card: the board page's own verdict. */
+const boardVerdict: HiringVerdictFn = (curve, growth) =>
+  activelyHiringVerdict(gatedVerdict((curve ?? undefined) as BoardFillCurve | undefined), growthVerdict(growth ?? null));
+
 describe("a follow is a saved search with the employer scope", () => {
   it("is an employer scope and nothing else", () => {
     expect(isFollow({ company: "acme" })).toBe(true);
@@ -178,14 +186,14 @@ describe("the Follow button", () => {
 
 describe("Companies you follow", () => {
   it("says it is loading, then that nothing is followed yet", async () => {
-    render(<MemoryRouter><CompaniesYouFollow userId="u1" role="Data Analyst" /></MemoryRouter>);
+    render(<MemoryRouter><CompaniesYouFollow userId="u1" role="Data Analyst" verdict={boardVerdict} /></MemoryRouter>);
     expect(screen.getByText("Loading the companies you follow…")).toBeInTheDocument();
     expect(await screen.findByText(/You don't follow any company yet/)).toBeInTheDocument();
   });
 
   it("says a failed read, and Try again reads again", async () => {
     h.readFails = true;
-    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} /></MemoryRouter>);
+    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} verdict={boardVerdict} /></MemoryRouter>);
     expect(await screen.findByText(/couldn't load the companies you follow/)).toBeInTheDocument();
     h.readFails = false;
     h.searches = [follow()];
@@ -197,7 +205,7 @@ describe("Companies you follow", () => {
     h.searches = [follow(), { id: "s2", name: "analyst", params: { q: "analyst" }, last_seen_at: null }];
     h.growth = [{ company_token: "acme", verdict: "grew" }];
     h.layoffs = [LAYOFF];
-    render(<MemoryRouter><CompaniesYouFollow userId="u1" role="Data Analyst" /></MemoryRouter>);
+    render(<MemoryRouter><CompaniesYouFollow userId="u1" role="Data Analyst" verdict={boardVerdict} /></MemoryRouter>);
     expect(await screen.findByText("Acme Corp")).toBeInTheDocument();
     expect(screen.getAllByRole("listitem").filter((li) => li.hasAttribute("data-followed"))).toHaveLength(1);
     expect(await screen.findByText("7 open Data Analyst jobs")).toBeInTheDocument();
@@ -218,7 +226,7 @@ describe("Companies you follow", () => {
     h.searches = [follow()];
     h.growth = [{ company_token: "acme", verdict: "no-growth" }];
     h.layoffs = [{ ...LAYOFF, lf_public_date: "2026-01-02", lf_event_date: "2026-01-02" }];
-    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} /></MemoryRouter>);
+    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} verdict={boardVerdict} /></MemoryRouter>);
     expect(await screen.findByText("7 open jobs")).toBeInTheDocument();
     expect(document.querySelector("[data-follow-hiring]")).toBeNull();
     expect(document.querySelector("[data-follow-layoff]")).toBeNull();
@@ -228,7 +236,7 @@ describe("Companies you follow", () => {
 
   it("the bell switches the digest on for that employer, and Unfollow deletes the search", async () => {
     h.searches = [follow()];
-    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} /></MemoryRouter>);
+    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} verdict={boardVerdict} /></MemoryRouter>);
     fireEvent.click(await screen.findByRole("button", { name: "Email me their new roles" }));
     await waitFor(() => expect(h.updates[0]).toMatchObject({ id: "f1", patch: { digest_opt_in: true, digest_cadence: "daily" } }));
     expect(await screen.findByRole("button", { name: "Emailing you new roles daily" })).toBeInTheDocument();
@@ -237,7 +245,7 @@ describe("Companies you follow", () => {
   });
 
   it("follows by name through the board's employer lookup, with every board of the employer", async () => {
-    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} /></MemoryRouter>);
+    render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} verdict={boardVerdict} /></MemoryRouter>);
     await screen.findByText(/You don't follow any company yet/);
     fireEvent.change(screen.getByLabelText("Follow a company: type its name"), { target: { value: "acm" } });
     const hit = await screen.findByTestId("follow-hits", {}, { timeout: 2000 });
