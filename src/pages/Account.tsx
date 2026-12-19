@@ -72,6 +72,8 @@ import { JobsForYouCard } from "@/components/account/JobsForYouCard";
 import { useResumeFileImport } from "@/components/account/ResumeFileImport";
 import { WeeklyGoal } from "@/components/account/WeeklyGoal";
 import { FollowUpNudge } from "@/components/account/FollowUpNudge";
+import { TrackerRowIntel, useTrackerIntel } from "@/components/account/TrackerRowIntel";
+import { ApplicationInsights } from "@/components/account/ApplicationInsights";
 import { daysQuiet, QUIET_NUDGE_DAYS } from "@/lib/follow-up";
 import { SetupChecklist } from "@/components/account/SetupChecklist";
 import { AgentBridgeCard } from "@/components/account/AgentBridgeCard";
@@ -790,6 +792,8 @@ export default function Account() {
   // Jobs for you: the board ids already tracked, the scan's field for the
   // fallback search, and a save made on the card shown in the tracker at once.
   const trackedJobIds = useMemo(() => new Set(applications.map((a) => a.job_id).filter((x): x is string => !!x)), [applications]);
+  // The board's facts beside each tracker row: one batched read per page load.
+  const trackerIntel = useTrackerIntel(applications, appHealth);
   const matchIndustry = (matching.scanId ? scans.find((s) => s.id === matching.scanId)?.industry : null) ?? scansWithText[0]?.industry ?? null;
   const onJobTracked = (row: Record<string, unknown>) => {
     const id = String(row.id ?? "");
@@ -1514,6 +1518,7 @@ export default function Account() {
             ))}
           </div>
         )}
+        {applications.length > 0 && <ApplicationInsights rows={applications} loading={fetching} failed={trackerFailed} />}
         {(() => {
           // Saved-but-never-applied rows are not "applied jobs" (audit), and a
           // posting that came down and went back up is live again (S14X-201).
@@ -1918,6 +1923,7 @@ export default function Account() {
                     {/* Follow-up rhythm: quiet-clock chip + one-tap nudge marker.
                         Basis is the row's own dates (stage change / follow-up /
                         the user's stated applied date) — never a guess. */}
+                    <TrackerRowIntel app={a} intel={trackerIntel} />
                     <FollowUpNudge app={a} onMarked={markFollowedUp} />
                     {a.status === "applied" && a.followed_up_at && daysQuiet(a) < QUIET_NUDGE_DAYS && (
                       <p className="text-[11px] text-muted-foreground/80 mt-0.5">

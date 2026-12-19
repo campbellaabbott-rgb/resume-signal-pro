@@ -97,6 +97,9 @@ const COVERED_FILES = [
   "src/components/account/ResumeFileImport.tsx",
   "src/components/account/WeeklyGoal.tsx",
   "src/components/account/FollowUpNudge.tsx",
+  // The tracker's board facts and the application insights (2026-12-19).
+  "src/components/account/TrackerRowIntel.tsx",
+  "src/components/account/ApplicationInsights.tsx",
 ];
 
 /**
