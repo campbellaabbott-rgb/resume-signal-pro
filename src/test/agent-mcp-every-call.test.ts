@@ -144,6 +144,8 @@ describe("agent-mcp reads the names and shapes AIs send", () => {
     const list = readToolArgs(getJobs, [ID, GH]);
     expect(list.ok && list.args).toEqual({ ids: [ID, GH] });
     expect(readToolArgs({ ...getJob, primaryArg: undefined }, ID).ok).toBe(false);
+    // A list is the arguments only where the one argument is a list: to get_job or search it stays an argument error.
+    expect(readToolArgs(getJob, [ID]).ok).toBe(false);
   });
   it("a card's id and its link sent together keep the id and say the link was not applied", () => {
     const r = readToolArgs(getJob, { url: APPLY, id: ID });
