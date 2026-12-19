@@ -15,10 +15,27 @@ import { resolve } from "node:path";
  * same commit bakes the same pages on any day.
  */
 export function ledgerBuiltAt(root = resolve(__dirname, "../../..")): string {
-  const ledger = JSON.parse(readFileSync(resolve(root, "public/prerender-ledger.json"), "utf8")) as { builtAt?: string };
-  const at = Date.parse(String(ledger.builtAt ?? ""));
-  if (!Number.isFinite(at)) throw new Error("public/prerender-ledger.json has no readable builtAt");
-  return new Date(at).toISOString();
+  return ledgerDate(JSON.parse(readFileSync(resolve(root, "public/prerender-ledger.json"), "utf8")));
+}
+
+/**
+ * The ledger's own date: the latest day its posting entries were carried
+ * ("since"), else its builtAt. A production build rewrites the checkout's
+ * public/prerender-ledger.json with builtAt set to the wall clock and every
+ * posting entry unchanged (CI's "guards on the offline build" step runs after
+ * `npm run build`), so builtAt alone moved the test clock past every carried
+ * posting's keep window there while the same test passed before the build.
+ * The postings' own dates are the same before and after.
+ */
+export function ledgerDate(ledger: { builtAt?: unknown; postings?: Record<string, { since?: unknown }> }): string {
+  let latest = NaN;
+  for (const e of Object.values(ledger.postings ?? {})) {
+    const t = Date.parse(String(e?.since ?? ""));
+    if (Number.isFinite(t) && !(t <= latest)) latest = t;
+  }
+  if (!Number.isFinite(latest)) latest = Date.parse(String(ledger.builtAt ?? ""));
+  if (!Number.isFinite(latest)) throw new Error("public/prerender-ledger.json has no readable posting date or builtAt");
+  return new Date(latest).toISOString();
 }
 
 /** NODE_OPTIONS for a child `node scripts/prerender-seo.mjs` whose Date reads one day after the ledger was built. */
