@@ -92,6 +92,7 @@ import { rateCap } from "./rate-cap.ts";
 import { dbBandOf } from "./disk-band.ts";
 import { advanceProgress, baseConsumedPrefix, isPassDone, type RefreshProgress } from "./rotation.ts";
 import { CANARIES, rawItemCount, aggregateVendorHealth, type CanaryResult } from "./vendor-canary.ts";
+import { ChallengeLog, forgiveOutageStreaks, foldOutage, isChallenge, outageGate, outageKindOf, outageStatus, readOutageState, type OutageRead } from "./vendor-outage.ts";
 import { detectExperience, isExperienceBand } from "./experience.ts";
 import { ageCutoffMs, textFieldShape, categoryParam, COMPANY_TOKEN_SHAPE, extraFilterParams, filterViolations, isUnfiltered, normalizeFilters, payParams, rpcBlindFilters, rescueVendorsParam, SALARIED_PERIODS, vendorSourcesParam, splitPage, salaryFromQueryText, salaryTokenInQuery, WIDENING_FILTERS } from "./filters.ts";
 import { BRAND_MIN_OPEN, foldName, foldTypeahead, pickRoute, rerankWindow, RETRIEVER_FOR, ringWordPattern, simpleRouteFilters, singularReading, splitExclusions, startsWithWord, stopwordTokens, titleExcluded, withLiveBrands, type TitleFilter } from "./search-routing.ts";
@@ -154,7 +155,7 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002-build-version
-const BUILD_VERSION = "2026-09-09.109"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.110"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003-stored-names-do-not-heal-themselves-the-refr
 
 // Rationale: docs/job-board-index-notes.md#n483-const-name_sync_version
@@ -1069,6 +1070,8 @@ async function fetchWithTimeout(url: string, init?: RequestInit, limit = MAX_RES
   const once = () => withWorkdayLanguage(url, init?.headers, send, discardBody, init?.body);
   const res = await once();
   if (res.headers.has("x-rb-gate")) return boundBody(res, limit);
+  // A challenged 429/503 is not waited out and asked again: a challenge is a stop signal.
+  if (!res.ok && await noteChallenge(url, res)) return boundBody(res, limit);
   // Rationale: docs/job-board-index-notes.md#n500-if-res-status
   // BB-09: a 503 that names a Retry-After is the same refusal for load.
   const busy = (x: Response) => x.status === 429 || (x.status === 503 && x.headers.has("retry-after"));
@@ -1084,6 +1087,33 @@ async function fetchWithTimeout(url: string, init?: RequestInit, limit = MAX_RES
     return Object.defineProperty(new Response(null, { status: 429, headers: again.headers }), "url", { value: again.url });
   }
   return boundBody(res, limit);
+}
+
+/** BREAKER-1219: bot challenges seen by URL; fetchBoard names a 403/503 read "challenge" from it (vendor-outage.ts). */
+const CHALLENGES = new ChallengeLog();
+/** The first bytes of a refusal's HTML, from a clone, for a challenge page that carries no cf-mitigated header. */
+async function peekText(res: Response, max = 16_384): Promise<string> {
+  try {
+    const reader = res.clone().body?.getReader();
+    if (!reader) return "";
+    const dec = new TextDecoder();
+    let out = "";
+    while (out.length < max) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      out += dec.decode(value, { stream: true });
+    }
+    reader.cancel().catch(() => {});
+    return out;
+  } catch { return ""; }
+}
+/** Notes a challenged answer; never changes it. A challenge is a stop signal: nothing here retries or reroutes. */
+async function noteChallenge(url: string, res: Response): Promise<boolean> {
+  const h = (n: string) => res.headers.get(n);
+  const sniff = !h("cf-mitigated") && (res.status === 403 || res.status === 503 || res.status === 429) && /html/i.test(h("content-type") ?? "");
+  const hit = isChallenge(res.status, h, sniff ? await peekText(res) : undefined);
+  if (hit) CHALLENGES.note(url, Date.now());
+  return hit;
 }
 
 // Rationale: docs/job-board-index-notes.md#n501-async-function-fetchpersonio-s-jobsource
@@ -1719,6 +1749,7 @@ async function fetchBoard(
   startOffset = 0,
   wd?: WdParts,
 ): Promise<{ jobs: JobPosting[]; raw: unknown; windowed?: boolean; feedTotal?: number; nextOffset?: number; feedEnded?: boolean; endOffset?: number; capFloor?: string; part?: { proven: boolean; why: string } } | null> {
+  const readStartedAt = Date.now();
   try {
     if (s.source === "oracle") {
       const { items, ...r } = await fetchOracle(s, startOffset);
@@ -1825,6 +1856,8 @@ async function fetchBoard(
     const over = raw.match(/OVERSIZE_BODY \w+ (\d+)/);
     const reason = over
       ? `oversize ${(Number(over[1]) / 1e6).toFixed(1)}MB`
+      : (http === "403" || http === "503") && CHALLENGES.seenFor(s.token, readStartedAt)
+      ? `challenge (HTTP ${http})`
       : http
       ? `HTTP ${http}`
       : /abort|timed? ?out|deadline/i.test(raw)
@@ -3058,6 +3091,12 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
   const vhV = (vhMeta?.v ?? {}) as { vendors?: Record<string, { a: number; z: number }>; quarantined?: string[] };
   const vendorPrev: Record<string, { a: number; z: number }> = { ...(vhV.vendors ?? {}) };
   const quarantinedVendors = new Set<string>(Array.isArray(vhV.quarantined) ? vhV.quarantined.filter((x): x is string => typeof x === "string") : []);
+  // BREAKER-1219 (vendor-outage.ts): a vendor OUT is read through one sample board a slice; its other boards are held.
+  const outagePrev = readOutageState(vhMeta?.v);
+  const outageAtStart = new Set(Object.keys(outagePrev.out));
+  const outGate = outageGate(outageAtStart);
+  const outageReads: OutageRead[] = [];
+  const outageHeld = new Set<string>();
 
   // Rationale: docs/job-board-index-notes.md#n071-staleboards
   let staleBoards: JobSource[] = [];
@@ -3249,6 +3288,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         if (!s) return;
         // Rationale: docs/job-board-index-notes.md#t105-87
         if (skipTokens.has(boardKeyOf(s))) { baseConsumed.add(boardKeyOf(s)); continue; }
+        // BREAKER-1219: an OUT vendor's board past its slice's sample is held unread and uncounted.
+        if (outGate.peek(s.source) === "hold") { outageHeld.add(boardKeyOf(s)); baseConsumed.add(boardKeyOf(s)); continue; }
         // Checked before STARTING a board: landed postings, board count, wall and heap defer it; a full reservation waits.
         const gate = canStart(true);
         // Rationale: docs/job-board-index-notes.md#n076-fetchedinslice-inflightreserve-slic
@@ -3271,6 +3312,9 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           budgetSkipped.push(s.token);
           continue;
         }
+        // Claimed synchronously after the peek, so two workers cannot both take the sample.
+        const outageProbe = outGate.admit(s.source) === "probe";
+        const noteRead = (ok: boolean, why = "") => outageReads.push({ vendor: s.source, key: boardKeyOf(s), ok, kind: ok ? null : outageKindOf(why), reason: why || undefined, probe: outageProbe });
         let failReason = "";
         // Rationale: docs/job-board-index-notes.md#n078-reserve
         const reserve = inHotPhase || deepTokens.has(s.token) || CAPPED_VISIT_VENDORS.has(s.source) || !!s.pages ? MAX_POSTINGS_PER_VISIT : COLD_BOARD_RESERVE;
@@ -3327,6 +3371,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         if (!r) {
           // Rationale: docs/job-board-index-notes.md#n080-failreason-startswith-oversize
           if (failReason.startsWith("oversize")) {
+            noteRead(true); // the vendor answered: too big is an answer
             oversized.push(s.token);
             const mb = Number(failReason.match(/([\d.]+)MB/)?.[1]) || 0;
             // Rationale: docs/job-board-index-notes.md#n573-if-noteoversize-oversize_boards-s-mb-sha
@@ -3336,10 +3381,12 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           }
           // BB-09: refused for load is a deferral, never a failure; foldDeferrals fails it after DEFERRAL_FAILING_MS.
           if (failReason === "HTTP 429") {
+            noteRead(false, failReason);
             sliceReads.rateLimited.push(boardKeyOf(s));
             budgetSkipped.push(s.token);
             continue;
           }
+          noteRead(false, failReason);
           failed.push(`${s.name} (vendor${failReason ? `: ${failReason}` : ""})`);
           if (tallied(s)) agedVisits.push({ key: boardKeyOf(s), source: s.source, hot: inHotPhase, bands: null });
           // Rationale: docs/job-board-index-notes.md#n082-waituntil-promise-resolve-client-from-job-board
@@ -3367,6 +3414,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           }
           continue;
         }
+        noteRead(true);
         // Rationale: docs/job-board-index-notes.md#n574-const-cursorbefore-deepcursors-get-s-tok
         const cursorBefore = deepCursors.get(s.token) ?? 0;
         if (typeof r.nextOffset === "number") {
@@ -4471,6 +4519,16 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
     { onConflict: "k" },
   );
 
+  // BREAKER-1219: fold the slice's reads before the failure tally, so the slice that trips counts none of its outage.
+  const outageFold = foldOutage(outagePrev, outageReads, Date.now());
+  const outageForgiven = forgiveOutageStreaks(boardFailures, new Set(outageFold.tripped), (k) => boardByKey(k)?.source ?? keySource(k), Date.now());
+  for (const v of outageFold.tripped) {
+    const o = outageFold.next.out[v];
+    if (outageForgiven[v]) o.forgiven = outageForgiven[v];
+    console.error(`[JOB-BOARD] VENDOR OUT: ${v} — reads failing as ${o.kind} (${o.family}) across its boards; no board of it is counted, made dormant or pruned, and one sample board a slice is read until one reads${outageForgiven[v] ? ` (${outageForgiven[v]} build-up streak(s) forgiven)` : ""}`);
+  }
+  for (const v of outageFold.recovered) console.log(`[JOB-BOARD] vendor ${v} is back: a sample board read; failures count again from zero`);
+  const outageExempt = (key: string, source?: string) => outageHeld.has(key) || outageFold.out.has(source ?? boardByKey(key)?.source ?? keySource(key) ?? "");
 
   // Rationale: docs/job-board-index-notes.md#n135-
   {
@@ -4481,8 +4539,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
     const okKeySet = new Set(okKeys);
     const deferral = foldDeferrals(bfV.deferredAt, sliceReads.rateLimited, okKeys, Date.now(), DORMANT_CAP);
     const failedTokens = [...new Set([...slice
-      .filter((s) => !skipTokens.has(boardKeyOf(s)) && !quarantineSkipped.has(s.token) && !budgetSkippedSet.has(s.token) && !okKeySet.has(boardKeyOf(s)))
-      .map(boardKeyOf), ...deferral.failing])];
+      .filter((s) => !skipTokens.has(boardKeyOf(s)) && !quarantineSkipped.has(s.token) && !budgetSkippedSet.has(s.token) && !okKeySet.has(boardKeyOf(s)) && !outageExempt(boardKeyOf(s), s.source))
+      .map(boardKeyOf), ...deferral.failing.filter((k) => !outageExempt(k))])];
     // A board whose rows we could not read or store, visit after visit, is our
     // bug, not the employer's: counted, named, and never pruned for it.
     const sliceDbStreaks = foldDbFailures(bfV.dbStreaks, dbFailedKeys, okKeys, DORMANT_CAP);
@@ -4491,7 +4549,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
     if (dbAlarm.length > 0) {
       console.error(`[JOB-BOARD] DB FAILURES: ${dbAlarm.length} board(s) whose feed reads but whose rows our database would not read or store for ${DB_FAIL_ALARM_VISITS}+ visits running: ${dbAlarm.slice(0, 8).map((b) => `${b.key} x${b.visits}`).join(", ")}${lastUpsertError ? ` — last: ${String(lastUpsertError).slice(0, 160)}` : ""}`);
     }
-    if (okKeys.length > 0 || failedTokens.length > 0 || recheckTokens.size > 0 || dbFailedKeys.length > 0 || sliceReads.rateLimited.length > 0) {
+    if (okKeys.length > 0 || failedTokens.length > 0 || recheckTokens.size > 0 || dbFailedKeys.length > 0 || sliceReads.rateLimited.length > 0 || Object.keys(outageForgiven).length > 0) {
       const folded = updateBoardFailures({
         okTokens: okKeys,
         // Our database failing is not the vendor failing (S11-023): these
@@ -4559,6 +4617,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           .then(({ error }) => { if (error) console.warn("[JOB-BOARD] deep_cursor write failed:", error.message?.slice(0, 120)); });
       }
     }
+    // BREAKER-1219: a board held for its vendor's outage was not tried.
+    if (outageHeld.size) staleBoards = staleBoards.filter((s) => !outageHeld.has(boardKeyOf(s)));
     // Rationale: docs/job-board-index-notes.md#n138-stalelane
     if (staleLane) {
       try {
@@ -4582,7 +4642,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
   }
 
   // Rationale: docs/job-board-index-notes.md#n632-if-vendorstats-size-quarantinedvendors-s
-  if (vendorStats.size > 0 || quarantinedVendors.size > 0) {
+  if (vendorStats.size > 0 || quarantinedVendors.size > 0 || outageReads.length > 0 || outageAtStart.size > 0 || Object.keys(outagePrev.windows).length > 0) {
     const merged: Record<string, { a: number; z: number }> = {};
     const names = new Set([...Object.keys(vendorPrev), ...vendorStats.keys()]);
     for (const v of names) {
@@ -4603,7 +4663,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
       if (!isQ && wasQ) console.log(`[JOB-BOARD] vendor ${v} left quarantine (feed-zero rate ${(rate * 100).toFixed(0)}%)`);
     }
     const { error: vhErr } = await client.from("job_board_meta").upsert(
-      { k: "vendor_breaker", v: { vendors: merged, quarantined: nextQuarantined, updatedAt: new Date().toISOString() }, updated_at: new Date().toISOString() },
+      { k: "vendor_breaker", v: { vendors: merged, quarantined: nextQuarantined, outage: outageFold.next, updatedAt: new Date().toISOString() }, updated_at: new Date().toISOString() },
       { onConflict: "k" },
     );
     if (vhErr) console.warn("[JOB-BOARD] vendor_breaker write failed (non-fatal):", vhErr.message?.slice(0, 120));
@@ -7206,6 +7266,8 @@ async function handleRequest(req: Request): Promise<Response> {
         // Rationale: docs/job-board-index-notes.md#n739-chainwatchdog
         chainWatchdog,
         quarantinedVendors: (((breaker.data?.v ?? {}) as { quarantined?: string[] }).quarantined ?? []),
+        // BREAKER-1219: vendors OUT (every read failing the same way), since when, how, and the owner's pending hide rule.
+        vendorOutage: outageStatus(readOutageState(breaker.data?.v), Date.now()),
         // Rationale: docs/job-board-index-notes.md#n221-boardflow
         boardFlow: (() => {
           const r = (boardFlow as { data?: { v?: unknown } } | null)?.data?.v;

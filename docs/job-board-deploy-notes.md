@@ -8,6 +8,34 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.110
+
+The vendor-outage breaker, 2026-12-19 (breaker-1219). Since 2026-12-17 every iCIMS read
+timed out and every Rippling read answered 403 with `cf-mitigated: challenge`; each
+thrown read went to its board's failure streak (the zero-feed breaker counts only reads
+that succeeded), and boards were pruned after six failures over 40 h: iCIMS 51,961 ->
+20,134 rows, the corpus 921k -> 865k. `vendor-outage.ts` counts every read of a vendor,
+thrown ones included, in a window that decays by 0.8 a slice. A vendor is OUT when its
+decayed reads are at least 12, one failure family (timeout; blocked = challenge, 403,
+429; unavailable = 5xx, network) is at least 80% of them, and at least 5 distinct boards
+failed that way inside 6 h. The slice that trips counts none of its outage, and the
+vendor's streaks begun in the last 72 h are forgiven. While OUT one board of the vendor
+a slice is read (no retry, no longer timeout, no other host; a challenged 429/503 is no
+longer waited out and asked again), the rest are held unread, and none of its failures
+count toward a streak, dormancy or prune; postings stay as stored. The first sample that
+reads ends it and the window restarts at zero. A challenge is seen by the cf-mitigated
+header, or a 403/429/503 HTML body that is one; a 403/503 read is then named
+`challenge (HTTP 403)`. State lives under `outage` in the existing `vendor_breaker` meta
+row; status answers `vendorOutage` {out: [{vendor, since, forMin, kind, family, probes,
+lastProbeAt, lastProbe, forgiven}], hideAfterMs, hidden, rule}. Hiding an OUT vendor's
+postings is the owner's call: `OUT_VENDOR_HIDE_AFTER_MS` is null (never) and nothing
+serves from it yet. NOT covered: the nightly 48 h verification sweep (pg_cron,
+20261008100000) still stamps missing_since on an unverified board's rows, which hides
+them; a read after the vendor is back clears it. Changing that needs a migration. Upload
+tally: the base was already 4,454,720 bytes (over the 4,450,000 guard); this adds ~16 KB
+(4,471,082, under the 4,500,000 line) and a trim round is owed before the next deploy.
+No migration.
+
 ## 2026-09-09.109
 
 The connector's every-call lane, 2026-12-19 (owner's 30-day stats: get_job refused
