@@ -36,7 +36,9 @@
     "companies": "Bedrijven",
     "forAiChats": "Voor AI-chats",
     "more": "Meer",
-    "language": "Taal"
+    "language": "Taal",
+    "jobAlerts": "Vacature-alerts",
+    "jobWidget": "Vacaturebank voor je site"
   },
   "hero": {
     "badge": "Live vacaturebord — elke vacature gelezen uit het eigen wervingssysteem van de werkgever",

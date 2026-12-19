@@ -36,7 +36,9 @@
     "companies": "Empresas",
     "forAiChats": "Para chats de IA",
     "more": "Mais",
-    "language": "Idioma"
+    "language": "Idioma",
+    "jobAlerts": "Alertas de vagas",
+    "jobWidget": "Quadro de vagas para o seu site"
   },
   "hero": {
     "badge": "Quadro de vagas ao vivo — cada vaga lida do próprio sistema de recrutamento do empregador",

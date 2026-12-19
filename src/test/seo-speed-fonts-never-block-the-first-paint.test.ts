@@ -77,7 +77,9 @@ const THIRD_PARTY_FONT_HOST = /fonts\.(gstatic|googleapis)\.com/;
 /** The @font-face rules a head declares inline, as { family, weight, display, src, range }. */
 function inlineFaces(head: string) {
   const css = [...head.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
-  return [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => {
+  // A face whose every source is local() (the metric-matched Inter Fallback the
+  // critical CSS inlines) downloads nothing, so the rules on fetched faces skip it.
+  return [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].filter((m) => !/\bsrc\s*:\s*local\([^)]*\)(\s*,\s*local\([^)]*\))*\s*(;|$)/.test(m[1])).map((m) => {
     const prop = (k: string) => (new RegExp(`${k}\\s*:\\s*([^;]+)`).exec(m[1])?.[1] ?? "").trim();
     return { family: prop("font-family").replace(/['"]/g, ""), weight: prop("font-weight"), display: prop("font-display"), src: (/url\(([^)]+)\)/.exec(prop("src"))?.[1] ?? "").replace(/['"]/g, ""), range: prop("unicode-range") };
   });
@@ -185,6 +187,16 @@ describe("the static head", () => {
     expect(fontProblems(served, true).some((p) => /hashed \/assets\/ address/.test(p))).toBe(true);
     expect(fontHeadProblems(served, []).some((p) => /preloads a font/.test(p))).toBe(true);
     expect(fontHeadProblems(served, []).some((p) => /not a hashed \/assets\/\*\.woff2/.test(p))).toBe(true);
+    // The critical CSS inlines the metric-matched fallback, a face that fetches
+    // nothing: it passes both checks. A face that adds a downloaded file after
+    // its local() source still fetches, and still fails them.
+    const localOnly = `<style>@font-face{font-family:Inter Fallback;src:local("Arial");size-adjust:107.1%}</style>`;
+    const withFallback = HTML.replace("<style>", `${localOnly}<style>`);
+    expect(fontProblems(withFallback)).toEqual(fontProblems(HTML));
+    expect(fontHeadProblems(withFallback.replace(/\/src\/assets\/fonts\/([a-z0-9-]+)\.woff2/g, "/assets/$1-AbCdEf12.woff2"), ["inter-latin-AbCdEf12.woff2", "inter-latin-ext-AbCdEf12.woff2", "jetbrains-mono-latin-AbCdEf12.woff2"]).filter((p) => /no file/.test(p))).toEqual([]);
+    const mixed = HTML.replace("<style>", `<style>@font-face{font-family:Inter Fallback;src:local("Arial"),url(https://fonts.gstatic.com/x.woff2)}</style><style>`);
+    expect(fontProblems(mixed).some((p) => /Inter Fallback is not a woff2/.test(p))).toBe(true);
+    expect(fontHeadProblems(mixed, []).some((p) => /fonts\.gstatic\.com\/x\.woff2, not a hashed/.test(p))).toBe(true);
     // The round's media-swap head: Inter rendered on no load at all.
     const swapped = `<html><head><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=optional" media="print" onload="this.media='all'" /></head></html>`;
     expect(fontProblems(swapped).some((p) => /font stylesheet request/.test(p))).toBe(true);

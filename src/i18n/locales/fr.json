@@ -36,7 +36,9 @@
     "companies": "Entreprises",
     "forAiChats": "Pour les chats IA",
     "more": "Plus",
-    "language": "Langue"
+    "language": "Langue",
+    "jobAlerts": "Alertes emploi",
+    "jobWidget": "Offres d’emploi pour votre site"
   },
   "hero": {
     "badge": "Tableau d'offres en direct — chaque annonce lue dans le propre système de recrutement de l'employeur",

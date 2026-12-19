@@ -196,7 +196,12 @@ export function fontHeadProblems(html, assetFiles = []) {
   const files = new Set(assetFiles);
   const problems = [];
   const css = [...head.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join("\n");
-  const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => (/url\(\s*["']?([^"')]+)["']?\s*\)/.exec(m[1]) || [])[1] || "");
+  // A face whose every source is local() (the metric-matched Inter Fallback,
+  // which the critical CSS carries into the head) fetches nothing: it can
+  // neither block a paint nor compete with the stylesheet, so it names no file.
+  const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)]
+    .filter((m) => !/\bsrc\s*:\s*local\([^)]*\)(\s*,\s*local\([^)]*\))*\s*(;|$)/.test(m[1]))
+    .map((m) => (/url\(\s*["']?([^"')]+)["']?\s*\)/.exec(m[1]) || [])[1] || "");
   if (!faces.length) problems.push("the head declares no @font-face");
   for (const src of faces) {
     const m = /^\/assets\/([\w.-]+\.woff2)$/.exec(src);
