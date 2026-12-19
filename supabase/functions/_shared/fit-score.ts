@@ -168,23 +168,50 @@ export function reachFactor(postingMinYears: number | null, resumeYears: number 
  * senior, not less: an inflated estimate leaves a posting where the keyword
  * score put it, while a deflated one demotes a job the reader could have had.
  *
- *   1. The span of the employment dates — first start to last end. A degree's
- *      date range inflates it, which is the safe direction.
+ *   1. The span of the EMPLOYMENT dates — first start to last end.
  *   2. Any explicit "N years of experience" the document claims.
+ *
+ * A DEGREE IS NOT EXPERIENCE (match bench, 2026-12-19). The span used to read
+ * every date range in the document, so a degree's range counted: a four-year
+ * analyst read 10 (B.S. 2016-2020 to Present), a new graduate read 4-5
+ * (B.S. 2021-2025), and the seniority rerank could not tell a new grad from a
+ * mid-level hire. Now, when the résumé has an Experience/Employment/Work
+ * heading, only the ranges under it count; without one, a line that names a
+ * degree or a school is skipped. Internship, extern, student and co-op lines
+ * are not employment either way. "Inflated is the safe direction" was true of
+ * one demotion; it stopped being true once seniority also reorders the list.
  */
+const EXPERIENCE_HEADING = /^(?:professional |work |relevant |clinical |teaching |career |employment )?(?:experience|employment(?: history)?|work history|career history|professional background)\s*:?$/i;
+const OTHER_HEADING = /^(?:education(?: (?:&|and) training)?|academic(?: background)?|skills|technical skills|core competencies|summary|professional summary|profile|objective|certifications?|licen[cs]es?(?: (?:&|and) certifications?)?|projects?|volunteer(?:ing)?(?: experience)?|publications|awards|qualifications|training|coursework|interests|references|languages)\s*:?$/i;
+const DEGREE_LINE = /\b(?:bachelor|master'?s|b\.?\s?s\.?c?\.?|b\.?\s?a\.?|m\.?\s?s\.?c?\.?|m\.?\s?ed\.?|mba|ph\.?\s?d|bsn|msn|a\.?\s?s\.?|associate'?s degree|degree|diploma|gpa|graduated|university|college|polytechnic|high school diploma)\b/i;
+const NOT_EMPLOYMENT_LINE = /\b(?:intern|internship|extern|externship|co-?op|student|practicum|clinical rotation)\b/i;
+
 export function resumeYears(resumeText: string): number | null {
   const t = resumeText.toLowerCase().replace(/[\u2010-\u2015]/g, "-");
+  const nowYear = new Date().getUTCFullYear();
+  const lines = t.split(/\r?\n/);
+  const heading = (l: string) => l.trim().replace(/[#*_=:]+/g, " ").replace(/\s+/g, " ").trim();
+  const hasExperienceHeading = lines.some((l) => heading(l).length <= 48 && EXPERIENCE_HEADING.test(heading(l)));
   let minStart = Infinity;
   let maxEnd = -Infinity;
-  const nowYear = new Date().getUTCFullYear();
-  const range = /\b(19[7-9]\d|20[0-5]\d)\s*-\s*(19[7-9]\d|20[0-5]\d|present|current|now|today)\b/g;
+  let inExperience = !hasExperienceHeading;
+  const range = /\b(19[7-9]\d|20[0-5]\d)\s*(?:-|to)\s*(19[7-9]\d|20[0-5]\d|present|current|now|today)\b/g;
   let m: RegExpExecArray | null;
-  while ((m = range.exec(t)) !== null) {
-    const start = Number(m[1]);
-    const end = /^\d/.test(m[2]) ? Number(m[2]) : nowYear;
-    if (end < start || end > nowYear + 1) continue;
-    minStart = Math.min(minStart, start);
-    maxEnd = Math.max(maxEnd, end);
+  for (const line of lines) {
+    const h = heading(line);
+    if (h.length <= 48 && EXPERIENCE_HEADING.test(h)) { inExperience = true; continue; }
+    if (h.length <= 48 && OTHER_HEADING.test(h)) { inExperience = !hasExperienceHeading && !/^(?:education|academic|training|coursework)/.test(h); continue; }
+    if (!inExperience) continue;
+    if (!hasExperienceHeading && DEGREE_LINE.test(line)) continue;
+    if (NOT_EMPLOYMENT_LINE.test(line)) continue;
+    range.lastIndex = 0;
+    while ((m = range.exec(line)) !== null) {
+      const start = Number(m[1]);
+      const end = /^\d/.test(m[2]) ? Number(m[2]) : nowYear;
+      if (end < start || end > nowYear + 1) continue;
+      minStart = Math.min(minStart, start);
+      maxEnd = Math.max(maxEnd, end);
+    }
   }
   const span = maxEnd >= minStart ? maxEnd - minStart : null;
 
@@ -356,6 +383,17 @@ const COMMON_TITLES = [
   "coffee shop barista", "facilities coordinator", "mechanical technician",
   "application developer", "client services representative", "operating engineer",
   "mechatronics technician", "robotics technician", "order fulfillment associate",
+  // LEADS AND SUPERVISORS (match bench, 2026-12-19). A "Warehouse Lead"
+  // headline resolved to nothing in the vocabulary, so the search ran on the
+  // certification in the summary ("forklift operator") and returned plasma
+  // tables and landfill equipment. The floor's own titles for the person who
+  // runs a shift.
+  "warehouse lead", "warehouse supervisor", "warehouse manager", "shift lead",
+  "shift supervisor", "shift manager", "inventory lead",
+  "inventory supervisor", "shipping lead", "receiving lead", "shipping supervisor",
+  "receiving supervisor", "distribution supervisor", "logistics supervisor",
+  "production supervisor", "production lead", "line lead", "crew lead",
+  "operations supervisor", "fulfillment lead", "dock supervisor",
 ];
 const TITLE_VOCAB: string[] = (() => {
   const set = new Set<string>();

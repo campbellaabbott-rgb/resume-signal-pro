@@ -29,7 +29,8 @@
 // any bucket they liked and walk out of the IP allowance.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { scoreBoardPosting } from "../_shared/board-fit.ts";
-import { resumeRoleTerms, scanResume } from "../_shared/fit-score.ts";
+import { resumeRoleTerms, resumeYears, scanResume } from "../_shared/fit-score.ts";
+import { placeSearch, readResumePlace } from "../_shared/resume-place.ts";
 import { spendAddressKey } from "../_shared/model-spend-gate.ts";
 import { unscoredReason, type UnscoredReason } from "./score-rows.ts";
 
@@ -40,7 +41,8 @@ import { unscoredReason, type UnscoredReason } from "./score-rows.ts";
 // 2026-11-12.1 (bug round of 2026-11-08, part A, board-ui lane, S14X-052): each posting left unscored carries the reason it was not scored.
 // 2026-11-12.2 (the round's integration, S14X-052): a résumé the scan recognised no term in scores every held description null with no_resume_terms, not 0%.
 // 2026-11-21.1 (reconcile lane fit-digest, MATCH-04): a posting is scored by _shared/board-fit.ts, the one scorer the tracker shares. The score is the one this function gave before; its chips name only terms the posting states outside its equal-opportunity and benefits sentences, so "veteran", "dental" or "life insurance" is never a skill to add.
-const FN_BUILD = "job-fit.2026-11-21.1";
+// 2026-12-19.1 (match lane match1219-place, match bench 2026-12-19): fit-terms returns the résumé's own place (`place`, read off its header by _shared/resume-place.ts), the board filter it becomes (`placeSearch`) and the years its employment dates evidence (`years`) beside `terms`, so the site searches where the reader can work; resumeYears no longer counts a degree's date range, and the title vocabulary carries warehouse/shift leads and supervisors. `terms` is unchanged for a caller that reads nothing else.
+const FN_BUILD = "job-fit.2026-12-19.1";
 
 // x-rb-bucket is deliberately NOT in Allow-Headers: a browser cannot send it,
 // and a server caller does not preflight.
@@ -110,7 +112,11 @@ Deno.serve(async (req) => {
       // Pure CPU, nothing read or written, the résumé does not outlive the
       // isolate — and therefore no rate-limit round trip.
       if (resumeText.trim().length < 100) return json({ error: "resumeText (100+ chars) is required" }, 400);
-      return json({ terms: resumeRoleTerms(resumeText, 4) });
+      // `place` and `placeSearch` are ADDITIVE: a bundle that reads only
+      // `terms` sees the answer it always had. A header naming no place
+      // answers source "none" and placeSearch null, never a guess.
+      const place = readResumePlace(resumeText);
+      return json({ terms: resumeRoleTerms(resumeText, 4), place, placeSearch: placeSearch(place), years: resumeYears(resumeText) });
     }
 
     if (action === "fit-batch") {
