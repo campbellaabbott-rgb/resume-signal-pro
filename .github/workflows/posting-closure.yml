@@ -9,7 +9,9 @@
 #
 # THE RULE: "twice" is two consecutive daily checks whose closed share is over
 # 5% (counting only postings with a definite employer answer; a run with more
-# than 20% unknown answers is not judged). When it fires (exit 3) this opens
+# than 20% unknown answers among the pages it measured is not judged; a vendor
+# that challenged us is left out for a week, then probed, and its pages are
+# named on every run as not measurable from CI). When it fires (exit 3) this opens
 # or comments on a `posting-closure` issue and fails the run: the remedy is to
 # set JOB_POSTING_MARKUP to false in src/config/seo-switches.ts and publish.
 # A run that cannot judge (exit 4) or cannot read the site (exit 2) does the
@@ -93,15 +95,19 @@ jobs:
           set -u
           mkdir -p .posting-closure
           set +e
-          node scripts/posting-closure-check.mjs --history .posting-closure/history.json --out .posting-closure/latest.json --closed-out .posting-closure/closed-today.txt --stated-out .posting-closure/employer-stated.txt
+          node scripts/posting-closure-check.mjs --history .posting-closure/history.json --out .posting-closure/latest.json --closed-out .posting-closure/closed-today.txt --stated-out .posting-closure/employer-stated.txt --verdict-out .posting-closure/verdict.txt
           CODE=$?
           set -e
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          # The check's own verdict line rides into the alarm's note, so the
+          # issue comment says what was measured and what was not measurable
+          # from CI (a vendor that challenged us), not a fixed sentence.
+          SAID=$(head -c 1500 .posting-closure/verdict.txt 2>/dev/null | tr '\r\n' '  ' || true)
           case "$CODE" in
             0) echo "failed=" >> "$GITHUB_OUTPUT";;
-            3) echo "failed=fired" >> "$GITHUB_OUTPUT"; echo "note=the STOP rule fired: two consecutive daily checks over 5% closed at the employer. Set JOB_POSTING_MARKUP to false in src/config/seo-switches.ts and publish." >> "$GITHUB_OUTPUT";;
-            4) echo "failed=unjudged" >> "$GITHUB_OUTPUT"; echo "note=the check could not judge today (more than 20% of employer answers unknown, or nothing to check)" >> "$GITHUB_OUTPUT";;
-            5) echo "failed=" >> "$GITHUB_OUTPUT"; echo "::notice title=Posting closure::markup off; measuring for re-enable. The STOP rule's condition still holds and its remedy is live (every live posting page carries markupWithheld switch). Turning JobPosting back on is the owner's decision.";;
+            3) echo "failed=fired" >> "$GITHUB_OUTPUT"; echo "note=the STOP rule fired: two consecutive daily checks over 5% closed at the employer. Set JOB_POSTING_MARKUP to false in src/config/seo-switches.ts and publish. ${SAID}" >> "$GITHUB_OUTPUT";;
+            4) echo "failed=unjudged" >> "$GITHUB_OUTPUT"; echo "note=the check could not judge today (more than 20% of the measured pages' employer answers unknown, or nothing to check). ${SAID}" >> "$GITHUB_OUTPUT";;
+            5) echo "failed=" >> "$GITHUB_OUTPUT"; echo "::notice title=Posting closure::markup off; measuring for re-enable. The STOP rule's condition still holds and its remedy is live (every live posting page carries markupWithheld switch). Turning JobPosting back on is the owner's decision. ${SAID}";;
             *) echo "failed=unreadable" >> "$GITHUB_OUTPUT"; echo "note=the check could not read the live sitemap or ledger (exit $CODE)" >> "$GITHUB_OUTPUT";;
           esac
 
