@@ -70,7 +70,7 @@ describe("the catalogue: five Reyes boards, each one brand of the shared feed", 
     expect(at("talent.reyesholdings.com")).toBe(40654);
     expect(at("jpmc~~CX_1001")).toBe(44150);
     expect([at("jobportal.reyescocacola.com"), at("jobportal.reyesfleet.com"), at("jobportal.reyesholdings.com")]).toEqual([44151, 44152, 44153]);
-    expect(JOB_SOURCES.length).toBe(44191); // .103 appends row A's six after Convergint, .104 its 29 after row A and .111 SpotHero last, behind every place above
+    expect(JOB_SOURCES.length).toBe(44328); // .103 appends row A's six after Convergint, .104 its 29 after row A, .111 SpotHero and .113 its 137 last, behind every place above
   });
 
   it("layoff-filings' copy carries the same five, field for field", () => {

@@ -8,6 +8,7 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { as111, carries112, twins111, M112 } from "./board-112-more";
 
 const ROOT = resolve(__dirname, "../../..");
 
@@ -37,6 +38,8 @@ const split = (k: string) => [k.slice(0, k.indexOf(":")), k.slice(k.indexOf(":")
  * Throws when the catalogue is not .110 plus the fixture.
  */
 export function as110<T extends { source: string; token: string; name: string }>(boards: readonly T[]): T[] {
+  // .112 undone first when the rows still carry it (helpers/board-112-more.ts); a .111 view passes through.
+  if (carries112(boards.map(keyOf))) boards = as111(boards);
   const n = boards.length - M111.appended.length;
   const tail = boards.slice(n).map(keyOf);
   if (JSON.stringify(tail) !== JSON.stringify(M111.appended.map((a) => a.key))) {
@@ -59,6 +62,9 @@ export function keyed110(boards: ReadonlyArray<{ key: string; name: string }>): 
 
 /** RETIRED_TWIN_KEYS as .110 left it: .111's additions cut from the end (they must be its last keys). */
 export function twins110(twins: readonly string[]): string[] {
+  // .112's twin keys come after .111's; cut them first when they are there.
+  const t112 = M112.retiredTwinKeysAdded;
+  if (t112.length && JSON.stringify(twins.slice(-t112.length)) === JSON.stringify(t112)) twins = twins111(twins);
   const add = M111.retiredTwinKeysAdded;
   if (JSON.stringify(twins.slice(-add.length)) !== JSON.stringify(add)) throw new Error(`RETIRED_TWIN_KEYS does not end with .111's: ${JSON.stringify(twins.slice(-3))}`);
   return twins.slice(0, twins.length - add.length);

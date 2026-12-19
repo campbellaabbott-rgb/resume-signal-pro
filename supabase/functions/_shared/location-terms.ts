@@ -150,10 +150,15 @@ export const CHICAGO_METRO = [
   "Mettawa", "Downers Grove", "Orland Park", "Bolingbrook", "Romeoville", "Waukegan", "Des Plaines", "Vernon Hills",
   "Hoffman Estates",
 ];
-export const AUSTIN_METRO = ["Austin", "Round Rock", "Cedar Park", "Pflugerville", "Leander", "Lakeway", "Bee Cave"];
+/**
+ * Bastrop, TX, written only with its state (2026-12-19): the board's 271 Bastrop postings read "Bastrop, TX",
+ * "Bastrop, Texas", "TX - Bastrop" and "USA - TX - Bastrop - ..."; one reads "Bastrop, LA", which none of these holds.
+ */
+export const BASTROP_TX = ["Bastrop, TX", "Bastrop, Texas", "TX - Bastrop"];
+export const AUSTIN_METRO = ["Austin", "Round Rock", "Cedar Park", "Pflugerville", "Leander", "Lakeway", "Bee Cave", ...BASTROP_TX];
 export const DENVER_METRO = ["Denver", "Broomfield", "Arvada", "Highlands Ranch", "Greenwood Village", "Lone Tree", "Boulder"];
 /** Which state a metro is in: "Chicago, IL" is the metro, "Austin, MN" is not (query-place.ts). */
-export const METRO_STATE: Record<string, string> = { chicago: "IL", chicagoland: "IL", austin: "TX", denver: "CO" };
+export const METRO_STATE: Record<string, string> = { chicago: "IL", chicagoland: "IL", austin: "TX", denver: "CO", bastrop: "TX" };
 
 export const METRO_ALIASES: Record<string, { names: string[]; keepRaw: boolean; anchor?: string }> = {
   nyc: { names: ["New York"], keepRaw: true },
@@ -188,6 +193,8 @@ export const METRO_ALIASES: Record<string, { names: string[]; keepRaw: boolean; 
   chicagoland: { names: CHICAGO_METRO, keepRaw: false },
   austin: { names: AUSTIN_METRO, keepRaw: false },
   denver: { names: DENVER_METRO, keepRaw: false },
+  // Bastrop alone is Bastrop, TX: "Bastrop, LA" (and "Bastrop LA") stays Louisiana through METRO_STATE.
+  bastrop: { names: BASTROP_TX, keepRaw: false },
 
   // A CITY WRITTEN IN ITS OWN LANGUAGE IS A DIFFERENT STRING, AND SUBSTRING
   // MATCHING CANNOT BRIDGE THAT. Nothing connects "Munich" to "München" — a

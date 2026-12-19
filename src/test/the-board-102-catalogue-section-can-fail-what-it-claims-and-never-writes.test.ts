@@ -39,6 +39,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { JOB_SOURCES } from "../../supabase/functions/job-board/sources";
 import { LEFT_104, M104 } from "./helpers/board-104-manifest";
+import { M112 } from "./helpers/board-112-more";
 import { M111 } from "./helpers/board-111-demand";
 import { NAMES_PER_CALL } from "../../supabase/functions/job-board/company-names";
 
@@ -257,7 +258,7 @@ describe("the section's keys are the catalogue's", () => {
     const rowA = JSON.parse(readFileSync(resolve(ROOT, "src/test/fixtures/board-103-row-a-2026-11-17.json"), "utf8")) as { added: unknown[] };
     expect(/const CATALOGUE=(\d+),/.exec(SECTION)?.[1]).toBe(String(f103.catalogue.before));
     expect(f103.catalogue.after + rowA.added.length).toBe(M104.base.catalogSize);
-    expect(M104.base.catalogSize + M104.appended.length - LEFT_104.length + M111.appended.length).toBe(JOB_SOURCES.length); // .111 appends after .104 (helpers/board-111-demand.ts)
+    expect(M104.base.catalogSize + M104.appended.length - LEFT_104.length + M111.appended.length + M112.appended.length).toBe(JOB_SOURCES.length); // .111 and .113 append after .104 (helpers/board-111-demand.ts, board-112-more.ts)
   });
 });
 

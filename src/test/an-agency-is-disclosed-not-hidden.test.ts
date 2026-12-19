@@ -216,8 +216,9 @@ describe("trust round 3: an employer's own board is not labelled an agency, and 
       expect(conv.has(k), `${k} is not in RELEASED_CONVICTIONS`).toBe(true);
     }
     // 141 since board .103 unpacked Distro (lever:distro), a staffing platform, to carry the flag; 146 since
-    // board .104 re-admitted OD1's five Workable recruitment firms as labelled agencies (board-104 manifest, C3).
-    expect(JOB_SOURCES.filter((s) => (s as { agency?: boolean }).agency === true).length).toBe(146);
+    // board .104 re-admitted OD1's five Workable recruitment firms as labelled agencies (board-104 manifest, C3);
+    // 157 since board .113 appended eleven JazzHR staffing firms as labelled agencies (board-1219-more-employers.json).
+    expect(JOB_SOURCES.filter((s) => (s as { agency?: boolean }).agency === true).length).toBe(157);
   });
 
   it("every TrueBlue site that lists requisitions is labelled, so the label holds wherever the dedupe stores one", () => {

@@ -97,7 +97,9 @@ import {
 // Consultancy Group back. 44,190 boards in the copy.
 // 2026-12-19.1 (board .111, demand adds): the copy repoints Arrive Logistics onto Greenhouse and Ibotta
 // onto Ashby in place, and appends SpotHero last. 44,191 boards in the copy.
-export const BUILD_VERSION = "2026-12-19.1";
+// 2026-12-19.2 (board .113, more employers): the copy repoints seven boards whose employer moved onto a CLEAR
+// vendor in place and appends 137 boards after SpotHero (JazzHR tenants, Brilliant Earth, Faherty Brand). 44,328 boards.
+export const BUILD_VERSION = "2026-12-19.2";
 
 // ── mirror constants (src/config/layoffs.ts names this file) ──────────────
 export const LAYOFF_LOOKBACK_DAYS = 90;

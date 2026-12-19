@@ -69,7 +69,7 @@ describe("iCIMS: each feed is read once, one brand or one hirer a board", () => 
       [40673, "careers.atlanticcityelectric.com", "Atlantic City Electric", "Atlantic City Electric"],
     ];
     for (const [i, t, n, b] of placed) expect(JOB_SOURCES[i], t).toMatchObject({ source: "icims", token: t, name: n, brand: b });
-    expect(JOB_SOURCES.length).toBe(44_190); // .102: 25 out, Convergint appended; .103: 342 out, row A's 6 appended; .104: 2 out, 29 appended last
+    expect(JOB_SOURCES.length).toBe(44_328); // .102: 25 out, Convergint appended; .103: 342 out, row A's 6 appended; .104: 2 out, 29 appended; .111 1 and .113 137 appended last
   });
 
   it("no Exelon brand board shares its printed name with another employer's board", () => {

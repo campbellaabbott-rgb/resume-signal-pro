@@ -10,6 +10,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { M111, keyed110 } from "./board-111-demand";
+import { carries112 } from "./board-112-more";
 
 const ROOT = resolve(__dirname, "../../..");
 
@@ -49,7 +50,8 @@ export type Board = { key: string; name: string };
  */
 export function as103(boards: readonly Board[]): Board[] {
   // .111 undone first when the rows still carry it (helpers/board-111-demand.ts); a .110 view passes through.
-  if (boards.length && boards[boards.length - 1].key === M111.appended[M111.appended.length - 1].key) boards = keyed110(boards);
+  // .112 rides on .111, so a .112 view is undone through keyed110 too (helpers/board-112-more.ts).
+  if (boards.length && (boards[boards.length - 1].key === M111.appended[M111.appended.length - 1].key || carries112(boards.map((b) => b.key)))) boards = keyed110(boards);
   const n = boards.length - M104.appended.length;
   const tail = boards.slice(n).map((b) => b.key);
   if (JSON.stringify(tail) !== JSON.stringify(M104.appended.map((a) => a.key))) {

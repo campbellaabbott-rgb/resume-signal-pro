@@ -18,17 +18,20 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { JOB_SOURCES } from "../../supabase/functions/job-board/sources";
+import { JOB_SOURCES as LIVE_SOURCES } from "../../supabase/functions/job-board/sources";
 import { JOB_SOURCES as COPY } from "../../supabase/functions/layoff-filings/board-sources";
 import { codeOf } from "./helpers/strip-comments";
 import { M111, as110 } from "./helpers/board-111-demand";
+import { as111, twins111 } from "./helpers/board-112-more";
 
 const ROOT = resolve(__dirname, "../..");
 const INDEX = codeOf(readFileSync(resolve(ROOT, "supabase/functions/job-board/index.ts"), "utf8"));
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
+/** The catalogue as .111 left it: .112's more-employers adds undone (helpers/board-112-more.ts). */
+const JOB_SOURCES = as111(LIVE_SOURCES);
 const KEYS = JOB_SOURCES.map(key);
 const HAS = new Set(KEYS);
-const TWINS = JSON.parse(`[${/const RETIRED_TWIN_KEYS: readonly string\[\] = \[([^\]]*)\];/.exec(INDEX)?.[1] ?? ""}]`) as string[];
+const TWINS = twins111(JSON.parse(`[${/const RETIRED_TWIN_KEYS: readonly string\[\] = \[([^\]]*)\];/.exec(INDEX)?.[1] ?? ""}]`) as string[]);
 const CLEAR = new Set(["greenhouse", "ashby", "workable", "teamtailor", "personio"]);
 
 describe(".111 is .110 plus the fixture", () => {
@@ -77,6 +80,6 @@ describe(".111 is .110 plus the fixture", () => {
   });
 
   it("layoff-filings carries the same catalogue", () => {
-    expect(COPY.map(key)).toEqual(KEYS);
+    expect(COPY.map(key)).toEqual(LIVE_SOURCES.map(key));
   });
 });

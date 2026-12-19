@@ -8,6 +8,29 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.113
+
+More employers, 2026-12-19 (more-employers-1219), on .112. Owner: "Ok add everything else except
+those then" -- every lawful source but Workday, Oracle, BambooHR (counsel) and SmartRecruiters, UKG,
+Breezy, ADP (AT RISK). Pinpoint's and JazzHR's terms bind only their customers (read 2026-12-19), so
+both are CLEAR; Rippling's terms render only in a browser and stay CONDITIONAL. sources.ts:
+- Seven boards whose employer left without a sound follow the employer's own careers link in place:
+  greenhouse:drivewealth -> ashby:drivewealth, greenhouse:upgrade -> ashby:upgrade,
+  lever:daniels-sharpsmart -> greenhouse:danielshealth, lever:patsnap -> recruitee:patsnap,
+  lever:remofirst -> workable:remofirst, lever:frontify -> ashby:frontify,
+  lever:padsplit -> greenhouse:padsplitinc. The five whose token the new vendor keeps join
+  RETIRED_TWIN_KEYS. Found by scripts/discovery/ats-move-detector.mjs (read-only, robots first).
+- 137 boards appended after SpotHero, so no board's place moves: 135 JazzHR tenants from JazzHR's own
+  job sitemap (app.jazz.co/feeds/google/xml/0-4), each read once on its list page for its printed
+  name and places, eleven staffing firms labelled agency; Brilliant Earth and Faherty Brand
+  (Greenhouse). 44,191 -> 44,328 boards (src/test/fixtures/board-1219-more-employers.json).
+- 30 comment runs of sources.ts moved to docs/job-board-index-notes.md (scripts/trim-job-board-comments.mjs)
+  to keep the upload under the trigger: 4,431,272 bytes.
+_shared/location-terms.ts: Bastrop, TX joins the Austin metro as "Bastrop, TX", "Bastrop, Texas" and
+"TX - Bastrop" (never the bare name, so Bastrop, LA is not matched); "Bastrop" alone or with TX is
+Bastrop, TX; with LA it stays Louisiana. index.ts changes only the twin keys and BUILD_VERSION;
+layoff-filings ships the copy as 2026-12-19.2.
+
 ## 2026-09-09.112
 
 Older roles still open, 2026-12-19 (longopen-1219; owner 2026-12-19: "Ok add everything
