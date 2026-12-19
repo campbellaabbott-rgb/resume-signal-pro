@@ -19,7 +19,7 @@
 # READ-ONLY. One OPTIONS preflight and one status call. No refresh, no write.
 echo "== 99zzzzzzzzzzzzzzz. 2026-12-19: a hiring system's outage does not delete its boards =="
 
-VDVO_BUILD=$(curl -s -m 30 -D - -o /dev/null -X OPTIONS "$B/functions/v1/job-board" -H "apikey: $K" \
+VDVO_BUILD=$(curl -s -m 30 -D - -o /dev/null -X OPTIONS "$B/functions/v1/job-board" -H "x-rb-budget: probe" -H "apikey: $K" \
   -H "Origin: https://resumebooster.work" -H "Access-Control-Request-Method: POST" | tr -d '\r' | grep -i '^x-fn-build:' | head -1 | sed -E 's/^[^:]+: *//; s/[[:space:]]+//g')
 if build_ge job-board "${VDVO_BUILD:-none}" 2026-09-09 110; then
   echo "PASS  VO-0 job-board $VDVO_BUILD: this lane is serving"

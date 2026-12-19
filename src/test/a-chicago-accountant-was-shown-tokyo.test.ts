@@ -12,7 +12,7 @@
  * is a PAST EMPLOYER's, which must answer nothing rather than a wrong place.
  */
 import { describe, expect, it } from "vitest";
-import { placeSearch, readResumePlace, type ResumePlace } from "../../supabase/functions/_shared/resume-place";
+import { placeSearch, readResumePlace, type ResumePlace } from "../../supabase/functions/job-fit/resume-place";
 
 type Want = Partial<Omit<ResumePlace, "source">> | null;
 const BODY = "\n\nExperience\nStaff Accountant, Grant Thornton, Tokyo, Japan, 2022 - Present\n- Month-end close\nAnalyst, Acme Corp, Riyadh, Saudi Arabia, 2019 - 2022\n\nEducation\nB.S. Accounting, University of Auckland, Auckland, New Zealand, 2015 - 2019\n";

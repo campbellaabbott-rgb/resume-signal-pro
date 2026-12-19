@@ -99,7 +99,7 @@ type Retrieval = { by: "resume"; role: string; place?: { kind: "near" | "remote"
  * WHERE, AND HOW SENIOR (match bench, 2026-12-19). This card listed
  * {q, limit: 30} with no place: 91.7% of its rows were in places the reader
  * cannot work, P@5 6.7%. fit-terms now answers the résumé header's place as
- * a board filter (`placeSearch`, _shared/resume-place.ts) and the years the
+ * a board filter (`placeSearch`, job-fit/resume-place.ts) and the years the
  * employment dates evidence; both ride into the list body and the order. The
  * same validation as Jobs.tsx's resumePlaceFrom: a place always carries its
  * country, or it is no place.
