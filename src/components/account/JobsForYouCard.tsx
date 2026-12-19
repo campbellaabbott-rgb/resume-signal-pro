@@ -215,7 +215,9 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
       ? (retrieval.place
         ? (retrieval.place.kind === "remote"
           ? t("accountView.jfySubRemote", "Remote {{role}} jobs in {{place}}, ranked by how well your résumé fits.", { role: retrieval.role, place: retrieval.place.label })
-          : t("accountView.jfySubNear", "{{role}} jobs near {{place}}, ranked by how well your résumé fits.", { role: retrieval.role, place: retrieval.place.label }))
+          : retrieval.place.widenedFrom
+            ? t("accountView.jfySubWidened", "Few {{role}} jobs in {{city}} right now, so these are from all of {{place}}, ranked by how well your résumé fits.", { role: retrieval.role, city: retrieval.place.widenedFrom, place: retrieval.place.label })
+            : t("accountView.jfySubNear", "{{role}} jobs near {{place}}, ranked by how well your résumé fits.", { role: retrieval.role, place: retrieval.place.label }))
         : t("accountView.jfySub", "{{role}} jobs, ranked by how well your résumé fits.", { role: retrieval.role }))
       : retrieval.readRole
         ? t("accountView.jfySubNoneForRole", "No live {{role}} jobs right now, so these are from your field: scored against your résumé, not found by it.", { role: retrieval.readRole })
@@ -270,7 +272,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                         <p className="text-xs text-muted-foreground">
                           {m.company}
                           {m.location ? ` · ${m.location}` : ""}
-                          {days !== null ? ` · ${days === 0 ? t("accountView.jfyPostedToday", "posted today") : t("accountView.jfyPostedDays", "posted {{n}}d ago", { n: days })}` : ""}
+                          {days !== null ? ` · ${days === 0 ? t("accountView.jfyPostedToday", "posted today") : t("accountView.jfyPostedDays", { count: days, n: fmtCount(days, { lng }), defaultValue: "posted {{n}}d ago" })}` : ""}
                         </p>
                       </div>
                       {tier && (

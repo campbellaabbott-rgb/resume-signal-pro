@@ -22,6 +22,7 @@
       "accountMail": "toujours envoyés, car chacun concerne votre compte ou une commande. Nous n'envoyons pas de newsletter.",
       "accountMailLabel": "Connexion, reçus et vos achats",
       "agentSaveFailed": "Impossible d'enregistrer ce changement de votre e-mail du matin, il est donc revenu comme avant. Réessayez.",
+      "blurbShort": "Chaque e-mail que nous pouvons vous envoyer, et où chacun s'active ou se coupe.",
       "agentSwitchedOff": "(non envoyé tant que l'Apply Agent est désactivé)",
       "findJobs": "Trouver des offres",
       "fitChange": "Modifiez le seuil de compatibilité sur la recherche enregistrée ci-dessus",

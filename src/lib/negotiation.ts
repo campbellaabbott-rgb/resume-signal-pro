@@ -134,8 +134,32 @@ export interface PostingPay {
   low: number | null;
   high: number | null;
   currency: string | null;
-  /** The statement's own period, when it names one. */
+  /** The statement's own period, when it names one; "hour" too when the figures' size says so (`hourlyBySize`). */
   period: string | null;
+  /**
+   * No period is written and the board's reader put the figures on a yearly
+   * scale as an hourly rate, by their size ("$30.32-$41.68": under 200 in a
+   * currency paid by the hour). The panel says so instead of calling the
+   * yearly figure one the posting states (account round 3).
+   */
+  hourlyBySize?: boolean;
+  /** The posting pays per visit, point, unit, session, mile or shift: no yearly figure. */
+  perUnit?: boolean;
+}
+
+/**
+ * A PAY FIGURE PAID PER SOMETHING THAT IS NOT TIME WORKED (account round 3,
+ * from 470 live sub-200 no-period US rows, 2026-12-19). Home health pays "Pay
+ * Per Visit/Unit Rate $59.00 - $82.00" and "$70-$80 per point"; the pay text
+ * the reader keeps is the bare range, and the board's size rule then reads it
+ * as $122,720 a year. The posting's own words beside the figure decide.
+ */
+const PER_UNIT_BEFORE = /\b(?:per[\s-]+(?:visit|point|unit|session|case|mile|shift|treatment|evaluation|delivery|stop|load|piece)|visit\s*\/\s*unit)\b[^$\d]{0,24}$/i;
+const PER_UNIT_AFTER = /^\s*(?:usd\s*)?(?:per[\s-]+(?:visit|point|unit|session|case|mile|shift|treatment|evaluation|delivery|stop|load|piece)|\/\s*(?:visit|point|unit|session|mile|shift))\b/i;
+export function paidPerUnit(posting: string, text: string): boolean {
+  const i = posting.indexOf(text);
+  if (i < 0) return false;
+  return PER_UNIT_BEFORE.test(posting.slice(Math.max(0, i - 60), i)) || PER_UNIT_AFTER.test(posting.slice(i + text.length, i + text.length + 30));
 }
 
 /** The pay the saved posting states, or null. */
@@ -144,9 +168,17 @@ export function postingPay(posting: string | null | undefined): PostingPay | nul
   if (!text) return null;
   let p: ReturnType<typeof parseSalaryStructured> = null;
   try { p = parseSalaryStructured(text); } catch { p = null; }
+  if (p && p.period === null && paidPerUnit(String(posting ?? ""), text)) {
+    return { text, low: null, high: null, currency: p.currency ?? null, period: null, perUnit: true };
+  }
+  const bySize = !!p && p.period === null && p.annualMin !== null && p.annualMultiplier === PERIOD_MULTIPLIER.hour;
   const low = p?.annualMin ?? null;
   const high = p?.annualMax ?? p?.annualMin ?? null;
-  return { text, low, high: low !== null ? high : null, currency: p?.currency ?? null, period: p?.period ?? null };
+  return {
+    text, low, high: low !== null ? high : null, currency: p?.currency ?? null,
+    period: p?.period ?? (bySize ? "hour" : null),
+    ...(bySize ? { hourlyBySize: true } : {}),
+  };
 }
 
 /**

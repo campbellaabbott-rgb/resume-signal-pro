@@ -22,6 +22,7 @@
       "accountMail": "always sent, because each is about your account or an order. We send no newsletters.",
       "accountMailLabel": "Sign-in, receipts and what you bought",
       "agentSaveFailed": "Couldn't save that change to your morning email, so it is back as it was. Try again.",
+      "blurbShort": "Every email we may send, and where each one is switched on or off.",
       "agentSwitchedOff": "(not sent while the Apply Agent is switched off)",
       "findJobs": "Find jobs",
       "fitChange": "Change the fit bar on the saved search above",

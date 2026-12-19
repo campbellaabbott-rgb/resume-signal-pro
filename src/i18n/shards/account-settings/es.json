@@ -22,6 +22,7 @@
       "accountMail": "se envían siempre, porque cada uno trata de tu cuenta o de un pedido. No enviamos boletines.",
       "accountMailLabel": "Inicio de sesión, recibos y lo que compraste",
       "agentSaveFailed": "No se pudo guardar ese cambio en tu correo matutino, así que quedó como estaba. Inténtalo de nuevo.",
+      "blurbShort": "Cada correo que podemos enviarte y dónde se activa o desactiva cada uno.",
       "agentSwitchedOff": "(no se envía mientras el Apply Agent esté desactivado)",
       "findJobs": "Buscar empleos",
       "fitChange": "Cambia el nivel de compatibilidad en la búsqueda guardada de arriba",

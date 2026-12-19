@@ -9,10 +9,11 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Flame, Target } from "lucide-react";
+import { count as fmtCount } from "@/lib/format";
 import { MAX_WEEKLY_GOAL, clampGoal, readGoal, weeklyProgress, writeGoal, type GoalRow } from "@/lib/weekly-goal";
 
 export function WeeklyGoal({ userId, rows, now }: { userId: string; rows: GoalRow[]; now?: Date }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [goal, setGoal] = useState(() => readGoal(userId));
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(String(goal));
@@ -39,7 +40,7 @@ export function WeeklyGoal({ userId, rows, now }: { userId: string; rows: GoalRo
         {p.streak > 0 && (
           <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-xs font-semibold text-warning" data-testid="weekly-goal-streak">
             <Flame className="w-3 h-3" />
-            {t("accountView.goalStreak", "{{n}}-week streak", { n: p.streak })}
+            {t("accountView.goalStreak", { count: p.streak, n: fmtCount(p.streak, { lng: i18n.language }), defaultValue: "{{n}}-week streak" })}
           </span>
         )}
         <div className="ml-auto">

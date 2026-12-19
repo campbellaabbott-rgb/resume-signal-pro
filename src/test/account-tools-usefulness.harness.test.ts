@@ -224,6 +224,23 @@ describe("the account tools on five real job searches", () => {
     }
   });
 
+  it("searches the résumé's city before its state, and says when it widened (round 3)", () => {
+    const nurse = by("nurse").jobsForYou!;
+    expect(nurse.retrieval).toMatchObject({ place: { kind: "near", label: "Columbus, OH" } });
+    expect(nurse.matches.length).toBeGreaterThan(0);
+    for (const m of nurse.matches) expect(m.location, m.title).toMatch(/Columbus, OH/);
+    // Dallas, TX holds too few shift-lead postings: the state answers, and the card says why.
+    expect(by("warehouse").jobsForYou!.retrieval).toMatchObject({ place: { kind: "near", label: "Texas", widenedFrom: "Dallas, TX" } });
+  });
+
+  it("shows the nine-year engineer no entry, early-career, I or II title in the top six (round 3)", () => {
+    for (const m of by("engineer").jobsForYou!.matches) expect(m.title).not.toMatch(/early[- ]career|\bentry\b|intern|\bII?\b(?!I)/i);
+  });
+
+  it("says a no-period posting's figures were read as an hourly rate (round 3)", () => {
+    expect(by("marketing").rolePay!.posting).toMatchObject({ text: "$30.32-$41.68", period: "hour", hourlyBySize: true, low: 63_066 });
+  });
+
   it("reads the nine-year engineer's pay range without the intern and early-career postings", () => {
     const m = by("engineer").market!;
     expect(m.payLevel?.level).toBe("senior");

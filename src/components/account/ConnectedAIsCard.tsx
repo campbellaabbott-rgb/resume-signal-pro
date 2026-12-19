@@ -20,6 +20,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { industryName } from "@/lib/version-name";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Bot, Mail } from "lucide-react";
@@ -154,7 +155,7 @@ export function EmailPreferencesCard({ mail, mailboxProven, mailStopped, busy, o
               ? <span className="text-muted-foreground">{t("accountMail.pulseNone", "Not subscribed")}</span>
               : pulse.map((p, i) => (
                 <span key={`${p.industry ?? "all"}-${i}`} className="text-muted-foreground" data-pulse-state={p.state}>
-                  {p.industry ? `${p.industry.replace(/_/g, " ")}: ` : ""}{stateLabel[p.state]}
+                  {p.industry ? `${industryName(p.industry, t)}: ` : ""}{stateLabel[p.state]}
                 </span>
               ))}
             {live.length > 0 && (

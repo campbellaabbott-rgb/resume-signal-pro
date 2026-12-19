@@ -332,7 +332,15 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
     return (
       <div data-neg-posting="stated">
         <p className="text-sm text-foreground">{t("accountTools.negPostingStates", "This posting states {{pay}}.", { pay: own.text })}</p>
-        {own.low === null ? (
+        {/* No period written (account round 3): the yearly figures are the hourly rate counted at 40 hours, and the panel says so. */}
+        {own.hourlyBySize && own.low !== null && (
+          <p className={noteCls} data-neg-posting="hourly-by-size">
+            {t("accountTools.negPostingHourlyBySize", "It names no period. Figures this size are an hourly rate, so that is {{low}} to {{high}} a year at 40 hours a week.", { low: m(own.low, own.currency ?? form.currency), high: m(own.high ?? own.low, own.currency ?? form.currency) })}
+          </p>
+        )}
+        {own.perUnit ? (
+          <p className={noteCls} data-neg-posting="per-unit">{t("accountTools.negPostingPerUnit", "It pays per visit or per unit of work, not per hour, so it isn't put on a yearly scale or placed against the range.")}</p>
+        ) : own.low === null ? (
           <p className={noteCls}>{t("accountTools.negPostingNoYear", "We can't put that on a yearly scale, so it isn't placed against the range.")}</p>
         ) : placed ? (
           <p className={noteCls} data-neg-posting-place={placeIn(own.low, range!)}>
@@ -342,7 +350,9 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
           <p className={noteCls}>{t("accountTools.negPostingOtherCurrency", "It isn't in {{currency}}, so it isn't placed against these postings.", { currency: range.currency })}</p>
         ) : null}
         {offerAnnual !== null && own.low !== null && own.currency === form.currency && offerAnnual < own.low && (
-          <p className="text-sm font-medium text-foreground" data-neg-posting="offer-under">{t("accountTools.negOfferUnderPosting", "Your offer is below the lowest pay this posting itself states. That is the strongest fact to raise.")}</p>
+          <p className="text-sm font-medium text-foreground" data-neg-posting="offer-under">{own.hourlyBySize
+            ? t("accountTools.negOfferUnderPostingHourly", "Your offer is below the posting's lowest hourly rate counted at 40 hours a week. If the role is full time, that is the strongest fact to raise.")
+            : t("accountTools.negOfferUnderPosting", "Your offer is below the lowest pay this posting itself states. That is the strongest fact to raise.")}</p>
         )}
       </div>
     );

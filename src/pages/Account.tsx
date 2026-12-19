@@ -114,6 +114,7 @@ import { trackedEmployerChip } from "@/lib/tracked-employer-chip";
 import { hiringRecordGate, type HiringRecordRow } from "@/lib/hiring-record-gate";
 import { trackedPostingState } from "@/lib/interviewAttribution";
 import { count as fmtCount, date as fmtDate } from "@/lib/format";
+import { industryName, versionName } from "@/lib/version-name";
 
 interface FixItem { step: string; done: boolean }
 
@@ -208,9 +209,7 @@ const FILL_COVERAGE_QUALIFY = 0.3;
  *  every dated posting, so it needs no extrapolation. */
 const FILL_HORIZON_DAYS = 14;
 
-// Display name for a saved scan acting as a resume version.
-const versionName = (s: UserScan) =>
-  s.label ?? `${(s.industry ?? "resume").replace(/_/g, " ")} · ${fmtDate(s.created_at)}`;
+
 
 interface AccountData {
   credits: number;
@@ -1324,7 +1323,7 @@ export default function Account() {
               >
                 <option value="latest">{t("accountPage.versionLatest", "Latest scan ({{score}}{{label}})", { score: scans[0].ats_score, label: scans[0].label ? ` · ${scans[0].label}` : "" })}</option>
                 {scans.map((s) => (
-                  <option key={s.id} value={s.id}>{t("accountPage.versionOption", "{{name}}, score {{score}}", { name: versionName(s), score: s.ats_score })}</option>
+                  <option key={s.id} value={s.id}>{t("accountPage.versionOption", "{{name}}, score {{score}}", { name: versionName(s, t, lng), score: s.ats_score })}</option>
                 ))}
               </select>
             </div>
@@ -1415,7 +1414,7 @@ export default function Account() {
                     <p className="text-[11px] text-muted-foreground">
                       {fmtDate(a.applied_at, { lng })}
                       {version
-                        ? ` · ${t("accountView.rowSentVersion", "sent “{{name}}” (score {{score}})", { name: versionName(version), score: a.scan_score ?? version.ats_score })}`
+                        ? ` · ${t("accountView.rowSentVersion", "sent “{{name}}” (score {{score}})", { name: versionName(version, t, lng), score: a.scan_score ?? version.ats_score })}`
                         : (a.scan_score ? ` · ${t("accountView.rowAppliedScore", "applied with score {{score}}", { score: a.scan_score })}` : "")}
                     </p>
                     {/* SAVED, AND THE AGENT COULD FINISH IT. A saved row is a
@@ -1690,7 +1689,7 @@ export default function Account() {
                           type="date"
                           value={(a.interview_at ?? "").slice(0, 10)}
                           onChange={(e) => setInterviewDate(a.id, e.target.value)}
-                          className="bg-background border border-border/60 rounded px-1.5 py-0.5 text-[11px] text-foreground [color-scheme:dark]"
+                          className="bg-background border border-border/60 rounded px-1.5 py-0.5 text-[11px] text-foreground"
                         />
                       </p>
                     )}
@@ -1839,8 +1838,8 @@ export default function Account() {
                 <div className="space-y-1.5">
                   {rows.map((r) => (
                     <div key={r.scan.id} className="flex items-center gap-2 text-xs">
-                      <span className="text-foreground font-medium flex-1 truncate">{versionName(r.scan)}</span>
-                      <span className="text-muted-foreground shrink-0">{t("accountPage.versionSentCount", "{{n}} sent", { n: r.sent })}</span>
+                      <span className="text-foreground font-medium flex-1 truncate">{versionName(r.scan, t, lng)}</span>
+                      <span className="text-muted-foreground shrink-0">{t("accountView.versionSentCount", { count: r.sent, n: fmtCount(r.sent, { lng }), defaultValue: "{{n}} sent" })}</span>
                       <span className={`shrink-0 font-semibold ${r.interviews > 0 ? "text-success" : "text-muted-foreground"}`}>
                         {t("accountPage.versionInterviews", { count: r.interviews, defaultValue: r.interviews === 1 ? "{{count}} interview" : "{{count}} interviews" })}{r.offers > 0 ? ` · ${t("accountPage.versionOffers", { count: r.offers, defaultValue: r.offers === 1 ? "{{count}} offer" : "{{count}} offers" })}` : ""}
                       </span>
@@ -1896,10 +1895,21 @@ export default function Account() {
             a saved search the digest can mail once its bell is on. */}
         {user && <AccountCardBoundary name="companies"><CompaniesYouFollow userId={user.id} role={resumeRole} verdict={boardHiringVerdict} /></AccountCardBoundary>}
 
-        {/* Saved searches + email controls */}
-        <div id="searches" className="scroll-mt-28" />
-        <AccountCardBoundary name="saved-searches"><SavedSearchesCard /></AccountCardBoundary>
-        <AccountCardBoundary name="notifications"><NotificationsPanel /></AccountCardBoundary>
+        {/* SAVED SEARCHES AND EMAILS, ONE SECTION (account round 3, 2026-12-19).
+            Not merged into one card: Saved job searches (user_job_searches:
+            open, delete, bell, rhythm, fit bar), Emails & alerts (the same
+            rows' switches plus the agent mandate's) and Email preferences
+            (account-settings: the pulse, the mailbox proof, the do-not-mail
+            state, read with Connected AIs) are three write paths, each with
+            its pinned refusal and in-step behaviour. They read as one: one
+            heading, the email rhythm said once, each card's own line only. */}
+        <section aria-labelledby="emails-section-title" data-emails-section>
+          <div id="searches" className="scroll-mt-28" />
+          <h2 id="emails-section-title" className="font-semibold text-foreground text-sm mb-1">{t("accountView.emailSectionTitle", "Saved searches and emails")}</h2>
+          <p className="text-xs text-muted-foreground mb-3">{t("accountView.emailSectionLine", "A saved search emails you only when it has new matches: daily for alerts and company watches, weekly for the rest. Every email has a one-click unsubscribe.")}</p>
+          <AccountCardBoundary name="saved-searches"><SavedSearchesCard /></AccountCardBoundary>
+          <AccountCardBoundary name="notifications"><NotificationsPanel /></AccountCardBoundary>
+        </section>
 
         {(() => {
           // Saved-but-never-applied rows are not "applied jobs" (audit), and a
@@ -1964,7 +1974,7 @@ export default function Account() {
               {matching.text
                 ? t("accountPage.matchingPasted", "Pasted résumé ({{n}} characters)", { n: fmtCount(matching.text.length, { lng }) })
                 : matching.scanId
-                ? (() => { const s = scans.find((x) => x.id === matching.scanId); return s ? t("accountPage.matchingPinnedScan", "Pinned: {{name}} · {{date}}", { name: s.label ?? (s.industry ?? t("accountPage.matchingScan", "scan")).replace(/_/g, " "), date: fmtDate(s.created_at, { lng }) }) : t("accountPage.matchingPinnedGone", "Pinned scan (no longer in your history)"); })()
+                ? (() => { const s = scans.find((x) => x.id === matching.scanId); return s ? t("accountPage.matchingPinnedScan", "Pinned: {{name}} · {{date}}", { name: s.label ?? industryName(s.industry, t) ?? t("accountPage.matchingScan", "scan"), date: fmtDate(s.created_at, { lng }) }) : t("accountPage.matchingPinnedGone", "Pinned scan (no longer in your history)"); })()
                 : t("accountPage.matchingLatest", "Latest scan (default)")}
             </span>
             <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
@@ -2148,7 +2158,7 @@ export default function Account() {
                         >
                           {s.label
                             ? <span className="text-foreground font-medium">{s.label}</span>
-                            : <span className="capitalize">{(s.industry ?? "").replace(/_/g, " ")}</span>}
+                            : <span className="capitalize">{industryName(s.industry, t) ?? ""}</span>}
                           <span className="text-muted-foreground/40 ml-1">✎</span>
                         </button>
                       )}

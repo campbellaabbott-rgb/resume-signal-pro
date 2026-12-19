@@ -157,7 +157,7 @@ function NotificationsPanelBody() {
     <div className="rounded-2xl border border-border bg-card p-5 mb-6 scroll-mt-28" id="emails" data-notifications-panel>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
         <BellRing className="w-4 h-4 text-primary" aria-hidden="true" />
-        <h2 className="font-semibold text-foreground text-sm">{t("accountPage.notifTitle", "Emails & alerts")}</h2>
+        <h3 className="font-semibold text-foreground text-sm">{t("accountPage.notifTitle", "Emails & alerts")}</h3>
         {state === "ready" && rows.length > 0 && (
           <span className="ml-auto text-xs text-muted-foreground" data-notif-summary>
             {t("accountPage.notifSummaryEmails", "{{on}} of {{total}} search emails on", { on, total: rows.length })}
@@ -165,9 +165,9 @@ function NotificationsPanelBody() {
         )}
       </div>
       <p className="text-xs text-muted-foreground mb-3">
-        {/* THE RHYTHM EACH ROW MAILS ON (S13-083): "Alert me" and watch-company
-            saves are daily, the rest weekly; the row says which. */}
-        {t("accountPage.notifBlurbCadence", "Everything we can email you, in one place. A search email goes out only when the search has new matches, daily or weekly as shown beside it; every email has a one-click unsubscribe.")}
+        {/* THE RHYTHM EACH ROW MAILS ON (S13-083) is said once, in the section's
+            line above both cards (account round 3); each row's select shows it. */}
+        {t("settingsCards.notif.blurbShort", "Every email we may send, and where each one is switched on or off.")}
       </p>
 
       <h3 className="text-xs font-semibold text-foreground mb-1.5">{t("settingsCards.notif.hereTitle", "Switched on and off here")}</h3>

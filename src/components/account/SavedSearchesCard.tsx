@@ -220,7 +220,7 @@ export function SavedSearchesCard() {
     <div className="rounded-2xl border border-border bg-card p-5 mb-6">
       <div className="flex items-center gap-2 mb-3">
         <BellRing className="w-4 h-4 text-primary" />
-        <h2 className="font-semibold text-foreground text-sm">{t("accountPage.ssTitle", "Saved job searches")}</h2>
+        <h3 className="font-semibold text-foreground text-sm">{t("accountPage.ssTitle", "Saved job searches")}</h3>
         <span className="ml-auto text-xs text-muted-foreground">{t("accountPage.ssSavedCount", "{{count}} saved", { count: searches.length })}</span>
       </div>
       <p className="text-xs text-muted-foreground -mt-2 mb-3">{t("accountView.ssPurpose", "Searches you saved: what is new since your last visit, and which of them email you.")}</p>
@@ -307,9 +307,9 @@ export function SavedSearchesCard() {
           {t("accountView.ssCapReached", "You have {{n}} saved searches, the most an account holds (a followed company counts as one). Delete one here to save another.", { n: fmtCount(SAVED_SEARCH_CAP) })}
         </p>
       )}
-      <p className="text-[11px] text-muted-foreground mt-2">
-        {t("accountPage.ssFootnoteACadence", "“New” counts postings published since you last opened each search. Tap the")}
-        <BellRing className="w-3 h-3 inline mx-0.5 align-text-bottom" /> {t("accountPage.ssFootnoteBCadence", "to get an email when fresh jobs match: daily for alerts and company watches, weekly for other searches.")}
+      {/* When a search emails is said once, at the top of the section (account round 3). */}
+      <p className="text-[11px] text-muted-foreground mt-2" data-ss-footnote>
+        {t("accountView.ssFootnoteNew", "“New” counts postings published since you last opened each search. The bell turns its email on or off.")}
       </p>
     </div>
   );

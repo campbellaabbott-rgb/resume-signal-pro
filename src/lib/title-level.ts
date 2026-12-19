@@ -16,7 +16,9 @@
 
 export type TitleLevel = "entry" | "mid" | "senior" | "manager";
 
-const ENTRY = /\b(?:intern(?:ship)?|entry[- ]level|new grad(?:uate)?|graduate|early career|junior|jr\.?|trainee|apprentice|student)\b|\b(?:i|1)\s*$|\b(?:level|grade)\s*(?:i|1)\b/i;
+// "Early career" is entry level, spelled with a hyphen or not, and so is a
+// title that ends "(Entry)" or "- Entry" ("Data Entry" is a role, not a level).
+const ENTRY = /\b(?:intern(?:ship)?|entry[- ]level|new grad(?:uate)?|graduate|early[- ]career|junior|jr\.?|trainee|apprentice|student)\b|\(\s*entry\s*\)|[-–—|]\s*entry\s*$|\b(?:i|1)\s*$|\bi\b(?=\s*[-–,(/])|\b(?:level|grade)\s*(?:i|1)\b/i;
 const MID = /\b(?:ii|2)\s*$|\b(?:ii|2)\b(?=\s*[-–,(/]|\s*$)|\b(?:level|grade)\s*(?:ii|2)\b|\bmid[- ]level\b|\bintermediate\b/i;
 const SENIOR = /\b(?:senior|sr\.?|lead|principal|supervisor|iii|iv|v|3|4|5)\b|\bstaff\s+(?:software|engineer|data|machine|product|design|scientist|research|ml|backend|front|full|site|security|platform|infrastructure)/i;
 const MANAGER = /\b(?:manager|director|head of|vp|vice president|chief|president)\b/i;
