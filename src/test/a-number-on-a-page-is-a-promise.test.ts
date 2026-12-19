@@ -71,7 +71,11 @@ describe("a number on a page is a promise", () => {
     // Stating the number must not cost the free-report page an extra board
     // round trip; the list response it already awaits carries `total`.
     const c = code(read("src/components/LiveMatches.tsx"));
-    expect(c).toMatch(/setBoardTotal\(t0\)/);
+    // The card renders findResumeMatches (2026-12-19), whose boardTotal is the
+    // list response's own `total`.
+    expect(c).toMatch(/setBoardTotal\(r\.boardTotal\)/);
+    const pipe = code(read("src/lib/resume-matches.ts"));
+    expect(pipe).toMatch(/let boardTotal = totalOf\(res\);/);
     expect(c, "no second board call just to print a number").not.toMatch(/useBoardTotals\(/);
   });
 

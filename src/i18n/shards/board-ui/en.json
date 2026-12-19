@@ -36,6 +36,7 @@
     "resumePlaceWidened": "Few openings near {{from}} right now, so we widened to remote roles in {{to}}.",
     "resumeDescriptionOnlyHidden": "{{n}} postings that name “{{role}}” only in their description are left out — search it yourself to see them.",
     "matchesSearchedNear": "Searched live company job boards for {{role}} near {{place}} — the occupation and place this résumé names — then ranked by the same deterministic fit scoring as your report.",
+    "matchesSearchedWidened": "Few {{role}} openings in {{city}} right now, so we searched all of {{place}} — the occupation and place this résumé names — then ranked by the same deterministic fit scoring as your report.",
     "matchesSearchedRemote": "Searched live company job boards for remote {{role}} roles in {{place}} — the occupation and place this résumé names — then ranked by the same deterministic fit scoring as your report."
   }
 }

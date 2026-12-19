@@ -9,10 +9,10 @@
  * by job-fit in batches of twenty; a title out of reach for the résumé's years
  * sinks by SENIORITY_DEMOTION; the top few are re-verified live.
  *
- * The helpers that decide place and seniority are LiveMatches' own exports, so
- * the two surfaces cannot drift on what counts as a place or as out of reach.
- * (LiveMatches.tsx is held by another workstream today; once it lands, its
- * effect can call this function instead of carrying the pipeline inline.)
+ * The scan report's LiveMatches card calls this function too (top five), so
+ * the two surfaces cannot drift on what counts as a place, how near the
+ * search starts, or what is out of reach; the place and seniority readers
+ * live in lib/card-place.
  *
  * No AI cost: one fit-terms call, one or two list calls, a few fit-batch calls
  * and one verify call. Nothing is written anywhere.
@@ -22,7 +22,7 @@ import { invokeJobBoard } from "@/lib/invoke-job-board";
 import { withTimeout } from "@/lib/account-reads";
 import { rolesForIndustry } from "@/data/roles";
 import { SCAN_INDUSTRY_TO_CATEGORY } from "@/lib/job-board-categories";
-import { cardPlaceFrom, seniorityOff, SENIORITY_DEMOTION, type CardPlace, type PlaceFilter } from "@/components/LiveMatches";
+import { cardPlaceFrom, seniorityOff, SENIORITY_DEMOTION, type CardPlace, type PlaceFilter } from "@/lib/card-place";
 import { titleLevel } from "@/lib/title-level";
 import { METRO_STATE } from "../../supabase/functions/_shared/location-terms";
 import type { JobSearchParams } from "@/lib/job-search-params";

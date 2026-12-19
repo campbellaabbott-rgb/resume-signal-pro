@@ -33,7 +33,7 @@ import { invokeJobBoard } from "@/lib/invoke-job-board";
 import { readBoardBudgetRefusal } from "@/lib/board-budget";
 import { rolesForIndustry } from "@/data/roles";
 import { SCAN_INDUSTRY_TO_CATEGORY } from "@/lib/job-board-categories";
-import { cardPlaceFrom, type CardPlace } from "@/components/LiveMatches";
+import { cardPlaceFrom, type CardPlace } from "@/lib/card-place";
 import type { JobSearchParams } from "@/lib/job-search-params";
 import { atLevel, resumeLevel, type TitleLevel } from "@/lib/title-level";
 import { isNoiseTerm } from "@/lib/term-noise";
