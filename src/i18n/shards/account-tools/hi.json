@@ -1,5 +1,5 @@
 {
-  "accountView": {
+  "accountTools": {
     "mktTitle": "आपका बाज़ार",
     "mktSubNear": "{{place}} के पास {{role}} की नौकरियाँ",
     "mktSubRemote": "{{place}} में रिमोट {{role}} की नौकरियाँ",

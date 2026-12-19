@@ -186,18 +186,18 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
   if (!shown) return null;
 
   const m = (v: number, cur: string, compact = false) => fmtMoney(v, cur, { compact, lng });
-  const per = (p: OfferPeriod) => p === "hour" ? t("accountView.negPerHour", "an hour") : p === "month" ? t("accountView.negPerMonth", "a month") : t("accountView.negPerYear", "a year");
+  const per = (p: OfferPeriod) => p === "hour" ? t("accountTools.negPerHour", "an hour") : p === "month" ? t("accountTools.negPerMonth", "a month") : t("accountTools.negPerYear", "a year");
   const placeWords = (p: Placement) => ({
-    below: t("accountView.negPlaceBelow", "below the lowest figure these postings state"),
-    lower: t("accountView.negPlaceLower", "in the lowest quarter of what these postings state"),
-    middle: t("accountView.negPlaceMiddle", "in the middle half of what these postings state"),
-    upper: t("accountView.negPlaceUpper", "in the top quarter of what these postings state"),
-    above: t("accountView.negPlaceAbove", "above the highest figure these postings state"),
+    below: t("accountTools.negPlaceBelow", "below the lowest figure these postings state"),
+    lower: t("accountTools.negPlaceLower", "in the lowest quarter of what these postings state"),
+    middle: t("accountTools.negPlaceMiddle", "in the middle half of what these postings state"),
+    upper: t("accountTools.negPlaceUpper", "in the top quarter of what these postings state"),
+    above: t("accountTools.negPlaceAbove", "above the highest figure these postings state"),
   })[p];
 
   const title = role
-    ? t("accountView.negTitle", "Know your number: {{role}} at {{company}}", { role, company: app.company })
-    : t("accountView.negTitleCompany", "Know your number: {{company}}", { company: app.company });
+    ? t("accountTools.negTitle", "Know your number: {{role}} at {{company}}", { role, company: app.company })
+    : t("accountTools.negTitleCompany", "Know your number: {{company}}", { company: app.company });
   const range = pay?.pay ?? null;
 
   // ── The offer as a number ──
@@ -206,31 +206,31 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
   const ask = amount !== null ? counterAsk({ amount, currency: form.currency, period: form.period }, range, own) : null;
 
   const placeLabel = (p: RolePay) => !p.place
-    ? t("accountView.negSubAnywhere", "{{role}} postings anywhere: this application names no place and none was read from your résumé.", { role: p.role })
+    ? t("accountTools.negSubAnywhere", "{{role}} postings anywhere: this application names no place and none was read from your résumé.", { role: p.role })
     : p.place.from === "row"
-      ? t("accountView.negSubPlace", "{{role}} postings in {{place}}", { role: p.role, place: p.place.label })
-      : t("accountView.negSubResumePlace", "{{role}} postings near {{place}}, the place on your résumé", { role: p.role, place: p.place.label });
+      ? t("accountTools.negSubPlace", "{{role}} postings in {{place}}", { role: p.role, place: p.place.label })
+      : t("accountTools.negSubResumePlace", "{{role}} postings near {{place}}, the place on your résumé", { role: p.role, place: p.place.label });
 
   const draft = (): string => {
-    const lines: string[] = [t("accountView.negNoteHello", "Hello,"), ""];
+    const lines: string[] = [t("accountTools.negNoteHello", "Hello,"), ""];
     lines.push(role
-      ? t("accountView.negNoteThanks", "Thank you for the offer for the {{role}} role at {{company}}. I'm glad to have got this far, and I'd like to join.", { role, company: app.company })
-      : t("accountView.negNoteThanksCompany", "Thank you for the offer to join {{company}}. I'm glad to have got this far, and I'd like to join.", { company: app.company }));
+      ? t("accountTools.negNoteThanks", "Thank you for the offer for the {{role}} role at {{company}}. I'm glad to have got this far, and I'd like to join.", { role, company: app.company })
+      : t("accountTools.negNoteThanksCompany", "Thank you for the offer to join {{company}}. I'm glad to have got this far, and I'd like to join.", { company: app.company }));
     lines.push("");
-    const facts: string[] = [t("accountView.negNoteAskOpen", "Before I accept, I'd like to talk about the base pay.")];
+    const facts: string[] = [t("accountTools.negNoteAskOpen", "Before I accept, I'd like to talk about the base pay.")];
     if (range && pay && range.currency === form.currency) {
       facts.push(pay.place
-        ? t("accountView.negNoteMarketPlace", "Of {{n}} public postings for {{role}} roles in {{place}} that state pay, the middle half state between {{low}} and {{high}} a year.", { n: fmtCount(range.stated, { lng }), role: pay.role, place: pay.place.label, low: m(range.midLow, range.currency), high: m(range.midHigh, range.currency) })
-        : t("accountView.negNoteMarket", "Of {{n}} public postings for {{role}} roles that state pay, the middle half state between {{low}} and {{high}} a year.", { n: fmtCount(range.stated, { lng }), role: pay.role, low: m(range.midLow, range.currency), high: m(range.midHigh, range.currency) }));
+        ? t("accountTools.negNoteMarketPlace", "Of {{n}} public postings for {{role}} roles in {{place}} that state pay, the middle half state between {{low}} and {{high}} a year.", { n: fmtCount(range.stated, { lng }), role: pay.role, place: pay.place.label, low: m(range.midLow, range.currency), high: m(range.midHigh, range.currency) })
+        : t("accountTools.negNoteMarket", "Of {{n}} public postings for {{role}} roles that state pay, the middle half state between {{low}} and {{high}} a year.", { n: fmtCount(range.stated, { lng }), role: pay.role, low: m(range.midLow, range.currency), high: m(range.midHigh, range.currency) }));
     }
-    if (own) facts.push(t("accountView.negNotePosting", "The posting for this role stated {{pay}}.", { pay: own.text }));
+    if (own) facts.push(t("accountTools.negNotePosting", "The posting for this role stated {{pay}}.", { pay: own.text }));
     if (ask) {
       // No same-level figure to point to: the note asks for room and names no number.
       facts.push(ask.ask === null
-        ? t("accountView.negNoteAskNeutral", "Based on what I'd bring to the role, is there room to improve the base pay?")
-        : t("accountView.negNoteAskData", "Given that, and what I'd bring to the role, I'd like to ask for a base of {{ask}} {{per}}. Is there room to get there?", { ask: m(ask.ask, form.currency), per: per(form.period) }));
+        ? t("accountTools.negNoteAskNeutral", "Based on what I'd bring to the role, is there room to improve the base pay?")
+        : t("accountTools.negNoteAskData", "Given that, and what I'd bring to the role, I'd like to ask for a base of {{ask}} {{per}}. Is there room to get there?", { ask: m(ask.ask, form.currency), per: per(form.period) }));
     }
-    lines.push(facts.join(" "), "", t("accountView.negNoteClose", "Thank you again. I look forward to hearing from you."));
+    lines.push(facts.join(" "), "", t("accountTools.negNoteClose", "Thank you again. I look forward to hearing from you."));
     return lines.join("\n");
   };
   const generated = ask ? draft() : "";
@@ -242,9 +242,9 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
     try {
       if (!navigator.clipboard?.writeText) throw new Error("no clipboard");
       await navigator.clipboard.writeText(note);
-      toast.success(t("accountView.negCopied", "Counter-offer note copied."));
+      toast.success(t("accountTools.negCopied", "Counter-offer note copied."));
     } catch {
-      toast.error(t("accountView.negCopyFailed", "Couldn't copy. Select the text and copy it."));
+      toast.error(t("accountTools.negCopyFailed", "Couldn't copy. Select the text and copy it."));
     } finally {
       setCopying(false);
     }
@@ -254,7 +254,7 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
   const noteCls = "text-xs text-muted-foreground";
 
   const rangeBlock = (): ReactNode => {
-    if (!role) return <p className="text-sm text-muted-foreground" data-neg="no-title">{t("accountView.negNoTitle", "Add the job title to this application to compare its pay with other postings.")}</p>;
+    if (!role) return <p className="text-sm text-muted-foreground" data-neg="no-title">{t("accountTools.negNoTitle", "Add the job title to this application to compare its pay with other postings.")}</p>;
     if (failed) {
       const budget = failed.kind === "budget";
       const resetFuture = failed.resetAt && Date.parse(failed.resetAt) > Date.now() ? failed.resetAt : null;
@@ -263,14 +263,14 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
           <p className="text-sm text-muted-foreground mb-1">
             {budget
               ? (resetFuture
-                ? t("accountView.negBudget", "You've used the job board's reading allowance for now. It resets {{when}}.", { when: fmtDateTime(resetFuture, { lng }) })
-                : t("accountView.negBudgetSoon", "You've used the job board's reading allowance for now. It resets shortly."))
+                ? t("accountTools.negBudget", "You've used the job board's reading allowance for now. It resets {{when}}.", { when: fmtDateTime(resetFuture, { lng }) })
+                : t("accountTools.negBudgetSoon", "You've used the job board's reading allowance for now. It resets shortly."))
               : failed.kind === "timeout"
-                ? t("accountView.negTimeout", "The job board is slow to answer right now.")
-                : t("accountView.negError", "The job board didn't answer just now.")}
+                ? t("accountTools.negTimeout", "The job board is slow to answer right now.")
+                : t("accountTools.negError", "The job board didn't answer just now.")}
           </p>
           {(!budget || !resetFuture) && (
-            <button type="button" onClick={retry} className="min-h-9 text-xs font-semibold text-primary hover:underline">{t("accountView.negRetry", "Try again")}</button>
+            <button type="button" onClick={retry} className="min-h-9 text-xs font-semibold text-primary hover:underline">{t("accountTools.negRetry", "Try again")}</button>
           )}
         </div>
       );
@@ -278,7 +278,7 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
     if (!pay) {
       return (
         <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="w-4 h-4 animate-spin" />{t("accountView.negLoading", "Reading what postings for this role state…")}
+          <Loader2 className="w-4 h-4 animate-spin" />{t("accountTools.negLoading", "Reading what postings for this role state…")}
         </p>
       );
     }
@@ -286,7 +286,7 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
       return (
         <>
           <p className={noteCls}>{placeLabel(pay)}</p>
-          <p className="text-sm text-muted-foreground" data-neg="empty">{t("accountView.negEmpty", "No live postings for this role and place right now, so there's no range to compare with.")}</p>
+          <p className="text-sm text-muted-foreground" data-neg="empty">{t("accountTools.negEmpty", "No live postings for this role and place right now, so there's no range to compare with.")}</p>
         </>
       );
     }
@@ -296,8 +296,8 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
         <p className={`${noteCls} mb-2`}>{placeLabel(pay)}</p>
         {range ? (
           <div data-neg="range">
-            <p className="text-sm font-medium text-foreground">{t("accountView.negMiddle", "The middle half state {{low}} to {{high}} a year.", { low: m(range.midLow, range.currency), high: m(range.midHigh, range.currency) })}</p>
-            <p className={noteCls}>{t("accountView.negMedian", "Median: {{median}} a year. Lowest to highest: {{low}} to {{high}}.", { median: m(range.median, range.currency), low: m(range.low, range.currency), high: m(range.high, range.currency) })}</p>
+            <p className="text-sm font-medium text-foreground">{t("accountTools.negMiddle", "The middle half state {{low}} to {{high}} a year.", { low: m(range.midLow, range.currency), high: m(range.midHigh, range.currency) })}</p>
+            <p className={noteCls}>{t("accountTools.negMedian", "Median: {{median}} a year. Lowest to highest: {{low}} to {{high}}.", { median: m(range.median, range.currency), low: m(range.low, range.currency), high: m(range.high, range.currency) })}</p>
             <div className="relative mt-2 mb-1 h-2.5 rounded-full bg-muted" aria-hidden="true">
               <div className="absolute inset-y-0 rounded-full bg-primary/30" style={{ left: left(range.midLow), right: `${100 - Math.round(positionIn(range.midHigh, range) * 100)}%` }} />
               <div className="absolute inset-y-0 w-0.5 bg-primary" style={{ left: left(range.median) }} />
@@ -308,16 +308,16 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
                 <div data-neg-mark="offer" className="absolute -top-1 h-4 w-1 rounded-sm bg-foreground" style={{ left: left(offerAnnual) }} />
               )}
             </div>
-            <p className={noteCls} data-neg="basis">{t("accountView.negBasis", "From the {{n}} of {{total}} postings that state pay in {{currency}}, read {{when}}.", { n: fmtCount(range.stated, { lng }), total: fmtCount(pay.sampled, { lng }), currency: range.currency, when: fmtDateTime(pay.at, { lng }) })}</p>
+            <p className={noteCls} data-neg="basis">{t("accountTools.negBasis", "From the {{n}} of {{total}} postings that state pay in {{currency}}, read {{when}}.", { n: fmtCount(range.stated, { lng }), total: fmtCount(pay.sampled, { lng }), currency: range.currency, when: fmtDateTime(pay.at, { lng }) })}</p>
           </div>
         ) : pay.stated > 0 ? (
-          <p className={noteCls} data-neg="too-few">{t("accountView.negTooFew", "Only {{n}} of {{total}} postings state pay in one currency: too few to give a range.", { n: fmtCount(pay.stated - pay.otherCurrency, { lng }), total: fmtCount(pay.sampled, { lng }) })}</p>
+          <p className={noteCls} data-neg="too-few">{t("accountTools.negTooFew", "Only {{n}} of {{total}} postings state pay in one currency: too few to give a range.", { n: fmtCount(pay.stated - pay.otherCurrency, { lng }), total: fmtCount(pay.sampled, { lng }) })}</p>
         ) : (
-          <p className={noteCls} data-neg="none">{t("accountView.negNone", "None of the {{total}} postings for this role and place states a yearly figure.", { total: fmtCount(pay.sampled, { lng }) })}</p>
+          <p className={noteCls} data-neg="none">{t("accountTools.negNone", "None of the {{total}} postings for this role and place states a yearly figure.", { total: fmtCount(pay.sampled, { lng }) })}</p>
         )}
-        {(pay.levelLeftOut ?? 0) > 0 && <p className={noteCls} data-neg="level-left-out">{t("accountView.negLevelLeftOut", "{{n}} more postings name a different level in their title, such as senior or intern, and are left out.", { n: fmtCount(pay.levelLeftOut ?? 0, { lng }) })}</p>}
-        {pay.otherCurrency > 0 && <p className={noteCls} data-neg="other-currency">{t("accountView.negOtherCurrency", "{{n}} more state pay in another currency and are left out.", { n: fmtCount(pay.otherCurrency, { lng }) })}</p>}
-        {pay.unannualised > 0 && <p className={noteCls} data-neg="unannualised">{t("accountView.negUnannualised", "{{n}} state pay we can't put on a yearly scale, such as an hourly rate with no hours, and are left out.", { n: fmtCount(pay.unannualised, { lng }) })}</p>}
+        {(pay.levelLeftOut ?? 0) > 0 && <p className={noteCls} data-neg="level-left-out">{t("accountTools.negLevelLeftOut", "{{n}} more postings name a different level in their title, such as senior or intern, and are left out.", { n: fmtCount(pay.levelLeftOut ?? 0, { lng }) })}</p>}
+        {pay.otherCurrency > 0 && <p className={noteCls} data-neg="other-currency">{t("accountTools.negOtherCurrency", "{{n}} more state pay in another currency and are left out.", { n: fmtCount(pay.otherCurrency, { lng }) })}</p>}
+        {pay.unannualised > 0 && <p className={noteCls} data-neg="unannualised">{t("accountTools.negUnannualised", "{{n}} state pay we can't put on a yearly scale, such as an hourly rate with no hours, and are left out.", { n: fmtCount(pay.unannualised, { lng }) })}</p>}
       </>
     );
   };
@@ -325,24 +325,24 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
   const postingBlock = (): ReactNode => {
     if (!own) {
       return (app.job_posting ?? "").trim()
-        ? <p className={noteCls} data-neg-posting="none">{t("accountView.negPostingNone", "The posting saved on this application doesn't state pay.")}</p>
-        : <p className={noteCls} data-neg-posting="missing">{t("accountView.negPostingMissing", "Save the job posting on this application to see the pay it states.")}</p>;
+        ? <p className={noteCls} data-neg-posting="none">{t("accountTools.negPostingNone", "The posting saved on this application doesn't state pay.")}</p>
+        : <p className={noteCls} data-neg-posting="missing">{t("accountTools.negPostingMissing", "Save the job posting on this application to see the pay it states.")}</p>;
     }
     const placed = own.low !== null && range && own.currency === range.currency;
     return (
       <div data-neg-posting="stated">
-        <p className="text-sm text-foreground">{t("accountView.negPostingStates", "This posting states {{pay}}.", { pay: own.text })}</p>
+        <p className="text-sm text-foreground">{t("accountTools.negPostingStates", "This posting states {{pay}}.", { pay: own.text })}</p>
         {own.low === null ? (
-          <p className={noteCls}>{t("accountView.negPostingNoYear", "We can't put that on a yearly scale, so it isn't placed against the range.")}</p>
+          <p className={noteCls}>{t("accountTools.negPostingNoYear", "We can't put that on a yearly scale, so it isn't placed against the range.")}</p>
         ) : placed ? (
           <p className={noteCls} data-neg-posting-place={placeIn(own.low, range!)}>
-            {t("accountView.negPostingPlaced", "Its lowest figure sits {{where}}.", { where: placeWords(placeIn(own.low, range!)) })}
+            {t("accountTools.negPostingPlaced", "Its lowest figure sits {{where}}.", { where: placeWords(placeIn(own.low, range!)) })}
           </p>
         ) : range && own.currency !== range.currency ? (
-          <p className={noteCls}>{t("accountView.negPostingOtherCurrency", "It isn't in {{currency}}, so it isn't placed against these postings.", { currency: range.currency })}</p>
+          <p className={noteCls}>{t("accountTools.negPostingOtherCurrency", "It isn't in {{currency}}, so it isn't placed against these postings.", { currency: range.currency })}</p>
         ) : null}
         {offerAnnual !== null && own.low !== null && own.currency === form.currency && offerAnnual < own.low && (
-          <p className="text-sm font-medium text-foreground" data-neg-posting="offer-under">{t("accountView.negOfferUnderPosting", "Your offer is below the lowest pay this posting itself states. That is the strongest fact to raise.")}</p>
+          <p className="text-sm font-medium text-foreground" data-neg-posting="offer-under">{t("accountTools.negOfferUnderPosting", "Your offer is below the lowest pay this posting itself states. That is the strongest fact to raise.")}</p>
         )}
       </div>
     );
@@ -353,65 +353,65 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
 
   const offerBlock = (): ReactNode => (
     <div data-neg="offer">
-      <h4 className={heading}>{t("accountView.negOfferTitle", "Your offer")}</h4>
+      <h4 className={heading}>{t("accountTools.negOfferTitle", "Your offer")}</h4>
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-          {t("accountView.negOfferAmount", "Base pay")}
+          {t("accountTools.negOfferAmount", "Base pay")}
           <input
             type="text"
             inputMode="decimal"
             autoComplete="off"
             value={form.amount}
             onChange={(e) => edit({ amount: e.target.value.slice(0, 40) })}
-            placeholder={t("accountView.negOfferPlaceholder", "e.g. 85,000")}
+            placeholder={t("accountTools.negOfferPlaceholder", "e.g. 85,000")}
             className={`${input} w-36`}
             data-neg-input="amount"
           />
         </label>
         <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-          {t("accountView.negOfferCurrency", "Currency")}
+          {t("accountTools.negOfferCurrency", "Currency")}
           <select value={form.currency} onChange={(e) => edit({ currency: e.target.value })} className={input} data-neg-input="currency">
             {currencies.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </label>
         <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-          {t("accountView.negOfferPeriod", "Per")}
+          {t("accountTools.negOfferPeriod", "Per")}
           <select value={form.period} onChange={(e) => edit({ period: e.target.value as OfferPeriod })} className={input} data-neg-input="period">
             {OFFER_PERIODS.map((p) => (
-              <option key={p} value={p}>{p === "hour" ? t("accountView.negPeriodHour", "Hour") : p === "month" ? t("accountView.negPeriodMonth", "Month") : t("accountView.negPeriodYear", "Year")}</option>
+              <option key={p} value={p}>{p === "hour" ? t("accountTools.negPeriodHour", "Hour") : p === "month" ? t("accountTools.negPeriodMonth", "Month") : t("accountTools.negPeriodYear", "Year")}</option>
             ))}
           </select>
         </label>
         <button type="button" onClick={save} disabled={saving || form.amount.trim() === "" || amount === null} className="min-h-10 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:text-muted-foreground" data-neg-action="save">
-          {t("accountView.negOfferSave", "Keep in this browser")}
+          {t("accountTools.negOfferSave", "Keep in this browser")}
         </button>
         {saved && (
           <button type="button" onClick={forget} disabled={saving} className="min-h-10 px-2 text-xs font-semibold text-muted-foreground hover:underline" data-neg-action="forget">
-            {t("accountView.negOfferForget", "Forget it")}
+            {t("accountTools.negOfferForget", "Forget it")}
           </button>
         )}
       </div>
-      {saveMsg === "saved" && <p role="status" className="mt-1 text-xs text-success">{t("accountView.negOfferSaved", "Kept in this browser only. It isn't sent anywhere.")}</p>}
-      {saveMsg === "forgotten" && <p role="status" className="mt-1 text-xs text-muted-foreground">{t("accountView.negOfferForgotten", "Forgotten in this browser.")}</p>}
-      {saveMsg === "refused" && <p role="alert" className="mt-1 text-xs text-destructive" data-neg="refused">{t("accountView.negOfferRefused", "This browser wouldn't keep it, so the box is back to what was kept before.")}</p>}
+      {saveMsg === "saved" && <p role="status" className="mt-1 text-xs text-success">{t("accountTools.negOfferSaved", "Kept in this browser only. It isn't sent anywhere.")}</p>}
+      {saveMsg === "forgotten" && <p role="status" className="mt-1 text-xs text-muted-foreground">{t("accountTools.negOfferForgotten", "Forgotten in this browser.")}</p>}
+      {saveMsg === "refused" && <p role="alert" className="mt-1 text-xs text-destructive" data-neg="refused">{t("accountTools.negOfferRefused", "This browser wouldn't keep it, so the box is back to what was kept before.")}</p>}
       {form.amount.trim() !== "" && amount === null && (
-        <p className="mt-1 text-xs text-warning" data-neg="bad-amount">{t("accountView.negOfferBad", "Type the base pay as a number, like 85000 or 85k.")}</p>
+        <p className="mt-1 text-xs text-warning" data-neg="bad-amount">{t("accountTools.negOfferBad", "Type the base pay as a number, like 85000 or 85k.")}</p>
       )}
       {offerAnnual !== null && (
         <div className="mt-2 space-y-0.5" data-neg="offer-place">
           {form.period !== "year" && (
             <p className={noteCls}>
               {form.period === "hour"
-                ? t("accountView.negOfferHourly", "{{annual}} a year, counted at 40 hours a week for 52 weeks.", { annual: m(offerAnnual, form.currency) })
-                : t("accountView.negOfferMonthly", "{{annual}} a year, counted as 12 monthly payments. If yours pays 13 or 14, type the yearly figure.", { annual: m(offerAnnual, form.currency) })}
+                ? t("accountTools.negOfferHourly", "{{annual}} a year, counted at 40 hours a week for 52 weeks.", { annual: m(offerAnnual, form.currency) })
+                : t("accountTools.negOfferMonthly", "{{annual}} a year, counted as 12 monthly payments. If yours pays 13 or 14, type the yearly figure.", { annual: m(offerAnnual, form.currency) })}
             </p>
           )}
           {range && form.currency === range.currency ? (
             <p className="text-sm text-foreground" data-neg-offer-place={placeIn(offerAnnual, range)}>
-              {t("accountView.negOfferPlaced", "Your offer sits {{where}}.", { where: placeWords(placeIn(offerAnnual, range)) })}
+              {t("accountTools.negOfferPlaced", "Your offer sits {{where}}.", { where: placeWords(placeIn(offerAnnual, range)) })}
             </p>
           ) : range ? (
-            <p className={noteCls} data-neg-offer-place="other-currency">{t("accountView.negOfferOtherCurrency", "Your offer is in {{offer}} and these postings state {{currency}}, so it isn't placed against them.", { offer: form.currency, currency: range.currency })}</p>
+            <p className={noteCls} data-neg-offer-place="other-currency">{t("accountTools.negOfferOtherCurrency", "Your offer is in {{offer}} and these postings state {{currency}}, so it isn't placed against them.", { offer: form.currency, currency: range.currency })}</p>
           ) : null}
         </div>
       )}
@@ -420,20 +420,20 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
 
   const noteBlock = (): ReactNode => !ask ? null : (
     <div data-neg="note">
-      <h4 className={heading}>{t("accountView.negNoteTitle", "A counter-offer note")}</h4>
+      <h4 className={heading}>{t("accountTools.negNoteTitle", "A counter-offer note")}</h4>
       {ask.ask === null ? (
         <p className={`${noteCls} mb-2`} data-neg-ask="none">
-          {t("accountView.negAskNone", "There are too few postings at this level stating pay to point to, so no figure is suggested. The note asks for room without naming a number.")}
+          {t("accountTools.negAskNone", "There are too few postings at this level stating pay to point to, so no figure is suggested. The note asks for room without naming a number.")}
         </p>
       ) : (
         <>
           <p className="text-sm text-foreground" data-neg-ask={ask.basis}>
-            {t("accountView.negAsk", "A figure to ask for: {{ask}} {{per}}.", { ask: m(ask.ask, form.currency), per: per(form.period) })}
+            {t("accountTools.negAsk", "A figure to ask for: {{ask}} {{per}}.", { ask: m(ask.ask, form.currency), per: per(form.period) })}
           </p>
           <p className={`${noteCls} mb-2`}>
             {ask.basis === "market"
-              ? t("accountView.negAskMarket", "Set from the range these postings state, and never more than a fifth over your offer.")
-              : t("accountView.negAskPosting", "Set from the top of the pay this posting states, and never more than a fifth over your offer.")}
+              ? t("accountTools.negAskMarket", "Set from the range these postings state, and never more than a fifth over your offer.")
+              : t("accountTools.negAskPosting", "Set from the top of the pay this posting states, and never more than a fifth over your offer.")}
           </p>
         </>
       )}
@@ -441,21 +441,21 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
         value={note}
         onChange={(e) => { touched.current = true; setForm((f) => ({ ...f, note: e.target.value.slice(0, 4000) })); setSaveMsg(null); }}
         rows={9}
-        aria-label={t("accountView.negNoteTitle", "A counter-offer note")}
+        aria-label={t("accountTools.negNoteTitle", "A counter-offer note")}
         className={`${input} w-full font-sans leading-relaxed`}
         data-neg-input="note"
       />
       <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
         <button type="button" onClick={() => void copy()} disabled={copying} className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90" data-neg-action="copy">
-          <ClipboardCopy className="w-4 h-4" />{t("accountView.negCopy", "Copy note")}
+          <ClipboardCopy className="w-4 h-4" />{t("accountTools.negCopy", "Copy note")}
         </button>
         {form.note !== undefined && (
           <button type="button" onClick={() => setForm((f) => { const { note: _drop, ...rest } = f; return rest; })} className="min-h-10 px-2 text-xs font-semibold text-muted-foreground hover:underline" data-neg-action="reset-note">
-            {t("accountView.negNoteReset", "Start the note again")}
+            {t("accountTools.negNoteReset", "Start the note again")}
           </button>
         )}
       </div>
-      <p className={`${noteCls} mt-1`}>{t("accountView.negNotePrivate", "Nothing is sent from here. Copy it into your own email or message, and change anything that isn't right.")}</p>
+      <p className={`${noteCls} mt-1`}>{t("accountTools.negNotePrivate", "Nothing is sent from here. Copy it into your own email or message, and change anything that isn't right.")}</p>
     </div>
   );
 
@@ -468,20 +468,20 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
         className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-primary/40 bg-card px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
       >
         <Scale className="w-3.5 h-3.5" />
-        {open ? t("accountView.negClose", "Hide pay facts") : atOffer ? t("accountView.negOpen", "Know your number") : t("accountView.negOpenPreview", "Know your number before an offer")}
+        {open ? t("accountTools.negClose", "Hide pay facts") : atOffer ? t("accountTools.negOpen", "Know your number") : t("accountTools.negOpenPreview", "Know your number before an offer")}
       </button>
 
       {open && (
         <section className="mt-2 rounded-xl border border-border bg-card p-3 sm:p-4" aria-label={title}>
           <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-          <p className={`${noteCls} mb-3`} data-neg="limits">{t("accountView.negLimits", "Stated pay in public postings, not what people were paid.")}</p>
+          <p className={`${noteCls} mb-3`} data-neg="limits">{t("accountTools.negLimits", "Stated pay in public postings, not what people were paid.")}</p>
           <div className="space-y-4">
             <div>
-              <h4 className={heading}>{t("accountView.negRangeTitle", "What postings for this role state")}</h4>
+              <h4 className={heading}>{t("accountTools.negRangeTitle", "What postings for this role state")}</h4>
               {rangeBlock()}
             </div>
             <div>
-              <h4 className={heading}>{t("accountView.negPostingTitle", "This posting's own pay")}</h4>
+              <h4 className={heading}>{t("accountTools.negPostingTitle", "This posting's own pay")}</h4>
               {postingBlock()}
             </div>
             {atOffer ? (
@@ -490,7 +490,7 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
                 {noteBlock()}
               </>
             ) : (
-              <p className={noteCls} data-neg="preview">{t("accountView.negPreview", "When an offer comes, set this application to Offer to type it in and draft a counter-offer note.")}</p>
+              <p className={noteCls} data-neg="preview">{t("accountTools.negPreview", "When an offer comes, set this application to Offer to type it in and draft a counter-offer note.")}</p>
             )}
           </div>
         </section>

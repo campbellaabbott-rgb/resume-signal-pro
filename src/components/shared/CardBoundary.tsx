@@ -41,9 +41,9 @@ function Fallback({ name, variant, onRetry }: { name: string; variant: CardBound
   if (variant === "tool") {
     return (
       <div role="alert" data-testid="tool-crashed" data-card-failed={name} className="rounded-xl border border-border bg-card px-3 py-2.5 mb-4">
-        <p className="text-sm text-muted-foreground">{t("accountView.toolCrashed", "This tool couldn't load.")}</p>
+        <p className="text-sm text-muted-foreground">{t("accountTools.toolCrashed", "This tool couldn't load.")}</p>
         <button type="button" onClick={onRetry} className="mt-1 min-h-9 text-xs font-semibold text-primary hover:underline">
-          {t("accountView.toolRetry", "Try again")}
+          {t("accountTools.toolRetry", "Try again")}
         </button>
       </div>
     );

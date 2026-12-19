@@ -345,7 +345,7 @@ describe("Interview prep", () => {
 
   it("speaks German once German is loaded", async () => {
     await act(async () => { await i18n.changeLanguage("de"); });
-    await waitFor(() => expect(i18n.getResource("de", "translation", "accountView.mktTitle")).toBe("Dein Markt"));
+    await waitFor(() => expect(i18n.getResource("de", "translation", "accountTools.mktTitle")).toBe("Dein Markt"));
     mountPrep();
     expect(screen.getByText("Auf dieses Vorstellungsgespräch vorbereiten")).toBeTruthy();
     await act(async () => { await i18n.changeLanguage("en"); });
@@ -566,35 +566,35 @@ describe("Interview prep, whenever it is used", () => {
 const root = resolve(__dirname, "../..");
 const DIR = resolve(root, "src/i18n/shards/account-tools");
 const LNGS = ["en", "en-GB", "de", "es", "fr", "hi", "nl", "pt", "tl"];
-const bundleOf = (lng: string) => JSON.parse(readFileSync(resolve(DIR, `${lng}.json`), "utf8")) as { accountView: Record<string, string> };
+const bundleOf = (lng: string) => JSON.parse(readFileSync(resolve(DIR, `${lng}.json`), "utf8")) as { accountTools: Record<string, string> };
 const FILES = ["src/components/account-tools/YourMarketCard.tsx", "src/components/account-tools/InterviewPrepPanel.tsx", "src/components/account-tools/ToolBoundary.tsx"];
 const keysOf = (file: string) =>
   [...new Set([...codeOf(readFileSync(resolve(root, file), "utf8")).matchAll(/\bt\(\s*["']([A-Za-z0-9_.-]+)["']/g)].map((m) => m[1]))];
 const placeholders = (s: string) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
 
 describe("the account tools' strings", () => {
-  it("ship nine bundles under accountView with one key set", () => {
+  it("ship nine bundles under accountTools with one key set", () => {
     expect(readdirSync(DIR).sort()).toEqual(LNGS.map((l) => `${l}.json`).sort());
-    const en = Object.keys(bundleOf("en").accountView).sort();
+    const en = Object.keys(bundleOf("en").accountTools).sort();
     for (const l of LNGS) {
       const b = bundleOf(l);
-      expect(Object.keys(b), l).toEqual(["accountView"]);
-      expect(Object.keys(b.accountView).sort(), l).toEqual(en);
+      expect(Object.keys(b), l).toEqual(["accountTools"]);
+      expect(Object.keys(b.accountTools).sort(), l).toEqual(en);
     }
   });
 
   it("every t() key the components ask for is one of ours", () => {
-    const en = bundleOf("en").accountView;
+    const en = bundleOf("en").accountTools;
     const keys = FILES.flatMap(keysOf);
     expect(keys.length).toBeGreaterThan(40);
     for (const k of keys) {
-      expect(k.startsWith("accountView."), k).toBe(true);
-      expect(typeof en[k.slice("accountView.".length)], k).toBe("string");
+      expect(k.startsWith("accountTools."), k).toBe(true);
+      expect(typeof en[k.slice("accountTools.".length)], k).toBe("string");
     }
   });
 
   it("define no leaf the main locales or the account shard define", () => {
-    const ours = Object.keys(bundleOf("en").accountView);
+    const ours = Object.keys(bundleOf("en").accountTools);
     for (const lng of LNGS) {
       const main = (JSON.parse(readFileSync(resolve(root, `src/i18n/locales/${lng}.json`), "utf8")).accountView ?? {}) as Record<string, unknown>;
       const account = (JSON.parse(readFileSync(resolve(root, `src/i18n/shards/account/${lng}.json`), "utf8")).accountView ?? {}) as Record<string, unknown>;
@@ -606,16 +606,16 @@ describe("the account tools' strings", () => {
   });
 
   it.each(["de", "es", "fr", "hi", "nl", "pt", "tl"])("%s is translated and keeps every placeholder", (lng) => {
-    const en = bundleOf("en").accountView;
-    const tr = bundleOf(lng).accountView;
+    const en = bundleOf("en").accountTools;
+    const tr = bundleOf(lng).accountTools;
     const same = Object.keys(en).filter((k) => tr[k] === en[k]);
     expect(same.length, `${lng} copies English: ${same.join(", ")}`).toBeLessThanOrEqual(4);
     for (const k of Object.keys(en)) expect(placeholders(tr[k]), `${lng} ${k}`).toEqual(placeholders(en[k]));
   });
 
   it("en-GB says CV where en says résumé, and is otherwise English", () => {
-    const en = bundleOf("en").accountView;
-    const gb = bundleOf("en-GB").accountView;
+    const en = bundleOf("en").accountTools;
+    const gb = bundleOf("en-GB").accountTools;
     for (const k of Object.keys(en)) {
       expect(gb[k], k).not.toMatch(/résumé/i);
       expect(gb[k], k).toBe(en[k].replace(/résumé/g, "CV"));
@@ -623,17 +623,17 @@ describe("the account tools' strings", () => {
   });
 
   it("name no AI product", () => {
-    for (const l of LNGS) for (const [k, v] of Object.entries(bundleOf(l).accountView)) {
+    for (const l of LNGS) for (const [k, v] of Object.entries(bundleOf(l).accountTools)) {
       expect(v, `${l} ${k}`).not.toMatch(/\b(?:GPT|ChatGPT|Claude|Gemini|Copilot|Perplexity|Llama|Mistral|AI|KI|IA)\b/);
     }
   });
 
   it("ride in the English bundle and every language's shards", async () => {
     const { enTranslation } = await import("@/i18n");
-    expect((enTranslation.accountView as Record<string, string>).mktTitle).toBe("Your market");
+    expect((enTranslation.accountTools as Record<string, string>).mktTitle).toBe("Your market");
     for (const lf of LOCALE_FILES) {
       const lng = lf.replace(/\.json$/, "");
-      expect((readLocale(lf).accountView as Record<string, string>).mktTitle, lf).toBe(bundleOf(lng).accountView.mktTitle);
+      expect((readLocale(lf).accountTools as Record<string, string>).mktTitle, lf).toBe(bundleOf(lng).accountTools.mktTitle);
     }
   });
 });

@@ -57,8 +57,8 @@ export const SHARD_ROOT_KEYS: Readonly<Record<string, string>> = {
   // is "settingsCards" because "accountSettings" is already a main-locale key.
   "account-settings": "settingsCards",
   // The account's market, interview and negotiation tools (feat/1219-account-tools):
-  // mkt*/prep*/tool*/neg* leaves under the account page's own root.
-  "account-tools": "accountView",
+  // mkt*/prep*/tool*/neg* leaves under their own root: "accountView" is the account shard's.
+  "account-tools": "accountTools",
 };
 
 export interface Shard {

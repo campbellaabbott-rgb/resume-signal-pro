@@ -1,5 +1,5 @@
 {
-  "accountView": {
+  "accountTools": {
     "mktTitle": "Tu mercado",
     "mktSubNear": "Ofertas de {{role}} cerca de {{place}}",
     "mktSubRemote": "Ofertas remotas de {{role}} en {{place}}",

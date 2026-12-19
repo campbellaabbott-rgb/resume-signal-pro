@@ -135,40 +135,40 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: Inte
   const info = rowIntel(app, intel.curveOf, (tok) => intel.growthOf(tok) ?? null, intel.verdict);
   const filing = info.token ? intel.layoffOf(info.token) : undefined;
   const title = app.role
-    ? t("accountView.prepTitle", "Interview prep: {{role}} at {{company}}", { role: app.role, company: app.company })
-    : t("accountView.prepTitleCompany", "Interview prep: {{company}}", { company: app.company });
+    ? t("accountTools.prepTitle", "Interview prep: {{role}} at {{company}}", { role: app.role, company: app.company })
+    : t("accountTools.prepTitleCompany", "Interview prep: {{company}}", { company: app.company });
 
   const questionText = (q: PrepQuestion) => {
     switch (q.kind) {
-      case "evidence": return t("accountView.prepQEvidence", "Tell me about a time you worked with {{topic}}. What did you do, and what was the result?", { topic: q.topic });
-      case "gap": return t("accountView.prepQGap", "This role asks for {{topic}}. How would you get up to speed, and what have you done that comes closest?", { topic: q.topic });
-      case "depth": return t("accountView.prepQDepth", "How have you used {{topic}}, and what would you do differently next time?", { topic: q.topic });
-      case "nice": return t("accountView.prepQNice", "The posting also mentions {{topic}}. What experience have you had with it?", { topic: q.topic });
-      case "years": return t("accountView.prepQYears", "The posting asks for {{n}}+ years. Which of your roles count, and what did you own in them?", { n: q.years });
-      default: return t("accountView.prepQWhy", "Why {{company}}, and why this role now?", { company: app.company });
+      case "evidence": return t("accountTools.prepQEvidence", "Tell me about a time you worked with {{topic}}. What did you do, and what was the result?", { topic: q.topic });
+      case "gap": return t("accountTools.prepQGap", "This role asks for {{topic}}. How would you get up to speed, and what have you done that comes closest?", { topic: q.topic });
+      case "depth": return t("accountTools.prepQDepth", "How have you used {{topic}}, and what would you do differently next time?", { topic: q.topic });
+      case "nice": return t("accountTools.prepQNice", "The posting also mentions {{topic}}. What experience have you had with it?", { topic: q.topic });
+      case "years": return t("accountTools.prepQYears", "The posting asks for {{n}}+ years. Which of your roles count, and what did you own in them?", { n: q.years });
+      default: return t("accountTools.prepQWhy", "Why {{company}}, and why this role now?", { company: app.company });
     }
   };
 
   /** The sheet as plain text: what Copy puts on the clipboard and Print lays out. */
   const sheetText = (m: PrepModel): string => {
     const out: string[] = [title];
-    if (app.interview_at) out.push(t("accountView.prepWhen", "Interview: {{when}}", { when: fmtDateTime(app.interview_at, { lng }) }));
+    if (app.interview_at) out.push(t("accountTools.prepWhen", "Interview: {{when}}", { when: fmtDateTime(app.interview_at, { lng }) }));
     const section = (head: string, items: PrepItem[]) => {
       if (items.length === 0) return;
       out.push("", head);
       for (const it of items) {
         out.push(`- ${it.text}`);
         out.push(it.evidence
-          ? `  ${t("accountView.prepEvidence", "Your résumé:")} "${it.evidence}"`
-          : `  ${t("accountView.prepNoEvidence", "Not on your résumé yet. Prepare a real example, or say how you'd learn it.")}`);
+          ? `  ${t("accountTools.prepEvidence", "Your résumé:")} "${it.evidence}"`
+          : `  ${t("accountTools.prepNoEvidence", "Not on your résumé yet. Prepare a real example, or say how you'd learn it.")}`);
       }
     };
-    section(t("accountView.prepMustTitle", "What they require"), m.must);
-    section(t("accountView.prepNiceTitle", "Nice to have"), m.nice);
-    out.push("", t("accountView.prepSignalTitle", "About the employer"));
-    out.push(info.activelyHiring ? t("accountView.prepHiring", "Actively hiring: more roles listed, or roles filled and staying down, on this employer's own job board.") : t("accountView.prepNoSignal", "No hiring signal on record for this employer."));
-    if (info.pay) out.push(t("accountView.prepPay", "Pay stated in the posting: {{pay}}", { pay: info.pay }));
-    out.push("", t("accountView.prepQuestionsTitle", "Questions to expect"));
+    section(t("accountTools.prepMustTitle", "What they require"), m.must);
+    section(t("accountTools.prepNiceTitle", "Nice to have"), m.nice);
+    out.push("", t("accountTools.prepSignalTitle", "About the employer"));
+    out.push(info.activelyHiring ? t("accountTools.prepHiring", "Actively hiring: more roles listed, or roles filled and staying down, on this employer's own job board.") : t("accountTools.prepNoSignal", "No hiring signal on record for this employer."));
+    if (info.pay) out.push(t("accountTools.prepPay", "Pay stated in the posting: {{pay}}", { pay: info.pay }));
+    out.push("", t("accountTools.prepQuestionsTitle", "Questions to expect"));
     m.questions.forEach((q, i) => out.push(`${i + 1}. ${questionText(q)}`));
     return out.join("\n");
   };
@@ -179,9 +179,9 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: Inte
     try {
       if (!navigator.clipboard?.writeText) throw new Error("no clipboard");
       await navigator.clipboard.writeText(sheetText(m));
-      toast.success(t("accountView.prepCopied", "Prep sheet copied."));
+      toast.success(t("accountTools.prepCopied", "Prep sheet copied."));
     } catch {
-      toast.error(t("accountView.prepCopyFailed", "Couldn't copy. Select the text and copy it."));
+      toast.error(t("accountTools.prepCopyFailed", "Couldn't copy. Select the text and copy it."));
     } finally {
       setCopying(false);
     }
@@ -208,16 +208,16 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: Inte
             {it.evidence ? (
               <p className="mt-1 flex items-start gap-1.5 text-xs text-success">
                 <Quote className="mt-0.5 w-3 h-3 shrink-0" />
-                <span><span className="font-semibold">{t("accountView.prepEvidence", "Your résumé:")}</span> <q className="text-foreground">{it.evidence}</q></span>
+                <span><span className="font-semibold">{t("accountTools.prepEvidence", "Your résumé:")}</span> <q className="text-foreground">{it.evidence}</q></span>
               </p>
             ) : resume ? (
               <p className="mt-1 flex items-start gap-1.5 text-xs text-warning">
                 <CircleDashed className="mt-0.5 w-3 h-3 shrink-0" />
-                <span>{t("accountView.prepNoEvidence", "Not on your résumé yet. Prepare a real example, or say how you'd learn it.")}</span>
+                <span>{t("accountTools.prepNoEvidence", "Not on your résumé yet. Prepare a real example, or say how you'd learn it.")}</span>
               </p>
             ) : null}
             {it.missingTerms.length > 0 && (
-              <p className="mt-0.5 text-xs text-muted-foreground">{t("accountView.prepMissingTerms", "Not named on your résumé: {{terms}}", { terms: it.missingTerms.join(", ") })}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{t("accountTools.prepMissingTerms", "Not named on your résumé: {{terms}}", { terms: it.missingTerms.join(", ") })}</p>
             )}
           </li>
         ))}
@@ -234,56 +234,56 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: Inte
         className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-primary/40 bg-card px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
       >
         <GraduationCap className="w-3.5 h-3.5" />
-        {open ? t("accountView.prepClose", "Hide interview prep") : t("accountView.prepOpen", "Prepare for this interview")}
+        {open ? t("accountTools.prepClose", "Hide interview prep") : t("accountTools.prepOpen", "Prepare for this interview")}
       </button>
 
       {open && (
         <section className="mt-2 rounded-xl border border-border bg-card p-3 sm:p-4" aria-label={title}>
           <h3 className="text-sm font-semibold text-foreground">{title}</h3>
           {app.interview_at && (
-            <p className="text-xs text-muted-foreground">{t("accountView.prepWhen", "Interview: {{when}}", { when: fmtDateTime(app.interview_at, { lng }) })}</p>
+            <p className="text-xs text-muted-foreground">{t("accountTools.prepWhen", "Interview: {{when}}", { when: fmtDateTime(app.interview_at, { lng }) })}</p>
           )}
 
           {!posting ? (
-            <p className="mt-2 text-sm text-muted-foreground" data-prep="no-posting">{t("accountView.prepNoPosting", "Save the job posting on this application and we'll build your prep from its requirements.")}</p>
+            <p className="mt-2 text-sm text-muted-foreground" data-prep="no-posting">{t("accountTools.prepNoPosting", "Save the job posting on this application and we'll build your prep from its requirements.")}</p>
           ) : !model ? (
             <p role="status" className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="w-4 h-4 animate-spin" />
-              {t("accountView.prepLoading", "Reading the posting…")}
+              {t("accountTools.prepLoading", "Reading the posting…")}
             </p>
           ) : (
             <div className="mt-3 space-y-4">
               {fitFail && (
                 <p className="text-xs text-warning" data-prep-fit={fitFail}>
                   {fitFail === "limit"
-                    ? t("accountView.prepFitLimit", "The hourly fit-check allowance is used up, so requirements are matched by their own words for now. It comes back within the hour.")
-                    : t("accountView.prepFitFailed", "We couldn't check the posting's terms just now, so requirements are matched by their own words.")}
+                    ? t("accountTools.prepFitLimit", "The hourly fit-check allowance is used up, so requirements are matched by their own words for now. It comes back within the hour.")
+                    : t("accountTools.prepFitFailed", "We couldn't check the posting's terms just now, so requirements are matched by their own words.")}
                   {fitFail !== "limit" && (
-                    <>{" "}<button type="button" onClick={() => setAttempt((n) => n + 1)} className="font-semibold text-primary hover:underline">{t("accountView.prepRetry", "Try again")}</button></>
+                    <>{" "}<button type="button" onClick={() => setAttempt((n) => n + 1)} className="font-semibold text-primary hover:underline">{t("accountTools.prepRetry", "Try again")}</button></>
                   )}
                 </p>
               )}
-              {!resume && <p className="text-xs text-muted-foreground">{t("accountView.prepNoResume", "Add your résumé to see which of these requirements it already shows.")}</p>}
-              {model.source === "phrases" && <p className="text-xs text-muted-foreground">{t("accountView.prepFromPhrases", "This posting has no requirements heading, so these are the lines whose own wording says required or preferred.")}</p>}
-              {model.source === "none" && <p className="text-xs text-muted-foreground">{t("accountView.prepNoneFound", "This posting doesn't list its requirements in a way we can read. Use the questions below and the posting itself.")}</p>}
-              {itemList(t("accountView.prepMustTitle", "What they require"), model.must, "must")}
-              {itemList(t("accountView.prepNiceTitle", "Nice to have"), model.nice, "nice")}
+              {!resume && <p className="text-xs text-muted-foreground">{t("accountTools.prepNoResume", "Add your résumé to see which of these requirements it already shows.")}</p>}
+              {model.source === "phrases" && <p className="text-xs text-muted-foreground">{t("accountTools.prepFromPhrases", "This posting has no requirements heading, so these are the lines whose own wording says required or preferred.")}</p>}
+              {model.source === "none" && <p className="text-xs text-muted-foreground">{t("accountTools.prepNoneFound", "This posting doesn't list its requirements in a way we can read. Use the questions below and the posting itself.")}</p>}
+              {itemList(t("accountTools.prepMustTitle", "What they require"), model.must, "must")}
+              {itemList(t("accountTools.prepNiceTitle", "Nice to have"), model.nice, "nice")}
 
               <div data-prep="employer">
-                <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">{t("accountView.prepSignalTitle", "About the employer")}</h4>
+                <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">{t("accountTools.prepSignalTitle", "About the employer")}</h4>
                 <div className="flex flex-col gap-1 text-xs">
                   {info.activelyHiring ? (
-                    <span className="inline-flex items-center gap-1 font-medium text-success" data-prep-signal="hiring"><Activity className="w-3 h-3 shrink-0" />{t("accountView.prepHiring", "Actively hiring: more roles listed, or roles filled and staying down, on this employer's own job board.")}</span>
+                    <span className="inline-flex items-center gap-1 font-medium text-success" data-prep-signal="hiring"><Activity className="w-3 h-3 shrink-0" />{t("accountTools.prepHiring", "Actively hiring: more roles listed, or roles filled and staying down, on this employer's own job board.")}</span>
                   ) : (
-                    <span className="text-muted-foreground" data-prep-signal="none">{t("accountView.prepNoSignal", "No hiring signal on record for this employer.")}</span>
+                    <span className="text-muted-foreground" data-prep-signal="none">{t("accountTools.prepNoSignal", "No hiring signal on record for this employer.")}</span>
                   )}
                   {filing && <span data-prep-signal="layoff"><LayoffFilingChip row={filing} /></span>}
-                  {info.pay && <span className="text-foreground" data-prep-signal="pay">{t("accountView.prepPay", "Pay stated in the posting: {{pay}}", { pay: info.pay })}</span>}
+                  {info.pay && <span className="text-foreground" data-prep-signal="pay">{t("accountTools.prepPay", "Pay stated in the posting: {{pay}}", { pay: info.pay })}</span>}
                 </div>
               </div>
 
               <div data-prep="questions">
-                <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">{t("accountView.prepQuestionsTitle", "Questions to expect")}</h4>
+                <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">{t("accountTools.prepQuestionsTitle", "Questions to expect")}</h4>
                 <ol className="list-decimal space-y-1.5 pl-5 text-sm text-foreground">
                   {model.questions.map((q, i) => <li key={`${q.kind}-${i}`}>{questionText(q)}</li>)}
                 </ol>
@@ -291,13 +291,13 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: Inte
 
               <div className="flex flex-col gap-2 sm:flex-row">
                 <button type="button" onClick={() => void copy(model)} disabled={copying} className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
-                  <ClipboardCopy className="w-4 h-4" />{t("accountView.prepCopy", "Copy prep sheet")}
+                  <ClipboardCopy className="w-4 h-4" />{t("accountTools.prepCopy", "Copy prep sheet")}
                 </button>
                 <button type="button" onClick={() => print(model)} className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted">
-                  <Printer className="w-4 h-4" />{t("accountView.prepPrint", "Print")}
+                  <Printer className="w-4 h-4" />{t("accountTools.prepPrint", "Print")}
                 </button>
               </div>
-              <p className="text-xs text-muted-foreground">{t("accountView.prepPrivate", "Built from this application and your résumé. Nothing is sent to the employer or anyone else.")}</p>
+              <p className="text-xs text-muted-foreground">{t("accountTools.prepPrivate", "Built from this application and your résumé. Nothing is sent to the employer or anyone else.")}</p>
             </div>
           )}
         </section>

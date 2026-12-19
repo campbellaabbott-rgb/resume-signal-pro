@@ -84,14 +84,14 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
     <section id="your-market" data-testid="your-market" className="rounded-2xl border border-border bg-card p-4 sm:p-5 mb-6 scroll-mt-28">
       <div className="flex items-center gap-2 mb-1">
         <BarChart3 className="w-4 h-4 text-primary shrink-0" />
-        <h2 className="font-semibold text-foreground text-sm">{t("accountView.mktTitle", "Your market")}</h2>
+        <h2 className="font-semibold text-foreground text-sm">{t("accountTools.mktTitle", "Your market")}</h2>
       </div>
       {children}
     </section>
   );
 
   if (text.length < 100) {
-    return shell(<p className="text-sm text-muted-foreground">{t("accountView.mktNoResume", "Add your résumé to see who is hiring for your role, what they pay and what they ask for.")}</p>);
+    return shell(<p className="text-sm text-muted-foreground">{t("accountTools.mktNoResume", "Add your résumé to see who is hiring for your role, what they pay and what they ask for.")}</p>);
   }
   const retry = () => setAttempt((a) => a + 1);
   if (failed) {
@@ -104,15 +104,15 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
         <p className="text-sm text-muted-foreground mb-2">
           {budget
             ? (resetFuture
-              ? t("accountView.mktBudget", "You've used the job board's reading allowance for now. It resets {{when}}.", { when: fmtDateTime(resetFuture, { lng }) })
-              : t("accountView.mktBudgetSoon", "You've used the job board's reading allowance for now. It resets shortly."))
+              ? t("accountTools.mktBudget", "You've used the job board's reading allowance for now. It resets {{when}}.", { when: fmtDateTime(resetFuture, { lng }) })
+              : t("accountTools.mktBudgetSoon", "You've used the job board's reading allowance for now. It resets shortly."))
             : failed.kind === "timeout"
-              ? t("accountView.mktTimeout", "The job board is slow to answer right now.")
-              : t("accountView.mktError", "The job board didn't answer just now.")}
+              ? t("accountTools.mktTimeout", "The job board is slow to answer right now.")
+              : t("accountTools.mktError", "The job board didn't answer just now.")}
         </p>
         {(!budget || !resetFuture) && (
           <button type="button" onClick={retry} className="min-h-9 text-xs font-semibold text-primary hover:underline">
-            {t("accountView.mktRetry", "Try again")}
+            {t("accountTools.mktRetry", "Try again")}
           </button>
         )}
       </div>,
@@ -122,7 +122,7 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
     return shell(
       <p role="status" className="flex items-center gap-2 py-2 text-sm text-muted-foreground">
         <Loader2 className="w-4 h-4 animate-spin" />
-        {t("accountView.mktLoading", "Reading live postings for your résumé…")}
+        {t("accountTools.mktLoading", "Reading live postings for your résumé…")}
       </p>,
     );
   }
@@ -131,19 +131,19 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
   const sub = r.by === "resume"
     ? (r.place
       ? (r.place.kind === "remote"
-        ? t("accountView.mktSubRemote", "Remote {{role}} postings in {{place}}", { role: r.role, place: r.place.label })
-        : t("accountView.mktSubNear", "{{role}} postings near {{place}}", { role: r.role, place: r.place.label }))
-      : t("accountView.mktSubRole", "{{role}} postings", { role: r.role }))
-    : t("accountView.mktSubField", "Postings in your field: we couldn't read a job title from your résumé.");
+        ? t("accountTools.mktSubRemote", "Remote {{role}} postings in {{place}}", { role: r.role, place: r.place.label })
+        : t("accountTools.mktSubNear", "{{role}} postings near {{place}}", { role: r.role, place: r.place.label }))
+      : t("accountTools.mktSubRole", "{{role}} postings", { role: r.role }))
+    : t("accountTools.mktSubField", "Postings in your field: we couldn't read a job title from your résumé.");
 
   if (summary.sampled === 0 && !summary.search) {
-    return shell(<p className="text-sm text-muted-foreground" data-mkt="no-search">{t("accountView.mktNoSearch", "We couldn't read a job title or a field from your résumé, so there's no market to show yet. Put your job title near the top.")}</p>);
+    return shell(<p className="text-sm text-muted-foreground" data-mkt="no-search">{t("accountTools.mktNoSearch", "We couldn't read a job title or a field from your résumé, so there's no market to show yet. Put your job title near the top.")}</p>);
   }
   if (summary.sampled === 0) {
     return shell(
       <>
         <p className="text-xs text-muted-foreground mb-2">{sub}</p>
-        <p className="text-sm text-muted-foreground">{t("accountView.mktEmpty", "No live postings for this search right now. New ones arrive through the day.")}</p>
+        <p className="text-sm text-muted-foreground">{t("accountTools.mktEmpty", "No live postings for this search right now. New ones arrive through the day.")}</p>
       </>,
     );
   }
@@ -160,23 +160,23 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
       {summary.live && (
         <p className="text-lg font-semibold text-foreground" data-mkt="live">
           {summary.live.atLeast
-            ? t("accountView.mktLiveAtLeast", "At least {{n}} live postings match", { n: fmtCount(summary.live.n, { lng }) })
-            : t("accountView.mktLive", "{{n}} live postings match", { n: fmtCount(summary.live.n, { lng }) })}
+            ? t("accountTools.mktLiveAtLeast", "At least {{n}} live postings match", { n: fmtCount(summary.live.n, { lng }) })
+            : t("accountTools.mktLive", "{{n}} live postings match", { n: fmtCount(summary.live.n, { lng }) })}
         </p>
       )}
       <p className={`${note} mb-4`} data-mkt="sample">
-        {t("accountView.mktSample", "From a sample of {{n}} postings, read {{when}}.", { n: fmtCount(n, { lng }), when: fmtDateTime(summary.at, { lng }) })}
+        {t("accountTools.mktSample", "From a sample of {{n}} postings, read {{when}}.", { n: fmtCount(n, { lng }), when: fmtDateTime(summary.at, { lng }) })}
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
         {summary.employers.length > 0 && (
           <div data-mkt="employers">
-            <h3 className={heading}>{t("accountView.mktEmployersTitle", "Hiring most for it")}</h3>
+            <h3 className={heading}>{t("accountTools.mktEmployersTitle", "Hiring most for it")}</h3>
             <ul className="space-y-1">
               {summary.employers.map((e) => (
                 <li key={e.company} className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="min-w-0 truncate text-foreground">{e.company}</span>
-                  <span className="shrink-0 tabular-nums text-xs text-muted-foreground">{t("accountView.mktEmployerCount", "{{n}} in the sample", { n: fmtCount(e.n, { lng }) })}</span>
+                  <span className="shrink-0 tabular-nums text-xs text-muted-foreground">{t("accountTools.mktEmployerCount", "{{n}} in the sample", { n: fmtCount(e.n, { lng }) })}</span>
                 </li>
               ))}
             </ul>
@@ -184,30 +184,30 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
         )}
 
         <div data-mkt="pay">
-          <h3 className={heading}>{t("accountView.mktPayTitle", "Pay these postings state")}</h3>
+          <h3 className={heading}>{t("accountTools.mktPayTitle", "Pay these postings state")}</h3>
           {summary.pay ? (
             <>
-              <p className="text-sm font-medium text-foreground">{t("accountView.mktPayRange", "Most fall between {{low}} and {{high}} a year.", { low: m(summary.pay.midLow), high: m(summary.pay.midHigh) })}</p>
-              <p className={note}>{t("accountView.mktPayFull", "Lowest to highest stated: {{low}} to {{high}}.", { low: m(summary.pay.low), high: m(summary.pay.high) })}</p>
-              <p className={note}>{t("accountView.mktPayBasis", "From the {{n}} of {{total}} postings that state pay in {{currency}}.", { n: fmtCount(summary.pay.stated, { lng }), total: fmtCount(n, { lng }), currency: summary.pay.currency })}</p>
+              <p className="text-sm font-medium text-foreground">{t("accountTools.mktPayRange", "Most fall between {{low}} and {{high}} a year.", { low: m(summary.pay.midLow), high: m(summary.pay.midHigh) })}</p>
+              <p className={note}>{t("accountTools.mktPayFull", "Lowest to highest stated: {{low}} to {{high}}.", { low: m(summary.pay.low), high: m(summary.pay.high) })}</p>
+              <p className={note}>{t("accountTools.mktPayBasis", "From the {{n}} of {{total}} postings that state pay in {{currency}}.", { n: fmtCount(summary.pay.stated, { lng }), total: fmtCount(n, { lng }), currency: summary.pay.currency })}</p>
             </>
           ) : summary.payStated > 0 ? (
-            <p className={note}>{t("accountView.mktPayTooFew", "Only {{n}} of {{total}} postings state pay: too few to give a range.", { n: fmtCount(summary.payStated, { lng }), total: fmtCount(n, { lng }) })}</p>
+            <p className={note}>{t("accountTools.mktPayTooFew", "Only {{n}} of {{total}} postings state pay: too few to give a range.", { n: fmtCount(summary.payStated, { lng }), total: fmtCount(n, { lng }) })}</p>
           ) : (
-            <p className={note}>{t("accountView.mktPayNone", "None of these postings states pay.")}</p>
+            <p className={note}>{t("accountTools.mktPayNone", "None of these postings states pay.")}</p>
           )}
         </div>
 
         <div data-mkt="modes">
-          <h3 className={heading}>{t("accountView.mktModeTitle", "Remote, hybrid or on-site")}</h3>
+          <h3 className={heading}>{t("accountTools.mktModeTitle", "Remote, hybrid or on-site")}</h3>
           {summary.modeFiltered ? (
-            <p className={note}>{t("accountView.mktModeFiltered", "This search is for remote roles, so every posting here is remote.")}</p>
+            <p className={note}>{t("accountTools.mktModeFiltered", "This search is for remote roles, so every posting here is remote.")}</p>
           ) : summary.modes ? (
             <>
               <ul className="space-y-1.5">
                 {(["remote", "hybrid", "onsite"] as const).map((k) => {
                   const v = summary.modes![k];
-                  const label = k === "remote" ? t("accountView.mktModeRemote", "Remote") : k === "hybrid" ? t("accountView.mktModeHybrid", "Hybrid") : t("accountView.mktModeOnsite", "On-site");
+                  const label = k === "remote" ? t("accountTools.mktModeRemote", "Remote") : k === "hybrid" ? t("accountTools.mktModeHybrid", "Hybrid") : t("accountTools.mktModeOnsite", "On-site");
                   return (
                     <li key={k} className="text-sm">
                       <div className="flex items-baseline justify-between gap-3">
@@ -221,30 +221,30 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
                   );
                 })}
               </ul>
-              <p className={`${note} mt-1.5`}>{t("accountView.mktModeBasis", "From the {{n}} of {{total}} postings that say.", { n: fmtCount(summary.modes.stated, { lng }), total: fmtCount(n, { lng }) })}</p>
+              <p className={`${note} mt-1.5`}>{t("accountTools.mktModeBasis", "From the {{n}} of {{total}} postings that say.", { n: fmtCount(summary.modes.stated, { lng }), total: fmtCount(n, { lng }) })}</p>
             </>
           ) : summary.modeStated === 0 ? (
-            <p className={note}>{t("accountView.mktModeNone", "None of these postings says whether the work is remote, hybrid or on-site.")}</p>
+            <p className={note}>{t("accountTools.mktModeNone", "None of these postings says whether the work is remote, hybrid or on-site.")}</p>
           ) : (
-            <p className={note}>{t("accountView.mktModeTooFew", "Only {{n}} of {{total}} postings say whether the work is remote: too few to split.", { n: fmtCount(summary.modeStated, { lng }), total: fmtCount(n, { lng }) })}</p>
+            <p className={note}>{t("accountTools.mktModeTooFew", "Only {{n}} of {{total}} postings say whether the work is remote: too few to split.", { n: fmtCount(summary.modeStated, { lng }), total: fmtCount(n, { lng }) })}</p>
           )}
         </div>
 
         <div data-mkt="terms" className="sm:col-span-2">
-          <h3 className={heading}>{t("accountView.mktTermsTitle", "What these postings ask for")}</h3>
+          <h3 className={heading}>{t("accountTools.mktTermsTitle", "What these postings ask for")}</h3>
           {summary.terms === null ? (
             <p className={note}>
               {summary.termsUnavailable === "limit"
                 ? (summary.fitWindow === "24h"
-                  ? t("accountView.mktTermsLimitDay", "The fit-scoring allowance is used up for now, so what these postings ask for isn't shown. It comes back within a day.")
-                  : t("accountView.mktTermsLimit", "The fit-scoring allowance is used up for now, so what these postings ask for isn't shown. It comes back within the hour."))
-                : t("accountView.mktTermsFailed", "We couldn't read what these postings ask for just now.")}
+                  ? t("accountTools.mktTermsLimitDay", "The fit-scoring allowance is used up for now, so what these postings ask for isn't shown. It comes back within a day.")
+                  : t("accountTools.mktTermsLimit", "The fit-scoring allowance is used up for now, so what these postings ask for isn't shown. It comes back within the hour."))
+                : t("accountTools.mktTermsFailed", "We couldn't read what these postings ask for just now.")}
               {summary.termsUnavailable === "failed" && (
-                <>{" "}<button type="button" onClick={retry} className="font-semibold text-primary hover:underline">{t("accountView.mktRetry", "Try again")}</button></>
+                <>{" "}<button type="button" onClick={retry} className="font-semibold text-primary hover:underline">{t("accountTools.mktRetry", "Try again")}</button></>
               )}
             </p>
           ) : summary.terms.top.length === 0 ? (
-            <p className={note}>{t("accountView.mktTermsTooFew", "Too few of these postings had text we could read to rank what they ask for.")}</p>
+            <p className={note}>{t("accountTools.mktTermsTooFew", "Too few of these postings had text we could read to rank what they ask for.")}</p>
           ) : (
             <>
               <ul className="grid gap-1.5 sm:grid-cols-2">
@@ -253,20 +253,20 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
                     <span className="min-w-0">
                       <span className="block font-medium text-foreground">{term.term}</span>
                       {term.inResume ? (
-                        <span className="inline-flex items-center gap-1 text-xs text-success"><Check className="w-3 h-3" />{t("accountView.mktTermHave", "On your résumé")}</span>
+                        <span className="inline-flex items-center gap-1 text-xs text-success"><Check className="w-3 h-3" />{t("accountTools.mktTermHave", "On your résumé")}</span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-xs text-warning"><Plus className="w-3 h-3" />{t("accountView.mktTermAdd", "Add this if it's true")}</span>
+                        <span className="inline-flex items-center gap-1 text-xs text-warning"><Plus className="w-3 h-3" />{t("accountTools.mktTermAdd", "Add this if it's true")}</span>
                       )}
                     </span>
                     <span className="shrink-0 tabular-nums text-xs text-muted-foreground">
-                      {t("accountView.mktTermCount", "{{n}} of {{total}}", { n: fmtCount(term.postings, { lng }), total: fmtCount(summary.terms!.read, { lng }) })}
+                      {t("accountTools.mktTermCount", "{{n}} of {{total}}", { n: fmtCount(term.postings, { lng }), total: fmtCount(summary.terms!.read, { lng }) })}
                     </span>
                   </li>
                 ))}
               </ul>
-              <p className={`${note} mt-1.5`}>{t("accountView.mktTermsBasis", "How many of the {{n}} postings we could read name each one, at least.", { n: fmtCount(summary.terms.read, { lng }) })}</p>
+              <p className={`${note} mt-1.5`}>{t("accountTools.mktTermsBasis", "How many of the {{n}} postings we could read name each one, at least.", { n: fmtCount(summary.terms.read, { lng }) })}</p>
               {summary.termsUnavailable && (
-                <p className="text-xs text-warning mt-1">{t("accountView.mktTermsPartial", "Read from part of the sample: the fit-scoring allowance ran out.")}</p>
+                <p className="text-xs text-warning mt-1">{t("accountTools.mktTermsPartial", "Read from part of the sample: the fit-scoring allowance ran out.")}</p>
               )}
             </>
           )}
@@ -275,7 +275,7 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
 
       {summary.search && (
         <Link to={searchToQuery(summary.search)} className="mt-4 inline-flex min-h-10 items-center justify-center rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted">
-          {t("accountView.mktSeeAll", "See them on the board")}
+          {t("accountTools.mktSeeAll", "See them on the board")}
         </Link>
       )}
     </>,

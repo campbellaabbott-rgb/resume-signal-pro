@@ -394,7 +394,7 @@ const root = resolve(__dirname, "../..");
 const DIR = resolve(root, "src/i18n/shards/account-tools");
 const LNGS = ["en", "en-GB", "de", "es", "fr", "hi", "nl", "pt", "tl"];
 const FILE = "src/components/account-tools/NegotiationPanel.tsx";
-const neg = (lng: string) => Object.fromEntries(Object.entries((JSON.parse(readFileSync(resolve(DIR, `${lng}.json`), "utf8")) as { accountView: Record<string, string> }).accountView).filter(([k]) => k.startsWith("neg")));
+const neg = (lng: string) => Object.fromEntries(Object.entries((JSON.parse(readFileSync(resolve(DIR, `${lng}.json`), "utf8")) as { accountTools: Record<string, string> }).accountTools).filter(([k]) => k.startsWith("neg")));
 const placeholders = (s: string) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
 
 describe("Know your number's strings", () => {
@@ -403,7 +403,7 @@ describe("Know your number's strings", () => {
     const keys = [...new Set([...codeOf(readFileSync(resolve(root, FILE), "utf8")).matchAll(/\bt\(\s*["']([A-Za-z0-9_.-]+)["']/g)].map((m) => m[1]))];
     expect(keys.length).toBeGreaterThan(60);
     const en = neg("en");
-    for (const k of keys) expect(typeof en[k.replace(/^accountView\./, "")], k).toBe("string");
+    for (const k of keys) expect(typeof en[k.replace(/^accountTools\./, "")], k).toBe("string");
     for (const l of LNGS) expect(Object.keys(neg(l)).sort(), l).toEqual(Object.keys(en).sort());
   });
 

@@ -18,7 +18,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 
 import { resumeRoleTerms, resumeYears } from "../../supabase/functions/_shared/fit-score";
-import { placeSearch, readResumePlace } from "../../supabase/functions/_shared/resume-place";
+import { placeSearch, readResumePlace } from "../../supabase/functions/job-fit/resume-place";
 
 const FX = path.resolve(__dirname, "fixtures/account-tools-usefulness-2026-12-19");
 const responses: Record<string, { status: number; data: unknown }> = fs.existsSync(path.join(FX, "responses.json"))

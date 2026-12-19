@@ -1,5 +1,5 @@
 {
-  "accountView": {
+  "accountTools": {
     "mktTitle": "Jouw markt",
     "mktSubNear": "Vacatures voor {{role}} bij {{place}}",
     "mktSubRemote": "Remote vacatures voor {{role}} in {{place}}",
