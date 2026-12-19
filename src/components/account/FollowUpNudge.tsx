@@ -24,16 +24,25 @@ export function FollowUpNudge({ app, onMarked, now }: { app: NudgeRow; onMarked:
   const [open, setOpen] = useState(false);
   if (!needsFollowUp(app, now)) return null;
   const n = daysQuiet(app, now);
-  const basis = app.status_changed_at ?? app.applied_at ?? null;
+  // "I applied … on <date>" is the application's own date (applied_at, the day
+  // it left Saved). status_changed_at is the last stage change, which for a
+  // row moved back to Applied is not the day the person applied.
+  const basis = app.applied_at ?? app.status_changed_at ?? null;
   const when = basis ? fmtDate(basis, { lng: i18n.language }) : "";
   const draft = t("accountView.followUpDraft",
     "Subject: Following up on my {{role}} application\n\nHi {{company}} team,\n\nI applied for the {{role}} role{{when}} and remain very interested. I'd welcome any update on where the process stands — and I'm happy to provide anything further that would be useful.\n\nThank you for your time.",
     { role: app.role ?? "", company: app.company ?? "", when: when ? t("accountView.followUpWhen", " on {{date}}", { date: when }) : "" });
+  // No clipboard (an older browser, a page not served over https) throws
+  // before any promise exists: it is the same "copy it by hand" answer.
   const copy = () => {
-    void navigator.clipboard.writeText(draft).then(
-      () => toast.success(t("accountView.followUpCopied", "Follow-up draft copied — paste it into your email.")),
-      () => toast.error(t("accountView.followUpCopyFailed", "Couldn't copy — select and copy manually.")),
-    );
+    const failed = () => toast.error(t("accountView.followUpCopyFailed", "Couldn't copy — select and copy manually."));
+    try {
+      if (!navigator.clipboard?.writeText) { failed(); return; }
+      void navigator.clipboard.writeText(draft).then(
+        () => toast.success(t("accountView.followUpCopied", "Follow-up draft copied — paste it into your email.")),
+        failed,
+      );
+    } catch { failed(); }
   };
   return (
     <div className="mt-1" data-testid="follow-up-nudge">

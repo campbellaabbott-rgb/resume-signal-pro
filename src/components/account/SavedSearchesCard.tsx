@@ -3,7 +3,7 @@
 // cheap SQL count per search, no AI. Opening a search advances the
 // watermark and lands on /jobs with the filters applied.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { BellRing, ExternalLink, Search, Trash2 } from "lucide-react";
@@ -13,6 +13,17 @@ import { writeWithDigestLocale } from "@/lib/saved-search-locale";
 import { invokeJobBoard } from "@/lib/invoke-job-board";
 import { searchToQuery, searchToBoardBody, type JobSearchParams } from "@/lib/job-search-params";
 import { count as fmtCount } from "@/lib/format";
+import { SEARCHES_CHANGED_EVENT } from "@/lib/account-job-actions";
+
+/**
+ * EVERY SAVED SEARCH IS LISTED (debug 2026-12-19). The read stopped at 20 while
+ * an account may hold 100 (owner_row_cap), so the 21st search on mailed with
+ * no bell on this page to turn it off, and the header said "20 saved". The
+ * list reads up to the cap; the "new since" badges, one board count each,
+ * stay on the newest BADGE_COUNTS.
+ */
+export const SAVED_SEARCH_CAP = 100;
+export const BADGE_COUNTS = 20;
 
 interface SavedSearch {
   id: string;
@@ -56,15 +67,19 @@ export function SavedSearchesCard() {
   const [newCounts, setNewCounts] = useState<Record<string, { n: number; capped: boolean }>>({});
   const [loaded, setLoaded] = useState(false);
 
+  // A later read wins; an earlier one still in flight lands nowhere.
+  const readSeq = useRef(0);
   useEffect(() => {
-    (async () => {
-      const { data } = await table().select("id,name,params,last_seen_at,digest_opt_in,fit_threshold,digest_cadence").order("created_at", { ascending: false }).limit(20);
-      const rows: SavedSearch[] = data ?? [];
+    const load = async () => {
+      const seq = ++readSeq.current;
+      const { data } = await table().select("id,name,params,last_seen_at,digest_opt_in,fit_threshold,digest_cadence").order("created_at", { ascending: false }).limit(SAVED_SEARCH_CAP);
+      if (seq !== readSeq.current) return;
+      const rows: SavedSearch[] = Array.isArray(data) ? data : [];
       setSearches(rows);
       setLoaded(true);
       // New-since counts, best effort, in parallel.
       const counts = await Promise.all(
-        rows.map(async (row) => {
+        rows.slice(0, BADGE_COUNTS).map(async (row) => {
           // The badge counts the board the search's link opens (S13-118).
           const s = { ...row, params: openedParams(row.params as JobSearchParams) };
           try {
@@ -89,8 +104,16 @@ export function SavedSearchesCard() {
           }
         }),
       );
+      if (seq !== readSeq.current) return;
       setNewCounts(Object.fromEntries(counts));
-    })();
+    };
+    void load();
+    // A search saved elsewhere on this page (Jobs for you's "Email me") is
+    // listed at once: its toast sends the person here to change it, and for a
+    // first search this card was not on the page at all.
+    const reload = () => { void load(); };
+    window.addEventListener(SEARCHES_CHANGED_EVENT, reload);
+    return () => { readSeq.current++; window.removeEventListener(SEARCHES_CHANGED_EVENT, reload); };
   }, []);
 
   const open = async (s: SavedSearch) => {
@@ -98,9 +121,20 @@ export function SavedSearchesCard() {
     navigate(searchToQuery(openedParams(s.params)));
   };
 
+  // A refused delete puts the row back where it was: a search that is still
+  // saved, and may still mail, is never shown as gone.
   const remove = async (id: string) => {
+    const at = searches.findIndex((s) => s.id === id);
+    const was = searches[at];
     setSearches((prev) => prev.filter((s) => s.id !== id));
-    await table().delete().eq("id", id);
+    const putBack = () => {
+      if (!was) return;
+      setSearches((prev) => (prev.some((s) => s.id === id) ? prev : [...prev.slice(0, at), was, ...prev.slice(at)]));
+    };
+    try {
+      const r = await table().delete().eq("id", id);
+      if ((r as { error?: unknown } | null)?.error) putBack();
+    } catch { putBack(); }
   };
 
   // A REFUSED WRITE IS SAID, AND THE CONTROL GOES BACK (S10-160). The write

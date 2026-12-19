@@ -35,7 +35,10 @@ export function fileKind(file: { name: string; type: string }): Kind {
  * The upload button and the confirm panel as two pieces, so the page can put
  * the button beside "Paste a résumé" and the panel under the card's header.
  */
-export function useResumeFileImport({ onUse }: { onUse: (text: string) => void | Promise<void> }): { button: ReactElement; panel: ReactElement | null } {
+/** `onUse` answers false when the save was refused: the text stays on screen to try again. */
+type OnUse = (text: string) => void | boolean | Promise<void | boolean>;
+
+export function useResumeFileImport({ onUse }: { onUse: OnUse }): { button: ReactElement; panel: ReactElement | null } {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -96,7 +99,8 @@ export function useResumeFileImport({ onUse }: { onUse: (text: string) => void |
     if (!draft) return;
     const text = draft.text.trim();
     if (text.length < MIN_CHARS) { toast.error(t("accountPage.matchingTooShort", "That's too short to match against. Paste the full résumé.")); return; }
-    await onUse(text);
+    // A refused save keeps the text the person may have corrected by hand.
+    if ((await onUse(text)) === false) return;
     setDraft(null);
     if (input.current) input.current.value = "";
   };
@@ -148,7 +152,7 @@ export function useResumeFileImport({ onUse }: { onUse: (text: string) => void |
   return { button, panel: panel || null };
 }
 
-export function ResumeFileImport({ onUse }: { onUse: (text: string) => void | Promise<void> }) {
+export function ResumeFileImport({ onUse }: { onUse: OnUse }) {
   const { button, panel } = useResumeFileImport({ onUse });
   return <>{button}{panel}</>;
 }
