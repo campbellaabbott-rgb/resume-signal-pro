@@ -347,7 +347,7 @@ describe("Interview prep", () => {
 
   it("speaks German once German is loaded", async () => {
     await act(async () => { await i18n.changeLanguage("de"); });
-    await waitFor(() => expect(i18n.getResource("de", "translation", "accountTools.mktTitle")).toBe("Dein Markt"));
+    await waitFor(() => expect(i18n.getResource("de", "translation", "accountTools.mktTitle")).toBe("Ihr Markt"));
     mountPrep();
     expect(screen.getByText("Auf dieses Vorstellungsgespräch vorbereiten")).toBeTruthy();
     await act(async () => { await i18n.changeLanguage("en"); });
