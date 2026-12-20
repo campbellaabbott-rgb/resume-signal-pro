@@ -39,7 +39,8 @@ import { simulateAtsParse } from "./ats-parse-simulator.ts";
 // takes the next sequence (DEPLOY-LEDGER §3).
 // 2026-11-12.1 (bug round of 2026-11-08, part A, past-buyers lane, RC-S12-007, RC-S12-031): the recovery form's copy is kept, recorded and mailed once, with its saved parse checks.
 // 2026-11-21.1 (bug reconcile of 2026-11-19, lane scan-report, SCAN-03 and SCAN-06): the bundled parse simulator reads section headings in the report's languages and the scanners' phone rule, so a saved report no longer fails a good German, Spanish or French CV for its headings or a UK, Indian or Australian number for its phone.
-const FN_BUILD = "generate-ats-defense.2026-11-21.1";
+// 2026-12-19.1: re-stamp only, so a deploy of what changed in ats-parse-simulator.ts since 2026-11-21.1 can be told from the live build.
+const FN_BUILD = "generate-ats-defense.2026-12-19.1";
 /** Reports one purchase may generate in a day (regenerations included). */
 const ATS_DEFENSE_PER_PURCHASE_DAY = 10;
 
