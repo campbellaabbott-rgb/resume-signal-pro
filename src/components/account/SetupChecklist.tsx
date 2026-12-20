@@ -7,7 +7,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ListChecks } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { supabase } from "@/integrations/supabase/client";
+import { readSavedSearches } from "@/lib/saved-searches-read";
+// The page's saved-search change event (the same name NotificationsPanel says).
+import { SEARCHES_CHANGED_EVENT as SAVED_SEARCHES_CHANGED } from "@/lib/account-job-actions";
 
 export function SetupChecklist({ hasScan, hasApplication }: { hasScan: boolean; hasApplication: boolean }) {
   const { t } = useTranslation();
@@ -16,18 +18,23 @@ export function SetupChecklist({ hasScan, hasApplication }: { hasScan: boolean; 
   });
   const [searches, setSearches] = useState<{ n: number; digestOn: boolean } | null>(null);
 
+  // The page's one read of the saved searches (lib/saved-searches-read), and
+  // again when a card changes one: a search saved or its email switched on
+  // from Jobs for you ticks its step at once (debug2).
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    const load = async () => {
       try {
-        const { data } = await (supabase as unknown as { from: (t: string) => any })
-          .from("user_job_searches").select("id,digest_opt_in").limit(20);
+        const { data } = await readSavedSearches();
         if (!cancelled && Array.isArray(data)) {
           setSearches({ n: data.length, digestOn: data.some((r: { digest_opt_in?: boolean }) => r.digest_opt_in) });
         }
-      } catch { if (!cancelled) setSearches({ n: 0, digestOn: false }); }
-    })();
-    return () => { cancelled = true; };
+      } catch { if (!cancelled) setSearches((s) => s ?? { n: 0, digestOn: false }); }
+    };
+    void load();
+    const again = () => { void load(); };
+    window.addEventListener(SAVED_SEARCHES_CHANGED, again);
+    return () => { cancelled = true; window.removeEventListener(SAVED_SEARCHES_CHANGED, again); };
   }, []);
 
   if (dismissed || !hasScan || searches === null) return null;

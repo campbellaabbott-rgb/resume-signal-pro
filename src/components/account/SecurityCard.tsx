@@ -29,7 +29,7 @@
  *     unproven address is said to be unproven.
  * Every string goes through t(key, English default).
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { LogOut, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,6 +39,9 @@ import { setPendingSignIn } from "@/lib/auth-fragment";
 import { useAuthStrings } from "@/i18n/auth/load";
 import { confirmRedirect, mailLanguageParam } from "@/i18n/auth/mail-language";
 import { SignOutChoice } from "@/components/auth/SignOutChoice";
+import { explainAuthError } from "@/components/auth/shared";
+import { CardBoundary } from "@/components/account-settings/CardBoundary";
+import { failureOf, failureText, withTimeout } from "@/lib/settings-call";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -53,7 +56,7 @@ export function useAddressChangeConfirmed(): boolean | null {
     const base = String(import.meta.env.VITE_SUPABASE_URL ?? "").replace(/\/+$/, "");
     const key = String(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "");
     if (!base) { setOn(false); return; }
-    fetch(`${base}/auth/v1/settings`, { headers: key ? { apikey: key } : {} })
+    withTimeout(fetch(`${base}/auth/v1/settings`, { headers: key ? { apikey: key } : {} }))
       .then((r) => (r.ok ? r.json() : null))
       .then((s: { mailer_autoconfirm?: unknown } | null) => { if (live) setOn(s?.mailer_autoconfirm === false); })
       .catch(() => { if (live) setOn(false); });
@@ -96,8 +99,34 @@ export function proofLine(
     : t("accountSettings.proven", "Your address was proven {{how}}.", { how });
 }
 
-export function SecurityCard({ proven, proof }: SecurityCardProps = {}) {
+/** The card in its own error boundary: a throw shows this card's Try again, never a blank page. */
+export function SecurityCard(props: SecurityCardProps = {}) {
+  return <CardBoundary name="security"><SecurityCardBody {...props} /></CardBoundary>;
+}
+
+/**
+ * THE AUTH SERVER'S OWN WORDS ARE NEVER SHOWN (2026-12-19). A refused change
+ * printed error.message, English in every language ("New password should be
+ * different from the old password."). It now says the sentence the sign-in
+ * page says for the same refusal, a timeout or a rate limit as itself.
+ */
+export function securityErrorText(t: (k: string, d: string, v?: Record<string, unknown>) => string, e: unknown, kind: "password" | "email"): string {
+  const f = failureOf(e);
+  if (f !== "refused") return failureText(t, f, "");
+  const m = String((e as { message?: unknown } | null)?.message ?? "");
+  if (kind === "email" && /already|registered|exists/i.test(m)) {
+    return t("settingsCards.security.emailTaken", "We couldn't change to that address. If it already has an account here, sign in to that account instead.");
+  }
+  if (kind === "email") return t("settingsCards.security.emailFailed", "Your address was not changed. Try again in a minute.");
+  return explainAuthError((k, d, v) => t(k, d, v), m);
+}
+
+function SecurityCardBody({ proven, proof }: SecurityCardProps) {
   const { t, i18n } = useTranslation();
+  // One change at a time, even between a press and the re-render that disables the button.
+  const inFlight = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useAuthStrings();
   const { user, session, ensureGuard } = useAuth();
   const addressChangeOn = useAddressChangeConfirmed();
@@ -118,12 +147,24 @@ export function SecurityCard({ proven, proof }: SecurityCardProps = {}) {
   const passwordIsRight = async (password: string): Promise<boolean> => {
     const email = user?.email ?? "";
     if (!email || !password) return false;
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await withTimeout(supabase.auth.signInWithPassword({ email, password }));
+    if (error && failureOf(error) !== "refused") throw error;
     return !error;
   };
 
   /** The code comes in a password-reset email, written in the reader's language; its link also works, on the sign-in page. */
+  // One ask at a time (debug2): a double tap sent two reset emails, and the
+  // second's rate limit replaced "a code is on its way" for a mail that went.
+  const asking = useRef(false);
+  const [askBusy, setAskBusy] = useState(false);
   const askForCode = async () => {
+    if (asking.current) return;
+    asking.current = true;
+    setAskBusy(true);
+    try { await askForCodeOnce(); } finally { asking.current = false; if (mounted.current) setAskBusy(false); }
+  };
+  const askForCodeOnce = async () => {
+    const say = (m: { ok: boolean; text: string } | null) => { if (mounted.current) setPwMsg(m); };
     setPwMsg(null);
     const email = user?.email ?? "";
     let failed = !email;
@@ -131,13 +172,18 @@ export function SecurityCard({ proven, proof }: SecurityCardProps = {}) {
       // This browser asked: the email's link, if pressed instead, is adopted without a question.
       setPendingSignIn("/account", undefined, email);
       try {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth?mode=reset${mailLanguageParam()}` });
+        const { error } = await withTimeout(supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth?mode=reset${mailLanguageParam()}` }));
+        if (error && failureOf(error) === "rateLimited") { say({ ok: false, text: failureText(t, "rateLimited", "") }); return; }
         failed = !!error;
-      } catch { failed = true; }
+      } catch (e) {
+        if (failureOf(e) === "timeout") { say({ ok: false, text: failureText(t, "timeout", "") }); return; }
+        failed = true;
+      }
     }
-    if (failed) { setPwMsg({ ok: false, text: t("auth.security.codeFailed", "We couldn't ask for a code right now. Try again in a minute.") }); return; }
+    if (failed) { say({ ok: false, text: t("auth.security.codeFailed", "We couldn't ask for a code right now. Try again in a minute.") }); return; }
+    if (!mounted.current) return;
     setCodeAsked(true);
-    setPwMsg({ ok: true, text: t("auth.security.codeOnItsWay", "If your address can receive mail, a password-reset email with a 6-digit code is on its way to {{email}}. Enter the code here.", { email }) });
+    say({ ok: true, text: t("auth.security.codeOnItsWay", "If your address can receive mail, a password-reset email with a 6-digit code is on its way to {{email}}. Enter the code here.", { email }) });
   };
 
   /**
@@ -150,7 +196,8 @@ export function SecurityCard({ proven, proof }: SecurityCardProps = {}) {
   const proveByCode = async (email: string): Promise<Msg> => {
     let fresh: Parameters<typeof ensureGuard>[0] = null;
     try {
-      const { data, error } = await supabase.auth.verifyOtp({ email, token: code.trim(), type: "recovery" });
+      const { data, error } = await withTimeout(supabase.auth.verifyOtp({ email, token: code.trim(), type: "recovery" }));
+      if (error && failureOf(error) !== "refused") return { ok: false, text: failureText(t, failureOf(error), "") };
       if (!error) fresh = data?.session ?? null;
     } catch { /* read as a refusal */ }
     if (!fresh) return { ok: false, text: t("auth.security.codeRefused", "That code didn't work, so your password was not changed. Check it, or ask for a new one.") };
@@ -162,10 +209,13 @@ export function SecurityCard({ proven, proof }: SecurityCardProps = {}) {
     return { ok: false, text: t("auth.security.guardRefused", "We couldn't confirm your address with that code, so your password was not changed. Ask for a new code.") };
   };
 
-  const changePassword = async () => {
+  const changePassword = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (inFlight.current) return;
     setPwMsg(null);
     if (next.length < MIN_PASSWORD_LENGTH) { setPwMsg({ ok: false, text: t("accountSettings.pwTooShort", "A new password needs at least {{n}} characters.", { n: MIN_PASSWORD_LENGTH }) }); return; }
     if (!current && !code.trim()) { setPwMsg({ ok: false, text: t("accountSettings.pwNeedsProof", "Enter your current password, or ask for a confirmation code.") }); return; }
+    inFlight.current = true;
     setBusy(true);
     try {
       if (current) {
@@ -180,30 +230,41 @@ export function SecurityCard({ proven, proof }: SecurityCardProps = {}) {
         const refused = await proveByCode(user?.email ?? "");
         if (refused) { setPwMsg(refused); return; }
       }
-      const { error } = await supabase.auth.updateUser({ password: next });
-      if (error) { setPwMsg({ ok: false, text: error.message }); return; }
+      const { error } = await withTimeout(supabase.auth.updateUser({ password: next }));
+      if (!mounted.current) return;
+      if (error) { setPwMsg({ ok: false, text: securityErrorText(t, error, "password") }); return; }
       setCurrent(""); setNext(""); setCode(""); setCodeAsked(false);
-      setPwMsg({ ok: true, text: t("accountSettings.pwChanged", "Password changed.") });
+      setPwMsg({ ok: true, text: `${t("accountSettings.pwChanged", "Password changed.")} ${t("settingsCards.security.pwChangedElsewhere", "Signed in somewhere you don't recognize? Use Sign out everywhere below.")}` });
+    } catch (err) {
+      if (mounted.current) setPwMsg({ ok: false, text: securityErrorText(t, err, "password") });
     } finally {
-      setBusy(false);
+      inFlight.current = false;
+      if (mounted.current) setBusy(false);
     }
   };
 
-  const changeEmail = async () => {
+  const changeEmail = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (inFlight.current) return;
     setEmailMsg(null);
     const a = newEmail.trim().toLowerCase();
     if (!EMAIL_RE.test(a)) { setEmailMsg({ ok: false, text: t("accountSettings.emailInvalid", "Enter a valid new address.") }); return; }
     if (a !== newEmail2.trim().toLowerCase()) { setEmailMsg({ ok: false, text: t("accountSettings.emailMismatch", "The two addresses don't match.") }); return; }
+    inFlight.current = true;
     setBusy(true);
     try {
       if (!(await passwordIsRight(emailCurrent))) { setEmailMsg({ ok: false, text: t("accountSettings.pwWrong", "That isn't your current password.") }); return; }
       // The confirmation emails name the reader's language (S14X-236).
-      const { error } = await supabase.auth.updateUser({ email: a }, { emailRedirectTo: confirmRedirect("/account") });
-      if (error) { setEmailMsg({ ok: false, text: error.message }); return; }
+      const { error } = await withTimeout(supabase.auth.updateUser({ email: a }, { emailRedirectTo: confirmRedirect("/account") }));
+      if (!mounted.current) return;
+      if (error) { setEmailMsg({ ok: false, text: securityErrorText(t, error, "email") }); return; }
       setEmailCurrent(""); setNewEmail(""); setNewEmail2("");
       setEmailMsg({ ok: true, text: t("accountSettings.emailConfirmBoth", "Nothing has changed yet: we've asked both your current and your new address to confirm. Your address changes once both are confirmed.") });
+    } catch (err) {
+      if (mounted.current) setEmailMsg({ ok: false, text: securityErrorText(t, err, "email") });
     } finally {
-      setBusy(false);
+      inFlight.current = false;
+      if (mounted.current) setBusy(false);
     }
   };
 
@@ -224,7 +285,7 @@ export function SecurityCard({ proven, proof }: SecurityCardProps = {}) {
       <div className="grid sm:grid-cols-2 gap-5 mb-4">
         <div>
           <p className="text-xs font-medium text-foreground mb-1">{t("accountSettings.pwTitle", "Change password")}</p>
-          <div className="space-y-2">
+          <form className="space-y-2" onSubmit={(e) => void changePassword(e)} noValidate data-password-form>
             <input type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)}
               placeholder={t("accountSettings.pwCurrent", "Current password")} aria-label={t("accountSettings.pwCurrent", "Current password")} className={`${input} w-full`} />
             {!current && (
@@ -232,7 +293,7 @@ export function SecurityCard({ proven, proof }: SecurityCardProps = {}) {
                 <input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)}
                   placeholder={t("auth.security.codeField", "Code from the password-reset email")} aria-label={t("auth.security.codeField", "Code from the password-reset email")} className={`${input} w-full`} />
               ) : (
-                <button type="button" onClick={() => void askForCode()} className="text-[11px] text-primary hover:underline">
+                <button type="button" onClick={() => void askForCode()} disabled={askBusy} aria-busy={askBusy || undefined} className="text-xs text-primary hover:underline disabled:opacity-60">
                   {t("auth.security.askCode", "No password yet, or forgotten it? Email me a code instead")}
                 </button>
               )
@@ -240,25 +301,25 @@ export function SecurityCard({ proven, proof }: SecurityCardProps = {}) {
             <div className="flex gap-2">
               <input type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)}
                 placeholder={t("accountSettings.pwNew", "New password ({{n}}+ characters)", { n: MIN_PASSWORD_LENGTH })} aria-label={t("accountSettings.pwNewLabel", "New password")} className={input} />
-              <button type="button" onClick={() => void changePassword()} disabled={busy || !next} className={button}>{t("accountSettings.update", "Update")}</button>
+              <button type="submit" disabled={busy || !next} className={button}>{t("accountSettings.update", "Update")}</button>
             </div>
-          </div>
-          {pwMsg && <p className={`text-xs mt-2 ${pwMsg.ok ? "text-success" : "text-destructive"}`} role="status">{pwMsg.text}</p>}
+          </form>
+          {pwMsg && <p className={`text-xs mt-2 ${pwMsg.ok ? "text-success" : "text-destructive"}`} role="status" data-pw-msg={pwMsg.ok ? "ok" : "failed"}>{pwMsg.text}</p>}
         </div>
 
         <div>
           <p className="text-xs font-medium text-foreground mb-1">{t("accountSettings.emailTitle", "Change sign-in address")}</p>
           {addressChangeOn ? (
-            <div className="space-y-2" data-email-change>
+            <form className="space-y-2" data-email-change onSubmit={(e) => void changeEmail(e)} noValidate>
               <input type="password" autoComplete="current-password" value={emailCurrent} onChange={(e) => setEmailCurrent(e.target.value)}
                 placeholder={t("accountSettings.pwCurrent", "Current password")} aria-label={t("accountSettings.emailPwLabel", "Current password, to change your address")} className={`${input} w-full`} />
               <input type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder={t("accountSettings.emailNew", "New address")} aria-label={t("accountSettings.emailNew", "New address")} className={`${input} w-full`} />
               <div className="flex gap-2">
                 <input type="email" value={newEmail2} onChange={(e) => setNewEmail2(e.target.value)} placeholder={t("accountSettings.emailNewAgain", "New address again")} aria-label={t("accountSettings.emailNewAgain", "New address again")} className={input} />
-                <button type="button" onClick={() => void changeEmail()} disabled={busy || !newEmail || !emailCurrent} className={button}>{t("accountSettings.update", "Update")}</button>
+                <button type="submit" disabled={busy || !newEmail || !emailCurrent} className={button}>{t("accountSettings.update", "Update")}</button>
               </div>
-              <p className="text-[11px] text-muted-foreground">{t("accountSettings.emailNote", "Purchases made under your current address stay with that address until the new one is confirmed and proven.")}</p>
-            </div>
+              <p className="text-xs text-muted-foreground">{t("accountSettings.emailNote", "Purchases made under your current address stay with that address until the new one is confirmed and proven.")}</p>
+            </form>
           ) : (
             <p className="text-xs text-muted-foreground" data-email-change-hidden>
               {addressChangeOn === null

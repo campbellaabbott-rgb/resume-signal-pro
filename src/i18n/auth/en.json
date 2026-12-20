@@ -35,7 +35,10 @@
       "retry": "Try again",
       "title": "Finish signing in",
       "unreachable": "We couldn't reach the sign-in server. Check your connection and try again; the link is still valid.",
-      "working": "Signing you in…"
+      "working": "Signing you in…",
+      "signupBody": "Press Continue to confirm your address and open your account. The link works once.",
+      "signupExpired": "This confirmation link has expired or was already used. If you already confirmed your address, just sign in. If not, sign in with your email and password and we'll offer to send a new link.",
+      "signupTitle": "Confirm your email"
     },
     "confirmationOnItsWay": "If this address can sign in, a confirmation email is on its way. It usually arrives within a minute.",
     "continue": "Continue",
@@ -153,6 +156,9 @@
     "title": "Sign in or create your free account",
     "usePassword": "Use a password instead",
     "weakPassword": "That password is too weak or too common. Use at least 8 characters that are hard to guess.",
-    "whatWeKeep": "What we keep"
+    "whatWeKeep": "What we keep",
+    "confirmAnyDevice": "Its link works on any device and opens your account, where your first step is adding your resume.",
+    "network": "We couldn't reach the sign-in server. Check your connection and try again.",
+    "timeout": "The sign-in server took too long to answer. Check your connection and try again."
   }
 }

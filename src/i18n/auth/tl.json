@@ -35,7 +35,10 @@
       "retry": "Subukan muli",
       "title": "Tapusin ang pag-sign in",
       "unreachable": "Hindi namin maabot ang sign-in server. Suriin ang iyong koneksyon at subukan muli; valid pa rin ang link.",
-      "working": "Sina-sign in ka…"
+      "working": "Sina-sign in ka…",
+      "signupBody": "Pindutin ang Magpatuloy para kumpirmahin ang iyong address at buksan ang iyong account. Isang beses lang gumagana ang link.",
+      "signupExpired": "Nag-expire na o nagamit na ang link na ito para sa kumpirmasyon. Kung nakumpirma mo na ang iyong address, mag-sign in ka na lang. Kung hindi pa, mag-sign in gamit ang iyong email at password at mag-aalok kami na magpadala ng bagong link.",
+      "signupTitle": "Kumpirmahin ang iyong email"
     },
     "confirmationOnItsWay": "Kung makakapag-sign in ang address na ito, may email ng kumpirmasyon na papunta na. Karaniwan itong dumarating sa loob ng isang minuto.",
     "continue": "Magpatuloy",
@@ -153,6 +156,9 @@
     "title": "Mag-sign in o gumawa ng libreng account",
     "usePassword": "Gumamit na lang ng password",
     "weakPassword": "Masyadong mahina o karaniwan ang password na iyan. Gumamit ng hindi bababa sa 8 character na mahirap hulaan.",
-    "whatWeKeep": "Ano ang itinatago namin"
+    "whatWeKeep": "Ano ang itinatago namin",
+    "confirmAnyDevice": "Gumagana ang link nito sa kahit anong device at binubuksan ang iyong account, kung saan ang una mong hakbang ay idagdag ang iyong resume.",
+    "network": "Hindi namin maabot ang sign-in server. Suriin ang iyong koneksyon at subukan ulit.",
+    "timeout": "Masyadong natagalan ang sign-in server bago sumagot. Suriin ang iyong koneksyon at subukan ulit."
   }
 }

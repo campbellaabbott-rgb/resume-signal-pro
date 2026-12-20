@@ -1,7 +1,8 @@
 // Sticky section navigation for the account HQ — the page grew into a deep
 // stack of tools, and findability is the upgrade: stable jump points, always
 // visible, matching the section ids in Account.tsx (the account home's own
-// sections, plan CP-H: orders, plan, security, connected AIs, your data).
+// sections, plan CP-H: orders, plan, security, connected AIs, your data), in
+// the page's order (the 2026-12-19 audit: jobs first, billing and data last).
 
 import { useTranslation } from "react-i18next";
 
@@ -9,11 +10,13 @@ export function AccountNav() {
   const { t } = useTranslation();
   const items: Array<[string, string]> = [
     ["#hq", t("accountPage.navOverview", "Overview")],
+    ["#jobs-for-you", t("accountView.navJobs", "Jobs for you")],
     ["#pipeline", t("accountPage.navPipeline", "Pipeline")],
+    ["#companies", t("accountView.navCompanies", "Companies")],
     ["#searches", t("accountPage.navSearches", "Searches")],
     ["#resume-tools", t("accountPage.navResume", "Résumé")],
-    ["#orders", t("accountPage.navOrders", "Orders")],
     ["#plan", t("accountPage.navPlan", "Plan")],
+    ["#orders", t("accountPage.navOrders", "Orders")],
     ["#security", t("accountPage.navSecurity", "Security")],
     ["#connected", t("accountPage.navConnected", "Connected AIs")],
     ["#privacy", t("accountPage.navPrivacy", "Your data")],

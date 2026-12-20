@@ -19,9 +19,12 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { invokeJobBoard } from "@/lib/invoke-job-board";
+import { withTimeout } from "@/lib/account-reads";
 import { rolesForIndustry } from "@/data/roles";
 import { SCAN_INDUSTRY_TO_CATEGORY } from "@/lib/job-board-categories";
 import { cardPlaceFrom, seniorityOff, SENIORITY_DEMOTION, type CardPlace, type PlaceFilter } from "@/components/LiveMatches";
+import { titleLevel } from "@/lib/title-level";
+import { METRO_STATE } from "../../supabase/functions/_shared/location-terms";
 import type { JobSearchParams } from "@/lib/job-search-params";
 
 /** job-fit's FIT_BATCH_MAX: it scores nothing past twenty ids a call. */
@@ -45,7 +48,8 @@ export interface ResumeMatch {
 }
 
 export type MatchRetrieval =
-  | { by: "resume"; role: string; place?: { kind: "near" | "remote"; label: string } }
+  /** `widenedFrom`: the résumé's own city, searched first and too thin, so the rows are from all of `label` (its state). */
+  | { by: "resume"; role: string; place?: { kind: "near" | "remote"; label: string; widenedFrom?: string } }
   | { by: "industry"; readRole?: string };
 
 export interface FitLimit { limit: number | null; window: "1h" | "24h"; message: string | null }
@@ -60,7 +64,45 @@ export interface ResumeMatchResult {
   fitLimit: FitLimit | null;
 }
 
-type RoleRead = { role: string; place: CardPlace | null; years: number | null };
+type RoleRead = { role: string; place: CardPlace | null; years: number | null; metro: Metro | null };
+
+/**
+ * THE RÉSUMÉ'S CITY BEFORE ITS STATE (account round 3, 2026-12-19). fit-terms
+ * answers a US or Canadian city as its whole state (the board's location
+ * filter took one), so a Columbus, OH nurse was shown Dayton and Beachwood
+ * first. The board's list reads "City, ST" as that city in that state
+ * (job-board/query-place.ts placeTerms), and as the whole metro where
+ * location-terms' METRO_STATE names one ("Chicago, IL" is Chicago and its
+ * suburbs). The card searches that first and widens to the state only when
+ * it is thin, and says so.
+ */
+export type Metro = { label: string; filter: PlaceFilter; area: boolean };
+export function metroOf(rawPlace: unknown, place: CardPlace | null): Metro | null {
+  if (!place || place.kind !== "near" || !rawPlace || typeof rawPlace !== "object") return null;
+  const r = rawPlace as Record<string, unknown>;
+  const city = typeof r.city === "string" ? r.city.replace(/\s+/g, " ").trim() : "";
+  const st = typeof r.state === "string" ? r.state.trim().toUpperCase() : "";
+  const cc = typeof r.country === "string" ? r.country : "";
+  if (!city || city.length > 40 || !/^[A-Z]{2}$/.test(st) || (cc !== "US" && cc !== "CA") || place.filter.country !== cc) return null;
+  const label = `${city}, ${st}`;
+  return { label, filter: { location: label, country: cc }, area: METRO_STATE[city.toLowerCase()] === st };
+}
+
+/**
+ * OUT OF REACH FOR THE RÉSUMÉ'S YEARS, as LiveMatches' seniorityOff reads it,
+ * and (account round 3) a title stating an entry or "I"/"II" level for a
+ * résumé with six or more years: "Software Engineer (Early Career)" and
+ * "Software Engineer II" topped a nine-year engineer's list. lib/title-level
+ * reads the level, so "early career", "junior", a trailing "I" and "II" all
+ * count, and a level word inside the role itself ("shift lead") does not.
+ */
+export const SENIOR_YEARS = 6;
+export function outOfReach(title: string, years: number | null | undefined, role = ""): boolean {
+  if (seniorityOff(title, years)) return true;
+  if (typeof years !== "number" || !Number.isFinite(years) || years < SENIOR_YEARS) return false;
+  const level = titleLevel(title, role);
+  return level === "entry" || level === "mid";
+}
 
 async function fitRefusal(error: unknown): Promise<{ status: number | null; body: Record<string, unknown> | null }> {
   const ctx = (error as { context?: unknown } | null)?.context as { status?: unknown; clone?: () => unknown; json?: () => Promise<unknown> } | undefined;
@@ -77,19 +119,21 @@ async function fitRefusal(error: unknown): Promise<{ status: number | null; body
 }
 
 async function readRole(resumeText: string): Promise<RoleRead> {
-  if (resumeText.trim().length < FIT_MIN_CHARS) return { role: "", place: null, years: null };
+  if (resumeText.trim().length < FIT_MIN_CHARS) return { role: "", place: null, years: null, metro: null };
   try {
-    const { data } = await supabase.functions.invoke("job-fit", { body: { action: "fit-terms", resumeText } });
+    const { data } = await withTimeout(supabase.functions.invoke("job-fit", { body: { action: "fit-terms", resumeText } }));
     const terms = ((data as { terms?: unknown[] } | null)?.terms ?? [])
       .filter((x): x is string => typeof x === "string" && x.length > 0);
     const years = (data as { years?: unknown } | null)?.years;
+    const place = cardPlaceFrom((data as { placeSearch?: unknown } | null)?.placeSearch);
     return {
       role: terms[0] ?? "",
-      place: cardPlaceFrom((data as { placeSearch?: unknown } | null)?.placeSearch),
+      place,
       years: typeof years === "number" && Number.isFinite(years) ? years : null,
+      metro: metroOf((data as { place?: unknown } | null)?.place, place),
     };
   } catch {
-    return { role: "", place: null, years: null };
+    return { role: "", place: null, years: null, metro: null };
   }
 }
 
@@ -122,21 +166,43 @@ export async function findResumeMatches(
   if (!q && !category) return empty(null);
 
   const placeOf = (f: PlaceFilter | undefined): PlaceFilter => (f ? { ...f } : {});
+  const countOf = (r: unknown): number => {
+    const n = (r as { total?: number | null } | null)?.total;
+    return typeof n === "number" ? n : rowsOf(r).length;
+  };
+  // The résumé's city first (a title search only): its state answers only when the city is thin.
+  const metro = q && read.metro ? read.metro : null;
+  let widenedFrom: string | undefined;
+  let metroRes: unknown = null;
+  if (metro && place) {
+    const { data: mres, error: mErr } = await withTimeout(invokeJobBoard({ body: { action: "list", q, limit: 30, ...metro.filter } })).catch((e) => ({ data: null, error: e }));
+    if (mres && !mErr && rowsOf(mres).length > 0 && countOf(mres) >= THIN_POOL) {
+      metroRes = mres;
+      place = { kind: "near", label: metro.label, filter: metro.filter, wider: place.wider };
+    } else if (mres && !mErr) {
+      // Answered and thin: the state's rows, and the card says why. A city
+      // search that failed is not "thin", so it says nothing.
+      widenedFrom = metro.label;
+    }
+  }
   let search: JobSearchParams = q ? { q, ...placeOf(place?.filter) } : { category, ...placeOf(place?.filter) };
-  const { data: first, error: firstErr } = await invokeJobBoard({ body: { action: "list", limit: 30, ...search } });
-  if (firstErr && !first) throw firstErr;
-  let res: unknown = first;
-  const titleTotal = (res as { total?: number | null } | null)?.total;
-  const firstCount = typeof titleTotal === "number" ? titleTotal : rowsOf(res).length;
+  let res: unknown = metroRes;
+  if (!res) {
+    const { data: first, error: firstErr } = await withTimeout(invokeJobBoard({ body: { action: "list", limit: 30, ...search } }));
+    if (firstErr && !first) throw firstErr;
+    res = first;
+  }
+  const firstCount = countOf(res);
   if (q && place?.wider && firstCount < THIN_POOL) {
     const wider = place.wider;
-    const { data: wres } = await invokeJobBoard({ body: { action: "list", q, limit: 30, ...wider.filter } });
+    const { data: wres } = await withTimeout(invokeJobBoard({ body: { action: "list", q, limit: 30, ...wider.filter } })).catch(() => ({ data: null }));
     const wTotal = (wres as { total?: number | null } | null)?.total;
     const wRows = rowsOf(wres).length;
     if (wRows > 0 && (typeof wTotal === "number" ? wTotal : wRows) > firstCount) {
       res = wres;
       place = { kind: "remote", label: wider.label, filter: wider.filter, wider: null };
       search = { q, ...placeOf(wider.filter) };
+      widenedFrom = undefined;
     }
   }
   const totalOf = (r: unknown): number | null => {
@@ -152,7 +218,7 @@ export async function findResumeMatches(
     // "See all" became the field's, and a field list that failed or came back
     // empty threw away the few title rows the card already held.
     let cres: unknown = null;
-    try { ({ data: cres } = await invokeJobBoard({ body: { action: "list", category, limit: 30, ...placeOf(place?.filter) } })); } catch { cres = null; }
+    try { ({ data: cres } = await withTimeout(invokeJobBoard({ body: { action: "list", category, limit: 30, ...placeOf(place?.filter) } }))); } catch { cres = null; }
     const cRows = rowsOf(cres);
     if (cRows.length > jobs.length) {
       jobs = cRows;
@@ -162,7 +228,7 @@ export async function findResumeMatches(
     }
   }
   const retrieval: MatchRetrieval = by === "resume" && role
-    ? { by, role, ...(place ? { place: { kind: place.kind, label: place.label } } : {}) }
+    ? { by, role, ...(place ? { place: { kind: place.kind, label: place.label, ...(widenedFrom && place.kind === "near" ? { widenedFrom } : {}) } } : {}) }
     : role ? { by: "industry", readRole: role } : { by: "industry" };
   if (by === "resume") {
     const titled = jobs.filter((j) => j.matchScope !== "description");
@@ -175,7 +241,10 @@ export async function findResumeMatches(
   let fitLimit: FitLimit | null = null;
   for (let i = 0; i < jobs.length; i += FIT_BATCH) {
     const ids = jobs.slice(i, i + FIT_BATCH).map((j) => String(j.id));
-    const { data, error } = await supabase.functions.invoke("job-fit", { body: { action: "fit-batch", resumeText, ids } });
+    // A batch that does not answer in 15 seconds is counted unscored, like a failed one.
+    let data: unknown = null;
+    let error: unknown = null;
+    try { ({ data, error } = await withTimeout(supabase.functions.invoke("job-fit", { body: { action: "fit-batch", resumeText, ids } }))); } catch (e) { error = e; }
     const payload = data as { fits?: Record<string, number | null> } | null;
     if (error || !payload?.fits) {
       const refusal = await fitRefusal(error);
@@ -206,15 +275,19 @@ export async function findResumeMatches(
       applyUrl: String(j.applyUrl ?? ""),
       fit: fits[String(j.id)] ?? null,
     }))
+    // DEMOTED, NOT HIDDEN: a title out of reach for the résumé's years sorts
+    // below every title in reach (and sinks by SENIORITY_DEMOTION among its
+    // own kind), so it reaches the top six only when nothing in reach does.
     .sort((a, b) => {
-      const k = (m: ResumeMatch) => (m.fit === null ? -1 : m.fit * (seniorityOff(m.title, read.years) ? SENIORITY_DEMOTION : 1));
-      return k(b) - k(a);
+      const off = (m: ResumeMatch) => outOfReach(m.title, read.years, role);
+      const k = (m: ResumeMatch) => (m.fit === null ? -1 : m.fit * (off(m) ? SENIORITY_DEMOTION : 1));
+      return Number(off(a)) - Number(off(b)) || k(b) - k(a);
     })
     .slice(0, top);
   let matches = ranked;
   if (ranked.length > 0) {
     try {
-      const { data: vr } = await invokeJobBoard({ body: { action: "verify", ids: ranked.map((r) => r.id) } });
+      const { data: vr } = await withTimeout(invokeJobBoard({ body: { action: "verify", ids: ranked.map((r) => r.id) } }));
       const live = (vr as { live?: Record<string, boolean | null> } | null)?.live;
       if (live) matches = ranked.filter((r) => live[r.id] !== false);
     } catch { /* unverifiable rows are kept: never a false close */ }
