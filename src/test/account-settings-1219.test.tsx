@@ -410,11 +410,12 @@ describe("Sign-in and security", () => {
     const form = document.querySelector("[data-password-form]") as HTMLFormElement;
     fireEvent.submit(form);
     fireEvent.submit(form);
-    await waitFor(() => expect(h.auth.updateUser).toHaveBeenCalledTimes(1));
+    // Two waits of 2 s stay under the 5 s test budget; the 1 s default ran out in the full suite (12-19).
+    await waitFor(() => expect(h.auth.updateUser).toHaveBeenCalledTimes(1), { timeout: 2000 });
     fireEvent.submit(form);
     expect(h.auth.updateUser).toHaveBeenCalledTimes(1);
     await act(async () => { finish({ data: {}, error: null }); });
-    await waitFor(() => expect(document.querySelector('[data-pw-msg="ok"]')).not.toBeNull());
+    await waitFor(() => expect(document.querySelector('[data-pw-msg="ok"]')).not.toBeNull(), { timeout: 2000 });
     expect(document.querySelector('[data-pw-msg="ok"]')!.textContent).toMatch(/Sign out everywhere/);
   });
 
