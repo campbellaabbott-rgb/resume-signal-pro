@@ -1,0 +1,61 @@
+{
+  "settingsCards": {
+    "boundary": {
+      "failed": "Hindi ma-load ang bahaging ito ng iyong account. Walang binago rito.",
+      "retry": "Subukan ulit"
+    },
+    "call": {
+      "network": "Hindi namin maabot ang aming server. Suriin ang iyong koneksyon at subukan ulit.",
+      "rateLimited": "Masyadong maraming subok sa maikling oras. Maghintay ng ilang minuto, saka subukan ulit.",
+      "timeout": "Masyadong natagalan ang sagot, kaya walang ipinapakitang tapos na. Suriin ang iyong koneksyon at subukan ulit."
+    },
+    "connected": {
+      "loading": "Binabasa ang iyong mga konektadong AI at mga setting ng email…",
+      "revokeAsk": "Pigilan ang AI na ito na maabot ang iyong account?",
+      "revokeYes": "Oo, bawiin"
+    },
+    "mail": {
+      "others": "Ang mga email ng naka-save na paghahanap at ang umagang email ng Apply Agent ay binubuksan at isinasara sa card na Mga email at alerto sa itaas, na naglilista ng bawat email na maaari naming ipadala. Bawat ibang email namin ay may sariling link para mag-unsubscribe.",
+      "othersOpen": "Pumunta sa Mga email at alerto"
+    },
+    "notif": {
+      "accountMail": "laging ipinapadala, dahil bawat isa ay tungkol sa iyong account o isang order. Hindi kami nagpapadala ng newsletter.",
+      "accountMailLabel": "Sign-in, mga resibo at ang mga binili mo",
+      "agentSaveFailed": "Hindi na-save ang pagbabagong iyon sa iyong umagang email, kaya ibinalik ito sa dati. Subukan ulit.",
+      "blurbShort": "Bawat email na puwede naming ipadala, at kung saan binubuksan o pinapatay ang bawat isa.",
+      "agentSwitchedOff": "(hindi ipinapadala habang naka-off ang Apply Agent)",
+      "findJobs": "Maghanap ng trabaho",
+      "fitChange": "Palitan ang antas ng tugma sa naka-save na paghahanap sa itaas",
+      "hereTitle": "Binubuksan at isinasara dito",
+      "jobAlerts": "hindi sila nakakabit sa account na ito, kaya hindi sila nakalista rito. Bawat email nila ay may link para mag-unsubscribe sa isang click.",
+      "jobAlertsLabel": "Mga job alert na ginawa gamit lang ang iyong email address",
+      "loading": "Binabasa ang iyong mga switch ng email…",
+      "noSearches": "Wala ka pang naka-save na paghahanap. Mag-save ng paghahanap sa job board at maaaring dumating sa iyo sa email ang mga bagong bakante nito.",
+      "notSaved": "Hindi na-save ang pagbabagong iyon.",
+      "otherTitle": "Bawat ibang email na maaari naming ipadala",
+      "pulse": "ang estado nito at ang Stop button ay nasa card na Mga kagustuhan sa email sa ibaba.",
+      "pulseOpen": "Pumunta sa Mga kagustuhan sa email",
+      "readFailed": "Hindi namin mabasa ang iyong mga switch ng email ngayon, kaya walang ipinapakitang naka-on o naka-off. Walang binago.",
+      "scanReports": "ipinapadala lang kapag humingi ka pagkatapos ng isang scan, na may hanggang isang follow-up; bawat isa ay may link para mag-unsubscribe.",
+      "scanReportsLabel": "Mga ulat ng scan"
+    },
+    "privacy": {
+      "deleteFailed": "Hindi na-delete ang iyong account. Subukan ulit pagkalipas ng isang minuto.",
+      "deleteTimeout": "Hindi sumagot sa oras ang pag-delete, kaya hindi namin masabi kung natapos ito. I-reload ang page na ito: kung naka-sign out ka, na-delete ang account; kung hindi, nandito pa ito at maaari mong subukan ulit.",
+      "exportDone": "Dina-download na ang iyong file: resume-booster-data.json.",
+      "exportFailed": "Hindi namin mabuo ang iyong file ngayon. Walang binago; subukan ulit.",
+      "exporting": "Binubuo ang iyong file…",
+      "keptList": "mga rekord ng bayad (ang Stripe reference, halaga, petsa at ang address sa resibo) hangga't hinihingi ng batas sa buwis. Kapag napatunayan na ang iyong address, isang tala na huwag na itong padalhan ng email, para walang email na nakapila na ang makarating dito. Ang mga scan credit na binili sa iyong address nang walang account ay nananatili sa address na iyon. Ang mga job alert na ginawa gamit lang ang iyong email address ay hindi bahagi ng account at hindi dine-delete dito: bawat email nila ay may sariling link para mag-unsubscribe.",
+      "exportSlow": "Binubuo pa ang file mo. Kusa itong mada-download kapag handa na: huwag isara ang page na ito."
+    },
+    "security": {
+      "emailFailed": "Hindi napalitan ang iyong address. Subukan ulit pagkalipas ng isang minuto.",
+      "emailTaken": "Hindi kami makalipat sa address na iyon. Kung may account na ito rito, mag-sign in na lang sa account na iyon.",
+      "pwChangedElsewhere": "May naka-sign in sa lugar na hindi mo kilala? Gamitin ang Mag-sign out kahit saan sa ibaba."
+    },
+    "withdraw": {
+      "retry": "Subukan ulit ang pag-withdraw",
+      "timeout": "Hindi sumagot sa oras ang pag-withdraw, kaya hindi namin masabi kung natuloy ito. I-reload ang page na ito bago subukan ulit: kung natuloy, hindi na ito iaalok."
+    }
+  }
+}

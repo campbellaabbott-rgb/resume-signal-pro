@@ -22,11 +22,16 @@ import { useTranslation } from "react-i18next";
 import { Bell, BookmarkCheck, BookmarkPlus, ExternalLink, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { findResumeMatches, fitTier, type ResumeMatch, type ResumeMatchResult } from "@/lib/resume-matches";
-import { saveJobToTracker, saveSearchWithAlert, enrichTrackedJob } from "@/lib/account-job-actions";
+import { saveJobToTracker, saveSearchWithAlert, enrichTrackedJob, SAVED_SEARCH_LIMIT } from "@/lib/account-job-actions";
 import { searchToQuery } from "@/lib/job-search-params";
 import { homePostingPath } from "@/lib/home/posting-href";
 import { resumeFingerprint } from "@/lib/gap-report";
-import { count as fmtCount } from "@/lib/format";
+import { count as fmtCount, dateTime as fmtDateTime } from "@/lib/format";
+import { boardBudgetRefusal, markBoardBudgetRefused, readBoardBudgetRefusal, useBoardBudgetRefusal } from "@/lib/board-budget";
+import { withTimeout } from "@/lib/account-reads";
+import { employerToken } from "@/lib/tracker-intel";
+import { CloseWindowLine, CurvesFailedLine, useFillCurves } from "@/components/account/ClosingSoon";
+import { FollowButton } from "@/components/account/CompaniesYouFollow";
 
 const CACHE_MS = 30 * 60 * 1000;
 const cacheKey = (text: string) => `rb:jobs-for-you:${resumeFingerprint(text)}`;
@@ -61,11 +66,13 @@ export interface JobsForYouCardProps {
   industry: string | null;
   /** Board posting ids already in the tracker. */
   trackedJobIds: ReadonlySet<string>;
-  /** A posting just saved to the tracker, with what the save wrote. */
-  onTracked?: (row: Record<string, unknown>) => void;
+  /** A posting just saved to the tracker, with what the save wrote; `update` when it only adds to a row already sent. */
+  onTracked?: (row: Record<string, unknown>, opts?: { update?: boolean }) => void;
+  /** The job title read from the résumé (null when none could be read), for Companies you follow. */
+  onRole?: (role: string | null) => void;
 }
 
-export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, onTracked }: JobsForYouCardProps) {
+export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, onTracked, onRole }: JobsForYouCardProps) {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const text = (resumeText ?? "").trim();
@@ -83,9 +90,16 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
     if (cached) { setResult(cached); setFailed(false); return; }
     setResult(null);
     setFailed(false);
-    findResumeMatches(text, industry, { top: 6 }).then(
+    // A standing board refusal is said, not asked again (never retried on its own).
+    if (boardBudgetRefusal()) { setFailed(true); return; }
+    // Each read inside has its own 15-second clock; this one bounds the whole card.
+    withTimeout(findResumeMatches(text, industry, { top: 6 }), 60_000).then(
       (r) => { if (!cancelled) { setResult(r); writeCache(text, r); } },
-      () => { if (!cancelled) setFailed(true); },
+      async (e) => {
+        const refused = await readBoardBudgetRefusal(e).catch(() => null);
+        if (refused) markBoardBudgetRefused(refused);
+        if (!cancelled) setFailed(true);
+      },
     );
     return () => { cancelled = true; };
   }, [text, industry, attempt]);
@@ -98,12 +112,30 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
   searchKeyRef.current = searchKey;
   useEffect(() => { setAlert("idle"); }, [searchKey]);
 
-  const retry = () => setAttempt((a) => a + 1);
+  const refusal = useBoardBudgetRefusal();
+  const retry = () => { if (!boardBudgetRefusal()) setAttempt((a) => a + 1); };
 
+  // The title the résumé names, as the board search read it.
+  const readRole = result?.retrieval ? (result.retrieval.by === "resume" ? result.retrieval.role : result.retrieval.readRole ?? null) : null;
+  const onRoleRef = useRef(onRole);
+  onRoleRef.current = onRole;
+  useEffect(() => { if (result) onRoleRef.current?.(readRole || null); }, [result, readRole]);
+
+  // APPLY BEFORE IT CLOSES: each employer's usual window, one batched read.
+  const curves = useFillCurves((result?.matches ?? []).map((m) => employerToken(m.id)).filter((x): x is string => !!x));
+  const curveOf = curves.curveOf;
+
+  // NO DOUBLE SUBMIT: a second click before the screen re-renders reads the
+  // ref, not the state the first click has not yet changed.
+  const savingRef = useRef<Set<string>>(new Set());
+  const alertBusy = useRef(false);
   const save = async (m: ResumeMatch) => {
-    if (saving.has(m.id) || saved.has(m.id) || trackedJobIds.has(m.id)) return;
+    if (savingRef.current.has(m.id) || saving.has(m.id) || saved.has(m.id) || trackedJobIds.has(m.id)) return;
+    savingRef.current.add(m.id);
     setSaving((s) => new Set(s).add(m.id));
-    const r = await saveJobToTracker(userId, { id: m.id, company: m.company, title: m.title, applyUrl: m.applyUrl, location: m.location || null });
+    const r = await withTimeout(saveJobToTracker(userId, { id: m.id, company: m.company, title: m.title, applyUrl: m.applyUrl, location: m.location || null }))
+      .catch((): { ok: false } => ({ ok: false }));
+    savingRef.current.delete(m.id);
     setSaving((s) => { const n = new Set(s); n.delete(m.id); return n; });
     if (!r.ok) { toast.error(t("accountView.jfySaveFailed", "Couldn't save that job. Try again.")); return; }
     setSaved((s) => new Set(s).add(m.id));
@@ -113,19 +145,30 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
       onTracked?.(r.row);
       // The board's follow-on: the description onto the row, then its fit.
       void enrichTrackedJob(userId, m.id, text).then((extra) => {
-        if (Object.keys(extra).length > 0) onTracked?.({ ...r.row, ...extra });
+        // An update to a row already shown, never a second add: a row deleted
+        // from the tracker while this ran must not come back (debug2).
+        if (Object.keys(extra).length > 0) onTracked?.({ ...r.row, ...extra }, { update: true });
       });
     }
   };
 
   const emailMe = async () => {
-    if (!result?.search || alert === "busy" || alert === "on") return;
+    if (!result?.search || alertBusy.current || alert === "busy" || alert === "on") return;
+    alertBusy.current = true;
     setAlert("busy");
     const asked = searchKeyRef.current;
     const cat = result.search.category;
-    const out = await saveSearchWithAlert(userId, result.search, lng, cat ? t(`jobsPage.categories.${cat}`, cat) : undefined);
+    const out = await withTimeout(saveSearchWithAlert(userId, result.search, lng, cat ? t(`jobsPage.categories.${cat}`, cat) : undefined))
+      .catch(() => "failed" as const);
+    alertBusy.current = false;
     // Answered for a search no longer on screen: the toast says it, the button does not.
     const stale = searchKeyRef.current !== asked;
+    if (out === "full") {
+      // The cap is not a failure to try again: it says what to do instead.
+      if (!stale) setAlert("idle");
+      toast.error(t("accountView.savedSearchesFull", "You have {{n}} saved searches, the most an account holds, and a followed company is one of them. Delete one under Saved searches, then try again.", { n: fmtCount(SAVED_SEARCH_LIMIT, { lng }) }));
+      return;
+    }
     if (out === "failed") {
       if (!stale) setAlert("failed");
       toast.error(t("accountView.jfyAlertFailed", "Couldn't turn on the email. Try again."));
@@ -172,7 +215,9 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
       ? (retrieval.place
         ? (retrieval.place.kind === "remote"
           ? t("accountView.jfySubRemote", "Remote {{role}} jobs in {{place}}, ranked by how well your résumé fits.", { role: retrieval.role, place: retrieval.place.label })
-          : t("accountView.jfySubNear", "{{role}} jobs near {{place}}, ranked by how well your résumé fits.", { role: retrieval.role, place: retrieval.place.label }))
+          : retrieval.place.widenedFrom
+            ? t("accountView.jfySubWidened", "Few {{role}} jobs in {{city}} right now, so these are from all of {{place}}, ranked by how well your résumé fits.", { role: retrieval.role, city: retrieval.place.widenedFrom, place: retrieval.place.label })
+            : t("accountView.jfySubNear", "{{role}} jobs near {{place}}, ranked by how well your résumé fits.", { role: retrieval.role, place: retrieval.place.label }))
         : t("accountView.jfySub", "{{role}} jobs, ranked by how well your résumé fits.", { role: retrieval.role }))
       : retrieval.readRole
         ? t("accountView.jfySubNoneForRole", "No live {{role}} jobs right now, so these are from your field: scored against your résumé, not found by it.", { role: retrieval.readRole })
@@ -190,7 +235,13 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
       </div>
       {sub && <p className="text-xs text-muted-foreground mb-3">{sub}</p>}
 
-      {failed ? (
+      {failed && refusal ? (
+        <p className="py-2 text-sm text-muted-foreground" role="status" data-board-refused>
+          {refusal.resetAt
+            ? t("accountView.boardRefused", "The job board's allowance for your connection is used up. It resets at {{when}}.", { when: fmtDateTime(refusal.resetAt, { lng }) })
+            : t("accountView.boardRefusedNoTime", "The job board's allowance for your connection is used up for now. Try again later.")}
+        </p>
+      ) : failed ? (
         <div className="py-2" role="status">
           <p className="text-sm text-muted-foreground mb-2">{t("accountView.jfyError", "The job board didn't answer just now.")}</p>
           <button type="button" onClick={retry} className="text-xs font-semibold text-primary hover:underline">{t("accountView.jfyRetry", "Try again")}</button>
@@ -221,7 +272,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                         <p className="text-xs text-muted-foreground">
                           {m.company}
                           {m.location ? ` · ${m.location}` : ""}
-                          {days !== null ? ` · ${days === 0 ? t("accountView.jfyPostedToday", "posted today") : t("accountView.jfyPostedDays", "posted {{n}}d ago", { n: days })}` : ""}
+                          {days !== null ? ` · ${days === 0 ? t("accountView.jfyPostedToday", "posted today") : t("accountView.jfyPostedDays", { count: days, n: fmtCount(days, { lng }), defaultValue: "posted {{n}}d ago" })}` : ""}
                         </p>
                       </div>
                       {tier && (
@@ -234,7 +285,9 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                         </span>
                       )}
                     </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {(() => { const tok = employerToken(m.id); return tok ? <CloseWindowLine company={m.company} age={days} curve={curveOf(tok)} /> : null; })()}
+                    {/* One filled button on the card, "See all on the board"; each row's actions are outlined (ease audit 2026-12-19). */}
+                    <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="jfy-row-actions">
                       <button
                         type="button"
                         onClick={() => void save(m)}
@@ -242,11 +295,12 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                         aria-label={isTracked
                           ? t("accountView.jfyTrackedLabel", "{{title}} is in your tracker", { title: m.title })
                           : t("accountView.jfySaveLabel", "Save {{title}} to your tracker", { title: m.title })}
-                        className={`inline-flex min-h-9 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${isTracked ? "bg-success/10 text-success" : "bg-primary text-primary-foreground hover:bg-primary/90"} disabled:cursor-default`}
+                        className={`inline-flex min-h-9 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${isTracked ? "bg-success/10 text-success" : "border border-primary/40 text-primary hover:bg-primary/10"} disabled:cursor-default`}
                       >
                         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : isTracked ? <BookmarkCheck className="w-3.5 h-3.5" /> : <BookmarkPlus className="w-3.5 h-3.5" />}
                         {isTracked ? t("accountView.jfyTracked", "In tracker") : t("accountView.jfySave", "Save to tracker")}
                       </button>
+                      <FollowButton userId={userId} token={employerToken(m.id)} company={m.company} />
                       {page ? (
                         <Link to={page} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted">
                           {t("accountView.jfyOpen", "Open")}
@@ -262,14 +316,15 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
               })}
             </ul>
           )}
+          {result.matches.length > 0 && curves.failed && <CurvesFailedLine onRetry={curves.retry} />}
           {result.fitFailed > 0 && result.fitLimit && (
             <p className="text-xs text-warning mb-3" data-fit-limited="">
-              {t("accountView.jfyFitLimited", "The fit-scoring allowance is used up for now, so some jobs aren't ranked yet. The board shows them all.")}
+              {t("accountView.jfyFitLimited", "We've ranked as many jobs as we can for now, so some aren't ranked yet. The board shows them all.")}
             </p>
           )}
           {result.fitFailed > 0 && !result.fitLimit && (
             <p className="text-xs text-warning mb-3">
-              {t("accountView.jfyFitFailed", "{{n}} jobs couldn't be scored just now.", { n: result.fitFailed })}{" "}
+              {t("accountView.jfyFitFailed", { count: result.fitFailed, n: fmtCount(result.fitFailed, { lng }), defaultValue: result.fitFailed === 1 ? "{{n}} job couldn't be scored just now." : "{{n}} jobs couldn't be scored just now." })}{" "}
               <button type="button" onClick={retry} className="underline hover:text-foreground">{t("accountView.jfyRetry", "Try again")}</button>
             </p>
           )}

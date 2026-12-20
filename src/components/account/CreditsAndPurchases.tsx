@@ -32,6 +32,7 @@ import { Coins, Loader2, RefreshCw, ShoppingBag } from "lucide-react";
 import { AUTH_SUPPORT_EMAIL, CODE_SIGN_IN_LIVE, GOOGLE_SIGN_IN_LIVE, RECOVERY_LIVE } from "@/config/auth-providers";
 import { OrdersList, type AccountOrder } from "@/components/account/OrdersList";
 import { date as fmtDate } from "@/lib/format";
+import { CardBoundary } from "@/components/account-settings/CardBoundary";
 import { APPLY_AGENT_ON } from "../../../supabase/functions/_shared/apply-agent-switch";
 
 export type AccountPass = { date: string; state: "unactivated" | "live" | "closed" };
@@ -55,7 +56,12 @@ type Props = {
 /** True while some sign-in that proves the mailbox is live on /auth. */
 export const MAILBOX_PROOF_LIVE: boolean = GOOGLE_SIGN_IN_LIVE || CODE_SIGN_IN_LIVE || RECOVERY_LIVE;
 
-export function CreditsAndPurchases({ fetching, account, failed = false, onRetry }: Props) {
+/** The card in its own error boundary: a throw shows this card's Try again, never a blank page. */
+export function CreditsAndPurchases(props: Props) {
+  return <CardBoundary name="credits"><CreditsAndPurchasesBody {...props} /></CardBoundary>;
+}
+
+function CreditsAndPurchasesBody({ fetching, account, failed = false, onRetry }: Props) {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const purchases = account?.purchases ?? [];
@@ -141,7 +147,7 @@ export function CreditsAndPurchases({ fetching, account, failed = false, onRetry
               ))
             )}
             {unproven && (
-              <p className="text-[11px] text-muted-foreground pt-1">
+              <p className="text-xs text-muted-foreground pt-1">
                 {t("accountPage.ordersMoreOnProof", "Purchases made under your email address are added once the address is proven.")} {proveHow}
               </p>
             )}

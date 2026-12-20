@@ -13,7 +13,8 @@ import { writeWithDigestLocale } from "@/lib/saved-search-locale";
 import { invokeJobBoard } from "@/lib/invoke-job-board";
 import { searchToQuery, searchToBoardBody, type JobSearchParams } from "@/lib/job-search-params";
 import { count as fmtCount } from "@/lib/format";
-import { SEARCHES_CHANGED_EVENT } from "@/lib/account-job-actions";
+import { SAVED_SEARCHES_CHANGED } from "@/components/account/NotificationsPanel";
+import { readSavedSearches } from "@/lib/saved-searches-read";
 
 /**
  * EVERY SAVED SEARCH IS LISTED (debug 2026-12-19). The read stopped at 20 while
@@ -69,14 +70,27 @@ export function SavedSearchesCard() {
 
   // A later read wins; an earlier one still in flight lands nowhere.
   const readSeq = useRef(0);
+  const mounted = useRef(true);
   useEffect(() => {
-    const load = async () => {
+    mounted.current = true;
+    /**
+     * The rows, and on the first read the "new since" badges. A re-read after
+     * a change elsewhere on the page (Emails & alerts, a follow, Jobs for
+     * you's "Email me") takes the rows only: a switch or a bell changes no
+     * count, and a search just saved starts at "now", so it has none yet. It
+     * used to ask the board again for all twenty badges on every switch.
+     */
+    const load = async (withCounts: boolean) => {
       const seq = ++readSeq.current;
-      const { data } = await table().select("id,name,params,last_seen_at,digest_opt_in,fit_threshold,digest_cadence").order("created_at", { ascending: false }).limit(SAVED_SEARCH_CAP);
+      // The page's one read of the saved searches, shared with the other cards (lib/saved-searches-read).
+      const { data } = await readSavedSearches().catch(() => ({ data: undefined }));
       if (seq !== readSeq.current) return;
-      const rows: SavedSearch[] = Array.isArray(data) ? data : [];
+      // A failed re-read keeps what is on screen; a failed first read shows nothing.
+      if (!Array.isArray(data)) { setLoaded(true); return; }
+      const rows: SavedSearch[] = data;
       setSearches(rows);
       setLoaded(true);
+      if (!withCounts) return;
       // New-since counts, best effort, in parallel.
       const counts = await Promise.all(
         rows.slice(0, BADGE_COUNTS).map(async (row) => {
@@ -104,17 +118,27 @@ export function SavedSearchesCard() {
           }
         }),
       );
-      if (seq !== readSeq.current) return;
-      setNewCounts(Object.fromEntries(counts));
+      if (!mounted.current) return;
+      // Merged: a re-read of the rows that landed meanwhile keeps these badges.
+      setNewCounts((prev) => ({ ...prev, ...Object.fromEntries(counts) }));
     };
-    void load();
-    // A search saved elsewhere on this page (Jobs for you's "Email me") is
-    // listed at once: its toast sends the person here to change it, and for a
-    // first search this card was not on the page at all.
-    const reload = () => { void load(); };
-    window.addEventListener(SEARCHES_CHANGED_EVENT, reload);
-    return () => { readSeq.current++; window.removeEventListener(SEARCHES_CHANGED_EVENT, reload); };
+    void load(true);
+    // A search changed elsewhere on this page is shown at once: Jobs for
+    // you's "Email me" (its toast sends the person here to change it, and for
+    // a first search this card was not on the page at all), a follow, and
+    // Emails & alerts' switches. Its own changes are already on screen.
+    const reload = (e: Event) => {
+      if ((e as CustomEvent<{ from?: string }>).detail?.from === "saved-searches") return;
+      void load(false);
+    };
+    window.addEventListener(SAVED_SEARCHES_CHANGED, reload);
+    return () => { mounted.current = false; readSeq.current++; window.removeEventListener(SAVED_SEARCHES_CHANGED, reload); };
   }, []);
+
+  /** Said to the page after a change here lands, so Emails & alerts and Companies you follow re-read it. */
+  const saidChanged = () => {
+    try { window.dispatchEvent(new CustomEvent(SAVED_SEARCHES_CHANGED, { detail: { from: "saved-searches" } })); } catch { /* no window */ }
+  };
 
   const open = async (s: SavedSearch) => {
     void writeWithDigestLocale(i18n.language, (lang) => table().update({ last_seen_at: new Date().toISOString(), ...lang }).eq("id", s.id)).then(() => {}, () => {});
@@ -133,7 +157,7 @@ export function SavedSearchesCard() {
     };
     try {
       const r = await table().delete().eq("id", id);
-      if ((r as { error?: unknown } | null)?.error) putBack();
+      if ((r as { error?: unknown } | null)?.error) putBack(); else saidChanged();
     } catch { putBack(); }
   };
 
@@ -146,7 +170,7 @@ export function SavedSearchesCard() {
       undo();
       toast.error(t("accountView.digestSaveFailed", "Couldn't save that change to your email alert, so it is back as it was. Try again."));
     };
-    return write.then((r) => { if (r?.error) back(); }, back);
+    return write.then((r) => { if (r?.error) back(); else saidChanged(); }, back);
   };
 
   // Feature 4: opt a saved search into its email digest. Off by
@@ -196,9 +220,10 @@ export function SavedSearchesCard() {
     <div className="rounded-2xl border border-border bg-card p-5 mb-6">
       <div className="flex items-center gap-2 mb-3">
         <BellRing className="w-4 h-4 text-primary" />
-        <h2 className="font-semibold text-foreground text-sm">{t("accountPage.ssTitle", "Saved job searches")}</h2>
+        <h3 className="font-semibold text-foreground text-sm">{t("accountPage.ssTitle", "Saved job searches")}</h3>
         <span className="ml-auto text-xs text-muted-foreground">{t("accountPage.ssSavedCount", "{{count}} saved", { count: searches.length })}</span>
       </div>
+      <p className="text-xs text-muted-foreground -mt-2 mb-3">{t("accountView.ssPurpose", "Searches you saved: what is new since your last visit, and which of them email you.")}</p>
       {totalNew > 0 && (
         <button
           onClick={() => {
@@ -277,9 +302,14 @@ export function SavedSearchesCard() {
           </div>
         ))}
       </div>
-      <p className="text-[11px] text-muted-foreground mt-2">
-        {t("accountPage.ssFootnoteACadence", "“New” counts postings published since you last opened each search. Tap the")}
-        <BellRing className="w-3 h-3 inline mx-0.5 align-text-bottom" /> {t("accountPage.ssFootnoteBCadence", "to get an email when fresh jobs match: daily for alerts and company watches, weekly for other searches.")}
+      {searches.length >= SAVED_SEARCH_CAP && (
+        <p className="text-xs text-warning mt-2" role="status" data-ss-cap>
+          {t("accountView.ssCapReached", "You have {{n}} saved searches, the most an account holds (a followed company counts as one). Delete one here to save another.", { n: fmtCount(SAVED_SEARCH_CAP) })}
+        </p>
+      )}
+      {/* When a search emails is said once, at the top of the section (account round 3). */}
+      <p className="text-[11px] text-muted-foreground mt-2" data-ss-footnote>
+        {t("accountView.ssFootnoteNew", "“New” counts postings published since you last opened each search. The bell turns its email on or off.")}
       </p>
     </div>
   );

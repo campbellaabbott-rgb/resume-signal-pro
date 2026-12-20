@@ -46,6 +46,7 @@ import {
 } from "@/components/auth/shared";
 import { useAuthStrings } from "@/i18n/auth/load";
 import { revoke, verifyLink, type Probed } from "@/lib/auth-probe";
+import { failureOf, withTimeout } from "@/lib/settings-call";
 import {
   DEFAULT_AFTER_AUTH,
   clearAddresslessPendingSignIn,
@@ -73,6 +74,19 @@ function otpType(raw: string | null): EmailOtpType | null {
 }
 
 /** A message slot that holds the call writing it (see Msg), rendered at render time. */
+/**
+ * A CALL THAT THREW OR NEVER ANSWERED (2026-12-19). A sign-in whose request
+ * failed on the network rejected out of the handler: the button came back and
+ * nothing was said. Each call now has CALL_TIMEOUT_MS to answer, and a throw
+ * or a timeout says which, with the rate limit as its own sentence.
+ */
+const thrownMsg = (e: unknown): Msg => {
+  const f = failureOf(e);
+  if (f === "rateLimited") return (t) => t("auth.rateLimited", "Too many attempts in a short time. Please wait a few minutes and try again.");
+  if (f === "timeout") return (t) => t("auth.timeout", "The sign-in server took too long to answer. Check your connection and try again.");
+  return (t) => t("auth.network", "We couldn't reach the sign-in server. Check your connection and try again.");
+};
+
 function useMsg(): [Msg | null, (m: Msg | null) => void] {
   const [m, set] = useState<Msg | null>(null);
   return [m, (next: Msg | null) => set(() => next)];
@@ -164,6 +178,8 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
   // The address a refused password may become a new account for (an explicit second step).
   const [offerCreate, setOfferCreate] = useState<string | null>(null);
   const [wrongPassword, setWrongPassword] = useState(false);
+  // One request at a time: Enter pressed twice, or a press before the re-render, sends one.
+  const inFlight = useRef(false);
 
   // Signed in (now, or by a session adopted from the URL): go where the sign-in was headed.
   useEffect(() => {
@@ -210,18 +226,20 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
   const clear = () => { setError(null); setNotice(null); setShowResend(false); setWrongPassword(false); };
 
   const continueWithPassword = async () => {
+    if (inFlight.current) return;
     clear();
     setOfferCreate(null);
     const addr = address();
     if (!EMAIL_RE.test(addr)) { setError((t) => t("auth.email.invalid", "Enter a valid email address.")); return; }
     if (!password) { setError((t) => t("auth.password.missing", "Enter a password.")); return; }
+    inFlight.current = true;
     setBusy(true);
     try {
       // Sign-in first, whatever the password's length or strength: a member
       // whose old password fails today's strength rule still signs in (the
       // auth server only reports a weak password at sign-in).
       trackAuth("signin_attempt");
-      const inn = await signIn(addr, password);
+      const inn = await withTimeout(signIn(addr, password));
       // A password sign-in is answered here; no link is coming that a marker would vouch for.
       clearPendingSignIn();
       if (!inn.error) { trackAuth("signin_success"); return; }
@@ -243,14 +261,18 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
         return;
       }
       const m = inn.error;
-      setError((t) => explainAuthError(t, m));
+      setError(failureOf({ message: m }) === "network" ? thrownMsg({ message: m }) : (t) => explainAuthError(t, m));
+    } catch (e) {
+      setError(thrownMsg(e));
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   };
 
   // The explicit second step: a new account for the address the person typed.
   const createAccount = async () => {
+    if (inFlight.current) return;
     const addr = offerCreate;
     clear();
     if (!addr) return;
@@ -258,17 +280,26 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
       setError((t) => t("auth.create.tooShort", "A new account needs a password of at least 8 characters."));
       return;
     }
+    inFlight.current = true;
     setBusy(true);
     // With "Confirm email" on, a confirmation link follows: it is this browser's.
     setPendingSignIn(next, undefined, addr);
     try {
       trackAuth("signup_attempt");
-      const up = await signUp(addr, password, next);
+      const up = await withTimeout(signUp(addr, password, next));
       if (!up.error && !up.existing) {
         trackAuth("signup_success");
         setOfferCreate(null);
         if (up.hasSession) clearPendingSignIn();
-        else setNotice((t) => t("auth.confirmationOnItsWay", "If this address can sign in, a confirmation email is on its way. It usually arrives within a minute."));
+        else {
+          // THE NEXT STEP IS SAID, AND A LOST MAIL HAS A WAY ON (2026-12-19):
+          // the page said a mail was coming and offered nothing if it never
+          // came, so a new account's only way to a second link was to sign in
+          // and be refused first.
+          setEmail(addr);
+          setNotice((t) => `${t("auth.confirmationOnItsWay", "If this address can sign in, a confirmation email is on its way. It usually arrives within a minute.")} ${t("auth.confirmAnyDevice", "Its link works on any device and opens your account, where your first step is adding your resume.")}`);
+          setShowResend(true);
+        }
         return;
       }
       clearPendingSignIn();
@@ -286,46 +317,73 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
       // person fixes on this screen: the offer stays, so they edit the password
       // and press Create again, instead of starting over from Continue.
       if (/weak|should be at least|pwned|known to be|easy to guess/i.test(m ?? "")) setOfferCreate(addr);
-      setError((t) => explainAuthError(t, m));
+      setError(failureOf({ message: m }) === "network" ? thrownMsg({ message: m }) : (t) => explainAuthError(t, m));
+    } catch (e) {
+      clearPendingSignIn();
+      setOfferCreate(addr);
+      setError(thrownMsg(e));
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   };
 
   const resendConfirmation = async () => {
-    clear();
-    const addr = address();
-    setPendingSignIn(next, undefined, addr);
-    const { error: err } = await supabase.auth.resend({ type: "signup", email: addr, options: { emailRedirectTo: confirmRedirect(next) } });
-    if (err) { clearPendingSignIn(); const m = err.message; setError((t) => explainSendError(t, m)); return; }
-    setNotice((t) => t("auth.confirmationOnItsWay", "If this address can sign in, a confirmation email is on its way. It usually arrives within a minute."));
-  };
-
-  const sendCode = async () => {
+    if (inFlight.current) return;
     clear();
     const addr = address();
     if (!EMAIL_RE.test(addr)) { setError((t) => t("auth.email.invalid", "Enter a valid email address.")); return; }
+    inFlight.current = true;
     setBusy(true);
     setPendingSignIn(next, undefined, addr);
     try {
-      const { error: err } = await supabase.auth.signInWithOtp({
+      const { error: err } = await withTimeout(supabase.auth.resend({ type: "signup", email: addr, options: { emailRedirectTo: confirmRedirect(next) } }));
+      if (err) { clearPendingSignIn(); const m = err.message; setError((t) => explainSendError(t, m)); setShowResend(true); return; }
+      setNotice((t) => t("auth.confirmationOnItsWay", "If this address can sign in, a confirmation email is on its way. It usually arrives within a minute."));
+      setShowResend(true);
+    } catch (e) {
+      clearPendingSignIn();
+      setError(thrownMsg(e));
+      setShowResend(true);
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  };
+
+  const sendCode = async () => {
+    if (inFlight.current) return;
+    clear();
+    const addr = address();
+    if (!EMAIL_RE.test(addr)) { setError((t) => t("auth.email.invalid", "Enter a valid email address.")); return; }
+    inFlight.current = true;
+    setBusy(true);
+    setPendingSignIn(next, undefined, addr);
+    try {
+      const { error: err } = await withTimeout(supabase.auth.signInWithOtp({
         email: addr,
         // A code can create the account, so it records the Terms the line names.
         options: { shouldCreateUser: true, emailRedirectTo: confirmRedirect(next), data: termsAcceptance() },
-      });
+      }));
       // "On its way" only once the auth server took the request.
       if (err) { clearPendingSignIn(); const m = err.message; setError((t) => explainSendError(t, m)); return; }
       setStep("code");
+    } catch (e) {
+      clearPendingSignIn();
+      setError(thrownMsg(e));
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   };
 
   const verifyCode = async (code: string) => {
+    if (inFlight.current) return;
     setError(null);
+    inFlight.current = true;
     setBusy(true);
     try {
-      const { data, error: err } = await supabase.auth.verifyOtp({ email: address(), token: code, type: "email" });
+      const { data, error: err } = await withTimeout(supabase.auth.verifyOtp({ email: address(), token: code, type: "email" }));
       if (err || !data?.session) {
         const m = err?.message ?? "";
         setError(err && isRateLimited(m) ? (t) => explainAuthError(t, m) : (t) => t("auth.code.invalid", "That code didn't work. Check it, or ask for a new one."));
@@ -333,21 +391,38 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
       }
       clearPendingSignIn();
       trackAuth("code_success");
+    } catch (e) {
+      setError(thrownMsg(e));
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   };
 
+  // A call that throws (offline, the provider's script blocked) used to leave
+  // every button disabled with a spinner and nothing said (debug2): it is said
+  // as the refusal is, and a second press waits for the first.
   const google = async () => {
+    if (busy || inFlight.current) return;
+    inFlight.current = true;
     clear();
     setBusy(true);
-    const { error: err } = await signInWithGoogle(next, { termsShown: true });
-    setBusy(false);
-    if (err) setError((t) => t("auth.provider.failed", "That sign-in didn't finish. Try again, or use your password."));
+    let failed = false;
+    try {
+      const { error: err } = await signInWithGoogle(next, { termsShown: true });
+      failed = !!err;
+    } catch {
+      failed = true;
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+    if (failed) setError((t) => t("auth.provider.failed", "That sign-in didn't finish. Try again, or use your password."));
   };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (busy || inFlight.current) return;
     if (passwordOpen) void continueWithPassword();
     else void sendCode();
   };
@@ -462,7 +537,7 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
           </div>
         )}
         {showResend && (
-          <button type="button" onClick={() => void resendConfirmation()} className={`${quietBtn} mb-3 block`}>
+          <button type="button" disabled={busy} onClick={() => void resendConfirmation()} className={`${quietBtn} mb-3 block`} data-testid="resend-confirmation">
             {t("auth.resendConfirmation", "Email the confirmation link again")}
           </button>
         )}
@@ -518,7 +593,14 @@ function ConfirmView({ next, onRecovery, onRecoveryExpired }: { next: string; on
   const press = async () => {
     if (!tokenHash || !type) { spend(); setPhase("failed"); return; }
     setPhase("working");
-    const r = await verifyLink(tokenHash, type);
+    let r: Awaited<ReturnType<typeof verifyLink>>;
+    try {
+      r = await withTimeout(verifyLink(tokenHash, type));
+    } catch {
+      // No answer in time: the link was not spent, so it is kept for Try again.
+      setPhase("unreachable");
+      return;
+    }
     if ("error" in r) {
       if (r.transient) { setPhase("unreachable"); return; }
       // The address this browser asked a reset for, read before the refusal spends the marker.
@@ -561,15 +643,26 @@ function ConfirmView({ next, onRecovery, onRecoveryExpired }: { next: string; on
     ? t("auth.confirm.recoveryBody", "Press Continue to choose a new password.")
     : type === "email_change"
       ? t("auth.confirm.emailChangeBody", "Press Continue to confirm your new email address.")
-      : t("auth.confirm.body", "Press Continue to finish signing in. The link works once.");
+      : type === "signup"
+        ? t("auth.confirm.signupBody", "Press Continue to confirm your address and open your account. The link works once.")
+        : t("auth.confirm.body", "Press Continue to finish signing in. The link works once.");
+  // WHERE "BACK TO SIGN IN" GOES KEEPS WHERE THE PERSON WAS HEADED (2026-12-19):
+  // it went to bare /auth, so after a used link the sign-in landed on the
+  // account page instead of the page that asked for it.
+  const back = next === DEFAULT_AFTER_AUTH ? "/auth" : `/auth?next=${encodeURIComponent(next)}`;
+  const title = type === "signup" ? t("auth.confirm.signupTitle", "Confirm your email") : t("auth.confirm.title", "Finish signing in");
 
   return (
     <Card>
-      <h1 className="text-xl font-bold text-foreground mb-2">{t("auth.confirm.title", "Finish signing in")}</h1>
+      <h1 className="text-xl font-bold text-foreground mb-2">{title}</h1>
       {phase === "failed" ? (
         <>
-          <p role="alert" className="text-sm text-destructive mb-4">{t("auth.confirm.expired", "This link has expired or was already used. Sign in again to get a new one.")}</p>
-          <Link to="/auth" className={primaryBtn}>{t("auth.back", "Back to sign in")}</Link>
+          <p role="alert" className="text-sm text-destructive mb-4" data-confirm-failed={type ?? ""}>
+            {type === "signup"
+              ? t("auth.confirm.signupExpired", "This confirmation link has expired or was already used. If you already confirmed your address, just sign in. If not, sign in with your email and password and we'll offer to send a new link.")
+              : t("auth.confirm.expired", "This link has expired or was already used. Sign in again to get a new one.")}
+          </p>
+          <Link to={back} className={primaryBtn}>{t("auth.back", "Back to sign in")}</Link>
         </>
       ) : phase === "unreachable" ? (
         <>
@@ -584,7 +677,7 @@ function ConfirmView({ next, onRecovery, onRecoveryExpired }: { next: string; on
       ) : phase === "cancelled" ? (
         <>
           <p role="status" className="text-sm text-foreground mb-4">{t("auth.linkCheck.cancelled", "Nothing was signed in. If you meant to sign in, ask for a new link from the sign-in page.")}</p>
-          <Link to="/auth" className={primaryBtn}>{t("auth.back", "Back to sign in")}</Link>
+          <Link to={back} className={primaryBtn}>{t("auth.back", "Back to sign in")}</Link>
         </>
       ) : phase === "emailChanged" ? (
         <>

@@ -52,6 +52,13 @@ export const SHARD_ROOT_KEYS: Readonly<Record<string, string>> = {
   "job-widget": "jobWidget",
   // The Shortlist page in the employer's language (fix/1119-shortlist).
   shortlist: "shortlistPage",
+  // The account's settings cards: every email in one place, export and
+  // delete, security and connected AIs (feat/1219-account-settings). Its root
+  // is "settingsCards" because "accountSettings" is already a main-locale key.
+  "account-settings": "settingsCards",
+  // The account's market, interview and negotiation tools (feat/1219-account-tools):
+  // mkt*/prep*/tool*/neg* leaves under their own root: "accountView" is the account shard's.
+  "account-tools": "accountTools",
 };
 
 export interface Shard {

@@ -35,7 +35,10 @@
       "retry": "Réessayer",
       "title": "Terminer la connexion",
       "unreachable": "Nous n'avons pas pu joindre le serveur de connexion. Vérifiez votre connexion et réessayez ; le lien est toujours valable.",
-      "working": "Connexion en cours…"
+      "working": "Connexion en cours…",
+      "signupBody": "Appuyez sur Continuer pour confirmer votre adresse et ouvrir votre compte. Le lien ne fonctionne qu'une fois.",
+      "signupExpired": "Ce lien de confirmation a expiré ou a déjà été utilisé. Si vous avez déjà confirmé votre adresse, connectez-vous simplement. Sinon, connectez-vous avec votre e-mail et votre mot de passe et nous vous proposerons un nouveau lien.",
+      "signupTitle": "Confirmez votre e-mail"
     },
     "confirmationOnItsWay": "Si cette adresse peut se connecter, un e-mail de confirmation est en route. Il arrive généralement en moins d'une minute.",
     "continue": "Continuer",
@@ -153,6 +156,9 @@
     "title": "Connectez-vous ou créez votre compte gratuit",
     "usePassword": "Utiliser plutôt un mot de passe",
     "weakPassword": "Ce mot de passe est trop faible ou trop courant. Utilisez au moins 8 caractères difficiles à deviner.",
-    "whatWeKeep": "Ce que nous conservons"
+    "whatWeKeep": "Ce que nous conservons",
+    "confirmAnyDevice": "Son lien fonctionne sur n'importe quel appareil et ouvre votre compte, où votre première étape est d'ajouter votre CV.",
+    "network": "Impossible de joindre le serveur de connexion. Vérifiez votre connexion et réessayez.",
+    "timeout": "Le serveur de connexion a mis trop de temps à répondre. Vérifiez votre connexion et réessayez."
   }
 }
