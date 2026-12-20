@@ -113,6 +113,6 @@ describe("fit-terms answers the place beside the terms", () => {
   });
 
   it("names its build", () => {
-    expect(src).toMatch(/const FN_BUILD = "job-fit\.2026-12-19\.1"/);
+    expect(src).toMatch(/const FN_BUILD = "job-fit\.2026-12-19\.2"/);
   });
 });
