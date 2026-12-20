@@ -1707,6 +1707,38 @@
     "freeJobAlertsByEmailForTheRolesYouWant": {
       "title": "Alertas de empleo gratis por correo para los puestos que buscas",
       "description": "Dinos un puesto y, si quieres, un lugar o solo remoto, y te escribimos cualquier día en que las empresas publiquen nuevas ofertas que coincidan en sus propias bolsas de empleo, nunca un correo vacío. Es gratis, no necesita cuenta, empieza con un correo de confirmación y se cancela con un clic. Alertas de empleo está en el menú Más, la página de una oferta te propone una alerta para puestos parecidos y puedes pedir una desde Claude o ChatGPT con nuestro conector."
+    },
+    "jobsForYouInYourAccountAndANewAccountGetsThereInOneStep": {
+      "title": "Tu cuenta muestra empleos activos para tu currículum, y una cuenta nueva llega en un solo paso",
+      "description": "Empleos para ti, en tu cuenta, muestra empleos activos que encajan con tu currículum cerca del lugar que indica tu currículum, ordenados según lo bien que encajan, y te deja guardar cada uno en tu seguimiento o recibir por correo nuevas coincidencias parecidas. Ahora puedes subir tu currículum como archivo PDF o Word y revisar el texto que leímos de él antes de que se use. Una cuenta nueva empieza con un solo cuadro para tu currículum y el botón Ver mis empleos. Tu cuenta también guarda una meta semanal de candidaturas y, en una candidatura que se ha quedado sin respuesta, te ofrece un borrador de correo de seguimiento para pegarlo en tu propio correo."
+    },
+    "theTrackerShowsWhatTheBoardKnowsAboutEachApplication": {
+      "title": "Tu seguimiento muestra lo que el tablón sabe de cada candidatura y lo que te dicen tus candidaturas",
+      "description": "Cada candidatura de tu seguimiento muestra ahora cuándo revisamos por última vez su oferta, la fecha en que el empleador la publicó o que no dio ninguna, Contratando activamente cuando la propia bolsa de empleo del empleador lo muestra, cualquier aviso de despidos registrado del empleador y el salario que indica la oferta. En los empleadores cuyas ofertas hemos seguido el tiempo suficiente, un empleo guardado también dice lo rápido que ese empleador suele retirar sus ofertas. Un panel nuevo encima del seguimiento muestra cuántas candidaturas enviaste este mes y, cuando hayas registrado cinco, tu tasa de respuesta, y después cuánto suelen tardar las respuestas y qué tipo de empleo te responde más."
+    },
+    "yourMarketAndKnowYourNumberShowWhatPostingsForYourRoleState": {
+      "title": "Mira lo que pagan y piden las ofertas de tu puesto, y conoce tu cifra cuando te hagan una oferta",
+      "description": "Tu mercado, debajo de Empleos para ti, lee ofertas activas para el puesto de tu currículum y muestra quién contrata más para él, el salario que esas ofertas indican para tu nivel, si el trabajo es remoto, híbrido o presencial y las habilidades que piden, marcando las que tu currículum aún no nombra. Cuando pasas una candidatura a Oferta, Conoce tu cifra muestra el salario que indican las ofertas para el mismo puesto y lugar, dónde quedan en ese rango el salario de la propia oferta y lo que te ofrecen, y una nota de contraoferta que puedes editar y copiar en tu propio correo. Estas cifras son salarios indicados en ofertas públicas, no lo que se pagó a nadie, y desde la página no se envía nada."
+    },
+    "interviewPrepFromThePostingAndFollowTheCompaniesYouWant": {
+      "title": "Prepara una entrevista a partir de la oferta y sigue a las empresas en las que quieres trabajar",
+      "description": "En una candidatura en la etapa Entrevista, la preparación de entrevista enumera lo que la oferta exige y lo que valora, cada cosa junto a la línea de tu currículum que la muestra, con preguntas que puedes esperar sacadas de los propios requisitos de la oferta. Puedes copiar la hoja de preparación o imprimirla, y no se envía a nadie. Ahora también puedes seguir a una empresa, desde un empleo o escribiendo su nombre: Empresas que sigues muestra si está contratando, qué hay abierto en tu línea de trabajo, qué es nuevo desde tu última visita y cualquier aviso de despidos, y puede enviarte por correo sus nuevos puestos."
+    },
+    "everyEmailYourAccountCanGetIsInOnePlaceAndSignUpLinksWorkOnAnyDevice": {
+      "title": "Todos los correos que puede recibir tu cuenta están en un solo lugar, y los enlaces de registro funcionan en cualquier dispositivo",
+      "description": "Correos y alertas, en tu cuenta, muestra ahora todos los correos que podemos enviarte, junto a los interruptores de los que puedes activar y desactivar. El enlace del correo de confirmación de registro ahora funciona en cualquier dispositivo y, si ha caducado, al iniciar sesión con tu correo y tu contraseña te ofrecemos enviarte uno nuevo. Cuando creas una cuenta, la regla que debe cumplir una contraseña nueva se muestra antes de que elijas una. En toda tu cuenta, una parte que no carga ya no se lleva por delante la página entera, y un cambio que no se pudo guardar lo dice y conserva lo que había."
+    },
+    "aChicagoSearchCoversItsSuburbsAndSearchesFromYourResumeLookWhereYouLive": {
+      "title": "Una búsqueda de Chicago incluye sus suburbios, y las búsquedas desde tu currículum miran donde vives",
+      "description": "En el tablón de empleos, una búsqueda de Chicago, IL, Chicago, Austin o Denver ahora también encuentra empleos que sus empleadores publican en los suburbios, como Naperville o Schaumburg, mientras que una ciudad escrita con el código de otro estado, como Austin, MN, se queda en ese estado. Cuando buscamos desde tu currículum, ahora leemos dónde vives en la parte de arriba de tu currículum y buscamos allí, mostrado como un lugar que puedes quitar. Un título universitario en tu currículum ya no cuenta como años de experiencia."
+    },
+    "ourConnectorInClaudeAndChatGptTakesAJobHoweverItIsSent": {
+      "title": "Nuestro conector en Claude y ChatGPT acepta un empleo como sea que se lo envíen",
+      "description": "Cuando Claude o ChatGPT le preguntan a nuestro conector por un empleo, el conector ahora lo encuentra por su enlace para postularse, su ID o el empleo completo, como sea que el asistente lo envíe, y un empleo que no encuentra recibe una respuesta con el siguiente paso. Una búsqueda sin palabras devuelve los empleos más recientes y lo dice. Cuando un asistente llama a una de las herramientas del conector con otro nombre, el conector ejecuta la herramienta a la que se refiere, y cada respuesta sobre un ajuste que no acepta incluye ahora un ejemplo que funciona."
+    },
+    "arriveLogisticsIbottaAndSpotHeroJoinTheBoardAndTheHomepageLoadsSooner": {
+      "title": "Los empleos de Arrive Logistics, Ibotta y SpotHero llegan al tablón, y la página de inicio carga antes",
+      "description": "El tablón ahora lee Arrive Logistics e Ibotta desde los sistemas de contratación en los que publican hoy, así que sus empleos en Austin, Chicago y Denver están en el tablón, y ahora muestra los empleos de SpotHero. En una primera visita, la página de inicio empieza ahora a descargar los archivos que necesita junto con la propia página, en lugar de esperar a que se ejecute el script principal del sitio."
     }
   }
 }

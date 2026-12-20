@@ -1707,6 +1707,38 @@
     "freeJobAlertsByEmailForTheRolesYouWant": {
       "title": "Free job alerts by email for the roles you want",
       "description": "Tell us a role and, if you like, a place or remote only, and we email you on any day companies post new matching jobs on their own job boards, never an email with nothing in it. It is free, needs no account, starts with one confirmation email and stops with one click. Job alerts is in the More menu, a job page offers an alert for roles like it, and you can ask for one from Claude or ChatGPT through our connector."
+    },
+    "jobsForYouInYourAccountAndANewAccountGetsThereInOneStep": {
+      "title": "Your account shows live jobs for your CV, and a new account gets there in one step",
+      "description": "Jobs for you, in your account, lists live jobs that fit your CV near the place your CV gives, ranked by how well they fit, and lets you save each one to your tracker or get new matches like them by email. You can now upload your CV as a PDF or Word file, and check the text we read from it before it is used. A new account starts with one box for your CV and a Show my jobs button. Your account also keeps a weekly goal for applications, and on an application that has gone quiet it offers a follow-up email draft to paste into your own email."
+    },
+    "theTrackerShowsWhatTheBoardKnowsAboutEachApplication": {
+      "title": "Your tracker shows what the board knows about each application, and what your applications are telling you",
+      "description": "Each application in your tracker now shows when we last checked its posting, the date the employer posted it or that the employer gave none, Actively hiring when the employer's own job board shows it, any layoff filing on record for the employer, and the pay the posting states. For employers whose postings we have followed long enough, a saved job also says how fast that employer usually takes its postings down. A new panel above the tracker shows how many applications you sent this month and, once you have logged five, your reply rate, then how long replies usually take and which kinds of job answer you most."
+    },
+    "yourMarketAndKnowYourNumberShowWhatPostingsForYourRoleState": {
+      "title": "See what postings for your role pay and ask for, and know your number when an offer comes",
+      "description": "Your market, under Jobs for you, reads live postings for the role on your CV and shows who is hiring most for it, the pay those postings state at your level, whether the work is remote, hybrid or on-site, and the skills they ask for, marking the ones your CV doesn't name yet. When you move an application to Offer, Know your number shows the pay that postings for the same role and place state, where the posting's own pay and your offer sit in that range, and a counter-offer note you can edit and copy into your own email. These figures are stated pay in public postings, not what people were paid, and nothing is sent from the page."
+    },
+    "interviewPrepFromThePostingAndFollowTheCompaniesYouWant": {
+      "title": "Prepare for an interview from the posting, and follow the companies you want to work for",
+      "description": "On an application at the Interviewing stage, Interview prep lists what the posting requires and what it would like, each beside the line of your CV that shows it, with questions to expect drawn from the posting's own requirements. You can copy the prep sheet or print it, and it is sent to no one. You can also follow a company now, from a job or by typing its name: Companies you follow shows whether it is hiring, what is open in your line of work, what is new since your last visit and any layoff filing, and can email you its new roles."
+    },
+    "everyEmailYourAccountCanGetIsInOnePlaceAndSignUpLinksWorkOnAnyDevice": {
+      "title": "Every email your account can get is in one place, and sign-up links work on any device",
+      "description": "Emails & alerts in your account now lists every email we may send you, beside the switches for the ones you can turn on and off. The link in a sign-up confirmation email now works on any device, and if it has expired, signing in with your email and password offers to send you a new one. When you create an account, the rule a new password must meet is shown before you choose one. Across your account, one part that fails to load no longer takes the page down with it, and a change that couldn't be saved says so and keeps what was there."
+    },
+    "aChicagoSearchCoversItsSuburbsAndSearchesFromYourResumeLookWhereYouLive": {
+      "title": "A search for Chicago covers its suburbs, and searches from your CV look where you live",
+      "description": "On the job board, a search for Chicago, IL, Chicago, Austin or Denver now also finds jobs their employers list in the suburbs, such as Naperville or Schaumburg, while a town typed with another state's code, such as Austin, MN, stays in that state. When we search from your CV, we now read where you live from the top of your CV and search there, shown as a place you can clear. A degree on your CV no longer counts as years of experience."
+    },
+    "ourConnectorInClaudeAndChatGptTakesAJobHoweverItIsSent": {
+      "title": "Our connector in Claude and ChatGPT takes a job however it is sent",
+      "description": "When Claude or ChatGPT asks our connector about a job, the connector now finds it from its apply link, its ID or the whole job, however the assistant sends it, and a job it can't find gets an answer with the next step. A search with no words in it returns the newest jobs and says so. When an assistant calls one of the connector's tools by another name, the connector runs the tool it means, and every answer about a setting it doesn't take now includes an example that works."
+    },
+    "arriveLogisticsIbottaAndSpotHeroJoinTheBoardAndTheHomepageLoadsSooner": {
+      "title": "Jobs at Arrive Logistics, Ibotta and SpotHero join the board, and the homepage loads sooner",
+      "description": "The board now reads Arrive Logistics and Ibotta from the hiring systems they post on today, so their jobs in Austin, Chicago and Denver are on the board, and it now lists SpotHero's jobs. On a first visit, the homepage now starts fetching the files it needs along with the page itself, instead of after the site's main script has run."
     }
   }
 }

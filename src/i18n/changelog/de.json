@@ -1707,6 +1707,38 @@
     "freeJobAlertsByEmailForTheRolesYouWant": {
       "title": "Kostenlose Job-Alarme per E-Mail für die Stellen, die Sie suchen",
       "description": "Nennen Sie uns einen Beruf und, wenn Sie möchten, einen Ort oder nur Remote, und wir schreiben Ihnen an jedem Tag, an dem Unternehmen neue passende Stellen auf ihren eigenen Jobbörsen veröffentlichen, nie eine leere E-Mail. Es ist kostenlos, braucht kein Konto, beginnt mit einer Bestätigungs-E-Mail und endet mit einem Klick. Job-Alarme finden Sie im Menü „Mehr“, eine Stellenseite bietet einen Job-Alarm für ähnliche Stellen an, und Sie können sie über unseren Connector auch in Claude oder ChatGPT anfordern."
+    },
+    "jobsForYouInYourAccountAndANewAccountGetsThereInOneStep": {
+      "title": "Dein Konto zeigt aktuelle Jobs für deinen Lebenslauf, und ein neues Konto kommt mit einem Schritt dorthin",
+      "description": "Jobs für dich listet in deinem Konto aktuelle Stellen auf, die zu deinem Lebenslauf passen, in der Nähe des Ortes, den dein Lebenslauf nennt, sortiert danach, wie gut sie passen. Du kannst jede Stelle in deinem Tracker speichern oder dir neue ähnliche Treffer per E-Mail schicken lassen. Du kannst deinen Lebenslauf jetzt als PDF- oder Word-Datei hochladen und den Text, den wir daraus gelesen haben, prüfen, bevor er verwendet wird. Ein neues Konto beginnt mit einem Feld für deinen Lebenslauf und der Schaltfläche Meine Jobs zeigen. Dein Konto führt außerdem ein Wochenziel für Bewerbungen, und bei einer Bewerbung, auf die keine Antwort kommt, bietet es den Entwurf einer Nachfass-E-Mail an, den du in deine eigene E-Mail einfügen kannst."
+    },
+    "theTrackerShowsWhatTheBoardKnowsAboutEachApplication": {
+      "title": "Dein Tracker zeigt, was das Board über jede Bewerbung weiß und was dir deine Bewerbungen sagen",
+      "description": "Jede Bewerbung in deinem Tracker zeigt jetzt, wann wir ihre Stellenanzeige zuletzt geprüft haben, das Datum, an dem der Arbeitgeber sie veröffentlicht hat, oder dass er keines nennt, Stellt aktiv ein, wenn die eigene Jobbörse des Arbeitgebers das zeigt, eine erfasste Entlassungsmeldung des Arbeitgebers und das Gehalt, das die Anzeige nennt. Bei Arbeitgebern, deren Anzeigen wir lange genug verfolgt haben, sagt eine gespeicherte Stelle außerdem, wie schnell dieser Arbeitgeber seine Anzeigen meist wieder herunternimmt. Ein neuer Bereich über dem Tracker zeigt, wie viele Bewerbungen du diesen Monat verschickt hast, ab fünf erfassten Bewerbungen deine Antwortquote und danach, wie lange Antworten meist dauern und welche Art von Stellen dir am häufigsten antwortet."
+    },
+    "yourMarketAndKnowYourNumberShowWhatPostingsForYourRoleState": {
+      "title": "Sieh, was Anzeigen für deine Rolle zahlen und verlangen, und kenne deine Zahl, wenn ein Angebot kommt",
+      "description": "Dein Markt, unter Jobs für dich, liest aktuelle Anzeigen für die Rolle aus deinem Lebenslauf und zeigt, wer am meisten dafür einstellt, welches Gehalt diese Anzeigen auf deiner Ebene nennen, ob die Arbeit remote, hybrid oder vor Ort ist und welche Fähigkeiten sie verlangen, wobei die markiert sind, die dein Lebenslauf noch nicht nennt. Wenn du eine Bewerbung auf Angebot setzt, zeigt Kenne deine Zahl das Gehalt, das Anzeigen für dieselbe Rolle am selben Ort nennen, wo das Gehalt der Anzeige selbst und dein Angebot in dieser Spanne liegen, und eine Notiz für ein Gegenangebot, die du bearbeiten und in deine eigene E-Mail kopieren kannst. Diese Zahlen sind genannte Gehälter in öffentlichen Anzeigen, nicht das, was tatsächlich gezahlt wurde, und von der Seite wird nichts verschickt."
+    },
+    "interviewPrepFromThePostingAndFollowTheCompaniesYouWant": {
+      "title": "Bereite dich anhand der Anzeige auf ein Vorstellungsgespräch vor und folge den Unternehmen, für die du arbeiten willst",
+      "description": "Bei einer Bewerbung in der Phase Im Gespräch listet die Gesprächsvorbereitung auf, was die Anzeige verlangt und was sie sich wünscht, jeweils neben der Zeile deines Lebenslaufs, die es zeigt, mit Fragen, die du erwarten kannst, abgeleitet aus den Anforderungen der Anzeige selbst. Du kannst das Vorbereitungsblatt kopieren oder drucken, und es wird an niemanden geschickt. Du kannst jetzt auch einem Unternehmen folgen, von einer Stelle aus oder indem du seinen Namen eintippst: Unternehmen, denen du folgst zeigt, ob es einstellt, was in deinem Berufsfeld offen ist, was seit deinem letzten Besuch neu ist und eine etwaige Entlassungsmeldung, und kann dir seine neuen Stellen per E-Mail schicken."
+    },
+    "everyEmailYourAccountCanGetIsInOnePlaceAndSignUpLinksWorkOnAnyDevice": {
+      "title": "Jede E-Mail, die dein Konto bekommen kann, steht an einem Ort, und Links zur Registrierung funktionieren auf jedem Gerät",
+      "description": "E-Mails & Alerts in deinem Konto listet jetzt jede E-Mail auf, die wir dir schicken können, neben den Schaltern für die, die du ein- und ausschalten kannst. Der Link in der Bestätigungs-E-Mail nach der Registrierung funktioniert jetzt auf jedem Gerät, und wenn er abgelaufen ist, bietet dir die Anmeldung mit E-Mail und Passwort an, einen neuen zu schicken. Wenn du ein Konto anlegst, steht die Regel für ein neues Passwort da, bevor du eines wählst. In deinem ganzen Konto reißt ein Teil, der nicht lädt, nicht mehr die ganze Seite mit, und eine Änderung, die nicht gespeichert werden konnte, sagt das und behält, was vorher da war."
+    },
+    "aChicagoSearchCoversItsSuburbsAndSearchesFromYourResumeLookWhereYouLive": {
+      "title": "Eine Suche nach Chicago umfasst die Vororte, und Suchen aus deinem Lebenslauf schauen dort, wo du wohnst",
+      "description": "Auf dem Job-Board findet eine Suche nach Chicago, IL, Chicago, Austin oder Denver jetzt auch Stellen, die ihre Arbeitgeber in den Vororten ausschreiben, etwa in Naperville oder Schaumburg, während ein Ort mit dem Kürzel eines anderen Bundesstaats, etwa Austin, MN, in diesem Bundesstaat bleibt. Wenn wir aus deinem Lebenslauf heraus suchen, lesen wir jetzt oben im Lebenslauf, wo du wohnst, und suchen dort, angezeigt als Ort, den du entfernen kannst. Ein Studienabschluss in deinem Lebenslauf zählt nicht mehr als Jahre Berufserfahrung."
+    },
+    "ourConnectorInClaudeAndChatGptTakesAJobHoweverItIsSent": {
+      "title": "Unser Connector in Claude und ChatGPT nimmt eine Stelle an, egal wie sie geschickt wird",
+      "description": "Wenn Claude oder ChatGPT unseren Connector nach einer Stelle fragt, findet er sie jetzt über ihren Bewerbungslink, ihre ID oder die ganze Stelle, egal wie der Assistent sie schickt, und eine Stelle, die er nicht findet, bekommt eine Antwort mit dem nächsten Schritt. Eine Suche ohne Suchbegriff liefert die neuesten Stellen und sagt das. Wenn ein Assistent eines der Werkzeuge des Connectors unter einem anderen Namen aufruft, führt der Connector das gemeinte Werkzeug aus, und jede Antwort zu einer Einstellung, die er nicht annimmt, enthält jetzt ein Beispiel, das funktioniert."
+    },
+    "arriveLogisticsIbottaAndSpotHeroJoinTheBoardAndTheHomepageLoadsSooner": {
+      "title": "Stellen bei Arrive Logistics, Ibotta und SpotHero kommen aufs Board, und die Startseite lädt schneller",
+      "description": "Das Board liest Arrive Logistics und Ibotta jetzt aus den Bewerbungssystemen, in denen sie heute ausschreiben, sodass ihre Stellen in Austin, Chicago und Denver auf dem Board stehen, und es listet jetzt die Stellen von SpotHero. Beim ersten Besuch beginnt die Startseite jetzt, die Dateien, die sie braucht, zusammen mit der Seite selbst zu laden, statt erst, nachdem das Hauptskript der Website gelaufen ist."
     }
   }
 }
