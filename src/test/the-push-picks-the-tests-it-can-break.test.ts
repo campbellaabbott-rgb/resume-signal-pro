@@ -9,7 +9,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { namesOf, pick } from "../../scripts/push-tests.mjs";
+import { namesOf, pick, relatedSources } from "../../scripts/push-tests.mjs";
 
 const TESTS = ["src/test/a.test.ts", "src/test/b.test.tsx", "src/test/c.test.ts"];
 const TEXT: Record<string, string> = {
@@ -38,6 +38,14 @@ describe("the push hook runs the tests a push can break", () => {
       expect(pick([p], TESTS, read), p).toBe("ALL");
     }
     expect(pick("ALL", TESTS, read)).toBe("ALL");
+  });
+  it("data and translations reach vitest related by name only, not through every page that imports them", () => {
+    expect(relatedSources(["src/data/changelog.ts", "src/i18n/changelog/de.json", "src/lib/card-place.ts", "src/test/c.test.ts", "docs/a.md", "package.json"]))
+      .toEqual(["src/lib/card-place.ts"]);
+  });
+  it("the hook ignores a deno.lock that a test run rewrote, and nothing else", () => {
+    const hook = readFileSync(resolve(__dirname, "../../scripts/hooks/pre-push"), "utf8");
+    expect(hook).toContain("git status --porcelain --untracked-files=no 2>/dev/null | grep -vE '[ /]deno\\.lock$' || true)");
   });
   it("the script never runs `vitest run` with an empty list (that is the whole suite)", () => {
     const src = readFileSync(resolve(__dirname, "../../scripts/push-tests.mjs"), "utf8");

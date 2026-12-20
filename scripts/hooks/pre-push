@@ -67,7 +67,10 @@ if [ "$carries" -eq 0 ]; then
   exit 0
 fi
 
-dirty=$(git status --porcelain --untracked-files=no 2>/dev/null)
+# deno.lock files are left out (2026-12-20): Deno rewrites them on a test or
+# check run, so every second push from a worktree was refused for a file no
+# gate reads as code. Anything else uncommitted still blocks the push.
+dirty=$(git status --porcelain --untracked-files=no 2>/dev/null | grep -vE '[ /]deno\.lock$' || true)
 if [ -n "$dirty" ]; then
   echo "[pre-push] ✗ the working tree has changes to tracked files that the pushed commit does not hold, so the gates would test a tree no commit holds:"
   printf '%s\n' "$dirty" | sed 's/^/[pre-push]     /'
