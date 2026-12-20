@@ -682,18 +682,27 @@ async function pool(items, n, f) {
  * [{ title, text }] }; the texts are GitHub annotations, one line each.
  */
 export function pushVerdict(rows) {
-  if (!rows.length) return { ok: true, notice: { title: "No function changed", text: "this push changed no edge function, so no live build was compared" }, errors: [] };
+  if (!rows.length) return { ok: true, warnings: [], notice: { title: "No function changed", text: "this push changed no edge function, so no live build was compared" }, errors: [] };
   const behind = rows.filter((r) => r.state === "deploy" || r.state === "deploy (no live header)");
   const unread = rows.filter((r) => r.state === "unreachable" || r.state === "no-marker");
   const errors = [];
+  // BEHIND IS A WARNING, NOT A RED RUN (2026-12-20). Every function deploy is
+  // the owner's Lovable step, so between a merge and that deploy production
+  // lags main by design, and a red Deploy run on every such merge was noise
+  // that hid the red worth reading. The warning still names each function and
+  // both builds, and the verify battery's sections 78 and S14X-139b read it by
+  // its title. A function that does not answer or names no build stays red:
+  // that is a run that compared nothing.
+  const warnings = [];
   if (behind.length) {
-    errors.push({ title: "Deployed code is not this commit", text: `${behind.map((r) => `${r.fn} serves '${r.have || "no build header"}' and this commit is '${r.want}'`).join("; ")}. Either the Lovable deploy has not run yet (re-run this job after it does) or it shipped stale code, which happened twice on 2026-08-07.` });
+    warnings.push({ title: "Deployed code is not this commit", text: `${behind.map((r) => `${r.fn} serves '${r.have || "no build header"}' and this commit is '${r.want}'`).join("; ")}. Either the Lovable deploy has not run yet (re-run this job after it does) or it shipped stale code, which happened twice on 2026-08-07.` });
   }
   if (unread.length) {
     errors.push({ title: "Deploy not verified", text: `${unread.map((r) => (r.state === "no-marker" ? `${r.fn} names no build its preflight sends` : `${r.fn} did not answer its preflight`)).join("; ")}, so nothing was compared for ${unread.length === 1 ? "it" : "them"}.` });
   }
-  if (errors.length) return { ok: false, notice: null, errors };
-  return { ok: true, notice: { title: "Deploy verified", text: `${rows.length} function(s) this push changed serve this commit's builds or later: ${rows.map((r) => r.have).join(", ")}` }, errors: [] };
+  if (errors.length) return { ok: false, notice: null, errors, warnings };
+  if (warnings.length) return { ok: true, notice: null, errors, warnings };
+  return { ok: true, warnings, notice: { title: "Deploy verified", text: `${rows.length} function(s) this push changed serve this commit's builds or later: ${rows.map((r) => r.have).join(", ")}` }, errors: [] };
 }
 
 /** --push-verdict: the rows for the functions changed from `from` to HEAD, judged by pushVerdict. Returns the exit code. */
@@ -718,6 +727,7 @@ async function runPushVerdict(from, policy) {
   for (const r of rows) console.log(`  ${r.fn.padEnd(32)} this commit ${r.want ?? "(names no build)"}  live ${r.have ?? "(none)"}  ${r.state}`);
   const v = pushVerdict(rows);
   if (v.notice) say("notice", v.notice);
+  for (const w of v.warnings ?? []) say("warning", w);
   for (const e of v.errors) say("error", e);
   return v.ok ? 0 : 1;
 }

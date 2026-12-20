@@ -107,7 +107,7 @@ const executed=log.split("\n").map((l)=>{const rest=l.split("\t").slice(2).join(
 const verified=executed.find((x)=>/^##\[notice\]\d+ function\(s\) this push changed serve this commit\x27s builds or later: /.test(x));
 const nothing=executed.find((x)=>/^##\[notice\]this push changed no edge function/.test(x));
 const jobBoardOnly=executed.find((x)=>/^##\[notice\]job-board serves \S+ \(this commit is \S+\)/.test(x));
-const behind=executed.find((x)=>/^##\[error\].*this commit is/.test(x));
+const behind=executed.find((x)=>/^##\[(error|warning)\].*this commit is/.test(x));
 const unread=executed.find((x)=>/^##\[error\].*nothing was compared/.test(x));
 const oldStep=executed.find((x)=>/^##\[warning\].*cannot verify what is live/.test(x));
 if(!dep)info("the latest Deploy run could not be listed");
@@ -116,7 +116,7 @@ else if(oldStep)ok(false,"the latest Deploy run still ran the old verify step (n
 else if(dep.conclusion==="success"&&verified)ok(true,"the latest Deploy run compared the live build of every function its push changed, and each served that commit\x27s build or later: "+verified.replace(/^##\[notice\]/,""));
 else if(dep.conclusion==="success"&&nothing)info("the latest Deploy run\x27s push changed no edge function, so it compared no live build: nothing to judge");
 else if(dep.conclusion==="success"&&jobBoardOnly)info("the latest Deploy run predates S14X-139: it compared job-board alone, whatever its push changed ("+jobBoardOnly.replace(/^##\[notice\]/,"")+"); judged once main runs the new verify step");
-else if(behind)info("the latest Deploy run ("+(dep.conclusion||"unfinished")+") compared and production was behind that commit at push time: re-run its verify job after the Lovable deploy ("+behind.replace(/^##\[error\]/,"").slice(0,120)+")");
+else if(behind)info("the latest Deploy run ("+(dep.conclusion||"unfinished")+") compared and production was behind that commit at push time: re-run its verify job after the Lovable deploy ("+behind.replace(/^##\[(error|warning)\]/,"").slice(0,120)+")");
 else if(unread)info("the latest Deploy run ("+(dep.conclusion||"unfinished")+") could not compare ("+unread.replace(/^##\[error\]/,"").slice(0,160)+"): not judged; re-run its verify job");
 else info("the latest Deploy run ("+(dep.conclusion||"unfinished")+") executed no verdict of its own (the script echo is not one): not judged; see its log");'
 fi
