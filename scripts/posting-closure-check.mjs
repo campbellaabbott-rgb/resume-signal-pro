@@ -15,7 +15,9 @@
 //
 // THE MEASURE: closedShare = closed / (open + closed), so only postings with a
 // definite employer answer count; a run where more than 20% of the answers are
-// unknown is NOT JUDGED (exit 4). The record, {date, checked, open, closed,
+// unknown is NOT JUDGED (exit 4). A vendor that challenged us lately is left
+// out of what is measured and its pages are counted as not measurable from
+// CI, stated on every run (vendorCoolDowns, 2026-12-19). The record, {date, checked, open, closed,
 // unknown, closedShare, unknownShare, wilson95, byVendor, unknownBoards,
 // closedPaths}, is
 // printed and, with --history, kept beside the previous ones, one per UTC date.
@@ -28,7 +30,8 @@
 //
 // Usage:
 //   node scripts/posting-closure-check.mjs [--site URL] [--history FILE]
-//        [--out FILE] [--closed-out FILE] [--budget-ms N] [--date YYYY-MM-DD] [--json]
+//        [--out FILE] [--closed-out FILE] [--verdict-out FILE] [--budget-ms N] [--date YYYY-MM-DD] [--json]
+// --verdict-out writes the verdict's one line (the workflow's alarm note).
 // --closed-out writes today's closed pages as lines for
 // scripts/seo-seed/closed-at-employer.txt (empty on a re-read), --stated-out
 // what each employer answered for the other pages as
@@ -212,6 +215,8 @@ export function closureSummaryMarkdown(record, verdict) {
     "",
     `${r.checked ?? 0} live posting pages checked: ${r.open ?? 0} open, ${r.closed ?? 0} closed at the employer, ${r.unknown ?? 0} unknown. Closed share ${pct(r.closedShare)}, unknown ${pct(r.unknownShare)}.`,
     "",
+    notMeasurablePhrase(r) ? `**${notMeasurablePhrase(r)}**` : "",
+    "",
     verdict?.message ? `**Verdict:** ${verdict.message}` : "",
     "",
     "| vendor | open | closed | unknown | why unknown |",
@@ -231,6 +236,117 @@ export function closureSummaryMarkdown(record, verdict) {
 export const judged = (rec) => !!rec && rec.checked > 0 && rec.closedShare !== null && (rec.unknownShare ?? 1) <= MAX_UNKNOWN_SHARE;
 /** Whether a judged record is over the owner's line. */
 export const over = (rec) => judged(rec) && rec.closedShare > STOP_SHARE;
+
+/**
+ * A VENDOR THAT CHALLENGED US CANNOT BE MEASURED FROM CI (2026-12-19). From
+ * 2026-12-02 every run went unjudged: Workday's edge answers the runner's
+ * GETs with a Cloudflare challenge, the reader stops after three
+ * (CHALLENGES_BEFORE_STOP) and Workday's ~260 pages, over half of the live
+ * set, were all "unknown", so the 20% ceiling could never be met and the
+ * closed share of every other vendor went unjudged with them. The rule for a
+ * challenge is to stop asking, not to ask differently, so those rows are not
+ * measurable from here at all.
+ *
+ * So a vendor that challenged on a date is LEFT OUT of the measured set for
+ * COOL_DOWN_DAYS after it, then PROBED with at most PROBE_PAGES pages; a probe
+ * with no challenge brings the whole vendor back on the next run, and any
+ * challenge restarts the cool-down. Its pages left out are counted on every
+ * record (`notMeasurable`, `notMeasurableShare` of the served pages) and said
+ * on every line the check prints and in the alarm's note: the 20% ceiling is
+ * applied to what was measured, and the share of served pages nobody could
+ * measure is stated beside it, so a vendor going dark is named, never hidden.
+ * (A Workday page that no read found open also carries no JobPosting: the bake
+ * withholds it, owner decision 2026-11-19.)
+ */
+export const COOL_DOWN_DAYS = 7;
+/** Pages of a vendor asked once its cool-down has passed. */
+export const PROBE_PAGES = 3;
+/** The closure check's per-request ceiling: iCIMS's CloudFront edge gives up on its origin at 10 s, so the reader's 10 s default named that 504 a timeout of ours. */
+export const CLOSURE_READ_TIMEOUT_MS = 20_000;
+
+const addDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
+/** The latest date each vendor challenged, from every record's own challenges and the dates the records carry forward. */
+export function lastChallengedByVendor(history) {
+  const last = {};
+  const keep = (v, d) => { if (typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && (!last[v] || d > last[v])) last[v] = d; };
+  for (const r of Array.isArray(history) ? history : []) {
+    if (!r || typeof r.date !== "string") continue;
+    for (const [v, d] of Object.entries(r.lastChallenged ?? {})) keep(v, d);
+    for (const [v, c] of Object.entries(r.byVendor ?? {})) if ((c?.why?.challenge ?? 0) > 0) keep(v, r.date);
+  }
+  return last;
+}
+
+/**
+ * EACH VENDOR'S PLACE IN THE COOL-DOWN ON `date`: { vendor: { mode, since,
+ * until } }, mode "out" (not asked) or "probe" (at most PROBE_PAGES pages
+ * asked). A vendor absent is read in full: it never challenged, or a clean
+ * probe on a later date than its last challenge brought it back.
+ */
+export function vendorCoolDowns(history, date) {
+  const recs = (Array.isArray(history) ? history : []).filter((r) => r && typeof r.date === "string" && r.date < date);
+  const out = {};
+  for (const [v, since] of Object.entries(lastChallengedByVendor(recs))) {
+    const until = addDays(since, COOL_DOWN_DAYS);
+    if (date < until) { out[v] = { mode: "out", since, until }; continue; }
+    const cleanProbe = recs.some((r) => r.date > since && r.probed?.[v] === "clean");
+    if (!cleanProbe) out[v] = { mode: "probe", since, until };
+  }
+  return out;
+}
+
+/**
+ * THE ROWS TO ASK AND THE ROWS LEFT OUT. `rows` are { path, id, ... }; a
+ * vendor "out" is left out whole, a vendor on "probe" keeps PROBE_PAGES rows
+ * (from different boards where it can, in path order) and leaves out the rest.
+ */
+export function splitForCoolDown(rows, coolDowns) {
+  const ask = [];
+  const left = [];
+  const probes = new Map();
+  const sorted = [...(Array.isArray(rows) ? rows : [])].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  for (const row of sorted) {
+    const v = idParts(row.id)?.source ?? "?";
+    const c = coolDowns?.[v];
+    if (!c) ask.push(row);
+    else if (c.mode === "out") left.push(row);
+    else probes.set(v, [...(probes.get(v) ?? []), row]);
+  }
+  for (const list of probes.values()) {
+    const picked = [];
+    const tokens = new Set();
+    for (const row of list) {
+      if (picked.length >= PROBE_PAGES) break;
+      const t = idParts(row.id)?.token;
+      if (!tokens.has(t)) { picked.push(row); tokens.add(t); }
+    }
+    for (const row of list) if (picked.length < PROBE_PAGES && !picked.includes(row)) picked.push(row);
+    ask.push(...picked);
+    left.push(...list.filter((r) => !picked.includes(r)));
+  }
+  return { ask, left };
+}
+
+/** What a record says it could not measure, as one sentence, or "" when it measured every served page. */
+export function notMeasurablePhrase(rec) {
+  const nm = Object.entries(rec?.notMeasurable ?? {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  if (!nm.length) return "";
+  const total = nm.reduce((s, [, n]) => s + n, 0);
+  const served = rec.served ?? (rec.checked ?? 0) + total;
+  const why = nm.map(([v, n]) => {
+    const c = rec.coolDown?.[v];
+    const how = c ? (c.mode === "probe" ? `, probed with ${PROBE_PAGES} pages after its cool-down` : `, challenged on ${c.since}, left out until ${c.until}`) : "";
+    return `${v} ${n}${how}`;
+  }).join("; ");
+  return `Not measurable from CI: ${total} of ${served} served pages (${served ? ((100 * total) / served).toFixed(1) : "0.0"}%): ${why}. The closed and unknown shares are of the ${rec.checked ?? 0} pages measured.`;
+}
+
+/** The verdict with the record's unmeasured pages said after it. */
+export function withCoverage(verdict, rec) {
+  const say = notMeasurablePhrase(rec);
+  return say && verdict ? { ...verdict, message: `${verdict.message}. ${say}` } : verdict;
+}
 
 /**
  * THE STOP RULE ON THE HISTORY. `history` is every record kept, one per UTC
@@ -262,14 +378,24 @@ export function stopRuleVerdict(history, date) {
 }
 
 /**
- * WHETHER THE STOP SWITCH IS OFF AS SERVED: every live posting page the check
- * reads carries markupWithheld "switch" in the live ledger. Nothing to read,
- * or any page still marked up or withheld for another reason, is "on": the
- * rule stays armed unless the remedy is seen on every page.
+ * WHETHER THE STOP SWITCH IS OFF AS SERVED: no live posting page the check
+ * reads carries JobPosting markup (each has a markupWithheld in the live
+ * ledger) and the switch is what withholds it ("switch" on at least one).
+ * Nothing to read, or any page still marked up, is "on": the rule stays armed
+ * unless the remedy is seen on every page.
+ *
+ * A page withheld for its own reason counts as off (2026-12-19): owner
+ * decision D7's carried pages ("name", "country") and an unread Workday page
+ * ("unread") carry no markup whichever way the switch is set, so the bake
+ * never writes "switch" on them. The 2026-12-15 bake wrote "switch" on 474
+ * live pages and "name" on one ADP page, and requiring "switch" on all 475
+ * would have answered a firing with "set JOB_POSTING_MARKUP to false", a
+ * remedy already live since 2026-11-29.
  */
 export function markupOffInLedger(ledger, paths) {
   const list = Array.isArray(paths) ? paths : [];
-  return list.length > 0 && list.every((p) => ledger?.postings?.[p]?.markupWithheld === "switch");
+  const why = list.map((p) => ledger?.postings?.[p]?.markupWithheld);
+  return list.length > 0 && why.every((w) => typeof w === "string" && w.length > 0) && why.includes("switch");
 }
 
 /**
@@ -316,7 +442,7 @@ const arg = (argv, name) => {
 };
 
 /** The whole check. Returns { code, record, verdict, history }. */
-export async function runClosureCheck({ site = "https://resumebooster.work", date = new Date().toISOString().slice(0, 10), history = [], budgetMs = CHECK_BUDGET_MS, fetchImpl = globalThis.fetch, log = () => {} } = {}) {
+export async function runClosureCheck({ site = "https://resumebooster.work", date = new Date().toISOString().slice(0, 10), history = [], budgetMs = CHECK_BUDGET_MS, timeoutMs = CLOSURE_READ_TIMEOUT_MS, fetchImpl = globalThis.fetch, log = () => {} } = {}) {
   const get = async (url) => {
     try {
       const r = await fetchImpl(url, { headers: { "User-Agent": "resumebooster-posting-closure-check/1.0" }, signal: AbortSignal.timeout(30_000) });
@@ -338,13 +464,36 @@ export async function runClosureCheck({ site = "https://resumebooster.work", dat
       return { path, id: idFromPostingPath(path), applyUrl };
     })));
   }
-  log(`checking ${rows.length} live posting pages at their employers`);
+  // A vendor that challenged lately is left out, or probed (COOL_DOWN_DAYS).
+  const coolDown = vendorCoolDowns(history, date);
+  const { ask, left } = splitForCoolDown(rows, coolDown);
+  log(`checking ${ask.length} of ${rows.length} live posting pages at their employers${left.length ? ` (${left.length} not measurable from CI: a vendor that challenged us is not asked)` : ""}`);
   // UKG is read too (STRUCTURED-B14): its opportunity page answers for itself.
-  const results = await readEmployers(rows, { fetchImpl, budgetMs });
-  const answers = new Map(rows.map((r) => [r.path, results.get(r.id) ?? { vendor: "?", state: "unknown", why: "unread" }]));
-  const record = { ...closureRecord(date, answers), markup: markupOffInLedger(ledger, paths) ? "off" : "on" };
+  const results = await readEmployers(ask, { fetchImpl, budgetMs, timeoutMs });
+  const answers = new Map(ask.map((r) => [r.path, results.get(r.id) ?? { vendor: "?", state: "unknown", why: "unread" }]));
+  const notMeasurable = {};
+  for (const r of left) { const v = idParts(r.id)?.source ?? "?"; notMeasurable[v] = (notMeasurable[v] ?? 0) + 1; }
+  const base = closureRecord(date, answers);
+  // The challenge dates ride forward on every record, and a probe's outcome is kept.
+  const lastChallenged = lastChallengedByVendor([...history, base]);
+  const probed = {};
+  for (const [v, c] of Object.entries(coolDown)) {
+    if (c.mode !== "probe") continue;
+    const b = base.byVendor[v];
+    probed[v] = !b ? "unread" : (b.why?.challenge ?? 0) > 0 || (b.why?.["vendor challenged"] ?? 0) > 0 ? "challenged" : "clean";
+  }
+  const record = {
+    ...base,
+    served: rows.length,
+    notMeasurable,
+    notMeasurableShare: rows.length ? Math.round((left.length / rows.length) * 10000) / 10000 : null,
+    coolDown,
+    lastChallenged,
+    ...(Object.keys(probed).length ? { probed } : {}),
+    markup: markupOffInLedger(ledger, paths) ? "off" : "on",
+  };
   const next = withRecord(history, record);
-  const verdict = withMarkupState(stopRuleVerdict(next, date), record);
+  const verdict = withCoverage(withMarkupState(stopRuleVerdict(next, date), record), record);
   // What each employer stated rides out beside the record (STRUCTURED-B2).
   const reads = new Map([...answers].map(([path, r]) => [path, { state: r.state, stated: r.stated ?? null }]));
   return { code: verdict.code, record, verdict, history: next, reads };
@@ -385,7 +534,7 @@ if (isMain && process.argv.includes("--propose")) {
   const already = history.find((r) => r && r.date === date);
   let out;
   if (already && judged(already)) {
-    const verdict = withMarkupState(stopRuleVerdict(history, date), already);
+    const verdict = withCoverage(withMarkupState(stopRuleVerdict(history, date), already), already);
     out = { code: verdict.code, record: already, verdict, history };
     console.log(`posting closure: ${date} was already measured today; re-reading its verdict`);
   } else {
@@ -397,6 +546,7 @@ if (isMain && process.argv.includes("--propose")) {
     for (const line of closureVendorLines(r)) console.log(`posting closure:   ${line}`);
     const challenges = closureChallenges(r);
     if (Object.keys(challenges).length) console.log(`posting closure: bot challenges (not retried; a vendor stops being asked after three): ${Object.entries(challenges).map(([v, c]) => `${v} ${c.challenge} challenged, ${c["vendor challenged"]} not asked`).join("; ")}`);
+    if (notMeasurablePhrase(r)) console.log(`posting closure: ${notMeasurablePhrase(r)}`);
     for (const p of r.closedPaths) console.log(`posting closure:   closed at the employer: ${p}`);
     if (argv.includes("--json")) console.log(`POSTING_CLOSURE_JSON ${JSON.stringify(r)}`);
     if (outFile) { mkdirSync(dirname(outFile), { recursive: true }); writeFileSync(outFile, JSON.stringify(r, null, 2)); }
@@ -414,5 +564,9 @@ if (isMain && process.argv.includes("--propose")) {
     }
   }
   console.log(`posting closure: ${out.verdict.message}`);
+  // THE VERDICT, ONE LINE, FOR THE ALARM'S NOTE: the issue comment says what
+  // the run said, the pages it could not measure included.
+  const verdictOut = arg(argv, "--verdict-out");
+  if (verdictOut) { mkdirSync(dirname(verdictOut), { recursive: true }); writeFileSync(verdictOut, String(out.verdict.message ?? "").replace(/[\r\n]+/g, " ").trim() + "\n"); }
   process.exit(out.code);
 }

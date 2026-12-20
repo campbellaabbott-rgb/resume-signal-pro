@@ -7,7 +7,8 @@
 // posting says markupWithheld "switch" makes the record's markup "off", and a
 // firing becomes exit 5, "markup off; measuring for re-enable", which the
 // workflow passes with a notice. The rule stays armed everywhere else: one
-// page still marked up, or withheld for another reason, is markup "on".
+// page still marked up, or no page withheld by the switch, is markup "on"
+// (a D7 or unread page carries no markup either way, 2026-12-19).
 import { describe, expect, it } from "vitest";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -26,10 +27,12 @@ const rec = (date: string, closed: number, definite: number, markup?: "on" | "of
 describe("whether the switch is off is read from the live ledger, page by page", () => {
   const paths = ["/jobs/posting/a/1", "/jobs/posting/a/2"];
   const ledger = (w: Array<string | undefined>) => ({ postings: Object.fromEntries(paths.map((p, i) => [p, { state: "live", ...(w[i] ? { markupWithheld: w[i] } : {}) }])) });
-  it("is off only when every live page says switch", () => {
+  it("is off only when no live page carries markup and the switch withholds it", () => {
     expect(markupOffInLedger(ledger(["switch", "switch"]), paths)).toBe(true);
     expect(markupOffInLedger(ledger(["switch", undefined]), paths)).toBe(false);
-    expect(markupOffInLedger(ledger(["switch", "unread"]), paths)).toBe(false);
+    // A page withheld for its own reason carries no markup either way (2026-12-19).
+    expect(markupOffInLedger(ledger(["switch", "unread"]), paths)).toBe(true);
+    expect(markupOffInLedger(ledger(["unread", "name"]), paths)).toBe(false);
   });
   it("is on when there is nothing to read", () => {
     expect(markupOffInLedger(ledger(["switch", "switch"]), [])).toBe(false);
