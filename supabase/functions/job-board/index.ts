@@ -3629,12 +3629,9 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           // and the structured parse feeds the salary-floor filter/benchmarks.
           const salaryText = (clean(j.salary?.slice(0, 200) ?? null) || null) ?? (lightDescs ? null : extractSalary(descs.get(j.id) ?? null));
           // Rationale: docs/job-board-index-notes.md#n588-if-isdatedbefore-posted-freshcutoffms-ag
-          if (isDatedBefore(posted, freshCutoffMs)) {
-            agedOutIds.add(j.id);
-            const lo = loOn ? longOpenRow(j, posted, freshCutoffMs, loNow, lightDescs ? null : (descs.get(j.id) ?? null), s.agency === true) : null;
-            if (lo) longRows.push(lo);
-            continue;
-          }
+          const lo = loOn && isDatedBefore(posted, freshCutoffMs) ? longOpenRow(j, posted, freshCutoffMs, loNow, lightDescs ? null : (descs.get(j.id) ?? null), s.agency === true) : null;
+          if (lo) longRows.push(lo);
+          if (isDatedBefore(posted, freshCutoffMs)) { agedOutIds.add(j.id); continue; }
           // XR-1: an announcement past the close date its agency states is not stored.
           if (statedClosed(j, Date.now())) continue;
           // Rationale: docs/job-board-index-notes.md#t105-89

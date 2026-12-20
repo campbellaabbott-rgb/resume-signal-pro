@@ -57,8 +57,12 @@ describe("1. nothing but the table's own migration and long-open.ts names the ta
   });
   it("the board's postings writer never receives an older row: it is collected before the `continue` that keeps it out of rowsById", () => {
     const src = read("supabase/functions/job-board/index.ts");
-    const at = src.indexOf("agedOutIds.add(j.id);");
-    const block = src.slice(at, src.indexOf("continue;", at) + 9);
+    // The row is collected on the line before the one-line aged-out `continue` (that line's spelling is pinned by the XR-1 guard).
+    const at = src.indexOf("const lo = loOn && isDatedBefore(posted, freshCutoffMs)");
+    expect(at).toBeGreaterThan(-1);
+    const end = src.indexOf("if (isDatedBefore(posted, freshCutoffMs)) { agedOutIds.add(j.id); continue; }", at);
+    expect(end).toBeGreaterThan(at);
+    const block = src.slice(at, end);
     expect(block).toMatch(/longRows\.push\(lo\)/);
     expect(block).not.toMatch(/rowsById/);
     // A windowed read only adds: the sync reuses the closure prune's own flag (`const truncatedFetch = r.windowed === true;`), spelled once.
@@ -236,7 +240,8 @@ describe("6. every surface asks only on an explicit opt-in", () => {
   });
   it("the site asks only from the employer page's own older-roles list", () => {
     const asking = walk("src").filter((f) => /\.(ts|tsx)$/.test(f) && !f.includes("/test/") && /["']long-open["']/.test(read(f)));
-    expect(asking).toEqual(["src/components/jobs/OlderRolesStillOpen.tsx"]);
+    // invoke-job-board.ts only names it in the pass door's counted list, which mirrors the edge's BUDGETED_ACTIONS; it asks for nothing.
+    expect(asking.sort()).toEqual(["src/components/jobs/OlderRolesStillOpen.tsx", "src/lib/invoke-job-board.ts"]);
   });
 });
 
