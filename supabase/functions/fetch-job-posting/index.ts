@@ -28,7 +28,8 @@ import { runtimeResolver } from "./net-guard.ts";
 // in 4 s is answered busy and nothing is sent (the read falls back to the posting's own page, which states no delay).
 // The host is judged without its trailing dots, which the host list forgives: a link or redirect that spells a paced
 // host with one takes the same slot and is sent under the bare name; a paced host on a port of its own is not sent.
-const FN_BUILD = "fetch-job-posting.2026-11-19.1";
+// 2026-12-19.1: re-stamp only, so a deploy of what changed since 2026-11-19.1 (extract.ts, this file) can be told from the live build.
+const FN_BUILD = "fetch-job-posting.2026-12-19.1";
 
 const fetchImpl = (url: string, init: RequestInit) => fetch(url, init);
 // The resolver's DNS-over-HTTPS host is fixed and paced by no one; every request the handler sends is gated.

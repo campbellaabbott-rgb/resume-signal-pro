@@ -45,7 +45,8 @@ import { keyMatches } from '../_shared/admin-key.ts';
 // included, carries this in x-fn-build.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, ops-alerts lane): the spike mail is sent from our own domain first and Resend's onboarding sender second, and one nobody accepted gives its six-hour door back.
 // 2026-11-21.1 (bug round of 2026-11-19, ops-alarm lane, OPS-M1 and OPS-2): an error wave with no visitor id mails the owner, and each error code has its own six-hour door, a wave's apart from a visitor spike's.
-const FN_BUILD = 'check-error-spikes.2026-11-21.1';
+// 2026-12-19.1: re-stamp only, so a deploy of what changed in this file since 2026-11-21.1 can be told from the live build.
+const FN_BUILD = 'check-error-spikes.2026-12-19.1';
 
 /** At most one mail per door per this many minutes, however often it runs. */
 const MAIL_COOLDOWN_MINUTES = 360;
