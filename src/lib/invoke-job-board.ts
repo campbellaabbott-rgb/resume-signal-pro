@@ -35,7 +35,7 @@ import { BOARD_PASS_HEADER, boardPassEnabled, ensureBoardPass, forgetBoardPass, 
  * pass is required for. A body with no action is a list.
  */
 export const BOARD_COUNTED_ACTIONS: ReadonlySet<string> = new Set([
-  "list", "detail", "facets", "company-suggest", "exists", "semantic-search", "application-questions", "verify",
+  "list", "detail", "facets", "company-suggest", "exists", "resolve", "semantic-search", "application-questions", "verify",
 ]);
 
 const actionOf = (options?: FunctionInvokeOptions): string =>

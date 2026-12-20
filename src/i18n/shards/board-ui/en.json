@@ -30,6 +30,12 @@
     "orderFitScoring": "scoring these postings against your résumé…",
     "orderFitLimited": "not ranked yet — the fit-scoring allowance is used up for now, so these postings have not been scored.",
     "orderFitFailed": "not ranked — the scorer did not answer for these postings just now.",
-    "orderFitUnreadable": "not ranked — the scorer could not read these postings: it reads English keywords only, and found no skill or tool it knows in the descriptions we hold."
+    "orderFitUnreadable": "not ranked — the scorer could not read these postings: it reads English keywords only, and found no skill or tool it knows in the descriptions we hold.",
+    "resumePlaceNear": "Near {{place}} (from your résumé)",
+    "resumePlaceRemote": "Remote in {{place}} (from your résumé)",
+    "resumePlaceWidened": "Few openings near {{from}} right now, so we widened to remote roles in {{to}}.",
+    "resumeDescriptionOnlyHidden": "{{n}} postings that name “{{role}}” only in their description are left out — search it yourself to see them.",
+    "matchesSearchedNear": "Searched live company job boards for {{role}} near {{place}} — the occupation and place this résumé names — then ranked by the same deterministic fit scoring as your report.",
+    "matchesSearchedRemote": "Searched live company job boards for remote {{role}} roles in {{place}} — the occupation and place this résumé names — then ranked by the same deterministic fit scoring as your report."
   }
 }

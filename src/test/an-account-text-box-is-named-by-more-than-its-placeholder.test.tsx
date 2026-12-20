@@ -17,7 +17,7 @@
  * a click, or behind the agent's switch, cannot be left out.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -61,7 +61,12 @@ vi.mock("@/hooks/useAgentSender", () => ({ useAgentSender: () => ({ online: true
 // The queue's criteria render only with the agent's switch on, as the agent
 // suites load the panel; the source sweep below covers the shipped build.
 vi.mock("../../supabase/functions/_shared/apply-agent-switch", () => ({ APPLY_AGENT_ON: true, AGENT_PRODUCTS_ON_SALE: true, APPLY_ASSISTANT_ON_SALE: false }));
-vi.mock("@/pages/Jobs", async () => ({ FILL_RATE_MIN_TRACKING_DAYS: (await import("@/lib/hiring-record-gate")).FILL_RATE_MIN_TRACKING_DAYS }));
+// The tracker rows' board facts read the board's verdict functions; this file
+// does not judge them, so every employer reads as unknown (nothing prints).
+vi.mock("@/pages/Jobs", async () => ({
+  FILL_RATE_MIN_TRACKING_DAYS: (await import("@/lib/hiring-record-gate")).FILL_RATE_MIN_TRACKING_DAYS,
+  gatedVerdict: () => "unknown", growthVerdict: () => "unknown", activelyHiringVerdict: () => "unknown",
+}));
 vi.mock("@/components/Header", () => ({ Header: () => null }));
 vi.mock("@/components/Footer", () => ({ Footer: () => null }));
 vi.mock("@/components/ProSubscriptionCard", () => ({ ProSubscriptionCard: () => null }));
@@ -110,6 +115,9 @@ describe("mounted: every box with a placeholder keeps a name after typing", () =
   it("the tracker's boxes and the morning queue's criteria are each named by their placeholder's words", async () => {
     render(<MemoryRouter><Account /></MemoryRouter>);
     await act(async () => { for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0)); });
+    // A new account folds the tracker away (ease audit 2026-12-19); open it to reach its boxes.
+    fireEvent.click(screen.getByText("Show all account tools"));
+    await act(async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0)); });
     const boxes = [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[placeholder], textarea[placeholder]")];
     // Company and Role on the tracker; roles and places in the queue's criteria.
     expect(boxes.length).toBeGreaterThanOrEqual(4);

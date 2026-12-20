@@ -6,6 +6,7 @@ import ts from "typescript";
 import { normalizeTeamtailor, xmlBlocks } from "../../supabase/functions/job-board/normalize";
 import { lapTotal, stampFeedTotal } from "../../supabase/functions/job-board/read-window";
 import { codeOf } from "./helpers/strip-comments";
+import { ChallengeLog } from "../../supabase/functions/job-board/vendor-outage";
 
 /**
  * A TEAMTAILOR FEED OF A HUNDRED WAS READ AS THE WHOLE BOARD.
@@ -72,6 +73,7 @@ function shippedFetchBoard(f: ReturnType<typeof feed>) {
     MAX_POSTINGS_PER_VISIT: MAX,
     TT_PAGE: num("TT_PAGE", 100),
     console: { warn: () => {}, log: () => {}, error: () => {} },
+    CHALLENGES: new ChallengeLog(), // breaker-1219: fetchBoard names a challenged 403 from it
   };
   const src = ["fetchTeamtailor", "fetchBoard"].filter(has).map(lifted).join("\n");
   const keys = Object.keys(names);

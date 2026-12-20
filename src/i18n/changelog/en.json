@@ -1703,6 +1703,10 @@
     "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty": {
       "title": "Put our job board on your own site: one board, or one per specialty",
       "description": "If you run a website, the new Job board for your site page (in the More menu) gives you two lines of code that show live jobs straight from employers' own career pages on your site. Pick a ready-made board, either every field or one specialty such as healthcare or engineering, press Copy and paste it into your page. You can also build your own with a role, a place, remote only, how many jobs to show and a light or dark look, and put several specialty boards on one page. It is free, needs no account, and each board sizes itself to fit."
+    },
+    "freeJobAlertsByEmailForTheRolesYouWant": {
+      "title": "Free job alerts by email for the roles you want",
+      "description": "Tell us a role and, if you like, a place or remote only, and we email you on any day companies post new matching jobs on their own job boards, never an email with nothing in it. It is free, needs no account, starts with one confirmation email and stops with one click. Job alerts is in the More menu, a job page offers an alert for roles like it, and you can ask for one from Claude or ChatGPT through our connector."
     }
   }
 }

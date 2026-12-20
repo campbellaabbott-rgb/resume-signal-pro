@@ -1703,6 +1703,10 @@
     "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty": {
       "title": "Zet onze vacaturebank op je eigen site: één bank, of één per specialisme",
       "description": "Heb je een website, dan geeft de nieuwe pagina Vacaturebank voor je site (in het menu Meer) je twee regels code die actuele vacatures rechtstreeks van de eigen vacaturepagina’s van werkgevers op je site tonen. Kies een kant-en-klare bank, alle vakgebieden of één specialisme zoals zorg of techniek, druk op Code kopiëren en plak hem in je pagina. Je kunt ook je eigen bank maken met een functie, een plaats, alleen op afstand, hoeveel vacatures en een licht of donker uiterlijk, en meerdere specialismen op één pagina zetten. Het is gratis, je hebt geen account nodig en elke bank past zijn hoogte zelf aan."
+    },
+    "freeJobAlertsByEmailForTheRolesYouWant": {
+      "title": "Gratis vacature-alerts per e-mail voor de functies die je zoekt",
+      "description": "Geef een functie op en, als je wilt, een plaats of alleen op afstand, en we mailen je op elke dag dat bedrijven nieuwe passende vacatures op hun eigen vacaturepagina’s zetten, nooit een lege e-mail. Het is gratis, je hebt geen account nodig, het begint met één bevestigingsmail en stopt met één klik. Vacature-alerts staat in het menu Meer, een vacaturepagina biedt een alert voor vergelijkbare functies, en je kunt er een aanvragen vanuit Claude of ChatGPT via onze connector."
     }
   }
 }

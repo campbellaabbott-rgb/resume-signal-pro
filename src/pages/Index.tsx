@@ -2775,12 +2775,15 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
       
       {/* StickyBottomCTA only shown before results — once results are visible the
           report's Next steps section is the primary CTA */}
-      {!freeKeywordResult && (
+      {/* Hidden while a scan runs too: the $5 bar covered the progress card on a phone (2026-12-19). */}
+      {!freeKeywordResult && !(isLoading || isFreeScanLoading) && (
         <StickyBottomCTA isLoading={isLoading} />
       )}
 
       <FloatingUploadButton
-        hasContent={showFloatingScan}
+        // Not while a scan runs: "Step 1: Verify Resume" floated over the
+        // progress card for the whole minute (seen live 2026-12-19).
+        hasContent={showFloatingScan && !isLoading && !isFreeScanLoading}
         scanComplete={!!freeKeywordResult}
         trigger={floatingScanTrigger}
       />

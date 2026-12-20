@@ -36,7 +36,9 @@
     "companies": "Companies",
     "forAiChats": "For AI chats",
     "more": "More",
-    "language": "Language"
+    "language": "Language",
+    "jobAlerts": "Job alerts",
+    "jobWidget": "Job board for your site"
   },
   "hero": {
     "badge": "Live job board — every posting read from the employer's own hiring system",

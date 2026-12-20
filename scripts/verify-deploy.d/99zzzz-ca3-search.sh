@@ -7,8 +7,8 @@
 # Named 99zzzz-ca3-search so it sorts after 99zzzz-ca3-apply.sh (README.md here).
 #
 # THE CLAIMS, one line each (the deploy note's W1 and W3 sentences):
-#   S1  "registered nurse jobs Austin TX" is searched as registered nurse in
-#       Austin, TX: a trailing place with no "in";
+#   S1  "registered nurse jobs Columbus OH" is searched as registered nurse in
+#       Columbus, OH: a trailing place with no "in" (Austin, the 11-08 example, has been a metro since 2026-12-19 and goes as "Austin");
 #   S2  "Customer Service TX" is searched whole: no town called Service (the
 #       recheck's negative; title words before a state code are no city);
 #   S3  a location argument "London, UK" is searched as London in GB;
@@ -69,7 +69,7 @@ if [ "$VD99CS_LIVE" = 1 ]; then
   VD99CS_JSON4=$(VD99CS_IDS="$VD99CS_IDS" node -e 'process.stdout.write(JSON.stringify((process.env.VD99CS_IDS||"").split(" ").filter(Boolean).slice(0,4)))')
   VD99CS_LINKS=$(VD99CS_ID1="$VD99CS_ID1" VD99CS_EU="$VD99CS_EU" node -e 'const e=process.env;const out=[];if(e.VD99CS_ID1)out.push("https://resumebooster.work/jobs?job="+encodeURIComponent(e.VD99CS_ID1));out.push("not-an-id");const m=/^greenhouse:eu~([^:]+):(\d+)$/.exec(e.VD99CS_EU||"");if(m)out.push("https://job-boards.eu.greenhouse.io/"+m[1]+"/jobs/"+m[2]);process.stdout.write(JSON.stringify(out))')
 
-  vd99cs_call /tmp/vd_99cs_s1.json search_jobs '{"query":"registered nurse jobs Austin TX"}'
+  vd99cs_call /tmp/vd_99cs_s1.json search_jobs '{"query":"registered nurse jobs Columbus OH"}'
   vd99cs_call /tmp/vd_99cs_s2.json search_jobs '{"query":"Customer Service TX"}'
   vd99cs_call /tmp/vd_99cs_s3.json search_jobs '{"query":"software engineer","location":"London, UK"}'
   vd99cs_call /tmp/vd_99cs_s4.json search_jobs '{"query":"part-time jobs near Manchester UK"}'
@@ -94,7 +94,7 @@ const judge=(tag,f,fn)=>{const x=res(f);if(!x){ok(false,tag+" answered no result
   if(x.r.isError){ok(false,tag+" refused: "+x.text.slice(0,160));return}fn(x.sc)};
 const li=(sc)=>sc.locationInterpreted||{};const E=process.env;
 judge("S1","/tmp/vd_99cs_s1.json",(sc)=>{const l=li(sc);
-  ok(l.query==="registered nurse"&&l.location==="Austin, TX","S1 \"registered nurse jobs Austin TX\" read as "+JSON.stringify({query:l.query,location:l.location})+" (want registered nurse in Austin, TX)")});
+  ok(l.query==="registered nurse"&&l.location==="Columbus, OH","S1 \"registered nurse jobs Columbus OH\" read as "+JSON.stringify({query:l.query,location:l.location})+" (want registered nurse in Columbus, OH)")});
 judge("S2","/tmp/vd_99cs_s2.json",(sc)=>{const l=sc.locationInterpreted;
   ok(Array.isArray(sc.jobs)&&!(l&&/service/i.test(String(l.location||""))),"S2 \"Customer Service TX\" read as "+(l?JSON.stringify({query:l.query,location:l.location}):"the query as typed")+" (want no town called Service)")});
 judge("S3","/tmp/vd_99cs_s3.json",(sc)=>{const l=li(sc);

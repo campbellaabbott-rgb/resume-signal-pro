@@ -52,7 +52,7 @@
 //
 // Pure: no I/O, so the Node suite walks every positive and negative.
 
-import { METRO_ALIASES, STATE_ALIASES } from "../_shared/location-terms.ts";
+import { METRO_ALIASES, METRO_STATE, STATE_ALIASES } from "../_shared/location-terms.ts";
 import { countryMentions, KNOWN_COUNTRY_CODES } from "../_shared/work-countries.ts";
 import { KNOWN_CITIES } from "./known-cities.ts";
 
@@ -372,7 +372,9 @@ function trailingPlace(query: string): { head: string; location: string; words: 
       // before the code count only when they are a city of the board's own
       // table or a metro shorthand it expands; anything else stays whole, as
       // main sends it.
-      const metro = capitalised ? metroAlias(city) : null;
+      // A metro named with ANOTHER state's code is that state's town: "Austin MN" is not the Austin, TX metro (2026-12-19).
+      const metroState = METRO_STATE[norm(city)];
+      const metro = capitalised && (!metroState || metroState === last.toUpperCase()) ? metroAlias(city) : null;
       const known = capitalised && !metro && knownCity(city) !== null;
       if (head && (known || metro) && !titled && !NAME_BEFORE_PLACE.test(head) && !PREPOSITION_AT_END.test(head)) {
         // A metro shorthand goes as itself, so the board expands it ("Bay Area" is three cities, "Bay Area, CA" none).

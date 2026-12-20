@@ -35,7 +35,10 @@
       "retry": "Erneut versuchen",
       "title": "Anmeldung abschließen",
       "unreachable": "Wir konnten den Anmeldeserver nicht erreichen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut; der Link ist weiterhin gültig.",
-      "working": "Sie werden angemeldet…"
+      "working": "Sie werden angemeldet…",
+      "signupBody": "Drücken Sie auf Weiter, um Ihre Adresse zu bestätigen und Ihr Konto zu öffnen. Der Link funktioniert nur einmal.",
+      "signupExpired": "Dieser Bestätigungslink ist abgelaufen oder wurde schon verwendet. Wenn Sie Ihre Adresse bereits bestätigt haben, melden Sie sich einfach an. Wenn nicht, melden Sie sich mit E-Mail und Passwort an, dann bieten wir Ihnen einen neuen Link an.",
+      "signupTitle": "E-Mail bestätigen"
     },
     "confirmationOnItsWay": "Wenn sich diese Adresse anmelden kann, ist eine Bestätigungs-E-Mail unterwegs. Sie kommt meist innerhalb einer Minute an.",
     "continue": "Weiter",
@@ -43,6 +46,7 @@
       "button": "Neues Konto anlegen",
       "offer": "Neu hier? Sie können mit diesem Passwort ein Konto für {{email}} anlegen.",
       "refused": "Mit dieser E-Mail-Adresse und diesem Passwort konnten wir kein Konto anlegen.",
+      "rule": "Ein neues Passwort braucht mindestens 8 Zeichen und darf kein gängiges sein.",
       "tooShort": "Ein neues Konto braucht ein Passwort mit mindestens 8 Zeichen."
     },
     "email": {
@@ -152,6 +156,9 @@
     "title": "Anmelden oder kostenloses Konto erstellen",
     "usePassword": "Stattdessen ein Passwort verwenden",
     "weakPassword": "Dieses Passwort ist zu schwach oder zu verbreitet. Verwenden Sie mindestens 8 schwer zu erratende Zeichen.",
-    "whatWeKeep": "Was wir speichern"
+    "whatWeKeep": "Was wir speichern",
+    "confirmAnyDevice": "Der Link funktioniert auf jedem Gerät und öffnet Ihr Konto, wo Ihr erster Schritt das Hinzufügen Ihres Lebenslaufs ist.",
+    "network": "Wir konnten den Anmeldeserver nicht erreichen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "timeout": "Der Anmeldeserver hat zu lange nicht geantwortet. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
   }
 }

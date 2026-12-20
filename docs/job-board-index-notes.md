@@ -26369,3 +26369,1046 @@ emitted names out of index.ts so this cannot drift again.
 No `?? r.companyToken` fallback: the guard rejected it, correctly. rowToJob
 is the only producer of these rows, it emits `token`, and a fallback to a
 name nothing emits is dead code that quietly re-legitimises the mistake.
+
+## n1853-import-type-jobsource-from-sources-ts
+
+In `supabase/functions/job-board/id-resolve.ts`, above: `import type { JobSource } from "./sources.ts";`
+
+A LINK OR A PIECE OF AN ID, READ AS THE BOARD ID IT NAMES (job-board .109,
+lane mcp/1219-every-call; the owner's 30-day connector stats: get_job 184 of
+189 calls refused as invalid arguments).
+
+A search card hands an AI two things it may paste back: the id
+(paylocity:<token>:<key>) and the employer's applyUrl
+(https://recruiting.paylocity.com/recruiting/jobs/Details/4691542). Measured
+live 2026-12-19, get_job refused the applyUrl, the bare key and the id
+without its vendor as "not a job id from this board", although the board held
+the posting. agent-mcp reads the Greenhouse, Lever, Ashby and Workable links
+itself; everything else is planned here and looked up by the `resolve`
+action, read-only.
+
+THE PLAN, NEVER A SCAN. Every candidate is a whole primary key
+(<source>:<token>:<key>) built from the catalogue in memory, or an apply_url
+read under at most twenty company_token values (job_board_postings_company_token_idx).
+No LIKE, no unindexed column: an id the plan cannot name is not looked up.
+
+Pure: no I/O. The action in index.ts runs the plan.
+
+## n1854-export-function-keysofurl-u-url-string
+
+In `supabase/functions/job-board/id-resolve.ts`, above: `export function keysOfUrl(u: URL): string[] {`
+
+The keys a link may carry, the most likely first: from the last path segment
+back, each segment's leading number ("8788406-manager", Teamtailor), its
+part after the last "_" ("Manager_R1135308-1", Workday), the segment whole
+(a Breezy key keeps its slug), then each query
+value (opportunityId, gh_jid). A key holds a digit: "jobs", "en-US" and
+"careers" are never tried.
+
+## n1855-export-function-planresolve-ref-string-c
+
+In `supabase/functions/job-board/id-resolve.ts`, above: `export function planResolve(ref: string, catalog: readonly JobSource[]): ResolvePlan {`
+
+THE PLAN FOR ONE REF. A link: the boards it names (its host's catalogue
+entry, a token it spells, a tenant~dc~site whose parts it spells) under its
+keys; its apply_url under the boards it names; and, only when it names no
+board (a Paylocity or iCIMS link names none), every board of the hiring
+system its host belongs to under its first key (wideIds). "<token>:<key>" and "<vendor>:<key>": every board holding that token,
+or every board of that vendor. A bare key, or text: nothing (no vendor and
+no employer to try it under).
+
+## n1856-export-function-pickresolved-ref-string
+
+In `supabase/functions/job-board/id-resolve.ts`, above: `export function pickResolved(ref: string, plan: ResolvePlan, rows: ReadonlyArray<{ id: string; apply_url?: string | null }>): { id: string |`
+
+The one id the rows found name: the row whose apply_url is the link sent,
+else the only row, else none (ambiguous: an iCIMS requisition number is
+per employer, so "4956" can be two postings).
+
+## n1857-const-refs-array-isarray-body-refs
+
+In `supabase/functions/job-board/index.ts`, above: `const refs = Array.isArray(body.refs) ? [...new Set(body.refs.filter((x): x is string => typeof x === "string" && x.trim() !== ""))].slice(0`
+
+A link or a piece of an id, read as the board id it names (.109,
+id-resolve.ts). Read-only; every read is a whole primary key or an
+apply_url under at most twenty company_token values. Up to 10 refs.
+
+## n1858-const-k-_000
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const K = 1_000;`
+
+Salary mining: extract a pay range from a posting's own description text.
+Pay-transparency laws mean many postings embed the range as prose even when
+the ATS feed has no structured salary field — this recovers it HONESTLY: the
+returned string is the company's own verbatim text (whitespace-collapsed),
+never a reformatting or an estimate, and extraction is deliberately
+conservative (clear ranges, or a single figure tied to a pay period) so a
+bonus/stipend figure is never presented as compensation.
+
+## n1859-const-range_re-new-regexp-money-s
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const RANGE_RE = new RegExp('(${MONEY})(?:\\s*${PERIOD})?${RANGE_SEP}(${MONEY})(\\s*${PERIOD})?', "i");`
+
+A period may follow EACH figure ("$17.00/hr - $38.00/hr", "$25 per hour -
+$30 per hour"): with only one slot, after the second, the first figure's
+period stopped the range and the single-figure pattern took the low end
+alone, so a $17-$38 job printed "$17.00/hr" (L7-07). Group 3 is the period
+either figure states.
+
+## n1860-const-not_pay-bonus-sign-on-stipend
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const NOT_PAY = /bonus|sign[- ]?on|stipend|reimburse|referral|allowance|credit|deposit|discount|401|gift|donat\w*|charit\w*|quota|revenue|bo`
+
+Figures near these words are one-offs, not compensation.
+Context words that mean the nearby dollar figure is NOT this job's pay.
+Extended 2026-07-26 after live mining incidents: "$500,000 annually" from a
+company's CHARITY boilerplate ("we donate…"), a "£500k quota" (sales target)
+mined as salary, and revenue/funding brags — all of which topped the
+highest-pay sort. The window check runs against ±40 chars of the match, so
+these words only suppress figures they actually describe.
+
+## n1861-export-interface-parsedsalary
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `export interface ParsedSalary {`
+
+── structured parsing (for the salary-floor filter + benchmarks) ───────────
+Parses OUR OWN stored salary strings (vendor-structured like lever's
+"$136k–227k/per-year-salary", ashby's "$135K – $180K", recruitee's formatter,
+and the miner's verbatim prose) into a comparable annualized floor. Honest
+annualization: hourly×2080, weekly×52, monthly×12; when no period is stated,
+only values that can't be anything but annual (≥20k) are accepted. Currency
+is NOT converted — the number filters as stated in the posting's own currency.
+
+## n1862-currency-string-null
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `currency: string | null;`
+
+Currency as the posting states it: an explicit ISO code wins; else the
+symbol maps € → EUR, £ → GBP, and a bare $ → USD (documented heuristic —
+explicit CA$/A$/CAD/AUD are caught first). null when nothing is stated,
+so aggregates can group by currency instead of mixing € with $.
+
+## n1863-annualmultiplier-number-null
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `annualMultiplier: number | null;`
+
+The factor `min` was multiplied by to get `annualMin` — 2080 for an hourly
+rate, 260 for a day rate, 52 weekly, 12 monthly, 1 for an already-annual
+figure; null exactly when annualMin is null.
+
+This exists so the annual figure and the salary string the board DISPLAYS
+can be checked against each other instead of trusted: annualMin is always
+Math.round(min * annualMultiplier), and when `period` is stated the
+multiplier is always PERIOD_MULTIPLIER[period]. The "$160-160/per-day-wage"
+incident was exactly this disagreement — the text said day, the stored
+annual (332,800) had been computed at 2080 h/yr — and nothing in the
+returned shape made the contradiction visible.
+
+## n1864-parttimesignal-string-null
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `partTimeSignal: string | null;`
+
+The literal part-time / casual / as-needed signal found in the posting, or
+null. Reported even when it changed nothing (a stated annual salary is not
+re-derived from hours), so callers can see WHY a rate went un-annualized.
+
+## n1865-const-p_iso-b-usd-eur-gbp
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const P_ISO = /\b(USD|EUR|GBP|CAD|AUD|NZD|CHF|SEK|DKK|NOK|PLN|INR|SGD|JPY|BRL|MXN|PHP|HKD|TWD|ARS|CLP|COP|DOP|UYU)\b/i;`
+
+Explicit ISO codes beat symbols; dollar-prefix variants beat the bare $.
+Every known non-US dollar sign (MX$, R$, NZ$, HK$, S$…) MUST be checked
+before the bare-$ fallback — otherwise a peso or real posting gets labeled
+USD and its high nominal value tops the salary ranking (live incident:
+MX$1,152,000 ≈ $63k ranked as $1.15M).
+
+## n1866-const-bare_dollar_by_country-record-stri
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const BARE_DOLLAR_BY_COUNTRY: Record<string, string> = {`
+
+Bare-$ countries whose local currency ALSO writes plain "$". A Toronto
+posting saying "$120,000" means CAD — labeling it USD both inflates its
+rank (~1.37x) and lies about the offer. When the caller knows the posting's
+country, the bare $ resolves to that country's dollar; US and unknown stay
+USD (the documented heuristic — most bare-$ postings are US).
+
+## n1867-const-bare_dollar_peso-record-string-str
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const BARE_DOLLAR_PESO: Record<string, string> = {`
+
+These countries write their peso with a plain "$" too, but most bare-$ rows
+placed there are remote jobs paid in US dollars ("$75,000–$100,000" in
+Bogotá, "$60/hr" in Chile). The bare $ is read as the peso only when, read
+as dollars, the figure would pay a million a year or more.
+
+## n1868-const-parity_currencies-new-set-usd-eur
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const PARITY_CURRENCIES = new Set(["USD", "EUR", "GBP", "CAD", "AUD", "NZD", "CHF", "SGD"]);`
+
+Currencies roughly at dollar parity (within ~2x). For these, a "monthly"
+figure above 35k (≥$420k/yr annualized) is almost always an annual salary
+someone mislabeled — annualizing it would amplify the posting's own typo
+12x and crown it the board's top job. High-nominal currencies (INR, MXN,
+PHP, JPY…) keep the wide cap: ₱90,000/month is a normal wage.
+
+## n1869-const-p_money-s-d-d-d
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const P_MONEY = /[$€£]?\s?(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:\.\d{1,2}|,\d{2}(?![\d,])(?!\.\d))?)\s?([kK])?/;`
+
+── a two-digit tail is a decimal, in every locale ──────────────────────────
+Separator-grouped form first ("120,000" / "50.000"), else plain digits with
+an optional decimal tail ("4000", "22.5") — a bare "4000" must parse whole,
+not "400".
+
+THE TAIL LENGTH DECIDES, NOT THE SEPARATOR. A comma before THREE digits is
+genuinely ambiguous and stays a thousands group: "1.500" and "1,500" are
+1500 here, and parseMoney's comment above plus readsDotThreeAsRate below
+exist because that reading is right for European grouping and only the
+posting's locale can overturn it. A comma before exactly TWO digits is not
+ambiguous at all — no thousands group has two digits — so it can only be a
+decimal point, which is how most of Europe writes one.
+
+Until this line read it that way, the comma split the figure in half.
+P_RANGE is two of these patterns with a dash between, so on ouihelp's own
+greenhouse footer "€14,61 — €14,61" the first alternative failed (",61" is
+not a 3-digit group), the second matched the bare "14", the range separator
+did not follow, and the engine restarted INSIDE the number: it matched the
+decimal tail "61" as the low end and the next figure's "14" as the high end.
+A €14.61/hour rate was read as a range from 61 to 14 — max below min, so
+annualisation refused and the columns stored NULL. Where the two halves
+happened to ascend the damage was worse than a null, because the wrong pair
+annualised cleanly: "€ 18,10 – € 19,51" stored 10 x 2080 = 20,800 and
+19 x 2080 = 39,520 beside a card printing €18.10–€19.51, and "$ 19,08 -
+$ 30,53" stored a floor of 16,640 against a true 39,686 (58% low).
+
+MEASURED LIVE 2026-09-27 with the anon key, one stream per vendor: 684 rows
+on NINE boards carry the shape — greenhouse ouihelp 550 and joya 114,
+smartrecruiters Securitas 8 and Flink 5, workday Ia 2 / Assurant 2 /
+Enzazaden 1, oracle CareOne 1 and IHG 1. 643 of the 684 store NULL today and
+41 store a wrong figure. Boards were found by censusing every servable
+posting placed in any of the 64 comma-decimal countries the board holds
+(80,006 rows walked, groupSimilar off so the cluster fold hides nothing) and
+then walking each discovered board to its exact countOnly total; a separate
+60,000-row offset sample of the whole board found one further board and
+nothing else, which is what bounds the residual at roughly a dozen rows.
+Note where the rows are: 29 of the 74 shape-carrying rows found by the
+country census sit on postings whose country is NULL, so a locale-conditioned
+rule would have missed most of the population — this one is unconditional
+because the two-digit tail needs no locale to disambiguate it.
+
+The lookaheads are what keep it from firing on the shapes that are NOT a
+decimal. `(?![\d,])` refuses a tail followed by another separator, which is
+Indian lakh grouping — ashby/Oscilar states "₹66,21,800 – ₹96,56,800" and
+",21" there is a grouping step, not 66.21 (found in the offset sample).
+`(?!\.\d)` refuses a mixed "1,23.456". And the whole alternative sits AFTER
+the grouped one, so any figure a thousands group can explain is still read
+as thousands.
+
+THE ONE RESIDUAL, CHOSEN RATHER THAN OVERLOOKED. A US posting that TYPOS its
+thousands separator — "$55,00 - $65,00" for 55,000 to 65,000 — used to parse
+to nothing and now parses to 55 and 65, which the unlabeled-hourly inference
+reads as an hourly pair. That reading is wrong about the employer's intent and
+right about their digits, and there is no rule that separates it from the
+Securitas row two paragraphs up without asking the locale, which this
+deliberately does not do. Measured: 0 of 13,936 live stored strings carry a
+two-digit comma tail in a dot-decimal locale except two, and neither is this
+shape — CareOne "$50.00 - $65,00 Hourly" (unchanged either way) and oracle/IHG
+"$15.00 to $18,12" (improved, ceiling 18 -> 18.12). If a "$55,00" row is ever
+found, the reading was decided here and is not an oversight.
+
+## n1870-const-p_hour-per-s-hour-s
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const P_HOUR = /per[\s-]?hour|\/\s?hr\b|\/\s?hour|hourly|hour-?wage|\ban?\s+hour\b/i;`
+
+"an hour"/"a year" are Workday's OWN payRange phrasing ("$29.20 an hour")
+— absent from this vocabulary, 17,641 vendor-stated workday salaries sat
+unannualized (measured 2026-08-24).
+
+## n1871-const-p_day-per-s-day-s
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const P_DAY = /per[\s-]?day|\/\s?day\b|\bdaily\b|day-?rate|day-?wage|\ba\s+day\b|\bdiem\s+rate\b/i;`
+
+Day rates ("$160-160/per-day-wage" is lever's own wording for a substitute
+teacher's daily pay). Tested LAST so a posting that says both "annual" and
+"a day" resolves to the annual figure — a day rate mistaken for a salary is
+a 260x error, the reverse is a 1/260x one, and both are worse than the
+conservative reading. Before this existed, "day" matched no period at all,
+fell through to the unlabeled-hourly inference below, and a $160 day rate
+was served as salaryMinAnnual 332,800 (live, 2026-08-25).
+
+## n1872-const-dot3-d-d-d-d
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const DOT3 = /(?<![\d.,])(\d{1,3})\.(\d{3})(?![\d.,])/g;`
+
+── a three-decimal rate is not a thousands group ───────────────────────────
+`\d{1,3}\.\d{3}` is genuinely ambiguous and P_MONEY reads it as THOUSANDS:
+"€45.000" is 45,000 in Italian/German/Dutch grouping, and parseMoney's own
+comment above keeps that reading on purpose. But the identical shape is also
+how some employers write an HOURLY rate carried to three decimals, and there
+the thousands reading halves the job's pay.
+
+Saskatchewan Health Authority's requisitions say it in their own fields:
+`"RequisitionType": "Hourly"` beside `"Salary or Pay Band: Pay Band 12
+$23.170 to $24.840 (3 step range)"` (fetched from the tenant's CX API,
+2026-09-26). Canadian public-sector wage grids publish steps to three
+decimals, so a $23.17/hour band was stored as a $23,170 ANNUAL salary —
+under Saskatchewan's minimum wage, and ~29% of the real figure. Every salary
+floor, ceiling and the pay sort read salary_rank_usd off salary_min_annual,
+so these rows filtered and sorted at roughly half their true pay.
+
+MEASURED LIVE 2026-09-26 over 176,575 rows read with the anon key: 144,989
+in the 12k-120k band where a misread rate necessarily lands (complete band
+coverage for all 20 vendors) and 31,586 in the 120k-2M band, where nothing
+qualifies. 1,404 affected rows on FIVE boards and two vendors — oracle
+HealthCareersInSask.ca 1,294, oracle DPS 96, workday Scarborough Health
+Network 11, workday Richmond University Medical Center 2, oracle Northwell 1
+(each board then swept in full, unbanded, for its exact footprint). 1,323
+carry a wrong stored annual; the other 81 are rates under $20.000 that
+stored NULL because they cleared neither the 20k unlabeled-annual floor nor
+the <200 hourly window. The convention is NOT one board's and NOT one
+vendor's, which is why this is conditioned on the locale and not on a token.
+
+The re-read fires only when the decimal reading is the ONLY plausible one.
+Every condition below is here because a real measured row needs it:
+
+  * No comma-grouped thousands anywhere. "$85,000-$105.000" (lever/Sait) and
+    "$66,788 - $92.788" (paylocity/Greater Nashua) are annual ranges whose
+    second figure is a typo — the comma proves "," is this string's thousands
+    separator, so its dot-3 group is the same scale, not a rate. 45 rows.
+  * No stated annual or monthly period. "$30.000 - $35.000 per annum"
+    (bamboohr/BibliU) is the employer naming the basis; take their word. A
+    stated "per hour" is welcome — it CONFIRMS the rate reading, and those
+    rows currently annualize to nothing because 23,170 fails the $500/hour
+    sanity ceiling.
+  * Every money figure in the string is one of these groups, so a mixed
+    string is never half-reinterpreted.
+  * No group is round to the hundred. This is the line between the two
+    conventions and the one that matters most: a dot-as-thousands TYPO writes
+    a ROUND annual figure — "$110.400 TO $184.000" (workday/Diageo),
+    "$50.000-$100.000" (icims/84 Lumber), "$103.600-$145.000"
+    (workday/Organon), "$65.000 to $85.000" (oracle/WM) — while a real
+    three-decimal rate does not land on .x00 for every figure at once:
+    .170 .840 .580 .070 .178 .698 .762 .209 .051 .846. Without this test the
+    re-read fired on 240 measured rows it had no business touching, turning
+    genuine annual ranges into hourly ones at 2080x.
+  * The posting's locale writes "." as its DECIMAL separator — the stated
+    currency when there is one, else the country. This is the narrowing the
+    separator alone cannot give, and it is what protects parseMoney's
+    European reading: "€ 45.000 - €65.000" (smartrecruiters/Bosch, Italy) is
+    45,000 EUR a year and stays that way, along with the other 284 EUR rows
+    measured in the same band. EUR is treated as comma-decimal even though
+    Ireland writes dot-decimal: that keeps today's behaviour for IE rather
+    than trading one locale's correctness for another's.
+  * Each figure lands in [7, 200) read as a decimal — the same window the
+    unlabeled-hourly inference below uses. So the re-read only happens when
+    it will actually produce an hourly annualization, and never drops a value
+    the thousands reading would have kept.
+
+It rewrites `min`/`max` ONLY. Annualization is then the existing audited
+path — the stated-period branch or the unlabeled-hourly inference — so the
+part-time guard still applies, `annualMin` stays Math.round(min * mult), and
+the rate the board displays reconciles with the annual figure beside it.
+
+## n1873-const-p_year_or_month-per-s-year-annum
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const P_YEAR_OR_MONTH = /per[\s-]?(?:year|annum|month)|\/\s?(?:yr|year|mo|month)\b|annual|yearly|monthly|year-?salary|\ba\s+(?:year|month)\b`
+
+Deliberately NOT P_YEAR: that pattern also matches "annual" inside prose the
+miner may have captured, but more to the point a stated year or month is the
+only period whose thousands reading is plausible. hour/week/day are not
+excluded — see the second bullet above.
+
+## n1874-const-dot_decimal_currencies-new-set-usd
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const DOT_DECIMAL_CURRENCIES = new Set(["USD", "CAD", "GBP", "AUD", "NZD", "SGD", "HKD", "INR", "PHP", "MXN", "JPY"]);`
+
+Locales writing "." as the decimal separator, limited to what detectCurrency
+can actually return (P_ISO's set plus its symbol mappings) so there is no
+unreachable member. Everything else — EUR, BRL, CHF, SEK, DKK, NOK, PLN —
+keeps the thousands reading.
+
+## n1875-export-function-readsdotthreeasrate
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `export function readsDotThreeAsRate(`
+
+Should `\d{1,3}\.\d{3}` figures in this string be read as DECIMAL rates
+rather than thousands groups? Exported so the rule can be tested and audited
+against real stored strings directly, the same reason detectPartTime is.
+
+## n1876-export-const-period_multiplier-hour-day
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `export const PERIOD_MULTIPLIER = { hour: 2080, day: 260, week: 52, month: 12, year: 1 } as const;`
+
+Annualization factors. hour=2080 is 40h x 52w; day=260 is 5d x 52w, chosen
+so the family stays internally CONSISTENT — 2080 / 260 = 8, i.e. a posting
+quoting "$20/hour" and one quoting "$160/day" for the same 8-hour day
+annualize to the same 41,600. 260 is the gross working-day count (paid leave
+sits inside it), not the calendar year (365) and not a net-of-holidays count
+(~250 US, ~228 UK): the hourly factor already uses the gross convention, and
+mixing conventions would make two ways of stating one wage disagree.
+
+## n1877-export-const-load_dependent_periods-new
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `export const LOAD_DEPENDENT_PERIODS = new Set<string>(["hour", "day", "week"]);`
+
+Periods whose annualization is an assumption about HOW MUCH the person works
+(a full-time load), not arithmetic on a figure the employer already stated
+per year. Only these are suppressed by the part-time guard below; a stated
+monthly or annual salary is the employer's own number and is left alone.
+Exported because a SECOND reader needs the same list and must not keep its
+own copy: the stored-text re-sweep has to know which periods carry a
+full-time-load assumption, because those are the only ones whose annual it
+can get wrong by reading a thinner context than the ingest parse had.
+
+## n1878-export-interface-salarycontext
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `export interface SalaryContext {`
+
+── part-time / casual guard ────────────────────────────────────────────────
+Every load-dependent factor above silently assumes a full-time schedule. For
+a part-time, casual or as-needed posting that assumption inverts the salary
+floor: measured 2026-08-25, {"q":"teacher","salaryFloor":90000} returned 15
+jobs and 14 were hourly, among them an after-school gymnastics teacher at
+USD 44/hour served as 91,520 (the employer's own page: "part-time, hourly
+positions... clubs are 1.25 to 2.5 hours long") and a substitute teacher at
+$75/hour served as 156,000.
+
+The honest behaviour is to REFUSE the annual figure, not to guess a smaller
+load. A guessed load (say 20h/week) would put a number we invented into a
+filter the user believes is comparing salaries, and it would contradict the
+salary text the board displays beside it — "$44 per hour" next to "$45,760"
+reconciles to no schedule the posting states. A null keeps the row out of
+the salary-floor filter and off the pay sorts while the verbatim rate stays
+visible on the card, which is exactly what the posting supports.
+
+The guard errs toward NOT firing: a false part-time detection hides a real
+full-time job from the filter, so every term below is either an employment
+type stated in a short declarative field, or an unambiguous compound.
+
+## n1879-const-pt_short-regexp
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const PT_SHORT: RegExp[] = [`
+
+Short declarative fields: a bare employment word here IS the employment type.
+
+THE UNDERSCORE IS OURS AND IT HAS TO BE IN HERE. The board's own
+`employment_type` column spells this state `part_time`, and until 2026-09-27
+no pattern below could match it: `[\s-]` does not admit `_`, so the one
+spelling that survives in a COLUMN was the one spelling this guard was blind
+to. That mattered the moment a second reader needed the guard — the stored-text
+re-sweep has no vendor payload to read schedule WORDS from, only the row, and
+a guard the row cannot fire is a guard that exists at ingest and nowhere else.
+The underscore form is added to the pattern rather than translated at the call
+site so every caller gets it, and `full_or_part_time` gets its own pattern
+because there `part_time` sits behind a word character, where `\b` does not
+match.
+
+FT_DECLARED below is deliberately NOT widened the same way. Widening it would
+let a stored `full_time` enum outrank a part-time statement in the posting's
+own prose, which REMOVES suppressions — the direction that publishes a wage as
+a salary. This widening only ever adds them.
+
+## n1880-const-pt_prose-regexp
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const PT_PROSE: RegExp[] = [`
+
+Prose: only forms that cannot mean anything else. "casual" alone is dropped
+here because "casual work environment" and "business casual" are everywhere
+in US descriptions; "as needed" is dropped because live full-time nursing
+descriptions say "evaluates data as frequently as needed" and "seeking
+assistance as needed" (Stanford Clinical Nurse RN 1.0 FTE, checked today) —
+both would have hidden a genuinely full-time $96.35/hour job.
+
+## n1881-const-pt_boilerplate-eligib-benefits-s-p
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const PT_BOILERPLATE = /eligib|benefits?\s+(?:package|plan|program|are|also\s+apply|apply|extend|include)|401\(?k|equal\s+opportunit|discrim`
+
+A prose hit inside benefits / EEO / pay-policy boilerplate describes the
+employer's POLICY, not this posting's schedule. Every term below was added
+from a real false positive measured against 183 live rows on 2026-08-25:
+  "Part-time employees have access to a wide range of voluntary benefits"
+    (Registered Behavior Technician, $29.00/hr — genuinely part-time, but
+     this sentence is not what says so)
+  "These benefits also apply to part-time employees"
+    (Weld Technician 1st Shift, $29.60/hr — a FULL-TIME job the guard would
+     have hidden from the salary floor)
+  "Salaries for part-time roles will be prorated based upon the agreed upon
+   number of hours" (Capital One Lead Software Engineer, $197,300)
+Checked against +/-80 chars of the hit, the same windowing NOT_PAY uses
+above, and every occurrence is walked — an early boilerplate mention never
+masks a later real one.
+Deliberately shaped, not just the word "benefits": the VI-teacher posting
+says "Job Types: Full-Time, Part-Time, Contract / Pay: $90 per hour /
+Expected Hours: 10-40 per week / Benefits: ..." — a bare `benefit` term put
+that (a real 187,200 overstatement) back into the salary floor.
+
+## n1882-const-weekly_hours-d-s-to-s
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const WEEKLY_HOURS = /(\d{1,2})(?:\s*(?:-|–|—|to)\s*(\d{1,2}))?\s*(?:hours?|hrs?)\s*(?:per|a|each|\/)\s*week/gi;`
+
+A stated weekly load below the 30h ACA full-time line is the clearest signal
+there is: the posting itself says how much work there is. Every stated
+figure is collected and the LARGEST wins, so "10-40 hours per week" (a real
+VI-teacher posting, $90/hour) is read as up to full-time and does NOT fire
+here — that posting is caught by its own "Job Types: Full-Time, Part-Time".
+
+## n1883-const-ft_declared-bfull-s-time-b
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const FT_DECLARED = /\bfull[\s-]?time\b/i;`
+
+A title (or vendor employment-type field) that DECLARES full time outranks a
+part-time word found in description prose. Measured 2026-08-25 over 155 live
+rows pulled with their descriptions: exactly one row fired on prose while its
+own title said otherwise — "Genetics Counselor II — … — Full Time"
+($41.10-$61.65/hour, 85,488), whose only "part-time" sits inside "Eligibility
+for programs listed above may depend on your FTE or status (e.g., full-time,
+part-time, per diem, temporary, etc.)". That word lands 89 chars after
+"Eligibility" — nine characters outside the ±80 boilerplate window — so the
+window alone could not reject it, and the guard hid a declared full-time job
+from the salary floor, which is the one failure this guard must not cause.
+Scoped to the SHORT fields only: a DESCRIPTION reading "Job Types: Full-Time,
+Part-Time" is a posting offering both, not a full-time declaration.
+
+## n1884-export-function-detectparttime-ctx-salar
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `export function detectPartTime(ctx: SalaryContext | null | undefined): string | null {`
+
+The clearest part-time / casual / as-needed signal in a posting, or null.
+Exported so the rule can be tested and audited directly against real rows.
+
+## n1885-let-currency-detectcurrency-s-country
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `let currency = detectCurrency(s, country);`
+
+Currency is derived BEFORE the figures because the three-decimal rate rule
+needs it: whether "23.170" is 23,170 or $23.17 is a question about the
+posting's locale, not about the digits.
+
+## n1886-if-dotthreeisrate-d-d-test-raw
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `if (dotThreeIsRate && /^\d{1,3}\.\d{3}$/.test(raw)) {`
+
+"$23.170" in a dot-decimal locale that states no annual basis is $23.17,
+not $23,170 — see readsDotThreeAsRate for every condition that had to
+hold before we read it this way.
+
+## n1887-const-m-raw-match-d-d
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const m = raw.match(/^(\d{1,3}(?:[.,]\d{3})*|\d+)(?:[.,](\d{1,2}))?$/);`
+
+Grouped integer, OR an ungrouped one of any length, then an optional
+1-2 digit decimal tail. The second alternative is not cosmetic: P_MONEY
+now captures "2500,00" whole, and the old pattern — whose integer part
+stopped at three digits — failed to match it and fell through to a
+fallback that only strips commas, which would read a €2,500.00 monthly
+salary as 250000, a hundredfold overstatement of the employer's figure.
+Every shape the old pattern did match keeps its old value: a 4+ digit
+integer with no separators reached the same fallback before ("4000" was
+4000 either way), and nothing here changes how a 3-digit group is read.
+
+## n1888-if-p_ceiling_only-test-s-return-null
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `if (P_CEILING_ONLY.test(s)) return null;`
+
+A lone figure after "up to" is the most the posting offers, not the
+least; it gets no floor, so it never enters the floor filter or the
+pay order as if it were one.
+
+## n1889-let-basis-string-null-period
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `let basis: string | null = period;`
+
+The period the annual figure is actually derived from: the stated one, or
+"hour" when the unlabeled-hourly inference below fires. This — not the
+stated `period`, which stays null for an inference — is what the part-time
+guard tests, so a part-time "$44.00 - $52.00" with no period word is
+suppressed exactly like a part-time "$44 per hour".
+
+## n1890-currency-null-parity_currencies-has-curr
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `currency !== null && PARITY_CURRENCIES.has(currency) &&`
+
+Unlabeled but unambiguously HOURLY — the symmetric case, same honesty
+bar. For parity currencies, [7, 200) sits inside ONLY the hourly
+sanity window: it is below week's floor (200), far below month's
+(800) and the 20k unlabeled-annual floor. "$22.00 - $24.00" cannot be
+anything but an hourly rate in USD. 200-500 stays unlabeled — a $300
+figure is ambiguous with weekly/daily and a wrong period is worse
+than a missing one. Non-parity currencies (MXN, INR, PHP...) skip the
+inference entirely: their period windows overlap at these magnitudes.
+
+## n1891-const-parttimesignal-detectparttime-cont
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const partTimeSignal = detectPartTime(context);`
+
+Part-time / casual guard. Only load-dependent bases are suppressed: a
+stated monthly or annual figure is the employer's own number, and refusing
+it would hide a real part-time salary that the posting itself annualized.
+
+## n1892-let-annualmax-number-null-null
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `let annualMax: number | null = null;`
+
+Upper bound follows the SAME honesty rules as the floor: annualized with
+the floor's multiplier, dropped when the floor was dropped, and dropped
+when the spread is implausible (a "$50k–$900k" text is not a pay range).
+
+## n1893-const-am-max-mult
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const am = max * mult;`
+
+The max side annualizes with the SAME multiplier the min side earned —
+read off `mult` now rather than re-derived, so the two ends of a range
+can never be annualized on different assumptions.
+
+## n1894-const-decodelegacyentities-s-string
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `const decodeLegacyEntities = (s: string) =>`
+
+Rows stored before 2026-08-24 can carry literal named entities
+("$22 &mdash; $24" — greenhouse's own pay footer, un-decoded by the old
+numeric-only entity pass). The ingest decoder is fixed, but stored text is
+immutable until re-fetch, so the miner decodes defensively: 17/200 sampled
+null-salary greenhouse rows held an entity-encoded pay block, every one
+unparseable without this line.
+
+## n1895-if-sawrange-return-null
+
+In `supabase/functions/_shared/salary-extract.ts`, above: `if (sawRange) return null;`
+
+Every money range failed the pay guards (bonus context, absurd spread,
+wage-floor). The text is ambiguous — do NOT let the single-figure
+fallback cherry-pick one end of a rejected range. Conservative null.
+
+## n1896-import-industry_keywords-from-industry-d
+
+In `supabase/functions/_shared/fit-score.ts`, above: `import { INDUSTRY_KEYWORDS } from "./industry-detection.ts";`
+
+Deterministic posting↔resume fit, shared by application-fit (single) and
+job-board fit-batch (many). The dictionary is the scanner's own detection
+tables, so a term only counts when it's both in the posting and something
+the engine actually recognizes. No AI — fast, free, reproducible.
+
+## n1897-const-term_re-new-map-string-regexp
+
+In `supabase/functions/_shared/fit-score.ts`, above: `const TERM_RE = new Map<string, RegExp>();`
+
+One compiled RegExp per dictionary term, built on first use. The old code
+compiled a fresh RegExp on EVERY containsTerm call — and a fit-batch call
+makes hundreds of thousands of them (dictionary x 60 postings, plus
+dictionary x 60 identical resume scans). The cache is bounded by the
+dictionary and is a per-isolate compile cache, not cross-request state —
+its only job is to stop the same pattern being compiled twice in one call.
+
+## n1898-reach-number
+
+In `supabase/functions/_shared/fit-score.ts`, above: `reach: number;`
+
+What the reach demotion multiplied the keyword score by. 1 means the
+ posting states no minimum, the résumé states no history, or the reader is
+ within reach of it — the three cases where seniority says nothing.
+
+## n1899-export-interface-resumescan
+
+In `supabase/functions/_shared/fit-score.ts`, above: `export interface ResumeScan {`
+
+THE SCORE HAD NO RÉSUMÉ TERM IN ITS DENOMINATOR, SO PADDING WAS FREE.
+
+It was `matched / postingTerms` — pure recall. That asks only "what share of
+this job's terms appear somewhere in the résumé", and nothing about how much
+of the résumé is actually about this job. A document containing every term
+the scorer knows therefore matched ~100% of every posting.
+
+MEASURED, 25 live "software engineer" postings and 15 live "registered nurse"
+postings, four résumés of the same nine-year career:
+
+                       OLD (recall)      NEW (F1)
+  prose SWE                  11.4          13.5
+  same career, skills list   37.4          32.8
+  the dictionary itself     100.0           1.4     <- the exploit
+  nurse résumé (control)      1.8           2.0
+
+On nursing postings the nurse résumé stays top (24.2) and the software
+résumé stays low (5.3), so cross-field separation is preserved — it was the
+thing most at risk from adding a precision term, and it did not move.
+
+WHY F1 AND NOT A PRETTIER CURVE. A sqrt rescale makes real matches look
+better (prose 13.5 -> 36) and was tempting, but it also revives the exploit
+to 11.9 and leaks cross-field (a software résumé scores 20.9 on nursing
+jobs). That is cosmetics dressed as measurement. The raw harmonic mean is
+the number we can defend; if the RANGE reads low, the fix is a labelled band
+in the UI, not a curve that flatters the input.
+
+WHAT THIS DOES NOT FIX. Prose still scores below the same career written as
+a skills list — 2.4x, down from 3.3x but not gone. That gap is inherent to
+substring matching: "led the migration to Kubernetes" and "Kubernetes" are
+the same fact and only one of them is a term. Closing it needs semantic
+matching, not arithmetic.
+
+## n1900-export-const-reach_margin_years
+
+In `supabase/functions/_shared/fit-score.ts`, above: `export const REACH_MARGIN_YEARS = 3;`
+
+THE SCORE READ EVERY WORD OF THE POSTING EXCEPT THE ONE THAT DECIDES.
+
+A posting that says "minimum of 8 years" is not a match for a reader with
+two, however many of its words they share — and the words are exactly what
+they DO share, because a new graduate's résumé and a staff engineer's are
+written about the same technologies. Measured on the offline corpus
+(src/test/fixtures/cv-matching-corpus.ts) before this existed: a new
+graduate's CV scored the Staff Software Engineer posting 37 and the
+Software Engineer II posting 35, so the one job that would not interview her
+came first. Across the corpus, in-reach postings outranked out-of-reach ones
+in their own occupation 76% of the time — a coin-flip dressed as a ranking.
+
+The two inputs are already honest and already stored. `min_years` on the
+posting is a real number pulled from the posting's own text by
+job-board/experience.ts — never inferred, null when the posting does not say.
+The reader's side is read here, from employment date ranges and from any
+explicit "N years of experience" claim, and is null when the document gives
+nothing to read. Null on EITHER side means no adjustment: a fit we cannot
+ground is left exactly where the keyword score put it.
+
+WHY A DEMOTION AND NOT A FILTER. A stretch is a real application, people make
+them every day, and the board's own copy calls the bottom tier "stretch". The
+posting keeps its score, its explanation and its place in the list; it stops
+outranking the jobs the reader can actually get.
+
+WHY NOTHING HAPPENS IN THE OTHER DIRECTION. Over-qualification is not a
+mismatch: a fourteen-year driver taking a local route and an eleven-year
+teacher taking a classroom are both ordinary. The corpus was labelled for it
+and the labels came out contested, so no penalty is applied — a rule nobody
+can label is a preference, not an accuracy fix.
+
+## n1901-const-experience_heading-professional-wo
+
+In `supabase/functions/_shared/fit-score.ts`, above: `const EXPERIENCE_HEADING = /^(?:professional |work |relevant |clinical |teaching |career |employment )?(?:experience|employment(?: history)?`
+
+Years of experience the résumé evidences. Two readings, and the LARGER wins,
+because every way this number can be wrong should make the reader look more
+senior, not less: an inflated estimate leaves a posting where the keyword
+score put it, while a deflated one demotes a job the reader could have had.
+
+  1. The span of the EMPLOYMENT dates — first start to last end.
+  2. Any explicit "N years of experience" the document claims.
+
+A DEGREE IS NOT EXPERIENCE (match bench, 2026-12-19). The span used to read
+every date range in the document, so a degree's range counted: a four-year
+analyst read 10 (B.S. 2016-2020 to Present), a new graduate read 4-5
+(B.S. 2021-2025), and the seniority rerank could not tell a new grad from a
+mid-level hire. Now, when the résumé has an Experience/Employment/Work
+heading, only the ranges under it count; without one, a line that names a
+degree or a school is skipped. Internship, extern, student and co-op lines
+are not employment either way. "Inflated is the safe direction" was true of
+one demotion; it stopped being true once seniority also reorders the list.
+
+## n1902-export-function-scanresume-resumetext-st
+
+In `supabase/functions/_shared/fit-score.ts`, above: `export function scanResume(resumeText: string): ResumeScan {`
+
+THE RÉSUMÉ DOES NOT CHANGE BETWEEN POSTING 1 AND POSTING 60.
+
+fit-batch called computeFit(posting, resumeText) in a loop, and every call
+re-lowercased the same 50KB résumé and re-walked the ENTIRE dictionary
+against it to rebuild the identical resumeTerms list — the full-corpus scan,
+the expensive half of the function, sixty times for one answer. Scan it once
+here and hand the result to every computeFit in the batch.
+
+## n1903-const-terms-string
+
+In `supabase/functions/_shared/fit-score.ts`, above: `const terms: string[] = [];`
+
+The résumé's own breadth, scanned the SAME way as the posting so the two
+sides are commensurable. Deliberately uncapped: capping it at maxTerms
+would re-open the padding exploit, because a padded résumé would have its
+denominator truncated to the same 60 the posting gets.
+
+## n1904-export-function-computefit
+
+In `supabase/functions/_shared/fit-score.ts`, above: `export function computeFit(`
+
+@param postingMinYears the posting's OWN stated minimum, from `min_years`.
+  null (the default, and what every caller that does not read the column
+  passes) means no experience adjustment at all.
+
+## n1905-const-matched-postingterms-filter-t-cont
+
+In `supabase/functions/_shared/fit-score.ts`, above: `const matched = postingTerms.filter((t) => containsTerm(scan.lower, t));`
+
+Against the résumé TEXT, not its term list: a posting term can be covered
+by a longer résumé term ("management" inside "project management") and
+still be a genuine match.
+
+## n1906-return-pct-null-matched-missing-totalrec
+
+In `supabase/functions/_shared/fit-score.ts`, above: `return { pct: null, matched, missing, totalRecognized: 0, coverage: 0, precision: 0, reach: 1 };`
+
+NOT ZERO. Zero says "you are a bad match"; this says "we could not read
+this posting". The reach factor is 1 here rather than 0 for the same
+reason — there is nothing to demote.
+
+## n1907-const-precision-scan-terms-length-math
+
+In `supabase/functions/_shared/fit-score.ts`, above: `const precision = scan.terms.length ? Math.min(1, matched.length / scan.terms.length) : 0;`
+
+A SHARE, SO AT MOST ONE (L8-13). The numerator counts posting terms found
+anywhere in the résumé TEXT, the denominator the résumé's own term list,
+which drops a term contained in a longer one; a compound-heavy résumé
+("osha compliance dental, activation funnel") read precision 2.33 and the
+score 127-140, outside the 0-100 /v1/fit and fit_resume document.
+
+## n1908-const-not_an_occupation-new-set-gtm-go
+
+In `supabase/functions/_shared/fit-score.ts`, above: `const NOT_AN_OCCUPATION = new Set(["gtm", "go-to-market"]);`
+
+THE RÉSUMÉ COULD SCORE A POSTING BUT NEVER FIND ONE.
+
+Reported 2026-09-01: "I tried this drop resume feature and it didn't match me
+to applicable jobs." The scorer was not the problem — the candidates were.
+Dropping a résumé scored ONLY the postings already loaded in the board's
+window and re-sorted those. On the default browse that window is the newest
+60 of 814,859 openings, chosen by recency and related to nobody's résumé, so
+the feature reordered sixty irrelevant rows under a header claiming fit
+ranking. Nothing was ever retrieved.
+
+Measured live, four résumés, mean fit over the scored window:
+
+                 loaded window    résumé-derived search
+  senior SWE           4.5               17.1
+  ICU nurse            2.9               12.5
+  sales AE             3.8               11.6
+  accountant           1.4               15.3
+
+and rows scoring zero fell from 7-14 of 20 to 0-1.
+
+THE RETRIEVAL KEY IS THE ROLE, NOT THE SKILL LIST. Searching "TypeScript"
+returns everything that mentions it; "software engineer" returns the job. So
+this reads role TITLES out of the résumé and hands them to the ordinary
+search — the same path a typed query takes, keeping its ranking, its filters
+and its disclosure rather than inventing a second retrieval engine.
+
+WHY SINGLE-WORD TITLES ARE TREATED DIFFERENTLY. "electrician", "paralegal"
+and "welder" are whole occupations and have to work. "manager" and "analyst"
+sit in the same list and appear in half of all résumés as a fragment of
+something else. A single word therefore counts only where the headline lives
+— the top of the document — while a multi-word title counts anywhere. Any
+term contained in a longer match is then dropped as the vaguer way to say the
+same thing, which is also what keeps "manager" from beating "product manager".
+
+## n1909-const-not_an_occupation-new-set-gtm-go
+
+In `supabase/functions/_shared/fit-score.ts`, above: `const NOT_AN_OCCUPATION = new Set(["gtm", "go-to-market"]);`
+
+A FOUNDER'S RÉSUMÉ SEARCHED THE BOARD FOR "GO-TO-MARKET".
+
+Reported 2026-09-03 as "the drop didn't work". Reproduced against fit-terms:
+every résumé that mentions go-to-market got it as the FIRST term — ahead of
+the actual job title even on a software engineer's CV — and for a Founder &
+CEO or a Chief of Staff it was the ONLY term. The client searches terms[0],
+so the board ran q=go-to-market, a strategy phrase that names no job, and
+fit-ranked whatever that returned. It looked like nothing happened.
+
+Two causes. The sales `titles` list carries "gtm" and "go-to-market" as if
+they were occupations (the same phrase sits in product_management.primary,
+where it belongs: it is a skill). And the scanner has no executive titles
+at all, so a founder's headline resolves to nothing and a stray skill wins.
+The classifier's dictionary is frozen at v9 and feeds industry detection, so
+it is not edited; the exclusion and the supplement live here, at the one
+place that turns that dictionary into search queries.
+
+## n1910-const-common_titles
+
+In `supabase/functions/_shared/fit-score.ts`, above: `const COMMON_TITLES = [`
+
+FOUND FROM THE BOARD'S OWN TITLES, NOT GUESSED. scripts/role-vocab-gaps.ts
+(2026-09-03, 800 newest postings, 455 distinct headline titles) ran the
+scanner over each title as a résumé headline: only 43% resolved to a term.
+The industry dictionary is professional and clinical; the board is also
+grocery aisles, auto-parts counters and bank branches, and a reader whose
+headline is "Deli Clerk" or "Relationship Banker" got the silent fallback.
+These are the unresolved titles that name an occupation (activities and
+fragments the normaliser produced — "packaged", "program", "checker" — are
+deliberately not here). Multi-word so they cannot false-match a bullet.
+
+## n1911-warehouse-lead-warehouse-supervisor-ware
+
+In `supabase/functions/_shared/fit-score.ts`, above: `"warehouse lead", "warehouse supervisor", "warehouse manager", "shift lead",`
+
+LEADS AND SUPERVISORS (match bench, 2026-12-19). A "Warehouse Lead"
+headline resolved to nothing in the vocabulary, so the search ran on the
+certification in the summary ("forklift operator") and returned plasma
+tables and landfill equipment. The floor's own titles for the person who
+runs a shift.
+
+## n1912-for-const-t-of-general_titles-set
+
+In `supabase/functions/_shared/fit-score.ts`, above: `for (const t of GENERAL_TITLES) set.add(t);`
+
+The supplement bypasses the length rule ("ceo" is three letters and a
+job); as bare words they still need to be in the headline to count, which
+is what stops "reported to the CEO" in a bullet from hijacking the query.
+
+## n1913-const-generic_singles-new-set
+
+In `supabase/functions/_shared/fit-score.ts`, above: `const GENERIC_SINGLES = new Set([`
+
+Bare words in the title list that are a rank, a state or a fragment rather
+than an occupation. Each appears in ordinary résumé prose, and each as a
+whole-board query returns a different job than the reader does. "veteran" is
+the clearest case: it is in the vocabulary, it is not a job, and it sits in
+the header of every résumé that mentions military service.
+
+The asymmetry that decides membership: stoplisting a real occupation costs
+that reader the retrieval and leaves them browsing normally — the behaviour
+everyone had before this existed. Admitting a noise word silently searches
+the WRONG career and presents it as their match. An ambiguous word is
+therefore excluded. Multi-word titles are untouched, because "account
+manager" is precise even though "manager" is not.
+
+## n1914-const-grade_prefixes
+
+In `supabase/functions/_shared/fit-score.ts`, above: `const GRADE_PREFIXES = [`
+
+Rank modifiers, which narrow the SEARCH without improving the match —
+seniority already reaches the score through the description terms computeFit
+reads. Measured against the live board, candidate pool graded vs plain:
+
+  journeyman electrician    139  vs  electrician        1,181   (8.5x)
+  staff accountant          453  vs  accountant       10,000+   (22x)
+  charge nurse              309  vs  registered nurse 10,000+   (22x)
+
+A journeyman electrician shown 139 openings instead of 1,181 has been
+filtered, not matched. The strip is deliberately conservative: it fires only
+where the remainder is ITSELF a title this résumé claimed, so it can only
+ever swap one real occupation for a broader real occupation.
+
+## n1915-const-grade_prefixes
+
+In `supabase/functions/_shared/fit-score.ts`, above: `const GRADE_PREFIXES = [`
+
+"assistant" and "associate" join the list on the same evidence and for the
+same reason. A STORE MANAGER's résumé searched the board for "loss
+prevention": her own title never reached the ranking, because the containment
+rule below reads "store manager" as the vaguer way of saying "assistant store
+manager" — a job she held five years ago and was promoted out of. With her
+title gone the best remaining candidate was a department name.
+
+WHAT THE "REMAINDER IS ALSO CLAIMED" GUARD ACTUALLY BUYS, because the comment
+above overstated it until a test said otherwise: nothing, for a suffix. A
+résumé containing "assistant store manager" contains "store manager" by
+construction, exactly as one containing "journeyman electrician" contains
+"electrician" — so a graded title ALWAYS widens to its plain form, and a
+reader who has only ever been an assistant store manager is searched as a
+store manager. That is the behaviour the live pool sizes above argue for and
+the behaviour every existing grade already had; the guard only bites on a
+prefix that is not a suffix of anything ("entry level" alone).
+
+## n1916-const-title_line_chars
+
+In `supabase/functions/_shared/fit-score.ts`, above: `const TITLE_LINE_CHARS = 200;`
+
+THE LINES A RÉSUMÉ WRITES ITS TITLE ON — the only place a term is allowed to
+be COINED rather than looked up, because a guess is only defensible where a
+reader is stating their occupation rather than describing their work.
+
+Two lines, because a name on one and a title on the next is as common as
+both on one, and capped in characters because a PDF that parses to a single
+blob has no lines at all — the cap is what keeps this a headline rule rather
+than a whole-document rule in that case.
+
+This window was also tried as a RANKING tier above the 400-character
+headline window and refuted; see the sort at the end of resumeRoleTerms.
+
+## n1917-let-budget-title_line_chars
+
+In `supabase/functions/_shared/fit-score.ts`, above: `let budget = TITLE_LINE_CHARS;`
+
+The lines stay SEPARATE, and the budget is shared between them: a job title
+does not span a line break, so the last word of the name line must never
+become the modifier of the first word of the next one.
+
+## n1918-function-headlinecompounds-lower-string
+
+In `supabase/functions/_shared/fit-score.ts`, above: `function headlineCompounds(lower: string, lines: string[]): string[] {`
+
+THE COURT REPORTER SEARCHED THE BOARD FOR JOURNALISM.
+
+Measured on the offline corpus: of three résumés whose occupation the frozen
+dictionary does not carry, one came back with a confident wrong answer. A
+stenographer with twelve years of depositions got `reporter` — a real query,
+for a real job, in somebody else's career, captioned as her match. The other
+two got nothing, which is the honest outcome and costs the reader only the
+upgrade. A wrong occupation costs them the board.
+
+The reader had already written the answer: her headline says "Court
+Reporter". So this reads the two-word phrase out of the headline when the
+vocabulary's own counts say the bare word cannot stand for it. Two cases,
+and each needs its own evidence:
+
+  1. The bare word IS a vocabulary title, but the vocabulary never builds a
+     compound on it (count 0): reporter, welder, photographer. A modifier in
+     front of such a word names an occupation the dictionary does not model,
+     so the compound leads and the bare word follows as the runner-up chip.
+
+  2. The bare word is NO query at all — stoplisted, or not a title in the
+     first place — but the vocabulary builds dozens of titles on it (count
+     >= 10): manager, director, engineer, technician. "Project Manager" and
+     "Funeral Director" have nowhere else to land; before this they resolved
+     to nothing at all.
+
+TWO THINGS KEEP THIS FROM INVENTING QUERIES. The modifier must not itself be
+a title, so "Founder CEO" stays two jobs rather than becoming one; and the
+compound must appear at least TWICE in the document. Real résumés state their
+occupation in the headline and again in the employment history, while a
+chance adjacency in a page header appears once — which is what stops
+"Campbell Abbott Founder", the shape a PDF that lost its punctuation leaves
+behind, from becoming a query about somebody called Abbott.
+
+A THIRD RULE WAS WRITTEN AND DELETED: the two words had to be separated by a
+single space, so a dash or a comma could not glue a compound together.
+Mutation-testing it found nothing, and the reason is that it was already
+enforced twice over — a compound is only ever kept if the LITERAL phrase
+occurs in the document, which a pair spanning " — " cannot do. A rule with no
+effect is a rule the next reader has to disprove again.
+
+## n1919-export-function-resumeroleterms-resumete
+
+In `supabase/functions/_shared/fit-score.ts`, above: `export function resumeRoleTerms(resumeText: string, limit = 4): string[] {`
+
+Role titles this résumé actually claims, best first — the search terms that
+turn "score what's on screen" into "find what fits". Empty when the document
+names no occupation the vocabulary knows, which the caller must treat as
+"keep browsing normally", never as "no jobs match you".
+
+## n1920-const-freq-math-min-lower-split
+
+In `supabase/functions/_shared/fit-score.ts`, above: `const freq = Math.min(2, lower.split(term).length - 1);`
+
+REPETITION IS CAPPED. Uncapped, a phrase repeated in three bullets
+(go-to-market x3 = 25) outscored the headline title mentioned once
+(software engineer = 24), and the bullets became the search. Two
+mentions is all the evidence repetition gets to contribute.
+
+## n1921-const-kept-ungraded-filter-a
+
+In `supabase/functions/_shared/fit-score.ts`, above: `const kept = ungraded.filter((a) =>`
+
+"engineer" inside "software engineer" is the same claim, less precise.
+A COINED compound does not get to delete the word it was built from: it is
+the guess, and the vocabulary word is the fallback the reader can click if
+the guess is wrong. That is the whole reason coining is safe to do at all.
+
+## n1922-kept-sort-a-b
+
+In `supabase/functions/_shared/fit-score.ts`, above: `kept.sort((a, b) =>`
+
+The headline outranks the body outright: what a résumé LEADS with is the
+role, however often something else is mentioned further down.
+
+A THIRD TIER FOR THE FIRST TWO LINES WAS TRIED HERE AND REMOVED. It is the
+obvious next move — inside the 400-character window a bullet competes with
+the name line on equal terms — and it changed NOTHING: over the sixteen
+labelled résumés it produced a byte-identical term list for every one of
+them, because the grade strip above already rescues the case it was written
+for. Deleting a rule that survives its own mutation test is cheaper than
+carrying one whose only argument is that it sounds right.

@@ -1,10 +1,4 @@
-// Salary mining: extract a pay range from a posting's own description text.
-// Pay-transparency laws mean many postings embed the range as prose even when
-// the ATS feed has no structured salary field — this recovers it HONESTLY: the
-// returned string is the company's own verbatim text (whitespace-collapsed),
-// never a reformatting or an estimate, and extraction is deliberately
-// conservative (clear ranges, or a single figure tied to a pay period) so a
-// bonus/stipend figure is never presented as compensation.
+// Rationale: docs/job-board-index-notes.md#n1858-const-k-_000
 
 const K = 1_000;
 
@@ -15,11 +9,7 @@ const RANGE_SEP = String.raw`\s*(?:-|–|—|to|through)\s*`;
 // pay-period wording that ties a figure to compensation
 const PERIOD = String.raw`(?:per\s+(?:hour|year|annum|month|week)|an?\s+(?:hour|year)|hourly|annually|yearly|monthly|\/\s?(?:hr|hour|yr|year|mo|month|wk|week))`;
 
-// A period may follow EACH figure ("$17.00/hr - $38.00/hr", "$25 per hour -
-// $30 per hour"): with only one slot, after the second, the first figure's
-// period stopped the range and the single-figure pattern took the low end
-// alone, so a $17-$38 job printed "$17.00/hr" (L7-07). Group 3 is the period
-// either figure states.
+// Rationale: docs/job-board-index-notes.md#n1859-const-range_re-new-regexp-money-s
 const RANGE_RE = new RegExp(`(${MONEY})(?:\\s*${PERIOD})?${RANGE_SEP}(${MONEY})(\\s*${PERIOD})?`, "i");
 const RANGE_FIRST_PERIOD = new RegExp(`^${MONEY}\\s*(${PERIOD})`, "i");
 // "Up to $38/hr" is a ceiling: the qualifier is kept in the mined text, and
@@ -27,13 +17,7 @@ const RANGE_FIRST_PERIOD = new RegExp(`^${MONEY}\\s*(${PERIOD})`, "i");
 const CEILING_WORDS = String.raw`(?:up\s+to|as\s+much\s+as|maximum\s+of|max(?:imum)?\.?)`;
 const SINGLE_RE = new RegExp(`(?:${CEILING_WORDS}\\s*)?(${MONEY})(\\s*${PERIOD})`, "i");
 
-// Figures near these words are one-offs, not compensation.
-// Context words that mean the nearby dollar figure is NOT this job's pay.
-// Extended 2026-07-26 after live mining incidents: "$500,000 annually" from a
-// company's CHARITY boilerplate ("we donate…"), a "£500k quota" (sales target)
-// mined as salary, and revenue/funding brags — all of which topped the
-// highest-pay sort. The window check runs against ±40 chars of the match, so
-// these words only suppress figures they actually describe.
+// Rationale: docs/job-board-index-notes.md#n1860-const-not_pay-bonus-sign-on-stipend
 const NOT_PAY = /bonus|sign[- ]?on|stipend|reimburse|referral|allowance|credit|deposit|discount|401|gift|donat\w*|charit\w*|quota|revenue|bookings|funding|raised|valuation|in sales|sales target|budget\w*|grant\w*|scholarship|prize|fundrais\w*/i;
 
 function parseMoney(raw: string): number | null {
@@ -58,13 +42,7 @@ function plausible(lo: number, hi: number, hourly: boolean): boolean {
   return lo >= 10_000 && hi <= 2_000_000;
 }
 
-// ── structured parsing (for the salary-floor filter + benchmarks) ───────────
-// Parses OUR OWN stored salary strings (vendor-structured like lever's
-// "$136k–227k/per-year-salary", ashby's "$135K – $180K", recruitee's formatter,
-// and the miner's verbatim prose) into a comparable annualized floor. Honest
-// annualization: hourly×2080, weekly×52, monthly×12; when no period is stated,
-// only values that can't be anything but annual (≥20k) are accepted. Currency
-// is NOT converted — the number filters as stated in the posting's own currency.
+// Rationale: docs/job-board-index-notes.md#n1861-export-interface-parsedsalary
 
 export interface ParsedSalary {
   min: number;
@@ -75,57 +53,25 @@ export interface ParsedSalary {
   /** Annualized upper bound — only when a real range parsed AND the spread is
       plausible (max ≤ 6× min); otherwise null, never a guess. */
   annualMax: number | null;
-  /**
-   * Currency as the posting states it: an explicit ISO code wins; else the
-   * symbol maps € → EUR, £ → GBP, and a bare $ → USD (documented heuristic —
-   * explicit CA$/A$/CAD/AUD are caught first). null when nothing is stated,
-   * so aggregates can group by currency instead of mixing € with $.
-   */
+  // Rationale: docs/job-board-index-notes.md#n1862-currency-string-null
   currency: string | null;
-  /**
-   * The factor `min` was multiplied by to get `annualMin` — 2080 for an hourly
-   * rate, 260 for a day rate, 52 weekly, 12 monthly, 1 for an already-annual
-   * figure; null exactly when annualMin is null.
-   *
-   * This exists so the annual figure and the salary string the board DISPLAYS
-   * can be checked against each other instead of trusted: annualMin is always
-   * Math.round(min * annualMultiplier), and when `period` is stated the
-   * multiplier is always PERIOD_MULTIPLIER[period]. The "$160-160/per-day-wage"
-   * incident was exactly this disagreement — the text said day, the stored
-   * annual (332,800) had been computed at 2080 h/yr — and nothing in the
-   * returned shape made the contradiction visible.
-   */
+  // Rationale: docs/job-board-index-notes.md#n1863-annualmultiplier-number-null
   annualMultiplier: number | null;
-  /**
-   * The literal part-time / casual / as-needed signal found in the posting, or
-   * null. Reported even when it changed nothing (a stated annual salary is not
-   * re-derived from hours), so callers can see WHY a rate went un-annualized.
-   */
+  // Rationale: docs/job-board-index-notes.md#n1864-parttimesignal-string-null
   partTimeSignal: string | null;
 }
 
-// Explicit ISO codes beat symbols; dollar-prefix variants beat the bare $.
-// Every known non-US dollar sign (MX$, R$, NZ$, HK$, S$…) MUST be checked
-// before the bare-$ fallback — otherwise a peso or real posting gets labeled
-// USD and its high nominal value tops the salary ranking (live incident:
-// MX$1,152,000 ≈ $63k ranked as $1.15M).
+// Rationale: docs/job-board-index-notes.md#n1865-const-p_iso-b-usd-eur-gbp
 const P_ISO = /\b(USD|EUR|GBP|CAD|AUD|NZD|CHF|SEK|DKK|NOK|PLN|INR|SGD|JPY|BRL|MXN|PHP|HKD|TWD|ARS|CLP|COP|DOP|UYU)\b/i;
 const P_CAD = /C(?:A)?\$/;
 const P_AUD = /A(?:U)?\$/;
-// Bare-$ countries whose local currency ALSO writes plain "$". A Toronto
-// posting saying "$120,000" means CAD — labeling it USD both inflates its
-// rank (~1.37x) and lies about the offer. When the caller knows the posting's
-// country, the bare $ resolves to that country's dollar; US and unknown stay
-// USD (the documented heuristic — most bare-$ postings are US).
+// Rationale: docs/job-board-index-notes.md#n1866-const-bare_dollar_by_country-record-stri
 const BARE_DOLLAR_BY_COUNTRY: Record<string, string> = {
   CA: "CAD", AU: "AUD", NZ: "NZD", MX: "MXN", SG: "SGD", HK: "HKD",
   // L13-19: "NT$2,000,000 per year" in Taiwan was stored as USD 2,000,000.
   TW: "TWD",
 };
-// These countries write their peso with a plain "$" too, but most bare-$ rows
-// placed there are remote jobs paid in US dollars ("$75,000–$100,000" in
-// Bogotá, "$60/hr" in Chile). The bare $ is read as the peso only when, read
-// as dollars, the figure would pay a million a year or more.
+// Rationale: docs/job-board-index-notes.md#n1867-const-bare_dollar_peso-record-string-str
 const BARE_DOLLAR_PESO: Record<string, string> = {
   AR: "ARS", CL: "CLP", CO: "COP", DO: "DOP", UY: "UYU",
 };
@@ -159,74 +105,11 @@ function detectCurrency(s: string, country?: string | null): string | null {
   return null;
 }
 
-// Currencies roughly at dollar parity (within ~2x). For these, a "monthly"
-// figure above 35k (≥$420k/yr annualized) is almost always an annual salary
-// someone mislabeled — annualizing it would amplify the posting's own typo
-// 12x and crown it the board's top job. High-nominal currencies (INR, MXN,
-// PHP, JPY…) keep the wide cap: ₱90,000/month is a normal wage.
+// Rationale: docs/job-board-index-notes.md#n1868-const-parity_currencies-new-set-usd-eur
 const PARITY_CURRENCIES = new Set(["USD", "EUR", "GBP", "CAD", "AUD", "NZD", "CHF", "SGD"]);
 const PARITY_MONTHLY_MAX = 35_000;
 
-// ── a two-digit tail is a decimal, in every locale ──────────────────────────
-// Separator-grouped form first ("120,000" / "50.000"), else plain digits with
-// an optional decimal tail ("4000", "22.5") — a bare "4000" must parse whole,
-// not "400".
-//
-// THE TAIL LENGTH DECIDES, NOT THE SEPARATOR. A comma before THREE digits is
-// genuinely ambiguous and stays a thousands group: "1.500" and "1,500" are
-// 1500 here, and parseMoney's comment above plus readsDotThreeAsRate below
-// exist because that reading is right for European grouping and only the
-// posting's locale can overturn it. A comma before exactly TWO digits is not
-// ambiguous at all — no thousands group has two digits — so it can only be a
-// decimal point, which is how most of Europe writes one.
-//
-// Until this line read it that way, the comma split the figure in half.
-// P_RANGE is two of these patterns with a dash between, so on ouihelp's own
-// greenhouse footer "€14,61 — €14,61" the first alternative failed (",61" is
-// not a 3-digit group), the second matched the bare "14", the range separator
-// did not follow, and the engine restarted INSIDE the number: it matched the
-// decimal tail "61" as the low end and the next figure's "14" as the high end.
-// A €14.61/hour rate was read as a range from 61 to 14 — max below min, so
-// annualisation refused and the columns stored NULL. Where the two halves
-// happened to ascend the damage was worse than a null, because the wrong pair
-// annualised cleanly: "€ 18,10 – € 19,51" stored 10 x 2080 = 20,800 and
-// 19 x 2080 = 39,520 beside a card printing €18.10–€19.51, and "$ 19,08 -
-// $ 30,53" stored a floor of 16,640 against a true 39,686 (58% low).
-//
-// MEASURED LIVE 2026-09-27 with the anon key, one stream per vendor: 684 rows
-// on NINE boards carry the shape — greenhouse ouihelp 550 and joya 114,
-// smartrecruiters Securitas 8 and Flink 5, workday Ia 2 / Assurant 2 /
-// Enzazaden 1, oracle CareOne 1 and IHG 1. 643 of the 684 store NULL today and
-// 41 store a wrong figure. Boards were found by censusing every servable
-// posting placed in any of the 64 comma-decimal countries the board holds
-// (80,006 rows walked, groupSimilar off so the cluster fold hides nothing) and
-// then walking each discovered board to its exact countOnly total; a separate
-// 60,000-row offset sample of the whole board found one further board and
-// nothing else, which is what bounds the residual at roughly a dozen rows.
-// Note where the rows are: 29 of the 74 shape-carrying rows found by the
-// country census sit on postings whose country is NULL, so a locale-conditioned
-// rule would have missed most of the population — this one is unconditional
-// because the two-digit tail needs no locale to disambiguate it.
-//
-// The lookaheads are what keep it from firing on the shapes that are NOT a
-// decimal. `(?![\d,])` refuses a tail followed by another separator, which is
-// Indian lakh grouping — ashby/Oscilar states "₹66,21,800 – ₹96,56,800" and
-// ",21" there is a grouping step, not 66.21 (found in the offset sample).
-// `(?!\.\d)` refuses a mixed "1,23.456". And the whole alternative sits AFTER
-// the grouped one, so any figure a thousands group can explain is still read
-// as thousands.
-//
-// THE ONE RESIDUAL, CHOSEN RATHER THAN OVERLOOKED. A US posting that TYPOS its
-// thousands separator — "$55,00 - $65,00" for 55,000 to 65,000 — used to parse
-// to nothing and now parses to 55 and 65, which the unlabeled-hourly inference
-// reads as an hourly pair. That reading is wrong about the employer's intent and
-// right about their digits, and there is no rule that separates it from the
-// Securitas row two paragraphs up without asking the locale, which this
-// deliberately does not do. Measured: 0 of 13,936 live stored strings carry a
-// two-digit comma tail in a dot-decimal locale except two, and neither is this
-// shape — CareOne "$50.00 - $65,00 Hourly" (unchanged either way) and oracle/IHG
-// "$15.00 to $18,12" (improved, ceiling 18 -> 18.12). If a "$55,00" row is ever
-// found, the reading was decided here and is not an oversight.
+// Rationale: docs/job-board-index-notes.md#n1869-const-p_money-s-d-d-d
 const P_MONEY = /[$€£]?\s?(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:\.\d{1,2}|,\d{2}(?![\d,])(?!\.\d))?)\s?([kK])?/;
 const P_RANGE = new RegExp(
   P_MONEY.source
@@ -240,109 +123,24 @@ const P_MILLIONS = /\d(?:[.,]\d+)?\s?(?:mm?|mn|million|bn|billion)\b/i;
 // A ceiling with no floor ("Up to 95000.00 (USD) Annually", "Up to $38/hr") is
 // not a pay floor; it was stored as one (L7-06).
 const P_CEILING_ONLY = /^\W*(?:pay(?:\s+range)?\s*:?\s*)?(?:up\s+to|as\s+much\s+as|maximum\s+of|max(?:imum)?\.?)\s/i;
-// "an hour"/"a year" are Workday's OWN payRange phrasing ("$29.20 an hour")
-// — absent from this vocabulary, 17,641 vendor-stated workday salaries sat
-// unannualized (measured 2026-08-24).
+// Rationale: docs/job-board-index-notes.md#n1870-const-p_hour-per-s-hour-s
 const P_HOUR = /per[\s-]?hour|\/\s?hr\b|\/\s?hour|hourly|hour-?wage|\ban?\s+hour\b/i;
 const P_WEEK = /per[\s-]?week|\/\s?wk\b|\/\s?week|weekly|\ba\s+week\b/i;
 const P_MONTH = /per[\s-]?month|\/\s?mo\b|\/\s?month|monthly|\ba\s+month\b/i;
 const P_YEAR = /per[\s-]?(?:year|annum)|\/\s?yr\b|\/\s?year|annual|yearly|year-?salary|\ba\s+year\b/i;
-// Day rates ("$160-160/per-day-wage" is lever's own wording for a substitute
-// teacher's daily pay). Tested LAST so a posting that says both "annual" and
-// "a day" resolves to the annual figure — a day rate mistaken for a salary is
-// a 260x error, the reverse is a 1/260x one, and both are worse than the
-// conservative reading. Before this existed, "day" matched no period at all,
-// fell through to the unlabeled-hourly inference below, and a $160 day rate
-// was served as salaryMinAnnual 332,800 (live, 2026-08-25).
+// Rationale: docs/job-board-index-notes.md#n1871-const-p_day-per-s-day-s
 const P_DAY = /per[\s-]?day|\/\s?day\b|\bdaily\b|day-?rate|day-?wage|\ba\s+day\b|\bdiem\s+rate\b/i;
 
-// ── a three-decimal rate is not a thousands group ───────────────────────────
-// `\d{1,3}\.\d{3}` is genuinely ambiguous and P_MONEY reads it as THOUSANDS:
-// "€45.000" is 45,000 in Italian/German/Dutch grouping, and parseMoney's own
-// comment above keeps that reading on purpose. But the identical shape is also
-// how some employers write an HOURLY rate carried to three decimals, and there
-// the thousands reading halves the job's pay.
-//
-// Saskatchewan Health Authority's requisitions say it in their own fields:
-// `"RequisitionType": "Hourly"` beside `"Salary or Pay Band: Pay Band 12
-// $23.170 to $24.840 (3 step range)"` (fetched from the tenant's CX API,
-// 2026-09-26). Canadian public-sector wage grids publish steps to three
-// decimals, so a $23.17/hour band was stored as a $23,170 ANNUAL salary —
-// under Saskatchewan's minimum wage, and ~29% of the real figure. Every salary
-// floor, ceiling and the pay sort read salary_rank_usd off salary_min_annual,
-// so these rows filtered and sorted at roughly half their true pay.
-//
-// MEASURED LIVE 2026-09-26 over 176,575 rows read with the anon key: 144,989
-// in the 12k-120k band where a misread rate necessarily lands (complete band
-// coverage for all 20 vendors) and 31,586 in the 120k-2M band, where nothing
-// qualifies. 1,404 affected rows on FIVE boards and two vendors — oracle
-// HealthCareersInSask.ca 1,294, oracle DPS 96, workday Scarborough Health
-// Network 11, workday Richmond University Medical Center 2, oracle Northwell 1
-// (each board then swept in full, unbanded, for its exact footprint). 1,323
-// carry a wrong stored annual; the other 81 are rates under $20.000 that
-// stored NULL because they cleared neither the 20k unlabeled-annual floor nor
-// the <200 hourly window. The convention is NOT one board's and NOT one
-// vendor's, which is why this is conditioned on the locale and not on a token.
-//
-// The re-read fires only when the decimal reading is the ONLY plausible one.
-// Every condition below is here because a real measured row needs it:
-//
-//   * No comma-grouped thousands anywhere. "$85,000-$105.000" (lever/Sait) and
-//     "$66,788 - $92.788" (paylocity/Greater Nashua) are annual ranges whose
-//     second figure is a typo — the comma proves "," is this string's thousands
-//     separator, so its dot-3 group is the same scale, not a rate. 45 rows.
-//   * No stated annual or monthly period. "$30.000 - $35.000 per annum"
-//     (bamboohr/BibliU) is the employer naming the basis; take their word. A
-//     stated "per hour" is welcome — it CONFIRMS the rate reading, and those
-//     rows currently annualize to nothing because 23,170 fails the $500/hour
-//     sanity ceiling.
-//   * Every money figure in the string is one of these groups, so a mixed
-//     string is never half-reinterpreted.
-//   * No group is round to the hundred. This is the line between the two
-//     conventions and the one that matters most: a dot-as-thousands TYPO writes
-//     a ROUND annual figure — "$110.400 TO $184.000" (workday/Diageo),
-//     "$50.000-$100.000" (icims/84 Lumber), "$103.600-$145.000"
-//     (workday/Organon), "$65.000 to $85.000" (oracle/WM) — while a real
-//     three-decimal rate does not land on .x00 for every figure at once:
-//     .170 .840 .580 .070 .178 .698 .762 .209 .051 .846. Without this test the
-//     re-read fired on 240 measured rows it had no business touching, turning
-//     genuine annual ranges into hourly ones at 2080x.
-//   * The posting's locale writes "." as its DECIMAL separator — the stated
-//     currency when there is one, else the country. This is the narrowing the
-//     separator alone cannot give, and it is what protects parseMoney's
-//     European reading: "€ 45.000 - €65.000" (smartrecruiters/Bosch, Italy) is
-//     45,000 EUR a year and stays that way, along with the other 284 EUR rows
-//     measured in the same band. EUR is treated as comma-decimal even though
-//     Ireland writes dot-decimal: that keeps today's behaviour for IE rather
-//     than trading one locale's correctness for another's.
-//   * Each figure lands in [7, 200) read as a decimal — the same window the
-//     unlabeled-hourly inference below uses. So the re-read only happens when
-//     it will actually produce an hourly annualization, and never drops a value
-//     the thousands reading would have kept.
-//
-// It rewrites `min`/`max` ONLY. Annualization is then the existing audited
-// path — the stated-period branch or the unlabeled-hourly inference — so the
-// part-time guard still applies, `annualMin` stays Math.round(min * mult), and
-// the rate the board displays reconciles with the annual figure beside it.
+// Rationale: docs/job-board-index-notes.md#n1872-const-dot3-d-d-d-d
 const DOT3 = /(?<![\d.,])(\d{1,3})\.(\d{3})(?![\d.,])/g;
 const COMMA_THOUSANDS = /(?<![\d.,])\d{1,3},\d{3}(?![\d])/;
-// Deliberately NOT P_YEAR: that pattern also matches "annual" inside prose the
-// miner may have captured, but more to the point a stated year or month is the
-// only period whose thousands reading is plausible. hour/week/day are not
-// excluded — see the second bullet above.
+// Rationale: docs/job-board-index-notes.md#n1873-const-p_year_or_month-per-s-year-annum
 const P_YEAR_OR_MONTH = /per[\s-]?(?:year|annum|month)|\/\s?(?:yr|year|mo|month)\b|annual|yearly|monthly|year-?salary|\ba\s+(?:year|month)\b/i;
-// Locales writing "." as the decimal separator, limited to what detectCurrency
-// can actually return (P_ISO's set plus its symbol mappings) so there is no
-// unreachable member. Everything else — EUR, BRL, CHF, SEK, DKK, NOK, PLN —
-// keeps the thousands reading.
+// Rationale: docs/job-board-index-notes.md#n1874-const-dot_decimal_currencies-new-set-usd
 const DOT_DECIMAL_CURRENCIES = new Set(["USD", "CAD", "GBP", "AUD", "NZD", "SGD", "HKD", "INR", "PHP", "MXN", "JPY"]);
 const DOT_DECIMAL_COUNTRIES = new Set(["US", "CA", "GB", "AU", "NZ", "IE", "SG", "HK", "IN", "PH", "MX", "JP", "MY", "TH", "KR", "IL", "CN"]);
 
-/**
- * Should `\d{1,3}\.\d{3}` figures in this string be read as DECIMAL rates
- * rather than thousands groups? Exported so the rule can be tested and audited
- * against real stored strings directly, the same reason detectPartTime is.
- */
+// Rationale: docs/job-board-index-notes.md#n1875-export-function-readsdotthreeasrate
 export function readsDotThreeAsRate(
   s: string,
   currency: string | null,
@@ -363,45 +161,13 @@ export function readsDotThreeAsRate(
   return cty ? DOT_DECIMAL_COUNTRIES.has(cty) : false;
 }
 
-// Annualization factors. hour=2080 is 40h x 52w; day=260 is 5d x 52w, chosen
-// so the family stays internally CONSISTENT — 2080 / 260 = 8, i.e. a posting
-// quoting "$20/hour" and one quoting "$160/day" for the same 8-hour day
-// annualize to the same 41,600. 260 is the gross working-day count (paid leave
-// sits inside it), not the calendar year (365) and not a net-of-holidays count
-// (~250 US, ~228 UK): the hourly factor already uses the gross convention, and
-// mixing conventions would make two ways of stating one wage disagree.
+// Rationale: docs/job-board-index-notes.md#n1876-export-const-period_multiplier-hour-day
 export const PERIOD_MULTIPLIER = { hour: 2080, day: 260, week: 52, month: 12, year: 1 } as const;
 
-// Periods whose annualization is an assumption about HOW MUCH the person works
-// (a full-time load), not arithmetic on a figure the employer already stated
-// per year. Only these are suppressed by the part-time guard below; a stated
-// monthly or annual salary is the employer's own number and is left alone.
-// Exported because a SECOND reader needs the same list and must not keep its
-// own copy: the stored-text re-sweep has to know which periods carry a
-// full-time-load assumption, because those are the only ones whose annual it
-// can get wrong by reading a thinner context than the ingest parse had.
+// Rationale: docs/job-board-index-notes.md#n1877-export-const-load_dependent_periods-new
 export const LOAD_DEPENDENT_PERIODS = new Set<string>(["hour", "day", "week"]);
 
-// ── part-time / casual guard ────────────────────────────────────────────────
-// Every load-dependent factor above silently assumes a full-time schedule. For
-// a part-time, casual or as-needed posting that assumption inverts the salary
-// floor: measured 2026-08-25, {"q":"teacher","salaryFloor":90000} returned 15
-// jobs and 14 were hourly, among them an after-school gymnastics teacher at
-// USD 44/hour served as 91,520 (the employer's own page: "part-time, hourly
-// positions... clubs are 1.25 to 2.5 hours long") and a substitute teacher at
-// $75/hour served as 156,000.
-//
-// The honest behaviour is to REFUSE the annual figure, not to guess a smaller
-// load. A guessed load (say 20h/week) would put a number we invented into a
-// filter the user believes is comparing salaries, and it would contradict the
-// salary text the board displays beside it — "$44 per hour" next to "$45,760"
-// reconciles to no schedule the posting states. A null keeps the row out of
-// the salary-floor filter and off the pay sorts while the verbatim rate stays
-// visible on the card, which is exactly what the posting supports.
-//
-// The guard errs toward NOT firing: a false part-time detection hides a real
-// full-time job from the filter, so every term below is either an employment
-// type stated in a short declarative field, or an unambiguous compound.
+// Rationale: docs/job-board-index-notes.md#n1878-export-interface-salarycontext
 
 export interface SalaryContext {
   /** Posting title. Titles are declarations, not prose — "Substitute Teacher",
@@ -415,24 +181,7 @@ export interface SalaryContext {
   employmentType?: string | null;
 }
 
-// Short declarative fields: a bare employment word here IS the employment type.
-//
-// THE UNDERSCORE IS OURS AND IT HAS TO BE IN HERE. The board's own
-// `employment_type` column spells this state `part_time`, and until 2026-09-27
-// no pattern below could match it: `[\s-]` does not admit `_`, so the one
-// spelling that survives in a COLUMN was the one spelling this guard was blind
-// to. That mattered the moment a second reader needed the guard — the stored-text
-// re-sweep has no vendor payload to read schedule WORDS from, only the row, and
-// a guard the row cannot fire is a guard that exists at ingest and nowhere else.
-// The underscore form is added to the pattern rather than translated at the call
-// site so every caller gets it, and `full_or_part_time` gets its own pattern
-// because there `part_time` sits behind a word character, where `\b` does not
-// match.
-//
-// FT_DECLARED below is deliberately NOT widened the same way. Widening it would
-// let a stored `full_time` enum outrank a part-time statement in the posting's
-// own prose, which REMOVES suppressions — the direction that publishes a wage as
-// a salary. This widening only ever adds them.
+// Rationale: docs/job-board-index-notes.md#n1879-const-pt_short-regexp
 const PT_SHORT: RegExp[] = [
   /\bpart[\s_-]?time\b/i,
   /\bfull[\s_-]?or[\s_-]?part[\s_-]?time\b/i,
@@ -453,12 +202,7 @@ const PT_SHORT: RegExp[] = [
   /\brelief\s+(?:staff|work(?:er)?s?|shifts?|cover|basis|pool)\b/i,
 ];
 
-// Prose: only forms that cannot mean anything else. "casual" alone is dropped
-// here because "casual work environment" and "business casual" are everywhere
-// in US descriptions; "as needed" is dropped because live full-time nursing
-// descriptions say "evaluates data as frequently as needed" and "seeking
-// assistance as needed" (Stanford Clinical Nurse RN 1.0 FTE, checked today) —
-// both would have hidden a genuinely full-time $96.35/hour job.
+// Rationale: docs/job-board-index-notes.md#n1880-const-pt_prose-regexp
 const PT_PROSE: RegExp[] = [
   /\bpart[\s-]?time\b/i,
   /\bcasual\s+(?:hours?|basis|contract|work(?:ers?)?|staff|shifts?|position|role|employment|vacanc)/i,
@@ -469,31 +213,10 @@ const PT_PROSE: RegExp[] = [
   /\brelief\s+(?:staff|work(?:er)?s?|shifts?|cover|basis|pool)\b/i,
 ];
 
-// A prose hit inside benefits / EEO / pay-policy boilerplate describes the
-// employer's POLICY, not this posting's schedule. Every term below was added
-// from a real false positive measured against 183 live rows on 2026-08-25:
-//   "Part-time employees have access to a wide range of voluntary benefits"
-//     (Registered Behavior Technician, $29.00/hr — genuinely part-time, but
-//      this sentence is not what says so)
-//   "These benefits also apply to part-time employees"
-//     (Weld Technician 1st Shift, $29.60/hr — a FULL-TIME job the guard would
-//      have hidden from the salary floor)
-//   "Salaries for part-time roles will be prorated based upon the agreed upon
-//    number of hours" (Capital One Lead Software Engineer, $197,300)
-// Checked against +/-80 chars of the hit, the same windowing NOT_PAY uses
-// above, and every occurrence is walked — an early boilerplate mention never
-// masks a later real one.
-// Deliberately shaped, not just the word "benefits": the VI-teacher posting
-// says "Job Types: Full-Time, Part-Time, Contract / Pay: $90 per hour /
-// Expected Hours: 10-40 per week / Benefits: ..." — a bare `benefit` term put
-// that (a real 187,200 overstatement) back into the salary floor.
+// Rationale: docs/job-board-index-notes.md#n1881-const-pt_boilerplate-eligib-benefits-s-p
 const PT_BOILERPLATE = /eligib|benefits?\s+(?:package|plan|program|are|also\s+apply|apply|extend|include)|401\(?k|equal\s+opportunit|discriminat|regardless\s+of|reasonable\s+accommodat|paid\s+time\s+off|\bPTO\b|health\s+insurance|pro[\s-]?rate|employees?\s+(?:are|have|has|may|will|receive|also|with|and)/i;
 
-// A stated weekly load below the 30h ACA full-time line is the clearest signal
-// there is: the posting itself says how much work there is. Every stated
-// figure is collected and the LARGEST wins, so "10-40 hours per week" (a real
-// VI-teacher posting, $90/hour) is read as up to full-time and does NOT fire
-// here — that posting is caught by its own "Job Types: Full-Time, Part-Time".
+// Rationale: docs/job-board-index-notes.md#n1882-const-weekly_hours-d-s-to-s
 const WEEKLY_HOURS = /(\d{1,2})(?:\s*(?:-|–|—|to)\s*(\d{1,2}))?\s*(?:hours?|hrs?)\s*(?:per|a|each|\/)\s*week/gi;
 const FULL_TIME_WEEKLY_HOURS = 30;
 
@@ -521,24 +244,10 @@ function scanProse(s: string): string | null {
   return null;
 }
 
-// A title (or vendor employment-type field) that DECLARES full time outranks a
-// part-time word found in description prose. Measured 2026-08-25 over 155 live
-// rows pulled with their descriptions: exactly one row fired on prose while its
-// own title said otherwise — "Genetics Counselor II — … — Full Time"
-// ($41.10-$61.65/hour, 85,488), whose only "part-time" sits inside "Eligibility
-// for programs listed above may depend on your FTE or status (e.g., full-time,
-// part-time, per diem, temporary, etc.)". That word lands 89 chars after
-// "Eligibility" — nine characters outside the ±80 boilerplate window — so the
-// window alone could not reject it, and the guard hid a declared full-time job
-// from the salary floor, which is the one failure this guard must not cause.
-// Scoped to the SHORT fields only: a DESCRIPTION reading "Job Types: Full-Time,
-// Part-Time" is a posting offering both, not a full-time declaration.
+// Rationale: docs/job-board-index-notes.md#n1883-const-ft_declared-bfull-s-time-b
 const FT_DECLARED = /\bfull[\s-]?time\b/i;
 
-/**
- * The clearest part-time / casual / as-needed signal in a posting, or null.
- * Exported so the rule can be tested and audited directly against real rows.
- */
+// Rationale: docs/job-board-index-notes.md#n1884-export-function-detectparttime-ctx-salar
 export function detectPartTime(ctx: SalaryContext | null | undefined): string | null {
   if (!ctx) return null;
   const short = `${ctx.title ?? ""}\n${ctx.employmentType ?? ""}`;
@@ -558,29 +267,17 @@ export function parseSalaryStructured(
   if (!text) return null;
   const s = decodeLegacyEntities(String(text).slice(0, 300));
   if (P_MILLIONS.test(s)) return null;
-  // Currency is derived BEFORE the figures because the three-decimal rate rule
-  // needs it: whether "23.170" is 23,170 or $23.17 is a question about the
-  // posting's locale, not about the digits.
+  // Rationale: docs/job-board-index-notes.md#n1885-let-currency-detectcurrency-s-country
   let currency = detectCurrency(s, country);
   const dotThreeIsRate = readsDotThreeAsRate(s, currency, country);
   const num = (raw: string, k?: string): number | null => {
-    // "$23.170" in a dot-decimal locale that states no annual basis is $23.17,
-    // not $23,170 — see readsDotThreeAsRate for every condition that had to
-    // hold before we read it this way.
+    // Rationale: docs/job-board-index-notes.md#n1886-if-dotthreeisrate-d-d-test-raw
     if (dotThreeIsRate && /^\d{1,3}\.\d{3}$/.test(raw)) {
       const rate = Number(raw);
       if (!Number.isFinite(rate)) return null;
       return k ? rate * 1000 : rate;
     }
-    // Grouped integer, OR an ungrouped one of any length, then an optional
-    // 1-2 digit decimal tail. The second alternative is not cosmetic: P_MONEY
-    // now captures "2500,00" whole, and the old pattern — whose integer part
-    // stopped at three digits — failed to match it and fell through to a
-    // fallback that only strips commas, which would read a €2,500.00 monthly
-    // salary as 250000, a hundredfold overstatement of the employer's figure.
-    // Every shape the old pattern did match keeps its old value: a 4+ digit
-    // integer with no separators reached the same fallback before ("4000" was
-    // 4000 either way), and nothing here changes how a 3-digit group is read.
+    // Rationale: docs/job-board-index-notes.md#n1887-const-m-raw-match-d-d
     const m = raw.match(/^(\d{1,3}(?:[.,]\d{3})*|\d+)(?:[.,](\d{1,2}))?$/);
     const base = m ? Number(m[1].replace(/[.,]/g, "") + (m[2] ? `.${m[2]}` : "")) : Number(raw.replace(/,/g, ""));
     if (!Number.isFinite(base)) return null;
@@ -600,9 +297,7 @@ export function parseSalaryStructured(
     if (min !== null && max !== null && max < min && r[2] && !r[4]) max *= 1000;
     if (min !== null && max !== null && min < max / 900 && !r[2] && r[4]) min *= 1000;
   } else {
-    // A lone figure after "up to" is the most the posting offers, not the
-    // least; it gets no floor, so it never enters the floor filter or the
-    // pay order as if it were one.
+    // Rationale: docs/job-board-index-notes.md#n1888-if-p_ceiling_only-test-s-return-null
     if (P_CEILING_ONLY.test(s)) return null;
     const m1 = s.match(P_MONEY);
     if (m1 && m1[1]) min = num(m1[1], m1[2]);
@@ -619,11 +314,7 @@ export function parseSalaryStructured(
   // returned annualMin cannot drift from the multiplier that produced it.
   let annualMin: number | null = null;
   let mult: number | null = null;
-  // The period the annual figure is actually derived from: the stated one, or
-  // "hour" when the unlabeled-hourly inference below fires. This — not the
-  // stated `period`, which stays null for an inference — is what the part-time
-  // guard tests, so a part-time "$44.00 - $52.00" with no period word is
-  // suppressed exactly like a part-time "$44 per hour".
+  // Rationale: docs/job-board-index-notes.md#n1889-let-basis-string-null-period
   let basis: string | null = period;
   if (period) {
     mult = MULT[period];
@@ -642,14 +333,7 @@ export function parseSalaryStructured(
     mult = 1;
     basis = "year";
   } else if (
-    // Unlabeled but unambiguously HOURLY — the symmetric case, same honesty
-    // bar. For parity currencies, [7, 200) sits inside ONLY the hourly
-    // sanity window: it is below week's floor (200), far below month's
-    // (800) and the 20k unlabeled-annual floor. "$22.00 - $24.00" cannot be
-    // anything but an hourly rate in USD. 200-500 stays unlabeled — a $300
-    // figure is ambiguous with weekly/daily and a wrong period is worse
-    // than a missing one. Non-parity currencies (MXN, INR, PHP...) skip the
-    // inference entirely: their period windows overlap at these magnitudes.
+    // Rationale: docs/job-board-index-notes.md#n1890-currency-null-parity_currencies-has-curr
     currency !== null && PARITY_CURRENCIES.has(currency) &&
     min >= 7 && (max ?? min) < 200 && (max === null || max >= min)
   ) {
@@ -658,22 +342,16 @@ export function parseSalaryStructured(
     basis = "hour";
   }
 
-  // Part-time / casual guard. Only load-dependent bases are suppressed: a
-  // stated monthly or annual figure is the employer's own number, and refusing
-  // it would hide a real part-time salary that the posting itself annualized.
+  // Rationale: docs/job-board-index-notes.md#n1891-const-parttimesignal-detectparttime-cont
   const partTimeSignal = detectPartTime(context);
   if (partTimeSignal && basis !== null && LOAD_DEPENDENT_PERIODS.has(basis)) {
     annualMin = null;
     mult = null;
   }
-  // Upper bound follows the SAME honesty rules as the floor: annualized with
-  // the floor's multiplier, dropped when the floor was dropped, and dropped
-  // when the spread is implausible (a "$50k–$900k" text is not a pay range).
+  // Rationale: docs/job-board-index-notes.md#n1892-let-annualmax-number-null-null
   let annualMax: number | null = null;
   if (annualMin !== null && mult !== null && max !== null && max >= min) {
-    // The max side annualizes with the SAME multiplier the min side earned —
-    // read off `mult` now rather than re-derived, so the two ends of a range
-    // can never be annualized on different assumptions.
+    // Rationale: docs/job-board-index-notes.md#n1893-const-am-max-mult
     const am = max * mult;
     if (max / Math.max(min, 1) <= 6 && am <= 4_000_000) annualMax = am;
   }
@@ -685,12 +363,7 @@ export function parseSalaryStructured(
 }
 
 /** Extract the posting's own pay text, or null when nothing clearly stated. */
-// Rows stored before 2026-08-24 can carry literal named entities
-// ("$22 &mdash; $24" — greenhouse's own pay footer, un-decoded by the old
-// numeric-only entity pass). The ingest decoder is fixed, but stored text is
-// immutable until re-fetch, so the miner decodes defensively: 17/200 sampled
-// null-salary greenhouse rows held an entity-encoded pay block, every one
-// unparseable without this line.
+// Rationale: docs/job-board-index-notes.md#n1894-const-decodelegacyentities-s-string
 const decodeLegacyEntities = (s: string) =>
   s.replace(/&mdash;/gi, "\u2014").replace(/&ndash;/gi, "\u2013").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&");
 
@@ -750,9 +423,7 @@ export function extractSalary(text: string | null | undefined): string | null {
     }
     break;
   }
-  // Every money range failed the pay guards (bonus context, absurd spread,
-  // wage-floor). The text is ambiguous — do NOT let the single-figure
-  // fallback cherry-pick one end of a rejected range. Conservative null.
+  // Rationale: docs/job-board-index-notes.md#n1895-if-sawrange-return-null
   if (sawRange) return null;
 
   // Single figure only when explicitly tied to a pay period ("$95,000 per year").

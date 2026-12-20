@@ -1321,6 +1321,126 @@ export function boardFilterBody(s: BoardFilterState): Record<string, unknown> {
 }
 
 /**
+ * THE RÉSUMÉ'S OWN PLACE, AS THE BOARD FILTER job-fit's fit-terms ANSWERS
+ * (`placeSearch`, read off the résumé header by job-fit/resume-place.ts).
+ *
+ * Measured live 2026-12-19 (match bench, twelve résumés): with no place, 93.8%
+ * of the résumé flow's top-20 rows were in places the person cannot work and
+ * P@10 was 5.8%; with the résumé's place, 64.2%. A US city arrives as its
+ * state (a wide enough pool), a remote seeker as remote in their country.
+ * Validated here because it is a server answer: anything malformed is no
+ * place, which is the search every reader had before.
+ */
+export type ResumePlaceFilter = { location?: string; country?: string; workMode?: "remote" };
+export type ResumePlaceSearch = {
+  kind: "near" | "remote";
+  label: string;
+  filter: ResumePlaceFilter;
+  wider: { kind: "remote"; label: string; filter: ResumePlaceFilter } | null;
+};
+const placeFilterOf = (raw: unknown): ResumePlaceFilter | null => {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const f: ResumePlaceFilter = {};
+  if (typeof r.location === "string" && r.location.trim()) f.location = r.location.trim().slice(0, 80);
+  if (typeof r.country === "string" && /^[A-Z]{2}$/.test(r.country)) f.country = r.country;
+  if (r.workMode === "remote") f.workMode = "remote";
+  // A remote filter with no country is the whole world's remote jobs, which is
+  // the defect this exists to fix; a place always carries its country.
+  return f.country ? f : null;
+};
+export function resumePlaceFrom(raw: unknown): ResumePlaceSearch | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const filter = placeFilterOf(r.filter);
+  if (!filter || (r.kind !== "near" && r.kind !== "remote") || typeof r.label !== "string" || !r.label.trim()) return null;
+  const w = r.wider as Record<string, unknown> | null | undefined;
+  const wf = w ? placeFilterOf(w.filter) : null;
+  return {
+    kind: r.kind,
+    label: r.label.trim().slice(0, 60),
+    filter,
+    wider: w && wf && typeof w.label === "string" && w.label.trim() ? { kind: "remote", label: w.label.trim().slice(0, 60), filter: wf } : null,
+  };
+}
+
+/**
+ * Has the READER chosen a place? A location, a country or a remote filter of
+ * their own wins over the résumé's: they told us, the résumé only implies it.
+ * `applied` is the résumé place already on the page, which is not theirs.
+ */
+export function readerChosePlace(
+  s: Pick<BoardFilterState, "location" | "country" | "remoteOnly" | "workMode">,
+  applied: ResumePlaceFilter | null = null,
+): boolean {
+  const loc = s.location.trim();
+  if (loc && loc !== (applied?.location ?? "")) return true;
+  if (s.country && s.country !== (applied?.country ?? "")) return true;
+  if (s.remoteOnly) return true;
+  if (s.workMode && !(applied?.workMode === "remote" && s.workMode === "remote")) return true;
+  return false;
+}
+
+/** Is the résumé place still what the page is filtered by (the reader has not edited it)? */
+export function resumePlaceLive(
+  s: Pick<BoardFilterState, "location" | "country" | "workMode">,
+  applied: ResumePlaceFilter | null,
+): boolean {
+  if (!applied) return false;
+  return s.location.trim() === (applied.location ?? "")
+    && s.country === (applied.country ?? "")
+    && (applied.workMode === "remote" ? s.workMode === "remote" : true);
+}
+
+/**
+ * SENIORITY, AS A REORDER (match bench, 2026-12-19). resumeRoleTerms strips a
+ * grade so "staff accountant" searches "accountant" (8-22x the pool), which
+ * is right for recall and left a new grad and a twelve-year nurse the
+ * identical list. In the résumé flow a posting whose TITLE is plainly out of
+ * reach for the reader's evidenced years sinks below the ones in reach: an
+ * intern / new-grad / entry title for more than three years, a senior, staff,
+ * principal, lead, director or manager title for fewer than three. Never a
+ * hide — a reader can still scroll to it — and nothing moves when the years
+ * are unknown. Twin of `seniorityOff` in src/components/LiveMatches.tsx; a
+ * test holds the two equal.
+ */
+// "Staff" only where it is a tech grade: a Staff Nurse or a Staff Accountant is not senior.
+const SENIOR_TITLE = /\b(?:senior|sr\.?|principal|lead|director|manager|head of|vp|vice president|chief|supervisor)\b|\bstaff\s+(?:software|engineer|data|machine|product|design|scientist|research|ml|backend|front|full|site|security|platform|infrastructure)/i;
+// "Entry" only as a level: "Data Entry Clerk" names the work, not the grade.
+const ENTRY_TITLE = /\b(?:intern|internship|new grad(?:uate)?|graduate (?:program|scheme)|entry[- ]level|apprentice|trainee|student)\b|\(entry\)/i;
+const JUNIOR_TITLE = /\b(?:junior|jr\.?)\b/i;
+export function seniorityOff(title: string, years: number | null | undefined): boolean {
+  if (typeof years !== "number" || !Number.isFinite(years)) return false;
+  if (years < 3) return SENIOR_TITLE.test(title);
+  if (years > 3 && ENTRY_TITLE.test(title)) return true;
+  return years > 5 && JUNIOR_TITLE.test(title);
+}
+/** What a mismatched posting's fit is multiplied by when the résumé flow orders it. */
+export const SENIORITY_DEMOTION = 0.6;
+
+/**
+ * THE RÉSUMÉ FLOW'S ORDER: description-only filler out, fit order with the
+ * seniority demotion. Rows whose only match is a word in their description
+ * (matchScope "description") are the padding a ranked search adds once a
+ * place narrows the title matches; for a search the reader did not type they
+ * are dropped, unless they are all there is. Unscored rows keep their order
+ * behind the scored ones, the in-reach ones first.
+ */
+export function resumeFlowOrder<T extends { id: string; title: string; matchScope?: string }>(
+  list: T[],
+  fits: Record<string, number | null | undefined>,
+  years: number | null | undefined,
+): { list: T[]; droppedDescriptionOnly: number } {
+  const titled = list.filter((j) => j.matchScope !== "description");
+  const base = titled.length > 0 ? titled : list;
+  const key = (j: T) => (fits[j.id] as number) * (seniorityOff(j.title, years) ? SENIORITY_DEMOTION : 1);
+  const scored = base.filter((j) => typeof fits[j.id] === "number").sort((a, b) => key(b) - key(a));
+  const unscored = base.filter((j) => typeof fits[j.id] !== "number");
+  const unscoredOrdered = [...unscored.filter((j) => !seniorityOff(j.title, years)), ...unscored.filter((j) => seniorityOff(j.title, years))];
+  return { list: [...scored, ...unscoredOrdered], droppedDescriptionOnly: list.length - base.length };
+}
+
+/**
  * MAY THE COUNTRY PICKER STILL PRINT ITS NUMBERS?
  *
  * get_country_facet TAKES NO PARAMETERS. It counts job_board_postings where
@@ -3342,6 +3462,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // Role titles read out of the dropped résumé. Shown, never hidden: the board
   // searched for something the reader did not type, so it has to say what.
   const [fitTerms, setFitTerms] = useState<string[]>([]);
+  // The résumé's place, applied as a visible chip when the reader chose none
+  // (see resumePlaceFrom). `applied` is the filter on the page now, which the
+  // thin-pool widening replaces once with `search.wider`.
+  const [resumePlace, setResumePlace] = useState<{ search: ResumePlaceSearch; applied: ResumePlaceFilter; kind: "near" | "remote"; label: string; widened: boolean } | null>(null);
+  // The years the résumé's employment dates evidence (fit-terms' `years`), for the seniority reorder.
+  const [resumeYearsRead, setResumeYearsRead] = useState<number | null>(null);
   /** Postings whose fit call failed outright, so the UI can say so instead of
    *  presenting an unscored list as a ranked one. */
   const [fitFailedCount, setFitFailedCount] = useState(0);
@@ -6036,6 +6162,23 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       const terms = ((td as { terms?: string[] } | null)?.terms ?? [])
         .filter((x): x is string => typeof x === "string" && x.length > 0);
       setFitTerms(terms);
+      const yearsRead = (td as { years?: unknown } | null)?.years;
+      setResumeYearsRead(typeof yearsRead === "number" && Number.isFinite(yearsRead) ? yearsRead : null);
+      // THE RÉSUMÉ'S PLACE (match bench 2026-12-19: P@10 5.8% without it,
+      // 64.2% with it). Applied only where the reader has chosen no place of
+      // their own and is not on one employer's jobs; shown as its own chip,
+      // "Near Ohio (from your résumé)", one click to clear. The résumé place
+      // already on the page is not the reader's choice, so a second résumé
+      // replaces it.
+      const placeSearch = resumePlaceFrom((td as { placeSearch?: unknown } | null)?.placeSearch);
+      const ownedPlace = resumePlace && resumePlaceLive({ location, country, workMode }, resumePlace.applied) ? resumePlace.applied : null;
+      if (placeSearch && !company && !landerCompany && !readerChosePlace({ location, country, remoteOnly, workMode }, ownedPlace)) {
+        setLocation(placeSearch.filter.location ?? "");
+        setCountry(placeSearch.filter.country ?? "");
+        if (placeSearch.filter.workMode === "remote") setWorkMode("remote");
+        else if (ownedPlace?.workMode === "remote") setWorkMode((prev) => withoutMode(prev, "remote"));
+        setResumePlace({ search: placeSearch, applied: placeSearch.filter, kind: placeSearch.kind, label: placeSearch.label, widened: false });
+      }
       // Never overwrite an intent the reader has already stated. A typed query
       // or an employer lander is a narrower ask than "my résumé", and fit
       // ranking still applies on top of whichever they chose. A FILTER IS AN
@@ -6046,7 +6189,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       // THE BOX AS IT IS NOW, not as it was when this call began (S10-067):
       // a query typed while the terms loaded was typed over by the résumé's
       // title, because the closure still held the empty box.
-      const filtered = Object.keys(boardFilterBody(filterState)).length > 0;
+      // The résumé place on the page is not a filter the reader set.
+      const filtered = Object.keys(boardFilterBody(ownedPlace
+        ? { ...filterState, location: ownedPlace.location ? "" : filterState.location, country: ownedPlace.country ? "" : filterState.country, workMode: ownedPlace.workMode ? withoutMode(filterState.workMode, "remote") : filterState.workMode }
+        : filterState)).length > 0;
       if (terms.length > 0 && !qRef.current.trim() && !company && !landerCompany) {
         if (filtered) {
           fitKeptFilters.current = true;
@@ -6735,14 +6881,28 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // rows keep their existing relevance/recency order behind them. Array.sort
     // is stable in every engine we target, so the second group is untouched.
     if (fitRanking) {
-      const scored = list.filter((j) => typeof fits[j.id] === "number");
-      const unscored = list.filter((j) => typeof fits[j.id] !== "number");
-      scored.sort((a, b) => (fits[b.id] as number) - (fits[a.id] as number));
-      list = [...scored, ...unscored];
+      // THE RÉSUMÉ FLOW (match bench 2026-12-19): on the search the résumé
+      // ran, description-only filler is left out (resumeDescriptionDropped
+      // says how many), and the seniority reorder applies whenever ranking is
+      // against a résumé whose years we read. Same stable scored-then-unscored
+      // partition as before.
+      const resumeSearch = fitTerms.length > 0 && fitTerms[0] === q.trim();
+      const ordered = resumeFlowOrder(resumeSearch ? list : list.map((j) => ({ ...j, matchScope: undefined }) as BoardJob), fits, resumeYearsRead);
+      if (resumeSearch) list = ordered.list;
+      else {
+        const byId = new Map(list.map((j) => [j.id, j]));
+        list = ordered.list.map((j) => byId.get(j.id) as BoardJob);
+      }
     }
     return list;
   }, [jobs, fitRanking, fits, activelyHiringOnly, hiringPartition, dismissedIds, refreshing, q, location,
-    savedOnly, hideViewed, hideApplied, savedIds, appliedIds, viewedIds, detailJob?.id]);
+    savedOnly, hideViewed, hideApplied, savedIds, appliedIds, viewedIds, detailJob?.id, fitTerms, resumeYearsRead]);
+
+  // How many rows the résumé flow left out as description-only matches, for the line that says so.
+  const resumeDescriptionDropped = useMemo(() => {
+    if (!fitRanking || !(fitTerms.length > 0 && fitTerms[0] === q.trim())) return 0;
+    return resumeFlowOrder(jobs, {}, null).droppedDescriptionOnly;
+  }, [fitRanking, fitTerms, q, jobs]);
 
   // WHAT THE THREE MY-JOBS VIEWS TOOK OFF THE PAGE, counted so the results
   // line can say so. Saved / Hide viewed / Hide applied narrow rows the server
@@ -7696,12 +7856,70 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // search order claim reads `data` and may speak only for that reply.
   const orderClaimCurrent = !loading && !refreshing && !!data && dataFilterSig === currentFilterSig;
 
+  // Whether the résumé's place is still what the page is filtered by.
+  const resumePlaceOnPage = !!resumePlace && resumePlaceLive({ location, country, workMode }, resumePlace.applied);
+  const widenAsked = useRef<ResumePlaceSearch | null>(null);
+  const resumePlaceRef = useRef(resumePlace);
+  resumePlaceRef.current = resumePlace;
+  /**
+   * A THIN POOL WIDENS THE PLACE, NEVER THE OCCUPATION. Fewer than ten title
+   * matches near the résumé's state is a real answer about that state, and the
+   * reader's own occupation in a wider place they can work (remote, same
+   * country) is a better next page than somebody else's occupation nearby.
+   * Once per résumé place, on the reply that answers the request on screen.
+   */
+  useEffect(() => {
+    if (!resumePlace || resumePlace.widened || !resumePlace.search.wider || !resumePlaceOnPage) return;
+    if (!orderClaimCurrent || !data) return;
+    const total = typeof data.total === "number" ? data.total : (data.jobs?.length ?? 0);
+    if (total >= 10) return;
+    const here = resumePlace;
+    const w = here.search.wider;
+    // Asked once per résumé place, whatever re-renders while the count is out.
+    if (widenAsked.current === here.search) return;
+    widenAsked.current = here.search;
+    void (async () => {
+      // A COUNT FIRST: a wider place with fewer title matches than this one
+      // (a Warehouse Lead has three in Tennessee and none remote) is no widening.
+      const { data: probe } = await invokeBoard<{ total?: number | null }>({
+        ...boardFilterBody({ ...filterState, location: w.filter.location ?? "", country: w.filter.country ?? "", workMode: w.filter.workMode ?? "" }),
+        action: "list", countOnly: true, includeFacets: false,
+      }, { retry: false });
+      // Still the résumé place on the page, and the wider one really is wider.
+      if (resumePlaceRef.current?.search !== here.search || typeof probe?.total !== "number" || probe.total <= total) return;
+      setLocation(w.filter.location ?? "");
+      setCountry(w.filter.country ?? "");
+      if (w.filter.workMode === "remote") setWorkMode("remote");
+      setResumePlace({ ...here, applied: w.filter, kind: w.kind, label: w.label, widened: true });
+      toast({ title: t("boardUi.resumePlaceWidened", "Few openings near {{from}} right now, so we widened to remote roles in {{to}}.", { from: here.label, to: w.label }) });
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumePlace, resumePlaceOnPage, orderClaimCurrent, data]);
+
   // Removable chips for every active filter — what's narrowing your results
   // should be visible and one click to undo, not buried in the controls.
   const activeFilters = useMemo(() => {
     const f: Array<{ key: string; label: string; clear: () => void }> = [];
     if (q) f.push({ key: "q", label: `“${q}”`, clear: () => setQ("") });
-    if (location) f.push({ key: "location", label: location, clear: () => setLocation("") });
+    // THE RÉSUMÉ'S PLACE IS ONE CHIP, named as coming from the résumé, and
+    // clearing it clears every filter it set — never a bare "Ohio" the reader
+    // does not remember choosing, nor a "Remote" and a "US" that clear apart.
+    const rp = resumePlace && resumePlaceLive({ location, country, workMode }, resumePlace.applied) ? resumePlace : null;
+    if (rp) {
+      f.push({
+        key: "resumePlace",
+        label: rp.kind === "remote"
+          ? t("boardUi.resumePlaceRemote", "Remote in {{place}} (from your résumé)", { place: rp.label })
+          : t("boardUi.resumePlaceNear", "Near {{place}} (from your résumé)", { place: rp.label }),
+        clear: () => {
+          if (rp.applied.location) setLocation("");
+          if (rp.applied.country) setCountry("");
+          if (rp.applied.workMode === "remote") setWorkMode((prev) => withoutMode(prev, "remote"));
+          setResumePlace(null);
+        },
+      });
+    }
+    if (location && !rp?.applied.location) f.push({ key: "location", label: location, clear: () => setLocation("") });
     // A comma-joined selection cannot be a translation key — asking for
     // `categories.design,legal` resolves to nothing and the chip renders the raw
     // slug list. One field names itself; several get a count, the same way the
@@ -7748,7 +7966,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         clear: () => setCompany(""),
       });
     }
-    if (country) {
+    if (country && !rp?.applied.country) {
       const cs = country.split(",").filter(Boolean);
       f.push({
         key: "country",
@@ -7802,6 +8020,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // "workMode.remote,hybrid", which does not exist — the fallback would print
     // the raw comma-joined string at a visitor.
     for (const m of splitModes(workMode)) {
+      if (m === "remote" && rp?.applied.workMode === "remote") continue;
       f.push({
         key: `mode:${m}`,
         label: t(`jobsPage.workMode.${m}`, m),
@@ -7842,7 +8061,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // claiming it is active would name a filter the board is not applying.
     if (category && inclUncat && sortMode !== "salary") f.push({ key: "inclUncat", label: t("jobsPage.chipInclUncat", "+ unsorted"), clear: () => setInclUncat(false) });
     return f;
-  }, [q, location, category, experience, maxYears, company, companyTokens, country, salaryFloor, salaryCeiling, payBasis, statedPayOnly, includeUnstatedPay, hideAgencies, department, vendor, remoteOnly, workMode, employmentType, freshness, companies, activelyHiringOnly, inclUncat, sortMode, landerCompany, landerCompanyName, t]);
+  }, [q, location, category, experience, maxYears, company, companyTokens, country, salaryFloor, salaryCeiling, payBasis, statedPayOnly, includeUnstatedPay, hideAgencies, department, vendor, remoteOnly, workMode, employmentType, freshness, companies, activelyHiringOnly, inclUncat, sortMode, landerCompany, landerCompanyName, resumePlace, t]);
   // S1: search suggestions — recent searches (local), matching companies
   // (served facet), matching category pages, and a curated common-role list.
   // Everything suggested is real and clickable; nothing invented.
@@ -12107,8 +12326,13 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                     The runners-up are offered rather than merged: a career with
                     two honest readings is common, and picking one silently
                     would hide the other. */}
+                {fitRanking && resumeDescriptionDropped > 0 && (
+                  <span className="block text-xs text-muted-foreground mt-1">
+                    {t("boardUi.resumeDescriptionOnlyHidden", "{{n}} postings that name “{{role}}” only in their description are left out — search it yourself to see them.", { n: resumeDescriptionDropped, role: q })}
+                  </span>
+                )}
                 {fitRanking && fitTerms.length > 0 && (
-                  <span className="block text-[12px] text-muted-foreground mt-1">
+                  <span className="block text-xs text-muted-foreground mt-1">
                     {fitTerms[0] === q
                       ? t("jobsPage.fitTermsSearched", "“{{role}}” came from your résumé — clear it to browse everything.", { role: q })
                       : t("jobsPage.fitTermsAvailable", "From your résumé:")}{" "}

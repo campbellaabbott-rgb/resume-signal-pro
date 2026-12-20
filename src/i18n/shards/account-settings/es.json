@@ -1,0 +1,61 @@
+{
+  "settingsCards": {
+    "boundary": {
+      "failed": "Esta parte de tu cuenta no se pudo cargar. No se cambió nada en ella.",
+      "retry": "Intentar de nuevo"
+    },
+    "call": {
+      "network": "No pudimos conectar con nuestro servidor. Revisa tu conexión e inténtalo de nuevo.",
+      "rateLimited": "Demasiados intentos en poco tiempo. Espera unos minutos y vuelve a intentarlo.",
+      "timeout": "La respuesta tardó demasiado, así que nada se muestra como hecho. Revisa tu conexión e inténtalo de nuevo."
+    },
+    "connected": {
+      "loading": "Leyendo tus IA conectadas y tus ajustes de correo…",
+      "revokeAsk": "¿Impedir que esta IA acceda a tu cuenta?",
+      "revokeYes": "Sí, revocar"
+    },
+    "mail": {
+      "others": "Los correos de búsquedas guardadas y el correo matutino del Apply Agent se activan en la tarjeta Correos y alertas de arriba, que enumera todos los correos que podemos enviar. Cualquier otro correo nuestro lleva su propio enlace para darse de baja.",
+      "othersOpen": "Ir a Correos y alertas"
+    },
+    "notif": {
+      "accountMail": "se envían siempre, porque cada uno trata de tu cuenta o de un pedido. No enviamos boletines.",
+      "accountMailLabel": "Inicio de sesión, recibos y lo que compraste",
+      "agentSaveFailed": "No se pudo guardar ese cambio en tu correo matutino, así que quedó como estaba. Inténtalo de nuevo.",
+      "blurbShort": "Cada correo que podemos enviarte y dónde se activa o desactiva cada uno.",
+      "agentSwitchedOff": "(no se envía mientras el Apply Agent esté desactivado)",
+      "findJobs": "Buscar empleos",
+      "fitChange": "Cambia el nivel de compatibilidad en la búsqueda guardada de arriba",
+      "hereTitle": "Se activan y desactivan aquí",
+      "jobAlerts": "no están vinculadas a esta cuenta, así que no aparecen aquí. Cada correo suyo tiene un enlace para darse de baja con un clic.",
+      "jobAlertsLabel": "Alertas de empleo creadas solo con tu correo",
+      "loading": "Leyendo tus interruptores de correo…",
+      "noSearches": "Aún no tienes búsquedas guardadas. Guarda una búsqueda en el portal de empleo y sus nuevas ofertas podrán llegarte por correo.",
+      "notSaved": "Ese cambio no se guardó.",
+      "otherTitle": "Todos los demás correos que podemos enviar",
+      "pulse": "su estado y su botón para detenerlo están en la tarjeta Preferencias de correo, más abajo.",
+      "pulseOpen": "Ir a Preferencias de correo",
+      "readFailed": "No pudimos leer tus interruptores de correo ahora mismo, así que ninguno aparece como activado o desactivado. No se cambió nada.",
+      "scanReports": "se envían solo cuando pides uno tras un escaneo, con un seguimiento como máximo; cada uno tiene un enlace para darse de baja.",
+      "scanReportsLabel": "Informes de escaneo"
+    },
+    "privacy": {
+      "deleteFailed": "Tu cuenta no se eliminó. Inténtalo de nuevo en un minuto.",
+      "deleteTimeout": "La eliminación no respondió a tiempo, así que no sabemos si terminó. Recarga esta página: si tu sesión está cerrada, la cuenta se eliminó; si no, sigue aquí y puedes intentarlo de nuevo.",
+      "exportDone": "Tu archivo se está descargando: resume-booster-data.json.",
+      "exportFailed": "No pudimos preparar tu archivo ahora mismo. No se cambió nada; inténtalo de nuevo.",
+      "exporting": "Preparando tu archivo…",
+      "keptList": "los registros de pago (la referencia de Stripe, el importe, la fecha y la dirección del recibo) durante el tiempo que exija la ley fiscal. Cuando tu dirección esté verificada, una nota de no enviar correo para ella, para que ningún correo ya en cola le llegue. Los créditos de escaneo comprados con tu dirección sin cuenta se quedan con esa dirección. Las alertas de empleo creadas solo con tu correo no forman parte de la cuenta y no se eliminan aquí: cada correo suyo tiene su propio enlace para darse de baja.",
+      "exportSlow": "Seguimos preparando tu archivo. Se descargará solo cuando esté listo: deja esta página abierta."
+    },
+    "security": {
+      "emailFailed": "Tu dirección no se cambió. Inténtalo de nuevo en un minuto.",
+      "emailTaken": "No pudimos cambiar a esa dirección. Si ya tiene una cuenta aquí, inicia sesión en esa cuenta.",
+      "pwChangedElsewhere": "¿Hay una sesión iniciada en algún lugar que no reconoces? Usa Cerrar sesión en todas partes, más abajo."
+    },
+    "withdraw": {
+      "retry": "Intentar el desistimiento de nuevo",
+      "timeout": "El desistimiento no respondió a tiempo, así que no sabemos si se completó. Recarga esta página antes de volver a intentarlo: si se completó, ya no se ofrece."
+    }
+  }
+}

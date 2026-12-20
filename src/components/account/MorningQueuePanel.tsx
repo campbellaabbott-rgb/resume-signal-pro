@@ -430,6 +430,10 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
   const [passLeft, setPassLeft] = useState<number | null>(null);
   useEffect(() => {
     if (!userId) { setAgentActive(false); return; }
+    // While the agent is switched off nothing here reads the answer, and the
+    // live agent-access refused every signed-in account with a 401 (seen
+    // 2026-12-19 on a new account): no call, no console error.
+    if (!APPLY_AGENT_ON) { setAgentActive(false); return; }
     void (async () => {
       const { data } = await sb.functions.invoke("agent-access", { body: email ? { email } : {} });
       setAgentActive(!!data?.active);

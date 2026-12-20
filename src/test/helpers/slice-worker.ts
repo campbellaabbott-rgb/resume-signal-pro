@@ -33,6 +33,7 @@ import { nextWaiting, noteOversize, type OversizeEntry } from "../../../supabase
 import { cursorAfterFailure } from "../../../supabase/functions/job-board/read-window";
 import { selectDeepLane } from "../../../supabase/functions/job-board/deep-lane";
 import { STALE_PER_SLICE } from "../../../supabase/functions/job-board/stale-lane";
+import { outageGate, outageKindOf, type OutageRead } from "../../../supabase/functions/job-board/vendor-outage";
 
 export const INDEX_PATH = resolve(__dirname, "../../../supabase/functions/job-board/index.ts");
 const RAW = (): string => readFileSync(INDEX_PATH, "utf8");
@@ -89,6 +90,8 @@ export interface GateEnv {
   inHotPhase?: boolean;
   /** Loop turns to run before giving up (default 1). A deferral or a yield ends a turn; a start ends the run. */
   turns?: number;
+  /** Vendors OUT at the slice's start (breaker-1219): one sample board each, the rest held. */
+  outVendors?: string[];
 }
 export interface GateOut {
   /** The board the turn started, or null when it deferred, skipped, yielded or found the queue empty. */
@@ -103,6 +106,8 @@ export interface GateOut {
   baseAttempted: number;
   /** Board keys started or skipped as dormant, the run's turns included. */
   consumed: string[];
+  /** Board keys held unread because their vendor is OUT (breaker-1219). */
+  held: string[];
   /** The worker left the loop (the queue was empty), as opposed to moving on to its next turn. */
   exited: boolean;
 }
@@ -115,6 +120,7 @@ export function runGate(env: GateEnv): Promise<GateOut> {
     "env", "queue", "skipTokens", "boardKeyOf", "yieldsByToken", "YIELD_SPIN_LIMIT", "budgetSkipped", "setTimeout",
     "inHotPhase", "deepTokens", "CAPPED_VISIT_VENDORS", "MAX_POSTINGS_PER_VISIT", "COLD_BOARD_RESERVE", "baseTokens",
     "baseConsumed", "startGate", "SLICE_POSTING_BUDGET", "sliceWallStart", "SLICE_WALL_BUDGET_MS", "memStamp", "HEAP_SOFT_LIMIT_MB", "boardBudget",
+    "outGate", "outageHeld", "outageReads", "outageKindOf",
   ];
   const run = compile(`async function __run() {
     let fetchedInSlice = env.fetchedInSlice, inFlightReserve = env.inFlightReserve, boardsDone = env.boardsDone, baseAttempted = env.baseAttempted;
@@ -130,6 +136,7 @@ export function runGate(env: GateEnv): Promise<GateOut> {
   const deferred: string[] = [];
   const waitedMs: number[] = [];
   const consumed = new Set<string>(env.consumed ?? []);
+  const held = new Set<string>();
   const first = env.queue[0];
   const yields = new Map<string, number>(first && env.spinsSoFar ? [[first.token, env.spinsSoFar]] : []);
   const scope: Record<string, unknown> = {
@@ -155,11 +162,15 @@ export function runGate(env: GateEnv): Promise<GateOut> {
     memStamp: () => ("heapMb" in env ? (env.heapMb === undefined ? {} : { heapMb: env.heapMb }) : { heapMb: 40 }),
     HEAP_SOFT_LIMIT_MB: constOf("HEAP_SOFT_LIMIT_MB"),
     boardBudget: env.boardBudget ?? constOf("MAX_BOARDS_PER_SLICE"),
+    outGate: outageGate(new Set(env.outVendors ?? [])),
+    outageHeld: held,
+    outageReads: [] as OutageRead[],
+    outageKindOf,
   };
-  return (run(...names.map((n) => scope[n])) as () => Promise<Omit<GateOut, "deferred" | "queue" | "waitedMs"> | undefined>)().then((o) => ({
+  return (run(...names.map((n) => scope[n])) as () => Promise<Omit<GateOut, "deferred" | "queue" | "waitedMs" | "held"> | undefined>)().then((o) => ({
     started: null, sizeStopped: false, wallStopped: false, heapStopped: false, baseAttempted: env.baseAttempted ?? 0, exited: true,
     ...(o ?? {}),
-    deferred, queue: queue.map((b) => b.token), waitedMs, consumed: [...consumed],
+    deferred, queue: queue.map((b) => b.token), waitedMs, consumed: [...consumed], held: [...held],
   }));
 }
 
@@ -233,6 +244,8 @@ export interface VisitOut {
   stats: LightRereadStats;
   /** Age-band visits the span recorded (a base-slice board only; a failed read records null bands). */
   agedVisits: Array<{ key: string; source: string; hot: boolean; bands: unknown }>;
+  /** What the visit told the vendor-outage breaker (breaker-1219): ok, and the failure it named. */
+  outageNotes: Array<{ ok: boolean; why: string }>;
 }
 
 export async function runVisit(env: VisitEnv): Promise<VisitOut> {
@@ -250,7 +263,7 @@ export async function runVisit(env: VisitEnv): Promise<VisitOut> {
     "HEAP_SOFT_LIMIT_MB", "readOversizeBoard", "freshCutoffMs", "breadcrumb", "deepLane", "deepTokens", "oversized", "noteOversize",
     "OVERSIZE_BOARDS", "SHARED_TOKENS", "budgetSkipped", "failed", "waitUntil", "boardFailures", "boardKeyOf", "cursorAfterFailure",
     "deepCursors", "baseTokens", "inHotPhase", "sliceReads", "SLIM_ELEMENT_BYTES", "SLIM_RETAINED_BYTES", "WORKABLE_OVERSIZE_HELD",
-    "readWorkableBare", "MAX_RESPONSE_BYTES", "tallied", "agedVisits",
+    "readWorkableBare", "MAX_RESPONSE_BYTES", "tallied", "agedVisits", "noteRead",
   ];
   const run = compile(`async function __run() {
     let r = env.r, failReason = env.failReason, inFlightReserve = env.inFlightReserve, fetchedInSlice = 0, boardsDone = 0;
@@ -273,6 +286,7 @@ export async function runVisit(env: VisitEnv): Promise<VisitOut> {
   const registry = env.registry ?? new Map<string, OversizeEntry>();
   const deferred: string[] = [], oversized: string[] = [], failed: string[] = [];
   const agedVisits: VisitOut["agedVisits"] = [];
+  const outageNotes: VisitOut["outageNotes"] = [];
   const stats = env.stats ?? lightRereadStats();
   const inner: { r: Read; failReason: string; inFlightReserve: number; baseAttempted: number; reserveNow?: () => number } = {
     r: env.firstRead ?? null, failReason: env.failReason, inFlightReserve: env.inFlightReserve ?? 7, baseAttempted: env.baseAttempted ?? 0,
@@ -340,9 +354,10 @@ export async function runVisit(env: VisitEnv): Promise<VisitOut> {
     MAX_RESPONSE_BYTES: constOf("MAX_RESPONSE_BYTES"),
     tallied: () => env.base ?? false,
     agedVisits,
+    noteRead: (ok: boolean, why = "") => { outageNotes.push({ ok, why }); },
   };
   const out = await (run(...names.map((n) => scope[n])) as () => Promise<{ r: Read; failReason: string; inFlightReserve: number; fetchedInSlice: number; boardsDone: number; baseAttempted: number }>)();
-  return { ...out, fetchCalls, streamCalls, bareCalls, streamed: sliceReads.streamed, bare: sliceReads.bare, rateLimited: sliceReads.rateLimited, enrolCalls, light: lightSet.has(key), deferred, oversized, failed, registry, gateAsked, stats, agedVisits };
+  return { ...out, fetchCalls, streamCalls, bareCalls, streamed: sliceReads.streamed, bare: sliceReads.bare, rateLimited: sliceReads.rateLimited, enrolCalls, light: lightSet.has(key), deferred, oversized, failed, registry, gateAsked, stats, agedVisits, outageNotes };
 }
 
 // ── lanes ───────────────────────────────────────────────────────────────────

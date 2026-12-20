@@ -85,7 +85,12 @@ const auth = vi.hoisted(() => ({
 const pro = vi.hoisted(() => ({ pro: { active: false } }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
 vi.mock("@/hooks/use-pro-subscription", () => ({ useProSubscription: () => pro }));
-vi.mock("@/pages/Jobs", async () => ({ FILL_RATE_MIN_TRACKING_DAYS: (await import("@/lib/hiring-record-gate")).FILL_RATE_MIN_TRACKING_DAYS }));
+// The tracker rows' board facts read the board's verdict functions; this file
+// does not judge them, so every employer reads as unknown (nothing prints).
+vi.mock("@/pages/Jobs", async () => ({
+  FILL_RATE_MIN_TRACKING_DAYS: (await import("@/lib/hiring-record-gate")).FILL_RATE_MIN_TRACKING_DAYS,
+  gatedVerdict: () => "unknown", growthVerdict: () => "unknown", activelyHiringVerdict: () => "unknown",
+}));
 // The page's other cards read their own tables; they are not what this file judges.
 vi.mock("@/components/Header", () => ({ Header: () => null }));
 vi.mock("@/components/Footer", () => ({ Footer: () => null }));
