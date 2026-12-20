@@ -1,3 +1,8 @@
+# Deployment checklist 7d2212c55 — 2026-12-20
+- [x] Checkout is 69da4a36f, two merges past 7d2212c55 (frontend and tests only). Re-ran the ledger against 7d2212c55: contained, zero function-code differences, zero violations. No migrations in this round; never-apply files untouched.
+- [x] Deployed agent-mcp, job-board, job-fit and public-api; every OPTIONS answers 200 with the exact requested x-fn-build (agent-mcp.2026-12-19.1, job-board.2026-09-09.110, job-fit.2026-12-19.1, public-api.2026-12-19.1).
+- [x] Live homepage serves data-commit-sha 69da4a36f5c47e3fe18e998ab1939f786c9b8741, the exact checkout; no redundant frontend publish. /build.json still names no commit.
+
 # Deployment checklist 8887098b5 / 15ada5bbf — 2026-12-14
 - [x] Retried unchanged 20261119110000 successfully, then applied the remaining 15 pre-publication updates individually in order (drizzle 0288–0303). All copies are byte-exact; live read-back confirms federal eligibility, original posting date, refund tier, private alert tables and daily alert claim window. Previously applied 0287 remains in place.
 - [x] Re-ran the ledger integration check against both requested commits: both are contained in HEAD, with zero function-code differences and zero violations.
