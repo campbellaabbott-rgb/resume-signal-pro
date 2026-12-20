@@ -6,6 +6,7 @@ import type { AddressInfo } from "node:net";
 import { resolve } from "node:path";
 import ts from "typescript";
 import * as requestHeaders from "../../supabase/functions/job-board/request-headers";
+import { ChallengeLog, isChallenge } from "../../supabase/functions/job-board/vendor-outage";
 
 /**
  * A WORKDAY TENANT THAT ANSWERED IN FRENCH WAS ASKED FOR ENGLISH.
@@ -115,8 +116,9 @@ function shippedFetch(): (url: string, init?: RequestInit) => Promise<Response> 
     OVERSIZE_MARKER: "OVERSIZE_BODY",
     BODY_LATE_MARKER: /\nconst BODY_LATE_MARKER = "([^"]+)";/.exec(FN)?.[1] ?? "",
     hostSlot: async () => true, // item 18's host gate: Workday hosts are not paced
+    CHALLENGES: new ChallengeLog(), isChallenge, // breaker-1219: noteChallenge's log
   };
-  const src = ["discardBody", "boundBody", "bodyDeadline", "fetchWithTimeout"]
+  const src = ["discardBody", "boundBody", "bodyDeadline", "fetchWithTimeout", "peekText", "noteChallenge"]
     .filter((n) => new RegExp(`\\n(?:async )?function ${n}\\(`).test(FN))
     .map(lifted)
     .join("\n");

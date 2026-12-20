@@ -72,7 +72,7 @@ const FIT_MIN_CHARS = 100;
 // `readRole` (S14X-296): the résumé named an occupation, and the search for
 // it found nothing, so the card widened to the field. It is not a résumé we
 // could not read a title from.
-type Retrieval = { by: "resume"; role: string } | { by: "industry"; readRole?: string };
+type Retrieval = { by: "resume"; role: string; place?: { kind: "near" | "remote"; label: string } } | { by: "industry"; readRole?: string };
 
 /**
  * RANKING IS NOT RETRIEVAL. Ask the résumé what it does for a living and
@@ -95,8 +95,58 @@ type Retrieval = { by: "resume"; role: string } | { by: "industry"; readRole?: s
  * grade ("journeyman electrician") only shrinks the search. What comes back is
  * a job title or nothing.
  */
-async function resumeRoleQuery(resumeText: string): Promise<string> {
-  if (resumeText.trim().length < FIT_MIN_CHARS) return "";
+/**
+ * WHERE, AND HOW SENIOR (match bench, 2026-12-19). This card listed
+ * {q, limit: 30} with no place: 91.7% of its rows were in places the reader
+ * cannot work, P@5 6.7%. fit-terms now answers the résumé header's place as
+ * a board filter (`placeSearch`, job-fit/resume-place.ts) and the years the
+ * employment dates evidence; both ride into the list body and the order. The
+ * same validation as Jobs.tsx's resumePlaceFrom: a place always carries its
+ * country, or it is no place.
+ */
+export type PlaceFilter = { location?: string; country?: string; workMode?: "remote" };
+export type CardPlace = { kind: "near" | "remote"; label: string; filter: PlaceFilter; wider: { label: string; filter: PlaceFilter } | null };
+const placeFilterOf = (raw: unknown): PlaceFilter | null => {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const f: PlaceFilter = {};
+  if (typeof r.location === "string" && r.location.trim()) f.location = r.location.trim().slice(0, 80);
+  if (typeof r.country === "string" && /^[A-Z]{2}$/.test(r.country)) f.country = r.country;
+  if (r.workMode === "remote") f.workMode = "remote";
+  return f.country ? f : null;
+};
+export function cardPlaceFrom(raw: unknown): CardPlace | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const filter = placeFilterOf(r.filter);
+  if (!filter || (r.kind !== "near" && r.kind !== "remote") || typeof r.label !== "string" || !r.label.trim()) return null;
+  const w = r.wider as Record<string, unknown> | null | undefined;
+  const wf = w ? placeFilterOf(w.filter) : null;
+  return { kind: r.kind, label: r.label.trim().slice(0, 60), filter, wider: w && wf && typeof w.label === "string" ? { label: w.label, filter: wf } : null };
+}
+
+/**
+ * Twin of Jobs.tsx's seniorityOff (a test holds the two equal): a posting
+ * title plainly out of reach for the résumé's years sinks, never hides.
+ */
+const SENIOR_TITLE = /\b(?:senior|sr\.?|principal|lead|director|manager|head of|vp|vice president|chief|supervisor)\b|\bstaff\s+(?:software|engineer|data|machine|product|design|scientist|research|ml|backend|front|full|site|security|platform|infrastructure)/i;
+const ENTRY_TITLE = /\b(?:intern|internship|new grad(?:uate)?|graduate (?:program|scheme)|entry[- ]level|apprentice|trainee|student)\b|\(entry\)/i;
+const JUNIOR_TITLE = /\b(?:junior|jr\.?)\b/i;
+export function seniorityOff(title: string, years: number | null | undefined): boolean {
+  if (typeof years !== "number" || !Number.isFinite(years)) return false;
+  if (years < 3) return SENIOR_TITLE.test(title);
+  if (years > 3 && ENTRY_TITLE.test(title)) return true;
+  return years > 5 && JUNIOR_TITLE.test(title);
+}
+export const SENIORITY_DEMOTION = 0.6;
+
+/** A thin pool near the résumé's place: fewer title matches than this widens the place. */
+const THIN_POOL = 10;
+
+type RoleRead = { role: string; place: CardPlace | null; years: number | null };
+
+async function resumeRoleQuery(resumeText: string): Promise<RoleRead> {
+  if (resumeText.trim().length < FIT_MIN_CHARS) return { role: "", place: null, years: null };
   try {
     // job-fit, not job-board: the scorer has had its own isolate since
     // 2026-09-03, because sharing the ingest function's worker pool answered
@@ -106,12 +156,17 @@ async function resumeRoleQuery(resumeText: string): Promise<string> {
     });
     const terms = ((data as { terms?: string[] } | null)?.terms ?? [])
       .filter((x): x is string => typeof x === "string" && x.length > 0);
-    return terms[0] ?? "";
+    const years = (data as { years?: unknown } | null)?.years;
+    return {
+      role: terms[0] ?? "",
+      place: cardPlaceFrom((data as { placeSearch?: unknown } | null)?.placeSearch),
+      years: typeof years === "number" && Number.isFinite(years) ? years : null,
+    };
   } catch {
     // Retrieval is the upgrade, not the feature. A failure here drops to the
     // industry fallback below — and the card's copy then stops claiming these
     // openings match this résumé, because they were not found by it.
-    return "";
+    return { role: "", place: null, years: null };
   }
 }
 
@@ -148,7 +203,8 @@ export function LiveMatches({ resumeText, industry }: { resumeText: string; indu
         // the other way round. Every other door into fit ranking on this site
         // retrieves before it ranks; this one scored whatever the industry's
         // first canonical title happened to return.
-        const role = await resumeRoleQuery(resumeText);
+        const read = await resumeRoleQuery(resumeText);
+        const role = read.role;
         if (cancelled) return;
         const topRole = rolesForIndustry(industry)[0]?.title;
         const category = SCAN_INDUSTRY_TO_CATEGORY[industry];
@@ -163,10 +219,32 @@ export function LiveMatches({ resumeText, industry }: { resumeText: string; indu
         // which is precisely the sentence that was false. Reading `q` back
         // means the claim cannot outlive the retrieval it describes.
         let by: Retrieval["by"] = q && q === role ? "resume" : "industry";
+        // The résumé's place rides every list this card sends, the industry
+        // fallback included: somebody else's field is still searched where
+        // the reader can work.
+        let place = read.place;
         const body = q
-          ? { action: "list", q, limit: 30 }
-          : { action: "list", category, limit: 30 };
+          ? { action: "list", q, limit: 30, ...(place?.filter ?? {}) }
+          : { action: "list", category, limit: 30, ...(place?.filter ?? {}) };
         let { data: res } = await invokeJobBoard({ body });
+        // A THIN POOL WIDENS THE PLACE, NEVER THE OCCUPATION: fewer than ten
+        // title matches near the résumé's state asks again for the same role,
+        // remote, in the same country.
+        const titleTotal = (res as { total?: number | null } | null)?.total;
+        const firstRows = ((res as { jobs?: [] } | null)?.jobs ?? []).length;
+        // Counted in TITLE matches (`total`), both sides: the near list's rows
+        // include description-only filler that is dropped below.
+        const firstCount = typeof titleTotal === "number" ? titleTotal : firstRows;
+        if (q && place?.wider && firstCount < THIN_POOL) {
+          const wider = place.wider;
+          const { data: wres } = await invokeJobBoard({ body: { action: "list", q, limit: 30, ...wider.filter } });
+          const wTotal = (wres as { total?: number | null } | null)?.total;
+          const wRows = ((wres as { jobs?: [] } | null)?.jobs ?? []).length;
+          if (wRows > 0 && (typeof wTotal === "number" ? wTotal : wRows) > firstCount) {
+            res = wres;
+            place = { kind: "remote", label: wider.label, filter: wider.filter, wider: null };
+          }
+        }
         // Zero is a failed read, not a total: leaving it null keeps the CTAs on
         // their count-free copy rather than publishing "0 verified openings".
         const t0 = (res as { total?: number } | null)?.total;
@@ -180,13 +258,20 @@ export function LiveMatches({ resumeText, industry }: { resumeText: string; indu
         // five we show" threshold stands.
         const thin = by === "resume" ? jobs.length === 0 : jobs.length < 5;
         if (thin && q && category) {
-          ({ data: res } = await invokeJobBoard({ body: { action: "list", category, limit: 30 } }));
+          ({ data: res } = await invokeJobBoard({ body: { action: "list", category, limit: 30, ...(place?.filter ?? {}) } }));
           jobs = (res as { jobs?: [] })?.jobs ?? [];
           by = "industry";
         }
         // Set before the rows exist, so no row is ever on screen under a
         // heading describing a retrieval that did not produce it.
-        if (!cancelled) setRetrieval(by === "resume" && role ? { by, role } : role ? { by: "industry", readRole: role } : { by: "industry" });
+        if (!cancelled) setRetrieval(by === "resume" && role ? { by, role, place: place ?? undefined } : role ? { by: "industry", readRole: role } : { by: "industry" });
+        // DESCRIPTION-ONLY FILLER IS NOT A MATCH for a search the reader did
+        // not type: a row whose only hit is a word in its description is left
+        // out of the résumé's own search, unless it is all there is.
+        if (by === "resume") {
+          const titled = jobs.filter((j) => j.matchScope !== "description");
+          if (titled.length > 0) jobs = titled;
+        }
         if (jobs.length === 0) {
           if (!cancelled) setMatches([]);
           return;
@@ -243,7 +328,13 @@ export function LiveMatches({ resumeText, industry }: { resumeText: string; indu
             applyUrl: String(j.applyUrl),
             fit: fits[String(j.id)] ?? null,
           }))
-          .sort((a, b) => (b.fit ?? -1) - (a.fit ?? -1))
+          // Fit order, with a posting title out of reach for the résumé's
+          // years demoted (SENIORITY_DEMOTION) — a reorder, never a hide.
+          .sort((a, b) => {
+            const k = (m: { fit: number | null; title: string }) =>
+              m.fit === null ? -1 : m.fit * (seniorityOff(m.title, read.years) ? SENIORITY_DEMOTION : 1);
+            return k(b) - k(a);
+          })
           .slice(0, 5);
         // Feature 4 (re-verify surfaced matches): the top few are what the
         // reader will actually click — confirm they're still live right now
@@ -341,7 +432,11 @@ export function LiveMatches({ resumeText, industry }: { resumeText: string; indu
         {retrieval === null
           ? t("freeResults.matches.subtitle", "Ranked by the same deterministic fit scoring as your report — from live company job boards, re-read through the day against each employer's own feed.")
           : retrieval.by === "resume"
-            ? t("freeResults.matches.subtitleSearched", "Searched live company job boards for {{role}} — the occupation this resume names — then ranked by the same deterministic fit scoring as your report.", { role: retrieval.role })
+            ? (retrieval.place
+              ? (retrieval.place.kind === "remote"
+                ? t("boardUi.matchesSearchedRemote", "Searched live company job boards for remote {{role}} roles in {{place}} — the occupation and place this résumé names — then ranked by the same deterministic fit scoring as your report.", { role: retrieval.role, place: retrieval.place.label })
+                : t("boardUi.matchesSearchedNear", "Searched live company job boards for {{role}} near {{place}} — the occupation and place this résumé names — then ranked by the same deterministic fit scoring as your report.", { role: retrieval.role, place: retrieval.place.label }))
+              : t("freeResults.matches.subtitleSearched", "Searched live company job boards for {{role}} — the occupation this resume names — then ranked by the same deterministic fit scoring as your report.", { role: retrieval.role }))
             : retrieval.readRole
               ? t("boardUi.matchesNoneForRole", "We found no live openings for {{role}} right now, so these are openings in your field — scored against your résumé, not found by it.", { role: retrieval.readRole })
               : t("freeResults.matches.subtitleIndustry", "We couldn't read a job title from this resume, so these are current openings in your field — scored against your resume, not found by it. Search the board yourself to narrow them.")}

@@ -1703,6 +1703,10 @@
     "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty": {
       "title": "Ilagay ang aming job board sa sarili mong site: isang board, o isa bawat espesyalidad",
       "description": "Kung may website ka, ang bagong pahinang Job board para sa site mo (nasa menu na Higit pa) ay nagbibigay ng dalawang linya ng code na nagpapakita sa site mo ng mga kasalukuyang trabaho na direktang galing sa sariling career page ng mga employer. Pumili ng handang board, lahat ng larangan o isang espesyalidad tulad ng healthcare o engineering, pindutin ang Kopyahin ang code at i-paste sa iyong pahina. Puwede ka ring gumawa ng sarili mo gamit ang trabaho, lugar, remote lang, ilang trabaho ang ipapakita at maliwanag o madilim na itsura, at maglagay ng ilang board ng espesyalidad sa isang pahina. Libre ito, walang account na kailangan, at kusang inaayos ng bawat board ang taas nito."
+    },
+    "freeJobAlertsByEmailForTheRolesYouWant": {
+      "title": "Libreng job alert sa email para sa mga trabahong gusto mo",
+      "description": "Sabihin sa amin ang isang trabaho at, kung gusto mo, isang lugar o remote lang, at mag-e-email kami sa anumang araw na maglagay ang mga kumpanya ng bagong tugmang trabaho sa sarili nilang job board, hindi kailanman email na walang laman. Libre ito, walang account na kailangan, nagsisimula sa isang email ng kumpirmasyon at humihinto sa isang click. Nasa menu na Higit pa ang Job alerts, nag-aalok ang pahina ng trabaho ng alert para sa katulad na trabaho, at puwede kang humingi ng isa mula sa Claude o ChatGPT gamit ang aming connector."
     }
   }
 }

@@ -36,7 +36,9 @@
     "companies": "Empresas",
     "forAiChats": "Para chats de IA",
     "more": "Más",
-    "language": "Idioma"
+    "language": "Idioma",
+    "jobAlerts": "Alertas de empleo",
+    "jobWidget": "Bolsa de empleo para tu web"
   },
   "hero": {
     "badge": "Tablón de empleo en vivo — cada oferta leída del propio sistema de contratación del empleador",

@@ -185,8 +185,8 @@ export function Header({ variant = "default" }: { variant?: "default" | "quiet" 
     { to: "/pricing", label: t("header.pricing", "Pricing"), icon: CreditCard },
   ];
   const more = [
-    { to: "/job-alerts", label: t("jobAlerts.nav", "Job alerts"), icon: BellRing },
-    { to: "/job-board-widget", label: t("jobWidget.nav", "Job board for your site"), icon: LayoutList },
+    { to: "/job-alerts", label: t("header.jobAlerts", "Job alerts"), icon: BellRing },
+    { to: "/job-board-widget", label: t("header.jobWidget", "Job board for your site"), icon: LayoutList },
     { to: "/explore", label: t("header.explore", "Explore"), icon: Compass },
     { to: "/guides", label: t("header.guides", "Guides"), icon: BookOpen },
     { to: "/trust", label: t("header.trust", "Trust"), icon: Shield },

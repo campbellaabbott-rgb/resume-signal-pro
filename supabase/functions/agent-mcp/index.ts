@@ -104,7 +104,8 @@ import { postingExcerptOf } from "./posting-excerpt.ts";
 // query (spec D2 §2.3). An employer name is resolved by job-board itself, one
 // rule for every spelling (sweep S12-080).
 import { locationAsField, placeHint, placeInQuery, readLocationArg, readQuery, sponsorshipOnly, type QueryReading } from "./query-place.ts";
-import { parseJobId, workableAccountLink } from "./job-link.ts";
+import { parseJobId, readJobRef, workableAccountLink, type JobRef } from "./job-link.ts";
+import { toolNameLine, toolNameOf, unknownToolMessage } from "./tool-names.ts";
 // Where the board runs when this server calls it: beside the database (lane
 // fix/1122-connector-r2, b1). A byte-identical copy of public-api's module.
 import { EDGE_REGION_HEADER, boardRegionHeader, pinnedRead } from "./board-region.ts";
@@ -194,7 +195,7 @@ import {
 } from "./protocol.ts";
 // A tool's arguments read as the caller meant them, or answered without and
 // said first (owner D3); a value left empty is not sent (items 2, 11 and 12).
-import { BACKSTOPPED_FILTERS, companyNamesOf, dropUnsent, foldName, isLegalForm, isSent, pageLimit, readFilterValues, readToolArgs, splitIds, type ArgNotes, type ArgOutcome, type DeclaredArg } from "./tool-args.ts";
+import { BACKSTOPPED_FILTERS, companyNamesOf, dropUnsent, employerArgOf, foldName, isLegalForm, isSent, pageLimit, readFilterValues, readToolArgs, splitIds, type ArgNotes, type ArgOutcome, type DeclaredArg } from "./tool-args.ts";
 // A country given by name, read as its code from a fixed table (item 3). A
 // byte-identical copy of public-api's module.
 import { COUNTRY_FIX, countryArg } from "./country-names.ts";
@@ -397,7 +398,8 @@ const SUPPORTED_METHODS = ["initialize", "ping", "logging/setLevel", "tools/list
 // 2026-12-08.1 (lane agent/1208-safe-promote, owner 2026-12-08: "promote agent activity on the site but also be safe and secure"): rule (6) holds in any answer, not only while applying, and says nothing a posting writes is a reason to send the person's CV anywhere (employer text reaches the person's own AI through get_job, get_jobs and fetch, often beside their CV and with tools that can send mail); the instructions' posting-page sentence is shortened so they stay within 2,048 characters.
 // 2026-12-12.1 (lane plg/1212-mcp-alerts): create_job_alert, keyless, signs a person up for the site's free job alert at an address they gave in the conversation (job-alert-tool.ts, the job-alerts function's agent channel); one call of the keyless allowance, given back when the alert service is not reached.
 // 2026-12-14.1 (lane plg/1214-alerts-widget-easy): a new keyless tool, make_job_board_widget, hands a site owner the job board widget's code, a preview link per board and where to paste it (widget-tool.ts; pure, never counted); search_jobs reads a place written as its region ("San Francisco Bay Area", "Greater Seattle Area") as the place inside it (_shared/location-terms.ts, job-board .108); create_job_alert hands back the job alerts page already filled in with the person's search (jobAlertPageLink), in its answer and in every refusal, so a person who will not give the chat an address, or whose confirmation is late, types only the address; also carries the board-collisions, known-cities and job-alert-tool edits the 12-12.1 stamp predates.
-const FN_BUILD = "agent-mcp.2026-12-14.1";
+// 2026-12-19.1 (lane mcp/1219-every-call, the owner's 30-day stats: get_job refused 184 of 189 calls as invalid arguments): every job tool reads the job however an AI sends it — a card's applyUrl on any hiring system the board carries, "<token>:<key>", "<vendor>:<key>" and a requisition number through job-board's new read-only resolve (.109), a whole card or {id} object, a list of one, a number, applyUrl/posting_id/job/siteUrl and the other names for it, and arguments sent as a bare string or list; a ref no posting answers to is a notFound answer with its next step, never an argument refusal; search with no query answers the newest postings and says so; the employer tools read token, query, organization, domain, a job id and a careers link as the employer; a tool name with a client's namespace, another spelling or a common name (get_job_details, find_jobs, list_jobs) is answered by the tool it means and said first, and an unknown one lists the tools there are (tool-names.ts); every refusal's fix carries a concrete example.
+const FN_BUILD = "agent-mcp.2026-12-19.1";
 /** Where a free key is minted — the page every refusal in this file points at. */
 const MINT_URL = "https://resumebooster.work/data-api";
 /** Where a pass is bought, signed in — the fix every pass refusal names. */
@@ -972,7 +974,7 @@ async function refuseWithheldEmployers(tokens: string[], param: string): Promise
   if (barred.length) {
     throw new ToolArgumentError(
       `${barred.join(", ")} cannot be served by this server. ${NO_REDISTRIBUTION_REASON}`,
-      `Drop it from \`${param}\` and the rest of the call is answered normally.`,
+      `Drop it from \`${param}\` and the rest of the call is answered normally, e.g. {"${param}": ["Stripe"]}.`,
     );
   }
 }
@@ -2503,8 +2505,9 @@ function guideText(edition: Edition, keyed: boolean): string {
     ``,
     `- "The unkeyed allowance is spent" names whose allowance it was and when it resets; the board on ${SITE_JOBS_URL} needs nothing meanwhile.`,
     `- "Too many keyless calls this minute": wait the seconds it names; nothing was counted.`,
-    `- "That is not a job id from this board.": use the id from a search card, e.g. greenhouse:acme:12345, or the posting's resumebooster.work link. \`${tool("check_jobs_open")}\` lists such entries in \`unknown\`, never as closed.`,
-    `- "unknown tool" or "method not found": call tools/list for the names; the methods are ${SUPPORTED_METHODS.join(", ")}.`,
+    `- "That is not a job id from this board." (a resources/read link): use the id from a search card, e.g. greenhouse:acme:12345, or the posting's resumebooster.work link. \`${tool("check_jobs_open")}\` lists such entries in \`unknown\`, never as closed.`,
+    `- "needs the job" or "is words, not a job": send a card's id, its applyUrl or its resumebooster.work link, e.g. {"id": "greenhouse:acme:12345"}. A link or id no posting answers to comes back \`notFound\` with the next step.`,
+    `- "unknown tool" names the tools there are (get_job_details, find_jobs and other common names are read as the tool they mean, and said); the methods are ${SUPPORTED_METHODS.join(", ")}.`,
     `- "${RETIRED_SENTENCE}": the tool belonged to the apply agent; \`${tool("apply_myself")}\` is how to apply now.`,
     ...(chat ? [] : [
       `- "${KEY_REFUSALS.unknown_key[0]}" ${KEY_REFUSALS.unknown_key[1]} On a keyless tool the call still runs, keyless, and says so.`,
@@ -2789,6 +2792,9 @@ function jobIdArg(v: unknown, toolName: string): string {
   return id;
 }
 
+/** The fix for a shortlist tool sent no ids. */
+const IDS_FIX = `Send {"ids": ["greenhouse:acme:12345", "lever:acme:2f0c6c4e-9a8b-4c1d-8e2f-0a1b2c3d4e5f"]}; a card's applyUrl works too.`;
+
 /** A list of job ids or links, de-duplicated in order, or the argument error. Never capped here: each runner names what it did not read. */
 function idsArg(v: unknown, cap: number): string[] {
   // ONE STRING OF SEVERAL IDS IS SEVERAL IDS (item 12): "a:b:1, c:d:2" was
@@ -2796,8 +2802,8 @@ function idsArg(v: unknown, cap: number): string[] {
   // were gone. Split only when every piece reads as a job id or link, so an id
   // that itself holds a comma or a space is never broken; a string that starts
   // with [ is read as a JSON array.
-  const ids = [...new Set(splitIds(v, (x) => parseJobId(x) !== null))];
-  if (!ids.length) throw new ToolArgumentError(`ids is required — an array of job ids from search_jobs (up to ${cap}).`, "Send {ids: [...]}.");
+  const ids = [...new Set(splitIds(v, (x) => { const k = readJobRef(x).kind; return k === "id" || k === "lookup"; }))];
+  if (!ids.length) throw new ToolArgumentError(`ids is required — a list of job ids or links from search_jobs (up to ${cap}).`, IDS_FIX);
   return ids;
 }
 
@@ -2806,12 +2812,12 @@ function idsArg(v: unknown, cap: number): string[] {
  * names, keyed by what was sent, and what names no job (connect W1, BR-03:
  * a pasted ?job= link and a made-up id both came back "closed").
  */
-function readIds(sent: readonly string[]): { ids: string[]; asSent: Map<string, string>; unknown: string[] } {
+function readIds(sent: readonly string[], resolved: ReadonlyMap<string, Resolved> = new Map()): { ids: string[]; asSent: Map<string, string>; unknown: string[] } {
   const asSent = new Map<string, string>();
   const unknown: string[] = [];
   const ids: string[] = [];
   for (const x of sent) {
-    const id = parseJobId(x);
+    const id = parseJobId(x) ?? resolved.get(x)?.id ?? null;
     if (!id) {
       unknown.push(x);
       continue;
@@ -2823,6 +2829,7 @@ function readIds(sent: readonly string[]): { ids: string[]; asSent: Map<string, 
   return { ids, asSent, unknown };
 }
 
+
 /** The board `list` body for a tool's args — one mapping, shared by search and debug. */
 function searchBody(args: Record<string, unknown>): Record<string, unknown> {
   // The page size pageLimit reads (a1: under 1, not a number or a fraction), held to the cap.
@@ -2831,7 +2838,7 @@ function searchBody(args: Record<string, unknown>): Record<string, unknown> {
   if (companies.length > COMPANIES_PER_CALL) {
     throw new ToolArgumentError(
       `companies names ${companies.length} employers; one search takes up to ${COMPANIES_PER_CALL}.`,
-      "Send the employers you care about most, or search without companies and read companyToken off the cards.",
+      `Send up to ${COMPANIES_PER_CALL}, e.g. {"companies": ["Stripe", "Anthropic"]}, or search without companies and read companyToken off the cards.`,
     );
   }
   // An entry with no letter or digit is neither a token nor a name. job-board
@@ -2842,7 +2849,7 @@ function searchBody(args: Record<string, unknown>): Record<string, unknown> {
   if (blank.length) {
     throw new ToolArgumentError(
       `companies holds ${blank.map((c) => JSON.stringify(c)).join(", ")}, which is not an employer name or token.`,
-      "Send employer names or companyToken values from cards, comma-separated.",
+      `Send employer names or companyToken values from cards, e.g. {"companies": ["Stripe", "Anthropic"]}.`,
     );
   }
   // ASKED FOR BY NAME, AND REFUSED BY NAME. A vendor filter naming a system
@@ -2856,7 +2863,7 @@ function searchBody(args: Record<string, unknown>): Record<string, unknown> {
   if (barredVendors.length) {
     throw new ToolArgumentError(
       `${barredVendors.join(", ")} cannot be served by this server. ${NO_REDISTRIBUTION_REASON}`,
-      "Drop it from `vendor` and the rest of the search is answered normally.",
+      `Drop it from vendor and the rest of the search is answered normally, e.g. {"vendor": "greenhouse,lever"}.`,
     );
   }
   // THE SAME REFUSAL THROUGH THE OTHER DOOR. A withheld system's own name
@@ -2870,7 +2877,7 @@ function searchBody(args: Record<string, unknown>): Record<string, unknown> {
   if (barredCompanies.length) {
     throw new ToolArgumentError(
       `${barredCompanies.join(", ")} cannot be served by this server. ${NO_REDISTRIBUTION_REASON}`,
-      "Drop it from `companies` and the rest of the search is answered normally.",
+      `Drop it from companies and the rest of the search is answered normally, e.g. {"companies": ["Stripe"]}.`,
     );
   }
   // NUMBERS ON PRESENCE, NOT TRUTHINESS (register 1.71 / L9-24). Every
@@ -2892,7 +2899,7 @@ function searchBody(args: Record<string, unknown>): Record<string, unknown> {
     if (!Number.isFinite(n) || (whole && !Number.isInteger(n)) || n < 0) {
       throw new ToolArgumentError(
         `${name} must be ${whole ? "a whole number" : "a number"} of 0 or more, got ${JSON.stringify(v)}.`,
-        `Send ${name} as ${whole ? "an integer" : "a number"}, or leave it out.`,
+        `Send ${name} as ${whole ? "an integer" : "a number"}, e.g. {"${name}": ${whole ? 10 : 50000}}, or leave it out.`,
       );
     }
     return n;
@@ -2903,7 +2910,7 @@ function searchBody(args: Record<string, unknown>): Record<string, unknown> {
   if (maxAgeDays !== undefined && maxAgeDays < 1) {
     throw new ToolArgumentError(
       "maxAgeDays must be 1 or more; for today's postings send postedAfter with today's date.",
-      "Send maxAgeDays: 1 or more, or postedAfter: an ISO date such as 2026-11-21.",
+      `Send {"maxAgeDays": 7}, or {"postedAfter": "2026-11-21"}.`,
     );
   }
   const salaryMin = num("salaryMin", args.salaryMin, false);
@@ -2915,7 +2922,7 @@ function searchBody(args: Record<string, unknown>): Record<string, unknown> {
   if (offset !== undefined && offset > ANON_ALLOWANCE.keyedMaxOffset) {
     throw new ToolArgumentError(
       `offset may be at most ${ANON_ALLOWANCE.keyedMaxOffset.toLocaleString("en-US")}, got ${offset}.`,
-      "Narrow the search (a place, a filter, newer postings) instead of paging deeper.",
+      `Narrow the search instead of paging deeper, e.g. {"query": "nurse", "location": "Dublin", "maxAgeDays": 7}.`,
     );
   }
   // postedAfter binds to a timestamptz: '2026-09' passes Date.parse and fails
@@ -2927,7 +2934,7 @@ function searchBody(args: Record<string, unknown>): Record<string, unknown> {
     if (!ok) {
       throw new ToolArgumentError(
         `postedAfter must be an ISO date such as 2026-09-01, got ${JSON.stringify(args.postedAfter)}.`,
-        "Send a full date (YYYY-MM-DD), or use maxAgeDays for a rolling window.",
+        `Send a full date, e.g. {"postedAfter": "2026-09-01"}, or {"maxAgeDays": 14} for a rolling window.`,
       );
     }
     postedAfter = new Date(raw).toISOString();
@@ -2950,7 +2957,7 @@ function searchBody(args: Record<string, unknown>): Record<string, unknown> {
     if (!both.length) {
       throw new ToolArgumentError(
         `agentReadyOnly narrows to ${SENDABLE_VENDORS.join(", ")}, and vendor ${JSON.stringify(vendor)} is none of them, so no posting can match.`,
-        "Drop agentReadyOnly or the vendor.",
+        `Drop agentReadyOnly or the vendor, e.g. {"query": "nurse", "vendor": "greenhouse"}.`,
       );
     }
     vendor = both.join(",");
@@ -3458,6 +3465,87 @@ async function runDebugSearch(args: Record<string, unknown>): Promise<unknown> {
   };
 }
 
+/** The one-line fix every job tool's refusal ends with: a concrete example of what it reads. */
+const JOB_REF_FIX = (toolName: string) =>
+  `Send {"id": "greenhouse:acme:12345"}: the id on a search_jobs card, its applyUrl, or its resumebooster.work link. To find postings by words, call search_jobs {"query": "nurse"} instead of ${toolName}.`;
+
+/**
+ * ONE JOB AS SENT, BEFORE THE CALL IS COUNTED (lane mcp/1219-every-call): the
+ * board id read here, or a ref job-board's `resolve` reads after (an
+ * employer's applyUrl on any system the board carries, "<token>:<key>", a
+ * requisition number). Refused only when nothing was sent, or words were (a
+ * search, not a job), each with the example that works.
+ */
+function jobRefArg(v: unknown, toolName: string): Exclude<JobRef, { kind: "empty" } | { kind: "words" }> {
+  const ref = readJobRef(v);
+  if (ref.kind === "empty") throw new ToolArgumentError(`${toolName} needs the job: its id, applyUrl or link.`, JOB_REF_FIX(toolName));
+  if (ref.kind === "words") {
+    throw new ToolArgumentError(
+      `${toolName} reads one posting by its id or link; ${JSON.stringify(ref.sent.slice(0, 60))} is words, not a job.`,
+      `Search with search_jobs {"query": ${JSON.stringify(ref.sent.slice(0, 60))}}, then send a card's id, e.g. {"id": "greenhouse:acme:12345"}.`,
+    );
+  }
+  return ref;
+}
+
+/** What resolve said for one ref: the board id, or none (with the ids it could be, when it could be several). */
+type Resolved = { id: string | null; candidates?: string[] };
+
+/**
+ * Refs read as board ids by job-board's `resolve` (job-board .109), at most 10
+ * a call. A board that does not answer, or one older than .109 that has no
+ * such action, resolves nothing: every ref then answers notFound, never an error.
+ */
+async function resolveRefs(refs: readonly string[], ctx: Ctx = KEYED_CTX): Promise<Map<string, Resolved>> {
+  const out = new Map<string, Resolved>();
+  const asked = [...new Set(refs)].slice(0, 10);
+  if (!asked.length) return out;
+  try {
+    const r = await board({ action: "resolve", refs: asked }, ctx);
+    const got = r.resolved && typeof r.resolved === "object" && !Array.isArray(r.resolved) ? r.resolved as Record<string, unknown> : {};
+    for (const ref of asked) {
+      const v = got[ref] as { id?: unknown; candidates?: unknown } | null | undefined;
+      const id = v && typeof v.id === "string" && parseJobId(v.id) ? v.id : null;
+      const candidates = v && Array.isArray(v.candidates) ? v.candidates.filter((c): c is string => typeof c === "string").slice(0, 10) : [];
+      out.set(ref, { id, ...(candidates.length ? { candidates } : {}) });
+    }
+  } catch (e) {
+    console.warn("[AGENT-MCP] resolve failed:", String((e as Error)?.name ?? "Error"));
+  }
+  return out;
+}
+
+/** The job a one-job tool was sent, as the board id (resolved when it was a ref), with what was sent. */
+async function jobIdOf(v: unknown, toolName: string, ctx: Ctx = KEYED_CTX): Promise<{ id: string | null; sent: string; read: boolean; candidates?: string[] }> {
+  const ref = jobRefArg(v, toolName);
+  if (ref.kind === "id") return { id: ref.id, sent: ref.sent, read: ref.sent !== ref.id };
+  const r = (await resolveRefs([ref.sent], ctx)).get(ref.sent) ?? { id: null };
+  return { id: r.id, sent: ref.sent, read: r.id !== null, ...(r.candidates ? { candidates: r.candidates } : {}) };
+}
+
+/** A ref no posting answered to, said as an answer with the next step (never an argument refusal). */
+function unresolvedNote(sent: string, candidates?: string[]): { note: string; fix: string } {
+  if (candidates?.length) {
+    return {
+      note: `${JSON.stringify(sent.slice(0, 80))} matches ${candidates.length} postings on this board.`,
+      fix: `Call get_job with one of candidates, e.g. {"id": ${JSON.stringify(candidates[0])}}.`,
+    };
+  }
+  const bare = !/^https?:\/\//i.test(sent) && !sent.includes(":");
+  return {
+    note: bare
+      ? `${JSON.stringify(sent.slice(0, 80))} alone names no employer, so it names no posting here.`
+      : `No posting on this board answers to ${JSON.stringify(sent.slice(0, 80))}: it closed long enough ago that the board no longer holds it, or it is not from this board.`,
+    fix: `Send the id from the search_jobs card, e.g. {"id": "paylocity:<companyToken>:${bare ? sent.slice(0, 40) : "4691542"}"}, or search again with search_jobs {"query": "nurse"}.`,
+  };
+}
+
+/** The entries of an ids list that are refs, not ids (an applyUrl, a requisition number), read by job-board's resolve. */
+async function resolveListRefs(sent: readonly string[], ctx: Ctx): Promise<Map<string, Resolved>> {
+  const refs = sent.filter((x) => readJobRef(x).kind === "lookup");
+  return refs.length ? await resolveRefs(refs, ctx) : new Map();
+}
+
 /**
  * One board `detail` read, translated — the shared half of get_job and
  * get_jobs. Missing is a RESULT here, not an exception: the batch tool has to
@@ -3520,9 +3608,20 @@ async function detailOf(id: string, descCap: number, truncNote: string, ctx: Ctx
 }
 
 async function runGetJob(args: Record<string, unknown>, ctx: Ctx = KEYED_CTX): Promise<unknown> {
-  const id = jobIdArg(args.id, "get_job");
+  const got = await jobIdOf(args.id, "get_job", ctx);
+  // A ref no posting answers to is an answer with its next step (lane mcp/1219-every-call).
+  if (got.id === null) {
+    return { id: got.sent, job: null, notFound: true, ...(got.candidates ? { candidates: got.candidates } : {}), ...unresolvedNote(got.sent, got.candidates) };
+  }
+  const id = got.id;
+  const idRead = got.read ? { idRead: { sent: got.sent, id } } : {};
   const out = await detailOf(id, 24_000, "\n[truncated]", ctx);
-  if (out.ok) return { ...out.card, ...openYourselfOn([out.card]) };
+  if (out.ok) return { ...out.card, ...openYourselfOn([out.card]), ...idRead };
+  return { ...idRead, ...getJobMissing(id, out) };
+}
+
+/** get_job's answer for an id the board did not serve: closed, aged out, restricted or not found. */
+function getJobMissing(id: string, out: Extract<DetailOutcome, { ok: false }>): Record<string, unknown> {
   // The exact answers this tool has always given, so no client that learned
   // the closed/agedOut shape has to learn a second one.
   if (out.reason === "closed") return { id, job: null, closed: out.detail, note: "This posting closed — the board watched it come down from the employer's feed." };
@@ -3557,14 +3656,21 @@ async function runGetJob(args: Record<string, unknown>, ctx: Ctx = KEYED_CTX): P
 
 async function runGetJobs(args: Record<string, unknown>, ctx: Ctx = KEYED_CTX): Promise<unknown> {
   const sent = idsArg(args.ids, GET_JOBS_MAX);
-  const { ids: read, unknown } = readIds(sent);
+  const resolved = await resolveListRefs(sent, ctx);
+  const { ids: read, unknown, asSent: readFrom } = readIds(sent, resolved);
   const asked = read;
   const ids = asked.slice(0, GET_JOBS_MAX);
   const notFetched = asked.slice(GET_JOBS_MAX);
   // Descriptions by default only for a short list (connect W3, BR-11); asked for, they still come, within the budget.
   const includeDescription = args.includeDescription === true || (args.includeDescription !== false && ids.length <= GET_JOBS_DESCRIPTIONS_BY_DEFAULT);
   const jobs: Array<Record<string, unknown>> = [];
-  const unavailable: Array<Record<string, unknown>> = unknown.map((x) => ({ id: x, reason: "notAJobId", note: "Not a job id or a job link from this board." }));
+  const unavailable: Array<Record<string, unknown>> = unknown.map((x) => {
+    const r = resolved.get(x);
+    if (readJobRef(x).kind === "lookup") return { id: x, reason: "notFound", ...(r?.candidates ? { candidates: r.candidates } : {}), ...unresolvedNote(x, r?.candidates) };
+    return { id: x, reason: "notAJobId", note: "Not a job id or a job link from this board.", fix: `Send the id from a search_jobs card, e.g. "greenhouse:acme:12345".` };
+  });
+  // Each link or requisition number and the board id it was read as.
+  const idsRead = Object.fromEntries([...readFrom].filter(([id, x]) => x !== id && parseJobId(x) === null).map(([id, x]) => [x, id]));
 
   for (let i = 0; i < ids.length; i += GET_JOBS_CONCURRENCY) {
     const wave = await Promise.all(ids.slice(i, i + GET_JOBS_CONCURRENCY).map(async (id) => {
@@ -3608,6 +3714,7 @@ async function runGetJobs(args: Record<string, unknown>, ctx: Ctx = KEYED_CTX): 
     returned: jobs.length,
     jobs,
     unavailable,
+    ...(Object.keys(idsRead).length ? { idsRead } : {}),
     ...(truncatedForSize ? { truncatedForSize: true } : {}),
     ...openYourselfOn(jobs),
     ...(!includeDescription && jobs.length ? { descriptionsOmitted: `Cards only for ${ids.length} ids: get_job reads one whole description, or send includeDescription:true for all of them within ${GET_JOBS_TEXT_BUDGET.toLocaleString("en-US")} characters.` } : {}),
@@ -3694,7 +3801,8 @@ async function runCheckJobsOpen(args: Record<string, unknown>, ctx: Ctx = KEYED_
   // Every entry through the one job reader (connect W1, BR-03): a pasted link
   // is checked as the id it names and answered under what was sent; what names
   // no job is listed as unknown, never as closed.
-  const { ids: sent, asSent, unknown } = readIds(idsArg(args.ids, cap));
+  const listed = idsArg(args.ids, cap);
+  const { ids: sent, asSent, unknown } = readIds(listed, await resolveListRefs(listed, ctx));
   // HELD OUT OF THE CHECK, AND NAMED. A liveness answer is thinner than a row,
   // but a caller holding SmartRecruiters ids from the website could walk them
   // here and rebuild a live/dead feed one boolean at a time — the extraction
@@ -3875,25 +3983,25 @@ function aliasTitle(card: Record<string, unknown>, now: number = Date.now()): st
 const aliasUrl = (card: Record<string, unknown>, ctx: Ctx = KEYED_CTX): string => SITE_JOB_URL_TRACKED(String(card.id ?? ""), "research", ctx.edition);
 
 async function runSearchAlias(args: Record<string, unknown>, ctx: Ctx = KEYED_CTX): Promise<unknown> {
-  const query = String(args.query ?? "").trim();
-  if (!query) {
-    throw new ToolArgumentError("search needs a query string.", "Send {query: 'what you are looking for'}; every other filter lives on search_jobs.");
-  }
+  // A list of words is one search of those words; nothing sent is the newest
+  // postings, said (lane mcp/1219-every-call: an empty search was refused).
+  const query = (Array.isArray(args.query) ? args.query.map((x) => String(x ?? "")).join(" ") : String(args.query ?? "")).trim();
   // The unkeyed page size on every call, keyed or not: this shape exists for
   // a research listing, and a client that wants sixty rows and filters has
   // search_jobs.
-  const r = await runSearchJobs({ query, limit: ANON_SEARCH_LIMIT }, ctx) as Record<string, unknown>;
+  const r = await runSearchJobs({ ...(query ? { query } : {}), limit: ANON_SEARCH_LIMIT }, ctx) as Record<string, unknown>;
   const { jobs, ...disclosed } = r;
   const cards = (Array.isArray(jobs) ? jobs : []) as Array<Record<string, unknown>>;
   return {
     results: cards.map((c) => ({ id: String(c.id ?? ""), title: aliasTitle(c), url: aliasUrl(c, ctx) })),
     ...disclosed,
+    ...(query ? {} : { queryNote: `search was sent no query, so these are the newest postings. Send {"query": "nurse in Dublin"} to narrow them.` }),
   };
 }
 
 async function runFetchAlias(args: Record<string, unknown>, ctx: Ctx = KEYED_CTX): Promise<unknown> {
-  const id = jobIdArg(args.id, "fetch");
-  const r = await runGetJob({ id }, ctx) as Record<string, unknown>;
+  const r = await runGetJob({ id: args.id }, ctx) as Record<string, unknown>;
+  const id = String(r.id ?? jobRefArg(args.id, "fetch").sent);
   if (r.job === null) {
     // A dead id: get_job's own honesty (closed / agedOut / notFound, with its
     // note) becomes the text and the metadata, so a research client is told
@@ -3941,7 +4049,9 @@ const formCacheOf = (client: SupabaseClient): FormCache => ({
  * never submit anything.
  */
 async function runApplyMyself(client: SupabaseClient, args: Record<string, unknown>, ctx: Ctx = KEYED_CTX): Promise<unknown> {
-  const id = jobIdArg(args.id, "apply_myself");
+  const got = await jobIdOf(args.id, "apply_myself", ctx);
+  if (got.id === null) return { jobId: got.sent, state: "notFound", ...(got.candidates ? { candidates: got.candidates } : {}), ...unresolvedNote(got.sent, got.candidates) };
+  const id = got.id;
   const markdown = args.format === "markdown";
   if (isNoRedistributionSource(vendorOfId(id))) {
     return { jobId: id, state: "restricted", note: NO_REDISTRIBUTION_REASON, siteUrl: SITE_JOB_URL(id) };
@@ -4090,17 +4200,18 @@ async function runBoardStats(): Promise<unknown> {
  * withEmployerNames resolves a name the reader has never seen.
  */
 function employerTokensArg(args: Record<string, unknown>, tool: string): string[] {
-  const tokens = [...new Set(companyTokens(args.companyTokens))];
+  // An object, a job id or link, a careers link or a domain is read as the employer it names (employerArgOf).
+  const tokens = [...new Set(companyTokens(employerArgOf(args.companyTokens)))];
   if (!tokens.length) {
     throw new ToolArgumentError(
-      `${tool} needs companyTokens: employer names or companyToken values (up to ${EMPLOYER_TOKENS_MAX}).`,
-      "Send the employer's name, e.g. companyTokens: [\"Anthropic\"], or companyToken off any search_jobs card.",
+      `${tool} needs companyTokens: employer names or companyToken values (up to ${EMPLOYER_TOKENS_MAX}); a job id or link of theirs works too.`,
+      `Send {"companyTokens": ["Anthropic"]}; {"company": "Stripe"} and a card's companyToken work too.`,
     );
   }
   if (tokens.length > EMPLOYER_TOKENS_MAX) {
     throw new ToolArgumentError(
       `${tool} takes at most ${EMPLOYER_TOKENS_MAX} companyTokens per call; ${tokens.length} were sent.`,
-      `Split the list — each call is one metered request, so ${tokens.length} tokens is ${Math.ceil(tokens.length / EMPLOYER_TOKENS_MAX)} calls, not ${tokens.length}.`,
+      `Split the list, e.g. {"companyTokens": ["stripe", "anthropic"]} — each call is one metered request, so ${tokens.length} tokens is ${Math.ceil(tokens.length / EMPLOYER_TOKENS_MAX)} calls, not ${tokens.length}.`,
     );
   }
   return tokens;
@@ -5822,8 +5933,10 @@ function withArgNotes(rpc: unknown, notes: Record<string, unknown>, toolName: st
   const r = rpc as { result?: { content?: unknown[]; structuredContent?: Record<string, unknown>; isError?: boolean } };
   const sc = r.result?.structuredContent;
   if (!sc || r.result?.isError) return rpc;
-  const { notApplied, valuesRead, ...rest } = notes as { notApplied?: unknown; valuesRead?: unknown } & Record<string, unknown>;
+  const { notApplied, valuesRead, toolNameRead, ...rest } = notes as { notApplied?: unknown; valuesRead?: unknown; toolNameRead?: { sent: string; read: string; line: string } } & Record<string, unknown>;
   const lines = Array.isArray(notApplied) ? notApplied.map(String) : [];
+  if (toolNameRead) rest.toolNameRead = { sent: toolNameRead.sent, read: toolNameRead.read };
+  const firstLines = [...(toolNameRead ? [toolNameRead.line] : []), ...lines];
   const own = sc.valuesRead && typeof sc.valuesRead === "object" ? sc.valuesRead as Record<string, unknown> : {};
   const read = { ...own, ...(valuesRead && typeof valuesRead === "object" ? valuesRead as Record<string, unknown> : {}) };
   const added = Object.fromEntries(Object.entries(rest).filter(([k]) => !Object.prototype.hasOwnProperty.call(sc, k)));
@@ -5833,7 +5946,7 @@ function withArgNotes(rpc: unknown, notes: Record<string, unknown>, toolName: st
     ...added,
     ...(Object.keys(read).length ? { valuesRead: read } : {}),
   });
-  if (lines.length && toolName !== "search") rebuilt.content.unshift({ type: "text", text: lines.join("\n") });
+  if (firstLines.length && toolName !== "search") rebuilt.content.unshift({ type: "text", text: firstLines.join("\n") });
   return { ...r, result: { ...r.result, ...rebuilt } };
 }
 
@@ -5848,6 +5961,11 @@ function acceptedArgsOf(toolName: string): Record<string, DeclaredArg> {
   if (toolName === "fit_resume") return { ...(SEARCH_PROPERTIES as Record<string, DeclaredArg>), agentReadyOnly: { type: "boolean" }, ...declared };
   return declared;
 }
+/** The argument a read tool's arguments are read as when they arrive as a bare value ("nurse", an id, a list). */
+const PRIMARY_ARG: Readonly<Record<string, string>> = {
+  search_jobs: "query", debug_search: "query", search: "query", get_job: "id", fetch: "id",
+  get_jobs: "ids", check_jobs_open: "ids", employer_hiring_record: "companyTokens", employer_growth: "companyTokens",
+};
 /** The tools whose unknown names are said first and counted would_refuse (D3; refused in a later lane), and which read `page`. */
 const STRICT_ARG_TOOLS: readonly string[] = ["search_jobs", "debug_search", "search", "fit_resume"];
 function argSpecOf(toolName: string) {
@@ -5859,6 +5977,7 @@ function argSpecOf(toolName: string) {
     ...(toolName === "search" ? { searchJobsNames: [...Object.keys(SEARCH_PROPERTIES), "agentReadyOnly"] } : {}),
     ...(toolName === "employer_hiring_record" || toolName === "employer_growth" ? { employerArg: "companyTokens" } : {}),
     getJobsMax: GET_JOBS_MAX,
+    ...(PRIMARY_ARG[toolName] ? { primaryArg: PRIMARY_ARG[toolName] } : {}),
   };
 }
 
@@ -6084,14 +6203,12 @@ function checkArgs(toolName: string, args: Record<string, unknown>, keyless: boo
       searchBody(args);
       return;
     case "search":
-      if (!String(args.query ?? "").trim()) {
-        throw new ToolArgumentError("search needs a query string.", "Send {query: 'what you are looking for'}; every other filter lives on search_jobs.");
-      }
+      // An empty search answers the newest postings and says so (runSearchAlias; lane mcp/1219-every-call).
       return;
     case "fetch":
     case "get_job":
     case "apply_myself":
-      jobIdArg(args.id, toolName);
+      jobRefArg(args.id, toolName);
       return;
     case "get_jobs":
       idsArg(args.ids, GET_JOBS_MAX);
@@ -6118,7 +6235,7 @@ function checkArgs(toolName: string, args: Record<string, unknown>, keyless: boo
       // With no credential the answer is the key or sign-in, never a request for the CV it would then refuse (S14X-263).
       if (keyless) return;
       if (typeof args.resumeText !== "string" || args.resumeText.trim().length < 100) {
-        throw new ToolArgumentError("resumeText must be the CV as plain text, at least 100 characters.", "Send {resumeText: '...'} with the whole CV.");
+        throw new ToolArgumentError("resumeText must be the CV as plain text, at least 100 characters.", `Send {"resumeText": "<the whole CV as plain text>"}.`);
       }
       return;
     default:
@@ -6341,7 +6458,16 @@ Deno.serve(browserGated(async function answer(req: Request, element?: { message:
   }
 
   // ── tools/call, and a credentialed resources/read ─────────────────────────
-  const toolName = read ? meteredNameOf(read.endpoint) : String((params as { name?: unknown }).name ?? "");
+  // A TOOL NAME READ AS THE ONE MEANT (lane mcp/1219-every-call): a client's
+  // namespace prefix, another spelling, or a name AIs reach for
+  // (get_job_details, find_jobs) is answered by the tool it means and said
+  // first; a name that means none is answered with the tools there are.
+  const sentToolName = read ? meteredNameOf(read.endpoint) : String((params as { name?: unknown }).name ?? "");
+  const callable = TOOLS.map((t) => t.name).filter((n) => !NEVER_LISTED.includes(n) && (edition !== "chatgpt" || !NOT_ON_CHATGPT.includes(n)));
+  const nameRead = read ? null : toolNameOf(sentToolName, callable, RETIRED_TOOLS);
+  const toolName = nameRead?.name ?? sentToolName;
+  // A refusal of a routed call says first which tool answered it.
+  const namedFirst = (message: string): string => (nameRead ? `${toolNameLine(sentToolName, nameRead)} ${message}` : message);
   // RETIRED with the apply agent: answered for every caller, keyed or not,
   // with what replaced it, and never metered.
   if (!read && RETIRED_TOOLS.includes(toolName)) {
@@ -6351,7 +6477,7 @@ Deno.serve(browserGated(async function answer(req: Request, element?: { message:
   if (!read && !TOOLS.some((t) => t.name === toolName)) {
     // Counted under "unknown", never under the name the caller made up (item 13).
     countRefusal(client, req, params, bearer ? "key" : "keyless", "unknown");
-    return json(rpcError(id, -32602, `unknown tool: ${toolName} — call tools/list for the names`));
+    return json(rpcError(id, -32602, unknownToolMessage(toolName, callable)));
   }
 
   // THE ARGUMENTS, BEFORE ANY COUNT: a wrong argument costs nothing. A name
@@ -6371,18 +6497,22 @@ Deno.serve(browserGated(async function answer(req: Request, element?: { message:
       const reading = readToolArgs(argSpecOf(toolName), sentArgs);
       if (!reading.ok) {
         countRefusal(client, req, params, bearer ? "key" : "keyless", toolName);
-        return json(rpcResult(id, toolErr(reading.message, reading.fix)));
+        return json(rpcResult(id, toolErr(namedFirst(reading.message), reading.fix)));
       }
       toolArgs = reading.args;
       argNotes = reading.notes;
       argOutcome = reading.outcome;
+    }
+    if (nameRead) {
+      argNotes = { ...argNotes, toolNameRead: { sent: sentToolName.slice(0, 60), read: toolName, line: toolNameLine(sentToolName, nameRead) } };
+      if (argOutcome === "ok") argOutcome = "corrected";
     }
     try {
       checkArgs(toolName, toolArgs, !bearer);
     } catch (e) {
       if (e instanceof ToolArgumentError) {
         countRefusal(client, req, params, bearer ? "key" : "keyless", toolName);
-        return json(rpcResult(id, toolErr(e.message, e.fix)));
+        return json(rpcResult(id, toolErr(namedFirst(e.message), e.fix)));
       }
       throw e;
     }

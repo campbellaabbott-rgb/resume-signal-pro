@@ -124,6 +124,11 @@ jobs:
         with:
           name: posting-closure-${{ github.run_id }}
           path: .posting-closure/
+          # upload-artifact v4 leaves out hidden files and folders unless told
+          # (a dot-folder counts): every run since the move to v4 warned "No
+          # files were found" and kept no record, so the daily history lived
+          # only in the cache.
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 90
 

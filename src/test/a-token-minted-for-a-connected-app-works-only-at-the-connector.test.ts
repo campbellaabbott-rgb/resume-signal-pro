@@ -574,7 +574,9 @@ describe("4. the connector still knows who the person is", () => {
     expect(asked).toEqual([`${AUTH_ISSUER}/user`]);
     // And the connector still refuses the website session itself.
     expect(await verifyOAuthBearer(WEBSITE, { fetch: fetchStub, anonKey: "anon_harness_key" })).toMatchObject({ ok: false, reason: "aud" });
-  });
+    // It boots a database first: under the full pre-push suite that alone ran
+    // past vitest's 5s default (2026-12-19), while the test takes ~1s by itself.
+  }, 30_000);
 });
 
 // ── the static half: who may ask the auth server about a bearer ─────────────

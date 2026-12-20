@@ -36,19 +36,30 @@ export interface DefaultHead {
   noIndex: boolean;
 }
 
+/**
+ * Each head names its title by the whole key, siteShell.titles.<key>. Written
+ * as the bare <key>, four of these ("agent", "affiliates", "productSuccess",
+ * "paymentFailed") were also the names of whole English namespaces, and the
+ * build's string scan (vite.config.ts, enNamespaces) loaded those four pages'
+ * strings, about 20 KB, on every page that mounts this (first-visit round,
+ * 2026-12-19).
+ */
+const TITLES = "siteShell.titles.";
+const head = (path: string, titleKey: string, noIndex: boolean): DefaultHead => ({ path, key: titleKey.slice(TITLES.length), noIndex });
+
 export const DEFAULT_HEADS: readonly DefaultHead[] = [
-  { path: "/auth", key: "auth", noIndex: true },
-  { path: "/account", key: "account", noIndex: true },
-  { path: "/agent", key: "agent", noIndex: false },
-  { path: "/shortlist", key: "shortlist", noIndex: true },
-  { path: "/product-success", key: "productSuccess", noIndex: true },
-  { path: "/payment-failed", key: "paymentFailed", noIndex: true },
-  { path: "/affiliates", key: "affiliates", noIndex: false },
-  { path: "/r/:code", key: "affiliateRedirect", noIndex: true },
-  { path: "/analytics", key: "analytics", noIndex: true },
-  { path: "/errors", key: "errors", noIndex: true },
-  { path: "/health-check", key: "healthCheck", noIndex: true },
-  { path: "/scan-metrics", key: "scanMetrics", noIndex: true },
+  head("/auth", "siteShell.titles.auth", true),
+  head("/account", "siteShell.titles.account", true),
+  head("/agent", "siteShell.titles.agent", false),
+  head("/shortlist", "siteShell.titles.shortlist", true),
+  head("/product-success", "siteShell.titles.productSuccess", true),
+  head("/payment-failed", "siteShell.titles.paymentFailed", true),
+  head("/affiliates", "siteShell.titles.affiliates", false),
+  head("/r/:code", "siteShell.titles.affiliateRedirect", true),
+  head("/analytics", "siteShell.titles.analytics", true),
+  head("/errors", "siteShell.titles.errors", true),
+  head("/health-check", "siteShell.titles.healthCheck", true),
+  head("/scan-metrics", "siteShell.titles.scanMetrics", true),
 ];
 
 /** The default head for a path, or null when the route's page writes its own. */

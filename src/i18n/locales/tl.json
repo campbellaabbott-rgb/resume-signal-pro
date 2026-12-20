@@ -36,7 +36,9 @@
     "companies": "Mga kumpanya",
     "forAiChats": "Para sa AI chat",
     "more": "Higit pa",
-    "language": "Wika"
+    "language": "Wika",
+    "jobAlerts": "Job alerts",
+    "jobWidget": "Job board para sa site mo"
   },
   "hero": {
     "badge": "Live job board — bawat posting binasa mula sa sariling hiring system ng employer",

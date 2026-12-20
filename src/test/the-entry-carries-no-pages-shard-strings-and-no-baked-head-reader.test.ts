@@ -101,7 +101,10 @@ describe("the built app's English, through the namespace plugin", () => {
     const mod = p.load(`${EN_NAMESPACE_ID}accountView`)!;
     expect(mod).toContain(JSON.stringify(EN_REGISTRY_ID));
     const account = JSON.parse(read("src/i18n/shards/account/en.json")).accountView;
-    expect(mod).toContain(JSON.stringify(account.followUpDraft).slice(1, -1));
+    // A namespace past JSON_PARSE_ABOVE ships as JSON.parse of a string, so its
+    // text is encoded once more there; either form is the shard's own string.
+    const once = JSON.stringify(account.followUpDraft).slice(1, -1);
+    expect(mod.includes(once) || mod.includes(JSON.stringify(once).slice(1, -1)), "the shard's followUpDraft").toBe(true);
   });
 
   it("src/i18n names every root as data and brings none of the shards' strings", () => {

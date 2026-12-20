@@ -392,6 +392,7 @@ describe("BB-09: a vendor that refuses for load defers the board; it does not fa
       setTimeout: (f: () => void) => { f(); return 0; }, clearTimeout: () => {},
       MAX_RESPONSE_BYTES: 4_000_000, FETCH_TIMEOUT_MS: 15_000,
       hostSlot: async () => true, // item 18's host gate: these hosts are not paced
+      noteChallenge: async () => false, // breaker-1219: no challenge here (a-vendor-outage-does-not-delete-its-boards runs it)
     });
     return { fetchWithTimeout, asked, discarded };
   };
@@ -445,7 +446,7 @@ describe("BB-09: a vendor that refuses for load defers the board; it does not fa
 
   it("the fold feeds the failure streak and is stored with it", () => {
     expect(CODE).toMatch(/const deferral = foldDeferrals\(bfV\.deferredAt, sliceReads\.rateLimited, okKeys, Date\.now\(\), DORMANT_CAP\);/);
-    expect(CODE).toMatch(/\.map\(boardKeyOf\), \.\.\.deferral\.failing\]\)\];/);
+    expect(CODE).toMatch(/\.map\(boardKeyOf\), \.\.\.deferral\.failing\.filter\(\(k\) => !outageExempt\(k\)\)\]\)\];/);
     expect(CODE).toMatch(/dbStreaks: sliceDbStreaks, deferredAt: deferral\.deferredAt,/);
     expect(CODE).toMatch(/rateLimited: sliceReads\.rateLimited\.slice\(0, 50\),/);
   });
