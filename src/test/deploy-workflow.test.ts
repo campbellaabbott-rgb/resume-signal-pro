@@ -131,8 +131,8 @@ describe("the verify step judges every function the push changed, and cannot pas
     const r = repo(bumpMailWatch);
     live = { "mail-watch": "mail-watch.2026-11-12.1", "job-board": "job-board.2026-09-09.102" };
     const v = await verify(r.dir, r.A, "2026-09-09.102");
-    expect(v.code, v.out).not.toBe(0);
-    expect(v.out).toContain("::error title=Deployed code is not this commit::mail-watch serves 'mail-watch.2026-11-12.1' and this commit is 'mail-watch.2026-11-17.1'.");
+    expect(v.code, "production behind is a warning, not a red run (2026-12-20)").toBe(0);
+    expect(v.out).toContain("::warning title=Deployed code is not this commit::mail-watch serves 'mail-watch.2026-11-12.1' and this commit is 'mail-watch.2026-11-17.1'.");
     expect(v.out).not.toMatch(/Deploy verified/);
   });
 
@@ -141,14 +141,14 @@ describe("the verify step judges every function the push changed, and cannot pas
     live = { "mail-watch": "mail-watch.2026-11-17.12" };
     expect((await verify(r.dir, r.A, "x")).code).toBe(0);
     live = { "mail-watch": "mail-watch.2026-11-17.9" };
-    expect((await verify(r.dir, r.A, "x")).code, "compared as text, .9 would sort after .10").not.toBe(0);
+    expect((await verify(r.dir, r.A, "x")).out, "compared as text, .9 would sort after .10").toContain("::warning title=Deployed code is not this commit::");
   });
 
   it("a change to a _shared module is judged in every function that imports it", async () => {
     const r = repo((put) => put("supabase/functions/_shared/util.ts", "export const util = 2;\n"));
     live = { alpha: "alpha.2026-10-31.4" };
     const v = await verify(r.dir, r.A, "2026-09-09.102");
-    expect(v.code, v.out).not.toBe(0);
+    expect(v.out, v.out).toContain("::warning title=Deployed code is not this commit::");
     expect(v.out).toContain("alpha serves 'alpha.2026-10-31.4' and this commit is 'alpha.2026-11-01.1'");
     live = { alpha: "alpha.2026-11-01.1" };
     expect((await verify(r.dir, r.A, "2026-09-09.102")).code).toBe(0);
@@ -174,7 +174,7 @@ describe("the verify step judges every function the push changed, and cannot pas
     const r = repo(bumpMailWatch);
     live = { "mail-watch": "mail-watch.2026-11-12.1" };
     const zeros = await verify(r.dir, "0000000000000000000000000000000000000000", "x");
-    expect(zeros.code, zeros.out).not.toBe(0);
+    expect(zeros.out, zeros.out).toContain("::warning title=Deployed code is not this commit::");
     expect(zeros.out).toContain("mail-watch serves 'mail-watch.2026-11-12.1'");
     const lone = repo((put) => put("README.md", "c\n"));
     execFileSync("bash", ["-c", "git checkout -q --orphan solo && git -c user.name=t -c user.email=t@t -c core.hooksPath=/dev/null commit -q -m solo"], { cwd: lone.dir, env: CLEAN });

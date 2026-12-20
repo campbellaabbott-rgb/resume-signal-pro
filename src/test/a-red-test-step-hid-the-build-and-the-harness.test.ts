@@ -67,12 +67,14 @@ function skippedAfter(failing: string): string[] {
   return skipped;
 }
 
-const CHECKS = ["Typecheck", "Edge functions syntax check", "Tests (includes golden detection corpus)", "Production build", "Apply-driver harness (six outcomes, past the click)"];
+// The vitest suite left this job for its own six-way \`vitest\` job (2026-12-20),
+// where it is the only check, so nothing can hide behind it there.
+const CHECKS = ["Typecheck", "Edge functions syntax check", "Production build", "Apply-driver harness (six outcomes, past the click)"];
 
 describe("ci.yml is a workflow GitHub can read", () => {
   it("parses, and has the test, deno-tests and built-output jobs", () => {
     expect(doc.errors.map((e) => e.message)).toEqual([]);
-    expect(Object.keys(jobs)).toEqual(expect.arrayContaining(["test", "deno-tests", "built-output"]));
+    expect(Object.keys(jobs)).toEqual(expect.arrayContaining(["test", "vitest", "vitest-all", "deno-tests", "built-output"]));
   });
 });
 
@@ -93,7 +95,7 @@ describe("a failing check does not hide the checks after it", () => {
     const deps = testSteps.find((s) => s.id === "deps");
     expect(deps, "no install step with id deps").toBeTruthy();
     const hidden = skippedAfter(label(deps!));
-    expect(hidden).toEqual(expect.arrayContaining(["Typecheck", "Tests (includes golden detection corpus)", "Production build"]));
+    expect(hidden).toEqual(expect.arrayContaining(["Typecheck", "Production build"]));
   });
 });
 

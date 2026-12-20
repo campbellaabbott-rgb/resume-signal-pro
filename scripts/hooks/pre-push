@@ -83,8 +83,27 @@ run() { # label, command
   fi
 }
 
-# 1. Tests — fast, always.
-run "tests (vitest)" "npm run --silent test"
+# 1. Tests: the ones this push can break (owner, 2026-12-20). CI runs the
+# whole suite on six runners and nothing merges before it is green, so this is
+# the fast first read, not the full net: scripts/push-tests.mjs picks the
+# changed test files, the tests that name a changed file, and vitest related,
+# and runs everything when the push changes the test config, the helpers or
+# the installs. PUSH_FULL_SUITE=1 runs the whole suite here as before.
+#
+# A branch's first push carries "everything" for the other gates; for tests
+# it is scoped by what the branch changes against origin/main when this
+# clone can read that, so a new branch is not a full-suite push.
+tests_changed="$changed"
+if [ "$changed" = "ALL" ] && base=$(git merge-base "$head" refs/remotes/origin/main 2>/dev/null) && [ -n "$base" ]; then
+  tests_changed=$(git diff --name-only "$base" "$head" 2>/dev/null) || tests_changed="ALL"
+fi
+PUSH_CHANGED="$tests_changed"
+export PUSH_CHANGED
+if [ -f scripts/push-tests.mjs ]; then
+  run "tests (vitest, what this push can break)" "node scripts/push-tests.mjs"
+else
+  run "tests (vitest)" "npm run --silent test"
+fi
 
 # 2. Frontend typecheck — only if src changed (or unknown scope).
 if [ "$changed" = "ALL" ] || printf '%s\n' "$changed" | grep -qE '^src/.*\.(ts|tsx)$'; then
