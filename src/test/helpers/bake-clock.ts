@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 /**
@@ -44,4 +45,24 @@ export function bakeClockEnv(root?: string, existing = process.env.NODE_OPTIONS 
   const src = `const R=Date,o=${now}-R.now();globalThis.Date=class extends R{constructor(...a){a.length?super(...a):super(R.now()+o)}static now(){return R.now()+o}};`;
   const flag = `--import=data:text/javascript,${encodeURIComponent(src)}`;
   return { NODE_OPTIONS: `${existing} ${flag}`.trim() };
+}
+
+/**
+ * Run fn (a child bake) with the checkout's public/prerender-ledger.json set to
+ * the COMMITTED one, then put back whatever was there. A production build
+ * rewrites that file in place (CI's "guards on the offline build" step runs
+ * after `npm run build`): on 2026-12-19 the rewrite turned 991 of 1,494
+ * carried postings into tombstones, an offline bake reads the checkout's file,
+ * and the route-hint bake then wrote no posting page. The bake has no switch
+ * for its ledger input, so the test restores the input itself; when the file
+ * already matches the commit (every machine before a build) nothing is touched.
+ */
+export function withCommittedLedger<T>(fn: () => T, root = resolve(__dirname, "../../..")): T {
+  const file = resolve(root, "public/prerender-ledger.json");
+  let committed: string | null = null;
+  try { committed = execFileSync("git", ["show", "HEAD:public/prerender-ledger.json"], { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }); } catch { committed = null; }
+  const current = readFileSync(file, "utf8");
+  if (committed === null || committed === current) return fn();
+  writeFileSync(file, committed);
+  try { return fn(); } finally { writeFileSync(file, current); }
 }

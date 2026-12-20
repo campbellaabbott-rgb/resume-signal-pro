@@ -46,7 +46,7 @@ import { join, resolve } from "node:path";
 import { deferredPreloadFiles, deferredPreloadHtml, defersRouteHints, fallbackPreloadHtml, fontHeadProblems, modulepreloadTag, preloadClosure } from "../../scripts/prerender-preload.mjs";
 import { codeOf } from "./helpers/strip-comments";
 import { skipWithoutDist } from "./helpers/built-output";
-import { bakeClockEnv } from "./helpers/bake-clock";
+import { bakeClockEnv, withCommittedLedger } from "./helpers/bake-clock";
 
 const ROOT = resolve(__dirname, "../..");
 const BAKE = codeOf(readFileSync(resolve(ROOT, "scripts/prerender-seo.mjs"), "utf8"));
@@ -203,12 +203,13 @@ describe("the baked pages", () => {
     mkdirSync(join(OUT, "dist", "assets"), { recursive: true });
     copyFileSync(join(ROOT, "index.html"), join(OUT, "dist", "index.html"));
     for (const [f, code] of Object.entries(CHUNKS)) writeFileSync(join(OUT, "dist", "assets", f), code);
-    execFileSync("node", [join(ROOT, "scripts/prerender-seo.mjs")], {
+    // The committed ledger, not one a production build rewrote in place (see withCommittedLedger).
+    withCommittedLedger(() => execFileSync("node", [join(ROOT, "scripts/prerender-seo.mjs")], {
       cwd: ROOT,
       env: { ...process.env, ...bakeClockEnv(), PRERENDER_OUT: OUT, PRERENDER_OFFLINE: "1", VITE_SUPABASE_URL: "", VITE_SUPABASE_PUBLISHABLE_KEY: "" },
       stdio: ["ignore", "pipe", "pipe"],
       maxBuffer: 64 * 1024 * 1024,
-    });
+    }));
     return join(OUT, "dist");
   };
   afterAll(() => {
