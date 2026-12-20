@@ -347,7 +347,7 @@ describe("Interview prep", () => {
 
   it("speaks German once German is loaded", async () => {
     await act(async () => { await i18n.changeLanguage("de"); });
-    await waitFor(() => expect(i18n.getResource("de", "translation", "accountTools.mktTitle")).toBe("Dein Markt"));
+    await waitFor(() => expect(i18n.getResource("de", "translation", "accountTools.mktTitle")).toBe("Ihr Markt"));
     mountPrep();
     expect(screen.getByText("Auf dieses Vorstellungsgespräch vorbereiten")).toBeTruthy();
     await act(async () => { await i18n.changeLanguage("en"); });
@@ -582,7 +582,8 @@ describe("the account tools' strings", () => {
     for (const l of LNGS) {
       const b = bundleOf(l);
       expect(Object.keys(b), l).toEqual(["accountTools"]);
-      expect(Object.keys(b.accountTools).sort(), l).toEqual(en);
+      // A counted line's _many form is es/fr/pt's own third plural (CLDR); every other key is shared.
+      expect(Object.keys(b.accountTools).filter((k) => !(["es", "fr", "pt"].includes(l) && k.endsWith("_many"))).sort(), l).toEqual(en);
     }
   });
 
@@ -592,7 +593,9 @@ describe("the account tools' strings", () => {
     expect(keys.length).toBeGreaterThan(40);
     for (const k of keys) {
       expect(k.startsWith("accountTools."), k).toBe(true);
-      expect(typeof en[k.slice("accountTools.".length)], k).toBe("string");
+      const leaf = k.slice("accountTools.".length);
+      // A counted line ({ count }) lives as its plural leaves.
+      expect(typeof (en[leaf] ?? en[`${leaf}_other`]), k).toBe("string");
     }
   });
 

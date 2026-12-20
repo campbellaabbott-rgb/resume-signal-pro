@@ -26,7 +26,9 @@ const BOARD = strip(read("supabase/functions/job-board/index.ts"));
 const API = strip(read("supabase/functions/public-api/index.ts"));
 const MCP = strip(read("supabase/functions/agent-mcp/index.ts"));
 const JOBS = strip(read("src/pages/Jobs.tsx"));
-const LIVE = strip(read("src/components/LiveMatches.tsx"));
+// The report card renders lib/resume-matches findResumeMatches (2026-12-19), so
+// its scorer calls are read from both files.
+const LIVE = strip(read("src/components/LiveMatches.tsx")) + "\n" + strip(read("src/lib/resume-matches.ts"));
 
 describe("the scorer in its own isolate", () => {
   it("(4) job-fit exists, is registered, and carries both actions with the same bounds", () => {

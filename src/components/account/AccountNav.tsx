@@ -6,7 +6,12 @@
 
 import { useTranslation } from "react-i18next";
 
-export function AccountNav() {
+/**
+ * `hide`: section ids the page is not rendering right now (walk 2026-12-19,
+ * round 4). A new account has no Jobs for you card until it adds a résumé, so
+ * its "Jobs for you" pill jumped to nothing. The page names what is absent.
+ */
+export function AccountNav({ hide = [] }: { hide?: string[] } = {}) {
   const { t } = useTranslation();
   const items: Array<[string, string]> = [
     ["#hq", t("accountPage.navOverview", "Overview")],
@@ -26,7 +31,7 @@ export function AccountNav() {
       aria-label={t("accountPage.navLabel", "Account sections")}
       className="sticky top-14 lg:top-16 z-20 -mx-1 px-1 py-2 mb-4 bg-background/80 backdrop-blur-md flex items-center gap-2 overflow-x-auto"
     >
-      {items.map(([href, label]) => (
+      {items.filter(([href]) => !hide.includes(href)).map(([href, label]) => (
         <a
           key={href}
           href={href}

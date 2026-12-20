@@ -169,11 +169,15 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        {summary.employers.length > 0 && (
+        {/* "HIRING MOST" NEEDS A SECOND POSTING (walk 2026-12-19, round 4): from
+            nine or thirty-one postings the list was five employers at "1 in the
+            sample", a ranking of ties that said nothing. An employer is listed
+            with two or more; with none, the heading goes too. */}
+        {summary.employers.some((e) => e.n >= 2) && (
           <div data-mkt="employers">
             <h3 className={heading}>{t("accountTools.mktEmployersTitle", "Hiring most for it")}</h3>
             <ul className="space-y-1">
-              {summary.employers.map((e) => (
+              {summary.employers.filter((e) => e.n >= 2).map((e) => (
                 <li key={e.company} className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="min-w-0 truncate text-foreground">{e.company}</span>
                   <span className="shrink-0 tabular-nums text-xs text-muted-foreground">{t("accountTools.mktEmployerCount", "{{n}} in the sample", { n: fmtCount(e.n, { lng }) })}</span>
@@ -197,8 +201,10 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
             <p className={note}>{t("accountTools.mktPayNone", "None of these postings states pay.")}</p>
           )}
           {/* The pay figures read only postings at the résumé's own level; say how many were set aside. */}
-          {(summary.payLevel?.leftOut ?? 0) > 0 && (
-            <p className={note} data-mkt="pay-level-left-out">{t("accountTools.mktPayLevelLeftOut", "Set aside from these pay figures: {{n}} postings at a different level from your experience.", { n: fmtCount(summary.payLevel?.leftOut ?? 0, { lng }) })}</p>
+          {/* Only beside a range: with "too few to give a range" there are no
+              figures to have set anything aside from (walk 2026-12-19). */}
+          {summary.pay && (summary.payLevel?.leftOut ?? 0) > 0 && (
+            <p className={note} data-mkt="pay-level-left-out">{t("accountTools.mktPayLevelLeftOut", { count: summary.payLevel?.leftOut ?? 0, n: fmtCount(summary.payLevel?.leftOut ?? 0, { lng }), defaultValue: "Set aside from these pay figures: {{n}} postings at a different level from your experience." })}</p>
           )}
         </div>
 

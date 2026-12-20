@@ -166,6 +166,7 @@
     "negAskNone": "Te weinig vacatures op dit niveau noemen een salaris om naar te verwijzen, dus we stellen geen bedrag voor. Het bericht vraagt om ruimte zonder een bedrag te noemen.",
     "negLevelLeftOut": "Nog {{n}} vacatures noemen een ander niveau in de titel, zoals senior of stage, en tellen niet mee.",
     "negOfferUnderPosting": "Je aanbod ligt onder het laagste salaris dat deze vacature zelf noemt. Dat is het sterkste punt om aan te kaarten.",
-    "mktPayLevelLeftOut": "Buiten deze salariscijfers gelaten: {{n}} vacatures op een ander niveau dan je ervaring."
+    "mktPayLevelLeftOut_one": "Buiten deze salariscijfers gelaten: {{n}} vacature op een ander niveau dan je ervaring.",
+    "mktPayLevelLeftOut_other": "Buiten deze salariscijfers gelaten: {{n}} vacatures op een ander niveau dan je ervaring."
   }
 }

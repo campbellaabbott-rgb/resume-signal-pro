@@ -229,6 +229,8 @@
     "paceFastToday": "{{company}} takes down about 1 in {{n}} of its postings within 14 days — this one was posted today.",
     "paceSlow": "Most of {{company}}'s postings stay up past a month — no rush, but don't wait for it.",
     "paceFast_one": "{{company}} takes down about 1 in {{n}} of its postings within 14 days — this one is {{count}} day old.",
-    "paceFast_other": "{{company}} takes down about 1 in {{n}} of its postings within 14 days — this one is {{count}} days old."
+    "paceFast_other": "{{company}} takes down about 1 in {{n}} of its postings within 14 days — this one is {{count}} days old.",
+    "matchingNone": "None yet: paste your résumé or upload a file",
+    "matchingNoteNoScan": "Jobs for you, the job board's fit ranking and your match emails all read this résumé. Use the one you're sending out."
   }
 }

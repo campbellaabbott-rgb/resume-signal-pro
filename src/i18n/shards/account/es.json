@@ -241,6 +241,8 @@
     "paceSlow": "La mayoría de las ofertas de {{company}} siguen publicadas más de un mes: sin prisa, pero no lo dejes pasar.",
     "paceFast_one": "{{company}} retira cerca de 1 de cada {{n}} ofertas en 14 días; esta tiene {{count}} día.",
     "paceFast_many": "{{company}} retira cerca de 1 de cada {{n}} ofertas en 14 días; esta tiene {{count}} días.",
-    "paceFast_other": "{{company}} retira cerca de 1 de cada {{n}} ofertas en 14 días; esta tiene {{count}} días."
+    "paceFast_other": "{{company}} retira cerca de 1 de cada {{n}} ofertas en 14 días; esta tiene {{count}} días.",
+    "matchingNone": "Aún ninguno: pega tu currículum o sube un archivo",
+    "matchingNoteNoScan": "Empleos para ti, el orden por encaje de la bolsa de empleo y tus correos de coincidencias leen este currículum. Usa el que envías."
   }
 }

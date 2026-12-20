@@ -255,11 +255,16 @@ describe("a pharmacist's report listed nursing jobs", () => {
   it("the retrieval is not a source-text trick: fit-terms is a real job-fit call in live code", () => {
     // Comment-stripped, because a guard's literal written in a COMMENT has
     // passed while the code was dead six times in this repo.
-    expect(LIVE).toMatch(/action:\s*"fit-terms",\s*resumeText/);
-    const i = LIVE.indexOf('action: "fit-terms"');
-    expect(LIVE.slice(Math.max(0, i - 200), i), "fit-terms must go to the scorer's own isolate").toMatch(/invoke\("job-fit"/);
+    // The card runs lib/resume-matches findResumeMatches (2026-12-19): the
+    // retrieval is read there.
+    const PIPE = strip(readFileSync(resolve(ROOT, "src/lib/resume-matches.ts"), "utf8"));
+    expect(LIVE).toMatch(/findResumeMatches\(resumeText, industry/);
+    expect(PIPE).toMatch(/action:\s*"fit-terms",\s*resumeText/);
+    const i = PIPE.indexOf('action: "fit-terms"');
+    expect(PIPE.slice(Math.max(0, i - 200), i), "fit-terms must go to the scorer's own isolate").toMatch(/invoke\("job-fit"/);
     // And the industry title is downstream of it, never the other way round.
-    expect(LIVE.indexOf("resumeRoleQuery(resumeText)")).toBeLessThan(LIVE.indexOf("rolesForIndustry(industry)"));
+    expect(PIPE.indexOf("readRole(resumeText)")).toBeGreaterThan(-1);
+    expect(PIPE.indexOf("await readRole(resumeText)")).toBeLessThan(PIPE.indexOf("rolesForIndustry(ind)"));
   });
 
   it("every new string is in all nine locales, and the inline English fallback says the same thing", () => {

@@ -241,6 +241,8 @@
     "paceSlow": "La plupart des offres de {{company}} restent en ligne plus d'un mois : pas d'urgence, mais n'attendez pas trop.",
     "paceFast_one": "{{company}} retire environ 1 offre sur {{n}} en 14 jours ; celle-ci a {{count}} jour.",
     "paceFast_many": "{{company}} retire environ 1 offre sur {{n}} en 14 jours ; celle-ci a {{count}} jours.",
-    "paceFast_other": "{{company}} retire environ 1 offre sur {{n}} en 14 jours ; celle-ci a {{count}} jours."
+    "paceFast_other": "{{company}} retire environ 1 offre sur {{n}} en 14 jours ; celle-ci a {{count}} jours.",
+    "matchingNone": "Aucun pour l'instant : collez votre CV ou importez un fichier",
+    "matchingNoteNoScan": "Les offres pour vous, le classement par adéquation du site d'emploi et vos e-mails de correspondances lisent tous ce CV. Utilisez celui que vous envoyez."
   }
 }

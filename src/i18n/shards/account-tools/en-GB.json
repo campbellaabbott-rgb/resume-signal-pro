@@ -166,6 +166,7 @@
     "negAskNone": "There are too few postings at this level stating pay to point to, so no figure is suggested. The note asks for room without naming a number.",
     "negLevelLeftOut": "{{n}} more postings name a different level in their title, such as senior or intern, and are left out.",
     "negOfferUnderPosting": "Your offer is below the lowest pay this posting itself states. That is the strongest fact to raise.",
-    "mktPayLevelLeftOut": "Set aside from these pay figures: {{n}} postings at a different level from your experience."
+    "mktPayLevelLeftOut_one": "Set aside from these pay figures: {{n}} posting at a different level from your experience.",
+    "mktPayLevelLeftOut_other": "Set aside from these pay figures: {{n}} postings at a different level from your experience."
   }
 }

@@ -30,7 +30,9 @@ import { LiveMatches } from "../components/LiveMatches";
 
 const ROOT = resolve(__dirname, "../..");
 const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
-const LIVE = strip(readFileSync(resolve(ROOT, "src/components/LiveMatches.tsx"), "utf8"));
+// The card renders lib/resume-matches' findResumeMatches (2026-12-19): the
+// pipeline these pins read is that file, together with the card's own copy.
+const LIVE = strip(readFileSync(resolve(ROOT, "src/components/LiveMatches.tsx"), "utf8")) + "\n" + strip(readFileSync(resolve(ROOT, "src/lib/resume-matches.ts"), "utf8"));
 
 type Call = { fn: string; body: Record<string, unknown> };
 const calls = (): Call[] => invoke.mock.calls.map((c) => ({ fn: c[0] as string, body: (c[1] as { body?: Record<string, unknown> } | undefined)?.body ?? {} }));
@@ -93,7 +95,7 @@ describe("a 546 rendered as a fit-ranked list", () => {
   });
 
   it("a batch without `fits` — transport error or a 2xx error body — is counted, not ranked", () => {
-    expect(LIVE).toMatch(/const \{ data, error \} = await supabase\.functions\.invoke\("job-fit"/);
+    expect(LIVE).toMatch(/\(\{ data, error \} = await withTimeout\(supabase\.functions\.invoke\("job-fit"/);
     expect(LIVE).toMatch(/if \(error \|\| !payload\?\.fits\)/);
     expect(LIVE).toMatch(/fitFailed \+= ids\.length;/);
     expect(LIVE, "a row no scorer call answered for cannot be in a fit-ranked list").toMatch(/\.filter\(\(j\) => String\(j\.id\) in fits\)/);

@@ -166,6 +166,8 @@
     "negAskNone": "Há poucas vagas deste nível que informam o salário para servir de referência, por isso nenhum valor é sugerido. A mensagem pede margem sem citar um número.",
     "negLevelLeftOut": "Mais {{n}} vagas indicam outro nível no título, como sênior ou estágio, e ficam de fora.",
     "negOfferUnderPosting": "Sua oferta está abaixo do menor salário que a própria vaga informa. Esse é o argumento mais forte para levantar.",
-    "mktPayLevelLeftOut": "Deixadas fora destes números de salário: {{n}} vagas de um nível diferente da sua experiência."
+    "mktPayLevelLeftOut_one": "Deixada fora destes números de salário: {{n}} vaga de um nível diferente da sua experiência.",
+    "mktPayLevelLeftOut_other": "Deixadas fora destes números de salário: {{n}} vagas de um nível diferente da sua experiência.",
+    "mktPayLevelLeftOut_many": "Deixadas fora destes números de salário: {{n}} vagas de um nível diferente da sua experiência."
   }
 }

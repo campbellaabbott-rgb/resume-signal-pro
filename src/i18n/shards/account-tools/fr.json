@@ -166,6 +166,8 @@
     "negAskNone": "Trop peu d'offres de ce niveau indiquent un salaire pour s'y appuyer : aucun chiffre n'est donc proposé. Le message demande une marge sans citer de montant.",
     "negLevelLeftOut": "{{n}} autres offres indiquent un autre niveau dans leur intitulé, comme senior ou stage, et sont écartées.",
     "negOfferUnderPosting": "Votre offre est inférieure au salaire le plus bas indiqué par l'annonce elle-même. C'est l'argument le plus solide à avancer.",
-    "mktPayLevelLeftOut": "Écartées de ces chiffres de salaire : {{n}} offres d'un autre niveau que votre expérience."
+    "mktPayLevelLeftOut_one": "Écartée de ces chiffres de salaire : {{n}} offre d'un autre niveau que votre expérience.",
+    "mktPayLevelLeftOut_other": "Écartées de ces chiffres de salaire : {{n}} offres d'un autre niveau que votre expérience.",
+    "mktPayLevelLeftOut_many": "Écartées de ces chiffres de salaire : {{n}} offres d'un autre niveau que votre expérience."
   }
 }

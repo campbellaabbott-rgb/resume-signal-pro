@@ -36,6 +36,7 @@
     "resumePlaceWidened": "Há poucas vagas perto de {{from}} agora, então ampliamos para vagas remotas em {{to}}.",
     "resumeDescriptionOnlyHidden": "{{n}} vagas que citam “{{role}}” só na descrição ficaram de fora — pesquise você mesmo para vê-las.",
     "matchesSearchedNear": "Pesquisamos {{role}} perto de {{place}} nos sites de vagas das empresas — a profissão e o local que este currículo indica — e ordenamos com a mesma pontuação de compatibilidade determinística do seu relatório.",
+    "matchesSearchedWidened": "Há poucas vagas de {{role}} em {{city}} agora, então pesquisamos em todo {{place}} — a profissão e o local que este currículo indica — e ordenamos com a mesma pontuação de compatibilidade determinística do seu relatório.",
     "matchesSearchedRemote": "Pesquisamos vagas remotas de {{role}} em {{place}} nos sites de vagas das empresas — a profissão e o local que este currículo indica — e ordenamos com a mesma pontuação de compatibilidade determinística do seu relatório."
   }
 }
