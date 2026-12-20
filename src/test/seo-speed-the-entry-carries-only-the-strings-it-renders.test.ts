@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { gzipSync } from "node:zlib";
-import { EN_ALL_ID, EN_NAMESPACE_ID, EN_REGISTRY_ID, EN_SHARD_EMPTY_ID, deferredEnglishShards, namespaceModule, namespacesNamedIn, registryModule } from "../../vite.config";
+import { EN_ALL_ID, EN_NAMESPACE_ID, EN_PART_ID, EN_PARTS, EN_REGISTRY_ID, EN_SHARD_EMPTY_ID, deferredEnglishShards, englishNamedIn, enNamespaces, namespaceModule, namespacePartModule, namespacesNamedIn, registryModule } from "../../vite.config";
 import { skipWithoutDist } from "./helpers/built-output";
 
 /**
@@ -49,6 +49,41 @@ describe("what counts as naming a namespace", () => {
     expect(namespacesNamedIn(code, NAMES)).toEqual([]);
   });
 
+  it("names a listed part alone when every mention of its namespace is under it, and the whole namespace otherwise", () => {
+    expect(EN_PARTS.jobsPage).toEqual(["categories"]);
+    expect(englishNamedIn(`t("jobsPage.categories.design"); t(\`jobsPage.categories.\${s}\`)`, NAMES)).toEqual(["jobsPage:categories"]);
+    expect(englishNamedIn(`t("jobsPage.categories", { returnObjects: true })`, NAMES)).toEqual(["jobsPage:categories"]);
+    expect(englishNamedIn(`t("jobsPage.categories.design"); t("jobsPage.filters.title")`, NAMES)).toEqual(["jobsPage"]);
+    expect(englishNamedIn(`t("jobsPage.categoriesX"); t("faq.q")`, NAMES)).toEqual(["faq", "jobsPage"]);
+    expect(englishNamedIn(`useTranslation(undefined, { keyPrefix: "jobsPage" })`, NAMES)).toEqual(["jobsPage"]);
+  });
+
+  /** The plugin's transform over one source file under src/. */
+  function transformed(code: string, file = "src/components/Example.tsx"): string {
+    const plugin = enNamespaces();
+    (plugin.buildStart as (this: unknown) => void).call({ addWatchFile() {}, error(m: string) { throw new Error(m); } });
+    const out = (plugin.transform as (this: unknown, code: string, id: string) => { code: string } | null).call({}, code, resolve(ROOT, file));
+    return out?.code ?? code;
+  }
+
+  it("brings nothing for a namespace named only in a comment (first-visit round: merge-shards.ts's note put accountPage in the entry)", () => {
+    const code = [
+      `// "accountView" because "accountPage" is already a key of every main locale.`,
+      "/** `outline`, `hero` and `xl` stay as aliases. */",
+      `export const x = 1;`,
+    ].join("\n");
+    expect(transformed(code)).toBe(code);
+    expect(transformed(`// "hero" here\nt("faq.q");`)).toMatch(new RegExp(`^import ${JSON.stringify(EN_NAMESPACE_ID + "faq").replace(/\\/g, "\\\\")};//`));
+  });
+
+  it("imports a part's own module for code naming only that part (the footer's field links)", () => {
+    const out = transformed(`const L = [{ key: "jobsPage.categories.engineering" }];`);
+    expect(out.startsWith(`import ${JSON.stringify(EN_PART_ID + "jobsPage:categories")};`)).toBe(true);
+    expect(out).not.toContain(JSON.stringify(EN_NAMESPACE_ID + "jobsPage"));
+    const mod = namespacePartModule("jobsPage", "categories", { design: "Design" });
+    expect(mod).toContain(`addEnglishPart(${JSON.stringify({ jobsPage: { categories: { design: "Design" } } })})`);
+  });
+
   it("every en.json namespace is a name the scan can see (no dots, no spaces)", () => {
     for (const ns of NAMES) expect(ns, ns).toMatch(/^[A-Za-z_$][\w$-]*$/);
     expect(NAMES.size).toBeGreaterThan(50);
@@ -79,10 +114,10 @@ describe("the modules the build writes", () => {
     const src = registryModule([...NAMES])
       .replace(/^import i18n from "i18next";$/m, "")
       .replace(/export const EN/, "const EN")
-      .replace(/export function addEnglish/, "function addEnglish")
+      .replace(/export function addEnglish/g, "function addEnglish")
       .replace(/import\(/, "__import(");
-    const run = new Function("i18n", "__import", `${src}\nreturn { EN, addEnglish };`);
-    const api = run(i18n, (id: string) => { imported.push(id); return Promise.resolve(); }) as { EN: Record<string, unknown>; addEnglish: (p: Record<string, unknown>) => void };
+    const run = new Function("i18n", "__import", `${src}\nreturn { EN, addEnglish, addEnglishPart };`);
+    const api = run(i18n, (id: string) => { imported.push(id); return Promise.resolve(); }) as { EN: Record<string, unknown>; addEnglish: (p: Record<string, unknown>) => void; addEnglishPart: (p: Record<string, unknown>) => void };
     const handler = i18n.options.parseMissingKeyHandler as (key: string, def?: string) => string;
     return { i18n, api, handler, imported, events };
   }
@@ -110,6 +145,20 @@ describe("the modules the build writes", () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(events).toEqual(["languageChanged"]);
+  });
+
+  it("a part does not count as its namespace: a miss outside it still fetches every namespace, and the whole namespace is never cut back to the part", () => {
+    const { api, handler, imported } = runRegistry();
+    api.addEnglishPart({ jobsPage: { categories: { design: "Design" } } });
+    expect(api.EN.jobsPage).toEqual({ categories: { design: "Design" } });
+    expect(handler("jobsPage.filters.title")).toBe("jobsPage.filters.title");
+    expect(imported).toEqual([EN_ALL_ID]);
+    const whole = runRegistry();
+    whole.api.addEnglish({ jobsPage: { categories: { design: "Design" }, filters: { title: "Filters" } } });
+    whole.api.addEnglishPart({ jobsPage: { categories: { design: "Design" } } });
+    expect(whole.api.EN.jobsPage).toEqual({ categories: { design: "Design" }, filters: { title: "Filters" } });
+    expect(whole.handler("jobsPage.nothingHere", "x")).toBe("x");
+    expect(whole.imported).toEqual([]);
   });
 });
 
@@ -209,5 +258,5 @@ describe.skipIf(skipWithoutDist(existsSync(METHODOLOGY)))("the bake", () => {
 });
 
 it("the namespace ids the build uses are its own (no clash with a real module path)", () => {
-  for (const id of [EN_REGISTRY_ID, EN_ALL_ID, EN_NAMESPACE_ID, EN_SHARD_EMPTY_ID]) expect(id.startsWith("\0rb-en:")).toBe(true);
+  for (const id of [EN_REGISTRY_ID, EN_ALL_ID, EN_NAMESPACE_ID, EN_PART_ID, EN_SHARD_EMPTY_ID]) expect(id.startsWith("\0rb-en:")).toBe(true);
 });

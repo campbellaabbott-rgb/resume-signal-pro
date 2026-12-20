@@ -36,7 +36,9 @@
     "companies": "Unternehmen",
     "forAiChats": "Für KI-Chats",
     "more": "Mehr",
-    "language": "Sprache"
+    "language": "Sprache",
+    "jobAlerts": "Job-Alarme",
+    "jobWidget": "Jobbörse für Ihre Website"
   },
   "hero": {
     "badge": "Live-Jobbörse — jede Stelle direkt aus dem eigenen Bewerbersystem des Arbeitgebers gelesen",

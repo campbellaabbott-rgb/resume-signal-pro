@@ -7,6 +7,7 @@
  * matched 2,564 rows and missed the 1,297 spelled "Austin, Texas". The pure
  * rules are walked here, then the shipped handler is asked the same questions.
  */
+import { AUSTIN_METRO } from "../../supabase/functions/_shared/location-terms";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { COUNTRY_NAMES, knownPlace, liftTrailingPlace, placeTerms, rankedPlaceParam } from "../../supabase/functions/job-board/query-place";
 import { statedCountry } from "../../supabase/functions/job-board/normalize";
@@ -67,14 +68,15 @@ describe("the trailing place a query names (query-place.ts)", () => {
 
 describe('"City, ST" is the city in that state, however the employer spells it', () => {
   it("searches all three spellings and says it expanded", () => {
-    expect(placeTerms("Austin, TX")).toEqual({ terms: ["Austin, TX", "Austin, Texas", "Austin,TX"], expandedFrom: "Austin, TX" });
-    expect(placeTerms("Austin, Texas").terms).toEqual(["Austin, TX", "Austin, Texas", "Austin,TX"]);
+    // Columbus has no metro of its own; Austin, Chicago and Denver do (a-chicago-search-includes-the-suburbs...).
+    expect(placeTerms("Columbus, OH")).toEqual({ terms: ["Columbus, OH", "Columbus, Ohio", "Columbus,OH"], expandedFrom: "Columbus, OH" });
+    expect(placeTerms("Columbus, Ohio").terms).toEqual(["Columbus, OH", "Columbus, Ohio", "Columbus,OH"]);
     expect(rankedPlaceParam("Washington, DC")).toBe("Washington, DC|Washington, District of Columbia|Washington,DC");
   });
 
   it("anything else reads exactly as the shared aliases always did", () => {
     expect(placeTerms("Texas")).toEqual({ terms: ["Texas", ", TX"], expandedFrom: "Texas" });
-    expect(placeTerms("Austin")).toEqual({ terms: ["Austin"], expandedFrom: null });
+    expect(placeTerms("Columbus")).toEqual({ terms: ["Columbus"], expandedFrom: null });
     expect(placeTerms("Berlin, Germany")).toEqual({ terms: ["Berlin, Germany"], expandedFrom: null });
     expect(rankedPlaceParam("")).toBeNull();
   });
@@ -128,13 +130,13 @@ describe("the shipped list reads the place as a place", () => {
     expect(locationsSent().every((l) => l.includes("Ohio")), locationsSent().join(" / ")).toBe(true);
   });
 
-  it('location "Austin, TX" searches the city in Texas under every spelling, and says so', async () => {
+  it('location "Austin, TX" searches the Austin metro, and says so', async () => {
     board.reset();
     const r = await board.post({ action: "list", q: "nurse", location: "Austin, TX", limit: 10 });
     expect(r.locationExpandedFrom).toBe("Austin, TX");
-    expect(r.locationSearched).toEqual(["Austin, TX", "Austin, Texas", "Austin,TX"]);
+    expect(r.locationSearched).toEqual(AUSTIN_METRO);
     const locs = locationsSent();
     expect(locs.length).toBeGreaterThan(0);
-    expect(locs.every((l) => l.includes("Austin, Texas")), locs.join(" / ")).toBe(true);
+    expect(locs.every((l) => l.includes("Austin") && l.includes("Round Rock")), locs.join(" / ")).toBe(true);
   });
 });

@@ -1703,6 +1703,10 @@
     "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty": {
       "title": "Coloque nosso painel de vagas no seu próprio site: um painel, ou um por especialidade",
       "description": "Se você tem um site, a nova página Quadro de vagas para o seu site (no menu Mais) dá duas linhas de código que mostram no seu site vagas atuais tiradas diretamente das páginas de carreira das próprias empresas. Escolha um painel pronto, com todas as áreas ou uma especialidade como saúde ou engenharia, toque em Copiar código e cole na sua página. Você também pode montar o seu com um cargo, um local, só remoto, quantas vagas mostrar e um visual claro ou escuro, e colocar vários painéis de especialidade numa mesma página. É grátis, não precisa de conta e cada painel ajusta a própria altura."
+    },
+    "freeJobAlertsByEmailForTheRolesYouWant": {
+      "title": "Alertas de vagas grátis por e-mail para os cargos que você procura",
+      "description": "Diga um cargo e, se quiser, um local ou só remoto, e enviamos um e-mail em qualquer dia em que empresas publicarem novas vagas compatíveis nas próprias páginas de carreira, nunca um e-mail vazio. É grátis, não precisa de conta, começa com um e-mail de confirmação e para com um clique. Alertas de vagas fica no menu Mais, a página de uma vaga oferece um alerta para cargos parecidos e você pode pedir um pelo Claude ou pelo ChatGPT com nosso conector."
     }
   }
 }

@@ -1703,6 +1703,10 @@
     "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty": {
       "title": "Pon nuestra bolsa de empleo en tu propio sitio: una bolsa o una por especialidad",
       "description": "Si tienes un sitio web, la nueva página Bolsa de empleo para tu web (en el menú Más) te da dos líneas de código que muestran en tu sitio ofertas actuales tomadas directamente de las páginas de empleo de las propias empresas. Elige una bolsa ya hecha, con todos los sectores o con una especialidad como salud o ingeniería, pulsa Copiar código y pégala en tu página. También puedes crear la tuya con un puesto, un lugar, solo remoto, cuántas ofertas mostrar y un aspecto claro u oscuro, y poner varias bolsas por especialidad en una misma página. Es gratis, no necesita cuenta y cada bolsa ajusta su altura sola."
+    },
+    "freeJobAlertsByEmailForTheRolesYouWant": {
+      "title": "Alertas de empleo gratis por correo para los puestos que buscas",
+      "description": "Dinos un puesto y, si quieres, un lugar o solo remoto, y te escribimos cualquier día en que las empresas publiquen nuevas ofertas que coincidan en sus propias bolsas de empleo, nunca un correo vacío. Es gratis, no necesita cuenta, empieza con un correo de confirmación y se cancela con un clic. Alertas de empleo está en el menú Más, la página de una oferta te propone una alerta para puestos parecidos y puedes pedir una desde Claude o ChatGPT con nuestro conector."
     }
   }
 }

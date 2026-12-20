@@ -144,6 +144,17 @@ export const STATE_ALIASES: Record<string, { names: string[]; keepRaw: boolean }
   "sk": { names: ["Saskatchewan", ", SK"], keepRaw: false },
 };
 
+/** The metros below, by size on the board (measured 2026-12-19). The city first: it is the canonical name. */
+export const CHICAGO_METRO = [
+  "Chicago", "Naperville", "Schaumburg", "Arlington Heights", "Oak Brook", "Northbrook", "Glenview", "Skokie",
+  "Mettawa", "Downers Grove", "Orland Park", "Bolingbrook", "Romeoville", "Waukegan", "Des Plaines", "Vernon Hills",
+  "Hoffman Estates",
+];
+export const AUSTIN_METRO = ["Austin", "Round Rock", "Cedar Park", "Pflugerville", "Leander", "Lakeway", "Bee Cave"];
+export const DENVER_METRO = ["Denver", "Broomfield", "Arvada", "Highlands Ranch", "Greenwood Village", "Lone Tree", "Boulder"];
+/** Which state a metro is in: "Chicago, IL" is the metro, "Austin, MN" is not (query-place.ts). */
+export const METRO_STATE: Record<string, string> = { chicago: "IL", chicagoland: "IL", austin: "TX", denver: "CO" };
+
 export const METRO_ALIASES: Record<string, { names: string[]; keepRaw: boolean; anchor?: string }> = {
   nyc: { names: ["New York"], keepRaw: true },
   "new york city": { names: ["New York"], keepRaw: false },
@@ -160,6 +171,23 @@ export const METRO_ALIASES: Record<string, { names: string[]; keepRaw: boolean; 
   dfw: { names: ["Dallas", "Fort Worth"], keepRaw: false },
   nola: { names: ["New Orleans"], keepRaw: false },
   "the city": { names: ["New York"], keepRaw: false },
+
+  // A CITY IS ITS COMMUTE (2026-12-19). The owner's 30-day search record
+  // names Chicago, IL as the most-searched place (32), then Colorado (17),
+  // Austin, TX (12) and New York (7), and a Chicago staff accountant found
+  // ONE posting: Chicago-area employers list Schaumburg, Naperville, Oak
+  // Brook. Each metro is the city plus its sixteen (or fewer) largest
+  // suburbs on this board, every one MEASURED LIVE that day for a namesake
+  // elsewhere: Joliet (Joliette, QC), Lisle (CarLISLE), Lombard (Lombardy),
+  // Deerfield (Deerfield Beach, FL), Wheaton (MD), Rosemont (MN), Lake Forest
+  // (CA), Aurora, Elgin, Elmhurst, Itasca, Evanston; Georgetown, San Marcos,
+  // Kyle; Englewood, Littleton, Westminster, Centennial, Golden, Lakewood,
+  // Thornton, Louisville were all left out for one. The search says back
+  // every name it used (locationSearched), so a reader sees the widening.
+  chicago: { names: CHICAGO_METRO, keepRaw: false },
+  chicagoland: { names: CHICAGO_METRO, keepRaw: false },
+  austin: { names: AUSTIN_METRO, keepRaw: false },
+  denver: { names: DENVER_METRO, keepRaw: false },
 
   // A CITY WRITTEN IN ITS OWN LANGUAGE IS A DIFFERENT STRING, AND SUBSTRING
   // MATCHING CANNOT BRIDGE THAT. Nothing connects "Munich" to "München" — a

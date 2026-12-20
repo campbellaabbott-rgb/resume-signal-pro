@@ -388,7 +388,9 @@ describe("listing is free, a credentialed read is metered under its own family, 
 
   it("a credentialed read is metered through the one key check under its family, answered in its own shape after the check, and a failed runner answers in that shape too", () => {
     expect(MCP.match(/\.rpc\("api_key_check"/g)?.length).toBe(1);
-    expect(MCP).toMatch(/const toolName = read \? meteredNameOf\(read\.endpoint\) : String\(/);
+    expect(MCP).toMatch(/const sentToolName = read \? meteredNameOf\(read\.endpoint\) : String\(/);
+    // A read is never re-read as another tool (tool-names.ts reads only tools/call names).
+    expect(MCP).toMatch(/const nameRead = read \? null : toolNameOf\(/);
     expect(MCP).toMatch(/const meteredNameOf = \(endpoint: string\) => endpoint\.slice\(MCP_ENDPOINT_PREFIX\.length\)/);
     expect(MCP).toMatch(/const MCP_ENDPOINT_PREFIX = "\/mcp\/";/);
     expect(MCP).toMatch(/const RESOURCE_ENDPOINT = \(name: string\) => `\/mcp\/resource\/\$\{name\}`;/);

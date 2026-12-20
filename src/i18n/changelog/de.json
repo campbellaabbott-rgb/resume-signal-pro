@@ -1703,6 +1703,10 @@
     "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty": {
       "title": "Unsere Jobbörse auf Ihrer eigenen Website: eine Börse oder eine pro Fachgebiet",
       "description": "Wenn Sie eine Website betreiben, gibt Ihnen die neue Seite „Jobbörse für Ihre Website“ (im Menü „Mehr“) zwei Zeilen Code, die aktuelle Stellen direkt von den Karriereseiten der Arbeitgeber auf Ihrer Website zeigen. Wählen Sie eine fertige Börse, alle Bereiche oder ein Fachgebiet wie Gesundheitswesen oder Technik, tippen Sie auf „Code kopieren“ und fügen Sie den Code in Ihre Seite ein. Sie können auch eine eigene erstellen, mit Beruf, Ort, nur Remote, Anzahl der Stellen und hellem oder dunklem Aussehen, und mehrere Fachgebiets-Börsen auf eine Seite stellen. Es ist kostenlos, braucht kein Konto, und jede Börse passt ihre Höhe selbst an."
+    },
+    "freeJobAlertsByEmailForTheRolesYouWant": {
+      "title": "Kostenlose Job-Alarme per E-Mail für die Stellen, die Sie suchen",
+      "description": "Nennen Sie uns einen Beruf und, wenn Sie möchten, einen Ort oder nur Remote, und wir schreiben Ihnen an jedem Tag, an dem Unternehmen neue passende Stellen auf ihren eigenen Jobbörsen veröffentlichen, nie eine leere E-Mail. Es ist kostenlos, braucht kein Konto, beginnt mit einer Bestätigungs-E-Mail und endet mit einem Klick. Job-Alarme finden Sie im Menü „Mehr“, eine Stellenseite bietet einen Job-Alarm für ähnliche Stellen an, und Sie können sie über unseren Connector auch in Claude oder ChatGPT anfordern."
     }
   }
 }

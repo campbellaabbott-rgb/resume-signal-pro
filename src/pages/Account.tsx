@@ -64,10 +64,24 @@ import { AccountNav } from "@/components/account/AccountNav";
 // it, every surface that publishes a fourteen-day fill claim reads the same
 // number. A second literal here is how one page starts publishing what another
 // refuses about the same employer.
-import { FILL_RATE_MIN_TRACKING_DAYS } from "@/pages/Jobs";
+import { FILL_RATE_MIN_TRACKING_DAYS, activelyHiringVerdict, gatedVerdict, growthVerdict } from "@/pages/Jobs";
+import type { HiringVerdictFn } from "@/lib/tracker-intel";
+import type { FillCurve } from "@/lib/board-job";
+
+/** The board's own verdict, handed to the tracker's reads: the library and its components never import the board page. */
+const boardHiringVerdict: HiringVerdictFn = (curve, growth) =>
+  activelyHiringVerdict(gatedVerdict((curve ?? undefined) as FillCurve | undefined), growthVerdict(growth ?? null));
 import { GapReport } from "@/components/account/GapReport";
 import { type Fit, REMEASURE_PAUSE_MS, REMEASURE_PER_LOAD, autoRemeasureAllowance, gapBasisScanId, readGapFits, remeasureKey, resumeFingerprint, rowsToRemeasure, skillGapOf, spendAutoRemeasure, writeGapFits } from "@/lib/gap-report";
 import { InterviewsHub } from "@/components/account/InterviewsHub";
+import { JobsForYouCard } from "@/components/account/JobsForYouCard";
+import { useResumeFileImport } from "@/components/account/ResumeFileImport";
+import { WeeklyGoal } from "@/components/account/WeeklyGoal";
+import { FollowUpNudge } from "@/components/account/FollowUpNudge";
+import { appliedDay, weekStart, weeklyProgress, type GoalRow } from "@/lib/weekly-goal";
+import { TrackerRowIntel, useTrackerIntel } from "@/components/account/TrackerRowIntel";
+import { ApplicationInsights } from "@/components/account/ApplicationInsights";
+import { daysQuiet, QUIET_NUDGE_DAYS } from "@/lib/follow-up";
 import { SetupChecklist } from "@/components/account/SetupChecklist";
 import { AgentBridgeCard } from "@/components/account/AgentBridgeCard";
 import { AgentStatusBand } from "@/components/account/AgentStatusBand";
@@ -145,20 +159,8 @@ interface Application {
   interview_at?: string | null;
 }
 
-// Days since the row last MOVED (stage change, follow-up, or the user's own
-// applied date as the honest fallback for rows predating the rhythm columns).
-const daysQuiet = (a: Application): number => {
-  const basis = Math.max(
-    Date.parse(a.status_changed_at ?? "") || 0,
-    Date.parse(a.followed_up_at ?? "") || 0,
-    Date.parse(a.applied_at ?? "") || 0,
-  );
-  if (!basis) return 0;
-  return Math.floor((Date.now() - basis) / 86_400_000);
-};
-// Follow-up nudge threshold: an application quiet this long has measurably
-// worse odds of a cold reply — a polite nudge is the standard play.
-const QUIET_NUDGE_DAYS = 7;
+// Days since the row last MOVED, and the follow-up threshold (7 days): both
+// in lib/follow-up, which the tracker row's Follow up chip reads too.
 // Saved-but-never-applied staleness: postings close; after this long the
 // honest prompt is "apply or archive".
 const SAVED_STALE_DAYS = 5;
@@ -258,6 +260,10 @@ const STATUS_STYLES: Record<string, string> = {
 /** A posting the closure log says is gone or going: nothing offers to apply to it (S14X-200). */
 const POSTING_GONE = new Set(["came_down", "going_down"]);
 
+/** The most rows one account's tracker holds (the server's cap, Postgres 54000 past it). */
+const TRACKER_ROW_CAP = 2000;
+/** The server's refusal past a cap: the tracker's 2,000 rows or the 100 saved searches. */
+const isCapRefusal = (e: unknown) => (e as { code?: string } | null)?.code === "54000";
 /** How many tracker rows one read brings (S10-069). */
 const TRACKER_PAGE = 100;
 
@@ -286,6 +292,11 @@ export default function Account() {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const { session, user, loading, signOut } = useAuth();
+  // The reads key on WHO is signed in, never on the session object: AuthContext
+  // hands over a new one on every auth event, the hourly token refresh
+  // included, and keying on it re-ran every read, spent the closure check's
+  // daily allowance again and remounted Jobs for you each hour (debug A).
+  const uid = session?.user.id ?? null;
   const { pro } = useProSubscription();
   const navigate = useNavigate();
   const [scans, setScans] = useState<UserScan[]>([]);
@@ -295,6 +306,11 @@ export default function Account() {
   // S12-155: a failed get-account-data read is said, never shown as "0 credits".
   const [accountFailed, setAccountFailed] = useState(false);
   const [applications, setApplications] = useState<Application[]>([]);
+  // Every sent application's stage and date, read apart from the tracker's
+  // pages (debug F): the weekly goal, the week tile and the bars counted only
+  // the first page, newest saved first, so a busy week could read short.
+  // null = that read failed and the counts fall back to the rows on the page.
+  const [goalRows, setGoalRows] = useState<Array<GoalRow & { id: string }> | null>(null);
   // S14X-258: the scans or the tracker could not be read on the last load.
   const [trackerFailed, setTrackerFailed] = useState(false);
   // S10-069: how many rows the tracker holds (the read's exact count, kept in
@@ -329,9 +345,9 @@ export default function Account() {
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasteDraft, setPasteDraft] = useState("");
   const profTable = () => (supabase as unknown as { from: (t: string) => any }).from("user_profiles");
-  const saveMatching = async (next: { scanId: string | null; text: string | null }, label: string) => {
-    if (!session) return;
-    setMatching(next);
+  /** Saves the matching résumé; the screen moves only once the save lands, and false says it did not (debug B). */
+  const saveMatching = async (next: { scanId: string | null; text: string | null }, label: string): Promise<boolean> => {
+    if (!session) return false;
     const { error } = await profTable().upsert({
       user_id: session.user.id,
       matching_scan_id: next.scanId,
@@ -339,9 +355,22 @@ export default function Account() {
       matching_resume_updated_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     });
-    if (error) toast.error("Couldn't save your matching résumé — try again.");
-    else toast.success(label);
+    if (error) {
+      toast.error(t("accountView.matchingSaveFailed", "Couldn't save your matching résumé. Nothing changed: try again."));
+      return false;
+    }
+    setMatching(next);
+    toast.success(label);
+    return true;
   };
+  // A PDF or Word file read into the matching résumé, saved by the paste's own path.
+  const fileImport = useResumeFileImport({
+    onUse: async (text) => {
+      const ok = await saveMatching({ scanId: null, text }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé."));
+      if (ok) setPasteOpen(false);
+      return ok;
+    },
+  });
   // The résumé text matching should use, in explicit-choice-first order.
   const matchingResume = matching.text
     ?? (matching.scanId ? scans.find((s) => s.id === matching.scanId)?.resume_text ?? null : null);
@@ -394,7 +423,7 @@ export default function Account() {
   // page, so the board's own fit on a save keeps its allowance.
   const gapPausedUntil = useRef(0);
   useEffect(() => {
-    if (!session || !gapResume) { setFreshFits({}); return; }
+    if (!uid || !gapResume) { setFreshFits({}); return; }
     const fp = resumeFingerprint(gapResume);
     let fits = readGapFits(fp);
     setFreshFits(fits);
@@ -422,7 +451,7 @@ export default function Account() {
       }
     })();
     return () => { cancelled = true; };
-  }, [session, gapResume, gapBasis, gapRowsKey]);
+  }, [uid, gapResume, gapBasis, gapRowsKey]);
   const skillGap = useMemo(() => skillGapOf(applications, gapBasis, freshFits), [applications, gapBasis, freshFits]);
   // ACC1: pipeline lane filter over the tracker ("" = all stages).
   const [appFilter, setAppFilter] = useState<string>("");
@@ -434,10 +463,21 @@ export default function Account() {
     return c;
   }, [applications]);
   // ACC2: the HQ stat band — measured from the tracker, no estimates.
+  // What the week figures count: every sent application when that read
+  // landed, else the rows on the page (and the goal says it is capped).
+  // A row on the page is the newest word on it (a stage moved here, a row
+  // just added); the read adds the rows the page has not reached.
+  const weekRows: GoalRow[] = useMemo(() => {
+    if (!goalRows) return applications;
+    const onPage = new Set(applications.map((a) => a.id));
+    return [...applications, ...goalRows.filter((r) => !onPage.has(r.id))];
+  }, [goalRows, applications]);
+  const weekRowsCapped = goalRows === null && appsMore;
   const hqStats = useMemo(() => {
     const nonSaved = applications.filter((a) => a.status !== "saved");
-    const weekAgo = Date.now() - 7 * 86_400_000;
-    const appliedThisWeek = nonSaved.filter((a) => a.applied_at && Date.parse(a.applied_at) > weekAgo).length;
+    // The same Monday week, in the reader's calendar, that the weekly goal
+    // counts (debug C): the tile used to count the last 7 days in UTC.
+    const appliedThisWeek = weeklyProgress(weekRows, 1).applied;
     const interviews = applications.filter((a) => a.status === "interviewing").length;
     const offers = applications.filter((a) => a.status === "offer").length;
     // A recorded rejection IS a response — excluding it punished honest
@@ -448,7 +488,7 @@ export default function Account() {
       appliedThisWeek, interviews, offers,
       responseRate: nonSaved.length >= 5 ? Math.round((responded / nonSaved.length) * 100) : null,
     };
-  }, [applications]);
+  }, [applications, weekRows]);
   // ACC3 "Do next": ONE synthesized answer to "what should I do right now",
   // from data already on the tracker — upcoming interviews first (a date you
   // must not miss), then quiet applications worth a nudge, then saved jobs
@@ -476,17 +516,21 @@ export default function Account() {
   // ACC4 momentum: applies per ISO week over the last 8 weeks (saved rows
   // excluded — saving isn't applying). Real personal data, no estimates.
   const momentum = useMemo(() => {
+    // Calendar weeks, Monday first, in the reader's calendar (debug C): the
+    // last bar is the week the tile and the weekly goal count.
     const weeks = new Array(8).fill(0);
-    const now = Date.now();
-    for (const a of applications) {
-      if (a.status === "saved" || !a.applied_at) continue;
-      const age = now - Date.parse(a.applied_at);
-      if (age < 0) continue;
-      const w = Math.floor(age / (7 * 86_400_000));
-      if (w < 8) weeks[7 - w]++;
+    const thisMonday = weekStart(new Date());
+    const mondays = weeks.map((_, i) => { const d = new Date(thisMonday); d.setDate(d.getDate() - 7 * (7 - i)); return d.getTime(); });
+    for (const a of weekRows) {
+      if (a.status === "saved") continue;
+      const d = appliedDay(a.applied_at);
+      if (!d) continue;
+      const k = weekStart(d).getTime();
+      const i = mondays.indexOf(k);
+      if (i >= 0) weeks[i]++;
     }
     return { weeks, max: Math.max(...weeks, 1), total: weeks.reduce((s, n) => s + n, 0) };
-  }, [applications]);
+  }, [weekRows]);
   const [targetScore, setTargetScore] = useState<number | null>(null);
   const [fetching, setFetching] = useState(true);
   const [compareIds, setCompareIds] = useState<string[]>([]);
@@ -559,16 +603,20 @@ export default function Account() {
   };
 
   const loadAll = useCallback(async () => {
-    if (!session) return;
+    if (!uid) return;
     setFetching(true);
-    const [scansRes, accountRes, appsRes, profileRes] = await Promise.all([
+    const [scansRes, accountRes, appsRes, profileRes, weekRes] = await Promise.all([
       supabase.from("user_scans").select("*").order("created_at", { ascending: false }).limit(50),
       supabase.functions.invoke("get-account-data").catch(() => ({ data: null, error: true })),
       readTrackerPage(0),
       // matching_* columns postdate the generated DB types — untyped access,
       // same pattern as other fresh columns until Lovable regenerates types.ts.
       (supabase as unknown as { from: (t: string) => any }).from("user_profiles")
-        .select("target_score, matching_scan_id, matching_resume_text").eq("user_id", session.user.id).maybeSingle(),
+        .select("target_score, matching_scan_id, matching_resume_text").eq("user_id", uid).maybeSingle(),
+      // Every sent row's stage and date for the week counts (debug F): two
+      // short columns, up to the tracker's own 2,000-row cap, so none is missed.
+      (supabase as unknown as { from: (t: string) => any }).from("user_applications")
+        .select("id, status, applied_at").neq("status", "saved").order("applied_at", { ascending: false }).limit(TRACKER_ROW_CAP),
     ]);
     // S14X-258: a read that failed is said, and what the page held stays. An
     // empty list here would offer every local scan for re-import and show the
@@ -581,12 +629,14 @@ export default function Account() {
       // Local scan history from before the account existed, and the résumé this
       // tab scanned last (S12-025): offered on the page, added or saved only
       // when the person says so (lib/account-history-import).
-      const offeredScans = localScansToOffer(session.user.id, cloudScans);
-      const offeredResume = lastScanResumeToOffer(session.user.id);
+      const offeredScans = localScansToOffer(uid, cloudScans);
+      const offeredResume = lastScanResumeToOffer(uid);
       setLocalOffer(offeredScans.length || offeredResume ? { scans: offeredScans, resume: offeredResume } : null);
 
       setScans(cloudScans);
       setApplications(apps);
+      const week = weekRes as { data?: unknown; error?: unknown } | undefined;
+      setGoalRows(!week?.error && Array.isArray(week?.data) ? week.data as Array<GoalRow & { id: string }> : null);
       // The exact count, never the page's length (S10-069): 150 rows read as
       // "100 tracked" and the oldest fifty were out of reach.
       const total = (appsRes as { count?: number | null }).count;
@@ -600,7 +650,7 @@ export default function Account() {
     applyAccount(accountRes);
     setFetching(false);
     if (!failed) void checkPostingFreshness(apps);
-  }, [session]);
+  }, [uid]);
 
   // Feature 7: tell the user which tracked postings are still open. A job_id
   // the live board no longer serves means the company took the posting down
@@ -748,19 +798,24 @@ export default function Account() {
     const version = newAppScanId === "latest"
       ? scans[0]
       : scans.find(s => s.id === newAppScanId);
-    const { data } = await supabase.from("user_applications").insert({
+    const { data, error } = await supabase.from("user_applications").insert({
       user_id: session.user.id,
       company: newApp.company.trim(),
       role: newApp.role.trim(),
       scan_id: version?.id ?? null,
       scan_score: version?.ats_score ?? null,
     }).select().single();
-    if (data) {
-      setApplications([data as unknown as Application, ...applications]);
-      // The new row is the newest: every older one moves down a place (S10-069).
-      setAppsOffset((o) => o + 1);
-      setAppsTotal((n) => (n === null ? n : n + 1));
+    // A refused add keeps what was typed and says why (debug E).
+    if (error || !data) {
+      toast.error(isCapRefusal(error)
+        ? t("accountView.trackerCapReached", "Your tracker holds its limit of {{n}} applications. Delete old ones to add more.", { n: fmtCount(TRACKER_ROW_CAP, { lng }) })
+        : t("accountView.trackerAddFailed", "Couldn't add that application. What you typed is still here: try again."));
+      return;
     }
+    setApplications([data as unknown as Application, ...applications]);
+    // The new row is the newest: every older one moves down a place (S10-069).
+    setAppsOffset((o) => o + 1);
+    setAppsTotal((n) => (n === null ? n : n + 1));
     setNewApp({ company: "", role: "" });
   };
 
@@ -790,24 +845,71 @@ export default function Account() {
     }
   };
 
+  // Jobs for you: the board ids already tracked, the scan's field for the
+  // fallback search, and a save made on the card shown in the tracker at once.
+  const trackedJobIds = useMemo(() => new Set(applications.map((a) => a.job_id).filter((x): x is string => !!x)), [applications]);
+  // The board's facts beside each tracker row: one batched read per page load.
+  const trackerIntel = useTrackerIntel(applications, appHealth, boardHiringVerdict);
+  const matchIndustry = (matching.scanId ? scans.find((s) => s.id === matching.scanId)?.industry : null) ?? scansWithText[0]?.industry ?? null;
+  const onJobTracked = (row: Record<string, unknown>) => {
+    const id = String(row.id ?? "");
+    if (!id) return;
+    const added = !gapRowsRef.current.some((a) => a.id === id);
+    setApplications((prev) => (prev.some((a) => a.id === id)
+      ? prev.map((a) => (a.id === id ? { ...a, ...(row as Partial<Application>) } : a))
+      : [row as unknown as Application, ...prev]));
+    if (added) {
+      setAppsOffset((o) => o + 1);
+      setAppsTotal((n) => (n === null ? n : n + 1));
+    }
+  };
+
+  const showWelcome = scans.length === 0 && !fetching && !trackerFailed;
+
+  // A write the database refused, by an error or by touching no row (a row
+  // RLS will not let this account change answers with no error and no rows).
+  const writeRefused = (r: { error?: unknown; data?: unknown }) => !!r.error || (Array.isArray(r.data) && r.data.length === 0);
+
+  // Each of these three shows the change at once and takes it back, saying
+  // so, when the write is refused (debug E): it used to stay as if saved.
   const markFollowedUp = async (id: string) => {
     const now = new Date().toISOString();
-    setApplications(applications.map(a => a.id === id ? { ...a, followed_up_at: now } : a));
-    await supabase.from("user_applications").update({ followed_up_at: now }).eq("id", id);
+    const before = applications.find((a) => a.id === id)?.followed_up_at ?? null;
+    setApplications((prev) => prev.map(a => a.id === id ? { ...a, followed_up_at: now } : a));
+    const res = await supabase.from("user_applications").update({ followed_up_at: now }).eq("id", id).select("id");
+    if (writeRefused(res)) {
+      setApplications((prev) => prev.map(a => a.id === id ? { ...a, followed_up_at: before } : a));
+      toast.error(t("accountView.followUpSaveFailed", "Couldn't save that you followed up. Try again."));
+    }
   };
 
   const setInterviewDate = async (id: string, date: string) => {
     const v = date || null;
-    setApplications(applications.map(a => a.id === id ? { ...a, interview_at: v } : a));
-    await supabase.from("user_applications").update({ interview_at: v }).eq("id", id);
+    const before = applications.find((a) => a.id === id)?.interview_at ?? null;
+    setApplications((prev) => prev.map(a => a.id === id ? { ...a, interview_at: v } : a));
+    const res = await supabase.from("user_applications").update({ interview_at: v }).eq("id", id).select("id");
+    if (writeRefused(res)) {
+      setApplications((prev) => prev.map(a => a.id === id ? { ...a, interview_at: before } : a));
+      toast.error(t("accountView.interviewSaveFailed", "Couldn't save the interview date. Try again."));
+    }
   };
 
   const deleteApplication = async (id: string) => {
-    setApplications(applications.filter(a => a.id !== id));
+    const at = applications.findIndex((a) => a.id === id);
+    const row = at >= 0 ? applications[at] : null;
+    setApplications((prev) => prev.filter(a => a.id !== id));
     // One row fewer above the next page (S10-069).
     setAppsOffset((o) => Math.max(0, o - 1));
     setAppsTotal((n) => (n === null ? n : Math.max(0, n - 1)));
-    await supabase.from("user_applications").delete().eq("id", id);
+    const res = await supabase.from("user_applications").delete().eq("id", id).select("id");
+    if (writeRefused(res)) {
+      if (row) setApplications((prev) => (prev.some((a) => a.id === id) ? prev : [...prev.slice(0, at), row, ...prev.slice(at)]));
+      setAppsOffset((o) => o + 1);
+      setAppsTotal((n) => (n === null ? n : n + 1));
+      toast.error(t("accountView.deleteFailed", "Couldn't delete that application. It is still in your tracker."));
+      return;
+    }
+    setGoalRows((prev) => (prev ? prev.filter((r) => r.id !== id) : prev));
   };
 
   const [labelEditing, setLabelEditing] = useState<string | null>(null);
@@ -971,6 +1073,20 @@ export default function Account() {
             aggregated gap report, the search-setup checklist, and the bridge
             to the Morning Queue. Every card renders only when it has
             something real to say. */}
+        {/* JOBS FOR YOU: live postings for the matching résumé, in its place,
+            fit-ranked, each one click from the tracker. Waits for the first
+            load so a résumé still loading never reads as "add one". */}
+        {/* A failed read is not "add a résumé" (debug D): with no text and a
+            failed read the card waits for Try again. */}
+        {user && !fetching && (gapResume || (!showWelcome && !trackerFailed)) && (
+          <JobsForYouCard
+            userId={user.id}
+            resumeText={gapResume}
+            industry={matchIndustry}
+            trackedJobIds={trackedJobIds}
+            onTracked={onJobTracked}
+          />
+        )}
         <InterviewsHub applications={applications} />
         {skillGap && (
           <GapReport
@@ -994,27 +1110,44 @@ export default function Account() {
 
         {/* First-visit activation checklist — an empty dashboard should feel
             like a starting line, not a broken page */}
-        {scans.length === 0 && !fetching && !trackerFailed && (
+        {showWelcome && (
           <div className="rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/10 to-transparent p-6 mb-6">
-            <h2 className="text-lg font-bold text-foreground mb-1">{t("accountPage.welcome", "Welcome! Let's get your first score 🎯")}</h2>
-            <p className="text-xs text-muted-foreground mb-4">{t("accountPage.welcomeSteps", "Three steps and your dashboard comes alive:")}</p>
-            <div className="space-y-2 mb-4">
+            {/* JOB-FIRST (owner 2026-12-19, "create a optimal experience"): a new
+                account's first card led with a score and a target; the product
+                is finding a job, so the steps are the job loop, each with its
+                live state, and the scan is the second way in. */}
+            <h2 className="text-lg font-bold text-foreground mb-1">{t("accountView.welcomeJobs", "Welcome! Let's find jobs you can get")}</h2>
+            <p className="text-xs text-muted-foreground mb-4">{t("accountView.welcomeJobsSub", "Three steps, all free:")}</p>
+            <div className="space-y-2 mb-4" data-testid="welcome-job-steps">
               {[
-                { n: 1, text: t("accountPage.welcomeStep1", "Run a free scan — it saves here automatically"), done: false },
-                { n: 2, text: t("accountPage.welcomeStep2", "Set your target score (we've suggested 80)"), done: targetScore != null },
-                { n: 3, text: t("accountPage.welcomeStep3", "Work the fix checklist, then rescan to watch your score climb"), done: false },
+                { n: 1, text: t("accountView.welcomeJobsStep1", "Add your résumé: paste it under Matching résumé below, or run a free scan"), done: !!matchingResume, href: "#matching-resume" },
+                { n: 2, text: t("accountView.welcomeJobsStep2", "Search the board, where jobs are ranked by how well your résumé fits, and save a search to get new matches by email"), done: false, href: null },
+                { n: 3, text: t("accountView.welcomeJobsStep3", "Track every application in one place"), done: applications.length > 0, href: "#pipeline" },
               ].map(step => (
                 <div key={step.n} className="flex items-center gap-2.5 text-sm">
                   <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${step.done ? "bg-success text-success-foreground" : "bg-primary/15 text-primary"}`}>
                     {step.done ? "✓" : step.n}
                   </span>
-                  <span className={step.done ? "text-muted-foreground line-through" : "text-foreground"}>{step.text}</span>
+                  {step.done ? (
+                    <span className="text-muted-foreground line-through">{step.text}</span>
+                  ) : step.href ? (
+                    <a href={step.href} className="text-foreground hover:text-primary">{step.text}</a>
+                  ) : (
+                    <span className="text-foreground">{step.text}</span>
+                  )}
                 </div>
               ))}
             </div>
-            <Link to="/resume-checker#upload" className="inline-block px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
-              {t("accountPage.welcomeCta", "Scan my resume free →")}
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link to="/jobs" className="inline-block px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
+                {matchingResume
+                  ? t("accountView.welcomeJobsCtaFit", "See jobs ranked for my résumé →")
+                  : t("accountView.welcomeJobsCta", "Browse live jobs →")}
+              </Link>
+              <Link to="/resume-checker#upload" className="text-sm font-medium text-primary hover:underline">
+                {t("accountView.welcomeJobsScan", "Scan my résumé free")}
+              </Link>
+            </div>
           </div>
         )}
 
@@ -1263,7 +1396,7 @@ export default function Account() {
         {/* Matching résumé: the explicit choice every matcher references —
             board fit ranking, threshold digests, and apply-agent grounding.
             Default (nothing pinned) stays what it always was: the latest scan. */}
-        <div className="rounded-2xl border border-border bg-card p-5 mb-6">
+        <div id="matching-resume" className="rounded-2xl border border-border bg-card p-5 mb-6 scroll-mt-28">
           <div className="flex flex-wrap items-center gap-2">
             <ScanSearch className="w-4 h-4 text-primary" />
             <h2 className="font-semibold text-foreground text-sm">{t("accountPage.matchingResume", "Matching résumé")}</h2>
@@ -1274,17 +1407,19 @@ export default function Account() {
                 ? (() => { const s = scans.find((x) => x.id === matching.scanId); return s ? t("accountPage.matchingPinnedScan", "Pinned: {{name}} · {{date}}", { name: s.label ?? (s.industry ?? t("accountPage.matchingScan", "scan")).replace(/_/g, " "), date: fmtDate(s.created_at, { lng }) }) : t("accountPage.matchingPinnedGone", "Pinned scan (no longer in your history)"); })()
                 : t("accountPage.matchingLatest", "Latest scan (default)")}
             </span>
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
               {(matching.scanId || matching.text) && (
                 <button onClick={() => void saveMatching({ scanId: null, text: null }, t("accountPage.matchingReset", "Back to your latest scan."))} className="text-[11px] text-muted-foreground hover:text-foreground underline">
                   {t("accountPage.matchingResetButton", "Reset to latest scan")}
                 </button>
               )}
+              {fileImport.button}
               <button onClick={() => setPasteOpen((v) => !v)} className="text-[11px] text-primary hover:underline">
                 {pasteOpen ? t("accountPage.matchingClose", "Close") : t("accountPage.matchingPaste", "Paste a résumé")}
               </button>
             </div>
           </div>
+          {fileImport.panel}
           <p className="text-[11px] text-muted-foreground mt-1">
             {t("accountPage.matchingNote", "The job board's fit ranking and your email match alerts are both grounded in this document. Pin a scan below, or paste the exact résumé you're sending out.")}
           </p>
@@ -1301,9 +1436,12 @@ export default function Account() {
               <button
                 onClick={() => {
                   if (pasteDraft.trim().length < 100) { toast.error(t("accountPage.matchingTooShort", "That's too short to match against. Paste the full résumé.")); return; }
-                  void saveMatching({ scanId: null, text: pasteDraft.trim() }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé."));
-                  setPasteOpen(false);
-                  setPasteDraft("");
+                  // The box closes and empties only once the save lands (debug B).
+                  void saveMatching({ scanId: null, text: pasteDraft.trim() }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé.")).then((ok) => {
+                    if (!ok) return;
+                    setPasteOpen(false);
+                    setPasteDraft("");
+                  });
                 }}
                 className="mt-2 text-xs font-semibold text-primary-foreground bg-primary rounded-lg px-3 py-1.5 hover:bg-primary/90"
               >
@@ -1467,6 +1605,7 @@ export default function Account() {
             ))}
           </div>
         )}
+        {applications.length > 0 && <ApplicationInsights rows={applications} loading={fetching} failed={trackerFailed} />}
         {(() => {
           // Saved-but-never-applied rows are not "applied jobs" (audit), and a
           // posting that came down and went back up is live again (S14X-201).
@@ -1483,6 +1622,12 @@ export default function Account() {
             <h2 className="font-semibold text-foreground text-sm">{t("accountPage.tracker", "Application tracker")}</h2>
             <span className="ml-auto text-xs text-muted-foreground" data-tracked-count>{t("accountPage.tracked", "{{count}} tracked", { count: trackedTotal })}</span>
           </div>
+          {user && <WeeklyGoal userId={user.id} rows={weekRows} />}
+          {weekRowsCapped && (
+            <p className="text-xs text-muted-foreground -mt-2 mb-3" data-week-capped>
+              {t("accountView.weekCountCapped", "This week's count reads the {{n}} newest rows on this page; load older applications to count the rest.", { n: fmtCount(applications.length, { lng }) })}
+            </p>
+          )}
           <div className="flex gap-2 mb-3">
             <input
               value={newApp.company}
@@ -1870,15 +2015,8 @@ export default function Account() {
                     {/* Follow-up rhythm: quiet-clock chip + one-tap nudge marker.
                         Basis is the row's own dates (stage change / follow-up /
                         the user's stated applied date) — never a guess. */}
-                    {a.status === "applied" && daysQuiet(a) >= QUIET_NUDGE_DAYS && (
-                      <p className="text-[11px] text-warning/90 mt-0.5">
-                        {t("accountPage.quietChip", "quiet for {{n}} days", { n: daysQuiet(a) })}
-                        {" · "}
-                        <button type="button" className="underline hover:text-warning" onClick={() => markFollowedUp(a.id)}>
-                          {t("accountPage.markFollowedUp", "Mark followed up")}
-                        </button>
-                      </p>
-                    )}
+                    <TrackerRowIntel app={a} intel={trackerIntel} />
+                    <FollowUpNudge app={a} onMarked={markFollowedUp} />
                     {a.status === "applied" && a.followed_up_at && daysQuiet(a) < QUIET_NUDGE_DAYS && (
                       <p className="text-[11px] text-muted-foreground/80 mt-0.5">
                         {t("accountPage.followedUpOn", "followed up {{date}}", { date: fmtDate(a.followed_up_at, { lng }) })}
@@ -2106,22 +2244,18 @@ export default function Account() {
         {/* Credits + purchases (L3-22, L6-12) */}
         <CreditsAndPurchases fetching={fetching} account={account} email={user?.email ?? ""} failed={accountFailed} onRetry={() => void reloadAccount()} />
 
-        {/* Cross-link: the employer-side product */}
-        <div className="rounded-2xl border border-border bg-gradient-to-r from-primary/5 to-transparent p-5 mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-          <div className="flex-1">
-            <p className="text-sm font-semibold text-foreground mb-0.5">{t("accountPage.shortlistTitle", "Hiring? Screen candidates with Shortlist")} <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-semibold uppercase align-middle ml-1">{t("accountPage.shortlistBeta", "Beta")}</span></p>
-            <p className="text-xs text-muted-foreground">{t("accountPage.shortlistBody", "Paste a job description and the resumes you are allowed to have scored: get a ranked, explainable shortlist with an audit trail. Free during beta.")}</p>
-          </div>
-          <Link to="/shortlist" className="shrink-0 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors">
-            {t("accountPage.shortlistOpen", "Open Shortlist →")}
-          </Link>
-        </div>
-
         {/* Sign-in and security, then the data card: export and delete (S12-060, S12-137, D9) */}
         <SecurityCard proven={account ? account.mailboxProven : undefined} proof={account?.mailboxProof ?? null} />
         {/* Connected AIs and the mail this account gets (plan CP-H, D12) */}
         <AccountSettingsCards />
         <DataPrivacyCard onExport={exportData} onDelete={deleteAccount} />
+        {/* The employer-side product, as one line at the foot: it sat as a
+            full promo card between a seeker's credits and their security
+            settings (account walk 2026-12-19). */}
+        <p className="text-xs text-muted-foreground text-center mt-2 mb-6" data-testid="shortlist-crosslink">
+          {t("accountPage.shortlistTitle", "Hiring? Screen candidates with Shortlist")}{" "}
+          <Link to="/shortlist" className="text-primary hover:underline">{t("accountPage.shortlistOpen", "Open Shortlist →")}</Link>
+        </p>
       </main>
       <Footer />
     </div>

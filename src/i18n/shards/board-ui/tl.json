@@ -30,6 +30,12 @@
     "orderFitScoring": "binibigyan ng puntos ang mga anunsyong ito laban sa résumé mo…",
     "orderFitLimited": "hindi pa nakaayos — ubos na muna ang allowance sa fit score, kaya hindi pa nabibigyan ng puntos ang mga anunsyong ito.",
     "orderFitFailed": "hindi nakaayos — hindi sumagot ngayon lang ang tagapagbigay ng puntos para sa mga anunsyong ito.",
-    "orderFitUnreadable": "hindi nakaayos — hindi nabasa ng tagapagbigay ng puntos ang mga anunsyong ito: Ingles na keyword lang ang nababasa nito, at wala itong nakilalang kasanayan o tool sa mga paglalarawang hawak namin."
+    "orderFitUnreadable": "hindi nakaayos — hindi nabasa ng tagapagbigay ng puntos ang mga anunsyong ito: Ingles na keyword lang ang nababasa nito, at wala itong nakilalang kasanayan o tool sa mga paglalarawang hawak namin.",
+    "resumePlaceNear": "Malapit sa {{place}} (mula sa iyong résumé)",
+    "resumePlaceRemote": "Remote sa {{place}} (mula sa iyong résumé)",
+    "resumePlaceWidened": "Kaunti ang bakante malapit sa {{from}} ngayon, kaya pinalawak namin sa mga remote na trabaho sa {{to}}.",
+    "resumeDescriptionOnlyHidden": "Hindi isinama ang {{n}} posting na binabanggit lang ang “{{role}}” sa kanilang paglalarawan — hanapin mo ito mismo para makita ang mga iyon.",
+    "matchesSearchedNear": "Hinanap ang {{role}} malapit sa {{place}} sa mga live na job board ng mga kumpanya — ang trabaho at lugar na sinasabi ng résumé na ito — saka inayos gamit ang parehong deterministikong fit scoring ng iyong ulat.",
+    "matchesSearchedRemote": "Hinanap ang mga remote na trabahong {{role}} sa {{place}} sa mga live na job board ng mga kumpanya — ang trabaho at lugar na sinasabi ng résumé na ito — saka inayos gamit ang parehong deterministikong fit scoring ng iyong ulat."
   }
 }

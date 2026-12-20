@@ -147,6 +147,6 @@ describe("the way in", () => {
     const app = readFileSync("src/App.tsx", "utf8");
     expect(app).toMatch(/const JobAlertsPage = lazy\(\(\) => import\("\.\/pages\/JobAlertsPage"\)\);/);
     expect(app).toContain('<Route path="/job-alerts" element={<JobAlertsPage />} />');
-    expect(readFileSync("src/components/Header.tsx", "utf8")).toContain('{ to: "/job-alerts", label: t("jobAlerts.nav", "Job alerts"), icon: BellRing }');
+    expect(readFileSync("src/components/Header.tsx", "utf8")).toContain('{ to: "/job-alerts", label: t("header.jobAlerts", "Job alerts"), icon: BellRing }');
   });
 });

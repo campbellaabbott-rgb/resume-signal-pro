@@ -92,6 +92,14 @@ const COVERED_FILES = [
   "src/lib/apply-mechanics.ts",
   "src/lib/theme.ts",
   "src/App.tsx",
+  // The account's job features (2026-12-19).
+  "src/components/account/JobsForYouCard.tsx",
+  "src/components/account/ResumeFileImport.tsx",
+  "src/components/account/WeeklyGoal.tsx",
+  "src/components/account/FollowUpNudge.tsx",
+  // The tracker's board facts and the application insights (2026-12-19).
+  "src/components/account/TrackerRowIntel.tsx",
+  "src/components/account/ApplicationInsights.tsx",
 ];
 
 /**
@@ -107,7 +115,7 @@ const COVERED_FILES = [
  * every figure below is 0. The home components axe flagged are listed too.
  */
 const RATCHET: Record<string, number> = {
-  "src/pages/Jobs.tsx": 79,
+  "src/pages/Jobs.tsx": 78,
   "src/pages/JobPosting.tsx": 0,
   "src/pages/pricing/PricingPage.tsx": 0,
   "src/pages/Index.tsx": 1,

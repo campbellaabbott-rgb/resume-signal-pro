@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { skipWithoutDist } from "./helpers/built-output";
-import { deferredPreloadFiles } from "../../scripts/prerender-preload.mjs";
+import { deferredPreloadFiles, preloadCapFor, preloadClosure } from "../../scripts/prerender-preload.mjs";
 
 /**
  * A PRERENDERED PAGE NAMED ONE SCRIPT AND NEEDED THREE.
@@ -38,7 +38,18 @@ describe("a prerendered page names the chunks it needs", () => {
     // The map from a page to its route chunk is scripts/prerender-preload.mjs
     // routeChunkPrefix, tested in seo-bake-helpers.test.ts; the bake reads it.
     expect(SCRIPT).toMatch(/const prefix = routeChunkPrefix\(path\);/);
-    expect(SCRIPT).toMatch(/preloadClosure\(route, \{ readChunk, entry: ENTRY_CHUNK \}\)/);
+    expect(SCRIPT).toMatch(/preloadClosure\(route, \{ readChunk, entry: ENTRY_CHUNK, cap: preloadCapFor\(prefix\) \}\)/);
+  });
+
+  it("the homepage names its whole static closure; every other route keeps the cap of twelve (first-visit round, 2026-12-19)", () => {
+    expect(preloadCapFor("HomePage")).toBe(64);
+    for (const p of ["Jobs", "JobPosting", "PricingPage", "Index", null]) expect(preloadCapFor(p), String(p)).toBe(12);
+    // A homepage chunk importing 40 files: all of them, where twelve were named before.
+    const deps = Array.from({ length: 40 }, (_, i) => `d${i}-x.js`);
+    const chunks: Record<string, string> = { "HomePage-h.js": deps.map((d) => `import"./${d}";`).join("") };
+    const readChunk = (f: string) => chunks[f] ?? "";
+    expect(preloadClosure("HomePage-h.js", { readChunk, cap: preloadCapFor("HomePage") })).toHaveLength(41);
+    expect(preloadClosure("HomePage-h.js", { readChunk })).toHaveLength(12);
   });
 
   it("a missing chunk warns instead of emitting a broken hint", () => {

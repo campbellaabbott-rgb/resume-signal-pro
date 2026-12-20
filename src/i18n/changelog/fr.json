@@ -1703,6 +1703,10 @@
     "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty": {
       "title": "Mettez notre tableau d’offres sur votre propre site : un tableau, ou un par spécialité",
       "description": "Si vous gérez un site web, la nouvelle page Offres d’emploi pour votre site (dans le menu Plus) vous donne deux lignes de code qui affichent sur votre site des offres en cours, prises directement sur les pages carrières des employeurs. Choisissez un tableau prêt à l’emploi, tous domaines ou une spécialité comme la santé ou l’ingénierie, appuyez sur Copier le code et collez-le dans votre page. Vous pouvez aussi créer le vôtre avec un poste, un lieu, télétravail uniquement, le nombre d’offres et un thème clair ou sombre, et placer plusieurs tableaux de spécialité sur une même page. C’est gratuit, sans compte, et chaque tableau ajuste sa hauteur tout seul."
+    },
+    "freeJobAlertsByEmailForTheRolesYouWant": {
+      "title": "Alertes emploi gratuites par e-mail pour les postes que vous cherchez",
+      "description": "Indiquez un poste et, si vous le souhaitez, un lieu ou le télétravail uniquement, et nous vous écrivons chaque jour où des entreprises publient de nouvelles offres correspondantes sur leurs propres pages carrières, jamais un e-mail vide. C’est gratuit, sans compte, cela commence par un e-mail de confirmation et s’arrête en un clic. Les alertes emploi sont dans le menu Plus, une page d’offre propose une alerte pour des postes similaires, et vous pouvez en demander une depuis Claude ou ChatGPT avec notre connecteur."
     }
   }
 }
