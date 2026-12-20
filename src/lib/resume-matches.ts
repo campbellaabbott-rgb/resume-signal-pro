@@ -22,17 +22,13 @@ import { invokeJobBoard } from "@/lib/invoke-job-board";
 import { withTimeout } from "@/lib/account-reads";
 import { rolesForIndustry } from "@/data/roles";
 import { SCAN_INDUSTRY_TO_CATEGORY } from "@/lib/job-board-categories";
-import { cardPlaceFrom, seniorityOff, SENIORITY_DEMOTION, type CardPlace, type PlaceFilter } from "@/lib/card-place";
-import { titleLevel } from "@/lib/title-level";
-import { METRO_STATE } from "../../supabase/functions/_shared/location-terms";
+import { cardPlaceFrom, metroOf, reachCompare, THIN_POOL, type CardPlace, type Metro, type PlaceFilter } from "@/lib/card-place";
 import type { JobSearchParams } from "@/lib/job-search-params";
 
 /** job-fit's FIT_BATCH_MAX: it scores nothing past twenty ids a call. */
 export const FIT_BATCH = 20;
 /** job-fit refuses a résumé shorter than this. */
 export const FIT_MIN_CHARS = 100;
-/** Fewer title matches near the résumé's place than this widens the place. */
-const THIN_POOL = 10;
 
 export interface ResumeMatch {
   id: string;
@@ -66,43 +62,10 @@ export interface ResumeMatchResult {
 
 type RoleRead = { role: string; place: CardPlace | null; years: number | null; metro: Metro | null };
 
-/**
- * THE RÉSUMÉ'S CITY BEFORE ITS STATE (account round 3, 2026-12-19). fit-terms
- * answers a US or Canadian city as its whole state (the board's location
- * filter took one), so a Columbus, OH nurse was shown Dayton and Beachwood
- * first. The board's list reads "City, ST" as that city in that state
- * (job-board/query-place.ts placeTerms), and as the whole metro where
- * location-terms' METRO_STATE names one ("Chicago, IL" is Chicago and its
- * suburbs). The card searches that first and widens to the state only when
- * it is thin, and says so.
- */
-export type Metro = { label: string; filter: PlaceFilter; area: boolean };
-export function metroOf(rawPlace: unknown, place: CardPlace | null): Metro | null {
-  if (!place || place.kind !== "near" || !rawPlace || typeof rawPlace !== "object") return null;
-  const r = rawPlace as Record<string, unknown>;
-  const city = typeof r.city === "string" ? r.city.replace(/\s+/g, " ").trim() : "";
-  const st = typeof r.state === "string" ? r.state.trim().toUpperCase() : "";
-  const cc = typeof r.country === "string" ? r.country : "";
-  if (!city || city.length > 40 || !/^[A-Z]{2}$/.test(st) || (cc !== "US" && cc !== "CA") || place.filter.country !== cc) return null;
-  const label = `${city}, ${st}`;
-  return { label, filter: { location: label, country: cc }, area: METRO_STATE[city.toLowerCase()] === st };
-}
-
-/**
- * OUT OF REACH FOR THE RÉSUMÉ'S YEARS, as LiveMatches' seniorityOff reads it,
- * and (account round 3) a title stating an entry or "I"/"II" level for a
- * résumé with six or more years: "Software Engineer (Early Career)" and
- * "Software Engineer II" topped a nine-year engineer's list. lib/title-level
- * reads the level, so "early career", "junior", a trailing "I" and "II" all
- * count, and a level word inside the role itself ("shift lead") does not.
- */
-export const SENIOR_YEARS = 6;
-export function outOfReach(title: string, years: number | null | undefined, role = ""): boolean {
-  if (seniorityOff(title, years)) return true;
-  if (typeof years !== "number" || !Number.isFinite(years) || years < SENIOR_YEARS) return false;
-  const level = titleLevel(title, role);
-  return level === "entry" || level === "mid";
-}
+// metroOf and outOfReach live in lib/card-place since round 4, so the board's
+// résumé search (pages/Jobs.tsx) reads the same rule without importing this
+// module's network pipeline; they are re-exported here for the old callers.
+export { metroOf, outOfReach, SENIOR_YEARS, type Metro } from "@/lib/card-place";
 
 async function fitRefusal(error: unknown): Promise<{ status: number | null; body: Record<string, unknown> | null }> {
   const ctx = (error as { context?: unknown } | null)?.context as { status?: unknown; clone?: () => unknown; json?: () => Promise<unknown> } | undefined;
@@ -278,11 +241,7 @@ export async function findResumeMatches(
     // DEMOTED, NOT HIDDEN: a title out of reach for the résumé's years sorts
     // below every title in reach (and sinks by SENIORITY_DEMOTION among its
     // own kind), so it reaches the top six only when nothing in reach does.
-    .sort((a, b) => {
-      const off = (m: ResumeMatch) => outOfReach(m.title, read.years, role);
-      const k = (m: ResumeMatch) => (m.fit === null ? -1 : m.fit * (off(m) ? SENIORITY_DEMOTION : 1));
-      return Number(off(a)) - Number(off(b)) || k(b) - k(a);
-    })
+    .sort(reachCompare(read.years, role))
     .slice(0, top);
   let matches = ranked;
   if (ranked.length > 0) {

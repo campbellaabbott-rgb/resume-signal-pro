@@ -16,6 +16,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Briefcase, ExternalLink, Loader2 } from "lucide-react";
 import { findResumeMatches, type MatchRetrieval, type ResumeMatch } from "@/lib/resume-matches";
+import type { JobSearchParams } from "@/lib/job-search-params";
 import { rolesForIndustry } from "@/data/roles";
 import { roundedFloor } from "@/hooks/use-board-totals";
 import { count as fmtCount } from "@/lib/format";
@@ -74,6 +75,9 @@ export function LiveMatches({ resumeText, industry }: { resumeText: string; indu
   // null until the retrieval above has answered — the window in which the card
   // shows a spinner and claims nothing about any posting.
   const [retrieval, setRetrieval] = useState<Retrieval | null>(null);
+  // The board search the rows came from (findResumeMatches' `search`): the
+  // email alert below watches its place, so the mail matches the card.
+  const [searched, setSearched] = useState<JobSearchParams | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -88,6 +92,7 @@ export function LiveMatches({ resumeText, industry }: { resumeText: string; indu
         // their count-free copy rather than publishing "0 verified openings".
         setBoardTotal(r.boardTotal);
         setRetrieval(r.retrieval);
+        setSearched(r.search);
         // A row no scorer call answered for is never shown as ranked: it is
         // counted (fitFailed) and the note below says so, with Try again.
         setFitFailedCount(r.fitFailed);
@@ -111,6 +116,7 @@ export function LiveMatches({ resumeText, industry }: { resumeText: string; indu
     // The retry re-runs the retrieval too, so the claim is re-earned rather
     // than carried over from the attempt that failed.
     setRetrieval(null);
+    setSearched(null);
     setAttempt((a) => a + 1);
   };
 
@@ -271,9 +277,22 @@ export function LiveMatches({ resumeText, industry }: { resumeText: string; indu
             const category = SCAN_INDUSTRY_TO_CATEGORY[industry];
             const q = retrieval.by === "resume" ? retrieval.role : category ? "" : (rolesForIndustry(industry)[0]?.title ?? "");
             if (!q && !category) return null;
-            const params: JobAlertParams = q ? { q } : { category };
+            // THE PLACE THE CARD SEARCHED, TOO (account round 4, 2026-12-19):
+            // the alert watched the occupation everywhere, so a Columbus, OH
+            // nurse who saw Columbus openings was mailed Phoenix and Boston.
+            // The city, state or remote-in-country the rows came from rides
+            // with it; the job-alerts digest lists with the same filters.
+            const where: JobAlertParams = {};
+            if (searched?.location) where.location = searched.location;
+            if (searched?.country) where.country = searched.country;
+            if (searched?.workMode === "remote") where.workMode = "remote";
+            const params: JobAlertParams = q ? { q, ...where } : { category, ...where };
             const label = q
-              ? t("jobAlerts.labelSearch", "“{{q}}” jobs", { q: q.slice(0, 60) })
+              ? (where.location
+                ? t("jobAlerts.labelSearchIn", "“{{q}}” jobs in {{place}}", { q: q.slice(0, 60), place: where.location })
+                : where.workMode === "remote"
+                  ? t("jobAlerts.labelRemote", "remote “{{q}}” jobs", { q: q.slice(0, 60) })
+                  : t("jobAlerts.labelSearch", "“{{q}}” jobs", { q: q.slice(0, 60) }))
               : t("jobAlerts.labelField", "{{field}} jobs", { field: t(`jobsPage.categories.${category}`, category) });
             return (
               <JobAlertSignup
