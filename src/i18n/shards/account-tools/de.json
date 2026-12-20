@@ -166,6 +166,7 @@
     "negAskNone": "Zu wenige Stellenanzeigen auf dieser Stufe nennen ein Gehalt, um sich darauf zu berufen, daher schlagen wir keine Zahl vor. Die Nachricht fragt nach Spielraum, ohne eine Zahl zu nennen.",
     "negLevelLeftOut": "{{n}} weitere Stellenanzeigen nennen im Titel eine andere Stufe, etwa Senior oder Praktikum, und werden nicht mitgezählt.",
     "negOfferUnderPosting": "Ihr Angebot liegt unter dem niedrigsten Gehalt, das diese Stellenanzeige selbst nennt. Das ist das stärkste Argument, das Sie ansprechen können.",
-    "mktPayLevelLeftOut": "Bei diesen Gehaltszahlen außen vor: {{n}} Stellenanzeigen auf einer anderen Stufe als Ihre Erfahrung."
+    "mktPayLevelLeftOut_one": "Bei diesen Gehaltszahlen außen vor: {{n}} Stellenanzeige auf einer anderen Stufe als Ihre Erfahrung.",
+    "mktPayLevelLeftOut_other": "Bei diesen Gehaltszahlen außen vor: {{n}} Stellenanzeigen auf einer anderen Stufe als Ihre Erfahrung."
   }
 }

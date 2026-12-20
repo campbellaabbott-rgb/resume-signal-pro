@@ -166,6 +166,8 @@
     "negAskNone": "Hay muy pocas ofertas de este nivel que indiquen el salario como para citarlas, así que no sugerimos una cifra. La nota pide margen sin dar un número.",
     "negLevelLeftOut": "Otras {{n}} ofertas indican otro nivel en el título, como sénior o prácticas, y se dejan fuera.",
     "negOfferUnderPosting": "Tu oferta está por debajo del salario más bajo que indica la propia oferta de empleo. Es el dato más sólido que puedes plantear.",
-    "mktPayLevelLeftOut": "Fuera de estas cifras de sueldo: {{n}} ofertas de un nivel distinto a tu experiencia."
+    "mktPayLevelLeftOut_one": "Fuera de estas cifras de sueldo: {{n}} oferta de un nivel distinto a tu experiencia.",
+    "mktPayLevelLeftOut_other": "Fuera de estas cifras de sueldo: {{n}} ofertas de un nivel distinto a tu experiencia.",
+    "mktPayLevelLeftOut_many": "Fuera de estas cifras de sueldo: {{n}} ofertas de un nivel distinto a tu experiencia."
   }
 }

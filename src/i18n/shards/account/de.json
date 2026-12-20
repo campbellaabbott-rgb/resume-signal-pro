@@ -229,6 +229,8 @@
     "paceFastToday": "{{company}} nimmt etwa 1 von {{n}} Stellenanzeigen innerhalb von 14 Tagen offline – diese wurde heute veröffentlicht.",
     "paceSlow": "Die meisten Stellenanzeigen von {{company}} bleiben über einen Monat online – keine Eile, aber warten Sie nicht darauf.",
     "paceFast_one": "{{company}} nimmt etwa 1 von {{n}} Stellenanzeigen innerhalb von 14 Tagen offline – diese ist {{count}} Tag alt.",
-    "paceFast_other": "{{company}} nimmt etwa 1 von {{n}} Stellenanzeigen innerhalb von 14 Tagen offline – diese ist {{count}} Tage alt."
+    "paceFast_other": "{{company}} nimmt etwa 1 von {{n}} Stellenanzeigen innerhalb von 14 Tagen offline – diese ist {{count}} Tage alt.",
+    "matchingNone": "Noch keiner: Fügen Sie Ihren Lebenslauf ein oder laden Sie eine Datei hoch",
+    "matchingNoteNoScan": "Jobs für Sie, die Passungs-Sortierung der Jobbörse und Ihre Treffer-E-Mails lesen alle diesen Lebenslauf. Nehmen Sie den, den Sie verschicken."
   }
 }

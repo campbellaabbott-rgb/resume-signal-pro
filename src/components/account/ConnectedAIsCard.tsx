@@ -234,6 +234,8 @@ function AccountSettingsCardsBody() {
   if (failed) {
     return (
       <div className="rounded-2xl border border-border bg-card p-5 mb-6 scroll-mt-28" id="connected" data-settings-failed={failed}>
+        {/* The email-preferences card's anchor, so "Go to Email preferences" (NotificationsPanel) lands on this Try again rather than nowhere (walk 2026-12-19). */}
+        <span id="mail" className="block scroll-mt-28" aria-hidden="true" />
         <p className="text-xs text-muted-foreground">
           {t("accountConnected.readFailed", "We couldn't load your connected AIs and mail settings just now.")}{" "}
           {failed !== "refused" && <span data-settings-failure>{failureText(t, failed, "")}{" "}</span>}

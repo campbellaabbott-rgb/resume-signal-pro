@@ -241,6 +241,8 @@
     "paceSlow": "A maioria das vagas da {{company}} fica no ar por mais de um mês: sem pressa, mas não deixe para depois.",
     "paceFast_one": "A {{company}} retira cerca de 1 em cada {{n}} vagas em 14 dias; esta tem {{count}} dia.",
     "paceFast_many": "A {{company}} retira cerca de 1 em cada {{n}} vagas em 14 dias; esta tem {{count}} dias.",
-    "paceFast_other": "A {{company}} retira cerca de 1 em cada {{n}} vagas em 14 dias; esta tem {{count}} dias."
+    "paceFast_other": "A {{company}} retira cerca de 1 em cada {{n}} vagas em 14 dias; esta tem {{count}} dias.",
+    "matchingNone": "Nenhum ainda: cole seu currículo ou envie um arquivo",
+    "matchingNoteNoScan": "Vagas para você, a ordem por compatibilidade do quadro de vagas e seus e-mails de vagas compatíveis leem este currículo. Use o que você está enviando."
   }
 }

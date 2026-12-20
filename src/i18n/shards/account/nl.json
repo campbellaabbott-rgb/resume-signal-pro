@@ -229,6 +229,8 @@
     "paceFastToday": "{{company}} haalt ongeveer 1 op de {{n}} vacatures binnen 14 dagen offline — deze is vandaag geplaatst.",
     "paceSlow": "De meeste vacatures van {{company}} blijven langer dan een maand staan — geen haast, maar wacht er niet op.",
     "paceFast_one": "{{company}} haalt ongeveer 1 op de {{n}} vacatures binnen 14 dagen offline — deze is {{count}} dag oud.",
-    "paceFast_other": "{{company}} haalt ongeveer 1 op de {{n}} vacatures binnen 14 dagen offline — deze is {{count}} dagen oud."
+    "paceFast_other": "{{company}} haalt ongeveer 1 op de {{n}} vacatures binnen 14 dagen offline — deze is {{count}} dagen oud.",
+    "matchingNone": "Nog geen: plak je cv of upload een bestand",
+    "matchingNoteNoScan": "Vacatures voor jou, de passingsvolgorde van de vacaturebank en je match-e-mails lezen allemaal dit cv. Gebruik het cv dat je verstuurt."
   }
 }

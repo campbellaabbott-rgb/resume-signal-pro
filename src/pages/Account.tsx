@@ -483,19 +483,14 @@ export default function Account() {
   }, [goalRows, applications]);
   const weekRowsCapped = goalRows === null && appsMore;
   const hqStats = useMemo(() => {
-    const nonSaved = applications.filter((a) => a.status !== "saved");
     // The same Monday week, in the reader's calendar, that the weekly goal
     // counts (debug C): the tile used to count the last 7 days in UTC.
     const appliedThisWeek = weeklyProgress(weekRows, 1).applied;
     const interviews = applications.filter((a) => a.status === "interviewing").length;
     const offers = applications.filter((a) => a.status === "offer").length;
-    // A recorded rejection IS a response — excluding it punished honest
-    // logging (audit 2026-07-25).
-    const responded = applications.filter((a) => a.status === "interviewing" || a.status === "offer" || a.status === "rejected").length;
     return {
       active: applications.filter((a) => a.status === "applied" || a.status === "interviewing").length,
       appliedThisWeek, interviews, offers,
-      responseRate: nonSaved.length >= 5 ? Math.round((responded / nonSaved.length) * 100) : null,
     };
   }, [applications, weekRows]);
   // ACC3 "Do next": ONE synthesized answer to "what should I do right now",
@@ -885,7 +880,11 @@ export default function Account() {
     }
   };
 
-  const showWelcome = scans.length === 0 && !fetching && !trackerFailed;
+  // WALK 2026-12-19 (round 4): an account with a résumé AND a tracker row has
+  // started the job loop; the welcome card stayed for every account with no
+  // scan, two steps ticked, over Jobs for you, with three more links to the
+  // board. It stops once there is a résumé and a tracked job.
+  const showWelcome = scans.length === 0 && !fetching && !trackerFailed && !(matchingResume && applications.length > 0);
   // A NEW ACCOUNT SEES ONE THING TO DO (ease audit 2026-12-19): with no résumé
   // text anywhere and no tracker row, the page is the welcome card, the
   // matching résumé and the account's own settings; every tool that would
@@ -1072,7 +1071,8 @@ export default function Account() {
           </SignOutChoice>
         </div>
 
-        <AccountNav />
+        {/* Jobs for you renders with a résumé, or once the welcome card is gone (the condition below). */}
+        <AccountNav hide={user && !fetching && (gapResume || (!showWelcome && !trackerFailed)) ? [] : ["#jobs-for-you"]} />
         {trackerFailed && (
           <div className="rounded-2xl border border-destructive/30 bg-destructive/[0.03] p-4 mb-6 flex flex-wrap items-center gap-3" role="alert" data-tracker-load-failed>
             <p className="text-sm text-foreground flex-1 min-w-0">{t("accountView.trackerLoadFailed", "We couldn't load your scans and applications. Nothing is lost.")}</p>
@@ -1097,7 +1097,9 @@ export default function Account() {
                 is finding a job, so the steps are the job loop, each with its
                 live state, and the scan is the second way in. */}
             <h2 className="text-lg font-bold text-foreground mb-1">{t("accountView.welcomeJobs", "Welcome! Let's find jobs you can get")}</h2>
-            <p className="text-xs text-muted-foreground mb-4">{t("accountView.welcomeJobsSub", "Three steps, all free:")}</p>
+            {/* The box IS step one: the step list said "paste it under Matching
+                résumé below" beside a box to paste it in, so it waits for a résumé. */}
+            {matchingResume && <p className="text-xs text-muted-foreground mb-4">{t("accountView.welcomeJobsSub", "Three steps, all free:")}</p>}
             {!matchingResume && (
               <div className="mb-4" data-testid="welcome-resume">
                 <label htmlFor="welcome-resume-text" className="block text-sm font-semibold text-foreground mb-1.5">
@@ -1128,7 +1130,7 @@ export default function Account() {
                 </div>
               </div>
             )}
-            <div className="space-y-2 mb-4" data-testid="welcome-job-steps">
+            {matchingResume && <div className="space-y-2 mb-4" data-testid="welcome-job-steps">
               {[
                 { n: 1, text: t("accountView.welcomeJobsStep1", "Add your résumé: paste it under Matching résumé below, or run a free scan"), done: !!matchingResume, href: "#matching-resume" },
                 { n: 2, text: t("accountView.welcomeJobsStep2", "Search the board, where jobs are ranked by how well your résumé fits, and save a search to get new matches by email"), done: false, href: null },
@@ -1147,7 +1149,7 @@ export default function Account() {
                   )}
                 </div>
               ))}
-            </div>
+            </div>}
             <div className="flex flex-wrap items-center gap-3">
               <Link to="/jobs" className="inline-block px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
                 {matchingResume
@@ -1165,19 +1167,11 @@ export default function Account() {
         {/* Job Search HQ: the pipeline at a glance — the account is mission
             control for a daily ritual, not a list of features. Tiles read
             straight from the tracker; the board CTA lands in For-you mode. */}
-        {applications.length > 0 && (
-          <div className="mb-6">
-            {/* One stat-tile set: the counts sit in the tiles above Application insights (ease audit 2026-12-19). */}
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                to="/jobs"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-              >
-                {t("accountPage.rankedBoardCta", "Open your ranked board — new postings score themselves against your resume →")}
-              </Link>
-            </div>
-          </div>
-        )}
+        {/* "Open your ranked board — new postings score themselves against your
+            resume" stood here under every account with a tracker row (walk
+            2026-12-19, round 4): a third link to the board beside Jobs for
+            you's "See all on the board", and with no résumé there is nothing
+            to rank against. Cut. */}
 
         {/* JOBS FOR YOU: live postings for the matching résumé, in its place,
             fit-ranked, each one click from the tracker. Waits for the first
@@ -1927,9 +1921,12 @@ export default function Account() {
               // per ISO week from the tracker's own rows, no estimates.
               { label: t("accountPage.statWeek", "Applied this week"), value: hqStats.appliedThisWeek, spark: momentum.total > 0 ? momentum.weeks : undefined },
               { label: t("accountPage.statInterviews", "Interviewing"), value: hqStats.interviews },
-              hqStats.responseRate !== null
-                ? { label: t("accountPage.statResponse", "Response rate"), value: `${hqStats.responseRate}%` }
-                : { label: t("accountPage.statOffers", "Offers"), value: hqStats.offers },
+              // ONE RATE ON THE PAGE (walk 2026-12-19): from five applications this
+              // tile became a "Response rate" counted over every non-saved row while
+              // Application insights, right below, prints the "Reply rate" over
+              // dated replies; two percentages for one question. The insights
+              // card keeps the rate; this tile stays Offers.
+              { label: t("accountPage.statOffers", "Offers"), value: hqStats.offers },
             ].map((st: { label: string; value: number | string; spark?: number[] }) => (
               <div key={st.label} className="rounded-2xl border border-border bg-card px-4 py-3">
                 <p className="text-2xl font-bold text-foreground">{st.value}</p>
@@ -1975,7 +1972,10 @@ export default function Account() {
                 ? t("accountPage.matchingPasted", "Pasted résumé ({{n}} characters)", { n: fmtCount(matching.text.length, { lng }) })
                 : matching.scanId
                 ? (() => { const s = scans.find((x) => x.id === matching.scanId); return s ? t("accountPage.matchingPinnedScan", "Pinned: {{name}} · {{date}}", { name: s.label ?? industryName(s.industry, t) ?? t("accountPage.matchingScan", "scan"), date: fmtDate(s.created_at, { lng }) }) : t("accountPage.matchingPinnedGone", "Pinned scan (no longer in your history)"); })()
-                : t("accountPage.matchingLatest", "Latest scan (default)")}
+                : latestResume
+                ? t("accountPage.matchingLatest", "Latest scan (default)")
+                // No scan holds any text: "Latest scan" named a document that does not exist.
+                : t("accountView.matchingNone", "None yet: paste your résumé or upload a file")}
             </span>
             <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
               {(matching.scanId || matching.text) && (
@@ -1991,7 +1991,10 @@ export default function Account() {
           </div>
           {fileImport.panel}
           <p className="text-[11px] text-muted-foreground mt-1">
-            {t("accountPage.matchingNote", "The job board's fit ranking and your email match alerts are both grounded in this document. Pin a scan below, or paste the exact résumé you're sending out.")}
+            {scansWithText.length > 0
+              ? t("accountPage.matchingNote", "The job board's fit ranking and your email match alerts are both grounded in this document. Pin a scan below, or paste the exact résumé you're sending out.")
+              // No scan to pin: the note pointed at a list that is not there.
+              : t("accountView.matchingNoteNoScan", "Jobs for you, the job board's fit ranking and your match emails all read this résumé. Use the one you're sending out.")}
           </p>
           {pasteOpen && (
             <div className="mt-3">

@@ -229,6 +229,8 @@
     "paceFastToday": "Tinatanggal ng {{company}} ang mga 1 sa bawat {{n}} posting nito sa loob ng 14 na araw — ngayong araw lang ito nai-post.",
     "paceSlow": "Karamihan sa mga posting ng {{company}} ay nananatili nang lampas isang buwan — walang pagmamadali, pero huwag itong hintayin.",
     "paceFast_one": "Tinatanggal ng {{company}} ang mga 1 sa bawat {{n}} posting nito sa loob ng 14 na araw — {{count}} araw na ito.",
-    "paceFast_other": "Tinatanggal ng {{company}} ang mga 1 sa bawat {{n}} posting nito sa loob ng 14 na araw — {{count}} araw na ito."
+    "paceFast_other": "Tinatanggal ng {{company}} ang mga 1 sa bawat {{n}} posting nito sa loob ng 14 na araw — {{count}} araw na ito.",
+    "matchingNone": "Wala pa: i-paste ang iyong résumé o mag-upload ng file",
+    "matchingNoteNoScan": "Ang Mga trabaho para sa iyo, ang fit ranking ng job board at ang iyong mga match email ay bumabasa lahat sa résumé na ito. Gamitin ang ipinapadala mo."
   }
 }
