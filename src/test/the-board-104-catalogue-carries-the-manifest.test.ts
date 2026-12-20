@@ -24,7 +24,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { JOB_SOURCES, type JobSource } from "../../supabase/functions/job-board/sources";
+import { JOB_SOURCES as LIVE_SOURCES, type JobSource } from "../../supabase/functions/job-board/sources";
+import { as110, twins110 } from "./helpers/board-111-demand";
 import { EMPLOYER_ALIASES } from "../../supabase/functions/job-board/employer-aliases";
 import { codeOf } from "./helpers/strip-comments";
 import { ashbyGate, newAshbyBoards } from "./helpers/ashby-gate";
@@ -34,11 +35,13 @@ const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 const tokenOf = (k: string) => k.slice(k.indexOf(":") + 1);
+/** The catalogue as .104-.110 left it: .111's demand adds undone (helpers/board-111-demand.ts). */
+const JOB_SOURCES = as110(LIVE_SOURCES);
 const KEYS = JOB_SOURCES.map(key);
 const HAS = new Set(KEYS);
 const BY_KEY = new Map(JOB_SOURCES.map((s) => [key(s), s] as [string, JobSource]));
 const INDEX = codeOf(read("supabase/functions/job-board/index.ts"));
-const TWINS = JSON.parse(`[${/const RETIRED_TWIN_KEYS: readonly string\[\] = \[([^\]]*)\];/.exec(INDEX)?.[1] ?? ""}]`) as string[];
+const TWINS = twins110(JSON.parse(`[${/const RETIRED_TWIN_KEYS: readonly string\[\] = \[([^\]]*)\];/.exec(INDEX)?.[1] ?? ""}]`) as string[]);
 const BOARDS_103 = as103(JOB_SOURCES.map((s) => ({ key: key(s), name: s.name })));
 
 describe("the catalogue is .103's plus the manifest", () => {

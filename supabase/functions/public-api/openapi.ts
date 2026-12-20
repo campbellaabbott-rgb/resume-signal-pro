@@ -247,6 +247,10 @@ const JOBS_PARAM_DOCS: Readonly<Record<string, ParamDoc>> = {
     description: "true leaves out postings from boards tagged as staffing agencies (each row's agency field). Agencies are served by default.",
     schema: TRUE_FALSE,
   },
+  include_long_open: {
+    description: "true adds a separate longOpen block: the named employers' (company_token, 1 to 5) roles dated 31 to 90 days ago by the employer that its own Greenhouse, Workable, Ashby, Teamtailor or Personio board still listed when last read in the last 3 days, each with age_days. Never mixed into data, which keeps the 30-day window.",
+    schema: TRUE_FALSE,
+  },
   explain: {
     description: "1 or true adds a diagnostics block on the default engine: which filters bound, the two fences, the order, the paging mode and the count basis.",
     schema: { type: "string", enum: ["1", "true"] },

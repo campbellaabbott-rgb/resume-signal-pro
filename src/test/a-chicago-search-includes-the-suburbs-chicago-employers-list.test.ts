@@ -7,8 +7,10 @@
 // elsewhere; the ones with one stay out, and this test keeps them out.
 import { describe, expect, it } from "vitest";
 import {
-  AUSTIN_METRO, CHICAGO_METRO, DENVER_METRO, METRO_ALIASES, METRO_STATE, locationTerms, rankedLocationParam,
+  AUSTIN_METRO, BASTROP_TX, CHICAGO_METRO, DENVER_METRO, METRO_ALIASES, METRO_STATE, locationTerms, rankedLocationParam,
 } from "../../supabase/functions/_shared/location-terms";
+import { partMatchesTerm } from "../../supabase/functions/job-board/location-match";
+import { readQuery } from "../../supabase/functions/agent-mcp/query-place";
 
 describe("a metro is its city and its suburbs", () => {
   it.each([
@@ -59,7 +61,7 @@ describe("a metro is its city and its suburbs", () => {
   });
 
   it("names each metro's state for the City, ST reader", () => {
-    expect(METRO_STATE).toEqual({ chicago: "IL", chicagoland: "IL", austin: "TX", denver: "CO" });
+    expect(METRO_STATE).toEqual({ chicago: "IL", chicagoland: "IL", austin: "TX", denver: "CO", bastrop: "TX" });
     for (const k of Object.keys(METRO_STATE)) expect(METRO_ALIASES[k], k).toBeDefined();
   });
 
@@ -94,5 +96,49 @@ describe("a city typed with its state reads the metro only in that state (job-bo
   it("other City, ST places keep their three spellings", async () => {
     const { placeTerms } = await import("../../supabase/functions/job-board/query-place");
     expect(placeTerms("Columbus, OH").terms).toEqual(["Columbus, OH", "Columbus, Ohio", "Columbus,OH"]);
+  });
+});
+
+// BASTROP, TX IS IN THE AUSTIN METRO, AND BASTROP, LA IS NOT (2026-12-19). The board's 271 Bastrop postings read
+// "Bastrop, TX" (49 of the first 100), "Bastrop, Texas", "TX - Bastrop" and "USA - TX - Bastrop - ..."; one reads
+// "Bastrop, LA". The name never goes alone: each term carries its state, so a Louisiana row cannot match.
+describe("Bastrop joins the Austin metro only with its state", () => {
+  const matches = (place: string, terms: string[]) => terms.some((t) => partMatchesTerm(place, t));
+
+  it("the Austin metro holds Bastrop's three Texas spellings and never the bare name", () => {
+    for (const t of BASTROP_TX) expect(AUSTIN_METRO).toContain(t);
+    expect(AUSTIN_METRO).not.toContain("Bastrop");
+    expect(AUSTIN_METRO.length).toBeLessThanOrEqual(17);
+  });
+
+  it.each([
+    "Bastrop, TX", "Bastrop, TX 78602", "Bastrop, Texas", "Bastrop, Texas, United States", "TX - Bastrop",
+    "USA - TX - Bastrop - 630 West State Highway 71", "Texas - Willow, Bastrop, TX, US",
+  ])("an Austin search finds a posting in %s", (place) => {
+    expect(matches(place, locationTerms("Austin").terms)).toBe(true);
+  });
+
+  it.each(["Bastrop, LA", "Bastrop, Louisiana", "LA - Bastrop", "Bastrop"])("an Austin search does not find %s", (place) => {
+    expect(matches(place, locationTerms("Austin").terms)).toBe(false);
+  });
+
+  it("Bastrop typed alone, or with TX, is Bastrop, TX; with LA it stays Louisiana (job-board query-place.ts)", async () => {
+    const { placeTerms } = await import("../../supabase/functions/job-board/query-place");
+    expect(locationTerms("Bastrop").terms).toEqual(BASTROP_TX);
+    expect(placeTerms("Bastrop, TX").terms).toEqual(BASTROP_TX);
+    expect(placeTerms("Bastrop, Texas").terms).toEqual(BASTROP_TX);
+    const la = placeTerms("Bastrop, LA").terms;
+    expect(la).toEqual(["Bastrop, LA", "Bastrop, Louisiana", "Bastrop,LA"]);
+    expect(matches("Bastrop, TX", la)).toBe(false);
+    expect(matches("Bastrop, LA", la)).toBe(true);
+  });
+
+  it("the connector lifts 'Bastrop TX' off a query and leaves 'Bastrop LA' to the words (agent-mcp query-place.ts)", () => {
+    expect(readQuery("nurse Bastrop TX")).toMatchObject({ query: "nurse", location: "Bastrop" });
+    expect(readQuery("nurse Bastrop LA").location).toBeUndefined();
+  });
+
+  it("the ranked search gets Bastrop's spellings with the rest of the metro", () => {
+    expect(rankedLocationParam("Austin")?.split("|")).toEqual(AUSTIN_METRO);
   });
 });

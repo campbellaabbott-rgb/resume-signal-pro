@@ -190,6 +190,15 @@
     "boardTotal_one": "Hun vacaturebord toonde in totaal {{total}} vacature toen we het {{ago}} lazen.",
     "boardTotal_other": "Hun vacaturebord toonde in totaal {{total}} vacatures toen we het {{ago}} lazen.",
     "pooledBoards": "Geteld over {{n}} vacatureborden in het wervingssysteem van deze werkgever",
-    "employerChipOneBoard": "Wervingsoverzicht voor een van de {{n}} vacatureborden van deze werkgever: {{board}}"
+    "employerChipOneBoard": "Wervingsoverzicht voor een van de {{n}} vacatureborden van deze werkgever: {{board}}",
+    "olderRoles": {
+      "heading": "Oudere vacatures die nog openstaan ({{from}}-{{to}} dagen geleden geplaatst)",
+      "lead": "Door de werkgever {{from}} tot {{to}} dagen geleden geplaatst en nog vermeld in zijn eigen wervingssysteem toen we het voor het laatst lazen, {{ago}}. Ze staan niet in de vacaturezoeker, die alleen vacatures met een datum uit de afgelopen {{window}} dagen toont.",
+      "age_one": "{{n}} dag geleden geplaatst",
+      "age_other": "{{n}} dagen geleden geplaatst",
+      "showAll_one": "De {{n}} oudere vacature tonen",
+      "showAll_other": "Alle {{n}} oudere vacatures tonen",
+      "linkTitle": "Opent de vacature op de site van de werkgever"
+    }
   }
 }

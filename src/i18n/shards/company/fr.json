@@ -207,6 +207,17 @@
     "boardTotal_other": "Son site affichait {{total}} postes en tout quand nous l'avons lu {{ago}}.",
     "boardTotal_many": "Son site affichait {{total}} postes en tout quand nous l'avons lu {{ago}}.",
     "pooledBoards": "Comptés sur {{n}} sites carrières du système de recrutement de cet employeur",
-    "employerChipOneBoard": "Historique d'embauche pour l'un des {{n}} tableaux d'offres de cet employeur : {{board}}"
+    "employerChipOneBoard": "Historique d'embauche pour l'un des {{n}} tableaux d'offres de cet employeur : {{board}}",
+    "olderRoles": {
+      "heading": "Postes plus anciens encore ouverts (publiés il y a {{from}} à {{to}} jours)",
+      "lead": "Publiés par l'employeur il y a {{from}} à {{to}} jours et encore affichés sur son propre système de recrutement lors de notre dernière lecture, {{ago}}. Ils ne font pas partie de la recherche d'emploi, qui ne montre que les postes datés des {{window}} derniers jours.",
+      "age_one": "publié il y a {{n}} jour",
+      "age_many": "publié il y a {{n}} jours",
+      "age_other": "publié il y a {{n}} jours",
+      "showAll_one": "Voir le {{n}} poste plus ancien",
+      "showAll_many": "Voir les {{n}} postes plus anciens",
+      "showAll_other": "Voir les {{n}} postes plus anciens",
+      "linkTitle": "Ouvre l'offre sur le site de l'employeur"
+    }
   }
 }

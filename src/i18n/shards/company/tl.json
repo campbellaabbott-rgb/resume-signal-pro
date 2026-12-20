@@ -190,6 +190,15 @@
     "boardTotal_one": "{{total}} role ang nakalista sa kabuuan sa board nila nang basahin namin ito {{ago}}.",
     "boardTotal_other": "{{total}} role ang nakalista sa kabuuan sa board nila nang basahin namin ito {{ago}}.",
     "pooledBoards": "Binilang sa {{n}} board sa hiring system ng employer na ito",
-    "employerChipOneBoard": "Rekord ng pag-hire para sa isa sa {{n}} board ng employer na ito: {{board}}"
+    "employerChipOneBoard": "Rekord ng pag-hire para sa isa sa {{n}} board ng employer na ito: {{board}}",
+    "olderRoles": {
+      "heading": "Mas lumang mga trabahong bukas pa (nai-post {{from}}-{{to}} araw na ang nakalipas)",
+      "lead": "Nai-post ng employer {{from}} hanggang {{to}} araw na ang nakalipas at nakalista pa rin sa sarili nitong hiring system nang huli namin itong basahin, {{ago}}. Hindi sila kasama sa paghahanap ng trabaho, na nagpapakita lamang ng mga trabahong may petsa sa nakaraang {{window}} araw.",
+      "age_one": "nai-post {{n}} araw na ang nakalipas",
+      "age_other": "nai-post {{n}} araw na ang nakalipas",
+      "showAll_one": "Ipakita ang {{n}} mas lumang trabaho",
+      "showAll_other": "Ipakita ang lahat ng {{n}} mas lumang trabaho",
+      "linkTitle": "Binubuksan ang sariling posting ng employer"
+    }
   }
 }

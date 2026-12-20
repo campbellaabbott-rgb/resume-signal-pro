@@ -339,7 +339,7 @@ const PINNED = {
   // employers' names, and 29 boards are appended after row A (the five
   // Workable recruitment firms back as agencies, Lyzr, Opplane and Sharegain
   // with a Teamtailor host). layoff-filings carries the copy as 2026-11-19.1.
-  sourcesHash: "32e7cbbb95c3758a",
+  sourcesHash: "fe7580d336426870",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -392,8 +392,16 @@ const PINNED = {
   // 44,190 still at 2026-09-09.106: 42 boards renamed in place from their own
   // postings (logo captions, file names, slugs; n1840), nothing added, removed
   // or moved, so only the content hash moves.
-  catalogSize: 44_190,
-  catalogHash: "604be1da805fa7d4",
+  // 44,191 since 2026-09-09.111, UP 1: demand adds where seekers search
+  // (src/test/fixtures/board-1219-demand-adds.json). SpotHero appended last,
+  // so no board's place moves; Arrive Logistics (Lever to Greenhouse) and
+  // Ibotta (Workday to Ashby) follow their employer in place.
+  // 44,328 since 2026-09-09.113, UP 137: more employers on CLEAR vendors
+  // (src/test/fixtures/board-1219-more-employers.json). 137 appended after
+  // SpotHero, so no board's place moves; seven boards follow their employer
+  // in place. sources.ts also lost 30 comment runs to the notes doc (trim).
+  catalogSize: 44_328,
+  catalogHash: "f31632a2f3226674",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
@@ -1631,7 +1639,24 @@ const PINNED = {
   // challenge) is OUT: one sample board a slice, no failure of its boards
   // counted, no dormancy, no prune; back on the first sample that reads
   // (vendor-outage.ts). sources.ts unchanged.
-  buildVersion: "2026-09-09.110",
+  // 2026-09-09.111 (demand-1219, board/1219-demand-adds on land/1219-all):
+  // the owner's 30-day search record (Chicago IL, Colorado, Austin TX; nurse,
+  // warehouse, customer service) names where the board is thin; two dead
+  // boards follow their employer in place and SpotHero joins. sources.ts
+  // CHANGED (catalogSize 44,191, above).
+  // 2026-09-09.112 (longopen-1219, board/1219-long-open on board/1219-demand-adds):
+  // older roles still open -- a CLEAR-vendor role the employer dated 31-90
+  // days ago that its board still lists goes to its own table
+  // (job_board_long_open, long-open.ts), never job_board_postings, and the
+  // long-open action reads it for the employer page, /v1's include_long_open
+  // and the MCP's includeLongOpen. sources.ts unchanged.
+  // 2026-09-09.113 (more-employers-1219, board/1219-more-employers on board/1219-long-open):
+  // every lawful source but Workday, Oracle, BambooHR, SmartRecruiters, UKG,
+  // Breezy and ADP (owner, 2026-12-19); 137 JazzHR and Greenhouse boards
+  // appended, seven silently moved boards repointed in place, Bastrop, TX in
+  // the Austin metro (_shared/location-terms.ts). sources.ts CHANGED
+  // (catalogSize 44,328, above).
+  buildVersion: "2026-09-09.113",
 };
 
 /**

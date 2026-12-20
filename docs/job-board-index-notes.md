@@ -27412,3 +27412,427 @@ labelled résumés it produced a byte-identical term list for every one of
 them, because the grade strip above already rescues the case it was written
 for. Deleting a rule that survives its own mutation test is cheaper than
 carrying one whose only argument is that it sounds right.
+
+## n1923-if-a-hasstatedpay-typeof-r-salary
+
+In `supabase/functions/job-board/filters.ts`, above: `if (a.hasStatedPay && (typeof r.salary !== "string" || r.salary.trim() === "")) {`
+
+THE SENSOR READS THE COLUMN THE PREDICATE READS, or it reports every row
+the filter correctly admitted as a violation. This checked the annualised
+figure while the query bound it too; on 2026-09-27 the query moved to the
+employer's verbatim pay field, and a sensor left behind would have flagged
+roughly 33,000 legitimately-admitted postings board-wide — an integrity
+channel that floods is an integrity channel somebody switches off.
+rowToJob maps the column straight through, so a served row that carries no
+pay text under this filter is the defect, exactly as an undated row under
+maxAgeDays is.
+
+DELIBERATELY STRICTER THAN THE QUERY ON ONE CASE, AND THAT ASYMMETRY IS
+NAMED RATHER THAN GLOSSED. Every query arm is a bare NOT-NULL test — the
+edge builder's and all three SQL bodies' — so a pay field holding only
+whitespace is ADMITTED by all four, while this test also rejects a blank.
+The asymmetry cannot stop such a row being served, and claiming the two
+tests are the same one would be exactly the kind of comment this change
+exists to retire. What it can do, and all it does, is turn one bad row into
+a reported incident on every page that serves it — a FALSE incident by the
+predicate's own definition, since the query admitted the row on purpose.
+The cost is bounded and the population is unobserved: 0 blank or
+whitespace-only pay strings in 12,000 rows walked live 2026-09-27T03:30Z
+and 0 in the earlier 18,000-row walk. It is kept strict because a vendor
+sending whitespace is a real ingest defect worth one console line — clean()
+strips NUL bytes and the writers' `|| null` turns "" into null, but neither
+trims, so "   " can reach the column. Closing it properly means trimming at
+the writers (an ingest change) or a btrim arm in four runtimes, one of
+which — PostgREST — cannot express btrim; not a comment's decision to make.
+
+## n1925-older-roles-still-open
+
+OLDER ROLES STILL OPEN (job-board 2026-09-09.112, lane longopen-1219; owner 2026-12-19: "Ok add everything else except those [Workday/Oracle]", the older-roles lever of OD-LONG-OPEN, approved 2026-11-18, widened 2026-11-19).
+
+A role the employer dated 31 to 90 days ago that its own board still lists is written to `job_board_long_open`, its own table, by the board read that saw it, and never to `job_board_postings`. So no count, lifecycle, closure-log, fill-curve, S(30), ghost-index, sitemap or default-search reader can see it: each reads `job_board_postings` or a ledger written from it, and a guard (src/test/older-roles-still-open-live-in-their-own-table.test.ts) fails if any migration other than the table's own, or any function file but the readers named there, names the table.
+
+* Writers: the board read of Greenhouse, Workable, Ashby, Teamtailor and Personio boards only (LONG_OPEN_VENDORS; the table's CHECK holds the same five). Workday, Oracle, BambooHR, SmartRecruiters, UKG, Breezy, ADP and every other vendor write nothing.
+* posting_kind gate: a talent pool, talent network, pipeline requisition, evergreen ad, general or open application or "don't see your role" listing is not a role (isPoolPosting; src/test/fixtures/long-open-kind.json is its corpus).
+* Dated by the employer: a row with no employer date never enters; one past 90 days is deleted at the board's next read and never served.
+* Still listed: a whole read (not windowed, not empty) deletes every row of the board it did not list; a windowed read only adds. The reader serves a board's rows only when the board was read in the last 3 days (job_board_verifications.verified_at), and says when (checkedAt). An oversize board read by the stream adds none.
+* Readers: the `long-open` action (budgeted like `list`), for one to five employers. The employer page shows them as a separate list, "Older roles still open (posted 31-90 days ago)", each with its age; /v1/jobs answers them in `longOpen` only with include_long_open=true and a company_token; the MCP's search_jobs answers them in `longOpen` only with includeLongOpen true and companies. The action reads `tokens` (not `companies`, which is the list filter's name). get_job and the site's posting page do not read these rows: each links to the employer's own page (apply_url). Never in default search, Jobs for you, alerts, digests or the sitemap.
+* Off switch: LONG_OPEN_SWITCH = false in long-open.ts, or the function env LONG_OPEN=off (writers stop, the action answers no rows with off: true); then `TRUNCATE public.job_board_long_open;` frees the space. Nothing else holds the rows, so both steps are reversible by turning the switch back on (the next lap refills).
+
+## n1926-export-type-jobsourcekind
+
+In `supabase/functions/job-board/sources.ts`, above: `export type JobSourceKind =`
+
+The job board's company allowlist. Every entry was LIVE-VERIFIED against
+the ATS's official public job-board API before shipping (200 + >0 postings,
+last sweep 2026-07-11, 870 companies). These endpoints are published by the vendors for exactly
+this consumption — no scraping, no auth, no ToS gray zone:
+  Greenhouse: https://boards-api.greenhouse.io/v1/boards/{token}/jobs
+  Lever:      https://api.lever.co/v0/postings/{token}?mode=json
+  Ashby:      https://api.ashbyhq.com/posting-api/job-board/{token}
+  Recruitee:  https://{token}.recruitee.com/api/offers/
+  Personio:   https://{token}.jobs.personio.de/xml (.com fallback)
+  Breezy:     https://{token}.breezy.hr/json
+  Teamtailor: https://{token}.teamtailor.com/jobs.rss
+  JazzHR:     https://{token}.applytojob.com/apply/ — the employer's own
+              career page (HTML; no keyless feed exists, measured 2026-09-04)
+Tokens rot when companies migrate ATSs; the fetcher tolerates failures and
+reports failedSources so a dead token degrades, never breaks, the board.
+
+## n1927-export-const-hot_tokens-set-string-new
+
+In `supabase/functions/job-board/sources.ts`, above: `export const HOT_TOKENS: Set<string> = new Set([`
+
+Boards with heavy inventory get re-checked every cycle (~10 min); the
+long tail rotates through cold slices (full rotation ≤ ~1 hour). The set
+is recomputed at each discovery sweep from verified posting counts.
+
+## n1928-export-const-light_desc_tokens-set-strin
+
+In `supabase/functions/job-board/sources.ts`, above: `export const LIGHT_DESC_TOKENS: Set<string> = new Set(["stripe", "zscaler"]);`
+
+Greenhouse giants whose per-posting HTML would blow the per-invocation
+CPU budget (measured 2026-07-12: htmlToText over ~9k descriptions killed
+the slice). Fetched WITHOUT content on the refresh path; the daily
+backfill-desc sweep fills their descriptions via Greenhouse's per-job
+endpoint in its own budgeted invocation, so degradation is temporary.
+stripe/zscaler re-added 2026-07-15: their content=true payloads measure
+3.9 MB / 4.9 MB (521 / 338 feed jobs), and they were the only two hot
+boards never receiving verification stamps — the heavy parse killed the
+isolate before the per-board success site.
+
+## n1929-const-s-name-string-source-jobsourcekind
+
+In `supabase/functions/job-board/sources.ts`, above: `const s = (name: string, source: JobSourceKind, token: string): JobSource => ({ name, source, token });`
+
+Entry constructor: building 11,900+ elements as raw object literals makes
+TypeScript compute a union of thousands of distinct literal types and die
+with TS2590. A constructor types each element as JobSource at the call site
+(vendor typos still fail the build). NOTE for census tooling: entries are
+now s("Name", "vendor", "token") lines, not object literals.
+
+## n1930-const-v-jobsourcekind-oracle-greenhouse
+
+In `supabase/functions/job-board/sources.ts`, above: `const V: JobSourceKind[] = ["oracle", "greenhouse", "lever", "smartrecruiters", "ashby", "workable", "bamboohr", "recruitee", "teamtailor", `
+
+Catalog entries are packed as delimited records and expanded at module load.
+44k `s("Name", "vendor", "token")` call lines cost ~1MB of deploy source in
+punctuation and repeated vendor names alone, and this function sits at the
+4.5MB upload cap. Order is preserved exactly (the refresh cursor is
+positional) and the expanded objects are identical to the s() form.
+The field separator is U+000B written as the two-character escape `\v`,
+not the six-character `\u000b` a JSON emitter produces: 88k separators
+at four bytes each was 352KB of the same cap (2026-09-27, .80). Both spell
+the same string; the test-side readers decode either.
+
+## n1931-u-fortinet-v0-vedel-us2-cx_1
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Fortinet\v0\vedel~us2~CX_1\nDTCC\v0\vebxr~us2~CX_1\nTexas Instruments\v0\vedbz~us2~CX_1"),`
+
+Oracle Recruiting Cloud, first tranche (2026-07-24). Token = tenant~region~site.
+ORC's tenant code is opaque and the feed does NOT name the employer, so every
+entry here was identified by reading that tenant's own postings and its
+CorporateDescriptionStr, then live-verified (feed 200 + >0 postings + the
+apply URL resolving 200). Deliberately limited to professional/office-heavy
+employers — the consumer-chain ORC tenants (Albertsons, Hilton) are ~half
+hourly frontline roles and were left out of this tranche by decision.
+
+## n1932-u-oracle-v0-veeho-us2-cx_1
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Oracle\v0\veeho~us2~CX_1\nWood\v0\vehif~em2~CX_1\nMcDermott\v0\vedsv~us2~CX_1\nFortive\v0\vejta~us6~CX_1\nOceaneering\v0\vebfr~us2~CX_`
+
+Tranche 2 (2026-07-24): the professional-heavy tail. All 90 remaining named
+ORC tenants were classified by sampling 20 live titles each; only 29 came
+back >=60% professional and <=15% frontline, and these are that tier's top
+10 by volume (~5,200 postings — 81% of the tier's value). Deliberately
+skipped: the frontline-heavy tenants (~19,600 postings of hourly retail and
+hospitality) and 14 public-sector/university tenants that fail
+corporate-only. Every name below came from the tenant's OWN careers-page
+title (a first-party source that also independently confirmed "BDO USA"),
+and each was collision-checked against the catalog — "Oracle Law Global"
+and "Woodthilsted" are unrelated companies that merely share a prefix.
+
+## n1933-u-bdo-usa-v0-vebqb-us2
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("BDO USA\v0\vebqb~us2~CX_1"),`
+
+"BDO USA", not "BDO": the board already carries other BDO member firms
+(BDO4 on SmartRecruiters, bdoau, bdozambia). BDO is a network of legally
+separate firms, and a bare "BDO" here would silently merge four of them
+into one company page, count, and Hiring-Health score. This tenant's
+postings are 100% US (sampled 60/60), which grounds the name.
+
+## n1934-u-albertsons-companies-v0-veofd-us6
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Albertsons Companies\v0\veofd~us6~CX_1\nHilton\v0\vefet~us2~CX_1\nSherwin-Williams\v0\vejhp~us6~CX_1\nAdventist Health\v0\vecvz~us2~CX`
+
+ORC census wave 2 (2026-07-25): the previously unnamed tenants, identified
+via each careers page title. Corporate employers only; unidentifiable
+(default-titled) tenants and portal-named sites were left out.
+
+## n1935-u-sgs-v3-vsgs-naecom-v3
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("SGS\v3\vSGS\nAECOM\v3\vAECOM2\nVeolia Environnement SA\v3\vVeoliaEnvironnementSA\nTurner & Townsend\v3\vTurnerTownsend\nEurofins\v3\vE`
+
+CDX census sweep (2026-07-12): Wayback CDX enumeration of vendor domains,
+every board live-verified via the vendor's official public API and named
+from the vendor's own metadata. 14 boards, ~37782 postings at selection time.
+
+## n1936-u-e-s-fitness-v1-veosfitness
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("EōS Fitness\v1\veosfitness\nBAYADA Home Health Care\v1\vbayada\nCarvana\v1\vcarvana\nHRtechX\v1\vhrtechx\nStone - Indeed\v1\vstonepatr`
+
+Capacity scale-up (2026-07-13): the 8GB DB plan removed the old ~97k corpus
+ceiling, so every remaining clean verified board from the census joins — no
+capacity cut. Same provenance as all others: live-verified against the
+vendor's official public API and named from the vendor's own metadata.
+3327 boards, ~100080 postings at selection time. SmartRecruiters excluded
+pending corporate-role classification.
+
+## n1937-u-renuity-v4-vrenuity-nlilt-production
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Renuity\v4\vrenuity\nLILT (Production)\v4\vlilt-production\nEnpal\v4\venpal\nRoadsurfer\v4\vroadsurfer.com\nSaronic Technologies\v4\vs`
+
+Ashby scale-up fix-up (2026-07-13): names resolved from the public board
+page title (the posting API carries no organization name). Same live
+verification as every other entry.
+
+## n1938-u-nagarro-v3-vnagarro1-nkipp-v3
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Nagarro\v3\vNagarro1\nKIPP\v3\vKIPP\nPSG Global Solutions\v3\vPSGGlobalSolutions2\nPA Consulting\v3\vPAConsulting\nKPFF Consulting Eng`
+
+SmartRecruiters corporate round 2 (2026-07-13): the verified boards held
+back at the last census, now classified by role mix with the production
+categorizer (professional >= 50%, retail <= 20% of sampled titles) per the
+corporate-roles-only rule. Names from SmartRecruiters' own records.
+173 boards, ~11040 postings (SR_CAP-adjusted) at selection time.
+
+## n1939-u-checkout-com-v4-vcheckout-com
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Checkout.com\v4\vcheckout.com\nT1 Energy\v4\vt1energy\nThumbtack\v4\vthumbtack\nZURU\v4\vzuru\nGlintt Global\v4\vglinttglobal\nForus\v`
+
+Common Crawl census (2026-07-14): enumeration of the vendors' board URLs
+from the Common Crawl public web index — a far deeper corpus than the
+Wayback CDX used in earlier rounds. Every board live-verified against the
+vendor's official public API and named from vendor-published metadata
+(BambooHR names from the careers page og:site_name). 3049 boards,
+~48826 postings at selection time.
+
+## n1940-u-renesas-electronics-v3-vrenesaselectro
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Renesas Electronics\v3\vRenesasElectronics\nWabtec\v3\vWabtec\nTieto\v3\vTieto2\nMiratech\v3\vMiratech1\nHarvard University\v3\vHarvar`
+
+SmartRecruiters via Common Crawl census (2026-07-14): classified corporate
+by role mix + evidence mill-screen, same protocol as round 2.
+SmartRecruiters corporate round 2 (2026-07-13): the verified boards held
+back at the last census, now classified by role mix with the production
+categorizer (professional >= 50%, retail <= 20% of sampled titles) per the
+corporate-roles-only rule. Names from SmartRecruiters' own records.
+59 boards, ~6060 postings (SR_CAP-adjusted) at selection time.
+
+## n1941-u-shieldai-v2-vshieldai-nbinance-v2
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Shieldai\v2\vshieldai\nBinance\v2\vbinance\nSolidcore\v2\vsolidcore\nSunsrce\v2\vsunsrce\nXsolla\v2\vxsolla\nCoins\v2\vcoins\nFresha\v`
+
+globalelitecareers removed 2026-07-21: "Work From Home - Break Free of the
+9-5" posted hundreds of times — MLM-style recruiting spam, violates the
+Zero Ghost Jobs promise (legitimacy bar).
+
+## n1942-u-acs-auto-club-services-v12
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("ACS Auto Club Services\v12\vacg~wd1~Careers\nAdvance Polybag\v12\vapicorp~wd1~Accredo-External-Careers\nAlta Performance Materials\v12`
+
+Wayback-CDX census 2026-07-26: 13 tenants the Common Crawl sweeps never saw,
+each live-verified against the official CXS API and named from the employer's
+own posting data (996 postings at verification).
+
+## n1943-u-lumber-v14-vcareers-lumber-com
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("84 Lumber\v14\vcareers.84lumber.com\nAARP\v14\vcareers.aarp.org"),`
+
+iCIMS, vendor #15 (census + live verification 2026-07-26). Token is the
+employer's own career-site host — the JSON API lives at {token}/api/jobs.
+Richest feed we ingest: real posted dates, ISO country codes, stated
+salary, and full descriptions in the list payload (2,852 postings at
+verification). AIDT excluded: state workforce agency, corporate-only bar.
+
+ROUND 2, 2026-08-12: +18 employers / 9,282 postings, two-hop discovery.
+Hop 1 is a Wayback CDX pull on icims.com for tenant hosts; hop 2 derives
+{careers,jobs}.{company}.{tld} from each tenant slug and probes /api/jobs.
+The hops are needed because the JSON API lives ONLY on custom career-site
+domains — measured: it returns HTML on every *.icims.com host, including
+the tenant host that named the company — so the CDX corpus finds WHO uses
+iCIMS and the probe finds WHERE their feed is. 1,907 candidates -> 22 live
+feeds; every one verified live before landing here.
+
+Three exclusions, all on the collision rule rather than on feed quality:
+Gallagher (the board already carries Gallagher Europe BV — a different
+legal entity, and this catalog has mapped slugs to the wrong employer
+before), Aptive and Pinion (exact name matches already carried).
+Foot Locker answered on careers. AND jobs.; one host per employer, or the
+same 2,890 postings are ingested twice under two tokens.
+
+Names are `hiring_organization` from the employer's own posting payload,
+never the tenant slug — postholdings.icims.com posts as Michael Foods Inc.
+Casing is theirs: AVI-SPL is not "Avi-spl".
+
+## n1944-u-ajinomoto-foods-north-america-v14
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Ajinomoto Foods North America\v14\vwww.ajinomotocareers.com\nArcus FM\v14\vcareers.arcusfm.com\nAVI-SPL\v14\vcareers.avispl.com\nAXA\v`
+
+iCIMS deep census 2026-07-26 (Wayback alphabetical partitions + Common
+Crawl; 1,744 candidate hosts -> 137 live). Protocol applied: exact-domain
+dedupe, same-INSTANCE dedupe (Reyes Holdings fronts one iCIMS with five
+brand domains; Chick-fil-A supply likewise), names sourced from each
+feed's hiring_organization, mill screen on all 60 boards >=100 postings
+(1 flag, cleared by reading the text), Harrow Council and AIDT dropped
+as public-sector. 105 employers, 36,745 postings at verification.
+
+## n1945-name-uhs-source-icims-token-jobs
+
+In `supabase/functions/job-board/sources.ts`, above: `{ name: "UHS", source: "icims", token: "jobs.uhsinc.com", pages: 64 },`
+
+iCIMS census close-out (2026-07-26): the 1,296 remaining Wayback tokens
+probed live — 1 answered (Xactly, below); the tail is dead tenants. These
+are the census-verified hosts the rung-5 merge missed, after the standard
+screens: same-instance dedupe dropped Reyes×4/Chick-fil-A×2/Exelon×1/
+Busy Bees×1 (already carried under their primary domains), harrow.gov.uk
+and AIDT fell to the corporate-only fence, and careers.reliance.com was
+excluded because neither its feed nor its site names the employer. Names
+below are from each site's own title/og tags.
+
+## n1946-name-kohl-s-source-workday-token
+
+In `supabase/functions/job-board/sources.ts`, above: `{ name: "Kohl's", source: "workday", token: "kohls~wd504~kohlscareers", pages: 105 },`
+
+Found by mining Phenom career sites for the Workday board their apply
+links point at (2026-07-26). Phenom is a career-site LAYER over an ATS,
+so it is a discovery channel, not a vendor to ingest — 9 of 11 Phenom
+sites probed were employers already in this catalog via Workday.
+These two were not: Kohl's (2,000+) and Humana's CenterWell (1,837).
+
+## n1947-u-v8-v500stockholm-naaf-power-industrial
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("500\v8\v500stockholm-1733324549\nAAF - Power & Industrial\v8\vaaf\nAalto EE, F.E.C Programs\v8\vaaltofec\nACTON AB\v8\vactonab\nAdelag`
+
+2026-08-13 sendable-vendor census: Wayback CDX round over the four
+vendors the apply agent can submit to. Every board probed live, every
+name from the employer's own payload (breezy company.name, teamtailor
+RSS channel title) or its own careers page title (pinpoint, personio;
+unparseable titles were SKIPPED, never guessed). Staffing-named boards
+held out, exact-name duplicates of carried employers skipped.
+
+## n1948-u-digital-gmbh-v10-v42digital-n44
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("42DIGITAL GmbH\v10\v42digital\n44.01\v10\v4401\nA EINS Business Intelligence GmbH\v10\va-eins-digital-innovation-gmbh\nA.B.S. Global F`
+
+2026-08-13 sendable-vendor census: Wayback CDX round over the four
+vendors the apply agent can submit to. Every board probed live, every
+name from the employer's own payload (breezy company.name, teamtailor
+RSS channel title) or its own careers page title (pinpoint, personio;
+unparseable titles were SKIPPED, never guessed). Staffing-named boards
+held out, exact-name duplicates of carried employers skipped.
+
+## n1949-u-adentics-die-kieferorthop-den-v10
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("ADENTICS - Die Kieferorthopäden\v10\vadentics\nAgora Transport Transformation gGmbH\v10\vagora-transport-transformation-ggmbh\nAntrimo`
+
+2026-08-13 round 2 (deeper Wayback pagination, 2022-2026). Common Crawl
+was tried first and 504s on wildcard host queries — its index is not a
+usable second corpus today, recorded so the next round does not retry it
+blind. The deeper pull returned mostly apex-path URLs, so breezy and
+teamtailor yielded ZERO net-new tenants: round 1 had already saturated
+those namespaces. Same probe-live, name-from-the-employer discipline.
+
+## n1950-u-s-org-v9-v1234s-n360
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("1234S.org\v9\v1234s\n360 Apartment Renovations\v9\v360-apartment-renovations\n7AM Enfant Inc.\v9\v7am-enfant-inc\nA.M.T.A.E. Solutions`
+
+2026-08-13 sendable-vendor census: Wayback CDX round over the four
+vendors the apply agent can submit to. Every board probed live, every
+name from the employer's own payload (breezy company.name, teamtailor
+RSS channel title) or its own careers page title (pinpoint, personio;
+unparseable titles were SKIPPED, never guessed). Staffing-named boards
+held out, exact-name duplicates of carried employers skipped.
+
+## n1951-u-star-nutrition-star-nutrition-v13
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("5 Star Nutrition | 5 Star Nutrition\v13\v5starnutrition\nAccelerComm Ltd | AccelerComm Ltd\v13\vaccelercomm\nAcrobat Talent | Acrobat `
+
+2026-08-13 sendable-vendor census: Wayback CDX round over the four
+vendors the apply agent can submit to. Every board probed live, every
+name from the employer's own payload (breezy company.name, teamtailor
+RSS channel title) or its own careers page title (pinpoint, personio;
+unparseable titles were SKIPPED, never guessed). Staffing-named boards
+held out, exact-name duplicates of carried employers skipped.
+
+## n1952-u-usajobs-v15-vusajobs
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("USAJOBS\v15\vusajobs"),`
+
+THE ONE SINGLE-SOURCE VENDOR: the U.S. federal government's official API,
+one national feed instead of per-employer tenants. Token is fixed; the
+hiring AGENCY travels in each posting and becomes the displayed employer,
+so the company facet shows "Veterans Affairs", never one giant "USAJOBS"
+blob. Requires USAJOBS_API_KEY + USAJOBS_USER_AGENT secrets; without them
+the fetcher returns empty rather than failing the board.
+
+## n1953-u-pulse-healthcare-v1-vpulse-noos
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Pulse Healthcare\v1\vpulse\nOOS Management Corp.\v1\voosmanagementcorp\nConnections Health Solutions\v1\vconnectionshealthsolutions\nJ`
+
+111 pinpoint tokens removed 2026-08-24: pure demo sandboxes — every posting
+drawn from Pinpoint's 6 canned seed titles, verified as a full subset on
+removal day (469 rows, 0 real titles). The merge protocol now screens for
+the same fingerprint (scripts/merge-all.mjs PINPOINT_DEMO_TITLES).
+77 boards removed 2026-08-24: every one probed against its own
+vendor API and answered 404/410 — the employer closed the ATS account or
+renamed the token. They were failing on every rotation, burning a fetch
+slot and filling failedSources with noise that hid real breakage.
+10 bamboohr boards removed 2026-08-24: each answers 302 -> /login.php,
+meaning the employer turned their public careers list off. We use public
+feeds only and never authenticate, so this is terminal, not transient.
+All held zero postings, so nothing is deleted with them.
+── Census round 3 + Rippling (merged 2026-08-28): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1954-u-a-duda-sons-inc-v19
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("A. Duda & Sons Inc.\v19\vadudasonsinc\nA.S.P. Incorporated\v19\vaspincorporated\nAcademy Of Motion Picture Arts and Sciences\v19\vacad`
+
+── JazzHR, first tranche (2026-09-04): 43 boards. A 71-candidate
+alphabet-spanning sample of the 560 hosts CC-MAIN-2026-34 lists under
+com,applytojob, live-verified by scripts/census-jazzhr.mjs (/apply/ answers
+200 on the board's own host, the page's JSON-LD names the employer, >=3
+postings, junk/public-sector/staffing screens), plus the boards the feed
+research probed by hand the same day. Three verified boards were HELD for
+merge-time decisions (a Town of …, and two placement-shaped consultancies).
+The full ~1k-board merge is a later census run. ──
+
+## n1955-export-const-oracle_canonical_sites-read
+
+In `supabase/functions/job-board/sources.ts`, above: `export const ORACLE_CANONICAL_SITES: Readonly<Record<string, string>> = {`
+
+── Oracle sub-site canonicals (2026-09-09) ────────────────────────────────
+An Oracle tenant lists the same requisition on several career sites, each a
+token above. Ingest stores a requisition ONCE, under the best-ranked site
+that lists it (normalize.ts rankOracleSites / planOracleSubsiteVisit): rank 0
+is the site named here, else the tenant's first-listed site; the rest follow
+in catalog order. Only tenants whose first-listed site is NOT the right
+canonical need an entry. Every entry names a token present above; the
+oracle-subsite-dedupe test refuses one that does not.
+
+Measured live 2026-09-09 (anon list calls, exact totals per token):
+  Cummins  fa-espx-saasfaprod1: CX_3001 "Technicians" is listed first and is
+           the largest (707) by one row, but it is an AUDIENCE view; CX_1006
+           "All Functions" (706) is the tenant-wide site and holds every req
+           the other views hold bar one. Canonical = All Functions.
+  eexs     LCS. Since 2026-10-26 its corporate site CX_1 is canonical and
+           the sites that pool the others ("All", "All Community", the
+           template and training sites) rank last (ORACLE_POOL_SITES), so
+           a community's posting is stored under that community's own site.
+  Clean Harbors epyc, Hearst eevd, Tremco hcwx: the first-listed site is the
+           English/corporate site and already canonical; their measured pure
+           mirrors (FR site, "(inactive)" site, duplicate "Hearst") were
+           REMOVED from the catalog above rather than fetched for nothing.
+  Coherent hcwp, RPM brands hcwx, Chartwell hcrw, Penske fa-euyk, Tenet eodr:
+           sub-sites carry their OWN requisitions (0 overlap measured) — the
+           rank rule stores each once under its own site, nothing to override.

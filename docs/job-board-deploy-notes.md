@@ -8,6 +8,66 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.113
+
+More employers, 2026-12-19 (more-employers-1219), on .112. Owner: "Ok add everything else except
+those then" -- every lawful source but Workday, Oracle, BambooHR (counsel) and SmartRecruiters, UKG,
+Breezy, ADP (AT RISK). Pinpoint's and JazzHR's terms bind only their customers (read 2026-12-19), so
+both are CLEAR; Rippling's terms render only in a browser and stay CONDITIONAL. sources.ts:
+- Seven boards whose employer left without a sound follow the employer's own careers link in place:
+  greenhouse:drivewealth -> ashby:drivewealth, greenhouse:upgrade -> ashby:upgrade,
+  lever:daniels-sharpsmart -> greenhouse:danielshealth, lever:patsnap -> recruitee:patsnap,
+  lever:remofirst -> workable:remofirst, lever:frontify -> ashby:frontify,
+  lever:padsplit -> greenhouse:padsplitinc. The five whose token the new vendor keeps join
+  RETIRED_TWIN_KEYS. Found by scripts/discovery/ats-move-detector.mjs (read-only, robots first).
+- 137 boards appended after SpotHero, so no board's place moves: 135 JazzHR tenants from JazzHR's own
+  job sitemap (app.jazz.co/feeds/google/xml/0-4), each read once on its list page for its printed
+  name and places, eleven staffing firms labelled agency; Brilliant Earth and Faherty Brand
+  (Greenhouse). 44,191 -> 44,328 boards (src/test/fixtures/board-1219-more-employers.json).
+- 30 comment runs of sources.ts moved to docs/job-board-index-notes.md (scripts/trim-job-board-comments.mjs)
+  to keep the upload under the trigger: 4,431,272 bytes.
+_shared/location-terms.ts: Bastrop, TX joins the Austin metro as "Bastrop, TX", "Bastrop, Texas" and
+"TX - Bastrop" (never the bare name, so Bastrop, LA is not matched); "Bastrop" alone or with TX is
+Bastrop, TX; with LA it stays Louisiana. index.ts changes only the twin keys and BUILD_VERSION;
+layoff-filings ships the copy as 2026-12-19.2.
+
+## 2026-09-09.112
+
+Older roles still open, 2026-12-19 (longopen-1219; owner 2026-12-19: "Ok add everything
+else except those [Workday/Oracle]", the older-roles lever of OD-LONG-OPEN). A role the
+employer dated 31-90 days ago that its own Greenhouse, Workable, Ashby, Teamtailor or
+Personio board still lists is written to its own table, job_board_long_open
+(migration 20261219210000, APPLY BEFORE this build: until it is, every sync logs "older
+roles not synced" and the long-open action answers 500, which the employer page, /v1 and
+the MCP read as no older roles). Never job_board_postings, so no count, closure, fill
+curve, S(30), ghost index, sitemap or search sees them (n1925). A talent pool, pipeline,
+evergreen or open application listing is refused (isPoolPosting, a 413-title corpus). A
+whole read deletes the board's rows it did not list; a row past 90 days goes at the
+board's next read. New action `long-open` {tokens: 1-5, limit}, budgeted like list.
+Readers: the employer page's "Older roles still open (posted 31-90 days ago)" list,
+/v1/jobs?include_long_open=true&company_token= (public-api.2026-12-19.2), MCP search_jobs
+includeLongOpen with companies (agent-mcp.2026-12-19.2). Deploy job-board first, then
+agent-mcp and public-api. Expected size after one lap: up to ~114,700 rows (the last
+lap's 31-90 counts: Greenhouse 52,501, Workable 24,769, Ashby 19,424, Teamtailor
+12,176, Personio 5,795, less ~0.4% pool ads and less what the stream-read oversize
+boards hold), ~0.3-0.5 GB. OFF SWITCH: LONG_OPEN_SWITCH = false in long-open.ts (a .113)
+or the function env LONG_OPEN=off, then `TRUNCATE public.job_board_long_open;`.
+filters.ts loses one comment run to the notes (n1923). sources.ts unchanged.
+
+## 2026-09-09.111
+
+Demand adds, 2026-12-19 (demand-1219). The owner's 30-day search record names Chicago IL,
+Colorado and Austin TX, and nurse, warehouse and customer service. Each big employer of
+those roles there was traced to its own careers site (src/test/fixtures/board-1219-demand-adds.json).
+The hospital systems run Workday, Oracle, iCIMS, Taleo or Phenom, so none is added (OD17
+counsel; listed under notAdded with counts). sources.ts changes three boards, all onto a
+vendor that needs nobody's permission: Arrive Logistics follows its employer from Lever
+(the Lever board answers []) to Greenhouse in place, and lever:arrivelogistics joins
+RETIRED_TWIN_KEYS; Ibotta follows its employer from Workday (0 rows served) to Ashby in
+place, its old rows left to the orphan prune; SpotHero is appended last. 44,190 -> 44,191
+boards; layoff-filings ships the copy as 2026-12-19.1. index.ts changes only the twin key
+and BUILD_VERSION.
+
 ## 2026-09-09.110
 
 The vendor-outage breaker, 2026-12-19 (breaker-1219). Since 2026-12-17 every iCIMS read

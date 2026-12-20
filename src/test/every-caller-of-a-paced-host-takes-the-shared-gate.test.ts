@@ -441,6 +441,7 @@ const NAMES_ONLY: Record<string, Pin> = {
  * themselves or do not.
  */
 const OFF_EDGE: Record<string, Pin> = {
+  "scripts/discovery/ats-move-detector.mjs": { hosts: ["api.lever.co"], why: "the move detector's one feed read per carried Lever board, robots first, 1.6 s or the Crawl-delay from the end of the last response, stopped at a 429" },
   "scripts/employer-reads.mjs": { hosts: LEVER_BOTH, why: "one GET per posting it is asked about, retried once after 1.5 s" },
   "scripts/mill-screen-all.mjs": { hosts: LEVER_BOTH, why: "one list read per Lever board screened, boards 250 ms apart plus the read: can fall under the stated 1 s" },
   "scripts/verify-all.mjs": { hosts: LEVER_BOTH, why: "the census probe: one feed read per Lever token, curl with its own retries, not on politeSlot" },

@@ -126,6 +126,7 @@ import { foldApostrophes, foldTypedText, sameButApostrophes } from "./typed-text
 import { carriedCountsAt } from "./facet-carry.ts";
 import { dropHead, heldHead, holdHead } from "./meta-cache.ts";
 import { addFederal, ageBands, agedStatus, federalFeedTotal, foldAged, foldFederal, usajobsStatus, type AgedVisit } from "./aged-in-feed.ts";
+import { LONG_OPEN_VENDORS, type LongRow, longOpenOn, longOpenRow, readLongOpen, syncLongOpen } from "./long-open.ts";
 import { pickResolved, planResolve } from "./id-resolve.ts";
 
 // Rationale: docs/job-board-index-notes.md#t105-71
@@ -155,7 +156,7 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002-build-version
-const BUILD_VERSION = "2026-09-09.110"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.113"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003-stored-names-do-not-heal-themselves-the-refr
 
 // Rationale: docs/job-board-index-notes.md#n483-const-name_sync_version
@@ -540,8 +541,8 @@ const boardByKey = (key: string): JobSource | undefined => {
 };
 /** Every catalogued board's key, once: the stale lane's 'uncatalogued' test (n428). */
 const CATALOGUE_KEYS: ReadonlySet<string> = new Set(JOB_SOURCES.map(boardKeyOf));
-/** Retired vendor:token boards whose token another vendor still carries, so the token-keyed orphan prune never reaches them (.102; .103 and .104 add the keys their repoints and retirements left). */
-const RETIRED_TWIN_KEYS: readonly string[] = ["pinpoint:helsing", "greenhouse:wayve", "greenhouse:clickhouse", "lever:swordhealth", "greenhouse:lovable", "greenhouse:kalshi", "greenhouse:webflow", "greenhouse:worldlabs", "ashby:stay22", "bamboohr:everstand", "bamboohr:couriernewsroom", "rippling:droneshield", "greenhouse:amplitude", "lever:ledger", "greenhouse:outschool", "greenhouse:7shifts", "greenhouse:alt", "greenhouse:hivewatch", "greenhouse:inspiren", "greenhouse:companycam", "greenhouse:1uphealth", "greenhouse:cardflight", "greenhouse:inovalon", "greenhouse:toogoodtogo", "greenhouse:neighborsbank", "greenhouse:shelf", "greenhouse:philo", "greenhouse:regscale", "greenhouse:whop", "greenhouse:rockbot", "greenhouse:ferocia", "greenhouse:sisense", "greenhouse:amenitiz", "greenhouse:radixark", "personio:egym", "personio:vaeridion", "rippling:plenful", "greenhouse:capitalize", "greenhouse:evermore", "greenhouse:simply", "personio:futrue", "rippling:ujv", "lever:whoop", "lever:qonto", "workable:afg"];
+/** Retired vendor:token boards whose token another vendor still carries, so the token-keyed orphan prune never reaches them (.102; .103, .104, .111 and .113 add the keys their repoints and retirements left). */
+const RETIRED_TWIN_KEYS: readonly string[] = ["pinpoint:helsing", "greenhouse:wayve", "greenhouse:clickhouse", "lever:swordhealth", "greenhouse:lovable", "greenhouse:kalshi", "greenhouse:webflow", "greenhouse:worldlabs", "ashby:stay22", "bamboohr:everstand", "bamboohr:couriernewsroom", "rippling:droneshield", "greenhouse:amplitude", "lever:ledger", "greenhouse:outschool", "greenhouse:7shifts", "greenhouse:alt", "greenhouse:hivewatch", "greenhouse:inspiren", "greenhouse:companycam", "greenhouse:1uphealth", "greenhouse:cardflight", "greenhouse:inovalon", "greenhouse:toogoodtogo", "greenhouse:neighborsbank", "greenhouse:shelf", "greenhouse:philo", "greenhouse:regscale", "greenhouse:whop", "greenhouse:rockbot", "greenhouse:ferocia", "greenhouse:sisense", "greenhouse:amenitiz", "greenhouse:radixark", "personio:egym", "personio:vaeridion", "rippling:plenful", "greenhouse:capitalize", "greenhouse:evermore", "greenhouse:simply", "personio:futrue", "rippling:ujv", "lever:whoop", "lever:qonto", "workable:afg", "lever:arrivelogistics", "greenhouse:drivewealth", "greenhouse:upgrade", "lever:patsnap", "lever:remofirst", "lever:frontify"];
 /** OD14-ASHBY: vendors whose application form is not read, with what a caller is told (n1603). */
 const QUESTIONS_NOT_READ: Readonly<Record<string, string>> = {
   ashby: "Not read: Ashby's robots file disallows the request that returns an application form. The posting's own page shows its questions.",
@@ -3620,12 +3621,16 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         const scheduleWordsById = new Map<string, string>();
         // Rationale: docs/job-board-index-notes.md#n587-const-agedoutids-new-set-string
         const agedOutIds = new Set<string>();
+        // Older roles (n1925): their own table, never a row here.
+        const loOn = longOpenOn() && LONG_OPEN_VENDORS.has(s.source), longRows: LongRow[] = [], loNow = Date.now();
         for (const j of r.jobs) {
           const posted = sanePostedAt(j.postedAt); // reject garbage feed dates at the door
           // Salary resolves once — vendor text wins, else description mining —
           // and the structured parse feeds the salary-floor filter/benchmarks.
           const salaryText = (clean(j.salary?.slice(0, 200) ?? null) || null) ?? (lightDescs ? null : extractSalary(descs.get(j.id) ?? null));
           // Rationale: docs/job-board-index-notes.md#n588-if-isdatedbefore-posted-freshcutoffms-ag
+          const lo = loOn && isDatedBefore(posted, freshCutoffMs) ? longOpenRow(j, posted, freshCutoffMs, loNow, lightDescs ? null : (descs.get(j.id) ?? null), s.agency === true) : null;
+          if (lo) longRows.push(lo);
           if (isDatedBefore(posted, freshCutoffMs)) { agedOutIds.add(j.id); continue; }
           // XR-1: an announcement past the close date its agency states is not stored.
           if (statedClosed(j, Date.now())) continue;
@@ -4309,6 +4314,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         }
         // Rationale: docs/job-board-index-notes.md#n120-truncatedfetch
         const truncatedFetch = r.windowed === true;
+        if (loOn) waitUntil(syncLongOpen(client, s.source, s.token, longRows, !truncatedFetch && r.jobs.length > 0, loNow)
+          .catch((e) => console.warn(`[JOB-BOARD] ${s.token}: older roles not synced:`, String((e as Error)?.message ?? e).slice(0, 120))));
         // Rationale: docs/job-board-index-notes.md#n1477-const-feed_short_ratio
         // Marked, never suppressed. The closure log is the asset that cannot be
         // re-derived; a batch we doubt is still INSERTED, carrying the numbers
@@ -9234,6 +9241,12 @@ async function handleRequest(req: Request): Promise<Response> {
       if (toks.length > 5) unknownIds = null; else await held("job_board_exits", "posting_id", toks);
       // The answer names its test; check_jobs_open's basis follows it (n1464).
       return json({ open: openMap, rowTest: "served", unknown: unknownIds });
+    }
+
+    if (action === "long-open") {
+      const asked = Array.isArray(body.tokens) ? body.tokens.filter((x): x is string => typeof x === "string") : [];
+      const carried = (t: string) => JOB_SOURCES.some((x) => x.token === t && LONG_OPEN_VENDORS.has(x.source));
+      return json(await readLongOpen(client, asked, carried, Number(body.limit) || 50, Date.now()));
     }
 
     if (action === "resolve") {
