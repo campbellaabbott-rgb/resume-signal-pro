@@ -1,3 +1,10 @@
+# Deployment checklist 06b7e9797 — 2026-12-20
+- [x] Checkout is exactly 06b7e9797; no ledger re-run needed.
+- [x] Applied 20261219210000_older_roles_still_open unchanged as drizzle 0305 (byte-exact with source, MD5 ca30bf4ef2c4130b48f528dfdcc86eae). Live read-back: RLS on, anon has no access, service_role does. No failure, no retry.
+- [x] Deployed the 12 listed functions; all 12 OPTIONS responses answer the exact requested x-fn-build. Function sources untouched.
+- [x] Live homepage serves data-commit-sha 06b7e9797539536fb2f838d4cacd07d319525135; no redundant frontend publish. /build.json still names no commit.
+- [x] Never-apply files excluded.
+
 # Deployment checklist 7d2212c55 — 2026-12-20
 - [x] Checkout is 69da4a36f, two merges past 7d2212c55 (frontend and tests only). Re-ran the ledger against 7d2212c55: contained, zero function-code differences, zero violations. No migrations in this round; never-apply files untouched.
 - [x] Deployed agent-mcp, job-board, job-fit and public-api; every OPTIONS answers 200 with the exact requested x-fn-build (agent-mcp.2026-12-19.1, job-board.2026-09-09.110, job-fit.2026-12-19.1, public-api.2026-12-19.1).

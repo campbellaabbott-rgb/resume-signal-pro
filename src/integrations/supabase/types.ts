@@ -3629,6 +3629,67 @@ export type Database = {
         }
         Relationships: []
       }
+      job_board_long_open: {
+        Row: {
+          agency: boolean
+          apply_url: string | null
+          company: string | null
+          company_token: string
+          country: string | null
+          department: string | null
+          description: string | null
+          employment_type: string | null
+          first_listed_at: string
+          id: string
+          location: string | null
+          posted_at: string
+          remote: boolean
+          salary: string | null
+          source: string
+          title: string
+          work_mode: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          agency?: boolean
+          apply_url?: string | null
+          company?: string | null
+          company_token: string
+          country?: string | null
+          department?: string | null
+          description?: string | null
+          employment_type?: string | null
+          first_listed_at?: string
+          id: string
+          location?: string | null
+          posted_at: string
+          remote?: boolean
+          salary?: string | null
+          source: string
+          title: string
+          work_mode?: string | null
+        }
+        Update: {
+          agency?: boolean
+          apply_url?: string | null
+          company?: string | null
+          company_token?: string
+          country?: string | null
+          department?: string | null
+          description?: string | null
+          employment_type?: string | null
+          first_listed_at?: string
+          id?: string
+          location?: string | null
+          posted_at?: string
+          remote?: boolean
+          salary?: string | null
+          source?: string
+          title?: string
+          work_mode?: string | null
+        }
+        Relationships: []
+      }
       job_board_meta: {
         Row: {
           k: string
