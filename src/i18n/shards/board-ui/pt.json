@@ -35,6 +35,7 @@
     "resumePlaceRemote": "Remoto em {{place}} (do seu currículo)",
     "resumePlaceWidened": "Há poucas vagas perto de {{from}} agora, então ampliamos para vagas remotas em {{to}}.",
     "maxYearsOne": "Pede 1 ano ou menos",
+    "savedAlertOn": "O alerta por e-mail está ativado: avisaremos quando novas vagas combinarem.",
     "resumeDescriptionOnlyHidden": "{{n}} vagas que citam “{{role}}” só na descrição ficaram de fora — pesquise você mesmo para vê-las.",
     "matchesSearchedNear": "Pesquisamos {{role}} perto de {{place}} nos sites de vagas das empresas — a profissão e o local que este currículo indica — e ordenamos com a mesma pontuação de compatibilidade determinística do seu relatório.",
     "matchesSearchedWidened": "Há poucas vagas de {{role}} em {{city}} agora, então pesquisamos em todo {{place}} — a profissão e o local que este currículo indica — e ordenamos com a mesma pontuação de compatibilidade determinística do seu relatório.",

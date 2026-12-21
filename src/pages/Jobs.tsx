@@ -4453,6 +4453,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     toast({
       title: t("jobsPage.searchSaved", "Search saved"),
       description: [
+        // Only the alert button turns the email on, so only it says so.
+        alert ? t("boardUi.savedAlertOn", "The email alert is on: we'll email you when new postings match.") : "",
         t("jobsPage.searchSavedDesc", "Your account shows how many new postings match since your last look."),
         activelyHiringOnly ? t("jobsPage.savedWithoutHiringFilter3", "The “Actively hiring” filter — employers we have watched take roles down and leave them down, or whose board served at least {{minNet}} more roles ({{minRate}}%+) than {{gdays}} days earlier, counted from our own daily observation; not a count of hires and not a headcount — is applied in your browser, not on the board, so this saved search does not include it.", { minNet: GROWTH_MIN_NET_ADD, minRate: Math.round(GROWTH_MIN_RATE * 100), gdays: GROWTH_WINDOW_DAYS }) : "",
         // THE FILTERS THE NIGHTLY RUNNER CANNOT REPRODUCE, NAMED RATHER THAN
