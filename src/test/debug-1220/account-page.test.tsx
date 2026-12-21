@@ -185,3 +185,26 @@ it("interviews past the three Do next has room for are still listed", async () =
   expect(card.textContent).toContain("Co4");
   expect(card.textContent).not.toMatch(/Co[123]/);
 });
+
+// The read's error was dropped, so an account whose only résumé was pasted got
+// the new-account welcome asking it to paste one.
+it("a failed read of the matching résumé is said, and is not a new account", async () => {
+  world.db.user_scans = [];
+  world.fail = [{ table: "user_profiles", op: "select" }];
+  await mount();
+  expect(screen.getByRole("alert").textContent).toContain("We couldn't load your matching résumé");
+  expect(screen.queryByTestId("quiet-tools")).toBeNull();
+
+  world.fail = [];
+  world.db.user_profiles = [{ user_id: "u1", matching_scan_id: null, matching_resume_text: SCAN.resume_text, target_score: 80 }];
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  await settle();
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(document.body.textContent).toContain("Pasted résumé (");
+});
+
+it("positive control: an account with nothing saved is still welcomed as new", async () => {
+  world.db.user_scans = [];
+  await mount();
+  expect(screen.getByTestId("quiet-tools")).toBeTruthy();
+});

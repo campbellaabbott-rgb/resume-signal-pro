@@ -321,6 +321,8 @@ export default function Account() {
   const [goalRows, setGoalRows] = useState<Array<GoalRow & { id: string }> | null>(null);
   // S14X-258: the scans or the tracker could not be read on the last load.
   const [trackerFailed, setTrackerFailed] = useState(false);
+  // The matching résumé could not be read: said, and never taken for "no résumé".
+  const [profileFailed, setProfileFailed] = useState(false);
   // S10-069: how many rows the tracker holds (the read's exact count, kept in
   // step with adds and deletes), and where the next page starts: the rows
   // already read, moved by one for each row added above them or deleted.
@@ -654,9 +656,14 @@ export default function Account() {
       setAppsOffset(apps.length);
       setAppsMore(typeof total === "number" ? apps.length < total : apps.length === TRACKER_PAGE);
     }
-    const prof = profileRes.data as { target_score?: number; matching_scan_id?: string | null; matching_resume_text?: string | null } | null;
-    setTargetScore(prof?.target_score ?? null);
-    setMatching({ scanId: prof?.matching_scan_id ?? null, text: prof?.matching_resume_text ?? null });
+    // A failed read keeps what the page held. It used to read as "no résumé
+    // saved": an account whose only résumé was pasted got the new-account page.
+    setProfileFailed(!!profileRes.error);
+    if (!profileRes.error) {
+      const prof = profileRes.data as { target_score?: number; matching_scan_id?: string | null; matching_resume_text?: string | null } | null;
+      setTargetScore(prof?.target_score ?? null);
+      setMatching({ scanId: prof?.matching_scan_id ?? null, text: prof?.matching_resume_text ?? null });
+    }
     applyAccount(accountRes);
     setFetching(false);
     if (!failed) void checkPostingFreshness(apps);
@@ -890,7 +897,7 @@ export default function Account() {
   // started the job loop; the welcome card stayed for every account with no
   // scan, two steps ticked, over Jobs for you, with three more links to the
   // board. It stops once there is a résumé and a tracked job.
-  const showWelcome = scans.length === 0 && !fetching && !trackerFailed && !(matchingResume && applications.length > 0);
+  const showWelcome = scans.length === 0 && !fetching && !trackerFailed && !profileFailed && !(matchingResume && applications.length > 0);
   // A NEW ACCOUNT SEES ONE THING TO DO (ease audit 2026-12-19): with no résumé
   // text anywhere and no tracker row, the page is the welcome card, the
   // matching résumé and the account's own settings; every tool that would
@@ -898,7 +905,7 @@ export default function Account() {
   // and any in-page link (the nav, a step) opens them.
   const [showAll, setShowAll] = useState(false);
   // Scans kept only in this browser are something to show: their offer and the tracker stay open.
-  const newAccount = !fetching && !trackerFailed && !matchingResume && !latestResume && applications.length === 0 && !localOffer;
+  const newAccount = !fetching && !trackerFailed && !profileFailed && !matchingResume && !latestResume && applications.length === 0 && !localOffer;
   const quiet = newAccount && !showAll;
   useEffect(() => {
     if (!quiet) return;
@@ -1082,6 +1089,14 @@ export default function Account() {
         {trackerFailed && (
           <div className="rounded-2xl border border-destructive/30 bg-destructive/[0.03] p-4 mb-6 flex flex-wrap items-center gap-3" role="alert" data-tracker-load-failed>
             <p className="text-sm text-foreground flex-1 min-w-0">{t("accountView.trackerLoadFailed", "We couldn't load your scans and applications. Nothing is lost.")}</p>
+            <button type="button" onClick={() => void loadAll()} className="px-3.5 py-2 rounded-lg border border-border text-xs font-semibold text-foreground hover:bg-secondary/40">
+              {t("accountView.trackerRetry", "Try again")}
+            </button>
+          </div>
+        )}
+        {profileFailed && !trackerFailed && (
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/[0.03] p-4 mb-6 flex flex-wrap items-center gap-3" role="alert" data-profile-load-failed>
+            <p className="text-sm text-foreground flex-1 min-w-0">{t("accountView.profileLoadFailed", "We couldn't load your matching résumé and target score. Nothing is lost.")}</p>
             <button type="button" onClick={() => void loadAll()} className="px-3.5 py-2 rounded-lg border border-border text-xs font-semibold text-foreground hover:bg-secondary/40">
               {t("accountView.trackerRetry", "Try again")}
             </button>

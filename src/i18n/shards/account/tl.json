@@ -21,6 +21,7 @@
     "ivhSinceProvenance": "Mula sa sarili naming araw-araw na tala ng mismong posting na ito sa careers feed ng kumpanya. Kapag ibinaba ang posting, binawi ang ad; hindi nito sinasabi kung sino ang natanggap.",
     "fitCheckHourly": "Naabot ang limit kada oras: masusuri mo ulit ang fit sa loob ng isang oras.",
     "trackerLoadFailed": "Hindi namin ma-load ang mga scan at aplikasyon mo. Walang nawala.",
+    "profileLoadFailed": "Hindi namin ma-load ang résumé mo para sa matching at ang target na score mo. Walang nawala.",
     "trackerRetry": "Subukan ulit",
     "deleteBillingPage": "Buksan ang billing page ng Stripe",
     "deleteBillingSupport": "Hindi mo makita? Sumulat sa {{support}} mula sa address kung saan sinisingil ang plan.",

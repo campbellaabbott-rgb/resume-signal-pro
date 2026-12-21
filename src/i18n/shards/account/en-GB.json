@@ -21,6 +21,7 @@
     "ivhSinceProvenance": "From our own daily record of this exact posting on the company's careers feed. A posting coming down means the ad was withdrawn — it doesn't tell us who was hired.",
     "fitCheckHourly": "Hourly limit reached: you can check fit again within the hour.",
     "trackerLoadFailed": "We couldn't load your scans and applications. Nothing is lost.",
+    "profileLoadFailed": "We couldn't load your matching CV and target score. Nothing is lost.",
     "trackerRetry": "Try again",
     "deleteBillingPage": "Open Stripe's billing page",
     "deleteBillingSupport": "Can't find it? Write to {{support}} from the address the plan is billed to.",

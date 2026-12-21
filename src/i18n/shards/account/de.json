@@ -21,6 +21,7 @@
     "ivhSinceProvenance": "Aus unserer eigenen täglichen Aufzeichnung genau dieser Anzeige im Karriere-Feed des Unternehmens. Wird eine Anzeige entfernt, wurde sie zurückgezogen; wer eingestellt wurde, verrät das nicht.",
     "fitCheckHourly": "Stundenlimit erreicht: Sie können die Passung innerhalb der nächsten Stunde wieder prüfen.",
     "trackerLoadFailed": "Ihre Scans und Bewerbungen konnten nicht geladen werden. Es ist nichts verloren.",
+    "profileLoadFailed": "Ihr Lebenslauf für den Abgleich und Ihr Ziel-Score konnten nicht geladen werden. Es ist nichts verloren.",
     "trackerRetry": "Erneut versuchen",
     "deleteBillingPage": "Stripe-Abrechnungsseite öffnen",
     "deleteBillingSupport": "Finden Sie sie nicht? Schreiben Sie an {{support}} von der Adresse, auf die das Abo abgerechnet wird.",
