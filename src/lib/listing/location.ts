@@ -152,6 +152,10 @@ export function displayLocation(
 ): { text: string | null; raw: string | null; reduced: boolean } {
   const raw = String(location ?? "").replace(/\s+/g, " ").trim();
   if (!raw) return { text: null, raw: null, reduced: false };
+  // "51 Locations" is a count of places, not a code before one: dropping the
+  // number left the bare word "Locations" on the card (2026-12-20). The same
+  // spellings job-board's isPlacelessLocation reads.
+  if (/^\d+\s+(?:locations?|sites?|emplacements?|standorte|locaties)$/i.test(raw)) return { text: raw, raw, reduced: false };
   let seenToken = false;
   let dropped = false;
   const segments: string[] = [];
