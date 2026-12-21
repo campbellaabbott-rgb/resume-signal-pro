@@ -1,3 +1,8 @@
+# Deployment checklist 12ed70e2c — 2026-12-21
+- [x] Checkout is exactly 12ed70e2c; no ledger re-run needed. No migrations in this round; never-apply files untouched.
+- [x] Deployed all 10 listed functions; every OPTIONS response answers the exact requested x-fn-build (stripe-webhook OPTIONS is 405 with the correct build marker, the other nine are 200).
+- [x] Live homepage serves data-commit-sha 12ed70e2ccf6a8ef8fd93ee9d0f1d201b30c4e3d; no redundant frontend publish. /build.json still names no commit.
+
 # Deployment checklist 06b7e9797 — 2026-12-20
 - [x] Checkout is exactly 06b7e9797; no ledger re-run needed.
 - [x] Applied 20261219210000_older_roles_still_open unchanged as drizzle 0305 (byte-exact with source, MD5 ca30bf4ef2c4130b48f528dfdcc86eae). Live read-back: RLS on, anon has no access, service_role does. No failure, no retry.
