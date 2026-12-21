@@ -91,6 +91,7 @@ import { listingAge, readerTimeZone } from "@/lib/listing/age";
 import { displayLocation as listingDisplayLocation, searchedAsPlaces } from "@/lib/listing/location";
 import { outOfReach, resumeSearchPlace, THIN_POOL } from "@/lib/card-place";
 import { parseFailureCopy } from "@/lib/parse-failure-copy";
+import { useMinWidth } from "@/lib/home/use-min-width";
 import { postingJsonLd, postingPagePath } from "@/components/jobs/posting-page";
 import { useBakedPostingPath } from "@/lib/seo/posting-manifest";
 import { LcaFiledWagesLine } from "@/components/jobs/LcaFiledWagesLine";
@@ -2401,8 +2402,10 @@ function containsWord(text: string, word: string): boolean {
  * it would be noise on the majority of rows — so this returns the period key
  * only when the verbatim string does not already carry it.
  *
- * Employer-stated or nothing: a period outside the five, or none at all,
- * returns null and no basis is shown. It is never inferred from the amount.
+ * A period outside the five, or none at all, returns null and no basis is
+ * shown. This function infers nothing from an amount; since job-board .114 the
+ * board itself stores "hour" for a US dollar figure whose size can only be an
+ * hourly rate.
  */
 export function payBasisToName(
   salary: string | null | undefined,
@@ -7800,6 +7803,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     () => activeBoardFilterKeys(filterState).length + (activelyHiringOnly ? 1 : 0),
     [filterState, activelyHiringOnly],
   );
+  // Save this search, in one place at a time: the end of the filter panel where
+  // that panel is always open, beside the chips on a phone where it is folded.
+  const canSaveSearch = !!q || activeBoardFilterKeys(filterState).length > 0;
+  const filterPanelAlwaysOpen = useMinWidth(768);
 
   // Keep the last facet we were handed, and use it to replace a vague capped
   // total with the exact one when the ONLY thing narrowing the board is a single
@@ -10569,7 +10576,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 );
               })}
             </div>
-            {(q || activeBoardFilterKeys(filterState).length > 0) && (
+            {canSaveSearch && filterPanelAlwaysOpen && (
               <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => saveCurrentSearch()}>
                 <BookmarkCheck className="w-3.5 h-3.5" />
                 {t("jobsPage.saveSearch", "Save this search")}
@@ -10579,7 +10586,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
 
           {/* Active-filter chips: everything narrowing the results, one click
               to undo each. Hidden while nothing is active. */}
-          {activeFilters.length > 0 && (
+          {(activeFilters.length > 0 || (canSaveSearch && !filterPanelAlwaysOpen)) && (
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
               {activeFilters.map((f) => (
                 <button
@@ -10599,6 +10606,18 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   className="text-[11px] text-muted-foreground hover:text-foreground underline-offset-2 hover:underline ml-1"
                 >
                   {t("jobsPage.clearAll", "Clear all")}
+                </button>
+              )}
+              {/* On a phone the filter panel is folded away, and Save was its
+                  last item: saving a search took opening Filters first. */}
+              {canSaveSearch && !filterPanelAlwaysOpen && (
+                <button
+                  type="button"
+                  onClick={() => saveCurrentSearch()}
+                  className="inline-flex items-center gap-1 min-h-6 text-xs px-2.5 py-1 rounded-full border border-border text-foreground hover:bg-muted transition-colors"
+                >
+                  <BookmarkCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  {t("jobsPage.saveSearch", "Save this search")}
                 </button>
               )}
             </div>
