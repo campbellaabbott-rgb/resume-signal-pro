@@ -400,7 +400,8 @@ const SUPPORTED_METHODS = ["initialize", "ping", "logging/setLevel", "tools/list
 // 2026-12-14.1 (lane plg/1214-alerts-widget-easy): a new keyless tool, make_job_board_widget, hands a site owner the job board widget's code, a preview link per board and where to paste it (widget-tool.ts; pure, never counted); search_jobs reads a place written as its region ("San Francisco Bay Area", "Greater Seattle Area") as the place inside it (_shared/location-terms.ts, job-board .108); create_job_alert hands back the job alerts page already filled in with the person's search (jobAlertPageLink), in its answer and in every refusal, so a person who will not give the chat an address, or whose confirmation is late, types only the address; also carries the board-collisions, known-cities and job-alert-tool edits the 12-12.1 stamp predates.
 // 2026-12-19.1 (lane mcp/1219-every-call, the owner's 30-day stats: get_job refused 184 of 189 calls as invalid arguments): every job tool reads the job however an AI sends it — a card's applyUrl on any hiring system the board carries, "<token>:<key>", "<vendor>:<key>" and a requisition number through job-board's new read-only resolve (.109), a whole card or {id} object, a list of one, a number, applyUrl/posting_id/job/siteUrl and the other names for it, and arguments sent as a bare string or list; a ref no posting answers to is a notFound answer with its next step, never an argument refusal; search with no query answers the newest postings and says so; the employer tools read token, query, organization, domain, a job id and a careers link as the employer; a tool name with a client's namespace, another spelling or a common name (get_job_details, find_jobs, list_jobs) is answered by the tool it means and said first, and an unknown one lists the tools there are (tool-names.ts); every refusal's fix carries a concrete example.
 // 2026-12-19.2 (lane longopen-1219): search_jobs takes includeLongOpen; with companies it adds a separate longOpen block, the employers' roles dated 31-90 days ago that their own Greenhouse, Workable, Ashby, Teamtailor or Personio board still lists (job-board .112's long-open action), never mixed into jobs.
-const FN_BUILD = "agent-mcp.2026-12-19.2";
+// 2026-12-20.1 (debug round, 2026-12-20): a list of employers' links is looked up whole, ten a board call; from the eleventh on they read as "not a job link from this board".
+const FN_BUILD = "agent-mcp.2026-12-20.1";
 /** Where a free key is minted — the page every refusal in this file points at. */
 const MINT_URL = "https://resumebooster.work/data-api";
 /** Where a pass is bought, signed in — the fix every pass refusal names. */
@@ -3506,6 +3507,8 @@ function jobRefArg(v: unknown, toolName: string): Exclude<JobRef, { kind: "empty
 /** What resolve said for one ref: the board id, or none (with the ids it could be, when it could be several). */
 type Resolved = { id: string | null; candidates?: string[] };
 
+/** job-board's own cap on one `resolve` call. */
+const RESOLVE_PER_CALL = 10;
 /**
  * Refs read as board ids by job-board's `resolve` (job-board .109), at most 10
  * a call. A board that does not answer, or one older than .109 that has no
@@ -3513,7 +3516,7 @@ type Resolved = { id: string | null; candidates?: string[] };
  */
 async function resolveRefs(refs: readonly string[], ctx: Ctx = KEYED_CTX): Promise<Map<string, Resolved>> {
   const out = new Map<string, Resolved>();
-  const asked = [...new Set(refs)].slice(0, 10);
+  const asked = [...new Set(refs)].slice(0, RESOLVE_PER_CALL);
   if (!asked.length) return out;
   try {
     const r = await board({ action: "resolve", refs: asked }, ctx);
@@ -3557,8 +3560,15 @@ function unresolvedNote(sent: string, candidates?: string[]): { note: string; fi
 
 /** The entries of an ids list that are refs, not ids (an applyUrl, a requisition number), read by job-board's resolve. */
 async function resolveListRefs(sent: readonly string[], ctx: Ctx): Promise<Map<string, Resolved>> {
-  const refs = sent.filter((x) => readJobRef(x).kind === "lookup");
-  return refs.length ? await resolveRefs(refs, ctx) : new Map();
+  const refs = [...new Set(sent.filter((x) => readJobRef(x).kind === "lookup"))];
+  const out = new Map<string, Resolved>();
+  // The board resolves RESOLVE_PER_CALL links a call, so a longer list is several calls, a few at a time.
+  const chunks: string[][] = [];
+  for (let i = 0; i < refs.length; i += RESOLVE_PER_CALL) chunks.push(refs.slice(i, i + RESOLVE_PER_CALL));
+  for (let i = 0; i < chunks.length; i += 3) {
+    for (const got of await Promise.all(chunks.slice(i, i + 3).map((c) => resolveRefs(c, ctx)))) for (const [ref, r] of got) out.set(ref, r);
+  }
+  return out;
 }
 
 /**
