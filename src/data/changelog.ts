@@ -23,6 +23,14 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  { id: "jobsForYouInYourAccountAndANewAccountGetsThereInOneStep", date: "2026-12-20", tags: ["new"] },
+  { id: "theTrackerShowsWhatTheBoardKnowsAboutEachApplication", date: "2026-12-20", tags: ["new", "improved"] },
+  { id: "yourMarketAndKnowYourNumberShowWhatPostingsForYourRoleState", date: "2026-12-20", tags: ["new"] },
+  { id: "interviewPrepFromThePostingAndFollowTheCompaniesYouWant", date: "2026-12-20", tags: ["new"] },
+  { id: "everyEmailYourAccountCanGetIsInOnePlaceAndSignUpLinksWorkOnAnyDevice", date: "2026-12-20", tags: ["improved", "fixed"] },
+  { id: "aChicagoSearchCoversItsSuburbsAndSearchesFromYourResumeLookWhereYouLive", date: "2026-12-20", tags: ["improved"] },
+  { id: "ourConnectorInClaudeAndChatGptTakesAJobHoweverItIsSent", date: "2026-12-20", tags: ["improved", "fixed"] },
+  { id: "arriveLogisticsIbottaAndSpotHeroJoinTheBoardAndTheHomepageLoadsSooner", date: "2026-12-20", tags: ["new", "improved"] },
   { id: "freeJobAlertsByEmailForTheRolesYouWant", date: "2026-12-14", tags: ["new"] },
   { id: "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty", date: "2026-12-14", tags: ["new"] },
   { id: "theTrackerListsEveryApplicationAndDatesAMoveTheDayItMoved", date: "2026-11-22", tags: ["fixed"] },

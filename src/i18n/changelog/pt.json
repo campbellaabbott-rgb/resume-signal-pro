@@ -1707,6 +1707,38 @@
     "freeJobAlertsByEmailForTheRolesYouWant": {
       "title": "Alertas de vagas grátis por e-mail para os cargos que você procura",
       "description": "Diga um cargo e, se quiser, um local ou só remoto, e enviamos um e-mail em qualquer dia em que empresas publicarem novas vagas compatíveis nas próprias páginas de carreira, nunca um e-mail vazio. É grátis, não precisa de conta, começa com um e-mail de confirmação e para com um clique. Alertas de vagas fica no menu Mais, a página de uma vaga oferece um alerta para cargos parecidos e você pode pedir um pelo Claude ou pelo ChatGPT com nosso conector."
+    },
+    "jobsForYouInYourAccountAndANewAccountGetsThereInOneStep": {
+      "title": "Sua conta mostra vagas abertas para o seu currículo, e uma conta nova chega lá em um passo",
+      "description": "Vagas para você, na sua conta, lista vagas abertas que combinam com o seu currículo perto do lugar que o seu currículo informa, em ordem de compatibilidade, e deixa você salvar cada uma no seu acompanhamento ou receber por e-mail novas vagas parecidas. Agora você pode enviar o seu currículo como arquivo PDF ou Word e conferir o texto que lemos dele antes de ele ser usado. Uma conta nova começa com uma única caixa para o seu currículo e o botão Ver minhas vagas. Sua conta também guarda uma meta semanal de candidaturas e, numa candidatura que ficou sem resposta, oferece um rascunho de e-mail de acompanhamento para colar no seu próprio e-mail."
+    },
+    "theTrackerShowsWhatTheBoardKnowsAboutEachApplication": {
+      "title": "Seu acompanhamento mostra o que o quadro sabe de cada candidatura e o que suas candidaturas estão dizendo",
+      "description": "Cada candidatura no seu acompanhamento agora mostra quando verificamos a vaga pela última vez, a data em que o empregador a publicou ou que ele não informou nenhuma, Contratando ativamente quando a própria página de vagas do empregador mostra isso, qualquer aviso de demissões registrado do empregador e o salário que a vaga informa. Nos empregadores cujas vagas acompanhamos há tempo suficiente, uma vaga salva também diz com que rapidez esse empregador costuma tirar as vagas do ar. Um painel novo acima do acompanhamento mostra quantas candidaturas você enviou neste mês e, quando você tiver registrado cinco, a sua taxa de resposta, e depois quanto tempo as respostas costumam levar e que tipo de vaga mais responde a você."
+    },
+    "yourMarketAndKnowYourNumberShowWhatPostingsForYourRoleState": {
+      "title": "Veja quanto as vagas para o seu cargo pagam e pedem, e saiba o seu número quando vier uma oferta",
+      "description": "Seu mercado, abaixo de Vagas para você, lê vagas abertas para o cargo do seu currículo e mostra quem mais contrata para ele, o salário que essas vagas informam no seu nível, se o trabalho é remoto, híbrido ou presencial e as habilidades que pedem, marcando as que o seu currículo ainda não cita. Quando você passa uma candidatura para Oferta, Saiba o seu número mostra o salário que vagas para o mesmo cargo e lugar informam, onde o salário da própria vaga e a sua oferta ficam nessa faixa, e uma nota de contraproposta que você pode editar e copiar no seu próprio e-mail. Esses valores são salários informados em vagas públicas, não o que as pessoas receberam, e nada é enviado pela página."
+    },
+    "interviewPrepFromThePostingAndFollowTheCompaniesYouWant": {
+      "title": "Prepare-se para uma entrevista a partir da vaga e siga as empresas onde você quer trabalhar",
+      "description": "Numa candidatura na etapa Entrevista, a preparação para entrevista lista o que a vaga exige e o que ela gostaria, cada item ao lado da linha do seu currículo que o mostra, com perguntas que você pode esperar tiradas dos próprios requisitos da vaga. Você pode copiar a folha de preparação ou imprimi-la, e ela não é enviada a ninguém. Agora você também pode seguir uma empresa, a partir de uma vaga ou digitando o nome dela: Empresas que você segue mostra se ela está contratando, o que está aberto na sua área, o que há de novo desde a sua última visita e qualquer aviso de demissões, e pode enviar por e-mail os novos cargos dela."
+    },
+    "everyEmailYourAccountCanGetIsInOnePlaceAndSignUpLinksWorkOnAnyDevice": {
+      "title": "Todos os e-mails que a sua conta pode receber estão num só lugar, e os links de cadastro funcionam em qualquer aparelho",
+      "description": "E-mails e alertas, na sua conta, agora lista todos os e-mails que podemos enviar a você, ao lado das chaves dos que você pode ligar e desligar. O link do e-mail de confirmação de cadastro agora funciona em qualquer aparelho e, se tiver expirado, entrar com seu e-mail e senha oferece enviar um novo. Quando você cria uma conta, a regra que uma senha nova precisa cumprir aparece antes de você escolher uma. Em toda a sua conta, uma parte que não carrega não derruba mais a página inteira, e uma alteração que não pôde ser salva avisa isso e mantém o que estava lá."
+    },
+    "aChicagoSearchCoversItsSuburbsAndSearchesFromYourResumeLookWhereYouLive": {
+      "title": "Uma busca por Chicago inclui os subúrbios, e as buscas a partir do seu currículo olham onde você mora",
+      "description": "No quadro de vagas, uma busca por Chicago, IL, Chicago, Austin ou Denver agora também encontra vagas que os empregadores anunciam nos subúrbios, como Naperville ou Schaumburg, enquanto uma cidade digitada com a sigla de outro estado, como Austin, MN, fica nesse estado. Quando buscamos a partir do seu currículo, agora lemos onde você mora no topo do currículo e buscamos ali, mostrado como um lugar que você pode remover. Um diploma no seu currículo não conta mais como anos de experiência."
+    },
+    "ourConnectorInClaudeAndChatGptTakesAJobHoweverItIsSent": {
+      "title": "Nosso conector no Claude e no ChatGPT aceita uma vaga do jeito que ela for enviada",
+      "description": "Quando o Claude ou o ChatGPT pergunta ao nosso conector sobre uma vaga, o conector agora a encontra pelo link de candidatura, pelo ID ou pela vaga inteira, do jeito que o assistente enviar, e uma vaga que ele não encontra recebe uma resposta com o próximo passo. Uma busca sem nenhuma palavra traz as vagas mais recentes e avisa isso. Quando um assistente chama uma das ferramentas do conector por outro nome, o conector executa a ferramenta que ele quis dizer, e toda resposta sobre um ajuste que ele não aceita agora traz um exemplo que funciona."
+    },
+    "arriveLogisticsIbottaAndSpotHeroJoinTheBoardAndTheHomepageLoadsSooner": {
+      "title": "Vagas da Arrive Logistics, da Ibotta e da SpotHero chegam ao quadro, e a página inicial carrega mais cedo",
+      "description": "O quadro agora lê a Arrive Logistics e a Ibotta pelos sistemas de contratação em que elas publicam hoje, então as vagas delas em Austin, Chicago e Denver estão no quadro, e agora ele lista as vagas da SpotHero. Na primeira visita, a página inicial agora começa a baixar os arquivos de que precisa junto com a própria página, em vez de esperar o script principal do site rodar."
     }
   }
 }

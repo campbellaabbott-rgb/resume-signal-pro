@@ -1707,6 +1707,38 @@
     "freeJobAlertsByEmailForTheRolesYouWant": {
       "title": "Alertes emploi gratuites par e-mail pour les postes que vous cherchez",
       "description": "Indiquez un poste et, si vous le souhaitez, un lieu ou le télétravail uniquement, et nous vous écrivons chaque jour où des entreprises publient de nouvelles offres correspondantes sur leurs propres pages carrières, jamais un e-mail vide. C’est gratuit, sans compte, cela commence par un e-mail de confirmation et s’arrête en un clic. Les alertes emploi sont dans le menu Plus, une page d’offre propose une alerte pour des postes similaires, et vous pouvez en demander une depuis Claude ou ChatGPT avec notre connecteur."
+    },
+    "jobsForYouInYourAccountAndANewAccountGetsThereInOneStep": {
+      "title": "Votre compte affiche des offres en ligne pour votre CV, et un nouveau compte y arrive en une étape",
+      "description": "Offres pour vous, dans votre compte, liste des offres en ligne qui correspondent à votre CV près du lieu indiqué sur votre CV, classées selon leur adéquation, et vous permet d’enregistrer chacune dans votre suivi ou de recevoir par e-mail de nouvelles offres similaires. Vous pouvez désormais importer votre CV en fichier PDF ou Word et vérifier le texte que nous en avons lu avant qu’il serve. Un nouveau compte commence par une seule case pour votre CV et un bouton Voir mes offres. Votre compte tient aussi un objectif hebdomadaire de candidatures et, sur une candidature restée sans réponse, propose un brouillon d’e-mail de relance à coller dans votre propre e-mail."
+    },
+    "theTrackerShowsWhatTheBoardKnowsAboutEachApplication": {
+      "title": "Votre suivi montre ce que le tableau sait de chaque candidature, et ce que vos candidatures vous disent",
+      "description": "Chaque candidature de votre suivi indique désormais quand nous avons vérifié son offre pour la dernière fois, la date à laquelle l’employeur l’a publiée ou le fait qu’il n’en donne pas, Recrute activement quand le site carrières de l’employeur le montre, tout avis de licenciements enregistré pour l’employeur, et le salaire indiqué dans l’offre. Pour les employeurs dont nous suivons les offres depuis assez longtemps, une offre enregistrée indique aussi à quelle vitesse cet employeur retire habituellement ses offres. Un nouveau panneau au-dessus du suivi montre combien de candidatures vous avez envoyées ce mois-ci et, dès que vous en avez noté cinq, votre taux de réponse, puis le délai habituel des réponses et le type d’offre qui vous répond le plus."
+    },
+    "yourMarketAndKnowYourNumberShowWhatPostingsForYourRoleState": {
+      "title": "Voyez ce que paient et demandent les offres pour votre poste, et connaissez votre chiffre face à une proposition d’embauche",
+      "description": "Votre marché, sous Offres pour vous, lit les offres en ligne pour le poste de votre CV et montre qui recrute le plus pour ce poste, le salaire que ces offres indiquent à votre niveau, si le travail se fait à distance, en hybride ou sur site, et les compétences qu’elles demandent, en signalant celles que votre CV ne nomme pas encore. Quand vous passez une candidature à l’étape Offre, Connaître votre chiffre montre le salaire que les offres indiquent pour le même poste et le même lieu, où se situent dans cette fourchette le salaire de l’offre elle-même et la proposition que vous avez reçue, et une note de contre-proposition que vous pouvez modifier et copier dans votre propre e-mail. Ces chiffres sont des salaires indiqués dans des offres publiques, pas ce que les gens ont été payés, et rien n’est envoyé depuis la page."
+    },
+    "interviewPrepFromThePostingAndFollowTheCompaniesYouWant": {
+      "title": "Préparez un entretien à partir de l’offre, et suivez les entreprises où vous voulez travailler",
+      "description": "Sur une candidature à l’étape Entretien, la préparation d’entretien liste ce que l’offre exige et ce qu’elle apprécierait, chaque point à côté de la ligne de votre CV qui le montre, avec des questions à prévoir tirées des exigences de l’offre elle-même. Vous pouvez copier la fiche de préparation ou l’imprimer, et elle n’est envoyée à personne. Vous pouvez aussi suivre une entreprise, depuis une offre ou en tapant son nom : Entreprises suivies montre si elle recrute, ce qui est ouvert dans votre domaine, ce qui est nouveau depuis votre dernière visite et tout avis de licenciements, et peut vous envoyer ses nouveaux postes par e-mail."
+    },
+    "everyEmailYourAccountCanGetIsInOnePlaceAndSignUpLinksWorkOnAnyDevice": {
+      "title": "Tous les e-mails que votre compte peut recevoir sont au même endroit, et les liens d’inscription marchent sur tous les appareils",
+      "description": "E-mails et alertes, dans votre compte, liste désormais tous les e-mails que nous pouvons vous envoyer, à côté des interrupteurs de ceux que vous pouvez activer ou couper. Le lien de l’e-mail de confirmation d’inscription marche désormais sur n’importe quel appareil et, s’il a expiré, vous connecter avec votre e-mail et votre mot de passe vous propose d’en recevoir un nouveau. Quand vous créez un compte, la règle qu’un nouveau mot de passe doit respecter s’affiche avant que vous en choisissiez un. Dans tout votre compte, une partie qui ne se charge pas n’emporte plus la page entière, et une modification qui n’a pas pu être enregistrée le dit et garde ce qui était là."
+    },
+    "aChicagoSearchCoversItsSuburbsAndSearchesFromYourResumeLookWhereYouLive": {
+      "title": "Une recherche sur Chicago couvre sa banlieue, et les recherches depuis votre CV regardent là où vous vivez",
+      "description": "Sur le tableau d’offres, une recherche sur Chicago, IL, Chicago, Austin ou Denver trouve désormais aussi les offres que leurs employeurs publient en banlieue, comme à Naperville ou Schaumburg, tandis qu’une ville tapée avec le code d’un autre État, comme Austin, MN, reste dans cet État. Quand nous cherchons à partir de votre CV, nous lisons désormais où vous vivez en haut de votre CV et cherchons là, affiché comme un lieu que vous pouvez retirer. Un diplôme sur votre CV ne compte plus comme des années d’expérience."
+    },
+    "ourConnectorInClaudeAndChatGptTakesAJobHoweverItIsSent": {
+      "title": "Notre connecteur dans Claude et ChatGPT accepte une offre quelle que soit la façon dont elle est envoyée",
+      "description": "Quand Claude ou ChatGPT interroge notre connecteur sur une offre, le connecteur la retrouve désormais par son lien de candidature, son identifiant ou l’offre entière, quelle que soit la façon dont l’assistant l’envoie, et une offre qu’il ne trouve pas reçoit une réponse avec l’étape suivante. Une recherche sans aucun mot renvoie les offres les plus récentes et le dit. Quand un assistant appelle l’un des outils du connecteur sous un autre nom, le connecteur lance l’outil voulu, et chaque réponse sur un réglage qu’il n’accepte pas contient désormais un exemple qui marche."
+    },
+    "arriveLogisticsIbottaAndSpotHeroJoinTheBoardAndTheHomepageLoadsSooner": {
+      "title": "Les offres d’Arrive Logistics, d’Ibotta et de SpotHero arrivent sur le tableau, et la page d’accueil se charge plus tôt",
+      "description": "Le tableau lit désormais Arrive Logistics et Ibotta depuis les systèmes de recrutement où elles publient aujourd’hui, si bien que leurs offres à Austin, Chicago et Denver sont sur le tableau, et il liste désormais les offres de SpotHero. Lors d’une première visite, la page d’accueil commence désormais à télécharger les fichiers dont elle a besoin en même temps que la page elle-même, au lieu d’attendre que le script principal du site ait tourné."
     }
   }
 }
