@@ -150,6 +150,11 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
     );
   }
 
+  // Too little posting text to rank leaves the terms out; with no pay figure
+  // either there is nothing to show, and only the section's anchor stays.
+  const noTerms = summary.terms !== null && summary.terms.top.length === 0;
+  if (noTerms && !summary.pay) return <span id="your-market" className="block scroll-mt-28" data-mkt="nothing" />;
+
   const n = summary.sampled;
   const heading = "text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5";
   const note = "text-xs text-muted-foreground";
@@ -163,7 +168,7 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
       </p>
 
       <div className="space-y-4">
-        <div data-mkt="terms">
+        {!noTerms && <div data-mkt="terms">
           <h3 className={heading}>{t("accountTools.mktTermsTitle", "What these postings ask for")}</h3>
           {summary.terms === null ? (
             <p className={note}>
@@ -176,8 +181,6 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
                 <>{" "}<button type="button" onClick={retry} className="font-semibold text-primary hover:underline">{t("accountTools.mktRetry", "Try again")}</button></>
               )}
             </p>
-          ) : summary.terms.top.length === 0 ? (
-            <p className={note}>{t("accountTools.mktTermsTooFew", "Too few of these postings had text we could read to rank what they ask for.")}</p>
           ) : (
             <>
               <ul className="grid gap-1.5 sm:grid-cols-2">
@@ -203,7 +206,7 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
               )}
             </>
           )}
-        </div>
+        </div>}
 
         <div data-mkt="pay">
           <h3 className={heading}>{t("accountTools.mktPayTitle", "Pay these postings state")}</h3>

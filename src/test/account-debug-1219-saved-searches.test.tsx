@@ -49,7 +49,8 @@ vi.mock("@/integrations/supabase/client", () => {
 });
 vi.mock("@/lib/invoke-job-board", () => ({ invokeJobBoard: vi.fn(async () => { h.counts++; return { data: { total: 0 } }; }) }));
 
-import { SavedSearchesCard, SAVED_SEARCH_CAP, BADGE_COUNTS } from "@/components/account/SavedSearchesCard";
+import { SavedSearchesCard, SAVED_SEARCH_CAP } from "@/components/account/SavedSearchesCard";
+import { BADGE_COUNTS } from "@/lib/saved-search-news";
 import { SEARCHES_CHANGED_EVENT } from "@/lib/account-job-actions";
 
 const search = (n: number) => ({ id: `s${n}`, name: `Search ${n}`, params: { q: `role ${n}` }, last_seen_at: "2026-12-01T00:00:00Z", digest_opt_in: true, fit_threshold: 0, digest_cadence: "daily" });

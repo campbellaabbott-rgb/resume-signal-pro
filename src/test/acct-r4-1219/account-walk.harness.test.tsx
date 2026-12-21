@@ -216,7 +216,9 @@ async function walk(persona: string, state: "fresh" | "tracked", lng: string): P
     headings: [...container.querySelectorAll("h1, h2, h3")].filter(visible).map((h) => (h.textContent ?? "").trim()),
     buttons, deadLinks, text, raw,
     data: [...new Set([...(w.db.user_applications ?? []).flatMap((r) => [String(r.company), String(r.role)]),
-      ...[...container.querySelectorAll("[data-testid='jfy'] li p, li p.font-medium")].map((p) => (p.textContent ?? "").trim())])].filter((x) => x.length >= 4),
+      ...[...container.querySelectorAll("li p.font-medium")].map((p) => (p.textContent ?? "").trim()),
+      // The employer alone: two openings at one employer read alike, and the rest of the line is the page's own copy.
+      ...[...container.querySelectorAll("[data-testid='jobs-for-you-rows'] li p:not(.font-medium)")].map((p) => (p.textContent ?? "").split(" · ")[0].trim())])].filter((x) => x.length >= 4),
   };
   cleanup();
   return seen;

@@ -28,6 +28,7 @@ import { codeOf } from "./helpers/strip-comments";
 import { LOCALE_FILES, readLocale } from "./helpers/locale-strings";
 
 const h = vi.hoisted(() => ({
+  noTerms: false,
   invokes: [] as Array<{ fn: string; body: Record<string, unknown> }>,
   board: [] as Array<Record<string, unknown>>,
   rpcs: [] as string[],
@@ -67,8 +68,8 @@ vi.mock("@/integrations/supabase/client", () => ({
           return {
             data: {
               fits: Object.fromEntries(ids.map((id) => [id, 12])),
-              matched: Object.fromEntries(ids.map((id) => [id, ["sql"]])),
-              missing: Object.fromEntries(ids.map((id) => [id, ["tableau"]])),
+              matched: h.noTerms ? {} : Object.fromEntries(ids.map((id) => [id, ["sql"]])),
+              missing: h.noTerms ? {} : Object.fromEntries(ids.map((id) => [id, ["tableau"]])),
             },
             error: null,
           };
@@ -136,7 +137,7 @@ const fullSample = () => ({
 });
 
 beforeEach(() => {
-  h.invokes = []; h.board = []; h.rpcs = []; h.boardDown = false; h.fitStatus = 200;
+  h.noTerms = false; h.invokes = []; h.board = []; h.rpcs = []; h.boardDown = false; h.fitStatus = 200;
   h.appFit = { matched: ["sql", "power bi"], missing: ["tableau", "dbt"] };
   h.toasts = { success: [], error: [] };
   h.listRes = fullSample();
@@ -189,6 +190,24 @@ describe("Your market", () => {
     h.listRes = { jobs: Array.from({ length: 6 }, (_, i) => raw(i)), total: 6 };
     mountMarket();
     await screen.findByText("None of these postings states pay.");
+  });
+
+  it("too little posting text: the terms are left out and the pay stays", async () => {
+    h.noTerms = true;
+    mountMarket();
+    await sampled(30);
+    expect(document.querySelector('[data-mkt="terms"]')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/What these postings ask for|Too few of these postings/);
+    expect(document.querySelector('[data-mkt="pay"]')!.textContent).toMatch(/Most fall between/);
+  });
+
+  it("no terms and no pay figure: no card, only the place a link lands", async () => {
+    h.noTerms = true;
+    h.listRes = { jobs: Array.from({ length: 6 }, (_, i) => raw(i)), total: 6 };
+    const { container } = mountMarket();
+    await waitFor(() => expect(document.querySelector('[data-mkt="nothing"]')).not.toBeNull());
+    expect(container.textContent).toBe("");
+    expect(document.getElementById("your-market")).not.toBeNull();
   });
 
   it("says the fit allowance is spent rather than dropping the card", async () => {

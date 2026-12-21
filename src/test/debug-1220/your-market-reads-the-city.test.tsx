@@ -31,7 +31,7 @@ vi.mock("@/lib/invoke-job-board", () => ({
     const total = h.totals[where] ?? 0;
     if (total === "down") return { data: null, error: new Error("down") };
     if (total === "budget") { const b = { error: "board_budget", code: "address", limit: 200, resetAt: null }; return { data: null, error: { context: { status: 429, clone: () => ({ json: async () => b }), json: async () => b } } }; }
-    return { data: { total, jobs: Array.from({ length: Math.min(total, 50) }, (_, i) => ({ id: `greenhouse:co:${i}`, company: "Co", title: "Registered Nurse" })) }, error: null };
+    return { data: { total, jobs: Array.from({ length: Math.min(total, 50) }, (_, i) => ({ id: `greenhouse:co:${i}`, company: "Co", title: "Registered Nurse", salaryMinAnnual: 70000, salaryMaxAnnual: 90000, salaryCurrency: "USD" })) }, error: null };
   },
 }));
 

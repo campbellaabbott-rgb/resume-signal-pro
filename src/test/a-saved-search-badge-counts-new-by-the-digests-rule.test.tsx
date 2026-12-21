@@ -40,6 +40,7 @@ vi.mock("@/lib/invoke-job-board", () => ({
   invokeJobBoard: vi.fn(async ({ body }: { body: Record<string, unknown> }) => { h.bodies.push(body); return { data: h.answer(body) }; }),
 }));
 
+import { SavedSearchNews } from "@/components/account/SavedSearchNews";
 import { SavedSearchesCard } from "@/components/account/SavedSearchesCard";
 
 beforeEach(() => {
@@ -66,7 +67,7 @@ describe("the badge probe", () => {
 
 describe("the headline", () => {
   it("prints the exact sum when no count was capped", async () => {
-    render(<MemoryRouter><SavedSearchesCard /></MemoryRouter>);
+    render(<MemoryRouter><SavedSearchNews /></MemoryRouter>);
     await waitFor(() => expect(document.querySelector("[data-new-headline]")).not.toBeNull());
     const el = document.querySelector("[data-new-headline]")!;
     expect(el.getAttribute("data-new-headline")).toBe("exact");
@@ -75,7 +76,7 @@ describe("the headline", () => {
 
   it("says N+ when a count it adds is the board's cap", async () => {
     h.answer = (b) => (b.q === "nurse" ? { total: 10_000, countCapped: true } : { total: 12 });
-    render(<MemoryRouter><SavedSearchesCard /></MemoryRouter>);
+    render(<MemoryRouter><SavedSearchNews /></MemoryRouter>);
     await waitFor(() => expect(document.querySelector('[data-new-headline="capped"]')).not.toBeNull());
     expect(document.querySelector("[data-new-headline]")!.textContent).toBe("10,012+ new jobs match your saved searches since your last visit");
   });

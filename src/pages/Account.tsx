@@ -63,6 +63,7 @@ import { PendingQuestionsPanel } from "@/components/account/PendingQuestionsPane
 import { ApplyQueuePanel } from "@/components/account/ApplyQueuePanel";
 import { ClosedReplacementsPanel } from "@/components/account/ClosedReplacementsPanel";
 import { AccountNav, SettingsJumps } from "@/components/account/AccountNav";
+import { SavedSearchNews } from "@/components/account/SavedSearchNews";
 import { AccountView, useAccountView } from "@/components/account/AccountView";
 import { AddApplication, type NewApplication } from "@/components/account/AddApplication";
 // The observation-window floor, imported rather than re-typed: /jobs declares
@@ -1202,6 +1203,7 @@ export default function Account() {
             </ul>
           </div>
         )}
+        {user && <AccountCardBoundary name="search-news" quiet><SavedSearchNews /></AccountCardBoundary>}
         <AccountCardBoundary name="interviews"><InterviewsHub applications={applications} shownAbove={interviewsAbove} /></AccountCardBoundary>
         {(() => {
           // Saved-but-never-applied rows are not "applied jobs" (audit), and a

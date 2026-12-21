@@ -381,7 +381,7 @@ export function CompaniesYouFollow({ userId, role, verdict }: { userId: string; 
       ) : status !== "ok" && rows.length === 0 ? (
         <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground" role="status"><Loader2 className="w-4 h-4 animate-spin" />{t("accountView.followLoading", "Loading the companies you follow…")}</p>
       ) : rows.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground" data-follow-empty>{t("accountView.followEmpty", "You don't follow any company yet. Follow one to see its open jobs in your field and get its new postings by email: tap Follow on a job above, or type a company's name below.")}</p>
+        <p className="mt-3 text-sm text-muted-foreground" data-follow-empty>{t("accountView.followEmpty", "You don't follow any company yet. Follow one to see its open jobs in your field and get its new postings by email: type its name below.")}</p>
       ) : (
         <ul className="mt-3 space-y-2">
           {shown.map((r) => {

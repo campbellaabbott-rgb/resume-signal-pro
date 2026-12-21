@@ -1,6 +1,6 @@
 // Saved job searches with "new since your last visit" counts. Counts come
-// from the job-board list action (countOnly + newSince watermark) — one
-// cheap SQL count per search, no AI. Opening a search advances the
+// from the job-board list action (countOnly + newSince watermark, asked once
+// a visit by lib/saved-search-news, which Today reads too). Opening a search advances the
 // watermark and lands on /jobs with the filters applied.
 //
 // THE ROWS OF THE ONE EMAIL CARD (2026-12-21). Each search was listed twice on
@@ -16,8 +16,8 @@ import { BellRing, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { writeWithDigestLocale } from "@/lib/saved-search-locale";
-import { invokeJobBoard } from "@/lib/invoke-job-board";
-import { searchToQuery, searchToBoardBody, type JobSearchParams } from "@/lib/job-search-params";
+import { holdNewCounts, newSinceCounts, openSavedSearch } from "@/lib/saved-search-news";
+import type { JobSearchParams } from "@/lib/job-search-params";
 import { count as fmtCount } from "@/lib/format";
 import { SEARCHES_CHANGED_EVENT as SAVED_SEARCHES_CHANGED } from "@/lib/account-job-actions";
 import { failureOf, failureText, withTimeout, type CallFailure } from "@/lib/settings-call";
@@ -28,10 +28,9 @@ import { readSavedSearches } from "@/lib/saved-searches-read";
  * an account may hold 100 (owner_row_cap), so the 21st search on mailed with
  * no bell on this page to turn it off, and the header said "20 saved". The
  * list reads up to the cap; the "new since" badges, one board count each,
- * stay on the newest BADGE_COUNTS.
+ * stay on the newest twenty (lib/saved-search-news).
  */
 export const SAVED_SEARCH_CAP = 100;
-export const BADGE_COUNTS = 20;
 
 interface SavedSearch {
   id: string;
@@ -42,19 +41,6 @@ interface SavedSearch {
   fit_threshold?: number; // 0 = any new; 10 = possible+; 20 = strong-only
   /** 'daily' for the alert-flavoured saves (/jobs "Alert me", watch company), 'weekly' otherwise. */
   digest_cadence?: string | null;
-}
-
-/**
- * WHAT THE BOARD SHOWS WHEN THE SEARCH IS OPENED (S13-118). Searches saved
- * while the board offered its "agent-ready" filter carry sendableOnly, which
- * the board no longer reads from a link (it drops agentOnly), so opening one
- * shows the whole board. The badge counted the narrowed board all the same,
- * a number the page it opens never shows. The count and the link now read
- * the same params: without the narrowing.
- */
-export function openedParams(p: JobSearchParams): JobSearchParams {
-  const { sendableOnly: _narrowing, ...rest } = p ?? ({} as JobSearchParams);
-  return rest;
 }
 
 /**
@@ -84,6 +70,7 @@ export function SavedSearchesCard() {
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
+    const letGo = holdNewCounts();
     /**
      * The rows, and on the first read the "new since" badges. A re-read after
      * a change elsewhere on the page (Emails & alerts, a follow, Jobs for
@@ -104,35 +91,10 @@ export function SavedSearchesCard() {
       setLoaded(true);
       if (!withCounts) return;
       // New-since counts, best effort, in parallel.
-      const counts = await Promise.all(
-        rows.slice(0, BADGE_COUNTS).map(async (row) => {
-          // The badge counts the board the search's link opens (S13-118).
-          const s = { ...row, params: openedParams(row.params as JobSearchParams) };
-          try {
-            const { data: res } = await invokeJobBoard({
-              // MAPPED, not spread. `...s.params` sent `company` — a key the
-              // board does not read — so the employer scope vanished and this
-              // badge counted the whole corpus. Watching one employer showed
-              // thousands of "new since your last visit".
-              // NEW BY THE DIGEST'S RULE (NB-21): newSince counts a posting the
-              // employer dated after the watermark OR one the board first saw
-              // after it, as the alert mail does. postedAfter read the
-              // employer's date alone, so the badge missed postings the mail
-              // counted (an older-dated posting the board only just found).
-              body: { action: "list", ...searchToBoardBody(s.params as JobSearchParams), countOnly: true, newSince: s.last_seen_at },
-            });
-            // countCapped means "at least this many" — the badge shows 10,000+
-            // rather than passing the board's cap off as an exact figure.
-            const r = res as { total?: number; countCapped?: boolean } | null;
-            return [s.id, { n: r?.total ?? 0, capped: r?.countCapped === true }] as const;
-          } catch {
-            return [s.id, { n: 0, capped: false }] as const;
-          }
-        }),
-      );
+      const counts = await newSinceCounts(rows);
       if (!mounted.current) return;
       // Merged: a re-read of the rows that landed meanwhile keeps these badges.
-      setNewCounts((prev) => ({ ...prev, ...Object.fromEntries(counts) }));
+      setNewCounts((prev) => ({ ...prev, ...counts }));
     };
     void load(true);
     // A search changed elsewhere on this page is shown at once: Jobs for
@@ -144,7 +106,7 @@ export function SavedSearchesCard() {
       void load(false);
     };
     window.addEventListener(SAVED_SEARCHES_CHANGED, reload);
-    return () => { mounted.current = false; readSeq.current++; window.removeEventListener(SAVED_SEARCHES_CHANGED, reload); };
+    return () => { mounted.current = false; readSeq.current++; window.removeEventListener(SAVED_SEARCHES_CHANGED, reload); letGo(); };
   }, [attempt]);
 
   /** Said to the page after a change here lands, so Emails & alerts and Companies you follow re-read it. */
@@ -152,10 +114,7 @@ export function SavedSearchesCard() {
     try { window.dispatchEvent(new CustomEvent(SAVED_SEARCHES_CHANGED, { detail: { from: "saved-searches" } })); } catch { /* no window */ }
   };
 
-  const open = async (s: SavedSearch) => {
-    void writeWithDigestLocale(i18n.language, (lang) => table().update({ last_seen_at: new Date().toISOString(), ...lang }).eq("id", s.id)).then(() => {}, () => {});
-    navigate(searchToQuery(openedParams(s.params)));
-  };
+  const open = (s: SavedSearch) => openSavedSearch(s, i18n.language, navigate);
 
   // A refused delete puts the row back where it was: a search that is still
   // saved, and may still mail, is never shown as gone.
@@ -238,32 +197,8 @@ export function SavedSearchesCard() {
     );
   }
 
-  // Aggregate the per-search "new since last visit" counts into one headline —
-  // the strongest reason to come back is knowing there's something new waiting.
-  const totalNew = Object.values(newCounts).reduce((sum, c) => sum + c.n, 0);
-  // A capped count is "at least" (NB-21): the headline says so, as the badge does.
-  const anyCapped = Object.values(newCounts).some((c) => c.capped);
-
   return (
     <div className="mb-3" data-saved-searches>
-      {totalNew > 0 && (
-        <button
-          onClick={() => {
-            // Open the search with the most new matches (most worth the click).
-            const top = [...searches].sort((a, b) => (newCounts[b.id]?.n ?? 0) - (newCounts[a.id]?.n ?? 0))[0];
-            if (top) open(top);
-          }}
-          className="w-full flex items-center gap-2 mb-3 rounded-xl border border-primary/25 bg-primary/5 px-3 py-2.5 text-left hover:bg-primary/10 transition-colors"
-        >
-          <BellRing className="w-4 h-4 text-primary shrink-0" />
-          <span className="text-sm text-foreground font-medium" data-new-headline={anyCapped ? "capped" : "exact"}>
-            {anyCapped
-              ? t("mailPrefs.newHeadlineCapped", "{{n}} new jobs match your saved searches since your last visit", { n: `${new Intl.NumberFormat(i18n.language).format(totalNew)}+` })
-              : t("accountPage.ssNewHeadline", "{{count}} new jobs match your saved searches since your last visit", { count: totalNew })}
-          </span>
-          <span className="ml-auto text-[11px] text-primary font-semibold shrink-0 whitespace-nowrap">{t("accountPage.ssView", "View →")}</span>
-        </button>
-      )}
       <div className="space-y-1.5">
         {searches.map((s) => (
           <div key={s.id} className="flex flex-wrap items-center gap-2 border border-border/50 rounded-lg px-3 py-2" data-notif-search={s.id}>

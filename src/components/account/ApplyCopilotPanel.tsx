@@ -195,9 +195,10 @@ export function ApplyCopilotPanel({
     toast.success(t("accountView.kitSaved", "Kit saved."));
   };
 
-  // Ready to prep = has a posting description + a resume to tailor, no kit yet.
+  // Ready to prep = still only saved, with a posting description and a resume to
+  // tailor. A job already applied to needs no prepping (2026-12-21).
   const preppable = useMemo(
-    () => apps.filter((a) => (a.job_posting?.trim().length ?? 0) > 30 && (resumeFor(a)?.trim().length ?? 0) >= 50),
+    () => apps.filter((a) => a.status === "saved" && (a.job_posting?.trim().length ?? 0) > 30 && (resumeFor(a)?.trim().length ?? 0) >= 50),
     [apps, resumeFor],
   );
   // Prep strongest fit first: if the daily generation limit cuts the batch
@@ -209,9 +210,11 @@ export function ApplyCopilotPanel({
   const pending = preppable
     .filter((a) => !unsaved[a.id] && (!a.kit || missingLetter(a)))
     .sort((a, b) => (b.fit_pct ?? -1) - (a.fit_pct ?? -1));
-  const prepped = preppable.filter((a) => a.kit);
+  // A kit made earlier stays here to open whatever became of the job.
+  const prepped = apps.filter((a) => a.kit);
+  const total = new Set([...preppable, ...prepped].map((a) => a.id)).size;
 
-  if (preppable.length === 0) return null;
+  if (total === 0) return null;
 
   const prepAll = async () => {
     if (!proActive || busy) return;
@@ -329,7 +332,7 @@ export function ApplyCopilotPanel({
       <div className="flex items-center gap-2 mb-1">
         <Sparkles className="w-4 h-4 text-primary" />
         <h2 className="font-semibold text-foreground text-sm">{t("accountPage.acTitle", "Application co-pilot")}</h2>
-        <span className="ml-auto text-xs text-muted-foreground">{t("accountPage.acPreppedCount", "{{done}}/{{total}} prepped", { done: prepped.filter((a) => !unsaved[a.id]).length, total: preppable.length })}</span>
+        <span className="ml-auto text-xs text-muted-foreground">{t("accountPage.acPreppedCount", "{{done}}/{{total}} prepped", { done: prepped.filter((a) => !unsaved[a.id]).length, total })}</span>
       </div>
       <p className="text-[11px] text-muted-foreground mb-3">
         {t("accountPage.acBlurb", "We tailor a resume + cover letter to each saved posting — grounded against your real resume, no invented facts. You review and apply on the company's own site.")}

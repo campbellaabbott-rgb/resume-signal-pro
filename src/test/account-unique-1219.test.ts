@@ -96,7 +96,7 @@ describe("the account's order", () => {
   // Four views since 2026-12-21: the order is held inside each.
   const view = (name: string) => page.slice(pos(`<AccountView name="${name}"`), page.indexOf("</AccountView>", pos(`<AccountView name="${name}"`)));
   it.each([
-    ["today", ["doNext.length > 0", "<InterviewsHub", "<ClosedReplacementsPanel", 'data-testid="welcome-job-steps"', "<JobsForYouCard", "<WeeklyGoal"]],
+    ["today", ["doNext.length > 0", "<SavedSearchNews", "<InterviewsHub", "<ClosedReplacementsPanel", 'data-testid="welcome-job-steps"', "<JobsForYouCard", "<WeeklyGoal"]],
     ["applications", ['id="pipeline"', "<AddApplication", "<ApplyCopilotPanel", "<CompaniesYouFollow", "<ApplicationInsights"]],
     ["resume", ['id="resume-tools"', 'id="matching-resume"', "latestFixPlan?.fix_plan", "<GapReport", "<YourMarketCard", 'data-testid="score-history-row"']],
     ["settings", ['id="plan"', "<WithdrawalPanel", "<CreditsAndPurchases", "<AccountSettingsCards", "<SecurityCard", "<DataPrivacyCard"]],
@@ -115,7 +115,7 @@ describe("the account's order", () => {
   });
 
   it("puts every card and every row piece inside its own boundary", () => {
-    for (const card of ["JobsForYouCard", "InterviewsHub", "WeeklyGoal", "CompaniesYouFollow", "YourMarketCard",
+    for (const card of ["SavedSearchNews", "JobsForYouCard", "InterviewsHub", "WeeklyGoal", "CompaniesYouFollow", "YourMarketCard",
       "ClosedReplacementsPanel", "ApplicationInsights", "GapReport", "LocalHistoryOffer", "AgentBridgeCard", "ApplyQueuePanel",
       "ApplyCopilotPanel", "ProSubscriptionCard", "WithdrawalPanel", "CreditsAndPurchases", "SecurityCard", "AccountSettingsCards", "DataPrivacyCard",
       "TrackerRowIntel", "CloseWindowLine", "FollowButton", "FollowUpNudge"]) {

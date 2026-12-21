@@ -174,13 +174,48 @@ describe("with a résumé", () => {
     expect(await screen.findByLabelText("Nurse 25 is in your tracker")).toBeTruthy();
   });
 
-  it("a posting already tracked shows In tracker and writes nothing", async () => {
-    mount({ trackedJobIds: new Set(["greenhouse:acme:25"]) });
+  const titlesOf = () => within(screen.getByTestId("jobs-for-you-rows")).getAllByRole("listitem").map((li) => li.querySelector("p")!.textContent);
+  const ids = (...n: number[]) => new Set(n.map((x) => `greenhouse:acme:${x}`));
+
+  it("a posting already tracked is not suggested, and the next best match takes its place", async () => {
+    mount({ trackedJobIds: ids(25, 22) });
     await screen.findByTestId("jobs-for-you-rows");
-    const b = screen.getByLabelText("Nurse 25 is in your tracker") as HTMLButtonElement;
-    expect(b.disabled).toBe(true);
-    fireEvent.click(b);
-    expect(h.inserts.filter((i) => i.table === "user_applications")).toEqual([]);
+    expect(titlesOf()).toEqual(["Nurse 24", "Nurse 23", "Nurse 21", "Nurse 20", "Nurse 19", "Nurse 18"]);
+    expect(h.board.filter((b) => b.action === "list")).toHaveLength(1);
+  });
+
+  it("one saved from the card stays put as In tracker, and is gone at the next load, filled from what was read", async () => {
+    const props = { userId: "u1", resumeText: RESUME, industry: "healthcare" };
+    const card = (t: Set<string>) => <MemoryRouter><JobsForYouCard {...props} trackedJobIds={t} /></MemoryRouter>;
+    const view = render(card(new Set()));
+    await screen.findByTestId("jobs-for-you-rows");
+    fireEvent.click(screen.getByLabelText("Save Nurse 24 to your tracker"));
+    await screen.findByLabelText("Nurse 24 is in your tracker");
+    view.rerender(card(ids(24)));
+    expect(titlesOf()).toEqual(["Nurse 25", "Nurse 24", "Nurse 23", "Nurse 22", "Nurse 21", "Nurse 20"]);
+    view.unmount();
+    const reads = h.board.length;
+    render(card(ids(24)));
+    await screen.findByTestId("jobs-for-you-rows");
+    expect(titlesOf()).toEqual(["Nurse 25", "Nurse 23", "Nurse 22", "Nurse 21", "Nurse 20", "Nurse 19"]);
+    expect(h.board.length, "the board was read again").toBe(reads);
+  });
+
+  it("when most of what was kept has since been tracked, the board is read again rather than showing a short list", async () => {
+    const first = mount();
+    await screen.findByTestId("jobs-for-you-rows");
+    first.unmount();
+    mount({ trackedJobIds: ids(25, 24, 23, 22, 21, 20, 19) });
+    await screen.findByTestId("jobs-for-you-rows");
+    expect(titlesOf()).toEqual(["Nurse 18", "Nurse 17", "Nurse 16", "Nurse 15", "Nurse 14", "Nurse 13"]);
+  });
+
+  it("every match tracked: one line says so, with the way to the board", async () => {
+    h.listRows = [row(1), row(2)];
+    mount({ trackedJobIds: ids(1, 2) });
+    expect(await screen.findByText("The best matches right now are all in your tracker.")).toBeTruthy();
+    expect(screen.getByText("See all on the board")).toBeTruthy();
+    expect(screen.queryByText(/No live matches right now/)).toBeNull();
   });
 
   it("Email me saves this search with the daily digest on, in the page's language", async () => {
