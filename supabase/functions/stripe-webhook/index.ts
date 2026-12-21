@@ -89,7 +89,8 @@ import { commissionCentsFor } from "../_shared/affiliate-commission.ts";
 // finds nothing.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, payments lane, S14X-076, S14X-081, S14X-084, S14X-152, S14X-042): a second live Pro plan alerts the owner, a redelivered expired or failed checkout is one row and one mail, an abandoned checkout keeps no address, a refunded first invoice reaches its commission, and a paid session records one conversion.
 // 2026-11-21.1 (bug reconcile 2026-11-19, lane payments-webhook: S9-026, S9-027, S10-074, S10-075, S11-066, S11-080, S14X-152, AR-02): a refund takes back only the grants of the period it paid for and only its own pack's unspent credits; a claim or an order row the database could not write, a résumé reference it could not read and a delivery that threw answer 500 so Stripe sends the event again; the 'received' log row is written before the work; a paid session reaches the funnel's last stage; and a decline whose mail door cannot be asked still mails the owner.
-const FN_BUILD = "stripe-webhook.2026-11-21.1";
+// 2026-12-21.1 (bug sweep, 2026-12-21): the subscription mails link to /account#plan, where Manage subscription is; plain /account now opens on Today.
+const FN_BUILD = "stripe-webhook.2026-12-21.1";
 const BUILD_HEADER = { "x-fn-build": FN_BUILD };
 
 // HOW LONG A MAKER HOLDS AN ORDER (20261011144000, CP-019). The lease
@@ -881,7 +882,7 @@ async function sendSubscriptionNotice(
     currency: price.currency ?? "usd",
     interval: price.recurring?.interval ?? "month",
     trialEnd,
-    accountUrl: "https://resumebooster.work/account",
+    accountUrl: "https://resumebooster.work/account#plan",
     portalLoginUrl: /^https:\/\/billing\.stripe\.com\//.test(loginUrl) ? loginUrl : null,
     withdrawal: kind === "confirmation" && euUkSalesOn(env) && inWithdrawalTerritory(buyerCountry)
       ? { until: new Date((Number.isFinite(startedMs) && startedMs > 0 ? startedMs : Date.now()) + WITHDRAWAL_DAYS * 86_400_000).toISOString(), contact: env("SUPPORT_EMAIL") ?? "resumeboostersupp@gmail.com" }

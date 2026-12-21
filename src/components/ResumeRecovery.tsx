@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Upload, FileText, X, Loader2, AlertCircle, Sparkles, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,18 @@ interface ResumeRecoveryProps {
   askPosting?: boolean;
 }
 
+/** parse-pdf's and parse-docx's own limit. */
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
+/** By the browser's type, else the file's name: some systems hand over a PDF with no type. */
+function fileKind(file: File): "pdf" | "docx" | "txt" | null {
+  const name = file.name.toLowerCase();
+  if (file.type === "application/pdf" || name.endsWith(".pdf")) return "pdf";
+  if (file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || name.endsWith(".docx")) return "docx";
+  if (file.type === "text/plain" || name.endsWith(".txt")) return "txt";
+  return null;
+}
+
 export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: ResumeRecoveryProps) {
   const { toast } = useToast();
   const { t } = useTranslation();
@@ -32,31 +44,31 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
   const [isExtracting, setIsExtracting] = useState(false);
   const [postingInput, setPostingInput] = useState("");
 
-  const isValidFileType = (file: File) => {
-    const validTypes = [
-      "application/pdf",
-      "text/plain",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    ];
-    return validTypes.includes(file.type) || file.name.toLowerCase().endsWith(".docx");
-  };
+  // The read whose answer counts: a file removed or replaced while it was
+  // being read must not fill the box, or the analysis is made from it.
+  const reading = useRef(0);
 
   const clearFile = () => {
+    reading.current++;
+    setIsExtracting(false);
     setSelectedFile(null);
     setExtractedText("");
   };
 
   const extractFromFile = useCallback(
-    async (file: File) => {
+    async (file: File, kind: "pdf" | "docx" | "txt") => {
+      const mine = ++reading.current;
+      const current = () => reading.current === mine;
       setIsExtracting(true);
       setExtractedText("");
 
       try {
-        if (file.type === "text/plain") {
+        if (kind === "txt") {
           // In the encoding it was saved in (S14X-283): a UTF-16 file read as
           // UTF-8 came back with a NUL beside every letter. Text that is still
           // not readable is refused below like any file we could not read.
           const { text, garbled } = await readTextFile(file);
+          if (!current()) return;
           if (garbled) throw new Error("unreadable text file");
           setExtractedText(text);
           toast({ title: t("resumeRecovery.toastTextLoaded"), description: t("resumeRecovery.toastTextLoadedDesc") });
@@ -66,10 +78,11 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
         const formData = new FormData();
         formData.append("file", file);
 
-        if (file.type === "application/pdf") {
+        if (kind === "pdf") {
           const { data, error } = await supabase.functions.invoke("parse-pdf", {
             body: formData,
           });
+          if (!current()) return;
           if (error) throw error;
 
           if (data?.success && data?.text) {
@@ -87,6 +100,7 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
         const { data, error } = await supabase.functions.invoke("parse-docx", {
           body: formData,
         });
+        if (!current()) return;
         if (error) throw error;
 
         if (data?.success && data?.text) {
@@ -99,6 +113,7 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
       } catch (err) {
         console.error("Resume recovery parsing error:", err);
         const refused = await parseFailureCopyFromError(t, err);
+        if (!current()) return;
         toast({
           title: refused?.title ?? t("resumeRecovery.toastCouldNotRead"),
           description: refused?.description ?? t("resumeRecovery.toastCouldNotReadDesc"),
@@ -106,10 +121,33 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
         });
         clearFile();
       } finally {
-        setIsExtracting(false);
+        if (current()) setIsExtracting(false);
       }
     },
     [toast, t],
+  );
+
+  /** A dropped file passes no picker filter: one we cannot read is refused in words, never ignored. */
+  const takeFile = useCallback(
+    (file: File | undefined) => {
+      if (!file) return;
+      const kind = fileKind(file);
+      if (!kind) {
+        toast({
+          title: t("homepage.toast.unsupportedFileType"),
+          description: t("homepage.toast.unsupportedFileTypeDescription"),
+          variant: "destructive",
+        });
+        return;
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        toast({ title: t("homepage.toast.fileTooLarge"), description: t("homepage.toast.fileTooLargeDescription"), variant: "destructive" });
+        return;
+      }
+      setSelectedFile(file);
+      void extractFromFile(file, kind);
+    },
+    [extractFromFile, toast, t],
   );
 
   const handleDrop = useCallback(
@@ -117,24 +155,17 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
       e.preventDefault();
       setDragOver(false);
 
-      const file = e.dataTransfer.files[0];
-      if (file && isValidFileType(file)) {
-        setSelectedFile(file);
-        void extractFromFile(file);
-      }
+      takeFile(e.dataTransfer.files[0]);
     },
-    [extractFromFile],
+    [takeFile],
   );
 
   const handleFileChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (file && isValidFileType(file)) {
-        setSelectedFile(file);
-        void extractFromFile(file);
-      }
+      takeFile(e.target.files?.[0]);
+      e.target.value = "";
     },
-    [extractFromFile],
+    [takeFile],
   );
 
   const canAnalyze = mode === "paste" ? !!textInput.trim() : !!extractedText.trim();
