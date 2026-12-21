@@ -1257,9 +1257,10 @@ export default function Account() {
                         className="text-xs text-primary border border-primary/40 rounded-full px-2 py-0.5 hover:bg-primary/10"
                         onClick={() => {
                           /* Grounded in stored fields only — company, role,
-                             and the tracked date; nothing invented (2026-07-25
-                             audit upgrade). */
-                          const when = app.status_changed_at ? fmtDate(app.status_changed_at, { lng }) : "";
+                             and the day applied (never the last stage change),
+                             left out when the row has none; nothing invented
+                             (2026-07-25 audit upgrade). */
+                          const when = app.applied_at ? fmtDate(app.applied_at, { lng }) : "";
                           const draft = t("accountView.followUpDraft",
                             "Subject: Following up on my {{role}} application\n\nHi {{company}} team,\n\nI applied for the {{role}} role{{when}} and remain very interested. I'd welcome any update on where the process stands — and I'm happy to provide anything further that would be useful.\n\nThank you for your time.",
                             { role: app.role ?? "", company: app.company ?? "", when: when ? t("accountView.followUpWhen", " on {{date}}", { date: when }) : "" });

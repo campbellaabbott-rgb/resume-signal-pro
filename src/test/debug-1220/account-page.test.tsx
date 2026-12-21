@@ -277,3 +277,19 @@ it("a version name whose save changes no row goes back and says so", async () =>
   expect(document.body.textContent).not.toContain("Renamed CV");
   expect(world.toasts.error).toContain("That didn't work. Try again in a minute.");
 });
+
+// The draft said "I applied on" with the day of the last stage change.
+it("the follow-up draft names the day applied, and no date when there is none", async () => {
+  const copied: string[] = [];
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (s: string) => { copied.push(s); } } });
+  const ago = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
+  world.db.user_applications = [
+    app(1, { applied_at: "2026-03-04", status_changed_at: ago(20) }),
+    app(2, { applied_at: null, status_changed_at: ago(15) }),
+  ];
+  await mount();
+  for (const b of screen.getAllByRole("button", { name: "Copy follow-up draft" }).slice(0, 2)) fireEvent.click(b);
+  await settle();
+  expect(copied[0]).toMatch(/I applied for the Role 1 role on (4 Mar|Mar 4),? 2026 and/);
+  expect(copied[1]).toContain("I applied for the Role 2 role and remain");
+});
