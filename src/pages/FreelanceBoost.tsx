@@ -310,7 +310,13 @@ export default function FreelanceBoost() {
     try {
       // The purchase this link holds: the importer runs only for a Freelance Boost buyer.
       const { data, error } = await supabase.functions.invoke("import-freelance-profile", { body: { profileText: text, sessionId } });
-      if (error || !data?.success) throw new Error(data?.error || error?.message || "Import failed");
+      if (error || !data?.success) {
+        // A refusal's own sentence is in the answer's body; error.message is
+        // always "Edge Function returned a non-2xx status code".
+        const answer = (error as { context?: Response } | null)?.context;
+        const body = typeof answer?.json === "function" ? await answer.json().catch(() => null) as { error?: string } | null : null;
+        throw new Error(data?.error || body?.error || "Try pasting the text directly.");
+      }
       if (!data.data.projects.length) {
         toast({ title: "Nothing importable found", description: "The text didn't contain recognizable projects — the manual form below works just as well.", variant: "destructive" });
         return;
