@@ -20,7 +20,13 @@ const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Rationale: docs/job-board-index-notes.md#n1897-const-term_re-new-map-string-regexp
 const TERM_RE = new Map<string, RegExp>();
-const containsTerm = (haystack: string, term: string) => {
+// A term starts and ends on a word edge, so its first word is a whole word of any text stating it. A text's
+// words, listed once, rule out most terms before a pattern is built: a cold isolate ran out of CPU on twenty.
+const FIRST_WORD = new Map(DICTIONARY.map((t) => [t, /^[a-z0-9]+/.exec(t)?.[0]]));
+const wordsOf = (lower: string) => new Set(lower.match(/[a-z0-9]+/g));
+const containsTerm = (haystack: string, term: string, words?: Set<string>) => {
+  const first = words && FIRST_WORD.get(term);
+  if (first && !words.has(first)) return false;
   let re = TERM_RE.get(term);
   if (!re) {
     re = new RegExp(`(^|[^a-z0-9])${escapeRegex(term)}([^a-z0-9]|$)`, "i");
@@ -139,9 +145,10 @@ export function scanResume(resumeText: string): ResumeScan {
   const lower = resumeText.toLowerCase();
   // Rationale: docs/job-board-index-notes.md#n1903-const-terms-string
   const terms: string[] = [];
+  const words = wordsOf(lower);
   for (const term of DICTIONARY) {
     if (terms.some((p) => p.includes(term))) continue;
-    if (containsTerm(lower, term)) terms.push(term);
+    if (containsTerm(lower, term, words)) terms.push(term);
   }
   // Read once here for the same reason the term list is: it is a property of
   // the résumé, not of the posting, and fit-batch asks about twenty postings.
@@ -159,10 +166,11 @@ export function computeFit(
   const scan = typeof resume === "string" ? scanResume(resume) : resume;
 
   const postingTerms: string[] = [];
+  const words = wordsOf(postingLower);
   for (const term of DICTIONARY) {
     if (postingTerms.length >= maxTerms) break;
     if (postingTerms.some((p) => p.includes(term))) continue;
-    if (containsTerm(postingLower, term)) postingTerms.push(term);
+    if (containsTerm(postingLower, term, words)) postingTerms.push(term);
   }
 
   // Rationale: docs/job-board-index-notes.md#n1905-const-matched-postingterms-filter-t-cont
@@ -335,8 +343,9 @@ export function resumeRoleTerms(resumeText: string, limit = 4): string[] {
     ...TITLE_VOCAB.map((term) => ({ term, coined: false })),
     ...headlineCompounds(lower, lead).map((term) => ({ term, coined: true })),
   ];
+  const words = wordsOf(lower);
   for (const { term, coined } of candidates) {
-    if (!containsTerm(lower, term)) continue;
+    if (!containsTerm(lower, term, words)) continue;
     const single = !term.includes(" ");
     if (single && GENERIC_SINGLES.has(term)) continue;
     const inHead = containsTerm(head, term);

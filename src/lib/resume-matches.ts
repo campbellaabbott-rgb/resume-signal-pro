@@ -207,13 +207,23 @@ export async function findResumeMatches(
   let fitLimit: FitLimit | null = null;
   for (let i = 0; i < jobs.length; i += FIT_BATCH) {
     const ids = jobs.slice(i, i + FIT_BATCH).map((j) => String(j.id));
-    // A batch that does not answer in 15 seconds is counted unscored, like a failed one.
+    // A batch that does not answer in 15 seconds is a failed one. A failed batch is
+    // asked once more: a cold scorer ran out of CPU (546) and answered the same
+    // twenty a second later. A spent allowance (429) is never asked again.
     let data: unknown = null;
     let error: unknown = null;
-    try { ({ data, error } = await withTimeout(supabase.functions.invoke("job-fit", { body: { action: "fit-batch", resumeText, ids } }))); } catch (e) { error = e; }
-    const payload = data as { fits?: Record<string, number | null> } | null;
+    let refusal: Awaited<ReturnType<typeof fitRefusal>> = { status: null, body: null };
+    let payload: { fits?: Record<string, number | null> } | null = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      data = null;
+      error = null;
+      try { ({ data, error } = await withTimeout(supabase.functions.invoke("job-fit", { body: { action: "fit-batch", resumeText, ids } }))); } catch (e) { error = e; }
+      payload = data as { fits?: Record<string, number | null> } | null;
+      if (!error && payload?.fits) break;
+      refusal = await fitRefusal(error);
+      if (refusal.status === 429) break;
+    }
     if (error || !payload?.fits) {
-      const refusal = await fitRefusal(error);
       if (refusal.status === 429) {
         fitLimit = {
           limit: typeof refusal.body?.limit === "number" ? refusal.body.limit : null,

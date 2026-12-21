@@ -42,7 +42,8 @@ import { unscoredReason, type UnscoredReason } from "./score-rows.ts";
 // 2026-11-12.2 (the round's integration, S14X-052): a résumé the scan recognised no term in scores every held description null with no_resume_terms, not 0%.
 // 2026-11-21.1 (reconcile lane fit-digest, MATCH-04): a posting is scored by _shared/board-fit.ts, the one scorer the tracker shares. The score is the one this function gave before; its chips name only terms the posting states outside its equal-opportunity and benefits sentences, so "veteran", "dental" or "life insurance" is never a skill to add.
 // 2026-12-19.1 (match lane match1219-place, match bench 2026-12-19): fit-terms returns the résumé's own place (`place`, read off its header by _shared/resume-place.ts), the board filter it becomes (`placeSearch`) and the years its employment dates evidence (`years`) beside `terms`, so the site searches where the reader can work; resumeYears no longer counts a degree's date range, and the title vocabulary carries warehouse/shift leads and supervisors. `terms` is unchanged for a caller that reads nothing else.
-const FN_BUILD = "job-fit.2026-12-19.2";
+// 2026-12-21.1: a cold batch of twenty spends about a quarter of the CPU (_shared/fit-score.ts lists a posting's words before it runs a pattern); every score is unchanged.
+const FN_BUILD = "job-fit.2026-12-21.1";
 
 // x-rb-bucket is deliberately NOT in Allow-Headers: a browser cannot send it,
 // and a server caller does not preflight.
