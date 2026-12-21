@@ -19,7 +19,7 @@ import { CalendarClock, History } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { date as fmtDate } from "@/lib/format";
 import {
-  calendarDaysUntil, interviewSignals, isUpcomingInterview,
+  INTERVIEW_OFF, calendarDaysUntil, interviewSignals, isUpcomingInterview,
   type InterviewSignal, type TrackedApplication,
 } from "@/lib/interviewAttribution";
 
@@ -33,7 +33,7 @@ interface AppRow extends TrackedApplication {
 export function InterviewsHub({ applications }: { applications: AppRow[] }) {
   const { t, i18n } = useTranslation();
   const upcoming = applications
-    .filter((a) => isUpcomingInterview(a.interview_at))
+    .filter((a) => isUpcomingInterview(a.interview_at) && !INTERVIEW_OFF.has(a.status ?? ""))
     .sort((a, b) => Date.parse(a.interview_at!) - Date.parse(b.interview_at!))
     .slice(0, 4);
 

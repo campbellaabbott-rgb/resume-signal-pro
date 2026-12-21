@@ -72,6 +72,9 @@ export type InterviewSignal = {
 
 const DAY = 86_400_000;
 
+/** Stages where a saved interview date is history: the date stays on the row for its record, and is never announced as coming up. */
+export const INTERVIEW_OFF: ReadonlySet<string> = new Set(["rejected", "no_response"]);
+
 /**
  * A date, or null. Rejects anything unparseable rather than yielding NaN into
  * arithmetic, where it would silently become 0 days and read as "today".

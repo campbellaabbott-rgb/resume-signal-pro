@@ -155,3 +155,17 @@ it("an application added by hand is dated the reader's own day", async () => {
     expect(world.inserted).toMatchObject({ company: "Acme", applied_at: "2026-12-20" });
   } finally { if (tz === undefined) delete process.env.TZ; else process.env.TZ = tz; }
 });
+
+// A rejection keeps the interview date for the record; the page went on
+// announcing "Interview with Turned Down Co in 3 days".
+it("an interview on a rejected or closed-out application is not announced", async () => {
+  world.db.user_applications = [
+    app(1, { status: "rejected", interview_at: inDays(3), company: "Turned Down Co" }),
+    app(2, { status: "no_response", interview_at: inDays(4), company: "Silent Co" }),
+    app(3, { status: "interviewing", interview_at: inDays(5), company: "Live Co" }),
+  ];
+  await mount();
+  expect(document.body.textContent).toContain("Interview with Live Co in 5 days");
+  expect(document.body.textContent).not.toMatch(/Interview with (Turned Down|Silent) Co/);
+  expect(document.body.textContent).not.toMatch(/In [34] days/);
+});

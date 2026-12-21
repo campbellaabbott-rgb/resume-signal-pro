@@ -77,6 +77,7 @@ const boardHiringVerdict: HiringVerdictFn = (curve, growth) =>
 import { GapReport } from "@/components/account/GapReport";
 import { type Fit, REMEASURE_PAUSE_MS, REMEASURE_PER_LOAD, autoRemeasureAllowance, gapBasisScanId, readGapFits, remeasureKey, resumeFingerprint, rowsToRemeasure, skillGapOf, spendAutoRemeasure, writeGapFits } from "@/lib/gap-report";
 import { InterviewsHub } from "@/components/account/InterviewsHub";
+import { INTERVIEW_OFF } from "@/lib/interviewAttribution";
 import { JobsForYouCard } from "@/components/account/JobsForYouCard";
 import { useResumeFileImport } from "@/components/account/ResumeFileImport";
 import { WeeklyGoal } from "@/components/account/WeeklyGoal";
@@ -504,7 +505,7 @@ export default function Account() {
     // at local midnight or today's interview disappears west of UTC (audit).
     const ivMs = (iso: string) => Date.parse(iso.slice(0, 10) + "T00:00:00");
     const upcoming = applications
-      .filter((a) => a.interview_at && ivMs(a.interview_at) >= today.getTime())
+      .filter((a) => a.interview_at && !INTERVIEW_OFF.has(a.status) && ivMs(a.interview_at) >= today.getTime())
       .sort((a, b) => ivMs(a.interview_at!) - ivMs(b.interview_at!));
     for (const a of upcoming) items.push({ kind: "interview", app: a, n: Math.round((ivMs(a.interview_at!) - today.getTime()) / 86_400_000) });
     const quiet = applications
