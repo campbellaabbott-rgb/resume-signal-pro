@@ -352,6 +352,12 @@ export default function Account() {
   // grounding). Either a pinned scan or pasted text; null/null = the default
   // (latest scan), which is what matching always used implicitly before.
   const [matching, setMatching] = useState<{ scanId: string | null; text: string | null }>({ scanId: null, text: null });
+  // The pinned scan when it is older than the newest 50 the page reads: read
+  // by its id, so matching never falls back to the latest scan unsaid.
+  const [olderPinned, setOlderPinned] = useState<UserScan | null>(null);
+  const pinnedScan = matching.scanId
+    ? scans.find((s) => s.id === matching.scanId) ?? (olderPinned?.id === matching.scanId ? olderPinned : null)
+    : null;
   const [pasteOpen, setPasteOpen] = useState(false);
   // The job title Jobs for you read from the résumé: Companies you follow counts open roles in it.
   const [resumeRole, setResumeRole] = useState<string | null>(null);
@@ -385,7 +391,7 @@ export default function Account() {
   });
   // The résumé text matching should use, in explicit-choice-first order.
   const matchingResume = matching.text
-    ?? (matching.scanId ? scans.find((s) => s.id === matching.scanId)?.resume_text ?? null : null);
+    ?? pinnedScan?.resume_text ?? null;
   // With nothing pinned, the newest scan that HOLDS its text (S10-066). A
   // homepage rescan stores no text, so the newest scan alone left the gap
   // report, the morning queue and the apply copilot with no CV at all.
@@ -424,7 +430,7 @@ export default function Account() {
   // The basis is the scan that text came from, so a stored fit counts only
   // when it was measured against the text the report now reads (S10-066).
   const gapResume = matchingResume ?? latestResume;
-  const gapBasis = gapBasisScanId(matching, scansWithText);
+  const gapBasis = gapBasisScanId(matching, pinnedScan ? [...scansWithText, pinnedScan] : scansWithText);
   const [freshFits, setFreshFits] = useState<Record<string, Fit>>({});
   // What the re-measurement depends on: a status change or a note does not
   // start it again, a new posting or another version does.
@@ -667,6 +673,13 @@ export default function Account() {
     setProfileFailed(!!profileRes.error);
     if (!profileRes.error) {
       const prof = profileRes.data as { target_score?: number; matching_scan_id?: string | null; matching_resume_text?: string | null } | null;
+      const pinId = prof?.matching_scan_id ?? null;
+      if (!failed && pinId && !prof?.matching_resume_text && !cloudScans.some((s) => s.id === pinId)) {
+        const pinRes = await supabase.from("user_scans").select("*").eq("id", pinId).maybeSingle();
+        // No row: the scan is gone, and the card says so. An error is a failed read.
+        if (pinRes.error) setProfileFailed(true);
+        else setOlderPinned(pinRes.data ? mapScanRow(pinRes.data) : null);
+      }
       setTargetScore(prof?.target_score ?? null);
       setMatching({ scanId: prof?.matching_scan_id ?? null, text: prof?.matching_resume_text ?? null });
     }
@@ -886,7 +899,7 @@ export default function Account() {
   const trackedJobIds = useMemo(() => new Set(applications.map((a) => a.job_id).filter((x): x is string => !!x)), [applications]);
   // The board's facts beside each tracker row: one batched read per page load.
   const trackerIntel = useTrackerIntel(applications, appHealth, boardHiringVerdict);
-  const matchIndustry = (matching.scanId ? scans.find((s) => s.id === matching.scanId)?.industry : null) ?? scansWithText[0]?.industry ?? null;
+  const matchIndustry = pinnedScan?.industry ?? scansWithText[0]?.industry ?? null;
   const onJobTracked = (row: Record<string, unknown>, opts?: { update?: boolean }) => {
     const id = String(row.id ?? "");
     if (!id) return;
@@ -2012,7 +2025,7 @@ export default function Account() {
               {matching.text
                 ? t("accountPage.matchingPasted", "Pasted résumé ({{n}} characters)", { n: fmtCount(matching.text.length, { lng }) })
                 : matching.scanId
-                ? (() => { const s = scans.find((x) => x.id === matching.scanId); return s ? t("accountPage.matchingPinnedScan", "Pinned: {{name}} · {{date}}", { name: s.label ?? industryName(s.industry, t) ?? t("accountPage.matchingScan", "scan"), date: fmtDate(s.created_at, { lng }) }) : t("accountPage.matchingPinnedGone", "Pinned scan (no longer in your history)"); })()
+                ? (() => { const s = pinnedScan; return s ? t("accountPage.matchingPinnedScan", "Pinned: {{name}} · {{date}}", { name: s.label ?? industryName(s.industry, t) ?? t("accountPage.matchingScan", "scan"), date: fmtDate(s.created_at, { lng }) }) : t("accountPage.matchingPinnedGone", "Pinned scan (no longer in your history)"); })()
                 : latestResume
                 ? t("accountPage.matchingLatest", "Latest scan (default)")
                 // No scan holds any text: "Latest scan" named a document that does not exist.

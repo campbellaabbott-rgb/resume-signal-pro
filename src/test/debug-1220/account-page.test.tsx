@@ -20,6 +20,7 @@ const world = vi.hoisted(() => ({
   inserted: null as Row | null,
   fit: null as null | Promise<unknown>,
   noRow: [] as string[],
+  pinFails: false,
 }));
 
 vi.mock("sonner", () => ({
@@ -55,7 +56,7 @@ vi.mock("@/integrations/supabase/client", () => {
       insert: (r) => { op = "insert"; world.inserts++; world.inserted = r as Row; written = { id: "app-new", status: "applied", applied_at: "2026-12-19", ...(r as Row) }; return chain; },
       upsert: () => { op = "upsert"; written = {}; return chain; },
       delete: () => { op = "delete"; written = { id: "x" }; return chain; },
-      maybeSingle: async () => { const r = run(); return { ...r, data: Array.isArray(r.data) ? r.data[0] ?? null : r.data }; },
+      maybeSingle: async () => { if (table === "user_scans" && world.pinFails) return { data: null, error: { code: "57014" } }; const r = run(); return { ...r, data: Array.isArray(r.data) ? r.data[0] ?? null : r.data }; },
       single: async () => { const r = run(); return { ...r, data: Array.isArray(r.data) ? r.data[0] ?? null : r.data }; },
     };
     const chain: Record<string, unknown> = new Proxy({}, {
@@ -116,7 +117,7 @@ vi.mock("@/components/account/ConnectedAIsCard", () => ({ AccountSettingsCards: 
 vi.mock("@/components/account/WithdrawalPanel", () => ({ WithdrawalPanel: () => null }));
 vi.mock("@/components/account/ClosedReplacementsPanel", () => ({ ClosedReplacementsPanel: () => null }));
 vi.mock("@/components/account/LocalHistoryOffer", () => ({ LocalHistoryOffer: () => null }));
-vi.mock("@/components/account/JobsForYouCard", () => ({ JobsForYouCard: () => <div data-testid="jfy" /> }));
+vi.mock("@/components/account/JobsForYouCard", () => ({ JobsForYouCard: ({ resumeText }: { resumeText: string | null }) => <div data-testid="jfy">{resumeText}</div> }));
 
 import Account from "../../pages/Account";
 
@@ -134,7 +135,7 @@ const mount = async () => { const v = render(<MemoryRouter><Account /></MemoryRo
 
 beforeEach(() => {
   world.db = { user_scans: [SCAN], user_profiles: [], user_applications: [] };
-  world.reads = []; world.fail = []; world.toasts = { error: [], success: [] }; world.inserts = 0; world.fit = null; world.noRow = [];
+  world.reads = []; world.fail = []; world.toasts = { error: [], success: [] }; world.inserts = 0; world.fit = null; world.noRow = []; world.pinFails = false;
   auth.session = { access_token: "jwt", user: { id: "u1" } };
   localStorage.clear(); sessionStorage.clear();
 });
@@ -292,4 +293,27 @@ it("the follow-up draft names the day applied, and no date when there is none", 
   await settle();
   expect(copied[0]).toMatch(/I applied for the Role 1 role on (4 Mar|Mar 4),? 2026 and/);
   expect(copied[1]).toContain("I applied for the Role 2 role and remain");
+});
+
+const FIFTY = Array.from({ length: 50 }, (_, i) => ({ ...SCAN, id: `new-${i}`, label: `New ${i}` }));
+const OLD = { ...SCAN, id: "old", label: "Chosen CV", resume_text: "Ward nurse, twelve years in intensive care. ".repeat(6) };
+const pinned = [{ user_id: "u1", matching_scan_id: "old", matching_resume_text: null, target_score: 80 }];
+
+// The page reads the newest 50 scans; a pin older than those matched against
+// the latest scan while the card said it was gone.
+it("a pinned scan older than the newest 50 is read by its id and used", async () => {
+  world.db.user_scans = [...FIFTY, OLD]; world.db.user_profiles = pinned;
+  await mount();
+  expect(document.body.textContent).toContain("Pinned: Chosen CV");
+  expect(screen.getByTestId("jfy").textContent).toContain("Ward nurse");
+});
+
+it("a pinned scan that was deleted is said to be gone, and one that could not be read is said to have failed", async () => {
+  world.db.user_scans = [...FIFTY]; world.db.user_profiles = pinned;
+  await mount();
+  expect(document.body.textContent).toContain("Pinned scan (no longer in your history)");
+  cleanup();
+  world.db.user_scans = [...FIFTY, OLD]; world.pinFails = true;
+  await mount();
+  expect(screen.getByRole("alert").textContent).toContain("We couldn't load your matching résumé");
 });
