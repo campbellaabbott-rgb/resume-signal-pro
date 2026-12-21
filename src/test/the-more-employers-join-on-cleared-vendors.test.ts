@@ -18,15 +18,19 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { JOB_SOURCES } from "../../supabase/functions/job-board/sources";
-import { JOB_SOURCES as COPY } from "../../supabase/functions/layoff-filings/board-sources";
+import { JOB_SOURCES as LIVE_SOURCES } from "../../supabase/functions/job-board/sources";
+import { JOB_SOURCES as LIVE_COPY } from "../../supabase/functions/layoff-filings/board-sources";
 import { codeOf } from "./helpers/strip-comments";
 import { M112, as111 } from "./helpers/board-112-more";
+import { as113 } from "./helpers/board-115-more";
 import { M111 } from "./helpers/board-111-demand";
 
 const ROOT = resolve(__dirname, "../..");
 const INDEX = codeOf(readFileSync(resolve(ROOT, "supabase/functions/job-board/index.ts"), "utf8"));
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
+/** The catalogue .113 describes: .115's appends (helpers/board-115-more.ts) are undone. */
+const JOB_SOURCES = as113(LIVE_SOURCES);
+const COPY = as113(LIVE_COPY);
 const KEYS = JOB_SOURCES.map(key);
 const HAS = new Set(KEYS);
 const TWINS = JSON.parse(`[${/const RETIRED_TWIN_KEYS: readonly string\[\] = \[([^\]]*)\];/.exec(INDEX)?.[1] ?? ""}]`) as string[];

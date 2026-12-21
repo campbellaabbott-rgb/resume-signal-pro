@@ -8,6 +8,7 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { as113, carries115 } from "./board-115-more";
 
 const ROOT = resolve(__dirname, "../../..");
 
@@ -28,8 +29,9 @@ export const M112 = JSON.parse(readFileSync(resolve(ROOT, "src/test/fixtures/boa
 const keyOf = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 const split = (k: string) => [k.slice(0, k.indexOf(":")), k.slice(k.indexOf(":") + 1)] as const;
 
-/** True when the rows still carry .112 (its last append is their last board). */
+/** True when the rows still carry .112 (its last append is their last board, or .115's, which sits on it). */
 export function carries112(keys: readonly string[]): boolean {
+  if (carries115(keys)) return true;
   return M112.appended.length > 0 && keys.length > 0 && keys[keys.length - 1] === M112.appended[M112.appended.length - 1].key;
 }
 
@@ -39,6 +41,8 @@ export function carries112(keys: readonly string[]): boolean {
  * the catalogue is not .111 plus the fixture.
  */
 export function as111<T extends { source: string; token: string; name: string }>(boards: readonly T[]): T[] {
+  // .115 undone first when the rows still carry it (helpers/board-115-more.ts); a .113 view passes through.
+  if (carries115(boards.map(keyOf))) boards = as113(boards);
   const n = boards.length - M112.appended.length;
   const tail = boards.slice(n).map(keyOf);
   if (JSON.stringify(tail) !== JSON.stringify(M112.appended.map((a) => a.key))) {

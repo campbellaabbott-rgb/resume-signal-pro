@@ -99,7 +99,8 @@ import {
 // onto Ashby in place, and appends SpotHero last. 44,191 boards in the copy.
 // 2026-12-19.2 (board .113, more employers): the copy repoints seven boards whose employer moved onto a CLEAR
 // vendor in place and appends 137 boards after SpotHero (JazzHR tenants, Brilliant Earth, Faherty Brand). 44,328 boards.
-// 2026-12-20.1 (board .115, more jobs): both copies lose the comment runs the originals moved to the notes doc.
+// 2026-12-20.1 (board .115, more jobs): both copies lose the comment runs the originals moved to the
+// notes doc, and the catalogue copy appends 264 boards after Whittier Health Network. 44,592 boards.
 export const BUILD_VERSION = "2026-12-20.1";
 
 // ── mirror constants (src/config/layoffs.ts names this file) ──────────────

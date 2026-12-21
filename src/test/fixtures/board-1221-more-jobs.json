@@ -1,0 +1,4520 @@
+{
+ "build": "2026-09-09.115",
+ "readOn": "2026-12-21",
+ "base": {
+  "ref": "fix/1220-debug-jobs-resume",
+  "commit": "64afcbcf1",
+  "catalogSize": 44328,
+  "appendedAfter": "jazzhr:whittierhealthnetwork"
+ },
+ "why": "Owner, 2026-12-20: \"Can we try doing a search and adding more jobs\". Allowed vendors only; every feed read once, robots first, at most one request per 1.6 s per host.",
+ "inWindowBasis": "Pinpoint: postings whose id is at or past 624000, the id first dated 2026-11-23 on the posting pages read (60+ pages, ids and dates rise together). Teamtailor, Workable, Lever, Greenhouse, Ashby, Recruitee: the date in the feed. JazzHR: the feed has no date; up to three postings were opened and their datePosted kept in sampled.",
+ "catalogue": {
+  "before": 44328,
+  "after": 44592
+ },
+ "appended": [
+  {
+   "key": "teamtailor:jcdavispowerllc",
+   "name": "JC Davis Power",
+   "host": "jcdavispowerllc.na.teamtailor.com",
+   "total": 13,
+   "inWindow": 3,
+   "places": {
+    "chicago": 1,
+    "austin": 1
+   },
+   "occupations": {},
+   "nameEvidence": "RSS channel title; https://jcdavispowerllc.na.teamtailor.com/jobs"
+  },
+  {
+   "key": "teamtailor:cqpartners",
+   "name": "CQ Partners",
+   "host": "cqpartners.na.teamtailor.com",
+   "total": 58,
+   "inWindow": 14,
+   "places": {
+    "chicago": 3
+   },
+   "occupations": {},
+   "nameEvidence": "RSS channel title; https://cqpartners.na.teamtailor.com/jobs"
+  },
+  {
+   "key": "teamtailor:cardioone",
+   "name": "CardioOne",
+   "host": "cardioone.na.teamtailor.com",
+   "total": 42,
+   "inWindow": 16,
+   "places": {
+    "colorado": 2
+   },
+   "occupations": {
+    "nurse": 5
+   },
+   "nameEvidence": "RSS channel title; https://cardioone.na.teamtailor.com/jobs"
+  },
+  {
+   "key": "teamtailor:carestar",
+   "name": "CareStar, Inc.",
+   "host": "carestar.na.teamtailor.com",
+   "total": 100,
+   "inWindow": 9,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "RSS channel title; https://carestar.na.teamtailor.com/jobs"
+  },
+  {
+   "key": "teamtailor:richelieu",
+   "name": "Quincaillerie Richelieu",
+   "host": "richelieu.na.teamtailor.com",
+   "total": 100,
+   "inWindow": 37,
+   "places": {
+    "chicago": 2,
+    "colorado": 3
+   },
+   "occupations": {
+    "warehouse": 5,
+    "customer service": 1
+   },
+   "nameEvidence": "RSS channel title; https://richelieu.na.teamtailor.com/jobs"
+  },
+  {
+   "key": "teamtailor:minagroup",
+   "name": "MINA Group",
+   "host": "minagroup.na.teamtailor.com",
+   "total": 91,
+   "inWindow": 23,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "RSS channel title; https://minagroup.na.teamtailor.com/jobs"
+  },
+  {
+   "key": "teamtailor:fonrochelightingamerica",
+   "name": "Fonroche Lighting America",
+   "host": "fonrochelightingamerica.na.teamtailor.com",
+   "total": 11,
+   "inWindow": 11,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "RSS channel title; https://fonrochelightingamerica.na.teamtailor.com/jobs",
+   "collisionReviewed": "the US company's own site and US jobs; the carried Fonroche Lighting board is the French parent's"
+  },
+  {
+   "key": "teamtailor:maynorservices",
+   "name": "TruTemp",
+   "host": "maynorservices.na.teamtailor.com",
+   "total": 9,
+   "inWindow": 5,
+   "places": {},
+   "occupations": {
+    "warehouse": 1
+   },
+   "nameEvidence": "RSS channel title; https://maynorservices.na.teamtailor.com/jobs"
+  },
+  {
+   "key": "teamtailor:ipostal",
+   "name": "iPostal1",
+   "host": "ipostal.na.teamtailor.com",
+   "total": 24,
+   "inWindow": 4,
+   "places": {},
+   "occupations": {
+    "customer service": 2
+   },
+   "nameEvidence": "RSS channel title; https://ipostal.na.teamtailor.com/jobs"
+  },
+  {
+   "key": "teamtailor:sellersdorsey",
+   "name": "Sellers Dorsey",
+   "host": "sellersdorsey.na.teamtailor.com",
+   "total": 4,
+   "inWindow": 3,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "RSS channel title; https://sellersdorsey.na.teamtailor.com/jobs"
+  },
+  {
+   "key": "teamtailor:maxwoodfurniture",
+   "name": "Maxwood Furniture",
+   "host": "maxwoodfurniture.na.teamtailor.com",
+   "total": 17,
+   "inWindow": 3,
+   "places": {},
+   "occupations": {
+    "warehouse": 1
+   },
+   "nameEvidence": "RSS channel title; https://maxwoodfurniture.na.teamtailor.com/jobs"
+  },
+  {
+   "key": "teamtailor:abceducation-1719511743",
+   "name": "ABC Education",
+   "host": "abceducation-1719511743.na.teamtailor.com",
+   "total": 27,
+   "inWindow": 3,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "RSS channel title; https://abceducation-1719511743.na.teamtailor.com/jobs"
+  },
+  {
+   "key": "teamtailor:placercountyofficeofeducation",
+   "name": "Placer County Office of Education",
+   "host": "placercountyofficeofeducation.na.teamtailor.com",
+   "total": 9,
+   "inWindow": 2,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "RSS channel title; https://placercountyofficeofeducation.na.teamtailor.com/jobs"
+  },
+  {
+   "key": "teamtailor:lumpkincountyschooldistrict",
+   "name": "Lumpkin County School System",
+   "host": "lumpkincountyschooldistrict.na.teamtailor.com",
+   "total": 5,
+   "inWindow": 1,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "RSS channel title; https://lumpkincountyschooldistrict.na.teamtailor.com/jobs"
+  },
+  {
+   "key": "teamtailor:brooklyncompass",
+   "name": "Compass Charter School",
+   "host": "brooklyncompass.na.teamtailor.com",
+   "total": 4,
+   "inWindow": 1,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "RSS channel title; https://brooklyncompass.na.teamtailor.com/jobs",
+   "collisionReviewed": "Brooklyn charter school; not Compass real estate"
+  },
+  {
+   "key": "teamtailor:aurabehavioralhealth-1744233252",
+   "name": "Aura Behavioral Health",
+   "host": "aurabehavioralhealth-1744233252.na.teamtailor.com",
+   "total": 9,
+   "inWindow": 1,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "RSS channel title; https://aurabehavioralhealth-1744233252.na.teamtailor.com/jobs"
+  },
+  {
+   "key": "teamtailor:diluccicpa",
+   "name": "DiLucci CPA",
+   "host": "diluccicpa.na.teamtailor.com",
+   "total": 5,
+   "inWindow": 2,
+   "places": {},
+   "occupations": {
+    "customer service": 2
+   },
+   "nameEvidence": "RSS channel title; https://diluccicpa.na.teamtailor.com/jobs"
+  },
+  {
+   "key": "jazzhr:healthcarerecruitmentcounselors",
+   "name": "HEALTHCARE RECRUITMENT COUNSELORS",
+   "agency": true,
+   "total": 154,
+   "inWindow": null,
+   "liveInFeed": 154,
+   "sampled": [
+    "2026-11-16",
+    "2026-11-18",
+    "2026-11-16",
+    "2026-12-14"
+   ],
+   "places": {
+    "colorado": 3
+   },
+   "occupations": {
+    "nurse": 17,
+    "customer service": 1
+   },
+   "nameEvidence": "page title 'HEALTHCARE RECRUITMENT COUNSELORS - Career Page'; hiringOrganization 'HEALTHCARE RECRUITMENT COUNSELORS'; https://healthcarerecruitmentcounselors.applytojob.com/apply/",
+   "collisionReviewed": "healthcare search firm, labelled an agency"
+  },
+  {
+   "key": "jazzhr:sstjobs",
+   "name": "SST Direct",
+   "agency": true,
+   "total": 220,
+   "inWindow": null,
+   "liveInFeed": 220,
+   "sampled": [
+    "2026-11-11",
+    "2026-11-16",
+    "2026-12-09"
+   ],
+   "places": {
+    "chicago": 4,
+    "colorado": 4,
+    "austin": 8
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'SST Direct - Career Page'; hiringOrganization 'SST Direct'; https://sstjobs.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:chsrecruiting",
+   "name": "CHS Recruiting",
+   "agency": true,
+   "total": 118,
+   "inWindow": null,
+   "liveInFeed": 118,
+   "sampled": [
+    "2026-12-16"
+   ],
+   "places": {
+    "chicago": 2,
+    "colorado": 1,
+    "austin": 1
+   },
+   "occupations": {
+    "nurse": 17
+   },
+   "nameEvidence": "page title 'CHS Recruiting - Career Page'; hiringOrganization 'CHS Recruiting'; https://chsrecruiting.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:104truckrecruiting",
+   "name": "10-4 Truck Recruiting",
+   "agency": true,
+   "total": 35,
+   "inWindow": null,
+   "liveInFeed": 35,
+   "sampled": [
+    "2026-12-11"
+   ],
+   "places": {
+    "chicago": 1
+   },
+   "occupations": {},
+   "nameEvidence": "page title '10-4 Truck Recruiting - Career Page'; hiringOrganization '10-4 Truck Recruiting'; https://104truckrecruiting.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:gabletek",
+   "name": "GABLETEK",
+   "agency": true,
+   "total": 110,
+   "inWindow": null,
+   "liveInFeed": 110,
+   "sampled": [
+    "2026-10-28",
+    "2026-10-15",
+    "2026-12-17"
+   ],
+   "places": {
+    "austin": 1
+   },
+   "occupations": {
+    "software": 1
+   },
+   "nameEvidence": "page title 'GABLETEK - Career Page'; hiringOrganization 'GABLETEK'; https://gabletek.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:telstaffing",
+   "name": "TEL Staffing & HR",
+   "agency": true,
+   "total": 56,
+   "inWindow": null,
+   "liveInFeed": 56,
+   "sampled": [
+    "2026-12-01"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 2,
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'TEL Staffing & HR - Career Page'; hiringOrganization 'TEL Staffing & HR'; https://telstaffing.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:smsstaffing",
+   "name": "SMS Staffing",
+   "agency": true,
+   "total": 27,
+   "inWindow": null,
+   "liveInFeed": 27,
+   "sampled": [
+    "2026-12-02"
+   ],
+   "places": {
+    "chicago": 10
+   },
+   "occupations": {
+    "warehouse": 8
+   },
+   "nameEvidence": "page title 'SMS Staffing - Career Page'; hiringOrganization 'SMS Staffing'; https://smsstaffing.applytojob.com/apply/"
+  },
+  {
+   "key": "pinpoint:joinparachute",
+   "name": "Parachute",
+   "total": 488,
+   "inWindow": 15,
+   "places": {
+    "austin": 5
+   },
+   "occupations": {},
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://joinparachute.pinpointhq.com/",
+   "collisionReviewed": "plasma donation centers; not Parachute Home (furniture), Parachute Health (DME software) or Parachute Technology (IT)"
+  },
+  {
+   "key": "pinpoint:holtgrp",
+   "name": "HOLT Group",
+   "total": 272,
+   "inWindow": 70,
+   "places": {
+    "austin": 7
+   },
+   "occupations": {
+    "warehouse": 3
+   },
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://holtgrp.pinpointhq.com/"
+  },
+  {
+   "key": "pinpoint:compasshealthnetwork",
+   "name": "Compass Health Network",
+   "total": 254,
+   "inWindow": 95,
+   "places": {
+    "austin": 1
+   },
+   "occupations": {
+    "nurse": 11,
+    "data analyst": 1
+   },
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://compasshealthnetwork.pinpointhq.com/",
+   "collisionReviewed": "Missouri behavioral health nonprofit; not Compass (real estate) or Compass Health Inc (California skilled nursing)"
+  },
+  {
+   "key": "pinpoint:ymcaboston",
+   "name": "YMCA of Greater Boston",
+   "total": 253,
+   "inWindow": 78,
+   "places": {},
+   "occupations": {
+    "nurse": 1
+   },
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://ymcaboston.pinpointhq.com/"
+  },
+  {
+   "key": "pinpoint:davies",
+   "name": "Davies",
+   "total": 269,
+   "inWindow": 107,
+   "places": {},
+   "occupations": {
+    "customer service": 1,
+    "software": 3
+   },
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://davies.pinpointhq.com/"
+  },
+  {
+   "key": "pinpoint:mybrio",
+   "name": "Brio Living Services",
+   "total": 92,
+   "inWindow": 71,
+   "places": {},
+   "occupations": {
+    "nurse": 16
+   },
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://mybrio.pinpointhq.com/"
+  },
+  {
+   "key": "pinpoint:reliablesfc",
+   "name": "Reliable Safety and Flow",
+   "total": 95,
+   "inWindow": 21,
+   "places": {
+    "austin": 1
+   },
+   "occupations": {
+    "warehouse": 5,
+    "customer service": 1
+   },
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://reliablesfc.pinpointhq.com/"
+  },
+  {
+   "key": "pinpoint:reimaginedcareers",
+   "name": "Reimagined Parking",
+   "total": 78,
+   "inWindow": 78,
+   "places": {},
+   "occupations": {
+    "customer service": 10
+   },
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://reimaginedcareers.pinpointhq.com/"
+  },
+  {
+   "key": "pinpoint:continentalserves",
+   "name": "Continental Services",
+   "total": 59,
+   "inWindow": 29,
+   "places": {},
+   "occupations": {
+    "warehouse": 4,
+    "accountant": 1
+   },
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://continentalserves.pinpointhq.com/",
+   "collisionReviewed": "Michigan food service company; not Continental AG or Continental Building Products"
+  },
+  {
+   "key": "pinpoint:nxcus",
+   "name": "NexCore",
+   "total": 47,
+   "inWindow": 4,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://nxcus.pinpointhq.com/"
+  },
+  {
+   "key": "pinpoint:ebcap",
+   "name": "East Bay Community Action Program",
+   "total": 33,
+   "inWindow": 3,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://ebcap.pinpointhq.com/"
+  },
+  {
+   "key": "pinpoint:blossomsrnc",
+   "name": "The Blossoms",
+   "total": 27,
+   "inWindow": 4,
+   "places": {},
+   "occupations": {
+    "nurse": 2
+   },
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://blossomsrnc.pinpointhq.com/"
+  },
+  {
+   "key": "pinpoint:factbird",
+   "name": "Factbird",
+   "total": 13,
+   "inWindow": 9,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://factbird.pinpointhq.com/"
+  },
+  {
+   "key": "pinpoint:wyld",
+   "name": "WYLD",
+   "total": 17,
+   "inWindow": 13,
+   "places": {
+    "chicago": 1
+   },
+   "occupations": {},
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://wyld.pinpointhq.com/"
+  },
+  {
+   "key": "pinpoint:storagepost",
+   "name": "Storage Post",
+   "total": 19,
+   "inWindow": 6,
+   "places": {
+    "chicago": 2
+   },
+   "occupations": {},
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://storagepost.pinpointhq.com/"
+  },
+  {
+   "key": "pinpoint:skinspirit",
+   "name": "SkinSpirit",
+   "total": 29,
+   "inWindow": 5,
+   "places": {},
+   "occupations": {
+    "nurse": 3
+   },
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://skinspirit.pinpointhq.com/"
+  },
+  {
+   "key": "pinpoint:saintbernard",
+   "name": "Saint Bernard",
+   "total": 6,
+   "inWindow": 2,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://saintbernard.pinpointhq.com/"
+  },
+  {
+   "key": "pinpoint:alliancehealthsystem",
+   "name": "Alliance Health Systems",
+   "total": 66,
+   "inWindow": 25,
+   "places": {},
+   "occupations": {
+    "nurse": 2,
+    "customer service": 1
+   },
+   "nameEvidence": "hiringOrganization and page title on its own postings; https://alliancehealthsystem.pinpointhq.com/",
+   "collisionReviewed": "New Jersey billing and practice group; the Breezy Alliance board is another employer"
+  },
+  {
+   "key": "workable:phoenix-home-care-and-hospice",
+   "name": "Phoenix Home Care and Hospice",
+   "total": 342,
+   "inWindow": 301,
+   "places": {},
+   "occupations": {
+    "nurse": 230
+   },
+   "nameEvidence": "Workable account name 'Phoenix Home Care and Hospice'; https://apply.workable.com/phoenix-home-care-and-hospice/",
+   "collisionReviewed": "Missouri and Kansas home care; none of the three carried Phoenix boards"
+  },
+  {
+   "key": "workable:elitecaremanagement",
+   "name": "Elite Care Management, Inc.",
+   "total": 167,
+   "inWindow": 130,
+   "places": {
+    "chicago": 18
+   },
+   "occupations": {
+    "nurse": 130
+   },
+   "nameEvidence": "Workable account name 'Elite Care Management, Inc.'; https://apply.workable.com/elitecaremanagement/"
+  },
+  {
+   "key": "workable:cura-health",
+   "name": "Cura Health",
+   "total": 78,
+   "inWindow": 28,
+   "places": {},
+   "occupations": {
+    "nurse": 25
+   },
+   "nameEvidence": "Workable account name 'Cura Health'; https://apply.workable.com/cura-health/"
+  },
+  {
+   "key": "workable:pro-med-healthcare-services",
+   "name": "Pro Med Healthcare Services",
+   "total": 133,
+   "inWindow": 24,
+   "places": {
+    "colorado": 3
+   },
+   "occupations": {
+    "nurse": 14
+   },
+   "nameEvidence": "Workable account name 'Pro Med Healthcare Services'; https://apply.workable.com/pro-med-healthcare-services/",
+   "collisionReviewed": "US home health and hospital services; the carried Promed is a Guatemala medical equipment firm"
+  },
+  {
+   "key": "workable:polloregio",
+   "name": "Pollo Regio",
+   "total": 18,
+   "inWindow": 16,
+   "places": {
+    "austin": 1
+   },
+   "occupations": {},
+   "nameEvidence": "Workable account name 'Pollo Regio'; https://apply.workable.com/polloregio/"
+  },
+  {
+   "key": "workable:idyllic-enterprises-llc-2",
+   "name": "Idyllic Enterprises, LLC",
+   "total": 4,
+   "inWindow": 1,
+   "places": {},
+   "occupations": {
+    "accountant": 1
+   },
+   "nameEvidence": "Workable account name 'Idyllic Enterprises, LLC'; https://apply.workable.com/idyllic-enterprises-llc-2/"
+  },
+  {
+   "key": "workable:mindful-support-services",
+   "name": "Mindful Support Services",
+   "total": 18,
+   "inWindow": 15,
+   "places": {
+    "colorado": 3,
+    "austin": 2
+   },
+   "occupations": {
+    "customer service": 2
+   },
+   "nameEvidence": "Workable account name 'Mindful Support Services'; https://apply.workable.com/mindful-support-services/",
+   "collisionReviewed": "Washington counseling practice; not Mindful (callback software)"
+  },
+  {
+   "key": "workable:ats-institute",
+   "name": "ATS Institute of Technology, Nursing School",
+   "total": 8,
+   "inWindow": 1,
+   "places": {
+    "chicago": 1
+   },
+   "occupations": {
+    "nurse": 1
+   },
+   "nameEvidence": "Workable account name 'ATS Institute of Technology, Nursing School'; https://apply.workable.com/ats-institute/"
+  },
+  {
+   "key": "workable:flourishresearch",
+   "name": "Flourish Research",
+   "total": 54,
+   "inWindow": 11,
+   "places": {
+    "chicago": 2
+   },
+   "occupations": {
+    "nurse": 2
+   },
+   "nameEvidence": "Workable account name 'Flourish Research'; https://apply.workable.com/flourishresearch/",
+   "collisionReviewed": "clinical trial sites; not Flourish (data visualisation)"
+  },
+  {
+   "key": "workable:redlion-mobility",
+   "name": "RedLion Mobile",
+   "total": 75,
+   "inWindow": 6,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "Workable account name 'RedLion Mobile'; https://apply.workable.com/redlion-mobility/"
+  },
+  {
+   "key": "workable:parx-home-health-care",
+   "name": "Parx Home Health Care",
+   "total": 53,
+   "inWindow": 14,
+   "places": {},
+   "occupations": {
+    "nurse": 7
+   },
+   "nameEvidence": "Workable account name 'Parx Home Health Care'; https://apply.workable.com/parx-home-health-care/"
+  },
+  {
+   "key": "workable:hungry-marketplace",
+   "name": "HUNGRY Marketplace",
+   "total": 30,
+   "inWindow": 10,
+   "places": {
+    "colorado": 1
+   },
+   "occupations": {},
+   "nameEvidence": "Workable account name 'HUNGRY Marketplace'; https://apply.workable.com/hungry-marketplace/"
+  },
+  {
+   "key": "workable:riccobene-associates-family-dentistry",
+   "name": "Riccobene Associates Family Dentistry",
+   "total": 125,
+   "inWindow": 50,
+   "places": {},
+   "occupations": {
+    "accountant": 1
+   },
+   "nameEvidence": "Workable account name 'Riccobene Associates Family Dentistry'; https://apply.workable.com/riccobene-associates-family-dentistry/"
+  },
+  {
+   "key": "workable:chelsea-hospitality-group",
+   "name": "Chelsea Hospitality Group",
+   "total": 11,
+   "inWindow": 5,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "Workable account name 'Chelsea Hospitality Group'; https://apply.workable.com/chelsea-hospitality-group/"
+  },
+  {
+   "key": "workable:thrive-health-li-1",
+   "name": "Thrive Health LI",
+   "total": 19,
+   "inWindow": 19,
+   "places": {},
+   "occupations": {
+    "nurse": 6,
+    "customer service": 1
+   },
+   "nameEvidence": "Workable account name 'Thrive Health LI'; https://apply.workable.com/thrive-health-li-1/",
+   "collisionReviewed": "Long Island medical practice; not THRIVE"
+  },
+  {
+   "key": "workable:altro",
+   "name": "Altro Health",
+   "total": 6,
+   "inWindow": 6,
+   "places": {
+    "colorado": 1
+   },
+   "occupations": {},
+   "nameEvidence": "Workable account name 'Altro Health'; https://apply.workable.com/altro/"
+  },
+  {
+   "key": "workable:koda-health",
+   "name": "Koda Health",
+   "total": 1,
+   "inWindow": 1,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "Workable account name 'Koda Health'; https://apply.workable.com/koda-health/"
+  },
+  {
+   "key": "workable:kanbrick",
+   "name": "Kanbrick",
+   "total": 9,
+   "inWindow": 4,
+   "places": {},
+   "occupations": {
+    "accountant": 1
+   },
+   "nameEvidence": "Workable account name 'Kanbrick'; https://apply.workable.com/kanbrick/"
+  },
+  {
+   "key": "workable:attentive-care-1",
+   "name": "Attentive Care",
+   "total": 18,
+   "inWindow": 4,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "Workable account name 'Attentive Care'; https://apply.workable.com/attentive-care-1/",
+   "collisionReviewed": "New York home care; not Attentive (marketing software)"
+  },
+  {
+   "key": "workable:kansas-surgery-and-recovery-center",
+   "name": "Kansas Surgery & Recovery Center",
+   "total": 9,
+   "inWindow": 2,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "Workable account name 'Kansas Surgery & Recovery Center'; https://apply.workable.com/kansas-surgery-and-recovery-center/"
+  },
+  {
+   "key": "workable:huntsville-memorial-hospital",
+   "name": "Huntsville Memorial Hospital",
+   "total": 54,
+   "inWindow": 2,
+   "places": {},
+   "occupations": {
+    "nurse": 1
+   },
+   "nameEvidence": "Workable account name 'Huntsville Memorial Hospital'; https://apply.workable.com/huntsville-memorial-hospital/"
+  },
+  {
+   "key": "workable:childstart",
+   "name": "Child Start, Inc.",
+   "total": 7,
+   "inWindow": 1,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "Workable account name 'Child Start, Inc.'; https://apply.workable.com/childstart/"
+  },
+  {
+   "key": "workable:wow-bao",
+   "name": "Wow Bao",
+   "total": 7,
+   "inWindow": 3,
+   "places": {},
+   "occupations": {
+    "warehouse": 1
+   },
+   "nameEvidence": "Workable account name 'Wow Bao'; https://apply.workable.com/wow-bao/"
+  },
+  {
+   "key": "workable:dunes-hospice",
+   "name": "Dunes Hospice",
+   "total": 5,
+   "inWindow": 1,
+   "places": {},
+   "occupations": {
+    "nurse": 1
+   },
+   "nameEvidence": "Workable account name 'Dunes Hospice'; https://apply.workable.com/dunes-hospice/"
+  },
+  {
+   "key": "workable:community-empowerment-resources",
+   "name": "Community Empowerment Resources (CER)",
+   "total": 7,
+   "inWindow": 1,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "Workable account name 'Community Empowerment Resources (CER)'; https://apply.workable.com/community-empowerment-resources/"
+  },
+  {
+   "key": "workable:yoakum-community",
+   "name": "Yoakum Community Hospital",
+   "total": 10,
+   "inWindow": 2,
+   "places": {},
+   "occupations": {
+    "nurse": 2
+   },
+   "nameEvidence": "Workable account name 'Yoakum Community Hospital'; https://apply.workable.com/yoakum-community/"
+  },
+  {
+   "key": "workable:wrmc",
+   "name": "WRMC, Inc.",
+   "total": 13,
+   "inWindow": 10,
+   "places": {
+    "colorado": 2,
+    "austin": 4
+   },
+   "occupations": {},
+   "nameEvidence": "Workable account name 'WRMC, Inc.'; https://apply.workable.com/wrmc/"
+  },
+  {
+   "key": "workable:apex-pros-plumbing-electrical-heating-and-air",
+   "name": "Apex Pros Plumbing, Electrical, Heating and Air",
+   "total": 19,
+   "inWindow": 19,
+   "places": {},
+   "occupations": {
+    "customer service": 1
+   },
+   "nameEvidence": "Workable account name 'Apex Pros Plumbing, Electrical, Heating and Air'; https://apply.workable.com/apex-pros-plumbing-electrical-heating-and-air/",
+   "collisionReviewed": "Ohio home services; not Apexpr"
+  },
+  {
+   "key": "workable:complete-home-care-holdings",
+   "name": "Complete Home Care Holdings",
+   "total": 47,
+   "inWindow": 33,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "Workable account name 'Complete Home Care Holdings'; https://apply.workable.com/complete-home-care-holdings/",
+   "collisionReviewed": "New York, New Jersey and Pennsylvania; the carried Complete Home Care is a Florida home health company"
+  },
+  {
+   "key": "lever:kidsdentalbrands",
+   "name": "Kids Dental Brands",
+   "total": 72,
+   "inWindow": 12,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "Lever board heading; https://jobs.lever.co/kidsdentalbrands"
+  },
+  {
+   "key": "lever:vitana-pediatric",
+   "name": "Vitana Pediatric & Orthodontic Partners",
+   "total": 25,
+   "inWindow": 5,
+   "places": {},
+   "occupations": {
+    "customer service": 2
+   },
+   "nameEvidence": "Lever board heading; https://jobs.lever.co/vitana-pediatric"
+  },
+  {
+   "key": "lever:fieldfastener",
+   "name": "Field Fastener",
+   "total": 11,
+   "inWindow": 4,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "Lever board heading; https://jobs.lever.co/fieldfastener"
+  },
+  {
+   "key": "lever:momentshospice-2",
+   "name": "Moments Hospice",
+   "total": 155,
+   "inWindow": 153,
+   "places": {
+    "chicago": 4,
+    "colorado": 2
+   },
+   "occupations": {
+    "nurse": 103
+   },
+   "nameEvidence": "Lever board heading; https://jobs.lever.co/momentshospice-2",
+   "collisionReviewed": "hospice; not Moment"
+  },
+  {
+   "key": "lever:networkconnex",
+   "name": "Network Connex",
+   "total": 97,
+   "inWindow": 38,
+   "places": {
+    "chicago": 4
+   },
+   "occupations": {
+    "warehouse": 3
+   },
+   "nameEvidence": "Lever board heading; https://jobs.lever.co/networkconnex"
+  },
+  {
+   "key": "lever:vohrawoundteam",
+   "name": "Vohra Wound Physicians",
+   "total": 54,
+   "inWindow": 2,
+   "places": {},
+   "occupations": {
+    "nurse": 2
+   },
+   "nameEvidence": "Lever board heading; https://jobs.lever.co/vohrawoundteam"
+  },
+  {
+   "key": "lever:gtifabrication",
+   "name": "GTI Fabrication",
+   "total": 66,
+   "inWindow": 21,
+   "places": {},
+   "occupations": {
+    "accountant": 2
+   },
+   "nameEvidence": "Lever board heading; https://jobs.lever.co/gtifabrication"
+  },
+  {
+   "key": "lever:level99",
+   "name": "Level99",
+   "total": 29,
+   "inWindow": 19,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "Lever board heading; https://jobs.lever.co/level99"
+  },
+  {
+   "key": "lever:arcteryx.com",
+   "name": "Arc'teryx",
+   "total": 190,
+   "inWindow": 42,
+   "places": {},
+   "occupations": {
+    "accountant": 1,
+    "data analyst": 1
+   },
+   "nameEvidence": "Lever board heading; https://jobs.lever.co/arcteryx.com"
+  },
+  {
+   "key": "recruitee:pasco",
+   "name": "PASCO",
+   "total": 7,
+   "inWindow": 3,
+   "places": {
+    "colorado": 3
+   },
+   "occupations": {
+    "nurse": 1
+   },
+   "nameEvidence": "careers site; https://pasco.recruitee.com/"
+  },
+  {
+   "key": "recruitee:prontofulfillmentllc",
+   "name": "Pronto Fulfillment",
+   "total": 7,
+   "inWindow": 5,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "careers site; https://prontofulfillmentllc.recruitee.com/",
+   "collisionReviewed": "Virginia supplement maker; not Pronto"
+  },
+  {
+   "key": "greenhouse:goodvets",
+   "name": "GoodVets",
+   "total": 114,
+   "inWindow": 24,
+   "places": {
+    "chicago": 1
+   },
+   "occupations": {
+    "customer service": 4
+   },
+   "nameEvidence": "Greenhouse company_name 'GoodVets'; https://job-boards.greenhouse.io/goodvets"
+  },
+  {
+   "key": "greenhouse:veronicabeard",
+   "name": "Veronica Beard",
+   "total": 72,
+   "inWindow": 30,
+   "places": {
+    "colorado": 2
+   },
+   "occupations": {},
+   "nameEvidence": "Greenhouse company_name 'Veronica Beard'; https://job-boards.greenhouse.io/veronicabeard"
+  },
+  {
+   "key": "greenhouse:stepforwardaba",
+   "name": "Step Forward ABA",
+   "total": 31,
+   "inWindow": 21,
+   "places": {
+    "chicago": 1,
+    "colorado": 4
+   },
+   "occupations": {},
+   "nameEvidence": "Greenhouse company_name 'Step Forward ABA'; https://job-boards.greenhouse.io/stepforwardaba"
+  },
+  {
+   "key": "greenhouse:lonestarcircleofcare",
+   "name": "Lone Star Circle of Care",
+   "total": 29,
+   "inWindow": 6,
+   "places": {
+    "austin": 5
+   },
+   "occupations": {
+    "nurse": 1,
+    "customer service": 2
+   },
+   "nameEvidence": "Greenhouse company_name 'Lone Star Circle of Care'; https://job-boards.greenhouse.io/lonestarcircleofcare"
+  },
+  {
+   "key": "greenhouse:emittechnologiesinc",
+   "name": "EMIT Technologies, Inc.",
+   "total": 17,
+   "inWindow": 5,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "Greenhouse company_name 'EMIT Technologies, Inc.'; https://job-boards.greenhouse.io/emittechnologiesinc"
+  },
+  {
+   "key": "greenhouse:communityreachcenter",
+   "name": "Community Reach Center",
+   "total": 18,
+   "inWindow": 2,
+   "places": {
+    "colorado": 2
+   },
+   "occupations": {},
+   "nameEvidence": "Greenhouse company_name 'Community Reach Center'; https://job-boards.greenhouse.io/communityreachcenter"
+  },
+  {
+   "key": "greenhouse:burrislogistics",
+   "name": "Burris Logistics",
+   "total": 4,
+   "inWindow": 2,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "Greenhouse company_name 'Burris Logistics'; https://job-boards.greenhouse.io/burrislogistics"
+  },
+  {
+   "key": "greenhouse:gracent",
+   "name": "Gracent",
+   "total": 14,
+   "inWindow": 2,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "Greenhouse company_name 'Gracent'; https://job-boards.greenhouse.io/gracent"
+  },
+  {
+   "key": "greenhouse:dulyhealth",
+   "name": "Duly Health",
+   "total": 21,
+   "inWindow": 1,
+   "places": {
+    "chicago": 1
+   },
+   "occupations": {
+    "nurse": 1
+   },
+   "nameEvidence": "Greenhouse company_name 'Duly Health'; https://job-boards.greenhouse.io/dulyhealth"
+  },
+  {
+   "key": "ashby:openly",
+   "name": "Openly",
+   "total": 10,
+   "inWindow": 7,
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "https://jobs.ashbyhq.com/openly"
+  },
+  {
+   "key": "jazzhr:caringtransitionscareers",
+   "name": "Caring Transitions",
+   "total": 312,
+   "inWindow": null,
+   "liveInFeed": 312,
+   "sampled": [
+    "2026-11-27"
+   ],
+   "places": {
+    "chicago": 3,
+    "colorado": 14,
+    "austin": 5
+   },
+   "occupations": {
+    "warehouse": 29,
+    "software": 1
+   },
+   "nameEvidence": "page title 'Caring Transitions - Career Page'; hiringOrganization 'Caring Transitions'; https://caringtransitionscareers.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:ansiblegovernmentsolutions",
+   "name": "Ansible Government Solutions",
+   "total": 276,
+   "inWindow": null,
+   "liveInFeed": 276,
+   "sampled": [
+    "2026-10-30",
+    "2026-12-09"
+   ],
+   "places": {
+    "chicago": 1
+   },
+   "occupations": {
+    "nurse": 23,
+    "customer service": 13
+   },
+   "nameEvidence": "page title 'Ansible Government Solutions - Career Page'; hiringOrganization 'Ansible Government Solutions'; https://ansiblegovernmentsolutions.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:abamidwesteducation",
+   "name": "ABA Midwest",
+   "total": 12,
+   "inWindow": null,
+   "liveInFeed": 12,
+   "sampled": [
+    "2026-12-02"
+   ],
+   "places": {
+    "chicago": 4
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'ABA Midwest - Career Page'; hiringOrganization 'ABA Midwest'; https://abamidwesteducation.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:apnimed",
+   "name": "Apnimed",
+   "total": 155,
+   "inWindow": null,
+   "liveInFeed": 155,
+   "sampled": [
+    "2026-12-03"
+   ],
+   "places": {
+    "chicago": 3,
+    "colorado": 4,
+    "austin": 2
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'Apnimed - Career Page'; hiringOrganization 'Apnimed'; https://apnimed.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:bellababyphotography",
+   "name": "Bella Baby Photography",
+   "total": 79,
+   "inWindow": null,
+   "liveInFeed": 79,
+   "sampled": [
+    "2026-11-10",
+    "2026-12-08"
+   ],
+   "places": {
+    "chicago": 5
+   },
+   "occupations": {
+    "customer service": 1
+   },
+   "nameEvidence": "page title 'Bella Baby Photography - Career Page'; hiringOrganization 'Bella Baby Photography'; https://bellababyphotography.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:henryjaustincenter",
+   "name": "Henry J Austin Health Center",
+   "total": 34,
+   "inWindow": null,
+   "liveInFeed": 34,
+   "sampled": [
+    "2026-12-03"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 6,
+    "customer service": 2,
+    "accountant": 2
+   },
+   "nameEvidence": "page title 'Henry J Austin Health Center - Career Page'; hiringOrganization 'Henry J Austin Health Center'; https://henryjaustincenter.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:larsondesigngroup",
+   "name": "Larson Design Group",
+   "total": 160,
+   "inWindow": null,
+   "liveInFeed": 160,
+   "sampled": [
+    "2026-11-23"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'Larson Design Group - Career Page'; hiringOrganization 'Larson Design Group'; https://larsondesigngroup.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:bonsairehab",
+   "name": "Bonsai Rehab",
+   "total": 161,
+   "inWindow": null,
+   "liveInFeed": 161,
+   "sampled": [
+    "2026-12-11"
+   ],
+   "places": {
+    "chicago": 1,
+    "colorado": 4,
+    "austin": 2
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'Bonsai Rehab - Career Page'; hiringOrganization 'Bonsai Rehab'; https://bonsairehab.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:mutualmortgage",
+   "name": "Mutual of Omaha Mortgage",
+   "total": 194,
+   "inWindow": null,
+   "liveInFeed": 194,
+   "sampled": [
+    "2026-11-10",
+    "2026-12-01"
+   ],
+   "places": {
+    "chicago": 2,
+    "austin": 2
+   },
+   "occupations": {
+    "accountant": 1,
+    "data analyst": 1,
+    "software": 1
+   },
+   "nameEvidence": "page title 'Mutual of Omaha Mortgage - Career Page'; hiringOrganization 'Mutual of Omaha Mortgage'; https://mutualmortgage.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:sourcebooks",
+   "name": "Sourcebooks",
+   "total": 24,
+   "inWindow": null,
+   "liveInFeed": 24,
+   "sampled": [
+    "2026-12-17"
+   ],
+   "places": {
+    "chicago": 20
+   },
+   "occupations": {
+    "warehouse": 1,
+    "accountant": 1,
+    "software": 1
+   },
+   "nameEvidence": "page title 'Sourcebooks - Career Page'; hiringOrganization 'Sourcebooks'; https://sourcebooks.applytojob.com/apply/",
+   "collisionReviewed": "book publisher; not Source"
+  },
+  {
+   "key": "jazzhr:usginsurance",
+   "name": "USG Insurance Services, Inc.",
+   "total": 52,
+   "inWindow": null,
+   "liveInFeed": 52,
+   "sampled": [
+    "2026-11-06",
+    "2026-10-08",
+    "2026-12-11"
+   ],
+   "places": {
+    "chicago": 2,
+    "colorado": 1
+   },
+   "occupations": {
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'USG Insurance Services, Inc. - Career Page'; hiringOrganization 'USG Insurance Services, Inc.'; https://usginsurance.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:girlscoutsofcolorado",
+   "name": "Girl Scouts of Colorado",
+   "total": 40,
+   "inWindow": null,
+   "liveInFeed": 40,
+   "sampled": [
+    "2026-10-23",
+    "2026-11-10",
+    "2026-12-18"
+   ],
+   "places": {
+    "colorado": 40
+   },
+   "occupations": {
+    "nurse": 2
+   },
+   "nameEvidence": "page title 'Girl Scouts of Colorado - Career Page'; hiringOrganization 'Girl Scouts of Colorado'; https://girlscoutsofcolorado.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:jacentstrategicmerchandising",
+   "name": "Jacent Strategic Merchandising",
+   "total": 195,
+   "inWindow": null,
+   "liveInFeed": 195,
+   "sampled": [
+    "2026-12-14"
+   ],
+   "places": {
+    "colorado": 7
+   },
+   "occupations": {
+    "warehouse": 1
+   },
+   "nameEvidence": "page title 'Jacent Strategic Merchandising - Career Page'; hiringOrganization 'Jacent Strategic Merchandising'; https://jacentstrategicmerchandising.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:oklahomadepartmentofhumanservices",
+   "name": "Oklahoma Human Services",
+   "total": 175,
+   "inWindow": null,
+   "liveInFeed": 175,
+   "sampled": [
+    "2026-11-12",
+    "2026-11-05",
+    "2026-11-02",
+    "2026-11-24"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 5
+   },
+   "nameEvidence": "page title 'Oklahoma Human Services - Career Page'; hiringOrganization 'Oklahoma Human Services'; https://oklahomadepartmentofhumanservices.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:jcfschicago",
+   "name": "JCFS Chicago",
+   "total": 16,
+   "inWindow": null,
+   "liveInFeed": 16,
+   "sampled": [
+    "2026-10-30",
+    "2026-12-09"
+   ],
+   "places": {
+    "chicago": 16
+   },
+   "occupations": {
+    "nurse": 1,
+    "software": 1
+   },
+   "nameEvidence": "page title 'JCFS Chicago - Career Page'; hiringOrganization 'JCFS Chicago'; https://jcfschicago.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:catholiccharitiesofthearchdioceseofnewarktrinetsales",
+   "name": "Catholic Charities of the Archdiocese of Newark",
+   "total": 96,
+   "inWindow": null,
+   "liveInFeed": 96,
+   "sampled": [
+    "2026-11-06",
+    "2026-11-18",
+    "2026-11-06",
+    "2026-11-06",
+    "2026-11-25"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 2,
+    "accountant": 4
+   },
+   "nameEvidence": "page title 'Catholic Charities of the Archdiocese of Newark - Career Page'; hiringOrganization 'Catholic Charities of the Archdiocese of Newark'; https://catholiccharitiesofthearchdioceseofnewarktrinetsales.applytojob.com/apply/",
+   "collisionReviewed": "the Newark archdiocese's agency; the Rippling board is another diocese's"
+  },
+  {
+   "key": "jazzhr:rockymountainprep",
+   "name": "Rocky Mountain Prep",
+   "total": 19,
+   "inWindow": null,
+   "liveInFeed": 19,
+   "sampled": [
+    "2026-12-04"
+   ],
+   "places": {
+    "colorado": 19
+   },
+   "occupations": {
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'Rocky Mountain Prep - Career Page'; hiringOrganization 'Rocky Mountain Prep'; https://rockymountainprep.applytojob.com/apply/",
+   "collisionReviewed": "Denver charter schools; the Workday board is Rocky Mountain Industries"
+  },
+  {
+   "key": "jazzhr:joviechicago",
+   "name": "Jovie of Chicago",
+   "total": 16,
+   "inWindow": null,
+   "liveInFeed": 16,
+   "sampled": [
+    "2026-09-30",
+    "2026-11-30"
+   ],
+   "places": {
+    "chicago": 6
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'Jovie of Chicago - Career Page'; hiringOrganization 'Jovie of Chicago'; https://joviechicago.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:thegoodfeetstoremidwest",
+   "name": "Good Feet Midwest",
+   "total": 19,
+   "inWindow": null,
+   "liveInFeed": 19,
+   "sampled": [
+    "2026-11-11",
+    "2026-12-16"
+   ],
+   "places": {
+    "chicago": 5
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'Good Feet Midwest - Career Page'; hiringOrganization 'Good Feet Midwest'; https://thegoodfeetstoremidwest.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:hyundaiautoeveramerica",
+   "name": "Hyundai Autoever America",
+   "total": 79,
+   "inWindow": null,
+   "liveInFeed": 79,
+   "sampled": [
+    "2026-12-03"
+   ],
+   "places": {
+    "chicago": 6
+   },
+   "occupations": {
+    "accountant": 1,
+    "data analyst": 1,
+    "software": 7
+   },
+   "nameEvidence": "page title 'Hyundai Autoever America - Career Page'; hiringOrganization 'Hyundai Autoever America'; https://hyundaiautoeveramerica.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:allstatportable",
+   "name": "All-Stat Portable",
+   "total": 104,
+   "inWindow": null,
+   "liveInFeed": 104,
+   "sampled": [
+    "2026-11-10",
+    "2026-11-02",
+    "2026-12-03"
+   ],
+   "places": {
+    "chicago": 10
+   },
+   "occupations": {
+    "nurse": 7,
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'All-Stat Portable - Career Page'; hiringOrganization 'All-Stat Portable'; https://allstatportable.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:acclaimtechnicalservices",
+   "name": "Acclaim Technical Services",
+   "total": 88,
+   "inWindow": null,
+   "liveInFeed": 88,
+   "sampled": [
+    "2026-10-28",
+    "2026-11-05",
+    "2026-12-01"
+   ],
+   "places": {},
+   "occupations": {
+    "software": 9
+   },
+   "nameEvidence": "page title 'Acclaim Technical Services - Career Page'; hiringOrganization 'Acclaim Technical Services'; https://acclaimtechnicalservices.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:belaytechnologies",
+   "name": "Belay Technologies",
+   "total": 81,
+   "inWindow": null,
+   "liveInFeed": 81,
+   "sampled": [
+    "2026-12-10"
+   ],
+   "places": {},
+   "occupations": {
+    "software": 55
+   },
+   "nameEvidence": "page title 'Belay Technologies - Career Page'; hiringOrganization 'Belay Technologies'; https://belaytechnologies.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:tennysoncenterforchildrenatcoloradochristianhome",
+   "name": "Tennyson Center for Children",
+   "total": 9,
+   "inWindow": null,
+   "liveInFeed": 9,
+   "sampled": [
+    "2026-12-09"
+   ],
+   "places": {
+    "colorado": 9
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'Tennyson Center for Children - Career Page'; hiringOrganization 'Tennyson Center for Children'; https://tennysoncenterforchildrenatcoloradochristianhome.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:harder",
+   "name": "Harder Mechanical Contractors",
+   "total": 65,
+   "inWindow": null,
+   "liveInFeed": 65,
+   "sampled": [
+    "2026-11-05",
+    "2026-12-11"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 2,
+    "customer service": 1
+   },
+   "nameEvidence": "page title 'Harder Mechanical Contractors - Career Page'; hiringOrganization 'Harder Mechanical Contractors'; https://harder.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:simisinc",
+   "name": "SimIS Inc.",
+   "total": 73,
+   "inWindow": null,
+   "liveInFeed": 73,
+   "sampled": [
+    "2026-12-03"
+   ],
+   "places": {},
+   "occupations": {
+    "accountant": 1,
+    "software": 10
+   },
+   "nameEvidence": "page title 'SimIS Inc. - Career Page'; hiringOrganization 'SimIS Inc.'; https://simisinc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:plumbingproaustintx",
+   "name": "PlumbingPro - Austin TX",
+   "total": 6,
+   "inWindow": null,
+   "liveInFeed": 6,
+   "sampled": [
+    "2026-12-03"
+   ],
+   "places": {
+    "austin": 6
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'PlumbingPro - Austin TX - Career Page'; hiringOrganization 'PlumbingPro - Austin TX'; https://plumbingproaustintx.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:synecsolu",
+   "name": "Synectic Solutions Inc",
+   "total": 71,
+   "inWindow": null,
+   "liveInFeed": 71,
+   "sampled": [
+    "2026-12-08"
+   ],
+   "places": {},
+   "occupations": {
+    "accountant": 1,
+    "software": 5
+   },
+   "nameEvidence": "page title 'Synectic Solutions Inc - Career Page'; hiringOrganization 'Synectic Solutions Inc'; https://synecsolu.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:stdiron",
+   "name": "Standard Iron",
+   "total": 63,
+   "inWindow": null,
+   "liveInFeed": 63,
+   "sampled": [
+    "2026-09-25",
+    "2026-12-03"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 5,
+    "accountant": 2
+   },
+   "nameEvidence": "page title 'Standard Iron - Career Page'; hiringOrganization 'Standard Iron'; https://stdiron.applytojob.com/apply/",
+   "collisionReviewed": "Midwest metal fabricator; the Workday board is another employer"
+  },
+  {
+   "key": "jazzhr:intelligenesis",
+   "name": "IntelliGenesis",
+   "total": 73,
+   "inWindow": null,
+   "liveInFeed": 73,
+   "sampled": [
+    "2026-10-22",
+    "2026-12-16"
+   ],
+   "places": {},
+   "occupations": {
+    "software": 18
+   },
+   "nameEvidence": "page title 'IntelliGenesis - Career Page'; hiringOrganization 'IntelliGenesis'; https://intelligenesis.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:usengineering",
+   "name": "U.S. Engineering",
+   "total": 67,
+   "inWindow": null,
+   "liveInFeed": 67,
+   "sampled": [
+    "2026-10-27",
+    "2026-11-03",
+    "2026-11-11",
+    "2026-12-10"
+   ],
+   "places": {
+    "colorado": 12
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'U.S. Engineering - Career Page'; hiringOrganization 'U.S. Engineering'; https://usengineering.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:joviecawamn",
+   "name": "Jovie of CA, WA, and MN",
+   "total": 99,
+   "inWindow": null,
+   "liveInFeed": 99,
+   "sampled": [
+    "2026-11-10",
+    "2026-11-10",
+    "2026-11-18",
+    "2026-11-18",
+    "2026-12-10"
+   ],
+   "places": {
+    "austin": 1
+   },
+   "occupations": {
+    "nurse": 3
+   },
+   "nameEvidence": "page title 'Jovie of CA, WA, and MN - Career Page'; hiringOrganization 'Jovie of CA, WA, and MN'; https://joviecawamn.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:sunnyhealthfitness",
+   "name": "SUNNY DISTRIBUTOR INC.",
+   "total": 64,
+   "inWindow": null,
+   "liveInFeed": 64,
+   "sampled": [
+    "2026-11-07",
+    "2026-12-04"
+   ],
+   "places": {},
+   "occupations": {
+    "customer service": 3,
+    "accountant": 2
+   },
+   "nameEvidence": "page title 'SUNNY DISTRIBUTOR INC. - Career Page'; hiringOrganization 'SUNNY DISTRIBUTOR INC.'; https://sunnyhealthfitness.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:launchtech",
+   "name": "LaunchTech",
+   "total": 62,
+   "inWindow": null,
+   "liveInFeed": 62,
+   "sampled": [
+    "2026-12-17"
+   ],
+   "places": {
+    "colorado": 37
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'LaunchTech - Career Page'; hiringOrganization 'LaunchTech'; https://launchtech.applytojob.com/apply/",
+   "collisionReviewed": "veteran-owned federal IT contractor; not Launch"
+  },
+  {
+   "key": "jazzhr:laradon",
+   "name": "Laradon",
+   "total": 14,
+   "inWindow": null,
+   "liveInFeed": 14,
+   "sampled": [
+    "2026-11-09",
+    "2026-11-09",
+    "2026-12-15"
+   ],
+   "places": {
+    "colorado": 14
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'Laradon - Career Page'; hiringOrganization 'Laradon'; https://laradon.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:kuckmechanicalcontractors",
+   "name": "Kuck Mechanical Contractors",
+   "total": 7,
+   "inWindow": null,
+   "liveInFeed": 7,
+   "sampled": [
+    "2026-10-28",
+    "2026-11-06",
+    "2026-11-18",
+    "2026-12-09"
+   ],
+   "places": {
+    "colorado": 7
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'Kuck Mechanical Contractors - Career Page'; hiringOrganization 'Kuck Mechanical Contractors'; https://kuckmechanicalcontractors.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:paradromicsinc",
+   "name": "Paradromics, Inc.",
+   "total": 13,
+   "inWindow": null,
+   "liveInFeed": 13,
+   "sampled": [
+    "2026-11-12",
+    "2026-11-10",
+    "2026-12-04"
+   ],
+   "places": {
+    "austin": 10
+   },
+   "occupations": {
+    "accountant": 1,
+    "software": 1
+   },
+   "nameEvidence": "page title 'Paradromics, Inc. - Career Page'; hiringOrganization 'Paradromics, Inc.'; https://paradromicsinc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:quailpark",
+   "name": "Quail Park",
+   "total": 22,
+   "inWindow": null,
+   "liveInFeed": 22,
+   "sampled": [
+    "2026-11-30"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 4
+   },
+   "nameEvidence": "page title 'Quail Park - Career Page'; hiringOrganization 'Quail Park'; https://quailpark.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:famous",
+   "name": "Famous Supply",
+   "total": 29,
+   "inWindow": null,
+   "liveInFeed": 29,
+   "sampled": [
+    "2026-11-30"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 11,
+    "customer service": 1,
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'Famous Supply - Career Page'; hiringOrganization 'Famous Supply'; https://famous.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:danceonetoursllc",
+   "name": "DanceOne",
+   "total": 13,
+   "inWindow": null,
+   "liveInFeed": 13,
+   "sampled": [
+    "2026-11-23"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 2
+   },
+   "nameEvidence": "page title 'DanceOne - Career Page'; hiringOrganization 'DanceOne'; https://danceonetoursllc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:advyzon",
+   "name": "Advyzon",
+   "total": 14,
+   "inWindow": null,
+   "liveInFeed": 14,
+   "sampled": [
+    "2026-12-18"
+   ],
+   "places": {
+    "chicago": 5
+   },
+   "occupations": {
+    "software": 1
+   },
+   "nameEvidence": "page title 'Advyzon - Career Page'; hiringOrganization 'Advyzon'; https://advyzon.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:imanagecom",
+   "name": "iManage",
+   "total": 18,
+   "inWindow": null,
+   "liveInFeed": 18,
+   "sampled": [
+    "2026-10-23",
+    "2026-12-08"
+   ],
+   "places": {
+    "chicago": 11
+   },
+   "occupations": {
+    "customer service": 3,
+    "accountant": 1,
+    "software": 4
+   },
+   "nameEvidence": "page title 'iManage - Career Page'; hiringOrganization 'iManage'; https://imanagecom.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:afterschoolmatters",
+   "name": "After School Matters",
+   "total": 16,
+   "inWindow": null,
+   "liveInFeed": 16,
+   "sampled": [
+    "2026-12-07"
+   ],
+   "places": {
+    "chicago": 16
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'After School Matters - Career Page'; hiringOrganization 'After School Matters'; https://afterschoolmatters.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:supportincjobs",
+   "name": "Support, Inc.",
+   "total": 17,
+   "inWindow": null,
+   "liveInFeed": 17,
+   "sampled": [
+    "2026-11-10",
+    "2026-11-04",
+    "2026-11-04",
+    "2026-11-04",
+    "2026-12-14"
+   ],
+   "places": {
+    "colorado": 17
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'Support, Inc. - Career Page'; hiringOrganization 'Support, Inc.'; https://supportincjobs.applytojob.com/apply/",
+   "collisionReviewed": "Colorado disability services; not the Oracle Support site"
+  },
+  {
+   "key": "jazzhr:essar",
+   "name": "Mesabi Metallics Company LLC",
+   "total": 55,
+   "inWindow": null,
+   "liveInFeed": 55,
+   "sampled": [
+    "2026-10-16",
+    "2026-12-18"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 1
+   },
+   "nameEvidence": "page title 'Mesabi Metallics Company LLC - Career Page'; hiringOrganization 'Mesabi Metallics Company LLC'; https://essar.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:solutions3llc",
+   "name": "Solutions³ LLC",
+   "total": 57,
+   "inWindow": null,
+   "liveInFeed": 57,
+   "sampled": [
+    "2026-11-24"
+   ],
+   "places": {},
+   "occupations": {
+    "software": 1
+   },
+   "nameEvidence": "page title 'Solutions³ LLC - Career Page'; hiringOrganization 'Solutions\\u00b3 LLC'; https://solutions3llc.applytojob.com/apply/",
+   "collisionReviewed": "federal IT contractor; not the other Solutions boards"
+  },
+  {
+   "key": "jazzhr:hanescompanies",
+   "name": "Hanes Companies",
+   "total": 47,
+   "inWindow": null,
+   "liveInFeed": 47,
+   "sampled": [
+    "2026-09-23",
+    "2026-10-26",
+    "2026-12-04"
+   ],
+   "places": {
+    "colorado": 1,
+    "austin": 1
+   },
+   "occupations": {
+    "warehouse": 5,
+    "customer service": 1,
+    "software": 1
+   },
+   "nameEvidence": "page title 'Hanes Companies - Career Page'; hiringOrganization 'Hanes Companies'; https://hanescompanies.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:hayselectricalservices",
+   "name": "Hays Electrical Services",
+   "total": 75,
+   "inWindow": null,
+   "liveInFeed": 75,
+   "sampled": [
+    "2026-12-11"
+   ],
+   "places": {
+    "austin": 3
+   },
+   "occupations": {
+    "accountant": 2
+   },
+   "nameEvidence": "page title 'Hays Electrical Services - Career Page'; hiringOrganization 'Hays Electrical Services'; https://hayselectricalservices.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:ymcaofhonolulu",
+   "name": "YMCA of Honolulu",
+   "total": 90,
+   "inWindow": null,
+   "liveInFeed": 90,
+   "sampled": [
+    "2026-12-16"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 2
+   },
+   "nameEvidence": "page title 'YMCA of Honolulu - Career Page'; hiringOrganization 'YMCA of Honolulu'; https://ymcaofhonolulu.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:wiseautogroup",
+   "name": "Wise Auto Group",
+   "total": 55,
+   "inWindow": null,
+   "liveInFeed": 55,
+   "sampled": [
+    "2026-11-24"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 1
+   },
+   "nameEvidence": "page title 'Wise Auto Group - Career Page'; hiringOrganization 'Wise Auto Group'; https://wiseautogroup.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:bellefairejcb",
+   "name": "Bellefaire JCB",
+   "total": 55,
+   "inWindow": null,
+   "liveInFeed": 55,
+   "sampled": [
+    "2026-10-26",
+    "2026-12-04"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 8
+   },
+   "nameEvidence": "page title 'Bellefaire JCB - Career Page'; hiringOrganization 'Bellefaire JCB'; https://bellefairejcb.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:contactdiscoveryservices",
+   "name": "Contact Discovery Services LLC",
+   "total": 55,
+   "inWindow": null,
+   "liveInFeed": 55,
+   "sampled": [
+    "2026-11-09",
+    "2026-11-09",
+    "2026-12-07"
+   ],
+   "places": {
+    "chicago": 4,
+    "colorado": 5
+   },
+   "occupations": {
+    "software": 1
+   },
+   "nameEvidence": "page title 'Contact Discovery Services LLC - Career Page'; hiringOrganization 'Contact Discovery Services LLC'; https://contactdiscoveryservices.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:freedomdentalhealth",
+   "name": "Freedom Dental Health",
+   "total": 34,
+   "inWindow": null,
+   "liveInFeed": 34,
+   "sampled": [
+    "2026-11-06",
+    "2026-11-06",
+    "2026-10-07",
+    "2026-10-07",
+    "2026-11-09",
+    "2026-10-08",
+    "2026-12-15"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 1
+   },
+   "nameEvidence": "page title 'Freedom Dental Health - Career Page'; hiringOrganization 'Freedom Dental Health'; https://freedomdentalhealth.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:globaldiagnosticservicesinc",
+   "name": "Global Diagnostic Services, Inc.",
+   "total": 98,
+   "inWindow": null,
+   "liveInFeed": 98,
+   "sampled": [
+    "2026-12-18"
+   ],
+   "places": {
+    "chicago": 1
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'Global Diagnostic Services, Inc. - Career Page'; hiringOrganization 'Global Diagnostic Services, Inc.'; https://globaldiagnosticservicesinc.applytojob.com/apply/",
+   "collisionReviewed": "mobile ultrasound provider; not the Oracle Global board"
+  },
+  {
+   "key": "jazzhr:molliestones",
+   "name": "Mollie Stone's Markets",
+   "total": 54,
+   "inWindow": null,
+   "liveInFeed": 54,
+   "sampled": [
+    "2026-12-16"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 1,
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'Mollie Stone's Markets - Career Page'; hiringOrganization 'Mollie Stone's Markets'; https://molliestones.applytojob.com/apply/",
+   "collisionReviewed": "Bay Area grocer; not Mollie"
+  },
+  {
+   "key": "jazzhr:roush",
+   "name": "ROUSH",
+   "total": 58,
+   "inWindow": null,
+   "liveInFeed": 58,
+   "sampled": [
+    "2026-09-22",
+    "2026-10-16",
+    "2026-10-28",
+    "2026-10-07",
+    "2026-10-21",
+    "2026-11-09",
+    "2026-12-10"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'ROUSH - Career Page'; hiringOrganization 'ROUSH'; https://roush.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:armsrm",
+   "name": "ARMStrong Insurance Services",
+   "total": 90,
+   "inWindow": null,
+   "liveInFeed": 90,
+   "sampled": [
+    "2026-11-16",
+    "2026-11-16",
+    "2026-10-01",
+    "2026-12-16"
+   ],
+   "places": {
+    "chicago": 3
+   },
+   "occupations": {
+    "customer service": 2
+   },
+   "nameEvidence": "page title 'ARMStrong Insurance Services - Career Page'; hiringOrganization 'ARMStrong Insurance Services'; https://armsrm.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:nalleyconsulting",
+   "name": "Nalley Consulting",
+   "total": 55,
+   "inWindow": null,
+   "liveInFeed": 55,
+   "sampled": [
+    "2026-12-16"
+   ],
+   "places": {},
+   "occupations": {
+    "software": 3
+   },
+   "nameEvidence": "page title 'Nalley Consulting - Career Page'; hiringOrganization 'Nalley Consulting'; https://nalleyconsulting.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:westmanatelier",
+   "name": "Westman Atelier",
+   "total": 44,
+   "inWindow": null,
+   "liveInFeed": 44,
+   "sampled": [
+    "2026-10-27",
+    "2026-10-19",
+    "2026-12-01"
+   ],
+   "places": {
+    "colorado": 3
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'Westman Atelier - Career Page'; hiringOrganization 'Westman Atelier'; https://westmanatelier.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:sigmadesign",
+   "name": "Sigma Design",
+   "total": 46,
+   "inWindow": null,
+   "liveInFeed": 46,
+   "sampled": [
+    "2026-12-09"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 2,
+    "software": 2
+   },
+   "nameEvidence": "page title 'Sigma Design - Career Page'; hiringOrganization 'Sigma Design'; https://sigmadesign.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:bluegrasshospitalitygroup",
+   "name": "Bluegrass Hospitality Group",
+   "total": 10,
+   "inWindow": null,
+   "liveInFeed": 10,
+   "sampled": [
+    "2026-12-07"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'Bluegrass Hospitality Group - Career Page'; hiringOrganization 'Bluegrass Hospitality Group'; https://bluegrasshospitalitygroup.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:bhchpjobs",
+   "name": "Boston Health Care for the Homeless Program",
+   "total": 39,
+   "inWindow": null,
+   "liveInFeed": 39,
+   "sampled": [
+    "2026-12-08"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 12
+   },
+   "nameEvidence": "page title 'Boston Health Care for the Homeless Program - Career Page'; hiringOrganization 'Boston Health Care for the Homeless Program'; https://bhchpjobs.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:asrinternationalcorp",
+   "name": "ASR INTERNATIONAL",
+   "total": 49,
+   "inWindow": null,
+   "liveInFeed": 49,
+   "sampled": [
+    "2026-12-09"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 4,
+    "software": 1
+   },
+   "nameEvidence": "page title 'ASR INTERNATIONAL - Career Page'; hiringOrganization 'ASR INTERNATIONAL'; https://asrinternationalcorp.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:veronetworks",
+   "name": "Vero Networks",
+   "total": 57,
+   "inWindow": null,
+   "liveInFeed": 57,
+   "sampled": [
+    "2026-10-12",
+    "2026-10-12",
+    "2026-10-08",
+    "2026-11-11",
+    "2026-10-12",
+    "2026-12-07"
+   ],
+   "places": {
+    "colorado": 12
+   },
+   "occupations": {
+    "customer service": 1
+   },
+   "nameEvidence": "page title 'Vero Networks - Career Page'; hiringOrganization 'Vero Networks'; https://veronetworks.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:varcohospice",
+   "name": "Varco Hospice, LLC",
+   "total": 34,
+   "inWindow": null,
+   "liveInFeed": 34,
+   "sampled": [
+    "2026-12-15"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 12
+   },
+   "nameEvidence": "page title 'Varco Hospice, LLC - Career Page'; hiringOrganization 'Varco Hospice, LLC'; https://varcohospice.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:innovatingjustice",
+   "name": "Center for Justice Innovation",
+   "total": 63,
+   "inWindow": null,
+   "liveInFeed": 63,
+   "sampled": [
+    "2026-12-07"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'Center for Justice Innovation - Career Page'; hiringOrganization 'Center for Justice Innovation'; https://innovatingjustice.applytojob.com/apply/",
+   "collisionReviewed": "justice reform nonprofit; not another Center"
+  },
+  {
+   "key": "jazzhr:vistaprairiecommunities",
+   "name": "Vista Prairie Communities",
+   "total": 44,
+   "inWindow": null,
+   "liveInFeed": 44,
+   "sampled": [
+    "2026-12-16"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 10
+   },
+   "nameEvidence": "page title 'Vista Prairie Communities - Career Page'; hiringOrganization 'Vista Prairie Communities'; https://vistaprairiecommunities.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:nationwideitservices",
+   "name": "Nationwide IT Services",
+   "total": 53,
+   "inWindow": null,
+   "liveInFeed": 53,
+   "sampled": [
+    "2026-12-15"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 1,
+    "software": 6
+   },
+   "nameEvidence": "page title 'Nationwide IT Services - Career Page'; hiringOrganization 'Nationwide IT Services'; https://nationwideitservices.applytojob.com/apply/",
+   "collisionReviewed": "federal IT contractor; not Nationwide insurance"
+  },
+  {
+   "key": "jazzhr:kineticcurvemarketingagency",
+   "name": "Centric Home Health and Hospice",
+   "total": 17,
+   "inWindow": null,
+   "liveInFeed": 17,
+   "sampled": [
+    "2026-12-18"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 16
+   },
+   "nameEvidence": "page title 'Centric Home Health and Hospice - Career Page'; hiringOrganization 'Centric Home Health and Hospice'; https://kineticcurvemarketingagency.applytojob.com/apply/",
+   "collisionReviewed": "a hospice whose postings name Centric Home Health and Hospice; not Recruitee's Centric"
+  },
+  {
+   "key": "jazzhr:icpgroup",
+   "name": "ICP Group",
+   "total": 38,
+   "inWindow": null,
+   "liveInFeed": 38,
+   "sampled": [
+    "2026-12-15"
+   ],
+   "places": {
+    "chicago": 1
+   },
+   "occupations": {
+    "warehouse": 1,
+    "customer service": 3,
+    "accountant": 2
+   },
+   "nameEvidence": "page title 'ICP Group - Career Page'; hiringOrganization 'ICP Group'; https://icpgroup.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:bostonneurobehavioralassociates",
+   "name": "Boston Neurobehavioral Associates",
+   "total": 32,
+   "inWindow": null,
+   "liveInFeed": 32,
+   "sampled": [
+    "2026-11-18",
+    "2026-11-18",
+    "2026-11-18",
+    "2026-09-24",
+    "2026-11-04",
+    "2026-09-24",
+    "2026-09-28",
+    "2026-12-07"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 5,
+    "customer service": 3
+   },
+   "nameEvidence": "page title 'Boston Neurobehavioral Associates - Career Page'; hiringOrganization 'Boston Neurobehavioral Associates'; https://bostonneurobehavioralassociates.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:spacedynamicslaboratory",
+   "name": "Space Dynamics Laboratory",
+   "total": 46,
+   "inWindow": null,
+   "liveInFeed": 46,
+   "sampled": [
+    "2026-12-12"
+   ],
+   "places": {
+    "colorado": 9
+   },
+   "occupations": {
+    "software": 1
+   },
+   "nameEvidence": "page title 'Space Dynamics Laboratory - Career Page'; hiringOrganization 'Space Dynamics Laboratory'; https://spacedynamicslaboratory.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:sargentelectric",
+   "name": "Sargent Electric",
+   "total": 52,
+   "inWindow": null,
+   "liveInFeed": 52,
+   "sampled": [
+    "2026-11-25"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'Sargent Electric - Career Page'; hiringOrganization 'Sargent Electric'; https://sargentelectric.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:johnstonesupplythebalsangroup",
+   "name": "Johnstone Supply, The Balsan Group",
+   "total": 26,
+   "inWindow": null,
+   "liveInFeed": 26,
+   "sampled": [
+    "2026-12-02"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 10,
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'Johnstone Supply, The Balsan Group - Career Page'; hiringOrganization 'Johnstone Supply, The Balsan Group'; https://johnstonesupplythebalsangroup.applytojob.com/apply/",
+   "collisionReviewed": "an independent Johnstone Supply distributor with its own board"
+  },
+  {
+   "key": "jazzhr:independentsoftware",
+   "name": "Independent Software",
+   "total": 57,
+   "inWindow": null,
+   "liveInFeed": 57,
+   "sampled": [
+    "2026-12-02"
+   ],
+   "places": {},
+   "occupations": {
+    "software": 8
+   },
+   "nameEvidence": "page title 'Independent Software - Career Page'; hiringOrganization 'Independent Software'; https://independentsoftware.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:mmrgroup",
+   "name": "MMR Group",
+   "total": 53,
+   "inWindow": null,
+   "liveInFeed": 53,
+   "sampled": [
+    "2026-11-23"
+   ],
+   "places": {
+    "austin": 5
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'MMR Group - Career Page'; hiringOrganization 'MMR Group'; https://mmrgroup.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:rittal",
+   "name": "Rittal LLC",
+   "total": 48,
+   "inWindow": null,
+   "liveInFeed": 48,
+   "sampled": [
+    "2026-10-30",
+    "2026-09-26",
+    "2026-12-04"
+   ],
+   "places": {
+    "chicago": 5
+   },
+   "occupations": {
+    "warehouse": 3
+   },
+   "nameEvidence": "page title 'Rittal LLC - Career Page'; hiringOrganization 'Rittal LLC'; https://rittal.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:havenhealthcare",
+   "name": "Haven Home Health & Hospice",
+   "total": 21,
+   "inWindow": null,
+   "liveInFeed": 21,
+   "sampled": [
+    "2026-11-30"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 8
+   },
+   "nameEvidence": "page title 'Haven Home Health & Hospice - Career Page'; hiringOrganization 'Haven Home Health & Hospice'; https://havenhealthcare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:allenlundcompany",
+   "name": "Allen Lund Company, LLC",
+   "total": 57,
+   "inWindow": null,
+   "liveInFeed": 57,
+   "sampled": [
+    "2026-12-15"
+   ],
+   "places": {
+    "colorado": 3
+   },
+   "occupations": {
+    "customer service": 3
+   },
+   "nameEvidence": "page title 'Allen Lund Company, LLC - Career Page'; hiringOrganization 'Allen Lund Company, LLC'; https://allenlundcompany.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:clubpilatesnyarea",
+   "name": "Renew Fitness",
+   "total": 31,
+   "inWindow": null,
+   "liveInFeed": 31,
+   "sampled": [
+    "2026-11-25"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'Renew Fitness - Career Page'; hiringOrganization 'Renew Fitness'; https://clubpilatesnyarea.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:dlcmanagement",
+   "name": "DLC Management Corp.",
+   "total": 38,
+   "inWindow": null,
+   "liveInFeed": 38,
+   "sampled": [
+    "2026-10-14",
+    "2026-11-24"
+   ],
+   "places": {
+    "chicago": 2
+   },
+   "occupations": {
+    "accountant": 3
+   },
+   "nameEvidence": "page title 'DLC Management Corp. - Career Page'; hiringOrganization 'DLC Management Corp.'; https://dlcmanagement.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:resourcepro",
+   "name": "ReSource Pro",
+   "total": 63,
+   "inWindow": null,
+   "liveInFeed": 63,
+   "sampled": [
+    "2026-11-25"
+   ],
+   "places": {
+    "colorado": 3
+   },
+   "occupations": {
+    "customer service": 1
+   },
+   "nameEvidence": "page title 'ReSource Pro - Career Page'; hiringOrganization 'ReSource Pro'; https://resourcepro.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:intelliforceitsolutionsgroup",
+   "name": "Intelliforce-IT Solutions Group",
+   "total": 41,
+   "inWindow": null,
+   "liveInFeed": 41,
+   "sampled": [
+    "2026-12-10"
+   ],
+   "places": {},
+   "occupations": {
+    "software": 29
+   },
+   "nameEvidence": "page title 'Intelliforce-IT Solutions Group - Career Page'; hiringOrganization 'Intelliforce-IT Solutions Group'; https://intelliforceitsolutionsgroup.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:niklifehomecareinc",
+   "name": "Niklife Home Care Inc",
+   "total": 10,
+   "inWindow": null,
+   "liveInFeed": 10,
+   "sampled": [
+    "2026-09-22",
+    "2026-12-01"
+   ],
+   "places": {
+    "chicago": 5
+   },
+   "occupations": {
+    "nurse": 10
+   },
+   "nameEvidence": "page title 'Niklife Home Care Inc - Career Page'; hiringOrganization 'Niklife Home Care Inc'; https://niklifehomecareinc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:feelgreatcarwash",
+   "name": "Feel Great Car Wash",
+   "total": 23,
+   "inWindow": null,
+   "liveInFeed": 23,
+   "sampled": [
+    "2026-12-08"
+   ],
+   "places": {},
+   "occupations": {
+    "customer service": 10
+   },
+   "nameEvidence": "page title 'Feel Great Car Wash - Career Page'; hiringOrganization 'Feel Great Car Wash'; https://feelgreatcarwash.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:ctstatecommunitycollege",
+   "name": "Connecticut State Community College",
+   "total": 61,
+   "inWindow": null,
+   "liveInFeed": 61,
+   "sampled": [
+    "2026-12-08"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 6
+   },
+   "nameEvidence": "page title 'Connecticut State Community College - Career Page'; hiringOrganization 'Connecticut State Community College'; https://ctstatecommunitycollege.applytojob.com/apply/",
+   "collisionReviewed": "state college; not Connect"
+  },
+  {
+   "key": "jazzhr:universitypartners",
+   "name": "University Partners",
+   "total": 57,
+   "inWindow": null,
+   "liveInFeed": 57,
+   "sampled": [
+    "2026-12-02"
+   ],
+   "places": {
+    "colorado": 1
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'University Partners - Career Page'; hiringOrganization 'University Partners'; https://universitypartners.applytojob.com/apply/",
+   "collisionReviewed": "student housing manager; the ADP board is a university"
+  },
+  {
+   "key": "jazzhr:stnincorporated",
+   "name": "STN Incorporated",
+   "total": 36,
+   "inWindow": null,
+   "liveInFeed": 36,
+   "sampled": [
+    "2026-11-21"
+   ],
+   "places": {},
+   "occupations": {
+    "accountant": 3
+   },
+   "nameEvidence": "page title 'STN Incorporated - Career Page'; hiringOrganization 'STN Incorporated'; https://stnincorporated.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:ltclanguagesolutions",
+   "name": "LTC Language Solutions",
+   "total": 37,
+   "inWindow": null,
+   "liveInFeed": 37,
+   "sampled": [
+    "2026-09-28",
+    "2026-11-06",
+    "2026-10-06",
+    "2026-10-19",
+    "2026-12-03"
+   ],
+   "places": {
+    "chicago": 3
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'LTC Language Solutions - Career Page'; hiringOrganization 'LTC Language Solutions'; https://ltclanguagesolutions.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:simonroofing",
+   "name": "Simon Roofing",
+   "total": 62,
+   "inWindow": null,
+   "liveInFeed": 62,
+   "sampled": [
+    "2026-12-14"
+   ],
+   "places": {
+    "colorado": 2
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'Simon Roofing - Career Page'; hiringOrganization 'Simon Roofing'; https://simonroofing.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:kairosinc",
+   "name": "KAIROS Inc",
+   "total": 39,
+   "inWindow": null,
+   "liveInFeed": 39,
+   "sampled": [
+    "2026-11-25"
+   ],
+   "places": {},
+   "occupations": {
+    "software": 3
+   },
+   "nameEvidence": "page title 'KAIROS Inc - Career Page'; hiringOrganization 'KAIROS Inc'; https://kairosinc.applytojob.com/apply/",
+   "collisionReviewed": "defense contractor; not the Kairos on Ashby"
+  },
+  {
+   "key": "jazzhr:boxunionservicesllc",
+   "name": "Title Boxing Club",
+   "total": 31,
+   "inWindow": null,
+   "liveInFeed": 31,
+   "sampled": [
+    "2026-11-06",
+    "2026-10-07",
+    "2026-11-18",
+    "2026-10-26",
+    "2026-11-18",
+    "2026-12-07"
+   ],
+   "places": {
+    "chicago": 5
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'Title Boxing Club - Career Page'; hiringOrganization 'Title Boxing Club'; https://boxunionservicesllc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:evidencebasedassociates",
+   "name": "Evidence Based Associates",
+   "total": 54,
+   "inWindow": null,
+   "liveInFeed": 54,
+   "sampled": [
+    "2026-10-30",
+    "2026-10-02",
+    "2026-12-08"
+   ],
+   "places": {},
+   "occupations": {
+    "customer service": 4,
+    "data analyst": 1
+   },
+   "nameEvidence": "page title 'Evidence Based Associates - Career Page'; hiringOrganization 'Evidence Based Associates'; https://evidencebasedassociates.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:axtriainc",
+   "name": "Axtria, Inc.",
+   "total": 58,
+   "inWindow": null,
+   "liveInFeed": 58,
+   "sampled": [
+    "2026-10-14",
+    "2026-12-07"
+   ],
+   "places": {},
+   "occupations": {
+    "data analyst": 2
+   },
+   "nameEvidence": "page title 'Axtria, Inc. - Career Page'; hiringOrganization 'Axtria, Inc.'; https://axtriainc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:genejuarezsalonsspas",
+   "name": "Gene Juarez Salons & Spas",
+   "total": 30,
+   "inWindow": null,
+   "liveInFeed": 30,
+   "sampled": [
+    "2026-10-14",
+    "2026-12-01"
+   ],
+   "places": {},
+   "occupations": {
+    "customer service": 8
+   },
+   "nameEvidence": "page title 'Gene Juarez Salons & Spas - Career Page'; hiringOrganization 'Gene Juarez Salons & Spas'; https://genejuarezsalonsspas.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:mahoneyenvironmentalsolutions",
+   "name": "Mahoney Environmental Solutions, LLC",
+   "total": 19,
+   "inWindow": null,
+   "liveInFeed": 19,
+   "sampled": [
+    "2026-10-19",
+    "2026-09-28",
+    "2026-11-06",
+    "2026-12-11"
+   ],
+   "places": {
+    "chicago": 4
+   },
+   "occupations": {
+    "customer service": 1
+   },
+   "nameEvidence": "page title 'Mahoney Environmental Solutions, LLC - Career Page'; hiringOrganization 'Mahoney Environmental Solutions, LLC'; https://mahoneyenvironmentalsolutions.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:structint",
+   "name": "SI Solutions, LLC",
+   "total": 40,
+   "inWindow": null,
+   "liveInFeed": 40,
+   "sampled": [
+    "2026-12-14"
+   ],
+   "places": {
+    "colorado": 4,
+    "austin": 3
+   },
+   "occupations": {
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'SI Solutions, LLC - Career Page'; hiringOrganization 'SI Solutions, LLC'; https://structint.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:brownsfoodservice",
+   "name": "Brown Foodservice",
+   "total": 19,
+   "inWindow": null,
+   "liveInFeed": 19,
+   "sampled": [
+    "2026-12-14"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'Brown Foodservice - Career Page'; hiringOrganization 'Brown Foodservice'; https://brownsfoodservice.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:delawareparkcasinoracing",
+   "name": "Delaware Park Casino & Racing",
+   "total": 39,
+   "inWindow": null,
+   "liveInFeed": 39,
+   "sampled": [
+    "2026-11-03",
+    "2026-11-24"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 1
+   },
+   "nameEvidence": "page title 'Delaware Park Casino & Racing - Career Page'; hiringOrganization 'Delaware Park Casino & Racing'; https://delawareparkcasinoracing.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:trigoadramericas",
+   "name": "TRIGO ADR Americas",
+   "total": 47,
+   "inWindow": null,
+   "liveInFeed": 47,
+   "sampled": [
+    "2026-12-07"
+   ],
+   "places": {
+    "chicago": 3
+   },
+   "occupations": {
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'TRIGO ADR Americas - Career Page'; hiringOrganization 'TRIGO ADR Americas'; https://trigoadramericas.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:dmcnh",
+   "name": "DMC Primary Care",
+   "total": 19,
+   "inWindow": null,
+   "liveInFeed": 19,
+   "sampled": [
+    "2026-09-23",
+    "2026-12-15"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 9,
+    "customer service": 3
+   },
+   "nameEvidence": "page title 'DMC Primary Care - Career Page'; hiringOrganization 'DMC Primary Care'; https://dmcnh.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:rosenyc",
+   "name": "Rose Associates Inc.",
+   "total": 43,
+   "inWindow": null,
+   "liveInFeed": 43,
+   "sampled": [
+    "2026-11-20",
+    "2026-12-02"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'Rose Associates Inc. - Career Page'; hiringOrganization 'Rose Associates Inc.'; https://rosenyc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:mabsrx",
+   "name": "Elaya Health",
+   "total": 54,
+   "inWindow": null,
+   "liveInFeed": 54,
+   "sampled": [
+    "2026-12-04"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 3
+   },
+   "nameEvidence": "page title 'Elaya Health - Career Page'; hiringOrganization 'Elaya Health'; https://mabsrx.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:amsive",
+   "name": "Amsive",
+   "total": 39,
+   "inWindow": null,
+   "liveInFeed": 39,
+   "sampled": [
+    "2026-12-04"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 3
+   },
+   "nameEvidence": "page title 'Amsive - Career Page'; hiringOrganization 'Amsive'; https://amsive.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:freshconsulting",
+   "name": "Fresh Consulting",
+   "total": 34,
+   "inWindow": null,
+   "liveInFeed": 34,
+   "sampled": [
+    "2026-12-16"
+   ],
+   "places": {},
+   "occupations": {
+    "software": 2
+   },
+   "nameEvidence": "page title 'Fresh Consulting - Career Page'; hiringOrganization 'Fresh Consulting'; https://freshconsulting.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:stretchlabrye",
+   "name": "Core Ventures",
+   "total": 34,
+   "inWindow": null,
+   "liveInFeed": 34,
+   "sampled": [
+    "2026-12-11"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'Core Ventures - Career Page'; hiringOrganization 'Core Ventures'; https://stretchlabrye.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:southlandholdings",
+   "name": "Southland Holdings",
+   "total": 49,
+   "inWindow": null,
+   "liveInFeed": 49,
+   "sampled": [
+    "2026-11-30"
+   ],
+   "places": {
+    "colorado": 3,
+    "austin": 1
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'Southland Holdings - Career Page'; hiringOrganization 'Southland Holdings'; https://southlandholdings.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:cfocussoftware",
+   "name": "cFocus Software Incorporated",
+   "total": 39,
+   "inWindow": null,
+   "liveInFeed": 39,
+   "sampled": [
+    "2026-12-08"
+   ],
+   "places": {},
+   "occupations": {
+    "customer service": 1,
+    "software": 3
+   },
+   "nameEvidence": "page title 'cFocus Software Incorporated - Career Page'; hiringOrganization 'cFocus Software Incorporated'; https://cfocussoftware.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:hungrypanda",
+   "name": "HungryPanda",
+   "total": 46,
+   "inWindow": null,
+   "liveInFeed": 46,
+   "sampled": [
+    "2026-10-27",
+    "2026-11-30"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 1
+   },
+   "nameEvidence": "page title 'HungryPanda - Career Page'; hiringOrganization 'HungryPanda'; https://hungrypanda.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:compasspalliativecare",
+   "name": "Compass Palliative Care",
+   "total": 22,
+   "inWindow": null,
+   "liveInFeed": 22,
+   "sampled": [
+    "2026-12-14"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 9
+   },
+   "nameEvidence": "page title 'Compass Palliative Care - Career Page'; hiringOrganization 'Compass Palliative Care'; https://compasspalliativecare.applytojob.com/apply/",
+   "collisionReviewed": "palliative care; not Compass"
+  },
+  {
+   "key": "jazzhr:rantecpowersystemsinc",
+   "name": "Rantec Power Systems Inc.",
+   "total": 26,
+   "inWindow": null,
+   "liveInFeed": 26,
+   "sampled": [
+    "2026-11-17",
+    "2026-12-07"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 1,
+    "software": 1
+   },
+   "nameEvidence": "page title 'Rantec Power Systems Inc. - Career Page'; hiringOrganization 'Rantec Power Systems Inc.'; https://rantecpowersystemsinc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:solveimg",
+   "name": "Solve IMG",
+   "total": 28,
+   "inWindow": null,
+   "liveInFeed": 28,
+   "sampled": [
+    "2026-12-01"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 5,
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'Solve IMG - Career Page'; hiringOrganization 'Solve IMG'; https://solveimg.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:kilgorecollege",
+   "name": "Kilgore College",
+   "total": 39,
+   "inWindow": null,
+   "liveInFeed": 39,
+   "sampled": [
+    "2026-11-30"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 3,
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'Kilgore College - Career Page'; hiringOrganization 'Kilgore College'; https://kilgorecollege.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:mckenneys",
+   "name": "McKenney's Inc.",
+   "total": 47,
+   "inWindow": null,
+   "liveInFeed": 47,
+   "sampled": [
+    "2026-12-18"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 1,
+    "data analyst": 1
+   },
+   "nameEvidence": "page title 'McKenney's Inc. - Career Page'; hiringOrganization 'McKenney's Inc.'; https://mckenneys.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:swjtechnology",
+   "name": "SWJ TECHNOLOGY, LLC",
+   "total": 35,
+   "inWindow": null,
+   "liveInFeed": 35,
+   "sampled": [
+    "2026-12-04"
+   ],
+   "places": {},
+   "occupations": {
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'SWJ TECHNOLOGY, LLC - Career Page'; hiringOrganization 'SWJ TECHNOLOGY, LLC'; https://swjtechnology.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:ianthuscapital",
+   "name": "iAnthus Capital",
+   "total": 29,
+   "inWindow": null,
+   "liveInFeed": 29,
+   "sampled": [
+    "2026-12-07"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'iAnthus Capital - Career Page'; hiringOrganization 'iAnthus Capital'; https://ianthuscapital.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:visitingnurseserviceswestchester",
+   "name": "Visiting Nurse Services Westchester",
+   "total": 14,
+   "inWindow": null,
+   "liveInFeed": 14,
+   "sampled": [
+    "2026-12-02"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 10
+   },
+   "nameEvidence": "page title 'Visiting Nurse Services Westchester - Career Page'; hiringOrganization 'Visiting Nurse Services Westchester'; https://visitingnurseserviceswestchester.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:bluevoyant",
+   "name": "BlueVoyant",
+   "total": 37,
+   "inWindow": null,
+   "liveInFeed": 37,
+   "sampled": [
+    "2026-12-18"
+   ],
+   "places": {
+    "chicago": 3,
+    "colorado": 1,
+    "austin": 1
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'BlueVoyant - Career Page'; hiringOrganization 'BlueVoyant'; https://bluevoyant.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:mahaska",
+   "name": "Mahaska",
+   "total": 17,
+   "inWindow": null,
+   "liveInFeed": 17,
+   "sampled": [
+    "2026-11-24"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 4
+   },
+   "nameEvidence": "page title 'Mahaska - Career Page'; hiringOrganization 'Mahaska'; https://mahaska.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:charlestownplace",
+   "name": "Charlestown Place",
+   "total": 10,
+   "inWindow": null,
+   "liveInFeed": 10,
+   "sampled": [
+    "2026-12-15"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 8
+   },
+   "nameEvidence": "page title 'Charlestown Place - Career Page'; hiringOrganization 'Charlestown Place'; https://charlestownplace.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:comfortkeepersasheville",
+   "name": "Comfort Keepers - Asheville",
+   "total": 12,
+   "inWindow": null,
+   "liveInFeed": 12,
+   "sampled": [
+    "2026-12-04"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 12
+   },
+   "nameEvidence": "page title 'Comfort Keepers - Asheville - Career Page'; hiringOrganization 'Comfort Keepers - Asheville'; https://comfortkeepersasheville.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:dorn",
+   "name": "DORN",
+   "total": 48,
+   "inWindow": null,
+   "liveInFeed": 48,
+   "sampled": [
+    "2026-11-23"
+   ],
+   "places": {
+    "chicago": 1,
+    "colorado": 9
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'DORN - Career Page'; hiringOrganization 'DORN'; https://dorn.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:sxiengraving",
+   "name": "Standex Engraving",
+   "total": 21,
+   "inWindow": null,
+   "liveInFeed": 21,
+   "sampled": [
+    "2026-11-27"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 1,
+    "accountant": 2
+   },
+   "nameEvidence": "page title 'Standex Engraving - Career Page'; hiringOrganization 'Standex Engraving'; https://sxiengraving.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:venturesolar",
+   "name": "Venture Home",
+   "total": 54,
+   "inWindow": null,
+   "liveInFeed": 54,
+   "sampled": [
+    "2026-11-01",
+    "2026-12-01"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'Venture Home - Career Page'; hiringOrganization 'Venture Home'; https://venturesolar.applytojob.com/apply/",
+   "collisionReviewed": "solar installer"
+  },
+  {
+   "key": "jazzhr:westdaleassetmanagement",
+   "name": "Westdale Asset Management",
+   "total": 45,
+   "inWindow": null,
+   "liveInFeed": 45,
+   "sampled": [
+    "2026-12-07"
+   ],
+   "places": {
+    "colorado": 1,
+    "austin": 5
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'Westdale Asset Management - Career Page'; hiringOrganization 'Westdale Asset Management'; https://westdaleassetmanagement.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:giamed",
+   "name": "GiaCare, Inc",
+   "total": 19,
+   "inWindow": null,
+   "liveInFeed": 19,
+   "sampled": [
+    "2026-12-07"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 7
+   },
+   "nameEvidence": "page title 'GiaCare, Inc - Career Page'; hiringOrganization 'GiaCare, Inc'; https://giamed.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:adamsoutdoor",
+   "name": "Adams Outdoor",
+   "total": 58,
+   "inWindow": null,
+   "liveInFeed": 58,
+   "sampled": [
+    "2026-12-02"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'Adams Outdoor - Career Page'; hiringOrganization 'Adams Outdoor'; https://adamsoutdoor.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:ascendrehabservices",
+   "name": "Ascend Rehab Services Inc",
+   "total": 39,
+   "inWindow": null,
+   "liveInFeed": 39,
+   "sampled": [
+    "2026-12-16"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'Ascend Rehab Services Inc - Career Page'; hiringOrganization 'Ascend Rehab Services Inc'; https://ascendrehabservices.applytojob.com/apply/",
+   "collisionReviewed": "therapy provider; not Ascend"
+  },
+  {
+   "key": "jazzhr:i2isolutions",
+   "name": "I-2-I Solutions, Inc.",
+   "total": 34,
+   "inWindow": null,
+   "liveInFeed": 34,
+   "sampled": [
+    "2026-10-02",
+    "2026-09-28",
+    "2026-12-15"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'I-2-I Solutions, Inc. - Career Page'; hiringOrganization 'I-2-I Solutions, Inc.'; https://i2isolutions.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:sterlingmultichem",
+   "name": "Multi-Chem Group LLC",
+   "total": 30,
+   "inWindow": null,
+   "liveInFeed": 30,
+   "sampled": [
+    "2026-12-10"
+   ],
+   "places": {
+    "colorado": 1
+   },
+   "occupations": {
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'Multi-Chem Group LLC - Career Page'; hiringOrganization 'Multi-Chem Group LLC'; https://sterlingmultichem.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:gulfcopper",
+   "name": "Gulf Copper LLC",
+   "total": 31,
+   "inWindow": null,
+   "liveInFeed": 31,
+   "sampled": [
+    "2026-12-14"
+   ],
+   "places": {},
+   "occupations": {
+    "accountant": 2
+   },
+   "nameEvidence": "page title 'Gulf Copper LLC - Career Page'; hiringOrganization 'Gulf Copper LLC'; https://gulfcopper.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:servbehavioralhealthsystem",
+   "name": "SERV Behavioral Health System",
+   "total": 38,
+   "inWindow": null,
+   "liveInFeed": 38,
+   "sampled": [
+    "2026-12-18"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 1,
+    "customer service": 1,
+    "accountant": 2
+   },
+   "nameEvidence": "page title 'SERV Behavioral Health System - Career Page'; hiringOrganization 'SERV Behavioral Health System'; https://servbehavioralhealthsystem.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:depelchinchildrenscenter",
+   "name": "DePelchin Children’s Center",
+   "total": 40,
+   "inWindow": null,
+   "liveInFeed": 40,
+   "sampled": [
+    "2026-11-03",
+    "2026-12-11"
+   ],
+   "places": {},
+   "occupations": {
+    "customer service": 1
+   },
+   "nameEvidence": "page title 'DePelchin Children’s Center - Career Page'; hiringOrganization 'DePelchin Children\\u2019s Center'; https://depelchinchildrenscenter.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:scmcaa",
+   "name": "SCMCAA",
+   "total": 35,
+   "inWindow": null,
+   "liveInFeed": 35,
+   "sampled": [
+    "2026-12-16"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'SCMCAA - Career Page'; hiringOrganization 'SCMCAA'; https://scmcaa.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:oecgroup",
+   "name": "OEC Group",
+   "total": 39,
+   "inWindow": null,
+   "liveInFeed": 39,
+   "sampled": [
+    "2026-12-01"
+   ],
+   "places": {
+    "colorado": 3
+   },
+   "occupations": {
+    "warehouse": 1,
+    "accountant": 3
+   },
+   "nameEvidence": "page title 'OEC Group - Career Page'; hiringOrganization 'OEC Group'; https://oecgroup.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:ehe",
+   "name": "EHE Health",
+   "total": 23,
+   "inWindow": null,
+   "liveInFeed": 23,
+   "sampled": [
+    "2026-12-08"
+   ],
+   "places": {
+    "chicago": 3
+   },
+   "occupations": {
+    "nurse": 8
+   },
+   "nameEvidence": "page title 'EHE Health - Career Page'; hiringOrganization 'EHE Health'; https://ehe.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:agelessmenshealth",
+   "name": "Ageless Mens Health",
+   "total": 16,
+   "inWindow": null,
+   "liveInFeed": 16,
+   "sampled": [
+    "2026-12-11"
+   ],
+   "places": {
+    "chicago": 1,
+    "austin": 1
+   },
+   "occupations": {
+    "nurse": 10
+   },
+   "nameEvidence": "page title 'Ageless Mens Health - Career Page'; hiringOrganization 'Ageless Mens Health'; https://agelessmenshealth.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:removery",
+   "name": "REMOVERY LLC",
+   "total": 22,
+   "inWindow": null,
+   "liveInFeed": 22,
+   "sampled": [
+    "2026-12-17"
+   ],
+   "places": {
+    "austin": 5
+   },
+   "occupations": {
+    "nurse": 7,
+    "accountant": 2
+   },
+   "nameEvidence": "page title 'REMOVERY LLC - Career Page'; hiringOrganization 'REMOVERY LLC'; https://removery.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:novellainfusion",
+   "name": "Novella Infusion",
+   "total": 13,
+   "inWindow": null,
+   "liveInFeed": 13,
+   "sampled": [
+    "2026-11-13",
+    "2026-12-17"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 11
+   },
+   "nameEvidence": "page title 'Novella Infusion - Career Page'; hiringOrganization 'Novella Infusion'; https://novellainfusion.applytojob.com/apply/",
+   "collisionReviewed": "infusion clinics; not Novella"
+  },
+  {
+   "key": "jazzhr:gpiinvestment",
+   "name": "GPI Management",
+   "total": 35,
+   "inWindow": null,
+   "liveInFeed": 35,
+   "sampled": [
+    "2026-09-25",
+    "2026-12-15"
+   ],
+   "places": {},
+   "occupations": {
+    "customer service": 2,
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'GPI Management - Career Page'; hiringOrganization 'GPI Management'; https://gpiinvestment.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:hanac",
+   "name": "HANAC, Inc.",
+   "total": 34,
+   "inWindow": null,
+   "liveInFeed": 34,
+   "sampled": [
+    "2026-12-11"
+   ],
+   "places": {},
+   "occupations": {
+    "software": 1
+   },
+   "nameEvidence": "page title 'HANAC, Inc. - Career Page'; hiringOrganization 'HANAC, Inc.'; https://hanac.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:fairhavencommunityhealthcare",
+   "name": "Fair Haven Community Health Care",
+   "total": 24,
+   "inWindow": null,
+   "liveInFeed": 24,
+   "sampled": [
+    "2026-10-21",
+    "2026-10-16",
+    "2026-12-08"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 3,
+    "customer service": 3,
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'Fair Haven Community Health Care - Career Page'; hiringOrganization 'Fair Haven Community Health Care'; https://fairhavencommunityhealthcare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:paschalairplumingelectric",
+   "name": "Paschal Air, Plumbing & Electric",
+   "total": 44,
+   "inWindow": null,
+   "liveInFeed": 44,
+   "sampled": [
+    "2026-12-03"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'Paschal Air, Plumbing & Electric - Career Page'; hiringOrganization 'Paschal Air, Plumbing & Electric'; https://paschalairplumingelectric.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:globalguardian",
+   "name": "Global Guardian",
+   "total": 36,
+   "inWindow": null,
+   "liveInFeed": 36,
+   "sampled": [
+    "2026-12-01"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'Global Guardian - Career Page'; hiringOrganization 'Global Guardian'; https://globalguardian.applytojob.com/apply/",
+   "collisionReviewed": "travel risk firm; not Global"
+  },
+  {
+   "key": "jazzhr:ejelectricalinstallation",
+   "name": "E-J Electric Installation Co.",
+   "total": 28,
+   "inWindow": null,
+   "liveInFeed": 28,
+   "sampled": [
+    "2026-09-29",
+    "2026-12-10"
+   ],
+   "places": {},
+   "occupations": {
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'E-J Electric Installation Co. - Career Page'; hiringOrganization 'E-J Electric Installation Co.'; https://ejelectricalinstallation.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:claxton",
+   "name": "Claxton Logistics Services, LLC",
+   "total": 28,
+   "inWindow": null,
+   "liveInFeed": 28,
+   "sampled": [
+    "2026-12-07"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'Claxton Logistics Services, LLC - Career Page'; hiringOrganization 'Claxton Logistics Services, LLC'; https://claxton.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:speedwashcarwash",
+   "name": "SpeedWash Car Wash",
+   "total": 14,
+   "inWindow": null,
+   "liveInFeed": 14,
+   "sampled": [
+    "2026-12-09"
+   ],
+   "places": {},
+   "occupations": {
+    "customer service": 9
+   },
+   "nameEvidence": "page title 'SpeedWash Car Wash - Career Page'; hiringOrganization 'SpeedWash Car Wash'; https://speedwashcarwash.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:alfreduniversity",
+   "name": "Alfred University",
+   "total": 37,
+   "inWindow": null,
+   "liveInFeed": 37,
+   "sampled": [
+    "2026-11-24"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 1
+   },
+   "nameEvidence": "page title 'Alfred University - Career Page'; hiringOrganization 'Alfred University'; https://alfreduniversity.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:theacutroniccompany",
+   "name": "Acutronic",
+   "total": 21,
+   "inWindow": null,
+   "liveInFeed": 21,
+   "sampled": [
+    "2026-11-25"
+   ],
+   "places": {
+    "austin": 12
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'Acutronic - Career Page'; hiringOrganization 'Acutronic'; https://theacutroniccompany.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:wilkinsrv",
+   "name": "Wilkins RV",
+   "total": 34,
+   "inWindow": null,
+   "liveInFeed": 34,
+   "sampled": [
+    "2026-10-14",
+    "2026-12-03"
+   ],
+   "places": {
+    "chicago": 5
+   },
+   "occupations": {
+    "customer service": 1
+   },
+   "nameEvidence": "page title 'Wilkins RV - Career Page'; hiringOrganization 'Wilkins RV'; https://wilkinsrv.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:lentechinc",
+   "name": "Lentech Inc.",
+   "total": 32,
+   "inWindow": null,
+   "liveInFeed": 32,
+   "sampled": [
+    "2026-11-11",
+    "2026-12-11"
+   ],
+   "places": {},
+   "occupations": {
+    "software": 9
+   },
+   "nameEvidence": "page title 'Lentech Inc. - Career Page'; hiringOrganization 'Lentech Inc.'; https://lentechinc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:ragleinc",
+   "name": "Ragle Inc",
+   "total": 33,
+   "inWindow": null,
+   "liveInFeed": 33,
+   "sampled": [
+    "2026-10-30",
+    "2026-10-30",
+    "2026-12-09"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'Ragle Inc - Career Page'; hiringOrganization 'Ragle Inc'; https://ragleinc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:farweststeel",
+   "name": "Farwest Steel Corporation",
+   "total": 17,
+   "inWindow": null,
+   "liveInFeed": 17,
+   "sampled": [
+    "2026-10-05",
+    "2026-11-30"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 3
+   },
+   "nameEvidence": "page title 'Farwest Steel Corporation - Career Page'; hiringOrganization 'Farwest Steel Corporation'; https://farweststeel.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:safepointinsurance",
+   "name": "Safepoint MGA, LLC",
+   "total": 27,
+   "inWindow": null,
+   "liveInFeed": 27,
+   "sampled": [
+    "2026-12-02"
+   ],
+   "places": {},
+   "occupations": {
+    "customer service": 4,
+    "software": 2
+   },
+   "nameEvidence": "page title 'Safepoint MGA, LLC - Career Page'; hiringOrganization 'Safepoint MGA, LLC'; https://safepointinsurance.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:nanahealthcare",
+   "name": "NANA Healthcare Management, LLC",
+   "total": 21,
+   "inWindow": null,
+   "liveInFeed": 21,
+   "sampled": [
+    "2026-10-12",
+    "2026-10-16",
+    "2026-12-07"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 7
+   },
+   "nameEvidence": "page title 'NANA Healthcare Management, LLC - Career Page'; hiringOrganization 'NANA Healthcare Management, LLC'; https://nanahealthcare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:quintechelectronicscommunicationsinc",
+   "name": "Quintech Electronics & Communications Inc",
+   "total": 16,
+   "inWindow": null,
+   "liveInFeed": 16,
+   "sampled": [
+    "2026-12-14"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 1,
+    "software": 1
+   },
+   "nameEvidence": "page title 'Quintech Electronics & Communications Inc - Career Page'; hiringOrganization 'Quintech Electronics & Communications Inc'; https://quintechelectronicscommunicationsinc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:freshcoatpainters",
+   "name": "Fresh Coat Painters",
+   "total": 47,
+   "inWindow": null,
+   "liveInFeed": 47,
+   "sampled": [
+    "2026-12-02"
+   ],
+   "places": {
+    "chicago": 2
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'Fresh Coat Painters - Career Page'; hiringOrganization 'Fresh Coat Painters'; https://freshcoatpainters.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:dmclinicalresearch",
+   "name": "DM Clinical Research",
+   "total": 24,
+   "inWindow": null,
+   "liveInFeed": 24,
+   "sampled": [
+    "2026-12-09"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 5
+   },
+   "nameEvidence": "page title 'DM Clinical Research - Career Page'; hiringOrganization 'DM Clinical Research'; https://dmclinicalresearch.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:onetherapynetwork",
+   "name": "One Therapy Network",
+   "total": 36,
+   "inWindow": null,
+   "liveInFeed": 36,
+   "sampled": [
+    "2026-11-16",
+    "2026-12-08"
+   ],
+   "places": {},
+   "occupations": {
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'One Therapy Network - Career Page'; hiringOrganization 'One Therapy Network'; https://onetherapynetwork.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:themoments",
+   "name": "The Moments",
+   "total": 15,
+   "inWindow": null,
+   "liveInFeed": 15,
+   "sampled": [
+    "2026-11-20",
+    "2026-12-08"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 8
+   },
+   "nameEvidence": "page title 'The Moments - Career Page'; hiringOrganization 'The Moments'; https://themoments.applytojob.com/apply/",
+   "collisionReviewed": "senior living community; not Moment"
+  },
+  {
+   "key": "jazzhr:omitron",
+   "name": "Omitron, Inc.",
+   "total": 28,
+   "inWindow": null,
+   "liveInFeed": 28,
+   "sampled": [
+    "2026-12-01"
+   ],
+   "places": {
+    "colorado": 11
+   },
+   "occupations": {
+    "software": 4
+   },
+   "nameEvidence": "page title 'Omitron, Inc. - Career Page'; hiringOrganization 'Omitron, Inc.'; https://omitron.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:sijcc",
+   "name": "Jewish Community Center Of Staten Island",
+   "total": 28,
+   "inWindow": null,
+   "liveInFeed": 28,
+   "sampled": [
+    "2026-11-16",
+    "2026-12-15"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 1
+   },
+   "nameEvidence": "page title 'Jewish Community Center Of Staten Island - Career Page'; hiringOrganization 'Jewish Community Center Of Staten Island'; https://sijcc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:soprema",
+   "name": "SOPREMA",
+   "total": 22,
+   "inWindow": null,
+   "liveInFeed": 22,
+   "sampled": [
+    "2026-12-16"
+   ],
+   "places": {},
+   "occupations": {
+    "warehouse": 2,
+    "accountant": 1
+   },
+   "nameEvidence": "page title 'SOPREMA - Career Page'; hiringOrganization 'SOPREMA'; https://soprema.applytojob.com/apply/",
+   "collisionReviewed": "roofing manufacturer"
+  },
+  {
+   "key": "jazzhr:simedhealth",
+   "name": "SIMEDHealth",
+   "total": 39,
+   "inWindow": null,
+   "liveInFeed": 39,
+   "sampled": [
+    "2026-11-10",
+    "2026-12-16"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 1,
+    "customer service": 2
+   },
+   "nameEvidence": "page title 'SIMEDHealth - Career Page'; hiringOrganization 'SIMEDHealth'; https://simedhealth.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:keith",
+   "name": "KEITH",
+   "total": 32,
+   "inWindow": null,
+   "liveInFeed": 32,
+   "sampled": [
+    "2026-12-01"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'KEITH - Career Page'; hiringOrganization 'KEITH'; https://keith.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:bln24",
+   "name": "BLN24",
+   "total": 32,
+   "inWindow": null,
+   "liveInFeed": 32,
+   "sampled": [
+    "2026-12-18"
+   ],
+   "places": {},
+   "occupations": {
+    "data analyst": 1,
+    "software": 10
+   },
+   "nameEvidence": "page title 'BLN24 - Career Page'; hiringOrganization 'BLN24'; https://bln24.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:branscomeinc",
+   "name": "Branscome",
+   "total": 24,
+   "inWindow": null,
+   "liveInFeed": 24,
+   "sampled": [
+    "2026-12-01"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'Branscome - Career Page'; hiringOrganization 'Branscome'; https://branscomeinc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:humechristiancamp",
+   "name": "Hume Christian Camps",
+   "total": 27,
+   "inWindow": null,
+   "liveInFeed": 27,
+   "sampled": [
+    "2026-10-13",
+    "2026-10-20",
+    "2026-12-17"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 2
+   },
+   "nameEvidence": "page title 'Hume Christian Camps - Career Page'; hiringOrganization 'Hume Christian Camps'; https://humechristiancamp.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:etccompanies",
+   "name": "Pyramid ETC Companies, LLC",
+   "total": 38,
+   "inWindow": null,
+   "liveInFeed": 38,
+   "sampled": [
+    "2026-12-15"
+   ],
+   "places": {
+    "chicago": 5
+   },
+   "occupations": {},
+   "nameEvidence": "page title 'Pyramid ETC Companies, LLC - Career Page'; hiringOrganization 'Pyramid ETC Companies, LLC'; https://etccompanies.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:lovernlogistics",
+   "name": "Lovern Logistics",
+   "total": 10,
+   "inWindow": null,
+   "liveInFeed": 10,
+   "sampled": [
+    "2026-12-04"
+   ],
+   "places": {},
+   "occupations": {},
+   "nameEvidence": "page title 'Lovern Logistics - Career Page'; hiringOrganization 'Lovern Logistics'; https://lovernlogistics.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:mastercenterforaddictionmedicine",
+   "name": "Master Center for Addiction Medicine",
+   "total": 14,
+   "inWindow": null,
+   "liveInFeed": 14,
+   "sampled": [
+    "2026-12-15"
+   ],
+   "places": {},
+   "occupations": {
+    "nurse": 8,
+    "customer service": 1
+   },
+   "nameEvidence": "page title 'Master Center for Addiction Medicine - Career Page'; hiringOrganization 'Master Center for Addiction Medicine'; https://mastercenterforaddictionmedicine.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:nationalsafetycouncil",
+   "name": "National Safety Council",
+   "total": 12,
+   "inWindow": null,
+   "liveInFeed": 12,
+   "sampled": [
+    "2026-11-23"
+   ],
+   "places": {},
+   "occupations": {
+    "software": 1
+   },
+   "nameEvidence": "page title 'National Safety Council - Career Page'; hiringOrganization 'National Safety Council'; https://nationalsafetycouncil.applytojob.com/apply/",
+   "collisionReviewed": "the US safety nonprofit; not NATIONAL"
+  }
+ ],
+ "notAdded": [
+  {
+   "key": "jazzhr:texaspridefuels",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:westtexasnationalbank",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-10-28)"
+  },
+  {
+   "key": "jazzhr:securitysolutionsoftexas",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:trekchicago",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:msichicago",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-20)"
+  },
+  {
+   "key": "jazzhr:fantasticsamscutcolorofchicago",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:eutisstaffing",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:southwestdermatologyvein",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:haroldmartin",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-17)"
+  },
+  {
+   "key": "jazzhr:inspiredconcepts",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:ncbp",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-12)"
+  },
+  {
+   "key": "jazzhr:7brewtxflok",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-16)"
+  },
+  {
+   "key": "jazzhr:systimmune",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-17)"
+  },
+  {
+   "key": "jazzhr:seoulspice",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-02)"
+  },
+  {
+   "key": "jazzhr:spartaninvestmentgroup",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-16)"
+  },
+  {
+   "key": "jazzhr:basinenergygroup",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:franklinmedicalcenter",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-04)"
+  },
+  {
+   "key": "jazzhr:omnisciusconsulting",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-10-21)"
+  },
+  {
+   "key": "jazzhr:gigatecllc",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-05)"
+  },
+  {
+   "key": "jazzhr:hrtsolutions",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-06)"
+  },
+  {
+   "key": "jazzhr:onebehavioral",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-10-19)"
+  },
+  {
+   "key": "jazzhr:firstchoicechc",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:bermanphysicaltherapy",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-09)"
+  },
+  {
+   "key": "jazzhr:modernmduc",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:foxtrailmemorycare",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-17)"
+  },
+  {
+   "key": "jazzhr:vfitgroup",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:tapengineering",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-03)"
+  },
+  {
+   "key": "jazzhr:amadaseniorcare",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:boomtherapygroup",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-12)"
+  },
+  {
+   "key": "jazzhr:suffolktransportation",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:eastwoodcareers",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:vitalief",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-18)"
+  },
+  {
+   "key": "jazzhr:slettenconstruction",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:endogenwellness",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:appliedinnovation",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-16)"
+  },
+  {
+   "key": "jazzhr:jerichoproject",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-14)"
+  },
+  {
+   "key": "jazzhr:pediatricsondemand",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-09)"
+  },
+  {
+   "key": "jazzhr:joviencohva",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:medservicesnow",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:legacymarketsllc",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:southernstatesllc",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-17)"
+  },
+  {
+   "key": "jazzhr:andersoncenterforautism",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-19)"
+  },
+  {
+   "key": "jazzhr:gillmanhomecenter",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-10)"
+  },
+  {
+   "key": "jazzhr:homecareassistanceofarlington",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-10-28)"
+  },
+  {
+   "key": "jazzhr:crossroadshospice",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-10-02)"
+  },
+  {
+   "key": "jazzhr:vpitechnology",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-16)"
+  },
+  {
+   "key": "jazzhr:edwardmkennedycommunityhealthcenterinc",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-05)"
+  },
+  {
+   "key": "jazzhr:smsmillservices",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-18)"
+  },
+  {
+   "key": "jazzhr:universityofmary",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-10-19)"
+  },
+  {
+   "key": "jazzhr:prokelmobility",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:oaklandintegratedhealthcarenetwork",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-20)"
+  },
+  {
+   "key": "jazzhr:cotopaxi",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-04)"
+  },
+  {
+   "key": "jazzhr:alluvionic",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-05)"
+  },
+  {
+   "key": "jazzhr:petersontechnologies",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-10-15)"
+  },
+  {
+   "key": "jazzhr:funeraldirectorslifeinsurancecompany",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-11)"
+  },
+  {
+   "key": "jazzhr:spsconsultingllc",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:hirschbach",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:mcsoftampa",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-09-23)"
+  },
+  {
+   "key": "jazzhr:franklinpierceuniversity",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-12)"
+  },
+  {
+   "key": "jazzhr:thompsonlawinjurylawyers",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-10-16)"
+  },
+  {
+   "key": "jazzhr:feesersfooddistributors",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-10-30)"
+  },
+  {
+   "key": "jazzhr:integrityfiresafetyservices",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-06)"
+  },
+  {
+   "key": "jazzhr:pathwayshomehealthhospiceandprivateduty",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-16)"
+  },
+  {
+   "key": "jazzhr:kentuckyrivercommunitycare",
+   "why": "no dated posting page read"
+  },
+  {
+   "key": "jazzhr:dowbuilt",
+   "why": "no sampled posting dated in the last 30 days (newest read 2026-11-19)"
+  },
+  {
+   "key": "jazzhr:feldcareconnects",
+   "why": "therapist referral marketplace"
+  },
+  {
+   "key": "jazzhr:ccmiretailservices",
+   "why": "397 \"Merchandiser / Auditor Position Available\" rows"
+  },
+  {
+   "key": "jazzhr:leap",
+   "why": "name clash"
+  },
+  {
+   "key": "jazzhr:wyetech",
+   "why": "already carried as lever:wyetechllc"
+  },
+  {
+   "key": "jazzhr:inabia",
+   "why": "IT body-shop"
+  },
+  {
+   "key": "jazzhr:salesfocusinc",
+   "why": "outsourced commission sales"
+  },
+  {
+   "key": "jazzhr:loccitaneenprovence",
+   "why": "already carried as pinpoint:loccitane"
+  },
+  {
+   "key": "jazzhr:drdemo",
+   "why": "store-demo gig listings"
+  },
+  {
+   "key": "jazzhr:milehighadjustershoustoninc",
+   "why": "independent-adjuster roster, 3,450 near-identical rows"
+  },
+  {
+   "key": "jazzhr:maania",
+   "why": "IT body-shop"
+  },
+  {
+   "key": "jazzhr:usghostadventures",
+   "why": "gig tour guides"
+  },
+  {
+   "key": "jazzhr:cinter",
+   "why": "mostly outside the US"
+  },
+  {
+   "key": "jazzhr:hancockclaimsconsultantstechnicians",
+   "why": "independent roof inspectors"
+  },
+  {
+   "key": "jazzhr:chicagonannies",
+   "why": "nanny agency for private households"
+  },
+  {
+   "key": "jazzhr:northwesternmutualdenver",
+   "why": "commission financial advisors"
+  },
+  {
+   "key": "jazzhr:prpwineinternationalinc",
+   "why": "commission wine consultants"
+  },
+  {
+   "key": "jazzhr:heytutor",
+   "why": "per-session tutors"
+  },
+  {
+   "key": "jazzhr:ntsoc",
+   "why": "unclear staffing firm"
+  },
+  {
+   "key": "jazzhr:farmersfridgecareers",
+   "why": "already carried as jazzhr:farmersfridge"
+  },
+  {
+   "key": "jazzhr:nonprofithr",
+   "why": "search firm for other employers"
+  },
+  {
+   "key": "jazzhr:offleashk9",
+   "why": "independent dog trainers"
+  },
+  {
+   "key": "jazzhr:redknightsolutions",
+   "why": "field-IT staffing"
+  },
+  {
+   "key": "jazzhr:tidewaterconsulting",
+   "why": "entry-sales mill"
+  },
+  {
+   "key": "jazzhr:dvmfocus",
+   "why": "vet search firm"
+  },
+  {
+   "key": "jazzhr:mdperm",
+   "why": "physician search firm"
+  },
+  {
+   "key": "jazzhr:indianafitnessworksinc",
+   "why": "therapist staffing"
+  },
+  {
+   "key": "jazzhr:talenique",
+   "why": "unlabelled staffing"
+  },
+  {
+   "key": "jazzhr:integro",
+   "why": "claims roster"
+  },
+  {
+   "key": "jazzhr:orionconsortium",
+   "why": "talent pool, not openings"
+  },
+  {
+   "key": "jazzhr:candorconsultingdiagnostics",
+   "why": "therapist staffing"
+  },
+  {
+   "key": "jazzhr:truecare",
+   "why": "name clash with True Care"
+  },
+  {
+   "key": "jazzhr:ltdglobal",
+   "why": "staffing"
+  },
+  {
+   "key": "jazzhr:themitchellagencies",
+   "why": "insurance sales"
+  },
+  {
+   "key": "jazzhr:fieldforcemerchandising",
+   "why": "per-visit merchandising"
+  },
+  {
+   "key": "jazzhr:pacificadvisoryservice",
+   "why": "search firm"
+  },
+  {
+   "key": "jazzhr:aspwebsolutions",
+   "why": "IT body-shop"
+  },
+  {
+   "key": "jazzhr:prepnetworkllc",
+   "why": "event scouts"
+  },
+  {
+   "key": "jazzhr:landing",
+   "why": "name clash"
+  },
+  {
+   "key": "jazzhr:wisepathgroup",
+   "why": "insurance commission sales"
+  },
+  {
+   "key": "jazzhr:athletesglobalcorporation",
+   "why": "per-class instructors"
+  },
+  {
+   "key": "jazzhr:strategicworkforcedevelopmentinc",
+   "why": "staffing and training ads"
+  },
+  {
+   "key": "jazzhr:compassbusinesssolutionsinc",
+   "why": "accounting search firm"
+  },
+  {
+   "key": "jazzhr:careworkforcesolutions",
+   "why": "staffing"
+  },
+  {
+   "key": "jazzhr:emsofvirginia",
+   "why": "name clash"
+  },
+  {
+   "key": "jazzhr:ignitehumancapital",
+   "why": "staffing"
+  },
+  {
+   "key": "jazzhr:energyemployeeservices",
+   "why": "staffing"
+  },
+  {
+   "key": "jazzhr:gracecommunityhealth",
+   "why": "prints the same name as the carried breezy:grace-health"
+  },
+  {
+   "key": "jazzhr:nexgens",
+   "why": "reads as temporary labour for unnamed plants; could not be shown to be the employer"
+  },
+  {
+   "key": "pinpoint:superiorgroup",
+   "why": "named Superior, a name another carried board prints"
+  },
+  {
+   "key": "pinpoint:upfronthealthcare",
+   "why": "robots.txt disallows the feed"
+  },
+  {
+   "key": "pinpoint:unitedwounds",
+   "why": "robots.txt disallows the feed"
+  },
+  {
+   "key": "pinpoint:therapymgmt",
+   "why": "robots.txt disallows the feed"
+  },
+  {
+   "key": "pinpoint:wecarehcc",
+   "why": "robots.txt disallows the feed"
+  },
+  {
+   "key": "pinpoint:mymedtrust",
+   "why": "robots.txt disallows the feed"
+  },
+  {
+   "key": "pinpoint:pivotenergy",
+   "why": "robots.txt disallows the feed"
+  },
+  {
+   "key": "pinpoint:embracelifechildcare",
+   "why": "robots.txt disallows the feed"
+  },
+  {
+   "key": "pinpoint:asc-es",
+   "why": "the same feed as pinpoint:reliablesfc"
+  },
+  {
+   "key": "pinpoint:asc-es-reliable",
+   "why": "the same feed as pinpoint:reliablesfc"
+  },
+  {
+   "key": "pinpoint:tiro",
+   "why": "UK tutoring roles"
+  },
+  {
+   "key": "pinpoint:seymourhotels",
+   "why": "Jersey hotels, no US role"
+  },
+  {
+   "key": "pinpoint:serefin",
+   "why": "Canada only"
+  },
+  {
+   "key": "teamtailor:valcetalentsolutions",
+   "why": "staffing firm, mostly outside the US"
+  },
+  {
+   "key": "teamtailor:thealineagroup-1700147786",
+   "why": "16 Chicago roles, none dated in the last 30 days"
+  },
+  {
+   "key": "teamtailor:hatchglobalsearch",
+   "why": "search firm, none dated in the last 30 days"
+  },
+  {
+   "key": "teamtailor:allenagency",
+   "why": "commission life insurance recruiting"
+  },
+  {
+   "key": "teamtailor:kimbrellagency",
+   "why": "commission life insurance recruiting"
+  },
+  {
+   "key": "teamtailor:rustmanagency",
+   "why": "commission life insurance recruiting"
+  },
+  {
+   "key": "teamtailor:empower",
+   "why": "shares a name with the carried Empower"
+  },
+  {
+   "key": "teamtailor:vention",
+   "why": "the employer is carried as smartrecruiters:Vention"
+  },
+  {
+   "key": "teamtailor:arborealmanagement",
+   "why": "half its roles are offshore"
+  },
+  {
+   "key": "workable:1-resource-group",
+   "why": "staffing firm; its account text says it sources candidates for others"
+  },
+  {
+   "key": "workable:high-end-hiring-3",
+   "why": "dental recruiter"
+  },
+  {
+   "key": "workable:procoffee-gear",
+   "why": "none dated in the last 30 days"
+  },
+  {
+   "key": "workable:cym-living",
+   "why": "none dated in the last 30 days"
+  },
+  {
+   "key": "workable:boca-recovery",
+   "why": "none dated in the last 30 days"
+  },
+  {
+   "key": "lever:tsmg",
+   "why": "4,553 rows of global data-collection drivers, 54 dated in the last 30 days"
+  },
+  {
+   "key": "lever:usasurveyjob",
+   "why": "paid-survey ads (seen in search only, not read)"
+  },
+  {
+   "key": "lever:skillcloudhcm",
+   "why": "reads as a staffing firm"
+  },
+  {
+   "key": "lever:classicalcharterschools",
+   "why": "none dated in the last 30 days"
+  }
+ ]
+}
