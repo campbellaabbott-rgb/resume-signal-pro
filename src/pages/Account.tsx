@@ -852,19 +852,19 @@ export default function Account() {
     const moved: { status: string; applied_at?: string } = before?.status === "saved" && status !== "saved"
       ? { status, applied_at: localDay() }
       : { status };
-    setApplications(applications.map(a => a.id === id ? { ...a, ...moved, status_changed_at: now } : a));
+    setApplications((prev) => prev.map(a => a.id === id ? { ...a, ...moved, status_changed_at: now } : a));
     // status_changed_at may lag the migration one publish — status still lands.
-    const { error } = await supabase.from("user_applications").update({ ...moved, status_changed_at: now }).eq("id", id);
-    if (error) {
-      const { error: e2 } = await supabase.from("user_applications").update(moved).eq("id", id);
-      if (e2) {
-        // Both writes failed — revert the optimistic UI and say so, instead
-        // of showing a status the DB refused (audit 2026-07-25).
-        setApplications((prev) => prev.map((a) => a.id === id
-          ? { ...a, status: before?.status ?? a.status, applied_at: before?.applied_at ?? a.applied_at }
-          : a));
-        toast.error(t("accountPage.statusSaveFailed", "Couldn't save that status — please try again."));
-      }
+    let res = await supabase.from("user_applications").update({ ...moved, status_changed_at: now }).eq("id", id).select("id");
+    if (res.error) res = await supabase.from("user_applications").update(moved).eq("id", id).select("id");
+    if (writeRefused(res)) {
+      // Refused, or no row was changed (the row is gone, or not this
+      // account's): revert the optimistic UI and say so, instead of showing a
+      // status the DB does not hold (audit 2026-07-25). A later move of the
+      // same row stands.
+      setApplications((prev) => prev.map((a) => a.id === id && a.status_changed_at === now && before
+        ? { ...a, status: before.status, applied_at: before.applied_at, status_changed_at: before.status_changed_at }
+        : a));
+      toast.error(t("accountPage.statusSaveFailed", "Couldn't save that status — please try again."));
     }
   };
 

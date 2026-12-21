@@ -19,6 +19,7 @@ const world = vi.hoisted(() => ({
   inserts: 0,
   inserted: null as Row | null,
   fit: null as null | Promise<unknown>,
+  noRow: [] as string[],
 }));
 
 vi.mock("sonner", () => ({
@@ -38,6 +39,7 @@ vi.mock("@/integrations/supabase/client", () => {
     const run = () => {
       const f = refused();
       if (f) return { data: null, error: { code: f.code ?? "42501", message: "refused" }, count: null };
+      if (op === "update" && world.noRow.includes(table)) return { data: [], error: null };
       if (op !== "select") return { data: written ? [written] : [], error: null };
       world.reads.push({ table });
       const all = rows();
@@ -132,7 +134,7 @@ const mount = async () => { const v = render(<MemoryRouter><Account /></MemoryRo
 
 beforeEach(() => {
   world.db = { user_scans: [SCAN], user_profiles: [], user_applications: [] };
-  world.reads = []; world.fail = []; world.toasts = { error: [], success: [] }; world.inserts = 0; world.fit = null;
+  world.reads = []; world.fail = []; world.toasts = { error: [], success: [] }; world.inserts = 0; world.fit = null; world.noRow = [];
   auth.session = { access_token: "jwt", user: { id: "u1" } };
   localStorage.clear(); sessionStorage.clear();
 });
@@ -207,4 +209,28 @@ it("positive control: an account with nothing saved is still welcomed as new", a
   world.db.user_scans = [];
   await mount();
   expect(screen.getByTestId("quiet-tools")).toBeTruthy();
+});
+
+// An update that matches no row answers with no error, and the page kept
+// showing the new stage as saved.
+it("a stage change that updated no row goes back and says so", async () => {
+  world.db.user_applications = [app(1, { status: "applied" })];
+  world.noRow = ["user_applications"];
+  await mount();
+  const stage = () => screen.getAllByRole("combobox").find((s) => (s as HTMLSelectElement).value === "applied" || (s as HTMLSelectElement).value === "offer") as HTMLSelectElement;
+  fireEvent.change(stage(), { target: { value: "offer" } });
+  expect(stage().value).toBe("offer");
+  await settle();
+  expect(stage().value).toBe("applied");
+  expect(world.toasts.error).toEqual(["Couldn't save that status — please try again."]);
+});
+
+it("positive control: a stage change that lands stays, with no message", async () => {
+  world.db.user_applications = [app(1, { status: "applied" })];
+  await mount();
+  const stage = screen.getAllByRole("combobox").find((s) => (s as HTMLSelectElement).value === "applied") as HTMLSelectElement;
+  fireEvent.change(stage, { target: { value: "offer" } });
+  await settle();
+  expect(stage.value).toBe("offer");
+  expect(world.toasts.error).toEqual([]);
 });
