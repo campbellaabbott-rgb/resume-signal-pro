@@ -157,8 +157,14 @@ function AddOnsTeaser() {
   );
 }
 
-export function Hero({ onFileSelect }: { onFileSelect?: (file: File) => void | Promise<void> }) {
-  const { t } = useTranslation();
+/**
+ * `heading`: what a checker page is, as its own landing says it. The hero was
+ * the homepage's, so /resume-checker, found under "Free Resume Checker", was
+ * headed "The job board with live jobs…". A landing's words are typed in one
+ * language; every other language reads the translated line.
+ */
+export function Hero({ onFileSelect, heading }: { onFileSelect?: (file: File) => void | Promise<void>; heading?: { text: string; lang: string } }) {
+  const { t, i18n } = useTranslation();
   // NO BOARD COUNT ON THE SCANNER PAGE (review round 2026-10-26). The hero
   // printed the board's total floored, with no date basis, and said the
   // openings were matched to the reader's résumé. The count, with the time
@@ -328,6 +334,18 @@ export function Hero({ onFileSelect }: { onFileSelect?: (file: File) => void | P
     );
   };
 
+  const headline = heading ? (
+    i18n.language.split("-")[0] === heading.lang ? heading.text : t('hero.checkerHeadline', 'A free resume checker that shows its work')
+  ) : (
+    <>
+      {t('hero.headline.get', 'The job board with')}{" "}
+      <span className="text-transparent bg-clip-text bg-gradient-to-r from-success via-emerald-400 to-success">
+        {t('hero.headline.recruiterGrade', "live jobs straight from employers' own hiring systems")}
+      </span>{" "}
+      {t('hero.headline.tailFreeCheck', '— and a free check of your resume against any posting')}
+    </>
+  );
+
   // Render trust indicators
   const renderTrustIndicators = (compact = false) => (
     <div className={`flex flex-wrap items-center justify-center text-muted-foreground ${
@@ -376,11 +394,7 @@ export function Hero({ onFileSelect }: { onFileSelect?: (file: File) => void | P
             {/* Headline - slightly smaller to emphasize social proof */}
             <div className="mb-4 animate-fade-in" style={{ animationDelay: "0.05s" }}>
               <h1 id="hero-heading" className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight mb-3 leading-tight">
-                {t('hero.headline.get', 'The job board with')}{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-success via-emerald-400 to-success">
-                  {t('hero.headline.recruiterGrade', "live jobs straight from employers' own hiring systems")}
-                </span>{" "}
-                {t('hero.headline.tailFreeCheck', '— and a free check of your resume against any posting')}
+                {headline}
               </h1>
               <p className="text-sm sm:text-base text-muted-foreground max-w-xl mx-auto">
                 {t('hero.socialFirst.subheading', { days: REPORT_CACHE_DAYS })}
@@ -510,11 +524,7 @@ export function Hero({ onFileSelect }: { onFileSelect?: (file: File) => void | P
                     : 'text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-5'
               }`}
             >
-              {t('hero.headline.get', 'The job board with')}{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-success via-emerald-400 to-success">
-                {t('hero.headline.recruiterGrade', "live jobs straight from employers' own hiring systems")}
-              </span>{" "}
-              {t('hero.headline.tailFreeCheck', '— and a free check of your resume against any posting')}
+              {headline}
             </h1>
             
             {/* Description - shorter for ultra-compact */}

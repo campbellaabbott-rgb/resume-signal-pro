@@ -41,6 +41,7 @@
     "jobWidget": "Offres d’emploi pour votre site"
   },
   "hero": {
+    "checkerHeadline": "Une vérification de CV gratuite qui montre son raisonnement",
     "badge": "Tableau d'offres en direct — chaque annonce lue dans le propre système de recrutement de l'employeur",
     "freeScan": "Scan gratuit",
     "heading": "Arrêtez de deviner.",
