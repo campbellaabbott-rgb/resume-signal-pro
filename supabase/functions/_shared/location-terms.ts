@@ -138,7 +138,8 @@ export const STATE_ALIASES: Record<string, { names: string[]; keepRaw: boolean }
   "on": { names: ["Ontario", ", ON"], keepRaw: false },
   "prince edward island": { names: ["Prince Edward Island", ", PE"], keepRaw: false },
   "pe": { names: ["Prince Edward Island", ", PE"], keepRaw: false },
-  "quebec": { names: ["Quebec", ", QC"], keepRaw: false },
+  "quebec": { names: ["Quebec", ", QC", "Québec"], keepRaw: false },
+  "québec": { names: ["Quebec", ", QC", "Québec"], keepRaw: false },
   "qc": { names: ["Quebec", ", QC"], keepRaw: false },
   "saskatchewan": { names: ["Saskatchewan", ", SK"], keepRaw: false },
   "sk": { names: ["Saskatchewan", ", SK"], keepRaw: false },
@@ -201,37 +202,7 @@ export const METRO_ALIASES: Record<string, { names: string[]; keepRaw: boolean; 
   // visitor sees whichever spelling their own vocabulary happens to share with
   // the employer's HR system, and never learns the rest exists.
   //
-  // MEASURED LIVE 2026-08-22 (fresh, present postings), English form vs local:
-  //   Bangalore  3,074  /  Bengaluru 3,181   — either speller misses about half
-  //   Munich       966  /  München     757
-  //   Warsaw     1,017  /  Warszawa    265
-  //   Milan        642  /  Milano      240
-  //   Lisbon       535  /  Lisboa      163
-  //   Prague       449  /  Praha       113
-  //   Florence     425  /  Firenze      17
-  //   Geneva       351  /  Genève       48
-  //   Brussels     314  /  Bruxelles   124
-  //   Vienna       294  /  Wien        193
-  //   Zurich       288  /  Zürich      178
-  //   Copenhagen   206  /  København    39
-  //   Cologne      119  /  Köln        346   — the English speller sees 26%
-  //   Krakow       398  /  Kraków      148
-  //   Gothenburg    42  /  Göteborg     18
-  //
-  // EVERY LOCAL FORM WAS CHECKED FOR SUBSTRING POISON before being listed, the
-  // same test that keeps "LA" from matching "Plain City". Each of the forms
-  // below returns only its own city.
-  //
-  // ROME IS DELIBERATELY ABSENT. "%Roma%" looked like the biggest win in the
-  // set at 1,270 hits and is almost entirely ROMANIA — Bucharest, Cluj-Napoca,
-  // Timișoara. Anchoring it as "Roma," survives Romania but still collects
-  // "Roma, QLD, Australia" and "VIA ROMA," in Talamona, for 70 hits. A filter
-  // that answers "Rome" with Bucharest is worse than one that answers with
-  // less, so Rome keeps the plain substring it already had.
-  //
-  // Mumbai/Bombay and The Hague/Den Haag are absent for the opposite reason:
-  // the alternate spelling returns ZERO postings, so the entry would be dead
-  // weight pretending to be coverage.
+  // Counts, and why Rome, Mumbai and The Hague are absent: docs/job-board-index-notes.md#n2054-cities-in-their-own-language
   munich: { names: ["Munich", "München"], keepRaw: false },
   "münchen": { names: ["Munich", "München"], keepRaw: false, anchor: "Germany" },
   muenchen: { names: ["Munich", "München"], keepRaw: false, anchor: "Germany" },
@@ -269,6 +240,11 @@ export const METRO_ALIASES: Record<string, { names: string[]; keepRaw: boolean; 
   bangalore: { names: ["Bangalore", "Bengaluru"], keepRaw: false },
   bengaluru: { names: ["Bangalore", "Bengaluru"], keepRaw: false, anchor: "India" },
 };
+/** One city, with and without its accents: either spelling searches both (2026-12-21; "Dusseldorf" found 91 of 554). */
+for (const pair of "Montreal Montréal|Dusseldorf Düsseldorf|Nuremberg Nürnberg|Bogota Bogotá|Medellin Medellín|Malaga Málaga|Malmo Malmö|Wroclaw Wrocław|Gdansk Gdańsk|Poznan Poznań|Lodz Łódź|Queretaro Querétaro|Bucharest București|Sao_Paulo São_Paulo".split("|")) {
+  const names = pair.split(" ").map((n) => n.replace("_", " "));
+  for (const n of names) METRO_ALIASES[n.toLowerCase()] = { names, keepRaw: false };
+}
 
 /**
  * Expand a typed location into the strings actually worth searching.

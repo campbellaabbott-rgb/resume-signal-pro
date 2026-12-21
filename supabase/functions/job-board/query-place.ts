@@ -144,7 +144,11 @@ export function negatedTrailingPlace(q: string, filler: ReadonlySet<string> = ne
 export function placeTerms(raw: unknown): { terms: string[]; expandedFrom: string | null } {
   const clean = sanitizeTerm(String(raw ?? ""));
   const cs = cityState(clean);
-  if (!cs) return locationTerms(raw);
+  if (!cs) {
+    const as = locationTerms(raw);
+    const saint = as.terms.length === 1 ? saintForms(as.terms[0]).slice(0, 3) : [];
+    return saint.length > 1 ? { terms: saint, expandedFrom: clean } : as;
+  }
   const { city, st } = cs;
   const code = st.names.find((n) => n.startsWith(", "))?.slice(2) ?? "";
   const name = st.names.find((n) => !n.startsWith(", ")) ?? "";
@@ -153,10 +157,22 @@ export function placeTerms(raw: unknown): { terms: string[]; expandedFrom: strin
   // Chicago", "US-IL-Chicago") and none in Schaumburg or Naperville. A city
   // with a metro in its own state searches that metro; "Austin, MN" does not.
   if (code && METRO_STATE[city.toLowerCase()] === code) return { terms: locationTerms(city).terms, expandedFrom: clean };
-  const terms = [...new Set([`${city}, ${code}`, `${city}, ${name}`, `${city},${code}`].filter((t) => !/, ?$/.test(t)))];
+  // Hiring systems write it code first or with a dash too: "Boston, MA" missed 767 of 2,659 (2026-12-21).
+  // Not for a province's name: "CA - Ontario" is Canada.
+  const dashed = code && !(code === "CA" && STATE_ALIASES[city.toLowerCase()])
+    ? [`${code} - ${city}`, `${code}-${city}`, `${code}, ${city}`, `${city}-${code}`, `${city} ${code}`] : [];
+  const other = METRO_ALIASES[city.toLowerCase()]?.names ?? [];
+  const also = [...saintForms(city).slice(1), ...(other.length === 1 || code === "QC" ? other : [])].flatMap((c) => [`${c}, ${code}`, `${c}, ${name}`]);
+  const terms = [...new Set([`${city}, ${code}`, `${city}, ${name}`, `${city},${code}`, ...dashed, ...also].filter((t) => !/, ?$/.test(t)))];
   // What was typed stays a term unless one above holds it.
   if (!terms.some((t) => clean.toLowerCase().includes(t.toLowerCase()))) terms.push(clean);
   return { terms, expandedFrom: clean };
+}
+
+/** "St. Louis" and "Saint Louis" are one city: as typed first; the bare "St Louis" only beside a state ("East Johnson"). */
+function saintForms(s: string): string[] {
+  const m = /^(?:saint|st\.?)\s+(\p{L}{3}.*)$/iu.exec(s);
+  return m ? [...new Set([s, `St. ${m[1]}`, `Saint ${m[1]}`, `St ${m[1]}`])] : [s];
 }
 
 // Rationale: docs/job-board-index-notes.md#n1460-a-place-as-the-model-types-it
@@ -171,8 +187,9 @@ function cityState(s: string): { city: string; st: { names: string[] } } | null 
   if (stateOf(t) || w.length > 6) return null;
   for (let k = Math.min(3, w.length - 1); k > 0; k--) {
     const tail = w.slice(-k).join(" ").replace(/\./g, "");
-    const st = tail.length > 2 || tail === tail.toUpperCase() ? stateOf(tail) : undefined;
     const city = w.slice(0, -k).join(" ");
+    // "houston tx": a small code is a state's only after a city the table knows (179 postings read literally, 4,082 as Houston, TX).
+    const st = tail.length > 2 || tail === tail.toUpperCase() || cityCountry(city) || saintForms(city).length > 1 ? stateOf(tail) : undefined;
     if (st && /^\p{L}[\p{L}.'-]*(?: \p{L}[\p{L}.'-]*){0,3}$/u.test(city) && !/\b(?:or|and)\b/i.test(city)) return { city, st };
   }
   return null;
