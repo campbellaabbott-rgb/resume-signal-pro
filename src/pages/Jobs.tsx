@@ -4294,7 +4294,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     const earlier = appliedNotice.current?.jobId === job.id ? appliedNotice.current.write : null;
     const write = writeApplied(job, session.user.id).then(async (w) => {
       const first = !w.undo && earlier ? await earlier : null;
-      return first?.undo ? first : w;
+      return first?.ok ? first : w;
     });
     appliedNotice.current = { jobId: job.id, company: job.company, role: job.title, ts: Date.now(), write };
     await write;
@@ -4308,36 +4308,47 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // never again, so the Applied mark and "Hide applied" ignored the click
     // until the page was reloaded. Only after the write landed.
     const markApplied = () => setAppliedIds((prev) => (prev.has(job.id) ? prev : new Set(prev).add(job.id)));
+    // A saved row becomes applied. Null when no saved row was there to change.
+    const promoteSaved = async (): Promise<AppliedWrite | null> => {
+      // The date the saved row carries, read first: the undo puts it back.
+      // A failed read costs the undo, never the marking.
+      let before: { applied_at?: string | null } | null = null;
+      try {
+        const { data } = await appsTable().select("applied_at").eq("user_id", userId).eq("job_id", job.id).eq("status", "saved").maybeSingle();
+        before = data;
+      } catch { /* no undo */ }
+      const { data: changed, error } = await appsTable().update({ status: "applied", applied_at: appliedOn })
+        .eq("user_id", userId).eq("job_id", job.id).eq("status", "saved").select("id");
+      if (error) return { ok: false, undo: null };
+      if (!changed?.length) return null;
+      return { ok: true, undo: before?.applied_at ? { created: false, userId, appliedAt: before.applied_at } : null };
+    };
+    // A new row, already applied. Null when the posting is in the tracker.
+    const addApplied = async (): Promise<AppliedWrite | null> => {
+      const { error } = await appsTable().insert({
+        user_id: userId,
+        company: job.company,
+        role: job.title,
+        status: "applied",
+        applied_at: appliedOn,
+        job_id: job.id,
+        apply_url: job.applyUrl,
+        location: job.location,
+      });
+      if (error) return (error as { code?: string }).code === "23505" ? null : { ok: false, undo: null };
+      return { ok: true, undo: { created: true, userId } };
+    };
     try {
-      if (savedIds.has(job.id)) {
-        // The date the saved row carries, read first: the undo puts it back.
-        // A failed read costs the undo, never the marking.
-        let before: { applied_at?: string | null } | null = null;
-        try {
-          const { data } = await appsTable().select("applied_at").eq("user_id", userId).eq("job_id", job.id).eq("status", "saved").maybeSingle();
-          before = data;
-        } catch { /* no undo */ }
-        const { error: upErr } = await appsTable().update({ status: "applied", applied_at: appliedOn })
-          .eq("user_id", userId).eq("job_id", job.id).eq("status", "saved");
-        if (upErr) return { ok: false, undo: null };
-        markApplied();
-        return { ok: true, undo: before?.applied_at ? { created: false, userId, appliedAt: before.applied_at } : null };
-      } else {
-        setSavedIds((prev) => new Set(prev).add(job.id));
-        const { error: insErr } = await appsTable().insert({
-          user_id: userId,
-          company: job.company,
-          role: job.title,
-          status: "applied",
-          applied_at: appliedOn,
-          job_id: job.id,
-          apply_url: job.applyUrl,
-          location: job.location,
-        });
-        if (insErr) return { ok: false, undo: null };
-        markApplied();
-        return { ok: true, undo: { created: true, userId } };
-      }
+      // savedIds is what this tab last knew. A posting saved in another tab was
+      // refused as a duplicate and stayed "Saved" after the person applied, and
+      // one already interviewing, or removed, was announced as marked with
+      // nothing written (2026-12-21). So each way tries the other before
+      // deciding, and a row that is further along is left as it is.
+      const known = savedIds.has(job.id);
+      if (!known) setSavedIds((prev) => new Set(prev).add(job.id));
+      const wrote = known ? (await promoteSaved()) ?? (await addApplied()) : (await addApplied()) ?? (await promoteSaved());
+      if (!wrote || wrote.ok) markApplied();
+      return wrote ?? { ok: false, undo: null };
     } catch { /* the tracker is a convenience: a failed write never blocks the click */ }
     return { ok: false, undo: null };
   };

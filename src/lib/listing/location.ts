@@ -282,7 +282,7 @@ export function countryToName(
  * (2026-12-20). Empty when nothing but the typed place is left to name.
  */
 export function searchedAsPlaces(from: string, terms: readonly unknown[]): string[] {
-  const key = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const key = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").sort().join(" "); // "MA - Boston" is "Boston, MA"
   const seen = new Set([key(from), ""]);
   const out: string[] = [];
   for (const term of terms) {

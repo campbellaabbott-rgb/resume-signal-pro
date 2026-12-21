@@ -42,23 +42,26 @@ function plausible(lo: number, hi: number, hourly: boolean): boolean {
   return lo >= 10_000 && hi <= 2_000_000;
 }
 
-// PAY PER SOMETHING THAT IS NOT TIME (.114): "$70-$85 per point", "Pay Per Visit/Unit Rate $59 - $82".
+// PAY PER SOMETHING THAT IS NOT AN HOUR (.114): "$70-$85 per point", "Visit/Unit Rate $59 - $82", "$100 - $110 per day".
 // After a figure any unit counts; before it only the units no schedule is written in ("8 hours per shift Pay: $22").
-const UNIT_AFTER = String.raw`\s*(?:usd\s*)?(?:per[\s-]+|\/\s*)((?:visit|point|unit|session|case|mile|shift|treatment|evaluation|delivery|stop|load|piece)(?:\s?\/\s?(?:visit|unit))?)\b`;
+const UNIT_AFTER = String.raw`\+?\s*(?:usd\s*)?(?:per[\s-]+|\/\s*|an?\s+(?=day))(?:\d+[\s-]min(?:ute)?s?\s+)?((?:visit|point|unit|session|case|mile|shift|treatment|evaluation|delivery|stop|load|piece|class(?!\s[a-c]\b)|lesson|order|game|appointment|(?:day|night)(?![\s-]*(?:shift|time)))(?:\s?\/\s?(?:visit|unit))?)\b`;
 const UNIT_FOLLOWS = new RegExp(`^${UNIT_AFTER}`, "i");
 const UNIT_IN_TEXT = new RegExp(String.raw`\d` + UNIT_AFTER, "i");
 const UNIT_LEADS = /\b(?:per[\s-]+((?:visit|point|session|treatment|evaluation)(?:\s?\/\s?unit)?)|(visit\s?\/\s?unit))\b[^$\d.!?;|]{0,24}$/i;
+const DAY_LEADS = /\b(?:daily|day)\s+rate\b[^$\d.!?;|]{0,24}$/i;
 /** The unit a figure at [at, end) is paid per, or null. */
 export function payUnit(hay: string, at: number, end: number): string | null {
-  const m = UNIT_FOLLOWS.exec(hay.slice(end, end + 40)) ?? UNIT_LEADS.exec(hay.slice(Math.max(0, at - 60), at));
-  return m ? (m[1] ?? m[2]).toLowerCase().replace(/\s/g, "") : null;
+  const pre = hay.slice(Math.max(0, at - 60), at);
+  const m = UNIT_FOLLOWS.exec(hay.slice(end, end + 40)) ?? UNIT_LEADS.exec(pre);
+  return m ? (m[1] ?? m[2]).toLowerCase().replace(/\s/g, "") : DAY_LEADS.test(pre) ? "day" : null;
 }
 const payProse = (t: string) => decodeLegacyEntities(t.slice(0, 12_000)).replace(/\s+/g, " ");
-function paidPerUnit(s: string, description: string | null | undefined): boolean {
-  if (UNIT_IN_TEXT.test(s)) return true;
-  if (!description) return false;
+function paidPerUnit(s: string, description: string | null | undefined): string | null {
+  const m = UNIT_IN_TEXT.exec(s);
+  if (m) return m[1].toLowerCase();
+  if (!description) return null;
   const hay = payProse(description), text = s.trim(), i = hay.indexOf(text);
-  return i >= 0 && payUnit(hay, i, i + text.length) !== null;
+  return i >= 0 ? payUnit(hay, i, i + text.length) : null;
 }
 
 // Rationale: docs/job-board-index-notes.md#n1861-export-interface-parsedsalary
@@ -137,7 +140,7 @@ const P_MONEY = /[$€£]?\s?(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:\.\d{1
 const P_RANGE = new RegExp(
   P_MONEY.source
   // "$17.00/hr - $38.00/hr": the first figure's own period (L7-07), never captured.
-  + String.raw`(?:\s*(?:\/\s?(?:hr|hour|yr|year|mo|month|wk|week)\b|per\s+(?:hour|year|annum|month|week)|an?\s+(?:hour|year)))?`
+  + String.raw`(?:\s*(?:\/\s?(?:hr|hour|yr|year|mo|month|wk|week|day)\b|per\s+(?:hour|year|annum|month|week|day)|an?\s+(?:hour|year)))?`
   + String.raw`\s*(?:-|–|—|to|through)\s*` + P_MONEY.source,
 );
 // A figure stated in millions or billions is a company figure or a typo, never
@@ -361,7 +364,12 @@ export function parseSalaryStructured(
     currency !== null && PARITY_CURRENCIES.has(currency) &&
     min >= 7 && (max ?? min) < 200 && (max === null || max >= min)
   ) {
-    if (paidPerUnit(s, context?.description)) perUnit = true;
+    const unit = paidPerUnit(s, context?.description);
+    if (unit === "day" && min >= 40) {
+      period = basis = "day";
+      mult = MULT.day;
+      annualMin = min * mult;
+    } else if (unit) perUnit = true;
     else {
       mult = MULT.hour;
       annualMin = min * mult;
@@ -451,9 +459,9 @@ export function extractSalary(text: string | null | undefined): string | null {
     const euroLost = /€/.test(range[0]) && Number.isInteger(lo) && Number.isInteger(hi) && lo! < 100 && hi! < 100 &&
       !/hour|\bhr\b|\/\s?h\b|stunde|heure|\bora\b|\buur\b/i.test(`${clauseBefore(hay, at, 40)}${hay.slice(at, end + 20)}`);
     if (lo !== null && hi !== null && !euroLost && plausible(lo, hi, hourly)) {
-      // The unit is part of the pay: "$59.00 - $82.00" alone reads as a wage (.114).
+      // The unit is part of the pay: "$59.00 - $82.00" alone reads as a wage (.114); a day is read at the parse.
       const unit = hourly && !range[3] && !firstPeriod ? payUnit(hay, at, end) : null;
-      return `${range[0].trim()}${unit ? ` per ${unit}` : ""}`.slice(0, 200);
+      return `${range[0].trim()}${unit && unit !== "day" ? ` per ${unit}` : ""}`.slice(0, 200);
     }
     break;
   }
