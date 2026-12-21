@@ -2,6 +2,7 @@
   "accountTools": {
     "mktTitle": "आपका बाज़ार",
     "mktSubNear": "{{place}} के पास {{role}} की नौकरियाँ",
+    "mktSubWidened": "{{city}} में अभी {{role}} की नौकरियाँ कम हैं, इसलिए ये पूरे {{place}} से हैं",
     "mktSubRemote": "{{place}} में रिमोट {{role}} की नौकरियाँ",
     "mktSubRole": "{{role}} की नौकरियाँ",
     "mktSubField": "आपके क्षेत्र की नौकरियाँ: हम आपके रिज़्यूमे से नौकरी का पद नहीं पढ़ पाए।",

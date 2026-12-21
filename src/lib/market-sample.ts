@@ -33,7 +33,7 @@ import { invokeJobBoard } from "@/lib/invoke-job-board";
 import { readBoardBudgetRefusal } from "@/lib/board-budget";
 import { rolesForIndustry } from "@/data/roles";
 import { SCAN_INDUSTRY_TO_CATEGORY } from "@/lib/job-board-categories";
-import { cardPlaceFrom, type CardPlace } from "@/lib/card-place";
+import { cardPlaceFrom, metroOf, THIN_POOL, type CardPlace, type Metro } from "@/lib/card-place";
 import type { JobSearchParams } from "@/lib/job-search-params";
 import { atLevel, resumeLevel, type TitleLevel } from "@/lib/title-level";
 import { isNoiseTerm } from "@/lib/term-noise";
@@ -121,7 +121,7 @@ export interface MarketTerms {
 }
 
 export type MarketRetrieval =
-  | { by: "resume"; role: string; place?: { kind: "near" | "remote"; label: string } }
+  | { by: "resume"; role: string; place?: { kind: "near" | "remote"; label: string; widenedFrom?: string } }
   | { by: "industry"; readRole?: string };
 
 export interface MarketSummary {
@@ -347,16 +347,18 @@ export function summarizeMarket(input: {
   };
 }
 
-/** The occupation, place and nothing else fit-terms reads from the résumé. */
-export async function readResumeRole(resumeText: string): Promise<{ role: string; place: CardPlace | null; years?: number | null }> {
+/** The occupation, place (its state, and its own city when it names one) and years fit-terms reads from the résumé. */
+export async function readResumeRole(resumeText: string): Promise<{ role: string; place: CardPlace | null; metro?: Metro | null; years?: number | null }> {
   if (resumeText.trim().length < 100) return { role: "", place: null };
   try {
     const { data } = await withTimeout(supabase.functions.invoke("job-fit", { body: { action: "fit-terms", resumeText } }));
     const terms = ((data as { terms?: unknown[] } | null)?.terms ?? []).filter((x): x is string => typeof x === "string" && x.length > 0);
     const years = (data as { years?: unknown } | null)?.years;
+    const place = cardPlaceFrom((data as { placeSearch?: unknown } | null)?.placeSearch);
     return {
       role: terms[0] ?? "",
-      place: cardPlaceFrom((data as { placeSearch?: unknown } | null)?.placeSearch),
+      place,
+      metro: metroOf((data as { place?: unknown } | null)?.place, place),
       years: typeof years === "number" && Number.isFinite(years) ? years : null,
     };
   } catch {
@@ -420,17 +422,50 @@ export async function fetchMarket(resumeText: string, industry: string | null | 
   const topRole = ind ? rolesForIndustry(ind)[0]?.title : undefined;
   const category = ind ? SCAN_INDUSTRY_TO_CATEGORY[ind] : undefined;
   const q = read.role || topRole || "";
-  const place = read.place;
-  const placeFilter = place?.filter ? { ...place.filter } : {};
-  const retrieval: MarketRetrieval = read.role
-    ? { by: "resume", role: read.role, ...(place ? { place: { kind: place.kind, label: place.label } } : {}) }
+  let place: { kind: "near" | "remote"; label: string; filter: CardPlace["filter"]; wider: CardPlace["wider"] } | null = read.place;
+  let widenedFrom: string | undefined;
+  const retrievalNow = (): MarketRetrieval => read.role
+    ? { by: "resume", role: read.role, ...(place ? { place: { kind: place.kind, label: place.label, ...(widenedFrom && place.kind === "near" ? { widenedFrom } : {}) } } : {}) }
     : { by: "industry" };
   const at = now().toISOString();
   if (!q && !category) {
-    return summarizeMarket({ rows: [], res: null, retrieval, search: null, at, fit: [], fitUnavailable: null });
+    return summarizeMarket({ rows: [], res: null, retrieval: retrievalNow(), search: null, at, fit: [], fitUnavailable: null });
   }
-  const search: JobSearchParams = q ? { q, ...placeFilter } : { category, ...placeFilter };
-  const { data, rows } = await listSample(search);
+  // THE SAME PLACE JOBS FOR YOU SEARCHES (lib/resume-matches): the résumé's
+  // city first, its state when the city is thin, remote in the country when
+  // the state is thin too. This card asked for the state alone, so a Columbus
+  // résumé read "near Ohio" beside a card saying "near Columbus, OH".
+  const searchIn = (filter: CardPlace["filter"] | undefined): JobSearchParams => (q ? { q, ...filter } : { category, ...filter });
+  const countOf = (s: { data: unknown; rows: MarketRow[] }): number => {
+    const n = (s.data as { total?: unknown } | null)?.total;
+    return typeof n === "number" ? n : s.rows.length;
+  };
+  let sample: Awaited<ReturnType<typeof listSample>> | null = null;
+  if (q && place && read.metro) {
+    const { label, filter } = read.metro;
+    try {
+      const city = await listSample(searchIn(filter));
+      if (city.rows.length > 0 && countOf(city) >= THIN_POOL) {
+        sample = city;
+        place = { kind: "near", label, filter, wider: place.wider };
+      } else widenedFrom = label;
+    } catch (e) {
+      // A spent allowance refuses the state too; any other failure is not "thin".
+      if (e instanceof MarketError && e.kind === "budget") throw e;
+    }
+  }
+  sample ??= await listSample(searchIn(place?.filter));
+  if (q && place?.wider && countOf(sample) < THIN_POOL) {
+    const wider = place.wider;
+    const remote = await listSample(searchIn(wider.filter)).catch(() => null);
+    if (remote && remote.rows.length > 0 && countOf(remote) > countOf(sample)) {
+      sample = remote;
+      place = { kind: "remote", label: wider.label, filter: wider.filter, wider: null };
+      widenedFrom = undefined;
+    }
+  }
+  const search = searchIn(place?.filter);
+  const { data, rows } = sample;
 
   const fit: FitTermsPayload[] = [];
   let fitUnavailable: "limit" | "failed" | null = null;
@@ -454,5 +489,5 @@ export async function fetchMarket(resumeText: string, industry: string | null | 
       }
     }
   }
-  return summarizeMarket({ rows, res: data, retrieval, search, at, fit, fitUnavailable, fitWindow, years: read.years ?? null });
+  return summarizeMarket({ rows, res: data, retrieval: retrievalNow(), search, at, fit, fitUnavailable, fitWindow, years: read.years ?? null });
 }

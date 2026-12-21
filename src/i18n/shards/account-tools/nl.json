@@ -2,6 +2,7 @@
   "accountTools": {
     "mktTitle": "Jouw markt",
     "mktSubNear": "Vacatures voor {{role}} bij {{place}}",
+    "mktSubWidened": "Er zijn nu weinig vacatures voor {{role}} in {{city}}, dus deze komen uit heel {{place}}",
     "mktSubRemote": "Remote vacatures voor {{role}} in {{place}}",
     "mktSubRole": "Vacatures voor {{role}}",
     "mktSubField": "Vacatures in je vakgebied: we konden geen functietitel uit je cv lezen.",

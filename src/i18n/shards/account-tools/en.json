@@ -2,6 +2,7 @@
   "accountTools": {
     "mktTitle": "Your market",
     "mktSubNear": "{{role}} postings near {{place}}",
+    "mktSubWidened": "Few {{role}} postings in {{city}} right now, so these are from all of {{place}}",
     "mktSubRemote": "Remote {{role}} postings in {{place}}",
     "mktSubRole": "{{role}} postings",
     "mktSubField": "Postings in your field: we couldn't read a job title from your résumé.",

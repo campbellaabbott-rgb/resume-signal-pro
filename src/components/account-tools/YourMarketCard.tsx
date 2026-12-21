@@ -132,6 +132,8 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
     ? (r.place
       ? (r.place.kind === "remote"
         ? t("accountTools.mktSubRemote", "Remote {{role}} postings in {{place}}", { role: r.role, place: r.place.label })
+        : r.place.widenedFrom
+          ? t("accountTools.mktSubWidened", "Few {{role}} postings in {{city}} right now, so these are from all of {{place}}", { role: r.role, city: r.place.widenedFrom, place: r.place.label })
         : t("accountTools.mktSubNear", "{{role}} postings near {{place}}", { role: r.role, place: r.place.label }))
       : t("accountTools.mktSubRole", "{{role}} postings", { role: r.role }))
     : t("accountTools.mktSubField", "Postings in your field: we couldn't read a job title from your résumé.");
