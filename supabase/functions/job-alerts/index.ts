@@ -274,9 +274,11 @@ Deno.serve(async (req) => {
     const overBudget = () => Date.now() - startedAt >= RUN_BUDGET_MS;
     let sent = 0, skipped = 0, considered = 0, givenBack = 0, suppressed = 0;
     type Claimed = { ja_id: string; ja_email: string; ja_params: unknown; ja_label: string; ja_locale: string | null; ja_prev_sent_at: string | null; ja_confirmed_at: string | null };
-    const giveBack = async (a: Claimed) => {
+    // One this run never reached (`untouched`) also loses the claim's attempt stamp: the claim passes over an alert
+    // tried in the last 6 hours, and the hourly runs exist to pick up what one run's budget left (20261208100100).
+    const giveBack = async (a: Claimed, untouched = false) => {
       givenBack++;
-      const { error } = await db.from("job_alerts").update({ last_sent_at: a.ja_prev_sent_at }).eq("id", a.ja_id);
+      const { error } = await db.from("job_alerts").update({ last_sent_at: a.ja_prev_sent_at, ...(untouched ? { last_attempted_at: null } : {}) }).eq("id", a.ja_id);
       if (error) console.error(`[JOB-ALERTS] claim on ${a.ja_id} not handed back:`, error.message);
     };
     await db.rpc("job_alert_prune_sent");
@@ -289,7 +291,7 @@ Deno.serve(async (req) => {
       considered += batch.length;
       for (let i = 0; i < batch.length; i++) {
         const a = batch[i];
-        if (overBudget()) { for (const rest of batch.slice(i)) await giveBack(rest); break claiming; }
+        if (overBudget()) { for (const rest of batch.slice(i)) await giveBack(rest, true); break claiming; }
         const { data: stop, error: stopErr } = await db.from("suppressed_emails").select("reason").eq("email", a.ja_email).maybeSingle();
         if (stopErr) { await giveBack(a); skipped++; continue; }
         if (stop) { suppressed++; skipped++; continue; }
