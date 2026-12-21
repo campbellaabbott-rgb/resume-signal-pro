@@ -234,3 +234,46 @@ it("positive control: a stage change that lands stays, with no message", async (
   expect(stage.value).toBe("offer");
   expect(world.toasts.error).toEqual([]);
 });
+
+// Both writes ignored their answer: the fit and the tick were gone on the next load.
+it.each(["error", "no row"])("a fit check whose save fails (%s) is not shown as saved, and keeps the posting", async (how) => {
+  world.db.user_applications = [app(1, { scan_id: "s1", scan_score: 70 })];
+  if (how === "error") world.fail = [{ table: "user_applications", op: "update" }]; else world.noRow = ["user_applications"];
+  world.fit = Promise.resolve({ data: { success: true, data: { pct: 40, missing: ["dbt"] } }, error: null });
+  await mount();
+  fireEvent.click(screen.getByRole("button", { name: "check fit" }));
+  const box = () => screen.getByRole("textbox", { name: /Paste the job posting here/ }) as HTMLTextAreaElement;
+  const posting = "We need SQL, Python, Tableau and dbt. ".repeat(5);
+  fireEvent.change(box(), { target: { value: posting } });
+  fireEvent.click(screen.getByRole("button", { name: "Check fit" }));
+  await settle();
+  expect(world.toasts.error).toEqual(["Fit check failed. Try again shortly."]);
+  expect(screen.queryByRole("button", { name: "fit 40%" })).toBeNull();
+  expect(box().value).toBe(posting);
+});
+
+it.each(["error", "no row"])("a fix-list tick whose save fails (%s) goes back and says so", async (how) => {
+  world.db.user_scans = [{ ...SCAN, fix_plan: [{ step: "Add numbers", done: false }] }];
+  world.db.user_applications = [app(1)];
+  if (how === "error") world.fail = [{ table: "user_scans", op: "update" }]; else world.noRow = ["user_scans"];
+  await mount();
+  const tick = () => screen.getAllByRole("checkbox")[0] as HTMLInputElement;
+  fireEvent.click(tick());
+  expect(tick().checked).toBe(true);
+  await settle();
+  expect(tick().checked).toBe(false);
+  expect(world.toasts.error).toEqual(["That didn't work. Try again in a minute."]);
+});
+
+it("a version name whose save changes no row goes back and says so", async () => {
+  world.db.user_scans = [SCAN]; world.noRow = ["user_scans"];
+  await mount();
+  fireEvent.click(screen.getByTitle("Click to name this version"));
+  const box = screen.getByRole("textbox", { name: "Name this version…" });
+  fireEvent.change(box, { target: { value: "Renamed CV" } });
+  fireEvent.blur(box);
+  await settle();
+  expect(document.body.textContent).toContain("Analyst CV");
+  expect(document.body.textContent).not.toContain("Renamed CV");
+  expect(world.toasts.error).toContain("That didn't work. Try again in a minute.");
+});

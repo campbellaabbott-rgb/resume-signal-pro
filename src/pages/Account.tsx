@@ -565,6 +565,15 @@ export default function Account() {
         return;
       }
       const { pct, missing } = data.data as { pct: number | null; missing: string[] };
+      // Shown once it is saved: a refused save used to show the new fit until
+      // the next load. The posting stays in the box to try again.
+      const res = await supabase.from("user_applications").update({
+        job_posting: fitPosting.slice(0, 20000), fit_pct: pct, fit_missing: missing,
+      } as never).eq("id", a.id).select("id");
+      if (writeRefused(res)) {
+        toast.error(t("accountPage.fitCheckFailed", "Fit check failed. Try again shortly."));
+        return;
+      }
       // The gap report's own measurement of this row was of the old posting:
       // it goes, and the row is measured again (S13-093).
       if (freshFits[a.id] && gapResume) {
@@ -576,9 +585,6 @@ export default function Account() {
       // a save from Jobs for you or the lifecycle read that landed during the
       // check stays (debug2).
       setApplications((prev) => prev.map(x => x.id === a.id ? { ...x, fit_pct: pct, fit_missing: missing, job_posting: fitPosting } : x));
-      await supabase.from("user_applications").update({
-        job_posting: fitPosting.slice(0, 20000), fit_pct: pct, fit_missing: missing,
-      } as never).eq("id", a.id);
     } finally {
       setFitLoading(false);
     }
@@ -800,8 +806,15 @@ export default function Account() {
     const scan = scans.find(s => s.id === scanId);
     if (!scan?.fix_plan) return;
     const updated = (scan.fix_plan ?? []).map((f, i) => i === index ? { ...f, done: !f.done } : f);
-    setScans(scans.map(s => s.id === scanId ? { ...s, fix_plan: updated } : s));
-    await supabase.from("user_scans").update({ fix_plan: fixPlanToJson(updated) }).eq("id", scanId);
+    setScans((prev) => prev.map(s => s.id === scanId ? { ...s, fix_plan: updated } : s));
+    const res = await supabase.from("user_scans").update({ fix_plan: fixPlanToJson(updated) }).eq("id", scanId).select("id");
+    if (writeRefused(res)) {
+      // Only this tick goes back; another made meanwhile stays.
+      const was = scan.fix_plan[index].done;
+      setScans((prev) => prev.map(s => s.id === scanId && s.fix_plan
+        ? { ...s, fix_plan: s.fix_plan.map((f, i) => i === index ? { ...f, done: was } : f) } : s));
+      toast.error(t("accountConnected.actionFailed", "That didn't work. Try again in a minute."));
+    }
   };
 
   // One add at a time: Enter in the role box and a press on Add, or two
@@ -1010,9 +1023,14 @@ export default function Account() {
 
   const saveLabel = async (scanId: string) => {
     const label = labelDraft.trim().slice(0, 60) || null;
-    setScans(scans.map(s => s.id === scanId ? { ...s, label } : s));
+    const before = scans.find((s) => s.id === scanId)?.label ?? null;
+    setScans((prev) => prev.map(s => s.id === scanId ? { ...s, label } : s));
     setLabelEditing(null);
-    await supabase.from("user_scans").update({ label }).eq("id", scanId);
+    const res = await supabase.from("user_scans").update({ label }).eq("id", scanId).select("id");
+    if (writeRefused(res)) {
+      setScans((prev) => prev.map(s => s.id === scanId ? { ...s, label: before } : s));
+      toast.error(t("accountConnected.actionFailed", "That didn't work. Try again in a minute."));
+    }
   };
 
   /** The delete; answers the refusal as the card shows it, or null when the account is gone (lib/account-delete). */
