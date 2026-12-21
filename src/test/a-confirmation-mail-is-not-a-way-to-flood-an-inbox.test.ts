@@ -38,7 +38,9 @@ describe("a resend", () => {
     const cap = sub.indexOf("CONFIRMS_PER_ADDRESS_DAY) return accepted");
     expect(cap).toBeGreaterThan(0);
     expect(cap, "the cap must be read before the row is updated or the mail sent").toBeLessThan(sub.indexOf("if (live) {"));
-    expect(cap).toBeLessThan(sub.indexOf(".emails.send("));
+    // The one place the sign-up mails: sendMail wraps emails.send, so a throw is a refusal (2026-12-20.1).
+    expect(cap).toBeLessThan(sub.indexOf("sendMail("));
+    expect(sub, "no mail goes around sendMail").not.toContain(".emails.send(");
   });
   it("answers the same 'check your inbox' either way, so the cap tells a caller nothing", () => {
     expect(sub.match(/return accepted;/g)!.length).toBeGreaterThanOrEqual(6);

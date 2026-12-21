@@ -71,7 +71,8 @@ import { REHEARSAL_UNCONFIGURED, rehearsalKeyOf } from "./owner-rehearsal.ts";
 // 2026-11-12.1 (bug round of 2026-11-08, part A, payments lane, S14X-078, S14X-079, RC-S13-063): a grant carries the window of the month that paid for it, a member's second press is handed the newest unopened grant, and the buyer's network key is recorded.
 // 2026-11-21.1 (bug round of 2026-11-19, lane money, MONEY-1118-01): a member's open grant is handed back only while nothing has begun on it. A grant with a run working on it (a live analysis_run_leases row for pro_<id>) or an analysis already delivered (a purchased_content row for pro_<id> whose consumed_at stamp is not written) is never moved to another résumé: the press takes the newest idle grant of the day, or mints one, and the day's cap still bounds the mint. Before, a second press with another résumé during the run moved the running grant, and the second résumé was served the first one's analysis. The same build carries the payments-webhook lane's S10-075 through _shared/checkout-resume-ref.ts (the module it bundles tells a résumé reference that could not be read from one that was never kept; this function only writes the reference), and now bundles _shared/pro-perks.ts for the day's cap.
 // 2026-11-21.2 (the ship branch fix/1129-ship, DEPLOY-LEDGER §3): 2026-11-21.1 is lane money's build, stamped on code without the payments-webhook lane's _shared/checkout-resume-ref.ts; the merged bundle carries both, so it takes the next sequence. No line of this function changed.
-const FN_BUILD = "create-checkout.2026-11-21.2";
+// 2026-12-20.1 (debug round, 2026-12-20): a checkout opened from a ?coupon= link sends Stripe the discount alone; discounts and allow_promotion_codes are one-or-the-other in Stripe's API.
+const FN_BUILD = "create-checkout.2026-12-20.1";
 
 /** How long the checkout waits for the résumé reference before answering without it. */
 const RESUME_REF_WAIT_MS = 2_000;
@@ -747,7 +748,8 @@ serve(async (req) => {
 
     if (promotionCodeId) {
       sessionParams.discounts = [{ promotion_code: promotionCodeId }];
-      sessionParams.allow_promotion_codes = false;
+      // Stripe takes one of the two fields, so the code box is left out, not sent as false.
+      delete sessionParams.allow_promotion_codes;
     }
 
     // Create checkout session with retry logic

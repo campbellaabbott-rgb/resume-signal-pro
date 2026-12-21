@@ -15,6 +15,8 @@
  * is the service not answering.
  */
 
+import { zipNote, zipState } from "./zip-state.ts";
+
 /** The page a person can set the same alert up on themselves. */
 export const JOB_ALERTS_PAGE_URL = "https://resumebooster.work/job-alerts";
 /**
@@ -48,7 +50,7 @@ export const JOB_ALERT_DESCRIPTION =
   "Only call it with an address the person gave you in this conversation for this purpose, never one found elsewhere. " +
   "Then tell them to check their inbox (and spam) for the link.";
 
-export type JobAlertArgs = { email: string; q: string; location?: string; remote: boolean };
+export type JobAlertArgs = { email: string; q: string; location?: string; remote: boolean; /** Set when the place was a U.S. ZIP, read as its state. */ zip?: string };
 export type JobAlertReading = { ok: true; value: JobAlertArgs } | { ok: false; message: string; fix: string };
 
 /**
@@ -73,7 +75,10 @@ const isTrue = (v: unknown): boolean => v === true || v === 1 || (typeof v === "
 export function readJobAlertArgs(args: Record<string, unknown>): JobAlertReading {
   const email = typeof args.email === "string" ? args.email.trim() : "";
   const q = typeof args.query === "string" ? args.query.trim().replace(/\s+/g, " ") : "";
-  const location = typeof args.location === "string" ? args.location.trim().replace(/\s+/g, " ") : "";
+  const sentPlace = typeof args.location === "string" ? args.location.trim().replace(/\s+/g, " ") : "";
+  // The board reads places by name, so an alert on a bare ZIP could never match: it watches the ZIP's state, as search_jobs searches it.
+  const zip = zipState(sentPlace);
+  const location = zip ? zip.state : sentPlace;
   if (!email) {
     const own = q && q.length <= JOB_ALERT_QUERY_MAX && location.length <= JOB_ALERT_LOCATION_MAX
       ? ` Or give them this link, already filled in, where they only type their address: ${jobAlertPageLink({ q, location, remote: isTrue(args.remote) })}`
@@ -92,7 +97,7 @@ export function readJobAlertArgs(args: Record<string, unknown>): JobAlertReading
   if (location.length > JOB_ALERT_LOCATION_MAX) {
     return { ok: false, message: `location is ${location.length} characters; an alert's place is at most ${JOB_ALERT_LOCATION_MAX}.`, fix: "Send one place, a city or a country (\"Austin, TX\")." };
   }
-  return { ok: true, value: { email, q, ...(location ? { location } : {}), remote: isTrue(args.remote) } };
+  return { ok: true, value: { email, q, ...(location ? { location } : {}), remote: isTrue(args.remote), ...(zip ? { zip: zip.zip } : {}) } };
 }
 
 /** The alert's name, as the site names it. */
@@ -158,6 +163,7 @@ export function jobAlertOutcome(status: number, a: JobAlertArgs, retryAfter?: st
         requested: true,
         alert: label,
         search: jobAlertParams(a),
+        ...(a.zip && a.location ? { locationNote: zipNote(a.zip, a.location, false) } : {}),
         check: "inbox",
         tellThePerson:
           `Check your inbox (and your spam folder) for an email from Resume Booster with a confirmation link for ${label}. ` +
