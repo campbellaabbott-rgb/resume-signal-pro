@@ -77,7 +77,10 @@ describe("which Workday pages are unread", () => {
 describe("an unread page keeps its page and loses its markup", () => {
   it("is live, carries no JobPosting, and its ledger says why", () => {
     expect(typeof withUnreadWithheld).toBe("function");
-    const page = bakePostingPage({ ...WD, postedAt: new Date(NOW - 86_400_000).toISOString() }, DESCRIPTION, { D, SITE, carried: true });
+    // Dated a day before the REAL clock (2026-12-20): the page's freshness is
+    // judged by Date.now(), so a day before the fixed NOW aged past 30 days
+    // on 2026-12-20T18:00Z and the page stopped being live.
+    const page = bakePostingPage({ ...WD, postedAt: new Date(Date.now() - 86_400_000).toISOString() }, DESCRIPTION, { D, SITE, carried: true });
     expect(page.live).toBe(true);
     expect(page.ld).toBeTruthy();
     const withheld = withUnreadWithheld!(page, true);

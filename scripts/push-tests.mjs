@@ -52,6 +52,18 @@ export function pick(changed, tests, read) {
   return [...picked].sort();
 }
 
+/**
+ * The changed files handed to `vitest related`, the import graph. Data and
+ * translations are left out (2026-12-20): src/data/changelog.ts alone pulled
+ * 503 of 1,968 files into a changelog push, about twenty minutes and a load
+ * that timed out an unrelated test, because every page imports them. The
+ * tests that judge those files read them by path, and the name match above
+ * still picks those.
+ */
+export function relatedSources(changed, isFile = () => true) {
+  return changed.filter((p) => !TEST.test(p) && /\.(ts|tsx|mjs|js)$/.test(p) && !/^src\/(data|i18n)\//.test(p) && isFile(p));
+}
+
 function walk(dir) {
   const out = [];
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -77,7 +89,7 @@ function main() {
     console.log("[push-tests] the whole suite: this push changes what every test stands on (or PUSH_FULL_SUITE=1 / no scope)");
     process.exit(vitest(["run"]));
   }
-  const sources = changed.filter((p) => !TEST.test(p) && /\.(ts|tsx|mjs|js|json)$/.test(p) && existsSync(join(ROOT, p)) && statSync(join(ROOT, p)).isFile());
+  const sources = relatedSources(changed, (p) => existsSync(join(ROOT, p)) && statSync(join(ROOT, p)).isFile());
   console.log(`[push-tests] ${changed.length} changed path(s): ${chosen.length} test file(s) name or are one of them; ${sources.length} source file(s) for vitest related`);
   let status = 0;
   // Never `vitest run` with no files: that is the whole suite.
