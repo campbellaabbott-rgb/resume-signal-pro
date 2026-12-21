@@ -60,7 +60,7 @@ export function useFollowName() {
 /** Follow / Following, for a tracker row or a Jobs-for-you row. Nothing for a shared board name. */
 export function FollowButton({ userId, token, company, compact = false }: { userId: string; token: string | null | undefined; company: string; compact?: boolean }) {
   const { t, i18n } = useTranslation();
-  const { rows, status } = useFollows(!!userId);
+  const { rows, status } = useFollows(userId);
   const nameOf = useFollowName();
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -104,7 +104,7 @@ type Rpc = (fn: string, args?: Record<string, unknown>) => Promise<{ data?: unkn
 function FollowByName({ userId }: { userId: string }) {
   const { t, i18n } = useTranslation();
   const nameOf = useFollowName();
-  const { rows } = useFollows();
+  const { rows } = useFollows(userId);
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<SuggestHit[]>([]);
   const [state, setState] = useState<"idle" | "ok" | "error">("idle");
@@ -358,7 +358,7 @@ function FollowedCompany({ row, role, hiring, filing }: { row: FollowRow; role: 
 /** `verdict` is the board page's own hiring verdict, handed in by the account page (a component cannot import the board page). */
 export function CompaniesYouFollow({ userId, role, verdict }: { userId: string; role: string | null; verdict: HiringVerdictFn }) {
   const { t } = useTranslation();
-  const { status, rows } = useFollows(!!userId);
+  const { status, rows } = useFollows(userId);
   const shown = rows.slice(0, FOLLOW_CARD_MAX);
   const leads = shown.map((r) => followTokens(r)[0]).filter((x): x is string => !!x);
   const curves = useFillCurves(leads);

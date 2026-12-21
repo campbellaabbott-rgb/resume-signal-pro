@@ -275,13 +275,14 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                           {days !== null ? ` · ${days === 0 ? t("accountView.jfyPostedToday", "posted today") : t("accountView.jfyPostedDays", { count: days, n: fmtCount(days, { lng }), defaultValue: "posted {{n}}d ago" })}` : ""}
                         </p>
                       </div>
+                      {/* The label alone, as the board prints it: 20 is already a strong fit, and "20%" read as a bad score. */}
                       {tier && (
                         <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${tier === "strong" ? "bg-success/10 text-success" : tier === "possible" ? "bg-warning/10 text-warning" : "bg-muted text-muted-foreground"}`}>
                           {tier === "strong"
-                            ? t("accountView.jfyFitStrong", "Strong fit · {{pct}}%", { pct: m.fit })
+                            ? t("accountView.jfyFitStrong", "Strong fit")
                             : tier === "possible"
-                              ? t("accountView.jfyFitPossible", "Possible fit · {{pct}}%", { pct: m.fit })
-                              : t("accountView.jfyFitStretch", "Stretch · {{pct}}%", { pct: m.fit })}
+                              ? t("accountView.jfyFitPossible", "Possible fit")
+                              : t("accountView.jfyFitStretch", "Stretch")}
                         </span>
                       )}
                     </div>

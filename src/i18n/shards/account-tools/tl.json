@@ -2,6 +2,7 @@
   "accountTools": {
     "mktTitle": "Ang merkado mo",
     "mktSubNear": "Mga posting para sa {{role}} malapit sa {{place}}",
+    "mktSubWidened": "Kaunti ang posting para sa {{role}} sa {{city}} ngayon, kaya galing ang mga ito sa buong {{place}}",
     "mktSubRemote": "Mga remote na posting para sa {{role}} sa {{place}}",
     "mktSubRole": "Mga posting para sa {{role}}",
     "mktSubField": "Mga posting sa larangan mo: hindi namin nabasa ang job title sa résumé mo.",
