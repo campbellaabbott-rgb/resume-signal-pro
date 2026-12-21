@@ -48,7 +48,8 @@ import { alertBoardUrl, alertKey, alertLabel, normaliseAlertParams, normaliseEma
 import { ACCOUNT_COPY, CONFIRM_COPY, alertLanguage } from "./copy.ts";
 
 // 2026-12-19.1: re-stamp only, so a deploy of what changed since 2026-12-12.4 (digest-copy.ts, digest-posted.ts, this file) can be told from the live build.
-const FN_BUILD = "job-alerts.2026-12-19.1";
+// 2026-12-20.1 (debug round, 2026-12-20): a mail call that throws is a refused send (given back, or the sign-up asked again), never the end of the run.
+const FN_BUILD = "job-alerts.2026-12-20.1";
 const SITE_URL = "https://resumebooster.work";
 const FROM = "Resume Booster <reports@resumebooster.work>";
 const corsHeaders = {
@@ -116,6 +117,20 @@ function windowAnswer(j: unknown, since: string): unknown {
   const echoed = (j as { newSince?: unknown }).newSince;
   if (typeof echoed !== "string" || Date.parse(echoed) !== Date.parse(since)) return null;
   return j;
+}
+
+/**
+ * One mail, and never a throw. The SDK returns { error } for a refusal it can
+ * read but THROWS on a network failure or a 5xx that is not JSON, and a throw
+ * here ended the request with every other
+ * alert the run had claimed stamped as mailed.
+ */
+async function sendMail(resend: Resend, mail: Parameters<Resend["emails"]["send"]>[0]): Promise<{ error: unknown }> {
+  try {
+    return { error: (await resend.emails.send(mail)).error ?? null };
+  } catch (e) {
+    return { error: { message: `threw: ${String((e as Error)?.message ?? e).slice(0, 160)}` } };
+  }
 }
 
 Deno.serve(async (req) => {
@@ -219,7 +234,7 @@ Deno.serve(async (req) => {
     </div>${sellerFooterHtml()}
   </div>
 </body></html>`;
-    const { error: sendErr } = await new Resend(RESEND_API_KEY).emails.send({ from: FROM, to: email, reply_to: CUSTOMER_REPLY_TO, subject: c.subject(label), html });
+    const { error: sendErr } = await sendMail(new Resend(RESEND_API_KEY), { from: FROM, to: email, reply_to: CUSTOMER_REPLY_TO, subject: c.subject(label), html });
     if (sendErr) {
       console.error("[JOB-ALERTS] confirmation refused:", String((sendErr as { message?: string }).message ?? ""));
       await db.from("job_alerts").update({ confirm_sent_at: null }).eq("id", id);
@@ -365,7 +380,7 @@ Deno.serve(async (req) => {
   </div>
 </body></html>`;
         const what = p.category ? (c.category[p.category] ?? null) : null;
-        const { error: sendErr } = await resend.emails.send({
+        const { error: sendErr } = await sendMail(resend, {
           from: FROM, to: a.ja_email, reply_to: CUSTOMER_REPLY_TO, subject: c.subjectPlain(shown, newCount, what, name), html,
           headers: oneClickHeaders(oneClickUrl(Deno.env.get("SUPABASE_URL") ?? "", "job-alerts", unsubParams)),
         });
