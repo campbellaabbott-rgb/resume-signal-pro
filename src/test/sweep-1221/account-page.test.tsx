@@ -4,7 +4,8 @@
  *  1  another person's session reaching an open page left the first person's
  *     applications under the second one's address;
  *  2  a link added as Applied for a job already saved from the board said
- *     "Already in your tracker." and left it Saved.
+ *     "Already in your tracker." and left it Saved;
+ *  3  a résumé that could not be read was shown as "none yet, add one".
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -209,5 +210,17 @@ describe("a link added as Applied for a job already saved from the board", () =>
     world.db.user_applications = [app(1, { job_id: ID, status: "interview", user_id: "u1" })];
     await addLink("applied");
     expect(moves()).toEqual([]);
+  });
+});
+
+describe("a read that failed is never shown as nothing there", () => {
+  it("the matching résumé: no 'add your résumé', no 'none yet'", async () => {
+    world.db.user_scans = [];
+    world.fail = [{ table: "user_profiles", op: "select" }];
+    await mount("/account");
+    expect(document.getElementById("jobs-for-you")).toBeNull();
+    cleanup();
+    await mount("/account?view=resume");
+    expect(document.getElementById("matching-resume")!.textContent).not.toContain("None yet");
   });
 });

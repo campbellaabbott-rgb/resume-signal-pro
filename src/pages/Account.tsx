@@ -1334,7 +1334,7 @@ function AccountPage() {
             load so a résumé still loading never reads as "add one". */}
         {/* A failed read is not "add a résumé" (debug D): with no text and a
             failed read the card waits for Try again. */}
-        {user && !fetching && (gapResume || (!showWelcome && !trackerFailed)) && (
+        {user && !fetching && (gapResume || (!showWelcome && !trackerFailed && !profileFailed)) && (
           <AccountCardBoundary name="jobs-for-you"><JobsForYouCard
             userId={user.id}
             resumeText={gapResume}
@@ -1989,6 +1989,8 @@ function AccountPage() {
                 ? (() => { const s = pinnedScan; return s ? t("accountPage.matchingPinnedScan", "Pinned: {{name}} · {{date}}", { name: s.label ?? industryName(s.industry, t) ?? t("accountPage.matchingScan", "scan"), date: fmtDate(s.created_at, { lng }) }) : t("accountPage.matchingPinnedGone", "Pinned scan (no longer in your history)"); })()
                 : latestResume
                 ? t("accountPage.matchingLatest", "Latest scan (default)")
+                // Could not be read: the banner says so, and "none yet" would be a guess.
+                : profileFailed ? null
                 // No scan holds any text: "Latest scan" named a document that does not exist.
                 : t("accountView.matchingNone", "None yet: paste your résumé or upload a file")}
             </span>
