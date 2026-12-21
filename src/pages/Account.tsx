@@ -300,7 +300,21 @@ async function fitCheckRateLimited(data: unknown, error: unknown): Promise<boole
   try { return ((await ctx?.clone?.().json()) as { rateLimited?: unknown } | undefined)?.rateLimited === true; } catch { return false; }
 }
 
+/**
+ * One page per person. Another account's session can reach an open tab (a
+ * confirmation link or a sign-in in another tab), and the page then stayed
+ * mounted: the first person's applications, scans and résumé stood under the
+ * second one's address until every read answered, and for good when one failed.
+ * A new person gets a new page; the first sign-in and a token refresh do not.
+ */
 export default function Account() {
+  const uid = useAuth().session?.user.id ?? null;
+  const shown = useRef({ uid, page: 0 });
+  if (uid && uid !== shown.current.uid) shown.current = { uid, page: shown.current.page + (shown.current.uid ? 1 : 0) };
+  return <AccountPage key={shown.current.page} />;
+}
+
+function AccountPage() {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const { session, user, loading, signOut } = useAuth();
