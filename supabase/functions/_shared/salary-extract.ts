@@ -42,12 +42,35 @@ function plausible(lo: number, hi: number, hourly: boolean): boolean {
   return lo >= 10_000 && hi <= 2_000_000;
 }
 
+// PAY PER SOMETHING THAT IS NOT TIME (.114): "$70-$85 per point", "Pay Per Visit/Unit Rate $59 - $82".
+// After a figure any unit counts; before it only the units no schedule is written in ("8 hours per shift Pay: $22").
+const UNIT_AFTER = String.raw`\s*(?:usd\s*)?(?:per[\s-]+|\/\s*)((?:visit|point|unit|session|case|mile|shift|treatment|evaluation|delivery|stop|load|piece)(?:\s?\/\s?(?:visit|unit))?)\b`;
+const UNIT_FOLLOWS = new RegExp(`^${UNIT_AFTER}`, "i");
+const UNIT_IN_TEXT = new RegExp(String.raw`\d` + UNIT_AFTER, "i");
+const UNIT_LEADS = /\b(?:per[\s-]+((?:visit|point|session|treatment|evaluation)(?:\s?\/\s?unit)?)|(visit\s?\/\s?unit))\b[^$\d.!?;|]{0,24}$/i;
+/** The unit a figure at [at, end) is paid per, or null. */
+export function payUnit(hay: string, at: number, end: number): string | null {
+  const m = UNIT_FOLLOWS.exec(hay.slice(end, end + 40)) ?? UNIT_LEADS.exec(hay.slice(Math.max(0, at - 60), at));
+  return m ? (m[1] ?? m[2]).toLowerCase().replace(/\s/g, "") : null;
+}
+const payProse = (t: string) => decodeLegacyEntities(t.slice(0, 12_000)).replace(/\s+/g, " ");
+function paidPerUnit(s: string, description: string | null | undefined): boolean {
+  if (UNIT_IN_TEXT.test(s)) return true;
+  if (!description) return false;
+  const hay = payProse(description), text = s.trim(), i = hay.indexOf(text);
+  return i >= 0 && payUnit(hay, i, i + text.length) !== null;
+}
+
 // Rationale: docs/job-board-index-notes.md#n1861-export-interface-parsedsalary
 
 export interface ParsedSalary {
   min: number;
   max: number | null;
   period: "hour" | "day" | "week" | "month" | "year" | null;
+  /** The posting names no period; "hour" was read off the figures' size (.114). */
+  periodInferred?: true;
+  /** Paid per visit, point, session...: no period and no yearly figure (.114). */
+  perUnit?: true;
   /** Annualized lower bound, null when the period can't be honestly determined. */
   annualMin: number | null;
   /** Annualized upper bound — only when a real range parsed AND the spread is
@@ -283,7 +306,7 @@ export function parseSalaryStructured(
     if (!Number.isFinite(base)) return null;
     return k ? base * 1000 : base;
   };
-  const period: ParsedSalary["period"] =
+  let period: ParsedSalary["period"] =
     P_HOUR.test(s) ? "hour" : P_WEEK.test(s) ? "week" : P_MONTH.test(s) ? "month"
     : P_YEAR.test(s) ? "year" : P_DAY.test(s) ? "day" : null;
 
@@ -316,6 +339,7 @@ export function parseSalaryStructured(
   let mult: number | null = null;
   // Rationale: docs/job-board-index-notes.md#n1889-let-basis-string-null-period
   let basis: string | null = period;
+  let inferred = false, perUnit = false;
   if (period) {
     mult = MULT[period];
     annualMin = min * mult;
@@ -337,9 +361,14 @@ export function parseSalaryStructured(
     currency !== null && PARITY_CURRENCIES.has(currency) &&
     min >= 7 && (max ?? min) < 200 && (max === null || max >= min)
   ) {
-    mult = MULT.hour;
-    annualMin = min * mult;
-    basis = "hour";
+    if (paidPerUnit(s, context?.description)) perUnit = true;
+    else {
+      mult = MULT.hour;
+      annualMin = min * mult;
+      basis = "hour";
+      // US dollars only: the corpus the size rule was checked on (641 of 641) is US postings.
+      if (currency === "USD") { period = "hour"; inferred = true; }
+    }
   }
 
   // Rationale: docs/job-board-index-notes.md#n1891-const-parttimesignal-detectparttime-cont
@@ -359,7 +388,10 @@ export function parseSalaryStructured(
   // noise everywhere the number is displayed or compared.
   if (annualMin !== null) annualMin = Math.round(annualMin);
   if (annualMax !== null) annualMax = Math.round(annualMax);
-  return { min, max, period, annualMin, annualMax, currency, annualMultiplier: mult, partTimeSignal };
+  return {
+    min, max, period, annualMin, annualMax, currency, annualMultiplier: mult, partTimeSignal,
+    ...(inferred ? { periodInferred: true as const } : {}), ...(perUnit ? { perUnit: true as const } : {}),
+  };
 }
 
 /** Extract the posting's own pay text, or null when nothing clearly stated. */
@@ -402,7 +434,7 @@ const notPayNear = (hay: string, at: number, end: number) =>
 
 export function extractSalary(text: string | null | undefined): string | null {
   if (!text) return null;
-  const hay = decodeLegacyEntities(text.slice(0, 12_000)).replace(/\s+/g, " ");
+  const hay = payProse(text);
 
   let sawRange = false;
   for (const range of hay.matchAll(RANGE_ALL)) {
@@ -419,7 +451,9 @@ export function extractSalary(text: string | null | undefined): string | null {
     const euroLost = /€/.test(range[0]) && Number.isInteger(lo) && Number.isInteger(hi) && lo! < 100 && hi! < 100 &&
       !/hour|\bhr\b|\/\s?h\b|stunde|heure|\bora\b|\buur\b/i.test(`${clauseBefore(hay, at, 40)}${hay.slice(at, end + 20)}`);
     if (lo !== null && hi !== null && !euroLost && plausible(lo, hi, hourly)) {
-      return range[0].replace(/\s+/g, " ").trim().slice(0, 200);
+      // The unit is part of the pay: "$59.00 - $82.00" alone reads as a wage (.114).
+      const unit = hourly && !range[3] && !firstPeriod ? payUnit(hay, at, end) : null;
+      return `${range[0].trim()}${unit ? ` per ${unit}` : ""}`.slice(0, 200);
     }
     break;
   }

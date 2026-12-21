@@ -1,3 +1,5 @@
+import { printHtml } from "@/lib/career-tools-export";
+import { anyFieldHasUnsupportedPdfCharacters } from "@/lib/pdf-text-support";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -77,6 +79,23 @@ export function keywordCoverage(
   return out;
 }
 
+/** What the tailoring-notes file carries, in the order the PDF draws it. */
+export function tailoringNotes(content: TailoredResumeContent, originalName?: string): Array<{ heading: string; lines: string[] }> {
+  return [
+    { heading: (originalName ?? "").trim(), lines: [`Targeting: ${content.suggestedJobTitle}${content.jobCompany ? ` at ${content.jobCompany}` : ""}`] },
+    { heading: "Professional Summary", lines: [content.professionalSummary] },
+    { heading: "Key Skills", lines: [content.keySkills.join("  •  ")] },
+    { heading: "Tailored Experience Highlights", lines: content.experienceHighlights.map((h) => `• ${h.tailored}`) },
+  ];
+}
+
+/** The same notes as a page for the print dialog, every value escaped. */
+export function tailoringNotesHtml(notes: ReturnType<typeof tailoringNotes>, lang: string): string {
+  const esc = (v: string) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const body = notes.map((n) => `${n.heading ? `<h2>${esc(n.heading)}</h2>` : ""}${n.lines.map((l) => `<p>${esc(l)}</p>`).join("")}`).join("");
+  return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><title>Tailoring Notes</title><style>body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:40pt;color:#282828;font-size:10pt}h2{font-size:12pt;margin:14pt 0 4pt}</style></head><body>${body}</body></html>`;
+}
+
 function highlightKeywords(text: string, keywords: string[]): React.ReactNode {
   if (!keywords.length) return text;
   const escaped = keywords.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -96,7 +115,7 @@ export function TailoredResumeModal({
   isLoading,
   originalName,
 }: TailoredResumeModalProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { toast } = useToast();
   const [copiedSection, setCopiedSection] = useState<string | null>(null);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
@@ -125,6 +144,15 @@ export function TailoredResumeModal({
     if (!content) return;
     setIsGeneratingPdf(true);
     try {
+      // Letters jsPDF's font cannot draw (a Polish or Hindi résumé) came out as
+      // garbage in the file: those notes go to the browser's print dialog, as
+      // the other reports' do (pdf-text-support, 2026-12-20).
+      const notes = tailoringNotes(content, originalName);
+      if (anyFieldHasUnsupportedPdfCharacters(notes.flatMap((n) => [n.heading, ...n.lines]))) {
+        printHtml(tailoringNotesHtml(notes, i18n?.language || "en"));
+        toast({ title: t('pastBuyers.openedInPrint') });
+        return;
+      }
       const { default: jsPDF } = await import("jspdf");
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       const pageWidth = pdf.internal.pageSize.getWidth();

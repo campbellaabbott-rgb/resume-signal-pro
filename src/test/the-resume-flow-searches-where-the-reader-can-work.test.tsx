@@ -65,6 +65,9 @@ const listBodies = () => invoke.mock.calls
 let fitTerms: Record<string, unknown> = {};
 let total = 40;
 let remoteTotal = 50;
+/** Title matches per location, over the one number above. */
+let totals: Record<string, number> = {};
+const CHICAGO = { city: "Chicago", state: "IL", country: "US" };
 beforeEach(() => {
   try { sessionStorage.clear(); localStorage.clear(); } catch { /* blocked */ }
   toasts.length = 0;
@@ -73,6 +76,7 @@ beforeEach(() => {
   fitTerms = { terms: ["accountant"], placeSearch: NEAR_IL, years: 3 };
   total = 40;
   remoteTotal = 50;
+  totals = {};
   invoke.mockImplementation(async (fn: string, o: { body?: Body } | undefined) => {
     const b = o?.body ?? {};
     if (fn === "job-fit" && b.action === "fit-terms") return { data: fitTerms, error: null };
@@ -82,9 +86,10 @@ beforeEach(() => {
     }
     if (fn !== "job-board") return { data: null, error: null };
     if (b.action === "list") {
-      if (b.countOnly) return { data: { total: b.workMode === "remote" ? remoteTotal : total }, error: null };
+      const here = totals[String(b.location ?? "")] ?? total;
+      if (b.countOnly) return { data: { total: b.workMode === "remote" ? remoteTotal : here }, error: null };
       if (b.facetCounts) return { data: { categories: {} }, error: null };
-      return { data: { jobs: [row(0), row(1), row(2)], total, totalAllCompanies: total, companies: [], companiesCount: 0, categories: {}, failedSources: [], failedCount: 0, refreshedAt: null, hasMore: false }, error: null };
+      return { data: { jobs: [row(0), row(1), row(2)], total: b.workMode === "remote" ? remoteTotal : here, totalAllCompanies: total, companies: [], companiesCount: 0, categories: {}, failedSources: [], failedCount: 0, refreshedAt: null, hasMore: false }, error: null };
     }
     if (b.action === "facets") return { data: { categories: {}, sources: {} }, error: null };
     return { data: null, error: null };
@@ -150,6 +155,42 @@ describe("the résumé's place reaches the search", () => {
     expect(chip("Near Illinois (from your résumé)")).toBeTruthy();
   });
 
+  it("a résumé that names its city searches the city first, not the whole state", async () => {
+    fitTerms = { ...fitTerms, place: CHICAGO };
+    await dropResumeAt("/jobs");
+    await waitFor(() => expect(listBodies().some((b) => b.q === "accountant" && b.location === "Chicago, IL" && b.country === "US")).toBe(true), SLOW);
+    await waitFor(() => expect(chip("Near Chicago, IL (from your résumé)")).toBeTruthy(), SLOW);
+    expect(listBodies().some((b) => b.location === "Illinois"), "forty in the city is not thin").toBe(false);
+    expect(titles().some((x) => x.includes("widened"))).toBe(false);
+  });
+
+  it("a thin city widens to its state and says so; a state with enough stops there", async () => {
+    fitTerms = { ...fitTerms, place: CHICAGO };
+    totals = { "Chicago, IL": 3, Illinois: 25 };
+    await dropResumeAt("/jobs");
+    await waitFor(() => expect(chip("Near Illinois (from your résumé)")).toBeTruthy(), SLOW);
+    expect(titles()).toContain("Few openings in Chicago, IL right now, so we widened to all of Illinois.");
+    await act(async () => { await new Promise((r) => setTimeout(r, 150)); });
+    expect(listBodies().some((b) => b.workMode === "remote")).toBe(false);
+  });
+
+  it("a thin city in a thin state goes on to remote", async () => {
+    fitTerms = { ...fitTerms, place: CHICAGO };
+    totals = { "Chicago, IL": 1, Illinois: 4 };
+    await dropResumeAt("/jobs");
+    await waitFor(() => expect(chip("Remote in US (from your résumé)")).toBeTruthy(), SLOW);
+    expect(titles()).toContain("Few openings near Illinois right now, so we widened to remote roles in US.");
+    expect(listBodies().every((b) => !b.q || b.q === "accountant")).toBe(true);
+  });
+
+  it("a state with no more than the city is skipped, and remote is asked from the city", async () => {
+    fitTerms = { ...fitTerms, place: CHICAGO };
+    totals = { "Chicago, IL": 3, Illinois: 3 };
+    await dropResumeAt("/jobs");
+    await waitFor(() => expect(titles()).toContain("Few openings near Chicago, IL right now, so we widened to remote roles in US."), SLOW);
+    expect(listBodies().some((b) => b.location === "Illinois")).toBe(false);
+  });
+
   it("positive control: a fit-terms answer with no place sends no place (the old bundle's answer)", async () => {
     fitTerms = { terms: ["accountant"] };
     await dropResumeAt("/jobs");
@@ -193,6 +234,9 @@ describe("the pure parts", () => {
     const f2 = { [interns[0].id]: 60, [interns[1].id]: 45 };
     expect(resumeFlowOrder(interns, f2, 10).list.map((j) => j.title)).toEqual(["Backend Engineer", "Software Engineering Intern"]);
     expect(resumeFlowOrder(interns, f2, 10).list).toHaveLength(2);
+    // The account's rule (lib/card-place outOfReach): a "II" is below a ten-year résumé.
+    const grades = [{ id: "a", title: "Software Engineer II" }, { id: "b", title: "Software Engineer" }];
+    expect(resumeFlowOrder(grades, { a: 60, b: 50 }, 10, "software engineer").list.map((j) => j.id)).toEqual(["b", "a"]);
   });
 
   it("a Staff Nurse is not senior and Data Entry is not a grade", () => {

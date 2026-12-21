@@ -8,6 +8,27 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.114
+
+Pay that names no period, 2026-12-20 (debug-1220-jobs-resume), on .113. SALARY_PARSE_VERSION 10 -> 11,
+so the salary backfill re-reads every stored row once.
+- "$59.00 - $82.00" under "Pay Per Visit/Unit Rate" was stored as $122,720 a year. A figure paid per
+  visit, point, session or unit has no period and no yearly figure (`perUnit`), and the mined pay text
+  keeps the unit ("$59.00 - $82.00 per visit/unit"). Rows stored before are read against their description.
+- "$62.24 - $79.52" was annualised as an hourly rate and stored with no period, so the hourly filter
+  missed it and the card named no basis. In US dollars it is now stored as "hour" (`periodInferred` on
+  the parse, never in the row). Other currencies are unchanged: the size rule was measured on US rows only.
+Measured on src/test/fixtures/no-period-pay-corpus-2026-12-19.json (651 live US rows): hourly rows with
+their period 0 -> 641 of 641; per-unit rows given a yearly figure 9 -> 0 of 9; no hourly row's yearly
+figure moved. On pay-text-miner-corpus-2026-11-17.json (562 postings): no text or yearly figure moved,
+47 hourly roles gained their period. The number to watch: rows with salary_period = 'hour'.
+- Workday tenants that leave locationsText out of the list feed (Corewell Health: 20 of 20 rows read
+  2026-12-20) stored a blank place until the description sweep reached the row. "/job/Royal-Oak-MI/..."
+  now fills it as "Royal Oak, MI", only when the feed is blank and only for Town-ST; stored places are
+  never overwritten, and a blank stored row is filled on the board's next read. Measured on 625 served
+  rows: 9 of 260 Workday rows blank, 4 fillable; on 251 rows with a stated place the rule read 31, all
+  equal to the stated one.
+
 ## 2026-09-09.113
 
 More employers, 2026-12-19 (more-employers-1219), on .112. Owner: "Ok add everything else except

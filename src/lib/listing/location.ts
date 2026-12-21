@@ -152,6 +152,10 @@ export function displayLocation(
 ): { text: string | null; raw: string | null; reduced: boolean } {
   const raw = String(location ?? "").replace(/\s+/g, " ").trim();
   if (!raw) return { text: null, raw: null, reduced: false };
+  // "51 Locations" is a count of places, not a code before one: dropping the
+  // number left the bare word "Locations" on the card (2026-12-20). The same
+  // spellings job-board's isPlacelessLocation reads.
+  if (/^\d+\s+(?:locations?|sites?|emplacements?|standorte|locaties)$/i.test(raw)) return { text: raw, raw, reduced: false };
   let seenToken = false;
   let dropped = false;
   const segments: string[] = [];
@@ -269,6 +273,25 @@ export function countryToName(
   if (containsWord(text, code)) return null;
   const aliases = Object.prototype.hasOwnProperty.call(COUNTRY_TEXT_ALIASES, code) ? COUNTRY_TEXT_ALIASES[code] : [];
   return aliases.some((a) => text.includes(a)) ? null : name;
+}
+
+/**
+ * What a typed place was searched as, in words: the board's match terms
+ * without the ones that are spellings of what was typed. "Illinois" is
+ * searched as ["Illinois", ", IL"], and the line printed "Illinois, , IL"
+ * (2026-12-20). Empty when nothing but the typed place is left to name.
+ */
+export function searchedAsPlaces(from: string, terms: readonly unknown[]): string[] {
+  const key = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const seen = new Set([key(from), ""]);
+  const out: string[] = [];
+  for (const term of terms) {
+    const name = String(term ?? "").replace(/^[\s,;|-]+|[\s,;|-]+$/g, "");
+    if (seen.has(key(name))) continue;
+    seen.add(key(name));
+    out.push(name);
+  }
+  return out;
 }
 
 /** Every place a posting names: its own line, then the folded siblings' places, each tidied and deduplicated. */

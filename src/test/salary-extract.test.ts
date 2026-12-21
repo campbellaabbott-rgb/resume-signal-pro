@@ -152,7 +152,8 @@ describe("a workday pay range is a salary even when nobody says the word hour", 
     const p = parseSalaryStructured("$51.05 - $76.60", "US");
     expect(p?.annualMin).toBe(106184);
     expect(p?.annualMax).toBe(159328);
-    expect(p?.period, "the inference sets no stated period — it was not stated").toBeNull();
+    // Since job-board .114 the size reading is stored, and the parse says it was read, not stated.
+    expect(p).toMatchObject({ period: "hour", periodInferred: true });
   });
   it("leaves the ambiguous band and non-parity currencies unlabeled", () => {
     expect(parseSalaryStructured("$300 - $400", "US")?.annualMin, "could be weekly or daily").toBeNull();

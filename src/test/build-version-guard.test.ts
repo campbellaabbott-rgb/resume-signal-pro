@@ -1656,7 +1656,9 @@ const PINNED = {
   // appended, seven silently moved boards repointed in place, Bastrop, TX in
   // the Austin metro (_shared/location-terms.ts). sources.ts CHANGED
   // (catalogSize 44,328, above).
-  buildVersion: "2026-09-09.113",
+  // 2026-09-09.114 (debug-1220-jobs-resume): pay that names no period is stored as hourly in US
+  // dollars, and pay per visit or point gets no yearly figure. sources.ts and the catalog unchanged.
+  buildVersion: "2026-09-09.114",
 };
 
 /**

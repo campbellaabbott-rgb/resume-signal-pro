@@ -88,7 +88,9 @@ import { HowApplyingWorks } from "@/components/jobs/HowApplyingWorks";
 import { applySystem, cleanApplyUrl } from "@/lib/listing/apply-url";
 import { listingEmployer } from "@/lib/listing/employer";
 import { listingAge, readerTimeZone } from "@/lib/listing/age";
-import { displayLocation as listingDisplayLocation } from "@/lib/listing/location";
+import { displayLocation as listingDisplayLocation, searchedAsPlaces } from "@/lib/listing/location";
+import { outOfReach, resumeSearchPlace, THIN_POOL } from "@/lib/card-place";
+import { parseFailureCopy } from "@/lib/parse-failure-copy";
 import { postingJsonLd, postingPagePath } from "@/components/jobs/posting-page";
 import { useBakedPostingPath } from "@/lib/seo/posting-manifest";
 import { LcaFiledWagesLine } from "@/components/jobs/LcaFiledWagesLine";
@@ -1431,13 +1433,17 @@ export function resumeFlowOrder<T extends { id: string; title: string; matchScop
   list: T[],
   fits: Record<string, number | null | undefined>,
   years: number | null | undefined,
+  role = "",
 ): { list: T[]; droppedDescriptionOnly: number } {
+  // The reach rule Jobs for you and the scan card use (lib/card-place), so one
+  // résumé's "Engineer II" cannot top this list and sink in that one.
+  const off = (j: T) => outOfReach(j.title, years, role);
   const titled = list.filter((j) => j.matchScope !== "description");
   const base = titled.length > 0 ? titled : list;
-  const key = (j: T) => (fits[j.id] as number) * (seniorityOff(j.title, years) ? SENIORITY_DEMOTION : 1);
+  const key = (j: T) => (fits[j.id] as number) * (off(j) ? SENIORITY_DEMOTION : 1);
   const scored = base.filter((j) => typeof fits[j.id] === "number").sort((a, b) => key(b) - key(a));
   const unscored = base.filter((j) => typeof fits[j.id] !== "number");
-  const unscoredOrdered = [...unscored.filter((j) => !seniorityOff(j.title, years)), ...unscored.filter((j) => seniorityOff(j.title, years))];
+  const unscoredOrdered = [...unscored.filter((j) => !off(j)), ...unscored.filter(off)];
   return { list: [...scored, ...unscoredOrdered], droppedDescriptionOnly: list.length - base.length };
 }
 
@@ -3466,7 +3472,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // The résumé's place, applied as a visible chip when the reader chose none
   // (see resumePlaceFrom). `applied` is the filter on the page now, which the
   // thin-pool widening replaces once with `search.wider`.
-  const [resumePlace, setResumePlace] = useState<{ search: ResumePlaceSearch; applied: ResumePlaceFilter; kind: "near" | "remote"; label: string; widened: boolean } | null>(null);
+  const [resumePlace, setResumePlace] = useState<{ search: ResumePlaceSearch; applied: ResumePlaceFilter; kind: "near" | "remote"; label: string; widened: boolean; stateNext: { label: string; filter: ResumePlaceFilter } | null } | null>(null);
   // The years the résumé's employment dates evidence (fit-terms' `years`), for the seniority reorder.
   const [resumeYearsRead, setResumeYearsRead] = useState<number | null>(null);
   /** Postings whose fit call failed outright, so the UI can say so instead of
@@ -4453,6 +4459,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     toast({
       title: t("jobsPage.searchSaved", "Search saved"),
       description: [
+        // Only the alert button turns the email on, so only it says so.
+        alert ? t("boardUi.savedAlertOn", "The email alert is on: we'll email you when new postings match.") : "",
         t("jobsPage.searchSavedDesc", "Your account shows how many new postings match since your last look."),
         activelyHiringOnly ? t("jobsPage.savedWithoutHiringFilter3", "The “Actively hiring” filter — employers we have watched take roles down and leave them down, or whose board served at least {{minNet}} more roles ({{minRate}}%+) than {{gdays}} days earlier, counted from our own daily observation; not a count of hires and not a headcount — is applied in your browser, not on the board, so this saved search does not include it.", { minNet: GROWTH_MIN_NET_ADD, minRate: Math.round(GROWTH_MIN_RATE * 100), gdays: GROWTH_WINDOW_DAYS }) : "",
         // THE FILTERS THE NIGHTLY RUNNER CANNOT REPRODUCE, NAMED RATHER THAN
@@ -6174,11 +6182,14 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       const placeSearch = resumePlaceFrom((td as { placeSearch?: unknown } | null)?.placeSearch);
       const ownedPlace = resumePlace && resumePlaceLive({ location, country, workMode }, resumePlace.applied) ? resumePlace.applied : null;
       if (placeSearch && !company && !landerCompany && !readerChosePlace({ location, country, remoteOnly, workMode }, ownedPlace)) {
-        setLocation(placeSearch.filter.location ?? "");
-        setCountry(placeSearch.filter.country ?? "");
-        if (placeSearch.filter.workMode === "remote") setWorkMode("remote");
+        // THE RÉSUMÉ'S CITY BEFORE ITS STATE (2026-12-20), as Jobs for you and
+        // the scan card search it: a Columbus nurse was shown all of Ohio.
+        const { first, stateNext } = resumeSearchPlace(placeSearch, (td as { place?: unknown } | null)?.place) ?? { first: placeSearch, stateNext: null };
+        setLocation(first.filter.location ?? "");
+        setCountry(first.filter.country ?? "");
+        if (first.filter.workMode === "remote") setWorkMode("remote");
         else if (ownedPlace?.workMode === "remote") setWorkMode((prev) => withoutMode(prev, "remote"));
-        setResumePlace({ search: placeSearch, applied: placeSearch.filter, kind: placeSearch.kind, label: placeSearch.label, widened: false });
+        setResumePlace({ search: placeSearch, applied: first.filter, kind: first.kind, label: first.label, widened: false, stateNext });
       }
       // Never overwrite an intent the reader has already stated. A typed query
       // or an employer lander is a narrower ask than "my résumé", and fit
@@ -6239,6 +6250,14 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           // text layer; both were reported as "couldn't parse that file" and
           // routed to the same parser (audit 2026-09-03).
           const status = (error as { context?: { status?: number } } | null)?.context?.status;
+          // A 422 NAMES THE FILE'S OWN PROBLEM (2026-12-20). A locked PDF, an
+          // old .doc and a damaged file were all told "not enough text, try the
+          // full scanner", which refuses the same file. Said as the scanner says it.
+          if (status === 422) {
+            const refused = await (error as { context?: Response }).context?.json?.().catch(() => null) as Record<string, unknown> | null | undefined;
+            const copy = parseFailureCopy(t, refused);
+            if (copy) { toast({ ...copy, variant: "destructive" }); return; }
+          }
           throw new Error(status === 429 ? "rate_limited" : status === 422 ? "no_text" : "parse failed");
         }
         text = p.text;
@@ -6888,7 +6907,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       // against a résumé whose years we read. Same stable scored-then-unscored
       // partition as before.
       const resumeSearch = fitTerms.length > 0 && fitTerms[0] === q.trim();
-      const ordered = resumeFlowOrder(resumeSearch ? list : list.map((j) => ({ ...j, matchScope: undefined }) as BoardJob), fits, resumeYearsRead);
+      const ordered = resumeFlowOrder(resumeSearch ? list : list.map((j) => ({ ...j, matchScope: undefined }) as BoardJob), fits, resumeYearsRead, fitTerms[0] ?? "");
       if (resumeSearch) list = ordered.list;
       else {
         const byId = new Map(list.map((j) => [j.id, j]));
@@ -7859,7 +7878,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
 
   // Whether the résumé's place is still what the page is filtered by.
   const resumePlaceOnPage = !!resumePlace && resumePlaceLive({ location, country, workMode }, resumePlace.applied);
-  const widenAsked = useRef<ResumePlaceSearch | null>(null);
+  const widenAsked = useRef<ResumePlaceFilter | null>(null);
   const resumePlaceRef = useRef(resumePlace);
   resumePlaceRef.current = resumePlace;
   /**
@@ -7867,32 +7886,43 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
    * matches near the résumé's state is a real answer about that state, and the
    * reader's own occupation in a wider place they can work (remote, same
    * country) is a better next page than somebody else's occupation nearby.
-   * Once per résumé place, on the reply that answers the request on screen.
+   * Once per place searched, on the reply that answers the request on screen:
+   * the résumé's city to its state, then the state to remote.
    */
   useEffect(() => {
-    if (!resumePlace || resumePlace.widened || !resumePlace.search.wider || !resumePlaceOnPage) return;
+    if (!resumePlace || resumePlace.widened || !(resumePlace.stateNext || resumePlace.search.wider) || !resumePlaceOnPage) return;
     if (!orderClaimCurrent || !data) return;
     const total = typeof data.total === "number" ? data.total : (data.jobs?.length ?? 0);
-    if (total >= 10) return;
+    if (total >= THIN_POOL) return;
     const here = resumePlace;
-    const w = here.search.wider;
     // Asked once per résumé place, whatever re-renders while the count is out.
-    if (widenAsked.current === here.search) return;
-    widenAsked.current = here.search;
+    if (widenAsked.current === here.applied) return;
+    widenAsked.current = here.applied;
+    const steps = [
+      ...(here.stateNext ? [{ kind: "near" as const, ...here.stateNext }] : []),
+      ...(here.search.wider ? [here.search.wider] : []),
+    ];
     void (async () => {
-      // A COUNT FIRST: a wider place with fewer title matches than this one
-      // (a Warehouse Lead has three in Tennessee and none remote) is no widening.
-      const { data: probe } = await invokeBoard<{ total?: number | null }>({
-        ...boardFilterBody({ ...filterState, location: w.filter.location ?? "", country: w.filter.country ?? "", workMode: w.filter.workMode ?? "" }),
-        action: "list", countOnly: true, includeFacets: false,
-      }, { retry: false });
-      // Still the résumé place on the page, and the wider one really is wider.
-      if (resumePlaceRef.current?.search !== here.search || typeof probe?.total !== "number" || probe.total <= total) return;
-      setLocation(w.filter.location ?? "");
-      setCountry(w.filter.country ?? "");
-      if (w.filter.workMode === "remote") setWorkMode("remote");
-      setResumePlace({ ...here, applied: w.filter, kind: w.kind, label: w.label, widened: true });
-      toast({ title: t("boardUi.resumePlaceWidened", "Few openings near {{from}} right now, so we widened to remote roles in {{to}}.", { from: here.label, to: w.label }) });
+      for (const w of steps) {
+        // A COUNT FIRST: a wider place with fewer title matches than this one
+        // (a Warehouse Lead has three in Tennessee and none remote) is no widening.
+        const { data: probe } = await invokeBoard<{ total?: number | null }>({
+          ...boardFilterBody({ ...filterState, location: w.filter.location ?? "", country: w.filter.country ?? "", workMode: w.filter.workMode ?? "" }),
+          action: "list", countOnly: true, includeFacets: false,
+        }, { retry: false });
+        // Still the résumé place on the page, and the wider one really is wider.
+        if (resumePlaceRef.current?.applied !== here.applied) return;
+        if (typeof probe?.total !== "number" || probe.total <= total) continue;
+        setLocation(w.filter.location ?? "");
+        setCountry(w.filter.country ?? "");
+        if (w.filter.workMode === "remote") setWorkMode("remote");
+        // The state may be thin too, so only the remote step ends the widening.
+        setResumePlace({ ...here, applied: w.filter, kind: w.kind, label: w.label, widened: w.kind === "remote", stateNext: null });
+        toast({ title: w.kind === "near"
+          ? t("boardUi.resumePlaceWidenedCity", "Few openings in {{from}} right now, so we widened to all of {{to}}.", { from: here.label, to: w.label })
+          : t("boardUi.resumePlaceWidened", "Few openings near {{from}} right now, so we widened to remote roles in {{to}}.", { from: here.label, to: w.label }) });
+        return;
+      }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resumePlace, resumePlaceOnPage, orderClaimCurrent, data]);
@@ -7948,7 +7978,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         clear: () => setExperience(""),
       });
     }
-    if (maxYears) f.push({ key: "maxYears", label: t("jobsPage.maxYearsOption", "Asks {{n}} yrs or fewer", { n: maxYears }), clear: () => setMaxYears(0) });
+    if (maxYears) f.push({ key: "maxYears", label: maxYears === 1 ? t("boardUi.maxYearsOne", "Asks 1 yr or less") : t("jobsPage.maxYearsOption", "Asks {{n}} yrs or fewer", { n: maxYears }), clear: () => setMaxYears(0) });
     // A multi-employer filter gets a count, not a 400-character wall of raw
     // tokens. One employer still shows its name — the resolved display name
     // where the facet knows it, the token only as a last resort.
@@ -10096,7 +10126,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 )}
                 {MAX_YEARS_STEPS.map((y) => (
                   <option key={y} value={y}>
-                    {t("jobsPage.maxYearsOption", "Asks {{n}} yrs or fewer", { n: y })}
+                    {y === 1 ? t("boardUi.maxYearsOne", "Asks 1 yr or less") : t("jobsPage.maxYearsOption", "Asks {{n}} yrs or fewer", { n: y })}
                   </option>
                 ))}
               </select>
@@ -11822,11 +11852,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                       {t("jobsPage.salaryStatedOnly", "Sorted by pay, so only roles that state a salary appear here.")}
                     </p>
                   )}
-                  {data?.locationExpandedFrom && Array.isArray(data?.locationSearched) && data.locationSearched.length > 0 && (
+                  {data?.locationExpandedFrom && Array.isArray(data?.locationSearched) && searchedAsPlaces(data.locationExpandedFrom, data.locationSearched).length > 0 && (
                     <p className="text-xs text-muted-foreground mb-2">
                       {t("jobsPage.locationExpanded", "Searched {{from}} as {{places}}.", {
                         from: `“${data.locationExpandedFrom}”`,
-                        places: data.locationSearched.join(", "),
+                        // A name with its own comma ("Columbus, Ohio") needs another mark between names.
+                        places: ((names) => names.join(names.some((n) => n.includes(",")) ? "; " : ", "))(searchedAsPlaces(data.locationExpandedFrom, data.locationSearched)),
                       })}
                     </p>
                   )}
