@@ -45,6 +45,9 @@ describe("a city with and without its accents", () => {
     "%s finds %s", (typed, stored) => expect(finds(typed, stored)).toBe(true));
   it("a saint's city typed alone is searched both ways", () => {
     expect(finds("St. Louis", "Saint Louis, MO")).toBe(true);
+    expect(finds("St. Louis", "West Louisville, KY")).toBe(false);
+    expect(finds("Portland, ME", "Portland Metro; Vancouver, WA")).toBe(false);
+    expect(finds("Portland, ME", "ME - Portland")).toBe(true);
     expect(finds("Saint Paul", "St. Paul, MN")).toBe(true);
   });
 });

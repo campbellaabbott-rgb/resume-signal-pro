@@ -20,6 +20,8 @@ const calls: Call[] = [];
 /** The tracker's rows for the open posting, as the database holds them. */
 let tracked: Array<{ job_id: string; status: string; applied_at: string }> = [];
 let writeFails = false;
+/** The posting is in the tracker already, though this tab does not know it. */
+let duplicate = false;
 /** Rows an undo finds to change. */
 let undoMatches = 1;
 
@@ -49,7 +51,8 @@ function stubTable(table: string) {
   th.maybeSingle = async () => ({ data: table === "user_applications" ? tracked[0] ?? null : null, error: null });
   th.single = async () => ({ data: null, error: null });
   th.then = (ok: (v: unknown) => void, bad?: (e: unknown) => void) => Promise.resolve(
-    c.op !== "select" && writeFails ? { data: null, error: { code: "XX000", message: "write refused" } }
+    c.op === "insert" && duplicate ? { data: null, error: { code: "23505", message: "duplicate key" } }
+      : c.op !== "select" && writeFails ? { data: null, error: { code: "XX000", message: "write refused" } }
       : { data: returning ? Array.from({ length: undoMatches }, () => ({ id: "row" })) : table === "user_applications" && c.op === "select" ? tracked : [], error: null },
   ).then(ok, bad);
   return th;
@@ -121,6 +124,7 @@ beforeEach(() => {
   calls.length = 0;
   tracked = [];
   writeFails = false;
+  duplicate = false;
   undoMatches = 1;
   invoke.mockReset();
   toast.mockReset();
@@ -164,6 +168,31 @@ describe("I didn't apply", () => {
     await waitFor(() => expect(trackerWrites("update")).toHaveLength(1), SLOW);
     await pressUndo();
     await waitFor(() => expect(trackerWrites("delete")).toHaveLength(1), SLOW);
+  });
+
+  it("a posting saved in another tab becomes applied", async () => {
+    duplicate = true;
+    await applyAndComeBack();
+    expect(trackerWrites("update")[0].args[0]).toMatchObject({ status: "applied" });
+    comeBack();
+    await waitFor(() => expect(notice()).toBeTruthy(), SLOW);
+  });
+
+  it("one already further along is left alone, and nothing is announced", async () => {
+    duplicate = true;
+    undoMatches = 0;
+    await applyAndComeBack();
+    expect(trackerWrites("update")[0].filters).toContainEqual(["status", "saved"]);
+    comeBack();
+    await new Promise((r) => setTimeout(r, 100));
+    expect(notice()).toBeUndefined();
+  });
+
+  it("a saved row removed in another tab is tracked again", async () => {
+    tracked = [{ job_id: ROW.id, status: "saved", applied_at: "2026-11-02" }];
+    undoMatches = 0;
+    await applyAndComeBack();
+    await waitFor(() => expect(trackerWrites("insert")).toHaveLength(1), SLOW);
   });
 
   it("a click the tracker refused is not announced as marked", async () => {

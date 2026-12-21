@@ -146,7 +146,7 @@ export function placeTerms(raw: unknown): { terms: string[]; expandedFrom: strin
   const cs = cityState(clean);
   if (!cs) {
     const as = locationTerms(raw);
-    const saint = as.terms.length === 1 ? saintForms(as.terms[0]).slice(0, 3) : [];
+    const saint = as.terms.length === 1 ? saintForms(as.terms[0]).filter((t, i) => !i || !t.startsWith("St ")) : [];
     return saint.length > 1 ? { terms: saint, expandedFrom: clean } : as;
   }
   const { city, st } = cs;
@@ -160,7 +160,7 @@ export function placeTerms(raw: unknown): { terms: string[]; expandedFrom: strin
   // Hiring systems write it code first or with a dash too: "Boston, MA" missed 767 of 2,659 (2026-12-21).
   // Not for a province's name: "CA - Ontario" is Canada.
   const dashed = code && !(code === "CA" && STATE_ALIASES[city.toLowerCase()])
-    ? [`${code} - ${city}`, `${code}-${city}`, `${code}, ${city}`, `${city}-${code}`, `${city} ${code}`] : [];
+    ? [`${code} - ${city}`, `${code}-${city}`, `${code}, ${city}`, `${city}-${code}`, ...(code === "ME" ? [] : [`${city} ${code}`])] : []; // "Portland Metro" is Oregon
   const other = METRO_ALIASES[city.toLowerCase()]?.names ?? [];
   const also = [...saintForms(city).slice(1), ...(other.length === 1 || code === "QC" ? other : [])].flatMap((c) => [`${c}, ${code}`, `${c}, ${name}`]);
   const terms = [...new Set([`${city}, ${code}`, `${city}, ${name}`, `${city},${code}`, ...dashed, ...also].filter((t) => !/, ?$/.test(t)))];
@@ -169,7 +169,7 @@ export function placeTerms(raw: unknown): { terms: string[]; expandedFrom: strin
   return { terms, expandedFrom: clean };
 }
 
-/** "St. Louis" and "Saint Louis" are one city: as typed first; the bare "St Louis" only beside a state ("East Johnson"). */
+/** "St. Louis" and "Saint Louis" are one city: as typed first; the bare "St Louis" only beside a state ("West Louisville"). */
 function saintForms(s: string): string[] {
   const m = /^(?:saint|st\.?)\s+(\p{L}{3}.*)$/iu.exec(s);
   return m ? [...new Set([s, `St. ${m[1]}`, `Saint ${m[1]}`, `St ${m[1]}`])] : [s];

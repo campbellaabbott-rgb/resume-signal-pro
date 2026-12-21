@@ -8,6 +8,16 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.116
+
+Bug sweep, 2026-12-21, on .115. SALARY_PARSE_VERSION 11 -> 12, so the salary backfill re-reads every
+stored row once. No migration.
+- "$105 - $115 per day" was read as $218,400 a year, and .114 would have labelled it hourly. A day rate is
+  stored as one; pay per class, lesson, order, game or appointment gets no yearly figure.
+- "Boston, MA" also searches "MA - Boston", "Boston-MA" and the like (about 720 postings more), "houston tx"
+  reads as Houston, TX, "St." and "Saint" are one city, and a city is found with or without its accents.
+  "Portland ME" is not searched unpunctuated: 8 of 21 live matches were "Portland Metro", in Oregon.
+
 ## 2026-09-09.115
 
 More real jobs, 2026-12-20 (more-jobs-1221), on .114.
