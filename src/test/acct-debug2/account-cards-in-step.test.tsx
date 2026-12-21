@@ -117,7 +117,7 @@ describe("1-2. Saved job searches and Emails & alerts stay in step", () => {
 });
 
 describe("3. one read of the saved searches per page load", () => {
-  function Follows() { useFollows(true); return null; }
+  function Follows() { useFollows("u1"); return null; }
   it("four cards mounted together read the table once, and a change once more", async () => {
     h.rows = [search(1, { digest_opt_in: true })];
     render(<MemoryRouter><SavedSearchesCard /><NotificationsPanel /><Follows /><SetupChecklist hasScan hasApplication={false} /></MemoryRouter>);
