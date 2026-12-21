@@ -1,10 +1,6 @@
 // Rationale: docs/job-board-index-notes.md#n1489-export-const-ranked_window
 
-/**
- * search_jobs caps its own output at 200 rows — measured, p_limit 400 and 600
- * both return exactly 200. A sorted mode reads the whole cap as one fixed
- * window so paging stays inside a single stable ordering.
- */
+// Rationale: docs/job-board-index-notes.md#n2044-export-const-ranked_window
 export const RANKED_WINDOW = 200;
 
 // Rationale: docs/job-board-index-notes.md#n1490-export-const-ring_window
@@ -32,37 +28,23 @@ export function planRankedPage(opts: {
   scoreRanked: boolean;
   newestFirst: boolean;
   deepPageable: boolean;
-  /**
-   * The head-term ring merges into this query's window, so the below-seam pool
-   * is up to RING_WINDOW rows rather than exactly the SQL top-200. Moves the
-   * seam to RING_WINDOW and offset-maps the deep regime back onto SQL rank —
-   * see the RING_WINDOW note for the duplicate/hole pair this prevents.
-   * Meaningful only alongside deepPageable; a query with no SQL regime to meet
-   * has no seam either way.
-   */
+  // Rationale: docs/job-board-index-notes.md#n2045-ringmerged-boolean
   ringMerged?: boolean;
   rankedWindow?: number;
 }): RankedPagePlan {
   const w = opts.rankedWindow ?? RANKED_WINDOW;
   const seam = opts.ringMerged ? RING_WINDOW : w;
-  // "Windowed" is the pre-existing condition for reading a fixed window at
-  // rank 0: a re-sorted page cannot page by an offset into an ordering the
-  // sort has already destroyed.
+  // Rationale: docs/job-board-index-notes.md#n2046-const-windowed-opts-newestfirst-opts-sco
   const windowed = opts.newestFirst || opts.scoreRanked;
   const deepPage = opts.deepPageable && opts.offset >= seam;
   return {
     deepPage,
     pLimit: windowed && !deepPage ? w : opts.fetchLimit,
-    // A ring-merged deep page maps its offset back into SQL rank: the pool
-    // below the seam carried SQL ranks 0..w-1 (plus ring rows), so the first
-    // rank the deep regime owns is w, reached at offset RING_WINDOW.
+    // Rationale: docs/job-board-index-notes.md#n2047-poffset-windowed-deeppage-deeppage-opts
     pOffset: windowed && !deepPage ? 0 : deepPage && opts.ringMerged ? opts.offset - (RING_WINDOW - w) : opts.offset,
     rerank: opts.scoreRanked && !deepPage,
     sliceStart: deepPage ? 0 : windowed ? opts.offset : 0,
-    // Clamped ONLY where there is a seam to protect. Clamping a query with no
-    // SQL regime to meet buys nothing and costs cards: fetchLimit is
-    // min(limit*3, 200), so at limit >= 67 the collapse can consume a merged
-    // pool larger than the window (measured 189 cards from a 293-row pool).
+    // Rationale: docs/job-board-index-notes.md#n2048-sliceend-deeppage-undefined-windowed-opt
     sliceEnd: deepPage ? undefined : windowed && opts.deepPageable ? seam : undefined,
   };
 }

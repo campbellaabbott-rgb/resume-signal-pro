@@ -5,12 +5,7 @@ import { boardKey } from "./dormancy.ts";
 type Board = { source: string; token: string };
 export interface StampRow { company_token: string; verified_at: string }
 
-/**
- * What a successful visit stamps: its board's own key, and on a shared token
- * the bare token too, which every reader that joins on company_token still
- * reads as "a board on this token read" (the freshness rollup, the company
- * pages). Only the board key says which board.
- */
+// Rationale: docs/job-board-index-notes.md#n2051-export-function-stamprows-s-board-shared
 export function stampRows(s: Board, shared: ReadonlySet<string>, fields: Record<string, unknown>): Array<Record<string, unknown>> {
   const key = boardKey(s.source, s.token, shared);
   return key === s.token
@@ -24,18 +19,7 @@ export function stampKeyOfJob(j: { source?: unknown; token?: unknown }, shared: 
   return token ? boardKey(String(j.source ?? ""), token, shared) : "";
 }
 
-/**
- * Keep the per-board stamps in step with the catalogue, from the board keys
- * the table holds now (`have`) and the bare stamps of the shared tokens:
- * - seed: a board on a shared token with no stamp of its own gets the token's
- *   bare stamp, what it was last vouched for. A board that reads moves its own;
- *   one that cannot read keeps this one, which ages, so its rows leave through
- *   the 48h sweep instead of riding the twin's stamp. Written with
- *   ignoreDuplicates, so an existing board stamp is never moved back.
- * - remove: a board key whose token is no longer shared. Its board stamps the
- *   bare token now, and a key left behind would age and send the board's live
- *   rows to the 48h sweep every night.
- */
+// Rationale: docs/job-board-index-notes.md#n2052-export-function-stampplan
 export function stampPlan(
   have: readonly string[],
   bare: readonly unknown[],

@@ -8,6 +8,13 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.115
+
+More real jobs, 2026-12-20 (more-jobs-1221), on .114.
+- Room first: rationale comments in sources.ts and nine sibling modules moved to
+  docs/job-board-index-notes.md. No code changed; the exported catalogue (44,328 boards, and the four
+  lists beside it) is byte-identical before and after.
+
 ## 2026-09-09.114
 
 Pay that names no period, 2026-12-20 (debug-1220-jobs-resume), on .113. SALARY_PARSE_VERSION 10 -> 11,

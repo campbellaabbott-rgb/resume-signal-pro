@@ -27836,3 +27836,639 @@ Measured live 2026-09-09 (anon list calls, exact totals per token):
   Coherent hcwp, RPM brands hcwx, Chartwell hcrw, Penske fa-euyk, Tenet eodr:
            sub-sites carry their OWN requisitions (0 overlap measured) — the
            rank rule stores each once under its own site, nothing to override.
+
+## n1956-u-crusoe-v4-vcrusoe-nfira-health
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Crusoe\v4\vCrusoe\nFira Health\v4\vfira-health\nFluidstack\v4\vfluidstack\nHarmattan AI\v4\vharmattan-ai\nAmityfdn\v2\vamityfdn\nForme`
+
+── Pool expansion R2 2026-07-13: +532 live-verified boards (ashby/lever/greenhouse/bamboohr; SmartRecruiters held for classification). ──
+
+## n1957-u-jysk-v3-vjysk-nabbvie-v3
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("JYSK\v3\vJYSK\nAbbVie\v3\vAbbVie\nH&M Group\v3\vHMGroup\nPilot Company\v3\vPilotCompany\nEgis Group\v3\vEgisGroup\nMETRO/MAKRO\v3\vMET`
+
+── Pool expansion R2b 2026-07-13: +997 SmartRecruiters boards, corporate-role-classified (categorize() sample: mostly professional roles, not store/gig; aggregators + staffing body-shops screened out; brands OK when the openings are corporate). ──
+
+## n1958-u-svetness-personal-training-v1-vsvetnes
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Svetness Personal Training\v1\vsvetness\nSoho House & Co.\v1\vsohohouseco\nVitalCaring Group\v1\vvitalcaringgroup\nMarksman Security L`
+
+── Census round 3 + Rippling (merged 2026-07-17): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1959-u-house-buyers-of-america-v1
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("House Buyers of America\v1\vhousebuyersofamerica\nBlock\v1\vblock\nAt Home Healthcare\v1\vathomehealth\nRedstone Residential\v1\vredst`
+
+── Census round 3 + Rippling (merged 2026-07-17): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1960-name-m-source-workday-token-m
+
+In `supabase/functions/job-board/sources.ts`, above: `{ name: "3m", source: "workday", token: "3m~wd1~Search", pages: 34 },`
+
+── Census round 3 + Rippling (merged 2026-07-17): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1961-u-bluesky-telepsych-v1-vblueskytelepsych
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("BlueSky Telepsych\v1\vblueskytelepsych\nVML\v1\vwundermanthompson\nLoenbro\v1\vloenbro\nPlata Card\v1\vplatacard\nThoughtworks\v1\vtho`
+
+── Census round 3 + Rippling (merged 2026-07-17): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1962-u-asm-v1-vasm-npicnic-v1
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("ASM\v1\vasm\nPicnic\v1\vteampicnic\nNscale\v1\veu~nscaleoperationsukltd\nLookers\v1\veu~lookers\nWest Monroe\v1\vwestmonroe4\nJoe & th`
+
+── Census round 3 + Rippling (merged 2026-07-18): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1963-u-sunshine-house-v5-vsunshine-house
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Sunshine House\v5\vsunshine-house\nSurvey Solutions\v5\vsurvey-solutions-2\nPrintec\v5\vprintec\nPeople's Arc of Suffolk\v5\vpeoplesar`
+
+── Census round 3 + Rippling (merged 2026-07-18): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1964-u-avaaz-v13-vavaaz-ncls-v13
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Avaaz\v13\vavaaz\nCls\v13\vcls\nElfbeauty\v13\velfbeauty\nNorthernbedrockcorps\v13\vnorthernbedrockcorps\nSavannainstitute\v13\vsavann`
+
+── Census round 3 + Rippling (merged 2026-08-05): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1965-u-accenture-v13-vaccenture-nada-v13
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Accenture\v13\vaccenture\nAda\v13\vada\nAppvia\v13\vappvia"),`
+
+── Census round 3 + Rippling (merged 2026-08-05): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1966-u-getyourguide-v13-vgetyourguide-ngoodlo
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Getyourguide\v13\vgetyourguide\nGoodlord\v13\vgoodlord\nInformedsolutions\v13\vinformedsolutions\nKobaltmusic\v13\vkobaltmusic\nLapofl`
+
+── Census round 3 + Rippling (merged 2026-08-05): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1967-u-savills-v8-vsavills-naroma-zone
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Savills\v8\vsavills\nAroma-Zone\v8\varomazone\nEasyfairs Nederland\v8\veasyfairs\nBoyleSports\v8\vboylesports\nRubix France\v8\vrubixf`
+
+── Census round 3 + Rippling (merged 2026-08-07): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1968-u-vpz-v8-vvpz-n3-danmark
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("VPZ\v8\vvpz\n3 Danmark\v8\v3danmark\nNeat\v8\vneat\npadoa\v8\vpadoa\nCazoo\v8\vcazoo\nBlue Light Card\v8\vbluelightcard\nInPost UK\v8\`
+
+── Census round 3 + Rippling (merged 2026-08-07): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1969-u-birn-partners-v8-vbirnpartners-nergo
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Birn+Partners\v8\vbirnpartners\nERGO\v8\vergobaltics\nCybelAngel\v8\vcybelangel\nFounders Pledge\v8\vfounderspledge\nGarantum\v8\vgara`
+
+── Census round 3 + Rippling (merged 2026-08-07): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1970-u-langan-engineering-environmental-servi
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Langan Engineering & Environmental Services\v1\vlanganengineeringandenvironmentalservicesllc\nInternal Job Board\v1\vinternaljobsatlus`
+
+── Census round 3 + Rippling (merged 2026-08-07): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1971-u-proxima-v8-vproxima-nsecuritas-v8
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Proxima\v8\vproxima\nSecuritas\v8\vsecuritas\nAtomos\v8\vatomoswealth\nCambio\v8\vcambio\nEKO\v8\vekogruppensverigeab\nSabis AB\v8\vsa`
+
+── Census round 3 + Rippling (merged 2026-08-08): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1972-u-western-veterinary-partners-llc-v1
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Western Veterinary Partners, LLC\v1\vwesternveterinarypartnersllc\nPicnic Delivery\v1\vtry-picnic\nSands Investment Group\v1\vsandsinv`
+
+── Census round 3 + Rippling (merged 2026-08-08): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1973-u-metro-aebe-v5-vmetro-aebe
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("METRO AEBE\v5\vmetro-aebe\nUnison Group\v5\vunisongroup\nSSC HR Solutions\v5\vssc-hr\nQualDerm Partners\v5\vqualderm-partners\nTGA Pre`
+
+── Census round 3 + Rippling (merged 2026-08-10): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1974-u-domino-s-v3-vdominos
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Domino's\v3\vdominos"),`
+
+── Census round 3 + Rippling (merged 2026-08-10): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1975-name-the-kroger-co-source-oracle
+
+In `supabase/functions/job-board/sources.ts`, above: `{ name: "The Kroger Co.", source: "oracle", token: "eluq~us2~CX_1", pages: 130 },`
+
+── Oracle census (merged 2026-08-28): names resolved from each tenant's own recruitingCESites branding, mill-screened on real posting text, tranche-capped to governor headroom ──
+
+## n1976-u-uber-v0-viaziqy-ocs-cx_1
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Uber\v0\viaziqy~ocs~CX_1\nonsemi\v0\vhctz~us2~CX_1\nJ.D. Irving, Limited\v0\vhcpd~ca2~CX_1\nCo-op\v0\vfa-esfc-saasfaprod1~ocs~CX_1\nAt`
+
+── Oracle census (merged 2026-08-28): names resolved from each tenant's own recruitingCESites branding, mill-screened on real posting text, tranche-capped to governor headroom ──
+
+## n1977-u-dmg-media-v1-vdmgmedia-nprivate
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("dmg::media\v1\vdmgmedia\nPrivate Job Board\v1\vprivatejobs\nWeber Shandwick\v1\vwebershandwick\nAVE by Korman Communities\v1\vavebykor`
+
+── Census round 3 + Rippling (merged 2026-08-31): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1978-u-marriott-v0-vejwl-us2-cx
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Marriott\v0\vejwl~us2~CX\nKotak\v0\vhcbt~em2~CX_1001\nSBH\v0\veigx~us6~CX\nMacy's\v0\vebwh~us2~CX_1001\nChili's\v0\vfa-etjg-saasfaprod`
+
+── Oracle census (merged 2026-08-28): names resolved from each tenant's own recruitingCESites branding, mill-screened on real posting text, tranche-capped to governor headroom ──
+
+## n1979-u-taco-bell-hospitality-restaurant-group
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Taco Bell - Hospitality Restaurant Group\v16\v4c0bba55-9bc2-4496-8afe-0fff901e9cde\nHEALTHY KIDS PROGRAMS\v16\v7fc41a6e-848a-4a03-989b`
+
+── Census round 3 + Rippling (merged 2026-08-31): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1980-u-essar-v0-vekjy-em2-cx_1
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Essar\v0\vekjy~em2~CX_1\nNabors\v0\vfa-eyem-saasfaprod1~ocs~CX_1\nICHOR\v0\vfa-eovh-saasfaprod1~ocs~CX_1\nCalgary Co-op\v0\vfa-etus-sa`
+
+── Oracle census (merged 2026-08-28): names resolved from each tenant's own recruitingCESites branding, mill-screened on real posting text, tranche-capped to governor headroom ──
+
+## n1981-u-insurtech-insights-v1-vinsurtechinsigh
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Insurtech Insights\v1\vinsurtechinsights\nMente Group\v1\vmentegroup\nTrussWorks, Inc\v1\vtrussworksinc\nInflect\v1\vinflect\nBright N`
+
+── Census round 3 + Rippling (merged 2026-08-31): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1982-u-synergym-v8-vsynergym-ntip-group
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Synergym\v8\vsynergym\nTIP GROUP\v8\vtipgroup\ninwi\v8\vinwi\nVerda\v8\vverda\nHolcim\v8\vholcim\nThérapie Clinic\v8\vtherapieclinic\n`
+
+── Census round 3 + Rippling (merged 2026-08-31): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1983-u-yanfeng-v0-vfa-epuh-saasfaprod1
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Yanfeng\v0\vfa-epuh-saasfaprod1~ocs~CX_1\nSun River Health\v0\vedvy~us2~CX_1\nUVA Health | UVA Community Health\v0\vfa-euzb-saasfaprod`
+
+── Oracle census (merged 2026-08-28): names resolved from each tenant's own recruitingCESites branding, mill-screened on real posting text, tranche-capped to governor headroom ──
+
+## n1984-u-dispatch-technologies-inc-v1-vdispatch
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Dispatch Technologies, Inc\v1\vdispatch\nCabrillo Hospice\v1\vcabrillohospice\nOvatient\v1\vovatient\nThorn\v1\vthorn\nPHENOGY Europe `
+
+── Census round 3 + Rippling (merged 2026-08-31): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1985-u-prolific-academic-ltd-v1-veu
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Prolific Academic Ltd\v1\veu~prolificacademicltd\nMichels Corporation\v1\veu~michelscorporation\nBybit\v1\veu~bybit\nJoe & the Juice /`
+
+── Census round 3 + Rippling (merged 2026-08-31): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1986-u-taco-bell-and-be-part
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Taco Bell and be part of a team that supports your success\v17\va232a7a1-770b-48a0-b05a-65d403177066~9201585048116_2\nWRA ADP\v17\v257`
+
+── Census round 3 + Rippling (merged 2026-08-31): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1987-u-brightspring-health-services-v14-vtale
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("BrightSpring Health Services\v14\vtalent.brightspringhealth.com\nPeraton\v14\vtalent.peraton.com\nUnityPoint Health\v14\vtalent.unityp`
+
+── Census round 3 + Rippling (merged 2026-08-31): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1988-name-crisp-recruit-source-greenhouse-tok
+
+In `supabase/functions/job-board/sources.ts`, above: `{ name: "Crisp Recruit", source: "greenhouse", token: "crisprecruit", agency: true },`
+
+── Census round 3 + Rippling (merged 2026-08-31): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1989-u-exl-talent-acquisition-team-v0
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("EXL Talent Acquisition Team\v0\vfa-ewjt-saasfaprod1~ocs~CX_1\nHealthCareersInSask.ca\v0\vemqk~ca3~CX_1\nRaley's Company's Talent Acqui`
+
+── Oracle census (merged 2026-08-28): names resolved from each tenant's own recruitingCESites branding, mill-screened on real posting text, tranche-capped to governor headroom ──
+
+## n1990-u-artech-v0-vfa-erqf-saasfaprod1
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Artech\v0\vfa-erqf-saasfaprod1~ocs~CX_1\nCounty of Berks\v0\veolj~us2~CX_1"),`
+
+── Oracle census (merged 2026-08-28): names resolved from each tenant's own recruitingCESites branding, mill-screened on real posting text, tranche-capped to governor headroom ──
+
+## n1991-u-government-of-saskatchewan-v0-vfa
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Government of Saskatchewan\v0\vfa-evgd-saasfaprod1~ocs~CX_1\nCity of Parramatta External\v0\vfa-eulx-saasfaprod1~ocs~CX_1\nCity Of Tea`
+
+── Oracle census (merged 2026-08-28): names resolved from each tenant's own recruitingCESites branding, mill-screened on real posting text, tranche-capped to governor headroom ──
+
+## n1992-u-city-barbeque-v17-v6be3b400-f
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("City Barbeque\v17\v6be3b400-536f-415c-a5e8-9bfbeeeb742c\nJeni's Splendid Ice Creams\v17\v0d307d2f-6072-4874-ba03-4654ef92882b\nPursuit`
+
+── Census round 3 + Rippling (merged 2026-08-31): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1993-u-rock-bund-capital-v1-veu
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Rock Bund Capital\v1\veu~rockbund\nDscout\v1\vdscout\nDB E.C.O. North America\v1\vdbeconorthamerica\nEterniTeam GmbH\v1\veu~eterniteam`
+
+── Census round 3 + Rippling (merged 2026-08-31): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1994-u-heinen-s-inc-v17-v6f977557
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Heinen's, Inc.\v17\v6f977557-f6eb-4f25-922c-96f9b3a3ee19\nRMB Products\v17\v6362b6c7-9592-452e-9fa3-97848679358e\nSCT\v17\v8554e2d5-4b`
+
+── Census round 3 + Rippling (merged 2026-08-31): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1995-u-troon-v18-vrecruiting2-tro1001troo-b13
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Troon\v18\vrecruiting2~TRO1001TROO~2b13054b-60bb-410d-9136-e52c1c7d9720\nOllie's Bargain Outlet\v18\vrecruiting~OLL1000OLLIE~355913c1-`
+
+── Census round 3 + Rippling (merged 2026-09-01): all vendors, official-API verified ≥3 postings, mill-screened ──
+
+## n1996-u-castelion-corporation-v1-vcastelioncor
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("Castelion Corporation\v1\vcastelioncorporation\nAidoc\v1\vaidocmedical\nDropzone AI\v1\vdropzoneai\nSiPearl\v8\vsipearl\nUpscale AI\v2`
+
+── Board .103 row A (2026-11-17): AI-startup boards read live, robots first; each name is the one its postings print ──
+
+## n1997-name-nogigiddy-source-workable-token-nog
+
+In `supabase/functions/job-board/sources.ts`, above: `{ name: "NoGigiddy", source: "workable", token: "nogigiddy", agency: true },`
+
+── Board .104 (2026-11-19): the M-104 manifest with the 11-19 reads (src/test/fixtures/board-104-manifest.json), after row A so no board's place moves. The boards that need no Ashby gate come first, then the Ashby-gated ones, then the two that wait on their freeze re-read, so any split is a cut from the end. The five Workable recruitment firms come back labelled (OD1); Opplane, Sharegain and Lyzr are read on their own hosts ──
+
+## n1998-u-spothero-v1-vspothero
+
+In `supabase/functions/job-board/sources.ts`, above: `...u("SpotHero\v1\vspothero"),`
+
+── Board .111 (2026-12-19): demand adds where seekers search (Chicago IL, Colorado, Austin TX; src/test/fixtures/board-1219-demand-adds.json). Appended last so no board's place moves; Arrive Logistics and Ibotta follow their employer in place above. ──
+
+## n1999-name-nursecore-source-jazzhr-token-nurse
+
+In `supabase/functions/job-board/sources.ts`, above: `{ name: "NurseCore", source: "jazzhr", token: "nursecore", agency: true },`
+
+── Board .113 (2026-12-19): more employers on CLEAR vendors (src/test/fixtures/board-1219-more-employers.json). Appended last so no board's place moves. ──
+
+## n2012-export-const-board_pass_header-x-rb-pass
+
+In `supabase/functions/job-board/board-pass.ts`, above: `export const BOARD_PASS_HEADER = "x-rb-pass";`
+
+THE BOARD PASS: proof that a browser finished a Cloudflare Turnstile check
+in the last half hour. A rotating proxy pool walks past a per-address cap;
+a pass costs it a solved challenge per browser, which a headless pool cannot
+share around cheaply. Why, and the owner's levers: docs/job-board-deploy-notes.md
+(2026-09-09.87). Pure apart from the fetch it is handed, so vitest imports it.
+
+INERT UNTIL CONFIGURED. Without TURNSTILE_SECRET_KEY every caller's state is
+'unconfigured', which the counter never refuses, and the board-pass action
+answers 503: a missing secret must never take the board down.
+
+A pass is "v1.<exp>.<nonce>.<sig>": exp in unix seconds, a random nonce, and
+sig the hex HMAC-SHA256 of "v1.<exp>.<nonce>" under a key DERIVED from the
+service-role key (never the raw key; the style of _shared/board-reader-key.ts).
+It is not bound to the address: a pool rotates, and so does a phone. What
+stops one solve from reading for a whole pool is the METER: every counted
+call sends the pass id (the first 16 hex of the nonce) and the counter gives
+each pass its own day row against passCap, past which the pass is 'spent'
+(migration 20261003180000).
+
+## n2013-export-async-function-signboardpass-serv
+
+In `supabase/functions/job-board/board-pass.ts`, above: `export async function signBoardPass(serviceKey: string, now = Date.now()): Promise<{ pass: string; expiresAt: string; ttlSeconds: number }> `
+
+ttlSeconds is what the page keeps the pass by: the visitor's clock can be
+any distance from ours, so an absolute expiresAt read against it can make a
+fresh pass look lapsed (and the page solve again before every read).
+
+## n2014-export-async-function-readboardpass
+
+In `supabase/functions/job-board/board-pass.ts`, above: `export async function readBoardPass(`
+
+What the gate knows of this request's pass, and the id the counter meters a
+valid one by. No secret (or no service key to sign with): 'unconfigured'
+for everyone. The id is null unless the pass is valid.
+
+## n2015-export-async-function-boardpassaction
+
+In `supabase/functions/job-board/board-pass.ts`, above: `export async function boardPassAction(`
+
+The board-pass action: a Turnstile token in, {pass, expiresAt, ttlSeconds}
+out. Not counted and no database. 503 without the secret (the page then
+stops asking for the rest of its session); 403 with Cloudflare's error codes when the
+token fails or was solved on a host we do not serve; 503 when siteverify
+cannot be reached inside its deadline.
+
+## n2016-export-const-employer_aliases-readonly-r
+
+In `supabase/functions/job-board/employer-aliases.ts`, above: `export const EMPLOYER_ALIASES: Readonly<Record<string, { name: string; tokens: string[] }>> = {`
+
+EMPLOYER NAME -> the company_token values that employer posts under.
+
+GENERATED from the board's own company facet on 2026-08-21: every employer
+with 250 or more postings in the serving window, 499 of them, covering
+243,115 postings. Keyed on the FOLDED DISPLAY NAME, never on the token — a
+large share of tokens are hyphen-slugs ("bayada-home-health-care") that no
+one types, and keying on them would silently cover half the directory.
+
+WHY THIS TABLE EXISTS AT ALL. Employer names are unreachable by text search on
+this board and no index fixes that. The english tsvector discards "at" and
+"t", so AT&T retrieves nothing; the simple index finds venue jobs at the AT&T
+Stadium whose employer is a catering company; and a company-side matcher was
+measured returning 500 500 500 500 at four concurrent callers. The only thing
+that reaches those 493 postings is an indexed lookup on company_token, which
+needs a name-to-token map, which is this.
+
+MULTI-TOKEN EMPLOYERS ARE ONE ENTRY. PwC posts under four ATS tenants, Boeing
+under five. An earlier attempt treated same-name rows as an AMBIGUITY and
+refused to route them — which rejected precisely the largest employers on the
+board, the ones most worth routing.
+
+THE GUARD IS NOT APPLIED HERE, ON PURPOSE. Target, Shell, Oracle and Apple are
+all real employers and all present below. OCCUPATION_GUARD in search-routing
+blocks them at ROUTE time, so the guard has exactly one definition and this
+file stays a faithful record of what the board holds rather than a
+half-filtered copy of it.
+
+REGENERATE, do not hand-edit: the facet moves as boards are added and pruned.
+
+## n2017-export-const-redate_margin_ms-_400_000
+
+In `supabase/functions/job-board/tombstone.ts`, above: `export const REDATE_MARGIN_MS = 3 * 86_400_000;`
+
+How much later the feed's date must be than the tombstone's before it counts
+as a re-date. Workday states "Posted N Days Ago" and normalizeWorkday dates it
+from the fetch clock, so one unchanged posting reads up to a day apart across
+visits; anything inside this margin is that jitter, not the employer.
+
+## n2018-export-const-date_moves_after_insert-rea
+
+In `supabase/functions/job-board/tombstone.ts`, above: `export const DATE_MOVES_AFTER_INSERT: ReadonlySet<string> = new Set(["workday"]);`
+
+Vendors whose STORED date a later pass can move older than the feed's: the
+description filler replaces Workday's list date with the detail's startDate
+(index.ts `betterDate`). For every other vendor a stored date only fills a gap.
+
+## n2019-export-function-redatedpasttombstone-fee
+
+In `supabase/functions/job-board/tombstone.ts`, above: `export function redatedPastTombstone(feedPostedAt: unknown, tombPostedAt: unknown): boolean {`
+
+True when the feed now states a date later than the one the tombstone
+recorded, by more than the margin: the employer re-dated the posting under
+the same id (Ashby re-publishing moves publishedAt). An undated feed row
+never qualifies — that is the bamboohr/rippling loop the tombstone exists to
+stop — and neither does a tombstone with no readable date.
+
+## n2020-function-undatedorreadmittedletsin
+
+In `supabase/functions/job-board/tombstone.ts`, above: `function undatedOrReadmittedLetsIn(`
+
+The two tombstones that hold no aged date, and when each lets a dated row back.
+
+- No readable date: nothing to be newer than but its own write. `aged_at` is
+  when the row aged out (a re-admission always writes a date, so it was never
+  moved), and a feed date past it by more than the margin is a re-date.
+- A date INSIDE the window: only a re-admission writes one (the sweep and the
+  seed tombstone rows already past the cutoff). On a vendor whose stored date
+  never moves, that row cannot have aged out since, so it left by a closure or
+  a prune, and the same id back on a date no older is a live posting.
+
+## n2021-export-function-splittombstoned-r-extend
+
+In `supabase/functions/job-board/tombstone.ts`, above: `export function splitTombstoned<R extends { id?: unknown; source?: unknown; posted_at?: unknown }>(`
+
+Split this visit's new rows against their tombstones. `refused` keeps the old
+meaning; `readmitted` are the rows whose tombstone the caller must move to the
+row's own date once the insert has landed, or the next sweep cannot tell this
+re-date from the next one. `cutoffMs` is the freshness cutoff of this pass.
+
+## n2022-export-const-jazzhr_max_rows
+
+In `supabase/functions/job-board/vendors/jazzhr.ts`, above: `export const JAZZHR_MAX_ROWS = 250;`
+
+Per-visit row ceiling. The list is a single unpaginated page, so this is a
+memory bound, not a resume point: rows past it are dropped for the visit
+and `windowed` reports the truncation so the closure prune stays off the
+board. Mirrors MAX_POSTINGS_PER_VISIT in index.ts (pinned equal by test).
+
+## n2023-export-function-jazzhrhost-s-pick-jobsou
+
+In `supabase/functions/job-board/vendors/jazzhr.ts`, above: `export function jazzhrHost(s: Pick<JobSource, "token" | "host">): string {`
+
+`host` serves a board from the employer's own domain (JazzHR supports it,
+ e.g. applicant.abba.ph); the token stays the board's identity.
+
+## n2024-const-safeurl-u-string-string
+
+In `supabase/functions/job-board/vendors/jazzhr.ts`, above: `const safeUrl = (u: string): string =>`
+
+The same rule normalize.ts applies to every apply URL: http upgrades to
+https (JazzHR emits http:// hrefs on the list), anything else drops the row.
+
+## n2025-const-heading-list-group-item-heading
+
+In `supabase/functions/job-board/vendors/jazzhr.ts`, above: `const HEADING = /list-group-item-heading/g;`
+
+One block per posting starts at its heading; the block runs to the next
+heading (or the end), which is where its location/department <li>s sit.
+
+## n2026-export-function-parsejazzhrlist-html-str
+
+In `supabase/functions/job-board/vendors/jazzhr.ts`, above: `export function parseJazzhrList(html: string): JazzhrListItem[] {`
+
+The postings on a career page, in page order. Pure; tolerant of the
+ quote mix and of either attribute being absent.
+
+## n2027-export-function-parsejazzhrorgname-html
+
+In `supabase/functions/job-board/vendors/jazzhr.ts`, above: `export function parseJazzhrOrgName(html: string): string | null {`
+
+The employer as the page names itself: the JSON-LD Organization, else the
+ "<title>{Name} - Career Page</title>". Used by the census, not by ingest —
+ the catalog entry is the name the board serves under.
+
+## n2028-export-function-isjazzhrcareerpage-html
+
+In `supabase/functions/job-board/vendors/jazzhr.ts`, above: `export function isJazzhrCareerPage(html: string): boolean {`
+
+True when the body is a JazzHR career page at all — an empty board still
+ carries its title; the notfound page and a vendor error page do not.
+
+## n2029-return-s-career-page-s-title
+
+In `supabase/functions/job-board/vendors/jazzhr.ts`, above: `return /-\s*Career Page\s*<\/title>/i.test(html) || /list-group-item-heading/.test(html);`
+
+Not HEADING: a /g regex's .test() carries lastIndex between calls, so the
+verdict on one page would depend on the page checked before it.
+
+## n2030-postedat-null
+
+In `supabase/functions/job-board/vendors/jazzhr.ts`, above: `postedAt: null,`
+
+The list states no date. The detail's datePosted is stamped by the
+description sweep (fetchVendorDetail returns it); undated until then
+is honest, like BambooHR.
+
+## n2031-export-async-function-fetchjazzhr
+
+In `supabase/functions/job-board/vendors/jazzhr.ts`, above: `export async function fetchJazzhr(`
+
+One board, one request. Same return shape fetchBoard hands back for every
+vendor: normalized jobs, the raw envelope the canary counts ({ items }),
+and honest windowing.
+
+## n2032-let-finalhost
+
+In `supabase/functions/job-board/vendors/jazzhr.ts`, above: `let finalHost = "";`
+
+A retired board redirects to the vendor's notfound page, which answers
+200 — the personio/rippling/paylocity rule: an unrecognized body on a
+healthy status is a FAILED fetch, never an employer with nothing open.
+
+## n2033-const-desc_start-id-job-description-i
+
+In `supabase/functions/job-board/vendors/jazzhr.ts`, above: `const DESC_START = /id=["']job-description["'][^>]*>/i;`
+
+The description container is followed by the sidebar column on most boards
+and by the footer on the rest; the earliest of these ends the body.
+
+## n2034-export-const-pass_end_steps-serve-kicks
+
+In `supabase/functions/job-board/pass-end.ts`, above: `export const PASS_END_STEPS = ["serve", "kicks", "hygiene", "sweep", "capacity", "names"] as const;`
+
+THE PASS-END TAIL RUNS AS ITS OWN HOPS, ONE RECEIPT PER STEP (S11-001, .93).
+
+.92 answered the pass-end hop first and ran the tail in waitUntil. That tail
+finished on the first pass after the deploy and never recorded a finish on
+the second (started 2026-10-11 22:06:50Z): background work shares its
+isolate's wall clock and dies with it, saying nothing, and the one receipt
+could not say where. Each step is now its own maintenance request
+({action:"pass-end", step}) that does its work INSIDE that request, on its
+own clock, writes its receipt and kicks the next. A step whose request died
+leaves its receipt open; the hop-end maintenance check re-kicks it.
+
+pass_end (status.passEnd, scan-heartbeat job_board_pass_end) keeps
+{startedAt, doneAt} and adds `steps`, `next` and `nextKickedAt`.
+
+Pure, so vitest walks it.
+
+## n2035-export-const-pass_end_name_hops
+
+In `supabase/functions/job-board/pass-end.ts`, above: `export const PASS_END_NAME_HOPS = 4;`
+
+Name-sync hops a pass may take (S12-084): a names step its clock stopped
+with boards waiting runs again, each hop on its own NAME_SYNC_UNTIL_MS,
+resuming after the last board it finished. Four hops of 90 s keep the tail
+inside the heartbeat's 30 minutes.
+
+## n2036-export-function-stalledpassendstep-v-pas
+
+In `supabase/functions/job-board/pass-end.ts`, above: `export function stalledPassEndStep(v: PassEndRow | null | undefined, now: number): PassEndStep | null {`
+
+The step to re-kick, or null. Only the step the row names as next, only once
+nothing has happened to it for PASS_END_STALL_MS (no start since its kick,
+or a start with no finish), and only PASS_END_RETRIES times.
+
+## n2044-export-const-ranked_window
+
+In `supabase/functions/job-board/paging.ts`, above: `export const RANKED_WINDOW = 200;`
+
+search_jobs caps its own output at 200 rows — measured, p_limit 400 and 600
+both return exactly 200. A sorted mode reads the whole cap as one fixed
+window so paging stays inside a single stable ordering.
+
+## n2045-ringmerged-boolean
+
+In `supabase/functions/job-board/paging.ts`, above: `ringMerged?: boolean;`
+
+The head-term ring merges into this query's window, so the below-seam pool
+is up to RING_WINDOW rows rather than exactly the SQL top-200. Moves the
+seam to RING_WINDOW and offset-maps the deep regime back onto SQL rank —
+see the RING_WINDOW note for the duplicate/hole pair this prevents.
+Meaningful only alongside deepPageable; a query with no SQL regime to meet
+has no seam either way.
+
+## n2046-const-windowed-opts-newestfirst-opts-sco
+
+In `supabase/functions/job-board/paging.ts`, above: `const windowed = opts.newestFirst || opts.scoreRanked;`
+
+"Windowed" is the pre-existing condition for reading a fixed window at
+rank 0: a re-sorted page cannot page by an offset into an ordering the
+sort has already destroyed.
+
+## n2047-poffset-windowed-deeppage-deeppage-opts
+
+In `supabase/functions/job-board/paging.ts`, above: `pOffset: windowed && !deepPage ? 0 : deepPage && opts.ringMerged ? opts.offset - (RING_WINDOW - w) : opts.offset,`
+
+A ring-merged deep page maps its offset back into SQL rank: the pool
+below the seam carried SQL ranks 0..w-1 (plus ring rows), so the first
+rank the deep regime owns is w, reached at offset RING_WINDOW.
+
+## n2048-sliceend-deeppage-undefined-windowed-opt
+
+In `supabase/functions/job-board/paging.ts`, above: `sliceEnd: deepPage ? undefined : windowed && opts.deepPageable ? seam : undefined,`
+
+Clamped ONLY where there is a seam to protect. Clamping a query with no
+SQL regime to meet buys nothing and costs cards: fetchLimit is
+min(limit*3, 200), so at limit >= 67 the collapse can consume a merged
+pool larger than the window (measured 189 cards from a 293-row pool).
+
+## n2049-const-siteneedsenglish-new-map-string-bo
+
+In `supabase/functions/job-board/request-headers.ts`, above: `const siteNeedsEnglish = new Map<string, boolean>();`
+
+Per isolate: true = this site refused the runtime's language and answered in
+English; false = it answered the runtime's language.
+
+## n2050-export-async-function-withworkdaylanguag
+
+In `supabase/functions/job-board/request-headers.ts`, above: `export async function withWorkdayLanguage(`
+
+Send one request, naming a language only where the runtime's is refused.
+
+Deno's fetch sends `Accept-Language: *` when the caller names none. Most
+Workday tenants answer it in their own default language (Desjardins and
+CBC/Radio-Canada in French), and what the board stores was read that way;
+some tenants with no such language answer it with HTTP 500 (Truist, Geico,
+7-Eleven, WVU Medicine; 200 under en-US). So: the runtime's language first,
+asked twice, and English only when a site never seen answering it refuses
+both. The memo is read after every answer, because a chunk's pages are in
+flight together: a site seen answering `*` meanwhile keeps a 500 a failed
+read and never takes an English answer, except on the list's first page.
+An English-only site pays two refusals per page in flight before its first
+English answer, then none.
+
+## n2051-export-function-stamprows-s-board-shared
+
+In `supabase/functions/job-board/verification-stamp.ts`, above: `export function stampRows(s: Board, shared: ReadonlySet<string>, fields: Record<string, unknown>): Array<Record<string, unknown>> {`
+
+What a successful visit stamps: its board's own key, and on a shared token
+the bare token too, which every reader that joins on company_token still
+reads as "a board on this token read" (the freshness rollup, the company
+pages). Only the board key says which board.
+
+## n2052-export-function-stampplan
+
+In `supabase/functions/job-board/verification-stamp.ts`, above: `export function stampPlan(`
+
+Keep the per-board stamps in step with the catalogue, from the board keys
+the table holds now (`have`) and the bare stamps of the shared tokens:
+- seed: a board on a shared token with no stamp of its own gets the token's
+  bare stamp, what it was last vouched for. A board that reads moves its own;
+  one that cannot read keeps this one, which ages, so its rows leave through
+  the 48h sweep instead of riding the twin's stamp. Written with
+  ignoreDuplicates, so an existing board stamp is never moved back.
+- remove: a board key whose token is no longer shared. Its board stamps the
+  bare token now, and a key left behind would age and send the board's live
+  rows to the 48h sweep every night.
+
+## n2053-export-function-carriedcountsat-prev-rec
+
+In `supabase/functions/job-board/facet-carry.ts`, above: `export function carriedCountsAt(prev: Record<string, unknown> | null | undefined): string | null {`
+
+WHEN CARRIED COUNTS WERE COUNTED (review of S11-001).
+
+When refresh_job_board_facets fails, the pass carries the previous row's
+company, category and vendor counts forward and stamps the row with this
+pass's refreshedAt. facetsCarriedAt was meant to say when those integers
+were counted (the /explore sentence prints it as such), but it was written
+as this pass's time too, on every carried pass, so nothing recorded how old
+the served counts were, and the heartbeat's 3 h bound on refreshedAt stayed
+green while the counts aged without limit (facets timed out for 4+ hours on
+2026-08-29).
+
+The counted time is the previous row's refreshedAt when that row was
+counted fresh, and the previous row's own counted time when it was itself a
+carry. A carried row written before this rule has no counted time; its
+refreshedAt is the best bound there is.

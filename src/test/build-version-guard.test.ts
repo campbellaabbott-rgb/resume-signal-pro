@@ -339,7 +339,7 @@ const PINNED = {
   // employers' names, and 29 boards are appended after row A (the five
   // Workable recruitment firms back as agencies, Lyzr, Opplane and Sharegain
   // with a Teamtailor host). layoff-filings carries the copy as 2026-11-19.1.
-  sourcesHash: "fe7580d336426870",
+  sourcesHash: "ee997b89cbd6fcef",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -1658,7 +1658,9 @@ const PINNED = {
   // (catalogSize 44,328, above).
   // 2026-09-09.114 (debug-1220-jobs-resume): pay that names no period is stored as hourly in US
   // dollars, and pay per visit or point gets no yearly figure. sources.ts and the catalog unchanged.
-  buildVersion: "2026-09-09.114",
+  // 2026-09-09.115 (more-jobs-1221, board/1221-more-jobs): rationale comments in sources.ts and nine
+  // sibling modules moved to docs/job-board-index-notes.md to free upload room. No code changed.
+  buildVersion: "2026-09-09.115",
 };
 
 /**
