@@ -3617,6 +3617,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         // Rationale: docs/job-board-index-notes.md#n586-const-lightdescs-islight-s-descsdeferred
         const lightDescs = isLight(s) || descsDeferred;
         const rowsById = new Map<string, Record<string, unknown>>();
+        const pathPlaced = new Set<string>(); // Workday rows whose place was read off the path (.114)
         // Rationale: docs/job-board-index-notes.md#n091-schedulewordsbyid
         const scheduleWordsById = new Map<string, string>();
         // Rationale: docs/job-board-index-notes.md#n587-const-agedoutids-new-set-string
@@ -3638,6 +3639,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           const exp = detectExperience(j.title ?? "", lightDescs ? null : (descs.get(j.id) ?? null), j.level);
           const rowCountry = j.country ?? detectCountry(j.location);
           if (j.employmentTypeText) scheduleWordsById.set(j.id, j.employmentTypeText);
+          if (j.placeFromPath) pathPlaced.add(j.id);
           rowsById.set(j.id, {
             id: j.id,
             source: j.source,
@@ -4054,6 +4056,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         for (const [id, row] of rowsById) {
           const prev = existingById.get(id);
           if (!prev) continue; // brand new — handled by newRows below
+          // The path fills a blank; a place already stored came from the employer's own words and stays.
+          if (pathPlaced.has(id) && !isPlacelessLocation(prev.location as string | null)) Object.assign(row, { location: "", country: null, region_code: null });
           const patch: Record<string, unknown> = {};
           // Rationale: docs/job-board-index-notes.md#t105-92
           const logMark = changeLog.length;
@@ -4061,6 +4065,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           const capped = (v: unknown): string | null =>
             v === null || v === undefined ? null : String(v).replace(/\u0000/g, "").slice(0, VALUE_CAP);
           const note = (field: string, oldV: unknown, newV: unknown) => {
+            if (field === "location" && pathPlaced.has(id)) return; // our reading, not an employer edit
             if (DERIVED_NOT_EMPLOYER_EDITS.has(field) || OUR_READING_CHANGED.has(`${s.source}:${field}`)) return;
             // Ingest folding a stored curly apostrophe is our reading changing,
             // not the employer editing the posting (S11-021): patched, unlogged.

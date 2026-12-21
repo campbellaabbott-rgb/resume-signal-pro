@@ -22,6 +22,12 @@ Measured on src/test/fixtures/no-period-pay-corpus-2026-12-19.json (651 live US 
 their period 0 -> 641 of 641; per-unit rows given a yearly figure 9 -> 0 of 9; no hourly row's yearly
 figure moved. On pay-text-miner-corpus-2026-11-17.json (562 postings): no text or yearly figure moved,
 47 hourly roles gained their period. The number to watch: rows with salary_period = 'hour'.
+- Workday tenants that leave locationsText out of the list feed (Corewell Health: 20 of 20 rows read
+  2026-12-20) stored a blank place until the description sweep reached the row. "/job/Royal-Oak-MI/..."
+  now fills it as "Royal Oak, MI", only when the feed is blank and only for Town-ST; stored places are
+  never overwritten, and a blank stored row is filled on the board's next read. Measured on 625 served
+  rows: 9 of 260 Workday rows blank, 4 fillable; on 251 rows with a stated place the rule read 31, all
+  equal to the stated one.
 
 ## 2026-09-09.113
 

@@ -15,6 +15,8 @@ export interface JobPosting {
   company: string;
   title: string;
   location: string;
+  /** `location` was read off the posting's path, the feed stating none: never written over a stored place. */
+  placeFromPath?: true;
   /** True only when workMode is definitively "remote" (kept for filters/stats). */
   remote: boolean;
   // Rationale: docs/job-board-index-notes.md#t105-1
@@ -2365,6 +2367,17 @@ export function workdayPostedDays(postedOn: string | null | undefined): number |
   return WD_MORE_THAN.test(s) ? n + 1 : n;
 }
 
+// A tenant that leaves locationsText out of its feed (Corewell Health, read 2026-12-20: 20 of 20 rows)
+// still files the job under its town: "/job/Royal-Oak-MI/Cook_R237181". Read ONLY when the feed is blank
+// and only as Town-ST; a building, a bare town, "/job/Project-Manager_RQ234178" name no place we trust.
+const WD_PATH_TOWN = new RegExp(`^/job/([A-Z](?:c[A-Z])?[a-z]+(?:-(?:[A-Z](?:c[A-Z])?[a-z]+|du|de|la|of|the)){0,3})-(${[...US_STATE_CODES].join("|")})/[^/]+$`);
+const WD_PATH_NOT_TOWN = /\b(?:remote|virtual|home|office|campus|locations?|multiple|various|hospital|cent(?:er|re)|clinic|plant|store|site|building|headquarters|corporate|region(?:al)?|field|statewide|area|county|main|anywhere|warehouse|facility|branch|district|department|university|college|school|medical|health|airport|mall)\b/i;
+export function workdayPathPlace(externalPath: string): string | null {
+  const m = WD_PATH_TOWN.exec(externalPath);
+  const town = m ? m[1].replace(/-/g, " ") : "";
+  return town && !WD_PATH_NOT_TOWN.test(town) ? `${town}, ${m![2]}` : null;
+}
+
 export function normalizeWorkday(items: WorkdayListItem[], company: string, token: string): JobPosting[] {
   // token = tenant~dc~site
   const [tenant, dc, site] = token.split("~");
@@ -2377,7 +2390,9 @@ export function normalizeWorkday(items: WorkdayListItem[], company: string, toke
       const path = String(j.externalPath ?? "");
       // Requisition id: the `_JR…` suffix on the path, else the first bulletField.
       const reqId = path.split("_").pop() || (Array.isArray(j.bulletFields) ? j.bulletFields[0] : "") || "";
-      const loc = String(j.locationsText ?? "").trim();
+      const stated = String(j.locationsText ?? "").trim();
+      const fromPath = stated ? null : workdayPathPlace(path);
+      const loc = stated || fromPath || "";
       // Rationale: docs/job-board-index-notes.md#t105-35
       const days = workdayPostedDays(j.postedOn);
       const stale = days !== null && days > 30; // Workday says it's past our cap
@@ -2390,6 +2405,7 @@ export function normalizeWorkday(items: WorkdayListItem[], company: string, toke
         company,
         title: String(j.title ?? "").trim(),
         location: loc,
+        ...(fromPath ? { placeFromPath: true as const } : {}),
         workMode,
         remote: workMode === "remote",
         department: null,
