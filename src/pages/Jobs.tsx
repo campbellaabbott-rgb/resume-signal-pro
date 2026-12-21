@@ -2406,10 +2406,10 @@ function containsWord(text: string, word: string): boolean {
  * it would be noise on the majority of rows — so this returns the period key
  * only when the verbatim string does not already carry it.
  *
- * A period outside the five, or none at all, returns null and no basis is
- * shown. This function infers nothing from an amount; since job-board .114 the
- * board itself stores "hour" for a US dollar figure whose size can only be an
- * hourly rate.
+ * Employer-stated or nothing on this page: a period outside the five, or none
+ * at all, returns null and no basis is shown. It is never inferred from the amount
+ * here. The one inference is the board's: since job-board .114 it stores "hour"
+ * for a US dollar figure whose size can only be an hourly rate.
  */
 export function payBasisToName(
   salary: string | null | undefined,
