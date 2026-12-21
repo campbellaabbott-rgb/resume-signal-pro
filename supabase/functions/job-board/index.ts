@@ -156,7 +156,7 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002-build-version
-const BUILD_VERSION = "2026-09-09.113"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.114"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003-stored-names-do-not-heal-themselves-the-refr
 
 // Rationale: docs/job-board-index-notes.md#n483-const-name_sync_version
@@ -1925,7 +1925,7 @@ const VENDOR_STATS_DECAY = 0.8; // per-slice decay — recent slices dominate
 // Rationale: docs/job-board-index-notes.md#n1475-const-experience_version
 const EXPERIENCE_VERSION = 3;
 // Rationale: docs/job-board-index-notes.md#n043-salary-parse-version
-const SALARY_PARSE_VERSION = 10;
+const SALARY_PARSE_VERSION = 11;
 // v6 (2026-08-24): // v6 (2026-08-24): "an hour"/"a year" vocabulary + unambiguous-hourly inference for parity currencies in [7,200) — 17,641 workday vendor-stated ranges sat unannualized; whole-dollar rounding
 const COUNTRY_VERSION = 1; // v1: deterministic country from location text (names + US/CA state patterns)
 // Rationale: docs/job-board-index-notes.md#n044-the-completion-stamp-expires-without-this-th
@@ -3617,6 +3617,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         // Rationale: docs/job-board-index-notes.md#n586-const-lightdescs-islight-s-descsdeferred
         const lightDescs = isLight(s) || descsDeferred;
         const rowsById = new Map<string, Record<string, unknown>>();
+        const pathPlaced = new Set<string>(); // Workday rows whose place was read off the path (.114)
         // Rationale: docs/job-board-index-notes.md#n091-schedulewordsbyid
         const scheduleWordsById = new Map<string, string>();
         // Rationale: docs/job-board-index-notes.md#n587-const-agedoutids-new-set-string
@@ -3638,6 +3639,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           const exp = detectExperience(j.title ?? "", lightDescs ? null : (descs.get(j.id) ?? null), j.level);
           const rowCountry = j.country ?? detectCountry(j.location);
           if (j.employmentTypeText) scheduleWordsById.set(j.id, j.employmentTypeText);
+          if (j.placeFromPath) pathPlaced.add(j.id);
           rowsById.set(j.id, {
             id: j.id,
             source: j.source,
@@ -4054,6 +4056,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         for (const [id, row] of rowsById) {
           const prev = existingById.get(id);
           if (!prev) continue; // brand new — handled by newRows below
+          // The path fills a blank; a place already stored came from the employer's own words and stays.
+          if (pathPlaced.has(id) && !isPlacelessLocation(prev.location as string | null)) Object.assign(row, { location: "", country: null, region_code: null });
           const patch: Record<string, unknown> = {};
           // Rationale: docs/job-board-index-notes.md#t105-92
           const logMark = changeLog.length;
@@ -4061,6 +4065,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           const capped = (v: unknown): string | null =>
             v === null || v === undefined ? null : String(v).replace(/\u0000/g, "").slice(0, VALUE_CAP);
           const note = (field: string, oldV: unknown, newV: unknown) => {
+            if (field === "location" && pathPlaced.has(id)) return; // our reading, not an employer edit
             if (DERIVED_NOT_EMPLOYER_EDITS.has(field) || OUR_READING_CHANGED.has(`${s.source}:${field}`)) return;
             // Ingest folding a stored curly apostrophe is our reading changing,
             // not the employer editing the posting (S11-021): patched, unlogged.

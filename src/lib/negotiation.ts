@@ -35,7 +35,7 @@
 import { listSample, PAY_MIN_STATED, readResumeRole, statedPayDetail, type StatedPay } from "@/lib/market-sample";
 import { atLevel, titleLevel, type TitleLevel } from "@/lib/title-level";
 import { statedPay as postingPayText } from "@/lib/tracker-intel";
-import { parseSalaryStructured, PERIOD_MULTIPLIER } from "../../supabase/functions/_shared/salary-extract";
+import { parseSalaryStructured, payUnit, PERIOD_MULTIPLIER } from "../../supabase/functions/_shared/salary-extract";
 import type { JobSearchParams } from "@/lib/job-search-params";
 
 export type OfferPeriod = "year" | "month" | "hour";
@@ -151,15 +151,14 @@ export interface PostingPay {
  * A PAY FIGURE PAID PER SOMETHING THAT IS NOT TIME WORKED (account round 3,
  * from 470 live sub-200 no-period US rows, 2026-12-19). Home health pays "Pay
  * Per Visit/Unit Rate $59.00 - $82.00" and "$70-$80 per point"; the pay text
- * the reader keeps is the bare range, and the board's size rule then reads it
- * as $122,720 a year. The posting's own words beside the figure decide.
+ * the reader kept was the bare range, and the board's size rule then read it
+ * as $122,720 a year. The posting's own words beside the figure decide
+ * (payUnit, the board's own reader since job-board .114).
  */
-const PER_UNIT_BEFORE = /\b(?:per[\s-]+(?:visit|point|unit|session|case|mile|shift|treatment|evaluation|delivery|stop|load|piece)|visit\s*\/\s*unit)\b[^$\d]{0,24}$/i;
-const PER_UNIT_AFTER = /^\s*(?:usd\s*)?(?:per[\s-]+(?:visit|point|unit|session|case|mile|shift|treatment|evaluation|delivery|stop|load|piece)|\/\s*(?:visit|point|unit|session|mile|shift))\b/i;
 export function paidPerUnit(posting: string, text: string): boolean {
   const i = posting.indexOf(text);
   if (i < 0) return false;
-  return PER_UNIT_BEFORE.test(posting.slice(Math.max(0, i - 60), i)) || PER_UNIT_AFTER.test(posting.slice(i + text.length, i + text.length + 30));
+  return payUnit(posting, i, i + text.length) !== null;
 }
 
 /** The pay the saved posting states, or null. */
@@ -168,10 +167,10 @@ export function postingPay(posting: string | null | undefined): PostingPay | nul
   if (!text) return null;
   let p: ReturnType<typeof parseSalaryStructured> = null;
   try { p = parseSalaryStructured(text); } catch { p = null; }
-  if (p && p.period === null && paidPerUnit(String(posting ?? ""), text)) {
+  if (p?.perUnit || (p && p.period === null && paidPerUnit(String(posting ?? ""), text))) {
     return { text, low: null, high: null, currency: p.currency ?? null, period: null, perUnit: true };
   }
-  const bySize = !!p && p.period === null && p.annualMin !== null && p.annualMultiplier === PERIOD_MULTIPLIER.hour;
+  const bySize = !!p && (p.period === null || !!p.periodInferred) && p.annualMin !== null && p.annualMultiplier === PERIOD_MULTIPLIER.hour;
   const low = p?.annualMin ?? null;
   const high = p?.annualMax ?? p?.annualMin ?? null;
   return {
