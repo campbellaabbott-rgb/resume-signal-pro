@@ -645,7 +645,8 @@ const LIST_FILTERS = [
 // 2026-11-22.1 (lane fix/1122-connector-r2, the /v1 half): the ranked engine's and /v1/fit's board reads ask the board to run beside the database (BOARD_REGION, one retry without it when the gateway answers) and ask it to leave out the withheld source (the board ignores the key until it reads it; rows are still dropped after the read), and a fit candidate read never folds an employer's postings; a country name holding a comma takes one of the five places; a /v1/fit answer carries the CORS headers, its build and disclosures of how it read the country; the OpenAPI document takes a country by name, names its terms and declares fit's disclosures; a revoked key is told the three ways a key is retired.
 // 2026-12-14.1 (lane plg/1214-alerts-widget-easy): carries _shared/location-terms.ts's region rule, so /v1's location= reads "San Francisco Bay Area" or "Greater Seattle Area" as the board does (job-board .108).
 // 2026-12-19.2 (lane longopen-1219): /v1/jobs?include_long_open=true&company_token= adds a separate longOpen block, the employers' roles dated 31-90 days ago that their own Greenhouse, Workable, Ashby, Teamtailor or Personio board still lists (job-board .112's long-open action); data keeps the 30-day window.
-const FN_BUILD = "public-api.2026-12-19.2";
+// 2026-12-21.1 (bug sweep, 2026-12-21): no change of its own; carries _shared/location-terms.ts, which counts Bastrop in the Austin area, so /v1's location= reads it as the board does.
+const FN_BUILD = "public-api.2026-12-21.1";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
