@@ -232,6 +232,21 @@
     "paceFast_one": "{{company}} haalt ongeveer 1 op de {{n}} vacatures binnen 14 dagen offline — deze is {{count}} dag oud.",
     "paceFast_other": "{{company}} haalt ongeveer 1 op de {{n}} vacatures binnen 14 dagen offline — deze is {{count}} dagen oud.",
     "matchingNone": "Nog geen: plak je cv of upload een bestand",
-    "matchingNoteNoScan": "Vacatures voor jou, de passingsvolgorde van de vacaturebank en je match-e-mails lezen allemaal dit cv. Gebruik het cv dat je verstuurt."
+    "matchingNoteNoScan": "Vacatures voor jou, de passingsvolgorde van de vacaturebank en je match-e-mails lezen allemaal dit cv. Gebruik het cv dat je verstuurt.",
+    "tabToday": "Vandaag",
+    "tabApplications": "Sollicitaties",
+    "tabSettings": "Instellingen",
+    "addBox": "Vacaturelink of bedrijf",
+    "addHint": "Plak de link van een vacature en wij vullen de rest in.",
+    "addReading": "Link wordt gelezen…",
+    "addFilled": "Controleer het bedrijf en de functie en druk op Toevoegen.",
+    "addUnread": "Die pagina kunnen we niet lezen. De link blijft bewaard: typ het bedrijf en de functie.",
+    "addBad": "Dat is geen weblink. Plak er een die met https:// begint, of typ het bedrijf.",
+    "addLinkRemove": "Link verwijderen",
+    "rowDetails": "Details",
+    "kitNotSaved": "Deze kit is nog niet opgeslagen. Kopieer of download hem nu: hij is weg als je deze pagina verlaat.",
+    "kitSaveAgain": "Opnieuw opslaan",
+    "kitSaved": "Kit opgeslagen.",
+    "kitStillNotSaved": "Nog steeds niet opgeslagen. Kopieer wat je nodig hebt en probeer het opnieuw."
   }
 }

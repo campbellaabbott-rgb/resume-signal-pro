@@ -244,6 +244,21 @@
     "paceFast_many": "A {{company}} retira cerca de 1 em cada {{n}} vagas em 14 dias; esta tem {{count}} dias.",
     "paceFast_other": "A {{company}} retira cerca de 1 em cada {{n}} vagas em 14 dias; esta tem {{count}} dias.",
     "matchingNone": "Nenhum ainda: cole seu currículo ou envie um arquivo",
-    "matchingNoteNoScan": "Vagas para você, a ordem por compatibilidade do quadro de vagas e seus e-mails de vagas compatíveis leem este currículo. Use o que você está enviando."
+    "matchingNoteNoScan": "Vagas para você, a ordem por compatibilidade do quadro de vagas e seus e-mails de vagas compatíveis leem este currículo. Use o que você está enviando.",
+    "tabToday": "Hoje",
+    "tabApplications": "Candidaturas",
+    "tabSettings": "Configurações",
+    "addBox": "Link da vaga ou empresa",
+    "addHint": "Cole o link de uma vaga e preenchemos o resto.",
+    "addReading": "Lendo o link…",
+    "addFilled": "Confira a empresa e o cargo e toque em Adicionar.",
+    "addUnread": "Não conseguimos ler essa página. O link foi mantido: digite a empresa e o cargo.",
+    "addBad": "Isso não é um link da web. Cole um que comece com https:// ou digite a empresa.",
+    "addLinkRemove": "Remover o link",
+    "rowDetails": "Detalhes",
+    "kitNotSaved": "Este kit ainda não foi salvo. Copie ou baixe agora: ele se perde se você sair desta página.",
+    "kitSaveAgain": "Tentar salvar de novo",
+    "kitSaved": "Kit salvo.",
+    "kitStillNotSaved": "Ainda não foi salvo. Copie o que precisar e tente de novo."
   }
 }

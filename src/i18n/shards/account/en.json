@@ -232,6 +232,21 @@
     "paceFast_one": "{{company}} takes down about 1 in {{n}} of its postings within 14 days — this one is {{count}} day old.",
     "paceFast_other": "{{company}} takes down about 1 in {{n}} of its postings within 14 days — this one is {{count}} days old.",
     "matchingNone": "None yet: paste your résumé or upload a file",
-    "matchingNoteNoScan": "Jobs for you, the job board's fit ranking and your match emails all read this résumé. Use the one you're sending out."
+    "matchingNoteNoScan": "Jobs for you, the job board's fit ranking and your match emails all read this résumé. Use the one you're sending out.",
+    "tabToday": "Today",
+    "tabApplications": "Applications",
+    "tabSettings": "Settings",
+    "addBox": "Job link or company",
+    "addHint": "Paste a job's link and we fill in the rest.",
+    "addReading": "Reading the link…",
+    "addFilled": "Check the company and role, then press Add.",
+    "addUnread": "We can't read that page. The link is kept: type the company and role.",
+    "addBad": "That isn't a web link. Paste one that starts with https://, or type the company.",
+    "addLinkRemove": "Remove the link",
+    "rowDetails": "Details",
+    "kitNotSaved": "This kit isn't saved yet. Copy or download it now: it is lost if you leave this page.",
+    "kitSaveAgain": "Try saving again",
+    "kitSaved": "Kit saved.",
+    "kitStillNotSaved": "Still not saved. Copy what you need, then try again."
   }
 }

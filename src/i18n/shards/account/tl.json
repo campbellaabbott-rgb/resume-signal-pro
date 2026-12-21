@@ -232,6 +232,21 @@
     "paceFast_one": "Tinatanggal ng {{company}} ang mga 1 sa bawat {{n}} posting nito sa loob ng 14 na araw — {{count}} araw na ito.",
     "paceFast_other": "Tinatanggal ng {{company}} ang mga 1 sa bawat {{n}} posting nito sa loob ng 14 na araw — {{count}} araw na ito.",
     "matchingNone": "Wala pa: i-paste ang iyong résumé o mag-upload ng file",
-    "matchingNoteNoScan": "Ang Mga trabaho para sa iyo, ang fit ranking ng job board at ang iyong mga match email ay bumabasa lahat sa résumé na ito. Gamitin ang ipinapadala mo."
+    "matchingNoteNoScan": "Ang Mga trabaho para sa iyo, ang fit ranking ng job board at ang iyong mga match email ay bumabasa lahat sa résumé na ito. Gamitin ang ipinapadala mo.",
+    "tabToday": "Ngayon",
+    "tabApplications": "Mga application",
+    "tabSettings": "Mga setting",
+    "addBox": "Link ng trabaho o kumpanya",
+    "addHint": "I-paste ang link ng trabaho at kami na ang pupuno sa iba pa.",
+    "addReading": "Binabasa ang link…",
+    "addFilled": "I-check ang kumpanya at posisyon, saka pindutin ang Idagdag.",
+    "addUnread": "Hindi namin mabasa ang page na iyon. Nakatabi ang link: i-type ang kumpanya at posisyon.",
+    "addBad": "Hindi iyan web link. Mag-paste ng nagsisimula sa https://, o i-type ang kumpanya.",
+    "addLinkRemove": "Alisin ang link",
+    "rowDetails": "Mga detalye",
+    "kitNotSaved": "Hindi pa naka-save ang kit na ito. Kopyahin o i-download na ngayon: mawawala ito kapag umalis ka sa page.",
+    "kitSaveAgain": "I-save ulit",
+    "kitSaved": "Na-save ang kit.",
+    "kitStillNotSaved": "Hindi pa rin na-save. Kopyahin ang kailangan mo, saka subukan ulit."
   }
 }

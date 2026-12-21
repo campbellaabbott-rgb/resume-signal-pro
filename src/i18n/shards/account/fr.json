@@ -244,6 +244,21 @@
     "paceFast_many": "{{company}} retire environ 1 offre sur {{n}} en 14 jours ; celle-ci a {{count}} jours.",
     "paceFast_other": "{{company}} retire environ 1 offre sur {{n}} en 14 jours ; celle-ci a {{count}} jours.",
     "matchingNone": "Aucun pour l'instant : collez votre CV ou importez un fichier",
-    "matchingNoteNoScan": "Les offres pour vous, le classement par adéquation du site d'emploi et vos e-mails de correspondances lisent tous ce CV. Utilisez celui que vous envoyez."
+    "matchingNoteNoScan": "Les offres pour vous, le classement par adéquation du site d'emploi et vos e-mails de correspondances lisent tous ce CV. Utilisez celui que vous envoyez.",
+    "tabToday": "Aujourd'hui",
+    "tabApplications": "Candidatures",
+    "tabSettings": "Réglages",
+    "addBox": "Lien de l'offre ou entreprise",
+    "addHint": "Collez le lien d'une offre et nous remplissons le reste.",
+    "addReading": "Lecture du lien…",
+    "addFilled": "Vérifiez l'entreprise et le poste, puis appuyez sur Ajouter.",
+    "addUnread": "Nous ne pouvons pas lire cette page. Le lien est conservé : saisissez l'entreprise et le poste.",
+    "addBad": "Ce n'est pas un lien web. Collez-en un qui commence par https://, ou saisissez l'entreprise.",
+    "addLinkRemove": "Retirer le lien",
+    "rowDetails": "Détails",
+    "kitNotSaved": "Ce dossier n'est pas encore enregistré. Copiez-le ou téléchargez-le maintenant : il est perdu si vous quittez cette page.",
+    "kitSaveAgain": "Réessayer l'enregistrement",
+    "kitSaved": "Dossier enregistré.",
+    "kitStillNotSaved": "Toujours pas enregistré. Copiez ce qu'il vous faut, puis réessayez."
   }
 }

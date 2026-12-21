@@ -232,6 +232,21 @@
     "paceFast_one": "{{company}} nimmt etwa 1 von {{n}} Stellenanzeigen innerhalb von 14 Tagen offline – diese ist {{count}} Tag alt.",
     "paceFast_other": "{{company}} nimmt etwa 1 von {{n}} Stellenanzeigen innerhalb von 14 Tagen offline – diese ist {{count}} Tage alt.",
     "matchingNone": "Noch keiner: Fügen Sie Ihren Lebenslauf ein oder laden Sie eine Datei hoch",
-    "matchingNoteNoScan": "Jobs für Sie, die Passungs-Sortierung der Jobbörse und Ihre Treffer-E-Mails lesen alle diesen Lebenslauf. Nehmen Sie den, den Sie verschicken."
+    "matchingNoteNoScan": "Jobs für Sie, die Passungs-Sortierung der Jobbörse und Ihre Treffer-E-Mails lesen alle diesen Lebenslauf. Nehmen Sie den, den Sie verschicken.",
+    "tabToday": "Heute",
+    "tabApplications": "Bewerbungen",
+    "tabSettings": "Einstellungen",
+    "addBox": "Link zur Stelle oder Unternehmen",
+    "addHint": "Fügen Sie den Link einer Stelle ein, und wir ergänzen den Rest.",
+    "addReading": "Link wird gelesen…",
+    "addFilled": "Prüfen Sie Unternehmen und Rolle und klicken Sie dann auf Hinzufügen.",
+    "addUnread": "Diese Seite können wir nicht lesen. Der Link bleibt gespeichert: Geben Sie Unternehmen und Rolle ein.",
+    "addBad": "Das ist kein Weblink. Fügen Sie einen ein, der mit https:// beginnt, oder geben Sie das Unternehmen ein.",
+    "addLinkRemove": "Link entfernen",
+    "rowDetails": "Details",
+    "kitNotSaved": "Diese Unterlagen sind noch nicht gespeichert. Kopieren oder laden Sie sie jetzt herunter: Sie gehen verloren, wenn Sie die Seite verlassen.",
+    "kitSaveAgain": "Erneut speichern",
+    "kitSaved": "Unterlagen gespeichert.",
+    "kitStillNotSaved": "Noch immer nicht gespeichert. Kopieren Sie, was Sie brauchen, und versuchen Sie es erneut."
   }
 }
