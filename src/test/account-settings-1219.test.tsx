@@ -89,7 +89,9 @@ vi.mock("@/contexts/AuthContext", () => ({
   }),
 }));
 
-import { NotificationsPanel, NOTIF_SEARCH_CAP, SAVED_SEARCHES_CHANGED } from "@/components/account/NotificationsPanel";
+import { NotificationsPanel } from "@/components/account/NotificationsPanel";
+import { SEARCHES_CHANGED_EVENT } from "@/lib/account-job-actions";
+import { SAVED_SEARCHES_READ_CAP } from "@/lib/saved-searches-read";
 import { DataPrivacyCard } from "@/components/account/DataPrivacyCard";
 import { AccountSettingsCards } from "@/components/account/ConnectedAIsCard";
 import { SecurityCard } from "@/components/account/SecurityCard";
@@ -116,6 +118,10 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
+/** Nurse's email switch: a pressed button since the two email lists became one (2026-12-21). */
+const bell = () => screen.getByRole("button", { name: /weekly (?:about|email for) Nurse/i }) as HTMLButtonElement;
+const bellThere = () => screen.findByRole("button", { name: /weekly (?:about|email for) Nurse/i }) as Promise<HTMLButtonElement>;
+const isOn = () => bell().getAttribute("aria-pressed") === "true";
 const page = (el: React.ReactElement) => render(<MemoryRouter>{el}</MemoryRouter>);
 
 describe("the shared rule", () => {
@@ -152,7 +158,7 @@ describe("a card that throws", () => {
   it("the emails panel's throw is caught by its own boundary", async () => {
     const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
     h.rows = [{ ...NURSE, name: { not: "text" } }];
-    render(<div><p>rest of the page</p><NotificationsPanel /></div>);
+    render(<MemoryRouter><p>rest of the page</p><NotificationsPanel /></MemoryRouter>);
     await waitFor(() => expect(document.querySelector('[data-card-failed="notifications"]')).not.toBeNull());
     expect(screen.getByText("rest of the page")).toBeTruthy();
     quiet.mockRestore();
@@ -163,41 +169,39 @@ describe("Emails & alerts", () => {
   it("lists every email: the switches here, and every other mail with how it is stopped", async () => {
     h.mandate = { user_id: "u-1", active: true, email_opt_in: true };
     page(<NotificationsPanel />);
-    await screen.findByLabelText("Weekly email for Nurse");
+    await bellThere();
     expect(screen.getByText("Apply Agent morning shortlist email")).toBeTruthy();
     // The agent is switched off (APPLY_AGENT_ON false): the row says it is not sent.
     expect(document.querySelector("[data-notif-agent-off]")).not.toBeNull();
     const other = document.querySelector("[data-notif-other]")!;
-    for (const row of ["pulse", "job-alerts", "scan-reports", "account"]) expect(other.querySelector(`[data-notif-other-row="${row}"]`), row).not.toBeNull();
-    expect(other.querySelector('a[href="#mail"]')).not.toBeNull();
+    for (const row of ["job-alerts", "scan-reports", "account"]) expect(other.querySelector(`[data-notif-other-row="${row}"]`), row).not.toBeNull();
   });
 
   it("shows a search's fit bar, which is its fit alert", async () => {
     h.rows = [{ ...NURSE, digest_opt_in: true, fit_threshold: 20 }];
     page(<NotificationsPanel />);
-    expect((await screen.findByText("Strong fit only")).getAttribute("href")).toBe("#searches");
+    expect((await screen.findByLabelText("Minimum fit for Nurse email alerts") as HTMLSelectElement).value).toBe("20");
   });
 
   it("an account with no saved search is told how to get one, not shown 0 of 0", async () => {
     h.rows = [];
     page(<NotificationsPanel />);
     await waitFor(() => expect(document.querySelector("[data-notif-empty]")).not.toBeNull());
-    expect(document.querySelector("[data-notif-summary]")).toBeNull();
     expect(document.querySelector('[data-notif-empty] a[href="/jobs"]')).not.toBeNull();
   });
 
   it("reads as many searches as the saved-search card counts", () => {
-    expect(NOTIF_SEARCH_CAP).toBe(SAVED_SEARCH_CAP);
+    expect(SAVED_SEARCHES_READ_CAP).toBe(SAVED_SEARCH_CAP);
   });
 
   it("timeout: a read that never answers says so, and Try again reads again", async () => {
     h.read = never;
     page(<NotificationsPanel />);
     await waitFor(() => expect(document.querySelector('[data-notif-failure="timeout"]')).not.toBeNull());
-    expect(document.querySelector("[data-notif-summary]"), "no count is claimed").toBeNull();
+    expect(document.querySelector("[data-notif-empty]"), "a failed read is not an empty list").toBeNull();
     h.read = null;
     fireEvent.click(screen.getByRole("button", { name: /Try again/ }));
-    expect(await screen.findByLabelText("Weekly email for Nurse")).toBeTruthy();
+    expect(await bellThere()).toBeTruthy();
   });
 
   it("429: a rate-limited read has its own sentence and is not retried by itself", async () => {
@@ -213,18 +217,18 @@ describe("Emails & alerts", () => {
   it("revert: a refused switch goes back and says so", async () => {
     h.write = () => Promise.resolve({ data: null, error: { code: "42501", message: "permission denied" } });
     page(<NotificationsPanel />);
-    const box = await screen.findByLabelText("Weekly email for Nurse") as HTMLInputElement;
+    const box = await bellThere();
     fireEvent.click(box);
     await waitFor(() => expect(h.toastError).toHaveBeenCalled());
-    await waitFor(() => expect((screen.getByLabelText("Weekly email for Nurse") as HTMLInputElement).checked).toBe(false));
+    await waitFor(() => expect(isOn()).toBe(false));
   });
 
   it("revert: a write that times out goes back and says it was not saved", async () => {
     h.write = never;
     page(<NotificationsPanel />);
-    fireEvent.click(await screen.findByLabelText("Weekly email for Nurse"));
+    fireEvent.click(await bellThere());
     await waitFor(() => expect(h.toastError).toHaveBeenCalledWith(expect.stringMatching(/not saved.*too long/)));
-    expect((screen.getByLabelText("Weekly email for Nurse") as HTMLInputElement).checked).toBe(false);
+    expect(isOn()).toBe(false);
   });
 
   it("revert: the morning email's refused switch goes back and says so", async () => {
@@ -241,28 +245,28 @@ describe("Emails & alerts", () => {
     let finish: (v: unknown) => void = () => undefined;
     h.write = () => new Promise((r) => { finish = r; });
     page(<NotificationsPanel />);
-    const box = await screen.findByLabelText("Weekly email for Nurse") as HTMLInputElement;
+    const box = await bellThere();
     fireEvent.click(box);
     expect(box.disabled).toBe(true);
     fireEvent.click(box);
-    fireEvent.change(screen.getByLabelText("How often to email about Nurse"), { target: { value: "daily" } });
+    expect((screen.getByLabelText("How often to email about Nurse") as HTMLSelectElement).disabled).toBe(true);
     expect(h.writes).toHaveLength(1);
     await act(async () => { finish({ data: null, error: null }); });
     await waitFor(() => expect(box.disabled).toBe(false));
   });
 
-  it("re-reads when the saved-search card changes a row, and not for its own writes", async () => {
+  it("re-reads when another card changes a row, and not for its own writes", async () => {
     let reads = 0;
     h.read = () => { reads++; return Promise.resolve({ data: h.rows, error: null }); };
     page(<NotificationsPanel />);
-    await screen.findByLabelText("Weekly email for Nurse");
+    await bellThere();
     expect(reads).toBe(1);
-    fireEvent.click(screen.getByLabelText("Weekly email for Nurse"));
+    fireEvent.click(bell());
     await waitFor(() => expect(h.writes).toHaveLength(1));
     await new Promise((r) => setTimeout(r, 20));
     expect(reads, "its own write is not re-read").toBe(1);
     h.rows = [{ ...NURSE, digest_opt_in: true }];
-    await act(async () => { window.dispatchEvent(new CustomEvent(SAVED_SEARCHES_CHANGED, { detail: { from: "saved-searches" } })); });
+    await act(async () => { window.dispatchEvent(new CustomEvent(SEARCHES_CHANGED_EVENT)); });
     await waitFor(() => expect(reads).toBe(2));
   });
 
@@ -270,7 +274,7 @@ describe("Emails & alerts", () => {
     let fail: (v: unknown) => void = () => undefined;
     h.write = () => new Promise((r) => { fail = r; });
     const view = page(<NotificationsPanel />);
-    fireEvent.click(await screen.findByLabelText("Weekly email for Nurse"));
+    fireEvent.click(await bellThere());
     view.unmount();
     await act(async () => { fail({ data: null, error: { message: "permission denied" } }); });
     expect(h.toastError).not.toHaveBeenCalled();
@@ -346,11 +350,11 @@ describe("Connected AIs and Email preferences", () => {
     expect(screen.getByText("Revoke")).toBeTruthy();
   });
 
-  it("points the mail card at the one list of every email", async () => {
+  it("shows the market pulse inside the one email card", async () => {
     h.invoke.mockResolvedValue({ data: SETTINGS, error: null });
     page(<AccountSettingsCards />);
     await screen.findByText("Claude");
-    expect(document.querySelector('[data-mail-card] a[href="#emails"]')).not.toBeNull();
+    expect(document.querySelector("#emails [data-mail-card] [data-pulse]")).not.toBeNull();
   });
 
   it("timeout: a read that never answers says so with Try again, and Try again reads again", async () => {
@@ -358,7 +362,7 @@ describe("Connected AIs and Email preferences", () => {
     page(<AccountSettingsCards />);
     await waitFor(() => expect(document.querySelector('[data-settings-failed="timeout"]')).not.toBeNull());
     h.invoke.mockResolvedValue({ data: SETTINGS, error: null });
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Try again" })[0]);
     expect(await screen.findByText("Claude")).toBeTruthy();
   });
 

@@ -36,7 +36,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 
 import { AccountSettingsCards } from "@/components/account/ConnectedAIsCard";
-import { AccountNav } from "@/components/account/AccountNav";
+import { AccountNav, SettingsJumps } from "@/components/account/AccountNav";
 import { MAILBOX_PROOF_LIVE } from "@/components/account/CreditsAndPurchases";
 
 const KEY = { id: "11111111-1111-4111-8111-111111111111", prefix: "rb_live_ab12cd34", name: "Connected agent", createdAt: "2026-10-10T09:00:00Z", lastUsedAt: null };
@@ -113,7 +113,7 @@ describe("a failed read", () => {
     await waitFor(() => expect(document.querySelector("[data-settings-failed]")).not.toBeNull());
     expect(document.querySelector("[data-connected-empty]")).toBeNull();
     reply = ok;
-    fireEvent.click(screen.getByText("Try again"));
+    fireEvent.click(document.querySelector("[data-settings-failed] button")!);
     await waitFor(() => expect(document.querySelector(`[data-connector="${KEY.id}"]`)).not.toBeNull());
     expect(invoked.filter((c) => c.action === "read")).toHaveLength(2);
   });
@@ -121,8 +121,10 @@ describe("a failed read", () => {
 
 describe("the section menu", () => {
   it("reaches the account's own sections", () => {
-    render(<AccountNav />);
-    const hrefs = [...document.querySelectorAll("nav a")].map((a) => a.getAttribute("href"));
+    render(<MemoryRouter><AccountNav view="settings" /><SettingsJumps /></MemoryRouter>);
+    // Settings is one tap from any view, and its own list names each section.
+    expect([...document.querySelectorAll("nav a")].map((a) => a.getAttribute("href"))).toContain("/account?view=settings");
+    const hrefs = [...document.querySelectorAll("a")].map((a) => a.getAttribute("href"));
     for (const h of ["#orders", "#plan", "#security", "#connected", "#privacy"]) expect(hrefs).toContain(h);
   });
 });

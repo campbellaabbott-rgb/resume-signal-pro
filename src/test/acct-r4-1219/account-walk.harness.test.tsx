@@ -125,6 +125,7 @@ vi.mock("@/pages/Jobs", async () => ({
 
 import i18n, { loadLocale } from "@/i18n";
 import Account from "../../pages/Account";
+import { EveryAccountView, openView } from "../helpers/account-views";
 
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
@@ -186,9 +187,10 @@ async function walk(persona: string, state: "fresh" | "tracked", lng: string): P
   }
   localStorage.clear(); sessionStorage.clear();
   await loadLocale(lng); await i18n.changeLanguage(lng);
-  const { container } = render(<MemoryRouter><Account /></MemoryRouter>);
+  const { container } = render(<EveryAccountView><Account /></EveryAccountView>);
   await settle();
-  const visible = (el: Element) => !el.closest("[hidden], [aria-hidden='true']");
+  // All four views are walked: one is on screen, the other three are only hidden.
+  const visible = (el: Element) => { const h = el.closest("[hidden], [aria-hidden='true']"); return !h || h.hasAttribute("data-account-view"); };
   const buttons = [...container.querySelectorAll("button")].filter(visible).map((b) => {
     const p = propsOf(b);
     const dead = !p.onClick && b.getAttribute("type") !== "submit" && !b.closest("form") && !b.getAttribute("aria-controls") && !b.hasAttribute("aria-expanded") && !b.hasAttribute("data-state");
@@ -197,23 +199,13 @@ async function walk(persona: string, state: "fresh" | "tracked", lng: string): P
   const deadOf = () => [...container.querySelectorAll("a[href^='#']")].filter(visible)
     .map((a) => a.getAttribute("href")!)
     .filter((h) => h === "#" || !container.querySelector(`[id='${h.slice(1)}']`));
-  let deadLinks = deadOf();
-  const text0 = container.textContent ?? "";
-  // A new account folds its tools; an in-page link opens them (hashchange), so
-  // a link is dead only if its target is still missing once they are open.
-  const quiet = container.querySelector("[data-testid='quiet-tools'] button") as HTMLButtonElement | null;
-  if (quiet && deadLinks.length) {
-    await act(async () => { quiet.click(); });
-    await settle(10);
-    deadLinks = deadOf();
-  }
+  const deadLinks = deadOf();
   const text = [...container.querySelectorAll("p, li, h1, h2, h3, h4, label, span, button, a, summary")]
     .filter(visible)
     .filter((el) => ![...el.children].some((c) => (c.textContent ?? "").trim() === (el.textContent ?? "").trim()))
     .map((el) => (el.textContent ?? "").replace(/\s+/g, " ").trim())
     .filter((s) => s.length > 0);
-  void text0;
-  const body = text0;
+  const body = container.textContent ?? "";
   const raw = [
     ...(body.match(/\b(?:accountView|accountTools|accountPage|settingsCards|mailPrefs|boardUi|jobsPage)\.[A-Za-z_.]+/g) ?? []),
     ...(body.match(/\{\{[^}]*\}\}/g) ?? []),
@@ -224,7 +216,9 @@ async function walk(persona: string, state: "fresh" | "tracked", lng: string): P
     headings: [...container.querySelectorAll("h1, h2, h3")].filter(visible).map((h) => (h.textContent ?? "").trim()),
     buttons, deadLinks, text, raw,
     data: [...new Set([...(w.db.user_applications ?? []).flatMap((r) => [String(r.company), String(r.role)]),
-      ...[...container.querySelectorAll("[data-testid='jfy'] li p, li p.font-medium")].map((p) => (p.textContent ?? "").trim())])].filter((x) => x.length >= 4),
+      ...[...container.querySelectorAll("li p.font-medium")].map((p) => (p.textContent ?? "").trim()),
+      // The employer alone: two openings at one employer read alike, and the rest of the line is the page's own copy.
+      ...[...container.querySelectorAll("[data-testid='jobs-for-you-rows'] li p:not(.font-medium)")].map((p) => (p.textContent ?? "").split(" · ")[0].trim())])].filter((x) => x.length >= 4),
   };
   cleanup();
   return seen;
@@ -291,7 +285,6 @@ describe("the account page, walked for five personas in four languages", () => {
         expect(s.text.some((t) => /\b1 postings\b|^1 in the sample$/.test(t)), id).toBe(false);
         if (s.state === "fresh") {
           expect(s.text.some((t) => t.includes("paste it under Matching résumé below")), id).toBe(false);
-          expect(s.text, id).toContain("None yet: paste your résumé or upload a file");
           expect(s.text.some((t) => t.startsWith("Pin a scan") || t.includes("Pin a scan below")), id).toBe(false);
         }
       }

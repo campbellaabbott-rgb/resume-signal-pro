@@ -76,10 +76,9 @@ vi.mock("@/components/account/ApplyCopilotPanel", () => ({ ApplyCopilotPanel: ()
 vi.mock("@/components/account/ApplyProfilePanel", () => ({ ApplyProfilePanel: () => null }));
 vi.mock("@/components/account/PendingQuestionsPanel", () => ({ PendingQuestionsPanel: () => null }));
 vi.mock("@/components/account/ApplyQueuePanel", () => ({ ApplyQueuePanel: () => null }));
-vi.mock("@/components/account/AccountNav", () => ({ AccountNav: () => null }));
+vi.mock("@/components/account/AccountNav", () => ({ AccountNav: () => null, SettingsJumps: () => null }));
 vi.mock("@/components/account/GapReport", () => ({ GapReport: () => null }));
 vi.mock("@/components/account/InterviewsHub", () => ({ InterviewsHub: () => null }));
-vi.mock("@/components/account/SetupChecklist", () => ({ SetupChecklist: () => null }));
 vi.mock("@/components/account/AgentBridgeCard", () => ({ AgentBridgeCard: () => null }));
 vi.mock("@/components/account/AgentStatusBand", () => ({ AgentStatusBand: () => null }));
 vi.mock("@/components/account/NotificationsPanel", () => ({ NotificationsPanel: () => null }));
@@ -92,11 +91,12 @@ vi.mock("@/components/account/ClosedReplacementsPanel", () => ({ ClosedReplaceme
 vi.mock("@/components/account/LocalHistoryOffer", () => ({ LocalHistoryOffer: () => null }));
 
 import Account from "../pages/Account";
+import { EveryAccountView, openView } from "./helpers/account-views";
 
 vi.setConfig(MOUNT_TEST_BUDGET);
 
 const ROOT = resolve(__dirname, "../..");
-const FILES = ["src/pages/Account.tsx", "src/components/account/MorningQueuePanel.tsx"];
+const FILES = ["src/pages/Account.tsx", "src/components/account/MorningQueuePanel.tsx", "src/components/account/AddApplication.tsx"];
 
 /** The name a box has once its hint is gone: computed with the placeholder set aside. */
 function nameAfterTyping(el: HTMLElement): string {
@@ -113,11 +113,8 @@ afterEach(cleanup);
 
 describe("mounted: every box with a placeholder keeps a name after typing", () => {
   it("the tracker's boxes and the morning queue's criteria are each named by their placeholder's words", async () => {
-    render(<MemoryRouter><Account /></MemoryRouter>);
+    render(<EveryAccountView><Account /></EveryAccountView>);
     await act(async () => { for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0)); });
-    // A new account folds the tracker away (ease audit 2026-12-19); open it to reach its boxes.
-    fireEvent.click(screen.getByText("Show all account tools"));
-    await act(async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0)); });
     const boxes = [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[placeholder], textarea[placeholder]")];
     // Company and Role on the tracker; roles and places in the queue's criteria.
     expect(boxes.length).toBeGreaterThanOrEqual(4);
@@ -132,7 +129,7 @@ describe("mounted: every box with a placeholder keeps a name after typing", () =
   });
 });
 
-describe("in the source: no box in the two files is named by its placeholder alone", () => {
+describe("in the source: no box in the three files is named by its placeholder alone", () => {
   type Box = { file: string; line: number; tag: string; placeholderKey: string | null; nameKey: string | null; named: boolean };
 
   /** The t() key a JSX attribute's value asks for, or null when it is not a t("key", ...) call. */
@@ -175,8 +172,9 @@ describe("in the source: no box in the two files is named by its placeholder alo
 
   const boxes = FILES.flatMap(boxesOf);
 
-  it("finds the boxes it judges: five on the account page and five in the morning queue", () => {
-    expect(boxes.filter((b) => b.file === FILES[0]).length).toBeGreaterThanOrEqual(5);
+  it("finds the boxes it judges: three on the account page, two in the add form and five in the morning queue", () => {
+    expect(boxes.filter((b) => b.file === FILES[0]).length).toBeGreaterThanOrEqual(3);
+    expect(boxes.filter((b) => b.file.endsWith("AddApplication.tsx")).length).toBe(2);
     expect(boxes.filter((b) => b.file === FILES[1]).length).toBeGreaterThanOrEqual(5);
   });
 

@@ -106,10 +106,9 @@ vi.mock("@/components/account/MorningQueuePanel", () => ({ MorningQueuePanel: ()
 vi.mock("@/components/account/ApplyProfilePanel", () => ({ ApplyProfilePanel: () => null }));
 vi.mock("@/components/account/PendingQuestionsPanel", () => ({ PendingQuestionsPanel: () => null }));
 vi.mock("@/components/account/ApplyQueuePanel", () => ({ ApplyQueuePanel: () => null }));
-vi.mock("@/components/account/AccountNav", () => ({ AccountNav: () => null }));
+vi.mock("@/components/account/AccountNav", () => ({ AccountNav: () => null, SettingsJumps: () => null }));
 vi.mock("@/components/account/GapReport", () => ({ GapReport: () => null }));
 vi.mock("@/components/account/InterviewsHub", () => ({ InterviewsHub: () => null }));
-vi.mock("@/components/account/SetupChecklist", () => ({ SetupChecklist: () => null }));
 vi.mock("@/components/account/AgentBridgeCard", () => ({ AgentBridgeCard: () => null }));
 vi.mock("@/components/account/AgentStatusBand", () => ({ AgentStatusBand: () => null }));
 vi.mock("@/components/account/NotificationsPanel", () => ({ NotificationsPanel: () => null }));
@@ -122,6 +121,7 @@ vi.mock("@/components/account/ClosedReplacementsPanel", () => ({ ClosedReplaceme
 vi.mock("@/components/account/LocalHistoryOffer", () => ({ LocalHistoryOffer: () => null }));
 
 import Account from "../pages/Account";
+import { EveryAccountView, openView } from "./helpers/account-views";
 
 vi.setConfig(MOUNT_TEST_BUDGET);
 
@@ -137,7 +137,7 @@ const application = (n: number) => ({
 const rowsOf = (total: number) => Array.from({ length: total }, (_, i) => application(i + 1));
 
 const mount = async () => {
-  const view = render(<MemoryRouter><Account /></MemoryRouter>);
+  const view = render(<EveryAccountView><Account /></EveryAccountView>);
   await act(async () => { for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0)); });
   return view;
 };

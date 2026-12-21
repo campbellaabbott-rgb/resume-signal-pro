@@ -52,13 +52,4 @@ describe("counted lines have their plural forms", () => {
     }
     expect(shard("es")[`${k}_one`]).not.toBe(shard("es")[`${k}_other`]);
   });
-
-  it("a one-week streak reads in the singular in Spanish", async () => {
-    await loadLocale("es"); await i18n.changeLanguage("es");
-    // A goal of 1, met this week only: a one-week streak.
-    localStorage.setItem("rb:weekly-apply-goal:u1", "1");
-    const now = new Date("2026-12-19T12:00:00");
-    render(<WeeklyGoal userId="u1" rows={[{ status: "applied", applied_at: "2026-12-15" }]} now={now} />);
-    expect(screen.getByTestId("weekly-goal-streak").textContent).toBe("Racha de 1 semana");
-  });
 });

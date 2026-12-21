@@ -113,7 +113,7 @@ describe("the pages", () => {
   }
 
   it("every save names only the fields an account may write", () => {
-    const files = ["src/pages/Jobs.tsx", "src/pages/Explore.tsx", "src/components/jobs/SavedSearchPills.tsx", "src/components/account/SavedSearchesCard.tsx", "src/components/account/NotificationsPanel.tsx"];
+    const files = ["src/pages/Jobs.tsx", "src/pages/Explore.tsx", "src/components/jobs/SavedSearchPills.tsx", "src/components/account/SavedSearchesCard.tsx", "src/lib/saved-search-news.ts", "src/components/account/NotificationsPanel.tsx"];
     let writes = 0;
     for (const f of files) {
       for (const keys of writtenKeys(f)) {

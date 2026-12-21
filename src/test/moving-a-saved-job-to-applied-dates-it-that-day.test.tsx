@@ -109,10 +109,9 @@ vi.mock("@/components/account/MorningQueuePanel", () => ({ MorningQueuePanel: ()
 vi.mock("@/components/account/ApplyProfilePanel", () => ({ ApplyProfilePanel: () => null }));
 vi.mock("@/components/account/PendingQuestionsPanel", () => ({ PendingQuestionsPanel: () => null }));
 vi.mock("@/components/account/ApplyQueuePanel", () => ({ ApplyQueuePanel: () => null }));
-vi.mock("@/components/account/AccountNav", () => ({ AccountNav: () => null }));
+vi.mock("@/components/account/AccountNav", () => ({ AccountNav: () => null, SettingsJumps: () => null }));
 vi.mock("@/components/account/GapReport", () => ({ GapReport: () => null }));
 vi.mock("@/components/account/InterviewsHub", () => ({ InterviewsHub: () => null }));
-vi.mock("@/components/account/SetupChecklist", () => ({ SetupChecklist: () => null }));
 vi.mock("@/components/account/AgentBridgeCard", () => ({ AgentBridgeCard: () => null }));
 vi.mock("@/components/account/AgentStatusBand", () => ({ AgentStatusBand: () => null }));
 vi.mock("@/components/account/NotificationsPanel", () => ({ NotificationsPanel: () => null }));
@@ -125,6 +124,7 @@ vi.mock("@/components/account/ClosedReplacementsPanel", () => ({ ClosedReplaceme
 vi.mock("@/components/account/LocalHistoryOffer", () => ({ LocalHistoryOffer: () => null }));
 
 import Account from "../pages/Account";
+import { EveryAccountView, openView } from "./helpers/account-views";
 
 vi.setConfig(MOUNT_TEST_BUDGET);
 
@@ -149,16 +149,13 @@ let NOW: Date;
 const ago = (d: number) => new Date(NOW.getTime() - d * DAY).toISOString();
 
 const mount = async () => {
-  const view = render(<MemoryRouter><Account /></MemoryRouter>);
+  const view = render(<EveryAccountView><Account /></EveryAccountView>);
   await act(async () => { for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0)); });
   return view;
 };
 const statusWrites = () => world.updates.filter((u) => u.table === "user_applications" && "status" in u.patch);
-/** The number on the stat tile whose label is `label`. */
-const tile = (label: string) => {
-  const p = [...document.querySelectorAll("p")].find((x) => x.textContent === label);
-  return p?.previousElementSibling?.textContent ?? null;
-};
+/** Today's one weekly line; it shows once something was sent. */
+const weekLine = () => document.querySelector('[data-testid="weekly-goal-line"]')?.textContent ?? null;
 
 beforeEach(() => {
   NOW = momentAcrossMidnight();
@@ -189,13 +186,13 @@ describe("S11-095: a saved job moved on is dated the day it moved", () => {
     if (NOW.getTimezoneOffset() !== 0) expect(today, "the moment must sit across midnight here").not.toBe(NOW.toISOString().slice(0, 10));
     await mount();
     const advance = await screen.findByTitle(en.accountPage.advanceTip.replace("{{stage}}", en.accountPage.status.applied));
-    expect(tile(en.accountPage.statWeek)).toBe("0");
+    expect(weekLine()).toBeNull();
     fireEvent.click(advance);
     await waitFor(() => expect(statusWrites().length).toBeGreaterThan(0));
     const patch = statusWrites()[0].patch;
     expect(patch.status).toBe("applied");
     expect(patch.applied_at).toBe(today);
-    await waitFor(() => expect(tile(en.accountPage.statWeek)).toBe("1"));
+    await waitFor(() => expect(weekLine()).toMatch(/^1 applied this week/));
   });
 
   it("a row already past saved keeps the date it was applied on when it moves again", async () => {
@@ -215,13 +212,14 @@ describe("S11-095: the 'which resume gets interviews' table counts only rows tha
   const sentCells = () => [...document.querySelectorAll("span")].map((s) => s.textContent ?? "").filter((t) => /^\d+ sent$/.test(t));
 
   it("a saved row naming the version is not counted as sent", async () => {
-    world.db.user_applications.push({
-      id: "a1", company: "City Hospital", role: "Staff Nurse", status: "applied", scan_id: "v1", scan_score: 72,
+    // The table waits for five sent applications (2026-12-21): under that it is noise.
+    world.db.user_applications.push(...[1, 2, 3, 4, 5].map((n) => ({
+      id: `a${n}`, company: `City Hospital ${n}`, role: "Staff Nurse", status: "applied", scan_id: "v1", scan_score: 72,
       created_at: ago(20), applied_at: ago(20).slice(0, 10), job_id: null, posting_closed_at: null,
-    });
+    })));
     await mount();
     await waitFor(() => expect(sentCells().length).toBe(1));
-    expect(sentCells()).toEqual([en.accountPage.versionSentCount.replace("{{n}}", "1")]);
+    expect(sentCells()).toEqual([en.accountPage.versionSentCount.replace("{{n}}", "5")]);
   });
 
   it("a version named only by saved rows has no row in the table", async () => {

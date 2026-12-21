@@ -82,7 +82,7 @@ export function SaveResumeVersion({
       <div className="rounded-2xl border border-success/30 bg-success/5 p-4 mb-6">
         <p className="text-sm font-semibold text-foreground mb-0.5">Version saved</p>
         <p className="text-xs text-muted-foreground">
-          Find it under <Link to="/account" className="text-primary underline">your account</Link> — tag your
+          Find it under <Link to="/account?view=resume" className="text-primary underline">your account</Link> — tag your
           applications with it to track which version gets interviews. Delete it any time.
         </p>
       </div>

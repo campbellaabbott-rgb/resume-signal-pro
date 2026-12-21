@@ -18,7 +18,7 @@ import { MOUNT_TEST_BUDGET, SLOW } from "./helpers/mount-budget";
 const h = vi.hoisted(() => ({ invoke: vi.fn(), saved: [] as Array<Record<string, unknown>> }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    from: () => ({ update: (row: Record<string, unknown>) => ({ eq: () => { h.saved.push(row); return Promise.resolve({ error: null }); } }) }),
+    from: () => ({ update: (row: Record<string, unknown>) => ({ eq: () => { h.saved.push(row); return { select: () => Promise.resolve({ data: [{ id: "1" }], error: null }) }; } }) }),
     functions: { invoke: (...a: unknown[]) => h.invoke(...a) },
   },
 }));

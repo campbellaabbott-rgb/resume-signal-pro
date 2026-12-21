@@ -56,7 +56,7 @@ export function ClosedReplacementsPanel({ closedCount, rolesKey, excludeKey = ""
           seen.add(j.id);
           merged.push(j);
         }
-        if (merged.length >= 6) break;
+        if (merged.length >= 3) break;
       }
       setReps(merged);
       setLoaded(true);

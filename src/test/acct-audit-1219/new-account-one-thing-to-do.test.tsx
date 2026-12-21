@@ -107,9 +107,8 @@ vi.mock("@/components/account/MorningQueuePanel", () => ({ MorningQueuePanel: ()
 vi.mock("@/components/account/ApplyProfilePanel", () => ({ ApplyProfilePanel: () => null }));
 vi.mock("@/components/account/PendingQuestionsPanel", () => ({ PendingQuestionsPanel: () => null }));
 vi.mock("@/components/account/ApplyQueuePanel", () => ({ ApplyQueuePanel: () => null }));
-vi.mock("@/components/account/AccountNav", () => ({ AccountNav: () => null }));
+vi.mock("@/components/account/AccountNav", () => ({ AccountNav: () => null, SettingsJumps: () => null }));
 vi.mock("@/components/account/InterviewsHub", () => ({ InterviewsHub: () => null }));
-vi.mock("@/components/account/SetupChecklist", () => ({ SetupChecklist: () => null }));
 vi.mock("@/components/account/AgentBridgeCard", () => ({ AgentBridgeCard: () => null }));
 vi.mock("@/components/account/AgentStatusBand", () => ({ AgentStatusBand: () => null }));
 vi.mock("@/components/account/NotificationsPanel", () => ({ NotificationsPanel: () => null }));
@@ -125,6 +124,7 @@ vi.mock("@/components/account/JobsForYouCard", () => ({
 }));
 
 import Account from "../../pages/Account";
+import { EveryAccountView, openView } from "../helpers/account-views";
 
 vi.setConfig(MOUNT_TEST_BUDGET);
 
@@ -139,15 +139,10 @@ const app = (n: number, over: Row = {}): Row => ({
 
 const settle = async () => { await act(async () => { for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0)); }); };
 const mount = async () => {
-  const view = render(<MemoryRouter><Account /></MemoryRouter>);
+  const view = render(<EveryAccountView end="today"><Account /></EveryAccountView>);
   await settle();
   return view;
 };
-const weekTile = () => {
-  const label = [...document.querySelectorAll("p")].find((p) => p.textContent === "Applied this week");
-  return label?.previousElementSibling?.textContent ?? null;
-};
-
 const page = readFileSync(resolve(__dirname, "../../pages/Account.tsx"), "utf8");
 
 beforeEach(() => {
@@ -161,18 +156,19 @@ afterEach(cleanup);
 const RESUME = "Jordan Lee, Austin TX. Warehouse shift lead at Acme Logistics 2019 to 2025: ran a crew of 12, forklift certified, inventory counts, shipping and receiving, safety audits.";
 
 describe("a new account", () => {
-  it("sees the résumé box, one Show my jobs button, and the tools folded away", async () => {
+  it("sees the résumé box, one Show my jobs button, and nothing else to read", async () => {
     await mount();
     expect(screen.getByLabelText(av.welcomeResumeLabel)).toBeInTheDocument();
     expect(screen.getByTestId("welcome-show-jobs")).toBeDisabled();
-    expect(screen.getByTestId("quiet-tools")).toHaveTextContent(av.quietToolsShow);
-    expect(screen.queryByText("Application tracker")).toBeNull();
+    const today = document.querySelector('[data-account-view="today"]')!;
+    expect(today).toBeVisible();
+    expect(today).not.toHaveTextContent("Application tracker");
     expect(screen.queryByTestId("weekly-goal-line")).toBeNull();
     expect(screen.queryByTestId("score-tiles")).toBeNull();
     expect(document.body).not.toHaveTextContent(/Target score|Scan credits/);
   });
 
-  it("one tap after pasting saves the résumé and Jobs for you answers; the tools unfold", async () => {
+  it("one tap after pasting saves the résumé and Jobs for you answers; the welcome card goes", async () => {
     await mount();
     fireEvent.change(screen.getByLabelText(av.welcomeResumeLabel), { target: { value: RESUME } });
     const go = screen.getByTestId("welcome-show-jobs");
@@ -181,56 +177,42 @@ describe("a new account", () => {
     await settle();
     expect(world.toasts.success.length).toBe(1);
     expect(screen.getByTestId("jfy")).toHaveTextContent("matches");
-    expect(screen.queryByTestId("quiet-tools")).toBeNull();
-    expect(screen.getByText("Application tracker")).toBeInTheDocument();
+    expect(screen.queryByTestId("welcome-resume")).toBeNull();
   });
 
-  it("Show all account tools opens the rest", async () => {
+  it("the tracker is one tap away on its own view, empty or not", async () => {
     await mount();
-    fireEvent.click(screen.getByText(av.quietToolsShow));
-    await settle();
-    expect(screen.getByText("Application tracker")).toBeInTheDocument();
-    expect(screen.queryByTestId("quiet-tools")).toBeNull();
-  });
-
-  it("an in-page link (the nav) opens the rest too", async () => {
-    await mount();
-    await act(async () => { window.location.hash = "#pipeline"; window.dispatchEvent(new HashChangeEvent("hashchange")); });
-    await settle();
-    expect(screen.getByText("Application tracker")).toBeInTheDocument();
-    window.location.hash = "";
+    await openView("applications");
+    expect(document.querySelector('[data-account-view="applications"]')).toBeVisible();
+    expect(screen.getByRole("textbox", { name: av.addBox })).toBeVisible();
+    expect(document.querySelector('[data-account-view="today"]')).not.toBeVisible();
   });
 });
 
 describe("an account with a tracker", () => {
-  it("is never folded, and the weekly goal shows once there is an application", async () => {
+  it("shows the weekly goal once there is an application", async () => {
     world.db.user_applications = [app(1)];
     await mount();
-    expect(screen.queryByTestId("quiet-tools")).toBeNull();
     expect(screen.getByTestId("weekly-goal-line")).toBeInTheDocument();
   });
 
   it("hides the weekly goal while every row is only saved", async () => {
     world.db.user_applications = [app(1, { status: "saved" })];
     await mount();
-    expect(screen.queryByTestId("quiet-tools")).toBeNull();
     expect(screen.queryByTestId("weekly-goal-line")).toBeNull();
   });
 });
 
 describe("the page source", () => {
   it("cuts Target score, the HQ duplicate tiles and the inline gap list", () => {
-    for (const gone of ["accountPage.targetScore", "accountPage.goalProgress", "accountPage.hqSaved", "accountPage.skillGapTitle", "accountPage.topGapLabel", "<ClosingSoonStrip"]) {
+    for (const gone of ["accountPage.targetScore", "accountPage.goalProgress", "accountPage.hqSaved", "accountPage.skillGapTitle", "accountPage.topGapLabel", "<ClosingSoonStrip", "score-tiles", "quiet-tools", "accountPage.statWeek"]) {
       expect(page, gone).not.toContain(gone);
     }
     expect(page.match(/<GapReport\b/g)).toHaveLength(1);
-    expect(page).toContain("{latest && (");
   });
 
-  it("wraps the tracker strip, the score tiles and the score-history rows at 360px", () => {
+  it("wraps the tracker strip and the score-history rows at 360px", () => {
     expect(page).toContain('className="flex flex-wrap items-center gap-2" data-testid="tracker-row-strip"');
-    expect(page).toContain('<div className="flex-1 min-w-[12rem]">');
-    expect(page).toContain('className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6" data-testid="score-tiles"');
     expect(page).toMatch(/data-testid="score-history-row" className=\{`flex flex-wrap/);
   });
 });
