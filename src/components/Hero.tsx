@@ -464,11 +464,15 @@ export function Hero({ onFileSelect, heading }: { onFileSelect?: (file: File) =>
                 <div className="w-8 h-[2px] bg-muted-foreground/30" />
               </div>
               <h1 id="hero-heading" className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight mb-2 leading-tight">
-                {t('hero.headline.get', 'The job board with')}{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-success via-emerald-400 to-success">
-                  {t('hero.benefitLed.solutionHeadingHighlight')}
-                </span>{" "}
-                {t('hero.benefitLed.solutionHeadingSuffix', { seconds: SCAN_RESULTS_WITHIN_SECONDS })}
+                {heading ? headline : (
+                  <>
+                    {t('hero.headline.get', 'The job board with')}{" "}
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-success via-emerald-400 to-success">
+                      {t('hero.benefitLed.solutionHeadingHighlight')}
+                    </span>{" "}
+                    {t('hero.benefitLed.solutionHeadingSuffix', { seconds: SCAN_RESULTS_WITHIN_SECONDS })}
+                  </>
+                )}
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground max-w-lg mx-auto">
                 {t('hero.benefitLed.solutionSubheading')}

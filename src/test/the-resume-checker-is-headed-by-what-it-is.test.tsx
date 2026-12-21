@@ -13,12 +13,20 @@ import { Hero } from "@/components/Hero";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke: async () => ({ data: null, error: null }) }, rpc: async () => ({ data: null, error: null }), from: () => ({ insert: async () => ({}) }) } }));
 
+/** The layout is drawn at random per visitor, and each has its own heading. */
+let layout = "original";
+vi.mock("@/hooks/use-ab-test", async (real) => ({
+  ...(await real<typeof import("@/hooks/use-ab-test")>()),
+  useABTest: (name: string) => ({ variant: name === "hero_layout" ? layout : "below_cta", trackClick: () => {}, trackConversion: () => {} }),
+}));
+
 const h1 = () => screen.getByRole("heading", { level: 1 }).textContent;
 const show = (heading?: { text: string; lang: string }) => render(<MemoryRouter><Hero heading={heading} /></MemoryRouter>);
 afterEach(async () => { cleanup(); await i18n.changeLanguage("en"); });
 
 describe("a checker page's main heading", () => {
-  it("is its landing's own", () => {
+  it.each(["original", "compact", "ultra_compact", "social_first", "benefit_led"])("is its landing's own in the %s layout", (l) => {
+    layout = l;
     show({ text: "A resume checker that shows its work", lang: "en" });
     expect(h1()).toBe("A resume checker that shows its work");
   });
