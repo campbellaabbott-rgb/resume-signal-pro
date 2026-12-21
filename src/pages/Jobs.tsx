@@ -88,7 +88,7 @@ import { HowApplyingWorks } from "@/components/jobs/HowApplyingWorks";
 import { applySystem, cleanApplyUrl } from "@/lib/listing/apply-url";
 import { listingEmployer } from "@/lib/listing/employer";
 import { listingAge, readerTimeZone } from "@/lib/listing/age";
-import { displayLocation as listingDisplayLocation } from "@/lib/listing/location";
+import { displayLocation as listingDisplayLocation, searchedAsPlaces } from "@/lib/listing/location";
 import { postingJsonLd, postingPagePath } from "@/components/jobs/posting-page";
 import { useBakedPostingPath } from "@/lib/seo/posting-manifest";
 import { LcaFiledWagesLine } from "@/components/jobs/LcaFiledWagesLine";
@@ -11822,11 +11822,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                       {t("jobsPage.salaryStatedOnly", "Sorted by pay, so only roles that state a salary appear here.")}
                     </p>
                   )}
-                  {data?.locationExpandedFrom && Array.isArray(data?.locationSearched) && data.locationSearched.length > 0 && (
+                  {data?.locationExpandedFrom && Array.isArray(data?.locationSearched) && searchedAsPlaces(data.locationExpandedFrom, data.locationSearched).length > 0 && (
                     <p className="text-xs text-muted-foreground mb-2">
                       {t("jobsPage.locationExpanded", "Searched {{from}} as {{places}}.", {
                         from: `“${data.locationExpandedFrom}”`,
-                        places: data.locationSearched.join(", "),
+                        // A name with its own comma ("Columbus, Ohio") needs another mark between names.
+                        places: ((names) => names.join(names.some((n) => n.includes(",")) ? "; " : ", "))(searchedAsPlaces(data.locationExpandedFrom, data.locationSearched)),
                       })}
                     </p>
                   )}
