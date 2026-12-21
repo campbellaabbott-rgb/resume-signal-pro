@@ -2,6 +2,7 @@
   "accountTools": {
     "mktTitle": "Ihr Markt",
     "mktSubNear": "{{role}}-Stellen in der Nähe von {{place}}",
+    "mktSubWidened": "Gerade gibt es wenige Stellen als {{role}} in {{city}}, deshalb kommen diese aus ganz {{place}}",
     "mktSubRemote": "Remote-Stellen als {{role}} in {{place}}",
     "mktSubRole": "Stellen als {{role}}",
     "mktSubField": "Stellen in Ihrem Bereich: Wir konnten aus Ihrem Lebenslauf keine Berufsbezeichnung lesen.",

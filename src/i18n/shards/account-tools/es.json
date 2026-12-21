@@ -2,6 +2,7 @@
   "accountTools": {
     "mktTitle": "Tu mercado",
     "mktSubNear": "Ofertas de {{role}} cerca de {{place}}",
+    "mktSubWidened": "Ahora hay pocas ofertas de {{role}} en {{city}}, así que ampliamos la búsqueda a {{place}}",
     "mktSubRemote": "Ofertas remotas de {{role}} en {{place}}",
     "mktSubRole": "Ofertas de {{role}}",
     "mktSubField": "Ofertas de tu campo: no pudimos leer un puesto en tu currículum.",

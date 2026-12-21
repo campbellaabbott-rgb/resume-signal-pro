@@ -77,6 +77,7 @@ const boardHiringVerdict: HiringVerdictFn = (curve, growth) =>
 import { GapReport } from "@/components/account/GapReport";
 import { type Fit, REMEASURE_PAUSE_MS, REMEASURE_PER_LOAD, autoRemeasureAllowance, gapBasisScanId, readGapFits, remeasureKey, resumeFingerprint, rowsToRemeasure, skillGapOf, spendAutoRemeasure, writeGapFits } from "@/lib/gap-report";
 import { InterviewsHub } from "@/components/account/InterviewsHub";
+import { INTERVIEW_OFF } from "@/lib/interviewAttribution";
 import { JobsForYouCard } from "@/components/account/JobsForYouCard";
 import { useResumeFileImport } from "@/components/account/ResumeFileImport";
 import { WeeklyGoal } from "@/components/account/WeeklyGoal";
@@ -320,6 +321,8 @@ export default function Account() {
   const [goalRows, setGoalRows] = useState<Array<GoalRow & { id: string }> | null>(null);
   // S14X-258: the scans or the tracker could not be read on the last load.
   const [trackerFailed, setTrackerFailed] = useState(false);
+  // The matching résumé could not be read: said, and never taken for "no résumé".
+  const [profileFailed, setProfileFailed] = useState(false);
   // S10-069: how many rows the tracker holds (the read's exact count, kept in
   // step with adds and deletes), and where the next page starts: the rows
   // already read, moved by one for each row added above them or deleted.
@@ -349,6 +352,12 @@ export default function Account() {
   // grounding). Either a pinned scan or pasted text; null/null = the default
   // (latest scan), which is what matching always used implicitly before.
   const [matching, setMatching] = useState<{ scanId: string | null; text: string | null }>({ scanId: null, text: null });
+  // The pinned scan when it is older than the newest 50 the page reads: read
+  // by its id, so matching never falls back to the latest scan unsaid.
+  const [olderPinned, setOlderPinned] = useState<UserScan | null>(null);
+  const pinnedScan = matching.scanId
+    ? scans.find((s) => s.id === matching.scanId) ?? (olderPinned?.id === matching.scanId ? olderPinned : null)
+    : null;
   const [pasteOpen, setPasteOpen] = useState(false);
   // The job title Jobs for you read from the résumé: Companies you follow counts open roles in it.
   const [resumeRole, setResumeRole] = useState<string | null>(null);
@@ -382,7 +391,7 @@ export default function Account() {
   });
   // The résumé text matching should use, in explicit-choice-first order.
   const matchingResume = matching.text
-    ?? (matching.scanId ? scans.find((s) => s.id === matching.scanId)?.resume_text ?? null : null);
+    ?? pinnedScan?.resume_text ?? null;
   // With nothing pinned, the newest scan that HOLDS its text (S10-066). A
   // homepage rescan stores no text, so the newest scan alone left the gap
   // report, the morning queue and the apply copilot with no CV at all.
@@ -421,7 +430,7 @@ export default function Account() {
   // The basis is the scan that text came from, so a stored fit counts only
   // when it was measured against the text the report now reads (S10-066).
   const gapResume = matchingResume ?? latestResume;
-  const gapBasis = gapBasisScanId(matching, scansWithText);
+  const gapBasis = gapBasisScanId(matching, pinnedScan ? [...scansWithText, pinnedScan] : scansWithText);
   const [freshFits, setFreshFits] = useState<Record<string, Fit>>({});
   // What the re-measurement depends on: a status change or a note does not
   // start it again, a new posting or another version does.
@@ -504,7 +513,7 @@ export default function Account() {
     // at local midnight or today's interview disappears west of UTC (audit).
     const ivMs = (iso: string) => Date.parse(iso.slice(0, 10) + "T00:00:00");
     const upcoming = applications
-      .filter((a) => a.interview_at && ivMs(a.interview_at) >= today.getTime())
+      .filter((a) => a.interview_at && !INTERVIEW_OFF.has(a.status) && ivMs(a.interview_at) >= today.getTime())
       .sort((a, b) => ivMs(a.interview_at!) - ivMs(b.interview_at!));
     for (const a of upcoming) items.push({ kind: "interview", app: a, n: Math.round((ivMs(a.interview_at!) - today.getTime()) / 86_400_000) });
     const quiet = applications
@@ -517,6 +526,8 @@ export default function Account() {
     for (const a of agingSaved) items.push({ kind: "saved", app: a, n: daysQuiet(a) });
     return items.slice(0, 3);
   }, [applications]);
+  // The Upcoming interviews card right below leaves these out.
+  const interviewsAbove = useMemo(() => new Set(doNext.filter((d) => d.kind === "interview").map((d) => d.app.id)), [doNext]);
   // ACC4 momentum: applies per ISO week over the last 8 weeks (saved rows
   // excluded — saving isn't applying). Real personal data, no estimates.
   const momentum = useMemo(() => {
@@ -560,6 +571,15 @@ export default function Account() {
         return;
       }
       const { pct, missing } = data.data as { pct: number | null; missing: string[] };
+      // Shown once it is saved: a refused save used to show the new fit until
+      // the next load. The posting stays in the box to try again.
+      const res = await supabase.from("user_applications").update({
+        job_posting: fitPosting.slice(0, 20000), fit_pct: pct, fit_missing: missing,
+      } as never).eq("id", a.id).select("id");
+      if (writeRefused(res)) {
+        toast.error(t("accountPage.fitCheckFailed", "Fit check failed. Try again shortly."));
+        return;
+      }
       // The gap report's own measurement of this row was of the old posting:
       // it goes, and the row is measured again (S13-093).
       if (freshFits[a.id] && gapResume) {
@@ -571,9 +591,6 @@ export default function Account() {
       // a save from Jobs for you or the lifecycle read that landed during the
       // check stays (debug2).
       setApplications((prev) => prev.map(x => x.id === a.id ? { ...x, fit_pct: pct, fit_missing: missing, job_posting: fitPosting } : x));
-      await supabase.from("user_applications").update({
-        job_posting: fitPosting.slice(0, 20000), fit_pct: pct, fit_missing: missing,
-      } as never).eq("id", a.id);
     } finally {
       setFitLoading(false);
     }
@@ -651,9 +668,21 @@ export default function Account() {
       setAppsOffset(apps.length);
       setAppsMore(typeof total === "number" ? apps.length < total : apps.length === TRACKER_PAGE);
     }
-    const prof = profileRes.data as { target_score?: number; matching_scan_id?: string | null; matching_resume_text?: string | null } | null;
-    setTargetScore(prof?.target_score ?? null);
-    setMatching({ scanId: prof?.matching_scan_id ?? null, text: prof?.matching_resume_text ?? null });
+    // A failed read keeps what the page held. It used to read as "no résumé
+    // saved": an account whose only résumé was pasted got the new-account page.
+    setProfileFailed(!!profileRes.error);
+    if (!profileRes.error) {
+      const prof = profileRes.data as { target_score?: number; matching_scan_id?: string | null; matching_resume_text?: string | null } | null;
+      const pinId = prof?.matching_scan_id ?? null;
+      if (!failed && pinId && !prof?.matching_resume_text && !cloudScans.some((s) => s.id === pinId)) {
+        const pinRes = await supabase.from("user_scans").select("*").eq("id", pinId).maybeSingle();
+        // No row: the scan is gone, and the card says so. An error is a failed read.
+        if (pinRes.error) setProfileFailed(true);
+        else setOlderPinned(pinRes.data ? mapScanRow(pinRes.data) : null);
+      }
+      setTargetScore(prof?.target_score ?? null);
+      setMatching({ scanId: prof?.matching_scan_id ?? null, text: prof?.matching_resume_text ?? null });
+    }
     applyAccount(accountRes);
     setFetching(false);
     if (!failed) void checkPostingFreshness(apps);
@@ -790,8 +819,15 @@ export default function Account() {
     const scan = scans.find(s => s.id === scanId);
     if (!scan?.fix_plan) return;
     const updated = (scan.fix_plan ?? []).map((f, i) => i === index ? { ...f, done: !f.done } : f);
-    setScans(scans.map(s => s.id === scanId ? { ...s, fix_plan: updated } : s));
-    await supabase.from("user_scans").update({ fix_plan: fixPlanToJson(updated) }).eq("id", scanId);
+    setScans((prev) => prev.map(s => s.id === scanId ? { ...s, fix_plan: updated } : s));
+    const res = await supabase.from("user_scans").update({ fix_plan: fixPlanToJson(updated) }).eq("id", scanId).select("id");
+    if (writeRefused(res)) {
+      // Only this tick goes back; another made meanwhile stays.
+      const was = scan.fix_plan[index].done;
+      setScans((prev) => prev.map(s => s.id === scanId && s.fix_plan
+        ? { ...s, fix_plan: s.fix_plan.map((f, i) => i === index ? { ...f, done: was } : f) } : s));
+      toast.error(t("accountConnected.actionFailed", "That didn't work. Try again in a minute."));
+    }
   };
 
   // One add at a time: Enter in the role box and a press on Add, or two
@@ -811,6 +847,9 @@ export default function Account() {
       user_id: session.user.id,
       company: newApp.company.trim(),
       role: newApp.role.trim(),
+      // The reader's own day: the column's default is the server's UTC date,
+      // so a Sunday evening add in the Americas counted in next week's goal.
+      applied_at: localDay(),
       scan_id: version?.id ?? null,
       scan_score: version?.ats_score ?? null,
     }).select().single();
@@ -839,19 +878,19 @@ export default function Account() {
     const moved: { status: string; applied_at?: string } = before?.status === "saved" && status !== "saved"
       ? { status, applied_at: localDay() }
       : { status };
-    setApplications(applications.map(a => a.id === id ? { ...a, ...moved, status_changed_at: now } : a));
+    setApplications((prev) => prev.map(a => a.id === id ? { ...a, ...moved, status_changed_at: now } : a));
     // status_changed_at may lag the migration one publish — status still lands.
-    const { error } = await supabase.from("user_applications").update({ ...moved, status_changed_at: now }).eq("id", id);
-    if (error) {
-      const { error: e2 } = await supabase.from("user_applications").update(moved).eq("id", id);
-      if (e2) {
-        // Both writes failed — revert the optimistic UI and say so, instead
-        // of showing a status the DB refused (audit 2026-07-25).
-        setApplications((prev) => prev.map((a) => a.id === id
-          ? { ...a, status: before?.status ?? a.status, applied_at: before?.applied_at ?? a.applied_at }
-          : a));
-        toast.error(t("accountPage.statusSaveFailed", "Couldn't save that status — please try again."));
-      }
+    let res = await supabase.from("user_applications").update({ ...moved, status_changed_at: now }).eq("id", id).select("id");
+    if (res.error) res = await supabase.from("user_applications").update(moved).eq("id", id).select("id");
+    if (writeRefused(res)) {
+      // Refused, or no row was changed (the row is gone, or not this
+      // account's): revert the optimistic UI and say so, instead of showing a
+      // status the DB does not hold (audit 2026-07-25). A later move of the
+      // same row stands.
+      setApplications((prev) => prev.map((a) => a.id === id && a.status_changed_at === now && before
+        ? { ...a, status: before.status, applied_at: before.applied_at, status_changed_at: before.status_changed_at }
+        : a));
+      toast.error(t("accountPage.statusSaveFailed", "Couldn't save that status — please try again."));
     }
   };
 
@@ -860,7 +899,7 @@ export default function Account() {
   const trackedJobIds = useMemo(() => new Set(applications.map((a) => a.job_id).filter((x): x is string => !!x)), [applications]);
   // The board's facts beside each tracker row: one batched read per page load.
   const trackerIntel = useTrackerIntel(applications, appHealth, boardHiringVerdict);
-  const matchIndustry = (matching.scanId ? scans.find((s) => s.id === matching.scanId)?.industry : null) ?? scansWithText[0]?.industry ?? null;
+  const matchIndustry = pinnedScan?.industry ?? scansWithText[0]?.industry ?? null;
   const onJobTracked = (row: Record<string, unknown>, opts?: { update?: boolean }) => {
     const id = String(row.id ?? "");
     if (!id) return;
@@ -884,7 +923,7 @@ export default function Account() {
   // started the job loop; the welcome card stayed for every account with no
   // scan, two steps ticked, over Jobs for you, with three more links to the
   // board. It stops once there is a résumé and a tracked job.
-  const showWelcome = scans.length === 0 && !fetching && !trackerFailed && !(matchingResume && applications.length > 0);
+  const showWelcome = scans.length === 0 && !fetching && !trackerFailed && !profileFailed && !(matchingResume && applications.length > 0);
   // A NEW ACCOUNT SEES ONE THING TO DO (ease audit 2026-12-19): with no résumé
   // text anywhere and no tracker row, the page is the welcome card, the
   // matching résumé and the account's own settings; every tool that would
@@ -892,7 +931,7 @@ export default function Account() {
   // and any in-page link (the nav, a step) opens them.
   const [showAll, setShowAll] = useState(false);
   // Scans kept only in this browser are something to show: their offer and the tracker stay open.
-  const newAccount = !fetching && !trackerFailed && !matchingResume && !latestResume && applications.length === 0 && !localOffer;
+  const newAccount = !fetching && !trackerFailed && !profileFailed && !matchingResume && !latestResume && applications.length === 0 && !localOffer;
   const quiet = newAccount && !showAll;
   useEffect(() => {
     if (!quiet) return;
@@ -997,9 +1036,14 @@ export default function Account() {
 
   const saveLabel = async (scanId: string) => {
     const label = labelDraft.trim().slice(0, 60) || null;
-    setScans(scans.map(s => s.id === scanId ? { ...s, label } : s));
+    const before = scans.find((s) => s.id === scanId)?.label ?? null;
+    setScans((prev) => prev.map(s => s.id === scanId ? { ...s, label } : s));
     setLabelEditing(null);
-    await supabase.from("user_scans").update({ label }).eq("id", scanId);
+    const res = await supabase.from("user_scans").update({ label }).eq("id", scanId).select("id");
+    if (writeRefused(res)) {
+      setScans((prev) => prev.map(s => s.id === scanId ? { ...s, label: before } : s));
+      toast.error(t("accountConnected.actionFailed", "That didn't work. Try again in a minute."));
+    }
   };
 
   /** The delete; answers the refusal as the card shows it, or null when the account is gone (lib/account-delete). */
@@ -1076,6 +1120,14 @@ export default function Account() {
         {trackerFailed && (
           <div className="rounded-2xl border border-destructive/30 bg-destructive/[0.03] p-4 mb-6 flex flex-wrap items-center gap-3" role="alert" data-tracker-load-failed>
             <p className="text-sm text-foreground flex-1 min-w-0">{t("accountView.trackerLoadFailed", "We couldn't load your scans and applications. Nothing is lost.")}</p>
+            <button type="button" onClick={() => void loadAll()} className="px-3.5 py-2 rounded-lg border border-border text-xs font-semibold text-foreground hover:bg-secondary/40">
+              {t("accountView.trackerRetry", "Try again")}
+            </button>
+          </div>
+        )}
+        {profileFailed && !trackerFailed && (
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/[0.03] p-4 mb-6 flex flex-wrap items-center gap-3" role="alert" data-profile-load-failed>
+            <p className="text-sm text-foreground flex-1 min-w-0">{t("accountView.profileLoadFailed", "We couldn't load your matching résumé and target score. Nothing is lost.")}</p>
             <button type="button" onClick={() => void loadAll()} className="px-3.5 py-2 rounded-lg border border-border text-xs font-semibold text-foreground hover:bg-secondary/40">
               {t("accountView.trackerRetry", "Try again")}
             </button>
@@ -1207,6 +1259,7 @@ export default function Account() {
                       {n === 0
                         ? t("accountPage.doInterviewToday", "Interview with {{company}} today — {{role}}", { company: app.company, role: app.role })
                         : t("accountView.doInterviewIn", { count: n, company: app.company, role: app.role, defaultValue: n === 1 ? "Interview with {{company}} tomorrow — {{role}}" : "Interview with {{company}} in {{count}} days — {{role}}" })}
+                      <span className="text-xs font-semibold text-primary"> · {fmtDate(app.interview_at!.slice(0, 10), { lng })}</span>
                     </span>
                   )}
                   {kind === "followup" && (
@@ -1217,9 +1270,10 @@ export default function Account() {
                         className="text-xs text-primary border border-primary/40 rounded-full px-2 py-0.5 hover:bg-primary/10"
                         onClick={() => {
                           /* Grounded in stored fields only — company, role,
-                             and the tracked date; nothing invented (2026-07-25
-                             audit upgrade). */
-                          const when = app.status_changed_at ? fmtDate(app.status_changed_at, { lng }) : "";
+                             and the day applied (never the last stage change),
+                             left out when the row has none; nothing invented
+                             (2026-07-25 audit upgrade). */
+                          const when = app.applied_at ? fmtDate(app.applied_at, { lng }) : "";
                           const draft = t("accountView.followUpDraft",
                             "Subject: Following up on my {{role}} application\n\nHi {{company}} team,\n\nI applied for the {{role}} role{{when}} and remain very interested. I'd welcome any update on where the process stands — and I'm happy to provide anything further that would be useful.\n\nThank you for your time.",
                             { role: app.role ?? "", company: app.company ?? "", when: when ? t("accountView.followUpWhen", " on {{date}}", { date: when }) : "" });
@@ -1264,7 +1318,7 @@ export default function Account() {
           </div>
         )}
         {!quiet && (<>
-        <AccountCardBoundary name="interviews"><InterviewsHub applications={applications} /></AccountCardBoundary>
+        <AccountCardBoundary name="interviews"><InterviewsHub applications={applications} shownAbove={interviewsAbove} /></AccountCardBoundary>
 
         <div id="pipeline" className="scroll-mt-28" />
         <div className="rounded-2xl border border-border bg-card p-5 mb-6">
@@ -1971,7 +2025,7 @@ export default function Account() {
               {matching.text
                 ? t("accountPage.matchingPasted", "Pasted résumé ({{n}} characters)", { n: fmtCount(matching.text.length, { lng }) })
                 : matching.scanId
-                ? (() => { const s = scans.find((x) => x.id === matching.scanId); return s ? t("accountPage.matchingPinnedScan", "Pinned: {{name}} · {{date}}", { name: s.label ?? industryName(s.industry, t) ?? t("accountPage.matchingScan", "scan"), date: fmtDate(s.created_at, { lng }) }) : t("accountPage.matchingPinnedGone", "Pinned scan (no longer in your history)"); })()
+                ? (() => { const s = pinnedScan; return s ? t("accountPage.matchingPinnedScan", "Pinned: {{name}} · {{date}}", { name: s.label ?? industryName(s.industry, t) ?? t("accountPage.matchingScan", "scan"), date: fmtDate(s.created_at, { lng }) }) : t("accountPage.matchingPinnedGone", "Pinned scan (no longer in your history)"); })()
                 : latestResume
                 ? t("accountPage.matchingLatest", "Latest scan (default)")
                 // No scan holds any text: "Latest scan" named a document that does not exist.

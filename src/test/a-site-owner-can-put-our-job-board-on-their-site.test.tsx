@@ -36,6 +36,7 @@ vi.mock("@/integrations/supabase/client", () => ({
             jobs: [
               { id: "greenhouse:acme:123", title: "Registered Nurse", company: "Acme Health", location: "Austin, TX", postedAt: "2026-12-10T00:00:00Z" },
               { id: "lever:beta:abc-def", title: "ICU Nurse", company: "Beta Clinic", location: null, workMode: "remote", postedAt: "2026-12-11T00:00:00Z" },
+              { id: "breezy:gamma:9", title: "Night Nurse", company: "Gamma Care", location: "Remote", workMode: "remote", postedAt: "2026-12-12T00:00:00Z" },
             ],
           },
           error: null,
@@ -186,6 +187,26 @@ describe("the framed board", () => {
     await waitFor(() => expect(parent.postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: WIDGET_HEIGHT_MESSAGE, id: "rbj-1" }), "*"));
     spy.mockRestore();
     window.history.replaceState(null, "", "/");
+  });
+});
+
+describe("the framed board's dates and places follow our own cards' rules (2026-12-20)", () => {
+  const rowText = async (title: string) => {
+    render(<HelmetProvider><MemoryRouter><EmbedJobs /></MemoryRouter></HelmetProvider>);
+    return (await screen.findByText(title)).closest("a")!.textContent ?? "";
+  };
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("prints the employer's own day to a reader west of London, not the day before", async () => {
+    vi.stubEnv("TZ", "America/Los_Angeles");
+    expect(new Date("2026-12-10T00:00:00Z").getDate(), "the zone did not take").toBe(9);
+    expect(await rowText("Registered Nurse")).toContain("Posted Dec 10");
+  });
+
+  it("prints no posted date for a system that moves its dates, and says Remote once", async () => {
+    const text = await rowText("Night Nurse");
+    expect(text).not.toContain("Posted");
+    expect(text.match(/Remote/g)).toHaveLength(1);
   });
 });
 

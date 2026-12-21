@@ -124,7 +124,9 @@ describe("with a résumé", () => {
     expect(titles).toEqual(["Nurse 25", "Nurse 24", "Nurse 23", "Nurse 22", "Nurse 21", "Nurse 20"]);
     expect(screen.getByText("Jobs for you")).toBeTruthy();
     expect(screen.getByText("Registered Nurse jobs near Chicago, IL, ranked by how well your résumé fits.")).toBeTruthy();
-    expect(within(rows).getAllByText(/Strong fit · 2\d%/).length).toBe(6);
+    expect(within(rows).getAllByText("Strong fit").length).toBe(6);
+    // 20 is the bar for strong: a bare "20%" read as a bad score.
+    expect(rows.textContent).not.toMatch(/\d ?%/);
     expect(within(rows).getAllByText(/posted 3d ago/).length).toBe(6);
     // The posting's own page, not the employer's link.
     expect(within(rows).getAllByText("Open")[0].closest("a")!.getAttribute("href")).toBe("/jobs/posting/greenhouse/acme/25");

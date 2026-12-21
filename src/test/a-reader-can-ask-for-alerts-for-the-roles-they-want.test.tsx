@@ -121,7 +121,7 @@ describe("the cadence", () => {
     const fn = readFileSync("supabase/functions/job-alerts/index.ts", "utf8");
     expect(fn).toMatch(/if \(total === 0\) \{ skipped\+\+; continue; \}/);
     expect(fn).toMatch(/if \(!fresh\.length\) \{ skipped\+\+; continue; \}/);
-    expect(fn).toMatch(/const FN_BUILD = "job-alerts\.2026-12-19\.\d+";/);
+    expect(fn).toMatch(/const FN_BUILD = "job-alerts\.2026-12-(?:19|2\d)\.\d+";/);
   });
 });
 

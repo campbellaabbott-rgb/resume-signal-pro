@@ -6,8 +6,12 @@
  * gets the new openings for that view once a week, no account needed. The
  * browser sends the view's filters; only the ones below are kept, each in the
  * shape the board accepts, so an alert can never ask the board for more than
- * the page showed. Import-free, so the Node tests import it too.
+ * the page showed. It imports only the ZIP table beside it, so the Node tests
+ * import it too.
  */
+// A byte-identical copy of ../agent-mcp/zip-state.ts (an import from a sibling
+// function does not bundle). Never edit the copy; cp the original.
+import { readsAsUsZip, zipState } from "./zip-state.ts";
 
 export const ALERT_CATEGORIES = [
   "engineering", "data_ai", "design", "product", "marketing", "sales", "customer", "finance",
@@ -47,8 +51,16 @@ export function normaliseAlertParams(raw: unknown): AlertParams {
   if (typeof r.country === "string" && /^[A-Za-z]{2}$/.test(r.country)) out.country = r.country.toUpperCase();
   if (typeof r.workMode === "string" && (ALERT_WORK_MODES as readonly string[]).includes(r.workMode)) out.workMode = r.workMode;
   const location = clip(r.location, 80);
-  if (location) out.location = location;
+  // The board reads places by name, so a U.S. ZIP matched nothing, ever, and its
+  // person confirmed an alert that could not mail: it watches the ZIP's state.
+  if (location) out.location = (readsAsUsZip(out.country) ? zipState(location)?.state : undefined) ?? location;
   return out;
+}
+
+/** The alert's label with a ZIP it was asked for named as the state it watches, so the mail says what it holds. */
+export function labelAsWatched(label: string, raw: unknown, p: AlertParams): string {
+  const sent = clip((raw as { location?: unknown } | null)?.location, 80);
+  return sent && p.location && sent !== p.location ? label.split(sent).join(p.location) : label;
 }
 
 /** One alert per address and search: the kept filters in a fixed order. */

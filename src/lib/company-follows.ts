@@ -74,6 +74,21 @@ export type FollowState = { status: "idle" | "loading" | "ok" | "failed"; rows: 
 let state: FollowState = { status: "idle", rows: [] };
 const listeners = new Set<() => void>();
 let readSeq = 0;
+/**
+ * WHOSE ROWS THE STORE HOLDS (debug 2026-12-20). The store outlives a sign-out:
+ * a password sign-in never reloads the page, so the next person on a shared
+ * computer was shown the last person's followed companies, and a company the
+ * last one followed read as already followed. Another account starts empty.
+ */
+let owner: string | null = null;
+const NOT_READ: FollowState = { status: "loading", rows: [] };
+function ownedBy(userId: string): void {
+  if (owner === userId) return;
+  owner = userId;
+  readSeq++;
+  inflight.clear();
+  set({ status: "idle", rows: [] });
+}
 const set = (next: FollowState) => { state = next; listeners.forEach((l) => l()); };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -96,25 +111,26 @@ export async function loadFollows(): Promise<void> {
 }
 
 /** For tests: forget the store. */
-export function resetFollows() { readSeq++; inflight.clear(); state = { status: "idle", rows: [] }; listeners.forEach((l) => l()); }
+export function resetFollows() { readSeq++; owner = null; inflight.clear(); state = { status: "idle", rows: [] }; listeners.forEach((l) => l()); }
 
 const announce = () => { try { window.dispatchEvent(new CustomEvent(SEARCHES_CHANGED_EVENT)); } catch { /* no window */ } };
 
-/** The follows on this page, read once and again whenever a saved search changes. */
-export function useFollows(enabled = true): FollowState {
+/** This account's follows, read once and again whenever a saved search changes. */
+export function useFollows(userId: string | null | undefined): FollowState {
   const snap = useSyncExternalStore(
     (l) => { listeners.add(l); return () => { listeners.delete(l); }; },
     () => state,
     () => state,
   );
   useEffect(() => {
-    if (!enabled) return;
+    if (!userId) return;
+    ownedBy(userId);
     if (state.status === "idle") void loadFollows();
     const reload = () => { void loadFollows(); };
     window.addEventListener(SEARCHES_CHANGED_EVENT, reload);
     return () => window.removeEventListener(SEARCHES_CHANGED_EVENT, reload);
-  }, [enabled]);
-  return snap;
+  }, [userId]);
+  return userId && owner === userId ? snap : NOT_READ;
 }
 
 /** "full": the account holds its 100 saved searches, and a follow is one. */
@@ -136,6 +152,7 @@ export function followCompany(
   language: string | null | undefined,
   boards?: ReadonlyArray<string>,
 ): Promise<FollowResult> {
+  ownedBy(userId);
   const held = inflight.get(token);
   if (held) return held;
   const p = followOnce(userId, token, name, language, boards).finally(() => inflight.delete(token));

@@ -1839,6 +1839,8 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
         jobDescription: currentJob?.description || jobDescriptionText || undefined,
         matchingSkills: freeKeywordResult?.matchingSkills,
         missingSkills: freeKeywordResult?.missingSkills,
+        // The tips are written in the page's language, as the server reads it.
+        language: i18n.language,
       }, {
         maxRetries: 2,
         shouldRetry: shouldRetryScan,

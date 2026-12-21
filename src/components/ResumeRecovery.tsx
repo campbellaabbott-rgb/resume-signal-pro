@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { count as fmtCount } from "@/lib/format";
 import { readTextFile } from "@/lib/resumeText";
+import { parseFailureCopyFromError } from "@/lib/parse-failure-copy";
 
 interface ResumeRecoveryProps {
   /** The résumé, and the posting when the buyer gave one in the box below. */
@@ -97,9 +98,10 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
         throw new Error(data?.error || "Failed to parse DOCX");
       } catch (err) {
         console.error("Resume recovery parsing error:", err);
+        const refused = await parseFailureCopyFromError(t, err);
         toast({
-          title: t("resumeRecovery.toastCouldNotRead"),
-          description: t("resumeRecovery.toastCouldNotReadDesc"),
+          title: refused?.title ?? t("resumeRecovery.toastCouldNotRead"),
+          description: refused?.description ?? t("resumeRecovery.toastCouldNotReadDesc"),
           variant: "destructive",
         });
         clearFile();
@@ -107,7 +109,7 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
         setIsExtracting(false);
       }
     },
-    [toast],
+    [toast, t],
   );
 
   const handleDrop = useCallback(

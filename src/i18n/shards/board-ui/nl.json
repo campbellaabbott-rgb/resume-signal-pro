@@ -40,6 +40,9 @@
     "resumeDescriptionOnlyHidden": "{{n}} vacatures die „{{role}}” alleen in hun omschrijving noemen, zijn weggelaten — zoek er zelf op om ze te zien.",
     "matchesSearchedNear": "Live vacaturesites van bedrijven doorzocht op {{role}} in de buurt van {{place}} — het beroep en de plaats die dit cv noemt — en daarna gerangschikt met dezelfde deterministische matchscore als je rapport.",
     "matchesSearchedWidened": "Er zijn nu weinig vacatures als {{role}} in {{city}}, dus hebben we heel {{place}} doorzocht — het beroep en de plaats die dit cv noemt — en daarna gerangschikt met dezelfde deterministische matchscore als je rapport.",
-    "matchesSearchedRemote": "Live vacaturesites van bedrijven doorzocht op {{role}}-vacatures op afstand in {{place}} — het beroep en de plaats die dit cv noemt — en daarna gerangschikt met dezelfde deterministische matchscore als je rapport."
+    "matchesSearchedRemote": "Live vacaturesites van bedrijven doorzocht op {{role}}-vacatures op afstand in {{place}} — het beroep en de plaats die dit cv noemt — en daarna gerangschikt met dezelfde deterministische matchscore als je rapport.",
+    "applyUndo": "Ik heb niet gesolliciteerd",
+    "applyUndone": "Ongedaan gemaakt. Je tracker is weer zoals ervoor.",
+    "applyUndoFailed": "Ongedaan maken is niet gelukt. Controleer de status van deze vacature in je account."
   }
 }
