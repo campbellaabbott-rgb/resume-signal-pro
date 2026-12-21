@@ -300,7 +300,21 @@ async function fitCheckRateLimited(data: unknown, error: unknown): Promise<boole
   try { return ((await ctx?.clone?.().json()) as { rateLimited?: unknown } | undefined)?.rateLimited === true; } catch { return false; }
 }
 
+/**
+ * One page per person. Another account's session can reach an open tab (a
+ * confirmation link or a sign-in in another tab), and the page then stayed
+ * mounted: the first person's applications, scans and résumé stood under the
+ * second one's address until every read answered, and for good when one failed.
+ * A new person gets a new page; the first sign-in and a token refresh do not.
+ */
 export default function Account() {
+  const uid = useAuth().session?.user.id ?? null;
+  const shown = useRef({ uid, page: 0 });
+  if (uid && uid !== shown.current.uid) shown.current = { uid, page: shown.current.page + (shown.current.uid ? 1 : 0) };
+  return <AccountPage key={shown.current.page} />;
+}
+
+function AccountPage() {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const { session, user, loading, signOut } = useAuth();
@@ -850,6 +864,23 @@ export default function Account() {
       ...(a.link ? { apply_url: a.link, job_id: a.job?.jobId ?? null, location: a.job?.location ?? null, job_posting: a.job?.posting ?? null } : {}),
     } as never).select().single();
     if ((error as { code?: string } | null)?.code === "23505") {
+      // Saved from the board earlier and now added as Applied: that row moves
+      // on. It stayed Saved, uncounted in the week, with Today still asking the
+      // person to apply. A row already further on is left as it is.
+      if (a.status === "applied" && a.job?.jobId) {
+        const res = await supabase.from("user_applications")
+          .update({ status: "applied", applied_at: localDay(), status_changed_at: new Date().toISOString() } as never)
+          .eq("user_id", session.user.id).eq("job_id", a.job.jobId).eq("status", "saved").select();
+        if (res.error) {
+          toast.error(t("accountPage.statusSaveFailed", "Couldn't save that status — please try again."));
+          return false;
+        }
+        const now = (res.data as unknown as Application[] | null)?.[0];
+        if (now) {
+          setApplications((prev) => (prev.some((x) => x.id === now.id) ? prev.map((x) => (x.id === now.id ? { ...x, ...now } : x)) : [now, ...prev]));
+          return true;
+        }
+      }
       toast(t("accountView.jfyAlreadyTracked", "Already in your tracker."));
       return true;
     }
@@ -1303,7 +1334,7 @@ export default function Account() {
             load so a résumé still loading never reads as "add one". */}
         {/* A failed read is not "add a résumé" (debug D): with no text and a
             failed read the card waits for Try again. */}
-        {user && !fetching && (gapResume || (!showWelcome && !trackerFailed)) && (
+        {user && !fetching && (gapResume || (!showWelcome && !trackerFailed && !profileFailed)) && (
           <AccountCardBoundary name="jobs-for-you"><JobsForYouCard
             userId={user.id}
             resumeText={gapResume}
@@ -1958,6 +1989,8 @@ export default function Account() {
                 ? (() => { const s = pinnedScan; return s ? t("accountPage.matchingPinnedScan", "Pinned: {{name}} · {{date}}", { name: s.label ?? industryName(s.industry, t) ?? t("accountPage.matchingScan", "scan"), date: fmtDate(s.created_at, { lng }) }) : t("accountPage.matchingPinnedGone", "Pinned scan (no longer in your history)"); })()
                 : latestResume
                 ? t("accountPage.matchingLatest", "Latest scan (default)")
+                // Could not be read: the banner says so, and "none yet" would be a guess.
+                : profileFailed ? null
                 // No scan holds any text: "Latest scan" named a document that does not exist.
                 : t("accountView.matchingNone", "None yet: paste your résumé or upload a file")}
             </span>
