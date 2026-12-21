@@ -165,7 +165,7 @@ function questionLine(q: SelfApplyQuestion): string {
 }
 
 /** Where a person's saved jobs and the free tracker live on the site. */
-export const TRACKER_URL = "https://resumebooster.work/account";
+export const TRACKER_URL = "https://resumebooster.work/account#pipeline";
 
 /** The sentence about what the person meets when they submit, from the measured route. */
 export function routeSentence(r: SelfApplyRoute): string {

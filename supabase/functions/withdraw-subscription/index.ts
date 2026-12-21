@@ -45,7 +45,8 @@ import { buyerCountryOf, inWithdrawalTerritory, serviceStartRequested, withdrawa
 // 2026-11-03.1 (S9-001, fix/audit-rest-abuse): a connected app's token is refused with the signed-out answer before the auth server is asked.
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, payments lane, RC-S13-063, through the shared buyer-record module): the record can carry the buyer's network key; this function hands it no address, so what it does is unchanged.
-const FN_BUILD = "withdraw-subscription.2026-11-12.1";
+// 2026-12-21.1 (bug sweep, 2026-12-21): the withdrawal mail links to /account#plan; plain /account now opens on Today.
+const FN_BUILD = "withdraw-subscription.2026-12-21.1";
 const PRO_PRODUCT_NAME = "Resume Booster Pro";
 
 const corsHeaders = {
@@ -135,7 +136,7 @@ Deno.serve(async (req) => {
         // not) finds that refund here and adds none: the amount shrinks by
         // the hour, so an idempotency key alone could not catch it.
         const earlier = await stripe.refunds.list({ payment_intent: intent, limit: 100 });
-        const done = (earlier.data ?? []).find((r) => r.metadata?.withdrawal === "14_day" && r.status !== "failed" && r.status !== "canceled");
+        const done = (earlier.data ?? []).find((r: Stripe.Refund) => r.metadata?.withdrawal === "14_day" && r.status !== "failed" && r.status !== "canceled");
         if (done) {
           refunded += done.amount ?? 0;
         } else {
@@ -157,7 +158,7 @@ Deno.serve(async (req) => {
         planName: isAgentPriced(s.items?.data as ReadonlyArray<{ price?: unknown }> | undefined) ? AGENT_PRODUCT_NAME : PRO_PRODUCT_NAME,
         withdrawnAt: new Date(nowSec * 1000).toISOString(),
         refund: refunded > 0 ? { amount: refunded, currency } : null,
-        accountUrl: "https://resumebooster.work/account",
+        accountUrl: "https://resumebooster.work/account#plan",
       });
       const { error: pendingError } = await admin.from("subscription_notices").insert({
         subscription_id: s.id, kind: "withdrawal", email, pending_mail: { subject: mail.subject, html: mail.html, text: mail.text },
