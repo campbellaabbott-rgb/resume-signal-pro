@@ -25,11 +25,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { buildPrep, type PrepItem, type PrepModel, type PrepQuestion } from "@/lib/interview-prep";
 import { rowIntel, type IntelRow } from "@/lib/tracker-intel";
 import { resumeFingerprint } from "@/lib/gap-report";
-import { dateTime as fmtDateTime } from "@/lib/format";
+import { date as fmtDate } from "@/lib/format";
 import { LayoffFilingChip } from "@/components/jobs/LayoffFilingLine";
 import { ToolBoundary } from "@/components/account-tools/ToolBoundary";
 import { ReadTimeout, readResumeRole, withTimeout } from "@/lib/market-sample";
 import type { TrackerIntel } from "@/components/account/TrackerRowIntel";
+
+/** interview_at is a day the person picked, stored at midnight UTC: printed as that day, never as an instant (west of UTC it read the evening before). */
+const interviewDay = (iso: string, lng: string) => fmtDate(iso.slice(0, 10), { lng });
 
 /** The years fit-terms reads off the résumé's own employment dates, per résumé, for this tab. */
 const yearsCache = new Map<string, number | null>();
@@ -171,7 +174,7 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: Inte
   /** The sheet as plain text: what Copy puts on the clipboard and Print lays out. */
   const sheetText = (m: PrepModel): string => {
     const out: string[] = [title];
-    if (app.interview_at) out.push(t("accountTools.prepWhen", "Interview: {{when}}", { when: fmtDateTime(app.interview_at, { lng }) }));
+    if (app.interview_at) out.push(t("accountTools.prepWhen", "Interview: {{when}}", { when: interviewDay(app.interview_at, lng) }));
     const section = (head: string, items: PrepItem[]) => {
       if (items.length === 0) return;
       out.push("", head);
@@ -260,7 +263,7 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: Inte
         <section className="mt-2 rounded-xl border border-border bg-card p-3 sm:p-4" aria-label={title}>
           <h3 className="text-sm font-semibold text-foreground">{title}</h3>
           {app.interview_at && (
-            <p className="text-xs text-muted-foreground">{t("accountTools.prepWhen", "Interview: {{when}}", { when: fmtDateTime(app.interview_at, { lng }) })}</p>
+            <p className="text-xs text-muted-foreground">{t("accountTools.prepWhen", "Interview: {{when}}", { when: interviewDay(app.interview_at, lng) })}</p>
           )}
 
           {!posting ? (
