@@ -112,6 +112,8 @@ export const PERSONAL_LOCAL_KEYS: readonly string[] = [
   CREDIT_SESSIONS_KEY,  // use-scan-credits: the Stripe session ids of credit purchases made here
   FREELANCE_PURCHASE_KEY, // FreelanceBoost: that this browser bought one
   GOOGLE_TERMS_KEY,     // google-terms: a Google press on a page that showed the Terms (S12-078)
+  "rb_recent_searches", "rb_recent_jobs", "rb_viewed_jobs", // Jobs: what this person searched for and opened
+  "rb_board_pending_action", // Jobs: a save or alert waiting for a sign-in, which would run in the next person's account
 ];
 export const PERSONAL_SESSION_KEYS = [
   "rb_resume_text", "rb_linkedin_text", "rb_job_description_text", "rb_multi_column_detected", // use-session-resume
@@ -121,6 +123,8 @@ export const PERSONAL_SESSION_KEYS = [
   "rb_boost_insert",                        // ResumeBuilder's hand-off
   "rb_prestored_resume_session", "rb_checkout_retry", // use-product-checkout
   "rb_jd_handoff",                          // jd-handoff
+  "rb_builder_seed",                        // ResumeBuilder: a paid rewrite on its way into the builder
+  "rb_pending_report",                      // Index: a report kept across a sign-in
   "rb_gap_fits",                            // gap-report: Account's re-measured fits (S13-093)
 ] as const;
 
