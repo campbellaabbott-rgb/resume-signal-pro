@@ -5935,6 +5935,9 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           jobTitle: prepareJob.job.title,
           jobCompany: prepareJob.job.company,
           jobDescription: prepareJob.description || `${prepareJob.job.title} at ${prepareJob.job.company}.`,
+          // The tips are written for the reader, in the page's language; the
+          // résumé text follows the posting's (tailoredLanguageNote).
+          language: i18n.language,
           // A board pass this tab already holds (never fetched here): the
           // server counts a proven browser apart from the anonymous pool.
           boardPass: heldBoardPass() ?? undefined,
@@ -6018,7 +6021,18 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     setCoachQuestions(null);
     try {
       const { data, error } = await supabase.functions.invoke("generate-interview-coach", {
-        body: { resumeText: fitResume.current, targetRole: prepareJob.job.title, mode: "generate", boardPass: heldBoardPass() ?? undefined },
+        // The open posting and the page's language go with the title: the coach
+        // prepares from both (S10-060), and without them the questions were
+        // for the job title alone, and in English for every reader.
+        body: {
+          resumeText: fitResume.current,
+          targetRole: prepareJob.job.title,
+          jobCompany: prepareJob.job.company,
+          jobDescription: prepareJob.description || undefined,
+          language: i18n.language,
+          mode: "generate",
+          boardPass: heldBoardPass() ?? undefined,
+        },
       });
       const d = data as { success?: boolean; data?: { questions?: Array<{ category?: string; question?: string; whyAsked?: string }> } } | null;
       const qs = d?.data?.questions;
