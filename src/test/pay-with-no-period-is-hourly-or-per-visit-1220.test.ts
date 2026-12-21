@@ -51,6 +51,35 @@ describe("the unit stays with the figure", () => {
   });
 });
 
+describe("a day, class or order rate is not an hourly one (2026-12-21)", () => {
+  // Served postings read 2026-12-21: each was stored as an hourly rate, the camp job at $218,400 a year.
+  it("a day rate is stored as a day rate, read from the description beside the mined figures", () => {
+    const camp = "Compensation for this position is $105 - $115 per day, with the starting rate dependent on previous employment.";
+    expect(extractSalary(camp)).toBe("$105 - $115");
+    expect(parseSalaryStructured("$105 - $115 per day", "US")).toMatchObject({ period: "day", annualMin: 27_300, annualMax: 29_900 });
+    const stored = parseSalaryStructured("$105 - $115", "US", { description: camp });
+    expect(stored).toMatchObject({ period: "day", annualMin: 27_300, annualMax: 29_900 });
+    expect(stored).not.toHaveProperty("periodInferred");
+    expect(parseSalaryStructured("$120 - $150", "US", { description: "Daily rate: $120 - $150" })).toMatchObject({ period: "day" });
+  });
+  it("pay per class or order gets no hour and no yearly figure", () => {
+    for (const [text, salary] of [
+      ["The compensation range for this role is $40 - $45 per class. The final wage", "$40 - $45"],
+      ["The compensation range for this role is $30 - $35/class. The final wage", "$30 - $35"],
+      ["Catering Delivery Driver Pay Range: $25–$45+ per order Markets: Oakland, CA", "$25–$45"],
+      ["We pay $30 - $40 per 45 minute class", "$30 - $40"],
+    ]) {
+      expect(parseSalaryStructured(salary, "US", { description: text }), text).toMatchObject({ period: null, annualMin: null, perUnit: true });
+      expect(parseSalaryStructured(extractSalary(text), "US"), text).toMatchObject({ period: null, annualMin: null, perUnit: true });
+    }
+  });
+  it("a shift or a licence class beside the figure stays an hourly rate", () => {
+    for (const t of ["$25 - $30 per day shift", "$25 - $30/night shift", "$25 - $30 per Class A CDL driver"]) {
+      expect(parseSalaryStructured("$25 - $30", "US", { description: t }), t).toMatchObject({ period: "hour", annualMin: 52_000 });
+    }
+  });
+});
+
 describe("what does not change", () => {
   it("a currency the size rule was not measured on is given no period", () => {
     expect(parseSalaryStructured("€18.00 - €22.00", "DE")).toMatchObject({ period: null, annualMin: 37_440 });

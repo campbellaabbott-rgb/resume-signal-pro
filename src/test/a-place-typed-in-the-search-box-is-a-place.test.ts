@@ -7,6 +7,7 @@
  * matched 2,564 rows and missed the 1,297 spelled "Austin, Texas". The pure
  * rules are walked here, then the shipped handler is asked the same questions.
  */
+import { spellingsOf } from "./helpers/city-state-spellings";
 import { AUSTIN_METRO } from "../../supabase/functions/_shared/location-terms";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { COUNTRY_NAMES, knownPlace, liftTrailingPlace, placeTerms, rankedPlaceParam } from "../../supabase/functions/job-board/query-place";
@@ -67,11 +68,11 @@ describe("the trailing place a query names (query-place.ts)", () => {
 });
 
 describe('"City, ST" is the city in that state, however the employer spells it', () => {
-  it("searches all three spellings and says it expanded", () => {
+  it("searches every spelling and says it expanded", () => {
     // Columbus has no metro of its own; Austin, Chicago and Denver do (a-chicago-search-includes-the-suburbs...).
-    expect(placeTerms("Columbus, OH")).toEqual({ terms: ["Columbus, OH", "Columbus, Ohio", "Columbus,OH"], expandedFrom: "Columbus, OH" });
-    expect(placeTerms("Columbus, Ohio").terms).toEqual(["Columbus, OH", "Columbus, Ohio", "Columbus,OH"]);
-    expect(rankedPlaceParam("Washington, DC")).toBe("Washington, DC|Washington, District of Columbia|Washington,DC");
+    expect(placeTerms("Columbus, OH")).toEqual({ terms: spellingsOf("Columbus", "OH", "Ohio"), expandedFrom: "Columbus, OH" });
+    expect(placeTerms("Columbus, Ohio").terms).toEqual(spellingsOf("Columbus", "OH", "Ohio"));
+    expect(rankedPlaceParam("Washington, DC")).toBe(spellingsOf("Washington", "DC", "District of Columbia").join("|"));
   });
 
   it("anything else reads exactly as the shared aliases always did", () => {

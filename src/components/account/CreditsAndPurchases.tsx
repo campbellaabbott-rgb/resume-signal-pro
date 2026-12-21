@@ -74,7 +74,7 @@ function CreditsAndPurchasesBody({ fetching, account, failed = false, onRetry }:
 
   if (failed) {
     return (
-      <div className="rounded-2xl border border-destructive/30 bg-destructive/[0.03] p-5 mb-6" role="alert" data-account-load-failed>
+      <div className="rounded-2xl border border-destructive/30 bg-destructive/[0.03] p-5 mb-6 scroll-mt-28" id="orders" role="alert" data-account-load-failed>
         <p className="text-sm font-semibold text-foreground mb-1">{t("accountPage.loadFailedTitle", "We couldn't load your credits and purchases")}</p>
         <p className="text-xs text-muted-foreground mb-3">
           {t("accountPage.loadFailedBody", "Nothing is lost: this is a problem reading them, not what you own. Try again in a moment.")}

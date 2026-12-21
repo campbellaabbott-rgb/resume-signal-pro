@@ -41,6 +41,7 @@
     "jobWidget": "Job board for your site"
   },
   "hero": {
+    "checkerHeadline": "A free CV checker that shows its work",
     "badge": "Live job board — every posting read from the employer's own hiring system",
     "freeScan": "Try Free Scan",
     "heading": "Stop guessing.",

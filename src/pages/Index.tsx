@@ -2370,13 +2370,12 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
             <AtsCoverage variant="strip" />
           </section>
         )}
-        {(landing || freeKeywordResult) && <Hero onFileSelect={handleFileSelect} />}
+        {(landing || freeKeywordResult) && <Hero onFileSelect={handleFileSelect} heading={landing ? { text: landing.heading, lang: landing.lang ?? "en" } : undefined} />}
 
         {/* Landing-variant copy: the query-specific promise, right under the tool */}
         {landing && !freeKeywordResult && (
           <section className="container max-w-2xl -mt-2 mb-8">
             <div className="rounded-2xl border border-border bg-card/60 p-5">
-              <h2 className="text-lg font-bold text-foreground mb-1.5">{landing.heading}</h2>
               <p className="text-sm text-muted-foreground mb-3">{landing.intro}</p>
               <ul className="space-y-1.5">
                 {landing.bullets.map((b) => (

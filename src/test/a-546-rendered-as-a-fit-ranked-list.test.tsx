@@ -160,12 +160,13 @@ describe("a 546 rendered as a fit-ranked list", () => {
   });
 
   it("behaviour: Try again re-scores, and a batch that failed once can succeed", async () => {
-    boardMock((ids, nth) => (nth < 2 ? { data: { code: "WORKER_RESOURCE_LIMIT" } } : scored(ids)));
+    // Two batches, each asked twice (2026-12-21), all four unanswered.
+    boardMock((ids, nth) => (nth < 4 ? { data: { code: "WORKER_RESOURCE_LIMIT" } } : scored(ids)));
     mount();
     const retry = await screen.findByRole("button", { name: /Try again/i });
     fireEvent.click(retry);
     await waitFor(() => expect(screen.getAllByRole("listitem").length).toBe(5));
     expect(screen.queryByText(/could not be scored just now/)).toBeNull();
-    expect(fitCalls().length).toBe(4);
+    expect(fitCalls().length).toBe(6);
   });
 });

@@ -1663,7 +1663,9 @@ const PINNED = {
   // 2026-09-09.115 (more-jobs-1221, board/1221-more-jobs): rationale comments in sources.ts and nine
   // sibling modules moved to docs/job-board-index-notes.md to free upload room. No code changed.
   // Then 264 boards appended; sources.ts CHANGED (catalogSize 44,592, above).
-  buildVersion: "2026-09-09.115",
+  // 2026-09-09.116 (sweep-1221-jobs): pay per day, class or order is never an hourly wage, and a city
+  // is found however the employer spelled it. sources.ts and the catalog unchanged.
+  buildVersion: "2026-09-09.116",
 };
 
 /**

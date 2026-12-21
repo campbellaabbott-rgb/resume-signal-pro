@@ -5,6 +5,7 @@
 // area's employers list Schaumburg, Naperville, Oak Brook. "Chicagoland" found
 // 6 postings of any kind. Every suburb added was checked live for a namesake
 // elsewhere; the ones with one stay out, and this test keeps them out.
+import { spellingsOf } from "./helpers/city-state-spellings";
 import { describe, expect, it } from "vitest";
 import {
   AUSTIN_METRO, BASTROP_TX, CHICAGO_METRO, DENVER_METRO, METRO_ALIASES, METRO_STATE, locationTerms, rankedLocationParam,
@@ -95,7 +96,7 @@ describe("a city typed with its state reads the metro only in that state (job-bo
 
   it("other City, ST places keep their three spellings", async () => {
     const { placeTerms } = await import("../../supabase/functions/job-board/query-place");
-    expect(placeTerms("Columbus, OH").terms).toEqual(["Columbus, OH", "Columbus, Ohio", "Columbus,OH"]);
+    expect(placeTerms("Columbus, OH").terms).toEqual(spellingsOf("Columbus", "OH", "Ohio"));
   });
 });
 
@@ -128,7 +129,7 @@ describe("Bastrop joins the Austin metro only with its state", () => {
     expect(placeTerms("Bastrop, TX").terms).toEqual(BASTROP_TX);
     expect(placeTerms("Bastrop, Texas").terms).toEqual(BASTROP_TX);
     const la = placeTerms("Bastrop, LA").terms;
-    expect(la).toEqual(["Bastrop, LA", "Bastrop, Louisiana", "Bastrop,LA"]);
+    expect(la).toEqual(spellingsOf("Bastrop", "LA", "Louisiana"));
     expect(matches("Bastrop, TX", la)).toBe(false);
     expect(matches("Bastrop, LA", la)).toBe(true);
   });

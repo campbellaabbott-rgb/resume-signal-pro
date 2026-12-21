@@ -29,6 +29,8 @@ export function AddApplication({ onAdd }: { onAdd: (a: NewApplication) => Promis
   const [note, setNote] = useState<Note>(null);
   const seq = useRef(0);
   const boxRef = useRef<HTMLInputElement>(null);
+  // The role the last link filled in: the next link takes it away again, but never one the person typed.
+  const filledRole = useRef("");
 
   const clearLink = () => { seq.current++; setLink(null); setJob(null); setNote(null); };
 
@@ -41,6 +43,9 @@ export function AddApplication({ onAdd }: { onAdd: (a: NewApplication) => Promis
     setLink(typed.url);
     setJob(null);
     setBox("");
+    const old = filledRole.current;
+    filledRole.current = "";
+    if (old) setRole((v) => (v === old ? "" : v));
     setNote("reading");
     void readJobLink(typed.url).then((found) => {
       if (mine !== seq.current) return;
@@ -48,7 +53,7 @@ export function AddApplication({ onAdd }: { onAdd: (a: NewApplication) => Promis
       setNote(found?.company && found.role ? "filled" : "unread");
       // What the person typed while it was read is theirs.
       if (found?.company) setBox((v) => v || found.company);
-      if (found?.role) setRole((v) => v || found.role);
+      if (found?.role) { filledRole.current = found.role; setRole((v) => v || found.role); }
       if (!found?.company) boxRef.current?.focus();
     });
     return true;
