@@ -40,6 +40,9 @@
     "resumeDescriptionOnlyHidden": "{{n}} Anzeigen, die „{{role}}“ nur in ihrer Beschreibung nennen, sind ausgeblendet — suchen Sie selbst danach, um sie zu sehen.",
     "matchesSearchedNear": "Live-Jobbörsen von Unternehmen nach {{role}} in der Nähe von {{place}} durchsucht — Beruf und Ort, die dieser Lebenslauf nennt — und dann mit derselben deterministischen Passungsbewertung wie Ihr Bericht sortiert.",
     "matchesSearchedWidened": "Gerade gibt es wenige Stellen als {{role}} in {{city}}, deshalb haben wir ganz {{place}} durchsucht — Beruf und Ort, die dieser Lebenslauf nennt — und dann mit derselben deterministischen Passungsbewertung wie Ihr Bericht sortiert.",
-    "matchesSearchedRemote": "Live-Jobbörsen von Unternehmen nach Remote-Stellen als {{role}} in {{place}} durchsucht — Beruf und Ort, die dieser Lebenslauf nennt — und dann mit derselben deterministischen Passungsbewertung wie Ihr Bericht sortiert."
+    "matchesSearchedRemote": "Live-Jobbörsen von Unternehmen nach Remote-Stellen als {{role}} in {{place}} durchsucht — Beruf und Ort, die dieser Lebenslauf nennt — und dann mit derselben deterministischen Passungsbewertung wie Ihr Bericht sortiert.",
+    "applyUndo": "Nicht beworben",
+    "applyUndone": "Rückgängig gemacht. Der Tracker ist wieder wie vorher.",
+    "applyUndoFailed": "Das ließ sich nicht rückgängig machen. Der Status dieser Stelle steht im Konto."
   }
 }

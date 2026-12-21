@@ -141,6 +141,10 @@ import { MCP_CHOOSER_HOSTS } from "@/config/mcp-tools";
 // user_applications gained board columns after the last typegen — untyped
 // access until Lovable regenerates types.ts.
 const appsTable = () => (supabase as unknown as { from: (t: string) => any }).from("user_applications");
+/** What puts a tracker row back as it was before an Apply click marked it. */
+type AppliedUndo = { created: true; userId: string } | { created: false; userId: string; appliedAt: string };
+/** What an Apply click did to the tracker: whether it is marked, and the undo when this click changed a row. */
+type AppliedWrite = { ok: boolean; undo: AppliedUndo | null };
 const searchesTable = () => (supabase as unknown as { from: (t: string) => any }).from("user_job_searches");
 
 /**
@@ -4236,27 +4240,66 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // The tracker fills itself on Apply clicks (below) but did so silently —
   // surface it when the user comes back from the company's site, so they know
   // the row exists and can fix it if they didn't actually submit.
-  const appliedNotice = useRef<{ company: string; role: string; ts: number } | null>(null);
+  const appliedNotice = useRef<{ jobId: string; company: string; role: string; ts: number; write: Promise<AppliedWrite> } | null>(null);
+  /**
+   * "I DIDN'T APPLY": THE ROW GOES BACK TO WHAT IT WAS BEFORE THE CLICK. A row
+   * the click created is removed; a saved one is saved again with the date it
+   * had. Only a row still marked applied is touched, and an undo that changed
+   * no row says so instead of clearing the mark.
+   */
+  const undoApplied = async (jobId: string, undo: AppliedUndo) => {
+    let changed = false;
+    try {
+      const table = "appliedAt" in undo ? appsTable().update({ status: "saved", applied_at: undo.appliedAt }) : appsTable().delete();
+      const { data, error: undoErr } = await table.eq("user_id", undo.userId).eq("job_id", jobId).eq("status", "applied").select("id");
+      changed = !undoErr && Array.isArray(data) && data.length > 0;
+    } catch { /* said below */ }
+    if (!changed) {
+      toast({ title: t("boardUi.applyUndoFailed", "Couldn't undo that. Check this job's status in your account."), variant: "destructive" });
+      return;
+    }
+    const without = (prev: Set<string>) => { const n = new Set(prev); n.delete(jobId); return n; };
+    setAppliedIds(without);
+    if (undo.created) setSavedIds(without);
+    toast({ title: t("boardUi.applyUndone", "Undone. Your tracker is as it was before.") });
+  };
   useEffect(() => {
-    const onVisible = () => {
+    const onVisible = async () => {
       const n = appliedNotice.current;
       if (document.visibilityState !== "visible" || !n) return;
       if (Date.now() - n.ts > 45 * 60_000) { appliedNotice.current = null; return; }
       appliedNotice.current = null;
+      // What the click wrote decides what is said: nothing was marked when the
+      // write failed, and there is an undo only for a row this click changed.
+      const { ok, undo } = await n.write;
+      if (!ok) return;
       toast({
+        ...(undo ? { duration: 15_000, action: { label: t("boardUi.applyUndo", "I didn't apply"), onClick: () => { void undoApplied(n.jobId, undo); } } } : {}),
         title: t("jobsPage.appliedMarkedTitle", "Marked as applied in your tracker"),
         description: t("jobsPage.appliedMarkedBody", "{{role}} at {{company}} — if you didn't submit, change its status in your account.", { role: n.role, company: n.company }),
       });
     };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
+    const listen = () => { void onVisible(); };
+    document.addEventListener("visibilitychange", listen);
+    return () => document.removeEventListener("visibilitychange", listen);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t]);
 
   // Signed-in Apply clicks promote the row to 'applied' (never downgrading
   // a richer status) — the tracker fills itself.
   const promoteApplied = async (job: BoardJob) => {
     if (!session) return;
-    appliedNotice.current = { company: job.company, role: job.title, ts: Date.now() };
+    // A second click on the same posting changes nothing, so the undo of the
+    // first one is still the one to offer.
+    const earlier = appliedNotice.current?.jobId === job.id ? appliedNotice.current.write : null;
+    const write = writeApplied(job, session.user.id).then(async (w) => {
+      const first = !w.undo && earlier ? await earlier : null;
+      return first?.undo ? first : w;
+    });
+    appliedNotice.current = { jobId: job.id, company: job.company, role: job.title, ts: Date.now(), write };
+    await write;
+  };
+  const writeApplied = async (job: BoardJob, userId: string): Promise<AppliedWrite> => {
     // THE DAY THE READER CLICKED, ON THEIR OWN CALENDAR (S10-159). The update
     // wrote the UTC day and the insert took the database's current_date (UTC
     // too), so an evening click in the Americas was dated tomorrow.
@@ -4267,13 +4310,22 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     const markApplied = () => setAppliedIds((prev) => (prev.has(job.id) ? prev : new Set(prev).add(job.id)));
     try {
       if (savedIds.has(job.id)) {
+        // The date the saved row carries, read first: the undo puts it back.
+        // A failed read costs the undo, never the marking.
+        let before: { applied_at?: string | null } | null = null;
+        try {
+          const { data } = await appsTable().select("applied_at").eq("user_id", userId).eq("job_id", job.id).eq("status", "saved").maybeSingle();
+          before = data;
+        } catch { /* no undo */ }
         const { error: upErr } = await appsTable().update({ status: "applied", applied_at: appliedOn })
-          .eq("user_id", session.user.id).eq("job_id", job.id).eq("status", "saved");
-        if (!upErr) markApplied();
+          .eq("user_id", userId).eq("job_id", job.id).eq("status", "saved");
+        if (upErr) return { ok: false, undo: null };
+        markApplied();
+        return { ok: true, undo: before?.applied_at ? { created: false, userId, appliedAt: before.applied_at } : null };
       } else {
         setSavedIds((prev) => new Set(prev).add(job.id));
         const { error: insErr } = await appsTable().insert({
-          user_id: session.user.id,
+          user_id: userId,
           company: job.company,
           role: job.title,
           status: "applied",
@@ -4282,9 +4334,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           apply_url: job.applyUrl,
           location: job.location,
         });
-        if (!insErr) markApplied();
+        if (insErr) return { ok: false, undo: null };
+        markApplied();
+        return { ok: true, undo: { created: true, userId } };
       }
     } catch { /* the tracker is a convenience: a failed write never blocks the click */ }
+    return { ok: false, undo: null };
   };
 
   // `alert` = the caller promised the user an email ("Alert me when this
