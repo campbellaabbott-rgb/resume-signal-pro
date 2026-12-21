@@ -109,10 +109,9 @@ vi.mock("@/components/account/MorningQueuePanel", () => ({ MorningQueuePanel: ()
 vi.mock("@/components/account/ApplyProfilePanel", () => ({ ApplyProfilePanel: () => null }));
 vi.mock("@/components/account/PendingQuestionsPanel", () => ({ PendingQuestionsPanel: () => null }));
 vi.mock("@/components/account/ApplyQueuePanel", () => ({ ApplyQueuePanel: () => null }));
-vi.mock("@/components/account/AccountNav", () => ({ AccountNav: () => null }));
+vi.mock("@/components/account/AccountNav", () => ({ AccountNav: () => null, SettingsJumps: () => null }));
 vi.mock("@/components/account/GapReport", () => ({ GapReport: () => null }));
 vi.mock("@/components/account/InterviewsHub", () => ({ InterviewsHub: () => null }));
-vi.mock("@/components/account/SetupChecklist", () => ({ SetupChecklist: () => null }));
 vi.mock("@/components/account/AgentBridgeCard", () => ({ AgentBridgeCard: () => null }));
 vi.mock("@/components/account/AgentStatusBand", () => ({ AgentStatusBand: () => null }));
 vi.mock("@/components/account/NotificationsPanel", () => ({ NotificationsPanel: () => null }));
@@ -128,6 +127,7 @@ vi.mock("@/components/account/JobsForYouCard", () => ({
 }));
 
 import Account from "../pages/Account";
+import { EveryAccountView, openView } from "./helpers/account-views";
 
 vi.setConfig(MOUNT_TEST_BUDGET);
 
@@ -142,13 +142,9 @@ const app = (n: number, over: Row = {}): Row => ({
 
 const settle = async () => { await act(async () => { for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0)); }); };
 const mount = async () => {
-  const view = render(<MemoryRouter><Account /></MemoryRouter>);
+  const view = render(<EveryAccountView><Account /></EveryAccountView>);
   await settle();
   return view;
-};
-const weekTile = () => {
-  const label = [...document.querySelectorAll("p")].find((p) => p.textContent === "Applied this week");
-  return label?.previousElementSibling?.textContent ?? null;
 };
 const goalLine = () => screen.getByTestId("weekly-goal-line").textContent;
 
@@ -167,17 +163,18 @@ describe("A: the reads key on who is signed in", () => {
     const before = world.reads.length;
     expect(before).toBeGreaterThan(0);
     auth.session = { access_token: "jwt-refreshed", user: { id: "u1" } };
-    view.rerender(<MemoryRouter><Account /></MemoryRouter>);
+    view.rerender(<EveryAccountView><Account /></EveryAccountView>);
     await settle();
     expect(world.reads.length).toBe(before);
   });
 });
 
 describe("B: a refused matching save changes nothing and keeps the text", () => {
+  const mountResume = async () => { const v = await mount(); await openView("resume"); return v; };
   it("says so in the page's words, and the paste box keeps what was pasted", async () => {
     world.db.user_scans = [{ id: "s1", ats_score: 70, created_at: "2026-12-01T00:00:00Z", resume_text: "x".repeat(200) }];
     world.fail = [{ table: "user_profiles", op: "upsert" }];
-    await mount();
+    await mountResume();
     fireEvent.click(screen.getByRole("button", { name: "Paste a résumé" }));
     const box = screen.getByRole("textbox", { name: /Paste your résumé text here/ }) as HTMLTextAreaElement;
     const text = "Registered nurse with ten years of ward experience. ".repeat(4);
@@ -191,7 +188,7 @@ describe("B: a refused matching save changes nothing and keeps the text", () => 
 
   it("positive control: a save that lands closes the box", async () => {
     world.db.user_scans = [{ id: "s1", ats_score: 70, created_at: "2026-12-01T00:00:00Z", resume_text: "x".repeat(200) }];
-    await mount();
+    await mountResume();
     fireEvent.click(screen.getByRole("button", { name: "Paste a résumé" }));
     fireEvent.change(screen.getByRole("textbox", { name: /Paste your résumé text here/ }), { target: { value: "y".repeat(150) } });
     fireEvent.click(screen.getByRole("button", { name: "Use this résumé for matching" }));
@@ -202,17 +199,15 @@ describe("B: a refused matching save changes nothing and keeps the text", () => 
 });
 
 describe("C and F: one week, counted over every sent application", () => {
-  it("the tile and the weekly goal agree on the Monday week; last Sunday is last week", async () => {
+  it("the weekly goal counts the Monday week; last Sunday is last week", async () => {
     world.db.user_applications = [app(1), app(2), app(3, { applied_at: ymd(sunday) }), app(4, { status: "saved" })];
     await mount();
-    expect(weekTile()).toBe("2");
     expect(goalLine()).toMatch(/^2 applied this week/);
   });
 
   it("150 applications this week read as 150 though the page holds 100", async () => {
     world.db.user_applications = Array.from({ length: 150 }, (_, i) => app(i + 1));
     await mount();
-    expect(weekTile()).toBe("150");
     expect(goalLine()).toMatch(/^150 applied this week/);
     expect(document.querySelector("[data-week-capped]")).toBeNull();
   });
@@ -259,7 +254,7 @@ describe("E: a refused write says so and keeps what was there", () => {
     world.db.user_applications = [app(1)];
     world.fail = [{ table: "user_applications", op: "insert" }];
     await mount();
-    const company = screen.getByRole("textbox", { name: "Company" }) as HTMLInputElement;
+    const company = screen.getByRole("textbox", { name: "Job link or company" }) as HTMLInputElement;
     fireEvent.change(company, { target: { value: "Acme" } });
     fireEvent.click(screen.getByRole("button", { name: /^Add$/ }));
     await settle();
@@ -274,7 +269,7 @@ describe("E: a refused write says so and keeps what was there", () => {
   it("positive control: an add that lands clears the form", async () => {
     world.db.user_applications = [app(1)];
     await mount();
-    const company = screen.getByRole("textbox", { name: "Company" }) as HTMLInputElement;
+    const company = screen.getByRole("textbox", { name: "Job link or company" }) as HTMLInputElement;
     fireEvent.change(company, { target: { value: "Acme" } });
     fireEvent.click(screen.getByRole("button", { name: /^Add$/ }));
     await settle();

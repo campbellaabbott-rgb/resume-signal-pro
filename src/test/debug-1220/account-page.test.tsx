@@ -104,9 +104,8 @@ vi.mock("@/components/account/MorningQueuePanel", () => ({ MorningQueuePanel: ()
 vi.mock("@/components/account/ApplyProfilePanel", () => ({ ApplyProfilePanel: () => null }));
 vi.mock("@/components/account/PendingQuestionsPanel", () => ({ PendingQuestionsPanel: () => null }));
 vi.mock("@/components/account/ApplyQueuePanel", () => ({ ApplyQueuePanel: () => null }));
-vi.mock("@/components/account/AccountNav", () => ({ AccountNav: () => null }));
+vi.mock("@/components/account/AccountNav", () => ({ AccountNav: () => null, SettingsJumps: () => null }));
 vi.mock("@/components/account/GapReport", () => ({ GapReport: () => null }));
-vi.mock("@/components/account/SetupChecklist", () => ({ SetupChecklist: () => null }));
 vi.mock("@/components/account/AgentBridgeCard", () => ({ AgentBridgeCard: () => null }));
 vi.mock("@/components/account/AgentStatusBand", () => ({ AgentStatusBand: () => null }));
 vi.mock("@/components/account/NotificationsPanel", () => ({ NotificationsPanel: () => null }));
@@ -120,6 +119,7 @@ vi.mock("@/components/account/LocalHistoryOffer", () => ({ LocalHistoryOffer: ()
 vi.mock("@/components/account/JobsForYouCard", () => ({ JobsForYouCard: ({ resumeText }: { resumeText: string | null }) => <div data-testid="jfy">{resumeText}</div> }));
 
 import Account from "../../pages/Account";
+import { EveryAccountView, openView } from "../helpers/account-views";
 
 vi.setConfig(MOUNT_TEST_BUDGET);
 
@@ -131,7 +131,7 @@ const app = (n: number, over: Row = {}): Row => ({
 });
 const SCAN = { id: "s1", ats_score: 70, label: "Analyst CV", industry: "tech", created_at: "2026-12-01T00:00:00Z", resume_text: "Data analyst with SQL and Python. ".repeat(10) };
 const settle = async () => { await act(async () => { for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0)); }); };
-const mount = async () => { const v = render(<MemoryRouter><Account /></MemoryRouter>); await settle(); return v; };
+const mount = async () => { const v = render(<EveryAccountView><Account /></EveryAccountView>); await settle(); return v; };
 
 beforeEach(() => {
   world.db = { user_scans: [SCAN], user_profiles: [], user_applications: [] };
@@ -152,7 +152,7 @@ it("an application added by hand is dated the reader's own day", async () => {
     vi.setSystemTime(new Date("2026-12-21T02:00:00Z")); // Sunday the 20th, 9 pm in New York
     world.db.user_applications = [app(1)];
     await mount();
-    fireEvent.change(screen.getByRole("textbox", { name: "Company" }), { target: { value: "Acme" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Job link or company" }), { target: { value: "Acme" } });
     fireEvent.click(screen.getByRole("button", { name: /^Add$/ }));
     await settle();
     expect(world.inserted).toMatchObject({ company: "Acme", applied_at: "2026-12-20" });
@@ -196,7 +196,7 @@ it("a failed read of the matching résumé is said, and is not a new account", a
   world.fail = [{ table: "user_profiles", op: "select" }];
   await mount();
   expect(screen.getByRole("alert").textContent).toContain("We couldn't load your matching résumé");
-  expect(screen.queryByTestId("quiet-tools")).toBeNull();
+  expect(screen.queryByTestId("welcome-resume")).toBeNull();
 
   world.fail = [];
   world.db.user_profiles = [{ user_id: "u1", matching_scan_id: null, matching_resume_text: SCAN.resume_text, target_score: 80 }];
@@ -209,7 +209,7 @@ it("a failed read of the matching résumé is said, and is not a new account", a
 it("positive control: an account with nothing saved is still welcomed as new", async () => {
   world.db.user_scans = [];
   await mount();
-  expect(screen.getByTestId("quiet-tools")).toBeTruthy();
+  expect(screen.getByTestId("welcome-resume")).toBeTruthy();
 });
 
 // An update that matches no row answers with no error, and the page kept
@@ -218,7 +218,7 @@ it("a stage change that updated no row goes back and says so", async () => {
   world.db.user_applications = [app(1, { status: "applied" })];
   world.noRow = ["user_applications"];
   await mount();
-  const stage = () => screen.getAllByRole("combobox").find((s) => (s as HTMLSelectElement).value === "applied" || (s as HTMLSelectElement).value === "offer") as HTMLSelectElement;
+  const stage = () => screen.getAllByRole("combobox", { name: "Application status" }).filter((s) => !s.closest("form")).find((s) => (s as HTMLSelectElement).value === "applied" || (s as HTMLSelectElement).value === "offer") as HTMLSelectElement;
   fireEvent.change(stage(), { target: { value: "offer" } });
   expect(stage().value).toBe("offer");
   await settle();
@@ -229,7 +229,7 @@ it("a stage change that updated no row goes back and says so", async () => {
 it("positive control: a stage change that lands stays, with no message", async () => {
   world.db.user_applications = [app(1, { status: "applied" })];
   await mount();
-  const stage = screen.getAllByRole("combobox").find((s) => (s as HTMLSelectElement).value === "applied") as HTMLSelectElement;
+  const stage = screen.getAllByRole("combobox", { name: "Application status" }).filter((s) => !s.closest("form")).find((s) => (s as HTMLSelectElement).value === "applied") as HTMLSelectElement;
   fireEvent.change(stage, { target: { value: "offer" } });
   await settle();
   expect(stage.value).toBe("offer");
@@ -258,6 +258,7 @@ it.each(["error", "no row"])("a fix-list tick whose save fails (%s) goes back an
   world.db.user_applications = [app(1)];
   if (how === "error") world.fail = [{ table: "user_scans", op: "update" }]; else world.noRow = ["user_scans"];
   await mount();
+  await openView("resume");
   const tick = () => screen.getAllByRole("checkbox")[0] as HTMLInputElement;
   fireEvent.click(tick());
   expect(tick().checked).toBe(true);
@@ -267,9 +268,10 @@ it.each(["error", "no row"])("a fix-list tick whose save fails (%s) goes back an
 });
 
 it("a version name whose save changes no row goes back and says so", async () => {
-  world.db.user_scans = [SCAN]; world.noRow = ["user_scans"];
+  world.db.user_scans = [SCAN, { ...SCAN, id: "s0", label: "Older CV" }]; world.noRow = ["user_scans"];
   await mount();
-  fireEvent.click(screen.getByTitle("Click to name this version"));
+  await openView("resume");
+  fireEvent.click(screen.getAllByTitle("Click to name this version")[0]);
   const box = screen.getByRole("textbox", { name: "Name this version…" });
   fireEvent.change(box, { target: { value: "Renamed CV" } });
   fireEvent.blur(box);
@@ -289,7 +291,7 @@ it("the follow-up draft names the day applied, and no date when there is none", 
     app(2, { applied_at: null, status_changed_at: ago(15) }),
   ];
   await mount();
-  for (const b of screen.getAllByRole("button", { name: "Copy follow-up draft" }).slice(0, 2)) fireEvent.click(b);
+  for (const b of screen.getAllByRole("button", { name: "Copy follow-up draft", hidden: true }).slice(0, 2)) fireEvent.click(b);
   await settle();
   expect(copied[0]).toMatch(/I applied for the Role 1 role on (4 Mar|Mar 4),? 2026 and/);
   expect(copied[1]).toContain("I applied for the Role 2 role and remain");

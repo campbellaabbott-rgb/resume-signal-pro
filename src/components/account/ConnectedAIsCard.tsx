@@ -4,16 +4,14 @@
  *
  * A key minted for a person's AI could only be replaced by minting another,
  * and the account page never said one existed; the market pulse could only be
- * left from a link in one of its mails. Two cards, read from account-settings
- * in one call:
+ * left from a link in one of its mails. Both are read from account-settings in
+ * one call; the mail half sits inside the one email card (2026-12-21):
  *   - Connected AIs (#connected): each live key this account minted, by its
  *     prefix, with when it was made and last used, and Revoke, which stops it
  *     at once. Never the key itself: it is shown once, when minted.
- *   - Email preferences (#mail): the market pulse rows under the account's
+ *   - EmailPreferencesCard (#mail, in NotificationsPanel): the market pulse rows under the account's
  *     proven address, each with Stop, and a plain sentence when that address
- *     is on the do-not-mail list (S14X-107). Saved-search alerts are switched on
- *     their own card; every other mail we send carries its own unsubscribe
- *     link. While the address is unproven the card says so instead of listing
+ *     is on the do-not-mail list (S14X-107). While the address is unproven the card says so instead of listing
  *     a list that may be a stranger's.
  * A failed read says so with Try again; it never shows an empty list as fact.
  * Every string goes through t(key, English default).
@@ -23,11 +21,12 @@ import { useTranslation } from "react-i18next";
 import { industryName } from "@/lib/version-name";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { Bot, Mail } from "lucide-react";
+import { Bot } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { MAILBOX_PROOF_LIVE } from "@/components/account/CreditsAndPurchases";
 import { date as fmtDate } from "@/lib/format";
 import { CardBoundary } from "@/components/account-settings/CardBoundary";
+import { NotificationsPanel } from "@/components/account/NotificationsPanel";
 import { failureOf, failureText, withTimeout, type CallFailure } from "@/lib/settings-call";
 
 export type Connector = { id: string; prefix: string; name: string; createdAt: string; lastUsedAt: string | null };
@@ -129,11 +128,7 @@ export function EmailPreferencesCard({ mail, mailboxProven, mailStopped, busy, o
     off: t("accountMail.pulseOff", "Off"),
   };
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 mb-6 scroll-mt-28" id="mail" data-mail-card>
-      <div className="flex items-center gap-2 mb-2">
-        <Mail className="w-4 h-4 text-primary" />
-        <h2 className="font-semibold text-foreground text-sm">{t("accountMail.title", "Email preferences")}</h2>
-      </div>
+    <div data-mail-card>
       {!mailboxProven ? (
         <p className="text-xs text-muted-foreground" data-mail-unproven>
           {/* Names only a sign-in that is live (S12-002's lesson): while no
@@ -164,17 +159,16 @@ export function EmailPreferencesCard({ mail, mailboxProven, mailStopped, busy, o
               </button>
             )}
           </div>
-          <p className="text-xs text-muted-foreground mt-2">
-            {t("settingsCards.mail.others", "Saved-search emails and the Apply Agent's morning email are switched on the Emails & alerts card above, which lists every email we may send. Every other mail we send carries its own unsubscribe link.")}{" "}
-            <a href="#emails" className="text-primary hover:underline">{t("settingsCards.mail.othersOpen", "Go to Emails & alerts")}</a>
-          </p>
         </>
       )}
     </div>
   );
 }
 
-/** Reads account-settings once and renders both cards; revoke and stop act through it. In its own error boundary. */
+/**
+ * Reads account-settings once for the one email card and the connected AIs;
+ * revoke and stop act through it. In its own error boundary.
+ */
 export function AccountSettingsCards() {
   return <CardBoundary name="connected-and-mail"><AccountSettingsCardsBody /></CardBoundary>;
 }
@@ -231,40 +225,46 @@ function AccountSettingsCardsBody() {
     }
   };
 
-  if (failed) {
-    return (
-      <div className="rounded-2xl border border-border bg-card p-5 mb-6 scroll-mt-28" id="connected" data-settings-failed={failed}>
-        {/* The email-preferences card's anchor, so "Go to Email preferences" (NotificationsPanel) lands on this Try again rather than nowhere (walk 2026-12-19). */}
-        <span id="mail" className="block scroll-mt-28" aria-hidden="true" />
-        <p className="text-xs text-muted-foreground">
-          {t("accountConnected.readFailed", "We couldn't load your connected AIs and mail settings just now.")}{" "}
-          {failed !== "refused" && <span data-settings-failure>{failureText(t, failed, "")}{" "}</span>}
-          <button type="button" onClick={() => void load()} className="text-primary hover:underline">{t("accountConnected.retry", "Try again")}</button>
-        </p>
-      </div>
-    );
-  }
-  if (!settings) {
-    return (
-      <p className="flex items-center gap-2 text-xs text-muted-foreground mb-6" role="status" id="connected" data-settings-loading>
-        {t("settingsCards.connected.loading", "Reading your connected AIs and mail settings…")}
-      </p>
-    );
-  }
+  const unread = failed ? (
+    <p className="text-xs text-muted-foreground" data-settings-failed={failed}>
+      {t("accountConnected.readFailed", "We couldn't load your connected AIs and mail settings just now.")}{" "}
+      {failed !== "refused" && <span data-settings-failure>{failureText(t, failed, "")}{" "}</span>}
+      <button type="button" onClick={() => void load()} className="text-primary hover:underline">{t("accountConnected.retry", "Try again")}</button>
+    </p>
+  ) : !settings ? (
+    <p className="text-xs text-muted-foreground" role="status" data-settings-loading>
+      {t("settingsCards.connected.loading", "Reading your connected AIs and mail settings…")}
+    </p>
+  ) : null;
   return (
     <>
-      <ConnectedAIsCard
-        connectors={settings.connectors}
-        busy={busy}
-        onRevoke={(id) => void act({ action: "revoke_connector", keyId: id }, t("accountConnected.revoked", "Revoked. That AI can no longer reach your account."))}
-      />
-      <EmailPreferencesCard
-        mail={settings.mail}
-        mailboxProven={settings.mailboxProven}
-        mailStopped={settings.mailStopped ?? null}
-        busy={busy}
-        onPulseOff={() => void act({ action: "pulse_off" }, t("accountMail.pulseStopped", "The market pulse is stopped."))}
-      />
+      <NotificationsPanel mail={unread ?? (settings && (
+        <EmailPreferencesCard
+          mail={settings.mail}
+          mailboxProven={settings.mailboxProven}
+          mailStopped={settings.mailStopped ?? null}
+          busy={busy}
+          onPulseOff={() => void act({ action: "pulse_off" }, t("accountMail.pulseStopped", "The market pulse is stopped."))}
+        />
+      ))} />
+      {!failed && settings ? (
+        <CardBoundary name="connected"><ConnectedAIsCard
+          connectors={settings.connectors}
+          busy={busy}
+          onRevoke={(id) => void act({ action: "revoke_connector", keyId: id }, t("accountConnected.revoked", "Revoked. That AI can no longer reach your account."))}
+        /></CardBoundary>
+      ) : (
+        <div className="rounded-2xl border border-border bg-card p-5 mb-6 scroll-mt-28" id="connected">
+          <h2 className="font-semibold text-foreground text-sm mb-1">{t("accountConnected.title", "Connected AIs")}</h2>
+          {/* The email card above says what failed; this one only that it did. */}
+          {failed ? (
+            <p className="text-xs text-muted-foreground" data-connected-failed>
+              {t("settingsCards.boundary.failed", "This part of your account couldn't load. Nothing in it was changed.")}{" "}
+              <button type="button" onClick={() => void load()} className="text-primary hover:underline">{t("accountConnected.retry", "Try again")}</button>
+            </p>
+          ) : unread}
+        </div>
+      )}
     </>
   );
 }

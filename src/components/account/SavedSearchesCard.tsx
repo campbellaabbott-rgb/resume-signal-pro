@@ -2,18 +2,25 @@
 // from the job-board list action (countOnly + newSince watermark) — one
 // cheap SQL count per search, no AI. Opening a search advances the
 // watermark and lands on /jobs with the filters applied.
+//
+// THE ROWS OF THE ONE EMAIL CARD (2026-12-21). Each search was listed twice on
+// the page, here with a bell and under Emails & alerts with a checkbox. It is
+// one row now, inside NotificationsPanel, with every control it had: open,
+// email on or off, rhythm, fit bar, delete. The read's loading, failed and
+// empty states moved here with it: a failed read is said, never an empty list.
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { BellRing, ExternalLink, Search, Trash2 } from "lucide-react";
+import { BellRing, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { writeWithDigestLocale } from "@/lib/saved-search-locale";
 import { invokeJobBoard } from "@/lib/invoke-job-board";
 import { searchToQuery, searchToBoardBody, type JobSearchParams } from "@/lib/job-search-params";
 import { count as fmtCount } from "@/lib/format";
-import { SAVED_SEARCHES_CHANGED } from "@/components/account/NotificationsPanel";
+import { SEARCHES_CHANGED_EVENT as SAVED_SEARCHES_CHANGED } from "@/lib/account-job-actions";
+import { failureOf, failureText, withTimeout, type CallFailure } from "@/lib/settings-call";
 import { readSavedSearches } from "@/lib/saved-searches-read";
 
 /**
@@ -67,6 +74,10 @@ export function SavedSearchesCard() {
   const [searches, setSearches] = useState<SavedSearch[]>([]);
   const [newCounts, setNewCounts] = useState<Record<string, { n: number; capped: boolean }>>({});
   const [loaded, setLoaded] = useState(false);
+  const [failure, setFailure] = useState<CallFailure | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  // A row whose write is in flight is held: a second press waits for the answer.
+  const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
 
   // A later read wins; an earlier one still in flight lands nowhere.
   const readSeq = useRef(0);
@@ -83,10 +94,11 @@ export function SavedSearchesCard() {
     const load = async (withCounts: boolean) => {
       const seq = ++readSeq.current;
       // The page's one read of the saved searches, shared with the other cards (lib/saved-searches-read).
-      const { data } = await readSavedSearches().catch(() => ({ data: undefined }));
+      const { data, error } = await withTimeout(readSavedSearches()).catch((e: unknown) => ({ data: undefined, error: e }));
       if (seq !== readSeq.current) return;
-      // A failed re-read keeps what is on screen; a failed first read shows nothing.
-      if (!Array.isArray(data)) { setLoaded(true); return; }
+      // A failed re-read keeps what is on screen; a failed first read says so.
+      if (error || !Array.isArray(data)) { setFailure(failureOf(error)); return; }
+      setFailure(null);
       const rows: SavedSearch[] = data;
       setSearches(rows);
       setLoaded(true);
@@ -133,7 +145,7 @@ export function SavedSearchesCard() {
     };
     window.addEventListener(SAVED_SEARCHES_CHANGED, reload);
     return () => { mounted.current = false; readSeq.current++; window.removeEventListener(SAVED_SEARCHES_CHANGED, reload); };
-  }, []);
+  }, [attempt]);
 
   /** Said to the page after a change here lands, so Emails & alerts and Companies you follow re-read it. */
   const saidChanged = () => {
@@ -165,50 +177,66 @@ export function SavedSearchesCard() {
   // resolves with {error} when the database refuses it; it rejects only when
   // the network fails. Both put the row back as it was and say so, so a bell
   // never shows an email alert that is not on, or a bar that was not saved.
-  const settle = (write: PromiseLike<{ error?: unknown } | null | undefined>, undo: () => void) => {
-    const back = () => {
-      undo();
-      toast.error(t("accountView.digestSaveFailed", "Couldn't save that change to your email alert, so it is back as it was. Try again."));
+  const settle = async (id: string, change: Partial<SavedSearch>, undo: Partial<SavedSearch>) => {
+    if (pending.has(id)) return;
+    const patch = (v: Partial<SavedSearch>) => setSearches((prev) => prev.map((x) => (x.id === id ? { ...x, ...v } : x)));
+    const hold = (on: boolean) => setPending((prev) => { const n = new Set(prev); if (on) n.add(id); else n.delete(id); return n; });
+    const back = (e: unknown) => {
+      if (!mounted.current) return;
+      patch(undo);
+      const kind = failureOf(e);
+      toast.error(kind === "refused"
+        ? t("accountView.digestSaveFailed", "Couldn't save that change to your email alert, so it is back as it was. Try again.")
+        : `${t("settingsCards.notif.notSaved", "That change was not saved.")} ${failureText(t, kind, "")}`.trim());
     };
-    return write.then((r) => { if (r?.error) back(); else saidChanged(); }, back);
+    hold(true);
+    patch(change);
+    try {
+      // The digest is written in the language the page is read in (S13-102).
+      const res = await withTimeout(writeWithDigestLocale(i18n.language, (lang) => table().update({ ...change, ...lang }).eq("id", id)));
+      const error = (res as { error?: unknown } | null | undefined)?.error;
+      if (error) back(error); else saidChanged();
+    } catch (e) { back(e); } finally { if (mounted.current) hold(false); }
   };
 
   // Feature 4: opt a saved search into its email digest. Off by
   // default — we never email without an explicit toggle.
-  const toggleDigest = async (s: SavedSearch) => {
-    const was = s.digest_opt_in;
-    const next = !was;
-    setSearches((prev) => prev.map((x) => (x.id === s.id ? { ...x, digest_opt_in: next } : x)));
-    // The digest is written in the language the page is read in (S13-102).
-    await settle(
-      writeWithDigestLocale(i18n.language, (lang) => table().update({ digest_opt_in: next, ...lang }).eq("id", s.id)),
-      () => setSearches((prev) => prev.map((x) => (x.id === s.id ? { ...x, digest_opt_in: was } : x))),
-    );
-  };
+  const toggleDigest = (s: SavedSearch) => settle(s.id, { digest_opt_in: !s.digest_opt_in }, { digest_opt_in: s.digest_opt_in });
 
   // Fit-threshold alert: only email about roles that clear this résumé-fit bar.
-  const setThreshold = async (s: SavedSearch, value: number) => {
-    const was = s.fit_threshold;
-    setSearches((prev) => prev.map((x) => (x.id === s.id ? { ...x, fit_threshold: value } : x)));
-    await settle(
-      writeWithDigestLocale(i18n.language, (lang) => table().update({ fit_threshold: value, ...lang }).eq("id", s.id)),
-      () => setSearches((prev) => prev.map((x) => (x.id === s.id ? { ...x, fit_threshold: was } : x))),
-    );
-  };
+  const setThreshold = (s: SavedSearch, value: number) => settle(s.id, { fit_threshold: value }, { fit_threshold: s.fit_threshold });
 
   // THE RHYTHM CAN BE CHANGED WHERE IT IS SHOWN (RC-S13-083): daily or
-  // weekly, the two values user_job_searches.digest_cadence admits. A refused
-  // write puts the row back as it was.
-  const setCadence = async (s: SavedSearch, value: "daily" | "weekly") => {
-    const was = s.digest_cadence ?? null;
-    setSearches((prev) => prev.map((x) => (x.id === s.id ? { ...x, digest_cadence: value } : x)));
-    await settle(
-      writeWithDigestLocale(i18n.language, (lang) => table().update({ digest_cadence: value, ...lang }).eq("id", s.id)),
-      () => setSearches((prev) => prev.map((x) => (x.id === s.id ? { ...x, digest_cadence: was } : x))),
-    );
-  };
+  // weekly, the two values user_job_searches.digest_cadence admits.
+  const setCadence = (s: SavedSearch, value: "daily" | "weekly") => settle(s.id, { digest_cadence: value }, { digest_cadence: s.digest_cadence ?? null });
 
-  if (!loaded || searches.length === 0) return null;
+  if (!loaded && failure) {
+    return (
+      <div className="text-xs text-muted-foreground mb-3" role="alert" data-notif-failed>
+        <p className="mb-2">{t("settingsCards.notif.readFailed", "We couldn't read your email switches just now, so none is shown as on or off. Nothing was changed.")}</p>
+        {failure !== "refused" && <p className="mb-2" data-notif-failure={failure}>{failureText(t, failure, "")}</p>}
+        <button type="button" onClick={() => { setFailure(null); setAttempt((n) => n + 1); }} className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg border border-border text-xs font-semibold text-foreground hover:bg-secondary/40">
+          <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" /> {t("accountPage.tryAgain", "Try again")}
+        </button>
+      </div>
+    );
+  }
+  if (!loaded) {
+    return (
+      <p className="flex items-center gap-2 text-xs text-muted-foreground mb-3" role="status" data-notif-loading>
+        <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+        {t("settingsCards.notif.loading", "Reading your email switches…")}
+      </p>
+    );
+  }
+  if (searches.length === 0) {
+    return (
+      <p className="text-xs text-muted-foreground mb-3" data-notif-empty>
+        {t("settingsCards.notif.noSearches", "No saved searches yet. Save a search on the job board and its new openings can come to you by email.")}{" "}
+        <a href="/jobs" className="text-primary hover:underline">{t("settingsCards.notif.findJobs", "Find jobs")}</a>
+      </p>
+    );
+  }
 
   // Aggregate the per-search "new since last visit" counts into one headline —
   // the strongest reason to come back is knowing there's something new waiting.
@@ -217,13 +245,7 @@ export function SavedSearchesCard() {
   const anyCapped = Object.values(newCounts).some((c) => c.capped);
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 mb-6">
-      <div className="flex items-center gap-2 mb-3">
-        <BellRing className="w-4 h-4 text-primary" />
-        <h3 className="font-semibold text-foreground text-sm">{t("accountPage.ssTitle", "Saved job searches")}</h3>
-        <span className="ml-auto text-xs text-muted-foreground">{t("accountPage.ssSavedCount", "{{count}} saved", { count: searches.length })}</span>
-      </div>
-      <p className="text-xs text-muted-foreground -mt-2 mb-3">{t("accountView.ssPurpose", "Searches you saved: what is new since your last visit, and which of them email you.")}</p>
+    <div className="mb-3" data-saved-searches>
       {totalNew > 0 && (
         <button
           onClick={() => {
@@ -244,12 +266,9 @@ export function SavedSearchesCard() {
       )}
       <div className="space-y-1.5">
         {searches.map((s) => (
-          <div key={s.id} className="flex items-center gap-2 border border-border/50 rounded-lg px-3 py-2">
-            <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-            <button onClick={() => open(s)} className="flex-1 min-w-0 text-left group">
-              <span className="text-sm font-medium text-foreground group-hover:text-primary truncate block">
-                {s.name}
-              </span>
+          <div key={s.id} className="flex flex-wrap items-center gap-2 border border-border/50 rounded-lg px-3 py-2" data-notif-search={s.id}>
+            <button onClick={() => open(s)} aria-label={t("accountPage.ssOpenAria", "Open search {{name}}", { name: s.name })} className="flex-1 min-w-[10rem] text-left text-sm font-medium text-foreground hover:text-primary truncate">
+              {s.name}
             </button>
             {(newCounts[s.id]?.n ?? 0) > 0 && (
               <span className="shrink-0 text-[11px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">
@@ -259,6 +278,7 @@ export function SavedSearchesCard() {
             {s.digest_opt_in && (
               <select
                 value={isDaily(s) ? "daily" : "weekly"}
+                disabled={pending.has(s.id)}
                 onChange={(e) => setCadence(s, e.target.value === "daily" ? "daily" : "weekly")}
                 aria-label={t("mailPrefs.cadenceAria", "How often to email about {{name}}", { name: s.name })}
                 data-cadence-select
@@ -271,6 +291,7 @@ export function SavedSearchesCard() {
             {s.digest_opt_in && (
               <select
                 value={s.fit_threshold ?? 0}
+                disabled={pending.has(s.id)}
                 onChange={(e) => setThreshold(s, Number(e.target.value))}
                 aria-label={t("accountPage.ssFitAria", "Minimum fit for {{name}} email alerts", { name: s.name })}
                 title={t("accountPage.ssFitTitle", "Only email me about roles that clear this résumé-fit bar (scored against your latest scan)")}
@@ -282,19 +303,19 @@ export function SavedSearchesCard() {
               </select>
             )}
             <button
-              onClick={() => toggleDigest(s)}
+              onClick={() => void toggleDigest(s)}
+              disabled={pending.has(s.id)}
+              aria-pressed={!!s.digest_opt_in}
               aria-label={isDaily(s)
                 ? (s.digest_opt_in ? t("accountPage.ssBellOffAriaDaily", "Turn off daily email for {{name}}", { name: s.name }) : t("accountPage.ssBellOnAriaDaily", "Email me daily about {{name}}", { name: s.name }))
                 : (s.digest_opt_in ? t("accountPage.ssBellOffAria", "Turn off weekly email for {{name}}", { name: s.name }) : t("accountPage.ssBellOnAria", "Email me weekly about {{name}}", { name: s.name }))}
               title={isDaily(s)
                 ? (s.digest_opt_in ? t("accountPage.ssBellOnTitleDaily", "Daily email on — click to turn off") : t("accountPage.ssBellOffTitleDaily", "Email me daily when new jobs match"))
                 : (s.digest_opt_in ? t("accountPage.ssBellOnTitle", "Weekly email on — click to turn off") : t("accountPage.ssBellOffTitle", "Email me weekly when new jobs match"))}
-              className={`shrink-0 transition-colors ${s.digest_opt_in ? "text-primary" : "text-muted-foreground/40 hover:text-muted-foreground"}`}
+              className={`shrink-0 inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold transition-colors ${s.digest_opt_in ? "border-primary/40 bg-primary/10 text-primary" : "border-border text-muted-foreground hover:text-foreground"}`}
             >
-              <BellRing className="w-3.5 h-3.5" />
-            </button>
-            <button onClick={() => open(s)} aria-label={t("accountPage.ssOpenAria", "Open search {{name}}", { name: s.name })} className="text-muted-foreground hover:text-foreground shrink-0">
-              <ExternalLink className="w-3.5 h-3.5" />
+              <BellRing className="w-3.5 h-3.5" aria-hidden="true" />
+              {s.digest_opt_in ? t("accountMail.pulseOn", "On") : t("accountMail.pulseOff", "Off")}
             </button>
             <button onClick={() => remove(s.id)} aria-label={t("accountPage.ssDeleteAria", "Delete search {{name}}", { name: s.name })} className="text-muted-foreground/50 hover:text-destructive shrink-0">
               <Trash2 className="w-3.5 h-3.5" />
@@ -307,10 +328,6 @@ export function SavedSearchesCard() {
           {t("accountView.ssCapReached", "You have {{n}} saved searches, the most an account holds (a followed company counts as one). Delete one here to save another.", { n: fmtCount(SAVED_SEARCH_CAP) })}
         </p>
       )}
-      {/* When a search emails is said once, at the top of the section (account round 3). */}
-      <p className="text-[11px] text-muted-foreground mt-2" data-ss-footnote>
-        {t("accountView.ssFootnoteNew", "“New” counts postings published since you last opened each search. The bell turns its email on or off.")}
-      </p>
     </div>
   );
 }

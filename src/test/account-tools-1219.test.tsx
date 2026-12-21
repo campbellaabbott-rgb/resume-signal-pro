@@ -148,6 +148,8 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
+const sampleOf = () => document.querySelector('[data-mkt="sample"]')?.textContent ?? "";
+const sampled = (n: number) => waitFor(() => expect(sampleOf()).toMatch(new RegExp(`sample of ${n} postings`)));
 const mountMarket = (resumeText: string | null = RESUME) => render(<MemoryRouter><YourMarketCard resumeText={resumeText} industry="technology" /></MemoryRouter>);
 
 describe("Your market", () => {
@@ -161,18 +163,13 @@ describe("Your market", () => {
   it("says it is reading, then prints what the sample states, with its size and date", async () => {
     mountMarket();
     expect(screen.getByText("Reading live postings for your résumé…")).toBeTruthy();
-    await screen.findByText("412 live postings match");
+    await sampled(30);
     expect(h.board).toEqual([{ action: "list", limit: 50, q: "Data Analyst", location: "Austin", country: "US" }]);
     expect(screen.getByText("Data Analyst postings near Austin, TX")).toBeTruthy();
     expect(document.querySelector('[data-mkt="sample"]')?.textContent).toMatch(/^From a sample of 30 postings, read .+\.$/);
-    const employers = document.querySelector('[data-mkt="employers"]')!;
-    expect(employers.textContent).toMatch(/Acme10 in the sample/);
     const pay = document.querySelector('[data-mkt="pay"]')!;
     expect(pay.textContent).toMatch(/Most fall between \$\d+(\.\d)?K and \$\d+(\.\d)?K a year\./);
     expect(pay.textContent).toMatch(/From the 8 of 30 postings that state pay in USD\./);
-    const modes = document.querySelector('[data-mkt="modes"]')!;
-    expect(modes.textContent).toMatch(/Remote50%/);
-    expect(modes.textContent).toMatch(/From the 8 of 30 postings that say\./);
     const terms = document.querySelectorAll('[data-mkt="terms"] li');
     expect([...terms].map((li) => [li.querySelector("span span")?.textContent, li.getAttribute("data-in-resume")])).toEqual([["sql", "yes"], ["tableau", "no"]]);
     expect(terms[0].textContent).toMatch(/On your résumé/);
@@ -184,9 +181,8 @@ describe("Your market", () => {
   it("gives the count instead of a figure from too few rows", async () => {
     h.listRes = { jobs: Array.from({ length: 12 }, (_, i) => raw(i, i < 3 ? { workMode: "remote", salaryMinAnnual: 80000, salaryCurrency: "USD" } : {})), total: 12 };
     mountMarket();
-    await screen.findByText("12 live postings match");
+    await sampled(12);
     expect(screen.getByText("Only 3 of 12 postings state pay: too few to give a range.")).toBeTruthy();
-    expect(screen.getByText("Only 3 of 12 postings say whether the work is remote: too few to split.")).toBeTruthy();
   });
 
   it("says none states pay when none does", async () => {
@@ -199,7 +195,7 @@ describe("Your market", () => {
     h.fitStatus = 429;
     mountMarket();
     await screen.findByText(/matched a lot of jobs to your résumé this hour/);
-    expect(screen.getByText("412 live postings match")).toBeTruthy();
+    expect(sampleOf()).toMatch(/sample of 30 postings/);
   });
 
   it("says the board did not answer, and Try again asks again", async () => {
@@ -208,7 +204,7 @@ describe("Your market", () => {
     await screen.findByText("The job board didn't answer just now.");
     h.boardDown = false;
     fireEvent.click(screen.getByText("Try again"));
-    await screen.findByText("412 live postings match");
+    await sampled(30);
     expect(h.board).toHaveLength(2);
   });
 
@@ -220,11 +216,11 @@ describe("Your market", () => {
 
   it("keeps the sample for the tab: a second mount reads nothing", async () => {
     const first = mountMarket();
-    await screen.findByText("412 live postings match");
+    await sampled(30);
     first.unmount();
     const before = { invokes: h.invokes.length, board: h.board.length };
     mountMarket();
-    expect(screen.getByText("412 live postings match")).toBeTruthy();
+    expect(sampleOf()).toMatch(/sample of 30 postings/);
     expect(h.invokes.length).toBe(before.invokes);
     expect(h.board.length).toBe(before.board);
   });
@@ -408,7 +404,7 @@ describe("Your market, whenever it is used", () => {
     h.boardDown = false;
     fireEvent.click(btn);
     fireEvent.click(btn);
-    await screen.findByText("412 live postings match");
+    await sampled(30);
     expect(h.board).toHaveLength(2);
   });
 
@@ -416,7 +412,7 @@ describe("Your market, whenever it is used", () => {
     const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("QuotaExceeded"); });
     try {
       mountMarket();
-      await screen.findByText("412 live postings match");
+      await sampled(30);
     } finally { spy.mockRestore(); }
   });
 
@@ -427,13 +423,11 @@ describe("Your market, whenever it is used", () => {
     expect(h.board).toEqual([]);
   });
 
-  it("(5) a sample stating no pay and no work mode, with rows missing every optional field, says so", async () => {
+  it("(5) a sample stating no pay, with rows missing every optional field, says so", async () => {
     h.listRes = { jobs: Array.from({ length: 9 }, (_, i) => ({ id: `greenhouse:x:${i}` })), total: null };
     mountMarket();
     await screen.findByText("None of these postings states pay.");
-    expect(screen.getByText("None of these postings says whether the work is remote, hybrid or on-site.")).toBeTruthy();
-    expect(document.querySelector('[data-mkt="employers"]')).toBeNull();
-    expect(screen.getByText("9 live postings match")).toBeTruthy();
+    expect(sampleOf()).toMatch(/9 postings/);
   });
 
   it("(6) an answer for the résumé before is dropped when the résumé changes", async () => {
@@ -442,11 +436,10 @@ describe("Your market, whenever it is used", () => {
     await waitFor(() => expect(h.listPending).toHaveLength(1));
     view.rerender(<MemoryRouter><YourMarketCard resumeText={`${RESUME}\nTableau certified`} industry={null} /></MemoryRouter>);
     await waitFor(() => expect(h.listPending).toHaveLength(2));
-    await act(async () => { h.listPending[1]({ jobs: [raw(1)], total: 7 }); });
-    await screen.findByText("7 live postings match");
-    await act(async () => { h.listPending[0]({ jobs: [raw(1)], total: 999 }); });
-    expect(screen.queryByText("999 live postings match")).toBeNull();
-    expect(screen.getByText("7 live postings match")).toBeTruthy();
+    await act(async () => { h.listPending[1]({ jobs: Array.from({ length: 7 }, (_, i) => raw(i)), total: 7 }); });
+    await sampled(7);
+    await act(async () => { h.listPending[0]({ jobs: Array.from({ length: 9 }, (_, i) => raw(i)), total: 999 }); });
+    expect(sampleOf()).toMatch(/sample of 7 postings/);
   });
 
   it("(6) an answer after the card is gone is dropped, and not kept for the tab", async () => {

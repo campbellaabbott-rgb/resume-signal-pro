@@ -31,7 +31,6 @@ import { boardBudgetRefusal, markBoardBudgetRefused, readBoardBudgetRefusal, use
 import { withTimeout } from "@/lib/account-reads";
 import { employerToken } from "@/lib/tracker-intel";
 import { CloseWindowLine, CurvesFailedLine, useFillCurves } from "@/components/account/ClosingSoon";
-import { FollowButton } from "@/components/account/CompaniesYouFollow";
 
 const CACHE_MS = 30 * 60 * 1000;
 const cacheKey = (text: string) => `rb:jobs-for-you:${resumeFingerprint(text)}`;
@@ -265,7 +264,8 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                 const busy = saving.has(m.id);
                 const page = homePostingPath(m.id);
                 return (
-                  <li key={m.id} className="rounded-xl border border-border bg-card px-3 py-2.5">
+                  <li key={m.id} className="rounded-xl border border-border bg-card px-3 py-2 sm:flex sm:items-center sm:gap-3">
+                    <div className="min-w-0 flex-1">
                     <div className="flex items-start gap-2">
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium text-foreground leading-snug">{m.title}</p>
@@ -287,8 +287,9 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                       )}
                     </div>
                     {(() => { const tok = employerToken(m.id); return tok ? <CloseWindowLine company={m.company} age={days} curve={curveOf(tok)} /> : null; })()}
+                    </div>
                     {/* One filled button on the card, "See all on the board"; each row's actions are outlined (ease audit 2026-12-19). */}
-                    <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="jfy-row-actions">
+                    <div className="mt-2 sm:mt-0 flex shrink-0 items-center gap-2" data-testid="jfy-row-actions">
                       <button
                         type="button"
                         onClick={() => void save(m)}
@@ -301,7 +302,6 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : isTracked ? <BookmarkCheck className="w-3.5 h-3.5" /> : <BookmarkPlus className="w-3.5 h-3.5" />}
                         {isTracked ? t("accountView.jfyTracked", "In tracker") : t("accountView.jfySave", "Save to tracker")}
                       </button>
-                      <FollowButton userId={userId} token={employerToken(m.id)} company={m.company} />
                       {page ? (
                         <Link to={page} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted">
                           {t("accountView.jfyOpen", "Open")}

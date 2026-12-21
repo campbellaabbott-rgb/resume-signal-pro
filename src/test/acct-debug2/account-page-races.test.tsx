@@ -112,10 +112,9 @@ vi.mock("@/components/account/MorningQueuePanel", () => ({ MorningQueuePanel: ()
 vi.mock("@/components/account/ApplyProfilePanel", () => ({ ApplyProfilePanel: () => null }));
 vi.mock("@/components/account/PendingQuestionsPanel", () => ({ PendingQuestionsPanel: () => null }));
 vi.mock("@/components/account/ApplyQueuePanel", () => ({ ApplyQueuePanel: () => null }));
-vi.mock("@/components/account/AccountNav", () => ({ AccountNav: () => null }));
+vi.mock("@/components/account/AccountNav", () => ({ AccountNav: () => null, SettingsJumps: () => null }));
 vi.mock("@/components/account/GapReport", () => ({ GapReport: () => null }));
 vi.mock("@/components/account/InterviewsHub", () => ({ InterviewsHub: () => null }));
-vi.mock("@/components/account/SetupChecklist", () => ({ SetupChecklist: () => null }));
 vi.mock("@/components/account/AgentBridgeCard", () => ({ AgentBridgeCard: () => null }));
 vi.mock("@/components/account/AgentStatusBand", () => ({ AgentStatusBand: () => null }));
 vi.mock("@/components/account/NotificationsPanel", () => ({ NotificationsPanel: () => null }));
@@ -138,6 +137,7 @@ vi.mock("@/components/account/JobsForYouCard", () => ({
 }));
 
 import Account from "../../pages/Account";
+import { EveryAccountView, openView } from "../helpers/account-views";
 
 vi.setConfig(MOUNT_TEST_BUDGET);
 
@@ -150,7 +150,7 @@ const app = (n: number, over: Row = {}): Row => ({
 });
 const SCAN = { id: "s1", ats_score: 70, label: "Analyst CV", industry: "tech", created_at: "2026-12-01T00:00:00Z", resume_text: "Data analyst with SQL and Python. ".repeat(10) };
 const settle = async () => { await act(async () => { for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0)); }); };
-const mount = async () => { const v = render(<MemoryRouter><Account /></MemoryRouter>); await settle(); return v; };
+const mount = async () => { const v = render(<EveryAccountView><Account /></EveryAccountView>); await settle(); return v; };
 
 beforeEach(() => {
   world.db = { user_scans: [SCAN], user_profiles: [], user_applications: [] };
@@ -164,7 +164,7 @@ describe("1. one add at a time", () => {
   it("Enter in the role box and a press on Add before the answer insert one row", async () => {
     world.db.user_applications = [app(1)];
     await mount();
-    fireEvent.change(screen.getByRole("textbox", { name: "Company" }), { target: { value: "Acme" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Job link or company" }), { target: { value: "Acme" } });
     const role = screen.getByRole("textbox", { name: "Role" });
     fireEvent.change(role, { target: { value: "Analyst" } });
     fireEvent.keyDown(role, { key: "Enter" });
@@ -184,7 +184,7 @@ describe("2. a fit check keeps what landed while it ran", () => {
     fireEvent.click(screen.getByRole("button", { name: av.rowCheckFit }));
     fireEvent.change(screen.getByRole("textbox", { name: /Paste the job posting here/ }), { target: { value: "We need SQL, Python, Tableau and dbt. ".repeat(5) } });
     fireEvent.click(screen.getByRole("button", { name: "Check fit" }));
-    fireEvent.click(screen.getByRole("button", { name: "jfy save" }));
+    fireEvent.click(screen.getByRole("button", { name: "jfy save", hidden: true }));
     await settle();
     expect(document.body.textContent).toContain("Saved Co");
     await act(async () => { answer({ data: { success: true, data: { pct: 40, missing: ["dbt"] } }, error: null }); });
@@ -198,7 +198,7 @@ describe("3. Jobs for you's follow-on never puts a deleted row back", () => {
   it("a row deleted before its description and fit land stays deleted", async () => {
     world.db.user_applications = [app(1)];
     await mount();
-    fireEvent.click(screen.getByRole("button", { name: "jfy save" }));
+    fireEvent.click(screen.getByRole("button", { name: "jfy save", hidden: true }));
     await settle();
     expect(document.body.textContent).toContain("Saved Co");
     const before = screen.getByText("2 tracked");
@@ -207,7 +207,7 @@ describe("3. Jobs for you's follow-on never puts a deleted row back", () => {
     fireEvent.click(rowDelete);
     await settle();
     expect(document.body.textContent).not.toContain("Saved Co");
-    fireEvent.click(screen.getByRole("button", { name: "jfy enrich" }));
+    fireEvent.click(screen.getByRole("button", { name: "jfy enrich", hidden: true }));
     await settle();
     expect(document.body.textContent).not.toContain("Saved Co");
     expect(screen.getByText("1 tracked")).toBeTruthy();
@@ -216,9 +216,9 @@ describe("3. Jobs for you's follow-on never puts a deleted row back", () => {
   it("positive control: the follow-on lands on a row still there", async () => {
     world.db.user_applications = [app(1)];
     await mount();
-    fireEvent.click(screen.getByRole("button", { name: "jfy save" }));
+    fireEvent.click(screen.getByRole("button", { name: "jfy save", hidden: true }));
     await settle();
-    fireEvent.click(screen.getByRole("button", { name: "jfy enrich" }));
+    fireEvent.click(screen.getByRole("button", { name: "jfy enrich", hidden: true }));
     await settle();
     expect(screen.getByText("2 tracked")).toBeTruthy();
     expect(document.body.textContent).toContain("Saved Co");

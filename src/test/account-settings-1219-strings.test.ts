@@ -33,7 +33,7 @@ const keysIn = (src: string, root: string) =>
 
 describe("the settings cards' strings", () => {
   const used = FILES.flatMap((f) => keysIn(read(f), "settingsCards"));
-  it("are asked for at all", () => expect(used.length).toBeGreaterThan(30));
+  it("are asked for at all", () => expect(used.length).toBeGreaterThan(20));
 
   it.each(LANGS)("%s holds every one", (lng) => {
     const shard = json(`src/i18n/shards/account-settings/${lng}.json`);

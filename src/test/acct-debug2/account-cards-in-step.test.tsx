@@ -61,7 +61,6 @@ vi.mock("@/lib/invoke-job-board", () => ({ invokeJobBoard: vi.fn(async () => { h
 
 import { SavedSearchesCard, SAVED_SEARCH_CAP } from "@/components/account/SavedSearchesCard";
 import { NotificationsPanel } from "@/components/account/NotificationsPanel";
-import { SetupChecklist } from "@/components/account/SetupChecklist";
 import { loadFollows, resetFollows, useFollows, followCompany } from "@/lib/company-follows";
 import { saveSearchWithAlert } from "@/lib/account-job-actions";
 import { resetSavedSearchesRead } from "@/lib/saved-searches-read";
@@ -80,63 +79,34 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("1-2. Saved job searches and Emails & alerts stay in step", () => {
-  it("a bell pressed on the saved-search card shows on Emails & alerts without a reload", async () => {
-    h.rows = [search(1)];
-    render(<MemoryRouter><SavedSearchesCard /><NotificationsPanel /></MemoryRouter>);
+describe("1-2. one card holds each saved search once", () => {
+  it("a search has one row, whose bell turns its email on and asks the board for no count again", async () => {
+    h.rows = [search(1), search(2)];
+    render(<MemoryRouter><NotificationsPanel /></MemoryRouter>);
     await settle();
-    const box = () => screen.getByRole("checkbox", { name: /Search 1/ }) as HTMLInputElement;
-    expect(box().checked).toBe(false);
+    expect(document.querySelectorAll("[data-notif-search]")).toHaveLength(2);
+    const badges = h.counts;
+    expect(badges).toBe(2);
     fireEvent.click(screen.getByRole("button", { name: "Email me weekly about Search 1" }));
     await settle();
-    expect(box().checked).toBe(true);
-  });
-
-  it("a delete on the saved-search card leaves Emails & alerts", async () => {
-    h.rows = [search(1), search(2)];
-    render(<MemoryRouter><SavedSearchesCard /><NotificationsPanel /></MemoryRouter>);
-    await settle();
-    expect(screen.getAllByRole("checkbox")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Turn off weekly email for Search 1" }).getAttribute("aria-pressed")).toBe("true");
+    expect(h.counts).toBe(badges);
     fireEvent.click(screen.getByRole("button", { name: "Delete search Search 2" }));
     await settle();
-    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
-  });
-
-  it("a switch on Emails & alerts shows on the saved-search card, and the board is not asked again", async () => {
-    h.rows = [search(1)];
-    render(<MemoryRouter><SavedSearchesCard /><NotificationsPanel /></MemoryRouter>);
-    await settle();
-    const badges = h.counts;
-    expect(badges).toBe(1);
-    fireEvent.click(screen.getByRole("checkbox", { name: /Search 1/ }));
-    await settle();
-    expect(screen.getByRole("button", { name: "Turn off weekly email for Search 1" })).toBeTruthy();
-    expect(h.counts).toBe(badges);
-    expect(screen.getByText("3 new")).toBeTruthy();
+    expect(document.querySelectorAll("[data-notif-search]")).toHaveLength(1);
   });
 });
 
 describe("3. one read of the saved searches per page load", () => {
   function Follows() { useFollows("u1"); return null; }
-  it("four cards mounted together read the table once, and a change once more", async () => {
+  it("the cards mounted together read the table once, and a change once more", async () => {
     h.rows = [search(1, { digest_opt_in: true })];
-    render(<MemoryRouter><SavedSearchesCard /><NotificationsPanel /><Follows /><SetupChecklist hasScan hasApplication={false} /></MemoryRouter>);
+    render(<MemoryRouter><NotificationsPanel /><Follows /></MemoryRouter>);
     await settle();
     expect(h.reads).toBe(1);
     fireEvent.click(screen.getByRole("button", { name: "Turn off weekly email for Search 1" }));
     await settle();
     expect(h.reads).toBe(2);
-  });
-
-  it("the setup checklist ticks its email step when a search's email goes on elsewhere", async () => {
-    h.rows = [search(1)];
-    render(<MemoryRouter><SavedSearchesCard /><SetupChecklist hasScan hasApplication={false} /></MemoryRouter>);
-    await settle();
-    const step = () => screen.getByText("Turn on the weekly match email for a search");
-    expect(step().className).not.toMatch(/line-through/);
-    fireEvent.click(screen.getByRole("button", { name: "Email me weekly about Search 1" }));
-    await settle();
-    expect(step().className).toMatch(/line-through/);
   });
 
   it("positive control: a read after the first has ended reads afresh", async () => {

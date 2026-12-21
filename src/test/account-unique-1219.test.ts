@@ -17,6 +17,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { codeOf } from "./helpers/strip-comments";
+import { ACCOUNT_VIEWS, accountViewOf } from "@/lib/account-views";
 import { LOCALE_FILES, readLocale } from "./helpers/locale-strings";
 
 const root = resolve(__dirname, "../..");
@@ -37,13 +38,13 @@ const at = (bundle: Record<string, unknown>, k: string) =>
 const shard = (lng: string) => JSON.parse(read(`src/i18n/shards/account/${lng}.json`)).accountView as Record<string, string>;
 const NEW = [
   "paceFast_one", "paceFast_other", "paceFastToday", "paceSlow", "paceBasis",
-  "welcomeResumeLabel", "welcomeResumePlaceholder", "welcomeShowJobs", "welcomeShowJobsSaving", "welcomeResumeFile", "quietToolsNote", "quietToolsShow",
+  "welcomeResumeLabel", "welcomeResumePlaceholder", "welcomeShowJobs", "welcomeShowJobsSaving",
   "followName", "followFailed", "followAlready", "followDone", "followingLabel", "followLabel", "following", "follow", "followDoneHere",
   "followSearchPh", "followSearchError", "followSearchNone", "followHitOpen", "followShort", "unfollowFailed",
   "followReading", "followReadFailed", "followOpenRole", "followOpenAll", "followNew", "followMailOn", "followMailOff", "unfollowLabel", "unfollow",
   "followTitle", "followCount_one", "followCount_other", "followSub", "followLoadFailed", "followLoading", "followEmpty", "followMore",
   "cardFailed", "curvesFailed", "curvesFailedHiring", "boardRefused", "boardRefusedNoTime",
-  "trackerPurpose", "scoreHistoryPurpose", "ssPurpose", "navJobs", "navCompanies",
+  "tabToday", "tabSettings", "addBox", "addHint", "addReading", "addFilled", "addUnread", "addBad", "addLinkRemove", "kitNotSaved", "kitSaveAgain", "kitSaved", "kitStillNotSaved",
 ];
 const placeholders = (s: string) => [...new Set([...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]))].sort();
 
@@ -92,40 +93,30 @@ describe("the account's order", () => {
     return i;
   };
 
-  it("puts the job cards first and the plan, billing, security and data last", () => {
-    const order = [
-      'data-testid="welcome-job-steps"',
-      "<JobsForYouCard",
-      "doNext.length > 0",
-      "<InterviewsHub",
-      'id="pipeline"',
-      "<CompaniesYouFollow",
-      "<SavedSearchesCard",
-      "<ClosedReplacementsPanel",
-      "<ApplicationInsights",
-      "<GapReport",
-      'id="matching-resume"',
-      'id="resume-tools"',
-      "<ApplyCopilotPanel",
-      'id="plan"',
-      "<CreditsAndPurchases",
-      "<SecurityCard",
-      "<DataPrivacyCard",
-    ].map(pos);
+  // Four views since 2026-12-21: the order is held inside each.
+  const view = (name: string) => page.slice(pos(`<AccountView name="${name}"`), page.indexOf("</AccountView>", pos(`<AccountView name="${name}"`)));
+  it.each([
+    ["today", ["doNext.length > 0", "<InterviewsHub", "<ClosedReplacementsPanel", 'data-testid="welcome-job-steps"', "<JobsForYouCard", "<WeeklyGoal"]],
+    ["applications", ['id="pipeline"', "<AddApplication", "<ApplyCopilotPanel", "<CompaniesYouFollow", "<ApplicationInsights"]],
+    ["resume", ['id="resume-tools"', 'id="matching-resume"', "latestFixPlan?.fix_plan", "<GapReport", "<YourMarketCard", 'data-testid="score-history-row"']],
+    ["settings", ['id="plan"', "<WithdrawalPanel", "<CreditsAndPurchases", "<AccountSettingsCards", "<SecurityCard", "<DataPrivacyCard"]],
+  ])("%s holds its cards, what to do first", (name, cards) => {
+    const v = view(name);
+    const order = cards.map((c) => { const i = v.indexOf(c); expect(i, c).toBeGreaterThan(-1); return i; });
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
-  it("opens the tracker with its purpose, no closing-soon strip, and each saved row carries its employer's pace and a follow", () => {
+  it("opens the tracker with the add box, no closing-soon strip, and each saved row carries its employer's pace and a follow", () => {
     const tracker = page.slice(pos('id="pipeline"'), pos("<CompaniesYouFollow"));
     expect(tracker).not.toContain("<ClosingSoonStrip");
-    expect(tracker.indexOf("accountView.trackerPurpose")).toBeLessThan(tracker.indexOf("<WeeklyGoal"));
+    expect(tracker.indexOf("<AddApplication")).toBeLessThan(tracker.indexOf("tracker-row-strip"));
     expect(tracker).toMatch(/a\.status === "saved" && a\.lifecycle_outcome === "still_standing" && employerToken\(a\.job_id\) && \(\s*<AccountCardBoundary name="row-window" quiet><CloseWindowLine/);
     expect(tracker).toContain("<FollowButton userId={user.id} token={employerToken(a.job_id)}");
   });
 
   it("puts every card and every row piece inside its own boundary", () => {
-    for (const card of ["JobsForYouCard", "InterviewsHub", "WeeklyGoal", "CompaniesYouFollow", "SavedSearchesCard", "NotificationsPanel",
-      "ClosedReplacementsPanel", "ApplicationInsights", "GapReport", "LocalHistoryOffer", "SetupChecklist", "AgentBridgeCard", "ApplyQueuePanel",
+    for (const card of ["JobsForYouCard", "InterviewsHub", "WeeklyGoal", "CompaniesYouFollow", "YourMarketCard",
+      "ClosedReplacementsPanel", "ApplicationInsights", "GapReport", "LocalHistoryOffer", "AgentBridgeCard", "ApplyQueuePanel",
       "ApplyCopilotPanel", "ProSubscriptionCard", "WithdrawalPanel", "CreditsAndPurchases", "SecurityCard", "AccountSettingsCards", "DataPrivacyCard",
       "TrackerRowIntel", "CloseWindowLine", "FollowButton", "FollowUpNudge"]) {
       expect(page, card).toMatch(new RegExp(`<AccountCardBoundary name="[a-z-]+"( quiet)?><${card}\\b`));
@@ -136,10 +127,13 @@ describe("the account's order", () => {
     expect(page).toMatch(/\{user && APPLY_AGENT_ON && \(\s*<MorningQueuePanel/);
   });
 
-  it("the nav follows the page: jobs and companies early, plan before orders", () => {
-    const nav = codeOf(read("src/components/account/AccountNav.tsx"));
-    const ids = [...nav.matchAll(/\["(#[a-z-]+)"/g)].map((m) => m[1]);
-    expect(ids).toEqual(["#hq", "#jobs-for-you", "#pipeline", "#companies", "#searches", "#resume-tools", "#plan", "#orders", "#security", "#connected", "#privacy"]);
+  it("the nav is the four views, and every section it used to list still opens the view that holds it", () => {
+    expect([...ACCOUNT_VIEWS]).toEqual(["today", "applications", "resume", "settings"]);
+    const held: Record<string, string> = {
+      hq: "today", "jobs-for-you": "today", pipeline: "applications", companies: "applications", searches: "settings", "resume-tools": "resume",
+      plan: "settings", orders: "settings", security: "settings", connected: "settings", privacy: "settings",
+    };
+    for (const [id, view] of Object.entries(held)) expect(accountViewOf("", `#${id}`), id).toBe(view);
   });
 });
 

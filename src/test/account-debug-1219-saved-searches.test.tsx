@@ -66,7 +66,7 @@ describe("every saved search is on the page", () => {
     expect(await screen.findByText("Search 35")).toBeTruthy();
     expect(h.limits).toEqual([SAVED_SEARCH_CAP]);
     expect(SAVED_SEARCH_CAP).toBe(100);
-    expect(screen.getByText("35 saved")).toBeTruthy();
+    expect(document.querySelectorAll("[data-notif-search]")).toHaveLength(35);
     expect(screen.getByLabelText("Turn off daily email for Search 35")).toBeTruthy();
     await waitFor(() => expect(h.counts).toBe(BADGE_COUNTS));
   });
@@ -76,7 +76,7 @@ describe("a search saved elsewhere on the page", () => {
   it("is listed when the page says one was saved, even as the first", async () => {
     const view = mount();
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
-    expect(view.container.innerHTML).toBe("");
+    expect(view.container.querySelector("[data-notif-empty]")).not.toBeNull();
     h.rows = [search(1)];
     await act(async () => { window.dispatchEvent(new CustomEvent(SEARCHES_CHANGED_EVENT)); });
     expect(await screen.findByText("Search 1")).toBeTruthy();
