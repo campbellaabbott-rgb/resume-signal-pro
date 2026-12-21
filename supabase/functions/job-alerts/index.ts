@@ -44,11 +44,11 @@ import { networkBucket } from "../_shared/network-bucket.ts";
 // sibling function does not bundle. Never edit the copies; cp the originals.
 import { DIGEST_COPY, formatCount } from "./digest-copy.ts";
 import { postedDaysAgo } from "./digest-posted.ts";
-import { alertBoardUrl, alertKey, alertLabel, normaliseAlertParams, normaliseEmail, type AlertParams } from "./alert.ts";
+import { alertBoardUrl, alertKey, alertLabel, labelAsWatched, normaliseAlertParams, normaliseEmail, type AlertParams } from "./alert.ts";
 import { ACCOUNT_COPY, CONFIRM_COPY, alertLanguage } from "./copy.ts";
 
 // 2026-12-19.1: re-stamp only, so a deploy of what changed since 2026-12-12.4 (digest-copy.ts, digest-posted.ts, this file) can be told from the live build.
-// 2026-12-20.1 (debug round, 2026-12-20): a mail call that throws is a refused send (given back, or the sign-up asked again), never the end of the run.
+// 2026-12-20.1 (debug round, 2026-12-20): a mail call that throws is a refused send (given back, or the sign-up asked again), never the end of the run; an alert the run never reached is due the next hour; a U.S. ZIP is watched as its state.
 const FN_BUILD = "job-alerts.2026-12-20.1";
 const SITE_URL = "https://resumebooster.work";
 const FROM = "Resume Booster <reports@resumebooster.work>";
@@ -162,7 +162,7 @@ Deno.serve(async (req) => {
     if (!email) return json({ error: "Enter a valid email address." }, 400);
     const params: AlertParams = normaliseAlertParams(body.params);
     const key = alertKey(params);
-    const label = mailSafeText(alertLabel(body.label), 120) || "New jobs";
+    const label = mailSafeText(labelAsWatched(alertLabel(body.label), body.params, params), 120) || "New jobs";
     const page = typeof body.page === "string" && body.page.startsWith("/") ? body.page.slice(0, 300) : null;
     const locale = alertLanguage(body.locale);
     const agent = body.channel === "agent";
@@ -258,7 +258,8 @@ Deno.serve(async (req) => {
     }
     const { error: upErr } = await db.from("job_alerts").update({ status: "confirmed", confirmed_at: new Date().toISOString(), confirm_token_hash: null }).eq("id", id).eq("status", "pending");
     if (upErr) return json({ error: "Try again in a minute." }, 503);
-    return json({ confirmed: true, label: row.label, url: alertBoardUrl(normaliseAlertParams(row.params)) });
+    const watched = normaliseAlertParams(row.params);
+    return json({ confirmed: true, label: labelAsWatched(row.label, row.params, watched), url: alertBoardUrl(watched) });
   }
 
   // ── Send (the scheduler only) ──
@@ -331,7 +332,7 @@ Deno.serve(async (req) => {
 
         const lang = alertLanguage(a.ja_locale);
         const c = DIGEST_COPY[lang];
-        const name = mailSafeText(a.ja_label, 80) || c.tagline;
+        const name = mailSafeText(labelAsWatched(a.ja_label, a.ja_params, p), 80) || c.tagline;
         const shown = lowerBound ? `${formatCount(newCount, lang)}+` : String(newCount);
         const unsubParams = { id: a.ja_id, token: await unsubToken(a.ja_id) };
         const unsubUrl = unsubscribePageUrl(unsubParams);
