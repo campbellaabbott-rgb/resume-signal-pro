@@ -12,6 +12,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { parseFailureCopyFromError } from "@/lib/parse-failure-copy";
 import { useSearchParams, Link } from "react-router-dom";
 import { Briefcase, Plus, Trash2, Loader2, Check, Copy, ArrowRight, RotateCcw } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
@@ -329,6 +330,12 @@ export default function FreelanceBoost() {
       const formData = new FormData();
       formData.append("file", file);
       const { data, error } = await supabase.functions.invoke("parse-pdf", { body: formData });
+      const refused = error ? await parseFailureCopyFromError(t, error) : null;
+      if (refused) {
+        toast({ ...refused, variant: "destructive" });
+        setImporting(false);
+        return;
+      }
       const text = (data as { text?: string })?.text;
       if (error || !text) throw new Error("Couldn't read that PDF — try pasting the text instead.");
       await runImport(text);

@@ -91,6 +91,7 @@ import { listingAge, readerTimeZone } from "@/lib/listing/age";
 import { displayLocation as listingDisplayLocation, searchedAsPlaces } from "@/lib/listing/location";
 import { outOfReach, resumeSearchPlace, THIN_POOL } from "@/lib/card-place";
 import { parseFailureCopy } from "@/lib/parse-failure-copy";
+import { useMinWidth } from "@/lib/home/use-min-width";
 import { postingJsonLd, postingPagePath } from "@/components/jobs/posting-page";
 import { useBakedPostingPath } from "@/lib/seo/posting-manifest";
 import { LcaFiledWagesLine } from "@/components/jobs/LcaFiledWagesLine";
@@ -140,6 +141,10 @@ import { MCP_CHOOSER_HOSTS } from "@/config/mcp-tools";
 // user_applications gained board columns after the last typegen — untyped
 // access until Lovable regenerates types.ts.
 const appsTable = () => (supabase as unknown as { from: (t: string) => any }).from("user_applications");
+/** What puts a tracker row back as it was before an Apply click marked it. */
+type AppliedUndo = { created: true; userId: string } | { created: false; userId: string; appliedAt: string };
+/** What an Apply click did to the tracker: whether it is marked, and the undo when this click changed a row. */
+type AppliedWrite = { ok: boolean; undo: AppliedUndo | null };
 const searchesTable = () => (supabase as unknown as { from: (t: string) => any }).from("user_job_searches");
 
 /**
@@ -2401,8 +2406,10 @@ function containsWord(text: string, word: string): boolean {
  * it would be noise on the majority of rows — so this returns the period key
  * only when the verbatim string does not already carry it.
  *
- * Employer-stated or nothing: a period outside the five, or none at all,
- * returns null and no basis is shown. It is never inferred from the amount.
+ * Employer-stated or nothing on this page: a period outside the five, or none
+ * at all, returns null and no basis is shown. It is never inferred from the amount
+ * here. The one inference is the board's: since job-board .114 it stores "hour"
+ * for a US dollar figure whose size can only be an hourly rate.
  */
 export function payBasisToName(
   salary: string | null | undefined,
@@ -4233,27 +4240,66 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // The tracker fills itself on Apply clicks (below) but did so silently —
   // surface it when the user comes back from the company's site, so they know
   // the row exists and can fix it if they didn't actually submit.
-  const appliedNotice = useRef<{ company: string; role: string; ts: number } | null>(null);
+  const appliedNotice = useRef<{ jobId: string; company: string; role: string; ts: number; write: Promise<AppliedWrite> } | null>(null);
+  /**
+   * "I DIDN'T APPLY": THE ROW GOES BACK TO WHAT IT WAS BEFORE THE CLICK. A row
+   * the click created is removed; a saved one is saved again with the date it
+   * had. Only a row still marked applied is touched, and an undo that changed
+   * no row says so instead of clearing the mark.
+   */
+  const undoApplied = async (jobId: string, undo: AppliedUndo) => {
+    let changed = false;
+    try {
+      const table = "appliedAt" in undo ? appsTable().update({ status: "saved", applied_at: undo.appliedAt }) : appsTable().delete();
+      const { data, error: undoErr } = await table.eq("user_id", undo.userId).eq("job_id", jobId).eq("status", "applied").select("id");
+      changed = !undoErr && Array.isArray(data) && data.length > 0;
+    } catch { /* said below */ }
+    if (!changed) {
+      toast({ title: t("boardUi.applyUndoFailed", "Couldn't undo that. Check this job's status in your account."), variant: "destructive" });
+      return;
+    }
+    const without = (prev: Set<string>) => { const n = new Set(prev); n.delete(jobId); return n; };
+    setAppliedIds(without);
+    if (undo.created) setSavedIds(without);
+    toast({ title: t("boardUi.applyUndone", "Undone. Your tracker is as it was before.") });
+  };
   useEffect(() => {
-    const onVisible = () => {
+    const onVisible = async () => {
       const n = appliedNotice.current;
       if (document.visibilityState !== "visible" || !n) return;
       if (Date.now() - n.ts > 45 * 60_000) { appliedNotice.current = null; return; }
       appliedNotice.current = null;
+      // What the click wrote decides what is said: nothing was marked when the
+      // write failed, and there is an undo only for a row this click changed.
+      const { ok, undo } = await n.write;
+      if (!ok) return;
       toast({
+        ...(undo ? { duration: 15_000, action: { label: t("boardUi.applyUndo", "I didn't apply"), onClick: () => { void undoApplied(n.jobId, undo); } } } : {}),
         title: t("jobsPage.appliedMarkedTitle", "Marked as applied in your tracker"),
         description: t("jobsPage.appliedMarkedBody", "{{role}} at {{company}} — if you didn't submit, change its status in your account.", { role: n.role, company: n.company }),
       });
     };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
+    const listen = () => { void onVisible(); };
+    document.addEventListener("visibilitychange", listen);
+    return () => document.removeEventListener("visibilitychange", listen);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t]);
 
   // Signed-in Apply clicks promote the row to 'applied' (never downgrading
   // a richer status) — the tracker fills itself.
   const promoteApplied = async (job: BoardJob) => {
     if (!session) return;
-    appliedNotice.current = { company: job.company, role: job.title, ts: Date.now() };
+    // A second click on the same posting changes nothing, so the undo of the
+    // first one is still the one to offer.
+    const earlier = appliedNotice.current?.jobId === job.id ? appliedNotice.current.write : null;
+    const write = writeApplied(job, session.user.id).then(async (w) => {
+      const first = !w.undo && earlier ? await earlier : null;
+      return first?.undo ? first : w;
+    });
+    appliedNotice.current = { jobId: job.id, company: job.company, role: job.title, ts: Date.now(), write };
+    await write;
+  };
+  const writeApplied = async (job: BoardJob, userId: string): Promise<AppliedWrite> => {
     // THE DAY THE READER CLICKED, ON THEIR OWN CALENDAR (S10-159). The update
     // wrote the UTC day and the insert took the database's current_date (UTC
     // too), so an evening click in the Americas was dated tomorrow.
@@ -4264,13 +4310,22 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     const markApplied = () => setAppliedIds((prev) => (prev.has(job.id) ? prev : new Set(prev).add(job.id)));
     try {
       if (savedIds.has(job.id)) {
+        // The date the saved row carries, read first: the undo puts it back.
+        // A failed read costs the undo, never the marking.
+        let before: { applied_at?: string | null } | null = null;
+        try {
+          const { data } = await appsTable().select("applied_at").eq("user_id", userId).eq("job_id", job.id).eq("status", "saved").maybeSingle();
+          before = data;
+        } catch { /* no undo */ }
         const { error: upErr } = await appsTable().update({ status: "applied", applied_at: appliedOn })
-          .eq("user_id", session.user.id).eq("job_id", job.id).eq("status", "saved");
-        if (!upErr) markApplied();
+          .eq("user_id", userId).eq("job_id", job.id).eq("status", "saved");
+        if (upErr) return { ok: false, undo: null };
+        markApplied();
+        return { ok: true, undo: before?.applied_at ? { created: false, userId, appliedAt: before.applied_at } : null };
       } else {
         setSavedIds((prev) => new Set(prev).add(job.id));
         const { error: insErr } = await appsTable().insert({
-          user_id: session.user.id,
+          user_id: userId,
           company: job.company,
           role: job.title,
           status: "applied",
@@ -4279,9 +4334,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           apply_url: job.applyUrl,
           location: job.location,
         });
-        if (!insErr) markApplied();
+        if (insErr) return { ok: false, undo: null };
+        markApplied();
+        return { ok: true, undo: { created: true, userId } };
       }
     } catch { /* the tracker is a convenience: a failed write never blocks the click */ }
+    return { ok: false, undo: null };
   };
 
   // `alert` = the caller promised the user an email ("Alert me when this
@@ -5932,6 +5990,9 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           jobTitle: prepareJob.job.title,
           jobCompany: prepareJob.job.company,
           jobDescription: prepareJob.description || `${prepareJob.job.title} at ${prepareJob.job.company}.`,
+          // The tips are written for the reader, in the page's language; the
+          // résumé text follows the posting's (tailoredLanguageNote).
+          language: i18n.language,
           // A board pass this tab already holds (never fetched here): the
           // server counts a proven browser apart from the anonymous pool.
           boardPass: heldBoardPass() ?? undefined,
@@ -6015,7 +6076,18 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     setCoachQuestions(null);
     try {
       const { data, error } = await supabase.functions.invoke("generate-interview-coach", {
-        body: { resumeText: fitResume.current, targetRole: prepareJob.job.title, mode: "generate", boardPass: heldBoardPass() ?? undefined },
+        // The open posting and the page's language go with the title: the coach
+        // prepares from both (S10-060), and without them the questions were
+        // for the job title alone, and in English for every reader.
+        body: {
+          resumeText: fitResume.current,
+          targetRole: prepareJob.job.title,
+          jobCompany: prepareJob.job.company,
+          jobDescription: prepareJob.description || undefined,
+          language: i18n.language,
+          mode: "generate",
+          boardPass: heldBoardPass() ?? undefined,
+        },
       });
       const d = data as { success?: boolean; data?: { questions?: Array<{ category?: string; question?: string; whyAsked?: string }> } } | null;
       const qs = d?.data?.questions;
@@ -7800,6 +7872,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     () => activeBoardFilterKeys(filterState).length + (activelyHiringOnly ? 1 : 0),
     [filterState, activelyHiringOnly],
   );
+  // Save this search, in one place at a time: the end of the filter panel where
+  // that panel is always open, beside the chips on a phone where it is folded.
+  const canSaveSearch = !!q || activeBoardFilterKeys(filterState).length > 0;
+  const filterPanelAlwaysOpen = useMinWidth(768);
 
   // Keep the last facet we were handed, and use it to replace a vague capped
   // total with the exact one when the ONLY thing narrowing the board is a single
@@ -10569,7 +10645,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 );
               })}
             </div>
-            {(q || activeBoardFilterKeys(filterState).length > 0) && (
+            {canSaveSearch && filterPanelAlwaysOpen && (
               <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => saveCurrentSearch()}>
                 <BookmarkCheck className="w-3.5 h-3.5" />
                 {t("jobsPage.saveSearch", "Save this search")}
@@ -10579,7 +10655,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
 
           {/* Active-filter chips: everything narrowing the results, one click
               to undo each. Hidden while nothing is active. */}
-          {activeFilters.length > 0 && (
+          {(activeFilters.length > 0 || (canSaveSearch && !filterPanelAlwaysOpen)) && (
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
               {activeFilters.map((f) => (
                 <button
@@ -10599,6 +10675,18 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   className="text-[11px] text-muted-foreground hover:text-foreground underline-offset-2 hover:underline ml-1"
                 >
                   {t("jobsPage.clearAll", "Clear all")}
+                </button>
+              )}
+              {/* On a phone the filter panel is folded away, and Save was its
+                  last item: saving a search took opening Filters first. */}
+              {canSaveSearch && !filterPanelAlwaysOpen && (
+                <button
+                  type="button"
+                  onClick={() => saveCurrentSearch()}
+                  className="inline-flex items-center gap-1 min-h-6 text-xs px-2.5 py-1 rounded-full border border-border text-foreground hover:bg-muted transition-colors"
+                >
+                  <BookmarkCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  {t("jobsPage.saveSearch", "Save this search")}
                 </button>
               )}
             </div>

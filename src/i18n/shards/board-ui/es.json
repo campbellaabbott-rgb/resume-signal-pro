@@ -40,6 +40,9 @@
     "resumeDescriptionOnlyHidden": "Se omiten {{n}} ofertas que mencionan «{{role}}» solo en su descripción; búscalo tú mismo para verlas.",
     "matchesSearchedNear": "Buscamos {{role}} cerca de {{place}} en las bolsas de empleo de las empresas —la ocupación y el lugar que indica este currículum— y ordenamos con la misma puntuación de ajuste determinista que tu informe.",
     "matchesSearchedWidened": "Ahora hay pocas ofertas de {{role}} en {{city}}, así que buscamos en todo {{place}} —la ocupación y el lugar que indica este currículum— y ordenamos con la misma puntuación de ajuste determinista que tu informe.",
-    "matchesSearchedRemote": "Buscamos puestos de {{role}} en remoto en {{place}} en las bolsas de empleo de las empresas —la ocupación y el lugar que indica este currículum— y ordenamos con la misma puntuación de ajuste determinista que tu informe."
+    "matchesSearchedRemote": "Buscamos puestos de {{role}} en remoto en {{place}} en las bolsas de empleo de las empresas —la ocupación y el lugar que indica este currículum— y ordenamos con la misma puntuación de ajuste determinista que tu informe.",
+    "applyUndo": "No envié la solicitud",
+    "applyUndone": "Deshecho. Tu seguimiento está como antes.",
+    "applyUndoFailed": "No se pudo deshacer. Revisa el estado de este empleo en tu cuenta."
   }
 }

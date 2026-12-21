@@ -40,6 +40,9 @@
     "resumeDescriptionOnlyHidden": "{{n}} offres qui ne citent « {{role}} » que dans leur description sont écartées — lancez la recherche vous-même pour les voir.",
     "matchesSearchedNear": "Recherche de {{role}} près de {{place}} sur les sites carrière des entreprises — le métier et le lieu indiqués par ce CV — puis classement avec le même score d’adéquation déterministe que votre rapport.",
     "matchesSearchedWidened": "Peu d’offres de {{role}} à {{city}} en ce moment, nous avons donc cherché dans tout {{place}} — le métier et le lieu indiqués par ce CV — puis classé avec le même score d’adéquation déterministe que votre rapport.",
-    "matchesSearchedRemote": "Recherche de postes de {{role}} en télétravail en {{place}} sur les sites carrière des entreprises — le métier et le lieu indiqués par ce CV — puis classement avec le même score d’adéquation déterministe que votre rapport."
+    "matchesSearchedRemote": "Recherche de postes de {{role}} en télétravail en {{place}} sur les sites carrière des entreprises — le métier et le lieu indiqués par ce CV — puis classement avec le même score d’adéquation déterministe que votre rapport.",
+    "applyUndo": "Je n'ai pas postulé",
+    "applyUndone": "Annulé. Votre suivi est comme avant.",
+    "applyUndoFailed": "Impossible d'annuler. Vérifiez le statut de cette offre dans votre compte."
   }
 }
