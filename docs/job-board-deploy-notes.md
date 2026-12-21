@@ -8,6 +8,20 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.115
+
+More real jobs, 2026-12-20 (more-jobs-1221), on .114.
+- Room first: rationale comments in sources.ts and nine sibling modules moved to
+  docs/job-board-index-notes.md. No code changed; the exported catalogue (44,328 boards, and the four
+  lists beside it) is byte-identical before and after.
+- 264 boards appended after Whittier Health Network (44,328 to 44,592; src/test/fixtures/board-1221-more-jobs.json):
+  JazzHR 179, Workable 29, Pinpoint 18, Teamtailor 17, Lever 9, Greenhouse 9, Recruitee 2, Ashby 1; 7 are staffing
+  firms and carry the agency label. Nothing is repointed, renamed or removed. The high-water rises with the catalogue.
+- The Teamtailor boards are the first on Teamtailor's North America hosts (X.na.teamtailor.com). They carry `host`; the
+  feed gives a town and "United States" and no state, so a state filter may miss them. City searches match.
+- Pinpoint and JazzHR feeds give no date. A posting is stamped from its own page by the description sweep, and rows older
+  than 30 days leave then, so those boards show more rows for the first laps than they keep.
+
 ## 2026-09-09.114
 
 Pay that names no period, 2026-12-20 (debug-1220-jobs-resume), on .113. SALARY_PARSE_VERSION 10 -> 11,

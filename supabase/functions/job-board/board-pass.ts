@@ -1,23 +1,4 @@
-/**
- * THE BOARD PASS: proof that a browser finished a Cloudflare Turnstile check
- * in the last half hour. A rotating proxy pool walks past a per-address cap;
- * a pass costs it a solved challenge per browser, which a headless pool cannot
- * share around cheaply. Why, and the owner's levers: docs/job-board-deploy-notes.md
- * (2026-09-09.87). Pure apart from the fetch it is handed, so vitest imports it.
- *
- * INERT UNTIL CONFIGURED. Without TURNSTILE_SECRET_KEY every caller's state is
- * 'unconfigured', which the counter never refuses, and the board-pass action
- * answers 503: a missing secret must never take the board down.
- *
- * A pass is "v1.<exp>.<nonce>.<sig>": exp in unix seconds, a random nonce, and
- * sig the hex HMAC-SHA256 of "v1.<exp>.<nonce>" under a key DERIVED from the
- * service-role key (never the raw key; the style of _shared/board-reader-key.ts).
- * It is not bound to the address: a pool rotates, and so does a phone. What
- * stops one solve from reading for a whole pool is the METER: every counted
- * call sends the pass id (the first 16 hex of the nonce) and the counter gives
- * each pass its own day row against passCap, past which the pass is 'spent'
- * (migration 20261003180000).
- */
+// Rationale: docs/job-board-index-notes.md#n2012-export-const-board_pass_header-x-rb-pass
 
 /** The request header a browser carries its pass in. Listed in job-board's CORS allow-list. */
 export const BOARD_PASS_HEADER = "x-rb-pass";
@@ -50,11 +31,7 @@ function sameHex(a: string, b: string): boolean {
   return d === 0;
 }
 
-/**
- * ttlSeconds is what the page keeps the pass by: the visitor's clock can be
- * any distance from ours, so an absolute expiresAt read against it can make a
- * fresh pass look lapsed (and the page solve again before every read).
- */
+// Rationale: docs/job-board-index-notes.md#n2013-export-async-function-signboardpass-serv
 export async function signBoardPass(serviceKey: string, now = Date.now()): Promise<{ pass: string; expiresAt: string; ttlSeconds: number }> {
   const exp = Math.floor(now / 1000) + BOARD_PASS_TTL_S;
   const body = `v1.${exp}.${hexOf(crypto.getRandomValues(new Uint8Array(16)))}`;
@@ -76,11 +53,7 @@ export async function verifyBoardPass(pass: string, serviceKey: string, now = Da
   return sameHex(m[3], await sigOf(`v1.${m[1]}.${m[2]}`, serviceKey));
 }
 
-/**
- * What the gate knows of this request's pass, and the id the counter meters a
- * valid one by. No secret (or no service key to sign with): 'unconfigured'
- * for everyone. The id is null unless the pass is valid.
- */
+// Rationale: docs/job-board-index-notes.md#n2014-export-async-function-readboardpass
 export async function readBoardPass(
   h: Headers, serviceKey: string, secret: string, now = Date.now(),
 ): Promise<{ state: PassState; id: string | null }> {
@@ -97,13 +70,7 @@ export async function passStateOf(h: Headers, serviceKey: string, secret: string
 
 type Siteverify = { success?: unknown; hostname?: unknown; "error-codes"?: unknown };
 
-/**
- * The board-pass action: a Turnstile token in, {pass, expiresAt, ttlSeconds}
- * out. Not counted and no database. 503 without the secret (the page then
- * stops asking for the rest of its session); 403 with Cloudflare's error codes when the
- * token fails or was solved on a host we do not serve; 503 when siteverify
- * cannot be reached inside its deadline.
- */
+// Rationale: docs/job-board-index-notes.md#n2015-export-async-function-boardpassaction
 export async function boardPassAction(
   body: Record<string, unknown>,
   opts: { secret: string; serviceKey: string; remoteip: string; fetch?: typeof fetch; now?: number; timeoutMs?: number },
