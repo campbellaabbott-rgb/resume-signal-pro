@@ -34,6 +34,7 @@
     "resumePlaceNear": "Cerca de {{place}} (según tu currículum)",
     "resumePlaceRemote": "En remoto en {{place}} (según tu currículum)",
     "resumePlaceWidened": "Hay pocas vacantes cerca de {{from}} ahora mismo, así que ampliamos a puestos en remoto en {{to}}.",
+    "maxYearsOne": "Pide 1 año o menos",
     "resumeDescriptionOnlyHidden": "Se omiten {{n}} ofertas que mencionan «{{role}}» solo en su descripción; búscalo tú mismo para verlas.",
     "matchesSearchedNear": "Buscamos {{role}} cerca de {{place}} en las bolsas de empleo de las empresas —la ocupación y el lugar que indica este currículum— y ordenamos con la misma puntuación de ajuste determinista que tu informe.",
     "matchesSearchedWidened": "Ahora hay pocas ofertas de {{role}} en {{city}}, así que buscamos en todo {{place}} —la ocupación y el lugar que indica este currículum— y ordenamos con la misma puntuación de ajuste determinista que tu informe.",

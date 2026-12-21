@@ -7948,7 +7948,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         clear: () => setExperience(""),
       });
     }
-    if (maxYears) f.push({ key: "maxYears", label: t("jobsPage.maxYearsOption", "Asks {{n}} yrs or fewer", { n: maxYears }), clear: () => setMaxYears(0) });
+    if (maxYears) f.push({ key: "maxYears", label: maxYears === 1 ? t("boardUi.maxYearsOne", "Asks 1 yr or less") : t("jobsPage.maxYearsOption", "Asks {{n}} yrs or fewer", { n: maxYears }), clear: () => setMaxYears(0) });
     // A multi-employer filter gets a count, not a 400-character wall of raw
     // tokens. One employer still shows its name — the resolved display name
     // where the facet knows it, the token only as a last resort.
@@ -10096,7 +10096,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 )}
                 {MAX_YEARS_STEPS.map((y) => (
                   <option key={y} value={y}>
-                    {t("jobsPage.maxYearsOption", "Asks {{n}} yrs or fewer", { n: y })}
+                    {y === 1 ? t("boardUi.maxYearsOne", "Asks 1 yr or less") : t("jobsPage.maxYearsOption", "Asks {{n}} yrs or fewer", { n: y })}
                   </option>
                 ))}
               </select>

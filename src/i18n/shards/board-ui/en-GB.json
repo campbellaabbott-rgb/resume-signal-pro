@@ -34,6 +34,7 @@
     "resumePlaceNear": "Near {{place}} (from your CV)",
     "resumePlaceRemote": "Remote in {{place}} (from your CV)",
     "resumePlaceWidened": "Few openings near {{from}} at the moment, so we widened to remote roles in {{to}}.",
+    "maxYearsOne": "Asks 1 yr or less",
     "resumeDescriptionOnlyHidden": "{{n}} postings that name “{{role}}” only in their description are left out — search it yourself to see them.",
     "matchesSearchedNear": "Searched live company job boards for {{role}} near {{place}} — the occupation and place this CV names — then ranked by the same deterministic fit scoring as your report.",
     "matchesSearchedWidened": "Few {{role}} openings in {{city}} right now, so we searched all of {{place}} — the occupation and place this CV names — then ranked by the same deterministic fit scoring as your report.",
