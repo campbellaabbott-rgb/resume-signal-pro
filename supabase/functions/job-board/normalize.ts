@@ -1237,7 +1237,7 @@ export function statesTheSameMoney(a: string | null, b: string | null, country?:
   const x = parseSalaryStructured(a, country ?? null, null);
   const y = parseSalaryStructured(b, country ?? null, null);
   if (!x || !y) return false;
-  const samePeriod = x.period === null || y.period === null || x.period === y.period;
+  const samePeriod = x.period === null || y.period === null || x.periodInferred || y.periodInferred || x.period === y.period;
   return samePeriod && x.min === y.min && x.max === y.max && x.currency === y.currency;
 }
 

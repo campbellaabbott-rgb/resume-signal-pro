@@ -8,6 +8,21 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.114
+
+Pay that names no period, 2026-12-20 (debug-1220-jobs-resume), on .113. SALARY_PARSE_VERSION 10 -> 11,
+so the salary backfill re-reads every stored row once.
+- "$59.00 - $82.00" under "Pay Per Visit/Unit Rate" was stored as $122,720 a year. A figure paid per
+  visit, point, session or unit has no period and no yearly figure (`perUnit`), and the mined pay text
+  keeps the unit ("$59.00 - $82.00 per visit/unit"). Rows stored before are read against their description.
+- "$62.24 - $79.52" was annualised as an hourly rate and stored with no period, so the hourly filter
+  missed it and the card named no basis. In US dollars it is now stored as "hour" (`periodInferred` on
+  the parse, never in the row). Other currencies are unchanged: the size rule was measured on US rows only.
+Measured on src/test/fixtures/no-period-pay-corpus-2026-12-19.json (651 live US rows): hourly rows with
+their period 0 -> 641 of 641; per-unit rows given a yearly figure 9 -> 0 of 9; no hourly row's yearly
+figure moved. On pay-text-miner-corpus-2026-11-17.json (562 postings): no text or yearly figure moved,
+47 hourly roles gained their period. The number to watch: rows with salary_period = 'hour'.
+
 ## 2026-09-09.113
 
 More employers, 2026-12-19 (more-employers-1219), on .112. Owner: "Ok add everything else except
