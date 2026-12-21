@@ -17,7 +17,9 @@ import { ArrowUpRight, BellRing, Briefcase, MapPin } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
 import { invokeJobBoard } from "@/lib/invoke-job-board";
 import { BOARD_CATEGORY_LABELS } from "@/lib/board-category-labels";
+import { listingAge, readerTimeZone } from "@/lib/listing/age";
 import { listingEmployer } from "@/lib/listing/employer";
+import { displayLocation } from "@/lib/listing/location";
 import type { ListingJob } from "@/lib/listing/types";
 import {
   EMBED_PATH, WIDGET_HEIGHT_MESSAGE, WIDGET_ORIGIN, parseWidgetParams, widgetAlertsHref, widgetBoardHref, widgetListBody, widgetPostingHref,
@@ -83,10 +85,21 @@ export default function EmbedJobs() {
         : t("jobWidget.embed.headingAll", "Latest jobs"));
   const where = [cfg.location, cfg.remote ? t("jobWidget.embed.remote", "Remote") : ""].filter(Boolean).join(" · ");
   const seeAll = widgetBoardHref(cfg, cfg.host);
-  const fmt = (iso?: string | null) => {
-    const d = iso ? new Date(iso) : null;
-    if (!d || Number.isNaN(d.getTime())) return "";
-    try { return new Intl.DateTimeFormat(i18n.language, { month: "short", day: "numeric" }).format(d); } catch { return ""; }
+  // THE LISTING RULES FOR A DATE (src/lib/listing/age.ts), as on our own cards:
+  // a date-only stamp is the employer's calendar day and is not shifted into
+  // the reader's zone (it read a day early everywhere west of London), and a
+  // system that moves its dates gets no "Posted".
+  const fmt = (r: Row) => {
+    const age = listingAge(r, new Date(), readerTimeZone());
+    if (age.kind !== "dated") return "";
+    try { return new Intl.DateTimeFormat(i18n.language, { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${age.day}T00:00:00Z`)); } catch { return ""; }
+  };
+  // The place as our cards print it, with "Remote" said once.
+  const placeOf = (r: Row) => {
+    const loc = displayLocation(r.location).text;
+    const remote = r.workMode === "remote" || r.remote ? t("jobWidget.embed.remote", "Remote") : "";
+    const said = !!loc && (/^remote$/i.test(loc) || loc.toLowerCase() === remote.toLowerCase());
+    return [remote && said ? "" : loc, remote].filter(Boolean).join(" · ");
   };
 
   return (
@@ -122,8 +135,8 @@ export default function EmbedJobs() {
         {load.state === "done" && load.rows.length > 0 && (
           <ul className="divide-y divide-border rounded-md border border-border">
             {load.rows.map((r) => {
-              const place = [r.location, r.workMode === "remote" || r.remote ? t("jobWidget.embed.remote", "Remote") : ""].filter(Boolean).join(" · ");
-              const date = fmt(r.postedAt);
+              const place = placeOf(r);
+              const date = fmt(r);
               const company = listingEmployer(r);
               return (
                 <li key={r.id}>
