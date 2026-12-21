@@ -119,7 +119,7 @@ ${questions}
 }
 
 /** Print an HTML page through a hidden frame, so the browser's "Save as PDF" draws it. */
-function printHtml(html: string): void {
+export function printHtml(html: string): void {
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   frame.style.position = "fixed";
