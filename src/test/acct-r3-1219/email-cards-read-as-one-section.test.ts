@@ -1,15 +1,12 @@
 // @vitest-environment node
 /**
- * SAVED SEARCHES AND EMAILS READ AS ONE SECTION (account round 3, 2026-12-19).
+ * SAVED SEARCHES AND EVERY EMAIL ARE ONE CARD (2026-12-21; account round 3 had
+ * three cards under one heading, and the same search was listed twice).
  *
- * Not merged into one card, and why: Saved job searches writes
- * user_job_searches (open, delete, bell, rhythm, fit bar), Emails & alerts
- * writes the same rows' switches and the agent mandate's, and Email
- * preferences acts through account-settings (the pulse, the mailbox proof,
- * the do-not-mail state, one read shared with Connected AIs). Each write path
- * has pinned refusal and in-step tests. So they read as one instead: one
- * heading over the first two, the email rhythm said once (it was said by
- * both cards), each card's heading under it.
+ * The parts keep their own write paths: SavedSearchesCard writes
+ * user_job_searches (open, delete, bell, rhythm, fit bar), NotificationsPanel
+ * the agent mandate's switch, and Email preferences acts through
+ * account-settings (the pulse, the mailbox proof, the do-not-mail state).
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -22,28 +19,26 @@ const ss = read("src/components/account/SavedSearchesCard.tsx");
 const notif = read("src/components/account/NotificationsPanel.tsx");
 
 describe("one section for saved searches and their emails", () => {
-  it("has one heading over both cards, with the rhythm said once", () => {
-    const at = page.indexOf('<section aria-labelledby="emails-section-title"');
-    expect(at).toBeGreaterThan(0);
-    const section = page.slice(at, page.indexOf("</section>", at));
-    expect(section).toContain('id="emails-section-title"');
-    expect(section).toContain("accountView.emailSectionLine");
-    expect(section.indexOf("<SavedSearchesCard />")).toBeGreaterThan(section.indexOf("emails-section-title"));
-    expect(section).toContain("<NotificationsPanel />");
-    // #searches still lands on the section, as the cards' links expect.
-    expect(section).toContain('id="searches"');
+  it("is one card with one heading, the rhythm said once, and the three old anchors on it", () => {
+    expect(notif.match(/<h2 /g)).toHaveLength(1);
+    expect(notif).toContain("accountView.emailSectionTitle");
+    expect(notif).toContain("accountView.emailSectionLine");
+    expect(notif).toContain("<SavedSearchesCard />");
+    for (const id of ["emails", "searches", "mail"]) expect(notif, id).toContain(`id="${id}"`);
+    // The page mounts it once, through the card that reads the mail settings.
+    expect(page).not.toMatch(/<(?:SavedSearchesCard|NotificationsPanel)\b/);
+    expect(page).toContain("<AccountSettingsCards");
   });
 
-  it("the cards no longer each explain when a search emails", () => {
+  it("its parts no longer explain when a search emails, nor carry a heading", () => {
     expect(ss).not.toContain("accountPage.ssFootnoteBCadence");
     expect(notif).not.toContain('t("accountPage.notifBlurbCadence"');
-    expect(ss).toContain('<h3 className="font-semibold text-foreground text-sm">{t("accountPage.ssTitle"');
-    expect(notif).toContain('<h3 className="font-semibold text-foreground text-sm">{t("accountPage.notifTitle"');
+    expect(ss).not.toMatch(/<h[23] /);
   });
 
   it("every write path is where it was", () => {
     for (const w of ["toggleDigest", "setCadence", "setThreshold", "remove("]) expect(ss, w).toContain(w);
-    for (const w of ["toggle(", "setCadence(", "toggleMandate("]) expect(notif, w).toContain(w);
+    for (const w of ["toggleMandate("]) expect(notif, w).toContain(w);
     expect(read("src/components/account/ConnectedAIsCard.tsx")).toContain("onPulseOff");
   });
 });

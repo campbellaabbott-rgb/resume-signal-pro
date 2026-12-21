@@ -82,15 +82,13 @@ describe("where the goal lives", () => {
 });
 
 describe("the card", () => {
-  it("says the week's count against the goal, with a bar and the streak", () => {
+  it("says the week's count against the goal, in one line", () => {
     const rows = [applied("2026-12-07"), applied("2026-12-15"), applied("2026-12-16")];
     render(<WeeklyGoal userId="u1" rows={rows} now={NOW} />);
     expect(screen.getByTestId("weekly-goal-line").textContent).toBe("2 applied this week · goal 5");
-    const bar = screen.getByRole("progressbar");
-    expect(bar.getAttribute("aria-valuenow")).toBe("2");
-    expect(bar.getAttribute("aria-valuemax")).toBe("5");
-    expect(screen.getByText("3 more to reach your goal by Sunday.")).toBeTruthy();
-    expect(screen.queryByTestId("weekly-goal-streak")).toBeNull();
+    // One line since 2026-12-21: no bar, no streak to lose.
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(screen.getByTestId("weekly-goal").textContent).toBe("2 applied this week · goal 5Change goal");
   });
 
   it("the goal can be changed and is kept for that user", () => {
@@ -100,8 +98,6 @@ describe("the card", () => {
     fireEvent.change(screen.getByLabelText("Applications a week"), { target: { value: "1" } });
     fireEvent.click(screen.getByText("Save"));
     expect(screen.getByTestId("weekly-goal-line").textContent).toBe("2 applied this week · goal 1");
-    expect(screen.getByTestId("weekly-goal-streak").textContent).toBe("2-week streak");
-    expect(screen.getByText(/Goal met this week/)).toBeTruthy();
     expect(readGoal("u1")).toBe(1);
   });
 });

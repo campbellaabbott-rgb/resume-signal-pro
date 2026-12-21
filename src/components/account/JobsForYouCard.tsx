@@ -31,8 +31,10 @@ import { boardBudgetRefusal, markBoardBudgetRefused, readBoardBudgetRefusal, use
 import { withTimeout } from "@/lib/account-reads";
 import { employerToken } from "@/lib/tracker-intel";
 import { CloseWindowLine, CurvesFailedLine, useFillCurves } from "@/components/account/ClosingSoon";
-import { FollowButton } from "@/components/account/CompaniesYouFollow";
 
+/** Rows shown, and matches kept: the spares replace a job tracked since the board was read. */
+const SHOWN = 6;
+const KEPT = 12;
 const CACHE_MS = 30 * 60 * 1000;
 const cacheKey = (text: string) => `rb:jobs-for-you:${resumeFingerprint(text)}`;
 
@@ -83,17 +85,22 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [alert, setAlert] = useState<"idle" | "busy" | "on" | "failed">("idle");
 
+  const trackedRef = useRef(trackedJobIds);
+  trackedRef.current = trackedJobIds;
+
   useEffect(() => {
     if (text.length < 100) { setResult(null); setFailed(false); return; }
     let cancelled = false;
     const cached = attempt === 0 ? readCache(text) : null;
-    if (cached) { setResult(cached); setFailed(false); return; }
+    // Too many of the kept matches tracked since: read again for the next best.
+    const left = (cached?.matches ?? []).filter((m) => !trackedRef.current.has(m.id)).length;
+    if (cached && (left >= SHOWN || cached.matches.length < KEPT)) { setResult(cached); setFailed(false); return; }
     setResult(null);
     setFailed(false);
     // A standing board refusal is said, not asked again (never retried on its own).
     if (boardBudgetRefusal()) { setFailed(true); return; }
     // Each read inside has its own 15-second clock; this one bounds the whole card.
-    withTimeout(findResumeMatches(text, industry, { top: 6 }), 60_000).then(
+    withTimeout(findResumeMatches(text, industry, { top: KEPT, skip: trackedRef.current }), 60_000).then(
       (r) => { if (!cancelled) { setResult(r); writeCache(text, r); } },
       async (e) => {
         const refused = await readBoardBudgetRefusal(e).catch(() => null);
@@ -121,8 +128,14 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
   onRoleRef.current = onRole;
   useEffect(() => { if (result) onRoleRef.current?.(readRole || null); }, [result, readRole]);
 
+  // A JOB ALREADY TRACKED IS NOT A SUGGESTION (2026-12-21): the next best
+  // match takes its place. One saved from this card during the visit keeps
+  // its row, marked "In tracker", so nothing moves under the reader's hand.
+  const rows = (result?.matches ?? []).filter((m) => saved.has(m.id) || !trackedJobIds.has(m.id)).slice(0, SHOWN);
+  const allTracked = !!result && rows.length === 0 && result.fitFailed === 0 && (result.matches.length > 0 || (result.skipped ?? 0) > 0);
+
   // APPLY BEFORE IT CLOSES: each employer's usual window, one batched read.
-  const curves = useFillCurves((result?.matches ?? []).map((m) => employerToken(m.id)).filter((x): x is string => !!x));
+  const curves = useFillCurves(rows.map((m) => employerToken(m.id)).filter((x): x is string => !!x));
   const curveOf = curves.curveOf;
 
   // NO DOUBLE SUBMIT: a second click before the screen re-renders reads the
@@ -253,19 +266,23 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
         </div>
       ) : (
         <>
-          {result.matches.length === 0 && result.fitFailed === 0 && (
+          {allTracked && (
+            <p className="text-sm text-muted-foreground py-2" data-jfy-all-tracked>{t("accountView.jfyAllTracked", "The best matches right now are all in your tracker.")}</p>
+          )}
+          {!allTracked && rows.length === 0 && result.fitFailed === 0 && (
             <p className="text-sm text-muted-foreground py-2">{t("accountView.jfyEmpty", "No live matches right now. New jobs arrive through the day: search the board, or get them by email.")}</p>
           )}
-          {result.matches.length > 0 && (
+          {rows.length > 0 && (
             <ul className="space-y-2 mb-3" data-testid="jobs-for-you-rows">
-              {result.matches.map((m) => {
+              {rows.map((m) => {
                 const tier = fitTier(m.fit);
                 const days = postedDaysAgo(m.postedAt);
                 const isTracked = trackedJobIds.has(m.id) || saved.has(m.id);
                 const busy = saving.has(m.id);
                 const page = homePostingPath(m.id);
                 return (
-                  <li key={m.id} className="rounded-xl border border-border bg-card px-3 py-2.5">
+                  <li key={m.id} className="rounded-xl border border-border bg-card px-3 py-2 sm:flex sm:items-center sm:gap-3">
+                    <div className="min-w-0 flex-1">
                     <div className="flex items-start gap-2">
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium text-foreground leading-snug">{m.title}</p>
@@ -287,8 +304,9 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                       )}
                     </div>
                     {(() => { const tok = employerToken(m.id); return tok ? <CloseWindowLine company={m.company} age={days} curve={curveOf(tok)} /> : null; })()}
+                    </div>
                     {/* One filled button on the card, "See all on the board"; each row's actions are outlined (ease audit 2026-12-19). */}
-                    <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="jfy-row-actions">
+                    <div className="mt-2 sm:mt-0 flex shrink-0 items-center gap-2" data-testid="jfy-row-actions">
                       <button
                         type="button"
                         onClick={() => void save(m)}
@@ -301,7 +319,6 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : isTracked ? <BookmarkCheck className="w-3.5 h-3.5" /> : <BookmarkPlus className="w-3.5 h-3.5" />}
                         {isTracked ? t("accountView.jfyTracked", "In tracker") : t("accountView.jfySave", "Save to tracker")}
                       </button>
-                      <FollowButton userId={userId} token={employerToken(m.id)} company={m.company} />
                       {page ? (
                         <Link to={page} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted">
                           {t("accountView.jfyOpen", "Open")}
@@ -317,7 +334,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
               })}
             </ul>
           )}
-          {result.matches.length > 0 && curves.failed && <CurvesFailedLine onRetry={curves.retry} />}
+          {rows.length > 0 && curves.failed && <CurvesFailedLine onRetry={curves.retry} />}
           {result.fitFailed > 0 && result.fitLimit && (
             <p className="text-xs text-warning mb-3" data-fit-limited="">
               {t("accountView.jfyFitLimited", "We've ranked as many jobs as we can for now, so some aren't ranked yet. The board shows them all.")}

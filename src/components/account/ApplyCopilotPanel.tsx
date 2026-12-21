@@ -4,10 +4,10 @@
 // company's own site). No auto-submission — that would violate the ATS
 // vendors' terms and hurt the candidate. Pro feature; per-item prep for
 // everyone lives in ApplyKitPanel.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Sparkles, Loader2, ExternalLink, ChevronDown, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, Sparkles, Loader2, ExternalLink, ChevronDown, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ApplicationAnswers } from "@/components/apply/ApplicationAnswers";
 import { ApplyAssistantResults, type ApplyPackageData } from "@/components/ApplyAssistantResults";
@@ -120,6 +120,14 @@ function fitTier(pct: number | null | undefined): { key: string; label: string; 
 
 const appsTable = () => (supabase as unknown as { from: (t: string) => any }).from("user_applications");
 
+/** Saves a kit onto its row: false for an error, a row that did not change, or no answer. */
+async function saveKit(appId: string, kit: Record<string, unknown>): Promise<boolean> {
+  try {
+    const { data, error } = await appsTable().update({ kit, kit_generated_at: new Date().toISOString() }).eq("id", appId).select("id");
+    return !error && Array.isArray(data) && data.length > 0;
+  } catch { return false; }
+}
+
 function toKit(raw: unknown): (ApplyPackageData & { coverLetter?: string }) | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
@@ -142,7 +150,7 @@ function toKit(raw: unknown): (ApplyPackageData & { coverLetter?: string }) | nu
 // component (also used by the live board). Here we feed it each saved app.
 
 export function ApplyCopilotPanel({
-  apps,
+  apps: savedApps,
   resumeFor,
   proActive,
   onKit,
@@ -158,10 +166,39 @@ export function ApplyCopilotPanel({
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number; company: string } | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  // A KIT THE DATABASE DID NOT TAKE (2026-12-21). The failed save was ignored:
+  // the row read "Prepped" and the kit was gone on reload. It stays here, on
+  // screen and marked not saved, until its save lands; only the save is tried
+  // again, never the writing.
+  const [unsaved, setUnsaved] = useState<Record<string, Record<string, unknown>>>({});
+  const [savingKit, setSavingKit] = useState<string | null>(null);
+  const hasUnsaved = Object.keys(unsaved).length > 0;
+  useEffect(() => {
+    if (!hasUnsaved) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasUnsaved]);
+  const apps = useMemo(() => savedApps.map((a) => (unsaved[a.id] ? { ...a, kit: unsaved[a.id] } : a)), [savedApps, unsaved]);
+  const kitSaved = (id: string, kit: Record<string, unknown>) => {
+    setUnsaved((prev) => { const { [id]: _saved, ...rest } = prev; return rest; });
+    onKit(id, kit);
+  };
+  const retrySave = async (id: string) => {
+    const kit = unsaved[id];
+    if (!kit || savingKit) return;
+    setSavingKit(id);
+    const ok = await saveKit(id, kit);
+    setSavingKit(null);
+    if (!ok) { toast.error(t("accountView.kitStillNotSaved", "Still not saved. Copy what you need, then try again.")); return; }
+    kitSaved(id, kit);
+    toast.success(t("accountView.kitSaved", "Kit saved."));
+  };
 
-  // Ready to prep = has a posting description + a resume to tailor, no kit yet.
+  // Ready to prep = still only saved, with a posting description and a resume to
+  // tailor. A job already applied to needs no prepping (2026-12-21).
   const preppable = useMemo(
-    () => apps.filter((a) => (a.job_posting?.trim().length ?? 0) > 30 && (resumeFor(a)?.trim().length ?? 0) >= 50),
+    () => apps.filter((a) => a.status === "saved" && (a.job_posting?.trim().length ?? 0) > 30 && (resumeFor(a)?.trim().length ?? 0) >= 50),
     [apps, resumeFor],
   );
   // Prep strongest fit first: if the daily generation limit cuts the batch
@@ -171,11 +208,13 @@ export function ApplyCopilotPanel({
   // before the co-pilot wrote letters) is still owed one (S11-038).
   const missingLetter = (a: CopilotApp) => !!a.kit && !toKit(a.kit)?.coverLetter;
   const pending = preppable
-    .filter((a) => !a.kit || missingLetter(a))
+    .filter((a) => !unsaved[a.id] && (!a.kit || missingLetter(a)))
     .sort((a, b) => (b.fit_pct ?? -1) - (a.fit_pct ?? -1));
-  const prepped = preppable.filter((a) => a.kit);
+  // A kit made earlier stays here to open whatever became of the job.
+  const prepped = apps.filter((a) => a.kit);
+  const total = new Set([...preppable, ...prepped].map((a) => a.id)).size;
 
-  if (preppable.length === 0) return null;
+  if (total === 0) return null;
 
   const prepAll = async () => {
     if (!proActive || busy) return;
@@ -253,8 +292,16 @@ export function ApplyCopilotPanel({
         const full = typeof letter === "string" && letter.trim() ? { ...kit, coverLetter: letter } : kit;
         // Persist the kit so it survives reloads and never re-charges; one
         // without its letter is asked for the letter alone next time.
-        await appsTable().update({ kit: full, kit_generated_at: new Date().toISOString() }).eq("id", a.id);
-        onKit(a.id, full);
+        if (!(await saveKit(a.id, full))) {
+          // Kept on screen, said, and the batch stops: the next kit would be
+          // written against a database that is not taking them.
+          setUnsaved((prev) => ({ ...prev, [a.id]: full }));
+          setOpenId(a.id);
+          toast.error(t("accountView.kitNotSaved", "This kit isn't saved yet. Copy or download it now: it is lost if you leave this page."));
+          told = true;
+          break;
+        }
+        kitSaved(a.id, full);
         if (full !== kit) succeeded++;
         else if (madeNow) savedWithoutLetter++;
         else lettersStillOwed++;
@@ -285,7 +332,7 @@ export function ApplyCopilotPanel({
       <div className="flex items-center gap-2 mb-1">
         <Sparkles className="w-4 h-4 text-primary" />
         <h2 className="font-semibold text-foreground text-sm">{t("accountPage.acTitle", "Application co-pilot")}</h2>
-        <span className="ml-auto text-xs text-muted-foreground">{t("accountPage.acPreppedCount", "{{done}}/{{total}} prepped", { done: prepped.length, total: preppable.length })}</span>
+        <span className="ml-auto text-xs text-muted-foreground">{t("accountPage.acPreppedCount", "{{done}}/{{total}} prepped", { done: prepped.filter((a) => !unsaved[a.id]).length, total })}</span>
       </div>
       <p className="text-[11px] text-muted-foreground mb-3">
         {t("accountPage.acBlurb", "We tailor a resume + cover letter to each saved posting — grounded against your real resume, no invented facts. You review and apply on the company's own site.")}
@@ -320,7 +367,9 @@ export function ApplyCopilotPanel({
             return (
               <div key={a.id} className="border border-border/60 rounded-lg bg-card">
                 <div className="flex items-center gap-2 px-3 py-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />
+                  {unsaved[a.id]
+                    ? <AlertTriangle className="w-3.5 h-3.5 text-warning shrink-0" />
+                    : <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />}
                   <button onClick={() => setOpenId(isOpen ? null : a.id)} className="flex-1 min-w-0 text-left">
                     <span className="text-sm font-medium text-foreground truncate block">
                       {a.company}{a.role ? <span className="text-muted-foreground font-normal"> · {a.role}</span> : null}
@@ -346,6 +395,20 @@ export function ApplyCopilotPanel({
                     <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
                   </button>
                 </div>
+                {unsaved[a.id] && (
+                  <div className="mx-3 mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2" role="alert" data-kit-unsaved>
+                    <p className="flex-1 min-w-[12rem] text-xs text-foreground">{t("accountView.kitNotSaved", "This kit isn't saved yet. Copy or download it now: it is lost if you leave this page.")}</p>
+                    <button
+                      type="button"
+                      onClick={() => void retrySave(a.id)}
+                      disabled={savingKit !== null || busy}
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-60"
+                    >
+                      {savingKit === a.id && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
+                      {t("accountView.kitSaveAgain", "Try saving again")}
+                    </button>
+                  </div>
+                )}
                 {isOpen && kit && (
                   <div className="px-3 pb-3 pt-1 border-t border-border/50">
                     <CardErrorBoundary section="apply-kit">

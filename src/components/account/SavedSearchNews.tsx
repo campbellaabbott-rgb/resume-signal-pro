@@ -1,0 +1,80 @@
+// Today's reason to come back (2026-12-21): how many new jobs match the saved
+// searches since each was last opened, and a line for each of the top three
+// that opens it. Shown only when there is something new. Changing or deleting
+// a search stays in Settings (SavedSearchesCard), where a failed read is said.
+
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import { BellRing } from "lucide-react";
+import { count as fmtCount } from "@/lib/format";
+import { SEARCHES_CHANGED_EVENT } from "@/lib/account-job-actions";
+import { readSavedSearches } from "@/lib/saved-searches-read";
+import { holdNewCounts, newSinceCounts, openSavedSearch, type NewCount, type SearchToCount } from "@/lib/saved-search-news";
+import { withTimeout } from "@/lib/settings-call";
+
+const LINES = 3;
+type Row = SearchToCount & { name: string };
+
+export function SavedSearchNews() {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const [rows, setRows] = useState<Row[]>([]);
+  const [counts, setCounts] = useState<Record<string, NewCount>>({});
+  const seq = useRef(0);
+
+  useEffect(() => {
+    const letGo = holdNewCounts();
+    const load = async (withCounts: boolean) => {
+      const mine = ++seq.current;
+      const { data, error } = await withTimeout(readSavedSearches()).catch((e: unknown) => ({ data: undefined, error: e }));
+      if (mine !== seq.current || error || !Array.isArray(data)) return;
+      setRows(data as Row[]);
+      // A search saved during the visit starts at "now": it has nothing new to count.
+      if (!withCounts) return;
+      const c = await newSinceCounts(data as Row[]);
+      if (alive) setCounts(c);
+    };
+    let alive = true;
+    void load(true);
+    // A search deleted in Settings leaves Today too.
+    const reload = () => void load(false);
+    window.addEventListener(SEARCHES_CHANGED_EVENT, reload);
+    return () => { alive = false; seq.current++; window.removeEventListener(SEARCHES_CHANGED_EVENT, reload); letGo(); };
+  }, []);
+
+  const fresh = rows.filter((r) => (counts[r.id]?.n ?? 0) > 0).sort((a, b) => counts[b.id].n - counts[a.id].n);
+  if (fresh.length === 0) return null;
+  const total = fresh.reduce((sum, r) => sum + counts[r.id].n, 0);
+  // A capped count is "at least" (NB-21): the headline says so, as the lines do.
+  const capped = fresh.some((r) => counts[r.id].capped);
+  const lng = i18n.language;
+  return (
+    <section className="rounded-2xl border border-primary/25 bg-primary/5 p-4 mb-6" aria-labelledby="search-news-title" data-search-news>
+      <h2 id="search-news-title" className="flex items-start gap-2 text-sm font-semibold text-foreground" data-new-headline={capped ? "capped" : "exact"}>
+        <BellRing className="mt-0.5 w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+        {capped
+          ? t("mailPrefs.newHeadlineCapped", "{{n}} new jobs match your saved searches since your last visit", { n: `${fmtCount(total, { lng })}+` })
+          : t("accountPage.ssNewHeadline", "{{count}} new jobs match your saved searches since your last visit", { count: total })}
+      </h2>
+      <ul className="mt-1">
+        {fresh.slice(0, LINES).map((r) => (
+          <li key={r.id}>
+            <button type="button" onClick={() => openSavedSearch(r, lng, navigate)} className="flex min-h-9 w-full items-center gap-2 text-left text-sm text-foreground hover:text-primary" data-search-news-row={r.id}>
+              <span className="min-w-0 truncate">{r.name}</span>{" "}
+              <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                {t("accountPage.ssNewBadge", "{{n}} new", { n: `${fmtCount(counts[r.id].n, { lng })}${counts[r.id].capped ? "+" : ""}` })}
+              </span>{" "}
+              <span className="ml-auto shrink-0 text-xs font-semibold text-primary">{t("accountPage.ssView", "View →")}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {fresh.length > LINES && (
+        <a href="#searches" className="mt-1 inline-block text-xs text-primary hover:underline">
+          {t("accountView.followMore", "{{n}} more under Saved searches.", { n: fmtCount(fresh.length - LINES, { lng }) })}
+        </a>
+      )}
+    </section>
+  );
+}

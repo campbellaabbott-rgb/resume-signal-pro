@@ -98,7 +98,9 @@ describe("S10-160: a refused email-alert change puts the bell back and says so",
     h.answer = "offline";
     mount();
     fireEvent.click(await screen.findByLabelText("Email me weekly about Porter"));
-    await waitFor(() => expect(h.toasts).toEqual([SAVE_FAILED]));
+    await waitFor(() => expect(h.toasts).toHaveLength(1));
+    // It says the connection failed, not that the database refused.
+    expect(h.toasts[0]).toMatch(/^That change was not saved\. .*connection/);
     expect(screen.getByLabelText("Email me weekly about Porter")).toBeTruthy();
   });
 

@@ -58,6 +58,8 @@ export interface ResumeMatchResult {
   boardTotal: number | null;
   fitFailed: number;
   fitLimit: FitLimit | null;
+  /** Scored postings left out because the caller asked to skip them. */
+  skipped?: number;
 }
 
 type RoleRead = { role: string; place: CardPlace | null; years: number | null; metro: Metro | null };
@@ -106,12 +108,13 @@ const rowsOf = (res: unknown): Array<Record<string, unknown>> =>
 /**
  * Top `top` live postings for this résumé. Throws when the board itself does
  * not answer (the caller shows its error state); a scorer that does not answer
- * is reported as `fitFailed`, never as unranked rows.
+ * is reported as `fitFailed`, never as unranked rows. `skip` leaves postings
+ * out before the top is taken, so the next best fill their places.
  */
 export async function findResumeMatches(
   resumeText: string,
   industry: string | null | undefined,
-  { top = 6 }: { top?: number } = {},
+  { top = 6, skip }: { top?: number; skip?: ReadonlySet<string> } = {},
 ): Promise<ResumeMatchResult> {
   const read = await readRole(resumeText);
   const role = read.role;
@@ -227,6 +230,7 @@ export async function findResumeMatches(
   }
   const ranked: ResumeMatch[] = jobs
     .filter((j) => String(j.id) in fits)
+    .filter((j) => !skip?.has(String(j.id)))
     .map((j) => ({
       id: String(j.id),
       company: String(j.company ?? ""),
@@ -251,7 +255,8 @@ export async function findResumeMatches(
       if (live) matches = ranked.filter((r) => live[r.id] !== false);
     } catch { /* unverifiable rows are kept: never a false close */ }
   }
-  return { matches, retrieval, search, boardTotal, fitFailed, fitLimit };
+  const skipped = skip ? jobs.filter((j) => String(j.id) in fits && skip.has(String(j.id))).length : 0;
+  return { matches, retrieval, search, boardTotal, fitFailed, fitLimit, ...(skipped ? { skipped } : {}) };
 }
 
 /** The fit label the board uses: strong at 20+, possible at 10+, else a stretch (same thresholds as the tracker's tiers). */
