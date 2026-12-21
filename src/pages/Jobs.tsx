@@ -90,6 +90,7 @@ import { listingEmployer } from "@/lib/listing/employer";
 import { listingAge, readerTimeZone } from "@/lib/listing/age";
 import { displayLocation as listingDisplayLocation, searchedAsPlaces } from "@/lib/listing/location";
 import { outOfReach, resumeSearchPlace, THIN_POOL } from "@/lib/card-place";
+import { parseFailureCopy } from "@/lib/parse-failure-copy";
 import { postingJsonLd, postingPagePath } from "@/components/jobs/posting-page";
 import { useBakedPostingPath } from "@/lib/seo/posting-manifest";
 import { LcaFiledWagesLine } from "@/components/jobs/LcaFiledWagesLine";
@@ -6249,6 +6250,14 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           // text layer; both were reported as "couldn't parse that file" and
           // routed to the same parser (audit 2026-09-03).
           const status = (error as { context?: { status?: number } } | null)?.context?.status;
+          // A 422 NAMES THE FILE'S OWN PROBLEM (2026-12-20). A locked PDF, an
+          // old .doc and a damaged file were all told "not enough text, try the
+          // full scanner", which refuses the same file. Said as the scanner says it.
+          if (status === 422) {
+            const refused = await (error as { context?: Response }).context?.json?.().catch(() => null) as Record<string, unknown> | null | undefined;
+            const copy = parseFailureCopy(t, refused);
+            if (copy) { toast({ ...copy, variant: "destructive" }); return; }
+          }
           throw new Error(status === 429 ? "rate_limited" : status === 422 ? "no_text" : "parse failed");
         }
         text = p.text;
