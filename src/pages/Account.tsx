@@ -811,6 +811,9 @@ export default function Account() {
       user_id: session.user.id,
       company: newApp.company.trim(),
       role: newApp.role.trim(),
+      // The reader's own day: the column's default is the server's UTC date,
+      // so a Sunday evening add in the Americas counted in next week's goal.
+      applied_at: localDay(),
       scan_id: version?.id ?? null,
       scan_score: version?.ats_score ?? null,
     }).select().single();
