@@ -5,7 +5,8 @@
  *     applications under the second one's address;
  *  2  a link added as Applied for a job already saved from the board said
  *     "Already in your tracker." and left it Saved;
- *  3  a résumé that could not be read was shown as "none yet, add one".
+ *  3  a résumé that could not be read was shown as "none yet, add one";
+ *  4  a link to #orders went nowhere when the purchases could not be read.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -222,5 +223,10 @@ describe("a read that failed is never shown as nothing there", () => {
     cleanup();
     await mount("/account?view=resume");
     expect(document.getElementById("matching-resume")!.textContent).not.toContain("None yet");
+  });
+  it("the purchases: #orders still lands on the card that says so", async () => {
+    world.accountDown = true;
+    await mount("/account#orders");
+    expect(document.getElementById("orders")?.textContent).toContain("couldn't load your credits");
   });
 });
