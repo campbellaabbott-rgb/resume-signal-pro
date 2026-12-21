@@ -864,6 +864,23 @@ function AccountPage() {
       ...(a.link ? { apply_url: a.link, job_id: a.job?.jobId ?? null, location: a.job?.location ?? null, job_posting: a.job?.posting ?? null } : {}),
     } as never).select().single();
     if ((error as { code?: string } | null)?.code === "23505") {
+      // Saved from the board earlier and now added as Applied: that row moves
+      // on. It stayed Saved, uncounted in the week, with Today still asking the
+      // person to apply. A row already further on is left as it is.
+      if (a.status === "applied" && a.job?.jobId) {
+        const res = await supabase.from("user_applications")
+          .update({ status: "applied", applied_at: localDay(), status_changed_at: new Date().toISOString() } as never)
+          .eq("user_id", session.user.id).eq("job_id", a.job.jobId).eq("status", "saved").select();
+        if (res.error) {
+          toast.error(t("accountPage.statusSaveFailed", "Couldn't save that status — please try again."));
+          return false;
+        }
+        const now = (res.data as unknown as Application[] | null)?.[0];
+        if (now) {
+          setApplications((prev) => (prev.some((x) => x.id === now.id) ? prev.map((x) => (x.id === now.id ? { ...x, ...now } : x)) : [now, ...prev]));
+          return true;
+        }
+      }
       toast(t("accountView.jfyAlreadyTracked", "Already in your tracker."));
       return true;
     }

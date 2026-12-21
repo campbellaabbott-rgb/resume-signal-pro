@@ -2,7 +2,9 @@
  * THE ACCOUNT PAGE, REVIEWED AGAIN (sweep 2026-12-21). Each case failed before
  * its fix:
  *  1  another person's session reaching an open page left the first person's
- *     applications under the second one's address.
+ *     applications under the second one's address;
+ *  2  a link added as Applied for a job already saved from the board said
+ *     "Already in your tracker." and left it Saved.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -174,5 +176,38 @@ describe("another person's session reaching the open page", () => {
     v.rerender(<MemoryRouter initialEntries={["/account?view=applications"]}><Account /><Where /></MemoryRouter>);
     await settle();
     expect(screen.getByRole("textbox", { name: "Job link or company" })).toHaveValue("Half typed");
+  });
+});
+
+describe("a link added as Applied for a job already saved from the board", () => {
+  const LINK = "https://boards.greenhouse.io/acme/jobs/77";
+  const ID = "greenhouse:acme:77";
+  const addLink = async (status: string) => {
+    await mount("/account?view=applications");
+    world.fail = [{ table: "user_applications", op: "insert", code: "23505" }];
+    fireEvent.paste(screen.getByRole("textbox", { name: "Job link or company" }), { clipboardData: { getData: () => LINK } });
+    await settle();
+    fireEvent.change(document.querySelector('[data-testid="add-application"] select')!, { target: { value: status } });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    await settle();
+  };
+  const moves = () => world.updated.filter((u) => u.table === "user_applications" && u.hit > 0 && u.patch.status);
+
+  it("moves that row to Applied, dated today", async () => {
+    world.db.user_applications = [app(1, { job_id: ID, status: "saved", user_id: "u1", applied_at: "2026-11-01" })];
+    await addLink("applied");
+    expect(moves()).toHaveLength(1);
+    expect(moves()[0].patch).toMatchObject({ status: "applied", applied_at: ymd(new Date()) });
+    expect(world.toasts.error).toEqual([]);
+  });
+  it("leaves it alone when it was added as Saved", async () => {
+    world.db.user_applications = [app(1, { job_id: ID, status: "saved", user_id: "u1" })];
+    await addLink("saved");
+    expect(moves()).toEqual([]);
+  });
+  it("never moves a row that is already further on", async () => {
+    world.db.user_applications = [app(1, { job_id: ID, status: "interview", user_id: "u1" })];
+    await addLink("applied");
+    expect(moves()).toEqual([]);
   });
 });
