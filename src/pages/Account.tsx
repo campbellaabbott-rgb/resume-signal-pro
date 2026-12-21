@@ -518,6 +518,8 @@ export default function Account() {
     for (const a of agingSaved) items.push({ kind: "saved", app: a, n: daysQuiet(a) });
     return items.slice(0, 3);
   }, [applications]);
+  // The Upcoming interviews card right below leaves these out.
+  const interviewsAbove = useMemo(() => new Set(doNext.filter((d) => d.kind === "interview").map((d) => d.app.id)), [doNext]);
   // ACC4 momentum: applies per ISO week over the last 8 weeks (saved rows
   // excluded — saving isn't applying). Real personal data, no estimates.
   const momentum = useMemo(() => {
@@ -1211,6 +1213,7 @@ export default function Account() {
                       {n === 0
                         ? t("accountPage.doInterviewToday", "Interview with {{company}} today — {{role}}", { company: app.company, role: app.role })
                         : t("accountView.doInterviewIn", { count: n, company: app.company, role: app.role, defaultValue: n === 1 ? "Interview with {{company}} tomorrow — {{role}}" : "Interview with {{company}} in {{count}} days — {{role}}" })}
+                      <span className="text-xs font-semibold text-primary"> · {fmtDate(app.interview_at!.slice(0, 10), { lng })}</span>
                     </span>
                   )}
                   {kind === "followup" && (
@@ -1268,7 +1271,7 @@ export default function Account() {
           </div>
         )}
         {!quiet && (<>
-        <AccountCardBoundary name="interviews"><InterviewsHub applications={applications} /></AccountCardBoundary>
+        <AccountCardBoundary name="interviews"><InterviewsHub applications={applications} shownAbove={interviewsAbove} /></AccountCardBoundary>
 
         <div id="pipeline" className="scroll-mt-28" />
         <div className="rounded-2xl border border-border bg-card p-5 mb-6">

@@ -169,3 +169,19 @@ it("an interview on a rejected or closed-out application is not announced", asyn
   expect(document.body.textContent).not.toMatch(/Interview with (Turned Down|Silent) Co/);
   expect(document.body.textContent).not.toMatch(/In [34] days/);
 });
+
+// Do next named the interview, then the card right under it listed it again.
+it("one interview is announced once, with its date", async () => {
+  world.db.user_applications = [app(1, { status: "interviewing", interview_at: inDays(3), company: "Once Co" })];
+  await mount();
+  expect(document.body.textContent).toMatch(/Interview with Once Co in 3 days — Role 1 · \d/);
+  expect(screen.queryByText("Upcoming interviews")).toBeNull();
+});
+
+it("interviews past the three Do next has room for are still listed", async () => {
+  world.db.user_applications = [1, 2, 3, 4].map((n) => app(n, { status: "interviewing", interview_at: inDays(n), company: `Co${n}` }));
+  await mount();
+  const card = screen.getByText("Upcoming interviews").closest("div.rounded-2xl")!;
+  expect(card.textContent).toContain("Co4");
+  expect(card.textContent).not.toMatch(/Co[123]/);
+});
