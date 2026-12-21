@@ -34,6 +34,7 @@
     "resumePlaceNear": "In der Nähe von {{place}} (aus Ihrem Lebenslauf)",
     "resumePlaceRemote": "Remote in {{place}} (aus Ihrem Lebenslauf)",
     "resumePlaceWidened": "In der Nähe von {{from}} gibt es gerade wenige Stellen, daher haben wir auf Remote-Stellen in {{to}} erweitert.",
+    "resumePlaceWidenedCity": "In {{from}} gibt es gerade wenige Stellen, daher haben wir auf ganz {{to}} erweitert.",
     "maxYearsOne": "Verlangt höchstens 1 Jahr",
     "savedAlertOn": "Die E-Mail-Benachrichtigung ist aktiviert: Wir schreiben Ihnen, sobald neue Stellen passen.",
     "resumeDescriptionOnlyHidden": "{{n}} Anzeigen, die „{{role}}“ nur in ihrer Beschreibung nennen, sind ausgeblendet — suchen Sie selbst danach, um sie zu sehen.",

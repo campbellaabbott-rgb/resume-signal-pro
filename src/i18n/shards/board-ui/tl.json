@@ -34,6 +34,7 @@
     "resumePlaceNear": "Malapit sa {{place}} (mula sa iyong résumé)",
     "resumePlaceRemote": "Remote sa {{place}} (mula sa iyong résumé)",
     "resumePlaceWidened": "Kaunti ang bakante malapit sa {{from}} ngayon, kaya pinalawak namin sa mga remote na trabaho sa {{to}}.",
+    "resumePlaceWidenedCity": "Kaunti ang bakante sa {{from}} ngayon, kaya pinalawak namin sa buong {{to}}.",
     "maxYearsOne": "Humihingi ng 1 taon pababa",
     "savedAlertOn": "Naka-on ang email alert: mag-e-email kami kapag may bagong posting na tumugma.",
     "resumeDescriptionOnlyHidden": "Hindi isinama ang {{n}} posting na binabanggit lang ang “{{role}}” sa kanilang paglalarawan — hanapin mo ito mismo para makita ang mga iyon.",

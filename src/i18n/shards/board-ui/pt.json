@@ -34,6 +34,7 @@
     "resumePlaceNear": "Perto de {{place}} (do seu currículo)",
     "resumePlaceRemote": "Remoto em {{place}} (do seu currículo)",
     "resumePlaceWidened": "Há poucas vagas perto de {{from}} agora, então ampliamos para vagas remotas em {{to}}.",
+    "resumePlaceWidenedCity": "Há poucas vagas em {{from}} agora, então ampliamos para todo o estado: {{to}}.",
     "maxYearsOne": "Pede 1 ano ou menos",
     "savedAlertOn": "O alerta por e-mail está ativado: avisaremos quando novas vagas combinarem.",
     "resumeDescriptionOnlyHidden": "{{n}} vagas que citam “{{role}}” só na descrição ficaram de fora — pesquise você mesmo para vê-las.",

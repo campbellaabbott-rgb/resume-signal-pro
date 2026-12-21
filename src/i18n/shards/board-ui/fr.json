@@ -34,6 +34,7 @@
     "resumePlaceNear": "Près de {{place}} (d’après votre CV)",
     "resumePlaceRemote": "En télétravail en {{place}} (d’après votre CV)",
     "resumePlaceWidened": "Peu d’offres près de {{from}} en ce moment : nous avons élargi aux postes en télétravail en {{to}}.",
+    "resumePlaceWidenedCity": "Peu d’offres à {{from}} en ce moment : nous avons élargi à toute la zone {{to}}.",
     "maxYearsOne": "Demande 1 an ou moins",
     "savedAlertOn": "L’alerte par e-mail est activée : nous vous écrirons dès que de nouvelles offres correspondent.",
     "resumeDescriptionOnlyHidden": "{{n}} offres qui ne citent « {{role}} » que dans leur description sont écartées — lancez la recherche vous-même pour les voir.",
