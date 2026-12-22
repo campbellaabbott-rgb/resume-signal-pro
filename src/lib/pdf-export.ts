@@ -293,7 +293,7 @@ export const exportCareerSnapshotPDF = (stored: unknown, deps: PdfExportDeps = {
   doc.setFontSize(8);
   doc.setTextColor(...COLORS.muted);
   doc.text(generatedOn(), 20, 290);
-  doc.text('ResumeFixer Career Snapshot', 150, 290);
+  doc.text('Resume Booster Career Snapshot', 150, 290);
   
   doc.save('career-snapshot-report.pdf');
   return { method: 'pdf' };
@@ -432,7 +432,7 @@ export const exportGraduateGamePlanPDF = (stored: unknown, deps: PdfExportDeps =
   doc.setFontSize(8);
   doc.setTextColor(...COLORS.muted);
   doc.text(generatedOn(), 20, 290);
-  doc.text('ResumeFixer Graduate Game Plan', 140, 290);
+  doc.text('Resume Booster Graduate Game Plan', 140, 290);
   
   doc.save('graduate-game-plan.pdf');
   return { method: 'pdf' };
