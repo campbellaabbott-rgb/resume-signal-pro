@@ -403,7 +403,8 @@ const SUPPORTED_METHODS = ["initialize", "ping", "logging/setLevel", "tools/list
 // 2026-12-20.1 (debug round, 2026-12-20): a list of employers' links is looked up whole, ten a board call; from the eleventh on they read as "not a job link from this board"; create_job_alert reads a U.S. ZIP as its state, as search_jobs does, and says so.
 // 2026-12-21.1 (bug sweep, 2026-12-21): the link to the free tracker opens Applications (/account#pipeline); plain /account now opens on Today.
 // 2026-12-22.1 (MCP debug round, fix/1222-mcp): an unknown tool's answer lists only the tools this caller is listed (a keyless one no longer reads fit_resume and key_status there); "nurse Austin TX" goes to the board as "Austin, TX", the Austin metro without Austin, MN's rows (job-board .117).
-const FN_BUILD = "agent-mcp.2026-12-22.1";
+// 2026-12-22.2 (Check fit round 2, fix/1222-checkfit-r2): carries _shared/fit-score.ts: a résumé's years read month ranges and merge overlapping roles; nothing of its own changed.
+const FN_BUILD = "agent-mcp.2026-12-22.2";
 /** Where a free key is minted — the page every refusal in this file points at. */
 const MINT_URL = "https://resumebooster.work/data-api";
 /** Where a pass is bought, signed in — the fix every pass refusal names. */

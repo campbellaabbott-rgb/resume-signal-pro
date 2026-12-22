@@ -405,7 +405,9 @@
     "gsheetsImportFailed": "Falha ao importar do Google Sheets. Tente novamente.",
     "gsheetsImportFailedShared": "Falha ao importar do Google Sheets. Certifique-se de que a folha está partilhada com 'Qualquer pessoa com o link'.",
     "otherJobsAvailable_many": "{{count}} outras vagas disponíveis",
-    "scanFooterPro": "Resultados em até {{seconds}} segundos • Pro: sem limite diário de verificações"
+    "scanFooterPro": "Resultados em até {{seconds}} segundos • Pro: sem limite diário de verificações",
+    "handedResume": "A usar o currículo que deu ao quadro de vagas.",
+    "handedResumeOther": "Usar outro ficheiro"
   },
   "faq": {
     "title": "Perguntas Frequentes",
@@ -2773,6 +2775,11 @@
           "what": "Um currículo que cria no site (no criador ou no Freelance Boost), um histórico das suas análises recentes (nome, função e pontuações) e os seus relatórios recentes",
           "where": "O armazenamento local deste navegador, no seu dispositivo",
           "howLong": "Até ser limpo: sair da conta neste dispositivo o limpa (se um currículo que você criou ou seus dados do Freelance Boost estiverem só aqui, perguntamos antes e você pode mantê-los), assim como o botão “Limpar dados do navegador” em uma página de resultados paga e limpar os dados deste site no seu navegador"
+        },
+        "boardKept": {
+          "what": "Um currículo que escolheu guardar para o quadro de vagas (“Guardar para a próxima vez”)",
+          "where": "O armazenamento local deste navegador, no seu dispositivo",
+          "howLong": "{{reportDays}} dias, ou até carregar em “Esquecer”"
         },
         "ai": {
           "what": "O texto do seu currículo, enquanto um relatório é escrito",
@@ -6513,7 +6520,6 @@
     "tailorNote": "Reescreve o seu resumo e os seus pontos para as palavras-chave desta vaga. Nunca inventa experiência.",
     "tailorNoteSignedOut": "Reescreve o seu resumo e os seus pontos para as palavras-chave desta vaga, sem inventar experiência. Grátis com uma conta: inicie sessão e começa.",
     "fullReport": "Relatório completo",
-    "fullReportNote": "Prefere a análise completa? O relatório completo compara o seu currículo com esta vaga no scanner.",
     "fullReportFailed": "Não conseguimos carregar a descrição desta vaga para o relatório completo. Abra-a no site do empregador e cole-a no scanner.",
     "otherResume": "Usar outro currículo",
     "needTitle": "Adicione o seu currículo uma vez",
@@ -6525,7 +6531,7 @@
     "pasteLabel": "Texto do seu currículo",
     "pastePlaceholder": "Cole aqui o seu currículo",
     "pasteUse": "Avaliar esta vaga",
-    "privacy": "Guardado só neste separador do navegador, para avaliar vagas. Não é guardado numa conta.",
+    "privacy": "Usado só para avaliar vagas, e guardado neste separador a menos que escolha guardá-lo.",
     "tooShortTitle": "Texto insuficiente",
     "tooShort": "Precisamos de mais do seu currículo para comparar. Cole-o inteiro ou escolha o ficheiro.",
     "signInTitle": "Inicie sessão para adaptar o seu currículo",
@@ -6533,6 +6539,16 @@
     "addedBoard": "O seu currículo já está: cada vaga do quadro mostra a sua adequação, e Verificar adequação é um clique.",
     "addedPage": "O seu currículo já está: Verificar adequação é um clique em cada vaga, e o quadro ordena as vagas pela sua adequação.",
     "reportLoadedTitle": "O seu currículo e esta vaga estão carregados",
-    "reportLoaded": "{{title}} na {{company}}: execute a análise para o relatório completo desta vaga."
+    "reportLoaded": "{{title}} na {{company}}: execute a análise para o relatório completo desta vaga.",
+    "keep": "Guardar para a próxima vez",
+    "keepDeviceNote": "Fica neste navegador durante {{days}} dias. Esqueça-o quando quiser.",
+    "keepAccountNote": "Guarda-o como o currículo de correspondência da sua conta.",
+    "keptDevice": "Guardado só neste navegador, durante {{days}} dias.",
+    "forget": "Esquecer",
+    "google": "Inicie sessão com o Google para o ter em todos os dispositivos",
+    "keptAccount": "Guardado na sua conta. Todos os dispositivos avaliam com ele.",
+    "keepFailed": "Não foi guardado. O seu currículo continua neste separador; tente de novo.",
+    "keepFailedTitle": "O seu currículo não foi guardado na sua conta",
+    "addedBoardLater": "Feche isto e cada vaga do quadro mostra a sua compatibilidade. Esta fica no topo."
   }
 }

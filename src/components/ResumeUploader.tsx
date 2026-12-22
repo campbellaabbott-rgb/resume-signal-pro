@@ -185,6 +185,12 @@ interface ResumeUploaderProps {
   uploadResetSignal?: number;
   /** Bumped on Clear: the paste box empties with the page's résumé. */
   pasteResetSignal?: number;
+  /**
+   * The page's résumé came from the job board's fit panel ("Full report",
+   * round 2): step 1 says it is using that résumé instead of asking for a
+   * file, with one press to choose another.
+   */
+  handedResume?: boolean;
   streamingProgress?: {
     stage: string;
     message: string;
@@ -242,6 +248,7 @@ export function ResumeUploader({
   onJobsChange,
   uploadResetSignal = 0,
   pasteResetSignal = 0,
+  handedResume = false,
   streamingProgress
 }: ResumeUploaderProps) {
   const { t, i18n } = useTranslation();
@@ -253,6 +260,7 @@ export function ResumeUploader({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [textInput, setTextInput] = useState("");
   const [resumeMode, setResumeMode] = useState<"upload" | "paste">("upload");
+  const [handedDismissed, setHandedDismissed] = useState(false);
   const [linkedInMode, setLinkedInMode] = useState<"upload" | "paste">("upload");
 
   // Keep parent in sync with paste textarea so the UI matches the upload flow.
@@ -707,7 +715,7 @@ export function ResumeUploader({
           </div>
 
           {/* STEP 1: Resume Section - FIRST (Required) */}
-          <div className="mb-6 p-4 -mx-4 sm:mx-0 sm:p-0 bg-primary/5 sm:bg-transparent rounded-xl border border-primary/20 sm:border-0">
+          <div id="upload-step" className="scroll-mt-24 mb-6 p-4 -mx-4 sm:mx-0 sm:p-0 bg-primary/5 sm:bg-transparent rounded-xl border border-primary/20 sm:border-0">
             <StepIndicator 
               number={1} 
               label={t('uploader.resume.title')} 
@@ -753,7 +761,17 @@ export function ResumeUploader({
               </div>
             </div>
 
-            {resumeMode === "upload" ? (
+            {resumeMode === "upload" && handedResume && !handedDismissed && !selectedFile && resumeText.trim().length >= 100 ? (
+              <div id="resume-upload-panel" role="tabpanel" aria-labelledby="resume-upload-tab" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-success/40 bg-success/5 p-4" data-handed-resume="">
+                <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                  {t('uploader.handedResume', 'Using the résumé you gave the job board.')}
+                </p>
+                <button type="button" onClick={() => setHandedDismissed(true)} className="text-sm text-primary underline underline-offset-2">
+                  {t('uploader.handedResumeOther', 'Use a different file')}
+                </button>
+              </div>
+            ) : resumeMode === "upload" ? (
               <div
                 id="resume-upload-panel"
                 role="tabpanel"

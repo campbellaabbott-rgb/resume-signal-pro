@@ -405,7 +405,9 @@
     "gsheetsImportFailed": "Échec de l'importation depuis Google Sheets. Veuillez réessayer.",
     "gsheetsImportFailedShared": "Échec de l'importation depuis Google Sheets. Assurez-vous que la feuille est partagée avec « Tous les utilisateurs disposant du lien ».",
     "otherJobsAvailable_many": "{{count}} autres postes disponibles",
-    "scanFooterPro": "Résultats en {{seconds}} secondes maximum • Pro : aucune limite quotidienne de scans"
+    "scanFooterPro": "Résultats en {{seconds}} secondes maximum • Pro : aucune limite quotidienne de scans",
+    "handedResume": "Utilise le CV que vous avez donné au tableau d'offres.",
+    "handedResumeOther": "Utiliser un autre fichier"
   },
   "faq": {
     "title": "Questions fréquentes",
@@ -2773,6 +2775,11 @@
           "what": "Un CV que vous créez sur le site (dans le créateur ou dans Freelance Boost), un historique de vos derniers scans (nom, poste et scores) et vos derniers rapports",
           "where": "Le stockage local de ce navigateur, sur votre appareil",
           "howLong": "Jusqu'à ce qu'il soit vidé : la déconnexion sur cet appareil le vide (si un CV que vous avez créé ou vos informations Freelance Boost n'existent qu'ici, on vous le demande d'abord et vous pouvez les garder), tout comme le bouton « Effacer les données du navigateur » sur une page de résultats payante et l'effacement des données de ce site dans votre navigateur"
+        },
+        "boardKept": {
+          "what": "Un CV que vous avez choisi de garder pour le tableau d'offres (« Le garder pour la prochaine fois »)",
+          "where": "Le stockage local de ce navigateur, sur votre appareil",
+          "howLong": "{{reportDays}} jours, ou jusqu'à ce que vous appuyiez sur « L'oublier »"
         },
         "ai": {
           "what": "Le texte de votre CV, pendant la rédaction d'un rapport",
@@ -6513,7 +6520,6 @@
     "tailorNote": "Réécrit votre résumé et vos réalisations vers les mots-clés de cette offre. N'invente jamais d'expérience.",
     "tailorNoteSignedOut": "Réécrit votre résumé et vos réalisations vers les mots-clés de cette offre, sans inventer d'expérience. Gratuit avec un compte : connectez-vous et c'est parti.",
     "fullReport": "Rapport complet",
-    "fullReportNote": "Vous préférez l'analyse complète ? Le rapport complet compare votre CV à cette offre dans le scanner.",
     "fullReportFailed": "Nous n'avons pas pu charger la description de cette offre pour le rapport complet. Ouvrez-la sur le site de l'employeur et collez-la dans le scanner.",
     "otherResume": "Utiliser un autre CV",
     "needTitle": "Ajoutez votre CV une seule fois",
@@ -6525,7 +6531,7 @@
     "pasteLabel": "Texte de votre CV",
     "pastePlaceholder": "Collez votre CV ici",
     "pasteUse": "Évaluer ce poste",
-    "privacy": "Conservé uniquement dans cet onglet du navigateur, pour évaluer des postes. Rien n'est enregistré dans un compte.",
+    "privacy": "Utilisé uniquement pour évaluer des offres, et gardé dans cet onglet sauf si vous choisissez de le garder.",
     "tooShortTitle": "Pas assez de texte",
     "tooShort": "Il nous faut davantage de votre CV pour comparer. Collez-le en entier ou choisissez le fichier.",
     "signInTitle": "Connectez-vous pour adapter votre CV",
@@ -6533,6 +6539,16 @@
     "addedBoard": "Votre CV est là : chaque poste du tableau affiche votre adéquation, et Vérifier l'adéquation se fait en un clic.",
     "addedPage": "Votre CV est là : Vérifier l'adéquation se fait en un clic sur chaque offre, et le tableau classe les postes selon votre adéquation.",
     "reportLoadedTitle": "Votre CV et cette offre sont chargés",
-    "reportLoaded": "{{title}} chez {{company}} : lancez l'analyse pour le rapport complet sur cette offre."
+    "reportLoaded": "{{title}} chez {{company}} : lancez l'analyse pour le rapport complet sur cette offre.",
+    "keep": "Le garder pour la prochaine fois",
+    "keepDeviceNote": "Reste dans ce navigateur pendant {{days}} jours. Oubliez-le quand vous voulez.",
+    "keepAccountNote": "L'enregistre comme CV de correspondance de votre compte.",
+    "keptDevice": "Gardé dans ce navigateur uniquement, pendant {{days}} jours.",
+    "forget": "L'oublier",
+    "google": "Se connecter avec Google pour le garder sur tous vos appareils",
+    "keptAccount": "Enregistré dans votre compte. Chaque appareil évalue avec.",
+    "keepFailed": "Ce n'est pas enregistré. Votre CV est toujours dans cet onglet ; réessayez.",
+    "keepFailedTitle": "Votre CV n'a pas été enregistré dans votre compte",
+    "addedBoardLater": "Fermez ceci et chaque offre du tableau affichera votre adéquation. Celle-ci reste en haut."
   }
 }

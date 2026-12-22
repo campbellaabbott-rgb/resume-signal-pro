@@ -731,6 +731,9 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
   // toast named B and the scan scored A. The hand-off is written to the
   // session here, before that effect reads it, and the restore only fills an
   // empty description.
+  // A résumé the board handed over: step 1 says so, and #upload lands on step 1 itself.
+  const [handedResume, setHandedResume] = useState(false);
+  const handedResumeRef = useRef(false);
   useEffect(() => {
     try {
       const h = takeJdHandoff();
@@ -740,7 +743,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
       // the reader already gave it to the board, so it is not asked for again.
       // Saved to the session before the restore effect below reads it, so the
       // restore sets this résumé, not an older scan's.
-      if (h.resumeText) setResumeText(h.resumeText);
+      if (h.resumeText) { setResumeText(h.resumeText); setHandedResume(true); handedResumeRef.current = true; }
       saveResumeToSession(h.resumeText ?? "", undefined, h.jd);
       toast(h.resumeText
         ? {
@@ -876,7 +879,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
     if (window.location.hash === '#upload') {
       const deadline = Date.now() + 4000;
       const tryScroll = () => {
-        const uploadSection = document.getElementById('upload');
+        const uploadSection = (handedResumeRef.current && document.getElementById('upload-step')) || document.getElementById('upload');
         if (uploadSection) {
           uploadSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
           // Cleared ONLY on success — a miss must stay retryable.
@@ -1951,6 +1954,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
 
   // Clear resume and start fresh
   const handleClearResume = useCallback(() => {
+    setHandedResume(false);
     // A read still in flight answers for a résumé that was just cleared.
     parseSeqRef.current++;
     resumeSeqRef.current++;
@@ -2431,6 +2435,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
           onJobsChange={setUploadedJobs}
           uploadResetSignal={uploadResetSignal}
           pasteResetSignal={pasteResetSignal}
+          handedResume={handedResume}
           streamingProgress={streamingProgress}
         />
         

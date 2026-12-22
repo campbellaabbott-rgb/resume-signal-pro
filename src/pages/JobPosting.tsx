@@ -51,7 +51,11 @@ import { canHandOff, writeJdHandoff } from "@/lib/jd-handoff";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { FitCheckPanel } from "@/components/jobs/fit/FitCheckPanel";
-import { keepBoardResume, lookupFitResume, stashTailorOnBoard } from "@/components/jobs/fit/fit-check";
+import { keepBoardResume, lookupFitResume, stashTailorHere, tailorResume, takeTailorHere } from "@/components/jobs/fit/fit-check";
+import type { TailoredResumeContent } from "@/components/TailoredResumeModal";
+import { heldBoardPass } from "@/lib/board-pass";
+import { writingToolToast } from "@/lib/writing-refusal";
+import { toast } from "@/hooks/use-toast";
 import { postTrackEvent } from "@/lib/track-transport";
 import { SEO } from "@/components/seo/SEO";
 import { bakedHeadFor } from "@/components/seo/baked-head";
@@ -86,6 +90,7 @@ import { ROUTE_PENDING_ATTRIBUTE, prerenderedPageShowing } from "@/lib/keep-prer
 // prints are fetched only when their place nears the viewport (MoreRolesSlot).
 // USE THIS JOB IN YOUR OWN AI (2026-12-08): the board pane's hand-off, loaded
 // after first paint (it reads the connector's tool table).
+const TailoredResumeModal = lazy(() => import("@/components/TailoredResumeModal").then((m) => ({ default: m.TailoredResumeModal })));
 const PostingAgentHandoff = lazy(() => import("@/components/jobs/listing/PostingAgentHandoff"));
 // Lazy for the same reason: it copies through agent-handoff, which the first paint does not need.
 const PostingShare = lazy(() => import("@/components/jobs/listing/PostingShare"));
@@ -161,7 +166,7 @@ function clearJobMarkup(): void {
 }
 
 export default function JobPosting() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // The employer's name opens its profile: the written page, or the profile
   // address with rel="nofollow" when the bake wrote none (SEO-010).
   const profileLink = useCompanyProfileLink();
@@ -186,6 +191,7 @@ export default function JobPosting() {
   const { session } = useAuth();
   const phone = useIsMobile();
   const [fitOpen, setFitOpen] = useState(false);
+  const [tailor, setTailor] = useState<{ open: boolean; loading: boolean; content: TailoredResumeContent | null }>({ open: false, loading: false, content: null });
 
   useEffect(() => {
     if (!id) return;
@@ -382,6 +388,13 @@ export default function JobPosting() {
     postTrackEvent({ testName: "job_page", variant: "posting_view", eventType: "view", metadata: { page: viewedPath } });
   }, [viewedPath]);
 
+  // A tailor press kept across a sign-in runs once the reader is back with the posting loaded (tailorHere, below).
+  const tailorHereRef = useRef<(() => void) | null>(null);
+  const backForTailor = !!(id && session && shown && description);
+  useEffect(() => {
+    if (backForTailor && id && takeTailorHere(id)) tailorHereRef.current?.();
+  }, [backForTailor, id]);
+
   if (legacyId) {
     return legacyTarget
       ? <Navigate to={legacyTarget} replace />
@@ -413,14 +426,32 @@ export default function JobPosting() {
     navigate("/resume-checker#upload");
     return true;
   };
-  // Tailoring lives in the board's Prepare: the posting opens there and the
-  // tailoring starts, after a sign-in for a signed-out reader (the board's kept click).
-  const tailorOnBoard = () => {
-    if (!id) return;
-    stashTailorOnBoard(id);
-    const board = `/jobs?job=${encodeURIComponent(id)}`;
-    navigate(session ? board : `/auth?next=${encodeURIComponent(board)}`);
+  // "Tailor my résumé for this" HERE (round 2): the tailored résumé alone, not
+  // the board's Prepare, which also starts an answers draft. Signed out, the
+  // press waits in this tab through the sign-in and runs when they are back.
+  const tailorHere = async () => {
+    if (!id || !shown || tailor.loading) return;
+    setFitOpen(false);
+    if (!session) {
+      stashTailorHere(id);
+      navigate(`/auth?next=${encodeURIComponent(path)}`);
+      return;
+    }
+    const resume = await lookupFitResume(session.user.id);
+    if (!resume) {
+      setFitOpen(true);
+      return;
+    }
+    setTailor({ open: true, loading: true, content: null });
+    const r = await tailorResume({ resumeText: resume, title: shown.title, company, description, language: i18n.language, boardPass: heldBoardPass() ?? undefined });
+    if ("error" in r) {
+      toast(await writingToolToast("tailor", r.error, (k, f, v) => t(k, f, v), i18n.language));
+      setTailor({ open: false, loading: false, content: null });
+      return;
+    }
+    setTailor({ open: true, loading: false, content: r.content as unknown as TailoredResumeContent });
   };
+  tailorHereRef.current = () => void tailorHere();
   // AN APPLY CLICK ON THIS PAGE IS RECORDED (behaviour plan 2026-12-08). The
   // page never passed onApply, so the outbound click on the pages search
   // engines send people to -- the nearest thing we see to helping someone
@@ -682,11 +713,17 @@ export default function JobPosting() {
           findResume={() => lookupFitResume(session?.user.id ?? null)}
           onResumeAdded={keepBoardResume}
           description={() => description}
-          onTailor={tailorOnBoard}
+          onTailor={() => void tailorHere()}
           signedIn={!!session}
           onFullReport={(_j, resume) => fullReport(resume)}
+          userId={session?.user.id ?? null}
           addedNote={t("fitCheck.addedPage", "Your résumé is in: Check fit is one click on every posting, and the board ranks jobs by your fit.")}
         />
+      )}
+      {(tailor.open || tailor.content) && (
+        <Suspense fallback={null}>
+          <TailoredResumeModal isOpen={tailor.open} onClose={() => setTailor((s) => ({ ...s, open: false }))} content={tailor.content} isLoading={tailor.loading} />
+        </Suspense>
       )}
       <Footer />
     </>

@@ -122,7 +122,7 @@ import { readCachedFillCurve } from "@/lib/fill-curve-cache";
 import { postTrackEvent, getVisitorId } from "@/lib/track-transport";
 import { writeJdHandoff } from "@/lib/jd-handoff";
 import { FitCheckPanel } from "@/components/jobs/fit/FitCheckPanel";
-import { keepBoardResume, type FitOutcome } from "@/components/jobs/fit/fit-check";
+import { heldBoardResume, keepBoardResume, keptResume, saveMatchingResume, stashFitReturn, takeFitReturn, type FitOutcome } from "@/components/jobs/fit/fit-check";
 import { toast } from "@/hooks/use-toast";
 import { writingToolToast } from "@/lib/writing-refusal";
 import { useAuth } from "@/contexts/AuthContext";
@@ -1989,7 +1989,7 @@ export type PendingBoardAction =
   | { kind: "saveJob"; job: { id: string; company: string; title: string; applyUrl: string; location: string } }
   | { kind: "saveSearch"; alert: boolean }
   | { kind: "watch"; promise: boolean }
-  // tailor: "Tailor my résumé for this" from the fit check, which opens the tailoring once prepared.
+  // tailor: "Tailor my résumé for this" from the fit check: the tailored résumé alone (tailorOnly), not Prepare.
   | { kind: "prepare"; jobId: string; tailor?: boolean };
 function stashBoardAction(a: PendingBoardAction, now: number = Date.now()): void {
   try { localStorage.setItem(PENDING_BOARD_ACTION_KEY, JSON.stringify({ ...a, at: now, path: window.location.pathname })); } catch { /* blocked storage: the sign-in still returns here */ }
@@ -3549,7 +3549,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // page at 1280 the strip's late arrival was a 0.017 shift of the page's
   // 0.092 on 2026-10-17; the lander now measures 0.061).
   const [resumeAvailable, setResumeAvailable] = useState<boolean | null>(() => {
-    try { return (sessionStorage.getItem("rb_board_resume") ?? "").trim().length >= 100 ? true : null; } catch { return null; }
+    try { return (sessionStorage.getItem("rb_board_resume") ?? "").trim().length >= 100 || keptResume() ? true : null; } catch { return null; }
   });
   // The resume available for ranking: this tab's scan first, else the
   // signed-in user's latest saved version (fetched lazily on toggle).
@@ -3848,7 +3848,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // rather than a second copy of it (and coalesces with any filter change
   // already pending in the same debounce).
   const [listResync, setListResync] = useState(0);
-  const { session } = useAuth();
+  const { session, signInWithGoogle } = useAuth();
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   // A save link (/jobs?job=<id>&save=1) asks once, on that posting, and never
   // saves on load: read before the board rewrites its address, held until
@@ -5923,7 +5923,25 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   const [fitCheckJob, setFitCheckJob] = useState<BoardJob | null>(null);
   // Postings checked one at a time while ranking is off: their cards show the answer too.
   const [checkedIds, setCheckedIds] = useState<Set<string>>(() => new Set());
-  const checkFit = (job: BoardJob) => { setFitCheckJob(job); };
+  // The answer a Google sign-in brought back for the posting it left from (fit-check FIT_RETURN_KEY).
+  const [fitCheckReturned, setFitCheckReturned] = useState<FitOutcome | null>(null);
+  const checkFit = (job: BoardJob) => { setFitCheckReturned(null); setFitCheckJob(job); };
+  // A RÉSUMÉ ADDED IN THE PANEL CHANGES NOTHING BEHIND IT UNTIL IT CLOSES (round
+  // 2). retrieveForResume swaps the résumé's role and city in on a plain
+  // browse, so the card the reader clicked left the page under the open panel.
+  // The switch to "For you" now waits here for the close; and when it does
+  // change the search, the posting they checked stays first in the list
+  // (fitPinned) until they search for something else.
+  const fitAddedPending = useRef<string | null>(null);
+  const [fitPinned, setFitPinned] = useState<{ job: BoardJob; q: string } | null>(null);
+  const closeFitCheck = () => {
+    const job = fitCheckJob;
+    setFitCheckJob(null);
+    setFitCheckReturned(null);
+    const text = fitAddedPending.current;
+    fitAddedPending.current = null;
+    if (text && job && fitResume.current === text) void rankForAddedResume(text, job);
+  };
   const fitCheckDescription = async (job: BoardJob): Promise<string | null> => {
     if (detailJob?.id === job.id && detailDesc) return detailDesc;
     try {
@@ -5954,14 +5972,46 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // way the drop switches it on (the shared retrieval first: ranking is not
   // finding), so every card is scored and every later Check fit is one click.
   // A query, filter or employer the reader chose is kept (retrieveForResume).
-  const fitCheckResumeAdded = async (text: string) => {
+  const fitCheckResumeAdded = (text: string) => {
     resumeDroppedRef.current = true;
     adoptFitResume(text);
     keepBoardResume(text);
     fitAutoChecked.current = true;
     setResumeAvailable(true);
     setShowOrientation(false);
+    fitAddedPending.current = text;
+  };
+  // "Sign in with Google to keep it on every device": the answer and the wish
+  // go with the reader (fit-check FIT_RETURN_KEY), the posting rides the URL,
+  // and the board reopens the panel with the same answer when they are back.
+  const fitCheckGoogle = (job: BoardJob, outcome: FitOutcome) => {
+    stashFitReturn(job.id, outcome);
+    const params = new URLSearchParams(window.location.search);
+    params.set("job", job.id);
+    void signInWithGoogle(`${window.location.pathname}?${params.toString()}`, { termsShown: true });
+  };
+  const fitReturn = useRef(takeFitReturn());
+  useEffect(() => {
+    const back = fitReturn.current;
+    if (!back || !session) return;
+    const job = detailJob?.id === back.jobId ? detailJob : jobs.find((j) => j.id === back.jobId) ?? null;
+    if (!job && (loading || refreshing)) return;
+    fitReturn.current = null;
+    if (!job) return;
+    const text = fitResume.current ?? heldBoardResume();
+    void (async () => {
+      if (text) {
+        const saved = await saveMatchingResume(session.user.id, text);
+        if (!saved) toast({ title: t("fitCheck.keepFailedTitle", "Your résumé didn't save to your account"), description: t("fitCheck.keepFailed", "That didn't save. Your résumé is still here for this tab; try again.") });
+      }
+      setFitCheckReturned(back.outcome);
+      setFitCheckJob(job);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the posting and the session are both here
+  }, [session, detailJob, jobs, loading, refreshing]);
+  const rankForAddedResume = async (text: string, job: BoardJob) => {
     const searched = await retrieveForResume(text);
+    setFitPinned({ job, q: searched || qRef.current.trim() });
     awaitFitPage(searched);
     setFitRanking(true);
     if (searched) toast({ title: t("jobsPage.fitSearchedRole", "Finding {{role}} roles — what your résumé is for — and ranking them by fit.", { role: searched }) });
@@ -5982,27 +6032,43 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       setFitFetching(null);
     }
   };
-  // "Tailor my résumé for this": Prepare, which is where tailoring lives, with
-  // its sign-in rule; signed out, the click is kept across the sign-in (NB-3).
-  const tailorFromFit = (job: BoardJob) => {
-    setFitCheckJob(null);
+  // "Tailor my résumé for this": the tailored résumé alone (round 2). It used to
+  // open Prepare, whose answers panel starts its own draft on open: a second AI
+  // call nobody asked for. Prepare's sign-in rule and generate-tailored-resume's
+  // own allowance apply unchanged; signed out, the click is kept across the
+  // sign-in (NB-3) and the tailoring starts when the reader is back.
+  const tailorOnly = async (job: BoardJob) => {
     if (!session) {
       return requireAuth({ kind: "prepare", jobId: job.id, tailor: true }, {
         title: t("fitCheck.signInTitle", "Sign in to tailor your résumé"),
         description: t("fitCheck.signInBody", "It's free. You'll come straight back to this posting and the tailoring starts."),
       });
     }
-    void prepareApplication(job, { tailor: true });
+    if (tailoredLoading) return;
+    const resume = await resolveFitResume();
+    if (!resume) {
+      toast({
+        title: t("jobsPage.prepNeedsResumeTitle", "Scan your resume first"),
+        description: t("jobsPage.prepNeedsResume", "Run the free scan (or save a resume version in your account) so the agent can ground every answer in your real experience."),
+      });
+      return;
+    }
+    const target = { job, description: await fitCheckDescription(job) };
+    const asked = writingAsked(target);
+    const kept = asked ? keptWritingFor(keptResumes, job.id, asked) : null;
+    if (kept) { setTailoredContent(kept); setTailoredOpen(true); return; }
+    await tailorForRole(target);
+  };
+  const tailorFromFit = (job: BoardJob) => {
+    closeFitCheck();
+    void tailorOnly(job);
   };
 
   // Apply-agent entry point from a board card. Needs the user's resume (their
   // latest scan) and the posting's JD; then opens the drafting modal, which pulls
   // the REAL Greenhouse questions and grounds every answer in that resume.
-  // Set by "Tailor my résumé for this": once this job's Prepare opens, the tailoring opens over it.
-  const tailorOnPrepare = useRef<string | null>(null);
-  const prepareApplication = async (job: BoardJob, { tailor = false }: { tailor?: boolean } = {}) => {
-    if (!session) return requireAuth({ kind: "prepare", jobId: job.id, ...(tailor ? { tailor: true } : {}) });
-    tailorOnPrepare.current = tailor ? job.id : null;
+  const prepareApplication = async (job: BoardJob) => {
+    if (!session) return requireAuth({ kind: "prepare", jobId: job.id });
     setPreparingId(job.id);
     try {
       const resume = await resolveFitResume();
@@ -6041,28 +6107,23 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       setPreparingId(null);
     }
   };
-  useEffect(() => {
-    if (!prepareJob || tailorOnPrepare.current !== prepareJob.job.id) return;
-    tailorOnPrepare.current = null;
-    openTailoredOrDraft();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per prepared job
-  }, [prepareJob]);
 
   /** What a draft for the open job is written from: the same answer may be reopened (S12-052). */
-  const writingAsked = (): Omit<KeptWriting<never>, "draft"> | null =>
-    prepareJob && fitResume.current ? { resumeText: fitResume.current, language: i18n.language, jobDescription: prepareJob.description ?? "" } : null;
+  const writingAsked = (target: { description: string | null } | null = prepareJob): Omit<KeptWriting<never>, "draft"> | null =>
+    target && fitResume.current ? { resumeText: fitResume.current, language: i18n.language, jobDescription: target.description ?? "" } : null;
   const keptWritingOfOpenJob = <T,>(kept: Map<string, KeptWriting<T>>): T | null => {
     const asked = writingAsked();
     return prepareJob && asked ? keptWritingFor(kept, prepareJob.job.id, asked) : null;
   };
 
-  // Rewrite the résumé for the posting currently open in the prepare modal.
+  // Rewrite the résumé for the posting currently open in the prepare modal,
+  // or for the posting a fit check named (tailorOnly, below).
   // Grounded by generate-tailored-resume (deployed): it rewrites summary/bullets
   // toward the JD's real keywords and flags gaps — never invents experience.
-  const tailorForRole = async () => {
-    const asked = writingAsked();
-    if (tailoredLoading || !prepareJob || !fitResume.current || !asked) return;
-    const jobId = prepareJob.job.id;
+  const tailorForRole = async (target: { job: BoardJob; description: string | null } | null = prepareJob) => {
+    const asked = writingAsked(target);
+    if (tailoredLoading || !target || !fitResume.current || !asked) return;
+    const jobId = target.job.id;
     setTailoredOpen(true);
     setTailoredLoading(true);
     setTailoredContent(null);
@@ -6070,9 +6131,9 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       const { data, error } = await supabase.functions.invoke("generate-tailored-resume", {
         body: {
           resumeText: fitResume.current,
-          jobTitle: prepareJob.job.title,
-          jobCompany: prepareJob.job.company,
-          jobDescription: prepareJob.description || `${prepareJob.job.title} at ${prepareJob.job.company}.`,
+          jobTitle: target.job.title,
+          jobCompany: target.job.company,
+          jobDescription: target.description || `${target.job.title} at ${target.job.company}.`,
           // The tips are written for the reader, in the page's language; the
           // résumé text follows the posting's (tailoredLanguageNote).
           language: i18n.language,
@@ -6476,6 +6537,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         return dropped;
       }
     } catch { /* storage blocked — fall through */ }
+    // 0b) The résumé the reader chose to keep on this device ("Keep it for next time", 7 days).
+    const kept = keptResume();
+    if (kept) {
+      adoptFitResume(kept);
+      return kept;
+    }
     // 1) The account's PINNED matching résumé — an explicit choice beats every
     //    implicit source (matching_* columns postdate typegen → untyped access).
     if (session) {
@@ -7069,9 +7136,14 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         list = ordered.list.map((j) => byId.get(j.id) as BoardJob);
       }
     }
+    // The posting a fit check was opened on stays first while the search its
+    // résumé ran is on screen (closeFitCheck): adding a résumé never loses it.
+    if (fitPinned && q.trim() === fitPinned.q && !dismissedIds.has(fitPinned.job.id)) {
+      list = [fitPinned.job, ...list.filter((j) => j.id !== fitPinned.job.id)];
+    }
     return list;
   }, [jobs, fitRanking, fits, activelyHiringOnly, hiringPartition, dismissedIds, refreshing, q, location,
-    savedOnly, hideViewed, hideApplied, savedIds, appliedIds, viewedIds, detailJob?.id, fitTerms, resumeYearsRead]);
+    savedOnly, hideViewed, hideApplied, savedIds, appliedIds, viewedIds, detailJob?.id, fitTerms, resumeYearsRead, fitPinned]);
 
   // How many rows the résumé flow left out as description-only matches, for the line that says so.
   const resumeDescriptionDropped = useMemo(() => {
@@ -7682,7 +7754,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     if (kept.kind === "saveJob") void saveJob(kept.job as BoardJob);
     else if (kept.kind === "saveSearch") void saveCurrentSearch(kept.alert);
     else if (kept.kind === "watch") void watchCompany(kept.promise);
-    else if (preparing) void prepareApplication(preparing, { tailor: kept.kind === "prepare" && kept.tailor === true });
+    else if (preparing && kept.kind === "prepare" && kept.tailor === true) void tailorOnly(preparing);
+    else if (preparing) void prepareApplication(preparing);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the actions read the render they run in; this runs once
   }, [session, landerCompany, landerModel, jobs, detailJob, loading, refreshing]);
   // The polite region's empty line (below): a zero company page has no filter
@@ -13687,7 +13760,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           without (FitCheckPanel). A sheet on a phone, a dialog on a wide screen. */}
       <FitCheckPanel
         job={fitCheckJob ? { id: fitCheckJob.id, title: fitCheckJob.title, company: listingEmployer(fitCheckJob) } : null}
-        onClose={() => setFitCheckJob(null)}
+        onClose={closeFitCheck}
         phone={!isDesktop}
         findResume={resolveFitResume}
         onResumeAdded={fitCheckResumeAdded}
@@ -13695,11 +13768,13 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         onScored={fitCheckScored}
         onTailor={() => { if (fitCheckJob) tailorFromFit(fitCheckJob); }}
         signedIn={!!session}
+        userId={session?.user.id ?? null}
+        onGoogle={(_j, outcome) => { if (fitCheckJob) fitCheckGoogle(fitCheckJob, outcome); }}
         onFullReport={(_j, resume) => (fitCheckJob ? fitCheckFullReport(fitCheckJob, resume) : false)}
-        known={fitCheckJob && typeof fits[fitCheckJob.id] === "number"
+        known={fitCheckReturned ?? (fitCheckJob && typeof fits[fitCheckJob.id] === "number"
           ? { kind: "score", pct: fits[fitCheckJob.id] as number, matched: (hits[fitCheckJob.id] ?? []).slice(0, 6), missing: (misses[fitCheckJob.id] ?? []).slice(0, 4) }
-          : null}
-        addedNote={t("fitCheck.addedBoard", "Your résumé is in: every job on the board now shows your fit, and Check fit is one click.")}
+          : null)}
+        addedNote={t("fitCheck.addedBoardLater", "Close this and every job on the board shows your fit. This one stays at the top.")}
       />
 
       {/* Apply-agent: draft grounded answers to a Greenhouse posting's real

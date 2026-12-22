@@ -16,11 +16,16 @@
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { FileUp, Loader2, RotateCcw, Sparkles, FileText } from "lucide-react";
+import { Check, FileUp, Loader2, RotateCcw, Sparkles, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { fitTierOf, MIN_RESUME_CHARS, readResumeFile, scoreOneJob, type FitOutcome } from "./fit-check";
+import { PurchaseTerms } from "@/components/PurchaseTerms";
+import { GOOGLE_SIGN_IN_LIVE } from "@/config/auth-providers";
+import {
+  accountMatchingResume, fitTierOf, forgetKeptResume, keepOnDevice, keptResume, MIN_RESUME_CHARS, readResumeFile,
+  saveMatchingResume, scoreOneJob, KEPT_RESUME_DAYS, type FitOutcome,
+} from "./fit-check";
 
 export interface FitCheckJob { id: string; title: string; company: string }
 
@@ -41,6 +46,10 @@ export interface FitCheckPanelProps {
   /** "Tailor my résumé for this": the page's own tailoring path, with its sign-in rule. */
   onTailor: (job: FitCheckJob) => void;
   signedIn: boolean;
+  /** The signed-in account, where "Keep it for next time" saves the résumé; null keeps it on this device. */
+  userId?: string | null;
+  /** "Sign in with Google to keep it on every device": the page leaves for Google and comes back to this answer. */
+  onGoogle?: (job: FitCheckJob, outcome: FitOutcome) => void;
   /** "Full report": the scanner hand-off. false when the posting could not be handed over. */
   onFullReport: (job: FitCheckJob, resume: string | null) => Promise<boolean> | boolean;
   /** Said under the result once a résumé was added here (the board: every card now shows its fit). */
@@ -57,7 +66,7 @@ export interface FitCheckPanelProps {
 type Phase = "finding" | "need" | "reading" | "scoring" | "result";
 
 export function FitCheckPanel(props: FitCheckPanelProps) {
-  const { job, onClose, phone, findResume, onResumeAdded, description, onScored, onTailor, signedIn, onFullReport, addedNote, known, score = scoreOneJob } = props;
+  const { job, onClose, phone, findResume, onResumeAdded, description, onScored, onTailor, signedIn, userId = null, onGoogle, onFullReport, addedNote, known, score = scoreOneJob } = props;
   const { t } = useTranslation();
   const [phase, setPhase] = useState<Phase>("finding");
   const [outcome, setOutcome] = useState<FitOutcome | null>(null);
@@ -68,6 +77,8 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
   const [dragOver, setDragOver] = useState(false);
   const [reportBusy, setReportBusy] = useState(false);
   const [reportFailed, setReportFailed] = useState(false);
+  // "Keep it for next time": where this résumé is kept beyond the tab, if anywhere.
+  const [kept, setKept] = useState<"device" | "account" | "none" | "saving" | "failed" | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   // The run that is current: an answer for a closed or replaced panel is dropped.
   const run = useRef(0);
@@ -90,6 +101,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     setReportFailed(false);
     setAdded(false);
     setPaste("");
+    setKept(null);
     if (!job) return;
     setPhase("finding");
     setOutcome(null);
@@ -116,6 +128,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     }
     setProblem(null);
     setResume(clean);
+    setKept(null);
     setAdded(true);
     onResumeAdded(clean);
     await scoreWith(clean, job, run.current);
@@ -132,6 +145,26 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     if ("error" in read) { setProblem(read.error); setPhase("need"); return; }
     await adoptResume(read.text);
   };
+
+  // Whether the résumé on show is kept already: on this device, or as the account's matching résumé.
+  useEffect(() => {
+    if (phase !== "result" || !resume || kept !== null) return;
+    let live = true;
+    void (async () => {
+      const where = keptResume() === resume.trim() ? "device"
+        : userId && (await accountMatchingResume(userId)) === resume.trim() ? "account" : "none";
+      if (live) setKept((k) => (k === null ? where : k));
+    })();
+    return () => { live = false; };
+  }, [phase, resume, kept, userId]);
+
+  const keep = async () => {
+    if (!resume) return;
+    if (!userId) { setKept(keepOnDevice(resume) ? "device" : "failed"); return; }
+    setKept("saving");
+    setKept((await saveMatchingResume(userId, resume)) ? "account" : "failed");
+  };
+  const forget = () => { forgetKeptResume(); setKept("none"); };
 
   const fullReport = async () => {
     if (!job || reportBusy) return;
@@ -150,6 +183,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
 
   const otherResume = () => {
     setProblem(null);
+    setKept(null);
     setPaste("");
     setPhase("need");
   };
@@ -235,6 +269,53 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     );
   };
 
+  /**
+   * "KEEP IT FOR NEXT TIME" (round 2): one choice after an answer. Signed out
+   * it keeps the résumé in this browser for KEPT_RESUME_DAYS, says so, and
+   * offers "Forget it" and Google; signed in it is the account's matching
+   * résumé, read on every device.
+   */
+  const keepRow = (): ReactNode => {
+    if (!resume || kept === null) return null;
+    if (kept === "account") {
+      return <p className="flex items-center gap-1.5 text-xs text-muted-foreground" data-fit-kept="account"><Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />{t("fitCheck.keptAccount", "Saved to your account. Every device scores with it.")}</p>;
+    }
+    if (kept === "device") {
+      return (
+        <div className="space-y-2 rounded-lg bg-muted/50 px-3 py-2" data-fit-kept="device">
+          <p className="text-xs text-foreground">
+            <Check className="mr-1 inline h-3.5 w-3.5 text-success" aria-hidden="true" />
+            {t("fitCheck.keptDevice", { defaultValue: "Kept in this browser only, for {{days}} days.", days: KEPT_RESUME_DAYS })}{" "}
+            <button type="button" onClick={forget} className="text-primary underline underline-offset-2" data-fit-forget="">{t("fitCheck.forget", "Forget it")}</button>
+          </p>
+          {onGoogle && GOOGLE_SIGN_IN_LIVE && outcome && job && (
+            <div className="space-y-1.5">
+              <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => onGoogle(job, outcome)} data-fit-google="">
+                {t("fitCheck.google", "Sign in with Google to keep it on every device")}
+              </Button>
+              <PurchaseTerms kind="signup" />
+            </div>
+          )}
+        </div>
+      );
+    }
+    return (
+      <div className="space-y-1" data-fit-keep="">
+        <Button variant="outline" size="sm" className="w-full sm:w-auto" disabled={kept === "saving"} onClick={() => void keep()} data-fit-keep-button="">
+          {kept === "saving" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+          {t("fitCheck.keep", "Keep it for next time")}
+        </Button>
+        <p className="text-[11px] text-muted-foreground">
+          {kept === "failed"
+            ? t("fitCheck.keepFailed", "That didn't save. Your résumé is still here for this tab; try again.")
+            : userId
+            ? t("fitCheck.keepAccountNote", "Saves it as your account's matching résumé.")
+            : t("fitCheck.keepDeviceNote", { defaultValue: "Stays in this browser for {{days}} days. Forget it any time.", days: KEPT_RESUME_DAYS })}
+        </p>
+      </div>
+    );
+  };
+
   const actions = (): ReactNode => {
     if (phase !== "result" || !outcome || !job) return null;
     // Nothing in common is not a résumé to tailor toward this posting.
@@ -256,6 +337,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
               : t("fitCheck.tailorNoteSignedOut", "Rewrites your summary and bullets toward this posting's keywords, never inventing experience. Free with an account: sign in and it starts.")}
           </p>
         )}
+        {keepRow()}
         {reportFailed && (
           <p role="alert" className="text-xs text-destructive">
             {t("fitCheck.fullReportFailed", "We couldn't load this posting's description for the full report. Open it on the employer's site and paste it into the scanner.")}
@@ -321,7 +403,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
           <p className="text-foreground">{problem.description}</p>
         </div>
       )}
-      <p className="text-[11px] text-muted-foreground">{t("fitCheck.privacy", "Kept in this browser tab only, to score jobs. It isn't saved to an account.")}</p>
+      <p className="text-[11px] text-muted-foreground">{t("fitCheck.privacy", "Used only to score jobs, and kept in this tab unless you choose to keep it.")}</p>
     </div>
   );
 
@@ -336,17 +418,6 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
       </div>
       {phase === "need" && needBody}
       {actions()}
-      {phase === "need" && (
-        <div className="border-t border-border pt-3">
-          <p className="mb-2 text-xs text-muted-foreground">{t("fitCheck.fullReportNote", "Prefer the complete scan? The full report checks your résumé against this posting on the scanner.")}</p>
-          {reportButton()}
-          {reportFailed && (
-            <p role="alert" className="mt-2 text-xs text-destructive">
-              {t("fitCheck.fullReportFailed", "We couldn't load this posting's description for the full report. Open it on the employer's site and paste it into the scanner.")}
-            </p>
-          )}
-        </div>
-      )}
     </div>
   );
 

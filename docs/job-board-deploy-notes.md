@@ -8,6 +8,90 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.118
+
+Check fit round 2, 2026-12-22 (fix/1222-checkfit-r2), on .117. No migration, no catalog change. The same
+`_shared/fit-score.ts` ships in job-fit, application-fit, agent-mcp, agent-runner, public-api and
+send-search-digest (each stamped `.2026-12-22.2`).
+- fit-batch's "Add to compete" and matched chips go through `skillsToName`: never the ad's own headings,
+  hiring steps, pay, benefits, policy words or its location/title line. The score is unchanged.
+- A résumé's years read month-precise date ranges and merge overlapping roles.
+
+<a id="fit-score-chips"></a>
+### fit-score chips: the corpus, the list, the order
+
+A phone screenshot of Concentrix's "Nurse I" said "Add to compete: job description, requirements, retail,
+title". The dictionary carries those words for real reasons ("job description" and "benefits" are HR terms,
+"requirements" a product term, "title" a real-estate one), so the ad's template came back as skills.
+- Corpus: 75 live postings from 25 searches over 15 hiring systems, read read-only from the board's detail
+  action on 2026-12-22 (`src/test/fit-1222b/fixtures/board-postings-2026-12-22.json`, with what main named).
+  Every term main named (534 distinct) was reviewed; 47 name the ad, not a skill: its headings (job
+  description, requirements, benefits, education, high school, completion, title), the hiring process
+  (application, candidates, hiring, interviews, background check), the terms of employment (compensation,
+  total rewards, insurance, coverage, commission, holiday, sabbatical, seasonal, tenure, grade, locations),
+  equal-opportunity and policy words (veteran, eeo, ada, diversity, inclusion, equity, policy, federal, state,
+  law, agency, department of, fine motor, culture, employees) and fragments of sentences (develop, safe,
+  matter, nice, rest, don).
+- A list, not a heading detector: dropping short title-case lines and "Label:" prefixes as headings lost 24
+  real skills on the corpus (tableau, aws, forklift, security guard...). The list plus a "Location:/Job
+  title:/Address:" line cut gave template chips 430 -> 0 (in the four shown: 37 of 75 postings -> 0) and kept
+  1,303 of 1,304 skill chips (the one lost is "anchorage", a city on a Location: line).
+- Only the chips change. computeFit's lists and the score are main's: they feed the tiers (calibrated on those
+  counts; board-fit.ts records what stripping the scored text cost) and the AI-drafting terms. A medical
+  biller's "compensation adjustments" is still a scored term; it is no longer a chip, which the corpus says
+  is right far more often than not.
+- Order: multi-word terms first, then the most-stated (capped at 8), so "patient care" leads "program".
+
+<a id="fit-score-years"></a>
+### fit-score years: month-precise ranges, merged
+
+`resumeYears` read only year-to-present runs, so a LinkedIn export of closed roles ("June 2017 - December
+2020", "06/2017 – 12/2020", "2017–2020") counted nothing and overlapping roles counted twice. Each range is
+read to the month (a month name or number, or a bare year), "present/current/now/today" ends at this month,
+a range ending before it starts or more than a year ahead is ignored, ranges are merged where they overlap or
+sit within a year of each other, and the merged months are counted. A degree's dates are still excluded.
+
+<a id="fit-score-reach-floor"></a>
+### fit-score: the reach floor (moved from fit-score.ts for upload room, 2026-12-22)
+
+THE FLOOR WAS CHOSEN BY SWEEPING IT, not by taste. The demotion trades one
+measure against another and the trade is real: pushing an unreachable job
+down its own occupation's list lets an unrelated job move up. Across the
+offline corpus (in-reach-beats-out-of-reach %, R-precision %):
+
+  no demotion              76.3   94.4
+  floor 0.30 base 0.50    100.0   86.1
+  floor 0.40 base 0.60    100.0   88.9   <- the knee, and what ships
+  floor 0.50 base 0.70     92.1   88.9
+  floor 0.70 base 0.85     84.2   91.7
+
+0.40/0.60 buys the whole seniority correction for the smallest R-precision
+cost available; below it the cost grows and buys nothing more. The residual
+R-precision loss is a nurse's own Chief Nursing Officer posting falling below
+an unrelated clinical row, which reads worse on that metric than it does to
+the reader: both rows are jobs she will not get, and only one of them was
+ranked as though she could.
+
+<a id="fit-score-head-counts"></a>
+### fit-score: why the head-noun counts are trusted (moved from fit-score.ts, 2026-12-22)
+
+The words the stoplist above was written to refuse — veteran, server, doctor,
+trading, treasury, litigation, clerical, postdoc — score ZERO, every one of
+them, while every word that reads as a job function scores in the dozens.
+That agreement is why the count is trusted as a discriminator here.
+
+<a id="fit-score-moved"></a>
+### fit-score: other notes moved from fit-score.ts for upload room (2026-12-22)
+
+- Word edges: a term starts and ends on a word edge, so its first word is a whole word of any text stating it. A
+  text's words, listed once, rule out most terms before a pattern is built: a cold isolate ran out of CPU on twenty.
+- Head counts: derived, not authored: this is the frozen dictionary counting itself, so it carries no new
+  judgements about which words are jobs. It answers the one question the next rule needs: is this word an
+  occupational head noun, or a standalone occupation, or neither?
+- Role terms (resumeRoleTerms): a bare word needs length to be an occupation; "rep" and "aide" are not queries. A
+  multi-word title carries its own specificity. A graded title whose plain form is also claimed retrieves a fraction
+  of the same jobs, so the grade is dropped and the occupation kept.
+
 ## 2026-09-09.117
 
 MCP debug round, 2026-12-22 (fix/1222-mcp), on .116. No migration, no catalog change.

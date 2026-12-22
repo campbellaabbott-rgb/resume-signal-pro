@@ -37,6 +37,7 @@ const RETENTION_ROWS = [
   "aiCache",
   "browser",
   "browserLocal",
+  "boardKept",
   "ai",
   "email",
   "paid",

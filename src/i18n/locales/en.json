@@ -404,7 +404,9 @@
     "securePaymentStripe": "Secure payment via Stripe",
     "gsheetsImportFailed": "Failed to import from Google Sheets. Please try again.",
     "gsheetsImportFailedShared": "Failed to import from Google Sheets. Make sure the sheet is shared with 'Anyone with the link'.",
-    "scanFooterPro": "Results within {{seconds}} seconds • Pro: no daily cap on scans"
+    "scanFooterPro": "Results within {{seconds}} seconds • Pro: no daily cap on scans",
+    "handedResume": "Using the résumé you gave the job board.",
+    "handedResumeOther": "Use a different file"
   },
   "faq": {
     "title": "Frequently Asked Questions",
@@ -2750,6 +2752,11 @@
           "what": "A resume you build on the site (in the builder or in Freelance Boost), a history of your recent scans (name, role and scores), and your recent reports",
           "where": "This browser's local storage, on your device",
           "howLong": "Until it is cleared: signing out on this device clears it (when a resume you built or your Freelance Boost details exist only here, you are asked first and can keep them), and so do the Clear Browser Data button on a paid results page and clearing this site's data in your browser"
+        },
+        "boardKept": {
+          "what": "A resume you chose to keep for the job board (“Keep it for next time”)",
+          "where": "This browser's local storage, on your device",
+          "howLong": "{{reportDays}} days, or until you press “Forget it”"
         },
         "ai": {
           "what": "Your resume text, while a report is written",
@@ -6444,7 +6451,6 @@
     "tailorNote": "Rewrites your summary and bullets toward this posting's keywords. It never invents experience.",
     "tailorNoteSignedOut": "Rewrites your summary and bullets toward this posting's keywords, never inventing experience. Free with an account: sign in and it starts.",
     "fullReport": "Full report",
-    "fullReportNote": "Prefer the complete scan? The full report checks your résumé against this posting on the scanner.",
     "fullReportFailed": "We couldn't load this posting's description for the full report. Open it on the employer's site and paste it into the scanner.",
     "otherResume": "Use a different résumé",
     "needTitle": "Add your résumé once",
@@ -6456,7 +6462,7 @@
     "pasteLabel": "Your résumé text",
     "pastePlaceholder": "Paste your résumé here",
     "pasteUse": "Score this job",
-    "privacy": "Kept in this browser tab only, to score jobs. It isn't saved to an account.",
+    "privacy": "Used only to score jobs, and kept in this tab unless you choose to keep it.",
     "tooShortTitle": "Not enough text",
     "tooShort": "We need more of your résumé to score against. Paste the whole thing, or choose the file.",
     "signInTitle": "Sign in to tailor your résumé",
@@ -6464,6 +6470,16 @@
     "addedBoard": "Your résumé is in: every job on the board now shows your fit, and Check fit is one click.",
     "addedPage": "Your résumé is in: Check fit is one click on every posting, and the board ranks jobs by your fit.",
     "reportLoadedTitle": "Your résumé and this posting are loaded",
-    "reportLoaded": "{{title}} at {{company}}: run the scan for the full report against this posting."
+    "reportLoaded": "{{title}} at {{company}}: run the scan for the full report against this posting.",
+    "keep": "Keep it for next time",
+    "keepDeviceNote": "Stays in this browser for {{days}} days. Forget it any time.",
+    "keepAccountNote": "Saves it as your account's matching résumé.",
+    "keptDevice": "Kept in this browser only, for {{days}} days.",
+    "forget": "Forget it",
+    "google": "Sign in with Google to keep it on every device",
+    "keptAccount": "Saved to your account. Every device scores with it.",
+    "keepFailed": "That didn't save. Your résumé is still here for this tab; try again.",
+    "keepFailedTitle": "Your résumé didn't save to your account",
+    "addedBoardLater": "Close this and every job on the board shows your fit. This one stays at the top."
   }
 }

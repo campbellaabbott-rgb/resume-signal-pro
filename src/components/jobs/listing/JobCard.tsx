@@ -151,6 +151,7 @@ export function JobCard({
     ...(ctx.surface === "board" ? [slots.layoffChip, slots.employerChip, slots.fieldChip] : [slots.fieldChip]),
   ].filter(Boolean).slice(0, 2);
   const tier = fit?.kind === "score" ? fitTier(fit.pct) : null;
+  const UnscoredTag = onCheckFit ? "button" : "span";
 
   const open = (e: MouseEvent<HTMLAnchorElement>) => {
     e.stopPropagation();
@@ -308,23 +309,41 @@ export function JobCard({
 
           {(tier || fit?.kind === "unscored" || applied || onCheckFit) && (
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-              {tier && fit?.kind === "score" && (
-                <span className="font-semibold text-foreground" title={t("boardUi.fitScoreTip", { defaultValue: "Keyword fit score {{pct}} out of 100: how far this posting's recognised keywords and your résumé overlap, lowered when the posting asks for more years than your résumé shows. It is not the share of the posting's keywords you already have.", pct: fit.pct })}>
-                  {tier === "strong" ? t("jobsPage.matchStrong", "Strong match") : tier === "possible" ? t("jobsPage.matchPossible", "Possible match") : t("jobsPage.matchStretch", "Stretch")}
-                </span>
-              )}
+              {/* THE TIER OPENS THE FIT PANEL (round 2): with "For you" on, the
+                  card shows a tier where "Check fit" was, so the tier itself is
+                  the one-click way in to the details, as is "Not scored". */}
+              {tier && fit?.kind === "score" && (() => {
+                const tip = t("boardUi.fitScoreTip", { defaultValue: "Keyword fit score {{pct}} out of 100: how far this posting's recognised keywords and your résumé overlap, lowered when the posting asks for more years than your résumé shows. It is not the share of the posting's keywords you already have.", pct: fit.pct });
+                const label = tier === "strong" ? t("jobsPage.matchStrong", "Strong match") : tier === "possible" ? t("jobsPage.matchPossible", "Possible match") : t("jobsPage.matchStretch", "Stretch");
+                return onCheckFit ? (
+                  <button
+                    type="button"
+                    title={tip}
+                    disabled={checkFitBusy}
+                    aria-label={`${label} · ${t("listing.card.checkFitLabel", { defaultValue: "Check fit: {{title}}", title })}`}
+                    onClick={(e) => { e.stopPropagation(); onCheckFit(job); }}
+                    className="min-h-6 font-semibold text-foreground underline decoration-dotted decoration-foreground/40 underline-offset-2 hover:decoration-foreground"
+                    data-fit-chip=""
+                  >
+                    {label}
+                  </button>
+                ) : <span className="font-semibold text-foreground" title={tip}>{label}</span>;
+              })()}
               {/* Deliberately NOT a tier: outlined and dashed rather than filled
                   and bold, so it cannot be mistaken for the muted "Stretch" band
                   that sits in the same slot for a genuinely low score. A null
                   from the scorer is no measurement, never a low one. */}
               {!tier && fit?.kind === "unscored" && (
-                <span className="rounded-md border border-dashed border-border px-2 py-0.5 text-muted-foreground" title={fit.reason === "no_resume_terms"
+                <UnscoredTag type={onCheckFit ? "button" : undefined} data-fit-chip={onCheckFit ? "" : undefined}
+                  aria-label={onCheckFit ? `${t("jobsPage.notScoredChip", "Not scored")} · ${t("listing.card.checkFitLabel", { defaultValue: "Check fit: {{title}}", title })}` : undefined}
+                  onClick={onCheckFit ? (e: MouseEvent) => { e.stopPropagation(); onCheckFit(job); } : undefined}
+                  className={`rounded-md border border-dashed border-border px-2 py-0.5 text-muted-foreground${onCheckFit ? " hover:border-primary/50" : ""}`} title={fit.reason === "no_resume_terms"
                   ? t("boardUi.unscoredResumeTermsTip", "Not scored: the scorer recognised no skill or tool in your résumé (it reads English keywords only), so there was nothing to compare. This is not a low score — it is no score.")
                   : fit.reason === "no_recognised_terms"
                   ? t("boardUi.unscoredTermsTip", "Not scored: we hold this posting's description, but the scorer recognised no skill or tool in it (it reads English keywords only). This is not a low score — it is no score.")
                   : t("jobsPage.notScoredTip", "We hold no stored description for this posting, so there was nothing to compare your resume against. This is not a low score — it is no score.")}>
                   {t("jobsPage.notScoredChip", "Not scored")}
-                </span>
+                </UnscoredTag>
               )}
               {applied && <span className="font-medium text-success">✓ {t("jobsPage.appliedBadge", "Applied")}</span>}
               {onCheckFit && !tier && (

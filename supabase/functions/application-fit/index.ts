@@ -5,6 +5,7 @@
 // No AI call, so it's fast, free, and always explainable.
 
 import { scoreBoardPosting } from "../_shared/board-fit.ts";
+import { skillsToName } from "../_shared/fit-score.ts";
 import { spendAddressKey } from "../_shared/model-spend-gate.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -14,7 +15,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-11-21.1 (reconcile lane fit-digest, MATCH-11 and MATCH-04): the posting is scored by _shared/board-fit.ts, the board's own scorer (40 terms, the stated minimum years of a board posting named by jobId), so the tracker's tier is the board badge's; the gap list leaves out terms the posting states only in its equal-opportunity and benefits sentences.
 // 2026-12-19.1: re-stamp only, so a deploy of what changed since 2026-11-21.1 (_shared/board-fit.ts, _shared/fit-score.ts, this file) can be told from the live build.
-const FN_BUILD = "application-fit.2026-12-19.1";
+// 2026-12-22.2 (Check fit round 2, fix/1222-checkfit-r2): the gap list goes through skillsToName, as the board's chips do; the score is unchanged.
+const FN_BUILD = "application-fit.2026-12-22.2";
 
 /** A board posting id, as the board and the tracker name a posting ("greenhouse:stripe:123"): one word of at most 300 characters. */
 const JOB_ID_SHAPE = /^\S{1,300}$/;
@@ -83,8 +85,8 @@ Deno.serve(async (req) => {
       success: true,
       data: {
         pct,
-        matched,
-        missing,
+        matched: skillsToName(jobPosting, matched),
+        missing: skillsToName(jobPosting, missing),
         totalRecognized,
         method: "Deterministic: terms from the posting that our detection engine recognizes, checked verbatim against the resume version. No AI, fully reproducible.",
       },

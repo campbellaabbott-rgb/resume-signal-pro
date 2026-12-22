@@ -404,7 +404,9 @@
     "securePaymentStripe": "Sichere Zahlung über Stripe",
     "gsheetsImportFailed": "Import von Google Sheets fehlgeschlagen. Bitte versuche es erneut.",
     "gsheetsImportFailedShared": "Import von Google Sheets fehlgeschlagen. Stelle sicher, dass das Sheet für „Jeder mit dem Link” freigegeben ist.",
-    "scanFooterPro": "Ergebnisse innerhalb von {{seconds}} Sekunden • Pro: kein Tageslimit für Scans"
+    "scanFooterPro": "Ergebnisse innerhalb von {{seconds}} Sekunden • Pro: kein Tageslimit für Scans",
+    "handedResume": "Der Lebenslauf, den du der Jobbörse gegeben hast, wird verwendet.",
+    "handedResumeOther": "Eine andere Datei verwenden"
   },
   "faq": {
     "title": "Häufig gestellte Fragen",
@@ -2750,6 +2752,11 @@
           "what": "Ein Lebenslauf, den du hier erstellst (im Builder oder in Freelance Boost), ein Verlauf deiner letzten Scans (Name, Rolle und Punktzahlen) und deine letzten Berichte",
           "where": "Der lokale Speicher dieses Browsers, auf deinem Gerät",
           "howLong": "Bis er geleert wird: Abmelden auf diesem Gerät leert ihn (wenn ein selbst erstellter Lebenslauf oder deine Freelance-Boost-Angaben nur hier liegen, wirst du vorher gefragt und kannst sie behalten), ebenso die Schaltfläche „Browserdaten löschen“ auf einer bezahlten Ergebnisseite und das Löschen der Website-Daten in deinem Browser"
+        },
+        "boardKept": {
+          "what": "Ein Lebenslauf, den du für die Jobbörse behalten wolltest („Für das nächste Mal behalten“)",
+          "where": "Der lokale Speicher dieses Browsers, auf deinem Gerät",
+          "howLong": "{{reportDays}} Tage oder bis du „Vergessen“ drückst"
         },
         "ai": {
           "what": "Der Text deines Lebenslaufs, während ein Bericht geschrieben wird",
@@ -6444,7 +6451,6 @@
     "tailorNote": "Schreibt Ihr Profil und Ihre Stichpunkte auf die Keywords dieser Stelle hin um. Es erfindet nie Erfahrung.",
     "tailorNoteSignedOut": "Schreibt Ihr Profil und Ihre Stichpunkte auf die Keywords dieser Stelle hin um, ohne Erfahrung zu erfinden. Kostenlos mit Konto: anmelden, und es startet.",
     "fullReport": "Vollständiger Bericht",
-    "fullReportNote": "Lieber den kompletten Scan? Der vollständige Bericht prüft Ihren Lebenslauf im Scanner gegen diese Stelle.",
     "fullReportFailed": "Wir konnten die Beschreibung dieser Stelle für den vollständigen Bericht nicht laden. Öffnen Sie sie auf der Seite des Arbeitgebers und fügen Sie sie in den Scanner ein.",
     "otherResume": "Einen anderen Lebenslauf verwenden",
     "needTitle": "Fügen Sie Ihren Lebenslauf einmal hinzu",
@@ -6456,7 +6462,7 @@
     "pasteLabel": "Text Ihres Lebenslaufs",
     "pastePlaceholder": "Lebenslauf hier einfügen",
     "pasteUse": "Diese Stelle bewerten",
-    "privacy": "Nur in diesem Browser-Tab gespeichert, um Stellen zu bewerten. Nicht in einem Konto gespeichert.",
+    "privacy": "Nur zum Bewerten von Stellen genutzt und in diesem Tab gehalten, außer du entscheidest dich, ihn zu behalten.",
     "tooShortTitle": "Zu wenig Text",
     "tooShort": "Wir brauchen mehr von Ihrem Lebenslauf zum Vergleichen. Fügen Sie ihn ganz ein oder wählen Sie die Datei.",
     "signInTitle": "Anmelden, um Ihren Lebenslauf anzupassen",
@@ -6464,6 +6470,16 @@
     "addedBoard": "Ihr Lebenslauf ist da: Jede Stelle auf dem Board zeigt jetzt Ihre Passung, und Passung prüfen ist ein Klick.",
     "addedPage": "Ihr Lebenslauf ist da: Passung prüfen ist bei jeder Stelle ein Klick, und das Board sortiert Stellen nach Ihrer Passung.",
     "reportLoadedTitle": "Ihr Lebenslauf und diese Stelle sind geladen",
-    "reportLoaded": "{{title}} bei {{company}}: Starten Sie den Scan für den vollständigen Bericht zu dieser Stelle."
+    "reportLoaded": "{{title}} bei {{company}}: Starten Sie den Scan für den vollständigen Bericht zu dieser Stelle.",
+    "keep": "Für das nächste Mal behalten",
+    "keepDeviceNote": "Bleibt {{days}} Tage in diesem Browser. Jederzeit vergessen.",
+    "keepAccountNote": "Speichert ihn als Lebenslauf für den Abgleich in deinem Konto.",
+    "keptDevice": "Nur in diesem Browser behalten, für {{days}} Tage.",
+    "forget": "Vergessen",
+    "google": "Mit Google anmelden, um ihn auf jedem Gerät zu behalten",
+    "keptAccount": "In deinem Konto gespeichert. Jedes Gerät bewertet damit.",
+    "keepFailed": "Das wurde nicht gespeichert. Dein Lebenslauf ist in diesem Tab noch da; versuch es noch einmal.",
+    "keepFailedTitle": "Dein Lebenslauf wurde nicht in deinem Konto gespeichert",
+    "addedBoardLater": "Schließ dies, und jede Stelle auf der Jobbörse zeigt deine Passung. Diese bleibt oben."
   }
 }
