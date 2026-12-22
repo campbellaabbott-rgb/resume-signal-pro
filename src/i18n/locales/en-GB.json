@@ -121,16 +121,6 @@
       "recentActivityCount": "{{count}} people",
       "recentActivityText": "scanned their CV in the last hour"
     },
-    "benefitLed": {
-      "painBadge": "The #1 reason qualified candidates get rejected",
-      "painHeadingPrefix": "Most CVs are",
-      "painHeadingHighlight": "invisible to recruiter searches",
-      "painSubheading": "Before a human ever sees them. Is yours one of them?",
-      "solutionLabel": "The solution",
-      "solutionHeadingHighlight": "instant ATS-proof fixes",
-      "solutionHeadingSuffix": "within {{seconds}} seconds",
-      "solutionSubheading": "Our AI scanner finds exactly what's blocking your CV and shows you how to fix it."
-    },
     "ultraCompactDescription": "ATS-optimised rewrites • Red-flag warnings • Keyword improvements",
     "worksOnAllAts": "Works on all ATS",
     "atsExplainerToggle": "Large employers screen CVs with ATS software before a human reads them",

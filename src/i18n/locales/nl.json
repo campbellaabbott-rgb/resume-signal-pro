@@ -121,16 +121,6 @@
       "recentActivityCount": "{{count}} mensen",
       "recentActivityText": "hebben hun cv in het afgelopen uur gescand"
     },
-    "benefitLed": {
-      "painBadge": "De #1 reden waarom gekwalificeerde kandidaten worden afgewezen",
-      "painHeadingPrefix": "De meeste cv's worden",
-      "painHeadingHighlight": "onzichtbaar in recruiter-zoekopdrachten",
-      "painSubheading": "Voordat een mens ze ooit ziet. Is jouw cv er een van?",
-      "solutionLabel": "De oplossing",
-      "solutionHeadingHighlight": "directe ATS-bestendige verbeteringen",
-      "solutionHeadingSuffix": "binnen {{seconds}} seconden",
-      "solutionSubheading": "Onze AI-scanner vindt precies wat je cv blokkeert en laat je zien hoe je het oplost."
-    },
     "ultraCompactDescription": "ATS-geoptimaliseerde herschrijvingen • Waarschuwingssignalen • Zoekwoordverbeteringen",
     "worksOnAllAts": "Werkt met alle ATS",
     "atsExplainerToggle": "Grote werkgevers screenen cv's met ATS-software voordat een mens ze leest",

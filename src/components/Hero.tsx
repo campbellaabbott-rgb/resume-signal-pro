@@ -199,13 +199,11 @@ export function Hero({ onFileSelect, heading }: { onFileSelect?: (file: File) =>
   const isUltraCompact = layoutVariant === 'ultra_compact';
   const isOriginalLayout = layoutVariant === 'original';
   const isSocialFirst = layoutVariant === 'social_first';
-  const isBenefitLed = layoutVariant === 'benefit_led';
 
   // Determine padding based on variant
   const getSectionPadding = () => {
     if (isUltraCompact) return 'py-4 sm:py-6 md:py-10';
     if (isSocialFirst) return 'py-4 sm:py-8 md:py-12';
-    if (isBenefitLed) return 'py-5 sm:py-8 md:py-14';
     if (isCompactLayout) return 'py-6 sm:py-10 md:py-16';
     return 'py-10 sm:py-16 md:py-24'; // original
   };
@@ -420,75 +418,6 @@ export function Hero({ onFileSelect, heading }: { onFileSelect?: (file: File) =>
                 </span>
                 <ArrowRight className="w-3 h-3 text-primary" />
               </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  // ============================================
-  // VARIANT: BENEFIT_LED
-  // Lead with pain point, then solution + CTA
-  // ============================================
-  if (isBenefitLed) {
-    return (
-      <section className={`relative overflow-hidden ${getSectionPadding()}`} aria-labelledby="hero-heading">
-        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-destructive/5 rounded-full blur-[150px]" />
-          <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-success/5 rounded-full blur-[100px]" />
-        </div>
-        
-        <div className="container relative">
-          <div className="max-w-3xl mx-auto text-center">
-            
-            {/* PAIN POINT - Attention-grabbing problem statement */}
-            <div className="mb-4 animate-fade-in">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-destructive/10 border border-destructive/30 mb-3">
-                <AlertTriangle className="w-4 h-4 text-destructive" />
-                <span className="text-sm font-medium text-destructive">{t('hero.benefitLed.painBadge')}</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2">
-                {t('hero.benefitLed.painHeadingPrefix')} <span className="text-destructive">{t('hero.benefitLed.painHeadingHighlight')}</span>
-              </h2>
-              <p className="text-sm sm:text-base text-muted-foreground">
-                {t('hero.benefitLed.painSubheading')}
-              </p>
-            </div>
-
-            {/* SOLUTION - The fix */}
-            <div className="mb-4 animate-fade-in" style={{ animationDelay: "0.05s" }}>
-              <div className="inline-flex items-center gap-2 mb-3">
-                <div className="w-8 h-[2px] bg-muted-foreground/30" />
-                <span className="text-xs text-muted-foreground uppercase tracking-wider">{t('hero.benefitLed.solutionLabel')}</span>
-                <div className="w-8 h-[2px] bg-muted-foreground/30" />
-              </div>
-              <h1 id="hero-heading" className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight mb-2 leading-tight">
-                {heading ? headline : (
-                  <>
-                    {t('hero.headline.get', 'The job board with')}{" "}
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-success via-emerald-400 to-success">
-                      {t('hero.benefitLed.solutionHeadingHighlight')}
-                    </span>{" "}
-                    {t('hero.benefitLed.solutionHeadingSuffix', { seconds: SCAN_RESULTS_WITHIN_SECONDS })}
-                  </>
-                )}
-              </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground max-w-lg mx-auto">
-                {t('hero.benefitLed.solutionSubheading')}
-              </p>
-            </div>
-
-            {/* CTA */}
-            <div className="mb-4 animate-fade-in" style={{ animationDelay: "0.1s" }}>
-              {renderCTA('md')}
-              {renderDropZone()}
-              {renderTrustIndicators()}
-            </div>
-
-            {/* Social proof as validation */}
-            <div className="animate-fade-in" style={{ animationDelay: "0.15s" }}>
-              <HeroStatsBar />
             </div>
           </div>
         </div>

@@ -121,16 +121,6 @@
       "recentActivityCount": "{{count}} Personen",
       "recentActivityText": "haben in der letzten Stunde ihren Lebenslauf gescannt"
     },
-    "benefitLed": {
-      "painBadge": "Der Hauptgrund, warum qualifizierte Kandidaten abgelehnt werden",
-      "painHeadingPrefix": "Die meisten Lebensläufe werden",
-      "painHeadingHighlight": "in Recruiter-Suchen unsichtbar",
-      "painSubheading": "Bevor ein Mensch sie je sieht. Ist deiner einer davon?",
-      "solutionLabel": "Die Lösung",
-      "solutionHeadingHighlight": "sofortige ATS-sichere Korrekturen",
-      "solutionHeadingSuffix": "innerhalb von {{seconds}} Sekunden",
-      "solutionSubheading": "Unser KI-Scanner findet genau, was deinen Lebenslauf blockiert, und zeigt dir, wie du es behebst."
-    },
     "ultraCompactDescription": "ATS-optimierte Umformulierungen • Warnsignal-Hinweise • Schlüsselwort-Verbesserungen",
     "worksOnAllAts": "Funktioniert mit allen ATS",
     "atsExplainerToggle": "Große Arbeitgeber filtern Lebensläufe mit ATS-Software, bevor ein Mensch sie liest",
