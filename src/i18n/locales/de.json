@@ -4956,7 +4956,8 @@
     "acAiUnavailable": "Der KI-Dienst nimmt gerade keine Anfragen an. Was bisher vorbereitet wurde, ist gespeichert; versuchen Sie den Rest später.",
     "acSavedNoLetter": "Zugeschnittene Lebensläufe gespeichert: {{count}}. Die Anschreiben dazu konnten diesmal nicht geschrieben werden; starten Sie die Vorbereitung erneut, um sie hinzuzufügen.",
     "notifAgentEmail": "Morgendliche Shortlist-E-Mail des Bewerbungsagenten",
-    "notifAgentPaused": "(Mandat pausiert — kein Versand)"
+    "notifAgentPaused": "(Mandat pausiert — kein Versand)",
+    "ssNewHeadlineMany": "Neue Stellen zu Ihren gespeicherten Suchen seit Ihrem letzten Besuch"
   },
   "applyAgent": {
     "badge": "Ihr KI-Bewerbungsagent",
@@ -5998,7 +5999,15 @@
     "signedOutSearches": "Suchen speichern (\"Remote Gesundheitswesen\") und sehen, wie viele neue Anzeigen seit Ihrem letzten Besuch passen",
     "signedOutTracker": "Stellen merken, und Ihr Bewerbungs-Tracker füllt sich selbst, mit Passwerten",
     "signedOutKeeps": "Nach der Anmeldung bietet Ihre Kontoseite an, diesen Lebenslauf zu speichern",
-    "signedOutCta": "Kostenloses Konto erstellen"
+    "signedOutCta": "Kostenloses Konto erstellen",
+    "defaultLabelScored": "{{date}} — Punktzahl {{score}}",
+    "untitled": "Unbenannte Version",
+    "savedTitle": "Version gespeichert",
+    "savedBody": "Sie finden sie in <account>Ihrem Konto</account> — ordnen Sie ihr Ihre Bewerbungen zu, um zu sehen, welche Version zu Vorstellungsgesprächen führt. Sie können sie jederzeit löschen.",
+    "saveTitle": "Diese Lebenslauf-Version speichern",
+    "saving": "Wird gespeichert…",
+    "saveButton": "Version speichern",
+    "saveFailed": "Die Version konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
   },
   "writingRefusal": {
     "daily": "Sie haben das heutige Schreibkontingent aufgebraucht. Ab {{when}} können Sie mehr erstellen; was Sie bisher erstellt haben, ist gespeichert.",

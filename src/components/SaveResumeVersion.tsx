@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { roundedFloor, useBoardTotals } from "@/hooks/use-board-totals";
@@ -31,9 +31,11 @@ export function SaveResumeVersion({
   const boardLine = totals
     ? t("saveResume.boardFitWithCount", "Save this résumé and the job board scores each opening you look at against it — over {{n}} live openings to browse", { n: fmtCount(roundedFloor(totals.jobs)) })
     : t("saveResume.boardFit", "Save this résumé and the job board scores each opening you look at against it");
-  const [label, setLabel] = useState(
-    () => `${new Date().toLocaleDateString(i18n.language || "en", { month: "short", day: "numeric" })}${score != null ? ` — scored ${score}` : ""}`,
-  );
+  // The suggested name is in the page's language (acct 12-22: " — scored N" was English everywhere).
+  const [label, setLabel] = useState(() => {
+    const date = new Date().toLocaleDateString(i18n.language || "en", { month: "short", day: "numeric" });
+    return score != null ? t("saveResume.defaultLabelScored", "{{date}} — scored {{score}}", { date, score }) : date;
+  });
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
 
   if (!user) {
@@ -70,7 +72,7 @@ export function SaveResumeVersion({
     })("user_scans").insert({
       user_id: user.id,
       ats_score: score ?? 0,
-      label: label.trim().slice(0, 80) || "Untitled version",
+      label: label.trim().slice(0, 80) || t("saveResume.untitled", "Untitled version"),
       resume_text: resumeText,
       report_id: reportId ?? null,
     });
@@ -80,10 +82,13 @@ export function SaveResumeVersion({
   if (state === "saved") {
     return (
       <div className="rounded-2xl border border-success/30 bg-success/5 p-4 mb-6">
-        <p className="text-sm font-semibold text-foreground mb-0.5">Version saved</p>
+        <p className="text-sm font-semibold text-foreground mb-0.5">{t("saveResume.savedTitle", "Version saved")}</p>
         <p className="text-xs text-muted-foreground">
-          Find it under <Link to="/account?view=resume" className="text-primary underline">your account</Link> — tag your
-          applications with it to track which version gets interviews. Delete it any time.
+          <Trans
+            i18nKey="saveResume.savedBody"
+            defaults="Find it under <account>your account</account> — tag your applications with it to track which version gets interviews. Delete it any time."
+            components={{ account: <Link to="/account?view=resume" className="text-primary underline" /> }}
+          />
         </p>
       </div>
     );
@@ -91,7 +96,7 @@ export function SaveResumeVersion({
 
   return (
     <div className="rounded-2xl border border-border bg-card/60 p-4 mb-6">
-      <p className="text-sm font-semibold text-foreground mb-0.5">Save this resume version</p>
+      <p className="text-sm font-semibold text-foreground mb-0.5">{t("saveResume.saveTitle", "Save this résumé version")}</p>
       <p className="text-xs text-muted-foreground mb-3">
         {t("saveResume.versionExplainer", "Stored in your account until you delete it — this is the only time we keep résumé content, and only because you asked. It powers fit scores on the openings you browse on the job board, automatic fit scores on tracked applications, and the which-version-lands-interviews view.")}
       </p>
@@ -112,11 +117,11 @@ export function SaveResumeVersion({
           disabled={state === "saving"}
           className="px-4 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors disabled:opacity-60"
         >
-          {state === "saving" ? "Saving…" : "Save version"}
+          {state === "saving" ? t("saveResume.saving", "Saving…") : t("saveResume.saveButton", "Save version")}
         </button>
       </div>
       {state === "error" && (
-        <p className="text-xs text-destructive mt-2">Couldn't save — the versions feature may still be deploying. Try again shortly.</p>
+        <p className="text-xs text-destructive mt-2" role="alert">{t("saveResume.saveFailed", "Couldn't save this version. Please try again.")}</p>
       )}
     </div>
   );

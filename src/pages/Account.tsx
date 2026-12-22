@@ -288,6 +288,24 @@ const readTrackerPage = (from: number) =>
     .order("id", { ascending: false })
     .range(from, from + TRACKER_PAGE - 1);
 
+/**
+ * Every board posting id in the tracker, read apart from its pages (acct 12-22):
+ * Jobs for you and the replacements for closed postings knew only the first
+ * page's ids, so they could suggest a job already tracked further down. One
+ * short column, up to the tracker's own cap; the account's rows only (RLS).
+ * A read that throws or fails is null, and the page's own rows are used.
+ */
+const readTrackedJobIds = async (): Promise<string[] | null> => {
+  // One tick first, so the tracker's own page read is sent ahead of this one.
+  await null;
+  try {
+    const res = await (supabase as unknown as { from: (t: string) => any }).from("user_applications")
+      .select("job_id").not("job_id", "is", null).limit(TRACKER_ROW_CAP);
+    if (res?.error || !Array.isArray(res?.data)) return null;
+    return (res.data as Array<{ job_id?: unknown }>).map((r) => r.job_id).filter((x): x is string => typeof x === "string" && !!x);
+  } catch { return null; }
+};
+
 /** Today in the reader's own calendar, as user_applications.applied_at holds it (a date, S11-095). */
 const localDay = (d: Date = new Date()): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -337,6 +355,8 @@ function AccountPage() {
   // the first page, newest saved first, so a busy week could read short.
   // null = that read failed and the counts fall back to the rows on the page.
   const [goalRows, setGoalRows] = useState<Array<GoalRow & { id: string }> | null>(null);
+  // Every tracked posting id past the first page (readTrackedJobIds); null until read or when it failed.
+  const [allTrackedIds, setAllTrackedIds] = useState<ReadonlySet<string> | null>(null);
   // S14X-258: the scans or the tracker could not be read on the last load.
   const [trackerFailed, setTrackerFailed] = useState(false);
   // The matching résumé could not be read: said, and never taken for "no résumé".
@@ -635,7 +655,7 @@ function AccountPage() {
   const loadAll = useCallback(async () => {
     if (!uid) return;
     setFetching(true);
-    const [scansRes, accountRes, appsRes, profileRes, weekRes] = await Promise.all([
+    const mainReads = Promise.all([
       supabase.from("user_scans").select("*").order("created_at", { ascending: false }).limit(50),
       supabase.functions.invoke("get-account-data").catch(() => ({ data: null, error: true })),
       readTrackerPage(0),
@@ -648,6 +668,8 @@ function AccountPage() {
       (supabase as unknown as { from: (t: string) => any }).from("user_applications")
         .select("id, status, applied_at").neq("status", "saved").order("applied_at", { ascending: false }).limit(TRACKER_ROW_CAP),
     ]);
+    // Asked alongside, after the tracker's own page (readTrackedJobIds waits a tick).
+    const [[scansRes, accountRes, appsRes, profileRes, weekRes], trackedIdsRes] = await Promise.all([mainReads, readTrackedJobIds()]);
     // S14X-258: a read that failed is said, and what the page held stays. An
     // empty list here would offer every local scan for re-import and show the
     // empty tracker, so nothing below runs on a failed read.
@@ -667,6 +689,7 @@ function AccountPage() {
       setApplications(apps);
       const week = weekRes as { data?: unknown; error?: unknown } | undefined;
       setGoalRows(!week?.error && Array.isArray(week?.data) ? week.data as Array<GoalRow & { id: string }> : null);
+      setAllTrackedIds(trackedIdsRes ? new Set(trackedIdsRes) : null);
       // The exact count, never the page's length (S10-069): 150 rows read as
       // "100 tracked" and the oldest fifty were out of reach.
       const total = (appsRes as { count?: number | null }).count;
@@ -929,7 +952,13 @@ function AccountPage() {
 
   // Jobs for you: the board ids already tracked, the scan's field for the
   // fallback search, and a save made on the card shown in the tracker at once.
-  const trackedJobIds = useMemo(() => new Set(applications.map((a) => a.job_id).filter((x): x is string => !!x)), [applications]);
+  // Every tracked id, not only the page's: the page's rows (adds land there at
+  // once) merged with the whole tracker's ids read on load.
+  const trackedJobIds = useMemo(() => {
+    const ids = new Set(allTrackedIds ?? []);
+    for (const a of applications) if (a.job_id) ids.add(a.job_id);
+    return ids;
+  }, [applications, allTrackedIds]);
   // The board's facts beside each tracker row: one batched read per page load.
   const trackerIntel = useTrackerIntel(applications, appHealth, boardHiringVerdict);
   const matchIndustry = pinnedScan?.industry ?? scansWithText[0]?.industry ?? null;
@@ -1004,12 +1033,21 @@ function AccountPage() {
     const at = applications.findIndex((a) => a.id === id);
     const row = at >= 0 ? applications[at] : null;
     setApplications((prev) => prev.filter(a => a.id !== id));
+    // Untracked: Jobs for you may suggest it again, unless another row still holds it.
+    const goneJobId = row?.job_id && !applications.some((a) => a.id !== id && a.job_id === row.job_id) ? row.job_id : null;
+    if (goneJobId) setAllTrackedIds((prev) => {
+      if (!prev?.has(goneJobId)) return prev;
+      const next = new Set(prev);
+      next.delete(goneJobId);
+      return next;
+    });
     // One row fewer above the next page (S10-069).
     setAppsOffset((o) => Math.max(0, o - 1));
     setAppsTotal((n) => (n === null ? n : Math.max(0, n - 1)));
     const res = await supabase.from("user_applications").delete().eq("id", id).select("id");
     if (writeRefused(res)) {
       if (row) setApplications((prev) => (prev.some((a) => a.id === id) ? prev : [...prev.slice(0, at), row, ...prev.slice(at)]));
+      if (goneJobId) setAllTrackedIds((prev) => (prev ? new Set([...prev, goneJobId]) : prev));
       setAppsOffset((o) => o + 1);
       setAppsTotal((n) => (n === null ? n : n + 1));
       toast.error(t("accountView.deleteFailed", "Couldn't delete that application. It is still in your tracker."));
@@ -1241,7 +1279,7 @@ function AccountPage() {
           // posting that came down and went back up is live again (S14X-201).
           const closed = applications.filter((a) => a.status !== "saved" && trackedPostingState(a) === "came_down");
           const rolesKey = [...new Set(closed.map((a) => a.role).filter(Boolean))].slice(0, 3).join("|");
-          const trackedIds = applications.map((a) => a.job_id).filter(Boolean).join("|");
+          const trackedIds = [...trackedJobIds].sort().join("|");
           return <AccountCardBoundary name="closed-replacements"><ClosedReplacementsPanel closedCount={closed.length} rolesKey={rolesKey} excludeKey={trackedIds} /></AccountCardBoundary>;
         })()}
         {/* First-visit activation checklist — an empty dashboard should feel

@@ -4956,7 +4956,8 @@
     "acAiUnavailable": "Hindi makatanggap ng request ang AI service ngayon. Naka-save ang naihanda na; subukan ang iba mamaya.",
     "acSavedNoLetter": "Mga naiangkop na résumé na na-save: {{count}}. Hindi naisulat ang mga cover letter nila ngayon; patakbuhin muli ang prep para maidagdag ang mga ito.",
     "notifAgentEmail": "Morning shortlist email ng Apply Agent",
-    "notifAgentPaused": "(naka-pause ang mandato — walang ipinapadala)"
+    "notifAgentPaused": "(naka-pause ang mandato — walang ipinapadala)",
+    "ssNewHeadlineMany": "Mga bagong trabaho para sa iyong mga naka-save na paghahanap mula sa huling bisita mo"
   },
   "applyAgent": {
     "badge": "Ang iyong AI apply agent",
@@ -5998,7 +5999,15 @@
     "signedOutSearches": "I-save ang mga search (\"remote healthcare\") at tingnan kung ilang bagong posting ang tugma mula noong huli kang tumingin",
     "signedOutTracker": "I-bookmark ang mga trabaho at kusang mapupuno ang application tracker mo, kasama ang mga fit score",
     "signedOutKeeps": "Pagkatapos mong mag-sign in, iaalok ng account page mo na i-save ang resume na ito",
-    "signedOutCta": "Gumawa ng libreng account"
+    "signedOutCta": "Gumawa ng libreng account",
+    "defaultLabelScored": "{{date}} — score {{score}}",
+    "untitled": "Bersyong walang pangalan",
+    "savedTitle": "Na-save ang bersyon",
+    "savedBody": "Makikita mo ito sa <account>iyong account</account> — i-tag dito ang iyong mga application para makita kung aling bersyon ang nakakakuha ng interview. Puwede mo itong burahin anumang oras.",
+    "saveTitle": "I-save ang bersyong ito ng resume",
+    "saving": "Sine-save…",
+    "saveButton": "I-save ang bersyon",
+    "saveFailed": "Hindi na-save ang bersyong ito. Pakisubukang muli."
   },
   "writingRefusal": {
     "daily": "Nagamit mo na ang writing allowance para ngayong araw. Makakagawa ka pa pagkatapos ng {{when}}; naka-save ang lahat ng nagawa mo na.",

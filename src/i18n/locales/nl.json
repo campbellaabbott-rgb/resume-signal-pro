@@ -4956,7 +4956,8 @@
     "acAiUnavailable": "De AI-dienst kan nu geen verzoeken aannemen. Wat tot nu toe is voorbereid, is opgeslagen; probeer de rest later.",
     "acSavedNoLetter": "Aangepaste cv's opgeslagen: {{count}}. De sollicitatiebrieven konden deze keer niet worden geschreven; start de voorbereiding opnieuw om ze toe te voegen.",
     "notifAgentEmail": "Ochtendselectie-e-mail van de sollicitatieagent",
-    "notifAgentPaused": "(mandaat gepauzeerd — geen verzending)"
+    "notifAgentPaused": "(mandaat gepauzeerd — geen verzending)",
+    "ssNewHeadlineMany": "Nieuwe vacatures voor je opgeslagen zoekopdrachten sinds je laatste bezoek"
   },
   "applyAgent": {
     "badge": "Je AI-sollicitatieagent",
@@ -5998,7 +5999,15 @@
     "signedOutSearches": "Sla zoekopdrachten op (\"zorg op afstand\") en zie hoeveel nieuwe vacatures passen sinds je laatste bezoek",
     "signedOutTracker": "Bewaar vacatures en je sollicitatietracker vult zichzelf, inclusief matchscores",
     "signedOutKeeps": "Na het inloggen biedt je accountpagina aan dit cv op te slaan",
-    "signedOutCta": "Gratis account aanmaken"
+    "signedOutCta": "Gratis account aanmaken",
+    "defaultLabelScored": "{{date}} — score {{score}}",
+    "untitled": "Naamloze versie",
+    "savedTitle": "Versie opgeslagen",
+    "savedBody": "Je vindt hem onder <account>je account</account> — koppel je sollicitaties eraan om te zien welke versie gesprekken oplevert. Je kunt hem altijd verwijderen.",
+    "saveTitle": "Deze cv-versie opslaan",
+    "saving": "Opslaan…",
+    "saveButton": "Versie opslaan",
+    "saveFailed": "Deze versie kon niet worden opgeslagen. Probeer het opnieuw."
   },
   "writingRefusal": {
     "daily": "Je hebt het schrijftegoed van vandaag gebruikt. Na {{when}} kun je meer maken; wat je tot nu toe hebt gemaakt, is bewaard.",

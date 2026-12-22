@@ -5011,7 +5011,8 @@
     "acAiUnavailable": "El servicio de IA no puede atender solicitudes ahora mismo. Lo preparado hasta ahora está guardado; intenta el resto más tarde.",
     "acSavedNoLetter": "Currículums adaptados guardados: {{count}}. Esta vez no se pudieron escribir sus cartas de presentación; vuelve a preparar para añadirlas.",
     "notifAgentEmail": "Correo de la lista matinal del agente de candidaturas",
-    "notifAgentPaused": "(mandato en pausa — sin envíos)"
+    "notifAgentPaused": "(mandato en pausa — sin envíos)",
+    "ssNewHeadlineMany": "Empleos nuevos para tus búsquedas guardadas desde tu última visita"
   },
   "applyAgent": {
     "badge": "Tu agente de IA para postular",
@@ -6053,7 +6054,15 @@
     "signedOutSearches": "Guarda búsquedas (\"sanidad en remoto\") y mira cuántas ofertas nuevas coinciden desde tu última visita",
     "signedOutTracker": "Guarda ofertas y tu seguimiento de candidaturas se rellena solo, con puntuaciones de encaje",
     "signedOutKeeps": "Después de iniciar sesión, la página de tu cuenta te ofrece guardar este currículum",
-    "signedOutCta": "Crear una cuenta gratis"
+    "signedOutCta": "Crear una cuenta gratis",
+    "defaultLabelScored": "{{date}} — puntuación {{score}}",
+    "untitled": "Versión sin nombre",
+    "savedTitle": "Versión guardada",
+    "savedBody": "La encontrarás en <account>tu cuenta</account>: etiqueta con ella tus candidaturas para ver qué versión consigue entrevistas. Puedes borrarla cuando quieras.",
+    "saveTitle": "Guardar esta versión del currículum",
+    "saving": "Guardando…",
+    "saveButton": "Guardar versión",
+    "saveFailed": "No se pudo guardar esta versión. Inténtalo de nuevo."
   },
   "writingRefusal": {
     "daily": "Has usado el cupo de redacción de hoy. Podrás crear más después de {{when}}; lo que has creado hasta ahora está guardado.",

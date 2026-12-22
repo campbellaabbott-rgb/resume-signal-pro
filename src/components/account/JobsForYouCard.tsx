@@ -13,7 +13,8 @@
  * was searched for the occupation the résumé names; otherwise it says the rows
  * are from the résumé's field, scored against it but not found by it.
  *
- * Results are kept for this tab for 30 minutes per résumé, so reloading the
+ * Results are kept for this tab for 30 minutes per résumé and industry (a
+ * changed industry is a different field, so it reads again), so reloading the
  * account page does not spend the fit-scoring allowance again.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -36,21 +37,22 @@ import { CloseWindowLine, CurvesFailedLine, useFillCurves } from "@/components/a
 const SHOWN = 6;
 const KEPT = 12;
 const CACHE_MS = 30 * 60 * 1000;
-const cacheKey = (text: string) => `rb:jobs-for-you:${resumeFingerprint(text)}`;
+export const jobsForYouCacheKey = (text: string, industry: string | null) =>
+  `rb:jobs-for-you:${resumeFingerprint(text)}:${(industry ?? "").trim().toLowerCase()}`;
 
-function readCache(text: string): ResumeMatchResult | null {
+function readCache(text: string, industry: string | null): ResumeMatchResult | null {
   try {
-    const raw = sessionStorage.getItem(cacheKey(text));
+    const raw = sessionStorage.getItem(jobsForYouCacheKey(text, industry));
     if (!raw) return null;
     const v = JSON.parse(raw) as { at: number; result: ResumeMatchResult };
     if (!v || typeof v.at !== "number" || Date.now() - v.at > CACHE_MS) return null;
     return v.result;
   } catch { return null; }
 }
-function writeCache(text: string, result: ResumeMatchResult) {
+function writeCache(text: string, industry: string | null, result: ResumeMatchResult) {
   // A result with unscored rows is not kept: Try again must ask again.
   if (result.fitFailed > 0) return;
-  try { sessionStorage.setItem(cacheKey(text), JSON.stringify({ at: Date.now(), result })); } catch { /* full or private */ }
+  try { sessionStorage.setItem(jobsForYouCacheKey(text, industry), JSON.stringify({ at: Date.now(), result })); } catch { /* full or private */ }
 }
 
 /** Whole days since the employer's own posted date; null without one. */
@@ -91,7 +93,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
   useEffect(() => {
     if (text.length < 100) { setResult(null); setFailed(false); return; }
     let cancelled = false;
-    const cached = attempt === 0 ? readCache(text) : null;
+    const cached = attempt === 0 ? readCache(text, industry) : null;
     // Too many of the kept matches tracked since: read again for the next best.
     const left = (cached?.matches ?? []).filter((m) => !trackedRef.current.has(m.id)).length;
     if (cached && (left >= SHOWN || cached.matches.length < KEPT)) { setResult(cached); setFailed(false); return; }
@@ -101,7 +103,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
     if (boardBudgetRefusal()) { setFailed(true); return; }
     // Each read inside has its own 15-second clock; this one bounds the whole card.
     withTimeout(findResumeMatches(text, industry, { top: KEPT, skip: trackedRef.current }), 60_000).then(
-      (r) => { if (!cancelled) { setResult(r); writeCache(text, r); } },
+      (r) => { if (!cancelled) { setResult(r); writeCache(text, industry, r); } },
       async (e) => {
         const refused = await readBoardBudgetRefusal(e).catch(() => null);
         if (refused) markBoardBudgetRefused(refused);

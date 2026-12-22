@@ -5011,7 +5011,8 @@
     "acAiUnavailable": "Le service d'IA ne peut pas traiter de demandes pour le moment. Ce qui a été préparé est enregistré ; réessayez le reste plus tard.",
     "acSavedNoLetter": "CV adaptés enregistrés : {{count}}. Leurs lettres de motivation n'ont pas pu être rédigées cette fois ; relancez la préparation pour les ajouter.",
     "notifAgentEmail": "E-mail de sélection du matin de l'agent de candidature",
-    "notifAgentPaused": "(mandat en pause — aucun envoi)"
+    "notifAgentPaused": "(mandat en pause — aucun envoi)",
+    "ssNewHeadlineMany": "Nouvelles offres pour vos recherches enregistrées depuis votre dernière visite"
   },
   "applyAgent": {
     "badge": "Votre agent IA de candidature",
@@ -6053,7 +6054,15 @@
     "signedOutSearches": "Enregistrez des recherches (« santé en télétravail ») et voyez combien de nouvelles offres correspondent depuis votre dernière visite",
     "signedOutTracker": "Mettez des offres de côté et votre suivi de candidatures se remplit seul, scores d'adéquation compris",
     "signedOutKeeps": "Après la connexion, la page de votre compte propose d'enregistrer ce CV",
-    "signedOutCta": "Créer un compte gratuit"
+    "signedOutCta": "Créer un compte gratuit",
+    "defaultLabelScored": "{{date}} — score {{score}}",
+    "untitled": "Version sans nom",
+    "savedTitle": "Version enregistrée",
+    "savedBody": "Retrouvez-la dans <account>votre compte</account> : associez-y vos candidatures pour voir quelle version décroche des entretiens. Vous pouvez la supprimer à tout moment.",
+    "saveTitle": "Enregistrer cette version du CV",
+    "saving": "Enregistrement…",
+    "saveButton": "Enregistrer la version",
+    "saveFailed": "Impossible d'enregistrer cette version. Veuillez réessayer."
   },
   "writingRefusal": {
     "daily": "Vous avez utilisé votre quota de rédaction du jour. Vous pourrez en créer d'autres après {{when}} ; ce que vous avez déjà créé est enregistré.",
