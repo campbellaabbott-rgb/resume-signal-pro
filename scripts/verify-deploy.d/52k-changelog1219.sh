@@ -42,16 +42,18 @@
 #   T2  the employer's pace: accountView.paceFast, paceSlow.
 #   T3  the panel over the tracker: accountView.insightsTitle, insightsMonth,
 #       and insightsRateNeed shown from five applications.
-#   K1  Your market: accountTools.mktTitle, mktEmployersTitle, mktModeTitle,
-#       mktTermAdd and mktPayLevelLeftOut (pay at the résumé's level).
+#   K1  Your market: accountTools.mktTitle, mktTermAdd and mktPayLevelLeftOut
+#       (pay at the résumé's level). Who hires most and the work mode were cut
+#       from the card on 2026-12-21, and from the entry's copy on 2026-12-22.
 #   K2  Know your number: accountTools.negOpen, negRangeTitle, negOfferPlaced,
 #       negNoteTitle and negLimits (stated pay, not what people were paid).
 #   I1  Interview prep: accountTools.prepMustTitle, prepNiceTitle,
 #       prepEvidence, prepQuestionsTitle, prepCopy, prepPrint, prepPrivate.
 #   F1  Companies you follow: accountView.followTitle, followSearchPh,
 #       followMailOff.
-#   E1  Emails & alerts lists every email: settingsCards.notif.hereTitle and
-#       otherTitle.
+#   E1  Emails & alerts lists every email: settingsCards.notif.otherTitle.
+#       (hereTitle was replaced on purpose: its switches moved to Settings,
+#       Saved searches and emails.)
 #   E2  sign-up: the sign-in page reads auth.confirmAnyDevice,
 #       auth.confirm.signupExpired and auth.create.rule, and resends a
 #       sign-up confirmation (resend with type signup).
@@ -217,7 +219,7 @@ T1|theTrackerShowsWhatTheBoardKnowsAboutEachApplication|now shows when we last c
 T1|theTrackerShowsWhatTheBoardKnowsAboutEachApplication|any layoff filing on record for the employer, and the pay the posting states
 T2|theTrackerShowsWhatTheBoardKnowsAboutEachApplication|says how fast that employer usually takes its postings down
 T3|theTrackerShowsWhatTheBoardKnowsAboutEachApplication|once you have logged five, your reply rate
-K1|yourMarketAndKnowYourNumberShowWhatPostingsForYourRoleState|shows who is hiring most for it, the pay those postings state at your level
+K1|yourMarketAndKnowYourNumberShowWhatPostingsForYourRoleState|shows the pay those postings state at your level
 K1|yourMarketAndKnowYourNumberShowWhatPostingsForYourRoleState|marking the ones your résumé doesn't name yet
 K2|yourMarketAndKnowYourNumberShowWhatPostingsForYourRoleState|Know your number shows the pay that postings for the same role and place state
 K2|yourMarketAndKnowYourNumberShowWhatPostingsForYourRoleState|These figures are stated pay in public postings, not what people were paid
@@ -278,11 +280,11 @@ else {
   if (m) five = /^\d+$/.test(m[1]) ? m[1] === "5" : new RegExp("(?:^|[^\\w$])" + m[1].replace(/\$/g, "\\$") + "=5(?![\\d.])").test(ACC);
   judge("T3", !miss.length && five, "the panel over the tracker counts this month and shows the reply rate from five applications", miss.length ? "the account never reads " + miss.join(", ") : "the reply rate is not shown from five applications (" + (m ? "min is " + m[1] : "no min read beside insightsRateNeed") + ")");
 }
-keysCheck("K1", ACC, "acc", [T("mktTitle"), T("mktEmployersTitle"), T("mktModeTitle"), T("mktTermAdd"), T("mktPayLevelLeftOut")], "Your market shows who hires most, pay at the résumé\x27s level, the work mode, and the asked-for skills the résumé lacks");
+keysCheck("K1", ACC, "acc", [T("mktTitle"), T("mktTermAdd"), T("mktPayLevelLeftOut")], "Your market shows pay at the résumé\x27s level and the asked-for skills the résumé lacks");
 keysCheck("K2", ACC, "acc", [T("negOpen"), T("negRangeTitle"), T("negOfferPlaced"), T("negNoteTitle"), T("negLimits")], "Know your number places the offer in what postings state and drafts a counter-offer note, as stated pay");
 keysCheck("I1", ACC, "acc", [T("prepMustTitle"), T("prepNiceTitle"), T("prepEvidence"), T("prepQuestionsTitle"), T("prepCopy"), T("prepPrint"), T("prepPrivate")], "Interview prep lists required and nice-to-have lines beside the résumé, questions, copy, print, sent to no one");
 keysCheck("F1", ACC, "acc", [A("followTitle"), A("followSearchPh"), A("followMailOff")], "an account follows a company by name and can email its new roles");
-keysCheck("E1", ACC, "acc", ["settingsCards.notif.hereTitle", "settingsCards.notif.otherTitle"], "Emails & alerts lists the switched emails and every other email we may send");
+keysCheck("E1", ACC, "acc", ["settingsCards.notif.otherTitle"], "Emails & alerts lists every email we may send");
 if (!AUTH.trim()) judge("E2", false, "", "the sign-in chunk " + named(E.VD52K_AUTHN) + " could not be read, so the claim cannot be judged");
 else {
   const miss = lacks(AUTH, ["auth.confirmAnyDevice", "auth.confirm.signupExpired", "auth.create.rule"]);

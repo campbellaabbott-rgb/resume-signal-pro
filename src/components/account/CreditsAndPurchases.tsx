@@ -88,20 +88,26 @@ function CreditsAndPurchasesBody({ fetching, account, failed = false, onRetry }:
     );
   }
 
+  // Scan packs have not been sold since 2026-10-12 (acct 12-22): a big
+  // "Scan credits: 0" tile told every account about something it cannot buy.
+  // The tile shows only for an account that still holds credits; otherwise
+  // Purchases takes the whole row.
+  const credits = account?.credits ?? 0;
+  const showCredits = !fetching && credits > 0;
   return (
-    <div className="grid sm:grid-cols-2 gap-4 mb-6 scroll-mt-28" id="orders">
-      <div className="rounded-2xl border border-border bg-card p-5">
+    <div className={`grid ${showCredits ? "sm:grid-cols-2" : ""} gap-4 mb-6 scroll-mt-28`} id="orders" data-credits-tile={showCredits ? "shown" : "hidden"}>
+      {showCredits && <div className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center gap-2 mb-2">
           <Coins className="w-4 h-4 text-warning" />
           <h2 className="font-semibold text-foreground text-sm">{t("accountPage.credits", "Scan credits")}</h2>
         </div>
-        <p className="text-3xl font-bold text-foreground mb-1">{fetching ? "…" : account?.credits ?? 0}</p>
+        <p className="text-3xl font-bold text-foreground mb-1">{credits}</p>
         <p className="text-xs text-muted-foreground">
           {unproven
             ? `${t("accountPage.creditsUnproven", "Credits bought in a browser where you're signed in follow your account and never expire. Credits bought under your email address count here once the address is proven.")} ${proveHow}`
             : t("accountPage.creditsProven", "Credits bought on this account or under its email address count here and never expire.")}
         </p>
-      </div>
+      </div>}
       <div className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center gap-2 mb-2">
           <ShoppingBag className="w-4 h-4 text-primary" />

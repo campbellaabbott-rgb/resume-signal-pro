@@ -45,15 +45,21 @@ export function SavedSearchNews() {
 
   const fresh = rows.filter((r) => (counts[r.id]?.n ?? 0) > 0).sort((a, b) => counts[b.id].n - counts[a.id].n);
   if (fresh.length === 0) return null;
-  const total = fresh.reduce((sum, r) => sum + counts[r.id].n, 0);
+  // One job can match two searches (acct 12-22): a sum of the searches' counts
+  // counted it twice. With news on more than one search the headline gives no
+  // total and each line's badge carries its own; one search's count is exact.
+  const several = fresh.length > 1;
+  const total = several ? 0 : counts[fresh[0].id].n;
   // A capped count is "at least" (NB-21): the headline says so, as the lines do.
-  const capped = fresh.some((r) => counts[r.id].capped);
+  const capped = !several && counts[fresh[0].id].capped;
   const lng = i18n.language;
   return (
     <section className="rounded-2xl border border-primary/25 bg-primary/5 p-4 mb-6" aria-labelledby="search-news-title" data-search-news>
-      <h2 id="search-news-title" className="flex items-start gap-2 text-sm font-semibold text-foreground" data-new-headline={capped ? "capped" : "exact"}>
+      <h2 id="search-news-title" className="flex items-start gap-2 text-sm font-semibold text-foreground" data-new-headline={several ? "several" : capped ? "capped" : "exact"}>
         <BellRing className="mt-0.5 w-4 h-4 text-primary shrink-0" aria-hidden="true" />
-        {capped
+        {several
+          ? t("accountPage.ssNewHeadlineMany", "New jobs for your saved searches since your last visit")
+          : capped
           ? t("mailPrefs.newHeadlineCapped", "{{n}} new jobs match your saved searches since your last visit", { n: `${fmtCount(total, { lng })}+` })
           : t("accountPage.ssNewHeadline", "{{count}} new jobs match your saved searches since your last visit", { count: total })}
       </h2>

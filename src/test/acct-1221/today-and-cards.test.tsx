@@ -57,11 +57,11 @@ beforeEach(() => { h.rows = ["nurse", "cook", "driver", "clerk"].map(search); h.
 afterEach(cleanup);
 
 describe("Today's new jobs", () => {
-  it("says the total, then the three searches with the most, and where the rest are", async () => {
+  it("says there are new jobs (no summed total: one job can match two searches), then the three searches with the most, and where the rest are", async () => {
     h.totals = { nurse: 2, cook: 9, driver: 1, clerk: 4 };
     render(page());
     await settle();
-    expect(document.querySelector("[data-new-headline]")!.textContent).toBe("16 new jobs match your saved searches since your last visit");
+    expect(document.querySelector("[data-new-headline]")!.textContent).toBe("New jobs for your saved searches since your last visit");
     expect(lines()).toEqual(["cook jobs 9 new View →", "clerk jobs 4 new View →", "nurse jobs 2 new View →"]);
     expect(screen.getByText("1 more under Saved searches.").getAttribute("href")).toBe("#searches");
   });

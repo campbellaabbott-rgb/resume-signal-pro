@@ -4956,7 +4956,8 @@
     "acAiUnavailable": "The AI service can't take requests right now. What was prepped so far is saved; try the rest later.",
     "acSavedNoLetter": "Tailored résumés saved: {{count}}. Their cover letters couldn't be written this time; run prep again to add them.",
     "notifAgentEmail": "Apply Agent morning shortlist email",
-    "notifAgentPaused": "(mandate paused — no sends)"
+    "notifAgentPaused": "(mandate paused — no sends)",
+    "ssNewHeadlineMany": "New jobs for your saved searches since your last visit"
   },
   "applyAgent": {
     "badge": "Your AI apply agent",
@@ -5998,7 +5999,15 @@
     "signedOutSearches": "Save searches (\"remote healthcare\") and see how many new postings match since you last looked",
     "signedOutTracker": "Bookmark jobs and your application tracker fills itself — fit scores included",
     "signedOutKeeps": "After you sign in, your account page offers to save this résumé",
-    "signedOutCta": "Create a free account"
+    "signedOutCta": "Create a free account",
+    "defaultLabelScored": "{{date}} — scored {{score}}",
+    "untitled": "Untitled version",
+    "savedTitle": "Version saved",
+    "savedBody": "Find it under <account>your account</account> — tag your applications with it to track which version gets interviews. Delete it any time.",
+    "saveTitle": "Save this résumé version",
+    "saving": "Saving…",
+    "saveButton": "Save version",
+    "saveFailed": "Couldn't save this version. Please try again."
   },
   "writingRefusal": {
     "daily": "You've used today's writing allowance. You can make more after {{when}}; what you made so far is saved.",
