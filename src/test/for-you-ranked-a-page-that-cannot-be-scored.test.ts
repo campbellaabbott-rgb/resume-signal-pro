@@ -83,7 +83,7 @@ describe("for you ranked a page that cannot be scored", () => {
     // that switches ranking on, read from the refs, and only when the switch
     // is really happening (a wait nothing closes would stop scoring for good).
     expect(JOBS).toMatch(/if \(!fitRankingRef\.current && !searched && !qRef\.current\.trim\(\) && !company && !landerCompany\) fitAwaitingPage\.current = true;/);
-    expect((JOBS.match(/awaitFitPage\(searched\);\s*setFitRanking\(true\);/g) ?? []).length, "the drop, the button and the arrival each wait for the page").toBe(3);
+    expect((JOBS.match(/awaitFitPage\(searched\);\s*setFitRanking\(true\);/g) ?? []).length, "the drop, the button, the arrival and the Check fit panel (2026-12-22) each wait for the page").toBe(4);
   });
 
   it("hasDescription is a requirement of the mode, not a filter the reader set", () => {

@@ -143,7 +143,9 @@ describe("ranking is not finding", () => {
     const CODE = JOBS.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
     const enables = (CODE.match(/setFitRanking\(true\)/g) ?? []).length;
     const retrievals = (CODE.match(/await retrieveForResume\(/g) ?? []).length;
-    expect(enables, "the drop, the For-you tab and the auto-enable effect").toBe(3);
+    // Four since 2026-12-22: a résumé added in the Check fit panel is the
+    // fourth door (Jobs.tsx fitCheckResumeAdded), and it retrieves too.
+    expect(enables, "the drop, the For-you tab, the auto-enable effect and the Check fit panel").toBe(4);
     expect(retrievals, "every site that switches ranking on must retrieve first").toBe(enables);
     expect(JOBS, "the drop must go through the shared retrieval").toMatch(/const searched = await retrieveForResume\(text\);/);
     expect(JOBS, "the auto-enable effect must go through it too").toMatch(/const searched = await retrieveForResume\(resume\);/);

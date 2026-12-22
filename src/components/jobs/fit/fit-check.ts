@@ -1,0 +1,238 @@
+/**
+ * CHECK FIT, IN PLACE (owner, 2026-12-22: "The check fit button isn't working.
+ * It gives an error message and looks like it has a clunky process ... make
+ * this as easy as possible, like a couple of clicks").
+ *
+ * WHAT IT WAS. Check fit verified the posting with its employer, fetched its
+ * description from the board, wrote a hand-off and navigated to the generic
+ * scanner, which asked for the résumé again, even when the board already held
+ * one and was scoring the page with it. Any of four steps could end in the
+ * toast "Couldn't load that posting": a board budget refusal, a description
+ * the feed did not return, one under the hand-off's 80 characters, or a
+ * network failure; and a confirmed closure ended in its own toast.
+ *
+ * WHAT IT IS. The board's own scorer (job-fit fit-batch) scores the one posting
+ * from the stored row, against the résumé the board already finds; the answer
+ * is shown where the click was. No verify call (Workday's vendor challenges
+ * nearly every check, and a fit score does not need one), no description
+ * client-side, no navigation. A posting the scorer holds no description for is
+ * scored from the posting's own description through application-fit, the
+ * tracker's scorer, which reads the same scoring module.
+ *
+ * Every function here answers; none throws.
+ */
+import { supabase } from "@/integrations/supabase/client";
+import { resilientCallers } from "@/lib/resilient-edge-function";
+import { parseFailureCopy } from "@/lib/parse-failure-copy";
+import { readTextFile } from "@/lib/resumeText";
+
+/** The board's own key for a résumé added on the board (Jobs.tsx resolveFitResume source 0). */
+export const BOARD_RESUME_KEY = "rb_board_resume";
+/** The scanner's stash of this tab's fresh scan (Jobs.tsx resolveFitResume source 2). */
+export const SCAN_RESUME_KEY = "rb_resume_for_fit";
+/** job-fit and application-fit refuse a résumé shorter than this. */
+export const MIN_RESUME_CHARS = 100;
+/** parse-pdf's and parse-docx's own limit (Index.tsx MAX_UPLOAD_SIZE_BYTES). */
+export const MAX_RESUME_FILE_BYTES = 10 * 1024 * 1024;
+
+export type FitUnscoredReason = "no_description" | "no_recognised_terms" | "no_resume_terms";
+export type FitOutcome =
+  | { kind: "score"; pct: number; matched: string[]; missing: string[] }
+  | { kind: "unscored"; reason: FitUnscoredReason }
+  | { kind: "limited"; window: "1h" | "24h" }
+  | { kind: "failed" };
+
+/** The board's tiers, its own thresholds (JobCard fitTier, Jobs.tsx). */
+export function fitTierOf(pct: number): "strong" | "possible" | "stretch" {
+  return pct >= 20 ? "strong" : pct >= 10 ? "possible" : "stretch";
+}
+
+type Invoke = (fn: string, opts: { body: unknown }) => Promise<{ data: unknown; error: unknown }>;
+const invokeFn: Invoke = (fn, opts) => supabase.functions.invoke(fn, opts as { body: Record<string, unknown> }) as Promise<{ data: unknown; error: unknown }>;
+
+async function statusAndBody(error: unknown): Promise<{ status: number | null; body: Record<string, unknown> | null }> {
+  const ctx = (error as { context?: unknown } | null)?.context as { status?: unknown; clone?: () => unknown; json?: () => Promise<unknown> } | undefined;
+  const status = typeof ctx?.status === "number" ? ctx.status : null;
+  let body: Record<string, unknown> | null = null;
+  try {
+    const r = (typeof ctx?.clone === "function" ? ctx.clone() : ctx) as { json?: () => Promise<unknown> } | undefined;
+    if (r && typeof r.json === "function") {
+      const b = await r.json();
+      if (b && typeof b === "object" && !Array.isArray(b)) body = b as Record<string, unknown>;
+    }
+  } catch { /* not JSON */ }
+  return { status, body };
+}
+
+const strings = (v: unknown, n: number): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.length > 0).slice(0, n) : [];
+
+/**
+ * One posting, scored against one résumé.
+ *
+ * `description` is asked for only when the scorer holds none for the posting
+ * (or holds no row at all): the board pane already has it, the posting page
+ * already has it, and the board fetches it from its detail action.
+ */
+export async function scoreOneJob({
+  jobId, resumeText, description, invoke = invokeFn,
+}: {
+  jobId: string;
+  resumeText: string;
+  description?: () => Promise<string | null> | string | null;
+  invoke?: Invoke;
+}): Promise<FitOutcome> {
+  if (resumeText.trim().length < MIN_RESUME_CHARS) return { kind: "unscored", reason: "no_resume_terms" };
+  let needsDescription = false;
+  try {
+    const { data, error } = await invoke("job-fit", { body: { action: "fit-batch", resumeText, ids: [jobId] } });
+    const p = data as { fits?: Record<string, number | null>; unscored?: Record<string, unknown>; missing?: Record<string, unknown>; matched?: Record<string, unknown> } | null;
+    if (error || !p?.fits) {
+      const { status, body } = error ? await statusAndBody(error) : { status: null, body: null };
+      if (status === 429) return { kind: "limited", window: body?.window === "24h" ? "24h" : "1h" };
+      return { kind: "failed" };
+    }
+    const pct = p.fits[jobId];
+    const why = p.unscored?.[jobId];
+    if (typeof pct === "number") {
+      return { kind: "score", pct, matched: strings(p.matched?.[jobId], 6), missing: strings(p.missing?.[jobId], 4) };
+    }
+    if (why === "no_recognised_terms" || why === "no_resume_terms") return { kind: "unscored", reason: why };
+    // No stored description, or no row the scorer holds: the posting's own text.
+    needsDescription = true;
+  } catch {
+    return { kind: "failed" };
+  }
+  if (!needsDescription || !description) return { kind: "unscored", reason: "no_description" };
+  let text: string | null = null;
+  try { text = await description(); } catch { text = null; }
+  if (!text || text.trim().length < MIN_RESUME_CHARS) return { kind: "unscored", reason: "no_description" };
+  try {
+    const { data, error } = await invoke("application-fit", { body: { jobPosting: text.slice(0, 20000), resumeText, jobId } });
+    if (error) {
+      const { status } = await statusAndBody(error);
+      return status === 429 ? { kind: "limited", window: "1h" } : { kind: "failed" };
+    }
+    const d = (data as { success?: boolean; data?: { pct?: unknown; matched?: unknown; missing?: unknown; totalRecognized?: unknown } } | null);
+    if (!d?.success || !d.data) return { kind: "failed" };
+    if (typeof d.data.pct !== "number") return { kind: "unscored", reason: "no_recognised_terms" };
+    return { kind: "score", pct: d.data.pct, matched: strings(d.data.matched, 6), missing: strings(d.data.missing, 4) };
+  } catch {
+    return { kind: "failed" };
+  }
+}
+
+/** The résumé kept in this tab for the board, or null. */
+export function heldBoardResume(): string | null {
+  try {
+    const dropped = (sessionStorage.getItem(BOARD_RESUME_KEY) ?? "").trim();
+    if (dropped.length >= MIN_RESUME_CHARS) return dropped;
+    const stashed = sessionStorage.getItem(SCAN_RESUME_KEY) ?? "";
+    if (stashed.length >= MIN_RESUME_CHARS) return stashed;
+  } catch { /* storage blocked */ }
+  return null;
+}
+
+/** Keep a résumé in this tab, where the board looks first. Tab-only: nothing leaves the browser. */
+export function keepBoardResume(text: string): void {
+  try { sessionStorage.setItem(BOARD_RESUME_KEY, text); } catch { /* blocked: this page's memory still has it */ }
+}
+
+/**
+ * The résumé the board would rank with, for a page that is not the board (the
+ * posting page): the same sources in the same order as Jobs.tsx's
+ * resolveFitResume — this tab's drop, the account's pinned matching résumé,
+ * this tab's scan, the account's latest scan.
+ */
+export async function lookupFitResume(userId: string | null): Promise<string | null> {
+  try {
+    const dropped = (sessionStorage.getItem(BOARD_RESUME_KEY) ?? "").trim();
+    if (dropped.length >= MIN_RESUME_CHARS) return dropped;
+  } catch { /* blocked */ }
+  const db = supabase as unknown as { from: (t: string) => any };
+  if (userId) {
+    try {
+      const { data: prof } = await db.from("user_profiles").select("matching_scan_id, matching_resume_text").eq("user_id", userId).maybeSingle();
+      const pinned = ((prof?.matching_resume_text as string | null) ?? "").trim();
+      if (pinned.length >= MIN_RESUME_CHARS) return pinned;
+      if (prof?.matching_scan_id) {
+        const { data: scan } = await db.from("user_scans").select("resume_text").eq("id", prof.matching_scan_id).maybeSingle();
+        const t = ((scan?.resume_text as string | null) ?? "").trim();
+        if (t.length >= MIN_RESUME_CHARS) return t;
+      }
+    } catch { /* fall through */ }
+  }
+  try {
+    const stashed = sessionStorage.getItem(SCAN_RESUME_KEY);
+    if (stashed && stashed.length >= MIN_RESUME_CHARS) return stashed;
+  } catch { /* blocked */ }
+  if (userId) {
+    try {
+      const { data } = await db.from("user_scans").select("resume_text").not("resume_text", "is", null).order("created_at", { ascending: false }).limit(1);
+      const text = data?.[0]?.resume_text;
+      if (typeof text === "string" && text.length >= MIN_RESUME_CHARS) return text;
+    } catch { /* none */ }
+  }
+  return null;
+}
+
+type T = (key: string, fallbackOrOptions?: unknown, options?: Record<string, unknown>) => string;
+export type ReadResult = { text: string } | { error: { title: string; description: string } };
+
+/**
+ * A résumé file read to text exactly as the scanner reads it: the 10 MB limit
+ * before anything uploads, parse-pdf / parse-docx through the scanner's
+ * callers with their retries, the scanner's refusal copy for a damaged, locked,
+ * scanned or old file, and a .txt read in the encoding it was saved in.
+ * Neither parser keeps the file.
+ */
+export async function readResumeFile(file: File, t: T): Promise<ReadResult> {
+  const tr = t as unknown as (key: string, options?: Record<string, unknown>) => string;
+  if (file.size > MAX_RESUME_FILE_BYTES) {
+    return { error: { title: tr("homepage.toast.fileTooLarge"), description: tr("homepage.toast.fileTooLargeDescription") } };
+  }
+  const name = file.name.toLowerCase();
+  const kind = file.type === "application/pdf" || name.endsWith(".pdf") ? "pdf"
+    : file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || name.endsWith(".docx") ? "docx"
+    : file.type === "text/plain" || name.endsWith(".txt") ? "txt" : null;
+  if (!kind) return { error: { title: tr("homepage.toast.unsupportedFileType"), description: tr("homepage.toast.unsupportedFileTypeDescription") } };
+  const generic = kind === "docx"
+    ? { title: tr("homepage.toast.docParsingFailed"), description: tr("homepage.toast.docParsingFailedDescription") }
+    : { title: tr("homepage.toast.pdfParsingFailed"), description: tr("homepage.toast.pdfParsingFailedDescription") };
+  try {
+    let text = "";
+    if (kind === "txt") {
+      const read = await readTextFile(file);
+      if (read.garbled) return { error: { title: tr("ingestParsers.refusal.txtUnreadable"), description: tr("ingestParsers.refusal.txtUnreadableDescription") } };
+      text = read.text;
+    } else {
+      const form = new FormData();
+      form.append("file", file);
+      const result = kind === "pdf" ? await resilientCallers.parsePdf(form) : await resilientCallers.parseDocx(form);
+      if (result.error) {
+        const copy = parseFailureCopy(tr, result.errorBody);
+        return { error: copy ?? { title: result.error.title ?? generic.title, description: result.error.description ?? generic.description } };
+      }
+      const data = result.data as { success?: boolean; text?: string } | null;
+      if (!data?.success || !data.text) return { error: parseFailureCopy(tr, data as Record<string, unknown> | null) ?? generic };
+      text = data.text;
+    }
+    text = text.trim();
+    if (text.length < MIN_RESUME_CHARS) return { error: { title: tr("fitCheck.tooShortTitle"), description: tr("fitCheck.tooShort") } };
+    return { text };
+  } catch {
+    return { error: generic };
+  }
+}
+
+/**
+ * "Tailor my résumé for this" from a page that is not the board: the board's
+ * own kept click (Jobs.tsx PENDING_BOARD_ACTION_KEY, NB-3), which the board
+ * replays once it mounts signed in on /jobs with the posting open.
+ */
+export const PENDING_BOARD_ACTION_KEY = "rb_board_pending_action";
+export function stashTailorOnBoard(jobId: string, now: number = Date.now()): void {
+  try {
+    localStorage.setItem(PENDING_BOARD_ACTION_KEY, JSON.stringify({ kind: "prepare", jobId, tailor: true, at: now, path: "/jobs" }));
+  } catch { /* blocked storage: the board still opens the posting */ }
+}
