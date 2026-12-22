@@ -21,9 +21,10 @@ vi.setConfig({ testTimeout: 30_000, hookTimeout: 120_000 });
 
 describe("a place at the end with no preposition moves to the filter", () => {
   it.each([
-    // Austin in Texas is a metro since 2026-12-19: it goes as "Austin" and the board searches its suburbs too.
-    ["registered nurse jobs Austin TX", { query: "registered nurse", location: "Austin" }],
-    ["registered nurse Austin, TX", { query: "registered nurse", location: "Austin" }],
+    // Austin in Texas is a metro since 2026-12-19; since 2026-12-22 it goes with its state, "Austin, TX", and the
+    // board searches the metro's suburbs without the rows that name Austin in another state.
+    ["registered nurse jobs Austin TX", { query: "registered nurse", location: "Austin, TX" }],
+    ["registered nurse Austin, TX", { query: "registered nurse", location: "Austin, TX" }],
     ["registered nurse jobs Austin MN", { query: "registered nurse", location: "Austin, MN" }],
     ["nurse jobs Columbus OH", { query: "nurse", location: "Columbus, OH" }],
     ["software engineer San Francisco CA", { query: "software engineer", location: "San Francisco, CA" }],
@@ -62,6 +63,6 @@ describe("ChatGPT's search tool searches Austin RNs in Austin", () => {
 
   it("search {query:'registered nurse jobs Austin TX'} reaches the board as registered nurse in the Austin metro", async () => {
     await mcp.call({ query: "registered nurse jobs Austin TX" }, { name: "search", ua: "openai-mcp/1.0.0" });
-    expect(mcp.boardCalls.find((b) => b.action === "list")).toMatchObject({ q: "registered nurse", location: "Austin" });
+    expect(mcp.boardCalls.find((b) => b.action === "list")).toMatchObject({ q: "registered nurse", location: "Austin, TX" });
   });
 });

@@ -587,7 +587,8 @@ describe("every keyed tool says what it needs, a shortlist read with no ids is a
     expect(MCP).toMatch(/rpcError\(null, -32700, "The request body is not JSON\. Send one JSON-RPC 2\.0 message per POST\."\), 400\)/);
     expect(MCP).not.toMatch(/-32700, "parse error"/);
     // The door's unknown tool lists the tools there are (tool-names.ts, lane mcp/1219-every-call); the two inner fallbacks keep the line.
-    expect(MCP).toMatch(/return json\(rpcError\(id, -32602, unknownToolMessage\(toolName, callable\)\)\);/);
+    // Since 2026-12-22 it names only the tools this caller is listed (fix/1222-mcp).
+    expect(MCP).toMatch(/return json\(rpcError\(id, -32602, unknownToolMessage\(toolName, callable\.filter\(\(n\) => credentialHeld\(signedInOn\) \|\| signedInOn \|\| ANON_TOOLS\.includes\(n\)\)\)\)\);/);
     expect(MCP.match(/`unknown tool: \$\{toolName\} — call tools\/list for the names`/g)?.length).toBe(2);
     expect(MCP).not.toMatch(/`unknown tool: \$\{toolName\}`/);
     const methods = [...(/const SUPPORTED_METHODS = \[([^\]]*)\] as const;/.exec(MCP)?.[1] ?? "").matchAll(/"([a-zA-Z/]+)"/g)].map((m) => m[1]);

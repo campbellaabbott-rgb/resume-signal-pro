@@ -402,7 +402,8 @@ const SUPPORTED_METHODS = ["initialize", "ping", "logging/setLevel", "tools/list
 // 2026-12-19.2 (lane longopen-1219): search_jobs takes includeLongOpen; with companies it adds a separate longOpen block, the employers' roles dated 31-90 days ago that their own Greenhouse, Workable, Ashby, Teamtailor or Personio board still lists (job-board .112's long-open action), never mixed into jobs.
 // 2026-12-20.1 (debug round, 2026-12-20): a list of employers' links is looked up whole, ten a board call; from the eleventh on they read as "not a job link from this board"; create_job_alert reads a U.S. ZIP as its state, as search_jobs does, and says so.
 // 2026-12-21.1 (bug sweep, 2026-12-21): the link to the free tracker opens Applications (/account#pipeline); plain /account now opens on Today.
-const FN_BUILD = "agent-mcp.2026-12-21.1";
+// 2026-12-22.1 (MCP debug round, fix/1222-mcp): an unknown tool's answer lists only the tools this caller is listed (a keyless one no longer reads fit_resume and key_status there); "nurse Austin TX" goes to the board as "Austin, TX", the Austin metro without Austin, MN's rows (job-board .117).
+const FN_BUILD = "agent-mcp.2026-12-22.1";
 /** Where a free key is minted — the page every refusal in this file points at. */
 const MINT_URL = "https://resumebooster.work/data-api";
 /** Where a pass is bought, signed in — the fix every pass refusal names. */
@@ -6503,7 +6504,9 @@ Deno.serve(browserGated(async function answer(req: Request, element?: { message:
   if (!read && !TOOLS.some((t) => t.name === toolName)) {
     // Counted under "unknown", never under the name the caller made up (item 13).
     countRefusal(client, req, params, bearer ? "key" : "keyless", "unknown");
-    return json(rpcError(id, -32602, unknownToolMessage(toolName, callable)));
+    // Only the tools this caller is listed (tools/list's own rule): a keyless caller is not told of fit_resume.
+    const signedInOn = (await probeSignIn()).state === "on";
+    return json(rpcError(id, -32602, unknownToolMessage(toolName, callable.filter((n) => credentialHeld(signedInOn) || signedInOn || ANON_TOOLS.includes(n)))));
   }
 
   // THE ARGUMENTS, BEFORE ANY COUNT: a wrong argument costs nothing. A name

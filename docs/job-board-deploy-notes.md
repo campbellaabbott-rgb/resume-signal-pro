@@ -8,6 +8,15 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.117
+
+MCP debug round, 2026-12-22 (fix/1222-mcp), on .116. No migration, no catalog change.
+- A metro searched with its state ("Austin, TX", "Chicago, IL", "Denver, CO") no longer serves a row that the
+  bare city matched but that names another state in the same place: "Austin, MN", "Austintown, OH",
+  "Denver, NC", "Denver City, TX", "Nevada - Austin Blvd". A row naming no state is still served (measured: requiring
+  the state would have dropped 51 of 600 Denver, 70 of 595 Chicago and 96 of 586 Austin rows, almost all real).
+  Served rows are filtered; `total` may still count a dropped row. Rationale: job-board-index-notes.md#n1222-a-metro-row-in-another-state.
+
 ## 2026-09-09.116
 
 Bug sweep, 2026-12-21, on .115. SALARY_PARSE_VERSION 11 -> 12, so the salary backfill re-reads every

@@ -49,7 +49,8 @@ import { ACCOUNT_COPY, CONFIRM_COPY, alertLanguage } from "./copy.ts";
 
 // 2026-12-19.1: re-stamp only, so a deploy of what changed since 2026-12-12.4 (digest-copy.ts, digest-posted.ts, this file) can be told from the live build.
 // 2026-12-20.1 (debug round, 2026-12-20): a mail call that throws is a refused send (given back, or the sign-up asked again), never the end of the run; an alert the run never reached is due the next hour; a U.S. ZIP is watched as its state.
-const FN_BUILD = "job-alerts.2026-12-20.1";
+// 2026-12-22.1: re-stamp only; two commits after 89abf0e9 changed this function under the 12-20.1 stamp.
+const FN_BUILD = "job-alerts.2026-12-22.1";
 const SITE_URL = "https://resumebooster.work";
 const FROM = "Resume Booster <reports@resumebooster.work>";
 const corsHeaders = {

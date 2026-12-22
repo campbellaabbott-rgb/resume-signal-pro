@@ -45,7 +45,7 @@ describe("the words before a state code are a city only when the board knows the
   });
 
   it.each([
-    ["registered nurse jobs Austin TX", { query: "registered nurse", location: "Austin" }],
+    ["registered nurse jobs Austin TX", { query: "registered nurse", location: "Austin, TX" }],
     ["registered nurse jobs Columbus OH", { query: "registered nurse", location: "Columbus, OH" }],
     ["nurse jobs Pittsburgh PA", { query: "nurse", location: "Pittsburgh, PA" }],
     ["nurse in Austin TX", { query: "nurse", location: "Austin, TX" }],

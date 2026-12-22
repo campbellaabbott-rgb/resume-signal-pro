@@ -18897,6 +18897,23 @@ attachMsAccum above. Two requests can be in flight in one isolate, and a
 leaked telemetry counter is a wrong number while a leaked FILTER is one
 visitor's exclusions silently applied to another's results.
 
+## n1222-a-metro-row-in-another-state
+
+In `supabase/functions/job-board/query-place.ts`: `inStatedState`, called by `preferMatchedLocation` in `index.ts`.
+
+"AUSTIN, TX" SERVED AUSTIN, MINNESOTA (2026-12-22, fix/1222-mcp). A city typed with its own state searches its
+metro (placeTerms), and the metro's names are bare: "Austin" matched "Austin, MN, United States" (Hormel, Mayo,
+Hy-Vee), "Austintown, OH", and for Denver, CO "Denver, NC" and "Denver City, TX". Now a served row is dropped when
+every part of its location (split on ; / |) that holds the bare city names a different state, and no other term of
+the search (a suburb, "Bastrop, TX") matches any part. A state counts as a code after a comma or dash or leading the
+part ("TX - Austin", "US-TX-Austin"), case-sensitive, or as a name after a comma or leading the part ("Nevada -
+Austin Blvd"), so "Michigan Avenue" and "Washington Park" are not states. A part naming no state is kept: measured
+live over six queries, requiring the state (Name@ST) would have dropped 51 of 600 Denver, 70 of 595 Chicago and 96
+of 586 Austin rows, nearly all real ("Denver" at Adobe, Braze, DigitalOcean; "USA - Austin"). Portland, OR and
+Columbus, OH already carry their state in every term: 0 rows changed. Stateless false matches ("Austin; Molade",
+Chicago's Austin neighbourhood) stay until an employer's state is known. Rows are filtered after the read, so a
+page can be shorter and `total` may count a dropped row; no SQL changed.
+
 ## n1211-function-prefermatchedlocation
 
 In `supabase/functions/job-board/index.ts`, above: `function preferMatchedLocation(`

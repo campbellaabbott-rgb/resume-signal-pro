@@ -69,7 +69,7 @@ import { categorize, CATEGORIZE_VERSION, JOB_CATEGORIES } from "./categories.ts"
 import { computeFit, resumeRoleTerms, scanResume } from "../_shared/fit-score.ts";
 import { METRO_ALIASES, sanitizeTerm, STATE_ALIASES } from "../_shared/location-terms.ts";
 // The board's place terms: _shared's aliases, and "City, ST" as the city in that state (query-place.ts).
-import { COUNTRY_NAMES, liftBarePlace, liftTrailingPlace, nearTheSearcher, negatedTrailingPlace, placeTerms as locationTerms, rankedPlaceParam as rankedLocationParam, typedRowsFirst } from "./query-place.ts";
+import { COUNTRY_NAMES, inStatedState, liftBarePlace, liftTrailingPlace, nearTheSearcher, negatedTrailingPlace, placeTerms as locationTerms, rankedPlaceParam as rankedLocationParam, typedRowsFirst } from "./query-place.ts";
 import { askedByName, resolveCompanyNames, type CompanyScope } from "./company-names.ts";
 import { nextPassEndStep, namesOutOfTime, PASS_END_NAME_HOPS, PASS_END_RETRIES, PASS_END_STEPS, stalledPassEndStep, withStepReceipt, isPassEndStep, type PassEndRow, type PassEndStep, type StepReceipt } from "./pass-end.ts";
 import {
@@ -156,7 +156,7 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002-build-version
-const BUILD_VERSION = "2026-09-09.116"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.117"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003-stored-names-do-not-heal-themselves-the-refr
 
 // Rationale: docs/job-board-index-notes.md#n483-const-name_sync_version
@@ -9544,9 +9544,10 @@ async function attachRecheckedAtInner(
 
 // Rationale: docs/job-board-index-notes.md#n1211-function-prefermatchedlocation
 function preferMatchedLocation(
-  jobs: Array<Record<string, unknown>>,
-  locTerms: string[],
+  all: Array<Record<string, unknown>>,
+  place: unknown,
 ): Array<Record<string, unknown>> {
+  const locTerms = locationTerms(place).terms, jobs = all.filter((j) => inStatedState(j.location, place));
   // The filter's own rule: a ", XX" code at a boundary, never "or" inside "New York" (n429).
   const needles = locTerms.filter((t) => t.trim().length > 0);
   if (needles.length === 0) return jobs;
@@ -10368,7 +10369,7 @@ async function serveList(
       // No pay-ordered row on page one is said out loud; the recency ILIKE never stands in (L8-01, L8-02).
       const salJobs = ((salRows ?? []) as unknown[]).map(rowToJob) as Array<Record<string, unknown>>;
       const salGrouped = collapseClusters(salJobs, limit, groupSimilar);
-      const salServed = preferMatchedLocation(await attachRecheckedAt(client, salGrouped.jobs, excludedTerms), locationTerms(body.location).terms);
+      const salServed = preferMatchedLocation(await attachRecheckedAt(client, salGrouped.jobs, excludedTerms), body.location);
       logSearch("ranked", salGrouped.jobs.length, null, null, salServed);
       return json({
         jobs: salServed,
@@ -10443,7 +10444,7 @@ async function serveList(
     if (!newErr && Array.isArray(newRows) && newRows.length > 0) {
       const newJobs = (newRows as unknown[]).map(rowToJob) as Array<Record<string, unknown>>;
       const newGrouped = collapseClusters(newJobs, limit, groupSimilar);
-      const newServed = preferMatchedLocation(await attachRecheckedAt(client, newGrouped.jobs, excludedTerms), locationTerms(body.location).terms);
+      const newServed = preferMatchedLocation(await attachRecheckedAt(client, newGrouped.jobs, excludedTerms), body.location);
       // Rationale: docs/job-board-index-notes.md#n334-logsearch-ranked-newgrouped-jobs-length-null
       logSearch("ranked", newGrouped.jobs.length, null, null, newServed);
       return json({
@@ -10535,7 +10536,7 @@ async function serveList(
       const knownTotal = blockFull ? null : blockStart + ordered.length;
       const routedGrouped = collapseClusters(page, limit, groupSimilar);
       if (routedGrouped.jobs.length > 0) {
-        const routedServed = preferMatchedLocation(await attachRecheckedAt(client, routedGrouped.jobs, excludedTerms), locationTerms(body.location).terms);
+        const routedServed = preferMatchedLocation(await attachRecheckedAt(client, routedGrouped.jobs, excludedTerms), body.location);
         logSearch("ranked", routedGrouped.jobs.length, knownTotal, null, routedServed);
         return json({
           jobs: routedServed,
@@ -10882,7 +10883,7 @@ async function serveList(
                 if (splitGrouped.jobs.length > 0) {
                   const splitServed = preferMatchedLocation(
                     await attachRecheckedAt(client, splitGrouped.jobs, excludedTerms),
-                    locationTerms(won.place).terms,
+                    won.place,
                   );
                   logSearch("ranked", splitGrouped.jobs.length, won.hits, "fuzzy", splitServed);
                   return json({
@@ -10995,7 +10996,7 @@ async function serveList(
                 });
               const simpleGrouped = collapseClusters(simpleJobs, limit, groupSimilar);
               logMiss("fuzzy");
-              const simpleServed = preferMatchedLocation(await attachRecheckedAt(client, simpleGrouped.jobs, excludedTerms), locationTerms(body.location).terms);
+              const simpleServed = preferMatchedLocation(await attachRecheckedAt(client, simpleGrouped.jobs, excludedTerms), body.location);
               logSearch("ranked", simpleGrouped.jobs.length, null, "fuzzy", simpleServed);
               return json({
                 jobs: simpleServed,
@@ -11051,7 +11052,7 @@ async function serveList(
               const fzCap = Math.min(limit, FUZZY_RPC_CAP);
               const fzTotal = Number((fuzzy[0] as { total_rows?: number }).total_rows);
               const fzKnown = Number.isFinite(fzTotal) && fzTotal > 0 && fzTotal < fzCap;
-              const fuzzyServed = preferMatchedLocation(await attachRecheckedAt(client, fuzzyGrouped.jobs, excludedTerms), locationTerms(body.location).terms);
+              const fuzzyServed = preferMatchedLocation(await attachRecheckedAt(client, fuzzyGrouped.jobs, excludedTerms), body.location);
               logSearch("fuzzy", fuzzyGrouped.jobs.length, fzKnown ? fzTotal : null, "fuzzy", fuzzyServed);
               return json({
                 jobs: fuzzyServed,
@@ -11097,7 +11098,7 @@ async function serveList(
                   const semRows = (semSource as unknown[]).map(rowToJob) as Array<Record<string, unknown>>;
                   const semGrouped = collapseClusters(semRows, limit, groupSimilar);
                   logMiss("semantic");
-                  const semServed = preferMatchedLocation(await attachRecheckedAt(client, semGrouped.jobs, excludedTerms), locationTerms(body.location).terms);
+                  const semServed = preferMatchedLocation(await attachRecheckedAt(client, semGrouped.jobs, excludedTerms), body.location);
                   logSearch("semantic", semGrouped.jobs.length, semGrouped.jobs.length, "semantic", semServed);
                   return json({
                     jobs: semServed,
@@ -11348,7 +11349,7 @@ async function serveList(
         }
 
         // Rationale: docs/job-board-index-notes.md#n387-rankedserved
-        const rankedServed = preferMatchedLocation(await attachRecheckedAt(client, rankedGrouped.jobs, excludedTerms), locationTerms(body.location).terms);
+        const rankedServed = preferMatchedLocation(await attachRecheckedAt(client, rankedGrouped.jobs, excludedTerms), body.location);
         logSearch("ranked", rankedGrouped.jobs.length, countWithheld ? null : total, null, rankedServed);
         return json({
           jobs: rankedServed,
@@ -11631,7 +11632,7 @@ async function serveList(
   // Rationale: docs/job-board-index-notes.md#n406-sortsalary-grouped-jobs-interleaveby
   if (!sortSalary) grouped.jobs = interleaveByCompany(grouped.jobs);
   // Rationale: docs/job-board-index-notes.md#n407-recencyserved
-  const recencyServed = preferMatchedLocation(await attachRecheckedAt(client, grouped.jobs, excludedTerms), locationTerms(body.location).terms);
+  const recencyServed = preferMatchedLocation(await attachRecheckedAt(client, grouped.jobs, excludedTerms), body.location);
   logSearch("recency", grouped.jobs.length, countUnavailable ? null : (wantCount ? (count ?? 0) : safeMetaTotal), null, recencyServed);
   return json({
     jobs: recencyServed,

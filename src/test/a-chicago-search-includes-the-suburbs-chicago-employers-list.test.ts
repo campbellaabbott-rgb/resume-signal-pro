@@ -135,7 +135,7 @@ describe("Bastrop joins the Austin metro only with its state", () => {
   });
 
   it("the connector lifts 'Bastrop TX' off a query and leaves 'Bastrop LA' to the words (agent-mcp query-place.ts)", () => {
-    expect(readQuery("nurse Bastrop TX")).toMatchObject({ query: "nurse", location: "Bastrop" });
+    expect(readQuery("nurse Bastrop TX")).toMatchObject({ query: "nurse", location: "Bastrop, TX" });
     expect(readQuery("nurse Bastrop LA").location).toBeUndefined();
   });
 

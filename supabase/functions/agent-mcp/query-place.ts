@@ -378,7 +378,8 @@ function trailingPlace(query: string): { head: string; location: string; words: 
       const known = capitalised && !metro && knownCity(city) !== null;
       if (head && (known || metro) && !titled && !NAME_BEFORE_PLACE.test(head) && !PREPOSITION_AT_END.test(head)) {
         // A metro shorthand goes as itself, so the board expands it ("Bay Area" is three cities, "Bay Area, CA" none).
-        if (metro) return { head, location: metro, words: words.slice(headWords.length).join(" ") };
+        // A metro with its own state keeps it (2026-12-22): "Austin, TX" is the metro without Austin, MN's rows.
+        if (metro) return { head, location: metroState ? `${metro}, ${metroState}` : metro, words: words.slice(headWords.length).join(" ") };
         const location = `${city}, ${last.toUpperCase()}`;
         return { head, location, words: words.slice(headWords.length).join(" "), note: `"${location}" was kept as written: a city name can span states.` };
       }
