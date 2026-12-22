@@ -296,6 +296,8 @@ const readTrackerPage = (from: number) =>
  * A read that throws or fails is null, and the page's own rows are used.
  */
 const readTrackedJobIds = async (): Promise<string[] | null> => {
+  // One tick first, so the tracker's own page read is sent ahead of this one.
+  await null;
   try {
     const res = await (supabase as unknown as { from: (t: string) => any }).from("user_applications")
       .select("job_id").not("job_id", "is", null).limit(TRACKER_ROW_CAP);
@@ -653,7 +655,7 @@ function AccountPage() {
   const loadAll = useCallback(async () => {
     if (!uid) return;
     setFetching(true);
-    const [scansRes, accountRes, appsRes, profileRes, weekRes, trackedIdsRes] = await Promise.all([
+    const mainReads = Promise.all([
       supabase.from("user_scans").select("*").order("created_at", { ascending: false }).limit(50),
       supabase.functions.invoke("get-account-data").catch(() => ({ data: null, error: true })),
       readTrackerPage(0),
@@ -665,8 +667,9 @@ function AccountPage() {
       // short columns, up to the tracker's own 2,000-row cap, so none is missed.
       (supabase as unknown as { from: (t: string) => any }).from("user_applications")
         .select("id, status, applied_at").neq("status", "saved").order("applied_at", { ascending: false }).limit(TRACKER_ROW_CAP),
-      readTrackedJobIds(),
     ]);
+    // Asked alongside, after the tracker's own page (readTrackedJobIds waits a tick).
+    const [[scansRes, accountRes, appsRes, profileRes, weekRes], trackedIdsRes] = await Promise.all([mainReads, readTrackedJobIds()]);
     // S14X-258: a read that failed is said, and what the page held stays. An
     // empty list here would offer every local scan for re-import and show the
     // empty tracker, so nothing below runs on a failed read.
