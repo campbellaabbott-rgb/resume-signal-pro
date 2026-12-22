@@ -5940,7 +5940,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     setFitCheckReturned(null);
     const text = fitAddedPending.current;
     fitAddedPending.current = null;
-    if (text && job && fitResume.current === text) void rankForAddedResume(text, job);
+    if (text && job && text === fitResume.current) void rankForAddedResume(text, job);
   };
   const fitCheckDescription = async (job: BoardJob): Promise<string | null> => {
     if (detailJob?.id === job.id && detailDesc) return detailDesc;
