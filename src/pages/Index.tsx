@@ -736,13 +736,25 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
       const h = takeJdHandoff();
       if (!h) return;
       setJobDescriptionText(h.jd);
-      saveResumeToSession("", undefined, h.jd);
-      toast({
-        title: t("jobsPage.fitLoadedTitle", "Job description loaded"),
-        description: t("jobsPage.fitLoadedDesc", "{{title}} at {{company}} — upload or paste your resume and the scan will check fit against this posting.", {
-          title: h.title ?? "", company: h.company ?? "",
-        }),
-      });
+      // THE BOARD'S RÉSUMÉ COMES WITH IT (fit panel "Full report", 2026-12-22):
+      // the reader already gave it to the board, so it is not asked for again.
+      // Saved to the session before the restore effect below reads it, so the
+      // restore sets this résumé, not an older scan's.
+      if (h.resumeText) setResumeText(h.resumeText);
+      saveResumeToSession(h.resumeText ?? "", undefined, h.jd);
+      toast(h.resumeText
+        ? {
+          title: t("fitCheck.reportLoadedTitle", "Your résumé and this posting are loaded"),
+          description: t("fitCheck.reportLoaded", "{{title}} at {{company}}: run the scan for the full report against this posting.", {
+            title: h.title ?? "", company: h.company ?? "",
+          }),
+        }
+        : {
+          title: t("jobsPage.fitLoadedTitle", "Job description loaded"),
+          description: t("jobsPage.fitLoadedDesc", "{{title}} at {{company}} — upload or paste your resume and the scan will check fit against this posting.", {
+            title: h.title ?? "", company: h.company ?? "",
+          }),
+        });
     } catch { /* malformed handoff — ignore */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

@@ -48,6 +48,10 @@ import { VERIFY_ON_VIEW_AFTER_HOURS } from "@/lib/seo/source-copy";
 import { useTranslation } from "react-i18next";
 import { ChevronRight, Loader2 } from "lucide-react";
 import { canHandOff, writeJdHandoff } from "@/lib/jd-handoff";
+import { useAuth } from "@/contexts/AuthContext";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { FitCheckPanel } from "@/components/jobs/fit/FitCheckPanel";
+import { keepBoardResume, lookupFitResume, stashTailorOnBoard } from "@/components/jobs/fit/fit-check";
 import { postTrackEvent } from "@/lib/track-transport";
 import { SEO } from "@/components/seo/SEO";
 import { bakedHeadFor } from "@/components/seo/baked-head";
@@ -178,6 +182,10 @@ export default function JobPosting() {
   const [attempt, setAttempt] = useState(0);
   const [budget, setBudget] = useState<BoardBudgetRefusal | null>(null);
   const seq = useRef(0);
+  // CHECK FIT, IN PLACE (2026-12-22): the board's fit panel, on this page.
+  const { session } = useAuth();
+  const phone = useIsMobile();
+  const [fitOpen, setFitOpen] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -388,12 +396,30 @@ export default function JobPosting() {
   const companyPossessive = company ? possessive(company) : "";
   // THE SCANNER ALREADY READS A HAND-OFF (Index.tsx, the board's "Check my
   // fit"): this page holds the description, so it hands it over directly.
+  //
+  // CHECK FIT SCORES HERE (2026-12-22). The button opens the fit panel, which
+  // scores this posting against the résumé this browser already holds for the
+  // board (or asks for it once); the scanner hand-off is its "Full report",
+  // and now carries that résumé too.
   const canScore = live && canHandOff(description);
   const scoreAgainstThisJob = () => {
     if (!job || !description) return;
-    if (!writeJdHandoff({ jd: description, title: shown?.title ?? undefined, company: company || undefined, applyUrl: job.applyUrl ?? undefined })) return;
     postTrackEvent({ testName: "job_page", variant: "score_against_job", eventType: "view", metadata: { page: path } });
+    setFitOpen(true);
+  };
+  const fullReport = (resume: string | null): boolean => {
+    if (!job || !description) return false;
+    if (!writeJdHandoff({ jd: description, title: shown?.title ?? undefined, company: company || undefined, applyUrl: job.applyUrl ?? undefined, ...(resume ? { resumeText: resume } : {}) })) return false;
     navigate("/resume-checker#upload");
+    return true;
+  };
+  // Tailoring lives in the board's Prepare: the posting opens there and the
+  // tailoring starts, after a sign-in for a signed-out reader (the board's kept click).
+  const tailorOnBoard = () => {
+    if (!id) return;
+    stashTailorOnBoard(id);
+    const board = `/jobs?job=${encodeURIComponent(id)}`;
+    navigate(session ? board : `/auth?next=${encodeURIComponent(board)}`);
   };
   // AN APPLY CLICK ON THIS PAGE IS RECORDED (behaviour plan 2026-12-08). The
   // page never passed onApply, so the outbound click on the pages search
@@ -648,6 +674,20 @@ export default function JobPosting() {
           )}
         </div>
       </main>
+      {canScore && shown && (
+        <FitCheckPanel
+          job={fitOpen ? { id: shown.id, title: shown.title, company } : null}
+          onClose={() => setFitOpen(false)}
+          phone={phone}
+          findResume={() => lookupFitResume(session?.user.id ?? null)}
+          onResumeAdded={keepBoardResume}
+          description={() => description}
+          onTailor={tailorOnBoard}
+          signedIn={!!session}
+          onFullReport={(_j, resume) => fullReport(resume)}
+          addedNote={t("fitCheck.addedPage", "Your résumé is in: Check fit is one click on every posting, and the board ranks jobs by your fit.")}
+        />
+      )}
       <Footer />
     </>
   );
