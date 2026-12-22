@@ -1,6 +1,7 @@
 // Rationale: docs/job-board-index-notes.md#t105-42
 import { locationTerms, METRO_ALIASES, METRO_STATE, sanitizeTerm, STATE_ALIASES } from "../_shared/location-terms.ts";
 import { cityCountry } from "./normalize.ts";
+import { partMatchesTerm } from "./location-match.ts";
 
 export type PlaceLift = {
   /** The words moved, as typed ("in Texas"), for the intentFilters disclosure. */
@@ -193,6 +194,21 @@ function cityState(s: string): { city: string; st: { names: string[] } } | null 
     if (st && /^\p{L}[\p{L}.'-]*(?: \p{L}[\p{L}.'-]*){0,3}$/u.test(city) && !/\b(?:or|and)\b/i.test(city)) return { city, st };
   }
   return null;
+}
+
+// Rationale: docs/job-board-index-notes.md#n1222-a-metro-row-in-another-state
+const NAME_AT = new RegExp(`(?:^|,)\\s*(${[...new Set(Object.entries(STATE_ALIASES).filter(([k]) => k.length > 2).map(([, v]) => v.names[0]))].join("|")})(?=\\s*(?:$|[,\\d-]))`, "gi");
+const CODE_AT = /(?:^|[,-])\s*([A-Z]{2})(?=\s*(?:$|[,\d)-]))/g;
+const statesIn = (p: string) => [...[...p.matchAll(NAME_AT)].map((m) => stateOf(m[1])?.names[1].slice(2)), ...[...p.matchAll(CODE_AT)].map((m) => stateOf(m[1]) && m[1])].filter(Boolean);
+export function inStatedState(location: unknown, raw: unknown): boolean {
+  const cs = cityState(sanitizeTerm(String(raw ?? "")));
+  const code = cs?.st.names[1]?.slice(2);
+  if (!cs || !code || METRO_STATE[cs.city.toLowerCase()] !== code) return true;
+  const city = cs.city.toLowerCase();
+  const others = locationTerms(cs.city).terms.filter((t) => t.toLowerCase() !== city);
+  const parts = String(location ?? "").split(/\s*[;/|]\s*/);
+  const hits = parts.filter((p) => p.toLowerCase().includes(city));
+  return !hits.length || parts.some((p) => others.some((t) => partMatchesTerm(p, t))) || hits.some((p) => { const s = statesIn(p); return !s.length || s.includes(code); });
 }
 
 /** placeTerms for search_jobs' p_location, pipe-joined as rankedLocationParam does. */

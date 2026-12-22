@@ -1665,7 +1665,9 @@ const PINNED = {
   // Then 264 boards appended; sources.ts CHANGED (catalogSize 44,592, above).
   // 2026-09-09.116 (sweep-1221-jobs): pay per day, class or order is never an hourly wage, and a city
   // is found however the employer spelled it. sources.ts and the catalog unchanged.
-  buildVersion: "2026-09-09.116",
+  // 2026-09-09.117 (mcp-1222): "Austin, TX" no longer serves a row that names Austin in another
+  // state ("Austin, MN", "Austintown, OH"). sources.ts and the catalog unchanged.
+  buildVersion: "2026-09-09.117",
 };
 
 /**
