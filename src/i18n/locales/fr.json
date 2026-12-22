@@ -121,16 +121,6 @@
       "recentActivityCount": "{{count}} personnes",
       "recentActivityText": "ont scanné leur CV dans la dernière heure"
     },
-    "benefitLed": {
-      "painBadge": "La raison n°1 pour laquelle des candidats qualifiés sont rejetés",
-      "painHeadingPrefix": "La plupart des CV sont",
-      "painHeadingHighlight": "invisibles dans les recherches des recruteurs",
-      "painSubheading": "Avant même qu'un humain ne les voie. Le vôtre en fait-il partie ?",
-      "solutionLabel": "La solution",
-      "solutionHeadingHighlight": "des corrections instantanées à l'épreuve des ATS",
-      "solutionHeadingSuffix": "en {{seconds}} secondes maximum",
-      "solutionSubheading": "Notre scanner IA trouve exactement ce qui bloque votre CV et vous montre comment le corriger."
-    },
     "ultraCompactDescription": "Réécritures optimisées ATS • Alertes de signaux d'alarme • Améliorations de mots-clés",
     "worksOnAllAts": "Fonctionne avec tous les ATS",
     "atsExplainerToggle": "Les grands employeurs filtrent les CV avec un logiciel ATS avant qu'un humain ne les lise",

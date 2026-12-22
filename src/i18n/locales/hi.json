@@ -121,16 +121,6 @@
       "recentActivityCount": "{{count}} लोगों ने",
       "recentActivityText": "पिछले एक घंटे में अपना रिज़्यूमे स्कैन किया"
     },
-    "benefitLed": {
-      "painBadge": "योग्य उम्मीदवारों के अस्वीकृत होने का #1 कारण",
-      "painHeadingPrefix": "अधिकांश रेज़्यूमे",
-      "painHeadingHighlight": "रिक्रूटर खोजों में अदृश्य",
-      "painSubheading": "किसी इंसान के देखने से पहले ही। क्या आपका भी उनमें से एक है?",
-      "solutionLabel": "समाधान",
-      "solutionHeadingHighlight": "त्वरित ATS-प्रूफ सुधार",
-      "solutionHeadingSuffix": "{{seconds}} सेकंड के भीतर",
-      "solutionSubheading": "हमारा AI स्कैनर ठीक वही ढूंढता है जो आपके रिज़्यूमे को रोक रहा है और दिखाता है कि इसे कैसे ठीक करें।"
-    },
     "ultraCompactDescription": "ATS-अनुकूलित पुनर्लेखन • चेतावनी संकेत अलर्ट • कीवर्ड सुधार",
     "worksOnAllAts": "सभी ATS पर काम करता है",
     "atsExplainerToggle": "बड़ी कंपनियाँ किसी इंसान के पढ़ने से पहले ATS सॉफ़्टवेयर से रेज़्यूमे छांटती हैं",

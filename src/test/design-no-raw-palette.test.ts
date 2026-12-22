@@ -137,7 +137,7 @@ const RATCHET: Record<string, number> = {
   "src/pages/JobPosting.tsx": 0,
   "src/pages/pricing/PricingPage.tsx": 0,
   "src/pages/Index.tsx": 1,
-  "src/components/Hero.tsx": 16,
+  "src/components/Hero.tsx": 15,
   "src/components/AtsCoverage.tsx": 1,
   "src/components/FinalCTA.tsx": 0,
 };

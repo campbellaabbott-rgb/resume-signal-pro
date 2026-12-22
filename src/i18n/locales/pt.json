@@ -121,16 +121,6 @@
       "recentActivityCount": "{{count}} pessoas",
       "recentActivityText": "verificaram o currículo na última hora"
     },
-    "benefitLed": {
-      "painBadge": "O motivo nº 1 pelo qual candidatos qualificados são rejeitados",
-      "painHeadingPrefix": "A maioria dos currículos é",
-      "painHeadingHighlight": "invisíveis nas buscas dos recrutadores",
-      "painSubheading": "Antes de um humano sequer vê-los. O seu é um deles?",
-      "solutionLabel": "A solução",
-      "solutionHeadingHighlight": "correções instantâneas à prova de ATS",
-      "solutionHeadingSuffix": "em até {{seconds}} segundos",
-      "solutionSubheading": "O nosso scanner de IA encontra exatamente o que está bloqueando o seu currículo e mostra como corrigir."
-    },
     "ultraCompactDescription": "Reescritas otimizadas para ATS • Alertas de sinais de risco • Melhorias de palavras-chave",
     "worksOnAllAts": "Funciona com todos os ATS",
     "atsExplainerToggle": "Grandes empregadores filtram currículos com software ATS antes de um humano lê-los",

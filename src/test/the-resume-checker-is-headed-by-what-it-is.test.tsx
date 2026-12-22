@@ -25,7 +25,7 @@ const show = (heading?: { text: string; lang: string }) => render(<MemoryRouter>
 afterEach(async () => { cleanup(); await i18n.changeLanguage("en"); });
 
 describe("a checker page's main heading", () => {
-  it.each(["original", "compact", "ultra_compact", "social_first", "benefit_led"])("is its landing's own in the %s layout", (l) => {
+  it.each(["original", "compact", "ultra_compact", "social_first"])("is its landing's own in the %s layout", (l) => {
     layout = l;
     show({ text: "A resume checker that shows its work", lang: "en" });
     expect(h1()).toBe("A resume checker that shows its work");

@@ -121,16 +121,6 @@
       "recentActivityCount": "{{count}} katao",
       "recentActivityText": "ang nag-scan ng kanilang resume sa huling oras"
     },
-    "benefitLed": {
-      "painBadge": "Ang #1 dahilan kung bakit na-reject ang mga kwalipikadong kandidato",
-      "painHeadingPrefix": "Karamihan ng resume ay",
-      "painHeadingHighlight": "hindi nakikita sa paghahanap ng mga recruiter",
-      "painSubheading": "Bago pa man makita ng tao. Isa ba ang iyo sa mga ito?",
-      "solutionLabel": "Ang solusyon",
-      "solutionHeadingHighlight": "instant na ATS-proof na ayos",
-      "solutionHeadingSuffix": "sa loob ng {{seconds}} segundo",
-      "solutionSubheading": "Hinahanap ng aming AI scanner ang eksaktong sumasala sa iyong resume at ipinapakita kung paano ito ayusin."
-    },
     "ultraCompactDescription": "ATS-optimized na rewrites • Red-flag warnings • Keyword improvements",
     "worksOnAllAts": "Gumagana sa lahat ng ATS",
     "atsExplainerToggle": "Malalaking employer ay nagsasala ng resume gamit ang ATS software bago pa ito basahin ng tao",
