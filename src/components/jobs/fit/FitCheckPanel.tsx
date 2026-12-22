@@ -14,9 +14,9 @@
  * The result is a polite live region, so it is announced when it lands.
  * Nothing here navigates; a failure says what happened and offers a retry.
  */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, FileUp, Loader2, RotateCcw, Sparkles, FileText } from "lucide-react";
+import { Check, ExternalLink, FileUp, Loader2, RotateCcw, Sparkles, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -24,7 +24,7 @@ import { PurchaseTerms } from "@/components/PurchaseTerms";
 import { GOOGLE_SIGN_IN_LIVE } from "@/config/auth-providers";
 import {
   accountMatchingResume, fitTierOf, forgetKeptResume, keepOnDevice, keptResume, MIN_RESUME_CHARS, readResumeFile,
-  saveMatchingResume, scoreOneJob, KEPT_RESUME_DAYS, type FitOutcome,
+  saveMatchingResume, scoreAgainstText, scoreOneJob, KEPT_RESUME_DAYS, MIN_PASTED_DESCRIPTION_CHARS, type FitOutcome,
 } from "./fit-check";
 
 export interface FitCheckJob { id: string; title: string; company: string }
@@ -43,15 +43,28 @@ export interface FitCheckPanelProps {
   description?: () => Promise<string | null> | string | null;
   /** Every answer, so the page can show it on the card too. */
   onScored?: (jobId: string, outcome: FitOutcome, resume: string) => void;
-  /** "Tailor my résumé for this": the page's own tailoring path, with its sign-in rule. */
-  onTailor: (job: FitCheckJob) => void;
+  /** "Tailor my résumé for this": the page's own tailoring path, with its sign-in rule; with the description pasted here, if any. */
+  onTailor: (job: FitCheckJob, description?: string) => void;
   signedIn: boolean;
   /** The signed-in account, where "Keep it for next time" saves the résumé; null keeps it on this device. */
   userId?: string | null;
   /** "Sign in with Google to keep it on every device": the page leaves for Google and comes back to this answer. */
   onGoogle?: (job: FitCheckJob, outcome: FitOutcome) => void;
-  /** "Full report": the scanner hand-off. false when the posting could not be handed over. */
-  onFullReport: (job: FitCheckJob, resume: string | null) => Promise<boolean> | boolean;
+  /**
+   * "Full report": the scanner hand-off. false when the posting could not be
+   * handed over. `description` is the one the reader pasted here, when the
+   * board had none.
+   */
+  onFullReport: (job: FitCheckJob, resume: string | null, description?: string) => Promise<boolean> | boolean;
+  /**
+   * The page already knows the board has no description for this posting
+   * (its pane or its page loaded and found none, or an earlier check said so):
+   * the panel opens straight on "Open the posting" and the paste box, and
+   * spends no scoring call first.
+   */
+  noDescription?: boolean;
+  /** The employer's own page for this posting, for "Open the posting". */
+  postingUrl?: string | null;
   /** Said under the result once a résumé was added here (the board: every card now shows its fit). */
   addedNote?: string;
   /**
@@ -59,14 +72,15 @@ export interface FitCheckPanelProps {
    * holds (the board's ranking scored it): shown at once, nothing asked again.
    */
   known?: FitOutcome | null;
-  /** Tests inject the scorer. */
+  /** Tests inject the scorers. */
   score?: typeof scoreOneJob;
+  scorePasted?: typeof scoreAgainstText;
 }
 
 type Phase = "finding" | "need" | "reading" | "scoring" | "result";
 
 export function FitCheckPanel(props: FitCheckPanelProps) {
-  const { job, onClose, phone, findResume, onResumeAdded, description, onScored, onTailor, signedIn, userId = null, onGoogle, onFullReport, addedNote, known, score = scoreOneJob } = props;
+  const { job, onClose, phone, findResume, onResumeAdded, description, onScored, onTailor, signedIn, userId = null, onGoogle, onFullReport, addedNote, known, noDescription = false, postingUrl, score = scoreOneJob, scorePasted = scoreAgainstText } = props;
   const { t } = useTranslation();
   const [phase, setPhase] = useState<Phase>("finding");
   const [outcome, setOutcome] = useState<FitOutcome | null>(null);
@@ -80,11 +94,44 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
   // "Keep it for next time": where this résumé is kept beyond the tab, if anywhere.
   const [kept, setKept] = useState<"device" | "account" | "none" | "saving" | "failed" | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  // THE POSTING'S DESCRIPTION, PASTED HERE (round 3) when the board has none:
+  // the box, whether the last change was a paste (a paste scores at once),
+  // and the text the answer on show was scored from (the full report's too).
+  const [descPaste, setDescPaste] = useState("");
+  const [descShort, setDescShort] = useState(false);
+  const [descUsed, setDescUsed] = useState<string | null>(null);
+  const justPasted = useRef(false);
   // The run that is current: an answer for a closed or replaced panel is dropped.
   const run = useRef(0);
   const jobId = job?.id ?? null;
+  // The panel is described by the posting and by its answer, so a screen
+  // reader says the answer on opening, not only when the live region changes.
+  const subId = useId();
+  const statusId = useId();
+  // FOCUS GOES BACK TO WHAT OPENED THE PANEL (round 3): the wide-screen dialog
+  // has no Radix trigger, so Escape left focus on the page's body and a
+  // keyboard reader started again from the top. The control that had focus
+  // when the panel opened, or that posting's card if the list re-rendered it.
+  const opener = useRef<{ el: HTMLElement | null; jobId: string | null }>({ el: null, jobId: null });
+  if (job && opener.current.jobId !== job.id && typeof document !== "undefined") {
+    const a = document.activeElement as HTMLElement | null;
+    opener.current = { el: a && a !== document.body ? a : null, jobId: job.id };
+  }
+  const returnFocus = (e: Event) => {
+    const { el, jobId: from } = opener.current;
+    opener.current = { el: null, jobId: null };
+    const back = el?.isConnected ? el
+      : from ? document.querySelector<HTMLElement>(`[data-job-id="${CSS.escape(from)}"] [data-fit-chip], [data-job-id="${CSS.escape(from)}"] a[href]`) : null;
+    if (back) { e.preventDefault(); back.focus(); }
+  };
 
   const scoreWith = useCallback(async (text: string, forJob: FitCheckJob, token: number) => {
+    // NO DESCRIPTION, AND THE PAGE KNOWS IT: no call that can only say so.
+    if (noDescription) {
+      setOutcome({ kind: "unscored", reason: "no_description" });
+      setPhase("result");
+      return;
+    }
     setPhase("scoring");
     setOutcome(null);
     const o = await score({ jobId: forJob.id, resumeText: text, description });
@@ -93,7 +140,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     setPhase("result");
     onScored?.(forJob.id, o, text);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [score, description, onScored]);
+  }, [score, description, onScored, noDescription]);
 
   useEffect(() => {
     const token = ++run.current;
@@ -102,6 +149,9 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     setAdded(false);
     setPaste("");
     setKept(null);
+    setDescPaste("");
+    setDescShort(false);
+    setDescUsed(null);
     if (!job) return;
     setPhase("finding");
     setOutcome(null);
@@ -131,6 +181,8 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     setKept(null);
     setAdded(true);
     onResumeAdded(clean);
+    // A description pasted here already: the new résumé is scored against it.
+    if (descUsed) { await scoreDescription(descUsed, clean); return; }
     await scoreWith(clean, job, run.current);
   };
 
@@ -171,14 +223,32 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     setReportBusy(true);
     setReportFailed(false);
     let ok = false;
-    try { ok = await onFullReport(job, resume); } catch { ok = false; }
+    try { ok = await (descUsed ? onFullReport(job, resume, descUsed) : onFullReport(job, resume)); } catch { ok = false; }
     setReportBusy(false);
     if (!ok) setReportFailed(true);
   };
 
   const retry = () => {
     if (!job || !resume) return;
+    if (descUsed) { void scoreDescription(descUsed); return; }
     void scoreWith(resume, job, run.current);
+  };
+
+  // The reader's paste of the posting's description, scored against the résumé held.
+  const scoreDescription = async (text: string, against: string | null = resume) => {
+    if (!job || !against) return;
+    const clean = text.trim();
+    if (clean.length < MIN_PASTED_DESCRIPTION_CHARS) { setDescShort(true); return; }
+    setDescShort(false);
+    const token = run.current;
+    setPhase("scoring");
+    setOutcome(null);
+    const o = await scorePasted({ jobId: job.id, resumeText: against, text: clean });
+    if (run.current !== token) return;
+    setDescUsed(clean);
+    setOutcome(o);
+    setPhase("result");
+    onScored?.(job.id, o, against);
   };
 
   const otherResume = () => {
@@ -213,8 +283,8 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
           <p className="text-base font-semibold text-foreground">
             <span className={tier === "strong" ? "text-success" : tier === "possible" ? "text-warning" : "text-muted-foreground"} data-fit-tier={tier}>
               {tier === "strong" ? t("jobsPage.matchStrong", "Strong match") : tier === "possible" ? t("jobsPage.matchPossible", "Possible match") : t("jobsPage.matchStretch", "Stretch")}
-            </span>
-            <span className="ml-2 text-xs font-normal text-muted-foreground" title={t("boardUi.fitScoreTip", { defaultValue: "Keyword fit score {{pct}} out of 100: how far this posting's recognised keywords and your résumé overlap, lowered when the posting asks for more years than your résumé shows. It is not the share of the posting's keywords you already have.", pct: outcome.pct })}>
+            </span>{" "}
+            <span className="ml-1 text-xs font-normal text-muted-foreground" title={t("boardUi.fitScoreTip", { defaultValue: "Keyword fit score {{pct}} out of 100: how far this posting's recognised keywords and your résumé overlap, lowered when the posting asks for more years than your résumé shows. It is not the share of the posting's keywords you already have.", pct: outcome.pct })}>
               {t("fitCheck.scoreLine", { defaultValue: "Keyword fit {{pct}} out of 100", pct: outcome.pct })}
             </span>
           </p>
@@ -246,7 +316,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
             ? t("fitCheck.unscoredResume", "The scorer recognised no skill or tool in your résumé (it reads English keywords only), so there was nothing to compare. Try another file, or the full report.")
             : outcome.reason === "no_recognised_terms"
             ? t("fitCheck.unscoredTerms", "We hold this posting's description, but the scorer recognised no skill or tool in it (it reads English keywords only). That is no score, not a low one.")
-            : t("fitCheck.unscoredNoDescription", "We couldn't get this posting's description, so there was nothing to score against. That is no score, not a low one.")}
+            : t("fitCheck.unscoredNoDescription", "This board doesn't give us the posting's description, so there's nothing to score yet. Open the posting, copy its description and paste it below: we score it at once.")}
         </p>
       );
     }
@@ -290,7 +360,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
           </p>
           {onGoogle && GOOGLE_SIGN_IN_LIVE && outcome && job && (
             <div className="space-y-1.5">
-              <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => onGoogle(job, outcome)} data-fit-google="">
+              <Button variant="outline" size="sm" className="h-auto min-h-9 w-full whitespace-normal py-1.5 sm:w-auto" onClick={() => onGoogle(job, outcome)} data-fit-google="">
                 {t("fitCheck.google", "Sign in with Google to keep it on every device")}
               </Button>
               <PurchaseTerms kind="signup" />
@@ -316,15 +386,72 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     );
   };
 
+  /**
+   * NO DESCRIPTION IS NOT A DEAD END (round 3). The board could not get this
+   * posting's text (a Workday board that serves none, say), and the full
+   * report cannot score it either, so it is not offered: the employer's own
+   * page is, in a new tab, with a box to paste its description into. A paste
+   * scores at once; typing waits for "Score it".
+   */
+  const pasteDescription = (): ReactNode => (
+    <div className="space-y-2" data-fit-paste-description="">
+      {postingUrl && (
+        <Button asChild className="w-full sm:w-auto">
+          <a href={postingUrl} target="_blank" rel="noopener noreferrer" data-fit-open-posting="">
+            <ExternalLink className="h-4 w-4" aria-hidden="true" /> {t("fitCheck.openPosting", "Open the posting")}
+            <span className="sr-only"> {t("fitCheck.newTab", "(opens in a new tab)")}</span>
+          </a>
+        </Button>
+      )}
+      <label className="block">
+        <span className="text-xs font-semibold text-foreground">{t("fitCheck.pasteDescLabel", "Paste its description")}</span>
+        <textarea
+          value={descPaste}
+          onPaste={() => { justPasted.current = true; }}
+          onChange={(e) => {
+            const v = e.target.value;
+            setDescPaste(v);
+            setDescShort(false);
+            if (justPasted.current) {
+              justPasted.current = false;
+              if (v.trim().length >= MIN_PASTED_DESCRIPTION_CHARS) void scoreDescription(v);
+            }
+          }}
+          rows={5}
+          placeholder={t("fitCheck.pasteDescPlaceholder", "Paste the job description here")}
+          className="mt-1 w-full rounded-lg border border-border bg-background p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40"
+          data-fit-desc-box=""
+        />
+      </label>
+      {descShort && (
+        <p role="alert" className="text-xs text-destructive">{t("fitCheck.pasteDescShort", "That's too short for a job description. Paste all of it.")}</p>
+      )}
+      <Button size="sm" variant={postingUrl ? "outline" : "default"} disabled={descPaste.trim().length === 0} onClick={() => void scoreDescription(descPaste)} data-fit-desc-score="">
+        {t("fitCheck.pasteDescScore", "Score it")}
+      </Button>
+    </div>
+  );
+
   const actions = (): ReactNode => {
     if (phase !== "result" || !outcome || !job) return null;
+    if (outcome.kind === "unscored" && outcome.reason === "no_description") {
+      return (
+        <div className="space-y-3">
+          {resume && pasteDescription()}
+          {keepRow()}
+          <button type="button" onClick={otherResume} className="text-xs text-primary underline underline-offset-2">
+            {t("fitCheck.otherResume", "Use a different résumé")}
+          </button>
+        </div>
+      );
+    }
     // Nothing in common is not a résumé to tailor toward this posting.
     const canTailor = outcome.kind === "score" && (outcome.pct > 0 || outcome.matched.length > 0);
     return (
       <div className="space-y-2">
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           {canTailor && (
-            <Button className="w-full sm:w-auto" onClick={() => onTailor(job)} data-fit-tailor="">
+            <Button className="w-full sm:w-auto" onClick={() => (descUsed ? onTailor(job, descUsed) : onTailor(job))} data-fit-tailor="">
               <Sparkles className="h-4 w-4" aria-hidden="true" /> {t("fitCheck.tailor", "Tailor my résumé for this")}
             </Button>
           )}
@@ -409,7 +536,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
 
   const body = (
     <div className="space-y-4">
-      <div role="status" aria-live="polite" aria-atomic="true" data-fit-status={phase}>
+      <div id={statusId} role="status" aria-live="polite" aria-atomic="true" data-fit-status={phase}>
         {phase === "finding" && busyLine(t("fitCheck.finding", "Finding your résumé…"))}
         {phase === "reading" && busyLine(t("fitCheck.reading", "Reading your résumé…"))}
         {phase === "scoring" && busyLine(t("fitCheck.scoring", "Scoring your résumé against this posting…"))}
@@ -427,7 +554,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
   if (phone) {
     return (
       <Sheet open={open} onOpenChange={change}>
-        <SheetContent side="bottom" title={title} description={subtitle} data-fit-panel="sheet">
+        <SheetContent side="bottom" title={title} description={<span id={subId}>{subtitle}</span>} aria-describedby={`${subId} ${statusId}`} onCloseAutoFocus={returnFocus} data-fit-panel="sheet">
           {body}
         </SheetContent>
       </Sheet>
@@ -435,10 +562,10 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
   }
   return (
     <Dialog open={open} onOpenChange={change}>
-      <DialogContent className="max-h-[85vh] max-w-md overflow-y-auto" data-fit-panel="dialog">
+      <DialogContent className="max-h-[85vh] max-w-md overflow-y-auto" aria-describedby={`${subId} ${statusId}`} onCloseAutoFocus={returnFocus} data-fit-panel="dialog">
         <div>
           <DialogTitle className="text-base font-semibold">{title}</DialogTitle>
-          <DialogDescription className="mt-0.5 text-sm text-muted-foreground">{subtitle}</DialogDescription>
+          <DialogDescription className="mt-0.5 text-sm text-muted-foreground"><span id={subId}>{subtitle}</span></DialogDescription>
         </div>
         {body}
       </DialogContent>

@@ -108,8 +108,24 @@ export async function scoreOneJob({
   let text: string | null = null;
   try { text = await description(); } catch { text = null; }
   if (!text || text.trim().length < MIN_RESUME_CHARS) return { kind: "unscored", reason: "no_description" };
+  return scoreAgainstText({ jobId, resumeText, text, invoke });
+}
+
+/**
+ * A POSTING'S DESCRIPTION THE READER PASTED (round 3, 2026-12-22). When the
+ * board could not get a posting's description (a Workday board that serves
+ * none, say), the panel offers the employer's own page and a box to paste it
+ * into; the paste is scored at once by application-fit, the tracker's scorer,
+ * against the résumé already held. Also the second half of scoreOneJob.
+ */
+export const MIN_PASTED_DESCRIPTION_CHARS = MIN_RESUME_CHARS;
+export async function scoreAgainstText({
+  jobId, resumeText, text, invoke = invokeFn,
+}: { jobId: string; resumeText: string; text: string; invoke?: Invoke }): Promise<FitOutcome> {
+  if (resumeText.trim().length < MIN_RESUME_CHARS) return { kind: "unscored", reason: "no_resume_terms" };
+  if (text.trim().length < MIN_PASTED_DESCRIPTION_CHARS) return { kind: "unscored", reason: "no_description" };
   try {
-    const { data, error } = await invoke("application-fit", { body: { jobPosting: text.slice(0, 20000), resumeText, jobId } });
+    const { data, error } = await invoke("application-fit", { body: { jobPosting: text.trim().slice(0, 20000), resumeText, jobId } });
     if (error) {
       const { status } = await statusAndBody(error);
       return status === 429 ? { kind: "limited", window: "1h" } : { kind: "failed" };

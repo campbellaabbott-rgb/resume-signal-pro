@@ -6442,7 +6442,7 @@
     "noneMatched": "Wala pang keyword ng posting na ito sa résumé mo.",
     "unscoredResume": "Walang nakilalang kasanayan o tool ang scorer sa résumé mo (Ingles na keyword lang ang binabasa nito), kaya walang maikumpara. Subukan ang ibang file, o ang buong ulat.",
     "unscoredTerms": "Hawak namin ang paglalarawan ng posting na ito, pero walang nakilalang kasanayan o tool ang scorer dito (Ingles na keyword lang ang binabasa nito). Hindi ito mababang iskor: walang iskor.",
-    "unscoredNoDescription": "Hindi namin makuha ang paglalarawan ng posting na ito, kaya walang maikumpara. Hindi ito mababang iskor: walang iskor.",
+    "unscoredNoDescription": "Hindi ibinibigay ng board na ito ang paglalarawan ng posting, kaya wala pang maiskor. Buksan ang posting, kopyahin ang paglalarawan nito at i-paste sa ibaba: iiskorin namin agad.",
     "limitedHour": "Nagamit mo na ang libreng fit check ngayong oras. Babalik ang mga ito sa loob ng oras; gumagana na ngayon ang buong ulat.",
     "limitedDay": "Nagamit mo na ang libreng fit check ngayong araw. Babalik ang mga ito sa loob ng isang araw; gumagana na ngayon ang buong ulat.",
     "failed": "Hindi namin ito ma-iskor ngayon. Problema namin ito, hindi ng résumé mo.",
@@ -6480,6 +6480,13 @@
     "keptAccount": "Na-save sa account mo. Ito ang ginagamit ng bawat device sa pag-iskor.",
     "keepFailed": "Hindi iyon na-save. Nandito pa rin ang résumé mo sa tab na ito; subukan ulit.",
     "keepFailedTitle": "Hindi na-save sa account mo ang résumé mo",
-    "addedBoardLater": "Isara ito at ipapakita ng bawat trabaho sa board ang tugma mo. Mananatili ito sa itaas."
+    "addedBoardLater": "Isara ito at ipapakita ng bawat trabaho sa board ang tugma mo. Mananatili ito sa itaas.",
+    "openPosting": "Buksan ang posting",
+    "newTab": "(bubukas sa bagong tab)",
+    "pasteDescLabel": "I-paste ang paglalarawan nito",
+    "pasteDescPlaceholder": "I-paste dito ang paglalarawan ng trabaho",
+    "pasteDescShort": "Masyadong maikli iyan para sa paglalarawan ng trabaho. I-paste lahat.",
+    "pasteDescScore": "Iskorin",
+    "captionNoDescription": "Wala sa amin ang paglalarawan ng posting na ito: i-paste ito mula sa pahina ng employer at iiskorin agad."
   }
 }

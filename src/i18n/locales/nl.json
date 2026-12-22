@@ -6442,7 +6442,7 @@
     "noneMatched": "Nog geen enkel trefwoord van deze vacature staat in je cv.",
     "unscoredResume": "De beoordelaar herkende geen vaardigheid of tool in je cv (hij leest alleen Engelse trefwoorden), dus er viel niets te vergelijken. Probeer een ander bestand of het volledige rapport.",
     "unscoredTerms": "We hebben de beschrijving van deze vacature, maar de beoordelaar herkende er geen vaardigheid of tool in (hij leest alleen Engelse trefwoorden). Dat is geen score, geen lage.",
-    "unscoredNoDescription": "We konden de beschrijving van deze vacature niet ophalen, dus er viel niets te vergelijken. Dat is geen score, geen lage.",
+    "unscoredNoDescription": "Dit bord geeft ons de vacaturetekst niet, dus er is nog niets om te scoren. Open de vacature, kopieer de omschrijving en plak die hieronder: we scoren hem meteen.",
     "limitedHour": "Je hebt de gratis matchchecks van dit uur gebruikt. Ze komen binnen het uur terug; het volledige rapport werkt nu al.",
     "limitedDay": "Je hebt de gratis matchchecks van vandaag gebruikt. Ze komen binnen een dag terug; het volledige rapport werkt nu al.",
     "failed": "We konden dit nu niet beoordelen. Dat ligt aan ons, niet aan je cv.",
@@ -6480,6 +6480,13 @@
     "keptAccount": "Opgeslagen in je account. Elk apparaat scoort ermee.",
     "keepFailed": "Dat is niet opgeslagen. Je cv staat nog in dit tabblad; probeer het opnieuw.",
     "keepFailedTitle": "Je cv is niet in je account opgeslagen",
-    "addedBoardLater": "Sluit dit en elke baan op het bord toont je match. Deze blijft bovenaan."
+    "addedBoardLater": "Sluit dit en elke baan op het bord toont je match. Deze blijft bovenaan.",
+    "openPosting": "Vacature openen",
+    "newTab": "(opent in een nieuw tabblad)",
+    "pasteDescLabel": "Plak de omschrijving",
+    "pasteDescPlaceholder": "Plak hier de vacaturetekst",
+    "pasteDescShort": "Dat is te kort voor een vacaturetekst. Plak alles.",
+    "pasteDescScore": "Scoren",
+    "captionNoDescription": "We hebben de omschrijving van deze vacature niet: plak die van de pagina van de werkgever en hij wordt meteen gescoord."
   }
 }
