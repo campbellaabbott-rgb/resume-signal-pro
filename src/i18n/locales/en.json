@@ -6496,6 +6496,7 @@
     "pasteDescPlaceholder": "Paste the job description here",
     "pasteDescShort": "That's too short for a job description. Paste all of it.",
     "pasteDescScore": "Score it",
-    "captionNoDescription": "We don't hold this posting's description: paste it from the employer's page and it's scored at once."
+    "captionNoDescription": "We don't hold this posting's description: paste it from the employer's page and it's scored at once.",
+    "paneLimit": "The list's free scoring is used up for now. Check fit still scores this one."
   }
 }

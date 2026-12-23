@@ -6565,6 +6565,7 @@
     "pasteDescPlaceholder": "Pega aquí la descripción del puesto",
     "pasteDescShort": "Es demasiado corto para una descripción de puesto. Pégala entera.",
     "pasteDescScore": "Puntuar",
-    "captionNoDescription": "No tenemos la descripción de esta oferta: pégala desde la página del empleador y se puntúa al momento."
+    "captionNoDescription": "No tenemos la descripción de esta oferta: pégala desde la página del empleador y se puntúa al momento.",
+    "paneLimit": "La puntuación gratuita de la lista está agotada por ahora. «Comprobar encaje» aún puntúa esta oferta."
   }
 }

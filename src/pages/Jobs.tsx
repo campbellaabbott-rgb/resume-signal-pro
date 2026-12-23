@@ -5978,11 +5978,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     } else if (o.kind === "unscored") {
       setFits((prev) => ({ ...prev, [jobId]: null }));
       setFitWhy((prev) => ({ ...prev, [jobId]: o.reason }));
-    } else if (o.kind === "limited") {
-      // The same hold the batch loop keeps (S14X-294): nothing is asked inside the window.
-      setFitLimited({ message: null, limit: null, window: o.window, until: Date.now() + (o.window === "24h" ? 24 : 1) * 3_600_000 });
+    } else {
+      // A REFUSED CHECK FIT NO LONGER STOPS THE BOARD (round 6): job-fit counts
+      // the reader's own click on its own row, so a spent click says nothing
+      // about the ranking's allowance; the panel remembers it (clickLimitHeld).
       return;
-    } else return;
+    }
     setCheckedIds((prev) => (prev.has(jobId) ? prev : new Set(prev).add(jobId)));
   };
   // A résumé added in the fit panel is the board's résumé from now on: kept in
@@ -6722,7 +6723,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
             return n;
           });
           const { data, error } = await supabase.functions.invoke("job-fit", {
-            body: { action: "fit-batch", resumeText: resume, ids: unscored.slice(i, i + FIT_BATCH) },
+            // `rank`: the board's own ranking, which job-fit never lets spend the row a reader's Check fit uses.
+            body: { action: "fit-batch", resumeText: resume, ids: unscored.slice(i, i + FIT_BATCH), rank: true },
           });
           const payload = data as { fits?: Record<string, number | null>; unscored?: Record<string, unknown>; missing?: Record<string, string[]>; matched?: Record<string, string[]>; code?: string } | null;
           // No `fits` key is a failure, whether or not the transport errored —
@@ -9145,11 +9147,19 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   in a refused or failed batch stayed undefined forever, under
                   a spinner. */}
               {fitRanking && fits[detailJob.id] === undefined && fitHeldOf(detailJob.id) && (
-                <p className="rounded-xl border border-dashed border-border bg-muted/20 p-3 text-sm text-muted-foreground" data-fit-held={fitHeldOf(detailJob.id)!}>
-                  {fitHeldOf(detailJob.id) === "limit"
-                    ? t("boardUi.fitNotScoredLimit", "Not scored: the fit-scoring allowance for now is used up, so this posting was not scored.")
-                    : t("boardUi.fitNotScoredFailed", "Not scored: the scorer did not answer for this posting. Try again from the note above the list.")}
-                </p>
+                fitHeldOf(detailJob.id) === "limit" ? (
+                  // NOT A DEAD END (Check fit round 6): the list's allowance is
+                  // spent, but a reader's own Check fit (the pane's own button,
+                  // just above) has its own allowance in job-fit, so the note
+                  // says that instead of only "not scored".
+                  <p className="rounded-xl border border-dashed border-border bg-muted/20 p-3 text-sm text-muted-foreground" data-fit-held="limit">
+                    {t("fitCheck.paneLimit", "The list's free scoring is used up for now. Check fit still scores this one.")}
+                  </p>
+                ) : (
+                  <p className="rounded-xl border border-dashed border-border bg-muted/20 p-3 text-sm text-muted-foreground" data-fit-held="failed">
+                    {t("boardUi.fitNotScoredFailed", "Not scored: the scorer did not answer for this posting. Try again from the note above the list.")}
+                  </p>
+                )
               )}
               {/* AN HONEST NULL IS NOT A LOW SCORE, and it used to render as
                   nothing at all. job-fit answers `fits[id] = null` for a

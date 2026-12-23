@@ -6565,6 +6565,7 @@
     "pasteDescPlaceholder": "Collez ici la description du poste",
     "pasteDescShort": "C'est trop court pour une description de poste. Collez-la en entier.",
     "pasteDescScore": "Évaluer",
-    "captionNoDescription": "Nous n'avons pas la description de cette offre : collez-la depuis la page de l'employeur et elle est évaluée aussitôt."
+    "captionNoDescription": "Nous n'avons pas la description de cette offre : collez-la depuis la page de l'employeur et elle est évaluée aussitôt.",
+    "paneLimit": "L'évaluation gratuite de la liste est épuisée pour l'instant. « Vérifier l'adéquation » évalue quand même cette offre."
   }
 }

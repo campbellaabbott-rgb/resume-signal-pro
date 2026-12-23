@@ -6496,6 +6496,7 @@
     "pasteDescPlaceholder": "Stellenbeschreibung hier einfügen",
     "pasteDescShort": "Das ist zu kurz für eine Stellenbeschreibung. Fügen Sie alles ein.",
     "pasteDescScore": "Bewerten",
-    "captionNoDescription": "Uns liegt die Beschreibung dieser Stelle nicht vor: Fügen Sie sie von der Seite des Arbeitgebers ein, dann wird sofort bewertet."
+    "captionNoDescription": "Uns liegt die Beschreibung dieser Stelle nicht vor: Fügen Sie sie von der Seite des Arbeitgebers ein, dann wird sofort bewertet.",
+    "paneLimit": "Die kostenlose Bewertung der Liste ist vorerst aufgebraucht. „Passung prüfen“ bewertet diese Anzeige trotzdem."
   }
 }

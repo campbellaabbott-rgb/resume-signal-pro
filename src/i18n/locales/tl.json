@@ -6496,6 +6496,7 @@
     "pasteDescPlaceholder": "I-paste dito ang paglalarawan ng trabaho",
     "pasteDescShort": "Masyadong maikli iyan para sa paglalarawan ng trabaho. I-paste lahat.",
     "pasteDescScore": "Iskorin",
-    "captionNoDescription": "Wala sa amin ang paglalarawan ng posting na ito: i-paste ito mula sa pahina ng employer at iiskorin agad."
+    "captionNoDescription": "Wala sa amin ang paglalarawan ng posting na ito: i-paste ito mula sa pahina ng employer at iiskorin agad.",
+    "paneLimit": "Ubos na muna ang libreng puntos para sa listahan. Mabibigyan pa rin ng puntos ng “I-check ang fit” ang anunsyong ito."
   }
 }

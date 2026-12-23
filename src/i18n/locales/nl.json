@@ -6496,6 +6496,7 @@
     "pasteDescPlaceholder": "Plak hier de vacaturetekst",
     "pasteDescShort": "Dat is te kort voor een vacaturetekst. Plak alles.",
     "pasteDescScore": "Scoren",
-    "captionNoDescription": "We hebben de omschrijving van deze vacature niet: plak die van de pagina van de werkgever en hij wordt meteen gescoord."
+    "captionNoDescription": "We hebben de omschrijving van deze vacature niet: plak die van de pagina van de werkgever en hij wordt meteen gescoord.",
+    "paneLimit": "De gratis beoordeling van de lijst is voorlopig op. ‘Match checken’ beoordeelt deze vacature nog wel."
   }
 }
