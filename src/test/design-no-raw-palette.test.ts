@@ -72,8 +72,26 @@ const COVERED_DIRS = [
   "src/components/company",
   "src/lib/listing",
   "src/lib/company",
+  // The account's settings cards' shared parts (2026-12-19).
+  "src/components/account-settings",
+  // The account's market, interview and negotiation tools (feat/1219-account-tools).
+  "src/components/account-tools",
 ];
 const COVERED_FILES = [
+  // The account's settings cards (feat/1219-account-settings).
+  "src/components/account/NotificationsPanel.tsx",
+  "src/components/account/DataPrivacyCard.tsx",
+  "src/components/account/SecurityCard.tsx",
+  "src/components/account/ConnectedAIsCard.tsx",
+  "src/components/account/WithdrawalPanel.tsx",
+  "src/components/account/CreditsAndPurchases.tsx",
+  // Apply before it closes and Companies you follow (feat/1219-account-unique);
+  // a path not on this branch yet is skipped by the existsSync filter below.
+  "src/components/account/ClosingSoon.tsx",
+  "src/components/account/CompaniesYouFollow.tsx",
+  "src/components/account/AccountCardBoundary.tsx",
+  // The one boundary every account card, settings card and tool sits in (debug2).
+  "src/components/shared/CardBoundary.tsx",
   "src/components/Header.tsx",
   "src/components/Footer.tsx",
   "src/components/LanguageSwitcher.tsx",
@@ -92,6 +110,14 @@ const COVERED_FILES = [
   "src/lib/apply-mechanics.ts",
   "src/lib/theme.ts",
   "src/App.tsx",
+  // The account's job features (2026-12-19).
+  "src/components/account/JobsForYouCard.tsx",
+  "src/components/account/ResumeFileImport.tsx",
+  "src/components/account/WeeklyGoal.tsx",
+  "src/components/account/FollowUpNudge.tsx",
+  // The tracker's board facts and the application insights (2026-12-19).
+  "src/components/account/TrackerRowIntel.tsx",
+  "src/components/account/ApplicationInsights.tsx",
 ];
 
 /**
@@ -107,11 +133,11 @@ const COVERED_FILES = [
  * every figure below is 0. The home components axe flagged are listed too.
  */
 const RATCHET: Record<string, number> = {
-  "src/pages/Jobs.tsx": 79,
+  "src/pages/Jobs.tsx": 78,
   "src/pages/JobPosting.tsx": 0,
   "src/pages/pricing/PricingPage.tsx": 0,
   "src/pages/Index.tsx": 1,
-  "src/components/Hero.tsx": 17,
+  "src/components/Hero.tsx": 15,
   "src/components/AtsCoverage.tsx": 1,
   "src/components/FinalCTA.tsx": 0,
 };

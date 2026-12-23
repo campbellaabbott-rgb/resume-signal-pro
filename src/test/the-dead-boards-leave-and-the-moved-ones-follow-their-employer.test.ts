@@ -30,6 +30,11 @@
  *    the high-water mark.
  *  - LABEL Distro, a job-ad intermediary, as an agency where its packed row was.
  *  - NEVER: no board of a vendor or employer on the refusal list.
+ *
+ * Board .104 moves the thirty held repoints onto Ashby, brings the five held Workable boards back as labelled
+ * agencies and appends more boards (src/test/fixtures/board-104-manifest.json). This file judges the catalogue
+ * with .104's manifest undone (helpers/board-104-manifest.ts), so it still states what .103 did; the board-104
+ * test proves the catalogue is that plus the manifest. The refusal list is judged on the catalogue as it is.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -38,6 +43,9 @@ import { HOT_TOKENS, JOB_SOURCES, type JobSource } from "../../supabase/function
 import { EMPLOYER_ALIASES } from "../../supabase/functions/job-board/employer-aliases";
 import { codeOf } from "./helpers/strip-comments";
 import { ashbyGate, ashbyNewIn103, newAshbyBoards, ASHBY_102 } from "./helpers/ashby-gate";
+import { as103, M104 } from "./helpers/board-104-manifest";
+import { M112 } from "./helpers/board-112-more";
+import { M111 } from "./helpers/board-111-demand";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
@@ -61,9 +69,13 @@ const FIX = JSON.parse(read("src/test/fixtures/board-103-catalogue-2026-11-17.js
 const ROW_A = (JSON.parse(read("src/test/fixtures/board-103-row-a-2026-11-17.json")) as { added: Array<{ key: string }> }).added.map((a) => a.key);
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 const tokenOf = (k: string) => k.slice(k.indexOf(":") + 1);
-const KEYS = JOB_SOURCES.map(key);
+/** The catalogue as .103 left it: .104's manifest undone. */
+const BOARDS = as103(JOB_SOURCES.map((s) => ({ key: key(s), name: s.name })));
+const KEYS = BOARDS.map((b) => b.key);
 const HAS = new Set(KEYS);
-const TOKENS = new Set(JOB_SOURCES.map((s) => s.token));
+const TOKENS = new Set(KEYS.map(tokenOf));
+/** The catalogue as it is: what the hot list and the alias table must name. */
+const TOKENS_NOW = new Set(JOB_SOURCES.map((s) => s.token));
 const INDEX = read("supabase/functions/job-board/index.ts");
 const TWINS = JSON.parse(`[${/const RETIRED_TWIN_KEYS: readonly string\[\] = \[([^\]]*)\];/.exec(codeOf(INDEX))?.[1] ?? ""}]`) as string[];
 /** Board .102's eight (a-retired-twin-leaves-with-its-own-vendor.test.ts). */
@@ -92,7 +104,7 @@ describe("the dead boards leave", () => {
   it("the catalogue is .102's 44,499 less what left, plus row A's appended boards; a repoint changes no count", () => {
     expect(FIX.catalogue.before).toBe(44_499);
     expect(FIX.catalogue.after).toBe(FIX.catalogue.before - LEFT.length);
-    expect(JOB_SOURCES.length).toBe(FIX.catalogue.after + ROW_A.length);
+    expect(KEYS.length).toBe(FIX.catalogue.after + ROW_A.length);
     expect(KEYS.slice(FIX.catalogue.after), "row A sits after every board this lane kept").toEqual(ROW_A);
     expect(new Set(KEYS).size, "a key is carried twice").toBe(KEYS.length);
   });
@@ -108,8 +120,8 @@ describe("the dead boards leave", () => {
   });
 
   it("no hot token, light token or employer alias names a token that left the catalogue", () => {
-    for (const t of HOT_TOKENS) expect(TOKENS.has(t), `${t} is hot but not catalogued`).toBe(true);
-    const gone = new Set(LEFT.map(tokenOf).filter((t) => !TOKENS.has(t)));
+    for (const t of HOT_TOKENS) expect(TOKENS_NOW.has(t), `${t} is hot but not catalogued`).toBe(true);
+    const gone = new Set(LEFT.map(tokenOf).filter((t) => !TOKENS_NOW.has(t)));
     const aliasTokens = Object.entries(EMPLOYER_ALIASES).flatMap(([a, v]) => v.tokens.map((t) => `${a}:${t}`));
     expect(aliasTokens.filter((at) => gone.has(tokenOf(at)))).toEqual([]);
   });
@@ -126,7 +138,7 @@ describe("the moved boards follow their employer, in place", () => {
       const i = KEYS.indexOf(r.to);
       expect(i, `${r.to} is not where its record was`).toBe(r.index);
       expect([KEYS[i - 1], KEYS[i + 1]], r.to).toEqual([r.prev, r.next]);
-      expect(JOB_SOURCES[i].name, r.to).toBe(r.name);
+      expect(BOARDS[i].name, r.to).toBe(r.name);
       expect(r.inWindow, `${r.to}: a repoint needs a posting inside the window`).toBeGreaterThanOrEqual(1);
     }
   });
@@ -165,12 +177,15 @@ describe("the moved boards follow their employer, in place", () => {
     for (const m of ["greenhouse:toogoodtogo>ashby:toogoodtogo", "greenhouse:amenitiz>ashby:amenitiz", "greenhouse:philo>ashby:philo"]) expect(held.has(m), m).toBe(true);
   });
 
-  it("RETIRED_TWIN_KEYS adds exactly the keys that left while their token stays carried, after .102's eight", () => {
+  it("RETIRED_TWIN_KEYS adds exactly the keys that left while their token stays carried, after .102's eight, and .104's follow", () => {
     const stillCarried = [...FIX.repointed.map((r) => r.from), ...LEFT].filter((k) => TOKENS.has(tokenOf(k)));
-    expect(TWINS.slice(0, TWINS_102.length)).toEqual(TWINS_102);
-    expect(new Set(TWINS.slice(TWINS_102.length))).toEqual(new Set(stillCarried));
-    expect(TWINS.length).toBe(TWINS_102.length + stillCarried.length);
-    for (const k of TWINS) expect(HAS.has(k), `${k} is a twin key the catalogue still carries`).toBe(false);
+    const twins103 = TWINS.slice(0, TWINS_102.length + stillCarried.length);
+    expect(twins103.slice(0, TWINS_102.length)).toEqual(TWINS_102);
+    expect(new Set(twins103.slice(TWINS_102.length))).toEqual(new Set(stillCarried));
+    expect(TWINS.slice(twins103.length, twins103.length + M104.retiredTwinKeysAdded.length), ".104's twins follow .103's (the board-104 test judges them)").toEqual(M104.retiredTwinKeysAdded);
+    expect(TWINS.slice(twins103.length + M104.retiredTwinKeysAdded.length, twins103.length + M104.retiredTwinKeysAdded.length + M111.retiredTwinKeysAdded.length), "then .111's (the demand-boards test judges them)").toEqual(M111.retiredTwinKeysAdded);
+    expect(TWINS.slice(twins103.length + M104.retiredTwinKeysAdded.length + M111.retiredTwinKeysAdded.length), "then .113's (the more-employers test judges them)").toEqual(M112.retiredTwinKeysAdded);
+    for (const k of twins103) expect(HAS.has(k), `${k} is a twin key the catalogue still carries`).toBe(false);
   });
 });
 
@@ -220,7 +235,7 @@ describe("the paid-survey feed retires and the held boards wait outside the cata
     expect(TOKENS.has("usasurveyjob")).toBe(false);
   });
 
-  it("the five boards held for OD1 are not catalogued, and no other vendor carries their tokens", () => {
+  it("the five boards held for OD1 were not catalogued in .103, and no other vendor carried their tokens", () => {
     expect(FIX.held.map((h) => h.key)).toEqual(["workable:nogigiddy", "workable:weekday-1", "workable:hire-resolve-the-top-recruitment-agency",
       "workable:mercier-consultancy", "workable:mercier-consultancy-group"]);
     for (const h of FIX.held) expect(TOKENS.has(tokenOf(h.key)), `${h.key}: the orphan prune cannot reach a token another board carries`).toBe(false);
@@ -235,7 +250,7 @@ describe("Distro wears the agency flag where its packed row was", () => {
     const i = KEYS.indexOf(k);
     expect(i, `${k} moved: the cursor is positional`).toBe(index);
     expect([KEYS[i - 1], KEYS[i + 1]]).toEqual([prev, next]);
-    expect([JOB_SOURCES[i].name, (JOB_SOURCES[i] as JobSource).agency]).toEqual([name, true]);
+    expect([BOARDS[i].name, (JOB_SOURCES.find((s) => key(s) === k) as JobSource).agency]).toEqual([name, true]);
     expect(codeOf(read("supabase/functions/job-board/sources.ts"))).toContain(`{ name: "${name}", source: "lever", token: "distro", agency: true },`);
   });
 });

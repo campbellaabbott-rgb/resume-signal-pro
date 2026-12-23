@@ -15,6 +15,12 @@ export interface JdHandoff {
   title?: string;
   company?: string;
   applyUrl?: string;
+  /**
+   * The résumé the board already scored with (the fit panel's "Full report",
+   * 2026-12-22), so the scanner does not ask for it a second time. Absent when
+   * the board held none. Tab storage only, like the description.
+   */
+  resumeText?: string;
 }
 
 /** Can this description be handed over at all? */
@@ -41,7 +47,8 @@ export function takeJdHandoff(): JdHandoff | null {
     sessionStorage.removeItem(JD_HANDOFF_KEY);
     const h = JSON.parse(raw) as Partial<JdHandoff> | null;
     if (!h || !canHandOff(h.jd)) return null;
-    return { jd: h.jd, title: h.title, company: h.company, applyUrl: h.applyUrl };
+    const resumeText = typeof h.resumeText === "string" && h.resumeText.trim().length >= 100 ? h.resumeText : undefined;
+    return { jd: h.jd, title: h.title, company: h.company, applyUrl: h.applyUrl, ...(resumeText ? { resumeText } : {}) };
   } catch {
     return null;
   }

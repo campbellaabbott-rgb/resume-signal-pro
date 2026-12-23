@@ -23,6 +23,13 @@
  * neighbours are the boards beside them once their .101 neighbours left. .102's high-water
  * migration is applied, so it keeps the 44,499 it ran with; the newest clamp follows the
  * catalogue from .103 on.
+ *
+ * BOARD .104 IS JUDGED ELSEWHERE. .104 re-admits the five held Workable boards as labelled
+ * agencies, moves thirty-two boards onto Ashby in place, removes two and appends more after
+ * row A (src/test/fixtures/board-104-manifest.json). This file judges the catalogue with that
+ * manifest undone (helpers/board-104-manifest.ts), so every pin stays a statement about .103;
+ * the board-104 test proves the catalogue is that plus the manifest. The retirements are also
+ * judged on the catalogue as it is: none of them came back.
  */
 import { describe, expect, it, vi } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
@@ -32,15 +39,21 @@ import { HOT_TOKENS, JOB_SOURCES } from "../../supabase/functions/job-board/sour
 import { EMPLOYER_ALIASES } from "../../supabase/functions/job-board/employer-aliases";
 import { codeOf } from "./helpers/strip-comments";
 import { isUnreviewedTenantName } from "../../src/lib/company-display";
+import { as103 } from "./helpers/board-104-manifest";
 
 vi.setConfig({ testTimeout: 60_000 });
 
 const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
-const KEYS = JOB_SOURCES.map(key);
+/** The catalogue as .103 left it: .104's manifest undone. */
+const BOARDS = as103(JOB_SOURCES.map((s) => ({ key: key(s), name: s.name })));
+const KEYS = BOARDS.map((b) => b.key);
 const HAS = new Set(KEYS);
-const TOKENS = new Set(JOB_SOURCES.map((s) => s.token));
+const TOKENS = new Set(KEYS.map((k) => k.slice(k.indexOf(":") + 1)));
+/** The catalogue as it is. */
+const HAS_NOW = new Set(JOB_SOURCES.map(key));
+const byKey = (k: string) => JOB_SOURCES.find((s) => key(s) === k);
 
 /** OD1's six retirements. */
 const OD1_RETIRED = [
@@ -107,9 +120,10 @@ describe("the retired boards leave the catalogue, keyed by vendor and token", ()
   it("none of the 25 retired keys is catalogued, and the catalogue is .102's 44,499 less the 342 board .103 takes out, plus row A", () => {
     expect(RETIRED.length).toBe(25);
     expect(RETIRED.filter((k) => HAS.has(k))).toEqual([]);
+    expect(RETIRED.filter((k) => HAS_NOW.has(k)), "a retired key is back in the catalogue as it is").toEqual([]);
     // 44,523 on .101, 25 out, Convergint in: 44,499 on .102. Then .103: 336 dead, usasurveyjob, five held, and row A's six in.
     expect(ROW_A).toHaveLength(6);
-    expect(JOB_SOURCES.length).toBe(CATALOGUE_102 - 342 + ROW_A.length);
+    expect(KEYS.length).toBe(CATALOGUE_102 - 342 + ROW_A.length);
     expect(new Set(KEYS).size, "a key is carried twice").toBe(KEYS.length);
   });
 
@@ -125,7 +139,7 @@ describe("the retired boards leave the catalogue, keyed by vendor and token", ()
     expect(shared).toEqual(["pinpoint:helsing"]);
   });
 
-  it("OD1's held Workable boards wait outside the catalogue from board .103, so no lane reads them until the owner rules", () => {
+  it("OD1's held Workable boards waited outside board .103's catalogue, so no lane read them until the owner ruled (.104 re-admits them as agencies)", () => {
     // .102 kept them catalogued and skipped them only when oversize, so weekday-1 served 153 rows.
     for (const k of ["workable:nogigiddy", "workable:weekday-1", "workable:hire-resolve-the-top-recruitment-agency"]) expect(HAS.has(k), k).toBe(false);
   });
@@ -145,8 +159,8 @@ describe("the six agency boards wear the flag where their packed rows were", () 
       const i = KEYS.indexOf(k);
       expect(i, `${k} moved: the cursor is positional`).toBe(at);
       expect([KEYS[i - 1], KEYS[i + 1]], k).toEqual([prev, next]);
-      const e = JOB_SOURCES[i] as { name: string; agency?: boolean };
-      expect([e.name, e.agency], k).toEqual([name, true]);
+      const e = byKey(k) as { name: string; agency?: boolean };
+      expect([BOARDS[i].name, e.name, e.agency], k).toEqual([name, name, true]);
     }
   });
 
@@ -170,7 +184,7 @@ describe("the D13 repoints are rewritten in place", () => {
   });
 
   it("the names stay the employers' own", () => {
-    const name = (k: string) => JOB_SOURCES[KEYS.indexOf(k)]?.name;
+    const name = (k: string) => BOARDS[KEYS.indexOf(k)]?.name;
     expect(name("greenhouse:machindustries")).toBe("Mach Industries");
     expect(name("ashby:temporal")).toBe("Temporal Technologies");
     expect(name("workday:postman~wd108~careers")).toBe("Postman");
@@ -180,7 +194,7 @@ describe("the D13 repoints are rewritten in place", () => {
   it("no repoint makes the bake refuse new posting pages for a name it accepted under the old token", () => {
     const token = (k: string) => k.slice(k.indexOf(":") + 1);
     for (const [old, now] of REPOINTS) {
-      const name = JOB_SOURCES[KEYS.indexOf(now)]?.name;
+      const name = BOARDS[KEYS.indexOf(now)]?.name;
       if (!isUnreviewedTenantName(token(old), name)) expect(isUnreviewedTenantName(token(now), name), `${now} "${name}"`).toBe(false);
     }
     // Black Forest Labs, read 2026-11-15 on its Ashby board: "Black Forest Labs builds visual intelligence".
@@ -200,7 +214,7 @@ describe("the hot list and the one new board", () => {
   it("Convergint's Workday site was appended last, so no board's position moved for it, and only row A comes after it", () => {
     const at = KEYS.indexOf("workday:convergint~wd501~Gbl");
     expect(at, "Convergint's .103 index: .102's 44,498 less the 342 boards .103 takes out ahead of it").toBe(CATALOGUE_102 - 1 - 342);
-    expect(JOB_SOURCES[at]).toEqual({ name: "Convergint", source: "workday", token: "convergint~wd501~Gbl" });
+    expect(byKey("workday:convergint~wd501~Gbl")).toEqual({ name: "Convergint", source: "workday", token: "convergint~wd501~Gbl" });
     expect(KEYS.slice(at + 1)).toEqual(ROW_A);
     // The name it prints is its tenant code title-cased, and it is the employer's own (read on its site): a posting page may name it.
     expect(isUnreviewedTenantName("convergint~wd501~Gbl", "Convergint")).toBe(false);

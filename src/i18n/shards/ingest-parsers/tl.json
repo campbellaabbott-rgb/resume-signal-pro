@@ -29,6 +29,9 @@
       "rtlUnreliableDescription": "Hindi maaasahang naiingatan ng mga PDF ang magkakadugtong na titik na Arabic, kaya maaaring wala sa ayos ang ilang bahagi ng tekstong ito. Para sa pinakatumpak na scan, mag-upload ng .docx o i-paste ang teksto ng iyong resume.",
       "imagePagesSkipped": "May mga pahinang walang teksto",
       "imagePagesSkippedDescription": "Mga pahinang walang mababasang teksto: {{pages}}. Binasa namin ang iba. Kung bahagi ng iyong resume ang mga pahinang iyon, mag-upload ng .docx o i-paste ang teksto."
+    },
+    "reposted": {
+      "postedFact": "Unang nai-post noong {{first}}, muling nai-post noong {{date}}, ayon sa sistema ng employer"
     }
   }
 }

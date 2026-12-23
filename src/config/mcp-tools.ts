@@ -27,7 +27,7 @@
 //           nobody, so the mirror lists none; the type keeps the word so a
 //           guard can assert the tier is empty on both sides.
 
-export type McpToolTier = "read" | "paid" | "apply";
+export type McpToolTier = "read" | "paid" | "apply" | "alert";
 
 /**
  * The hiring systems whose application form a connected AI can read: the
@@ -172,6 +172,8 @@ export const MCP_FIT_ALLOWANCE = `${MCP_FIT_FREE_PER_DAY} scorings a day on a co
  * line).
  */
 export const MCP_KEYED_CAPS = { searchRows: 60, checkJobsOpenIds: 200 } as const;
+/** get_jobs' most ids in one call (agent-mcp GET_JOBS_MAX), named in search_jobs' sentence about descriptions. */
+export const MCP_GET_JOBS_MAX = 10;
 
 export interface McpTool {
   /** The `name` the server registers — the string an agent calls. */
@@ -185,7 +187,7 @@ export const MCP_TOOLS: readonly McpTool[] = [
   {
     name: "search_jobs",
     tier: "read",
-    body: "Search the live board. Returns compact job cards with the board's own parsed pay and experience fields, plus its honesty disclosures: exact totals when knowable, filters it couldn't honour, words it read as filters, spelling suggestions.",
+    body: `Search the live board. Returns compact job cards with the board's own parsed pay and experience fields, plus its honesty disclosures: exact totals when knowable, filters it couldn't honour, words it read as filters, spelling suggestions. Cards carry no description: get_job returns one whole, and get_jobs returns up to ${MCP_GET_JOBS_MAX}.`,
   },
   {
     name: "get_job",
@@ -215,12 +217,24 @@ export const MCP_TOOLS: readonly McpTool[] = [
   {
     name: "employer_hiring_record",
     tier: "read",
-    body: "An employer's record on its own board, from the closure ledger no other board keeps, as the employer's page on this site prints it: roles open now and how long that board has been watched, and, only where our read of that board supports them, roles taken down in the last 90 days and left down, re-lists counted separately, and the day by which half came down, from the employer's own stated dates. A figure our read cannot support is left out with the reason, in the page's words — per board, never summed across an employer's boards, and a takedown is never called a hire; a board name two hiring systems share gets no record, and a board with no closure observed answers unknown with the reason, never a verdict.",
+    body: "An employer's record on its own board, asked by companyToken values from job cards, or employer names (five names a call are looked up), from the closure ledger no other board keeps, as the employer's page on this site prints it: roles open now and how long that board has been watched, and, only where our read of that board supports them, roles taken down in the last 90 days and left down, re-lists counted separately, and the day by which half came down, from the employer's own stated dates. A figure our read cannot support is left out with the reason, in the page's words — per board, never summed across an employer's boards, and a takedown is never called a hire; a board name two hiring systems share gets no record, and a board with no closure observed answers unknown with the reason, never a verdict.",
   },
   {
     name: "employer_growth",
     tier: "read",
-    body: "Whether an employer's board served more roles than a week earlier, judged by the board itself from our own daily observation and passed through untouched: grew, no-growth, or unknown with the gate that refused named — an unknown is never a no, one board is never summed with another, and nothing here ranks employers.",
+    body: "Whether an employer's board served more roles than a week earlier, asked by companyToken values from job cards, or employer names (five names a call are looked up), judged by the board itself from our own daily observation and passed through untouched: grew, no-growth, or unknown with the gate that refused named — an unknown is never a no, one board is never summed with another, and nothing here ranks employers.",
+  },
+  {
+    // 2026-12-12 (agent-mcp.2026-12-12.1): the site's free job alert, set up from a chat. Not a read, so its own tier.
+    name: "create_job_alert",
+    tier: "alert",
+    body: "Sign a person up for the site's free job alert, at an email address they gave in the conversation: we email a confirmation link and send nothing until they click it, then one email on any day new roles matching their search are added (none on days with none), each with a one-click stop link.",
+  },
+  {
+    // 2026-12-14 (agent-mcp.2026-12-14.1): the job board widget's code, for a site owner. Reads nothing, stores nothing.
+    name: "make_job_board_widget",
+    tier: "read",
+    body: "The code that puts this live job board on a website (WordPress, Wix, Squarespace or any HTML): a general board, one per field, or a role and place, with a preview link for each board and where to paste it. Free, nothing stored.",
   },
   {
     name: "key_status",
@@ -261,7 +275,7 @@ export const MCP_APPLY_TOOLS = MCP_TOOLS.filter((t) => t.tier === "apply");
  * key" to those, and the page labels the two that need one with
  * MCP_KEYED_READ_BADGE.
  */
-export const MCP_TIER_BADGE: Record<McpToolTier, string> = { read: "read-only", paid: `free key, ${MCP_FIT_FREE_PER_DAY} scorings a day`, apply: "dormant" };
+export const MCP_TIER_BADGE: Record<McpToolTier, string> = { read: "read-only", paid: `free key, ${MCP_FIT_FREE_PER_DAY} scorings a day`, apply: "dormant", alert: "free, confirmed by email" };
 /** A read tool the server answers only with a credential (key_status, debug_search). */
 export const MCP_KEYED_READ_BADGE = "read-only, any free key";
 
@@ -278,7 +292,7 @@ export const MCP_KEYED_READ_BADGE = "read-only, any free key";
  */
 export const MCP_ANON_TOOL_NAMES: readonly string[] = [
   "board_stats", "search_jobs", "search", "fetch", "get_job", "get_jobs", "check_jobs_open",
-  "employer_hiring_record", "employer_growth", "apply_myself",
+  "employer_hiring_record", "employer_growth", "apply_myself", "create_job_alert", "make_job_board_widget",
 ];
 export const MCP_ANON_TOOLS = MCP_TOOLS.filter((t) => MCP_ANON_TOOL_NAMES.includes(t.name));
 /** Calls a day on a free key — api_key_issue's c_quota (migration 20260826214700), mirrored. */
@@ -331,7 +345,7 @@ export function readSignInFact(initializeResult: unknown): SignInFact {
 
 // ───────────────────────── THE WORDS EVERY SURFACE SHARES ─────────────────
 
-/** The protocol revision the server advertises (its MCP_PROTOCOL_VERSIONS[0]); sent as the mcp-protocol-version header. */
+/** The protocol revision the site's own clients send as the mcp-protocol-version header. The server speaks four (agent-mcp/protocol.ts MCP_PROTOCOL_VERSIONS) and answers this one as asked. */
 export const MCP_PROTOCOL_VERSION = "2025-06-18";
 /** The display name a person types into a connector dialog. */
 export const MCP_CONNECTOR_NAME = "Resume Booster";
@@ -396,10 +410,12 @@ export const MCP_OWN_CONNECTION_GLOSS =
  * The hiring systems the connector and /v1 do not hand on: NO_REDISTRIBUTION_SOURCES
  * in agent-mcp and public-api (owner decision 4, 2026-10-08), mirrored and pinned by
  * src/test/the-connector-page-never-said-which-systems-it-withholds.test.tsx.
+ * The U.S. federal feed left the list with OD16 (owner, 2026-11-18): its rows are
+ * handed on once the agency's who-may-apply statement is stored, with OPM's notice.
  */
-export const MCP_WITHHELD_SOURCES: readonly string[] = ["usajobs", "smartrecruiters"];
+export const MCP_WITHHELD_SOURCES: readonly string[] = ["smartrecruiters"];
 export const MCP_WITHHELD_NOTE =
-  "Two hiring systems on the job board are not handed on by this server or the data API: the U.S. federal job feed, which we choose not to redistribute for now, and SmartRecruiters, withheld until SmartRecruiters (SAP) permits it. Their postings stay on the job board, where you can open them yourself.";
+  "One hiring system on the job board is not handed on by this server or the data API: SmartRecruiters, withheld until SmartRecruiters (SAP) permits it. Its postings stay on the job board, where you can open them yourself. U.S. federal announcements are handed on once the agency's statement of who may apply is stored, each with OPM's notice that this is not an official copy; until about every one has that statement, the count of postings your AI searches leaves them all out.";
 
 /** "a, b and c" for prose; items carrying their own " and " are joined with semicolons so no list reads "and … and". Declared above every sentence built with it (a const cannot be read above its line). */
 export const andList = (xs: readonly string[]): string => {
@@ -1296,13 +1312,13 @@ export const MCP_TROUBLESHOOTING: readonly TroubleRow[] = [
     id: "key-not-recognised",
     see: "\"That key is not recognised.\"",
     why: "The key was cut off, or the header lacks `Bearer ` with the space.",
-    fix: "The header must read `Authorization: Bearer rb_live_…`. A key is shown once; get a new one if lost (the old one stops working).",
+    fix: "The header must read `Authorization: Bearer rb_live_…`. A key is shown once; get a new one if lost (a new key confirmed for the same mailbox retires the least recently used of its three).",
     source: { kind: "server", pin: "That key is not recognised.", file: "index.ts" },
   },
   {
     id: "key-revoked",
     see: "\"This key has been revoked.\"",
-    why: "A newer key replaced it, it went unused for 30 days, or it was a free key issued before keys needed a confirmed email (4 October 2026).",
+    why: "A fourth key confirmed for the same mailbox retired it as the least recently used of three, it went unused for 30 days, or it was a free key issued before keys needed a confirmed email (4 October 2026).",
     fix: "Use your newest key, or get one at /data-api (we email you a link) and update every app that holds the old one.",
     source: { kind: "server", pin: "This key has been revoked.", file: "index.ts" },
   },

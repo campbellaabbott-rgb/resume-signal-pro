@@ -29,7 +29,7 @@ import { allowAnalytics } from "./helpers/analytics-consent";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { codeOf } from "./helpers/strip-comments";
-import { getVisitorId, pathnameOnly, postTrackEvent, referrerOnly } from "../lib/track-transport";
+import { VISIT_STAMP_KEYS, getVisitorId, pathnameOnly, postTrackEvent, referrerOnly } from "../lib/track-transport";
 
 const ROOT = resolve(__dirname, "../..");
 const CHOKEPOINT = "src/lib/track-transport.ts";
@@ -78,7 +78,12 @@ describe("the chokepoint cuts every page field to a pathname", () => {
     };
     postTrackEvent({ testName: "conversion_funnel", variant: "landing_view", eventType: "view", metadata });
     const [body] = sent(spy);
-    expect(body.metadata).toEqual({
+    // The visit stamp (src/lib/visit.ts) is the one addition, made at send.
+    const { sid, seq, human, ...rest } = body.metadata as Record<string, unknown>;
+    expect(typeof sid).toBe("string");
+    expect(seq).toBe(1);
+    expect(typeof human).toBe("boolean");
+    expect(rest).toEqual({
       page: "/pricing",
       landingPage: "/jobs",
       path: "/a",
@@ -89,16 +94,16 @@ describe("the chokepoint cuts every page field to a pathname", () => {
       sessionId: "session_1?keep=me",
       seconds: 30,
     });
-    // Same keys in, same keys out: the reader's shape is the caller's shape.
-    expect(Object.keys(body.metadata!).sort()).toEqual(Object.keys(metadata).sort());
+    // Same keys in, same keys out, plus the visit stamp: the reader's shape is the caller's shape.
+    expect(Object.keys(body.metadata!).sort()).toEqual([...Object.keys(metadata), ...VISIT_STAMP_KEYS].sort());
   });
 
-  it("a body without metadata, or with metadata that is not an object, is sent as given", () => {
+  it("a body without metadata gains only the visit stamp; metadata that is not an object is sent as given", () => {
     const spy = hookFetch();
     postTrackEvent({ testName: "nav", variant: "nav_agents", eventType: "view" });
     postTrackEvent({ testName: "x", variant: "y", eventType: "view", metadata: ["not", "an", "object"] });
     const [a, b] = sent(spy);
-    expect("metadata" in a).toBe(false);
+    expect(Object.keys(a.metadata ?? {}).sort()).toEqual([...VISIT_STAMP_KEYS].sort());
     expect(b.metadata).toEqual(["not", "an", "object"]);
   });
 

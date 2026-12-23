@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Upload, FileText, X, Loader2, AlertCircle, Sparkles, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { count as fmtCount } from "@/lib/format";
 import { readTextFile } from "@/lib/resumeText";
+import { parseFailureCopyFromError } from "@/lib/parse-failure-copy";
 
 interface ResumeRecoveryProps {
   /** The résumé, and the posting when the buyer gave one in the box below. */
@@ -20,6 +21,18 @@ interface ResumeRecoveryProps {
   askPosting?: boolean;
 }
 
+/** parse-pdf's and parse-docx's own limit. */
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
+/** By the browser's type, else the file's name: some systems hand over a PDF with no type. */
+function fileKind(file: File): "pdf" | "docx" | "txt" | null {
+  const name = file.name.toLowerCase();
+  if (file.type === "application/pdf" || name.endsWith(".pdf")) return "pdf";
+  if (file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || name.endsWith(".docx")) return "docx";
+  if (file.type === "text/plain" || name.endsWith(".txt")) return "txt";
+  return null;
+}
+
 export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: ResumeRecoveryProps) {
   const { toast } = useToast();
   const { t } = useTranslation();
@@ -31,31 +44,31 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
   const [isExtracting, setIsExtracting] = useState(false);
   const [postingInput, setPostingInput] = useState("");
 
-  const isValidFileType = (file: File) => {
-    const validTypes = [
-      "application/pdf",
-      "text/plain",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    ];
-    return validTypes.includes(file.type) || file.name.toLowerCase().endsWith(".docx");
-  };
+  // The read whose answer counts: a file removed or replaced while it was
+  // being read must not fill the box, or the analysis is made from it.
+  const reading = useRef(0);
 
   const clearFile = () => {
+    reading.current++;
+    setIsExtracting(false);
     setSelectedFile(null);
     setExtractedText("");
   };
 
   const extractFromFile = useCallback(
-    async (file: File) => {
+    async (file: File, kind: "pdf" | "docx" | "txt") => {
+      const mine = ++reading.current;
+      const current = () => reading.current === mine;
       setIsExtracting(true);
       setExtractedText("");
 
       try {
-        if (file.type === "text/plain") {
+        if (kind === "txt") {
           // In the encoding it was saved in (S14X-283): a UTF-16 file read as
           // UTF-8 came back with a NUL beside every letter. Text that is still
           // not readable is refused below like any file we could not read.
           const { text, garbled } = await readTextFile(file);
+          if (!current()) return;
           if (garbled) throw new Error("unreadable text file");
           setExtractedText(text);
           toast({ title: t("resumeRecovery.toastTextLoaded"), description: t("resumeRecovery.toastTextLoadedDesc") });
@@ -65,10 +78,11 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
         const formData = new FormData();
         formData.append("file", file);
 
-        if (file.type === "application/pdf") {
+        if (kind === "pdf") {
           const { data, error } = await supabase.functions.invoke("parse-pdf", {
             body: formData,
           });
+          if (!current()) return;
           if (error) throw error;
 
           if (data?.success && data?.text) {
@@ -86,6 +100,7 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
         const { data, error } = await supabase.functions.invoke("parse-docx", {
           body: formData,
         });
+        if (!current()) return;
         if (error) throw error;
 
         if (data?.success && data?.text) {
@@ -97,17 +112,42 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
         throw new Error(data?.error || "Failed to parse DOCX");
       } catch (err) {
         console.error("Resume recovery parsing error:", err);
+        const refused = await parseFailureCopyFromError(t, err);
+        if (!current()) return;
         toast({
-          title: t("resumeRecovery.toastCouldNotRead"),
-          description: t("resumeRecovery.toastCouldNotReadDesc"),
+          title: refused?.title ?? t("resumeRecovery.toastCouldNotRead"),
+          description: refused?.description ?? t("resumeRecovery.toastCouldNotReadDesc"),
           variant: "destructive",
         });
         clearFile();
       } finally {
-        setIsExtracting(false);
+        if (current()) setIsExtracting(false);
       }
     },
-    [toast],
+    [toast, t],
+  );
+
+  /** A dropped file passes no picker filter: one we cannot read is refused in words, never ignored. */
+  const takeFile = useCallback(
+    (file: File | undefined) => {
+      if (!file) return;
+      const kind = fileKind(file);
+      if (!kind) {
+        toast({
+          title: t("homepage.toast.unsupportedFileType"),
+          description: t("homepage.toast.unsupportedFileTypeDescription"),
+          variant: "destructive",
+        });
+        return;
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        toast({ title: t("homepage.toast.fileTooLarge"), description: t("homepage.toast.fileTooLargeDescription"), variant: "destructive" });
+        return;
+      }
+      setSelectedFile(file);
+      void extractFromFile(file, kind);
+    },
+    [extractFromFile, toast, t],
   );
 
   const handleDrop = useCallback(
@@ -115,24 +155,17 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
       e.preventDefault();
       setDragOver(false);
 
-      const file = e.dataTransfer.files[0];
-      if (file && isValidFileType(file)) {
-        setSelectedFile(file);
-        void extractFromFile(file);
-      }
+      takeFile(e.dataTransfer.files[0]);
     },
-    [extractFromFile],
+    [takeFile],
   );
 
   const handleFileChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (file && isValidFileType(file)) {
-        setSelectedFile(file);
-        void extractFromFile(file);
-      }
+      takeFile(e.target.files?.[0]);
+      e.target.value = "";
     },
-    [extractFromFile],
+    [takeFile],
   );
 
   const canAnalyze = mode === "paste" ? !!textInput.trim() : !!extractedText.trim();
@@ -166,7 +199,7 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
             type="button"
           >
             <Upload className="w-4 h-4" />
-            Upload File
+            {t("resumeRecovery.uploadFile")}
           </button>
           <button
             onClick={() => setMode("paste")}
@@ -179,7 +212,7 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
             type="button"
           >
             <FileText className="w-4 h-4" />
-            Paste Text
+            {t("resumeRecovery.pasteText")}
           </button>
         </div>
       </div>
@@ -222,6 +255,7 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
                   }}
                   className="p-1 hover:bg-muted rounded-lg transition-colors"
                   type="button"
+                  aria-label={t("resumeRecovery.removeFile")}
                 >
                   <X className="w-4 h-4 text-muted-foreground" />
                 </button>
@@ -249,7 +283,7 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
                 <Button variant="outline" size="lg" className="gap-2" asChild>
                   <span>
                     <FileText className="w-4 h-4" />
-                    Browse Files
+                    {t("resumeRecovery.browseFiles")}
                   </span>
                 </Button>
               </label>
@@ -263,10 +297,11 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
               value={textInput}
               onChange={(e) => setTextInput(e.target.value)}
               placeholder={t("resumeRecovery.pastePlaceholder")}
+              aria-label={t("resumeRecovery.pastePlaceholder")}
               className="w-full h-56 p-4 rounded-xl bg-background/50 border border-border/50 text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 resize-none text-sm leading-relaxed transition-all"
             />
             <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-card/80 border border-border text-xs text-muted-foreground">
-              {fmtCount(textInput.length)} chars
+              {fmtCount(textInput.length)} {t("resumeRecovery.chars")}
             </div>
           </div>
         </div>
@@ -305,17 +340,17 @@ export function ResumeRecovery({ onResumeTextReady, disabled, askPosting }: Resu
           {isExtracting ? (
             <>
               <Loader2 className="w-5 h-5 animate-spin" />
-              Extracting...
+              {t("resumeRecovery.extractingBtn")}
             </>
           ) : (
             <>
               <Sparkles className="w-5 h-5" />
-              Generate Analysis
+              {t("resumeRecovery.generateAnalysis")}
             </>
           )}
         </Button>
         <p className="text-xs text-muted-foreground">
-          Your analysis will be ready in seconds
+          {t("resumeRecovery.readyInSeconds")}
         </p>
       </div>
     </div>

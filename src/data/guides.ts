@@ -6,6 +6,7 @@
 // prerenderer, so keep it free of React/browser imports.
 
 import { MCP_FORM_VENDORS, MCP_FORM_VENDORS_ON_CHATGPT } from "../config/mcp-tools";
+import { SCAN_CHECK_COUNT } from "../config/scan-checks";
 
 /** "a, b or c", for the one guide that names the form vendors off the mirror. */
 const orList = (xs: readonly string[]): string => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} or ${xs[xs.length - 1]}`);
@@ -84,7 +85,7 @@ export const GUIDES: Record<string, Guide> = {
       "The four failure points that stop resumes before a recruiter ever looks: parsing, searchability, keyword gaps, and red flags — and the order to fix them in.",
     tldr:
       "Resumes fail at four stages before an interview: parsing (the ATS extracts your text badly), search (recruiter keyword queries never return you), the six-second human skim, and red flags in the close read. Most 'rejections' are really invisibility at the first two stages — so fix parsing and searchable keywords before polishing bullets.",
-    updated: "2026-07-06",
+    updated: "2026-11-28",
     published: "2026-07-06",
     minutes: 7,
     sections: [
@@ -92,7 +93,7 @@ export const GUIDES: Record<string, Guide> = {
         h2: "The four failure points, in the order they happen",
         paras: [
           "When you apply online, your resume passes through a pipeline: a parser extracts your text into a database, recruiters search that database, whoever surfaces gets a six-second human skim, and only then does anyone read carefully. A resume can die at any of the four stages — and the earlier the stage, the more invisible the failure. Nobody emails you to say your dates landed in the wrong database column.",
-          "Our scanner runs its 24-point check in this same order, because fixing a later stage while an earlier one is broken changes nothing. Here's what actually goes wrong at each stage.",
+          `Our scanner runs its ${SCAN_CHECK_COUNT}-point check in this same order, because fixing a later stage while an earlier one is broken changes nothing. Here's what actually goes wrong at each stage.`,
         ],
       },
       {
@@ -141,7 +142,7 @@ export const GUIDES: Record<string, Guide> = {
       },
     ],
     related: [
-      { label: "Run the free 24-point scan", href: "/resume-checker" },
+      { label: `Run the free ${SCAN_CHECK_COUNT}-point scan`, href: "/resume-checker" },
       { label: "The ATS auto-rejection myth", href: "/guides/ats-auto-rejection-myth" },
       { label: "The resume format that survives every ATS", href: "/guides/resume-format-that-survives-ats" },
       { label: "Resume keywords by industry", href: "/industries" },
@@ -587,8 +588,8 @@ export const GUIDES: Record<string, Guide> = {
     description:
       "Resume Booster switched its Apply Agent off and sends nothing in your name. Here is how to apply yourself with Claude, ChatGPT or Claude Code instead.",
     tldr:
-      "We switched our Apply Agent off and stopped selling the products built around it: Resume Booster does not send applications for anyone. To apply, connect Claude, ChatGPT or Claude Code at resumebooster.work/agents. Your AI reads the posting and, where the employer's hiring system publishes it, the application form; Resume Booster tells it to ask you the questions that look like they are about you and to draft open answers about your work from your CV. That check reads the question's words and can miss a question about you, even a plainly worded one, so you read every answer before you send and press submit on the employer's own site.",
-    updated: "2026-11-18",
+      "We switched our Apply Agent off and stopped selling the products built around it: Resume Booster does not send applications for anyone. To apply, connect Claude, ChatGPT or Claude Code at resumebooster.work/agents. Your AI reads the posting and, where we read that hiring system's form, the employer's application form; Resume Booster tells it to ask you the questions that look like they are about you and to draft open answers about your work from your CV. That check reads the question's words and can miss a question about you, even a plainly worded one, so you read every answer before you send and press submit on the employer's own site.",
+    updated: "2026-11-21",
     published: "2026-08-05",
     minutes: 5,
     grounding: "Describes what changed, and the apply-yourself flow the connector serves today",
@@ -670,7 +671,7 @@ export const GUIDES: Record<string, Guide> = {
       },
       {
         q: "Can my AI read every employer's application form?",
-        a: "No. It reads the form only where the employer's hiring system publishes it. Everywhere else it reads the posting and gives you the employer's apply link.",
+        a: "No. It reads the form only where we read that hiring system's form, and the guide above names those systems. Everywhere else it reads the posting and gives you the employer's apply link.",
       },
     ],
     related: [

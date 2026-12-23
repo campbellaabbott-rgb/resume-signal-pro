@@ -3,34 +3,44 @@
 // the only data-backed versions. hreflang links pair each page with its
 // English sibling.
 
-import { useParams, Link, Navigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
 import { useDocumentLang } from "@/hooks/use-document-lang";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import NotFound from "./NotFound";
 import { INDUSTRY_KEYWORDS } from "../../supabase/functions/free-keyword-scan/industry-detection";
 
-import { ES_INDUSTRIES, capitalizeFirst, esIndustryTerms } from "@/data/es-industries";
+import { ES_INDUSTRIES, esIndustryTerms } from "@/data/es-industries";
+import { esIndustryKeywordsHead } from "@/lib/seo/keyword-pages";
 import { INDUSTRY_TO_CATEGORY } from "@/lib/job-board-categories";
 
 export default function IndustryKeywordsEs() {
   const { slug } = useParams();
-  // L4-15: Spanish content keeps lang="es" after the app runs.
-  useDocumentLang("es");
   const name = slug ? ES_INDUSTRIES[slug] : undefined;
   const data = slug ? INDUSTRY_KEYWORDS[slug] : undefined;
-  if (!slug || !name || !data) return <Navigate to="/industries" replace />;
+  const found = Boolean(slug && name && data);
+  // L4-15: Spanish content keeps lang="es" after the app runs. The not-found
+  // page below is written in the reader's language, so it does not claim it.
+  useDocumentLang(found ? "es" : null);
+  // An address with no Spanish industry page behind it is a not-found page,
+  // marked noindex there (SH-05). It used to be sent to /industries: a "not
+  // found" that answers as a normal page, which Search Console reports as a
+  // soft 404.
+  if (!slug || !name || !data) return <NotFound />;
 
   // Every Spanish term and title the engine knows, from the copy of its own
   // table (S14X-214), not an accent guess over the merged lists.
   const { esKeywords, esTitles, enKeywords } = esIndustryTerms(slug, data);
+  // The bake prints the same head (esIndustryKeywordsHead, SEO audit 2026-11-28 upgrade 14).
+  const head = esIndustryKeywordsHead(slug, name, esKeywords);
 
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title={`Palabras Clave para Currículum de ${name} — Qué Buscan los ATS`}
-        description={`${capitalizeFirst(esKeywords.slice(0, 5).join(", "))} y más: las palabras clave, títulos y certificaciones que nuestro escáner de currículums busca en el sector de ${name.toLowerCase()}. Escaneo gratis incluido.`}
+        title={head.title}
+        description={head.description}
         path={`/es/industrias/${slug}`}
       />
       <link rel="alternate" hrefLang="en" href={`https://resumebooster.work/industries/${slug}`} />

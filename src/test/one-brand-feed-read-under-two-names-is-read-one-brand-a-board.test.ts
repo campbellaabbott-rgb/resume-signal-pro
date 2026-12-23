@@ -65,11 +65,12 @@ describe("the catalogue: five Reyes boards, each one brand of the shared feed", 
     // .102 retired 25 boards ahead of these places (17 before Martin Brower) and appended Convergint after Reyes.
     // .103 took 342 more out (board-103-catalogue-2026-11-17.json's left102), 302 of them before Martin Brower:
     // .102's 28163, 40998 and 44494-44497 less the boards that left ahead of each, and nothing else moved.
-    expect(at("jobportal.martinbrower.com")).toBe(27861);
-    expect(at("talent.reyesholdings.com")).toBe(40656);
-    expect(at("jpmc~~CX_1001")).toBe(44152);
-    expect([at("jobportal.reyescocacola.com"), at("jobportal.reyesfleet.com"), at("jobportal.reyesholdings.com")]).toEqual([44153, 44154, 44155]);
-    expect(JOB_SOURCES.length).toBe(44163); // .103 appends row A's six after Convergint, behind every place above
+    // .104 takes two more out ahead of all of them (lever:kraken123 at .103's 5942, workable:afg at its 6853).
+    expect(at("jobportal.martinbrower.com")).toBe(27859);
+    expect(at("talent.reyesholdings.com")).toBe(40654);
+    expect(at("jpmc~~CX_1001")).toBe(44150);
+    expect([at("jobportal.reyescocacola.com"), at("jobportal.reyesfleet.com"), at("jobportal.reyesholdings.com")]).toEqual([44151, 44152, 44153]);
+    expect(JOB_SOURCES.length).toBe(44592); // .103 appends row A's six after Convergint, .104 its 29 after row A, .111 SpotHero , .113 its 137 and .115 its 264 last, behind every place above
   });
 
   it("layoff-filings' copy carries the same five, field for field", () => {

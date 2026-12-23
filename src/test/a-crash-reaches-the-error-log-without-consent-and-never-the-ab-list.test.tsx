@@ -19,8 +19,9 @@
  *     choice: operational logging, with no visitor id;
  *   - no boundary sends a crash to the A/B list, with or without consent;
  *   - main.tsx listens for both window events before the app mounts;
- *   - a deploy (a chunk that cannot be fetched, a page reloading for the new
- *     build), a cross-origin "Script error.", an extension's error, the
+ *   - a deploy (a page reloading for the new build, and a chunk that cannot
+ *     be fetched for an import nobody awaited), a cross-origin "Script
+ *     error.", an extension's error, the
  *     ResizeObserver notice and a request the network refused are not
  *     crashes and write nothing;
  *   - one crash is written once a page, at most five a page, and its text
@@ -147,11 +148,11 @@ describe("what is not a crash, and what is said once", () => {
     window.dispatchEvent(e);
   };
 
-  it("a deploy writes nothing: a chunk that cannot be fetched, or a page reloading for the new build", () => {
+  it("a deploy writes nothing: a chunk import nobody awaited, or a page reloading for the new build", () => {
     uninstall = installWindowCrashReporting(window);
-    render(<ErrorBoundary><Boom message="Importing a module script failed." /></ErrorBoundary>);
     reject(new TypeError("Failed to fetch dynamically imported module: https://resumebooster.work/assets/Jobs-Cq3x9a1F.js"));
     reloadForNewVersion(new Event("vite:preloadError", { cancelable: true }), () => undefined);
+    render(<ErrorBoundary><Boom message="Importing a module script failed." /></ErrorBoundary>);
     render(<ErrorBoundary><Boom message="Cannot read properties of undefined (reading 'default')" /></ErrorBoundary>);
     expect(rows()).toEqual([]);
   });

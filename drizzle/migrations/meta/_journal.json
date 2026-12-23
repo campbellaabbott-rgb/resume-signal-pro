@@ -1982,6 +1982,167 @@
       "when": 1795278627484,
       "tag": "0282_the_error_spike_check_posts_only_when_a_visitor_has_five_errors_in_its_window",
       "breakpoints": true
+    },
+    {
+      "idx": 283,
+      "version": "7",
+      "when": 1795326423039,
+      "tag": "0283_a_delivery_is_claimed_by_the_run_that_reads_it",
+      "breakpoints": true
+    },
+    {
+      "idx": 284,
+      "version": "7",
+      "when": 1795326536173,
+      "tag": "0284_a_posting_is_answered_by_what_we_saw_of_it",
+      "breakpoints": true
+    },
+    {
+      "idx": 285,
+      "version": "7",
+      "when": 1795326572241,
+      "tag": "0285_an_account_row_ages_from_the_employers_date",
+      "breakpoints": true
+    },
+    {
+      "idx": 286,
+      "version": "7",
+      "when": 1795326605137,
+      "tag": "0286_a_call_count_names_a_corrected_or_refusable_search",
+      "breakpoints": true
+    },
+    {
+      "idx": 287,
+      "version": "7",
+      "when": 1797257207897,
+      "tag": "0287_a_board_counts_the_listed_roles_its_window_left_out_by_age",
+      "breakpoints": true
+    },
+    {
+      "idx": 288,
+      "version": "7",
+      "when": 1797258182331,
+      "tag": "0288_a_federal_posting_keeps_who_may_apply",
+      "breakpoints": true
+    },
+    {
+      "idx": 289,
+      "version": "7",
+      "when": 1797258213510,
+      "tag": "0289_a_refund_takes_back_only_what_that_payment_bought",
+      "breakpoints": true
+    },
+    {
+      "idx": 290,
+      "version": "7",
+      "when": 1797258226455,
+      "tag": "0290_a_received_write_that_lands_late_cannot_unprocess_a_webhook_event",
+      "breakpoints": true
+    },
+    {
+      "idx": 291,
+      "version": "7",
+      "when": 1797258235059,
+      "tag": "0291_an_owner_cannot_restamp_a_tracked_row_as_the_services",
+      "breakpoints": true
+    },
+    {
+      "idx": 292,
+      "version": "7",
+      "when": 1797258246914,
+      "tag": "0292_a_rate_limit_is_counted_in_one_statement",
+      "breakpoints": true
+    },
+    {
+      "idx": 293,
+      "version": "7",
+      "when": 1797258255054,
+      "tag": "0293_two_wage_loads_at_once_cannot_swap_each_others_stage",
+      "breakpoints": true
+    },
+    {
+      "idx": 294,
+      "version": "7",
+      "when": 1797258262848,
+      "tag": "0294_the_webhook_health_totals_count_each_event_once",
+      "breakpoints": true
+    },
+    {
+      "idx": 295,
+      "version": "7",
+      "when": 1797258270385,
+      "tag": "0295_the_company_curve_cap_is_read_from_the_request_that_names_it",
+      "breakpoints": true
+    },
+    {
+      "idx": 296,
+      "version": "7",
+      "when": 1797258280240,
+      "tag": "0296_a_company_curve_takes_no_more_boards_than_a_page_sends",
+      "breakpoints": true
+    },
+    {
+      "idx": 297,
+      "version": "7",
+      "when": 1797258288420,
+      "tag": "0297_a_temporary_layoff_is_read_as_temporary",
+      "breakpoints": true
+    },
+    {
+      "idx": 298,
+      "version": "7",
+      "when": 1797258303037,
+      "tag": "0298_the_takedown_ticker_comment_says_the_last_24_hours",
+      "breakpoints": true
+    },
+    {
+      "idx": 299,
+      "version": "7",
+      "when": 1797258310923,
+      "tag": "0299_a_companys_figures_name_the_day_they_were_read",
+      "breakpoints": true
+    },
+    {
+      "idx": 300,
+      "version": "7",
+      "when": 1797258318352,
+      "tag": "0300_an_error_wave_with_no_visitor_id_still_reaches_the_owner",
+      "breakpoints": true
+    },
+    {
+      "idx": 301,
+      "version": "7",
+      "when": 1797258334610,
+      "tag": "0301_a_visitor_can_get_new_jobs_by_email_without_an_account",
+      "breakpoints": true
+    },
+    {
+      "idx": 302,
+      "version": "7",
+      "when": 1797258343934,
+      "tag": "0302_a_reposted_role_keeps_the_date_it_was_first_posted",
+      "breakpoints": true
+    },
+    {
+      "idx": 303,
+      "version": "7",
+      "when": 1797258356816,
+      "tag": "0303_job_alerts_come_on_any_day_new_roles_match",
+      "breakpoints": true
+    },
+    {
+      "idx": 304,
+      "version": "7",
+      "when": 1797259809598,
+      "tag": "0304_20261207150000_trending_fields_compare_two_settled_weeks",
+      "breakpoints": true
+    },
+    {
+      "idx": 305,
+      "version": "7",
+      "when": 1797794782802,
+      "tag": "0305_20261219210000_older_roles_still_open",
+      "breakpoints": true
     }
   ]
 }

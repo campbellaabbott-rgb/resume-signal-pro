@@ -21,7 +21,7 @@ import WRITING from "@/i18n/shards/writing-tools/en.json";
 const h = vi.hoisted(() => ({ invoke: vi.fn(), toasts: [] as string[] }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    from: () => ({ update: () => ({ eq: () => Promise.resolve({ error: null }) }) }),
+    from: () => ({ update: () => ({ eq: () => ({ select: () => Promise.resolve({ data: [{ id: "1" }], error: null }) }) }) }),
     functions: { invoke: (...a: unknown[]) => h.invoke(...a) },
   },
 }));

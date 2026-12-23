@@ -2,33 +2,36 @@
   "ingestParsers": {
     "refusal": {
       "emptyFile": "Diese Datei ist leer",
-      "emptyFileDescription": "Darin gibt es nichts zu lesen. Prüfe die Datei und lade sie erneut hoch oder füge den Text deines Lebenslaufs ein.",
+      "emptyFileDescription": "Darin gibt es nichts zu lesen. Prüfen Sie die Datei und laden Sie sie erneut hoch oder fügen Sie den Text Ihres Lebenslaufs ein.",
       "passwordProtected": "Dieses PDF ist passwortgeschützt",
-      "passwordProtectedDescription": "Entferne das Passwort (oder exportiere eine ungeschützte Kopie) und lade es erneut hoch oder füge den Text deines Lebenslaufs ein.",
+      "passwordProtectedDescription": "Entfernen Sie das Passwort (oder exportieren Sie eine ungeschützte Kopie) und laden Sie es erneut hoch oder fügen Sie den Text Ihres Lebenslaufs ein.",
       "invalidPdf": "Dieses PDF lässt sich nicht öffnen",
-      "invalidPdfDescription": "Es ist vielleicht beschädigt oder eine andere Datei, die in .pdf umbenannt wurde. Exportiere es erneut, lade eine .docx-Datei hoch oder füge den Text deines Lebenslaufs ein.",
+      "invalidPdfDescription": "Es ist vielleicht beschädigt oder eine andere Datei, die in .pdf umbenannt wurde. Exportieren Sie es erneut, laden Sie eine .docx-Datei hoch oder fügen Sie den Text Ihres Lebenslaufs ein.",
       "tooManyPages": "Dieses PDF ist zu lang",
-      "tooManyPagesDescription": "Es hat {{pages}} Seiten, wir lesen bis zu {{max}}. Lade nur deinen Lebenslauf hoch, kein zusammengefügtes Dokument.",
+      "tooManyPagesDescription": "Es hat {{pages}} Seiten, wir lesen bis zu {{max}}. Laden Sie nur Ihren Lebenslauf hoch, kein zusammengefügtes Dokument.",
       "scannedOrEmpty": "Dieses PDF enthält keinen lesbaren Text",
-      "scannedOrEmptyDescription": "Es scheint ein eingescanntes Bild zu sein. Lade ein aus Word oder Google Docs exportiertes PDF oder eine .docx-Datei hoch oder füge den Text deines Lebenslaufs ein.",
+      "scannedOrEmptyDescription": "Es scheint ein eingescanntes Bild zu sein. Laden Sie ein aus Word oder Google Docs exportiertes PDF oder eine .docx-Datei hoch oder fügen Sie den Text Ihres Lebenslaufs ein.",
       "legacyDoc": "Diese Word-Datei lässt sich nicht öffnen",
-      "legacyDocDescription": "Es ist eine ältere .doc-Datei oder ein passwortgeschütztes Dokument. Speichere sie als ungeschützte .docx-Datei (Datei > Speichern unter in Word) oder füge den Text deines Lebenslaufs ein.",
+      "legacyDocDescription": "Es ist eine ältere .doc-Datei oder ein passwortgeschütztes Dokument. Speichern Sie sie als ungeschützte .docx-Datei (Datei > Speichern unter in Word) oder fügen Sie den Text Ihres Lebenslaufs ein.",
       "noText": "In diesem Dokument wurde kein Text gefunden",
-      "noTextDescription": "Wenn dein Lebenslauf in einem Bild oder Textfeld steht, füge stattdessen den Text ein.",
+      "noTextDescription": "Wenn Ihr Lebenslauf in einem Bild oder Textfeld steht, fügen Sie stattdessen den Text ein.",
       "docxGarbled": "Die Buchstaben in diesem Dokument lassen sich nicht lesen",
-      "docxGarbledDescription": "Der Text ist beschädigt, meist wegen einer fehlerhaften oder eingebetteten Schrift. Speichere das Dokument erneut oder füge den Text deines Lebenslaufs ein.",
+      "docxGarbledDescription": "Der Text ist beschädigt, meist wegen einer fehlerhaften oder eingebetteten Schrift. Speichern Sie das Dokument erneut oder fügen Sie den Text Ihres Lebenslaufs ein.",
       "txtUnreadable": "Diese Datei enthält keinen lesbaren Text",
-      "txtUnreadableDescription": "Vielleicht ist es eine andere Datei, die in .txt umbenannt wurde. Speichere deinen Lebenslauf erneut als reinen Text, lade ein PDF oder eine .docx-Datei hoch oder füge den Text deines Lebenslaufs ein.",
+      "txtUnreadableDescription": "Vielleicht ist es eine andere Datei, die in .txt umbenannt wurde. Speichern Sie Ihren Lebenslauf erneut als reinen Text, laden Sie ein PDF oder eine .docx-Datei hoch oder fügen Sie den Text Ihres Lebenslaufs ein.",
       "webExport": "Dieses Dokument wurde als Webinhalt gespeichert",
-      "webExportDescription": "Wir können es nicht direkt lesen. Öffne es in Word und wähle Datei > Speichern unter > Word-Dokument (.docx) oder füge den Text deines Lebenslaufs ein.",
+      "webExportDescription": "Wir können es nicht direkt lesen. Öffnen Sie es in Word und wählen Sie Datei > Speichern unter > Word-Dokument (.docx) oder fügen Sie den Text Ihres Lebenslaufs ein.",
       "rateLimited": "Gerade zu viele Uploads",
-      "rateLimitedDescription": "Bitte warte eine Weile und versuche es erneut oder füge den Text deines Lebenslaufs ein."
+      "rateLimitedDescription": "Bitte warten Sie eine Weile und versuchen Sie es erneut oder fügen Sie den Text Ihres Lebenslaufs ein."
     },
     "notice": {
       "rtlUnreliable": "Einige Buchstaben stehen vielleicht in falscher Reihenfolge",
-      "rtlUnreliableDescription": "PDFs speichern verbundene arabische Buchstaben nicht zuverlässig, daher kann Text hier in falscher Reihenfolge stehen. Für den genauesten Scan lade eine .docx-Datei hoch oder füge den Text deines Lebenslaufs ein.",
+      "rtlUnreliableDescription": "PDFs speichern verbundene arabische Buchstaben nicht zuverlässig, daher kann Text hier in falscher Reihenfolge stehen. Für den genauesten Scan laden Sie eine .docx-Datei hoch oder fügen Sie den Text Ihres Lebenslaufs ein.",
       "imagePagesSkipped": "Einige Seiten enthielten keinen Text",
-      "imagePagesSkippedDescription": "Seiten ohne lesbaren Text: {{pages}}. Den Rest haben wir gelesen. Gehören diese Seiten zu deinem Lebenslauf, lade eine .docx-Datei hoch oder füge den Text ein."
+      "imagePagesSkippedDescription": "Seiten ohne lesbaren Text: {{pages}}. Den Rest haben wir gelesen. Gehören diese Seiten zu Ihrem Lebenslauf, laden Sie eine .docx-Datei hoch oder fügen Sie den Text ein."
+    },
+    "reposted": {
+      "postedFact": "Erstmals veröffentlicht am {{first}}, erneut veröffentlicht am {{date}}, wie das System des Arbeitgebers sie angibt"
     }
   }
 }

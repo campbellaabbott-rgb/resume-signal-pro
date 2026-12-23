@@ -1,0 +1,61 @@
+{
+  "settingsCards": {
+    "boundary": {
+      "failed": "Dieser Teil Ihres Kontos konnte nicht geladen werden. Darin wurde nichts geändert.",
+      "retry": "Erneut versuchen"
+    },
+    "call": {
+      "network": "Wir konnten unseren Server nicht erreichen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+      "rateLimited": "Zu viele Versuche in kurzer Zeit. Warten Sie ein paar Minuten und versuchen Sie es dann erneut.",
+      "timeout": "Die Antwort hat zu lange gedauert, daher wird nichts als erledigt angezeigt. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+    },
+    "connected": {
+      "loading": "Ihre verbundenen KIs und E-Mail-Einstellungen werden gelesen…",
+      "revokeAsk": "Soll diese KI keinen Zugriff mehr auf Ihr Konto haben?",
+      "revokeYes": "Ja, widerrufen"
+    },
+    "mail": {
+      "others": "E-Mails zu gespeicherten Suchen und die Morgen-E-Mail des Apply Agent schalten Sie oben in der Karte „E-Mails & Alerts“, die jede E-Mail auflistet, die wir senden können. Jede andere E-Mail von uns hat einen eigenen Abmeldelink.",
+      "othersOpen": "Zu „E-Mails & Alerts“"
+    },
+    "notif": {
+      "accountMail": "werden immer gesendet, weil jede davon Ihr Konto oder eine Bestellung betrifft. Wir versenden keine Newsletter.",
+      "accountMailLabel": "Anmeldung, Belege und Ihre Käufe",
+      "agentSaveFailed": "Die Änderung an Ihrer Morgen-E-Mail konnte nicht gespeichert werden, daher ist alles wie vorher. Versuchen Sie es erneut.",
+      "blurbShort": "Jede E-Mail, die wir Ihnen senden können, und wo sie jeweils ein- oder ausgeschaltet wird.",
+      "agentSwitchedOff": "(wird nicht gesendet, solange der Apply Agent ausgeschaltet ist)",
+      "findJobs": "Jobs finden",
+      "fitChange": "Die Passungsgrenze ändern Sie oben bei der gespeicherten Suche",
+      "hereTitle": "Hier ein- und ausschalten",
+      "jobAlerts": "sie sind nicht mit diesem Konto verbunden und werden daher hier nicht aufgeführt. Jede dieser E-Mails hat einen Abmeldelink mit einem Klick.",
+      "jobAlertsLabel": "Job-Alerts, die nur mit Ihrer E-Mail-Adresse erstellt wurden",
+      "loading": "Ihre E-Mail-Schalter werden gelesen…",
+      "noSearches": "Noch keine gespeicherten Suchen. Speichern Sie eine Suche in der Jobbörse, dann können neue Stellen dazu per E-Mail kommen.",
+      "notSaved": "Diese Änderung wurde nicht gespeichert.",
+      "otherTitle": "Alle anderen E-Mails, die wir senden können",
+      "pulse": "Status und Stopp-Taste finden Sie unten in der Karte „E-Mail-Einstellungen“.",
+      "pulseOpen": "Zu den E-Mail-Einstellungen",
+      "readFailed": "Wir konnten Ihre E-Mail-Schalter gerade nicht lesen, daher wird keiner als an oder aus angezeigt. Es wurde nichts geändert.",
+      "scanReports": "werden nur gesendet, wenn Sie nach einem Scan einen anfordern, mit höchstens einer Nachfrage; jeder hat einen Abmeldelink.",
+      "scanReportsLabel": "Scan-Berichte"
+    },
+    "privacy": {
+      "deleteFailed": "Ihr Konto wurde nicht gelöscht. Versuchen Sie es in einer Minute erneut.",
+      "deleteTimeout": "Das Löschen hat nicht rechtzeitig geantwortet, daher wissen wir nicht, ob es abgeschlossen ist. Laden Sie diese Seite neu: Sind Sie abgemeldet, wurde das Konto gelöscht; wenn nicht, ist es noch da und Sie können es erneut versuchen.",
+      "exportDone": "Ihre Datei wird heruntergeladen: resume-booster-data.json.",
+      "exportFailed": "Wir konnten Ihre Datei gerade nicht zusammenstellen. Es wurde nichts geändert; versuchen Sie es erneut.",
+      "exporting": "Ihre Datei wird zusammengestellt…",
+      "keptList": "Zahlungsbelege (die Stripe-Referenz, Betrag, Datum und die Adresse auf dem Beleg), so lange das Steuerrecht es verlangt. Sobald Ihre Adresse bestätigt ist, ein Nicht-mehr-anschreiben-Vermerk dafür, damit keine bereits geplante E-Mail sie erreicht. Scan-Guthaben, die ohne Konto unter Ihrer Adresse gekauft wurden, bleiben bei dieser Adresse. Job-Alerts, die nur mit Ihrer E-Mail-Adresse erstellt wurden, gehören nicht zum Konto und werden hier nicht gelöscht: Jede dieser E-Mails hat einen eigenen Abmeldelink.",
+      "exportSlow": "Ihre Datei wird noch zusammengestellt. Sie wird von selbst heruntergeladen, sobald sie fertig ist: Lassen Sie diese Seite geöffnet."
+    },
+    "security": {
+      "emailFailed": "Ihre Adresse wurde nicht geändert. Versuchen Sie es in einer Minute erneut.",
+      "emailTaken": "Wir konnten nicht zu dieser Adresse wechseln. Wenn es dafür hier schon ein Konto gibt, melden Sie sich stattdessen bei diesem Konto an.",
+      "pwChangedElsewhere": "Irgendwo angemeldet, wo Sie es nicht erkennen? Nutzen Sie unten „Überall abmelden“."
+    },
+    "withdraw": {
+      "retry": "Widerruf erneut versuchen",
+      "timeout": "Der Widerruf hat nicht rechtzeitig geantwortet, daher wissen wir nicht, ob er durchgegangen ist. Laden Sie diese Seite neu, bevor Sie es erneut versuchen: Ist er durchgegangen, wird er nicht mehr angeboten."
+    }
+  }
+}

@@ -30,6 +30,7 @@
     "breadcrumbJobs": "Vagas",
     "breadcrumbLabel": "Navegação estrutural",
     "claim": {
+      "declined": "Sua reivindicação de {{company}} foi analisada e recusada. O link dela não funciona mais, e nenhum novo é enviado.",
       "emailLabel": "E-mail de trabalho"
     },
     "collision": {
@@ -206,6 +207,17 @@
     "boardTotal_other": "O portal listava {{total}} vagas no total quando o lemos {{ago}}.",
     "boardTotal_many": "O portal listava {{total}} vagas no total quando o lemos {{ago}}.",
     "pooledBoards": "Contadas em {{n}} portais do sistema de recrutamento desta empresa",
-    "employerChipOneBoard": "Histórico de contratações de um dos {{n}} quadros de vagas deste empregador: {{board}}"
+    "employerChipOneBoard": "Histórico de contratações de um dos {{n}} quadros de vagas deste empregador: {{board}}",
+    "olderRoles": {
+      "heading": "Vagas mais antigas ainda abertas (publicadas há {{from}}-{{to}} dias)",
+      "lead": "Publicadas pelo empregador há {{from}} a {{to}} dias e ainda listadas no seu próprio sistema de recrutamento quando o lemos pela última vez, {{ago}}. Não fazem parte da busca de vagas, que mostra apenas vagas com data dos últimos {{window}} dias.",
+      "age_one": "publicada há {{n}} dia",
+      "age_many": "publicada há {{n}} dias",
+      "age_other": "publicada há {{n}} dias",
+      "showAll_one": "Ver a {{n}} vaga mais antiga",
+      "showAll_many": "Ver as {{n}} vagas mais antigas",
+      "showAll_other": "Ver as {{n}} vagas mais antigas",
+      "linkTitle": "Abre a vaga no site do empregador"
+    }
   }
 }

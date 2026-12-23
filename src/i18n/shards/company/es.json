@@ -30,6 +30,7 @@
     "breadcrumbJobs": "Empleos",
     "breadcrumbLabel": "Ruta de navegación",
     "claim": {
+      "declined": "Tu reclamo de {{company}} se revisó y fue rechazado. Su enlace ya no funciona y no se envía uno nuevo.",
       "emailLabel": "Correo del trabajo"
     },
     "collision": {
@@ -206,6 +207,17 @@
     "boardTotal_other": "Su portal listaba {{total}} vacantes en total cuando lo leímos {{ago}}.",
     "boardTotal_many": "Su portal listaba {{total}} vacantes en total cuando lo leímos {{ago}}.",
     "pooledBoards": "Contadas en {{n}} portales del sistema de contratación de esta empresa",
-    "employerChipOneBoard": "Historial de contratación de una de las {{n}} bolsas de empleo de este empleador: {{board}}"
+    "employerChipOneBoard": "Historial de contratación de una de las {{n}} bolsas de empleo de este empleador: {{board}}",
+    "olderRoles": {
+      "heading": "Puestos anteriores aún abiertos (publicados hace {{from}}-{{to}} días)",
+      "lead": "Publicados por el empleador hace entre {{from}} y {{to}} días y aún listados en su propio sistema de contratación cuando lo consultamos por última vez, {{ago}}. No forman parte de la búsqueda de empleo, que solo muestra puestos con fecha de los últimos {{window}} días.",
+      "age_one": "publicado hace {{n}} día",
+      "age_many": "publicado hace {{n}} días",
+      "age_other": "publicado hace {{n}} días",
+      "showAll_one": "Ver el {{n}} puesto anterior",
+      "showAll_many": "Ver los {{n}} puestos anteriores",
+      "showAll_other": "Ver los {{n}} puestos anteriores",
+      "linkTitle": "Abre la oferta en el sitio del empleador"
+    }
   }
 }

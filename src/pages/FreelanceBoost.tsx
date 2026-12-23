@@ -12,6 +12,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { parseFailureCopyFromError } from "@/lib/parse-failure-copy";
 import { useSearchParams, Link } from "react-router-dom";
 import { Briefcase, Plus, Trash2, Loader2, Check, Copy, ArrowRight, RotateCcw } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
@@ -309,7 +310,13 @@ export default function FreelanceBoost() {
     try {
       // The purchase this link holds: the importer runs only for a Freelance Boost buyer.
       const { data, error } = await supabase.functions.invoke("import-freelance-profile", { body: { profileText: text, sessionId } });
-      if (error || !data?.success) throw new Error(data?.error || error?.message || "Import failed");
+      if (error || !data?.success) {
+        // A refusal's own sentence is in the answer's body; error.message is
+        // always "Edge Function returned a non-2xx status code".
+        const answer = (error as { context?: Response } | null)?.context;
+        const body = typeof answer?.json === "function" ? await answer.json().catch(() => null) as { error?: string } | null : null;
+        throw new Error(data?.error || body?.error || "Try pasting the text directly.");
+      }
       if (!data.data.projects.length) {
         toast({ title: "Nothing importable found", description: "The text didn't contain recognizable projects — the manual form below works just as well.", variant: "destructive" });
         return;
@@ -329,6 +336,12 @@ export default function FreelanceBoost() {
       const formData = new FormData();
       formData.append("file", file);
       const { data, error } = await supabase.functions.invoke("parse-pdf", { body: formData });
+      const refused = error ? await parseFailureCopyFromError(t, error) : null;
+      if (refused) {
+        toast({ ...refused, variant: "destructive" });
+        setImporting(false);
+        return;
+      }
       const text = (data as { text?: string })?.text;
       if (error || !text) throw new Error("Couldn't read that PDF — try pasting the text instead.");
       await runImport(text);

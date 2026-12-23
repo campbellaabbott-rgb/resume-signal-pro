@@ -38,6 +38,10 @@ import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { JOB_SOURCES } from "../../supabase/functions/job-board/sources";
+import { LEFT_104, M104 } from "./helpers/board-104-manifest";
+import { M112 } from "./helpers/board-112-more";
+import { M115 } from "./helpers/board-115-more";
+import { M111 } from "./helpers/board-111-demand";
 import { NAMES_PER_CALL } from "../../supabase/functions/job-board/company-names";
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -250,11 +254,12 @@ describe("the section's keys are the catalogue's", () => {
     expect(SERVED.filter((k) => !keys.has(k))).toEqual([]);
   });
 
-  it("its high-water is the size .102 shipped, which board .103's prune shrank and row A grew: a build after .102 is section 49's to judge", () => {
+  it("its high-water is the size .102 shipped, which board .103's prune shrank and row A grew, and board .104's manifest moved: a build after .102 is section 49's to judge", () => {
     const f103 = JSON.parse(readFileSync(resolve(ROOT, "src/test/fixtures/board-103-catalogue-2026-11-17.json"), "utf8")) as { catalogue: { before: number; after: number } };
     const rowA = JSON.parse(readFileSync(resolve(ROOT, "src/test/fixtures/board-103-row-a-2026-11-17.json"), "utf8")) as { added: unknown[] };
     expect(/const CATALOGUE=(\d+),/.exec(SECTION)?.[1]).toBe(String(f103.catalogue.before));
-    expect(f103.catalogue.after + rowA.added.length).toBe(JOB_SOURCES.length);
+    expect(f103.catalogue.after + rowA.added.length).toBe(M104.base.catalogSize);
+    expect(M104.base.catalogSize + M104.appended.length - LEFT_104.length + M111.appended.length + M112.appended.length + M115.appended.length).toBe(JOB_SOURCES.length); // .111 and .113 append after .104 (helpers/board-111-demand.ts, board-112-more.ts)
   });
 });
 

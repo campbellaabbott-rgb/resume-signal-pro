@@ -13,6 +13,7 @@ import { REPORT_CACHE_DAYS } from "@/lib/resume-retention";
 import { useABTest } from "@/hooks/use-ab-test";
 import { SampleReportPreview } from "./SampleReportPreview";
 import { DETECTED_INDUSTRY_COUNT } from "@/config/scan-coverage";
+import { SCAN_CHECK_COUNT } from "@/config/scan-checks";
 import { LANGUAGE_COUNT } from "@/i18n/languages";
 
 // Animated result preview component - shows what users get
@@ -70,7 +71,8 @@ export function HeroStatsBar() {
           <FileText className="w-4 h-4 text-success" />
         </div>
         <div className="text-left">
-          <p className="text-lg sm:text-xl font-bold text-foreground">24+</p>
+          {/* Derived, never typed: the HowItWorks grid lists these same checks and its title counts them. */}
+          <p className="text-lg sm:text-xl font-bold text-foreground" data-stat="checks">{SCAN_CHECK_COUNT}</p>
           <p className="text-xs text-muted-foreground">{t('hero.stats.checksPerScan', 'Checks per scan')}</p>
         </div>
       </div>
@@ -155,8 +157,14 @@ function AddOnsTeaser() {
   );
 }
 
-export function Hero({ onFileSelect }: { onFileSelect?: (file: File) => void | Promise<void> }) {
-  const { t } = useTranslation();
+/**
+ * `heading`: what a checker page is, as its own landing says it. The hero was
+ * the homepage's, so /resume-checker, found under "Free Resume Checker", was
+ * headed "The job board with live jobs…". A landing's words are typed in one
+ * language; every other language reads the translated line.
+ */
+export function Hero({ onFileSelect, heading }: { onFileSelect?: (file: File) => void | Promise<void>; heading?: { text: string; lang: string } }) {
+  const { t, i18n } = useTranslation();
   // NO BOARD COUNT ON THE SCANNER PAGE (review round 2026-10-26). The hero
   // printed the board's total floored, with no date basis, and said the
   // openings were matched to the reader's résumé. The count, with the time
@@ -191,13 +199,11 @@ export function Hero({ onFileSelect }: { onFileSelect?: (file: File) => void | P
   const isUltraCompact = layoutVariant === 'ultra_compact';
   const isOriginalLayout = layoutVariant === 'original';
   const isSocialFirst = layoutVariant === 'social_first';
-  const isBenefitLed = layoutVariant === 'benefit_led';
 
   // Determine padding based on variant
   const getSectionPadding = () => {
     if (isUltraCompact) return 'py-4 sm:py-6 md:py-10';
     if (isSocialFirst) return 'py-4 sm:py-8 md:py-12';
-    if (isBenefitLed) return 'py-5 sm:py-8 md:py-14';
     if (isCompactLayout) return 'py-6 sm:py-10 md:py-16';
     return 'py-10 sm:py-16 md:py-24'; // original
   };
@@ -326,6 +332,18 @@ export function Hero({ onFileSelect }: { onFileSelect?: (file: File) => void | P
     );
   };
 
+  const headline = heading ? (
+    i18n.language.split("-")[0] === heading.lang ? heading.text : t('hero.checkerHeadline', 'A free resume checker that shows its work')
+  ) : (
+    <>
+      {t('hero.headline.get', 'The job board with')}{" "}
+      <span className="text-transparent bg-clip-text bg-gradient-to-r from-success via-emerald-400 to-success">
+        {t('hero.headline.recruiterGrade', "live jobs straight from employers' own hiring systems")}
+      </span>{" "}
+      {t('hero.headline.tailFreeCheck', '— and a free check of your resume against any posting')}
+    </>
+  );
+
   // Render trust indicators
   const renderTrustIndicators = (compact = false) => (
     <div className={`flex flex-wrap items-center justify-center text-muted-foreground ${
@@ -374,11 +392,7 @@ export function Hero({ onFileSelect }: { onFileSelect?: (file: File) => void | P
             {/* Headline - slightly smaller to emphasize social proof */}
             <div className="mb-4 animate-fade-in" style={{ animationDelay: "0.05s" }}>
               <h1 id="hero-heading" className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight mb-3 leading-tight">
-                {t('hero.headline.get', 'The job board with')}{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-success via-emerald-400 to-success">
-                  {t('hero.headline.recruiterGrade', "live jobs straight from employers' own hiring systems")}
-                </span>{" "}
-                {t('hero.headline.tailFreeCheck', '— and a free check of your resume against any posting')}
+                {headline}
               </h1>
               <p className="text-sm sm:text-base text-muted-foreground max-w-xl mx-auto">
                 {t('hero.socialFirst.subheading', { days: REPORT_CACHE_DAYS })}
@@ -404,71 +418,6 @@ export function Hero({ onFileSelect }: { onFileSelect?: (file: File) => void | P
                 </span>
                 <ArrowRight className="w-3 h-3 text-primary" />
               </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  // ============================================
-  // VARIANT: BENEFIT_LED
-  // Lead with pain point, then solution + CTA
-  // ============================================
-  if (isBenefitLed) {
-    return (
-      <section className={`relative overflow-hidden ${getSectionPadding()}`} aria-labelledby="hero-heading">
-        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-destructive/5 rounded-full blur-[150px]" />
-          <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-success/5 rounded-full blur-[100px]" />
-        </div>
-        
-        <div className="container relative">
-          <div className="max-w-3xl mx-auto text-center">
-            
-            {/* PAIN POINT - Attention-grabbing problem statement */}
-            <div className="mb-4 animate-fade-in">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-destructive/10 border border-destructive/30 mb-3">
-                <AlertTriangle className="w-4 h-4 text-destructive" />
-                <span className="text-sm font-medium text-destructive">{t('hero.benefitLed.painBadge')}</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2">
-                {t('hero.benefitLed.painHeadingPrefix')} <span className="text-destructive">{t('hero.benefitLed.painHeadingHighlight')}</span>
-              </h2>
-              <p className="text-sm sm:text-base text-muted-foreground">
-                {t('hero.benefitLed.painSubheading')}
-              </p>
-            </div>
-
-            {/* SOLUTION - The fix */}
-            <div className="mb-4 animate-fade-in" style={{ animationDelay: "0.05s" }}>
-              <div className="inline-flex items-center gap-2 mb-3">
-                <div className="w-8 h-[2px] bg-muted-foreground/30" />
-                <span className="text-xs text-muted-foreground uppercase tracking-wider">{t('hero.benefitLed.solutionLabel')}</span>
-                <div className="w-8 h-[2px] bg-muted-foreground/30" />
-              </div>
-              <h1 id="hero-heading" className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight mb-2 leading-tight">
-                {t('hero.headline.get', 'The job board with')}{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-success via-emerald-400 to-success">
-                  {t('hero.benefitLed.solutionHeadingHighlight')}
-                </span>{" "}
-                {t('hero.benefitLed.solutionHeadingSuffix', { seconds: SCAN_RESULTS_WITHIN_SECONDS })}
-              </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground max-w-lg mx-auto">
-                {t('hero.benefitLed.solutionSubheading')}
-              </p>
-            </div>
-
-            {/* CTA */}
-            <div className="mb-4 animate-fade-in" style={{ animationDelay: "0.1s" }}>
-              {renderCTA('md')}
-              {renderDropZone()}
-              {renderTrustIndicators()}
-            </div>
-
-            {/* Social proof as validation */}
-            <div className="animate-fade-in" style={{ animationDelay: "0.15s" }}>
-              <HeroStatsBar />
             </div>
           </div>
         </div>
@@ -508,11 +457,7 @@ export function Hero({ onFileSelect }: { onFileSelect?: (file: File) => void | P
                     : 'text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-5'
               }`}
             >
-              {t('hero.headline.get', 'The job board with')}{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-success via-emerald-400 to-success">
-                {t('hero.headline.recruiterGrade', "live jobs straight from employers' own hiring systems")}
-              </span>{" "}
-              {t('hero.headline.tailFreeCheck', '— and a free check of your resume against any posting')}
+              {headline}
             </h1>
             
             {/* Description - shorter for ultra-compact */}

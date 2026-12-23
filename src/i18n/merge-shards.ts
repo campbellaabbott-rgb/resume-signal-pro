@@ -43,6 +43,22 @@ export const SHARD_ROOT_KEYS: Readonly<Record<string, string>> = {
   "ingest-parsers": "ingestParsers",
   "past-buyers": "pastBuyers",
   "site-shell": "siteShell",
+  // The bug round of 2026-11-19: the homepage scan's tailoring notes and
+  // outcome card (fix/1119-home-scan).
+  "home-scan": "homeScan",
+  // The email-only job alert box and its confirm page (2026-12-06).
+  "job-alerts": "jobAlerts",
+  // The job board widget: its builder page and the framed board (2026-12-13).
+  "job-widget": "jobWidget",
+  // The Shortlist page in the employer's language (fix/1119-shortlist).
+  shortlist: "shortlistPage",
+  // The account's settings cards: every email in one place, export and
+  // delete, security and connected AIs (feat/1219-account-settings). Its root
+  // is "settingsCards" because "accountSettings" is already a main-locale key.
+  "account-settings": "settingsCards",
+  // The account's market, interview and negotiation tools (feat/1219-account-tools):
+  // mkt*/prep*/tool*/neg* leaves under their own root: "accountView" is the account shard's.
+  "account-tools": "accountTools",
 };
 
 export interface Shard {

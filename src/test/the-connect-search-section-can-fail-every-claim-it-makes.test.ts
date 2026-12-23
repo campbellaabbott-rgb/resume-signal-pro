@@ -100,7 +100,7 @@ const EU_ID = "greenhouse:eu~imc:4960533101";
 const EU_LINK = "https://job-boards.eu.greenhouse.io/imc/jobs/4960533101";
 const LINK1 = `https://resumebooster.work/jobs?job=${encodeURIComponent(GH_IDS[0])}`;
 const CALLS: Record<string, { tool: string; args: Record<string, unknown>; ua?: string }> = {
-  S1: { tool: "search_jobs", args: { query: "registered nurse jobs Austin TX" } },
+  S1: { tool: "search_jobs", args: { query: "registered nurse jobs Columbus OH" } },
   S2: { tool: "search_jobs", args: { query: "Customer Service TX" } },
   S3: { tool: "search_jobs", args: { query: "software engineer", location: "London, UK" } },
   S4: { tool: "search_jobs", args: { query: "part-time jobs near Manchester UK" } },
@@ -149,14 +149,14 @@ const boardRoutes = (): Route[] => [
   { match: `^POST ${BOARD} .*"vendor":"greenhouse"`, body: JSON.stringify({ jobs: GH_IDS.map((id) => ({ id, source: "greenhouse" })) }) },
   { match: `^POST ${BOARD} .*"companies":\\["eu~imc","eu~lookers"\\]`, body: JSON.stringify({ jobs: [{ id: EU_ID, source: "greenhouse" }] }) },
 ];
-const good = (build = "agent-mcp.2026-11-08.1"): Route[] => [preflight(build), ...boardRoutes(), ...Object.keys(CALLS).map((t) => answer(t, GOOD[t]))];
+const good = (build = "agent-mcp.2026-12-12.1"): Route[] => [preflight(build), ...boardRoutes(), ...Object.keys(CALLS).map((t) => answer(t, GOOD[t]))];
 /** One call's answer replaced: the rest of a good deploy stays. */
 const goodWith = (tag: string, sc: Record<string, unknown>): Route[] => [answer(tag, sc), ...good()];
 const without = (o: Record<string, unknown>, ...keys: string[]) => Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k)));
 
 describe("the connect search section", () => {
   it("the shipped handler's answers are the ones the claims are about", () => {
-    expect(GOOD.S1.locationInterpreted).toMatchObject({ query: "registered nurse", location: "Austin, TX" });
+    expect(GOOD.S1.locationInterpreted).toMatchObject({ query: "registered nurse", location: "Columbus, OH" });
     expect(GOOD.S2.locationInterpreted).toBeUndefined();
     expect(GOOD.S8).toMatchObject({ notSearched: true, jobs: [] });
     expect(GOOD.L.readAs).toMatchObject({ [EU_LINK]: EU_ID, [LINK1]: GH_IDS[0] });
@@ -173,6 +173,12 @@ describe("the connect search section", () => {
   it("a later build passes", () => {
     const { lines, out } = run(good("agent-mcp.2026-11-20.2"));
     expect(fails(lines), out).toEqual([]);
+  });
+
+  it("a build before agent-mcp.2026-12-08.3 leaves Z1 waiting, never a verdict: a ZIP was not yet searched as its state", () => {
+    const { lines, out } = run(good("agent-mcp.2026-12-08.2"));
+    expect(fails(lines), out).toEqual([]);
+    expect(lines.filter((l) => l.startsWith("INFO  Z1 waits for agent-mcp.2026-12-08.3")), out).toHaveLength(1);
   });
 
   it("the build before this round asks agent-mcp nothing and only waits", () => {
@@ -203,7 +209,7 @@ describe("the connect search section", () => {
     ["G1", () => ({ ...without(GOOD.G1, "truncatedForSize"), jobs: (GOOD.G1.jobs as Array<Record<string, unknown>>).map((j) => ({ ...j, description: LONG.slice(0, 8_000) })) })],
     ["G2", () => ({ ...without(GOOD.G2, "descriptionsOmitted"), jobs: (GOOD.G2.jobs as Array<Record<string, unknown>>).map((j) => ({ ...j, description: "Build things." })) })],
     ["C1", () => ({ ...GOOD.C1, results: (GOOD.C1.results as Array<Record<string, unknown>>).map((r) => ({ ...r, title: `Software Engineer ${"x".repeat(150)}` })) })],
-    ["Z1", () => without(GOOD.Z1, "locationUnrecognised", "locationHint", "locationDidYouMean")],
+    ["Z1", () => without(GOOD.Z1, "locationRead", "locationNote")],
   ];
   it.each(bad)("%s fails alone when its answer is the one before the fix", (tag, sc) => {
     const call = tag === "L1" || tag === "L2" ? "L" : tag;

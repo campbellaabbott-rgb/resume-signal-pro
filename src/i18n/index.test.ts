@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { normalizeLanguageCode, languages } from "./index";
-import { readLocale, stringLeaves } from "../test/helpers/locale-strings";
+import { LOCALE_FILES, readLocale, stringLeaves } from "../test/helpers/locale-strings";
 
 /**
  * A SENTENCE LEFT IN ENGLISH IN A FILE THAT IS NOT. A value reads as English
@@ -346,5 +346,51 @@ describe("changelog string files (lazy-loaded, still must be complete)", () => {
       const d = JSON.parse(readFileSync(join(localesDir2, file), "utf8")) as Record<string, unknown>;
       expect({ file, hasChangelog: "changelogEntries" in d }).toEqual({ file, hasChangelog: false });
     }
+  });
+});
+
+/**
+ * THE BOARD'S RATE-LIMIT LINE PROMISES NOTHING SIGNING IN CANNOT GIVE
+ * (S11-111). When the board's résumé drop is refused for too many scans,
+ * jobsPage.dropRateLimited told the reader to try again in an hour "or sign
+ * in". The limit is counted by network address alone, so signing in changes
+ * nothing; the line now says only when to try again, in every language.
+ */
+describe("the board's rate-limit line promises nothing signing in cannot give", () => {
+  const SIGN_IN: Record<string, RegExp> = {
+    en: /sign(?:ing)?[\s-]in|log[\s-]?in/i,
+    "en-GB": /sign(?:ing)?[\s-]in|log[\s-]?in/i,
+    de: /melde dich an|anmelden|einloggen/i,
+    es: /inicia(?:r)? sesión/i,
+    fr: /connectez-vous|vous connecter|connexion/i,
+    hi: /साइन इन|लॉग इन/,
+    nl: /log in|inloggen|aanmelden/i,
+    pt: /faça login|fazer login|entre na sua conta/i,
+    tl: /sign[\s-]in|mag-log in/i,
+  };
+
+  it("every locale file's words for signing in are listed", () => {
+    expect(Object.keys(SIGN_IN).sort()).toEqual(LOCALE_FILES.map((f) => f.replace(/\.json$/, "")).sort());
+  });
+
+  it.each(Object.keys(SIGN_IN))("%s: jobsPage.dropRateLimited says when to try again and does not send the reader to sign in", (code) => {
+    const jp = (readLocale(`${code}.json`) as Record<string, Record<string, string>>).jobsPage;
+    expect(typeof jp.dropRateLimited, `${code} jobsPage.dropRateLimited`).toBe("string");
+    expect(jp.dropRateLimited.length, `${code} lost its sentence`).toBeGreaterThan(30);
+    expect(jp.dropRateLimited, `${code} still offers signing in`).not.toMatch(SIGN_IN[code]);
+  });
+
+  it("teeth: the line each language carried before is caught", () => {
+    const before: Record<string, string> = {
+      en: "Too many scans from this network for now — try again in an hour, or sign in.",
+      de: "Zu viele Scans aus diesem Netzwerk im Moment – versuche es in einer Stunde erneut oder melde dich an.",
+      es: "Demasiados análisis desde esta red por ahora: vuelve a intentarlo en una hora o inicia sesión.",
+      fr: "Trop d'analyses depuis ce réseau pour le moment — réessayez dans une heure ou connectez-vous.",
+      hi: "इस नेटवर्क से अभी बहुत ज़्यादा स्कैन हो चुके हैं — एक घंटे बाद फिर कोशिश करें, या साइन इन करें।",
+      nl: "Te veel scans vanaf dit netwerk voor nu — probeer het over een uur opnieuw of log in.",
+      pt: "Muitas análises desta rede por agora — tente novamente em uma hora ou faça login.",
+      tl: "Masyadong maraming scan mula sa network na ito sa ngayon — subukan muli pagkalipas ng isang oras, o mag-sign in.",
+    };
+    for (const [code, line] of Object.entries(before)) expect(line, code).toMatch(SIGN_IN[code]);
   });
 });

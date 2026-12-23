@@ -15,10 +15,11 @@ export interface JobPosting {
   company: string;
   title: string;
   location: string;
+  /** `location` was read off the posting's path, the feed stating none: never written over a stored place. */
+  placeFromPath?: true;
   /** True only when workMode is definitively "remote" (kept for filters/stats). */
   remote: boolean;
-  /** Definitive work mode: vendor structured field first, explicit title/location
-      text second, null when the posting doesn't say — and the UI shows nothing. */
+  // Rationale: docs/job-board-index-notes.md#t105-1
   workMode: "remote" | "hybrid" | "onsite" | null;
   department: string | null;
   /** ISO date, null when the ATS doesn't expose one in the list payload. */
@@ -27,8 +28,7 @@ export interface JobPosting {
   category: JobCategory;
   /** Freeform salary summary when the feed provides one; null otherwise. */
   salary: string | null;
-  /** ISO-3166 alpha-2 when the FEED states it structurally (Rippling does);
-      absent → ingest falls back to detectCountry(location). */
+  // Rationale: docs/job-board-index-notes.md#t105-2
   country?: string | null;
   /** The company's own posting/application page — where Apply goes. */
   applyUrl: string;
@@ -40,6 +40,9 @@ export interface JobPosting {
   level?: StatedLevel | null;
   /** The day the employer says the posting closes. */
   closesAt?: string | null;
+  /** USAJOBS: who the agency takes applications from, in its own words, and its hiring paths (n1608). */
+  whoMayApply?: string | null;
+  hiringPaths?: string[] | null;
 }
 
 export type EmploymentType = "full_time" | "part_time" | "contract" | "temporary" | "internship";
@@ -170,8 +173,7 @@ const P_NEGATED_REMOTE = new RegExp(
     "\\bno\\s+remote\\s+(?:work|option|options|opportunit(?:y|ies))\\b",
     // DE — "kein/keine/nicht Home Office" (home office is P_REMOTE's DE token)
     "\\b(?:keine|kein|nicht)\\s+(?:im\\s+)?home\\s?office\\b",
-    // FR — "non-télétravail", "pas de télétravail", "sans télétravail",
-    //      "aucun télétravail", "télétravail : non"
+    // Rationale: docs/job-board-index-notes.md#t105-3
     "\\b(?:non|sans|aucun)[-\\s]?t[ée]l[ée]travail\\b",
     "\\bpas\\s+de\\s+t[ée]l[ée]travail\\b",
     // Same segment-vs-field hazard as the EN field-value arm above, same fix.
@@ -239,8 +241,7 @@ export function workModeFrom(
 export const HOME_OFFICE_TOKEN_SOURCE = "\\bhome\\s+office\\b";
 // Rationale: docs/job-board-index-notes.md#n1222-export-const-site_label_word_source-b-in
 export const SITE_LABEL_WORD_SOURCE = "\\b(?:inc|llc|corp|foundation|gmbh|departments?)\\b";
-/** A cost-centre number. Three digits minimum: a one- or two-digit residue is
- *  as likely to be a street number or a floor. */
+// Rationale: docs/job-board-index-notes.md#t105-4
 export const SITE_LABEL_NUMBER_SOURCE = "^[0-9]{3,}$";
 
 const P_HOME_OFFICE_ANY = new RegExp(HOME_OFFICE_TOKEN_SOURCE, "i");
@@ -288,8 +289,7 @@ export function vendorWorkMode(v: string | null | undefined): "remote" | "hybrid
 
 const P_US_STATE_NAME = /\b(?:alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|west virginia|wisconsin|wyoming)\b/i;
 const P_STREET_WORD = /\b(?:road|rd|street|st|avenue|ave|suite|blvd|drive|dr|lane|ln|way|parkway|pkwy|highway|hwy|court|ct|place|pl)\b/i;
-// Ahead of the comma-state rule ("Lagos, LA, Nigeria"), and never a name a street word follows.
-// Jordan and Lebanon are US towns: last segment only, and never with a US state's name in the text.
+// Rationale: docs/job-board-index-notes.md#t105-5
 const COUNTRY_NAMES_17: ReadonlyArray<readonly [RegExp, string]> = [
   ...("nigeria NG;ghana GH;bangladesh BD;ethiopia ET;uganda UG;tanzania TZ;rwanda RW;senegal SN;ivory coast|c[oô]te d['’]ivoire CI;" +
     "cameroon CM;algeria DZ;sri lanka LK;nepal NP;kazakhstan KZ;qatar QA").split(";").map((e) => [new RegExp(`\\b(?:${e.slice(0, -3)})\\b(?!\\s+${P_STREET_WORD.source})`, "i"), e.slice(-2)] as const),
@@ -367,8 +367,7 @@ const COUNTRY_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\buruguay\b/i, "UY"],
   ...COUNTRY_NAMES_17,
 ];
-// Comma-prefixed uppercase state/province codes only — "Austin, TX" yes,
-// stray "in" or "or" inside words no.
+// Rationale: docs/job-board-index-notes.md#t105-6
 const P_US_STATE_CODE = /,\s*(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)(?![A-Za-z])/;
 const P_CA_PROV_CODE = /,\s*(ON|QC|BC|AB|MB|SK|NS|NB|PE|NL|YT|NT|NU)(?![A-Za-z])/;
 
@@ -436,7 +435,7 @@ function leadingStatedState(s: string): string | null {
 const P_CA_PROV_NAME = /\b(?:ontario|quebec|british columbia|alberta|manitoba|saskatchewan|nova scotia|new brunswick|newfoundland)\b/i;
 
 // Rationale: docs/job-board-index-notes.md#n983-export-const-country_map_version
-export const COUNTRY_MAP_VERSION = 13;
+export const COUNTRY_MAP_VERSION = 14;
 const CITY_COUNTRY = new Map<string, string>([
   ["aarhus", "DK"],
   ["aberdeen", "GB"],
@@ -762,13 +761,16 @@ const CITY_COUNTRY = new Map<string, string>([
   ["zaragoza", "ES"],
   ["zuerich", "CH"],
   ["zurich", "CH"],
+  // Rationale: docs/job-board-index-notes.md#n1839-served-places
+  ["metro manila", "PH"], ["almaty", "KZ"], ["saipan", "MP"], ["yarraville", "AU"], ["sf", "US"],
 ]);
 
 /** Country from a bare city segment; exact segment match only, else null. */
 export function cityCountry(location: string): string | null {
   for (const seg of location.toLowerCase().split(/[,;·|/]+/)) {
     const t = seg.trim().replace(/\s+/g, " ");
-    const hit = CITY_COUNTRY.get(t);
+    // Rationale: docs/job-board-index-notes.md#n1837-office-hq-place
+    const hit = CITY_COUNTRY.get(t) ?? CITY_COUNTRY.get(t.replace(/\s*\([^)]*\)$|^(?:hq|hybrid)\s*[:\-–]\s*|\s+(?:office|hq)$/g, ""));
     if (hit) return hit;
   }
   return null;
@@ -805,8 +807,7 @@ export function statedCountry(location: string | null | undefined): string | nul
 function countryOf(location: string | null | undefined, guessFromCity: boolean): string | null {
   if (!location) return null;
   const s = String(location).slice(0, 300);
-  // The two measured US towns whose names are countries — see the docblock on
-  // countryWordNamesAUsTown for why this is a named pair and not a reordering.
+  // Rationale: docs/job-board-index-notes.md#t105-7
   if (countryWordNamesAUsTown(s)) return "US";
   // Rationale: docs/job-board-index-notes.md#n984-if-s-wa-sa-nt-s
   if (/,\s*(?:WA|SA|NT)(?:\s+\d{4})?\s*$/.test(s) && cityCountry(s.split(",")[0]) === "AU") return "AU";
@@ -825,8 +826,7 @@ function countryOf(location: string | null | undefined, guessFromCity: boolean):
       return "US";
     }
   }
-  // The state-first form with its punctuation (S11-027), ahead of the country
-  // words only because it already refuses a string that names a country.
+  // Rationale: docs/job-board-index-notes.md#t105-8
   if (leadingStatedState(s) !== null) return "US";
   // Rationale: docs/job-board-index-notes.md#n986-const-refused-leadingcodeitsowncountry-s
   const refused = leadingCodeItsOwnCountry(s);
@@ -836,6 +836,9 @@ function countryOf(location: string | null | undefined, guessFromCity: boolean):
   if (usStreetAddress(s)) return "US";
   if (P_CA_PROV_CODE.test(s) || P_CA_PROV_NAME.test(s)) return "CA";
   if (/\bUS\b/.test(s)) return "US"; // "Remote - US", "US Remote" — after state codes so ", USA" paths won
+  // Rationale: docs/job-board-index-notes.md#n1838-alpha3-lead
+  const a3 = UKG_ALPHA3[/^([A-Z]{3})\s*[-–—]/.exec(s)?.[1] ?? ""];
+  if (a3) return a3;
   return guessFromCity ? cityCountry(s) : null;
 }
 
@@ -880,8 +883,7 @@ export function detectRegion(
   if (!location) return null;
   const cc = String(country ?? "").toUpperCase();
   if (cc !== "US" && cc !== "CA") return null;
-  // The same 300-char window detectCountry reads, so the two can never
-  // disagree about which part of a long location string they looked at.
+  // Rationale: docs/job-board-index-notes.md#t105-9
   const s = String(location).slice(0, 300);
 
   if (cc === "CA") {
@@ -906,8 +908,7 @@ export function detectRegion(
     const c = US_STATE_NAME_TO_CODE[String(m[1]).toLowerCase()];
     if (c) named.add(c);
   }
-  // The punctuated state-first form ("SD, Sioux Falls") names its state
-  // unless a spelled-out state elsewhere in the string disagrees with it.
+  // Rationale: docs/job-board-index-notes.md#t105-10
   const lead = leadingPunctuatedState(s);
   if (lead) return named.size === 0 || (named.size === 1 && named.has(lead)) ? `US-${lead}` : null;
   if (named.size > 1) return null;
@@ -937,8 +938,7 @@ export function listMayRewriteMode(
   row: { location?: string | null; title?: string | null },
 ): boolean {
   if (!LIST_MODE_UNSTATED.has(source) || prev.work_mode == null) return true;
-  // A placeholder over a stored place says nothing about the place, so it
-  // counts as the same location; the title can still have changed.
+  // Rationale: docs/job-board-index-notes.md#t105-11
   const sameLocation = (isPlacelessLocation(row.location) && !isPlacelessLocation(prev.location)) ||
     String(row.location ?? "") === String(prev.location ?? "");
   const sameTitle = String(row.title ?? "") === String(prev.title ?? "");
@@ -956,60 +956,18 @@ export interface WorkdayDetailPlace {
   additionalCount: number;
 }
 
-/**
- * Read the place out of a Workday CXS job-detail payload. Pure: the caller
- * fetches, this only parses.
- *
- * THE COUNTRY COMES FROM THE CODE, AND THE CODE MUST AGREE WITH THE PLACE WE
- * ARE ABOUT TO STORE. The payload states the country twice — once as an
- * alpha-2 code under the requisition's location, once as a spelled-out
- * `country.descriptor` beside the display location. On 366 of 367 live
- * postings they agree. On the 367th the display location read "Germany -
- * Munich" with descriptor "Germany" while the requisition's own country code
- * said IE: a multi-site requisition whose primary site is in a different
- * country from the site being displayed.
- *
- * We store the display location, so a country that contradicts it would put a
- * Munich-labelled row in the Ireland bucket — the right number under the wrong
- * noun. Where they disagree this returns null and the row stays unplaced,
- * which is the board's stated behaviour for anything it cannot place.
- *
- * THE CHECK READS THE DISPLAY LOCATION AS WELL AS THE DESCRIPTOR, because the
- * descriptor is the field that can be ABSENT. Across 253 live payloads the
- * alpha-2 code is present on 252 and `jobPostingInfo.country.descriptor` on
- * 251 — one carries the code with no descriptor, and on that shape the refusal
- * could not fire at all: the salesforce payload with its descriptor deleted
- * returns country IE beside the location "Germany - Munich", a Munich row in
- * the Ireland bucket, which is the exact failure this paragraph says it
- * prevents. So the code is checked against BOTH readings, and a contradiction
- * from either refuses. Both names are resolved through detectCountry, the same
- * table every other surface uses, so there is no second country vocabulary to
- * drift from the first.
- *
- * THE SITE COUNT RIDES OUT WITH THEM, because the caller cannot judge the
- * precision of what it is being handed without it. A requisition listing 52
- * sites hands us ONE display location, and a subdivision derived from that one
- * site is written into a longitudinal series that outlives the posting.
- *
- * NOTHING HERE READS THE APPLY URL. The path slug of a Workday apply URL names
- * a place for most of these rows, and reading it through a gazetteer was
- * measured at 14.4% wrong — "Beth Israel Deaconess Medical Center" resolving
- * to Israel, "Poland Remote" to the United States. The employer answers this
- * question directly in the payload; there is no reason to guess at a URL.
- */
+// Rationale: docs/job-board-index-notes.md#t105-12
 export function workdayDetailPlace(payload: unknown): WorkdayDetailPlace {
   const info = (payload as { jobPostingInfo?: Record<string, unknown> } | null)?.jobPostingInfo;
   if (!info || typeof info !== "object") return { country: null, location: null, additionalCount: 0 };
   const jrl = info.jobRequisitionLocation as { country?: { alpha2Code?: unknown } } | null | undefined;
   const raw = jrl?.country?.alpha2Code;
-  // Uppercase two letters or nothing: a well-formed code is the only thing
-  // that gets written into a column the country filter reads.
+  // Rationale: docs/job-board-index-notes.md#t105-13
   const code = typeof raw === "string" && /^[A-Za-z]{2}$/.test(raw.trim()) ? raw.trim().toUpperCase() : null;
   const locRaw = info.location;
   const location = typeof locRaw === "string" && locRaw.trim() ? locRaw.trim() : null;
   const descRaw = (info.country as { descriptor?: unknown } | null | undefined)?.descriptor;
-  // The two readings of the SAME claim: the country the payload names beside
-  // the display location, and the country the display location itself names.
+  // Rationale: docs/job-board-index-notes.md#t105-14
   const fromDescriptor = typeof descRaw === "string" ? detectCountry(descRaw) : null;
   // Rationale: docs/job-board-index-notes.md#n992-const-lead-location-p_us_state_code_lead
   const lead = location ? P_US_STATE_CODE_LEADING_PUNCT.exec(location) : null;
@@ -1080,8 +1038,7 @@ const ZERO_DECIMAL_CURRENCY = /^(?:JPY|KRW|VND|CLP|ISK|HUF|UGX|PYG|XOF|XAF|RWF|K
  */
 export function greenhouseSalary(ranges: readonly GreenhousePayRange[] | null | undefined, location = ""): string | null {
   if (!Array.isArray(ranges)) return null;
-  // A board that labels each zone by its cities ("Zone 2 (Denver, CO; Westlake, TX)"): the range naming the
-  // posting's own city is read first, so a Westlake posting is not handed Zone 1's band.
+  // Rationale: docs/job-board-index-notes.md#t105-15
   const cities = location.split(/[;|/]/).map((p) => p.split(",")[0].trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).filter((c) => c.length >= 3 && !/^(?:remote|hybrid|anywhere|united states|usa)$/i.test(c));
   const names = (r: GreenhousePayRange | null) => cities.some((c) => new RegExp(`(?<!\\p{L})${c}(?!\\p{L})`, "iu").test(String(r?.title ?? "")));
   for (const r of cities.length ? [...ranges.filter(names), ...ranges.filter((x) => !names(x))] : ranges) {
@@ -1092,8 +1049,7 @@ export function greenhouseSalary(ranges: readonly GreenhousePayRange[] | null | 
     const min = typeof r.min_cents === "number" && r.min_cents > 0 ? r.min_cents / unit : null;
     const max = typeof r.max_cents === "number" && r.max_cents > 0 ? r.max_cents / unit : null;
     if (min === null || (max !== null && (max < min || max / min > 5))) continue;
-    // "€32.000 – €33.000" typed into the pay form is stored as 32.00 - 33.00: a whole-euro range under
-    // 1,000 with no period on its label is a salary that lost its thousands, never an hourly wage.
+    // Rationale: docs/job-board-index-notes.md#t105-16
     if (cur === "EUR" && vendorPayPeriod(r.title) === null && (max ?? min) < 1_000 && Number.isInteger(min) && Number.isInteger(max ?? min)) continue;
     const stated = statedPayText(vendorPayPeriod(r.title), min, max, r.currency_type ?? null, null);
     if (stated !== null) return stated;
@@ -1157,8 +1113,7 @@ export function normalizeGreenhouse(raw: { jobs?: GreenhouseJob[] }, company: st
 }
 
 interface LeverJob {
-  // categories.commitment carries employment type ("Full-time", "Permanent",
-  // "Internship") — proven by the captured fixture and live probes.
+  // Rationale: docs/job-board-index-notes.md#t105-17
   id: string;
   text: string;
   hostedUrl: string;
@@ -1192,8 +1147,7 @@ export function leverSalary(r?: { min?: number; max?: number; currency?: string;
   const sym = CURRENCY_SYMBOL[r.currency ?? ""] ?? (r.currency ? `${r.currency} ` : "");
   const min = typeof r.min === "number" && r.min > 0 ? r.min : null;
   const max = typeof r.max === "number" && r.max > 0 ? r.max : null;
-  // The vendor's own interval, through the one formatter whose output the
-  // parser reads back to the same figures (statedPayText), when it maps.
+  // Rationale: docs/job-board-index-notes.md#t105-18
   const period = vendorPayPeriod(r.interval);
   if (period !== null) {
     const stated = statedPayText(period, min ?? max, min !== null ? max : null, r.currency ?? null, CURRENCY_SYMBOL[r.currency ?? ""] ?? null);
@@ -1285,7 +1239,7 @@ export function statesTheSameMoney(a: string | null, b: string | null, country?:
   const x = parseSalaryStructured(a, country ?? null, null);
   const y = parseSalaryStructured(b, country ?? null, null);
   if (!x || !y) return false;
-  const samePeriod = x.period === null || y.period === null || x.period === y.period;
+  const samePeriod = x.period === null || y.period === null || x.periodInferred || y.periodInferred || x.period === y.period;
   return samePeriod && x.min === y.min && x.max === y.max && x.currency === y.currency;
 }
 
@@ -1673,8 +1627,7 @@ export function normalizeRecruitee(raw: { offers?: RecruiteeOffer[] }, company: 
               ?? `${sal.currency ? sal.currency + " " : ""}${sal.min} - ${sal.max} ${STATED_PAY_PERIOD_WORD[salPeriod]}`.trim()
             : `${sal.currency ? sal.currency + " " : ""}${sal.min} - ${sal.max}${sal.type ? ` ${sal.type}` : ""}`.trim())
         : null;
-      // Hybrid first — see the SmartRecruiters note; Recruitee exposes all
-      // three booleans and a hybrid offer commonly sets `remote` too.
+      // Rationale: docs/job-board-index-notes.md#t105-19
       const workMode = o.hybrid === true ? "hybrid" as const
         : o.remote === true ? "remote" as const
         : o.on_site === true ? "onsite" as const
@@ -1700,8 +1653,7 @@ export function normalizeRecruitee(raw: { offers?: RecruiteeOffer[] }, company: 
     .filter((j) => j.applyUrl !== "" && j.title !== "");
 }
 
-/** Personio's official XML feed ({token}.jobs.personio.de/xml). `host` is the
- *  feed host that answered (.de or .com) so Apply lands on the right domain. */
+// Rationale: docs/job-board-index-notes.md#t105-20
 export function normalizePersonio(xml: string, company: string, token: string, host: string): JobPosting[] {
   return xmlBlocks(xml, "position")
     .map((block) => {
@@ -1710,8 +1662,7 @@ export function normalizePersonio(xml: string, company: string, token: string, h
       const office = xmlValue(block, "office") ?? "";
       const department = xmlText(block, "department");
       const schedule = xmlValue(block, "schedule") ?? "";
-      // <schedule> is an enum (full-time | part-time | …), NOT a description —
-      // the "never infer from prose" rule is intact.
+      // Rationale: docs/job-board-index-notes.md#t105-21
       const workMode = detectWorkMode(office, title, schedule);
       // Rationale: docs/job-board-index-notes.md#n1007-const-pay-xmlblocks-block-salaryinformat
       const pay = xmlBlocks(block, "salaryInformation")[0];
@@ -1738,9 +1689,7 @@ export function normalizePersonio(xml: string, company: string, token: string, h
             type: xmlValue(pay, "type"),
           })
           : null,
-        // <schedule> is full-time | part-time | full-or-part-time; the mapper
-        // reads full-or-part-time as full_time (the role CAN be full-time).
-        // A part-time schedule keeps part_time: the stored type is the re-sweep's only part-time signal (n1421).
+        // Rationale: docs/job-board-index-notes.md#t105-22
         employmentType: (et !== "permanent" && normalizeEmploymentType(schedule) !== "part_time" && normalizeEmploymentType(et)) || normalizeEmploymentType(schedule),
         // Rationale: docs/job-board-index-notes.md#n1008-employmenttypetext-schedule-null
         employmentTypeText: schedule || null,
@@ -1846,8 +1795,7 @@ export function icimsCountry(feedCode: unknown, location: string | null | undefi
   if (code === null) return detectCountry(location);
   const first = String(location ?? "").split(";")[0].slice(0, 300);
   if (statedCountry(first) === code) return code; // the place names the code's own country (n1425)
-  // A non-US/CA code stands on a bare code that is its own subdivision ("Chennai, TN" with IN), never on a state or
-  // province in words, nor FR at "Paris, TX" or GB at "London, ON" (S14X-120).
+  // Rationale: docs/job-board-index-notes.md#t105-23
   const sub = (P_US_STATE_CODE.exec(first) ?? P_CA_PROV_CODE.exec(first))?.[1];
   if (sub && OWN_SUBDIVISIONS[code]?.includes(sub) && !P_US_STATE_NAME.test(first) && !P_CA_PROV_NAME.test(first) && !COUNTRY_PATTERNS.some(([re, c]) => (c === "US" || c === "CA") && re.test(first))) return code;
   const notOwn = (m: RegExpExecArray | null) => !!m?.[1] && m[1] !== code;
@@ -2010,8 +1958,7 @@ export function extractPaylocityPageData(html: string): { items: PaylocityJobIte
     if (!Array.isArray(data.Jobs)) return null;
     return {
       items: data.Jobs as PaylocityJobItem[],
-      // The board's self-chosen display name — census tooling reads it so a
-      // token never has to ship with a guessed employer name.
+      // Rationale: docs/job-board-index-notes.md#t105-24
       moduleTitle: typeof data.ModuleTitle === "string" && data.ModuleTitle.trim() ? data.ModuleTitle.trim() : null,
     };
   } catch {
@@ -2059,8 +2006,7 @@ export function normalizePaylocity(items: PaylocityJobItem[], company: string, t
         workMode,
         remote: workMode === "remote",
         department: dept,
-        // The feed states a real publish date; the shared ingest window drops
-        // anything older, so no pre-filtering here.
+        // Rationale: docs/job-board-index-notes.md#t105-25
         postedAt: safeIso(j.PublishedDate),
         category: categorize(title, dept),
         // Rationale: docs/job-board-index-notes.md#n1020-salary-null
@@ -2167,8 +2113,7 @@ export function normalizeAdp(items: AdpJobRequisition[], company: string, token:
       const employmentType = normalizeEmploymentType(
         String(j.workLevelCode?.shortName ?? "").toLowerCase().split("/")[0].replace(/\b(hourly|salaried|salary|employee)\b/g, " ").trim(),
       );
-      // No structured work-mode field anywhere in the measured payloads —
-      // text detection or nothing, per the trinary-or-nothing contract.
+      // Rationale: docs/job-board-index-notes.md#t105-26
       const workMode = detectWorkMode(location, title, dept);
       return {
         id: `adp:${token}:${reqId}`,
@@ -2180,8 +2125,7 @@ export function normalizeAdp(items: AdpJobRequisition[], company: string, token:
         workMode,
         remote: workMode === "remote",
         department: dept,
-        // A real ISO timestamp with offset; the shared ingest window does the
-        // age filtering, the adapter does none of its own.
+        // Rationale: docs/job-board-index-notes.md#t105-27
         postedAt: safeIso(j.postDate),
         category: categorize(title, dept),
         salary: adpSalary(adpField(j.customFieldGroup?.stringFields, "SalaryRange")?.stringValue),
@@ -2234,8 +2178,7 @@ function logUnmappedUkgLocationType(raw: unknown): void {
 export function ukgBoardParams(token: string): { pod: string; tenant: string; board: string } | null {
   const [pod, tenant, board] = String(token ?? "").split("~");
   if (!pod || !tenant || !board) return null;
-  // The pod is part of the hostname; anything but the known shapes is a
-  // malformed token, not a new pod to trust blindly.
+  // Rationale: docs/job-board-index-notes.md#t105-28
   if (!/^recruiting[0-9]*$/.test(pod)) return null;
   return { pod, tenant, board };
 }
@@ -2246,6 +2189,8 @@ const UKG_ALPHA3: Record<string, string> = {
   DEU: "DE", FRA: "FR", ESP: "ES", ITA: "IT", NLD: "NL", BEL: "BE", CHE: "CH",
   AUT: "AT", SWE: "SE", NOR: "NO", DNK: "DK", FIN: "FI", POL: "PL", PRT: "PT",
   MEX: "MX", BRA: "BR", JPN: "JP", CHN: "CN", SGP: "SG", ZAF: "ZA", ARE: "AE",
+  KAZ: "KZ", PHL: "PH", TWN: "TW", KOR: "KR", CRI: "CR", ISR: "IL", HKG: "HK", MYS: "MY", THA: "TH",
+  IDN: "ID", VNM: "VN", ARG: "AR", COL: "CO", CHL: "CL", TUR: "TR", ROU: "RO", HUN: "HU", CZE: "CZ",
 };
 
 export function normalizeUkg(items: UkgOpportunity[], company: string, token: string): JobPosting[] {
@@ -2340,8 +2285,7 @@ export function normalizePinpoint(items: PinpointPosting[], company: string, tok
     .map((j) => {
       const loc = j.location ?? {};
       const location = String(loc.name || [loc.city, loc.province].filter(Boolean).join(", ") || "").trim();
-      // Detect from ALL location fields — the display name alone often lacks
-      // the province/country ("Hybrid - Toronto").
+      // Rationale: docs/job-board-index-notes.md#t105-29
       const locFull = [loc.name, loc.city, loc.province, loc.country].filter(Boolean).join(", ");
       const title = String(j.title ?? "").trim();
       const dept = j.job?.department?.name ?? null;
@@ -2399,16 +2343,13 @@ export interface WorkdayListItem {
   bulletFields?: string[];
 }
 
-/** Relative Workday age → days, or null when unparseable. "Posted Today"=0,
- *  "Posted Yesterday"=1, "Posted N Days Ago"=N, "Posted 30+ Days Ago"=31. */
+// Rationale: docs/job-board-index-notes.md#t105-30
 // Rationale: docs/job-board-index-notes.md#n1039-const-wd_today-b-today-hoy-aujourd
 const WD_TODAY = /\b(today|hoy|aujourd'?hui|heute|vandaag|hoje|oggi|i dag|idag|今天|本日)\b|ausgeschrieben heute/i;
 const WD_YESTERDAY = /\b(yesterday|ayer|hier|gestern|gisteren|ontem|ieri|i går|igår|昨天)\b/i;
-// Day nouns across the locales Workday serves. Chinese/Japanese carry no word
-// boundaries, so they are matched as bare characters.
+// Rationale: docs/job-board-index-notes.md#t105-31
 const WD_DAY_WORD = /\b(days?|d[ií]as?|jours?|tagen?|tage|dagen?|dagar?|giorni?|giorno|päivää?)\b|[天日]/i;
-// "more than N" in the same locales, plus Workday's own "N+" shorthand and
-// the trailing "or more" forms (fr "ou plus", de "oder mehr", zh "以上").
+// Rationale: docs/job-board-index-notes.md#t105-32
 const WD_MORE_THAN = /\+|\bm[áa]s de\b|\bplus de\b|\bmehr als\b|\bmeer dan\b|\bmais de\b|\bpi[uù] di\b|\bover\b|\bou plus\b|\boder mehr\b|\bo m[áa]s\b|\bof meer\b|\bou mais\b|超過|超过|以上/i;
 
 export function workdayPostedDays(postedOn: string | null | undefined): number | null {
@@ -2416,16 +2357,25 @@ export function workdayPostedDays(postedOn: string | null | undefined): number |
   const s = String(postedOn).toLowerCase();
   if (WD_TODAY.test(s)) return 0;
   if (WD_YESTERDAY.test(s)) return 1;
-  // A day word is required before any number is believed — see the location
-  // tenant above.
+  // Rationale: docs/job-board-index-notes.md#t105-33
   if (!WD_DAY_WORD.test(s)) return null;
   const num = s.match(/(\d{1,4})/);
   if (!num) return null;
   const n = Number(num[1]);
   if (!Number.isFinite(n) || n < 0 || n > 3650) return null;
-  // "30+" and "more than 30" both mean strictly more than 30, so they must
-  // land past the cap rather than exactly on it.
+  // Rationale: docs/job-board-index-notes.md#t105-34
   return WD_MORE_THAN.test(s) ? n + 1 : n;
+}
+
+// A tenant that leaves locationsText out of its feed (Corewell Health, read 2026-12-20: 20 of 20 rows)
+// still files the job under its town: "/job/Royal-Oak-MI/Cook_R237181". Read ONLY when the feed is blank
+// and only as Town-ST; a building, a bare town, "/job/Project-Manager_RQ234178" name no place we trust.
+const WD_PATH_TOWN = new RegExp(`^/job/([A-Z](?:c[A-Z])?[a-z]+(?:-(?:[A-Z](?:c[A-Z])?[a-z]+|du|de|la|of|the)){0,3})-(${[...US_STATE_CODES].join("|")})/[^/]+$`);
+const WD_PATH_NOT_TOWN = /\b(?:remote|virtual|home|office|campus|locations?|multiple|various|hospital|cent(?:er|re)|clinic|plant|store|site|building|headquarters|corporate|region(?:al)?|field|statewide|area|county|main|anywhere|warehouse|facility|branch|district|department|university|college|school|medical|health|airport|mall)\b/i;
+export function workdayPathPlace(externalPath: string): string | null {
+  const m = WD_PATH_TOWN.exec(externalPath);
+  const town = m ? m[1].replace(/-/g, " ") : "";
+  return town && !WD_PATH_NOT_TOWN.test(town) ? `${town}, ${m![2]}` : null;
 }
 
 export function normalizeWorkday(items: WorkdayListItem[], company: string, token: string): JobPosting[] {
@@ -2440,9 +2390,10 @@ export function normalizeWorkday(items: WorkdayListItem[], company: string, toke
       const path = String(j.externalPath ?? "");
       // Requisition id: the `_JR…` suffix on the path, else the first bulletField.
       const reqId = path.split("_").pop() || (Array.isArray(j.bulletFields) ? j.bulletFields[0] : "") || "";
-      const loc = String(j.locationsText ?? "").trim();
-      // "2 Locations" is a multi-site placeholder, not a place — keep it as
-      // display text but it won't resolve to a country (honest).
+      const stated = String(j.locationsText ?? "").trim();
+      const fromPath = stated ? null : workdayPathPlace(path);
+      const loc = stated || fromPath || "";
+      // Rationale: docs/job-board-index-notes.md#t105-35
       const days = workdayPostedDays(j.postedOn);
       const stale = days !== null && days > 30; // Workday says it's past our cap
       // Rationale: docs/job-board-index-notes.md#n1041-const-workmode-detectworkmode-loc-string
@@ -2454,6 +2405,7 @@ export function normalizeWorkday(items: WorkdayListItem[], company: string, toke
         company,
         title: String(j.title ?? "").trim(),
         location: loc,
+        ...(fromPath ? { placeFromPath: true as const } : {}),
         workMode,
         remote: workMode === "remote",
         department: null,
@@ -2498,8 +2450,7 @@ export function normalizeOracle(items: OracleReq[], company: string, token: stri
       const title = String(j.Title ?? "").trim();
       const location = String(j.PrimaryLocation ?? "").trim();
       const id = String(j.Id ?? "").trim();
-      // PostedDate is a plain YYYY-MM-DD the employer stated — keep it as a
-      // real date (unlike Workday's relative "Posted 3 Days Ago").
+      // Rationale: docs/job-board-index-notes.md#t105-36
       const posted = /^\d{4}-\d{2}-\d{2}/.test(String(j.PostedDate ?? ""))
         ? new Date(`${String(j.PostedDate).slice(0, 10)}T00:00:00Z`).toISOString()
         : null;
@@ -2518,8 +2469,7 @@ export function normalizeOracle(items: OracleReq[], company: string, token: stri
         postedAt: posted,
         category: categorize(title, dept),
         salary: null, // ORC exposes no structured compensation on the list payload
-        // PrimaryLocationCountry is a 2-letter ISO code straight from the
-        // employer — trust it over parsing the free-text location.
+        // Rationale: docs/job-board-index-notes.md#t105-37
         country: (typeof j.PrimaryLocationCountry === "string" && /^[A-Za-z]{2}$/.test(j.PrimaryLocationCountry))
           ? j.PrimaryLocationCountry.toUpperCase()
           : detectCountry(location),
@@ -2577,8 +2527,7 @@ export interface JobFilter {
   companies?: string[];
 }
 
-// Multi-term AND across title+company+department; location is its own field
-// so "engineer berlin" in q doesn't silently return nothing.
+// Rationale: docs/job-board-index-notes.md#t105-38
 export function filterJobs(jobs: JobPosting[], f: JobFilter): JobPosting[] {
   const terms = (f.q ?? "").toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
   const loc = (f.location ?? "").toLowerCase().trim();
@@ -2609,7 +2558,7 @@ export function sortJobs(jobs: JobPosting[]): JobPosting[] {
 // Rationale: docs/job-board-index-notes.md#n1251-interface-usajobsremuneration-minimumran
 interface UsajobsRemuneration { MinimumRange?: unknown; MaximumRange?: unknown; RateIntervalCode?: unknown; Description?: unknown }
 /** UserArea.Details: where the API puts the summary, the duties and the telework fields (S8-023). */
-interface UsajobsDetails { JobSummary?: unknown; MajorDuties?: unknown; TeleworkEligible?: unknown; RemoteIndicator?: unknown }
+interface UsajobsDetails { JobSummary?: unknown; MajorDuties?: unknown; TeleworkEligible?: unknown; RemoteIndicator?: unknown; WhoMayApply?: unknown; HiringPath?: unknown }
 interface UsajobsDescriptor {
   PositionID?: unknown; PositionTitle?: unknown; OrganizationName?: unknown; DepartmentName?: unknown;
   PositionLocation?: Array<{ LocationName?: unknown; CountryCode?: unknown }>; PositionLocationDisplay?: unknown;
@@ -2643,6 +2592,15 @@ export function usajobsDescriptions(items: unknown, token: string): Map<string, 
   return out;
 }
 
+/** Details.WhoMayApply ({Name, Code}, or a bare string) as the agency words it, and Details.HiringPath's codes ("public", "fed-internal-search", ...). Rationale: docs/job-board-index-notes.md#n1608-who-may-apply */
+export function usajobsWhoMayApply(det: UsajobsDetails): { whoMayApply: string | null; hiringPaths: string[] | null } {
+  const w = det.WhoMayApply;
+  const name = String((w && typeof w === "object" ? (w as { Name?: unknown }).Name : w) ?? "").replace(/\s+/g, " ").trim().slice(0, 300);
+  const paths = (Array.isArray(det.HiringPath) ? det.HiringPath : det.HiringPath == null ? [] : [det.HiringPath])
+    .map((x) => String(x ?? "").trim().toLowerCase().slice(0, 60)).filter(Boolean).slice(0, 20);
+  return { whoMayApply: name || null, hiringPaths: paths.length ? [...new Set(paths)] : null };
+}
+
 const USAJOBS_US_TERRITORY = /^(puerto rico|guam|american samoa|northern mariana islands|(u\.?s\.? )?virgin islands(,? u\.?s\.?)?|wake island|midway islands?|johnston atoll)$/i;
 export function normalizeUsajobs(items: UsajobsItem[], _company: string, token: string): JobPosting[] {
   return (Array.isArray(items) ? items : [])
@@ -2651,8 +2609,7 @@ export function normalizeUsajobs(items: UsajobsItem[], _company: string, token: 
       const det = d.UserArea?.Details ?? {};
       const externalId = usajobsId(wrap, d);
       const title = String(d.PositionTitle ?? "").trim();
-      // The agency IS the employer here; OrganizationName is the parent
-      // department, DepartmentName the sub-agency. Prefer the specific one.
+      // Rationale: docs/job-board-index-notes.md#t105-39
       const agency = String(d.OrganizationName ?? d.DepartmentName ?? "").trim();
       const first = Array.isArray(d.PositionLocation) && d.PositionLocation.length ? d.PositionLocation[0] : null;
       const loc = first ? String(first.LocationName ?? "").trim() : String(d.PositionLocationDisplay ?? "").trim();
@@ -2678,7 +2635,7 @@ export function normalizeUsajobs(items: UsajobsItem[], _company: string, token: 
         : null;
       // Rationale: docs/job-board-index-notes.md#n1048-const-cc-string-first-countrycode-trim
       const cc = String(first?.CountryCode ?? "").trim();
-      const country = (cc ? detectCountry(cc) : null) ?? detectCountry(loc) ?? (!cc || /united states/i.test(cc) || USAJOBS_US_TERRITORY.test(cc) ? "US" : null);
+      const country = (cc ? detectCountry(cc) : null) ?? (USAJOBS_US_TERRITORY.test(cc) ? "US" : detectCountry(loc)) ?? (!cc || /united states/i.test(cc) ? "US" : null);
       return {
         id: `usajobs:${token}:${externalId}`,
         source: "usajobs" as const,
@@ -2697,6 +2654,7 @@ export function normalizeUsajobs(items: UsajobsItem[], _company: string, token: 
         country,
         // PositionEndDate when no ApplicationCloseDate. Both are zoneless Eastern wall time.
         closesAt: easternClose(d.ApplicationCloseDate) ?? easternClose(d.PositionEndDate),
+        ...usajobsWhoMayApply(det),
         applyUrl: safeUrl(String(d.ApplyURI?.[0] ?? d.PositionURI ?? "")),
       };
     })
@@ -2831,8 +2789,7 @@ export function planOracleSubsiteVisit(args: {
       if (fullRead && anyLiveSibling && mine) plan.shedMineIds.push(mine);
       continue;
     }
-    // This site serves it and is the best live holder (or the only ranked
-    // one). Shed lower-ranked live copies, and every stamped ranked copy.
+    // Rationale: docs/job-board-index-notes.md#t105-40
     for (const h of rows) {
       if (h.token === token || h.rank === null) continue;
       if (h.missing !== true && h.rank <= rank) continue;

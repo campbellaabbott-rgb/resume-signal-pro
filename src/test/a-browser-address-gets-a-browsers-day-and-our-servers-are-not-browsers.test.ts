@@ -219,7 +219,7 @@ describe("the handler: who is counted, and what a refusal is", () => {
     await post({});
     expect(db.checks).toHaveLength(2);
     expect(db.checks[1].args.p_bare, "no Origin and no Referer").toBe(true);
-    expect([...BUDGETED_ACTIONS].sort()).toEqual(["application-questions", "company-suggest", "detail", "exists", "facets", "list", "semantic-search", "verify"]);
+    expect([...BUDGETED_ACTIONS].sort()).toEqual(["application-questions", "company-suggest", "detail", "exists", "facets", "list", "long-open", "resolve", "semantic-search", "verify"]);
   });
 
   it("with no country header, as on Supabase's edge, a mainland-China address is counted as CN and any other as XX", async () => {

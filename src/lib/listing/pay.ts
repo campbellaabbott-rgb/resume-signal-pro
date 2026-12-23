@@ -36,7 +36,11 @@ const PAY_BASIS_ALREADY_SAID: Record<PayBasisKey, RegExp> = {
   year: /\byear|\byearly\b|\bannual|\bannum\b|\bp\.?a\.?\b|\/\s*(yr|year)\b/,
 };
 
-/** The employer's period, or null for anything outside the five. Never inferred from an amount. */
+/**
+ * The row's period, or null for anything outside the five. This page infers
+ * nothing from an amount; since job-board .114 the board itself stores "hour"
+ * for a US dollar figure whose size can only be an hourly rate.
+ */
 export function statedPeriod(salaryPeriod: string | null | undefined): PayBasisKey | null {
   if (typeof salaryPeriod !== "string") return null;
   const key = salaryPeriod.trim().toLowerCase();

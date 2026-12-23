@@ -26,7 +26,9 @@ const BOARD = strip(read("supabase/functions/job-board/index.ts"));
 const API = strip(read("supabase/functions/public-api/index.ts"));
 const MCP = strip(read("supabase/functions/agent-mcp/index.ts"));
 const JOBS = strip(read("src/pages/Jobs.tsx"));
-const LIVE = strip(read("src/components/LiveMatches.tsx"));
+// The report card renders lib/resume-matches findResumeMatches (2026-12-19), so
+// its scorer calls are read from both files.
+const LIVE = strip(read("src/components/LiveMatches.tsx")) + "\n" + strip(read("src/lib/resume-matches.ts"));
 
 describe("the scorer in its own isolate", () => {
   it("(4) job-fit exists, is registered, and carries both actions with the same bounds", () => {
@@ -35,7 +37,10 @@ describe("the scorer in its own isolate", () => {
     expect(FIT).toMatch(/action === "fit-terms"/);
     expect(FIT).toMatch(/action === "fit-batch"/);
     expect(FIT).toMatch(/const FIT_BATCH_MAX = 20;/);
-    expect(FIT).toMatch(/const FIT_DESC_CHARS = 20_000;/);
+    // The description bound moved into the scorer job-fit and the tracker
+    // share (_shared/board-fit.ts, 2026-11-21.1): still job-board's 20,000.
+    expect(FIT).toMatch(/import \{ scoreBoardPosting \} from "\.\.\/_shared\/board-fit\.ts";/);
+    expect(strip(read("supabase/functions/_shared/board-fit.ts"))).toMatch(/export const BOARD_FIT_DESC_CHARS = 20_000;/);
     expect(FIT, "same rate-limit bucket as the job-board copy, so a reader has ONE daily allowance").toMatch(/p_function: "job-board-fit"/);
     expect(read("supabase/config.toml")).toMatch(/\[functions\.job-fit\]\n\s+verify_jwt = false/);
   });
@@ -123,8 +128,13 @@ describe("the scorer in its own isolate", () => {
     // withheld beside the federal feed (owner decision 2026-10-08).
     // 2026-10-11.1 adds GET /v1/jobs/{id}/application and opens POST /v1/fit
     // to a confirmed free key at 25 calls a day (owner decisions 2026-10-11).
-    expect(API, "a new endpoint or field is a new API version").toMatch(/"2026-10-11\.1"/);
-    for (const old of ["2026-08-26\\.1", "2026-09-03\\.1", "2026-09-09\\.1", "2026-09-17\\.1", "2026-09-23\\.1", "2026-09-27\\.1", "2026-09-30\\.1", "2026-10-08\\.1", "2026-10-09\\.1"]) {
+    // 2026-11-19.1 (OD16) hands on the labelled federal rows with three new
+    // fields (closes_at, who_may_apply, hiring_paths) and a federal block.
+    // 2026-11-21.1 (lane fix/1121-connector-errors) serves GET /v1/openapi.json
+    // and adds getAKey, keylessSample, page.maxLimit, disclosures.limitCapped,
+    // disclosures.countryRead, coverage.feedFreshness and the refill fields.
+    expect(API, "a new endpoint or field is a new API version").toMatch(/const API_VERSION = "2026-11-21\.1"/);
+    for (const old of ["2026-08-26\\.1", "2026-09-03\\.1", "2026-09-09\\.1", "2026-09-17\\.1", "2026-09-23\\.1", "2026-09-27\\.1", "2026-09-30\\.1", "2026-10-08\\.1", "2026-10-09\\.1", "2026-10-11\\.1", "2026-11-19\\.1"]) {
       expect(API, `the API still reports the superseded version ${old}`)
         .not.toMatch(new RegExp(`"${old}"`));
     }

@@ -8,7 +8,8 @@
  *  - the owner's OD14(b) yes is recorded: an ownerDecided key in docs/deploy-ledger.json whose name starts
  *    OD14-ASHBY (the bug round's two owner-gated halves use that spelling) or reads OD14(b); and
  *  - the stop is built: no function under supabase/functions requests that path, and FORM_READER_VENDORS
- *    no longer lists the vendor.
+ *    no longer lists the vendor, or the same file's FORM_STOPPED_VENDORS lists it (lane SH's stop on main keeps
+ *    the reader's name and answers "withheld" before any request).
  *
  * Both catalogue tests of .103 (row A, and the dead and moved boards) judge through this one module, so the
  * build cannot treat an Ashby add one way and an Ashby repoint another.
@@ -48,8 +49,11 @@ export function ashbyQuestionsStillAsked(files: Record<string, string>): string[
     if (!text.includes(ASHBY_QUESTIONS_PATH) && !/FORM_READER_VENDORS/.test(text)) continue;
     const code = codeOf(text);
     if (code.includes(ASHBY_QUESTIONS_PATH)) why.push(`${path} requests ${ASHBY_QUESTIONS_PATH}`);
-    const list = /export const FORM_READER_VENDORS[^=]*=\s*\[([^\]]*)\]/.exec(code)?.[1];
-    if (list !== undefined && /["']ashby["']/.test(list)) why.push(`${path}: FORM_READER_VENDORS lists ashby`);
+    const listed = (name: string) => {
+      const list = new RegExp(`export const ${name}[^=]*=\\s*\\[([^\\]]*)\\]`).exec(code)?.[1];
+      return list !== undefined && /["']ashby["']/.test(list);
+    };
+    if (listed("FORM_READER_VENDORS") && !listed("FORM_STOPPED_VENDORS")) why.push(`${path}: FORM_READER_VENDORS lists ashby and FORM_STOPPED_VENDORS does not`);
   }
   return why;
 }

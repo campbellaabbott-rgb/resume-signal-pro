@@ -24,6 +24,8 @@
  * answer says so in locationInterpreted; n1461's cost (a row listing several
  * cities filed under another country's code) is the price, stated there.
  */
+import { spellingsOf } from "./helpers/city-state-spellings";
+import { AUSTIN_METRO } from "../../supabase/functions/_shared/location-terms";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { placeTerms } from "../../supabase/functions/job-board/query-place";
 import { locationTerms } from "../../supabase/functions/_shared/location-terms";
@@ -34,28 +36,33 @@ vi.setConfig({ testTimeout: 30_000, hookTimeout: 120_000 });
 
 describe("job-board: 'City, ST' however the model types it is the city in that state", () => {
   it.each([
-    ["Austin, TX 78701", ["Austin, TX", "Austin, Texas", "Austin,TX"]],
-    ["Salt Lake City, UT 84101", ["Salt Lake City, UT", "Salt Lake City, Utah", "Salt Lake City,UT"]],
-    ["Austin TX", ["Austin, TX", "Austin, Texas", "Austin,TX", "Austin TX"]],
-    ["New York NY", ["New York, NY", "New York, New York", "New York,NY", "New York NY"]],
-    ["Washington DC", ["Washington, DC", "Washington, District of Columbia", "Washington,DC", "Washington DC"]],
-    ["Washington, D.C.", ["Washington, DC", "Washington, District of Columbia", "Washington,DC", "Washington, D.C."]],
-    ["Seattle WA 98101", ["Seattle, WA", "Seattle, Washington", "Seattle,WA", "Seattle WA 98101"]],
-    ["Carson City Nevada", ["Carson City, NV", "Carson City, Nevada", "Carson City,NV", "Carson City Nevada"]],
+    ["Columbus, OH 43215", spellingsOf("Columbus", "OH", "Ohio")],
+    ["Salt Lake City, UT 84101", spellingsOf("Salt Lake City", "UT", "Utah")],
+    ["Columbus OH", spellingsOf("Columbus", "OH", "Ohio")],
+    // A city with a metro of its own searches the metro however it is typed (2026-12-19).
+    ["Austin TX", AUSTIN_METRO],
+    // In small letters after a known city too (2026-12-21): "houston tx" found 179 postings, "Houston, TX" 3,903.
+    ["austin tx", AUSTIN_METRO],
+    ["Austin, TX 78701", AUSTIN_METRO],
+    ["New York NY", spellingsOf("New York", "NY", "New York")],
+    ["Washington DC", spellingsOf("Washington", "DC", "District of Columbia")],
+    ["Washington, D.C.", [...spellingsOf("Washington", "DC", "District of Columbia"), "Washington, D.C."]],
+    ["Seattle WA 98101", spellingsOf("Seattle", "WA", "Washington")],
+    ["Carson City Nevada", [...spellingsOf("Carson City", "NV", "Nevada"), "Carson City Nevada"]],
   ])("%s", (typed, terms) => {
     expect(placeTerms(typed)).toEqual({ terms, expandedFrom: typed });
   });
 
   it("what was typed stays a term unless a generated spelling already holds it", () => {
-    for (const typed of ["Austin TX", "Washington DC", "New York NY", "Seattle WA 98101"]) {
+    for (const typed of ["Columbus OH", "Washington DC", "New York NY", "Carson City Nevada"]) {
       expect(placeTerms(typed).terms, typed).toContain(typed);
     }
-    expect(placeTerms("Austin, TX").terms).toEqual(["Austin, TX", "Austin, Texas", "Austin,TX"]);
+    expect(placeTerms("Columbus, OH").terms).toEqual(spellingsOf("Columbus", "OH", "Ohio"));
   });
 
   it.each([
     "Colorado or Utah",
-    "austin tx",
+    "remote or",
     "Remote US",
     "Kansas City",
     "New York",

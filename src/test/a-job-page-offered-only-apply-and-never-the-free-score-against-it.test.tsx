@@ -13,11 +13,19 @@
  * WHAT THIS HOLDS. A live posting with a description shows the free fit check
  * ("Check my fit, free" since the page took the board's listing vocabulary,
  * 2026-10-12; it read "Score my résumé against this job (free)" before);
- * pressing it stores the posting for the scanner through the same hand-off
- * the scanner reads, lands on "/resume-checker#upload" (the scanner's address since the homepage switch-over), and is counted (with the page view
- * that is its denominator). A description too short for the scanner to accept
- * offers no button that would do nothing. Apply on the employer's site stays
- * the first action.
+ * pressing it is counted (with the page view that is its denominator) and,
+ * SINCE 2026-12-22, opens the board's fit panel on the page instead of
+ * leaving it (owner: "make it as easy as possible, like a couple of
+ * clicks"): with no résumé it asks for one once, then scores; the scored
+ * answer's "Full report" (since round 2 it is offered only once there is an
+ * answer, the ask itself is kept to the résumé) stores
+ * the posting for the scanner through the same hand-off the scanner reads
+ * and lands on "/resume-checker#upload" (the scanner's address since the
+ * homepage switch-over), as the button itself used to. A description too
+ * short to score (or none) no longer hides the button (Check fit round 3,
+ * 2026-12-22): the panel opens on the employer's own page and a box to paste
+ * the description into, with no scoring call that could only say there is
+ * nothing to score. Apply on the employer's site stays the first action.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { allowAnalytics } from "./helpers/analytics-consent";
@@ -73,20 +81,31 @@ beforeEach(() => { invoke.mockReset(); clearBoardBudgetRefusal(); sessionStorage
 afterEach(() => { cleanup(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); clearBoardBudgetRefusal(); });
 
 describe("a job page offers the free score against its own posting", () => {
-  it("the button hands the posting to the scanner, lands on the uploader, and is counted with its page view", async () => {
+  it("the button opens the fit panel in place, is counted, and its Full report hands the posting to the scanner", async () => {
     const sent = hookFetch();
-    invoke.mockResolvedValue({ data: { job: row(), description: DESCRIPTION }, error: null });
+    invoke.mockImplementation(async (fn: string) => fn === "job-fit"
+      ? { data: { fits: { "greenhouse:acme:4012345": 41 }, matched: { "greenhouse:acme:4012345": ["reconciliations"] }, missing: { "greenhouse:acme:4012345": ["audit"] } }, error: null }
+      : { data: { job: row(), description: DESCRIPTION }, error: null });
     at();
     const button = await screen.findByRole("button", { name: "Check my fit, free" });
     await waitFor(() => expect(sent().some((b) => b.testName === "job_page" && b.variant === "posting_view")).toBe(true));
     expect(sent().find((b) => b.variant === "posting_view")!.metadata?.page).toBe(PATH);
 
     fireEvent.click(button);
-    expect((await screen.findByTestId("scanner")).textContent).toBe("/resume-checker#upload");
+    // In place: the panel asks for the résumé once (none is held in this tab).
+    expect(await screen.findByText("Add your résumé once")).toBeTruthy();
+    expect(screen.queryByTestId("scanner")).toBeNull();
     await waitFor(() => expect(sent().some((b) => b.testName === "job_page" && b.variant === "score_against_job")).toBe(true));
+    expect(screen.queryByRole("button", { name: "Full report" }), "the ask is only the résumé").toBeNull();
+    fireEvent.change(await screen.findByLabelText("Your résumé text"), { target: { value: "Staff accountant. Month-end close, reconciliations, GAAP, NetSuite, Excel. ".repeat(3) } });
+    fireEvent.click(screen.getByRole("button", { name: "Score this job" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Full report" }));
+    expect((await screen.findByTestId("scanner")).textContent).toBe("/resume-checker#upload");
     // What the scanner will read on mount: this posting, whole.
+    // ...and the résumé it was scored with, so the scanner does not ask again.
     expect(takeJdHandoff()).toEqual({
       jd: DESCRIPTION, title: "Staff Accountant", company: "Acme", applyUrl: "https://boards.greenhouse.io/acme/jobs/4012345",
+      resumeText: expect.stringContaining("Staff accountant. Month-end close"),
     });
   });
 
@@ -98,10 +117,14 @@ describe("a job page offers the free score against its own posting", () => {
     expect(apply.compareDocumentPosition(score) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("a description the scanner would refuse offers no button", async () => {
+  it("a description too short to score opens the employer's page and a paste box, with no scoring call", async () => {
     invoke.mockResolvedValue({ data: { job: row(), description: "Short blurb." }, error: null });
+    sessionStorage.setItem("rb_board_resume", "Staff accountant. Month-end close, reconciliations, GAAP, NetSuite, Excel. ".repeat(3));
     at();
-    await screen.findByRole("heading", { level: 1, name: "Staff Accountant" });
-    expect(screen.queryByRole("button", { name: /Check my fit/ })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Check my fit, free" }));
+    expect(await screen.findByLabelText("Paste its description")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Open the posting/ }).getAttribute("href")).toBe("https://boards.greenhouse.io/acme/jobs/4012345");
+    expect(screen.queryByRole("button", { name: "Full report" })).toBeNull();
+    expect(invoke.mock.calls.some(([fn]) => fn === "job-fit" || fn === "application-fit"), "nothing to score, so nothing asked").toBe(false);
   });
 });

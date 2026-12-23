@@ -4,28 +4,30 @@
  *
  * A key minted for a person's AI could only be replaced by minting another,
  * and the account page never said one existed; the market pulse could only be
- * left from a link in one of its mails. Two cards, read from account-settings
- * in one call:
+ * left from a link in one of its mails. Both are read from account-settings in
+ * one call; the mail half sits inside the one email card (2026-12-21):
  *   - Connected AIs (#connected): each live key this account minted, by its
  *     prefix, with when it was made and last used, and Revoke, which stops it
  *     at once. Never the key itself: it is shown once, when minted.
- *   - Email preferences (#mail): the market pulse rows under the account's
+ *   - EmailPreferencesCard (#mail, in NotificationsPanel): the market pulse rows under the account's
  *     proven address, each with Stop, and a plain sentence when that address
- *     is on the do-not-mail list (S14X-107). Saved-search alerts are switched on
- *     their own card; every other mail we send carries its own unsubscribe
- *     link. While the address is unproven the card says so instead of listing
+ *     is on the do-not-mail list (S14X-107). While the address is unproven the card says so instead of listing
  *     a list that may be a stranger's.
  * A failed read says so with Try again; it never shows an empty list as fact.
  * Every string goes through t(key, English default).
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { industryName } from "@/lib/version-name";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { Bot, Mail } from "lucide-react";
+import { Bot } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { MAILBOX_PROOF_LIVE } from "@/components/account/CreditsAndPurchases";
 import { date as fmtDate } from "@/lib/format";
+import { CardBoundary } from "@/components/account-settings/CardBoundary";
+import { NotificationsPanel } from "@/components/account/NotificationsPanel";
+import { failureOf, failureText, withTimeout, type CallFailure } from "@/lib/settings-call";
 
 export type Connector = { id: string; prefix: string; name: string; createdAt: string; lastUsedAt: string | null };
 export type PulseRow = { industry: string | null; state: "subscribed" | "awaiting_confirmation" | "off" };
@@ -51,6 +53,9 @@ const day = (iso: string | null) => (iso ? fmtDate(iso) : null);
 
 export function ConnectedAIsCard({ connectors, busy, onRevoke }: { connectors: Connector[]; busy: boolean; onRevoke: (id: string) => void }) {
   const { t } = useTranslation();
+  // REVOKE ASKS FIRST (2026-12-19): one stray tap cut an AI off at once, and
+  // the only way back is connecting again with a new key.
+  const [asking, setAsking] = useState<string | null>(null);
   return (
     <div className="rounded-2xl border border-border bg-card p-5 mb-6 scroll-mt-28" id="connected" data-connected-card>
       <div className="flex items-center gap-2 mb-2">
@@ -66,6 +71,7 @@ export function ConnectedAIsCard({ connectors, busy, onRevoke }: { connectors: C
         <ul className="space-y-1.5">
           {connectors.map((c) => (
             <li key={c.id} className="text-xs border border-border/50 rounded-lg px-2.5 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1" data-connector={c.id}>
+              {c.name && <span className="text-foreground font-medium" data-connector-name>{c.name}</span>}
               <span className="font-mono text-foreground">{c.prefix}…</span>
               <span className="text-muted-foreground">{t("accountConnected.created", "Connected {{date}}", { date: day(c.createdAt) ?? "" })}</span>
               <span className="text-muted-foreground">
@@ -73,14 +79,26 @@ export function ConnectedAIsCard({ connectors, busy, onRevoke }: { connectors: C
                   ? t("accountConnected.lastUsed", "Last used {{date}}", { date: day(c.lastUsedAt) })
                   : t("accountConnected.neverUsed", "Not used yet")}
               </span>
-              <button type="button" disabled={busy} onClick={() => onRevoke(c.id)} className="ml-auto text-destructive hover:underline disabled:opacity-50">
-                {t("accountConnected.revoke", "Revoke")}
-              </button>
+              {asking === c.id ? (
+                <span className="ml-auto flex flex-wrap items-center gap-2" data-revoke-ask>
+                  <span className="text-foreground">{t("settingsCards.connected.revokeAsk", "Stop this AI reaching your account?")}</span>
+                  <button type="button" disabled={busy} onClick={() => { setAsking(null); onRevoke(c.id); }} className="min-h-[32px] px-2 rounded-md border border-destructive/40 text-destructive hover:bg-destructive/10 disabled:opacity-50">
+                    {t("settingsCards.connected.revokeYes", "Yes, revoke")}
+                  </button>
+                  <button type="button" onClick={() => setAsking(null)} className="min-h-[32px] px-2 rounded-md border border-border text-muted-foreground hover:text-foreground">
+                    {t("accountPrivacy.cancel", "Cancel")}
+                  </button>
+                </span>
+              ) : (
+                <button type="button" disabled={busy} onClick={() => setAsking(c.id)} className="ml-auto min-h-[32px] px-1 text-destructive hover:underline disabled:opacity-50">
+                  {t("accountConnected.revoke", "Revoke")}
+                </button>
+              )}
             </li>
           ))}
         </ul>
       )}
-      <p className="text-[11px] text-muted-foreground mt-2">
+      <p className="text-xs text-muted-foreground mt-2">
         {t("accountConnected.note", "Revoking stops that AI from reaching your account at once. Connecting again makes a new key.")}
       </p>
     </div>
@@ -110,11 +128,7 @@ export function EmailPreferencesCard({ mail, mailboxProven, mailStopped, busy, o
     off: t("accountMail.pulseOff", "Off"),
   };
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 mb-6 scroll-mt-28" id="mail" data-mail-card>
-      <div className="flex items-center gap-2 mb-2">
-        <Mail className="w-4 h-4 text-primary" />
-        <h2 className="font-semibold text-foreground text-sm">{t("accountMail.title", "Email preferences")}</h2>
-      </div>
+    <div data-mail-card>
       {!mailboxProven ? (
         <p className="text-xs text-muted-foreground" data-mail-unproven>
           {/* Names only a sign-in that is live (S12-002's lesson): while no
@@ -136,7 +150,7 @@ export function EmailPreferencesCard({ mail, mailboxProven, mailStopped, busy, o
               ? <span className="text-muted-foreground">{t("accountMail.pulseNone", "Not subscribed")}</span>
               : pulse.map((p, i) => (
                 <span key={`${p.industry ?? "all"}-${i}`} className="text-muted-foreground" data-pulse-state={p.state}>
-                  {p.industry ? `${p.industry.replace(/_/g, " ")}: ` : ""}{stateLabel[p.state]}
+                  {p.industry ? `${industryName(p.industry, t)}: ` : ""}{stateLabel[p.state]}
                 </span>
               ))}
             {live.length > 0 && (
@@ -145,71 +159,112 @@ export function EmailPreferencesCard({ mail, mailboxProven, mailStopped, busy, o
               </button>
             )}
           </div>
-          <p className="text-[11px] text-muted-foreground mt-2">
-            {t("accountMail.others", "Saved-search alerts are switched on and off on each saved search above. Every other mail we send carries its own unsubscribe link.")}
-          </p>
         </>
       )}
     </div>
   );
 }
 
-/** Reads account-settings once and renders both cards; revoke and stop act through it. */
+/**
+ * Reads account-settings once for the one email card and the connected AIs;
+ * revoke and stop act through it. In its own error boundary.
+ */
 export function AccountSettingsCards() {
-  const { t } = useTranslation();
+  return <CardBoundary name="connected-and-mail"><AccountSettingsCardsBody /></CardBoundary>;
+}
+
+function AccountSettingsCardsBody() {
+  const { t, i18n } = useTranslation();
   const [settings, setSettings] = useState<AccountSettings | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<CallFailure | null>(null);
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
+  const seq = useRef(0);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; seq.current++; }; }, []);
 
   const load = useCallback(async () => {
-    setFailed(false);
-    const { data, error } = await supabase.functions.invoke("account-settings", { body: { action: "read" } });
-    const body = data as AccountSettings | null;
-    if (error || !body || !Array.isArray(body.connectors)) { setFailed(true); return; }
-    setSettings(body);
+    const mine = ++seq.current;
+    setFailed(null);
+    try {
+      const { data, error } = await withTimeout(supabase.functions.invoke("account-settings", { body: { action: "read" } }));
+      if (mine !== seq.current) return;
+      const body = data as AccountSettings | null;
+      if (error || !body || !Array.isArray(body.connectors)) { setFailed(error ? failureOf(error) : "refused"); return; }
+      setSettings(body);
+    } catch (e) {
+      if (mine === seq.current) setFailed(failureOf(e));
+    }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
   const act = async (body: Record<string, unknown>, done: string) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     try {
-      const { data, error } = await supabase.functions.invoke("account-settings", { body });
+      const { data, error } = await withTimeout(supabase.functions.invoke("account-settings", { body }));
+      if (!mounted.current) return;
       if (error || !data) {
-        toast.error((await errorText(error)) ?? t("accountConnected.actionFailed", "That didn't work. Try again in a minute."));
+        const kind = error ? failureOf(error) : "refused";
+        // The server's reason is in English: it is shown only to an English
+        // page, every other language gets its own sentence (debug2).
+        const said = kind === "refused" && /^en\b/.test(i18n.language ?? "") ? await errorText(error) : undefined;
+        toast.error(kind === "refused"
+          ? (said ?? t("accountConnected.actionFailed", "That didn't work. Try again in a minute."))
+          : failureText(t, kind, ""));
         return;
       }
       toast.success(done);
       await load();
+    } catch (e) {
+      if (mounted.current) toast.error(failureText(t, failureOf(e), t("accountConnected.actionFailed", "That didn't work. Try again in a minute.")));
     } finally {
-      setBusy(false);
+      inFlight.current = false;
+      if (mounted.current) setBusy(false);
     }
   };
 
-  if (failed) {
-    return (
-      <div className="rounded-2xl border border-border bg-card p-5 mb-6 scroll-mt-28" id="connected" data-settings-failed>
-        <p className="text-xs text-muted-foreground">
-          {t("accountConnected.readFailed", "We couldn't load your connected AIs and mail settings just now.")}{" "}
-          <button type="button" onClick={() => void load()} className="text-primary hover:underline">{t("accountConnected.retry", "Try again")}</button>
-        </p>
-      </div>
-    );
-  }
-  if (!settings) return null;
+  const unread = failed ? (
+    <p className="text-xs text-muted-foreground" data-settings-failed={failed}>
+      {t("accountConnected.readFailed", "We couldn't load your connected AIs and mail settings just now.")}{" "}
+      {failed !== "refused" && <span data-settings-failure>{failureText(t, failed, "")}{" "}</span>}
+      <button type="button" onClick={() => void load()} className="text-primary hover:underline">{t("accountConnected.retry", "Try again")}</button>
+    </p>
+  ) : !settings ? (
+    <p className="text-xs text-muted-foreground" role="status" data-settings-loading>
+      {t("settingsCards.connected.loading", "Reading your connected AIs and mail settings…")}
+    </p>
+  ) : null;
   return (
     <>
-      <ConnectedAIsCard
-        connectors={settings.connectors}
-        busy={busy}
-        onRevoke={(id) => void act({ action: "revoke_connector", keyId: id }, t("accountConnected.revoked", "Revoked. That AI can no longer reach your account."))}
-      />
-      <EmailPreferencesCard
-        mail={settings.mail}
-        mailboxProven={settings.mailboxProven}
-        mailStopped={settings.mailStopped ?? null}
-        busy={busy}
-        onPulseOff={() => void act({ action: "pulse_off" }, t("accountMail.pulseStopped", "The market pulse is stopped."))}
-      />
+      <NotificationsPanel mail={unread ?? (settings && (
+        <EmailPreferencesCard
+          mail={settings.mail}
+          mailboxProven={settings.mailboxProven}
+          mailStopped={settings.mailStopped ?? null}
+          busy={busy}
+          onPulseOff={() => void act({ action: "pulse_off" }, t("accountMail.pulseStopped", "The market pulse is stopped."))}
+        />
+      ))} />
+      {!failed && settings ? (
+        <CardBoundary name="connected"><ConnectedAIsCard
+          connectors={settings.connectors}
+          busy={busy}
+          onRevoke={(id) => void act({ action: "revoke_connector", keyId: id }, t("accountConnected.revoked", "Revoked. That AI can no longer reach your account."))}
+        /></CardBoundary>
+      ) : (
+        <div className="rounded-2xl border border-border bg-card p-5 mb-6 scroll-mt-28" id="connected">
+          <h2 className="font-semibold text-foreground text-sm mb-1">{t("accountConnected.title", "Connected AIs")}</h2>
+          {/* The email card above says what failed; this one only that it did. */}
+          {failed ? (
+            <p className="text-xs text-muted-foreground" data-connected-failed>
+              {t("settingsCards.boundary.failed", "This part of your account couldn't load. Nothing in it was changed.")}{" "}
+              <button type="button" onClick={() => void load()} className="text-primary hover:underline">{t("accountConnected.retry", "Try again")}</button>
+            </p>
+          ) : unread}
+        </div>
+      )}
     </>
   );
 }

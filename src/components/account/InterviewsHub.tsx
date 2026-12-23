@@ -19,7 +19,7 @@ import { CalendarClock, History } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { date as fmtDate } from "@/lib/format";
 import {
-  calendarDaysUntil, interviewSignals, isUpcomingInterview,
+  INTERVIEW_OFF, calendarDaysUntil, interviewSignals, isUpcomingInterview,
   type InterviewSignal, type TrackedApplication,
 } from "@/lib/interviewAttribution";
 
@@ -30,10 +30,11 @@ interface AppRow extends TrackedApplication {
   interview_at?: string | null;
 }
 
-export function InterviewsHub({ applications }: { applications: AppRow[] }) {
+/** `shownAbove`: rows whose interview the page already names in Do next, so one interview is not announced twice in a row. */
+export function InterviewsHub({ applications, shownAbove }: { applications: AppRow[]; shownAbove?: ReadonlySet<string> }) {
   const { t, i18n } = useTranslation();
   const upcoming = applications
-    .filter((a) => isUpcomingInterview(a.interview_at))
+    .filter((a) => isUpcomingInterview(a.interview_at) && !INTERVIEW_OFF.has(a.status ?? "") && !shownAbove?.has(a.id))
     .sort((a, b) => Date.parse(a.interview_at!) - Date.parse(b.interview_at!))
     .slice(0, 4);
 
@@ -65,9 +66,10 @@ export function InterviewsHub({ applications }: { applications: AppRow[] }) {
       case "closed-after":
         return {
           tone: "text-success",
-          text: t("accountView.ivhClosedAfter",
-            "This posting came down {{d}} days after your interview, and hasn't gone back up.",
-            { d: s.days }),
+          text: t("accountView.ivhClosedAfter", {
+            count: s.days, d: s.days,
+            defaultValue: s.days === 0 ? "This posting came down the day of your interview, and hasn't gone back up." : s.days === 1 ? "This posting came down {{d}} day after your interview, and hasn't gone back up." : "This posting came down {{d}} days after your interview, and hasn't gone back up.",
+          }),
         };
       case "relisted-after":
         return {
@@ -79,9 +81,10 @@ export function InterviewsHub({ applications }: { applications: AppRow[] }) {
       case "still-open":
         return {
           tone: "text-muted-foreground",
-          text: t("accountView.ivhStillOpen",
-            "Still live on the company's own feed, {{d}} days after your interview.",
-            { d: s.days }),
+          text: t("accountView.ivhStillOpen", {
+            count: s.days, d: s.days,
+            defaultValue: s.days === 1 ? "Still live on the company's own feed, {{d}} day after your interview." : "Still live on the company's own feed, {{d}} days after your interview.",
+          }),
         };
       case "closed-before":
         return {

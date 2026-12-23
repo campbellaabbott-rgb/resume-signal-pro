@@ -332,7 +332,14 @@ const PINNED = {
   // integration's review, the thirty repoints onto Ashby went back to their
   // .102 records for OD14(b) (CardFlight's name with them) and DroneShield
   // took the case its board prints; layoff-filings ships that as 2026-11-17.2.
-  sourcesHash: "93b1641e9d9cfa3f",
+  // 2026-09-09.104 (board-104, grow/104-board on .103's tip 7bd623258; the
+  // M-104 manifest, src/test/fixtures/board-104-manifest.json): the thirty
+  // held repoints and Whoop and Qonto move onto Ashby in place, ApexFocusGroup's
+  // Workable twin and Kraken's old Lever board leave, four boards take their
+  // employers' names, and 29 boards are appended after row A (the five
+  // Workable recruitment firms back as agencies, Lyzr, Opplane and Sharegain
+  // with a Teamtailor host). layoff-filings carries the copy as 2026-11-19.1.
+  sourcesHash: "aa11efe1feb01918",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -376,8 +383,27 @@ const PINNED = {
   // Castelion Corporation, Aidoc, Dropzone AI, SiPearl, Upscale AI and Mythic,
   // appended after Convergint so no board's place moves. 44,163. Migration
   // 20261117110000 lowers the high-water to the same figure after .103 slices.
-  catalogSize: 44_163,
-  catalogHash: "eeaddde4f9367ba5",
+  // 44,190 since 2026-09-09.104, UP 27: 29 boards appended after row A's last
+  // (Mythic), so no board's place moves, less workable:afg (OD1(a); its token
+  // stays on bamboohr:afg) and lever:kraken123 (Kraken is carried as
+  // ashby:kraken.com), which shift every later index back by up to two. The
+  // thirty-two repoints onto Ashby and four renames move the content hash.
+  // The high-water rises with the catalogue, so no migration lowers it.
+  // 44,190 still at 2026-09-09.106: 42 boards renamed in place from their own
+  // postings (logo captions, file names, slugs; n1840), nothing added, removed
+  // or moved, so only the content hash moves.
+  // 44,191 since 2026-09-09.111, UP 1: demand adds where seekers search
+  // (src/test/fixtures/board-1219-demand-adds.json). SpotHero appended last,
+  // so no board's place moves; Arrive Logistics (Lever to Greenhouse) and
+  // Ibotta (Workday to Ashby) follow their employer in place.
+  // 44,328 since 2026-09-09.113, UP 137: more employers on CLEAR vendors
+  // (src/test/fixtures/board-1219-more-employers.json). 137 appended after
+  // SpotHero, so no board's place moves; seven boards follow their employer
+  // in place. sources.ts also lost 30 comment runs to the notes doc (trim).
+  // 44,592 since 2026-09-09.115, UP 264: more real jobs (src/test/fixtures/board-1221-more-jobs.json).
+  // Appended after Whittier Health Network, so no board's place moves and nothing else changes.
+  catalogSize: 44_592,
+  catalogHash: "feb15392d86ba7bd",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
@@ -1573,13 +1599,83 @@ const PINNED = {
   // changed the copy the lane stamped .1). job-board/** + _shared/** measures
   // 4,421,316 B (git ls-tree -r -l), 18,684 under the 4,440,000 trigger, which
   // the-upload-fits-under-the-trigger-before-it-merges.test.ts enforces.
-  buildVersion: "2026-09-09.103",
+  // 2026-09-09.104 (board-104, grow/104-board on .103's tip and the Lever
+  // gate): job-board asks Ashby for no application form and status lists no
+  // Ashby questions (ASH-1, ASH-3), a spaced Ashby board name is a company
+  // token (TS-1), the held Workable set is empty and a bare read states what
+  // it got (WB-INST), each visit counts the listed roles past the window by
+  // age band (AGED-INST), the federal board's feed total is its lap's stated
+  // count, and a federal posting keeps who may apply (READER_VERSION usajobs
+  // 1). sources.ts CHANGED (catalogSize 44,190, above).
+  // 2026-09-09.105 (board-105, grow/105-fixes on fix/1122-search-place and
+  // grow/105-w5-partition; jobs audit 2026-12-08): a capped Workday board is
+  // walked by its facet slices and finishes a lap (workday-walk.ts), the
+  // federal feed is read newest first inside thirty days, a Workday 403 closes
+  // a posting only when a second read agrees (flag off), a re-posted Paylocity
+  // or UKG role keeps the date it was first posted, and status reports
+  // Workday's closed share from its own lap reads. sources.ts unchanged.
+  // 2026-09-09.106 (board-105-quality, grow/105-quality on grow/105-fixes;
+  // result-quality round 2026-12-08): an ungrouped page folds one Workday or
+  // ADP requisition two career sites carry, a place naming its country by an
+  // alpha-3 lead, an office or HQ label or five served places is filed under
+  // it (COUNTRY_MAP_VERSION 14), and 42 boards named by a logo caption, a logo
+  // file or a tenant code take the name their own postings use
+  // (NAME_SYNC_VERSION 8). sources.ts CHANGED (42 names; catalogSize 44,190
+  // holds, only the content hash moves).
+  // 2026-09-09.107 (perf-search-speed, perf/1208-search-speed on
+  // grow/105-quality; load-time round 2026-12-08): a list call reuses the
+  // board's headline row this isolate read in the last fifteen seconds
+  // (meta-cache.ts) instead of a fresh 135-343 ms read. sources.ts unchanged.
+  // 2026-09-09.108 (plg-alerts-widget-easy, plg/1214-alerts-widget-easy; the
+  // connector sweep of 2026-12-14): a place written as its region ("San
+  // Francisco Bay Area", "Greater Seattle Area", "Atlanta Metro") is searched as
+  // the place inside it (_shared/location-terms.ts regionCore, two Bay Area
+  // aliases). sources.ts unchanged.
+  // 2026-09-09.109 (mcp-every-call, mcp/1219-every-call): a read-only
+  // `resolve` action reads an employer's applyUrl, "<token>:<key>" or
+  // "<vendor>:<key>" as the board id it names, by whole primary keys built
+  // from the catalogue or an apply_url under at most twenty company_token
+  // values (id-resolve.ts); budgeted like exists. sources.ts unchanged.
+  // 2026-09-09.110 (breaker-1219, board/1219-vendor-outage-breaker): a vendor
+  // whose reads mostly fail the same way (timeouts, 403/429/5xx, a Cloudflare
+  // challenge) is OUT: one sample board a slice, no failure of its boards
+  // counted, no dormancy, no prune; back on the first sample that reads
+  // (vendor-outage.ts). sources.ts unchanged.
+  // 2026-09-09.111 (demand-1219, board/1219-demand-adds on land/1219-all):
+  // the owner's 30-day search record (Chicago IL, Colorado, Austin TX; nurse,
+  // warehouse, customer service) names where the board is thin; two dead
+  // boards follow their employer in place and SpotHero joins. sources.ts
+  // CHANGED (catalogSize 44,191, above).
+  // 2026-09-09.112 (longopen-1219, board/1219-long-open on board/1219-demand-adds):
+  // older roles still open -- a CLEAR-vendor role the employer dated 31-90
+  // days ago that its board still lists goes to its own table
+  // (job_board_long_open, long-open.ts), never job_board_postings, and the
+  // long-open action reads it for the employer page, /v1's include_long_open
+  // and the MCP's includeLongOpen. sources.ts unchanged.
+  // 2026-09-09.113 (more-employers-1219, board/1219-more-employers on board/1219-long-open):
+  // every lawful source but Workday, Oracle, BambooHR, SmartRecruiters, UKG,
+  // Breezy and ADP (owner, 2026-12-19); 137 JazzHR and Greenhouse boards
+  // appended, seven silently moved boards repointed in place, Bastrop, TX in
+  // the Austin metro (_shared/location-terms.ts). sources.ts CHANGED
+  // (catalogSize 44,328, above).
+  // 2026-09-09.114 (debug-1220-jobs-resume): pay that names no period is stored as hourly in US
+  // dollars, and pay per visit or point gets no yearly figure. sources.ts and the catalog unchanged.
+  // 2026-09-09.115 (more-jobs-1221, board/1221-more-jobs): rationale comments in sources.ts and nine
+  // sibling modules moved to docs/job-board-index-notes.md to free upload room. No code changed.
+  // Then 264 boards appended; sources.ts CHANGED (catalogSize 44,592, above).
+  // 2026-09-09.116 (sweep-1221-jobs): pay per day, class or order is never an hourly wage, and a city
+  // is found however the employer spelled it. sources.ts and the catalog unchanged.
+  // 2026-09-09.117 (mcp-1222): "Austin, TX" no longer serves a row that names Austin in another
+  // state ("Austin, MN", "Austintown, OH"). sources.ts and the catalog unchanged.
+  // 2026-09-09.118 (checkfit2-1222): fit-batch's chips leave out the ad's own template words and
+  // its location line (_shared/fit-score.ts skillsToName). sources.ts and the catalog unchanged.
+  buildVersion: "2026-09-09.118",
 };
 
 /**
  * The catalog as one string, in file order, from the shared reader.
  *
- * Every field a board is fetched by (vendor, token), rendered by (name), or
+ * Every field a board is fetched by (vendor, token, host), rendered by (name), or
  * budgeted by (pages, agency) is in here, and so is POSITION — the index leads
  * each record because the refresh cursor is positional, so a reordered catalog
  * is a re-crawled catalog even when the membership is identical.
@@ -1593,7 +1689,9 @@ const catalogFingerprint = (): string => {
   const h = createHash("sha256");
   for (const e of CATALOG) {
     h.update(
-      JSON.stringify([e.index, e.name, e.source, e.token, e.pages ?? null, e.agency ?? false]),
+      // A host joins the record only where one is set (board .104's first ones), so every
+      // earlier catalogue's fingerprint is unchanged by the field being read.
+      JSON.stringify([e.index, e.name, e.source, e.token, e.pages ?? null, e.agency ?? false, ...(e.host ? [e.host] : [])]),
     );
     h.update("\n");
   }

@@ -1,0 +1,365 @@
+{
+  "date": "DATE_OF_DEPLOY",
+  "entries": [
+    {
+      "key": "yourAccountIsFourShortViewsTodayApplicationsResumeAndSettings",
+      "category": "improved",
+      "en": {
+        "title": "Your account is now four short views: Today, Applications, Résumé and Settings",
+        "description": "Your account used to be one long page. It now opens on Today, with what to do next, how many new jobs match your saved searches since your last visit, and jobs for you, and Applications, Résumé and Settings are one tap away at the top. Applications holds your tracker and the companies you follow, and Résumé holds your scans, your fix checklist and your market. Your saved searches and the switches for their emails are now in one place under Settings, called Saved searches and emails, with a list of every other email we may send you. Older links to a part of your account still open the right view."
+      },
+      "en-GB": {
+        "title": "Your account is now four short views: Today, Applications, CV and Settings",
+        "description": "Your account used to be one long page. It now opens on Today, with what to do next, how many new jobs match your saved searches since your last visit, and jobs for you, and Applications, CV and Settings are one tap away at the top. Applications holds your tracker and the companies you follow, and CV holds your scans, your fix checklist and your market. Your saved searches and the switches for their emails are now in one place under Settings, called Saved searches and emails, with a list of every other email we may send you. Older links to a part of your account still open the right view."
+      },
+      "de": {
+        "title": "Ihr Konto besteht jetzt aus vier kurzen Ansichten: Heute, Bewerbungen, Lebenslauf und Einstellungen",
+        "description": "Ihr Konto war bisher eine einzige lange Seite. Jetzt öffnet es sich mit Heute, wo steht, was als Nächstes ansteht, wie viele neue Jobs seit Ihrem letzten Besuch zu Ihren gespeicherten Suchen passen und welche Jobs zu Ihnen passen, und Bewerbungen, Lebenslauf und Einstellungen sind oben mit einem Fingertipp erreichbar. Unter Bewerbungen finden Sie Ihren Tracker und die Unternehmen, denen Sie folgen, unter Lebenslauf Ihre Scans, Ihre Verbesserungsliste und Ihren Markt. Ihre gespeicherten Suchen und die Schalter für deren E-Mails stehen jetzt an einem Ort in den Einstellungen, unter Gespeicherte Suchen und E-Mails, zusammen mit einer Liste aller anderen E-Mails, die wir Ihnen schicken können. Ältere Links zu einem Teil Ihres Kontos öffnen weiterhin die richtige Ansicht."
+      },
+      "es": {
+        "title": "Tu cuenta son ahora cuatro vistas cortas: Hoy, Candidaturas, Currículum y Ajustes",
+        "description": "Tu cuenta era antes una sola página larga. Ahora se abre en Hoy, con lo próximo que te toca hacer, cuántos empleos nuevos coinciden con tus búsquedas guardadas desde tu última visita y los empleos para ti, y Candidaturas, Currículum y Ajustes están arriba, a un toque. En Candidaturas están tu seguimiento y las empresas que sigues, y en Currículum, tus análisis, tu lista de mejoras y tu mercado. Tus búsquedas guardadas y los interruptores de sus correos están ahora en un solo lugar de Ajustes, llamado Búsquedas guardadas y correos, con una lista de los demás correos que podemos enviarte. Los enlaces antiguos a una parte de tu cuenta siguen abriendo la vista correcta."
+      },
+      "fr": {
+        "title": "Votre compte tient désormais en quatre vues courtes : Aujourd’hui, Candidatures, CV et Réglages",
+        "description": "Votre compte était jusqu’ici une seule longue page. Il s’ouvre désormais sur Aujourd’hui, avec ce qu’il y a à faire ensuite, le nombre de nouvelles offres correspondant à vos recherches enregistrées depuis votre dernière visite et les offres pour vous, et Candidatures, CV et Réglages sont en haut, à portée d’un geste. Candidatures contient votre suivi et les entreprises que vous suivez, et CV contient vos analyses, votre liste d’améliorations et votre marché. Vos recherches enregistrées et les interrupteurs de leurs e-mails sont désormais au même endroit dans Réglages, sous Recherches enregistrées et e-mails, avec la liste de tous les autres e-mails que nous pouvons vous envoyer. Les anciens liens vers une partie de votre compte ouvrent toujours la bonne vue."
+      },
+      "hi": {
+        "title": "आपका खाता अब चार छोटे हिस्सों में है: आज, आवेदन, रिज़्यूमे और सेटिंग",
+        "description": "पहले आपका खाता एक ही लंबा पेज था। अब यह आज पर खुलता है, जहाँ आपका अगला कदम, आपकी पिछली विज़िट के बाद से सहेजी गई खोजों से मेल खाने वाली नई नौकरियों की संख्या और आपके लिए नौकरियाँ दिखती हैं, और आवेदन, रिज़्यूमे और सेटिंग ऊपर एक टैप की दूरी पर हैं। आवेदन में आपका ट्रैकर और वे कंपनियाँ हैं जिन्हें आप फ़ॉलो करते हैं, और रिज़्यूमे में आपके स्कैन, सुधार सूची और आपका बाज़ार है। आपकी सहेजी गई खोजें और उनके ईमेल के स्विच अब सेटिंग में एक ही जगह हैं, सहेजी गई खोजें और ईमेल के नाम से, साथ में उन बाकी सभी ईमेल की सूची जो हम आपको भेज सकते हैं। आपके खाते के किसी हिस्से के पुराने लिंक अब भी सही जगह खुलते हैं।"
+      },
+      "nl": {
+        "title": "Je account bestaat nu uit vier korte weergaven: Vandaag, Sollicitaties, Cv en Instellingen",
+        "description": "Je account was tot nu toe één lange pagina. Het opent nu op Vandaag, met wat je als volgende kunt doen, hoeveel nieuwe vacatures sinds je laatste bezoek bij je opgeslagen zoekopdrachten passen en vacatures voor jou, en Sollicitaties, Cv en Instellingen staan bovenaan, één tik verder. Onder Sollicitaties staan je tracker en de bedrijven die je volgt, en onder Cv je scans, je verbeterlijst en jouw markt. Je opgeslagen zoekopdrachten en de schakelaars voor de e-mails daarvan staan nu op één plek in Instellingen, onder Opgeslagen zoekopdrachten en e-mails, met een lijst van alle andere e-mails die we je kunnen sturen. Oudere links naar een onderdeel van je account openen nog steeds de juiste weergave."
+      },
+      "pt": {
+        "title": "Sua conta agora são quatro telas curtas: Hoje, Candidaturas, Currículo e Configurações",
+        "description": "Antes, a sua conta era uma única página longa. Agora ela abre em Hoje, com o próximo passo, quantas vagas novas combinam com as suas buscas salvas desde a sua última visita e as vagas para você, e Candidaturas, Currículo e Configurações ficam no topo, a um toque. Em Candidaturas estão o seu acompanhamento e as empresas que você segue, e em Currículo estão as suas análises, a sua lista de melhorias e o seu mercado. Suas buscas salvas e as chaves dos e-mails delas agora ficam num só lugar em Configurações, chamado Buscas salvas e e-mails, com uma lista de todos os outros e-mails que podemos enviar a você. Links antigos para uma parte da sua conta continuam abrindo a tela certa."
+      },
+      "tl": {
+        "title": "Apat na maikling view na ang account mo: Ngayon, Mga application, Resume at Mga setting",
+        "description": "Dati, isang mahabang page ang account mo. Bumubukas na ito ngayon sa Ngayon, kung nasaan ang susunod mong gagawin, kung ilang bagong trabaho ang tugma sa mga naka-save mong paghahanap mula noong huli mong pagbisita, at ang mga trabaho para sa iyo, at isang tap lang sa itaas ang Mga application, Resume at Mga setting. Nasa Mga application ang tracker mo at ang mga kumpanyang sinusubaybayan mo, at nasa Resume ang mga scan mo, ang listahan ng aayusin at ang merkado mo. Nasa iisang lugar na sa Mga setting ang mga naka-save mong paghahanap at ang mga switch ng mga email ng mga ito, sa ilalim ng Mga naka-save na paghahanap at email, kasama ang listahan ng lahat ng iba pang email na puwede naming ipadala sa iyo. Bumubukas pa rin sa tamang view ang mga lumang link papunta sa isang bahagi ng account mo."
+      }
+    },
+    {
+      "key": "addAJobToYourTrackerByPastingItsLink",
+      "category": "new",
+      "en": {
+        "title": "Add a job to your tracker by pasting its link",
+        "description": "Found a job somewhere else? Paste its link into your tracker and, when we can read the posting, we fill in the company and role for you to check before you press Add. If the job is on our board, your tracker also tells you whether its posting is still up, as it does for a job you save there. On sites we can't read, the link is kept with the application and you only type the company and role."
+      },
+      "en-GB": {
+        "title": "Add a job to your tracker by pasting its link",
+        "description": "Found a job somewhere else? Paste its link into your tracker and, when we can read the posting, we fill in the company and role for you to check before you press Add. If the job is on our board, your tracker also tells you whether its posting is still up, as it does for a job you save there. On sites we can't read, the link is kept with the application and you only type the company and role."
+      },
+      "de": {
+        "title": "Fügen Sie Ihrem Tracker eine Stelle hinzu, indem Sie ihren Link einfügen",
+        "description": "Sie haben anderswo eine Stelle gefunden? Fügen Sie ihren Link in Ihren Tracker ein, und wenn wir die Anzeige lesen können, tragen wir Unternehmen und Rolle ein, damit Sie beides prüfen, bevor Sie auf Hinzufügen klicken. Steht die Stelle auf unserem Job-Board, sagt Ihnen Ihr Tracker auch, ob die Anzeige noch online ist, wie bei einer Stelle, die Sie dort speichern. Bei Websites, die wir nicht lesen können, bleibt der Link bei der Bewerbung gespeichert, und Sie geben nur Unternehmen und Rolle ein."
+      },
+      "es": {
+        "title": "Añade un empleo a tu seguimiento pegando su enlace",
+        "description": "¿Encontraste un empleo en otro sitio? Pega su enlace en tu seguimiento y, cuando podemos leer la oferta, completamos la empresa y el puesto para que los revises antes de pulsar Añadir. Si el empleo está en nuestro tablón, tu seguimiento también te dice si la oferta sigue publicada, igual que con un empleo que guardas allí. En los sitios que no podemos leer, el enlace se conserva con la candidatura y tú solo escribes la empresa y el puesto."
+      },
+      "fr": {
+        "title": "Ajoutez une offre à votre suivi en collant son lien",
+        "description": "Vous avez trouvé une offre ailleurs ? Collez son lien dans votre suivi et, quand nous pouvons lire l’offre, nous remplissons l’entreprise et le poste, que vous vérifiez avant d’appuyer sur Ajouter. Si l’offre est sur notre tableau, votre suivi vous dit aussi si elle est toujours en ligne, comme pour une offre que vous y enregistrez. Sur les sites que nous ne pouvons pas lire, le lien est conservé avec la candidature et vous n’avez qu’à saisir l’entreprise et le poste."
+      },
+      "hi": {
+        "title": "नौकरी का लिंक पेस्ट करके उसे अपने ट्रैकर में जोड़ें",
+        "description": "कहीं और कोई नौकरी मिली? उसका लिंक अपने ट्रैकर में पेस्ट करें, और जब हम पोस्टिंग पढ़ पाते हैं, तो कंपनी और भूमिका हम भर देते हैं, ताकि जोड़ें दबाने से पहले आप उन्हें जाँच लें। अगर नौकरी हमारे बोर्ड पर है, तो आपका ट्रैकर यह भी बताता है कि उसकी पोस्टिंग अब भी लगी है या नहीं, जैसे वहाँ सहेजी गई नौकरी के लिए। जिन साइटों को हम नहीं पढ़ सकते, उनका लिंक आवेदन के साथ रखा जाता है और आपको सिर्फ़ कंपनी और भूमिका लिखनी होती है।"
+      },
+      "nl": {
+        "title": "Voeg een vacature toe aan je tracker door de link te plakken",
+        "description": "Ergens anders een vacature gevonden? Plak de link in je tracker en als we de vacature kunnen lezen, vullen wij het bedrijf en de functie in, zodat je die controleert voordat je op Toevoegen drukt. Staat de vacature op ons bord, dan zegt je tracker ook of die nog online staat, net als bij een vacature die je daar bewaart. Bij sites die we niet kunnen lezen, blijft de link bij de sollicitatie bewaard en typ je alleen het bedrijf en de functie."
+      },
+      "pt": {
+        "title": "Adicione uma vaga ao seu acompanhamento colando o link dela",
+        "description": "Encontrou uma vaga em outro lugar? Cole o link no seu acompanhamento e, quando conseguimos ler a vaga, preenchemos a empresa e o cargo para você conferir antes de tocar em Adicionar. Se a vaga estiver no nosso quadro, o seu acompanhamento também diz se ela continua no ar, como faz com uma vaga que você salva lá. Nos sites que não conseguimos ler, o link fica guardado com a candidatura e você só digita a empresa e o cargo."
+      },
+      "tl": {
+        "title": "Magdagdag ng trabaho sa tracker mo sa pag-paste ng link nito",
+        "description": "May nakita kang trabaho sa ibang site? I-paste ang link nito sa tracker mo at, kapag nababasa namin ang posting, kami na ang maglalagay ng kumpanya at posisyon para ma-check mo bago mo pindutin ang Idagdag. Kung nasa board namin ang trabaho, sinasabi rin ng tracker mo kung nakapaskil pa ang posting nito, gaya ng sa trabahong sine-save mo roon. Sa mga site na hindi namin mabasa, itinatabi ang link kasama ng application at ang kumpanya at posisyon na lang ang ita-type mo."
+      }
+    },
+    {
+      "key": "iDidNotApplyTakesBackTheMarkAndSavingASearchIsOneTapOnAPhone",
+      "category": "new, improved",
+      "en": {
+        "title": "Clicked Apply but didn't apply? Undo it in one tap, and save a search in one tap on your phone",
+        "description": "When you're signed in and click Apply on a job, we mark it as applied in your tracker and tell you when you come back to the job board. That notice now has an I didn't apply button, which puts your tracker back as it was. If the mark couldn't be saved, we no longer say that it was. On a phone, Save this search now sits beside your filters, where before you had to open the Filters panel to find it."
+      },
+      "en-GB": {
+        "title": "Clicked Apply but didn't apply? Undo it in one tap, and save a search in one tap on your phone",
+        "description": "When you're signed in and click Apply on a job, we mark it as applied in your tracker and tell you when you come back to the job board. That notice now has an I didn't apply button, which puts your tracker back as it was. If the mark couldn't be saved, we no longer say that it was. On a phone, Save this search now sits beside your filters, where before you had to open the Filters panel to find it."
+      },
+      "de": {
+        "title": "Auf Bewerben geklickt, aber nicht beworben? Mit einem Fingertipp rückgängig, und auf dem Handy speichern Sie eine Suche mit einem Fingertipp",
+        "description": "Wenn Sie angemeldet sind und bei einer Stelle auf Bewerben klicken, markieren wir sie in Ihrem Tracker als beworben und sagen es Ihnen, wenn Sie zum Job-Board zurückkommen. Dieser Hinweis hat jetzt die Schaltfläche Nicht beworben, die Ihren Tracker wieder so herstellt, wie er vorher war. Konnte die Markierung nicht gespeichert werden, behaupten wir das nicht mehr. Auf dem Handy steht Diese Suche speichern jetzt neben Ihren Filtern; vorher mussten Sie dafür erst den Filterbereich öffnen."
+      },
+      "es": {
+        "title": "¿Pulsaste para postularte pero no lo hiciste? Deshazlo con un toque, y guarda una búsqueda con un toque en el móvil",
+        "description": "Cuando has iniciado sesión y pulsas el botón para postularte a un empleo, lo marcamos como enviado en tu seguimiento y te lo decimos cuando vuelves al tablón de empleos. Ese aviso tiene ahora el botón No envié la solicitud, que deja tu seguimiento como estaba. Si la marca no se pudo guardar, ya no decimos que se guardó. En el móvil, Guardar esta búsqueda está ahora junto a tus filtros; antes tenías que abrir el panel de filtros para encontrarlo."
+      },
+      "fr": {
+        "title": "Vous avez cliqué pour postuler sans le faire ? Annulez d’un geste, et enregistrez une recherche d’un geste sur votre téléphone",
+        "description": "Quand vous êtes connecté et que vous cliquez pour postuler à une offre, nous la marquons comme envoyée dans votre suivi et nous vous le disons à votre retour sur le tableau d’offres. Cet avis a désormais un bouton Je n’ai pas postulé, qui remet votre suivi comme il était. Si la marque n’a pas pu être enregistrée, nous ne disons plus qu’elle l’a été. Sur téléphone, Enregistrer cette recherche se trouve désormais à côté de vos filtres ; il fallait auparavant ouvrir le panneau des filtres pour le trouver."
+      },
+      "hi": {
+        "title": "आवेदन बटन दबाया पर आवेदन नहीं किया? एक टैप में वापस करें, और फ़ोन पर एक टैप में खोज सहेजें",
+        "description": "जब आप साइन इन होकर किसी नौकरी पर आवेदन बटन दबाते हैं, तो हम उसे आपके ट्रैकर में आवेदन किया हुआ मान लेते हैं और जॉब बोर्ड पर आपके लौटने पर यह बताते हैं। उस सूचना में अब मैंने आवेदन नहीं किया बटन है, जो आपके ट्रैकर को पहले जैसा कर देता है। अगर यह निशान सहेजा नहीं जा सका, तो हम अब यह नहीं कहते कि वह सहेजा गया। फ़ोन पर यह खोज सहेजें अब आपके फ़िल्टर के बगल में है, जबकि पहले उसे ढूँढने के लिए फ़िल्टर पैनल खोलना पड़ता था।"
+      },
+      "nl": {
+        "title": "Op solliciteren geklikt maar niet gesolliciteerd? Maak het met één tik ongedaan, en bewaar een zoekopdracht met één tik op je telefoon",
+        "description": "Als je bent ingelogd en bij een vacature op solliciteren klikt, zetten we die in je tracker op verstuurd en zeggen we dat als je terugkomt op het vacaturebord. Die melding heeft nu een knop Ik heb niet gesolliciteerd, die je tracker terugzet zoals hij was. Kon de markering niet worden bewaard, dan zeggen we niet meer dat dat is gelukt. Op een telefoon staat Deze zoekopdracht opslaan nu naast je filters; eerst moest je het filterpaneel openen om die knop te vinden."
+      },
+      "pt": {
+        "title": "Clicou para se candidatar, mas não se candidatou? Desfaça com um toque, e salve uma busca com um toque no celular",
+        "description": "Quando você está na sua conta e clica para se candidatar a uma vaga, nós a marcamos como enviada no seu acompanhamento e avisamos quando você volta ao quadro de vagas. Esse aviso agora tem o botão Não me candidatei, que deixa o seu acompanhamento como estava. Se a marcação não pôde ser salva, não dizemos mais que foi. No celular, Salvar esta busca agora fica ao lado dos seus filtros; antes era preciso abrir o painel de filtros para encontrar o botão."
+      },
+      "tl": {
+        "title": "Nag-click ng Apply pero hindi nag-apply? I-undo sa isang tap, at mag-save ng paghahanap sa isang tap sa phone",
+        "description": "Kapag naka-sign in ka at nag-click ka para mag-apply sa isang trabaho, minamarkahan namin itong naipasa sa tracker mo at sinasabi namin iyon pagbalik mo sa job board. May button na ngayon ang abisong iyon na Hindi ako nag-apply, na nagbabalik sa tracker mo sa dati nitong ayos. Kung hindi na-save ang marka, hindi na namin sinasabing na-save ito. Sa phone, katabi na ng mga filter mo ang I-save ang paghahanap na ito; dati, kailangan mo pang buksan ang panel ng mga filter para makita ito."
+      }
+    },
+    {
+      "key": "hourlyJobsShowUnderTheHourlyFilterAndPayPerVisitIsNoYearlySalary",
+      "category": "fixed",
+      "en": {
+        "title": "The hourly pay filter finds the hourly jobs it was missing, and pay per visit is no longer shown as a yearly salary",
+        "description": "Many U.S. job postings give an amount that can only be an hourly rate without saying it is per hour, and our hourly pay filter missed them. We now read those amounts as hourly, so the jobs come up when you filter for hourly pay. Pay per visit or per point is no longer turned into a yearly salary, which made some jobs look far better paid than the posting said. Some employers leave the city out of their job listings: when the posting's own web address names the city and state, we now show them, and a search for that city can find the job."
+      },
+      "en-GB": {
+        "title": "The hourly pay filter finds the hourly jobs it was missing, and pay per visit is no longer shown as a yearly salary",
+        "description": "Many U.S. job postings give an amount that can only be an hourly rate without saying it is per hour, and our hourly pay filter missed them. We now read those amounts as hourly, so the jobs come up when you filter for hourly pay. Pay per visit or per point is no longer turned into a yearly salary, which made some jobs look far better paid than the posting said. Some employers leave the city out of their job listings: when the posting's own web address names the city and state, we now show them, and a search for that city can find the job."
+      },
+      "de": {
+        "title": "Der Filter für Stundenlohn findet die Stellen, die ihm fehlten, und Bezahlung pro Besuch erscheint nicht mehr als Jahresgehalt",
+        "description": "Viele Stellenanzeigen in den USA nennen einen Betrag, der nur ein Stundenlohn sein kann, ohne zu sagen, dass er pro Stunde gilt, und unser Filter für Stundenlohn hat sie übersehen. Wir lesen solche Beträge jetzt als Stundenlohn, sodass diese Stellen erscheinen, wenn Sie nach Stundenlohn filtern. Bezahlung pro Besuch oder pro Punkt wird nicht mehr in ein Jahresgehalt umgerechnet, was manche Stellen weit besser bezahlt aussehen ließ, als die Anzeige sagte. Manche Arbeitgeber lassen in ihren Stellenlisten die Stadt weg: Wenn die Webadresse der Anzeige selbst Stadt und Bundesstaat nennt, zeigen wir sie jetzt an, und eine Suche nach dieser Stadt kann die Stelle finden."
+      },
+      "es": {
+        "title": "El filtro de pago por hora encuentra los empleos que se le escapaban, y el pago por visita ya no aparece como salario anual",
+        "description": "Muchas ofertas de Estados Unidos indican una cantidad que solo puede ser un pago por hora sin decir que es por hora, y nuestro filtro de pago por hora las pasaba por alto. Ahora leemos esas cantidades como pago por hora, así que esos empleos aparecen cuando filtras por pago por hora. El pago por visita o por punto ya no se convierte en un salario anual, algo que hacía que algunos empleos parecieran mucho mejor pagados de lo que decía la oferta. Algunos empleadores no ponen la ciudad en sus listas de empleos: cuando la propia dirección web de la oferta nombra la ciudad y el estado, ahora los mostramos, y una búsqueda de esa ciudad puede encontrar el empleo."
+      },
+      "fr": {
+        "title": "Le filtre de paie horaire trouve les offres qui lui échappaient, et une paie à la visite ne s’affiche plus comme un salaire annuel",
+        "description": "Beaucoup d’offres aux États-Unis indiquent un montant qui ne peut être qu’un taux horaire sans préciser qu’il est à l’heure, et notre filtre de paie horaire les manquait. Nous lisons désormais ces montants comme des taux horaires, et ces offres apparaissent donc quand vous filtrez sur la paie horaire. Une paie à la visite ou au point n’est plus convertie en salaire annuel, ce qui faisait paraître certaines offres bien mieux payées que ce que l’annonce disait. Certains employeurs ne donnent pas la ville dans leurs listes d’offres : quand l’adresse web de l’offre nomme elle-même la ville et l’État, nous les affichons désormais, et une recherche sur cette ville peut trouver l’offre."
+      },
+      "hi": {
+        "title": "घंटे के वेतन का फ़िल्टर अब छूटी हुई नौकरियाँ ढूँढता है, और प्रति विज़िट वेतन अब सालाना वेतन के रूप में नहीं दिखता",
+        "description": "अमेरिका की कई जॉब पोस्टिंग ऐसी रकम बताती हैं जो सिर्फ़ प्रति घंटा हो सकती है, पर यह नहीं कहतीं कि वह प्रति घंटा है, और हमारे घंटे के वेतन के फ़िल्टर से वे छूट जाती थीं। अब हम ऐसी रकम को प्रति घंटा पढ़ते हैं, इसलिए घंटे के वेतन से फ़िल्टर करने पर ये नौकरियाँ दिखती हैं। प्रति विज़िट या प्रति पॉइंट वेतन अब सालाना वेतन में नहीं बदला जाता, जिससे कुछ नौकरियाँ पोस्टिंग में लिखे से कहीं बेहतर वेतन वाली लगती थीं। कुछ नियोक्ता अपनी नौकरियों की सूची में शहर नहीं लिखते: जब पोस्टिंग के अपने वेब पते में शहर और राज्य का नाम हो, तो अब हम उन्हें दिखाते हैं, और उस शहर की खोज में वह नौकरी मिल सकती है।"
+      },
+      "nl": {
+        "title": "Het filter voor uurloon vindt de vacatures die het miste, en loon per bezoek staat er niet meer als jaarsalaris",
+        "description": "Veel vacatures in de VS noemen een bedrag dat alleen een uurloon kan zijn zonder te zeggen dat het per uur is, en ons filter voor uurloon miste ze. We lezen zulke bedragen nu als uurloon, zodat deze vacatures verschijnen als je op uurloon filtert. Loon per bezoek of per punt wordt niet meer omgerekend naar een jaarsalaris, waardoor sommige vacatures veel beter betaald leken dan de vacature zei. Sommige werkgevers laten de plaats weg uit hun vacaturelijst: als het webadres van de vacature zelf de plaats en de staat noemt, tonen we die nu, en een zoekopdracht naar die plaats kan de vacature vinden."
+      },
+      "pt": {
+        "title": "O filtro de pagamento por hora encontra as vagas que deixava passar, e pagamento por visita não aparece mais como salário anual",
+        "description": "Muitas vagas dos Estados Unidos informam um valor que só pode ser por hora sem dizer que é por hora, e o nosso filtro de pagamento por hora deixava essas vagas de fora. Agora lemos esses valores como pagamento por hora, então essas vagas aparecem quando você filtra por pagamento por hora. Pagamento por visita ou por ponto não é mais convertido em salário anual, o que fazia algumas vagas parecerem muito mais bem pagas do que o anúncio dizia. Alguns empregadores deixam a cidade de fora das suas listas de vagas: quando o próprio endereço web da vaga traz a cidade e o estado, agora mostramos os dois, e uma busca por essa cidade pode encontrar a vaga."
+      },
+      "tl": {
+        "title": "Nahahanap na ng filter para sa sahod kada oras ang mga trabahong hindi nito nakikita, at hindi na ipinapakitang taunang suweldo ang bayad kada bisita",
+        "description": "Maraming job posting sa U.S. ang nagbibigay ng halagang kada oras lang ang posibleng kahulugan pero hindi sinasabing kada oras ito, at hindi nakikita ng filter namin para sa sahod kada oras ang mga ito. Binabasa na namin ang mga halagang iyon bilang sahod kada oras, kaya lumalabas na ang mga trabahong ito kapag nag-filter ka ayon sa sahod kada oras. Hindi na ginagawang taunang suweldo ang bayad kada bisita o kada point, na dating nagpapamukhang mas malaki ang bayad ng ilang trabaho kaysa sa sinasabi ng posting. May mga employer na hindi inilalagay ang lungsod sa listahan nila ng mga trabaho: kapag nakasaad sa mismong web address ng posting ang lungsod at state, ipinapakita na namin ang mga ito, at puwedeng mahanap ang trabaho kapag hinanap ang lungsod na iyon."
+      }
+    },
+    {
+      "key": "aSearchFromYourResumeStartsInYourCityAndSaysWhenItWidens",
+      "category": "improved",
+      "en": {
+        "title": "A job search from your résumé starts in your city, and tells you when it looks further",
+        "description": "When your résumé names your city, a job search from your résumé now starts there, where it used to start with your whole state. If only a few jobs match in your city, it widens to the state, and if few match there too, to remote jobs, but only when the wider search finds more. Each time it widens, the page says so and names the place it now covers. Your market, in your account, starts in your city in the same way."
+      },
+      "en-GB": {
+        "title": "A job search from your CV starts in your city, and tells you when it looks further",
+        "description": "When your CV names your city, a job search from your CV now starts there, where it used to start with your whole state. If only a few jobs match in your city, it widens to the state, and if few match there too, to remote jobs, but only when the wider search finds more. Each time it widens, the page says so and names the place it now covers. Your market, in your account, starts in your city in the same way."
+      },
+      "de": {
+        "title": "Eine Jobsuche aus Ihrem Lebenslauf beginnt in Ihrer Stadt und sagt Ihnen, wenn sie weiter sucht",
+        "description": "Wenn Ihr Lebenslauf Ihre Stadt nennt, beginnt eine Jobsuche aus Ihrem Lebenslauf jetzt dort; bisher begann sie mit Ihrem ganzen Bundesstaat. Passen in Ihrer Stadt nur wenige Stellen, wird die Suche auf den Bundesstaat erweitert, und wenn auch dort wenige passen, auf Remote-Stellen, aber nur, wenn die breitere Suche mehr findet. Jedes Mal, wenn sie erweitert wird, sagt die Seite das und nennt den Ort, den sie jetzt umfasst. Ihr Markt, in Ihrem Konto, beginnt auf dieselbe Weise in Ihrer Stadt."
+      },
+      "es": {
+        "title": "Una búsqueda de empleo desde tu currículum empieza en tu ciudad y te avisa cuando busca más lejos",
+        "description": "Cuando tu currículum indica tu ciudad, una búsqueda de empleo desde tu currículum empieza ahora allí; antes empezaba por todo tu estado. Si en tu ciudad coinciden pocos empleos, se amplía al estado y, si allí también hay pocos, a empleos en remoto, pero solo cuando la búsqueda más amplia encuentra más. Cada vez que se amplía, la página lo dice y nombra el lugar que abarca ahora. Tu mercado, en tu cuenta, empieza en tu ciudad de la misma manera."
+      },
+      "fr": {
+        "title": "Une recherche d’emploi à partir de votre CV commence dans votre ville et vous dit quand elle cherche plus loin",
+        "description": "Quand votre CV indique votre ville, une recherche d’emploi à partir de votre CV commence désormais là ; elle commençait auparavant par tout votre État. Si peu d’offres correspondent dans votre ville, elle s’élargit à l’État et, si peu y correspondent aussi, aux offres à distance, mais seulement quand la recherche élargie en trouve davantage. Chaque fois qu’elle s’élargit, la page le dit et nomme le lieu qu’elle couvre désormais. Votre marché, dans votre compte, commence de la même façon dans votre ville."
+      },
+      "hi": {
+        "title": "आपके रिज़्यूमे से नौकरी की खोज अब आपके शहर से शुरू होती है और दायरा बढ़ने पर आपको बताती है",
+        "description": "जब आपके रिज़्यूमे में आपका शहर लिखा हो, तो रिज़्यूमे से होने वाली नौकरी की खोज अब वहीं से शुरू होती है, जबकि पहले वह आपके पूरे राज्य से शुरू होती थी। अगर आपके शहर में कम नौकरियाँ मेल खाती हैं, तो खोज राज्य तक बढ़ती है, और वहाँ भी कम हों तो रिमोट नौकरियों तक, लेकिन तभी जब बड़े दायरे में ज़्यादा नौकरियाँ मिलें। हर बार दायरा बढ़ने पर पेज यह बताता है और उस जगह का नाम देता है जहाँ अब खोज हो रही है। आपके खाते में आपका बाज़ार भी इसी तरह आपके शहर से शुरू होता है।"
+      },
+      "nl": {
+        "title": "Vacatures zoeken vanuit je cv begint in je eigen stad en zegt het als er verder wordt gezocht",
+        "description": "Als je cv je woonplaats noemt, begint zoeken vanuit je cv nu daar; eerst begon het met je hele staat. Passen er in je stad maar weinig vacatures, dan wordt er verbreed naar de staat, en als er ook daar weinig passen naar vacatures op afstand, maar alleen als de bredere zoekopdracht er meer vindt. Elke keer dat er wordt verbreed, zegt de pagina dat en noemt die de plaats waar nu wordt gezocht. Jouw markt, in je account, begint op dezelfde manier in je stad."
+      },
+      "pt": {
+        "title": "Uma busca de vagas a partir do seu currículo começa na sua cidade e avisa quando procura mais longe",
+        "description": "Quando o seu currículo informa a sua cidade, uma busca de vagas a partir dele agora começa ali; antes, começava pelo estado inteiro. Se poucas vagas combinam na sua cidade, a busca se amplia para o estado e, se lá também houver poucas, para vagas remotas, mas só quando a busca mais ampla encontra mais. Cada vez que ela se amplia, a página avisa e diz o lugar que passou a incluir. Seu mercado, na sua conta, começa na sua cidade do mesmo jeito."
+      },
+      "tl": {
+        "title": "Nagsisimula sa lungsod mo ang paghahanap ng trabaho mula sa résumé mo, at sinasabi nito kapag lumalayo na ang hanap",
+        "description": "Kapag nakasaad sa résumé mo ang lungsod mo, doon na nagsisimula ang paghahanap ng trabaho mula sa résumé mo; dati, sa buong state mo ito nagsisimula. Kung kaunti lang ang tugmang trabaho sa lungsod mo, lumalawak ito sa state, at kung kaunti rin doon, sa mga remote na trabaho, pero kapag mas marami lang ang mahahanap sa mas malawak na paghahanap. Tuwing lumalawak ito, sinasabi iyon ng page at pinapangalanan ang lugar na sakop na nito. Ganito rin nagsisimula sa lungsod mo Ang merkado mo, sa account mo."
+      }
+    },
+    {
+      "key": "jobAlertsWorkWithAZipCodeAndLateOrFailedSendsAreFixed",
+      "category": "fixed",
+      "en": {
+        "title": "Job alerts work with a ZIP code, delayed ones go out sooner, and Claude and ChatGPT can check a longer list of job links",
+        "description": "A job alert set up with a U.S. ZIP code never found anything, because our job board looks places up by name. It now watches the state that ZIP code is in, its emails name that state, and alerts already set up with a ZIP code start working too. One email that failed to send could stop other people's job alerts from going out, and an alert we ran out of time to send could wait about six hours; now the others still go out, and a delayed one goes out the next hour. When you ask Claude or ChatGPT to check a list of employers' job links through our connector, it now looks up every link it is sent, not only the first ten."
+      },
+      "en-GB": {
+        "title": "Job alerts work with a ZIP code, delayed ones go out sooner, and Claude and ChatGPT can check a longer list of job links",
+        "description": "A job alert set up with a U.S. ZIP code never found anything, because our job board looks places up by name. It now watches the state that ZIP code is in, its emails name that state, and alerts already set up with a ZIP code start working too. One email that failed to send could stop other people's job alerts from going out, and an alert we ran out of time to send could wait about six hours; now the others still go out, and a delayed one goes out the next hour. When you ask Claude or ChatGPT to check a list of employers' job links through our connector, it now looks up every link it is sent, not only the first ten."
+      },
+      "de": {
+        "title": "Job-Alarme funktionieren mit einer Postleitzahl, verspätete gehen früher raus, und Claude und ChatGPT können eine längere Liste von Stellenlinks prüfen",
+        "description": "Ein Job-Alarm mit einer US-Postleitzahl hat nie etwas gefunden, weil unser Job-Board Orte nach Namen sucht. Er beobachtet jetzt den Bundesstaat, in dem diese Postleitzahl liegt, seine E-Mails nennen diesen Bundesstaat, und bereits eingerichtete Alarme mit einer Postleitzahl funktionieren nun auch. Eine einzige E-Mail, deren Versand scheiterte, konnte die Job-Alarme anderer Menschen aufhalten, und ein Alarm, für dessen Versand die Zeit nicht reichte, konnte etwa sechs Stunden warten; jetzt gehen die anderen trotzdem raus, und ein verspäteter folgt in der nächsten Stunde. Wenn Sie Claude oder ChatGPT bitten, über unseren Connector eine Liste von Stellenlinks von Arbeitgebern zu prüfen, schlägt er jetzt jeden Link nach, den er bekommt, nicht nur die ersten zehn."
+      },
+      "es": {
+        "title": "Las alertas de empleo funcionan con un código postal, las que se retrasan salen antes, y Claude y ChatGPT pueden revisar una lista más larga de enlaces de empleos",
+        "description": "Una alerta de empleo creada con un código postal de Estados Unidos nunca encontraba nada, porque nuestro tablón busca los lugares por su nombre. Ahora vigila el estado al que pertenece ese código postal, sus correos nombran ese estado, y las alertas ya creadas con un código postal también empiezan a funcionar. Un solo correo que no se podía enviar podía frenar las alertas de otras personas, y una alerta que no daba tiempo a enviar podía esperar unas seis horas; ahora las demás salen igualmente y la que se retrasa sale en la hora siguiente. Cuando pides a Claude o ChatGPT que revise una lista de enlaces de empleos de empleadores con nuestro conector, ahora consulta todos los enlaces que recibe, no solo los diez primeros."
+      },
+      "fr": {
+        "title": "Les alertes emploi marchent avec un code postal, celles en retard partent plus tôt, et Claude et ChatGPT peuvent vérifier une plus longue liste de liens d’offres",
+        "description": "Une alerte emploi créée avec un code postal américain ne trouvait jamais rien, car notre tableau d’offres cherche les lieux par leur nom. Elle surveille désormais l’État où se trouve ce code postal, ses e-mails nomment cet État, et les alertes déjà créées avec un code postal se mettent aussi à marcher. Un seul e-mail dont l’envoi échouait pouvait bloquer les alertes d’autres personnes, et une alerte que nous n’avions pas le temps d’envoyer pouvait attendre environ six heures ; désormais les autres partent quand même, et celle qui a pris du retard part dans l’heure qui suit. Quand vous demandez à Claude ou ChatGPT de vérifier une liste de liens d’offres d’employeurs avec notre connecteur, il consulte désormais tous les liens qu’il reçoit, pas seulement les dix premiers."
+      },
+      "hi": {
+        "title": "जॉब अलर्ट अब ZIP कोड के साथ काम करते हैं, देर वाले अलर्ट जल्दी जाते हैं, और Claude और ChatGPT नौकरी के लिंक की लंबी सूची जाँच सकते हैं",
+        "description": "अमेरिकी ZIP कोड से बनाया गया जॉब अलर्ट कभी कुछ नहीं ढूँढ पाता था, क्योंकि हमारा जॉब बोर्ड जगहों को नाम से खोजता है। अब वह उस राज्य पर नज़र रखता है जिसमें वह ZIP कोड आता है, उसके ईमेल में उस राज्य का नाम होता है, और ZIP कोड से पहले बनाए गए अलर्ट भी अब काम करने लगते हैं। एक ईमेल न भेजा जा सके, तो उससे दूसरे लोगों के जॉब अलर्ट रुक सकते थे, और जिस अलर्ट को भेजने का समय नहीं बचता था वह करीब छह घंटे रुक सकता था; अब बाकी अलर्ट फिर भी जाते हैं, और देर वाला अलर्ट अगले घंटे चला जाता है। जब आप Claude या ChatGPT से हमारे कनेक्टर के ज़रिए नियोक्ताओं के नौकरी लिंक की सूची जाँचने को कहते हैं, तो वह अब भेजा गया हर लिंक देखता है, सिर्फ़ पहले दस नहीं।"
+      },
+      "nl": {
+        "title": "Vacature-alerts werken met een postcode, vertraagde alerts gaan eerder de deur uit, en Claude en ChatGPT kunnen een langere lijst met vacaturelinks controleren",
+        "description": "Een vacature-alert met een Amerikaanse postcode vond nooit iets, omdat ons vacaturebord plaatsen op naam zoekt. Zo’n alert houdt nu de staat in de gaten waar die postcode in ligt, de e-mails noemen die staat, en alerts die al met een postcode waren ingesteld, gaan ook werken. Eén e-mail die niet verstuurd kon worden, kon de vacature-alerts van anderen tegenhouden, en een alert waar we geen tijd meer voor hadden, kon ongeveer zes uur wachten; nu gaan de andere gewoon de deur uit en volgt een vertraagde alert het volgende uur. Als je Claude of ChatGPT vraagt om via onze connector een lijst met vacaturelinks van werkgevers te controleren, zoekt die nu elke link op die hij krijgt, niet alleen de eerste tien."
+      },
+      "pt": {
+        "title": "Alertas de vagas funcionam com código postal dos EUA, os atrasados saem mais cedo, e o Claude e o ChatGPT podem conferir uma lista maior de links de vagas",
+        "description": "Um alerta de vagas criado com um código postal dos Estados Unidos (ZIP) nunca encontrava nada, porque o nosso quadro de vagas procura os lugares pelo nome. Agora ele acompanha o estado a que esse código pertence, os e-mails dele dizem o nome do estado, e os alertas já criados com um código postal também passam a funcionar. Um único e-mail que falhava no envio podia impedir os alertas de outras pessoas, e um alerta que não dava tempo de enviar podia esperar cerca de seis horas; agora os outros saem mesmo assim, e o atrasado sai na hora seguinte. Quando você pede ao Claude ou ao ChatGPT para conferir uma lista de links de vagas de empregadores com o nosso conector, ele agora consulta todos os links que recebe, não só os dez primeiros."
+      },
+      "tl": {
+        "title": "Gumagana na ang mga job alert sa ZIP code, mas maagang naipapadala ang mga naantala, at kaya nang tingnan ng Claude at ChatGPT ang mas mahabang listahan ng mga link ng trabaho",
+        "description": "Walang nahahanap noon ang job alert na ginawa gamit ang ZIP code sa U.S., dahil sa pangalan naghahanap ng lugar ang job board namin. Binabantayan na nito ang state na kinabibilangan ng ZIP code na iyon, nakasaad sa mga email nito ang state, at gumagana na rin ang mga alert na dati nang ginawa gamit ang ZIP code. Dati, ang isang email na hindi naipadala ay puwedeng makapigil sa mga job alert ng ibang tao, at ang alert na naubusan kami ng oras na ipadala ay puwedeng maghintay nang mga anim na oras; ngayon, tuloy pa rin ang iba, at sa susunod na oras naipapadala ang naantala. Kapag hiniling mo sa Claude o ChatGPT na tingnan ang listahan ng mga link ng trabaho ng mga employer gamit ang aming connector, tinitingnan na nito ang bawat link na ipinadala, hindi lang ang unang sampu."
+      }
+    },
+    {
+      "key": "signingOutOnASharedComputerClearsMoreAndTheAccountKeepsTheRightDays",
+      "category": "fixed",
+      "en": {
+        "title": "Account fixes: more privacy on a shared computer, the right interview day, and changes that didn't save now say so",
+        "description": "On a shared computer, if you signed out and someone else signed in without reloading the page, they could see the companies you follow. Your recent searches and the jobs you opened also stayed in the browser after you signed out, a save still waiting for a sign-in could go into the next person's account, and a rewritten résumé or a report could stay in the open tab. This is fixed: followed companies show only in the account they belong to, and signing out clears the rest. In the Americas, interview prep could show the day before your interview, and an application you added by hand in the evening could count toward the next week's goal; both now use the day on your own calendar. If a new stage, a fit check, a ticked fix or a scan's new name can't be saved, your account now tells you instead of showing it as saved."
+      },
+      "en-GB": {
+        "title": "Account fixes: more privacy on a shared computer, the right interview day, and changes that didn't save now say so",
+        "description": "On a shared computer, if you signed out and someone else signed in without reloading the page, they could see the companies you follow. Your recent searches and the jobs you opened also stayed in the browser after you signed out, a save still waiting for a sign-in could go into the next person's account, and a rewritten CV or a report could stay in the open tab. This is fixed: followed companies show only in the account they belong to, and signing out clears the rest. In the Americas, interview prep could show the day before your interview, and an application you added by hand in the evening could count toward the next week's goal; both now use the day on your own calendar. If a new stage, a fit check, a ticked fix or a scan's new name can't be saved, your account now tells you instead of showing it as saved."
+      },
+      "de": {
+        "title": "Korrekturen im Konto: mehr Privatsphäre an gemeinsam genutzten Computern, der richtige Tag fürs Vorstellungsgespräch, und nicht gespeicherte Änderungen werden gemeldet",
+        "description": "Wenn Sie sich an einem gemeinsam genutzten Computer abgemeldet haben und sich jemand anderes angemeldet hat, ohne die Seite neu zu laden, konnte diese Person die Unternehmen sehen, denen Sie folgen. Auch Ihre letzten Suchen und die geöffneten Stellen blieben nach der Abmeldung im Browser, eine Stelle, deren Speichern noch auf eine Anmeldung wartete, konnte im Konto der nächsten Person landen, und ein umgeschriebener Lebenslauf oder ein Bericht konnte im offenen Tab bleiben. Das ist behoben: Unternehmen, denen Sie folgen, erscheinen nur in dem Konto, zu dem sie gehören, und die Abmeldung löscht den Rest. In Nord- und Südamerika konnte die Gesprächsvorbereitung den Tag vor Ihrem Gespräch anzeigen, und eine abends von Hand eingetragene Bewerbung konnte für das Ziel der nächsten Woche zählen; beides richtet sich jetzt nach dem Tag in Ihrem eigenen Kalender. Wenn eine neue Phase, eine Passungsprüfung, ein abgehakter Punkt oder der neue Name eines Scans nicht gespeichert werden kann, sagt Ihnen Ihr Konto das jetzt, statt es als gespeichert anzuzeigen."
+      },
+      "es": {
+        "title": "Correcciones en tu cuenta: más privacidad en un ordenador compartido, el día correcto de la entrevista y avisos cuando un cambio no se guardó",
+        "description": "En un ordenador compartido, si cerrabas sesión y otra persona iniciaba la suya sin recargar la página, podía ver las empresas que sigues. Tus búsquedas recientes y los empleos que abriste también se quedaban en el navegador después de cerrar sesión, un guardado que aún esperaba un inicio de sesión podía acabar en la cuenta de la siguiente persona, y un currículum reescrito o un informe podían quedarse en la pestaña abierta. Esto está corregido: las empresas que sigues solo se ven en la cuenta a la que pertenecen, y al cerrar sesión se borra lo demás. En América, la preparación de entrevista podía mostrar el día anterior a tu entrevista, y una candidatura añadida a mano por la noche podía contar para la meta de la semana siguiente; las dos usan ahora el día de tu propio calendario. Si no se puede guardar una etapa nueva, una revisión de encaje, una corrección marcada o el nuevo nombre de un análisis, tu cuenta ahora te lo dice en lugar de mostrarlo como guardado."
+      },
+      "fr": {
+        "title": "Corrections dans votre compte : plus de confidentialité sur un ordinateur partagé, le bon jour d’entretien, et un message quand une modification n’est pas enregistrée",
+        "description": "Sur un ordinateur partagé, si vous vous déconnectiez et qu’une autre personne se connectait sans recharger la page, elle pouvait voir les entreprises que vous suivez. Vos recherches récentes et les offres que vous aviez ouvertes restaient aussi dans le navigateur après la déconnexion, un enregistrement encore en attente d’une connexion pouvait aller dans le compte de la personne suivante, et un CV réécrit ou un rapport pouvait rester dans l’onglet ouvert. C’est corrigé : les entreprises suivies ne s’affichent que dans le compte auquel elles appartiennent, et la déconnexion efface le reste. En Amérique, la préparation d’entretien pouvait afficher la veille de votre entretien, et une candidature ajoutée à la main le soir pouvait compter pour l’objectif de la semaine suivante ; les deux suivent désormais le jour de votre propre calendrier. Si une nouvelle étape, une vérification d’adéquation, une correction cochée ou le nouveau nom d’une analyse ne peut pas être enregistré, votre compte vous le dit désormais au lieu de l’afficher comme enregistré."
+      },
+      "hi": {
+        "title": "खाते में सुधार: साझा कंप्यूटर पर ज़्यादा निजता, इंटरव्यू का सही दिन, और जो बदलाव सहेजा नहीं गया उसकी सूचना",
+        "description": "साझा कंप्यूटर पर अगर आप साइन आउट करते और कोई दूसरा व्यक्ति पेज को फिर से लोड किए बिना साइन इन करता, तो वह उन कंपनियों को देख सकता था जिन्हें आप फ़ॉलो करते हैं। साइन आउट के बाद भी आपकी हाल की खोजें और आपकी खोली हुई नौकरियाँ ब्राउज़र में रह जाती थीं, साइन इन के इंतज़ार में रुकी कोई सहेजी जाने वाली नौकरी अगले व्यक्ति के खाते में जा सकती थी, और दोबारा लिखा गया रिज़्यूमे या कोई रिपोर्ट खुले टैब में रह सकती थी। यह ठीक कर दिया गया है: फ़ॉलो की गई कंपनियाँ सिर्फ़ उसी खाते में दिखती हैं जिसकी वे हैं, और साइन आउट करने पर बाकी सब हट जाता है। अमेरिकी महाद्वीपों में इंटरव्यू की तैयारी आपके इंटरव्यू से एक दिन पहले की तारीख़ दिखा सकती थी, और शाम को हाथ से जोड़ा गया आवेदन अगले हफ़्ते के लक्ष्य में गिना जा सकता था; दोनों अब आपके अपने कैलेंडर के दिन के हिसाब से चलते हैं। अगर नया चरण, फ़िट की जाँच, निशान लगाया गया सुधार या स्कैन का नया नाम सहेजा नहीं जा सकता, तो आपका खाता अब उसे सहेजा हुआ दिखाने के बजाय आपको बताता है।"
+      },
+      "nl": {
+        "title": "Verbeteringen in je account: meer privacy op een gedeelde computer, de juiste dag van je gesprek, en een melding als een wijziging niet is bewaard",
+        "description": "Als je op een gedeelde computer uitlogde en iemand anders inlogde zonder de pagina opnieuw te laden, kon die persoon de bedrijven zien die je volgt. Ook je recente zoekopdrachten en de vacatures die je had geopend, bleven na het uitloggen in de browser staan, een bewaaractie die nog op inloggen wachtte kon in het account van de volgende persoon terechtkomen, en een herschreven cv of een rapport kon in het open tabblad blijven staan. Dat is opgelost: gevolgde bedrijven staan alleen in het account waar ze bij horen, en uitloggen wist de rest. In Noord- en Zuid-Amerika kon de gespreksvoorbereiding de dag vóór je gesprek tonen, en een sollicitatie die je in de avond met de hand toevoegde, kon meetellen voor het doel van de week erna; beide gebruiken nu de dag op je eigen kalender. Als een nieuwe fase, een passingscheck, een afgevinkt verbeterpunt of de nieuwe naam van een scan niet kan worden bewaard, zegt je account dat nu in plaats van het als bewaard te tonen."
+      },
+      "pt": {
+        "title": "Correções na sua conta: mais privacidade em computador compartilhado, o dia certo da entrevista e aviso quando uma alteração não foi salva",
+        "description": "Em um computador compartilhado, se você saía da conta e outra pessoa entrava na dela sem recarregar a página, ela podia ver as empresas que você segue. Suas buscas recentes e as vagas que você abriu também ficavam no navegador depois que você saía, um salvamento que ainda esperava um login podia ir para a conta da pessoa seguinte, e um currículo reescrito ou um relatório podia ficar na aba aberta. Isso foi corrigido: as empresas seguidas só aparecem na conta a que pertencem, e sair da conta apaga o resto. Nas Américas, a preparação para entrevista podia mostrar o dia anterior ao da sua entrevista, e uma candidatura adicionada à mão à noite podia contar para a meta da semana seguinte; as duas agora usam o dia do seu próprio calendário. Se uma nova etapa, uma verificação de compatibilidade, uma correção marcada ou o novo nome de uma análise não puder ser salvo, a sua conta agora avisa em vez de mostrar como salvo."
+      },
+      "tl": {
+        "title": "Mga ayos sa account: mas pribado sa shared na computer, tamang araw ng interview, at sinasabi na kapag hindi na-save ang pagbabago",
+        "description": "Sa shared na computer, kung nag-sign out ka at may ibang nag-sign in nang hindi nire-reload ang page, puwede nilang makita ang mga kumpanyang sinusubaybayan mo. Naiiwan din sa browser pagkatapos mong mag-sign out ang mga huli mong paghahanap at ang mga trabahong binuksan mo, puwedeng mapunta sa account ng susunod na tao ang pag-save na naghihintay pa ng sign-in, at puwedeng maiwan sa nakabukas na tab ang isinulat-muling résumé o isang ulat. Naayos na ito: sa account na nagmamay-ari lang lumalabas ang mga sinusubaybayang kumpanya, at binubura ng pag-sign out ang iba pa. Sa North at South America, puwedeng ipakita ng paghahanda sa interview ang araw bago ang interview mo, at ang application na mano-mano mong idinagdag sa gabi ay puwedeng mabilang sa layunin ng susunod na linggo; ang araw sa sarili mong kalendaryo na ang gamit ng dalawa. Kung hindi ma-save ang bagong yugto, fit check, natsekang ayos o bagong pangalan ng scan, sinasabi na ito ng account mo sa halip na ipakitang na-save."
+      }
+    },
+    {
+      "key": "aRefusedResumeFileSaysWhyAndInterviewQuestionsFitThePosting",
+      "category": "fixed, improved",
+      "en": {
+        "title": "If we can't read your résumé file we tell you why, and interview questions fit the job you opened",
+        "description": "When a résumé file can't be read, the job board and the page where you upload it after paying now tell you why, for example that it is locked with a password, damaged or in the old Word format. Before, the job board said that there wasn't enough text, and the page after paying could show a technical error. The interview questions you ask for on a job are now written from that posting and for that employer, in the language you use the site in; before, they were written from the job title alone, and in English. Tailoring tips now come in your language too, and tailoring notes in Hindi, Polish and other alphabets no longer come out as a garbled PDF."
+      },
+      "en-GB": {
+        "title": "If we can't read your CV file we tell you why, and interview questions fit the job you opened",
+        "description": "When a CV file can't be read, the job board and the page where you upload it after paying now tell you why, for example that it is locked with a password, damaged or in the old Word format. Before, the job board said that there wasn't enough text, and the page after paying could show a technical error. The interview questions you ask for on a job are now written from that posting and for that employer, in the language you use the site in; before, they were written from the job title alone, and in English. Tailoring tips now come in your language too, and tailoring notes in Hindi, Polish and other alphabets no longer come out as a garbled PDF."
+      },
+      "de": {
+        "title": "Können wir Ihre Lebenslauf-Datei nicht lesen, sagen wir Ihnen, warum, und Interviewfragen passen zur geöffneten Stelle",
+        "description": "Wenn eine Lebenslauf-Datei nicht gelesen werden kann, sagen Ihnen das Job-Board und die Seite, auf der Sie sie nach dem Bezahlen hochladen, jetzt den Grund, zum Beispiel dass sie mit einem Passwort gesperrt, beschädigt oder im alten Word-Format ist. Bisher sagte das Job-Board, dass nicht genug Text da sei, und die Seite nach dem Bezahlen konnte eine technische Fehlermeldung zeigen. Die Interviewfragen, die Sie bei einer Stelle anfordern, werden jetzt anhand dieser Anzeige und für diesen Arbeitgeber geschrieben, in der Sprache, in der Sie die Website nutzen; bisher entstanden sie nur aus dem Jobtitel und auf Englisch. Auch die Tipps zur Anpassung kommen jetzt in Ihrer Sprache, und Anpassungsnotizen auf Hindi, Polnisch und in anderen Alphabeten werden nicht mehr zu einem unleserlichen PDF."
+      },
+      "es": {
+        "title": "Si no podemos leer el archivo de tu currículum te decimos por qué, y las preguntas de entrevista se ajustan al empleo que abriste",
+        "description": "Cuando no se puede leer un archivo de currículum, el tablón de empleos y la página donde lo subes después de pagar ahora te dicen por qué, por ejemplo que está protegido con contraseña, dañado o en el formato antiguo de Word. Antes, el tablón decía que no había suficiente texto, y la página de después del pago podía mostrar un error técnico. Las preguntas de entrevista que pides en un empleo ahora se escriben a partir de esa oferta y para ese empleador, en el idioma en que usas el sitio; antes se escribían solo a partir del título del puesto, y en inglés. Los consejos de adaptación también llegan ahora en tu idioma, y las notas de adaptación en hindi, polaco y otros alfabetos ya no salen como un PDF ilegible."
+      },
+      "fr": {
+        "title": "Si nous ne pouvons pas lire le fichier de votre CV, nous vous disons pourquoi, et les questions d’entretien correspondent à l’offre ouverte",
+        "description": "Quand un fichier de CV ne peut pas être lu, le tableau d’offres et la page où vous l’importez après le paiement vous disent désormais pourquoi, par exemple qu’il est protégé par un mot de passe, endommagé ou dans l’ancien format Word. Auparavant, le tableau d’offres disait qu’il n’y avait pas assez de texte, et la page après le paiement pouvait afficher une erreur technique. Les questions d’entretien que vous demandez sur une offre sont désormais écrites à partir de cette offre et pour cet employeur, dans la langue où vous utilisez le site ; elles étaient auparavant écrites à partir du seul intitulé du poste, et en anglais. Les conseils d’adaptation arrivent eux aussi dans votre langue, et les notes d’adaptation en hindi, en polonais et dans d’autres alphabets ne donnent plus un PDF illisible."
+      },
+      "hi": {
+        "title": "अगर हम आपकी रिज़्यूमे फ़ाइल नहीं पढ़ पाते तो वजह बताते हैं, और इंटरव्यू के सवाल आपकी खोली हुई नौकरी के हिसाब से होते हैं",
+        "description": "जब कोई रिज़्यूमे फ़ाइल पढ़ी नहीं जा सकती, तो जॉब बोर्ड और भुगतान के बाद फ़ाइल अपलोड करने वाला पेज अब वजह बताते हैं, जैसे कि फ़ाइल पासवर्ड से लॉक है, ख़राब है या पुराने Word फ़ॉर्मैट में है। पहले जॉब बोर्ड यह कहता था कि टेक्स्ट काफ़ी नहीं है, और भुगतान के बाद वाला पेज तकनीकी गड़बड़ी का संदेश दिखा सकता था। किसी नौकरी पर आप जो इंटरव्यू के सवाल माँगते हैं, वे अब उसी पोस्टिंग से और उसी नियोक्ता के लिए लिखे जाते हैं, उस भाषा में जिसमें आप साइट इस्तेमाल करते हैं; पहले वे सिर्फ़ नौकरी के नाम से और अंग्रेज़ी में लिखे जाते थे। टेलरिंग के सुझाव भी अब आपकी भाषा में आते हैं, और हिंदी, पोलिश और दूसरी लिपियों वाले टेलरिंग नोट्स की PDF अब बिगड़ी हुई नहीं निकलती।"
+      },
+      "nl": {
+        "title": "Kunnen we je cv-bestand niet lezen, dan zeggen we waarom, en gespreksvragen passen bij de vacature die je opende",
+        "description": "Als een cv-bestand niet gelezen kan worden, zeggen het vacaturebord en de pagina waar je het na het betalen uploadt nu waarom, bijvoorbeeld dat het met een wachtwoord is vergrendeld, beschadigd is of in het oude Word-formaat staat. Eerst zei het vacaturebord dat er niet genoeg tekst was, en kon de pagina na het betalen een technische foutmelding tonen. De gespreksvragen die je bij een vacature vraagt, worden nu geschreven op basis van die vacature en voor die werkgever, in de taal waarin je de site gebruikt; eerst werden ze alleen op basis van de functietitel geschreven, en in het Engels. Ook de aanpassingstips komen nu in jouw taal, en aanpassingsnotities in het Hindi, Pools en andere alfabetten worden geen onleesbare pdf meer."
+      },
+      "pt": {
+        "title": "Se não conseguimos ler o arquivo do seu currículo, dizemos por quê, e as perguntas de entrevista combinam com a vaga que você abriu",
+        "description": "Quando um arquivo de currículo não pode ser lido, o quadro de vagas e a página onde você o envia depois de pagar agora dizem o motivo, por exemplo que ele está protegido por senha, danificado ou no formato antigo do Word. Antes, o quadro de vagas dizia que não havia texto suficiente, e a página depois do pagamento podia mostrar um erro técnico. As perguntas de entrevista que você pede em uma vaga agora são escritas a partir daquele anúncio e para aquele empregador, no idioma em que você usa o site; antes, eram escritas só a partir do título da vaga, e em inglês. As dicas de ajuste também chegam agora no seu idioma, e as anotações de ajuste em hindi, polonês e outros alfabetos não saem mais como um PDF ilegível."
+      },
+      "tl": {
+        "title": "Kapag hindi namin mabasa ang résumé file mo, sinasabi namin kung bakit, at tugma sa binuksan mong trabaho ang mga tanong sa interview",
+        "description": "Kapag hindi mabasa ang isang résumé file, sinasabi na ngayon ng job board at ng page kung saan mo ito ina-upload pagkatapos magbayad kung bakit, halimbawa ay naka-lock ito gamit ang password, sira o nasa lumang Word format. Dati, sinasabi ng job board na kulang ang text, at puwedeng magpakita ng teknikal na error ang page pagkatapos magbayad. Ang mga tanong sa interview na hinihingi mo sa isang trabaho ay isinusulat na mula sa posting na iyon at para sa employer na iyon, sa wikang ginagamit mo sa site; dati, mula lang sa pangalan ng trabaho isinusulat ang mga ito, at sa Ingles. Nasa wika mo na rin ang mga tip sa tailoring, at hindi na nagiging sirang PDF ang mga tala sa tailoring na nasa Hindi, Polish at iba pang alpabeto."
+      }
+    },
+    {
+      "key": "moreEmployers264WithNursingAndCareJobs",
+      "category": "new",
+      "en": {
+        "title": "264 more employers on the job board, with many nursing and care jobs",
+        "description": "We added the job boards of 264 more employers, among them YMCA of Greater Boston, Compass Health Network, HOLT Group and Girl Scouts of Colorado. Many of them are hiring nurses and caregivers, and some have jobs in Chicago, Colorado and Austin. We read the jobs from the board each employer posts them on, and Apply takes you there. The few that are staffing agencies are labelled as agencies."
+      },
+      "en-GB": {
+        "title": "264 more employers on the job board, with many nursing and care jobs",
+        "description": "We added the job boards of 264 more employers, among them YMCA of Greater Boston, Compass Health Network, HOLT Group and Girl Scouts of Colorado. Many of them are hiring nurses and caregivers, and some have jobs in Chicago, Colorado and Austin. We read the jobs from the board each employer posts them on, and Apply takes you there. The few that are staffing agencies are labelled as agencies."
+      },
+      "de": {
+        "title": "264 weitere Arbeitgeber in der Jobbörse, mit vielen Stellen in der Pflege",
+        "description": "Wir haben die Stellenseiten von 264 weiteren Arbeitgebern aufgenommen, darunter YMCA of Greater Boston, Compass Health Network, HOLT Group und Girl Scouts of Colorado. Viele davon suchen Pflegefachkräfte und Betreuungskräfte, und einige haben Stellen in Chicago, Colorado und Austin. Wir lesen die Stellen von der Seite, auf der der Arbeitgeber sie veröffentlicht, und „Bewerben“ führt Sie dorthin. Die wenigen Personalvermittler darunter sind als solche gekennzeichnet."
+      },
+      "es": {
+        "title": "264 empresas más en el tablón de empleos, con muchos puestos de enfermería y cuidados",
+        "description": "Hemos añadido las páginas de empleo de 264 empresas más, entre ellas YMCA of Greater Boston, Compass Health Network, HOLT Group y Girl Scouts of Colorado. Muchas buscan personal de enfermería y de cuidados, y algunas tienen empleos en Chicago, Colorado y Austin. Leemos los empleos de la página donde los publica cada empresa, y Postular te lleva allí. Las pocas que son agencias de selección aparecen identificadas como agencias."
+      },
+      "fr": {
+        "title": "264 employeurs de plus sur le site d’emploi, avec de nombreux postes d’infirmiers et d’aide à la personne",
+        "description": "Nous avons ajouté les pages d’offres de 264 employeurs supplémentaires, dont YMCA of Greater Boston, Compass Health Network, HOLT Group et Girl Scouts of Colorado. Beaucoup recrutent des infirmiers et des aides à la personne, et certains ont des postes à Chicago, dans le Colorado et à Austin. Nous lisons les offres sur la page où chaque employeur les publie, et Candidater vous y conduit. Les quelques agences de recrutement sont signalées comme telles."
+      },
+      "hi": {
+        "title": "जॉब बोर्ड पर 264 और नियोक्ता, नर्सिंग और देखभाल की कई नौकरियों के साथ",
+        "description": "हमने 264 और नियोक्ताओं के जॉब पेज जोड़े हैं, जिनमें YMCA of Greater Boston, Compass Health Network, HOLT Group और Girl Scouts of Colorado शामिल हैं। इनमें से कई नर्स और देखभाल करने वाले कर्मचारी ढूँढ रहे हैं, और कुछ की नौकरियाँ Chicago, Colorado और Austin में हैं। हम नौकरियाँ उसी पेज से पढ़ते हैं जहाँ नियोक्ता उन्हें पोस्ट करता है, और आवेदन करें बटन आपको वहीं ले जाता है। जो थोड़ी-सी स्टाफ़िंग एजेंसियाँ हैं, उन पर एजेंसी का लेबल लगा है।"
+      },
+      "nl": {
+        "title": "264 extra werkgevers op de vacaturesite, met veel banen in de zorg",
+        "description": "We hebben de vacaturepagina's van 264 extra werkgevers toegevoegd, waaronder YMCA of Greater Boston, Compass Health Network, HOLT Group en Girl Scouts of Colorado. Veel daarvan zoeken verpleegkundigen en verzorgenden, en sommige hebben banen in Chicago, Colorado en Austin. We lezen de vacatures van de pagina waarop de werkgever ze plaatst, en Solliciteer brengt je daarheen. De paar uitzendbureaus zijn als bureau aangegeven."
+      },
+      "pt": {
+        "title": "Mais 264 empresas no quadro de vagas, com muitas vagas de enfermagem e cuidados",
+        "description": "Adicionamos as páginas de vagas de mais 264 empresas, entre elas YMCA of Greater Boston, Compass Health Network, HOLT Group e Girl Scouts of Colorado. Muitas procuram enfermeiros e cuidadores, e algumas têm vagas em Chicago, no Colorado e em Austin. Lemos as vagas na página em que cada empresa as publica, e Candidatar leva você até lá. As poucas que são agências de recrutamento aparecem identificadas como agências."
+      },
+      "tl": {
+        "title": "264 pang employer sa job board, na may maraming trabaho sa nursing at pag-aalaga",
+        "description": "Idinagdag namin ang mga pahina ng trabaho ng 264 pang employer, kabilang ang YMCA of Greater Boston, Compass Health Network, HOLT Group at Girl Scouts of Colorado. Marami sa kanila ang naghahanap ng mga nurse at caregiver, at may ilang may trabaho sa Chicago, Colorado at Austin. Binabasa namin ang mga trabaho mula sa pahinang pinagpo-post-an ng bawat employer, at doon ka dadalhin ng Mag-apply. May label na agency ang iilang staffing agency."
+      }
+    }
+  ]
+}

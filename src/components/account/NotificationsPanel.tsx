@@ -1,126 +1,120 @@
-// One place to see and control every email the platform can send — the
-// opt-ins were scattered across features (per-search digest switches, the
-// agent's morning queue). Mirrors the same rows SavedSearchesCard manages,
-// through the same table, so the two stay consistent.
+// THE ONE EMAIL CARD (2026-12-21). Three cards held it: Saved job searches (a
+// bell each), Emails & alerts (the same searches again, as checkboxes) and
+// Email preferences (the market pulse, the do-not-mail state). They are one:
+//   - every saved search once, with its email switch, rhythm, fit bar and
+//     delete (SavedSearchesCard);
+//   - the Apply Agent's morning email, for an account that has one;
+//   - `mail`: the market pulse and why mail may not reach this address, read
+//     by AccountSettingsCards with the connected AIs and handed in;
+//   - every other mail and how it is stopped, folded.
+// #emails, #searches and #mail, the three old anchors, all land here.
+// A REFUSED WRITE IS SAID AND PUT BACK, here and in each part.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BellRing } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { writeWithDigestLocale } from "@/lib/saved-search-locale";
+import { APPLY_AGENT_ON } from "../../../supabase/functions/_shared/apply-agent-switch";
+import { CardBoundary } from "@/components/account-settings/CardBoundary";
+import { SavedSearchesCard } from "@/components/account/SavedSearchesCard";
+import { withTimeout } from "@/lib/settings-call";
 
-interface SearchRow { id: string; name: string; digest_opt_in: boolean; digest_cadence?: string | null }
 interface MandateRow { user_id: string; active: boolean; email_opt_in: boolean }
 
-const table = () => (supabase as unknown as { from: (t: string) => any }).from("user_job_searches");
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- an untyped fresh table
 const mandates = () => (supabase as unknown as { from: (t: string) => any }).from("agent_mandates");
 
-export function NotificationsPanel() {
-  const { t, i18n } = useTranslation();
-  const [rows, setRows] = useState<SearchRow[]>([]);
-  const [mandate, setMandate] = useState<MandateRow | null>(null);
-  const [loaded, setLoaded] = useState(false);
+/** The card in its own error boundary: a throw shows this card's Try again, never a blank page. */
+export function NotificationsPanel({ mail }: { mail?: ReactNode } = {}) {
+  return <CardBoundary name="notifications"><NotificationsPanelBody mail={mail} /></CardBoundary>;
+}
 
+function NotificationsPanelBody({ mail }: { mail?: ReactNode }) {
+  const { t } = useTranslation();
+  const [mandate, setMandate] = useState<MandateRow | null>(null);
+  // A switch whose write is in flight is held: a second press waits for the answer.
+  const [saving, setSaving] = useState(false);
+  const mounted = useRef(true);
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
+    mounted.current = true;
+    void (async () => {
+      // RLS scopes this to the signed-in user's own mandate. A failed read
+      // hides only its row.
       try {
-        const { data } = await table().select("id,name,digest_opt_in,digest_cadence").order("created_at", { ascending: false }).limit(20);
-        if (!cancelled && Array.isArray(data)) setRows(data as SearchRow[]);
-        // The agent's morning email belongs in the same panel (2026-07-25
-        // audit) — RLS scopes this to the signed-in user's own mandate.
-        const { data: m } = await mandates().select("user_id,active,email_opt_in").maybeSingle();
-        if (!cancelled && m) setMandate(m as MandateRow);
-      } catch { /* panel hides */ }
-      if (!cancelled) setLoaded(true);
+        const { data } = await withTimeout(mandates().select("user_id,active,email_opt_in").maybeSingle() as PromiseLike<{ data?: unknown }>);
+        if (mounted.current) setMandate((data as MandateRow | null) ?? null);
+      } catch { /* no mandate row shown */ }
     })();
-    return () => { cancelled = true; };
+    return () => { mounted.current = false; };
   }, []);
 
-  // THE RHYTHM CAN BE CHANGED WHERE IT IS SHOWN (RC-S13-083): the label
-  // that said "daily digest" or "weekly digest" is the switch between them,
-  // written as SavedSearchesCard writes it. A refused write puts it back.
-  const setCadence = async (id: string, value: "daily" | "weekly") => {
-    const was = rows.find((r) => r.id === id)?.digest_cadence ?? null;
-    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, digest_cadence: value } : r)));
-    const undo = () => setRows((prev) => prev.map((r) => (r.id === id ? { ...r, digest_cadence: was } : r)));
+  const toggleMandate = async (next: boolean) => {
+    const was = mandate;
+    if (!was || saving) return;
+    setSaving(true);
+    setMandate({ ...was, email_opt_in: next });
+    const back = () => {
+      if (!mounted.current) return;
+      setMandate(was);
+      toast.error(t("settingsCards.notif.agentSaveFailed", "Couldn't save that change to your morning email, so it is back as it was. Try again."));
+    };
     try {
-      const res = await writeWithDigestLocale(i18n.language, (lang) => table().update({ digest_cadence: value, ...lang }).eq("id", id));
-      if ((res as { error?: unknown } | null | undefined)?.error) undo();
-    } catch { undo(); }
+      const res = await withTimeout(mandates().update({ email_opt_in: next }).eq("user_id", was.user_id) as PromiseLike<{ error?: unknown } | null | undefined>);
+      if (res?.error) back();
+    } catch { back(); } finally { if (mounted.current) setSaving(false); }
   };
-
-  const toggle = async (id: string, next: boolean) => {
-    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, digest_opt_in: next } : r)));
-    // The digest is written in the language the page is read in (S13-102).
-    try { await writeWithDigestLocale(i18n.language, (lang) => table().update({ digest_opt_in: next, ...lang }).eq("id", id)); } catch { /* optimistic; digest cron re-reads */ }
-  };
-
-  // Always render once loaded — the one panel claiming to show every email
-  // must not vanish for users whose only email is the agent digest (audit).
-  if (!loaded) return null;
-  const on = rows.filter((r) => r.digest_opt_in).length;
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 mb-6">
+    <section className="rounded-2xl border border-border bg-card p-5 mb-6 scroll-mt-28" id="emails" aria-labelledby="emails-title" data-notifications-panel>
+      <span id="searches" className="block scroll-mt-28" />
       <div className="flex items-center gap-2 mb-1">
-        <BellRing className="w-4 h-4 text-primary" />
-        <h2 className="font-semibold text-foreground text-sm">{t("accountPage.notifTitle", "Emails & alerts")}</h2>
-        <span className="ml-auto text-[11px] text-muted-foreground">
-          {t("accountPage.notifSummaryEmails", "{{on}} of {{total}} search emails on", { on, total: rows.length })}
-        </span>
+        <BellRing className="w-4 h-4 text-primary" aria-hidden="true" />
+        <h2 id="emails-title" className="font-semibold text-foreground text-sm">{t("accountView.emailSectionTitle", "Saved searches and emails")}</h2>
       </div>
-      <p className="text-[11px] text-muted-foreground mb-3">
-        {/* THE RHYTHM EACH ROW MAILS ON (S13-083): "Alert me" and watch-company
-            saves are daily, the rest weekly; the row says which. */}
-        {t("accountPage.notifBlurbCadence", "Everything we can email you, in one place. A search email goes out only when the search has new matches, daily or weekly as shown beside it; every email has a one-click unsubscribe.")}
-      </p>
-      <div className="space-y-1.5">
-        {mandate && (
-          <label className="flex items-center gap-2.5 text-[13px] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={mandate.email_opt_in}
-              onChange={(e) => {
-                const next = e.target.checked;
-                setMandate((m) => (m ? { ...m, email_opt_in: next } : m));
-                void mandates().update({ email_opt_in: next }).eq("user_id", mandate.user_id);
-              }}
-              className="accent-[hsl(var(--primary))]"
-            />
-            <span className="text-foreground">{t("accountPage.notifAgentEmail", "Apply Agent morning shortlist email")}</span>
-            {!mandate.active && (
-              <span className="text-[11px] text-muted-foreground">{t("accountPage.notifAgentPaused", "(mandate paused — no sends)")}</span>
-            )}
-          </label>
-        )}
-        {rows.map((r) => (
-          <div key={r.id} className="flex items-center gap-2.5 text-[13px]">
-            <label className="flex items-center gap-2.5 min-w-0 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={r.digest_opt_in}
-                onChange={(e) => void toggle(r.id, e.target.checked)}
-                className="accent-[hsl(var(--primary))]"
-                aria-label={r.digest_cadence === "daily"
-                  ? t("accountPage.notifToggleDaily", "Daily email for {{name}}", { name: r.name })
-                  : t("accountPage.notifToggle", "Weekly email for {{name}}", { name: r.name })}
-              />
-              <span className="text-foreground truncate">{r.name}</span>
-            </label>
-            <select
-              value={r.digest_cadence === "daily" ? "daily" : "weekly"}
-              onChange={(e) => void setCadence(r.id, e.target.value === "daily" ? "daily" : "weekly")}
-              aria-label={t("mailPrefs.cadenceAria", "How often to email about {{name}}", { name: r.name })}
-              data-cadence-select
-              className="ml-auto shrink-0 text-[11px] rounded-md border border-border bg-background px-1.5 py-0.5 text-muted-foreground"
-            >
-              <option value="daily">{t("accountPage.notifDaily", "daily digest")}</option>
-              <option value="weekly">{t("accountPage.notifWeekly", "weekly digest")}</option>
-            </select>
-          </div>
-        ))}
-      </div>
-    </div>
+      <p className="text-xs text-muted-foreground mb-3">{t("accountView.emailSectionLine", "A saved search emails you only when it has new matches: daily for alerts and company watches, weekly for the rest. Every email has a one-click unsubscribe.")}</p>
+
+      <SavedSearchesCard />
+
+      {mandate && (
+        <label className="mb-3 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 min-h-[36px] text-sm cursor-pointer" data-notif-agent>
+          <input
+            type="checkbox"
+            checked={mandate.email_opt_in}
+            disabled={saving}
+            onChange={(e) => void toggleMandate(e.target.checked)}
+            className="h-4 w-4 shrink-0 accent-[hsl(var(--primary))]"
+          />
+          <span className="text-foreground">{t("accountPage.notifAgentEmail", "Apply Agent morning shortlist email")}</span>
+          {!APPLY_AGENT_ON ? (
+            <span className="text-xs text-muted-foreground" data-notif-agent-off>
+              {t("settingsCards.notif.agentSwitchedOff", "(not sent while the Apply Agent is switched off)")}
+            </span>
+          ) : !mandate.active ? (
+            <span className="text-xs text-muted-foreground">{t("accountPage.notifAgentPaused", "(mandate paused — no sends)")}</span>
+          ) : null}
+        </label>
+      )}
+
+      <div id="mail" className="scroll-mt-28 border-t border-border/60 pt-3">{mail}</div>
+
+      <details className="mt-3 text-xs text-muted-foreground" data-notif-other>
+        <summary className="cursor-pointer font-medium text-foreground">{t("settingsCards.notif.otherTitle", "Every other email we may send")}</summary>
+        <ul className="mt-2 space-y-1.5 list-disc pl-4">
+          <li data-notif-other-row="job-alerts">
+            <span className="text-foreground font-medium">{t("settingsCards.notif.jobAlertsLabel", "Job alerts made with only your email address")}:</span>{" "}
+            {t("settingsCards.notif.jobAlerts", "they are not tied to this account, so they are not listed here. Each one's email has a one-click unsubscribe link.")}
+          </li>
+          <li data-notif-other-row="scan-reports">
+            <span className="text-foreground font-medium">{t("settingsCards.notif.scanReportsLabel", "Scan reports")}:</span>{" "}
+            {t("settingsCards.notif.scanReports", "sent only when you ask for one after a scan, with at most one follow-up; each has an unsubscribe link.")}
+          </li>
+          <li data-notif-other-row="account">
+            <span className="text-foreground font-medium">{t("settingsCards.notif.accountMailLabel", "Sign-in, receipts and what you bought")}:</span>{" "}
+            {t("settingsCards.notif.accountMail", "always sent, because each is about your account or an order. We send no newsletters.")}
+          </li>
+        </ul>
+      </details>
+    </section>
   );
 }

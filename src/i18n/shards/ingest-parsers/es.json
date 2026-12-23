@@ -29,6 +29,9 @@
       "rtlUnreliableDescription": "Los PDF no conservan bien las letras árabes enlazadas, así que partes de este texto pueden leerse desordenadas. Para un análisis más preciso, sube un .docx o pega el texto de tu currículum.",
       "imagePagesSkipped": "Algunas páginas no tenían texto",
       "imagePagesSkippedDescription": "Páginas sin texto legible: {{pages}}. Leímos el resto. Si esas páginas son parte de tu currículum, sube un .docx o pega el texto."
+    },
+    "reposted": {
+      "postedFact": "Publicada por primera vez el {{first}}, republicada el {{date}}, según las fechas del sistema del empleador"
     }
   }
 }

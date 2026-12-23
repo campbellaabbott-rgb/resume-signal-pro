@@ -1,8 +1,37 @@
-# Deployment checklist 2026-11-22 — waiting for requested source
-- [ ] Make source from owner-identified GitHub branch `ship/1122-connector-and-fixes` available in the synced checkout. Branch is not present locally and the public GitHub API returned 404; waiting for the owner to merge it into the synced main branch and provide the merged commit.
-- [ ] Apply 20261121130000, 20261206100000, 20261206110000, and 20261206130000 individually in that order. Blocked: all four source files are absent from checkout f95e92c582e5d2816805f2dbb94062898f6156cc; no migration attempted.
-- [ ] Deploy agent-mcp, analyze-resume, generate-interview-coach, public-api, reconcile-stripe, recover-purchase, retry-failed-deliveries, and send-search-digest; verify the eight requested OPTIONS build markers. Blocked: checkout carries older function builds; do not deploy them in place of the requested versions.
-- [ ] Check whether the live frontend serves the deployment commit; publish only if needed after migrations and function verification. Blocked: requested deployment source is not yet available.
+# Deployment checklist 12ed70e2c — 2026-12-21
+- [x] Checkout is exactly 12ed70e2c; no ledger re-run needed. No migrations in this round; never-apply files untouched.
+- [x] Deployed all 10 listed functions; every OPTIONS response answers the exact requested x-fn-build (stripe-webhook OPTIONS is 405 with the correct build marker, the other nine are 200).
+- [x] Live homepage serves data-commit-sha 12ed70e2ccf6a8ef8fd93ee9d0f1d201b30c4e3d; no redundant frontend publish. /build.json still names no commit.
+
+# Deployment checklist 06b7e9797 — 2026-12-20
+- [x] Checkout is exactly 06b7e9797; no ledger re-run needed.
+- [x] Applied 20261219210000_older_roles_still_open unchanged as drizzle 0305 (byte-exact with source, MD5 ca30bf4ef2c4130b48f528dfdcc86eae). Live read-back: RLS on, anon has no access, service_role does. No failure, no retry.
+- [x] Deployed the 12 listed functions; all 12 OPTIONS responses answer the exact requested x-fn-build. Function sources untouched.
+- [x] Live homepage serves data-commit-sha 06b7e9797539536fb2f838d4cacd07d319525135; no redundant frontend publish. /build.json still names no commit.
+- [x] Never-apply files excluded.
+
+# Deployment checklist 7d2212c55 — 2026-12-20
+- [x] Checkout is 69da4a36f, two merges past 7d2212c55 (frontend and tests only). Re-ran the ledger against 7d2212c55: contained, zero function-code differences, zero violations. No migrations in this round; never-apply files untouched.
+- [x] Deployed agent-mcp, job-board, job-fit and public-api; every OPTIONS answers 200 with the exact requested x-fn-build (agent-mcp.2026-12-19.1, job-board.2026-09-09.110, job-fit.2026-12-19.1, public-api.2026-12-19.1).
+- [x] Live homepage serves data-commit-sha 69da4a36f5c47e3fe18e998ab1939f786c9b8741, the exact checkout; no redundant frontend publish. /build.json still names no commit.
+
+# Deployment checklist 8887098b5 / 15ada5bbf — 2026-12-14
+- [x] Retried unchanged 20261119110000 successfully, then applied the remaining 15 pre-publication updates individually in order (drizzle 0288–0303). All copies are byte-exact; live read-back confirms federal eligibility, original posting date, refund tier, private alert tables and daily alert claim window. Previously applied 0287 remains in place.
+- [x] Re-ran the ledger integration check against both requested commits: both are contained in HEAD, with zero function-code differences and zero violations.
+- [x] Deployed 19 of 20 requested functions and verified exact requested OPTIONS build headers. Stripe webhook returns 405 with its correct marker; the other 18 return 200.
+- [x] Owner approved the packaging-only fix: job-alerts now imports byte-identical local copies (digest-copy.ts, digest-posted.ts) pinned by the copy-drift test; deployed, OPTIONS 200 with job-alerts.2026-12-12.4. No other function imports a sibling function's folder.
+- [x] Publish requested; live site serves 83a57d762, which contains both requested commits. Then applied unchanged 20261207150000 as drizzle 0304 (byte-exact). Never-apply files untouched.
+- [x] Existing regression checks passed: 84 tests across nine files. Latest preview build OK. Live schema read-back also confirms tracker protection, atomic request counting and preserved webhook completion.
+
+# Open tasks — 2026-12-05
+- [x] Googlebot 403s checked in Cloudflare (Nov 28–Dec 5): Google addresses had 332 successful job-page requests and zero 403s; 2,215 refusals came from other addresses (2,206 from two US ISP addresses). Both job rules already exempt verified bots. No rule changed.
+- [x] Owner confirmed the $45/month subscription; renewal cancelled in Stripe and verified by read-back. Paid access ends January 4, 2027 at 16:07 UTC; no refund or immediate termination requested.
+
+# Deployment checklist 55ea9bc59 — 2026-11-22
+- [x] Synced checkout is exactly 55ea9bc59120d189b1e1fbdb6c6d85501da81ff2; all requested source files are present.
+- [x] Applied 20261121130000, 20261206100000, 20261206110000, and 20261206130000 unchanged, individually in that order as drizzle 0283–0286; all byte-exact, all self-checks passed, live database read-back confirmed. No failures, retries, staging, or never-apply files touched.
+- [x] Deployed all eight requested functions; every OPTIONS response returned 200 and the exact requested x-fn-build. Generated the deployment ledger record; 62 connector regression tests passed.
+- [x] Homepage initially served older 043571bb; requested frontend publish, then one subsequent fetch confirmed HTTP 200 and exact commit 55ea9bc59120d189b1e1fbdb6c6d85501da81ff2. Latest preview build OK; function and source migration folders unchanged. Older critical pitch-writing scan finding disclosed; no security code changed.
 
 # Deployment checklist dce1abd09
 - [x] Apply eight unchanged migrations in uploaded order (drizzle 0275–0282); all self-checks passed, every copy byte-exact, no retries or staging. Never-apply list untouched.

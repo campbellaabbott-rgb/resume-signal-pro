@@ -41,10 +41,11 @@ export const AB_TESTS = {
   // - original: Full layout with all benefits and content
   // - ultra_compact: Just headline + CTA above fold, minimal content
   // - social_first: Lead with prominent social proof stats, then headline + CTA
-  // - benefit_led: Lead with pain point, then solution headline + CTA
+  // (benefit_led was retired 2026-12-22: its claims had nothing behind them.
+  //  A stored assignment to it is no longer in the list, so getVariant reassigns.)
   hero_layout: {
     name: 'hero_layout',
-    variants: ['compact', 'original', 'ultra_compact', 'social_first', 'benefit_led'] as const,
+    variants: ['compact', 'original', 'ultra_compact', 'social_first'] as const,
   },
   // Test how much free content drives conversion:
   // - control: show everything (current behaviour — salary, personal brand, career moves, interview stories all free)

@@ -185,6 +185,12 @@ interface ResumeUploaderProps {
   uploadResetSignal?: number;
   /** Bumped on Clear: the paste box empties with the page's résumé. */
   pasteResetSignal?: number;
+  /**
+   * The page's résumé came from the job board's fit panel ("Full report",
+   * round 2): step 1 says it is using that résumé instead of asking for a
+   * file, with one press to choose another.
+   */
+  handedResume?: boolean;
   streamingProgress?: {
     stage: string;
     message: string;
@@ -242,6 +248,7 @@ export function ResumeUploader({
   onJobsChange,
   uploadResetSignal = 0,
   pasteResetSignal = 0,
+  handedResume = false,
   streamingProgress
 }: ResumeUploaderProps) {
   const { t, i18n } = useTranslation();
@@ -253,6 +260,7 @@ export function ResumeUploader({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [textInput, setTextInput] = useState("");
   const [resumeMode, setResumeMode] = useState<"upload" | "paste">("upload");
+  const [handedDismissed, setHandedDismissed] = useState(false);
   const [linkedInMode, setLinkedInMode] = useState<"upload" | "paste">("upload");
 
   // Keep parent in sync with paste textarea so the UI matches the upload flow.
@@ -707,7 +715,7 @@ export function ResumeUploader({
           </div>
 
           {/* STEP 1: Resume Section - FIRST (Required) */}
-          <div className="mb-6 p-4 -mx-4 sm:mx-0 sm:p-0 bg-primary/5 sm:bg-transparent rounded-xl border border-primary/20 sm:border-0">
+          <div id="upload-step" className="scroll-mt-24 mb-6 p-4 -mx-4 sm:mx-0 sm:p-0 bg-primary/5 sm:bg-transparent rounded-xl border border-primary/20 sm:border-0">
             <StepIndicator 
               number={1} 
               label={t('uploader.resume.title')} 
@@ -753,7 +761,17 @@ export function ResumeUploader({
               </div>
             </div>
 
-            {resumeMode === "upload" ? (
+            {resumeMode === "upload" && handedResume && !handedDismissed && !selectedFile && resumeText.trim().length >= 100 ? (
+              <div id="resume-upload-panel" role="tabpanel" aria-labelledby="resume-upload-tab" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-success/40 bg-success/5 p-4" data-handed-resume="">
+                <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                  {t('uploader.handedResume', 'Using the résumé you gave the job board.')}
+                </p>
+                <button type="button" onClick={() => setHandedDismissed(true)} className="text-sm text-primary underline underline-offset-2">
+                  {t('uploader.handedResumeOther', 'Use a different file')}
+                </button>
+              </div>
+            ) : resumeMode === "upload" ? (
               <div
                 id="resume-upload-panel"
                 role="tabpanel"
@@ -1134,6 +1152,8 @@ export function ResumeUploader({
                             <span className="text-xs text-success/70">{selectedJob.company}</span>
                           </div>
                           <button
+                            type="button"
+                            aria-label={t('freeScanPage.a11y.removeJob')}
                             onClick={() => {
                               if (parsedJobs.length > 1) {
                                 setSelectedJob(null);
@@ -1144,7 +1164,7 @@ export function ResumeUploader({
                             }}
                             className="p-1 hover:bg-success/10 rounded-lg transition-colors"
                           >
-                            <X className="w-3 h-3 text-success" />
+                            <X className="w-3 h-3 text-success" aria-hidden="true" />
                           </button>
                         </div>
                         {parsedJobs.length > 1 && (
@@ -1159,10 +1179,12 @@ export function ResumeUploader({
                         <Table2 className="w-4 h-4 text-success shrink-0" />
                         <span className="text-sm text-success truncate">{jobDescriptionFile.name}</span>
                         <button
+                          type="button"
                           onClick={handleCancelJobSelection}
+                          aria-label={t('freeScanPage.a11y.removeSpreadsheet')}
                           className="ml-auto p-1 hover:bg-success/10 rounded-lg transition-colors"
                         >
-                          <X className="w-3 h-3 text-success" />
+                          <X className="w-3 h-3 text-success" aria-hidden="true" />
                         </button>
                       </div>
                     ) : parsedJobs.length === 0 && !jobDescriptionFile ? (
@@ -1235,6 +1257,8 @@ export function ResumeUploader({
                             <span className="text-xs text-success/70">{selectedJob.company}</span>
                           </div>
                           <button
+                            type="button"
+                            aria-label={t('freeScanPage.a11y.removeJob')}
                             onClick={() => {
                               if (parsedJobs.length > 1) {
                                 setSelectedJob(null);
@@ -1245,7 +1269,7 @@ export function ResumeUploader({
                             }}
                             className="p-1 hover:bg-success/10 rounded-lg transition-colors"
                           >
-                            <X className="w-3 h-3 text-success" />
+                            <X className="w-3 h-3 text-success" aria-hidden="true" />
                           </button>
                         </div>
                         {parsedJobs.length > 1 && (
@@ -1265,6 +1289,7 @@ export function ResumeUploader({
                             value={googleSheetsUrl}
                             onChange={(e) => setGoogleSheetsUrl(e.target.value)}
                             placeholder={t('uploader.gsheetsUrlPlaceholder')}
+                            aria-label={t('uploader.modeTabs.googleSheets')}
                             className="w-full h-12 pl-11 pr-4 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-success/50 focus:border-success/50 text-sm transition-all"
                             disabled={isLoadingGoogleSheet}
                           />
@@ -1311,10 +1336,12 @@ export function ResumeUploader({
                     <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                     <span className="text-sm text-success">{t('uploader.jdAdded')}</span>
                     <button
+                      type="button"
                       onClick={() => setLocalJobDescriptionText("")}
+                      aria-label={t('freeScanPage.a11y.clearPosting')}
                       className="ml-auto p-1 hover:bg-success/10 rounded-lg transition-colors"
                     >
-                      <X className="w-3 h-3 text-success" />
+                      <X className="w-3 h-3 text-success" aria-hidden="true" />
                     </button>
                   </div>
                 )}
@@ -1393,13 +1420,15 @@ export function ResumeUploader({
                         <span className="text-sm text-success truncate max-w-[200px]">{linkedInFile.name}</span>
                         <span className="text-sm text-success">({linkedInText.length.toLocaleString(i18n.language)} {t('uploader.resume.chars')})</span>
                         <button
+                          type="button"
                           onClick={() => {
                             setLinkedInFile(null);
                             onLinkedInTextChange?.("");
                           }}
+                          aria-label={t('freeScanPage.a11y.removeProfilePdf')}
                           className="ml-auto p-1 hover:bg-success/10 rounded-lg transition-colors"
                         >
-                          <X className="w-3 h-3 text-success" />
+                          <X className="w-3 h-3 text-success" aria-hidden="true" />
                         </button>
                       </div>
                     ) : (

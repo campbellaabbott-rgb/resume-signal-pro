@@ -2,30 +2,15 @@
 // job_board_aged_out and hands the rows here.
 // Rationale: docs/job-board-index-notes.md#n412-redated-past-tombstone, #n427-a-tombstone-a-readmission-wrote
 
-/**
- * How much later the feed's date must be than the tombstone's before it counts
- * as a re-date. Workday states "Posted N Days Ago" and normalizeWorkday dates it
- * from the fetch clock, so one unchanged posting reads up to a day apart across
- * visits; anything inside this margin is that jitter, not the employer.
- */
+// Rationale: docs/job-board-index-notes.md#n2017-export-const-redate_margin_ms-_400_000
 export const REDATE_MARGIN_MS = 3 * 86_400_000;
 
-/**
- * Vendors whose STORED date a later pass can move older than the feed's: the
- * description filler replaces Workday's list date with the detail's startDate
- * (index.ts `betterDate`). For every other vendor a stored date only fills a gap.
- */
+// Rationale: docs/job-board-index-notes.md#n2018-export-const-date_moves_after_insert-rea
 export const DATE_MOVES_AFTER_INSERT: ReadonlySet<string> = new Set(["workday"]);
 
 export interface Tombstone { id: string; posted_at: string | null; aged_at?: string | null }
 
-/**
- * True when the feed now states a date later than the one the tombstone
- * recorded, by more than the margin: the employer re-dated the posting under
- * the same id (Ashby re-publishing moves publishedAt). An undated feed row
- * never qualifies — that is the bamboohr/rippling loop the tombstone exists to
- * stop — and neither does a tombstone with no readable date.
- */
+// Rationale: docs/job-board-index-notes.md#n2019-export-function-redatedpasttombstone-fee
 export function redatedPastTombstone(feedPostedAt: unknown, tombPostedAt: unknown): boolean {
   if (typeof feedPostedAt !== "string" || typeof tombPostedAt !== "string") return false;
   const f = Date.parse(feedPostedAt);
@@ -35,17 +20,7 @@ export function redatedPastTombstone(feedPostedAt: unknown, tombPostedAt: unknow
 
 const ms = (v: unknown): number => (typeof v === "string" ? Date.parse(v) : NaN);
 
-/**
- * The two tombstones that hold no aged date, and when each lets a dated row back.
- *
- * - No readable date: nothing to be newer than but its own write. `aged_at` is
- *   when the row aged out (a re-admission always writes a date, so it was never
- *   moved), and a feed date past it by more than the margin is a re-date.
- * - A date INSIDE the window: only a re-admission writes one (the sweep and the
- *   seed tombstone rows already past the cutoff). On a vendor whose stored date
- *   never moves, that row cannot have aged out since, so it left by a closure or
- *   a prune, and the same id back on a date no older is a live posting.
- */
+// Rationale: docs/job-board-index-notes.md#n2020-function-undatedorreadmittedletsin
 function undatedOrReadmittedLetsIn(
   row: { id?: unknown; source?: unknown; posted_at?: unknown },
   t: Tombstone,
@@ -64,12 +39,7 @@ function undatedOrReadmittedLetsIn(
   return !DATE_MOVES_AFTER_INSERT.has(source);
 }
 
-/**
- * Split this visit's new rows against their tombstones. `refused` keeps the old
- * meaning; `readmitted` are the rows whose tombstone the caller must move to the
- * row's own date once the insert has landed, or the next sweep cannot tell this
- * re-date from the next one. `cutoffMs` is the freshness cutoff of this pass.
- */
+// Rationale: docs/job-board-index-notes.md#n2021-export-function-splittombstoned-r-extend
 export function splitTombstoned<R extends { id?: unknown; source?: unknown; posted_at?: unknown }>(
   rows: readonly R[],
   tombs: readonly Tombstone[],

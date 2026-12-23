@@ -20,7 +20,21 @@
 //   S14X-100  the download carries what only the server can read.
 //   S14X-230  a refused delete links the billing page it names.
 //   S14X-255  dates and counts print in the reader's language.
+//
+// The 2026-11-19 reconcile (account lane):
+//   S10-066   with no matching résumé pinned, the gap report, the morning
+//             queue, the apply copilot and the apply kit read the newest scan
+//             that holds its text. A homepage rescan stores none, and reading
+//             the newest scan left all four with no CV.
+//   S10-069   the tracker reads its exact count and pages: the header says how
+//             many there are, and "Load older applications" reaches the rest.
+//   S11-095   a saved job moved on to any other stage is dated the day it
+//             moved, in the reader's own calendar; the "which resume gets
+//             interviews" table counts only rows that were sent.
 
+import { YourMarketCard } from "@/components/account-tools/YourMarketCard";
+import { InterviewPrepPanel } from "@/components/account-tools/InterviewPrepPanel";
+import { NegotiationPanel } from "@/components/account-tools/NegotiationPanel";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -28,7 +42,7 @@ import { useTranslation } from "react-i18next";
 // where a comma is a separator. Same reason mandateProposal strips them.
 import { toMandateField } from "@/lib/mandateProposal";
 import {
-  TrendingUp, LogOut, Loader2, ScanSearch, Target,
+  TrendingUp, LogOut, Loader2, ScanSearch,
   ListChecks, GitCompare, Briefcase, Plus, Trash2, AlertTriangle, ExternalLink, Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -48,19 +62,40 @@ import { ApplyProfilePanel } from "@/components/account/ApplyProfilePanel";
 import { PendingQuestionsPanel } from "@/components/account/PendingQuestionsPanel";
 import { ApplyQueuePanel } from "@/components/account/ApplyQueuePanel";
 import { ClosedReplacementsPanel } from "@/components/account/ClosedReplacementsPanel";
-import { AccountNav } from "@/components/account/AccountNav";
+import { AccountNav, SettingsJumps } from "@/components/account/AccountNav";
+import { SavedSearchNews } from "@/components/account/SavedSearchNews";
+import { AccountView, useAccountView } from "@/components/account/AccountView";
+import { AddApplication, type NewApplication } from "@/components/account/AddApplication";
 // The observation-window floor, imported rather than re-typed: /jobs declares
 // it, every surface that publishes a fourteen-day fill claim reads the same
 // number. A second literal here is how one page starts publishing what another
 // refuses about the same employer.
-import { FILL_RATE_MIN_TRACKING_DAYS } from "@/pages/Jobs";
+import { FILL_RATE_MIN_TRACKING_DAYS, activelyHiringVerdict, gatedVerdict, growthVerdict } from "@/pages/Jobs";
+import type { HiringVerdictFn } from "@/lib/tracker-intel";
+import type { FillCurve } from "@/lib/board-job";
+
+/** The board's own verdict, handed to the tracker's reads: the library and its components never import the board page. */
+const boardHiringVerdict: HiringVerdictFn = (curve, growth) =>
+  activelyHiringVerdict(gatedVerdict((curve ?? undefined) as FillCurve | undefined), growthVerdict(growth ?? null));
 import { GapReport } from "@/components/account/GapReport";
 import { type Fit, REMEASURE_PAUSE_MS, REMEASURE_PER_LOAD, autoRemeasureAllowance, gapBasisScanId, readGapFits, remeasureKey, resumeFingerprint, rowsToRemeasure, skillGapOf, spendAutoRemeasure, writeGapFits } from "@/lib/gap-report";
 import { InterviewsHub } from "@/components/account/InterviewsHub";
-import { SetupChecklist } from "@/components/account/SetupChecklist";
+import { INTERVIEW_OFF } from "@/lib/interviewAttribution";
+import { JobsForYouCard } from "@/components/account/JobsForYouCard";
+import { useResumeFileImport } from "@/components/account/ResumeFileImport";
+import { WeeklyGoal } from "@/components/account/WeeklyGoal";
+import { FollowUpNudge } from "@/components/account/FollowUpNudge";
+import { type GoalRow } from "@/lib/weekly-goal";
+import { TrackerRowIntel, useTrackerIntel } from "@/components/account/TrackerRowIntel";
+import { ApplicationInsights } from "@/components/account/ApplicationInsights";
+import { CloseWindowLine } from "@/components/account/ClosingSoon";
+import { AccountCardBoundary } from "@/components/account/AccountCardBoundary";
+import { CompaniesYouFollow, FollowButton } from "@/components/account/CompaniesYouFollow";
+import { employerToken } from "@/lib/tracker-intel";
+import type { WindowCurve } from "@/lib/closing-window";
+import { daysQuiet, QUIET_NUDGE_DAYS } from "@/lib/follow-up";
 import { AgentBridgeCard } from "@/components/account/AgentBridgeCard";
 import { AgentStatusBand } from "@/components/account/AgentStatusBand";
-import { NotificationsPanel } from "@/components/account/NotificationsPanel";
 import { useProSubscription } from "@/hooks/use-pro-subscription";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
@@ -81,6 +116,7 @@ import { trackedEmployerChip } from "@/lib/tracked-employer-chip";
 import { hiringRecordGate, type HiringRecordRow } from "@/lib/hiring-record-gate";
 import { trackedPostingState } from "@/lib/interviewAttribution";
 import { count as fmtCount, date as fmtDate } from "@/lib/format";
+import { industryName, versionName } from "@/lib/version-name";
 
 interface FixItem { step: string; done: boolean }
 
@@ -134,20 +170,8 @@ interface Application {
   interview_at?: string | null;
 }
 
-// Days since the row last MOVED (stage change, follow-up, or the user's own
-// applied date as the honest fallback for rows predating the rhythm columns).
-const daysQuiet = (a: Application): number => {
-  const basis = Math.max(
-    Date.parse(a.status_changed_at ?? "") || 0,
-    Date.parse(a.followed_up_at ?? "") || 0,
-    Date.parse(a.applied_at ?? "") || 0,
-  );
-  if (!basis) return 0;
-  return Math.floor((Date.now() - basis) / 86_400_000);
-};
-// Follow-up nudge threshold: an application quiet this long has measurably
-// worse odds of a cold reply — a polite nudge is the standard play.
-const QUIET_NUDGE_DAYS = 7;
+// Days since the row last MOVED, and the follow-up threshold (7 days): both
+// in lib/follow-up, which the tracker row's Follow up chip reads too.
 // Saved-but-never-applied staleness: postings close; after this long the
 // honest prompt is "apply or archive".
 const SAVED_STALE_DAYS = 5;
@@ -187,9 +211,7 @@ const FILL_COVERAGE_QUALIFY = 0.3;
  *  every dated posting, so it needs no extrapolation. */
 const FILL_HORIZON_DAYS = 14;
 
-// Display name for a saved scan acting as a resume version.
-const versionName = (s: UserScan) =>
-  s.label ?? `${(s.industry ?? "resume").replace(/_/g, " ")} · ${fmtDate(s.created_at)}`;
+
 
 interface AccountData {
   credits: number;
@@ -232,6 +254,9 @@ const mapScanRow = (row: { id: string; ats_score: number; projected_score: numbe
 
 const fixPlanToJson = (items: FixItem[]): Json => items.map((item) => ({ step: item.step, done: item.done }));
 
+/** Rates and tables read from this many sent applications; below it they are noise. */
+const STATS_FROM = 5;
+
 const APP_STATUSES = ["saved", "applied", "interviewing", "offer", "rejected", "no_response"] as const;
 // Pipeline quick-advance: the natural next stage per status (one-tap ➜).
 const NEXT_STATUS: Record<string, string> = { saved: "applied", applied: "interviewing", interviewing: "offer" };
@@ -247,6 +272,44 @@ const STATUS_STYLES: Record<string, string> = {
 /** A posting the closure log says is gone or going: nothing offers to apply to it (S14X-200). */
 const POSTING_GONE = new Set(["came_down", "going_down"]);
 
+/** The most rows one account's tracker holds (the server's cap, Postgres 54000 past it). */
+const TRACKER_ROW_CAP = 2000;
+/** The server's refusal past a cap: the tracker's 2,000 rows or the 100 saved searches. */
+const isCapRefusal = (e: unknown) => (e as { code?: string } | null)?.code === "54000";
+/** How many tracker rows one read brings (S10-069). */
+const TRACKER_PAGE = 100;
+
+/** One page of the tracker, newest first, with the exact count beside it (S10-069). */
+const readTrackerPage = (from: number) =>
+  supabase.from("user_applications").select("*", { count: "exact" })
+    .order("created_at", { ascending: false })
+    // Rows written in one statement share created_at: the id keeps the order
+    // the same from one page to the next, so no row is read twice or skipped.
+    .order("id", { ascending: false })
+    .range(from, from + TRACKER_PAGE - 1);
+
+/**
+ * Every board posting id in the tracker, read apart from its pages (acct 12-22):
+ * Jobs for you and the replacements for closed postings knew only the first
+ * page's ids, so they could suggest a job already tracked further down. One
+ * short column, up to the tracker's own cap; the account's rows only (RLS).
+ * A read that throws or fails is null, and the page's own rows are used.
+ */
+const readTrackedJobIds = async (): Promise<string[] | null> => {
+  // One tick first, so the tracker's own page read is sent ahead of this one.
+  await null;
+  try {
+    const res = await (supabase as unknown as { from: (t: string) => any }).from("user_applications")
+      .select("job_id").not("job_id", "is", null).limit(TRACKER_ROW_CAP);
+    if (res?.error || !Array.isArray(res?.data)) return null;
+    return (res.data as Array<{ job_id?: unknown }>).map((r) => r.job_id).filter((x): x is string => typeof x === "string" && !!x);
+  } catch { return null; }
+};
+
+/** Today in the reader's own calendar, as user_applications.applied_at holds it (a date, S11-095). */
+const localDay = (d: Date = new Date()): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 /** The fit check refused for its hourly limit (429, or a body saying so), not for an outage (S14X-204). */
 async function fitCheckRateLimited(data: unknown, error: unknown): Promise<boolean> {
   if ((data as { rateLimited?: unknown } | null)?.rateLimited === true) return true;
@@ -255,10 +318,29 @@ async function fitCheckRateLimited(data: unknown, error: unknown): Promise<boole
   try { return ((await ctx?.clone?.().json()) as { rateLimited?: unknown } | undefined)?.rateLimited === true; } catch { return false; }
 }
 
+/**
+ * One page per person. Another account's session can reach an open tab (a
+ * confirmation link or a sign-in in another tab), and the page then stayed
+ * mounted: the first person's applications, scans and résumé stood under the
+ * second one's address until every read answered, and for good when one failed.
+ * A new person gets a new page; the first sign-in and a token refresh do not.
+ */
 export default function Account() {
+  const uid = useAuth().session?.user.id ?? null;
+  const shown = useRef({ uid, page: 0 });
+  if (uid && uid !== shown.current.uid) shown.current = { uid, page: shown.current.page + (shown.current.uid ? 1 : 0) };
+  return <AccountPage key={shown.current.page} />;
+}
+
+function AccountPage() {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const { session, user, loading, signOut } = useAuth();
+  // The reads key on WHO is signed in, never on the session object: AuthContext
+  // hands over a new one on every auth event, the hourly token refresh
+  // included, and keying on it re-ran every read, spent the closure check's
+  // daily allowance again and remounted Jobs for you each hour (debug A).
+  const uid = session?.user.id ?? null;
   const { pro } = useProSubscription();
   const navigate = useNavigate();
   const [scans, setScans] = useState<UserScan[]>([]);
@@ -268,8 +350,24 @@ export default function Account() {
   // S12-155: a failed get-account-data read is said, never shown as "0 credits".
   const [accountFailed, setAccountFailed] = useState(false);
   const [applications, setApplications] = useState<Application[]>([]);
+  // Every sent application's stage and date, read apart from the tracker's
+  // pages (debug F): the weekly goal, the week tile and the bars counted only
+  // the first page, newest saved first, so a busy week could read short.
+  // null = that read failed and the counts fall back to the rows on the page.
+  const [goalRows, setGoalRows] = useState<Array<GoalRow & { id: string }> | null>(null);
+  // Every tracked posting id past the first page (readTrackedJobIds); null until read or when it failed.
+  const [allTrackedIds, setAllTrackedIds] = useState<ReadonlySet<string> | null>(null);
   // S14X-258: the scans or the tracker could not be read on the last load.
   const [trackerFailed, setTrackerFailed] = useState(false);
+  // The matching résumé could not be read: said, and never taken for "no résumé".
+  const [profileFailed, setProfileFailed] = useState(false);
+  // S10-069: how many rows the tracker holds (the read's exact count, kept in
+  // step with adds and deletes), and where the next page starts: the rows
+  // already read, moved by one for each row added above them or deleted.
+  const [appsTotal, setAppsTotal] = useState<number | null>(null);
+  const [appsOffset, setAppsOffset] = useState(0);
+  const [appsMore, setAppsMore] = useState(false);
+  const [appsLoadingMore, setAppsLoadingMore] = useState(false);
   // Employer lifecycle facts (fills vs re-listing churn) for tracked rows —
   // most actionable exactly where you're waiting to hear back. Token comes
   // from the board posting id embedded in job_id (source:token:externalId).
@@ -292,12 +390,20 @@ export default function Account() {
   // grounding). Either a pinned scan or pasted text; null/null = the default
   // (latest scan), which is what matching always used implicitly before.
   const [matching, setMatching] = useState<{ scanId: string | null; text: string | null }>({ scanId: null, text: null });
+  // The pinned scan when it is older than the newest 50 the page reads: read
+  // by its id, so matching never falls back to the latest scan unsaid.
+  const [olderPinned, setOlderPinned] = useState<UserScan | null>(null);
+  const pinnedScan = matching.scanId
+    ? scans.find((s) => s.id === matching.scanId) ?? (olderPinned?.id === matching.scanId ? olderPinned : null)
+    : null;
   const [pasteOpen, setPasteOpen] = useState(false);
+  // The job title Jobs for you read from the résumé: Companies you follow counts open roles in it.
+  const [resumeRole, setResumeRole] = useState<string | null>(null);
   const [pasteDraft, setPasteDraft] = useState("");
   const profTable = () => (supabase as unknown as { from: (t: string) => any }).from("user_profiles");
-  const saveMatching = async (next: { scanId: string | null; text: string | null }, label: string) => {
-    if (!session) return;
-    setMatching(next);
+  /** Saves the matching résumé; the screen moves only once the save lands, and false says it did not (debug B). */
+  const saveMatching = async (next: { scanId: string | null; text: string | null }, label: string): Promise<boolean> => {
+    if (!session) return false;
     const { error } = await profTable().upsert({
       user_id: session.user.id,
       matching_scan_id: next.scanId,
@@ -305,12 +411,30 @@ export default function Account() {
       matching_resume_updated_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     });
-    if (error) toast.error("Couldn't save your matching résumé — try again.");
-    else toast.success(label);
+    if (error) {
+      toast.error(t("accountView.matchingSaveFailed", "Couldn't save your matching résumé. Nothing changed: try again."));
+      return false;
+    }
+    setMatching(next);
+    toast.success(label);
+    return true;
   };
+  // A PDF or Word file read into the matching résumé, saved by the paste's own path.
+  const fileImport = useResumeFileImport({
+    onUse: async (text) => {
+      const ok = await saveMatching({ scanId: null, text }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé."));
+      if (ok) setPasteOpen(false);
+      return ok;
+    },
+  });
   // The résumé text matching should use, in explicit-choice-first order.
   const matchingResume = matching.text
-    ?? (matching.scanId ? scans.find((s) => s.id === matching.scanId)?.resume_text ?? null : null);
+    ?? pinnedScan?.resume_text ?? null;
+  // With nothing pinned, the newest scan that HOLDS its text (S10-066). A
+  // homepage rescan stores no text, so the newest scan alone left the gap
+  // report, the morning queue and the apply copilot with no CV at all.
+  const scansWithText = useMemo(() => scans.filter((s) => s.resume_text), [scans]);
+  const latestResume = scansWithText[0]?.resume_text ?? null;
   // Application intelligence: does the fit you applied with predict getting an
   // interview? Computed from the tracker; only surfaced with enough applied
   // history to be meaningful (>=5 applied overall, >=3 per tier) — no stats on
@@ -333,6 +457,25 @@ export default function Account() {
     if (shown.length === 0) return null;
     return { applied: applied.length, tiers, shown };
   }, [applications]);
+  const sentCount = applications.filter((a) => a.status !== "saved").length;
+  /** How each résumé version sent did, best first; empty under STATS_FROM sent applications. */
+  const versionStats = useMemo(() => {
+    const linked = applications.filter(a => a.scan_id && a.status !== "saved");
+    if (linked.length < STATS_FROM) return [];
+    const byVersion = new Map<string, { sent: number; interviews: number; offers: number }>();
+    for (const a of linked) {
+      const stat = byVersion.get(a.scan_id!) ?? { sent: 0, interviews: 0, offers: 0 };
+      stat.sent += 1;
+      if (a.status === "interviewing" || a.status === "offer" || a.interview_at != null) stat.interviews += 1;
+      if (a.status === "offer") stat.offers += 1;
+      byVersion.set(a.scan_id!, stat);
+    }
+    const rows = [...byVersion.entries()]
+      .map(([id, stat]) => ({ scan: scans.find(s => s.id === id), ...stat }))
+      .filter((r): r is typeof r & { scan: UserScan } => !!r.scan)
+      .sort((x, y) => y.interviews / y.sent - x.interviews / x.sent || y.sent - x.sent);
+    return rows;
+  }, [applications, scans]);
   // Skill-gap insight: the missing keywords that recur across the postings this
   // user actually pursued — the highest-signal "what to add" there is, because
   // it's drawn from their own targets, not a generic list. Floors: ≥3 apps with
@@ -341,8 +484,10 @@ export default function Account() {
   // a stored fit counts only when its row was measured against that résumé;
   // other rows with a posting are measured again for this tab, and every
   // measured row is in the denominator, fully matched ones included.
-  const gapResume = matchingResume ?? scans[0]?.resume_text ?? null;
-  const gapBasis = gapBasisScanId(matching, scans);
+  // The basis is the scan that text came from, so a stored fit counts only
+  // when it was measured against the text the report now reads (S10-066).
+  const gapResume = matchingResume ?? latestResume;
+  const gapBasis = gapBasisScanId(matching, pinnedScan ? [...scansWithText, pinnedScan] : scansWithText);
   const [freshFits, setFreshFits] = useState<Record<string, Fit>>({});
   // What the re-measurement depends on: a status change or a note does not
   // start it again, a new posting or another version does.
@@ -353,7 +498,7 @@ export default function Account() {
   // page, so the board's own fit on a save keeps its allowance.
   const gapPausedUntil = useRef(0);
   useEffect(() => {
-    if (!session || !gapResume) { setFreshFits({}); return; }
+    if (!uid || !gapResume) { setFreshFits({}); return; }
     const fp = resumeFingerprint(gapResume);
     let fits = readGapFits(fp);
     setFreshFits(fits);
@@ -381,31 +526,27 @@ export default function Account() {
       }
     })();
     return () => { cancelled = true; };
-  }, [session, gapResume, gapBasis, gapRowsKey]);
+  }, [uid, gapResume, gapBasis, gapRowsKey]);
   const skillGap = useMemo(() => skillGapOf(applications, gapBasis, freshFits), [applications, gapBasis, freshFits]);
   // ACC1: pipeline lane filter over the tracker ("" = all stages).
   const [appFilter, setAppFilter] = useState<string>("");
+  // Every row the account tracks, read or not yet read (S10-069).
+  const trackedTotal = appsTotal !== null ? Math.max(appsTotal, applications.length) : applications.length;
   const stageCounts = useMemo(() => {
     const c: Record<string, number> = {};
     for (const a of applications) c[a.status] = (c[a.status] ?? 0) + 1;
     return c;
   }, [applications]);
-  // ACC2: the HQ stat band — measured from the tracker, no estimates.
-  const hqStats = useMemo(() => {
-    const nonSaved = applications.filter((a) => a.status !== "saved");
-    const weekAgo = Date.now() - 7 * 86_400_000;
-    const appliedThisWeek = nonSaved.filter((a) => a.applied_at && Date.parse(a.applied_at) > weekAgo).length;
-    const interviews = applications.filter((a) => a.status === "interviewing").length;
-    const offers = applications.filter((a) => a.status === "offer").length;
-    // A recorded rejection IS a response — excluding it punished honest
-    // logging (audit 2026-07-25).
-    const responded = applications.filter((a) => a.status === "interviewing" || a.status === "offer" || a.status === "rejected").length;
-    return {
-      active: applications.filter((a) => a.status === "applied" || a.status === "interviewing").length,
-      appliedThisWeek, interviews, offers,
-      responseRate: nonSaved.length >= 5 ? Math.round((responded / nonSaved.length) * 100) : null,
-    };
-  }, [applications]);
+  // What the week figures count: every sent application when that read
+  // landed, else the rows on the page (and the goal says it is capped).
+  // A row on the page is the newest word on it (a stage moved here, a row
+  // just added); the read adds the rows the page has not reached.
+  const weekRows: GoalRow[] = useMemo(() => {
+    if (!goalRows) return applications;
+    const onPage = new Set(applications.map((a) => a.id));
+    return [...applications, ...goalRows.filter((r) => !onPage.has(r.id))];
+  }, [goalRows, applications]);
+  const weekRowsCapped = goalRows === null && appsMore;
   // ACC3 "Do next": ONE synthesized answer to "what should I do right now",
   // from data already on the tracker — upcoming interviews first (a date you
   // must not miss), then quiet applications worth a nudge, then saved jobs
@@ -417,7 +558,7 @@ export default function Account() {
     // at local midnight or today's interview disappears west of UTC (audit).
     const ivMs = (iso: string) => Date.parse(iso.slice(0, 10) + "T00:00:00");
     const upcoming = applications
-      .filter((a) => a.interview_at && ivMs(a.interview_at) >= today.getTime())
+      .filter((a) => a.interview_at && !INTERVIEW_OFF.has(a.status) && ivMs(a.interview_at) >= today.getTime())
       .sort((a, b) => ivMs(a.interview_at!) - ivMs(b.interview_at!));
     for (const a of upcoming) items.push({ kind: "interview", app: a, n: Math.round((ivMs(a.interview_at!) - today.getTime()) / 86_400_000) });
     const quiet = applications
@@ -430,24 +571,11 @@ export default function Account() {
     for (const a of agingSaved) items.push({ kind: "saved", app: a, n: daysQuiet(a) });
     return items.slice(0, 3);
   }, [applications]);
-  // ACC4 momentum: applies per ISO week over the last 8 weeks (saved rows
-  // excluded — saving isn't applying). Real personal data, no estimates.
-  const momentum = useMemo(() => {
-    const weeks = new Array(8).fill(0);
-    const now = Date.now();
-    for (const a of applications) {
-      if (a.status === "saved" || !a.applied_at) continue;
-      const age = now - Date.parse(a.applied_at);
-      if (age < 0) continue;
-      const w = Math.floor(age / (7 * 86_400_000));
-      if (w < 8) weeks[7 - w]++;
-    }
-    return { weeks, max: Math.max(...weeks, 1), total: weeks.reduce((s, n) => s + n, 0) };
-  }, [applications]);
+  // The Upcoming interviews card right below leaves these out.
+  const interviewsAbove = useMemo(() => new Set(doNext.filter((d) => d.kind === "interview").map((d) => d.app.id)), [doNext]);
   const [targetScore, setTargetScore] = useState<number | null>(null);
   const [fetching, setFetching] = useState(true);
   const [compareIds, setCompareIds] = useState<string[]>([]);
-  const [newApp, setNewApp] = useState({ company: "", role: "" });
   const [newAppScanId, setNewAppScanId] = useState<string>("latest");
   const [fitOpenId, setFitOpenId] = useState<string | null>(null);
   const [fitPosting, setFitPosting] = useState("");
@@ -469,6 +597,15 @@ export default function Account() {
         return;
       }
       const { pct, missing } = data.data as { pct: number | null; missing: string[] };
+      // Shown once it is saved: a refused save used to show the new fit until
+      // the next load. The posting stays in the box to try again.
+      const res = await supabase.from("user_applications").update({
+        job_posting: fitPosting.slice(0, 20000), fit_pct: pct, fit_missing: missing,
+      } as never).eq("id", a.id).select("id");
+      if (writeRefused(res)) {
+        toast.error(t("accountPage.fitCheckFailed", "Fit check failed. Try again shortly."));
+        return;
+      }
       // The gap report's own measurement of this row was of the old posting:
       // it goes, and the row is measured again (S13-093).
       if (freshFits[a.id] && gapResume) {
@@ -476,10 +613,10 @@ export default function Account() {
         setFreshFits(rest);
         writeGapFits(resumeFingerprint(gapResume), rest);
       }
-      setApplications(applications.map(x => x.id === a.id ? { ...x, fit_pct: pct, fit_missing: missing, job_posting: fitPosting } : x));
-      await supabase.from("user_applications").update({
-        job_posting: fitPosting.slice(0, 20000), fit_pct: pct, fit_missing: missing,
-      } as never).eq("id", a.id);
+      // From the rows as they are now, not as they were when the check began:
+      // a save from Jobs for you or the lifecycle read that landed during the
+      // check stays (debug2).
+      setApplications((prev) => prev.map(x => x.id === a.id ? { ...x, fit_pct: pct, fit_missing: missing, job_posting: fitPosting } : x));
     } finally {
       setFitLoading(false);
     }
@@ -487,7 +624,7 @@ export default function Account() {
 
   useEffect(() => {
     // Back here after signing in, query intact (/agent?welcome=1 after Stripe; L3-20).
-    if (!loading && !session) navigate(`/auth?next=${encodeURIComponent(window.location.pathname + window.location.search)}`, { replace: true });
+    if (!loading && !session) navigate(`/auth?next=${encodeURIComponent(window.location.pathname + window.location.search + window.location.hash)}`, { replace: true });
   }, [loading, session, navigate]);
 
   /** get-account-data's answer, or the failure it was (S12-155): never a silent zero. */
@@ -516,17 +653,23 @@ export default function Account() {
   };
 
   const loadAll = useCallback(async () => {
-    if (!session) return;
+    if (!uid) return;
     setFetching(true);
-    const [scansRes, accountRes, appsRes, profileRes] = await Promise.all([
+    const mainReads = Promise.all([
       supabase.from("user_scans").select("*").order("created_at", { ascending: false }).limit(50),
       supabase.functions.invoke("get-account-data").catch(() => ({ data: null, error: true })),
-      supabase.from("user_applications").select("*").order("created_at", { ascending: false }).limit(100),
+      readTrackerPage(0),
       // matching_* columns postdate the generated DB types — untyped access,
       // same pattern as other fresh columns until Lovable regenerates types.ts.
       (supabase as unknown as { from: (t: string) => any }).from("user_profiles")
-        .select("target_score, matching_scan_id, matching_resume_text").eq("user_id", session.user.id).maybeSingle(),
+        .select("target_score, matching_scan_id, matching_resume_text").eq("user_id", uid).maybeSingle(),
+      // Every sent row's stage and date for the week counts (debug F): two
+      // short columns, up to the tracker's own 2,000-row cap, so none is missed.
+      (supabase as unknown as { from: (t: string) => any }).from("user_applications")
+        .select("id, status, applied_at").neq("status", "saved").order("applied_at", { ascending: false }).limit(TRACKER_ROW_CAP),
     ]);
+    // Asked alongside, after the tracker's own page (readTrackedJobIds waits a tick).
+    const [[scansRes, accountRes, appsRes, profileRes, weekRes], trackedIdsRes] = await Promise.all([mainReads, readTrackedJobIds()]);
     // S14X-258: a read that failed is said, and what the page held stays. An
     // empty list here would offer every local scan for re-import and show the
     // empty tracker, so nothing below runs on a failed read.
@@ -538,26 +681,47 @@ export default function Account() {
       // Local scan history from before the account existed, and the résumé this
       // tab scanned last (S12-025): offered on the page, added or saved only
       // when the person says so (lib/account-history-import).
-      const offeredScans = localScansToOffer(session.user.id, cloudScans);
-      const offeredResume = lastScanResumeToOffer(session.user.id);
+      const offeredScans = localScansToOffer(uid, cloudScans);
+      const offeredResume = lastScanResumeToOffer(uid);
       setLocalOffer(offeredScans.length || offeredResume ? { scans: offeredScans, resume: offeredResume } : null);
 
       setScans(cloudScans);
       setApplications(apps);
+      const week = weekRes as { data?: unknown; error?: unknown } | undefined;
+      setGoalRows(!week?.error && Array.isArray(week?.data) ? week.data as Array<GoalRow & { id: string }> : null);
+      setAllTrackedIds(trackedIdsRes ? new Set(trackedIdsRes) : null);
+      // The exact count, never the page's length (S10-069): 150 rows read as
+      // "100 tracked" and the oldest fifty were out of reach.
+      const total = (appsRes as { count?: number | null }).count;
+      setAppsTotal(typeof total === "number" ? Math.max(total, apps.length) : null);
+      setAppsOffset(apps.length);
+      setAppsMore(typeof total === "number" ? apps.length < total : apps.length === TRACKER_PAGE);
     }
-    const prof = profileRes.data as { target_score?: number; matching_scan_id?: string | null; matching_resume_text?: string | null } | null;
-    setTargetScore(prof?.target_score ?? null);
-    setMatching({ scanId: prof?.matching_scan_id ?? null, text: prof?.matching_resume_text ?? null });
+    // A failed read keeps what the page held. It used to read as "no résumé
+    // saved": an account whose only résumé was pasted got the new-account page.
+    setProfileFailed(!!profileRes.error);
+    if (!profileRes.error) {
+      const prof = profileRes.data as { target_score?: number; matching_scan_id?: string | null; matching_resume_text?: string | null } | null;
+      const pinId = prof?.matching_scan_id ?? null;
+      if (!failed && pinId && !prof?.matching_resume_text && !cloudScans.some((s) => s.id === pinId)) {
+        const pinRes = await supabase.from("user_scans").select("*").eq("id", pinId).maybeSingle();
+        // No row: the scan is gone, and the card says so. An error is a failed read.
+        if (pinRes.error) setProfileFailed(true);
+        else setOlderPinned(pinRes.data ? mapScanRow(pinRes.data) : null);
+      }
+      setTargetScore(prof?.target_score ?? null);
+      setMatching({ scanId: prof?.matching_scan_id ?? null, text: prof?.matching_resume_text ?? null });
+    }
     applyAccount(accountRes);
     setFetching(false);
     if (!failed) void checkPostingFreshness(apps);
-  }, [session]);
+  }, [uid]);
 
-  // Feature 7: tell the user which tracked postings are still open. A job_id
-  // the live board no longer serves means the company took the posting down
-  // (the board deletes vanished ids within the hour). We stamp posting_closed_at
-  // once and never un-close — a reopened req is rare and a stale "closed" is
-  // safer than pinging the board on every visit. Best-effort; never blocks load.
+  // Feature 7: what happened to each tracked posting, from the closure log
+  // (get_application_lifecycle), and each employer's fill curve beside it. A
+  // measured takedown that stayed down is written to posting_closed_at once
+  // and never un-closed; everything else lives in this session only (see the
+  // notes below). Best-effort; never blocks the load.
   const checkPostingFreshness = async (apps: Application[]) => {
     const toCheck = apps.filter((a) => a.job_id && !a.posting_closed_at).map((a) => a.job_id as string);
     // Batch the lifecycle facts for these rows' companies (single RPC).
@@ -579,7 +743,9 @@ export default function Account() {
             const { company_token: _token, ...row } = r;
             map[r.company_token] = row;
           }
-          setAppHealth(map);
+          // Merged, not replaced: an older page read later (S10-069) adds its
+          // employers without taking away the first page's.
+          setAppHealth((prev) => ({ ...prev, ...map }));
         })
         .catch(() => { /* chips are additive */ });
     }
@@ -636,6 +802,38 @@ export default function Account() {
     } catch { /* freshness is a bonus signal — never surface an error for it */ }
   };
 
+  // S10-069: the next page of older rows. A row already on the page (one
+  // another tab added moves the rest down) is not shown twice.
+  const loadMoreApplications = async () => {
+    if (!session || appsLoadingMore) return;
+    setAppsLoadingMore(true);
+    try {
+      const res = await readTrackerPage(appsOffset);
+      if (res.error) {
+        toast.error(t("accountView.trackerLoadMoreFailed", "Couldn't load your older applications. Try again."));
+        return;
+      }
+      const rows = (res.data as unknown as Application[] | null) ?? [];
+      const have = new Set(applications.map((a) => a.id));
+      const fresh = rows.filter((r) => !have.has(r.id));
+      setApplications((prev) => {
+        const held = new Set(prev.map((a) => a.id));
+        return [...prev, ...fresh.filter((r) => !held.has(r.id))];
+      });
+      const nextOffset = appsOffset + rows.length;
+      setAppsOffset(nextOffset);
+      const total = typeof res.count === "number" ? res.count : null;
+      if (total !== null) setAppsTotal(Math.max(total, applications.length + fresh.length));
+      // An empty page ends it whatever the count says (rows deleted elsewhere).
+      setAppsMore(rows.length > 0 && (total !== null ? nextOffset < total : rows.length === TRACKER_PAGE));
+      if (fresh.length) void checkPostingFreshness(fresh);
+    } catch {
+      toast.error(t("accountView.trackerLoadMoreFailed", "Couldn't load your older applications. Try again."));
+    } finally {
+      setAppsLoadingMore(false);
+    }
+  };
+
   useEffect(() => { loadAll(); }, [loadAll]);
 
   // Try again after a failed read of credits and orders (S12-155).
@@ -646,67 +844,216 @@ export default function Account() {
     setFetching(false);
   };
 
-  const saveTarget = async (value: number) => {
-    if (!session) return;
-    setTargetScore(value);
-    await supabase.from("user_profiles").upsert({ user_id: session.user.id, target_score: value, updated_at: new Date().toISOString() });
-  };
-
   const toggleFixItem = async (scanId: string, index: number) => {
     const scan = scans.find(s => s.id === scanId);
     if (!scan?.fix_plan) return;
     const updated = (scan.fix_plan ?? []).map((f, i) => i === index ? { ...f, done: !f.done } : f);
-    setScans(scans.map(s => s.id === scanId ? { ...s, fix_plan: updated } : s));
-    await supabase.from("user_scans").update({ fix_plan: fixPlanToJson(updated) }).eq("id", scanId);
+    setScans((prev) => prev.map(s => s.id === scanId ? { ...s, fix_plan: updated } : s));
+    const res = await supabase.from("user_scans").update({ fix_plan: fixPlanToJson(updated) }).eq("id", scanId).select("id");
+    if (writeRefused(res)) {
+      // Only this tick goes back; another made meanwhile stays.
+      const was = scan.fix_plan[index].done;
+      setScans((prev) => prev.map(s => s.id === scanId && s.fix_plan
+        ? { ...s, fix_plan: s.fix_plan.map((f, i) => i === index ? { ...f, done: was } : f) } : s));
+      toast.error(t("accountConnected.actionFailed", "That didn't work. Try again in a minute."));
+    }
   };
 
-  const addApplication = async () => {
-    if (!session || !newApp.company.trim()) return;
+  // One add at a time: Enter in the role box and a press on Add, or two
+  // presses before the answer, made two rows of the same application (debug2).
+  const adding = useRef(false);
+  const addApplication = async (a: NewApplication): Promise<boolean> => {
+    if (!session || adding.current) return false;
+    adding.current = true;
+    try { return await addApplicationOnce(a); } finally { adding.current = false; }
+  };
+  /** False when the add was refused: the form keeps what was typed (debug E). */
+  const addApplicationOnce = async (a: NewApplication): Promise<boolean> => {
+    if (!session) return false;
     const version = newAppScanId === "latest"
       ? scans[0]
       : scans.find(s => s.id === newAppScanId);
-    const { data } = await supabase.from("user_applications").insert({
+    const { data, error } = await supabase.from("user_applications").insert({
       user_id: session.user.id,
-      company: newApp.company.trim(),
-      role: newApp.role.trim(),
+      company: a.company,
+      role: a.role,
+      status: a.status,
+      // The reader's own day: the column's default is the server's UTC date,
+      // so a Sunday evening add in the Americas counted in next week's goal.
+      applied_at: localDay(),
       scan_id: version?.id ?? null,
       scan_score: version?.ats_score ?? null,
-    }).select().single();
-    if (data) setApplications([data as unknown as Application, ...applications]);
-    setNewApp({ company: "", role: "" });
+      // What the pasted link was read as, so the row follows its posting as a board save does.
+      ...(a.link ? { apply_url: a.link, job_id: a.job?.jobId ?? null, location: a.job?.location ?? null, job_posting: a.job?.posting ?? null } : {}),
+    } as never).select().single();
+    if ((error as { code?: string } | null)?.code === "23505") {
+      // Saved from the board earlier and now added as Applied: that row moves
+      // on. It stayed Saved, uncounted in the week, with Today still asking the
+      // person to apply. A row already further on is left as it is.
+      if (a.status === "applied" && a.job?.jobId) {
+        const res = await supabase.from("user_applications")
+          .update({ status: "applied", applied_at: localDay(), status_changed_at: new Date().toISOString() } as never)
+          .eq("user_id", session.user.id).eq("job_id", a.job.jobId).eq("status", "saved").select();
+        if (res.error) {
+          toast.error(t("accountPage.statusSaveFailed", "Couldn't save that status — please try again."));
+          return false;
+        }
+        const now = (res.data as unknown as Application[] | null)?.[0];
+        if (now) {
+          setApplications((prev) => (prev.some((x) => x.id === now.id) ? prev.map((x) => (x.id === now.id ? { ...x, ...now } : x)) : [now, ...prev]));
+          return true;
+        }
+      }
+      toast(t("accountView.jfyAlreadyTracked", "Already in your tracker."));
+      return true;
+    }
+    if (error || !data) {
+      toast.error(isCapRefusal(error)
+        ? t("accountView.trackerCapReached", "Your tracker holds its limit of {{n}} applications. Delete old ones to add more.", { n: fmtCount(TRACKER_ROW_CAP, { lng }) })
+        : t("accountView.trackerAddFailed", "Couldn't add that application. What you typed is still here: try again."));
+      return false;
+    }
+    // Onto the rows as they are now: a row saved or moved during the insert stays (debug2).
+    const row = data as unknown as Application;
+    setApplications((prev) => [row, ...prev.filter((x) => x.id !== row.id)]);
+    // The new row is the newest: every older one moves down a place (S10-069).
+    setAppsOffset((o) => o + 1);
+    setAppsTotal((n) => (n === null ? n : n + 1));
+    // A posting the board holds gets its state on the row at once.
+    if (row.job_id) void checkPostingFreshness([row]);
+    return true;
   };
 
   const updateAppStatus = async (id: string, status: string) => {
     const now = new Date().toISOString();
-    setApplications(applications.map(a => a.id === id ? { ...a, status, status_changed_at: now } : a));
+    const before = applications.find((a) => a.id === id);
+    // A saved job moved on was applied to the day it moved (S11-095). The row
+    // kept the day it was saved, which "applied this week", the weekly bars
+    // and the row's own date all read as the application date. A date column,
+    // written in the reader's calendar: an evening move west of UTC is today.
+    const moved: { status: string; applied_at?: string } = before?.status === "saved" && status !== "saved"
+      ? { status, applied_at: localDay() }
+      : { status };
+    setApplications((prev) => prev.map(a => a.id === id ? { ...a, ...moved, status_changed_at: now } : a));
     // status_changed_at may lag the migration one publish — status still lands.
-    const { error } = await supabase.from("user_applications").update({ status, status_changed_at: now }).eq("id", id);
-    if (error) {
-      const { error: e2 } = await supabase.from("user_applications").update({ status }).eq("id", id);
-      if (e2) {
-        // Both writes failed — revert the optimistic UI and say so, instead
-        // of showing a status the DB refused (audit 2026-07-25).
-        setApplications((prev) => prev.map((a) => a.id === id ? { ...a, status: applications.find((x) => x.id === id)?.status ?? a.status } : a));
-        toast.error(t("accountPage.statusSaveFailed", "Couldn't save that status — please try again."));
-      }
+    let res = await supabase.from("user_applications").update({ ...moved, status_changed_at: now }).eq("id", id).select("id");
+    if (res.error) res = await supabase.from("user_applications").update(moved).eq("id", id).select("id");
+    if (writeRefused(res)) {
+      // Refused, or no row was changed (the row is gone, or not this
+      // account's): revert the optimistic UI and say so, instead of showing a
+      // status the DB does not hold (audit 2026-07-25). A later move of the
+      // same row stands.
+      setApplications((prev) => prev.map((a) => a.id === id && a.status_changed_at === now && before
+        ? { ...a, status: before.status, applied_at: before.applied_at, status_changed_at: before.status_changed_at }
+        : a));
+      toast.error(t("accountPage.statusSaveFailed", "Couldn't save that status — please try again."));
     }
   };
 
+  // Jobs for you: the board ids already tracked, the scan's field for the
+  // fallback search, and a save made on the card shown in the tracker at once.
+  // Every tracked id, not only the page's: the page's rows (adds land there at
+  // once) merged with the whole tracker's ids read on load.
+  const trackedJobIds = useMemo(() => {
+    const ids = new Set(allTrackedIds ?? []);
+    for (const a of applications) if (a.job_id) ids.add(a.job_id);
+    return ids;
+  }, [applications, allTrackedIds]);
+  // The board's facts beside each tracker row: one batched read per page load.
+  const trackerIntel = useTrackerIntel(applications, appHealth, boardHiringVerdict);
+  const matchIndustry = pinnedScan?.industry ?? scansWithText[0]?.industry ?? null;
+  const onJobTracked = (row: Record<string, unknown>, opts?: { update?: boolean }) => {
+    const id = String(row.id ?? "");
+    if (!id) return;
+    const added = !gapRowsRef.current.some((a) => a.id === id);
+    // The posting's description and fit, landing after the save: they add to
+    // the row on the page, and a row deleted meanwhile is not put back (debug2).
+    if (opts?.update) {
+      if (!added) setApplications((prev) => prev.map((a) => (a.id === id ? { ...a, ...(row as Partial<Application>) } : a)));
+      return;
+    }
+    setApplications((prev) => (prev.some((a) => a.id === id)
+      ? prev.map((a) => (a.id === id ? { ...a, ...(row as Partial<Application>) } : a))
+      : [row as unknown as Application, ...prev]));
+    if (added) {
+      setAppsOffset((o) => o + 1);
+      setAppsTotal((n) => (n === null ? n : n + 1));
+    }
+  };
+
+  // WALK 2026-12-19 (round 4): an account with a résumé AND a tracker row has
+  // started the job loop; the welcome card stayed for every account with no
+  // scan, two steps ticked, over Jobs for you, with three more links to the
+  // board. It stops once there is a résumé and a tracked job.
+  const showWelcome = scans.length === 0 && !fetching && !trackerFailed && !profileFailed && !(matchingResume && applications.length > 0);
+  const [welcomeDraft, setWelcomeDraft] = useState("");
+  const [welcomeSaving, setWelcomeSaving] = useState(false);
+  const welcomeShort = welcomeDraft.trim().length < 80;
+  // The welcome card reads a file itself; its own copy, so the Résumé view's stays separate.
+  const welcomeImport = useResumeFileImport({
+    onUse: (text) => saveMatching({ scanId: null, text }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé.")),
+  });
+  const showMyJobs = async () => {
+    if (welcomeShort || welcomeSaving) return;
+    setWelcomeSaving(true);
+    const ok = await saveMatching({ scanId: null, text: welcomeDraft.trim() }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé."));
+    setWelcomeSaving(false);
+    if (ok) requestAnimationFrame(() => document.getElementById("jobs-for-you")?.scrollIntoView?.({ block: "start" }));
+  };
+
+  // A write the database refused, by an error or by touching no row (a row
+  // RLS will not let this account change answers with no error and no rows).
+  const writeRefused = (r: { error?: unknown; data?: unknown }) => !!r.error || (Array.isArray(r.data) && r.data.length === 0);
+
+  // Each of these three shows the change at once and takes it back, saying
+  // so, when the write is refused (debug E): it used to stay as if saved.
   const markFollowedUp = async (id: string) => {
     const now = new Date().toISOString();
-    setApplications(applications.map(a => a.id === id ? { ...a, followed_up_at: now } : a));
-    await supabase.from("user_applications").update({ followed_up_at: now }).eq("id", id);
+    const before = applications.find((a) => a.id === id)?.followed_up_at ?? null;
+    setApplications((prev) => prev.map(a => a.id === id ? { ...a, followed_up_at: now } : a));
+    const res = await supabase.from("user_applications").update({ followed_up_at: now }).eq("id", id).select("id");
+    if (writeRefused(res)) {
+      setApplications((prev) => prev.map(a => a.id === id ? { ...a, followed_up_at: before } : a));
+      toast.error(t("accountView.followUpSaveFailed", "Couldn't save that you followed up. Try again."));
+    }
   };
 
   const setInterviewDate = async (id: string, date: string) => {
     const v = date || null;
-    setApplications(applications.map(a => a.id === id ? { ...a, interview_at: v } : a));
-    await supabase.from("user_applications").update({ interview_at: v }).eq("id", id);
+    const before = applications.find((a) => a.id === id)?.interview_at ?? null;
+    setApplications((prev) => prev.map(a => a.id === id ? { ...a, interview_at: v } : a));
+    const res = await supabase.from("user_applications").update({ interview_at: v }).eq("id", id).select("id");
+    if (writeRefused(res)) {
+      setApplications((prev) => prev.map(a => a.id === id ? { ...a, interview_at: before } : a));
+      toast.error(t("accountView.interviewSaveFailed", "Couldn't save the interview date. Try again."));
+    }
   };
 
   const deleteApplication = async (id: string) => {
-    setApplications(applications.filter(a => a.id !== id));
-    await supabase.from("user_applications").delete().eq("id", id);
+    const at = applications.findIndex((a) => a.id === id);
+    const row = at >= 0 ? applications[at] : null;
+    setApplications((prev) => prev.filter(a => a.id !== id));
+    // Untracked: Jobs for you may suggest it again, unless another row still holds it.
+    const goneJobId = row?.job_id && !applications.some((a) => a.id !== id && a.job_id === row.job_id) ? row.job_id : null;
+    if (goneJobId) setAllTrackedIds((prev) => {
+      if (!prev?.has(goneJobId)) return prev;
+      const next = new Set(prev);
+      next.delete(goneJobId);
+      return next;
+    });
+    // One row fewer above the next page (S10-069).
+    setAppsOffset((o) => Math.max(0, o - 1));
+    setAppsTotal((n) => (n === null ? n : Math.max(0, n - 1)));
+    const res = await supabase.from("user_applications").delete().eq("id", id).select("id");
+    if (writeRefused(res)) {
+      if (row) setApplications((prev) => (prev.some((a) => a.id === id) ? prev : [...prev.slice(0, at), row, ...prev.slice(at)]));
+      if (goneJobId) setAllTrackedIds((prev) => (prev ? new Set([...prev, goneJobId]) : prev));
+      setAppsOffset((o) => o + 1);
+      setAppsTotal((n) => (n === null ? n : n + 1));
+      toast.error(t("accountView.deleteFailed", "Couldn't delete that application. It is still in your tracker."));
+      return;
+    }
+    setGoalRows((prev) => (prev ? prev.filter((r) => r.id !== id) : prev));
   };
 
   const [labelEditing, setLabelEditing] = useState<string | null>(null);
@@ -716,7 +1063,8 @@ export default function Account() {
     // "All my data" must mean all of it: every table the account can read by
     // its own id, all rows, and the stored CV files (L3-14; lib/account-export).
     const uid = user?.id ?? "";
-    if (!uid) return;
+    // Signed out meanwhile: said as a failure, never "your file is downloading" (debug2).
+    if (!uid) throw new Error("signed_out");
     const [records, serverRecords] = await Promise.all([
       collectAccountExport(supabase as unknown as ExportClient, uid),
       // What only the server can read (S14X-100): the documents made for the
@@ -744,9 +1092,14 @@ export default function Account() {
 
   const saveLabel = async (scanId: string) => {
     const label = labelDraft.trim().slice(0, 60) || null;
-    setScans(scans.map(s => s.id === scanId ? { ...s, label } : s));
+    const before = scans.find((s) => s.id === scanId)?.label ?? null;
+    setScans((prev) => prev.map(s => s.id === scanId ? { ...s, label } : s));
     setLabelEditing(null);
-    await supabase.from("user_scans").update({ label }).eq("id", scanId);
+    const res = await supabase.from("user_scans").update({ label }).eq("id", scanId).select("id");
+    if (writeRefused(res)) {
+      setScans((prev) => prev.map(s => s.id === scanId ? { ...s, label: before } : s));
+      toast.error(t("accountConnected.actionFailed", "That didn't work. Try again in a minute."));
+    }
   };
 
   /** The delete; answers the refusal as the card shows it, or null when the account is gone (lib/account-delete). */
@@ -765,6 +1118,8 @@ export default function Account() {
     return deleteRefusalView(refusal);
   };
 
+  const { view, onLinkClick } = useAccountView(!loading && !!session, !fetching);
+
   if (loading || !session) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -773,12 +1128,24 @@ export default function Account() {
     );
   }
 
-  const best = scans.length ? Math.max(...scans.map(s => s.ats_score)) : null;
   const latest = scans[0] ?? null;
-  const delta = scans.length >= 2 ? scans[0].ats_score - scans[1].ats_score : null;
-  const goal = targetScore ?? 80;
-  const goalProgress = latest ? Math.min(100, Math.round((latest.ats_score / goal) * 100)) : 0;
-  const goalHit = latest != null && latest.ats_score >= goal;
+  /** Copies the document saved with a version. */
+  const copyVersion = (s: UserScan) => (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.preventDefault();
+        navigator.clipboard?.writeText(s.resume_text!).then(
+          () => toast.success(t("accountPage.copiedVersion", "Copied: the exact document you saved with this version.")),
+          () => { /* clipboard unavailable */ },
+        );
+      }}
+      className="text-[11px] text-primary shrink-0 hover:underline"
+      title={t("accountPage.copyTitle", "You saved the document with this version: copy its text")}
+    >
+      📄 {t("accountPage.copy", "copy")}
+    </button>
+  );
   const latestFixPlan = scans.find(s => s.fix_plan && s.fix_plan.length > 0);
   const doneFixes = latestFixPlan?.fix_plan?.filter(f => f.done).length ?? 0;
 
@@ -799,19 +1166,15 @@ export default function Account() {
     const y = H - 12 - (s.ats_score / 100) * (H - 28);
     return { x, y, score: s.ats_score };
   });
-  const goalY = H - 12 - (goal / 100) * (H - 28);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
-      <main className="flex-1 container max-w-3xl pt-16 pb-16">
+      <main className="flex-1 container max-w-3xl pt-16 pb-16" onClick={onLinkClick}>
         {/* Identity */}
-        <div className="rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-5 mb-6 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center shrink-0">
-            <span className="text-lg font-bold text-primary uppercase">{user?.email?.[0] ?? "?"}</span>
-          </div>
+        <div className="mb-2 flex items-center gap-4 pt-3">
           <div className="flex-1 min-w-0">
-            <h1 className="text-xl font-bold text-foreground truncate">{user?.email}</h1>
+            <h1 className="text-lg font-bold text-foreground truncate">{user?.email}</h1>
             <p className="text-xs text-muted-foreground">
               {t("accountPage.memberSince", "Member since {{when}}", { when: user?.created_at ? fmtDate(user.created_at, { lng }) : t("accountPage.memberToday", "today") })}
             </p>
@@ -822,7 +1185,7 @@ export default function Account() {
           </SignOutChoice>
         </div>
 
-        <AccountNav />
+        <AccountNav view={view} />
         {trackerFailed && (
           <div className="rounded-2xl border border-destructive/30 bg-destructive/[0.03] p-4 mb-6 flex flex-wrap items-center gap-3" role="alert" data-tracker-load-failed>
             <p className="text-sm text-foreground flex-1 min-w-0">{t("accountView.trackerLoadFailed", "We couldn't load your scans and applications. Nothing is lost.")}</p>
@@ -831,443 +1194,20 @@ export default function Account() {
             </button>
           </div>
         )}
+        {profileFailed && !trackerFailed && (
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/[0.03] p-4 mb-6 flex flex-wrap items-center gap-3" role="alert" data-profile-load-failed>
+            <p className="text-sm text-foreground flex-1 min-w-0">{t("accountView.profileLoadFailed", "We couldn't load your matching résumé and target score. Nothing is lost.")}</p>
+            <button type="button" onClick={() => void loadAll()} className="px-3.5 py-2 rounded-lg border border-border text-xs font-semibold text-foreground hover:bg-secondary/40">
+              {t("accountView.trackerRetry", "Try again")}
+            </button>
+          </div>
+        )}
+        {/* FOUR VIEWS (2026-12-21; lib/account-views). The page was one scroll of
+            twenty-five cards with the tracker 1,354 pixels down. Each card sits
+            in the view of the question it answers, and renders only when it has
+            something to say. */}
+        <AccountView name="today" current={view}>{() => (<>
         <div id="hq" className="scroll-mt-28" />
-        {/* Job Search HQ: the pipeline at a glance — the account is mission
-            control for a daily ritual, not a list of features. Tiles read
-            straight from the tracker; the board CTA lands in For-you mode. */}
-        {applications.length > 0 && (
-          <div className="mb-6">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
-              {([
-                ["saved", t("accountPage.hqSaved", "Saved"), "text-foreground"],
-                ["applied", t("accountPage.hqApplied", "Applied"), "text-primary"],
-                ["interviewing", t("accountPage.hqInterviewing", "Interviewing"), "text-warning"],
-                ["offer", t("accountPage.hqOffers", "Offers"), "text-success"],
-              ] as const).map(([key, label, color]) => (
-                <div key={key} className="rounded-xl border border-border bg-card p-3">
-                  <p className={`text-2xl font-bold ${color}`}>{applications.filter((a) => a.status === key).length}</p>
-                  <p className="text-[11px] text-muted-foreground">{label}</p>
-                </div>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                to="/jobs"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-              >
-                {t("accountPage.rankedBoardCta", "Open your ranked board — new postings score themselves against your resume →")}
-              </Link>
-              {skillGap && skillGap.top.length > 0 && (
-                <span className="text-[11px] text-muted-foreground">
-                  · {t("accountPage.topGapLabel", "Top gap across your applications:")} <span className="text-warning font-medium">{skillGap.top[0][0]}</span>
-                </span>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Overview layer: interviews first (highest urgency), then the
-            aggregated gap report, the search-setup checklist, and the bridge
-            to the Morning Queue. Every card renders only when it has
-            something real to say. */}
-        <InterviewsHub applications={applications} />
-        {skillGap && (
-          <GapReport
-            gaps={skillGap.top}
-            withFit={skillGap.withFit}
-            resumeText={gapResume}
-          />
-        )}
-        {user && localOffer && (
-          <LocalHistoryOffer
-            db={supabase as unknown as { from: (t: string) => any }}
-            userId={user.id}
-            offeredScans={localOffer.scans}
-            offeredResume={localOffer.resume}
-            mapRow={mapScanRow}
-            onScans={setScans}
-          />
-        )}
-        <SetupChecklist hasScan={scans.length > 0} hasApplication={applications.length > 0} />
-        {user && <AgentBridgeCard topGap={skillGap?.top[0]?.[0] ?? null} />}
-
-        {/* First-visit activation checklist — an empty dashboard should feel
-            like a starting line, not a broken page */}
-        {scans.length === 0 && !fetching && !trackerFailed && (
-          <div className="rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/10 to-transparent p-6 mb-6">
-            <h2 className="text-lg font-bold text-foreground mb-1">{t("accountPage.welcome", "Welcome! Let's get your first score 🎯")}</h2>
-            <p className="text-xs text-muted-foreground mb-4">{t("accountPage.welcomeSteps", "Three steps and your dashboard comes alive:")}</p>
-            <div className="space-y-2 mb-4">
-              {[
-                { n: 1, text: t("accountPage.welcomeStep1", "Run a free scan — it saves here automatically"), done: false },
-                { n: 2, text: t("accountPage.welcomeStep2", "Set your target score (we've suggested 80)"), done: targetScore != null },
-                { n: 3, text: t("accountPage.welcomeStep3", "Work the fix checklist, then rescan to watch your score climb"), done: false },
-              ].map(step => (
-                <div key={step.n} className="flex items-center gap-2.5 text-sm">
-                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${step.done ? "bg-success text-success-foreground" : "bg-primary/15 text-primary"}`}>
-                    {step.done ? "✓" : step.n}
-                  </span>
-                  <span className={step.done ? "text-muted-foreground line-through" : "text-foreground"}>{step.text}</span>
-                </div>
-              ))}
-            </div>
-            <Link to="/resume-checker#upload" className="inline-block px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
-              {t("accountPage.welcomeCta", "Scan my resume free →")}
-            </Link>
-          </div>
-        )}
-
-        {/* Stat tiles */}
-        <div id="resume-tools" className="scroll-mt-28" />
-        <div className="grid grid-cols-3 gap-3 mb-6">
-          <div className="rounded-2xl border border-border bg-card p-4 text-center">
-            <p className={`text-3xl font-bold ${latest ? (latest.ats_score >= 70 ? "text-success" : latest.ats_score >= 50 ? "text-warning" : "text-destructive") : "text-muted-foreground/40"}`}>
-              {latest ? latest.ats_score : "?"}
-            </p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">{t("accountPage.statLatest", "Latest score")}{delta != null && (
-              <span className={delta >= 0 ? "text-success font-semibold" : "text-destructive font-semibold"}> ({delta >= 0 ? "+" : ""}{delta})</span>
-            )}</p>
-          </div>
-          <div className="rounded-2xl border border-border bg-card p-4 text-center">
-            <p className={`text-3xl font-bold ${best != null ? "text-foreground" : "text-muted-foreground/40"}`}>{best ?? "?"}</p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">🏆 {t("accountPage.statBest", "Best score")}</p>
-          </div>
-          <div className={`rounded-2xl border p-4 text-center ${(account?.credits ?? 0) > 0 ? "border-warning/25 bg-warning/5" : "border-border bg-card"}`}>
-            <p className="text-3xl font-bold text-foreground">{fetching ? "…" : accountFailed ? "—" : account?.credits ?? 0}</p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">🪙 {t("accountPage.statCredits", "Scan credits")}</p>
-          </div>
-        </div>
-
-        {/* Target score goal */}
-        <div className={`rounded-2xl border p-5 mb-6 ${goalHit ? "border-success/40 bg-success/5" : "border-border bg-card"}`}>
-          <div className="flex items-center gap-2 mb-2">
-            <Target className={`w-4 h-4 ${goalHit ? "text-success" : "text-primary"}`} />
-            <h2 className="font-semibold text-foreground text-sm">{t("accountPage.targetScore", "Target score")}</h2>
-            <div className="ml-auto flex items-center gap-1.5">
-              <input
-                type="number"
-                min={1}
-                max={100}
-                value={goal}
-                onChange={(e) => {
-                  const v = parseInt(e.target.value, 10);
-                  if (Number.isFinite(v) && v >= 1 && v <= 100) saveTarget(v);
-                }}
-                className="w-16 px-2 py-1 rounded-lg bg-background border border-border text-sm text-foreground text-center focus:outline-none focus:ring-2 focus:ring-primary/40"
-                aria-label={t("accountPage.targetAria", "Target ATS score")}
-              />
-            </div>
-          </div>
-          {goalHit ? (
-            <p className="text-sm text-success font-semibold">🎉 {t("accountPage.goalHit", "Goal hit: your latest scan beat your target. Raise the bar?")}</p>
-          ) : (
-            <>
-              {latest ? (
-                <>
-                  <div className="h-2.5 rounded-full bg-muted overflow-hidden mb-1">
-                    <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${goalProgress}%` }} />
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {t("accountPage.goalProgress", "{{score}} of {{goal}}: {{left}} points to go.", { score: latest.ats_score, goal, left: Math.max(0, goal - latest.ats_score) })}
-                  </p>
-                </>
-              ) : (
-                <p className="text-xs text-muted-foreground">{t("accountPage.goalFirst", "Your first scan starts the progress bar toward {{goal}}.", { goal })}</p>
-              )}
-            </>
-          )}
-        </div>
-
-        {/* Fix checklist */}
-        {latestFixPlan?.fix_plan && (
-          <div className="rounded-2xl border border-border bg-card p-5 mb-6">
-            <div className="flex items-center gap-2 mb-1">
-              <ListChecks className="w-4 h-4 text-primary" />
-              <h2 className="font-semibold text-foreground text-sm">{t("accountPage.fixChecklist", "Your fix checklist")}</h2>
-              <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">
-                {t("accountPage.fixDoneCount", "{{done}}/{{total}} done", { done: doneFixes, total: latestFixPlan.fix_plan.length })}
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground mb-3">{t("accountPage.fixFrom", "From your scan on {{date}}. Check items off as you fix them, then rescan to see the lift.", { date: fmtDate(latestFixPlan.created_at, { lng }) })}</p>
-            <div className="space-y-1.5">
-              {(latestFixPlan.fix_plan ?? []).map((f, i) => (
-                <label key={i} className="flex items-start gap-2.5 p-2.5 rounded-lg border border-border/50 cursor-pointer hover:bg-muted/20 transition-colors">
-                  <input
-                    type="checkbox"
-                    checked={f.done}
-                    onChange={() => toggleFixItem(latestFixPlan.id, i)}
-                    className="mt-0.5 accent-primary"
-                  />
-                  <span className={`text-sm ${f.done ? "text-muted-foreground line-through" : "text-foreground"}`}>{f.step}</span>
-                </label>
-              ))}
-            </div>
-            {doneFixes === latestFixPlan.fix_plan.length && (
-              <Link to="/resume-checker#upload" className="mt-3 inline-block px-4 py-2 rounded-lg bg-success text-success-foreground text-xs font-semibold hover:bg-success/90 transition-colors">
-                {t("accountPage.fixAllDone", "All done: rescan to see your new score →")}
-              </Link>
-            )}
-          </div>
-        )}
-
-        {/* Score history + compare */}
-        <div className="rounded-2xl border border-border bg-card p-5 mb-6">
-          <div className="flex items-center gap-2 mb-3">
-            <TrendingUp className="w-4 h-4 text-primary" />
-            <h2 className="font-semibold text-foreground text-sm">{t("accountPage.scoreHistory", "Score history")}</h2>
-            <span className="ml-auto text-xs text-muted-foreground">{scans.length === 1 ? t("accountPage.scanCountOne", "1 scan") : t("accountPage.scanCountMany", "{{count}} scans", { count: scans.length })}</span>
-          </div>
-          {scans.length === 0 && trackerFailed ? null : scans.length === 0 ? (
-            <div className="text-center py-8">
-              <ScanSearch className="w-8 h-8 text-muted-foreground/40 mx-auto mb-2" />
-              <p className="text-sm text-muted-foreground mb-3">{t("accountPage.noScans", "No scans saved yet. Run a free scan while signed in and it lands here automatically.")}</p>
-              <Link to="/resume-checker#upload" className="inline-block px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
-                {t("accountPage.scanCta", "Scan my resume")}
-              </Link>
-            </div>
-          ) : (
-            <>
-              {points.length >= 2 && (
-                <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-28 mb-3" role="img" aria-label={t("accountPage.historyAria", "ATS score over time")}>
-                  <line x1={10} y1={goalY} x2={W - 10} y2={goalY} className="stroke-success/40" strokeWidth={1} strokeDasharray="4 4" />
-                  <text x={W - 12} y={goalY - 4} textAnchor="end" className="fill-current text-[9px] text-success/70">{t("accountPage.goalMark", "goal {{goal}}", { goal })}</text>
-                  <polyline points={points.map(p => `${p.x},${p.y}`).join(" ")} className="fill-none stroke-primary" strokeWidth={2} />
-                  {points.map((p, i) => (
-                    <circle key={i} cx={p.x} cy={p.y} r={3} className={p.score >= 70 ? "fill-success" : p.score >= 50 ? "fill-warning" : "fill-destructive"} />
-                  ))}
-                </svg>
-              )}
-              {scans.length >= 2 && (
-                <p className="text-[11px] text-muted-foreground mb-2 flex items-center gap-1">
-                  <GitCompare className="w-3 h-3" /> {t("accountPage.compareHint", "Select two scans to compare them.")}
-                </p>
-              )}
-              <div className="space-y-1.5 max-h-56 overflow-y-auto">
-                {scans.map((s) => (
-                  <label key={s.id} className={`flex items-center gap-3 text-sm border rounded-lg px-3 py-2 cursor-pointer transition-colors ${compareIds.includes(s.id) ? "border-primary/50 bg-primary/5" : "border-border/50 hover:bg-muted/20"}`}>
-                    {scans.length >= 2 && (
-                      <input
-                        type="checkbox"
-                        checked={compareIds.includes(s.id)}
-                        onChange={() => toggleCompare(s.id)}
-                        className="accent-primary"
-                      />
-                    )}
-                    <span className={`font-bold w-8 ${s.ats_score >= 70 ? "text-success" : s.ats_score >= 50 ? "text-warning" : "text-destructive"}`}>{s.ats_score}</span>
-                    <span className="text-muted-foreground text-xs flex-1 truncate">
-                      {labelEditing === s.id ? (
-                        <input
-                          autoFocus
-                          value={labelDraft}
-                          onChange={(e) => setLabelDraft(e.target.value)}
-                          onBlur={() => saveLabel(s.id)}
-                          onKeyDown={(e) => { if (e.key === "Enter") saveLabel(s.id); if (e.key === "Escape") setLabelEditing(null); }}
-                          onClick={(e) => e.preventDefault()}
-                          maxLength={60}
-                          placeholder={t("accountPage.namePlaceholder", "Name this version…")}
-                          className="w-full bg-background border border-border rounded px-1.5 py-0.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
-                        />
-                      ) : (
-                        <button
-                          onClick={(e) => { e.preventDefault(); setLabelEditing(s.id); setLabelDraft(s.label ?? ""); }}
-                          className="text-left hover:text-foreground transition-colors"
-                          title={t("accountPage.nameTitle", "Click to name this version")}
-                        >
-                          {s.label
-                            ? <span className="text-foreground font-medium">{s.label}</span>
-                            : <span className="capitalize">{(s.industry ?? "").replace(/_/g, " ")}</span>}
-                          <span className="text-muted-foreground/40 ml-1">✎</span>
-                        </button>
-                      )}
-                    </span>
-                    {s.resume_text && (
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          navigator.clipboard?.writeText(s.resume_text!).then(
-                            () => toast.success(t("accountPage.copiedVersion", "Copied: the exact document you saved with this version.")),
-                            () => { /* clipboard unavailable */ },
-                          );
-                        }}
-                        className="text-[11px] text-primary shrink-0 hover:underline"
-                        title={t("accountPage.copyTitle", "You saved the document with this version: copy its text")}
-                      >
-                        📄 {t("accountPage.copy", "copy")}
-                      </button>
-                    )}
-                    {s.resume_text && (
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          if (matching.scanId === s.id) void saveMatching({ scanId: null, text: null }, t("accountPage.matchingReset", "Back to your latest scan."));
-                          else void saveMatching({ scanId: s.id, text: null }, t("accountPage.matchingPinned", "Pinned: the board and your alerts now match against this résumé."));
-                        }}
-                        className={`text-[11px] shrink-0 hover:underline ${matching.scanId === s.id ? "text-success font-semibold" : "text-muted-foreground"}`}
-                        title={matching.scanId === s.id ? t("accountPage.matchingOnTitle", "This résumé is used for all matching: click to go back to your latest scan") : t("accountPage.matchingOffTitle", "Use this résumé for job matching and alerts")}
-                      >
-                        {matching.scanId === s.id ? t("accountPage.matchingOn", "✓ matching") : t("accountPage.matchingOff", "pin for matching")}
-                      </button>
-                    )}
-                    <span className="text-[11px] text-muted-foreground shrink-0">{fmtDate(s.created_at, { lng })}</span>
-                  </label>
-                ))}
-              </div>
-
-              {/* Compare panel */}
-              {compareScans.length === 2 && (() => {
-                const [a, b] = compareScans;
-                const rows = [
-                  { label: t("accountPage.compareAts", "ATS score"), a: a.ats_score, b: b.ats_score },
-                  { label: t("accountPage.compareProjected", "Projected score"), a: a.projected_score ?? "—", b: b.projected_score ?? "—" },
-                  { label: t("accountPage.compareRedFlags", "Red flags"), a: a.red_flag_count ?? "—", b: b.red_flag_count ?? "—", invert: true },
-                ];
-                return (
-                  <div className="mt-3 rounded-xl border border-primary/25 bg-primary/5 p-4">
-                    <p className="text-xs font-semibold text-foreground mb-2">
-                      {fmtDate(a.created_at, { lng })} → {fmtDate(b.created_at, { lng })}
-                    </p>
-                    <div className="space-y-1.5">
-                      {rows.map((r, i) => {
-                        const diff = typeof r.a === "number" && typeof r.b === "number" ? r.b - r.a : null;
-                        const good = diff != null && (r.invert ? diff < 0 : diff > 0);
-                        const bad = diff != null && (r.invert ? diff > 0 : diff < 0);
-                        return (
-                          <div key={i} className="flex items-center text-sm">
-                            <span className="text-muted-foreground text-xs w-32">{r.label}</span>
-                            <span className="text-foreground font-medium">{r.a}</span>
-                            <span className="text-muted-foreground mx-2">→</span>
-                            <span className="text-foreground font-medium">{r.b}</span>
-                            {diff != null && diff !== 0 && (
-                              <span className={`ml-2 text-xs font-semibold ${good ? "text-success" : bad ? "text-destructive" : "text-muted-foreground"}`}>
-                                ({diff > 0 ? "+" : ""}{diff})
-                              </span>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })()}
-            </>
-          )}
-        </div>
-
-        {/* Saved searches + email controls */}
-        <div id="searches" className="scroll-mt-28" />
-        <SavedSearchesCard />
-        <NotificationsPanel />
-
-        {/* Matching résumé: the explicit choice every matcher references —
-            board fit ranking, threshold digests, and apply-agent grounding.
-            Default (nothing pinned) stays what it always was: the latest scan. */}
-        <div className="rounded-2xl border border-border bg-card p-5 mb-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <ScanSearch className="w-4 h-4 text-primary" />
-            <h2 className="font-semibold text-foreground text-sm">{t("accountPage.matchingResume", "Matching résumé")}</h2>
-            <span className="text-xs text-muted-foreground truncate">
-              {matching.text
-                ? t("accountPage.matchingPasted", "Pasted résumé ({{n}} characters)", { n: fmtCount(matching.text.length, { lng }) })
-                : matching.scanId
-                ? (() => { const s = scans.find((x) => x.id === matching.scanId); return s ? t("accountPage.matchingPinnedScan", "Pinned: {{name}} · {{date}}", { name: s.label ?? (s.industry ?? t("accountPage.matchingScan", "scan")).replace(/_/g, " "), date: fmtDate(s.created_at, { lng }) }) : t("accountPage.matchingPinnedGone", "Pinned scan (no longer in your history)"); })()
-                : t("accountPage.matchingLatest", "Latest scan (default)")}
-            </span>
-            <div className="ml-auto flex items-center gap-2">
-              {(matching.scanId || matching.text) && (
-                <button onClick={() => void saveMatching({ scanId: null, text: null }, t("accountPage.matchingReset", "Back to your latest scan."))} className="text-[11px] text-muted-foreground hover:text-foreground underline">
-                  {t("accountPage.matchingResetButton", "Reset to latest scan")}
-                </button>
-              )}
-              <button onClick={() => setPasteOpen((v) => !v)} className="text-[11px] text-primary hover:underline">
-                {pasteOpen ? t("accountPage.matchingClose", "Close") : t("accountPage.matchingPaste", "Paste a résumé")}
-              </button>
-            </div>
-          </div>
-          <p className="text-[11px] text-muted-foreground mt-1">
-            {t("accountPage.matchingNote", "The job board's fit ranking and your email match alerts are both grounded in this document. Pin a scan below, or paste the exact résumé you're sending out.")}
-          </p>
-          {pasteOpen && (
-            <div className="mt-3">
-              <textarea
-                value={pasteDraft}
-                onChange={(e) => setPasteDraft(e.target.value)}
-                rows={6}
-                placeholder={t("accountPage.matchingPastePlaceholder", "Paste your résumé text here (plain text)…")}
-                className="w-full rounded-lg border border-border bg-background p-2.5 text-[12px] focus:outline-none focus:ring-2 focus:ring-primary/40"
-              />
-              <button
-                onClick={() => {
-                  if (pasteDraft.trim().length < 100) { toast.error(t("accountPage.matchingTooShort", "That's too short to match against. Paste the full résumé.")); return; }
-                  void saveMatching({ scanId: null, text: pasteDraft.trim() }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé."));
-                  setPasteOpen(false);
-                  setPasteDraft("");
-                }}
-                className="mt-2 text-xs font-semibold text-primary-foreground bg-primary rounded-lg px-3 py-1.5 hover:bg-primary/90"
-              >
-                {t("accountPage.matchingUse", "Use this résumé for matching")}
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div id="agent" className="scroll-mt-28" />
-        {/* The agent now has its own page. This stays — deep links and the
-            account nav both point at #agent — but the full surface, and the
-            only mobile-shaped one, is /agent. While the agent is switched off
-            (retired 2026-10-11) the page offers no way into it. */}
-        {user && APPLY_AGENT_ON && (
-          <Link
-            to="/agent"
-            className="mb-4 flex items-center justify-between rounded-xl border border-border bg-muted/30 p-4 transition-colors hover:bg-muted/60"
-          >
-            <span className="text-sm font-medium">
-              {t("accountView.openAgent", "Open the apply agent")}
-            </span>
-            <span aria-hidden="true" className="text-muted-foreground">→</span>
-          </Link>
-        )}
-        {user && (
-          <MorningQueuePanel
-            userId={user.id}
-            email={user.email ?? null}
-            defaultResume={matchingResume ?? scans[0]?.resume_text ?? null}
-          />
-        )}
-
-        {/* THE VERDICT, ABOVE EVERYTHING IT SUMMARISES. Six gates stand between
-            a posting and a sent application and each one, when shut, produces
-            the same nothing. This says which one it is, once, in a sentence —
-            so an idle agent stops being indistinguishable from a quiet day. */}
-        {user && <div className="mt-6"><AgentStatusBand userId={user.id} email={user.email ?? null} /></div>}
-
-        {/* Directly under the queue: the answers that decide whether a queued
-            pick can actually be finished. Blockers here are the single largest
-            reason a packet never reaches `ready`. */}
-        {/* While the apply agent is switched off (the 2026-10-11 apply
-            pivot), its profile ("apply for me automatically") and the
-            questions it stopped on describe sends that cannot happen; a past
-            buyer still finds both on the /agent console. */}
-        {user && APPLY_AGENT_ON && <div className="mt-6" id="apply-profile"><ApplyProfilePanel userId={user.id} /></div>}
-        {/* Directly under the profile: these are the questions the profile
-            could not answer, so the two belong next to each other. */}
-        {user && APPLY_AGENT_ON && <div className="mt-6"><PendingQuestionsPanel userId={user.id} /></div>}
-
-        {/* What the agent actually produced from those answers. Sits below the
-            profile so the cause is above the effect: a blocked packet here is
-            usually a blank field up there. */}
-        {user && <div className="mt-6"><ApplyQueuePanel userId={user.id} /></div>}
-
-        <ApplyCopilotPanel
-          apps={applications}
-          resumeFor={(a) => {
-            const v = a.scan_id ? scans.find((s) => s.id === a.scan_id) : null;
-            return v?.resume_text ?? matchingResume ?? scans[0]?.resume_text ?? null;
-          }}
-          proActive={pro.active}
-          onKit={(appId, kit) => setApplications((prev) => prev.map((a) => (a.id === appId ? { ...a, kit } : a)))}
-          onStatus={updateAppStatus}
-        />
-
         {/* ACC3: ONE synthesized "what should I do right now" — interviews
             first, then quiet applications, then aging saved jobs. Rendered
             only when the pipeline actually needs something. */}
@@ -1281,7 +1221,8 @@ export default function Account() {
                     <span>
                       {n === 0
                         ? t("accountPage.doInterviewToday", "Interview with {{company}} today — {{role}}", { company: app.company, role: app.role })
-                        : t("accountPage.doInterviewDays", "Interview with {{company}} in {{n}} day(s) — {{role}}", { company: app.company, role: app.role, n })}
+                        : t("accountView.doInterviewIn", { count: n, company: app.company, role: app.role, defaultValue: n === 1 ? "Interview with {{company}} tomorrow — {{role}}" : "Interview with {{company}} in {{count}} days — {{role}}" })}
+                      <span className="text-xs font-semibold text-primary"> · {fmtDate(app.interview_at!.slice(0, 10), { lng })}</span>
                     </span>
                   )}
                   {kind === "followup" && (
@@ -1292,9 +1233,10 @@ export default function Account() {
                         className="text-xs text-primary border border-primary/40 rounded-full px-2 py-0.5 hover:bg-primary/10"
                         onClick={() => {
                           /* Grounded in stored fields only — company, role,
-                             and the tracked date; nothing invented (2026-07-25
-                             audit upgrade). */
-                          const when = app.status_changed_at ? fmtDate(app.status_changed_at, { lng }) : "";
+                             and the day applied (never the last stage change),
+                             left out when the row has none; nothing invented
+                             (2026-07-25 audit upgrade). */
+                          const when = app.applied_at ? fmtDate(app.applied_at, { lng }) : "";
                           const draft = t("accountView.followUpDraft",
                             "Subject: Following up on my {{role}} application\n\nHi {{company}} team,\n\nI applied for the {{role}} role{{when}} and remain very interested. I'd welcome any update on where the process stands — and I'm happy to provide anything further that would be useful.\n\nThank you for your time.",
                             { role: app.role ?? "", company: app.company ?? "", when: when ? t("accountView.followUpWhen", " on {{date}}", { date: when }) : "" });
@@ -1330,79 +1272,137 @@ export default function Account() {
             </ul>
           </div>
         )}
-        {applications.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-            {[
-              { label: t("accountPage.statActive", "Active applications"), value: hqStats.active },
-              // ACC4: the week tile carries the 8-week momentum bars — applies
-              // per ISO week from the tracker's own rows, no estimates.
-              { label: t("accountPage.statWeek", "Applied this week"), value: hqStats.appliedThisWeek, spark: momentum.total > 0 ? momentum.weeks : undefined },
-              { label: t("accountPage.statInterviews", "Interviewing"), value: hqStats.interviews },
-              hqStats.responseRate !== null
-                ? { label: t("accountPage.statResponse", "Response rate"), value: `${hqStats.responseRate}%` }
-                : { label: t("accountPage.statOffers", "Offers"), value: hqStats.offers },
-            ].map((st: { label: string; value: number | string; spark?: number[] }) => (
-              <div key={st.label} className="rounded-2xl border border-border bg-card px-4 py-3">
-                <p className="text-2xl font-bold text-foreground">{st.value}</p>
-                <p className="text-[11px] text-muted-foreground">{st.label}</p>
-                {st.spark && (
-                  <div
-                    className="flex items-end gap-0.5 h-4 mt-1.5"
-                    title={t("accountPage.momentumTip", "Applications per week, last 8 weeks — {{total}} total", { total: momentum.total })}
-                    aria-label={t("accountPage.momentumTip", "Applications per week, last 8 weeks — {{total}} total", { total: momentum.total })}
-                  >
-                    {st.spark.map((v, i) => (
-                      <span
-                        key={i}
-                        className={`flex-1 rounded-sm ${i === 7 ? "bg-primary" : "bg-primary/30"}`}
-                        style={{ height: v === 0 ? "3px" : `${Math.max(18, Math.round((v / momentum.max) * 100))}%` }}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+        {user && <AccountCardBoundary name="search-news" quiet><SavedSearchNews /></AccountCardBoundary>}
+        <AccountCardBoundary name="interviews"><InterviewsHub applications={applications} shownAbove={interviewsAbove} /></AccountCardBoundary>
         {(() => {
           // Saved-but-never-applied rows are not "applied jobs" (audit), and a
           // posting that came down and went back up is live again (S14X-201).
           const closed = applications.filter((a) => a.status !== "saved" && trackedPostingState(a) === "came_down");
           const rolesKey = [...new Set(closed.map((a) => a.role).filter(Boolean))].slice(0, 3).join("|");
-          const trackedIds = applications.map((a) => a.job_id).filter(Boolean).join("|");
-          return <ClosedReplacementsPanel closedCount={closed.length} rolesKey={rolesKey} excludeKey={trackedIds} />;
+          const trackedIds = [...trackedJobIds].sort().join("|");
+          return <AccountCardBoundary name="closed-replacements"><ClosedReplacementsPanel closedCount={closed.length} rolesKey={rolesKey} excludeKey={trackedIds} /></AccountCardBoundary>;
         })()}
+        {/* First-visit activation checklist — an empty dashboard should feel
+            like a starting line, not a broken page */}
+        {showWelcome && (
+          <div className="rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/10 to-transparent p-6 mb-6">
+            {/* JOB-FIRST (owner 2026-12-19, "create a optimal experience"): a new
+                account's first card led with a score and a target; the product
+                is finding a job, so the steps are the job loop, each with its
+                live state, and the scan is the second way in. */}
+            <h2 className="text-lg font-bold text-foreground mb-1">{t("accountView.welcomeJobs", "Welcome! Let's find jobs you can get")}</h2>
+            {/* The box IS step one: the step list said "paste it under Matching
+                résumé below" beside a box to paste it in, so it waits for a résumé. */}
+            {matchingResume && <p className="text-xs text-muted-foreground mb-4">{t("accountView.welcomeJobsSub", "Three steps, all free:")}</p>}
+            {!matchingResume && (
+              <div className="mb-4" data-testid="welcome-resume">
+                <label htmlFor="welcome-resume-text" className="block text-sm font-semibold text-foreground mb-1.5">
+                  {t("accountView.welcomeResumeLabel", "Paste your résumé to see jobs that fit it")}
+                </label>
+                <p id="welcome-resume-hint" className="text-xs text-muted-foreground mb-1.5">{t("accountView.welcomeResumePlaceholder", "Paste the whole résumé: your job titles, dates, skills and where you live.")}</p>
+                <textarea
+                  id="welcome-resume-text"
+                  aria-describedby="welcome-resume-hint"
+                  value={welcomeDraft}
+                  onChange={(e) => setWelcomeDraft(e.target.value)}
+                  rows={7}
+                  className="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                />
+                <div className="flex flex-wrap items-center gap-3 mt-2">
+                  <button
+                    type="button"
+                    onClick={() => void showMyJobs()}
+                    disabled={welcomeShort || welcomeSaving}
+                    data-testid="welcome-show-jobs"
+                    className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
+                  >
+                    {welcomeSaving ? t("accountView.welcomeShowJobsSaving", "Finding jobs…") : t("accountView.welcomeShowJobs", "Show my jobs")}
+                  </button>
+                  {/* Most people have a file, not text to paste: it is read right here. */}
+                  {welcomeImport.button}
+                </div>
+                {welcomeImport.panel}
+              </div>
+            )}
+            {matchingResume && <div className="space-y-2 mb-4" data-testid="welcome-job-steps">
+              {[
+                { n: 1, text: t("accountView.welcomeJobsStep1", "Add your résumé: paste it under Matching résumé below, or run a free scan"), done: !!matchingResume, href: "#matching-resume" },
+                { n: 2, text: t("accountView.welcomeJobsStep2", "Search the board, where jobs are ranked by how well your résumé fits, and save a search to get new matches by email"), done: false, href: null },
+                { n: 3, text: t("accountView.welcomeJobsStep3", "Track every application in one place"), done: applications.length > 0, href: "#pipeline" },
+              ].map(step => (
+                <div key={step.n} className="flex items-center gap-2.5 text-sm">
+                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${step.done ? "bg-success text-success-foreground" : "bg-primary/15 text-primary"}`}>
+                    {step.done ? "✓" : step.n}
+                  </span>
+                  {step.done ? (
+                    <span className="text-muted-foreground line-through">{step.text}</span>
+                  ) : step.href ? (
+                    <a href={step.href} className="text-foreground hover:text-primary">{step.text}</a>
+                  ) : (
+                    <span className="text-foreground">{step.text}</span>
+                  )}
+                </div>
+              ))}
+            </div>}
+            <div className="flex flex-wrap items-center gap-3">
+              <Link to="/jobs" className="inline-block px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
+                {matchingResume
+                  ? t("accountView.welcomeJobsCtaFit", "See jobs ranked for my résumé →")
+                  : t("accountView.welcomeJobsCta", "Browse live jobs →")}
+              </Link>
+              <Link to="/resume-checker#upload" className="text-sm font-medium text-primary hover:underline">
+                {t("accountView.welcomeJobsScan", "Scan my résumé free")}
+              </Link>
+            </div>
+          </div>
+        )}
 
+        {user && localOffer && (
+          <AccountCardBoundary name="local-history"><LocalHistoryOffer
+            db={supabase as unknown as { from: (t: string) => any }}
+            userId={user.id}
+            offeredScans={localOffer.scans}
+            offeredResume={localOffer.resume}
+            mapRow={mapScanRow}
+            onScans={setScans}
+          /></AccountCardBoundary>
+        )}
+        {/* JOBS FOR YOU: live postings for the matching résumé, in its place,
+            fit-ranked, each one click from the tracker. Waits for the first
+            load so a résumé still loading never reads as "add one". */}
+        {/* A failed read is not "add a résumé" (debug D): with no text and a
+            failed read the card waits for Try again. */}
+        {user && !fetching && (gapResume || (!showWelcome && !trackerFailed && !profileFailed)) && (
+          <AccountCardBoundary name="jobs-for-you"><JobsForYouCard
+            userId={user.id}
+            resumeText={gapResume}
+            industry={matchIndustry}
+            trackedJobIds={trackedJobIds}
+            onTracked={onJobTracked}
+            onRole={setResumeRole}
+          /></AccountCardBoundary>
+        )}
+          {/* Hidden until the first application: a goal of applications means nothing before one (ease audit 2026-12-19). */}
+          {user && applications.some((a) => a.status !== "saved") && <AccountCardBoundary name="weekly-goal"><WeeklyGoal userId={user.id} rows={weekRows} /></AccountCardBoundary>}
+          {weekRowsCapped && (
+            <p className="text-xs text-muted-foreground -mt-2 mb-3" data-week-capped>
+              {t("accountView.weekCountCapped", "This week's count reads the {{n}} newest rows on this page; load older applications to count the rest.", { n: fmtCount(applications.length, { lng }) })}
+            </p>
+          )}
+        </>)}</AccountView>
+
+        <AccountView name="applications" current={view}>{() => (<>
         <div id="pipeline" className="scroll-mt-28" />
         <div className="rounded-2xl border border-border bg-card p-5 mb-6">
           <div className="flex items-center gap-2 mb-3">
             <Briefcase className="w-4 h-4 text-primary" />
             <h2 className="font-semibold text-foreground text-sm">{t("accountPage.tracker", "Application tracker")}</h2>
-            <span className="ml-auto text-xs text-muted-foreground">{t("accountPage.tracked", "{{count}} tracked", { count: applications.length })}</span>
+            <span className="ml-auto text-xs text-muted-foreground" data-tracked-count>{t("accountPage.tracked", "{{count}} tracked", { count: trackedTotal })}</span>
           </div>
-          <div className="flex gap-2 mb-3">
-            <input
-              value={newApp.company}
-              onChange={(e) => setNewApp({ ...newApp, company: e.target.value })}
-              placeholder={t("accountPage.phCompany", "Company")}
-              className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
-            />
-            <input
-              value={newApp.role}
-              onChange={(e) => setNewApp({ ...newApp, role: e.target.value })}
-              onKeyDown={(e) => { if (e.key === "Enter") addApplication(); }}
-              placeholder={t("accountPage.phRole", "Role")}
-              className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
-            />
-            <button
-              onClick={addApplication}
-              disabled={!newApp.company.trim()}
-              className="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-50 transition-colors"
-            >
-              <Plus className="w-4 h-4" /> {t("accountPage.trackerAdd", "Add")}
-            </button>
-          </div>
-          {scans.length > 0 && (
+          {/* The Closing soon strip is cut (2026-12-19): its window was censored for 46 of 47 employers. */}
+          <AddApplication onAdd={addApplication} />
+          {/* One version is no choice: asked from two. */}
+          {scans.length > 1 && (
             <div className="flex items-center gap-2 mb-3">
               <span className="text-[11px] text-muted-foreground shrink-0">{t("accountPage.versionSent", "Resume version sent:")}</span>
               <select
@@ -1413,62 +1413,14 @@ export default function Account() {
               >
                 <option value="latest">{t("accountPage.versionLatest", "Latest scan ({{score}}{{label}})", { score: scans[0].ats_score, label: scans[0].label ? ` · ${scans[0].label}` : "" })}</option>
                 {scans.map((s) => (
-                  <option key={s.id} value={s.id}>{t("accountPage.versionOption", "{{name}}, score {{score}}", { name: versionName(s), score: s.ats_score })}</option>
+                  <option key={s.id} value={s.id}>{t("accountPage.versionOption", "{{name}}, score {{score}}", { name: versionName(s, t, lng), score: s.ats_score })}</option>
                 ))}
               </select>
             </div>
           )}
-          {appIntel && (
-            <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 mb-3">
-              <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                <TrendingUp className="w-4 h-4 text-primary" /> {t("accountPage.appIntelTitle", "Application intelligence")}
-              </h3>
-              <p className="text-[11px] text-muted-foreground mt-0.5">
-                {t("accountPage.appIntelBody", "Interview and offer rate by the fit you applied with, across your {{n}} tracked applications.", { n: appIntel.applied })}
-              </p>
-              <ul className="mt-2 space-y-1">
-                {appIntel.shown.map((tier) => {
-                  const { n, adv } = appIntel.tiers[tier];
-                  const label = tier === "strong" ? t("accountPage.tierStrong", "Strong match (20%+)") : tier === "possible" ? t("accountPage.tierPossible", "Possible match (10–20%)") : t("accountPage.tierStretch", "Stretch (<10%)");
-                  return (
-                    <li key={tier} className="flex items-center justify-between text-[12px]">
-                      <span className="text-muted-foreground">{label}</span>
-                      <span className="text-foreground font-semibold">{Math.round((100 * adv) / n)}% <span className="text-muted-foreground font-normal">({adv}/{n})</span></span>
-                    </li>
-                  );
-                })}
-              </ul>
-              {appIntel.tiers.strong.n >= 3 && appIntel.tiers.stretch.n >= 3 &&
-                (appIntel.tiers.strong.adv / appIntel.tiers.strong.n) > (appIntel.tiers.stretch.adv / appIntel.tiers.stretch.n) && (
-                <p className="text-[11px] text-primary font-medium mt-2">
-                  {t("accountPage.appIntelAdvice", "Your higher-fit applications convert to interviews more often. Spend your energy where you actually match.")}
-                </p>
-              )}
-            </div>
-          )}
-          {skillGap && (
-            <div className="rounded-xl border border-border bg-muted/30 p-3 mb-3">
-              <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                <Target className="w-4 h-4 text-primary" /> {t("accountPage.skillGapTitle", "Your skill gaps, from your own applications")}
-              </h3>
-              <p className="text-[11px] text-muted-foreground mt-0.5">
-                {t("accountPage.skillGapBody", "The keywords most often missing across the {{n}} postings you checked your fit against:", { n: skillGap.withFit })}
-              </p>
-              <ul className="mt-1.5 flex flex-wrap gap-1.5">
-                {skillGap.top.map(([k, n]) => (
-                  <li key={k} className="text-[11px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
-                    {k} <span className="text-muted-foreground font-normal">· {n}×</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="text-[11px] text-muted-foreground mt-2">
-                {t("accountPage.skillGapHave", "If you genuinely have these, put them on your résumé:")} <Link to="/resume-checker#upload" className="text-primary hover:underline">{t("accountPage.skillGapRescan", "rescan to see the difference")}</Link>. {t("accountPage.skillGapLearn", "If not, they're your clearest learning targets.")}
-              </p>
-            </div>
-          )}
+          {/* The skill-gap list lives once, in GapReport below (ease audit 2026-12-19). */}
           {applications.length === 0 && trackerFailed ? null : applications.length === 0 ? (
             <div className="text-center py-4">
-              <p className="text-xs text-muted-foreground mb-2">{t("accountPage.trackerEmpty", "Track where you've applied — status, dates, and the score you applied with, all in one place.")}</p>
               <Link to="/jobs" className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-primary/40 text-primary hover:bg-primary/10 transition-colors">
                 {t("accountPage.trackerEmptyCta", "Browse verified openings — saving one starts your tracker")}
               </Link>
@@ -1502,7 +1454,7 @@ export default function Account() {
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
               <button type="button" onClick={() => setAppFilter("")}
                 className={`text-[11px] px-2.5 py-1 rounded-full border transition-colors ${appFilter === "" ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"}`}>
-                {t("accountPage.laneAll", "All")} {applications.length}
+                {t("accountPage.laneAll", "All")} {trackedTotal}
               </button>
               {APP_STATUSES.filter((st) => (stageCounts[st] ?? 0) > 0).map((st) => (
                 <button key={st} type="button" onClick={() => setAppFilter(appFilter === st ? "" : st)}
@@ -1511,17 +1463,17 @@ export default function Account() {
                 </button>
               ))}
             </div>
-            <div className="space-y-1.5 max-h-96 overflow-y-auto">
+            <div className="space-y-1.5">
               {applications.filter((a) => !appFilter || a.status === appFilter).map((a) => {
                 const version = a.scan_id ? scans.find(s => s.id === a.scan_id) : null;
                 return (
                 <div key={a.id} className="border border-border/50 rounded-lg px-3 py-2">
-                  <div className="flex items-center gap-2">
-                  <div className="flex-1 min-w-0">
+                  {/* Wraps at 360px: the controls drop under the name instead of squeezing it (ease audit 2026-12-19). */}
+                  <div className="flex flex-wrap items-center gap-2" data-testid="tracker-row-strip">
+                  <div className="flex-1 min-w-[12rem]">
                     <p className="text-sm font-medium text-foreground truncate">{a.company}{a.role ? <span className="text-muted-foreground font-normal"> · {a.role}</span> : null}</p>
                     <p className="text-[11px] text-muted-foreground">
                       {fmtDate(a.applied_at, { lng })}
-                      {version ? ` · sent "${versionName(version)}" (score ${a.scan_score ?? version.ats_score})` : (a.scan_score ? ` · applied with score ${a.scan_score}` : "")}
                     </p>
                     {/* SAVED, AND THE AGENT COULD FINISH IT. A saved row is a
                         job somebody meant to apply to and has not — the single
@@ -1669,6 +1621,93 @@ export default function Account() {
                         </p>
                       );
                     })()}
+                    {/* INTERVIEW PREP: renders only for rows at Interviewing. */}
+                    <InterviewPrepPanel app={a} resumeText={gapResume} intel={trackerIntel} />
+                    {/* KNOW YOUR NUMBER: stated pay for this role and place, for rows at Offer (preview at Interviewing). */}
+                    {user && <NegotiationPanel app={a} userId={user.id} resumeText={gapResume} />}
+                    <AccountCardBoundary name="row-nudge" quiet><FollowUpNudge app={a} onMarked={markFollowedUp} /></AccountCardBoundary>
+                    {a.status === "applied" && a.followed_up_at && daysQuiet(a) < QUIET_NUDGE_DAYS && (
+                      <p className="text-[11px] text-muted-foreground/80 mt-0.5">
+                        {t("accountPage.followedUpOn", "followed up {{date}}", { date: fmtDate(a.followed_up_at, { lng }) })}
+                      </p>
+                    )}
+                    {/* Interview date: only meaningful at the interviewing/offer
+                        stages; feeds the Do-next strip's upcoming entries. */}
+                    {(a.status === "interviewing" || a.status === "offer") && (
+                      <p className="text-[11px] text-muted-foreground mt-0.5 flex items-center gap-1.5">
+                        <label htmlFor={`iv-${a.id}`}>{t("accountPage.interviewOn", "Interview date:")}</label>
+                        <input
+                          id={`iv-${a.id}`}
+                          type="date"
+                          value={(a.interview_at ?? "").slice(0, 10)}
+                          onChange={(e) => setInterviewDate(a.id, e.target.value)}
+                          className="bg-background border border-border/60 rounded px-1.5 py-0.5 text-[11px] text-foreground"
+                        />
+                      </p>
+                    )}
+                    {a.status === "interviewing" && a.interview_at
+                      && Date.parse(a.interview_at.slice(0, 10) + "T00:00:00") < Date.now() - 86_400_000 && (
+                      /* The interview date has passed — one tap records the
+                         outcome, which is what feeds every analytics widget
+                         (2026-07-25 audit upgrade). Rejected keeps the
+                         interview in the stats via interview_at. */
+                      <p className="text-[11px] mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                        <span className="text-muted-foreground">{t("accountView.ivOutcomeQ", "How did the interview go?")}</span>
+                        <button onClick={() => void updateAppStatus(a.id, "offer")} className="text-success font-medium hover:underline">
+                          {t("accountView.ivOutcomeOffer", "Got an offer")}
+                        </button>
+                        <button onClick={() => void updateAppStatus(a.id, "rejected")} className="text-muted-foreground hover:underline">
+                          {t("accountView.ivOutcomeNo", "No offer")}
+                        </button>
+                      </p>
+                    )}
+                  </div>
+                  {a.apply_url && (
+                    <a
+                      href={a.apply_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t("accountPage.openPosting", "Open the job posting")}
+                      className="text-muted-foreground hover:text-primary shrink-0"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                  {NEXT_STATUS[a.status] && (
+                    <button
+                      type="button"
+                      onClick={() => updateAppStatus(a.id, NEXT_STATUS[a.status])}
+                      title={t("accountPage.advanceTip", "Advance to {{stage}}", { stage: t(`accountPage.status.${NEXT_STATUS[a.status]}`, NEXT_STATUS[a.status]) })}
+                      className="text-[11px] px-2 py-1 rounded-full border border-border text-muted-foreground hover:text-primary hover:border-primary/50 shrink-0 transition-colors"
+                    >
+                      ➜ {t(`accountPage.status.${NEXT_STATUS[a.status]}`, NEXT_STATUS[a.status])}
+                    </button>
+                  )}
+                  <select
+                    value={a.status}
+                    onChange={(e) => updateAppStatus(a.id, e.target.value)}
+                    className={`text-xs px-2 py-1 rounded-full border-0 font-semibold cursor-pointer ${STATUS_STYLES[a.status] ?? STATUS_STYLES.applied}`}
+                    aria-label={t("accountPage.statusLabel", "Application status")}
+                  >
+                    {APP_STATUSES.map(st => <option key={st} value={st}>{t(`accountPage.status.${st}`, st)}</option>)}
+                  </select>
+                  <button onClick={() => deleteApplication(a.id)} aria-label={t("accountPage.deleteApplication", "Delete application")} className="text-muted-foreground/50 hover:text-destructive transition-colors">
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                  </div>
+                  {/* THE EMPLOYER'S RECORD, THE FIT AND THE KIT, ONE TAP AWAY (2026-12-21):
+                      a dozen facts on every row hid the ones that need doing. */}
+                  {(a.job_id || a.job_posting || version || a.scan_score) && (
+                  <details className="-mt-1" data-row-details>
+                    <summary className="inline-flex min-h-8 cursor-pointer items-center text-xs text-primary hover:underline">{t("accountView.rowDetails", "Details")}{typeof a.fit_pct === "number" ? ` · ${t("accountView.rowFitPct", "fit {{pct}}%", { pct: a.fit_pct })}` : ""}</summary>
+                    <div className="space-y-1 pt-1">
+                      {(version || a.scan_score) && (
+                        <p className="text-[11px] text-muted-foreground">
+                          {version
+                            ? t("accountView.rowSentVersion", "sent “{{name}}” (score {{score}})", { name: versionName(version, t, lng), score: a.scan_score ?? version.ats_score })
+                            : t("accountView.rowAppliedScore", "applied with score {{score}}", { score: a.scan_score })}
+                        </p>
+                      )}
                     {(() => {
                       const hhToken = (a.job_id ?? "").split(":")[1];
                       const hh = hhToken ? appHealth[hhToken] : undefined;
@@ -1762,99 +1801,31 @@ export default function Account() {
                         </p>
                       );
                     })()}
-                    {/* Follow-up rhythm: quiet-clock chip + one-tap nudge marker.
-                        Basis is the row's own dates (stage change / follow-up /
-                        the user's stated applied date) — never a guess. */}
-                    {a.status === "applied" && daysQuiet(a) >= QUIET_NUDGE_DAYS && (
-                      <p className="text-[11px] text-warning/90 mt-0.5">
-                        {t("accountPage.quietChip", "quiet for {{n}} days", { n: daysQuiet(a) })}
-                        {" · "}
-                        <button type="button" className="underline hover:text-warning" onClick={() => markFollowedUp(a.id)}>
-                          {t("accountPage.markFollowedUp", "Mark followed up")}
-                        </button>
-                      </p>
+                    {/* The board's facts on this posting and its employer (one
+                        batched read for every row, TrackerRowIntel). The
+                        follow-up chip is FollowUpNudge, further down the row. */}
+                    <AccountCardBoundary name="row-intel" quiet><TrackerRowIntel app={a} intel={trackerIntel} /></AccountCardBoundary>
+                    {/* HOW FAST THIS EMPLOYER MOVES: a Saved, still-listed posting and its employer's pace, said only where the record supports it. */}
+                    {a.status === "saved" && a.lifecycle_outcome === "still_standing" && employerToken(a.job_id) && (
+                      <AccountCardBoundary name="row-window" quiet><CloseWindowLine
+                        company={a.company}
+                        age={typeof a.days_standing === "number" ? Math.floor(a.days_standing) : null}
+                        curve={appHealth[employerToken(a.job_id) as string] as WindowCurve | undefined}
+                      /></AccountCardBoundary>
                     )}
-                    {a.status === "applied" && a.followed_up_at && daysQuiet(a) < QUIET_NUDGE_DAYS && (
-                      <p className="text-[11px] text-muted-foreground/80 mt-0.5">
-                        {t("accountPage.followedUpOn", "followed up {{date}}", { date: fmtDate(a.followed_up_at, { lng }) })}
-                      </p>
-                    )}
-                    {/* Interview date: only meaningful at the interviewing/offer
-                        stages; feeds the Do-next strip's upcoming entries. */}
-                    {(a.status === "interviewing" || a.status === "offer") && (
-                      <p className="text-[11px] text-muted-foreground mt-0.5 flex items-center gap-1.5">
-                        <label htmlFor={`iv-${a.id}`}>{t("accountPage.interviewOn", "Interview date:")}</label>
-                        <input
-                          id={`iv-${a.id}`}
-                          type="date"
-                          value={(a.interview_at ?? "").slice(0, 10)}
-                          onChange={(e) => setInterviewDate(a.id, e.target.value)}
-                          className="bg-background border border-border/60 rounded px-1.5 py-0.5 text-[11px] text-foreground [color-scheme:dark]"
-                        />
-                      </p>
-                    )}
-                    {a.status === "interviewing" && a.interview_at
-                      && Date.parse(a.interview_at.slice(0, 10) + "T00:00:00") < Date.now() - 86_400_000 && (
-                      /* The interview date has passed — one tap records the
-                         outcome, which is what feeds every analytics widget
-                         (2026-07-25 audit upgrade). Rejected keeps the
-                         interview in the stats via interview_at. */
-                      <p className="text-[11px] mt-1 flex items-center gap-2.5">
-                        <span className="text-muted-foreground">{t("accountView.ivOutcomeQ", "How did the interview go?")}</span>
-                        <button onClick={() => void updateAppStatus(a.id, "offer")} className="text-success font-medium hover:underline">
-                          {t("accountView.ivOutcomeOffer", "Got an offer")}
-                        </button>
-                        <button onClick={() => void updateAppStatus(a.id, "rejected")} className="text-muted-foreground hover:underline">
-                          {t("accountView.ivOutcomeNo", "No offer")}
-                        </button>
-                      </p>
-                    )}
-                  </div>
+                    {user && <AccountCardBoundary name="row-follow" quiet><FollowButton userId={user.id} token={employerToken(a.job_id)} company={a.company} compact /></AccountCardBoundary>}
                   {version?.resume_text && (
                     <button
                       onClick={() => { setFitOpenId(fitOpenId === a.id ? null : a.id); setFitPosting(a.job_posting ?? ""); }}
                       className={`text-[11px] px-2 py-1 rounded-full border shrink-0 transition-colors ${a.fit_pct != null ? (a.fit_pct >= 20 ? "border-success/40 text-success" : "border-warning/40 text-warning") : "border-border text-muted-foreground hover:text-foreground"}`}
                     >
-                      {a.fit_pct != null ? `fit ${a.fit_pct}%` : "check fit"}
+                      {a.fit_pct != null ? t("accountView.rowFitPct", "fit {{pct}}%", { pct: a.fit_pct }) : t("accountView.rowCheckFit", "check fit")}
                     </button>
                   )}
-                  {a.apply_url && (
-                    <a
-                      href={a.apply_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={t("accountPage.openPosting", "Open the job posting")}
-                      className="text-muted-foreground hover:text-primary shrink-0"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                  {NEXT_STATUS[a.status] && (
-                    <button
-                      type="button"
-                      onClick={() => updateAppStatus(a.id, NEXT_STATUS[a.status])}
-                      title={t("accountPage.advanceTip", "Advance to {{stage}}", { stage: t(`accountPage.status.${NEXT_STATUS[a.status]}`, NEXT_STATUS[a.status]) })}
-                      className="text-[11px] px-2 py-1 rounded-full border border-border text-muted-foreground hover:text-primary hover:border-primary/50 shrink-0 transition-colors"
-                    >
-                      ➜ {t(`accountPage.status.${NEXT_STATUS[a.status]}`, NEXT_STATUS[a.status])}
-                    </button>
-                  )}
-                  <select
-                    value={a.status}
-                    onChange={(e) => updateAppStatus(a.id, e.target.value)}
-                    className={`text-xs px-2 py-1 rounded-full border-0 font-semibold cursor-pointer ${STATUS_STYLES[a.status] ?? STATUS_STYLES.applied}`}
-                    aria-label={t("accountPage.statusLabel", "Application status")}
-                  >
-                    {APP_STATUSES.map(st => <option key={st} value={st}>{t(`accountPage.status.${st}`, st)}</option>)}
-                  </select>
-                  <button onClick={() => deleteApplication(a.id)} aria-label={t("accountPage.deleteApplication", "Delete application")} className="text-muted-foreground/50 hover:text-destructive transition-colors">
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                  </div>
                   {(a.job_posting || version?.resume_text) && (
                     <ApplyKitPanel
                       jobPosting={a.job_posting ?? ""}
-                      resumeText={version?.resume_text ?? scans[0]?.resume_text ?? ""}
+                      resumeText={version?.resume_text ?? latestResume ?? ""}
                       proActive={pro.active}
                     />
                   )}
@@ -1868,6 +1839,7 @@ export default function Account() {
                         onChange={(e) => setFitPosting(e.target.value)}
                         rows={3}
                         placeholder={t("accountPage.fitPlaceholder", "Paste the job posting here…")}
+                        aria-label={t("accountPage.fitPlaceholder", "Paste the job posting here…")}
                         className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground mb-1.5"
                       />
                       <button
@@ -1889,38 +1861,74 @@ export default function Account() {
                       )}
                     </div>
                   )}
+                    </div>
+                  </details>
+                  )}
                 </div>
                 );
               })}
             </div>
+            {/* The older rows, a page at a time (S10-069). */}
+            {appsMore && (
+              <div className="mt-2 flex flex-wrap items-center gap-2" data-tracker-more>
+                <span className="text-[11px] text-muted-foreground">
+                  {t("accountView.trackerShowing", "Showing your newest {{shown}} of {{total}}", { shown: fmtCount(applications.length, { lng }), total: fmtCount(trackedTotal, { lng }) })}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void loadMoreApplications()}
+                  disabled={appsLoadingMore}
+                  className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-primary/40 text-primary hover:bg-primary/10 disabled:opacity-50 transition-colors"
+                >
+                  {appsLoadingMore && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
+                  {t("accountView.trackerLoadMore", "Load older applications")}
+                </button>
+              </div>
+            )}
             </>
           )}
 
-          {/* Which resume gets interviews: outcomes grouped by the version sent */}
-          {(() => {
-            const linked = applications.filter(a => a.scan_id);
-            if (linked.length === 0) return null;
-            const byVersion = new Map<string, { sent: number; interviews: number; offers: number }>();
-            for (const a of linked) {
-              const stat = byVersion.get(a.scan_id!) ?? { sent: 0, interviews: 0, offers: 0 };
-              stat.sent += 1;
-              if (a.status === "interviewing" || a.status === "offer" || a.interview_at != null) stat.interviews += 1;
-              if (a.status === "offer") stat.offers += 1;
-              byVersion.set(a.scan_id!, stat);
-            }
-            const rows = [...byVersion.entries()]
-              .map(([id, stat]) => ({ scan: scans.find(s => s.id === id), ...stat }))
-              .filter((r): r is typeof r & { scan: UserScan } => !!r.scan)
-              .sort((x, y) => y.interviews / y.sent - x.interviews / x.sent || y.sent - x.sent);
-            if (rows.length === 0) return null;
-            return (
+          {/* Which fit and which résumé version got interviews: read now and then, so folded. */}
+          {(appIntel || versionStats.length > 0) && (
+          <details className="mt-4" data-outcomes>
+            <summary className="inline-flex min-h-8 cursor-pointer items-center text-xs text-primary hover:underline">{versionStats.length > 0 ? t("accountPage.whichResumeTitle", "Which resume gets interviews") : t("accountPage.appIntelTitle", "Application intelligence")}</summary>
+          {appIntel && (
+            <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 mb-3">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                <TrendingUp className="w-4 h-4 text-primary" /> {t("accountPage.appIntelTitle", "Application intelligence")}
+              </h3>
+              <p className="text-[11px] text-muted-foreground mt-0.5">
+                {t("accountPage.appIntelBody", "Interview and offer rate by the fit you applied with, across your {{n}} tracked applications.", { n: appIntel.applied })}
+              </p>
+              <ul className="mt-2 space-y-1">
+                {appIntel.shown.map((tier) => {
+                  const { n, adv } = appIntel.tiers[tier];
+                  const label = tier === "strong" ? t("accountPage.tierStrong", "Strong match (20%+)") : tier === "possible" ? t("accountPage.tierPossible", "Possible match (10–20%)") : t("accountPage.tierStretch", "Stretch (<10%)");
+                  return (
+                    <li key={tier} className="flex items-center justify-between text-[12px]">
+                      <span className="text-muted-foreground">{label}</span>
+                      <span className="text-foreground font-semibold">{Math.round((100 * adv) / n)}% <span className="text-muted-foreground font-normal">({adv}/{n})</span></span>
+                    </li>
+                  );
+                })}
+              </ul>
+              {appIntel.tiers.strong.n >= 3 && appIntel.tiers.stretch.n >= 3 &&
+                (appIntel.tiers.strong.adv / appIntel.tiers.strong.n) > (appIntel.tiers.stretch.adv / appIntel.tiers.stretch.n) && (
+                <p className="text-[11px] text-primary font-medium mt-2">
+                  {t("accountPage.appIntelAdvice", "Your higher-fit applications convert to interviews more often. Spend your energy where you actually match.")}
+                </p>
+              )}
+            </div>
+          )}
+          {/* Which resume gets interviews: outcomes grouped by the version sent.
+              A saved row was never sent (S11-095): it is not counted. */}
+          {versionStats.length > 0 && (
               <div className="mt-4 rounded-xl border border-primary/25 bg-primary/5 p-4">
-                <p className="text-xs font-semibold text-foreground mb-2">{t("accountPage.whichResumeTitle", "Which resume gets interviews")}</p>
                 <div className="space-y-1.5">
-                  {rows.map((r) => (
+                  {versionStats.map((r) => (
                     <div key={r.scan.id} className="flex items-center gap-2 text-xs">
-                      <span className="text-foreground font-medium flex-1 truncate">{versionName(r.scan)}</span>
-                      <span className="text-muted-foreground shrink-0">{t("accountPage.versionSentCount", "{{n}} sent", { n: r.sent })}</span>
+                      <span className="text-foreground font-medium flex-1 truncate">{versionName(r.scan, t, lng)}</span>
+                      <span className="text-muted-foreground shrink-0">{t("accountView.versionSentCount", { count: r.sent, n: fmtCount(r.sent, { lng }), defaultValue: "{{n}} sent" })}</span>
                       <span className={`shrink-0 font-semibold ${r.interviews > 0 ? "text-success" : "text-muted-foreground"}`}>
                         {t("accountPage.versionInterviews", { count: r.interviews, defaultValue: r.interviews === 1 ? "{{count}} interview" : "{{count}} interviews" })}{r.offers > 0 ? ` · ${t("accountPage.versionOffers", { count: r.offers, defaultValue: r.offers === 1 ? "{{count}} offer" : "{{count}} offers" })}` : ""}
                       </span>
@@ -1929,75 +1937,342 @@ export default function Account() {
                 </div>
                 <p className="text-[11px] text-muted-foreground mt-2">{t("accountPage.whichResumeNote", "Update application statuses above: this table learns which version of your resume actually lands interviews.")}</p>
               </div>
-            );
-          })()}
-
-          {/* Personal outcome analytics: YOUR interview rate by score band —
-              the outcome dataset paying each user back individually. Only
-              shown once there's enough signal to mean anything. */}
-          {(() => {
-            const decided = applications.filter(a => a.scan_score != null && a.status !== "applied" && a.status !== "saved");
-            if (decided.length < 5) return null;
-            const bands: Array<{ label: string; min: number; max: number }> = [
-              { label: "80+", min: 80, max: 101 },
-              { label: "65–79", min: 65, max: 80 },
-              { label: "50–64", min: 50, max: 65 },
-              { label: "under 50", min: 0, max: 50 },
-            ];
-            const rows = bands
-              .map(b => {
-                const apps = decided.filter(a => (a.scan_score as number) >= b.min && (a.scan_score as number) < b.max);
-                const wins = apps.filter(a => a.status === "interviewing" || a.status === "offer" || a.interview_at != null).length;
-                return { ...b, sent: apps.length, wins };
-              })
-              .filter(r => r.sent > 0);
-            if (rows.length < 2) return null;
-            return (
-              <div className="mt-4 rounded-xl border border-border bg-card/60 p-4">
-                <p className="text-xs font-semibold text-foreground mb-2">{t("accountPage.bandTitle", "Your interview rate by score band")}</p>
-                <div className="space-y-1.5">
-                  {rows.map(r => (
-                    <div key={r.label} className="flex items-center gap-2 text-xs">
-                      <span className="text-foreground font-medium w-20 shrink-0">{t("accountPage.bandScore", "Score {{band}}", { band: r.label === "under 50" ? t("accountPage.bandUnder50", "under 50") : r.label })}</span>
-                      <div className="flex-1 h-1.5 rounded-full bg-border overflow-hidden">
-                        <div className="h-full bg-success" style={{ width: `${Math.round((r.wins / r.sent) * 100)}%` }} />
-                      </div>
-                      <span className="text-muted-foreground shrink-0">{t("accountPage.bandWins", "{{wins}}/{{sent}} interviews", { wins: r.wins, sent: r.sent })}</span>
-                    </div>
-                  ))}
-                </div>
-                <p className="text-[11px] text-muted-foreground mt-2">{t("accountPage.bandNote", "Measured from your own applications. Small samples, so read direction, not decimals.")}</p>
-              </div>
-            );
-          })()}
+          )}
+          </details>
+          )}
         </div>
 
+        <AccountCardBoundary name="apply-copilot"><ApplyCopilotPanel
+          apps={applications}
+          resumeFor={(a) => {
+            const v = a.scan_id ? scans.find((s) => s.id === a.scan_id) : null;
+            return v?.resume_text ?? matchingResume ?? latestResume;
+          }}
+          proActive={pro.active}
+          onKit={(appId, kit) => setApplications((prev) => prev.map((a) => (a.id === appId ? { ...a, kit } : a)))}
+          onStatus={(id, status) => void updateAppStatus(id, status)}
+        /></AccountCardBoundary>
+
+        {/* COMPANIES YOU FOLLOW: employers followed from a job row or by name, each
+            a saved search the digest can mail once its bell is on. */}
+        {user && <AccountCardBoundary name="companies"><CompaniesYouFollow userId={user.id} role={resumeRole} verdict={boardHiringVerdict} /></AccountCardBoundary>}
+
+        {sentCount >= STATS_FROM && <AccountCardBoundary name="insights"><ApplicationInsights rows={applications} loading={fetching} failed={trackerFailed} /></AccountCardBoundary>}
+        {user && <AccountCardBoundary name="agent-bridge"><AgentBridgeCard topGap={skillGap?.top[0]?.[0] ?? null} /></AccountCardBoundary>}
+        <div id="agent" className="scroll-mt-28" />
+        {/* The agent now has its own page. This stays — deep links and the
+            account nav both point at #agent — but the full surface, and the
+            only mobile-shaped one, is /agent. While the agent is switched off
+            (retired 2026-10-11) the page offers no way into it. */}
+        {user && APPLY_AGENT_ON && (
+          <Link
+            to="/agent"
+            className="mb-4 flex items-center justify-between rounded-xl border border-border bg-muted/30 p-4 transition-colors hover:bg-muted/60"
+          >
+            <span className="text-sm font-medium">
+              {t("accountView.openAgent", "Open the apply agent")}
+            </span>
+            <span aria-hidden="true" className="text-muted-foreground">→</span>
+          </Link>
+        )}
+        {/* The Morning Queue is the retired apply agent's surface: while the
+            agent is switched off it showed only the retirement notice, which
+            the /agent console still carries for a past buyer. */}
+        {user && APPLY_AGENT_ON && (
+          <MorningQueuePanel
+            userId={user.id}
+            email={user.email ?? null}
+            defaultResume={matchingResume ?? latestResume}
+          />
+        )}
+
+        {/* THE VERDICT, ABOVE EVERYTHING IT SUMMARISES. Six gates stand between
+            a posting and a sent application and each one, when shut, produces
+            the same nothing. This says which one it is, once, in a sentence —
+            so an idle agent stops being indistinguishable from a quiet day. */}
+        {user && <div className="mt-6"><AgentStatusBand userId={user.id} email={user.email ?? null} /></div>}
+
+        {/* Directly under the queue: the answers that decide whether a queued
+            pick can actually be finished. Blockers here are the single largest
+            reason a packet never reaches `ready`. */}
+        {/* While the apply agent is switched off (the 2026-10-11 apply
+            pivot), its profile ("apply for me automatically") and the
+            questions it stopped on describe sends that cannot happen; a past
+            buyer still finds both on the /agent console. */}
+        {user && APPLY_AGENT_ON && <div className="mt-6" id="apply-profile"><ApplyProfilePanel userId={user.id} /></div>}
+        {/* Directly under the profile: these are the questions the profile
+            could not answer, so the two belong next to each other. */}
+        {user && APPLY_AGENT_ON && <div className="mt-6"><PendingQuestionsPanel userId={user.id} /></div>}
+
+        {/* What the agent actually produced from those answers. Sits below the
+            profile so the cause is above the effect: a blocked packet here is
+            usually a blank field up there. */}
+        {user && <div className="mt-6"><AccountCardBoundary name="apply-queue"><ApplyQueuePanel userId={user.id} /></AccountCardBoundary></div>}
+
+        </>)}</AccountView>
+
+        <AccountView name="resume" current={view}>{() => (<>
+        <div id="resume-tools" className="scroll-mt-28" />
+        {/* Matching résumé: the explicit choice every matcher references —
+            board fit ranking, threshold digests, and apply-agent grounding.
+            Default (nothing pinned) stays what it always was: the latest scan. */}
+        <div id="matching-resume" className="rounded-2xl border border-border bg-card p-5 mb-6 scroll-mt-28">
+          <div className="flex flex-wrap items-center gap-2">
+            <ScanSearch className="w-4 h-4 text-primary" />
+            <h2 className="font-semibold text-foreground text-sm">{t("accountPage.matchingResume", "Matching résumé")}</h2>
+            <span className="text-xs text-muted-foreground truncate">
+              {matching.text
+                ? t("accountPage.matchingPasted", "Pasted résumé ({{n}} characters)", { n: fmtCount(matching.text.length, { lng }) })
+                : matching.scanId
+                ? (() => { const s = pinnedScan; return s ? t("accountPage.matchingPinnedScan", "Pinned: {{name}} · {{date}}", { name: s.label ?? industryName(s.industry, t) ?? t("accountPage.matchingScan", "scan"), date: fmtDate(s.created_at, { lng }) }) : t("accountPage.matchingPinnedGone", "Pinned scan (no longer in your history)"); })()
+                : latestResume
+                ? t("accountPage.matchingLatest", "Latest scan (default)")
+                // Could not be read: the banner says so, and "none yet" would be a guess.
+                : profileFailed ? null
+                // No scan holds any text: "Latest scan" named a document that does not exist.
+                : t("accountView.matchingNone", "None yet: paste your résumé or upload a file")}
+            </span>
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+              {(matching.scanId || matching.text) && (
+                <button onClick={() => void saveMatching({ scanId: null, text: null }, t("accountPage.matchingReset", "Back to your latest scan."))} className="text-[11px] text-muted-foreground hover:text-foreground underline">
+                  {t("accountPage.matchingResetButton", "Reset to latest scan")}
+                </button>
+              )}
+              {fileImport.button}
+              <button onClick={() => setPasteOpen((v) => !v)} className="text-[11px] text-primary hover:underline">
+                {pasteOpen ? t("accountPage.matchingClose", "Close") : t("accountPage.matchingPaste", "Paste a résumé")}
+              </button>
+            </div>
+          </div>
+          {fileImport.panel}
+          <p className="text-[11px] text-muted-foreground mt-1">
+            {scansWithText.length > 0
+              ? t("accountPage.matchingNote", "The job board's fit ranking and your email match alerts are both grounded in this document. Pin a scan below, or paste the exact résumé you're sending out.")
+              // No scan to pin: the note pointed at a list that is not there.
+              : t("accountView.matchingNoteNoScan", "Jobs for you, the job board's fit ranking and your match emails all read this résumé. Use the one you're sending out.")}
+          </p>
+          {latest ? (
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-foreground" data-latest-scan>
+              {t("accountPage.versionOption", "{{name}}, score {{score}}", { name: versionName(latest, t, lng), score: latest.ats_score })}
+              {latest.resume_text && scans.length === 1 && copyVersion(latest)}
+            </p>
+          ) : !trackerFailed && !fetching && (
+            <Link to="/resume-checker#upload" className="mt-2 inline-block text-xs font-medium text-primary hover:underline">{t("accountPage.scanCta", "Scan my resume")}</Link>
+          )}
+          {pasteOpen && (
+            <div className="mt-3">
+              <textarea
+                value={pasteDraft}
+                onChange={(e) => setPasteDraft(e.target.value)}
+                rows={6}
+                placeholder={t("accountPage.matchingPastePlaceholder", "Paste your résumé text here (plain text)…")}
+                aria-label={t("accountPage.matchingPastePlaceholder", "Paste your résumé text here (plain text)…")}
+                className="w-full rounded-lg border border-border bg-background p-2.5 text-[12px] focus:outline-none focus:ring-2 focus:ring-primary/40"
+              />
+              <button
+                onClick={() => {
+                  if (pasteDraft.trim().length < 100) { toast.error(t("accountPage.matchingTooShort", "That's too short to match against. Paste the full résumé.")); return; }
+                  // The box closes and empties only once the save lands (debug B).
+                  void saveMatching({ scanId: null, text: pasteDraft.trim() }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé.")).then((ok) => {
+                    if (!ok) return;
+                    setPasteOpen(false);
+                    setPasteDraft("");
+                  });
+                }}
+                className="mt-2 text-xs font-semibold text-primary-foreground bg-primary rounded-lg px-3 py-1.5 hover:bg-primary/90"
+              >
+                {t("accountPage.matchingUse", "Use this résumé for matching")}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Fix checklist */}
+        {latestFixPlan?.fix_plan && (
+          <div className="rounded-2xl border border-border bg-card p-5 mb-6">
+            <div className="flex items-center gap-2 mb-1">
+              <ListChecks className="w-4 h-4 text-primary" />
+              <h2 className="font-semibold text-foreground text-sm">{t("accountPage.fixChecklist", "Your fix checklist")}</h2>
+              <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">
+                {t("accountPage.fixDoneCount", "{{done}}/{{total}} done", { done: doneFixes, total: latestFixPlan.fix_plan.length })}
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground mb-3">{t("accountPage.fixFrom", "From your scan on {{date}}. Check items off as you fix them, then rescan to see the lift.", { date: fmtDate(latestFixPlan.created_at, { lng }) })}</p>
+            <div className="space-y-1.5">
+              {(latestFixPlan.fix_plan ?? []).map((f, i) => (
+                <label key={i} className="flex items-start gap-2.5 p-2.5 rounded-lg border border-border/50 cursor-pointer hover:bg-muted/20 transition-colors">
+                  <input
+                    type="checkbox"
+                    checked={f.done}
+                    onChange={() => toggleFixItem(latestFixPlan.id, i)}
+                    className="mt-0.5 accent-primary"
+                  />
+                  <span className={`text-sm ${f.done ? "text-muted-foreground line-through" : "text-foreground"}`}>{f.step}</span>
+                </label>
+              ))}
+            </div>
+            {doneFixes === latestFixPlan.fix_plan.length && (
+              <Link to="/resume-checker#upload" className="mt-3 inline-block px-4 py-2 rounded-lg bg-success text-success-foreground text-xs font-semibold hover:bg-success/90 transition-colors">
+                {t("accountPage.fixAllDone", "All done: rescan to see your new score →")}
+              </Link>
+            )}
+          </div>
+        )}
+
+        {skillGap && (
+          <AccountCardBoundary name="gap-report"><GapReport
+            gaps={skillGap.top}
+            withFit={skillGap.withFit}
+            resumeText={gapResume}
+          /></AccountCardBoundary>
+        )}
+
+        {/* YOUR MARKET: the résumé's role and place across live postings (stated pay, work mode, most-asked terms). */}
+        {user && !fetching && gapResume && (
+          <AccountCardBoundary name="your-market"><YourMarketCard resumeText={gapResume} industry={matchIndustry} /></AccountCardBoundary>
+        )}
+
+        {/* Score history + compare: a history starts at two scans. */}
+        {scans.length >= 2 && (
+        <div className="rounded-2xl border border-border bg-card p-5 mb-6">
+          <div className="flex items-center gap-2 mb-3">
+            <TrendingUp className="w-4 h-4 text-primary" />
+            <h2 className="font-semibold text-foreground text-sm">{t("accountPage.scoreHistory", "Score history")}</h2>
+            <span className="ml-auto text-xs text-muted-foreground">{t("accountPage.scanCountMany", "{{count}} scans", { count: scans.length })}</span>
+          </div>
+            <>
+                <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-28 mb-3" role="img" aria-label={t("accountPage.historyAria", "ATS score over time")}>
+                  <polyline points={points.map(p => `${p.x},${p.y}`).join(" ")} className="fill-none stroke-primary" strokeWidth={2} />
+                  {points.map((p, i) => (
+                    <circle key={i} cx={p.x} cy={p.y} r={3} className={p.score >= 70 ? "fill-success" : p.score >= 50 ? "fill-warning" : "fill-destructive"} />
+                  ))}
+                </svg>
+                <p className="text-[11px] text-muted-foreground mb-2 flex items-center gap-1">
+                  <GitCompare className="w-3 h-3" /> {t("accountPage.compareHint", "Select two scans to compare them.")}
+                </p>
+              <div className="space-y-1.5 max-h-56 overflow-y-auto">
+                {scans.map((s) => (
+                  <label key={s.id} data-testid="score-history-row" className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-sm border rounded-lg px-3 py-2 cursor-pointer transition-colors ${compareIds.includes(s.id) ? "border-primary/50 bg-primary/5" : "border-border/50 hover:bg-muted/20"}`}>
+                      <input
+                        type="checkbox"
+                        checked={compareIds.includes(s.id)}
+                        onChange={() => toggleCompare(s.id)}
+                        className="accent-primary"
+                      />
+                    <span className={`font-bold w-8 ${s.ats_score >= 70 ? "text-success" : s.ats_score >= 50 ? "text-warning" : "text-destructive"}`}>{s.ats_score}</span>
+                    <span className="text-muted-foreground text-xs flex-1 min-w-[8rem] truncate">
+                      {labelEditing === s.id ? (
+                        <input
+                          autoFocus
+                          value={labelDraft}
+                          onChange={(e) => setLabelDraft(e.target.value)}
+                          onBlur={() => saveLabel(s.id)}
+                          onKeyDown={(e) => { if (e.key === "Enter") saveLabel(s.id); if (e.key === "Escape") setLabelEditing(null); }}
+                          onClick={(e) => e.preventDefault()}
+                          maxLength={60}
+                          placeholder={t("accountPage.namePlaceholder", "Name this version…")}
+                          aria-label={t("accountPage.namePlaceholder", "Name this version…")}
+                          className="w-full bg-background border border-border rounded px-1.5 py-0.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
+                        />
+                      ) : (
+                        <button
+                          onClick={(e) => { e.preventDefault(); setLabelEditing(s.id); setLabelDraft(s.label ?? ""); }}
+                          className="text-left hover:text-foreground transition-colors"
+                          title={t("accountPage.nameTitle", "Click to name this version")}
+                        >
+                          {s.label
+                            ? <span className="text-foreground font-medium">{s.label}</span>
+                            : <span className="capitalize">{industryName(s.industry, t) ?? ""}</span>}
+                          <span className="text-muted-foreground/40 ml-1">✎</span>
+                        </button>
+                      )}
+                    </span>
+                    {s.resume_text && copyVersion(s)}
+                    {s.resume_text && (
+                      <button
+                        onClick={(e) => {
+                          e.preventDefault();
+                          if (matching.scanId === s.id) void saveMatching({ scanId: null, text: null }, t("accountPage.matchingReset", "Back to your latest scan."));
+                          else void saveMatching({ scanId: s.id, text: null }, t("accountPage.matchingPinned", "Pinned: the board and your alerts now match against this résumé."));
+                        }}
+                        className={`text-[11px] shrink-0 hover:underline ${matching.scanId === s.id ? "text-success font-semibold" : "text-muted-foreground"}`}
+                        title={matching.scanId === s.id ? t("accountPage.matchingOnTitle", "This résumé is used for all matching: click to go back to your latest scan") : t("accountPage.matchingOffTitle", "Use this résumé for job matching and alerts")}
+                      >
+                        {matching.scanId === s.id ? t("accountPage.matchingOn", "✓ matching") : t("accountPage.matchingOff", "pin for matching")}
+                      </button>
+                    )}
+                    <span className="text-[11px] text-muted-foreground shrink-0">{fmtDate(s.created_at, { lng })}</span>
+                  </label>
+                ))}
+              </div>
+
+              {/* Compare panel */}
+              {compareScans.length === 2 && (() => {
+                const [a, b] = compareScans;
+                const rows = [
+                  { label: t("accountPage.compareAts", "ATS score"), a: a.ats_score, b: b.ats_score },
+                  { label: t("accountPage.compareProjected", "Projected score"), a: a.projected_score ?? "—", b: b.projected_score ?? "—" },
+                  { label: t("accountPage.compareRedFlags", "Red flags"), a: a.red_flag_count ?? "—", b: b.red_flag_count ?? "—", invert: true },
+                ];
+                return (
+                  <div className="mt-3 rounded-xl border border-primary/25 bg-primary/5 p-4">
+                    <p className="text-xs font-semibold text-foreground mb-2">
+                      {fmtDate(a.created_at, { lng })} → {fmtDate(b.created_at, { lng })}
+                    </p>
+                    <div className="space-y-1.5">
+                      {rows.map((r, i) => {
+                        const diff = typeof r.a === "number" && typeof r.b === "number" ? r.b - r.a : null;
+                        const good = diff != null && (r.invert ? diff < 0 : diff > 0);
+                        const bad = diff != null && (r.invert ? diff > 0 : diff < 0);
+                        return (
+                          <div key={i} className="flex items-center text-sm">
+                            <span className="text-muted-foreground text-xs w-32">{r.label}</span>
+                            <span className="text-foreground font-medium">{r.a}</span>
+                            <span className="text-muted-foreground mx-2">→</span>
+                            <span className="text-foreground font-medium">{r.b}</span>
+                            {diff != null && diff !== 0 && (
+                              <span className={`ml-2 text-xs font-semibold ${good ? "text-success" : bad ? "text-destructive" : "text-muted-foreground"}`}>
+                                ({diff > 0 ? "+" : ""}{diff})
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+            </>
+        </div>
+        )}
+
+        </>)}</AccountView>
+
+        <AccountView name="settings" current={view}>{() => (<>
+        <SettingsJumps />
         {/* Pro subscription: the plan, its next charge and Manage or cancel (#plan) */}
         <div className="mb-6 scroll-mt-28" id="plan">
-          <ProSubscriptionCard compact />
+          <AccountCardBoundary name="plan"><ProSubscriptionCard compact /></AccountCardBoundary>
         </div>
         {/* EU/UK 14-day withdrawal: renders nothing while the switch is off. */}
-        <WithdrawalPanel />
+        <AccountCardBoundary name="withdrawal"><WithdrawalPanel /></AccountCardBoundary>
 
         {/* Credits + purchases (L3-22, L6-12) */}
-        <CreditsAndPurchases fetching={fetching} account={account} email={user?.email ?? ""} failed={accountFailed} onRetry={() => void reloadAccount()} />
+        <AccountCardBoundary name="credits"><CreditsAndPurchases fetching={fetching} account={account} email={user?.email ?? ""} failed={accountFailed} onRetry={() => void reloadAccount()} /></AccountCardBoundary>
 
-        {/* Cross-link: the employer-side product */}
-        <div className="rounded-2xl border border-border bg-gradient-to-r from-primary/5 to-transparent p-5 mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-          <div className="flex-1">
-            <p className="text-sm font-semibold text-foreground mb-0.5">{t("accountPage.shortlistTitle", "Hiring? Screen candidates with Shortlist")} <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-semibold uppercase align-middle ml-1">{t("accountPage.shortlistBeta", "Beta")}</span></p>
-            <p className="text-xs text-muted-foreground">{t("accountPage.shortlistBody", "Paste a job description and the resumes you are allowed to have scored: get a ranked, explainable shortlist with an audit trail. Free during beta.")}</p>
-          </div>
-          <Link to="/shortlist" className="shrink-0 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors">
-            {t("accountPage.shortlistOpen", "Open Shortlist →")}
-          </Link>
-        </div>
-
-        {/* Sign-in and security, then the data card: export and delete (S12-060, S12-137, D9) */}
-        <SecurityCard proven={account ? account.mailboxProven : undefined} proof={account?.mailboxProof ?? null} />
         {/* Connected AIs and the mail this account gets (plan CP-H, D12) */}
-        <AccountSettingsCards />
-        <DataPrivacyCard onExport={exportData} onDelete={deleteAccount} />
+        <AccountCardBoundary name="settings"><AccountSettingsCards /></AccountCardBoundary>
+        {/* Sign-in and security, then the data card: export and delete (S12-060, S12-137, D9) */}
+        <AccountCardBoundary name="security"><SecurityCard proven={account ? account.mailboxProven : undefined} proof={account?.mailboxProof ?? null} /></AccountCardBoundary>
+        <AccountCardBoundary name="data"><DataPrivacyCard onExport={exportData} onDelete={deleteAccount} /></AccountCardBoundary>
+        {/* The employer-side product, as one line at the foot: it sat as a
+            full promo card between a seeker's credits and their security
+            settings (account walk 2026-12-19). */}
+        <p className="text-xs text-muted-foreground text-center mt-2 mb-6" data-testid="shortlist-crosslink">
+          {t("accountPage.shortlistTitle", "Hiring? Screen candidates with Shortlist")}{" "}
+          <Link to="/shortlist" className="text-primary hover:underline">{t("accountPage.shortlistOpen", "Open Shortlist →")}</Link>
+        </p>
+        </>)}</AccountView>
       </main>
       <Footer />
     </div>

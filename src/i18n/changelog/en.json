@@ -1671,6 +1671,74 @@
     "affiliateBannersAreTheSizeTheirLabelsSay": {
       "title": "Affiliate banners are the size their labels say, at fixed addresses",
       "description": "Each banner in the affiliate marketing kit is now the size its label states, as a PNG and as an SVG, at a fixed address on our site. A banner you embedded from the earlier kit still loads from its old address, now at the size its label named. The kit's newsletter template now describes the free scan by what it shows: how your file parses, and the keywords your résumé is missing."
+    },
+    "theTrackerListsEveryApplicationAndDatesAMoveTheDayItMoved": {
+      "title": "Your application tracker lists every application, and a job moved to Applied is dated that day",
+      "description": "The application tracker in your account showed only your most recent applications and counted only those. It now counts every application you have saved and shows them a page at a time, with a Load older applications button at the bottom. When you move a saved job to another stage, such as Applied, the tracker now records the day you moved it."
+    },
+    "theBoardSaysWhenToNarrowASearchAndWhenYourResumeIsWhyItCannotOrderByFit": {
+      "title": "The board says when to narrow a search, and when your résumé is why it can't order by fit",
+      "description": "When you have loaded as many pages of a search as the job board can go through, it now removes the Load more button and asks you to narrow your search. When the board can't order a search by fit because it found no skills or job words in your résumé, the heading now says your résumé is the reason. When our check of whether a job is still open doesn't go through, the board no longer suggests the employer's listing is at fault. And the j and k keyboard shortcuts no longer fire when you press them with Cmd, Ctrl or Alt, or while you are typing characters that take more than one key."
+    },
+    "theFreeReportCountsEveryRedFlagAndMoreJobTitlesGetTheRightAdvice": {
+      "title": "The free report counts every red flag, and more job titles get the right advice",
+      "description": "The free report now counts every red flag the scan finds in its summary, its list of findings, the PDF and the email, where some were left out before. The report's deeper cards and its score breakdown now have headings in your language, and the note under an industry the scan was unsure of now says, in your language, what correcting it changes. Some job titles were matched to the wrong advice: a marketing, HR or payroll specialist could get the advice meant for physicians, and a sales director the advice meant for sales representatives. They now get advice for their own work. The list of countries you can say you are applying in now includes Kuwait, Qatar, Bahrain and Oman. And in the résumé builder, the skills and certifications boxes are now named by their section heading for screen readers."
+    },
+    "theHomepageScansTailoringIsNotesAndProMembersAreAskedToSignInFirst": {
+      "title": "The homepage scan's tailoring is notes, not a résumé to send, and Pro members are asked to sign in before paying",
+      "description": "After the free scan on the homepage, the tailoring you can download is now notes for your résumé, headed with your scan's name. It no longer offers itself as a résumé to send, and it no longer includes a placeholder name, a cover letter opening or application tips. The tailoring card no longer shows a guessed improvement in keyword match. If you are a Pro member and your session has ended, the Full Analysis button now asks you to sign in first instead of going straight to checkout. And after a new scan, the job board ranks jobs by that newest scan."
+    },
+    "thePaidAnalysisSaysWhatThePostingAsksForAndTheAtsDefensePdfPrintsCleanly": {
+      "title": "The paid analysis says what the posting asks for that your résumé doesn't show, and the ATS Defense PDF prints cleanly",
+      "description": "In the paid analysis, requirements from the job posting that your résumé doesn't show are now listed as asked for in the posting, not as already on your résumé. And the ATS Defense PDF no longer prints broken characters where it used check marks, crosses, warning signs and arrows."
+    },
+    "ourConnectorInClaudeSaysWhatASearchGotWrong": {
+      "title": "Our connector in Claude says what a search got wrong, and doesn't count it",
+      "description": "When Claude sends a job search through our connector with a setting the connector doesn't take, such as a page number, a country it doesn't know, an employment type it doesn't offer or a maximum age of zero days, the connector now answers with what was wrong and the setting it does take. Such a search doesn't count against your daily allowance. Where a country's name is also a US state's, such as Georgia, the answer names both."
+    },
+    "pagesInAnotherLanguageHaveAHeaderAndFooterInThatLanguageAndFieldPagesNameTheirRoles": {
+      "title": "Pages in another language have a header and footer in that language, and field pages name their roles",
+      "description": "On a page written in another language, such as the French guide to CVs in France, the header and footer are now in that page's language, whatever language your browser asks for. Field pages, such as healthcare jobs, now name the roles they cover and link to them, and industry, company and data pages link to the field pages."
+    },
+    "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty": {
+      "title": "Put our job board on your own site: one board, or one per specialty",
+      "description": "If you run a website, the new Job board for your site page (in the More menu) gives you two lines of code that show live jobs straight from employers' own career pages on your site. Pick a ready-made board, either every field or one specialty such as healthcare or engineering, press Copy and paste it into your page. You can also build your own with a role, a place, remote only, how many jobs to show and a light or dark look, and put several specialty boards on one page. It is free, needs no account, and each board sizes itself to fit."
+    },
+    "freeJobAlertsByEmailForTheRolesYouWant": {
+      "title": "Free job alerts by email for the roles you want",
+      "description": "Tell us a role and, if you like, a place or remote only, and we email you on any day companies post new matching jobs on their own job boards, never an email with nothing in it. It is free, needs no account, starts with one confirmation email and stops with one click. Job alerts is in the More menu, a job page offers an alert for roles like it, and you can ask for one from Claude or ChatGPT through our connector."
+    },
+    "jobsForYouInYourAccountAndANewAccountGetsThereInOneStep": {
+      "title": "Your account shows live jobs for your résumé, and a new account gets there in one step",
+      "description": "Jobs for you, in your account, lists live jobs that fit your résumé near the place your résumé gives, ranked by how well they fit, and lets you save each one to your tracker or get new matches like them by email. You can now upload your résumé as a PDF or Word file, and check the text we read from it before it is used. A new account starts with one box for your résumé and a Show my jobs button. Your account also keeps a weekly goal for applications, and on an application that has gone quiet it offers a follow-up email draft to paste into your own email."
+    },
+    "theTrackerShowsWhatTheBoardKnowsAboutEachApplication": {
+      "title": "Your tracker shows what the board knows about each application, and what your applications are telling you",
+      "description": "Each application in your tracker now shows when we last checked its posting, the date the employer posted it or that the employer gave none, Actively hiring when the employer's own job board shows it, any layoff filing on record for the employer, and the pay the posting states. For employers whose postings we have followed long enough, a saved job also says how fast that employer usually takes its postings down. A new panel above the tracker shows how many applications you sent this month and, once you have logged five, your reply rate, then how long replies usually take and which kinds of job answer you most."
+    },
+    "yourMarketAndKnowYourNumberShowWhatPostingsForYourRoleState": {
+      "title": "See what postings for your role pay and ask for, and know your number when an offer comes",
+      "description": "Your market, under Jobs for you, reads live postings for the role on your résumé and shows the pay those postings state at your level and the skills they ask for, marking the ones your résumé doesn't name yet. When you move an application to Offer, Know your number shows the pay that postings for the same role and place state, where the posting's own pay and your offer sit in that range, and a counter-offer note you can edit and copy into your own email. These figures are stated pay in public postings, not what people were paid, and nothing is sent from the page."
+    },
+    "interviewPrepFromThePostingAndFollowTheCompaniesYouWant": {
+      "title": "Prepare for an interview from the posting, and follow the companies you want to work for",
+      "description": "On an application at the Interviewing stage, Interview prep lists what the posting requires and what it would like, each beside the line of your résumé that shows it, with questions to expect drawn from the posting's own requirements. You can copy the prep sheet or print it, and it is sent to no one. You can also follow a company now, from a job or by typing its name: Companies you follow shows whether it is hiring, what is open in your line of work, what is new since your last visit and any layoff filing, and can email you its new roles."
+    },
+    "everyEmailYourAccountCanGetIsInOnePlaceAndSignUpLinksWorkOnAnyDevice": {
+      "title": "Every email your account can get is in one place, and sign-up links work on any device",
+      "description": "Emails & alerts in your account now lists every email we may send you, beside the switches for the ones you can turn on and off. The link in a sign-up confirmation email now works on any device, and if it has expired, signing in with your email and password offers to send you a new one. When you create an account, the rule a new password must meet is shown before you choose one. Across your account, one part that fails to load no longer takes the page down with it, and a change that couldn't be saved says so and keeps what was there."
+    },
+    "aChicagoSearchCoversItsSuburbsAndSearchesFromYourResumeLookWhereYouLive": {
+      "title": "A search for Chicago covers its suburbs, and searches from your résumé look where you live",
+      "description": "On the job board, a search for Chicago, IL, Chicago, Austin or Denver now also finds jobs their employers list in the suburbs, such as Naperville or Schaumburg, while a town typed with another state's code, such as Austin, MN, stays in that state. When we search from your résumé, we now read where you live from the top of your résumé and search there, shown as a place you can clear. A degree on your résumé no longer counts as years of experience."
+    },
+    "ourConnectorInClaudeAndChatGptTakesAJobHoweverItIsSent": {
+      "title": "Our connector in Claude and ChatGPT takes a job however it is sent",
+      "description": "When Claude or ChatGPT asks our connector about a job, the connector now finds it from its apply link, its ID or the whole job, however the assistant sends it, and a job it can't find gets an answer with the next step. A search with no words in it returns the newest jobs and says so. When an assistant calls one of the connector's tools by another name, the connector runs the tool it means, and every answer about a setting it doesn't take now includes an example that works."
+    },
+    "arriveLogisticsIbottaAndSpotHeroJoinTheBoardAndTheHomepageLoadsSooner": {
+      "title": "Jobs at Arrive Logistics, Ibotta and SpotHero join the board, and the homepage loads sooner",
+      "description": "The board now reads Arrive Logistics and Ibotta from the hiring systems they post on today, so their jobs in Austin, Chicago and Denver are on the board, and it now lists SpotHero's jobs. On a first visit, the homepage now starts fetching the files it needs along with the page itself, instead of after the site's main script has run."
     }
   }
 }

@@ -183,7 +183,9 @@ describe("2.12 the demand lane: one board a slice, a capped number an hour, each
 
 describe("2.24 a company token is the catalogue's spelling, and the incident record holds nothing the caller wrote", () => {
   it("a token with a quote, a backslash, a comma or a bracket is refused and named, never bound", () => {
-    for (const bad of ['"dominos"', 'x","dominos', "a,b", "a(b)", "a)", "a\\b", "", "has space", "x".repeat(129)]) {
+    // One space between two words is an Ashby board's own name since .104 ("Hippocratic AI", n1604); one at
+    // either end, or two together, is still refused.
+    for (const bad of ['"dominos"', 'x","dominos', "a,b", "a(b)", "a)", "a\\b", "", " has space", "has space ", "has  space", "x".repeat(129)]) {
       const n = normalizeFilters({ companies: [bad] }, 50_000);
       expect(n.applied.companies, JSON.stringify(bad)).toEqual([]);
       expect(n.ignored, JSON.stringify(bad)).toContain("companies");
@@ -198,7 +200,7 @@ describe("2.24 a company token is the catalogue's spelling, and the incident rec
     expect(CATALOG.length).toBeGreaterThan(40_000);
     const refused = CATALOG.filter((e) => !COMPANY_TOKEN_SHAPE.test(e.token)).map((e) => e.token);
     expect(refused).toEqual([]);
-    for (const t of ["edel~us2~CX_1", "eu~acme", "binance.us", "Preference-Model"]) expect(COMPANY_TOKEN_SHAPE.test(t), t).toBe(true);
+    for (const t of ["edel~us2~CX_1", "eu~acme", "binance.us", "Preference-Model", "Hippocratic AI"]) expect(COMPANY_TOKEN_SHAPE.test(t), t).toBe(true);
   });
 
   it("an incident is one row per field, keyed by the field, carrying only the served rows' own values", () => {

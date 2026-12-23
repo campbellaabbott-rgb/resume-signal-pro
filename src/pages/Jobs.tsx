@@ -39,7 +39,7 @@ import { SERVING_SOURCE_LIST } from "@/config/ats-vendors";
 import { MultiSelectFilter } from "@/components/board/MultiSelectFilter";
 import { markDeadForRobots, clearDeadForRobots } from "@/lib/seo-robots";
 import { writeWithDigestLocale } from "@/lib/saved-search-locale";
-import { BOARD_BUDGET_ERROR, boardBudgetRefusal, httpStatusOf, markBoardBudgetRefused, readBoardBudgetRefusal, useBoardBudgetRefusal } from "@/lib/board-budget";
+import { BOARD_BUDGET_ERROR, boardBudgetRefusal, httpStatusOf, liftBoardPassRefusal, markBoardBudgetRefused, readBoardBudgetRefusal, useBoardBudgetRefusal } from "@/lib/board-budget";
 import { BoardBudgetNotice } from "@/components/jobs/BoardBudgetNotice";
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router-dom";
 import { companyLanderPath } from "@/lib/public-href";
@@ -87,9 +87,13 @@ import { FilterBar, type FilterBarValue } from "@/components/jobs/FilterBar";
 import { HowApplyingWorks } from "@/components/jobs/HowApplyingWorks";
 import { applySystem, cleanApplyUrl } from "@/lib/listing/apply-url";
 import { listingEmployer } from "@/lib/listing/employer";
-import { listingAge } from "@/lib/listing/age";
-import { displayLocation as listingDisplayLocation } from "@/lib/listing/location";
-import { postingJsonLd } from "@/components/jobs/posting-page";
+import { listingAge, readerTimeZone } from "@/lib/listing/age";
+import { displayLocation as listingDisplayLocation, searchedAsPlaces } from "@/lib/listing/location";
+import { outOfReach, resumeSearchPlace, THIN_POOL } from "@/lib/card-place";
+import { parseFailureCopy } from "@/lib/parse-failure-copy";
+import { useMinWidth } from "@/lib/home/use-min-width";
+import { postingJsonLd, postingPagePath } from "@/components/jobs/posting-page";
+import { useBakedPostingPath } from "@/lib/seo/posting-manifest";
 import { LcaFiledWagesLine } from "@/components/jobs/LcaFiledWagesLine";
 import { EmployerLcaFiledWagesLine } from "@/components/jobs/LcaFiledWagesLine";
 import { OntarioEsaDisclosures } from "@/components/jobs/OntarioEsaDisclosures";
@@ -98,6 +102,10 @@ import { postingSource } from "@/lib/employer-key";
 import { collidedBoards, isCollidedToken } from "@/lib/board-collisions";
 import { BoardCollisionNotice } from "@/components/jobs/BoardCollisionNotice";
 import { SimilarCompanies } from "@/components/jobs/SimilarCompanies";
+import { OlderRolesStillOpen } from "@/components/jobs/OlderRolesStillOpen";
+import { BoardLanderLinks } from "@/components/jobs/listing/BoardLanderLinks";
+import { JobAlertSignup, ShareSearchLink, type JobAlertParams } from "@/components/jobs/JobAlertSignup";
+import { useHoldBakedPage } from "@/lib/hold-baked-page";
 import type { TailoredResumeContent } from "@/components/TailoredResumeModal";
 import { Suspense, lazy } from "react";
 // Loaded on the first press that drafts one (PERF-03): a company page, a field
@@ -107,12 +115,15 @@ const TailoredResumeModal = lazy(() => import("@/components/TailoredResumeModal"
 import { supabase } from "@/integrations/supabase/client";
 import { isAutomatedAgent, isSearchRenderer } from "@/lib/home/automation";
 import { boardStripFreshnessData } from "@/lib/home/use-board-freshness";
-import { invokeJobBoard } from "@/lib/invoke-job-board";
+import { invokeJobBoard, requestFreshBoardPass } from "@/lib/invoke-job-board";
 import { heldBoardPass } from "@/lib/board-pass";
 import { readBoardFacets } from "@/lib/board-facets";
 import { readCachedFillCurve } from "@/lib/fill-curve-cache";
 import { postTrackEvent, getVisitorId } from "@/lib/track-transport";
 import { writeJdHandoff } from "@/lib/jd-handoff";
+import { FitCheckPanel } from "@/components/jobs/fit/FitCheckPanel";
+import { holdCardInView } from "@/components/jobs/fit/hold-card-in-view";
+import { heldBoardResume, keepBoardResume, keptResume, saveMatchingResume, stashFitReturn, takeFitReturn, type FitOutcome } from "@/components/jobs/fit/fit-check";
 import { toast } from "@/hooks/use-toast";
 import { writingToolToast } from "@/lib/writing-refusal";
 import { useAuth } from "@/contexts/AuthContext";
@@ -133,6 +144,10 @@ import { MCP_CHOOSER_HOSTS } from "@/config/mcp-tools";
 // user_applications gained board columns after the last typegen — untyped
 // access until Lovable regenerates types.ts.
 const appsTable = () => (supabase as unknown as { from: (t: string) => any }).from("user_applications");
+/** What puts a tracker row back as it was before an Apply click marked it. */
+type AppliedUndo = { created: true; userId: string } | { created: false; userId: string; appliedAt: string };
+/** What an Apply click did to the tracker: whether it is marked, and the undo when this click changed a row. */
+type AppliedWrite = { ok: boolean; undo: AppliedUndo | null };
 const searchesTable = () => (supabase as unknown as { from: (t: string) => any }).from("user_job_searches");
 
 /**
@@ -201,17 +216,31 @@ export function unreachableFeeds(
 }
 
 /**
- * THE DETAIL "ROUTE" IS A QUERY PARAM, NOT A PATH SEGMENT.
+ * THE BOARD'S OWN ADDRESS FOR AN OPEN POSTING: /jobs?job=<id>.
  *
- * App.tsx routes exactly three board paths — /jobs, /jobs/field/:category and
- * /jobs/company/:companyToken — so a POSTING is addressed as /jobs?job=<id>.
- * That is the shape the sitemap emits (job-board/index.ts), the shape the
- * canonical link takes while a panel is open, and the `url` in the JobPosting
- * JSON-LD. Every job-title anchor must use this one, or the crawlable href and
- * the indexed URL disagree and the deep link is worthless.
+ * It reopens the pane on a reload and in a shared link. It is not a page of
+ * its own: the sitemap lists no ?job= address (the list was removed; see the
+ * robots.txt footnote), and a posting's indexable page is the one the bake
+ * wrote under /jobs/posting/... (boardCardLink).
  */
 export function jobDetailHref(id: string): string {
   return `/jobs?job=${encodeURIComponent(id)}`;
+}
+
+/**
+ * A BOARD CARD LINKS THE PAGE THE BAKE WROTE (SEO audit 2026-11-28, upgrade 4;
+ * CRAWL-1). When the posting manifest lists the posting's page as live, the
+ * card's href is that page, followed. Every other card keeps the board's
+ * ?job= address with rel="nofollow", so up to a million pane addresses are not
+ * offered to crawlers as pages. A plain click opens the pane either way; only
+ * a new-tab click follows the href.
+ */
+export function boardCardLink(
+  id: string,
+  baked: (path: string | null | undefined) => string | null,
+): { href: string; rel?: "nofollow" } {
+  const written = baked(postingPagePath(id));
+  return written ? { href: written } : { href: jobDetailHref(id), rel: "nofollow" };
 }
 
 /**
@@ -1038,8 +1067,10 @@ interface FieldCurve {
   relist_rate_14: number;
   still_open_14: number;
   /** Same definition and the same copy rule as FillCurve.median_days_to_fill:
-   *  min{t <= 30 : R(t) >= 0.5}, the median of the FILL incidence, so its
-   *  renderers say "filled by day N" and never "off the board by day N". */
+   *  min{t <= 30 : R(t) >= 0.5}, the median of the FILL incidence (a
+   *  takedown that stayed down, re-listings held out), so its renderers say
+   *  "taken down for good by day N" (S11-064: a takedown is not known to be
+   *  a hire) and never "off the board by day N". */
   median_days_to_fill: number | null;
   median_censored: boolean;
   dated_coverage: number;
@@ -1301,6 +1332,130 @@ export function boardFilterBody(s: BoardFilterState): Record<string, unknown> {
 }
 
 /**
+ * THE RÉSUMÉ'S OWN PLACE, AS THE BOARD FILTER job-fit's fit-terms ANSWERS
+ * (`placeSearch`, read off the résumé header by job-fit/resume-place.ts).
+ *
+ * Measured live 2026-12-19 (match bench, twelve résumés): with no place, 93.8%
+ * of the résumé flow's top-20 rows were in places the person cannot work and
+ * P@10 was 5.8%; with the résumé's place, 64.2%. A US city arrives as its
+ * state (a wide enough pool), a remote seeker as remote in their country.
+ * Validated here because it is a server answer: anything malformed is no
+ * place, which is the search every reader had before.
+ */
+export type ResumePlaceFilter = { location?: string; country?: string; workMode?: "remote" };
+export type ResumePlaceSearch = {
+  kind: "near" | "remote";
+  label: string;
+  filter: ResumePlaceFilter;
+  wider: { kind: "remote"; label: string; filter: ResumePlaceFilter } | null;
+};
+const placeFilterOf = (raw: unknown): ResumePlaceFilter | null => {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const f: ResumePlaceFilter = {};
+  if (typeof r.location === "string" && r.location.trim()) f.location = r.location.trim().slice(0, 80);
+  if (typeof r.country === "string" && /^[A-Z]{2}$/.test(r.country)) f.country = r.country;
+  if (r.workMode === "remote") f.workMode = "remote";
+  // A remote filter with no country is the whole world's remote jobs, which is
+  // the defect this exists to fix; a place always carries its country.
+  return f.country ? f : null;
+};
+export function resumePlaceFrom(raw: unknown): ResumePlaceSearch | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const filter = placeFilterOf(r.filter);
+  if (!filter || (r.kind !== "near" && r.kind !== "remote") || typeof r.label !== "string" || !r.label.trim()) return null;
+  const w = r.wider as Record<string, unknown> | null | undefined;
+  const wf = w ? placeFilterOf(w.filter) : null;
+  return {
+    kind: r.kind,
+    label: r.label.trim().slice(0, 60),
+    filter,
+    wider: w && wf && typeof w.label === "string" && w.label.trim() ? { kind: "remote", label: w.label.trim().slice(0, 60), filter: wf } : null,
+  };
+}
+
+/**
+ * Has the READER chosen a place? A location, a country or a remote filter of
+ * their own wins over the résumé's: they told us, the résumé only implies it.
+ * `applied` is the résumé place already on the page, which is not theirs.
+ */
+export function readerChosePlace(
+  s: Pick<BoardFilterState, "location" | "country" | "remoteOnly" | "workMode">,
+  applied: ResumePlaceFilter | null = null,
+): boolean {
+  const loc = s.location.trim();
+  if (loc && loc !== (applied?.location ?? "")) return true;
+  if (s.country && s.country !== (applied?.country ?? "")) return true;
+  if (s.remoteOnly) return true;
+  if (s.workMode && !(applied?.workMode === "remote" && s.workMode === "remote")) return true;
+  return false;
+}
+
+/** Is the résumé place still what the page is filtered by (the reader has not edited it)? */
+export function resumePlaceLive(
+  s: Pick<BoardFilterState, "location" | "country" | "workMode">,
+  applied: ResumePlaceFilter | null,
+): boolean {
+  if (!applied) return false;
+  return s.location.trim() === (applied.location ?? "")
+    && s.country === (applied.country ?? "")
+    && (applied.workMode === "remote" ? s.workMode === "remote" : true);
+}
+
+/**
+ * SENIORITY, AS A REORDER (match bench, 2026-12-19). resumeRoleTerms strips a
+ * grade so "staff accountant" searches "accountant" (8-22x the pool), which
+ * is right for recall and left a new grad and a twelve-year nurse the
+ * identical list. In the résumé flow a posting whose TITLE is plainly out of
+ * reach for the reader's evidenced years sinks below the ones in reach: an
+ * intern / new-grad / entry title for more than three years, a senior, staff,
+ * principal, lead, director or manager title for fewer than three. Never a
+ * hide — a reader can still scroll to it — and nothing moves when the years
+ * are unknown. Twin of `seniorityOff` in src/components/LiveMatches.tsx; a
+ * test holds the two equal.
+ */
+// "Staff" only where it is a tech grade: a Staff Nurse or a Staff Accountant is not senior.
+const SENIOR_TITLE = /\b(?:senior|sr\.?|principal|lead|director|manager|head of|vp|vice president|chief|supervisor)\b|\bstaff\s+(?:software|engineer|data|machine|product|design|scientist|research|ml|backend|front|full|site|security|platform|infrastructure)/i;
+// "Entry" only as a level: "Data Entry Clerk" names the work, not the grade.
+const ENTRY_TITLE = /\b(?:intern|internship|new grad(?:uate)?|graduate (?:program|scheme)|entry[- ]level|apprentice|trainee|student)\b|\(entry\)/i;
+const JUNIOR_TITLE = /\b(?:junior|jr\.?)\b/i;
+export function seniorityOff(title: string, years: number | null | undefined): boolean {
+  if (typeof years !== "number" || !Number.isFinite(years)) return false;
+  if (years < 3) return SENIOR_TITLE.test(title);
+  if (years > 3 && ENTRY_TITLE.test(title)) return true;
+  return years > 5 && JUNIOR_TITLE.test(title);
+}
+/** What a mismatched posting's fit is multiplied by when the résumé flow orders it. */
+export const SENIORITY_DEMOTION = 0.6;
+
+/**
+ * THE RÉSUMÉ FLOW'S ORDER: description-only filler out, fit order with the
+ * seniority demotion. Rows whose only match is a word in their description
+ * (matchScope "description") are the padding a ranked search adds once a
+ * place narrows the title matches; for a search the reader did not type they
+ * are dropped, unless they are all there is. Unscored rows keep their order
+ * behind the scored ones, the in-reach ones first.
+ */
+export function resumeFlowOrder<T extends { id: string; title: string; matchScope?: string }>(
+  list: T[],
+  fits: Record<string, number | null | undefined>,
+  years: number | null | undefined,
+  role = "",
+): { list: T[]; droppedDescriptionOnly: number } {
+  // The reach rule Jobs for you and the scan card use (lib/card-place), so one
+  // résumé's "Engineer II" cannot top this list and sink in that one.
+  const off = (j: T) => outOfReach(j.title, years, role);
+  const titled = list.filter((j) => j.matchScope !== "description");
+  const base = titled.length > 0 ? titled : list;
+  const key = (j: T) => (fits[j.id] as number) * (off(j) ? SENIORITY_DEMOTION : 1);
+  const scored = base.filter((j) => typeof fits[j.id] === "number").sort((a, b) => key(b) - key(a));
+  const unscored = base.filter((j) => typeof fits[j.id] !== "number");
+  const unscoredOrdered = [...unscored.filter((j) => !off(j)), ...unscored.filter(off)];
+  return { list: [...scored, ...unscoredOrdered], droppedDescriptionOnly: list.length - base.length };
+}
+
+/**
  * MAY THE COUNTRY PICKER STILL PRINT ITS NUMBERS?
  *
  * get_country_facet TAKES NO PARAMETERS. It counts job_board_postings where
@@ -1339,6 +1494,19 @@ export function boardFilterBody(s: BoardFilterState): Record<string, unknown> {
  */
 export function countryCountsStillTrue(body: Record<string, unknown>): boolean {
   return Object.keys(body).every((k) => k === "country");
+}
+
+/**
+ * MAY AN EMPLOYER OPTION STILL PRINT ITS COUNT? (BOARD-04)
+ *
+ * The same rule, on the employer typeahead. An option's `open` is that
+ * employer's roles on the whole board; under a field, a place or a search
+ * the option produces fewer, so "(1,204)" beside a name was a promise the
+ * click did not keep. The names stay under every filter; the numbers print
+ * only while the employer selection is the only thing narrowing the board.
+ */
+export function companyCountsStillTrue(body: Record<string, unknown>): boolean {
+  return Object.keys(body).every((k) => k === "companies");
 }
 
 /**
@@ -1822,7 +1990,8 @@ export type PendingBoardAction =
   | { kind: "saveJob"; job: { id: string; company: string; title: string; applyUrl: string; location: string } }
   | { kind: "saveSearch"; alert: boolean }
   | { kind: "watch"; promise: boolean }
-  | { kind: "prepare"; jobId: string };
+  // tailor: "Tailor my résumé for this" from the fit check: the tailored résumé alone (tailorOnly), not Prepare.
+  | { kind: "prepare"; jobId: string; tailor?: boolean };
 function stashBoardAction(a: PendingBoardAction, now: number = Date.now()): void {
   try { localStorage.setItem(PENDING_BOARD_ACTION_KEY, JSON.stringify({ ...a, at: now, path: window.location.pathname })); } catch { /* blocked storage: the sign-in still returns here */ }
 }
@@ -1835,7 +2004,7 @@ function peekBoardAction(now: number = Date.now()): PendingBoardAction | null {
     if (raw.kind === "saveJob" && raw.job && typeof raw.job.id === "string") return { kind: "saveJob", job: raw.job };
     if (raw.kind === "saveSearch") return { kind: "saveSearch", alert: raw.alert === true };
     if (raw.kind === "watch") return { kind: "watch", promise: raw.promise !== false };
-    if (raw.kind === "prepare" && typeof raw.jobId === "string") return { kind: "prepare", jobId: raw.jobId };
+    if (raw.kind === "prepare" && typeof raw.jobId === "string") return { kind: "prepare", jobId: raw.jobId, ...(raw.tailor === true ? { tailor: true } : {}) };
     return null;
   } catch { return null; }
 }
@@ -1862,6 +2031,58 @@ async function refusalOf(error: unknown): Promise<{ status: number | null; body:
   return { status, body };
 }
 
+/** The board's refusal of a page too deep to serve by offset: a 400 whose body says offset_too_deep. */
+async function isOffsetTooDeep(error: unknown): Promise<boolean> {
+  if (!error) return false;
+  const { status, body } = await refusalOf(error);
+  return status === 400 && body?.error === "offset_too_deep";
+}
+
+/**
+ * WHY NOT ONE POSTING ON THE PAGE HAS A SCORE (MATCH-09).
+ *
+ * The header over a fit-ranked page with nothing scored said one thing, that
+ * none of the postings has a description we can score, whatever the cause. It
+ * said it of a résumé the scorer read no skill in (every posting null, and
+ * none of them the reason), of an hourly allowance already spent, of a scorer
+ * that did not answer, and of scores still on their way. The cause is read
+ * from the same state the cards and the open posting read:
+ *   - "resume": job-fit named the résumé (no_resume_terms) for any posting.
+ *     One is enough: it is true of every posting that résumé is scored with;
+ *   - "scoring": an id is still unanswered and nothing is holding it back;
+ *   - "limit" / "failed": an unanswered id is held by the allowance or by a
+ *     failed call (the allowance first: it is the one a retry cannot lift);
+ *   - "descriptions": every id is answered, and each is a posting we hold no
+ *     description for. The one case the old sentence was true of;
+ *   - "unreadable": every id is answered and at least one description is held
+ *     but could not be read (no_recognised_terms).
+ */
+export type FitHeaderCause = "resume" | "scoring" | "limit" | "failed" | "descriptions" | "unreadable";
+export function fitHeaderCause(
+  ids: string[],
+  fits: Record<string, number | null>,
+  why: Record<string, string | undefined>,
+  heldOf: (id: string) => "limit" | "failed" | null,
+): FitHeaderCause {
+  if (ids.some((id) => why[id] === "no_resume_terms")) return "resume";
+  const waiting = ids.filter((id) => !(id in fits));
+  if (waiting.length > 0) {
+    const held = waiting.map(heldOf);
+    if (held.includes("limit")) return "limit";
+    if (held.every((h) => h === "failed")) return "failed";
+    return "scoring";
+  }
+  return ids.some((id) => why[id] === "no_recognised_terms") ? "unreadable" : "descriptions";
+}
+
+/** The one reason for an undecided live check that is the employer's feed's doing (job-board's verify, `uncheckable[id]`). */
+const PAGE_CAPPED = "page-capped";
+
+/** Why a posting has no fit score: job-fit's own reasons, and this page's for an id job-fit did not answer. */
+type BoardFitWhy = UnscoredFitReason | "not_found";
+/** The reason a card is given: job-fit's own, or none (the card's plain "not scored") for one it does not know. */
+const cardFitWhy = (why: BoardFitWhy | undefined): UnscoredFitReason | undefined => (why === "not_found" ? undefined : why);
+
 /**
  * THE PANE'S AGE IS THE CARD'S (NB-22): src/lib/listing/age.ts, the rule the
  * card prints, so the two cannot disagree about one posting. Null for an
@@ -1869,8 +2090,36 @@ async function refusalOf(error: unknown): Promise<{ status: number | null; body:
  * edited, whose date is not the day the employer posted it.
  */
 function paneAgeDays(job: Pick<BoardJob, "id" | "postedAt"> & { source?: string | null }): number | null {
-  const age = listingAge(job as Parameters<typeof listingAge>[0]);
+  // In the reader's own day, as the card counts it: undefined (a runtime that
+  // names no zone) is the UTC count.
+  const age = listingAge(job as Parameters<typeof listingAge>[0], new Date(), readerTimeZone());
   return age.kind === "dated" ? age.days : null;
+}
+
+/**
+ * A held employer watch, widened to cover `boards` as well (S10-157), or null
+ * when there is nothing to write: the watch already covers them, or the row
+ * is not a plain employer watch (it carries any filter besides its boards),
+ * which this never rewrites.
+ */
+export function widenedWatchParams(held: unknown, boards: string[]): { company?: string; companies: string[] } | null {
+  if (!held || typeof held !== "object" || Array.isArray(held)) return null;
+  const h = held as { company?: unknown; companies?: unknown };
+  if (Object.keys(h).some((k) => k !== "company" && k !== "companies")) return null;
+  const own = typeof h.company === "string" && h.company ? [h.company] : [];
+  const list = Array.isArray(h.companies) ? h.companies.filter((x): x is string => typeof x === "string" && !!x) : [];
+  const covered = new Set([...own, ...list]);
+  const before = covered.size;
+  if (before === 0) return null;
+  for (const b of boards) if (b) covered.add(b);
+  if (covered.size === before) return null;
+  return { ...(own.length ? { company: own[0] } : {}), companies: [...covered] };
+}
+
+/** The reader's own calendar day, YYYY-MM-DD: what an Apply click is dated (S10-159). */
+function localCalendarDay(now: Date = new Date()): string {
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }
 
 function daysAgo(iso: string | null): number | null {
@@ -2161,8 +2410,10 @@ function containsWord(text: string, word: string): boolean {
  * it would be noise on the majority of rows — so this returns the period key
  * only when the verbatim string does not already carry it.
  *
- * Employer-stated or nothing: a period outside the five, or none at all,
- * returns null and no basis is shown. It is never inferred from the amount.
+ * Employer-stated or nothing on this page: a period outside the five, or none
+ * at all, returns null and no basis is shown. It is never inferred from the amount
+ * here. The one inference is the board's: since job-board .114 it stores "hour"
+ * for a US dollar figure whose size can only be an hourly rate.
  */
 export function payBasisToName(
   salary: string | null | undefined,
@@ -2548,6 +2799,8 @@ export default function Jobs() {
 
 function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMemo }) {
   const { t, i18n } = useTranslation();
+  // CRAWL-1: the posting manifest, so a card and the open pane can name the page the bake wrote.
+  const bakedPath = useBakedPostingPath();
   // A SCRAPER OR A DRIVEN BROWSER IS NOT SHOWN THE DECORATION (cost audit
   // 2026-11-08). The employer badges (fill curve, growth, layoff filings), the
   // country counts, the salary benchmarks and the takedown ticker are reads a
@@ -2574,6 +2827,11 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // Deep-linkable filters: /jobs?q=nurse&category=healthcare&remote=1&company=oscar
   const initial = new URLSearchParams(window.location.search);
   const [q, setQ] = useState(initial.get("q") ?? "");
+  // WHAT THE SEARCH BOX HOLDS NOW (S10-067). An await that began under one
+  // render reads that render's `q` when it resumes; the reader may have typed
+  // since. Written on every render, so a resumed await reads the box as it is.
+  const qRef = useRef(q);
+  qRef.current = q;
   const [location, setLocation] = useState(initial.get("location") ?? "");
   const [remoteOnly, setRemoteOnly] = useState(initial.get("remote") === "1");
   // Definitive work-mode filter (remote/hybrid/onsite; "" = any). A legacy
@@ -3216,9 +3474,18 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // the URL carries none.
   const [searchNewestFirst, setSearchNewestFirst] = useState(() => initial.get("sort") === "newest" && !!initial.get("q"));
   const [fitRanking, setFitRanking] = useState(false);
+  // Whether ranking is on NOW, for the awaits that switch it on (see awaitFitPage).
+  const fitRankingRef = useRef(fitRanking);
+  fitRankingRef.current = fitRanking;
   // Role titles read out of the dropped résumé. Shown, never hidden: the board
   // searched for something the reader did not type, so it has to say what.
   const [fitTerms, setFitTerms] = useState<string[]>([]);
+  // The résumé's place, applied as a visible chip when the reader chose none
+  // (see resumePlaceFrom). `applied` is the filter on the page now, which the
+  // thin-pool widening replaces once with `search.wider`.
+  const [resumePlace, setResumePlace] = useState<{ search: ResumePlaceSearch; applied: ResumePlaceFilter; kind: "near" | "remote"; label: string; widened: boolean; stateNext: { label: string; filter: ResumePlaceFilter } | null } | null>(null);
+  // The years the résumé's employment dates evidence (fit-terms' `years`), for the seniority reorder.
+  const [resumeYearsRead, setResumeYearsRead] = useState<number | null>(null);
   /** Postings whose fit call failed outright, so the UI can say so instead of
    *  presenting an unscored list as a ranked one. */
   const [fitFailedCount, setFitFailedCount] = useState(0);
@@ -3234,7 +3501,9 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // WHY A NULL IS A NULL (S14X-052): job-fit's `unscored` reason beside each
   // null. A job-fit that sends none leaves this empty, and a null reads as
   // it always did.
-  const [fitWhy, setFitWhy] = useState<Record<string, UnscoredFitReason>>({});
+  // not_found is this page's own (MATCH-01): an id the scorer was asked for
+  // and did not answer at all, which is a posting it does not hold.
+  const [fitWhy, setFitWhy] = useState<Record<string, BoardFitWhy>>({});
   // THE HOURLY ALLOWANCE IS NOT A BLIP (S14X-294). job-fit's 429 names the
   // allowance and its window; it was counted with every other failure and
   // printed as "usually temporary", with a Try again that asked again inside
@@ -3261,6 +3530,14 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   const [misses, setMisses] = useState<Record<string, string[]>>({});
   const [hits, setHits] = useState<Record<string, string[]>>({});
   const [fitLoading, setFitLoading] = useState(false);
+  // IDS ASKED OF THE SCORER AND NOT YET ANSWERED (MATCH-M1). The scoring effect
+  // re-runs whenever the list changes, and "unscored" meant "not in fits", so
+  // a Load more during a run sent the first run's ids a second time, against
+  // an hourly allowance; and the first run to finish switched the spinner off
+  // over the second. An id in this set is not asked again, and the spinner
+  // stays while the set holds anything. One set per résumé: a replaced résumé
+  // starts an empty one (adoptFitResume), so its run asks for every row.
+  const fitInFlight = useRef<Set<string>>(new Set());
   // True once we've checked for a resume on mount, so the auto-enable only
   // fires once and never fights a user who deliberately toggled fit off.
   const fitAutoChecked = useRef(false);
@@ -3273,7 +3550,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // page at 1280 the strip's late arrival was a 0.017 shift of the page's
   // 0.092 on 2026-10-17; the lander now measures 0.061).
   const [resumeAvailable, setResumeAvailable] = useState<boolean | null>(() => {
-    try { return (sessionStorage.getItem("rb_board_resume") ?? "").trim().length >= 100 ? true : null; } catch { return null; }
+    try { return (sessionStorage.getItem("rb_board_resume") ?? "").trim().length >= 100 || keptResume() ? true : null; } catch { return null; }
   });
   // The resume available for ranking: this tab's scan first, else the
   // signed-in user's latest saved version (fetched lazily on toggle).
@@ -3316,6 +3593,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // did not also change the query (a second résumé for the same role, or any
     // résumé arriving while the reader has typed a query of their own — in
     // both cases `jobs` never changes, and `jobs` was the only trigger).
+    fitInFlight.current = new Set(); // nothing of the new résumé's is in flight
     setFits({});
     setFitWhy({});
     setFitHeld({});
@@ -3332,6 +3610,20 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // moment the drop sets the query and cleared when that fetch settles, so
   // the fit effect waits for the page the reader asked for.
   const fitAwaitingPage = useRef(false);
+  /**
+   * RANKING IS ABOUT TO SWITCH ON OVER A BROWSE (no query, no employer) with
+   * nothing searched for it: the switch itself refetches the list for rows
+   * that can be scored (fitBrowseNeedsDescriptions), so the page on screen is
+   * about to be replaced and the scorer waits for its successor. Called by
+   * every door that switches ranking on, the résumé drop included (MATCH-12:
+   * its filter-kept and no-role branches spent a fit call on the old page).
+   * Read from the refs, never a closure: only a switch that is really
+   * happening, on the box as it is now, opens the gap, or nothing would
+   * ever close it.
+   */
+  const awaitFitPage = (searched: string) => {
+    if (!fitRankingRef.current && !searched && !qRef.current.trim() && !company && !landerCompany) fitAwaitingPage.current = true;
+  };
   // Inline résumé drop on the board (Batch 1): parse state + drag highlight.
   const [parsingResume, setParsingResume] = useState(false);
   const [resumeDragOver, setResumeDragOver] = useState(false);
@@ -3512,6 +3804,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobs.length]);
   const [loading, setLoading] = useState(true);
+  // The baked board stays on screen until the first list read answers, so the
+  // reader never goes from the baked rows to skeletons and back (2026-12-08,
+  // src/lib/hold-baked-page.ts).
+  const holdBaked = useHoldBakedPage(!loading);
   const [loadingMore, setLoadingMore] = useState(false);
   const [fitFetching, setFitFetching] = useState<string | null>(null);
   const [error, setError] = useState(false);
@@ -3526,6 +3822,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // shows an inline retry under it, rather than replacing a full page of
   // results with an error card.
   const [loadMoreError, setLoadMoreError] = useState(false);
+  // The board refused the next page as too deep (400 offset_too_deep): no
+  // retry can serve it, so Load more leaves and the page says to narrow
+  // (BOARD-02). Cleared by the next first page.
+  const [loadMoreTooDeep, setLoadMoreTooDeep] = useState(false);
   const reqSeq = useRef(0);
   // WHICH FILTER SET THE VISIBLE LIST WAS BUILT FROM.
   //
@@ -3549,7 +3849,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // rather than a second copy of it (and coalesces with any filter change
   // already pending in the same debounce).
   const [listResync, setListResync] = useState(0);
-  const { session } = useAuth();
+  const { session, signInWithGoogle } = useAuth();
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   // A save link (/jobs?job=<id>&save=1) asks once, on that posting, and never
   // saves on load: read before the board rewrites its address, held until
@@ -3853,9 +4153,9 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
 
   // THE SIGN-IN COMES BACK HERE (NB-3): to this page with its filters, and
   // the click that sent the reader away is done once they are signed in.
-  const requireAuth = (action?: PendingBoardAction) => {
+  const requireAuth = (action?: PendingBoardAction, copy?: { title: string; description: string }) => {
     if (action) stashBoardAction(action);
-    toast({
+    toast(copy ?? {
       title: t("jobsPage.signInToSaveTitle", "Sign in to track jobs"),
       description: t("jobsPage.signInToSave", "Saved jobs and searches live in your free account."),
     });
@@ -3909,9 +4209,20 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       await appsTable().update({ job_posting: description.slice(0, 20000) }).eq("user_id", session.user.id).eq("job_id", job.id);
       // Auto fit-check: deterministic keyword coverage of the resume they'd
       // send — the tracker becomes a ranked queue, not just a list.
-      if (latestScan?.resume_text) {
+      //
+      // THE RÉSUMÉ THE BOARD RANKED WITH (MATCH-11, the save path). This sent
+      // the latest scan whatever the board was scoring against: a résumé
+      // dropped on the board, or the one pinned for matching, gave the card
+      // one fit and the tracker row another, for a different document. The
+      // board's own choice (resolveFitResume: dropped, pinned, this session's
+      // scan, then the latest scan) is what is scored; the latest scan is
+      // only what it falls back to.
+      let fitText: string | null = null;
+      try { fitText = await resolveFitResume(); } catch { /* the latest scan below */ }
+      fitText = fitText ?? latestScan?.resume_text ?? null;
+      if (fitText) {
         const { data: fit } = await supabase.functions.invoke("application-fit", {
-          body: { jobPosting: description, resumeText: latestScan.resume_text },
+          body: { jobPosting: description, resumeText: fitText },
         });
         if ((fit as { success?: boolean })?.success) {
           const { pct, missing } = (fit as { data: { pct: number | null; missing: string[] } }).data;
@@ -3933,42 +4244,117 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // The tracker fills itself on Apply clicks (below) but did so silently —
   // surface it when the user comes back from the company's site, so they know
   // the row exists and can fix it if they didn't actually submit.
-  const appliedNotice = useRef<{ company: string; role: string; ts: number } | null>(null);
+  const appliedNotice = useRef<{ jobId: string; company: string; role: string; ts: number; write: Promise<AppliedWrite> } | null>(null);
+  /**
+   * "I DIDN'T APPLY": THE ROW GOES BACK TO WHAT IT WAS BEFORE THE CLICK. A row
+   * the click created is removed; a saved one is saved again with the date it
+   * had. Only a row still marked applied is touched, and an undo that changed
+   * no row says so instead of clearing the mark.
+   */
+  const undoApplied = async (jobId: string, undo: AppliedUndo) => {
+    let changed = false;
+    try {
+      const table = "appliedAt" in undo ? appsTable().update({ status: "saved", applied_at: undo.appliedAt }) : appsTable().delete();
+      const { data, error: undoErr } = await table.eq("user_id", undo.userId).eq("job_id", jobId).eq("status", "applied").select("id");
+      changed = !undoErr && Array.isArray(data) && data.length > 0;
+    } catch { /* said below */ }
+    if (!changed) {
+      toast({ title: t("boardUi.applyUndoFailed", "Couldn't undo that. Check this job's status in your account."), variant: "destructive" });
+      return;
+    }
+    const without = (prev: Set<string>) => { const n = new Set(prev); n.delete(jobId); return n; };
+    setAppliedIds(without);
+    if (undo.created) setSavedIds(without);
+    toast({ title: t("boardUi.applyUndone", "Undone. Your tracker is as it was before.") });
+  };
   useEffect(() => {
-    const onVisible = () => {
+    const onVisible = async () => {
       const n = appliedNotice.current;
       if (document.visibilityState !== "visible" || !n) return;
       if (Date.now() - n.ts > 45 * 60_000) { appliedNotice.current = null; return; }
       appliedNotice.current = null;
+      // What the click wrote decides what is said: nothing was marked when the
+      // write failed, and there is an undo only for a row this click changed.
+      const { ok, undo } = await n.write;
+      if (!ok) return;
       toast({
+        ...(undo ? { duration: 15_000, action: { label: t("boardUi.applyUndo", "I didn't apply"), onClick: () => { void undoApplied(n.jobId, undo); } } } : {}),
         title: t("jobsPage.appliedMarkedTitle", "Marked as applied in your tracker"),
         description: t("jobsPage.appliedMarkedBody", "{{role}} at {{company}} — if you didn't submit, change its status in your account.", { role: n.role, company: n.company }),
       });
     };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
+    const listen = () => { void onVisible(); };
+    document.addEventListener("visibilitychange", listen);
+    return () => document.removeEventListener("visibilitychange", listen);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t]);
 
   // Signed-in Apply clicks promote the row to 'applied' (never downgrading
   // a richer status) — the tracker fills itself.
   const promoteApplied = async (job: BoardJob) => {
     if (!session) return;
-    appliedNotice.current = { company: job.company, role: job.title, ts: Date.now() };
-    if (savedIds.has(job.id)) {
-      await appsTable().update({ status: "applied", applied_at: new Date().toISOString().slice(0, 10) })
-        .eq("user_id", session.user.id).eq("job_id", job.id).eq("status", "saved");
-    } else {
-      setSavedIds((prev) => new Set(prev).add(job.id));
-      await appsTable().insert({
-        user_id: session.user.id,
+    // A second click on the same posting changes nothing, so the undo of the
+    // first one is still the one to offer.
+    const earlier = appliedNotice.current?.jobId === job.id ? appliedNotice.current.write : null;
+    const write = writeApplied(job, session.user.id).then(async (w) => {
+      const first = !w.undo && earlier ? await earlier : null;
+      return first?.ok ? first : w;
+    });
+    appliedNotice.current = { jobId: job.id, company: job.company, role: job.title, ts: Date.now(), write };
+    await write;
+  };
+  const writeApplied = async (job: BoardJob, userId: string): Promise<AppliedWrite> => {
+    // THE DAY THE READER CLICKED, ON THEIR OWN CALENDAR (S10-159). The update
+    // wrote the UTC day and the insert took the database's current_date (UTC
+    // too), so an evening click in the Americas was dated tomorrow.
+    const appliedOn = localCalendarDay();
+    // THE CARD KNOWS AT ONCE (S10-156). appliedIds was filled at mount and
+    // never again, so the Applied mark and "Hide applied" ignored the click
+    // until the page was reloaded. Only after the write landed.
+    const markApplied = () => setAppliedIds((prev) => (prev.has(job.id) ? prev : new Set(prev).add(job.id)));
+    // A saved row becomes applied. Null when no saved row was there to change.
+    const promoteSaved = async (): Promise<AppliedWrite | null> => {
+      // The date the saved row carries, read first: the undo puts it back.
+      // A failed read costs the undo, never the marking.
+      let before: { applied_at?: string | null } | null = null;
+      try {
+        const { data } = await appsTable().select("applied_at").eq("user_id", userId).eq("job_id", job.id).eq("status", "saved").maybeSingle();
+        before = data;
+      } catch { /* no undo */ }
+      const { data: changed, error } = await appsTable().update({ status: "applied", applied_at: appliedOn })
+        .eq("user_id", userId).eq("job_id", job.id).eq("status", "saved").select("id");
+      if (error) return { ok: false, undo: null };
+      if (!changed?.length) return null;
+      return { ok: true, undo: before?.applied_at ? { created: false, userId, appliedAt: before.applied_at } : null };
+    };
+    // A new row, already applied. Null when the posting is in the tracker.
+    const addApplied = async (): Promise<AppliedWrite | null> => {
+      const { error } = await appsTable().insert({
+        user_id: userId,
         company: job.company,
         role: job.title,
         status: "applied",
+        applied_at: appliedOn,
         job_id: job.id,
         apply_url: job.applyUrl,
         location: job.location,
-      }).then(() => {}, () => {});
-    }
+      });
+      if (error) return (error as { code?: string }).code === "23505" ? null : { ok: false, undo: null };
+      return { ok: true, undo: { created: true, userId } };
+    };
+    try {
+      // savedIds is what this tab last knew. A posting saved in another tab was
+      // refused as a duplicate and stayed "Saved" after the person applied, and
+      // one already interviewing, or removed, was announced as marked with
+      // nothing written (2026-12-21). So each way tries the other before
+      // deciding, and a row that is further along is left as it is.
+      const known = savedIds.has(job.id);
+      if (!known) setSavedIds((prev) => new Set(prev).add(job.id));
+      const wrote = known ? (await promoteSaved()) ?? (await addApplied()) : (await addApplied()) ?? (await promoteSaved());
+      if (!wrote || wrote.ok) markApplied();
+      return wrote ?? { ok: false, undo: null };
+    } catch { /* the tracker is a convenience: a failed write never blocks the click */ }
+    return { ok: false, undo: null };
   };
 
   // `alert` = the caller promised the user an email ("Alert me when this
@@ -4056,17 +4442,47 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // read: the same search is the one on screen; a different one is not, so
     // this search is saved beside it under a numbered name and the other
     // row is left as it was. A row that cannot be read keeps the old answer.
+    //
+    // AND A NUMBERED ROW IS READ BEFORE IT IS WRITTEN PAST (BOARD-05). The
+    // numbered names were tried by inserting: saved once as "name (2)", the
+    // same search collided there, went on to "name (3)" and landed, a second
+    // row of one search; and when every numbered name was taken the alert
+    // below was switched on for the base-name row, which is the OTHER search.
+    // Each numbered row's filters are read first: the one that holds this
+    // search is this search's row (no insert; an alert goes to it), another
+    // search's row is left as it was, and a free name takes the insert. When
+    // no row holds this search and none could be added, nothing is alerted.
     if (err && err.code === "23505") {
-      let held: unknown = undefined;
-      try {
-        const { data: row } = await searchesTable().select("params").eq("user_id", session.user.id).eq("name", name).maybeSingle();
-        held = (row as { params?: unknown } | null)?.params;
-      } catch { /* unreadable: the old answer stands */ }
-      if (held && typeof held === "object" && searchToQuery(held as Parameters<typeof searchToQuery>[0]) !== searchToQuery(params)) {
-        for (let n = 2; n <= 9 && err?.code === "23505"; n++) {
+      const heldAt = async (as: string): Promise<unknown> => {
+        try {
+          const { data: row } = await searchesTable().select("params").eq("user_id", session.user.id).eq("name", as).maybeSingle();
+          return (row as { params?: unknown } | null)?.params;
+        } catch { return undefined; /* unreadable: the old answer stands */ }
+      };
+      const isObject = (v: unknown): v is Parameters<typeof searchToQuery>[0] => !!v && typeof v === "object";
+      const thisSearch = searchToQuery(params);
+      const held = await heldAt(name);
+      if (isObject(held) && searchToQuery(held) !== thisSearch) {
+        let placed = false;
+        // While the collision stands and no row is this search's: a free
+        // name ends it (err cleared), and so does any other failure (break).
+        for (let n = 2; n <= 9 && err?.code === "23505" && !placed; n++) {
           const numbered = `${name} (${n})`;
+          const row = await heldAt(numbered);
+          if (isObject(row)) {
+            // This search, saved earlier under this number: its row, no new one.
+            if (searchToQuery(row) === thisSearch) { name = numbered; placed = true; }
+            continue;
+          }
           err = await insertAs(numbered);
-          if (!err) name = numbered;
+          if (!err) { name = numbered; placed = true; }
+          else if (err.code !== "23505") break; // a real failure, said as one below
+        }
+        if (!placed && err?.code === "23505") {
+          // Every name is another search's: this one is not saved, and no
+          // other row is told it is.
+          toast({ title: t("jobsPage.saveFailed", "Couldn't save — try again.") });
+          return;
         }
       }
     }
@@ -4116,6 +4532,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     toast({
       title: t("jobsPage.searchSaved", "Search saved"),
       description: [
+        // Only the alert button turns the email on, so only it says so.
+        alert ? t("boardUi.savedAlertOn", "The email alert is on: we'll email you when new postings match.") : "",
         t("jobsPage.searchSavedDesc", "Your account shows how many new postings match since your last look."),
         activelyHiringOnly ? t("jobsPage.savedWithoutHiringFilter3", "The “Actively hiring” filter — employers we have watched take roles down and leave them down, or whose board served at least {{minNet}} more roles ({{minRate}}%+) than {{gdays}} days earlier, counted from our own daily observation; not a count of hires and not a headcount — is applied in your browser, not on the board, so this saved search does not include it.", { minNet: GROWTH_MIN_NET_ADD, minRate: Math.round(GROWTH_MIN_RATE * 100), gdays: GROWTH_WINDOW_DAYS }) : "",
         // THE FILTERS THE NIGHTLY RUNNER CANNOT REPRODUCE, NAMED RATHER THAN
@@ -4166,6 +4584,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // call short-circuits here (no request at all) until the reset, and the page
   // says why instead of looking broken. (A missing board pass is the one
   // refusal a retry can lift; invokeJobBoard does that once, before this sees it.)
+  //
+  // EVERY CALL THROUGH HERE IS A BACKGROUND ONE to the page-wide store
+  // (S10-164): a description, a live check, a count, a suggestion. Its "pass"
+  // refusal is that call's own failure and is shown where the call is shown;
+  // only the list itself (fetchJobs) may pause the whole board for a pass.
+  // An allowance refusal is recorded whoever meets it.
   const invokeBoard = async <T,>(
     body: Record<string, unknown>,
     { retry = true }: { retry?: boolean } = {},
@@ -4174,13 +4598,13 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     const first = await invokeJobBoard({ body });
     if (!first.error && first.data != null) return first as { data: T; error: null };
     const refusedFirst = await readBoardBudgetRefusal(first.error);
-    if (refusedFirst) { markBoardBudgetRefused(refusedFirst); return first as { data: T | null; error: { message?: string } | null }; }
+    if (refusedFirst) { markBoardBudgetRefused(refusedFirst, { background: true }); return first as { data: T | null; error: { message?: string } | null }; }
     if (!retry) return first as { data: T | null; error: { message?: string } | null };
     await new Promise((r) => setTimeout(r, 1200));
     if (boardBudgetRefusal()) return { data: null, error: { message: BOARD_BUDGET_ERROR } };
     const second = await invokeJobBoard({ body }) as { data: T | null; error: { message?: string } | null };
     const refusedSecond = await readBoardBudgetRefusal(second.error);
-    if (refusedSecond) markBoardBudgetRefused(refusedSecond);
+    if (refusedSecond) markBoardBudgetRefused(refusedSecond, { background: true });
     return second;
   };
 
@@ -4286,6 +4710,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       offset === 0 ? (jobsCount.current > 0 ? setRefreshing(true) : setLoading(true)) : setLoadingMore(true);
       setError(false);
       setLoadMoreError(false);
+      if (offset === 0) setLoadMoreTooDeep(false);
       try {
         const body = {
           action: "list",
@@ -4354,6 +4779,16 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           // A budget refusal is never retried: it cannot clear before 00:00 UTC.
           const refused = await readBoardBudgetRefusal(err);
           if (refused) { markBoardBudgetRefused(refused); throw new Error(BOARD_BUDGET_ERROR); }
+          // PAST THE DEPTH THE BOARD SERVES, NOTHING IS RETRIED (BOARD-02). A
+          // list not paged by its cursor (newest first, a search, the pay
+          // order) is refused past the offset ceiling with 400
+          // offset_too_deep. It was retried here, failed again, and offered
+          // "Try again" under the list for ever. The rows stay; the button
+          // goes; the page says what does reach the rest.
+          if (offset > 0 && await isOffsetTooDeep(err)) {
+            if (seq === reqSeq.current) setLoadMoreTooDeep(true);
+            return;
+          }
           // One quiet retry: a refresh slice hitting the function's resource
           // ceiling can bounce a single request; the next instance serves fine.
           await new Promise((r) => setTimeout(r, 1200));
@@ -4471,6 +4906,33 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     },
     [filterState, q, sortMode, searchNewestFirst, fitBrowseNeedsDescriptions, discoveredView, noIntent],
   );
+
+  /**
+   * THE RETRY A PAUSE FOR THE BROWSER CHECK OFFERS (S10-164). A "pass" refusal
+   * stood until the page was reloaded, and reloading was the only advice. It
+   * keeps its cause, so this is offered for it and for no other refusal: a
+   * new check is asked for now (a person asked, so the cooldown does not
+   * apply), then the refusal is lifted and the list is read again, for the
+   * filters on screen by then. A check that fails again is refused again,
+   * and the notice returns with this beside it.
+   */
+  const [boardPassRetrying, setBoardPassRetrying] = useState(false);
+  const retryBoardPass = async () => {
+    if (boardPassRetrying || budgetRefusal?.code !== "pass") return;
+    setBoardPassRetrying(true);
+    try { await requestFreshBoardPass(); } finally { setBoardPassRetrying(false); }
+    if (!liftBoardPassRefusal()) return;
+    // The first page itself was refused: the skeleton, not the generic error
+    // card, while the read is on its way.
+    if (error && errorKind === "budget") { setError(false); setLoading(true); }
+    setListResync((n) => n + 1);
+  };
+  const boardPassRetry = budgetRefusal?.code === "pass" ? (
+    <Button variant="outline" size="sm" className="gap-2 mb-4" data-board-pass-retry="" disabled={boardPassRetrying} onClick={() => { void retryBoardPass(); }}>
+      {boardPassRetrying && <Loader2 className="w-4 h-4 animate-spin" />}
+      {t("jobsPage.retry", "Try again")}
+    </Button>
+  ) : null;
 
   // THE SURVIVING HISTORY ENTRY CAN BE STALE. Opening the detail panel pushes
   // a ?job= entry; every filter change made while it is open is written by
@@ -4678,6 +5140,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     benchmarksAttempted.current = true;
     // A crawler sees what a thin sample shows a person: no benchmark line.
     if (crawlerVisit) return;
+    // A page that is gone takes no state (a test's teardown removed window
+    // under a pending setBenchmarks: "window is not defined", an unhandled
+    // rejection that failed a push). A read cut short re-arms the once-only
+    // guard, so a remount (React's dev double effect) still fetches.
+    let live = true;
+    let done = false;
     (async () => {
       // Promise.resolve assimilates the PostgREST builder (a thenable WITHOUT
       // .catch — calling .catch on it throws) into a real Promise.
@@ -4692,8 +5160,11 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       // Cold-cache RPCs can time out once and succeed warm — one spaced retry.
       if (!Array.isArray(rows) || rows.length === 0) {
         await new Promise((r) => setTimeout(r, 1500));
+        if (!live) return;
         ({ data: rows } = await call());
       }
+      if (!live) return;
+      done = true;
       if (!Array.isArray(rows)) return;
       const map: Record<string, { n: number; median: number; currency: string }> = {};
       for (const r of rows as Array<{ category: string; currency?: string; n: number; median_annual_min: number }>) {
@@ -4706,6 +5177,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       }
       setBenchmarks(map);
     })();
+    return () => {
+      live = false;
+      if (!done) benchmarksAttempted.current = false;
+    };
   }, [crawlerVisit]);
 
   // Debounced re-query on filter change (immediate on first mount).
@@ -4755,9 +5230,18 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   const verifyJobOutcome = async (job: BoardJob): Promise<"live" | "closed" | "uncheckable" | "error"> => {
     try {
       const { data, error: verifyErr } = await invokeBoard<unknown>({ action: "verify", ids: [job.id] }, { retry: false });
-      const live = (data as { live?: Record<string, boolean | null> } | null)?.live;
+      const answer = data as { live?: Record<string, boolean | null>; uncheckable?: Record<string, unknown> } | null;
+      const live = answer?.live;
       if (verifyErr || !live || !(job.id in live)) return "error"; // no answer is not a confirmation, and not a fact about their feed
-      if (live[job.id] === null) return "uncheckable";             // the board answered; our read could not reach the posting
+      // A NULL IS NOT A FACT ABOUT THEIR FEED EITHER (L2-15), unless the board
+      // says so. The server answers null when its own fetch threw, when the
+      // employer's system answered anything but found or not found, when the
+      // board read failed and when the posting's board left the catalogue, as
+      // well as when a feed pages short of its total. Only the last is the
+      // sentence "their feed lists more roles than it lets us read", so only
+      // a null the board names as that (uncheckable[id]) is told as that; any
+      // other null is our check not going through.
+      if (live[job.id] === null) return answer?.uncheckable?.[job.id] === PAGE_CAPPED ? "uncheckable" : "error";
       if (live[job.id] === false) {
         setJobs((prev) => prev.filter((j) => j.id !== job.id));
         toast({
@@ -4776,6 +5260,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // the posting row itself, so deep links work even when the posting isn't in
   // the currently loaded list.
   const [detailJob, setDetailJob] = useState<BoardJob | null>(null);
+  // The page the bake wrote for the open posting, once the manifest names it live.
+  const detailBakedPath = detailJob ? bakedPath(postingPagePath(detailJob.id)) : null;
   const [detailDesc, setDetailDesc] = useState<string | null>(null);
   /** The posting the wide-screen auto-select opened, which never takes over the head. */
   const autoSelectedId = useRef<string | null>(null);
@@ -4815,16 +5301,15 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // Only a posting the reader or the address chose takes over the head.
     if (detailJob && autoSelectedId.current === detailJob.id) return;
 
-    // CANONICAL: the prerendered /jobs page ships canonical=/jobs, which told
-    // Google every ?job=<id> deep link — all ~70k sitemap URLs — was the same
-    // page, silently defeating the per-posting sitemaps. While a posting is
-    // open, the canonical points at ITS deep link; on close it is restored,
-    // so filter/browse states still fold into /jobs as intended.
+    // CANONICAL (CRAWL-1, SEO audit 2026-11-28 upgrade 4): a ?job= address is
+    // the board with a pane open, not a page, so it keeps the canonical the
+    // server sent (/jobs, the field's or the lander's own). Only a posting the
+    // bake wrote a page for names that page while its pane is open; on close
+    // the served canonical comes back.
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     const originalCanonical = canonical?.getAttribute("href") ?? null;
-    if (canonical && detailJob) {
-      canonical.setAttribute("href", `https://resumebooster.work/jobs?job=${encodeURIComponent(detailJob.id)}`);
-    }
+    const paneUrl = detailBakedPath ? `https://resumebooster.work${detailBakedPath}` : null;
+    if (canonical && paneUrl) canonical.setAttribute("href", paneUrl);
     const restoreCanonical = () => {
       if (canonical && originalCanonical) canonical.setAttribute("href", originalCanonical);
     };
@@ -4839,7 +5324,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       : !!detailJob?.location;
     // A site named by its publisher states no hirer for its postings, and the
     // markup would name the publisher as one: it emits nothing.
-    if (!detailJob || !detailDesc || detailDesc.length < 100 || !hasDate || !hasPlace || !boardNamesItsHirer(detailJob.token)) {
+    if (!paneUrl || !detailJob || !detailDesc || detailDesc.length < 100 || !hasDate || !hasPlace || !boardNamesItsHirer(detailJob.token)) {
       return restoreCanonical;
     }
     // THE BAKE'S OWN MARKUP, AT THE PANE'S ADDRESS (the trusted-pages round,
@@ -4850,21 +5335,18 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // writes for the row: this pane used to build a block of its own, with the
     // stored company as the hiring organisation (a repaired name or a tenant
     // code's override never reached it: "Chubb External", "Ms"), TELECOMMUTE on
-    // any remote label and the location string as the locality. Only the url
-    // differs: while the pane is open its canonical is the ?job= link.
+    // any remote label and the location string as the locality. Its url is
+    // the canonical: the written page, and an unwritten posting gets none.
     const baked = postingJsonLd(detailJob, detailDesc, { site: "https://resumebooster.work" });
     if (!baked) return restoreCanonical;
-    const ld: Record<string, unknown> = {
-      ...baked,
-      url: `https://resumebooster.work/jobs?job=${encodeURIComponent(detailJob.id)}`,
-    };
+    const ld: Record<string, unknown> = { ...baked, url: paneUrl };
     const tag = document.createElement("script");
     tag.type = "application/ld+json";
     tag.id = TAG_ID;
     tag.textContent = JSON.stringify(ld);
     document.head.appendChild(tag);
     return () => { document.getElementById(TAG_ID)?.remove(); restoreCanonical(); };
-  }, [detailJob, detailDesc]);
+  }, [detailJob, detailDesc, detailBakedPath]);
   const [detailLoading, setDetailLoading] = useState(false);
   // The description could not be FETCHED — distinct from "this employer wrote
   // none", which renders as ordinary empty. Conflating the two told visitors a
@@ -5135,6 +5617,9 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // The ?job= id whose read FAILED (not the server's answer about the posting):
   // a retry is offered and nothing is claimed about the posting.
   const [deepLinkFailed, setDeepLinkFailed] = useState<string | null>(null);
+  // That failed read was a "pass" refusal (the browser check), so its Try
+  // again asks for a new check before it reads the posting again.
+  const deepLinkPassRefused = useRef(false);
   /** Take ?job= off the address once its banner is dismissed, so the dead or
    *  failed link stops holding back desktop auto-select. */
   const dropJobParam = useCallback(() => {
@@ -5164,6 +5649,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // failed-read banner's Try again runs the same path the mount did.
   const resolveDeepLink = useCallback(async (id: string) => {
         setDeepLinkFailed(null);
+        deepLinkPassRefused.current = false;
         // Owns the panel from here — stamp the sequence so no concurrent
         // openDetail can paint its description under this posting.
         const seq = ++detailSeq.current;
@@ -5180,11 +5666,25 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           // and "no longer available" plus noindex on a LIVE posting is a false
           // claim to the reader and to every crawler that renders the URL. A
           // 404 is the answer "no such posting HERE" — no closure was recorded,
-          // so it is unlisted, never "filled or taken down". A refusal leaves
-          // the board as it is (the budget notice speaks for it); any other
-          // failure offers a retry rather than silence.
+          // so it is unlisted, never "filled or taken down". A refusal that
+          // stands page-wide leaves the board as it is (the budget notice
+          // speaks for it); any other failure offers a retry rather than
+          // silence.
+          //
+          // A "pass" REFUSAL OF THIS READ STANDS NOWHERE: invokeBoard keeps
+          // every call's pass refusal out of the page-wide store (S10-164), so
+          // no notice speaks for it. The reader opened this link and is
+          // waiting on this read (a fit-alert mail's View link lands here), so
+          // it gets the link's own retry, which asks for a new check first.
           if (linkErr || !res) {
-            if (await readBoardBudgetRefusal(linkErr)) return;
+            const refused = await readBoardBudgetRefusal(linkErr);
+            if (refused) {
+              if (seq === detailSeq.current && refused.code === "pass" && !boardBudgetRefusal()) {
+                deepLinkPassRefused.current = true;
+                setDeepLinkFailed(id);
+              }
+              return;
+            }
             if (httpStatusOf(linkErr) === 404) setDeadLink({ kind: "unlisted", description: null });
             else setDeepLinkFailed(id);
             return;
@@ -5230,6 +5730,19 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // The failed link's Try again. After a "pass" refusal a new browser check
+  // is asked for first (a person asked, so board-pass.ts's cooldown does not
+  // hold it back), then the posting is read again either way, as the board's
+  // own pass Retry does for the list.
+  const [deepLinkRetrying, setDeepLinkRetrying] = useState(false);
+  const retryDeepLink = async (id: string) => {
+    if (deepLinkRetrying) return;
+    if (deepLinkPassRefused.current) {
+      setDeepLinkRetrying(true);
+      try { await requestFreshBoardPass(); } catch { /* the read below is refused again and says so */ } finally { setDeepLinkRetrying(false); }
+    }
+    await resolveDeepLink(id);
+  };
   useEffect(() => {
     if (deepLinkTried.current) return;
     const id = new URLSearchParams(window.location.search).get("job");
@@ -5371,6 +5884,19 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       })));
     }
     if (err && err.code === "23505") {
+      // THE WATCH ALREADY HELD MAY COVER FEWER BOARDS THAN THIS PAGE (S10-157).
+      // A secondary board's page saves {company: its token} under the same
+      // name the employer's page uses; watched first, it made this click
+      // answer "already watching" and return, and the alerts went on
+      // covering one board. The held watch is read and widened to the union
+      // of its boards and this page's. Only a watch that is nothing but an
+      // employer scope is touched; a row that cannot be read is left as it was.
+      try {
+        const { data: row } = await searchesTable().select("params").eq("user_id", session.user.id).eq("name", watchName).maybeSingle();
+        const held = (row as { params?: unknown } | null)?.params;
+        const widened = widenedWatchParams(held, landerScope ?? [landerCompany]);
+        if (widened) await searchesTable().update({ params: widened }).eq("user_id", session.user.id).eq("name", watchName);
+      } catch { /* the watch that exists still stands */ }
       toast({ title: boardsNamed
         ? t("jobsPage.watchExistsBoards", "You're already watching boards named “{{token}}”.", { token: landerCompany })
         : t("jobsPage.watchExists", "You're already watching {{company}}.", { company: landerCompanyName }) });
@@ -5388,26 +5914,172 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     });
   };
 
-  const checkFit = async (job: BoardJob) => {
+  // CHECK FIT SCORES IN PLACE (owner, 2026-12-22). It used to verify the
+  // posting, fetch its description, hand it to the scanner and navigate there,
+  // where the résumé was asked for again; four of those steps ended in the
+  // toast "Couldn't load that posting". It now opens the fit panel
+  // (src/components/jobs/fit/FitCheckPanel.tsx), which scores this one posting
+  // with the board's own scorer against the résumé the board already finds,
+  // or asks for one once. The old hand-off is the panel's "Full report".
+  const [fitCheckJob, setFitCheckJob] = useState<BoardJob | null>(null);
+  // Postings checked one at a time while ranking is off: their cards show the answer too.
+  const [checkedIds, setCheckedIds] = useState<Set<string>>(() => new Set());
+  // The answer a Google sign-in brought back for the posting it left from (fit-check FIT_RETURN_KEY).
+  const [fitCheckReturned, setFitCheckReturned] = useState<FitOutcome | null>(null);
+  const checkFit = (job: BoardJob) => { setFitCheckReturned(null); setFitCheckJob(job); };
+  // A RÉSUMÉ ADDED IN THE PANEL CHANGES NOTHING BEHIND IT UNTIL IT CLOSES (round
+  // 2). retrieveForResume swaps the résumé's role and city in on a plain
+  // browse, so the card the reader clicked left the page under the open panel.
+  // The switch to "For you" now waits here for the close; and when it does
+  // change the search, the posting they checked stays first in the list
+  // (fitPinned) until they search for something else.
+  const fitAddedPending = useRef<string | null>(null);
+  const [fitPinned, setFitPinned] = useState<{ job: BoardJob; q: string } | null>(null);
+  const closeFitCheck = () => {
+    const job = fitCheckJob;
+    setFitCheckJob(null);
+    setFitCheckReturned(null);
+    const text = fitAddedPending.current;
+    fitAddedPending.current = null;
+    if (text && job && text === fitResume.current) {
+      // The list behind is about to change: the clicked job stays where it was on screen (round 3).
+      holdCardInView(job.id);
+      void rankForAddedResume(text, job);
+    }
+  };
+  // The pane's description, or the one already fetched for this posting (the
+  // hover prefetch's cache: "" is fetched and none), or the board's detail.
+  const fitCheckDescription = async (job: BoardJob): Promise<string | null> => {
+    if (detailJob?.id === job.id && detailDesc) return detailDesc;
+    const cached = descCache.current.get(job.id);
+    if (typeof cached === "string") return cached || null;
+    try {
+      const { data, error } = await invokeBoard<{ description?: string }>({ action: "detail", id: job.id });
+      if (!error && data) descCache.current.set(job.id, data.description ?? "");
+      return data?.description ?? null;
+    } catch { return null; }
+  };
+  // NO DESCRIPTION, KNOWN BEFORE THE CLICK (round 3): the board fetched this
+  // posting's description and got none, or an earlier check said so. The
+  // panel then opens on "Open the posting" and the paste box, with no scoring
+  // call that can only say there is nothing to score.
+  const [noDescIds, setNoDescIds] = useState<Set<string>>(() => new Set());
+  const fitCheckNoDescription = (job: BoardJob): boolean =>
+    noDescIds.has(job.id) || descCache.current.get(job.id) === "" || (detailJob?.id === job.id && !detailLoading && !detailFailed && !detailDesc);
+  const fitCheckScored = (jobId: string, o: FitOutcome, resume: string) => {
+    if (o.kind === "unscored" && o.reason === "no_description") setNoDescIds((prev) => (prev.has(jobId) ? prev : new Set(prev).add(jobId)));
+    // An answer for a résumé the board has since replaced describes nothing on screen.
+    if (fitResume.current !== resume) return;
+    if (o.kind === "score") {
+      setFits((prev) => ({ ...prev, [jobId]: o.pct }));
+      setHits((prev) => ({ ...prev, [jobId]: o.matched }));
+      setMisses((prev) => ({ ...prev, [jobId]: o.missing }));
+      setFitWhy((prev) => { if (!(jobId in prev)) return prev; const n = { ...prev }; delete n[jobId]; return n; });
+    } else if (o.kind === "unscored") {
+      setFits((prev) => ({ ...prev, [jobId]: null }));
+      setFitWhy((prev) => ({ ...prev, [jobId]: o.reason }));
+    } else if (o.kind === "limited") {
+      // The same hold the batch loop keeps (S14X-294): nothing is asked inside the window.
+      setFitLimited({ message: null, limit: null, window: o.window, until: Date.now() + (o.window === "24h" ? 24 : 1) * 3_600_000 });
+      return;
+    } else return;
+    setCheckedIds((prev) => (prev.has(jobId) ? prev : new Set(prev).add(jobId)));
+  };
+  // A résumé added in the fit panel is the board's résumé from now on: kept in
+  // this tab where resolveFitResume looks first, and "For you" switched on the
+  // way the drop switches it on (the shared retrieval first: ranking is not
+  // finding), so every card is scored and every later Check fit is one click.
+  // A query, filter or employer the reader chose is kept (retrieveForResume).
+  const fitCheckResumeAdded = (text: string) => {
+    resumeDroppedRef.current = true;
+    adoptFitResume(text);
+    keepBoardResume(text);
+    fitAutoChecked.current = true;
+    setResumeAvailable(true);
+    setShowOrientation(false);
+    fitAddedPending.current = text;
+  };
+  // "Sign in with Google to keep it on every device": the answer and the wish
+  // go with the reader (fit-check FIT_RETURN_KEY), the posting rides the URL,
+  // and the board reopens the panel with the same answer when they are back.
+  const fitCheckGoogle = (job: BoardJob, outcome: FitOutcome) => {
+    stashFitReturn(job.id, outcome);
+    const params = new URLSearchParams(window.location.search);
+    params.set("job", job.id);
+    void signInWithGoogle(`${window.location.pathname}?${params.toString()}`, { termsShown: true });
+  };
+  const fitReturn = useRef(takeFitReturn());
+  useEffect(() => {
+    const back = fitReturn.current;
+    if (!back || !session) return;
+    const job = detailJob?.id === back.jobId ? detailJob : jobs.find((j) => j.id === back.jobId) ?? null;
+    if (!job && (loading || refreshing)) return;
+    fitReturn.current = null;
+    if (!job) return;
+    const text = fitResume.current ?? heldBoardResume();
+    void (async () => {
+      if (text) {
+        const saved = await saveMatchingResume(session.user.id, text);
+        if (!saved) toast({ title: t("fitCheck.keepFailedTitle", "Your résumé didn't save to your account"), description: t("fitCheck.keepFailed", "That didn't save. Your résumé is still here for this tab; try again.") });
+      }
+      setFitCheckReturned(back.outcome);
+      setFitCheckJob(job);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the posting and the session are both here
+  }, [session, detailJob, jobs, loading, refreshing]);
+  const rankForAddedResume = async (text: string, job: BoardJob) => {
+    const searched = await retrieveForResume(text);
+    setFitPinned({ job, q: searched || qRef.current.trim() });
+    awaitFitPage(searched);
+    setFitRanking(true);
+    if (searched) toast({ title: t("jobsPage.fitSearchedRole", "Finding {{role}} roles — what your résumé is for — and ranking them by fit.", { role: searched }) });
+    else fitKeptFiltersToast();
+  };
+  // "Full report": the scanner hand-off Check fit used to be, now carrying the
+  // résumé too, so the scanner does not ask for it again. false says the
+  // posting could not be handed over, and the panel says so where the click was.
+  const fitCheckFullReport = async (job: BoardJob, resume: string | null, pasted?: string): Promise<boolean> => {
     setFitFetching(job.id);
     try {
-      if ((await verifyJob(job)) === false) return; // only a CONFIRMED closure stops the fit check; undecidable never blocks
-      const { data: res, error: err } = await invokeBoard<{ description?: string }>({ action: "detail", id: job.id });
-      const description: string | undefined = res?.description;
-      if (err || !description) throw new Error(err?.message ?? "no description");
-      if (!writeJdHandoff({ jd: description, title: job.title, company: job.company, applyUrl: job.applyUrl })) {
-        throw new Error("description too short to hand over");
-      }
+      const description = pasted || await fitCheckDescription(job);
+      if (!description) return false;
+      if (!writeJdHandoff({ jd: description, title: job.title, company: job.company, applyUrl: job.applyUrl, ...(resume ? { resumeText: resume } : {}) })) return false;
       navigate("/resume-checker#upload");
-    } catch (e) {
-      console.error("[Jobs] detail failed:", e);
-      toast({
-        title: t("jobsPage.fitFetchErrorTitle", "Couldn't load that posting"),
-        description: t("jobsPage.fitFetchError", "The company's feed didn't return the description. Open the posting and paste it into the scanner instead."),
-      });
+      return true;
     } finally {
       setFitFetching(null);
     }
+  };
+  // "Tailor my résumé for this": the tailored résumé alone (round 2). It used to
+  // open Prepare, whose answers panel starts its own draft on open: a second AI
+  // call nobody asked for. Prepare's sign-in rule and generate-tailored-resume's
+  // own allowance apply unchanged; signed out, the click is kept across the
+  // sign-in (NB-3) and the tailoring starts when the reader is back.
+  const tailorOnly = async (job: BoardJob, pasted?: string) => {
+    if (!session) {
+      return requireAuth({ kind: "prepare", jobId: job.id, tailor: true }, {
+        title: t("fitCheck.signInTitle", "Sign in to tailor your résumé"),
+        description: t("fitCheck.signInBody", "It's free. You'll come straight back to this posting and the tailoring starts."),
+      });
+    }
+    if (tailoredLoading) return;
+    const resume = await resolveFitResume();
+    if (!resume) {
+      toast({
+        title: t("jobsPage.prepNeedsResumeTitle", "Scan your resume first"),
+        description: t("jobsPage.prepNeedsResume", "Run the free scan (or save a resume version in your account) so the agent can ground every answer in your real experience."),
+      });
+      return;
+    }
+    const target = { job, description: pasted || await fitCheckDescription(job) };
+    const asked = writingAsked(target);
+    const kept = asked ? keptWritingFor(keptResumes, job.id, asked) : null;
+    if (kept) { setTailoredContent(kept); setTailoredOpen(true); return; }
+    await tailorForRole(target);
+  };
+  const tailorFromFit = (job: BoardJob, pasted?: string) => {
+    closeFitCheck();
+    void tailorOnly(job, pasted);
   };
 
   // Apply-agent entry point from a board card. Needs the user's resume (their
@@ -5431,11 +6103,15 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       let alreadyApplied = false;
       try {
         const { data: existing } = await appsTable()
-          .select("status, applied_at")
+          .select("status")
           .eq("user_id", session.user.id)
           .eq("job_id", job.id)
           .limit(1);
-        alreadyApplied = Array.isArray(existing) && existing.some((r: { status?: string; applied_at?: string | null }) => r.status === "applied" || !!r.applied_at);
+        // BY ITS STATUS, NEVER ITS DATE (S10-155). applied_at is NOT NULL with
+        // a default of today on every tracker row, a saved one included, so
+        // reading it told a reader who had only bookmarked the posting that
+        // they had already applied. Any status past "saved" is an application.
+        alreadyApplied = Array.isArray(existing) && existing.some((r: { status?: string }) => !!r.status && r.status !== "saved");
       } catch { /* dedup is advisory — never block on it */ }
       // The JD gives grounding context (and, for non-Greenhouse, the inferred
       // questions). Best-effort — drafting still works from the resume alone.
@@ -5451,20 +6127,21 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   };
 
   /** What a draft for the open job is written from: the same answer may be reopened (S12-052). */
-  const writingAsked = (): Omit<KeptWriting<never>, "draft"> | null =>
-    prepareJob && fitResume.current ? { resumeText: fitResume.current, language: i18n.language, jobDescription: prepareJob.description ?? "" } : null;
+  const writingAsked = (target: { description: string | null } | null = prepareJob): Omit<KeptWriting<never>, "draft"> | null =>
+    target && fitResume.current ? { resumeText: fitResume.current, language: i18n.language, jobDescription: target.description ?? "" } : null;
   const keptWritingOfOpenJob = <T,>(kept: Map<string, KeptWriting<T>>): T | null => {
     const asked = writingAsked();
     return prepareJob && asked ? keptWritingFor(kept, prepareJob.job.id, asked) : null;
   };
 
-  // Rewrite the résumé for the posting currently open in the prepare modal.
+  // Rewrite the résumé for the posting currently open in the prepare modal,
+  // or for the posting a fit check named (tailorOnly, below).
   // Grounded by generate-tailored-resume (deployed): it rewrites summary/bullets
   // toward the JD's real keywords and flags gaps — never invents experience.
-  const tailorForRole = async () => {
-    const asked = writingAsked();
-    if (tailoredLoading || !prepareJob || !fitResume.current || !asked) return;
-    const jobId = prepareJob.job.id;
+  const tailorForRole = async (target: { job: BoardJob; description: string | null } | null = prepareJob) => {
+    const asked = writingAsked(target);
+    if (tailoredLoading || !target || !fitResume.current || !asked) return;
+    const jobId = target.job.id;
     setTailoredOpen(true);
     setTailoredLoading(true);
     setTailoredContent(null);
@@ -5472,9 +6149,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       const { data, error } = await supabase.functions.invoke("generate-tailored-resume", {
         body: {
           resumeText: fitResume.current,
-          jobTitle: prepareJob.job.title,
-          jobCompany: prepareJob.job.company,
-          jobDescription: prepareJob.description || `${prepareJob.job.title} at ${prepareJob.job.company}.`,
+          jobTitle: target.job.title,
+          jobCompany: target.job.company,
+          jobDescription: target.description || `${target.job.title} at ${target.job.company}.`,
+          // The tips are written for the reader, in the page's language; the
+          // résumé text follows the posting's (tailoredLanguageNote).
+          language: i18n.language,
           // A board pass this tab already holds (never fetched here): the
           // server counts a proven browser apart from the anonymous pool.
           boardPass: heldBoardPass() ?? undefined,
@@ -5558,7 +6238,18 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     setCoachQuestions(null);
     try {
       const { data, error } = await supabase.functions.invoke("generate-interview-coach", {
-        body: { resumeText: fitResume.current, targetRole: prepareJob.job.title, mode: "generate", boardPass: heldBoardPass() ?? undefined },
+        // The open posting and the page's language go with the title: the coach
+        // prepares from both (S10-060), and without them the questions were
+        // for the job title alone, and in English for every reader.
+        body: {
+          resumeText: fitResume.current,
+          targetRole: prepareJob.job.title,
+          jobCompany: prepareJob.job.company,
+          jobDescription: prepareJob.description || undefined,
+          language: i18n.language,
+          mode: "generate",
+          boardPass: heldBoardPass() ?? undefined,
+        },
       });
       const d = data as { success?: boolean; data?: { questions?: Array<{ category?: string; question?: string; whyAsked?: string }> } } | null;
       const qs = d?.data?.questions;
@@ -5583,6 +6274,19 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     const visitorId = getVisitorId();
     postTrackEvent({ testName: "job_board", variant, eventType: "view", visitorId, metadata });
   };
+  // HOW FAR A VISIT GOT ON THE BOARD (owner, 2026-12-08: "understand our users
+  // better"; behaviour plan step 1). One milestone here: fit_on, the board
+  // ranking by the reader's résumé, saying whether a résumé was dropped on the
+  // board in this tab first. A search, its result count and the posting a
+  // search led to are already recorded by the server (job_board_search_events
+  // and the click beacon), so they are not sent twice; board_view and the rest
+  // of the plan's milestones wait for step 2, which raises the per-visitor
+  // budget they would otherwise crowd (a-budget-that-charged-the-office...).
+  const resumeDroppedRef = useRef(false);
+  useEffect(() => {
+    if (fitRanking) trackBoard("fit_on", { fromDrop: resumeDroppedRef.current });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fitRanking]);
   // THE ORDER THE SORT CONTROL SHOWS, computed once: the select's value and
   // the search handed to an agent read the same expression, so the two
   // cannot disagree about which order the person was looking at.
@@ -5701,6 +6405,31 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       const terms = ((td as { terms?: string[] } | null)?.terms ?? [])
         .filter((x): x is string => typeof x === "string" && x.length > 0);
       setFitTerms(terms);
+      const yearsRead = (td as { years?: unknown } | null)?.years;
+      setResumeYearsRead(typeof yearsRead === "number" && Number.isFinite(yearsRead) ? yearsRead : null);
+      // THE RÉSUMÉ'S PLACE (match bench 2026-12-19: P@10 5.8% without it,
+      // 64.2% with it). Applied only where the reader has chosen no place of
+      // their own and is not on one employer's jobs; shown as its own chip,
+      // "Near Ohio (from your résumé)", one click to clear. The résumé place
+      // already on the page is not the reader's choice, so a second résumé
+      // replaces it.
+      const placeSearch = resumePlaceFrom((td as { placeSearch?: unknown } | null)?.placeSearch);
+      const ownedPlace = resumePlace && resumePlaceLive({ location, country, workMode }, resumePlace.applied) ? resumePlace.applied : null;
+      // THE READER'S OWN SEARCH WINS (Check fit round 5): a typed query is a
+      // stated intent, and the résumé's city added under it narrowed
+      // "Softwareentwickler" to Seattle and showed nothing. The place goes
+      // only with the résumé's own search, onto a box the reader left empty
+      // (or where an earlier résumé's place is already on the page).
+      if (placeSearch && (!qRef.current.trim() || ownedPlace) && !company && !landerCompany && !readerChosePlace({ location, country, remoteOnly, workMode }, ownedPlace)) {
+        // THE RÉSUMÉ'S CITY BEFORE ITS STATE (2026-12-20), as Jobs for you and
+        // the scan card search it: a Columbus nurse was shown all of Ohio.
+        const { first, stateNext } = resumeSearchPlace(placeSearch, (td as { place?: unknown } | null)?.place) ?? { first: placeSearch, stateNext: null };
+        setLocation(first.filter.location ?? "");
+        setCountry(first.filter.country ?? "");
+        if (first.filter.workMode === "remote") setWorkMode("remote");
+        else if (ownedPlace?.workMode === "remote") setWorkMode((prev) => withoutMode(prev, "remote"));
+        setResumePlace({ search: placeSearch, applied: first.filter, kind: first.kind, label: first.label, widened: false, stateNext });
+      }
       // Never overwrite an intent the reader has already stated. A typed query
       // or an employer lander is a narrower ask than "my résumé", and fit
       // ranking still applies on top of whichever they chose. A FILTER IS AN
@@ -5708,8 +6437,14 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       // typed over by the résumé's title. Kept, the filtered page is read with
       // descriptions (fitBrowseNeedsDescriptions) and ranked by fit, and the
       // caller says so.
-      const filtered = Object.keys(boardFilterBody(filterState)).length > 0;
-      if (terms.length > 0 && !q.trim() && !company && !landerCompany) {
+      // THE BOX AS IT IS NOW, not as it was when this call began (S10-067):
+      // a query typed while the terms loaded was typed over by the résumé's
+      // title, because the closure still held the empty box.
+      // The résumé place on the page is not a filter the reader set.
+      const filtered = Object.keys(boardFilterBody(ownedPlace
+        ? { ...filterState, location: ownedPlace.location ? "" : filterState.location, country: ownedPlace.country ? "" : filterState.country, workMode: ownedPlace.workMode ? withoutMode(filterState.workMode, "remote") : filterState.workMode }
+        : filterState)).length > 0;
+      if (terms.length > 0 && !qRef.current.trim() && !company && !landerCompany) {
         if (filtered) {
           fitKeptFilters.current = true;
           return "";
@@ -5728,6 +6463,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
 
   const handleBoardResumeFile = async (file: File) => {
     if (parsingResume) return;
+    resumeDroppedRef.current = true;
     if (file.size > 10 * 1024 * 1024) {
       toast({ title: t("jobsPage.dropTooLarge", "That file is over 10 MB — export a lighter copy and try again."), variant: "destructive" });
       return;
@@ -5753,6 +6489,14 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           // text layer; both were reported as "couldn't parse that file" and
           // routed to the same parser (audit 2026-09-03).
           const status = (error as { context?: { status?: number } } | null)?.context?.status;
+          // A 422 NAMES THE FILE'S OWN PROBLEM (2026-12-20). A locked PDF, an
+          // old .doc and a damaged file were all told "not enough text, try the
+          // full scanner", which refuses the same file. Said as the scanner says it.
+          if (status === 422) {
+            const refused = await (error as { context?: Response }).context?.json?.().catch(() => null) as Record<string, unknown> | null | undefined;
+            const copy = parseFailureCopy(t, refused);
+            if (copy) { toast({ ...copy, variant: "destructive" }); return; }
+          }
           throw new Error(status === 429 ? "rate_limited" : status === 422 ? "no_text" : "parse failed");
         }
         text = p.text;
@@ -5782,6 +6526,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       // scoring zero 7-14 of 20 -> 0-1.
       const searched = await retrieveForResume(text);
 
+      awaitFitPage(searched);
       setFitRanking(true);
       if (!searched && fitKeptFiltersToast()) return;
       toast({
@@ -5793,7 +6538,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       const reason = e instanceof Error ? e.message : "";
       toast({
         title: reason === "rate_limited"
-          ? t("jobsPage.dropRateLimited", "Too many scans from this network for now — try again in an hour, or sign in.")
+          ? t("jobsPage.dropRateLimited", "Too many scans from this network for now — try again in an hour.")
           : reason === "no_text"
             ? t("jobsPage.dropTooShort", "We couldn't read enough text from that file — try the full scanner instead.")
             : t("jobsPage.dropFailed", "Couldn't parse that file. The full free scan handles trickier formats."),
@@ -5815,6 +6560,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         return dropped;
       }
     } catch { /* storage blocked — fall through */ }
+    // 0b) The résumé the reader chose to keep on this device ("Keep it for next time", 7 days).
+    const kept = keptResume();
+    if (kept) {
+      adoptFitResume(kept);
+      return kept;
+    }
     // 1) The account's PINNED matching résumé — an explicit choice beats every
     //    implicit source (matching_* columns postdate typegen → untyped access).
     if (session) {
@@ -5890,7 +6641,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // rows instead (hasDescription, below), and the fit effect must wait for
     // THAT page rather than spending a scoring call on the recency page still
     // on screen — the same wasted call the drop measured and fixed.
-    if (!searched && !q.trim() && !company && !landerCompany) fitAwaitingPage.current = true;
+    awaitFitPage(searched);
     setFitRanking(true);
     // The search box visibly changes under the reader's hands, so say why.
     if (searched) {
@@ -5909,11 +6660,25 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // true from the moment the offset-0 fetch starts until it lands, so this
     // waits for the page the reader actually asked for; the arrival of that
     // page changes `jobs`, which re-runs the effect.
-    if (!fitRanking || jobs.length === 0 || refreshing || fitAwaitingPage.current) return;
+    //
+    // THE OPEN POSTING IS SCORED WITH THE LIST (MATCH-01). A posting opened by
+    // its link (a fit-alert mail's View, a shared ?job=) is the detail job and
+    // is in no loaded page, so it was in no batch: its panel said "Scoring
+    // this posting against your resume…" for as long as it stayed open. Its
+    // id leads the batch, and the effect re-runs when the open posting changes.
+    const linked = detailJob && !jobs.some((j) => j.id === detailJob.id) ? detailJob.id : null;
+    if (!fitRanking || (jobs.length === 0 && !linked) || refreshing || fitAwaitingPage.current) return;
     // Inside the allowance's window nothing is asked (S14X-294).
     if (fitLimited && Date.now() < fitLimited.until) return;
-    const unscored = jobs.filter((j) => !(j.id in fits)).map((j) => j.id);
+    // Not scored, and not already asked for (MATCH-M1, at fitInFlight).
+    const flight = fitInFlight.current;
+    const answeredOrAsked = (id: string) => id in fits || flight.has(id);
+    const unscored = jobs.filter((j) => !answeredOrAsked(j.id)).map((j) => j.id);
+    // The open posting leads the first batch: it is the one being read.
+    if (linked && !answeredOrAsked(linked)) unscored.unshift(linked);
     if (unscored.length === 0) return;
+    // Claimed before the first await, so a re-run in the same tick sees them.
+    for (const id of unscored) flight.add(id);
     (async () => {
       setFitLoading(true);
       try {
@@ -5982,15 +6747,22 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
             setFitHeld((prev) => { const n = { ...prev }; for (const id of ids) n[id] = "failed"; return n; });
             continue;
           }
-          if (payload?.fits) setFits((prev) => ({ ...prev, ...payload.fits }));
+          // AN ID THE SCORER LEFT OUT IS ANSWERED TOO (MATCH-01). job-fit
+          // answers only for the rows it finds; an id it holds no row for was
+          // in neither map, stayed undefined, and was asked for again on
+          // every later run while its panel went on spinning. It is a null
+          // with its own reason: no score, and none coming.
+          const answered: Record<string, number | null> = { ...payload.fits };
+          const why: Record<string, BoardFitWhy> = {};
           if (payload.unscored && typeof payload.unscored === "object") {
-            const why: Record<string, UnscoredFitReason> = {};
             for (const [id, r] of Object.entries(payload.unscored)) if (r === "no_description" || r === "no_recognised_terms" || r === "no_resume_terms") why[id] = r;
-            setFitWhy((prev) => ({ ...prev, ...why }));
           }
+          for (const id of ids) if (!(id in answered)) { answered[id] = null; why[id] = "not_found"; }
+          setFits((prev) => ({ ...prev, ...answered }));
+          if (Object.keys(why).length > 0) setFitWhy((prev) => ({ ...prev, ...why }));
           setFitHeld((prev) => {
             const n = { ...prev };
-            for (const id of Object.keys(payload.fits!)) delete n[id];
+            for (const id of Object.keys(answered)) delete n[id];
             return n;
           });
           if (payload?.missing) setMisses((prev) => ({ ...prev, ...payload.missing }));
@@ -5999,7 +6771,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         if (fitResume.current !== resume) return;
         setFitFailedCount(failed);
       } finally {
-        setFitLoading(false);
+        // Answered, refused or abandoned: no longer in flight. The spinner
+        // stays for any other run's ids (the set is the current résumé's).
+        for (const id of unscored) flight.delete(id);
+        setFitLoading(fitInFlight.current.size > 0);
       }
     })();
     // fitResumeGen is what makes a SECOND résumé re-score. `jobs` used to be
@@ -6008,7 +6783,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // file while the reader has typed a query of their own, left the whole
     // board scored against the file they had replaced.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fitRanking, jobs, refreshing, fitRetry, fitResumeGen, fitLimited]);
+  }, [fitRanking, jobs, refreshing, fitRetry, fitResumeGen, fitLimited, detailJob?.id]);
 
   // Fit-first by default: the moment we can tell there's a resume to score
   // against (a fresh scan stashed this session, or the signed-in user's latest
@@ -6038,7 +6813,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       // unreachable to exactly the people this effect serves.
       const searched = await retrieveForResume(resume);
       if (cancelled) return;
-      if (!searched && !q.trim() && !company && !landerCompany) fitAwaitingPage.current = true;
+      awaitFitPage(searched);
       setFitRanking(true);
       // The search box fills itself as they land, so say why.
       if (searched) {
@@ -6371,14 +7146,33 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // rows keep their existing relevance/recency order behind them. Array.sort
     // is stable in every engine we target, so the second group is untouched.
     if (fitRanking) {
-      const scored = list.filter((j) => typeof fits[j.id] === "number");
-      const unscored = list.filter((j) => typeof fits[j.id] !== "number");
-      scored.sort((a, b) => (fits[b.id] as number) - (fits[a.id] as number));
-      list = [...scored, ...unscored];
+      // THE RÉSUMÉ FLOW (match bench 2026-12-19): on the search the résumé
+      // ran, description-only filler is left out (resumeDescriptionDropped
+      // says how many), and the seniority reorder applies whenever ranking is
+      // against a résumé whose years we read. Same stable scored-then-unscored
+      // partition as before.
+      const resumeSearch = fitTerms.length > 0 && fitTerms[0] === q.trim();
+      const ordered = resumeFlowOrder(resumeSearch ? list : list.map((j) => ({ ...j, matchScope: undefined }) as BoardJob), fits, resumeYearsRead, fitTerms[0] ?? "");
+      if (resumeSearch) list = ordered.list;
+      else {
+        const byId = new Map(list.map((j) => [j.id, j]));
+        list = ordered.list.map((j) => byId.get(j.id) as BoardJob);
+      }
+    }
+    // The posting a fit check was opened on stays first while the search its
+    // résumé ran is on screen (closeFitCheck): adding a résumé never loses it.
+    if (fitPinned && q.trim() === fitPinned.q && !dismissedIds.has(fitPinned.job.id)) {
+      list = [fitPinned.job, ...list.filter((j) => j.id !== fitPinned.job.id)];
     }
     return list;
   }, [jobs, fitRanking, fits, activelyHiringOnly, hiringPartition, dismissedIds, refreshing, q, location,
-    savedOnly, hideViewed, hideApplied, savedIds, appliedIds, viewedIds, detailJob?.id]);
+    savedOnly, hideViewed, hideApplied, savedIds, appliedIds, viewedIds, detailJob?.id, fitTerms, resumeYearsRead, fitPinned]);
+
+  // How many rows the résumé flow left out as description-only matches, for the line that says so.
+  const resumeDescriptionDropped = useMemo(() => {
+    if (!fitRanking || !(fitTerms.length > 0 && fitTerms[0] === q.trim())) return 0;
+    return resumeFlowOrder(jobs, {}, null).droppedDescriptionOnly;
+  }, [fitRanking, fitTerms, q, jobs]);
 
   // WHAT THE THREE MY-JOBS VIEWS TOOK OFF THE PAGE, counted so the results
   // line can say so. Saved / Hide viewed / Hide applied narrow rows the server
@@ -6423,6 +7217,11 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // those on every render of the controls row, plus two more for the tooltip.
   const countryCountsShown = useMemo(
     () => countryCountsStillTrue(boardFilterBody(filterState)),
+    [filterState],
+  );
+  // The employer typeahead's twin of it (companyCountsStillTrue).
+  const companyCountsShown = useMemo(
+    () => companyCountsStillTrue(boardFilterBody(filterState)),
     [filterState],
   );
 
@@ -6704,6 +7503,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       // An open shortcuts card or palette owns the keyboard (NB-26): Enter
       // there opened the selected posting's apply page and marked it Applied.
       if (helpOpen || paletteOpen) return;
+      // A CHORD IS SOMEBODY ELSE'S KEY (S10-154). Cmd+K opens the palette,
+      // and this handler, still holding the render in which it was closed,
+      // also moved the selected posting up; Ctrl+J was swallowed whole. A key
+      // pressed with Cmd, Ctrl or Alt, or while an input method is composing,
+      // is never j, k, an arrow or Enter here.
+      if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
       const el = e.target as HTMLElement;
       if (["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) || el.isContentEditable) return;
       // Enter on a focused CONTROL belongs to that control. Without this the
@@ -6972,6 +7777,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     if (kept.kind === "saveJob") void saveJob(kept.job as BoardJob);
     else if (kept.kind === "saveSearch") void saveCurrentSearch(kept.alert);
     else if (kept.kind === "watch") void watchCompany(kept.promise);
+    else if (preparing && kept.kind === "prepare" && kept.tailor === true) void tailorOnly(preparing);
     else if (preparing) void prepareApplication(preparing);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the actions read the render they run in; this runs once
   }, [session, landerCompany, landerModel, jobs, detailJob, loading, refreshing]);
@@ -7029,6 +7835,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     computedAt: curveAnsweredAt,
     // The record reads the page's own board; on a pooled page it says so.
     oneBoardOf: landerModel?.recordBoard && landerModel.pooledBoards ? { n: landerModel.pooledBoards, board: landerModel.recordBoard } : null,
+    // "Is {X} hiring?" (SEO audit 2026-11-28, upgrade 7): the page's one figure and its name, on an employer's own board only.
+    answer: landerModel?.variant === "standard" && !landerModel.name.generic && landerModel.openRoles
+      ? { name: landerModel.name.name, value: landerModel.openRoles.value, floor: landerModel.openRoles.floor, asOf: landerModel.openRoles.asOf, boards: landerModel.pooledBoards }
+      : null,
   } : null;
 
   // Company-page fill curve: one lifecycle-derived lookup per company page.
@@ -7241,6 +8051,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     () => activeBoardFilterKeys(filterState).length + (activelyHiringOnly ? 1 : 0),
     [filterState, activelyHiringOnly],
   );
+  // Save this search, in one place at a time: the end of the filter panel where
+  // that panel is always open, beside the chips on a phone where it is folded.
+  const canSaveSearch = !!q || activeBoardFilterKeys(filterState).length > 0;
+  const filterPanelAlwaysOpen = useMinWidth(768);
 
   // Keep the last facet we were handed, and use it to replace a vague capped
   // total with the exact one when the ONLY thing narrowing the board is a single
@@ -7317,12 +8131,81 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // search order claim reads `data` and may speak only for that reply.
   const orderClaimCurrent = !loading && !refreshing && !!data && dataFilterSig === currentFilterSig;
 
+  // Whether the résumé's place is still what the page is filtered by.
+  const resumePlaceOnPage = !!resumePlace && resumePlaceLive({ location, country, workMode }, resumePlace.applied);
+  const widenAsked = useRef<ResumePlaceFilter | null>(null);
+  const resumePlaceRef = useRef(resumePlace);
+  resumePlaceRef.current = resumePlace;
+  /**
+   * A THIN POOL WIDENS THE PLACE, NEVER THE OCCUPATION. Fewer than ten title
+   * matches near the résumé's state is a real answer about that state, and the
+   * reader's own occupation in a wider place they can work (remote, same
+   * country) is a better next page than somebody else's occupation nearby.
+   * Once per place searched, on the reply that answers the request on screen:
+   * the résumé's city to its state, then the state to remote.
+   */
+  useEffect(() => {
+    if (!resumePlace || resumePlace.widened || !(resumePlace.stateNext || resumePlace.search.wider) || !resumePlaceOnPage) return;
+    if (!orderClaimCurrent || !data) return;
+    const total = typeof data.total === "number" ? data.total : (data.jobs?.length ?? 0);
+    if (total >= THIN_POOL) return;
+    const here = resumePlace;
+    // Asked once per résumé place, whatever re-renders while the count is out.
+    if (widenAsked.current === here.applied) return;
+    widenAsked.current = here.applied;
+    const steps = [
+      ...(here.stateNext ? [{ kind: "near" as const, ...here.stateNext }] : []),
+      ...(here.search.wider ? [here.search.wider] : []),
+    ];
+    void (async () => {
+      for (const w of steps) {
+        // A COUNT FIRST: a wider place with fewer title matches than this one
+        // (a Warehouse Lead has three in Tennessee and none remote) is no widening.
+        const { data: probe } = await invokeBoard<{ total?: number | null }>({
+          ...boardFilterBody({ ...filterState, location: w.filter.location ?? "", country: w.filter.country ?? "", workMode: w.filter.workMode ?? "" }),
+          action: "list", countOnly: true, includeFacets: false,
+        }, { retry: false });
+        // Still the résumé place on the page, and the wider one really is wider.
+        if (resumePlaceRef.current?.applied !== here.applied) return;
+        if (typeof probe?.total !== "number" || probe.total <= total) continue;
+        setLocation(w.filter.location ?? "");
+        setCountry(w.filter.country ?? "");
+        if (w.filter.workMode === "remote") setWorkMode("remote");
+        // The state may be thin too, so only the remote step ends the widening.
+        setResumePlace({ ...here, applied: w.filter, kind: w.kind, label: w.label, widened: w.kind === "remote", stateNext: null });
+        toast({ title: w.kind === "near"
+          ? t("boardUi.resumePlaceWidenedCity", "Few openings in {{from}} right now, so we widened to all of {{to}}.", { from: here.label, to: w.label })
+          : t("boardUi.resumePlaceWidened", "Few openings near {{from}} right now, so we widened to remote roles in {{to}}.", { from: here.label, to: w.label }) });
+        return;
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumePlace, resumePlaceOnPage, orderClaimCurrent, data]);
+
   // Removable chips for every active filter — what's narrowing your results
   // should be visible and one click to undo, not buried in the controls.
   const activeFilters = useMemo(() => {
     const f: Array<{ key: string; label: string; clear: () => void }> = [];
     if (q) f.push({ key: "q", label: `“${q}”`, clear: () => setQ("") });
-    if (location) f.push({ key: "location", label: location, clear: () => setLocation("") });
+    // THE RÉSUMÉ'S PLACE IS ONE CHIP, named as coming from the résumé, and
+    // clearing it clears every filter it set — never a bare "Ohio" the reader
+    // does not remember choosing, nor a "Remote" and a "US" that clear apart.
+    const rp = resumePlace && resumePlaceLive({ location, country, workMode }, resumePlace.applied) ? resumePlace : null;
+    if (rp) {
+      f.push({
+        key: "resumePlace",
+        label: rp.kind === "remote"
+          ? t("boardUi.resumePlaceRemote", "Remote in {{place}} (from your résumé)", { place: rp.label })
+          : t("boardUi.resumePlaceNear", "Near {{place}} (from your résumé)", { place: rp.label }),
+        clear: () => {
+          if (rp.applied.location) setLocation("");
+          if (rp.applied.country) setCountry("");
+          if (rp.applied.workMode === "remote") setWorkMode((prev) => withoutMode(prev, "remote"));
+          setResumePlace(null);
+        },
+      });
+    }
+    if (location && !rp?.applied.location) f.push({ key: "location", label: location, clear: () => setLocation("") });
     // A comma-joined selection cannot be a translation key — asking for
     // `categories.design,legal` resolves to nothing and the chip renders the raw
     // slug list. One field names itself; several get a count, the same way the
@@ -7350,7 +8233,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         clear: () => setExperience(""),
       });
     }
-    if (maxYears) f.push({ key: "maxYears", label: t("jobsPage.maxYearsOption", "Asks {{n}} yrs or fewer", { n: maxYears }), clear: () => setMaxYears(0) });
+    if (maxYears) f.push({ key: "maxYears", label: maxYears === 1 ? t("boardUi.maxYearsOne", "Asks 1 yr or less") : t("jobsPage.maxYearsOption", "Asks {{n}} yrs or fewer", { n: maxYears }), clear: () => setMaxYears(0) });
     // A multi-employer filter gets a count, not a 400-character wall of raw
     // tokens. One employer still shows its name — the resolved display name
     // where the facet knows it, the token only as a last resort.
@@ -7369,7 +8252,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         clear: () => setCompany(""),
       });
     }
-    if (country) {
+    if (country && !rp?.applied.country) {
       const cs = country.split(",").filter(Boolean);
       f.push({
         key: "country",
@@ -7423,6 +8306,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // "workMode.remote,hybrid", which does not exist — the fallback would print
     // the raw comma-joined string at a visitor.
     for (const m of splitModes(workMode)) {
+      if (m === "remote" && rp?.applied.workMode === "remote") continue;
       f.push({
         key: `mode:${m}`,
         label: t(`jobsPage.workMode.${m}`, m),
@@ -7463,7 +8347,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // claiming it is active would name a filter the board is not applying.
     if (category && inclUncat && sortMode !== "salary") f.push({ key: "inclUncat", label: t("jobsPage.chipInclUncat", "+ unsorted"), clear: () => setInclUncat(false) });
     return f;
-  }, [q, location, category, experience, maxYears, company, companyTokens, country, salaryFloor, salaryCeiling, payBasis, statedPayOnly, includeUnstatedPay, hideAgencies, department, vendor, remoteOnly, workMode, employmentType, freshness, companies, activelyHiringOnly, inclUncat, sortMode, landerCompany, landerCompanyName, t]);
+  }, [q, location, category, experience, maxYears, company, companyTokens, country, salaryFloor, salaryCeiling, payBasis, statedPayOnly, includeUnstatedPay, hideAgencies, department, vendor, remoteOnly, workMode, employmentType, freshness, companies, activelyHiringOnly, inclUncat, sortMode, landerCompany, landerCompanyName, resumePlace, t]);
   // S1: search suggestions — recent searches (local), matching companies
   // (served facet), matching category pages, and a curated common-role list.
   // Everything suggested is real and clickable; nothing invented.
@@ -7537,7 +8421,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     { id: "entry", label: t("jobsPage.paEntry", "Entry-level roles"), run: () => setExperience("entry") },
     { id: "salary100", label: t("jobsPage.paSalary", "Stated pay $100k+"), run: () => setSalaryFloor(100000) },
     { id: "clear", label: t("jobsPage.paClear", "Clear all filters"), run: () => activeFilters.forEach((f) => f.clear()) },
-    { id: "saved", label: t("jobsPage.paSaved", "My saved jobs & tracker"), run: () => { window.location.href = "/account"; } },
+    { id: "saved", label: t("jobsPage.paSaved", "My saved jobs & tracker"), run: () => navigate("/account#pipeline") },
     { id: "ghost", label: t("jobsPage.paGhost", "Ghost Job Index"), run: () => { window.location.href = "/ghost-job-index"; } },
     // The uploader's anchor is #upload (ResumeUploader, and Index's hash
     // handler reads only that). The old "scan" anchor named no element and
@@ -8567,7 +9451,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                         {field.median_censored ? (
                           <> {t("jobsPage.fieldMedianCensored", "We did not see half of them come down inside {{d}} days, so there is no typical figure to give.", { d: FILL_SUPPORT_MAX_DAYS })}</>
                         ) : (
-                          <> {t("jobsPage.fieldMedian", "Half of these roles are filled by day {{d}}.", { d: Math.round(field.median_days_to_fill ?? 0) })}</>
+                          <> {t("jobsPage.fieldMedian", "Half of these roles were taken down for good by day {{d}}.", { d: Math.round(field.median_days_to_fill ?? 0) })}</>
                         )}
                         {/* THE TABLE'S OWN DATE, on every clause drawn from it:
                             the stamp of the run that computed the map, and
@@ -8702,7 +9586,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
             // site's name), never an agency's.
             : landerModel.name.name ? { label: t("listing.detail.back", "Back to {{name}}", { name: landerModel.name.name }), onBack: () => closeDetail() } : undefined}
         onApply={() => applyFrom(detailJob)}
-        onCheckFit={() => { void checkFit(detailJob); }}
+        onCheckFit={() => checkFit(detailJob)}
         checkFitBusy={fitFetching === detailJob.id}
         onClose={() => closeDetail()}
         // Hiding the posting from its own pane closes the pane: the card left
@@ -8877,7 +9761,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   const boardHead = jobsBoardHead({ t: headT });
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background" {...holdBaked}>
       <SEO
         title={fieldHead
           ? fieldHead.title
@@ -9149,7 +10033,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 {fieldCurve!.median_censored ? (
                   <> {t("jobsPage.fieldMedianCensored", "We did not see half of them come down inside {{d}} days, so there is no typical figure to give.", { d: FILL_SUPPORT_MAX_DAYS })}</>
                 ) : (
-                  <> {t("jobsPage.fieldMedian", "Half of these roles are filled by day {{d}}.", { d: Math.round(fieldCurve!.median_days_to_fill ?? 0) })}</>
+                  <> {t("jobsPage.fieldMedian", "Half of these roles were taken down for good by day {{d}}.", { d: Math.round(fieldCurve!.median_days_to_fill ?? 0) })}</>
                 )}
                 {coverageBand(fieldCurve!.dated_coverage) === "qualified" && (
                   <> {t("jobsPage.fillCoverageQualifier", "Across the {{pct}}% of these roles that carry a posting date from the company itself.", { pct: asPct(fieldCurve!.dated_coverage) })}</>
@@ -9497,7 +10381,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 )}
                 {MAX_YEARS_STEPS.map((y) => (
                   <option key={y} value={y}>
-                    {t("jobsPage.maxYearsOption", "Asks {{n}} yrs or fewer", { n: y })}
+                    {y === 1 ? t("boardUi.maxYearsOne", "Asks 1 yr or less") : t("jobsPage.maxYearsOption", "Asks {{n}} yrs or fewer", { n: y })}
                   </option>
                 ))}
               </select>
@@ -9611,8 +10495,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                             there is no number: `open` is counted under the same
                             two predicates the filter applies, and an option
                             whose count the server could not state renders as a
-                            bare name rather than as a promise. */}
-                        {c.name}{typeof c.open === "number" ? <span className="text-muted-foreground"> ({c.open})</span> : null}
+                            bare name rather than as a promise. Under any other
+                            filter it is the whole board's figure, so it is not
+                            printed (BOARD-04, companyCountsStillTrue). */}
+                        {c.name}{companyCountsShown && typeof c.open === "number" ? <span className="text-muted-foreground"> ({c.open})</span> : null}
                       </button>
                     ))}
                 </div>
@@ -9938,7 +10824,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 );
               })}
             </div>
-            {(q || activeBoardFilterKeys(filterState).length > 0) && (
+            {canSaveSearch && filterPanelAlwaysOpen && (
               <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => saveCurrentSearch()}>
                 <BookmarkCheck className="w-3.5 h-3.5" />
                 {t("jobsPage.saveSearch", "Save this search")}
@@ -9948,7 +10834,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
 
           {/* Active-filter chips: everything narrowing the results, one click
               to undo each. Hidden while nothing is active. */}
-          {activeFilters.length > 0 && (
+          {(activeFilters.length > 0 || (canSaveSearch && !filterPanelAlwaysOpen)) && (
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
               {activeFilters.map((f) => (
                 <button
@@ -9968,6 +10854,18 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   className="text-[11px] text-muted-foreground hover:text-foreground underline-offset-2 hover:underline ml-1"
                 >
                   {t("jobsPage.clearAll", "Clear all")}
+                </button>
+              )}
+              {/* On a phone the filter panel is folded away, and Save was its
+                  last item: saving a search took opening Filters first. */}
+              {canSaveSearch && !filterPanelAlwaysOpen && (
+                <button
+                  type="button"
+                  onClick={() => saveCurrentSearch()}
+                  className="inline-flex items-center gap-1 min-h-6 text-xs px-2.5 py-1 rounded-full border border-border text-foreground hover:bg-muted transition-colors"
+                >
+                  <BookmarkCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  {t("jobsPage.saveSearch", "Save this search")}
                 </button>
               )}
             </div>
@@ -10328,7 +11226,28 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                     // value overrides an inline default, so nine translated
                     // copies of the old wording would have gone on rendering
                     // (the agentPitchScope lesson).
-                    ? t("jobsPage.orderFitNoDescriptions", "not ranked — none of these postings has a description we can score yet. Search a job title and the roles it finds can be ranked by fit.")
+                    //
+                    // AND ONLY WHEN THAT IS THE CAUSE (MATCH-09, fitHeaderCause):
+                    // the résumé, the allowance, a failed call and scores still
+                    // on their way each have their own sentence.
+                    ? (() => {
+                        const cause = fitHeaderCause(jobs.map((j) => j.id), fits, fitWhy, fitHeldOf);
+                        return (
+                          <span data-fit-header={cause}>
+                            {cause === "resume"
+                              ? t("boardUi.orderFitNoResumeTerms", "not ranked — we recognised no skill or tool in your résumé, so there was nothing to score these postings against. The scorer reads English keywords only.")
+                              : cause === "scoring"
+                                ? t("boardUi.orderFitScoring", "scoring these postings against your résumé…")
+                                : cause === "limit"
+                                  ? t("boardUi.orderFitLimited", "not ranked yet — the fit-scoring allowance is used up for now, so these postings have not been scored.")
+                                  : cause === "failed"
+                                    ? t("boardUi.orderFitFailed", "not ranked — the scorer did not answer for these postings just now.")
+                                    : cause === "unreadable"
+                                      ? t("boardUi.orderFitUnreadable", "not ranked — the scorer could not read these postings: it reads English keywords only, and found no skill or tool it knows in the descriptions we hold.")
+                                      : t("jobsPage.orderFitNoDescriptions", "not ranked — none of these postings has a description we can score yet. Search a job title and the roles it finds can be ranked by fit.")}
+                          </span>
+                        );
+                      })()
                     : scoredCount < jobs.length
                       ? t("jobsPage.orderFitPartial", "ordered by fit — {{n}} of {{m}} scored", { n: scoredCount, m: jobs.length })
                       : t("jobsPage.orderFit", "ordered by fit to your résumé"))
@@ -10552,7 +11471,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   : (
                     <>
                       {t("jobsPage.savedViewEmptyPage", "None of your {{n}} saved postings are among the results loaded here — this narrows the page, not the whole board.", { n: savedIds.size })}{" "}
-                      <Link to="/account" className="link">
+                      <Link to="/account#pipeline" className="link">
                         {t("jobsPage.savedViewOpenTracker", "Open your tracker")}
                       </Link>
                     </>
@@ -10708,7 +11627,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
             )}
             {fitRanking && (
               <span className="text-[11px] text-muted-foreground">
-                {t("jobsPage.fitRankingNote", "Deterministic keyword coverage vs your scanned resume — postings without stored descriptions show no score.")}
+                {t("jobsPage.fitRankingNote", "Ordered by keyword fit score against your scanned résumé — postings without stored descriptions show no score.")}
               </span>
             )}
             {/* A SCORING FAILURE IS RETRYABLE, AND SAYING SO IS THE DIFFERENCE
@@ -11200,11 +12119,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                       {t("jobsPage.salaryStatedOnly", "Sorted by pay, so only roles that state a salary appear here.")}
                     </p>
                   )}
-                  {data?.locationExpandedFrom && Array.isArray(data?.locationSearched) && data.locationSearched.length > 0 && (
+                  {data?.locationExpandedFrom && Array.isArray(data?.locationSearched) && searchedAsPlaces(data.locationExpandedFrom, data.locationSearched).length > 0 && (
                     <p className="text-xs text-muted-foreground mb-2">
                       {t("jobsPage.locationExpanded", "Searched {{from}} as {{places}}.", {
                         from: `“${data.locationExpandedFrom}”`,
-                        places: data.locationSearched.join(", "),
+                        // A name with its own comma ("Columbus, Ohio") needs another mark between names.
+                        places: ((names) => names.join(names.some((n) => n.includes(",")) ? "; " : ", "))(searchedAsPlaces(data.locationExpandedFrom, data.locationSearched)),
                       })}
                     </p>
                   )}
@@ -11280,7 +12200,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               will load until the reset. The error branch below carries its
               own notice when the first page itself was refused. */}
           {budgetRefusal && !(error && errorKind === "budget") && (
-            <BoardBudgetNotice refusal={budgetRefusal} variant="banner" />
+            <>
+              <BoardBudgetNotice refusal={budgetRefusal} variant="banner" />
+              {boardPassRetry}
+            </>
           )}
           {/* Dead deep link. Say what it was (when we know) and offer live
               siblings — a visible answer where there used to be silence.
@@ -11364,7 +12287,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               <div className="text-[13px] min-w-0">
                 <p className="text-foreground">{t("jobsPage.deepLinkFailed", "We couldn't load the posting in that link just now.")}</p>
                 <div className="mt-1 flex flex-wrap gap-3">
-                  <button type="button" className="text-[13px] font-semibold text-primary hover:underline" onClick={() => void resolveDeepLink(deepLinkFailed)}>
+                  <button type="button" className="text-[13px] font-semibold text-primary hover:underline" disabled={deepLinkRetrying} onClick={() => void retryDeepLink(deepLinkFailed)}>
                     {t("jobsPage.retry", "Try again")}
                   </button>
                   <button type="button" className="text-[13px] text-muted-foreground hover:underline" onClick={() => { setDeepLinkFailed(null); dropJobParam(); }}>
@@ -11396,9 +12319,13 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               ))}
             </ul>
           ) : error && errorKind === "budget" && budgetRefusal ? (
-            // NO RETRY: the allowance resets at 00:00 UTC and a retry before
-            // then is a second refused request.
-            <BoardBudgetNotice refusal={budgetRefusal} />
+            // NO RETRY OF AN ALLOWANCE: it resets at 00:00 UTC and a retry
+            // before then is a second refused request. A browser check that
+            // did not finish is the one refusal with a retry (boardPassRetry).
+            <>
+              <BoardBudgetNotice refusal={budgetRefusal} />
+              {boardPassRetry && <div className="text-center">{boardPassRetry}</div>}
+            </>
           ) : error ? (
             <div className="py-16 text-center">
               <p className="text-sm text-muted-foreground mb-3">
@@ -11698,8 +12625,13 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                     The runners-up are offered rather than merged: a career with
                     two honest readings is common, and picking one silently
                     would hide the other. */}
+                {fitRanking && resumeDescriptionDropped > 0 && (
+                  <span className="block text-xs text-muted-foreground mt-1">
+                    {t("boardUi.resumeDescriptionOnlyHidden", "{{n}} postings that name “{{role}}” only in their description are left out — search it yourself to see them.", { n: resumeDescriptionDropped, role: q })}
+                  </span>
+                )}
                 {fitRanking && fitTerms.length > 0 && (
-                  <span className="block text-[12px] text-muted-foreground mt-1">
+                  <span className="block text-xs text-muted-foreground mt-1">
                     {fitTerms[0] === q
                       ? t("jobsPage.fitTermsSearched", "“{{role}}” came from your résumé — clear it to browse everything.", { role: q })
                       : t("jobsPage.fitTermsAvailable", "From your résumé:")}{" "}
@@ -12012,8 +12944,14 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   </p>
                 ) : null;
               })()}
-              {category && benchmarks?.[category] && (
+              {/* THE FIELD'S FIGURE, ONLY OVER THE FIELD'S PAGE (BOARD-01). The
+                  benchmark is one median per field across the whole board;
+                  under a place, a band, an employer or a search it went on
+                  printing that board-wide figure over a page it does not
+                  describe. Shown while the field is the only thing bound. */}
+              {category && categoryOnly && benchmarks?.[category] && (
                 <p
+                  data-field-pay-line=""
                   className="text-xs text-muted-foreground mb-3 -mt-2"
                   title={t("jobsPage.benchmarkTip", "Median of the annualized lower bounds companies publish themselves (hourly and monthly rates annualized), computed over this field's dominant stated currency only — never converted, never mixed. Live from this board — not a survey or an estimate.")}
                 >
@@ -12107,9 +13045,11 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   // own sufficiency flag, so a thin field says nothing.
                   const cardField = job.category ? fillCurveByCategory?.[job.category] ?? null : null;
                   const cardOutstays = outstaysFieldHorizon(d, cardField);
-                  const fit = fitRanking ? fits[job.id] : undefined;
-                  const gaps = fitRanking ? (misses[job.id] ?? []) : [];
-                  const strengths = fitRanking ? (hits[job.id] ?? []) : [];
+                  // A posting checked on its own shows its answer with ranking off too.
+                  const shownFit = fitRanking || checkedIds.has(job.id);
+                  const fit = shownFit ? fits[job.id] : undefined;
+                  const gaps = shownFit ? (misses[job.id] ?? []) : [];
+                  const strengths = shownFit ? (hits[job.id] ?? []) : [];
                   // Calibrated on live data: full JDs are keyword-dense, so a
                   // strong same-field resume covers ~20-24% of recognized terms
                   // and a cross-field one ~3%. Show a qualitative tier (precise
@@ -12165,9 +13105,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                         hideEmployer: landerOneEmployer && !!job.token && (landerScope ?? [landerCompany]).includes(job.token),
                         selected: detailJob?.id === job.id,
                       }}
-                      href={jobDetailHref(job.id)}
-                      fit={fit === null ? { kind: "unscored", reason: fitWhy[job.id] } : typeof fit === "number" ? { kind: "score", pct: fit } : null}
-                      fitKeywords={fitRanking ? { have: strengths, missing: gaps } : undefined}
+                      href={boardCardLink(job.id, bakedPath).href}
+                      hrefRel={boardCardLink(job.id, bakedPath).rel}
+                      fit={fit === null ? { kind: "unscored", reason: cardFitWhy(fitWhy[job.id]) } : typeof fit === "number" ? { kind: "score", pct: fit } : null}
+                      fitKeywords={shownFit ? { have: strengths, missing: gaps } : undefined}
                       saved={savedIds.has(job.id)}
                       applied={appliedIds.has(job.id)}
                       viewed={viewedIds.has(job.id)}
@@ -12402,7 +13343,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                       }}
                       onOpen={() => { void openDetail(job); }}
                       onToggleSave={() => saveOrOpenTracker(job)}
-                      onCheckFit={() => { void checkFit(job); }}
+                      onCheckFit={() => checkFit(job)}
                       checkFitBusy={fitFetching === job.id}
                       menu={postingMenu(job)}
                       liProps={{
@@ -12440,11 +13381,19 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   decides only when the server is silent on hasMore. */}
               {data && data.hasMore !== false && (data.hasMore === true || typeof data.total !== "number" || jobs.length < pageTotalCount) && (
                 <div className="text-center mt-6">
+                  {/* TOO DEEP IS NOT A FAILURE TO RETRY (BOARD-02): the board
+                      does not serve this list any further down, so the button
+                      is gone and the sentence says what reaches the rest. */}
+                  {loadMoreTooDeep && (
+                    <p className="text-sm text-muted-foreground" data-load-more-too-deep="">
+                      {t("boardUi.loadMoreTooDeep", "The board does not page any further down this list. Narrow it with a job title, a place or a field to reach the roles below.")}
+                    </p>
+                  )}
                   {/* A failed "Load more" keeps every job already on screen and
                       retries in place. It used to replace the whole list with
                       an error card — one flaky request on a phone wiping out
                       several minutes of scrolling, with no way back to it. */}
-                  {loadMoreError && (
+                  {!loadMoreTooDeep && loadMoreError && (
                     <p className="text-sm text-muted-foreground mb-2">
                       {t("jobsPage.loadMoreFailed", "Couldn't load more just now — your results are still here.")}
                     </p>
@@ -12459,10 +13408,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                       then dead for good. `refreshing` now covers the debounce
                       as well as the request in flight, so this disables for
                       exactly as long as the offer would be false. */}
+                  {!loadMoreTooDeep && (
                   <Button variant="outline" disabled={loadingMore || refreshing} onClick={() => fetchJobs(data?.nextOffset ?? jobs.length)} className="gap-2">
                     {(loadingMore || refreshing) && <Loader2 className="w-4 h-4 animate-spin" />}
                     {loadMoreError ? t("jobsPage.loadMoreRetry", "Try again") : t("jobsPage.loadMore", "Load more")}
                   </Button>
+                  )}
                 </div>
               )}
               {/* THE END OF A LIST IS A STATE, NOT AN ABSENCE. Under the gate
@@ -12819,7 +13770,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         open={!!detailJob && !isDesktop}
         onClose={() => closeDetail()}
         onApply={detailJob ? () => applyFrom(detailJob) : undefined}
-        onCheckFit={detailJob ? () => { void checkFit(detailJob); } : undefined}
+        onCheckFit={detailJob ? () => checkFit(detailJob) : undefined}
         checkFitBusy={!!detailJob && fitFetching === detailJob.id}
         onToggleSave={detailJob ? () => saveOrOpenTracker(detailJob) : undefined}
         saved={!!detailJob && savedIds.has(detailJob.id)}
@@ -12827,6 +13778,29 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       >
         {!isDesktop ? renderDetail(true) : null}
       </PostingSheet>
+
+      {/* CHECK FIT, IN PLACE: one click with a résumé the board holds, two
+          without (FitCheckPanel). A sheet on a phone, a dialog on a wide screen. */}
+      <FitCheckPanel
+        job={fitCheckJob ? { id: fitCheckJob.id, title: fitCheckJob.title, company: listingEmployer(fitCheckJob) } : null}
+        onClose={closeFitCheck}
+        phone={!isDesktop}
+        findResume={resolveFitResume}
+        onResumeAdded={fitCheckResumeAdded}
+        description={fitCheckJob ? () => fitCheckDescription(fitCheckJob) : undefined}
+        onScored={fitCheckScored}
+        onTailor={(_j, pasted) => { if (fitCheckJob) tailorFromFit(fitCheckJob, pasted); }}
+        signedIn={!!session}
+        userId={session?.user.id ?? null}
+        onGoogle={(_j, outcome) => { if (fitCheckJob) fitCheckGoogle(fitCheckJob, outcome); }}
+        onFullReport={(_j, resume, pasted) => (fitCheckJob ? fitCheckFullReport(fitCheckJob, resume, pasted) : false)}
+        noDescription={!!fitCheckJob && fitCheckNoDescription(fitCheckJob)}
+        postingUrl={fitCheckJob ? cleanApplyUrl(fitCheckJob.applyUrl) : null}
+        known={fitCheckReturned ?? (fitCheckJob && typeof fits[fitCheckJob.id] === "number"
+          ? { kind: "score", pct: fits[fitCheckJob.id] as number, matched: (hits[fitCheckJob.id] ?? []).slice(0, 6), missing: (misses[fitCheckJob.id] ?? []).slice(0, 4) }
+          : null)}
+        addedNote={t("fitCheck.addedBoardLater", "Close this and every job on the board shows your fit. This one stays at the top.")}
+      />
 
       {/* Apply-agent: draft grounded answers to a Greenhouse posting's real
           questions. Human reviews/edits, then applies on the company's own site. */}
@@ -13194,6 +14168,43 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           )}
         </DialogContent>
       </Dialog>
+      {/* NEW JOBS BY EMAIL, NO ACCOUNT (2026-12-06, JobAlertSignup.tsx): the
+          view's own filters, for a reader with no saved searches to keep. */}
+      {/* SHARE THIS SEARCH (2026-12-08): any reader, once a search or filter is set. */}
+      {(q.trim() || category || company || country || workMode || location.trim()) && (
+        <div className="container mt-10">
+          <ShareSearchLink />
+        </div>
+      )}
+      {!session && (() => {
+        const qText = q.trim();
+        const one = (v: string, re: RegExp) => (re.test(v) ? v : undefined);
+        const companies = company ? company.split(",").map((c) => c.trim()).filter(Boolean) : [];
+        const params: JobAlertParams = {
+          q: qText || undefined,
+          category: category || undefined,
+          companies: companies.length ? companies : undefined,
+          country: one(country, /^[A-Za-z]{2}$/),
+          workMode: one(workMode, /^(remote|hybrid|onsite)$/),
+          location: location.trim() || undefined,
+        };
+        const label = landerCompany && landerCompanyName
+          ? t("jobAlerts.labelCompany", "jobs at {{company}}", { company: landerCompanyName })
+          : category
+            ? t("jobAlerts.labelField", "{{field}} jobs", { field: t(`jobsPage.categories.${category}`, category) })
+            : qText
+              ? t("jobAlerts.labelSearch", "“{{q}}” jobs", { q: qText.slice(0, 60) })
+              : t("jobAlerts.labelAll", "jobs");
+        return (
+          <div className="container mt-10">
+            <JobAlertSignup params={params} label={label} page={typeof window === "undefined" ? "/jobs" : window.location.pathname} />
+          </div>
+        );
+      })()}
+      {/* CRAWL18B-4: the bake's posting-page and field links, drawn again for the rendered page. */}
+      <BoardLanderLinks field={landerCategory ?? null} token={landerCompany && !landerCollision ? landerCompany : null} />
+      {/* Older roles still open (31-90 days, its own list; never in the search above): job-board .112. */}
+      {landerCompany && !landerCollision && <OlderRolesStillOpen companyToken={landerCompany} />}
       {/* Lander hub: other companies hiring in this company's dominant field. */}
       {landerCompany && !landerCollision && <SimilarCompanies companyToken={landerCompany} />}
       <Footer />

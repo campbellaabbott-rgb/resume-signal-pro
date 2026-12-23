@@ -40,6 +40,7 @@ vi.mock("@/lib/invoke-job-board", () => ({
   invokeJobBoard: vi.fn(async ({ body }: { body: Record<string, unknown> }) => { h.bodies.push(body); return { data: h.answer(body) }; }),
 }));
 
+import { SavedSearchNews } from "@/components/account/SavedSearchNews";
 import { SavedSearchesCard } from "@/components/account/SavedSearchesCard";
 
 beforeEach(() => {
@@ -65,18 +66,27 @@ describe("the badge probe", () => {
 });
 
 describe("the headline", () => {
-  it("prints the exact sum when no count was capped", async () => {
-    render(<MemoryRouter><SavedSearchesCard /></MemoryRouter>);
+  // acct 12-22: one job can match both searches, so two searches' counts are
+  // never summed into a total; one search's count is printed exactly.
+  it("prints one search's exact count", async () => {
+    h.answer = (b) => ({ total: b.q === "nurse" ? 6 : 0 });
+    render(<MemoryRouter><SavedSearchNews /></MemoryRouter>);
     await waitFor(() => expect(document.querySelector("[data-new-headline]")).not.toBeNull());
     const el = document.querySelector("[data-new-headline]")!;
     expect(el.getAttribute("data-new-headline")).toBe("exact");
     expect(el.textContent).toMatch(/^6 new jobs match/);
   });
 
-  it("says N+ when a count it adds is the board's cap", async () => {
-    h.answer = (b) => (b.q === "nurse" ? { total: 10_000, countCapped: true } : { total: 12 });
-    render(<MemoryRouter><SavedSearchesCard /></MemoryRouter>);
+  it("gives no total when two searches have news", async () => {
+    render(<MemoryRouter><SavedSearchNews /></MemoryRouter>);
+    await waitFor(() => expect(document.querySelector('[data-new-headline="several"]')).not.toBeNull());
+    expect(document.querySelector("[data-new-headline]")!.textContent).toBe("New jobs for your saved searches since your last visit");
+  });
+
+  it("says N+ when the one search's count is the board's cap", async () => {
+    h.answer = (b) => (b.q === "nurse" ? { total: 10_000, countCapped: true } : { total: 0 });
+    render(<MemoryRouter><SavedSearchNews /></MemoryRouter>);
     await waitFor(() => expect(document.querySelector('[data-new-headline="capped"]')).not.toBeNull());
-    expect(document.querySelector("[data-new-headline]")!.textContent).toBe("10,012+ new jobs match your saved searches since your last visit");
+    expect(document.querySelector("[data-new-headline]")!.textContent).toBe("10,000+ new jobs match your saved searches since your last visit");
   });
 });

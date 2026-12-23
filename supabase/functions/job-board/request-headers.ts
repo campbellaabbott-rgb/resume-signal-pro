@@ -6,8 +6,7 @@
 export const WORKDAY_ACCEPT_LANGUAGE = "en-US,en;q=0.9";
 const ENGLISH = { "Accept-Language": WORKDAY_ACCEPT_LANGUAGE };
 
-// Per isolate: true = this site refused the runtime's language and answered in
-// English; false = it answered the runtime's language.
+// Rationale: docs/job-board-index-notes.md#n2049-const-siteneedsenglish-new-map-string-bo
 const siteNeedsEnglish = new Map<string, boolean>();
 const MEMO_CAP = 4096;
 
@@ -27,21 +26,7 @@ function remember(site: string, english: boolean): void {
   siteNeedsEnglish.set(site, english);
 }
 
-/**
- * Send one request, naming a language only where the runtime's is refused.
- *
- * Deno's fetch sends `Accept-Language: *` when the caller names none. Most
- * Workday tenants answer it in their own default language (Desjardins and
- * CBC/Radio-Canada in French), and what the board stores was read that way;
- * some tenants with no such language answer it with HTTP 500 (Truist, Geico,
- * 7-Eleven, WVU Medicine; 200 under en-US). So: the runtime's language first,
- * asked twice, and English only when a site never seen answering it refuses
- * both. The memo is read after every answer, because a chunk's pages are in
- * flight together: a site seen answering `*` meanwhile keeps a 500 a failed
- * read and never takes an English answer, except on the list's first page.
- * An English-only site pays two refusals per page in flight before its first
- * English answer, then none.
- */
+// Rationale: docs/job-board-index-notes.md#n2050-export-async-function-withworkdaylanguag
 export async function withWorkdayLanguage(
   url: string,
   headers: HeadersInit | undefined,

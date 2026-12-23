@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import i18n from "@/i18n";
+import { pinDocumentLang } from "@/i18n";
 
 /**
  * Keep <html lang> on the language a page is WRITTEN in (register L4-15).
@@ -10,14 +10,15 @@ import i18n from "@/i18n";
  * ran, German text was announced to screen readers as English and the DOM
  * contradicted the page's own hreflang. A page with fixed-language content
  * calls this; leaving it hands the attribute back to the UI language.
+ *
+ * It PINS the language (src/i18n/index.ts, pinDocumentLang) rather than
+ * writing it once: a reader's own locale that finishes loading after the
+ * page mounted fires languageChanged, and that write used to replace the
+ * page's language with the reader's (L4-15).
  */
 export function useDocumentLang(lang: string | null | undefined): void {
   useEffect(() => {
     if (!lang || typeof document === "undefined") return;
-    const el = document.documentElement;
-    el.lang = lang;
-    return () => {
-      el.lang = i18n.language || "en";
-    };
+    return pinDocumentLang(lang);
   }, [lang]);
 }

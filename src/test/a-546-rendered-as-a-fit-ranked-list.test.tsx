@@ -30,7 +30,9 @@ import { LiveMatches } from "../components/LiveMatches";
 
 const ROOT = resolve(__dirname, "../..");
 const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
-const LIVE = strip(readFileSync(resolve(ROOT, "src/components/LiveMatches.tsx"), "utf8"));
+// The card renders lib/resume-matches' findResumeMatches (2026-12-19): the
+// pipeline these pins read is that file, together with the card's own copy.
+const LIVE = strip(readFileSync(resolve(ROOT, "src/components/LiveMatches.tsx"), "utf8")) + "\n" + strip(readFileSync(resolve(ROOT, "src/lib/resume-matches.ts"), "utf8"));
 
 type Call = { fn: string; body: Record<string, unknown> };
 const calls = (): Call[] => invoke.mock.calls.map((c) => ({ fn: c[0] as string, body: (c[1] as { body?: Record<string, unknown> } | undefined)?.body ?? {} }));
@@ -93,7 +95,7 @@ describe("a 546 rendered as a fit-ranked list", () => {
   });
 
   it("a batch without `fits` — transport error or a 2xx error body — is counted, not ranked", () => {
-    expect(LIVE).toMatch(/const \{ data, error \} = await supabase\.functions\.invoke\("job-fit"/);
+    expect(LIVE).toMatch(/\(\{ data, error \} = await withTimeout\(supabase\.functions\.invoke\("job-fit"/);
     expect(LIVE).toMatch(/if \(error \|\| !payload\?\.fits\)/);
     expect(LIVE).toMatch(/fitFailed \+= ids\.length;/);
     expect(LIVE, "a row no scorer call answered for cannot be in a fit-ranked list").toMatch(/\.filter\(\(j\) => String\(j\.id\) in fits\)/);
@@ -158,12 +160,13 @@ describe("a 546 rendered as a fit-ranked list", () => {
   });
 
   it("behaviour: Try again re-scores, and a batch that failed once can succeed", async () => {
-    boardMock((ids, nth) => (nth < 2 ? { data: { code: "WORKER_RESOURCE_LIMIT" } } : scored(ids)));
+    // Two batches, each asked twice (2026-12-21), all four unanswered.
+    boardMock((ids, nth) => (nth < 4 ? { data: { code: "WORKER_RESOURCE_LIMIT" } } : scored(ids)));
     mount();
     const retry = await screen.findByRole("button", { name: /Try again/i });
     fireEvent.click(retry);
     await waitFor(() => expect(screen.getAllByRole("listitem").length).toBe(5));
     expect(screen.queryByText(/could not be scored just now/)).toBeNull();
-    expect(fitCalls().length).toBe(4);
+    expect(fitCalls().length).toBe(6);
   });
 });

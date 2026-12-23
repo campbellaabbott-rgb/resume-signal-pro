@@ -23,6 +23,23 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  { id: "jobsForYouInYourAccountAndANewAccountGetsThereInOneStep", date: "2026-12-20", tags: ["new"] },
+  { id: "theTrackerShowsWhatTheBoardKnowsAboutEachApplication", date: "2026-12-20", tags: ["new", "improved"] },
+  { id: "yourMarketAndKnowYourNumberShowWhatPostingsForYourRoleState", date: "2026-12-20", tags: ["new"] },
+  { id: "interviewPrepFromThePostingAndFollowTheCompaniesYouWant", date: "2026-12-20", tags: ["new"] },
+  { id: "everyEmailYourAccountCanGetIsInOnePlaceAndSignUpLinksWorkOnAnyDevice", date: "2026-12-20", tags: ["improved", "fixed"] },
+  { id: "aChicagoSearchCoversItsSuburbsAndSearchesFromYourResumeLookWhereYouLive", date: "2026-12-20", tags: ["improved"] },
+  { id: "ourConnectorInClaudeAndChatGptTakesAJobHoweverItIsSent", date: "2026-12-20", tags: ["improved", "fixed"] },
+  { id: "arriveLogisticsIbottaAndSpotHeroJoinTheBoardAndTheHomepageLoadsSooner", date: "2026-12-20", tags: ["new", "improved"] },
+  { id: "freeJobAlertsByEmailForTheRolesYouWant", date: "2026-12-14", tags: ["new"] },
+  { id: "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty", date: "2026-12-14", tags: ["new"] },
+  { id: "theTrackerListsEveryApplicationAndDatesAMoveTheDayItMoved", date: "2026-11-22", tags: ["fixed"] },
+  { id: "theBoardSaysWhenToNarrowASearchAndWhenYourResumeIsWhyItCannotOrderByFit", date: "2026-11-22", tags: ["fixed", "improved"] },
+  { id: "theFreeReportCountsEveryRedFlagAndMoreJobTitlesGetTheRightAdvice", date: "2026-11-22", tags: ["fixed", "improved"] },
+  { id: "theHomepageScansTailoringIsNotesAndProMembersAreAskedToSignInFirst", date: "2026-11-22", tags: ["fixed"] },
+  { id: "thePaidAnalysisSaysWhatThePostingAsksForAndTheAtsDefensePdfPrintsCleanly", date: "2026-11-22", tags: ["fixed"] },
+  { id: "ourConnectorInClaudeSaysWhatASearchGotWrong", date: "2026-11-22", tags: ["improved", "fixed"] },
+  { id: "pagesInAnotherLanguageHaveAHeaderAndFooterInThatLanguageAndFieldPagesNameTheirRoles", date: "2026-11-22", tags: ["improved"] },
   { id: "boardSearchesReadBothSpellingsAndListMoreEmployers", date: "2026-11-21", tags: ["new", "improved"] },
   { id: "companyPagesSayWhenAFigureCountsAWholeHiringSystem", date: "2026-11-21", tags: ["fixed"] },
   { id: "figuresDatesReleaseNotesAndSkipLinkFollowYourLanguage", date: "2026-11-21", tags: ["fixed", "improved"] },

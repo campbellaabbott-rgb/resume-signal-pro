@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check for deploy credentials
         id: creds
@@ -79,7 +79,7 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         if: steps.creds.outputs.ready == 'true'
         with:
           version: latest
@@ -104,13 +104,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # This commit and its parents; the commit main pointed at before the
           # push is fetched below when it is further back.
           fetch-depth: 2
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
 
@@ -123,8 +123,11 @@ jobs:
       # one's OPTIONS preflight answers, and requires this commit's build or a
       # later one: the rule section 49 and the deploy message use. A function
       # that does not answer, or names no build, is "not verified", and that
-      # is not "OK", so the run fails. RED WHILE PRODUCTION LAGS THIS PUSH, BY
-      # DESIGN: deploy through Lovable, then re-run this job.
+      # is not "OK", so the run fails. PRODUCTION LAGGING THIS PUSH IS A
+      # WARNING, not a red run (2026-12-20): every function deploy is the
+      # owner's Lovable step, so main is ahead of production after each merge
+      # by design. The warning names each function and both builds; re-run
+      # this job after the Lovable deploy to see "Deploy verified".
       - name: Compare the live build of every function this push changed against this commit
         env:
           BEFORE: ${{ github.event.before }}

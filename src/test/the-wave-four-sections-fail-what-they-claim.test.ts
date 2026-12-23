@@ -266,7 +266,7 @@ describe("82: the keyless surface", () => {
     expect(fails(lines), show(lines)).toEqual([]);
     for (const re of [
       /agent-mcp preflight x-fn-build = agent-mcp\.2026-(10-11|1[12]-[0-3]\d)\./, /instructions open with search_jobs/, /six apply rules/, /no price and no Agent plan/,
-      /names the ten keyless tools/, /no oauth2 scheme/, /bytes \(want 25,000 or less\)/, /four explicit boolean hints/, /no retired apply-agent tool/,
+      /names the 12 keyless tools/, /no oauth2 scheme/, /bytes \(want 25,000 or less\)/, /four explicit boolean hints/, /no retired apply-agent tool/,
       /read as ChatGPT names no price/, /Greenhouse and Recruitee only/, /four keyless prompts/, /takes no CV argument/,
       /board_stats answers and is never counted/, /malformed id is refused in band before anything is counted/,
       /keyless search_jobs answers/, /keyless fetch answers/, /keyless get_jobs answers/, /keyless check_jobs_open answers/,
@@ -295,7 +295,7 @@ describe("82: the keyless surface", () => {
       init: { match: `^POST ${esc(MCP)} ua= .*"method":"initialize"`, body: JSON.stringify(init) },
       prompts: { match: `^POST ${esc(MCP)} ua= .*"method":"prompts/list"`, body: JSON.stringify(prompts) },
     }));
-    for (const re of [/names the ten keyless tools/, /no oauth2 scheme/, /no retired apply-agent tool/, /no price and no Agent plan/, /takes no CV argument/]) {
+    for (const re of [/names the 12 keyless tools/, /no oauth2 scheme/, /no retired apply-agent tool/, /no price and no Agent plan/, /takes no CV argument/]) {
       expect(has(lines, "FAIL", re), `${re}${show(lines)}`).toBe(true);
     }
   });
@@ -489,6 +489,28 @@ describe("the wave-3 agent lines judge what replaced the agent once a wave-4 bui
     // ... and a copy that states neither sentence still FAILs.
     const blank = run(["73-wave3-agents-api.sh"], routes.map((r) => (r.match.includes("site\\.test/agents ") ? { ...r, body: "<p>withheld until SmartRecruiters (SAP) permits it.</p>" } : r))).lines;
     expect(has(blank, "FAIL", /\/agents crawler copy states the host allowance/), show(blank)).toBe(true);
+  });
+
+  it("73: from public-api 2026-11-19.1 on (OD16) the withheld-list line is INFO; on the build before it a list without usajobs still FAILs", () => {
+    const base = (apiBuild: string): Route[] => [
+      { match: `^OPTIONS ${esc(MCP)} `, headers: { "x-fn-build": "agent-mcp.2026-11-19.1" } },
+      { match: "^OPTIONS https://p\\.supabase\\.co/functions/v1/public-api ", headers: { "x-fn-build": apiBuild } },
+      { match: "^OPTIONS https://p\\.supabase\\.co/functions/v1/([a-z-]+) ", headers: { "x-fn-build": "x.2026-10-11.99" } },
+      { match: "^GET https://p\\.supabase\\.co/functions/v1/public-api/v1 ", body: JSON.stringify({ apiVersion: "2026-11-19.1", restrictions: { excludedSources: ["smartrecruiters"] } }) },
+      fromReal("init", `^POST ${esc(MCP)} ua= .*"method":"initialize"`),
+      fromReal("tools", `^POST ${esc(MCP)} ua= .*"method":"tools/list"`),
+      fromReal("guide", `^POST ${esc(MCP)} ua=[^ ]* .*"method":"resources/read".*guide`),
+      fromReal("search", tool("search_jobs")),
+      { match: "^POST https://p\\.supabase\\.co/functions/v1/job-board ", body: JSON.stringify({ jobs: [] }) },
+      { match: "^GET https://p\\.supabase\\.co/rest/v1/rpc/", status: 401, body: JSON.stringify({ code: "42501" }) },
+    ];
+    const od16 = run(["73-wave3-agents-api.sh"], base("public-api.2026-11-19.1")).lines;
+    expect(has(od16, "INFO", /\/v1 restrictions\.excludedSources = \["smartrecruiters"\]: public-api 2026-11-19\.1 or later hands on labelled federal rows \(OD16\)/), show(od16)).toBe(true);
+    expect(has(od16, "FAIL", /restrictions\.excludedSources/), show(od16)).toBe(false);
+    expect(has(od16, "PASS", /public-api preflight x-fn-build = public-api\.2026-11-19\.1/), show(od16)).toBe(true);
+    // TEETH: the build before OD16 with the same list is the wave-3 claim broken.
+    const pre = run(["73-wave3-agents-api.sh"], base("public-api.2026-11-18.2")).lines;
+    expect(has(pre, "FAIL", /\/v1 restrictions\.excludedSources = \["smartrecruiters"\] \(want usajobs and smartrecruiters\)/), show(pre)).toBe(true);
   });
 
   /** The 5n block, cut from the verifier and run in bash against the fake curl. */

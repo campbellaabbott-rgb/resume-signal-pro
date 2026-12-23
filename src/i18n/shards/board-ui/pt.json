@@ -24,6 +24,25 @@
     "unscoredResumeTerms": "Sem pontuação — não reconhecemos nenhuma habilidade nem ferramenta no seu currículo",
     "unscoredResumeTermsBody": "O avaliador lê apenas palavras-chave em inglês e não encontrou nenhuma no seu currículo, então não havia nada para comparar com esta vaga. Não há porcentagem aqui; é a ausência de uma medição, não uma medição fraca.",
     "unscoredResumeTermsTip": "Sem pontuação: o avaliador não reconheceu nenhuma habilidade nem ferramenta no seu currículo (ele lê apenas palavras-chave em inglês), então não havia nada para comparar. Não é uma pontuação baixa — é a falta de pontuação.",
-    "matchesNoneForRole": "Não encontramos vagas abertas para {{role}} agora, então estas são vagas da sua área — pontuadas com base no seu currículo, não encontradas por ele."
+    "matchesNoneForRole": "Não encontramos vagas abertas para {{role}} agora, então estas são vagas da sua área — pontuadas com base no seu currículo, não encontradas por ele.",
+    "loadMoreTooDeep": "O quadro não pagina mais abaixo nesta lista. Restrinja-a com um cargo, um local ou uma área para chegar às vagas que ficam abaixo.",
+    "orderFitNoResumeTerms": "sem ordenação — não reconhecemos nenhuma habilidade nem ferramenta no seu currículo, então não havia nada com que pontuar estas vagas. O avaliador lê apenas palavras-chave em inglês.",
+    "orderFitScoring": "pontuando estas vagas com o seu currículo…",
+    "orderFitLimited": "ainda sem ordenação — a cota de pontuação de afinidade está esgotada por enquanto, então estas vagas não foram pontuadas.",
+    "orderFitFailed": "sem ordenação — o avaliador não respondeu para estas vagas agora mesmo.",
+    "orderFitUnreadable": "sem ordenação — o avaliador não conseguiu ler estas vagas: ele lê apenas palavras-chave em inglês e não reconheceu nenhuma habilidade nem ferramenta nas descrições que temos.",
+    "resumePlaceNear": "Perto de {{place}} (do seu currículo)",
+    "resumePlaceRemote": "Remoto em {{place}} (do seu currículo)",
+    "resumePlaceWidened": "Há poucas vagas perto de {{from}} agora, então ampliamos para vagas remotas em {{to}}.",
+    "resumePlaceWidenedCity": "Há poucas vagas em {{from}} agora, então ampliamos para todo o estado: {{to}}.",
+    "maxYearsOne": "Pede 1 ano ou menos",
+    "savedAlertOn": "O alerta por e-mail está ativado: avisaremos quando novas vagas combinarem.",
+    "resumeDescriptionOnlyHidden": "{{n}} vagas que citam “{{role}}” só na descrição ficaram de fora — pesquise você mesmo para vê-las.",
+    "matchesSearchedNear": "Pesquisamos {{role}} perto de {{place}} nos sites de vagas das empresas — a profissão e o local que este currículo indica — e ordenamos com a mesma pontuação de compatibilidade determinística do seu relatório.",
+    "matchesSearchedWidened": "Há poucas vagas de {{role}} em {{city}} agora, então pesquisamos em todo {{place}} — a profissão e o local que este currículo indica — e ordenamos com a mesma pontuação de compatibilidade determinística do seu relatório.",
+    "matchesSearchedRemote": "Pesquisamos vagas remotas de {{role}} em {{place}} nos sites de vagas das empresas — a profissão e o local que este currículo indica — e ordenamos com a mesma pontuação de compatibilidade determinística do seu relatório.",
+    "applyUndo": "Não me candidatei",
+    "applyUndone": "Desfeito. Seu acompanhamento está como antes.",
+    "applyUndoFailed": "Não foi possível desfazer. Confira o status desta vaga na sua conta."
   }
 }

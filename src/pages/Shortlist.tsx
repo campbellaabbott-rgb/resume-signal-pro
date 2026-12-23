@@ -13,8 +13,12 @@
 //   notice is logged as sent only when the employer says it went out (S14X-163)
 // - A role is read by its role id, in pages; a failed read is shown and
 //   nothing is ranked from a partial read (S14X-075)
+// - The page speaks the reader's language from the "shortlist" shard (SH-M1);
+//   the notice templates and the uploader's confirmation stay in the English
+//   they are logged in
 
 import { useEffect, useMemo, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate, Link } from "react-router-dom";
 import {
   Briefcase, Plus, Loader2, ChevronDown, ChevronUp, Scale, FileDown,
@@ -30,6 +34,7 @@ import { csvDocument } from "@/lib/spreadsheet-safe-csv";
 import { readRoleCandidates, readRoleDecisions, readRoleNotices, withoutEmbed } from "@/lib/shortlist-reads";
 import { readShortlistRefusal } from "@/lib/shortlist-refusal";
 import { date as fmtDate, dateTime as fmtDateTime } from "@/lib/format";
+import { parseFailureCopy } from "@/lib/parse-failure-copy";
 import { readTextFile } from "@/lib/resumeText";
 import { SHORTLIST_ATTESTATION_TEXT } from "../../supabase/functions/_shared/shortlist-attestation";
 import { PLANTED_INSTRUCTIONS_FLAG } from "../../supabase/functions/_shared/planted-instructions";
@@ -121,9 +126,37 @@ export function shortlistAuditCsv(
   }));
 }
 
-// The employer's workspace is written in English, and so are its dates
-// (S14X-255): with no locale they followed the browser's language instead.
-const EN = { lng: "en" } as const;
+type Translate = (key: string, options?: Record<string, unknown>) => string;
+
+/**
+ * What a refused upload says (S11-111). supabase-js answers a parser's non-2xx
+ * with the Response on error.context: its code names the refusal (a rate limit,
+ * a scanned PDF, a locked file) and its Retry-After when uploads open again.
+ * Every refusal used to read "couldn't extract enough text", a 429 included.
+ */
+export async function uploadRefusalText(t: Translate, err: unknown, lng: string): Promise<string> {
+  const res = (err as { context?: unknown } | null)?.context as { status?: unknown; clone?: () => { json: () => Promise<unknown> }; headers?: { get: (h: string) => string | null } } | undefined;
+  const status = typeof res?.status === "number" ? res.status : null;
+  let body: Record<string, unknown> | null = null;
+  if (status != null && typeof res?.clone === "function") {
+    try {
+      const parsed = await res.clone().json();
+      if (parsed && typeof parsed === "object") body = parsed as Record<string, unknown>;
+    } catch { body = null; }
+  }
+  const headerSeconds = Number(res?.headers?.get?.("Retry-After") ?? NaN);
+  const bodySeconds = Number(body?.retryAfterSeconds ?? NaN);
+  const seconds = headerSeconds > 0 ? headerSeconds : bodySeconds > 0 ? bodySeconds : null;
+  const copy = parseFailureCopy(t, body) ?? (status === 429 ? parseFailureCopy(t, { code: "rate_limited_function" }) : null);
+  if (copy) {
+    const stop = lng.startsWith("hi") ? "।" : ".";
+    const title = copy.title.trim();
+    const joined = /[.!?。।]$/.test(title) ? `${title} ${copy.description}` : `${title}${stop} ${copy.description}`;
+    const wait = status === 429 && seconds ? ` ${t("shortlistPage.upload.retryIn", { minutes: Math.max(1, Math.ceil(seconds / 60)) })}` : "";
+    return joined + wait;
+  }
+  return status == null ? t("shortlistPage.upload.unreachable") : t("shortlistPage.upload.failed");
+}
 
 const JURISDICTIONS = ["OTHER", "NYC", "IL", "CA", "EU"] as const;
 
@@ -215,6 +248,10 @@ You have the right to obtain an explanation of how the assessment contributed to
 export default function Shortlist() {
   const { session, user, loading } = useAuth();
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
+  const lng = i18n.resolvedLanguage ?? i18n.language ?? "en";
+  /** The notice templates and the uploader's confirmation are logged in English: a reader of another language is told so. */
+  const readsEnglish = lng.startsWith("en");
 
   const [roles, setRoles] = useState<Role[]>([]);
   const [activeRole, setActiveRole] = useState<Role | null>(null);
@@ -233,14 +270,14 @@ export default function Shortlist() {
   // PDF/DOCX upload → existing parser functions → text into the evaluate box
   const handleFile = async (file: File) => {
     setError(null);
-    if (file.size > 10 * 1024 * 1024) { setError("File too large (10MB max)."); return; }
+    if (file.size > 10 * 1024 * 1024) { setError(t("shortlistPage.upload.tooLarge")); return; }
     const ext = file.name.toLowerCase().split(".").pop();
     if (ext === "txt") {
       // Read in the encoding it was saved in: a Notepad "Unicode" file is
       // UTF-16 (S14X-283), which a UTF-8 read turned into NULs.
       const { text, garbled } = await readTextFile(file);
       if (garbled) {
-        setError("Couldn't extract enough text from that file — try DOCX or paste the text directly.");
+        setError(t("shortlistPage.upload.tooLittleText"));
         return;
       }
       setCandidateText(text);
@@ -248,16 +285,18 @@ export default function Shortlist() {
       return;
     }
     const fnName = ext === "pdf" ? "parse-pdf" : (ext === "docx" || ext === "doc") ? "parse-docx" : null;
-    if (!fnName) { setError("Supported formats: PDF, DOCX, TXT — or paste the text."); return; }
+    if (!fnName) { setError(t("shortlistPage.upload.unsupported")); return; }
     setParsing(true);
     const formData = new FormData();
     formData.append("file", file);
     const { data, error: err } = await supabase.functions.invoke(fnName, { body: formData })
-      .catch(() => ({ data: null, error: { message: "parse failed" } }));
+      .catch((e: unknown) => ({ data: null, error: e ?? { message: "parse failed" } }));
     setParsing(false);
-    const text = (data as { text?: string })?.text;
-    if (err || !text || text.trim().length < 100) {
-      setError("Couldn't extract enough text from that file — try DOCX or paste the text directly.");
+    // A refusal says what it is (S11-111): a rate limit is a rate limit, not "too little text".
+    if (err) { setError(await uploadRefusalText(t as Translate, err, lng)); return; }
+    const text = (data as { text?: string } | null)?.text;
+    if (!text || text.trim().length < 100) {
+      setError(t("shortlistPage.upload.tooLittleText"));
       return;
     }
     setCandidateText(text);
@@ -319,16 +358,17 @@ export default function Shortlist() {
       readRoleDecisions<never>(supabase, roleId, ["override_score", "alt_review_requested"]),
     ]);
     const failed = cands.error ?? logged.error;
-    setReadError(failed ? `This role's candidates and decisions could not be read in full (${failed}). Nothing is ranked until they are; reload to try again.` : null);
+    // The reason only: the sentence is said in the reader's language where it is shown.
+    setReadError(failed ? String(failed) : null);
     setCandidates(failed ? [] : cands.rows.map(toCandidate));
     setReviews(failed ? {} : reviewsFromDecisions(logged.rows));
   }, []);
 
   const loadNotices = useCallback(async (roleId: string) => {
     const read = await readRoleNotices<NoticeRow>(supabase, roleId);
-    if (read.error) setNoticeMsg(`Logged notices could not be read: ${read.error}`);
+    if (read.error) setNoticeMsg(t("shortlistPage.notices.readFailed", { reason: read.error }));
     setNotices(read.rows);
-  }, []);
+  }, [t]);
 
   useEffect(() => { if (session) loadRoles(); }, [session, loadRoles]);
   useEffect(() => {
@@ -350,15 +390,15 @@ export default function Shortlist() {
       ? await supabase.rpc("shortlist_delete_candidate" as never, { p_candidate_id: id } as never)
       : await supabase.rpc("shortlist_delete_role" as never, { p_role_id: id } as never);
     setDeleting(false);
-    if (err) { setDeleteMsg(`Nothing was deleted: ${(err as { message?: string }).message ?? "the request failed"}`); return; }
+    if (err) { setDeleteMsg(t("shortlistPage.delete.failed", { reason: (err as { message?: string }).message ?? t("shortlistPage.delete.requestFailed") })); return; }
     setDeleteTarget(null);
     setDeleteTyped("");
     if (kind === "candidate") {
-      setDeleteMsg("The candidate, its evaluation and its decisions were deleted. The deletion is logged without the résumé.");
+      setDeleteMsg(t("shortlistPage.delete.candidateDone"));
       setExpanded(null);
       if (activeRole) await loadCandidates(activeRole.id);
     } else {
-      setDeleteMsg("The role, its candidates, their decisions and its notices were deleted. The deletion is logged without any résumé.");
+      setDeleteMsg(t("shortlistPage.delete.roleDone"));
       setActiveRole(null);
       setCandidates([]);
       setNotices([]);
@@ -377,14 +417,14 @@ export default function Shortlist() {
     setModelSaw(prev => ({
       ...prev,
       [candidateId]: err || !row
-        ? { error: err?.message ?? "not found" }
+        ? { error: err?.message ?? t("shortlistPage.candidate.notFound") }
         : { redacted_text: row.redacted_text ?? null, candidate_jurisdiction: row.candidate_jurisdiction ?? null, matched: Array.isArray(matched) ? matched.filter((m): m is string => typeof m === "string") : [] },
     }));
   };
 
   const createRole = async () => {
     if (!session || newRole.title.trim().length < 2 || newRole.jd.trim().length < 30) {
-      setError("Role title and a job description of at least 30 characters are required.");
+      setError(t("shortlistPage.errors.roleRequired"));
       return;
     }
     const { data, error: err } = await supabase.from("shortlist_roles").insert({
@@ -403,10 +443,10 @@ export default function Shortlist() {
 
   const evaluateCandidate = async () => {
     if (!activeRole || candidateText.trim().length < 100) {
-      setError("Paste the candidate's resume text (100+ characters).");
+      setError(t("shortlistPage.errors.resumeRequired"));
       return;
     }
-    if (!attested) { setError("Confirm you are allowed to have this resume scored first."); return; }
+    if (!attested) { setError(t("shortlistPage.errors.attestFirst")); return; }
     setEvaluating(true);
     setError(null);
     const { data, error: err } = await supabase.functions.invoke("shortlist-evaluate", {
@@ -421,7 +461,7 @@ export default function Shortlist() {
     setEvaluating(false);
     if (err || !(data as { success?: boolean })?.success) {
       // The server's own sentence and when to try again, never one line for every refusal (S14X-197).
-      const refusal = await readShortlistRefusal(data, err, "The evaluation did not complete, and nothing was stored.");
+      const refusal = await readShortlistRefusal(data, err, t("shortlistPage.errors.evaluationFailed"));
       setSignInNeeded(refusal.signIn);
       setError(refusal.message);
       return;
@@ -436,7 +476,7 @@ export default function Shortlist() {
   // Alternative review before any scoring: a record and its logged request, no model call.
   const routeToAltReview = async () => {
     if (!activeRole) return;
-    if (!attested) { setError("Confirm you are allowed to have this resume scored first."); return; }
+    if (!attested) { setError(t("shortlistPage.errors.attestFirst")); return; }
     setEvaluating(true);
     setError(null);
     const { data, error: err } = await supabase.functions.invoke("shortlist-evaluate", {
@@ -444,7 +484,7 @@ export default function Shortlist() {
     }).catch((e: unknown) => ({ data: null, error: e ?? { message: "network" } }));
     setEvaluating(false);
     if (err || !(data as { success?: boolean })?.success) {
-      const refusal = await readShortlistRefusal(data, err, "The alternative review was not recorded.");
+      const refusal = await readShortlistRefusal(data, err, t("shortlistPage.errors.altReviewFailed"));
       setSignInNeeded(refusal.signIn);
       setError(refusal.message);
       return;
@@ -460,7 +500,7 @@ export default function Shortlist() {
   const decide = async (candidate: Candidate, action: "advance" | "reject") => {
     if (!session) return;
     if (action === "reject" && decisionReason.trim().length < 3) {
-      setError("A brief reason is required to reject (it goes in the audit log).");
+      setError(t("shortlistPage.errors.reasonRequired"));
       return;
     }
     // One transaction: the decision row and the status it sets, or neither
@@ -468,7 +508,7 @@ export default function Shortlist() {
     const { error: err } = await supabase.rpc("shortlist_decide" as never, {
       p_candidate_id: candidate.id, p_action: action, p_reason: decisionReason.trim() || null,
     } as never);
-    if (err) { setError(`Decision not recorded: ${err.message}`); return; }
+    if (err) { setError(t("shortlistPage.errors.decisionFailed", { reason: err.message })); return; }
     setDecisionReason("");
     setError(null);
     setDecisionLog(prev => { const n = { ...prev }; delete n[candidate.id]; return n; });
@@ -478,7 +518,7 @@ export default function Shortlist() {
 
   const overrideScore = async (candidate: Candidate, newScore: number) => {
     if (!session) return;
-    if (!Number.isFinite(newScore) || newScore < 0 || newScore > 100) { setError("An override is a whole number from 0 to 100."); return; }
+    if (!Number.isFinite(newScore) || newScore < 0 || newScore > 100) { setError(t("shortlistPage.errors.overrideRange")); return; }
     // The override is a decision; the AI's score stays as it was scored.
     const { error: err } = await supabase.from("shortlist_decisions").insert({
       candidate_id: candidate.id,
@@ -489,7 +529,7 @@ export default function Shortlist() {
       new_value: String(newScore),
       reason: "manual reviewer override",
     });
-    if (err) { setError(`Override not recorded: ${err.message}`); return; }
+    if (err) { setError(t("shortlistPage.errors.overrideFailed", { reason: err.message })); return; }
     setError(null);
     setDecisionLog(prev => { const n = { ...prev }; delete n[candidate.id]; return n; });
     if (activeRole) loadCandidates(activeRole.id);
@@ -505,7 +545,7 @@ export default function Shortlist() {
       action: "alt_review_requested",
       reason: "Candidate routed to non-automated alternative review (ADA / accommodation path)",
     });
-    if (err) { setError(`Alternative review not recorded: ${err.message}`); return; }
+    if (err) { setError(t("shortlistPage.errors.altReviewNotRecorded", { reason: err.message })); return; }
     setError(null);
     // The candidate leaves the ranking and its score is hidden from here on.
     setReviews(prev => ({ ...prev, [candidate.id]: { overrideScore: prev[candidate.id]?.overrideScore ?? null, altReview: true } }));
@@ -526,7 +566,7 @@ export default function Shortlist() {
       readRoleNotices<NoticeRow>(supabase, activeRole.id),
     ]);
     const failed = full.error ?? decisions.error ?? logged.error;
-    if (failed) { setError(`The audit export was not downloaded: part of it could not be read (${failed}). Try again.`); return; }
+    if (failed) { setError(t("shortlistPage.errors.exportFailed", { reason: failed })); return; }
     const rowById = new Map(full.rows.map((r) => [String(r.id), r]));
     let blob: Blob;
     let name: string;
@@ -570,32 +610,32 @@ export default function Shortlist() {
     setNoticeMsg(null);
     try {
       await navigator.clipboard.writeText(text);
-      setNoticeMsg("Copied. Nothing is logged until you log the notice as sent.");
+      setNoticeMsg(t("shortlistPage.notices.copied"));
     } catch (e) {
-      setNoticeMsg(`Could not copy the notice: ${e instanceof Error ? e.message : "the clipboard refused"}. Select the text and copy it by hand.`);
+      setNoticeMsg(t("shortlistPage.notices.copyFailed", { reason: e instanceof Error ? e.message : t("shortlistPage.notices.clipboardRefused") }));
     }
   };
 
   const logNoticeSent = async () => {
     if (!activeRole || !session) return;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(noticeSentOn)) { setNoticeMsg("Enter the date the notice went out before logging it."); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(noticeSentOn)) { setNoticeMsg(t("shortlistPage.notices.needDate")); return; }
     const sentAt = new Date(`${noticeSentOn}T12:00:00Z`);
-    if (Number.isNaN(sentAt.getTime()) || sentAt.getTime() > Date.now() + 864e5) { setNoticeMsg("A notice can be logged only once it has gone out: the date cannot be in the future."); return; }
-    const t = noticeTemplate(activeRole.jurisdiction, activeRole.title, user?.email ?? "[your email]");
+    if (Number.isNaN(sentAt.getTime()) || sentAt.getTime() > Date.now() + 864e5) { setNoticeMsg(t("shortlistPage.notices.futureDate")); return; }
+    const tpl = noticeTemplate(activeRole.jurisdiction, activeRole.title, user?.email ?? "[your email]");
     const row = {
       role_id: activeRole.id, owner_id: session.user.id, jurisdiction: activeRole.jurisdiction,
-      notice_type: t.type, content: t.text, sent_at: sentAt.toISOString(),
+      notice_type: tpl.type, content: tpl.text, sent_at: sentAt.toISOString(),
     };
     const recipients = noticeRecipients.trim().slice(0, 2000);
     let { error: err } = await supabase.from("shortlist_notices").insert({ ...row, ...(recipients ? { recipients } : {}) } as never);
-    let note = "";
+    let recipientsDropped = false;
     // Before 20261112210000 applies the column is absent (PGRST204): log the notice without it, and say so.
     if (err && (err as { code?: string }).code === "PGRST204" && recipients) {
       ({ error: err } = await supabase.from("shortlist_notices").insert(row as never));
-      note = " The recipient list is kept only after the database update; it was not saved.";
+      recipientsDropped = true;
     }
-    if (err) { setNoticeMsg(`Notice not logged: ${err.message}`); return; }
-    setNoticeMsg(`Notice logged as sent on ${noticeSentOn}.${note}`);
+    if (err) { setNoticeMsg(t("shortlistPage.notices.notLogged", { reason: err.message })); return; }
+    setNoticeMsg(t(recipientsDropped ? "shortlistPage.notices.loggedOnNoRecipients" : "shortlistPage.notices.loggedOn", { date: noticeSentOn }));
     setNoticeSentOn("");
     setNoticeRecipients("");
     loadNotices(activeRole.id);
@@ -612,30 +652,34 @@ export default function Shortlist() {
 
   const decided = candidates.filter(c => c.status !== "pending").length;
 
+  const noticeTypeLabel = (type: string) => t(`shortlistPage.notices.type.${type}`, { defaultValue: type.replace(/_/g, " ") });
+  const actionLabel = (action: string) => t(`shortlistPage.candidate.action.${action}`, { defaultValue: action.replace(/_/g, " ") });
+  const featureLabel = (feature: string) => t(`shortlistPage.candidate.feature.${feature}`, { defaultValue: feature.replace(/_/g, " ") });
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
       <main className="flex-1 container max-w-4xl pt-16 pb-16">
         <div className="flex items-center gap-3 mb-1">
           <Briefcase className="w-5 h-5 text-primary" />
-          <h1 className="text-2xl font-bold text-foreground">Shortlist</h1>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold uppercase tracking-wide">Beta</span>
+          <h1 className="text-2xl font-bold text-foreground">{t("shortlistPage.title")}</h1>
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold uppercase tracking-wide">{t("shortlistPage.beta")}</span>
         </div>
         <p className="text-xs text-muted-foreground mb-6 flex items-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5 text-success" />
-          AI ranks and recommends — every advance/reject is a logged human decision. Protected-class proxies are removed before scoring.
+          {t("shortlistPage.tagline")}
         </p>
         {/* How Shortlist works, on this page: the seeker scan's methodology page never mentions Shortlist (S14X-233). */}
         <details className="mb-6 rounded-xl border border-border/60 bg-muted/20 px-4 py-2 text-[11px] text-muted-foreground" data-how-shortlist-works>
-          <summary className="cursor-pointer text-xs font-semibold text-foreground">How Shortlist works</summary>
+          <summary className="cursor-pointer text-xs font-semibold text-foreground">{t("shortlistPage.how.summary")}</summary>
           <div className="space-y-2 mt-2">
-            <p><span className="text-foreground font-medium">What is removed before scoring.</span> The candidate&apos;s name as read from the top of the résumé (or from the file name when the text shows it), contact details and street addresses, labelled personal fields (birth date, age, sex, family, religion, nationality, ethnicity, visa status, health) in English, German, French, Spanish, Portuguese, Dutch, Chinese and Japanese, education years, and phrases that point at age, sex, family, disability, origin, faith or group membership. The model sees one neutral [REDACTED] mark; which category was hidden is recorded only in the audit. A leave reads as a career break.</p>
-            <p><span className="text-foreground font-medium">What can pass.</span> Detection is pattern-based: a name the header does not show, an unusual layout, another language, or a proxy in words the rules do not know can reach the model. Each candidate says when no name was found; open it to read exactly what the model saw.</p>
-            <p><span className="text-foreground font-medium">What is stored.</span> For each candidate: the redacted text the model saw, the score, signals and flags, the job description scored, the model and prompt version, which exclusions fired, your confirmation that you may have the résumé scored, and every decision with who made it and when; for each role, the notices you log as sent. Nothing about a candidate&apos;s sex, race or other demographics is recorded.</p>
+            <p><span className="text-foreground font-medium">{t("shortlistPage.how.removedLead")}</span> {t("shortlistPage.how.removed")}</p>
+            <p><span className="text-foreground font-medium">{t("shortlistPage.how.passLead")}</span> {t("shortlistPage.how.pass")}</p>
+            <p><span className="text-foreground font-medium">{t("shortlistPage.how.storedLead")}</span> {t("shortlistPage.how.stored")}</p>
             {deleteReady ? (
-              <p data-retention-rule-a><span className="text-foreground font-medium">For how long.</span> Until you delete the candidate, the role or your account. Anything still held four years after it was uploaded is deleted automatically. Each deletion is logged with its date and ids, never the résumé.</p>
+              <p data-retention-rule-a><span className="text-foreground font-medium">{t("shortlistPage.how.keptLead")}</span> {t("shortlistPage.how.keptRuleA")}</p>
             ) : (
-              <p><span className="text-foreground font-medium">For how long.</span> There is no automatic deletion yet: records stay until the account is closed. To have a role&apos;s records removed sooner, write to the address in the footer.</p>
+              <p><span className="text-foreground font-medium">{t("shortlistPage.how.keptLead")}</span> {t("shortlistPage.how.keptNoPurge")}</p>
             )}
           </div>
         </details>
@@ -643,7 +687,7 @@ export default function Shortlist() {
         {error && (
           <p className="text-xs text-destructive mb-4 p-3 rounded-lg bg-destructive/5 border border-destructive/20" data-error>
             {error}
-            {signInNeeded && <> <Link to={`/auth?next=${encodeURIComponent("/shortlist")}`} className="underline font-semibold" data-sign-in>Sign in again</Link></>}
+            {signInNeeded && <> <Link to={`/auth?next=${encodeURIComponent("/shortlist")}`} className="underline font-semibold" data-sign-in>{t("shortlistPage.signInAgain")}</Link></>}
           </p>
         )}
 
@@ -652,30 +696,30 @@ export default function Shortlist() {
         {/* Role selector / creator */}
         <div className="rounded-2xl border border-border bg-card p-5 mb-6">
           <div className="flex items-center justify-between gap-3 mb-3">
-            <h2 className="font-semibold text-foreground text-sm">Roles</h2>
+            <h2 className="font-semibold text-foreground text-sm">{t("shortlistPage.roles.heading")}</h2>
             <button onClick={() => setShowNewRole(!showNewRole)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors">
-              <Plus className="w-3.5 h-3.5" /> New role
+              <Plus className="w-3.5 h-3.5" /> {t("shortlistPage.roles.new")}
             </button>
           </div>
           {showNewRole && (
             <div className="space-y-2 mb-3 p-3 rounded-xl border border-border/60 bg-muted/20">
-              <input value={newRole.title} onChange={e => setNewRole({ ...newRole, title: e.target.value })} placeholder="Role title (e.g. Senior Data Engineer)"
+              <input value={newRole.title} onChange={e => setNewRole({ ...newRole, title: e.target.value })} placeholder={t("shortlistPage.roles.titlePlaceholder")} aria-label={t("shortlistPage.roles.titlePlaceholder")}
                 className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40" />
-              <textarea value={newRole.jd} onChange={e => setNewRole({ ...newRole, jd: e.target.value })} placeholder="Paste the job description…" rows={4}
+              <textarea value={newRole.jd} onChange={e => setNewRole({ ...newRole, jd: e.target.value })} placeholder={t("shortlistPage.roles.jdPlaceholder")} aria-label={t("shortlistPage.roles.jdPlaceholder")} rows={4}
                 className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40" />
               <div className="flex items-center gap-2">
-                <label className="text-xs text-muted-foreground">Candidate jurisdiction:</label>
-                <select value={newRole.jurisdiction} onChange={e => setNewRole({ ...newRole, jurisdiction: e.target.value })}
+                <label htmlFor="shortlist-role-jurisdiction" className="text-xs text-muted-foreground">{t("shortlistPage.roles.jurisdiction")}</label>
+                <select id="shortlist-role-jurisdiction" value={newRole.jurisdiction} onChange={e => setNewRole({ ...newRole, jurisdiction: e.target.value })}
                   className="px-2 py-1 rounded-lg bg-background border border-border text-xs text-foreground">
-                  {JURISDICTIONS.map(j => <option key={j} value={j}>{j === "OTHER" ? "Other / not listed" : j}</option>)}
+                  {JURISDICTIONS.map(j => <option key={j} value={j}>{j === "OTHER" ? t("shortlistPage.roles.otherJurisdiction") : j}</option>)}
                 </select>
-                <button onClick={createRole} className="ml-auto px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors">Create</button>
+                <button onClick={createRole} className="ml-auto px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors">{t("shortlistPage.roles.create")}</button>
               </div>
-              <p className="text-[10px] text-muted-foreground">Jurisdiction drives the required candidate notices (NYC LL144 · IL HB 3773 · CA FEHA · EU AI Act).</p>
+              <p className="text-[10px] text-muted-foreground">{t("shortlistPage.roles.jurisdictionNote")}</p>
             </div>
           )}
           <div className="flex flex-wrap gap-1.5">
-            {roles.length === 0 && !showNewRole && <p className="text-xs text-muted-foreground">Create a role to start screening.</p>}
+            {roles.length === 0 && !showNewRole && <p className="text-xs text-muted-foreground">{t("shortlistPage.roles.empty")}</p>}
             {roles.map(r => (
               <button key={r.id} onClick={() => setActiveRole(r)}
                 className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${activeRole?.id === r.id ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:text-foreground hover:border-primary/40"}`}>
@@ -690,77 +734,76 @@ export default function Shortlist() {
             {/* Compliance toolbar */}
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <button onClick={() => setShowNotice(!showNotice)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors">
-                <Bell className="w-3.5 h-3.5" /> Candidate notices
+                <Bell className="w-3.5 h-3.5" /> {t("shortlistPage.toolbar.notices")}
               </button>
               <button onClick={() => setShowBias(!showBias)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors">
-                <Scale className="w-3.5 h-3.5" /> Bias audit ({decided} decided)
+                <Scale className="w-3.5 h-3.5" /> {t("shortlistPage.toolbar.bias", { decided })}
               </button>
               <button onClick={() => exportAudit("csv")} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors">
-                <FileDown className="w-3.5 h-3.5" /> Audit CSV
+                <FileDown className="w-3.5 h-3.5" /> {t("shortlistPage.toolbar.auditCsv")}
               </button>
               <button onClick={() => exportAudit("json")} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors">
-                <FileDown className="w-3.5 h-3.5" /> Audit JSON
+                <FileDown className="w-3.5 h-3.5" /> {t("shortlistPage.toolbar.auditJson")}
               </button>
               {deleteReady && (
                 <button onClick={() => { setDeleteTarget({ kind: "role", id: activeRole.id, label: activeRole.title }); setDeleteTyped(""); setDeleteMsg(null); }}
                   className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-destructive/40 text-xs text-destructive hover:bg-destructive/5 transition-colors" data-delete-role>
-                  Delete role
+                  {t("shortlistPage.toolbar.deleteRole")}
                 </button>
               )}
             </div>
             {deleteTarget && (
               <div className="mb-4 p-3 rounded-xl border border-destructive/40 bg-destructive/5 space-y-2" data-delete-confirm>
                 <p className="text-xs text-foreground">
-                  {deleteTarget.kind === "role"
-                    ? <>Delete the role &ldquo;{deleteTarget.label}&rdquo; with all its candidates, their evaluations and decisions, and its logged notices?</>
-                    : <>Delete {deleteTarget.label}, its evaluation and its decisions?</>}
-                  {" "}This cannot be undone. Export the audit first if you need to keep a copy. A record that it was deleted, with dates and ids and no résumé, stays in your account.
+                  {deleteTarget.kind === "role" ? t("shortlistPage.delete.confirmRole", { title: deleteTarget.label }) : t("shortlistPage.delete.confirmCandidate")}
+                  {" "}{t("shortlistPage.delete.cannotUndo")}
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <input value={deleteTyped} onChange={e => setDeleteTyped(e.target.value)} aria-label="Type DELETE to confirm" placeholder="Type DELETE to confirm"
+                  <input value={deleteTyped} onChange={e => setDeleteTyped(e.target.value)} aria-label={t("shortlistPage.delete.typeToConfirm", { word: "DELETE" })} placeholder={t("shortlistPage.delete.typeToConfirm", { word: "DELETE" })}
                     className="px-3 py-1.5 rounded-lg bg-background border border-border text-xs text-foreground placeholder:text-muted-foreground" />
                   <button onClick={confirmDelete} disabled={deleting || deleteTyped.trim() !== "DELETE"}
                     className="px-3 py-1.5 rounded-lg bg-destructive text-white text-xs font-semibold hover:bg-destructive/90 transition-colors disabled:opacity-50" data-delete-go>
-                    {deleting ? "Deleting…" : "Delete for good"}
+                    {deleting ? t("shortlistPage.delete.deleting") : t("shortlistPage.delete.go")}
                   </button>
                   <button onClick={() => { setDeleteTarget(null); setDeleteTyped(""); }} className="px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground transition-colors">
-                    Cancel
+                    {t("shortlistPage.delete.cancel")}
                   </button>
                 </div>
               </div>
             )}
 
-            {/* Notices */}
+            {/* Notices: the template is the English wording that is logged with the notice */}
             {showNotice && (
               <div className="rounded-2xl border border-border bg-card p-5 mb-4">
-                <h3 className="font-semibold text-foreground text-sm mb-2">Candidate notice — {activeRole.jurisdiction}</h3>
-                {activeRole.jurisdiction === "NYC" && <p className="text-[11px] text-warning mb-2">⚠️ NYC LL144: candidates must receive this ≥10 business days BEFORE the AEDT is used, and the bias-audit summary must be posted publicly.</p>}
-                <pre className="text-xs text-muted-foreground bg-muted/20 border border-border/50 rounded-lg p-3 whitespace-pre-wrap max-h-64 overflow-y-auto">{noticeTemplate(activeRole.jurisdiction, activeRole.title, user?.email ?? "[your email]").text}</pre>
+                <h3 className="font-semibold text-foreground text-sm mb-2">{t("shortlistPage.notices.heading", { jurisdiction: activeRole.jurisdiction })}</h3>
+                {activeRole.jurisdiction === "NYC" && <p className="text-[11px] text-warning mb-2">{t("shortlistPage.notices.nycWarning")}</p>}
+                {!readsEnglish && <p className="text-[11px] text-muted-foreground mb-2" data-notice-language>{t("shortlistPage.notices.templateLanguage")}</p>}
+                <pre lang="en" className="text-xs text-muted-foreground bg-muted/20 border border-border/50 rounded-lg p-3 whitespace-pre-wrap max-h-64 overflow-y-auto">{noticeTemplate(activeRole.jurisdiction, activeRole.title, user?.email ?? "[your email]").text}</pre>
                 <div className="flex flex-wrap items-end gap-2 mt-2">
                   <button onClick={() => copyNotice(noticeTemplate(activeRole.jurisdiction, activeRole.title, user?.email ?? "[your email]").text)}
                     className="px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground transition-colors" data-notice-copy>
-                    Copy
+                    {t("shortlistPage.notices.copy")}
                   </button>
-                  <label className="text-[11px] text-muted-foreground">Sent on
-                    <input type="date" value={noticeSentOn} onChange={e => setNoticeSentOn(e.target.value)} aria-label="Date the notice was sent"
+                  <label className="text-[11px] text-muted-foreground">{t("shortlistPage.notices.sentOn")}
+                    <input type="date" value={noticeSentOn} onChange={e => setNoticeSentOn(e.target.value)} aria-label={t("shortlistPage.notices.sentOnLabel")}
                       className="ml-1 px-2 py-1 rounded-lg bg-background border border-border text-xs text-foreground" />
                   </label>
-                  <input value={noticeRecipients} onChange={e => setNoticeRecipients(e.target.value)} maxLength={2000} aria-label="Sent to"
-                    placeholder="Sent to (candidate references) — optional"
+                  <input value={noticeRecipients} onChange={e => setNoticeRecipients(e.target.value)} maxLength={2000} aria-label={t("shortlistPage.notices.sentTo")}
+                    placeholder={t("shortlistPage.notices.sentToPlaceholder")}
                     className="flex-1 min-w-[180px] px-2 py-1 rounded-lg bg-background border border-border text-xs text-foreground placeholder:text-muted-foreground" />
                   <button onClick={logNoticeSent}
                     className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors" data-notice-log>
-                    Log as sent
+                    {t("shortlistPage.notices.logSent")}
                   </button>
                 </div>
                 {noticeMsg && <p className="text-[11px] mt-2 text-foreground" data-notice-msg>{noticeMsg}</p>}
                 {notices.length > 0 && (
                   <div className="mt-3" data-notice-list>
-                    <p className="text-xs font-semibold text-foreground mb-1">Logged notices</p>
+                    <p className="text-xs font-semibold text-foreground mb-1">{t("shortlistPage.notices.logged")}</p>
                     {notices.map(n => (
                       <p key={n.id} className="text-[11px] text-muted-foreground">
-                        {n.notice_type.replace(/_/g, " ")} · sent {fmtDate(n.sent_at, EN)} · logged {fmtDateTime(n.logged_at ?? n.sent_at, EN)}
-                        {n.recipients ? ` · to ${n.recipients}` : ""}
+                        {t("shortlistPage.notices.row", { type: noticeTypeLabel(n.notice_type), sent: fmtDate(n.sent_at), logged: fmtDateTime(n.logged_at ?? n.sent_at) })}
+                        {n.recipients ? t("shortlistPage.notices.rowTo", { recipients: n.recipients }) : ""}
                       </p>
                     ))}
                   </div>
@@ -771,82 +814,83 @@ export default function Shortlist() {
             {/* Bias audit: no demographic data is recorded here (D14) */}
             {showBias && (
               <div className="rounded-2xl border border-border bg-card p-5 mb-4" data-bias-note>
-                <h3 className="font-semibold text-foreground text-sm mb-1">Bias audit</h3>
+                <h3 className="font-semibold text-foreground text-sm mb-1">{t("shortlistPage.bias.heading")}</h3>
                 <p className="text-[11px] text-muted-foreground mb-2">
-                  Shortlist does not record candidates' sex, race or other demographic data. An impact-ratio audit needs candidates' own self-reported data, held in your applicant system or by your auditor: join it to the Audit CSV by candidate ID there. {decided} of {candidates.length} candidates here have a final human decision.
+                  {t("shortlistPage.bias.body", { decided, total: candidates.length })}
                 </p>
-                <p className="text-[10px] text-muted-foreground">NYC LL144 requires an independent annual bias audit; this export prepares the decision data, it does not replace the auditor.</p>
+                <p className="text-[10px] text-muted-foreground">{t("shortlistPage.bias.nyc")}</p>
               </div>
             )}
 
             {/* Add candidate */}
             <div className="rounded-2xl border border-border bg-card p-5 mb-4">
-              <h3 className="font-semibold text-foreground text-sm mb-2">Add candidate</h3>
-              <input value={candidateName} onChange={e => setCandidateName(e.target.value)} placeholder="Reference (e.g. file name or candidate #) — optional"
+              <h3 className="font-semibold text-foreground text-sm mb-2">{t("shortlistPage.add.heading")}</h3>
+              <input value={candidateName} onChange={e => setCandidateName(e.target.value)} placeholder={t("shortlistPage.add.referencePlaceholder")} aria-label={t("shortlistPage.add.referencePlaceholder")}
                 className="w-full mb-2 px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40" />
               <div className="flex items-center gap-2 mb-2">
                 <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/40 cursor-pointer transition-colors">
                   {parsing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
-                  Upload PDF / DOCX / TXT
+                  {t("shortlistPage.add.upload")}
                   <input type="file" accept=".pdf,.docx,.doc,.txt" className="hidden"
                     onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f); e.target.value = ""; }} />
                 </label>
-                <span className="text-[10px] text-muted-foreground">or paste below</span>
+                <span className="text-[10px] text-muted-foreground">{t("shortlistPage.add.orPaste")}</span>
               </div>
-              <textarea value={candidateText} onChange={e => setCandidateText(e.target.value)} rows={5} placeholder="Paste the candidate's resume text…"
+              <textarea value={candidateText} onChange={e => setCandidateText(e.target.value)} rows={5} placeholder={t("shortlistPage.add.textPlaceholder")} aria-label={t("shortlistPage.add.textPlaceholder")}
                 className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40" />
               <label className="flex items-start gap-2 mt-2 text-[11px] text-muted-foreground" data-attestation>
                 <input type="checkbox" className="mt-0.5" checked={attested} onChange={(e) => setAttested(e.target.checked)} />
-                <span>{SHORTLIST_ATTESTATION_TEXT}</span>
+                <span lang="en">{SHORTLIST_ATTESTATION_TEXT}</span>
               </label>
+              {!readsEnglish && <p className="text-[10px] text-muted-foreground mt-1" data-attestation-language>{t("shortlistPage.add.attestationLanguage")}</p>}
               {activeRole.jurisdiction === "NYC" && !nycNoticeReady && (
                 <p className="text-[11px] text-warning mt-2" data-nyc-notice-warning>
-                  NYC LL144: no candidate notice is logged as sent at least 10 business days ago for this role. Evaluating now may be too early; log the notice under Candidate notices once it has gone out.
+                  {t("shortlistPage.add.nycTooEarly")}
                 </p>
               )}
               <div className="flex items-center gap-3 mt-2">
                 <button onClick={evaluateCandidate} disabled={evaluating || !attested}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-60 transition-colors">
-                  {evaluating && <Loader2 className="w-4 h-4 animate-spin" />} Evaluate
+                  {evaluating && <Loader2 className="w-4 h-4 animate-spin" />} {t("shortlistPage.add.evaluate")}
                 </button>
-                <button onClick={routeToAltReview} disabled={evaluating || !attested} title="Record the candidate for non-automated review without any AI scoring (ADA / accommodation)"
+                <button onClick={routeToAltReview} disabled={evaluating || !attested} title={t("shortlistPage.add.altReviewTitle")}
                   className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground disabled:opacity-60 transition-colors">
-                  <Accessibility className="w-3.5 h-3.5" /> Alternative review, no AI
+                  <Accessibility className="w-3.5 h-3.5" /> {t("shortlistPage.add.altReview")}
                 </button>
-                <p className="text-[10px] text-muted-foreground">The name (when one is found), age signals, address and other protected-class proxies are removed before the model sees the text; see How Shortlist works for what can pass.</p>
+                <p className="text-[10px] text-muted-foreground">{t("shortlistPage.add.redactionNote")}</p>
               </div>
             </div>
 
             {/* Ranked candidates: nothing is ranked from a partial read (S14X-075) */}
-            {readError && <p className="text-xs text-destructive mb-2 p-3 rounded-lg bg-destructive/5 border border-destructive/20" data-read-error>{readError}</p>}
+            {readError && <p className="text-xs text-destructive mb-2 p-3 rounded-lg bg-destructive/5 border border-destructive/20" data-read-error>{t("shortlistPage.errors.readFailed", { reason: readError })}</p>}
             <div className="space-y-2">
               {!readError && ranked.map((c) => (
                 <div key={c.id} className="rounded-2xl border border-border bg-card" data-candidate={c.id}>
                   <button onClick={() => { const next = expanded === c.id ? null : c.id; setExpanded(next); if (next) { loadDecisionLog(c.id); loadModelSaw(c.id); } }} className="w-full flex items-center gap-3 p-4 text-left">
                     <span className="text-xs text-muted-foreground w-6" data-rank>{c.rank != null ? `#${c.rank}` : ""}</span>
                     {c.rank == null ? (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold" data-alt-review>Alternative review</span>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold" data-alt-review>{t("shortlistPage.candidate.altReviewBadge")}</span>
                     ) : (
                       <span className={`text-xl font-bold w-10 ${(c.shownScore ?? 0) >= 70 ? "text-success" : (c.shownScore ?? 0) >= 50 ? "text-warning" : "text-destructive"}`} data-score>{c.shownScore ?? "—"}</span>
                     )}
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-foreground truncate">{c.file_name || `Candidate ${c.id.slice(0, 8)}`}</p>
+                      <p className="text-sm font-medium text-foreground truncate">{c.file_name || t("shortlistPage.candidate.fallbackName", { id: c.id.slice(0, 8) })}</p>
                       <p className="text-[11px] text-muted-foreground truncate">
-                        {c.rank != null && reviews[c.id]?.overrideScore != null ? `Reviewer score · AI scored ${c.score ?? "—"} · ` : ""}{c.level_read ?? ""}
+                        {c.rank != null && reviews[c.id]?.overrideScore != null ? t("shortlistPage.candidate.reviewerScore", { score: c.score ?? "—" }) : ""}{c.level_read ?? ""}
                       </p>
                     </div>
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold uppercase ${c.status === "advanced" ? "bg-success/10 text-success" : c.status === "rejected" ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground"}`}>{c.status}</span>
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold uppercase ${c.status === "advanced" ? "bg-success/10 text-success" : c.status === "rejected" ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground"}`} data-status={c.status}>{t(`shortlistPage.candidate.status.${c.status}`)}</span>
                     {expanded === c.id ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
                   </button>
 
                   {expanded === c.id && (
                     <div className="px-4 pb-4 space-y-3 border-t border-border/50 pt-3">
                       {reviews[c.id]?.altReview && (
-                        <p className="text-[11px] text-primary">Routed to non-automated review: the AI evaluation is not shown or ranked, and exports mark it.</p>
+                        <p className="text-[11px] text-primary">{t("shortlistPage.candidate.altReviewNote")}</p>
                       )}
                       {/* Signals considered — transparency panel */}
                       {!reviews[c.id]?.altReview && <div>
-                        <p className="text-xs font-semibold text-foreground mb-1">Signals considered</p>
+                        <p className="text-xs font-semibold text-foreground mb-1">{t("shortlistPage.candidate.signals")}</p>
                         {(c.signals ?? []).map((s, i) => (
                           <div key={i} className="text-xs mb-1">
                             <span className={s.direction === "positive" ? "text-success" : s.direction === "negative" ? "text-destructive" : "text-muted-foreground"}>
@@ -858,46 +902,46 @@ export default function Shortlist() {
                         ))}
                       </div>}
                       {c.steered && (
-                        <p className="text-xs text-destructive font-medium" data-steered>{PLANTED_INSTRUCTIONS_FLAG}</p>
+                        <p className="text-xs text-destructive font-medium" data-steered>{t("shortlistPage.candidate.steered")}</p>
                       )}
                       {c.nameDetected === false && (
-                        <p className="text-xs text-warning" data-name-not-found>No name was found at the top of this résumé, so the candidate&apos;s name may have reached the model. Check what the model saw below.</p>
+                        <p className="text-xs text-warning" data-name-not-found>{t("shortlistPage.candidate.noName")}</p>
                       )}
                       {!reviews[c.id]?.altReview && (c.flags ?? []).filter((f) => f !== PLANTED_INSTRUCTIONS_FLAG).length > 0 && (
                         <div>
-                          <p className="text-xs font-semibold text-foreground mb-1">Job-related gaps vs JD</p>
+                          <p className="text-xs font-semibold text-foreground mb-1">{t("shortlistPage.candidate.gaps")}</p>
                           {(c.flags ?? []).filter((f) => f !== PLANTED_INSTRUCTIONS_FLAG).map((f, i) => <p key={i} className="text-xs text-muted-foreground">• {f}</p>)}
                         </div>
                       )}
                       {(c.interview_questions ?? []).length > 0 && (
                         <div>
-                          <p className="text-xs font-semibold text-foreground mb-1">Suggested interview questions</p>
+                          <p className="text-xs font-semibold text-foreground mb-1">{t("shortlistPage.candidate.questions")}</p>
                           {(c.interview_questions ?? []).map((q, i) => <p key={i} className="text-xs text-muted-foreground">{i + 1}. {q}</p>)}
                         </div>
                       )}
-                      {/* Redaction audit */}
+                      {/* Redaction audit: the audit exports carry the same feature codes */}
                       <div>
-                        <p className="text-xs font-semibold text-foreground mb-1">Proxy exclusions applied before scoring</p>
+                        <p className="text-xs font-semibold text-foreground mb-1">{t("shortlistPage.candidate.exclusions")}</p>
                         <p className="text-[11px] text-muted-foreground">
                           {(c.exclusions_applied ?? []).length > 0
-                            ? (c.exclusions_applied ?? []).map(e => `${e.feature} (${e.count})`).join(" · ")
-                            : "None detected"} · model {c.model_version}
+                            ? (c.exclusions_applied ?? []).map(e => `${featureLabel(e.feature)} (${e.count})`).join(" · ")
+                            : t("shortlistPage.candidate.noneDetected")} · {t("shortlistPage.candidate.model", { version: c.model_version ?? "—" })}
                         </p>
                       </div>
 
                       {/* What the model saw: the redacted text, as stored with the evaluation (S14X-162) */}
                       {modelSaw[c.id] && (
                         <details className="rounded-lg border border-border/50 bg-muted/20 p-2" data-model-saw>
-                          <summary className="cursor-pointer text-xs font-semibold text-foreground">What the model saw</summary>
+                          <summary className="cursor-pointer text-xs font-semibold text-foreground">{t("shortlistPage.candidate.modelSaw")}</summary>
                           {"error" in modelSaw[c.id] ? (
-                            <p className="text-[11px] text-destructive mt-1">Could not read it: {(modelSaw[c.id] as { error: string }).error}</p>
+                            <p className="text-[11px] text-destructive mt-1">{t("shortlistPage.candidate.modelSawFailed", { reason: (modelSaw[c.id] as { error: string }).error })}</p>
                           ) : (
                             <>
-                              <p className="text-[11px] text-muted-foreground mt-1">Candidate jurisdiction: {(modelSaw[c.id] as ModelSaw).candidate_jurisdiction ?? "not recorded"}</p>
+                              <p className="text-[11px] text-muted-foreground mt-1">{t("shortlistPage.candidate.jurisdiction", { value: (modelSaw[c.id] as ModelSaw).candidate_jurisdiction ?? t("shortlistPage.candidate.notRecorded") })}</p>
                               {(modelSaw[c.id] as ModelSaw).matched.length > 0 && (
-                                <p className="text-[11px] text-destructive">Text addressed to the scorer: {(modelSaw[c.id] as ModelSaw).matched.join("; ")}</p>
+                                <p className="text-[11px] text-destructive">{t("shortlistPage.candidate.addressed", { matched: (modelSaw[c.id] as ModelSaw).matched.join("; ") })}</p>
                               )}
-                              <pre className="text-[11px] text-muted-foreground whitespace-pre-wrap max-h-64 overflow-y-auto mt-1">{(modelSaw[c.id] as ModelSaw).redacted_text ?? "No text was scored (alternative review)."}</pre>
+                              <pre className="text-[11px] text-muted-foreground whitespace-pre-wrap max-h-64 overflow-y-auto mt-1">{(modelSaw[c.id] as ModelSaw).redacted_text ?? t("shortlistPage.candidate.noText")}</pre>
                             </>
                           )}
                         </details>
@@ -906,14 +950,14 @@ export default function Shortlist() {
                       {/* Decision history — the audit trail, human-readable */}
                       {(decisionLog[c.id] ?? []).length > 0 && (
                         <div>
-                          <p className="text-xs font-semibold text-foreground mb-1">Decision history</p>
+                          <p className="text-xs font-semibold text-foreground mb-1">{t("shortlistPage.candidate.history")}</p>
                           <div className="space-y-0.5 max-h-32 overflow-y-auto">
                             {(decisionLog[c.id] ?? []).map((d, i) => (
                               <p key={i} className="text-[11px] text-muted-foreground">
-                                <span className="text-foreground font-medium">{d.action.replace(/_/g, " ")}</span>
+                                <span className="text-foreground font-medium">{actionLabel(d.action)}</span>
                                 {d.old_value && d.new_value ? ` (${d.old_value} → ${d.new_value})` : ""}
                                 {d.reason ? ` — "${d.reason}"` : ""}
-                                {" · "}{d.actor_email ?? "unknown"} · {fmtDateTime(d.created_at, EN)}
+                                {" · "}{d.actor_email ?? t("shortlistPage.candidate.unknownActor")} · {fmtDateTime(d.created_at)}
                               </p>
                             ))}
                           </div>
@@ -922,26 +966,26 @@ export default function Shortlist() {
 
                       {/* HITL decision bar */}
                       <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <input value={decisionReason} onChange={e => setDecisionReason(e.target.value)} placeholder="Decision reason (required to reject; logged)"
+                        <input value={decisionReason} onChange={e => setDecisionReason(e.target.value)} placeholder={t("shortlistPage.candidate.reasonPlaceholder")} aria-label={t("shortlistPage.candidate.reasonPlaceholder")}
                           className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg bg-background border border-border text-xs text-foreground placeholder:text-muted-foreground" />
                         <button onClick={() => decide(c, "advance")} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-success text-success-foreground text-xs font-semibold hover:bg-success/90 transition-colors">
-                          <UserCheck className="w-3.5 h-3.5" /> Advance
+                          <UserCheck className="w-3.5 h-3.5" /> {t("shortlistPage.candidate.advance")}
                         </button>
                         <button onClick={() => decide(c, "reject")} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-destructive text-white text-xs font-semibold hover:bg-destructive/90 transition-colors">
-                          <UserX className="w-3.5 h-3.5" /> Reject
+                          <UserX className="w-3.5 h-3.5" /> {t("shortlistPage.candidate.reject")}
                         </button>
-                        <button onClick={() => { const v = prompt("Override score (0-100) — logged with your identity:", String(c.score ?? "")); if (v != null) overrideScore(c, parseInt(v, 10)); }}
+                        <button onClick={() => { const v = prompt(t("shortlistPage.candidate.overridePrompt"), String(c.score ?? "")); if (v != null) overrideScore(c, parseInt(v, 10)); }}
                           className="px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground transition-colors">
-                          Override score
+                          {t("shortlistPage.candidate.override")}
                         </button>
-                        <button onClick={() => requestAltReview(c)} disabled={reviews[c.id]?.altReview === true} title="Route to non-automated review (ADA/accommodation)"
+                        <button onClick={() => requestAltReview(c)} disabled={reviews[c.id]?.altReview === true} title={t("shortlistPage.candidate.altReviewTitle")}
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground transition-colors">
-                          <Accessibility className="w-3.5 h-3.5" /> Alt review
+                          <Accessibility className="w-3.5 h-3.5" /> {t("shortlistPage.candidate.altReview")}
                         </button>
                         {deleteReady && (
-                          <button onClick={() => { setDeleteTarget({ kind: "candidate", id: c.id, label: "this candidate" }); setDeleteTyped(""); setDeleteMsg(null); window.scrollTo?.({ top: 0, behavior: "smooth" }); }}
+                          <button onClick={() => { setDeleteTarget({ kind: "candidate", id: c.id, label: "" }); setDeleteTyped(""); setDeleteMsg(null); window.scrollTo?.({ top: 0, behavior: "smooth" }); }}
                             className="ml-auto px-3 py-1.5 rounded-lg border border-destructive/40 text-xs text-destructive hover:bg-destructive/5 transition-colors" data-delete-candidate>
-                            Delete candidate
+                            {t("shortlistPage.delete.candidate")}
                           </button>
                         )}
                       </div>
@@ -950,16 +994,14 @@ export default function Shortlist() {
                 </div>
               ))}
               {!readError && candidates.length === 0 && (
-                <p className="text-xs text-muted-foreground text-center py-6">No candidates evaluated yet for this role.</p>
+                <p className="text-xs text-muted-foreground text-center py-6">{t("shortlistPage.candidate.empty")}</p>
               )}
             </div>
           </>
         )}
 
         <p className="text-[10px] text-muted-foreground mt-8">
-          Shortlist recommends and ranks only; all employment decisions are made by humans. Notice templates and audit views are informational tooling, not legal advice — consult counsel for your jurisdiction. {deleteReady
-            ? "Records are kept until you delete the candidate, the role or your account, and anything still held four years after it was uploaded is deleted (How Shortlist works, above)."
-            : "Records are kept until the account is closed; there is no automatic deletion yet (How Shortlist works, above)."}
+          {t("shortlistPage.footer.lead")} {deleteReady ? t("shortlistPage.footer.keptRuleA") : t("shortlistPage.footer.keptNoPurge")}
         </p>
       </main>
       <Footer />

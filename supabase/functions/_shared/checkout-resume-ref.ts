@@ -1,7 +1,7 @@
 // WHICH RÉSUMÉ A CHECKOUT WILL BE DELIVERED FROM, KEPT ON OUR SIDE.
 //
-// Pure, no imports: create-product-checkout, stripe-webhook and
-// verify-product-purchase use it, and the tests execute it.
+// Pure, no imports: create-checkout, create-product-checkout, stripe-webhook
+// and verify-product-purchase use it, and the tests execute it.
 //
 // Until 2026-10-04 create-product-checkout wrote the temporary store's id into
 // the Stripe session's metadata, and the two deliverers read it back from
@@ -70,31 +70,59 @@ export async function rememberCheckoutResume(
 }
 
 /**
+ * A LOOKUP THAT FAILED IS NOT A MISSING RÉSUMÉ (S10-075). The reference read
+ * errored (a statement timeout, a dropped connection) or threw, so whether
+ * this purchase has a résumé is unknown: asking again can find it. It used to
+ * come back as null, the answer for a purchase that kept none, and both
+ * deliverers then closed the order as "no résumé": the webhook answered
+ * Stripe 200 and the retry sweep never reads the reference again. A caller
+ * that delivers from the résumé asks again instead: the webhook answers 500
+ * so Stripe redelivers, and verify-product-purchase answers a retryable 503.
+ */
+export type ResumeRefUnreadable = { readonly unreadable: true; readonly error: string };
+
+/** Whether resumeSessionForCheckout's answer is the failed lookup above. */
+export function resumeRefUnreadable(value: unknown): value is ResumeRefUnreadable {
+  return !!value && typeof value === "object" && (value as { unreadable?: unknown }).unreadable === true;
+}
+
+/**
  * The temporary-store id a paid session is delivered from: the reference kept
  * at checkout, looked up by the Stripe session id. A session minted before
  * this change (or the synthetic one verify-product-purchase builds for a Pro
  * grant, whose id never went to Stripe) still names it in metadata.session_id;
  * that is read only when no reference is kept, and only while the text it
- * points to exists, which is 24 hours at most.
+ * points to exists, which is 24 hours at most. Null when the purchase keeps
+ * none; ResumeRefUnreadable when the reference could not be read and the
+ * session names no résumé of its own. Never throws.
  */
 export async function resumeSessionForCheckout(
   db: RefClient,
   stripeSessionId: string | null | undefined,
   metadata: Record<string, unknown> | null | undefined,
-): Promise<string | null> {
+): Promise<string | null | ResumeRefUnreadable> {
+  const named = tempResumeIdOf(metadata?.session_id);
   if (stripeSessionId && STRIPE_SESSION.test(stripeSessionId)) {
+    let failure: string | null = null;
     try {
       const { data, error } = await db
         .from(CHECKOUT_RESUME_TABLE)
         .select("resume_session_id")
         .eq("stripe_session_id", stripeSessionId)
         .maybeSingle();
-      if (error) console.error(`[CHECKOUT-RESUME-REF] lookup ${stripeSessionId}: ${error.message}`);
-      const kept = tempResumeIdOf(data?.resume_session_id);
-      if (kept) return kept;
+      if (error) {
+        failure = String(error.message ?? error.code ?? "lookup failed");
+        console.error(`[CHECKOUT-RESUME-REF] lookup ${stripeSessionId}: ${failure}`);
+      } else {
+        const kept = tempResumeIdOf(data?.resume_session_id);
+        if (kept) return kept;
+      }
     } catch (e) {
-      console.error(`[CHECKOUT-RESUME-REF] lookup ${stripeSessionId}: ${e instanceof Error ? e.message : String(e)}`);
+      failure = e instanceof Error ? e.message : String(e);
+      console.error(`[CHECKOUT-RESUME-REF] lookup ${stripeSessionId}: ${failure}`);
     }
+    // The session's own name for its résumé answers whatever the lookup did.
+    if (failure !== null && !named) return { unreadable: true, error: failure.slice(0, 200) };
   }
-  return tempResumeIdOf(metadata?.session_id);
+  return named;
 }

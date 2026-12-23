@@ -71,7 +71,8 @@ describe("a saved job you cannot find on the board", () => {
     expect(JOBS).toMatch(/t\("jobsPage\.savedViewEmptyNone"/);
     expect(JOBS).toMatch(/t\("jobsPage\.savedViewEmptyPage", "[^"]*\{\{n\}\}[^"]*", \{ n: savedIds\.size \}\)/);
     expect(JOBS, "the way out of a page-scoped empty state").toMatch(/t\("jobsPage\.savedViewOpenTracker"/);
-    expect(JOBS).toMatch(/<Link to="\/account"/);
+    // To the tracker's own section since 2026-12-22, as the bookmark goes (#pipeline).
+    expect(JOBS).toMatch(/<Link to="\/account#pipeline"/);
     // And the hide-toggles get their own, distinct, honest line.
     expect(JOBS).toMatch(/!savedOnly && \(hideViewed \|\| hideApplied\) && displayJobs\.length === 0 &&/);
     expect(JOBS).toMatch(/t\("jobsPage\.hideEmpty"/);

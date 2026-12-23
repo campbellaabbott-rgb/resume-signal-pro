@@ -61,6 +61,7 @@ import { maskEmail, stashedSessionIdFor } from "@/lib/auth-fragment";
 import { VERIFY_REFUSAL_RETRIES, type VerifyRefusal, openPage, productPageForPaste, verifyRefusalOf } from "@/lib/purchase-verify-refusal";
 import { AUTH_SUPPORT_EMAIL } from "@/config/auth-providers";
 import { readTextFile } from "@/lib/resumeText";
+import { parseFailureCopyFromError } from "@/lib/parse-failure-copy";
 
 // Map product keys to icons
 const productIcons: Record<string, React.ElementType> = {
@@ -585,13 +586,21 @@ export default function ProductSuccess() {
         // Unrecognized type (legacy .doc, .rtf, .odt, etc.) — without this,
         // none of the branches above run and the file sits "selected" with no
         // text ever extracted and no indication anything went wrong.
-        throw new Error("Unsupported file type. Please upload a PDF or Word (.docx) file, or paste your resume text instead. Older .doc files aren't supported — save as .docx first.");
+        toast({
+          title: t('homepage.toast.unsupportedFileType'),
+          description: t('homepage.toast.unsupportedFileTypeDescription'),
+          variant: "destructive",
+        });
+        setRecoveryFile(null);
       }
     } catch (error) {
       console.error('File parsing error:', error);
+      // A buyer whose file was refused is told what is wrong with it, not
+      // "Edge Function returned a non-2xx status code" (2026-12-20).
+      const refused = await parseFailureCopyFromError(t, error);
       toast({
-        title: "Parsing failed",
-        description: error instanceof Error ? error.message : "Could not read the file. Please try pasting your resume text instead.",
+        title: refused?.title ?? t('homepage.toast.docParsingFailed'),
+        description: refused?.description ?? t('homepage.toast.docParsingFailedDescription'),
         variant: "destructive"
       });
       setRecoveryFile(null);
@@ -2104,6 +2113,8 @@ export default function ProductSuccess() {
                           className="sr-only"
                           onChange={(e) => {
                             const file = e.target.files?.[0];
+                            // Cleared, so the same file picked again once it is unlocked is read again.
+                            e.target.value = "";
                             if (file) handleRecoveryFileUpload(file);
                           }}
                         />

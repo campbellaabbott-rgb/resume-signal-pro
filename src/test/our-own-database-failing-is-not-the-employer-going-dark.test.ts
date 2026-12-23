@@ -85,6 +85,7 @@ async function visits(n: number) {
       dbFailedKeys: [BOARD.token],
       recheckTokens: new Set(due ? [BOARD.token] : []),
       boardFailures: state,
+      wdParts: { recs: new Map(), touched: new Set() },
       bfV: state,
       boardKeyOf: (s: { token: string }) => s.token,
       boardByKey: () => BOARD,
@@ -108,6 +109,10 @@ async function visits(n: number) {
       staleLane: null,
       lastUpsertError: "acme~wd1~Careers: new row for relation \"job_board_postings\" violates check constraint \"job_board_postings_salary_period_check\"",
       sliceDbFailNote: null,
+      // breaker-1219: no vendor OUT here (a-vendor-outage-does-not-delete-its-boards runs it).
+      outageExempt: () => false,
+      outageForgiven: {},
+      outageHeld: new Set<string>(),
     };
     await fold(deps);
     const bf = upserts.find((u) => u.k === "board_failures");

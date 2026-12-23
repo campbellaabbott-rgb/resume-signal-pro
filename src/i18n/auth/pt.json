@@ -35,7 +35,10 @@
       "retry": "Tentar novamente",
       "title": "Concluir o login",
       "unreachable": "Não conseguimos contactar o servidor de início de sessão. Verifique a sua ligação e tente novamente; o link continua válido.",
-      "working": "Entrando…"
+      "working": "Entrando…",
+      "signupBody": "Prima Continuar para confirmar o seu endereço e abrir a sua conta. O link só funciona uma vez.",
+      "signupExpired": "Este link de confirmação expirou ou já foi usado. Se já confirmou o seu endereço, basta iniciar sessão. Se não, inicie sessão com o seu e-mail e palavra-passe e iremos oferecer-lhe um novo link.",
+      "signupTitle": "Confirme o seu e-mail"
     },
     "confirmationOnItsWay": "Se este endereço puder entrar, um e-mail de confirmação está a caminho. Ele costuma chegar em menos de um minuto.",
     "continue": "Continuar",
@@ -43,6 +46,7 @@
       "button": "Criar uma conta nova",
       "offer": "É novo por aqui? Você pode criar uma conta para {{email}} com esta senha.",
       "refused": "Não conseguimos criar uma conta com esse e-mail e essa senha.",
+      "rule": "Uma nova senha precisa de pelo menos 8 caracteres e não pode ser uma senha comum.",
       "tooShort": "Uma conta nova precisa de uma senha com pelo menos 8 caracteres."
     },
     "email": {
@@ -152,6 +156,9 @@
     "title": "Entre ou crie sua conta grátis",
     "usePassword": "Usar uma senha",
     "weakPassword": "Essa senha é fraca ou comum demais. Use pelo menos 8 caracteres difíceis de adivinhar.",
-    "whatWeKeep": "O que guardamos"
+    "whatWeKeep": "O que guardamos",
+    "confirmAnyDevice": "O link funciona em qualquer dispositivo e abre a sua conta, onde o primeiro passo é adicionar o seu currículo.",
+    "network": "Não conseguimos contactar o servidor de início de sessão. Verifique a sua ligação e tente novamente.",
+    "timeout": "O servidor de início de sessão demorou demasiado a responder. Verifique a sua ligação e tente novamente."
   }
 }

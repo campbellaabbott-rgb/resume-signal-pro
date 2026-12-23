@@ -90,7 +90,19 @@ import {
 // 2026-11-17.2 (board .103 integration, on review): the thirty repoints onto Ashby go back to their
 // .102 records until the owner's OD14(b) answer (CardFlight's name with them), and DroneShield's
 // board carries the name its postings print. 44,163 boards in the copy.
-export const BUILD_VERSION = "2026-11-17.2";
+// 2026-11-19.1 (board .104): the copy moves thirty-two boards onto Ashby in place (C1's thirty and
+// Whoop and Qonto off Lever), drops ApexFocusGroup's Workable twin and Kraken's old Lever board, names
+// four boards as their employers print them, and appends 29 boards after row A, the five Workable
+// recruitment firms among them labelled agencies; the alias copy takes Weekday AI and Mercier
+// Consultancy Group back. 44,190 boards in the copy.
+// 2026-12-19.1 (board .111, demand adds): the copy repoints Arrive Logistics onto Greenhouse and Ibotta
+// onto Ashby in place, and appends SpotHero last. 44,191 boards in the copy.
+// 2026-12-19.2 (board .113, more employers): the copy repoints seven boards whose employer moved onto a CLEAR
+// vendor in place and appends 137 boards after SpotHero (JazzHR tenants, Brilliant Earth, Faherty Brand). 44,328 boards.
+// 2026-12-20.2: xlsx loads from npm; esm.sh served two builds of one version and the lock refused one.
+// 2026-12-20.1 (board .115, more jobs): both copies lose the comment runs the originals moved to the
+// notes doc, and the catalogue copy appends 264 boards after Whittier Health Network. 44,592 boards.
+export const BUILD_VERSION = "2026-12-20.2";
 
 // ── mirror constants (src/config/layoffs.ts names this file) ──────────────
 export const LAYOFF_LOOKBACK_DAYS = 90;

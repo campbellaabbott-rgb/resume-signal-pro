@@ -32,6 +32,7 @@ import { invokeJobBoard } from "@/lib/invoke-job-board";
 import { boardBudgetRefusal, markBoardBudgetRefused, readBoardBudgetRefusal, useBoardBudgetRefusal } from "@/lib/board-budget";
 import { BoardBudgetNotice } from "@/components/jobs/BoardBudgetNotice";
 import { COMPANY_SCOPE_MAX } from "@/lib/company-scope";
+import { Button } from "@/components/ui/button";
 
 // `open` — the SERVABLE per-employer count, under BOTH serving predicates
 // (not withdrawn, dated inside the last 30 days: migration 20260909214000).
@@ -84,9 +85,14 @@ export default function Companies() {
   // A board-budget refusal rendered as an empty list read as "no companies";
   // it is the board pausing this connection, and the notice says so.
   const budgetRefusal = useBoardBudgetRefusal();
+  // A FAILED READ SAYS SO (2026-12-21). It was swallowed, and the intro's "The
+  // largest boards are below." stood over nothing, with no way to ask again.
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    setFailed(false);
     if (boardBudgetRefusal()) return;
     invokeJobBoard({ body: { action: "list", limit: 1, includeFacets: true } })
       .then(async ({ data, error }) => {
@@ -94,6 +100,7 @@ export default function Companies() {
         if (error) {
           const refused = await readBoardBudgetRefusal(error);
           if (refused) markBoardBudgetRefused(refused);
+          else if (!cancelled) setFailed(true);
           return;
         }
         // NEVER companiesCount. That is the length of the UNFILTERED
@@ -107,13 +114,14 @@ export default function Companies() {
         // Absent (an older cached pass) means NOT MEASURED, so the heading
         // drops its number rather than falling back to the larger one.
         const d = data as { companies?: CompanyChip[]; companiesOpenCount?: number; refreshedAt?: string | null } | null;
-        if (Array.isArray(d?.companies)) setCompanies(d.companies.filter((c) => c?.token && c?.name));
+        if (!Array.isArray(d?.companies)) setFailed(true);
+        else setCompanies(d.companies.filter((c) => c?.token && c?.name));
         if (typeof d?.companiesOpenCount === "number" && d.companiesOpenCount > 0) setOpenBoards(d.companiesOpenCount);
         if (typeof d?.refreshedAt === "string" && Number.isFinite(Date.parse(d.refreshedAt))) setCountedAt(d.refreshedAt);
       })
-      .catch(() => { /* the count-free copy below stands */ });
+      .catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; };
-  }, []);
+  }, [attempt]);
 
   // The date the counts are true as of; without one no count is printed.
   const counted = countedAt ? fmtAgo(countedAt, { lng: lang }) : "";
@@ -155,6 +163,12 @@ export default function Companies() {
               {t("companyProfile.directory.countedAgo", "Counts from the board's last count, {{ago}}.", { ago: counted })}
             </p>
           ) : null}
+          {failed && !budgetRefusal && (
+            <div role="alert" className="mb-6 flex flex-wrap items-center gap-3 text-sm text-foreground">
+              <span>{t("jobsPage.error", "The board couldn't load right now.")}</span>
+              <Button size="sm" variant="outline" onClick={() => setAttempt((n) => n + 1)}>{t("jobsPage.retry", "Try again")}</Button>
+            </div>
+          )}
           {companies.length > 0 && (
             <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2 text-sm">
               {companies.map((c) => (

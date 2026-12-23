@@ -18,6 +18,14 @@ on:
     branches: [main]
   pull_request:
 
+# A NEWER PUSH TO A PULL REQUEST CANCELS ITS OLDER RUN (2026-12-20). The run a
+# later commit replaced judged code nobody will merge; letting it finish only
+# queued the next one behind it. Main's pushes are never cancelled: each one
+# is a commit that is now live, and its run is that commit's record.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -26,8 +34,8 @@ jobs:
       # read git history: a test that ran `git show <sha>:<path>` passed on
       # every laptop and failed to load here on every main run from 6b3e6d43
       # to f8d72a9b. Strings from an old commit go in src/test/fixtures/.
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -99,9 +107,8 @@ jobs:
       - name: Edge functions syntax check
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: npx esbuild supabase/functions/free-keyword-scan/index.ts supabase/functions/free-keyword-scan/industry-detection.ts supabase/functions/free-keyword-scan/market-intelligence.ts supabase/functions/send-scan-report/index.ts --outdir=/tmp/esbuild-ci
-      - name: Tests (includes golden detection corpus)
-        if: ${{ !cancelled() && steps.deps.outcome == 'success' && steps.worker-deps.outcome == 'success' }}
-        run: npx vitest run
+      # THE VITEST SUITE RUNS IN THE `vitest` JOB BELOW, split six ways
+      # (2026-12-20). Here it took 47.8 of this job's 51.4 minutes.
       # OFFLINE (cost audit 2026-11-08, Do first #8). vite.config.ts runs the
       # prerender bake after every build, and it read LIVE production here
       # too: about 1,100-1,200 production reads a run, up to 721 of them
@@ -160,6 +167,49 @@ jobs:
         working-directory: worker
         run: npm run harness
 
+  # THE VITEST SUITE, SPLIT ACROSS SIX RUNNERS (2026-12-20). One runner took
+  # 47.8 minutes for it, nearly all of a 51-minute run; a public repository's
+  # standard runners cost nothing, so six run side by side. vitest's --shard
+  # splits by test FILE, so each file still runs whole on one runner, with the
+  # same installs the suite always had (the worker's too: five suites import
+  # worker sources). fail-fast is off so one red shard never hides another's
+  # failures. `vitest-all` below is the one check that says the whole suite
+  # passed: it fails unless every shard succeeded.
+  vitest:
+    name: vitest (${{ matrix.shard }}/6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      # --legacy-peer-deps and the strict worker install: the reasons are
+      # written above the `test` job's installs.
+      - run: npm ci --legacy-peer-deps
+      - run: npm ci
+        working-directory: worker
+      - name: Tests (includes golden detection corpus), shard ${{ matrix.shard }} of 6
+        run: npx vitest run --shard=${{ matrix.shard }}/6
+
+  vitest-all:
+    needs: vitest
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every shard passed
+        env:
+          RESULT: ${{ needs.vitest.result }}
+        run: |
+          echo "the six vitest shards: $RESULT"
+          [ "$RESULT" = "success" ] || { echo "::error::a vitest shard did not pass ($RESULT): the suite is not green"; exit 1; }
+
   # THE DENO TESTS BESIDE THE EDGE FUNCTIONS. 62 of them, and until 2026-10-10
   # nothing ran them: check-functions.sh only typechecked them and CI never
   # called it. Their own job, so a Deno failure and a vitest failure are two
@@ -177,7 +227,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # NODE AND THE ROOT DEPS, because one Deno test is a node test too.
       # layoff-filings/mirror_test.ts runs scripts/layoff-board-names-mirror.mjs
       # --emit (deno-tests.sh grants --allow-run=node), and that script loads
@@ -187,7 +237,7 @@ jobs:
       # and the operator script write the same names never ran in CI. Same
       # node pin and install as the other jobs (the --legacy-peer-deps reason
       # is written above the `test` job's install).
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -236,8 +286,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -268,10 +318,10 @@ jobs:
     outputs:
       live: ${{ steps.scope.outputs.live }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: Does this change touch the bake's code?

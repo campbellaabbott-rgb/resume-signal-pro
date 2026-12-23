@@ -1,0 +1,63 @@
+{
+  "jobAlerts": {
+    "heading": "Ontvang nieuwe {{label}} per e-mail",
+    "lede": "Op elke dag dat er nieuwe treffers op de vacaturesites van bedrijven verschijnen. Geen account, één klik om te stoppen.",
+    "check": "Kijk in je inbox: we hebben je een link gestuurd om de alert aan te zetten.",
+    "emailLabel": "E-mailadres",
+    "placeholder": "jij@voorbeeld.nl",
+    "submit": "Mail mij nieuwe vacatures",
+    "invalid": "Vul een geldig e-mailadres in.",
+    "error": "Er ging iets mis. Probeer het over een minuut opnieuw.",
+    "tooMany": "Te veel aanmeldingen vanaf dit netwerk. Probeer het later opnieuw.",
+    "privacyNote": "We gebruiken je adres alleen voor deze alerts.",
+    "privacyLink": "Privacy",
+    "unsubscribe": "Deze vacature-alert stoppen. Andere alerts naar dit adres blijven staan.",
+    "unsubscribeSwitch": "Krijg je de verkeerde vacatures? Je kunt in plaats daarvan een andere functie opgeven.",
+    "unsubscribeSwitchDone": "Nog op zoek? Je kunt alerts vragen voor een andere functie.",
+    "unsubscribeSwitchLink": "Kies een functie",
+    "labelAll": "vacatures",
+    "labelField": "vacatures in {{field}}",
+    "labelCompany": "vacatures bij {{company}}",
+    "labelSearch": "vacatures voor ‘{{q}}’",
+    "confirm": {
+      "metaTitle": "Bevestig je vacature-alert | Resume Booster",
+      "metaDescription": "Zet de vacature-alert aan die je hebt aangevraagd.",
+      "title": "Zet je vacature-alert aan",
+      "lede": "Druk op de knop en we mailen je nieuwe vacatures op elke dag dat ze verschijnen. Je kunt hem stoppen vanuit elk van die e-mails.",
+      "button": "Mijn alert aanzetten",
+      "doneNamed": "Klaar. Op elke dag dat er nieuwe vacatures voor {{label}} verschijnen, mailen we ze je.",
+      "done": "Klaar. Op elke dag dat er nieuwe vacatures verschijnen, mailen we ze je.",
+      "seeJobs": "Bekijk de vacatures nu",
+      "scanTip": "Vergelijk voor je solliciteert je cv met een vacature via de gratis scan.",
+      "scanLink": "Mijn cv scannen",
+      "invalid": "Deze link is ongeldig of al gebruikt. Meld je opnieuw aan vanaf een vacaturepagina.",
+      "error": "Er ging iets mis. Probeer het over een minuut opnieuw.",
+      "missing": "Open de link uit je bevestigingsmail om de alert aan te zetten."
+    },
+    "shareSearch": "Kopieer een link naar deze zoekopdracht",
+    "shareCopied": "Link gekopieerd: iedereen kan deze zoekopdracht openen",
+    "shareFailed": "De link kon niet worden gekopieerd",
+    "nav": "Vacature-alerts",
+    "labelSearchIn": "“{{q}}”-vacatures in {{place}}",
+    "labelRemote": "remote “{{q}}”-vacatures",
+    "page": {
+      "metaTitle": "Gratis vacature-alerts per e-mail | Resume Booster",
+      "metaDescription": "Vertel ons welke functie je zoekt en waar. We mailen je nieuwe vacatures van de vacaturesites van bedrijven op elke dag dat ze verschijnen. Gratis, geen account.",
+      "title": "Gratis vacature-alerts voor de functies die je zoekt",
+      "lede": "Vertel ons de functie en de plaats. Op elke dag dat bedrijven nieuwe passende vacatures op hun eigen vacaturesites zetten, mailen we ze je. Gratis, geen account, één klik om te stoppen.",
+      "roleLabel": "Functie die je zoekt",
+      "rolePlaceholder": "bijv. verpleegkundige",
+      "placeLabel": "Plaats (optioneel)",
+      "placePlaceholder": "bijv. Utrecht",
+      "remote": "Alleen remote vacatures",
+      "needRole": "Vul de functie in die je zoekt.",
+      "another": "Nog een functie toevoegen",
+      "seeNow": "Bekijk nu passende vacatures",
+      "how": "Zo werkt het: één e-mail om te bevestigen. Daarna komt er alleen een e-mail op dagen met nieuwe treffers, nooit een lege.",
+      "anyField": "Elk vakgebied"
+    },
+    "posting": {
+      "goneLink": "Ontvang gratis e-mailalerts voor functies zoals deze"
+    }
+  }
+}

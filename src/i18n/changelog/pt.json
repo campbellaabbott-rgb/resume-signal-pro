@@ -869,12 +869,12 @@
       "description": "Adicionamos um timeout de 55 segundos para a chamada de IA primária durante a verificação de currículos. Se o primeiro modelo de IA travar, o motor agora muda automaticamente para um modelo de backup mais rápido em vez de aguardar até 2,5 minutos."
     },
     "industryDetectionAccuracy": {
-      "title": "Sharper, more accurate industry detection",
-      "description": "We overhauled how we identify your industry from your resume. Six rounds of testing and fixes corrected misclassifications for roles like Growth Hacker, Salesforce Administrator, Quantitative Researcher, and Software Engineers at AI companies. We also fixed a scoring logic bug that caused false positives for DevOps engineers. The result is more accurate industry-specific tips, keyword suggestions, and ATS scoring weights that match your actual role."
+      "title": "Detecção de setor mais precisa",
+      "description": "Reformulamos a forma como identificamos o seu setor a partir do seu currículo. Seis rodadas de testes e correções acertaram classificações erradas em cargos como Growth Hacker (era pontuado por engano como Data Science), administrador de Salesforce (era pontuado como Vendas), Quantitative Researcher em um fundo de hedge (era pontuado como Data Science) e engenheiros de software em empresas de IA (eram pontuados por engano como engenheiros de ML). Também corrigimos um erro na lógica de pontuação em que padrões de palavras-chave que aparecem juntas podiam ser acionados antes de existir qualquer sinal de setor — a principal causa de falsos positivos para engenheiros de DevOps e SREs. O resultado são dicas específicas do setor, sugestões de palavras-chave e pesos de pontuação ATS mais precisos, que de fato combinam com o seu cargo."
     },
     "dataAiIndustrySplit": {
-      "title": "Data Engineering, Data Science, and AI/ML are now separate industries",
-      "description": "Previously, data engineers, data scientists, and machine learning engineers all received the same generic feedback under a single Technology category. We have split these into three distinct industry tracks with their own ATS scoring weights, keyword gap analysis, and resume tips tailored to each role."
+      "title": "Engenharia de dados, ciência de dados e IA/ML agora são setores separados",
+      "description": "Antes, engenheiros de dados, cientistas de dados e engenheiros de machine learning recebiam o mesmo feedback genérico em uma única categoria de “Tecnologia”. Dividimos isso em três setores distintos. Engenheiros de dados agora recebem feedback focado em ferramentas de pipeline (Airflow, dbt, Snowflake, Kafka), abordagens de modelagem e métricas de volume de dados. Cientistas de dados recebem orientação sobre rigor estatístico, metodologia de testes A/B e quantificação do impacto no negócio. Engenheiros de ML e IA recebem feedback específico sobre implantação em produção, otimização de inferência, frameworks de LLM (LangChain, vLLM, Hugging Face) e técnicas modernas como RAG, fine-tuning e QLoRA. Cada setor tem seus próprios pesos de pontuação ATS, sua análise de palavras-chave ausentes e suas dicas de currículo."
     },
     "everythingTranslated": {
       "title": "Todas as telas agora estão traduzidas",
@@ -965,28 +965,28 @@
       "description": "Se enviar um PDF digitalizado baseado em imagem sem texto selecionável, agora avisamo-lo imediatamente em vez de analisar silenciosamente conteúdo vazio — com uma sugestão clara para enviar uma versão baseada em texto ou colar o seu currículo diretamente."
     },
     "industryDetectionAccuracy8Fixes": {
-      "title": "8 accuracy upgrades to industry detection",
-      "description": "We identified and fixed every known category of industry misclassification. Unambiguous role titles now hard-lock the industry, anchor terms prevent skills-list false positives, very short resumes rely only on job titles, the employer boost is guarded, implausible industry/seniority combos are flagged, skills section contribution is capped, the AI classifies from resume titles not the target job, and user corrections now compound the more they repeat."
+      "title": "8 melhorias de precisão na detecção de setor",
+      "description": "Identificamos e corrigimos todos os tipos conhecidos de classificação errada de setor. (1) Cargos sem ambiguidade — enfermeira, advogado, gerente de produto, engenheiro de ML e mais de 50 outros — agora fixam o setor independentemente da pontuação das palavras-chave, então uma enfermeira com Python na seção de habilidades nunca é classificada como cientista de dados. (2) Cada setor agora exige pelo menos um termo âncora antes de conceder alta confiança — o que elimina falsos positivos causados por listas longas de habilidades. (3) Currículos muito curtos (menos de 80 palavras) pulam totalmente a pontuação de palavras-chave e se baseiam apenas nos seus cargos. (4) O bônus pelo nome do empregador agora é controlado — um analista financeiro no Google não recebe mais um bônus de tecnologia. (5) Combinações improváveis de setor e nível (por exemplo, consultoria em nível inicial, varejo em nível executivo) são sinalizadas e têm a confiança limitada. (6) A contribuição da seção de habilidades agora tem um teto fixo de 6 pontos, não importa quantas habilidades estejam listadas — seus cargos mais recentes sempre pesam mais que uma lista de 60 habilidades. (7) Quando você cola uma descrição de vaga junto com o currículo, a IA agora classifica o seu setor pelos cargos do seu currículo, e não pela empresa à qual você está se candidatando. (8) As correções dos usuários agora se acumulam de forma logarítmica — quanto mais vezes um padrão é corrigido, mais forte é o sinal de aprendizado."
     },
     "marketIntelligenceCards": {
-      "title": "Live market intelligence in your scan results",
-      "description": "Five new data cards now appear in your scan results: Market Intelligence (hot skills, rising keywords, local CV norms, salary context), Skills Recency (aging vs in-demand skills), Career Trajectory (upward/lateral/transition path), Competitive Keyword Gap (top-quartile keyword coverage), and ATS System detection (when we can identify which ATS the company uses)."
+      "title": "Dados de mercado ao vivo nos resultados da sua análise",
+      "description": "Sua análise agora inclui cinco novos cartões de dados abaixo dos resultados principais. O cartão Inteligência de mercado mostra as condições do mercado de trabalho para o seu setor no seu país — habilidades em alta no momento, palavras-chave em crescimento nas vagas, normas locais de currículo e contexto salarial. O cartão Atualidade das habilidades sinaliza habilidades que estão caindo nas vagas (riscadas, em âmbar) e destaca as que têm alta demanda atual (em verde). O cartão Trajetória de carreira lê a evolução dos seus cargos e diz se você está em um caminho ascendente, lateral ou de transição. O cartão Lacuna competitiva de palavras-chave mostra a porcentagem de palavras-chave do quartil superior que você cobre e lista as mais frequentes que estão faltando. O cartão Sistema ATS aparece quando identificamos na descrição da vaga qual ATS a empresa usa, e adapta as dicas de leitura a esse sistema específico."
     },
     "resumeTimelineAnalysis": {
-      "title": "Employment gap and short tenure detection",
-      "description": "The scanner now parses your work history date ranges to detect gaps longer than 6 months and roles shorter than 12 months. If found, a new card appears with the specific gap duration and concrete advice on how to address it before applying."
+      "title": "Detecção de lacunas de emprego e empregos de curta duração",
+      "description": "O scanner agora lê os períodos do seu histórico profissional para detectar lacunas de emprego maiores que 6 meses e cargos mais curtos que 12 meses — duas coisas sinalizadas por muitos sistemas ATS e ferramentas de triagem de recrutadores. Se forem encontradas lacunas ou empregos curtos, um novo cartão aparece nos seus resultados com a duração exata da lacuna, o cargo depois do qual ela veio e dicas concretas de como tratá-la (incluir uma entrada de consultoria, uma breve explicação no seu resumo ou o contexto de um contrato temporário). A experiência total e o tempo médio em cada emprego também são mostrados."
     },
     "gatedKeywordGap": {
-      "title": "Keywords now sorted by how often they appear in job postings",
-      "description": "Missing keywords are ranked by real posting frequency for your role — the highest-impact gaps appear first. The top 3 are shown in full; additional high-priority keywords are previewed so you know there's more."
+      "title": "Palavras-chave agora ordenadas pela frequência com que aparecem nas vagas",
+      "description": "As palavras-chave ausentes são ordenadas pela frequência real nas vagas para o seu cargo — as lacunas de maior impacto aparecem primeiro. As 3 primeiras são mostradas por completo; as demais palavras-chave prioritárias aparecem como prévia, para você saber que há mais."
     },
     "phraseAwareKeywordMatching": {
-      "title": "Fewer false 'missing keyword' reports",
-      "description": "The keyword detector now understands compound phrases and abbreviations. 'Machine learning' and 'ML' match. 'CI/CD', 'ci-cd', and 'cicd' match. 'P&L' matches 'profit and loss'. 'Full-stack' and 'fullstack' are equivalent. This eliminates false positives where skills you clearly had were reported as missing."
+      "title": "Menos avisos falsos de “palavra-chave ausente”",
+      "description": "O detector de palavras-chave ausentes agora entende expressões compostas, abreviações e variações de espaçamento. “Machine learning” e “ML” são tratados como a mesma palavra-chave. “CI/CD”, “ci-cd” e “cicd” correspondem. “P&L” corresponde a “profit and loss” (lucros e perdas). “Full-stack”, “full stack” e “fullstack” são equivalentes. Isso elimina toda uma classe de falsos positivos em que uma habilidade que você claramente tinha era apontada como ausente só porque estava escrita de um jeito um pouco diferente."
     },
     "roleLockDetection": {
-      "title": "Role-specific detection for 50+ job titles",
-      "description": "Over 50 unambiguous job titles now hard-lock the correct industry regardless of what else appears on the resume — registered nurses, attorneys, teachers, product managers, data engineers, ML engineers, and many more. A nurse with SQL in her skills can no longer be classified as a data scientist."
+      "title": "Detecção por cargo para mais de 50 títulos",
+      "description": "Adicionamos um sistema de trava por cargo que reconhece mais de 50 títulos sem ambiguidade e define a classificação correta de setor, não importa o que mais apareça no currículo. Os cargos cobertos incluem a área clínica (enfermeira, enfermeira de prática avançada, médico, cirurgião, farmacêutico, socorrista), a área jurídica (advogado, consultor jurídico, assistente jurídico), educação (professor, professor universitário, diretor de escola), gestão de produto (PM, APM, CPO), engenharia de dados (engenheiro de pipelines de dados, analytics engineer), ML/IA (engenheiro de ML, applied scientist, engenheiro de LLM) e outros. Antes, uma enfermeira com SQL na seção de habilidades podia ser classificada por engano como tecnologia — agora isso é impossível."
     },
     "fiftyNineIndustries": {
       "title": "59 setores — incluindo os que todos ignoram",
@@ -1671,6 +1671,74 @@
     "affiliateBannersAreTheSizeTheirLabelsSay": {
       "title": "Os banners de afiliados têm o tamanho que o rótulo diz, em endereços fixos",
       "description": "Cada banner do kit de marketing de afiliados agora tem o tamanho que o rótulo indica, em PNG e em SVG, em um endereço fixo no nosso site. Um banner que você incorporou a partir do kit anterior continua carregando do endereço antigo, agora no tamanho que o rótulo dele indicava. O modelo de newsletter do kit agora descreve a análise gratuita pelo que ela mostra: como o seu arquivo é lido e quais palavras-chave faltam no seu currículo."
+    },
+    "theTrackerListsEveryApplicationAndDatesAMoveTheDayItMoved": {
+      "title": "Seu acompanhamento de candidaturas lista todas elas, e uma vaga que muda de etapa fica com a data daquele dia",
+      "description": "O acompanhamento de candidaturas da sua conta mostrava só as candidaturas mais recentes e contava só essas. Agora ele conta todas as candidaturas que você salvou e as mostra uma página por vez, com um botão no fim para carregar as mais antigas. Quando você move uma vaga salva para outra etapa, por exemplo depois de se candidatar, o acompanhamento agora registra o dia em que você a moveu."
+    },
+    "theBoardSaysWhenToNarrowASearchAndWhenYourResumeIsWhyItCannotOrderByFit": {
+      "title": "O quadro diz quando refinar uma busca e quando o seu currículo é o motivo de ele não conseguir ordenar por compatibilidade",
+      "description": "Quando você já carregou tantas páginas de uma busca quanto o quadro de vagas consegue percorrer, ele agora tira o botão para carregar mais e pede que você refine a busca. Quando o quadro não consegue ordenar uma busca por compatibilidade porque não encontrou habilidades nem palavras da profissão no seu currículo, o título agora diz que o motivo é o seu currículo. Quando a nossa verificação de que uma vaga continua aberta não se completa, o quadro não sugere mais que o problema está no anúncio do empregador. E os atalhos de teclado j e k não disparam mais quando você os aperta com Cmd, Ctrl ou Alt, nem enquanto você digita caracteres que precisam de mais de uma tecla."
+    },
+    "theFreeReportCountsEveryRedFlagAndMoreJobTitlesGetTheRightAdvice": {
+      "title": "O relatório gratuito conta todos os sinais de alerta, e mais cargos recebem as dicas certas",
+      "description": "O relatório gratuito agora conta todos os sinais de alerta que a análise encontra no resumo, na lista de constatações, no PDF e no e-mail, onde antes alguns ficavam de fora. Os cartões detalhados do relatório e o detalhamento da pontuação agora têm títulos no seu idioma, e a nota abaixo de um setor sobre o qual a análise não tinha certeza agora explica, no seu idioma, o que muda se você corrigi-lo. Alguns cargos recebiam as dicas erradas: um especialista em marketing, RH ou folha de pagamento podia receber as dicas feitas para médicos, e um diretor de vendas as feitas para representantes comerciais. Agora eles recebem dicas para o próprio trabalho. A lista de países para os quais você pode dizer que está se candidatando agora inclui Kuwait, Catar, Bahrein e Omã. E no criador de currículo, os campos de habilidades e certificações agora são identificados para leitores de tela pelo título da seção."
+    },
+    "theHomepageScansTailoringIsNotesAndProMembersAreAskedToSignInFirst": {
+      "title": "Os ajustes da análise da página inicial são anotações, não um currículo para enviar, e membros Pro precisam entrar antes de pagar",
+      "description": "Depois da análise gratuita da página inicial, os ajustes que você pode baixar agora são anotações para o seu currículo, com o nome da sua análise no topo. Eles não se apresentam mais como um currículo para enviar e não trazem mais um nome de exemplo, uma abertura de carta de apresentação ou dicas de candidatura. O cartão de ajustes não mostra mais uma melhora estimada na correspondência de palavras-chave. Se você é membro Pro e sua sessão expirou, o botão da Análise completa agora pede que você entre primeiro, em vez de levar direto ao pagamento. E depois de uma nova análise, o quadro de vagas ordena as vagas por essa análise mais recente."
+    },
+    "thePaidAnalysisSaysWhatThePostingAsksForAndTheAtsDefensePdfPrintsCleanly": {
+      "title": "A análise paga diz o que a vaga pede e o seu currículo não mostra, e o PDF do ATS Defense sai limpo",
+      "description": "Na análise paga, os requisitos da vaga que o seu currículo não mostra agora aparecem como pedidos na vaga, e não como se já estivessem no seu currículo. E o PDF do ATS Defense não imprime mais caracteres quebrados onde usava sinais de visto, xis, sinais de alerta e setas."
+    },
+    "ourConnectorInClaudeSaysWhatASearchGotWrong": {
+      "title": "Nosso conector no Claude diz o que deu errado em uma busca, e não a conta",
+      "description": "Quando o Claude envia uma busca de vagas pelo nosso conector com uma configuração que o conector não aceita, como um número de página, um país que ele não conhece, um tipo de contratação que ele não oferece ou uma idade máxima de zero dias, o conector agora responde dizendo o que estava errado e qual configuração ele aceita. Essa busca não conta no seu limite diário. Quando o nome de um país também é o de um estado dos EUA, como Geórgia, a resposta cita os dois."
+    },
+    "pagesInAnotherLanguageHaveAHeaderAndFooterInThatLanguageAndFieldPagesNameTheirRoles": {
+      "title": "Páginas em outro idioma têm cabeçalho e rodapé nesse idioma, e as páginas por área citam suas funções",
+      "description": "Em uma página escrita em outro idioma, como o guia em francês sobre currículos na França, o cabeçalho e o rodapé agora ficam no idioma dessa página, qualquer que seja o idioma que o seu navegador pedir. As páginas por área, como a de vagas na saúde, agora citam as funções que cobrem e levam a elas, e as páginas de setores, empresas e dados levam às páginas por área."
+    },
+    "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty": {
+      "title": "Coloque nosso painel de vagas no seu próprio site: um painel, ou um por especialidade",
+      "description": "Se você tem um site, a nova página Quadro de vagas para o seu site (no menu Mais) dá duas linhas de código que mostram no seu site vagas atuais tiradas diretamente das páginas de carreira das próprias empresas. Escolha um painel pronto, com todas as áreas ou uma especialidade como saúde ou engenharia, toque em Copiar código e cole na sua página. Você também pode montar o seu com um cargo, um local, só remoto, quantas vagas mostrar e um visual claro ou escuro, e colocar vários painéis de especialidade numa mesma página. É grátis, não precisa de conta e cada painel ajusta a própria altura."
+    },
+    "freeJobAlertsByEmailForTheRolesYouWant": {
+      "title": "Alertas de vagas grátis por e-mail para os cargos que você procura",
+      "description": "Diga um cargo e, se quiser, um local ou só remoto, e enviamos um e-mail em qualquer dia em que empresas publicarem novas vagas compatíveis nas próprias páginas de carreira, nunca um e-mail vazio. É grátis, não precisa de conta, começa com um e-mail de confirmação e para com um clique. Alertas de vagas fica no menu Mais, a página de uma vaga oferece um alerta para cargos parecidos e você pode pedir um pelo Claude ou pelo ChatGPT com nosso conector."
+    },
+    "jobsForYouInYourAccountAndANewAccountGetsThereInOneStep": {
+      "title": "Sua conta mostra vagas abertas para o seu currículo, e uma conta nova chega lá em um passo",
+      "description": "Vagas para você, na sua conta, lista vagas abertas que combinam com o seu currículo perto do lugar que o seu currículo informa, em ordem de compatibilidade, e deixa você salvar cada uma no seu acompanhamento ou receber por e-mail novas vagas parecidas. Agora você pode enviar o seu currículo como arquivo PDF ou Word e conferir o texto que lemos dele antes de ele ser usado. Uma conta nova começa com uma única caixa para o seu currículo e o botão Ver minhas vagas. Sua conta também guarda uma meta semanal de candidaturas e, numa candidatura que ficou sem resposta, oferece um rascunho de e-mail de acompanhamento para colar no seu próprio e-mail."
+    },
+    "theTrackerShowsWhatTheBoardKnowsAboutEachApplication": {
+      "title": "Seu acompanhamento mostra o que o quadro sabe de cada candidatura e o que suas candidaturas estão dizendo",
+      "description": "Cada candidatura no seu acompanhamento agora mostra quando verificamos a vaga pela última vez, a data em que o empregador a publicou ou que ele não informou nenhuma, Contratando ativamente quando a própria página de vagas do empregador mostra isso, qualquer aviso de demissões registrado do empregador e o salário que a vaga informa. Nos empregadores cujas vagas acompanhamos há tempo suficiente, uma vaga salva também diz com que rapidez esse empregador costuma tirar as vagas do ar. Um painel novo acima do acompanhamento mostra quantas candidaturas você enviou neste mês e, quando você tiver registrado cinco, a sua taxa de resposta, e depois quanto tempo as respostas costumam levar e que tipo de vaga mais responde a você."
+    },
+    "yourMarketAndKnowYourNumberShowWhatPostingsForYourRoleState": {
+      "title": "Veja quanto as vagas para o seu cargo pagam e pedem, e saiba o seu número quando vier uma oferta",
+      "description": "Seu mercado, abaixo de Vagas para você, lê vagas abertas para o cargo do seu currículo e mostra o salário que essas vagas informam no seu nível e as habilidades que pedem, marcando as que o seu currículo ainda não cita. Quando você passa uma candidatura para Oferta, Saiba o seu número mostra o salário que vagas para o mesmo cargo e lugar informam, onde o salário da própria vaga e a sua oferta ficam nessa faixa, e uma nota de contraproposta que você pode editar e copiar no seu próprio e-mail. Esses valores são salários informados em vagas públicas, não o que as pessoas receberam, e nada é enviado pela página."
+    },
+    "interviewPrepFromThePostingAndFollowTheCompaniesYouWant": {
+      "title": "Prepare-se para uma entrevista a partir da vaga e siga as empresas onde você quer trabalhar",
+      "description": "Numa candidatura na etapa Entrevista, a preparação para entrevista lista o que a vaga exige e o que ela gostaria, cada item ao lado da linha do seu currículo que o mostra, com perguntas que você pode esperar tiradas dos próprios requisitos da vaga. Você pode copiar a folha de preparação ou imprimi-la, e ela não é enviada a ninguém. Agora você também pode seguir uma empresa, a partir de uma vaga ou digitando o nome dela: Empresas que você segue mostra se ela está contratando, o que está aberto na sua área, o que há de novo desde a sua última visita e qualquer aviso de demissões, e pode enviar por e-mail os novos cargos dela."
+    },
+    "everyEmailYourAccountCanGetIsInOnePlaceAndSignUpLinksWorkOnAnyDevice": {
+      "title": "Todos os e-mails que a sua conta pode receber estão num só lugar, e os links de cadastro funcionam em qualquer aparelho",
+      "description": "E-mails e alertas, na sua conta, agora lista todos os e-mails que podemos enviar a você, ao lado das chaves dos que você pode ligar e desligar. O link do e-mail de confirmação de cadastro agora funciona em qualquer aparelho e, se tiver expirado, entrar com seu e-mail e senha oferece enviar um novo. Quando você cria uma conta, a regra que uma senha nova precisa cumprir aparece antes de você escolher uma. Em toda a sua conta, uma parte que não carrega não derruba mais a página inteira, e uma alteração que não pôde ser salva avisa isso e mantém o que estava lá."
+    },
+    "aChicagoSearchCoversItsSuburbsAndSearchesFromYourResumeLookWhereYouLive": {
+      "title": "Uma busca por Chicago inclui os subúrbios, e as buscas a partir do seu currículo olham onde você mora",
+      "description": "No quadro de vagas, uma busca por Chicago, IL, Chicago, Austin ou Denver agora também encontra vagas que os empregadores anunciam nos subúrbios, como Naperville ou Schaumburg, enquanto uma cidade digitada com a sigla de outro estado, como Austin, MN, fica nesse estado. Quando buscamos a partir do seu currículo, agora lemos onde você mora no topo do currículo e buscamos ali, mostrado como um lugar que você pode remover. Um diploma no seu currículo não conta mais como anos de experiência."
+    },
+    "ourConnectorInClaudeAndChatGptTakesAJobHoweverItIsSent": {
+      "title": "Nosso conector no Claude e no ChatGPT aceita uma vaga do jeito que ela for enviada",
+      "description": "Quando o Claude ou o ChatGPT pergunta ao nosso conector sobre uma vaga, o conector agora a encontra pelo link de candidatura, pelo ID ou pela vaga inteira, do jeito que o assistente enviar, e uma vaga que ele não encontra recebe uma resposta com o próximo passo. Uma busca sem nenhuma palavra traz as vagas mais recentes e avisa isso. Quando um assistente chama uma das ferramentas do conector por outro nome, o conector executa a ferramenta que ele quis dizer, e toda resposta sobre um ajuste que ele não aceita agora traz um exemplo que funciona."
+    },
+    "arriveLogisticsIbottaAndSpotHeroJoinTheBoardAndTheHomepageLoadsSooner": {
+      "title": "Vagas da Arrive Logistics, da Ibotta e da SpotHero chegam ao quadro, e a página inicial carrega mais cedo",
+      "description": "O quadro agora lê a Arrive Logistics e a Ibotta pelos sistemas de contratação em que elas publicam hoje, então as vagas delas em Austin, Chicago e Denver estão no quadro, e agora ele lista as vagas da SpotHero. Na primeira visita, a página inicial agora começa a baixar os arquivos de que precisa junto com a própria página, em vez de esperar o script principal do site rodar."
     }
   }
 }

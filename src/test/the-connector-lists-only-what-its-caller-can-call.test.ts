@@ -47,6 +47,9 @@ beforeAll(async () => {
     if (String(url).endsWith("/functions/v1/job-board")) {
       return new Response(JSON.stringify({ jobs: [{ id: "greenhouse:acme:1", source: "greenhouse", token: "acme", company: "Acme", title: "Nurse" }], total: 1 }), { status: 200 });
     }
+    if (String(url).endsWith("/functions/v1/job-alerts")) {
+      return new Response(JSON.stringify({ ok: true, check: "inbox" }), { status: 200 });
+    }
     // The sign-in probe and anything else: "off".
     return new Response(JSON.stringify({ error_code: "feature_disabled" }), { status: 404 });
   };
@@ -96,7 +99,16 @@ const toolsFor = async (o: Opts = {}) => {
   const { body, text } = await rpc("tools/list", {}, o);
   return { tools: body.result.tools as Array<Record<string, unknown>>, bytes: Buffer.byteLength(text) };
 };
-const KEYLESS = ["board_stats", "search_jobs", "search", "fetch", "get_job", "get_jobs", "check_jobs_open", "employer_hiring_record", "employer_growth", "apply_myself"];
+const KEYLESS = ["board_stats", "search_jobs", "search", "fetch", "get_job", "get_jobs", "check_jobs_open", "employer_hiring_record", "employer_growth", "apply_myself", "create_job_alert", "make_job_board_widget"];
+/**
+ * The keyed listing's budget. 25,000 bytes until 2026-12-12, when it had 2
+ * bytes left; create_job_alert (agent-mcp.2026-12-12.1, about 1,100 bytes
+ * listed, its schema already cut short) raised it to 26,500, and
+ * make_job_board_widget (agent-mcp.2026-12-14.1, about 650 bytes, enum-free)
+ * to 27,500. The keyless
+ * listing keeps 25,000.
+ */
+const KEYED_LISTING_BYTES = 27_500;
 const RETIRED = ["request_application", "application_status", "check_apply_support"];
 
 describe("tools/list shows a caller only what it can call", () => {
@@ -110,24 +122,36 @@ describe("tools/list shows a caller only what it can call", () => {
     expect(bytes).toBeLessThanOrEqual(25_000);
   });
 
-  it("every listed tool has a title and all four hints as explicit booleans, and only reads", async () => {
+  it("every listed tool has a title and all four hints as explicit booleans, and only reads (but the job alert sign-up)", async () => {
     for (const o of [{}, { key: "rb_live_x" }] as Opts[]) {
       for (const t of (await toolsFor(o)).tools) {
         expect(typeof t.title, `${t.name} title`).toBe("string");
         const a = t.annotations as Record<string, unknown>;
         for (const h of ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"]) expect(typeof a[h], `${t.name}.${h}`).toBe("boolean");
-        expect(a.readOnlyHint).toBe(true);
+        // create_job_alert writes one thing, a sign-up the person confirms by email; every other tool only reads.
+        expect(a.readOnlyHint, `${t.name}.readOnlyHint`).toBe(t.name !== "create_job_alert");
         expect(a.destructiveHint).toBe(false);
       }
     }
   });
 
-  it("with a key (Authorization or x-api-key): the keyless tools plus key_status and fit_resume, never debug_search, still under 25,000 bytes", async () => {
+  it("with a key (Authorization or x-api-key): the keyless tools plus key_status and fit_resume, never debug_search, still under the keyed budget", async () => {
     for (const o of [{ key: "rb_live_x" }, { xApiKey: "rb_live_x" }] as Opts[]) {
       const { tools, bytes } = await toolsFor(o);
       expect(tools.map((t) => t.name).sort()).toEqual([...KEYLESS, "key_status", "fit_resume"].sort());
-      expect(bytes).toBeLessThanOrEqual(25_000);
+      expect(bytes).toBeLessThanOrEqual(KEYED_LISTING_BYTES);
     }
+  });
+
+  it("a bearer that is no key (Supabase's publishable key, a gateway's token) is listed the keyless tools while sign-in is off; a key in x-api-key beside it is a key", async () => {
+    // Lane fix/1121-connector-errors, item 6: 'Bearer not-a-key' was listed
+    // twelve tools, two of which then refused it.
+    for (const o of [{ key: "not-a-key" }, { key: "sb_publishable_abc" }] as Opts[]) {
+      expect((await toolsFor(o)).tools.map((t) => t.name).sort()).toEqual([...KEYLESS].sort());
+    }
+    const both = await toolsFor({ key: "sb_publishable_abc", xApiKey: "rb_live_x" });
+    expect(both.tools.map((t) => t.name).sort()).toEqual([...KEYLESS, "key_status", "fit_resume"].sort());
+    expect(both.bytes).toBeLessThanOrEqual(KEYED_LISTING_BYTES);
   });
 
   it("inside ChatGPT, even with a key: never fit_resume, key_status or debug_search, and the form reader names only Greenhouse and Recruitee", async () => {
@@ -168,6 +192,8 @@ describe("every listed keyless tool answers valid arguments with no key", () => 
       board_stats: {}, search_jobs: { query: "nurse" }, search: { query: "nurse" }, fetch: { id: "greenhouse:acme:1" },
       get_job: { id: "greenhouse:acme:1" }, get_jobs: { ids: ["greenhouse:acme:1"] }, check_jobs_open: { ids: ["greenhouse:acme:1"] },
       employer_hiring_record: { companyTokens: ["acme"] }, employer_growth: { companyTokens: ["acme"] }, apply_myself: { id: "greenhouse:acme:1" },
+      create_job_alert: { email: "person@example.com", query: "nurse", location: "Austin, TX" },
+      make_job_board_widget: { fields: ["healthcare"] },
     };
     expect(Object.keys(valid).sort()).toEqual([...KEYLESS].sort());
     for (const [name, args] of Object.entries(valid)) {
@@ -294,8 +320,8 @@ describe("refusals a chat user meets carry no header advice and name the keyless
 });
 
 describe("arguments are judged before anything is counted", () => {
-  it("a malformed id, a missing query and an empty id list cost nothing", async () => {
-    for (const [name, args] of [["get_job", { id: "not-an-id" }], ["search", {}], ["get_jobs", { ids: [] }], ["apply_myself", { id: "" }], ["search_jobs", { maxYears: 1.5 }]] as const) {
+  it("words sent as an id, a missing id and an empty id list cost nothing (an empty search answers the newest postings since mcp/1219-every-call)", async () => {
+    for (const [name, args] of [["get_job", { id: "not an id at all" }], ["fetch", {}], ["get_jobs", { ids: [] }], ["apply_myself", { id: "" }], ["search_jobs", { maxYears: 1.5 }]] as const) {
       const { body } = await rpc("tools/call", { name, arguments: args });
       expect(body.result.isError, name).toBe(true);
     }

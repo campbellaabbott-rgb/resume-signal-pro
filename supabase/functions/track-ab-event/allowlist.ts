@@ -47,7 +47,7 @@ export const TRAFFIC_SOURCES = ["organic", "paid", "social", "referral", "direct
 /** src/hooks/use-ab-test.ts AB_TESTS: each running test and its variants. */
 export const AB_TEST_VARIANTS: Readonly<Record<string, readonly string[]>> = {
   social_proof_placement: ["control", "above_fold", "inline_hero"],
-  hero_layout: ["compact", "original", "ultra_compact", "social_first", "benefit_led"],
+  hero_layout: ["compact", "original", "ultra_compact", "social_first"],
   free_content_depth: ["control", "gated"],
 };
 
@@ -83,6 +83,8 @@ const RULES: Array<[string, EventRule]> = [
   ["optimization_features", { view: WORD, conversion: WORD }],
   ["cache_reanalyze", { conversion: oneOf(["button_click"]) }],
   ["agents", { view: WORD }],
+  // src/lib/web-vitals.ts: `${page kind}:${metric}:${rating}`.
+  ["web_vitals", { view: /^(?:home|jobs|field|company|posting|pricing|other):(?:lcp|inp|cls):(?:good|ni|poor)$/ }],
   ...Object.entries(AB_TEST_VARIANTS).flatMap(([name, variants]): Array<[string, EventRule]> => [
     [name, { view: oneOf(variants), conversion: oneOf(variants), purchase: true }],
     [clickTestName(name), { view: oneOf(variants) }],

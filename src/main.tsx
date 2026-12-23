@@ -51,5 +51,13 @@ createRoot(mountBesidePrerendered(document, document.getElementById("root")!)).r
 );
 
 // The analytics choice (S12-011): our own analytics wait for it, and the
-// banner asks in its own root after the app, loaded on its own.
-void import("./components/ConsentBanner").then((m) => m.mountConsentBanner()).catch(() => undefined);
+// banner asks in its own root after the app, loaded on its own. Never inside
+// a job board widget (/embed/), which is a frame on someone else's page: with
+// no choice made nothing is recorded there, as anywhere.
+if (!window.location.pathname.startsWith("/embed/")) {
+  void import("./components/ConsentBanner").then((m) => m.mountConsentBanner()).catch(() => undefined);
+}
+
+// Real-user Core Web Vitals (SEO audit 2026-11-28, upgrade 16): measured from
+// the first paint, sent only once the visitor has allowed analytics.
+void import("./lib/web-vitals").then((m) => m.startWebVitals()).catch(() => undefined);

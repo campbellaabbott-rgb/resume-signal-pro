@@ -4,12 +4,13 @@
 
 import { SCAN_RESULTS_WITHIN_SECONDS } from "@/config/scan-timing";
 import { useMemo } from "react";
-import { useParams, Link, Navigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
 import { PageJsonLd } from "@/components/seo/PageJsonLd";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import NotFound from "./NotFound";
 import { GUIDES, GUIDE_ARTICLE_IMAGE_PATH, guideGrounding } from "@/data/guides";
 
 export default function GuideArticle() {
@@ -56,7 +57,10 @@ export default function GuideArticle() {
     return blocks.map((b) => JSON.stringify(b));
   }, [g]);
 
-  if (!slug || !g) return <Navigate to="/guides" replace />;
+  // An address with no guide behind it is a not-found page, marked noindex
+  // there (SH-05). It used to be sent to /guides: a "not found" that answers
+  // as a normal page, which Search Console reports as a soft 404.
+  if (!slug || !g) return <NotFound />;
 
   return (
     <div className="min-h-screen bg-background">

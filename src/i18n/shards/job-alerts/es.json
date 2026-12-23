@@ -1,0 +1,63 @@
+{
+  "jobAlerts": {
+    "heading": "Recibe por email nuevos {{label}}",
+    "lede": "Cualquier día que aparezcan nuevas ofertas en las páginas de empleo de las empresas. Sin cuenta y con un clic para cancelar.",
+    "check": "Revisa tu bandeja de entrada: te enviamos un enlace para activar la alerta.",
+    "emailLabel": "Correo electrónico",
+    "placeholder": "tu@ejemplo.com",
+    "submit": "Envíame nuevos empleos",
+    "invalid": "Escribe un correo electrónico válido.",
+    "error": "Algo salió mal. Inténtalo de nuevo en un minuto.",
+    "tooMany": "Demasiadas suscripciones desde esta red. Inténtalo más tarde.",
+    "privacyNote": "Usamos tu correo solo para estas alertas.",
+    "privacyLink": "Privacidad",
+    "unsubscribe": "Cancelar esta alerta de empleo. Las demás alertas de esta dirección no cambian.",
+    "unsubscribeSwitch": "¿Te llegan empleos que no buscas? Puedes pedir alertas para otro puesto.",
+    "unsubscribeSwitchDone": "¿Sigues buscando? Puedes pedir alertas para otro puesto.",
+    "unsubscribeSwitchLink": "Elegir un puesto",
+    "labelAll": "empleos",
+    "labelField": "empleos de {{field}}",
+    "labelCompany": "empleos en {{company}}",
+    "labelSearch": "empleos de «{{q}}»",
+    "confirm": {
+      "metaTitle": "Confirma tu alerta de empleo | Resume Booster",
+      "metaDescription": "Activa la alerta de empleo que pediste.",
+      "title": "Activa tu alerta de empleo",
+      "lede": "Pulsa el botón y te enviaremos nuevas ofertas cualquier día que aparezcan. Puedes cancelarla desde cualquiera de esos correos.",
+      "button": "Activar mi alerta",
+      "doneNamed": "Listo. Cualquier día que aparezcan nuevas ofertas de {{label}}, te las enviaremos.",
+      "done": "Listo. Cualquier día que aparezcan nuevas ofertas, te las enviaremos.",
+      "seeJobs": "Ver los empleos ahora",
+      "scanTip": "Antes de postularte, revisa tu currículum frente a una oferta con el escaneo gratuito.",
+      "scanLink": "Escanear mi currículum",
+      "invalid": "Este enlace no es válido o ya se usó. Vuelve a suscribirte desde cualquier página de empleos.",
+      "error": "Algo salió mal. Inténtalo de nuevo en un minuto.",
+      "missing": "Abre el enlace de tu correo de confirmación para activar la alerta."
+    },
+    "shareSearch": "Copiar un enlace a esta búsqueda",
+    "shareCopied": "Enlace copiado: cualquiera puede abrir esta búsqueda",
+    "shareFailed": "No se pudo copiar el enlace",
+    "nav": "Alertas de empleo",
+    "labelSearchIn": "empleos de “{{q}}” en {{place}}",
+    "labelRemote": "empleos remotos de “{{q}}”",
+    "page": {
+      "metaTitle": "Alertas de empleo gratis por correo | Resume Booster",
+      "metaDescription": "Dinos el puesto que buscas y dónde. Te enviamos nuevas ofertas de las páginas de empleo de las empresas cualquier día que aparezcan. Gratis, sin cuenta.",
+      "title": "Alertas de empleo gratis para los puestos que buscas",
+      "lede": "Dinos el puesto y el lugar. Cualquier día que las empresas publiquen nuevas ofertas que coincidan en sus propias páginas de empleo, te las enviamos. Gratis, sin cuenta, un clic para cancelar.",
+      "roleLabel": "Puesto que buscas",
+      "rolePlaceholder": "p. ej. enfermera titulada",
+      "placeLabel": "Lugar (opcional)",
+      "placePlaceholder": "p. ej. Madrid",
+      "remote": "Solo empleos remotos",
+      "needRole": "Escribe el puesto que buscas.",
+      "another": "Añadir otro puesto",
+      "seeNow": "Ver ofertas ahora",
+      "how": "Cómo funciona: enviamos un correo para confirmar. Después, solo llega un correo los días con nuevas ofertas, nunca uno vacío.",
+      "anyField": "Cualquier área"
+    },
+    "posting": {
+      "goneLink": "Recibe alertas gratis por correo de puestos como este"
+    }
+  }
+}

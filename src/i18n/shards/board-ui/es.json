@@ -24,6 +24,25 @@
     "unscoredResumeTerms": "Sin puntuar — no reconocimos ninguna habilidad ni herramienta en tu currículum",
     "unscoredResumeTermsBody": "El evaluador solo lee palabras clave en inglés y no encontró ninguna en tu currículum, así que no había nada que comparar con esta oferta. Aquí no hay porcentaje; es la ausencia de una medición, no una medición baja.",
     "unscoredResumeTermsTip": "Sin puntuar: el evaluador no reconoció ninguna habilidad ni herramienta en tu currículum (solo lee palabras clave en inglés), así que no había nada que comparar. No es una puntuación baja: no hay puntuación.",
-    "matchesNoneForRole": "No encontramos ofertas activas para {{role}} en este momento, así que estas son ofertas de tu sector: puntuadas con tu currículum, no encontradas a partir de él."
+    "matchesNoneForRole": "No encontramos ofertas activas para {{role}} en este momento, así que estas son ofertas de tu sector: puntuadas con tu currículum, no encontradas a partir de él.",
+    "loadMoreTooDeep": "El tablón no pagina más abajo en esta lista. Acótala con un puesto, un lugar o un sector para llegar a las vacantes que quedan debajo.",
+    "orderFitNoResumeTerms": "sin ordenar: no reconocimos ninguna habilidad ni herramienta en tu currículum, así que no había nada con qué puntuar estas ofertas. El evaluador solo lee palabras clave en inglés.",
+    "orderFitScoring": "puntuando estas ofertas con tu currículum…",
+    "orderFitLimited": "sin ordenar todavía: el cupo de puntuación de afinidad está agotado por ahora, así que estas ofertas no se han puntuado.",
+    "orderFitFailed": "sin ordenar: el evaluador no respondió para estas ofertas ahora mismo.",
+    "orderFitUnreadable": "sin ordenar: el evaluador no pudo leer estas ofertas; solo lee palabras clave en inglés y no reconoció ninguna habilidad ni herramienta en las descripciones que tenemos.",
+    "resumePlaceNear": "Cerca de {{place}} (según tu currículum)",
+    "resumePlaceRemote": "En remoto en {{place}} (según tu currículum)",
+    "resumePlaceWidened": "Hay pocas vacantes cerca de {{from}} ahora mismo, así que ampliamos a puestos en remoto en {{to}}.",
+    "resumePlaceWidenedCity": "Hay pocas vacantes en {{from}} ahora mismo, así que ampliamos a todo {{to}}.",
+    "maxYearsOne": "Pide 1 año o menos",
+    "savedAlertOn": "La alerta por correo está activada: te escribiremos cuando haya nuevas ofertas que coincidan.",
+    "resumeDescriptionOnlyHidden": "Se omiten {{n}} ofertas que mencionan «{{role}}» solo en su descripción; búscalo tú mismo para verlas.",
+    "matchesSearchedNear": "Buscamos {{role}} cerca de {{place}} en las bolsas de empleo de las empresas —la ocupación y el lugar que indica este currículum— y ordenamos con la misma puntuación de ajuste determinista que tu informe.",
+    "matchesSearchedWidened": "Ahora hay pocas ofertas de {{role}} en {{city}}, así que buscamos en todo {{place}} —la ocupación y el lugar que indica este currículum— y ordenamos con la misma puntuación de ajuste determinista que tu informe.",
+    "matchesSearchedRemote": "Buscamos puestos de {{role}} en remoto en {{place}} en las bolsas de empleo de las empresas —la ocupación y el lugar que indica este currículum— y ordenamos con la misma puntuación de ajuste determinista que tu informe.",
+    "applyUndo": "No envié la solicitud",
+    "applyUndone": "Deshecho. Tu seguimiento está como antes.",
+    "applyUndoFailed": "No se pudo deshacer. Revisa el estado de este empleo en tu cuenta."
   }
 }

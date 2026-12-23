@@ -17,7 +17,8 @@ import { createHash } from "node:crypto";
 import { GUIDES, type Guide } from "@/data/guides";
 
 const RECORDED: Record<string, { hash: string; updated: string }> = {
-  "why-resumes-get-rejected": { hash: "16227d3ef5313fba", updated: "2026-07-06" },
+  // 2026-11-28 (ORPH-06): the scanner's count of its checks is read from the list the scanner page draws.
+  "why-resumes-get-rejected": { hash: "a42595c16fa72580", updated: "2026-11-28" },
   "ats-auto-rejection-myth": { hash: "393684fd362a65c7", updated: "2026-07-06" },
   "resume-keywords-guide": { hash: "3eeb80151ceb3f02", updated: "2026-07-06" },
   "career-change-resume": { hash: "4178157bbd57fede", updated: "2026-10-24" },
@@ -27,7 +28,8 @@ const RECORDED: Record<string, { hash: string; updated: string }> = {
   "what-resume-score-means": { hash: "3b87cd6327e2fd30", updated: "2026-10-10" },
   // 2026-11-16 (SEO-F15): the form vendors it names grew from five to the ten the server reads;
   // 2026-11-18 Ashby left the list, its form no longer read by the connector (OD14-ASHBY-1).
-  "how-the-apply-agent-works": { hash: "0eb01bee26753f9d", updated: "2026-11-18" },
+  // 2026-11-21 (SEO audit 2026-11-18, GEO-1b): the form is read "where we read that hiring system's form".
+  "how-the-apply-agent-works": { hash: "023fed5005762f61", updated: "2026-11-21" },
 };
 
 /** What a guide says: everything a reader or a crawler reads of it. */

@@ -21,11 +21,11 @@
  */
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { chmodSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
+import { chmodSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseDocument } from "yaml";
-import { DIST_REQUIRED, skipWithoutDist } from "./helpers/built-output";
+import { DIST_REQUIRED, skipWithoutDist, staleDist } from "./helpers/built-output";
 
 const ROOT = resolve(__dirname, "../..");
 const doc = parseDocument(readFileSync(resolve(ROOT, ".github/workflows/ci.yml"), "utf8"));
@@ -67,12 +67,14 @@ function skippedAfter(failing: string): string[] {
   return skipped;
 }
 
-const CHECKS = ["Typecheck", "Edge functions syntax check", "Tests (includes golden detection corpus)", "Production build", "Apply-driver harness (six outcomes, past the click)"];
+// The vitest suite left this job for its own six-way \`vitest\` job (2026-12-20),
+// where it is the only check, so nothing can hide behind it there.
+const CHECKS = ["Typecheck", "Edge functions syntax check", "Production build", "Apply-driver harness (six outcomes, past the click)"];
 
 describe("ci.yml is a workflow GitHub can read", () => {
   it("parses, and has the test, deno-tests and built-output jobs", () => {
     expect(doc.errors.map((e) => e.message)).toEqual([]);
-    expect(Object.keys(jobs)).toEqual(expect.arrayContaining(["test", "deno-tests", "built-output"]));
+    expect(Object.keys(jobs)).toEqual(expect.arrayContaining(["test", "vitest", "vitest-all", "deno-tests", "built-output"]));
   });
 });
 
@@ -93,7 +95,7 @@ describe("a failing check does not hide the checks after it", () => {
     const deps = testSteps.find((s) => s.id === "deps");
     expect(deps, "no install step with id deps").toBeTruthy();
     const hidden = skippedAfter(label(deps!));
-    expect(hidden).toEqual(expect.arrayContaining(["Typecheck", "Tests (includes golden detection corpus)", "Production build"]));
+    expect(hidden).toEqual(expect.arrayContaining(["Typecheck", "Production build"]));
   });
 });
 
@@ -188,10 +190,43 @@ describe("the guards on built output run, after a build, instead of skipping", (
   });
 
   it("a missing dist/ is a skip only where nobody required the build", () => {
-    expect(skipWithoutDist(true, false)).toBe(false);
-    expect(skipWithoutDist(true, true)).toBe(false);
-    expect(skipWithoutDist(false, false)).toBe(true);
-    expect(skipWithoutDist(false, true), "required, and absent: the suite must run and fail").toBe(false);
+    // A fresh dist/ (the third argument) so the rows read the same on any
+    // machine; a stale one is the next case.
+    expect(skipWithoutDist(true, false, false)).toBe(false);
+    expect(skipWithoutDist(true, true, false)).toBe(false);
+    expect(skipWithoutDist(false, false, false)).toBe(true);
+    expect(skipWithoutDist(false, true, false), "required, and absent: the suite must run and fail").toBe(false);
     expect(DIST_REQUIRED).toBe(process.env.RB_REQUIRE_DIST === "1");
+  });
+
+  it("a dist/ older than what it was built from is a skip too, unless the build was required (S10-172)", () => {
+    expect(skipWithoutDist(true, false, true), "a stale dist/ was judged as this checkout's build").toBe(true);
+    expect(skipWithoutDist(true, true, true), "required: the suite runs on what is there and fails by name").toBe(false);
+    const dir = mkdtempSync(join(tmpdir(), "rb-stale-dist-"));
+    try {
+      const at = (rel: string, secondsFromBuild: number) => {
+        const p = join(dir, rel);
+        mkdirSync(join(p, ".."), { recursive: true });
+        writeFileSync(p, "x");
+        const t = new Date(Date.UTC(2026, 10, 28, 12, 0, 0) + secondsFromBuild * 1000);
+        utimesSync(p, t, t);
+      };
+      expect(staleDist(dir), "no dist/index.html: nothing to judge, absence is the other rule").toBe(null);
+      at("dist/index.html", 0);
+      at("src/pages/Jobs.tsx", -60);
+      at("index.html", -60);
+      expect(staleDist(dir), "every input predates the build").toBe(false);
+      at("src/test/a-later.test.ts", 60);
+      at("src/lib/a-later.test.ts", 60);
+      at("scripts/verify-deploy.sh", 60);
+      expect(staleDist(dir), "a test or a script the build does not run is not an input").toBe(false);
+      at("scripts/prerender-seo.mjs", 60);
+      expect(staleDist(dir)).toBe("scripts/prerender-seo.mjs");
+      at("scripts/prerender-seo.mjs", -60);
+      at("src/pages/Jobs.tsx", 120);
+      expect(staleDist(dir)).toBe(join("src", "pages", "Jobs.tsx"));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -1,0 +1,63 @@
+{
+  "jobAlerts": {
+    "heading": "Kumuha ng bagong {{label}} sa email",
+    "lede": "Sa anumang araw na may bagong tugma sa mismong job board ng mga kumpanya. Walang account, isang click para ihinto.",
+    "check": "Tingnan ang inbox mo: nagpadala kami ng link para buksan ang alert.",
+    "emailLabel": "Email address",
+    "placeholder": "ikaw@halimbawa.com",
+    "submit": "I-email sa akin ang bagong trabaho",
+    "invalid": "Maglagay ng tamang email address.",
+    "error": "May nagkamali. Subukan ulit pagkalipas ng isang minuto.",
+    "tooMany": "Masyadong maraming sign-up mula sa network na ito. Subukan ulit mamaya.",
+    "privacyNote": "Ginagamit lang namin ang address mo para sa mga alert na ito.",
+    "privacyLink": "Privacy",
+    "unsubscribe": "Ihinto ang job alert na ito. Hindi apektado ang iba pang alert sa address na ito.",
+    "unsubscribeSwitch": "Mali ang mga trabahong dumarating? Puwede kang humingi ng alert para sa ibang posisyon.",
+    "unsubscribeSwitchDone": "Naghahanap pa rin? Puwede kang humingi ng alert para sa ibang posisyon.",
+    "unsubscribeSwitchLink": "Pumili ng posisyon",
+    "labelAll": "trabaho",
+    "labelField": "trabaho sa {{field}}",
+    "labelCompany": "trabaho sa {{company}}",
+    "labelSearch": "trabahong “{{q}}”",
+    "confirm": {
+      "metaTitle": "Kumpirmahin ang job alert mo | Resume Booster",
+      "metaDescription": "Buksan ang job alert na hiniling mo.",
+      "title": "Buksan ang job alert mo",
+      "lede": "Pindutin ang button at ie-email namin sa iyo ang mga bagong trabaho sa anumang araw na mayroon. Maaari mo itong ihinto mula sa alinman sa mga email na iyon.",
+      "button": "Buksan ang alert ko",
+      "doneNamed": "Ayos na. Sa anumang araw na may bagong trabaho para sa {{label}}, ie-email namin ito sa iyo.",
+      "done": "Ayos na. Sa anumang araw na may bagong trabaho, ie-email namin ito sa iyo.",
+      "seeJobs": "Tingnan ang mga trabaho ngayon",
+      "scanTip": "Bago mag-apply, ikumpara ang resume mo sa isang posting gamit ang libreng scan.",
+      "scanLink": "I-scan ang resume ko",
+      "invalid": "Hindi valid ang link na ito o nagamit na. Mag-sign up ulit mula sa kahit anong jobs page.",
+      "error": "May nagkamali. Subukan ulit pagkalipas ng isang minuto.",
+      "missing": "Buksan ang link mula sa confirmation email mo para buksan ang alert."
+    },
+    "shareSearch": "Kopyahin ang link ng paghahanap na ito",
+    "shareCopied": "Nakopya ang link: kahit sino ay puwedeng magbukas ng paghahanap na ito",
+    "shareFailed": "Hindi makopya ang link",
+    "nav": "Job alerts",
+    "labelSearchIn": "mga trabahong “{{q}}” sa {{place}}",
+    "labelRemote": "remote na mga trabahong “{{q}}”",
+    "page": {
+      "metaTitle": "Libreng job alerts sa email | Resume Booster",
+      "metaDescription": "Sabihin sa amin ang trabahong gusto mo at kung saan. Ie-email namin ang mga bagong trabaho mula sa job board ng mga kumpanya sa anumang araw na mayroon. Libre, walang account.",
+      "title": "Libreng job alerts para sa mga trabahong gusto mo",
+      "lede": "Sabihin ang trabaho at lugar. Sa anumang araw na mag-post ang mga kumpanya ng bagong tugmang trabaho sa sarili nilang job board, ie-email namin ito sa iyo. Libre, walang account, isang click para ihinto.",
+      "roleLabel": "Trabahong gusto mo",
+      "rolePlaceholder": "hal. registered nurse",
+      "placeLabel": "Lugar (opsyonal)",
+      "placePlaceholder": "hal. Makati",
+      "remote": "Remote na trabaho lang",
+      "needRole": "Ilagay ang trabahong gusto mo.",
+      "another": "Magdagdag ng isa pang trabaho",
+      "seeNow": "Tingnan ang mga tugmang trabaho ngayon",
+      "how": "Paano ito gumagana: isang email para kumpirmahin. Pagkatapos, may email lang sa mga araw na may bagong tugma, hindi kailanman walang laman.",
+      "anyField": "Kahit anong larangan"
+    },
+    "posting": {
+      "goneLink": "Kumuha ng libreng email alert para sa mga trabahong tulad nito"
+    }
+  }
+}

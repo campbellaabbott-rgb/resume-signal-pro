@@ -23,6 +23,10 @@
  *     while .102's last hop still runs, and that bundle's next pass end would
  *     raise the mark straight back;
  *  4. its self-check alone refuses a mark above the catalogue.
+ *
+ * Board .104 grows the catalogue past .103's (src/test/fixtures/board-104-manifest.json), so this clamp is
+ * judged against the catalogue .103's bundle carried, rebuilt with .104's manifest undone; a larger catalogue
+ * needs no clamp, because the pass end raises the mark to the bundle's size itself.
  */
 import { describe, expect, it, vi } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
@@ -30,6 +34,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { JOB_SOURCES } from "../../supabase/functions/job-board/sources";
 import { SUPABASE_DEFAULTS } from "./helpers/supabase-defaults";
+import { as103 } from "./helpers/board-104-manifest";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -44,7 +49,8 @@ const codeOf = (sql: string) => sql.split("\n").filter((l) => !l.trimStart().sta
 const CODE = codeOf(RAW);
 const CLAMP = /LEAST\(\(v->>'size'\)::int,\s*(\d+)\)/g;
 const clampsOf = (sql: string) => [...codeOf(sql).matchAll(CLAMP)].map((m) => Number(m[1]));
-const N = JOB_SOURCES.length;
+/** The catalogue .103's bundle carries: this one with .104's manifest undone (44,163). */
+const N = as103(JOB_SOURCES.map((s) => ({ key: `${s.source}:${s.token}`, name: s.name }))).length;
 
 const TABLE = `
   ${SUPABASE_DEFAULTS}
@@ -79,6 +85,12 @@ describe("job-board .103's catalogue high-water migration follows the catalogue 
     expect(selfCheck, "the self-check raises when the mark is above the catalogue").toEqual([N]);
     const said = [...CODE.matchAll(/above the (\d+) boards|at most (\d+)\)/g)].map((m) => Number(m[1] ?? m[2]));
     expect(said, "the self-check's messages name the same catalogue").toEqual([N, N]);
+  });
+
+  it("a later build's larger catalogue needs no clamp of its own: the pass end raises the mark to the bundle's size", () => {
+    expect(JOB_SOURCES.length, "a build that shrinks the catalogue below .103's needs its own clamp").toBeGreaterThanOrEqual(N);
+    const index = readFileSync(resolve(ROOT, "supabase/functions/job-board/index.ts"), "utf8");
+    expect(index).toMatch(/if \(JOB_SOURCES\.length > highwater\) \{\s*await client\.from\("job_board_meta"\)\.upsert\(\s*\{ k: "catalog_highwater", v: \{ size: JOB_SOURCES\.length/);
   });
 
   it("on a Postgres started from Supabase's default grants it lowers a higher mark, never raises one, runs again, tolerates no mark, and changes no privilege", async () => {

@@ -869,12 +869,12 @@
       "description": "Een time-out van 55 seconden toegevoegd aan de primaire AI-aanroep tijdens het scannen van cv's. Als het eerste AI-model vastloopt, schakelt de engine nu automatisch over naar een sneller back-upmodel in plaats van tot 2,5 minuten te wachten."
     },
     "industryDetectionAccuracy": {
-      "title": "Sharper, more accurate industry detection",
-      "description": "We overhauled how we identify your industry from your resume. Six rounds of testing and fixes corrected misclassifications for roles like Growth Hacker, Salesforce Administrator, Quantitative Researcher, and Software Engineers at AI companies. We also fixed a scoring logic bug that caused false positives for DevOps engineers. The result is more accurate industry-specific tips, keyword suggestions, and ATS scoring weights that match your actual role."
+      "title": "Scherpere, nauwkeurigere branche-herkenning",
+      "description": "We hebben grondig herzien hoe we je branche uit je cv afleiden. Zes rondes testen en verbeteren losten verkeerde indelingen op voor functies als Growth Hacker (werd ten onrechte als Data Science gescoord), Salesforce-beheerder (werd als Sales gescoord), Quantitative Researcher bij een hedgefonds (werd als Data Science gescoord) en software-engineers bij AI-bedrijven (werden ten onrechte als ML-engineers gescoord). We hebben ook een fout in de scorelogica opgelost waardoor patronen van samen voorkomende trefwoorden konden afgaan voordat er enig branchesignaal was vastgesteld — de belangrijkste oorzaak van vals-positieven bij DevOps-engineers en SRE's. Het resultaat: nauwkeurigere branchespecifieke tips, trefwoordsuggesties en ATS-scoregewichten die echt bij je functie passen."
     },
     "dataAiIndustrySplit": {
-      "title": "Data Engineering, Data Science, and AI/ML are now separate industries",
-      "description": "Previously, data engineers, data scientists, and machine learning engineers all received the same generic feedback under a single Technology category. We have split these into three distinct industry tracks with their own ATS scoring weights, keyword gap analysis, and resume tips tailored to each role."
+      "title": "Data-engineering, datawetenschap en AI/ML zijn nu aparte branches",
+      "description": "Eerder kregen data-engineers, datawetenschappers en machine-learning-engineers allemaal dezelfde algemene feedback onder één categorie ‘Technologie’. We hebben die opgesplitst in drie aparte branches. Data-engineers krijgen nu feedback over pipelinetools (Airflow, dbt, Snowflake, Kafka), modelleeraanpakken en datavolumecijfers. Datawetenschappers krijgen advies over statistische zorgvuldigheid, de opzet van A/B-tests en het in cijfers uitdrukken van bedrijfsimpact. ML- en AI-engineers krijgen feedback specifiek over productie-uitrol, inferentie-optimalisatie, LLM-frameworks (LangChain, vLLM, Hugging Face) en moderne technieken zoals RAG, fine-tuning en QLoRA. Elke branche heeft eigen ATS-scoregewichten, een eigen analyse van ontbrekende trefwoorden en eigen cv-tips."
     },
     "everythingTranslated": {
       "title": "Elk scherm is nu vertaald",
@@ -965,28 +965,28 @@
       "description": "Als je een gescande, op afbeeldingen gebaseerde PDF zonder selecteerbare tekst uploadt, laten we dit nu direct weten in plaats van stilzwijgend lege inhoud te analyseren — met een duidelijke suggestie om een tekstgebaseerde versie te uploaden of je cv direct te plakken."
     },
     "industryDetectionAccuracy8Fixes": {
-      "title": "8 accuracy upgrades to industry detection",
-      "description": "We identified and fixed every known category of industry misclassification. Unambiguous role titles now hard-lock the industry, anchor terms prevent skills-list false positives, very short resumes rely only on job titles, the employer boost is guarded, implausible industry/seniority combos are flagged, skills section contribution is capped, the AI classifies from resume titles not the target job, and user corrections now compound the more they repeat."
+      "title": "8 verbeteringen voor nauwkeurigere branche-herkenning",
+      "description": "We hebben elke bekende soort verkeerde branche-indeling opgespoord en opgelost. (1) Eenduidige functietitels — verpleegkundige, advocaat, productmanager, ML-engineer en meer dan 50 andere — leggen de branche nu vast, ongeacht de trefwoordscores, zodat een verpleegkundige met Python in haar vaardigheden nooit als datawetenschapper wordt ingedeeld. (2) Elke branche vereist nu minstens één ankerterm voordat er een hoge zekerheid wordt gegeven — dat haalt vals-positieven door lange vaardighedenlijsten weg. (3) Heel korte cv's (minder dan 80 woorden) slaan de trefwoordscore helemaal over en gaan alleen uit van je functietitels. (4) De bonus voor de naam van de werkgever is nu begrensd — een financieel analist bij Google krijgt geen technologiebonus meer. (5) Onwaarschijnlijke combinaties van branche en niveau (bijv. starter in consultancy, directie in de retail) worden gemarkeerd en hun zekerheid wordt begrensd. (6) De bijdrage van het vaardighedenblok is nu vast begrensd op 6 punten, hoeveel vaardigheden er ook staan — je meest recente functietitels wegen altijd zwaarder dan een lijst van 60 vaardigheden. (7) Als je een vacaturetekst samen met je cv plakt, bepaalt de AI je branche nu uit de functietitels in je cv, niet uit het bedrijf waar je solliciteert. (8) Correcties van gebruikers stapelen nu logaritmisch op — hoe vaker een patroon wordt gecorrigeerd, hoe sterker het leersignaal."
     },
     "marketIntelligenceCards": {
-      "title": "Live market intelligence in your scan results",
-      "description": "Five new data cards now appear in your scan results: Market Intelligence (hot skills, rising keywords, local CV norms, salary context), Skills Recency (aging vs in-demand skills), Career Trajectory (upward/lateral/transition path), Competitive Keyword Gap (top-quartile keyword coverage), and ATS System detection (when we can identify which ATS the company uses)."
+      "title": "Actuele marktinformatie in je scanresultaten",
+      "description": "Je scan bevat nu vijf nieuwe datakaarten onder je hoofdresultaten. De kaart Marktinformatie toont de stand van de arbeidsmarkt voor je branche in je land — vaardigheden die nu gevraagd zijn, trefwoorden die opkomen in vacatures, lokale cv-normen en salariscontext. De kaart Actualiteit van vaardigheden markeert vaardigheden die minder vaak in vacatures staan (doorgestreept, oranje) en licht vaardigheden uit waar nu veel vraag naar is (groen). De kaart Loopbaantraject leest hoe je functietitels zich ontwikkelen en vertelt je of je op een opwaarts, zijwaarts of overgangstraject zit. De kaart Trefwoordachterstand op de concurrentie toont welk percentage van de trefwoorden uit het bovenste kwart je dekt en noemt de meest voorkomende die je mist. De kaart ATS-systeem verschijnt als we uit je vacaturetekst opmaken welk ATS het bedrijf gebruikt, en stemt het advies over het inlezen af op precies dat systeem."
     },
     "resumeTimelineAnalysis": {
-      "title": "Employment gap and short tenure detection",
-      "description": "The scanner now parses your work history date ranges to detect gaps longer than 6 months and roles shorter than 12 months. If found, a new card appears with the specific gap duration and concrete advice on how to address it before applying."
+      "title": "Herkenning van gaten in je loopbaan en korte dienstverbanden",
+      "description": "De scanner leest nu de periodes in je werkervaring uit om gaten van meer dan 6 maanden en functies korter dan 12 maanden te vinden — beide worden door veel ATS-systemen en selectietools van recruiters gemarkeerd. Worden er gaten of korte dienstverbanden gevonden, dan verschijnt er een nieuwe kaart in je resultaten met de precieze duur van het gat, de functie waarna het kwam en concreet advies over hoe je het aanpakt (een consultancy-regel toevoegen, een korte uitleg in je profieltekst of de context van een tijdelijk contract). Ook je totale ervaring en je gemiddelde diensttijd worden getoond."
     },
     "gatedKeywordGap": {
-      "title": "Keywords now sorted by how often they appear in job postings",
-      "description": "Missing keywords are ranked by real posting frequency for your role — the highest-impact gaps appear first. The top 3 are shown in full; additional high-priority keywords are previewed so you know there's more."
+      "title": "Trefwoorden nu gesorteerd op hoe vaak ze in vacatures voorkomen",
+      "description": "Ontbrekende trefwoorden worden gerangschikt op hoe vaak ze echt voorkomen in vacatures voor je functie — de tekorten met de meeste impact staan bovenaan. De eerste 3 worden volledig getoond; andere belangrijke trefwoorden zie je als voorvertoning, zodat je weet dat er meer zijn."
     },
     "phraseAwareKeywordMatching": {
-      "title": "Fewer false 'missing keyword' reports",
-      "description": "The keyword detector now understands compound phrases and abbreviations. 'Machine learning' and 'ML' match. 'CI/CD', 'ci-cd', and 'cicd' match. 'P&L' matches 'profit and loss'. 'Full-stack' and 'fullstack' are equivalent. This eliminates false positives where skills you clearly had were reported as missing."
+      "title": "Minder onterechte meldingen van ‘ontbrekende trefwoorden’",
+      "description": "De detector voor ontbrekende trefwoorden begrijpt nu samengestelde termen, afkortingen en varianten met of zonder spaties. ‘Machine learning’ en ‘ML’ gelden als hetzelfde trefwoord. ‘CI/CD’, ‘ci-cd’ en ‘cicd’ komen allemaal overeen. ‘P&L’ komt overeen met ‘profit and loss’ (winst en verlies). ‘Full-stack’, ‘full stack’ en ‘fullstack’ zijn gelijkwaardig. Zo verdwijnt een hele groep vals-positieven waarbij een vaardigheid die je duidelijk had als ontbrekend werd gemeld, alleen omdat die net iets anders was geschreven."
     },
     "roleLockDetection": {
-      "title": "Role-specific detection for 50+ job titles",
-      "description": "Over 50 unambiguous job titles now hard-lock the correct industry regardless of what else appears on the resume — registered nurses, attorneys, teachers, product managers, data engineers, ML engineers, and many more. A nurse with SQL in her skills can no longer be classified as a data scientist."
+      "title": "Functiespecifieke herkenning voor meer dan 50 functietitels",
+      "description": "We hebben een functievergrendeling toegevoegd die meer dan 50 eenduidige functietitels herkent en de juiste branche vastlegt, wat er verder ook in het cv staat. Daaronder vallen onder meer zorgfuncties (verpleegkundige, verpleegkundig specialist, arts, chirurg, apotheker, ambulanceverpleegkundige), juridische functies (advocaat, bedrijfsjurist, juridisch medewerker), onderwijs (leraar, hoogleraar, schoolleider), productmanagement (PM, APM, CPO), data-engineering (datapipeline-engineer, analytics engineer), ML/AI (ML-engineer, applied scientist, LLM-engineer) en meer. Eerder kon een verpleegkundige met SQL in haar vaardigheden ten onrechte als technologie worden ingedeeld — dat kan nu niet meer."
     },
     "fiftyNineIndustries": {
       "title": "59 sectoren — ook die welke anderen negeren",
@@ -1671,6 +1671,74 @@
     "affiliateBannersAreTheSizeTheirLabelsSay": {
       "title": "Affiliatebanners hebben de maat die hun label noemt, op vaste adressen",
       "description": "Elke banner in de marketingkit van het partnerprogramma heeft nu de maat die zijn label aangeeft, als PNG en als SVG, op een vast adres op onze site. Een banner die je uit de eerdere kit hebt ingesloten, laadt nog steeds vanaf zijn oude adres, nu in de maat die zijn label noemde. Het nieuwsbriefsjabloon van de kit beschrijft de gratis scan nu met wat die laat zien: hoe je bestand wordt gelezen, en welke trefwoorden je cv mist."
+    },
+    "theTrackerListsEveryApplicationAndDatesAMoveTheDayItMoved": {
+      "title": "Je sollicitatietracker toont elke sollicitatie, en een vacature die je naar een andere fase verplaatst krijgt de datum van die dag",
+      "description": "De sollicitatietracker in je account toonde alleen je meest recente sollicitaties en telde ook alleen die. Nu telt hij elke sollicitatie die je hebt bewaard en toont ze pagina voor pagina, met onderaan een knop om oudere sollicitaties te laden. Als je een bewaarde vacature naar een andere fase verplaatst, bijvoorbeeld als je hebt gesolliciteerd, legt de tracker nu de dag vast waarop je dat deed."
+    },
+    "theBoardSaysWhenToNarrowASearchAndWhenYourResumeIsWhyItCannotOrderByFit": {
+      "title": "Het bord zegt wanneer je een zoekopdracht moet verfijnen, en wanneer je cv de reden is dat het niet op match kan sorteren",
+      "description": "Als je zoveel pagina’s van een zoekopdracht hebt geladen als het vacaturebord kan doorlopen, haalt het nu de knop om meer te laden weg en vraagt het je de zoekopdracht te verfijnen. Als het bord een zoekopdracht niet op match kan sorteren omdat het in je cv geen vaardigheden of vakwoorden vond, zegt de kop nu dat je cv de reden is. Als onze controle of een vacature nog open is niet lukt, suggereert het bord niet langer dat de vacature van de werkgever de oorzaak is. En de sneltoetsen j en k reageren niet meer als je ze samen met Cmd, Ctrl of Alt indrukt, of terwijl je tekens typt waarvoor meer dan één toets nodig is."
+    },
+    "theFreeReportCountsEveryRedFlagAndMoreJobTitlesGetTheRightAdvice": {
+      "title": "Het gratis rapport telt elk waarschuwingssignaal, en meer functietitels krijgen het juiste advies",
+      "description": "Het gratis rapport telt nu elk waarschuwingssignaal dat de scan vindt in de samenvatting, de lijst met bevindingen, de pdf en de e-mail, waar er eerder een paar ontbraken. De verdiepende kaarten van het rapport en de uitsplitsing van de score hebben nu koppen in jouw taal, en de toelichting onder een sector waar de scan niet zeker van was, zegt nu in jouw taal wat een correctie verandert. Sommige functietitels kregen het verkeerde advies: een specialist in marketing, hr of salarisadministratie kon het advies voor artsen krijgen, en een salesdirecteur het advies voor vertegenwoordigers. Ze krijgen nu advies voor hun eigen werk. De lijst met landen waarin je kunt aangeven dat je solliciteert, bevat nu ook Koeweit, Qatar, Bahrein en Oman. En in de cv-bouwer worden de velden voor vaardigheden en certificaten nu voor schermlezers benoemd met de kop van hun sectie."
+    },
+    "theHomepageScansTailoringIsNotesAndProMembersAreAskedToSignInFirst": {
+      "title": "De aanpassingen uit de scan op de homepage zijn notities, geen cv om te versturen, en Pro-leden wordt gevraagd eerst in te loggen voordat ze betalen",
+      "description": "Na de gratis scan op de homepage zijn de aanpassingen die je kunt downloaden nu notities voor je cv, met de naam van je scan erboven. Ze doen zich niet meer voor als een cv om te versturen en bevatten geen voorbeeldnaam, opening van een motivatiebrief of sollicitatietips meer. De kaart met aanpassingen toont geen geschatte verbetering van de trefwoordmatch meer. Ben je Pro-lid en is je sessie verlopen, dan vraagt de knop voor de volledige analyse je nu eerst in te loggen in plaats van je meteen naar de betaling te sturen. En na een nieuwe scan rangschikt het vacaturebord de vacatures op basis van die nieuwste scan."
+    },
+    "thePaidAnalysisSaysWhatThePostingAsksForAndTheAtsDefensePdfPrintsCleanly": {
+      "title": "De betaalde analyse noemt wat de vacature vraagt en je cv niet laat zien, en de ATS Defense-pdf wordt netjes afgedrukt",
+      "description": "In de betaalde analyse staan eisen uit de vacature die je cv niet laat zien nu vermeld als gevraagd in de vacature, en niet alsof ze al in je cv staan. En de ATS Defense-pdf drukt geen kapotte tekens meer af op de plekken waar hij vinkjes, kruisjes, waarschuwingstekens en pijlen gebruikte."
+    },
+    "ourConnectorInClaudeSaysWhatASearchGotWrong": {
+      "title": "Onze connector in Claude zegt wat er mis was aan een zoekopdracht, en telt die niet mee",
+      "description": "Als Claude via onze connector een zoekopdracht stuurt met een instelling die de connector niet aanneemt, zoals een paginanummer, een land dat hij niet kent, een dienstverband dat hij niet aanbiedt of een maximale leeftijd van nul dagen, antwoordt de connector nu met wat er mis was en met de instelling die hij wel aanneemt. Zo’n zoekopdracht telt niet mee voor je dagelijkse tegoed. Als de naam van een land ook die van een Amerikaanse staat is, zoals Georgia, noemt het antwoord ze allebei."
+    },
+    "pagesInAnotherLanguageHaveAHeaderAndFooterInThatLanguageAndFieldPagesNameTheirRoles": {
+      "title": "Pagina’s in een andere taal hebben een kop- en voettekst in die taal, en vakgebiedpagina’s noemen hun functies",
+      "description": "Op een pagina die in een andere taal is geschreven, zoals de Franse gids over het cv in Frankrijk, staan de kop- en voettekst nu in de taal van die pagina, welke taal je browser ook vraagt. Vakgebiedpagina’s, zoals die voor banen in de zorg, noemen nu de functies die ze omvatten en linken ernaar, en pagina’s over sectoren, bedrijven en data linken naar de vakgebiedpagina’s."
+    },
+    "putOurJobBoardOnYourOwnSiteOneBoardOrOnePerSpecialty": {
+      "title": "Zet onze vacaturebank op je eigen site: één bank, of één per specialisme",
+      "description": "Heb je een website, dan geeft de nieuwe pagina Vacaturebank voor je site (in het menu Meer) je twee regels code die actuele vacatures rechtstreeks van de eigen vacaturepagina’s van werkgevers op je site tonen. Kies een kant-en-klare bank, alle vakgebieden of één specialisme zoals zorg of techniek, druk op Code kopiëren en plak hem in je pagina. Je kunt ook je eigen bank maken met een functie, een plaats, alleen op afstand, hoeveel vacatures en een licht of donker uiterlijk, en meerdere specialismen op één pagina zetten. Het is gratis, je hebt geen account nodig en elke bank past zijn hoogte zelf aan."
+    },
+    "freeJobAlertsByEmailForTheRolesYouWant": {
+      "title": "Gratis vacature-alerts per e-mail voor de functies die je zoekt",
+      "description": "Geef een functie op en, als je wilt, een plaats of alleen op afstand, en we mailen je op elke dag dat bedrijven nieuwe passende vacatures op hun eigen vacaturepagina’s zetten, nooit een lege e-mail. Het is gratis, je hebt geen account nodig, het begint met één bevestigingsmail en stopt met één klik. Vacature-alerts staat in het menu Meer, een vacaturepagina biedt een alert voor vergelijkbare functies, en je kunt er een aanvragen vanuit Claude of ChatGPT via onze connector."
+    },
+    "jobsForYouInYourAccountAndANewAccountGetsThereInOneStep": {
+      "title": "Je account toont actuele vacatures voor je cv, en een nieuw account komt er in één stap",
+      "description": "Vacatures voor jou, in je account, toont actuele vacatures die bij je cv passen, in de buurt van de plaats die je cv noemt, gesorteerd op hoe goed ze passen, en laat je elke vacature in je tracker bewaren of nieuwe vergelijkbare matches per e-mail krijgen. Je kunt je cv nu als pdf- of Word-bestand uploaden en de tekst die we eruit lazen controleren voordat die wordt gebruikt. Een nieuw account begint met één vak voor je cv en de knop Toon mijn vacatures. Je account houdt ook een weekdoel voor sollicitaties bij, en bij een sollicitatie waar het stil blijft, biedt het een concept voor een opvolgmail aan om in je eigen e-mail te plakken."
+    },
+    "theTrackerShowsWhatTheBoardKnowsAboutEachApplication": {
+      "title": "Je tracker toont wat het bord over elke sollicitatie weet, en wat je sollicitaties je vertellen",
+      "description": "Elke sollicitatie in je tracker toont nu wanneer we de vacature het laatst hebben gecontroleerd, de datum waarop de werkgever die plaatste of dat de werkgever er geen gaf, Neemt actief aan als de eigen vacaturesite van de werkgever dat laat zien, een bekende melding van ontslagen bij de werkgever en het salaris dat de vacature noemt. Bij werkgevers van wie we de vacatures lang genoeg volgen, zegt een bewaarde vacature ook hoe snel die werkgever zijn vacatures meestal weghaalt. Een nieuw paneel boven de tracker toont hoeveel sollicitaties je deze maand verstuurde en, zodra je er vijf hebt vastgelegd, je reactiepercentage, en daarna hoe lang reacties meestal duren en welk soort vacature je het vaakst antwoordt."
+    },
+    "yourMarketAndKnowYourNumberShowWhatPostingsForYourRoleState": {
+      "title": "Zie wat vacatures voor je functie betalen en vragen, en ken je bedrag als er een aanbod komt",
+      "description": "Jouw markt, onder Vacatures voor jou, leest actuele vacatures voor de functie op je cv en toont het salaris dat die vacatures op jouw niveau noemen en de vaardigheden die ze vragen, met een markering bij de vaardigheden die je cv nog niet noemt. Als je een sollicitatie op Aanbod zet, toont Ken je bedrag het salaris dat vacatures voor dezelfde functie en plaats noemen, waar het salaris van de vacature zelf en jouw aanbod in die bandbreedte liggen, en een notitie voor een tegenbod die je kunt aanpassen en in je eigen e-mail kunt kopiëren. Deze bedragen zijn genoemde salarissen in openbare vacatures, niet wat mensen echt betaald kregen, en vanaf de pagina wordt niets verstuurd."
+    },
+    "interviewPrepFromThePostingAndFollowTheCompaniesYouWant": {
+      "title": "Bereid je op een gesprek voor vanuit de vacature, en volg de bedrijven waar je wilt werken",
+      "description": "Bij een sollicitatie in de fase In gesprek toont de gespreksvoorbereiding wat de vacature eist en wat ze graag ziet, telkens naast de regel van je cv die het laat zien, met vragen die je kunt verwachten, gehaald uit de eisen van de vacature zelf. Je kunt het voorbereidingsblad kopiëren of afdrukken, en het wordt naar niemand gestuurd. Je kunt nu ook een bedrijf volgen, vanaf een vacature of door de naam te typen: Bedrijven die je volgt toont of het aanneemt, wat er openstaat in jouw vakgebied, wat er nieuw is sinds je laatste bezoek en een eventuele melding van ontslagen, en kan je de nieuwe functies per e-mail sturen."
+    },
+    "everyEmailYourAccountCanGetIsInOnePlaceAndSignUpLinksWorkOnAnyDevice": {
+      "title": "Elke e-mail die je account kan krijgen staat op één plek, en aanmeldlinks werken op elk apparaat",
+      "description": "E-mails & meldingen in je account toont nu elke e-mail die we je kunnen sturen, naast de schakelaars van de e-mails die je aan en uit kunt zetten. De link in de bevestigingsmail na het aanmelden werkt nu op elk apparaat, en als die verlopen is, biedt inloggen met je e-mailadres en wachtwoord aan om je een nieuwe te sturen. Als je een account aanmaakt, staat de regel voor een nieuw wachtwoord er al voordat je er een kiest. In je hele account neemt een onderdeel dat niet laadt de pagina niet meer mee, en een wijziging die niet bewaard kon worden zegt dat en houdt wat er stond."
+    },
+    "aChicagoSearchCoversItsSuburbsAndSearchesFromYourResumeLookWhereYouLive": {
+      "title": "Een zoekopdracht naar Chicago omvat de voorsteden, en zoeken vanuit je cv kijkt waar je woont",
+      "description": "Op het vacaturebord vindt een zoekopdracht naar Chicago, IL, Chicago, Austin of Denver nu ook vacatures die werkgevers in de voorsteden plaatsen, zoals in Naperville of Schaumburg, terwijl een plaats met de code van een andere staat, zoals Austin, MN, in die staat blijft. Als we vanuit je cv zoeken, lezen we nu bovenaan je cv waar je woont en zoeken we daar, getoond als een plaats die je kunt weghalen. Een diploma op je cv telt niet meer als jaren werkervaring."
+    },
+    "ourConnectorInClaudeAndChatGptTakesAJobHoweverItIsSent": {
+      "title": "Onze connector in Claude en ChatGPT neemt een vacature aan, hoe die ook wordt gestuurd",
+      "description": "Als Claude of ChatGPT onze connector naar een vacature vraagt, vindt de connector die nu via de sollicitatielink, de ID of de hele vacature, hoe de assistent die ook stuurt, en een vacature die hij niet vindt, krijgt een antwoord met de volgende stap. Een zoekopdracht zonder woorden geeft de nieuwste vacatures en zegt dat erbij. Als een assistent een van de tools van de connector bij een andere naam aanroept, voert de connector de bedoelde tool uit, en elk antwoord over een instelling die hij niet aanneemt, bevat nu een voorbeeld dat werkt."
+    },
+    "arriveLogisticsIbottaAndSpotHeroJoinTheBoardAndTheHomepageLoadsSooner": {
+      "title": "Vacatures van Arrive Logistics, Ibotta en SpotHero komen op het bord, en de startpagina laadt eerder",
+      "description": "Het bord leest Arrive Logistics en Ibotta nu uit de wervingssystemen waarop ze nu publiceren, zodat hun vacatures in Austin, Chicago en Denver op het bord staan, en het toont nu de vacatures van SpotHero. Bij een eerste bezoek begint de startpagina nu de bestanden die ze nodig heeft samen met de pagina zelf op te halen, in plaats van pas nadat het hoofdscript van de site is uitgevoerd."
     }
   }
 }
