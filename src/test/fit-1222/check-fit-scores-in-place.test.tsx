@@ -25,7 +25,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 
 import { FitCheckPanel, type FitCheckPanelProps } from "@/components/jobs/fit/FitCheckPanel";
-import { PENDING_BOARD_ACTION_KEY, scoreOneJob, stashTailorOnBoard, type FitOutcome } from "@/components/jobs/fit/fit-check";
+import { scoreOneJob, stashTailorHere, takeTailorHere, type FitOutcome } from "@/components/jobs/fit/fit-check";
 import { takeJdHandoff, writeJdHandoff } from "@/lib/jd-handoff";
 
 const RESUME = "Jordan Rivera. Senior data analyst. SQL, Tableau, Python, Snowflake, forecasting, A/B testing. ".repeat(3);
@@ -188,7 +188,7 @@ describe("the panel, with no résumé: two clicks", () => {
     expect(await screen.findByText("Add your résumé once")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Choose your résumé file" })).toBeTruthy();
     expect(screen.getByText(/On LinkedIn open your profile → More → Save to PDF, then drop that PDF here\./)).toBeTruthy();
-    expect(screen.getByText(/Kept in this browser tab only/)).toBeTruthy();
+    expect(screen.getByText(/kept in this tab unless you choose to keep it/)).toBeTruthy();
     expect(p.score).not.toHaveBeenCalled();
   });
 
@@ -247,11 +247,13 @@ describe("the hand-offs", () => {
     expect(takeJdHandoff()?.resumeText).toBeUndefined();
   });
 
-  it("Tailor from a posting page is the board's own kept click, which the board reads", () => {
-    stashTailorOnBoard(JOB.id, 1000);
-    expect(JSON.parse(localStorage.getItem(PENDING_BOARD_ACTION_KEY)!)).toEqual({ kind: "prepare", jobId: JOB.id, tailor: true, at: 1000, path: "/jobs" });
-    const jobs = readFileSync(resolve(__dirname, "../../pages/Jobs.tsx"), "utf8");
-    expect(jobs).toContain(`export const PENDING_BOARD_ACTION_KEY = "${PENDING_BOARD_ACTION_KEY}";`);
+  it("Tailor from a posting page, signed out, is kept in this tab for that posting and runs once (round 2: in place, not via the board)", () => {
+    stashTailorHere(JOB.id, 1000);
+    expect(takeTailorHere("another", 1001)).toBe(false);
+    expect(takeTailorHere(JOB.id, 1001)).toBe(true);
+    expect(takeTailorHere(JOB.id, 1002), "once").toBe(false);
+    stashTailorHere(JOB.id, 0);
+    expect(takeTailorHere(JOB.id, 31 * 60_000), "past its half hour").toBe(false);
   });
 
   it("the board's tracker links open the pipeline, as the bookmark does", () => {

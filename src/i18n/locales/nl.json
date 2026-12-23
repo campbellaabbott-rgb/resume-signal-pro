@@ -404,7 +404,9 @@
     "securePaymentStripe": "Veilige betaling via Stripe",
     "gsheetsImportFailed": "Importeren vanuit Google Sheets mislukt. Probeer het opnieuw.",
     "gsheetsImportFailedShared": "Importeren vanuit Google Sheets mislukt. Zorg dat het sheet is gedeeld met 'Iedereen met de link'.",
-    "scanFooterPro": "Resultaten binnen {{seconds}} seconden • Pro: geen daglimiet op scans"
+    "scanFooterPro": "Resultaten binnen {{seconds}} seconden • Pro: geen daglimiet op scans",
+    "handedResume": "Het cv dat je aan het vacaturebord gaf wordt gebruikt.",
+    "handedResumeOther": "Een ander bestand gebruiken"
   },
   "faq": {
     "title": "Veelgestelde vragen",
@@ -2750,6 +2752,11 @@
           "what": "Een cv dat je op de site maakt (in de bouwer of in Freelance Boost), een geschiedenis van je recente scans (naam, functie en scores) en je recente rapporten",
           "where": "De lokale opslag van deze browser, op je apparaat",
           "howLong": "Tot die wordt gewist: uitloggen op dit apparaat wist hem (staan een cv dat je hebt gemaakt of je Freelance Boost-gegevens alleen hier, dan vragen we het eerst en kun je ze bewaren), net als de knop ‘Browsergegevens wissen’ op een betaalde resultatenpagina en het wissen van de gegevens van deze site in je browser"
+        },
+        "boardKept": {
+          "what": "Een cv dat je koos te bewaren voor het vacaturebord (“Bewaren voor de volgende keer”)",
+          "where": "De lokale opslag van deze browser, op je apparaat",
+          "howLong": "{{reportDays}} dagen, of tot je op “Vergeten” drukt"
         },
         "ai": {
           "what": "De tekst van je cv, terwijl een rapport wordt geschreven",
@@ -6453,7 +6460,6 @@
     "tailorNote": "Herschrijft je profiel en opsommingen richting de trefwoorden van deze vacature. Verzint nooit ervaring.",
     "tailorNoteSignedOut": "Herschrijft je profiel en opsommingen richting de trefwoorden van deze vacature, zonder ervaring te verzinnen. Gratis met een account: log in en het begint.",
     "fullReport": "Volledig rapport",
-    "fullReportNote": "Liever de complete scan? Het volledige rapport vergelijkt je cv in de scanner met deze vacature.",
     "fullReportFailed": "We konden de beschrijving van deze vacature niet laden voor het volledige rapport. Open hem op de site van de werkgever en plak hem in de scanner.",
     "otherResume": "Een ander cv gebruiken",
     "needTitle": "Voeg je cv één keer toe",
@@ -6465,7 +6471,7 @@
     "pasteLabel": "Tekst van je cv",
     "pastePlaceholder": "Plak je cv hier",
     "pasteUse": "Deze baan beoordelen",
-    "privacy": "Alleen bewaard in dit browsertabblad, om banen te beoordelen. Niet opgeslagen in een account.",
+    "privacy": "Alleen gebruikt om banen te scoren, en bewaard in dit tabblad tenzij je kiest om het te bewaren.",
     "tooShortTitle": "Te weinig tekst",
     "tooShort": "We hebben meer van je cv nodig om te vergelijken. Plak het helemaal of kies het bestand.",
     "signInTitle": "Log in om je cv af te stemmen",
@@ -6473,6 +6479,16 @@
     "addedBoard": "Je cv staat erin: elke baan op het bord toont nu je match, en Match checken is één klik.",
     "addedPage": "Je cv staat erin: Match checken is één klik bij elke vacature, en het bord rangschikt banen op je match.",
     "reportLoadedTitle": "Je cv en deze vacature zijn geladen",
-    "reportLoaded": "{{title}} bij {{company}}: start de scan voor het volledige rapport over deze vacature."
+    "reportLoaded": "{{title}} bij {{company}}: start de scan voor het volledige rapport over deze vacature.",
+    "keep": "Bewaren voor de volgende keer",
+    "keepDeviceNote": "Blijft {{days}} dagen in deze browser. Vergeet het wanneer je wilt.",
+    "keepAccountNote": "Slaat het op als het matching-cv van je account.",
+    "keptDevice": "Alleen in deze browser bewaard, voor {{days}} dagen.",
+    "forget": "Vergeten",
+    "google": "Log in met Google om het op elk apparaat te bewaren",
+    "keptAccount": "Opgeslagen in je account. Elk apparaat scoort ermee.",
+    "keepFailed": "Dat is niet opgeslagen. Je cv staat nog in dit tabblad; probeer het opnieuw.",
+    "keepFailedTitle": "Je cv is niet in je account opgeslagen",
+    "addedBoardLater": "Sluit dit en elke baan op het bord toont je match. Deze blijft bovenaan."
   }
 }

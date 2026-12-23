@@ -25,6 +25,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { resilientCallers } from "@/lib/resilient-edge-function";
 import { parseFailureCopy } from "@/lib/parse-failure-copy";
 import { readTextFile } from "@/lib/resumeText";
+import { BOARD_KEPT_DAYS } from "@/lib/resume-retention";
 
 /** The board's own key for a résumé added on the board (Jobs.tsx resolveFitResume source 0). */
 export const BOARD_RESUME_KEY = "rb_board_resume";
@@ -122,11 +123,53 @@ export async function scoreOneJob({
   }
 }
 
-/** The résumé kept in this tab for the board, or null. */
+/**
+ * "KEEP IT FOR NEXT TIME", SIGNED OUT (round 2, 2026-12-22). Only after the
+ * reader presses it: the résumé text and the moment it was kept, in this
+ * browser's local storage, read back for at most KEPT_RESUME_DAYS (the same 7
+ * days the site promises for a free scan's copy, src/lib/resume-retention.ts),
+ * then removed by the first read after. "Forget it" removes it at once. It is
+ * the reader's own feature, not analytics, so the consent banner does not gate
+ * it; nothing of it is sent anywhere but the scorer, as before.
+ */
+export const KEPT_RESUME_KEY = "rb_board_resume_kept";
+export const KEPT_RESUME_DAYS = BOARD_KEPT_DAYS;
+const KEPT_MS = KEPT_RESUME_DAYS * 86_400_000;
+
+/** The résumé kept on this device, or null (none, expired, unreadable). Never throws. */
+export function keptResume(now: number = Date.now()): string | null {
+  try {
+    const raw = localStorage.getItem(KEPT_RESUME_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as { text?: unknown; at?: unknown };
+    const at = typeof v.at === "number" ? v.at : NaN;
+    if (typeof v.text === "string" && v.text.trim().length >= MIN_RESUME_CHARS && now - at < KEPT_MS && at <= now) return v.text.trim();
+    localStorage.removeItem(KEPT_RESUME_KEY);
+  } catch { /* blocked or damaged: nothing kept */ }
+  return null;
+}
+
+/** Keep a résumé on this device for KEPT_RESUME_DAYS. false when the browser refuses. */
+export function keepOnDevice(text: string, now: number = Date.now()): boolean {
+  try {
+    localStorage.setItem(KEPT_RESUME_KEY, JSON.stringify({ text: text.trim(), at: now }));
+    return true;
+  } catch { return false; }
+}
+
+/** "Forget it": the kept copy and this tab's copy, both. */
+export function forgetKeptResume(): void {
+  try { localStorage.removeItem(KEPT_RESUME_KEY); } catch { /* nothing kept */ }
+  try { sessionStorage.removeItem(BOARD_RESUME_KEY); } catch { /* nothing kept */ }
+}
+
+/** The résumé kept in this tab for the board, or on this device, or null. */
 export function heldBoardResume(): string | null {
   try {
     const dropped = (sessionStorage.getItem(BOARD_RESUME_KEY) ?? "").trim();
     if (dropped.length >= MIN_RESUME_CHARS) return dropped;
+    const kept = keptResume();
+    if (kept) return kept;
     const stashed = sessionStorage.getItem(SCAN_RESUME_KEY) ?? "";
     if (stashed.length >= MIN_RESUME_CHARS) return stashed;
   } catch { /* storage blocked */ }
@@ -141,14 +184,16 @@ export function keepBoardResume(text: string): void {
 /**
  * The résumé the board would rank with, for a page that is not the board (the
  * posting page): the same sources in the same order as Jobs.tsx's
- * resolveFitResume — this tab's drop, the account's pinned matching résumé,
- * this tab's scan, the account's latest scan.
+ * resolveFitResume — this tab's drop, the résumé kept on this device, the
+ * account's pinned matching résumé, this tab's scan, the account's latest scan.
  */
 export async function lookupFitResume(userId: string | null): Promise<string | null> {
   try {
     const dropped = (sessionStorage.getItem(BOARD_RESUME_KEY) ?? "").trim();
     if (dropped.length >= MIN_RESUME_CHARS) return dropped;
   } catch { /* blocked */ }
+  const kept = keptResume();
+  if (kept) return kept;
   const db = supabase as unknown as { from: (t: string) => any };
   if (userId) {
     try {
@@ -174,6 +219,58 @@ export async function lookupFitResume(userId: string | null): Promise<string | n
     } catch { /* none */ }
   }
   return null;
+}
+
+/**
+ * "Keep it for next time", signed in: the account's matching résumé, the row
+ * Account.tsx's "Use this résumé for matching" and the morning queue write
+ * (user_profiles.matching_resume_text, 50,000 characters), which the board's
+ * resolveFitResume reads on every device. false when the save did not land.
+ */
+export async function saveMatchingResume(userId: string, text: string): Promise<boolean> {
+  try {
+    const db = supabase as unknown as { from: (t: string) => any };
+    const now = new Date().toISOString();
+    const { error } = await db.from("user_profiles").upsert({
+      user_id: userId,
+      matching_resume_text: text.trim().slice(0, 50000),
+      matching_resume_updated_at: now,
+      updated_at: now,
+    });
+    return !error;
+  } catch { return false; }
+}
+
+/** The account's matching résumé text, trimmed, or null. */
+export async function accountMatchingResume(userId: string): Promise<string | null> {
+  try {
+    const db = supabase as unknown as { from: (t: string) => any };
+    const { data } = await db.from("user_profiles").select("matching_resume_text").eq("user_id", userId).maybeSingle();
+    const t = ((data?.matching_resume_text as string | null) ?? "").trim();
+    return t.length >= MIN_RESUME_CHARS ? t : null;
+  } catch { return null; }
+}
+
+/**
+ * "Sign in with Google to keep it on every device": what comes back with the
+ * reader. The posting, the answer the panel showed, and the wish to save; the
+ * résumé itself stays in this tab's own copy (rb_board_resume), which the
+ * sign-in's same-tab redirect keeps. Read once, within 15 minutes.
+ */
+export const FIT_RETURN_KEY = "rb_fit_return";
+export type FitReturn = { jobId: string; outcome: FitOutcome; at: number };
+export function stashFitReturn(jobId: string, outcome: FitOutcome, now: number = Date.now()): void {
+  try { sessionStorage.setItem(FIT_RETURN_KEY, JSON.stringify({ jobId, outcome, at: now })); } catch { /* the sign-in still returns to the posting */ }
+}
+export function takeFitReturn(now: number = Date.now()): FitReturn | null {
+  try {
+    const raw = sessionStorage.getItem(FIT_RETURN_KEY);
+    if (!raw) return null;
+    sessionStorage.removeItem(FIT_RETURN_KEY);
+    const v = JSON.parse(raw) as Partial<FitReturn>;
+    if (typeof v.jobId !== "string" || typeof v.at !== "number" || now - v.at > 15 * 60_000 || !v.outcome || typeof (v.outcome as { kind?: unknown }).kind !== "string") return null;
+    return { jobId: v.jobId, outcome: v.outcome as FitOutcome, at: v.at };
+  } catch { return null; }
 }
 
 type T = (key: string, fallbackOrOptions?: unknown, options?: Record<string, unknown>) => string;
@@ -226,13 +323,38 @@ export async function readResumeFile(file: File, t: T): Promise<ReadResult> {
 }
 
 /**
- * "Tailor my résumé for this" from a page that is not the board: the board's
- * own kept click (Jobs.tsx PENDING_BOARD_ACTION_KEY, NB-3), which the board
- * replays once it mounts signed in on /jobs with the posting open.
+ * "TAILOR MY RÉSUMÉ FOR THIS" ON THE POSTING PAGE, IN PLACE (round 2). It used
+ * to send the reader to the board's Prepare, whose answers panel starts its
+ * own AI draft on open. Now the page asks generate-tailored-resume alone, with
+ * the same body the board's tailor button sends; the function's own sign-in
+ * rule and daily allowance answer it. A signed-out press is kept in this tab
+ * across the sign-in (stashTailorHere) and runs once the reader is back.
  */
-export const PENDING_BOARD_ACTION_KEY = "rb_board_pending_action";
-export function stashTailorOnBoard(jobId: string, now: number = Date.now()): void {
+export const PENDING_TAILOR_KEY = "rb_posting_tailor";
+export function stashTailorHere(jobId: string, now: number = Date.now()): void {
+  try { sessionStorage.setItem(PENDING_TAILOR_KEY, JSON.stringify({ jobId, at: now })); } catch { /* the sign-in still returns here */ }
+}
+/** True once, within 30 minutes, for the posting the press was kept for. */
+export function takeTailorHere(jobId: string, now: number = Date.now()): boolean {
   try {
-    localStorage.setItem(PENDING_BOARD_ACTION_KEY, JSON.stringify({ kind: "prepare", jobId, tailor: true, at: now, path: "/jobs" }));
-  } catch { /* blocked storage: the board still opens the posting */ }
+    const v = JSON.parse(sessionStorage.getItem(PENDING_TAILOR_KEY) ?? "null") as { jobId?: unknown; at?: unknown } | null;
+    if (!v || v.jobId !== jobId) return false;
+    sessionStorage.removeItem(PENDING_TAILOR_KEY);
+    return typeof v.at === "number" && now - v.at >= 0 && now - v.at < 30 * 60_000;
+  } catch { return false; }
+}
+export async function tailorResume(
+  { resumeText, title, company, description, language, boardPass, invoke = invokeFn }:
+  { resumeText: string; title: string; company: string; description: string | null; language: string; boardPass?: string; invoke?: Invoke },
+): Promise<{ content: Record<string, unknown> } | { error: unknown }> {
+  try {
+    const { data, error } = await invoke("generate-tailored-resume", {
+      body: { resumeText, jobTitle: title, jobCompany: company, jobDescription: description || `${title} at ${company}.`, language, boardPass },
+    });
+    const d = data as ({ success?: boolean } & Record<string, unknown>) | null;
+    if (error || !d?.success) return { error: error ?? new Error("not tailored") };
+    return { content: d };
+  } catch (e) {
+    return { error: e };
+  }
 }

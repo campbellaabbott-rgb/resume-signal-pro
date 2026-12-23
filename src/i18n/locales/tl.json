@@ -404,7 +404,9 @@
     "securePaymentStripe": "Secure na bayad gamit ang Stripe",
     "gsheetsImportFailed": "Hindi na-import mula sa Google Sheets. Pakisubukan ulit.",
     "gsheetsImportFailedShared": "Hindi na-import mula sa Google Sheets. Siguraduhing naka-share ang sheet sa 'Anyone with the link'.",
-    "scanFooterPro": "Resulta sa loob ng {{seconds}} segundo • Pro: walang pang-araw-araw na limitasyon sa scan"
+    "scanFooterPro": "Resulta sa loob ng {{seconds}} segundo • Pro: walang pang-araw-araw na limitasyon sa scan",
+    "handedResume": "Ginagamit ang résumé na ibinigay mo sa job board.",
+    "handedResumeOther": "Gumamit ng ibang file"
   },
   "faq": {
     "title": "Mga Madalas Itanong",
@@ -2750,6 +2752,11 @@
           "what": "Ang resume na ginagawa mo sa site (sa builder o sa Freelance Boost), ang kasaysayan ng mga huli mong scan (pangalan, tungkulin at score), at ang mga huli mong report",
           "where": "Ang local storage ng browser na ito, sa device mo",
           "howLong": "Hanggang ma-clear ito: kini-clear ito ng pag-sign out sa device na ito (kung dito lang naka-save ang resume na ginawa mo o ang mga detalye mo sa Freelance Boost, tatanungin ka muna at puwede mo itong itago), pati ng button na “I-clear ang Browser Data” sa isang bayad na results page at ng pag-clear ng data ng site na ito sa browser mo"
+        },
+        "boardKept": {
+          "what": "Ang résumé na pinili mong itago para sa job board (“Itago para sa susunod”)",
+          "where": "Ang local storage ng browser na ito, sa device mo",
+          "howLong": "{{reportDays}} araw, o hanggang pindutin mo ang “Kalimutan ito”"
         },
         "ai": {
           "what": "Ang text ng resume mo, habang isinusulat ang report",
@@ -6453,7 +6460,6 @@
     "tailorNote": "Isinusulat muli ang buod at mga bullet mo ayon sa mga keyword ng posting na ito. Hindi ito kailanman nag-iimbento ng karanasan.",
     "tailorNoteSignedOut": "Isinusulat muli ang buod at mga bullet mo ayon sa mga keyword ng posting na ito, nang hindi nag-iimbento ng karanasan. Libre sa account: mag-sign in at magsisimula na.",
     "fullReport": "Buong ulat",
-    "fullReportNote": "Mas gusto ang buong scan? Ikinukumpara ng buong ulat ang résumé mo sa posting na ito sa scanner.",
     "fullReportFailed": "Hindi namin ma-load ang paglalarawan ng posting na ito para sa buong ulat. Buksan ito sa site ng employer at i-paste sa scanner.",
     "otherResume": "Gumamit ng ibang résumé",
     "needTitle": "Idagdag ang résumé mo nang isang beses",
@@ -6465,7 +6471,7 @@
     "pasteLabel": "Text ng résumé mo",
     "pastePlaceholder": "I-paste dito ang résumé mo",
     "pasteUse": "Iskorin ang trabahong ito",
-    "privacy": "Sa browser tab na ito lang itinatago, para mag-iskor ng trabaho. Hindi ito sine-save sa account.",
+    "privacy": "Ginagamit lang para mag-iskor ng trabaho, at nasa tab na ito maliban kung piliin mong itago.",
     "tooShortTitle": "Kulang ang text",
     "tooShort": "Kailangan namin ng mas marami pa sa résumé mo para makapagkumpara. I-paste nang buo, o piliin ang file.",
     "signInTitle": "Mag-sign in para iangkop ang résumé mo",
@@ -6473,6 +6479,16 @@
     "addedBoard": "Nandito na ang résumé mo: bawat trabaho sa board ay nagpapakita na ng tugma mo, at isang click na lang ang Check fit.",
     "addedPage": "Nandito na ang résumé mo: isang click na lang ang Check fit sa bawat posting, at inaayos ng board ang mga trabaho ayon sa tugma mo.",
     "reportLoadedTitle": "Na-load na ang résumé mo at ang posting na ito",
-    "reportLoaded": "{{title}} sa {{company}}: patakbuhin ang scan para sa buong ulat ng posting na ito."
+    "reportLoaded": "{{title}} sa {{company}}: patakbuhin ang scan para sa buong ulat ng posting na ito.",
+    "keep": "Itago para sa susunod",
+    "keepDeviceNote": "Mananatili sa browser na ito nang {{days}} araw. Kalimutan ito kahit kailan.",
+    "keepAccountNote": "Sine-save ito bilang matching résumé ng account mo.",
+    "keptDevice": "Nakatago lang sa browser na ito, nang {{days}} araw.",
+    "forget": "Kalimutan ito",
+    "google": "Mag-sign in gamit ang Google para maitago ito sa bawat device",
+    "keptAccount": "Na-save sa account mo. Ito ang ginagamit ng bawat device sa pag-iskor.",
+    "keepFailed": "Hindi iyon na-save. Nandito pa rin ang résumé mo sa tab na ito; subukan ulit.",
+    "keepFailedTitle": "Hindi na-save sa account mo ang résumé mo",
+    "addedBoardLater": "Isara ito at ipapakita ng bawat trabaho sa board ang tugma mo. Mananatili ito sa itaas."
   }
 }

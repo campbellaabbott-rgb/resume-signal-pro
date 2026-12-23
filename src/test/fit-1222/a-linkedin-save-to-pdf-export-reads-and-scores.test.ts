@@ -136,12 +136,9 @@ describe("a LinkedIn Save to PDF export", () => {
   it("gives fit-terms its role and its years", async () => {
     const text = await pdfText(linkedInExport());
     expect(resumeRoleTerms(text, 4).map((r) => r.toLowerCase()).join(" | ")).toMatch(/data analyst/);
-    // OPEN FOR ROUND 2: resumeYears reads "2021 - Present" but not "June 2017 -
-    // December 2020" (its range wants a year straight after the dash), so a
-    // LinkedIn export's closed roles add no years; only the current role is
-    // counted. The years only demote a posting asking for 3+ more years than
-    // the résumé shows, so the score here is unaffected. A fix is a
-    // _shared/fit-score.ts change (an edge-function deploy), out of this round.
-    expect(resumeYears(text) ?? 0, "the current role's LinkedIn dates are read as years").toBeGreaterThanOrEqual(5);
+    // Round 2: the closed roles count too ("June 2017 - December 2020",
+    // "July 2016 - May 2017"), so the history reads from July 2016 on, not
+    // the current role alone (src/test/fit-1222b/a-linkedin-history-counts-every-closed-role-once.test.ts).
+    expect(resumeYears(text) ?? 0, "every LinkedIn role's dates are read as years").toBeGreaterThanOrEqual(10);
   });
 });

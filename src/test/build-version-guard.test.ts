@@ -1667,7 +1667,9 @@ const PINNED = {
   // is found however the employer spelled it. sources.ts and the catalog unchanged.
   // 2026-09-09.117 (mcp-1222): "Austin, TX" no longer serves a row that names Austin in another
   // state ("Austin, MN", "Austintown, OH"). sources.ts and the catalog unchanged.
-  buildVersion: "2026-09-09.117",
+  // 2026-09-09.118 (checkfit2-1222): fit-batch's chips leave out the ad's own template words and
+  // its location line (_shared/fit-score.ts skillsToName). sources.ts and the catalog unchanged.
+  buildVersion: "2026-09-09.118",
 };
 
 /**

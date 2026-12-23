@@ -66,7 +66,7 @@ import {
   unescapeEntities,
 } from "./normalize.ts";
 import { categorize, CATEGORIZE_VERSION, JOB_CATEGORIES } from "./categories.ts";
-import { computeFit, resumeRoleTerms, scanResume } from "../_shared/fit-score.ts";
+import { computeFit, resumeRoleTerms, scanResume, skillsToName } from "../_shared/fit-score.ts";
 import { METRO_ALIASES, sanitizeTerm, STATE_ALIASES } from "../_shared/location-terms.ts";
 // The board's place terms: _shared's aliases, and "City, ST" as the city in that state (query-place.ts).
 import { COUNTRY_NAMES, inStatedState, liftBarePlace, liftTrailingPlace, nearTheSearcher, negatedTrailingPlace, placeTerms as locationTerms, rankedPlaceParam as rankedLocationParam, typedRowsFirst } from "./query-place.ts";
@@ -156,7 +156,7 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002-build-version
-const BUILD_VERSION = "2026-09-09.117"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.118"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003-stored-names-do-not-heal-themselves-the-refr
 
 // Rationale: docs/job-board-index-notes.md#n483-const-name_sync_version
@@ -8218,8 +8218,9 @@ async function handleRequest(req: Request): Promise<Response> {
           const minYears = typeof (r as { min_years?: unknown }).min_years === "number" ? (r as { min_years: number }).min_years : null;
           const f = computeFit(r.description.slice(0, FIT_DESC_CHARS), resumeScan, 40, minYears);
           fits[r.id] = f.pct;
-          if (f.missing.length > 0) missing[r.id] = f.missing.slice(0, 4);
-          if (f.matched.length > 0) matched[r.id] = f.matched.slice(0, 6);
+          const lack = skillsToName(r.description, f.missing), have = skillsToName(r.description, f.matched);
+          if (lack.length > 0) missing[r.id] = lack.slice(0, 4);
+          if (have.length > 0) matched[r.id] = have.slice(0, 6);
           scored++;
         } else {
           fits[r.id] = null; // no stored description — honest null

@@ -16,7 +16,9 @@
  * pressing it is counted (with the page view that is its denominator) and,
  * SINCE 2026-12-22, opens the board's fit panel on the page instead of
  * leaving it (owner: "make it as easy as possible, like a couple of
- * clicks"): with no résumé it asks for one once. Its "Full report" stores
+ * clicks"): with no résumé it asks for one once, then scores; the scored
+ * answer's "Full report" (since round 2 it is offered only once there is an
+ * answer, the ask itself is kept to the résumé) stores
  * the posting for the scanner through the same hand-off the scanner reads
  * and lands on "/resume-checker#upload" (the scanner's address since the
  * homepage switch-over), as the button itself used to. A description too short for the scanner to accept
@@ -79,7 +81,9 @@ afterEach(() => { cleanup(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); clearBoa
 describe("a job page offers the free score against its own posting", () => {
   it("the button opens the fit panel in place, is counted, and its Full report hands the posting to the scanner", async () => {
     const sent = hookFetch();
-    invoke.mockResolvedValue({ data: { job: row(), description: DESCRIPTION }, error: null });
+    invoke.mockImplementation(async (fn: string) => fn === "job-fit"
+      ? { data: { fits: { "greenhouse:acme:4012345": 41 }, matched: { "greenhouse:acme:4012345": ["reconciliations"] }, missing: { "greenhouse:acme:4012345": ["audit"] } }, error: null }
+      : { data: { job: row(), description: DESCRIPTION }, error: null });
     at();
     const button = await screen.findByRole("button", { name: "Check my fit, free" });
     await waitFor(() => expect(sent().some((b) => b.testName === "job_page" && b.variant === "posting_view")).toBe(true));
@@ -90,11 +94,16 @@ describe("a job page offers the free score against its own posting", () => {
     expect(await screen.findByText("Add your résumé once")).toBeTruthy();
     expect(screen.queryByTestId("scanner")).toBeNull();
     await waitFor(() => expect(sent().some((b) => b.testName === "job_page" && b.variant === "score_against_job")).toBe(true));
-    fireEvent.click(screen.getByRole("button", { name: "Full report" }));
+    expect(screen.queryByRole("button", { name: "Full report" }), "the ask is only the résumé").toBeNull();
+    fireEvent.change(await screen.findByLabelText("Your résumé text"), { target: { value: "Staff accountant. Month-end close, reconciliations, GAAP, NetSuite, Excel. ".repeat(3) } });
+    fireEvent.click(screen.getByRole("button", { name: "Score this job" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Full report" }));
     expect((await screen.findByTestId("scanner")).textContent).toBe("/resume-checker#upload");
     // What the scanner will read on mount: this posting, whole.
+    // ...and the résumé it was scored with, so the scanner does not ask again.
     expect(takeJdHandoff()).toEqual({
       jd: DESCRIPTION, title: "Staff Accountant", company: "Acme", applyUrl: "https://boards.greenhouse.io/acme/jobs/4012345",
+      resumeText: expect.stringContaining("Staff accountant. Month-end close"),
     });
   });
 

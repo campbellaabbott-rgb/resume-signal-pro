@@ -73,7 +73,8 @@ describe("positive control: a 429 that is not the allowance keeps each tool's bu
 describe("the /jobs prepare modal's three tools word their refusals through the helper", () => {
   const jobs = codeOf(readFileSync(resolve(__dirname, "../pages/Jobs.tsx"), "utf8"));
   const body = (name: string) => {
-    const at = jobs.indexOf(`const ${name} = async () => {`);
+    // tailorForRole takes its target since Check fit round 2 (the fit panel's light route).
+    const at = Math.max(jobs.indexOf(`const ${name} = async () => {`), jobs.indexOf(`const ${name} = async (target`));
     expect(at, `${name} not found`).toBeGreaterThan(-1);
     return jobs.slice(at, jobs.indexOf("\n  };", at));
   };

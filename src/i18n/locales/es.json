@@ -405,7 +405,9 @@
     "gsheetsImportFailed": "No se pudo importar desde Google Sheets. Inténtalo de nuevo.",
     "gsheetsImportFailedShared": "No se pudo importar desde Google Sheets. Asegúrate de que la hoja esté compartida con 'Cualquiera con el enlace'.",
     "otherJobsAvailable_many": "{{count}} otros puestos disponibles",
-    "scanFooterPro": "Resultados en {{seconds}} segundos como máximo • Pro: sin límite diario de escaneos"
+    "scanFooterPro": "Resultados en {{seconds}} segundos como máximo • Pro: sin límite diario de escaneos",
+    "handedResume": "Usando el currículum que diste al tablero de empleos.",
+    "handedResumeOther": "Usar otro archivo"
   },
   "faq": {
     "title": "Preguntas Frecuentes",
@@ -2773,6 +2775,11 @@
           "what": "Un currículum que creas en el sitio (en el creador o en Freelance Boost), un historial de tus escaneos recientes (nombre, puesto y puntuaciones) y tus informes recientes",
           "where": "El almacenamiento local de este navegador, en tu dispositivo",
           "howLong": "Hasta que se borre: cerrar sesión en este dispositivo lo borra (si un currículum que creaste o tus datos de Freelance Boost solo están aquí, te preguntamos antes y puedes conservarlos), igual que el botón «Borrar datos del navegador» en una página de resultados de pago y borrar los datos de este sitio en tu navegador"
+        },
+        "boardKept": {
+          "what": "Un currículum que elegiste guardar para el tablero de empleos («Guardarlo para la próxima vez»)",
+          "where": "El almacenamiento local de este navegador, en tu dispositivo",
+          "howLong": "{{reportDays}} días, o hasta que pulses «Olvidarlo»"
         },
         "ai": {
           "what": "El texto de tu currículum, mientras se redacta un informe",
@@ -6522,7 +6529,6 @@
     "tailorNote": "Reescribe tu resumen y tus logros hacia las palabras clave de esta oferta. Nunca inventa experiencia.",
     "tailorNoteSignedOut": "Reescribe tu resumen y tus logros hacia las palabras clave de esta oferta, sin inventar experiencia. Gratis con una cuenta: inicia sesión y empieza.",
     "fullReport": "Informe completo",
-    "fullReportNote": "¿Prefieres el análisis completo? El informe completo compara tu currículum con esta oferta en el escáner.",
     "fullReportFailed": "No pudimos cargar la descripción de esta oferta para el informe completo. Ábrela en la web del empleador y pégala en el escáner.",
     "otherResume": "Usar otro currículum",
     "needTitle": "Añade tu currículum una vez",
@@ -6534,7 +6540,7 @@
     "pasteLabel": "Texto de tu currículum",
     "pastePlaceholder": "Pega aquí tu currículum",
     "pasteUse": "Puntuar este empleo",
-    "privacy": "Se guarda solo en esta pestaña del navegador, para puntuar empleos. No se guarda en una cuenta.",
+    "privacy": "Solo se usa para puntuar empleos y se queda en esta pestaña, salvo que elijas guardarlo.",
     "tooShortTitle": "Texto insuficiente",
     "tooShort": "Necesitamos más de tu currículum para comparar. Pégalo entero o elige el archivo.",
     "signInTitle": "Inicia sesión para adaptar tu currículum",
@@ -6542,6 +6548,16 @@
     "addedBoard": "Tu currículum ya está: cada empleo del tablón muestra tu encaje, y Comprobar encaje es un clic.",
     "addedPage": "Tu currículum ya está: Comprobar encaje es un clic en cada oferta, y el tablón ordena los empleos por tu encaje.",
     "reportLoadedTitle": "Tu currículum y esta oferta están cargados",
-    "reportLoaded": "{{title}} en {{company}}: ejecuta el análisis para el informe completo de esta oferta."
+    "reportLoaded": "{{title}} en {{company}}: ejecuta el análisis para el informe completo de esta oferta.",
+    "keep": "Guardarlo para la próxima vez",
+    "keepDeviceNote": "Se queda en este navegador {{days}} días. Puedes olvidarlo cuando quieras.",
+    "keepAccountNote": "Lo guarda como el currículum de coincidencias de tu cuenta.",
+    "keptDevice": "Guardado solo en este navegador, durante {{days}} días.",
+    "forget": "Olvidarlo",
+    "google": "Inicia sesión con Google para tenerlo en todos tus dispositivos",
+    "keptAccount": "Guardado en tu cuenta. Todos tus dispositivos puntúan con él.",
+    "keepFailed": "No se guardó. Tu currículum sigue en esta pestaña; inténtalo de nuevo.",
+    "keepFailedTitle": "Tu currículum no se guardó en tu cuenta",
+    "addedBoardLater": "Cierra esto y cada empleo del tablero mostrará tu encaje. Este se queda arriba."
   }
 }

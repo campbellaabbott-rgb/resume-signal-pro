@@ -29,7 +29,7 @@
 // any bucket they liked and walk out of the IP allowance.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { scoreBoardPosting } from "../_shared/board-fit.ts";
-import { resumeRoleTerms, resumeYears, scanResume } from "../_shared/fit-score.ts";
+import { resumeRoleTerms, resumeYears, scanResume, skillsToName } from "../_shared/fit-score.ts";
 import { placeSearch, readResumePlace } from "./resume-place.ts";
 import { spendAddressKey } from "../_shared/model-spend-gate.ts";
 import { unscoredReason, type UnscoredReason } from "./score-rows.ts";
@@ -43,7 +43,8 @@ import { unscoredReason, type UnscoredReason } from "./score-rows.ts";
 // 2026-11-21.1 (reconcile lane fit-digest, MATCH-04): a posting is scored by _shared/board-fit.ts, the one scorer the tracker shares. The score is the one this function gave before; its chips name only terms the posting states outside its equal-opportunity and benefits sentences, so "veteran", "dental" or "life insurance" is never a skill to add.
 // 2026-12-19.1 (match lane match1219-place, match bench 2026-12-19): fit-terms returns the résumé's own place (`place`, read off its header by _shared/resume-place.ts), the board filter it becomes (`placeSearch`) and the years its employment dates evidence (`years`) beside `terms`, so the site searches where the reader can work; resumeYears no longer counts a degree's date range, and the title vocabulary carries warehouse/shift leads and supervisors. `terms` is unchanged for a caller that reads nothing else.
 // 2026-12-21.1: a cold batch of twenty spends about a quarter of the CPU (_shared/fit-score.ts lists a posting's words before it runs a pattern); every score is unchanged.
-const FN_BUILD = "job-fit.2026-12-21.1";
+// 2026-12-22.2 (Check fit round 2, fix/1222-checkfit-r2): fit-batch's chips go through _shared/fit-score.ts skillsToName: never the ad's headings, hiring steps, pay, benefits or location line ("job description", "requirements", "retail" from a "Location:" line), specific terms first; the score is unchanged. fit-terms' years read month ranges and merge overlapping roles.
+const FN_BUILD = "job-fit.2026-12-22.2";
 
 // x-rb-bucket is deliberately NOT in Allow-Headers: a browser cannot send it,
 // and a server caller does not preflight.
@@ -183,8 +184,9 @@ Deno.serve(async (req) => {
           const why = unscoredReason(r.description, f.pct, resumeScan.terms.length);
           fits[r.id] = why === "no_resume_terms" ? null : f.pct;
           if (why) unscored[r.id] = why;
-          if (f.missing.length > 0) missing[r.id] = f.missing.slice(0, 4);
-          if (f.matched.length > 0) matched[r.id] = f.matched.slice(0, 6);
+          const lack = skillsToName(r.description, f.missing), have = skillsToName(r.description, f.matched);
+          if (lack.length > 0) missing[r.id] = lack.slice(0, 4);
+          if (have.length > 0) matched[r.id] = have.slice(0, 6);
           scored++;
         } else {
           fits[r.id] = null; // no stored description — honest null

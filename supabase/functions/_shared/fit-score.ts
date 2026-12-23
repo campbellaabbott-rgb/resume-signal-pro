@@ -20,8 +20,7 @@ const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Rationale: docs/job-board-index-notes.md#n1897-const-term_re-new-map-string-regexp
 const TERM_RE = new Map<string, RegExp>();
-// A term starts and ends on a word edge, so its first word is a whole word of any text stating it. A text's
-// words, listed once, rule out most terms before a pattern is built: a cold isolate ran out of CPU on twenty.
+// Rationale: docs/job-board-deploy-notes.md#fit-score-moved (word edges)
 const FIRST_WORD = new Map(DICTIONARY.map((t) => [t, /^[a-z0-9]+/.exec(t)?.[0]]));
 const wordsOf = (lower: string) => new Set(lower.match(/[a-z0-9]+/g));
 const containsTerm = (haystack: string, term: string, words?: Set<string>) => {
@@ -69,23 +68,12 @@ export const REACH_MARGIN_YEARS = 3;
  * a job that says fifteen years is not zero to a reader with two, it is a long
  * shot, and zero is a claim about the match that we cannot make.
  *
- * THE FLOOR WAS CHOSEN BY SWEEPING IT, not by taste. The demotion trades one
- * measure against another and the trade is real: pushing an unreachable job
- * down its own occupation's list lets an unrelated job move up. Across the
- * offline corpus (in-reach-beats-out-of-reach %, R-precision %):
- *
+ * THE FLOOR WAS CHOSEN BY SWEEPING IT (docs/job-board-deploy-notes.md#fit-score-reach-floor):
  *   no demotion              76.3   94.4
  *   floor 0.30 base 0.50    100.0   86.1
  *   floor 0.40 base 0.60    100.0   88.9   <- the knee, and what ships
  *   floor 0.50 base 0.70     92.1   88.9
  *   floor 0.70 base 0.85     84.2   91.7
- *
- * 0.40/0.60 buys the whole seniority correction for the smallest R-precision
- * cost available; below it the cost grows and buys nothing more. The residual
- * R-precision loss is a nurse's own Chief Nursing Officer posting falling below
- * an unrelated clinical row, which reads worse on that metric than it does to
- * the reader: both rows are jobs she will not get, and only one of them was
- * ranked as though she could.
  */
 export function reachFactor(postingMinYears: number | null, resumeYears: number | null): number {
   if (postingMinYears == null || resumeYears == null) return 1;
@@ -100,16 +88,22 @@ const OTHER_HEADING = /^(?:education(?: (?:&|and) training)?|academic(?: backgro
 const DEGREE_LINE = /\b(?:bachelor|master'?s|b\.?\s?s\.?c?\.?|b\.?\s?a\.?|m\.?\s?s\.?c?\.?|m\.?\s?ed\.?|mba|ph\.?\s?d|bsn|msn|a\.?\s?s\.?|associate'?s degree|degree|diploma|gpa|graduated|university|college|polytechnic|high school diploma)\b/i;
 const NOT_EMPLOYMENT_LINE = /\b(?:intern|internship|extern|externship|co-?op|student|practicum|clinical rotation)\b/i;
 
+// Rationale: docs/job-board-deploy-notes.md#fit-score-years
+const MONTHS = "janfebmaraprmayjunjulaugsepoctnovdec";
+const DATE = String.raw`(?:\b(${MONTHS.match(/.../g)!.join("|")})[a-z]*\.?,?\s+|\b(0?[1-9]|1[0-2])\s*[/.]\s*)?\b(19[7-9]\d|20[0-5]\d)`;
+const monthOf = (name: string | undefined, num: string | undefined, year: string, end: number) =>
+  Number(year) * 12 + (name ? MONTHS.indexOf(name) / 3 + end : num ? Number(num) - 1 + end : 0);
+
 export function resumeYears(resumeText: string): number | null {
   const t = resumeText.toLowerCase().replace(/[\u2010-\u2015]/g, "-");
-  const nowYear = new Date().getUTCFullYear();
+  const now = new Date();
+  const nowMonth = now.getUTCFullYear() * 12 + now.getUTCMonth();
   const lines = t.split(/\r?\n/);
   const heading = (l: string) => l.trim().replace(/[#*_=:]+/g, " ").replace(/\s+/g, " ").trim();
   const hasExperienceHeading = lines.some((l) => heading(l).length <= 48 && EXPERIENCE_HEADING.test(heading(l)));
-  let minStart = Infinity;
-  let maxEnd = -Infinity;
+  const spans: [number, number][] = [];
   let inExperience = !hasExperienceHeading;
-  const range = /\b(19[7-9]\d|20[0-5]\d)\s*(?:-|to)\s*(19[7-9]\d|20[0-5]\d|present|current|now|today)\b/g;
+  const range = new RegExp(`${DATE}\\s*(?:-|to|until|through)\\s*(?:${DATE}|(present|current|now|today))\\b`, "g");
   let m: RegExpExecArray | null;
   for (const line of lines) {
     const h = heading(line);
@@ -120,14 +114,19 @@ export function resumeYears(resumeText: string): number | null {
     if (NOT_EMPLOYMENT_LINE.test(line)) continue;
     range.lastIndex = 0;
     while ((m = range.exec(line)) !== null) {
-      const start = Number(m[1]);
-      const end = /^\d/.test(m[2]) ? Number(m[2]) : nowYear;
-      if (end < start || end > nowYear + 1) continue;
-      minStart = Math.min(minStart, start);
-      maxEnd = Math.max(maxEnd, end);
+      const start = monthOf(m[1], m[2], m[3], 0);
+      const end = m[7] ? nowMonth : monthOf(m[4], m[5], m[6], 1);
+      if (end < start || end > nowMonth + 12) continue;
+      spans.push([start, Math.min(end, nowMonth)]);
     }
   }
-  const span = maxEnd >= minStart ? maxEnd - minStart : null;
+  spans.sort((a, b) => a[0] - b[0]);
+  let months = 0, from = -1, to = -1;
+  for (const [s, e] of spans) {
+    if (from < 0 || s > to + 12) { if (from >= 0) months += to - from; from = s; to = e; } else to = Math.max(to, e);
+  }
+  if (from >= 0) months += to - from;
+  const span = spans.length ? Math.floor(months / 12) : null;
 
   let claimed: number | null = null;
   const claim = /(\d{1,2})\s*\+?\s*years?\b[^.?!\n]{0,30}?(?:experience|exp\b|work|professional|industry|career)/g;
@@ -154,6 +153,13 @@ export function scanResume(resumeText: string): ResumeScan {
   // the résumé, not of the posting, and fit-batch asks about twenty postings.
   return { lower, terms, years: resumeYears(resumeText) };
 }
+
+// Rationale: docs/job-board-deploy-notes.md#fit-score-chips
+const NOT_A_SKILL = new Set(("job description|requirements|title|benefits|compensation|education|high school|application|" +
+  "candidates|hiring|interviews|background check|employees|employee|culture|completion|total rewards|health insurance|" +
+  "life insurance|coverage|commission|holiday|sabbatical|seasonal|tenure|grade|locations|veteran|eeo|ada|diversity|" +
+  "inclusion|equity|policy|policies|federal|state|department of|agency|law|fine motor|develop|safe|matter|nice|rest|don").split("|"));
+const PLACE_LINE = /^[\s*•-]*(?:job title|title|(?:work |job )?location|address|city|site)\s*:.*$/gm;
 
 // Rationale: docs/job-board-index-notes.md#n1904-export-function-computefit
 export function computeFit(
@@ -192,8 +198,14 @@ export function computeFit(
   // A demoted match is still a match. Rounding a real overlap down to 0 would
   // print the one number this file refuses to print without meaning it.
   const pct = raw === 0 ? 0 : Math.min(100, Math.max(1, Math.round(raw * reach)));
-
   return { pct, matched, missing, totalRecognized: postingTerms.length, coverage, precision, reach };
+}
+
+/** The terms a reader is shown (chips): never the ad's template; the score counts all. */
+export function skillsToName(jobPosting: string, terms: string[]): string[] {
+  const text = jobPosting.toLowerCase().replace(PLACE_LINE, "");
+  const rank = (t: string) => t.split(" ").length * 9 + Math.min(8, text.split(t).length);
+  return terms.filter((t) => !NOT_A_SKILL.has(t) && containsTerm(text, t)).sort((a, b) => rank(b) - rank(a));
 }
 
 // Rationale: docs/job-board-index-notes.md#n1908-const-not_an_occupation-new-set-gtm-go
@@ -229,8 +241,6 @@ const TITLE_VOCAB: string[] = (() => {
     for (const term of data.titles) {
       const t = term.toLowerCase().trim();
       if (NOT_AN_OCCUPATION.has(t)) continue;
-      // A bare word needs length to be an occupation; "rep" and "aide" are not
-      // queries. A multi-word title carries its own specificity.
       if (t.includes(" ") ? t.length >= 4 : t.length >= 6) set.add(t);
     }
   }
@@ -274,20 +284,12 @@ function titleLines(lower: string): string[] {
 /**
  * HOW OFTEN THE VOCABULARY USES A WORD AS THE HEAD OF A JOB TITLE.
  *
- * Derived, not authored: this is the frozen dictionary counting itself, so it
- * carries no new judgements about which words are jobs. It answers the one
- * question the next rule needs — is this word an occupational head noun, or a
- * standalone occupation, or neither?
- *
  *   manager 175   engineer 140   analyst 54   technician 47   director 32
  *   specialist 32   officer 29   coordinator 26   consultant 19   teacher 11
  *   ...  worker 9   agent 8   associate 7   partner 5   captain 3   fellow 2
  *   veteran 0   server 0   doctor 0   trading 0   reporter 0   welder 0
  *
- * The words the stoplist above was written to refuse — veteran, server, doctor,
- * trading, treasury, litigation, clerical, postdoc — score ZERO, every one of
- * them, while every word that reads as a job function scores in the dozens.
- * That agreement is why the count is trusted as a discriminator here.
+ * Why it is trusted: docs/job-board-deploy-notes.md#fit-score-head-counts
  */
 const HEAD_COUNTS: Map<string, number> = (() => {
   const m = new Map<string, number>();
@@ -362,8 +364,6 @@ export function resumeRoleTerms(resumeText: string, limit = 4): string[] {
         (first / Math.max(1, lower.length) < 0.35 ? 4 : 0),
     });
   }
-  // A graded title whose plain form is also claimed retrieves a fraction of the
-  // same jobs — drop the grade and keep the occupation.
   const ungraded = found.filter((f) => {
     const p = GRADE_PREFIXES.find((g) => f.term.startsWith(g + " "));
     return !(p && found.some((o) => o.term === f.term.slice(p.length + 1)));
