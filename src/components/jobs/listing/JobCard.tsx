@@ -151,7 +151,6 @@ export function JobCard({
     ...(ctx.surface === "board" ? [slots.layoffChip, slots.employerChip, slots.fieldChip] : [slots.fieldChip]),
   ].filter(Boolean).slice(0, 2);
   const tier = fit?.kind === "score" ? fitTier(fit.pct) : null;
-  const UnscoredTag = onCheckFit ? "button" : "span";
 
   const open = (e: MouseEvent<HTMLAnchorElement>) => {
     e.stopPropagation();
@@ -332,18 +331,19 @@ export function JobCard({
               {/* Deliberately NOT a tier: outlined and dashed rather than filled
                   and bold, so it cannot be mistaken for the muted "Stretch" band
                   that sits in the same slot for a genuinely low score. A null
-                  from the scorer is no measurement, never a low one. */}
+                  from the scorer is no measurement, never a low one.
+                  A LABEL, NOT A SECOND BUTTON (round 4): "Check fit" sits right
+                  beside it and opens the same panel, so the chip was a second
+                  control (and a second tab stop) doing the same thing. */}
               {!tier && fit?.kind === "unscored" && (
-                <UnscoredTag type={onCheckFit ? "button" : undefined} data-fit-chip={onCheckFit ? "" : undefined}
-                  aria-label={onCheckFit ? `${t("jobsPage.notScoredChip", "Not scored")} · ${t("listing.card.checkFitLabel", { defaultValue: "Check fit: {{title}}", title })}` : undefined}
-                  onClick={onCheckFit ? (e: MouseEvent) => { e.stopPropagation(); onCheckFit(job); } : undefined}
-                  className={`rounded-md border border-dashed border-border px-2 py-0.5 text-muted-foreground${onCheckFit ? " hover:border-primary/50" : ""}`} title={fit.reason === "no_resume_terms"
+                <span
+                  className="rounded-md border border-dashed border-border px-2 py-0.5 text-muted-foreground" title={fit.reason === "no_resume_terms"
                   ? t("boardUi.unscoredResumeTermsTip", "Not scored: the scorer recognised no skill or tool in your résumé (it reads English keywords only), so there was nothing to compare. This is not a low score — it is no score.")
                   : fit.reason === "no_recognised_terms"
                   ? t("boardUi.unscoredTermsTip", "Not scored: we hold this posting's description, but the scorer recognised no skill or tool in it (it reads English keywords only). This is not a low score — it is no score.")
                   : t("jobsPage.notScoredTip", "We hold no stored description for this posting, so there was nothing to compare your resume against. This is not a low score — it is no score.")}>
                   {t("jobsPage.notScoredChip", "Not scored")}
-                </UnscoredTag>
+                </span>
               )}
               {applied && <span className="font-medium text-success">✓ {t("jobsPage.appliedBadge", "Applied")}</span>}
               {onCheckFit && !tier && (
@@ -352,6 +352,7 @@ export function JobCard({
                   disabled={checkFitBusy}
                   aria-label={t("listing.card.checkFitLabel", { defaultValue: "Check fit: {{title}}", title })}
                   onClick={(e) => { e.stopPropagation(); onCheckFit(job); }}
+                  data-fit-check=""
                   className="min-h-6 text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary disabled:cursor-wait"
                 >
                   {t("listing.card.checkFit", "Check fit")}

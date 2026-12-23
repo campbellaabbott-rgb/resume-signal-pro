@@ -120,8 +120,11 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
   const returnFocus = (e: Event) => {
     const { el, jobId: from } = opener.current;
     opener.current = { el: null, jobId: null };
+    // Its card's own fit control first (the tier, or Check fit), never the
+    // title link that comes before it in the card (round 4).
+    const card = from ? `[data-job-id="${CSS.escape(from)}"]` : null;
     const back = el?.isConnected ? el
-      : from ? document.querySelector<HTMLElement>(`[data-job-id="${CSS.escape(from)}"] [data-fit-chip], [data-job-id="${CSS.escape(from)}"] a[href]`) : null;
+      : card ? document.querySelector<HTMLElement>(`${card} [data-fit-chip], ${card} [data-fit-check]`) ?? document.querySelector<HTMLElement>(`${card} a[href]`) : null;
     if (back) { e.preventDefault(); back.focus(); }
   };
 
@@ -135,10 +138,16 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     setPhase("scoring");
     setOutcome(null);
     const o = await score({ jobId: forJob.id, resumeText: text, description });
+    // THE ANSWER REACHES THE CARD EVEN WHEN THE PANEL IS GONE (round 4). A
+    // reader who added a résumé and closed the panel before the score landed
+    // got a dropped answer, and the job they checked, pinned first, went back
+    // to "Check fit": the board's ranking pass scores only the list it
+    // fetched. The page keys the answer by posting and résumé, so a late one
+    // is still true; only the panel's own display is for the run on show.
+    onScored?.(forJob.id, o, text);
     if (run.current !== token) return;
     setOutcome(o);
     setPhase("result");
-    onScored?.(forJob.id, o, text);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [score, description, onScored, noDescription]);
 
@@ -244,11 +253,11 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     setPhase("scoring");
     setOutcome(null);
     const o = await scorePasted({ jobId: job.id, resumeText: against, text: clean });
+    onScored?.(job.id, o, against);
     if (run.current !== token) return;
     setDescUsed(clean);
     setOutcome(o);
     setPhase("result");
-    onScored?.(job.id, o, against);
   };
 
   const otherResume = () => {
@@ -280,12 +289,13 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
       const tier = fitTierOf(outcome.pct);
       return (
         <div className="space-y-3">
+          {/* THE TIER ALONE, AS ON THE CARD (round 4). "Strong match · Keyword
+              fit 28 out of 100" read as a contradiction (28 sounds like a fail);
+              the number is the tier's tooltip, as it is on the card. */}
           <p className="text-base font-semibold text-foreground">
-            <span className={tier === "strong" ? "text-success" : tier === "possible" ? "text-warning" : "text-muted-foreground"} data-fit-tier={tier}>
+            <span className={tier === "strong" ? "text-success" : tier === "possible" ? "text-warning" : "text-muted-foreground"} data-fit-tier={tier} data-fit-pct={outcome.pct}
+              title={t("boardUi.fitScoreTip", { defaultValue: "Keyword fit score {{pct}} out of 100: how far this posting's recognised keywords and your résumé overlap, lowered when the posting asks for more years than your résumé shows. It is not the share of the posting's keywords you already have.", pct: outcome.pct })}>
               {tier === "strong" ? t("jobsPage.matchStrong", "Strong match") : tier === "possible" ? t("jobsPage.matchPossible", "Possible match") : t("jobsPage.matchStretch", "Stretch")}
-            </span>{" "}
-            <span className="ml-1 text-xs font-normal text-muted-foreground" title={t("boardUi.fitScoreTip", { defaultValue: "Keyword fit score {{pct}} out of 100: how far this posting's recognised keywords and your résumé overlap, lowered when the posting asks for more years than your résumé shows. It is not the share of the posting's keywords you already have.", pct: outcome.pct })}>
-              {t("fitCheck.scoreLine", { defaultValue: "Keyword fit {{pct}} out of 100", pct: outcome.pct })}
             </span>
           </p>
           {outcome.matched.length > 0 ? (
