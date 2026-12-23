@@ -24,7 +24,7 @@ import { PurchaseTerms } from "@/components/PurchaseTerms";
 import { GOOGLE_SIGN_IN_LIVE } from "@/config/auth-providers";
 import {
   accountMatchingResume, clickLimitHeld, fitTierOf, holdClickLimit, forgetKeptResume, keepOnDevice, keptResume, MIN_RESUME_CHARS, readResumeFile,
-  saveMatchingResume, scoreAgainstText, scoreOneJob, KEPT_RESUME_DAYS, MIN_PASTED_DESCRIPTION_CHARS, type FitOutcome,
+  saveMatchingResume, scoreAgainstText, scoreOneJob, FIT_DESC_RETRY_MS, KEPT_RESUME_DAYS, MIN_PASTED_DESCRIPTION_CHARS, type FitOutcome,
 } from "./fit-check";
 
 export interface FitCheckJob { id: string; title: string; company: string }
@@ -39,8 +39,12 @@ export interface FitCheckPanelProps {
   findResume: () => Promise<string | null>;
   /** A résumé read here: the page keeps it and lights up its own fit (the board's For you). */
   onResumeAdded: (text: string) => void;
-  /** The posting's own description, when the scorer holds none. */
-  description?: () => Promise<string | null> | string | null;
+  /**
+   * The posting's own description, when the scorer holds none. `fresh` asks
+   * past an earlier empty read (the board's cache of "none"): the panel asks
+   * again while it shows the paste box (FIT_DESC_RETRY_MS).
+   */
+  description?: (fresh?: boolean) => Promise<string | null> | string | null;
   /** Every answer, so the page can show it on the card too. */
   onScored?: (jobId: string, outcome: FitOutcome, resume: string) => void;
   /** "Tailor my résumé for this": the page's own tailoring path, with its sign-in rule; with the description pasted here, if any. */
@@ -103,6 +107,11 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
   const [descShort, setDescShort] = useState(false);
   const [descUsed, setDescUsed] = useState<string | null>(null);
   const justPasted = useRef(false);
+  const descBox = useRef<HTMLTextAreaElement>(null);
+  // "Open the posting" was pressed: the reader is away copying its description.
+  const awayForPosting = useRef(false);
+  const descPasteNow = useRef("");
+  descPasteNow.current = descPaste;
   // The run that is current: an answer for a closed or replaced panel is dropped.
   const run = useRef(0);
   const jobId = job?.id ?? null;
@@ -173,6 +182,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     setDescPaste("");
     setDescShort(false);
     setDescUsed(null);
+    awayForPosting.current = false;
     if (!job) return;
     setPhase("finding");
     setOutcome(null);
@@ -241,6 +251,45 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     })();
     return () => { live = false; };
   }, [phase, resume, kept, userId]);
+
+  const waitingForDescription = phase === "result" && outcome?.kind === "unscored" && outcome.reason === "no_description" && !!resume && !descUsed;
+
+  // ASKED AGAIN, NOT GIVEN UP ON (round 7): see FIT_DESC_RETRY_MS. The paste
+  // box stays ready meanwhile; a description that comes back is scored at
+  // once, unless the reader has started on the box themselves.
+  useEffect(() => {
+    if (!waitingForDescription || !description || !job) return;
+    let live = true;
+    const token = run.current;
+    const timers = FIT_DESC_RETRY_MS.map((ms) => setTimeout(async () => {
+      if (!live) return;
+      let text: string | null = null;
+      try { text = await description(true); } catch { text = null; }
+      if (!live || run.current !== token || !text || text.trim().length < MIN_PASTED_DESCRIPTION_CHARS) return;
+      live = false;
+      timers.forEach(clearTimeout);
+      if (descPasteNow.current.trim()) return;
+      void scoreDescription(text);
+    }, ms));
+    return () => { live = false; timers.forEach(clearTimeout); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waitingForDescription, jobId]);
+
+  // BACK FROM THE POSTING, THE BOX IS READY (round 7): the reader who opened
+  // the employer's page to copy its description comes back to a focused paste
+  // box, so one paste (Ctrl/Cmd+V) scores it, with no click to find the box.
+  useEffect(() => {
+    if (!waitingForDescription) return;
+    const back = () => {
+      if (!awayForPosting.current || document.visibilityState === "hidden") return;
+      awayForPosting.current = false;
+      const box = descBox.current;
+      if (box && !box.value) { box.focus({ preventScroll: true }); box.scrollIntoView?.({ block: "nearest" }); }
+    };
+    window.addEventListener("focus", back);
+    document.addEventListener("visibilitychange", back);
+    return () => { window.removeEventListener("focus", back); document.removeEventListener("visibilitychange", back); };
+  }, [waitingForDescription]);
 
   const keep = async () => {
     if (!resume) return;
@@ -349,7 +398,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
             ? t("fitCheck.unscoredResume", "The scorer recognised no skill or tool in your résumé (it reads English keywords only), so there was nothing to compare. Try another file, or the full report.")
             : outcome.reason === "no_recognised_terms"
             ? t("fitCheck.unscoredTerms", "We hold this posting's description, but the scorer recognised no skill or tool in it (it reads English keywords only). That is no score, not a low one.")
-            : t("fitCheck.unscoredNoDescription", "This board doesn't give us the posting's description, so there's nothing to score yet. Open the posting, copy its description and paste it below: we score it at once.")}
+            : t("fitCheck.unscoredNoDescription", "We couldn't get this job's description. Open the posting, copy its description and paste it below.")}
         </p>
       );
     }
@@ -385,6 +434,11 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
       return <p className="flex items-center gap-1.5 text-xs text-muted-foreground" data-fit-kept="account"><Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />{t("fitCheck.keptAccount", "Saved to your account. Every device scores with it.")}</p>;
     }
     if (kept === "device") {
+      // SAID ONCE, NOT ON EVERY CHECK (round 7): a returning reader read "Kept
+      // in this browser only, for 7 days. Forget it" under every answer. It is
+      // said the time it is kept; after that "Forget my résumé" sits quietly
+      // beside "Use a different résumé" (resumeLinks).
+      if (!keptNow) return null;
       return (
         <div className="space-y-2 rounded-lg bg-muted/50 px-3 py-2" data-fit-kept="device">
           <p className="text-xs text-foreground">
@@ -431,7 +485,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     <div className="space-y-2" data-fit-paste-description="">
       {postingUrl && (
         <Button asChild className="w-full sm:w-auto">
-          <a href={postingUrl} target="_blank" rel="noopener noreferrer" data-fit-open-posting="">
+          <a href={postingUrl} target="_blank" rel="noopener noreferrer" onClick={() => { awayForPosting.current = true; }} data-fit-open-posting="">
             <ExternalLink className="h-4 w-4" aria-hidden="true" /> {t("fitCheck.openPosting", "Open the posting")}
             <span className="sr-only"> {t("fitCheck.newTab", "(opens in a new tab)")}</span>
           </a>
@@ -440,6 +494,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
       <label className="block">
         <span className="text-xs font-semibold text-foreground">{t("fitCheck.pasteDescLabel", "Paste its description")}</span>
         <textarea
+          ref={descBox}
           value={descPaste}
           onPaste={() => { justPasted.current = true; }}
           onChange={(e) => {
@@ -466,6 +521,19 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     </div>
   );
 
+  const resumeLinks = (): ReactNode => (
+    <div className="flex flex-wrap gap-x-4 gap-y-1">
+      <button type="button" onClick={otherResume} className="text-xs text-primary underline underline-offset-2">
+        {t("fitCheck.otherResume", "Use a different résumé")}
+      </button>
+      {kept === "device" && !keptNow && (
+        <button type="button" onClick={forget} className="text-xs text-muted-foreground underline underline-offset-2" data-fit-forget="">
+          {t("fitCheck.forgetResume", "Forget my résumé")}
+        </button>
+      )}
+    </div>
+  );
+
   const actions = (): ReactNode => {
     if (phase !== "result" || !outcome || !job) return null;
     if (outcome.kind === "unscored" && outcome.reason === "no_description") {
@@ -473,9 +541,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
         <div className="space-y-3">
           {resume && pasteDescription()}
           {keepRow()}
-          <button type="button" onClick={otherResume} className="text-xs text-primary underline underline-offset-2">
-            {t("fitCheck.otherResume", "Use a different résumé")}
-          </button>
+          {resumeLinks()}
         </div>
       );
     }
@@ -504,9 +570,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
             {t("fitCheck.fullReportFailed", "We couldn't load this posting's description for the full report. Open it on the employer's site and paste it into the scanner.")}
           </p>
         )}
-        <button type="button" onClick={otherResume} className="text-xs text-primary underline underline-offset-2">
-          {t("fitCheck.otherResume", "Use a different résumé")}
-        </button>
+        {resumeLinks()}
       </div>
     );
   };

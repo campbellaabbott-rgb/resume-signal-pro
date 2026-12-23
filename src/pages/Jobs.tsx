@@ -123,7 +123,7 @@ import { postTrackEvent, getVisitorId } from "@/lib/track-transport";
 import { writeJdHandoff } from "@/lib/jd-handoff";
 import { FitCheckPanel } from "@/components/jobs/fit/FitCheckPanel";
 import { holdCardInView } from "@/components/jobs/fit/hold-card-in-view";
-import { heldBoardResume, keepBoardResume, keptResume, saveMatchingResume, stashFitReturn, takeFitReturn, type FitOutcome } from "@/components/jobs/fit/fit-check";
+import { fitTierOf, heldBoardResume, keepBoardResume, keptResume, saveMatchingResume, stashFitReturn, takeFitReturn, type FitOutcome } from "@/components/jobs/fit/fit-check";
 import { toast } from "@/hooks/use-toast";
 import { writingToolToast } from "@/lib/writing-refusal";
 import { useAuth } from "@/contexts/AuthContext";
@@ -5949,10 +5949,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   };
   // The pane's description, or the one already fetched for this posting (the
   // hover prefetch's cache: "" is fetched and none), or the board's detail.
-  const fitCheckDescription = async (job: BoardJob): Promise<string | null> => {
+  // `fresh` (round 7): the panel asking again past an empty read, which the
+  // employer's site sometimes gives and then answers seconds later.
+  const fitCheckDescription = async (job: BoardJob, fresh = false): Promise<string | null> => {
     if (detailJob?.id === job.id && detailDesc) return detailDesc;
     const cached = descCache.current.get(job.id);
-    if (typeof cached === "string") return cached || null;
+    if (typeof cached === "string" && (cached || !fresh)) return cached || null;
     try {
       const { data, error } = await invokeBoard<{ description?: string }>({ action: "detail", id: job.id });
       if (!error && data) descCache.current.set(job.id, data.description ?? "");
@@ -5968,6 +5970,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     noDescIds.has(job.id) || descCache.current.get(job.id) === "" || (detailJob?.id === job.id && !detailLoading && !detailFailed && !detailDesc);
   const fitCheckScored = (jobId: string, o: FitOutcome, resume: string) => {
     if (o.kind === "unscored" && o.reason === "no_description") setNoDescIds((prev) => (prev.has(jobId) ? prev : new Set(prev).add(jobId)));
+    // Scored after all (its description came back, or was pasted): no longer "none".
+    if (o.kind === "score") setNoDescIds((prev) => { if (!prev.has(jobId)) return prev; const n = new Set(prev); n.delete(jobId); return n; });
     // An answer for a résumé the board has since replaced describes nothing on screen.
     if (fitResume.current !== resume) return;
     if (o.kind === "score") {
@@ -9204,9 +9208,23 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               )}
               {typeof fits[detailJob.id] === "number" && (
                 <div className="rounded-xl border border-border bg-card p-3 text-sm">
-                  <p className="font-semibold mb-1">
-                    {t("jobsPage.detailFit", "Your keyword fit: {{pct}}%", { pct: fits[detailJob.id] })}
-                  </p>
+                  {/* THE CARD'S WORDS, NOT A PERCENTAGE (round 7). The pane said
+                      "Your keyword fit: 14%" beside a card and a Check fit
+                      panel that both said "Possible match" for the same
+                      posting: two verdicts, and 14% reads as a fail. The tier,
+                      with the number in its tooltip, as on the card. */}
+                  {(() => {
+                    const pct = fits[detailJob.id] as number;
+                    const tier = fitTierOf(pct);
+                    return (
+                      <p className="font-semibold mb-1" data-detail-fit-tier={tier}>
+                        <span className={tier === "strong" ? "text-success" : tier === "possible" ? "text-warning" : "text-muted-foreground"}
+                          title={t("boardUi.fitScoreTip", { defaultValue: "Keyword fit score {{pct}} out of 100: how far this posting's recognised keywords and your résumé overlap, lowered when the posting asks for more years than your résumé shows. It is not the share of the posting's keywords you already have.", pct })}>
+                          {tier === "strong" ? t("jobsPage.matchStrong", "Strong match") : tier === "possible" ? t("jobsPage.matchPossible", "Possible match") : t("jobsPage.matchStretch", "Stretch")}
+                        </span>
+                      </p>
+                    );
+                  })()}
                   {(hits[detailJob.id]?.length ?? 0) > 0 && (
                     <p className="text-[12px] text-muted-foreground">
                       {t("jobsPage.matchedKeywords", "You already have:")} {hits[detailJob.id]!.slice(0, 6).join(", ")}
@@ -13797,7 +13815,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         phone={!isDesktop}
         findResume={resolveFitResume}
         onResumeAdded={fitCheckResumeAdded}
-        description={fitCheckJob ? () => fitCheckDescription(fitCheckJob) : undefined}
+        description={fitCheckJob ? (fresh?: boolean) => fitCheckDescription(fitCheckJob, fresh === true) : undefined}
         onScored={fitCheckScored}
         onTailor={(_j, pasted) => { if (fitCheckJob) tailorFromFit(fitCheckJob, pasted); }}
         signedIn={!!session}
