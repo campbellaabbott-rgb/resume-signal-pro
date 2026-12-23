@@ -69,11 +69,11 @@ describe("signed out", () => {
     expect(screen.getByRole("button", { name: "Sign in with Google to keep it on every device" })).toBeTruthy();
   });
 
-  it("a returning visitor reads one line, not the Google offer and Terms again", async () => {
+  it("a returning visitor is not told again, nor offered Google and Terms again; Forget stays one press away", async () => {
     keepOnDevice(RESUME);
     panel({ findResume: vi.fn(async () => RESUME) });
-    expect(await screen.findByText(/Kept in this browser only, for 7 days\./)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Forget it" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Forget my résumé" })).toBeTruthy();
+    expect(screen.queryByText(/Kept in this browser only/), "said once, when kept (round 7)").toBeNull();
     expect(screen.queryByRole("button", { name: "Sign in with Google to keep it on every device" })).toBeNull();
   });
 

@@ -164,6 +164,18 @@ export async function scoreOneJob({
  * against the résumé already held. Also the second half of scoreOneJob.
  */
 export const MIN_PASTED_DESCRIPTION_CHARS = MIN_RESUME_CHARS;
+
+/**
+ * ONE EMPTY READ IS NOT "NO DESCRIPTION" (round 7). The board reads a Workday
+ * or Oracle posting's description from the employer's site when it holds
+ * none, and that read fails now and then: walked 2026-12-23, three of
+ * fourteen Workday postings answered nothing, then their full description
+ * seconds or minutes later (one on the third ask, six seconds apart). The panel said "no description, copy and paste it" and the
+ * board remembered that for the session. Now, while the panel shows the paste
+ * box, it asks again at these moments and scores the description the moment
+ * one comes back; a reader who already pasted or typed is left alone.
+ */
+export const FIT_DESC_RETRY_MS = [3_000, 8_000, 15_000] as const;
 export async function scoreAgainstText({
   jobId, resumeText, text, invoke = invokeFn,
 }: { jobId: string; resumeText: string; text: string; invoke?: Invoke }): Promise<FitOutcome> {

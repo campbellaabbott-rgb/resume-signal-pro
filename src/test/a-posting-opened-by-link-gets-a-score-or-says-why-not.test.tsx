@@ -109,7 +109,7 @@ describe("a posting opened by its link, with fit ranking on", () => {
     mount();
     await waitFor(() => expect(text()).toContain("Triage and treat patients"), SLOW);
     await waitFor(() => expect(fitBatches.flat(), "the open posting was never sent to the scorer").toContain(LINKED), SLOW);
-    await waitFor(() => expect(text()).toContain("Your keyword fit: 73%"), SLOW);
+    await waitFor(() => expect(document.querySelector('[data-detail-fit-tier="strong"]')?.textContent, "73 prints as the card's tier").toBe("Strong match"), SLOW);
     expect(text()).not.toContain(SPINNER);
   });
 
@@ -127,7 +127,7 @@ describe("a posting opened by its link, with fit ranking on", () => {
 
   it("control: the listed postings are scored once each, beside it", async () => {
     mount();
-    await waitFor(() => expect(text()).toContain("Your keyword fit: 73%"), SLOW);
+    await waitFor(() => expect(document.querySelector('[data-detail-fit-tier="strong"]')?.textContent, "73 prints as the card's tier").toBe("Strong match"), SLOW);
     const sent = fitBatches.flat();
     for (const j of LISTED) expect(sent.filter((id) => id === j.id), j.id).toHaveLength(1);
   });

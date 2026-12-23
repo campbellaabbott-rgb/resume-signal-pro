@@ -73,7 +73,9 @@ describe("signed out: kept on this device, for the free report's 7 days", () => 
   it("a résumé already kept says so instead of asking again", async () => {
     keepOnDevice(RESUME);
     panel();
-    expect(await screen.findByText(/Kept in this browser only/)).toBeTruthy();
+    // Said once, when kept (round 7); after that, "Forget my résumé" stays one quiet press away.
+    expect(await screen.findByRole("button", { name: "Forget my résumé" })).toBeTruthy();
+    expect(screen.queryByText(/Kept in this browser only/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Keep it for next time" })).toBeNull();
   });
 
