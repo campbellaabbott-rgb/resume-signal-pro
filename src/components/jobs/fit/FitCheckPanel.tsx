@@ -93,6 +93,8 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
   const [reportFailed, setReportFailed] = useState(false);
   // "Keep it for next time": where this résumé is kept beyond the tab, if anywhere.
   const [kept, setKept] = useState<"device" | "account" | "none" | "saving" | "failed" | null>(null);
+  // Kept on this device by this panel just now (round 5): only then is Google offered.
+  const [keptNow, setKeptNow] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   // THE POSTING'S DESCRIPTION, PASTED HERE (round 3) when the board has none:
   // the box, whether the last change was a paste (a paste scores at once),
@@ -158,6 +160,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     setAdded(false);
     setPaste("");
     setKept(null);
+    setKeptNow(false);
     setDescPaste("");
     setDescShort(false);
     setDescUsed(null);
@@ -208,13 +211,24 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
   };
 
   // Whether the résumé on show is kept already: on this device, or as the account's matching résumé.
+  // KEPT WITHOUT ASKING, SIGNED OUT (round 5). "Keep it for next time" was a
+  // press every new visitor had to find, and a visitor who missed it added
+  // the résumé again on every visit. Signed out, the résumé the panel scores
+  // with is now kept in this browser for KEPT_RESUME_DAYS at once, said in
+  // one line beside "Forget it" (one press removes it, and then the old
+  // "Keep it for next time" is back). Signed in, the account's matching
+  // résumé is still only written on the reader's press.
   useEffect(() => {
     if (phase !== "result" || !resume || kept !== null) return;
     let live = true;
     void (async () => {
-      const where = keptResume() === resume.trim() ? "device"
+      let where: "device" | "account" | "none" = keptResume() === resume.trim() ? "device"
         : userId && (await accountMatchingResume(userId)) === resume.trim() ? "account" : "none";
-      if (live) setKept((k) => (k === null ? where : k));
+      let now = false;
+      if (where === "none" && !userId && keepOnDevice(resume)) { where = "device"; now = true; }
+      if (!live) return;
+      setKept((k) => (k === null ? where : k));
+      if (now) setKeptNow(true);
     })();
     return () => { live = false; };
   }, [phase, resume, kept, userId]);
@@ -225,7 +239,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     setKept("saving");
     setKept((await saveMatchingResume(userId, resume)) ? "account" : "failed");
   };
-  const forget = () => { forgetKeptResume(); setKept("none"); };
+  const forget = () => { forgetKeptResume(); setKeptNow(false); setKept("none"); };
 
   const fullReport = async () => {
     if (!job || reportBusy) return;
@@ -350,10 +364,11 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
   };
 
   /**
-   * "KEEP IT FOR NEXT TIME" (round 2): one choice after an answer. Signed out
-   * it keeps the résumé in this browser for KEPT_RESUME_DAYS, says so, and
-   * offers "Forget it" and Google; signed in it is the account's matching
-   * résumé, read on every device.
+   * WHERE THE RÉSUMÉ IS KEPT. Signed out it is kept in this browser for
+   * KEPT_RESUME_DAYS without a press (round 5), said in one line with
+   * "Forget it", and Google is offered the time it is first kept; signed in,
+   * "Keep it for next time" makes it the account's matching résumé, read on
+   * every device.
    */
   const keepRow = (): ReactNode => {
     if (!resume || kept === null) return null;
@@ -368,7 +383,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
             {t("fitCheck.keptDevice", { defaultValue: "Kept in this browser only, for {{days}} days.", days: KEPT_RESUME_DAYS })}{" "}
             <button type="button" onClick={forget} className="text-primary underline underline-offset-2" data-fit-forget="">{t("fitCheck.forget", "Forget it")}</button>
           </p>
-          {onGoogle && GOOGLE_SIGN_IN_LIVE && outcome && job && (
+          {keptNow && onGoogle && GOOGLE_SIGN_IN_LIVE && outcome && job && (
             <div className="space-y-1.5">
               <Button variant="outline" size="sm" className="h-auto min-h-9 w-full whitespace-normal py-1.5 sm:w-auto" onClick={() => onGoogle(job, outcome)} data-fit-google="">
                 {t("fitCheck.google", "Sign in with Google to keep it on every device")}
@@ -540,7 +555,11 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
           <p className="text-foreground">{problem.description}</p>
         </div>
       )}
-      <p className="text-[11px] text-muted-foreground">{t("fitCheck.privacy", "Used only to score jobs, and kept in this tab unless you choose to keep it.")}</p>
+      <p className="text-[11px] text-muted-foreground" data-fit-privacy="">
+        {userId
+          ? t("fitCheck.privacy", "Used only to score jobs, and kept in this tab unless you choose to keep it.")
+          : t("fitCheck.privacyKept", { defaultValue: "Used only to score jobs. Kept in this browser for {{days}} days so you add it once; Forget it any time.", days: KEPT_RESUME_DAYS })}
+      </p>
     </div>
   );
 
@@ -551,10 +570,14 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
         {phase === "reading" && busyLine(t("fitCheck.reading", "Reading your résumé…"))}
         {phase === "scoring" && busyLine(t("fitCheck.scoring", "Scoring your résumé against this posting…"))}
         {phase === "result" && resultBody()}
-        {phase === "result" && added && addedNote && <p className="mt-2 text-xs text-muted-foreground" data-fit-added="">{addedNote}</p>}
       </div>
       {phase === "need" && needBody}
       {actions()}
+      {/* AFTER THE NEXT STEP, NOT BEFORE IT (round 5): "Close this and every
+          job on the board shows your fit" sat between "no description" and
+          "Open the posting", the one thing to do. Not said over a refusal or a
+          failure: "every job shows your fit" is then not true. */}
+      {phase === "result" && added && addedNote && outcome && outcome.kind !== "limited" && outcome.kind !== "failed" && <p className="text-xs text-muted-foreground" data-fit-added="">{addedNote}</p>}
     </div>
   );
 

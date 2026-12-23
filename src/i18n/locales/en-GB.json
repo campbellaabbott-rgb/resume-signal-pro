@@ -2754,7 +2754,7 @@
           "howLong": "Until it is cleared: signing out on this device clears it (when a CV you built or your Freelance Boost details exist only here, you are asked first and can keep them), and so do the Clear Browser Data button on a paid results page and clearing this site's data in your browser"
         },
         "boardKept": {
-          "what": "A CV you chose to keep for the job board (“Keep it for next time”)",
+          "what": "A CV you add to Check fit on the job board while signed out (kept without a press, so you add it once)",
           "where": "This browser's local storage, on your device",
           "howLong": "{{reportDays}} days, or until you press “Forget it”"
         },
@@ -6445,7 +6445,6 @@
     "finding": "Finding your CV…",
     "reading": "Reading your CV…",
     "scoring": "Scoring your CV against this posting…",
-    "scoreLine": "Keyword fit {{pct}} out of 100",
     "have": "You already have",
     "missing": "Add to compete, if you have them",
     "noneMatched": "None of this posting's keywords are in your CV yet.",
@@ -6472,6 +6471,7 @@
     "pastePlaceholder": "Paste your CV here",
     "pasteUse": "Score this job",
     "privacy": "Used only to score jobs, and kept in this tab unless you choose to keep it.",
+    "privacyKept": "Used only to score jobs. Kept in this browser for {{days}} days so you add it once; Forget it any time.",
     "tooShortTitle": "Not enough text",
     "tooShort": "We need more of your CV to score against. Paste the whole thing, or choose the file.",
     "signInTitle": "Sign in to tailor your CV",

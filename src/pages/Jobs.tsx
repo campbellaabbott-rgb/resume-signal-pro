@@ -6415,7 +6415,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       // replaces it.
       const placeSearch = resumePlaceFrom((td as { placeSearch?: unknown } | null)?.placeSearch);
       const ownedPlace = resumePlace && resumePlaceLive({ location, country, workMode }, resumePlace.applied) ? resumePlace.applied : null;
-      if (placeSearch && !company && !landerCompany && !readerChosePlace({ location, country, remoteOnly, workMode }, ownedPlace)) {
+      // THE READER'S OWN SEARCH WINS (Check fit round 5): a typed query is a
+      // stated intent, and the résumé's city added under it narrowed
+      // "Softwareentwickler" to Seattle and showed nothing. The place goes
+      // only with the résumé's own search, onto a box the reader left empty
+      // (or where an earlier résumé's place is already on the page).
+      if (placeSearch && (!qRef.current.trim() || ownedPlace) && !company && !landerCompany && !readerChosePlace({ location, country, remoteOnly, workMode }, ownedPlace)) {
         // THE RÉSUMÉ'S CITY BEFORE ITS STATE (2026-12-20), as Jobs for you and
         // the scan card search it: a Columbus nurse was shown all of Ohio.
         const { first, stateNext } = resumeSearchPlace(placeSearch, (td as { place?: unknown } | null)?.place) ?? { first: placeSearch, stateNext: null };

@@ -2777,7 +2777,7 @@
           "howLong": "Hasta que se borre: cerrar sesión en este dispositivo lo borra (si un currículum que creaste o tus datos de Freelance Boost solo están aquí, te preguntamos antes y puedes conservarlos), igual que el botón «Borrar datos del navegador» en una página de resultados de pago y borrar los datos de este sitio en tu navegador"
         },
         "boardKept": {
-          "what": "Un currículum que elegiste guardar para el tablero de empleos («Guardarlo para la próxima vez»)",
+          "what": "Un currículum que añades en «Comprobar encaje» del tablero de empleos sin iniciar sesión (se guarda sin pulsar nada, para que lo añadas una sola vez)",
           "where": "El almacenamiento local de este navegador, en tu dispositivo",
           "howLong": "{{reportDays}} días, o hasta que pulses «Olvidarlo»"
         },
@@ -6514,7 +6514,6 @@
     "finding": "Buscando tu currículum…",
     "reading": "Leyendo tu currículum…",
     "scoring": "Comparando tu currículum con esta oferta…",
-    "scoreLine": "Encaje de palabras clave {{pct}} de 100",
     "have": "Ya tienes",
     "missing": "Añádelas para competir, si las tienes",
     "noneMatched": "Ninguna palabra clave de esta oferta está aún en tu currículum.",
@@ -6541,6 +6540,7 @@
     "pastePlaceholder": "Pega aquí tu currículum",
     "pasteUse": "Puntuar este empleo",
     "privacy": "Solo se usa para puntuar empleos y se queda en esta pestaña, salvo que elijas guardarlo.",
+    "privacyKept": "Solo se usa para puntuar empleos. Se guarda en este navegador {{days}} días para que lo añadas una sola vez; olvídalo cuando quieras.",
     "tooShortTitle": "Texto insuficiente",
     "tooShort": "Necesitamos más de tu currículum para comparar. Pégalo entero o elige el archivo.",
     "signInTitle": "Inicia sesión para adaptar tu currículum",

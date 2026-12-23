@@ -189,7 +189,8 @@ describe("the panel, with no résumé: two clicks", () => {
     expect(await screen.findByText("Add your résumé once")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Choose your résumé file" })).toBeTruthy();
     expect(screen.getByText(/On LinkedIn open your profile → More → Save to PDF, then drop that PDF here\./)).toBeTruthy();
-    expect(screen.getByText(/kept in this tab unless you choose to keep it/)).toBeTruthy();
+    // Signed out it is kept in this browser without a press since round 5.
+    expect(screen.getByText(/Kept in this browser for 7 days so you add it once/)).toBeTruthy();
     expect(p.score).not.toHaveBeenCalled();
   });
 
@@ -201,7 +202,8 @@ describe("the panel, with no résumé: two clicks", () => {
     await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Strong match"));
     expect(p.onResumeAdded).toHaveBeenCalledWith(RESUME.trim());
     expect(p.score).toHaveBeenCalledWith(expect.objectContaining({ resumeText: RESUME.trim() }));
-    expect(screen.getByRole("status").textContent).toContain("Every job on the board now shows your fit.");
+    // After the panel's buttons since round 5, not in the status line.
+    expect(screen.getByRole("dialog").textContent).toContain("Every job on the board now shows your fit.");
   });
 
   it("a text file is read in the browser and scored at once", async () => {
