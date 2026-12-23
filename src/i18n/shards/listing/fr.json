@@ -44,7 +44,7 @@
       "newTab": "(s'ouvre dans un nouvel onglet)",
       "applyCaption": "S'ouvre sur {{system}}, dans un nouvel onglet.",
       "applyCaptionPlain": "Ouvre le site propre de l'employeur, dans un nouvel onglet.",
-      "checkFit": "Vérifier mon adéquation, gratuit",
+      "checkFit": "Vérifier l'adéquation",
       "checkFitCaption": "Compare votre CV à la description propre de cette offre."
     },
     "facts": {

@@ -65,7 +65,7 @@ export function PostingActions({
         <div className={short ? "min-w-0 flex-1" : "min-w-0 max-w-full"}>
           <Button variant="secondary" className={short ? "w-full whitespace-normal" : "max-w-full whitespace-normal"} disabled={checkFitBusy} onClick={onCheckFit}>
             {checkFitBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Target className="h-4 w-4" aria-hidden="true" />}
-            {t("listing.actions.checkFit", "Check my fit, free")}
+            {t("listing.actions.checkFit", "Check fit")}
           </Button>
           {!short && (
             <p className="mt-1 text-xs text-muted-foreground">

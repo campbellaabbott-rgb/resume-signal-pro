@@ -545,8 +545,9 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
         </div>
       );
     }
-    // Nothing in common is not a résumé to tailor toward this posting.
-    const canTailor = outcome.kind === "score" && (outcome.pct > 0 || outcome.matched.length > 0);
+    // Nothing in common is not a résumé to tailor toward this posting: Tailor
+    // is offered only over at least one keyword the résumé already has (round 8).
+    const canTailor = outcome.kind === "score" && outcome.matched.length > 0;
     return (
       <div className="space-y-2">
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -560,8 +561,8 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
         {canTailor && (
           <p className="text-xs text-muted-foreground">
             {signedIn
-              ? t("fitCheck.tailorNote", "Rewrites your summary and bullets toward this posting's keywords. It never invents experience.")
-              : t("fitCheck.tailorNoteSignedOut", "Rewrites your summary and bullets toward this posting's keywords, never inventing experience. Free with an account: sign in and it starts.")}
+              ? t("fitCheck.tailorNote", "Never invents experience.")
+              : t("fitCheck.tailorNoteSignedOut", "Free with an account. Never invents experience.")}
           </p>
         )}
         {keepRow()}

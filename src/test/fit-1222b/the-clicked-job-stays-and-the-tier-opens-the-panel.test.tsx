@@ -105,7 +105,7 @@ describe("adding a résumé in the panel never loses the job you clicked", () =>
     fireEvent.change(await within(dialog).findByLabelText("Your résumé text", undefined, SLOW), { target: { value: RESUME } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Score this job" }));
     await waitFor(() => expect(within(dialog).getByRole("status").textContent).toContain("Strong match"), SLOW);
-    expect(dialog.textContent, "the note follows the buttons since round 5").toContain("Close this and every job on the board shows your fit");
+    expect(dialog.textContent, "the note follows the buttons since round 5").toContain("Close this: every job now shows your fit.");
     expect(calls().some((c) => c.fn === "job-fit" && c.body.action === "fit-terms"), "no search swap under the open panel").toBe(false);
     expect(screen.getAllByText("Analyst 1").length).toBeGreaterThan(0);
 
