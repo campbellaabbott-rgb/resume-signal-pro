@@ -51,7 +51,7 @@ import { canHandOff, writeJdHandoff } from "@/lib/jd-handoff";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { FitCheckPanel } from "@/components/jobs/fit/FitCheckPanel";
-import { heldBoardResume, keepBoardResume, lookupFitResume, saveMatchingResume, stashFitReturn, stashTailorHere, tailorResume, takeFitReturn, takeTailorHere, type FitOutcome } from "@/components/jobs/fit/fit-check";
+import { FIT_DESC_RETRY_MS, heldBoardResume, keepBoardResume, lookupFitResume, saveMatchingResume, stashTailorHere, tailorResume, takeFitReturn, takeTailorHere, type FitOutcome } from "@/components/jobs/fit/fit-check";
 import type { TailoredResumeContent } from "@/components/TailoredResumeModal";
 import { heldBoardPass } from "@/lib/board-pass";
 import { writingToolToast } from "@/lib/writing-refusal";
@@ -188,7 +188,7 @@ export default function JobPosting() {
   const [budget, setBudget] = useState<BoardBudgetRefusal | null>(null);
   const seq = useRef(0);
   // CHECK FIT, IN PLACE (2026-12-22): the board's fit panel, on this page.
-  const { session, signInWithGoogle } = useAuth();
+  const { session } = useAuth();
   const phone = useIsMobile();
   const [fitOpen, setFitOpen] = useState(false);
   // The answer a Google sign-in brought back for this posting (fit-check FIT_RETURN_KEY).
@@ -415,6 +415,31 @@ export default function JobPosting() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once the session and the posting are both here
   }, [session, id, job]);
 
+  // THE PAGE ASKS AGAIN ON ITS OWN (Check fit round 9). Walked 2026-12-23: an
+  // HPE posting (Workday) opened from search with no description, and under
+  // Check fit "We don't hold this posting's description: paste it…"; the
+  // description came on the next ask, five seconds later, but only once the
+  // reader pressed Check fit. Now an empty first read is asked again at the
+  // fit panel's moments, the description section says it is loading while
+  // it does, and "paste it" is said only after the last ask came back empty.
+  const [descAsking, setDescAsking] = useState(false);
+  const descAskedFor = useRef<string | null>(null);
+  // Set below, once askDescriptionAgain is defined (after the legacy redirect's early return).
+  const askAgainNow = useRef<() => Promise<string | null>>(async () => null);
+  useEffect(() => {
+    if (!live || described || !id || descAskedFor.current === id) return;
+    descAskedFor.current = id;
+    const forId = id;
+    setDescAsking(true);
+    let done = false;
+    const timers = FIT_DESC_RETRY_MS.map((ms, i) => setTimeout(async () => {
+      if (done) return;
+      const text = await askAgainNow.current();
+      if (done || descAskedFor.current !== forId) return;
+      if (text || i === FIT_DESC_RETRY_MS.length - 1) { done = true; timers.forEach(clearTimeout); setDescAsking(false); }
+    }, ms));
+    return () => { done = true; timers.forEach(clearTimeout); setDescAsking(false); descAskedFor.current = null; };
+  }, [live, described, id]);
   if (legacyId) {
     return legacyTarget
       ? <Navigate to={legacyTarget} replace />
@@ -454,6 +479,7 @@ export default function JobPosting() {
       return text;
     } catch { return null; }
   };
+  askAgainNow.current = askDescriptionAgain;
   const scoreAgainstThisJob = () => {
     if (!job) return;
     postTrackEvent({ testName: "job_page", variant: "score_against_job", eventType: "view", metadata: { page: path } });
@@ -655,7 +681,7 @@ export default function JobPosting() {
                 <PostingDetail
                   job={shown}
                   surface="page"
-                  description={{ text: description, state: description ? "loaded" : "unavailable" }}
+                  description={{ text: description, state: description ? "loaded" : descAsking ? "loading" : "unavailable" }}
                   showPayAbsence
                   onApply={recordApply}
                   onCheckFit={canScore ? scoreAgainstThisJob : undefined}
@@ -759,11 +785,6 @@ export default function JobPosting() {
           onTailor={(_j, pasted) => void tailorHere(pasted)}
           signedIn={!!session}
           onFullReport={(_j, resume, pasted) => fullReport(resume, pasted)}
-          onGoogle={(_j, outcome) => {
-            // "Sign in with Google to keep it on every device": back to this posting, the answer open.
-            stashFitReturn(shown.id, outcome);
-            void signInWithGoogle(path, { termsShown: true });
-          }}
           userId={session?.user.id ?? null}
           addedNote={t("fitCheck.addedPage", "Check fit is now one click on every job.")}
         />

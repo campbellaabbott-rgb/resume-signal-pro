@@ -9,20 +9,20 @@
  * (stashFitReturn), the return is the posting's own path, and when the reader
  * is back the tab's résumé becomes the account's matching résumé and the
  * panel reopens on the same answer.
+ *
+ * Check fit round 9 (2026-12-23) took the Google offer and its Terms line off
+ * the answer (the first answer says no more than it must); the return path
+ * below stays for an answer stashed before that.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { MemoryRouter } from "react-router-dom";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke: vi.fn() }, from: vi.fn() } }));
-vi.mock("@/config/auth-providers", () => ({ GOOGLE_SIGN_IN_LIVE: true }));
 
-import { FitCheckPanel } from "@/components/jobs/fit/FitCheckPanel";
 import { stashFitReturn, takeFitReturn, type FitOutcome } from "@/components/jobs/fit/fit-check";
 
-const RESUME = "Jordan Rivera, RN. Registered nurse, BSN. Telemetry, cardiac monitoring, medication administration, Epic EHR. ".repeat(2).trim();
 const JOB = { id: "greenhouse:acme:1", title: "Staff Nurse", company: "Acme" };
 const SCORED: FitOutcome = { kind: "score", pct: 24, matched: ["telemetry"], missing: ["acls"] };
 const page = readFileSync(resolve(__dirname, "../../pages/JobPosting.tsx"), "utf8");
@@ -31,18 +31,9 @@ beforeEach(() => { sessionStorage.clear(); localStorage.clear(); });
 afterEach(() => cleanup());
 
 describe("the posting page's panel", () => {
-  it("keeps the résumé on the device, then offers Google with the answer to come back to", async () => {
-    const onGoogle = vi.fn();
-    render(<MemoryRouter><FitCheckPanel job={JOB} onClose={vi.fn()} phone={false} findResume={async () => RESUME} onResumeAdded={vi.fn()}
-      onTailor={vi.fn()} signedIn={false} onFullReport={vi.fn(async () => true)} score={vi.fn(async () => SCORED)} onGoogle={onGoogle} /></MemoryRouter>);
-    // Kept without a press since Check fit round 5.
-    fireEvent.click(await screen.findByRole("button", { name: "Sign in with Google to keep it on every device" }));
-    expect(onGoogle).toHaveBeenCalledWith(JOB, SCORED);
-  });
-
-  it("passes onGoogle: the answer rides the sign-in and the return is this posting", () => {
-    expect(page).toMatch(/onGoogle=\{\(_j, outcome\) => \{[\s\S]*?stashFitReturn\(shown\.id, outcome\);\s*void signInWithGoogle\(path, \{ termsShown: true \}\);/);
-    expect(page).toContain("const { session, signInWithGoogle } = useAuth();");
+  it("no Google offer under the answer since Check fit round 9: the page passes none", () => {
+    expect(page).not.toContain("onGoogle=");
+    expect(page).not.toContain("signInWithGoogle");
   });
 
   it("back signed in: the tab's résumé is saved to the account and the panel reopens on the same answer", () => {

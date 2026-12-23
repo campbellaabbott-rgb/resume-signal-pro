@@ -6,8 +6,9 @@
  * file, read the answer, then find "Keep it for next time" under the tailor
  * note and press it, or add the résumé again on the next visit. The press is
  * gone: signed out, the résumé the panel scores with is kept in this browser
- * for 7 days at once, said in one line beside "Forget it"; Google is offered
- * the time it is first kept, not on every later check. Signed in, nothing is
+ * for 7 days at once, said on the screen that asks for it, with "Forget my
+ * résumé" under the answer (round 9 took the boxed kept line and the Google
+ * offer off the first answer). Signed in, nothing is
  * written to the account without the reader's press.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -39,7 +40,7 @@ const SCORE: FitOutcome = { kind: "score", pct: 14, matched: ["audit"], missing:
 function panel(over: Partial<FitCheckPanelProps> = {}) {
   const props: FitCheckPanelProps = {
     job: JOB, onClose: vi.fn(), phone: false, findResume: vi.fn(async () => null), onResumeAdded: vi.fn(),
-    onTailor: vi.fn(), signedIn: false, onFullReport: vi.fn(async () => true), score: vi.fn(async () => SCORE), onGoogle: vi.fn(), ...over,
+    onTailor: vi.fn(), signedIn: false, onFullReport: vi.fn(async () => true), score: vi.fn(async () => SCORE), ...over,
   };
   render(<FitCheckPanel {...props} />);
   return props;
@@ -62,11 +63,9 @@ describe("signed out", () => {
   it("the résumé added is kept with no press, and there is no Keep button to find", async () => {
     panel();
     await pasteResume();
-    expect(await screen.findByText(/Kept in this browser only, for 7 days\./)).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Forget my résumé" })).toBeTruthy();
     expect(keptResume()).toBe(RESUME);
     expect(screen.queryByRole("button", { name: "Keep it for next time" })).toBeNull();
-    // First kept now: Google for every device is offered once.
-    expect(screen.getByRole("button", { name: "Sign in with Google to keep it on every device" })).toBeTruthy();
   });
 
   it("a returning visitor is not told again, nor offered Google and Terms again; Forget stays one press away", async () => {
@@ -77,10 +76,10 @@ describe("signed out", () => {
     expect(screen.queryByRole("button", { name: "Sign in with Google to keep it on every device" })).toBeNull();
   });
 
-  it("Forget it removes it and it stays forgotten in this panel", async () => {
+  it("Forget my résumé removes it and it stays forgotten in this panel", async () => {
     panel();
     await pasteResume();
-    fireEvent.click(await screen.findByRole("button", { name: "Forget it" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Forget my résumé" }));
     expect(localStorage.getItem(KEPT_RESUME_KEY)).toBeNull();
     await new Promise((r) => setTimeout(r, 30));
     expect(localStorage.getItem(KEPT_RESUME_KEY), "the forgotten résumé was kept again").toBeNull();

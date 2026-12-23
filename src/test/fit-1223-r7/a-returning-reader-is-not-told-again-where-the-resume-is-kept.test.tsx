@@ -44,7 +44,7 @@ it("a résumé kept on an earlier visit: no kept line, a quiet Forget my résum�
   expect(await screen.findByRole("button", { name: "Keep it for next time" })).toBeTruthy();
 });
 
-it("control: the time it is first kept, it is said, with Forget it", async () => {
+it("the time it is first kept: the need screen said it, so the answer has only Forget my résumé (round 9)", async () => {
   render(
     <FitCheckPanel job={{ id: "greenhouse:bluebottle:1", title: "Barista", company: "Blue Bottle" }} onClose={vi.fn()} phone={false}
       findResume={vi.fn(async () => null)} onResumeAdded={vi.fn()} onTailor={vi.fn()} signedIn={false} onFullReport={vi.fn(async () => true)}
@@ -52,9 +52,9 @@ it("control: the time it is first kept, it is said, with Forget it", async () =>
   );
   fireEvent.change(await screen.findByPlaceholderText("Paste your résumé here"), { target: { value: RESUME } });
   fireEvent.click(screen.getByRole("button", { name: "Score this job" }));
-  expect(await screen.findByText(/Kept in this browser only, for 7 days\./)).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Forget it" })).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Forget my résumé" }), "said twice").toBeNull();
+  expect(await screen.findByRole("button", { name: "Forget my résumé" })).toBeTruthy();
+  expect(screen.getAllByRole("button", { name: /^Forget/ }), "said twice").toHaveLength(1);
+  expect(screen.queryByText(/Kept in this browser only/)).toBeNull();
 });
 
 it("Forget my résumé is in all nine locales", () => {

@@ -123,7 +123,7 @@ import { postTrackEvent, getVisitorId } from "@/lib/track-transport";
 import { writeJdHandoff } from "@/lib/jd-handoff";
 import { FitCheckPanel } from "@/components/jobs/fit/FitCheckPanel";
 import { holdCardInView } from "@/components/jobs/fit/hold-card-in-view";
-import { fitTierOf, heldBoardResume, keepBoardResume, keptResume, saveMatchingResume, stashFitReturn, takeFitReturn, type FitOutcome } from "@/components/jobs/fit/fit-check";
+import { fitTierOf, heldBoardResume, keepBoardResume, keptResume, saveMatchingResume, takeFitReturn, type FitOutcome } from "@/components/jobs/fit/fit-check";
 import { toast } from "@/hooks/use-toast";
 import { writingToolToast } from "@/lib/writing-refusal";
 import { useAuth } from "@/contexts/AuthContext";
@@ -3849,7 +3849,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // rather than a second copy of it (and coalesces with any filter change
   // already pending in the same debounce).
   const [listResync, setListResync] = useState(0);
-  const { session, signInWithGoogle } = useAuth();
+  const { session } = useAuth();
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   // A save link (/jobs?job=<id>&save=1) asks once, on that posting, and never
   // saves on load: read before the board rewrites its address, held until
@@ -6003,15 +6003,6 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     setResumeAvailable(true);
     setShowOrientation(false);
     fitAddedPending.current = text;
-  };
-  // "Sign in with Google to keep it on every device": the answer and the wish
-  // go with the reader (fit-check FIT_RETURN_KEY), the posting rides the URL,
-  // and the board reopens the panel with the same answer when they are back.
-  const fitCheckGoogle = (job: BoardJob, outcome: FitOutcome) => {
-    stashFitReturn(job.id, outcome);
-    const params = new URLSearchParams(window.location.search);
-    params.set("job", job.id);
-    void signInWithGoogle(`${window.location.pathname}?${params.toString()}`, { termsShown: true });
   };
   const fitReturn = useRef(takeFitReturn());
   useEffect(() => {
@@ -13820,7 +13811,6 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         onTailor={(_j, pasted) => { if (fitCheckJob) tailorFromFit(fitCheckJob, pasted); }}
         signedIn={!!session}
         userId={session?.user.id ?? null}
-        onGoogle={(_j, outcome) => { if (fitCheckJob) fitCheckGoogle(fitCheckJob, outcome); }}
         onFullReport={(_j, resume, pasted) => (fitCheckJob ? fitCheckFullReport(fitCheckJob, resume, pasted) : false)}
         noDescription={!!fitCheckJob && fitCheckNoDescription(fitCheckJob)}
         postingUrl={fitCheckJob ? cleanApplyUrl(fitCheckJob.applyUrl) : null}
