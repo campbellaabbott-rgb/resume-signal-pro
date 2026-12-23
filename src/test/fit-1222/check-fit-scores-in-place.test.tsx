@@ -113,7 +113,8 @@ describe("the panel, with a résumé already held: one click", () => {
     const status = within(dialog).getByRole("status");
     await waitFor(() => expect(status.textContent).toContain("Strong match"));
     expect(status.getAttribute("aria-live")).toBe("polite");
-    expect(status.textContent).toContain("Keyword fit 22 out of 100");
+    // Round 4: the tier alone, as on the card; the score is its tooltip.
+    expect(status.querySelector("[data-fit-tier]")?.getAttribute("title")).toMatch(/^Keyword fit score 22 out of 100:/);
     expect(status.textContent).toContain("sql");
     expect(status.textContent).toContain("looker");
     expect(p.score).toHaveBeenCalledWith(expect.objectContaining({ jobId: JOB.id, resumeText: RESUME }));

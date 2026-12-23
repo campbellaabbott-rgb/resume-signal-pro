@@ -128,7 +128,7 @@ describe("the tier opens the panel", () => {
     const batches = calls().filter((c) => c.fn === "job-fit" && c.body.action === "fit-batch").length;
     fireEvent.click(chip);
     const dialog = await screen.findByRole("dialog", { name: "Your fit for this job" }, SLOW);
-    await waitFor(() => expect(within(dialog).getByRole("status").textContent).toContain("Keyword fit 24 out of 100"), SLOW);
+    await waitFor(() => expect(within(dialog).getByRole("status").querySelector("[data-fit-tier]")?.getAttribute("title")).toMatch(/^Keyword fit score 24 out of 100:/), SLOW);
     expect(within(dialog).getByRole("status").textContent).toContain("dbt");
     expect(calls().filter((c) => c.fn === "job-fit" && c.body.action === "fit-batch").length, "the board's own answer, not a new call").toBe(batches);
   });

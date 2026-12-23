@@ -51,6 +51,23 @@ export function fitTierOf(pct: number): "strong" | "possible" | "stretch" {
 type Invoke = (fn: string, opts: { body: unknown }) => Promise<{ data: unknown; error: unknown }>;
 const invokeFn: Invoke = (fn, opts) => supabase.functions.invoke(fn, opts as { body: Record<string, unknown> }) as Promise<{ data: unknown; error: unknown }>;
 
+/**
+ * A SCORE THAT NEVER COMES ENDS IN "TRY AGAIN" (round 4). The scoring call had
+ * no clock: a function that hung (a cold start, a worker out of resources)
+ * left "Scoring your résumé against this posting…" spinning until the
+ * platform's own limit, minutes later, with nothing to press. One posting
+ * scores in about 1–4 seconds (measured 2026-12-23: 1.2 s and 3.5 s); past
+ * FIT_CALL_TIMEOUT_MS the call counts as failed, which says so and offers a
+ * retry.
+ */
+export const FIT_CALL_TIMEOUT_MS = 20_000;
+const TIMED_OUT = "fit call timed out";
+function inTime<T>(p: Promise<T>, ms: number = FIT_CALL_TIMEOUT_MS): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(TIMED_OUT)), ms); });
+  return Promise.race([p, late]).finally(() => clearTimeout(timer));
+}
+
 async function statusAndBody(error: unknown): Promise<{ status: number | null; body: Record<string, unknown> | null }> {
   const ctx = (error as { context?: unknown } | null)?.context as { status?: unknown; clone?: () => unknown; json?: () => Promise<unknown> } | undefined;
   const status = typeof ctx?.status === "number" ? ctx.status : null;
@@ -86,7 +103,7 @@ export async function scoreOneJob({
   if (resumeText.trim().length < MIN_RESUME_CHARS) return { kind: "unscored", reason: "no_resume_terms" };
   let needsDescription = false;
   try {
-    const { data, error } = await invoke("job-fit", { body: { action: "fit-batch", resumeText, ids: [jobId] } });
+    const { data, error } = await inTime(invoke("job-fit", { body: { action: "fit-batch", resumeText, ids: [jobId] } }));
     const p = data as { fits?: Record<string, number | null>; unscored?: Record<string, unknown>; missing?: Record<string, unknown>; matched?: Record<string, unknown> } | null;
     if (error || !p?.fits) {
       const { status, body } = error ? await statusAndBody(error) : { status: null, body: null };
@@ -106,7 +123,11 @@ export async function scoreOneJob({
   }
   if (!needsDescription || !description) return { kind: "unscored", reason: "no_description" };
   let text: string | null = null;
-  try { text = await description(); } catch { text = null; }
+  try { text = await inTime(Promise.resolve().then(description)); } catch (e) {
+    // A description fetch that never answered is a failure to retry, not a posting without one.
+    if (e instanceof Error && e.message === TIMED_OUT) return { kind: "failed" };
+    text = null;
+  }
   if (!text || text.trim().length < MIN_RESUME_CHARS) return { kind: "unscored", reason: "no_description" };
   return scoreAgainstText({ jobId, resumeText, text, invoke });
 }
@@ -125,7 +146,7 @@ export async function scoreAgainstText({
   if (resumeText.trim().length < MIN_RESUME_CHARS) return { kind: "unscored", reason: "no_resume_terms" };
   if (text.trim().length < MIN_PASTED_DESCRIPTION_CHARS) return { kind: "unscored", reason: "no_description" };
   try {
-    const { data, error } = await invoke("application-fit", { body: { jobPosting: text.trim().slice(0, 20000), resumeText, jobId } });
+    const { data, error } = await inTime(invoke("application-fit", { body: { jobPosting: text.trim().slice(0, 20000), resumeText, jobId } }));
     if (error) {
       const { status } = await statusAndBody(error);
       return status === 429 ? { kind: "limited", window: "1h" } : { kind: "failed" };
