@@ -6565,6 +6565,7 @@
     "pasteDescPlaceholder": "Cole aqui a descrição da vaga",
     "pasteDescShort": "É curto demais para uma descrição de vaga. Cole tudo.",
     "pasteDescScore": "Pontuar",
-    "captionNoDescription": "Não temos a descrição desta vaga: cole-a da página do empregador e ela é pontuada na hora."
+    "captionNoDescription": "Não temos a descrição desta vaga: cole-a da página do empregador e ela é pontuada na hora.",
+    "paneLimit": "A pontuação gratuita da lista acabou por enquanto. “Checar encaixe” ainda pontua esta vaga."
   }
 }

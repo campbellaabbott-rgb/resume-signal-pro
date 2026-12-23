@@ -110,7 +110,9 @@ describe("the board names the allowance", () => {
   it("a posting opened under the allowance says it was not scored because of it", async () => {
     mockBoard(() => refused(429, LIMIT_BODY));
     await dropResumeAt(`/jobs?job=${encodeURIComponent(ROWS[3].id)}`);
-    await waitFor(() => expect(document.querySelector("[data-fit-held]")?.textContent).toContain("the fit-scoring allowance for now is used up"), SLOW);
+    await waitFor(() => expect(document.querySelector("[data-fit-held]")?.textContent).toContain("free scoring is used up for now"), SLOW);
+    // Check fit round 6: the reader's own Check fit has its own allowance, so the note says it still works.
+    expect(document.querySelector("[data-fit-held]")?.textContent).toContain("Check fit still scores this one");
     expect(text(), "a posting that will not be scored kept a spinner").not.toContain("Scoring this posting against your resume");
   });
 });

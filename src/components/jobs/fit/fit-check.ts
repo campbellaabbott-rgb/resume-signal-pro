@@ -86,6 +86,29 @@ const strings = (v: unknown, n: number): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.length > 0).slice(0, n) : [];
 
 /**
+ * A REFUSED CLICK IS REMEMBERED, NOT ASKED AGAIN (round 6). job-fit gives the
+ * reader's own Check fit (one id; the board's ranking marks its own batches
+ * `rank: true`) its own hourly row, apart from the board's ranking. When that row is spent, the next Check fit in this tab
+ * says so at once instead of showing "Scoring…" and spending a call that can
+ * only be refused, on the board and on the posting page alike. Held for
+ * CLICK_LIMIT_HOLD_MS (the server's window ends at most an hour after its
+ * first call; one call after the hold finds out whether it has).
+ */
+export const CLICK_LIMIT_KEY = "rb_fit_click_limited";
+export const CLICK_LIMIT_HOLD_MS = 10 * 60_000;
+export function clickLimitHeld(now: number = Date.now()): "1h" | "24h" | null {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(CLICK_LIMIT_KEY) ?? "null") as { until?: unknown; window?: unknown } | null;
+    if (v && typeof v.until === "number" && now < v.until && v.until - now <= CLICK_LIMIT_HOLD_MS) return v.window === "24h" ? "24h" : "1h";
+    if (v) sessionStorage.removeItem(CLICK_LIMIT_KEY);
+  } catch { /* storage blocked: ask the scorer */ }
+  return null;
+}
+export function holdClickLimit(window: "1h" | "24h", now: number = Date.now()): void {
+  try { sessionStorage.setItem(CLICK_LIMIT_KEY, JSON.stringify({ until: now + CLICK_LIMIT_HOLD_MS, window })); } catch { /* the next click asks again */ }
+}
+
+/**
  * One posting, scored against one résumé.
  *
  * `description` is asked for only when the scorer holds none for the posting
@@ -103,6 +126,7 @@ export async function scoreOneJob({
   if (resumeText.trim().length < MIN_RESUME_CHARS) return { kind: "unscored", reason: "no_resume_terms" };
   let needsDescription = false;
   try {
+    // One id and no `rank`: the reader's own click, which job-fit counts apart from the board's ranking.
     const { data, error } = await inTime(invoke("job-fit", { body: { action: "fit-batch", resumeText, ids: [jobId] } }));
     const p = data as { fits?: Record<string, number | null>; unscored?: Record<string, unknown>; missing?: Record<string, unknown>; matched?: Record<string, unknown> } | null;
     if (error || !p?.fits) {

@@ -44,7 +44,8 @@ import { unscoredReason, type UnscoredReason } from "./score-rows.ts";
 // 2026-12-19.1 (match lane match1219-place, match bench 2026-12-19): fit-terms returns the résumé's own place (`place`, read off its header by _shared/resume-place.ts), the board filter it becomes (`placeSearch`) and the years its employment dates evidence (`years`) beside `terms`, so the site searches where the reader can work; resumeYears no longer counts a degree's date range, and the title vocabulary carries warehouse/shift leads and supervisors. `terms` is unchanged for a caller that reads nothing else.
 // 2026-12-21.1: a cold batch of twenty spends about a quarter of the CPU (_shared/fit-score.ts lists a posting's words before it runs a pattern); every score is unchanged.
 // 2026-12-22.2 (Check fit round 2, fix/1222-checkfit-r2): fit-batch's chips go through _shared/fit-score.ts skillsToName: never the ad's headings, hiring steps, pay, benefits or location line ("job description", "requirements", "retail" from a "Location:" line), specific terms first; the score is unchanged. fit-terms' years read month ranges and merge overlapping roles.
-const FN_BUILD = "job-fit.2026-12-22.2";
+// 2026-12-23.1 (Check fit round 6, fix/1223-checkfit-r6): a reader's own Check fit (one id, not marked `rank: true`) spends from its own hourly row (own:<address>, FIT_OWN_CLICK_HOUR), so the board's background ranking can no longer use up the click; the ranking's row and cap are unchanged.
+const FN_BUILD = "job-fit.2026-12-23.1";
 
 // x-rb-bucket is deliberately NOT in Allow-Headers: a browser cannot send it,
 // and a server caller does not preflight.
@@ -80,6 +81,17 @@ const FIT_PER_ADDRESS_HOUR = 60;
  * default key can never hit this before its published limit.
  */
 const FIT_KEY_MAX = 1000;
+/**
+ * A READER'S OWN CHECK FIT HAS ITS OWN ROW (Check fit round 6). The board
+ * ranks every page it shows (about three batches per sixty cards, again on
+ * every search), and that spent the same sixty an hour a reader's own click
+ * on Check fit drew from, so after some browsing the click was refused. A
+ * call that names one posting and is not the board's ranking (which says
+ * `rank: true`) now spends from "own:<address>" instead, with its own hourly cap: ranking can never use it
+ * up, and a script sending one id at a time still gets at most this many
+ * scores an hour on top of the ranking's sixty.
+ */
+const FIT_OWN_CLICK_HOUR = 60;
 /** check_rate_limit refuses p_ip longer than 45; "key:" + a uuid is 40. */
 const BUCKET_SHAPE = /^key:[A-Za-z0-9-]{1,41}$/;
 
@@ -127,7 +139,11 @@ Deno.serve(async (req) => {
         return json({ error: "resumeText (100+ chars) and ids are required" }, 400);
       }
       const client = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
-      const bucket = bucketFor(req);
+      const shared = bucketFor(req);
+      // The reader's own click (one posting, not the board's ranking) from a reader's address; never a keyed caller's.
+      const bucket = shared.scope === "ip" && body.rank !== true && ids.length === 1
+        ? { ...shared, id: `own:${shared.id}`.slice(0, 45), max: FIT_OWN_CLICK_HOUR }
+        : shared;
       // Same bucket name, window and key as job-board's copy (addressAllowance),
       // so a reader's allowance is one allowance however the client reaches the scorer.
       const { data: allowed, error: limitErr } = await client.rpc("check_rate_limit", {

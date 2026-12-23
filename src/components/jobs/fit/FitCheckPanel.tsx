@@ -23,7 +23,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { PurchaseTerms } from "@/components/PurchaseTerms";
 import { GOOGLE_SIGN_IN_LIVE } from "@/config/auth-providers";
 import {
-  accountMatchingResume, fitTierOf, forgetKeptResume, keepOnDevice, keptResume, MIN_RESUME_CHARS, readResumeFile,
+  accountMatchingResume, clickLimitHeld, fitTierOf, holdClickLimit, forgetKeptResume, keepOnDevice, keptResume, MIN_RESUME_CHARS, readResumeFile,
   saveMatchingResume, scoreAgainstText, scoreOneJob, KEPT_RESUME_DAYS, MIN_PASTED_DESCRIPTION_CHARS, type FitOutcome,
 } from "./fit-check";
 
@@ -137,9 +137,18 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
       setPhase("result");
       return;
     }
+    // THIS TAB'S CHECK FIT WAS REFUSED A MOMENT AGO (round 6): said at once,
+    // with no "Scoring…" and no call that can only be refused again.
+    const held = clickLimitHeld();
+    if (held) {
+      setOutcome({ kind: "limited", window: held });
+      setPhase("result");
+      return;
+    }
     setPhase("scoring");
     setOutcome(null);
     const o = await score({ jobId: forJob.id, resumeText: text, description });
+    if (o.kind === "limited") holdClickLimit(o.window);
     // THE ANSWER REACHES THE CARD EVEN WHEN THE PANEL IS GONE (round 4). A
     // reader who added a résumé and closed the panel before the score landed
     // got a dropped answer, and the job they checked, pinned first, went back
