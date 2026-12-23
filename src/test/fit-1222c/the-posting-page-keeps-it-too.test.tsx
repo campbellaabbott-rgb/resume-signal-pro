@@ -35,7 +35,7 @@ describe("the posting page's panel", () => {
     const onGoogle = vi.fn();
     render(<MemoryRouter><FitCheckPanel job={JOB} onClose={vi.fn()} phone={false} findResume={async () => RESUME} onResumeAdded={vi.fn()}
       onTailor={vi.fn()} signedIn={false} onFullReport={vi.fn(async () => true)} score={vi.fn(async () => SCORED)} onGoogle={onGoogle} /></MemoryRouter>);
-    fireEvent.click(await screen.findByRole("button", { name: "Keep it for next time" }));
+    // Kept without a press since Check fit round 5.
     fireEvent.click(await screen.findByRole("button", { name: "Sign in with Google to keep it on every device" }));
     expect(onGoogle).toHaveBeenCalledWith(JOB, SCORED);
   });

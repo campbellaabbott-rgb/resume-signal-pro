@@ -2754,7 +2754,7 @@
           "howLong": "Bis er geleert wird: Abmelden auf diesem Gerät leert ihn (wenn ein selbst erstellter Lebenslauf oder deine Freelance-Boost-Angaben nur hier liegen, wirst du vorher gefragt und kannst sie behalten), ebenso die Schaltfläche „Browserdaten löschen“ auf einer bezahlten Ergebnisseite und das Löschen der Website-Daten in deinem Browser"
         },
         "boardKept": {
-          "what": "Ein Lebenslauf, den du für die Jobbörse behalten wolltest („Für das nächste Mal behalten“)",
+          "what": "Ein Lebenslauf, den du abgemeldet bei „Passung prüfen“ auf der Jobbörse hinzufügst (ohne Klick behalten, damit du ihn nur einmal hinzufügst)",
           "where": "Der lokale Speicher dieses Browsers, auf deinem Gerät",
           "howLong": "{{reportDays}} Tage oder bis du „Vergessen“ drückst"
         },
@@ -6445,7 +6445,6 @@
     "finding": "Ihr Lebenslauf wird gesucht…",
     "reading": "Ihr Lebenslauf wird gelesen…",
     "scoring": "Ihr Lebenslauf wird mit dieser Stelle verglichen…",
-    "scoreLine": "Keyword-Passung {{pct}} von 100",
     "have": "Das haben Sie schon",
     "missing": "Ergänzen, falls Sie es können",
     "noneMatched": "Noch keines der Keywords dieser Stelle steht in Ihrem Lebenslauf.",
@@ -6472,6 +6471,7 @@
     "pastePlaceholder": "Lebenslauf hier einfügen",
     "pasteUse": "Diese Stelle bewerten",
     "privacy": "Nur zum Bewerten von Stellen genutzt und in diesem Tab gehalten, außer du entscheidest dich, ihn zu behalten.",
+    "privacyKept": "Nur zum Bewerten von Stellen genutzt. {{days}} Tage in diesem Browser behalten, damit du ihn nur einmal hinzufügst; jederzeit „Vergessen“.",
     "tooShortTitle": "Zu wenig Text",
     "tooShort": "Wir brauchen mehr von Ihrem Lebenslauf zum Vergleichen. Fügen Sie ihn ganz ein oder wählen Sie die Datei.",
     "signInTitle": "Anmelden, um Ihren Lebenslauf anzupassen",

@@ -2754,7 +2754,7 @@
           "howLong": "Tot die wordt gewist: uitloggen op dit apparaat wist hem (staan een cv dat je hebt gemaakt of je Freelance Boost-gegevens alleen hier, dan vragen we het eerst en kun je ze bewaren), net als de knop ‘Browsergegevens wissen’ op een betaalde resultatenpagina en het wissen van de gegevens van deze site in je browser"
         },
         "boardKept": {
-          "what": "Een cv dat je koos te bewaren voor het vacaturebord (“Bewaren voor de volgende keer”)",
+          "what": "Een cv dat je zonder in te loggen toevoegt aan “Match checken” op het vacaturebord (bewaard zonder klik, zodat je het één keer toevoegt)",
           "where": "De lokale opslag van deze browser, op je apparaat",
           "howLong": "{{reportDays}} dagen, of tot je op “Vergeten” drukt"
         },
@@ -6445,7 +6445,6 @@
     "finding": "Je cv zoeken…",
     "reading": "Je cv lezen…",
     "scoring": "Je cv vergelijken met deze vacature…",
-    "scoreLine": "Trefwoordmatch {{pct}} van 100",
     "have": "Dit heb je al",
     "missing": "Voeg toe om mee te dingen, als je ze hebt",
     "noneMatched": "Nog geen enkel trefwoord van deze vacature staat in je cv.",
@@ -6472,6 +6471,7 @@
     "pastePlaceholder": "Plak je cv hier",
     "pasteUse": "Deze baan beoordelen",
     "privacy": "Alleen gebruikt om banen te scoren, en bewaard in dit tabblad tenzij je kiest om het te bewaren.",
+    "privacyKept": "Alleen gebruikt om banen te scoren. {{days}} dagen in deze browser bewaard zodat je het één keer toevoegt; vergeet het wanneer je wilt.",
     "tooShortTitle": "Te weinig tekst",
     "tooShort": "We hebben meer van je cv nodig om te vergelijken. Plak het helemaal of kies het bestand.",
     "signInTitle": "Log in om je cv af te stemmen",

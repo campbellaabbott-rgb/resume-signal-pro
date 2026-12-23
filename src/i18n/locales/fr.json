@@ -2777,7 +2777,7 @@
           "howLong": "Jusqu'à ce qu'il soit vidé : la déconnexion sur cet appareil le vide (si un CV que vous avez créé ou vos informations Freelance Boost n'existent qu'ici, on vous le demande d'abord et vous pouvez les garder), tout comme le bouton « Effacer les données du navigateur » sur une page de résultats payante et l'effacement des données de ce site dans votre navigateur"
         },
         "boardKept": {
-          "what": "Un CV que vous avez choisi de garder pour le tableau d'offres (« Le garder pour la prochaine fois »)",
+          "what": "Un CV que vous ajoutez à « Vérifier l'adéquation » sur le tableau d'offres sans être connecté (gardé sans clic, pour ne l'ajouter qu'une fois)",
           "where": "Le stockage local de ce navigateur, sur votre appareil",
           "howLong": "{{reportDays}} jours, ou jusqu'à ce que vous appuyiez sur « L'oublier »"
         },
@@ -6514,7 +6514,6 @@
     "finding": "Recherche de votre CV…",
     "reading": "Lecture de votre CV…",
     "scoring": "Comparaison de votre CV avec cette offre…",
-    "scoreLine": "Adéquation des mots-clés {{pct}} sur 100",
     "have": "Vous avez déjà",
     "missing": "À ajouter pour être compétitif, si vous les avez",
     "noneMatched": "Aucun mot-clé de cette offre ne figure encore dans votre CV.",
@@ -6541,6 +6540,7 @@
     "pastePlaceholder": "Collez votre CV ici",
     "pasteUse": "Évaluer ce poste",
     "privacy": "Utilisé uniquement pour évaluer des offres, et gardé dans cet onglet sauf si vous choisissez de le garder.",
+    "privacyKept": "Utilisé uniquement pour évaluer des offres. Gardé dans ce navigateur {{days}} jours pour que vous ne l'ajoutiez qu'une fois ; oubliez-le à tout moment.",
     "tooShortTitle": "Pas assez de texte",
     "tooShort": "Il nous faut davantage de votre CV pour comparer. Collez-le en entier ou choisissez le fichier.",
     "signInTitle": "Connectez-vous pour adapter votre CV",

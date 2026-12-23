@@ -2777,7 +2777,7 @@
           "howLong": "Até ser limpo: sair da conta neste dispositivo o limpa (se um currículo que você criou ou seus dados do Freelance Boost estiverem só aqui, perguntamos antes e você pode mantê-los), assim como o botão “Limpar dados do navegador” em uma página de resultados paga e limpar os dados deste site no seu navegador"
         },
         "boardKept": {
-          "what": "Um currículo que escolheu guardar para o quadro de vagas (“Guardar para a próxima vez”)",
+          "what": "Um currículo que adiciona em «Checar encaixe» no quadro de vagas sem sessão iniciada (guardado sem clicar, para o adicionar uma só vez)",
           "where": "O armazenamento local deste navegador, no seu dispositivo",
           "howLong": "{{reportDays}} dias, ou até carregar em “Esquecer”"
         },
@@ -6514,7 +6514,6 @@
     "finding": "A procurar o seu currículo…",
     "reading": "A ler o seu currículo…",
     "scoring": "A comparar o seu currículo com esta vaga…",
-    "scoreLine": "Adequação de palavras-chave {{pct}} em 100",
     "have": "Já tem",
     "missing": "Acrescente para competir, se as tiver",
     "noneMatched": "Nenhuma palavra-chave desta vaga está ainda no seu currículo.",
@@ -6541,6 +6540,7 @@
     "pastePlaceholder": "Cole aqui o seu currículo",
     "pasteUse": "Avaliar esta vaga",
     "privacy": "Usado só para avaliar vagas, e guardado neste separador a menos que escolha guardá-lo.",
+    "privacyKept": "Usado só para avaliar vagas. Guardado neste navegador durante {{days}} dias para que o adicione uma só vez; esqueça-o quando quiser.",
     "tooShortTitle": "Texto insuficiente",
     "tooShort": "Precisamos de mais do seu currículo para comparar. Cole-o inteiro ou escolha o ficheiro.",
     "signInTitle": "Inicie sessão para adaptar o seu currículo",

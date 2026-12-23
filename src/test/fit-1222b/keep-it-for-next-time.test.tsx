@@ -60,17 +60,14 @@ beforeEach(() => { sessionStorage.clear(); localStorage.clear(); upserts.length 
 afterEach(() => cleanup());
 
 describe("signed out: kept on this device, for the free report's 7 days", () => {
-  it("one press keeps it, says where and for how long, and Forget it removes it", async () => {
+  it("kept without a press since round 5; Forget it removes it and brings the press back", async () => {
     panel({ onGoogle: vi.fn() });
-    const keep = await screen.findByRole("button", { name: "Keep it for next time" });
-    expect(screen.getByText("Stays in this browser for 7 days. Forget it any time.")).toBeTruthy();
-    expect(localStorage.getItem(KEPT_RESUME_KEY), "nothing is kept before the press").toBeNull();
-    fireEvent.click(keep);
     expect(await screen.findByText(/Kept in this browser only, for 7 days\./)).toBeTruthy();
     expect(keptResume()).toBe(RESUME);
     fireEvent.click(screen.getByRole("button", { name: "Forget it" }));
     expect(localStorage.getItem(KEPT_RESUME_KEY)).toBeNull();
     expect(await screen.findByRole("button", { name: "Keep it for next time" })).toBeTruthy();
+    expect(screen.getByText("Stays in this browser for 7 days. Forget it any time.")).toBeTruthy();
   });
 
   it("a résumé already kept says so instead of asking again", async () => {
@@ -81,7 +78,6 @@ describe("signed out: kept on this device, for the free report's 7 days", () => 
   });
 
   it("kept, it offers Google for every device, the Terms line beside it, and hands the page the answer", async () => {
-    keepOnDevice(RESUME);
     const onGoogle = vi.fn();
     panel({ onGoogle });
     const google = await screen.findByRole("button", { name: "Sign in with Google to keep it on every device" });
