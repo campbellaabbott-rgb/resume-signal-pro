@@ -6520,7 +6520,7 @@
     "noneMatched": "Nenhuma palavra-chave desta vaga está ainda no seu currículo.",
     "unscoredResume": "O avaliador não reconheceu nenhuma competência nem ferramenta no seu currículo (só lê palavras-chave em inglês), por isso não havia nada para comparar. Experimente outro ficheiro ou o relatório completo.",
     "unscoredTerms": "Temos a descrição desta vaga, mas o avaliador não reconheceu nela nenhuma competência nem ferramenta (só lê palavras-chave em inglês). Não é uma pontuação baixa: é nenhuma.",
-    "unscoredNoDescription": "Não conseguimos obter a descrição desta vaga, por isso não havia nada para comparar. Não é uma pontuação baixa: é nenhuma.",
+    "unscoredNoDescription": "Este quadro não nos dá a descrição da vaga, então ainda não há nada para pontuar. Abra a vaga, copie a descrição e cole abaixo: pontuamos na hora.",
     "limitedHour": "Usou as verificações gratuitas desta hora. Voltam dentro da hora; o relatório completo já funciona.",
     "limitedDay": "Usou as verificações gratuitas de hoje. Voltam dentro de um dia; o relatório completo já funciona.",
     "failed": "Não conseguimos avaliar isto agora. O problema é nosso, não do seu currículo.",
@@ -6558,6 +6558,13 @@
     "keptAccount": "Guardado na sua conta. Todos os dispositivos avaliam com ele.",
     "keepFailed": "Não foi guardado. O seu currículo continua neste separador; tente de novo.",
     "keepFailedTitle": "O seu currículo não foi guardado na sua conta",
-    "addedBoardLater": "Feche isto e cada vaga do quadro mostra a sua compatibilidade. Esta fica no topo."
+    "addedBoardLater": "Feche isto e cada vaga do quadro mostra a sua compatibilidade. Esta fica no topo.",
+    "openPosting": "Abrir a vaga",
+    "newTab": "(abre numa nova aba)",
+    "pasteDescLabel": "Cole a descrição",
+    "pasteDescPlaceholder": "Cole aqui a descrição da vaga",
+    "pasteDescShort": "É curto demais para uma descrição de vaga. Cole tudo.",
+    "pasteDescScore": "Pontuar",
+    "captionNoDescription": "Não temos a descrição desta vaga: cole-a da página do empregador e ela é pontuada na hora."
   }
 }

@@ -51,7 +51,7 @@ import { canHandOff, writeJdHandoff } from "@/lib/jd-handoff";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { FitCheckPanel } from "@/components/jobs/fit/FitCheckPanel";
-import { keepBoardResume, lookupFitResume, stashTailorHere, tailorResume, takeTailorHere } from "@/components/jobs/fit/fit-check";
+import { heldBoardResume, keepBoardResume, lookupFitResume, saveMatchingResume, stashFitReturn, stashTailorHere, tailorResume, takeFitReturn, takeTailorHere, type FitOutcome } from "@/components/jobs/fit/fit-check";
 import type { TailoredResumeContent } from "@/components/TailoredResumeModal";
 import { heldBoardPass } from "@/lib/board-pass";
 import { writingToolToast } from "@/lib/writing-refusal";
@@ -188,9 +188,11 @@ export default function JobPosting() {
   const [budget, setBudget] = useState<BoardBudgetRefusal | null>(null);
   const seq = useRef(0);
   // CHECK FIT, IN PLACE (2026-12-22): the board's fit panel, on this page.
-  const { session } = useAuth();
+  const { session, signInWithGoogle } = useAuth();
   const phone = useIsMobile();
   const [fitOpen, setFitOpen] = useState(false);
+  // The answer a Google sign-in brought back for this posting (fit-check FIT_RETURN_KEY).
+  const [fitKnown, setFitKnown] = useState<FitOutcome | null>(null);
   const [tailor, setTailor] = useState<{ open: boolean; loading: boolean; content: TailoredResumeContent | null }>({ open: false, loading: false, content: null });
 
   useEffect(() => {
@@ -395,6 +397,24 @@ export default function JobPosting() {
     if (backForTailor && id && takeTailorHere(id)) tailorHereRef.current?.();
   }, [backForTailor, id]);
 
+  // BACK FROM "SIGN IN WITH GOOGLE TO KEEP IT ON EVERY DEVICE" (round 3), as
+  // the board does: the résumé this tab held becomes the account's matching
+  // résumé, and the panel reopens on the answer it showed.
+  useEffect(() => {
+    if (!session || !id || !job) return;
+    const back = takeFitReturn();
+    if (!back || back.jobId !== id) return;
+    const text = heldBoardResume();
+    void (async () => {
+      if (text && !(await saveMatchingResume(session.user.id, text))) {
+        toast({ title: t("fitCheck.keepFailedTitle", "Your résumé didn't save to your account"), description: t("fitCheck.keepFailed", "That didn't save. Your résumé is still here for this tab; try again.") });
+      }
+      setFitKnown(back.outcome);
+      setFitOpen(true);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once the session and the posting are both here
+  }, [session, id, job]);
+
   if (legacyId) {
     return legacyTarget
       ? <Navigate to={legacyTarget} replace />
@@ -414,22 +434,26 @@ export default function JobPosting() {
   // scores this posting against the résumé this browser already holds for the
   // board (or asks for it once); the scanner hand-off is its "Full report",
   // and now carries that résumé too.
-  const canScore = live && canHandOff(description);
+  //
+  // A POSTING WITH NO DESCRIPTION GETS CHECK FIT TOO (round 3): the panel
+  // opens on "Open the posting" and a box to paste its description into.
+  const canScore = live && !!job;
   const scoreAgainstThisJob = () => {
-    if (!job || !description) return;
+    if (!job) return;
     postTrackEvent({ testName: "job_page", variant: "score_against_job", eventType: "view", metadata: { page: path } });
     setFitOpen(true);
   };
-  const fullReport = (resume: string | null): boolean => {
-    if (!job || !description) return false;
-    if (!writeJdHandoff({ jd: description, title: shown?.title ?? undefined, company: company || undefined, applyUrl: job.applyUrl ?? undefined, ...(resume ? { resumeText: resume } : {}) })) return false;
+  const fullReport = (resume: string | null, pasted?: string): boolean => {
+    const jd = pasted || description;
+    if (!job || !jd) return false;
+    if (!writeJdHandoff({ jd, title: shown?.title ?? undefined, company: company || undefined, applyUrl: job.applyUrl ?? undefined, ...(resume ? { resumeText: resume } : {}) })) return false;
     navigate("/resume-checker#upload");
     return true;
   };
   // "Tailor my résumé for this" HERE (round 2): the tailored résumé alone, not
   // the board's Prepare, which also starts an answers draft. Signed out, the
   // press waits in this tab through the sign-in and runs when they are back.
-  const tailorHere = async () => {
+  const tailorHere = async (pasted?: string) => {
     if (!id || !shown || tailor.loading) return;
     setFitOpen(false);
     if (!session) {
@@ -443,7 +467,7 @@ export default function JobPosting() {
       return;
     }
     setTailor({ open: true, loading: true, content: null });
-    const r = await tailorResume({ resumeText: resume, title: shown.title, company, description, language: i18n.language, boardPass: heldBoardPass() ?? undefined });
+    const r = await tailorResume({ resumeText: resume, title: shown.title, company, description: pasted || description, language: i18n.language, boardPass: heldBoardPass() ?? undefined });
     if ("error" in r) {
       toast(await writingToolToast("tailor", r.error, (k, f, v) => t(k, f, v), i18n.language));
       setTailor({ open: false, loading: false, content: null });
@@ -708,14 +732,22 @@ export default function JobPosting() {
       {canScore && shown && (
         <FitCheckPanel
           job={fitOpen ? { id: shown.id, title: shown.title, company } : null}
-          onClose={() => setFitOpen(false)}
+          onClose={() => { setFitOpen(false); setFitKnown(null); }}
           phone={phone}
           findResume={() => lookupFitResume(session?.user.id ?? null)}
           onResumeAdded={keepBoardResume}
           description={() => description}
-          onTailor={() => void tailorHere()}
+          noDescription={!canHandOff(description)}
+          postingUrl={cleanApplyUrl(shown.applyUrl)}
+          known={fitKnown}
+          onTailor={(_j, pasted) => void tailorHere(pasted)}
           signedIn={!!session}
-          onFullReport={(_j, resume) => fullReport(resume)}
+          onFullReport={(_j, resume, pasted) => fullReport(resume, pasted)}
+          onGoogle={(_j, outcome) => {
+            // "Sign in with Google to keep it on every device": back to this posting, the answer open.
+            stashFitReturn(shown.id, outcome);
+            void signInWithGoogle(path, { termsShown: true });
+          }}
           userId={session?.user.id ?? null}
           addedNote={t("fitCheck.addedPage", "Your résumé is in: Check fit is one click on every posting, and the board ranks jobs by your fit.")}
         />

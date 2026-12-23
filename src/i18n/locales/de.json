@@ -6451,7 +6451,7 @@
     "noneMatched": "Noch keines der Keywords dieser Stelle steht in Ihrem Lebenslauf.",
     "unscoredResume": "Der Bewerter hat in Ihrem Lebenslauf keine Fähigkeit und kein Tool erkannt (er liest nur englische Keywords), es gab also nichts zu vergleichen. Versuchen Sie eine andere Datei oder den vollständigen Bericht.",
     "unscoredTerms": "Wir haben die Beschreibung dieser Stelle, aber der Bewerter hat darin keine Fähigkeit und kein Tool erkannt (er liest nur englische Keywords). Das ist kein Wert, kein niedriger.",
-    "unscoredNoDescription": "Wir konnten die Beschreibung dieser Stelle nicht abrufen, es gab also nichts zum Vergleichen. Das ist kein Wert, kein niedriger.",
+    "unscoredNoDescription": "Diese Jobbörse gibt uns die Stellenbeschreibung nicht, also gibt es noch nichts zu bewerten. Öffnen Sie die Stelle, kopieren Sie die Beschreibung und fügen Sie sie unten ein: Wir bewerten sie sofort.",
     "limitedHour": "Sie haben die kostenlosen Passungs-Checks dieser Stunde aufgebraucht. Sie kommen innerhalb der Stunde zurück; der vollständige Bericht funktioniert jetzt schon.",
     "limitedDay": "Sie haben die kostenlosen Passungs-Checks für heute aufgebraucht. Sie kommen innerhalb eines Tages zurück; der vollständige Bericht funktioniert jetzt schon.",
     "failed": "Wir konnten das gerade nicht bewerten. Das liegt an uns, nicht an Ihrem Lebenslauf.",
@@ -6489,6 +6489,13 @@
     "keptAccount": "In deinem Konto gespeichert. Jedes Gerät bewertet damit.",
     "keepFailed": "Das wurde nicht gespeichert. Dein Lebenslauf ist in diesem Tab noch da; versuch es noch einmal.",
     "keepFailedTitle": "Dein Lebenslauf wurde nicht in deinem Konto gespeichert",
-    "addedBoardLater": "Schließ dies, und jede Stelle auf der Jobbörse zeigt deine Passung. Diese bleibt oben."
+    "addedBoardLater": "Schließ dies, und jede Stelle auf der Jobbörse zeigt deine Passung. Diese bleibt oben.",
+    "openPosting": "Stelle öffnen",
+    "newTab": "(öffnet in einem neuen Tab)",
+    "pasteDescLabel": "Beschreibung einfügen",
+    "pasteDescPlaceholder": "Stellenbeschreibung hier einfügen",
+    "pasteDescShort": "Das ist zu kurz für eine Stellenbeschreibung. Fügen Sie alles ein.",
+    "pasteDescScore": "Bewerten",
+    "captionNoDescription": "Uns liegt die Beschreibung dieser Stelle nicht vor: Fügen Sie sie von der Seite des Arbeitgebers ein, dann wird sofort bewertet."
   }
 }

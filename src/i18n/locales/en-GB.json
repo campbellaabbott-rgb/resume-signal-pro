@@ -6451,7 +6451,7 @@
     "noneMatched": "None of this posting's keywords are in your CV yet.",
     "unscoredResume": "The scorer recognised no skill or tool in your CV (it reads English keywords only), so there was nothing to compare. Try another file, or the full report.",
     "unscoredTerms": "We hold this posting's description, but the scorer recognised no skill or tool in it (it reads English keywords only). That is no score, not a low one.",
-    "unscoredNoDescription": "We couldn't get this posting's description, so there was nothing to score against. That is no score, not a low one.",
+    "unscoredNoDescription": "This board doesn't give us the posting's description, so there's nothing to score yet. Open the posting, copy its description and paste it below: we score it at once.",
     "limitedHour": "You've used this hour's free fit checks. They come back within the hour; the full report still works now.",
     "limitedDay": "You've used today's free fit checks. They come back within a day; the full report still works now.",
     "failed": "We couldn't score this just now. That's on our side, not your CV.",
@@ -6489,6 +6489,13 @@
     "keptAccount": "Saved to your account. Every device scores with it.",
     "keepFailed": "That didn't save. Your CV is still here for this tab; try again.",
     "keepFailedTitle": "Your CV didn't save to your account",
-    "addedBoardLater": "Close this and every job on the board shows your fit. This one stays at the top."
+    "addedBoardLater": "Close this and every job on the board shows your fit. This one stays at the top.",
+    "openPosting": "Open the posting",
+    "newTab": "(opens in a new tab)",
+    "pasteDescLabel": "Paste its description",
+    "pasteDescPlaceholder": "Paste the job description here",
+    "pasteDescShort": "That's too short for a job description. Paste all of it.",
+    "pasteDescScore": "Score it",
+    "captionNoDescription": "We don't hold this posting's description: paste it from the employer's page and it's scored at once."
   }
 }

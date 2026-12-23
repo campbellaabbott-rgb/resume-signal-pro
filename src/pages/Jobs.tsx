@@ -122,6 +122,7 @@ import { readCachedFillCurve } from "@/lib/fill-curve-cache";
 import { postTrackEvent, getVisitorId } from "@/lib/track-transport";
 import { writeJdHandoff } from "@/lib/jd-handoff";
 import { FitCheckPanel } from "@/components/jobs/fit/FitCheckPanel";
+import { holdCardInView } from "@/components/jobs/fit/hold-card-in-view";
 import { heldBoardResume, keepBoardResume, keptResume, saveMatchingResume, stashFitReturn, takeFitReturn, type FitOutcome } from "@/components/jobs/fit/fit-check";
 import { toast } from "@/hooks/use-toast";
 import { writingToolToast } from "@/lib/writing-refusal";
@@ -5940,16 +5941,33 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     setFitCheckReturned(null);
     const text = fitAddedPending.current;
     fitAddedPending.current = null;
-    if (text && job && text === fitResume.current) void rankForAddedResume(text, job);
+    if (text && job && text === fitResume.current) {
+      // The list behind is about to change: the clicked job stays where it was on screen (round 3).
+      holdCardInView(job.id);
+      void rankForAddedResume(text, job);
+    }
   };
+  // The pane's description, or the one already fetched for this posting (the
+  // hover prefetch's cache: "" is fetched and none), or the board's detail.
   const fitCheckDescription = async (job: BoardJob): Promise<string | null> => {
     if (detailJob?.id === job.id && detailDesc) return detailDesc;
+    const cached = descCache.current.get(job.id);
+    if (typeof cached === "string") return cached || null;
     try {
-      const { data } = await invokeBoard<{ description?: string }>({ action: "detail", id: job.id });
+      const { data, error } = await invokeBoard<{ description?: string }>({ action: "detail", id: job.id });
+      if (!error && data) descCache.current.set(job.id, data.description ?? "");
       return data?.description ?? null;
     } catch { return null; }
   };
+  // NO DESCRIPTION, KNOWN BEFORE THE CLICK (round 3): the board fetched this
+  // posting's description and got none, or an earlier check said so. The
+  // panel then opens on "Open the posting" and the paste box, with no scoring
+  // call that can only say there is nothing to score.
+  const [noDescIds, setNoDescIds] = useState<Set<string>>(() => new Set());
+  const fitCheckNoDescription = (job: BoardJob): boolean =>
+    noDescIds.has(job.id) || descCache.current.get(job.id) === "" || (detailJob?.id === job.id && !detailLoading && !detailFailed && !detailDesc);
   const fitCheckScored = (jobId: string, o: FitOutcome, resume: string) => {
+    if (o.kind === "unscored" && o.reason === "no_description") setNoDescIds((prev) => (prev.has(jobId) ? prev : new Set(prev).add(jobId)));
     // An answer for a résumé the board has since replaced describes nothing on screen.
     if (fitResume.current !== resume) return;
     if (o.kind === "score") {
@@ -6020,10 +6038,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // "Full report": the scanner hand-off Check fit used to be, now carrying the
   // résumé too, so the scanner does not ask for it again. false says the
   // posting could not be handed over, and the panel says so where the click was.
-  const fitCheckFullReport = async (job: BoardJob, resume: string | null): Promise<boolean> => {
+  const fitCheckFullReport = async (job: BoardJob, resume: string | null, pasted?: string): Promise<boolean> => {
     setFitFetching(job.id);
     try {
-      const description = await fitCheckDescription(job);
+      const description = pasted || await fitCheckDescription(job);
       if (!description) return false;
       if (!writeJdHandoff({ jd: description, title: job.title, company: job.company, applyUrl: job.applyUrl, ...(resume ? { resumeText: resume } : {}) })) return false;
       navigate("/resume-checker#upload");
@@ -6037,7 +6055,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // call nobody asked for. Prepare's sign-in rule and generate-tailored-resume's
   // own allowance apply unchanged; signed out, the click is kept across the
   // sign-in (NB-3) and the tailoring starts when the reader is back.
-  const tailorOnly = async (job: BoardJob) => {
+  const tailorOnly = async (job: BoardJob, pasted?: string) => {
     if (!session) {
       return requireAuth({ kind: "prepare", jobId: job.id, tailor: true }, {
         title: t("fitCheck.signInTitle", "Sign in to tailor your résumé"),
@@ -6053,15 +6071,15 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       });
       return;
     }
-    const target = { job, description: await fitCheckDescription(job) };
+    const target = { job, description: pasted || await fitCheckDescription(job) };
     const asked = writingAsked(target);
     const kept = asked ? keptWritingFor(keptResumes, job.id, asked) : null;
     if (kept) { setTailoredContent(kept); setTailoredOpen(true); return; }
     await tailorForRole(target);
   };
-  const tailorFromFit = (job: BoardJob) => {
+  const tailorFromFit = (job: BoardJob, pasted?: string) => {
     closeFitCheck();
-    void tailorOnly(job);
+    void tailorOnly(job, pasted);
   };
 
   // Apply-agent entry point from a board card. Needs the user's resume (their
@@ -13766,11 +13784,13 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         onResumeAdded={fitCheckResumeAdded}
         description={fitCheckJob ? () => fitCheckDescription(fitCheckJob) : undefined}
         onScored={fitCheckScored}
-        onTailor={() => { if (fitCheckJob) tailorFromFit(fitCheckJob); }}
+        onTailor={(_j, pasted) => { if (fitCheckJob) tailorFromFit(fitCheckJob, pasted); }}
         signedIn={!!session}
         userId={session?.user.id ?? null}
         onGoogle={(_j, outcome) => { if (fitCheckJob) fitCheckGoogle(fitCheckJob, outcome); }}
-        onFullReport={(_j, resume) => (fitCheckJob ? fitCheckFullReport(fitCheckJob, resume) : false)}
+        onFullReport={(_j, resume, pasted) => (fitCheckJob ? fitCheckFullReport(fitCheckJob, resume, pasted) : false)}
+        noDescription={!!fitCheckJob && fitCheckNoDescription(fitCheckJob)}
+        postingUrl={fitCheckJob ? cleanApplyUrl(fitCheckJob.applyUrl) : null}
         known={fitCheckReturned ?? (fitCheckJob && typeof fits[fitCheckJob.id] === "number"
           ? { kind: "score", pct: fits[fitCheckJob.id] as number, matched: (hits[fitCheckJob.id] ?? []).slice(0, 6), missing: (misses[fitCheckJob.id] ?? []).slice(0, 4) }
           : null)}

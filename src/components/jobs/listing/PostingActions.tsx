@@ -21,6 +21,8 @@ export interface PostingActionsProps {
   /** Absent: no fit button (a description the scanner would refuse offers none). */
   onCheckFit?: () => void;
   checkFitBusy?: boolean;
+  /** The board holds no description for this posting: the caption says how Check fit gets one. */
+  checkFitNoDescription?: boolean;
   /** Absent: no Save control (the posting page has no tracker to save into). */
   onToggleSave?: () => void;
   saved?: boolean;
@@ -30,7 +32,7 @@ export interface PostingActionsProps {
 }
 
 export function PostingActions({
-  employer, applyUrl, onApply, onCheckFit, checkFitBusy, onToggleSave, saved, variant = "full", title,
+  employer, applyUrl, onApply, onCheckFit, checkFitBusy, checkFitNoDescription, onToggleSave, saved, variant = "full", title,
 }: PostingActionsProps) {
   const { t } = useTranslation();
   const href = cleanApplyUrl(applyUrl);
@@ -67,7 +69,9 @@ export function PostingActions({
           </Button>
           {!short && (
             <p className="mt-1 text-xs text-muted-foreground">
-              {t("listing.actions.checkFitCaption", "Scores your résumé against this posting's own description.")}
+              {checkFitNoDescription
+                ? t("fitCheck.captionNoDescription", "We don't hold this posting's description: paste it from the employer's page and it's scored at once.")
+                : t("listing.actions.checkFitCaption", "Scores your résumé against this posting's own description.")}
             </p>
           )}
         </div>

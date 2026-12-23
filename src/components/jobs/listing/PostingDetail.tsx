@@ -136,6 +136,7 @@ export function PostingDetail(props: PostingDetailProps) {
               onApply={onApply}
               onCheckFit={onCheckFit}
               checkFitBusy={checkFitBusy}
+              checkFitNoDescription={description.state === "unavailable"}
               onToggleSave={onToggleSave}
               saved={saved}
               title={job.title ?? undefined}

@@ -21,9 +21,11 @@
  * answer, the ask itself is kept to the résumé) stores
  * the posting for the scanner through the same hand-off the scanner reads
  * and lands on "/resume-checker#upload" (the scanner's address since the
- * homepage switch-over), as the button itself used to. A description too short for the scanner to accept
- * offers no button that would do nothing. Apply on the employer's site stays
- * the first action.
+ * homepage switch-over), as the button itself used to. A description too
+ * short to score (or none) no longer hides the button (Check fit round 3,
+ * 2026-12-22): the panel opens on the employer's own page and a box to paste
+ * the description into, with no scoring call that could only say there is
+ * nothing to score. Apply on the employer's site stays the first action.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { allowAnalytics } from "./helpers/analytics-consent";
@@ -115,10 +117,14 @@ describe("a job page offers the free score against its own posting", () => {
     expect(apply.compareDocumentPosition(score) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("a description the scanner would refuse offers no button", async () => {
+  it("a description too short to score opens the employer's page and a paste box, with no scoring call", async () => {
     invoke.mockResolvedValue({ data: { job: row(), description: "Short blurb." }, error: null });
+    sessionStorage.setItem("rb_board_resume", "Staff accountant. Month-end close, reconciliations, GAAP, NetSuite, Excel. ".repeat(3));
     at();
-    await screen.findByRole("heading", { level: 1, name: "Staff Accountant" });
-    expect(screen.queryByRole("button", { name: /Check my fit/ })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Check my fit, free" }));
+    expect(await screen.findByLabelText("Paste its description")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Open the posting/ }).getAttribute("href")).toBe("https://boards.greenhouse.io/acme/jobs/4012345");
+    expect(screen.queryByRole("button", { name: "Full report" })).toBeNull();
+    expect(invoke.mock.calls.some(([fn]) => fn === "job-fit" || fn === "application-fit"), "nothing to score, so nothing asked").toBe(false);
   });
 });
