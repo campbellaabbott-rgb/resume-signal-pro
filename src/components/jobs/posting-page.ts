@@ -549,8 +549,20 @@ export function postingSameJob(
   return descriptionSimilarity(a.description, b.description) >= SAME_JOB_DESCRIPTION_SHARE;
 }
 
-/** A title or a name as one line: an employer's double space is not part of the job. */
-export const postingText = (s: string | null | undefined): string => decodeNameEntities(String(s ?? "")).replace(/\s+/g, " ").trim();
+/**
+ * A title, a name or a place as one line: an employer's double space is not
+ * part of the job, and neither is an empty part between commas. A feed that
+ * sends a town and a country with no region between them ("bengaluru, ,
+ * India", SmartRecruiters and Workday) printed "Santiago, , Chile" into a
+ * page's <title>, its description and every board row that names the place
+ * (SEO audit 2026-12-22, S22-02; 2026-12-08, S08-17).
+ */
+export const postingText = (s: string | null | undefined): string =>
+  decodeNameEntities(String(s ?? ""))
+    .replace(/\s+/g, " ")
+    .replace(/\s*,(?:\s*,)+/g, ",")
+    .replace(/^[\s,]+|[\s,]+$/g, "")
+    .trim();
 
 /**
  * A posting's job title as the page, its head and its markup print it: the
@@ -1987,6 +1999,16 @@ const TITLE_BUDGET = 68;
 const TITLE_MIN_ROOM = 24;
 const TITLE_SEP = " — ";
 
+/** `s` with no bracket left open: cut back to before the last "(" or "[" it never closes. */
+function closeBrackets(s: string): string {
+  const open: number[] = [];
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === "(" || s[i] === "[") open.push(i);
+    else if ((s[i] === ")" || s[i] === "]") && open.length) open.pop();
+  }
+  return open.length ? s.slice(0, open[0]).replace(/[\s,;:&/–—-]+$/, "") : s;
+}
+
 /** `s`, cut at a word boundary to `n` characters with an ellipsis if it had to be cut. */
 function clip(s: string, n: number): string {
   if (s.length <= n) return s;
@@ -1994,7 +2016,40 @@ function clip(s: string, n: number): string {
   // left hanging before the ellipsis ("Registered Nurse -…").
   const head = s.slice(0, n - 1);
   const cut = (/\s/.test(s[n - 1] ?? "") ? head : head.replace(/\s+\S*$/, "")).replace(/[\s,;:&/–—-]+$/, "");
-  return `${cut.length >= 8 ? cut : s.slice(0, n - 1)}…`;
+  // NO BRACKET LEFT OPEN (SEO audit 2026-12-22, S22-01): "Certified HHA
+  // (Home… — BAYADA" read as a broken title. The cut backs off to before the
+  // bracket it would leave open, where that still leaves a title.
+  const closed = closeBrackets(cut);
+  const kept = closed.length >= 8 ? closed : cut;
+  return `${kept.length >= 8 ? kept : s.slice(0, n - 1)}…`;
+}
+
+/**
+ * Where a title's parts meet: a spaced dash, bar or slash, a comma, colon or
+ * semicolon, the start of a bracketed part, or the end of one. The cut keeps
+ * the text before the break.
+ */
+const PART_BREAK = /\s+[-–—|/]\s+|[,;:]\s+|\s+(?=[([])|(?<=[)\]])\s+/g;
+/** A cut at a part break keeps at least this share of the room, so it never trades most of a title for a clean edge. */
+const PART_MIN_SHARE = 0.5;
+
+/**
+ * `s` cut to `n` characters at the last break between its parts, with no
+ * ellipsis, since what it drops is a whole part ("Physical Therapy
+ * Assistant, Medical Center, 40 Hour Days" is "Physical Therapy Assistant");
+ * null when no break leaves a title of at least PART_MIN_SHARE of `n` and
+ * twelve characters, with its brackets closed.
+ */
+function partCut(s: string, n: number): string | null {
+  if (s.length <= n) return s;
+  let best: string | null = null;
+  for (const m of s.matchAll(PART_BREAK)) {
+    const at = m.index ?? 0;
+    if (at > n) break;
+    const head = s.slice(0, at).replace(/[\s,;:&/–—-]+$/, "");
+    if (head.length >= Math.max(12, Math.ceil(n * PART_MIN_SHARE)) && closeBrackets(head) === head) best = head;
+  }
+  return best;
 }
 
 /**
@@ -2084,6 +2139,20 @@ export function postingPageTitle(job: PostingRow): string {
   const tails = companyFits
     ? [town ? `${company}, ${town}` : "", company]
     : [town, key, shortReference(job)];
+  // A WHOLE PART BEFORE A CUT WORD (SEO audit 2026-12-22, S22-01; 2026-12-08,
+  // S08-10). 11 of 60 live posting titles on 2026-12-22 were cut mid-phrase
+  // ("Physical Therapy Assistant… — UMass Memorial Health, Worcester",
+  // "Electronics/ Principal… — Northrop Grumman, San Diego, CA"), often to
+  // keep a town. A tail beside which the title ends at the break between two
+  // of its parts is taken first, the town's before the employer's alone; only
+  // when no tail allows that is the title cut at a word, as before.
+  for (const tail of tails) {
+    if (!tail) continue;
+    const room = TITLE_BUDGET - tail.length - TITLE_SEP.length;
+    if (room < TITLE_MIN_ROOM) continue;
+    const cut = partCut(title, room);
+    if (cut) return `${cut}${TITLE_SEP}${tail}`;
+  }
   for (const tail of tails) {
     const t = titleWith(title, tail);
     if (t) return t;
