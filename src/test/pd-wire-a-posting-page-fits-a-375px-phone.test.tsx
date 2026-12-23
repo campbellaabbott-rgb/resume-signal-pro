@@ -52,7 +52,7 @@ describe("the posting's decision row never widens a phone", () => {
       expect(row, "the decision row is missing").not.toBeNull();
       expect(classes(row), "the row itself wraps").toContain("flex-wrap");
       const apply = within(row).getByRole("link", { name: /Apply on/ });
-      const fit = within(row).getByRole("button", { name: /Check my fit, free/ });
+      const fit = within(row).getByRole("button", { name: /^Check fit$/ });
       for (const el of [apply, fit]) {
         const cls = classes(el);
         expect(cls, `${(el.textContent ?? "").trim()} is nowrap`).not.toContain("whitespace-nowrap");

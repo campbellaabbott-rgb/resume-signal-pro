@@ -74,7 +74,7 @@ describe("the decision row", () => {
     const row = document.querySelector("[data-posting-actions='full']")!;
     const controls = [...row.querySelectorAll("a, button")].map((n) => n.textContent?.replace(/\s+/g, " ").trim());
     expect(controls[0]).toBe("Apply on Acme's site (opens in a new tab)");
-    expect(controls[1]).toBe("Check my fit, free");
+    expect(controls[1]).toBe("Check fit");
     expect(row.querySelector("[aria-pressed]")?.getAttribute("aria-label")).toBe("Save Staff Accountant");
     expect(row.textContent).toContain("Opens on Greenhouse, in a new tab.");
     expect(row.textContent).toContain("Scores your résumé against this posting's own description.");

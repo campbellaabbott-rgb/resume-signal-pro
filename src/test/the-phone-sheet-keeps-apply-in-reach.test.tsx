@@ -114,7 +114,7 @@ describe("Apply is always in reach", () => {
     expect(apply.getAttribute("target")).toBe("_blank");
     fireEvent.click(apply);
     expect(onApply).toHaveBeenCalledTimes(1);
-    expect(footer.textContent).toContain("Check my fit, free");
+    expect(footer.textContent).toContain("Check fit");
     expect(footer.querySelector("[aria-pressed]")?.getAttribute("aria-label")).toMatch(/^Save /);
   });
 

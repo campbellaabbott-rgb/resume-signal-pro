@@ -13827,7 +13827,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         known={fitCheckReturned ?? (fitCheckJob && typeof fits[fitCheckJob.id] === "number"
           ? { kind: "score", pct: fits[fitCheckJob.id] as number, matched: (hits[fitCheckJob.id] ?? []).slice(0, 6), missing: (misses[fitCheckJob.id] ?? []).slice(0, 4) }
           : null)}
-        addedNote={t("fitCheck.addedBoardLater", "Close this and every job on the board shows your fit. This one stays at the top.")}
+        addedNote={t("fitCheck.addedBoardLater", "Close this: every job now shows your fit.")}
       />
 
       {/* Apply-agent: draft grounded answers to a Greenhouse posting's real

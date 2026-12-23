@@ -11,7 +11,7 @@
  * and the page offered none.
  *
  * WHAT THIS HOLDS. A live posting with a description shows the free fit check
- * ("Check my fit, free" since the page took the board's listing vocabulary,
+ * ("Check fit" since the page took the board's listing vocabulary,
  * 2026-10-12; it read "Score my résumé against this job (free)" before);
  * pressing it is counted (with the page view that is its denominator) and,
  * SINCE 2026-12-22, opens the board's fit panel on the page instead of
@@ -87,7 +87,7 @@ describe("a job page offers the free score against its own posting", () => {
       ? { data: { fits: { "greenhouse:acme:4012345": 41 }, matched: { "greenhouse:acme:4012345": ["reconciliations"] }, missing: { "greenhouse:acme:4012345": ["audit"] } }, error: null }
       : { data: { job: row(), description: DESCRIPTION }, error: null });
     at();
-    const button = await screen.findByRole("button", { name: "Check my fit, free" });
+    const button = await screen.findByRole("button", { name: "Check fit" });
     await waitFor(() => expect(sent().some((b) => b.testName === "job_page" && b.variant === "posting_view")).toBe(true));
     expect(sent().find((b) => b.variant === "posting_view")!.metadata?.page).toBe(PATH);
 
@@ -112,7 +112,7 @@ describe("a job page offers the free score against its own posting", () => {
   it("Apply stays, and stays first", async () => {
     invoke.mockResolvedValue({ data: { job: row(), description: DESCRIPTION }, error: null });
     at();
-    const score = await screen.findByRole("button", { name: "Check my fit, free" });
+    const score = await screen.findByRole("button", { name: "Check fit" });
     const apply = screen.getByRole("link", { name: /Apply on Acme's site/ });
     expect(apply.compareDocumentPosition(score) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -121,7 +121,7 @@ describe("a job page offers the free score against its own posting", () => {
     invoke.mockResolvedValue({ data: { job: row(), description: "Short blurb." }, error: null });
     sessionStorage.setItem("rb_board_resume", "Staff accountant. Month-end close, reconciliations, GAAP, NetSuite, Excel. ".repeat(3));
     at();
-    fireEvent.click(await screen.findByRole("button", { name: "Check my fit, free" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Check fit" }));
     expect(await screen.findByLabelText("Paste its description")).toBeTruthy();
     expect(screen.getByRole("link", { name: /Open the posting/ }).getAttribute("href")).toBe("https://boards.greenhouse.io/acme/jobs/4012345");
     expect(screen.queryByRole("button", { name: "Full report" })).toBeNull();

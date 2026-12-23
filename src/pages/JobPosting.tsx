@@ -438,6 +438,22 @@ export default function JobPosting() {
   // A POSTING WITH NO DESCRIPTION GETS CHECK FIT TOO (round 3): the panel
   // opens on "Open the posting" and a box to paste its description into.
   const canScore = live && !!job;
+  // ASKED AGAIN, AS THE BOARD DOES (round 8): the employer's system sometimes
+  // answers a detail read with no description and gives it seconds later.
+  // While the fit panel shows its paste box it asks here again
+  // (FIT_DESC_RETRY_MS); a description that comes back is this page's too, and
+  // the panel scores it with no paste.
+  const askDescriptionAgain = async (): Promise<string | null> => {
+    if (!id || boardBudgetRefusal()) return null;
+    const mine = seq.current;
+    try {
+      const res = await invokeJobBoard({ body: { action: "detail", id } });
+      const text = (res.data as { description?: string | null } | null)?.description;
+      if (res.error || typeof text !== "string" || !text.trim()) return null;
+      if (seq.current === mine) setDescription(text);
+      return text;
+    } catch { return null; }
+  };
   const scoreAgainstThisJob = () => {
     if (!job) return;
     postTrackEvent({ testName: "job_page", variant: "score_against_job", eventType: "view", metadata: { page: path } });
@@ -736,7 +752,7 @@ export default function JobPosting() {
           phone={phone}
           findResume={() => lookupFitResume(session?.user.id ?? null)}
           onResumeAdded={keepBoardResume}
-          description={() => description}
+          description={(fresh) => (fresh && !canHandOff(description) ? askDescriptionAgain() : description)}
           noDescription={!canHandOff(description)}
           postingUrl={cleanApplyUrl(shown.applyUrl)}
           known={fitKnown}
@@ -749,7 +765,7 @@ export default function JobPosting() {
             void signInWithGoogle(path, { termsShown: true });
           }}
           userId={session?.user.id ?? null}
-          addedNote={t("fitCheck.addedPage", "Your résumé is in: Check fit is one click on every posting, and the board ranks jobs by your fit.")}
+          addedNote={t("fitCheck.addedPage", "Check fit is now one click on every job.")}
         />
       )}
       {(tailor.open || tailor.content) && (
