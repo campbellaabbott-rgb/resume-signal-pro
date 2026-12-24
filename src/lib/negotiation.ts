@@ -321,3 +321,27 @@ export function writeSavedOffer(userId: string, rowId: string, offer: SavedOffer
     return true;
   } catch { return false; }
 }
+
+/**
+ * EVERY OFFER THIS BROWSER KEEPS FOR ONE PERSON (acct round 2, T10), for
+ * "Download all my data": the offers and counter-offer notes live only here,
+ * so the file named every table but left them out. Keyed by tracker row id.
+ */
+export function savedOffersOf(userId: string, store: Pick<Storage, "length" | "key"> | null = typeof localStorage === "undefined" ? null : localStorage): Record<string, SavedOffer> {
+  const out: Record<string, SavedOffer> = {};
+  if (!userId || !store) return out;
+  const prefix = offerKey(userId, "");
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < store.length; i++) {
+      const k = store.key(i);
+      if (k && k.startsWith(prefix) && k.length > prefix.length) keys.push(k);
+    }
+    for (const k of keys) {
+      const rowId = k.slice(prefix.length);
+      const offer = readSavedOffer(userId, rowId);
+      if (offer) out[rowId] = offer;
+    }
+  } catch { /* storage unreadable */ }
+  return out;
+}

@@ -112,6 +112,7 @@ import { LocalHistoryOffer } from "@/components/account/LocalHistoryOffer";
 import type { ScanHistoryEntry } from "@/hooks/use-scan-history";
 import { WithdrawalPanel } from "@/components/account/WithdrawalPanel";
 import { collectAccountExport, collectServerExport, type ExportClient } from "@/lib/account-export";
+import { savedOffersOf } from "@/lib/negotiation";
 import { deleteRefusalView, type DeleteRefusal, type DeleteRefusalView } from "@/lib/account-delete";
 import { trackedEmployerChip } from "@/lib/tracked-employer-chip";
 import { hiringRecordGate, type HiringRecordRow } from "@/lib/hiring-record-gate";
@@ -1175,14 +1176,22 @@ function AccountPage() {
       credits: account?.credits ?? 0,
       purchases: account?.purchases ?? [],
       serverRecords,
+      // What only this browser keeps (T10): the offers and counter-offer
+      // notes typed into Know your number, by tracker row id.
+      keptInThisBrowser: { offers: savedOffersOf(uid) },
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
+    // T15: the link is in the page while it is clicked (older Firefox needs
+    // that), and the file is let go of later, not in the same tick (WebKit
+    // could lose a blob revoked at once).
     const a = document.createElement("a");
     a.href = url;
     a.download = "resume-booster-data.json";
-    a.click();
-    URL.revokeObjectURL(url);
+    a.style.display = "none";
+    document.body.appendChild(a);
+    try { a.click(); } finally { a.remove(); }
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
   };
 
   const saveLabel = async (scanId: string) => {
@@ -1390,7 +1399,7 @@ function AccountPage() {
           const closed = applications.filter((a) => a.status !== "saved" && trackedPostingState(a) === "came_down");
           const rolesKey = [...new Set(closed.map((a) => a.role).filter(Boolean))].slice(0, 3).join("|");
           const trackedIds = [...trackedJobIds].sort().join("|");
-          return <AccountCardBoundary name="closed-replacements"><ClosedReplacementsPanel closedCount={closed.length} rolesKey={rolesKey} excludeKey={trackedIds} /></AccountCardBoundary>;
+          return <AccountCardBoundary name="closed-replacements"><ClosedReplacementsPanel closedCount={closed.length} rolesKey={rolesKey} excludeKey={trackedIds} userId={user?.id ?? null} onTracked={onJobTracked} /></AccountCardBoundary>;
         })()}
         {/* First-visit activation checklist — an empty dashboard should feel
             like a starting line, not a broken page */}
@@ -1813,6 +1822,9 @@ function AccountPage() {
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                   </div>
+                  {/* FOLLOW THE EMPLOYER, ON THE ROW ITSELF (acct round 2): it sat inside
+                      the collapsed Details, the only place on the page to follow from. */}
+                  {user && <AccountCardBoundary name="row-follow" quiet><FollowButton userId={user.id} token={employerToken(a.job_id)} company={a.company} compact /></AccountCardBoundary>}
                   {/* THE EMPLOYER'S RECORD, THE FIT AND THE KIT, ONE TAP AWAY (2026-12-21):
                       a dozen facts on every row hid the ones that need doing. */}
                   {(a.job_id || a.job_posting || version || a.scan_score || rowResume) && (
@@ -1931,7 +1943,6 @@ function AccountPage() {
                         curve={appHealth[employerToken(a.job_id) as string] as WindowCurve | undefined}
                       /></AccountCardBoundary>
                     )}
-                    {user && <AccountCardBoundary name="row-follow" quiet><FollowButton userId={user.id} token={employerToken(a.job_id)} company={a.company} compact /></AccountCardBoundary>}
                   {rowResume && (
                     <button
                       onClick={() => { setFitOpenId(fitOpenId === a.id ? null : a.id); setFitPosting(a.job_posting ?? ""); }}
