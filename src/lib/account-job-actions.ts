@@ -117,7 +117,7 @@ export async function enrichTrackedJob(
     out.job_posting = description.slice(0, 20000);
     await table("user_applications").update({ job_posting: out.job_posting }).eq("user_id", userId).eq("job_id", jobId);
     if (!resumeText) return out;
-    const fit = await scoreFit(description, resumeText);
+    const fit = await scoreFit(description, resumeText, jobId);
     if (fit) {
       await table("user_applications").update({ fit_pct: fit.pct, fit_missing: fit.missing }).eq("user_id", userId).eq("job_id", jobId);
       out.fit_pct = fit.pct;
@@ -127,9 +127,13 @@ export async function enrichTrackedJob(
   return out;
 }
 
-/** The deterministic fit check (application-fit), or null when it did not answer. */
-async function scoreFit(posting: string, resumeText: string): Promise<{ pct: number | null; missing: string[] } | null> {
-  const { data: fit } = await supabase.functions.invoke("application-fit", { body: { jobPosting: posting, resumeText } });
+/**
+ * The deterministic fit check (application-fit), or null when it did not
+ * answer. With the board posting's id the posting's stated minimum years
+ * count, as on the board's own badge (T13).
+ */
+async function scoreFit(posting: string, resumeText: string, jobId?: string | null): Promise<{ pct: number | null; missing: string[] } | null> {
+  const { data: fit } = await supabase.functions.invoke("application-fit", { body: { jobPosting: posting, resumeText, ...(jobId ? { jobId } : {}) } });
   if (!(fit as { success?: boolean } | null)?.success) return null;
   const { pct, missing } = (fit as { data: { pct: number | null; missing: string[] } }).data;
   return { pct, missing: Array.isArray(missing) ? missing : [] };
@@ -144,10 +148,11 @@ export async function fitTrackedRow(
   rowId: string,
   posting: string,
   resumeText: string | null,
+  jobId?: string | null,
 ): Promise<{ fit_pct: number | null; fit_missing: string[] } | null> {
   if (!resumeText || posting.trim().length < 100) return null;
   try {
-    const fit = await scoreFit(posting, resumeText);
+    const fit = await scoreFit(posting, resumeText, jobId);
     if (!fit) return null;
     const res = await table("user_applications").update({ fit_pct: fit.pct, fit_missing: fit.missing }).eq("id", rowId).select("id");
     if (res?.error || (Array.isArray(res?.data) && res.data.length === 0)) return null;
