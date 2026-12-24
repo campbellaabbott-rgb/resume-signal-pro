@@ -56,6 +56,17 @@
     "withdraw": {
       "retry": "Widerruf erneut versuchen",
       "timeout": "Der Widerruf hat nicht rechtzeitig geantwortet, daher wissen wir nicht, ob er durchgegangen ist. Laden Sie diese Seite neu, bevor Sie es erneut versuchen: Ist er durchgegangen, wird er nicht mehr angeboten."
+    },
+    "follow": {
+      "mailFitOnly": "Nur Stellen, die zu Ihrem Lebenslauf passen",
+      "bulk_one": "Dem Arbeitgeber folgen, bei dem Sie sich beworben haben",
+      "bulk_other": "Den {{n}} Arbeitgebern folgen, bei denen Sie sich beworben haben",
+      "bulkDone_one": "Sie folgen {{n}} Arbeitgeber.",
+      "bulkDone_other": "Sie folgen {{n}} Arbeitgebern.",
+      "bulkSome_one": "{{done}} gefolgt; {{n}} Arbeitgeber konnte nicht gefolgt werden. Bitte versuchen Sie es erneut.",
+      "bulkSome_other": "{{done}} gefolgt; {{n}} Arbeitgebern konnte nicht gefolgt werden. Bitte versuchen Sie es erneut.",
+      "repBlurbNear": "Stellen wie die geschlossenen, in der Nähe von {{place}}, sortiert danach, wie gut Ihr Lebenslauf passt.",
+      "repBlurbFit": "Stellen wie die geschlossenen, sortiert danach, wie gut Ihr Lebenslauf passt."
     }
   }
 }

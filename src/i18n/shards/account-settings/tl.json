@@ -56,6 +56,17 @@
     "withdraw": {
       "retry": "Subukan ulit ang pag-withdraw",
       "timeout": "Hindi sumagot sa oras ang pag-withdraw, kaya hindi namin masabi kung natuloy ito. I-reload ang page na ito bago subukan ulit: kung natuloy, hindi na ito iaalok."
+    },
+    "follow": {
+      "mailFitOnly": "Mga trabahong tugma lang sa iyong résumé",
+      "bulk_one": "I-follow ang employer na inaplayan mo",
+      "bulk_other": "I-follow ang {{n}} employer na inaplayan mo",
+      "bulkDone_one": "Fina-follow mo na ang {{n}} employer.",
+      "bulkDone_other": "Fina-follow mo na ang {{n}} employer.",
+      "bulkSome_one": "Na-follow ang {{done}}; hindi ma-follow ang {{n}} employer. Subukan ulit.",
+      "bulkSome_other": "Na-follow ang {{done}}; hindi ma-follow ang {{n}} employer. Subukan ulit.",
+      "repBlurbNear": "Mga trabahong katulad ng mga nagsara, malapit sa {{place}}, nakaayos ayon sa kung gaano katugma ang iyong résumé.",
+      "repBlurbFit": "Mga trabahong katulad ng mga nagsara, nakaayos ayon sa kung gaano katugma ang iyong résumé."
     }
   }
 }
