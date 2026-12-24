@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
-  accountMatchingResume, clickLimitHeld, fitTierOf, holdClickLimit, forgetKeptResume, keepOnDevice, keptResume, MIN_RESUME_CHARS, readResumeFile,
+  accountMatchingResume, heldClickLimit, fitTierOf, holdClickLimit, forgetKeptResume, keepOnDevice, keptResume, MIN_RESUME_CHARS, readResumeFile,
   saveMatchingResume, scoreAgainstText, scoreOneJob, FIT_DESC_RETRY_MS, KEPT_RESUME_DAYS, MIN_PASTED_DESCRIPTION_CHARS, type FitOutcome,
 } from "./fit-check";
 
@@ -81,7 +81,7 @@ type Phase = "finding" | "need" | "reading" | "scoring" | "result";
 
 export function FitCheckPanel(props: FitCheckPanelProps) {
   const { job, onClose, phone, findResume, onResumeAdded, description, onScored, onTailor, signedIn, userId = null, onFullReport, addedNote, known, noDescription = false, postingUrl, score = scoreOneJob, scorePasted = scoreAgainstText } = props;
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [phase, setPhase] = useState<Phase>("finding");
   const [outcome, setOutcome] = useState<FitOutcome | null>(null);
   const [resume, setResume] = useState<string | null>(null);
@@ -98,6 +98,17 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
   // paste it" is said only once the last ask came back empty.
   const [askedOut, setAskedOut] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  // THE PASTE BOX OPENS ITSELF WHEN A FILE CANNOT BE READ (round 10): a
+  // scanned or image-only PDF is refused with "paste your résumé text", and
+  // the box to paste it into sat closed under "Or paste your résumé text".
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const pasteBox = useRef<HTMLTextAreaElement>(null);
+  const [focusPaste, setFocusPaste] = useState(0);
+  // Once the need screen is back with the box open, the cursor is in it: one paste.
+  useEffect(() => {
+    if (focusPaste === 0 || phase !== "need" || !pasteOpen) return;
+    pasteBox.current?.focus();
+  }, [focusPaste, phase, pasteOpen]);
   // THE POSTING'S DESCRIPTION, PASTED HERE (round 3) when the board has none:
   // the box, whether the last change was a paste (a paste scores at once),
   // and the text the answer on show was scored from (the full report's too).
@@ -146,16 +157,16 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     }
     // THIS TAB'S CHECK FIT WAS REFUSED A MOMENT AGO (round 6): said at once,
     // with no "Scoring…" and no call that can only be refused again.
-    const held = clickLimitHeld();
+    const held = heldClickLimit();
     if (held) {
-      setOutcome({ kind: "limited", window: held });
+      setOutcome({ kind: "limited", window: held.window, resetAt: held.resetAt });
       setPhase("result");
       return;
     }
     setPhase("scoring");
     setOutcome(null);
     const o = await score({ jobId: forJob.id, resumeText: text, description });
-    if (o.kind === "limited") holdClickLimit(o.window);
+    if (o.kind === "limited") holdClickLimit(o.window, Date.now(), o.resetAt);
     // THE ANSWER REACHES THE CARD EVEN WHEN THE PANEL IS GONE (round 4). A
     // reader who added a résumé and closed the panel before the score landed
     // got a dropped answer, and the job they checked, pinned first, went back
@@ -175,6 +186,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     setReportFailed(false);
     setAdded(false);
     setPaste("");
+    setPasteOpen(false);
     setKept(null);
     setAskedOut(false);
     setDescPaste("");
@@ -223,7 +235,13 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     const read = await readResumeFile(file, t as never);
     if (fileInput.current) fileInput.current.value = "";
     if (run.current !== token) return;
-    if ("error" in read) { setProblem(read.error); setPhase("need"); return; }
+    if ("error" in read) {
+      setProblem(read.error);
+      setPhase("need");
+      setPasteOpen(true);
+      setFocusPaste((n) => n + 1);
+      return;
+    }
     await adoptResume(read.text);
   };
 
@@ -247,6 +265,16 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     })();
     return () => { live = false; };
   }, [phase, resume, kept, userId]);
+
+  // BACK ONLINE, SCORED WITHOUT A PRESS (round 10): an offline failure is
+  // retried the moment the browser says the connection is back.
+  const offlineFailed = phase === "result" && outcome?.kind === "failed" && outcome.cause === "offline";
+  useEffect(() => {
+    if (!offlineFailed) return;
+    const back = () => retryRef.current();
+    window.addEventListener("online", back);
+    return () => window.removeEventListener("online", back);
+  }, [offlineFailed]);
 
   const waitingForDescription = phase === "result" && outcome?.kind === "unscored" && outcome.reason === "no_description" && !!resume && !descUsed;
   const stillAsking = waitingForDescription && !!description && !askedOut;
@@ -317,6 +345,8 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     if (descUsed) { void scoreDescription(descUsed); return; }
     void scoreWith(resume, job, run.current);
   };
+  const retryRef = useRef(retry);
+  retryRef.current = retry;
 
   // The reader's paste of the posting's description, scored against the résumé held.
   const scoreDescription = async (text: string, against: string | null = resume) => {
@@ -343,7 +373,12 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
   };
 
   const title = t("fitCheck.title", "Your fit for this job");
-  const subtitle = job ? t("fitCheck.subtitle", "{{title}} at {{company}}", { title: job.title, company: job.company }) : "";
+  // A POSTING WITH NO EMPLOYER NAME (round 10): some boards name none, and the
+  // subtitle read "Nurse Practitioner at" (Hindi: "में Nurse Practitioner").
+  // Then the title alone.
+  const subtitle = !job ? "" : job.company?.trim()
+    ? t("fitCheck.subtitle", "{{title}} at {{company}}", { title: job.title, company: job.company.trim() })
+    : job.title;
 
   const busyLine = (text: string) => (
     <p className="flex items-center gap-2 py-6 text-sm text-muted-foreground" data-fit-busy="">
@@ -357,6 +392,15 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
       {t("fitCheck.fullReport", "Full report")}
     </Button>
   );
+
+  /** A clock time in the reader's language: "4:15 PM", or "Thu 4:15 PM" for a day away. */
+  const clock = (at: number, withDay: boolean): string => {
+    try {
+      return new Intl.DateTimeFormat(i18n.language || "en", withDay ? { weekday: "short", hour: "numeric", minute: "2-digit" } : { hour: "numeric", minute: "2-digit" }).format(new Date(at));
+    } catch {
+      return new Date(at).toLocaleTimeString("en", { hour: "numeric", minute: "2-digit" });
+    }
+  };
 
   const resultBody = (): ReactNode => {
     if (!outcome) return null;
@@ -410,15 +454,25 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     if (outcome.kind === "limited") {
       return (
         <p className="text-sm text-foreground" data-fit-limited={outcome.window}>
-          {outcome.window === "24h"
+          {outcome.resetAt
+            ? outcome.window === "24h"
+              ? t("fitCheck.limitedDayAt", { defaultValue: "You've used today's free fit checks. They come back by {{time}}; the full report still works now.", time: clock(outcome.resetAt, true) })
+              : t("fitCheck.limitedHourAt", { defaultValue: "You've used this hour's free fit checks. They come back by {{time}}; the full report still works now.", time: clock(outcome.resetAt, false) })
+            : outcome.window === "24h"
             ? t("fitCheck.limitedDay", "You've used today's free fit checks. They come back within a day; the full report still works now.")
             : t("fitCheck.limitedHour", "You've used this hour's free fit checks. They come back within the hour; the full report still works now.")}
         </p>
       );
     }
     return (
-      <div className="space-y-2" data-fit-failed="">
-        <p className="text-sm text-foreground">{t("fitCheck.failed", "We couldn't score this just now. That's on our side, not your résumé.")}</p>
+      <div className="space-y-2" data-fit-failed={outcome.cause ?? ""}>
+        <p className="text-sm text-foreground">
+          {outcome.cause === "offline"
+            ? t("fitCheck.failedOffline", "You're offline. We'll score it when you're back online.")
+            : outcome.cause === "timeout"
+            ? t("fitCheck.failedSlow", "That took too long, likely a slow connection. Try again.")
+            : t("fitCheck.failed", "We couldn't score this just now. That's on our side, not your résumé.")}
+        </p>
         <Button variant="outline" size="sm" onClick={retry}>
           <RotateCcw className="h-4 w-4" aria-hidden="true" /> {t("fitCheck.retry", "Try again")}
         </Button>
@@ -496,7 +550,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
           }}
           rows={5}
           placeholder={t("fitCheck.pasteDescPlaceholder", "Paste the job description here")}
-          className="mt-1 w-full rounded-lg border border-border bg-background p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40"
+          className="mt-1 w-full rounded-lg border border-border bg-background p-2.5 text-xs coarse:text-base focus:outline-none focus:ring-2 focus:ring-primary/40"
           data-fit-desc-box=""
         />
       </label>
@@ -544,7 +598,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
               <Sparkles className="h-4 w-4" aria-hidden="true" /> {t("fitCheck.tailor", "Tailor my résumé for this")}
             </Button>
           )}
-          {reportButton(canTailor ? "secondary" : "default")}
+          {!(outcome.kind === "failed" && outcome.cause === "offline") && reportButton(canTailor ? "secondary" : "default")}
         </div>
         {canTailor && (
           <p className="text-xs text-muted-foreground">
@@ -595,16 +649,18 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
       <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs text-foreground" data-fit-linkedin="">
         {t("fitCheck.linkedin", "Have a LinkedIn profile? On LinkedIn open your profile → More → Save to PDF, then drop that PDF here.")}
       </p>
-      <details className="text-xs">
+      <details className="text-xs" open={pasteOpen} onToggle={(e) => setPasteOpen(e.currentTarget.open)} data-fit-paste-resume="">
         <summary className="cursor-pointer text-primary underline underline-offset-2">{t("fitCheck.pasteToggle", "Or paste your résumé text")}</summary>
         <label className="mt-2 block">
           <span className="sr-only">{t("fitCheck.pasteLabel", "Your résumé text")}</span>
           <textarea
+            ref={pasteBox}
             value={paste}
             onChange={(e) => setPaste(e.target.value)}
             rows={6}
             placeholder={t("fitCheck.pastePlaceholder", "Paste your résumé here")}
-            className="w-full rounded-lg border border-border bg-background p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40"
+            className="w-full rounded-lg border border-border bg-background p-2.5 text-xs coarse:text-base focus:outline-none focus:ring-2 focus:ring-primary/40"
+            data-fit-resume-box=""
           />
         </label>
         <Button size="sm" className="mt-2" disabled={paste.trim().length === 0} onClick={() => void adoptResume(paste)}>

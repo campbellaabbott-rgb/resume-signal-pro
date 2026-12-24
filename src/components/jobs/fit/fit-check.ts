@@ -40,8 +40,36 @@ export type FitUnscoredReason = "no_description" | "no_recognised_terms" | "no_r
 export type FitOutcome =
   | { kind: "score"; pct: number; matched: string[]; missing: string[] }
   | { kind: "unscored"; reason: FitUnscoredReason }
-  | { kind: "limited"; window: "1h" | "24h" }
-  | { kind: "failed" };
+  | { kind: "limited"; window: "1h" | "24h"; resetAt?: number }
+  | { kind: "failed"; cause?: FitFailCause };
+
+/**
+ * WHY A CHECK FAILED, WHEN IT WAS NOT US (round 10). Walked 2026-12-24 with the
+ * network off: the panel said "That's on our side, not your résumé", which was
+ * false, and offered the full report, which cannot load offline either. A
+ * check that could not reach us ("offline": the browser says it is offline, or
+ * the request never left it) or that ran past FIT_CALL_TIMEOUT_MS ("timeout")
+ * now says so in one line; no cause is a failure on our side.
+ */
+export type FitFailCause = "offline" | "timeout";
+function failure(e?: unknown): FitOutcome {
+  const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+  if (offline) return { kind: "failed", cause: "offline" };
+  if (e instanceof Error && e.message === TIMED_OUT) return { kind: "failed", cause: "timeout" };
+  const name = (e as { name?: unknown } | null | undefined)?.name;
+  if (name === "FunctionsFetchError" || e instanceof TypeError) return { kind: "failed", cause: "offline" };
+  return { kind: "failed" };
+}
+
+/**
+ * THE TIME THE FREE CHECKS COME BACK (round 10). "They come back within the
+ * hour" left the reader to guess; the refusal now names a clock time. job-fit's
+ * window runs from its first call and at most an hour (a day, for a keyed
+ * caller's 24h window) past the refusal, so "by" this time is always true.
+ */
+export function limitResetAt(window: "1h" | "24h", now: number = Date.now()): number {
+  return now + (window === "24h" ? 86_400_000 : 3_600_000);
+}
 
 /** The board's tiers, its own thresholds (JobCard fitTier, Jobs.tsx). */
 export function fitTierOf(pct: number): "strong" | "possible" | "stretch" {
@@ -97,15 +125,22 @@ const strings = (v: unknown, n: number): string[] =>
 export const CLICK_LIMIT_KEY = "rb_fit_click_limited";
 export const CLICK_LIMIT_HOLD_MS = 10 * 60_000;
 export function clickLimitHeld(now: number = Date.now()): "1h" | "24h" | null {
+  return heldClickLimit(now)?.window ?? null;
+}
+/** The held refusal with the time its checks come back, or null. */
+export function heldClickLimit(now: number = Date.now()): { window: "1h" | "24h"; resetAt: number } | null {
   try {
-    const v = JSON.parse(sessionStorage.getItem(CLICK_LIMIT_KEY) ?? "null") as { until?: unknown; window?: unknown } | null;
-    if (v && typeof v.until === "number" && now < v.until && v.until - now <= CLICK_LIMIT_HOLD_MS) return v.window === "24h" ? "24h" : "1h";
+    const v = JSON.parse(sessionStorage.getItem(CLICK_LIMIT_KEY) ?? "null") as { until?: unknown; window?: unknown; resetAt?: unknown } | null;
+    if (v && typeof v.until === "number" && now < v.until && v.until - now <= CLICK_LIMIT_HOLD_MS) {
+      const window = v.window === "24h" ? "24h" : "1h";
+      return { window, resetAt: typeof v.resetAt === "number" && v.resetAt > now ? v.resetAt : limitResetAt(window, now) };
+    }
     if (v) sessionStorage.removeItem(CLICK_LIMIT_KEY);
   } catch { /* storage blocked: ask the scorer */ }
   return null;
 }
-export function holdClickLimit(window: "1h" | "24h", now: number = Date.now()): void {
-  try { sessionStorage.setItem(CLICK_LIMIT_KEY, JSON.stringify({ until: now + CLICK_LIMIT_HOLD_MS, window })); } catch { /* the next click asks again */ }
+export function holdClickLimit(window: "1h" | "24h", now: number = Date.now(), resetAt: number = limitResetAt(window, now)): void {
+  try { sessionStorage.setItem(CLICK_LIMIT_KEY, JSON.stringify({ until: now + CLICK_LIMIT_HOLD_MS, window, resetAt })); } catch { /* the next click asks again */ }
 }
 
 /**
@@ -131,8 +166,8 @@ export async function scoreOneJob({
     const p = data as { fits?: Record<string, number | null>; unscored?: Record<string, unknown>; missing?: Record<string, unknown>; matched?: Record<string, unknown> } | null;
     if (error || !p?.fits) {
       const { status, body } = error ? await statusAndBody(error) : { status: null, body: null };
-      if (status === 429) return { kind: "limited", window: body?.window === "24h" ? "24h" : "1h" };
-      return { kind: "failed" };
+      if (status === 429) { const window = body?.window === "24h" ? "24h" : "1h"; return { kind: "limited", window, resetAt: limitResetAt(window) }; }
+      return failure(error);
     }
     const pct = p.fits[jobId];
     const why = p.unscored?.[jobId];
@@ -142,14 +177,14 @@ export async function scoreOneJob({
     if (why === "no_recognised_terms" || why === "no_resume_terms") return { kind: "unscored", reason: why };
     // No stored description, or no row the scorer holds: the posting's own text.
     needsDescription = true;
-  } catch {
-    return { kind: "failed" };
+  } catch (e) {
+    return failure(e);
   }
   if (!needsDescription || !description) return { kind: "unscored", reason: "no_description" };
   let text: string | null = null;
   try { text = await inTime(Promise.resolve().then(description)); } catch (e) {
     // A description fetch that never answered is a failure to retry, not a posting without one.
-    if (e instanceof Error && e.message === TIMED_OUT) return { kind: "failed" };
+    if (e instanceof Error && e.message === TIMED_OUT) return failure(e);
     text = null;
   }
   if (!text || text.trim().length < MIN_RESUME_CHARS) return { kind: "unscored", reason: "no_description" };
@@ -185,14 +220,14 @@ export async function scoreAgainstText({
     const { data, error } = await inTime(invoke("application-fit", { body: { jobPosting: text.trim().slice(0, 20000), resumeText, jobId } }));
     if (error) {
       const { status } = await statusAndBody(error);
-      return status === 429 ? { kind: "limited", window: "1h" } : { kind: "failed" };
+      return status === 429 ? { kind: "limited", window: "1h", resetAt: limitResetAt("1h") } : failure(error);
     }
     const d = (data as { success?: boolean; data?: { pct?: unknown; matched?: unknown; missing?: unknown; totalRecognized?: unknown } } | null);
     if (!d?.success || !d.data) return { kind: "failed" };
     if (typeof d.data.pct !== "number") return { kind: "unscored", reason: "no_recognised_terms" };
     return { kind: "score", pct: d.data.pct, matched: strings(d.data.matched, 6), missing: strings(d.data.missing, 4) };
-  } catch {
-    return { kind: "failed" };
+  } catch (e) {
+    return failure(e);
   }
 }
 
