@@ -231,7 +231,8 @@ describe("4. the tracker row speaks the page's language", () => {
     await mount();
     expect(document.body.textContent).toContain("sent “Analyst CV” (score 70)");
     expect(document.body.textContent).toContain("applied with score 55");
-    expect(screen.getByRole("button", { name: av.rowCheckFit })).toBeTruthy();
+    // Both rows: the second, sent with no version, is checked against the matching résumé (acct 2026-12-24).
+    expect(screen.getAllByRole("button", { name: av.rowCheckFit })).toHaveLength(2);
     const page = readFileSync(resolve(__dirname, "../../pages/Account.tsx"), "utf8");
     expect(page).not.toMatch(/` · sent "|` · applied with score|`fit \$\{|: "check fit"/);
   });

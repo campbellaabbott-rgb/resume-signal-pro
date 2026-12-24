@@ -248,6 +248,18 @@
     "kitNotSaved": "Hindi pa naka-save ang kit na ito. Kopyahin o i-download na ngayon: mawawala ito kapag umalis ka sa page.",
     "kitSaveAgain": "I-save ulit",
     "kitSaved": "Na-save ang kit.",
-    "kitStillNotSaved": "Hindi pa rin na-save. Kopyahin ang kailangan mo, saka subukan ulit."
+    "kitStillNotSaved": "Hindi pa rin na-save. Kopyahin ang kailangan mo, saka subukan ulit.",
+    "followUpDraftNoRole": "Subject: Follow-up sa aking aplikasyon\n\nMagandang araw, {{company}} team,\n\nNag-apply ako sa {{company}}{{when}} at interesado pa rin ako. Ikalulugod ko ang anumang balita kung nasaan na ang proseso, at handa akong magbigay ng anumang karagdagang impormasyong makakatulong.\n\nSalamat sa inyong oras.",
+    "doFollowUpNoRole": "{{n}} araw nang tahimik ang {{company}} — makakatulong ang maikling follow-up sa iyong aplikasyon",
+    "doSavedNoRole": "Na-save {{n}} araw na ang nakalipas, hindi pa nag-a-apply: {{company}}",
+    "doInterviewTodayNoRole": "Interview sa {{company}} ngayon",
+    "doInterviewInNoRole_one": "Interview sa {{company}} bukas",
+    "doInterviewInNoRole_other": "Interview sa {{company}} sa loob ng {{count}} araw",
+    "markNoResponse": "Markahang walang sagot",
+    "noResponseMarked": "Minarkahang walang sagot: {{company}}.",
+    "notInterested": "Hindi interesado",
+    "notInterestedDone": "Inalis ang {{company}} sa iyong tracker.",
+    "rowDeleted": "Binura ang {{company}} sa iyong tracker.",
+    "undo": "I-undo"
   }
 }

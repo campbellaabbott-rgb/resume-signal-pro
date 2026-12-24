@@ -248,6 +248,18 @@
     "kitNotSaved": "Deze kit is nog niet opgeslagen. Kopieer of download hem nu: hij is weg als je deze pagina verlaat.",
     "kitSaveAgain": "Opnieuw opslaan",
     "kitSaved": "Kit opgeslagen.",
-    "kitStillNotSaved": "Nog steeds niet opgeslagen. Kopieer wat je nodig hebt en probeer het opnieuw."
+    "kitStillNotSaved": "Nog steeds niet opgeslagen. Kopieer wat je nodig hebt en probeer het opnieuw.",
+    "followUpDraftNoRole": "Onderwerp: Opvolging van mijn sollicitatie\n\nBeste {{company}}-team,\n\nIk heb{{when}} gesolliciteerd bij {{company}} en ben nog steeds erg geïnteresseerd. Ik hoor graag hoe het proces ervoor staat, en ik lever graag aanvullende informatie aan als dat helpt.\n\nBedankt voor jullie tijd.",
+    "doFollowUpNoRole": "{{company}} is al {{n}} dagen stil — een korte opvolging houdt je sollicitatie warm",
+    "doSavedNoRole": "{{n}} dagen geleden opgeslagen, nog niet gesolliciteerd: {{company}}",
+    "doInterviewTodayNoRole": "Sollicitatiegesprek bij {{company}} vandaag",
+    "doInterviewInNoRole_one": "Sollicitatiegesprek bij {{company}} morgen",
+    "doInterviewInNoRole_other": "Sollicitatiegesprek bij {{company}} over {{count}} dagen",
+    "markNoResponse": "Markeren als geen reactie",
+    "noResponseMarked": "Gemarkeerd als geen reactie: {{company}}.",
+    "notInterested": "Geen interesse",
+    "notInterestedDone": "{{company}} uit je tracker gehaald.",
+    "rowDeleted": "{{company}} uit je tracker verwijderd.",
+    "undo": "Ongedaan maken"
   }
 }
