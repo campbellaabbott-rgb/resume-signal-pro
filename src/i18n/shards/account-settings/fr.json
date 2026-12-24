@@ -56,6 +56,20 @@
     "withdraw": {
       "retry": "Réessayer la rétractation",
       "timeout": "La rétractation n'a pas répondu à temps, nous ne savons donc pas si elle a abouti. Rechargez cette page avant de réessayer : si elle a abouti, elle n'est plus proposée."
+    },
+    "follow": {
+      "mailFitOnly": "Seulement les postes qui correspondent à votre CV",
+      "bulk_one": "Suivre l'employeur auquel vous avez postulé",
+      "bulk_other": "Suivre les {{n}} employeurs auxquels vous avez postulé",
+      "bulk_many": "Suivre les {{n}} employeurs auxquels vous avez postulé",
+      "bulkDone_one": "Vous suivez {{n}} employeur.",
+      "bulkDone_other": "Vous suivez {{n}} employeurs.",
+      "bulkDone_many": "Vous suivez {{n}} employeurs.",
+      "bulkSome_one": "{{done}} suivis ; {{n}} employeur n'a pas pu être suivi. Réessayez.",
+      "bulkSome_other": "{{done}} suivis ; {{n}} employeurs n'ont pas pu être suivis. Réessayez.",
+      "bulkSome_many": "{{done}} suivis ; {{n}} employeurs n'ont pas pu être suivis. Réessayez.",
+      "repBlurbNear": "Des postes comme ceux qui ont fermé, près de {{place}}, classés selon leur correspondance avec votre CV.",
+      "repBlurbFit": "Des postes comme ceux qui ont fermé, classés selon leur correspondance avec votre CV."
     }
   }
 }
