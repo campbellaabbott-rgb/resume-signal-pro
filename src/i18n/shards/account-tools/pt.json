@@ -169,6 +169,14 @@
     "negOfferUnderPosting": "Sua oferta está abaixo do menor salário que a própria vaga informa. Esse é o argumento mais forte para levantar.",
     "mktPayLevelLeftOut_one": "Deixada fora destes números de salário: {{n}} vaga de um nível diferente da sua experiência.",
     "mktPayLevelLeftOut_other": "Deixadas fora destes números de salário: {{n}} vagas de um nível diferente da sua experiência.",
-    "mktPayLevelLeftOut_many": "Deixadas fora destes números de salário: {{n}} vagas de um nível diferente da sua experiência."
+    "mktPayLevelLeftOut_many": "Deixadas fora destes números de salário: {{n}} vagas de um nível diferente da sua experiência.",
+    "ivCalPrep": "Ficha de preparação",
+    "ivCalPrepFor": "Abrir a ficha de preparação da entrevista na {{company}}",
+    "ivCalAdd": "Adicionar ao calendário",
+    "ivCalAddHint": "Salva um arquivo de calendário criado neste dispositivo. Nada é enviado para nós nem para mais ninguém.",
+    "ivCalGoogle": "Google Agenda",
+    "ivCalGoogleHint": "Abre o Google Agenda apenas com o cargo, a empresa e a data.",
+    "ivCalSummary": "Entrevista: {{role}} na {{company}}",
+    "ivCalSummaryNoRole": "Entrevista na {{company}}"
   }
 }

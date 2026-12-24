@@ -168,6 +168,14 @@
     "negLevelLeftOut": "{{n}} more postings name a different level in their title, such as senior or intern, and are left out.",
     "negOfferUnderPosting": "Your offer is below the lowest pay this posting itself states. That is the strongest fact to raise.",
     "mktPayLevelLeftOut_one": "Set aside from these pay figures: {{n}} posting at a different level from your experience.",
-    "mktPayLevelLeftOut_other": "Set aside from these pay figures: {{n}} postings at a different level from your experience."
+    "mktPayLevelLeftOut_other": "Set aside from these pay figures: {{n}} postings at a different level from your experience.",
+    "ivCalPrep": "Prep sheet",
+    "ivCalPrepFor": "Open the interview prep sheet for {{company}}",
+    "ivCalAdd": "Add to calendar",
+    "ivCalAddHint": "Saves a calendar file made on this device. Nothing is sent to us or anyone else.",
+    "ivCalGoogle": "Google Calendar",
+    "ivCalGoogleHint": "Opens Google Calendar with only the role, the company and the date filled in.",
+    "ivCalSummary": "Interview: {{role}} at {{company}}",
+    "ivCalSummaryNoRole": "Interview at {{company}}"
   }
 }

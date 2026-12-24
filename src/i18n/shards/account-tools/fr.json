@@ -169,6 +169,14 @@
     "negOfferUnderPosting": "Votre offre est inférieure au salaire le plus bas indiqué par l'annonce elle-même. C'est l'argument le plus solide à avancer.",
     "mktPayLevelLeftOut_one": "Écartée de ces chiffres de salaire : {{n}} offre d'un autre niveau que votre expérience.",
     "mktPayLevelLeftOut_other": "Écartées de ces chiffres de salaire : {{n}} offres d'un autre niveau que votre expérience.",
-    "mktPayLevelLeftOut_many": "Écartées de ces chiffres de salaire : {{n}} offres d'un autre niveau que votre expérience."
+    "mktPayLevelLeftOut_many": "Écartées de ces chiffres de salaire : {{n}} offres d'un autre niveau que votre expérience.",
+    "ivCalPrep": "Fiche de préparation",
+    "ivCalPrepFor": "Ouvrir la fiche de préparation de l'entretien avec {{company}}",
+    "ivCalAdd": "Ajouter au calendrier",
+    "ivCalAddHint": "Enregistre un fichier de calendrier créé sur cet appareil. Rien n'est envoyé, ni à nous ni à personne d'autre.",
+    "ivCalGoogle": "Google Agenda",
+    "ivCalGoogleHint": "Ouvre Google Agenda avec seulement le poste, l'entreprise et la date.",
+    "ivCalSummary": "Entretien : {{role}} chez {{company}}",
+    "ivCalSummaryNoRole": "Entretien chez {{company}}"
   }
 }
