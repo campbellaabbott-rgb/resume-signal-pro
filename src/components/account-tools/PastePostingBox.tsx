@@ -57,7 +57,7 @@ export function PastePostingBox({ onSave }: { onSave: (text: string) => Promise<
           {t("accountTools.pastePostingSave", "Save the posting")}
         </button>
         {short && (
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             {t("accountTools.pastePostingMin", "At least {{n}} characters: paste the whole posting.", { n: MIN_PASTED_POSTING })}
           </span>
         )}
