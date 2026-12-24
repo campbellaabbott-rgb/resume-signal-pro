@@ -56,6 +56,17 @@
     "withdraw": {
       "retry": "Try the withdrawal again",
       "timeout": "The withdrawal didn't answer in time, so we can't tell whether it went through. Reload this page before trying again: if it went through, it is no longer offered."
+    },
+    "follow": {
+      "mailFitOnly": "Only roles that fit your résumé",
+      "bulk_one": "Follow the employer you've applied to",
+      "bulk_other": "Follow the {{n}} employers you've applied to",
+      "bulkDone_one": "Following {{n}} employer.",
+      "bulkDone_other": "Following {{n}} employers.",
+      "bulkSome_one": "Followed {{done}}; {{n}} employer couldn't be followed. Try again.",
+      "bulkSome_other": "Followed {{done}}; {{n}} employers couldn't be followed. Try again.",
+      "repBlurbNear": "Roles like the ones that closed, near {{place}}, ranked by how well your résumé fits.",
+      "repBlurbFit": "Roles like the ones that closed, ranked by how well your résumé fits."
     }
   }
 }
