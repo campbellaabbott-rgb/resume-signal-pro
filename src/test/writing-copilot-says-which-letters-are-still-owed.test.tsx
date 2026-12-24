@@ -52,7 +52,8 @@ afterEach(() => cleanup());
 
 const prep = async (apps: CopilotApp[]) => {
   render(<MemoryRouter><ApplyCopilotPanel apps={apps} resumeFor={resumeFor} proActive onKit={vi.fn()} onStatus={() => {}} /></MemoryRouter>);
-  fireEvent.click(screen.getByRole("button", { name: /prep \d+ tailored application/i }));
+  // A run owed only letters says so on its button (acct round 2).
+  fireEvent.click(screen.getByRole("button", { name: /prep \d+ tailored application|write \d+ cover letter/i }));
 };
 
 describe("a kit from an earlier run whose letter fails again", () => {

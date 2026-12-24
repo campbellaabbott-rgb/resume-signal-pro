@@ -65,7 +65,8 @@ describe("the co-pilot's batch prep", () => {
   it("a kit made without a letter is given its letter alone, not made again", async () => {
     const onKit = vi.fn();
     render(<MemoryRouter><ApplyCopilotPanel apps={[app({ kit: { ...KIT } })]} resumeFor={resumeFor} proActive onKit={onKit} onStatus={() => {}} /></MemoryRouter>);
-    fireEvent.click(screen.getByRole("button", { name: /prep 1 tailored application/i }));
+    // The button says what the run writes: the letter alone (acct round 2).
+    fireEvent.click(screen.getByRole("button", { name: /write 1 cover letter/i }));
     await waitFor(() => expect(onKit).toHaveBeenCalled(), SLOW);
     expect(fns()).toEqual(["generate-cover-letter"]);
     expect(onKit.mock.calls[0][1]).toMatchObject({ coverLetter: "Dear Acme team, ...", checklist: ["Attach the cover letter"] });

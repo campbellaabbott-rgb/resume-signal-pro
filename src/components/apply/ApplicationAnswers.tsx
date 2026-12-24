@@ -14,6 +14,7 @@ import { MCP_FORM_NOT_READ_HERE } from "@/config/mcp-tools";
 import { heldBoardPass } from "@/lib/board-pass";
 import { dateTime } from "@/lib/format";
 import { toast } from "sonner";
+import { resumeFingerprint } from "@/lib/gap-report";
 
 export interface DraftedAnswer { question: string; answer: string; supported: boolean; note: string; anticipated?: boolean; }
 
@@ -225,7 +226,19 @@ export type SavedAnswers = {
   requirements: string[];
   language: string;
   savedAt: string;
+  /** The résumé they were drafted from, by fingerprint (acct round 2): absent on answers saved before. */
+  resumeFingerprint?: string;
 };
+
+/**
+ * True when saved answers name the résumé they were drafted from and it is not
+ * the one in use now: the panel says so beside Draft again (acct round 2).
+ */
+export function savedAnswersFromOlderResume(raw: unknown, resumeText: string | null | undefined): boolean {
+  const fp = raw && typeof raw === "object" ? (raw as Partial<SavedAnswers>).resumeFingerprint : undefined;
+  const text = (resumeText ?? "").trim();
+  return typeof fp === "string" && !!fp && !!text && fp !== resumeFingerprint(text);
+}
 
 /** Saved answers as the panel shows them, or null when they can't be read. */
 export function savedAnswersOf(raw: unknown): KeptDraft | null {
@@ -246,7 +259,7 @@ export function savedAnswersOf(raw: unknown): KeptDraft | null {
 }
 
 function toSavedAnswers(d: KeptDraft): SavedAnswers {
-  return { answers: d.answers, inferred: d.inferred, skipped: d.skipped, undrafted: d.undrafted, requirements: d.requirements, language: d.language, savedAt: new Date().toISOString() };
+  return { answers: d.answers, inferred: d.inferred, skipped: d.skipped, undrafted: d.undrafted, requirements: d.requirements, language: d.language, savedAt: new Date().toISOString(), ...(d.resumeText.trim() ? { resumeFingerprint: resumeFingerprint(d.resumeText.trim()) } : {}) };
 }
 
 /** Forgets every kept draft (tests start from none). */
@@ -288,7 +301,10 @@ export function ApplicationAnswers({
 }) {
   const { t, i18n } = useTranslation();
   const draftKey = draftKeyOf(jobId, jobTitle, jobCompany);
-  const [kept] = useState(() => keptDraftFor(draftKey, resumeText, i18n.language, jobDescription ?? "") ?? savedAnswersOf(saved));
+  const [fromMemory] = useState(() => keptDraftFor(draftKey, resumeText, i18n.language, jobDescription ?? ""));
+  const [kept] = useState(() => fromMemory ?? savedAnswersOf(saved));
+  // Saved answers drafted from another résumé say so until a new draft (acct round 2).
+  const [olderResume, setOlderResume] = useState(() => !fromMemory && savedAnswersFromOlderResume(saved, resumeText));
   const [loading, setLoading] = useState(false);
   const [answers, setAnswers] = useState<DraftedAnswer[] | null>(kept?.answers ?? null);
   const [inferred, setInferred] = useState(kept?.inferred ?? false);
@@ -389,7 +405,7 @@ export function ApplicationAnswers({
     runningDrafts.set(draftKey, { ...askedWith, promise });
     try {
       const next = await promise;
-      if (next) show(next);
+      if (next) { show(next); setOlderResume(false); }
       if (next && next.answers.length > 0) onAnswers?.(toSavedAnswers(next));
     } finally {
       if (runningDrafts.get(draftKey)?.promise === promise) runningDrafts.delete(draftKey);
@@ -522,6 +538,11 @@ export function ApplicationAnswers({
           ) : (
             <p className="inline-flex items-start gap-1 text-[11px] font-medium text-warning">
               <AlertTriangle className="w-3 h-3 mt-0.5 shrink-0" /> {t("applyAnswers.someNeedInput", "{{gaps}} of {{total}} need your input — we flagged them instead of inventing anything.", { gaps, total: answers.length })}
+            </p>
+          )}
+          {olderResume && (
+            <p className="text-xs text-warning" data-answers-older-resume>
+              {t("accountView.answersOlderResume", "Drafted from an earlier version of your résumé. Draft again to use the one you match with now.")}
             </p>
           )}
           <div className="flex items-start justify-between gap-2">
