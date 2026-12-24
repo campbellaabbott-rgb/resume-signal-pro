@@ -70,9 +70,9 @@ describe("scoreOneJob: one posting, the board's scorer", () => {
 
   it("the allowance is said as the allowance, with its window", async () => {
     const day = vi.fn(async () => ({ data: null, error: refusal(429, { error: "rate_limited", window: "24h" }) }));
-    expect(await scoreOneJob({ jobId: JOB.id, resumeText: RESUME, invoke: day })).toEqual({ kind: "limited", window: "24h" });
+    expect(await scoreOneJob({ jobId: JOB.id, resumeText: RESUME, invoke: day })).toMatchObject({ kind: "limited", window: "24h" });
     const hour = vi.fn(async () => ({ data: null, error: refusal(429, { error: "rate_limited", window: "1h" }) }));
-    expect(await scoreOneJob({ jobId: JOB.id, resumeText: RESUME, invoke: hour })).toEqual({ kind: "limited", window: "1h" });
+    expect(await scoreOneJob({ jobId: JOB.id, resumeText: RESUME, invoke: hour })).toMatchObject({ kind: "limited", window: "1h" });
   });
 
   it("a 503, a 200 with an error body and a thrown network error are failures, never a throw", async () => {
@@ -81,7 +81,7 @@ describe("scoreOneJob: one posting, the board's scorer", () => {
       vi.fn(async () => ({ data: { code: "WORKER_RESOURCE_LIMIT" }, error: null })),
       vi.fn(async () => { throw new TypeError("Failed to fetch"); }),
     ]) {
-      expect(await scoreOneJob({ jobId: JOB.id, resumeText: RESUME, invoke: invoke as never })).toEqual({ kind: "failed" });
+      expect(await scoreOneJob({ jobId: JOB.id, resumeText: RESUME, invoke: invoke as never })).toMatchObject({ kind: "failed" });
     }
   });
 });

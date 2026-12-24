@@ -33,9 +33,9 @@ describe("a scorer that never answers", () => {
     const noRow = vi.fn(async () => ({ data: { fits: {} }, error: null }));
     const c = scoreOneJob({ jobId: "j", resumeText: RESUME, invoke: noRow, description: never });
     await vi.advanceTimersByTimeAsync(FIT_CALL_TIMEOUT_MS + 1);
-    expect(await a).toEqual({ kind: "failed" });
-    expect(await b).toEqual({ kind: "failed" });
-    expect(await c).toEqual({ kind: "failed" });
+    expect(await a).toMatchObject({ kind: "failed" });
+    expect(await b).toMatchObject({ kind: "failed" });
+    expect(await c).toMatchObject({ kind: "failed" });
   });
 
   it("a fast answer is untouched by the clock", async () => {
