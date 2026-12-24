@@ -11,7 +11,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { BellRing, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,6 +31,9 @@ import { readSavedSearches } from "@/lib/saved-searches-read";
  * stay on the newest twenty (lib/saved-search-news).
  */
 export const SAVED_SEARCH_CAP = 100;
+
+/** How long a saved-search delete waits for its Undo before it is written (as the tracker's delete does). */
+export const SS_UNDO_MS = 6000;
 
 interface SavedSearch {
   id: string;
@@ -68,6 +71,9 @@ export function SavedSearchesCard() {
   // A later read wins; an earlier one still in flight lands nowhere.
   const readSeq = useRef(0);
   const mounted = useRef(true);
+  // Deletes waiting out their Undo (T9), each with the send that writes it now.
+  const pendingDeletes = useRef(new Map<string, () => void>());
+  useEffect(() => () => { for (const send of [...pendingDeletes.current.values()]) send(); }, []);
   useEffect(() => {
     mounted.current = true;
     const letGo = holdNewCounts();
@@ -86,7 +92,8 @@ export function SavedSearchesCard() {
       // A failed re-read keeps what is on screen; a failed first read says so.
       if (error || !Array.isArray(data)) { setFailure(failureOf(error)); return; }
       setFailure(null);
-      const rows: SavedSearch[] = data;
+      // A search waiting out its Undo is still in the table: it stays off the list.
+      const rows: SavedSearch[] = (data as SavedSearch[]).filter((r) => !pendingDeletes.current.has(r.id));
       setSearches(rows);
       setLoaded(true);
       if (!withCounts) return;
@@ -116,20 +123,45 @@ export function SavedSearchesCard() {
 
   const open = (s: SavedSearch) => openSavedSearch(s, i18n.language, navigate);
 
-  // A refused delete puts the row back where it was: a search that is still
-  // saved, and may still mail, is never shown as gone.
-  const remove = async (id: string) => {
+  /**
+   * DELETE WITH UNDO (acct round 2, T9). A search may mail daily, and a
+   * followed company is a row here too, so one tap no longer deletes it: the
+   * row leaves the list at once and the toast offers Undo for SS_UNDO_MS; only
+   * then is the delete sent. The delete asks for the deleted id back, so a
+   * delete that removed nothing is a failure: the row comes back and it is
+   * said, never shown as gone while it still mails. Leaving the page sends
+   * what is waiting.
+   */
+  const remove = (id: string) => {
     const at = searches.findIndex((s) => s.id === id);
     const was = searches[at];
+    if (!was || pendingDeletes.current.has(id)) return;
     setSearches((prev) => prev.filter((s) => s.id !== id));
     const putBack = () => {
-      if (!was) return;
+      if (!mounted.current) return;
       setSearches((prev) => (prev.some((s) => s.id === id) ? prev : [...prev.slice(0, at), was, ...prev.slice(at)]));
     };
-    try {
-      const r = await table().delete().eq("id", id);
-      if ((r as { error?: unknown } | null)?.error) putBack(); else saidChanged();
-    } catch { putBack(); }
+    let settled = false;
+    const settle = () => { settled = true; clearTimeout(timer); pendingDeletes.current.delete(id); };
+    const send = async () => {
+      if (settled) return;
+      settle();
+      let ok = false;
+      try {
+        const r = await table().delete().eq("id", id).select("id");
+        const res = r as { error?: unknown; data?: unknown } | null;
+        ok = !res?.error && Array.isArray(res?.data) && res.data.length > 0;
+      } catch { ok = false; }
+      if (ok) { saidChanged(); return; }
+      putBack();
+      toast.error(t("accountView.ssDeleteFailed", "Couldn't delete that saved search. It is still saved."));
+    };
+    const timer = setTimeout(() => { void send(); }, SS_UNDO_MS);
+    pendingDeletes.current.set(id, () => { void send(); });
+    toast(t("accountView.ssDeleted", "Deleted the saved search {{name}}.", { name: was.name }), {
+      duration: SS_UNDO_MS,
+      action: { label: t("accountView.undo", "Undo"), onClick: () => { if (settled) return; settle(); putBack(); } },
+    });
   };
 
   // A REFUSED WRITE IS SAID, AND THE CONTROL GOES BACK (S10-160). The write
@@ -192,7 +224,7 @@ export function SavedSearchesCard() {
     return (
       <p className="text-xs text-muted-foreground mb-3" data-notif-empty>
         {t("settingsCards.notif.noSearches", "No saved searches yet. Save a search on the job board and its new openings can come to you by email.")}{" "}
-        <a href="/jobs" className="text-primary hover:underline">{t("settingsCards.notif.findJobs", "Find jobs")}</a>
+        <Link to="/jobs" className="text-primary hover:underline">{t("settingsCards.notif.findJobs", "Find jobs")}</Link>
       </p>
     );
   }
@@ -229,7 +261,7 @@ export function SavedSearchesCard() {
                 disabled={pending.has(s.id)}
                 onChange={(e) => setThreshold(s, Number(e.target.value))}
                 aria-label={t("accountPage.ssFitAria", "Minimum fit for {{name}} email alerts", { name: s.name })}
-                title={t("accountPage.ssFitTitle", "Only email me about roles that clear this résumé-fit bar (scored against your latest scan)")}
+                title={t("accountView.ssFitTitleMatching", "Only email me about roles that clear this résumé-fit bar (scored against your matching résumé)")}
                 className="shrink-0 text-[11px] rounded-md border border-border bg-background px-1.5 py-1 text-muted-foreground"
               >
                 <option value={0}>{t("accountPage.ssFitAny", "Any new")}</option>
@@ -252,7 +284,7 @@ export function SavedSearchesCard() {
               <BellRing className="w-3.5 h-3.5" aria-hidden="true" />
               {s.digest_opt_in ? t("accountMail.pulseOn", "On") : t("accountMail.pulseOff", "Off")}
             </button>
-            <button onClick={() => remove(s.id)} aria-label={t("accountPage.ssDeleteAria", "Delete search {{name}}", { name: s.name })} className="text-muted-foreground/50 hover:text-destructive shrink-0">
+            <button type="button" onClick={() => remove(s.id)} aria-label={t("accountPage.ssDeleteAria", "Delete search {{name}}", { name: s.name })} className="text-muted-foreground/50 hover:text-destructive shrink-0">
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           </div>

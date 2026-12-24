@@ -27,7 +27,13 @@ vi.mock("@/integrations/supabase/client", () => {
     q.delete = () => { deleting = true; return q; };
     q.eq = (_c: string, id: string) => {
       if (patch) h.updates.push({ id, patch });
-      if (deleting) h.rows = h.rows.filter((r) => r.id !== id);
+      if (deleting) {
+        // The delete asks for the deleted ids back (acct round 2, T9).
+        const had = h.rows.some((r) => r.id === id);
+        h.rows = h.rows.filter((r) => r.id !== id);
+        const answer = { data: had ? [{ id }] : [], error: null };
+        return Object.assign(Promise.resolve(answer), { select: () => Promise.resolve(answer) });
+      }
       return Promise.resolve({ data: null, error: null });
     };
     return q;
@@ -45,6 +51,7 @@ vi.mock("@/lib/invoke-job-board", () => ({
 
 import { SavedSearchNews } from "@/components/account/SavedSearchNews";
 import { NotificationsPanel } from "@/components/account/NotificationsPanel";
+import { SS_UNDO_MS } from "@/components/account/SavedSearchesCard";
 
 const search = (id: string) => ({ id, name: `${id} jobs`, params: { q: id }, last_seen_at: "2026-12-01T00:00:00Z", digest_opt_in: false, fit_threshold: 0, digest_cadence: "weekly" });
 let at = "";
@@ -96,7 +103,12 @@ describe("Today's new jobs", () => {
     expect(document.querySelector('[data-notif-search="nurse"]')!.textContent).toMatch(/2 new/);
     expect(document.querySelectorAll("[data-new-headline]")).toHaveLength(1);
     expect(document.querySelector("#emails [data-new-headline]")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Delete search nurse jobs" }));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      fireEvent.click(screen.getByRole("button", { name: "Delete search nurse jobs" }));
+      // The delete is sent once its Undo has passed (acct round 2, T9).
+      await act(async () => { vi.advanceTimersByTime(SS_UNDO_MS + 10); });
+    } finally { vi.useRealTimers(); }
     await settle();
     expect(lines(), "a deleted search stayed on Today").toEqual(["cook jobs 10,000+ new View →"]);
   });

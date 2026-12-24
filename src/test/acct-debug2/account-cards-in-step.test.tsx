@@ -50,7 +50,13 @@ vi.mock("@/integrations/supabase/client", () => {
     q.insert = async () => ({ error: h.insertError });
     q.eq = (_c: string, id: unknown) => {
       if (op === "update") h.rows = h.rows.map((r) => (r.id === id ? { ...r, ...patch } : r));
-      if (op === "delete") h.rows = h.rows.filter((r) => r.id !== id);
+      if (op === "delete") {
+        // The delete asks for the deleted ids back (acct round 2, T9).
+        const had = h.rows.some((r) => r.id === id);
+        h.rows = h.rows.filter((r) => r.id !== id);
+        const answer = { data: had ? [{ id }] : [], error: null };
+        return Object.assign(Promise.resolve(answer), { select: () => Promise.resolve(answer) });
+      }
       return Object.assign(Promise.resolve({ data: null, error: null }), q);
     };
     return q;
