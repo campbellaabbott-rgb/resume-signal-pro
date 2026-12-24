@@ -20,8 +20,6 @@ import { Check, ExternalLink, FileUp, Loader2, RotateCcw, Sparkles, FileText } f
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { PurchaseTerms } from "@/components/PurchaseTerms";
-import { GOOGLE_SIGN_IN_LIVE } from "@/config/auth-providers";
 import {
   accountMatchingResume, clickLimitHeld, fitTierOf, holdClickLimit, forgetKeptResume, keepOnDevice, keptResume, MIN_RESUME_CHARS, readResumeFile,
   saveMatchingResume, scoreAgainstText, scoreOneJob, FIT_DESC_RETRY_MS, KEPT_RESUME_DAYS, MIN_PASTED_DESCRIPTION_CHARS, type FitOutcome,
@@ -52,8 +50,6 @@ export interface FitCheckPanelProps {
   signedIn: boolean;
   /** The signed-in account, where "Keep it for next time" saves the résumé; null keeps it on this device. */
   userId?: string | null;
-  /** "Sign in with Google to keep it on every device": the page leaves for Google and comes back to this answer. */
-  onGoogle?: (job: FitCheckJob, outcome: FitOutcome) => void;
   /**
    * "Full report": the scanner hand-off. false when the posting could not be
    * handed over. `description` is the one the reader pasted here, when the
@@ -84,7 +80,7 @@ export interface FitCheckPanelProps {
 type Phase = "finding" | "need" | "reading" | "scoring" | "result";
 
 export function FitCheckPanel(props: FitCheckPanelProps) {
-  const { job, onClose, phone, findResume, onResumeAdded, description, onScored, onTailor, signedIn, userId = null, onGoogle, onFullReport, addedNote, known, noDescription = false, postingUrl, score = scoreOneJob, scorePasted = scoreAgainstText } = props;
+  const { job, onClose, phone, findResume, onResumeAdded, description, onScored, onTailor, signedIn, userId = null, onFullReport, addedNote, known, noDescription = false, postingUrl, score = scoreOneJob, scorePasted = scoreAgainstText } = props;
   const { t } = useTranslation();
   const [phase, setPhase] = useState<Phase>("finding");
   const [outcome, setOutcome] = useState<FitOutcome | null>(null);
@@ -97,8 +93,10 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
   const [reportFailed, setReportFailed] = useState(false);
   // "Keep it for next time": where this résumé is kept beyond the tab, if anywhere.
   const [kept, setKept] = useState<"device" | "account" | "none" | "saving" | "failed" | null>(null);
-  // Kept on this device by this panel just now (round 5): only then is Google offered.
-  const [keptNow, setKeptNow] = useState(false);
+  // THE DESCRIPTION IS STILL BEING ASKED FOR (round 9): while the panel's
+  // later asks (FIT_DESC_RETRY_MS) run, it says so, and "we couldn't get it,
+  // paste it" is said only once the last ask came back empty.
+  const [askedOut, setAskedOut] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   // THE POSTING'S DESCRIPTION, PASTED HERE (round 3) when the board has none:
   // the box, whether the last change was a paste (a paste scores at once),
@@ -178,7 +176,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     setAdded(false);
     setPaste("");
     setKept(null);
-    setKeptNow(false);
+    setAskedOut(false);
     setDescPaste("");
     setDescShort(false);
     setDescUsed(null);
@@ -243,16 +241,15 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     void (async () => {
       let where: "device" | "account" | "none" = keptResume() === resume.trim() ? "device"
         : userId && (await accountMatchingResume(userId)) === resume.trim() ? "account" : "none";
-      let now = false;
-      if (where === "none" && !userId && keepOnDevice(resume)) { where = "device"; now = true; }
+      if (where === "none" && !userId && keepOnDevice(resume)) where = "device";
       if (!live) return;
       setKept((k) => (k === null ? where : k));
-      if (now) setKeptNow(true);
     })();
     return () => { live = false; };
   }, [phase, resume, kept, userId]);
 
   const waitingForDescription = phase === "result" && outcome?.kind === "unscored" && outcome.reason === "no_description" && !!resume && !descUsed;
+  const stillAsking = waitingForDescription && !!description && !askedOut;
 
   // ASKED AGAIN, NOT GIVEN UP ON (round 7): see FIT_DESC_RETRY_MS. The paste
   // box stays ready meanwhile; a description that comes back is scored at
@@ -261,14 +258,20 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     if (!waitingForDescription || !description || !job) return;
     let live = true;
     const token = run.current;
-    const timers = FIT_DESC_RETRY_MS.map((ms) => setTimeout(async () => {
+    const timers = FIT_DESC_RETRY_MS.map((ms, i) => setTimeout(async () => {
       if (!live) return;
       let text: string | null = null;
       try { text = await description(true); } catch { text = null; }
-      if (!live || run.current !== token || !text || text.trim().length < MIN_PASTED_DESCRIPTION_CHARS) return;
+      if (!live || run.current !== token) return;
+      if (!text || text.trim().length < MIN_PASTED_DESCRIPTION_CHARS) {
+        // The last ask came back empty: only now is the reader asked to paste it.
+        if (i === FIT_DESC_RETRY_MS.length - 1) setAskedOut(true);
+        return;
+      }
       live = false;
       timers.forEach(clearTimeout);
-      if (descPasteNow.current.trim()) return;
+      // The reader is pasting it already: their box is left alone, and the panel stops saying it is still asking.
+      if (descPasteNow.current.trim()) { setAskedOut(true); return; }
       void scoreDescription(text);
     }, ms));
     return () => { live = false; timers.forEach(clearTimeout); };
@@ -297,7 +300,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     setKept("saving");
     setKept((await saveMatchingResume(userId, resume)) ? "account" : "failed");
   };
-  const forget = () => { forgetKeptResume(); setKeptNow(false); setKept("none"); };
+  const forget = () => { forgetKeptResume(); setKept("none"); };
 
   const fullReport = async () => {
     if (!job || reportBusy) return;
@@ -398,6 +401,8 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
             ? t("fitCheck.unscoredResume", "The scorer recognised no skill or tool in your résumé (it reads English keywords only), so there was nothing to compare. Try another file, or the full report.")
             : outcome.reason === "no_recognised_terms"
             ? t("fitCheck.unscoredTerms", "We hold this posting's description, but the scorer recognised no skill or tool in it (it reads English keywords only). That is no score, not a low one.")
+            : stillAsking
+            ? <span className="flex items-center gap-2" data-fit-still-asking=""><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{t("fitCheck.stillAsking", "Still getting this job's description…")}</span>
             : t("fitCheck.unscoredNoDescription", "We couldn't get this job's description. Open the posting, copy its description and paste it below.")}
         </p>
       );
@@ -423,8 +428,8 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
 
   /**
    * WHERE THE RÉSUMÉ IS KEPT. Signed out it is kept in this browser for
-   * KEPT_RESUME_DAYS without a press (round 5), said in one line with
-   * "Forget it", and Google is offered the time it is first kept; signed in,
+   * KEPT_RESUME_DAYS without a press (round 5), said on the need screen
+   * before it is added, with "Forget my résumé" under every answer; signed in,
    * "Keep it for next time" makes it the account's matching résumé, read on
    * every device.
    */
@@ -433,30 +438,13 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     if (kept === "account") {
       return <p className="flex items-center gap-1.5 text-xs text-muted-foreground" data-fit-kept="account"><Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />{t("fitCheck.keptAccount", "Saved to your account. Every device scores with it.")}</p>;
     }
-    if (kept === "device") {
-      // SAID ONCE, NOT ON EVERY CHECK (round 7): a returning reader read "Kept
-      // in this browser only, for 7 days. Forget it" under every answer. It is
-      // said the time it is kept; after that "Forget my résumé" sits quietly
-      // beside "Use a different résumé" (resumeLinks).
-      if (!keptNow) return null;
-      return (
-        <div className="space-y-2 rounded-lg bg-muted/50 px-3 py-2" data-fit-kept="device">
-          <p className="text-xs text-foreground">
-            <Check className="mr-1 inline h-3.5 w-3.5 text-success" aria-hidden="true" />
-            {t("fitCheck.keptDevice", { defaultValue: "Kept in this browser only, for {{days}} days.", days: KEPT_RESUME_DAYS })}{" "}
-            <button type="button" onClick={forget} className="text-primary underline underline-offset-2" data-fit-forget="">{t("fitCheck.forget", "Forget it")}</button>
-          </p>
-          {keptNow && onGoogle && GOOGLE_SIGN_IN_LIVE && outcome && job && (
-            <div className="space-y-1.5">
-              <Button variant="outline" size="sm" className="h-auto min-h-9 w-full whitespace-normal py-1.5 sm:w-auto" onClick={() => onGoogle(job, outcome)} data-fit-google="">
-                {t("fitCheck.google", "Sign in with Google to keep it on every device")}
-              </Button>
-              <PurchaseTerms kind="signup" />
-            </div>
-          )}
-        </div>
-      );
-    }
+    // KEPT, AND SAID BEFORE IT WAS ADDED (round 9): the need screen says the
+    // résumé is kept in this browser for KEPT_RESUME_DAYS, with Forget it any
+    // time; under the answer only "Forget my résumé" stays, one press, beside
+    // "Use a different résumé" (resumeLinks). The boxed "Kept in this browser
+    // only" line and the Google offer with its Terms line are gone from the
+    // answer: 33 words a new visitor read before closing it.
+    if (kept === "device") return null;
     return (
       <div className="space-y-1" data-fit-keep="">
         <Button variant="outline" size="sm" className="w-full sm:w-auto" disabled={kept === "saving"} onClick={() => void keep()} data-fit-keep-button="">
@@ -484,7 +472,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
   const pasteDescription = (): ReactNode => (
     <div className="space-y-2" data-fit-paste-description="">
       {postingUrl && (
-        <Button asChild className="w-full sm:w-auto">
+        <Button asChild variant={stillAsking ? "outline" : "default"} className="w-full sm:w-auto">
           <a href={postingUrl} target="_blank" rel="noopener noreferrer" onClick={() => { awayForPosting.current = true; }} data-fit-open-posting="">
             <ExternalLink className="h-4 w-4" aria-hidden="true" /> {t("fitCheck.openPosting", "Open the posting")}
             <span className="sr-only"> {t("fitCheck.newTab", "(opens in a new tab)")}</span>
@@ -526,7 +514,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
       <button type="button" onClick={otherResume} className="text-xs text-primary underline underline-offset-2">
         {t("fitCheck.otherResume", "Use a different résumé")}
       </button>
-      {kept === "device" && !keptNow && (
+      {kept === "device" && (
         <button type="button" onClick={forget} className="text-xs text-muted-foreground underline underline-offset-2" data-fit-forget="">
           {t("fitCheck.forgetResume", "Forget my résumé")}
         </button>

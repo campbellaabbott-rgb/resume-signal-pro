@@ -47,7 +47,8 @@ it("a description that comes back on a later ask is scored with no paste", async
   let asks = 0;
   const description = vi.fn(async (fresh?: boolean) => (fresh && ++asks >= 2 ? JD : null));
   const scorePasted = open(description);
-  await screen.findByText(/couldn't get this job's description/);
+  // Said while it asks again (round 9), not "paste it".
+  await screen.findByText("Still getting this job's description…");
   await past(FIT_DESC_RETRY_MS[0] + 50);
   expect(scorePasted, "scored on an ask that found nothing").not.toHaveBeenCalled();
   await past(FIT_DESC_RETRY_MS[1] - FIT_DESC_RETRY_MS[0] + 50);
@@ -69,9 +70,11 @@ it("a reader already typing in the box is left alone", async () => {
 it("a posting with truly none stops asking after the last try", async () => {
   const description = vi.fn(async (_fresh?: boolean): Promise<string | null> => null);
   open(description);
-  await screen.findByText(/couldn't get this job's description/);
+  await screen.findByText("Still getting this job's description…");
   await past(FIT_DESC_RETRY_MS[2] + 5_000);
   expect(description.mock.calls.filter((c) => c[0] === true)).toHaveLength(FIT_DESC_RETRY_MS.length);
+  // Only now is the reader asked to paste it (round 9).
+  expect(await screen.findByText(/couldn't get this job's description/)).toBeTruthy();
 });
 
 it("back from the employer's page, the paste box has focus", async () => {

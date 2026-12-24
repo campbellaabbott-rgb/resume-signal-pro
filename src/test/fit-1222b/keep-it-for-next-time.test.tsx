@@ -11,8 +11,8 @@
  *    it on the next visit; past 7 days it is gone at the first read;
  *  - signed in, it is the account's matching résumé (the row Account.tsx and
  *    the morning queue write), which every device's board reads;
- *  - kept on the device, the panel offers Google sign-in to keep it on every
- *    device, with the Terms line in the same block;
+ *  - (the Google offer under the answer, with its Terms line, went in round 9
+ *    of Check fit 2026-12-23: the first answer says no more than it must);
  *  - /trust lists the copy with its clock.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -60,11 +60,10 @@ beforeEach(() => { sessionStorage.clear(); localStorage.clear(); upserts.length 
 afterEach(() => cleanup());
 
 describe("signed out: kept on this device, for the free report's 7 days", () => {
-  it("kept without a press since round 5; Forget it removes it and brings the press back", async () => {
-    panel({ onGoogle: vi.fn() });
-    expect(await screen.findByText(/Kept in this browser only, for 7 days\./)).toBeTruthy();
-    expect(keptResume()).toBe(RESUME);
-    fireEvent.click(screen.getByRole("button", { name: "Forget it" }));
+  it("kept without a press since round 5; Forget my résumé removes it and brings the press back", async () => {
+    panel();
+    fireEvent.click(await screen.findByRole("button", { name: "Forget my résumé" }));
+    expect(keptResume()).toBeNull();
     expect(localStorage.getItem(KEPT_RESUME_KEY)).toBeNull();
     expect(await screen.findByRole("button", { name: "Keep it for next time" })).toBeTruthy();
     expect(screen.getByText("Stays in this browser for 7 days. Forget it any time.")).toBeTruthy();
@@ -79,14 +78,6 @@ describe("signed out: kept on this device, for the free report's 7 days", () => 
     expect(screen.queryByRole("button", { name: "Keep it for next time" })).toBeNull();
   });
 
-  it("kept, it offers Google for every device, the Terms line beside it, and hands the page the answer", async () => {
-    const onGoogle = vi.fn();
-    panel({ onGoogle });
-    const google = await screen.findByRole("button", { name: "Sign in with Google to keep it on every device" });
-    expect(google.parentElement?.querySelector("[data-testid='purchase-terms']"), "the Terms line covers the press").toBeTruthy();
-    fireEvent.click(google);
-    expect(onGoogle).toHaveBeenCalledWith(JOB, SCORE);
-  });
 
   it("the board and the posting page find it on the next visit; past 7 days it is gone", async () => {
     expect(KEPT_RESUME_DAYS).toBe(REPORT_CACHE_DAYS);
@@ -148,7 +139,6 @@ describe("the Google round trip and the privacy page", () => {
     const jobs = readFileSync(resolve(__dirname, "../../pages/Jobs.tsx"), "utf8");
     expect(jobs).toMatch(/const fitReturn = useRef\(takeFitReturn\(\)\);/);
     expect(jobs).toMatch(/saveMatchingResume\(session\.user\.id, text\)[\s\S]{0,400}setFitCheckReturned\(back\.outcome\);\s*setFitCheckJob\(job\);/);
-    expect(jobs).toMatch(/signInWithGoogle\(`\$\{window\.location\.pathname\}\?\$\{params\.toString\(\)\}`, \{ termsShown: true \}\)/);
   });
 
   it("/trust lists the kept copy with its clock, in all nine locales", () => {
@@ -158,7 +148,7 @@ describe("the Google round trip and the privacy page", () => {
       const d = JSON.parse(readFileSync(resolve(__dirname, `../../i18n/locales/${l}.json`), "utf8"));
       const row = d.trustPage.retention.rows.boardKept;
       expect(row.howLong, l).toContain("{{reportDays}}");
-      for (const k of ["keep", "keepDeviceNote", "keptDevice", "forget", "google", "keptAccount"]) expect(d.fitCheck[k], `${l} fitCheck.${k}`).toBeTruthy();
+      for (const k of ["keep", "keepDeviceNote", "forgetResume", "keptAccount"]) expect(d.fitCheck[k], `${l} fitCheck.${k}`).toBeTruthy();
     }
   });
 });
