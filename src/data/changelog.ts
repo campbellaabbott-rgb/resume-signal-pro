@@ -23,6 +23,22 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  { id: "checkFitRemembersYourResumeForAWeekAndWaitsForASlowDescription", date: "2026-12-24", tags: ["improved", "fixed"] },
+  { id: "yourTrackerChecksYourFitOnEveryJobScoresPastedLinksAndLetsYouUndo", date: "2026-12-24", tags: ["new", "improved"] },
+  { id: "interviewsOpenTheirPrepSheetAndAddToYourCalendar", date: "2026-12-24", tags: ["new"] },
+  { id: "jobPagesShowAWholeTitleInSearchResults", date: "2026-12-23", tags: ["fixed"] },
+  { id: "checkFitScoresAJobRightWhereYouClickedIt", date: "2026-12-22", tags: ["new", "improved"] },
+  { id: "downloadedReportsCarryOurNameAndJobsForYouFollowsYourField", date: "2026-12-22", tags: ["fixed"] },
+  { id: "citySpellingsDayRatesAndAllYourMatchesInJobsForYou", date: "2026-12-21", tags: ["fixed"] },
+  { id: "yourAccountIsFourShortViewsTodayApplicationsResumeAndSettings", date: "2026-12-21", tags: ["improved"] },
+  { id: "addAJobToYourTrackerByPastingItsLink", date: "2026-12-21", tags: ["new"] },
+  { id: "iDidNotApplyTakesBackTheMarkAndSavingASearchIsOneTapOnAPhone", date: "2026-12-21", tags: ["new", "improved"] },
+  { id: "hourlyJobsShowUnderTheHourlyFilterAndPayPerVisitIsNoYearlySalary", date: "2026-12-21", tags: ["fixed"] },
+  { id: "aSearchFromYourResumeStartsInYourCityAndSaysWhenItWidens", date: "2026-12-21", tags: ["improved"] },
+  { id: "jobAlertsWorkWithAZipCodeAndLateOrFailedSendsAreFixed", date: "2026-12-21", tags: ["fixed"] },
+  { id: "signingOutOnASharedComputerClearsMoreAndTheAccountKeepsTheRightDays", date: "2026-12-21", tags: ["fixed"] },
+  { id: "aRefusedResumeFileSaysWhyAndInterviewQuestionsFitThePosting", date: "2026-12-21", tags: ["fixed", "improved"] },
+  { id: "moreEmployers264WithNursingAndCareJobs", date: "2026-12-21", tags: ["new"] },
   { id: "jobsForYouInYourAccountAndANewAccountGetsThereInOneStep", date: "2026-12-20", tags: ["new"] },
   { id: "theTrackerShowsWhatTheBoardKnowsAboutEachApplication", date: "2026-12-20", tags: ["new", "improved"] },
   { id: "yourMarketAndKnowYourNumberShowWhatPostingsForYourRoleState", date: "2026-12-20", tags: ["new"] },

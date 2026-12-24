@@ -1739,6 +1739,70 @@
     "arriveLogisticsIbottaAndSpotHeroJoinTheBoardAndTheHomepageLoadsSooner": {
       "title": "Jobs at Arrive Logistics, Ibotta and SpotHero join the board, and the homepage loads sooner",
       "description": "The board now reads Arrive Logistics and Ibotta from the hiring systems they post on today, so their jobs in Austin, Chicago and Denver are on the board, and it now lists SpotHero's jobs. On a first visit, the homepage now starts fetching the files it needs along with the page itself, instead of after the site's main script has run."
+    },
+    "yourAccountIsFourShortViewsTodayApplicationsResumeAndSettings": {
+      "title": "Your account is now four short views: Today, Applications, CV and Settings",
+      "description": "Your account used to be one long page. It now opens on Today, with what to do next, how many new jobs match your saved searches since your last visit, and jobs for you, and Applications, CV and Settings are one tap away at the top. Applications holds your tracker and the companies you follow, and CV holds your scans, your fix checklist and your market. Your saved searches and the switches for their emails are now in one place under Settings, called Saved searches and emails, with a list of every other email we may send you. Older links to a part of your account still open the right view."
+    },
+    "addAJobToYourTrackerByPastingItsLink": {
+      "title": "Add a job to your tracker by pasting its link",
+      "description": "Found a job somewhere else? Paste its link into your tracker and, when we can read the posting, we fill in the company and role for you to check before you press Add. If the job is on our board, your tracker also tells you whether its posting is still up, as it does for a job you save there. On sites we can't read, the link is kept with the application and you only type the company and role."
+    },
+    "iDidNotApplyTakesBackTheMarkAndSavingASearchIsOneTapOnAPhone": {
+      "title": "Clicked Apply but didn't apply? Undo it in one tap, and save a search in one tap on your phone",
+      "description": "When you're signed in and click Apply on a job, we mark it as applied in your tracker and tell you when you come back to the job board. That notice now has an I didn't apply button, which puts your tracker back as it was. If the mark couldn't be saved, we no longer say that it was. On a phone, Save this search now sits beside your filters, where before you had to open the Filters panel to find it."
+    },
+    "hourlyJobsShowUnderTheHourlyFilterAndPayPerVisitIsNoYearlySalary": {
+      "title": "The hourly pay filter finds the hourly jobs it was missing, and pay per visit is no longer shown as a yearly salary",
+      "description": "Many U.S. job postings give an amount that can only be an hourly rate without saying it is per hour, and our hourly pay filter missed them. We now read those amounts as hourly, so the jobs come up when you filter for hourly pay. Pay per visit or per point is no longer turned into a yearly salary, which made some jobs look far better paid than the posting said. Some employers leave the city out of their job listings: when the posting's own web address names the city and state, we now show them, and a search for that city can find the job."
+    },
+    "aSearchFromYourResumeStartsInYourCityAndSaysWhenItWidens": {
+      "title": "A job search from your CV starts in your city, and tells you when it looks further",
+      "description": "When your CV names your city, a job search from your CV now starts there, where it used to start with your whole state. If only a few jobs match in your city, it widens to the state, and if few match there too, to remote jobs, but only when the wider search finds more. Each time it widens, the page says so and names the place it now covers. Your market, in your account, starts in your city in the same way."
+    },
+    "jobAlertsWorkWithAZipCodeAndLateOrFailedSendsAreFixed": {
+      "title": "Job alerts work with a ZIP code, delayed ones go out sooner, and Claude and ChatGPT can check a longer list of job links",
+      "description": "A job alert set up with a U.S. ZIP code never found anything, because our job board looks places up by name. It now watches the state that ZIP code is in, its emails name that state, and alerts already set up with a ZIP code start working too. One email that failed to send could stop other people's job alerts from going out, and an alert we ran out of time to send could wait about six hours; now the others still go out, and a delayed one goes out the next hour. When you ask Claude or ChatGPT to check a list of employers' job links through our connector, it now looks up every link it is sent, not only the first ten."
+    },
+    "signingOutOnASharedComputerClearsMoreAndTheAccountKeepsTheRightDays": {
+      "title": "Account fixes: more privacy on a shared computer, the right interview day, and changes that didn't save now say so",
+      "description": "On a shared computer, if you signed out and someone else signed in without reloading the page, they could see the companies you follow. Your recent searches and the jobs you opened also stayed in the browser after you signed out, a save still waiting for a sign-in could go into the next person's account, and a rewritten CV or a report could stay in the open tab. This is fixed: followed companies show only in the account they belong to, and signing out clears the rest. In the Americas, interview prep could show the day before your interview, and an application you added by hand in the evening could count toward the next week's goal; both now use the day on your own calendar. If a new stage, a fit check, a ticked fix or a scan's new name can't be saved, your account now tells you instead of showing it as saved."
+    },
+    "aRefusedResumeFileSaysWhyAndInterviewQuestionsFitThePosting": {
+      "title": "If we can't read your CV file we tell you why, and interview questions fit the job you opened",
+      "description": "When a CV file can't be read, the job board and the page where you upload it after paying now tell you why, for example that it is locked with a password, damaged or in the old Word format. Before, the job board said that there wasn't enough text, and the page after paying could show a technical error. The interview questions you ask for on a job are now written from that posting and for that employer, in the language you use the site in; before, they were written from the job title alone, and in English. Tailoring tips now come in your language too, and tailoring notes in Hindi, Polish and other alphabets no longer come out as a garbled PDF."
+    },
+    "moreEmployers264WithNursingAndCareJobs": {
+      "title": "264 more employers on the job board, with many nursing and care jobs",
+      "description": "We added the job boards of 264 more employers, among them YMCA of Greater Boston, Compass Health Network, HOLT Group and Girl Scouts of Colorado. Many of them are hiring nurses and caregivers, and some have jobs in Chicago, Colorado and Austin. We read the jobs from the board each employer posts them on, and Apply takes you there. The few that are staffing agencies are labelled as agencies."
+    },
+    "citySpellingsDayRatesAndAllYourMatchesInJobsForYou": {
+      "title": "City searches understand more spellings, day rates are no longer shown as hourly, and Jobs for you shows all your matches",
+      "description": "A search for a city now also finds jobs whose employers write it another way, such as Saint Louis for St. Louis or MA - Boston for Boston. Pay stated per day is no longer read as an hourly rate, and pay already on the board is being read again with this rule. Jobs for you, in your account, could show only one or two of your matches when our scorer was slow to start; it now scores faster and asks once more when a batch fails, so you see all of them. In your tracker, marking a job you saved from the board as applied now moves that row on, and a second link you paste no longer keeps the first job's role. The companies page now says when it could not load, and emails about your subscription open your plan in your account."
+    },
+    "checkFitScoresAJobRightWhereYouClickedIt": {
+      "title": "Check fit scores a job right where you clicked it",
+      "description": "Check fit on the job board no longer sends you off to another page. If we already have your CV, one click opens the answer beside the job: how well you fit, what you already have, what to add, and buttons to tailor your CV for this job or open the full report. On a phone it opens as a sheet from the bottom of the screen. If we don't have your CV yet, you add it once, as a file, by dropping it in or by pasting its text, and from then on every job on the board shows your fit. If your CV is only on LinkedIn, the panel shows how to save it as a PDF. When something gets in the way, such as a job with no description or too many checks in an hour, the panel now says what happened and what you can do next, instead of leaving you on an error."
+    },
+    "downloadedReportsCarryOurNameAndJobsForYouFollowsYourField": {
+      "title": "Downloaded reports carry our name, and Jobs for you follows your field",
+      "description": "The Career Snapshot and Graduate Game Plan PDFs you download were signed with another name at the bottom; they now say Resume Booster. In your account, Jobs for you now looks again when you change your industry, and it no longer suggests a job you are already tracking. When more than one of your saved searches has new jobs, we no longer add their counts into one total, since one job can match two searches: each search shows its own count. Saving a version of your CV now speaks the language you use the site in, and if the save fails it says so and lets you try again. The Scan credits tile shows only when you have credits. The CV checker no longer opens, for some visitors, with a claim about why candidates get rejected that nothing on our site backs up."
+    },
+    "jobPagesShowAWholeTitleInSearchResults": {
+      "title": "Job pages show a whole title in search results",
+      "description": "When a job's title is too long for a search result, we used to cut it wherever the limit fell, sometimes in the middle of a phrase or with a bracket left open. It is now cut where one part of the title ends, such as at a comma or a dash, so you can tell what the job is before you click. A place with an empty part, such as Santiago, , Chile, is now written without the extra comma."
+    },
+    "checkFitRemembersYourResumeForAWeekAndWaitsForASlowDescription": {
+      "title": "Check fit remembers your CV for a week and waits for a slow job description",
+      "description": "After your first check, your CV is kept in this browser for 7 days, so every later Check fit is one click, and Forget my CV sits under every answer. Signing out forgets it too. Some employers' sites send a job's description a few seconds late: Check fit now says it is still getting the description, asks again on its own and scores the job as soon as the text arrives, and asks you to paste it only if it never comes. A job page with no description offers Open the posting and a box to paste it in, and a pasted description is scored at once. The answer is shorter and leads with how well you fit, as the job card does, with the score out of 100 shown when you point at it. If a check takes too long you get a Try again button instead of a spinner that never stops, and a score that arrives after you close the panel still shows on the card. On a phone, the job you tapped stays where it was while the list updates, and with a keyboard, Escape closes the panel and takes you back to the job you were on. A search you type yourself is no longer narrowed to the city on your CV."
+    },
+    "yourTrackerChecksYourFitOnEveryJobScoresPastedLinksAndLetsYouUndo": {
+      "title": "Your tracker checks your fit on every job, scores pasted links, and lets you undo",
+      "description": "Every job in your tracker now offers Check fit and the Apply kit whenever your account has a CV to match, including one you pasted in. A job you add by pasting its link is scored against your CV when we can read the posting, and shows its fit. Do next now comes to an end: it suggests a follow-up first, then offers Mark no response once a follow-up has had seven quiet days or an application has had thirty, and a job you saved but no longer want can be marked Not interested. Each of these has Undo, and so does deleting a job: the row goes away for a few seconds with an Undo button before it is deleted, and if the delete fails, the row comes back."
+    },
+    "interviewsOpenTheirPrepSheetAndAddToYourCalendar": {
+      "title": "Interviews open their prep sheet and add to your calendar",
+      "description": "Each upcoming interview in your account now links straight to its prep sheet. Add to calendar saves a calendar file made on your own device, with nothing sent to us or anyone else, and a Google Calendar link opens with only the role, the company and the date filled in. Your settings no longer show a morning email box for the Apply Agent, which is switched off, so the box did nothing."
     }
   }
 }
