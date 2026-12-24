@@ -36,7 +36,7 @@ vi.mock("@/integrations/supabase/client", () => {
   return { supabase: { from: () => chain, functions: { invoke: async () => ({ data: null, error: null }) } } };
 });
 
-import { ApplyQueuePanel } from "@/components/account/ApplyQueuePanel";
+import { ApplyQueuePanel, resetApplyQueueCache } from "@/components/account/ApplyQueuePanel";
 import accountEn from "../i18n/shards/account/en.json";
 
 const root = resolve(__dirname, "../..");
@@ -131,7 +131,8 @@ describe("S14X-165: with the agent switched off, no unsent packet reads as about
     await act(async () => { for (let i = 0; i < 3; i++) await new Promise((r) => setTimeout(r, 0)); });
     return document.body.textContent ?? "";
   };
-  afterEach(() => { cleanup(); sw.on = null; db.rows = []; });
+  // Switched off, the panel keeps what it read for the session (B14): each case is a fresh session.
+  afterEach(() => { cleanup(); sw.on = null; db.rows = []; resetApplyQueueCache(); sessionStorage.clear(); });
 
   it("a ready packet says it was not sent and to apply from the link, with no ready count", async () => {
     db.rows = [packet({ id: 1 }), packet({ id: 2, status: "blocked", blockers: [{ kind: "missing-standing", detail: "Add your notice period" }] })];
