@@ -170,9 +170,9 @@ describe("Emails & alerts", () => {
     h.mandate = { user_id: "u-1", active: true, email_opt_in: true };
     page(<NotificationsPanel />);
     await bellThere();
-    expect(screen.getByText("Apply Agent morning shortlist email")).toBeTruthy();
-    // The agent is switched off (APPLY_AGENT_ON false): the row says it is not sent.
-    expect(document.querySelector("[data-notif-agent-off]")).not.toBeNull();
+    // The agent is switched off (APPLY_AGENT_ON false): its morning-email box is not shown (B10, 2026-12-24).
+    expect(screen.queryByText("Apply Agent morning shortlist email")).toBeNull();
+    expect(document.querySelector("[data-notif-agent]")).toBeNull();
     const other = document.querySelector("[data-notif-other]")!;
     for (const row of ["job-alerts", "scan-reports", "account"]) expect(other.querySelector(`[data-notif-other-row="${row}"]`), row).not.toBeNull();
   });
@@ -229,16 +229,6 @@ describe("Emails & alerts", () => {
     fireEvent.click(await bellThere());
     await waitFor(() => expect(h.toastError).toHaveBeenCalledWith(expect.stringMatching(/not saved.*too long/)));
     expect(isOn()).toBe(false);
-  });
-
-  it("revert: the morning email's refused switch goes back and says so", async () => {
-    h.mandate = { user_id: "u-1", active: true, email_opt_in: false };
-    h.write = () => Promise.resolve({ data: null, error: { message: "permission denied" } });
-    page(<NotificationsPanel />);
-    const box = (await screen.findByText("Apply Agent morning shortlist email")).closest("label")!.querySelector("input")!;
-    fireEvent.click(box);
-    await waitFor(() => expect(h.toastError).toHaveBeenCalledWith(expect.stringMatching(/morning email/)));
-    expect(box.checked).toBe(false);
   });
 
   it("double: a switch is held while its write is in flight, so a second press sends nothing", async () => {
