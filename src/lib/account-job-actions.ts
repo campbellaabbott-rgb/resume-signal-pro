@@ -7,7 +7,7 @@
  * same row:
  *
  *  - a tracker save is a user_applications row, status "saved", with the
- *    posting's id, link and place and the latest scan as the version sent; a
+ *    posting's id, link and place and the matching résumé as the version sent; a
  *    23505 (the posting is already tracked) is "already saved", not a failure;
  *  - an alert is a user_job_searches row named by searchName, its digest on at
  *    the daily cadence, written with the page's language (writeWithDigestLocale);
@@ -35,16 +35,53 @@ const table = (name: string) => (supabase as unknown as { from: (t: string) => a
 export interface TrackerJob { id: string; company: string; title: string; applyUrl: string; location: string | null }
 export type TrackerSaveResult = { ok: true; already: boolean; row: Record<string, unknown> | null } | { ok: false };
 
-export async function saveJobToTracker(userId: string, job: TrackerJob): Promise<TrackerSaveResult> {
-  let latestScan: { id: string; ats_score: number | null } | null = null;
+/** A scan as "version sent" stamps it on a row. */
+export interface SentVersion { id: string; ats_score: number | null }
+
+/**
+ * THE VERSION SENT IS THE MATCHING RÉSUMÉ (acct 2026-12-24). A row is stamped
+ * with the résumé the account matches with, in the page's own order: pasted
+ * text (no scan, so no version), then the pinned scan, then the newest scan
+ * holding its text, then the newest scan. It stamped the newest scan, which
+ * for a pasted or pinned résumé is a document that was never sent, and
+ * "Which résumé gets interviews" learnt from it.
+ */
+export function matchingVersion<S extends { id: string; resume_text?: string | null }>(
+  matching: { scanId: string | null; text: string | null },
+  scans: readonly S[],
+  pinned?: S | null,
+): S | null {
+  if (matching.text) return null;
+  if (matching.scanId) return scans.find((s) => s.id === matching.scanId) ?? (pinned?.id === matching.scanId ? pinned : null) ?? null;
+  return scans.find((s) => s.resume_text) ?? scans[0] ?? null;
+}
+
+/** The account's matching version, read for a save made away from the page's own state. */
+async function readMatchingVersion(userId: string): Promise<SentVersion | null> {
+  let p: { matching_scan_id?: string | null; matching_resume_text?: string | null } | null = null;
   try {
-    // Only what the row carries: the résumé text is not read for a save.
-    const { data: scans } = await table("user_scans")
-      .select("id, ats_score")
-      .order("created_at", { ascending: false })
-      .limit(1);
-    latestScan = (scans as Array<{ id: string; ats_score: number | null }> | null)?.[0] ?? null;
-  } catch { /* fine without */ }
+    const { data: prof } = await table("user_profiles").select("matching_scan_id, matching_resume_text").eq("user_id", userId).maybeSingle();
+    p = prof as typeof p;
+  } catch { /* unread: the default order */ }
+  if (p?.matching_resume_text) return null;
+  if (p?.matching_scan_id) {
+    const { data } = await table("user_scans").select("id, ats_score").eq("id", p.matching_scan_id).maybeSingle();
+    return (data as SentVersion | null) ?? null;
+  }
+  try {
+    const { data: withText } = await table("user_scans").select("id, ats_score")
+      .not("resume_text", "is", null).order("created_at", { ascending: false }).limit(1);
+    const first = (withText as SentVersion[] | null)?.[0];
+    if (first) return first;
+  } catch { /* the newest scan, below */ }
+  const { data: scans } = await table("user_scans").select("id, ats_score").order("created_at", { ascending: false }).limit(1);
+  return (scans as SentVersion[] | null)?.[0] ?? null;
+}
+
+export async function saveJobToTracker(userId: string, job: TrackerJob): Promise<TrackerSaveResult> {
+  let latestScan: SentVersion | null = null;
+  // Only what the row carries: the résumé text decides nothing but which version it is.
+  try { latestScan = await readMatchingVersion(userId); } catch { /* fine without */ }
   const row = {
     user_id: userId,
     company: job.company,
@@ -80,15 +117,42 @@ export async function enrichTrackedJob(
     out.job_posting = description.slice(0, 20000);
     await table("user_applications").update({ job_posting: out.job_posting }).eq("user_id", userId).eq("job_id", jobId);
     if (!resumeText) return out;
-    const { data: fit } = await supabase.functions.invoke("application-fit", { body: { jobPosting: description, resumeText } });
-    if ((fit as { success?: boolean } | null)?.success) {
-      const { pct, missing } = (fit as { data: { pct: number | null; missing: string[] } }).data;
-      await table("user_applications").update({ fit_pct: pct, fit_missing: missing }).eq("user_id", userId).eq("job_id", jobId);
-      out.fit_pct = pct;
-      out.fit_missing = missing;
+    const fit = await scoreFit(description, resumeText);
+    if (fit) {
+      await table("user_applications").update({ fit_pct: fit.pct, fit_missing: fit.missing }).eq("user_id", userId).eq("job_id", jobId);
+      out.fit_pct = fit.pct;
+      out.fit_missing = fit.missing;
     }
   } catch { /* a bonus, never an error */ }
   return out;
+}
+
+/** The deterministic fit check (application-fit), or null when it did not answer. */
+async function scoreFit(posting: string, resumeText: string): Promise<{ pct: number | null; missing: string[] } | null> {
+  const { data: fit } = await supabase.functions.invoke("application-fit", { body: { jobPosting: posting, resumeText } });
+  if (!(fit as { success?: boolean } | null)?.success) return null;
+  const { pct, missing } = (fit as { data: { pct: number | null; missing: string[] } }).data;
+  return { pct, missing: Array.isArray(missing) ? missing : [] };
+}
+
+/**
+ * The same fit, for a row added by its link (acct 2026-12-24): keyed by the
+ * row's id, since a pasted link need not be a board posting. Silent on any
+ * failure; null when nothing was stored.
+ */
+export async function fitTrackedRow(
+  rowId: string,
+  posting: string,
+  resumeText: string | null,
+): Promise<{ fit_pct: number | null; fit_missing: string[] } | null> {
+  if (!resumeText || posting.trim().length < 100) return null;
+  try {
+    const fit = await scoreFit(posting, resumeText);
+    if (!fit) return null;
+    const res = await table("user_applications").update({ fit_pct: fit.pct, fit_missing: fit.missing }).eq("id", rowId).select("id");
+    if (res?.error || (Array.isArray(res?.data) && res.data.length === 0)) return null;
+    return { fit_pct: fit.pct, fit_missing: fit.missing };
+  } catch { return null; }
 }
 
 /**

@@ -248,6 +248,18 @@
     "kitNotSaved": "This kit isn't saved yet. Copy or download it now: it is lost if you leave this page.",
     "kitSaveAgain": "Try saving again",
     "kitSaved": "Kit saved.",
-    "kitStillNotSaved": "Still not saved. Copy what you need, then try again."
+    "kitStillNotSaved": "Still not saved. Copy what you need, then try again.",
+    "followUpDraftNoRole": "Subject: Following up on my application\n\nHi {{company}} team,\n\nI applied to {{company}}{{when}} and remain very interested. I'd welcome any update on where the process stands — and I'm happy to provide anything further that would be useful.\n\nThank you for your time.",
+    "doFollowUpNoRole": "{{company}} has been quiet for {{n}} days — a short follow-up keeps your application warm",
+    "doSavedNoRole": "Saved {{n}} days ago and not applied yet: {{company}}",
+    "doInterviewTodayNoRole": "Interview with {{company}} today",
+    "doInterviewInNoRole_one": "Interview with {{company}} tomorrow",
+    "doInterviewInNoRole_other": "Interview with {{company}} in {{count}} days",
+    "markNoResponse": "Mark no response",
+    "noResponseMarked": "Marked as no response: {{company}}.",
+    "notInterested": "Not interested",
+    "notInterestedDone": "Removed {{company}} from your tracker.",
+    "rowDeleted": "Deleted {{company}} from your tracker.",
+    "undo": "Undo"
   }
 }

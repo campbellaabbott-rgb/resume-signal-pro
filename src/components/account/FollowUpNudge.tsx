@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import { Copy, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import { date as fmtDate } from "@/lib/format";
-import { daysQuiet, needsFollowUp, type FollowUpRow } from "@/lib/follow-up";
+import { daysQuiet, followUpDraft, needsFollowUp, type FollowUpRow } from "@/lib/follow-up";
 
 export interface NudgeRow extends FollowUpRow { id: string; company: string | null; role: string | null }
 
@@ -29,9 +29,8 @@ export function FollowUpNudge({ app, onMarked, now }: { app: NudgeRow; onMarked:
   // row moved back to Applied is not the day the person applied: with no
   // applied_at the letter names no date.
   const when = app.applied_at ? fmtDate(app.applied_at, { lng: i18n.language }) : "";
-  const draft = t("accountView.followUpDraft",
-    "Subject: Following up on my {{role}} application\n\nHi {{company}} team,\n\nI applied for the {{role}} role{{when}} and remain very interested. I'd welcome any update on where the process stands — and I'm happy to provide anything further that would be useful.\n\nThank you for your time.",
-    { role: app.role ?? "", company: app.company ?? "", when: when ? t("accountView.followUpWhen", " on {{date}}", { date: when }) : "" });
+  const draft = followUpDraft((k, d, o) => t(k, d, o) as string, app,
+    when ? t("accountView.followUpWhen", " on {{date}}", { date: when }) : "");
   // No clipboard (an older browser, a page not served over https) throws
   // before any promise exists: it is the same "copy it by hand" answer.
   const copy = () => {

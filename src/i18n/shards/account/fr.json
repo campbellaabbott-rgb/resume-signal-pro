@@ -260,6 +260,19 @@
     "kitNotSaved": "Ce dossier n'est pas encore enregistré. Copiez-le ou téléchargez-le maintenant : il est perdu si vous quittez cette page.",
     "kitSaveAgain": "Réessayer l'enregistrement",
     "kitSaved": "Dossier enregistré.",
-    "kitStillNotSaved": "Toujours pas enregistré. Copiez ce qu'il vous faut, puis réessayez."
+    "kitStillNotSaved": "Toujours pas enregistré. Copiez ce qu'il vous faut, puis réessayez.",
+    "followUpDraftNoRole": "Objet : Suivi de ma candidature\n\nBonjour à l'équipe {{company}},\n\nJ'ai postulé chez {{company}}{{when}} et ce poste m'intéresse toujours vivement. Toute information sur l'avancement du processus serait la bienvenue, et je fournirai volontiers tout complément utile.\n\nMerci pour votre temps.",
+    "doFollowUpNoRole": "{{company}} est silencieux depuis {{n}} jours — une courte relance entretient votre candidature",
+    "doSavedNoRole": "Enregistré il y a {{n}} jours sans candidature : {{company}}",
+    "doInterviewTodayNoRole": "Entretien avec {{company}} aujourd'hui",
+    "doInterviewInNoRole_one": "Entretien avec {{company}} demain",
+    "doInterviewInNoRole_other": "Entretien avec {{company}} dans {{count}} jours",
+    "doInterviewInNoRole_many": "Entretien avec {{company}} dans {{count}} jours",
+    "markNoResponse": "Marquer sans réponse",
+    "noResponseMarked": "Marqué sans réponse : {{company}}.",
+    "notInterested": "Pas intéressé",
+    "notInterestedDone": "{{company}} retiré de votre suivi.",
+    "rowDeleted": "{{company}} supprimé de votre suivi.",
+    "undo": "Annuler"
   }
 }

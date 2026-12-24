@@ -260,6 +260,19 @@
     "kitNotSaved": "Este kit ainda não foi salvo. Copie ou baixe agora: ele se perde se você sair desta página.",
     "kitSaveAgain": "Tentar salvar de novo",
     "kitSaved": "Kit salvo.",
-    "kitStillNotSaved": "Ainda não foi salvo. Copie o que precisar e tente de novo."
+    "kitStillNotSaved": "Ainda não foi salvo. Copie o que precisar e tente de novo.",
+    "followUpDraftNoRole": "Assunto: Acompanhamento da minha candidatura\n\nOlá, equipe da {{company}},\n\nMe candidatei na {{company}}{{when}} e continuo muito interessado. Gostaria de saber em que pé está o processo e fico à disposição para enviar qualquer informação adicional que ajude.\n\nObrigado pelo seu tempo.",
+    "doFollowUpNoRole": "{{company}} está em silêncio há {{n}} dias — um follow-up curto mantém sua candidatura ativa",
+    "doSavedNoRole": "Salvo há {{n}} dias sem candidatura: {{company}}",
+    "doInterviewTodayNoRole": "Entrevista com {{company}} hoje",
+    "doInterviewInNoRole_one": "Entrevista com {{company}} amanhã",
+    "doInterviewInNoRole_other": "Entrevista com {{company}} em {{count}} dias",
+    "doInterviewInNoRole_many": "Entrevista com {{company}} em {{count}} dias",
+    "markNoResponse": "Marcar sem resposta",
+    "noResponseMarked": "Marcado como sem resposta: {{company}}.",
+    "notInterested": "Não tenho interesse",
+    "notInterestedDone": "{{company}} saiu do seu acompanhamento.",
+    "rowDeleted": "{{company}} foi excluída do seu acompanhamento.",
+    "undo": "Desfazer"
   }
 }
