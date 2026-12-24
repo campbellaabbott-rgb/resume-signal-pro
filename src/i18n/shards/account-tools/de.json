@@ -176,6 +176,10 @@
     "ivCalGoogle": "Google Kalender",
     "ivCalGoogleHint": "Öffnet Google Kalender nur mit Stelle, Unternehmen und Datum.",
     "ivCalSummary": "Vorstellungsgespräch: {{role}} bei {{company}}",
-    "ivCalSummaryNoRole": "Vorstellungsgespräch bei {{company}}"
+    "ivCalSummaryNoRole": "Vorstellungsgespräch bei {{company}}",
+    "pastePostingLabel": "Fügen Sie die Stellenanzeige ein",
+    "pastePostingSave": "Stellenanzeige speichern",
+    "pastePostingMin": "Mindestens {{n}} Zeichen: Fügen Sie die ganze Anzeige ein.",
+    "pastePostingFailed": "Die Stellenanzeige wurde nicht gespeichert. Versuchen Sie es in einer Minute erneut."
   }
 }

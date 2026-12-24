@@ -273,6 +273,15 @@
     "notInterested": "Pas intéressé",
     "notInterestedDone": "{{company}} retiré de votre suivi.",
     "rowDeleted": "{{company}} supprimé de votre suivi.",
-    "undo": "Annuler"
+    "undo": "Annuler",
+    "kitNeedsPro": "Les kits de candidature sont inclus dans Pro, et Pro n'est pas actif sur ce compte pour le moment.",
+    "kitAiDown": "Le service d'IA ne peut pas traiter de demandes pour le moment. Réessayez plus tard.",
+    "kitBusy": "Le service d'IA est occupé. Réessayez dans quelques minutes.",
+    "kitGroundingRefused": "Nous n'avons pas livré ce kit : il ajoutait des détails que votre CV ne montre pas. Essayez de le refaire.",
+    "kitTryInMinutes": "Trop de demandes pour l'instant. Réessayez dans environ {{minutes}} minutes.",
+    "kitOpen": "Votre kit de candidature pour ce poste",
+    "kitMakeAgain": "Le refaire",
+    "kitUnreadableHere": "Le kit enregistré sur ce poste n'a pas pu être lu. Refaites-le pour le remplacer.",
+    "answersNotSaved": "Ces réponses ne sont pas encore enregistrées. Copiez-les maintenant : elles sont perdues si vous quittez cette page."
   }
 }

@@ -176,6 +176,10 @@
     "ivCalGoogle": "Kalendaryo ng Google",
     "ivCalGoogleHint": "Binubuksan ang Google Calendar na ang posisyon, kompanya at petsa lang ang nakalagay.",
     "ivCalSummary": "Interview: {{role}} sa {{company}}",
-    "ivCalSummaryNoRole": "Interview sa {{company}}"
+    "ivCalSummaryNoRole": "Interview sa {{company}}",
+    "pastePostingLabel": "I-paste ang job posting",
+    "pastePostingSave": "I-save ang posting",
+    "pastePostingMin": "Hindi bababa sa {{n}} na character: i-paste ang buong posting.",
+    "pastePostingFailed": "Hindi na-save ang posting. Subukan ulit pagkalipas ng isang minuto."
   }
 }

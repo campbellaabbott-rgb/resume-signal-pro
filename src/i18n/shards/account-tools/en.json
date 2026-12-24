@@ -176,6 +176,10 @@
     "ivCalGoogle": "Google Calendar",
     "ivCalGoogleHint": "Opens Google Calendar with only the role, the company and the date filled in.",
     "ivCalSummary": "Interview: {{role}} at {{company}}",
-    "ivCalSummaryNoRole": "Interview at {{company}}"
+    "ivCalSummaryNoRole": "Interview at {{company}}",
+    "pastePostingLabel": "Paste the job posting",
+    "pastePostingSave": "Save the posting",
+    "pastePostingMin": "At least {{n}} characters: paste the whole posting.",
+    "pastePostingFailed": "The posting wasn't saved. Try again in a minute."
   }
 }

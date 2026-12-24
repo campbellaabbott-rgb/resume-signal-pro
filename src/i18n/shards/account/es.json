@@ -273,6 +273,15 @@
     "notInterested": "No me interesa",
     "notInterestedDone": "{{company}} se quitó de tu seguimiento.",
     "rowDeleted": "{{company}} se eliminó de tu seguimiento.",
-    "undo": "Deshacer"
+    "undo": "Deshacer",
+    "kitNeedsPro": "Los kits de candidatura vienen con Pro, y Pro no está activo en esta cuenta ahora mismo.",
+    "kitAiDown": "El servicio de IA no puede atender solicitudes ahora mismo. Inténtalo más tarde.",
+    "kitBusy": "El servicio de IA está ocupado. Inténtalo dentro de unos minutos.",
+    "kitGroundingRefused": "No entregamos este kit: seguía añadiendo datos que tu currículum no muestra. Prueba a generarlo de nuevo.",
+    "kitTryInMinutes": "Demasiadas solicitudes ahora mismo. Inténtalo dentro de unos {{minutes}} minutos.",
+    "kitOpen": "Tu kit de candidatura para este empleo",
+    "kitMakeAgain": "Generarlo de nuevo",
+    "kitUnreadableHere": "No se pudo leer el kit guardado en este empleo. Genéralo de nuevo para reemplazarlo.",
+    "answersNotSaved": "Estas respuestas aún no están guardadas. Cópialas ahora: se pierden si sales de esta página."
   }
 }

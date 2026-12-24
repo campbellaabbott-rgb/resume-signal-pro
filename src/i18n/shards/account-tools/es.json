@@ -177,6 +177,10 @@
     "ivCalGoogle": "Google Calendar",
     "ivCalGoogleHint": "Abre Google Calendar solo con el puesto, la empresa y la fecha.",
     "ivCalSummary": "Entrevista: {{role}} en {{company}}",
-    "ivCalSummaryNoRole": "Entrevista en {{company}}"
+    "ivCalSummaryNoRole": "Entrevista en {{company}}",
+    "pastePostingLabel": "Pega la oferta de empleo",
+    "pastePostingSave": "Guardar la oferta",
+    "pastePostingMin": "Al menos {{n}} caracteres: pega la oferta completa.",
+    "pastePostingFailed": "La oferta no se guardó. Inténtalo de nuevo en un minuto."
   }
 }

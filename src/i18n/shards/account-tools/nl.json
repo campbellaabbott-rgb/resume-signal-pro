@@ -176,6 +176,10 @@
     "ivCalGoogle": "Google Agenda",
     "ivCalGoogleHint": "Opent Google Agenda met alleen de functie, het bedrijf en de datum ingevuld.",
     "ivCalSummary": "Sollicitatiegesprek: {{role}} bij {{company}}",
-    "ivCalSummaryNoRole": "Sollicitatiegesprek bij {{company}}"
+    "ivCalSummaryNoRole": "Sollicitatiegesprek bij {{company}}",
+    "pastePostingLabel": "Plak de vacaturetekst",
+    "pastePostingSave": "Vacaturetekst bewaren",
+    "pastePostingMin": "Minstens {{n}} tekens: plak de hele vacature.",
+    "pastePostingFailed": "De vacaturetekst is niet bewaard. Probeer het over een minuut opnieuw."
   }
 }
