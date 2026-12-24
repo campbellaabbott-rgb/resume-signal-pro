@@ -18,6 +18,7 @@
  * nothing is sent to the employer or anyone else.
  */
 import { useEffect, useMemo, useState } from "react";
+import { OPEN_PREP_EVENT, prepAnchorId } from "@/lib/account-views";
 import { useTranslation } from "react-i18next";
 import { Activity, ClipboardCopy, GraduationCap, Loader2, Printer, Quote, CircleDashed } from "lucide-react";
 import { toast } from "sonner";
@@ -97,7 +98,13 @@ export function InterviewPrepPanel(props: InterviewPrepPanelProps) {
 function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: InterviewPrepPanelProps) {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
-  const [open, setOpen] = useState(defaultOpen);
+  // Opened by the Interviews card: on arrival from #prep-<id>, or by its event when this view is already mounted.
+  const [open, setOpen] = useState(() => defaultOpen || (typeof window !== "undefined" && window.location.hash === `#${prepAnchorId(app.id)}`));
+  useEffect(() => {
+    const on = (e: Event) => { if ((e as CustomEvent<string>).detail === app.id) setOpen(true); };
+    window.addEventListener(OPEN_PREP_EVENT, on);
+    return () => window.removeEventListener(OPEN_PREP_EVENT, on);
+  }, [app.id]);
   const posting = (app.job_posting ?? "").trim();
   const resume = (resumeText ?? "").trim();
   const canFit = posting.length >= 100 && resume.length >= 100;
@@ -248,7 +255,7 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: Inte
   );
 
   return (
-    <div className="mt-2" data-testid="interview-prep">
+    <div className="mt-2 scroll-mt-28" data-testid="interview-prep" id={prepAnchorId(app.id)}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}

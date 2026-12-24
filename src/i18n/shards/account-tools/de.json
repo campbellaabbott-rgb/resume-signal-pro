@@ -168,6 +168,14 @@
     "negLevelLeftOut": "{{n}} weitere Stellenanzeigen nennen im Titel eine andere Stufe, etwa Senior oder Praktikum, und werden nicht mitgezählt.",
     "negOfferUnderPosting": "Ihr Angebot liegt unter dem niedrigsten Gehalt, das diese Stellenanzeige selbst nennt. Das ist das stärkste Argument, das Sie ansprechen können.",
     "mktPayLevelLeftOut_one": "Bei diesen Gehaltszahlen außen vor: {{n}} Stellenanzeige auf einer anderen Stufe als Ihre Erfahrung.",
-    "mktPayLevelLeftOut_other": "Bei diesen Gehaltszahlen außen vor: {{n}} Stellenanzeigen auf einer anderen Stufe als Ihre Erfahrung."
+    "mktPayLevelLeftOut_other": "Bei diesen Gehaltszahlen außen vor: {{n}} Stellenanzeigen auf einer anderen Stufe als Ihre Erfahrung.",
+    "ivCalPrep": "Vorbereitungsblatt",
+    "ivCalPrepFor": "Vorbereitungsblatt für das Gespräch bei {{company}} öffnen",
+    "ivCalAdd": "Zum Kalender hinzufügen",
+    "ivCalAddHint": "Speichert eine Kalenderdatei, die auf Ihrem Gerät erstellt wird. Nichts wird an uns oder an andere gesendet.",
+    "ivCalGoogle": "Google Kalender",
+    "ivCalGoogleHint": "Öffnet Google Kalender nur mit Stelle, Unternehmen und Datum.",
+    "ivCalSummary": "Vorstellungsgespräch: {{role}} bei {{company}}",
+    "ivCalSummaryNoRole": "Vorstellungsgespräch bei {{company}}"
   }
 }
