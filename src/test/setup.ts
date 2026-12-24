@@ -29,6 +29,7 @@ if (typeof window !== "undefined") {
   Object.defineProperty(window, "localStorage", { value: localStorageMock, writable: true });
 }
 import { strayPdfSweeper } from "./helpers/stray-test-pdfs";
+import { forgetSessionCurves } from "@/lib/board-curve-memo";
 
 // Initialize i18n with the bundled English resources so components using
 // useTranslation() render real English text in tests instead of raw keys.
@@ -64,6 +65,9 @@ if (typeof window !== "undefined" && !window.matchMedia) {
 const cleanupStrayTestPdfs = strayPdfSweeper(".");
 
 afterEach(cleanupStrayTestPdfs);
+// The board's hiring-badge memo is the tab's (src/lib/board-curve-memo.ts):
+// each test starts with none, as a fresh tab does.
+afterEach(forgetSessionCurves);
 afterAll(cleanupStrayTestPdfs);
 
 // A Radix focus scope dispatches its unmount event from a setTimeout(0). After
