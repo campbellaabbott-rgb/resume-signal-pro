@@ -269,6 +269,18 @@
     "kitOpen": "Ihre Bewerbungsunterlagen für diese Stelle",
     "kitMakeAgain": "Neu erstellen",
     "kitUnreadableHere": "Die gespeicherten Unterlagen für diese Stelle konnten nicht gelesen werden. Erstellen Sie sie neu, um sie zu ersetzen.",
-    "answersNotSaved": "Diese Antworten sind noch nicht gespeichert. Kopieren Sie sie jetzt: Sie gehen verloren, wenn Sie die Seite verlassen."
+    "answersNotSaved": "Diese Antworten sind noch nicht gespeichert. Kopieren Sie sie jetzt: Sie gehen verloren, wenn Sie die Seite verlassen.",
+    "ssDeleted": "Gespeicherte Suche {{name}} gelöscht.",
+    "ssDeleteFailed": "Diese gespeicherte Suche konnte nicht gelöscht werden. Sie ist weiterhin gespeichert.",
+    "ssFitTitleMatching": "Nur E-Mails zu Rollen, die diese Passungs-Schwelle überschreiten (gemessen an Ihrem Abgleich-Lebenslauf)",
+    "orderReceiptLimit": "Zu viele Belegabrufe in dieser Stunde. Bitte versuchen Sie es später erneut.",
+    "orderMailLimit": "Diese Bestellung wurde heute bereits dreimal per E-Mail gesendet. Bitte versuchen Sie es morgen erneut.",
+    "orderNoSavedCopy": "Für diese Bestellung gibt es keine gespeicherte Kopie zum Senden. Öffnen Sie sie stattdessen über ihren Link.",
+    "orderNoReceipt": "Für diese Bestellung gibt es noch keinen Beleg. Bitte versuchen Sie es später erneut.",
+    "orderNotFound": "Diese Bestellung wurde in diesem Konto nicht gefunden.",
+    "orderReceiptReady": "Ihr Beleg ist bereit.",
+    "answersOlderResume": "Aus einer früheren Fassung Ihres Lebenslaufs entworfen. Entwerfen Sie sie neu, um den Lebenslauf zu verwenden, mit dem Sie jetzt abgleichen.",
+    "acLettersAll_one": "{{count}} Anschreiben verfassen",
+    "acLettersAll_other": "{{count}} Anschreiben verfassen"
   }
 }

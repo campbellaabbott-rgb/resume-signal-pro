@@ -6,7 +6,7 @@
     "mktSubRemote": "Mga remote na posting para sa {{role}} sa {{place}}",
     "mktSubRole": "Mga posting para sa {{role}}",
     "mktSubField": "Mga posting sa larangan mo: hindi namin nabasa ang job title sa résumé mo.",
-    "mktNoResume": "Idagdag ang résumé mo para makita kung sino ang nagha-hire para sa role mo, magkano ang bayad, at ano ang hinihingi.",
+    "mktNoResume": "Idagdag ang résumé mo para makita kung ano ang hinihingi ng mga posting para sa role mo at magkano ang bayad.",
     "mktLoading": "Binabasa ang mga bukas na posting para sa résumé mo…",
     "mktError": "Hindi sumagot ang job board ngayon.",
     "mktRetry": "Subukan ulit",
@@ -180,6 +180,8 @@
     "pastePostingLabel": "I-paste ang job posting",
     "pastePostingSave": "I-save ang posting",
     "pastePostingMin": "Hindi bababa sa {{n}} na character: i-paste ang buong posting.",
-    "pastePostingFailed": "Hindi na-save ang posting. Subukan ulit pagkalipas ng isang minuto."
+    "pastePostingFailed": "Hindi na-save ang posting. Subukan ulit pagkalipas ng isang minuto.",
+    "mktTooLittle": "Nabasa namin ang {{n}} posting, pero masyadong kaunti pa ang sinasabi nila tungkol sa hinihingi o bayad para maipakita rito.",
+    "mktWorkIn": "Isama ang mga ito sa résumé ko"
   }
 }

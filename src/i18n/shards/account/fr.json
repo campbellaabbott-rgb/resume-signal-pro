@@ -282,6 +282,19 @@
     "kitOpen": "Votre kit de candidature pour ce poste",
     "kitMakeAgain": "Le refaire",
     "kitUnreadableHere": "Le kit enregistré sur ce poste n'a pas pu être lu. Refaites-le pour le remplacer.",
-    "answersNotSaved": "Ces réponses ne sont pas encore enregistrées. Copiez-les maintenant : elles sont perdues si vous quittez cette page."
+    "answersNotSaved": "Ces réponses ne sont pas encore enregistrées. Copiez-les maintenant : elles sont perdues si vous quittez cette page.",
+    "ssDeleted": "Recherche enregistrée {{name}} supprimée.",
+    "ssDeleteFailed": "Impossible de supprimer cette recherche enregistrée. Elle est toujours enregistrée.",
+    "ssFitTitleMatching": "Ne m'écrire que pour les postes dépassant ce niveau de compatibilité (selon le CV utilisé pour la correspondance)",
+    "orderReceiptLimit": "Trop de demandes de reçu cette heure-ci. Réessayez plus tard.",
+    "orderMailLimit": "Cette commande a déjà été envoyée trois fois par e-mail aujourd'hui. Réessayez demain.",
+    "orderNoSavedCopy": "Cette commande n'a pas de copie enregistrée à envoyer. Ouvrez-la plutôt depuis son lien.",
+    "orderNoReceipt": "Il n'y a pas encore de reçu pour cette commande. Réessayez plus tard.",
+    "orderNotFound": "Nous ne trouvons pas cette commande sur ce compte.",
+    "orderReceiptReady": "Votre reçu est prêt.",
+    "answersOlderResume": "Rédigées à partir d’une version antérieure de votre CV. Rédigez-les à nouveau pour utiliser celui de votre correspondance actuelle.",
+    "acLettersAll_one": "Rédiger {{count}} lettre de motivation",
+    "acLettersAll_other": "Rédiger {{count}} lettres de motivation",
+    "acLettersAll_many": "Rédiger {{count}} lettres de motivation"
   }
 }

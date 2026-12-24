@@ -6,7 +6,7 @@
     "mktSubRemote": "Remote vacatures voor {{role}} in {{place}}",
     "mktSubRole": "Vacatures voor {{role}}",
     "mktSubField": "Vacatures in je vakgebied: we konden geen functietitel uit je cv lezen.",
-    "mktNoResume": "Voeg je cv toe en zie wie er voor jouw functie aanneemt, wat er betaald wordt en wat er gevraagd wordt.",
+    "mktNoResume": "Voeg je cv toe om te zien wat vacatures voor jouw functie vragen en wat ze betalen.",
     "mktLoading": "We lezen openstaande vacatures voor je cv…",
     "mktError": "De vacaturebank reageerde net niet.",
     "mktRetry": "Opnieuw proberen",
@@ -180,6 +180,8 @@
     "pastePostingLabel": "Plak de vacaturetekst",
     "pastePostingSave": "Vacaturetekst bewaren",
     "pastePostingMin": "Minstens {{n}} tekens: plak de hele vacature.",
-    "pastePostingFailed": "De vacaturetekst is niet bewaard. Probeer het over een minuut opnieuw."
+    "pastePostingFailed": "De vacaturetekst is niet bewaard. Probeer het over een minuut opnieuw.",
+    "mktTooLittle": "We lazen {{n}} vacatures, maar ze zeggen nog te weinig over eisen of salaris om hier te tonen.",
+    "mktWorkIn": "Verwerk deze in mijn cv"
   }
 }

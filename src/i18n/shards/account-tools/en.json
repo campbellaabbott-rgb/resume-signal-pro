@@ -6,7 +6,7 @@
     "mktSubRemote": "Remote {{role}} postings in {{place}}",
     "mktSubRole": "{{role}} postings",
     "mktSubField": "Postings in your field: we couldn't read a job title from your résumé.",
-    "mktNoResume": "Add your résumé to see who is hiring for your role, what they pay and what they ask for.",
+    "mktNoResume": "Add your résumé to see what postings for your role ask for and what they pay.",
     "mktLoading": "Reading live postings for your résumé…",
     "mktError": "The job board didn't answer just now.",
     "mktRetry": "Try again",
@@ -180,6 +180,8 @@
     "pastePostingLabel": "Paste the job posting",
     "pastePostingSave": "Save the posting",
     "pastePostingMin": "At least {{n}} characters: paste the whole posting.",
-    "pastePostingFailed": "The posting wasn't saved. Try again in a minute."
+    "pastePostingFailed": "The posting wasn't saved. Try again in a minute.",
+    "mktTooLittle": "We read {{n}} postings, but they say too little about requirements or pay to show here yet.",
+    "mktWorkIn": "Work these into my résumé"
   }
 }

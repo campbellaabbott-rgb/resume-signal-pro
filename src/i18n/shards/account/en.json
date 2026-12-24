@@ -269,6 +269,18 @@
     "kitOpen": "Your application kit for this job",
     "kitMakeAgain": "Make it again",
     "kitUnreadableHere": "The kit saved on this job couldn't be read. Make it again to replace it.",
-    "answersNotSaved": "These answers aren't saved yet. Copy them now: they are lost if you leave this page."
+    "answersNotSaved": "These answers aren't saved yet. Copy them now: they are lost if you leave this page.",
+    "ssDeleted": "Deleted the saved search {{name}}.",
+    "ssDeleteFailed": "Couldn't delete that saved search. It is still saved.",
+    "ssFitTitleMatching": "Only email me about roles that clear this résumé-fit bar (scored against your matching résumé)",
+    "orderReceiptLimit": "Too many receipt requests this hour. Try again later.",
+    "orderMailLimit": "This order was emailed three times today already. Try again tomorrow.",
+    "orderNoSavedCopy": "This order has no saved copy to email. Open it from its link instead.",
+    "orderNoReceipt": "There is no receipt for this order yet. Try again later.",
+    "orderNotFound": "We couldn't find that order on this account.",
+    "orderReceiptReady": "Your receipt is ready.",
+    "answersOlderResume": "Drafted from an earlier version of your résumé. Draft again to use the one you match with now.",
+    "acLettersAll_one": "Write {{count}} cover letter",
+    "acLettersAll_other": "Write {{count}} cover letters"
   }
 }

@@ -6,7 +6,7 @@
     "mktSubRemote": "Vagas remotas de {{role}} em {{place}}",
     "mktSubRole": "Vagas de {{role}}",
     "mktSubField": "Vagas da sua área: não conseguimos ler um cargo no seu currículo.",
-    "mktNoResume": "Adicione seu currículo para ver quem está contratando para o seu cargo, quanto paga e o que pede.",
+    "mktNoResume": "Adicione seu currículo para ver o que as vagas do seu cargo pedem e quanto pagam.",
     "mktLoading": "Lendo vagas abertas para o seu currículo…",
     "mktError": "O quadro de vagas não respondeu agora.",
     "mktRetry": "Tentar de novo",
@@ -181,6 +181,8 @@
     "pastePostingLabel": "Cole o anúncio da vaga",
     "pastePostingSave": "Salvar o anúncio",
     "pastePostingMin": "Pelo menos {{n}} caracteres: cole o anúncio inteiro.",
-    "pastePostingFailed": "O anúncio não foi salvo. Tente novamente em um minuto."
+    "pastePostingFailed": "O anúncio não foi salvo. Tente novamente em um minuto.",
+    "mktTooLittle": "Lemos {{n}} vagas, mas elas dizem pouco demais sobre requisitos ou salário para mostrar aqui por enquanto.",
+    "mktWorkIn": "Incluir no meu currículo"
   }
 }
