@@ -522,7 +522,8 @@ function AccountPage() {
         if (!spendAutoRemeasure()) return;
         try {
           const { data, error } = await supabase.functions.invoke("application-fit", {
-            body: { jobPosting: row.job_posting, resumeText: gapResume },
+            // The posting's stated minimum years count as on the board badge (T13).
+            body: { jobPosting: row.job_posting, resumeText: gapResume, ...(row.job_id ? { jobId: row.job_id } : {}) },
           });
           if (error || !data?.success) { gapPausedUntil.current = Date.now() + REMEASURE_PAUSE_MS; return; }
           const { pct, missing } = data.data as { pct: number | null; missing: string[] };
@@ -590,6 +591,32 @@ function AccountPage() {
   const [fitPosting, setFitPosting] = useState("");
   const [fitLoading, setFitLoading] = useState(false);
 
+  /** The fit of a row's new posting, checked at once and kept (a link's posting, a pasted one). */
+  const fitRowNow = (row: Application, posting: string, fitWith: string) => {
+    fitInFlight.current.add(row.id);
+    void fitTrackedRow(row.id, posting, fitWith, row.job_id).then((fit) => {
+      if (fit && gapResume && fitWith === gapResume) {
+        // The gap report's own measurement of this row, so it is not asked again.
+        const fp = resumeFingerprint(gapResume);
+        writeGapFits(fp, { ...readGapFits(fp), [row.id]: { pct: fit.fit_pct, missing: fit.fit_missing } });
+        setFreshFits((prev) => ({ ...prev, [row.id]: { pct: fit.fit_pct, missing: fit.fit_missing } }));
+      }
+      fitInFlight.current.delete(row.id);
+      if (fit) setApplications((prev) => prev.map((x) => (x.id === row.id ? { ...x, ...fit } : x)));
+    });
+  };
+  // A POSTING PASTED WHERE A TOOL ASKS FOR ONE (T3): the prep sheet, the pay
+  // panel and the row kit carry on with it, and its fit is checked.
+  const savePosting = async (a: Application, text: string): Promise<boolean> => {
+    const posting = text.trim().slice(0, 20000);
+    if (posting.length < 100) return false;
+    const res = await supabase.from("user_applications").update({ job_posting: posting } as never).eq("id", a.id).select("id");
+    if (writeRefused(res)) return false;
+    setApplications((prev) => prev.map((x) => (x.id === a.id ? { ...x, job_posting: posting } : x)));
+    if (gapResume) fitRowNow(a, posting, gapResume);
+    return true;
+  };
+
   // Per-application posting fit: deterministic keyword coverage of the sent
   // version, computed by the application-fit function and stored on the row.
   const runFitCheck = async (a: Application, resumeText: string | null) => {
@@ -597,7 +624,7 @@ function AccountPage() {
     setFitLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("application-fit", {
-        body: { jobPosting: fitPosting, resumeText },
+        body: { jobPosting: fitPosting, resumeText, ...(a.job_id ? { jobId: a.job_id } : {}) },
       });
       if (error || !data?.success) {
         toast.error(await fitCheckRateLimited(data, error)
@@ -934,19 +961,7 @@ function AccountPage() {
     if (row.job_id) void checkPostingFreshness([row]);
     // A link that gave its posting gets its fit at once, as a board save does.
     const fitWith = version?.resume_text ?? gapResume;
-    if (row.job_posting && fitWith) {
-      fitInFlight.current.add(row.id);
-      void fitTrackedRow(row.id, row.job_posting, fitWith).then((fit) => {
-        if (fit && gapResume && fitWith === gapResume) {
-          // The gap report's own measurement of this row, so it is not asked again.
-          const fp = resumeFingerprint(gapResume);
-          writeGapFits(fp, { ...readGapFits(fp), [row.id]: { pct: fit.fit_pct, missing: fit.fit_missing } });
-          setFreshFits((prev) => ({ ...prev, [row.id]: { pct: fit.fit_pct, missing: fit.fit_missing } }));
-        }
-        fitInFlight.current.delete(row.id);
-        if (fit) setApplications((prev) => prev.map((x) => (x.id === row.id ? { ...x, ...fit } : x)));
-      });
-    }
+    if (row.job_posting && fitWith) fitRowNow(row, row.job_posting, fitWith);
     return true;
   };
 
@@ -1054,6 +1069,8 @@ function AccountPage() {
 
   // A write the database refused, by an error or by touching no row (a row
   // RLS will not let this account change answers with no error and no rows).
+  /** A kit saved on its row (the row's Apply kit or the co-pilot): both see it at once. */
+  const setRowKit = (appId: string, kit: unknown) => setApplications((prev) => prev.map((a) => (a.id === appId ? { ...a, kit } : a)));
   const writeRefused = (r: { error?: unknown; data?: unknown }) => !!r.error || (Array.isArray(r.data) && r.data.length === 0);
 
   // Each of these three shows the change at once and takes it back, saying
@@ -1723,9 +1740,9 @@ function AccountPage() {
                       );
                     })()}
                     {/* INTERVIEW PREP: renders only for rows at Interviewing. */}
-                    <InterviewPrepPanel app={a} resumeText={gapResume} intel={trackerIntel} />
+                    <InterviewPrepPanel app={a} resumeText={gapResume} intel={trackerIntel} onPosting={(text) => savePosting(a, text)} />
                     {/* KNOW YOUR NUMBER: stated pay for this role and place, for rows at Offer (preview at Interviewing). */}
-                    {user && <NegotiationPanel app={a} userId={user.id} resumeText={gapResume} />}
+                    {user && <NegotiationPanel app={a} userId={user.id} resumeText={gapResume} onPosting={(text) => savePosting(a, text)} />}
                     <AccountCardBoundary name="row-nudge" quiet><FollowUpNudge app={a} onMarked={markFollowedUp} /></AccountCardBoundary>
                     {a.status === "applied" && a.followed_up_at && daysQuiet(a) < QUIET_NUDGE_DAYS && (
                       <p className="text-[11px] text-muted-foreground/80 mt-0.5">
@@ -1928,6 +1945,12 @@ function AccountPage() {
                       jobPosting={a.job_posting ?? ""}
                       resumeText={gapResume ?? rowResume ?? ""}
                       proActive={pro.active}
+                      appId={a.id}
+                      savedKit={a.kit}
+                      onKit={setRowKit}
+                      jobTitle={a.role}
+                      jobCompany={a.company}
+                      onPosting={(text) => savePosting(a, text)}
                     />
                   )}
                   {fitOpenId === a.id && rowResume && (
@@ -2045,12 +2068,14 @@ function AccountPage() {
 
         <AccountCardBoundary name="apply-copilot"><ApplyCopilotPanel
           apps={applications}
+          // The matching résumé first, as the row's own fit and kit (T6): the
+          // version stamp is the newest scan, not the one the person chose.
           resumeFor={(a) => {
             const v = a.scan_id ? scans.find((s) => s.id === a.scan_id) : null;
-            return v?.resume_text ?? matchingResume ?? latestResume;
+            return gapResume ?? v?.resume_text ?? null;
           }}
           proActive={pro.active}
-          onKit={(appId, kit) => setApplications((prev) => prev.map((a) => (a.id === appId ? { ...a, kit } : a)))}
+          onKit={setRowKit}
           onStatus={(id, status) => void updateAppStatus(id, status)}
         /></AccountCardBoundary>
 

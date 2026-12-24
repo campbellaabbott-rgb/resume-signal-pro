@@ -176,6 +176,10 @@
     "ivCalGoogle": "Google Calendar",
     "ivCalGoogleHint": "Google Calendar खोलता है, जिसमें सिर्फ़ पद, कंपनी और तारीख भरी होती है।",
     "ivCalSummary": "इंटरव्यू: {{company}} में {{role}}",
-    "ivCalSummaryNoRole": "{{company}} में इंटरव्यू"
+    "ivCalSummaryNoRole": "{{company}} में इंटरव्यू",
+    "pastePostingLabel": "नौकरी का विज्ञापन पेस्ट करें",
+    "pastePostingSave": "विज्ञापन सेव करें",
+    "pastePostingMin": "कम से कम {{n}} अक्षर: पूरा विज्ञापन पेस्ट करें।",
+    "pastePostingFailed": "विज्ञापन सेव नहीं हुआ। एक मिनट में फिर से आज़माएँ।"
   }
 }

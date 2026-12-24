@@ -177,6 +177,10 @@
     "ivCalGoogle": "Google Agenda",
     "ivCalGoogleHint": "Abre o Google Agenda apenas com o cargo, a empresa e a data.",
     "ivCalSummary": "Entrevista: {{role}} na {{company}}",
-    "ivCalSummaryNoRole": "Entrevista na {{company}}"
+    "ivCalSummaryNoRole": "Entrevista na {{company}}",
+    "pastePostingLabel": "Cole o anúncio da vaga",
+    "pastePostingSave": "Salvar o anúncio",
+    "pastePostingMin": "Pelo menos {{n}} caracteres: cole o anúncio inteiro.",
+    "pastePostingFailed": "O anúncio não foi salvo. Tente novamente em um minuto."
   }
 }

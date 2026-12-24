@@ -9,12 +9,14 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { AlertTriangle, Sparkles, Loader2, ExternalLink, ChevronDown, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { ApplicationAnswers } from "@/components/apply/ApplicationAnswers";
-import { ApplyAssistantResults, type ApplyPackageData } from "@/components/ApplyAssistantResults";
+import { ApplicationAnswers, type SavedAnswers } from "@/components/apply/ApplicationAnswers";
+import { ApplyAssistantResults } from "@/components/ApplyAssistantResults";
 import { CardErrorBoundary } from "@/components/CardErrorBoundary";
-import { normalizeBuilderResume } from "@/types/resume-builder";
 import { toast } from "sonner";
 import { writingRefusalOf, writingRefusalText } from "@/lib/writing-refusal";
+import { aiOutageOf, purchaseRequiredOf, saveKit, toKit } from "@/lib/account-kit";
+
+export { aiOutageOf, purchaseRequiredOf, saveKit, toKit };
 
 type TFn = (key: string, fallback: string, vars?: Record<string, unknown>) => string;
 
@@ -55,43 +57,7 @@ async function limitTextOf(error: unknown, t: TFn): Promise<string> {
   return copilotLimitText(body, retryAfter, t);
 }
 
-/**
- * WHETHER A 402 IS A PURCHASE QUESTION (S13-084). generate-apply-package
- * answers 402 two ways: { requiresPurchase: true } when the caller has no
- * plan or kit purchase, and { retryable: false } when the AI gateway has run
- * out of credits. The panel told a paying member "Batch prep needs Pro" for
- * the second; only the first is that.
- */
-export async function purchaseRequiredOf(error: unknown): Promise<boolean> {
-  const ctx = (error as { context?: Response } | null)?.context;
-  try {
-    const copy = ctx && typeof ctx.clone === "function" ? ctx.clone() : ctx;
-    const parsed = copy && typeof copy.json === "function" ? await copy.json() : null;
-    return !!parsed && typeof parsed === "object" && (parsed as { requiresPurchase?: unknown }).requiresPurchase === true;
-  } catch {
-    return false;
-  }
-}
 
-/**
- * AN AI OUTAGE, NOT A PURCHASE (S14X-109). The writers answer the AI
- * provider running out of credits as 503 { code: "ai_unavailable" } (older
- * builds sent a 402 without requiresPurchase); either way the batch stops and
- * says the service is down, never "needs Pro".
- */
-export async function aiOutageOf(error: unknown): Promise<boolean> {
-  const ctx = (error as { context?: Response } | null)?.context;
-  const status = ctx?.status;
-  if (status !== 402 && status !== 503) return false;
-  try {
-    const copy = ctx && typeof ctx.clone === "function" ? ctx.clone() : ctx;
-    const parsed = copy && typeof copy.json === "function" ? await copy.json() : null;
-    const b = (parsed && typeof parsed === "object" ? parsed : {}) as { code?: unknown; requiresPurchase?: unknown };
-    return status === 503 ? b.code === "ai_unavailable" : b.requiresPurchase !== true;
-  } catch {
-    return false;
-  }
-}
 
 export interface CopilotApp {
   id: string;
@@ -118,33 +84,7 @@ function fitTier(pct: number | null | undefined): { key: string; label: string; 
   return { key: "accountPage.acStretch", label: "Stretch", cls: "bg-muted text-muted-foreground" };
 }
 
-const appsTable = () => (supabase as unknown as { from: (t: string) => any }).from("user_applications");
 
-/** Saves a kit onto its row: false for an error, a row that did not change, or no answer. */
-async function saveKit(appId: string, kit: Record<string, unknown>): Promise<boolean> {
-  try {
-    const { data, error } = await appsTable().update({ kit, kit_generated_at: new Date().toISOString() }).eq("id", appId).select("id");
-    return !error && Array.isArray(data) && data.length > 0;
-  } catch { return false; }
-}
-
-function toKit(raw: unknown): (ApplyPackageData & { coverLetter?: string }) | null {
-  if (!raw || typeof raw !== "object") return null;
-  const r = raw as Record<string, unknown>;
-  if (!r.tailoredResume) return null;
-  const jm = (r.jobMetadata ?? {}) as Record<string, unknown>;
-  return {
-    ...(r as unknown as ApplyPackageData),
-    tailoredResume: normalizeBuilderResume(r.tailoredResume as Record<string, unknown>),
-    // Defensive defaults: a truncated/legacy stored kit missing these would
-    // otherwise crash ApplyAssistantResults (which reads jobMetadata.company
-    // etc. directly). Belt-and-suspenders with the CardErrorBoundary below.
-    jobMetadata: { company: String(jm.company ?? ""), roleTitle: String(jm.roleTitle ?? ""), applyMethodHint: String(jm.applyMethodHint ?? "") },
-    skillGaps: Array.isArray(r.skillGaps) ? (r.skillGaps as string[]) : [],
-    checklist: Array.isArray(r.checklist) ? (r.checklist as string[]) : [],
-    coverLetter: typeof r.coverLetter === "string" ? r.coverLetter : undefined,
-  };
-}
 
 // The agent's screening-answer step lives in the shared ApplicationAnswers
 // component (also used by the live board). Here we feed it each saved app.
@@ -193,6 +133,17 @@ export function ApplyCopilotPanel({
     if (!ok) { toast.error(t("accountView.kitStillNotSaved", "Still not saved. Copy what you need, then try again.")); return; }
     kitSaved(id, kit);
     toast.success(t("accountView.kitSaved", "Kit saved."));
+  };
+
+  // THE SCREENING ANSWERS, KEPT WITH THE KIT (T2): shown again on the next
+  // visit instead of drafted (and charged) again.
+  const saveAnswers = async (id: string, answers: SavedAnswers) => {
+    const row = apps.find((x) => x.id === id);
+    const base = row?.kit && typeof row.kit === "object" ? (row.kit as Record<string, unknown>) : null;
+    if (!base || unsaved[id]) return;
+    const next = { ...base, answers };
+    if (await saveKit(id, next)) { onKit(id, next); return; }
+    toast.error(t("accountView.answersNotSaved", "These answers aren't saved yet. Copy them now: they are lost if you leave this page."));
   };
 
   // Ready to prep = still only saved, with a posting description and a resume to
@@ -421,6 +372,8 @@ export function ApplyCopilotPanel({
                         jobCompany={a.company}
                         jobDescription={a.job_posting}
                         jobId={a.job_id}
+                        saved={(a.kit as { answers?: unknown } | null)?.answers}
+                        onAnswers={(answers) => void saveAnswers(a.id, answers)}
                       />
                     </CardErrorBoundary>
                   </div>

@@ -29,6 +29,7 @@ import { resumeFingerprint } from "@/lib/gap-report";
 import { date as fmtDate } from "@/lib/format";
 import { LayoffFilingChip } from "@/components/jobs/LayoffFilingLine";
 import { ToolBoundary } from "@/components/account-tools/ToolBoundary";
+import { PastePostingBox } from "@/components/account-tools/PastePostingBox";
 import { ReadTimeout, readResumeRole, withTimeout } from "@/lib/market-sample";
 import type { TrackerIntel } from "@/components/account/TrackerRowIntel";
 
@@ -53,6 +54,8 @@ export interface InterviewPrepPanelProps {
   intel: TrackerIntel;
   /** Open on mount (e.g. when InterviewsHub jumps to the row). */
   defaultOpen?: boolean;
+  /** Saves a pasted posting on the row (T3): offered where the sheet has none. */
+  onPosting?: (text: string) => Promise<boolean>;
 }
 
 type Fit = { matched: string[]; missing: string[] };
@@ -95,7 +98,7 @@ export function InterviewPrepPanel(props: InterviewPrepPanelProps) {
   return <ToolBoundary tool="interview-prep"><InterviewPrepBody {...props} /></ToolBoundary>;
 }
 
-function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: InterviewPrepPanelProps) {
+function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false, onPosting }: InterviewPrepPanelProps) {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   // Opened by the Interviews card: on arrival from #prep-<id>, or by its event when this view is already mounted.
@@ -274,7 +277,10 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: Inte
           )}
 
           {!posting ? (
-            <p className="mt-2 text-sm text-muted-foreground" data-prep="no-posting">{t("accountTools.prepNoPosting", "Save the job posting on this application and we'll build your prep from its requirements.")}</p>
+            <div data-prep="no-posting">
+              <p className="mt-2 text-sm text-muted-foreground">{t("accountTools.prepNoPosting", "Save the job posting on this application and we'll build your prep from its requirements.")}</p>
+              {onPosting && <PastePostingBox onSave={onPosting} />}
+            </div>
           ) : !model ? (
             <p role="status" className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="w-4 h-4 animate-spin" />

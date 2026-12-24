@@ -156,11 +156,25 @@ export async function importLocalScans<T>(
     const taken = claimed();
     for (const e of entries) taken[String(e.id)] = userId;
     write("local", CLAIMED_KEY, JSON.stringify(taken));
-    const refreshed = await db.from("user_scans").select("*").order("created_at", { ascending: false }).limit(50);
-    const list = (refreshed?.data ?? null) as never[] | null;
-    return list ? list.map(mapRow) : [];
+    return (await readAccountScans(db, mapRow)) ?? [];
   } catch (e) {
     console.warn("[Account] history import failed:", e);
+    return null;
+  }
+}
+
+/**
+ * The account's scans as the page lists them, newest first, or null when the
+ * read failed. Read again after an offer adds one, so the page (the matching
+ * résumé, Jobs for you, the tools) uses it at once (T4). Never throws.
+ */
+export async function readAccountScans<T>(db: Db, mapRow: (row: never) => T): Promise<T[] | null> {
+  try {
+    const refreshed = await db.from("user_scans").select("*").order("created_at", { ascending: false }).limit(50);
+    if (refreshed?.error) return null;
+    const list = (refreshed?.data ?? null) as never[] | null;
+    return list ? list.map(mapRow) : null;
+  } catch {
     return null;
   }
 }

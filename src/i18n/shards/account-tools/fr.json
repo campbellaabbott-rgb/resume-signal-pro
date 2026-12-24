@@ -177,6 +177,10 @@
     "ivCalGoogle": "Google Agenda",
     "ivCalGoogleHint": "Ouvre Google Agenda avec seulement le poste, l'entreprise et la date.",
     "ivCalSummary": "Entretien : {{role}} chez {{company}}",
-    "ivCalSummaryNoRole": "Entretien chez {{company}}"
+    "ivCalSummaryNoRole": "Entretien chez {{company}}",
+    "pastePostingLabel": "Collez l'offre d'emploi",
+    "pastePostingSave": "Enregistrer l'offre",
+    "pastePostingMin": "Au moins {{n}} caractères : collez l'offre entière.",
+    "pastePostingFailed": "L'offre n'a pas été enregistrée. Réessayez dans une minute."
   }
 }

@@ -260,6 +260,15 @@
     "notInterested": "Hindi interesado",
     "notInterestedDone": "Inalis ang {{company}} sa iyong tracker.",
     "rowDeleted": "Binura ang {{company}} sa iyong tracker.",
-    "undo": "I-undo"
+    "undo": "I-undo",
+    "kitNeedsPro": "Kasama sa Pro ang mga application kit, at hindi aktibo ang Pro sa account na ito ngayon.",
+    "kitAiDown": "Hindi makatanggap ng mga request ang AI service ngayon. Subukan ulit mamaya.",
+    "kitBusy": "Abala ang AI service. Subukan ulit sa loob ng ilang minuto.",
+    "kitGroundingRefused": "Hindi namin ibinigay ang kit na ito: patuloy itong nagdadagdag ng mga detalyeng wala sa resume mo. Subukang gawin ito ulit.",
+    "kitTryInMinutes": "Masyadong maraming request ngayon. Subukan ulit sa loob ng mga {{minutes}} minuto.",
+    "kitOpen": "Ang application kit mo para sa trabahong ito",
+    "kitMakeAgain": "Gawin ulit",
+    "kitUnreadableHere": "Hindi mabasa ang kit na naka-save sa trabahong ito. Gawin ito ulit para palitan.",
+    "answersNotSaved": "Hindi pa naka-save ang mga sagot na ito. Kopyahin na ngayon: mawawala ang mga ito kapag umalis ka sa page na ito."
   }
 }
