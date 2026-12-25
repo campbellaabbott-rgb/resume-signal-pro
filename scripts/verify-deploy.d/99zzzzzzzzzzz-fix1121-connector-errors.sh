@@ -318,6 +318,9 @@ for (const [f, what, want] of refusals) {
 }
 
 // CE4
+// The keyless listing, by name: the ten of 2026-11-21 plus create_job_alert (2026-12-12)
+// and make_job_board_widget (2026-12-14), both added to the keyless list on purpose.
+const KEYLESS_LIST = ["apply_myself", "board_stats", "check_jobs_open", "create_job_alert", "employer_growth", "employer_hiring_record", "fetch", "get_job", "get_jobs", "make_job_board_widget", "search", "search_jobs"];
 const names = (f) => { const j = rd(f); return j && j.result && Array.isArray(j.result.tools) ? j.result.tools.map((t) => t && t.name).sort() : null; };
 const initAny = rd("init_2025-06-18.json") || rd("init_2025-11-25.json");
 const signIn = initAny && initAny.result && initAny.result._meta && initAny.result._meta["work.resumebooster/sign-in"] ? initAny.result._meta["work.resumebooster/sign-in"].state : "unknown";
@@ -325,8 +328,8 @@ if (!unsent("CE4 tools/list", "list_none.json")) {
   const a = names("list_none.json"), b = names("list_junk.json");
   if (!a || !b) say("FAIL", `CE4 tools/list answered no tool list: ${short(raw(a ? "list_junk.json" : "list_none.json"))}`);
   else if (signIn === "on") say("INFO", `CE4 sign-in is on: an unsigned listing may show the keyed tools (no key ${a.length}, a bearer that is no key ${b.length})`);
-  else if (JSON.stringify(a) !== JSON.stringify(b) || a.includes("key_status") || a.length !== 10) say("FAIL", `CE4 tools/list lists ${a.length} with no Authorization and ${b.length} with a bearer that is no key (${b.filter((n) => !a.includes(n)).join(", ") || "same names"}${a.includes("key_status") ? "; key_status listed with no key" : ""}): want the same ten keyless names, without key_status`);
-  else say("PASS", `CE4 tools/list lists the same ten keyless tools with no Authorization and with a bearer that is no key, without key_status`);
+  else if (JSON.stringify(a) !== JSON.stringify(b) || a.includes("key_status") || JSON.stringify(a) !== JSON.stringify(KEYLESS_LIST)) say("FAIL", `CE4 tools/list lists ${a.length} with no Authorization and ${b.length} with a bearer that is no key (${b.filter((n) => !a.includes(n)).join(", ") || "same names"}${a.includes("key_status") ? "; key_status listed with no key" : ""}): want the same twelve keyless names, without key_status`);
+  else say("PASS", `CE4 tools/list lists the same twelve keyless tools with no Authorization and with a bearer that is no key, without key_status`);
 }
 if (!unsent("CE4 key_status", "keystatus.json")) {
   const t = tool("keystatus.json");
