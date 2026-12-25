@@ -137,7 +137,7 @@ function AuthFootnote() {
   const { t } = useTranslation();
   return (
     <p className="text-[11px] text-muted-foreground text-center mt-4">
-      {t("auth.footnote", "An account keeps your scores, credits and purchases, and a resume only if you save one.")}{" "}
+      {t("auth.footnote", "An account keeps your application tracker and saved searches, and a resume only if you save one.")}{" "}
       <Link to="/trust#retention" className="underline">{t("auth.whatWeKeep", "What we keep")}</Link> · <Link to="/privacy" className="underline">{t("auth.privacy", "Privacy")}</Link>
     </p>
   );
@@ -423,7 +423,10 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (busy || inFlight.current) return;
-    if (passwordOpen) void continueWithPassword();
+    // While the create offer is up, the main button (and Enter) creates the
+    // account it offers; signing in again is the quiet link (acct round 4, X4).
+    if (passwordOpen && offerCreate) void createAccount();
+    else if (passwordOpen) void continueWithPassword();
     else void sendCode();
   };
 
@@ -448,7 +451,7 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
     <Card>
       <h1 className="text-xl font-bold text-foreground mb-1">{t("auth.title", "Sign in or create your free account")}</h1>
       <p className="text-xs text-muted-foreground mb-5">
-        {t("auth.subtitle", "Track your resume scores over time, keep your scan history, and see your credits and purchases in one place. Free forever.")}
+        {t("auth.subtitle", "See live jobs that fit your resume, track every application, and get new matches by email. Free forever.")}
       </p>
 
       {/* THE TERMS COME BEFORE EITHER WAY IN (S12-078): the line sat under the
@@ -497,7 +500,7 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
                 id={passwordId}
                 type={showPassword ? "text" : "password"}
                 name="password"
-                autoComplete="current-password"
+                autoComplete={offerCreate ? "new-password" : "current-password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={t("auth.password.placeholder", "At least 8 characters")}
@@ -515,39 +518,49 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
                 {showPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
               </button>
             </div>
-            <ForgotPasswordLink next={next} emphasis={!!offerCreate || wrongPassword} />
+            {/* A new person's next step is the account, not a reset: the link
+                is emphasised only when a password was really wrong. */}
+            <ForgotPasswordLink next={next} emphasis={wrongPassword} />
           </>
         )}
 
-        {/* While the create offer is up, the refusal is the first step of a sign-up for
-            most people who see it, so it reads as a note, not a red failure. */}
-        {error && <p id={errorId} role="alert" className={`text-xs mb-3 ${offerCreate ? "text-foreground" : "text-destructive"}`}>{error(t)}</p>}
-        {wrongPassword && <WrongPasswordLink next={next} />}
+        {/* A NEW PERSON SEES THE OFFER FIRST (acct round 4, X4): the refusal,
+            a support line and an emphasised Forgot password came before the
+            offer, and the main button repeated the failed sign-in. Now the
+            offer leads, the main button below creates the account, and the
+            refusal follows as a quiet note. */}
         {offerCreate && (
-          <div className="mb-3 rounded-lg border border-border p-3" data-testid="offer-create">
-            <p className="text-xs text-muted-foreground mb-2">
+          <div className="mb-3 rounded-lg border border-primary/30 bg-primary/5 p-3" data-testid="offer-create">
+            <p className="text-sm font-medium text-foreground mb-1">
               {t("auth.create.offer", "New here? You can create an account for {{email}} with this password.", { email: offerCreate })}
             </p>
-            <p className="text-xs text-muted-foreground mb-2" data-testid="offer-create-rule">
+            <p className="text-xs text-muted-foreground" data-testid="offer-create-rule">
               {t("auth.create.rule", "A new password needs at least 8 characters and can't be a common one.")}
             </p>
-            <button type="button" disabled={busy} onClick={() => void createAccount()} className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
-              {t("auth.create.button", "Create a new account")}
-            </button>
           </div>
         )}
+        {error && <p id={errorId} role="alert" className={`text-xs mb-3 ${offerCreate ? "text-foreground" : "text-destructive"}`}>{error(t)}</p>}
+        {wrongPassword && <WrongPasswordLink next={next} />}
         {showResend && (
           <button type="button" disabled={busy} onClick={() => void resendConfirmation()} className={`${quietBtn} mb-3 block`} data-testid="resend-confirmation">
             {t("auth.resendConfirmation", "Email the confirmation link again")}
           </button>
         )}
         {notice && <p role="status" className="text-xs text-success mb-3">{notice(t)}</p>}
-        {error && <SupportLine />}
+        {/* The support line is for a sign-in that keeps failing, not for the first step of a sign-up. */}
+        {error && !offerCreate && <SupportLine />}
 
-        <button type="submit" disabled={busy} className={primaryBtn}>
+        <button type="submit" disabled={busy} className={primaryBtn} data-testid={offerCreate ? "create-account" : undefined}>
           {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-          {passwordOpen ? t("auth.continue", "Continue") : <CodeSendLabel />}
+          {offerCreate && passwordOpen ? t("auth.create.button", "Create a new account") : passwordOpen ? t("auth.continue", "Continue") : <CodeSendLabel />}
         </button>
+        {offerCreate && passwordOpen && (
+          <div className="mt-2 text-center">
+            <button type="button" disabled={busy} className={quietBtn} onClick={() => void continueWithPassword()} data-testid="retry-sign-in">
+              {t("auth.create.retrySignIn", "Try signing in again instead")}
+            </button>
+          </div>
+        )}
         {CODE_SIGN_IN_LIVE && (
           <div className="mt-2 text-center">
             <CodeSignInToggle className={quietBtn} passwordOpen={passwordOpen} onToggle={() => { clear(); setPasswordOpen(!passwordOpen); }} />

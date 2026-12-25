@@ -46,6 +46,7 @@
       "button": "Nieuw account maken",
       "offer": "Nieuw hier? Je kunt met dit wachtwoord een account maken voor {{email}}.",
       "refused": "We konden geen account maken met dit e-mailadres en wachtwoord.",
+      "retrySignIn": "Toch opnieuw proberen in te loggen",
       "rule": "Een nieuw wachtwoord heeft minstens 8 tekens nodig en mag geen veelgebruikt wachtwoord zijn.",
       "tooShort": "Een nieuw account heeft een wachtwoord van minstens 8 tekens nodig."
     },
@@ -57,7 +58,7 @@
       "rememberedMismatch": "We konden je niet inloggen als {{email}}. Typ je adres om het opnieuw te proberen.",
       "useDifferent": "Een ander adres gebruiken"
     },
-    "footnote": "Een account bewaart je scores, credits en aankopen, en een cv alleen als je er een opslaat.",
+    "footnote": "Een account bewaart je sollicitatie-overzicht en opgeslagen zoekopdrachten, en een cv alleen als je er een opslaat.",
     "forgot": "Wachtwoord vergeten?",
     "genericError": "Er ging iets mis. Probeer het opnieuw.",
     "google": {
@@ -152,7 +153,7 @@
       "signInAgain": "We konden je andere apparaten hiervandaan niet uitloggen. Log opnieuw in en kies ‘Overal uitloggen’.",
       "title": "Voordat je uitlogt"
     },
-    "subtitle": "Volg je cv-scores in de loop van de tijd, bewaar je scangeschiedenis en zie je credits en aankopen op één plek. Voor altijd gratis.",
+    "subtitle": "Zie openstaande vacatures die bij je cv passen, volg elke sollicitatie en krijg nieuwe matches per e-mail. Voor altijd gratis.",
     "title": "Log in of maak je gratis account aan",
     "usePassword": "Liever een wachtwoord gebruiken",
     "weakPassword": "Dat wachtwoord is te zwak of te gangbaar. Gebruik minstens 8 tekens die moeilijk te raden zijn.",

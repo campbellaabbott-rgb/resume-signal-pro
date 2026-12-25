@@ -46,6 +46,7 @@
       "button": "Neues Konto anlegen",
       "offer": "Neu hier? Sie können mit diesem Passwort ein Konto für {{email}} anlegen.",
       "refused": "Mit dieser E-Mail-Adresse und diesem Passwort konnten wir kein Konto anlegen.",
+      "retrySignIn": "Stattdessen erneut anmelden",
       "rule": "Ein neues Passwort braucht mindestens 8 Zeichen und darf kein gängiges sein.",
       "tooShort": "Ein neues Konto braucht ein Passwort mit mindestens 8 Zeichen."
     },
@@ -57,7 +58,7 @@
       "rememberedMismatch": "Wir konnten Sie nicht als {{email}} anmelden. Geben Sie Ihre Adresse ein, um es erneut zu versuchen.",
       "useDifferent": "Andere Adresse verwenden"
     },
-    "footnote": "Ein Konto speichert Ihre Bewertungen, Guthaben und Käufe – und einen Lebenslauf nur, wenn Sie einen speichern.",
+    "footnote": "Ein Konto speichert Ihre Bewerbungsübersicht und gespeicherten Suchen – und einen Lebenslauf nur, wenn Sie einen speichern.",
     "forgot": "Passwort vergessen?",
     "genericError": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
     "google": {
@@ -152,7 +153,7 @@
       "signInAgain": "Wir konnten Ihre anderen Geräte von hier aus nicht abmelden. Melden Sie sich erneut an und wählen Sie „Überall abmelden“.",
       "title": "Bevor Sie sich abmelden"
     },
-    "subtitle": "Verfolgen Sie Ihre Lebenslauf-Bewertungen über die Zeit, behalten Sie Ihren Scan-Verlauf und sehen Sie Guthaben und Käufe an einem Ort. Für immer kostenlos.",
+    "subtitle": "Sehen Sie offene Stellen, die zu Ihrem Lebenslauf passen, behalten Sie jede Bewerbung im Blick und erhalten Sie neue Treffer per E-Mail. Für immer kostenlos.",
     "title": "Anmelden oder kostenloses Konto erstellen",
     "usePassword": "Stattdessen ein Passwort verwenden",
     "weakPassword": "Dieses Passwort ist zu schwach oder zu verbreitet. Verwenden Sie mindestens 8 schwer zu erratende Zeichen.",
