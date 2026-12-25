@@ -1,0 +1,1337 @@
+[
+ {
+  "id": "en-main-01",
+  "cat": "en-main",
+  "text": "Maya Okafor, RN\nColumbus, OH | maya@example.com\nNew graduate Registered Nurse seeking a staff RN position on a medical-surgical unit.\n\nExperience\nRegistered Nurse, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "registered nurse"
+  ],
+  "mainFirst": "registered nurse",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-02",
+  "cat": "en-main",
+  "text": "Daniel Reyes\nDenver, CO | d@example.com\nCritical care Registered Nurse with 6 years of ICU experience.\n\nExperience\nRegistered Nurse, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "registered nurse"
+  ],
+  "mainFirst": "registered nurse",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-03",
+  "cat": "en-main",
+  "text": "Robert Jackson\nBirmingham, AL | r@example.com\nCDL Class A truck driver with 7 years of over-the-road experience.\n\nExperience\nTruck Driver, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "truck driver"
+  ],
+  "mainFirst": "truck driver",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-04",
+  "cat": "en-main",
+  "text": "Jordan Miles\nIndianapolis, IN | j@example.com\nReliable worker looking for a full-time warehouse associate job, any shift.\n\nExperience\nWarehouse Associate, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "warehouse associate"
+  ],
+  "mainFirst": "warehouse associate",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-05",
+  "cat": "en-main",
+  "text": "Kevin Dunn\nColumbus, OH | k@example.com\nDependable driver with a clean record looking for delivery driver work.\n\nExperience\nDelivery Driver, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "delivery driver"
+  ],
+  "mainFirst": "delivery driver",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-06",
+  "cat": "en-main",
+  "text": "Luis Ortega\nDallas, TX | l@example.com\nWarehouse associate and certified forklift operator with 5 years in distribution centers.\n\nExperience\nWarehouse Associate, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "warehouse associate",
+   "forklift operator"
+  ],
+  "mainFirst": "warehouse associate",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-07",
+  "cat": "en-main",
+  "text": "Ashley Nguyen\nPhoenix, AZ | a@example.com\nFriendly and dependable, looking for a sales associate or cashier role with flexible hours.\n\nExperience\nCashier, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "sales associate",
+   "cashier"
+  ],
+  "mainFirst": "sales associate",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-08",
+  "cat": "en-main",
+  "text": "Priya Raman\nAustin, TX | p@example.com\nJunior software engineer with internship experience building web applications.\n\nExperience\nSoftware Engineering Intern, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "software engineer"
+  ],
+  "mainFirst": "software engineer",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-09",
+  "cat": "en-main",
+  "text": "Marcus Feld\nChicago, IL | m@example.com\nBackend software engineer with 6 years building distributed systems and APIs.\n\nExperience\nSoftware Engineer, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "software engineer"
+  ],
+  "mainFirst": "software engineer",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-10",
+  "cat": "en-main",
+  "text": "Omar Haddad\nPhiladelphia, PA | o@example.com\nCertified secondary math teacher with 8 years of experience in urban public high schools.\n\nExperience\nMath Teacher, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "teacher",
+   "math teacher"
+  ],
+  "mainFirst": "teacher",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-11",
+  "cat": "en-main",
+  "text": "Tyler Brooks\nMinneapolis, MN | t@example.com\nRecent accounting graduate seeking an entry-level staff accountant role.\n\nExperience\nAccounting Intern, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "accountant",
+   "staff accountant"
+  ],
+  "mainFirst": "accountant",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-12",
+  "cat": "en-main",
+  "text": "Hannah Price\nSacramento, CA | h@example.com\nNew elementary teacher with student teaching experience, seeking a classroom teacher position.\n\nExperience\nStudent Teacher, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "teacher"
+  ],
+  "mainFirst": "teacher",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-13",
+  "cat": "en-main",
+  "text": "Brianna Coleman\nCharlotte, NC | b@example.com\nRetail key holder and assistant store manager with 6 years in specialty retail.\n\nExperience\nAssistant Store Manager, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "store manager",
+   "assistant store manager"
+  ],
+  "mainFirst": "store manager",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-14",
+  "cat": "en-main",
+  "text": "Rachel Kim, CPA\nBoston, MA | r@example.com\nCPA with 7 years in public accounting and corporate accounting.\n\nExperience\nSenior Accountant, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "accountant",
+   "senior accountant"
+  ],
+  "mainFirst": "accountant",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-15",
+  "cat": "en-main",
+  "text": "Sam Lee\nSeattle, WA | s@example.com\nData Analyst\nSQL, Tableau, Python\n\nExperience\nData Analyst, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "data analyst"
+  ],
+  "mainFirst": "data analyst",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-16",
+  "cat": "en-main",
+  "text": "Nina Ford\nAtlanta, GA | n@example.com\nMedical Assistant with 4 years in family practice clinics.\n\nExperience\nMedical Assistant, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "medical assistant"
+  ],
+  "mainFirst": "medical assistant",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-17",
+  "cat": "en-main",
+  "text": "Carl Diaz\nTampa, FL | c@example.com\nLicensed journeyman electrician, commercial and residential.\n\nExperience\nElectrician, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "electrician",
+   "journeyman electrician"
+  ],
+  "mainFirst": "electrician",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-18",
+  "cat": "en-main",
+  "text": "Ivy Chen\nSan Jose, CA | i@example.com\nProduct Manager | B2B SaaS | 6 years\n\nExperience\nProduct Manager, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "product manager"
+  ],
+  "mainFirst": "product manager",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-19",
+  "cat": "en-main",
+  "text": "Lou Grant\nCleveland, OH | l@example.com\nHVAC Technician, EPA 608 certified.\n\nExperience\nHVAC Technician, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "hvac technician"
+  ],
+  "mainFirst": "hvac technician",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-20",
+  "cat": "en-main",
+  "text": "Pat Moss\nDetroit, MI | p@example.com\nCertified Nursing Assistant (CNA) in long-term care.\n\nExperience\nCNA, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "certified nursing assistant",
+   "nursing assistant",
+   "cna"
+  ],
+  "mainFirst": "certified nursing assistant",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-21",
+  "cat": "en-main",
+  "text": "Gina Russo\nBrooklyn, NY | g@example.com\nPastry Chef with 9 years in fine dining.\n\nExperience\nPastry Chef, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "pastry chef"
+  ],
+  "mainFirst": "pastry chef",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-22",
+  "cat": "en-main",
+  "text": "Ken Wu\nHouston, TX | k@example.com\nMechanical Engineer, oil and gas, PE.\n\nExperience\nMechanical Engineer, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "mechanical engineer"
+  ],
+  "mainFirst": "mechanical engineer",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-23",
+  "cat": "en-main",
+  "text": "Ella Fox\nPortland, OR | e@example.com\nUX Designer focused on research-led product design.\n\nExperience\nUX Designer, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "ux designer"
+  ],
+  "mainFirst": "ux designer",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-24",
+  "cat": "en-main",
+  "text": "Tom Hale\nNashville, TN | t@example.com\nCustomer Service Representative, inbound call center.\n\nExperience\nCustomer Service Representative, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "customer service representative"
+  ],
+  "mainFirst": "customer service representative",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-25",
+  "cat": "en-main",
+  "text": "Joy Ames\nBoca Raton, FL | j@example.com\nDental Hygienist, RDH, 5 years.\n\nExperience\nDental Hygienist, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "dental hygienist"
+  ],
+  "mainFirst": "dental hygienist",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-26",
+  "cat": "en-main",
+  "text": "Rob Kline\nLas Vegas, NV | r@example.com\nSecurity Officer with armed guard card.\n\nExperience\nSecurity Officer, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "security officer"
+  ],
+  "mainFirst": "security officer",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-27",
+  "cat": "en-main",
+  "text": "Ann Moss\nLouisville, KY | a@example.com\nPayroll Specialist, ADP and Paylocity.\n\nExperience\nPayroll Specialist, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "payroll specialist"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "en-main-28",
+  "cat": "en-main",
+  "text": "Max Cole\nJackson, MS | m@example.com\nCorrectional Officer, 6 years, state facility.\n\nExperience\nCorrectional Officer, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "correctional officer"
+  ],
+  "mainFirst": "correctional officer",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-29",
+  "cat": "en-main",
+  "text": "Kim Hale\nSacramento, CA | k@example.com\nPharmacy Technician, CPhT.\n\nExperience\nPharmacy Technician, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "pharmacy technician"
+  ],
+  "mainFirst": "pharmacy technician",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-30",
+  "cat": "en-main",
+  "text": "Dee Rose\nDerby DE1 | d@example.co.uk\nTeaching Assistant in a primary school.\n\nExperience\nTeaching Assistant, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "teaching assistant"
+  ],
+  "mainFirst": "teaching assistant",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-31",
+  "cat": "en-main",
+  "text": "Ben Carter\nEdinburgh EH6 | b@example.co.uk\nChef de Partie, 5 years in hotel kitchens.\n\nExperience\nChef de Partie, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "chef de partie",
+   "chef"
+  ],
+  "mainFirst": "chef de partie",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-32",
+  "cat": "en-main",
+  "text": "Zoe Patel\nWashington, DC | z@example.com\nPolicy Analyst, health policy.\n\nExperience\nPolicy Analyst, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "policy analyst"
+  ],
+  "mainFirst": "policy analyst",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-33",
+  "cat": "en-main",
+  "text": "Ray Diaz\nJersey City, NJ | r@example.com\nMortgage Loan Officer, NMLS licensed.\n\nExperience\nLoan Officer, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "loan officer",
+   "mortgage loan officer"
+  ],
+  "mainFirst": "mortgage loan officer",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-34",
+  "cat": "en-main",
+  "text": "Cara Bell\nCharleston, SC | c@example.com\nRestaurant server and bartender.\n\nExperience\nServer, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "bartender",
+   "restaurant server"
+  ],
+  "mainFirst": "bartender",
+  "mainRight": true
+ },
+ {
+  "id": "en-main-35",
+  "cat": "en-main",
+  "text": "Will Hart\nWilmington, DE | w@example.com\nClaims Adjuster, auto and property.\n\nExperience\nClaims Adjuster, Acme Group, 2019 - Present\n- Handled daily duties and worked with the team\n- Trained new staff\n\nEducation\nHigh School Diploma, 2014\n",
+  "want": [
+   "claims adjuster"
+  ],
+  "mainFirst": "claims adjuster",
+  "mainRight": true
+ },
+ {
+  "id": "no-terms-01",
+  "cat": "no-terms",
+  "text": "ROBERT HAYES\nCDL CLASS A DRIVER\nr.hayes@example.com | 555-010-0101\nPROFILE\nOVER-THE-ROAD AND REGIONAL, CLEAN MVR, HAZMAT AND TANKER ENDORSEMENTS.\nEXPERIENCE\nCOMPANY DRIVER, SWIFT, 2018 - PRESENT\n- 120,000 SAFE MILES PER YEAR\n",
+  "want": [
+   "cdl class a driver",
+   "cdl-a driver",
+   "class a driver"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-02",
+  "cat": "no-terms",
+  "text": "Jennifer Walsh, CPA\nAssistant Controller\njen.walsh@example.com | (312) 555-0100\nSummary\nCPA with nine years in audit and corporate finance; owns the close, consolidations and SEC reporting.\nExperience\nAssistant Controller, Midwest Foods, 2021 - Present\n- Month-end close for 14 entities\n",
+  "want": [
+   "assistant controller",
+   "controller"
+  ],
+  "mainFirst": "controller",
+  "mainRight": true
+ },
+ {
+  "id": "no-terms-03",
+  "cat": "no-terms",
+  "text": "Grace Liu\nPersonal Care Worker\ngrace@example.com.au | 0400 000 000\nCert III in Individual Support. Five years in residential aged care.\nExperience\nPersonal Care Worker, Bupa Aged Care, 2020 - Present\n- Showering, dressing and meal support\n",
+  "want": [
+   "personal care worker"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-04",
+  "cat": "no-terms",
+  "text": "Anna Becker\nKöln, Deutschland | anna.becker@example.de\nExaminierte Pflegefachkraft mit 6 Jahren Berufserfahrung in der Intensivpflege.\nBerufserfahrung\nPflegefachkraft, Uniklinik Köln, 2019 - heute\n- Versorgung von Intensivpatienten\n",
+  "want": [
+   "pflegefachkraft",
+   "examinierte pflegefachkraft"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-05",
+  "cat": "no-terms",
+  "text": "Jonas Weber\nBerlin, Deutschland | jonas.weber@example.de\nSoftwareentwickler mit 5 Jahren Erfahrung in Backend-Entwicklung.\nBerufserfahrung\nSoftwareentwickler, Zalando, 2020 - heute\n- Microservices in Java und Kotlin\n",
+  "want": [
+   "softwareentwickler"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-06",
+  "cat": "no-terms",
+  "text": "Lucía Fernández\nMadrid, España | lucia.fernandez@example.es\nDependienta y encargada de tienda con 5 años de experiencia en moda y atención al cliente.\nExperiencia\nEncargada de tienda, Zara, 2021 - actualidad\n- Gestión de un equipo de 6 personas\n",
+  "want": [
+   "dependienta",
+   "encargada de tienda"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-07",
+  "cat": "no-terms",
+  "text": "Claire Martin\nLyon, France | claire.martin@example.fr\nComptable confirmée, 7 ans d'expérience en cabinet et en entreprise.\nExpérience professionnelle\nComptable, KPMG, 2018 - aujourd'hui\n- Tenue de la comptabilité de 40 clients\n",
+  "want": [
+   "comptable"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-08",
+  "cat": "no-terms",
+  "text": "Sanne de Vries\n1012 AB Amsterdam | sanne@example.nl\nVerpleegkundige\nGediplomeerd verpleegkundige met 8 jaar ervaring in de thuiszorg.\nWerkervaring\nVerpleegkundige, Buurtzorg, 2017 - heden\n",
+  "want": [
+   "verpleegkundige"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-09",
+  "cat": "no-terms",
+  "text": "Daan Jansen\nUtrecht | daan@example.nl\nMagazijnmedewerker met heftruckcertificaat.\nWerkervaring\nMagazijnmedewerker, bol.com, 2019 - heden\n- Orderpicken en laden\n",
+  "want": [
+   "magazijnmedewerker"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-10",
+  "cat": "no-terms",
+  "text": "Giulia Bianchi\nMilano, Italia | giulia@example.it\nInfermiera\nInfermiera con 6 anni di esperienza in reparto di medicina.\nEsperienza\nInfermiera, Ospedale San Raffaele, 2018 - oggi\n",
+  "want": [
+   "infermiera"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-11",
+  "cat": "no-terms",
+  "text": "Piotr Nowak\nWarszawa, Polska | piotr@example.pl\nMagazynier\nMagazynier z uprawnieniami na wózki widłowe, 4 lata doświadczenia.\nDoświadczenie zawodowe\nMagazynier, DHL, 2020 - obecnie\n",
+  "want": [
+   "magazynier"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-12",
+  "cat": "no-terms",
+  "text": "Lucas Oliveira\nSão Paulo, SP | lucas@example.com.br\nDesenvolvedor Back-end\nDesenvolvedor com 6 anos de experiência em Java e Spring.\nExperiência profissional\nDesenvolvedor, Itaú, 2019 - atual\n",
+  "want": [
+   "desenvolvedor back-end",
+   "desenvolvedor"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-13",
+  "cat": "no-terms",
+  "text": "Mariana Souza\nRecife, PE | mariana@example.com.br\nEnfermeira\nEnfermeira com 5 anos em UTI adulto.\nExperiência\nEnfermeira, Hospital Português, 2019 - atual\n",
+  "want": [
+   "enfermeira"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-14",
+  "cat": "no-terms",
+  "text": "Marc Gagnon\nQuébec, QC | marc@example.ca\nTechnicien en informatique\nTechnicien avec 6 ans d'expérience en soutien aux utilisateurs.\nExpérience\nTechnicien, Desjardins, 2018 - aujourd'hui\n",
+  "want": [
+   "technicien en informatique",
+   "technicien"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-15",
+  "cat": "no-terms",
+  "text": "Hans Müller\nhans@example.de | +49 30 000000\nLagerist\nLagerist mit Staplerschein und 10 Jahren Erfahrung.\nBerufserfahrung\nLagerist, Amazon Logistik, 2014 - heute\n",
+  "want": [
+   "lagerist"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-16",
+  "cat": "no-terms",
+  "text": "Sophie Wagner\nMünchen | sophie@example.de\nBuchhalterin\nBuchhalterin mit 8 Jahren Erfahrung in der Finanzbuchhaltung.\nBerufserfahrung\nBuchhalterin, Siemens, 2016 - heute\n",
+  "want": [
+   "buchhalterin"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-17",
+  "cat": "no-terms",
+  "text": "Léa Roux\n69003 Lyon | lea@example.fr\nInfirmière diplômée d'État\nInfirmière en service de cardiologie depuis 2017.\nExpérience\nInfirmière, Hospices Civils de Lyon, 2017 - aujourd'hui\n",
+  "want": [
+   "infirmière"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-18",
+  "cat": "no-terms",
+  "text": "Ana Ríos\nTijuana, Baja California | ana@example.mx\nOperadora de producción\nCinco años en ensamble electrónico.\nExperiencia\nOperadora, Foxconn, 2019 - actualidad\n",
+  "want": [
+   "operadora de producción",
+   "operadora"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-19",
+  "cat": "no-terms",
+  "text": "Raúl Vega\nZapopan, Jalisco | raul@example.mx\nChofer repartidor con licencia federal.\nExperiencia\nChofer, Bimbo, 2018 - actualidad\n",
+  "want": [
+   "chofer repartidor",
+   "chofer"
+  ],
+  "mainFirst": "chofer",
+  "mainRight": true
+ },
+ {
+  "id": "no-terms-20",
+  "cat": "no-terms",
+  "text": "Kasia Wójcik\nKraków | kasia@example.pl\nKsięgowa\nKsięgowa z 7-letnim doświadczeniem.\nDoświadczenie zawodowe\nKsięgowa, PwC, 2017 - obecnie\n",
+  "want": [
+   "księgowa"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-21",
+  "cat": "no-terms",
+  "text": "Joao Costa\nPorto, Portugal | joao@example.pt\nEletricista\nEletricista com 12 anos de experiência em obra.\nExperiência profissional\nEletricista, EDP, 2012 - atual\n",
+  "want": [
+   "eletricista"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-22",
+  "cat": "no-terms",
+  "text": "Tim Koch\nKöln | tim@example.de\nElektroniker für Betriebstechnik\nGesellenbrief 2015, sechs Jahre Instandhaltung.\nBerufserfahrung\nElektroniker, Ford, 2015 - heute\n",
+  "want": [
+   "elektroniker für betriebstechnik",
+   "elektroniker"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-23",
+  "cat": "no-terms",
+  "text": "Eva Bakker\nDen Haag | eva@example.nl\nBoekhouder\nBoekhouder met 10 jaar ervaring bij MKB-bedrijven.\nWerkervaring\nBoekhouder, Exact, 2014 - heden\n",
+  "want": [
+   "boekhouder"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-24",
+  "cat": "no-terms",
+  "text": "Marco Rossi\n00184 Roma | marco@example.it\nContabile\nContabile con esperienza in contabilità generale.\nEsperienza\nContabile, Enel, 2016 - oggi\n",
+  "want": [
+   "contabile"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-25",
+  "cat": "no-terms",
+  "text": "Carmen Ruiz\nSevilla | carmen@example.es\nAuxiliar de enfermería\nCinco años en residencias de mayores.\nExperiencia\nAuxiliar de enfermería, Sanitas, 2019 - actualidad\n",
+  "want": [
+   "auxiliar de enfermería"
+  ],
+  "mainFirst": "auxiliar de enfermería",
+  "mainRight": true
+ },
+ {
+  "id": "no-terms-26",
+  "cat": "no-terms",
+  "text": "MARIA GARCIA\nHOME HEALTH AIDE\nmaria@example.com | (915) 555-0100\nCOMPASSIONATE CAREGIVER WITH 6 YEARS IN HOME CARE.\nEXPERIENCE\nHOME HEALTH AIDE, AMEDISYS, 2018 - PRESENT\n",
+  "want": [
+   "home health aide"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-27",
+  "cat": "no-terms",
+  "text": "DERRICK JONES\nDIESEL MECHANIC\nderrick@example.com | 555-010-0102\nASE CERTIFIED, CLASS 8 TRUCKS.\nEXPERIENCE\nDIESEL MECHANIC, PENSKE, 2016 - PRESENT\n",
+  "want": [
+   "diesel mechanic"
+  ],
+  "mainFirst": "diesel mechanic",
+  "mainRight": true
+ },
+ {
+  "id": "no-terms-28",
+  "cat": "no-terms",
+  "text": "Olu Adebayo\nSupport Worker\nolu@example.co.uk | 07700 900111\nSupporting adults with learning disabilities for 4 years.\nExperience\nSupport Worker, Mencap, 2020 - Present\n",
+  "want": [
+   "support worker"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-29",
+  "cat": "no-terms",
+  "text": "Chloe Evans\nCare Assistant\nchloe@example.co.uk\nCompassionate care assistant in residential homes.\nExperience\nCare Assistant, Bupa, 2021 - Present\n",
+  "want": [
+   "care assistant"
+  ],
+  "mainFirst": "care assistant",
+  "mainRight": true
+ },
+ {
+  "id": "no-terms-30",
+  "cat": "no-terms",
+  "text": "Tama Ngata\nBuilder | tama@example.co.nz\nLBP-licensed builder, residential new builds.\nExperience\nBuilder, Fletcher, 2015 - Present\n",
+  "want": [
+   "builder"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-31",
+  "cat": "no-terms",
+  "text": "Priya Nair\nStaff Nurse | priya@example.co.uk\nNMC registered staff nurse, acute medicine.\nExperience\nStaff Nurse, NHS Lothian, 2019 - Present\n",
+  "want": [
+   "staff nurse"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-32",
+  "cat": "no-terms",
+  "text": "Ruby Taylor\nAged Care Worker\nruby@example.com.au\nCert IV Ageing Support, 6 years.\nExperience\nAged Care Worker, Regis, 2018 - Present\n",
+  "want": [
+   "aged care worker"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-33",
+  "cat": "no-terms",
+  "text": "Jack Wilson\nDisability Support Worker\njack@example.com.au | 0400 111 222\nNDIS worker screening, first aid.\nExperience\nDisability Support Worker, Life Without Barriers, 2020 - Present\n",
+  "want": [
+   "disability support worker"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-34",
+  "cat": "no-terms",
+  "text": "Fatima Ali\nCustomer Service Advisor\nfatima@example.co.uk\nFive years in contact centres.\nExperience\nCustomer Service Advisor, BT, 2019 - Present\n",
+  "want": [
+   "customer service advisor"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "no-terms-35",
+  "cat": "no-terms",
+  "text": "George Patel\nHGV Class 1 Driver\ngeorge@example.co.uk\nCPC, ADR, digi card.\nExperience\nHGV Driver, Eddie Stobart, 2016 - Present\n",
+  "want": [
+   "hgv class 1 driver",
+   "hgv driver"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "objective-01",
+  "cat": "objective",
+  "text": "Alex Kim\nSeattle, WA | alex@example.com | github.com/alexkim\nObjective: entry-level software engineer role on a backend team.\nExperience\nTeaching Assistant, University of Washington CS Dept, 2022 - 2025\n- Led lab sections for 60 students\nSoftware Engineering Intern, Zillow, Summer 2024\n",
+  "want": [
+   "software engineer"
+  ],
+  "mainFirst": "software engineer",
+  "mainRight": true
+ },
+ {
+  "id": "objective-02",
+  "cat": "objective",
+  "text": "Dana Brooks\nAustin, TX | dana@example.com\nRecent computer science graduate seeking a software engineer position.\nExperience\nTeaching Assistant, UT Austin, 2023 - 2025\n- Graded assignments and held office hours\nTutor, Kumon, 2021 - 2023\n",
+  "want": [
+   "software engineer"
+  ],
+  "mainFirst": "software engineer",
+  "mainRight": true
+ },
+ {
+  "id": "objective-03",
+  "cat": "objective",
+  "text": "Mark Ellis\nChicago, IL | mark@example.com\nPolice officer of 12 years transitioning to corporate security.\nSeeking a security manager role in a corporate environment.\nExperience\nPolice Officer, Chicago Police Department, 2012 - Present\n- Patrol and investigations\n",
+  "want": [
+   "security manager",
+   "corporate security manager"
+  ],
+  "mainFirst": "police officer",
+  "mainRight": false
+ },
+ {
+  "id": "objective-04",
+  "cat": "objective",
+  "text": "Sam Ortiz\nDenver, CO | sam@example.com\nLine cook looking for an electrician apprenticeship.\nExperience\nLine Cook, Olive Garden, 2018 - Present\n- Prep and grill station\n",
+  "want": [
+   "electrician apprentice",
+   "apprentice electrician",
+   "electrician"
+  ],
+  "mainFirst": "line cook",
+  "mainRight": false
+ },
+ {
+  "id": "objective-05",
+  "cat": "objective",
+  "text": "Laura Chen\nBoston, MA | laura@example.com\nObjective: transition from classroom teaching into an instructional designer role.\nExperience\nMath Teacher, Boston Public Schools, 2015 - Present\n- Designed curriculum units\n",
+  "want": [
+   "instructional designer"
+  ],
+  "mainFirst": "instructional designer",
+  "mainRight": true
+ },
+ {
+  "id": "objective-06",
+  "cat": "objective",
+  "text": "Rick Moore\nPhoenix, AZ | rick@example.com\nU.S. Army veteran seeking a logistics coordinator position.\nExperience\nSupply Sergeant, U.S. Army, 2014 - 2024\n- Managed $2M of equipment\n",
+  "want": [
+   "logistics coordinator"
+  ],
+  "mainFirst": "logistics coordinator",
+  "mainRight": true
+ },
+ {
+  "id": "objective-07",
+  "cat": "objective",
+  "text": "Tina Shaw\nOrlando, FL | tina@example.com\nRetail manager pursuing a career as a human resources generalist.\nExperience\nStore Manager, Target, 2016 - Present\n- Hired and trained 40 team members\n",
+  "want": [
+   "human resources generalist",
+   "hr generalist"
+  ],
+  "mainFirst": "retail manager",
+  "mainRight": false
+ },
+ {
+  "id": "objective-08",
+  "cat": "objective",
+  "text": "Ben Park\nSan Diego, CA | ben@example.com\nCareer objective: registered nurse in an emergency department.\nExperience\nEMT, AMR, 2019 - 2024\n- 911 response\nEducation\nBSN, SDSU, 2024\n",
+  "want": [
+   "registered nurse"
+  ],
+  "mainFirst": "registered nurse",
+  "mainRight": true
+ },
+ {
+  "id": "objective-09",
+  "cat": "objective",
+  "text": "Kofi Mensah\nAtlanta, GA | kofi@example.com\nWarehouse supervisor seeking a transition into a supply chain analyst role.\nExperience\nWarehouse Supervisor, Home Depot, 2017 - Present\n- Ran a 30-person shift\n",
+  "want": [
+   "supply chain analyst"
+  ],
+  "mainFirst": "warehouse supervisor",
+  "mainRight": false
+ },
+ {
+  "id": "objective-10",
+  "cat": "objective",
+  "text": "Megan Hall\nPortland, OR | megan@example.com\nFormer barista looking for an entry-level medical assistant position.\nExperience\nBarista, Starbucks, 2019 - Present\nEducation\nMedical Assistant Certificate, PCC, 2025\n",
+  "want": [
+   "medical assistant"
+  ],
+  "mainFirst": "medical assistant",
+  "mainRight": true
+ },
+ {
+  "id": "objective-11",
+  "cat": "objective",
+  "text": "Jake Turner\nLiverpool | jake@example.co.uk\nScaffolder looking to move into a site manager role.\nExperience\nScaffolder, Brand Energy, 2012 - Present\n",
+  "want": [
+   "site manager"
+  ],
+  "mainFirst": "site manager",
+  "mainRight": true
+ },
+ {
+  "id": "objective-12",
+  "cat": "objective",
+  "text": "Ola Zajac\nKraków | ola@example.pl\nSeeking a data analyst role after five years as an accountant.\nExperience\nAccountant, PwC, 2019 - Present\n- Reconciliations and reporting\n",
+  "want": [
+   "data analyst"
+  ],
+  "mainFirst": "data analyst",
+  "mainRight": true
+ },
+ {
+  "id": "objective-13",
+  "cat": "objective",
+  "text": "Hiro Sato\nSan Jose, CA | hiro@example.com\nTarget role: product manager.\nExperience\nSoftware Engineer, Cisco, 2016 - Present\n- Led API redesign\n",
+  "want": [
+   "product manager"
+  ],
+  "mainFirst": "product manager",
+  "mainRight": true
+ },
+ {
+  "id": "objective-14",
+  "cat": "objective",
+  "text": "Rosa Diaz\nMiami, FL | rosa@example.com\nBank teller aspiring to become a financial advisor.\nExperience\nBank Teller, Wells Fargo, 2020 - Present\n",
+  "want": [
+   "financial advisor"
+  ],
+  "mainFirst": "financial advisor",
+  "mainRight": true
+ },
+ {
+  "id": "objective-15",
+  "cat": "objective",
+  "text": "Lee Grant\nCleveland, OH | lee@example.com\nTruck driver seeking a dispatcher position off the road.\nExperience\nTruck Driver, Werner, 2014 - Present\n",
+  "want": [
+   "dispatcher"
+  ],
+  "mainFirst": "truck driver",
+  "mainRight": false
+ },
+ {
+  "id": "objective-16",
+  "cat": "objective",
+  "text": "Nora Quinn\nAlbany, NY | nora@example.com\nSeeking a paralegal position.\nExperience\nAdministrative Assistant, Law Office of J. Smith, 2018 - Present\nEducation\nParalegal Certificate, 2024\n",
+  "want": [
+   "paralegal"
+  ],
+  "mainFirst": "paralegal",
+  "mainRight": true
+ },
+ {
+  "id": "objective-17",
+  "cat": "objective",
+  "text": "Ian Cross\nReading RG1 | ian@example.co.uk\nObjective: junior web developer role.\nExperience\nWarehouse Operative, Amazon, 2019 - Present\nProjects\nPortfolio site in React\n",
+  "want": [
+   "web developer",
+   "junior web developer"
+  ],
+  "mainFirst": "web developer",
+  "mainRight": true
+ },
+ {
+  "id": "objective-18",
+  "cat": "objective",
+  "text": "Ava Long\nTulsa, OK | ava@example.com\nStay-at-home parent returning to work, looking for an administrative assistant job.\nExperience\nOffice Assistant, First Bank, 2012 - 2016\n",
+  "want": [
+   "administrative assistant"
+  ],
+  "mainFirst": "administrative assistant",
+  "mainRight": true
+ },
+ {
+  "id": "objective-19",
+  "cat": "objective",
+  "text": "Carlos Mendez\nEl Paso, TX | carlos@example.com\nSeeking a CDL-A truck driver position.\nExperience\nForklift Operator, Walmart DC, 2017 - Present\nLicences\nCDL Class A, 2025\n",
+  "want": [
+   "truck driver"
+  ],
+  "mainFirst": "truck driver",
+  "mainRight": true
+ },
+ {
+  "id": "objective-20",
+  "cat": "objective",
+  "text": "Priya Das\nEdison, NJ | priya@example.com\nLooking for a QA engineer role.\nExperience\nCustomer Support Specialist, Verizon, 2018 - Present\nCertifications\nISTQB Foundation\n",
+  "want": [
+   "qa engineer"
+  ],
+  "mainFirst": "qa engineer",
+  "mainRight": true
+ },
+ {
+  "id": "objective-21",
+  "cat": "objective",
+  "text": "Theo Blanc\nParis | theo@example.fr\nObjective: UX designer in a product team.\nExperience\nGraphic Designer, Publicis, 2016 - Present\n",
+  "want": [
+   "ux designer"
+  ],
+  "mainFirst": "ux designer",
+  "mainRight": true
+ },
+ {
+  "id": "objective-22",
+  "cat": "objective",
+  "text": "Gus Hale\nMilton Keynes MK9 | gus@example.co.uk\nSeeking a warehouse team leader position.\nExperience\nWarehouse Operative, DHL, 2018 - Present\n",
+  "want": [
+   "warehouse team leader",
+   "team leader"
+  ],
+  "mainFirst": "team leader",
+  "mainRight": true
+ },
+ {
+  "id": "objective-23",
+  "cat": "objective",
+  "text": "Molly Fitz\nDublin | molly@example.ie\nNurse transitioning into a clinical research associate role.\nExperience\nStaff Nurse, St James's Hospital, 2015 - Present\n",
+  "want": [
+   "clinical research associate"
+  ],
+  "mainFirst": "clinical research associate",
+  "mainRight": true
+ },
+ {
+  "id": "objective-24",
+  "cat": "objective",
+  "text": "Ed Hunt\nAkron, OH | ed@example.com\nMachine operator looking for a maintenance technician job.\nExperience\nMachine Operator, Goodyear, 2015 - Present\n",
+  "want": [
+   "maintenance technician"
+  ],
+  "mainFirst": "machine operator",
+  "mainRight": false
+ },
+ {
+  "id": "objective-25",
+  "cat": "objective",
+  "text": "Kara Long\nFort Wayne, IN | kara@example.com\nCNA seeking an LPN position after completing LPN school in 2025.\nExperience\nCNA, Parkview Health, 2019 - Present\n",
+  "want": [
+   "lpn",
+   "licensed practical nurse"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "objective-26",
+  "cat": "objective",
+  "text": "Jo Rivers\nAkron, OH | jo@example.com\nRegistered Nurse seeking to bring compassionate care to every patient.\nExperience\nRegistered Nurse, Summa Health, 2016 - Present\n",
+  "want": [
+   "registered nurse"
+  ],
+  "mainFirst": "registered nurse",
+  "mainRight": true
+ },
+ {
+  "id": "objective-27",
+  "cat": "objective",
+  "text": "Al Moore\nTampa, FL | al@example.com\nWarehouse associate looking for new challenges and growth.\nExperience\nWarehouse Associate, Amazon, 2018 - Present\n",
+  "want": [
+   "warehouse associate"
+  ],
+  "mainFirst": "warehouse associate",
+  "mainRight": true
+ },
+ {
+  "id": "objective-28",
+  "cat": "objective",
+  "text": "Bo Diaz\nReno, NV | bo@example.com\nElectrician seeking full-time work with overtime.\nExperience\nElectrician, IBEW Local 401, 2014 - Present\n",
+  "want": [
+   "electrician"
+  ],
+  "mainFirst": "electrician",
+  "mainRight": true
+ },
+ {
+  "id": "objective-29",
+  "cat": "objective",
+  "text": "Sue West\nBoise, ID | sue@example.com\nAccountant looking for a remote position.\nExperience\nStaff Accountant, Deloitte, 2017 - Present\n",
+  "want": [
+   "accountant",
+   "staff accountant"
+  ],
+  "mainFirst": "accountant",
+  "mainRight": true
+ },
+ {
+  "id": "objective-30",
+  "cat": "objective",
+  "text": "Vic Torres\nYuma, AZ | vic@example.com\nTeacher seeking a role where I can make an impact.\nExperience\nTeacher, Yuma Elementary, 2012 - Present\n",
+  "want": [
+   "teacher"
+  ],
+  "mainFirst": "teacher",
+  "mainRight": true
+ },
+ {
+  "id": "none-01",
+  "cat": "none",
+  "text": "Curriculum Vitae\nJohn Smith\njohn@example.com | 555-010-0100\nReferences available on request. Hobbies: hiking, chess and cooking for friends and family on weekends.\n",
+  "want": [],
+  "mainFirst": null,
+  "mainRight": true
+ },
+ {
+  "id": "none-02",
+  "cat": "none",
+  "text": "Jane Doe\njane@example.com\nI am a hard-working, reliable person who gets on well with others and learns quickly. Available immediately for any shifts.\n",
+  "want": [],
+  "mainFirst": null,
+  "mainRight": true
+ },
+ {
+  "id": "none-03",
+  "cat": "none",
+  "text": "Lebenslauf\nMax Mustermann\nmax@example.de | +49 30 000000\nPersönliche Daten\nGeboren 1990 in Hamburg. Hobbys: Fußball, Lesen und Reisen mit der Familie am Wochenende.\n",
+  "want": [],
+  "mainFirst": null,
+  "mainRight": true
+ },
+ {
+  "id": "none-04",
+  "cat": "none",
+  "text": "Résumé\nPierre Dupont\npierre@example.fr\nMotivé, sérieux et ponctuel, je cherche un emploi. Disponible tout de suite, permis B, véhiculé, loisirs: football et lecture.\n",
+  "want": [],
+  "mainFirst": null,
+  "mainRight": true
+ },
+ {
+  "id": "none-05",
+  "cat": "none",
+  "text": "KIM LEE\nKIM@EXAMPLE.COM | 555-010-0199\nHARD WORKER. FAST LEARNER. TEAM PLAYER. AVAILABLE NIGHTS AND WEEKENDS. REFERENCES ON REQUEST FROM PAST EMPLOYERS.\n",
+  "want": [],
+  "mainFirst": null,
+  "mainRight": true
+ },
+ {
+  "id": "none-06",
+  "cat": "none",
+  "text": "Lee Fox\nlee@example.com\nHard worker with 5 years of experience in many fields.\nExperience\nVarious roles, 2019 - Present\n- Whatever was needed on the day\n",
+  "want": [],
+  "mainFirst": null,
+  "mainRight": true
+ },
+ {
+  "id": "none-07",
+  "cat": "none",
+  "text": "Ann Bee\nann@example.com\nRecent graduate with 2 years of part-time experience.\nExperience\nPart-time, Local shop, 2023 - Present\n- Helped customers and stocked shelves\n",
+  "want": [],
+  "mainFirst": null,
+  "mainRight": true
+ },
+ {
+  "id": "no-terms-36",
+  "cat": "no-terms",
+  "text": "Dale Ortiz\nFresno, CA | dale@example.com\nProduction and quality supervisor with 11 years in food manufacturing.\nExperience\nProduction Supervisor, Foster Farms, 2016 - Present\n- Ran a 40-person line\n",
+  "want": [
+   "production supervisor",
+   "quality supervisor"
+  ],
+  "mainFirst": "production supervisor",
+  "mainRight": true
+ },
+ {
+  "id": "no-terms-37",
+  "cat": "no-terms",
+  "text": "Jana Köhler\nLeipzig | jana@example.de\nStaatlich anerkannte Erzieherin mit 7 Jahren Erfahrung in der Kita.\nBerufserfahrung\nPädagogische Fachkraft, Kita Sonnenschein, 2017 - heute\n",
+  "want": [
+   "erzieherin"
+  ],
+  "mainFirst": null,
+  "mainRight": false
+ },
+ {
+  "id": "blind-01",
+  "cat": "blind",
+  "text": "Lena Vogt\nlena@example.de\nKauffrau für Büromanagement\nKauffrau mit 4 Jahren Erfahrung im Büro.\nBerufserfahrung\nKauffrau für Büromanagement, Bosch, 2019 - heute\n",
+  "want": [
+   "kauffrau für büromanagement",
+   "kauffrau"
+  ],
+  "mainFirst": null,
+  "mainRight": false,
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-02",
+  "cat": "blind",
+  "text": "Pim de Boer\npim@example.nl\nChauffeur C/CE\nChauffeur met 9 jaar ervaring in distributie.\nWerkervaring\nChauffeur, PostNL, 2015 - heden\n",
+  "want": [
+   "chauffeur c/ce",
+   "chauffeur"
+  ],
+  "mainFirst": null,
+  "mainRight": false,
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-03",
+  "cat": "blind",
+  "text": "Inès Morel\nines@example.fr\nVendeuse en prêt-à-porter, 4 ans d'expérience.\nExpérience\nVendeuse, Zara, 2020 - aujourd'hui\n",
+  "want": [
+   "vendeuse",
+   "vendeuse en prêt-à-porter"
+  ],
+  "mainFirst": "porter",
+  "mainRight": false,
+  "known": "still wrong: \"porter\" comes from the shared reader (prêt-à-porter), which job-fit does not change",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-04",
+  "cat": "blind",
+  "text": "Nuria Vidal\nnuria@example.es\nCamarera\nCamarera de sala con experiencia en hostelería.\nExperiencia\nCamarera, NH Hoteles, 2019 - actualidad\n",
+  "want": [
+   "camarera"
+  ],
+  "mainFirst": "camarera",
+  "mainRight": true,
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-05",
+  "cat": "blind",
+  "text": "Luca Ferri\nluca@example.it\nMagazziniere con patentino del muletto.\nEsperienza\nMagazziniere, Amazon, 2018 - oggi\n",
+  "want": [
+   "magazziniere"
+  ],
+  "mainFirst": null,
+  "mainRight": false,
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-06",
+  "cat": "blind",
+  "text": "Bia Rocha\nbia@example.com.br\nAnalista de Dados\nAnalista com 4 anos em BI.\nExperiência\nAnalista de Dados, Nubank, 2020 - atual\n",
+  "want": [
+   "analista de dados",
+   "analista"
+  ],
+  "mainFirst": null,
+  "mainRight": false,
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-07",
+  "cat": "blind",
+  "text": "TONY RUIZ\nFORKLIFT OPERATOR / MATERIAL HANDLER\ntony@example.com | 555-010-0100\nEXPERIENCE\nMATERIAL HANDLER, UPS, 2017 - PRESENT\n",
+  "want": [
+   "forklift operator",
+   "material handler"
+  ],
+  "mainFirst": "forklift operator",
+  "mainRight": true,
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-08",
+  "cat": "blind",
+  "text": "Ama Owusu\nHealthcare Support Worker\nama@example.co.uk\nBand 3 HCA on acute wards.\nExperience\nHealthcare Support Worker, NHS, 2019 - Present\n",
+  "want": [
+   "healthcare support worker",
+   "support worker"
+  ],
+  "mainFirst": null,
+  "mainRight": false,
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-09",
+  "cat": "blind",
+  "text": "Josh Reed\nApprentice Plumber\njosh@example.com.au\nThird-year apprentice.\nExperience\nApprentice Plumber, Metro Plumbing, 2022 - Present\n",
+  "want": [
+   "apprentice plumber",
+   "plumber"
+  ],
+  "mainFirst": "plumber",
+  "mainRight": true,
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-10",
+  "cat": "blind",
+  "text": "Wendy Ho\nAccounts Receivable Specialist\nwendy@example.com\nSix years in AR and collections.\nExperience\nAccounts Receivable Specialist, Sysco, 2018 - Present\n",
+  "want": [
+   "accounts receivable specialist",
+   "accounts receivable"
+  ],
+  "mainFirst": "accounts receivable specialist",
+  "mainRight": true,
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-11",
+  "cat": "blind",
+  "text": "Jay Patel\njay@example.com\nSeeking a cybersecurity analyst role after 6 years in IT support.\nExperience\nIT Support Technician, Dell, 2018 - Present\n",
+  "want": [
+   "cybersecurity analyst",
+   "security analyst"
+  ],
+  "mainFirst": "it support",
+  "mainRight": false,
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-12",
+  "cat": "blind",
+  "text": "Mo Ali\nmo@example.com\nObjective: become a licensed real estate agent.\nExperience\nRetail Associate, Best Buy, 2019 - Present\n",
+  "want": [
+   "real estate agent"
+  ],
+  "mainFirst": "real estate agent",
+  "mainRight": true,
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-13",
+  "cat": "blind",
+  "text": "Kat Bloom\nkat@example.com\nLooking for work as a veterinary technician.\nExperience\nKennel Attendant, PetSmart, 2020 - Present\n",
+  "want": [
+   "veterinary technician"
+  ],
+  "mainFirst": "veterinary technician",
+  "mainRight": true,
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-14",
+  "cat": "blind",
+  "text": "Rob Nash\nrob@example.com\nArmy medic transitioning into a physician assistant program\nExperience\nCombat Medic, U.S. Army, 2014 - 2024\n",
+  "want": [
+   "physician assistant",
+   "combat medic",
+   "medic"
+  ],
+  "mainFirst": "physician assistant",
+  "mainRight": true,
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-15",
+  "cat": "blind",
+  "text": "Liz Gray\nliz@example.com\nSeeking new opportunities to grow.\nExperience\nOffice Manager, Acme, 2015 - Present\n",
+  "want": [
+   "office manager"
+  ],
+  "mainFirst": "office manager",
+  "mainRight": true,
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-16",
+  "cat": "blind",
+  "text": "Raj Iyer\nraj@example.com\nSoftware engineer looking for a senior role.\nExperience\nSoftware Engineer, Infosys, 2016 - Present\n",
+  "want": [
+   "software engineer"
+  ],
+  "mainFirst": "software engineer",
+  "mainRight": true,
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-17",
+  "cat": "blind",
+  "text": "Hope Lane\nhope@example.com\nPassionate about helping people.\nExperience\nCaregiver, Visiting Angels, 2019 - Present\n",
+  "want": [
+   "caregiver"
+  ],
+  "mainFirst": null,
+  "mainRight": false,
+  "known": "still wrong: no title line; the occupation is only in the job history",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-18",
+  "cat": "blind",
+  "text": "Sid Roy\nsid@example.com\nI want a job.\nThanks for reading.\n",
+  "want": [],
+  "mainFirst": null,
+  "mainRight": true,
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-19",
+  "cat": "blind",
+  "text": "Tom Bauer\ntom@example.de\nPersönliche Daten\nGeboren 1985, verheiratet, zwei Kinder, Führerschein Klasse B.\nHobbys: Lesen\n",
+  "want": [],
+  "mainFirst": null,
+  "mainRight": true,
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-20",
+  "cat": "blind",
+  "text": "Ana Gil\nana@example.es\nMadrid\nBusco trabajo de lo que sea, disponible ya.\nIdiomas: español, inglés\n",
+  "want": [],
+  "mainFirst": null,
+  "mainRight": true,
+  "note": "written and labelled after the first build, before it was run on them"
+ }
+]
