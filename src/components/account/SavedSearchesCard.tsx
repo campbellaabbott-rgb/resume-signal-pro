@@ -20,6 +20,7 @@ import { holdNewCounts, newSinceCounts, openSavedSearch } from "@/lib/saved-sear
 import type { JobSearchParams } from "@/lib/job-search-params";
 import { count as fmtCount } from "@/lib/format";
 import { SEARCHES_CHANGED_EVENT as SAVED_SEARCHES_CHANGED } from "@/lib/account-job-actions";
+import { hideSavedSearch, unhideSavedSearch } from "@/lib/saved-search-hidden";
 import { failureOf, failureText, withTimeout, type CallFailure } from "@/lib/settings-call";
 import { readSavedSearches } from "@/lib/saved-searches-read";
 
@@ -137,7 +138,11 @@ export function SavedSearchesCard() {
     const was = searches[at];
     if (!was || pendingDeletes.current.has(id)) return;
     setSearches((prev) => prev.filter((s) => s.id !== id));
+    // Today's news line and Companies you follow leave it out too (acct round 3).
+    // A delete that lands keeps it hidden: that id never comes back.
+    hideSavedSearch(id);
     const putBack = () => {
+      unhideSavedSearch(id);
       if (!mounted.current) return;
       setSearches((prev) => (prev.some((s) => s.id === id) ? prev : [...prev.slice(0, at), was, ...prev.slice(at)]));
     };

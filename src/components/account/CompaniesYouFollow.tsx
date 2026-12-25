@@ -30,7 +30,7 @@
  * kept for the tab (followReads) and never made while the board's allowance
  * is refused. Every board read is additive.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Activity, Bell, BellOff, Building2, Loader2, Plus, Search, X } from "lucide-react";
@@ -46,6 +46,7 @@ import { SAVED_SEARCH_LIMIT } from "@/lib/account-job-actions";
 import { boardBudgetRefusal, markBoardBudgetRefused, readBoardBudgetRefusal, useBoardBudgetRefusal } from "@/lib/board-budget";
 import { employerToken, hiringSignal, type HiringVerdictFn } from "@/lib/tracker-intel";
 import { FOLLOW_CARD_MAX, FOLLOW_FIT_THRESHOLD, FOLLOW_READ_TTL_MS, followCompanies, followCompany, followReads, followTokens, follows, followableToken, loadFollows, setFollowMail, unfollow, useFollows, type FollowRow } from "@/lib/company-follows";
+import { useHiddenSavedSearches } from "@/lib/saved-search-hidden";
 import { readMatchingResume, readRoleOf } from "@/lib/account-follow-resume";
 import { trackedEmployerChip, type TrackedEmployerRecord } from "@/lib/tracked-employer-chip";
 import { CurvesFailedLine, useFillCurves } from "@/components/account/ClosingSoon";
@@ -479,7 +480,10 @@ function FollowedCompany({ row, role, ready = true, hasResume = false, hiring, r
 /** `verdict` is the board page's own hiring verdict, handed in by the account page (a component cannot import the board page). */
 export function CompaniesYouFollow({ userId, role: givenRole, verdict }: { userId: string; role?: string | null; verdict: HiringVerdictFn }) {
   const { t } = useTranslation();
-  const { status, rows } = useFollows(userId);
+  const { status, rows: followed } = useFollows(userId);
+  // A follow deleted under Saved searches leaves this list at once, not when its Undo runs out (acct round 3).
+  const hidden = useHiddenSavedSearches();
+  const rows = useMemo(() => (hidden.size ? followed.filter((r) => !hidden.has(r.id)) : followed), [followed, hidden]);
   const { role, ready, hasResume } = useCardRole(userId, givenRole);
   const shown = rows.slice(0, FOLLOW_CARD_MAX);
   const leads = shown.map((r) => followTokens(r)[0]).filter((x): x is string => !!x);
