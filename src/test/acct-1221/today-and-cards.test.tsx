@@ -85,11 +85,17 @@ describe("Today's new jobs", () => {
     expect(h.updates[0].patch.locale).toBe("en");
   });
 
-  it.each([["nothing is new", {}], ["the board does not answer", { nurse: "down", cook: "down", driver: "down", clerk: "down" }]])("shows nothing when %s", async (_n, totals) => {
+  // Acct round 8 (X18): no news is no longer nothing. The searches stay on
+  // Today as one quiet line, which names no count (an unanswered count is not 0).
+  it.each([["nothing is new", {}], ["the board does not answer", { nurse: "down", cook: "down", driver: "down", clerk: "down" }]])("shows only the quiet line of searches when %s", async (_n, totals) => {
     h.totals = totals;
-    const { container } = render(page());
+    render(page());
     await settle();
-    expect(container.textContent).toBe("");
+    expect(document.querySelector("[data-new-headline]")).toBeNull();
+    expect(lines()).toEqual([]);
+    const quiet = document.querySelector("[data-search-quiet]")!;
+    expect(quiet.textContent).toContain("Your saved searches:");
+    expect(quiet.textContent).not.toMatch(/\d+ new/);
   });
 
   it("Settings reuses the counts, badges each row and says no second headline", async () => {

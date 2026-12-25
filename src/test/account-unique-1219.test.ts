@@ -117,15 +117,15 @@ describe("the account's order", () => {
 
   it("puts every card and every row piece inside its own boundary", () => {
     for (const card of ["SavedSearchNews", "JobsForYouCard", "InterviewsHub", "WeeklyGoal", "CompaniesYouFollow", "YourMarketCard",
-      "ClosedReplacementsPanel", "ApplicationInsights", "GapReport", "LocalHistoryOffer", "AgentBridgeCard", "ApplyQueuePanel",
+      "ClosedReplacementsPanel", "ApplicationInsights", "GapReport", "LocalHistoryOffer", "ApplyQueuePanel",
       "ApplyCopilotPanel", "ProSubscriptionCard", "WithdrawalPanel", "CreditsAndPurchases", "SecurityCard", "AccountSettingsCards", "DataPrivacyCard",
       "TrackerRowIntel", "CloseWindowLine", "FollowButton", "FollowUpNudge"]) {
       expect(page, card).toMatch(new RegExp(`<AccountCardBoundary name="[a-z-]+"( quiet)?><${card}\\b`));
     }
   });
 
-  it("shows the retired Morning Queue only while the apply agent is on", () => {
-    expect(page).toMatch(/\{user && APPLY_AGENT_ON && \(\s*<MorningQueuePanel/);
+  it("carries no retired Morning Queue at all (acct round 8, U9)", () => {
+    expect(page).not.toContain("<MorningQueuePanel");
   });
 
   it("the nav is the four views, and every section it used to list still opens the view that holds it", () => {

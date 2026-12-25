@@ -28,7 +28,6 @@ describe("both surfaces ask the shared predicate", () => {
     // lands — and this one would be the copy the PUBLIC reads, so its staleness
     // would be a false claim to strangers rather than a quiet mis-ranking.
     expect(jobs).toMatch(/import \{ isSendableVendor \} from "\.\.\/\.\.\/supabase\/functions\/_shared\/apply-automation"/);
-    expect(account).toMatch(/import \{ isSendableVendor \} from "\.\.\/\.\.\/supabase\/functions\/_shared\/apply-automation"/);
   });
 
   it("asks it about the posting id, which is where the vendor lives", () => {
@@ -37,7 +36,6 @@ describe("both surfaces ask the shared predicate", () => {
     // which asks the predicate about the posting's own id.
     expect(jobs).toMatch(/const handoffJobOf = \(job: BoardJob\): HandoffJob => \(\{[\s\S]{0,80}sendable: isSendableVendor\(job\.id\)/);
     expect(jobs).toMatch(/<JobAgentHandoff job=\{handoffJobOf\(detailJob\)\}/);
-    expect(account).toMatch(/isSendableVendor\(a\.job_id\)/);
   });
 
   it("the predicate still reads a board posting id", () => {
@@ -67,14 +65,11 @@ describe("the board no longer claims an agent of ours can apply", () => {
 });
 
 describe("the saved-jobs surface", () => {
-  it("offers it only on rows not yet applied to", () => {
-    // On an applied row it would be an offer to redo something done — and the
-    // duplicate guard would refuse it, so the offer could not even be honoured.
-    expect(account).toMatch(/a\.status === "saved" && a\.job_id && isSendableVendor\(a\.job_id\)/);
-  });
-
-  it("links somewhere that can actually act on it", () => {
-    const i = account.indexOf('isSendableVendor(a.job_id)');
-    expect(account.slice(i, i + 400)).toMatch(/to="\/agent"/);
+  // Acct round 8 (U9): the retired agent left the account. Its saved-row link
+  // ("The agent can apply to this one for you") rendered only while the agent
+  // was switched on; it is gone from the page, not just hidden.
+  it("offers no agent on a saved row", () => {
+    expect(account).not.toContain("isSendableVendor");
+    expect(account).not.toMatch(/to="\/agent"/);
   });
 });
