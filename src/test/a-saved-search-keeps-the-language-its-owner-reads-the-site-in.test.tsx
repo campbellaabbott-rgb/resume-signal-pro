@@ -176,7 +176,14 @@ describe("the account's saved-searches card", () => {
   };
   const openTheSearch = async () => {
     render(<MemoryRouter><SavedSearchesCard /></MemoryRouter>);
-    fireEvent.click(await screen.findByRole("button", { name: "Open search Nurse" }, SLOW));
+    // The page may already read Dutch here (the language is changed first), so
+    // the open button is found by its row and the search's name, not its English label.
+    const open = await waitFor(() => {
+      const b = document.querySelector<HTMLElement>('[data-notif-search="s1"] button');
+      expect(b?.textContent).toContain("Nurse");
+      return b!;
+    }, SLOW);
+    fireEvent.click(open);
   };
 
   it("moving the fit bar names the language the page is read in", async () => {
