@@ -853,7 +853,7 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
             <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={60}
               placeholder={t("agentQueue.searchLabelPlaceholder", "Name this search — e.g. Product Manager, NYC")}
               aria-label={t("agentQueue.searchLabelPlaceholder", "Name this search — e.g. Product Manager, NYC")}
-              className="sm:col-span-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-semibold" />
+              className="sm:col-span-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-semibold coarse:text-base" />
           )}
 
           {/* READ OFF THE CV THEY ALREADY UPLOADED.
@@ -958,12 +958,12 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
           <input value={form.q} onChange={(e) => setForm((f) => ({ ...f, q: e.target.value }))}
             placeholder={t("morningQueue.qPlaceholder", "Product Manager, Programme Manager")}
             aria-label={t("morningQueue.qPlaceholder", "Product Manager, Programme Manager")}
-            className="rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm coarse:text-base" />
           <TermChips raw={form.q} label="Roles being searched" />
           <input value={form.location} onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
             placeholder={t("morningQueue.locPlaceholder", "London, Manchester, Remote")}
             aria-label={t("morningQueue.locPlaceholder", "London, Manchester, Remote")}
-            className="rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm coarse:text-base" />
           <TermChips raw={form.location} label="Locations being searched" />
           {/* COUNTRY, beneath the place box because it answers the same
               question at a different altitude: the box above says WHERE in a
@@ -1009,7 +1009,7 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
           {showAdvanced && (
           <>
           <select value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-            className="rounded-lg border border-border bg-background px-3 py-2 text-sm">
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm coarse:text-base">
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>{c === "" ? t("agentQueue.anyField", "Any field") : t(`jobsPage.categories.${c}`, c)}</option>
             ))}
@@ -1017,7 +1017,7 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
           <input value={form.salary_min} onChange={(e) => setForm((f) => ({ ...f, salary_min: e.target.value.replace(/\D/g, "") }))}
             placeholder={t("agentQueue.fieldSalary", "Salary floor, annual (only stated-pay postings match)")}
             aria-label={t("agentQueue.fieldSalary", "Salary floor, annual (only stated-pay postings match)")}
-            className="rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm coarse:text-base" />
           {/* POSTING AGE, ON THE DATE THE EMPLOYER STATED.
               The runner's 36-hour window is about when WE first saw a posting,
               which is not how old it is — a feed can surface a role posted five
@@ -1028,7 +1028,7 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
             {t("agentQueue.fieldMaxAge", "Posted within")}
             <select value={form.max_age_days}
               onChange={(e) => setForm((f) => ({ ...f, max_age_days: e.target.value }))}
-              className="rounded-lg border border-border bg-background px-2 py-1 text-sm">
+              className="rounded-lg border border-border bg-background px-2 py-1 text-sm coarse:text-base">
               <option value="">{t("agentQueue.ageAny", "Any age")}</option>
               <option value="1">{t("agentQueue.age1", "24 hours")}</option>
               <option value="3">{t("agentQueue.age3", "3 days")}</option>
@@ -1076,7 +1076,7 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
             {t("agentQueue.fieldDaily", "Picks per morning")}
             <input type="number" min={1} max={10} value={form.daily_count}
               onChange={(e) => setForm((f) => ({ ...f, daily_count: parseInt(e.target.value, 10) || 5 }))}
-              className="w-16 rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+              className="w-16 rounded-lg border border-border bg-background px-2 py-1 text-sm coarse:text-base" />
           </label>
           </>
           )}
@@ -1148,7 +1148,7 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
                     rows={6}
                     placeholder={t("agentQueue.cvPastePlaceholder", "Paste your CV text here…")}
                     aria-label={t("agentQueue.cvPastePlaceholder", "Paste your CV text here…")}
-                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm coarse:text-base"
                   />
                   <div className="mt-1.5 flex items-center gap-2">
                     <button type="button"

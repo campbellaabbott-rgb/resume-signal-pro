@@ -44,7 +44,7 @@ export function PastePostingBox({ onSave }: { onSave: (text: string) => Promise<
         onChange={(e) => setText(e.target.value)}
         rows={4}
         placeholder={t("accountPage.fitPlaceholder", "Paste the job posting here…")}
-        className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
+        className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground coarse:text-base"
       />
       <div className="flex flex-wrap items-center gap-2">
         <button

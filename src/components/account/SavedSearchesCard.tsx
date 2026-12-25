@@ -254,7 +254,7 @@ export function SavedSearchesCard() {
                 onChange={(e) => setCadence(s, e.target.value === "daily" ? "daily" : "weekly")}
                 aria-label={t("mailPrefs.cadenceAria", "How often to email about {{name}}", { name: s.name })}
                 data-cadence-select
-                className="shrink-0 text-[11px] rounded-md border border-border bg-background px-1.5 py-1 text-muted-foreground"
+                className="shrink-0 text-[11px] rounded-md border border-border bg-background px-1.5 py-1 text-muted-foreground coarse:text-base"
               >
                 <option value="daily">{t("accountPage.notifDaily", "daily digest")}</option>
                 <option value="weekly">{t("accountPage.notifWeekly", "weekly digest")}</option>
@@ -267,7 +267,7 @@ export function SavedSearchesCard() {
                 onChange={(e) => setThreshold(s, Number(e.target.value))}
                 aria-label={t("accountPage.ssFitAria", "Minimum fit for {{name}} email alerts", { name: s.name })}
                 title={t("accountView.ssFitTitleMatching", "Only email me about roles that clear this résumé-fit bar (scored against your matching résumé)")}
-                className="shrink-0 text-[11px] rounded-md border border-border bg-background px-1.5 py-1 text-muted-foreground"
+                className="shrink-0 text-[11px] rounded-md border border-border bg-background px-1.5 py-1 text-muted-foreground coarse:text-base"
               >
                 <option value={0}>{t("accountPage.ssFitAny", "Any new")}</option>
                 <option value={10}>{t("accountPage.ssFitPossible", "Possible fit+")}</option>

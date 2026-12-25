@@ -52,11 +52,6 @@
     "trackerLoadMoreFailed": "Impossible de charger vos candidatures plus anciennes. Réessayez.",
     "digestSaveFailed": "Impossible d'enregistrer cette modification de votre alerte e-mail : elle est revenue à son état précédent. Réessayez.",
     "welcomeJobs": "Bienvenue ! Trouvons des postes que vous pouvez obtenir",
-    "welcomeJobsSub": "Trois étapes, toutes gratuites :",
-    "welcomeJobsStep1": "Ajoutez votre CV : collez-le ci-dessous dans CV de correspondance, ou lancez une analyse gratuite",
-    "welcomeJobsStep2": "Cherchez sur le tableau, où les offres sont classées selon l’adéquation de votre CV, et enregistrez une recherche pour recevoir les nouvelles offres par e-mail",
-    "welcomeJobsStep3": "Suivez toutes vos candidatures au même endroit",
-    "welcomeJobsCtaFit": "Voir les offres classées pour mon CV →",
     "welcomeJobsCta": "Voir les offres en ligne →",
     "welcomeJobsScan": "Analyser mon CV gratuitement",
     "jfySaveFailed": "Impossible d'enregistrer cette offre. Réessayez.",
@@ -301,6 +296,10 @@
     "trackerLoading": "Chargement de vos candidatures…",
     "jfyUpdating": "Mise à jour : ces offres datent du {{when}}.",
     "jfyUpdateFailed": "Nous n'avons pas pu les mettre à jour pour le moment. Elles datent du {{when}}.",
-    "jfyUpdateRefused": "Nous n'avons pas pu les mettre à jour : le quota du site d'offres pour votre connexion est épuisé. Elles datent du {{when}}."
+    "jfyUpdateRefused": "Nous n'avons pas pu les mettre à jour : le quota du site d'offres pour votre connexion est épuisé. Elles datent du {{when}}.",
+    "welcomeUpload": "Importer mon CV (PDF ou Word)",
+    "welcomeUploadSub": "Ajoutez votre CV et nous vous montrons ici même les offres ouvertes qui lui correspondent. Gratuit.",
+    "welcomeShortHint": "Ajoutez-en un peu plus pour que nous puissions vous proposer des offres : vos intitulés de poste et vos compétences ({{have}} sur {{need}} caractères).",
+    "copyFallbackLabel": "Le texte à copier, déjà sélectionné : copiez-le avec la commande Copier de votre appareil"
   }
 }

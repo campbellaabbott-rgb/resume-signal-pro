@@ -52,11 +52,6 @@
     "trackerLoadMoreFailed": "Não conseguimos carregar suas candidaturas mais antigas. Tente de novo.",
     "digestSaveFailed": "Não foi possível salvar essa alteração no seu alerta por e-mail, então ele voltou a ser como era. Tente de novo.",
     "welcomeJobs": "Bem-vindo! Vamos encontrar vagas que você pode conseguir",
-    "welcomeJobsSub": "Três passos, todos grátis:",
-    "welcomeJobsStep1": "Adicione seu currículo: cole abaixo em Currículo para correspondência ou faça uma análise grátis",
-    "welcomeJobsStep2": "Pesquise no quadro, onde as vagas são ordenadas por quanto seu currículo combina, e salve uma busca para receber novas vagas por e-mail",
-    "welcomeJobsStep3": "Acompanhe todas as candidaturas em um só lugar",
-    "welcomeJobsCtaFit": "Ver vagas ordenadas para meu currículo →",
     "welcomeJobsCta": "Ver vagas abertas →",
     "welcomeJobsScan": "Analisar meu currículo grátis",
     "jfySaveFailed": "Não foi possível salvar a vaga. Tente de novo.",
@@ -301,6 +296,10 @@
     "trackerLoading": "Carregando suas candidaturas…",
     "jfyUpdating": "Atualizando: estas são de {{when}}.",
     "jfyUpdateFailed": "Não conseguimos atualizá-las agora. Elas são de {{when}}.",
-    "jfyUpdateRefused": "Não conseguimos atualizá-las: o limite do quadro de vagas para sua conexão acabou. Elas são de {{when}}."
+    "jfyUpdateRefused": "Não conseguimos atualizá-las: o limite do quadro de vagas para sua conexão acabou. Elas são de {{when}}.",
+    "welcomeUpload": "Enviar meu currículo (PDF ou Word)",
+    "welcomeUploadSub": "Adicione seu currículo e mostramos aqui mesmo vagas abertas que combinam com ele. Grátis.",
+    "welcomeShortHint": "Adicione um pouco mais para podermos encontrar vagas: seus cargos e habilidades ({{have}} de {{need}} caracteres).",
+    "copyFallbackLabel": "O texto para copiar, já selecionado: copie-o com o comando de copiar do seu dispositivo"
   }
 }

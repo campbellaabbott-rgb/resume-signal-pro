@@ -47,7 +47,7 @@ export function WeeklyGoal({ userId, rows, now }: { userId: string; rows: GoalRo
                 max={MAX_WEEKLY_GOAL}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                className="w-16 rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                className="w-16 rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 coarse:text-base"
               />
               <button type="submit" className="rounded-md bg-primary px-2 py-1 text-xs font-semibold text-primary-foreground hover:bg-primary/90">{t("accountView.goalSave", "Save")}</button>
             </form>

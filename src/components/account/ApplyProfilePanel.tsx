@@ -556,7 +556,7 @@ export function ApplyProfilePanel({ userId }: { userId: string }) {
               value={String(p[k] ?? "")}
               placeholder={ph}
               onChange={(e) => set(k, e.target.value as ApplyProfile[typeof k])}
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm coarse:text-base"
             />
           </label>
         ))}
@@ -643,7 +643,7 @@ export function ApplyProfilePanel({ userId }: { userId: string }) {
             maxLength={2000}
             placeholder={t("applyProfile.coverNotePlaceholder",
               "e.g. I'm a data engineer with eight years building pipelines in Python and dbt, currently looking for a senior role where I can own a platform end to end.")}
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm resize-y"
+            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm resize-y coarse:text-base"
           />
           <span className="text-xs text-muted-foreground">
             {t("applyProfile.coverNoteCount", "{{n}} of 2000 characters", { n: p.cover_note.length })}
@@ -738,7 +738,7 @@ export function ApplyProfilePanel({ userId }: { userId: string }) {
               type="text" value={p.salary_expectation}
               placeholder={t("applyProfile.salaryPh", "e.g. $120,000")}
               onChange={(e) => set("salary_expectation", e.target.value)}
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm coarse:text-base"
             />
           </label>
           <label className="block">
@@ -749,7 +749,7 @@ export function ApplyProfilePanel({ userId }: { userId: string }) {
               type="text" value={p.earliest_start}
               placeholder={t("applyProfile.startPh", "e.g. 2 weeks")}
               onChange={(e) => set("earliest_start", e.target.value)}
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm coarse:text-base"
             />
           </label>
         </div>
@@ -788,7 +788,7 @@ export function ApplyProfilePanel({ userId }: { userId: string }) {
               type="number" min={1} max={20} value={p.auto_apply_daily_cap}
               onChange={(e) => set("auto_apply_daily_cap",
                 Math.max(1, Math.min(20, Number(e.target.value) || 1)))}
-              className="mt-1 w-24 rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="mt-1 w-24 rounded-md border border-border bg-background px-3 py-2 text-sm coarse:text-base"
             />
           </label>
         )}

@@ -222,7 +222,7 @@ function FollowByName({ userId }: { userId: string }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={t("accountView.followSearchPh", "Follow a company: type its name")}
-          className="w-full rounded-lg border border-border bg-background py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+          className="w-full rounded-lg border border-border bg-background py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 coarse:text-base"
         />
       </label>
       {state === "error" && (

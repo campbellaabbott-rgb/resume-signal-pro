@@ -163,7 +163,7 @@ export function PendingQuestionsPanel({ userId }: { userId: string }) {
                   value={draft[r.id] ?? ""}
                   onChange={(e) => setDraft((d) => ({ ...d, [r.id]: e.target.value }))}
                   placeholder={t("pendingQ.placeholder", "Your answer, in your own words")}
-                  className="flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm"
+                  className="flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm coarse:text-base"
                 />
                 <button
                   type="button"

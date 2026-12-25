@@ -68,7 +68,7 @@ export function FollowUpNudge({ app, onMarked, now }: { app: NudgeRow; onMarked:
             rows={7}
             onFocus={(e) => e.currentTarget.select()}
             aria-label={t("accountView.followUpDraftLabel", "Follow-up email draft for {{company}}", { company: app.company ?? "" })}
-            className="w-full rounded-md border border-border bg-card p-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+            className="w-full rounded-md border border-border bg-card p-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 coarse:text-base"
           />
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             <button type="button" onClick={copy} className="inline-flex items-center gap-1 rounded-md bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground hover:bg-primary/90">

@@ -370,7 +370,7 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false, onPosti
   };
 
   const currencies = [...new Set([form.currency, defaultCurrency, ...OFFER_CURRENCIES])];
-  const input = "rounded-lg border border-border bg-background px-2.5 py-2 text-sm text-foreground";
+  const input = "rounded-lg border border-border bg-background px-2.5 py-2 text-sm text-foreground coarse:text-base";
 
   const offerBlock = (): ReactNode => (
     <div data-neg="offer">
