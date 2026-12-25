@@ -316,6 +316,19 @@
     "trackerAddedCompany": "{{company}} adicionada ao seu acompanhamento.",
     "trackerMovedApplied": "{{company}} movida para Candidatado.",
     "matchingPasteShort": "Este currículo colado é curto demais para encontrar vagas ({{have}} de {{need}} caracteres). Cole o currículo inteiro ou envie o arquivo.",
-    "jfyUndoMoved": "Essa vaga já saiu de Salva, então continua no seu acompanhamento."
+    "jfyUndoMoved": "Essa vaga já saiu de Salva, então continua no seu acompanhamento.",
+    "rowName": "{{role}} na {{company}}",
+    "statusFor": "Status de {{name}}",
+    "moveRowTo": "Mover {{name}} para {{stage}}",
+    "openPostingFor": "Abrir a vaga de {{name}}",
+    "deleteRow": "Excluir {{name}} do seu acompanhamento",
+    "deleteRowShort": "Excluir do acompanhamento",
+    "closedRows": "Encerradas ({{n}})",
+    "ivAskQ": "Quando é a entrevista com a {{company}}?",
+    "ivAskSkip": "Pular",
+    "ivAskWhy": "A data coloca a entrevista em «Próximo passo» de Hoje e na preparação de entrevista desta linha.",
+    "ivAskSaved": "Adicionada: entrevista com a {{company}} em {{date}}. Está em «Próximo passo» de Hoje.",
+    "ivDateFor": "Data da entrevista para {{name}}",
+    "movedToClosed": "{{company}} foi movida para {{stage}}. Está em Encerradas, no fim do acompanhamento."
   }
 }

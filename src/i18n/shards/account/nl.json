@@ -302,6 +302,19 @@
     "trackerAddedCompany": "{{company}} toegevoegd aan je tracker.",
     "trackerMovedApplied": "{{company}} verplaatst naar Gesolliciteerd.",
     "matchingPasteShort": "Dit geplakte cv is te kort om vacatures te vinden ({{have}} van {{need}} tekens). Plak het hele cv of upload het bestand.",
-    "jfyUndoMoved": "Die vacature staat niet meer op Opgeslagen, dus hij blijft in je tracker."
+    "jfyUndoMoved": "Die vacature staat niet meer op Opgeslagen, dus hij blijft in je tracker.",
+    "rowName": "{{role}} bij {{company}}",
+    "statusFor": "Status van {{name}}",
+    "moveRowTo": "{{name}} naar {{stage}} zetten",
+    "openPostingFor": "Vacature voor {{name}} openen",
+    "deleteRow": "{{name}} uit je tracker verwijderen",
+    "deleteRowShort": "Uit tracker verwijderen",
+    "closedRows": "Afgesloten ({{n}})",
+    "ivAskQ": "Wanneer is het gesprek bij {{company}}?",
+    "ivAskSkip": "Overslaan",
+    "ivAskWhy": "Met de datum komt het bij ‘Nu doen’ op Vandaag en bij de gespreksvoorbereiding van deze rij.",
+    "ivAskSaved": "Toegevoegd: gesprek bij {{company}} op {{date}}. Het staat bij ‘Nu doen’ op Vandaag.",
+    "ivDateFor": "Gespreksdatum voor {{name}}",
+    "movedToClosed": "{{company}} staat nu op {{stage}}. Je vindt het onder Afgesloten, onderaan de tracker."
   }
 }

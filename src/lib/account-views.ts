@@ -62,3 +62,40 @@ export function accountViewOf(search: string, hash: string): AccountViewName {
 
 export const accountViewHref = (view: AccountViewName): string =>
   view === "today" ? "/account" : `/account?view=${view}`;
+
+/**
+ * THE TRACKER IN THE ORDER A SEEKER ACTS ON IT (acct round 6, X8): Offer and
+ * Interviewing first (the soonest interview first), then Applied with the one
+ * waiting longest first, then Saved, each in the page's own order otherwise.
+ * Rejected and No response are folded into `closed`, kept in the page's order.
+ * No query changes: the server still pages by created_at.
+ */
+export const CLOSED_STAGES: ReadonlySet<string> = new Set(["rejected", "no_response", "withdrawn"]);
+const STAGE_RANK: Readonly<Record<string, number>> = { offer: 0, interviewing: 1, applied: 2, saved: 4 };
+
+type OrderedRow = { status: string; applied_at?: string | null; interview_at?: string | null };
+
+const dayOf = (s: string | null | undefined): number => {
+  const v = Date.parse(String(s ?? "").slice(0, 10) + "T00:00:00Z");
+  return Number.isNaN(v) ? Number.POSITIVE_INFINITY : v;
+};
+
+export function orderTrackerRows<R extends OrderedRow>(rows: readonly R[]): { live: R[]; closed: R[] } {
+  const live: { r: R; i: number }[] = [];
+  const closed: R[] = [];
+  rows.forEach((r, i) => (CLOSED_STAGES.has(r.status) ? closed.push(r) : live.push({ r, i })));
+  const rank = (r: R) => STAGE_RANK[r.status] ?? 3;
+  live.sort((x, y) => {
+    const d = rank(x.r) - rank(y.r);
+    if (d !== 0) return d;
+    if (x.r.status === "offer" || x.r.status === "interviewing") {
+      const k = dayOf(x.r.interview_at) - dayOf(y.r.interview_at);
+      if (k !== 0 && !Number.isNaN(k)) return k;
+    } else if (x.r.status === "applied") {
+      const k = dayOf(x.r.applied_at) - dayOf(y.r.applied_at);
+      if (k !== 0 && !Number.isNaN(k)) return k;
+    }
+    return x.i - y.i;
+  });
+  return { live: live.map((x) => x.r), closed };
+}

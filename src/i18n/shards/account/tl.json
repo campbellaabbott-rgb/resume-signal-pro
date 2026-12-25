@@ -302,6 +302,19 @@
     "trackerAddedCompany": "Naidagdag ang {{company}} sa iyong tracker.",
     "trackerMovedApplied": "Inilipat ang {{company}} sa Nag-apply.",
     "matchingPasteShort": "Masyadong maikli ang na-paste na résumé na ito para itugma sa mga trabaho ({{have}} sa {{need}} na character). I-paste ang buong résumé o i-upload ang file.",
-    "jfyUndoMoved": "Hindi na naka-Save ang trabahong iyon, kaya mananatili ito sa iyong tracker."
+    "jfyUndoMoved": "Hindi na naka-Save ang trabahong iyon, kaya mananatili ito sa iyong tracker.",
+    "rowName": "{{role}} sa {{company}}",
+    "statusFor": "Status ng {{name}}",
+    "moveRowTo": "Ilipat ang {{name}} sa {{stage}}",
+    "openPostingFor": "Buksan ang posting para sa {{name}}",
+    "deleteRow": "Burahin ang {{name}} sa iyong tracker",
+    "deleteRowShort": "Burahin sa tracker",
+    "closedRows": "Sarado ({{n}})",
+    "ivAskQ": "Kailan ang interview sa {{company}}?",
+    "ivAskSkip": "Laktawan",
+    "ivAskWhy": "Sa petsa, lalabas ito sa Susunod na gawin sa Ngayon at sa paghahanda sa interview ng hanay na ito.",
+    "ivAskSaved": "Naidagdag: interview sa {{company}} sa {{date}}. Nasa Susunod na gawin ito sa Ngayon.",
+    "ivDateFor": "Petsa ng interview para sa {{name}}",
+    "movedToClosed": "Inilipat ang {{company}} sa {{stage}}. Nasa Sarado ito sa ibaba ng tracker."
   }
 }

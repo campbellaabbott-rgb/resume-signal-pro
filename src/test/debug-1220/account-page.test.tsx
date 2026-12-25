@@ -218,7 +218,7 @@ it("a stage change that updated no row goes back and says so", async () => {
   world.db.user_applications = [app(1, { status: "applied" })];
   world.noRow = ["user_applications"];
   await mount();
-  const stage = () => screen.getAllByRole("combobox", { name: "Application status" }).filter((s) => !s.closest("form")).find((s) => (s as HTMLSelectElement).value === "applied" || (s as HTMLSelectElement).value === "offer") as HTMLSelectElement;
+  const stage = () => screen.getAllByRole("combobox", { name: /^Status for / }).filter((s) => !s.closest("form")).find((s) => (s as HTMLSelectElement).value === "applied" || (s as HTMLSelectElement).value === "offer") as HTMLSelectElement;
   fireEvent.change(stage(), { target: { value: "offer" } });
   expect(stage().value).toBe("offer");
   await settle();
@@ -229,7 +229,7 @@ it("a stage change that updated no row goes back and says so", async () => {
 it("positive control: a stage change that lands stays, with no message", async () => {
   world.db.user_applications = [app(1, { status: "applied" })];
   await mount();
-  const stage = screen.getAllByRole("combobox", { name: "Application status" }).filter((s) => !s.closest("form")).find((s) => (s as HTMLSelectElement).value === "applied") as HTMLSelectElement;
+  const stage = screen.getAllByRole("combobox", { name: /^Status for / }).filter((s) => !s.closest("form")).find((s) => (s as HTMLSelectElement).value === "applied") as HTMLSelectElement;
   fireEvent.change(stage, { target: { value: "offer" } });
   await settle();
   expect(stage.value).toBe("offer");

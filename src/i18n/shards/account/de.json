@@ -302,6 +302,19 @@
     "trackerAddedCompany": "{{company}} zu Ihrem Tracker hinzugefügt.",
     "trackerMovedApplied": "{{company}} auf Beworben verschoben.",
     "matchingPasteShort": "Dieser eingefügte Lebenslauf ist zu kurz für passende Stellen ({{have}} von {{need}} Zeichen). Fügen Sie den ganzen Lebenslauf ein oder laden Sie die Datei hoch.",
-    "jfyUndoMoved": "Diese Stelle ist nicht mehr unter Gespeichert und bleibt daher in Ihrem Tracker."
+    "jfyUndoMoved": "Diese Stelle ist nicht mehr unter Gespeichert und bleibt daher in Ihrem Tracker.",
+    "rowName": "{{role}} bei {{company}}",
+    "statusFor": "Status für {{name}}",
+    "moveRowTo": "{{name}} auf {{stage}} setzen",
+    "openPostingFor": "Stellenanzeige für {{name}} öffnen",
+    "deleteRow": "{{name}} aus Ihrem Tracker löschen",
+    "deleteRowShort": "Aus dem Tracker löschen",
+    "closedRows": "Abgeschlossen ({{n}})",
+    "ivAskQ": "Wann ist das Vorstellungsgespräch bei {{company}}?",
+    "ivAskSkip": "Überspringen",
+    "ivAskWhy": "Mit dem Datum erscheint es unter „Als Nächstes“ in Heute und in der Gesprächsvorbereitung dieser Zeile.",
+    "ivAskSaved": "Hinzugefügt: Gespräch bei {{company}} am {{date}}. Es steht unter „Als Nächstes“ in Heute.",
+    "ivDateFor": "Gesprächsdatum für {{name}}",
+    "movedToClosed": "{{company}} steht jetzt auf {{stage}}. Sie finden es unter Abgeschlossen am Ende des Trackers."
   }
 }

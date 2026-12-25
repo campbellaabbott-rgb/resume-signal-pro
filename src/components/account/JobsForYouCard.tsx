@@ -89,6 +89,8 @@ export interface JobsForYouCardProps {
   onRole?: (role: string | null) => void;
   /** A save undone from its toast: the tracker row (by id) and the board job it held are gone. */
   onUntracked?: (rowId: string, jobId: string) => void;
+  /** "View in tracker": the account page opens the tracker on this row, outlined. */
+  onViewTracked?: (rowId: string) => void;
 }
 
 /** The kept list's ids and day: the "New" base for an account with no seen list yet. */
@@ -115,7 +117,7 @@ export function newFirstWithinTier<M extends { id: string; fit: number | null }>
   return out;
 }
 
-export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, onTracked, onRole, onUntracked }: JobsForYouCardProps) {
+export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, onTracked, onRole, onUntracked, onViewTracked }: JobsForYouCardProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const lng = i18n.language;
@@ -259,7 +261,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
     toast.success(t("accountView.jfySaved", "Saved to your application tracker."), {
       duration: 8000,
       ...(rowId ? { action: { label: t("accountView.undo", "Undo"), onClick: () => void undo(m, rowId) } } : {}),
-      cancel: { label: t("accountView.jfyViewTracker", "View in tracker"), onClick: () => navigate("/account#pipeline") },
+      cancel: { label: t("accountView.jfyViewTracker", "View in tracker"), onClick: () => (onViewTracked && rowId ? onViewTracked(rowId) : navigate("/account#pipeline")) },
     });
     if (r.row) {
       onTracked?.(r.row);
