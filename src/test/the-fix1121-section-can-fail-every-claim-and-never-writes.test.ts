@@ -143,7 +143,7 @@ const toolAns = (sc: Record<string, unknown>, lead?: string, headers?: Record<st
 const toolErr = (error: string, fix = "Send it again as the message says.", headers?: Record<string, string>): Ans =>
   ok({ jsonrpc: "2.0", id: 1, result: { content: [{ type: "text", text: JSON.stringify({ error, fix }) }], isError: true } }, headers);
 
-const TEN = ["search_jobs", "get_job", "get_jobs", "check_jobs_open", "apply_myself", "board_stats", "employer_hiring_record", "employer_growth", "search", "fetch"];
+const TEN = ["search_jobs", "get_job", "get_jobs", "check_jobs_open", "apply_myself", "board_stats", "employer_hiring_record", "employer_growth", "search", "fetch", "create_job_alert", "make_job_board_widget"]; // the twelve keyless tools since 2026-12-14 (the name is historical)
 const TWELVE = [...TEN, "fit_resume", "key_status"];
 const FF = { p50Minutes: 42, p95Minutes: 180, asOf: ago(5) };
 const COLOUR_LINE = `search_jobs does not take "colour", so it was not applied. It takes: query, location, country, remote, workMode, employmentType, category, department, companies, experience, maxAgeDays, postedAfter, salaryMin, salaryMax, includeUnstatedPay, hasStatedPay, payBasis, maxYears, vendor, excludeAgencies, sort, limit, offset, agentReadyOnly.`;
