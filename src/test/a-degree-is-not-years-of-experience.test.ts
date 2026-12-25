@@ -109,10 +109,11 @@ describe("fit-terms answers the place beside the terms", () => {
     expect(src).toMatch(/import \{ placeSearch, readResumePlace \} from "\.\/resume-place\.ts"/);
     const branch = src.slice(src.indexOf('action === "fit-terms"'), src.indexOf('action === "fit-batch"'));
     expect(branch).toMatch(/readResumePlace\(resumeText\)/);
-    expect(branch).toMatch(/json\(\{ terms: resumeRoleTerms\(resumeText, 4\), place, placeSearch: placeSearch\(place\), years: resumeYears\(resumeText\) \}\)/);
+    // Since 2026-12-24.1 the terms come from search-terms.ts (resumeRoleTerms first, then a stated objective or the headline).
+    expect(branch).toMatch(/json\(\{ terms: found\.terms, termsSource: found\.source, place, placeSearch: placeSearch\(place\), years: resumeYears\(resumeText\) \}\)/);
   });
 
   it("names its build", () => {
-    expect(src).toMatch(/const FN_BUILD = "job-fit\.2026-12-23\.1"/);
+    expect(src).toMatch(/const FN_BUILD = "job-fit\.2026-12-24\.1"/);
   });
 });

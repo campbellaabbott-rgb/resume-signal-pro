@@ -29,8 +29,10 @@
 // any bucket they liked and walk out of the IP allowance.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { scoreBoardPosting } from "../_shared/board-fit.ts";
-import { resumeRoleTerms, resumeYears, scanResume, skillsToName } from "../_shared/fit-score.ts";
+import { resumeYears, scanResume, skillsToName } from "../_shared/fit-score.ts";
 import { placeSearch, readResumePlace } from "./resume-place.ts";
+import { searchTerms } from "./search-terms.ts";
+import { postingMinYears } from "./min-years.ts";
 import { spendAddressKey } from "../_shared/model-spend-gate.ts";
 import { unscoredReason, type UnscoredReason } from "./score-rows.ts";
 
@@ -45,7 +47,8 @@ import { unscoredReason, type UnscoredReason } from "./score-rows.ts";
 // 2026-12-21.1: a cold batch of twenty spends about a quarter of the CPU (_shared/fit-score.ts lists a posting's words before it runs a pattern); every score is unchanged.
 // 2026-12-22.2 (Check fit round 2, fix/1222-checkfit-r2): fit-batch's chips go through _shared/fit-score.ts skillsToName: never the ad's headings, hiring steps, pay, benefits or location line ("job description", "requirements", "retail" from a "Location:" line), specific terms first; the score is unchanged. fit-terms' years read month ranges and merge overlapping roles.
 // 2026-12-23.1 (Check fit round 6, fix/1223-checkfit-r6): a reader's own Check fit (one id, not marked `rank: true`) spends from its own hourly row (own:<address>, FIT_OWN_CLICK_HOUR), so the board's background ranking can no longer use up the click; the ranking's row and cap are unchanged.
-const FN_BUILD = "job-fit.2026-12-23.1";
+// 2026-12-24.1 (résumé matching accuracy, fix/1224-match-accuracy, fit-accuracy report 2026-12-24): fit-terms reads the place on far more headers (resume-place.ts 2026-12-24.1: "Leeds LS11", "Bristol |", "Co. Cork", "Joondalup WA 6027", "10115 Berlin", "detroit mi 48205"; "Perth, WA" is Australia), puts a stated objective's role first and, when no term is found, searches the résumé's own title line (search-terms.ts), and says which (`termsSource`, additive). fit-batch reads a posting's minimum years from its description when the stored column is null (min-years.ts). Corpora: src/test/match-1224/.
+const FN_BUILD = "job-fit.2026-12-24.1";
 
 // x-rb-bucket is deliberately NOT in Allow-Headers: a browser cannot send it,
 // and a server caller does not preflight.
@@ -130,7 +133,9 @@ Deno.serve(async (req) => {
       // `terms` sees the answer it always had. A header naming no place
       // answers source "none" and placeSearch null, never a guess.
       const place = readResumePlace(resumeText);
-      return json({ terms: resumeRoleTerms(resumeText, 4), place, placeSearch: placeSearch(place), years: resumeYears(resumeText) });
+      // `termsSource` is additive too: "roles" is the answer `terms` always gave.
+      const found = searchTerms(resumeText, 4);
+      return json({ terms: found.terms, termsSource: found.source, place, placeSearch: placeSearch(place), years: resumeYears(resumeText) });
     }
 
     if (action === "fit-batch") {
@@ -191,7 +196,9 @@ Deno.serve(async (req) => {
       const resumeScan = scanResume(resumeText);
       for (const r of rows ?? []) {
         if (r.description && r.description.length > 150) {
-          const minYears = typeof r.min_years === "number" ? r.min_years : null;
+          const stored = typeof r.min_years === "number" ? r.min_years : null;
+          // A null column is read from the description (min-years.ts); a stored number is never replaced.
+          const minYears = postingMinYears(stored, r.description);
           // The first 20,000 characters, 40 terms and the stated minimum, as
           // before; the chips leave out equal-opportunity and benefits words.
           // The tracker's call too.
