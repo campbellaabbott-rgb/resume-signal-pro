@@ -23,6 +23,7 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  { id: "notesSaveEvenIfYouCloseTheTabAndYourWholeAccountWasCheckedInNineLanguages", date: "2026-12-25", tags: ["improved", "fixed"] },
   { id: "pagesOpenFasterTheJobBoardLoads61FilesInsteadOf101", date: "2026-12-25", tags: ["improved"] },
   { id: "matchingReadsYourCityWhatToSearchForAndTheYearsAJobAsksFor", date: "2026-12-25", tags: ["improved"] },
   { id: "checkFitIsEasierOnAPhoneAndSaysWhyACheckDidNotWork", date: "2026-12-25", tags: ["improved", "fixed"] },
