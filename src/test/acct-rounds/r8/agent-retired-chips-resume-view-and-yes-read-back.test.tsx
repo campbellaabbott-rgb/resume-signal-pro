@@ -222,7 +222,8 @@ describe("X14: a row reads as short chips", () => {
     expect(applied[0]).toMatch(/^Applied /);
     expect(applied.some((c) => /^Closed · by /.test(c ?? ""))).toBe(true);
     expect(applied).toContain("Strong match");
-    expect(applied).toContain("Follow-up due");
+    // r9 (r8 #15): the follow-up is said by the nudge under the strip, with its days, not again as a chip.
+    expect(row("app-2").querySelector('[data-testid="follow-up-nudge"]')).not.toBeNull();
     // The honest sentence moved into Details, not away.
     const strip = row("app-2").querySelector('[data-testid="tracker-row-strip"]')!;
     expect(strip.textContent).not.toContain("re-read in full");

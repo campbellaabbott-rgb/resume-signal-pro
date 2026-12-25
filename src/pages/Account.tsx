@@ -79,6 +79,7 @@ import { useResumeFileImport, MIN_RESUME_CHARS } from "@/components/account/Resu
 import { CopyFallback, copyOrFallback } from "@/components/account/CopyFallback";
 import { WeeklyGoal } from "@/components/account/WeeklyGoal";
 import { FollowUpNudge } from "@/components/account/FollowUpNudge";
+import { RowNotes, hasNotesColumn } from "@/components/account/RowNotes";
 import { type GoalRow } from "@/lib/weekly-goal";
 import { TrackerRowIntel, useTrackerIntel } from "@/components/account/TrackerRowIntel";
 import { ApplicationInsights } from "@/components/account/ApplicationInsights";
@@ -165,6 +166,8 @@ interface Application {
   followed_up_at?: string | null;
   /** Scheduled interview date (drives the Do-next strip's upcoming entries). */
   interview_at?: string | null;
+  /** The member's own notes on the row (U10); the key is absent until 20261225100000 is applied. */
+  notes?: string | null;
 }
 
 /** One tracker-row chip (X14): small, quiet, wraps on a phone. */
@@ -2011,7 +2014,7 @@ function AccountPage() {
                           {tier === "strong" ? t("accountPage.acStrong", "Strong match") : tier === "possible" ? t("accountPage.acPossible", "Possible match") : t("accountPage.acStretch", "Stretch")}
                         </li>
                       )}
-                      {followUpDue && <li className={`${CHIP} border-warning/40 text-warning`} data-chip="follow-up">{t("accountView.chipFollowUpDue", "Follow-up due")}</li>}
+                      {/* No "Follow-up due" chip (r8 #15): FollowUpNudge right under the strip says it, with the days, beside its buttons. */}
                       {followedUp && <li className={CHIP} data-chip="followed-up">{t("accountView.chipFollowedUp", "Followed up {{date}}", { date: fmtDate(followedUp, { lng }) })}</li>}
                     </ul>
                     {/* INTERVIEW PREP: renders only for rows at Interviewing. */}
@@ -2111,9 +2114,16 @@ function AccountPage() {
                   {/* DELETE LIVES IN DETAILS (acct round 6, X10): beside the
                       status it was one mis-tap from losing the row. Undo stays. */}
                   <details className="-mt-1" data-row-details>
-                    <summary className="inline-flex min-h-11 cursor-pointer items-center text-xs text-primary hover:underline">{t("accountView.rowDetails", "Details")}{typeof a.fit_pct === "number" ? ` · ${t("accountView.rowFitPct", "fit {{pct}}%", { pct: a.fit_pct })}` : fittingNow.has(a.id) ? ` · ${t("accountView.rowFitChecking", "checking your fit…")}` : ""}<span className="sr-only">{` · ${rowName}`}</span></summary>
+                    <summary className="inline-flex min-h-11 cursor-pointer items-center text-xs text-primary hover:underline">{t("accountView.rowDetails", "Details")}{typeof a.fit_pct === "number" ? ` · ${t("accountView.rowFitPct", "fit {{pct}}%", { pct: a.fit_pct })}` : fittingNow.has(a.id) ? ` · ${t("accountView.rowFitChecking", "checking your fit…")}` : ""}{a.notes ? ` · ${t("accountView.notesInSummary", "your notes")}` : ""}<span className="sr-only">{` · ${rowName}`}</span></summary>
                     <div className="space-y-1 pt-1">
                       {postingLine}
+                      {/* YOUR NOTES (U10): shown only once the notes column exists (the row read carries the key). */}
+                      {hasNotesColumn(a) && (
+                        <AccountCardBoundary name="row-notes" quiet>
+                          <RowNotes key={a.id} appId={a.id} company={a.company} initial={a.notes ?? null}
+                            onSaved={(id, notes) => setApplications((prev) => prev.map((r) => (r.id === id ? { ...r, notes } : r)))} />
+                        </AccountCardBoundary>
+                      )}
                       {(version || a.scan_score) && (
                         <p className="text-[11px] text-muted-foreground">
                           {version
@@ -2407,7 +2417,7 @@ function AccountPage() {
             an account that has one: ApplyQueuePanel renders nothing without
             past rows. The #agent and #apply-profile anchors open the top of
             this view (see the pipeline anchor above). */}
-        {user && <div className="mt-6"><AccountCardBoundary name="apply-queue"><ApplyQueuePanel userId={user.id} /></AccountCardBoundary></div>}
+        {user && <div className="mt-6 empty:hidden" data-apply-queue-slot><AccountCardBoundary name="apply-queue"><ApplyQueuePanel userId={user.id} /></AccountCardBoundary></div>}
 
         </>)}</AccountView>
 
@@ -2504,7 +2514,12 @@ function AccountPage() {
                 onClick={() => {
                   if (pasteDraft.trim().length < 100) { toast.error(t("accountPage.matchingTooShort", "That's too short to match against. Paste the full résumé.")); return; }
                   // The box closes and empties only once the save lands (debug B).
-                  void saveMatching({ scanId: null, text: pasteDraft.trim() }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé.")).then((ok) => {
+                  // Saved over a scan (pinned or the latest, e.g. after "View or edit"): the toast says the scan is no
+                  // longer what matching reads, and Undo goes back to it (r8 #17).
+                  const overScan = !matching.text && !!(matching.scanId || latestResume);
+                  void saveMatching({ scanId: null, text: pasteDraft.trim() }, overScan
+                    ? t("accountView.matchingSavedOverScan", "Saved. Matching now uses your edited text instead of the scan, and a new scan won't replace it until you reset.")
+                    : t("accountPage.matchingSaved", "Saved. Matching now uses this résumé."), overScan ? { ...matching } : undefined).then((ok) => {
                     if (!ok) return;
                     setPasteOpen(false);
                     setPasteDraft("");
@@ -2623,8 +2638,9 @@ function AccountPage() {
                       <button
                         onClick={(e) => {
                           e.preventDefault();
-                          if (matching.scanId === s.id) void saveMatching({ scanId: null, text: null }, t("accountPage.matchingReset", "Back to your latest scan."));
-                          else void saveMatching({ scanId: s.id, text: null }, t("accountPage.matchingPinned", "Pinned: the board and your alerts now match against this résumé."));
+                          // Both carry Undo (r8 #16): unpinning is Reset by another name, and pinning drops a pasted résumé.
+                          if (matching.scanId === s.id) void saveMatching({ scanId: null, text: null }, t("accountPage.matchingReset", "Back to your latest scan."), { ...matching });
+                          else void saveMatching({ scanId: s.id, text: null }, t("accountPage.matchingPinned", "Pinned: the board and your alerts now match against this résumé."), { ...matching });
                         }}
                         className={`text-[11px] shrink-0 hover:underline ${matching.scanId === s.id ? "text-success font-semibold" : "text-muted-foreground"}`}
                         title={matching.scanId === s.id ? t("accountPage.matchingOnTitle", "This résumé is used for all matching: click to go back to your latest scan") : t("accountPage.matchingOffTitle", "Use this résumé for job matching and alerts")}

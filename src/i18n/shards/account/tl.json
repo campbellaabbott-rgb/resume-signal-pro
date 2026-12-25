@@ -1,15 +1,10 @@
 {
   "accountView": {
-    "openAgent": "Buksan ang apply agent",
     "followUpDraft": "Subject: Follow-up sa aking aplikasyon para sa {{role}}\n\nMagandang araw, {{company}} team,\n\nNag-apply ako para sa posisyong {{role}}{{when}} at interesado pa rin ako. Ikalulugod ko ang anumang balita kung nasaan na ang proseso, at handa akong magbigay ng anumang karagdagang impormasyong makakatulong.\n\nSalamat sa inyong oras.",
     "followUpWhen": " noong {{date}}",
     "followUpCopied": "Nakopya ang draft: i-paste ito sa email mo.",
     "followUpCopyFailed": "Hindi nakopya: piliin at kopyahin ito nang mano-mano.",
     "draftFollowUp": "Kopyahin ang draft ng follow-up",
-    "seedMandateTip": "Pinupunan nito ang paghahanap ng apply agent ng mga titulong ito. Walang magsisimula hangga't hindi mo ito ina-activate doon.",
-    "seedMandate": "Ipahanap sa agent ang mga trabahong tulad nito ({{titles}})",
-    "agentCanApplyTip": "Ang form ng employer na ito ay kayang punan at ipasa ng apply agent nang mag-isa. Ibinabalik pa rin nito sa iyo kung may itanong ang employer na hindi namin masagot mula sa profile mo.",
-    "agentCanApply": "Kaya ng agent na mag-apply dito para sa iyo",
     "postingOpen": "● Bukas pa ang posting",
     "lifecycleNotChecked": "Hindi pa nasusuri",
     "ivOutcomeQ": "Kumusta ang interview?",
@@ -337,7 +332,6 @@
     "chipClosed": "Sarado",
     "chipClosedBy": "Sarado · bago o noong {{when}}",
     "chipClosedOn": "Nagsara {{when}}",
-    "chipFollowUpDue": "Oras na mag-follow up",
     "chipFollowedUp": "Nag-follow up {{date}}",
     "matchingView": "Tingnan o i-edit",
     "matchingRestored": "Naibalik: ito na ulit ang gamit sa pagtutugma.",
@@ -349,6 +343,15 @@
     "applyAskAddAgain": "Idagdag bilang na-apply-an",
     "ssYourSearches": "Mga naka-save mong paghahanap:",
     "ssOpenSearch": "Buksan ang paghahanap na {{name}}",
-    "ssManage": "Pamahalaan ang mga paghahanap"
+    "ssManage": "Pamahalaan ang mga paghahanap",
+    "notesLabel": "Ang mga tala mo (ikaw lang ang nakakakita)",
+    "notesPlaceholder": "Pangalan ng recruiter, ano ang napag-usapan, ang susunod na hakbang…",
+    "notesSaving": "Sine-save…",
+    "notesSaved": "Na-save",
+    "notesFailed": "Hindi na-save ang mga tala mo.",
+    "notesRetry": "Subukan ulit",
+    "notesCount": "{{n}} sa {{max}} na character",
+    "notesInSummary": "mga tala mo",
+    "matchingSavedOverScan": "Na-save. Ang in-edit mong teksto na ang gamit sa pagtutugma sa halip na ang scan, at hindi ito papalitan ng bagong scan hangga't hindi ka nagre-reset."
   }
 }

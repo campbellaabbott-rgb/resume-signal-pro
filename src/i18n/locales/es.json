@@ -4726,7 +4726,6 @@
     "deleteAccount": "Eliminar cuenta",
     "welcome": "¡Bienvenido! Consigamos tu primer puntaje 🎯",
     "trackerEmpty": "Registra dónde postulaste — estado, fechas y el puntaje con el que aplicaste, todo en un lugar.",
-    "trackerEmptyCta": "Explora vacantes activas — guardar una inicia tu seguimiento",
     "status": {
       "saved": "Guardada",
       "applied": "Enviada",
@@ -4744,7 +4743,6 @@
     "doApplyNow": "Postular ahora",
     "momentumTip": "Postulaciones por semana, últimas 8 semanas — {{total}} en total",
     "quietChip": "{{n}} días sin novedades",
-    "followedUpOn": "seguimiento el {{date}}",
     "interviewOn": "Fecha de entrevista:",
     "navLabel": "Secciones de la cuenta",
     "navOverview": "Resumen",
@@ -5979,7 +5977,6 @@
     "pwWrong": "Esa no es tu contraseña actual.",
     "sessions": "Sesión iniciada como {{email}}",
     "signOutEverywhere": "Cerrar sesión en todas partes",
-    "signOutHere": "Cerrar sesión en este dispositivo",
     "title": "Inicio de sesión y seguridad",
     "unproven": "Tu dirección aún no está verificada, así que las compras hechas con ella sin iniciar sesión no aparecen en esta página.",
     "update": "Actualizar"

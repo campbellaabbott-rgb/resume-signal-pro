@@ -4679,7 +4679,6 @@
     "deleteAccount": "Burahin ang account",
     "welcome": "Welcome! Kunin natin ang unang score mo 🎯",
     "trackerEmpty": "I-track kung saan ka nag-apply — status, petsa, at score na ipinadala, sa isang lugar.",
-    "trackerEmptyCta": "Tingnan ang mga live na trabaho — ang pag-save ng isa ay magsisimula ng tracker mo",
     "status": {
       "saved": "Naka-save",
       "applied": "Naipasa",
@@ -4697,7 +4696,6 @@
     "doApplyNow": "Mag-apply na",
     "momentumTip": "Mga aplikasyon bawat linggo, nakaraang 8 linggo — {{total}} lahat",
     "quietChip": "{{n}} araw nang tahimik",
-    "followedUpOn": "nag-follow-up noong {{date}}",
     "interviewOn": "Petsa ng interview:",
     "navLabel": "Mga seksyon ng account",
     "navOverview": "Pangkalahatan",
@@ -5924,7 +5922,6 @@
     "pwWrong": "Hindi iyan ang kasalukuyan mong password.",
     "sessions": "Naka-sign in bilang {{email}}",
     "signOutEverywhere": "Mag-sign out kahit saan",
-    "signOutHere": "Mag-sign out sa device na ito",
     "title": "Sign-in at seguridad",
     "unproven": "Hindi pa napapatunayan ang address mo, kaya hindi lumalabas sa page na ito ang mga binili gamit ito nang hindi naka-sign in.",
     "update": "I-update"
