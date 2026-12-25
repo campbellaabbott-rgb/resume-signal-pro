@@ -98,7 +98,9 @@ import { CompaniesYouFollow, FollowButton } from "@/components/account/Companies
 import { employerToken } from "@/lib/tracker-intel";
 import type { WindowCurve } from "@/lib/closing-window";
 import { byFollowUpValue, daysQuiet, followUpDraft, noResponseDue, QUIET_NUDGE_DAYS } from "@/lib/follow-up";
-import { fitTrackedRow, matchingVersion } from "@/lib/account-job-actions";
+import { fitTrackedRow, markTrackedJobApplied, matchingVersion, saveJobToTracker } from "@/lib/account-job-actions";
+import { useApplyReturn, type ApplyOpen } from "@/lib/apply-return";
+import { DidYouApplyPrompt } from "@/components/account/DidYouApplyPrompt";
 import { AgentBridgeCard } from "@/components/account/AgentBridgeCard";
 import { AgentStatusBand } from "@/components/account/AgentStatusBand";
 import { useProSubscription } from "@/hooks/use-pro-subscription";
@@ -387,6 +389,8 @@ function AccountPage() {
   const uid = session?.user.id ?? null;
   const { pro } = useProSubscription();
   const navigate = useNavigate();
+  // "Did you apply?" when the person is back from an employer's page (U3, T7).
+  const applyReturn = useApplyReturn(uid);
   const [scans, setScans] = useState<UserScan[]>([]);
   // What this browser holds, offered and never taken silently (S12-025).
   const [localOffer, setLocalOffer] = useState<{ scans: ScanHistoryEntry[]; resume: { text: string; score: number } | null } | null>(null);
@@ -548,6 +552,8 @@ function AccountPage() {
   const gapPausedUntil = useRef(0);
   // Rows whose fit is being checked as they are added: not measured twice.
   const fitInFlight = useRef(new Set<string>());
+  // The same rows, for the screen: "checking your fit…" until it lands (r6 #6).
+  const [fittingNow, setFittingNow] = useState<Set<string>>(new Set());
   useEffect(() => {
     if (!uid || !gapResume) { setFreshFits({}); return; }
     const fp = resumeFingerprint(gapResume);
@@ -665,7 +671,9 @@ function AccountPage() {
   /** The fit of a row's new posting, checked at once and kept (a link's posting, a pasted one). */
   const fitRowNow = (row: Application, posting: string, fitWith: string) => {
     fitInFlight.current.add(row.id);
+    setFittingNow((s) => new Set(s).add(row.id));
     void fitTrackedRow(row.id, posting, fitWith, row.job_id).then((fit) => {
+      setFittingNow((s) => { const n = new Set(s); n.delete(row.id); return n; });
       if (fit && gapResume && fitWith === gapResume) {
         // The gap report's own measurement of this row, so it is not asked again.
         const fp = resumeFingerprint(gapResume);
@@ -1139,6 +1147,37 @@ function AccountPage() {
     }
   };
 
+  /**
+   * "Yes, I applied" (U3, T7): the row moves Saved → Applied with today's
+   * date; a job not yet tracked goes in as Applied. A row already past Saved
+   * is left as it is.
+   */
+  const answerApplied = async (o: ApplyOpen) => {
+    const row = (o.rowId ? applications.find((a) => a.id === o.rowId) : undefined)
+      ?? (o.jobId ? applications.find((a) => a.job_id === o.jobId) : undefined);
+    const done = () => toast.success(t("accountView.applyAskDone", "Marked {{company}} as applied today.", { company: o.company }));
+    if (row) {
+      applyReturn.close();
+      if (row.status !== "saved") return;
+      if (await updateAppStatus(row.id, "applied")) { setJustAdded(row.id); done(); }
+      return;
+    }
+    if (!uid) return;
+    const failed = () => toast.error(t("accountView.applyAskFailed", "Couldn't mark that as applied. Try again from the tracker."));
+    if (!o.jobId) { applyReturn.close(); failed(); return; }
+    const r = await saveJobToTracker(uid, { id: o.jobId, company: o.company, title: o.title, applyUrl: o.applyUrl, location: o.location ?? null }, { appliedAt: localDay() })
+      .catch((): { ok: false } => ({ ok: false }));
+    applyReturn.close();
+    if (!r.ok) { failed(); return; }
+    if (r.already) {
+      // Tracked, on a page not loaded here: its Saved row moves on.
+      if (await markTrackedJobApplied(uid, o.jobId, localDay())) done(); else failed();
+      return;
+    }
+    if (r.row) { onJobTracked(r.row); setJustAdded(String(r.row.id ?? "")); }
+    done();
+  };
+
   // A Jobs for you save undone from its toast (acct round 5, X6): the row
   // leaves the tracker on the page, and the job may be suggested again.
   // "View in tracker" from Jobs for you lands on the saved row, outlined (acct round 6).
@@ -1463,20 +1502,19 @@ function AccountPage() {
       <Header />
       <main className="flex-1 container max-w-3xl pt-16 pb-16" onClick={onLinkClick}>
         {/* Identity */}
-        <div className="mb-2 flex items-center gap-4 pt-3">
-          <div className="flex-1 min-w-0">
-            <h1 className="text-lg font-bold text-foreground truncate">{user?.email}</h1>
-            <p className="text-xs text-muted-foreground">
-              {t("accountPage.memberSince", "Member since {{when}}", { when: user?.created_at ? fmtDate(user.created_at, { lng }) : t("accountPage.memberToday", "today") })}
-            </p>
-          </div>
-          {/* Asks before a sign-out deletes a résumé kept only in this browser, as the security card's two do (S14X-097). */}
-          <SignOutChoice className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors">
-            <LogOut className="w-3.5 h-3.5" /> {t("accountPage.signOut", "Sign out")}
-          </SignOutChoice>
+        {/* A HEADING THAT SAYS WHAT THE PAGE IS (acct round 7, X13): the h1
+            was the email address and Sign out sat in the corner. The address
+            is said quietly; Sign out lives in Settings, full width on a phone. */}
+        <div className="mb-2 pt-3">
+          <h1 className="text-lg font-bold text-foreground">{t("accountView.pageTitle", "Your job search")}</h1>
+          <p className="text-xs text-muted-foreground truncate" data-account-identity>
+            {user?.email ? <span>{user.email} · </span> : null}
+            {t("accountPage.memberSince", "Member since {{when}}", { when: user?.created_at ? fmtDate(user.created_at, { lng }) : t("accountPage.memberToday", "today") })}
+          </p>
         </div>
 
         <AccountNav view={view} />
+        {applyReturn.asking && <DidYouApplyPrompt job={applyReturn.asking} onYes={() => answerApplied(applyReturn.asking as ApplyOpen)} onClose={applyReturn.close} />}
         {trackerFailed && (
           <div className="rounded-2xl border border-destructive/30 bg-destructive/[0.03] p-4 mb-6 flex flex-wrap items-center gap-3" role="alert" data-tracker-load-failed>
             <p className="text-sm text-foreground flex-1 min-w-0">{t("accountView.trackerLoadFailed", "We couldn't load your scans and applications. Nothing is lost.")}</p>
@@ -1576,7 +1614,7 @@ function AccountPage() {
                         ? t("accountPage.doSaved", "Saved {{n}} days ago and not applied yet: {{role}} at {{company}}", { company: app.company, role: app.role, n })
                         : t("accountView.doSavedNoRole", "Saved {{n}} days ago and not applied yet: {{company}}", { company: app.company, n })}</span>
                       {app.apply_url && (
-                        <a href={app.apply_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center coarse:min-h-11 text-xs text-primary border border-primary/40 rounded-full px-2 py-0.5 coarse:px-3 hover:bg-primary/10">
+                        <a href={app.apply_url} target="_blank" rel="noopener noreferrer" onClick={() => applyReturn.arm({ rowId: app.id, jobId: app.job_id, company: app.company, title: app.role ?? "", applyUrl: app.apply_url as string })} className="inline-flex items-center coarse:min-h-11 text-xs text-primary border border-primary/40 rounded-full px-2 py-0.5 coarse:px-3 hover:bg-primary/10">
                           {t("accountPage.doApplyNow", "Apply now")}
                         </a>
                       )}
@@ -1676,6 +1714,7 @@ function AccountPage() {
             onTracked={onJobTracked}
             onUntracked={onJobUntracked}
             onViewTracked={viewTrackedRow}
+            onApplyOpen={applyReturn.arm}
             onRole={setResumeRole}
           /></AccountCardBoundary>
         )}
@@ -1690,7 +1729,7 @@ function AccountPage() {
           const closed = applications.filter((a) => a.status !== "saved" && trackedPostingState(a) === "came_down");
           const rolesKey = [...new Set(closed.map((a) => a.role).filter(Boolean))].slice(0, 3).join("|");
           const trackedIds = [...trackedJobIds].sort().join("|");
-          return <AccountCardBoundary name="closed-replacements"><ClosedReplacementsPanel closedCount={closed.length} rolesKey={rolesKey} excludeKey={trackedIds} userId={user?.id ?? null} onTracked={onJobTracked} /></AccountCardBoundary>;
+          return <AccountCardBoundary name="closed-replacements"><ClosedReplacementsPanel closedCount={closed.length} rolesKey={rolesKey} excludeKey={trackedIds} userId={user?.id ?? null} onTracked={onJobTracked} onApplyOpen={applyReturn.arm} /></AccountCardBoundary>;
         })()}
           {/* Hidden until the first application: a goal of applications means nothing before one (ease audit 2026-12-19). */}
           {user && applications.some((a) => a.status !== "saved") && <AccountCardBoundary name="weekly-goal"><WeeklyGoal userId={user.id} rows={weekRows} /></AccountCardBoundary>}
@@ -1748,8 +1787,9 @@ function AccountPage() {
             </div>
           ) : applications.length === 0 ? (
             <div className="text-center py-4">
-              <Link to="/jobs" className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-primary/40 text-primary hover:bg-primary/10 transition-colors">
-                {t("accountPage.trackerEmptyCta", "Browse verified openings — saving one starts your tracker")}
+              {/* Your own matches first, on Today (r6 #3, X7): the board is one tap further. */}
+              <Link to="/account#jobs-for-you" className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-primary/40 text-primary hover:bg-primary/10 transition-colors" data-testid="tracker-empty-cta">
+                {t("accountView.trackerEmptyMatches", "See your best matches on Today — saving one starts your tracker")}
               </Link>
             </div>
           ) : (
@@ -2029,6 +2069,7 @@ function AccountPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={t("accountView.openPostingFor", "Open the posting for {{name}}", { name: rowName })}
+                      onClick={() => { if (a.status === "saved") applyReturn.arm({ rowId: a.id, jobId: a.job_id ?? null, company: a.company, title: a.role ?? "", applyUrl: a.apply_url as string }); }}
                       className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground hover:text-primary shrink-0"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -2062,7 +2103,7 @@ function AccountPage() {
                   {/* DELETE LIVES IN DETAILS (acct round 6, X10): beside the
                       status it was one mis-tap from losing the row. Undo stays. */}
                   <details className="-mt-1" data-row-details>
-                    <summary className="inline-flex min-h-11 cursor-pointer items-center text-xs text-primary hover:underline">{t("accountView.rowDetails", "Details")}{typeof a.fit_pct === "number" ? ` · ${t("accountView.rowFitPct", "fit {{pct}}%", { pct: a.fit_pct })}` : ""}<span className="sr-only">{` · ${rowName}`}</span></summary>
+                    <summary className="inline-flex min-h-11 cursor-pointer items-center text-xs text-primary hover:underline">{t("accountView.rowDetails", "Details")}{typeof a.fit_pct === "number" ? ` · ${t("accountView.rowFitPct", "fit {{pct}}%", { pct: a.fit_pct })}` : fittingNow.has(a.id) ? ` · ${t("accountView.rowFitChecking", "checking your fit…")}` : ""}<span className="sr-only">{` · ${rowName}`}</span></summary>
                     <div className="space-y-1 pt-1">
                       {(version || a.scan_score) && (
                         <p className="text-[11px] text-muted-foreground">
@@ -2342,7 +2383,7 @@ function AccountPage() {
           }}
           proActive={pro.active}
           onKit={setRowKit}
-          onStatus={(id, status) => void updateAppStatus(id, status)}
+          onApplyOpen={(a) => applyReturn.arm({ rowId: a.id, jobId: a.job_id ?? null, company: a.company, title: a.role ?? "", applyUrl: a.apply_url ?? "" })}
         /></AccountCardBoundary>
 
         {/* COMPANIES YOU FOLLOW: employers followed from a job row or by name, each
@@ -2648,6 +2689,14 @@ function AccountPage() {
         </>)}</AccountView>
 
         <AccountView name="settings" current={view}>{() => (<>
+        {/* Who is signed in, and Sign out: moved here from the page's corner (X13).
+            Asks before a sign-out deletes a résumé kept only in this browser (S14X-097). */}
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-4" data-testid="settings-sign-out">
+          <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{t("accountSettings.sessions", "Signed in as {{email}}", { email: user?.email ?? "" })}</span>
+          <SignOutChoice className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border px-4 text-sm font-semibold text-foreground hover:border-foreground/30 transition-colors sm:w-auto">
+            <LogOut className="w-4 h-4" /> {t("accountPage.signOut", "Sign out")}
+          </SignOutChoice>
+        </div>
         <SettingsJumps />
         {/* Pro subscription: the plan, its next charge and Manage or cancel (#plan) */}
         <div className="mb-6 scroll-mt-28" id="plan">

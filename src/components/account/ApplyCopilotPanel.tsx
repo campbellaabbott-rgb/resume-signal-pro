@@ -94,13 +94,19 @@ export function ApplyCopilotPanel({
   resumeFor,
   proActive,
   onKit,
-  onStatus,
+  onApplyOpen,
 }: {
   apps: CopilotApp[];
   resumeFor: (app: CopilotApp) => string | null;
   proActive: boolean;
   onKit: (appId: string, kit: unknown) => void;
-  onStatus: (appId: string, status: string) => void;
+  /** No longer called on Apply (T7): kept so older callers still compile. */
+  onStatus?: (appId: string, status: string) => void;
+  /**
+   * The employer's page opened from Apply (T7): the row is NOT marked Applied
+   * on the click, before anything was sent; the account asks on return (U3).
+   */
+  onApplyOpen?: (app: CopilotApp) => void;
 }) {
   const { t, i18n } = useTranslation();
   const [busy, setBusy] = useState(false);
@@ -340,7 +346,7 @@ export function ApplyCopilotPanel({
                       href={a.apply_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => a.status === "saved" && onStatus(a.id, "applied")}
+                      onClick={() => { if (a.status === "saved") onApplyOpen?.(a); }}
                       className="shrink-0 inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-full bg-primary text-primary-foreground font-semibold"
                     >
                       {t("accountPage.acApply", "Apply")} <ExternalLink className="w-3 h-3" />

@@ -330,6 +330,18 @@
     "ivAskWhy": "La fecha la pone en «Próximo paso» de Hoy y en la preparación de la entrevista de esta fila.",
     "ivAskSaved": "Añadida: entrevista con {{company}} el {{date}}. Está en «Próximo paso» de Hoy.",
     "ivDateFor": "Fecha de la entrevista para {{name}}",
-    "movedToClosed": "{{company}} pasó a {{stage}}. Está en Cerradas, al final del seguimiento."
+    "movedToClosed": "{{company}} pasó a {{stage}}. Está en Cerradas, al final del seguimiento.",
+    "pageTitle": "Tu búsqueda de empleo",
+    "applyAskLabel": "¿Te postulaste?",
+    "applyAskQ": "¿Te postulaste a {{title}} en {{company}}?",
+    "applyAskQCompany": "¿Te postulaste a {{company}}?",
+    "applyAskWhy": "Sí la pasa a Postulado con la fecha de hoy, para que Próximo paso y tu recuento semanal sigan siendo correctos.",
+    "applyAskYes": "Sí, me postulé",
+    "applyAskNotYet": "Todavía no",
+    "applyAskClose": "Cerrar",
+    "applyAskDone": "{{company}} pasó a Postulado con fecha de hoy.",
+    "applyAskFailed": "No pudimos marcarla como postulada. Inténtalo de nuevo desde el seguimiento.",
+    "trackerEmptyMatches": "Mira tus mejores coincidencias en Hoy: guardar una inicia tu seguimiento",
+    "rowFitChecking": "comprobando tu encaje…"
   }
 }

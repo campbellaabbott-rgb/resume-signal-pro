@@ -315,6 +315,18 @@
     "ivAskWhy": "Mit dem Datum erscheint es unter „Als Nächstes“ in Heute und in der Gesprächsvorbereitung dieser Zeile.",
     "ivAskSaved": "Hinzugefügt: Gespräch bei {{company}} am {{date}}. Es steht unter „Als Nächstes“ in Heute.",
     "ivDateFor": "Gesprächsdatum für {{name}}",
-    "movedToClosed": "{{company}} steht jetzt auf {{stage}}. Sie finden es unter Abgeschlossen am Ende des Trackers."
+    "movedToClosed": "{{company}} steht jetzt auf {{stage}}. Sie finden es unter Abgeschlossen am Ende des Trackers.",
+    "pageTitle": "Ihre Jobsuche",
+    "applyAskLabel": "Haben Sie sich beworben?",
+    "applyAskQ": "Haben Sie sich als {{title}} bei {{company}} beworben?",
+    "applyAskQCompany": "Haben Sie sich bei {{company}} beworben?",
+    "applyAskWhy": "Ja verschiebt sie mit dem heutigen Datum auf Beworben, damit „Als Nächstes“ und Ihre Wochenzahl stimmen.",
+    "applyAskYes": "Ja, ich habe mich beworben",
+    "applyAskNotYet": "Noch nicht",
+    "applyAskClose": "Schließen",
+    "applyAskDone": "{{company}} heute als beworben markiert.",
+    "applyAskFailed": "Das konnte nicht als beworben markiert werden. Versuchen Sie es im Tracker erneut.",
+    "trackerEmptyMatches": "Sehen Sie Ihre besten Treffer unter Heute – wenn Sie einen speichern, beginnt Ihr Tracker",
+    "rowFitChecking": "Ihre Passung wird geprüft…"
   }
 }

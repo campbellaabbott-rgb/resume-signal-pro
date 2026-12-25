@@ -45,6 +45,7 @@ import { employerToken } from "@/lib/tracker-intel";
 import { CloseWindowLine, CurvesFailedLine, useFillCurves } from "@/components/account/ClosingSoon";
 import { markJfySeen, readJfyHidden, readJfyLast, readJfySeenBase, setJfyHidden, writeJfyLast, type JfyLast } from "@/lib/jobs-for-you-last";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { ApplyOpen } from "@/lib/apply-return";
 
 /** Rows shown, and matches kept: the spares replace a job tracked since the board was read. */
 const SHOWN = 6;
@@ -91,6 +92,8 @@ export interface JobsForYouCardProps {
   onUntracked?: (rowId: string, jobId: string) => void;
   /** "View in tracker": the account page opens the tracker on this row, outlined. */
   onViewTracked?: (rowId: string) => void;
+  /** The employer's page opened from Apply or Open: the account asks "Did you apply?" on return (U3). */
+  onApplyOpen?: (job: ApplyOpen) => void;
 }
 
 /** The kept list's ids and day: the "New" base for an account with no seen list yet. */
@@ -117,7 +120,7 @@ export function newFirstWithinTier<M extends { id: string; fit: number | null }>
   return out;
 }
 
-export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, onTracked, onRole, onUntracked, onViewTracked }: JobsForYouCardProps) {
+export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, onTracked, onRole, onUntracked, onViewTracked, onApplyOpen }: JobsForYouCardProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const lng = i18n.language;
@@ -473,7 +476,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                           {page ? (
                             <Link to={page} className="hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded" data-jfy-title>{m.title}</Link>
                           ) : m.applyUrl ? (
-                            <a href={m.applyUrl} target="_blank" rel="noopener noreferrer" className="hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded" data-jfy-title>{m.title}</a>
+                            <a href={m.applyUrl} target="_blank" rel="noopener noreferrer" onClick={() => onApplyOpen?.({ jobId: m.id, company: m.company, title: m.title, applyUrl: m.applyUrl, location: m.location || null })} className="hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded" data-jfy-title>{m.title}</a>
                           ) : m.title}
                         </p>
                         <p className="text-xs text-muted-foreground">
@@ -521,6 +524,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                           href={m.applyUrl}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={() => onApplyOpen?.({ jobId: m.id, company: m.company, title: m.title, applyUrl: m.applyUrl, location: m.location || null })}
                           aria-label={t("accountView.jfyApplyLabel", "Apply for {{title}} at {{company}} (opens the employer's page)", { title: m.title, company: m.company })}
                           className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
                           data-jfy-apply
@@ -532,7 +536,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                           {t("accountView.jfyOpen", "Open")}
                         </Link>
                       ) : m.applyUrl ? (
-                        <a href={m.applyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted">
+                        <a href={m.applyUrl} target="_blank" rel="noopener noreferrer" onClick={() => onApplyOpen?.({ jobId: m.id, company: m.company, title: m.title, applyUrl: m.applyUrl, location: m.location || null })} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted">
                           {t("accountView.jfyOpen", "Open")} <ExternalLink className="w-3 h-3" />
                         </a>
                       ) : null}

@@ -233,7 +233,7 @@ describe("S14X-258: a failed load says so and keeps what it cannot read", () => 
     world.apps = { data: null, error: { code: "57014", message: "statement timeout" } };
     await mount();
     expect(pageText()).toContain(accountEn.accountView.trackerLoadFailed);
-    expect(pageText()).not.toContain(en.accountPage.trackerEmptyCta);
+    expect(pageText()).not.toContain(accountEn.accountView.trackerEmptyMatches);
     expect(pageText()).not.toContain(en.accountPage.noScans);
     expect(screen.getByRole("button", { name: accountEn.accountView.trackerRetry })).toBeTruthy();
   });
@@ -242,7 +242,7 @@ describe("S14X-258: a failed load says so and keeps what it cannot read", () => 
     localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(LOCAL));
     await mount();
     expect(document.querySelector("[data-local-offer]")?.getAttribute("data-local-offer")).toBe("1");
-    expect(pageText()).toContain(en.accountPage.trackerEmptyCta);
+    expect(pageText()).toContain(accountEn.accountView.trackerEmptyMatches);
     expect(pageText()).not.toContain(accountEn.accountView.trackerLoadFailed);
   });
 });

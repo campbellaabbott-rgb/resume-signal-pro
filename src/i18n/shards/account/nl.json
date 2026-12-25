@@ -315,6 +315,18 @@
     "ivAskWhy": "Met de datum komt het bij ‘Nu doen’ op Vandaag en bij de gespreksvoorbereiding van deze rij.",
     "ivAskSaved": "Toegevoegd: gesprek bij {{company}} op {{date}}. Het staat bij ‘Nu doen’ op Vandaag.",
     "ivDateFor": "Gespreksdatum voor {{name}}",
-    "movedToClosed": "{{company}} staat nu op {{stage}}. Je vindt het onder Afgesloten, onderaan de tracker."
+    "movedToClosed": "{{company}} staat nu op {{stage}}. Je vindt het onder Afgesloten, onderaan de tracker.",
+    "pageTitle": "Uw zoektocht naar werk",
+    "applyAskLabel": "Heeft u gesolliciteerd?",
+    "applyAskQ": "Heeft u gesolliciteerd op {{title}} bij {{company}}?",
+    "applyAskQCompany": "Heeft u gesolliciteerd bij {{company}}?",
+    "applyAskWhy": "Ja zet hem op Gesolliciteerd met de datum van vandaag, zodat Nu doen en uw weektelling kloppen.",
+    "applyAskYes": "Ja, ik heb gesolliciteerd",
+    "applyAskNotYet": "Nog niet",
+    "applyAskClose": "Sluiten",
+    "applyAskDone": "{{company}} vandaag als gesolliciteerd gemarkeerd.",
+    "applyAskFailed": "Kon dat niet als gesolliciteerd markeren. Probeer het opnieuw vanuit de tracker.",
+    "trackerEmptyMatches": "Bekijk uw beste matches onder Vandaag — door er één te bewaren begint uw tracker",
+    "rowFitChecking": "uw match wordt gecontroleerd…"
   }
 }
