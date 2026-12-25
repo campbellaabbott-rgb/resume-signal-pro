@@ -20,6 +20,11 @@
  * Results are kept for this tab for 30 minutes per résumé and industry (a
  * changed industry is a different field, so it reads again), so reloading the
  * account page does not spend the fit-scoring allowance again.
+ *
+ * NO WAIT ON THE NEXT VISIT (acct round 3, X1). The last complete list is also
+ * kept in this browser per account (lib/jobs-for-you-last): a visit the next
+ * day shows it at once, marked "Updating", while the fresh read runs. A first
+ * visit shows three skeleton rows at the rows' own height, so nothing jumps.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -38,6 +43,8 @@ import { boardBudgetRefusal, markBoardBudgetRefused, readBoardBudgetRefusal, use
 import { withTimeout } from "@/lib/account-reads";
 import { employerToken } from "@/lib/tracker-intel";
 import { CloseWindowLine, CurvesFailedLine, useFillCurves } from "@/components/account/ClosingSoon";
+import { readJfyLast, writeJfyLast, type JfyLast } from "@/lib/jobs-for-you-last";
+import { Skeleton } from "@/components/ui/skeleton";
 
 /** Rows shown, and matches kept: the spares replace a job tracked since the board was read. */
 const SHOWN = 6;
@@ -86,7 +93,9 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const text = (resumeText ?? "").trim();
-  const [result, setResult] = useState<ResumeMatchResult | null>(null);
+  const [fresh, setResult] = useState<ResumeMatchResult | null>(null);
+  // The last visit's list, shown while the fresh read runs (X1).
+  const [last, setLast] = useState<JfyLast | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState<Set<string>>(new Set());
@@ -97,19 +106,20 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
   trackedRef.current = trackedJobIds;
 
   useEffect(() => {
-    if (text.length < 100) { setResult(null); setFailed(false); return; }
+    if (text.length < 100) { setResult(null); setLast(null); setFailed(false); return; }
     let cancelled = false;
     const cached = attempt === 0 ? readCache(text, industry) : null;
     // Too many of the kept matches tracked since: read again for the next best.
     const left = (cached?.matches ?? []).filter((m) => !trackedRef.current.has(m.id)).length;
-    if (cached && (left >= SHOWN || cached.matches.length < KEPT)) { setResult(cached); setFailed(false); return; }
+    if (cached && (left >= SHOWN || cached.matches.length < KEPT)) { setResult(cached); setLast(null); setFailed(false); return; }
     setResult(null);
+    setLast(readJfyLast(userId, text, industry));
     setFailed(false);
     // A standing board refusal is said, not asked again (never retried on its own).
     if (boardBudgetRefusal()) { setFailed(true); return; }
     // Each read inside has its own 15-second clock; this one bounds the whole card.
     withTimeout(findResumeMatches(text, industry, { top: KEPT, skip: trackedRef.current }), 60_000).then(
-      (r) => { if (!cancelled) { setResult(r); writeCache(text, industry, r); } },
+      (r) => { if (!cancelled) { setResult(r); setLast(null); writeCache(text, industry, r); writeJfyLast(userId, text, industry, r); } },
       async (e) => {
         const refused = await readBoardBudgetRefusal(e).catch(() => null);
         if (refused) markBoardBudgetRefused(refused);
@@ -117,7 +127,11 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
       },
     );
     return () => { cancelled = true; };
-  }, [text, industry, attempt]);
+  }, [text, industry, attempt, userId]);
+
+  // What is on screen: the fresh list, else the last visit's while it updates.
+  const result = fresh ?? last?.result ?? null;
+  const updating = !fresh && !!last;
 
   // The alert button speaks for the search on screen. A new résumé (or a
   // retry that found a different search) is a search with no alert yet, and
@@ -282,24 +296,58 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
       </div>
       {sub && <p className="text-xs text-muted-foreground mb-3">{sub}</p>}
 
-      {failed && refusal ? (
+      {failed && refusal && !updating ? (
         <p className="py-2 text-sm text-muted-foreground" role="status" data-board-refused>
           {refusal.resetAt
             ? t("accountView.boardRefused", "The job board's allowance for your connection is used up. It resets at {{when}}.", { when: fmtDateTime(refusal.resetAt, { lng }) })
             : t("accountView.boardRefusedNoTime", "The job board's allowance for your connection is used up for now. Try again later.")}
         </p>
-      ) : failed ? (
+      ) : failed && !updating ? (
         <div className="py-2" role="status">
           <p className="text-sm text-muted-foreground mb-2">{t("accountView.jfyError", "The job board didn't answer just now.")}</p>
           <button type="button" onClick={retry} className="text-xs font-semibold text-primary hover:underline">{t("accountView.jfyRetry", "Try again")}</button>
         </div>
       ) : result === null ? (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground py-3" role="status">
-          <Loader2 className="w-4 h-4 animate-spin" />
-          {t("accountView.jfyLoading", "Finding live jobs for your résumé…")}
+        // Three rows at the rows' own height, so the list lands without moving the page (X1).
+        <div className="mb-3" role="status" aria-live="polite" data-jfy-skeleton>
+          <p className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
+            <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+            {t("accountView.jfyLoading", "Finding live jobs for your résumé…")}
+          </p>
+          <ul className="space-y-2" aria-hidden="true">
+            {[0, 1, 2].map((i) => (
+              <li key={i} className="rounded-xl border border-border bg-card px-3 py-2 sm:flex sm:items-center sm:gap-3">
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+                <div className="mt-2 sm:mt-0 flex gap-2">
+                  <Skeleton className="h-9 w-28" />
+                  <Skeleton className="h-9 w-16" />
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       ) : (
         <>
+          {updating && (
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground mb-2" role="status" aria-live="polite" data-jfy-updating={failed ? "failed" : "running"}>
+              {failed ? (
+                <>
+                  <span>{refusal
+                    ? t("accountView.jfyUpdateRefused", "We couldn't update these: the job board's allowance for your connection is used up. They are from {{when}}.", { when: fmtDateTime(last!.at, { lng }) })
+                    : t("accountView.jfyUpdateFailed", "We couldn't update these just now. They are from {{when}}.", { when: fmtDateTime(last!.at, { lng }) })}</span>
+                  {!refusal && <button type="button" onClick={retry} className="font-semibold text-primary hover:underline">{t("accountView.jfyRetry", "Try again")}</button>}
+                </>
+              ) : (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                  {t("accountView.jfyUpdating", "Updating: these are from {{when}}.", { when: fmtDateTime(last!.at, { lng }) })}
+                </>
+              )}
+            </p>
+          )}
           {allTracked && (
             <p className="text-sm text-muted-foreground py-2" data-jfy-all-tracked>{t("accountView.jfyAllTracked", "The best matches right now are all in your tracker.")}</p>
           )}

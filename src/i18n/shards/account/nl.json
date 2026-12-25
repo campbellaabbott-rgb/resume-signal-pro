@@ -281,6 +281,12 @@
     "orderReceiptReady": "Je bon staat klaar.",
     "answersOlderResume": "Opgesteld vanuit een eerdere versie van je cv. Stel ze opnieuw op om het cv te gebruiken waarmee je nu matcht.",
     "acLettersAll_one": "{{count}} sollicitatiebrief schrijven",
-    "acLettersAll_other": "{{count}} sollicitatiebrieven schrijven"
+    "acLettersAll_other": "{{count}} sollicitatiebrieven schrijven",
+    "opening": "Je account wordt geopend…",
+    "todayLoading": "Je vacatures en tracker worden geladen…",
+    "trackerLoading": "Je sollicitaties worden geladen…",
+    "jfyUpdating": "Bezig met bijwerken: deze zijn van {{when}}.",
+    "jfyUpdateFailed": "We konden deze nu niet bijwerken. Ze zijn van {{when}}.",
+    "jfyUpdateRefused": "We konden deze niet bijwerken: het tegoed van de vacaturebank voor je verbinding is op. Ze zijn van {{when}}."
   }
 }

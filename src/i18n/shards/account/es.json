@@ -295,6 +295,12 @@
     "answersOlderResume": "Redactadas a partir de una versión anterior de tu currículum. Vuelve a redactarlas para usar el que usas ahora para coincidir.",
     "acLettersAll_one": "Escribir {{count}} carta de presentación",
     "acLettersAll_other": "Escribir {{count}} cartas de presentación",
-    "acLettersAll_many": "Escribir {{count}} cartas de presentación"
+    "acLettersAll_many": "Escribir {{count}} cartas de presentación",
+    "opening": "Abriendo tu cuenta…",
+    "todayLoading": "Cargando tus ofertas y tu seguimiento…",
+    "trackerLoading": "Cargando tus postulaciones…",
+    "jfyUpdating": "Actualizando: estas son del {{when}}.",
+    "jfyUpdateFailed": "No pudimos actualizarlas ahora mismo. Son del {{when}}.",
+    "jfyUpdateRefused": "No pudimos actualizarlas: el límite de la bolsa de empleo para tu conexión se agotó. Son del {{when}}."
   }
 }

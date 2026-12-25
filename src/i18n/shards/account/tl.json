@@ -281,6 +281,12 @@
     "orderReceiptReady": "Handa na ang resibo mo.",
     "answersOlderResume": "Isinulat mula sa mas lumang bersyon ng résumé mo. Mag-draft ulit para magamit ang résumé na ginagamit mo ngayon sa pagtutugma.",
     "acLettersAll_one": "Sumulat ng {{count}} cover letter",
-    "acLettersAll_other": "Sumulat ng {{count}} na cover letter"
+    "acLettersAll_other": "Sumulat ng {{count}} na cover letter",
+    "opening": "Binubuksan ang iyong account…",
+    "todayLoading": "Nilo-load ang iyong mga trabaho at tracker…",
+    "trackerLoading": "Nilo-load ang iyong mga aplikasyon…",
+    "jfyUpdating": "Ina-update: ang mga ito ay mula {{when}}.",
+    "jfyUpdateFailed": "Hindi namin ma-update ang mga ito ngayon. Mula ang mga ito {{when}}.",
+    "jfyUpdateRefused": "Hindi namin ma-update ang mga ito: ubos na ang allowance ng job board para sa iyong koneksyon. Mula ang mga ito {{when}}."
   }
 }

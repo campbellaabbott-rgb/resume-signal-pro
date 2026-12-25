@@ -295,6 +295,12 @@
     "answersOlderResume": "Escritas a partir de uma versão anterior do seu currículo. Escreva de novo para usar o que você usa agora na correspondência.",
     "acLettersAll_one": "Escrever {{count}} carta de apresentação",
     "acLettersAll_other": "Escrever {{count}} cartas de apresentação",
-    "acLettersAll_many": "Escrever {{count}} cartas de apresentação"
+    "acLettersAll_many": "Escrever {{count}} cartas de apresentação",
+    "opening": "Abrindo sua conta…",
+    "todayLoading": "Carregando suas vagas e seu acompanhamento…",
+    "trackerLoading": "Carregando suas candidaturas…",
+    "jfyUpdating": "Atualizando: estas são de {{when}}.",
+    "jfyUpdateFailed": "Não conseguimos atualizá-las agora. Elas são de {{when}}.",
+    "jfyUpdateRefused": "Não conseguimos atualizá-las: o limite do quadro de vagas para sua conexão acabou. Elas são de {{when}}."
   }
 }

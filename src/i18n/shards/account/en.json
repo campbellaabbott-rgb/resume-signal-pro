@@ -281,6 +281,12 @@
     "orderReceiptReady": "Your receipt is ready.",
     "answersOlderResume": "Drafted from an earlier version of your résumé. Draft again to use the one you match with now.",
     "acLettersAll_one": "Write {{count}} cover letter",
-    "acLettersAll_other": "Write {{count}} cover letters"
+    "acLettersAll_other": "Write {{count}} cover letters",
+    "opening": "Opening your account…",
+    "todayLoading": "Loading your jobs and tracker…",
+    "trackerLoading": "Loading your applications…",
+    "jfyUpdating": "Updating: these are from {{when}}.",
+    "jfyUpdateFailed": "We couldn't update these just now. They are from {{when}}.",
+    "jfyUpdateRefused": "We couldn't update these: the job board's allowance for your connection is used up. They are from {{when}}."
   }
 }

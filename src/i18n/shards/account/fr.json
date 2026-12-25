@@ -295,6 +295,12 @@
     "answersOlderResume": "Rédigées à partir d’une version antérieure de votre CV. Rédigez-les à nouveau pour utiliser celui de votre correspondance actuelle.",
     "acLettersAll_one": "Rédiger {{count}} lettre de motivation",
     "acLettersAll_other": "Rédiger {{count}} lettres de motivation",
-    "acLettersAll_many": "Rédiger {{count}} lettres de motivation"
+    "acLettersAll_many": "Rédiger {{count}} lettres de motivation",
+    "opening": "Ouverture de votre compte…",
+    "todayLoading": "Chargement de vos offres et de votre suivi…",
+    "trackerLoading": "Chargement de vos candidatures…",
+    "jfyUpdating": "Mise à jour : ces offres datent du {{when}}.",
+    "jfyUpdateFailed": "Nous n'avons pas pu les mettre à jour pour le moment. Elles datent du {{when}}.",
+    "jfyUpdateRefused": "Nous n'avons pas pu les mettre à jour : le quota du site d'offres pour votre connexion est épuisé. Elles datent du {{when}}."
   }
 }

@@ -281,6 +281,12 @@
     "orderReceiptReady": "Ihr Beleg ist bereit.",
     "answersOlderResume": "Aus einer früheren Fassung Ihres Lebenslaufs entworfen. Entwerfen Sie sie neu, um den Lebenslauf zu verwenden, mit dem Sie jetzt abgleichen.",
     "acLettersAll_one": "{{count}} Anschreiben verfassen",
-    "acLettersAll_other": "{{count}} Anschreiben verfassen"
+    "acLettersAll_other": "{{count}} Anschreiben verfassen",
+    "opening": "Ihr Konto wird geöffnet…",
+    "todayLoading": "Ihre Stellen und Ihr Tracker werden geladen…",
+    "trackerLoading": "Ihre Bewerbungen werden geladen…",
+    "jfyUpdating": "Wird aktualisiert: Diese stammen vom {{when}}.",
+    "jfyUpdateFailed": "Wir konnten diese gerade nicht aktualisieren. Sie stammen vom {{when}}.",
+    "jfyUpdateRefused": "Wir konnten diese nicht aktualisieren: Das Kontingent der Jobbörse für Ihre Verbindung ist aufgebraucht. Sie stammen vom {{when}}."
   }
 }

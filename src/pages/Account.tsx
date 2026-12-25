@@ -63,6 +63,7 @@ import { PendingQuestionsPanel } from "@/components/account/PendingQuestionsPane
 import { ApplyQueuePanel } from "@/components/account/ApplyQueuePanel";
 import { ClosedReplacementsPanel } from "@/components/account/ClosedReplacementsPanel";
 import { AccountNav, SettingsJumps } from "@/components/account/AccountNav";
+import { Skeleton } from "@/components/ui/skeleton";
 import { SavedSearchNews } from "@/components/account/SavedSearchNews";
 import { AccountView, useAccountView } from "@/components/account/AccountView";
 import { AddApplication, type NewApplication } from "@/components/account/AddApplication";
@@ -310,6 +311,19 @@ const readTrackedJobIds = async (): Promise<string[] | null> => {
     return (res.data as Array<{ job_id?: unknown }>).map((r) => r.job_id).filter((x): x is string => typeof x === "string" && !!x);
   } catch { return null; }
 };
+
+/** Today's cards at their own size while the first reads run (acct round 3, X1/X17): no jump when they land. */
+function TodaySkeleton() {
+  return (
+    <div className="space-y-3 mb-6" aria-hidden="true" data-today-skeleton>
+      <Skeleton className="h-20 w-full rounded-2xl" />
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
+        <Skeleton className="h-4 w-1/3" />
+        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}
+      </div>
+    </div>
+  );
+}
 
 /** Today in the reader's own calendar, as user_applications.applied_at holds it (a date, S11-095). */
 const localDay = (d: Date = new Date()): string =>
@@ -584,6 +598,10 @@ function AccountPage() {
   const interviewsAbove = useMemo(() => new Set(doNext.filter((d) => d.kind === "interview").map((d) => d.app.id)), [doNext]);
   const [targetScore, setTargetScore] = useState<number | null>(null);
   const [fetching, setFetching] = useState(true);
+  // Credits, orders and the mailbox proof (get-account-data): Settings only, so
+  // Today never waits on it (acct round 3, X1). Its own loading flag.
+  const [accountFetching, setAccountFetching] = useState(true);
+  const accountSeq = useRef(0);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   // "matching" = the matching résumé's own version (acct 2026-12-24), not the newest scan.
   const [newAppScanId, setNewAppScanId] = useState<string>("matching");
@@ -691,12 +709,24 @@ function AccountPage() {
     });
   };
 
+  /** get-account-data on its own: only Settings and its cards wait for it (X1). A later read wins. */
+  const loadAccount = async () => {
+    const mine = ++accountSeq.current;
+    setAccountFetching(true);
+    const res = await supabase.functions.invoke("get-account-data").catch(() => ({ data: null, error: true }));
+    if (mine !== accountSeq.current) return;
+    applyAccount(res);
+    setAccountFetching(false);
+  };
+
   const loadAll = useCallback(async () => {
     if (!uid) return;
     setFetching(true);
+    // Asked first and alongside, never waited for here: the edge function is
+    // the slowest read, and Today showed nothing until it answered (X1).
+    void loadAccount();
     const mainReads = Promise.all([
       supabase.from("user_scans").select("*").order("created_at", { ascending: false }).limit(50),
-      supabase.functions.invoke("get-account-data").catch(() => ({ data: null, error: true })),
       readTrackerPage(0),
       // matching_* columns postdate the generated DB types — untyped access,
       // same pattern as other fresh columns until Lovable regenerates types.ts.
@@ -708,7 +738,7 @@ function AccountPage() {
         .select("id, status, applied_at").neq("status", "saved").order("applied_at", { ascending: false }).limit(TRACKER_ROW_CAP),
     ]);
     // Asked alongside, after the tracker's own page (readTrackedJobIds waits a tick).
-    const [[scansRes, accountRes, appsRes, profileRes, weekRes], trackedIdsRes] = await Promise.all([mainReads, readTrackedJobIds()]);
+    const [[scansRes, appsRes, profileRes, weekRes], trackedIdsRes] = await Promise.all([mainReads, readTrackedJobIds()]);
     // S14X-258: a read that failed is said, and what the page held stays. An
     // empty list here would offer every local scan for re-import and show the
     // empty tracker, so nothing below runs on a failed read.
@@ -751,7 +781,6 @@ function AccountPage() {
       setTargetScore(prof?.target_score ?? null);
       setMatching({ scanId: prof?.matching_scan_id ?? null, text: prof?.matching_resume_text ?? null });
     }
-    applyAccount(accountRes);
     setFetching(false);
     if (!failed) void checkPostingFreshness(apps);
   }, [uid]);
@@ -876,12 +905,7 @@ function AccountPage() {
   useEffect(() => { loadAll(); }, [loadAll]);
 
   // Try again after a failed read of credits and orders (S12-155).
-  const reloadAccount = async () => {
-    setFetching(true);
-    const res = await supabase.functions.invoke("get-account-data").catch(() => ({ data: null, error: true }));
-    applyAccount(res);
-    setFetching(false);
-  };
+  const reloadAccount = () => loadAccount();
 
   const toggleFixItem = async (scanId: string, index: number) => {
     const scan = scans.find(s => s.id === scanId);
@@ -1228,10 +1252,21 @@ function AccountPage() {
 
   const { view, onLinkClick } = useAccountView(!loading && !!session, !fetching);
 
+  // THE FIRST PAINT IS THE PAGE (acct round 3, X17): the header, the views and
+  // a named loading state in the same frame, not a bare spinner that the
+  // whole layout then drops in around.
   if (loading || !session) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-primary" />
+      <div className="min-h-screen bg-background flex flex-col">
+        <Header />
+        <main className="flex-1 container max-w-3xl pt-16 pb-16">
+          <div className="pt-3 mb-2 flex items-center gap-2 text-sm text-muted-foreground" role="status" aria-live="polite" data-account-opening>
+            <Loader2 className="w-4 h-4 animate-spin text-primary" aria-hidden="true" />
+            {t("accountView.opening", "Opening your account…")}
+          </div>
+          <AccountNav view={view} />
+          <TodaySkeleton />
+        </main>
       </div>
     );
   }
@@ -1316,6 +1351,16 @@ function AccountPage() {
             something to say. */}
         <AccountView name="today" current={view}>{() => (<>
         <div id="hq" className="scroll-mt-28" />
+        {/* Named, at the cards' own size, while the tracker and profile reads run (X1, X17). */}
+        {fetching && !trackerFailed && (
+          <div role="status" aria-live="polite" data-today-loading>
+            <p className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+              {t("accountView.todayLoading", "Loading your jobs and tracker…")}
+            </p>
+            <TodaySkeleton />
+          </div>
+        )}
         {/* ACC3: ONE synthesized "what should I do right now" — interviews
             first, then quiet applications, then aging saved jobs. Rendered
             only when the pipeline actually needs something. */}
@@ -1520,7 +1565,10 @@ function AccountPage() {
           <div className="flex items-center gap-2 mb-3">
             <Briefcase className="w-4 h-4 text-primary" />
             <h2 className="font-semibold text-foreground text-sm">{t("accountPage.tracker", "Application tracker")}</h2>
-            <span className="ml-auto text-xs text-muted-foreground" data-tracked-count>{t("accountPage.tracked", "{{count}} tracked", { count: trackedTotal })}</span>
+            {/* No "0 tracked" while the rows are still being read (X7). */}
+            {!(fetching && applications.length === 0) && (
+              <span className="ml-auto text-xs text-muted-foreground" data-tracked-count>{t("accountPage.tracked", "{{count}} tracked", { count: trackedTotal })}</span>
+            )}
           </div>
           {/* The Closing soon strip is cut (2026-12-19): its window was censored for 46 of 47 employers. */}
           <AddApplication onAdd={addApplication} />
@@ -1548,7 +1596,15 @@ function AccountPage() {
             );
           })()}
           {/* The skill-gap list lives once, in GapReport below (ease audit 2026-12-19). */}
-          {applications.length === 0 && trackerFailed ? null : applications.length === 0 ? (
+          {applications.length === 0 && trackerFailed ? null : applications.length === 0 && fetching ? (
+            // Still reading: three rows' worth of grey, never "your tracker is empty" (X7).
+            <div role="status" aria-live="polite" data-tracker-loading>
+              <span className="sr-only">{t("accountView.trackerLoading", "Loading your applications…")}</span>
+              <ul className="space-y-2" aria-hidden="true">
+                {[0, 1, 2].map((i) => <li key={i}><Skeleton className="h-14 w-full rounded-xl" /></li>)}
+              </ul>
+            </div>
+          ) : applications.length === 0 ? (
             <div className="text-center py-4">
               <Link to="/jobs" className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-primary/40 text-primary hover:bg-primary/10 transition-colors">
                 {t("accountPage.trackerEmptyCta", "Browse verified openings — saving one starts your tracker")}
@@ -2399,7 +2455,7 @@ function AccountPage() {
         <AccountCardBoundary name="withdrawal"><WithdrawalPanel /></AccountCardBoundary>
 
         {/* Credits + purchases (L3-22, L6-12) */}
-        <AccountCardBoundary name="credits"><CreditsAndPurchases fetching={fetching} account={account} email={user?.email ?? ""} failed={accountFailed} onRetry={() => void reloadAccount()} /></AccountCardBoundary>
+        <AccountCardBoundary name="credits"><CreditsAndPurchases fetching={accountFetching} account={account} email={user?.email ?? ""} failed={accountFailed} onRetry={() => void reloadAccount()} /></AccountCardBoundary>
 
         {/* Connected AIs and the mail this account gets (plan CP-H, D12) */}
         <AccountCardBoundary name="settings"><AccountSettingsCards /></AccountCardBoundary>

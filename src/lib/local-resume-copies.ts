@@ -28,6 +28,8 @@ export const LOCAL_RESUME_COPY_PREFIXES = {
   scanReport: "resume_scan_cache",
   /** src/components/AISummary.tsx: the AI-written summary, which can use the name. */
   aiSummary: "ai_summary_",
+  /** src/lib/jobs-for-you-last.ts: the last Jobs for you list (role, place, jobs), one per account. */
+  jobsForYou: "rb_jfy_last_",
 } as const;
 
 /**
