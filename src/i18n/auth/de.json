@@ -44,8 +44,13 @@
     "continue": "Weiter",
     "create": {
       "button": "Neues Konto anlegen",
+      "existing": {
+        "body": "Geben Sie das Passwort ein und melden Sie sich an, oder setzen Sie das Passwort zurück, falls Sie es nicht mehr wissen.",
+        "reset": "Mein Passwort zurücksetzen",
+        "signIn": "Erneut anmelden",
+        "title": "Für {{email}} gibt es bereits ein Konto."
+      },
       "offer": "Neu hier? Sie können mit diesem Passwort ein Konto für {{email}} anlegen.",
-      "refused": "Mit dieser E-Mail-Adresse und diesem Passwort konnten wir kein Konto anlegen.",
       "retrySignIn": "Stattdessen erneut anmelden",
       "rule": "Ein neues Passwort braucht mindestens 8 Zeichen und darf kein gängiges sein.",
       "tooShort": "Ein neues Konto braucht ein Passwort mit mindestens 8 Zeichen."

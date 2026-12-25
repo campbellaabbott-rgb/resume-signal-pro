@@ -44,8 +44,13 @@
     "continue": "Doorgaan",
     "create": {
       "button": "Nieuw account maken",
+      "existing": {
+        "body": "Typ het wachtwoord en log in, of stel het wachtwoord opnieuw in als je het niet meer weet.",
+        "reset": "Mijn wachtwoord opnieuw instellen",
+        "signIn": "Opnieuw inloggen",
+        "title": "{{email}} heeft al een account."
+      },
       "offer": "Nieuw hier? Je kunt met dit wachtwoord een account maken voor {{email}}.",
-      "refused": "We konden geen account maken met dit e-mailadres en wachtwoord.",
       "retrySignIn": "Toch opnieuw proberen in te loggen",
       "rule": "Een nieuw wachtwoord heeft minstens 8 tekens nodig en mag geen veelgebruikt wachtwoord zijn.",
       "tooShort": "Een nieuw account heeft een wachtwoord van minstens 8 tekens nodig."
