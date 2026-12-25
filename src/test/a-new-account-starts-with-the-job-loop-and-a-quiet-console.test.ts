@@ -19,15 +19,16 @@ import { describe, expect, it } from "vitest";
 const root = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(root, p), "utf8");
 const LOCALES = ["en", "en-GB", "de", "es", "fr", "hi", "nl", "pt", "tl"];
-const KEYS = ["welcomeJobs", "welcomeJobsSub", "welcomeJobsStep1", "welcomeJobsStep2", "welcomeJobsStep3", "welcomeJobsCtaFit", "welcomeJobsCta", "welcomeJobsScan"];
+// Acct round 4 (X2): the step list went with the card's résumé-only role (the
+// card now goes the moment there is a résumé, and Jobs for you is step two).
+const KEYS = ["welcomeJobs", "welcomeUpload", "welcomeUploadSub", "welcomeJobsCta", "welcomeJobsScan"];
 
 describe("a new account's first card is the job loop", () => {
   const account = read("src/pages/Account.tsx");
 
-  it("names the three job steps and sends the main button to the board", () => {
-    expect(account).toContain('data-testid="welcome-job-steps"');
-    for (const k of ["welcomeJobsStep1", "welcomeJobsStep2", "welcomeJobsStep3"]) expect(account).toContain(`accountView.${k}`);
-    const card = account.slice(account.indexOf('data-testid="welcome-job-steps"'));
+  it("leads with the résumé upload, and its links go to the board before the scan", () => {
+    const card = account.slice(account.indexOf('data-testid="welcome-upload"'));
+    expect(card.indexOf("welcomeImport.button")).toBeGreaterThan(-1);
     expect(card.indexOf('to="/jobs"')).toBeGreaterThan(-1);
     expect(card.indexOf('to="/jobs"')).toBeLessThan(card.indexOf('to="/resume-checker#upload"'));
   });
@@ -37,8 +38,7 @@ describe("a new account's first card is the job loop", () => {
     expect(account).not.toContain("Let's get your first score");
   });
 
-  it("links step one to the matching résumé card, which carries that anchor", () => {
-    expect(account).toContain('href: "#matching-resume"');
+  it("keeps the matching résumé card's anchor", () => {
     expect(account).toContain('id="matching-resume"');
   });
 
@@ -52,7 +52,7 @@ describe("a new account's first card is the job loop", () => {
     for (const lng of ["de", "es", "fr", "hi", "nl", "pt", "tl"]) {
       const shard = JSON.parse(read(`src/i18n/shards/account/${lng}.json`)).accountView;
       expect(shard.welcomeJobs, lng).not.toBe(en.welcomeJobs);
-      expect(shard.welcomeJobsStep2, lng).not.toBe(en.welcomeJobsStep2);
+      expect(shard.welcomeUploadSub, lng).not.toBe(en.welcomeUploadSub);
     }
   });
 

@@ -69,7 +69,7 @@ export function AddApplication({ onAdd }: { onAdd: (a: NewApplication) => Promis
   };
 
   const boxLabel = link ? t("accountPage.phCompany", "Company") : t("accountView.addBox", "Job link or company");
-  const field = "min-w-0 px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40";
+  const field = "min-w-0 px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 coarse:text-base";
   return (
     <form onSubmit={(e) => void submit(e)} className="mb-4" data-testid="add-application">
       {link && (

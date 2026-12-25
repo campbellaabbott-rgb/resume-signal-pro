@@ -63,8 +63,10 @@ import { PendingQuestionsPanel } from "@/components/account/PendingQuestionsPane
 import { ApplyQueuePanel } from "@/components/account/ApplyQueuePanel";
 import { ClosedReplacementsPanel } from "@/components/account/ClosedReplacementsPanel";
 import { AccountNav, SettingsJumps } from "@/components/account/AccountNav";
+import { Skeleton } from "@/components/ui/skeleton";
 import { SavedSearchNews } from "@/components/account/SavedSearchNews";
 import { AccountView, useAccountView } from "@/components/account/AccountView";
+import type { AccountViewName } from "@/lib/account-views";
 import { AddApplication, type NewApplication } from "@/components/account/AddApplication";
 // The observation-window floor, imported rather than re-typed: /jobs declares
 // it, every surface that publishes a fourteen-day fill claim reads the same
@@ -82,7 +84,8 @@ import { type Fit, REMEASURE_PAUSE_MS, REMEASURE_PER_LOAD, autoRemeasureAllowanc
 import { InterviewsHub } from "@/components/account/InterviewsHub";
 import { INTERVIEW_OFF } from "@/lib/interviewAttribution";
 import { JobsForYouCard } from "@/components/account/JobsForYouCard";
-import { useResumeFileImport } from "@/components/account/ResumeFileImport";
+import { useResumeFileImport, MIN_RESUME_CHARS } from "@/components/account/ResumeFileImport";
+import { CopyFallback, copyOrFallback } from "@/components/account/CopyFallback";
 import { WeeklyGoal } from "@/components/account/WeeklyGoal";
 import { FollowUpNudge } from "@/components/account/FollowUpNudge";
 import { type GoalRow } from "@/lib/weekly-goal";
@@ -111,7 +114,7 @@ import { lastScanResumeToOffer, localScansToOffer } from "@/lib/account-history-
 import { LocalHistoryOffer } from "@/components/account/LocalHistoryOffer";
 import type { ScanHistoryEntry } from "@/hooks/use-scan-history";
 import { WithdrawalPanel } from "@/components/account/WithdrawalPanel";
-import { collectAccountExport, collectServerExport, type ExportClient } from "@/lib/account-export";
+import { collectAccountExport, collectServerExport, exportGaps, type ExportClient } from "@/lib/account-export";
 import { savedOffersOf } from "@/lib/negotiation";
 import { deleteRefusalView, type DeleteRefusal, type DeleteRefusalView } from "@/lib/account-delete";
 import { trackedEmployerChip } from "@/lib/tracked-employer-chip";
@@ -310,6 +313,41 @@ const readTrackedJobIds = async (): Promise<string[] | null> => {
     return (res.data as Array<{ job_id?: unknown }>).map((r) => r.job_id).filter((x): x is string => typeof x === "string" && !!x);
   } catch { return null; }
 };
+
+/** Today's cards at their own size while the first reads run (acct round 3, X1/X17): no jump when they land. */
+function TodaySkeleton() {
+  return (
+    <div className="space-y-3 mb-6" aria-hidden="true" data-today-skeleton>
+      <Skeleton className="h-20 w-full rounded-2xl" />
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
+        <Skeleton className="h-4 w-1/3" />
+        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The opening paint for the view the link opens (acct round 4, r3 #10): a
+ * Settings or tracker link painted Today's job rows, then swapped them for a
+ * different page. Each view's skeleton is its own first cards' shape.
+ */
+function ViewSkeleton({ view }: { view: AccountViewName }) {
+  if (view === "today") return <TodaySkeleton />;
+  const card = (rows: number, tall: string, key: number) => (
+    <div key={key} className="rounded-2xl border border-border bg-card p-4 space-y-2">
+      <Skeleton className="h-4 w-1/3" />
+      {Array.from({ length: rows }, (_, i) => <Skeleton key={i} className={`${tall} w-full rounded-xl`} />)}
+    </div>
+  );
+  return (
+    <div className="space-y-3 mb-6" aria-hidden="true" data-view-skeleton={view}>
+      {view === "applications" && [card(1, "h-10", 0), card(3, "h-14", 1)]}
+      {view === "resume" && [card(1, "h-12", 0), card(2, "h-10", 1)]}
+      {view === "settings" && [card(2, "h-8", 0), card(2, "h-8", 1), card(1, "h-8", 2)]}
+    </div>
+  );
+}
 
 /** Today in the reader's own calendar, as user_applications.applied_at holds it (a date, S11-095). */
 const localDay = (d: Date = new Date()): string =>
@@ -584,6 +622,10 @@ function AccountPage() {
   const interviewsAbove = useMemo(() => new Set(doNext.filter((d) => d.kind === "interview").map((d) => d.app.id)), [doNext]);
   const [targetScore, setTargetScore] = useState<number | null>(null);
   const [fetching, setFetching] = useState(true);
+  // Credits, orders and the mailbox proof (get-account-data): Settings only, so
+  // Today never waits on it (acct round 3, X1). Its own loading flag.
+  const [accountFetching, setAccountFetching] = useState(true);
+  const accountSeq = useRef(0);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   // "matching" = the matching résumé's own version (acct 2026-12-24), not the newest scan.
   const [newAppScanId, setNewAppScanId] = useState<string>("matching");
@@ -691,12 +733,24 @@ function AccountPage() {
     });
   };
 
+  /** get-account-data on its own: only Settings and its cards wait for it (X1). A later read wins. */
+  const loadAccount = async () => {
+    const mine = ++accountSeq.current;
+    setAccountFetching(true);
+    const res = await supabase.functions.invoke("get-account-data").catch(() => ({ data: null, error: true }));
+    if (mine !== accountSeq.current) return;
+    applyAccount(res);
+    setAccountFetching(false);
+  };
+
   const loadAll = useCallback(async () => {
     if (!uid) return;
     setFetching(true);
+    // Asked first and alongside, never waited for here: the edge function is
+    // the slowest read, and Today showed nothing until it answered (X1).
+    void loadAccount();
     const mainReads = Promise.all([
       supabase.from("user_scans").select("*").order("created_at", { ascending: false }).limit(50),
-      supabase.functions.invoke("get-account-data").catch(() => ({ data: null, error: true })),
       readTrackerPage(0),
       // matching_* columns postdate the generated DB types — untyped access,
       // same pattern as other fresh columns until Lovable regenerates types.ts.
@@ -708,7 +762,7 @@ function AccountPage() {
         .select("id, status, applied_at").neq("status", "saved").order("applied_at", { ascending: false }).limit(TRACKER_ROW_CAP),
     ]);
     // Asked alongside, after the tracker's own page (readTrackedJobIds waits a tick).
-    const [[scansRes, accountRes, appsRes, profileRes, weekRes], trackedIdsRes] = await Promise.all([mainReads, readTrackedJobIds()]);
+    const [[scansRes, appsRes, profileRes, weekRes], trackedIdsRes] = await Promise.all([mainReads, readTrackedJobIds()]);
     // S14X-258: a read that failed is said, and what the page held stays. An
     // empty list here would offer every local scan for re-import and show the
     // empty tracker, so nothing below runs on a failed read.
@@ -751,7 +805,6 @@ function AccountPage() {
       setTargetScore(prof?.target_score ?? null);
       setMatching({ scanId: prof?.matching_scan_id ?? null, text: prof?.matching_resume_text ?? null });
     }
-    applyAccount(accountRes);
     setFetching(false);
     if (!failed) void checkPostingFreshness(apps);
   }, [uid]);
@@ -876,12 +929,7 @@ function AccountPage() {
   useEffect(() => { loadAll(); }, [loadAll]);
 
   // Try again after a failed read of credits and orders (S12-155).
-  const reloadAccount = async () => {
-    setFetching(true);
-    const res = await supabase.functions.invoke("get-account-data").catch(() => ({ data: null, error: true }));
-    applyAccount(res);
-    setFetching(false);
-  };
+  const reloadAccount = () => loadAccount();
 
   const toggleFixItem = async (scanId: string, index: number) => {
     const scan = scans.find(s => s.id === scanId);
@@ -1052,20 +1100,41 @@ function AccountPage() {
   // started the job loop; the welcome card stayed for every account with no
   // scan, two steps ticked, over Jobs for you, with three more links to the
   // board. It stops once there is a résumé and a tracked job.
-  const showWelcome = scans.length === 0 && !fetching && !trackerFailed && !profileFailed && !(matchingResume && applications.length > 0);
+  // Acct round 4 (X2): Jobs for you IS step two, so the card goes the moment
+  // there is a résumé to match on; it only ever asks for the résumé.
+  const showWelcome = scans.length === 0 && !fetching && !trackerFailed && !profileFailed && !matchingResume;
   const [welcomeDraft, setWelcomeDraft] = useState("");
+  // A copy the browser would not do: the text shown, selected, where its button is.
+  const [copyFallback, setCopyFallback] = useState<{ key: string; text: string } | null>(null);
   const [welcomeSaving, setWelcomeSaving] = useState(false);
-  const welcomeShort = welcomeDraft.trim().length < 80;
-  // The welcome card reads a file itself; its own copy, so the Résumé view's stays separate.
-  const welcomeImport = useResumeFileImport({
-    onUse: (text) => saveMatching({ scanId: null, text }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé.")),
+  // One minimum, Jobs for you's own: an 80-99 character paste saved, then JFY asked for a résumé.
+  const welcomeLength = welcomeDraft.trim().length;
+  const welcomeShort = welcomeLength < MIN_RESUME_CHARS;
+  // After a welcome save the card unmounts: scroll to Jobs for you and put
+  // focus on its heading, so the keyboard and a screen reader land on the jobs.
+  const focusJobsNext = useRef(false);
+  useEffect(() => {
+    if (!focusJobsNext.current) return;
+    const card = document.getElementById("jobs-for-you");
+    if (!card) return;
+    focusJobsNext.current = false;
+    card.scrollIntoView?.({ block: "start" });
+    const heading = card.querySelector("h2") as HTMLElement | null;
+    if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
   });
+  const saveWelcome = async (text: string) => {
+    const ok = await saveMatching({ scanId: null, text }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé."));
+    if (ok) focusJobsNext.current = true;
+    return ok;
+  };
+  // The welcome card reads a file itself; its own copy, so the Résumé view's
+  // stays separate. A file long enough to match on is used at once.
+  const welcomeImport = useResumeFileImport({ onUse: saveWelcome, immediate: true, primary: true });
   const showMyJobs = async () => {
     if (welcomeShort || welcomeSaving) return;
     setWelcomeSaving(true);
-    const ok = await saveMatching({ scanId: null, text: welcomeDraft.trim() }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé."));
+    await saveWelcome(welcomeDraft.trim());
     setWelcomeSaving(false);
-    if (ok) requestAnimationFrame(() => document.getElementById("jobs-for-you")?.scrollIntoView?.({ block: "start" }));
   };
 
   // A write the database refused, by an error or by touching no row (a row
@@ -1173,8 +1242,10 @@ function AccountPage() {
       account: { email: user?.email, memberSince: user?.created_at },
       targetScore,
       ...records,
-      credits: account?.credits ?? 0,
-      purchases: account?.purchases ?? [],
+      // Not read yet, or the read failed: said in the file, never "0 credits" (acct round 3).
+      ...(account
+        ? { credits: account.credits, purchases: account.purchases }
+        : { credits: { notIncluded: true, reason: "your credits and purchases could not be read just now; download again in a minute" } }),
       serverRecords,
       // What only this browser keeps (T10): the offers and counter-offer
       // notes typed into Know your number, by tracker row id.
@@ -1192,6 +1263,8 @@ function AccountPage() {
     document.body.appendChild(a);
     try { a.click(); } finally { a.remove(); }
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    // What the card says: the parts the file could not hold (lib/account-export).
+    return { gaps: exportGaps(payload) };
   };
 
   const saveLabel = async (scanId: string) => {
@@ -1224,25 +1297,37 @@ function AccountPage() {
 
   const { view, onLinkClick } = useAccountView(!loading && !!session, !fetching);
 
+  // THE FIRST PAINT IS THE PAGE (acct round 3, X17): the header, the views and
+  // a named loading state in the same frame, not a bare spinner that the
+  // whole layout then drops in around.
   if (loading || !session) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-primary" />
+      <div className="min-h-screen bg-background flex flex-col">
+        <Header />
+        <main className="flex-1 container max-w-3xl pt-16 pb-16">
+          <div className="pt-3 mb-2 flex items-center gap-2 text-sm text-muted-foreground" role="status" aria-live="polite" data-account-opening>
+            <Loader2 className="w-4 h-4 animate-spin text-primary" aria-hidden="true" />
+            {t("accountView.opening", "Opening your account…")}
+          </div>
+          <AccountNav view={view} />
+          <ViewSkeleton view={view} />
+        </main>
       </div>
     );
   }
 
   const latest = scans[0] ?? null;
-  /** Copies the document saved with a version. */
-  const copyVersion = (s: UserScan) => (
+  /** Copies the document saved with a version; with no clipboard it is shown, selected, to copy by hand. */
+  const copyVersion = (s: UserScan, where: "latest" | "history") => (
     <button
       type="button"
       onClick={(e) => {
         e.preventDefault();
-        navigator.clipboard?.writeText(s.resume_text!).then(
-          () => toast.success(t("accountPage.copiedVersion", "Copied: the exact document you saved with this version.")),
-          () => { /* clipboard unavailable */ },
-        );
+        const text = s.resume_text!;
+        void copyOrFallback(text,
+          t("accountPage.copiedVersion", "Copied: the exact document you saved with this version."),
+          t("accountView.followUpCopyFailed", "Couldn't copy — select and copy manually."),
+        ).then((ok) => setCopyFallback(ok ? null : { key: `${where}:${s.id}`, text }));
       }}
       className="text-[11px] text-primary shrink-0 hover:underline"
       title={t("accountPage.copyTitle", "You saved the document with this version: copy its text")}
@@ -1312,6 +1397,16 @@ function AccountPage() {
             something to say. */}
         <AccountView name="today" current={view}>{() => (<>
         <div id="hq" className="scroll-mt-28" />
+        {/* Named, at the cards' own size, while the tracker and profile reads run (X1, X17). */}
+        {fetching && !trackerFailed && (
+          <div role="status" aria-live="polite" data-today-loading>
+            <p className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+              {t("accountView.todayLoading", "Loading your jobs and tracker…")}
+            </p>
+            <TodaySkeleton />
+          </div>
+        )}
         {/* ACC3: ONE synthesized "what should I do right now" — interviews
             first, then quiet applications, then aging saved jobs. Rendered
             only when the pipeline actually needs something. */}
@@ -1349,10 +1444,11 @@ function AccountPage() {
                           const when = app.applied_at ? fmtDate(app.applied_at, { lng }) : "";
                           const draft = followUpDraft((k, d, o) => t(k, d, o) as string, app,
     when ? t("accountView.followUpWhen", " on {{date}}", { date: when }) : "");
-                          void navigator.clipboard.writeText(draft).then(
-                            () => toast.success(t("accountView.followUpCopied", "Follow-up draft copied — paste it into your email.")),
-                            () => toast.error(t("accountView.followUpCopyFailed", "Couldn't copy — select and copy manually.")),
-                          );
+                          // No clipboard threw before the failure toast (r3 #8): the draft is shown, selected.
+                          void copyOrFallback(draft,
+                            t("accountView.followUpCopied", "Follow-up draft copied — paste it into your email."),
+                            t("accountView.followUpCopyFailed", "Couldn't copy — select and copy manually."),
+                          ).then((ok) => setCopyFallback(ok ? null : { key: `follow-up:${app.id}`, text: draft }));
                         }}
                       >
                         {t("accountView.draftFollowUp", "Copy follow-up draft")}
@@ -1371,6 +1467,7 @@ function AccountPage() {
                       )}
                     </>
                   )}
+                  {copyFallback?.key === `follow-up:${app.id}` && <CopyFallback text={copyFallback.text} onClose={() => setCopyFallback(null)} />}
                   {kind === "saved" && (
                     <>
                       <span>{app.role?.trim()
@@ -1391,16 +1488,7 @@ function AccountPage() {
             </ul>
           </div>
         )}
-        {user && <AccountCardBoundary name="search-news" quiet><SavedSearchNews /></AccountCardBoundary>}
         <AccountCardBoundary name="interviews"><InterviewsHub applications={applications} shownAbove={interviewsAbove} /></AccountCardBoundary>
-        {(() => {
-          // Saved-but-never-applied rows are not "applied jobs" (audit), and a
-          // posting that came down and went back up is live again (S14X-201).
-          const closed = applications.filter((a) => a.status !== "saved" && trackedPostingState(a) === "came_down");
-          const rolesKey = [...new Set(closed.map((a) => a.role).filter(Boolean))].slice(0, 3).join("|");
-          const trackedIds = [...trackedJobIds].sort().join("|");
-          return <AccountCardBoundary name="closed-replacements"><ClosedReplacementsPanel closedCount={closed.length} rolesKey={rolesKey} excludeKey={trackedIds} userId={user?.id ?? null} onTracked={onJobTracked} /></AccountCardBoundary>;
-        })()}
         {/* First-visit activation checklist — an empty dashboard should feel
             like a starting line, not a broken page */}
         {showWelcome && (
@@ -1410,66 +1498,52 @@ function AccountPage() {
                 is finding a job, so the steps are the job loop, each with its
                 live state, and the scan is the second way in. */}
             <h2 className="text-lg font-bold text-foreground mb-1">{t("accountView.welcomeJobs", "Welcome! Let's find jobs you can get")}</h2>
-            {/* The box IS step one: the step list said "paste it under Matching
-                résumé below" beside a box to paste it in, so it waits for a résumé. */}
-            {matchingResume && <p className="text-xs text-muted-foreground mb-4">{t("accountView.welcomeJobsSub", "Three steps, all free:")}</p>}
-            {!matchingResume && (
-              <div className="mb-4" data-testid="welcome-resume">
-                <label htmlFor="welcome-resume-text" className="block text-sm font-semibold text-foreground mb-1.5">
-                  {t("accountView.welcomeResumeLabel", "Paste your résumé to see jobs that fit it")}
-                </label>
-                <p id="welcome-resume-hint" className="text-xs text-muted-foreground mb-1.5">{t("accountView.welcomeResumePlaceholder", "Paste the whole résumé: your job titles, dates, skills and where you live.")}</p>
-                <textarea
-                  id="welcome-resume-text"
-                  aria-describedby="welcome-resume-hint"
-                  value={welcomeDraft}
-                  onChange={(e) => setWelcomeDraft(e.target.value)}
-                  rows={7}
-                  className="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
-                />
-                <div className="flex flex-wrap items-center gap-3 mt-2">
-                  <button
-                    type="button"
-                    onClick={() => void showMyJobs()}
-                    disabled={welcomeShort || welcomeSaving}
-                    data-testid="welcome-show-jobs"
-                    className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
-                  >
-                    {welcomeSaving ? t("accountView.welcomeShowJobsSaving", "Finding jobs…") : t("accountView.welcomeShowJobs", "Show my jobs")}
-                  </button>
-                  {/* Most people have a file, not text to paste: it is read right here. */}
-                  {welcomeImport.button}
-                </div>
-                {welcomeImport.panel}
+            {/* UPLOAD FIRST (acct round 4, X2): most people have a file, not
+                text, so the file is the filled main button and the paste box is
+                the second way in. The card asks for the résumé and nothing else:
+                once there is one it goes, and Jobs for you is the next step. */}
+            <p className="text-sm text-muted-foreground mb-4">{t("accountView.welcomeUploadSub", "Add your résumé and we'll show live jobs that fit it, right here. Free.")}</p>
+            <div className="mb-4" data-testid="welcome-resume">
+              <div className="flex flex-wrap items-center gap-3" data-testid="welcome-upload">
+                {welcomeImport.button}
               </div>
-            )}
-            {matchingResume && <div className="space-y-2 mb-4" data-testid="welcome-job-steps">
-              {[
-                { n: 1, text: t("accountView.welcomeJobsStep1", "Add your résumé: paste it under Matching résumé below, or run a free scan"), done: !!matchingResume, href: "#matching-resume" },
-                { n: 2, text: t("accountView.welcomeJobsStep2", "Search the board, where jobs are ranked by how well your résumé fits, and save a search to get new matches by email"), done: false, href: null },
-                { n: 3, text: t("accountView.welcomeJobsStep3", "Track every application in one place"), done: applications.length > 0, href: "#pipeline" },
-              ].map(step => (
-                <div key={step.n} className="flex items-center gap-2.5 text-sm">
-                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${step.done ? "bg-success text-success-foreground" : "bg-primary/15 text-primary"}`}>
-                    {step.done ? "✓" : step.n}
-                  </span>
-                  {step.done ? (
-                    <span className="text-muted-foreground line-through">{step.text}</span>
-                  ) : step.href ? (
-                    <a href={step.href} className="text-foreground hover:text-primary">{step.text}</a>
-                  ) : (
-                    <span className="text-foreground">{step.text}</span>
-                  )}
-                </div>
-              ))}
-            </div>}
-            <div className="flex flex-wrap items-center gap-3">
-              <Link to="/jobs" className="inline-block px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
-                {matchingResume
-                  ? t("accountView.welcomeJobsCtaFit", "See jobs ranked for my résumé →")
-                  : t("accountView.welcomeJobsCta", "Browse live jobs →")}
+              {welcomeImport.panel}
+              <label htmlFor="welcome-resume-text" className="block text-sm font-semibold text-foreground mt-5 mb-1.5">
+                {t("accountView.welcomeResumeLabel", "Paste your résumé to see jobs that fit it")}
+              </label>
+              <p id="welcome-resume-hint" className="text-xs text-muted-foreground mb-1.5">{t("accountView.welcomeResumePlaceholder", "Paste the whole résumé: your job titles, dates, skills and where you live.")}</p>
+              <textarea
+                id="welcome-resume-text"
+                aria-describedby={welcomeDraft.trim() && welcomeShort ? "welcome-resume-hint welcome-resume-short" : "welcome-resume-hint"}
+                value={welcomeDraft}
+                onChange={(e) => setWelcomeDraft(e.target.value)}
+                rows={5}
+                className="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 coarse:text-base"
+              />
+              {/* Never a silent disabled button: once something is typed, the
+                  line says what is missing and how far there is to go. */}
+              {welcomeDraft.trim() !== "" && welcomeShort && (
+                <p id="welcome-resume-short" className="text-xs text-muted-foreground mt-1" aria-live="polite" data-testid="welcome-short-hint">
+                  {t("accountView.welcomeShortHint", "Add a little more so we can match you: your job titles and skills ({{have}} of {{need}} characters).", { have: fmtCount(welcomeLength, { lng }), need: fmtCount(MIN_RESUME_CHARS, { lng }) })}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center gap-3 mt-2">
+                <button
+                  type="button"
+                  onClick={() => void showMyJobs()}
+                  disabled={welcomeShort || welcomeSaving}
+                  data-testid="welcome-show-jobs"
+                  className="px-5 py-2.5 rounded-xl border border-primary/40 bg-background text-primary text-sm font-semibold hover:bg-primary/10 transition-colors disabled:opacity-50"
+                >
+                  {welcomeSaving ? t("accountView.welcomeShowJobsSaving", "Finding jobs…") : t("accountView.welcomeShowJobs", "Show my jobs")}
+                </button>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              <Link to="/jobs" className="font-medium text-primary hover:underline">
+                {t("accountView.welcomeJobsCta", "Browse live jobs →")}
               </Link>
-              <Link to="/resume-checker#upload" className="text-sm font-medium text-primary hover:underline">
+              <Link to="/resume-checker#upload" className="font-medium text-primary hover:underline">
                 {t("accountView.welcomeJobsScan", "Scan my résumé free")}
               </Link>
             </div>
@@ -1501,6 +1575,19 @@ function AccountPage() {
             onRole={setResumeRole}
           /></AccountCardBoundary>
         )}
+        {/* LATE CARDS GO UNDER THE JOBS (acct round 4, X12): saved-search news
+            and closed-job replacements each wait on their own reads and appear
+            only with something to say; above Jobs for you they pushed its rows
+            and Save buttons down after the person had started reading. */}
+        {user && <AccountCardBoundary name="search-news" quiet><SavedSearchNews /></AccountCardBoundary>}
+        {(() => {
+          // Saved-but-never-applied rows are not "applied jobs" (audit), and a
+          // posting that came down and went back up is live again (S14X-201).
+          const closed = applications.filter((a) => a.status !== "saved" && trackedPostingState(a) === "came_down");
+          const rolesKey = [...new Set(closed.map((a) => a.role).filter(Boolean))].slice(0, 3).join("|");
+          const trackedIds = [...trackedJobIds].sort().join("|");
+          return <AccountCardBoundary name="closed-replacements"><ClosedReplacementsPanel closedCount={closed.length} rolesKey={rolesKey} excludeKey={trackedIds} userId={user?.id ?? null} onTracked={onJobTracked} /></AccountCardBoundary>;
+        })()}
           {/* Hidden until the first application: a goal of applications means nothing before one (ease audit 2026-12-19). */}
           {user && applications.some((a) => a.status !== "saved") && <AccountCardBoundary name="weekly-goal"><WeeklyGoal userId={user.id} rows={weekRows} /></AccountCardBoundary>}
           {weekRowsCapped && (
@@ -1516,7 +1603,10 @@ function AccountPage() {
           <div className="flex items-center gap-2 mb-3">
             <Briefcase className="w-4 h-4 text-primary" />
             <h2 className="font-semibold text-foreground text-sm">{t("accountPage.tracker", "Application tracker")}</h2>
-            <span className="ml-auto text-xs text-muted-foreground" data-tracked-count>{t("accountPage.tracked", "{{count}} tracked", { count: trackedTotal })}</span>
+            {/* No "0 tracked" while the rows are still being read (X7). */}
+            {!(fetching && applications.length === 0) && (
+              <span className="ml-auto text-xs text-muted-foreground" data-tracked-count>{t("accountPage.tracked", "{{count}} tracked", { count: trackedTotal })}</span>
+            )}
           </div>
           {/* The Closing soon strip is cut (2026-12-19): its window was censored for 46 of 47 employers. */}
           <AddApplication onAdd={addApplication} />
@@ -1530,7 +1620,7 @@ function AccountPage() {
               <select
                 value={newAppScanId === "matching" ? defaultVersion?.id ?? "matching" : newAppScanId}
                 onChange={(e) => setNewAppScanId(e.target.value === defaultVersion?.id ? "matching" : e.target.value)}
-                className="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-background border border-border text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                className="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-background border border-border text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 coarse:text-base"
                 aria-label={t("accountPage.versionSentLabel", "Resume version used for this application")}
               >
                 {!defaultVersion && matching.text && (
@@ -1544,7 +1634,15 @@ function AccountPage() {
             );
           })()}
           {/* The skill-gap list lives once, in GapReport below (ease audit 2026-12-19). */}
-          {applications.length === 0 && trackerFailed ? null : applications.length === 0 ? (
+          {applications.length === 0 && trackerFailed ? null : applications.length === 0 && fetching ? (
+            // Still reading: three rows' worth of grey, never "your tracker is empty" (X7).
+            <div role="status" aria-live="polite" data-tracker-loading>
+              <span className="sr-only">{t("accountView.trackerLoading", "Loading your applications…")}</span>
+              <ul className="space-y-2" aria-hidden="true">
+                {[0, 1, 2].map((i) => <li key={i}><Skeleton className="h-14 w-full rounded-xl" /></li>)}
+              </ul>
+            </div>
+          ) : applications.length === 0 ? (
             <div className="text-center py-4">
               <Link to="/jobs" className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-primary/40 text-primary hover:bg-primary/10 transition-colors">
                 {t("accountPage.trackerEmptyCta", "Browse verified openings — saving one starts your tracker")}
@@ -1768,7 +1866,7 @@ function AccountPage() {
                           type="date"
                           value={(a.interview_at ?? "").slice(0, 10)}
                           onChange={(e) => setInterviewDate(a.id, e.target.value)}
-                          className="bg-background border border-border/60 rounded px-1.5 py-0.5 text-[11px] text-foreground"
+                          className="bg-background border border-border/60 rounded px-1.5 py-0.5 text-[11px] text-foreground coarse:text-base"
                         />
                       </p>
                     )}
@@ -1813,7 +1911,7 @@ function AccountPage() {
                   <select
                     value={a.status}
                     onChange={(e) => updateAppStatus(a.id, e.target.value)}
-                    className={`text-xs px-2 py-1 rounded-full border-0 font-semibold cursor-pointer ${STATUS_STYLES[a.status] ?? STATUS_STYLES.applied}`}
+                    className={`coarse:text-base text-xs px-2 py-1 rounded-full border-0 font-semibold cursor-pointer ${STATUS_STYLES[a.status] ?? STATUS_STYLES.applied}`}
                     aria-label={t("accountPage.statusLabel", "Application status")}
                   >
                     {APP_STATUSES.map(st => <option key={st} value={st}>{t(`accountPage.status.${st}`, st)}</option>)}
@@ -1975,7 +2073,7 @@ function AccountPage() {
                         rows={3}
                         placeholder={t("accountPage.fitPlaceholder", "Paste the job posting here…")}
                         aria-label={t("accountPage.fitPlaceholder", "Paste the job posting here…")}
-                        className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground mb-1.5"
+                        className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground mb-1.5 coarse:text-base"
                       />
                       <button
                         onClick={() => runFitCheck(a, rowResume)}
@@ -2191,11 +2289,12 @@ function AccountPage() {
           {latest ? (
             <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-foreground" data-latest-scan>
               {t("accountPage.versionOption", "{{name}}, score {{score}}", { name: versionName(latest, t, lng), score: latest.ats_score })}
-              {latest.resume_text && scans.length === 1 && copyVersion(latest)}
+              {latest.resume_text && scans.length === 1 && copyVersion(latest, "latest")}
             </p>
           ) : !trackerFailed && !fetching && (
             <Link to="/resume-checker#upload" className="mt-2 inline-block text-xs font-medium text-primary hover:underline">{t("accountPage.scanCta", "Scan my resume")}</Link>
           )}
+          {latest && copyFallback?.key === `latest:${latest.id}` && <CopyFallback text={copyFallback.text} onClose={() => setCopyFallback(null)} />}
           {pasteOpen && (
             <div className="mt-3">
               <textarea
@@ -2204,7 +2303,7 @@ function AccountPage() {
                 rows={6}
                 placeholder={t("accountPage.matchingPastePlaceholder", "Paste your résumé text here (plain text)…")}
                 aria-label={t("accountPage.matchingPastePlaceholder", "Paste your résumé text here (plain text)…")}
-                className="w-full rounded-lg border border-border bg-background p-2.5 text-[12px] focus:outline-none focus:ring-2 focus:ring-primary/40"
+                className="w-full rounded-lg border border-border bg-background p-2.5 text-[12px] focus:outline-none focus:ring-2 focus:ring-primary/40 coarse:text-base"
               />
               <button
                 onClick={() => {
@@ -2309,7 +2408,7 @@ function AccountPage() {
                           maxLength={60}
                           placeholder={t("accountPage.namePlaceholder", "Name this version…")}
                           aria-label={t("accountPage.namePlaceholder", "Name this version…")}
-                          className="w-full bg-background border border-border rounded px-1.5 py-0.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
+                          className="w-full bg-background border border-border rounded px-1.5 py-0.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 coarse:text-base"
                         />
                       ) : (
                         <button
@@ -2324,7 +2423,7 @@ function AccountPage() {
                         </button>
                       )}
                     </span>
-                    {s.resume_text && copyVersion(s)}
+                    {s.resume_text && copyVersion(s, "history")}
                     {s.resume_text && (
                       <button
                         onClick={(e) => {
@@ -2342,6 +2441,7 @@ function AccountPage() {
                   </label>
                 ))}
               </div>
+              {copyFallback?.key.startsWith("history:") && <CopyFallback text={copyFallback.text} onClose={() => setCopyFallback(null)} />}
 
               {/* Compare panel */}
               {compareScans.length === 2 && (() => {
@@ -2395,7 +2495,7 @@ function AccountPage() {
         <AccountCardBoundary name="withdrawal"><WithdrawalPanel /></AccountCardBoundary>
 
         {/* Credits + purchases (L3-22, L6-12) */}
-        <AccountCardBoundary name="credits"><CreditsAndPurchases fetching={fetching} account={account} email={user?.email ?? ""} failed={accountFailed} onRetry={() => void reloadAccount()} /></AccountCardBoundary>
+        <AccountCardBoundary name="credits"><CreditsAndPurchases fetching={accountFetching} account={account} email={user?.email ?? ""} failed={accountFailed} onRetry={() => void reloadAccount()} /></AccountCardBoundary>
 
         {/* Connected AIs and the mail this account gets (plan CP-H, D12) */}
         <AccountCardBoundary name="settings"><AccountSettingsCards /></AccountCardBoundary>

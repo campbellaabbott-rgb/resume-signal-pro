@@ -42,11 +42,12 @@
     "privacy": {
       "deleteFailed": "Je account is niet verwijderd. Probeer het over een minuut opnieuw.",
       "deleteTimeout": "Het verwijderen gaf niet op tijd antwoord, dus we weten niet of het klaar is. Laad deze pagina opnieuw: ben je uitgelogd, dan is het account verwijderd; zo niet, dan bestaat het nog en kun je het opnieuw proberen.",
-      "exportDone": "Je bestand wordt gedownload: resume-booster-data.json.",
       "exportFailed": "We konden je bestand nu niet samenstellen. Er is niets gewijzigd; probeer het opnieuw.",
       "exporting": "Je bestand wordt samengesteld…",
       "keptList": "betalingsgegevens (de Stripe-referentie, het bedrag, de datum en het adres op de bon) zolang de belastingwet dat vereist. Zodra je adres bevestigd is, een niet-mailen-notitie ervoor, zodat geen al ingeplande e-mail het bereikt. Scantegoed dat zonder account op je adres is gekocht, blijft bij dat adres. Vacaturemeldingen gemaakt met alleen je e-mailadres horen niet bij het account en worden hier niet verwijderd: elke e-mail ervan heeft een eigen afmeldlink.",
-      "exportSlow": "Je bestand wordt nog samengesteld. Het wordt vanzelf gedownload zodra het klaar is: laat deze pagina open."
+      "exportSlow": "Je bestand wordt nog samengesteld. Het wordt vanzelf gedownload zodra het klaar is: laat deze pagina open.",
+      "exportReady": "Je bestand resume-booster-data.json is gemaakt en je browser slaat het op. Staat het niet bij je downloads, druk dan nog eens op de knop.",
+      "exportPartial": "Je bestand resume-booster-data.json is gemaakt, maar sommige onderdelen konden nu niet worden gelezen (ontbrekend: {{n}}). Elk is in het bestand gemarkeerd. Download het over een minuut opnieuw voor een volledige kopie."
     },
     "security": {
       "emailFailed": "Je adres is niet gewijzigd. Probeer het over een minuut opnieuw.",

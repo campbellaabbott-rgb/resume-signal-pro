@@ -20,6 +20,7 @@ import { holdNewCounts, newSinceCounts, openSavedSearch } from "@/lib/saved-sear
 import type { JobSearchParams } from "@/lib/job-search-params";
 import { count as fmtCount } from "@/lib/format";
 import { SEARCHES_CHANGED_EVENT as SAVED_SEARCHES_CHANGED } from "@/lib/account-job-actions";
+import { hideSavedSearch, unhideSavedSearch } from "@/lib/saved-search-hidden";
 import { failureOf, failureText, withTimeout, type CallFailure } from "@/lib/settings-call";
 import { readSavedSearches } from "@/lib/saved-searches-read";
 
@@ -137,7 +138,11 @@ export function SavedSearchesCard() {
     const was = searches[at];
     if (!was || pendingDeletes.current.has(id)) return;
     setSearches((prev) => prev.filter((s) => s.id !== id));
+    // Today's news line and Companies you follow leave it out too (acct round 3).
+    // A delete that lands keeps it hidden: that id never comes back.
+    hideSavedSearch(id);
     const putBack = () => {
+      unhideSavedSearch(id);
       if (!mounted.current) return;
       setSearches((prev) => (prev.some((s) => s.id === id) ? prev : [...prev.slice(0, at), was, ...prev.slice(at)]));
     };
@@ -249,7 +254,7 @@ export function SavedSearchesCard() {
                 onChange={(e) => setCadence(s, e.target.value === "daily" ? "daily" : "weekly")}
                 aria-label={t("mailPrefs.cadenceAria", "How often to email about {{name}}", { name: s.name })}
                 data-cadence-select
-                className="shrink-0 text-[11px] rounded-md border border-border bg-background px-1.5 py-1 text-muted-foreground"
+                className="shrink-0 text-[11px] rounded-md border border-border bg-background px-1.5 py-1 text-muted-foreground coarse:text-base"
               >
                 <option value="daily">{t("accountPage.notifDaily", "daily digest")}</option>
                 <option value="weekly">{t("accountPage.notifWeekly", "weekly digest")}</option>
@@ -262,7 +267,7 @@ export function SavedSearchesCard() {
                 onChange={(e) => setThreshold(s, Number(e.target.value))}
                 aria-label={t("accountPage.ssFitAria", "Minimum fit for {{name}} email alerts", { name: s.name })}
                 title={t("accountView.ssFitTitleMatching", "Only email me about roles that clear this résumé-fit bar (scored against your matching résumé)")}
-                className="shrink-0 text-[11px] rounded-md border border-border bg-background px-1.5 py-1 text-muted-foreground"
+                className="shrink-0 text-[11px] rounded-md border border-border bg-background px-1.5 py-1 text-muted-foreground coarse:text-base"
               >
                 <option value={0}>{t("accountPage.ssFitAny", "Any new")}</option>
                 <option value={10}>{t("accountPage.ssFitPossible", "Possible fit+")}</option>

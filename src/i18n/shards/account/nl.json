@@ -52,11 +52,6 @@
     "trackerLoadMoreFailed": "We konden je oudere sollicitaties niet laden. Probeer het opnieuw.",
     "digestSaveFailed": "Die wijziging aan je e-mailalert kon niet worden opgeslagen, dus hij staat weer zoals hij was. Probeer het opnieuw.",
     "welcomeJobs": "Welkom! Laten we vacatures vinden die je kunt krijgen",
-    "welcomeJobsSub": "Drie stappen, allemaal gratis:",
-    "welcomeJobsStep1": "Voeg je cv toe: plak het hieronder bij Cv voor matching, of doe een gratis scan",
-    "welcomeJobsStep2": "Zoek op het vacaturebord, waar vacatures gerangschikt zijn op hoe goed je cv past, en bewaar een zoekopdracht om nieuwe matches per e-mail te krijgen",
-    "welcomeJobsStep3": "Volg al je sollicitaties op één plek",
-    "welcomeJobsCtaFit": "Vacatures gerangschikt op mijn cv →",
     "welcomeJobsCta": "Bekijk actuele vacatures →",
     "welcomeJobsScan": "Mijn cv gratis scannen",
     "jfySaveFailed": "Deze vacature kon niet worden opgeslagen. Probeer het opnieuw.",
@@ -281,6 +276,16 @@
     "orderReceiptReady": "Je bon staat klaar.",
     "answersOlderResume": "Opgesteld vanuit een eerdere versie van je cv. Stel ze opnieuw op om het cv te gebruiken waarmee je nu matcht.",
     "acLettersAll_one": "{{count}} sollicitatiebrief schrijven",
-    "acLettersAll_other": "{{count}} sollicitatiebrieven schrijven"
+    "acLettersAll_other": "{{count}} sollicitatiebrieven schrijven",
+    "opening": "Je account wordt geopend…",
+    "todayLoading": "Je vacatures en tracker worden geladen…",
+    "trackerLoading": "Je sollicitaties worden geladen…",
+    "jfyUpdating": "Bezig met bijwerken: deze zijn van {{when}}.",
+    "jfyUpdateFailed": "We konden deze nu niet bijwerken. Ze zijn van {{when}}.",
+    "jfyUpdateRefused": "We konden deze niet bijwerken: het tegoed van de vacaturebank voor je verbinding is op. Ze zijn van {{when}}.",
+    "welcomeUpload": "Mijn cv uploaden (pdf of Word)",
+    "welcomeUploadSub": "Voeg je cv toe en we laten hier meteen openstaande vacatures zien die erbij passen. Gratis.",
+    "welcomeShortHint": "Voeg nog wat toe zodat we je kunnen matchen: je functietitels en vaardigheden ({{have}} van {{need}} tekens).",
+    "copyFallbackLabel": "De tekst om te kopiëren, geselecteerd: kopieer hem met de kopieeropdracht van je apparaat"
   }
 }

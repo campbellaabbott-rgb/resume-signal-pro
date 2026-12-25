@@ -46,6 +46,7 @@
       "button": "Criar uma conta nova",
       "offer": "É novo por aqui? Você pode criar uma conta para {{email}} com esta senha.",
       "refused": "Não conseguimos criar uma conta com esse e-mail e essa senha.",
+      "retrySignIn": "Tentar entrar de novo",
       "rule": "Uma nova senha precisa de pelo menos 8 caracteres e não pode ser uma senha comum.",
       "tooShort": "Uma conta nova precisa de uma senha com pelo menos 8 caracteres."
     },
@@ -57,7 +58,7 @@
       "rememberedMismatch": "Não conseguimos fazer seu login como {{email}}. Digite seu endereço para tentar de novo.",
       "useDifferent": "Usar outro endereço"
     },
-    "footnote": "Uma conta guarda suas pontuações, créditos e compras, e um currículo só se você salvar um.",
+    "footnote": "Uma conta guarda seu acompanhamento de candidaturas e suas buscas salvas, e um currículo só se você salvar um.",
     "forgot": "Esqueceu a senha?",
     "genericError": "Algo deu errado. Tente novamente.",
     "google": {
@@ -152,7 +153,7 @@
       "signInAgain": "Não conseguimos desconectar seus outros dispositivos daqui. Entre de novo e escolha “Terminar sessão em todo o lado”.",
       "title": "Antes de sair"
     },
-    "subtitle": "Acompanhe as pontuações do seu currículo ao longo do tempo, guarde seu histórico de análises e veja seus créditos e compras em um só lugar. Grátis para sempre.",
+    "subtitle": "Veja vagas abertas que combinam com seu currículo, acompanhe cada candidatura e receba novas vagas compatíveis por e-mail. Grátis para sempre.",
     "title": "Entre ou crie sua conta grátis",
     "usePassword": "Usar uma senha",
     "weakPassword": "Essa senha é fraca ou comum demais. Use pelo menos 8 caracteres difíceis de adivinhar.",

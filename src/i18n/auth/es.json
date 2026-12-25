@@ -46,6 +46,7 @@
       "button": "Crear una cuenta nueva",
       "offer": "¿Eres nuevo? Puedes crear una cuenta para {{email}} con esta contraseña.",
       "refused": "No pudimos crear una cuenta con ese correo y esa contraseña.",
+      "retrySignIn": "Prefiero intentar iniciar sesión de nuevo",
       "rule": "Una contraseña nueva necesita al menos 8 caracteres y no puede ser una común.",
       "tooShort": "Una cuenta nueva necesita una contraseña de al menos 8 caracteres."
     },
@@ -57,7 +58,7 @@
       "rememberedMismatch": "No pudimos iniciar tu sesión como {{email}}. Escribe tu dirección para intentarlo de nuevo.",
       "useDifferent": "Usar otra dirección"
     },
-    "footnote": "Una cuenta guarda tus puntuaciones, créditos y compras, y un currículum solo si guardas uno.",
+    "footnote": "Una cuenta guarda tu seguimiento de candidaturas y tus búsquedas guardadas, y un currículum solo si guardas uno.",
     "forgot": "¿Olvidaste tu contraseña?",
     "genericError": "Algo salió mal. Inténtalo de nuevo.",
     "google": {
@@ -152,7 +153,7 @@
       "signInAgain": "No pudimos cerrar la sesión de tus otros dispositivos desde aquí. Vuelve a iniciar sesión y elige «Cerrar sesión en todas partes».",
       "title": "Antes de cerrar sesión"
     },
-    "subtitle": "Sigue la evolución de las puntuaciones de tu currículum, guarda tu historial de análisis y consulta tus créditos y compras en un solo lugar. Gratis para siempre.",
+    "subtitle": "Ve empleos abiertos que encajan con tu currículum, sigue cada candidatura y recibe nuevas coincidencias por correo. Gratis para siempre.",
     "title": "Inicia sesión o crea tu cuenta gratuita",
     "usePassword": "Usar una contraseña",
     "weakPassword": "Esa contraseña es demasiado débil o común. Usa al menos 8 caracteres difíciles de adivinar.",

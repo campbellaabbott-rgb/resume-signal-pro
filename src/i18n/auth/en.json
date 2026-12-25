@@ -46,6 +46,7 @@
       "button": "Create a new account",
       "offer": "New here? You can create an account for {{email}} with this password.",
       "refused": "We couldn't create an account with that email and password.",
+      "retrySignIn": "Try signing in again instead",
       "rule": "A new password needs at least 8 characters and can't be a common one.",
       "tooShort": "A new account needs a password of at least 8 characters."
     },
@@ -57,7 +58,7 @@
       "rememberedMismatch": "We couldn't sign you in as {{email}}. Type your address to try again.",
       "useDifferent": "Use a different address"
     },
-    "footnote": "An account keeps your scores, credits and purchases, and a resume only if you save one.",
+    "footnote": "An account keeps your application tracker and saved searches, and a resume only if you save one.",
     "forgot": "Forgot password?",
     "genericError": "Something went wrong. Please try again.",
     "google": {
@@ -152,7 +153,7 @@
       "signInAgain": "We couldn't sign out your other devices from here. Sign in again and choose Sign out everywhere.",
       "title": "Before you sign out"
     },
-    "subtitle": "Track your resume scores over time, keep your scan history, and see your credits and purchases in one place. Free forever.",
+    "subtitle": "See live jobs that fit your resume, track every application, and get new matches by email. Free forever.",
     "title": "Sign in or create your free account",
     "usePassword": "Use a password instead",
     "weakPassword": "That password is too weak or too common. Use at least 8 characters that are hard to guess.",

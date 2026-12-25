@@ -52,11 +52,6 @@
     "trackerLoadMoreFailed": "Ihre älteren Bewerbungen konnten nicht geladen werden. Versuchen Sie es noch einmal.",
     "digestSaveFailed": "Diese Änderung an Ihrem E-Mail-Alert konnte nicht gespeichert werden, deshalb steht er wieder wie vorher. Versuchen Sie es noch einmal.",
     "welcomeJobs": "Willkommen! Finden wir Stellen, die Sie bekommen können",
-    "welcomeJobsSub": "Drei Schritte, alle kostenlos:",
-    "welcomeJobsStep1": "Lebenslauf hinzufügen: unten unter „Lebenslauf für den Abgleich“ einfügen oder einen kostenlosen Scan starten",
-    "welcomeJobsStep2": "Durchsuchen Sie die Jobbörse, deren Stellen danach sortiert sind, wie gut Ihr Lebenslauf passt, und speichern Sie eine Suche, um neue Treffer per E-Mail zu bekommen",
-    "welcomeJobsStep3": "Alle Bewerbungen an einem Ort verfolgen",
-    "welcomeJobsCtaFit": "Stellen passend zu meinem Lebenslauf →",
     "welcomeJobsCta": "Aktuelle Stellen ansehen →",
     "welcomeJobsScan": "Lebenslauf kostenlos prüfen",
     "jfySaveFailed": "Der Job konnte nicht gespeichert werden. Versuchen Sie es noch einmal.",
@@ -281,6 +276,16 @@
     "orderReceiptReady": "Ihr Beleg ist bereit.",
     "answersOlderResume": "Aus einer früheren Fassung Ihres Lebenslaufs entworfen. Entwerfen Sie sie neu, um den Lebenslauf zu verwenden, mit dem Sie jetzt abgleichen.",
     "acLettersAll_one": "{{count}} Anschreiben verfassen",
-    "acLettersAll_other": "{{count}} Anschreiben verfassen"
+    "acLettersAll_other": "{{count}} Anschreiben verfassen",
+    "opening": "Ihr Konto wird geöffnet…",
+    "todayLoading": "Ihre Stellen und Ihr Tracker werden geladen…",
+    "trackerLoading": "Ihre Bewerbungen werden geladen…",
+    "jfyUpdating": "Wird aktualisiert: Diese stammen vom {{when}}.",
+    "jfyUpdateFailed": "Wir konnten diese gerade nicht aktualisieren. Sie stammen vom {{when}}.",
+    "jfyUpdateRefused": "Wir konnten diese nicht aktualisieren: Das Kontingent der Jobbörse für Ihre Verbindung ist aufgebraucht. Sie stammen vom {{when}}.",
+    "welcomeUpload": "Meinen Lebenslauf hochladen (PDF oder Word)",
+    "welcomeUploadSub": "Fügen Sie Ihren Lebenslauf hinzu, und wir zeigen Ihnen gleich hier offene Stellen, die dazu passen. Kostenlos.",
+    "welcomeShortHint": "Bitte etwas mehr, damit wir Sie zuordnen können: Ihre Berufsbezeichnungen und Fähigkeiten ({{have}} von {{need}} Zeichen).",
+    "copyFallbackLabel": "Der zu kopierende Text, markiert: Kopieren Sie ihn mit dem Kopierbefehl Ihres Geräts"
   }
 }

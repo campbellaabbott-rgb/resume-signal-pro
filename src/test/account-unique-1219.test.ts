@@ -96,7 +96,8 @@ describe("the account's order", () => {
   // Four views since 2026-12-21: the order is held inside each.
   const view = (name: string) => page.slice(pos(`<AccountView name="${name}"`), page.indexOf("</AccountView>", pos(`<AccountView name="${name}"`)));
   it.each([
-    ["today", ["doNext.length > 0", "<SavedSearchNews", "<InterviewsHub", "<ClosedReplacementsPanel", 'data-testid="welcome-job-steps"', "<JobsForYouCard", "<WeeklyGoal"]],
+    // Acct round 4 (X12): the late-landing cards sit under Jobs for you.
+    ["today", ["doNext.length > 0", "<InterviewsHub", 'data-testid="welcome-upload"', "<JobsForYouCard", "<SavedSearchNews", "<ClosedReplacementsPanel", "<WeeklyGoal"]],
     ["applications", ['id="pipeline"', "<AddApplication", "<ApplyCopilotPanel", "<CompaniesYouFollow", "<ApplicationInsights"]],
     ["resume", ['id="resume-tools"', 'id="matching-resume"', "latestFixPlan?.fix_plan", "<GapReport", "<YourMarketCard", 'data-testid="score-history-row"']],
     ["settings", ['id="plan"', "<WithdrawalPanel", "<CreditsAndPurchases", "<AccountSettingsCards", "<SecurityCard", "<DataPrivacyCard"]],

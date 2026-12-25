@@ -33,8 +33,8 @@ const VERB_KEYS = [
   "agentControls.pause.resumeNow",
 ];
 
-/** The American noun, outside the product's name. */
-const nounIn = (value: string) => /(?<![A-Za-zÀ-ÿ])r[eé]sum[eé]s?(?![A-Za-zÀ-ÿ])/i.test(value.replace(/Resume Booster/g, ""));
+/** The American noun, outside the product's name (and the export's file name, resume-booster-data.json). */
+const nounIn = (value: string) => /(?<![A-Za-zÀ-ÿ])r[eé]sum[eé]s?(?![A-Za-zÀ-ÿ])/i.test(value.replace(/Resume Booster|resume-booster-[\w.-]+/g, ""));
 
 describe("the UK pages say CV", () => {
   // What a British reader is served: the main file with every shard merged in,

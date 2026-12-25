@@ -52,11 +52,6 @@
     "trackerLoadMoreFailed": "Hindi namin ma-load ang mas luma mong mga aplikasyon. Subukan ulit.",
     "digestSaveFailed": "Hindi na-save ang pagbabagong iyon sa email alert mo, kaya ibinalik ito sa dati. Subukan ulit.",
     "welcomeJobs": "Maligayang pagdating! Hanapin natin ang mga trabahong kaya mong makuha",
-    "welcomeJobsSub": "Tatlong hakbang, lahat libre:",
-    "welcomeJobsStep1": "Idagdag ang résumé mo: i-paste sa Matching résumé sa ibaba, o magpatakbo ng libreng scan",
-    "welcomeJobsStep2": "Maghanap sa board, kung saan nakaayos ang mga trabaho ayon sa kung gaano kabagay ang résumé mo, at mag-save ng search para makatanggap ng bagong tugma sa email",
-    "welcomeJobsStep3": "Subaybayan ang bawat application sa iisang lugar",
-    "welcomeJobsCtaFit": "Tingnan ang mga trabahong naka-rank para sa résumé ko →",
     "welcomeJobsCta": "Tingnan ang mga live na trabaho →",
     "welcomeJobsScan": "I-scan nang libre ang résumé ko",
     "jfySaveFailed": "Hindi ma-save ang trabahong iyon. Subukan ulit.",
@@ -281,6 +276,16 @@
     "orderReceiptReady": "Handa na ang resibo mo.",
     "answersOlderResume": "Isinulat mula sa mas lumang bersyon ng résumé mo. Mag-draft ulit para magamit ang résumé na ginagamit mo ngayon sa pagtutugma.",
     "acLettersAll_one": "Sumulat ng {{count}} cover letter",
-    "acLettersAll_other": "Sumulat ng {{count}} na cover letter"
+    "acLettersAll_other": "Sumulat ng {{count}} na cover letter",
+    "opening": "Binubuksan ang iyong account…",
+    "todayLoading": "Nilo-load ang iyong mga trabaho at tracker…",
+    "trackerLoading": "Nilo-load ang iyong mga aplikasyon…",
+    "jfyUpdating": "Ina-update: ang mga ito ay mula {{when}}.",
+    "jfyUpdateFailed": "Hindi namin ma-update ang mga ito ngayon. Mula ang mga ito {{when}}.",
+    "jfyUpdateRefused": "Hindi namin ma-update ang mga ito: ubos na ang allowance ng job board para sa iyong koneksyon. Mula ang mga ito {{when}}.",
+    "welcomeUpload": "I-upload ang aking resume (PDF o Word)",
+    "welcomeUploadSub": "Idagdag ang iyong resume at ipapakita namin dito mismo ang mga bukas na trabahong bagay dito. Libre.",
+    "welcomeShortHint": "Magdagdag pa nang kaunti para maitugma ka namin: ang iyong mga titulo sa trabaho at kasanayan ({{have}} sa {{need}} na character).",
+    "copyFallbackLabel": "Ang tekstong kokopyahin, naka-select na: kopyahin ito gamit ang copy command ng iyong device"
   }
 }

@@ -214,7 +214,8 @@ describe("the password path: sign in first, a new account only when asked", () =
     expect(screen.getByTestId("offer-create")).toHaveTextContent("New here? You can create an account for jane@gmial.com with this password.");
     expect(document.body.textContent).not.toMatch(/already|exists|have an account/i);
     expect(screen.getByLabelText(/^Email$/)).toHaveAttribute("aria-describedby", screen.getByRole("alert").id);
-    expect(screen.getByText(/Can't sign in\? Email/)).toBeInTheDocument();
+    // Acct round 4 (X4): the first step of a sign-up is not a support case.
+    expect(screen.queryByText(/Can't sign in\? Email/)).toBeNull();
     expect(localStorage.getItem("rb_auth_pending"), "a refused password left a marker a crafted link could ride").toBeNull();
     // Editing the address withdraws the offer for the old one.
     typeIn(/^Email$/, "jane@gmail.com");

@@ -52,11 +52,6 @@
     "trackerLoadMoreFailed": "Couldn't load your older applications. Try again.",
     "digestSaveFailed": "Couldn't save that change to your email alert, so it is back as it was. Try again.",
     "welcomeJobs": "Welcome! Let's find jobs you can get",
-    "welcomeJobsSub": "Three steps, all free:",
-    "welcomeJobsStep1": "Add your résumé: paste it under Matching résumé below, or run a free scan",
-    "welcomeJobsStep2": "Search the board, where jobs are ranked by how well your résumé fits, and save a search to get new matches by email",
-    "welcomeJobsStep3": "Track every application in one place",
-    "welcomeJobsCtaFit": "See jobs ranked for my résumé →",
     "welcomeJobsCta": "Browse live jobs →",
     "welcomeJobsScan": "Scan my résumé free",
     "jfySaveFailed": "Couldn't save that job. Try again.",
@@ -281,6 +276,16 @@
     "orderReceiptReady": "Your receipt is ready.",
     "answersOlderResume": "Drafted from an earlier version of your résumé. Draft again to use the one you match with now.",
     "acLettersAll_one": "Write {{count}} cover letter",
-    "acLettersAll_other": "Write {{count}} cover letters"
+    "acLettersAll_other": "Write {{count}} cover letters",
+    "opening": "Opening your account…",
+    "todayLoading": "Loading your jobs and tracker…",
+    "trackerLoading": "Loading your applications…",
+    "jfyUpdating": "Updating: these are from {{when}}.",
+    "jfyUpdateFailed": "We couldn't update these just now. They are from {{when}}.",
+    "jfyUpdateRefused": "We couldn't update these: the job board's allowance for your connection is used up. They are from {{when}}.",
+    "welcomeUpload": "Upload my résumé (PDF or Word)",
+    "welcomeUploadSub": "Add your résumé and we'll show live jobs that fit it, right here. Free.",
+    "welcomeShortHint": "Add a little more so we can match you: your job titles and skills ({{have}} of {{need}} characters).",
+    "copyFallbackLabel": "The text to copy, selected: copy it with your device's copy command"
   }
 }

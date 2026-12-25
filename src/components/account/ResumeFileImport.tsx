@@ -9,6 +9,12 @@
  * saved in. The text that comes back is shown for the person to check, and
  * nothing is saved until they press Use: then it goes through the page's own
  * saveMatching, the path a paste takes.
+ *
+ * `immediate` (the welcome card, acct round 4 X2): a new member who picks a
+ * file wants their jobs, not a proofreading step. Text long enough to match on
+ * is used at once; only a refused save or text too short to match on opens
+ * the check box, so nothing read is ever lost. `primary` makes the button the
+ * card's filled main action.
  */
 import { useRef, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,7 +26,9 @@ import { readTextFile } from "@/lib/resumeText";
 
 /** The scanner's limit, which is parse-pdf's and parse-docx's own (Index.tsx MAX_UPLOAD_SIZE_BYTES). */
 export const MAX_RESUME_FILE_BYTES = 10 * 1024 * 1024;
-const MIN_CHARS = 100;
+/** The one minimum every résumé box shares: Jobs for you reads nothing shorter. */
+export const MIN_RESUME_CHARS = 100;
+const MIN_CHARS = MIN_RESUME_CHARS;
 
 type Kind = "pdf" | "docx" | "txt" | null;
 export function fileKind(file: { name: string; type: string }): Kind {
@@ -38,11 +46,26 @@ export function fileKind(file: { name: string; type: string }): Kind {
 /** `onUse` answers false when the save was refused: the text stays on screen to try again. */
 type OnUse = (text: string) => void | boolean | Promise<void | boolean>;
 
-export function useResumeFileImport({ onUse }: { onUse: OnUse }): { button: ReactElement; panel: ReactElement | null } {
+type Options = { onUse: OnUse; immediate?: boolean; primary?: boolean };
+
+export function useResumeFileImport({ onUse, immediate = false, primary = false }: Options): { button: ReactElement; panel: ReactElement | null } {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState<{ name: string; text: string } | null>(null);
+
+  /** What a read file goes to: the check box, or (immediate) straight to use. */
+  const got = async (name: string, raw: string) => {
+    const text = raw.trim();
+    if (immediate && text.length >= MIN_CHARS) {
+      if ((await onUse(text)) !== false) {
+        if (input.current) input.current.value = "";
+        return;
+      }
+    }
+    if (immediate && text.length < MIN_CHARS) toast.error(t("accountPage.matchingTooShort", "That's too short to match against. Paste the full résumé."));
+    setDraft({ name, text: raw });
+  };
 
   const fail = (title: string, description: string) => {
     toast.error(title, { description });
@@ -65,7 +88,7 @@ export function useResumeFileImport({ onUse }: { onUse: OnUse }): { button: Reac
       if (kind === "txt") {
         const { text, garbled } = await readTextFile(file);
         if (garbled) { fail(t("ingestParsers.refusal.txtUnreadable"), t("ingestParsers.refusal.txtUnreadableDescription")); return; }
-        setDraft({ name: file.name, text });
+        await got(file.name, text);
         return;
       }
       const form = new FormData();
@@ -87,7 +110,7 @@ export function useResumeFileImport({ onUse }: { onUse: OnUse }): { button: Reac
       }
       const notice = parseNoticeCopy(t, data);
       if (notice) toast(notice.title, { description: notice.description });
-      setDraft({ name: file.name, text: data.text });
+      await got(file.name, data.text);
     } catch {
       fail(t("homepage.toast.pdfParsingFailed"), t("homepage.toast.pdfParsingFailedDescription"));
     } finally {
@@ -121,10 +144,14 @@ export function useResumeFileImport({ onUse }: { onUse: OnUse }): { button: Reac
         type="button"
         onClick={() => input.current?.click()}
         disabled={busy}
-        className="inline-flex items-center gap-1 text-xs text-primary hover:underline disabled:cursor-wait"
+        aria-busy={busy || undefined}
+        data-testid="resume-file-button"
+        className={primary
+          ? "inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:cursor-wait disabled:opacity-80"
+          : "inline-flex items-center gap-1 text-xs text-primary hover:underline disabled:cursor-wait"}
       >
-        {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileUp className="w-3.5 h-3.5" />}
-        {busy ? t("accountView.fileReading", "Reading your file…") : t("accountView.fileUpload", "Upload PDF or Word")}
+        {busy ? <Loader2 className={primary ? "w-4 h-4 animate-spin" : "w-3.5 h-3.5 animate-spin"} /> : <FileUp className={primary ? "w-4 h-4" : "w-3.5 h-3.5"} />}
+        {busy ? t("accountView.fileReading", "Reading your file…") : primary ? t("accountView.welcomeUpload", "Upload my résumé (PDF or Word)") : t("accountView.fileUpload", "Upload PDF or Word")}
       </button>
     </>
   );
@@ -137,7 +164,7 @@ export function useResumeFileImport({ onUse }: { onUse: OnUse }): { button: Reac
             onChange={(e) => setDraft({ ...draft, text: e.target.value })}
             rows={8}
             aria-label={t("accountView.fileCheckLabel", "Text read from your résumé file")}
-            className="w-full rounded-lg border border-border bg-background p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40"
+            className="w-full rounded-lg border border-border bg-background p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40 coarse:text-base"
           />
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" onClick={() => void use()} className="text-xs font-semibold text-primary-foreground bg-primary rounded-lg px-3 py-1.5 hover:bg-primary/90">
@@ -152,7 +179,7 @@ export function useResumeFileImport({ onUse }: { onUse: OnUse }): { button: Reac
   return { button, panel: panel || null };
 }
 
-export function ResumeFileImport({ onUse }: { onUse: OnUse }) {
-  const { button, panel } = useResumeFileImport({ onUse });
+export function ResumeFileImport(props: Options) {
+  const { button, panel } = useResumeFileImport(props);
   return <>{button}{panel}</>;
 }

@@ -42,11 +42,12 @@
     "privacy": {
       "deleteFailed": "Tu cuenta no se eliminó. Inténtalo de nuevo en un minuto.",
       "deleteTimeout": "La eliminación no respondió a tiempo, así que no sabemos si terminó. Recarga esta página: si tu sesión está cerrada, la cuenta se eliminó; si no, sigue aquí y puedes intentarlo de nuevo.",
-      "exportDone": "Tu archivo se está descargando: resume-booster-data.json.",
       "exportFailed": "No pudimos preparar tu archivo ahora mismo. No se cambió nada; inténtalo de nuevo.",
       "exporting": "Preparando tu archivo…",
       "keptList": "los registros de pago (la referencia de Stripe, el importe, la fecha y la dirección del recibo) durante el tiempo que exija la ley fiscal. Cuando tu dirección esté verificada, una nota de no enviar correo para ella, para que ningún correo ya en cola le llegue. Los créditos de escaneo comprados con tu dirección sin cuenta se quedan con esa dirección. Las alertas de empleo creadas solo con tu correo no forman parte de la cuenta y no se eliminan aquí: cada correo suyo tiene su propio enlace para darse de baja.",
-      "exportSlow": "Seguimos preparando tu archivo. Se descargará solo cuando esté listo: deja esta página abierta."
+      "exportSlow": "Seguimos preparando tu archivo. Se descargará solo cuando esté listo: deja esta página abierta.",
+      "exportReady": "Tu archivo resume-booster-data.json está listo y tu navegador lo está guardando. Si no aparece en tus descargas, pulsa el botón otra vez.",
+      "exportPartial": "Tu archivo resume-booster-data.json está listo, pero algunas partes no se pudieron leer ahora (faltan: {{n}}). Cada una está marcada en el archivo. Descárgalo de nuevo en un minuto para tener una copia completa."
     },
     "security": {
       "emailFailed": "Tu dirección no se cambió. Inténtalo de nuevo en un minuto.",

@@ -91,7 +91,8 @@ beforeEach(() => {
   h.invokes = []; h.board = []; h.inserts = []; h.updates = [];
   h.listRows = Array.from({ length: 25 }, (_, i) => row(i + 1));
   h.listTotal = 40; h.boardDown = false; h.terms = ["Registered Nurse"]; h.insertError = null;
-  sessionStorage.clear();
+  // The last visit's list is kept in localStorage now (acct round 3): each case starts as a first visit.
+  sessionStorage.clear(); localStorage.clear();
 });
 afterEach(cleanup);
 

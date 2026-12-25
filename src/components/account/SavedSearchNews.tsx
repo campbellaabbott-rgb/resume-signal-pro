@@ -12,6 +12,7 @@ import { SEARCHES_CHANGED_EVENT } from "@/lib/account-job-actions";
 import { readSavedSearches } from "@/lib/saved-searches-read";
 import { holdNewCounts, newSinceCounts, openSavedSearch, type NewCount, type SearchToCount } from "@/lib/saved-search-news";
 import { withTimeout } from "@/lib/settings-call";
+import { useHiddenSavedSearches } from "@/lib/saved-search-hidden";
 
 const LINES = 3;
 type Row = SearchToCount & { name: string };
@@ -22,6 +23,8 @@ export function SavedSearchNews() {
   const [rows, setRows] = useState<Row[]>([]);
   const [counts, setCounts] = useState<Record<string, NewCount>>({});
   const seq = useRef(0);
+  // A search deleted in Settings leaves at once, not when its Undo runs out (acct round 3).
+  const hidden = useHiddenSavedSearches();
 
   useEffect(() => {
     const letGo = holdNewCounts();
@@ -43,7 +46,7 @@ export function SavedSearchNews() {
     return () => { alive = false; seq.current++; window.removeEventListener(SEARCHES_CHANGED_EVENT, reload); letGo(); };
   }, []);
 
-  const fresh = rows.filter((r) => (counts[r.id]?.n ?? 0) > 0).sort((a, b) => counts[b.id].n - counts[a.id].n);
+  const fresh = rows.filter((r) => !hidden.has(r.id) && (counts[r.id]?.n ?? 0) > 0).sort((a, b) => counts[b.id].n - counts[a.id].n);
   if (fresh.length === 0) return null;
   // One job can match two searches (acct 12-22): a sum of the searches' counts
   // counted it twice. With news on more than one search the headline gives no

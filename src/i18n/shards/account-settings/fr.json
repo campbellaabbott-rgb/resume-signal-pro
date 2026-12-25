@@ -42,11 +42,12 @@
     "privacy": {
       "deleteFailed": "Votre compte n'a pas été supprimé. Réessayez dans une minute.",
       "deleteTimeout": "La suppression n'a pas répondu à temps, nous ne savons donc pas si elle a abouti. Rechargez cette page : si vous êtes déconnecté, le compte a été supprimé ; sinon, il est toujours là et vous pouvez réessayer.",
-      "exportDone": "Votre fichier est en cours de téléchargement : resume-booster-data.json.",
       "exportFailed": "Impossible de préparer votre fichier pour le moment. Rien n'a été modifié ; réessayez.",
       "exporting": "Préparation de votre fichier…",
       "keptList": "les données de paiement (la référence Stripe, le montant, la date et l'adresse figurant sur le reçu) aussi longtemps que la loi fiscale l'exige. Une fois votre adresse vérifiée, une mention « ne plus écrire » pour elle, afin qu'aucun e-mail déjà en file ne l'atteigne. Les crédits d'analyse achetés avec votre adresse sans compte restent liés à cette adresse. Les alertes emploi créées avec votre seule adresse e-mail ne font pas partie du compte et ne sont pas supprimées ici : chacun de leurs e-mails comporte son propre lien de désinscription.",
-      "exportSlow": "Votre fichier est encore en préparation. Il se téléchargera tout seul une fois prêt : gardez cette page ouverte."
+      "exportSlow": "Votre fichier est encore en préparation. Il se téléchargera tout seul une fois prêt : gardez cette page ouverte.",
+      "exportReady": "Votre fichier resume-booster-data.json est prêt et votre navigateur l'enregistre. S'il n'apparaît pas dans vos téléchargements, appuyez de nouveau sur le bouton.",
+      "exportPartial": "Votre fichier resume-booster-data.json est prêt, mais certaines parties n'ont pas pu être lues pour le moment (manquantes : {{n}}). Chacune est signalée dans le fichier. Téléchargez-le à nouveau dans une minute pour une copie complète."
     },
     "security": {
       "emailFailed": "Votre adresse n'a pas été modifiée. Réessayez dans une minute.",

@@ -46,6 +46,7 @@
       "button": "Gumawa ng bagong account",
       "offer": "Bago ka rito? Puwede kang gumawa ng account para sa {{email}} gamit ang password na ito.",
       "refused": "Hindi kami makagawa ng account gamit ang email at password na iyan.",
+      "retrySignIn": "Subukang mag-sign in ulit sa halip",
       "rule": "Kailangan ng bagong password ng hindi bababa sa 8 character at hindi ito puwedeng karaniwang password.",
       "tooShort": "Kailangan ng bagong account ang password na hindi bababa sa 8 character."
     },
@@ -57,7 +58,7 @@
       "rememberedMismatch": "Hindi ka namin ma-sign in bilang {{email}}. I-type ang address mo para subukan ulit.",
       "useDifferent": "Gumamit ng ibang address"
     },
-    "footnote": "Itinatago ng account ang iyong mga score, credit at binili, at ang resume lang kung magse-save ka nito.",
+    "footnote": "Itinatago ng account ang iyong tracker ng mga aplikasyon at mga naka-save na paghahanap, at ang resume lang kung magse-save ka nito.",
     "forgot": "Nakalimutan ang password?",
     "genericError": "May nagkamali. Pakisubukan ulit.",
     "google": {
@@ -152,7 +153,7 @@
       "signInAgain": "Hindi namin ma-sign out mula rito ang iba mong device. Mag-sign in ulit at piliin ang “Mag-sign out kahit saan”.",
       "title": "Bago ka mag-sign out"
     },
-    "subtitle": "Subaybayan ang mga score ng iyong resume sa paglipas ng panahon, itago ang kasaysayan ng iyong mga scan, at tingnan ang iyong mga credit at binili sa iisang lugar. Libre habambuhay.",
+    "subtitle": "Tingnan ang mga bukas na trabahong bagay sa iyong resume, subaybayan ang bawat aplikasyon, at makatanggap ng mga bagong tugma sa email. Libre habambuhay.",
     "title": "Mag-sign in o gumawa ng libreng account",
     "usePassword": "Gumamit na lang ng password",
     "weakPassword": "Masyadong mahina o karaniwan ang password na iyan. Gumamit ng hindi bababa sa 8 character na mahirap hulaan.",
