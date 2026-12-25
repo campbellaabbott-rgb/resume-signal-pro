@@ -68,6 +68,26 @@ const get=async(u)=>{try{const r=await fetch(u);return r.ok?await r.text():""}ca
       for(const r of refs(src))if(!seen.has(r))queue.push(r);}
     return{name:null,src:"",read};
   };
+  // walk77(ROOT, ITS SOURCE, HAS, SKIP): the chunk holding a key, the root or
+  // a chunk it imports, transitively. Breadth first, at most 3 imports deep
+  // and 150 fetches, each chunk once and one at a time; SKIP names chunks
+  // never followed (the entry). A 429 or a challenge page ends the walk with
+  // stop set: unread, never retried, never read another way.
+  const walk77=async(rootName,rootSrc,has,skip=[],depth=3,cap=150)=>{
+    if(has(rootSrc))return{name:rootName,depth:0,read:0};
+    const seen=new Set([rootName,...skip]);let frontier=refs(rootSrc),read=0;
+    for(let d=1;d<=depth;d++){const next=[];
+      for(const n of frontier){if(seen.has(n))continue;seen.add(n);
+        if(read>=cap)return{name:null,read,stop:null,capped:true};
+        let st=0,t="";try{const r=await fetch(SITE+"/assets/"+n);st=r.status;t=await r.text()}catch{}
+        read++;
+        if(st===429||/challenge-platform|cf_chl_|<title>Just a moment/.test(t))return{name:null,read,stop:"HTTP "+st+" on "+n};
+        if(st!==200)continue;
+        if(has(t))return{name:n,depth:d,read};
+        if(d<depth)for(const r of refs(t))next.push(r);}
+      frontier=next;}
+    return{name:null,read,stop:null};
+  };
   if(!main){ok(false,"could not load the live entry chunk -- no bundle claim below can be judged")}
   else{
     const hdr=await holding((s)=>s.includes("header.mainNavAriaLabel"));
@@ -89,10 +109,18 @@ const get=async(u)=>{try{const r=await fetch(u);return r.ok?await r.text():""}ca
     // the offer "Check my fit, free" under the listing namespace. So the line
     // reads the posting chunk and every chunk it imports, and accepts either
     // label: the old page key or the shared component key.
+    // THE IMPORTS ARE WALKED, NOT SAMPLED (2026-12-25). The load-time change
+    // of 2026-12-24 split the posting page into more chunks: it names 59, and
+    // FitCheckPanel-*.js, which holds the offer, was the 53rd, past the 40
+    // the line used to read. So the line walks every chunk the posting chunk
+    // imports, and theirs, breadth first: at most 3 imports deep, at most 150
+    // chunks fetched, each once, one at a time, never the entry (which names
+    // every page). A 429 or a challenge page stops the walk unread, with no
+    // retry. A key absent from the whole walk is a FAIL, as before.
     const fitOffer=(s)=>s.includes("jobPostingPage.scoreCta")||s.includes("listing.actions.checkFit");
-    let fitIn=post&&fitOffer(post)?postName:null;
-    if(post&&!fitIn){for(const r of refs(post).slice(0,40)){const s=await get(SITE+"/assets/"+r);if(s&&fitOffer(s)){fitIn=r;break}}}
-    ok(!!fitIn,(postName||"JobPosting chunk")+": a posting offers the free score against it beside Apply"+(fitIn&&fitIn!==postName?" (in "+fitIn+", which the posting chunk imports)":""));
+    const fit=post?await walk77(postName,post,fitOffer,[mainPath?mainPath.replace(/^\/assets\//,""):""]):{name:null,read:0};
+    const fitIn=fit.name;
+    ok(!!fitIn,(postName||"JobPosting chunk")+": a posting offers the free score against it beside Apply"+(fitIn&&fitIn!==postName?" (in "+fitIn+", which the posting chunk imports"+(fit.depth>1?", "+fit.depth+" imports deep":"")+")":"")+(!fitIn&&post?" -- in neither the posting chunk nor any chunk it imports ("+fit.read+" read, up to 3 imports deep"+(fit.capped?", the 150-chunk cap reached":"")+(fit.stop?"; UNREAD: the walk stopped at "+fit.stop+", not retried":"")+")":""));
     const ghost=ghostName?await get(SITE+"/assets/"+ghostName):"";
     const anyGhost=ghost+main;
     ok(anyGhost.includes("stamp a notice a median"),"the Ghost Index names the state stamp lag, not a feed arrival lag (S8-096)");
