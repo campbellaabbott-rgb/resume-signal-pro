@@ -476,7 +476,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                           {page ? (
                             <Link to={page} className="hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded" data-jfy-title>{m.title}</Link>
                           ) : m.applyUrl ? (
-                            <a href={m.applyUrl} target="_blank" rel="noopener noreferrer" className="hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded" data-jfy-title>{m.title}</a>
+                            <a href={m.applyUrl} target="_blank" rel="noopener noreferrer" onClick={() => onApplyOpen?.({ jobId: m.id, company: m.company, title: m.title, applyUrl: m.applyUrl, location: m.location || null })} className="hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded" data-jfy-title>{m.title}</a>
                           ) : m.title}
                         </p>
                         <p className="text-xs text-muted-foreground">
