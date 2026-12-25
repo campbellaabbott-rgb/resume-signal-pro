@@ -67,6 +67,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SavedSearchNews } from "@/components/account/SavedSearchNews";
 import { AccountView, useAccountView } from "@/components/account/AccountView";
 import type { AccountViewName } from "@/lib/account-views";
+import { orderTrackerRows, CLOSED_STAGES } from "@/lib/account-views";
 import { AddApplication, type NewApplication } from "@/components/account/AddApplication";
 // The observation-window floor, imported rather than re-typed: /jobs declares
 // it, every surface that publishes a fourteen-day fill claim reads the same
@@ -586,11 +587,21 @@ function AccountPage() {
   const [justAdded, setJustAdded] = useState<string | null>(null);
   useEffect(() => {
     if (!justAdded) return;
-    const el = document.getElementById(`app-row-${justAdded}`);
-    try { el?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); } catch { /* old browser */ }
+    const scroll = () => {
+      const el = document.getElementById(`app-row-${justAdded}`);
+      try { el?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); } catch { /* old browser */ }
+      return !!el;
+    };
+    // From another view (Jobs for you's "View in tracker"), the row renders a
+    // moment later, after the hash has taken the page to the tracker.
+    const again = scroll() ? null : setTimeout(scroll, 250);
     const tm = setTimeout(() => setJustAdded(null), 2500);
-    return () => clearTimeout(tm);
+    return () => { clearTimeout(tm); if (again) clearTimeout(again); };
   }, [justAdded]);
+  // A closed row someone is taken to opens the Closed group (acct round 6).
+  const [closedOpen, setClosedOpen] = useState(false);
+  // The row just moved to Interviewing with no date: it asks when, inline (X9).
+  const [askInterview, setAskInterview] = useState<string | null>(null);
   // Every row the account tracks, read or not yet read (S10-069).
   const trackedTotal = appsTotal !== null ? Math.max(appsTotal, applications.length) : applications.length;
   const stageCounts = useMemo(() => {
@@ -598,6 +609,9 @@ function AccountPage() {
     for (const a of applications) c[a.status] = (c[a.status] ?? 0) + 1;
     return c;
   }, [applications]);
+  // A stage whose last row moved away has no chip to turn it off: the list
+  // shows every stage again instead of an empty list (acct round 6).
+  const activeFilter = appFilter && (stageCounts[appFilter] ?? 0) > 0 ? appFilter : "";
   // What the week figures count: every sent application when that read
   // landed, else the rows on the page (and the goal says it is capped).
   // A row on the page is the newest word on it (a stage moved here, a row
@@ -1127,6 +1141,12 @@ function AccountPage() {
 
   // A Jobs for you save undone from its toast (acct round 5, X6): the row
   // leaves the tracker on the page, and the job may be suggested again.
+  // "View in tracker" from Jobs for you lands on the saved row, outlined (acct round 6).
+  const viewTrackedRow = (rowId: string) => {
+    setAppFilter("");
+    navigate("/account#pipeline");
+    setJustAdded(rowId);
+  };
   const onJobUntracked = (rowId: string, jobId: string) => {
     const had = applications.some((a) => a.id === rowId);
     setApplications((prev) => prev.filter((a) => a.id !== rowId));
@@ -1211,6 +1231,37 @@ function AccountPage() {
     if (writeRefused(res)) {
       setApplications((prev) => prev.map(a => a.id === id ? { ...a, interview_at: before } : a));
       toast.error(t("accountView.interviewSaveFailed", "Couldn't save the interview date. Try again."));
+      return false;
+    }
+    return true;
+  };
+  /**
+   * A ROW MOVED TO INTERVIEWING ASKS WHEN (acct round 6, X9): the date box
+   * opens on the row at once, and Skip leaves it. A refused move closes it.
+   */
+  const moveRow = async (app: Application, status: string) => {
+    const ask = status === "interviewing" && !app.interview_at;
+    // The ask is on the row: a stage filter that would hide the moved row steps aside.
+    if (ask) { setAskInterview(app.id); if (appFilter && appFilter !== status) setAppFilter(""); }
+    else if (askInterview === app.id) setAskInterview(null);
+    const before = { status: app.status, status_changed_at: app.status_changed_at ?? null };
+    const ok = await updateAppStatus(app.id, status);
+    if (!ok && ask) setAskInterview((cur) => (cur === app.id ? null : cur));
+    // The re-sort moves the row: it is outlined and scrolled to where it went.
+    if (ok && !CLOSED_STAGES.has(status) && status !== app.status) setJustAdded(app.id);
+    // A row moved to Rejected or No response folds into Closed: said, with Undo.
+    if (ok && CLOSED_STAGES.has(status) && !CLOSED_STAGES.has(app.status)) {
+      toast(t("accountView.movedToClosed", "Moved {{company}} to {{stage}}. It is under Closed at the foot of the tracker.", { company: app.company, stage: t(`accountPage.status.${status}`, status) }), {
+        duration: UNDO_MS,
+        action: { label: t("accountView.undo", "Undo"), onClick: () => { void restoreStatus(app.id, before); } },
+      });
+    }
+  };
+  const answerInterview = async (app: Application, date: string) => {
+    if (!date) return;
+    setAskInterview(null);
+    if (await setInterviewDate(app.id, date)) {
+      toast.success(t("accountView.ivAskSaved", "Added: interview with {{company}} on {{date}}. It is on Today's Do next.", { company: app.company, date: fmtDate(date, { lng }) }));
     }
   };
 
@@ -1525,7 +1576,7 @@ function AccountPage() {
                         ? t("accountPage.doSaved", "Saved {{n}} days ago and not applied yet: {{role}} at {{company}}", { company: app.company, role: app.role, n })
                         : t("accountView.doSavedNoRole", "Saved {{n}} days ago and not applied yet: {{company}}", { company: app.company, n })}</span>
                       {app.apply_url && (
-                        <a href={app.apply_url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary border border-primary/40 rounded-full px-2 py-0.5 hover:bg-primary/10">
+                        <a href={app.apply_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center coarse:min-h-11 text-xs text-primary border border-primary/40 rounded-full px-2 py-0.5 coarse:px-3 hover:bg-primary/10">
                           {t("accountPage.doApplyNow", "Apply now")}
                         </a>
                       )}
@@ -1624,6 +1675,7 @@ function AccountPage() {
             trackedJobIds={trackedJobIds}
             onTracked={onJobTracked}
             onUntracked={onJobUntracked}
+            onViewTracked={viewTrackedRow}
             onRole={setResumeRole}
           /></AccountCardBoundary>
         )}
@@ -1727,19 +1779,30 @@ function AccountPage() {
               ) : null;
             })()}
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
-              <button type="button" onClick={() => setAppFilter("")} aria-pressed={appFilter === ""}
-                className={`text-[11px] px-2.5 py-1 rounded-full border transition-colors ${appFilter === "" ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"}`}>
+              <button type="button" onClick={() => setAppFilter("")} aria-pressed={activeFilter === ""}
+                className={`inline-flex items-center coarse:min-h-11 text-[11px] coarse:text-xs px-2.5 py-1 rounded-full border transition-colors ${activeFilter === "" ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"}`}>
                 {t("accountPage.laneAll", "All")} {trackedTotal}
               </button>
               {APP_STATUSES.filter((st) => (stageCounts[st] ?? 0) > 0).map((st) => (
-                <button key={st} type="button" onClick={() => setAppFilter(appFilter === st ? "" : st)} aria-pressed={appFilter === st}
-                  className={`text-[11px] px-2.5 py-1 rounded-full border transition-colors ${appFilter === st ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"}`}>
+                <button key={st} type="button" onClick={() => setAppFilter(activeFilter === st ? "" : st)} aria-pressed={activeFilter === st}
+                  className={`inline-flex items-center coarse:min-h-11 text-[11px] coarse:text-xs px-2.5 py-1 rounded-full border transition-colors ${activeFilter === st ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"}`}>
                   {t(`accountPage.status.${st}`, st)} {stageCounts[st]}
                 </button>
               ))}
             </div>
-            <div className="space-y-1.5">
-              {applications.filter((a) => !appFilter || a.status === appFilter).map((a) => {
+            {(() => {
+              // Stage order, closed rows folded (acct round 6, X8); a stage
+              // chip shows its rows flat, Rejected and No response included.
+              const ordered = orderTrackerRows(applications.filter((a) => !activeFilter || a.status === activeFilter));
+              const flat = activeFilter !== "" && CLOSED_STAGES.has(activeFilter);
+              const live = flat ? [...ordered.live, ...ordered.closed] : ordered.live;
+              const closed = flat ? [] : ordered.closed;
+              const groupOpen = closedOpen || (!!justAdded && closed.some((r) => r.id === justAdded));
+              const renderRow = (a: Application) => {
+                // Every control on the row says which job it is (acct round 6, X11).
+                const rowName = a.role?.trim()
+                  ? t("accountView.rowName", "{{role}} at {{company}}", { role: a.role.trim(), company: a.company })
+                  : a.company;
                 const version = a.scan_id ? scans.find(s => s.id === a.scan_id) ?? (olderPinned?.id === a.scan_id ? olderPinned : null) : null;
                 // The version sent when it holds its text, else the matching résumé (acct 2026-12-24).
                 const rowResume = version?.resume_text ?? gapResume;
@@ -1910,15 +1973,36 @@ function AccountPage() {
                     )}
                     {/* Interview date: only meaningful at the interviewing/offer
                         stages; feeds the Do-next strip's upcoming entries. */}
-                    {(a.status === "interviewing" || a.status === "offer") && (
-                      <p className="text-[11px] text-muted-foreground mt-0.5 flex items-center gap-1.5">
+                    {askInterview === a.id && a.status === "interviewing" && (
+                      <div className="mt-1.5 rounded-lg border border-primary/40 bg-primary/5 p-2" role="group" aria-labelledby={`iv-ask-${a.id}-q`} data-testid="interview-ask">
+                        <label id={`iv-ask-${a.id}-q`} htmlFor={`iv-ask-${a.id}`} className="block text-sm font-medium text-foreground">
+                          {t("accountView.ivAskQ", "When is the interview with {{company}}?", { company: a.company })}
+                        </label>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                          <input
+                            id={`iv-ask-${a.id}`}
+                            type="date"
+                            autoFocus
+                            onChange={(e) => void answerInterview(a, e.target.value)}
+                            className="min-h-11 rounded-lg border border-border bg-background px-3 text-base text-foreground"
+                          />
+                          <button type="button" onClick={() => setAskInterview(null)} className="min-h-11 px-3 text-sm text-muted-foreground hover:text-foreground">
+                            {t("accountView.ivAskSkip", "Skip")}
+                          </button>
+                        </div>
+                        <p className="mt-1 text-[11px] text-muted-foreground">{t("accountView.ivAskWhy", "The date puts it on Today's Do next and in this row's interview prep.")}</p>
+                      </div>
+                    )}
+                    {(a.status === "interviewing" || a.status === "offer") && askInterview !== a.id && (
+                      <p className="text-xs text-muted-foreground mt-1 flex flex-wrap items-center gap-1.5">
                         <label htmlFor={`iv-${a.id}`}>{t("accountPage.interviewOn", "Interview date:")}</label>
                         <input
                           id={`iv-${a.id}`}
                           type="date"
                           value={(a.interview_at ?? "").slice(0, 10)}
-                          onChange={(e) => setInterviewDate(a.id, e.target.value)}
-                          className="bg-background border border-border/60 rounded px-1.5 py-0.5 text-[11px] text-foreground coarse:text-base"
+                          onChange={(e) => void setInterviewDate(a.id, e.target.value)}
+                          aria-label={t("accountView.ivDateFor", "Interview date for {{name}}", { name: rowName })}
+                          className="bg-background border border-border/60 rounded px-2 py-1 text-sm text-foreground coarse:min-h-11 coarse:text-base"
                         />
                       </p>
                     )}
@@ -1933,7 +2017,7 @@ function AccountPage() {
                         <button onClick={() => void updateAppStatus(a.id, "offer")} className="text-success font-medium hover:underline">
                           {t("accountView.ivOutcomeOffer", "Got an offer")}
                         </button>
-                        <button onClick={() => void updateAppStatus(a.id, "rejected")} className="text-muted-foreground hover:underline">
+                        <button onClick={() => void moveRow(a, "rejected")} className="text-muted-foreground hover:underline">
                           {t("accountView.ivOutcomeNo", "No offer")}
                         </button>
                       </p>
@@ -1944,8 +2028,8 @@ function AccountPage() {
                       href={a.apply_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={t("accountPage.openPosting", "Open the job posting")}
-                      className="text-muted-foreground hover:text-primary shrink-0"
+                      aria-label={t("accountView.openPostingFor", "Open the posting for {{name}}", { name: rowName })}
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground hover:text-primary shrink-0"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
@@ -1953,33 +2037,32 @@ function AccountPage() {
                   {NEXT_STATUS[a.status] && (
                     <button
                       type="button"
-                      onClick={() => updateAppStatus(a.id, NEXT_STATUS[a.status])}
+                      onClick={() => void moveRow(a, NEXT_STATUS[a.status])}
                       title={t("accountPage.advanceTip", "Advance to {{stage}}", { stage: t(`accountPage.status.${NEXT_STATUS[a.status]}`, NEXT_STATUS[a.status]) })}
-                      className="text-[11px] px-2 py-1 rounded-full border border-border text-muted-foreground hover:text-primary hover:border-primary/50 shrink-0 transition-colors"
+                      aria-label={t("accountView.moveRowTo", "Move {{name}} to {{stage}}", { name: rowName, stage: t(`accountPage.status.${NEXT_STATUS[a.status]}`, NEXT_STATUS[a.status]) })}
+                      className="inline-flex min-h-11 items-center text-xs px-3 py-1 rounded-full border border-border text-muted-foreground hover:text-primary hover:border-primary/50 shrink-0 transition-colors"
                     >
                       ➜ {t(`accountPage.status.${NEXT_STATUS[a.status]}`, NEXT_STATUS[a.status])}
                     </button>
                   )}
                   <select
                     value={a.status}
-                    onChange={(e) => updateAppStatus(a.id, e.target.value)}
-                    className={`coarse:text-base text-xs px-2 py-1 rounded-full border-0 font-semibold cursor-pointer ${STATUS_STYLES[a.status] ?? STATUS_STYLES.applied}`}
-                    aria-label={t("accountPage.statusLabel", "Application status")}
+                    onChange={(e) => void moveRow(a, e.target.value)}
+                    className={`min-h-11 coarse:text-base text-xs px-3 py-1 rounded-full border-0 font-semibold cursor-pointer ${STATUS_STYLES[a.status] ?? STATUS_STYLES.applied}`}
+                    aria-label={t("accountView.statusFor", "Status for {{name}}", { name: rowName })}
                   >
                     {APP_STATUSES.map(st => <option key={st} value={st}>{t(`accountPage.status.${st}`, st)}</option>)}
                   </select>
-                  <button onClick={() => deleteApplication(a.id)} aria-label={t("accountPage.deleteApplication", "Delete application")} className="text-muted-foreground/50 hover:text-destructive transition-colors">
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
                   </div>
                   {/* FOLLOW THE EMPLOYER, ON THE ROW ITSELF (acct round 2): it sat inside
                       the collapsed Details, the only place on the page to follow from. */}
                   {user && <AccountCardBoundary name="row-follow" quiet><FollowButton userId={user.id} token={employerToken(a.job_id)} company={a.company} compact /></AccountCardBoundary>}
                   {/* THE EMPLOYER'S RECORD, THE FIT AND THE KIT, ONE TAP AWAY (2026-12-21):
                       a dozen facts on every row hid the ones that need doing. */}
-                  {(a.job_id || a.job_posting || version || a.scan_score || rowResume) && (
+                  {/* DELETE LIVES IN DETAILS (acct round 6, X10): beside the
+                      status it was one mis-tap from losing the row. Undo stays. */}
                   <details className="-mt-1" data-row-details>
-                    <summary className="inline-flex min-h-8 cursor-pointer items-center text-xs text-primary hover:underline">{t("accountView.rowDetails", "Details")}{typeof a.fit_pct === "number" ? ` · ${t("accountView.rowFitPct", "fit {{pct}}%", { pct: a.fit_pct })}` : ""}</summary>
+                    <summary className="inline-flex min-h-11 cursor-pointer items-center text-xs text-primary hover:underline">{t("accountView.rowDetails", "Details")}{typeof a.fit_pct === "number" ? ` · ${t("accountView.rowFitPct", "fit {{pct}}%", { pct: a.fit_pct })}` : ""}<span className="sr-only">{` · ${rowName}`}</span></summary>
                     <div className="space-y-1 pt-1">
                       {(version || a.scan_score) && (
                         <p className="text-[11px] text-muted-foreground">
@@ -2146,13 +2229,35 @@ function AccountPage() {
                       )}
                     </div>
                   )}
+                      <button
+                        type="button"
+                        onClick={() => deleteApplication(a.id)}
+                        aria-label={t("accountView.deleteRow", "Delete {{name}} from your tracker", { name: rowName })}
+                        className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs text-muted-foreground hover:text-destructive transition-colors"
+                        data-testid="row-delete"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        {t("accountView.deleteRowShort", "Delete from tracker")}
+                      </button>
                     </div>
                   </details>
-                  )}
                 </div>
                 );
-              })}
-            </div>
+              };
+              return (
+                <>
+                  <div className="space-y-1.5" data-tracker-live>{live.map(renderRow)}</div>
+                  {closed.length > 0 && (
+                    <details className="mt-2" data-closed-rows open={groupOpen} onToggle={(e) => setClosedOpen((e.currentTarget as HTMLDetailsElement).open)}>
+                      <summary className="inline-flex min-h-11 cursor-pointer items-center text-xs font-medium text-muted-foreground hover:text-foreground">
+                        {t("accountView.closedRows", "Closed ({{n}})", { n: closed.length })}
+                      </summary>
+                      <div className="space-y-1.5 pt-1">{closed.map(renderRow)}</div>
+                    </details>
+                  )}
+                </>
+              );
+            })()}
             {/* The older rows, a page at a time (S10-069). */}
             {appsMore && (
               <div className="mt-2 flex flex-wrap items-center gap-2" data-tracker-more>

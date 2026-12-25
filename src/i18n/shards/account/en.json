@@ -302,6 +302,19 @@
     "trackerAddedCompany": "Added {{company}} to your tracker.",
     "trackerMovedApplied": "Moved {{company}} to Applied.",
     "matchingPasteShort": "This pasted résumé is too short to match jobs ({{have}} of {{need}} characters). Paste the whole résumé or upload the file.",
-    "jfyUndoMoved": "That job has moved on from Saved, so it stays in your tracker."
+    "jfyUndoMoved": "That job has moved on from Saved, so it stays in your tracker.",
+    "rowName": "{{role}} at {{company}}",
+    "statusFor": "Status for {{name}}",
+    "moveRowTo": "Move {{name}} to {{stage}}",
+    "openPostingFor": "Open the posting for {{name}}",
+    "deleteRow": "Delete {{name}} from your tracker",
+    "deleteRowShort": "Delete from tracker",
+    "closedRows": "Closed ({{n}})",
+    "ivAskQ": "When is the interview with {{company}}?",
+    "ivAskSkip": "Skip",
+    "ivAskWhy": "The date puts it on Today's Do next and in this row's interview prep.",
+    "ivAskSaved": "Added: interview with {{company}} on {{date}}. It is on Today's Do next.",
+    "ivDateFor": "Interview date for {{name}}",
+    "movedToClosed": "Moved {{company}} to {{stage}}. It is under Closed at the foot of the tracker."
   }
 }

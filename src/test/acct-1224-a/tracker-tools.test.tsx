@@ -259,7 +259,7 @@ describe("do next that ends", () => {
 });
 
 describe("delete with undo", () => {
-  const trash = () => screen.getAllByRole("button", { name: "Delete application" })[0];
+  const trash = () => screen.getAllByRole("button", { name: /from your tracker$/ })[0];
   it("hides the row and sends the delete only after the undo window", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true });
     world.db.user_applications = [app(1)];

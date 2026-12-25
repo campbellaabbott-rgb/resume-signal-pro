@@ -317,6 +317,19 @@
     "trackerAddedCompany": "{{company}} ajouté à votre suivi.",
     "trackerMovedApplied": "{{company}} est passé à Candidature envoyée.",
     "matchingPasteShort": "Ce CV collé est trop court pour trouver des offres ({{have}} sur {{need}} caractères). Collez le CV complet ou importez le fichier.",
-    "jfyUndoMoved": "Cette offre n'est plus dans Enregistrée, elle reste donc dans votre suivi."
+    "jfyUndoMoved": "Cette offre n'est plus dans Enregistrée, elle reste donc dans votre suivi.",
+    "rowName": "{{role}} chez {{company}}",
+    "statusFor": "Statut de {{name}}",
+    "moveRowTo": "Passer {{name}} à {{stage}}",
+    "openPostingFor": "Ouvrir l'offre {{name}}",
+    "deleteRow": "Supprimer {{name}} de votre suivi",
+    "deleteRowShort": "Supprimer du suivi",
+    "closedRows": "Closes ({{n}})",
+    "ivAskQ": "Quand a lieu l'entretien avec {{company}} ?",
+    "ivAskSkip": "Passer",
+    "ivAskWhy": "La date l'ajoute à « À faire ensuite » dans Aujourd'hui et à la préparation d'entretien de cette ligne.",
+    "ivAskSaved": "Ajouté : entretien avec {{company}} le {{date}}. Il figure dans « À faire ensuite » d'Aujourd'hui.",
+    "ivDateFor": "Date de l'entretien pour {{name}}",
+    "movedToClosed": "{{company}} est passé à {{stage}}. Il se trouve sous Closes, en bas du suivi."
   }
 }

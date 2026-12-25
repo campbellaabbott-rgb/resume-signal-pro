@@ -317,6 +317,19 @@
     "trackerAddedCompany": "{{company}} añadido a tu seguimiento.",
     "trackerMovedApplied": "{{company}} pasó a Postulado.",
     "matchingPasteShort": "Este currículum pegado es demasiado corto para buscar empleos ({{have}} de {{need}} caracteres). Pega el currículum completo o sube el archivo.",
-    "jfyUndoMoved": "Ese empleo ya no está en Guardado, así que se queda en tu seguimiento."
+    "jfyUndoMoved": "Ese empleo ya no está en Guardado, así que se queda en tu seguimiento.",
+    "rowName": "{{role}} en {{company}}",
+    "statusFor": "Estado de {{name}}",
+    "moveRowTo": "Mover {{name}} a {{stage}}",
+    "openPostingFor": "Abrir la oferta de {{name}}",
+    "deleteRow": "Eliminar {{name}} de tu seguimiento",
+    "deleteRowShort": "Eliminar del seguimiento",
+    "closedRows": "Cerradas ({{n}})",
+    "ivAskQ": "¿Cuándo es la entrevista con {{company}}?",
+    "ivAskSkip": "Omitir",
+    "ivAskWhy": "La fecha la pone en «Próximo paso» de Hoy y en la preparación de la entrevista de esta fila.",
+    "ivAskSaved": "Añadida: entrevista con {{company}} el {{date}}. Está en «Próximo paso» de Hoy.",
+    "ivDateFor": "Fecha de la entrevista para {{name}}",
+    "movedToClosed": "{{company}} pasó a {{stage}}. Está en Cerradas, al final del seguimiento."
   }
 }

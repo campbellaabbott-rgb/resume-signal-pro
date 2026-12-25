@@ -116,7 +116,7 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
               : t("accountTools.mktError", "The job board didn't answer just now.")}
         </p>
         {(!budget || !resetFuture) && (
-          <button type="button" onClick={retry} className="min-h-9 text-xs font-semibold text-primary hover:underline">
+          <button type="button" onClick={retry} className="min-h-9 coarse:min-h-11 text-xs font-semibold text-primary hover:underline">
             {t("accountTools.mktRetry", "Try again")}
           </button>
         )}
