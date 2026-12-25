@@ -1,15 +1,10 @@
 {
   "accountView": {
-    "openAgent": "Open the apply agent",
     "followUpDraft": "Subject: Following up on my {{role}} application\n\nHi {{company}} team,\n\nI applied for the {{role}} role{{when}} and remain very interested. I'd welcome any update on where the process stands — and I'm happy to provide anything further that would be useful.\n\nThank you for your time.",
     "followUpWhen": " on {{date}}",
     "followUpCopied": "Follow-up draft copied — paste it into your email.",
     "followUpCopyFailed": "Couldn't copy — select and copy manually.",
     "draftFollowUp": "Copy follow-up draft",
-    "seedMandateTip": "Prefills the apply agent's search with these role titles. Nothing starts until you activate it there.",
-    "seedMandate": "Have the agent hunt for jobs like these ({{titles}})",
-    "agentCanApplyTip": "This employer's form is one the apply agent can fill and submit on its own. It still hands it back to you if the employer asks something we can't answer from your profile.",
-    "agentCanApply": "The agent can apply to this one for you",
     "postingOpen": "● Posting still open",
     "lifecycleNotChecked": "Not checked yet",
     "ivOutcomeQ": "How did the interview go?",
@@ -337,7 +332,6 @@
     "chipClosed": "Closed",
     "chipClosedBy": "Closed · by {{when}}",
     "chipClosedOn": "Closed {{when}}",
-    "chipFollowUpDue": "Follow-up due",
     "chipFollowedUp": "Followed up {{date}}",
     "matchingView": "View or edit",
     "matchingRestored": "Restored: matching uses it again.",
@@ -349,6 +343,15 @@
     "applyAskAddAgain": "Add it as applied",
     "ssYourSearches": "Your saved searches:",
     "ssOpenSearch": "Open the search {{name}}",
-    "ssManage": "Manage searches"
+    "ssManage": "Manage searches",
+    "notesLabel": "Your notes (only you see these)",
+    "notesPlaceholder": "Recruiter's name, what was said, the next step…",
+    "notesSaving": "Saving…",
+    "notesSaved": "Saved",
+    "notesFailed": "Couldn't save your notes.",
+    "notesRetry": "Try again",
+    "notesCount": "{{n}} of {{max}} characters",
+    "notesInSummary": "your notes",
+    "matchingSavedOverScan": "Saved. Matching now uses your edited text instead of the scan, and a new scan won't replace it until you reset."
   }
 }

@@ -1,15 +1,10 @@
 {
   "accountView": {
-    "openAgent": "Sollicitatieagent openen",
     "followUpDraft": "Onderwerp: Opvolging van mijn sollicitatie als {{role}}\n\nBeste {{company}}-team,\n\nIk heb{{when}} gesolliciteerd op de functie {{role}} en ben nog steeds erg geïnteresseerd. Ik hoor graag hoe het proces ervoor staat, en ik lever graag aanvullende informatie aan als dat helpt.\n\nBedankt voor jullie tijd.",
     "followUpWhen": " op {{date}}",
     "followUpCopied": "Concept gekopieerd: plak het in je e-mail.",
     "followUpCopyFailed": "Kopiëren lukte niet: selecteer en kopieer het zelf.",
     "draftFollowUp": "Concept voor opvolging kopiëren",
-    "seedMandateTip": "Vult de zoekopdracht van de sollicitatieagent vooraf in met deze functietitels. Er start niets tot je hem daar activeert.",
-    "seedMandate": "Laat de agent zoeken naar vacatures zoals deze ({{titles}})",
-    "agentCanApplyTip": "Het formulier van deze werkgever kan de sollicitatieagent zelf invullen en versturen. Vraagt de werkgever iets wat we niet uit je profiel kunnen beantwoorden, dan geeft hij het aan je terug.",
-    "agentCanApply": "De agent kan hier voor je solliciteren",
     "postingOpen": "● Vacature staat nog online",
     "lifecycleNotChecked": "Nog niet gecontroleerd",
     "ivOutcomeQ": "Hoe ging het gesprek?",
@@ -337,7 +332,6 @@
     "chipClosed": "Gesloten",
     "chipClosedBy": "Gesloten · uiterlijk {{when}}",
     "chipClosedOn": "Gesloten {{when}}",
-    "chipFollowUpDue": "Tijd om na te bellen",
     "chipFollowedUp": "Nagevraagd {{date}}",
     "matchingView": "Bekijken of bewerken",
     "matchingRestored": "Hersteld: het matchen gebruikt het weer.",
@@ -349,6 +343,15 @@
     "applyAskAddAgain": "Toevoegen als gesolliciteerd",
     "ssYourSearches": "Je bewaarde zoekopdrachten:",
     "ssOpenSearch": "Zoekopdracht {{name}} openen",
-    "ssManage": "Zoekopdrachten beheren"
+    "ssManage": "Zoekopdrachten beheren",
+    "notesLabel": "Je notities (alleen jij ziet ze)",
+    "notesPlaceholder": "Naam van de recruiter, wat er gezegd is, de volgende stap…",
+    "notesSaving": "Opslaan…",
+    "notesSaved": "Opgeslagen",
+    "notesFailed": "Je notities konden niet worden opgeslagen.",
+    "notesRetry": "Opnieuw proberen",
+    "notesCount": "{{n}} van {{max}} tekens",
+    "notesInSummary": "je notities",
+    "matchingSavedOverScan": "Opgeslagen. Matching gebruikt nu je bewerkte tekst in plaats van de scan, en een nieuwe scan vervangt die pas als je reset."
   }
 }

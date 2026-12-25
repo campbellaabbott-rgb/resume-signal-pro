@@ -4679,7 +4679,6 @@
     "deleteAccount": "Delete account",
     "welcome": "Welcome! Let's get your first score 🎯",
     "trackerEmpty": "Track where you've applied — status, dates, and the score you applied with, all in one place.",
-    "trackerEmptyCta": "Browse live openings — saving one starts your tracker",
     "status": {
       "saved": "Saved",
       "applied": "Applied",
@@ -4697,7 +4696,6 @@
     "doApplyNow": "Apply now",
     "momentumTip": "Applications per week, last 8 weeks — {{total}} total",
     "quietChip": "quiet for {{n}} days",
-    "followedUpOn": "followed up {{date}}",
     "interviewOn": "Interview date:",
     "navLabel": "Account sections",
     "navOverview": "Overview",
@@ -5924,7 +5922,6 @@
     "pwWrong": "That isn't your current password.",
     "sessions": "Signed in as {{email}}",
     "signOutEverywhere": "Sign out everywhere",
-    "signOutHere": "Sign out of this device",
     "title": "Sign-in and security",
     "unproven": "Your address isn't proven yet, so purchases made under it without signing in don't show on this page.",
     "update": "Update"

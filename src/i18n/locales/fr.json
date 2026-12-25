@@ -4726,7 +4726,6 @@
     "deleteAccount": "Supprimer le compte",
     "welcome": "Bienvenue ! Obtenons votre premier score 🎯",
     "trackerEmpty": "Suivez vos candidatures — statut, dates et score d'envoi, au même endroit.",
-    "trackerEmptyCta": "Parcourez les offres actives — en sauvegarder une lance votre suivi",
     "status": {
       "saved": "Sauvegardée",
       "applied": "Envoyée",
@@ -4744,7 +4743,6 @@
     "doApplyNow": "Postuler maintenant",
     "momentumTip": "Candidatures par semaine, 8 dernières semaines — {{total}} au total",
     "quietChip": "silencieux depuis {{n}} jours",
-    "followedUpOn": "relancé le {{date}}",
     "interviewOn": "Date d'entretien :",
     "navLabel": "Sections du compte",
     "navOverview": "Aperçu",
@@ -5979,7 +5977,6 @@
     "pwWrong": "Ce n'est pas votre mot de passe actuel.",
     "sessions": "Connecté en tant que {{email}}",
     "signOutEverywhere": "Se déconnecter partout",
-    "signOutHere": "Se déconnecter de cet appareil",
     "title": "Connexion et sécurité",
     "unproven": "Votre adresse n'est pas encore vérifiée : les achats faits sous cette adresse sans connexion n'apparaissent donc pas sur cette page.",
     "update": "Mettre à jour"

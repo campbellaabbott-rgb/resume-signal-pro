@@ -1,15 +1,10 @@
 {
   "accountView": {
-    "openAgent": "Abrir o agente de candidatura",
     "followUpDraft": "Assunto: Acompanhamento da minha candidatura para {{role}}\n\nOlá, equipe da {{company}},\n\nMe candidatei à vaga de {{role}}{{when}} e continuo muito interessado. Gostaria de saber em que pé está o processo, e fico à disposição para enviar qualquer informação adicional que ajude.\n\nObrigado pelo seu tempo.",
     "followUpWhen": " em {{date}}",
     "followUpCopied": "Rascunho copiado: cole no seu e-mail.",
     "followUpCopyFailed": "Não foi possível copiar: selecione e copie manualmente.",
     "draftFollowUp": "Copiar rascunho de acompanhamento",
-    "seedMandateTip": "Preenche a busca do agente de candidatura com esses cargos. Nada começa até você ativá-lo lá.",
-    "seedMandate": "Deixar o agente procurar vagas como estas ({{titles}})",
-    "agentCanApplyTip": "O formulário deste empregador é um que o agente de candidatura consegue preencher e enviar sozinho. Mesmo assim, ele devolve para você se o empregador perguntar algo que não conseguimos responder com o seu perfil.",
-    "agentCanApply": "O agente pode se candidatar a esta por você",
     "postingOpen": "● Vaga ainda no ar",
     "lifecycleNotChecked": "Ainda não verificada",
     "ivOutcomeQ": "Como foi a entrevista?",
@@ -352,7 +347,6 @@
     "chipClosed": "Fechada",
     "chipClosedBy": "Fechada · até {{when}}",
     "chipClosedOn": "Fechada em {{when}}",
-    "chipFollowUpDue": "Hora de dar retorno",
     "chipFollowedUp": "Retorno em {{date}}",
     "matchingView": "Ver ou editar",
     "matchingRestored": "Restaurado: a correspondência volta a usá-lo.",
@@ -364,6 +358,15 @@
     "applyAskAddAgain": "Adicionar como candidatura feita",
     "ssYourSearches": "Suas buscas salvas:",
     "ssOpenSearch": "Abrir a busca {{name}}",
-    "ssManage": "Gerenciar buscas"
+    "ssManage": "Gerenciar buscas",
+    "notesLabel": "Suas anotações (só você as vê)",
+    "notesPlaceholder": "Nome do recrutador, o que foi dito, o próximo passo…",
+    "notesSaving": "Salvando…",
+    "notesSaved": "Salvo",
+    "notesFailed": "Não foi possível salvar suas anotações.",
+    "notesRetry": "Tentar de novo",
+    "notesCount": "{{n}} de {{max}} caracteres",
+    "notesInSummary": "suas anotações",
+    "matchingSavedOverScan": "Salvo. A correspondência agora usa seu texto editado em vez da análise, e uma nova análise não o substituirá até você redefinir."
   }
 }

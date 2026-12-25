@@ -1,15 +1,10 @@
 {
   "accountView": {
-    "openAgent": "Abrir el agente de postulación",
     "followUpDraft": "Asunto: Seguimiento de mi candidatura para {{role}}\n\nHola, equipo de {{company}}:\n\nMe postulé al puesto de {{role}}{{when}} y el puesto me sigue interesando mucho. Agradecería cualquier novedad sobre el estado del proceso, y con gusto les envío cualquier información adicional que les resulte útil.\n\nGracias por su tiempo.",
     "followUpWhen": " el {{date}}",
     "followUpCopied": "Borrador copiado: pégalo en tu correo.",
     "followUpCopyFailed": "No se pudo copiar: selecciónalo y cópialo a mano.",
     "draftFollowUp": "Copiar borrador de seguimiento",
-    "seedMandateTip": "Rellena la búsqueda del agente de postulación con estos puestos. No empieza nada hasta que lo actives allí.",
-    "seedMandate": "Que el agente busque empleos como estos ({{titles}})",
-    "agentCanApplyTip": "El formulario de este empleador es uno que el agente puede rellenar y enviar por su cuenta. Aun así, te lo devuelve si el empleador pregunta algo que no podemos responder con tu perfil.",
-    "agentCanApply": "El agente puede postularse a este por ti",
     "postingOpen": "● Vacante aún publicada",
     "lifecycleNotChecked": "Aún sin comprobar",
     "ivOutcomeQ": "¿Cómo fue la entrevista?",
@@ -352,7 +347,6 @@
     "chipClosed": "Cerrada",
     "chipClosedBy": "Cerrada · antes del {{when}}",
     "chipClosedOn": "Cerrada el {{when}}",
-    "chipFollowUpDue": "Toca hacer seguimiento",
     "chipFollowedUp": "Seguimiento el {{date}}",
     "matchingView": "Ver o editar",
     "matchingRestored": "Restaurado: la coincidencia vuelve a usarlo.",
@@ -364,6 +358,15 @@
     "applyAskAddAgain": "Añadir como postulado",
     "ssYourSearches": "Tus búsquedas guardadas:",
     "ssOpenSearch": "Abrir la búsqueda {{name}}",
-    "ssManage": "Gestionar búsquedas"
+    "ssManage": "Gestionar búsquedas",
+    "notesLabel": "Tus notas (solo las ves tú)",
+    "notesPlaceholder": "Nombre del reclutador, qué se dijo, el siguiente paso…",
+    "notesSaving": "Guardando…",
+    "notesSaved": "Guardado",
+    "notesFailed": "No se pudieron guardar tus notas.",
+    "notesRetry": "Reintentar",
+    "notesCount": "{{n}} de {{max}} caracteres",
+    "notesInSummary": "tus notas",
+    "matchingSavedOverScan": "Guardado. Ahora la coincidencia usa tu texto editado en lugar del escaneo, y un escaneo nuevo no lo reemplazará hasta que restablezcas."
   }
 }

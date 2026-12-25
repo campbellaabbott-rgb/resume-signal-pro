@@ -4679,7 +4679,6 @@
     "deleteAccount": "Konto löschen",
     "welcome": "Willkommen! Holen wir Ihren ersten Score 🎯",
     "trackerEmpty": "Verfolgen Sie Ihre Bewerbungen — Status, Daten und der gesendete Score an einem Ort.",
-    "trackerEmptyCta": "Aktuelle Stellen durchsuchen — eine zu speichern startet Ihren Tracker",
     "status": {
       "saved": "Gespeichert",
       "applied": "Beworben",
@@ -4697,7 +4696,6 @@
     "doApplyNow": "Jetzt bewerben",
     "momentumTip": "Bewerbungen pro Woche, letzte 8 Wochen — insgesamt {{total}}",
     "quietChip": "seit {{n}} Tagen still",
-    "followedUpOn": "nachgefragt am {{date}}",
     "interviewOn": "Gesprächstermin:",
     "navLabel": "Kontobereiche",
     "navOverview": "Überblick",
@@ -5924,7 +5922,6 @@
     "pwWrong": "Das ist nicht Ihr aktuelles Passwort.",
     "sessions": "Angemeldet als {{email}}",
     "signOutEverywhere": "Überall abmelden",
-    "signOutHere": "Auf diesem Gerät abmelden",
     "title": "Anmeldung und Sicherheit",
     "unproven": "Ihre Adresse ist noch nicht bestätigt, daher erscheinen Käufe, die ohne Anmeldung unter ihr getätigt wurden, nicht auf dieser Seite.",
     "update": "Aktualisieren"

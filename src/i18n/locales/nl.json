@@ -4679,7 +4679,6 @@
     "deleteAccount": "Account verwijderen",
     "welcome": "Welkom! Laten we je eerste score halen 🎯",
     "trackerEmpty": "Volg waar je hebt gesolliciteerd — status, datums en de verzonden score, op één plek.",
-    "trackerEmptyCta": "Bekijk actuele vacatures — er één opslaan start je tracker",
     "status": {
       "saved": "Opgeslagen",
       "applied": "Verstuurd",
@@ -4697,7 +4696,6 @@
     "doApplyNow": "Nu solliciteren",
     "momentumTip": "Sollicitaties per week, afgelopen 8 weken — {{total}} totaal",
     "quietChip": "{{n}} dagen stil",
-    "followedUpOn": "opgevolgd op {{date}}",
     "interviewOn": "Gespreksdatum:",
     "navLabel": "Accountsecties",
     "navOverview": "Overzicht",
@@ -5924,7 +5922,6 @@
     "pwWrong": "Dat is niet je huidige wachtwoord.",
     "sessions": "Ingelogd als {{email}}",
     "signOutEverywhere": "Overal uitloggen",
-    "signOutHere": "Uitloggen op dit apparaat",
     "title": "Inloggen en beveiliging",
     "unproven": "Je adres is nog niet bevestigd, dus aankopen die zonder inloggen onder dat adres zijn gedaan, verschijnen niet op deze pagina.",
     "update": "Bijwerken"

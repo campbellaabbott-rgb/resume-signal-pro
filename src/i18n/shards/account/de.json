@@ -1,15 +1,10 @@
 {
   "accountView": {
-    "openAgent": "Bewerbungsagent öffnen",
     "followUpDraft": "Betreff: Nachfrage zu meiner Bewerbung als {{role}}\n\nSehr geehrtes {{company}}-Team,\n\nich habe mich{{when}} auf die Stelle {{role}} beworben und bin nach wie vor sehr interessiert. Über einen kurzen Zwischenstand zum Verfahren würde ich mich freuen, und gern reiche ich weitere Unterlagen nach, falls sie hilfreich sind.\n\nVielen Dank für Ihre Zeit.",
     "followUpWhen": " am {{date}}",
     "followUpCopied": "Entwurf kopiert. Fügen Sie ihn in Ihre E-Mail ein.",
     "followUpCopyFailed": "Kopieren hat nicht geklappt. Markieren Sie den Text und kopieren Sie ihn selbst.",
     "draftFollowUp": "Entwurf für eine Nachfrage kopieren",
-    "seedMandateTip": "Füllt die Suche des Bewerbungsagenten mit diesen Stellentiteln vor. Es startet nichts, bevor Sie ihn dort aktivieren.",
-    "seedMandate": "Den Agenten nach ähnlichen Stellen suchen lassen ({{titles}})",
-    "agentCanApplyTip": "Das Formular dieses Arbeitgebers kann der Bewerbungsagent selbst ausfüllen und absenden. Fragt der Arbeitgeber etwas, das wir aus Ihrem Profil nicht beantworten können, gibt er es an Sie zurück.",
-    "agentCanApply": "Der Agent kann sich hier für Sie bewerben",
     "postingOpen": "● Anzeige noch online",
     "lifecycleNotChecked": "Noch nicht geprüft",
     "ivOutcomeQ": "Wie lief das Vorstellungsgespräch?",
@@ -337,7 +332,6 @@
     "chipClosed": "Geschlossen",
     "chipClosedBy": "Geschlossen · bis {{when}}",
     "chipClosedOn": "Geschlossen {{when}}",
-    "chipFollowUpDue": "Nachfassen fällig",
     "chipFollowedUp": "Nachgefasst {{date}}",
     "matchingView": "Ansehen oder bearbeiten",
     "matchingRestored": "Wiederhergestellt: Der Abgleich nutzt ihn wieder.",
@@ -349,6 +343,15 @@
     "applyAskAddAgain": "Als beworben hinzufügen",
     "ssYourSearches": "Ihre gespeicherten Suchen:",
     "ssOpenSearch": "Suche {{name}} öffnen",
-    "ssManage": "Suchen verwalten"
+    "ssManage": "Suchen verwalten",
+    "notesLabel": "Ihre Notizen (nur Sie sehen sie)",
+    "notesPlaceholder": "Name der Recruiterin oder des Recruiters, was besprochen wurde, der nächste Schritt…",
+    "notesSaving": "Wird gespeichert…",
+    "notesSaved": "Gespeichert",
+    "notesFailed": "Ihre Notizen konnten nicht gespeichert werden.",
+    "notesRetry": "Erneut versuchen",
+    "notesCount": "{{n}} von {{max}} Zeichen",
+    "notesInSummary": "Ihre Notizen",
+    "matchingSavedOverScan": "Gespeichert. Der Abgleich nutzt jetzt Ihren bearbeiteten Text statt des Scans, und ein neuer Scan ersetzt ihn erst, wenn Sie zurücksetzen."
   }
 }

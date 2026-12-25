@@ -4726,7 +4726,6 @@
     "deleteAccount": "Excluir conta",
     "welcome": "Bem-vindo! Vamos à sua primeira pontuação 🎯",
     "trackerEmpty": "Acompanhe onde você se candidatou — status, datas e a pontuação enviada, tudo em um lugar.",
-    "trackerEmptyCta": "Explore vagas ativas — salvar uma inicia seu rastreador",
     "status": {
       "saved": "Salva",
       "applied": "Enviada",
@@ -4744,7 +4743,6 @@
     "doApplyNow": "Candidatar-se agora",
     "momentumTip": "Candidaturas por semana, últimas 8 semanas — {{total}} no total",
     "quietChip": "{{n}} dias sem novidades",
-    "followedUpOn": "follow-up em {{date}}",
     "interviewOn": "Data da entrevista:",
     "navLabel": "Seções da conta",
     "navOverview": "Visão geral",
@@ -5979,7 +5977,6 @@
     "pwWrong": "Essa não é a sua palavra-passe atual.",
     "sessions": "Sessão iniciada como {{email}}",
     "signOutEverywhere": "Terminar sessão em todo o lado",
-    "signOutHere": "Terminar sessão neste dispositivo",
     "title": "Início de sessão e segurança",
     "unproven": "O seu endereço ainda não está verificado, por isso as compras feitas com ele sem iniciar sessão não aparecem nesta página.",
     "update": "Atualizar"
