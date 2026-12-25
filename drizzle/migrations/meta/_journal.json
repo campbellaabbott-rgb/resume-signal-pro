@@ -2143,6 +2143,13 @@
       "when": 1797794782802,
       "tag": "0305_20261219210000_older_roles_still_open",
       "breakpoints": true
+    },
+    {
+      "idx": 306,
+      "version": "7",
+      "when": 1798205058079,
+      "tag": "0306_20261225100000_a_tracker_row_keeps_its_owners_notes",
+      "breakpoints": true
     }
   ]
 }

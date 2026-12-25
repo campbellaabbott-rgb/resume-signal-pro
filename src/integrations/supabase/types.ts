@@ -5961,6 +5961,7 @@ export type Database = {
           kit_generated_at: string | null
           label: string | null
           location: string | null
+          notes: string | null
           posting_checked_at: string | null
           posting_closed_at: string | null
           posting_closed_notified_at: string | null
@@ -5989,6 +5990,7 @@ export type Database = {
           kit_generated_at?: string | null
           label?: string | null
           location?: string | null
+          notes?: string | null
           posting_checked_at?: string | null
           posting_closed_at?: string | null
           posting_closed_notified_at?: string | null
@@ -6016,6 +6018,7 @@ export type Database = {
           kit_generated_at?: string | null
           label?: string | null
           location?: string | null
+          notes?: string | null
           posting_checked_at?: string | null
           posting_closed_at?: string | null
           posting_closed_notified_at?: string | null

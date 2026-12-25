@@ -1,3 +1,9 @@
+# Deployment checklist 82ad765b2 — 2026-12-25
+- [x] Checkout is exactly 82ad765b2; no ledger re-run needed. Never-apply files untouched.
+- [x] Applied 20261225100000 unchanged as drizzle 0306; byte-exact copy and self-check passed. Live read-back confirms nullable text notes, 2,000-character bound, RLS enabled, no anonymous read and member update privileges.
+- [x] Deployed all nine requested functions; all live OPTIONS responses return 200 and the exact requested x-fn-build.
+- [ ] Publish frontend and check the live version.
+
 # Deployment checklist 12ed70e2c — 2026-12-21
 - [x] Checkout is exactly 12ed70e2c; no ledger re-run needed. No migrations in this round; never-apply files untouched.
 - [x] Deployed all 10 listed functions; every OPTIONS response answers the exact requested x-fn-build (stripe-webhook OPTIONS is 405 with the correct build marker, the other nine are 200).
