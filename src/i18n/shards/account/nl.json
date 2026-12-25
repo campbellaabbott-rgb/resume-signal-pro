@@ -286,6 +286,21 @@
     "welcomeUpload": "Mijn cv uploaden (pdf of Word)",
     "welcomeUploadSub": "Voeg je cv toe en we laten hier meteen openstaande vacatures zien die erbij passen. Gratis.",
     "welcomeShortHint": "Voeg nog wat toe zodat we je kunnen matchen: je functietitels en vaardigheden ({{have}} van {{need}} tekens).",
-    "copyFallbackLabel": "De tekst om te kopiëren, geselecteerd: kopieer hem met de kopieeropdracht van je apparaat"
+    "copyFallbackLabel": "De tekst om te kopiëren, geselecteerd: kopieer hem met de kopieeropdracht van je apparaat",
+    "jfyViewTracker": "Bekijken in je tracker",
+    "jfyUndoFailed": "Dat kon niet ongedaan worden gemaakt. De vacature staat nog in je tracker.",
+    "jfyUndone": "Uit je tracker gehaald.",
+    "jfyHiddenDone": "We laten {{title}} niet meer zien.",
+    "jfyNewCount_one": "{{n}} nieuw sinds gisteren",
+    "jfyNewCount_other": "{{n}} nieuw sinds gisteren",
+    "jfyNew": "Nieuw",
+    "jfyApply": "Solliciteren",
+    "jfyApplyLabel": "Solliciteren op {{title}} bij {{company}} (opent de pagina van de werkgever)",
+    "jfyNotForMe": "Niets voor mij",
+    "jfyNotForMeLabel": "Niets voor mij: {{title}} bij {{company}} verbergen",
+    "trackerAdded": "{{company}} · {{role}} toegevoegd aan je tracker.",
+    "trackerAddedCompany": "{{company}} toegevoegd aan je tracker.",
+    "trackerMovedApplied": "{{company}} verplaatst naar Gesolliciteerd.",
+    "matchingPasteShort": "Dit geplakte cv is te kort om vacatures te vinden ({{have}} van {{need}} tekens). Plak het hele cv of upload het bestand."
   }
 }

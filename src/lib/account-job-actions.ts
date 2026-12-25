@@ -99,6 +99,19 @@ export async function saveJobToTracker(userId: string, job: TrackerJob): Promise
 }
 
 /**
+ * UNDO A SAVE (acct round 5, X6): the row a save just made, deleted by its id
+ * and only if it is still a Saved row of this account, so an Undo pressed
+ * after the person moved it on never deletes an application. True when the
+ * row is gone (or was already gone).
+ */
+export async function undoTrackerSave(userId: string, rowId: string): Promise<boolean> {
+  try {
+    const { error } = await table("user_applications").delete().eq("id", rowId).eq("user_id", userId).eq("status", "saved");
+    return !error;
+  } catch { return false; }
+}
+
+/**
  * The board's best-effort follow-on to a save: the posting's description onto
  * the row, then the deterministic fit check against the résumé matching uses,
  * so the tracker's fit is one click less. Every failure is silent: the save

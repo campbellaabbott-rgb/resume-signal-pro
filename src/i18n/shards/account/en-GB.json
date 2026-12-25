@@ -286,6 +286,21 @@
     "welcomeUpload": "Upload my CV (PDF or Word)",
     "welcomeUploadSub": "Add your CV and we'll show live jobs that fit it, right here. Free.",
     "welcomeShortHint": "Add a little more so we can match you: your job titles and skills ({{have}} of {{need}} characters).",
-    "copyFallbackLabel": "The text to copy, selected: copy it with your device's copy command"
+    "copyFallbackLabel": "The text to copy, selected: copy it with your device's copy command",
+    "jfyViewTracker": "View in tracker",
+    "jfyUndoFailed": "Couldn't undo that. The job is still in your tracker.",
+    "jfyUndone": "Taken out of your tracker.",
+    "jfyHiddenDone": "We won't show {{title}} again.",
+    "jfyNewCount_one": "{{n}} new since yesterday",
+    "jfyNewCount_other": "{{n}} new since yesterday",
+    "jfyNew": "New",
+    "jfyApply": "Apply",
+    "jfyApplyLabel": "Apply for {{title}} at {{company}} (opens the employer's page)",
+    "jfyNotForMe": "Not for me",
+    "jfyNotForMeLabel": "Not for me: hide {{title}} at {{company}}",
+    "trackerAdded": "Added {{company}} · {{role}} to your tracker.",
+    "trackerAddedCompany": "Added {{company}} to your tracker.",
+    "trackerMovedApplied": "Moved {{company}} to Applied.",
+    "matchingPasteShort": "This pasted CV is too short to match jobs ({{have}} of {{need}} characters). Paste the whole CV or upload the file."
   }
 }

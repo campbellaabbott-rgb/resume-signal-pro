@@ -300,6 +300,21 @@
     "welcomeUpload": "Subir mi currículum (PDF o Word)",
     "welcomeUploadSub": "Añade tu currículum y te mostraremos aquí mismo empleos abiertos que encajan con él. Gratis.",
     "welcomeShortHint": "Añade un poco más para que podamos encontrarte empleos: tus puestos y habilidades ({{have}} de {{need}} caracteres).",
-    "copyFallbackLabel": "El texto para copiar, ya seleccionado: cópialo con la función de copiar de tu dispositivo"
+    "copyFallbackLabel": "El texto para copiar, ya seleccionado: cópialo con la función de copiar de tu dispositivo",
+    "jfyViewTracker": "Ver en el seguimiento",
+    "jfyUndoFailed": "No pudimos deshacerlo. El empleo sigue en tu seguimiento.",
+    "jfyUndone": "Quitado de tu seguimiento.",
+    "jfyHiddenDone": "No volveremos a mostrarte {{title}}.",
+    "jfyNewCount_one": "{{n}} nuevo desde ayer",
+    "jfyNewCount_other": "{{n}} nuevos desde ayer",
+    "jfyNew": "Nuevo",
+    "jfyApply": "Postular",
+    "jfyApplyLabel": "Postular a {{title}} en {{company}} (abre la página del empleador)",
+    "jfyNotForMe": "No es para mí",
+    "jfyNotForMeLabel": "No es para mí: ocultar {{title}} en {{company}}",
+    "trackerAdded": "{{company}} · {{role}} añadido a tu seguimiento.",
+    "trackerAddedCompany": "{{company}} añadido a tu seguimiento.",
+    "trackerMovedApplied": "{{company}} pasó a Postulado.",
+    "matchingPasteShort": "Este currículum pegado es demasiado corto para buscar empleos ({{have}} de {{need}} caracteres). Pega el currículum completo o sube el archivo."
   }
 }

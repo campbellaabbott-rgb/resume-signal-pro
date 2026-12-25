@@ -286,6 +286,21 @@
     "welcomeUpload": "Meinen Lebenslauf hochladen (PDF oder Word)",
     "welcomeUploadSub": "Fügen Sie Ihren Lebenslauf hinzu, und wir zeigen Ihnen gleich hier offene Stellen, die dazu passen. Kostenlos.",
     "welcomeShortHint": "Bitte etwas mehr, damit wir Sie zuordnen können: Ihre Berufsbezeichnungen und Fähigkeiten ({{have}} von {{need}} Zeichen).",
-    "copyFallbackLabel": "Der zu kopierende Text, markiert: Kopieren Sie ihn mit dem Kopierbefehl Ihres Geräts"
+    "copyFallbackLabel": "Der zu kopierende Text, markiert: Kopieren Sie ihn mit dem Kopierbefehl Ihres Geräts",
+    "jfyViewTracker": "Im Tracker ansehen",
+    "jfyUndoFailed": "Das ließ sich nicht rückgängig machen. Die Stelle ist weiterhin in Ihrem Tracker.",
+    "jfyUndone": "Aus Ihrem Tracker entfernt.",
+    "jfyHiddenDone": "Wir zeigen Ihnen {{title}} nicht mehr an.",
+    "jfyNewCount_one": "{{n}} neu seit gestern",
+    "jfyNewCount_other": "{{n}} neu seit gestern",
+    "jfyNew": "Neu",
+    "jfyApply": "Bewerben",
+    "jfyApplyLabel": "Auf {{title}} bei {{company}} bewerben (öffnet die Seite des Arbeitgebers)",
+    "jfyNotForMe": "Nicht für mich",
+    "jfyNotForMeLabel": "Nicht für mich: {{title}} bei {{company}} ausblenden",
+    "trackerAdded": "{{company}} · {{role}} zu Ihrem Tracker hinzugefügt.",
+    "trackerAddedCompany": "{{company}} zu Ihrem Tracker hinzugefügt.",
+    "trackerMovedApplied": "{{company}} auf Beworben verschoben.",
+    "matchingPasteShort": "Dieser eingefügte Lebenslauf ist zu kurz für passende Stellen ({{have}} von {{need}} Zeichen). Fügen Sie den ganzen Lebenslauf ein oder laden Sie die Datei hoch."
   }
 }

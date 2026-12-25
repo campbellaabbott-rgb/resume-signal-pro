@@ -222,9 +222,13 @@ describe("the cards", () => {
   const prep = readFileSync(resolve(__dirname, "../../components/account-tools/InterviewPrepPanel.tsx"), "utf8");
   const mkt = readFileSync(resolve(__dirname, "../../components/account-tools/YourMarketCard.tsx"), "utf8");
 
-  it("Jobs for you has one filled button: See all on the board", () => {
+  // Acct round 5 (X6): a row saved from the card gets one filled Apply, its next step; nothing else in a row is filled.
+  it("Jobs for you has one filled button: See all on the board (and Apply, once a row is saved)", () => {
     const rows = jfy.slice(jfy.indexOf('data-testid="jfy-row-actions"'), jfy.indexOf("accountView.jfySeeAll"));
-    expect(rows).not.toMatch(/bg-primary text-primary-foreground/);
+    const filled = rows.match(/className="[^"]*\bbg-primary(?![\w/-])[^"]*"/g) ?? [];
+    // The slice ends at See all's own label, so its class is the last one.
+    expect(filled).toHaveLength(2);
+    expect(rows.slice(rows.indexOf("isTracked && m.applyUrl"), rows.indexOf("data-jfy-apply"))).toContain(filled[0]);
     expect(jfy.slice(jfy.indexOf("accountView.jfySeeAll") - 300, jfy.indexOf("accountView.jfySeeAll"))).toMatch(/bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground/);
   });
 
