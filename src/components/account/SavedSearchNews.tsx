@@ -1,7 +1,11 @@
 // Today's reason to come back (2026-12-21): how many new jobs match the saved
 // searches since each was last opened, and a line for each of the top three
-// that opens it. Shown only when there is something new. Changing or deleting
-// a search stays in Settings (SavedSearchesCard), where a failed read is said.
+// that opens it. Changing or deleting a search stays in Settings
+// (SavedSearchesCard), where a failed read is said.
+//
+// ALWAYS THERE (X18, acct round 8): with nothing new the searches still show,
+// as one quiet line of names that open them and a Manage link, from the same
+// two reads. It names no count: a count the board did not answer is not zero.
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,6 +26,8 @@ export function SavedSearchNews() {
   const navigate = useNavigate();
   const [rows, setRows] = useState<Row[]>([]);
   const [counts, setCounts] = useState<Record<string, NewCount>>({});
+  // The counts were asked: until then the quiet line would only flash before the news.
+  const [counted, setCounted] = useState(false);
   const seq = useRef(0);
   // A search deleted in Settings leaves at once, not when its Undo runs out (acct round 3).
   const hidden = useHiddenSavedSearches();
@@ -36,7 +42,7 @@ export function SavedSearchNews() {
       // A search saved during the visit starts at "now": it has nothing new to count.
       if (!withCounts) return;
       const c = await newSinceCounts(data as Row[]);
-      if (alive) setCounts(c);
+      if (alive) { setCounts(c); setCounted(true); }
     };
     let alive = true;
     void load(true);
@@ -46,8 +52,46 @@ export function SavedSearchNews() {
     return () => { alive = false; seq.current++; window.removeEventListener(SEARCHES_CHANGED_EVENT, reload); letGo(); };
   }, []);
 
-  const fresh = rows.filter((r) => !hidden.has(r.id) && (counts[r.id]?.n ?? 0) > 0).sort((a, b) => counts[b.id].n - counts[a.id].n);
-  if (fresh.length === 0) return null;
+  const visible = rows.filter((r) => !hidden.has(r.id));
+  const fresh = visible.filter((r) => (counts[r.id]?.n ?? 0) > 0).sort((a, b) => counts[b.id].n - counts[a.id].n);
+  const lngQuiet = i18n.language;
+  const manage = (
+    <a href="#searches" className="inline-flex min-h-11 items-center text-xs font-medium text-primary hover:underline" data-search-manage>
+      {t("accountView.ssManage", "Manage searches")}
+    </a>
+  );
+  if (fresh.length === 0) {
+    if (!counted || visible.length === 0) return null;
+    return (
+      <section className="rounded-2xl border border-border bg-card px-4 py-1 mb-6" aria-labelledby="search-quiet-title" data-search-quiet>
+        <div className="flex flex-wrap items-center gap-x-3">
+          <h2 id="search-quiet-title" className="flex items-center gap-2 text-sm font-semibold text-foreground">
+            <BellRing className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />
+            {t("accountView.ssYourSearches", "Your saved searches:")}
+          </h2>
+          <ul className="contents">
+            {visible.slice(0, LINES).map((r) => (
+              <li key={r.id} className="min-w-0">
+                <button
+                  type="button"
+                  onClick={() => openSavedSearch(r, lngQuiet, navigate)}
+                  aria-label={t("accountView.ssOpenSearch", "Open the search {{name}}", { name: r.name })}
+                  className="inline-flex min-h-11 max-w-[14rem] items-center text-sm text-foreground hover:text-primary hover:underline"
+                  data-search-quiet-row={r.id}
+                >
+                  <span className="truncate">{r.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {visible.length > LINES && (
+            <a href="#searches" className="inline-flex min-h-11 items-center text-xs text-muted-foreground hover:underline">{t("accountView.followMore", "{{n}} more under Saved searches.", { n: fmtCount(visible.length - LINES, { lng: lngQuiet }) })}</a>
+          )}
+          <span className="ml-auto">{manage}</span>
+        </div>
+      </section>
+    );
+  }
   // One job can match two searches (acct 12-22): a sum of the searches' counts
   // counted it twice. With news on more than one search the headline gives no
   // total and each line's badge carries its own; one search's count is exact.
@@ -69,7 +113,7 @@ export function SavedSearchNews() {
       <ul className="mt-1">
         {fresh.slice(0, LINES).map((r) => (
           <li key={r.id}>
-            <button type="button" onClick={() => openSavedSearch(r, lng, navigate)} className="flex min-h-9 coarse:min-h-11 w-full items-center gap-2 text-left text-sm text-foreground hover:text-primary" data-search-news-row={r.id}>
+            <button type="button" onClick={() => openSavedSearch(r, lng, navigate)} className="flex min-h-11 w-full items-center gap-2 text-left text-sm text-foreground hover:text-primary" data-search-news-row={r.id}>
               <span className="min-w-0 truncate">{r.name}</span>{" "}
               <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
                 {t("accountPage.ssNewBadge", "{{n}} new", { n: `${fmtCount(counts[r.id].n, { lng })}${counts[r.id].capped ? "+" : ""}` })}
@@ -79,11 +123,14 @@ export function SavedSearchNews() {
           </li>
         ))}
       </ul>
-      {fresh.length > LINES && (
-        <a href="#searches" className="mt-1 inline-block text-xs text-primary hover:underline">
-          {t("accountView.followMore", "{{n}} more under Saved searches.", { n: fmtCount(fresh.length - LINES, { lng }) })}
-        </a>
-      )}
+      <div className="flex flex-wrap items-center gap-x-3">
+        {fresh.length > LINES && (
+          <a href="#searches" className="inline-block text-xs text-primary hover:underline">
+            {t("accountView.followMore", "{{n}} more under Saved searches.", { n: fmtCount(fresh.length - LINES, { lng }) })}
+          </a>
+        )}
+        <span className="ml-auto">{manage}</span>
+      </div>
     </section>
   );
 }

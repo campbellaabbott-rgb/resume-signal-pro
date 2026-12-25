@@ -112,12 +112,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("mounted: every box with a placeholder keeps a name after typing", () => {
-  it("the tracker's boxes and the morning queue's criteria are each named by their placeholder's words", async () => {
+  it("the tracker's boxes are each named by their placeholder's words", async () => {
     render(<EveryAccountView><Account /></EveryAccountView>);
     await act(async () => { for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0)); });
     const boxes = [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[placeholder], textarea[placeholder]")];
-    // Company and Role on the tracker; roles and places in the queue's criteria.
-    expect(boxes.length).toBeGreaterThanOrEqual(4);
+    // The tracker's boxes (the morning queue left /account in acct round 8, U9;
+    // its own boxes are judged in the source below).
+    expect(boxes.length).toBeGreaterThanOrEqual(1);
     const unnamed: string[] = [];
     for (const box of boxes) {
       const hint = box.getAttribute("placeholder") ?? "";

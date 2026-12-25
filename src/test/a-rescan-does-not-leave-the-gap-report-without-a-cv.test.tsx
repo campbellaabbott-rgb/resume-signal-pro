@@ -201,13 +201,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("S10-066: with nothing pinned, the account reads the newest scan that holds its text", () => {
-  it("a rescan with no text leaves the gap report, the morning queue and the copilot the saved version", async () => {
+  // The morning queue left /account in acct round 8 (U9); its own read is below.
+  it("a rescan with no text leaves the gap report and the copilot the saved version", async () => {
     await mount();
     // The gap report measured the tracked postings against the saved version.
     await waitFor(() => expect(world.fitBodies.length).toBeGreaterThan(0));
     expect(world.fitBodies.map((b) => b.resumeText)).toEqual(world.fitBodies.map(() => SAVED_VERSION));
     await waitFor(() => expect(attr("data-gap-resume")).toBe(SAVED_VERSION));
-    expect(attr("data-morning-resume")).toBe(SAVED_VERSION);
     expect(attr("data-copilot-resume")).toBe(SAVED_VERSION);
   });
 
@@ -216,7 +216,6 @@ describe("S10-066: with nothing pinned, the account reads the newest scan that h
     await mount();
     await waitFor(() => expect(attr("data-gap-resume")).toBe(NEWER_VERSION));
     expect(new Set(world.fitBodies.map((b) => b.resumeText))).toEqual(new Set([NEWER_VERSION]));
-    expect(attr("data-morning-resume")).toBe(NEWER_VERSION);
     expect(attr("data-copilot-resume")).toBe(NEWER_VERSION);
   });
 
@@ -224,7 +223,6 @@ describe("S10-066: with nothing pinned, the account reads the newest scan that h
     world.db.user_profiles = [{ user_id: "u1", target_score: null, matching_scan_id: null, matching_resume_text: PINNED }];
     await mount();
     await waitFor(() => expect(attr("data-gap-resume")).toBe(PINNED));
-    expect(attr("data-morning-resume")).toBe(PINNED);
     expect(attr("data-copilot-resume")).toBe(PINNED);
   });
 });

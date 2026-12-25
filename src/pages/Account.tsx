@@ -38,28 +38,18 @@ import { NegotiationPanel } from "@/components/account-tools/NegotiationPanel";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-// Comma-stripping matters here: role titles go into a PostgREST or() downstream,
-// where a comma is a separator. Same reason mandateProposal strips them.
-import { toMandateField } from "@/lib/mandateProposal";
 import {
   TrendingUp, LogOut, Loader2, ScanSearch,
-  ListChecks, GitCompare, Briefcase, Plus, Trash2, AlertTriangle, ExternalLink, Sparkles,
+  ListChecks, GitCompare, Briefcase, Plus, Trash2, AlertTriangle, ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { useAuth } from "@/contexts/AuthContext";
 import { accountGuardNotices } from "@/lib/account-guard-notice";
-// Same predicate the board and the nightly runner use — see the note on the
-// import in Jobs.tsx for why this is imported rather than copied.
-import { isSendableVendor } from "../../supabase/functions/_shared/apply-automation";
-import { APPLY_AGENT_ON } from "../../supabase/functions/_shared/apply-agent-switch";
 import { SavedSearchesCard } from "@/components/account/SavedSearchesCard";
 import { ApplyKitPanel } from "@/components/account/ApplyKitPanel";
 import { ApplyCopilotPanel } from "@/components/account/ApplyCopilotPanel";
-import { MorningQueuePanel } from "@/components/account/MorningQueuePanel";
-import { ApplyProfilePanel } from "@/components/account/ApplyProfilePanel";
-import { PendingQuestionsPanel } from "@/components/account/PendingQuestionsPanel";
 import { ApplyQueuePanel } from "@/components/account/ApplyQueuePanel";
 import { ClosedReplacementsPanel } from "@/components/account/ClosedReplacementsPanel";
 import { AccountNav, SettingsJumps } from "@/components/account/AccountNav";
@@ -97,12 +87,11 @@ import { AccountCardBoundary } from "@/components/account/AccountCardBoundary";
 import { CompaniesYouFollow, FollowButton } from "@/components/account/CompaniesYouFollow";
 import { employerToken } from "@/lib/tracker-intel";
 import type { WindowCurve } from "@/lib/closing-window";
-import { byFollowUpValue, daysQuiet, followUpDraft, noResponseDue, QUIET_NUDGE_DAYS } from "@/lib/follow-up";
+import { byFollowUpValue, daysQuiet, followUpDraft, needsFollowUp, noResponseDue, QUIET_NUDGE_DAYS } from "@/lib/follow-up";
 import { fitTrackedRow, markTrackedJobApplied, matchingVersion, saveJobToTracker } from "@/lib/account-job-actions";
 import { useApplyReturn, type ApplyOpen } from "@/lib/apply-return";
+import { fitTier } from "@/lib/resume-matches";
 import { DidYouApplyPrompt } from "@/components/account/DidYouApplyPrompt";
-import { AgentBridgeCard } from "@/components/account/AgentBridgeCard";
-import { AgentStatusBand } from "@/components/account/AgentStatusBand";
 import { useProSubscription } from "@/hooks/use-pro-subscription";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
@@ -178,6 +167,8 @@ interface Application {
   interview_at?: string | null;
 }
 
+/** One tracker-row chip (X14): small, quiet, wraps on a phone. */
+const CHIP = "inline-flex items-center rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground";
 // Days since the row last MOVED, and the follow-up threshold (7 days): both
 // in lib/follow-up, which the tracker row's Follow up chip reads too.
 // Saved-but-never-applied staleness: postings close; after this long the
@@ -450,7 +441,7 @@ function AccountPage() {
   const [pasteDraft, setPasteDraft] = useState("");
   const profTable = () => (supabase as unknown as { from: (t: string) => any }).from("user_profiles");
   /** Saves the matching résumé; the screen moves only once the save lands, and false says it did not (debug B). */
-  const saveMatching = async (next: { scanId: string | null; text: string | null }, label: string): Promise<boolean> => {
+  const saveMatching = async (next: { scanId: string | null; text: string | null }, label: string, undo?: { scanId: string | null; text: string | null }): Promise<boolean> => {
     if (!session) return false;
     const { error } = await profTable().upsert({
       user_id: session.user.id,
@@ -464,8 +455,22 @@ function AccountPage() {
       return false;
     }
     setMatching(next);
-    toast.success(label);
+    // Reset offers the résumé it replaced back (X15): one tap must not lose a pasted résumé.
+    if (undo) {
+      toast.success(label, {
+        action: {
+          label: t("accountView.undo", "Undo"),
+          onClick: () => void saveMatching(undo, t("accountView.matchingRestored", "Restored: matching uses it again.")),
+        },
+      });
+    } else toast.success(label);
     return true;
+  };
+  // "Reset" on a pasted résumé asks first (X15).
+  const [resetAsk, setResetAsk] = useState(false);
+  const resetMatching = () => {
+    setResetAsk(false);
+    void saveMatching({ scanId: null, text: null }, t("accountPage.matchingReset", "Back to your latest scan."), { ...matching });
   };
   // A PDF or Word file read into the matching résumé, saved by the paste's own path.
   const fileImport = useResumeFileImport({
@@ -1164,18 +1169,32 @@ function AccountPage() {
     }
     if (!uid) return;
     const failed = () => toast.error(t("accountView.applyAskFailed", "Couldn't mark that as applied. Try again from the tracker."));
-    if (!o.jobId) { applyReturn.close(); failed(); return; }
-    const r = await saveJobToTracker(uid, { id: o.jobId, company: o.company, title: o.title, applyUrl: o.applyUrl, location: o.location ?? null }, { appliedAt: localDay() })
-      .catch((): { ok: false } => ({ ok: false }));
+    // What the read-back says (acct round 8): only a changed row is "marked".
+    const said = (r: Awaited<ReturnType<typeof markTrackedJobApplied>>) => {
+      if (r === "applied") done();
+      else if (r === "already") toast.info(t("accountView.applyAskAlready", "{{company}} is already past Saved in your tracker, so it stays as it is.", { company: o.company }));
+      else if (r === "gone") removed();
+      else failed();
+    };
+    // Goes in as Applied today; a job tracked on a page not loaded here moves on from Saved.
+    const insertApplied = async () => {
+      if (!o.jobId) { failed(); return; }
+      const r = await saveJobToTracker(uid, { id: o.jobId, company: o.company, title: o.title, applyUrl: o.applyUrl, location: o.location ?? null }, { appliedAt: localDay() })
+        .catch((): { ok: false } => ({ ok: false }));
+      if (!r.ok) { failed(); return; }
+      if (r.already) { said(await markTrackedJobApplied(uid, { jobId: o.jobId }, localDay())); return; }
+      if (r.row) { onJobTracked(r.row); setJustAdded(String(r.row.id ?? "")); }
+      done();
+    };
+    // DELETED WHILE AWAY (acct round 8): Yes about a row the person removed
+    // does not put it back unasked. It says so, and Add again is one tap.
+    const removed = () => toast(t("accountView.applyAskRemoved", "You removed {{company}} from your tracker while you were away, so nothing was marked.", { company: o.company }), o.jobId ? {
+      action: { label: t("accountView.applyAskAddAgain", "Add it as applied"), onClick: () => void insertApplied() },
+    } : undefined);
     applyReturn.close();
-    if (!r.ok) { failed(); return; }
-    if (r.already) {
-      // Tracked, on a page not loaded here: its Saved row moves on.
-      if (await markTrackedJobApplied(uid, o.jobId, localDay())) done(); else failed();
-      return;
-    }
-    if (r.row) { onJobTracked(r.row); setJustAdded(String(r.row.id ?? "")); }
-    done();
+    // Asked from a tracker row that is not on this page now: that row, by its id.
+    if (o.rowId) { said(await markTrackedJobApplied(uid, { rowId: o.rowId }, localDay())); return; }
+    await insertApplied();
   };
 
   // A Jobs for you save undone from its toast (acct round 5, X6): the row
@@ -1742,6 +1761,9 @@ function AccountPage() {
 
         <AccountView name="applications" current={view}>{() => (<>
         <div id="pipeline" className="scroll-mt-28" />
+        {/* Old links to the retired agent's sections land on the tracker (U9). */}
+        <div id="agent" className="scroll-mt-28" />
+        <div id="apply-profile" className="scroll-mt-28" />
         <div className="rounded-2xl border border-border bg-card p-5 mb-6">
           <div className="flex items-center gap-2 mb-3">
             <Briefcase className="w-4 h-4 text-primary" />
@@ -1794,30 +1816,6 @@ function AccountPage() {
             </div>
           ) : (
             <>
-            {/* THE SAVED SET, TURNED INTO A MANDATE. Saved rows are the
-                clearest statement of intent this product ever records — jobs a
-                person chose and has not applied to. One click hands their
-                distinct role titles to the mandate form on /agent as
-                ?seedTitles, where they PREFILL and nothing more: an existing
-                mandate wins, typed text wins, and the person still presses
-                Activate. Shown from two saved roles, because "jobs like these"
-                is not a claim one row can support. */}
-            {(() => {
-              const savedRoles = [...new Set(
-                applications.filter((a) => a.status === "saved" && a.role?.trim())
-                  .map((a) => toMandateField([a.role as string])).filter(Boolean),
-              )].slice(0, 4);
-              return APPLY_AGENT_ON && savedRoles.length >= 2 ? (
-                <Link
-                  to={`/agent?seedTitles=${encodeURIComponent(savedRoles.join("|"))}`}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline mb-3"
-                  title={t("accountView.seedMandateTip", "Prefills the apply agent's search with these role titles. Nothing starts until you activate it there.")}
-                >
-                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                  {t("accountView.seedMandate", "Have the agent hunt for jobs like these ({{titles}})", { titles: savedRoles.slice(0, 2).join(", ") + (savedRoles.length > 2 ? "…" : "") })}
-                </Link>
-              ) : null;
-            })()}
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
               <button type="button" onClick={() => setAppFilter("")} aria-pressed={activeFilter === ""}
                 className={`inline-flex items-center coarse:min-h-11 text-[11px] coarse:text-xs px-2.5 py-1 rounded-full border transition-colors ${activeFilter === "" ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"}`}>
@@ -1838,6 +1836,23 @@ function AccountPage() {
               const live = flat ? [...ordered.live, ...ordered.closed] : ordered.live;
               const closed = flat ? [] : ordered.closed;
               const groupOpen = closedOpen || (!!justAdded && closed.some((r) => r.id === justAdded));
+              // The posting's state in a word or two (X14); the sentence behind it is in Details.
+              const postingChip = (a: Application): { label: string; tone: string; unchecked?: boolean } | null => {
+                if (!a.job_id) return null;
+                const outcome = a.lifecycle_outcome;
+                const when = a.posting_closed_at ? fmtDate(a.posting_closed_at, { lng }) || null : null;
+                if (outcome === "came_down_relisted") return { label: t("accountView.chipReposted", "Reposted"), tone: "border-warning/40 text-warning" };
+                if (outcome === "still_standing") return { label: t("accountView.chipOpen", "● Open"), tone: "border-success/40 text-success" };
+                if (outcome === "going_down") return { label: t("accountView.chipGoingDown", "May have closed"), tone: "" };
+                if (outcome === "not_observed") return { label: t("accountView.chipOffBoard", "Off the board"), tone: "" };
+                if (outcome === "came_down" || a.posting_closed_at) {
+                  if (!when) return { label: t("accountView.chipClosed", "Closed"), tone: "" };
+                  return a.posting_closed_at_is_observation === true
+                    ? { label: t("accountView.chipClosedBy", "Closed · by {{when}}", { when }), tone: "" }
+                    : { label: t("accountView.chipClosedOn", "Closed {{when}}", { when }), tone: "" };
+                }
+                return { label: t("accountView.lifecycleNotChecked", "Not checked yet"), tone: "", unchecked: true };
+              };
               const renderRow = (a: Application) => {
                 // Every control on the row says which job it is (acct round 6, X11).
                 const rowName = a.role?.trim()
@@ -1846,42 +1861,13 @@ function AccountPage() {
                 const version = a.scan_id ? scans.find(s => s.id === a.scan_id) ?? (olderPinned?.id === a.scan_id ? olderPinned : null) : null;
                 // The version sent when it holds its text, else the matching résumé (acct 2026-12-24).
                 const rowResume = version?.resume_text ?? gapResume;
-                return (
-                <div key={a.id} id={`app-row-${a.id}`} data-just-added={justAdded === a.id ? "" : undefined} className={`border rounded-lg px-3 py-2 scroll-mt-28 transition-shadow ${justAdded === a.id ? "border-primary ring-2 ring-primary/40" : "border-border/50"}`}>
-                  {/* Wraps at 360px: the controls drop under the name instead of squeezing it (ease audit 2026-12-19). */}
-                  <div className="flex flex-wrap items-center gap-2" data-testid="tracker-row-strip">
-                  <div className="flex-1 min-w-[12rem]">
-                    <p className="text-sm font-medium text-foreground truncate">{a.company}{a.role ? <span className="text-muted-foreground font-normal"> · {a.role}</span> : null}</p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {fmtDate(a.applied_at, { lng })}
-                    </p>
-                    {/* SAVED, AND THE AGENT COULD FINISH IT. A saved row is a
-                        job somebody meant to apply to and has not — the single
-                        most common thing in this list — and for the minority on
-                        a drivable vendor the agent can take it off their hands.
-                        That was knowable from the job_id all along and shown
-                        nowhere outside the morning queue.
-
-                        Only on `saved`. On a row already applied to it would be
-                        an offer to do something done, and the duplicate guard
-                        would refuse it anyway. */}
-                    {APPLY_AGENT_ON && a.status === "saved" && a.job_id && isSendableVendor(a.job_id) && (
-                      <Link
-                        to="/agent"
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline mt-0.5"
-                        title={t("accountView.agentCanApplyTip", "This employer's form is one the apply agent can fill and submit on its own. It still hands it back to you if the employer asks something we can't answer from your profile.")}
-                      >
-                        <Sparkles className="w-3 h-3 shrink-0" />
-                        {t("accountView.agentCanApply", "The agent can apply to this one for you")}
-                      </Link>
-                    )}
                     {/* What ACTUALLY happened to this exact posting, from the
                         closure log — not inferred from when the user last
                         loaded this page. The 'not_observed' branch is the
                         point of the whole thing: on a windowed or capped feed
                         we cannot see a takedown, so we say that instead of
                         inventing a date. */}
-                    {a.job_id && (() => {
+                const postingLine = a.job_id ? (() => {
                       const outcome = a.lifecycle_outcome;
                       // DAYS_STANDING IS A LOWER BOUND, AND IT IS WORDED AS ONE.
                       //
@@ -1988,29 +1974,51 @@ function AccountPage() {
                       // No answer for this row (S14X-203): the read failed, the
                       // day's allowance ran out, or it has not landed yet. Not
                       // an answer is not "still open".
-                      if (!a.posting_closed_at) {
-                        return (
-                          <p className="text-[11px] text-muted-foreground/70 mt-0.5" data-lifecycle-unchecked>
-                            {t("accountView.lifecycleNotChecked", "Not checked yet")}
-                          </p>
-                        );
-                      }
+                      // Said once, by the strip's chip (X14).
+                      if (!a.posting_closed_at) return null;
                       return (
                         <p className="text-[11px] text-muted-foreground/80 mt-0.5">
                           {t("accountPage.lifecycleCameDownBare", "⚠ Came down on {{when}}.", { when })}
                         </p>
                       );
-                    })()}
+                    })() : null;
+                // THE ROW AT A GLANCE (X14, acct round 8): short chips on the
+                // strip, the stage's own date first ("Saved 12 Dec" never reads
+                // as an application date), then the posting, the fit and a
+                // follow-up. The posting's full, honest sentence is the first
+                // line of Details.
+                const chip = postingChip(a);
+                const tier = fitTier(typeof a.fit_pct === "number" ? a.fit_pct : null);
+                const followUpDue = needsFollowUp(a);
+                const followedUp = !followUpDue && a.status === "applied" && a.followed_up_at && daysQuiet(a) < QUIET_NUDGE_DAYS ? a.followed_up_at : null;
+                return (
+                <div key={a.id} id={`app-row-${a.id}`} data-just-added={justAdded === a.id ? "" : undefined} className={`border rounded-lg px-3 py-2 scroll-mt-28 transition-shadow ${justAdded === a.id ? "border-primary ring-2 ring-primary/40" : "border-border/50"}`}>
+                  {/* Wraps at 360px: the controls drop under the name instead of squeezing it (ease audit 2026-12-19). */}
+                  <div className="flex flex-wrap items-center gap-2" data-testid="tracker-row-strip">
+                  <div className="flex-1 min-w-[12rem]">
+                    <p className="text-sm font-medium text-foreground truncate">{a.company}{a.role ? <span className="text-muted-foreground font-normal"> · {a.role}</span> : null}</p>
+                    <ul className="mt-0.5 flex flex-wrap items-center gap-1" data-row-chips>
+                      {a.applied_at && (
+                        <li className={CHIP} data-chip="date">
+                          {a.status === "saved"
+                            ? t("accountView.chipSaved", "Saved {{date}}", { date: fmtDate(a.applied_at, { lng }) })
+                            : t("accountView.chipApplied", "Applied {{date}}", { date: fmtDate(a.applied_at, { lng }) })}
+                        </li>
+                      )}
+                      {chip && <li className={`${CHIP} ${chip.tone}`} data-chip="posting" data-lifecycle-unchecked={chip.unchecked ? "" : undefined}>{chip.label}</li>}
+                      {tier && (
+                        <li className={`${CHIP} ${tier === "strong" ? "border-success/40 text-success" : tier === "possible" ? "border-warning/40 text-warning" : ""}`} data-chip="fit">
+                          {tier === "strong" ? t("accountPage.acStrong", "Strong match") : tier === "possible" ? t("accountPage.acPossible", "Possible match") : t("accountPage.acStretch", "Stretch")}
+                        </li>
+                      )}
+                      {followUpDue && <li className={`${CHIP} border-warning/40 text-warning`} data-chip="follow-up">{t("accountView.chipFollowUpDue", "Follow-up due")}</li>}
+                      {followedUp && <li className={CHIP} data-chip="followed-up">{t("accountView.chipFollowedUp", "Followed up {{date}}", { date: fmtDate(followedUp, { lng }) })}</li>}
+                    </ul>
                     {/* INTERVIEW PREP: renders only for rows at Interviewing. */}
                     <InterviewPrepPanel app={a} resumeText={gapResume} intel={trackerIntel} onPosting={(text) => savePosting(a, text)} />
                     {/* KNOW YOUR NUMBER: stated pay for this role and place, for rows at Offer (preview at Interviewing). */}
                     {user && <NegotiationPanel app={a} userId={user.id} resumeText={gapResume} onPosting={(text) => savePosting(a, text)} />}
                     <AccountCardBoundary name="row-nudge" quiet><FollowUpNudge app={a} onMarked={markFollowedUp} /></AccountCardBoundary>
-                    {a.status === "applied" && a.followed_up_at && daysQuiet(a) < QUIET_NUDGE_DAYS && (
-                      <p className="text-[11px] text-muted-foreground/80 mt-0.5">
-                        {t("accountPage.followedUpOn", "followed up {{date}}", { date: fmtDate(a.followed_up_at, { lng }) })}
-                      </p>
-                    )}
                     {/* Interview date: only meaningful at the interviewing/offer
                         stages; feeds the Do-next strip's upcoming entries. */}
                     {askInterview === a.id && a.status === "interviewing" && (
@@ -2105,6 +2113,7 @@ function AccountPage() {
                   <details className="-mt-1" data-row-details>
                     <summary className="inline-flex min-h-11 cursor-pointer items-center text-xs text-primary hover:underline">{t("accountView.rowDetails", "Details")}{typeof a.fit_pct === "number" ? ` · ${t("accountView.rowFitPct", "fit {{pct}}%", { pct: a.fit_pct })}` : fittingNow.has(a.id) ? ` · ${t("accountView.rowFitChecking", "checking your fit…")}` : ""}<span className="sr-only">{` · ${rowName}`}</span></summary>
                     <div className="space-y-1 pt-1">
+                      {postingLine}
                       {(version || a.scan_score) && (
                         <p className="text-[11px] text-muted-foreground">
                           {version
@@ -2391,55 +2400,13 @@ function AccountPage() {
         {user && <AccountCardBoundary name="companies"><CompaniesYouFollow userId={user.id} role={resumeRole} verdict={boardHiringVerdict} /></AccountCardBoundary>}
 
         {sentCount >= STATS_FROM && <AccountCardBoundary name="insights"><ApplicationInsights rows={applications} loading={fetching} failed={trackerFailed} /></AccountCardBoundary>}
-        {user && <AccountCardBoundary name="agent-bridge"><AgentBridgeCard topGap={skillGap?.top[0]?.[0] ?? null} /></AccountCardBoundary>}
-        <div id="agent" className="scroll-mt-28" />
-        {/* The agent now has its own page. This stays — deep links and the
-            account nav both point at #agent — but the full surface, and the
-            only mobile-shaped one, is /agent. While the agent is switched off
-            (retired 2026-10-11) the page offers no way into it. */}
-        {user && APPLY_AGENT_ON && (
-          <Link
-            to="/agent"
-            className="mb-4 flex items-center justify-between rounded-xl border border-border bg-muted/30 p-4 transition-colors hover:bg-muted/60"
-          >
-            <span className="text-sm font-medium">
-              {t("accountView.openAgent", "Open the apply agent")}
-            </span>
-            <span aria-hidden="true" className="text-muted-foreground">→</span>
-          </Link>
-        )}
-        {/* The Morning Queue is the retired apply agent's surface: while the
-            agent is switched off it showed only the retirement notice, which
-            the /agent console still carries for a past buyer. */}
-        {user && APPLY_AGENT_ON && (
-          <MorningQueuePanel
-            userId={user.id}
-            email={user.email ?? null}
-            defaultResume={matchingResume ?? latestResume}
-          />
-        )}
-
-        {/* THE VERDICT, ABOVE EVERYTHING IT SUMMARISES. Six gates stand between
-            a posting and a sent application and each one, when shut, produces
-            the same nothing. This says which one it is, once, in a sentence —
-            so an idle agent stops being indistinguishable from a quiet day. */}
-        {user && <div className="mt-6"><AgentStatusBand userId={user.id} email={user.email ?? null} /></div>}
-
-        {/* Directly under the queue: the answers that decide whether a queued
-            pick can actually be finished. Blockers here are the single largest
-            reason a packet never reaches `ready`. */}
-        {/* While the apply agent is switched off (the 2026-10-11 apply
-            pivot), its profile ("apply for me automatically") and the
-            questions it stopped on describe sends that cannot happen; a past
-            buyer still finds both on the /agent console. */}
-        {user && APPLY_AGENT_ON && <div className="mt-6" id="apply-profile"><ApplyProfilePanel userId={user.id} /></div>}
-        {/* Directly under the profile: these are the questions the profile
-            could not answer, so the two belong next to each other. */}
-        {user && APPLY_AGENT_ON && <div className="mt-6"><PendingQuestionsPanel userId={user.id} /></div>}
-
-        {/* What the agent actually produced from those answers. Sits below the
-            profile so the cause is above the effect: a blocked packet here is
-            usually a blank field up there. */}
+        {/* THE RETIRED APPLY AGENT (U9, acct round 8). While the agent is switched
+            off nothing about it is shown here: its bridge card, queue,
+            status band, profile and questions went (a past buyer still finds
+            all of it on /agent). What stays is the record of what it sent, for
+            an account that has one: ApplyQueuePanel renders nothing without
+            past rows. The #agent and #apply-profile anchors open the top of
+            this view (see the pipeline anchor above). */}
         {user && <div className="mt-6"><AccountCardBoundary name="apply-queue"><ApplyQueuePanel userId={user.id} /></AccountCardBoundary></div>}
 
         </>)}</AccountView>
@@ -2466,18 +2433,43 @@ function AccountPage() {
                 : t("accountView.matchingNone", "None yet: paste your résumé or upload a file")}
             </span>
             <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-              {(matching.scanId || matching.text) && (
-                <button onClick={() => void saveMatching({ scanId: null, text: null }, t("accountPage.matchingReset", "Back to your latest scan."))} className="inline-flex items-center coarse:min-h-11 text-[11px] text-muted-foreground hover:text-foreground underline">
+              {/* Reset only where there is a scan to go back to; on a pasted résumé it asks (X15). */}
+              {(matching.scanId || matching.text) && latestResume && !resetAsk && (
+                <button onClick={() => (matching.text ? setResetAsk(true) : resetMatching())} className="inline-flex items-center coarse:min-h-11 text-[11px] text-muted-foreground hover:text-foreground underline" data-testid="matching-reset">
                   {t("accountPage.matchingResetButton", "Reset to latest scan")}
                 </button>
               )}
+              {/* SEE THE RÉSUMÉ EVERYTHING MATCHES AGAINST (X15): the text in use, in the paste box, ready to change. */}
+              {!pasteOpen && (matchingResume ?? matching.text ?? latestResume) && (
+                <button
+                  type="button"
+                  onClick={() => { setPasteDraft(matching.text ?? matchingResume ?? latestResume ?? ""); setPasteOpen(true); }}
+                  className="inline-flex items-center coarse:min-h-11 text-[11px] text-primary hover:underline"
+                  data-testid="matching-view"
+                >
+                  {t("accountView.matchingView", "View or edit")}
+                </button>
+              )}
               {fileImport.button}
-              <button onClick={() => setPasteOpen((v) => !v)} className="inline-flex items-center coarse:min-h-11 text-[11px] text-primary hover:underline">
+              <button onClick={() => { if (!pasteOpen && pasteDraft === (matching.text ?? matchingResume ?? latestResume ?? "")) setPasteDraft(""); setPasteOpen((v) => !v); }} className="inline-flex items-center coarse:min-h-11 text-[11px] text-primary hover:underline">
                 {pasteOpen ? t("accountPage.matchingClose", "Close") : t("accountPage.matchingPaste", "Paste a résumé")}
               </button>
             </div>
           </div>
           {fileImport.panel}
+          {resetAsk && (
+            <div className="mt-2 rounded-lg border border-warning/40 bg-warning/5 p-3" role="group" aria-labelledby="matching-reset-q" data-testid="matching-reset-ask">
+              <p id="matching-reset-q" className="text-sm text-foreground">{t("accountView.matchingResetQ", "Stop matching against your pasted résumé? Matching goes back to your latest scan.")}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <button type="button" onClick={resetMatching} className="inline-flex min-h-11 items-center rounded-lg border border-border px-3 text-sm font-semibold text-foreground hover:border-foreground/30">
+                  {t("accountView.matchingResetYes", "Use my latest scan")}
+                </button>
+                <button type="button" onClick={() => setResetAsk(false)} className="inline-flex min-h-11 items-center px-3 text-sm text-muted-foreground hover:text-foreground">
+                  {t("accountView.matchingResetKeep", "Keep my pasted résumé")}
+                </button>
+              </div>
+            </div>
+          )}
           {pasteShort && (
             <p className="text-xs text-warning mt-2" data-testid="matching-paste-short">
               {t("accountView.matchingPasteShort", "This pasted résumé is too short to match jobs ({{have}} of {{need}} characters). Paste the whole résumé or upload the file.", { have: fmtCount(matching.text!.trim().length, { lng }), need: fmtCount(MIN_RESUME_CHARS, { lng }) })}

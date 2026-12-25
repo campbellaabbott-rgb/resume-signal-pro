@@ -106,17 +106,35 @@ export async function saveJobToTracker(userId: string, job: TrackerJob, applied?
 
 /**
  * "YES, I APPLIED" FOR A JOB ALREADY TRACKED BUT NOT ON THE PAGE (acct round 7,
- * U3): the Saved row of this account for that board id moves to Applied on the
- * day given. A row already past Saved is left as it is. True when the row is
- * Applied now (moved, or it already was).
+ * U3): the Saved row of this account (by its row id, else by the board id)
+ * moves to Applied on the day given. A row already past Saved is left as it is.
+ *
+ * READ BACK (acct round 8): the update returns the rows it changed. None
+ * changed is not "done": the row is read to tell "already past Saved" from
+ * "gone" (deleted while away) from a write that was refused.
  */
-export async function markTrackedJobApplied(userId: string, jobId: string, appliedAt: string): Promise<boolean> {
+export type MarkAppliedResult = "applied" | "already" | "gone" | "failed";
+export async function markTrackedJobApplied(
+  userId: string,
+  match: { rowId?: string | null; jobId?: string | null },
+  appliedAt: string,
+): Promise<MarkAppliedResult> {
+  const col = match.rowId ? "id" : "job_id";
+  const val = match.rowId || match.jobId;
+  if (!val) return "failed";
   try {
-    const { error } = await table("user_applications")
+    const { data, error } = await table("user_applications")
       .update({ status: "applied", applied_at: appliedAt, status_changed_at: new Date().toISOString() })
-      .eq("user_id", userId).eq("job_id", jobId).eq("status", "saved").select("id");
-    return !error;
-  } catch { return false; }
+      .eq("user_id", userId).eq(col, val).eq("status", "saved").select("id");
+    if (error) return "failed";
+    if (Array.isArray(data) && data.length > 0) return "applied";
+    const { data: now, error: readError } = await table("user_applications")
+      .select("id,status").eq("user_id", userId).eq(col, val).limit(1);
+    if (readError || !Array.isArray(now)) return "failed";
+    if (now.length === 0) return "gone";
+    // Still Saved after the update: the write was refused without an error.
+    return (now[0] as { status?: string }).status === "saved" ? "failed" : "already";
+  } catch { return "failed"; }
 }
 
 /**
