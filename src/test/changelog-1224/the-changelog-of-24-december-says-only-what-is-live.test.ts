@@ -92,9 +92,14 @@ function checkLanguages(key: string, get: (l: string) => Text, fresh: boolean) {
 describe("the round that is live is applied, dated the day it went live", () => {
   const ts = source("src/data/changelog.ts");
   const head = "export const changelog: ChangelogEntry[] = [\n";
-  const top = ts.slice(ts.indexOf(head) + head.length).split("\n").slice(0, APPLIED.length);
+  // Later rounds sit above this one (the 25 December round applied dec24.json
+  // and its own entries on top), so the sixteen lines are read as one block
+  // starting at this round's first key, in the file's order.
+  const body = ts.slice(ts.indexOf(head) + head.length).split("\n");
+  const from = body.findIndex((l) => l.includes(`id: "${APPLIED[0]}"`));
+  const top = body.slice(Math.max(from, 0), Math.max(from, 0) + APPLIED.length);
 
-  it("sixteen lines at the top of changelog.ts, newest first, each with its own date", () => {
+  it("sixteen lines in a block of changelog.ts, newest first, each with its own date", () => {
     expect(top.map((l) => /id: "([A-Za-z0-9]+)"/.exec(l)?.[1])).toEqual(APPLIED);
     for (const [k, d] of Object.entries(NEW)) expect(ts, k).toContain(`{ id: "${k}", date: "${d}"`);
     // The 21 December round went live with the 12ed70e2c deploy (roadmap.md, 2026-12-21).
