@@ -93,7 +93,8 @@ import { AccountCardBoundary } from "@/components/account/AccountCardBoundary";
 import { CompaniesYouFollow, FollowButton } from "@/components/account/CompaniesYouFollow";
 import { employerToken } from "@/lib/tracker-intel";
 import type { WindowCurve } from "@/lib/closing-window";
-import { daysQuiet, QUIET_NUDGE_DAYS } from "@/lib/follow-up";
+import { byFollowUpValue, daysQuiet, followUpDraft, noResponseDue, QUIET_NUDGE_DAYS } from "@/lib/follow-up";
+import { fitTrackedRow, matchingVersion } from "@/lib/account-job-actions";
 import { AgentBridgeCard } from "@/components/account/AgentBridgeCard";
 import { AgentStatusBand } from "@/components/account/AgentStatusBand";
 import { useProSubscription } from "@/hooks/use-pro-subscription";
@@ -268,6 +269,9 @@ const STATUS_STYLES: Record<string, string> = {
   rejected: "bg-muted text-muted-foreground",
   no_response: "bg-muted text-muted-foreground",
 };
+
+/** How long a tracker change waits for its Undo before it is written (acct 2026-12-24). */
+const UNDO_MS = 6000;
 
 /** A posting the closure log says is gone or going: nothing offers to apply to it (S14X-200). */
 const POSTING_GONE = new Set(["came_down", "going_down"]);
@@ -497,6 +501,8 @@ function AccountPage() {
   // A refusal (the fit check's hourly limit, an outage) pauses it for this
   // page, so the board's own fit on a save keeps its allowance.
   const gapPausedUntil = useRef(0);
+  // Rows whose fit is being checked as they are added: not measured twice.
+  const fitInFlight = useRef(new Set<string>());
   useEffect(() => {
     if (!uid || !gapResume) { setFreshFits({}); return; }
     const fp = resumeFingerprint(gapResume);
@@ -506,7 +512,8 @@ function AccountPage() {
     // At most AUTO_REMEASURE_PER_HOUR automatic checks an hour across loads
     // and tabs (the fixer's review): opening the page spent the person's own
     // application-fit allowance.
-    const todo = rowsToRemeasure(gapRowsRef.current, gapBasis, fits, Math.min(REMEASURE_PER_LOAD, autoRemeasureAllowance()));
+    const todo = rowsToRemeasure(gapRowsRef.current, gapBasis, fits, Math.min(REMEASURE_PER_LOAD, autoRemeasureAllowance()))
+      .filter((r) => !fitInFlight.current.has(r.id));
     if (todo.length === 0) return;
     let cancelled = false;
     void (async () => {
@@ -515,7 +522,8 @@ function AccountPage() {
         if (!spendAutoRemeasure()) return;
         try {
           const { data, error } = await supabase.functions.invoke("application-fit", {
-            body: { jobPosting: row.job_posting, resumeText: gapResume },
+            // The posting's stated minimum years count as on the board badge (T13).
+            body: { jobPosting: row.job_posting, resumeText: gapResume, ...(row.job_id ? { jobId: row.job_id } : {}) },
           });
           if (error || !data?.success) { gapPausedUntil.current = Date.now() + REMEASURE_PAUSE_MS; return; }
           const { pct, missing } = data.data as { pct: number | null; missing: string[] };
@@ -563,7 +571,7 @@ function AccountPage() {
     for (const a of upcoming) items.push({ kind: "interview", app: a, n: Math.round((ivMs(a.interview_at!) - today.getTime()) / 86_400_000) });
     const quiet = applications
       .filter((a) => a.status === "applied" && daysQuiet(a) >= QUIET_NUDGE_DAYS)
-      .sort((a, b) => daysQuiet(b) - daysQuiet(a));
+      .sort(byFollowUpValue());
     for (const a of quiet) items.push({ kind: "followup", app: a, n: daysQuiet(a) });
     const agingSaved = applications
       .filter((a) => a.status === "saved" && daysQuiet(a) >= SAVED_STALE_DAYS && !POSTING_GONE.has(trackedPostingState(a)))
@@ -576,19 +584,47 @@ function AccountPage() {
   const [targetScore, setTargetScore] = useState<number | null>(null);
   const [fetching, setFetching] = useState(true);
   const [compareIds, setCompareIds] = useState<string[]>([]);
-  const [newAppScanId, setNewAppScanId] = useState<string>("latest");
+  // "matching" = the matching résumé's own version (acct 2026-12-24), not the newest scan.
+  const [newAppScanId, setNewAppScanId] = useState<string>("matching");
+  const defaultVersion = matchingVersion(matching, scans, olderPinned);
   const [fitOpenId, setFitOpenId] = useState<string | null>(null);
   const [fitPosting, setFitPosting] = useState("");
   const [fitLoading, setFitLoading] = useState(false);
 
+  /** The fit of a row's new posting, checked at once and kept (a link's posting, a pasted one). */
+  const fitRowNow = (row: Application, posting: string, fitWith: string) => {
+    fitInFlight.current.add(row.id);
+    void fitTrackedRow(row.id, posting, fitWith, row.job_id).then((fit) => {
+      if (fit && gapResume && fitWith === gapResume) {
+        // The gap report's own measurement of this row, so it is not asked again.
+        const fp = resumeFingerprint(gapResume);
+        writeGapFits(fp, { ...readGapFits(fp), [row.id]: { pct: fit.fit_pct, missing: fit.fit_missing } });
+        setFreshFits((prev) => ({ ...prev, [row.id]: { pct: fit.fit_pct, missing: fit.fit_missing } }));
+      }
+      fitInFlight.current.delete(row.id);
+      if (fit) setApplications((prev) => prev.map((x) => (x.id === row.id ? { ...x, ...fit } : x)));
+    });
+  };
+  // A POSTING PASTED WHERE A TOOL ASKS FOR ONE (T3): the prep sheet, the pay
+  // panel and the row kit carry on with it, and its fit is checked.
+  const savePosting = async (a: Application, text: string): Promise<boolean> => {
+    const posting = text.trim().slice(0, 20000);
+    if (posting.length < 100) return false;
+    const res = await supabase.from("user_applications").update({ job_posting: posting } as never).eq("id", a.id).select("id");
+    if (writeRefused(res)) return false;
+    setApplications((prev) => prev.map((x) => (x.id === a.id ? { ...x, job_posting: posting } : x)));
+    if (gapResume) fitRowNow(a, posting, gapResume);
+    return true;
+  };
+
   // Per-application posting fit: deterministic keyword coverage of the sent
   // version, computed by the application-fit function and stored on the row.
-  const runFitCheck = async (a: Application, version: UserScan) => {
-    if (!version.resume_text || fitPosting.trim().length < 100) return;
+  const runFitCheck = async (a: Application, resumeText: string | null) => {
+    if (!resumeText || fitPosting.trim().length < 100) return;
     setFitLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("application-fit", {
-        body: { jobPosting: fitPosting, resumeText: version.resume_text },
+        body: { jobPosting: fitPosting, resumeText, ...(a.job_id ? { jobId: a.job_id } : {}) },
       });
       if (error || !data?.success) {
         toast.error(await fitCheckRateLimited(data, error)
@@ -607,11 +643,13 @@ function AccountPage() {
         return;
       }
       // The gap report's own measurement of this row was of the old posting:
-      // it goes, and the row is measured again (S13-093).
-      if (freshFits[a.id] && gapResume) {
+      // it goes, and the row is measured again (S13-093), unless this check
+      // was against the résumé the report reads, which then is its measurement.
+      if (gapResume && (freshFits[a.id] || resumeText === gapResume)) {
         const { [a.id]: _old, ...rest } = freshFits;
-        setFreshFits(rest);
-        writeGapFits(resumeFingerprint(gapResume), rest);
+        const next = resumeText === gapResume ? { ...rest, [a.id]: { pct, missing: Array.isArray(missing) ? missing : [] } } : rest;
+        setFreshFits(next);
+        writeGapFits(resumeFingerprint(gapResume), next);
       }
       // From the rows as they are now, not as they were when the check began:
       // a save from Jobs for you or the lifecycle read that landed during the
@@ -870,9 +908,9 @@ function AccountPage() {
   /** False when the add was refused: the form keeps what was typed (debug E). */
   const addApplicationOnce = async (a: NewApplication): Promise<boolean> => {
     if (!session) return false;
-    const version = newAppScanId === "latest"
-      ? scans[0]
-      : scans.find(s => s.id === newAppScanId);
+    const version = newAppScanId === "matching"
+      ? defaultVersion
+      : [...scans, olderPinned].find((s) => s?.id === newAppScanId) ?? null;
     const { data, error } = await supabase.from("user_applications").insert({
       user_id: session.user.id,
       company: a.company,
@@ -921,10 +959,13 @@ function AccountPage() {
     setAppsTotal((n) => (n === null ? n : n + 1));
     // A posting the board holds gets its state on the row at once.
     if (row.job_id) void checkPostingFreshness([row]);
+    // A link that gave its posting gets its fit at once, as a board save does.
+    const fitWith = version?.resume_text ?? gapResume;
+    if (row.job_posting && fitWith) fitRowNow(row, row.job_posting, fitWith);
     return true;
   };
 
-  const updateAppStatus = async (id: string, status: string) => {
+  const updateAppStatus = async (id: string, status: string): Promise<boolean> => {
     const now = new Date().toISOString();
     const before = applications.find((a) => a.id === id);
     // A saved job moved on was applied to the day it moved (S11-095). The row
@@ -946,6 +987,31 @@ function AccountPage() {
       setApplications((prev) => prev.map((a) => a.id === id && a.status_changed_at === now && before
         ? { ...a, status: before.status, applied_at: before.applied_at, status_changed_at: before.status_changed_at }
         : a));
+      toast.error(t("accountPage.statusSaveFailed", "Couldn't save that status — please try again."));
+      return false;
+    }
+    return true;
+  };
+
+  /**
+   * "No response" from Do next (acct 2026-12-24), one tap with Undo: the undo
+   * puts back the stage and its date, so the follow-up clock is not restarted.
+   */
+  const markNoResponse = async (app: Application) => {
+    const before = { status: app.status, status_changed_at: app.status_changed_at ?? null };
+    if (!(await updateAppStatus(app.id, "no_response"))) return;
+    toast(t("accountView.noResponseMarked", "Marked as no response: {{company}}.", { company: app.company }), {
+      duration: UNDO_MS,
+      action: { label: t("accountView.undo", "Undo"), onClick: () => { void restoreStatus(app.id, before); } },
+    });
+  };
+  const restoreStatus = async (id: string, before: { status: string; status_changed_at: string | null }) => {
+    const was = applications.find((a) => a.id === id);
+    setApplications((prev) => prev.map((a) => (a.id === id ? { ...a, ...before } : a)));
+    let res = await supabase.from("user_applications").update(before as never).eq("id", id).select("id");
+    if (res.error) res = await supabase.from("user_applications").update({ status: before.status } as never).eq("id", id).select("id");
+    if (writeRefused(res)) {
+      if (was) setApplications((prev) => prev.map((a) => (a.id === id ? { ...a, status: was.status, status_changed_at: was.status_changed_at } : a)));
       toast.error(t("accountPage.statusSaveFailed", "Couldn't save that status — please try again."));
     }
   };
@@ -1003,6 +1069,8 @@ function AccountPage() {
 
   // A write the database refused, by an error or by touching no row (a row
   // RLS will not let this account change answers with no error and no rows).
+  /** A kit saved on its row (the row's Apply kit or the co-pilot): both see it at once. */
+  const setRowKit = (appId: string, kit: unknown) => setApplications((prev) => prev.map((a) => (a.id === appId ? { ...a, kit } : a)));
   const writeRefused = (r: { error?: unknown; data?: unknown }) => !!r.error || (Array.isArray(r.data) && r.data.length === 0);
 
   // Each of these three shows the change at once and takes it back, saying
@@ -1029,12 +1097,23 @@ function AccountPage() {
     }
   };
 
-  const deleteApplication = async (id: string) => {
+  /**
+   * DELETE WITH UNDO (acct 2026-12-24): the row goes from the page at once and
+   * the toast offers Undo for UNDO_MS; only then is the delete sent, so an
+   * undo never has to put a row back. A refused delete brings the row back
+   * and says so. Leaving the page sends what is waiting.
+   */
+  const pendingDeletes = useRef(new Map<string, () => void>());
+  useEffect(() => () => { for (const send of [...pendingDeletes.current.values()]) send(); }, []);
+  const deleteApplication = (id: string, why: "delete" | "notInterested" = "delete") => {
     const at = applications.findIndex((a) => a.id === id);
     const row = at >= 0 ? applications[at] : null;
+    if (!row || pendingDeletes.current.has(id)) return;
+    const goalRow = goalRows?.find((r) => r.id === id) ?? null;
     setApplications((prev) => prev.filter(a => a.id !== id));
+    setGoalRows((prev) => (prev ? prev.filter((r) => r.id !== id) : prev));
     // Untracked: Jobs for you may suggest it again, unless another row still holds it.
-    const goneJobId = row?.job_id && !applications.some((a) => a.id !== id && a.job_id === row.job_id) ? row.job_id : null;
+    const goneJobId = row.job_id && !applications.some((a) => a.id !== id && a.job_id === row.job_id) ? row.job_id : null;
     if (goneJobId) setAllTrackedIds((prev) => {
       if (!prev?.has(goneJobId)) return prev;
       const next = new Set(prev);
@@ -1044,16 +1123,32 @@ function AccountPage() {
     // One row fewer above the next page (S10-069).
     setAppsOffset((o) => Math.max(0, o - 1));
     setAppsTotal((n) => (n === null ? n : Math.max(0, n - 1)));
-    const res = await supabase.from("user_applications").delete().eq("id", id).select("id");
-    if (writeRefused(res)) {
-      if (row) setApplications((prev) => (prev.some((a) => a.id === id) ? prev : [...prev.slice(0, at), row, ...prev.slice(at)]));
+    const restore = () => {
+      setApplications((prev) => (prev.some((a) => a.id === id) ? prev : [...prev.slice(0, at), row, ...prev.slice(at)]));
+      if (goalRow) setGoalRows((prev) => (prev && !prev.some((r) => r.id === id) ? [...prev, goalRow] : prev));
       if (goneJobId) setAllTrackedIds((prev) => (prev ? new Set([...prev, goneJobId]) : prev));
       setAppsOffset((o) => o + 1);
       setAppsTotal((n) => (n === null ? n : n + 1));
-      toast.error(t("accountView.deleteFailed", "Couldn't delete that application. It is still in your tracker."));
-      return;
-    }
-    setGoalRows((prev) => (prev ? prev.filter((r) => r.id !== id) : prev));
+    };
+    let settled = false;
+    const settle = () => { settled = true; clearTimeout(timer); pendingDeletes.current.delete(id); };
+    const send = async () => {
+      if (settled) return;
+      settle();
+      const res = await supabase.from("user_applications").delete().eq("id", id).select("id");
+      if (writeRefused(res)) {
+        restore();
+        toast.error(t("accountView.deleteFailed", "Couldn't delete that application. It is still in your tracker."));
+      }
+    };
+    const timer = setTimeout(() => { void send(); }, UNDO_MS);
+    pendingDeletes.current.set(id, () => { void send(); });
+    toast(why === "notInterested"
+      ? t("accountView.notInterestedDone", "Removed {{company}} from your tracker.", { company: row.company })
+      : t("accountView.rowDeleted", "Deleted {{company}} from your tracker.", { company: row.company }), {
+      duration: UNDO_MS,
+      action: { label: t("accountView.undo", "Undo"), onClick: () => { if (settled) return; settle(); restore(); } },
+    });
   };
 
   const [labelEditing, setLabelEditing] = useState<string | null>(null);
@@ -1219,7 +1314,11 @@ function AccountPage() {
                 <li key={`${kind}-${app.id}`} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-foreground">
                   {kind === "interview" && (
                     <span>
-                      {n === 0
+                      {!app.role?.trim()
+                        ? (n === 0
+                          ? t("accountView.doInterviewTodayNoRole", "Interview with {{company}} today", { company: app.company })
+                          : t("accountView.doInterviewInNoRole", { count: n, company: app.company, defaultValue: n === 1 ? "Interview with {{company}} tomorrow" : "Interview with {{company}} in {{count}} days" }))
+                        : n === 0
                         ? t("accountPage.doInterviewToday", "Interview with {{company}} today — {{role}}", { company: app.company, role: app.role })
                         : t("accountView.doInterviewIn", { count: n, company: app.company, role: app.role, defaultValue: n === 1 ? "Interview with {{company}} tomorrow — {{role}}" : "Interview with {{company}} in {{count}} days — {{role}}" })}
                       <span className="text-xs font-semibold text-primary"> · {fmtDate(app.interview_at!.slice(0, 10), { lng })}</span>
@@ -1227,7 +1326,9 @@ function AccountPage() {
                   )}
                   {kind === "followup" && (
                     <>
-                      <span>{t("accountPage.doFollowUp", "{{company}} has been quiet for {{n}} days — a short follow-up on “{{role}}” keeps it warm", { company: app.company, role: app.role, n })}</span>
+                      <span>{app.role?.trim()
+                        ? t("accountPage.doFollowUp", "{{company}} has been quiet for {{n}} days — a short follow-up on “{{role}}” keeps it warm", { company: app.company, role: app.role, n })
+                        : t("accountView.doFollowUpNoRole", "{{company}} has been quiet for {{n}} days — a short follow-up keeps your application warm", { company: app.company, n })}</span>
                       <button
                         type="button"
                         className="text-xs text-primary border border-primary/40 rounded-full px-2 py-0.5 hover:bg-primary/10"
@@ -1237,9 +1338,8 @@ function AccountPage() {
                              left out when the row has none; nothing invented
                              (2026-07-25 audit upgrade). */
                           const when = app.applied_at ? fmtDate(app.applied_at, { lng }) : "";
-                          const draft = t("accountView.followUpDraft",
-                            "Subject: Following up on my {{role}} application\n\nHi {{company}} team,\n\nI applied for the {{role}} role{{when}} and remain very interested. I'd welcome any update on where the process stands — and I'm happy to provide anything further that would be useful.\n\nThank you for your time.",
-                            { role: app.role ?? "", company: app.company ?? "", when: when ? t("accountView.followUpWhen", " on {{date}}", { date: when }) : "" });
+                          const draft = followUpDraft((k, d, o) => t(k, d, o) as string, app,
+    when ? t("accountView.followUpWhen", " on {{date}}", { date: when }) : "");
                           void navigator.clipboard.writeText(draft).then(
                             () => toast.success(t("accountView.followUpCopied", "Follow-up draft copied — paste it into your email.")),
                             () => toast.error(t("accountView.followUpCopyFailed", "Couldn't copy — select and copy manually.")),
@@ -1255,16 +1355,26 @@ function AccountPage() {
                       >
                         {t("accountPage.markFollowedUp", "Mark followed up")}
                       </button>
+                      {noResponseDue(app) && (
+                        <button type="button" className="text-xs text-muted-foreground border border-border rounded-full px-2 py-0.5 hover:text-foreground" onClick={() => void markNoResponse(app)}>
+                          {t("accountView.markNoResponse", "Mark no response")}
+                        </button>
+                      )}
                     </>
                   )}
                   {kind === "saved" && (
                     <>
-                      <span>{t("accountPage.doSaved", "Saved {{n}} days ago and not applied yet: {{role}} at {{company}}", { company: app.company, role: app.role, n })}</span>
+                      <span>{app.role?.trim()
+                        ? t("accountPage.doSaved", "Saved {{n}} days ago and not applied yet: {{role}} at {{company}}", { company: app.company, role: app.role, n })
+                        : t("accountView.doSavedNoRole", "Saved {{n}} days ago and not applied yet: {{company}}", { company: app.company, n })}</span>
                       {app.apply_url && (
                         <a href={app.apply_url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary border border-primary/40 rounded-full px-2 py-0.5 hover:bg-primary/10">
                           {t("accountPage.doApplyNow", "Apply now")}
                         </a>
                       )}
+                      <button type="button" className="text-xs text-muted-foreground border border-border rounded-full px-2 py-0.5 hover:text-foreground" onClick={() => deleteApplication(app.id, "notInterested")}>
+                        {t("accountView.notInterested", "Not interested")}
+                      </button>
                     </>
                   )}
                 </li>
@@ -1401,23 +1511,29 @@ function AccountPage() {
           </div>
           {/* The Closing soon strip is cut (2026-12-19): its window was censored for 46 of 47 employers. */}
           <AddApplication onAdd={addApplication} />
-          {/* One version is no choice: asked from two. */}
-          {scans.length > 1 && (
+          {/* One version is no choice: asked from two. Each listed once, the matching résumé chosen (acct 2026-12-24). */}
+          {(() => {
+            const versions = olderPinned && !scans.some((s) => s.id === olderPinned.id) ? [...scans, olderPinned] : scans;
+            if (versions.length + (defaultVersion ? 0 : 1) < 2) return null;
+            return (
             <div className="flex items-center gap-2 mb-3">
               <span className="text-[11px] text-muted-foreground shrink-0">{t("accountPage.versionSent", "Resume version sent:")}</span>
               <select
-                value={newAppScanId}
-                onChange={(e) => setNewAppScanId(e.target.value)}
+                value={newAppScanId === "matching" ? defaultVersion?.id ?? "matching" : newAppScanId}
+                onChange={(e) => setNewAppScanId(e.target.value === defaultVersion?.id ? "matching" : e.target.value)}
                 className="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-background border border-border text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
                 aria-label={t("accountPage.versionSentLabel", "Resume version used for this application")}
               >
-                <option value="latest">{t("accountPage.versionLatest", "Latest scan ({{score}}{{label}})", { score: scans[0].ats_score, label: scans[0].label ? ` · ${scans[0].label}` : "" })}</option>
-                {scans.map((s) => (
+                {!defaultVersion && matching.text && (
+                  <option value="matching">{t("accountPage.matchingPasted", "Pasted résumé ({{n}} characters)", { n: fmtCount(matching.text.length, { lng }) })}</option>
+                )}
+                {versions.map((s) => (
                   <option key={s.id} value={s.id}>{t("accountPage.versionOption", "{{name}}, score {{score}}", { name: versionName(s, t, lng), score: s.ats_score })}</option>
                 ))}
               </select>
             </div>
-          )}
+            );
+          })()}
           {/* The skill-gap list lives once, in GapReport below (ease audit 2026-12-19). */}
           {applications.length === 0 && trackerFailed ? null : applications.length === 0 ? (
             <div className="text-center py-4">
@@ -1465,7 +1581,9 @@ function AccountPage() {
             </div>
             <div className="space-y-1.5">
               {applications.filter((a) => !appFilter || a.status === appFilter).map((a) => {
-                const version = a.scan_id ? scans.find(s => s.id === a.scan_id) : null;
+                const version = a.scan_id ? scans.find(s => s.id === a.scan_id) ?? (olderPinned?.id === a.scan_id ? olderPinned : null) : null;
+                // The version sent when it holds its text, else the matching résumé (acct 2026-12-24).
+                const rowResume = version?.resume_text ?? gapResume;
                 return (
                 <div key={a.id} className="border border-border/50 rounded-lg px-3 py-2">
                   {/* Wraps at 360px: the controls drop under the name instead of squeezing it (ease audit 2026-12-19). */}
@@ -1622,9 +1740,9 @@ function AccountPage() {
                       );
                     })()}
                     {/* INTERVIEW PREP: renders only for rows at Interviewing. */}
-                    <InterviewPrepPanel app={a} resumeText={gapResume} intel={trackerIntel} />
+                    <InterviewPrepPanel app={a} resumeText={gapResume} intel={trackerIntel} onPosting={(text) => savePosting(a, text)} />
                     {/* KNOW YOUR NUMBER: stated pay for this role and place, for rows at Offer (preview at Interviewing). */}
-                    {user && <NegotiationPanel app={a} userId={user.id} resumeText={gapResume} />}
+                    {user && <NegotiationPanel app={a} userId={user.id} resumeText={gapResume} onPosting={(text) => savePosting(a, text)} />}
                     <AccountCardBoundary name="row-nudge" quiet><FollowUpNudge app={a} onMarked={markFollowedUp} /></AccountCardBoundary>
                     {a.status === "applied" && a.followed_up_at && daysQuiet(a) < QUIET_NUDGE_DAYS && (
                       <p className="text-[11px] text-muted-foreground/80 mt-0.5">
@@ -1697,7 +1815,7 @@ function AccountPage() {
                   </div>
                   {/* THE EMPLOYER'S RECORD, THE FIT AND THE KIT, ONE TAP AWAY (2026-12-21):
                       a dozen facts on every row hid the ones that need doing. */}
-                  {(a.job_id || a.job_posting || version || a.scan_score) && (
+                  {(a.job_id || a.job_posting || version || a.scan_score || rowResume) && (
                   <details className="-mt-1" data-row-details>
                     <summary className="inline-flex min-h-8 cursor-pointer items-center text-xs text-primary hover:underline">{t("accountView.rowDetails", "Details")}{typeof a.fit_pct === "number" ? ` · ${t("accountView.rowFitPct", "fit {{pct}}%", { pct: a.fit_pct })}` : ""}</summary>
                     <div className="space-y-1 pt-1">
@@ -1814,7 +1932,7 @@ function AccountPage() {
                       /></AccountCardBoundary>
                     )}
                     {user && <AccountCardBoundary name="row-follow" quiet><FollowButton userId={user.id} token={employerToken(a.job_id)} company={a.company} compact /></AccountCardBoundary>}
-                  {version?.resume_text && (
+                  {rowResume && (
                     <button
                       onClick={() => { setFitOpenId(fitOpenId === a.id ? null : a.id); setFitPosting(a.job_posting ?? ""); }}
                       className={`text-[11px] px-2 py-1 rounded-full border shrink-0 transition-colors ${a.fit_pct != null ? (a.fit_pct >= 20 ? "border-success/40 text-success" : "border-warning/40 text-warning") : "border-border text-muted-foreground hover:text-foreground"}`}
@@ -1822,14 +1940,20 @@ function AccountPage() {
                       {a.fit_pct != null ? t("accountView.rowFitPct", "fit {{pct}}%", { pct: a.fit_pct }) : t("accountView.rowCheckFit", "check fit")}
                     </button>
                   )}
-                  {(a.job_posting || version?.resume_text) && (
+                  {(a.job_posting || rowResume) && (
                     <ApplyKitPanel
                       jobPosting={a.job_posting ?? ""}
-                      resumeText={version?.resume_text ?? latestResume ?? ""}
+                      resumeText={gapResume ?? rowResume ?? ""}
                       proActive={pro.active}
+                      appId={a.id}
+                      savedKit={a.kit}
+                      onKit={setRowKit}
+                      jobTitle={a.role}
+                      jobCompany={a.company}
+                      onPosting={(text) => savePosting(a, text)}
                     />
                   )}
-                  {fitOpenId === a.id && version?.resume_text && (
+                  {fitOpenId === a.id && rowResume && (
                     <div className="mt-2 pt-2 border-t border-border/50">
                       <p className="text-[11px] text-muted-foreground mb-1.5">
                         {t("accountPage.fitIntro", "Paste the job posting: we check which recognized keywords the version you sent actually covers. Deterministic, no AI.")}
@@ -1843,7 +1967,7 @@ function AccountPage() {
                         className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground mb-1.5"
                       />
                       <button
-                        onClick={() => runFitCheck(a, version)}
+                        onClick={() => runFitCheck(a, rowResume)}
                         disabled={fitLoading || fitPosting.trim().length < 100}
                         className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold disabled:opacity-50"
                       >
@@ -1944,12 +2068,14 @@ function AccountPage() {
 
         <AccountCardBoundary name="apply-copilot"><ApplyCopilotPanel
           apps={applications}
+          // The matching résumé first, as the row's own fit and kit (T6): the
+          // version stamp is the newest scan, not the one the person chose.
           resumeFor={(a) => {
             const v = a.scan_id ? scans.find((s) => s.id === a.scan_id) : null;
-            return v?.resume_text ?? matchingResume ?? latestResume;
+            return gapResume ?? v?.resume_text ?? null;
           }}
           proActive={pro.active}
-          onKit={(appId, kit) => setApplications((prev) => prev.map((a) => (a.id === appId ? { ...a, kit } : a)))}
+          onKit={setRowKit}
           onStatus={(id, status) => void updateAppStatus(id, status)}
         /></AccountCardBoundary>
 

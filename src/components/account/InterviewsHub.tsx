@@ -11,13 +11,22 @@
 // Account.tsx already fetches it. Placing it against the interview date costs
 // one pure function and no query.
 //
+// EACH UPCOMING ONE IS ONE TAP FROM ITS PREP AND ITS CALENDAR (2026-12-24).
+// "Prep sheet" opens the Applications view at that row's prep panel, already
+// open (#prep-<id>, lib/account-views). "Add to calendar" saves an .ics made
+// here from the row's own date, role and company (lib/interview-calendar);
+// the Google Calendar link carries only those three. Nothing is sent by us.
+//
 // It reports the POSTING, never the outcome. A takedown is consistent with
 // somebody else being hired and with the req being cancelled; see
 // interviewAttribution for the four things this must not imply.
 
-import { CalendarClock, History } from "lucide-react";
+import type { MouseEvent } from "react";
+import { CalendarClock, CalendarPlus, GraduationCap, History } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { date as fmtDate } from "@/lib/format";
+import { OPEN_PREP_EVENT, prepAnchorId } from "@/lib/account-views";
+import { downloadInterviewIcs, googleCalendarUrl } from "@/lib/interview-calendar";
 import {
   INTERVIEW_OFF, calendarDaysUntil, interviewSignals, isUpcomingInterview,
   type InterviewSignal, type TrackedApplication,
@@ -50,6 +59,22 @@ export function InterviewsHub({ applications, shownAbove }: { applications: AppR
     if (d <= 0) return t("accountPage.ivhToday", "Today");
     if (d === 1) return t("accountPage.ivhTomorrow", "Tomorrow");
     return t("accountPage.ivhInDays", "In {{n}} days", { n: d });
+  };
+
+  /** The event title, in the reader's language, from what the person typed. */
+  const summaryOf = (a: AppRow) => (a.role?.trim()
+    ? t("accountTools.ivCalSummary", "Interview: {{role}} at {{company}}", { role: a.role.trim(), company: a.company })
+    : t("accountTools.ivCalSummaryNoRole", "Interview at {{company}}", { company: a.company }));
+
+  // The prep panel listens for this when its view is already mounted; the
+  // link's own #prep-<id> opens the view and the panel when it is not.
+  const openPrep = (id: string) => () => {
+    window.dispatchEvent(new CustomEvent(OPEN_PREP_EVENT, { detail: id }));
+  };
+
+  const addToCalendar = (a: AppRow) => (e: MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    downloadInterviewIcs({ id: a.id, company: a.company, role: a.role, interview_at: a.interview_at! }, summaryOf(a));
   };
 
   /**
@@ -108,17 +133,61 @@ export function InterviewsHub({ applications, shownAbove }: { applications: AppR
               {t("accountPage.ivhTitle", "Upcoming interviews")}
             </h2>
           </div>
-          <ul className="space-y-1.5">
-            {upcoming.map((a) => (
-              <li key={a.id} className="flex items-baseline justify-between gap-3 text-[13px]">
-                <span className="text-foreground min-w-0 truncate">
-                  {a.company}{a.role ? <span className="text-muted-foreground"> · {a.role}</span> : null}
-                </span>
-                <span className="shrink-0 text-[11px] font-semibold text-primary">
-                  {dayLabel(a.interview_at!.slice(0, 10) + "T00:00:00")} · {fmtDate(a.interview_at!.slice(0, 10), { lng: i18n.language })}
-                </span>
-              </li>
-            ))}
+          <ul className="space-y-2">
+            {upcoming.map((a) => {
+              const google = googleCalendarUrl({ id: a.id, company: a.company, role: a.role, interview_at: a.interview_at! }, summaryOf(a));
+              return (
+                <li key={a.id} className="text-[13px]" data-interview-row={a.id}>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-foreground min-w-0 truncate">
+                      {a.company}{a.role ? <span className="text-muted-foreground"> · {a.role}</span> : null}
+                    </span>
+                    <span className="shrink-0 text-[11px] font-semibold text-primary">
+                      {dayLabel(a.interview_at!.slice(0, 10) + "T00:00:00")} · {fmtDate(a.interview_at!.slice(0, 10), { lng: i18n.language })}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
+                    {/* The prep panel renders only at Interviewing. */}
+                    {a.status === "interviewing" && (
+                      <a
+                        href={`#${prepAnchorId(a.id)}`}
+                        onClick={openPrep(a.id)}
+                        aria-label={t("accountTools.ivCalPrepFor", "Open the interview prep sheet for {{company}}", { company: a.company })}
+                        className="inline-flex items-center gap-1 text-primary hover:underline"
+                        data-interview-prep-link
+                      >
+                        <GraduationCap className="w-3 h-3" aria-hidden="true" />
+                        {t("accountTools.ivCalPrep", "Prep sheet")}
+                      </a>
+                    )}
+                    {google && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={addToCalendar(a)}
+                          title={t("accountTools.ivCalAddHint", "Saves a calendar file made on this device. Nothing is sent to us or anyone else.")}
+                          className="inline-flex items-center gap-1 text-primary hover:underline"
+                          data-interview-ics
+                        >
+                          <CalendarPlus className="w-3 h-3" aria-hidden="true" />
+                          {t("accountTools.ivCalAdd", "Add to calendar")}
+                        </button>
+                        <a
+                          href={google}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={t("accountTools.ivCalGoogleHint", "Opens Google Calendar with only the role, the company and the date filled in.")}
+                          className="text-muted-foreground hover:text-primary hover:underline"
+                          data-interview-google
+                        >
+                          {t("accountTools.ivCalGoogle", "Google Calendar")}
+                        </a>
+                      </>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </>
       )}

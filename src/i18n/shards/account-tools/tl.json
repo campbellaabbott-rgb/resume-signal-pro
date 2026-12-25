@@ -168,6 +168,18 @@
     "negLevelLeftOut": "May {{n}} pang posting na ibang antas ang nakasaad sa pamagat, gaya ng senior o intern, kaya hindi isinama.",
     "negOfferUnderPosting": "Mas mababa ang alok sa iyo kaysa sa pinakamababang sahod na nakasaad mismo sa posting na ito. Ito ang pinakamatibay na puntong maibabangon mo.",
     "mktPayLevelLeftOut_one": "Hindi isinama sa mga numerong ito ng sahod: {{n}} posting na iba ang antas sa iyong karanasan.",
-    "mktPayLevelLeftOut_other": "Hindi isinama sa mga numerong ito ng sahod: {{n}} posting na iba ang antas sa iyong karanasan."
+    "mktPayLevelLeftOut_other": "Hindi isinama sa mga numerong ito ng sahod: {{n}} posting na iba ang antas sa iyong karanasan.",
+    "ivCalPrep": "Paghahanda",
+    "ivCalPrepFor": "Buksan ang paghahanda para sa interview sa {{company}}",
+    "ivCalAdd": "Idagdag sa kalendaryo",
+    "ivCalAddHint": "Nagse-save ng calendar file na ginawa sa device na ito. Walang ipinapadala sa amin o sa iba.",
+    "ivCalGoogle": "Kalendaryo ng Google",
+    "ivCalGoogleHint": "Binubuksan ang Google Calendar na ang posisyon, kompanya at petsa lang ang nakalagay.",
+    "ivCalSummary": "Interview: {{role}} sa {{company}}",
+    "ivCalSummaryNoRole": "Interview sa {{company}}",
+    "pastePostingLabel": "I-paste ang job posting",
+    "pastePostingSave": "I-save ang posting",
+    "pastePostingMin": "Hindi bababa sa {{n}} na character: i-paste ang buong posting.",
+    "pastePostingFailed": "Hindi na-save ang posting. Subukan ulit pagkalipas ng isang minuto."
   }
 }

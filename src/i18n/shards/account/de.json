@@ -248,6 +248,27 @@
     "kitNotSaved": "Diese Unterlagen sind noch nicht gespeichert. Kopieren oder laden Sie sie jetzt herunter: Sie gehen verloren, wenn Sie die Seite verlassen.",
     "kitSaveAgain": "Erneut speichern",
     "kitSaved": "Unterlagen gespeichert.",
-    "kitStillNotSaved": "Noch immer nicht gespeichert. Kopieren Sie, was Sie brauchen, und versuchen Sie es erneut."
+    "kitStillNotSaved": "Noch immer nicht gespeichert. Kopieren Sie, was Sie brauchen, und versuchen Sie es erneut.",
+    "followUpDraftNoRole": "Betreff: Nachfrage zu meiner Bewerbung\n\nSehr geehrtes {{company}}-Team,\n\nich habe mich{{when}} bei {{company}} beworben und bin nach wie vor sehr interessiert. Über einen kurzen Zwischenstand zum Verfahren würde ich mich freuen, und gern reiche ich weitere Unterlagen nach, falls sie hilfreich sind.\n\nVielen Dank für Ihre Zeit.",
+    "doFollowUpNoRole": "{{company}} ist seit {{n}} Tagen still — eine kurze Nachfrage hält Ihre Bewerbung im Gespräch",
+    "doSavedNoRole": "Vor {{n}} Tagen gespeichert, noch nicht beworben: {{company}}",
+    "doInterviewTodayNoRole": "Vorstellungsgespräch bei {{company}} heute",
+    "doInterviewInNoRole_one": "Vorstellungsgespräch bei {{company}} morgen",
+    "doInterviewInNoRole_other": "Vorstellungsgespräch bei {{company}} in {{count}} Tagen",
+    "markNoResponse": "Als „Keine Antwort“ markieren",
+    "noResponseMarked": "Als „Keine Antwort“ markiert: {{company}}.",
+    "notInterested": "Kein Interesse",
+    "notInterestedDone": "{{company}} aus Ihrem Tracker entfernt.",
+    "rowDeleted": "{{company}} aus Ihrem Tracker gelöscht.",
+    "undo": "Rückgängig",
+    "kitNeedsPro": "Bewerbungsunterlagen gehören zu Pro, und Pro ist auf diesem Konto gerade nicht aktiv.",
+    "kitAiDown": "Der KI-Dienst nimmt gerade keine Anfragen an. Versuchen Sie es später erneut.",
+    "kitBusy": "Der KI-Dienst ist ausgelastet. Versuchen Sie es in ein paar Minuten erneut.",
+    "kitGroundingRefused": "Wir haben diese Unterlagen nicht ausgeliefert: Sie enthielten immer wieder Angaben, die Ihr Lebenslauf nicht zeigt. Erstellen Sie sie erneut.",
+    "kitTryInMinutes": "Gerade zu viele Anfragen. Versuchen Sie es in etwa {{minutes}} Minuten erneut.",
+    "kitOpen": "Ihre Bewerbungsunterlagen für diese Stelle",
+    "kitMakeAgain": "Neu erstellen",
+    "kitUnreadableHere": "Die gespeicherten Unterlagen für diese Stelle konnten nicht gelesen werden. Erstellen Sie sie neu, um sie zu ersetzen.",
+    "answersNotSaved": "Diese Antworten sind noch nicht gespeichert. Kopieren Sie sie jetzt: Sie gehen verloren, wenn Sie die Seite verlassen."
   }
 }

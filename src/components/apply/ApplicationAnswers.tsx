@@ -210,6 +210,45 @@ function keepDraft(key: string, draft: KeptDraft): void {
   while (keptDrafts.size > KEPT_DRAFTS_MAX) keptDrafts.delete(keptDrafts.keys().next().value as string);
 }
 
+/**
+ * ANSWERS KEPT WITH THE JOB (acct round 1, 2026-12-24, T2). The co-pilot
+ * drafts answers on a tracker row; they were memory only, so a reload lost
+ * them and a redraft spent the writing allowance again. The co-pilot now
+ * keeps them on the row's kit (user_applications.kit.answers), and they are
+ * shown again on the next visit, with "Draft again" for new ones.
+ */
+export type SavedAnswers = {
+  answers: DraftedAnswer[];
+  inferred: boolean;
+  skipped: Array<{ question: string; class: string }>;
+  undrafted: string[];
+  requirements: string[];
+  language: string;
+  savedAt: string;
+};
+
+/** Saved answers as the panel shows them, or null when they can't be read. */
+export function savedAnswersOf(raw: unknown): KeptDraft | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Partial<SavedAnswers>;
+  if (!Array.isArray(r.answers)) return null;
+  const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && !!x.trim()) : []);
+  const answers = r.answers.filter((a): a is DraftedAnswer => !!a && typeof a.question === "string" && typeof a.answer === "string");
+  return {
+    resumeText: "", language: typeof r.language === "string" ? r.language : "", jobDescription: "",
+    answers,
+    inferred: !!r.inferred,
+    skipped: Array.isArray(r.skipped) ? r.skipped.filter((x) => x && typeof x.question === "string").map((x) => ({ question: x.question, class: String(x.class ?? "") })) : [],
+    undrafted: strings(r.undrafted),
+    retryable: [],
+    requirements: strings(r.requirements),
+  };
+}
+
+function toSavedAnswers(d: KeptDraft): SavedAnswers {
+  return { answers: d.answers, inferred: d.inferred, skipped: d.skipped, undrafted: d.undrafted, requirements: d.requirements, language: d.language, savedAt: new Date().toISOString() };
+}
+
 /** Forgets every kept draft (tests start from none). */
 export function forgetKeptDrafts(): void {
   keptDrafts.clear();
@@ -225,6 +264,8 @@ export function ApplicationAnswers({
   jobCategory,
   experienceBand,
   autoStart = false,
+  saved,
+  onAnswers,
 }: {
   resumeText: string | null;
   jobTitle: string;
@@ -240,10 +281,14 @@ export function ApplicationAnswers({
   experienceBand?: string | null;
   /** Kick off drafting on mount (e.g. a board modal that opens straight into it). */
   autoStart?: boolean;
+  /** Answers kept with this job (the tracker row's kit), shown until a new draft. */
+  saved?: unknown;
+  /** Told each new draft with answers in it, so the caller can keep it with the job. */
+  onAnswers?: (answers: SavedAnswers) => void;
 }) {
   const { t, i18n } = useTranslation();
   const draftKey = draftKeyOf(jobId, jobTitle, jobCompany);
-  const [kept] = useState(() => keptDraftFor(draftKey, resumeText, i18n.language, jobDescription ?? ""));
+  const [kept] = useState(() => keptDraftFor(draftKey, resumeText, i18n.language, jobDescription ?? "") ?? savedAnswersOf(saved));
   const [loading, setLoading] = useState(false);
   const [answers, setAnswers] = useState<DraftedAnswer[] | null>(kept?.answers ?? null);
   const [inferred, setInferred] = useState(kept?.inferred ?? false);
@@ -345,6 +390,7 @@ export function ApplicationAnswers({
     try {
       const next = await promise;
       if (next) show(next);
+      if (next && next.answers.length > 0) onAnswers?.(toSavedAnswers(next));
     } finally {
       if (runningDrafts.get(draftKey)?.promise === promise) runningDrafts.delete(draftKey);
       setLoading(false);

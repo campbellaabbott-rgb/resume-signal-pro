@@ -37,9 +37,22 @@ export const SECTION_VIEW: Readonly<Record<string, AccountViewName>> = {
   privacy: "settings",
 };
 
+/**
+ * ONE TRACKER ROW'S PREP SHEET (2026-12-24): `#prep-<row id>`. The Interviews
+ * card links here; the Applications view holds the row, and the row's prep
+ * panel (InterviewPrepPanel) carries this id and opens itself when the address
+ * names it.
+ */
+const PREP_ID = /^prep-[A-Za-z0-9_-]{1,64}$/;
+export const prepAnchorId = (rowId: string): string => `prep-${rowId}`;
+/** Fired by a link to a prep sheet whose view is already mounted: detail is the row id. */
+export const OPEN_PREP_EVENT = "account:open-prep";
+export const isPrepAnchor = (hash: string): boolean => PREP_ID.test(hash.replace(/^#/, ""));
+
 export function accountViewOf(search: string, hash: string): AccountViewName {
   const id = hash.replace(/^#/, "");
   if (Object.prototype.hasOwnProperty.call(SECTION_VIEW, id)) return SECTION_VIEW[id];
+  if (PREP_ID.test(id)) return "applications";
   const q = new URLSearchParams(search);
   // Back from Stripe: the plan card (Settings) reads the checkout or portal return.
   if (q.has("pro") || q.has("portal")) return "settings";

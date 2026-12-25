@@ -248,6 +248,27 @@
     "kitNotSaved": "Deze kit is nog niet opgeslagen. Kopieer of download hem nu: hij is weg als je deze pagina verlaat.",
     "kitSaveAgain": "Opnieuw opslaan",
     "kitSaved": "Kit opgeslagen.",
-    "kitStillNotSaved": "Nog steeds niet opgeslagen. Kopieer wat je nodig hebt en probeer het opnieuw."
+    "kitStillNotSaved": "Nog steeds niet opgeslagen. Kopieer wat je nodig hebt en probeer het opnieuw.",
+    "followUpDraftNoRole": "Onderwerp: Opvolging van mijn sollicitatie\n\nBeste {{company}}-team,\n\nIk heb{{when}} gesolliciteerd bij {{company}} en ben nog steeds erg geïnteresseerd. Ik hoor graag hoe het proces ervoor staat, en ik lever graag aanvullende informatie aan als dat helpt.\n\nBedankt voor jullie tijd.",
+    "doFollowUpNoRole": "{{company}} is al {{n}} dagen stil — een korte opvolging houdt je sollicitatie warm",
+    "doSavedNoRole": "{{n}} dagen geleden opgeslagen, nog niet gesolliciteerd: {{company}}",
+    "doInterviewTodayNoRole": "Sollicitatiegesprek bij {{company}} vandaag",
+    "doInterviewInNoRole_one": "Sollicitatiegesprek bij {{company}} morgen",
+    "doInterviewInNoRole_other": "Sollicitatiegesprek bij {{company}} over {{count}} dagen",
+    "markNoResponse": "Markeren als geen reactie",
+    "noResponseMarked": "Gemarkeerd als geen reactie: {{company}}.",
+    "notInterested": "Geen interesse",
+    "notInterestedDone": "{{company}} uit je tracker gehaald.",
+    "rowDeleted": "{{company}} uit je tracker verwijderd.",
+    "undo": "Ongedaan maken",
+    "kitNeedsPro": "Sollicitatiekits horen bij Pro, en Pro is op dit moment niet actief op dit account.",
+    "kitAiDown": "De AI-dienst kan nu geen verzoeken aannemen. Probeer het later opnieuw.",
+    "kitBusy": "De AI-dienst is druk. Probeer het over een paar minuten opnieuw.",
+    "kitGroundingRefused": "We hebben deze kit niet geleverd: er kwamen steeds details in die je cv niet laat zien. Probeer hem opnieuw te maken.",
+    "kitTryInMinutes": "Te veel verzoeken op dit moment. Probeer het over ongeveer {{minutes}} minuten opnieuw.",
+    "kitOpen": "Je sollicitatiekit voor deze baan",
+    "kitMakeAgain": "Opnieuw maken",
+    "kitUnreadableHere": "De kit die bij deze baan is bewaard, kon niet worden gelezen. Maak hem opnieuw om hem te vervangen.",
+    "answersNotSaved": "Deze antwoorden zijn nog niet bewaard. Kopieer ze nu: ze gaan verloren als je deze pagina verlaat."
   }
 }

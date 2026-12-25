@@ -18,6 +18,7 @@
  * nothing is sent to the employer or anyone else.
  */
 import { useEffect, useMemo, useState } from "react";
+import { OPEN_PREP_EVENT, prepAnchorId } from "@/lib/account-views";
 import { useTranslation } from "react-i18next";
 import { Activity, ClipboardCopy, GraduationCap, Loader2, Printer, Quote, CircleDashed } from "lucide-react";
 import { toast } from "sonner";
@@ -28,6 +29,7 @@ import { resumeFingerprint } from "@/lib/gap-report";
 import { date as fmtDate } from "@/lib/format";
 import { LayoffFilingChip } from "@/components/jobs/LayoffFilingLine";
 import { ToolBoundary } from "@/components/account-tools/ToolBoundary";
+import { PastePostingBox } from "@/components/account-tools/PastePostingBox";
 import { ReadTimeout, readResumeRole, withTimeout } from "@/lib/market-sample";
 import type { TrackerIntel } from "@/components/account/TrackerRowIntel";
 
@@ -52,6 +54,8 @@ export interface InterviewPrepPanelProps {
   intel: TrackerIntel;
   /** Open on mount (e.g. when InterviewsHub jumps to the row). */
   defaultOpen?: boolean;
+  /** Saves a pasted posting on the row (T3): offered where the sheet has none. */
+  onPosting?: (text: string) => Promise<boolean>;
 }
 
 type Fit = { matched: string[]; missing: string[] };
@@ -94,10 +98,16 @@ export function InterviewPrepPanel(props: InterviewPrepPanelProps) {
   return <ToolBoundary tool="interview-prep"><InterviewPrepBody {...props} /></ToolBoundary>;
 }
 
-function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: InterviewPrepPanelProps) {
+function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false, onPosting }: InterviewPrepPanelProps) {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
-  const [open, setOpen] = useState(defaultOpen);
+  // Opened by the Interviews card: on arrival from #prep-<id>, or by its event when this view is already mounted.
+  const [open, setOpen] = useState(() => defaultOpen || (typeof window !== "undefined" && window.location.hash === `#${prepAnchorId(app.id)}`));
+  useEffect(() => {
+    const on = (e: Event) => { if ((e as CustomEvent<string>).detail === app.id) setOpen(true); };
+    window.addEventListener(OPEN_PREP_EVENT, on);
+    return () => window.removeEventListener(OPEN_PREP_EVENT, on);
+  }, [app.id]);
   const posting = (app.job_posting ?? "").trim();
   const resume = (resumeText ?? "").trim();
   const canFit = posting.length >= 100 && resume.length >= 100;
@@ -248,7 +258,7 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: Inte
   );
 
   return (
-    <div className="mt-2" data-testid="interview-prep">
+    <div className="mt-2 scroll-mt-28" data-testid="interview-prep" id={prepAnchorId(app.id)}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -267,7 +277,10 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false }: Inte
           )}
 
           {!posting ? (
-            <p className="mt-2 text-sm text-muted-foreground" data-prep="no-posting">{t("accountTools.prepNoPosting", "Save the job posting on this application and we'll build your prep from its requirements.")}</p>
+            <div data-prep="no-posting">
+              <p className="mt-2 text-sm text-muted-foreground">{t("accountTools.prepNoPosting", "Save the job posting on this application and we'll build your prep from its requirements.")}</p>
+              {onPosting && <PastePostingBox onSave={onPosting} />}
+            </div>
           ) : !model ? (
             <p role="status" className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="w-4 h-4 animate-spin" />

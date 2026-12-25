@@ -168,6 +168,18 @@
     "negLevelLeftOut": "Nog {{n}} vacatures noemen een ander niveau in de titel, zoals senior of stage, en tellen niet mee.",
     "negOfferUnderPosting": "Je aanbod ligt onder het laagste salaris dat deze vacature zelf noemt. Dat is het sterkste punt om aan te kaarten.",
     "mktPayLevelLeftOut_one": "Buiten deze salariscijfers gelaten: {{n}} vacature op een ander niveau dan je ervaring.",
-    "mktPayLevelLeftOut_other": "Buiten deze salariscijfers gelaten: {{n}} vacatures op een ander niveau dan je ervaring."
+    "mktPayLevelLeftOut_other": "Buiten deze salariscijfers gelaten: {{n}} vacatures op een ander niveau dan je ervaring.",
+    "ivCalPrep": "Voorbereidingsblad",
+    "ivCalPrepFor": "Open het voorbereidingsblad voor het gesprek bij {{company}}",
+    "ivCalAdd": "Aan agenda toevoegen",
+    "ivCalAddHint": "Bewaart een agendabestand dat op dit apparaat wordt gemaakt. Er wordt niets naar ons of iemand anders gestuurd.",
+    "ivCalGoogle": "Google Agenda",
+    "ivCalGoogleHint": "Opent Google Agenda met alleen de functie, het bedrijf en de datum ingevuld.",
+    "ivCalSummary": "Sollicitatiegesprek: {{role}} bij {{company}}",
+    "ivCalSummaryNoRole": "Sollicitatiegesprek bij {{company}}",
+    "pastePostingLabel": "Plak de vacaturetekst",
+    "pastePostingSave": "Vacaturetekst bewaren",
+    "pastePostingMin": "Minstens {{n}} tekens: plak de hele vacature.",
+    "pastePostingFailed": "De vacaturetekst is niet bewaard. Probeer het over een minuut opnieuw."
   }
 }

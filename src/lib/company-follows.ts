@@ -13,6 +13,17 @@
  * without an explicit toggle"); the Companies you follow card carries the
  * bell that turns the existing daily digest on for that employer.
  *
+ * ONLY ROLES THAT FIT (2026-12-24). With a matching résumé on the account the
+ * bell also sets fit_threshold (FOLLOW_FIT_THRESHOLD, "possible fit" and up),
+ * the column the Saved searches card edits. send-search-digest then scores the
+ * employer's new postings against that same résumé (pasted, pinned, then the
+ * newest scan with text) and mails only the ones that clear it, so a follow of
+ * a large employer is not forty unrelated postings a day.
+ *
+ * A WRITE THAT CHANGED NO ROW DID NOT HAPPEN. An unfollow or a bell is read
+ * back (select id) and zero rows is a failure, the account page's own
+ * writeRefused rule: a row RLS hid or another tab deleted is never "done".
+ *
  * One store for the page: every Follow button and the card read the same
  * rows, from one read, and a follow, an unfollow or a bell is said to the page
  * (SEARCHES_CHANGED_EVENT) so the Saved searches card shows it too.
@@ -30,6 +41,10 @@ import { readSavedSearches } from "@/lib/saved-searches-read";
 export const FOLLOW_READ_CAP = 100;
 /** Companies the card reads board counts for (two counted board reads each). */
 export const FOLLOW_CARD_MAX = 8;
+/** The fit a followed employer's new posting must reach to be mailed when a résumé is on file ("possible fit" and up). */
+export const FOLLOW_FIT_THRESHOLD = 10;
+/** The most employers one "Follow the employers you've applied to" tap follows. */
+export const FOLLOW_BULK_MAX = 20;
 
 export interface FollowRow {
   id: string;
@@ -38,6 +53,8 @@ export interface FollowRow {
   last_seen_at: string | null;
   digest_opt_in?: boolean | null;
   digest_cadence?: string | null;
+  /** 0 or absent: every new posting is mailed; above 0, only those whose fit reaches it. */
+  fit_threshold?: number | null;
 }
 
 const EMPLOYER_KEYS = new Set(["company", "companies"]);
@@ -70,6 +87,17 @@ export const followableToken = (token: string | null | undefined): token is stri
 
 // ── the page's one store ────────────────────────────────────────────────────
 
+/**
+ * THE CARD'S BOARD READS, KEPT FOR THE TAB (2026-12-24). Each followed
+ * employer costs two counted board reads. They are kept by what they asked
+ * (the follow, its boards, the role, its watermark) for ten minutes, and one
+ * read in flight answers every card that asks the same, so switching views or
+ * a second mount never spends the board allowance again. A failed or refused
+ * read is never kept. Cleared with the store (another account, resetFollows).
+ */
+export const FOLLOW_READ_TTL_MS = 10 * 60 * 1000;
+export const followReads = new Map<string, { at: number; p: Promise<unknown> }>();
+
 export type FollowState = { status: "idle" | "loading" | "ok" | "failed"; rows: FollowRow[] };
 let state: FollowState = { status: "idle", rows: [] };
 const listeners = new Set<() => void>();
@@ -87,6 +115,7 @@ function ownedBy(userId: string): void {
   owner = userId;
   readSeq++;
   inflight.clear();
+  followReads.clear();
   set({ status: "idle", rows: [] });
 }
 const set = (next: FollowState) => { state = next; listeners.forEach((l) => l()); };
@@ -111,7 +140,7 @@ export async function loadFollows(): Promise<void> {
 }
 
 /** For tests: forget the store. */
-export function resetFollows() { readSeq++; owner = null; inflight.clear(); state = { status: "idle", rows: [] }; listeners.forEach((l) => l()); }
+export function resetFollows() { readSeq++; owner = null; inflight.clear(); followReads.clear(); state = { status: "idle", rows: [] }; listeners.forEach((l) => l()); }
 
 const announce = () => { try { window.dispatchEvent(new CustomEvent(SEARCHES_CHANGED_EVENT)); } catch { /* no window */ } };
 
@@ -151,11 +180,12 @@ export function followCompany(
   name: string,
   language: string | null | undefined,
   boards?: ReadonlyArray<string>,
+  quiet = false,
 ): Promise<FollowResult> {
   ownedBy(userId);
   const held = inflight.get(token);
   if (held) return held;
-  const p = followOnce(userId, token, name, language, boards).finally(() => inflight.delete(token));
+  const p = followOnce(userId, token, name, language, boards, quiet).finally(() => inflight.delete(token));
   inflight.set(token, p);
   return p;
 }
@@ -166,6 +196,7 @@ async function followOnce(
   name: string,
   language: string | null | undefined,
   boards?: ReadonlyArray<string>,
+  quiet = false,
 ): Promise<FollowResult> {
   if (!followableToken(token)) return "failed";
   if (state.status !== "ok") await loadFollows();
@@ -187,29 +218,65 @@ async function followOnce(
     void loadFollows();
     return "failed";
   }
-  announce();
+  if (!quiet) announce();
   return "followed";
 }
 
-/** Stops following: the saved search is deleted. A refused delete keeps the row. */
+export interface BulkFollowResult { followed: number; already: number; failed: number; full: boolean }
+
+/**
+ * Follows several employers in one tap (the employers a person applied to),
+ * one row each, one after another so the saved-search cap and the name rule
+ * answer per row; the page is told once at the end. Stops at the cap.
+ */
+export async function followCompanies(
+  userId: string,
+  items: ReadonlyArray<{ token: string; name: string }>,
+  language: string | null | undefined,
+): Promise<BulkFollowResult> {
+  const out: BulkFollowResult = { followed: 0, already: 0, failed: 0, full: false };
+  for (const it of items.slice(0, FOLLOW_BULK_MAX)) {
+    const r = await followCompany(userId, it.token, it.name, language, undefined, true);
+    if (r === "followed") out.followed++;
+    else if (r === "already") out.already++;
+    else if (r === "full") { out.full = true; break; }
+    else out.failed++;
+  }
+  if (out.followed > 0) announce();
+  return out;
+}
+
+type Written = { data?: unknown; error?: { message?: string; code?: string } | null } | null | undefined;
+/** Runs a filtered write and reads back the ids it touched, where the client allows it. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const readBack = (q: any): PromiseLike<Written> => (q && typeof q.select === "function" ? q.select("id") : q);
+/** Zero rows back is a write that did not happen; an answer that carries no rows at all is judged by its error. */
+const changedNoRow = (r: Written): boolean => Array.isArray(r?.data) && r!.data.length === 0;
+
+/** Stops following: the saved search is deleted. A refused delete, or one that removed no row, keeps the row. */
 export async function unfollow(id: string): Promise<boolean> {
   try {
-    const r = await withTimeout(table().delete().eq("id", id));
-    if ((r as { error?: unknown } | null)?.error) return false;
+    const r = await withTimeout(Promise.resolve(readBack(table().delete().eq("id", id))));
+    if (r?.error || changedNoRow(r)) { void loadFollows(); return false; }
   } catch { void loadFollows(); return false; }
   announce();
   return true;
 }
 
-/** The employer's email on or off: on is the daily digest, as the employer page's watch mails. */
-export async function setFollowMail(id: string, on: boolean, language: string | null | undefined): Promise<boolean> {
+/**
+ * The employer's email on or off: on is the daily digest, as the employer
+ * page's watch mails. `fitThreshold` (on only) also sets the bar a new posting
+ * must reach against the matching résumé.
+ */
+export async function setFollowMail(id: string, on: boolean, language: string | null | undefined, fitThreshold?: number): Promise<boolean> {
+  const fit = on && typeof fitThreshold === "number" && fitThreshold > 0 ? { fit_threshold: fitThreshold } : {};
   const patch = on ? { digest_opt_in: true, digest_cadence: "daily" } : { digest_opt_in: false };
   try {
-    let { error } = await withTimeout(writeWithDigestLocale(language, (lang) => table().update({ ...patch, ...lang }).eq("id", id))) as { error?: { message?: string } | null };
-    if (error && /digest_cadence/.test(error.message ?? "")) {
-      ({ error } = await withTimeout(writeWithDigestLocale(language, (lang) => table().update({ digest_opt_in: on, ...lang }).eq("id", id))) as { error?: { message?: string } | null });
+    let r = await withTimeout(writeWithDigestLocale(language, (lang) => readBack(table().update({ ...patch, ...fit, ...lang }).eq("id", id))));
+    if (r?.error && /digest_cadence/.test(r.error.message ?? "")) {
+      r = await withTimeout(writeWithDigestLocale(language, (lang) => readBack(table().update({ digest_opt_in: on, ...fit, ...lang }).eq("id", id))));
     }
-    if (error) return false;
+    if (r?.error || changedNoRow(r)) { void loadFollows(); return false; }
   } catch { void loadFollows(); return false; }
   announce();
   return true;

@@ -1,16 +1,24 @@
 /**
- * COMPANIES YOU FOLLOW (account, 2026-12-19).
+ * COMPANIES YOU FOLLOW (account, 2026-12-19; finished 2026-12-24).
  *
- * A person follows an employer from a tracker row, a Jobs-for-you row, or by
- * name here. A follow is a saved search with the employer scope (lib/
- * company-follows), so the existing search digest can mail its new postings
- * once the person turns the bell on. Per employer the card shows:
+ * A person follows an employer from a tracker row, a Jobs-for-you row, by
+ * name here, or in one tap for every employer they have applied to (read from
+ * their own tracker rows). A follow is a saved search with the employer scope
+ * (lib/company-follows), so the existing search digest can mail its new
+ * postings once the person turns the bell on; with a matching résumé on the
+ * account the bell also sets fit_threshold, so the mail carries only the new
+ * roles that fit it. Per employer the card shows:
  *
  *  - "Actively hiring" when the board's own verdict is positive (fill curve
  *    and growth, the tracker's hiringSignal). Unknown is never "not hiring".
+ *  - The tracker's employer-record chip (trackedEmployerChip, which asks
+ *    hiringRecordGate first): roles watched come down and stay down, or the
+ *    re-list caution. Nothing where the employer page withholds the record.
  *  - Open postings in the person's line of work: the board's list for the
- *    employer's boards and the résumé's title (Jobs for you's read), its total
- *    and up to three of them. Without a title, every open posting there.
+ *    employer's boards and the résumé's title, read by this card itself
+ *    (lib/account-follow-resume, the same fit-terms read Jobs for you makes),
+ *    so landing straight on Applications is scoped too. Without a title,
+ *    every open posting there.
  *  - New since the last visit: the board's count by the digest's rule
  *    (newSince the search's last_seen_at), as the Saved searches badge counts.
  *  - A layoff filing made public in the last 90 days, through the board's own
@@ -18,7 +26,9 @@
  *
  * READS: the follows (one store for the page); one batched fill-curve, growth
  * and layoff read for every followed employer; two counted board reads per
- * employer for the first FOLLOW_CARD_MAX. Every board read is additive.
+ * employer for the first FOLLOW_CARD_MAX, made only once the role is known,
+ * kept for the tab (followReads) and never made while the board's allowance
+ * is refused. Every board read is additive.
  */
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -34,8 +44,10 @@ import { count as fmtCount, dateTime as fmtDateTime } from "@/lib/format";
 import { withTimeout } from "@/lib/account-reads";
 import { SAVED_SEARCH_LIMIT } from "@/lib/account-job-actions";
 import { boardBudgetRefusal, markBoardBudgetRefused, readBoardBudgetRefusal, useBoardBudgetRefusal } from "@/lib/board-budget";
-import { hiringSignal, type HiringVerdictFn } from "@/lib/tracker-intel";
-import { FOLLOW_CARD_MAX, followCompany, followTokens, follows, followableToken, loadFollows, setFollowMail, unfollow, useFollows, type FollowRow } from "@/lib/company-follows";
+import { employerToken, hiringSignal, type HiringVerdictFn } from "@/lib/tracker-intel";
+import { FOLLOW_CARD_MAX, FOLLOW_FIT_THRESHOLD, FOLLOW_READ_TTL_MS, followCompanies, followCompany, followReads, followTokens, follows, followableToken, loadFollows, setFollowMail, unfollow, useFollows, type FollowRow } from "@/lib/company-follows";
+import { readMatchingResume, readRoleOf } from "@/lib/account-follow-resume";
+import { trackedEmployerChip, type TrackedEmployerRecord } from "@/lib/tracked-employer-chip";
 import { CurvesFailedLine, useFillCurves } from "@/components/account/ClosingSoon";
 import { useGrowthVerdicts } from "@/components/account/TrackerRowIntel";
 import { LayoffFilingChip, useEmployerLayoffFilings, type LayoffFiling } from "@/components/jobs/LayoffFilingLine";
@@ -93,6 +105,64 @@ export function FollowButton({ userId, token, company, compact = false }: { user
     >
       {busy ? <Loader2 className={compact ? "w-3 h-3 animate-spin" : "w-3.5 h-3.5 animate-spin"} /> : on ? <Building2 className={compact ? "w-3 h-3" : "w-3.5 h-3.5"} /> : <Plus className={compact ? "w-3 h-3" : "w-3.5 h-3.5"} />}
       {on ? t("accountView.following", "Following") : t("accountView.follow", "Follow company")}
+    </button>
+  );
+}
+
+/** The employers a person applied to (any tracker row past Saved) that they do not follow yet, first rows first. */
+export function appliedEmployers(
+  apps: ReadonlyArray<{ job_id?: unknown; company?: unknown; status?: unknown }>,
+  followed: ReadonlyArray<FollowRow>,
+): Array<{ token: string; company: string }> {
+  const out: Array<{ token: string; company: string }> = [];
+  const seen = new Set<string>();
+  for (const a of apps) {
+    if (!a || a.status === "saved") continue;
+    const tok = employerToken(typeof a.job_id === "string" ? a.job_id : null);
+    const company = typeof a.company === "string" ? a.company.trim() : "";
+    if (!followableToken(tok) || !company || seen.has(tok) || follows(followed, tok)) continue;
+    seen.add(tok);
+    out.push({ token: tok, company });
+  }
+  return out;
+}
+
+/** One tap: follow every employer on the tracker the person has applied to. Read from their own rows. */
+function FollowApplied({ userId, rows }: { userId: string; rows: ReadonlyArray<FollowRow> }) {
+  const { t, i18n } = useTranslation();
+  const nameOf = useFollowName();
+  const [apps, setApps] = useState<Array<{ job_id?: unknown; company?: unknown; status?: unknown }>>([]);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const r = await withTimeout(Promise.resolve((supabase as unknown as { from: (t: string) => any }) // eslint-disable-line @typescript-eslint/no-explicit-any
+          .from("user_applications").select("job_id, company, status").eq("user_id", userId).order("created_at", { ascending: false }).limit(300)));
+        if (alive && Array.isArray((r as { data?: unknown } | null)?.data)) setApps((r as { data: typeof apps }).data);
+      } catch { /* the one-tap offer is additive: nothing shows */ }
+    })();
+    return () => { alive = false; };
+  }, [userId]);
+  const todo = appliedEmployers(apps, rows);
+  if (todo.length === 0) return null;
+  const go = async () => {
+    if (busy || busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    const r = await followCompanies(userId, todo.map((x) => ({ token: x.token, name: nameOf(x.company) })), i18n.language);
+    busyRef.current = false;
+    setBusy(false);
+    if (r.full) toast.error(t("accountView.savedSearchesFull", "You have {{n}} saved searches, the most an account holds, and a followed company is one of them. Delete one under Saved searches, then try again.", { n: fmtCount(SAVED_SEARCH_LIMIT, { lng: i18n.language }) }));
+    else if (r.failed > 0) toast.error(t("settingsCards.follow.bulkSome", { count: r.failed, n: fmtCount(r.failed, { lng: i18n.language }), defaultValue: "Followed {{done}}; {{n}} couldn't be followed. Try again.", done: fmtCount(r.followed, { lng: i18n.language }) }));
+    else toast.success(t("settingsCards.follow.bulkDone", { count: r.followed + r.already, n: fmtCount(r.followed + r.already, { lng: i18n.language }), defaultValue: "Following {{n}} employers." }));
+  };
+  return (
+    <button type="button" onClick={() => void go()} disabled={busy} data-follow-applied={todo.length}
+      className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-primary/40 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10 disabled:cursor-default">
+      {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+      {t("settingsCards.follow.bulk", { count: todo.length, n: fmtCount(todo.length, { lng: i18n.language }), defaultValue: "Follow the {{n}} employers you've applied to" })}
     </button>
   );
 }
@@ -197,55 +267,96 @@ type Invoked = { data?: unknown; error?: unknown } | null | undefined;
  * and new since the last visit. Each has a 15-second clock. A board refusal
  * (its allowance used) is marked for the page and never retried on its own;
  * a failure offers Try again. An answer for a role, a follow or a watermark
- * the card no longer shows is dropped.
+ * the card no longer shows is dropped. `ready` false (the role still being
+ * read) asks nothing yet, so the card never reads once without the role and
+ * again with it. The same question within FOLLOW_READ_TTL_MS is answered from
+ * followReads; Try again (attempt > 0) asks afresh.
  */
-function useCompanyReads(row: FollowRow, role: string | null, attempt: number): CompanyReads | null {
+async function readCompany(row: FollowRow, role: string | null): Promise<CompanyReads> {
+  const companies = followTokens(row);
+  const [openRes, freshRes] = await Promise.allSettled([
+    withTimeout(invokeJobBoard({ body: { action: "list", companies, q: role || undefined, limit: 3 } })),
+    row.last_seen_at
+      ? withTimeout(invokeJobBoard({ body: { action: "list", ...searchToBoardBody(row.params), countOnly: true, newSince: row.last_seen_at } }))
+      : Promise.resolve(null),
+  ]);
+  const errOf = (r: PromiseSettledResult<Invoked>) => (r.status === "rejected" ? r.reason : r.value?.error);
+  const openErr = errOf(openRes as PromiseSettledResult<Invoked>);
+  const refused = (await readBoardBudgetRefusal(openErr).catch(() => null)) ?? (await readBoardBudgetRefusal(errOf(freshRes as PromiseSettledResult<Invoked>)).catch(() => null));
+  if (refused) markBoardBudgetRefused(refused);
+  const open = openRes.status === "fulfilled" && !openErr ? (openRes.value as Invoked)?.data as { total?: unknown; countCapped?: unknown; jobs?: unknown } | null : null;
+  const fresh = freshRes.status === "fulfilled" && freshRes.value && !(freshRes.value as Invoked)?.error ? (freshRes.value as Invoked)?.data as { total?: unknown; countCapped?: unknown } | null : null;
+  return {
+    total: typeof open?.total === "number" ? open.total : null,
+    capped: open?.countCapped === true,
+    jobs: Array.isArray(open?.jobs) ? (open!.jobs as BoardRow[]).filter((j) => j && typeof j === "object").slice(0, 3) : [],
+    fresh: typeof fresh?.total === "number" ? { n: fresh.total, capped: fresh.countCapped === true } : null,
+    failed: !open,
+    refused: !!refused,
+  };
+}
+
+function useCompanyReads(row: FollowRow, role: string | null, attempt: number, ready = true): CompanyReads | null {
   const [out, setOut] = useState<CompanyReads | null>(null);
-  const key = `${row.id}\n${followTokens(row).join(",")}\n${role ?? ""}\n${row.last_seen_at ?? ""}\n${attempt}`;
+  const ask = `${row.id}\n${followTokens(row).join(",")}\n${role ?? ""}\n${row.last_seen_at ?? ""}`;
   useEffect(() => {
     let cancelled = false;
     setOut(null);
+    if (!ready) return;
     if (boardBudgetRefusal()) { setOut({ total: null, capped: false, jobs: [], fresh: null, failed: true, refused: true }); return; }
-    (async () => {
-      const companies = followTokens(row);
-      const [openRes, freshRes] = await Promise.allSettled([
-        withTimeout(invokeJobBoard({ body: { action: "list", companies, q: role || undefined, limit: 3 } })),
-        row.last_seen_at
-          ? withTimeout(invokeJobBoard({ body: { action: "list", ...searchToBoardBody(row.params), countOnly: true, newSince: row.last_seen_at } }))
-          : Promise.resolve(null),
-      ]);
-      if (cancelled) return;
-      const errOf = (r: PromiseSettledResult<Invoked>) => (r.status === "rejected" ? r.reason : r.value?.error);
-      const openErr = errOf(openRes as PromiseSettledResult<Invoked>);
-      const refused = (await readBoardBudgetRefusal(openErr).catch(() => null)) ?? (await readBoardBudgetRefusal(errOf(freshRes as PromiseSettledResult<Invoked>)).catch(() => null));
-      if (refused) markBoardBudgetRefused(refused);
-      if (cancelled) return;
-      const open = openRes.status === "fulfilled" && !openErr ? (openRes.value as Invoked)?.data as { total?: unknown; countCapped?: unknown; jobs?: unknown } | null : null;
-      const fresh = freshRes.status === "fulfilled" && freshRes.value && !(freshRes.value as Invoked)?.error ? (freshRes.value as Invoked)?.data as { total?: unknown; countCapped?: unknown } | null : null;
-      setOut({
-        total: typeof open?.total === "number" ? open.total : null,
-        capped: open?.countCapped === true,
-        jobs: Array.isArray(open?.jobs) ? (open!.jobs as BoardRow[]).filter((j) => j && typeof j === "object").slice(0, 3) : [],
-        fresh: typeof fresh?.total === "number" ? { n: fresh.total, capped: fresh.countCapped === true } : null,
-        failed: !open,
-        refused: !!refused,
-      });
-    })();
+    const hit = followReads.get(ask);
+    let p: Promise<CompanyReads>;
+    if (attempt === 0 && hit && Date.now() - hit.at < FOLLOW_READ_TTL_MS) p = hit.p as Promise<CompanyReads>;
+    else {
+      p = readCompany(row, role);
+      followReads.set(ask, { at: Date.now(), p });
+      // A failed or refused answer is not kept: the next card, or Try again, asks again.
+      void p.then((r) => { if ((r.failed || r.refused) && followReads.get(ask)?.p === p) followReads.delete(ask); }, () => { if (followReads.get(ask)?.p === p) followReads.delete(ask); });
+    }
+    p.then((r) => { if (!cancelled) setOut(r); }, () => { if (!cancelled) setOut({ total: null, capped: false, jobs: [], fresh: null, failed: true, refused: false }); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [ask, attempt, ready]);
   return out;
+}
+
+/**
+ * The role this card scopes "open jobs" to: the one the page hands down (Jobs
+ * for you's read) when it has one, else the card's own read of the matching
+ * résumé. `ready` is false until one of them has answered.
+ */
+function useCardRole(userId: string, given: string | null | undefined): { role: string | null; ready: boolean; hasResume: boolean } {
+  const [own, setOwn] = useState<{ role: string | null; hasResume: boolean } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setOwn(null);
+    void readMatchingResume(userId)
+      .then(async (text) => {
+        if (!text) return { role: null, hasResume: false };
+        const r = await readRoleOf(text).catch(() => ({ role: "" }));
+        return { role: r.role || null, hasResume: true };
+      })
+      .catch(() => ({ role: null, hasResume: false }))
+      .then((v) => { if (alive) setOwn(v); });
+    return () => { alive = false; };
+  }, [userId]);
+  const role = given || own?.role || null;
+  return { role, ready: !!given || own !== null, hasResume: own?.hasResume === true || !!given };
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const searches = () => (supabase as unknown as { from: (t: string) => any }).from("user_job_searches");
 
-function FollowedCompany({ row, role, hiring, filing }: { row: FollowRow; role: string | null; hiring: boolean; filing: LayoffFiling | null | undefined }) {
+function FollowedCompany({ row, role, ready = true, hasResume = false, hiring, record, filing }: {
+  row: FollowRow; role: string | null; ready?: boolean; hasResume?: boolean; hiring: boolean;
+  record?: TrackedEmployerRecord | null; filing: LayoffFiling | null | undefined;
+}) {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const navigate = useNavigate();
   const [attempt, setAttempt] = useState(0);
-  const reads = useCompanyReads(row, role, attempt);
+  const reads = useCompanyReads(row, role, attempt, ready);
+  const chip = trackedEmployerChip(record);
   const refusal = useBoardBudgetRefusal();
   const [mail, setMail] = useState(row.digest_opt_in === true);
   const [busy, setBusy] = useState(false);
@@ -266,7 +377,8 @@ function FollowedCompany({ row, role, hiring, filing }: { row: FollowRow; role: 
     const next = !mail;
     setBusy(true);
     setMail(next);
-    const ok = await setFollowMail(row.id, next, lng);
+    // With a résumé on file the daily mail carries only the new roles that fit it.
+    const ok = await setFollowMail(row.id, next, lng, next && hasResume ? FOLLOW_FIT_THRESHOLD : undefined);
     busyRef.current = false;
     setBusy(false);
     if (!ok) { setMail(!next); toast.error(t("accountView.digestSaveFailed", "Couldn't save that change to your email alert, so it is back as it was. Try again.")); }
@@ -293,6 +405,12 @@ function FollowedCompany({ row, role, hiring, filing }: { row: FollowRow; role: 
         )}
         {filedWithin(filing) && <span className="text-xs" data-follow-layoff><LayoffFilingChip row={filing} /></span>}
       </div>
+      {chip?.kind === "stayed-down" && (
+        <p className="mt-0.5 text-xs text-success" data-follow-record="stayed-down">{t("jobsPage.verdictTakedownsObserved", "we watched {{n}} of its roles come off the board and stay off", { n: chip.n })}</p>
+      )}
+      {chip?.kind === "churn" && (
+        <p className="mt-0.5 text-xs text-warning" data-follow-record="churn">{t("jobsPage.verdictChurnFloor", "{{n}} roles we watched come down came back under the same posting or had another posting with the same title live when they came down", { n: chip.n })}</p>
+      )}
       {reads === null ? (
         <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground" role="status"><Loader2 className="w-3 h-3 animate-spin" />{t("accountView.followReading", "Reading their board…")}</p>
       ) : reads.refused ? (
@@ -345,6 +463,9 @@ function FollowedCompany({ row, role, hiring, filing }: { row: FollowRow; role: 
           {mail ? <Bell className="w-3.5 h-3.5" /> : <BellOff className="w-3.5 h-3.5" />}
           {mail ? t("accountView.followMailOn", "Emailing you new roles daily") : t("accountView.followMailOff", "Email me their new roles")}
         </button>
+        {mail && typeof row.fit_threshold === "number" && row.fit_threshold > 0 && (
+          <span className="text-xs text-muted-foreground" data-follow-fit-only>{t("settingsCards.follow.mailFitOnly", "Only roles that fit your résumé")}</span>
+        )}
         <button type="button" onClick={() => void drop()} disabled={busy}
           aria-label={t("accountView.unfollowLabel", "Stop following {{company}}", { company: name })}
           className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground disabled:cursor-default">
@@ -356,9 +477,10 @@ function FollowedCompany({ row, role, hiring, filing }: { row: FollowRow; role: 
 }
 
 /** `verdict` is the board page's own hiring verdict, handed in by the account page (a component cannot import the board page). */
-export function CompaniesYouFollow({ userId, role, verdict }: { userId: string; role: string | null; verdict: HiringVerdictFn }) {
+export function CompaniesYouFollow({ userId, role: givenRole, verdict }: { userId: string; role?: string | null; verdict: HiringVerdictFn }) {
   const { t } = useTranslation();
   const { status, rows } = useFollows(userId);
+  const { role, ready, hasResume } = useCardRole(userId, givenRole);
   const shown = rows.slice(0, FOLLOW_CARD_MAX);
   const leads = shown.map((r) => followTokens(r)[0]).filter((x): x is string => !!x);
   const curves = useFillCurves(leads);
@@ -391,6 +513,9 @@ export function CompaniesYouFollow({ userId, role, verdict }: { userId: string; 
                 key={r.id}
                 row={r}
                 role={role}
+                ready={ready}
+                hasResume={hasResume}
+                record={lead ? (curveOf(lead) as TrackedEmployerRecord | null | undefined) : null}
                 hiring={lead ? hiringSignal(curveOf(lead) as Partial<FillCurve> | null | undefined, growthOf(lead) ?? null, verdict) === "positive" : false}
                 filing={lead ? layoffOf(lead) : undefined}
               />
@@ -402,6 +527,7 @@ export function CompaniesYouFollow({ userId, role, verdict }: { userId: string; 
       {rows.length > FOLLOW_CARD_MAX && (
         <p className="mt-2 text-xs text-muted-foreground">{t("accountView.followMore", "{{n}} more under Saved searches.", { n: rows.length - FOLLOW_CARD_MAX })}</p>
       )}
+      {status === "ok" && <FollowApplied userId={userId} rows={rows} />}
       <FollowByName userId={userId} />
     </section>
   );

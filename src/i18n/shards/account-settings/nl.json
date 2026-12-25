@@ -56,6 +56,17 @@
     "withdraw": {
       "retry": "De herroeping opnieuw proberen",
       "timeout": "De herroeping antwoordde niet op tijd, dus we weten niet of die gelukt is. Laad deze pagina opnieuw voordat je het nog eens probeert: is het gelukt, dan wordt het niet meer aangeboden."
+    },
+    "follow": {
+      "mailFitOnly": "Alleen functies die bij je cv passen",
+      "bulk_one": "Volg de werkgever waar je hebt gesolliciteerd",
+      "bulk_other": "Volg de {{n}} werkgevers waar je hebt gesolliciteerd",
+      "bulkDone_one": "Je volgt {{n}} werkgever.",
+      "bulkDone_other": "Je volgt {{n}} werkgevers.",
+      "bulkSome_one": "{{done}} gevolgd; {{n}} werkgever kon niet worden gevolgd. Probeer het opnieuw.",
+      "bulkSome_other": "{{done}} gevolgd; {{n}} werkgevers konden niet worden gevolgd. Probeer het opnieuw.",
+      "repBlurbNear": "Functies zoals die gesloten zijn, in de buurt van {{place}}, gerangschikt op hoe goed je cv past.",
+      "repBlurbFit": "Functies zoals die gesloten zijn, gerangschikt op hoe goed je cv past."
     }
   }
 }

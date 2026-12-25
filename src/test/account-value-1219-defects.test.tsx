@@ -243,8 +243,13 @@ describe("E: a refused write says so and keeps what was there", () => {
   it("a delete the database refuses leaves the row and says so", async () => {
     world.db.user_applications = [app(1)];
     world.fail = [{ table: "user_applications", op: "delete" }];
-    await mount();
-    fireEvent.click(screen.getByRole("button", { name: "Delete application" }));
+    // The delete is sent once its Undo has gone (acct 2026-12-24).
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true });
+    try {
+      await mount();
+      fireEvent.click(screen.getByRole("button", { name: "Delete application" }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(6100); });
+    } finally { vi.useRealTimers(); }
     await settle();
     expect(document.body.textContent).toContain("Employer 1");
     expect(world.toasts.error).toContain(av.deleteFailed);

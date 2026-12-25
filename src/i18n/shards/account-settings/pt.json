@@ -56,6 +56,20 @@
     "withdraw": {
       "retry": "Tentar a desistência novamente",
       "timeout": "A desistência não respondeu a tempo, então não sabemos se foi concluída. Recarregue esta página antes de tentar de novo: se foi concluída, ela não é mais oferecida."
+    },
+    "follow": {
+      "mailFitOnly": "Só vagas que combinam com seu currículo",
+      "bulk_one": "Seguir a empresa à qual você se candidatou",
+      "bulk_other": "Seguir as {{n}} empresas às quais você se candidatou",
+      "bulk_many": "Seguir as {{n}} empresas às quais você se candidatou",
+      "bulkDone_one": "Seguindo {{n}} empresa.",
+      "bulkDone_other": "Seguindo {{n}} empresas.",
+      "bulkDone_many": "Seguindo {{n}} empresas.",
+      "bulkSome_one": "Seguidas: {{done}}; não foi possível seguir {{n}} empresa. Tente de novo.",
+      "bulkSome_other": "Seguidas: {{done}}; não foi possível seguir {{n}} empresas. Tente de novo.",
+      "bulkSome_many": "Seguidas: {{done}}; não foi possível seguir {{n}} empresas. Tente de novo.",
+      "repBlurbNear": "Vagas como as que fecharam, perto de {{place}}, ordenadas pelo quanto seu currículo combina.",
+      "repBlurbFit": "Vagas como as que fecharam, ordenadas pelo quanto seu currículo combina."
     }
   }
 }

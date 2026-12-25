@@ -169,6 +169,18 @@
     "negOfferUnderPosting": "Tu oferta está por debajo del salario más bajo que indica la propia oferta de empleo. Es el dato más sólido que puedes plantear.",
     "mktPayLevelLeftOut_one": "Fuera de estas cifras de sueldo: {{n}} oferta de un nivel distinto a tu experiencia.",
     "mktPayLevelLeftOut_other": "Fuera de estas cifras de sueldo: {{n}} ofertas de un nivel distinto a tu experiencia.",
-    "mktPayLevelLeftOut_many": "Fuera de estas cifras de sueldo: {{n}} ofertas de un nivel distinto a tu experiencia."
+    "mktPayLevelLeftOut_many": "Fuera de estas cifras de sueldo: {{n}} ofertas de un nivel distinto a tu experiencia.",
+    "ivCalPrep": "Hoja de preparación",
+    "ivCalPrepFor": "Abrir la hoja de preparación de la entrevista con {{company}}",
+    "ivCalAdd": "Añadir al calendario",
+    "ivCalAddHint": "Guarda un archivo de calendario creado en este dispositivo. No se envía nada a nosotros ni a nadie más.",
+    "ivCalGoogle": "Google Calendar",
+    "ivCalGoogleHint": "Abre Google Calendar solo con el puesto, la empresa y la fecha.",
+    "ivCalSummary": "Entrevista: {{role}} en {{company}}",
+    "ivCalSummaryNoRole": "Entrevista en {{company}}",
+    "pastePostingLabel": "Pega la oferta de empleo",
+    "pastePostingSave": "Guardar la oferta",
+    "pastePostingMin": "Al menos {{n}} caracteres: pega la oferta completa.",
+    "pastePostingFailed": "La oferta no se guardó. Inténtalo de nuevo en un minuto."
   }
 }

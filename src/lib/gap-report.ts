@@ -27,6 +27,8 @@ export type GapRow = {
   fit_pct?: number | null;
   fit_missing?: string[] | null;
   job_posting?: string | null;
+  /** The board posting id, so the re-measure counts its stated minimum years (T13). */
+  job_id?: string | null;
 };
 
 export type Fit = { pct: number | null; missing: string[] };

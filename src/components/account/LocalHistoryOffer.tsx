@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import type { ScanHistoryEntry } from "@/hooks/use-scan-history";
 import { date } from "@/lib/format";
 import {
-  declineLastScanResume, declineLocalScans, importLocalScans, saveLastScanResume,
+  declineLastScanResume, declineLocalScans, importLocalScans, readAccountScans, saveLastScanResume,
 } from "@/lib/account-history-import";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -58,6 +58,10 @@ export function LocalHistoryOffer<T>({
     const label = t("accountPage.lastResumeLabelScored", "Last scan, {{day}}: scored {{score}}", { day, score });
     const ok = await saveLastScanResume(db, userId, text, score, label);
     if (!ok) { setResumeState("offer"); setFailed(true); return; }
+    // The page carries on with it at once (T4): matching, Jobs for you and
+    // the tools read the page's scans, which did not hold the new one.
+    const list = await readAccountScans(db, mapRow);
+    if (list) onScans(list);
     setResumeState("saved");
   };
 

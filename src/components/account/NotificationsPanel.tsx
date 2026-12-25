@@ -3,7 +3,10 @@
 // Email preferences (the market pulse, the do-not-mail state). They are one:
 //   - every saved search once, with its email switch, rhythm, fit bar and
 //     delete (SavedSearchesCard);
-//   - the Apply Agent's morning email, for an account that has one;
+//   - the Apply Agent's morning email, for an account that has one, and only
+//     while the agent is switched on (B10, 2026-12-24: off, the box wrote
+//     agent_mandates.email_opt_in, which nothing reads, so it is neither read
+//     nor shown);
 //   - `mail`: the market pulse and why mail may not reach this address, read
 //     by AccountSettingsCards with the connected AIs and handed in;
 //   - every other mail and how it is stopped, folded.
@@ -38,6 +41,8 @@ function NotificationsPanelBody({ mail }: { mail?: ReactNode }) {
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
+    // Switched off, no mail is sent whatever the box says: no read, no box.
+    if (!APPLY_AGENT_ON) return () => { mounted.current = false; };
     void (async () => {
       // RLS scopes this to the signed-in user's own mandate. A failed read
       // hides only its row.
@@ -51,7 +56,7 @@ function NotificationsPanelBody({ mail }: { mail?: ReactNode }) {
 
   const toggleMandate = async (next: boolean) => {
     const was = mandate;
-    if (!was || saving) return;
+    if (!APPLY_AGENT_ON || !was || saving) return;
     setSaving(true);
     setMandate({ ...was, email_opt_in: next });
     const back = () => {
@@ -76,7 +81,7 @@ function NotificationsPanelBody({ mail }: { mail?: ReactNode }) {
 
       <SavedSearchesCard />
 
-      {mandate && (
+      {APPLY_AGENT_ON && mandate && (
         <label className="mb-3 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 min-h-[36px] text-sm cursor-pointer" data-notif-agent>
           <input
             type="checkbox"
@@ -86,11 +91,7 @@ function NotificationsPanelBody({ mail }: { mail?: ReactNode }) {
             className="h-4 w-4 shrink-0 accent-[hsl(var(--primary))]"
           />
           <span className="text-foreground">{t("accountPage.notifAgentEmail", "Apply Agent morning shortlist email")}</span>
-          {!APPLY_AGENT_ON ? (
-            <span className="text-xs text-muted-foreground" data-notif-agent-off>
-              {t("settingsCards.notif.agentSwitchedOff", "(not sent while the Apply Agent is switched off)")}
-            </span>
-          ) : !mandate.active ? (
+          {!mandate.active ? (
             <span className="text-xs text-muted-foreground">{t("accountPage.notifAgentPaused", "(mandate paused — no sends)")}</span>
           ) : null}
         </label>

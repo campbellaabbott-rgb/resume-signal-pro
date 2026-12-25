@@ -24,6 +24,7 @@ import { useTranslation } from "react-i18next";
 import { ClipboardCopy, Loader2, Scale } from "lucide-react";
 import { toast } from "sonner";
 import { ToolBoundary } from "@/components/account-tools/ToolBoundary";
+import { PastePostingBox } from "@/components/account-tools/PastePostingBox";
 import { MarketError } from "@/lib/market-sample";
 import {
   annualOf, counterAsk, fetchRolePay, OFFER_CURRENCIES, OFFER_PERIODS, parseAmount, placeIn, positionIn, postingPay,
@@ -49,6 +50,8 @@ export interface NegotiationPanelProps {
   resumeText: string | null;
   /** Open on mount. */
   defaultOpen?: boolean;
+  /** Saves a pasted posting on the row (T3): offered where the panel has none. */
+  onPosting?: (text: string) => Promise<boolean>;
 }
 
 export const ROLE_PAY_CACHE_MS = 30 * 60 * 1000;
@@ -76,7 +79,7 @@ export function NegotiationPanel(props: NegotiationPanelProps) {
 type Failure = { kind: "budget" | "timeout" | "failed"; resetAt: string | null };
 const EMPTY_OFFER = (currency: string): SavedOffer => ({ amount: "", currency, period: "year" });
 
-function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: NegotiationPanelProps) {
+function NegotiationBody({ app, userId, resumeText, defaultOpen = false, onPosting }: NegotiationPanelProps) {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const shown = app.status === "offer" || app.status === "interviewing";
@@ -326,7 +329,12 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false }: Negot
     if (!own) {
       return (app.job_posting ?? "").trim()
         ? <p className={noteCls} data-neg-posting="none">{t("accountTools.negPostingNone", "The posting saved on this application doesn't state pay.")}</p>
-        : <p className={noteCls} data-neg-posting="missing">{t("accountTools.negPostingMissing", "Save the job posting on this application to see the pay it states.")}</p>;
+        : (
+          <div data-neg-posting="missing">
+            <p className={noteCls}>{t("accountTools.negPostingMissing", "Save the job posting on this application to see the pay it states.")}</p>
+            {onPosting && <PastePostingBox onSave={onPosting} />}
+          </div>
+        );
     }
     const placed = own.low !== null && range && own.currency === range.currency;
     return (

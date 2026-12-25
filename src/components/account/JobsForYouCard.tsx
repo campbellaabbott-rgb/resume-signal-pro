@@ -13,6 +13,10 @@
  * was searched for the occupation the résumé names; otherwise it says the rows
  * are from the résumé's field, scored against it but not found by it.
  *
+ * Each row also follows its employer (Companies you follow, lib/company-follows)
+ * in one click. The email button reads the saved searches: when the search on
+ * screen already mails daily it says so instead of offering to turn it on.
+ *
  * Results are kept for this tab for 30 minutes per résumé and industry (a
  * changed industry is a different field, so it reads again), so reloading the
  * account page does not spend the fit-scoring allowance again.
@@ -23,7 +27,9 @@ import { useTranslation } from "react-i18next";
 import { Bell, BookmarkCheck, BookmarkPlus, ExternalLink, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { findResumeMatches, fitTier, type ResumeMatch, type ResumeMatchResult } from "@/lib/resume-matches";
-import { saveJobToTracker, saveSearchWithAlert, enrichTrackedJob, SAVED_SEARCH_LIMIT } from "@/lib/account-job-actions";
+import { saveJobToTracker, saveSearchWithAlert, enrichTrackedJob, SAVED_SEARCH_LIMIT, SEARCHES_CHANGED_EVENT } from "@/lib/account-job-actions";
+import { readSavedSearches } from "@/lib/saved-searches-read";
+import { FollowButton } from "@/components/account/CompaniesYouFollow";
 import { searchToQuery } from "@/lib/job-search-params";
 import { homePostingPath } from "@/lib/home/posting-href";
 import { resumeFingerprint } from "@/lib/gap-report";
@@ -120,6 +126,32 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
   const searchKeyRef = useRef(searchKey);
   searchKeyRef.current = searchKey;
   useEffect(() => { setAlert("idle"); }, [searchKey]);
+  // AN ALERT ALREADY ON SAYS SO (B11): the saved searches are read (the page's
+  // one shared read) and a row with these filters that mails is "on". Read
+  // again whenever a saved search changes; a failed read leaves the offer.
+  const [mailing, setMailing] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    if (!searchKey) return;
+    let alive = true;
+    const read = () => {
+      let p: Promise<{ data?: unknown }>;
+      try { p = readSavedSearches(); } catch { return; }
+      void Promise.resolve(p).then((r) => {
+        if (!alive || !Array.isArray(r?.data)) return;
+        const on = new Set<string>();
+        for (const row of r.data as Array<{ params?: unknown; digest_opt_in?: unknown } | null>) {
+          if (row && row.digest_opt_in === true && row.params && typeof row.params === "object") {
+            try { on.add(searchToQuery(row.params as Parameters<typeof searchToQuery>[0])); } catch { /* odd row */ }
+          }
+        }
+        setMailing(on);
+      }, () => {});
+    };
+    read();
+    window.addEventListener(SEARCHES_CHANGED_EVENT, read);
+    return () => { alive = false; window.removeEventListener(SEARCHES_CHANGED_EVENT, read); };
+  }, [searchKey]);
+  const alertShown = alert === "idle" && searchKey && mailing.has(searchKey) ? "on" : alert;
 
   const refusal = useBoardBudgetRefusal();
   const retry = () => { if (!boardBudgetRefusal()) setAttempt((a) => a + 1); };
@@ -168,7 +200,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
   };
 
   const emailMe = async () => {
-    if (!result?.search || alertBusy.current || alert === "busy" || alert === "on") return;
+    if (!result?.search || alertBusy.current || alert === "busy" || alert === "on" || (searchKeyRef.current && mailing.has(searchKeyRef.current))) return;
     alertBusy.current = true;
     setAlert("busy");
     const asked = searchKeyRef.current;
@@ -308,7 +340,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                     {(() => { const tok = employerToken(m.id); return tok ? <CloseWindowLine company={m.company} age={days} curve={curveOf(tok)} /> : null; })()}
                     </div>
                     {/* One filled button on the card, "See all on the board"; each row's actions are outlined (ease audit 2026-12-19). */}
-                    <div className="mt-2 sm:mt-0 flex shrink-0 items-center gap-2" data-testid="jfy-row-actions">
+                    <div className="mt-2 sm:mt-0 flex flex-wrap shrink-0 items-center gap-2" data-testid="jfy-row-actions">
                       <button
                         type="button"
                         onClick={() => void save(m)}
@@ -330,6 +362,7 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                           {t("accountView.jfyOpen", "Open")} <ExternalLink className="w-3 h-3" />
                         </a>
                       ) : null}
+                      <FollowButton userId={userId} token={employerToken(m.id)} company={m.company} />
                     </div>
                   </li>
                 );
@@ -356,11 +389,12 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
               <button
                 type="button"
                 onClick={() => void emailMe()}
-                disabled={alert === "busy" || alert === "on"}
+                disabled={alertShown === "busy" || alertShown === "on"}
+                data-jfy-alert={alertShown}
                 className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-primary/40 bg-card px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/10 disabled:cursor-default"
               >
-                {alert === "busy" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Bell className="w-4 h-4" />}
-                {alert === "on" ? t("accountView.jfyAlertDone", "Emailing you new matches daily") : t("accountView.jfyEmailMe", "Email me new matches like these")}
+                {alertShown === "busy" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Bell className="w-4 h-4" />}
+                {alertShown === "on" ? t("accountView.jfyAlertDone", "Emailing you new matches daily") : t("accountView.jfyEmailMe", "Email me new matches like these")}
               </button>
             )}
           </div>
