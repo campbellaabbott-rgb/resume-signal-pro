@@ -69,7 +69,7 @@ export function SavedSearchNews() {
       <ul className="mt-1">
         {fresh.slice(0, LINES).map((r) => (
           <li key={r.id}>
-            <button type="button" onClick={() => openSavedSearch(r, lng, navigate)} className="flex min-h-9 w-full items-center gap-2 text-left text-sm text-foreground hover:text-primary" data-search-news-row={r.id}>
+            <button type="button" onClick={() => openSavedSearch(r, lng, navigate)} className="flex min-h-9 coarse:min-h-11 w-full items-center gap-2 text-left text-sm text-foreground hover:text-primary" data-search-news-row={r.id}>
               <span className="min-w-0 truncate">{r.name}</span>{" "}
               <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
                 {t("accountPage.ssNewBadge", "{{n}} new", { n: `${fmtCount(counts[r.id].n, { lng })}${counts[r.id].capped ? "+" : ""}` })}

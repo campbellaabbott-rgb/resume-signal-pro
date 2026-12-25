@@ -263,7 +263,7 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false, onPost
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-primary/40 bg-card px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
+        className="inline-flex min-h-9 coarse:min-h-11 items-center gap-1.5 rounded-lg border border-primary/40 bg-card px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
       >
         <GraduationCap className="w-3.5 h-3.5" />
         {open ? t("accountTools.prepClose", "Hide interview prep") : t("accountTools.prepOpen", "Prepare for this interview")}

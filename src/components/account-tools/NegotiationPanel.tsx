@@ -276,7 +276,7 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false, onPosti
                 : t("accountTools.negError", "The job board didn't answer just now.")}
           </p>
           {(!budget || !resetFuture) && (
-            <button type="button" onClick={retry} className="min-h-9 text-xs font-semibold text-primary hover:underline">{t("accountTools.negRetry", "Try again")}</button>
+            <button type="button" onClick={retry} className="min-h-9 coarse:min-h-11 text-xs font-semibold text-primary hover:underline">{t("accountTools.negRetry", "Try again")}</button>
           )}
         </div>
       );
@@ -486,7 +486,7 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false, onPosti
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-primary/40 bg-card px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
+        className="inline-flex min-h-9 coarse:min-h-11 items-center gap-1.5 rounded-lg border border-primary/40 bg-card px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
       >
         <Scale className="w-3.5 h-3.5" />
         {open ? t("accountTools.negClose", "Hide pay facts") : atOffer ? t("accountTools.negOpen", "Know your number") : t("accountTools.negOpenPreview", "Know your number before an offer")}

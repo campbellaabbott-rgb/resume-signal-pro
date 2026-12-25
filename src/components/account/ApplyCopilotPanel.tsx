@@ -357,7 +357,7 @@ export function ApplyCopilotPanel({
                       type="button"
                       onClick={() => void retrySave(a.id)}
                       disabled={savingKit !== null || busy}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-60"
+                      className="inline-flex min-h-9 coarse:min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-60"
                     >
                       {savingKit === a.id && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
                       {t("accountView.kitSaveAgain", "Try saving again")}

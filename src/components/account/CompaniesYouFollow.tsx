@@ -161,7 +161,7 @@ function FollowApplied({ userId, rows }: { userId: string; rows: ReadonlyArray<F
   };
   return (
     <button type="button" onClick={() => void go()} disabled={busy} data-follow-applied={todo.length}
-      className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-primary/40 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10 disabled:cursor-default">
+      className="mt-3 inline-flex min-h-9 coarse:min-h-11 items-center gap-1.5 rounded-lg border border-primary/40 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10 disabled:cursor-default">
       {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
       {t("settingsCards.follow.bulk", { count: todo.length, n: fmtCount(todo.length, { lng: i18n.language }), defaultValue: "Follow the {{n}} employers you've applied to" })}
     </button>
@@ -245,7 +245,7 @@ function FollowByName({ userId }: { userId: string }) {
                   type="button"
                   onClick={() => void pick(h)}
                   disabled={on || busy !== null}
-                  className={`inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:cursor-default ${on ? "bg-success/10 text-success" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}
+                  className={`inline-flex min-h-9 coarse:min-h-11 shrink-0 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:cursor-default ${on ? "bg-success/10 text-success" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}
                 >
                   {busy === h.name ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
                   {on ? t("accountView.following", "Following") : t("accountView.followShort", "Follow")}
@@ -460,7 +460,7 @@ function FollowedCompany({ row, role, ready = true, hasResume = false, hiring, r
       )}
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => void toggleMail()} disabled={busy} aria-pressed={mail}
-          className={`inline-flex min-h-9 items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold disabled:cursor-default ${mail ? "border-primary/40 bg-primary/10 text-primary" : "border-border text-foreground hover:bg-muted"}`}>
+          className={`inline-flex min-h-9 coarse:min-h-11 items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold disabled:cursor-default ${mail ? "border-primary/40 bg-primary/10 text-primary" : "border-border text-foreground hover:bg-muted"}`}>
           {mail ? <Bell className="w-3.5 h-3.5" /> : <BellOff className="w-3.5 h-3.5" />}
           {mail ? t("accountView.followMailOn", "Emailing you new roles daily") : t("accountView.followMailOff", "Email me their new roles")}
         </button>
@@ -469,7 +469,7 @@ function FollowedCompany({ row, role, ready = true, hasResume = false, hiring, r
         )}
         <button type="button" onClick={() => void drop()} disabled={busy}
           aria-label={t("accountView.unfollowLabel", "Stop following {{company}}", { company: name })}
-          className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground disabled:cursor-default">
+          className="inline-flex min-h-9 coarse:min-h-11 items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground disabled:cursor-default">
           <X className="w-3.5 h-3.5" /> {t("accountView.unfollow", "Unfollow")}
         </button>
       </div>

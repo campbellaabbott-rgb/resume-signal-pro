@@ -76,7 +76,7 @@ export function AddApplication({ onAdd }: { onAdd: (a: NewApplication) => Promis
         <p className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground" data-add-link>
           <Link2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">{link}</span>
-          <button type="button" onClick={clearLink} aria-label={t("accountView.addLinkRemove", "Remove the link")} className="shrink-0 rounded p-1 hover:text-foreground">
+          <button type="button" onClick={clearLink} aria-label={t("accountView.addLinkRemove", "Remove the link")} className="shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded hover:text-foreground">
             <X className="w-3.5 h-3.5" />
           </button>
         </p>
