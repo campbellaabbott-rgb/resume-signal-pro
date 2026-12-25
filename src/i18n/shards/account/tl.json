@@ -301,6 +301,7 @@
     "trackerAdded": "Naidagdag ang {{company}} · {{role}} sa iyong tracker.",
     "trackerAddedCompany": "Naidagdag ang {{company}} sa iyong tracker.",
     "trackerMovedApplied": "Inilipat ang {{company}} sa Nag-apply.",
-    "matchingPasteShort": "Masyadong maikli ang na-paste na résumé na ito para itugma sa mga trabaho ({{have}} sa {{need}} na character). I-paste ang buong résumé o i-upload ang file."
+    "matchingPasteShort": "Masyadong maikli ang na-paste na résumé na ito para itugma sa mga trabaho ({{have}} sa {{need}} na character). I-paste ang buong résumé o i-upload ang file.",
+    "jfyUndoMoved": "Hindi na naka-Save ang trabahong iyon, kaya mananatili ito sa iyong tracker."
   }
 }

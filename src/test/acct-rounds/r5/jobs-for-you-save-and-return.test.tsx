@@ -111,6 +111,19 @@ describe("X6: a save is not a dead end", () => {
     expect(within(rowOf(2)).getByRole("button", { name: "Save Analyst 2 to your tracker" })).not.toBeDisabled();
   });
 
+  it("Undo after the row moved on from Saved deletes nothing and says it stays", async () => {
+    mount(); await settle();
+    await act(async () => { fireEvent.click(within(rowOf(3)).getByRole("button", { name: "Save Analyst 3 to your tracker" })); });
+    await settle();
+    db.tables.user_applications[0].status = "applied";
+    const [, opts] = vi.mocked(toast.success).mock.calls.at(-1)! as [string, ToastOpts];
+    await act(async () => { opts.action!.onClick(); });
+    await settle();
+    expect(db.tables.user_applications).toHaveLength(1);
+    expect(onUntracked).not.toHaveBeenCalled();
+    expect(vi.mocked(toast).mock.calls.at(-1)![0]).toBe("That job has moved on from Saved, so it stays in your tracker.");
+  });
+
   it("View in tracker opens the Applications view at the tracker", async () => {
     mount(); await settle();
     await act(async () => { fireEvent.click(within(rowOf(1)).getByRole("button", { name: "Save Analyst 1 to your tracker" })); });

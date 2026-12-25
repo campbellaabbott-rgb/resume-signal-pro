@@ -301,6 +301,7 @@
     "trackerAdded": "Added {{company}} · {{role}} to your tracker.",
     "trackerAddedCompany": "Added {{company}} to your tracker.",
     "trackerMovedApplied": "Moved {{company}} to Applied.",
-    "matchingPasteShort": "This pasted résumé is too short to match jobs ({{have}} of {{need}} characters). Paste the whole résumé or upload the file."
+    "matchingPasteShort": "This pasted résumé is too short to match jobs ({{have}} of {{need}} characters). Paste the whole résumé or upload the file.",
+    "jfyUndoMoved": "That job has moved on from Saved, so it stays in your tracker."
   }
 }

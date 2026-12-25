@@ -301,6 +301,7 @@
     "trackerAdded": "{{company}} · {{role}} toegevoegd aan je tracker.",
     "trackerAddedCompany": "{{company}} toegevoegd aan je tracker.",
     "trackerMovedApplied": "{{company}} verplaatst naar Gesolliciteerd.",
-    "matchingPasteShort": "Dit geplakte cv is te kort om vacatures te vinden ({{have}} van {{need}} tekens). Plak het hele cv of upload het bestand."
+    "matchingPasteShort": "Dit geplakte cv is te kort om vacatures te vinden ({{have}} van {{need}} tekens). Plak het hele cv of upload het bestand.",
+    "jfyUndoMoved": "Die vacature staat niet meer op Opgeslagen, dus hij blijft in je tracker."
   }
 }

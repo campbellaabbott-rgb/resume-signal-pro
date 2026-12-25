@@ -301,6 +301,7 @@
     "trackerAdded": "{{company}} · {{role}} zu Ihrem Tracker hinzugefügt.",
     "trackerAddedCompany": "{{company}} zu Ihrem Tracker hinzugefügt.",
     "trackerMovedApplied": "{{company}} auf Beworben verschoben.",
-    "matchingPasteShort": "Dieser eingefügte Lebenslauf ist zu kurz für passende Stellen ({{have}} von {{need}} Zeichen). Fügen Sie den ganzen Lebenslauf ein oder laden Sie die Datei hoch."
+    "matchingPasteShort": "Dieser eingefügte Lebenslauf ist zu kurz für passende Stellen ({{have}} von {{need}} Zeichen). Fügen Sie den ganzen Lebenslauf ein oder laden Sie die Datei hoch.",
+    "jfyUndoMoved": "Diese Stelle ist nicht mehr unter Gespeichert und bleibt daher in Ihrem Tracker."
   }
 }

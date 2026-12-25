@@ -315,6 +315,7 @@
     "trackerAdded": "{{company}} · {{role}} ajouté à votre suivi.",
     "trackerAddedCompany": "{{company}} ajouté à votre suivi.",
     "trackerMovedApplied": "{{company}} est passé à Candidature envoyée.",
-    "matchingPasteShort": "Ce CV collé est trop court pour trouver des offres ({{have}} sur {{need}} caractères). Collez le CV complet ou importez le fichier."
+    "matchingPasteShort": "Ce CV collé est trop court pour trouver des offres ({{have}} sur {{need}} caractères). Collez le CV complet ou importez le fichier.",
+    "jfyUndoMoved": "Cette offre n'est plus dans Enregistrée, elle reste donc dans votre suivi."
   }
 }

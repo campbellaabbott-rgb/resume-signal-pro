@@ -315,6 +315,7 @@
     "trackerAdded": "{{company}} · {{role}} adicionada ao seu acompanhamento.",
     "trackerAddedCompany": "{{company}} adicionada ao seu acompanhamento.",
     "trackerMovedApplied": "{{company}} movida para Candidatado.",
-    "matchingPasteShort": "Este currículo colado é curto demais para encontrar vagas ({{have}} de {{need}} caracteres). Cole o currículo inteiro ou envie o arquivo."
+    "matchingPasteShort": "Este currículo colado é curto demais para encontrar vagas ({{have}} de {{need}} caracteres). Cole o currículo inteiro ou envie o arquivo.",
+    "jfyUndoMoved": "Essa vaga já saiu de Salva, então continua no seu acompanhamento."
   }
 }

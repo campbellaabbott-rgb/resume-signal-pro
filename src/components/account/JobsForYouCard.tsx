@@ -276,9 +276,11 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
   const undo = async (m: ResumeMatch, rowId: string) => {
     if (undoing.current.has(rowId)) return;
     undoing.current.add(rowId);
-    const ok = await withTimeout(undoTrackerSave(userId, rowId)).catch(() => false);
+    const out = await withTimeout(undoTrackerSave(userId, rowId)).catch(() => "failed" as const);
     undoing.current.delete(rowId);
-    if (!ok) { toast.error(t("accountView.jfyUndoFailed", "Couldn't undo that. The job is still in your tracker.")); return; }
+    if (out === "failed") { toast.error(t("accountView.jfyUndoFailed", "Couldn't undo that. The job is still in your tracker.")); return; }
+    // Moved on from Saved since (another tab, the tracker): an application is never deleted by an Undo.
+    if (out === "moved") { toast(t("accountView.jfyUndoMoved", "That job has moved on from Saved, so it stays in your tracker.")); return; }
     setSaved((s) => { const n = new Set(s); n.delete(m.id); return n; });
     onUntracked?.(rowId, m.id);
     toast(t("accountView.jfyUndone", "Taken out of your tracker."));

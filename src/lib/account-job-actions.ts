@@ -101,14 +101,16 @@ export async function saveJobToTracker(userId: string, job: TrackerJob): Promise
 /**
  * UNDO A SAVE (acct round 5, X6): the row a save just made, deleted by its id
  * and only if it is still a Saved row of this account, so an Undo pressed
- * after the person moved it on never deletes an application. True when the
- * row is gone (or was already gone).
+ * after the person moved it on never deletes an application. "deleted" when
+ * the row is gone; "moved" when nothing was deleted (no longer Saved, or gone).
  */
-export async function undoTrackerSave(userId: string, rowId: string): Promise<boolean> {
+export async function undoTrackerSave(userId: string, rowId: string): Promise<"deleted" | "moved" | "failed"> {
   try {
-    const { error } = await table("user_applications").delete().eq("id", rowId).eq("user_id", userId).eq("status", "saved");
-    return !error;
-  } catch { return false; }
+    const { data, error } = await table("user_applications").delete().eq("id", rowId).eq("user_id", userId).eq("status", "saved").select("id");
+    if (error) return "failed";
+    // Nothing deleted: the row moved on from Saved (or is already gone), so it stays as it is.
+    return Array.isArray(data) && data.length > 0 ? "deleted" : "moved";
+  } catch { return "failed"; }
 }
 
 /**

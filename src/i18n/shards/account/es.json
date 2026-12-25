@@ -315,6 +315,7 @@
     "trackerAdded": "{{company}} · {{role}} añadido a tu seguimiento.",
     "trackerAddedCompany": "{{company}} añadido a tu seguimiento.",
     "trackerMovedApplied": "{{company}} pasó a Postulado.",
-    "matchingPasteShort": "Este currículum pegado es demasiado corto para buscar empleos ({{have}} de {{need}} caracteres). Pega el currículum completo o sube el archivo."
+    "matchingPasteShort": "Este currículum pegado es demasiado corto para buscar empleos ({{have}} de {{need}} caracteres). Pega el currículum completo o sube el archivo.",
+    "jfyUndoMoved": "Ese empleo ya no está en Guardado, así que se queda en tu seguimiento."
   }
 }
