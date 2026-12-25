@@ -315,6 +315,18 @@
     "ivAskWhy": "The date puts it on Today's Do next and in this row's interview prep.",
     "ivAskSaved": "Added: interview with {{company}} on {{date}}. It is on Today's Do next.",
     "ivDateFor": "Interview date for {{name}}",
-    "movedToClosed": "Moved {{company}} to {{stage}}. It is under Closed at the foot of the tracker."
+    "movedToClosed": "Moved {{company}} to {{stage}}. It is under Closed at the foot of the tracker.",
+    "pageTitle": "Your job search",
+    "applyAskLabel": "Did you apply?",
+    "applyAskQ": "Did you apply for {{title}} at {{company}}?",
+    "applyAskQCompany": "Did you apply to {{company}}?",
+    "applyAskWhy": "Yes marks it Applied with today's date, so Do next and your weekly count stay right.",
+    "applyAskYes": "Yes, I applied",
+    "applyAskNotYet": "Not yet",
+    "applyAskClose": "Close",
+    "applyAskDone": "Marked {{company}} as applied today.",
+    "applyAskFailed": "Couldn't mark that as applied. Try again from the tracker.",
+    "trackerEmptyMatches": "See your best matches on Today — saving one starts your tracker",
+    "rowFitChecking": "checking your fit…"
   }
 }

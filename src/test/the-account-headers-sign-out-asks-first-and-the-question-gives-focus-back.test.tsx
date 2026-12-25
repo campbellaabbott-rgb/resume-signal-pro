@@ -17,6 +17,10 @@
  * here and signs nothing out until answered, and with no draft it signs out
  * at once. Closing the question by Cancel or by Escape puts focus back on
  * the button that opened it.
+ *
+ * Since account round 7 (X13) that Sign out is no longer in the page's
+ * corner: it sits at the top of Settings, beside "Signed in as …". The same
+ * holds for it there.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -128,11 +132,11 @@ vi.setConfig(MOUNT_TEST_BUDGET);
 const DRAFT = JSON.stringify({ personalInfo: { fullName: "Jordan Probe" }, experience: [] });
 
 const mount = async () => {
-  const view = render(<EveryAccountView><Account /></EveryAccountView>);
+  const view = render(<EveryAccountView end="settings"><Account /></EveryAccountView>);
   await act(async () => { for (let i = 0; i < 8; i++) await new Promise((r) => setTimeout(r, 0)); });
   return view;
 };
-/** The sign-out beside the address at the top of the page (the security card is stubbed here). */
+/** The page's own Sign out, at the top of Settings (the security card is stubbed here). */
 const headerSignOut = () => screen.getByRole("button", { name: "Sign out" });
 const press = async (el: HTMLElement) => { await act(async () => { fireEvent.click(el); }); };
 

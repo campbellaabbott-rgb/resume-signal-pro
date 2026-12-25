@@ -330,6 +330,18 @@
     "ivAskWhy": "A data coloca a entrevista em «Próximo passo» de Hoje e na preparação de entrevista desta linha.",
     "ivAskSaved": "Adicionada: entrevista com a {{company}} em {{date}}. Está em «Próximo passo» de Hoje.",
     "ivDateFor": "Data da entrevista para {{name}}",
-    "movedToClosed": "{{company}} foi movida para {{stage}}. Está em Encerradas, no fim do acompanhamento."
+    "movedToClosed": "{{company}} foi movida para {{stage}}. Está em Encerradas, no fim do acompanhamento.",
+    "pageTitle": "Sua busca de emprego",
+    "applyAskLabel": "Você se candidatou?",
+    "applyAskQ": "Você se candidatou a {{title}} na {{company}}?",
+    "applyAskQCompany": "Você se candidatou à {{company}}?",
+    "applyAskWhy": "Sim a move para Candidatado com a data de hoje, para que Próximo passo e sua contagem semanal fiquem certos.",
+    "applyAskYes": "Sim, me candidatei",
+    "applyAskNotYet": "Ainda não",
+    "applyAskClose": "Fechar",
+    "applyAskDone": "{{company}} movida para Candidatado com a data de hoje.",
+    "applyAskFailed": "Não foi possível marcar como candidatada. Tente de novo pelo acompanhamento.",
+    "trackerEmptyMatches": "Veja suas melhores correspondências em Hoje — salvar uma inicia seu acompanhamento",
+    "rowFitChecking": "verificando sua compatibilidade…"
   }
 }

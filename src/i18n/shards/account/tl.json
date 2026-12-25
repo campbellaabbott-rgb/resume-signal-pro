@@ -315,6 +315,18 @@
     "ivAskWhy": "Sa petsa, lalabas ito sa Susunod na gawin sa Ngayon at sa paghahanda sa interview ng hanay na ito.",
     "ivAskSaved": "Naidagdag: interview sa {{company}} sa {{date}}. Nasa Susunod na gawin ito sa Ngayon.",
     "ivDateFor": "Petsa ng interview para sa {{name}}",
-    "movedToClosed": "Inilipat ang {{company}} sa {{stage}}. Nasa Sarado ito sa ibaba ng tracker."
+    "movedToClosed": "Inilipat ang {{company}} sa {{stage}}. Nasa Sarado ito sa ibaba ng tracker.",
+    "pageTitle": "Ang paghahanap mo ng trabaho",
+    "applyAskLabel": "Nag-apply ka ba?",
+    "applyAskQ": "Nag-apply ka ba para sa {{title}} sa {{company}}?",
+    "applyAskQCompany": "Nag-apply ka ba sa {{company}}?",
+    "applyAskWhy": "Ang Oo ay inililipat ito sa Nag-apply na may petsa ngayon, para tama ang Susunod na gawin at ang bilang mo ngayong linggo.",
+    "applyAskYes": "Oo, nag-apply ako",
+    "applyAskNotYet": "Hindi pa",
+    "applyAskClose": "Isara",
+    "applyAskDone": "Inilipat ang {{company}} sa Nag-apply, may petsa ngayon.",
+    "applyAskFailed": "Hindi ito ma-markahan na na-apply-an. Subukan ulit mula sa tracker.",
+    "trackerEmptyMatches": "Tingnan ang pinakamagagandang tugma mo sa Ngayon — ang pag-save ng isa ang magsisimula ng tracker mo",
+    "rowFitChecking": "sinusuri ang tugma mo…"
   }
 }

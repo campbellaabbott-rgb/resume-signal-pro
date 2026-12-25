@@ -32,6 +32,7 @@ import { fitTier } from "@/lib/resume-matches";
 import { resumeFingerprint } from "@/lib/gap-report";
 import { dateTime as fmtDateTime } from "@/lib/format";
 import { readMatchingResume, readRoleOf, RESUME_MIN_CHARS, sessionUserId } from "@/lib/account-follow-resume";
+import type { ApplyOpen } from "@/lib/apply-return";
 
 export interface Replacement {
   id: string;
@@ -145,9 +146,11 @@ export interface ClosedReplacementsPanelProps {
   userId?: string | null;
   /** A job just saved to the tracker, with what the save wrote. */
   onTracked?: (row: Record<string, unknown>) => void;
+  /** The employer's page opened from Apply: the account asks "Did you apply?" on return (U3). */
+  onApplyOpen?: (job: ApplyOpen) => void;
 }
 
-export function ClosedReplacementsPanel({ closedCount, rolesKey, excludeKey = "", resumeText, userId, onTracked }: ClosedReplacementsPanelProps) {
+export function ClosedReplacementsPanel({ closedCount, rolesKey, excludeKey = "", resumeText, userId, onTracked, onApplyOpen }: ClosedReplacementsPanelProps) {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const [result, setResult] = useState<ReplacementResult | null>(null);
@@ -282,6 +285,7 @@ export function ClosedReplacementsPanel({ closedCount, rolesKey, excludeKey = ""
                     href={j.applyUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => onApplyOpen?.({ jobId: j.id, company: j.company, title: j.title, applyUrl: j.applyUrl, location: j.location || null })}
                     className="shrink-0 inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors"
                   >
                     {t("accountPage.closedApply", "Apply")} <ExternalLink className="w-3 h-3" />

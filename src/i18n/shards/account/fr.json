@@ -330,6 +330,18 @@
     "ivAskWhy": "La date l'ajoute à « À faire ensuite » dans Aujourd'hui et à la préparation d'entretien de cette ligne.",
     "ivAskSaved": "Ajouté : entretien avec {{company}} le {{date}}. Il figure dans « À faire ensuite » d'Aujourd'hui.",
     "ivDateFor": "Date de l'entretien pour {{name}}",
-    "movedToClosed": "{{company}} est passé à {{stage}}. Il se trouve sous Closes, en bas du suivi."
+    "movedToClosed": "{{company}} est passé à {{stage}}. Il se trouve sous Closes, en bas du suivi.",
+    "pageTitle": "Votre recherche d'emploi",
+    "applyAskLabel": "Avez-vous postulé ?",
+    "applyAskQ": "Avez-vous postulé pour {{title}} chez {{company}} ?",
+    "applyAskQCompany": "Avez-vous postulé chez {{company}} ?",
+    "applyAskWhy": "Oui la passe à Candidature envoyée à la date d'aujourd'hui, pour que À faire ensuite et votre décompte de la semaine restent justes.",
+    "applyAskYes": "Oui, j'ai postulé",
+    "applyAskNotYet": "Pas encore",
+    "applyAskClose": "Fermer",
+    "applyAskDone": "{{company}} est passé à Candidature envoyée aujourd'hui.",
+    "applyAskFailed": "Impossible de la marquer comme postulée. Réessayez depuis le suivi.",
+    "trackerEmptyMatches": "Voyez vos meilleures correspondances dans Aujourd'hui — en enregistrer une démarre votre suivi",
+    "rowFitChecking": "vérification de votre adéquation…"
   }
 }

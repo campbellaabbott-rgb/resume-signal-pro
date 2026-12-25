@@ -78,7 +78,12 @@ async function readMatchingVersion(userId: string): Promise<SentVersion | null> 
   return (scans as SentVersion[] | null)?.[0] ?? null;
 }
 
-export async function saveJobToTracker(userId: string, job: TrackerJob): Promise<TrackerSaveResult> {
+/**
+ * `applied` (acct round 7, U3): a job the person says they applied to from a
+ * posting they opened here goes in as Applied on the day given (the reader's
+ * own calendar day, as user_applications.applied_at holds it).
+ */
+export async function saveJobToTracker(userId: string, job: TrackerJob, applied?: { appliedAt: string }): Promise<TrackerSaveResult> {
   let latestScan: SentVersion | null = null;
   // Only what the row carries: the résumé text decides nothing but which version it is.
   try { latestScan = await readMatchingVersion(userId); } catch { /* fine without */ }
@@ -86,7 +91,8 @@ export async function saveJobToTracker(userId: string, job: TrackerJob): Promise
     user_id: userId,
     company: job.company,
     role: job.title,
-    status: "saved",
+    status: applied ? "applied" : "saved",
+    ...(applied ? { applied_at: applied.appliedAt } : {}),
     job_id: job.id,
     apply_url: job.applyUrl,
     location: job.location,
@@ -96,6 +102,21 @@ export async function saveJobToTracker(userId: string, job: TrackerJob): Promise
   const { data, error } = await table("user_applications").insert(row).select().maybeSingle();
   if (error) return error.code === "23505" ? { ok: true, already: true, row: null } : { ok: false };
   return { ok: true, already: false, row: (data as Record<string, unknown> | null) ?? null };
+}
+
+/**
+ * "YES, I APPLIED" FOR A JOB ALREADY TRACKED BUT NOT ON THE PAGE (acct round 7,
+ * U3): the Saved row of this account for that board id moves to Applied on the
+ * day given. A row already past Saved is left as it is. True when the row is
+ * Applied now (moved, or it already was).
+ */
+export async function markTrackedJobApplied(userId: string, jobId: string, appliedAt: string): Promise<boolean> {
+  try {
+    const { error } = await table("user_applications")
+      .update({ status: "applied", applied_at: appliedAt, status_changed_at: new Date().toISOString() })
+      .eq("user_id", userId).eq("job_id", jobId).eq("status", "saved").select("id");
+    return !error;
+  } catch { return false; }
 }
 
 /**
