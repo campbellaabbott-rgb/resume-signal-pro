@@ -306,6 +306,7 @@
     "jfyUndone": "Retirée de votre suivi.",
     "jfyHiddenDone": "Nous ne vous montrerons plus {{title}}.",
     "jfyNewCount_one": "{{n}} nouvelle depuis hier",
+    "jfyNewCount_many": "{{n}} nouvelles depuis hier",
     "jfyNewCount_other": "{{n}} nouvelles depuis hier",
     "jfyNew": "Nouveau",
     "jfyApply": "Postuler",

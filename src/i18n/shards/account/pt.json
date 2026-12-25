@@ -306,6 +306,7 @@
     "jfyUndone": "Retirada do seu acompanhamento.",
     "jfyHiddenDone": "Não vamos mostrar {{title}} de novo.",
     "jfyNewCount_one": "{{n}} nova desde ontem",
+    "jfyNewCount_many": "{{n}} novas desde ontem",
     "jfyNewCount_other": "{{n}} novas desde ontem",
     "jfyNew": "Nova",
     "jfyApply": "Candidatar-se",
