@@ -178,6 +178,9 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
   // The address a refused password may become a new account for (an explicit second step).
   const [offerCreate, setOfferCreate] = useState<string | null>(null);
   const [wrongPassword, setWrongPassword] = useState(false);
+  // The address a create-account press found already has an account (acct round 5).
+  const [existingAccount, setExistingAccount] = useState<string | null>(null);
+  const passwordRef = useRef<HTMLInputElement | null>(null);
   // One request at a time: Enter pressed twice, or a press before the re-render, sends one.
   const inFlight = useRef(false);
 
@@ -223,7 +226,7 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
   }
 
   const address = () => (useRemembered ? remembered : email).trim();
-  const clear = () => { setError(null); setNotice(null); setShowResend(false); setWrongPassword(false); };
+  const clear = () => { setError(null); setNotice(null); setShowResend(false); setWrongPassword(false); setExistingAccount(null); };
 
   const continueWithPassword = async () => {
     if (inFlight.current) return;
@@ -304,11 +307,19 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
       }
       clearPendingSignIn();
       setOfferCreate(null);
-      if (up.existing || (up.error && /already registered|already exists|user_already_exists/i.test(up.error))) {
-        // Said without saying whether an account exists: the way on is the reset.
+      if (up.existing || (up.error && /already registered|already exists|already been registered|user_already_exists|email_exists/i.test(up.error))) {
+        // A MISTYPED PASSWORD, THEN ENTER, IS NOT A SIGN-UP (acct round 5):
+        // after a refused Continue, Enter creates the account. A member who
+        // only mistyped lands here; with "Confirm email" on, the auth server
+        // answers success with no identities and sends no mail, so "on its
+        // way" would promise a mail that never comes. The page says the
+        // address has an account and offers the two ways on, one tap each;
+        // the password box is emptied so Enter now signs in.
         trackAuth("signup_refused");
-        setError((t) => t("auth.create.refused", "We couldn't create an account with that email and password."));
-        setWrongPassword(true);
+        setExistingAccount(addr);
+        setEmail(addr);
+        setPassword("");
+        setTimeout(() => passwordRef.current?.focus(), 0);
         return;
       }
       trackAuth("signup_failure", up.error ?? "");
@@ -497,6 +508,7 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
             <div className="relative mb-2">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
               <input
+                ref={passwordRef}
                 id={passwordId}
                 type={showPassword ? "text" : "password"}
                 name="password"
@@ -537,6 +549,35 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
             <p className="text-xs text-muted-foreground" data-testid="offer-create-rule">
               {t("auth.create.rule", "A new password needs at least 8 characters and can't be a common one.")}
             </p>
+          </div>
+        )}
+        {existingAccount && (
+          <div role="alert" className="mb-3 rounded-lg border border-primary/30 bg-primary/5 p-3" data-testid="existing-account">
+            <p className="text-sm font-medium text-foreground mb-1">
+              {t("auth.create.existing.title", "{{email}} already has an account.", { email: existingAccount })}
+            </p>
+            <p className="text-xs text-muted-foreground mb-3">
+              {t("auth.create.existing.body", "Type its password and sign in, or reset the password if you don't remember it.")}
+            </p>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <button
+                type="button"
+                className={primaryBtn}
+                data-testid="existing-sign-in"
+                onClick={() => { setExistingAccount(null); passwordRef.current?.focus(); }}
+              >
+                {t("auth.create.existing.signIn", "Sign in again")}
+              </button>
+              {RECOVERY_LIVE && (
+                <Link
+                  to={`/auth?mode=reset${next !== DEFAULT_AFTER_AUTH ? `&next=${encodeURIComponent(next)}` : ""}`}
+                  className="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-border bg-background text-foreground font-semibold text-sm hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                  data-testid="existing-reset"
+                >
+                  {t("auth.create.existing.reset", "Reset my password")}
+                </Link>
+              )}
+            </div>
           </div>
         )}
         {error && <p id={errorId} role="alert" className={`text-xs mb-3 ${offerCreate ? "text-foreground" : "text-destructive"}`}>{error(t)}</p>}

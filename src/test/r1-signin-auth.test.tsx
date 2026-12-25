@@ -242,7 +242,8 @@ describe("the password path: sign in first, a new account only when asked", () =
     expect(localStorage.getItem("rb_auth_pending"), "a sign-up with a session leaves no marker for a later link to ride").toBeNull();
   });
 
-  it("a new account refused for an address that has one says neither 'exists' nor 'on its way'", async () => {
+  // Acct round 5: the address's account is named (the auth server's empty identities say so); never "on its way".
+  it("a new account refused for an address that has one says so, never 'on its way'", async () => {
     h.signInWithPassword.mockResolvedValue({ data: {}, error: { message: "Invalid login credentials" } });
     h.signUp.mockResolvedValue({ data: { user: { identities: [] }, session: null }, error: null });
     mount("/auth");
@@ -250,8 +251,8 @@ describe("the password path: sign in first, a new account only when asked", () =
     typeIn(/^Password$/, "wrongpassword");
     await press(/^Continue$/);
     await press("Create a new account");
-    expect(await screen.findByRole("alert")).toHaveTextContent("We couldn't create an account with that email and password.");
-    expect(document.body.textContent).not.toMatch(/on its way|already|exists/i);
+    expect(await screen.findByRole("alert")).toHaveTextContent("member@example.com already has an account.");
+    expect(document.body.textContent).not.toMatch(/on its way/i);
     expect(localStorage.getItem("rb_auth_pending")).toBeNull();
   });
 

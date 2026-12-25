@@ -44,8 +44,13 @@
     "continue": "Continuar",
     "create": {
       "button": "Criar uma conta nova",
+      "existing": {
+        "body": "Digite a senha e entre, ou redefina a senha se não se lembrar dela.",
+        "reset": "Redefinir minha senha",
+        "signIn": "Entrar de novo",
+        "title": "{{email}} já tem uma conta."
+      },
       "offer": "É novo por aqui? Você pode criar uma conta para {{email}} com esta senha.",
-      "refused": "Não conseguimos criar uma conta com esse e-mail e essa senha.",
       "retrySignIn": "Tentar entrar de novo",
       "rule": "Uma nova senha precisa de pelo menos 8 caracteres e não pode ser uma senha comum.",
       "tooShort": "Uma conta nova precisa de uma senha com pelo menos 8 caracteres."

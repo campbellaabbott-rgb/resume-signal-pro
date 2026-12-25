@@ -44,8 +44,13 @@
     "continue": "Continuer",
     "create": {
       "button": "Créer un nouveau compte",
+      "existing": {
+        "body": "Saisissez son mot de passe et connectez-vous, ou réinitialisez le mot de passe si vous ne vous en souvenez plus.",
+        "reset": "Réinitialiser mon mot de passe",
+        "signIn": "Me reconnecter",
+        "title": "{{email}} a déjà un compte."
+      },
       "offer": "Nouveau ici ? Vous pouvez créer un compte pour {{email}} avec ce mot de passe.",
-      "refused": "Impossible de créer un compte avec cette adresse e-mail et ce mot de passe.",
       "retrySignIn": "Réessayer plutôt de me connecter",
       "rule": "Un nouveau mot de passe doit compter au moins 8 caractères et ne pas être courant.",
       "tooShort": "Un nouveau compte demande un mot de passe d'au moins 8 caractères."

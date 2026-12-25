@@ -300,6 +300,23 @@
     "welcomeUpload": "Enviar meu currículo (PDF ou Word)",
     "welcomeUploadSub": "Adicione seu currículo e mostramos aqui mesmo vagas abertas que combinam com ele. Grátis.",
     "welcomeShortHint": "Adicione um pouco mais para podermos encontrar vagas: seus cargos e habilidades ({{have}} de {{need}} caracteres).",
-    "copyFallbackLabel": "O texto para copiar, já selecionado: copie-o com o comando de copiar do seu dispositivo"
+    "copyFallbackLabel": "O texto para copiar, já selecionado: copie-o com o comando de copiar do seu dispositivo",
+    "jfyViewTracker": "Ver no acompanhamento",
+    "jfyUndoFailed": "Não deu para desfazer. A vaga continua no seu acompanhamento.",
+    "jfyUndone": "Retirada do seu acompanhamento.",
+    "jfyHiddenDone": "Não vamos mostrar {{title}} de novo.",
+    "jfyNewCount_one": "{{n}} nova desde ontem",
+    "jfyNewCount_many": "{{n}} novas desde ontem",
+    "jfyNewCount_other": "{{n}} novas desde ontem",
+    "jfyNew": "Nova",
+    "jfyApply": "Candidatar-se",
+    "jfyApplyLabel": "Candidatar-se a {{title}} na {{company}} (abre a página do empregador)",
+    "jfyNotForMe": "Não é para mim",
+    "jfyNotForMeLabel": "Não é para mim: ocultar {{title}} na {{company}}",
+    "trackerAdded": "{{company}} · {{role}} adicionada ao seu acompanhamento.",
+    "trackerAddedCompany": "{{company}} adicionada ao seu acompanhamento.",
+    "trackerMovedApplied": "{{company}} movida para Candidatado.",
+    "matchingPasteShort": "Este currículo colado é curto demais para encontrar vagas ({{have}} de {{need}} caracteres). Cole o currículo inteiro ou envie o arquivo.",
+    "jfyUndoMoved": "Essa vaga já saiu de Salva, então continua no seu acompanhamento."
   }
 }

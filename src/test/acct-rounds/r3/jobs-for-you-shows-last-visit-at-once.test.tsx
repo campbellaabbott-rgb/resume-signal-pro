@@ -73,7 +73,7 @@ describe("a first visit", () => {
 
 describe("the next visit", () => {
   it("shows the last list at once, marked as updating, then the fresh one in its place", async () => {
-    writeJfyLast("u1", RESUME, null, result(["Yesterday 1", "Yesterday 2"]), Date.now() - 20 * 3600_000);
+    writeJfyLast("u1", RESUME, null, result(["Yesterday 1", "Yesterday 2"]), Date.now() - 30 * 3600_000); // always a previous local day, so the New rule applies at any hour
     mount();
     expect(titles()).toEqual(["Yesterday 1", "Yesterday 2"]);
     expect(document.querySelector("[data-jfy-skeleton]")).toBeNull();
@@ -84,7 +84,8 @@ describe("the next visit", () => {
     expect(h.calls, "it still reads fresh").toBe(1);
     await act(async () => { h.next!.resolve(result(["Today 1", "Today 2", "Today 3"])); });
     await settle();
-    expect(titles()).toEqual(["Today 1", "Today 2", "Today 3"]);
+    // Round 5: a job the last visit never showed (Today 3, id 3) leads its fit tier as New.
+    expect(titles()).toEqual(["Today 3", "Today 1", "Today 2"]);
     expect(document.querySelector("[data-jfy-updating]")).toBeNull();
   });
 

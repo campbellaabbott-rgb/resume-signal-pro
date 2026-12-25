@@ -300,6 +300,23 @@
     "welcomeUpload": "Importer mon CV (PDF ou Word)",
     "welcomeUploadSub": "Ajoutez votre CV et nous vous montrons ici même les offres ouvertes qui lui correspondent. Gratuit.",
     "welcomeShortHint": "Ajoutez-en un peu plus pour que nous puissions vous proposer des offres : vos intitulés de poste et vos compétences ({{have}} sur {{need}} caractères).",
-    "copyFallbackLabel": "Le texte à copier, déjà sélectionné : copiez-le avec la commande Copier de votre appareil"
+    "copyFallbackLabel": "Le texte à copier, déjà sélectionné : copiez-le avec la commande Copier de votre appareil",
+    "jfyViewTracker": "Voir dans le suivi",
+    "jfyUndoFailed": "Impossible d'annuler. L'offre est toujours dans votre suivi.",
+    "jfyUndone": "Retirée de votre suivi.",
+    "jfyHiddenDone": "Nous ne vous montrerons plus {{title}}.",
+    "jfyNewCount_one": "{{n}} nouvelle depuis hier",
+    "jfyNewCount_many": "{{n}} nouvelles depuis hier",
+    "jfyNewCount_other": "{{n}} nouvelles depuis hier",
+    "jfyNew": "Nouveau",
+    "jfyApply": "Postuler",
+    "jfyApplyLabel": "Postuler à {{title}} chez {{company}} (ouvre la page de l'employeur)",
+    "jfyNotForMe": "Pas pour moi",
+    "jfyNotForMeLabel": "Pas pour moi : masquer {{title}} chez {{company}}",
+    "trackerAdded": "{{company}} · {{role}} ajouté à votre suivi.",
+    "trackerAddedCompany": "{{company}} ajouté à votre suivi.",
+    "trackerMovedApplied": "{{company}} est passé à Candidature envoyée.",
+    "matchingPasteShort": "Ce CV collé est trop court pour trouver des offres ({{have}} sur {{need}} caractères). Collez le CV complet ou importez le fichier.",
+    "jfyUndoMoved": "Cette offre n'est plus dans Enregistrée, elle reste donc dans votre suivi."
   }
 }

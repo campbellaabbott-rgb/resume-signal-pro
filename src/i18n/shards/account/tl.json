@@ -286,6 +286,22 @@
     "welcomeUpload": "I-upload ang aking resume (PDF o Word)",
     "welcomeUploadSub": "Idagdag ang iyong resume at ipapakita namin dito mismo ang mga bukas na trabahong bagay dito. Libre.",
     "welcomeShortHint": "Magdagdag pa nang kaunti para maitugma ka namin: ang iyong mga titulo sa trabaho at kasanayan ({{have}} sa {{need}} na character).",
-    "copyFallbackLabel": "Ang tekstong kokopyahin, naka-select na: kopyahin ito gamit ang copy command ng iyong device"
+    "copyFallbackLabel": "Ang tekstong kokopyahin, naka-select na: kopyahin ito gamit ang copy command ng iyong device",
+    "jfyViewTracker": "Tingnan sa tracker",
+    "jfyUndoFailed": "Hindi ma-undo iyon. Nasa tracker mo pa rin ang trabaho.",
+    "jfyUndone": "Inalis sa iyong tracker.",
+    "jfyHiddenDone": "Hindi na namin ipapakita ang {{title}}.",
+    "jfyNewCount_one": "{{n}} bago mula kahapon",
+    "jfyNewCount_other": "{{n}} bago mula kahapon",
+    "jfyNew": "Bago",
+    "jfyApply": "Mag-apply",
+    "jfyApplyLabel": "Mag-apply sa {{title}} sa {{company}} (binubuksan ang page ng employer)",
+    "jfyNotForMe": "Hindi para sa akin",
+    "jfyNotForMeLabel": "Hindi para sa akin: itago ang {{title}} sa {{company}}",
+    "trackerAdded": "Naidagdag ang {{company}} · {{role}} sa iyong tracker.",
+    "trackerAddedCompany": "Naidagdag ang {{company}} sa iyong tracker.",
+    "trackerMovedApplied": "Inilipat ang {{company}} sa Nag-apply.",
+    "matchingPasteShort": "Masyadong maikli ang na-paste na résumé na ito para itugma sa mga trabaho ({{have}} sa {{need}} na character). I-paste ang buong résumé o i-upload ang file.",
+    "jfyUndoMoved": "Hindi na naka-Save ang trabahong iyon, kaya mananatili ito sa iyong tracker."
   }
 }

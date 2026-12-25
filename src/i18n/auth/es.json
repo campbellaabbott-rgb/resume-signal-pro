@@ -44,8 +44,13 @@
     "continue": "Continuar",
     "create": {
       "button": "Crear una cuenta nueva",
+      "existing": {
+        "body": "Escribe su contraseña e inicia sesión, o restablece la contraseña si no la recuerdas.",
+        "reset": "Restablecer mi contraseña",
+        "signIn": "Iniciar sesión de nuevo",
+        "title": "{{email}} ya tiene una cuenta."
+      },
       "offer": "¿Eres nuevo? Puedes crear una cuenta para {{email}} con esta contraseña.",
-      "refused": "No pudimos crear una cuenta con ese correo y esa contraseña.",
       "retrySignIn": "Prefiero intentar iniciar sesión de nuevo",
       "rule": "Una contraseña nueva necesita al menos 8 caracteres y no puede ser una común.",
       "tooShort": "Una cuenta nueva necesita una contraseña de al menos 8 caracteres."

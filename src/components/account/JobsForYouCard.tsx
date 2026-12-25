@@ -27,12 +27,12 @@
  * visit shows three skeleton rows at the rows' own height, so nothing jumps.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Bell, BookmarkCheck, BookmarkPlus, ExternalLink, Loader2, Sparkles } from "lucide-react";
+import { Bell, BookmarkCheck, BookmarkPlus, ExternalLink, Loader2, Sparkles, ThumbsDown } from "lucide-react";
 import { toast } from "sonner";
 import { findResumeMatches, fitTier, type ResumeMatch, type ResumeMatchResult } from "@/lib/resume-matches";
-import { saveJobToTracker, saveSearchWithAlert, enrichTrackedJob, SAVED_SEARCH_LIMIT, SEARCHES_CHANGED_EVENT } from "@/lib/account-job-actions";
+import { saveJobToTracker, saveSearchWithAlert, enrichTrackedJob, undoTrackerSave, SAVED_SEARCH_LIMIT, SEARCHES_CHANGED_EVENT } from "@/lib/account-job-actions";
 import { readSavedSearches } from "@/lib/saved-searches-read";
 import { FollowButton } from "@/components/account/CompaniesYouFollow";
 import { searchToQuery } from "@/lib/job-search-params";
@@ -43,7 +43,7 @@ import { boardBudgetRefusal, markBoardBudgetRefused, readBoardBudgetRefusal, use
 import { withTimeout } from "@/lib/account-reads";
 import { employerToken } from "@/lib/tracker-intel";
 import { CloseWindowLine, CurvesFailedLine, useFillCurves } from "@/components/account/ClosingSoon";
-import { readJfyLast, writeJfyLast, type JfyLast } from "@/lib/jobs-for-you-last";
+import { markJfySeen, readJfyHidden, readJfyLast, readJfySeenBase, setJfyHidden, writeJfyLast, type JfyLast } from "@/lib/jobs-for-you-last";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** Rows shown, and matches kept: the spares replace a job tracked since the board was read. */
@@ -87,10 +87,37 @@ export interface JobsForYouCardProps {
   onTracked?: (row: Record<string, unknown>, opts?: { update?: boolean }) => void;
   /** The job title read from the résumé (null when none could be read), for Companies you follow. */
   onRole?: (role: string | null) => void;
+  /** A save undone from its toast: the tracker row (by id) and the board job it held are gone. */
+  onUntracked?: (rowId: string, jobId: string) => void;
 }
 
-export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, onTracked, onRole }: JobsForYouCardProps) {
+/** The kept list's ids and day: the "New" base for an account with no seen list yet. */
+function keptIdsOf(userId: string, text: string, industry: string | null): { at: number; ids: string[] } | null {
+  if (text.length < 100) return null;
+  const l = readJfyLast(userId, text, industry);
+  return l ? { at: l.at, ids: l.result.matches.map((m) => m.id) } : null;
+}
+
+/**
+ * "New" rows first within each run of one fit tier, nothing else moved: the
+ * ranking's own order (fit, and a title out of reach for the résumé's years
+ * demoted below those in reach) is kept between runs.
+ */
+export function newFirstWithinTier<M extends { id: string; fit: number | null }>(rows: readonly M[], isNew: (id: string) => boolean): M[] {
+  const out: M[] = [];
+  let run: M[] = [];
+  const flush = () => { out.push(...run.filter((m) => isNew(m.id)), ...run.filter((m) => !isNew(m.id))); run = []; };
+  for (const m of rows) {
+    if (run.length > 0 && fitTier(run[0].fit) !== fitTier(m.fit)) flush();
+    run.push(m);
+  }
+  flush();
+  return out;
+}
+
+export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, onTracked, onRole, onUntracked }: JobsForYouCardProps) {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const lng = i18n.language;
   const text = (resumeText ?? "").trim();
   const [fresh, setResult] = useState<ResumeMatchResult | null>(null);
@@ -105,12 +132,28 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
   const trackedRef = useRef(trackedJobIds);
   trackedRef.current = trackedJobIds;
 
+  // NOT FOR ME, AND NEW SINCE YESTERDAY (acct round 5, X5): per account, in
+  // this browser (lib/jobs-for-you-last). The base is read once per visit,
+  // before today's rows are recorded, so the chips hold steady all day.
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(() => readJfyHidden(userId));
+  const hiddenRef = useRef(hidden);
+  hiddenRef.current = hidden;
+  const [seenBase, setSeenBase] = useState<ReadonlySet<string> | null>(() => readJfySeenBase(userId, keptIdsOf(userId, text, industry)));
+  const seenFor = useRef(userId);
+  useEffect(() => {
+    if (seenFor.current === userId) return;
+    seenFor.current = userId;
+    setHidden(readJfyHidden(userId));
+    setSeenBase(readJfySeenBase(userId, keptIdsOf(userId, text, industry)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
+
   useEffect(() => {
     if (text.length < 100) { setResult(null); setLast(null); setFailed(false); return; }
     let cancelled = false;
     const cached = attempt === 0 ? readCache(text, industry) : null;
     // Too many of the kept matches tracked since: read again for the next best.
-    const left = (cached?.matches ?? []).filter((m) => !trackedRef.current.has(m.id)).length;
+    const left = (cached?.matches ?? []).filter((m) => !trackedRef.current.has(m.id) && !hiddenRef.current.has(m.id)).length;
     if (cached && (left >= SHOWN || cached.matches.length < KEPT)) { setResult(cached); setLast(null); setFailed(false); return; }
     setResult(null);
     setLast(readJfyLast(userId, text, industry));
@@ -118,7 +161,8 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
     // A standing board refusal is said, not asked again (never retried on its own).
     if (boardBudgetRefusal()) { setFailed(true); return; }
     // Each read inside has its own 15-second clock; this one bounds the whole card.
-    withTimeout(findResumeMatches(text, industry, { top: KEPT, skip: trackedRef.current }), 60_000).then(
+    const skip = new Set([...trackedRef.current, ...hiddenRef.current]);
+    withTimeout(findResumeMatches(text, industry, { top: KEPT, skip }), 60_000).then(
       (r) => { if (!cancelled) { setResult(r); setLast(null); writeCache(text, industry, r); writeJfyLast(userId, text, industry, r); } },
       async (e) => {
         const refused = await readBoardBudgetRefusal(e).catch(() => null);
@@ -179,7 +223,15 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
   // A JOB ALREADY TRACKED IS NOT A SUGGESTION (2026-12-21): the next best
   // match takes its place. One saved from this card during the visit keeps
   // its row, marked "In tracker", so nothing moves under the reader's hand.
-  const rows = (result?.matches ?? []).filter((m) => saved.has(m.id) || !trackedJobIds.has(m.id)).slice(0, SHOWN);
+  // "Not for me" rows leave at once; the next spare (KEPT) takes the place.
+  const isNew = (id: string) => !!seenBase && !seenBase.has(id);
+  const rows = newFirstWithinTier(
+    (result?.matches ?? []).filter((m) => saved.has(m.id) || (!trackedJobIds.has(m.id) && !hidden.has(m.id))),
+    isNew,
+  ).slice(0, SHOWN);
+  const newCount = rows.filter((m) => isNew(m.id) && !saved.has(m.id)).length;
+  const shownKey = rows.map((m) => m.id).join("|");
+  useEffect(() => { if (shownKey) markJfySeen(userId, shownKey.split("|")); }, [shownKey, userId]);
   const allTracked = !!result && rows.length === 0 && result.fitFailed === 0 && (result.matches.length > 0 || (result.skipped ?? 0) > 0);
 
   // APPLY BEFORE IT CLOSES: each employer's usual window, one batched read.
@@ -201,7 +253,14 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
     if (!r.ok) { toast.error(t("accountView.jfySaveFailed", "Couldn't save that job. Try again.")); return; }
     setSaved((s) => new Set(s).add(m.id));
     if (r.already) { toast(t("accountView.jfyAlreadyTracked", "Already in your tracker.")); return; }
-    toast.success(t("accountView.jfySaved", "Saved to your application tracker."));
+    // NOT A DEAD END (acct round 5, X6): Undo takes the row back out, View
+    // opens the tracker, and the row's next button becomes Apply.
+    const rowId = r.row ? String(r.row.id ?? "") : "";
+    toast.success(t("accountView.jfySaved", "Saved to your application tracker."), {
+      duration: 8000,
+      ...(rowId ? { action: { label: t("accountView.undo", "Undo"), onClick: () => void undo(m, rowId) } } : {}),
+      cancel: { label: t("accountView.jfyViewTracker", "View in tracker"), onClick: () => navigate("/account#pipeline") },
+    });
     if (r.row) {
       onTracked?.(r.row);
       // The board's follow-on: the description onto the row, then its fit.
@@ -211,6 +270,28 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
         if (Object.keys(extra).length > 0) onTracked?.({ ...r.row, ...extra }, { update: true });
       });
     }
+  };
+
+  const undoing = useRef<Set<string>>(new Set());
+  const undo = async (m: ResumeMatch, rowId: string) => {
+    if (undoing.current.has(rowId)) return;
+    undoing.current.add(rowId);
+    const out = await withTimeout(undoTrackerSave(userId, rowId)).catch(() => "failed" as const);
+    undoing.current.delete(rowId);
+    if (out === "failed") { toast.error(t("accountView.jfyUndoFailed", "Couldn't undo that. The job is still in your tracker.")); return; }
+    // Moved on from Saved since (another tab, the tracker): an application is never deleted by an Undo.
+    if (out === "moved") { toast(t("accountView.jfyUndoMoved", "That job has moved on from Saved, so it stays in your tracker.")); return; }
+    setSaved((s) => { const n = new Set(s); n.delete(m.id); return n; });
+    onUntracked?.(rowId, m.id);
+    toast(t("accountView.jfyUndone", "Taken out of your tracker."));
+  };
+
+  const notForMe = (m: ResumeMatch) => {
+    setHidden(setJfyHidden(userId, m.id, true));
+    toast(t("accountView.jfyHiddenDone", "We won't show {{title}} again.", { title: m.title }), {
+      duration: 8000,
+      action: { label: t("accountView.undo", "Undo"), onClick: () => setHidden(setJfyHidden(userId, m.id, false)) },
+    });
   };
 
   const emailMe = async () => {
@@ -294,7 +375,26 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
           <span className="ml-auto text-xs text-muted-foreground">{t("accountView.jfyTotal", "{{n}} live", { n: fmtCount(result.boardTotal, { lng }) })}</span>
         ) : null}
       </div>
-      {sub && <p className="text-xs text-muted-foreground mb-3">{sub}</p>}
+      {sub && <p className="text-xs text-muted-foreground mb-2">{sub}</p>}
+      {newCount > 0 && (
+        <p className="text-xs font-semibold text-primary mb-2" data-jfy-new-count={newCount}>
+          {t("accountView.jfyNewCount", { count: newCount, n: fmtCount(newCount, { lng }), defaultValue: "{{n}} new since yesterday" })}
+        </p>
+      )}
+      {/* THE EMAIL SWITCH IS IN THE HEADER (acct round 5, X6): under six rows it sat two screens down on a phone. */}
+      {result?.search && (
+        <button
+          type="button"
+          onClick={() => void emailMe()}
+          disabled={alertShown === "busy" || alertShown === "on"}
+          aria-pressed={alertShown === "on"}
+          data-jfy-alert={alertShown}
+          className="mb-3 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary/40 bg-card px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10 disabled:cursor-default"
+        >
+          {alertShown === "busy" ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Bell className="w-3.5 h-3.5" aria-hidden="true" />}
+          {alertShown === "on" ? t("accountView.jfyAlertDone", "Emailing you new matches daily") : t("accountView.jfyEmailMe", "Email me new matches like these")}
+        </button>
+      )}
 
       {failed && refusal && !updating ? (
         <p className="py-2 text-sm text-muted-foreground" role="status" data-board-refused>
@@ -367,13 +467,25 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                     <div className="min-w-0 flex-1">
                     <div className="flex items-start gap-2">
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-foreground leading-snug">{m.title}</p>
+                        <p className="text-sm font-medium text-foreground leading-snug">
+                          {page ? (
+                            <Link to={page} className="hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded" data-jfy-title>{m.title}</Link>
+                          ) : m.applyUrl ? (
+                            <a href={m.applyUrl} target="_blank" rel="noopener noreferrer" className="hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded" data-jfy-title>{m.title}</a>
+                          ) : m.title}
+                        </p>
                         <p className="text-xs text-muted-foreground">
                           {m.company}
                           {m.location ? ` · ${m.location}` : ""}
                           {days !== null ? ` · ${days === 0 ? t("accountView.jfyPostedToday", "posted today") : t("accountView.jfyPostedDays", { count: days, n: fmtCount(days, { lng }), defaultValue: "posted {{n}}d ago" })}` : ""}
                         </p>
                       </div>
+                      {/* First seen since yesterday (X5). */}
+                      {isNew(m.id) && !isTracked && (
+                        <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary" data-jfy-new>
+                          {t("accountView.jfyNew", "New")}
+                        </span>
+                      )}
                       {/* The label alone, as the board prints it: 20 is already a strong fit, and "20%" read as a bad score. */}
                       {tier && (
                         <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${tier === "strong" ? "bg-success/10 text-success" : tier === "possible" ? "bg-warning/10 text-warning" : "bg-muted text-muted-foreground"}`}>
@@ -396,21 +508,45 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
                         aria-label={isTracked
                           ? t("accountView.jfyTrackedLabel", "{{title}} is in your tracker", { title: m.title })
                           : t("accountView.jfySaveLabel", "Save {{title}} to your tracker", { title: m.title })}
-                        className={`inline-flex min-h-9 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${isTracked ? "bg-success/10 text-success" : "border border-primary/40 text-primary hover:bg-primary/10"} disabled:cursor-default`}
+                        className={`inline-flex min-h-11 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${isTracked ? "bg-success/10 text-success" : "border border-primary/40 text-primary hover:bg-primary/10"} disabled:cursor-default`}
                       >
                         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : isTracked ? <BookmarkCheck className="w-3.5 h-3.5" /> : <BookmarkPlus className="w-3.5 h-3.5" />}
                         {isTracked ? t("accountView.jfyTracked", "In tracker") : t("accountView.jfySave", "Save to tracker")}
                       </button>
-                      {page ? (
-                        <Link to={page} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted">
+                      {/* Saved: the next step is the application itself, the row's one filled button (X6). */}
+                      {isTracked && m.applyUrl ? (
+                        <a
+                          href={m.applyUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={t("accountView.jfyApplyLabel", "Apply for {{title}} at {{company}} (opens the employer's page)", { title: m.title, company: m.company })}
+                          className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+                          data-jfy-apply
+                        >
+                          {t("accountView.jfyApply", "Apply")} <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        </a>
+                      ) : page ? (
+                        <Link to={page} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted">
                           {t("accountView.jfyOpen", "Open")}
                         </Link>
                       ) : m.applyUrl ? (
-                        <a href={m.applyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted">
+                        <a href={m.applyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted">
                           {t("accountView.jfyOpen", "Open")} <ExternalLink className="w-3 h-3" />
                         </a>
                       ) : null}
                       <FollowButton userId={userId} token={employerToken(m.id)} company={m.company} />
+                      {!isTracked && (
+                        <button
+                          type="button"
+                          onClick={() => notForMe(m)}
+                          aria-label={t("accountView.jfyNotForMeLabel", "Not for me: hide {{title}} at {{company}}", { title: m.title, company: m.company })}
+                          className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted"
+                          data-jfy-not-for-me
+                        >
+                          <ThumbsDown className="w-3.5 h-3.5" aria-hidden="true" />
+                          {t("accountView.jfyNotForMe", "Not for me")}
+                        </button>
+                      )}
                     </div>
                   </li>
                 );
@@ -433,18 +569,6 @@ export function JobsForYouCard({ userId, resumeText, industry, trackedJobIds, on
             <Link to={boardHref} className="inline-flex min-h-10 items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
               {t("accountView.jfySeeAll", "See all on the board")}
             </Link>
-            {result.search && (
-              <button
-                type="button"
-                onClick={() => void emailMe()}
-                disabled={alertShown === "busy" || alertShown === "on"}
-                data-jfy-alert={alertShown}
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-primary/40 bg-card px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/10 disabled:cursor-default"
-              >
-                {alertShown === "busy" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Bell className="w-4 h-4" />}
-                {alertShown === "on" ? t("accountView.jfyAlertDone", "Emailing you new matches daily") : t("accountView.jfyEmailMe", "Email me new matches like these")}
-              </button>
-            )}
           </div>
         </>
       )}

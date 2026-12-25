@@ -44,8 +44,13 @@
     "continue": "Magpatuloy",
     "create": {
       "button": "Gumawa ng bagong account",
+      "existing": {
+        "body": "I-type ang password nito at mag-sign in, o i-reset ang password kung hindi mo na ito maalala.",
+        "reset": "I-reset ang password ko",
+        "signIn": "Mag-sign in ulit",
+        "title": "May account na ang {{email}}."
+      },
       "offer": "Bago ka rito? Puwede kang gumawa ng account para sa {{email}} gamit ang password na ito.",
-      "refused": "Hindi kami makagawa ng account gamit ang email at password na iyan.",
       "retrySignIn": "Subukang mag-sign in ulit sa halip",
       "rule": "Kailangan ng bagong password ng hindi bababa sa 8 character at hindi ito puwedeng karaniwang password.",
       "tooShort": "Kailangan ng bagong account ang password na hindi bababa sa 8 character."

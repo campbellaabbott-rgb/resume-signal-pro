@@ -101,7 +101,7 @@ export function FollowButton({ userId, token, company, compact = false }: { user
       aria-label={on ? t("accountView.followingLabel", "You follow {{company}}", { company }) : t("accountView.followLabel", "Follow {{company}}", { company })}
       className={compact
         ? `mt-1 inline-flex items-center gap-1 text-xs font-medium transition-colors disabled:cursor-default ${on ? "text-success" : "text-primary hover:underline"}`
-        : `inline-flex min-h-9 items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-default ${on ? "border-success/30 bg-success/10 text-success" : "border-border text-foreground hover:bg-muted"}`}
+        : `inline-flex min-h-11 items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-default ${on ? "border-success/30 bg-success/10 text-success" : "border-border text-foreground hover:bg-muted"}`}
       data-follow={on ? "on" : "off"}
     >
       {busy ? <Loader2 className={compact ? "w-3 h-3 animate-spin" : "w-3.5 h-3.5 animate-spin"} /> : on ? <Building2 className={compact ? "w-3 h-3" : "w-3.5 h-3.5"} /> : <Plus className={compact ? "w-3 h-3" : "w-3.5 h-3.5"} />}
