@@ -471,7 +471,12 @@ function AccountPage() {
     },
   });
   // The résumé text matching should use, in explicit-choice-first order.
-  const matchingResume = matching.text
+  // A paste under the one minimum (an 80-99 character one saved before acct
+  // round 4) cannot be fit-scored: matching falls back to the pinned or latest
+  // scan, and with neither the welcome card asks for the résumé again (acct
+  // round 5), instead of Jobs for you asking with no way to see why.
+  const pasteShort = !!matching.text && matching.text.trim().length < MIN_RESUME_CHARS;
+  const matchingResume = (pasteShort ? null : matching.text)
     ?? pinnedScan?.resume_text ?? null;
   // With nothing pinned, the newest scan that HOLDS its text (S10-066). A
   // homepage rescan stores no text, so the newest scan alone left the gap
@@ -577,6 +582,15 @@ function AccountPage() {
   const skillGap = useMemo(() => skillGapOf(applications, gapBasis, freshFits), [applications, gapBasis, freshFits]);
   // ACC1: pipeline lane filter over the tracker ("" = all stages).
   const [appFilter, setAppFilter] = useState<string>("");
+  // The row an add just made, outlined once and scrolled to (acct round 5, X16).
+  const [justAdded, setJustAdded] = useState<string | null>(null);
+  useEffect(() => {
+    if (!justAdded) return;
+    const el = document.getElementById(`app-row-${justAdded}`);
+    try { el?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); } catch { /* old browser */ }
+    const tm = setTimeout(() => setJustAdded(null), 2500);
+    return () => clearTimeout(tm);
+  }, [justAdded]);
   // Every row the account tracks, read or not yet read (S10-069).
   const trackedTotal = appsTotal !== null ? Math.max(appsTotal, applications.length) : applications.length;
   const stageCounts = useMemo(() => {
@@ -988,6 +1002,9 @@ function AccountPage() {
         const now = (res.data as unknown as Application[] | null)?.[0];
         if (now) {
           setApplications((prev) => (prev.some((x) => x.id === now.id) ? prev.map((x) => (x.id === now.id ? { ...x, ...now } : x)) : [now, ...prev]));
+          if (appFilter && appFilter !== now.status) setAppFilter("");
+          setJustAdded(now.id);
+          toast.success(t("accountView.trackerMovedApplied", "Moved {{company}} to Applied.", { company: now.company }));
           return true;
         }
       }
@@ -1011,6 +1028,18 @@ function AccountPage() {
     // A link that gave its posting gets its fit at once, as a board save does.
     const fitWith = version?.resume_text ?? gapResume;
     if (row.job_posting && fitWith) fitRowNow(row, row.job_posting, fitWith);
+    // SAID, AND NEVER HIDDEN (acct round 5, X16): the add made no sound, and a
+    // stage filter that did not match hid the new row, so a second Add got
+    // "Already in your tracker". The filter steps aside, the row is outlined
+    // and scrolled to, and the toast names it with Undo.
+    if (appFilter && appFilter !== row.status) setAppFilter("");
+    setJustAdded(row.id);
+    toast.success(row.role
+      ? t("accountView.trackerAdded", "Added {{company}} · {{role}} to your tracker.", { company: row.company, role: row.role })
+      : t("accountView.trackerAddedCompany", "Added {{company}} to your tracker.", { company: row.company }), {
+      duration: UNDO_MS,
+      action: { label: t("accountView.undo", "Undo"), onClick: () => deleteRef.current(row.id) },
+    });
     return true;
   };
 
@@ -1093,6 +1122,24 @@ function AccountPage() {
     if (added) {
       setAppsOffset((o) => o + 1);
       setAppsTotal((n) => (n === null ? n : n + 1));
+    }
+  };
+
+  // A Jobs for you save undone from its toast (acct round 5, X6): the row
+  // leaves the tracker on the page, and the job may be suggested again.
+  const onJobUntracked = (rowId: string, jobId: string) => {
+    const had = applications.some((a) => a.id === rowId);
+    setApplications((prev) => prev.filter((a) => a.id !== rowId));
+    setGoalRows((prev) => (prev ? prev.filter((r) => r.id !== rowId) : prev));
+    if (!applications.some((a) => a.id !== rowId && a.job_id === jobId)) setAllTrackedIds((prev) => {
+      if (!prev?.has(jobId)) return prev;
+      const next = new Set(prev);
+      next.delete(jobId);
+      return next;
+    });
+    if (had) {
+      setAppsOffset((o) => Math.max(0, o - 1));
+      setAppsTotal((n) => (n === null ? n : Math.max(0, n - 1)));
     }
   };
 
@@ -1220,6 +1267,10 @@ function AccountPage() {
       action: { label: t("accountView.undo", "Undo"), onClick: () => { if (settled) return; settle(); restore(); } },
     });
   };
+
+  // The add's Undo runs later, against the rows as they are then.
+  const deleteRef = useRef(deleteApplication);
+  deleteRef.current = deleteApplication;
 
   const [labelEditing, setLabelEditing] = useState<string | null>(null);
   const [labelDraft, setLabelDraft] = useState("");
@@ -1572,6 +1623,7 @@ function AccountPage() {
             industry={matchIndustry}
             trackedJobIds={trackedJobIds}
             onTracked={onJobTracked}
+            onUntracked={onJobUntracked}
             onRole={setResumeRole}
           /></AccountCardBoundary>
         )}
@@ -1675,12 +1727,12 @@ function AccountPage() {
               ) : null;
             })()}
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
-              <button type="button" onClick={() => setAppFilter("")}
+              <button type="button" onClick={() => setAppFilter("")} aria-pressed={appFilter === ""}
                 className={`text-[11px] px-2.5 py-1 rounded-full border transition-colors ${appFilter === "" ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"}`}>
                 {t("accountPage.laneAll", "All")} {trackedTotal}
               </button>
               {APP_STATUSES.filter((st) => (stageCounts[st] ?? 0) > 0).map((st) => (
-                <button key={st} type="button" onClick={() => setAppFilter(appFilter === st ? "" : st)}
+                <button key={st} type="button" onClick={() => setAppFilter(appFilter === st ? "" : st)} aria-pressed={appFilter === st}
                   className={`text-[11px] px-2.5 py-1 rounded-full border transition-colors ${appFilter === st ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"}`}>
                   {t(`accountPage.status.${st}`, st)} {stageCounts[st]}
                 </button>
@@ -1692,7 +1744,7 @@ function AccountPage() {
                 // The version sent when it holds its text, else the matching résumé (acct 2026-12-24).
                 const rowResume = version?.resume_text ?? gapResume;
                 return (
-                <div key={a.id} className="border border-border/50 rounded-lg px-3 py-2">
+                <div key={a.id} id={`app-row-${a.id}`} data-just-added={justAdded === a.id ? "" : undefined} className={`border rounded-lg px-3 py-2 scroll-mt-28 transition-shadow ${justAdded === a.id ? "border-primary ring-2 ring-primary/40" : "border-border/50"}`}>
                   {/* Wraps at 360px: the controls drop under the name instead of squeezing it (ease audit 2026-12-19). */}
                   <div className="flex flex-wrap items-center gap-2" data-testid="tracker-row-strip">
                   <div className="flex-1 min-w-[12rem]">
@@ -2269,17 +2321,22 @@ function AccountPage() {
             </span>
             <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
               {(matching.scanId || matching.text) && (
-                <button onClick={() => void saveMatching({ scanId: null, text: null }, t("accountPage.matchingReset", "Back to your latest scan."))} className="text-[11px] text-muted-foreground hover:text-foreground underline">
+                <button onClick={() => void saveMatching({ scanId: null, text: null }, t("accountPage.matchingReset", "Back to your latest scan."))} className="inline-flex items-center coarse:min-h-11 text-[11px] text-muted-foreground hover:text-foreground underline">
                   {t("accountPage.matchingResetButton", "Reset to latest scan")}
                 </button>
               )}
               {fileImport.button}
-              <button onClick={() => setPasteOpen((v) => !v)} className="text-[11px] text-primary hover:underline">
+              <button onClick={() => setPasteOpen((v) => !v)} className="inline-flex items-center coarse:min-h-11 text-[11px] text-primary hover:underline">
                 {pasteOpen ? t("accountPage.matchingClose", "Close") : t("accountPage.matchingPaste", "Paste a résumé")}
               </button>
             </div>
           </div>
           {fileImport.panel}
+          {pasteShort && (
+            <p className="text-xs text-warning mt-2" data-testid="matching-paste-short">
+              {t("accountView.matchingPasteShort", "This pasted résumé is too short to match jobs ({{have}} of {{need}} characters). Paste the whole résumé or upload the file.", { have: fmtCount(matching.text!.trim().length, { lng }), need: fmtCount(MIN_RESUME_CHARS, { lng }) })}
+            </p>
+          )}
           <p className="text-[11px] text-muted-foreground mt-1">
             {scansWithText.length > 0
               ? t("accountPage.matchingNote", "The job board's fit ranking and your email match alerts are both grounded in this document. Pin a scan below, or paste the exact résumé you're sending out.")

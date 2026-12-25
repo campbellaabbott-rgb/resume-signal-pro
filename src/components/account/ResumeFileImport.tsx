@@ -148,7 +148,8 @@ export function useResumeFileImport({ onUse, immediate = false, primary = false 
         data-testid="resume-file-button"
         className={primary
           ? "inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:cursor-wait disabled:opacity-80"
-          : "inline-flex items-center gap-1 text-xs text-primary hover:underline disabled:cursor-wait"}
+          // A touch-size button, not a 24px text link (acct round 5).
+          : "inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-primary/40 bg-card px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10 disabled:cursor-wait"}
       >
         {busy ? <Loader2 className={primary ? "w-4 h-4 animate-spin" : "w-3.5 h-3.5 animate-spin"} /> : <FileUp className={primary ? "w-4 h-4" : "w-3.5 h-3.5"} />}
         {busy ? t("accountView.fileReading", "Reading your file…") : primary ? t("accountView.welcomeUpload", "Upload my résumé (PDF or Word)") : t("accountView.fileUpload", "Upload PDF or Word")}
