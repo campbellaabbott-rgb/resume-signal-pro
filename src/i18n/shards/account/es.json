@@ -367,6 +367,11 @@
     "notesRetry": "Reintentar",
     "notesCount": "{{n}} de {{max}} caracteres",
     "notesInSummary": "tus notas",
-    "matchingSavedOverScan": "Guardado. Ahora la coincidencia usa tu texto editado en lugar del escaneo, y un escaneo nuevo no lo reemplazará hasta que restablezcas."
+    "matchingSavedOverScan": "Guardado. Ahora la coincidencia usa tu texto editado en lugar del escaneo, y un escaneo nuevo no lo reemplazará hasta que restablezcas.",
+    "ivhNotes": "Tus notas:",
+    "matchingFileOverScan": "Guardado. Ahora la coincidencia usa este archivo en lugar del escaneo, y un escaneo nuevo no lo reemplazará hasta que restablezcas.",
+    "compareThisScan": "Comparar el escaneo del {{date}}, puntuación {{score}}",
+    "doInterviewNoDate": "{{company}} está en Entrevista: ¿cuándo es la entrevista?",
+    "doAddInterviewDate": "Añadir la fecha"
   }
 }

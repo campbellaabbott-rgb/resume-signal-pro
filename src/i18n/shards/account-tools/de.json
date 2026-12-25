@@ -183,6 +183,8 @@
     "pastePostingFailed": "Die Stellenanzeige wurde nicht gespeichert. Versuchen Sie es in einer Minute erneut.",
     "mktTooLittle": "Wir haben {{n}} Stellenanzeigen gelesen, aber sie sagen noch zu wenig über Anforderungen oder Gehalt, um hier etwas zu zeigen.",
     "mktWorkIn": "In meinen Lebenslauf einarbeiten",
-    "prepStartFrom": "Beginnen Sie mit Ihrem Lebenslauf:"
+    "prepStartFrom": "Beginnen Sie mit Ihrem Lebenslauf:",
+    "prepNotesTitle": "Ihre Notizen",
+    "prepNotesLine": "Ihre Notizen:"
   }
 }

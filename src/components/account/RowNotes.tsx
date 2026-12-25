@@ -71,6 +71,17 @@ export function RowNotes({ appId, company, initial, onSaved }: {
 
   // A pending save still goes out when the row unmounts (a reload or another view).
   useEffect(() => () => { if (timer.current) { clearTimeout(timer.current); void save(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // ...and when the tab is closed or put away within the wait (r9 #15): a phone
+  // that switches app fires visibilitychange, a closing tab pagehide.
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  useEffect(() => {
+    const flush = () => { if (timer.current) void saveRef.current(); };
+    const onVis = () => { if (document.visibilityState === "hidden") flush(); };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVis);
+    return () => { window.removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", onVis); };
+  }, []);
 
   if (gone) return null;
   const id = `row-notes-${appId}`;

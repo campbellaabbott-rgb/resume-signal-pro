@@ -184,6 +184,8 @@
     "pastePostingFailed": "L'offre n'a pas été enregistrée. Réessayez dans une minute.",
     "mktTooLittle": "Nous avons lu {{n}} offres, mais elles en disent trop peu sur les exigences ou la rémunération pour les montrer ici.",
     "mktWorkIn": "Les intégrer à mon CV",
-    "prepStartFrom": "Partez de votre CV :"
+    "prepStartFrom": "Partez de votre CV :",
+    "prepNotesTitle": "Vos notes",
+    "prepNotesLine": "Vos notes :"
   }
 }

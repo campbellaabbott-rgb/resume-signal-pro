@@ -184,6 +184,8 @@
     "pastePostingFailed": "La oferta no se guardó. Inténtalo de nuevo en un minuto.",
     "mktTooLittle": "Leímos {{n}} ofertas, pero dicen demasiado poco sobre requisitos o salario para mostrarlo aquí todavía.",
     "mktWorkIn": "Incluirlos en mi currículum",
-    "prepStartFrom": "Parte de tu currículum:"
+    "prepStartFrom": "Parte de tu currículum:",
+    "prepNotesTitle": "Tus notas",
+    "prepNotesLine": "Tus notas:"
   }
 }

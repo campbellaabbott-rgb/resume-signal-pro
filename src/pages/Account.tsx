@@ -57,7 +57,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SavedSearchNews } from "@/components/account/SavedSearchNews";
 import { AccountView, useAccountView } from "@/components/account/AccountView";
 import type { AccountViewName } from "@/lib/account-views";
-import { orderTrackerRows, CLOSED_STAGES } from "@/lib/account-views";
+import { orderTrackerRows, CLOSED_STAGES, OPEN_PREP_EVENT, prepAnchorId } from "@/lib/account-views";
 import { AddApplication, type NewApplication } from "@/components/account/AddApplication";
 // The observation-window floor, imported rather than re-typed: /jobs declares
 // it, every surface that publishes a fourteen-day fill claim reads the same
@@ -476,9 +476,15 @@ function AccountPage() {
     void saveMatching({ scanId: null, text: null }, t("accountPage.matchingReset", "Back to your latest scan."), { ...matching });
   };
   // A PDF or Word file read into the matching résumé, saved by the paste's own path.
+  // Over a scan (pinned or the latest) it says the scan is replaced and offers
+  // Undo, as saving the paste box does (r8 #17); over a pasted résumé, Undo too,
+  // so one file never loses the text it replaced (r9 #17).
   const fileImport = useResumeFileImport({
     onUse: async (text) => {
-      const ok = await saveMatching({ scanId: null, text }, t("accountPage.matchingSaved", "Saved. Matching now uses this résumé."));
+      const overScan = !matching.text && !!(matching.scanId || latestResume);
+      const ok = await saveMatching({ scanId: null, text }, overScan
+        ? t("accountView.matchingFileOverScan", "Saved. Matching now uses this file instead of the scan, and a new scan won't replace it until you reset.")
+        : t("accountPage.matchingSaved", "Saved. Matching now uses this résumé."), overScan || matching.text ? { ...matching } : undefined);
       if (ok) setPasteOpen(false);
       return ok;
     },
@@ -614,6 +620,19 @@ function AccountPage() {
   }, [justAdded]);
   // A closed row someone is taken to opens the Closed group (acct round 6).
   const [closedOpen, setClosedOpen] = useState(false);
+  // A row moved into Closed re-mounts in the folded group and keyboard focus fell
+  // to the page (r6 #12): it goes to the row's own status box when the group is
+  // open, else to the Closed summary, so Undo or the next row is one Tab away.
+  const refocusRow = useRef<string | null>(null);
+  useEffect(() => {
+    const id = refocusRow.current;
+    if (!id) return;
+    refocusRow.current = null;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    const sel = document.getElementById(`app-row-${id}`)?.querySelector<HTMLElement>("select");
+    if (sel && !sel.closest("details:not([open])")) { sel.focus(); return; }
+    document.querySelector<HTMLElement>("[data-closed-rows] > summary")?.focus();
+  });
   // The row just moved to Interviewing with no date: it asks when, inline (X9).
   const [askInterview, setAskInterview] = useState<string | null>(null);
   // Every row the account tracks, read or not yet read (S10-069).
@@ -641,7 +660,7 @@ function AccountPage() {
   // must not miss), then quiet applications worth a nudge, then saved jobs
   // aging toward closure. Capped at 3; empty when the pipeline needs nothing.
   const doNext = useMemo(() => {
-    const items: Array<{ kind: "interview" | "followup" | "saved"; app: Application; n: number }> = [];
+    const items: Array<{ kind: "interview" | "undated" | "followup" | "saved"; app: Application; n: number }> = [];
     const today = new Date(); today.setHours(0, 0, 0, 0);
     // interview_at is stored as a UTC-midnight timestamp; parse the DATE part
     // at local midnight or today's interview disappears west of UTC (audit).
@@ -650,6 +669,12 @@ function AccountPage() {
       .filter((a) => a.interview_at && !INTERVIEW_OFF.has(a.status) && ivMs(a.interview_at) >= today.getTime())
       .sort((a, b) => ivMs(a.interview_at!) - ivMs(b.interview_at!));
     for (const a of upcoming) items.push({ kind: "interview", app: a, n: Math.round((ivMs(a.interview_at!) - today.getTime()) / 86_400_000) });
+    // Interviewing with no date: the inline ask was skipped once and never came
+    // back (r6 #10). Asked again here, newest move first.
+    const undated = applications
+      .filter((a) => a.status === "interviewing" && !a.interview_at)
+      .sort((a, b) => Date.parse(b.status_changed_at ?? b.applied_at) - Date.parse(a.status_changed_at ?? a.applied_at));
+    for (const a of undated) items.push({ kind: "undated", app: a, n: 0 });
     const quiet = applications
       .filter((a) => a.status === "applied" && daysQuiet(a) >= QUIET_NUDGE_DAYS)
       .sort(byFollowUpValue());
@@ -1306,6 +1331,7 @@ function AccountPage() {
     if (ask) { setAskInterview(app.id); if (appFilter && appFilter !== status) setAppFilter(""); }
     else if (askInterview === app.id) setAskInterview(null);
     const before = { status: app.status, status_changed_at: app.status_changed_at ?? null };
+    if (CLOSED_STAGES.has(status) && !CLOSED_STAGES.has(app.status)) refocusRow.current = app.id;
     const ok = await updateAppStatus(app.id, status);
     if (!ok && ask) setAskInterview((cur) => (cur === app.id ? null : cur));
     // The re-sort moves the row: it is outlined and scrolled to where it went.
@@ -1589,6 +1615,31 @@ function AccountPage() {
                         : t("accountView.doInterviewIn", { count: n, company: app.company, role: app.role, defaultValue: n === 1 ? "Interview with {{company}} tomorrow — {{role}}" : "Interview with {{company}} in {{count}} days — {{role}}" })}
                       <span className="text-xs font-semibold text-primary"> · {fmtDate(app.interview_at!.slice(0, 10), { lng })}</span>
                     </span>
+                  )}
+                  {/* One tap to the row's prep sheet, as the Upcoming interviews card has (r6 #11). */}
+                  {kind === "interview" && app.status === "interviewing" && (
+                    <a
+                      href={`#${prepAnchorId(app.id)}`}
+                      onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PREP_EVENT, { detail: app.id }))}
+                      aria-label={t("accountTools.ivCalPrepFor", "Open the interview prep sheet for {{company}}", { company: app.company })}
+                      className="inline-flex items-center coarse:min-h-11 text-xs text-primary border border-primary/40 rounded-full px-2 py-0.5 coarse:px-3 hover:bg-primary/10"
+                      data-do-prep={app.id}
+                    >
+                      {t("accountTools.ivCalPrep", "Prep sheet")}
+                    </a>
+                  )}
+                  {kind === "undated" && (
+                    <>
+                      <span>{t("accountView.doInterviewNoDate", "{{company}} is at Interviewing: when is the interview?", { company: app.company })}</span>
+                      <a
+                        href="#pipeline"
+                        onClick={() => { setAskInterview(app.id); setJustAdded(app.id); }}
+                        className="inline-flex items-center coarse:min-h-11 text-xs text-primary border border-primary/40 rounded-full px-2 py-0.5 coarse:px-3 hover:bg-primary/10"
+                        data-do-interview-date={app.id}
+                      >
+                        {t("accountView.doAddInterviewDate", "Add the date")}
+                      </a>
+                    </>
                   )}
                   {kind === "followup" && (
                     <>
@@ -2598,14 +2649,19 @@ function AccountPage() {
                 </p>
               <div className="space-y-1.5 max-h-56 overflow-y-auto">
                 {scans.map((s) => (
-                  <label key={s.id} data-testid="score-history-row" className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-sm border rounded-lg px-3 py-2 cursor-pointer transition-colors ${compareIds.includes(s.id) ? "border-primary/50 bg-primary/5" : "border-border/50 hover:bg-muted/20"}`}>
+                  // A row, not a <label>: a label around the name, Copy and Pin buttons gave the
+                  // compare box all of their words as its name, and a tap on them ticked it too (r10).
+                  <div key={s.id} data-testid="score-history-row" className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-sm border rounded-lg px-3 py-2 transition-colors ${compareIds.includes(s.id) ? "border-primary/50 bg-primary/5" : "border-border/50 hover:bg-muted/20"}`}>
+                    <label className="inline-flex min-h-9 cursor-pointer items-center gap-x-3">
                       <input
                         type="checkbox"
                         checked={compareIds.includes(s.id)}
                         onChange={() => toggleCompare(s.id)}
+                        aria-label={t("accountView.compareThisScan", "Compare the scan from {{date}}, score {{score}}", { date: fmtDate(s.created_at, { lng }), score: s.ats_score })}
                         className="accent-primary"
                       />
-                    <span className={`font-bold w-8 ${s.ats_score >= 70 ? "text-success" : s.ats_score >= 50 ? "text-warning" : "text-destructive"}`}>{s.ats_score}</span>
+                      <span className={`font-bold w-8 ${s.ats_score >= 70 ? "text-success" : s.ats_score >= 50 ? "text-warning" : "text-destructive"}`}>{s.ats_score}</span>
+                    </label>
                     <span className="text-muted-foreground text-xs flex-1 min-w-[8rem] truncate">
                       {labelEditing === s.id ? (
                         <input
@@ -2622,9 +2678,12 @@ function AccountPage() {
                         />
                       ) : (
                         <button
+                          type="button"
                           onClick={(e) => { e.preventDefault(); setLabelEditing(s.id); setLabelDraft(s.label ?? ""); }}
                           className="text-left hover:text-foreground transition-colors"
                           title={t("accountPage.nameTitle", "Click to name this version")}
+                          // With no name and no field the button shows only ✎: say what it does.
+                          aria-label={s.label || industryName(s.industry, t) ? undefined : t("accountPage.namePlaceholder", "Name this version…")}
                         >
                           {s.label
                             ? <span className="text-foreground font-medium">{s.label}</span>
@@ -2649,7 +2708,7 @@ function AccountPage() {
                       </button>
                     )}
                     <span className="text-[11px] text-muted-foreground shrink-0">{fmtDate(s.created_at, { lng })}</span>
-                  </label>
+                  </div>
                 ))}
               </div>
               {copyFallback?.key.startsWith("history:") && <CopyFallback text={copyFallback.text} onClose={() => setCopyFallback(null)} />}
