@@ -183,6 +183,7 @@
     "pastePostingMin": "Pelo menos {{n}} caracteres: cole o anúncio inteiro.",
     "pastePostingFailed": "O anúncio não foi salvo. Tente novamente em um minuto.",
     "mktTooLittle": "Lemos {{n}} vagas, mas elas dizem pouco demais sobre requisitos ou salário para mostrar aqui por enquanto.",
-    "mktWorkIn": "Incluir no meu currículo"
+    "mktWorkIn": "Incluir no meu currículo",
+    "prepStartFrom": "Comece pelo seu currículo:"
   }
 }

@@ -23,7 +23,7 @@ import { useTranslation } from "react-i18next";
 import { Activity, ClipboardCopy, GraduationCap, Loader2, Printer, Quote, CircleDashed } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { buildPrep, type PrepItem, type PrepModel, type PrepQuestion } from "@/lib/interview-prep";
+import { buildPrep, topicOf, type PrepItem, type PrepModel, type PrepQuestion } from "@/lib/interview-prep";
 import { rowIntel, type IntelRow } from "@/lib/tracker-intel";
 import { resumeFingerprint } from "@/lib/gap-report";
 import { date as fmtDate } from "@/lib/format";
@@ -89,6 +89,23 @@ export async function fetchPrepFit(posting: string, resume: string, jobId?: stri
   } catch (e) {
     return { fail: e instanceof ReadTimeout ? "timeout" : "failed" };
   }
+}
+
+/**
+ * THE RÉSUMÉ LINE TO ANSWER A QUESTION FROM (T14, acct round 9): the evidence
+ * the sheet already found for the requirement the question is about, quoted
+ * as written; for a gap, the line on that same requirement that comes
+ * closest. Null for "why us", the years question, and a requirement the
+ * résumé shows nothing for. No new read: the PrepItems already hold it.
+ */
+export function questionEvidence(q: PrepQuestion, m: Pick<PrepModel, "must" | "nice">): string | null {
+  if (!q.topic || q.kind === "why" || q.kind === "years") return null;
+  const topic = q.topic.toLowerCase();
+  const items = q.kind === "nice" ? [...m.nice, ...m.must] : [...m.must, ...m.nice];
+  const hit = items.find((it) => it.evidence && (q.kind === "gap"
+    ? (it.missingTerms[0] ?? "").toLowerCase() === topic
+    : topicOf(it).toLowerCase() === topic));
+  return hit?.evidence ?? null;
 }
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
@@ -201,7 +218,11 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false, onPost
     out.push(info.activelyHiring ? t("accountTools.prepHiring", "Actively hiring: more roles listed, or roles filled and staying down, on this employer's own job board.") : t("accountTools.prepNoSignal", "No hiring signal on record for this employer."));
     if (info.pay) out.push(t("accountTools.prepPay", "Pay stated in the posting: {{pay}}", { pay: info.pay }));
     out.push("", t("accountTools.prepQuestionsTitle", "Questions to expect"));
-    m.questions.forEach((q, i) => out.push(`${i + 1}. ${questionText(q)}`));
+    m.questions.forEach((q, i) => {
+      out.push(`${i + 1}. ${questionText(q)}`);
+      const ev = questionEvidence(q, m);
+      if (ev) out.push(`   ${t("accountTools.prepStartFrom", "Start from your résumé:")} "${ev}"`);
+    });
     return out.join("\n");
   };
 
@@ -321,7 +342,20 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false, onPost
               {model.questions.some((q) => q.kind !== "why") && <div data-prep="questions">
                 <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">{t("accountTools.prepQuestionsTitle", "Questions to expect")}</h4>
                 <ol className="list-decimal space-y-1.5 pl-5 text-sm text-foreground">
-                  {model.questions.map((q, i) => <li key={`${q.kind}-${i}`}>{questionText(q)}</li>)}
+                  {model.questions.map((q, i) => {
+                    const ev = questionEvidence(q, model);
+                    return (
+                      <li key={`${q.kind}-${i}`}>
+                        {questionText(q)}
+                        {ev && (
+                          <span className="mt-0.5 flex items-start gap-1.5 text-xs text-muted-foreground" data-prep-start-from>
+                            <Quote className="mt-0.5 w-3 h-3 shrink-0" />
+                            <span><span className="font-semibold">{t("accountTools.prepStartFrom", "Start from your résumé:")}</span> <q className="text-foreground">{ev}</q></span>
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ol>
               </div>}
 

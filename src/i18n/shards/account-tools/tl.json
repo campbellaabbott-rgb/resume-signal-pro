@@ -182,6 +182,7 @@
     "pastePostingMin": "Hindi bababa sa {{n}} na character: i-paste ang buong posting.",
     "pastePostingFailed": "Hindi na-save ang posting. Subukan ulit pagkalipas ng isang minuto.",
     "mktTooLittle": "Nabasa namin ang {{n}} posting, pero masyadong kaunti pa ang sinasabi nila tungkol sa hinihingi o bayad para maipakita rito.",
-    "mktWorkIn": "Isama ang mga ito sa résumé ko"
+    "mktWorkIn": "Isama ang mga ito sa résumé ko",
+    "prepStartFrom": "Magsimula sa résumé mo:"
   }
 }
