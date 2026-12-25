@@ -2,7 +2,8 @@
 - [x] Checkout is exactly 82ad765b2; no ledger re-run needed. Never-apply files untouched.
 - [x] Applied 20261225100000 unchanged as drizzle 0306; byte-exact copy and self-check passed. Live read-back confirms nullable text notes, 2,000-character bound, RLS enabled, no anonymous read and member update privileges.
 - [x] Deployed all nine requested functions; all live OPTIONS responses return 200 and the exact requested x-fn-build.
-- [ ] Publish frontend and check the live version.
+- [x] Frontend publish requested for resumebooster.work. Publication scheduled successfully; subsequent homepage check serves 82ad765b27ae0d2c035f80fa4d81bb5aa00b8ea4.
+- [x] Existing tracker/account regression file passed all 21 tests; latest preview build OK. Owner confirmed deployment only; older critical pitch-writing finding left unchanged.
 
 # Deployment checklist 12ed70e2c — 2026-12-21
 - [x] Checkout is exactly 12ed70e2c; no ledger re-run needed. No migrations in this round; never-apply files untouched.
