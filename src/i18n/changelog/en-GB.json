@@ -1803,6 +1803,58 @@
     "interviewsOpenTheirPrepSheetAndAddToYourCalendar": {
       "title": "Interviews open their prep sheet and add to your calendar",
       "description": "Each upcoming interview in your account now links straight to its prep sheet. Add to calendar saves a calendar file made on your own device, with nothing sent to us or anyone else, and a Google Calendar link opens with only the role, the company and the date filled in. Your settings no longer show a morning email box for the Apply Agent, which is switched off, so the box did nothing."
+    },
+    "checkFitNamesRealSkillsAndCountsYourYearsFromTheDatesOnYourResume": {
+      "title": "Check fit names real skills to add, and counts your years from the dates on your CV",
+      "description": "What to add, under a Check fit, sometimes listed words from the posting's template, such as headings, hiring steps, benefits or the location line. It now lists only real skills: on 75 live postings, 430 such words were dropped and all but one of 1,304 real skills were kept, and the scores did not change. Your years of experience are now read from date ranges written the way LinkedIn and most CVs write them, such as June 2017 - December 2020 or 06/2017 – 12/2020, and jobs that overlap are counted once. This applies wherever we score your fit, including when Claude or ChatGPT checks it through our connector."
+    },
+    "browsingTheJobBoardNoLongerUsesUpYourCheckFit": {
+      "title": "Browsing the job board no longer uses up your Check fit",
+      "description": "The board ranks jobs by your fit as you browse, and that ranking used the same hourly allowance as your own Check fit clicks, so after some browsing a Check fit could be refused. Your own Check fit now has its own allowance, apart from the ranking. If a check is refused, the next one tells you at once instead of trying again, and a refused check no longer stops the board ranking jobs for you for an hour."
+    },
+    "aSearchForACityAndItsStateStaysInThatState": {
+      "title": "A search for a city and its state stays in that state, in our connector too",
+      "description": "A search for Austin, TX, Chicago, IL or Denver, CO could show jobs in a town of the same name in another state, such as Austin, MN or Denver, NC. Those are now left out, while jobs that name no state are kept, so real jobs in the city are not lost. Job alerts follow the same rule. When you ask Claude or ChatGPT to search through our connector, it now passes on the state you gave, and if it asks for a tool by a name we don't have, the answer lists only the tools it can use."
+    },
+    "pagesOpenFasterTheJobBoardLoads61FilesInsteadOf101": {
+      "title": "Pages open faster: the job board now loads 61 files instead of 101",
+      "description": "Each page now tells your browser everything it needs the moment the page arrives, instead of letting it discover more pieces one after another. The job board loads 61 files where it used to load 101, the CV checker 52 instead of 95, your account 90 instead of 145 and the pricing page 31 instead of 39, and your browser knows about every one of them from the start, where before most were found only after others had loaded. Your account also stops asking our servers the same thing twice, such as how many scan credits you have, so it opens sooner."
+    },
+    "matchingReadsYourCityWhatToSearchForAndTheYearsAJobAsksFor": {
+      "title": "Matching reads more of your CV: your city, what to search for, and the years a job asks for",
+      "description": "When we match jobs to your CV, as in Jobs for you, we read where you live from the top of it and choose search terms from the work you do. On 362 real CV headers, we now find the right place, or rightly find none, on all 362, where before we got 182 right. On 129 CVs, we now choose good search terms for 127, up from 82, including CVs that open with an objective and those of people changing careers. When a job's listing gives no minimum years of experience, we now read it from the description: of 41 such jobs that state one, we read 27 and got none wrong, and a minimum the listing already gives is never replaced."
+    },
+    "checkFitIsEasierOnAPhoneAndSaysWhyACheckDidNotWork": {
+      "title": "Check fit is easier on a phone, and says why a check didn't work",
+      "description": "On a touch screen, the Check fit button and the link beside it are now 44 pixels tall, up from 24, so a near miss no longer opens the job instead. Typing in its paste boxes no longer makes an iPhone zoom in. When a check fails, it now says why: offline, it tells you so and checks again by itself when you reconnect; if a check takes too long, it says your connection is probably slow; and it blames our side only when the fault is ours. At the hourly limit, it tells you the time your checks come back, such as 1:11 PM, in your own language. A scanned or unreadable CV file now opens the box to paste your CV text, ready to type in, and a job with no employer name shows only its title."
+    },
+    "signingUpIsClearerAndAMistypedPasswordNoLongerStartsANewAccount": {
+      "title": "Signing up is clearer, and a mistyped password no longer starts a new account",
+      "description": "When the sign-in page can't sign you in, it now offers to create an account first, and the main button and Enter do just that. If you mistype your password, we tell you the email already has an account and offer to sign in again or reset your password, instead of acting as if a new account were on its way. Forgot password stands out only after a wrong password. In your account, the welcome card now leads with uploading your CV, a readable file is saved at once, and the card then makes way for Jobs for you. Fields in your account no longer make an iPhone zoom in, and where a browser blocks copying, Copy buttons select the text for you instead."
+    },
+    "yourAccountOpensAtOnceAndJobsForYouShowsYourLastListWhileItUpdates": {
+      "title": "Your account opens at once, and Jobs for you shows your last list while it updates",
+      "description": "Today no longer waits for your settings to load; it appears as soon as your scans, tracker and week are ready, and while your account opens you see its outline instead of a bare spinner. Jobs for you now shows the last list you saw, from up to 7 days ago, straight away, with a note saying how old it is while a fresh list loads, and if the update fails the list stays with a Try again button. That list is kept only in your browser and is cleared when you sign out. Your tracker shows placeholder rows while it loads, instead of saying you track 0 jobs. Download all my data now includes the offers and notes kept in this browser, and tells you what it saved and how many parts it could not read."
+    },
+    "jobsForYouShowsWhatIsNewSinceYesterdayAndSavingAJobHasUndo": {
+      "title": "Jobs for you shows what's new since yesterday, and saving a job has Undo",
+      "description": "Jobs for you now marks new jobs with a New label and says how many arrived since yesterday. Saving a job shows a notice with Undo and View in tracker, and a job you saved offers Apply as its next step. Each job title opens the job, and Not for me hides a job you don't want, also with Undo. Adding a job to your tracker yourself now offers Undo as well, and the new row is outlined and scrolled into view; if a stage filter would have hidden it, the filter is cleared. On a touch screen, the buttons in Jobs for you are now 44 pixels tall."
+    },
+    "yourTrackerListsJobsInTheOrderYouActOnThemAndAsksForTheInterviewDate": {
+      "title": "Your tracker lists jobs in the order you act on them, and asks for the interview date",
+      "description": "Your tracker now puts offers first, then interviews with the soonest at the top, then the applications that have waited longest, then saved jobs. Rejected jobs and jobs with no response fold into a Closed group that shows how many it holds, and moving a job there offers Undo. When you move a job to interviewing, the row asks for the interview date, which you can skip, and once you save it the interview shows on Today. Each row now shows short labels, such as the date of its stage, whether the posting is still up, your fit and when to follow up, with the longer details one tap away. Delete now sits inside Details, away from the stage control, and keeps its Undo. On a touch screen every control on a row is at least 44 pixels tall, and a screen reader names the job each control belongs to."
+    },
+    "backFromAnEmployersSiteYourAccountAsksIfYouApplied": {
+      "title": "Back from an employer's site? Your account asks if you applied",
+      "description": "When you open an employer's job page from your account, for example from Do next, a saved job or Jobs for you, coming back to the tab now asks once whether you applied. Yes moves the job to Applied with today's date, or adds it to your tracker, and Not yet changes nothing. It still asks if your phone closed the tab in the meantime. Apply in the application co-pilot no longer marks a job as applied the moment you click it; it asks when you come back instead. If you deleted the job while you were away, it offers to add it back as applied rather than doing so silently. Your account's heading now reads Your job search, with your email on a quieter line below, and Sign out has moved into Settings."
+    },
+    "privateNotesOnEveryJobInYourTrackerAndAResumeLineUnderEachInterviewQuestion": {
+      "title": "Private notes on every job in your tracker, and a line from your CV under each interview question",
+      "description": "Each job in your tracker now has a notes box under Details that only you can see. It saves by itself a moment after you stop typing, shows Saving, Saved or Try again, holds up to 2,000 characters, and is included in Download all my data. Interview prep now puts a line from your CV under each question, as a place to start your answer, both on screen and on the sheet you copy or print. Pinning or unpinning a scan now has Undo, and editing over a pinned scan tells you so, with Undo."
+    },
+    "accountFixesUndoForSavedSearchesReceiptsOnIPhoneAndAMatchingResumeYouCanEdit": {
+      "title": "Account fixes: Undo for saved searches, receipts that open on iPhone, and a matching CV you can edit",
+      "description": "Deleting a saved search now gives you a few seconds to undo it, and Today lists your saved searches by name, with a link to manage them. On an iPhone, Receipt in your orders now opens, and a failed order lookup says what went wrong in your language. After you reach a limit, Your market and Know your number come back with Try again once the limit resets, and Work these into my CV takes the missing terms straight to the CV builder. The CV we match jobs against can now be viewed or edited, and resetting it asks first and has Undo. The retired apply agent no longer shows anywhere in your account, and old links to it open Applications. Follow company now sits on the job's row in your tracker."
     }
   }
 }

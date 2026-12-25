@@ -23,6 +23,19 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  { id: "pagesOpenFasterTheJobBoardLoads61FilesInsteadOf101", date: "2026-12-25", tags: ["improved"] },
+  { id: "matchingReadsYourCityWhatToSearchForAndTheYearsAJobAsksFor", date: "2026-12-25", tags: ["improved"] },
+  { id: "checkFitIsEasierOnAPhoneAndSaysWhyACheckDidNotWork", date: "2026-12-25", tags: ["improved", "fixed"] },
+  { id: "signingUpIsClearerAndAMistypedPasswordNoLongerStartsANewAccount", date: "2026-12-25", tags: ["improved", "fixed"] },
+  { id: "yourAccountOpensAtOnceAndJobsForYouShowsYourLastListWhileItUpdates", date: "2026-12-25", tags: ["improved"] },
+  { id: "jobsForYouShowsWhatIsNewSinceYesterdayAndSavingAJobHasUndo", date: "2026-12-25", tags: ["new", "improved"] },
+  { id: "yourTrackerListsJobsInTheOrderYouActOnThemAndAsksForTheInterviewDate", date: "2026-12-25", tags: ["improved"] },
+  { id: "backFromAnEmployersSiteYourAccountAsksIfYouApplied", date: "2026-12-25", tags: ["new", "improved"] },
+  { id: "privateNotesOnEveryJobInYourTrackerAndAResumeLineUnderEachInterviewQuestion", date: "2026-12-25", tags: ["new"] },
+  { id: "accountFixesUndoForSavedSearchesReceiptsOnIPhoneAndAMatchingResumeYouCanEdit", date: "2026-12-25", tags: ["fixed", "improved"] },
+  { id: "checkFitNamesRealSkillsAndCountsYourYearsFromTheDatesOnYourResume", date: "2026-12-25", tags: ["improved", "fixed"] },
+  { id: "browsingTheJobBoardNoLongerUsesUpYourCheckFit", date: "2026-12-25", tags: ["fixed"] },
+  { id: "aSearchForACityAndItsStateStaysInThatState", date: "2026-12-25", tags: ["fixed"] },
   { id: "checkFitRemembersYourResumeForAWeekAndWaitsForASlowDescription", date: "2026-12-24", tags: ["improved", "fixed"] },
   { id: "yourTrackerChecksYourFitOnEveryJobScoresPastedLinksAndLetsYouUndo", date: "2026-12-24", tags: ["new", "improved"] },
   { id: "interviewsOpenTheirPrepSheetAndAddToYourCalendar", date: "2026-12-24", tags: ["new"] },
