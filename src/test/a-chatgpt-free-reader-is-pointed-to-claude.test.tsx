@@ -13,8 +13,8 @@
  *
  * @vitest-environment jsdom
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, waitFor, act } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, waitFor, act, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { readFileSync } from "node:fs";
@@ -44,6 +44,10 @@ import { HomeAiSection } from "../components/home/HomeAiSection";
 import { MCP_CHATGPT_PLAN_RULE, MCP_HOSTS, MCP_PAGE_HOSTS, SIGN_IN_UNKNOWN } from "../config/mcp-tools";
 
 vi.setConfig({ testTimeout: 30_000 });
+// The pages read on mount; unmount and let those reads settle inside the test,
+// so no state update lands after the file's jsdom is torn down (an unhandled
+// "window is not defined" that failed a CI shard with every test passing).
+afterEach(async () => { cleanup(); await act(async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0)); }); });
 const SLOW = { timeout: 4000 } as const;
 const ROOT = resolve(__dirname, "../..");
 const LOCALES = ["en", "en-GB", "de", "es", "fr", "hi", "nl", "pt", "tl"] as const;
