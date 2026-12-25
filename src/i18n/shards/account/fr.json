@@ -367,6 +367,11 @@
     "notesRetry": "Réessayer",
     "notesCount": "{{n}} caractères sur {{max}}",
     "notesInSummary": "vos notes",
-    "matchingSavedOverScan": "Enregistré. La correspondance utilise désormais votre texte modifié au lieu de l'analyse, et une nouvelle analyse ne le remplacera pas tant que vous ne réinitialisez pas."
+    "matchingSavedOverScan": "Enregistré. La correspondance utilise désormais votre texte modifié au lieu de l'analyse, et une nouvelle analyse ne le remplacera pas tant que vous ne réinitialisez pas.",
+    "ivhNotes": "Vos notes :",
+    "matchingFileOverScan": "Enregistré. La correspondance utilise désormais ce fichier au lieu de l'analyse, et une nouvelle analyse ne le remplacera pas tant que vous ne réinitialisez pas.",
+    "compareThisScan": "Comparer l'analyse du {{date}}, score {{score}}",
+    "doInterviewNoDate": "{{company}} est à l'étape Entretien : quand a lieu l'entretien ?",
+    "doAddInterviewDate": "Ajouter la date"
   }
 }

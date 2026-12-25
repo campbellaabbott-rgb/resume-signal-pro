@@ -18,7 +18,7 @@
  * nothing is sent to the employer or anyone else.
  */
 import { useEffect, useMemo, useState } from "react";
-import { OPEN_PREP_EVENT, prepAnchorId } from "@/lib/account-views";
+import { OPEN_PREP_EVENT, notesLine, prepAnchorId } from "@/lib/account-views";
 import { useTranslation } from "react-i18next";
 import { Activity, ClipboardCopy, GraduationCap, Loader2, Printer, Quote, CircleDashed } from "lucide-react";
 import { toast } from "sonner";
@@ -44,6 +44,8 @@ export interface PrepRow extends IntelRow {
   company: string;
   role?: string | null;
   interview_at?: string | null;
+  /** The member's own notes on the row (U10): read-only here, the sheet's last section. */
+  notes?: string | null;
 }
 
 export interface InterviewPrepPanelProps {
@@ -198,6 +200,8 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false, onPost
     }
   };
 
+  // The row's own notes (who the recruiter is, what was said), as typed.
+  const myNotes = (app.notes ?? "").trim();
   /** The sheet as plain text: what Copy puts on the clipboard and Print lays out. */
   const sheetText = (m: PrepModel): string => {
     const out: string[] = [title];
@@ -223,6 +227,7 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false, onPost
       const ev = questionEvidence(q, m);
       if (ev) out.push(`   ${t("accountTools.prepStartFrom", "Start from your résumé:")} "${ev}"`);
     });
+    if (myNotes) out.push("", t("accountTools.prepNotesTitle", "Your notes"), myNotes);
     return out.join("\n");
   };
 
@@ -295,6 +300,11 @@ function InterviewPrepBody({ app, resumeText, intel, defaultOpen = false, onPost
           <h3 className="text-sm font-semibold text-foreground">{title}</h3>
           {app.interview_at && (
             <p className="text-xs text-muted-foreground">{t("accountTools.prepWhen", "Interview: {{when}}", { when: interviewDay(app.interview_at, lng) })}</p>
+          )}
+          {notesLine(myNotes) && (
+            <p className="mt-1 text-xs text-muted-foreground break-words" data-prep-notes>
+              <span className="font-semibold">{t("accountTools.prepNotesLine", "Your notes:")}</span> {notesLine(myNotes)}
+            </p>
           )}
 
           {!posting ? (

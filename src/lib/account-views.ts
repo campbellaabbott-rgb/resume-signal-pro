@@ -99,3 +99,13 @@ export function orderTrackerRows<R extends OrderedRow>(rows: readonly R[]): { li
   });
   return { live: live.map((x) => x.r), closed };
 }
+
+/** Notes as one short read-only line: whitespace folded, cut at a word near `max`. */
+export function notesLine(notes: string | null | undefined, max = 140): string | null {
+  const one = (notes ?? "").replace(/\s+/g, " ").trim();
+  if (!one) return null;
+  if (one.length <= max) return one;
+  const cut = one.slice(0, max);
+  const sp = cut.lastIndexOf(" ");
+  return `${(sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,.;:–—-]+$/, "")}…`;
+}

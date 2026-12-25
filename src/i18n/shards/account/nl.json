@@ -352,6 +352,11 @@
     "notesRetry": "Opnieuw proberen",
     "notesCount": "{{n}} van {{max}} tekens",
     "notesInSummary": "je notities",
-    "matchingSavedOverScan": "Opgeslagen. Matching gebruikt nu je bewerkte tekst in plaats van de scan, en een nieuwe scan vervangt die pas als je reset."
+    "matchingSavedOverScan": "Opgeslagen. Matching gebruikt nu je bewerkte tekst in plaats van de scan, en een nieuwe scan vervangt die pas als je reset.",
+    "ivhNotes": "Je notities:",
+    "matchingFileOverScan": "Opgeslagen. Matching gebruikt nu dit bestand in plaats van de scan, en een nieuwe scan vervangt het pas als je reset.",
+    "compareThisScan": "De scan van {{date}} vergelijken, score {{score}}",
+    "doInterviewNoDate": "{{company}} staat op ‘In gesprek’: wanneer is het gesprek?",
+    "doAddInterviewDate": "Datum toevoegen"
   }
 }

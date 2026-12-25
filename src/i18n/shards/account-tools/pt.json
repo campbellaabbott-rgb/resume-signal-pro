@@ -184,6 +184,8 @@
     "pastePostingFailed": "O anúncio não foi salvo. Tente novamente em um minuto.",
     "mktTooLittle": "Lemos {{n}} vagas, mas elas dizem pouco demais sobre requisitos ou salário para mostrar aqui por enquanto.",
     "mktWorkIn": "Incluir no meu currículo",
-    "prepStartFrom": "Comece pelo seu currículo:"
+    "prepStartFrom": "Comece pelo seu currículo:",
+    "prepNotesTitle": "Suas notas",
+    "prepNotesLine": "Suas notas:"
   }
 }

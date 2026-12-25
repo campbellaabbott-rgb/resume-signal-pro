@@ -183,6 +183,8 @@
     "pastePostingFailed": "The posting wasn't saved. Try again in a minute.",
     "mktTooLittle": "We read {{n}} postings, but they say too little about requirements or pay to show here yet.",
     "mktWorkIn": "Work these into my CV",
-    "prepStartFrom": "Start from your CV:"
+    "prepStartFrom": "Start from your CV:",
+    "prepNotesTitle": "Your notes",
+    "prepNotesLine": "Your notes:"
   }
 }

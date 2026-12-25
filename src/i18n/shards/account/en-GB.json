@@ -352,6 +352,11 @@
     "notesRetry": "Try again",
     "notesCount": "{{n}} of {{max}} characters",
     "notesInSummary": "your notes",
-    "matchingSavedOverScan": "Saved. Matching now uses your edited text instead of the scan, and a new scan won't replace it until you reset."
+    "matchingSavedOverScan": "Saved. Matching now uses your edited text instead of the scan, and a new scan won't replace it until you reset.",
+    "ivhNotes": "Your notes:",
+    "matchingFileOverScan": "Saved. Matching now uses this file instead of the scan, and a new scan won't replace it until you reset.",
+    "compareThisScan": "Compare the scan from {{date}}, score {{score}}",
+    "doInterviewNoDate": "{{company}} is at Interviewing: when is the interview?",
+    "doAddInterviewDate": "Add the date"
   }
 }

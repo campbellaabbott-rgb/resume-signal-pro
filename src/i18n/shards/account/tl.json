@@ -117,7 +117,7 @@
     "insightsSourceService": "Ipinadala ng apply agent",
     "insightsSourceManual": "Mga trabahong ikaw ang nagdagdag",
     "insightsMonth": "Na-apply ngayong buwan",
-    "insightsRate": "Reply rate",
+    "insightsRate": "Bahagdan ng sagot",
     "insightsRateNeed": "Ipinapakita mula {{min}} aplikasyon",
     "insightsMedian": "Karaniwang paghihintay ng sagot",
     "insightsMedianNeed": "Ipinapakita mula {{min}} sagot na may petsa",
@@ -352,6 +352,11 @@
     "notesRetry": "Subukan ulit",
     "notesCount": "{{n}} sa {{max}} na character",
     "notesInSummary": "mga tala mo",
-    "matchingSavedOverScan": "Na-save. Ang in-edit mong teksto na ang gamit sa pagtutugma sa halip na ang scan, at hindi ito papalitan ng bagong scan hangga't hindi ka nagre-reset."
+    "matchingSavedOverScan": "Na-save. Ang in-edit mong teksto na ang gamit sa pagtutugma sa halip na ang scan, at hindi ito papalitan ng bagong scan hangga't hindi ka nagre-reset.",
+    "ivhNotes": "Ang mga tala mo:",
+    "matchingFileOverScan": "Na-save. Ang file na ito na ang gamit sa pagtutugma sa halip na ang scan, at hindi ito papalitan ng bagong scan hangga't hindi ka nagre-reset.",
+    "compareThisScan": "Ikumpara ang scan noong {{date}}, iskor {{score}}",
+    "doInterviewNoDate": "Nasa Interview na ang {{company}}: kailan ang interview?",
+    "doAddInterviewDate": "Idagdag ang petsa"
   }
 }

@@ -183,6 +183,8 @@
     "pastePostingFailed": "De vacaturetekst is niet bewaard. Probeer het over een minuut opnieuw.",
     "mktTooLittle": "We lazen {{n}} vacatures, maar ze zeggen nog te weinig over eisen of salaris om hier te tonen.",
     "mktWorkIn": "Verwerk deze in mijn cv",
-    "prepStartFrom": "Begin bij je cv:"
+    "prepStartFrom": "Begin bij je cv:",
+    "prepNotesTitle": "Je notities",
+    "prepNotesLine": "Je notities:"
   }
 }

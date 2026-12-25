@@ -352,6 +352,11 @@
     "notesRetry": "Erneut versuchen",
     "notesCount": "{{n}} von {{max}} Zeichen",
     "notesInSummary": "Ihre Notizen",
-    "matchingSavedOverScan": "Gespeichert. Der Abgleich nutzt jetzt Ihren bearbeiteten Text statt des Scans, und ein neuer Scan ersetzt ihn erst, wenn Sie zurücksetzen."
+    "matchingSavedOverScan": "Gespeichert. Der Abgleich nutzt jetzt Ihren bearbeiteten Text statt des Scans, und ein neuer Scan ersetzt ihn erst, wenn Sie zurücksetzen.",
+    "ivhNotes": "Ihre Notizen:",
+    "matchingFileOverScan": "Gespeichert. Der Abgleich nutzt jetzt diese Datei statt des Scans, und ein neuer Scan ersetzt sie erst, wenn Sie zurücksetzen.",
+    "compareThisScan": "Den Scan vom {{date}} vergleichen, Punktzahl {{score}}",
+    "doInterviewNoDate": "{{company}} steht auf „Im Gespräch“: Wann ist das Gespräch?",
+    "doAddInterviewDate": "Datum eintragen"
   }
 }

@@ -25,7 +25,7 @@ import type { MouseEvent } from "react";
 import { CalendarClock, CalendarPlus, GraduationCap, History } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { date as fmtDate } from "@/lib/format";
-import { OPEN_PREP_EVENT, prepAnchorId } from "@/lib/account-views";
+import { OPEN_PREP_EVENT, notesLine, prepAnchorId } from "@/lib/account-views";
 import { downloadInterviewIcs, googleCalendarUrl } from "@/lib/interview-calendar";
 import {
   INTERVIEW_OFF, calendarDaysUntil, interviewSignals, isUpcomingInterview,
@@ -37,6 +37,8 @@ interface AppRow extends TrackedApplication {
   company: string;
   role?: string | null;
   interview_at?: string | null;
+  /** The member's own notes on the row (U10): the recruiter's name is what matters on the day. */
+  notes?: string | null;
 }
 
 /** `shownAbove`: rows whose interview the page already names in Do next, so one interview is not announced twice in a row. */
@@ -146,6 +148,11 @@ export function InterviewsHub({ applications, shownAbove }: { applications: AppR
                       {dayLabel(a.interview_at!.slice(0, 10) + "T00:00:00")} · {fmtDate(a.interview_at!.slice(0, 10), { lng: i18n.language })}
                     </span>
                   </div>
+                  {notesLine(a.notes) && (
+                    <p className="mt-0.5 text-[12px] text-muted-foreground break-words" data-interview-notes>
+                      <span className="font-medium">{t("accountView.ivhNotes", "Your notes:")}</span> {notesLine(a.notes)}
+                    </p>
+                  )}
                   <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
                     {/* The prep panel renders only at Interviewing. */}
                     {a.status === "interviewing" && (
