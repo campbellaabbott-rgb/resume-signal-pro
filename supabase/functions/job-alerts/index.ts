@@ -16,7 +16,8 @@
 //   unsubscribe the digest's one-click pattern (_shared/unsubscribe-link.ts).
 //   send        (the scheduler only, x-email-cron) mails each confirmed alert
 //               its new openings since the last mail, in the saved-search
-//               digest's words, at most daily, never a posting twice.
+//               digest's words, at most daily, never a posting twice;
+//               up to ten listed, the new ones first (digest-more-jobs.ts).
 //
 // Pending alerts are never mailed anything but their one confirmation, and an
 // address on suppressed_emails is never mailed at all.
@@ -44,13 +45,16 @@ import { networkBucket } from "../_shared/network-bucket.ts";
 // sibling function does not bundle. Never edit the copies; cp the originals.
 import { DIGEST_COPY, formatCount } from "./digest-copy.ts";
 import { postedDaysAgo } from "./digest-posted.ts";
+// A byte-identical copy of ../send-search-digest/more-jobs.ts (more jobs in each mail, 2026-12-25).
+import { EXTRA_WINDOW_DAYS, SHOWN_MAX, pickExtras, plainText, widenTitleQuery } from "./digest-more-jobs.ts";
 import { alertBoardUrl, alertKey, alertLabel, labelAsWatched, normaliseAlertParams, normaliseEmail, type AlertParams } from "./alert.ts";
 import { ACCOUNT_COPY, CONFIRM_COPY, alertLanguage } from "./copy.ts";
 
 // 2026-12-19.1: re-stamp only, so a deploy of what changed since 2026-12-12.4 (digest-copy.ts, digest-posted.ts, this file) can be told from the live build.
 // 2026-12-20.1 (debug round, 2026-12-20): a mail call that throws is a refused send (given back, or the sign-up asked again), never the end of the run; an alert the run never reached is due the next hour; a U.S. ZIP is watched as its state.
 // 2026-12-22.1: re-stamp only; two commits after 89abf0e9 changed this function under the 12-20.1 stamp.
-const FN_BUILD = "job-alerts.2026-12-22.1";
+// 2026-12-25.1 (owner 12-25, "more jobs in each email", feat/1225-digest-more-jobs): the alert mail lists up to 10 postings, as the saved-search digest now does: the new ones (the count, 10 shown, was 5), then "still open and matching your search" (the alert's own filters, not new, never mailed to it, newest first, 30 days), then "similar roles" (digest-more-jobs.ts widenTitleQuery), each recorded in job_alert_sent; still sent only when something is new; a plain-text part beside the HTML.
+const FN_BUILD = "job-alerts.2026-12-25.1";
 const SITE_URL = "https://resumebooster.work";
 const FROM = "Resume Booster <reports@resumebooster.work>";
 const corsHeaders = {
@@ -95,7 +99,6 @@ const RUN_MAX = 400;
 const RUN_BUDGET_MS = 100_000;
 const BOARD_CALL_MS = 20_000;
 const CANDIDATES = 60;
-const SHOWN = 5;
 
 const escapeHtml = (t: unknown) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
@@ -302,7 +305,7 @@ Deno.serve(async (req) => {
         // A daily alert (20261212100000) reads about a day: the claim is due 20 hours after the last.
         const weekAgo = Date.now() - 7 * 86_400_000;
         const since = a.ja_prev_sent_at ?? new Date(Math.max(weekAgo, Date.parse(a.ja_confirmed_at ?? "") || weekAgo)).toISOString();
-        const callBoard = (extra: Record<string, unknown>) => fetch(boardBase, {
+        const askBoard = (extra: Record<string, unknown>, windowed: boolean) => fetch(boardBase, {
           method: "POST",
           signal: AbortSignal.timeout(BOARD_CALL_MS),
           headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}`, "Content-Type": "application/json", ...searchCallerHeader("digest"), ...readerProof },
@@ -310,7 +313,8 @@ Deno.serve(async (req) => {
             action: "list", q: p.q, category: p.category, companies: p.companies, country: p.country,
             workMode: p.workMode, location: p.location, includeFacets: false, groupSimilar: false, ...extra,
           }),
-        }).then((r) => (r.ok ? r.json() : null)).then((j) => windowAnswer(j, since)).catch(() => null);
+        }).then((r) => (r.ok ? r.json() : null)).then((j) => (windowed ? windowAnswer(j, since) : j)).catch(() => null);
+        const callBoard = (extra: Record<string, unknown>) => askBoard(extra, true);
 
         const countRes = await callBoard({ countOnly: true, newSince: since }) as { total?: unknown; countCapped?: boolean } | null;
         const total = countRes?.total;
@@ -331,6 +335,36 @@ Deno.serve(async (req) => {
         const newCount = sawAll ? fresh.length : total - (all.length - fresh.length);
         const lowerBound = !sawAll && countRes?.countCapped === true;
 
+        // MORE JOBS IN EACH MAIL (owner, 2026-12-25; digest-more-jobs.ts): the
+        // saved-search digest's two sections below the new ones, while there is
+        // room. Best effort: a read that fails leaves its section out.
+        type AlertJob = (typeof all)[number];
+        const shownNew = fresh.slice(0, SHOWN_MAX);
+        const inMail = new Set<string>(ids);
+        let stillOpen: AlertJob[] = [];
+        let similar: AlertJob[] = [];
+        const room = () => SHOWN_MAX - shownNew.length - stillOpen.length - similar.length;
+        const extraSection = async (q: string | undefined, titlePhrase?: string): Promise<AlertJob[]> => {
+          if (room() <= 0 || Date.now() - startedAt > RUN_BUDGET_MS) return [];
+          const r = await askBoard({ ...(q !== undefined ? { q } : {}), limit: CANDIDATES, offset: 0, sort: "newest", maxAgeDays: EXTRA_WINDOW_DAYS }, false) as { jobs?: unknown } | null;
+          if (!Array.isArray(r?.jobs)) return [];
+          const rows = r!.jobs as AlertJob[];
+          const rIds = rows.map((j) => j.id).filter((x): x is string => typeof x === "string" && !!x);
+          const { data: was, error: wasErr } = rIds.length
+            ? await db.from("job_alert_sent").select("posting_id").eq("alert_id", a.ja_id).in("posting_id", rIds)
+            : { data: [], error: null };
+          if (wasErr) return [];
+          const exclude = new Set<string>([...inMail, ...(was ?? []).map((x: { posting_id: string }) => x.posting_id)]);
+          const picks = pickExtras(rows, { exclude, room: room(), windowDays: EXTRA_WINDOW_DAYS, titlePhrase });
+          for (const j of picks) inMail.add(j.id as string);
+          return picks;
+        };
+        stillOpen = await extraSection(undefined);
+        const widened = widenTitleQuery(p.q);
+        if (widened) similar = await extraSection(widened, widened);
+        const similarBoard = widened ? alertBoardUrl({ ...p, q: widened }) : "";
+        const similarUrl = widened ? `${similarBoard}${similarBoard.includes("?") ? "&" : "?"}utm_source=email&utm_medium=job_alert&utm_content=similar` : "";
+
         const lang = alertLanguage(a.ja_locale);
         const c = DIGEST_COPY[lang];
         const name = mailSafeText(labelAsWatched(a.ja_label, a.ja_params, p), 80) || c.tagline;
@@ -344,7 +378,7 @@ Deno.serve(async (req) => {
         // Sign-in comes back to the alert's own board (a path on this site, as Auth's safeNextPath accepts).
         const boardPath = (() => { const u = new URL(board); return `${u.pathname}${u.search}`; })();
         const accountUrl = `${SITE_URL}/auth?next=${encodeURIComponent(boardPath)}&utm_source=email&utm_medium=job_alert&utm_content=account`;
-        const rows = fresh.slice(0, SHOWN).map((j) => {
+        const rowsOf = (list: AlertJob[]) => list.map((j) => {
           const d = postedDaysAgo(j, runDay);
           const posted = d === null ? "" : d === 0 ? c.postedToday : d === 1 ? c.postedYesterday : c.postedDaysAgo(d);
           const rowUrl = j.id ? `${SITE_URL}/jobs?job=${encodeURIComponent(j.id)}&utm_source=email&utm_medium=job_alert` : j.applyUrl;
@@ -358,6 +392,18 @@ Deno.serve(async (req) => {
           <a href="${escapeHtml(rowUrl)}" style="font-size:12px;color:#2563eb;text-decoration:none;font-weight:600">${c.view}&nbsp;→</a>${saveUrl ? `<br><a href="${escapeHtml(saveUrl)}" style="font-size:12px;color:#64748b;text-decoration:none">${acct.save}</a>` : ""}
         </td></tr>`;
         }).join("");
+        const rows = rowsOf(shownNew);
+        const sectionHtml = (heading: string, note: string, list: AlertJob[]) => `
+      <p style="font-size:14px;font-weight:700;color:#0f172a;margin:22px 0 2px">${heading}</p>
+      <p style="font-size:12px;color:#64748b;margin:0 0 6px">${note}</p>
+      <table style="width:100%;border-collapse:collapse">${rowsOf(list)}</table>`;
+        const stillOpenHtml = stillOpen.length ? sectionHtml(c.stillOpenHeading, c.stillOpenNote, stillOpen) : "";
+        const similarHtml = similar.length && widened
+          ? `${sectionHtml(c.similarHeading(!!p.location), c.similarNote(escapeHtml(widened)), similar)}
+      <div style="text-align:center;margin:14px 0 4px">
+        <a href="${escapeHtml(similarUrl)}" style="display:inline-block;color:#2563eb;font-size:13px;font-weight:700;padding:8px 16px;border:1px solid #bfdbfe;border-radius:10px;text-decoration:none">${c.seeSimilar(escapeHtml(widened))}</a>
+      </div>`
+          : "";
         const html = `<!DOCTYPE html><html lang="${lang}"><body style="margin:0;padding:0;background:#f1f5f9;font-family:Helvetica,Arial,sans-serif">
   <div style="max-width:560px;margin:0 auto;padding:24px 16px">
     <div style="text-align:center;padding:0 0 14px">
@@ -367,10 +413,10 @@ Deno.serve(async (req) => {
     <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:22px">
       <p style="font-size:15px;color:#0f172a;margin:0 0 4px">${c.countLine(escapeHtml(shown), newCount, false)}</p>
       <p style="font-size:13px;color:#64748b;margin:0 0 16px">${c.lead(escapeHtml(name), newCount, false)}</p>
-      <table style="width:100%;border-collapse:collapse">${rows}</table>
+      <table style="width:100%;border-collapse:collapse">${rows}</table>${stillOpenHtml}
       <div style="text-align:center;margin:20px 0 4px">
         <a href="${escapeHtml(viewUrl)}" style="display:inline-block;background:#2563eb;color:#fff;font-size:14px;font-weight:700;padding:11px 22px;border-radius:10px;text-decoration:none">${c.seeAll(escapeHtml(shown))}</a>
-      </div>
+      </div>${similarHtml}
       <p style="font-size:12px;color:#94a3b8;text-align:center;margin:10px 0 0">${c.tip((text) => `<a href="${SITE_URL}/resume-checker?utm_source=email&amp;utm_medium=job_alert" style="color:#2563eb;text-decoration:none">${text}</a>`)}</p>
       <p style="font-size:12px;color:#94a3b8;text-align:center;margin:8px 0 0" data-alert-account="">${acct.tracker((text) => `<a href="${escapeHtml(accountUrl)}" style="color:#2563eb;text-decoration:none">${text}</a>`)}</p>
       <p style="font-size:12px;color:#94a3b8;text-align:center;margin:8px 0 0" data-alert-another="">${acct.another(
@@ -384,13 +430,33 @@ Deno.serve(async (req) => {
   </div>
 </body></html>`;
         const what = p.category ? (c.category[p.category] ?? null) : null;
+        // The same mail as plain text, for clients that show no HTML.
+        const rowText = (j: AlertJob) => {
+          const d = postedDaysAgo(j, runDay);
+          const posted = d === null ? "" : d === 0 ? c.postedToday : d === 1 ? c.postedYesterday : c.postedDaysAgo(d);
+          const rowUrl = j.id ? `${SITE_URL}/jobs?job=${encodeURIComponent(j.id)}&utm_source=email&utm_medium=job_alert` : j.applyUrl;
+          return `- ${j.title}\n  ${[j.company, j.location, posted].filter(Boolean).join(" · ")}\n  ${rowUrl}`;
+        };
+        const text = [
+          plainText(c.countLine(shown, newCount, false)),
+          plainText(c.lead(name, newCount, false)),
+          "",
+          ...shownNew.map(rowText),
+          ...(stillOpen.length ? ["", c.stillOpenHeading, c.stillOpenNote, ...stillOpen.map(rowText)] : []),
+          "",
+          `${plainText(c.seeAll(shown))}: ${viewUrl}`,
+          ...(similar.length && widened ? ["", plainText(c.similarHeading(!!p.location)), plainText(c.similarNote(widened)), ...similar.map(rowText), "", `${plainText(c.seeSimilar(widened))}: ${similarUrl}`] : []),
+          "",
+          plainText(c.tip((t) => `${t} (${SITE_URL}/resume-checker)`)),
+          plainText(acct.stop((t) => `${t}: ${unsubUrl}`)),
+        ].join("\n");
         const { error: sendErr } = await sendMail(resend, {
-          from: FROM, to: a.ja_email, reply_to: CUSTOMER_REPLY_TO, subject: c.subjectPlain(shown, newCount, what, name), html,
+          from: FROM, to: a.ja_email, reply_to: CUSTOMER_REPLY_TO, subject: c.subjectPlain(shown, newCount, what, name), html, text,
           headers: oneClickHeaders(oneClickUrl(Deno.env.get("SUPABASE_URL") ?? "", "job-alerts", unsubParams)),
         });
         if (sendErr) { console.error("[JOB-ALERTS] send refused:", String((sendErr as { message?: string }).message ?? "")); await giveBack(a); skipped++; continue; }
         sent++;
-        const mailed = fresh.map((j) => j.id).filter((x): x is string => !!x).map((posting_id) => ({ alert_id: a.ja_id, posting_id }));
+        const mailed = [...fresh, ...stillOpen, ...similar].map((j) => j.id).filter((x): x is string => !!x).map((posting_id) => ({ alert_id: a.ja_id, posting_id }));
         if (mailed.length) {
           const { error: recErr } = await db.from("job_alert_sent").upsert(mailed, { onConflict: "alert_id,posting_id" });
           if (recErr) console.error("[JOB-ALERTS] sent record failed:", recErr.message);

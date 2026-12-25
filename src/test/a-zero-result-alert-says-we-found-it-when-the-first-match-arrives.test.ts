@@ -96,16 +96,18 @@ describe("the subject of a zero-result alert's first match", () => {
 
   it("a read that failed is not never: the plain subject, and the mail still goes", async () => {
     install();
-    // The run reads this table twice: which postings went (a failure there gives
-    // the claim back, as it always has), then whether any ever did.
+    // The run reads this table three times: which postings went (a failure there
+    // gives the claim back, as it always has), which of the "still open" rows
+    // went (2026-12-25, more-jobs.ts; a failure leaves that section out), then
+    // whether any ever did.
     const realFrom = db.from.bind(db);
     let reads = 0;
     db.from = ((table: string) => {
-      if (table === "search_digest_sent" && ++reads === 2) db.faults.push({ table, op: "select", error: { code: "57014", message: "fake: timed out" } });
+      if (table === "search_digest_sent" && ++reads === 3) db.faults.push({ table, op: "select", error: { code: "57014", message: "fake: timed out" } });
       return realFrom(table);
     }) as typeof db.from;
     try { await run(); } finally { db.from = realFrom; }
-    expect(reads).toBe(2);
+    expect(reads).toBe(3);
     expect(sent).toHaveLength(1);
     expect(sent[0].subject).toBe("2 new nurse matches — Nurse jobs");
   });

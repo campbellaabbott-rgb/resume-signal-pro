@@ -168,10 +168,17 @@ describe("L10-02: the window is discovery time, and what was mailed is not maile
     install();
     board = echoing(1, [job("j1", "2026-10-03T00:00:00Z")]);
     await run();
-    expect(boardBodies.length).toBeGreaterThan(0);
-    for (const b of boardBodies) {
+    // The NEW window's calls; the "still open" section (2026-12-25, more-jobs.ts)
+    // asks newest-first inside a freshness window, never a discovery window.
+    const windowed = boardBodies.filter((b) => b.sort !== "newest");
+    expect(windowed.length).toBeGreaterThan(0);
+    for (const b of windowed) {
       expect(b.newSince, "the digest windowed on the employer's date").toBe(PREV);
-      expect(b).not.toHaveProperty("postedAfter");
+    }
+    for (const b of boardBodies) expect(b).not.toHaveProperty("postedAfter");
+    for (const b of boardBodies.filter((x) => x.sort === "newest")) {
+      expect(b).not.toHaveProperty("newSince");
+      expect(b.maxAgeDays).toBe(30);
     }
   });
 

@@ -1,7 +1,9 @@
 // deploy-stamp: 2026-10-09T14:00Z
 // Feature 4 — weekly saved-search digest. Each opted-in saved search gets an
 // email counting how many NEW postings match it since the search's last
-// digest, with the freshest handful listed and a link back to the live board.
+// digest, with up to ten listed (the new ones first, then the same search's
+// still-open ones and similar roles, each section named; ./more-jobs.ts) and
+// a link back to the live board.
 // Opt-in only (user_job_searches.digest_opt_in); HMAC unsubscribe like the
 // market pulse. Trigger on a schedule: POST /send-search-digest {"action":"send"}.
 //
@@ -34,6 +36,7 @@ import { CUSTOMER_REPLY_TO } from "../_shared/customer-mail.ts";
 import { mailSafeText } from "../_shared/mail-text.ts";
 import { DIGEST_COPY, formatCount, storedLanguage, type MailLanguage } from "./copy.ts";
 import { postedDaysAgo } from "./posted.ts";
+import { SHOWN_MAX, extraWindowDays, pickExtras, plainText, widenTitleQuery } from "./more-jobs.ts";
 
 // Provable from outside without sending anything: every response, the CORS
 // preflight included, carries this in x-fn-build.
@@ -56,7 +59,8 @@ import { postedDaysAgo } from "./posted.ts";
 // 2026-11-12.1 (bug round of 2026-11-08, part A, mail lane): each recipient is checked against the do-not-mail list, a saved search's name and query carry no link, domain, address or phone number, a possible fit is called possible, and every run is stamped.
 // 2026-11-19.1 (OD16, lane api4/od16-federal): a USAJOBS announcement prints no age, like the board's cards, because USAJOBS re-dates an open-continuous announcement each time it is reposted (posted.ts REDATING_SOURCES, pinned to src/lib/listing/age.ts).
 // 2026-12-22.2 (Check fit round 2, fix/1222-checkfit-r2): carries _shared/fit-score.ts (years from month ranges, overlaps merged); nothing of its own changed.
-const FN_BUILD = "send-search-digest.2026-12-22.2";
+// 2026-12-25.1 (owner 12-25, "more jobs in each email", feat/1225-digest-more-jobs): a mail lists up to 10 postings: the new ones (the headline's count, 10 shown, was 5), then "still open and matching your search" (the same search, not new, never mailed to it, newest first, inside its freshness window and 30 days), then "similar roles" (the query with its level taken off, more-jobs.ts widenTitleQuery, corpus src/test/digest-1225), each recorded as sent; still sent only when something is new; a plain-text part beside the HTML.
+const FN_BUILD = "send-search-digest.2026-12-25.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -330,7 +334,7 @@ Deno.serve(async (req) => {
       if (stop) { suppressed++; skipped++; continue; }
 
       // Count NEW matches since last digest, and pull the freshest few.
-      const callBoard = (extra: Record<string, unknown>) =>
+      const askBoard = (extra: Record<string, unknown>, windowed: boolean) =>
         fetch(boardBase, {
           method: "POST",
           signal: AbortSignal.timeout(boardClock()),
@@ -376,7 +380,9 @@ Deno.serve(async (req) => {
             groupSimilar: false,
             ...extra,
           }),
-        }).then((r) => (r.ok ? r.json() : null)).then((j) => windowAnswer(j, since)).catch(() => null);
+        }).then((r) => (r.ok ? r.json() : null)).then((j) => (windowed ? windowAnswer(j, since) : j)).catch(() => null);
+      /** The NEW window's answer: echoed or null (L10-02). */
+      const callBoard = (extra: Record<string, unknown>) => askBoard(extra, true);
 
       // AN ANSWER THAT IS NOT A NUMBER IS NOT ZERO (register L10-03). A failed
       // or timed-out board call, a {total:null, countUnavailable:true} answer,
@@ -413,7 +419,10 @@ Deno.serve(async (req) => {
       // actually clear the bar — so the email is "3 strong matches for you", not
       // "40 new postings". Falls back to the plain digest if no résumé is on file.
       const threshold = Number((s as { fit_threshold?: number }).fit_threshold) || 0;
-      let jobs: Array<{ id?: string; source?: string | null; company: string; title: string; location: string; applyUrl: string; fit?: number; postedAt?: string | null }>;
+      type MailJob = { id?: string; source?: string | null; company: string; title: string; location: string; applyUrl: string; fit?: number; postedAt?: string | null };
+      let jobs: MailJob[];
+      /** Every id the NEW window answered with: never listed again below as "still open". */
+      let windowIds: string[] = [];
       let newCount: number;
       let countIsLowerBound = false;
       let strongMode = false;
@@ -484,7 +493,8 @@ Deno.serve(async (req) => {
           continue;
         }
         newCount = passing.length;
-        jobs = passing.slice(0, 5);
+        jobs = passing.slice(0, SHOWN_MAX);
+        windowIds = candJobs.map((j: { id?: string }) => j.id).filter((x): x is string => typeof x === "string");
         mailedIds = passing.map((j) => j.id);
       } else {
         // The list's window is the count's — the headline says "new since we
@@ -505,9 +515,54 @@ Deno.serve(async (req) => {
         const sawAll = rawNew <= all.length;
         newCount = sawAll ? fresh.length : rawNew - (all.length - fresh.length);
         countIsLowerBound = !sawAll && rawCapped;
-        jobs = fresh.slice(0, 5);
+        jobs = fresh.slice(0, SHOWN_MAX);
+        windowIds = all.map((j) => j.id).filter((x): x is string => typeof x === "string");
         mailedIds = fresh.map((j) => j.id).filter((x): x is string => !!x);
       }
+
+      // MORE JOBS IN EACH MAIL (owner, 2026-12-25; ./more-jobs.ts). Below the
+      // new ones, while there is room for SHOWN_MAX: the same search's
+      // postings that are still open and were never mailed to it, then the
+      // search with its level taken off. Neither is counted in the headline,
+      // and each is best effort: a read that fails leaves its section out and
+      // never holds back the new ones.
+      const windowDays = extraWindowDays(p.maxAgeDays);
+      const inMail = new Set<string>([...windowIds, ...mailedIds]);
+      let stillOpen: MailJob[] = [];
+      let similar: MailJob[] = [];
+      const room = () => SHOWN_MAX - jobs.length - stillOpen.length - similar.length;
+      const timeLeft = () => RUN_HARD_MS - (Date.now() - startedAt) > 15_000;
+      /** Rows for a section: the search (or its widened query), not new, unsent, scored when the search has a fit bar. */
+      const extraSection = async (q: string | undefined, titlePhrase?: string): Promise<MailJob[]> => {
+        if (room() <= 0 || !timeLeft()) return [];
+        const r = await askBoard({ ...(q !== undefined ? { q } : {}), limit: CANDIDATES, offset: 0, sort: "newest", maxAgeDays: windowDays }, false);
+        const rows = (r as { jobs?: unknown } | null)?.jobs;
+        if (!Array.isArray(rows)) return [];
+        const typed = rows as MailJob[];
+        const before = await alreadySent(typed.map((j) => j.id).filter((x): x is string => typeof x === "string" && !!x));
+        if (!before) return [];
+        const exclude = new Set<string>([...inMail, ...before]);
+        let picks = pickExtras(typed, { exclude, room: strongMode ? CANDIDATES : room(), windowDays, titlePhrase });
+        if (strongMode && picks.length) {
+          // A fit-bar search lists only what clears its bar, here as above.
+          const { data: dRows, error: dErr } = await supabase.from("job_board_postings").select("id, description").in("id", picks.map((j) => j.id as string));
+          if (dErr || !Array.isArray(dRows)) return [];
+          const d = new Map<string, string>(dRows.map((x: { id: string; description: string | null }) => [x.id, x.description ?? ""]));
+          picks = picks.flatMap((j) => {
+            const text = d.get(j.id as string) ?? "";
+            if (text.length < 150) return [];
+            const f = computeFit(text, resumeText, 40);
+            return typeof f.pct === "number" && f.pct >= threshold ? [{ ...j, fit: f.pct }] : [];
+          });
+        }
+        picks = picks.slice(0, Math.max(0, room()));
+        for (const j of picks) inMail.add(j.id as string);
+        return picks;
+      };
+      stillOpen = await extraSection(undefined);
+      const widened = widenTitleQuery(p.q);
+      if (widened) similar = await extraSection(widened, widened);
+      for (const j of [...stillOpen, ...similar]) if (j.id) mailedIds.push(j.id);
 
       // THE READER'S LANGUAGE (S13-102), kept on the saved search. Read on its
       // own so a run deployed before 20261103240000 only stays in English.
@@ -541,7 +596,7 @@ Deno.serve(async (req) => {
         if (d === null) return "";
         return d === 0 ? c.postedToday : d === 1 ? c.postedYesterday : c.postedDaysAgo(d);
       };
-      const rows = jobs.map((j) => {
+      const rowsOf = (list: MailJob[]) => list.map((j) => {
         // Deep-link to OUR posting page (fit scan, live verify, prep answers
         // all live there); the bare ATS exit is the fallback for rows the
         // board can't resolve.
@@ -556,6 +611,19 @@ Deno.serve(async (req) => {
           <a href="${escapeHtml(rowUrl)}" style="font-size:12px;color:#2563eb;text-decoration:none;font-weight:600">${c.view}&nbsp;→</a>
         </td></tr>`;
       }).join("");
+      const rows = rowsOf(jobs);
+      const similarUrl = widened ? `${boardUrl({ ...p, q: widened })}${boardUrl({ ...p, q: widened }).includes("?") ? "&" : "?"}utm_source=email&utm_medium=search_digest&utm_content=similar` : "";
+      const sectionHtml = (heading: string, note: string, list: MailJob[]) => `
+      <p style="font-size:14px;font-weight:700;color:#0f172a;margin:22px 0 2px">${heading}</p>
+      <p style="font-size:12px;color:#64748b;margin:0 0 6px">${note}</p>
+      <table style="width:100%;border-collapse:collapse">${rowsOf(list)}</table>`;
+      const stillOpenHtml = stillOpen.length ? sectionHtml(c.stillOpenHeading, c.stillOpenNote, stillOpen) : "";
+      const similarHtml = similar.length && widened
+        ? `${sectionHtml(c.similarHeading(!!p.location), c.similarNote(escapeHtml(widened)), similar)}
+      <div style="text-align:center;margin:14px 0 4px">
+        <a href="${escapeHtml(similarUrl)}" style="display:inline-block;color:#2563eb;font-size:13px;font-weight:700;padding:8px 16px;border:1px solid #bfdbfe;border-radius:10px;text-decoration:none">${c.seeSimilar(escapeHtml(widened))}</a>
+      </div>`
+        : "";
 
       const html = `
 <!DOCTYPE html><html lang="${lang}"><body style="margin:0;padding:0;background:#f1f5f9;font-family:Helvetica,Arial,sans-serif">
@@ -567,10 +635,10 @@ Deno.serve(async (req) => {
     <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:22px">
       <p style="font-size:15px;color:#0f172a;margin:0 0 4px">${c.countLine(escapeHtml(shownCount), newCount, strongMode)}</p>
       <p style="font-size:13px;color:#64748b;margin:0 0 16px">${c.lead(escapeHtml(safeName), newCount, strongMode)}</p>
-      <table style="width:100%;border-collapse:collapse">${rows}</table>
+      <table style="width:100%;border-collapse:collapse">${rows}</table>${stillOpenHtml}
       <div style="text-align:center;margin:20px 0 4px">
         <a href="${escapeHtml(viewUrl)}" style="display:inline-block;background:#2563eb;color:#fff;font-size:14px;font-weight:700;padding:11px 22px;border-radius:10px;text-decoration:none">${c.seeAll(escapeHtml(shownCount))}</a>
-      </div>
+      </div>${similarHtml}
       <p style="font-size:12px;color:#94a3b8;text-align:center;margin:10px 0 0">${c.tip((text) => `<a href="${SITE_URL}/resume-checker" style="color:#2563eb;text-decoration:none">${text}</a>`)}</p>
     </div>
     <p style="font-size:11px;color:#94a3b8;text-align:center;margin:14px 0 0">
@@ -578,6 +646,26 @@ Deno.serve(async (req) => {
     </p>${sellerFooterHtml()}
   </div>
 </body></html>`;
+
+      // The same mail as plain text, for clients that show no HTML.
+      const rowText = (j: MailJob) => {
+        const rowUrl = j.id ? `${SITE_URL}/jobs?job=${encodeURIComponent(j.id)}&utm_source=email&utm_medium=search_digest` : j.applyUrl;
+        const meta = [j.company, j.location, fmtPosted(j), typeof j.fit === "number" ? plainText(c.fitMatch(String(j.fit))) : ""].filter(Boolean).join(" · ");
+        return `- ${j.title}\n  ${meta}\n  ${rowUrl}`;
+      };
+      const text = [
+        plainText(c.countLine(shownCount, newCount, strongMode)),
+        plainText(c.lead(safeName, newCount, strongMode)),
+        "",
+        ...jobs.map(rowText),
+        ...(stillOpen.length ? ["", c.stillOpenHeading, c.stillOpenNote, ...stillOpen.map(rowText)] : []),
+        "",
+        `${plainText(c.seeAll(shownCount))}: ${viewUrl}`,
+        ...(similar.length && widened ? ["", plainText(c.similarHeading(!!p.location)), plainText(c.similarNote(widened)), ...similar.map(rowText), "", `${plainText(c.seeSimilar(widened))}: ${similarUrl}`] : []),
+        "",
+        plainText(c.tip((t) => `${t} (${SITE_URL}/resume-checker)`)),
+        plainText(c.footer((t) => `${t}: ${unsubUrl}`)),
+      ].join("\n");
 
       try {
         const catLabel = p.category ? (c.category[p.category] ?? null) : (mailSafeText(p.q, 80) || null);
@@ -610,7 +698,7 @@ Deno.serve(async (req) => {
             ? (threshold >= STRONG_FIT_BAR ? c.subjectStrong(shownCount, newCount, safeName) : c.subjectPossible(shownCount, newCount, safeName))
             : c.subjectPlain(shownCount, newCount, catLabel, safeName);
         due++;
-        const { error: sendErr } = await resend.emails.send({ from: "Resume Booster <reports@resumebooster.work>", to: email, reply_to: CUSTOMER_REPLY_TO, subject, html, headers: unsubHeaders });
+        const { error: sendErr } = await resend.emails.send({ from: "Resume Booster <reports@resumebooster.work>", to: email, reply_to: CUSTOMER_REPLY_TO, subject, html, text, headers: unsubHeaders });
         if (sendErr) { refused++; throw new Error(String((sendErr as { message?: string }).message ?? "send refused")); }
         sent++;
         // Remembered so a re-dated or re-discovered posting is not mailed
