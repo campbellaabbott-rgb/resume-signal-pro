@@ -24,7 +24,8 @@ import { CardBoundary } from "@/components/account-settings/CardBoundary";
 import { CALL_TIMEOUT_MS, failureOf, failureText, withTimeout } from "@/lib/settings-call";
 
 type Props = {
-  onExport: () => void | Promise<void>;
+  /** Builds the file and starts its download; `gaps` = parts it could not read, each marked in the file. */
+  onExport: () => void | { gaps?: number } | Promise<void | { gaps?: number }>;
   /** Runs the delete; answers the refusal (its message keys, or keys and billing page), or null when the account is gone. */
   onDelete: () => Promise<string[] | DeleteRefusalView | null>;
 };
@@ -42,7 +43,7 @@ function DataPrivacyCardBody({ onExport, onDelete }: Props) {
   // A delete that did not answer in time may still have run: said as unknown, never as refused.
   const [deleteUnknown, setDeleteUnknown] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
-  const [exportMsg, setExportMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [exportMsg, setExportMsg] = useState<{ ok: boolean; text: string; partial?: boolean } | null>(null);
   // One press at a time, even between a click and the re-render that disables the button.
   const inFlight = useRef(false);
   const mounted = useRef(true);
@@ -85,8 +86,15 @@ function DataPrivacyCardBody({ onExport, onDelete }: Props) {
       if (mounted.current) setExportMsg({ ok: true, text: t("settingsCards.privacy.exportSlow", "Still putting your file together. It downloads by itself when it is ready: keep this page open.") });
     }, CALL_TIMEOUT_MS);
     try {
-      await Promise.resolve(onExport());
-      if (mounted.current) setExportMsg({ ok: true, text: t("settingsCards.privacy.exportDone", "Your file is downloading: resume-booster-data.json.") });
+      const out = await Promise.resolve(onExport());
+      // WHAT HAPPENED, NOT A HOPE (acct round 3). The page can start the
+      // download but cannot see whether the browser saved it, so the card
+      // says the file was made and what to do if nothing arrived; a file
+      // missing a part says how many, and that they are marked in it.
+      const gaps = (out && typeof out === "object" && typeof out.gaps === "number") ? out.gaps : 0;
+      if (mounted.current) setExportMsg(gaps > 0
+        ? { ok: true, partial: true, text: t("settingsCards.privacy.exportPartial", "Your file resume-booster-data.json is made, but some parts couldn't be read just now (missing: {{n}}). Each is marked in the file. Download again in a minute for a full copy.", { n: gaps }) }
+        : { ok: true, text: t("settingsCards.privacy.exportReady", "Your file resume-booster-data.json is made and your browser is saving it. If it isn't in your downloads, press the button again.") });
     } catch (e) {
       if (mounted.current) setExportMsg({ ok: false, text: failureText(t, failureOf(e), t("settingsCards.privacy.exportFailed", "We couldn't put your file together just now. Nothing was changed; try again.")) });
     } finally {
@@ -105,7 +113,7 @@ function DataPrivacyCardBody({ onExport, onDelete }: Props) {
         {exporting ? t("settingsCards.privacy.exporting", "Putting your file together…") : t("accountPrivacy.export", "Download all my data (JSON)")}
       </button>
       {exportMsg && (
-        <p className={`text-xs mb-1 ${exportMsg.ok ? "text-success" : "text-destructive"}`} role={exportMsg.ok ? "status" : "alert"} data-export-msg={exportMsg.ok ? "ok" : "failed"}>
+        <p className={`text-xs mb-1 ${exportMsg.partial ? "text-warning" : exportMsg.ok ? "text-success" : "text-destructive"}`} role={exportMsg.ok ? "status" : "alert"} data-export-msg={exportMsg.ok ? "ok" : "failed"} data-export-partial={exportMsg.partial ? "" : undefined}>
           {exportMsg.text}
         </p>
       )}

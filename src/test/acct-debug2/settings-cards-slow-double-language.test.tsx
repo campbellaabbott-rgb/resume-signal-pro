@@ -127,7 +127,7 @@ describe("2. a slow export is slow, not failed", () => {
     fireEvent.click(screen.getByRole("button", { name: /Putting your file together/ }));
     expect(onExport).toHaveBeenCalledTimes(1);
     await act(async () => { finish(); });
-    await waitFor(() => expect(document.querySelector('[data-export-msg="ok"]')?.textContent ?? "").toMatch(/Your file is downloading/));
+    await waitFor(() => expect(document.querySelector('[data-export-msg="ok"]')?.textContent ?? "").toMatch(/is made and your browser is saving it/));
   });
 });
 

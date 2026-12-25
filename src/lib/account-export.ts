@@ -132,3 +132,19 @@ export async function collectServerExport(invoke: Invoke): Promise<ServerExport>
     return { notIncluded: true, reason: "the server could not be reached; download again in a minute" };
   }
 }
+
+/**
+ * HOW MANY PARTS OF THE FILE COULD NOT BE READ (acct round 3). Each is marked
+ * in the file with why ({ error } from a table read, { notIncluded } from the
+ * server or the account read); the card says how many, so "your file is
+ * ready" is never said of a file that is missing a part.
+ */
+export function exportGaps(payload: Record<string, unknown>): number {
+  let n = 0;
+  for (const v of Object.values(payload)) {
+    if (!v || typeof v !== "object" || Array.isArray(v)) continue;
+    const o = v as { error?: unknown; notIncluded?: unknown };
+    if (typeof o.error === "string" || o.notIncluded === true) n++;
+  }
+  return n;
+}

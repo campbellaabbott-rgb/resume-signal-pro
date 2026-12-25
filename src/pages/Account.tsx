@@ -111,7 +111,7 @@ import { lastScanResumeToOffer, localScansToOffer } from "@/lib/account-history-
 import { LocalHistoryOffer } from "@/components/account/LocalHistoryOffer";
 import type { ScanHistoryEntry } from "@/hooks/use-scan-history";
 import { WithdrawalPanel } from "@/components/account/WithdrawalPanel";
-import { collectAccountExport, collectServerExport, type ExportClient } from "@/lib/account-export";
+import { collectAccountExport, collectServerExport, exportGaps, type ExportClient } from "@/lib/account-export";
 import { savedOffersOf } from "@/lib/negotiation";
 import { deleteRefusalView, type DeleteRefusal, type DeleteRefusalView } from "@/lib/account-delete";
 import { trackedEmployerChip } from "@/lib/tracked-employer-chip";
@@ -1173,8 +1173,10 @@ function AccountPage() {
       account: { email: user?.email, memberSince: user?.created_at },
       targetScore,
       ...records,
-      credits: account?.credits ?? 0,
-      purchases: account?.purchases ?? [],
+      // Not read yet, or the read failed: said in the file, never "0 credits" (acct round 3).
+      ...(account
+        ? { credits: account.credits, purchases: account.purchases }
+        : { credits: { notIncluded: true, reason: "your credits and purchases could not be read just now; download again in a minute" } }),
       serverRecords,
       // What only this browser keeps (T10): the offers and counter-offer
       // notes typed into Know your number, by tracker row id.
@@ -1192,6 +1194,8 @@ function AccountPage() {
     document.body.appendChild(a);
     try { a.click(); } finally { a.remove(); }
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    // What the card says: the parts the file could not hold (lib/account-export).
+    return { gaps: exportGaps(payload) };
   };
 
   const saveLabel = async (scanId: string) => {
