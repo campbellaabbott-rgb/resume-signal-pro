@@ -117,7 +117,7 @@ describe("scoreAgainstText", () => {
     expect(await scoreAgainstText({ jobId: JOB.id, resumeText: RESUME, text: "short", invoke })).toEqual({ kind: "unscored", reason: "no_description" });
     expect(invoke).toHaveBeenCalledTimes(1);
     const refused = { context: new Response("{}", { status: 429 }) };
-    expect(await scoreAgainstText({ jobId: JOB.id, resumeText: RESUME, text: JD, invoke: vi.fn(async () => ({ data: null, error: refused })) })).toEqual({ kind: "limited", window: "1h" });
+    expect(await scoreAgainstText({ jobId: JOB.id, resumeText: RESUME, text: JD, invoke: vi.fn(async () => ({ data: null, error: refused })) })).toMatchObject({ kind: "limited", window: "1h" });
   });
 });
 

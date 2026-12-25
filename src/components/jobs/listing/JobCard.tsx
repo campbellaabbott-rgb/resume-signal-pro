@@ -321,7 +321,7 @@ export function JobCard({
                     disabled={checkFitBusy}
                     aria-label={`${label} · ${t("listing.card.checkFitLabel", { defaultValue: "Check fit: {{title}}", title })}`}
                     onClick={(e) => { e.stopPropagation(); onCheckFit(job); }}
-                    className="min-h-6 font-semibold text-foreground underline decoration-dotted decoration-foreground/40 underline-offset-2 hover:decoration-foreground"
+                    className="min-h-6 coarse:min-h-11 font-semibold text-foreground underline decoration-dotted decoration-foreground/40 underline-offset-2 hover:decoration-foreground"
                     data-fit-chip=""
                   >
                     {label}
@@ -346,6 +346,10 @@ export function JobCard({
                 </span>
               )}
               {applied && <span className="font-medium text-success">✓ {t("jobsPage.appliedBadge", "Applied")}</span>}
+              {/* A FINGER'S TARGET ON A PHONE (round 10): "Check fit" and the
+                  tier were 24px tall under a finger (min-h-6 outranks the
+                  44px coarse-pointer floor), and a near miss opened the
+                  posting instead. coarse:min-h-11 gives them the 44px. */}
               {onCheckFit && !tier && (
                 <button
                   type="button"
@@ -353,7 +357,7 @@ export function JobCard({
                   aria-label={t("listing.card.checkFitLabel", { defaultValue: "Check fit: {{title}}", title })}
                   onClick={(e) => { e.stopPropagation(); onCheckFit(job); }}
                   data-fit-check=""
-                  className="min-h-6 text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary disabled:cursor-wait"
+                  className="min-h-6 coarse:min-h-11 coarse:px-1 text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary disabled:cursor-wait"
                 >
                   {t("listing.card.checkFit", "Check fit")}
                 </button>
