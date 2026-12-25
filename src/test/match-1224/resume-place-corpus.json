@@ -1,0 +1,3494 @@
+[
+ {
+  "id": "us-01",
+  "cat": "us",
+  "header": "Maria Lopez\nColumbus, OH 43215 | maria.lopez@example.com | (614) 555-0142\nRegistered Nurse",
+  "want": {
+   "city": "Columbus",
+   "state": "OH",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-02",
+  "cat": "us",
+  "header": "James Carter\nHouston, Texas | james@example.com\nCharge Nurse",
+  "want": {
+   "city": "Houston",
+   "state": "TX",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-03",
+  "cat": "us",
+  "header": "Darnell Brooks\nMemphis, TN 38118-1234 • darnell@example.com\nWarehouse Lead",
+  "want": {
+   "city": "Memphis",
+   "state": "TN",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-04",
+  "cat": "us",
+  "header": "Priya Shah\n1200 W Madison St, Chicago, IL 60606\npriya@example.com\nStaff Accountant",
+  "want": {
+   "city": "Chicago",
+   "state": "IL",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-05",
+  "cat": "us",
+  "header": "Rachel Kim\nLocation: Phoenix, AZ\nrachel@example.com\nMath Teacher",
+  "want": {
+   "city": "Phoenix",
+   "state": "AZ",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-06",
+  "cat": "us",
+  "header": "Daniel Okafor\nNew York, NY 10001 | daniel@example.com\nSenior Data Scientist",
+  "want": {
+   "city": "New York",
+   "state": "NY",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-07",
+  "cat": "us",
+  "header": "Kim Ng\nSan Jose, CA, USA | kim@example.com\nSoftware Engineer",
+  "want": {
+   "city": "San Jose",
+   "state": "CA",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-08",
+  "cat": "us",
+  "header": "(303) 555-0100 | Denver, CO 80216 | mike@example.com\nMike Alvarez\nJourneyman Electrician",
+  "want": {
+   "city": "Denver",
+   "state": "CO",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-09",
+  "cat": "us",
+  "header": "Tom Reyes\nSalt Lake City, UT\n(801) 555-0199\ntom@example.com\nPlumber",
+  "want": {
+   "city": "Salt Lake City",
+   "state": "UT",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-10",
+  "cat": "us",
+  "header": "ANGELA WHITE\nAtlanta, GA 30303 | 404-555-0177 | angela.white@example.com\nMedical Assistant",
+  "want": {
+   "city": "Atlanta",
+   "state": "GA",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-11",
+  "cat": "us",
+  "header": "Marcus Hill · Raleigh, NC · marcus.hill@example.com · 919.555.0123\nForklift Operator",
+  "want": {
+   "city": "Raleigh",
+   "state": "NC",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-12",
+  "cat": "us",
+  "header": "Jenna Moore\nPortland, OR 97205 | linkedin.com/in/jennamoore | jenna@example.com\nUX Designer",
+  "want": {
+   "city": "Portland",
+   "state": "OR",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-13",
+  "cat": "us",
+  "header": "Luis Ortega\nEl Paso, TX 79901\nluis.ortega@example.com | (915) 555-0110\nCDL-A Driver",
+  "want": {
+   "city": "El Paso",
+   "state": "TX",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-14",
+  "cat": "us",
+  "header": "Hannah Becker\nMinneapolis, Minnesota 55401 | hannah@example.com\nPharmacy Technician",
+  "want": {
+   "city": "Minneapolis",
+   "state": "MN",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-15",
+  "cat": "us",
+  "header": "Kevin Tran\nSeattle, WA 98105 | kevin@example.com | github.com/ktran\nBackend Engineer",
+  "want": {
+   "city": "Seattle",
+   "state": "WA",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-16",
+  "cat": "us",
+  "header": "Brianna Davis\nBaltimore, MD | brianna.d@example.com | 410-555-0144\nSpecial Education Teacher",
+  "want": {
+   "city": "Baltimore",
+   "state": "MD",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-17",
+  "cat": "us",
+  "header": "Robert Chen, CPA\nSan Francisco, CA 94105 · robert@example.com\nAssistant Controller",
+  "want": {
+   "city": "San Francisco",
+   "state": "CA",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-18",
+  "cat": "us",
+  "header": "Tasha Green\n4521 Oak Ave, Cleveland, OH 44102 | tasha@example.com\nHome Health Aide",
+  "want": {
+   "city": "Cleveland",
+   "state": "OH",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-19",
+  "cat": "us",
+  "header": "Ethan Wright\nNashville, TN | (615) 555-0188\nethan.wright@example.com\nRetail Store Manager",
+  "want": {
+   "city": "Nashville",
+   "state": "TN",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-20",
+  "cat": "us",
+  "header": "Gabriela Santos\nMiami, FL 33130 | gabriela@example.com | Bilingual English/Spanish\nBank Teller",
+  "want": {
+   "city": "Miami",
+   "state": "FL",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-21",
+  "cat": "us",
+  "header": "Nathan Price\nKansas City, MO 64105 | nathan@example.com\nHVAC Technician",
+  "want": {
+   "city": "Kansas City",
+   "state": "MO",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-22",
+  "cat": "us",
+  "header": "Olivia Turner\nPittsburgh, Pennsylvania | olivia@example.com\nClinical Research Coordinator",
+  "want": {
+   "city": "Pittsburgh",
+   "state": "PA",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-23",
+  "cat": "us",
+  "header": "Derek Ross\nAlbuquerque, NM 87102 • (505) 555-0166 • derek@example.com\nLine Cook",
+  "want": {
+   "city": "Albuquerque",
+   "state": "NM",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-24",
+  "cat": "us",
+  "header": "Mei Lin\nIrvine, CA | mei.lin@example.com | portfolio: meilin.design\nProduct Designer",
+  "want": {
+   "city": "Irvine",
+   "state": "CA",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-25",
+  "cat": "us",
+  "header": "Carlos Mendoza\nSan Antonio, Texas, U.S.A. | carlos@example.com\nElectrician Apprentice",
+  "want": {
+   "city": "San Antonio",
+   "state": "TX",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-26",
+  "cat": "us",
+  "header": "Sarah O'Neil\nBoston, MA 02115 | sarah.oneil@example.com\nICU Registered Nurse",
+  "want": {
+   "city": "Boston",
+   "state": "MA",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-27",
+  "cat": "us",
+  "header": "Jamal Wilson\nDetroit, MI 48226 | jamal@example.com\nSecurity Officer",
+  "want": {
+   "city": "Detroit",
+   "state": "MI",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-28",
+  "cat": "us",
+  "header": "Ava Martinez\nTucson, AZ 85701 | 520-555-0133 | ava@example.com\nCaregiver",
+  "want": {
+   "city": "Tucson",
+   "state": "AZ",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-29",
+  "cat": "us",
+  "header": "Zoe Patel\nWashington, DC 20001 | zoe@example.com\nPolicy Analyst",
+  "want": {
+   "city": "Washington",
+   "state": "DC",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-30",
+  "cat": "us",
+  "header": "Grant Fisher\nAnchorage, AK | grant@example.com\nDiesel Mechanic",
+  "want": {
+   "city": "Anchorage",
+   "state": "AK",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-31",
+  "cat": "us",
+  "header": "Isabel Cruz\nAddress: 88 Pine St, Hartford, CT 06103\nisabel@example.com\nPayroll Specialist",
+  "want": {
+   "city": "Hartford",
+   "state": "CT",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-32",
+  "cat": "us",
+  "header": "Owen Brooks\nBased in Charlotte, NC · owen@example.com\nData Analyst",
+  "want": {
+   "city": "Charlotte",
+   "state": "NC",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-33",
+  "cat": "us",
+  "header": "Lauren Hayes\nSt. Louis, MO 63101 | lauren@example.com\nAccounts Payable Clerk",
+  "want": {
+   "city": "St. Louis",
+   "state": "MO",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-34",
+  "cat": "us",
+  "header": "Victor Ramos\nFort Worth, TX 76102 | victor@example.com | (817) 555-0101\nWarehouse Associate",
+  "want": {
+   "city": "Fort Worth",
+   "state": "TX",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-35",
+  "cat": "us",
+  "header": "Paris Johnson\nParis, TX 75460 | paris.j@example.com\nCNA",
+  "want": {
+   "city": "Paris",
+   "state": "TX",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-36",
+  "cat": "us",
+  "header": "Dana Kowalski\nBuffalo, NY | dana@example.com\nSubstitute Teacher",
+  "want": {
+   "city": "Buffalo",
+   "state": "NY",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-37",
+  "cat": "us",
+  "header": "Henry Adams\nHonolulu, HI 96813 | henry@example.com\nHotel Front Desk Agent",
+  "want": {
+   "city": "Honolulu",
+   "state": "HI",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-38",
+  "cat": "us",
+  "header": "Ruth Ellis\nBoise, Idaho | ruth@example.com\nBookkeeper",
+  "want": {
+   "city": "Boise",
+   "state": "ID",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-39",
+  "cat": "us",
+  "header": "Kyle Barnes\nOmaha, NE 68102 | kyle@example.com\nTruck Driver",
+  "want": {
+   "city": "Omaha",
+   "state": "NE",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-40",
+  "cat": "us",
+  "header": "Sofia Rossi\nNewark, NJ 07102 | sofia@example.com\nLogistics Coordinator",
+  "want": {
+   "city": "Newark",
+   "state": "NJ",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-loose-01",
+  "cat": "us-loose",
+  "header": "tanya brown\ndetroit mi 48205 | tanya.b@example.com\ncashier",
+  "want": {
+   "city": "Detroit",
+   "state": "MI",
+   "country": "US"
+  },
+  "main": "none"
+ },
+ {
+  "id": "us-loose-02",
+  "cat": "us-loose",
+  "header": "Mike Russo\nsouth philly, PA 19148 | mike@example.com\nBartender",
+  "want": {
+   "city": "South Philly",
+   "state": "PA",
+   "country": "US"
+  },
+  "main": "none"
+ },
+ {
+  "id": "us-loose-03",
+  "cat": "us-loose",
+  "header": "Keisha Reed\nDetroit MI 48205 | (313) 555-0142\nkeisha@example.com\nPatient Care Technician",
+  "want": {
+   "city": "Detroit",
+   "state": "MI",
+   "country": "US"
+  },
+  "main": "none"
+ },
+ {
+  "id": "us-loose-04",
+  "cat": "us-loose",
+  "header": "jose garcia\nhouston tx 77002\njose.garcia@example.com\nwarehouse worker",
+  "want": {
+   "city": "Houston",
+   "state": "TX",
+   "country": "US"
+  },
+  "main": "none"
+ },
+ {
+  "id": "us-loose-05",
+  "cat": "us-loose",
+  "header": "Ashley Ford\nPhoenix AZ 85004 · ashley@example.com\nDental Assistant",
+  "want": {
+   "city": "Phoenix",
+   "state": "AZ",
+   "country": "US"
+  },
+  "main": "none"
+ },
+ {
+  "id": "us-loose-06",
+  "cat": "us-loose",
+  "header": "brandon lee\ncolumbus, oh 43215 | brandon@example.com\ndelivery driver",
+  "want": {
+   "city": "Columbus",
+   "state": "OH",
+   "country": "US"
+  },
+  "main": "none"
+ },
+ {
+  "id": "us-loose-07",
+  "cat": "us-loose",
+  "header": "Linda Park\nchicago, IL 60614 | linda@example.com\nMedical Biller",
+  "want": {
+   "city": "Chicago",
+   "state": "IL",
+   "country": "US"
+  },
+  "main": "none"
+ },
+ {
+  "id": "us-loose-08",
+  "cat": "us-loose",
+  "header": "Terrell Jones\nAtlanta GA 30310 | 404-555-0190\nForklift Operator",
+  "want": {
+   "city": "Atlanta",
+   "state": "GA",
+   "country": "US"
+  },
+  "main": "none"
+ },
+ {
+  "id": "us-loose-09",
+  "cat": "us-loose",
+  "header": "amy chen\nsan diego, ca 92101 | amy.chen@example.com\nbarista",
+  "want": {
+   "city": "San Diego",
+   "state": "CA",
+   "country": "US"
+  },
+  "main": "none"
+ },
+ {
+  "id": "us-loose-10",
+  "cat": "us-loose",
+  "header": "Rob Kline\nlas vegas nv 89101 | rob@example.com\nSlot Technician",
+  "want": {
+   "city": "Las Vegas",
+   "state": "NV",
+   "country": "US"
+  },
+  "main": "none"
+ },
+ {
+  "id": "us-loose-11",
+  "cat": "us-loose",
+  "header": "Dee Walker\nOrlando FL 32801\ndee@example.com\nHousekeeper",
+  "want": {
+   "city": "Orlando",
+   "state": "FL",
+   "country": "US"
+  },
+  "main": "none"
+ },
+ {
+  "id": "us-loose-12",
+  "cat": "us-loose",
+  "header": "Sam Ortiz\ndenver, co 80202 · sam@example.com\nLine Cook",
+  "want": {
+   "city": "Denver",
+   "state": "CO",
+   "country": "US"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-01",
+  "cat": "uk",
+  "header": "Oliver Hughes\nManchester, United Kingdom | oliver@example.co.uk\nSoftware Developer",
+  "want": {
+   "city": "Manchester",
+   "country": "GB"
+  },
+  "main": "right"
+ },
+ {
+  "id": "uk-02",
+  "cat": "uk",
+  "header": "Emma Brown\nLondon, UK | emma@example.co.uk | 07700 900123\nMarketing Manager",
+  "want": {
+   "city": "London",
+   "country": "GB"
+  },
+  "main": "right"
+ },
+ {
+  "id": "uk-03",
+  "cat": "uk",
+  "header": "Harry Webb\nBristol, England | harry@example.co.uk\nCivil Engineer",
+  "want": {
+   "city": "Bristol",
+   "country": "GB"
+  },
+  "main": "right"
+ },
+ {
+  "id": "uk-04",
+  "cat": "uk",
+  "header": "Sophie Hall\nLeeds LS1 4AP | sophie@example.co.uk\nPharmacist",
+  "want": {
+   "city": "Leeds",
+   "country": "GB"
+  },
+  "main": "right"
+ },
+ {
+  "id": "uk-05",
+  "cat": "uk",
+  "header": "Jack Hill\n12 High Street, Birmingham B1 1AA | jack@example.co.uk\nAccountant",
+  "want": {
+   "city": "Birmingham",
+   "country": "GB"
+  },
+  "main": "right"
+ },
+ {
+  "id": "uk-06",
+  "cat": "uk",
+  "header": "Isla Reid\nGlasgow, Scotland | isla@example.co.uk\nNurse",
+  "want": {
+   "city": "Glasgow",
+   "country": "GB"
+  },
+  "main": "right"
+ },
+ {
+  "id": "uk-07",
+  "cat": "uk",
+  "header": "Tom Ash\nStockport, Greater Manchester | tom@example.co.uk\nElectrician",
+  "want": {
+   "city": "Stockport",
+   "country": "GB"
+  },
+  "main": "right"
+ },
+ {
+  "id": "uk-08",
+  "cat": "uk",
+  "header": "Chloe Evans\nBeeston, Leeds LS11 | chloe.evans@example.co.uk | 07700 900456\nCare Assistant",
+  "want": {
+   "city": "Leeds",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-09",
+  "cat": "uk",
+  "header": "Ryan Clarke\nLeeds LS11 | ryan@example.co.uk\nWarehouse Operative",
+  "want": {
+   "city": "Leeds",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-10",
+  "cat": "uk",
+  "header": "Aisha Khan\nManchester M14 | aisha.khan@example.com | 07700 900789\nPharmacy Dispenser",
+  "want": {
+   "city": "Manchester",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-11",
+  "cat": "uk",
+  "header": "Daniel Moss\nPeckham, London SE15 | daniel@example.co.uk\nBarista",
+  "want": {
+   "city": "London",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-12",
+  "cat": "uk",
+  "header": "Fatima Ali\nLondon E1 | fatima@example.co.uk\nCustomer Service Advisor",
+  "want": {
+   "city": "London",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-13",
+  "cat": "uk",
+  "header": "George Patel\nBristol BS3 | george@example.co.uk\nHGV Driver",
+  "want": {
+   "city": "Bristol",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-14",
+  "cat": "uk",
+  "header": "Megan Lewis\nHuddersfield HD1 | megan@example.co.uk\nTeaching Assistant",
+  "want": {
+   "city": "Huddersfield",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-15",
+  "cat": "uk",
+  "header": "Liam Murphy\nSheffield S10 · liam.murphy@example.co.uk\nGraduate Engineer",
+  "want": {
+   "city": "Sheffield",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-16",
+  "cat": "uk",
+  "header": "Priya Nair\nCardiff CF10 | priya@example.co.uk\nStaff Nurse",
+  "want": {
+   "city": "Cardiff",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-17",
+  "cat": "uk",
+  "header": "Ben Carter\nEdinburgh EH6 | ben@example.co.uk\nChef de Partie",
+  "want": {
+   "city": "Edinburgh",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-18",
+  "cat": "uk",
+  "header": "Holly Grant\nNottingham NG7 2RD | holly@example.co.uk\nResearch Assistant",
+  "want": {
+   "city": "Nottingham",
+   "country": "GB"
+  },
+  "main": "right"
+ },
+ {
+  "id": "uk-19",
+  "cat": "uk",
+  "header": "Harriet Cole\nBristol | harriet.cole@example.co.uk | 07700 900111\nPrimary Teacher",
+  "want": {
+   "city": "Bristol",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-20",
+  "cat": "uk",
+  "header": "Rhys Morgan\nCardiff | rhys@example.com | 07700 900222\nSupport Worker",
+  "want": {
+   "city": "Cardiff",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-21",
+  "cat": "uk",
+  "header": "Callum Fraser\nEdinburgh · callum@example.co.uk\nJunior Accountant",
+  "want": {
+   "city": "Edinburgh",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-22",
+  "cat": "uk",
+  "header": "Niamh Kelly\nBelfast | niamh@example.co.uk | +44 28 9000 0000\nAdministrator",
+  "want": {
+   "city": "Belfast",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-23",
+  "cat": "uk",
+  "header": "Jake Turner\nLiverpool | jake.turner@example.co.uk\nScaffolder",
+  "want": {
+   "city": "Liverpool",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-24",
+  "cat": "uk",
+  "header": "Amira Hassan\nLeicester | amira@example.co.uk | 07700 900333\nHealthcare Assistant",
+  "want": {
+   "city": "Leicester",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-25",
+  "cat": "uk",
+  "header": "Ollie Shaw\nLondon | ollie@example.co.uk | +44 7700 900444\nFront End Developer",
+  "want": {
+   "city": "London",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-26",
+  "cat": "uk",
+  "header": "Ella Price\nManchester | ella@example.co.uk\nRecruitment Consultant",
+  "want": {
+   "city": "Manchester",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-27",
+  "cat": "uk",
+  "header": "Kirsty Boyd\nGlasgow (Southside) | kirsty@example.co.uk | 07700 900555\nDental Nurse",
+  "want": {
+   "city": "Glasgow",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-28",
+  "cat": "uk",
+  "header": "Euan Stewart\nLeith, Edinburgh | euan@example.co.uk\nBar Supervisor",
+  "want": {
+   "city": "Edinburgh",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-29",
+  "cat": "uk",
+  "header": "Sam Wood\nHeadingley, Leeds | sam.wood@example.co.uk\nData Analyst",
+  "want": {
+   "city": "Leeds",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-30",
+  "cat": "uk",
+  "header": "Jas Gill\nHandsworth, Birmingham | jas@example.co.uk | 07700 900666\nDelivery Driver",
+  "want": {
+   "city": "Birmingham",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-31",
+  "cat": "uk",
+  "header": "Tilly Ross\nClifton, Bristol · tilly@example.co.uk\nMarketing Executive",
+  "want": {
+   "city": "Bristol",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-32",
+  "cat": "uk",
+  "header": "Zara Ahmed\nKensington, London | zara@example.co.uk\nPA to Director",
+  "want": {
+   "city": "London",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-33",
+  "cat": "uk",
+  "header": "Lucy Hart\nGuildford, Surrey | lucy@example.co.uk\nPayroll Administrator",
+  "want": {
+   "city": "Guildford",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-34",
+  "cat": "uk",
+  "header": "Mark Bell\nMaidstone, Kent | mark.bell@example.co.uk\nGroundworker",
+  "want": {
+   "city": "Maidstone",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-35",
+  "cat": "uk",
+  "header": "Rosie Lane\nChelmsford, Essex | rosie@example.co.uk\nNursery Practitioner",
+  "want": {
+   "city": "Chelmsford",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-36",
+  "cat": "uk",
+  "header": "Ali Raza\nHarrogate, North Yorkshire | ali@example.co.uk\nSous Chef",
+  "want": {
+   "city": "Harrogate",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-37",
+  "cat": "uk",
+  "header": "Grace Kemp\nTruro, Cornwall | grace@example.co.uk\nCare Worker",
+  "want": {
+   "city": "Truro",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "ie-01",
+  "cat": "ie",
+  "header": "Sean Byrne\nDublin, Ireland | sean@example.ie\nSupport Engineer",
+  "want": {
+   "city": "Dublin",
+   "country": "IE"
+  },
+  "main": "right"
+ },
+ {
+  "id": "ie-02",
+  "cat": "ie",
+  "header": "Aoife Walsh\nBallincollig, Co. Cork | aoife@example.ie | +353 87 000 0000\nStaff Nurse",
+  "want": {
+   "city": "Cork",
+   "country": "IE"
+  },
+  "main": "none"
+ },
+ {
+  "id": "ie-03",
+  "cat": "ie",
+  "header": "Ciara Doyle\nDublin 7, Ireland | ciara@example.ie\nAccounts Assistant",
+  "want": {
+   "city": "Dublin",
+   "country": "IE"
+  },
+  "main": "none"
+ },
+ {
+  "id": "ie-04",
+  "cat": "ie",
+  "header": "Conor Ryan\nCo. Galway | conor@example.ie\nElectrician",
+  "want": {
+   "city": "Galway",
+   "country": "IE"
+  },
+  "main": "none"
+ },
+ {
+  "id": "ie-05",
+  "cat": "ie",
+  "header": "Siobhan Burke\nNaas, Co. Kildare | siobhan@example.ie\nOffice Administrator",
+  "want": {
+   "city": "Naas",
+   "country": "IE"
+  },
+  "main": "none"
+ },
+ {
+  "id": "ie-06",
+  "cat": "ie",
+  "header": "Darragh Nolan\nDublin 15 | darragh@example.ie | 087 000 0000\nBarista",
+  "want": {
+   "city": "Dublin",
+   "country": "IE"
+  },
+  "main": "none"
+ },
+ {
+  "id": "ie-07",
+  "cat": "ie",
+  "header": "Orla Quinn\nCork | orla@example.ie\nPharmacy Technician",
+  "want": {
+   "city": "Cork",
+   "country": "IE"
+  },
+  "main": "none"
+ },
+ {
+  "id": "ie-08",
+  "cat": "ie",
+  "header": "Eoin Kavanagh\nLimerick, Ireland | eoin@example.ie\nQuality Engineer",
+  "want": {
+   "city": "Limerick",
+   "country": "IE"
+  },
+  "main": "right"
+ },
+ {
+  "id": "ie-09",
+  "cat": "ie",
+  "header": "Roisin Hayes\nSwords, Co. Dublin | roisin@example.ie\nCabin Crew",
+  "want": {
+   "city": "Dublin",
+   "country": "IE"
+  },
+  "main": "none"
+ },
+ {
+  "id": "ie-10",
+  "cat": "ie",
+  "header": "Padraig Flynn\nGalway | padraig@example.com | +353 91 000000\nSoftware Tester",
+  "want": {
+   "city": "Galway",
+   "country": "IE"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-01",
+  "cat": "au",
+  "header": "Mia Clark\nSydney, Australia | mia@example.com.au\nRegistered Nurse",
+  "want": {
+   "city": "Sydney",
+   "country": "AU"
+  },
+  "main": "right"
+ },
+ {
+  "id": "au-02",
+  "cat": "au",
+  "header": "Jack Wilson\nJoondalup WA 6027 | jack.wilson@example.com.au | 0400 000 000\nPersonal Care Worker",
+  "want": {
+   "city": "Joondalup",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-03",
+  "cat": "au",
+  "header": "Chloe Nguyen\nCarlton VIC 3053 | chloe@example.com\nBarista",
+  "want": {
+   "city": "Carlton",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-04",
+  "cat": "au",
+  "header": "Lachlan Smith\nParramatta NSW 2150 | lachlan@example.com.au\nAccounts Officer",
+  "want": {
+   "city": "Parramatta",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-05",
+  "cat": "au",
+  "header": "Emily Brown\nSouthport, QLD 4215 | emily@example.com.au\nDisability Support Worker",
+  "want": {
+   "city": "Southport",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-06",
+  "cat": "au",
+  "header": "Ruby Taylor\nAdelaide SA 5000 | ruby@example.com.au\nAged Care Worker",
+  "want": {
+   "city": "Adelaide",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-07",
+  "cat": "au",
+  "header": "Oscar Lee\nHobart TAS 7000 | oscar@example.com.au\nChef",
+  "want": {
+   "city": "Hobart",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-08",
+  "cat": "au",
+  "header": "Isabella Jones\nCanberra ACT 2601 | isabella@example.com.au\nPolicy Officer",
+  "want": {
+   "city": "Canberra",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-09",
+  "cat": "au",
+  "header": "Noah White\nDarwin NT 0800 | noah@example.com.au\nPlant Operator",
+  "want": {
+   "city": "Darwin",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-10",
+  "cat": "au",
+  "header": "Charlotte King\nPerth, WA | charlotte@example.com.au | +61 400 000 000\nMining Engineer",
+  "want": {
+   "city": "Perth",
+   "country": "AU"
+  },
+  "main": "wrong"
+ },
+ {
+  "id": "au-11",
+  "cat": "au",
+  "header": "Henry Scott\nBrisbane, Queensland | henry@example.com.au\nCarpenter",
+  "want": {
+   "city": "Brisbane",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-12",
+  "cat": "au",
+  "header": "Ava Martin\nMelbourne, Victoria | ava@example.com.au\nPrimary School Teacher",
+  "want": {
+   "city": "Melbourne",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-13",
+  "cat": "au",
+  "header": "Liam Harris\nFremantle, Western Australia | liam@example.com.au\nDeckhand",
+  "want": {
+   "city": "Fremantle",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-14",
+  "cat": "au",
+  "header": "Sophie Walker\nBrisbane | sophie@example.com.au\nPhysiotherapist",
+  "want": {
+   "city": "Brisbane",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-15",
+  "cat": "au",
+  "header": "Ethan Young\nNewcastle NSW 2300 | ethan@example.com.au\nApprentice Electrician",
+  "want": {
+   "city": "Newcastle",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-16",
+  "cat": "au",
+  "header": "Grace Hall\nAuckland, New Zealand | grace@example.co.nz\nRegistered Nurse",
+  "want": {
+   "city": "Auckland",
+   "country": "NZ"
+  },
+  "main": "right"
+ },
+ {
+  "id": "au-17",
+  "cat": "au",
+  "header": "Tama Ngata\nAuckland | tama@example.co.nz | +64 21 000 0000\nBuilder",
+  "want": {
+   "city": "Auckland",
+   "country": "NZ"
+  },
+  "main": "none"
+ },
+ {
+  "id": "ca-01",
+  "cat": "ca",
+  "header": "Liam Tremblay\nToronto, ON M5V 2T6 | liam@example.ca\nFinancial Analyst",
+  "want": {
+   "city": "Toronto",
+   "state": "ON",
+   "country": "CA"
+  },
+  "main": "right"
+ },
+ {
+  "id": "ca-02",
+  "cat": "ca",
+  "header": "Noah Roy\nVancouver, British Columbia, Canada | noah@example.ca\nDeveloper",
+  "want": {
+   "city": "Vancouver",
+   "state": "BC",
+   "country": "CA"
+  },
+  "main": "right"
+ },
+ {
+  "id": "ca-03",
+  "cat": "ca",
+  "header": "Léa Côté\nMontréal, QC | lea@example.ca\nGraphic Designer",
+  "want": {
+   "city": "Montréal",
+   "state": "QC",
+   "country": "CA"
+  },
+  "main": "right"
+ },
+ {
+  "id": "ca-04",
+  "cat": "ca",
+  "header": "Ava Singh\nToronto, Canada | ava@example.ca\nProject Manager",
+  "want": {
+   "city": "Toronto",
+   "country": "CA"
+  },
+  "main": "right"
+ },
+ {
+  "id": "ca-05",
+  "cat": "ca",
+  "header": "Owen MacDonald\nHalifax NS B3H 1A1 | owen@example.ca\nLicensed Practical Nurse",
+  "want": {
+   "city": "Halifax",
+   "state": "NS",
+   "country": "CA"
+  },
+  "main": "none"
+ },
+ {
+  "id": "ca-06",
+  "cat": "ca",
+  "header": "Priya Gill\nCalgary AB T2P 1J9 | priya@example.ca | (403) 555-0100\nPayroll Administrator",
+  "want": {
+   "city": "Calgary",
+   "state": "AB",
+   "country": "CA"
+  },
+  "main": "none"
+ },
+ {
+  "id": "ca-07",
+  "cat": "ca",
+  "header": "Marc Gagnon\nQuébec, QC G1R 4P5 | marc@example.ca\nTechnicien",
+  "want": {
+   "city": "Québec",
+   "state": "QC",
+   "country": "CA"
+  },
+  "main": "right"
+ },
+ {
+  "id": "ca-08",
+  "cat": "ca",
+  "header": "Emma Wong\nMississauga, Ontario | emma@example.ca\nCustomer Service Representative",
+  "want": {
+   "city": "Mississauga",
+   "state": "ON",
+   "country": "CA"
+  },
+  "main": "right"
+ },
+ {
+  "id": "ca-09",
+  "cat": "ca",
+  "header": "Dylan Clarke\nEdmonton, AB | dylan@example.ca\nHeavy Equipment Operator",
+  "want": {
+   "city": "Edmonton",
+   "state": "AB",
+   "country": "CA"
+  },
+  "main": "right"
+ },
+ {
+  "id": "ca-10",
+  "cat": "ca",
+  "header": "Sara Ahmed\nLondon, ON N6A 3K7 | sara@example.ca\nPersonal Support Worker",
+  "want": {
+   "city": "London",
+   "state": "ON",
+   "country": "CA"
+  },
+  "main": "right"
+ },
+ {
+  "id": "ca-11",
+  "cat": "ca",
+  "header": "Ben Fraser\nWinnipeg MB R3C 0A1 · ben@example.ca\nWelder",
+  "want": {
+   "city": "Winnipeg",
+   "state": "MB",
+   "country": "CA"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-01",
+  "cat": "eu",
+  "header": "Jonas Weber\nBerlin, Germany | jonas@example.de\nBackend Engineer",
+  "want": {
+   "city": "Berlin",
+   "country": "DE"
+  },
+  "main": "right"
+ },
+ {
+  "id": "eu-02",
+  "cat": "eu",
+  "header": "Lena Fischer\n10115 Berlin | lena.fischer@example.de | +49 30 000000\nPflegefachkraft",
+  "want": {
+   "city": "Berlin",
+   "country": "DE"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-03",
+  "cat": "eu",
+  "header": "Max Bauer\nMusterstraße 12, 80331 München | max@example.de\nBuchhalter",
+  "want": {
+   "city": "München",
+   "country": "DE"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-04",
+  "cat": "eu",
+  "header": "Anna Schmidt\nHauptstr. 5, 45127 Essen | anna@example.de | +49 201 000000\nLagermitarbeiterin",
+  "want": {
+   "city": "Essen",
+   "country": "DE"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-05",
+  "cat": "eu",
+  "header": "Tim Koch\nKöln, Nordrhein-Westfalen | tim@example.de\nElektriker",
+  "want": {
+   "city": "Köln",
+   "country": "DE"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-06",
+  "cat": "eu",
+  "header": "Laura Wagner\nStuttgart, Baden-Württemberg | laura@example.de\nIndustriekauffrau",
+  "want": {
+   "city": "Stuttgart",
+   "country": "DE"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-07",
+  "cat": "eu",
+  "header": "Felix Braun\nHamburg | felix@example.de | +49 40 000000\nSoftwareentwickler",
+  "want": {
+   "city": "Hamburg",
+   "country": "DE"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-08",
+  "cat": "eu",
+  "header": "Sanne de Vries\n1012 AB Amsterdam | sanne@example.nl\nVerpleegkundige",
+  "want": {
+   "city": "Amsterdam",
+   "country": "NL"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-09",
+  "cat": "eu",
+  "header": "Daan Jansen\nKerkstraat 10, 3511 LX Utrecht | daan@example.nl\nMagazijnmedewerker",
+  "want": {
+   "city": "Utrecht",
+   "country": "NL"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-10",
+  "cat": "eu",
+  "header": "Eva Bakker\n2511 CV Den Haag | eva@example.nl | +31 6 00000000\nBoekhouder",
+  "want": {
+   "city": "Den Haag",
+   "country": "NL"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-11",
+  "cat": "eu",
+  "header": "Lars Visser\nRotterdam, Netherlands | lars@example.nl\nLogistiek medewerker",
+  "want": {
+   "city": "Rotterdam",
+   "country": "NL"
+  },
+  "main": "right"
+ },
+ {
+  "id": "eu-12",
+  "cat": "eu",
+  "header": "Bram Smit\nEindhoven, Noord-Brabant | bram@example.nl\nMonteur",
+  "want": {
+   "city": "Eindhoven",
+   "country": "NL"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-13",
+  "cat": "eu",
+  "header": "Lucía García\nGetafe (Madrid) | lucia@example.es | +34 600 000 000\nEnfermera",
+  "want": {
+   "city": "Madrid",
+   "country": "ES"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-14",
+  "cat": "eu",
+  "header": "Pablo Martín\nMadrid, España | pablo@example.es\nContable",
+  "want": {
+   "city": "Madrid",
+   "country": "ES"
+  },
+  "main": "right"
+ },
+ {
+  "id": "eu-15",
+  "cat": "eu",
+  "header": "Marta López\n28013 Madrid | marta@example.es\nAuxiliar administrativa",
+  "want": {
+   "city": "Madrid",
+   "country": "ES"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-16",
+  "cat": "eu",
+  "header": "Jordi Puig\nBarcelona, Cataluña | jordi@example.es\nDesarrollador",
+  "want": {
+   "city": "Barcelona",
+   "country": "ES"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-17",
+  "cat": "eu",
+  "header": "Carmen Ruiz\nSevilla | carmen@example.es | +34 600 111 222\nDependienta",
+  "want": {
+   "city": "Sevilla",
+   "country": "ES"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-18",
+  "cat": "eu",
+  "header": "Camille Dubois\nBoulogne-Billancourt (92) | camille@example.fr | +33 6 00 00 00 00\nComptable",
+  "want": {
+   "city": "Paris",
+   "country": "FR"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-19",
+  "cat": "eu",
+  "header": "Hugo Martin\n75011 Paris | hugo@example.fr\nDéveloppeur",
+  "want": {
+   "city": "Paris",
+   "country": "FR"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-20",
+  "cat": "eu",
+  "header": "Chloé Bernard\nLyon, France | chloe@example.fr\nInfirmière",
+  "want": {
+   "city": "Lyon",
+   "country": "FR"
+  },
+  "main": "right"
+ },
+ {
+  "id": "eu-21",
+  "cat": "eu",
+  "header": "Léo Petit\nVilleurbanne, Lyon | leo@example.fr\nCariste",
+  "want": {
+   "city": "Lyon",
+   "country": "FR"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-22",
+  "cat": "eu",
+  "header": "Manon Richard\nToulouse | manon@example.fr | 06 00 00 00 00\nAssistante RH",
+  "want": {
+   "city": "Toulouse",
+   "country": "FR"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-23",
+  "cat": "eu",
+  "header": "Giulia Bianchi\nMilano, Italia | giulia@example.it\nInfermiera",
+  "want": {
+   "city": "Milano",
+   "country": "IT"
+  },
+  "main": "right"
+ },
+ {
+  "id": "eu-24",
+  "cat": "eu",
+  "header": "Marco Rossi\n00184 Roma | marco@example.it | +39 06 000000\nContabile",
+  "want": {
+   "city": "Roma",
+   "country": "IT"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-25",
+  "cat": "eu",
+  "header": "Ana Silva\n1000-001 Lisboa | ana@example.pt\nEnfermeira",
+  "want": {
+   "city": "Lisboa",
+   "country": "PT"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-26",
+  "cat": "eu",
+  "header": "Joao Costa\nPorto, Portugal | joao@example.pt\nEletricista",
+  "want": {
+   "city": "Porto",
+   "country": "PT"
+  },
+  "main": "right"
+ },
+ {
+  "id": "eu-27",
+  "cat": "eu",
+  "header": "Piotr Nowak\nWarszawa, Polska | piotr@example.pl\nMagazynier",
+  "want": {
+   "city": "Warszawa",
+   "country": "PL"
+  },
+  "main": "right"
+ },
+ {
+  "id": "eu-28",
+  "cat": "eu",
+  "header": "Kasia Wójcik\nKraków | kasia@example.pl | +48 600 000 000\nKsięgowa",
+  "want": {
+   "city": "Kraków",
+   "country": "PL"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-01",
+  "cat": "intl",
+  "header": "Arjun Mehta\nSector 50, Noida, Uttar Pradesh | arjun@example.in | +91 98000 00000\nSoftware Engineer",
+  "want": {
+   "city": "Noida",
+   "country": "IN"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-02",
+  "cat": "intl",
+  "header": "Divya Rao\nBengaluru, Karnataka 560001 | divya@example.com\nData Analyst",
+  "want": {
+   "city": "Bengaluru",
+   "country": "IN"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-03",
+  "cat": "intl",
+  "header": "Rahul Verma\nPune, Maharashtra | rahul@example.com | +91 90000 00000\nMechanical Engineer",
+  "want": {
+   "city": "Pune",
+   "country": "IN"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-04",
+  "cat": "intl",
+  "header": "Lakshmi Iyer\nChennai, Tamil Nadu | lakshmi@example.com\nStaff Nurse",
+  "want": {
+   "city": "Chennai",
+   "country": "IN"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-05",
+  "cat": "intl",
+  "header": "Sneha Reddy\nHyderabad, Telangana 500081 | sneha@example.com\nQA Engineer",
+  "want": {
+   "city": "Hyderabad",
+   "country": "IN"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-06",
+  "cat": "intl",
+  "header": "Amit Shah\nMumbai, India | amit@example.com\nAccountant",
+  "want": {
+   "city": "Mumbai",
+   "country": "IN"
+  },
+  "main": "right"
+ },
+ {
+  "id": "intl-07",
+  "cat": "intl",
+  "header": "Karan Singh\nGurugram | karan@example.in | +91 98100 00000\nSales Executive",
+  "want": {
+   "city": "Gurugram",
+   "country": "IN"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-08",
+  "cat": "intl",
+  "header": "Neha Gupta\nNew Delhi, Delhi 110001 | neha@example.com\nHR Executive",
+  "want": {
+   "city": "New Delhi",
+   "country": "IN"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-09",
+  "cat": "intl",
+  "header": "Maria Santos\nMatina, Davao City, Davao del Sur | maria@example.com | +63 917 000 0000\nRegistered Nurse",
+  "want": {
+   "city": "Davao City",
+   "country": "PH"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-10",
+  "cat": "intl",
+  "header": "Jose Reyes\nCebu City, Philippines | jose@example.com\nCall Center Agent",
+  "want": {
+   "city": "Cebu City",
+   "country": "PH"
+  },
+  "main": "right"
+ },
+ {
+  "id": "intl-11",
+  "cat": "intl",
+  "header": "Ana Cruz\nQuezon City, Metro Manila | ana.cruz@example.com\nBookkeeper",
+  "want": {
+   "city": "Quezon City",
+   "country": "PH"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-12",
+  "cat": "intl",
+  "header": "Mark Dela Cruz\nMakati | mark@example.ph | +63 918 000 0000\nIT Support",
+  "want": {
+   "city": "Makati",
+   "country": "PH"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-13",
+  "cat": "intl",
+  "header": "Luis Hernández\nApodaca, Nuevo León | luis@example.com.mx | +52 81 0000 0000\nOperador de montacargas",
+  "want": {
+   "city": "Apodaca",
+   "country": "MX"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-14",
+  "cat": "intl",
+  "header": "Fernanda Torres\nGuadalajara, Jalisco | fernanda@example.mx\nContadora",
+  "want": {
+   "city": "Guadalajara",
+   "country": "MX"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-15",
+  "cat": "intl",
+  "header": "Diego Ramírez\nMonterrey | diego@example.com.mx\nIngeniero de calidad",
+  "want": {
+   "city": "Monterrey",
+   "country": "MX"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-16",
+  "cat": "intl",
+  "header": "Sofía Morales\nCiudad de México, México | sofia@example.mx\nEnfermera",
+  "want": {
+   "city": "Ciudad de México",
+   "country": "MX"
+  },
+  "main": "right"
+ },
+ {
+  "id": "intl-17",
+  "cat": "intl",
+  "header": "Lucas Oliveira\nSão Paulo, SP | lucas@example.com.br | +55 11 90000 0000\nDesenvolvedor",
+  "want": {
+   "city": "São Paulo",
+   "country": "BR"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-18",
+  "cat": "intl",
+  "header": "Mariana Souza\nRecife, PE | mariana@example.com.br\nEnfermeira",
+  "want": {
+   "city": "Recife",
+   "country": "BR"
+  },
+  "main": "wrong"
+ },
+ {
+  "id": "intl-19",
+  "cat": "intl",
+  "header": "Pedro Lima\nCuritiba, PR | pedro@example.com.br\nContador",
+  "want": {
+   "city": "Curitiba",
+   "country": "BR"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-20",
+  "cat": "intl",
+  "header": "Thabo Nkosi\nJohannesburg, Gauteng | thabo@example.co.za\nElectrician",
+  "want": {
+   "city": "Johannesburg",
+   "country": "ZA"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-21",
+  "cat": "intl",
+  "header": "Naledi Dlamini\nCape Town, South Africa | naledi@example.co.za\nCall Centre Agent",
+  "want": {
+   "city": "Cape Town",
+   "country": "ZA"
+  },
+  "main": "right"
+ },
+ {
+  "id": "intl-22",
+  "cat": "intl",
+  "header": "Wei Ling Tan\nSingapore | weiling@example.sg | +65 9000 0000\nAccountant",
+  "want": {
+   "country": "SG",
+   "city": "Singapore"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-23",
+  "cat": "intl",
+  "header": "Ahmed Khan\nDubai, UAE | ahmed@example.com\nSales Executive",
+  "want": {
+   "city": "Dubai",
+   "country": "AE"
+  },
+  "main": "right"
+ },
+ {
+  "id": "remote-01",
+  "cat": "remote",
+  "header": "Jordan Patel\nAustin, TX (remote) | jordan@example.com\nSenior Software Engineer",
+  "want": {
+   "city": "Austin",
+   "state": "TX",
+   "country": "US",
+   "remote": true
+  },
+  "main": "right"
+ },
+ {
+  "id": "remote-02",
+  "cat": "remote",
+  "header": "Tyler Nguyen\nDenver, CO (open to remote) | tyler@example.com\nAccount Executive",
+  "want": {
+   "city": "Denver",
+   "state": "CO",
+   "country": "US",
+   "remote": true
+  },
+  "main": "right"
+ },
+ {
+  "id": "remote-03",
+  "cat": "remote",
+  "header": "Sam Hill\nRemote (US) | sam@example.com\nCustomer Success Manager",
+  "want": {
+   "country": "US",
+   "remote": true
+  },
+  "main": "right"
+ },
+ {
+  "id": "remote-04",
+  "cat": "remote",
+  "header": "Pat Kay\nRemote - United States | pat@example.com\nTechnical Writer",
+  "want": {
+   "country": "US",
+   "remote": true
+  },
+  "main": "right"
+ },
+ {
+  "id": "remote-05",
+  "cat": "remote",
+  "header": "Amy Fox\nRemote, UK | amy@example.co.uk\nProduct Designer",
+  "want": {
+   "country": "GB",
+   "remote": true
+  },
+  "main": "right"
+ },
+ {
+  "id": "remote-06",
+  "cat": "remote",
+  "header": "Ravi Das\nRemote | ravi@example.com\nData Engineer",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "remote-07",
+  "cat": "remote",
+  "header": "Lin Wu\nBoulder, CO | lin@example.com\nRemote Sensing Analyst",
+  "want": {
+   "city": "Boulder",
+   "state": "CO",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "remote-08",
+  "cat": "remote",
+  "header": "Bo Diaz\nTampa, FL | bo@example.com | Not open to remote\nNurse",
+  "want": {
+   "city": "Tampa",
+   "state": "FL",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "remote-09",
+  "cat": "remote",
+  "header": "Nina Holt\nLeeds LS6 | nina@example.co.uk | Open to remote\nCopywriter",
+  "want": {
+   "city": "Leeds",
+   "country": "GB",
+   "remote": true
+  },
+  "main": "none"
+ },
+ {
+  "id": "remote-10",
+  "cat": "remote",
+  "header": "Owen Price\nBristol | owen@example.co.uk | Remote or hybrid\nQA Tester",
+  "want": {
+   "city": "Bristol",
+   "country": "GB",
+   "remote": true
+  },
+  "main": "none"
+ },
+ {
+  "id": "none-01",
+  "cat": "none",
+  "header": "Alex Chen\nalex.chen@example.com | github.com/alexchen\nSoftware Engineer",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-02",
+  "cat": "none",
+  "header": "Grace Lee\nChicago | grace@example.com\nAccountant",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-03",
+  "cat": "none",
+  "header": "Morgan Blake\nSales Manager\nmorgan@example.com",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-04",
+  "cat": "none",
+  "header": "Casey Jordan\n+1 555 010 0199\nRetail Associate",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-05",
+  "cat": "none",
+  "header": "Sydney Taylor\nsydney.taylor@example.com | (555) 010-0123\nPayroll Clerk",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-06",
+  "cat": "none",
+  "header": "Paris Morgan\nparis.morgan@example.com\nEvent Coordinator",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-07",
+  "cat": "none",
+  "header": "Austin Reed\naustin.reed@example.com | 555-010-0199\nCarpenter",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-08",
+  "cat": "none",
+  "header": "Dallas Green\n(214) 555-0100 | dallas.green@example.com\nHVAC Installer",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-09",
+  "cat": "none",
+  "header": "Victoria Chen\nvictoria@example.com\nPharmacist",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-10",
+  "cat": "none",
+  "header": "Florence Hill\nflorence@example.co.uk | 07700 900999\nCare Assistant",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-11",
+  "cat": "none",
+  "header": "Chester Bennett\nchester@example.co.uk\nLabourer",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-12",
+  "cat": "none",
+  "header": "Jordan Washington\njordan.w@example.com | 555-010-0111\nSecurity Guard",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-13",
+  "cat": "none",
+  "header": "Lincoln Cork\nlincoln.cork@example.com\nCabinet Maker",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-14",
+  "cat": "none",
+  "header": "Madison Perth\nmadison@example.com | linkedin.com/in/madisonperth\nRecruiter",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-15",
+  "cat": "none",
+  "header": "Tel: +44 7700 900000\nEmail: jo@example.co.uk\nJo Bloggs\nAdministrator",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-16",
+  "cat": "none",
+  "header": "Phone: (555) 010-0199 | Email: kim@example.com\nKim Lee\nCashier",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-17",
+  "cat": "none",
+  "header": "Mobile 0400 000 000 | kate@example.com.au\nKate Mills\nNanny",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-18",
+  "cat": "none",
+  "header": "LinkedIn: linkedin.com/in/raj | raj@example.com | +91 98000 11111\nRaj Kumar\nJava Developer",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-19",
+  "cat": "none",
+  "header": "Registered Nurse | ICU | BLS, ACLS\nnurse.jane@example.com",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-20",
+  "cat": "none",
+  "header": "CDL CLASS A DRIVER\nmike.d@example.com | 555-010-0155",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-21",
+  "cat": "none",
+  "header": "Open to relocation | ana@example.com\nAna Ruiz\nMarketing Coordinator",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-22",
+  "cat": "none",
+  "header": "Available immediately | full UK driving licence | tom@example.co.uk\nTom Fox\nVan Driver",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-23",
+  "cat": "none",
+  "header": "Willing to relocate anywhere in the US | lee@example.com\nLee Park\nWelder",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-24",
+  "cat": "none",
+  "header": "Unit B12 | bob@example.com\nBob Stone\nMechanic",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-25",
+  "cat": "none",
+  "header": "Suite W1 | ops@example.com\nOps Lead",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-26",
+  "cat": "none",
+  "header": "Bristol-Myers Squibb Scholar | dana@example.com\nDana Fox\nChemist",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-27",
+  "cat": "none",
+  "header": "Kent State University Graduate | kim@example.com\nKim Ross\nTeacher",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-28",
+  "cat": "none",
+  "header": "Dublin | dub@example.com | (614) 555-0100\nDanny Ortiz\nAccountant",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-29",
+  "cat": "none",
+  "header": "London | (519) 555-0177 | lou@example.ca\nLou Grant\nPSW",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-30",
+  "cat": "none",
+  "header": "Perth | +44 1738 000000 | fin@example.co.uk\nFinlay Mackay\nJoiner",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-31",
+  "cat": "none",
+  "header": "Bristol | (860) 555-0101 | bea@example.com\nBea Lowe\nCNA",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-32",
+  "cat": "none",
+  "header": "Melbourne | (321) 555-0100 | mel@example.com\nMel Diaz\nTechnician",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-33",
+  "cat": "none",
+  "header": "Sydney | +1 902 555 0100 | syd@example.ca\nSyd Barrett\nFisher",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-34",
+  "cat": "none",
+  "header": "Manchester | (603) 555-0102 | man@example.com\nMandy Lowe\nRN",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-35",
+  "cat": "none",
+  "header": "Cambridge | camb@example.com\nCam Bridge\nResearch Assistant",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-36",
+  "cat": "none",
+  "header": "Richmond | rich@example.com\nRich Hall\nDriver",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-37",
+  "cat": "none",
+  "header": "Springfield | spring@example.com\nSpring Field\nClerk",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-38",
+  "cat": "none",
+  "header": "12000 Elm Street | (555) 010-0100\nEli Elm\nRoofer",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-39",
+  "cat": "none",
+  "header": "1200 SW Main St | (503) 555-0100\nSue West\nBarista",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-40",
+  "cat": "none",
+  "header": "Hamilton | ham@example.com\nHam Lin\nTeller",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-41",
+  "cat": "none",
+  "header": "Victoria | vic@example.com\nVic Torres\nSupport Worker",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-42",
+  "cat": "none",
+  "header": "Wellington | well@example.com\nWelly Boot\nCourier",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-43",
+  "cat": "none",
+  "header": "Valencia | val@example.com\nVal Ruiz\nNurse",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-44",
+  "cat": "none",
+  "header": "Kingston | king@example.com\nKing Cole\nCook",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-45",
+  "cat": "none",
+  "header": "Dear Hiring Manager,\nI am applying for the Warehouse role.\nsam@example.com",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-46",
+  "cat": "none",
+  "header": "Objective: to work in a fast-paced environment | ann@example.com\nAnn Lee",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-47",
+  "cat": "none",
+  "header": "Ref: 2024-118 | apply@example.com\nCover letter",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-48",
+  "cat": "none",
+  "header": "WA 6027 | jack@example.com\nJack Wilson",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-49",
+  "cat": "none",
+  "header": "Co. Founder at Acme | cofounder@example.com\nJo Ash",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-50",
+  "cat": "none",
+  "header": "Sector 50 | arjun@example.com\nArjun Mehta",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-51",
+  "cat": "none",
+  "header": "Leeds United supporter | lu@example.co.uk\nLou Hart\nSteward",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-52",
+  "cat": "none",
+  "header": "Remote sensing specialist | rs@example.com\nRen Sato",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-53",
+  "cat": "none",
+  "header": "Staff Accountant, Grant Thornton, Chicago, IL, 2022 - Present\npriya@example.com",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-54",
+  "cat": "none",
+  "header": "Priya Shah\npriya@example.com\nStaff Accountant\n\nExperience\nStaff Accountant, Grant Thornton, Chicago, IL, 2022 - Present",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-55",
+  "cat": "none",
+  "header": "Leo Grant\nleo@example.com\nWarehouse Associate, Amazon, Memphis, TN, 2019 - 2021\nForklift operator",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-56",
+  "cat": "none",
+  "header": "Kai Moss\nkai@example.com\nSummary\nNurse with ten years at hospitals in Houston, TX.\nExperience\nRN, Memorial Hermann, Houston, TX, 2015 - Present",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-57",
+  "cat": "none",
+  "header": "Uma Patel\numa@example.com\nData Analyst\nEducation\nB.S. Statistics, UNC Charlotte, Charlotte, NC, 2016 - 2020",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-58",
+  "cat": "none",
+  "header": "Hans Müller\nhans@example.de\nBerufserfahrung\nPflegefachkraft, Charité, 10117 Berlin, 2018 - heute",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-59",
+  "cat": "none",
+  "header": "Tom Brown\ntom@example.co.uk\nExperience\nCare Assistant, Bupa, Leeds LS11, Jan 2020 - Present",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-60",
+  "cat": "none",
+  "header": "Mia Wong\nmia@example.com\nEducation\nUniversity of Sydney, Sydney NSW 2006, 2015 - 2019",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "us-41",
+  "cat": "us",
+  "header": "DANA SCOTT\nCHICAGO, IL 60601 | DANA.SCOTT@EXAMPLE.COM\nOFFICE MANAGER",
+  "want": {
+   "city": "CHICAGO",
+   "state": "IL",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-42",
+  "cat": "us",
+  "header": "Gina Russo\nBrooklyn, NY 11201 | gina@example.com\nBaker",
+  "want": {
+   "city": "Brooklyn",
+   "state": "NY",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-43",
+  "cat": "us",
+  "header": "Theo Park\nSpokane, WA 99201 | (509) 555-0100\nLineman",
+  "want": {
+   "city": "Spokane",
+   "state": "WA",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-44",
+  "cat": "us",
+  "header": "Ivy Lane\nTacoma, Washington | ivy@example.com\nPhlebotomist",
+  "want": {
+   "city": "Tacoma",
+   "state": "WA",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-45",
+  "cat": "us",
+  "header": "Ray Diaz\nJersey City, NJ | ray@example.com\nLoan Officer",
+  "want": {
+   "city": "Jersey City",
+   "state": "NJ",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-46",
+  "cat": "us",
+  "header": "Kim Hale\nSacramento, CA 95814 | kim.hale@example.com\nEligibility Worker",
+  "want": {
+   "city": "Sacramento",
+   "state": "CA",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-47",
+  "cat": "us",
+  "header": "Ann Moss\nLouisville, KY 40202 | ann@example.com\nPicker Packer",
+  "want": {
+   "city": "Louisville",
+   "state": "KY",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-48",
+  "cat": "us",
+  "header": "Joe Banks\nMilwaukee, WI | joe@example.com\nMachinist",
+  "want": {
+   "city": "Milwaukee",
+   "state": "WI",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-49",
+  "cat": "us",
+  "header": "Cara Bell\nCharleston, SC 29401 | cara@example.com\nServer",
+  "want": {
+   "city": "Charleston",
+   "state": "SC",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-50",
+  "cat": "us",
+  "header": "Will Hart\nWilmington, DE 19801 | will@example.com\nClaims Adjuster",
+  "want": {
+   "city": "Wilmington",
+   "state": "DE",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-51",
+  "cat": "us",
+  "header": "Ella Fox\nPortland, ME 04101 | ella@example.com\nLobster Processor",
+  "want": {
+   "city": "Portland",
+   "state": "ME",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-52",
+  "cat": "us",
+  "header": "Max Cole\nJackson, MS 39201 | max@example.com\nCorrectional Officer",
+  "want": {
+   "city": "Jackson",
+   "state": "MS",
+   "country": "US"
+  },
+  "main": "right"
+ },
+ {
+  "id": "us-53",
+  "cat": "us",
+  "header": "brooklyn ny 11201 | rosa@example.com\nrosa ortiz\nnanny",
+  "want": {
+   "city": "Brooklyn",
+   "state": "NY",
+   "country": "US"
+  },
+  "main": "none"
+ },
+ {
+  "id": "us-54",
+  "cat": "us",
+  "header": "Pete Long\nSPOKANE WA 99201 | pete@example.com\nWELDER",
+  "want": {
+   "city": "Spokane",
+   "state": "WA",
+   "country": "US"
+  },
+  "main": "none"
+ },
+ {
+  "id": "us-55",
+  "cat": "us",
+  "header": "Nia Cole\nfresno, CA 93721 | nia@example.com\nFarm Worker",
+  "want": {
+   "city": "Fresno",
+   "state": "CA",
+   "country": "US"
+  },
+  "main": "none"
+ },
+ {
+  "id": "us-56",
+  "cat": "us",
+  "header": "Ty Ward\nTulsa OK 74103 | ty@example.com\nRoughneck",
+  "want": {
+   "city": "Tulsa",
+   "state": "OK",
+   "country": "US"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-38",
+  "cat": "uk",
+  "header": "Amy Hart\nCoventry CV1 | amy@example.co.uk\nAssembly Operative",
+  "want": {
+   "city": "Coventry",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-39",
+  "cat": "uk",
+  "header": "Tom Price\nSwansea SA1 | tom@example.co.uk\nCare Assistant",
+  "want": {
+   "city": "Swansea",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-40",
+  "cat": "uk",
+  "header": "Jo Kerr\nGlasgow G12 | jo@example.co.uk\nBarista",
+  "want": {
+   "city": "Glasgow",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-41",
+  "cat": "uk",
+  "header": "Rory Mann\nAberdeen AB10 | rory@example.co.uk\nOffshore Technician",
+  "want": {
+   "city": "Aberdeen",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-42",
+  "cat": "uk",
+  "header": "Lily Ford\nBrighton BN1 | lily@example.co.uk\nTeaching Assistant",
+  "want": {
+   "city": "Brighton",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-43",
+  "cat": "uk",
+  "header": "Sam Rees\nSouthampton SO14 | sam@example.co.uk\nDock Worker",
+  "want": {
+   "city": "Southampton",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-44",
+  "cat": "uk",
+  "header": "Kate Bush\nLondon N1 | kate@example.co.uk\nNanny",
+  "want": {
+   "city": "London",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-45",
+  "cat": "uk",
+  "header": "Ian Cross\nReading RG1 | ian@example.co.uk\nIT Technician",
+  "want": {
+   "city": "Reading",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-46",
+  "cat": "uk",
+  "header": "Bea Holt\nYork YO1 | bea@example.co.uk\nTour Guide",
+  "want": {
+   "city": "York",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-47",
+  "cat": "uk",
+  "header": "Ned Shaw\nOxford OX4 | ned@example.co.uk\nLab Technician",
+  "want": {
+   "city": "Oxford",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-48",
+  "cat": "uk",
+  "header": "Cal Penn\nCambridge CB1 | cal@example.co.uk\nPostdoctoral Researcher",
+  "want": {
+   "city": "Cambridge",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-49",
+  "cat": "uk",
+  "header": "Gus Hale\nMilton Keynes MK9 | gus@example.co.uk\nWarehouse Team Leader",
+  "want": {
+   "city": "Milton Keynes",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-50",
+  "cat": "uk",
+  "header": "Dee Rose\nDerby DE1 | dee@example.co.uk\nRail Engineer",
+  "want": {
+   "city": "Derby",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-51",
+  "cat": "uk",
+  "header": "Hal Moon\nNorwich NR2 | hal@example.co.uk\nInsurance Advisor",
+  "want": {
+   "city": "Norwich",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "uk-52",
+  "cat": "uk",
+  "header": "Pip Lowe\nNottingham | pip@example.co.uk | 07700 900777\nRetail Assistant",
+  "want": {
+   "city": "Nottingham",
+   "country": "GB"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-18",
+  "cat": "au",
+  "header": "Zac Bell\nGeelong VIC 3220 | zac@example.com.au\nApprentice Plumber",
+  "want": {
+   "city": "Geelong",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-19",
+  "cat": "au",
+  "header": "Mel Rae\nWollongong NSW 2500 | mel@example.com.au\nSteelworker",
+  "want": {
+   "city": "Wollongong",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-20",
+  "cat": "au",
+  "header": "Kai Ross\nTownsville QLD 4810 | kai@example.com.au\nEnrolled Nurse",
+  "want": {
+   "city": "Townsville",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-21",
+  "cat": "au",
+  "header": "Lou Park\nMandurah WA 6210 | lou@example.com.au\nRetail Assistant",
+  "want": {
+   "city": "Mandurah",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-22",
+  "cat": "au",
+  "header": "Bec Lane\nBunbury, WA 6230 | bec@example.com.au\nTruck Driver",
+  "want": {
+   "city": "Bunbury",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-23",
+  "cat": "au",
+  "header": "Ari Shah\nGold Coast QLD 4217 | ari@example.com.au\nLifeguard",
+  "want": {
+   "city": "Gold Coast",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "au-24",
+  "cat": "au",
+  "header": "Jen Ma\nIpswich QLD 4305 | jen@example.com.au\nChildcare Educator",
+  "want": {
+   "city": "Ipswich",
+   "country": "AU"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-29",
+  "cat": "eu",
+  "header": "Paul Weiß\n60311 Frankfurt am Main | paul@example.de\nBankkaufmann",
+  "want": {
+   "city": "Frankfurt am Main",
+   "country": "DE"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-30",
+  "cat": "eu",
+  "header": "Mia Lang\nLeipzig, Sachsen | mia@example.de\nErzieherin",
+  "want": {
+   "city": "Leipzig",
+   "country": "DE"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-31",
+  "cat": "eu",
+  "header": "Jan Vos\n3011 AB Rotterdam | jan@example.nl\nHeftruckchauffeur",
+  "want": {
+   "city": "Rotterdam",
+   "country": "NL"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-32",
+  "cat": "eu",
+  "header": "Iker Etxeberria\nBilbao, País Vasco | iker@example.es\nSoldador",
+  "want": {
+   "city": "Bilbao",
+   "country": "ES"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-33",
+  "cat": "eu",
+  "header": "Nuria Vidal\n08001 Barcelona | nuria@example.es\nCamarera",
+  "want": {
+   "city": "Barcelona",
+   "country": "ES"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-34",
+  "cat": "eu",
+  "header": "Elena Soler\nValencia, España | elena@example.es\nMaestra",
+  "want": {
+   "city": "Valencia",
+   "country": "ES"
+  },
+  "main": "right"
+ },
+ {
+  "id": "eu-35",
+  "cat": "eu",
+  "header": "Inès Morel\n13001 Marseille | ines@example.fr\nVendeuse",
+  "want": {
+   "city": "Marseille",
+   "country": "FR"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-36",
+  "cat": "eu",
+  "header": "Théo Blanc\nBordeaux (33) | theo@example.fr\nServeur",
+  "want": {
+   "city": "Bordeaux",
+   "country": "FR"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-37",
+  "cat": "eu",
+  "header": "Luca Ferri\nTorino, Piemonte | luca@example.it\nMagazziniere",
+  "want": {
+   "city": "Torino",
+   "country": "IT"
+  },
+  "main": "none"
+ },
+ {
+  "id": "eu-38",
+  "cat": "eu",
+  "header": "Ola Zając\nWrocław, Polska | ola@example.pl\nPielęgniarka",
+  "want": {
+   "city": "Wrocław",
+   "country": "PL"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-24",
+  "cat": "intl",
+  "header": "Anil Nair\nKochi, Kerala | anil@example.com\nStaff Nurse",
+  "want": {
+   "city": "Kochi",
+   "country": "IN"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-25",
+  "cat": "intl",
+  "header": "Hetal Patel\nAhmedabad, Gujarat 380001 | hetal@example.com\nAccountant",
+  "want": {
+   "city": "Ahmedabad",
+   "country": "IN"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-26",
+  "cat": "intl",
+  "header": "Ritu Das\nKolkata, West Bengal | ritu@example.com\nTeacher",
+  "want": {
+   "city": "Kolkata",
+   "country": "IN"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-27",
+  "cat": "intl",
+  "header": "Rina Lopez\nPasig City, Metro Manila | rina@example.com\nHR Assistant",
+  "want": {
+   "city": "Pasig City",
+   "country": "PH"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-28",
+  "cat": "intl",
+  "header": "Ben Tan\nIloilo City, Iloilo | ben@example.com\nNurse",
+  "want": {
+   "city": "Iloilo City",
+   "country": "PH"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-29",
+  "cat": "intl",
+  "header": "Raúl Vega\nZapopan, Jalisco | raul@example.mx\nChofer",
+  "want": {
+   "city": "Zapopan",
+   "country": "MX"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-30",
+  "cat": "intl",
+  "header": "Ana Ríos\nTijuana, Baja California | ana@example.mx\nOperadora de producción",
+  "want": {
+   "city": "Tijuana",
+   "country": "MX"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-31",
+  "cat": "intl",
+  "header": "Bruno Alves\nBelo Horizonte, MG | bruno@example.com.br\nMotorista",
+  "want": {
+   "city": "Belo Horizonte",
+   "country": "BR"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-32",
+  "cat": "intl",
+  "header": "Carla Dias\nPorto Alegre, RS | carla@example.com.br\nProfessora",
+  "want": {
+   "city": "Porto Alegre",
+   "country": "BR"
+  },
+  "main": "none"
+ },
+ {
+  "id": "intl-33",
+  "cat": "intl",
+  "header": "Sipho Zulu\nDurban, KwaZulu-Natal | sipho@example.co.za\nForklift Driver",
+  "want": {
+   "city": "Durban",
+   "country": "ZA"
+  },
+  "main": "none"
+ },
+ {
+  "id": "none-61",
+  "cat": "none",
+  "header": "Brooklyn Decker\nbrooklyn@example.com\nModel",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-62",
+  "cat": "none",
+  "header": "Chelsea Moore\nchelsea@example.co.uk | 07700 900888\nReceptionist",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-63",
+  "cat": "none",
+  "header": "Kerry Blake\nkerry@example.ie | +353 86 000 0000\nCare Assistant",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-64",
+  "cat": "none",
+  "header": "Clare Hughes\nclare@example.ie\nSolicitor",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-65",
+  "cat": "none",
+  "header": "Georgia Brown\ngeorgia@example.com\nBarista",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-66",
+  "cat": "none",
+  "header": "Devon Clarke\ndevon@example.co.uk\nPlasterer",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-67",
+  "cat": "none",
+  "header": "Carolina Diaz\ncarolina@example.com | 555-010-0122\nMedical Assistant",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-68",
+  "cat": "none",
+  "header": "References available on request | ref@example.com",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-69",
+  "cat": "none",
+  "header": "Full UK driving licence | DBS checked | dbs@example.co.uk\nSupport Worker",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-70",
+  "cat": "none",
+  "header": "Right to work: UK | rtw@example.co.uk\nKitchen Porter",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-71",
+  "cat": "none",
+  "header": "Citizenship: Canada | cit@example.ca\nAnalyst",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-72",
+  "cat": "none",
+  "header": "Languages: English, French | lang@example.com\nTranslator",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-73",
+  "cat": "none",
+  "header": "Nationality: Irish | nat@example.ie\nAccountant",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-74",
+  "cat": "none",
+  "header": "Python, Java, SQL | dev@example.com\nDeveloper",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-75",
+  "cat": "none",
+  "header": "BLS, ACLS, PALS | rn@example.com\nER Nurse",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "none-76",
+  "cat": "none",
+  "header": "Driving licence: Full, clean | drv@example.co.uk\nDriver",
+  "want": null,
+  "main": "right"
+ },
+ {
+  "id": "blind-01",
+  "cat": "blind",
+  "header": "Kara Long\nfort wayne, in 46802 | kara@example.com\nCNA",
+  "want": {
+   "city": "Fort Wayne",
+   "state": "IN",
+   "country": "US"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-02",
+  "cat": "blind",
+  "header": "Ed Hunt\nAkron OH 44308 | (330) 555-0101\nMachine Operator",
+  "want": {
+   "city": "Akron",
+   "state": "OH",
+   "country": "US"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-03",
+  "cat": "blind",
+  "header": "Joy Ames\nBoca Raton, FL | joy@example.com\nDental Hygienist",
+  "want": {
+   "city": "Boca Raton",
+   "state": "FL",
+   "country": "US"
+  },
+  "main": "right",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-04",
+  "cat": "blind",
+  "header": "Ross Lee\nWalsall WS1 | ross@example.co.uk\nForklift Driver",
+  "want": {
+   "city": "Walsall",
+   "country": "GB"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-05",
+  "cat": "blind",
+  "header": "Una Ward\nPreston, Lancashire | una@example.co.uk\nCare Assistant",
+  "want": {
+   "city": "Preston",
+   "country": "GB"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-06",
+  "cat": "blind",
+  "header": "Ted Moor\nNewport NP20 | ted@example.co.uk\nPostman",
+  "want": {
+   "city": "Newport",
+   "country": "GB"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-07",
+  "cat": "blind",
+  "header": "Ivy Moss\nSalford, Greater Manchester | ivy@example.co.uk\nTeacher",
+  "want": {
+   "city": "Salford",
+   "country": "GB"
+  },
+  "main": "right",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-08",
+  "cat": "blind",
+  "header": "Dan Kerr\nDundee | dan@example.co.uk\nJoiner",
+  "want": {
+   "city": "Dundee",
+   "country": "GB"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-09",
+  "cat": "blind",
+  "header": "Rita Shaw\nLondon SW11 1AA | rita@example.co.uk\nSolicitor",
+  "want": {
+   "city": "London",
+   "country": "GB"
+  },
+  "main": "right",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-10",
+  "cat": "blind",
+  "header": "Fia Burke\nTralee, Co. Kerry | fia@example.ie\nNurse",
+  "want": {
+   "city": "Tralee",
+   "country": "IE"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-11",
+  "cat": "blind",
+  "header": "Cian Daly\nWaterford | cian@example.ie\nChef",
+  "want": {
+   "city": "Waterford",
+   "country": "IE"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-12",
+  "cat": "blind",
+  "header": "Abby Nash\nCairns QLD 4870 | abby@example.com.au\nTour Guide",
+  "want": {
+   "city": "Cairns",
+   "country": "AU"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-13",
+  "cat": "blind",
+  "header": "Will Cho\nPenrith NSW 2750 | will@example.com.au\nForklift Operator",
+  "want": {
+   "city": "Penrith",
+   "country": "AU"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-14",
+  "cat": "blind",
+  "header": "Mo Sami\nSunshine, VIC | mo@example.com.au\nDriver",
+  "want": {
+   "city": "Sunshine",
+   "country": "AU"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-15",
+  "cat": "blind",
+  "header": "Kip Lane\nAlice Springs, NT 0870 | kip@example.com.au\nYouth Worker",
+  "want": {
+   "city": "Alice Springs",
+   "country": "AU"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-16",
+  "cat": "blind",
+  "header": "Lea Roux\n69003 Lyon | lea@example.fr\nComptable",
+  "want": {
+   "city": "Lyon",
+   "country": "FR"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-17",
+  "cat": "blind",
+  "header": "Paul Roy\nNanterre (92) | paul@example.fr\nTechnicien",
+  "want": {
+   "city": "Paris",
+   "country": "FR"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-18",
+  "cat": "blind",
+  "header": "Jan Kühn\nDresden, Sachsen | jan@example.de\nPfleger",
+  "want": {
+   "city": "Dresden",
+   "country": "DE"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-19",
+  "cat": "blind",
+  "header": "Ute Berg\n50667 Köln | ute@example.de\nVerkäuferin",
+  "want": {
+   "city": "Köln",
+   "country": "DE"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-20",
+  "cat": "blind",
+  "header": "Pim Kok\n5611 AB Eindhoven | pim@example.nl\nOperator",
+  "want": {
+   "city": "Eindhoven",
+   "country": "NL"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-21",
+  "cat": "blind",
+  "header": "Rui Sá\n4000-123 Porto | rui@example.pt\nMotorista",
+  "want": {
+   "city": "Porto",
+   "country": "PT"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-22",
+  "cat": "blind",
+  "header": "Eva Gil\nAlcalá de Henares (Madrid) | eva@example.es\nCajera",
+  "want": {
+   "city": "Madrid",
+   "country": "ES"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-23",
+  "cat": "blind",
+  "header": "Ana Paz\nMálaga, Andalucía | ana@example.es\nRecepcionista",
+  "want": {
+   "city": "Málaga",
+   "country": "ES"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-24",
+  "cat": "blind",
+  "header": "Sai Ram\nWhitefield, Bengaluru | sai@example.com\nDevOps Engineer",
+  "want": {
+   "city": "Bengaluru",
+   "country": "IN"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-25",
+  "cat": "blind",
+  "header": "Ravi Jha\nPatna, Bihar 800001 | ravi@example.com\nTeacher",
+  "want": {
+   "city": "Patna",
+   "country": "IN"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-26",
+  "cat": "blind",
+  "header": "Joy Lim\nTaguig | joy@example.ph\nAccountant",
+  "want": {
+   "city": "Taguig",
+   "country": "PH"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-27",
+  "cat": "blind",
+  "header": "Leo Paz\nSanta Catarina, Nuevo León | leo@example.mx\nSoldador",
+  "want": {
+   "city": "Santa Catarina",
+   "country": "MX"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-28",
+  "cat": "blind",
+  "header": "Bia Rocha\nCampinas, SP | bia@example.com.br\nAnalista",
+  "want": {
+   "city": "Campinas",
+   "country": "BR"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-29",
+  "cat": "blind",
+  "header": "Zee Moyo\nPretoria, Gauteng | zee@example.co.za\nClerk",
+  "want": {
+   "city": "Pretoria",
+   "country": "ZA"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-30",
+  "cat": "blind",
+  "header": "Ken Ito\nRegina SK S4P 3Y2 | ken@example.ca\nWelder",
+  "want": {
+   "city": "Regina",
+   "state": "SK",
+   "country": "CA"
+  },
+  "main": "none",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-31",
+  "cat": "blind",
+  "header": "Lisbon Hale\nlisbon@example.com\nCook",
+  "want": null,
+  "main": "right",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-32",
+  "cat": "blind",
+  "header": "Porto Bello Café | info@example.com\nBarista",
+  "want": null,
+  "main": "right",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-33",
+  "cat": "blind",
+  "header": "Phone: 07700 900123 | Email: x@example.co.uk\nAmy Lee",
+  "want": null,
+  "main": "right",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-34",
+  "cat": "blind",
+  "header": "Sheffield Wednesday fan | s@example.co.uk\nSteward",
+  "want": null,
+  "main": "right",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-35",
+  "cat": "blind",
+  "header": "Ottawa | ott@example.com\nOtto Wa",
+  "want": null,
+  "main": "right",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-36",
+  "cat": "blind",
+  "header": "Vancouver | (360) 555-0100 | v@example.com\nVan Cooper",
+  "want": null,
+  "main": "right",
+  "note": "written and labelled after the first build, before it was run on them; the first run read it as Vancouver, Canada (wrong place), fixed by requiring every header signal to agree for a shared city name"
+ },
+ {
+  "id": "blind-37",
+  "cat": "blind",
+  "header": "Brisbane | (555) 010-0100 | b@example.com\nBris Bane",
+  "want": null,
+  "main": "right",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-38",
+  "cat": "blind",
+  "header": "SQL, Python | +91 98000 00000 | dev@example.com\nDev",
+  "want": null,
+  "main": "right",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-39",
+  "cat": "blind",
+  "header": "Sam Cole\nUnit 4, Leeds LS11 9AA | sam@example.co.uk\nForklift Driver",
+  "want": {
+   "city": "Leeds",
+   "country": "GB"
+  },
+  "main": "right",
+  "note": "written and labelled after the first build, before it was run on them"
+ },
+ {
+  "id": "blind-40",
+  "cat": "blind",
+  "header": "Hannover | han@example.com\nHanna Over",
+  "want": null,
+  "main": "right",
+  "note": "written and labelled after the first build, before it was run on them"
+ }
+]
