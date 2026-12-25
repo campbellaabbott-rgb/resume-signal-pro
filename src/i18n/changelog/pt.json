@@ -1855,6 +1855,10 @@
     "accountFixesUndoForSavedSearchesReceiptsOnIPhoneAndAMatchingResumeYouCanEdit": {
       "title": "Correções na conta: Desfazer para buscas salvas, recibos que abrem no iPhone e um currículo de comparação que você pode editar",
       "description": "Excluir uma busca salva agora dá alguns segundos para desfazer, e Hoje lista suas buscas salvas pelo nome, com um link para gerenciá-las. No iPhone, Recibo nos seus pedidos agora abre, e uma consulta de pedido que falha diz o que deu errado no seu idioma. Depois de atingir um limite, Seu mercado e Saiba o seu número voltam com Tentar de novo quando o limite é renovado, e Incluir no meu currículo leva os termos que faltam direto para o editor de currículo. O currículo com que comparamos as vagas agora pode ser visto ou editado, e redefini-lo pergunta antes e tem Desfazer. O agente de candidatura desativado não aparece mais em nenhum lugar da sua conta, e links antigos para ele abrem Candidaturas. Seguir empresa agora fica na linha da vaga no seu acompanhamento."
+    },
+    "notesSaveEvenIfYouCloseTheTabAndYourWholeAccountWasCheckedInNineLanguages": {
+      "title": "As anotações são salvas mesmo se você fechar a aba, e conferimos toda a sua conta nos nove idiomas",
+      "description": "Uma anotação que você está digitando no seu acompanhamento agora é salva mesmo se você fechar a aba ou trocar de aba no meio de uma frase. Próximas entrevistas e a folha de preparação da entrevista mostram uma linha curta com Suas notas sobre aquela vaga, e as suas anotações completas aparecem no fim da folha que você copia ou imprime. Quando você usa um arquivo de currículo em vez de uma análise, a sua conta avisa e oferece Desfazer. Próximo passo pede a data de uma entrevista que você ainda não adicionou e liga cada entrevista à folha de preparação dela. Mover uma vaga para Encerradas pelo teclado mantém o seu lugar na página. Conferimos cada tela da sua conta nos nove idiomas e com leitores de tela: seis rótulos que ainda apareciam em inglês em tagalo agora estão traduzidos, e as caixas de comparação do seu histórico de pontuações agora dizem qual análise cada uma compara."
     }
   }
 }

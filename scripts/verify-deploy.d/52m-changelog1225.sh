@@ -11,11 +11,15 @@
 #   - ten entries for what merged and went live on 25 December: faster first
 #     loads (PR 155), résumé matching (PR 156, job-fit 2026-12-24.1), Check fit
 #     round 10 (PR 157) and account rounds 2 to 9 (PRs 154, 158 to 164; the
-#     tracker notes column of PR 164 is applied). Account round 10 (PR 166) is
-#     not published and has no entry.
+#     tracker notes column of PR 164 is applied);
+#   - one entry for account round 10 (PR 166), live with 38bd5f537 and the
+#     newest of the fourteen: notes that survive closing the tab, a Your notes
+#     line on interviews and the prep sheet, a résumé file over a scan with
+#     Undo, Do next asking for an interview date, Closed keeping keyboard
+#     focus, and the nine-language and screen-reader pass.
 # Each title is judged once the US English changelog chunk carries the first
 # key: on the crawler copy of /changelog with its date, and the eight other
-# languages' changelog chunks carrying all thirteen keys. The claims below are
+# languages' changelog chunks carrying all fourteen keys. The claims below are
 # read every run, and a claim production does not hold is a FAIL:
 #   L1  Check fit says offline, slow and the time checks come back:
 #       fitCheck.failedOffline, failedSlow, limitedHourAt in the board and the
@@ -23,7 +27,9 @@
 #   L2  the account rounds: accountView.applyAskLabel, closedRows,
 #       jfyNewCount, jfyUpdating, notesSaving, matchingView and
 #       accountTools.prepStartFrom in the account page and the chunks it
-#       reaches.
+#       reaches; round 10's accountView.ivhNotes, compareThisScan,
+#       doInterviewNoDate, matchingFileOverScan and accountTools.prepNotesTitle
+#       there too.
 #   L3  sign-in names an address that already has an account:
 #       auth.create.existing.title in the sign-in page and its chunks.
 #   L4  the builds the entries need: job-fit 2026-12-24.1; application-fit,
@@ -43,8 +49,8 @@
 echo "== 52m. changelog of 25 December: the round that went live, judged =="
 rm -rf /tmp/vd_52m_*
 mkdir -p /tmp/vd_52m_c
-VD52M_FIRST=pagesOpenFasterTheJobBoardLoads61FilesInsteadOf101
-VD52M_KEYS="pagesOpenFasterTheJobBoardLoads61FilesInsteadOf101 matchingReadsYourCityWhatToSearchForAndTheYearsAJobAsksFor checkFitIsEasierOnAPhoneAndSaysWhyACheckDidNotWork signingUpIsClearerAndAMistypedPasswordNoLongerStartsANewAccount yourAccountOpensAtOnceAndJobsForYouShowsYourLastListWhileItUpdates jobsForYouShowsWhatIsNewSinceYesterdayAndSavingAJobHasUndo yourTrackerListsJobsInTheOrderYouActOnThemAndAsksForTheInterviewDate backFromAnEmployersSiteYourAccountAsksIfYouApplied privateNotesOnEveryJobInYourTrackerAndAResumeLineUnderEachInterviewQuestion accountFixesUndoForSavedSearchesReceiptsOnIPhoneAndAMatchingResumeYouCanEdit checkFitNamesRealSkillsAndCountsYourYearsFromTheDatesOnYourResume browsingTheJobBoardNoLongerUsesUpYourCheckFit aSearchForACityAndItsStateStaysInThatState"
+VD52M_FIRST=notesSaveEvenIfYouCloseTheTabAndYourWholeAccountWasCheckedInNineLanguages
+VD52M_KEYS="notesSaveEvenIfYouCloseTheTabAndYourWholeAccountWasCheckedInNineLanguages pagesOpenFasterTheJobBoardLoads61FilesInsteadOf101 matchingReadsYourCityWhatToSearchForAndTheYearsAJobAsksFor checkFitIsEasierOnAPhoneAndSaysWhyACheckDidNotWork signingUpIsClearerAndAMistypedPasswordNoLongerStartsANewAccount yourAccountOpensAtOnceAndJobsForYouShowsYourLastListWhileItUpdates jobsForYouShowsWhatIsNewSinceYesterdayAndSavingAJobHasUndo yourTrackerListsJobsInTheOrderYouActOnThemAndAsksForTheInterviewDate backFromAnEmployersSiteYourAccountAsksIfYouApplied privateNotesOnEveryJobInYourTrackerAndAResumeLineUnderEachInterviewQuestion accountFixesUndoForSavedSearchesReceiptsOnIPhoneAndAMatchingResumeYouCanEdit checkFitNamesRealSkillsAndCountsYourYearsFromTheDatesOnYourResume browsingTheJobBoardNoLongerUsesUpYourCheckFit aSearchForACityAndItsStateStaysInThatState"
 
 VD52M_CL=$(curl -s -m 30 -A "$UA" "$SITE/changelog")
 curl -s -m 30 "$SITE/" -o /tmp/vd_52m_home.html
@@ -88,6 +94,7 @@ else
     elif [ "$VD52M_N" -ge 30 ] && [ ! "$VD52M_OLDEST" \< "$VD52M_WANT" ]; then echo "PASS  \"$VD52M_T\" is past the newest 30 entries the crawler page lists, and the US English changelog strings carry it"
     else echo "FAIL  the US English changelog strings carry \"$VD52M_T\", but the crawler copy of /changelog does not (the prerender did not rebuild)"; fi
   done <<'VD52M_TITLES'
+notesSaveEvenIfYouCloseTheTabAndYourWholeAccountWasCheckedInNineLanguages|Notes save even if you close the tab, and your whole account was checked in all nine languages
 pagesOpenFasterTheJobBoardLoads61FilesInsteadOf101|Pages open faster: the job board now loads 61 files instead of 101
 matchingReadsYourCityWhatToSearchForAndTheYearsAJobAsksFor|Matching reads more of your résumé: your city, what to search for, and the years a job asks for
 checkFitIsEasierOnAPhoneAndSaysWhyACheckDidNotWork|Check fit is easier on a phone, and says why a check didn't work
@@ -115,7 +122,7 @@ VD52M_TITLES
     if [ -z "$VD52M_LC" ]; then echo "FAIL  no $VD52M_L changelog chunk the served entry names carries workdayCompanyPagesLostTheirFacts: the 25 December entries cannot be shown in $VD52M_L"; continue; fi
     VD52M_MISS=""
     for VD52M_K in $VD52M_KEYS; do printf '%s' "$VD52M_LC" | grep -q "$VD52M_K" || VD52M_MISS="$VD52M_MISS $VD52M_K"; done
-    if [ -z "$VD52M_MISS" ]; then echo "PASS  the $VD52M_L changelog strings ($VD52M_LCH) carry all thirteen 25 December entries"
+    if [ -z "$VD52M_MISS" ]; then echo "PASS  the $VD52M_L changelog strings ($VD52M_LCH) carry all fourteen 25 December entries"
     else echo "FAIL  the $VD52M_L changelog strings ($VD52M_LCH) lack$VD52M_MISS"; fi
   done
 fi
@@ -176,7 +183,7 @@ const keys = (id, src, name, seed, list, yes) => {
   live(id, !miss.length, yes, "the " + name + " and the chunks it reaches never read " + miss.join(", "));
 };
 keys("L1", txt("jobs.js"), "board", E.VD52M_JOBSN, ["fitCheck.failedOffline", "fitCheck.failedSlow", "fitCheck.limitedHourAt"], "Check fit says when you are offline or slow, and the time your checks come back");
-keys("L2", txt("acc.js"), "account", E.VD52M_ACCN, ["accountView.applyAskLabel", "accountView.closedRows", "accountView.jfyNewCount", "accountView.jfyUpdating", "accountView.notesSaving", "accountView.matchingView", "accountTools.prepStartFrom"], "the account asks Did you apply, folds Closed, counts new since yesterday, keeps the last list, saves notes, opens the matching résumé and puts a résumé line under interview questions");
+keys("L2", txt("acc.js"), "account", E.VD52M_ACCN, ["accountView.applyAskLabel", "accountView.closedRows", "accountView.jfyNewCount", "accountView.jfyUpdating", "accountView.notesSaving", "accountView.matchingView", "accountTools.prepStartFrom", "accountView.ivhNotes", "accountView.compareThisScan", "accountView.doInterviewNoDate", "accountView.matchingFileOverScan", "accountTools.prepNotesTitle"], "the account asks Did you apply, folds Closed, counts new since yesterday, keeps the last list, saves notes, opens the matching résumé and puts a résumé line under interview questions; your notes show on interviews and the prep sheet, a résumé file over a scan says so, Do next asks for a missing interview date and each compare box names its scan");
 keys("L3", txt("auth.js"), "sign-in", E.VD52M_AUTHN, ["auth.create.existing.title"], "the sign-in page says when an address already has an account");
 const want = ["job-fit.2026-12-24.1", "application-fit.2026-12-22.2", "agent-mcp.2026-12-22.2", "public-api.2026-12-22.2", "send-search-digest.2026-12-22.2", "job-board.2026-09-09.117", "job-alerts.2026-12-22.1"];
 const short = want.filter((b) => !ok.has(b));

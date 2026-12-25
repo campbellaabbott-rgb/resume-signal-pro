@@ -9,8 +9,13 @@
  *     applied, dated 2026-12-25 (their functions are deployed; job-fit is at
  *     a later build that includes them), and the pending file is gone;
  *   - ten entries describe what went live on 25 December: faster first loads,
- *     résumé matching, Check fit round 10 and account rounds 2 to 9. Account
- *     round 10 is not published and has no entry.
+ *     résumé matching, Check fit round 10 and account rounds 2 to 9;
+ *   - account round 10 went live later that day (the site serves 38bd5f537)
+ *     and has one entry, the newest of the fourteen: notes that survive
+ *     closing the tab, a Your notes line on interviews and the prep sheet, a
+ *     résumé file over a scan with Undo, Do next asking for an interview date,
+ *     Closed keeping keyboard focus, and the nine-language and screen-reader
+ *     pass.
  * Held here: the dates and order, the nine languages (British English the US
  * text with CV for résumé; every other language its own text; German says
  * Sie, never du; Hindi in Devanagari; no AI product named but Claude and
@@ -31,6 +36,8 @@ const source = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
 type Text = { title: string; description: string };
 const shard = (l: string) => JSON.parse(source(`src/i18n/changelog/${l}.json`)).changelogEntries as Record<string, Text>;
 
+// Account round 10, the newest entry of the day.
+const R10 = "notesSaveEvenIfYouCloseTheTabAndYourWholeAccountWasCheckedInNineLanguages";
 // Newest first, as changelog.ts lists them.
 const NEW = [
   "pagesOpenFasterTheJobBoardLoads61FilesInsteadOf101",
@@ -49,7 +56,8 @@ const DEC24 = [
   "browsingTheJobBoardNoLongerUsesUpYourCheckFit",
   "aSearchForACityAndItsStateStaysInThatState",
 ];
-const APPLIED = [...NEW, ...DEC24];
+const APPLIED = [R10, ...NEW, ...DEC24];
+const FRESH = [R10, ...NEW];
 // The connector is the subject of these, so they may name Claude and ChatGPT.
 const CONNECTOR = new Set(["checkFitNamesRealSkillsAndCountsYourYearsFromTheDatesOnYourResume", "aSearchForACityAndItsStateStaysInThatState"]);
 const OTHERS = ["de", "es", "fr", "hi", "nl", "pt", "tl"];
@@ -90,7 +98,7 @@ describe("the round that went live on 25 December is applied, dated that day", (
   const head = "export const changelog: ChangelogEntry[] = [\n";
   const top = ts.slice(ts.indexOf(head) + head.length).split("\n").slice(0, APPLIED.length);
 
-  it("thirteen lines at the top of changelog.ts, each dated 2026-12-25, and the queue is empty", () => {
+  it("fourteen lines at the top of changelog.ts, each dated 2026-12-25, and the queue is empty", () => {
     expect(top.map((l) => /id: "([A-Za-z0-9]+)", date: "2026-12-25"/.exec(l)?.[1])).toEqual(APPLIED);
     expect(existsSync(resolve(ROOT, "docs/changelog-pending/dec24.json"))).toBe(false);
     expect(existsSync(resolve(ROOT, "docs/changelog-pending/dec25.json"))).toBe(false);
@@ -98,7 +106,7 @@ describe("the round that went live on 25 December is applied, dated that day", (
 
   it("every one is in nine languages and keeps the house rules", () => {
     const shards = Object.fromEntries(LOCALES.map((l) => [l, shard(l)]));
-    for (const k of APPLIED) checkLanguages(k, (l) => shards[l][k], NEW.includes(k));
+    for (const k of APPLIED) checkLanguages(k, (l) => shards[l][k], FRESH.includes(k));
   });
 
   it("the new entries give the real numbers and say the sign-in change plainly", () => {
@@ -112,10 +120,23 @@ describe("the round that went live on 25 December is applied, dated that day", (
     expect(t(NEW[8])).toMatch(/2,000 characters/);
   });
 
-  it("no entry promises what is not published: the account round after these is not described", () => {
+  it("account round 10 is live, so it has its entry, and it is the newest", () => {
     const en = shard("en");
-    const text = NEW.map((k) => `${en[k].title} ${en[k].description}`).join(" ");
-    expect(text).not.toMatch(/round 10|320 pixels|320 px/i);
+    expect(top[0]).toBe(`  { id: "${R10}", date: "2026-12-25", tags: ["improved", "fixed"] },`);
+    const ids = [...ts.matchAll(/id: "([A-Za-z0-9]+)"/g)].map((m) => m[1]);
+    expect(ids[0]).toBe(R10);
+    expect(ids.filter((k) => k === R10)).toHaveLength(1);
+    const t = `${en[R10].title} ${en[R10].description}`;
+    expect(t).toMatch(/saves even if you close the tab/);
+    expect(t).toMatch(/Upcoming interviews and the interview prep sheet show a short Your notes line/);
+    expect(t).toMatch(/full notes come at the end of the sheet/);
+    expect(t).toMatch(/résumé file instead of a scan, your account says so and offers Undo/);
+    expect(t).toMatch(/Do next asks for an interview date/);
+    expect(t).toMatch(/links each interview to its prep sheet/);
+    expect(t).toMatch(/Moving a job to Closed with the keyboard keeps your place/);
+    expect(t).toMatch(/all nine languages and with screen readers/);
+    expect(t).toMatch(/six labels that still showed in English in Tagalog are now translated/);
+    expect(t).toMatch(/compare boxes in your score history now say which scan each one compares/);
   });
 });
 
@@ -169,7 +190,7 @@ const preloadTags = (n: number) => Array.from({ length: n }, (_, i) => `<link re
 const TODAY = {
   jobs: 'const F=()=>import("./FitCheckPanel-FIT00001.js");',
   fit: ["failedOffline", "failedSlow", "limitedHourAt"].map((k) => q(`fitCheck.${k}`)).join(""),
-  acc: ["applyAskLabel", "closedRows", "jfyNewCount", "jfyUpdating", "notesSaving", "matchingView"].map((k) => q(`accountView.${k}`)).join("") + q("accountTools.prepStartFrom"),
+  acc: ["applyAskLabel", "closedRows", "jfyNewCount", "jfyUpdating", "notesSaving", "matchingView", "ivhNotes", "compareThisScan", "doInterviewNoDate", "matchingFileOverScan"].map((k) => q(`accountView.${k}`)).join("") + q("accountTools.prepStartFrom") + q("accountTools.prepNotesTitle"),
   auth: q("auth.create.existing.title"),
   builds: BUILDS as Record<string, string>,
   austx: JSON.stringify({ total: 60, jobs: [{ location: "Austin, TX" }, { location: "Round Rock, TX, United States" }, { location: "Lakeway" }, { location: "Remote, US" }] }),
@@ -244,11 +265,11 @@ describe("section 52m, run against a fake production", () => {
     expect(env).toBe(`${KEY}|rb_test|https://p.supabase.co|https://site.test|ua`);
   }, RUN_BUDGET);
 
-  it("published: every title is on the crawler page dated 2026-12-25 and every language carries all thirteen; a missing language is a FAIL", () => {
+  it("published: every title is on the crawler page dated 2026-12-25 and every language carries all fourteen; a missing language is a FAIL", () => {
     const { lines } = run({ prod: TODAY, published: true, langs: { nl: chunkOf(ANCHOR) } });
     for (const k of APPLIED) expect(lines, show(lines)).toContain(`PASS  /changelog serves crawlers "${EN[k].title}", dated 2026-12-25`);
     expect(lines.filter((l) => l.startsWith("FAIL")), show(lines)).toEqual([expect.stringMatching(/^FAIL {2}the nl changelog strings \(nl-NLCL0001\.js\) lack /)]);
-    for (const l of LANGS.filter((x) => x !== "nl")) expect(lines, show(lines)).toContain(`PASS  the ${l} changelog strings (${clChunk(l)}) carry all thirteen 25 December entries`);
+    for (const l of LANGS.filter((x) => x !== "nl")) expect(lines, show(lines)).toContain(`PASS  the ${l} changelog strings (${clChunk(l)}) carry all fourteen 25 December entries`);
   }, RUN_BUDGET);
 
   it("a claim production stops holding is a FAIL, and so are a wrong date and a pending file that came back", () => {

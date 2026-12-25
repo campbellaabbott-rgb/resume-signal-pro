@@ -1855,6 +1855,10 @@
     "accountFixesUndoForSavedSearchesReceiptsOnIPhoneAndAMatchingResumeYouCanEdit": {
       "title": "Account fixes: Undo for saved searches, receipts that open on iPhone, and a matching CV you can edit",
       "description": "Deleting a saved search now gives you a few seconds to undo it, and Today lists your saved searches by name, with a link to manage them. On an iPhone, Receipt in your orders now opens, and a failed order lookup says what went wrong in your language. After you reach a limit, Your market and Know your number come back with Try again once the limit resets, and Work these into my CV takes the missing terms straight to the CV builder. The CV we match jobs against can now be viewed or edited, and resetting it asks first and has Undo. The retired apply agent no longer shows anywhere in your account, and old links to it open Applications. Follow company now sits on the job's row in your tracker."
+    },
+    "notesSaveEvenIfYouCloseTheTabAndYourWholeAccountWasCheckedInNineLanguages": {
+      "title": "Notes save even if you close the tab, and your whole account was checked in all nine languages",
+      "description": "A note you are typing in your tracker now saves even if you close the tab or switch away mid-sentence. Upcoming interviews and the interview prep sheet show a short Your notes line for that job, and your full notes come at the end of the sheet you copy or print. When you use a CV file instead of a scan, your account says so and offers Undo. Do next asks for an interview date you have not added yet, and links each interview to its prep sheet. Moving a job to Closed with the keyboard keeps your place on the page. We checked every view of your account in all nine languages and with screen readers: six labels that still showed in English in Tagalog are now translated, and the compare boxes in your score history now say which scan each one compares."
     }
   }
 }
