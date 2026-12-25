@@ -22,7 +22,7 @@
  *     says, truthfully, that both addresses must confirm. While the server
  *     still confirms on its own it is not offered, and the card says how to
  *     get the address changed.
- *   - Sign out of this device, or everywhere, asking first when the builder
+ *   - Sign out everywhere (this device's Sign out is at the top of Settings), asking first when the builder
  *     or Freelance Boost holds work kept only in this browser (S14X-097).
  *   - How the address was proven, and when (Account UX spec 6): the account
  *     read (get-account-data) says it, from the sign-in that proved it; an
@@ -331,12 +331,11 @@ function SecurityCardBody({ proven, proof }: SecurityCardProps) {
         </div>
       </div>
 
+      {/* One Sign out in Settings (acct round 8): this device's is the one at
+          the top of the view, beside "Signed in as". Only "everywhere" is here. */}
       <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-border/60">
-        <span className="text-xs text-muted-foreground mr-auto">{t("accountSettings.sessions", "Signed in as {{email}}", { email: user?.email ?? "" })}</span>
-        <SignOutChoice className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground">
-          <LogOut className="w-3.5 h-3.5" /> {t("accountSettings.signOutHere", "Sign out of this device")}
-        </SignOutChoice>
-        <SignOutChoice everywhere className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground">
+        <SignOutChoice everywhere className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground">
+          <LogOut className="w-3.5 h-3.5" />
           {t("accountSettings.signOutEverywhere", "Sign out everywhere")}
         </SignOutChoice>
       </div>
