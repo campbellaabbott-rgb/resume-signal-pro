@@ -13,11 +13,13 @@
  * reads nothing again. No AI call and nothing written.
  */
 import { useEffect, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BarChart3, Check, Loader2, Plus } from "lucide-react";
+import { ArrowRight, BarChart3, Check, Loader2, Plus } from "lucide-react";
 import { fetchMarket, MarketError, type MarketSummary } from "@/lib/market-sample";
 import { ToolBoundary } from "@/components/account-tools/ToolBoundary";
+import { useRerenderAt } from "@/components/account-tools/useRerenderAt";
+import { openBuilderWith } from "@/components/account/GapReport";
 import { resumeFingerprint } from "@/lib/gap-report";
 import { searchToQuery } from "@/lib/job-search-params";
 import { count as fmtCount, dateTime as fmtDateTime, money as fmtMoney } from "@/lib/format";
@@ -61,6 +63,9 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
   const [summary, setSummary] = useState<MarketSummary | null>(null);
   const [failed, setFailed] = useState<Failure | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const navigate = useNavigate();
+  // Try again comes back by itself when the reading allowance resets (T11).
+  useRerenderAt(failed?.kind === "budget" ? failed.resetAt : null);
 
   useEffect(() => {
     if (text.length < 100) { setSummary(null); setFailed(null); return; }
@@ -91,7 +96,7 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
   );
 
   if (text.length < 100) {
-    return shell(<p className="text-sm text-muted-foreground">{t("accountTools.mktNoResume", "Add your résumé to see who is hiring for your role, what they pay and what they ask for.")}</p>);
+    return shell(<p className="text-sm text-muted-foreground">{t("accountTools.mktNoResume", "Add your résumé to see what postings for your role ask for and what they pay.")}</p>);
   }
   const retry = () => setAttempt((a) => a + 1);
   if (failed) {
@@ -150,10 +155,25 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
     );
   }
 
-  // Too little posting text to rank leaves the terms out; with no pay figure
-  // either there is nothing to show, and only the section's anchor stays.
+  // Too little posting text to rank leaves the terms out. With no pay figure
+  // either, the card stays and says so (T12): a #your-market link used to
+  // land on an empty anchor.
   const noTerms = summary.terms !== null && summary.terms.top.length === 0;
-  if (noTerms && !summary.pay) return <span id="your-market" className="block scroll-mt-28" data-mkt="nothing" />;
+  if (noTerms && !summary.pay) {
+    return shell(
+      <>
+        <p className="text-xs text-muted-foreground mb-2">{sub}</p>
+        <p className="text-sm text-muted-foreground" data-mkt="nothing">{t("accountTools.mktTooLittle", "We read {{n}} postings, but they say too little about requirements or pay to show here yet.", { n: fmtCount(summary.sampled, { lng }) })}</p>
+        {summary.search && (
+          <Link to={searchToQuery(summary.search)} className="mt-3 inline-flex min-h-10 items-center justify-center rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted">
+            {t("accountTools.mktSeeAll", "See them on the board")}
+          </Link>
+        )}
+      </>,
+    );
+  }
+  // "Add this if it's true" can be acted on (T12): the terms the résumé lacks go to the builder, as What to fix next does.
+  const missing = summary.terms?.top.filter((x) => !x.inResume).map((x) => x.term) ?? [];
 
   const n = summary.sampled;
   const heading = "text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5";
@@ -200,6 +220,11 @@ function YourMarketCardBody({ resumeText, industry }: YourMarketCardProps) {
                   </li>
                 ))}
               </ul>
+              {missing.length > 0 && (
+                <button type="button" onClick={() => openBuilderWith(navigate, missing, text)} className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90" data-mkt="work-in">
+                  {t("accountTools.mktWorkIn", "Work these into my résumé")} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              )}
               <p className={`${note} mt-1.5`}>{t("accountTools.mktTermsBasis", "How many of the {{n}} postings we could read name each one, at least.", { n: fmtCount(summary.terms.read, { lng }) })}</p>
               {summary.termsUnavailable && (
                 <p className="text-xs text-warning mt-1">{t("accountTools.mktTermsPartial", "Read from part of the sample: the fit-scoring allowance ran out.")}</p>

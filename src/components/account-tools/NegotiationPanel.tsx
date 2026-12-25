@@ -25,6 +25,7 @@ import { ClipboardCopy, Loader2, Scale } from "lucide-react";
 import { toast } from "sonner";
 import { ToolBoundary } from "@/components/account-tools/ToolBoundary";
 import { PastePostingBox } from "@/components/account-tools/PastePostingBox";
+import { useRerenderAt } from "@/components/account-tools/useRerenderAt";
 import { MarketError } from "@/lib/market-sample";
 import {
   annualOf, counterAsk, fetchRolePay, OFFER_CURRENCIES, OFFER_PERIODS, parseAmount, placeIn, positionIn, postingPay,
@@ -92,6 +93,8 @@ function NegotiationBody({ app, userId, resumeText, defaultOpen = false, onPosti
 
   const [pay, setPay] = useState<RolePay | null>(null);
   const [failed, setFailed] = useState<Failure | null>(null);
+  // Try again comes back by itself when the reading allowance resets (T11).
+  useRerenderAt(failed?.kind === "budget" ? failed.resetAt : null);
   const [attempt, setAttempt] = useState(0);
   const loading = useRef(false);
 

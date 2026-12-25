@@ -282,6 +282,19 @@
     "kitOpen": "Seu kit de candidatura para esta vaga",
     "kitMakeAgain": "Gerar de novo",
     "kitUnreadableHere": "Não foi possível ler o kit salvo nesta vaga. Gere-o de novo para substituí-lo.",
-    "answersNotSaved": "Estas respostas ainda não foram salvas. Copie-as agora: elas se perdem se você sair desta página."
+    "answersNotSaved": "Estas respostas ainda não foram salvas. Copie-as agora: elas se perdem se você sair desta página.",
+    "ssDeleted": "A busca salva {{name}} foi excluída.",
+    "ssDeleteFailed": "Não foi possível excluir essa busca salva. Ela continua salva.",
+    "ssFitTitleMatching": "Enviar e-mails só sobre vagas acima deste nível de compatibilidade (com base no seu currículo de correspondência)",
+    "orderReceiptLimit": "Pedidos de recibo demais nesta hora. Tente novamente mais tarde.",
+    "orderMailLimit": "Este pedido já foi enviado por e-mail três vezes hoje. Tente novamente amanhã.",
+    "orderNoSavedCopy": "Este pedido não tem uma cópia salva para enviar. Abra-o pelo link.",
+    "orderNoReceipt": "Ainda não há recibo para este pedido. Tente novamente mais tarde.",
+    "orderNotFound": "Não encontramos esse pedido nesta conta.",
+    "orderReceiptReady": "Seu recibo está pronto.",
+    "answersOlderResume": "Escritas a partir de uma versão anterior do seu currículo. Escreva de novo para usar o que você usa agora na correspondência.",
+    "acLettersAll_one": "Escrever {{count}} carta de apresentação",
+    "acLettersAll_other": "Escrever {{count}} cartas de apresentação",
+    "acLettersAll_many": "Escrever {{count}} cartas de apresentação"
   }
 }

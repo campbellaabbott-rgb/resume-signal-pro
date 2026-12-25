@@ -299,7 +299,11 @@ export function ApplyCopilotPanel({
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             {busy && progress
               ? t("accountPage.acPrepProgress", "Prepping {{i}} of {{total}} — {{company}}…", { i: progress.done + 1, total: progress.total, company: progress.company })
-              : t("accountPage.acPrepAll", "Prep {{count}} tailored applications", { count: pending.length })}
+              // Every row left already has its tailored résumé (a row kit, or a
+              // letter a limit stopped): the run writes only their letters, and says so.
+              : pending.every(missingLetter)
+                ? t("accountView.acLettersAll", { count: pending.length, defaultValue: "Write {{count}} cover letters" })
+                : t("accountPage.acPrepAll", "Prep {{count}} tailored applications", { count: pending.length })}
           </button>
         ) : (
           <Link to="/pricing" className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-primary/40 text-primary text-sm font-semibold hover:bg-primary/10 transition-colors">

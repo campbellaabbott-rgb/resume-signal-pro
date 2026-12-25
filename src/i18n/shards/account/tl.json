@@ -269,6 +269,18 @@
     "kitOpen": "Ang application kit mo para sa trabahong ito",
     "kitMakeAgain": "Gawin ulit",
     "kitUnreadableHere": "Hindi mabasa ang kit na naka-save sa trabahong ito. Gawin ito ulit para palitan.",
-    "answersNotSaved": "Hindi pa naka-save ang mga sagot na ito. Kopyahin na ngayon: mawawala ang mga ito kapag umalis ka sa page na ito."
+    "answersNotSaved": "Hindi pa naka-save ang mga sagot na ito. Kopyahin na ngayon: mawawala ang mga ito kapag umalis ka sa page na ito.",
+    "ssDeleted": "Binura ang naka-save na paghahanap na {{name}}.",
+    "ssDeleteFailed": "Hindi nabura ang naka-save na paghahanap na iyon. Naka-save pa rin ito.",
+    "ssFitTitleMatching": "Mag-email lang tungkol sa mga role na lampas sa antas ng tugmang ito (batay sa résumé na ginagamit mo sa pagtutugma)",
+    "orderReceiptLimit": "Masyadong maraming hiling ng resibo ngayong oras. Subukan ulit mamaya.",
+    "orderMailLimit": "Tatlong beses na naipadala sa email ang order na ito ngayong araw. Subukan ulit bukas.",
+    "orderNoSavedCopy": "Walang naka-save na kopya ang order na ito para i-email. Buksan na lang ito mula sa link nito.",
+    "orderNoReceipt": "Wala pang resibo para sa order na ito. Subukan ulit mamaya.",
+    "orderNotFound": "Hindi namin nakita ang order na iyon sa account na ito.",
+    "orderReceiptReady": "Handa na ang resibo mo.",
+    "answersOlderResume": "Isinulat mula sa mas lumang bersyon ng résumé mo. Mag-draft ulit para magamit ang résumé na ginagamit mo ngayon sa pagtutugma.",
+    "acLettersAll_one": "Sumulat ng {{count}} cover letter",
+    "acLettersAll_other": "Sumulat ng {{count}} na cover letter"
   }
 }

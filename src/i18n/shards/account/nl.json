@@ -269,6 +269,18 @@
     "kitOpen": "Je sollicitatiekit voor deze baan",
     "kitMakeAgain": "Opnieuw maken",
     "kitUnreadableHere": "De kit die bij deze baan is bewaard, kon niet worden gelezen. Maak hem opnieuw om hem te vervangen.",
-    "answersNotSaved": "Deze antwoorden zijn nog niet bewaard. Kopieer ze nu: ze gaan verloren als je deze pagina verlaat."
+    "answersNotSaved": "Deze antwoorden zijn nog niet bewaard. Kopieer ze nu: ze gaan verloren als je deze pagina verlaat.",
+    "ssDeleted": "Opgeslagen zoekopdracht {{name}} verwijderd.",
+    "ssDeleteFailed": "Die opgeslagen zoekopdracht kon niet worden verwijderd. Hij is nog steeds opgeslagen.",
+    "ssFitTitleMatching": "Alleen mailen over functies boven deze matchdrempel (gemeten aan je match-cv)",
+    "orderReceiptLimit": "Te veel aanvragen voor een bon dit uur. Probeer het later opnieuw.",
+    "orderMailLimit": "Deze bestelling is vandaag al drie keer gemaild. Probeer het morgen opnieuw.",
+    "orderNoSavedCopy": "Deze bestelling heeft geen opgeslagen kopie om te mailen. Open hem via de link.",
+    "orderNoReceipt": "Er is nog geen bon voor deze bestelling. Probeer het later opnieuw.",
+    "orderNotFound": "We konden die bestelling niet vinden in dit account.",
+    "orderReceiptReady": "Je bon staat klaar.",
+    "answersOlderResume": "Opgesteld vanuit een eerdere versie van je cv. Stel ze opnieuw op om het cv te gebruiken waarmee je nu matcht.",
+    "acLettersAll_one": "{{count}} sollicitatiebrief schrijven",
+    "acLettersAll_other": "{{count}} sollicitatiebrieven schrijven"
   }
 }

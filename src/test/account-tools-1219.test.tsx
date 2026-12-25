@@ -156,7 +156,8 @@ const mountMarket = (resumeText: string | null = RESUME) => render(<MemoryRouter
 describe("Your market", () => {
   it("asks for a résumé without one and reads nothing", () => {
     mountMarket(null);
-    expect(screen.getByText(/Add your résumé to see who is hiring for your role/)).toBeTruthy();
+    // "who is hiring" was cut from the card, so the line no longer promises it (acct round 2, T12).
+    expect(screen.getByText(/Add your résumé to see what postings for your role ask for/)).toBeTruthy();
     expect(h.invokes).toEqual([]);
     expect(h.board).toEqual([]);
   });
@@ -201,13 +202,14 @@ describe("Your market", () => {
     expect(document.querySelector('[data-mkt="pay"]')!.textContent).toMatch(/Most fall between/);
   });
 
-  it("no terms and no pay figure: no card, only the place a link lands", async () => {
+  // The card stays and says why (acct round 2, T12): an empty anchor left a #your-market link on nothing.
+  it("no terms and no pay figure: the card stays and says how many postings were read", async () => {
     h.noTerms = true;
     h.listRes = { jobs: Array.from({ length: 6 }, (_, i) => raw(i)), total: 6 };
-    const { container } = mountMarket();
+    mountMarket();
     await waitFor(() => expect(document.querySelector('[data-mkt="nothing"]')).not.toBeNull());
-    expect(container.textContent).toBe("");
-    expect(document.getElementById("your-market")).not.toBeNull();
+    expect(document.querySelector('[data-mkt="nothing"]')!.textContent).toMatch(/We read 6 postings/);
+    expect(document.getElementById("your-market")!.textContent).toMatch(/Your market/);
   });
 
   it("says the fit allowance is spent rather than dropping the card", async () => {

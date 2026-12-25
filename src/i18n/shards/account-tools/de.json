@@ -6,7 +6,7 @@
     "mktSubRemote": "Remote-Stellen als {{role}} in {{place}}",
     "mktSubRole": "Stellen als {{role}}",
     "mktSubField": "Stellen in Ihrem Bereich: Wir konnten aus Ihrem Lebenslauf keine Berufsbezeichnung lesen.",
-    "mktNoResume": "Fügen Sie Ihren Lebenslauf hinzu und sehen Sie, wer für Ihre Rolle einstellt, was gezahlt wird und was verlangt wird.",
+    "mktNoResume": "Fügen Sie Ihren Lebenslauf hinzu, um zu sehen, was Stellenanzeigen für Ihre Rolle verlangen und zahlen.",
     "mktLoading": "Wir lesen offene Stellen für Ihren Lebenslauf…",
     "mktError": "Die Jobbörse hat gerade nicht geantwortet.",
     "mktRetry": "Noch einmal versuchen",
@@ -180,6 +180,8 @@
     "pastePostingLabel": "Fügen Sie die Stellenanzeige ein",
     "pastePostingSave": "Stellenanzeige speichern",
     "pastePostingMin": "Mindestens {{n}} Zeichen: Fügen Sie die ganze Anzeige ein.",
-    "pastePostingFailed": "Die Stellenanzeige wurde nicht gespeichert. Versuchen Sie es in einer Minute erneut."
+    "pastePostingFailed": "Die Stellenanzeige wurde nicht gespeichert. Versuchen Sie es in einer Minute erneut.",
+    "mktTooLittle": "Wir haben {{n}} Stellenanzeigen gelesen, aber sie sagen noch zu wenig über Anforderungen oder Gehalt, um hier etwas zu zeigen.",
+    "mktWorkIn": "In meinen Lebenslauf einarbeiten"
   }
 }

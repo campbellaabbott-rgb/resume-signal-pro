@@ -38,8 +38,11 @@ vi.mock("@/integrations/supabase/client", () => {
     q.delete = () => { deleting = true; return q; };
     q.eq = (_c: string, id: unknown) => {
       if (deleting) {
-        if (h.deleteRefused) return Promise.resolve({ data: null, error: { code: "42501", message: "permission denied" } });
-        h.rows = h.rows.filter((r) => r.id !== id);
+        // The delete asks for the deleted ids back (acct round 2, T9).
+        const answer = h.deleteRefused
+          ? { data: null, error: { code: "42501", message: "permission denied" } }
+          : (() => { const had = h.rows.some((r) => r.id === id); h.rows = h.rows.filter((r) => r.id !== id); return { data: had ? [{ id }] : [], error: null }; })();
+        return Object.assign(Promise.resolve(answer), { select: () => Promise.resolve(answer) });
       }
       return Promise.resolve({ data: null, error: null });
     };
@@ -49,7 +52,7 @@ vi.mock("@/integrations/supabase/client", () => {
 });
 vi.mock("@/lib/invoke-job-board", () => ({ invokeJobBoard: vi.fn(async () => { h.counts++; return { data: { total: 0 } }; }) }));
 
-import { SavedSearchesCard, SAVED_SEARCH_CAP } from "@/components/account/SavedSearchesCard";
+import { SavedSearchesCard, SAVED_SEARCH_CAP, SS_UNDO_MS } from "@/components/account/SavedSearchesCard";
 import { BADGE_COUNTS } from "@/lib/saved-search-news";
 import { SEARCHES_CHANGED_EVENT } from "@/lib/account-job-actions";
 
@@ -90,7 +93,12 @@ describe("a refused delete", () => {
     h.deleteRefused = true;
     mount();
     await screen.findByText("Search 2");
-    fireEvent.click(screen.getByLabelText("Delete search Search 2"));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      fireEvent.click(screen.getByLabelText("Delete search Search 2"));
+      // Sent once its Undo has passed (acct round 2, T9).
+      await act(async () => { vi.advanceTimersByTime(SS_UNDO_MS + 10); });
+    } finally { vi.useRealTimers(); }
     await waitFor(() => expect(screen.getByText("Search 2")).toBeTruthy());
     const names = screen.getAllByText(/^Search \d$/).map((e) => e.textContent);
     expect(names).toEqual(["Search 1", "Search 2", "Search 3"]);
@@ -100,7 +108,12 @@ describe("a refused delete", () => {
     h.rows = [search(1), search(2)];
     mount();
     await screen.findByText("Search 2");
-    fireEvent.click(screen.getByLabelText("Delete search Search 2"));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      fireEvent.click(screen.getByLabelText("Delete search Search 2"));
+      await act(async () => { vi.advanceTimersByTime(SS_UNDO_MS + 10); });
+    } finally { vi.useRealTimers(); }
     await waitFor(() => expect(screen.queryByText("Search 2")).toBeNull());
+    expect(h.rows.map((r) => r.id)).toEqual(["s1"]);
   });
 });
