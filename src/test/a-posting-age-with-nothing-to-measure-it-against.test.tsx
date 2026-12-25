@@ -70,6 +70,7 @@ import { render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { forgetSessionCurves } from "@/lib/board-curve-memo";
 
 const invoke = vi.fn();
 const rpc = vi.fn();
@@ -399,6 +400,9 @@ describe("a posting age with nothing to measure it against", () => {
     // THE CONVERSE, so a floor set high enough to refuse everything fails here
     // rather than passing as caution.
     invoke.mockReset(); rpc.mockReset();
+    // A fresh tab: the board's hiring-badge memo is the tab's since
+    // 2026-12-24, so the same employer would be drawn from the first answer.
+    forgetSessionCurves();
     mount([row()], { company: [curve({ tracking_days: 63 })] });
     await waitFor(() => expect(panelText()).toContain(EMPLOYER_LINE), SLOW);
   });

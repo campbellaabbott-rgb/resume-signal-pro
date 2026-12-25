@@ -147,12 +147,22 @@ describe("the board's hiring badges", () => {
     expect(after, "a remounted board asked again for employers it had been answered for").toEqual([]);
   });
 
-  it("control: a board opened afresh asks again", async () => {
+  // Since the load-time round (2026-12-24) the memo is the tab's, not the
+  // board route's: leaving the board for a posting page and coming back, the
+  // commonest path, unmounts the whole route, and used to ask again.
+  it("a board opened afresh in the same tab draws from the memo; a fresh tab (a reload) asks again", async () => {
     rpc.mockImplementation(async (fn: string, a: { p_tokens: string[] }) =>
       fn === "get_company_fill_curve" ? { data: a.p_tokens.map(curve), error: null } : { data: [], error: null });
     mount();
     await waitFor(() => expect(card("emp29")).toContain("Back or same title live"), SLOW);
+    expect(curveCalls().flat().length).toBe(30);
     cleanup();
+    mount();
+    await waitFor(() => expect(card("emp29")).toContain("Back or same title live"), SLOW);
+    expect(curveCalls().flat().length, "the same tab asked again for employers it had been answered for").toBe(30);
+    cleanup();
+    // A reload starts the module, and its memo, afresh.
+    (await import("@/lib/board-curve-memo")).forgetSessionCurves();
     mount();
     await waitFor(() => expect(curveCalls().flat().length).toBe(60), SLOW);
   });

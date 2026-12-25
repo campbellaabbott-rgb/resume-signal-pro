@@ -89,6 +89,19 @@ export type ProvenCredits = {
 };
 
 /**
+ * ONE READ AT A TIME PER ACCOUNT AND PURCHASE LIST (load-time round,
+ * 2026-12-24). The header's counter and the page under it each read the
+ * balance as they mount, so a first visit asked scan-credits twice within half
+ * a second for the same answer. A read asked while an identical one is still
+ * on its way now waits for that one. Nothing is kept once it answers: a read
+ * asked after a scan or a purchase always asks again, and so does one asked
+ * after the page says the credits may have changed (CREDITS_UPDATED_EVENT),
+ * even while an older read is still out.
+ */
+const creditsInFlight = new Map<string, Promise<ProvenCredits | null>>();
+try { window.addEventListener(CREDITS_UPDATED_EVENT, () => creditsInFlight.clear()); } catch { /* non-browser */ }
+
+/**
  * The balance this browser can PROVE: its signed-in account's (the session
  * JWT is attached automatically) plus the purchases it holds. Never a
  * balance for an address someone typed. Null when it could not be read.
@@ -98,13 +111,29 @@ export async function fetchProvenCredits(sessions: string[] = creditSessions()):
     // Nothing to prove, nothing to ask: a visitor who is signed out and holds
     // no purchase has no credits, and the header mounts on every page.
     let signedIn = false;
+    let account = '';
     try {
       const { data: auth } = await supabase.auth.getSession();
       signedIn = !!auth?.session;
+      account = auth?.session?.user?.id ?? '';
     } catch { /* no auth client: signed out */ }
     if (!signedIn && sessions.length === 0) {
       return { credits: 0, bought: 0, signedIn: false, mailboxProven: false, purchases: 0, email: null };
     }
+    const key = `${account}|${sessions.join(',')}`;
+    const pending = creditsInFlight.get(key);
+    if (pending) return await pending;
+    const read = readProvenCredits(sessions);
+    creditsInFlight.set(key, read);
+    try { return await read; } finally { creditsInFlight.delete(key); }
+  } catch (err) {
+    console.error('[useScanCredits] Error reading credits:', err);
+    return null;
+  }
+}
+
+async function readProvenCredits(sessions: string[]): Promise<ProvenCredits | null> {
+  try {
     const { data, error } = await supabase.functions.invoke('scan-credits', { body: { sessions } });
     if (error || typeof data?.credits !== 'number') return null;
     return {

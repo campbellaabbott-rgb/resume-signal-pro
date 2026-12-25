@@ -321,6 +321,214 @@ export const enNamespaces = (localeFile = EN_LOCALE_FILE, srcDir = SRC_DIR, shar
   };
 };
 
+// ---- The icons a page loads arrive as one file, not thirty (load-time round, 2026-12-24) ----
+//
+// Rollup gives every module that a different set of lazy pages shares a chunk
+// of its own, and each lucide-react icon is a module of its own: a build of
+// 2026-12-24 shipped 84 icon chunks of 300-600 bytes each (38 KB in all), and
+// a first visit to /jobs fetched about 30 of them, every one a request queued
+// behind the others on a phone. Every icon no module of the entry imports
+// statically now ships in one shared chunk, rb-icons, which a page that draws
+// any of them loads once and then has cached for every other page. An icon
+// the entry itself draws stays where Rollup puts it (the entry), so the entry
+// never grows by an icon only a page draws. The chunk's name starts with a
+// letter (the underscore rule, chunkFileNames below).
+export const ICON_CHUNK = "rb-icons";
+// One icon's own file; icons/index.js, which re-exports them all, is not one.
+const LUCIDE_ICON = /[\\/]node_modules[\\/]lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?!index\.js$)[^\\/]+\.js$/;
+
+type ChunkModuleInfo = { id: string; isEntry: boolean; importedIds: readonly string[]; code: string | null } | null;
+type Wanted = Set<string> | "all";
+
+/** One module's import and export statements, read from its code (comments gone). */
+export function moduleStatements(code: string) {
+  const imports: Array<{ spec: string; bindings: Array<{ local: string; imported: string }> }> = [];
+  const sideEffects: string[] = [];
+  const reexports: Array<{ spec: string; pairs: Array<{ imported: string; exported: string }> }> = [];
+  const stars: Array<{ spec: string; as: string | null }> = [];
+  const localExports: Array<{ local: string; exported: string }> = [];
+  const pairList = (list: string) => list.split(",").map((x) => x.trim().replace(/^type\s+/, "")).filter(Boolean).map((x) => {
+    const [a, b] = x.split(/\s+as\s+/).map((y) => y.trim().replace(/^["']|["']$/g, ""));
+    return { a, b: b ?? a };
+  });
+  for (const m of code.matchAll(/\bimport\s+(?!type\s)([\w$*{][^'";]*?)\s+from\s*(['"])([^'"]+)\2/g)) {
+    const clause = m[1].trim();
+    const bindings: Array<{ local: string; imported: string }> = [];
+    const ns = /\*\s*as\s+([\w$]+)/.exec(clause);
+    if (ns) bindings.push({ local: ns[1], imported: "*" });
+    const named = /\{([^}]*)\}/.exec(clause);
+    if (named) for (const { a, b } of pairList(named[1])) bindings.push({ local: b, imported: a });
+    const def = /^([\w$]+)\s*(?:,|$)/.exec(clause);
+    if (def) bindings.push({ local: def[1], imported: "default" });
+    imports.push({ spec: m[3], bindings });
+  }
+  for (const m of code.matchAll(/\bimport\s*(['"])([^'"]+)\1/g)) sideEffects.push(m[2]);
+  for (const m of code.matchAll(/\bexport\s*\{([^}]*)\}\s*from\s*(['"])([^'"]+)\2/g)) {
+    reexports.push({ spec: m[3], pairs: pairList(m[1]).map(({ a, b }) => ({ imported: a, exported: b })) });
+  }
+  for (const m of code.matchAll(/\bexport\s*\*\s*(?:as\s+([\w$]+)\s*)?from\s*(['"])([^'"]+)\2/g)) stars.push({ spec: m[3], as: m[1] ?? null });
+  for (const m of code.matchAll(/\bexport\s*\{([^}]*)\}(?!\s*from)/g)) {
+    for (const { a, b } of pairList(m[1])) localExports.push({ local: a, exported: b });
+  }
+  // The code with every statement above taken out: what a local name must
+  // appear in to count as used by the module's own code.
+  const body = code
+    .replace(/\bimport\s+(?!type\s)[\w$*{][^'";]*?\s+from\s*(['"])[^'"]+\1;?/g, "")
+    .replace(/\bimport\s*(['"])[^'"]+\1;?/g, "")
+    .replace(/\bexport\s*\{[^}]*\}\s*(?:from\s*(['"])[^'"]+\1)?;?/g, "")
+    .replace(/\bexport\s*\*\s*(?:as\s+[\w$]+\s*)?from\s*(['"])[^'"]+\1;?/g, "");
+  return { imports, sideEffects, reexports, stars, localExports, body };
+}
+
+/** The module among `deps` that `spec`, written in `from`, names; null when none can be told. */
+export function depFor(spec: string, from: string, deps: readonly string[], srcDir = SRC_DIR): string | null {
+  const bare = (id: string) => id.split("?")[0];
+  if (deps.includes(spec)) return spec;
+  let base: string | null = null;
+  if (spec.startsWith(".")) base = path.resolve(path.dirname(bare(from)), spec);
+  else if (spec.startsWith("@/")) base = path.join(srcDir, spec.slice(2));
+  if (base) {
+    const hit = deps.find((d) => { const b = bare(d); return b === base || b.startsWith(`${base}.`) || b.startsWith(`${base}${path.sep}index.`); });
+    return hit ?? null;
+  }
+  if (/^[\w@]/.test(spec) && !spec.startsWith("\0")) {
+    const hits = deps.filter((d) => d.includes(`${path.sep}node_modules${path.sep}${spec}${path.sep}`) || d.includes(`/node_modules/${spec}/`));
+    return hits.length === 1 ? hits[0] : null;
+  }
+  return null;
+}
+
+/**
+ * What the entry loads through static imports, as Rollup will include it: the
+ * entry's modules, following an import only for the names it takes.
+ *
+ * A package's index that only re-exports (lucide-react's, which re-exports all
+ * 1,500 icons; react-i18next's, which re-exports Trans) leads only to the files
+ * of the names a module imports from it. Followed whole, it made every icon
+ * and the Trans component look like the entry's, and pinning them there
+ * moved 7 KB of code only lazy pages run into the entry (build of
+ * 2026-12-24). An import whose module cannot be told is followed whole.
+ */
+export function entryStaticGraph(ids: Iterable<string>, info: (id: string) => ChunkModuleInfo): { modules: Set<string>; icons: Set<string>; reexportedOnly: Set<string> } {
+  const wanted = new Map<string, Wanted>();
+  const queue: string[] = [];
+  const want = (id: string, names: Wanted) => {
+    const had = wanted.get(id);
+    if (had === "all") return;
+    if (names === "all") { wanted.set(id, "all"); queue.push(id); return; }
+    const next = new Set(had ?? []);
+    const before = had ? had.size : -1;
+    for (const n of names) next.add(n);
+    if (next.size !== before) { wanted.set(id, next); queue.push(id); }
+  };
+  for (const id of ids) if (info(id)?.isEntry) want(id, "all");
+  const parsed = new Map<string, ReturnType<typeof moduleStatements>>();
+  while (queue.length) {
+    const id = queue.pop()!;
+    const m = info(id);
+    if (!m) continue;
+    const names = wanted.get(id)!;
+    const has = (n: string) => names === "all" || names.has(n);
+    let st = parsed.get(id);
+    if (!st) { st = moduleStatements(codeOf(m.code ?? "")); parsed.set(id, st); }
+    const deps = m.importedIds;
+    const told = new Set<string>();
+    const localOf = new Map<string, { dep: string; imported: string }>();
+    for (const imp of st.imports) {
+      const dep = depFor(imp.spec, id, deps);
+      if (!dep) continue;
+      told.add(dep);
+      const used: Wanted = new Set();
+      for (const b of imp.bindings) {
+        localOf.set(b.local, { dep, imported: b.imported });
+        if (new RegExp(`(?<![\\w$.])${b.local.replace(/\$/g, "\\$")}(?![\\w$])`).test(st.body)) {
+          if (b.imported === "*") { want(dep, "all"); continue; }
+          used.add(b.imported);
+        }
+      }
+      if (imp.bindings.length === 0) want(dep, new Set());
+      else want(dep, used);
+    }
+    for (const spec of st.sideEffects) { const dep = depFor(spec, id, deps); if (dep) { told.add(dep); want(dep, new Set()); } }
+    for (const re of st.reexports) {
+      const dep = depFor(re.spec, id, deps);
+      if (!dep) continue;
+      told.add(dep);
+      // A re-export nobody asked for brings nothing.
+      const take = new Set(re.pairs.filter((p) => has(p.exported)).map((p) => p.imported));
+      if (take.size) want(dep, take);
+    }
+    for (const star of st.stars) {
+      const dep = depFor(star.spec, id, deps);
+      if (!dep) continue;
+      told.add(dep);
+      if (star.as) { if (has(star.as)) want(dep, "all"); }
+      else if (names === "all" || names.size) want(dep, names);
+    }
+    for (const ex of st.localExports) {
+      const from = localOf.get(ex.local);
+      if (from && has(ex.exported)) want(from.dep, from.imported === "*" ? "all" : new Set([from.imported]));
+    }
+    for (const dep of deps) if (!told.has(dep)) want(dep, "all");
+  }
+  const modules = new Set(wanted.keys());
+  const icons = new Set([...modules].filter((id) => LUCIDE_ICON.test(id)).map((id) => id.split(/[\\/]/).pop()!));
+  // What the entry's modules import without taking anything from it: the
+  // rest of a package index's re-exports (react-i18next's Trans and the
+  // components it renders, today). Not the entry's, but Rollup would move
+  // each into the entry's chunk with the index that names it, so each is
+  // given a chunk (manualChunksFor).
+  const reexportedOnly = new Set<string>();
+  const seen = new Set<string>();
+  const all = [...modules];
+  while (all.length) {
+    const id = all.pop()!;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    if (!modules.has(id)) reexportedOnly.add(id);
+    for (const dep of info(id)?.importedIds ?? []) if (!seen.has(dep)) all.push(dep);
+  }
+  return { modules, icons, reexportedOnly };
+}
+
+/** The chunk for what a package index re-exports that only lazy pages take (react-i18next's Trans). */
+export const REEXPORTED_CHUNK = "rb-reexported";
+
+/** The manual chunk for an icon: the shared icon chunk for one only lazy pages draw, else none. */
+export function chunkGroupFor(id: string, entryIcons: ReadonlySet<string>): string | undefined {
+  if (!LUCIDE_ICON.test(id)) return undefined;
+  return entryIcons.has(id.split(/[\\/]/).pop()!) ? undefined : ICON_CHUNK;
+}
+
+/**
+ * THE ENTRY IS NAMED A MANUAL CHUNK OF ITS OWN, SO NOTHING LEAVES IT.
+ *
+ * Rollup moves every static dependency of a manual chunk's module into that
+ * chunk unless the dependency is in a manual chunk already. The icons depend
+ * on lucide's createLucideIcon and on React, so a lone rb-icons chunk took
+ * React out of the entry and the entry imported the icon chunk (88 KB) on
+ * every page: measured, the entry and its static imports grew from 207 to
+ * 220 KB gzip. Every module the entry loads statically is therefore assigned
+ * the entry's own name, ENTRY_CHUNK: the chunk that holds the entry module is
+ * the entry chunk, and it holds exactly what the entry chunk held before, in
+ * the same order, under the same file name (assets/index-[hash].js).
+ */
+export const ENTRY_CHUNK = "index";
+
+/** Rollup's manualChunks, reading the entry's static graph once per build. */
+export function manualChunksFor() {
+  let graph: ReturnType<typeof entryStaticGraph> | null = null;
+  return (id: string, meta: { getModuleIds: () => IterableIterator<string>; getModuleInfo: (id: string) => ChunkModuleInfo }) => {
+    graph ??= entryStaticGraph(meta.getModuleIds(), meta.getModuleInfo);
+    if (graph.modules.has(id)) return ENTRY_CHUNK;
+    const icons = chunkGroupFor(id, graph.icons);
+    if (icons) return icons;
+    // Pinned or not, Rollup would pull it in with the index that names it.
+    if (graph.reexportedOnly.has(id)) return REEXPORTED_CHUNK;
+    return undefined;
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
@@ -349,6 +557,8 @@ export default defineConfig(({ mode }) => ({
         // underscore: some static hosts treat those as private and do not
         // serve them, and a page whose strings 404 cannot load.
         chunkFileNames: (chunk) => `assets/${chunk.name.replace(/^_+/, "")}-[hash].js`,
+        // The icons only pages draw, in one chunk (ICON_CHUNK above).
+        manualChunks: manualChunksFor(),
       },
     },
   },

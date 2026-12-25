@@ -5,7 +5,6 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { FloatingHelpButton } from "./components/FloatingHelpButton";
 import { ScrollToTop } from "./components/ScrollToTop";
-import { LanguageDebugBanner } from "./components/LanguageDebugBanner";
 import { ErrorBoundary, RouteErrorBoundary } from "./components/ErrorBoundary";
 import { VisitSource } from "./components/VisitSource";
 import { SkipLinkFallback } from "./components/SkipLinkFallback";
@@ -33,6 +32,12 @@ const Index = lazy(() => import("./pages/Index"));
 const HomePage = lazy(() => import("./pages/home/HomePage"));
 import { TOOL_LANDINGS } from "@/data/tool-landings";
 import { ScannerAddressRedirect } from "@/components/ScannerAddressRedirect";
+// The language banner is a development aid: it renders nothing in a build, yet
+// its static import made the entry hold its icons (load-time round,
+// 2026-12-24). Development loads it on demand; a build never names it.
+const LanguageDebugBanner = import.meta.env.DEV
+  ? lazy(() => import("./components/LanguageDebugBanner").then((m) => ({ default: m.LanguageDebugBanner })))
+  : null;
 const Auth = lazy(() => import("./pages/Auth"));
 const Account = lazy(() => import("./pages/Account"));
 const Agent = lazy(() => import("./pages/Agent"));
@@ -239,7 +244,7 @@ const App = () => (
       </Suspense>
       </RouteErrorBoundary>
       <FloatingHelpButton />
-      <LanguageDebugBanner />
+      {LanguageDebugBanner && <Suspense fallback={null}><LanguageDebugBanner /></Suspense>}
     </BrowserRouter>
   </AuthProvider>
   </QueryClientProvider>

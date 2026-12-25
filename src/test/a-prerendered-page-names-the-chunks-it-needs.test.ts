@@ -41,15 +41,16 @@ describe("a prerendered page names the chunks it needs", () => {
     expect(SCRIPT).toMatch(/preloadClosure\(route, \{ readChunk, entry: ENTRY_CHUNK, cap: preloadCapFor\(prefix\) \}\)/);
   });
 
-  it("the homepage names its whole static closure; every other route keeps the cap of twelve (first-visit round, 2026-12-19)", () => {
-    expect(preloadCapFor("HomePage")).toBe(64);
-    for (const p of ["Jobs", "JobPosting", "PricingPage", "Index", null]) expect(preloadCapFor(p), String(p)).toBe(12);
-    // A homepage chunk importing 40 files: all of them, where twelve were named before.
-    const deps = Array.from({ length: 40 }, (_, i) => `d${i}-x.js`);
-    const chunks: Record<string, string> = { "HomePage-h.js": deps.map((d) => `import"./${d}";`).join("") };
+  it("every route chunk names its whole static closure, the homepage's (first-visit round, 2026-12-19) and every other baked route's (load-time round, 2026-12-24)", () => {
+    for (const p of ["HomePage", "Jobs", "JobPosting", "PricingPage", "Index"]) expect(preloadCapFor(p), p).toBeGreaterThanOrEqual(64);
+    // A page with no route chunk keeps the old twelve.
+    expect(preloadCapFor(null)).toBe(12);
+    // A board chunk importing 70 files: all of them, where twelve were named before.
+    const deps = Array.from({ length: 70 }, (_, i) => `d${i}-x.js`);
+    const chunks: Record<string, string> = { "Jobs-h.js": deps.map((d) => `import"./${d}";`).join("") };
     const readChunk = (f: string) => chunks[f] ?? "";
-    expect(preloadClosure("HomePage-h.js", { readChunk, cap: preloadCapFor("HomePage") })).toHaveLength(41);
-    expect(preloadClosure("HomePage-h.js", { readChunk })).toHaveLength(12);
+    expect(preloadClosure("Jobs-h.js", { readChunk, cap: preloadCapFor("Jobs") })).toHaveLength(71);
+    expect(preloadClosure("Jobs-h.js", { readChunk })).toHaveLength(12);
   });
 
   it("a missing chunk warns instead of emitting a broken hint", () => {

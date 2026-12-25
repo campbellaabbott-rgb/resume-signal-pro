@@ -147,6 +147,28 @@ export function fallbackPreloadHtml(files, { always = [], scanner = null } = {})
   return `${head}<script data-home-preload="1">if(location.pathname==="/"){${pick}.forEach(${add});}</script>`;
 }
 
+/**
+ * THE APP'S OWN PAGES, WHICH THE BAKE NEVER WRITES (load-time round,
+ * 2026-12-24). /account and /auth are served the root index.html, so their
+ * route chunks were found only once the entry had downloaded and run: on
+ * /account 143 files after the entry. This second script in the root file
+ * names a page's whole static closure when the address is that page's, and
+ * nothing anywhere else, so the homepage and every other fallback address
+ * load what they loaded before. Low priority, as every other hint.
+ * `routes` is [{ paths: ["/account"], files: [...] }]; empty writes nothing.
+ */
+export function spaRoutePreloadHtml(routes = []) {
+  const table = {};
+  for (const r of routes ?? []) {
+    const files = (r?.files ?? []).filter((f) => /^[\w.-]+\.js$/.test(f));
+    if (!files.length) continue;
+    for (const p of r.paths ?? []) if (/^\/[\w/-]*$/.test(p)) table[p] = files;
+  }
+  if (!Object.keys(table).length) return "";
+  const add = 'function(f){var l=document.createElement("link");l.rel="modulepreload";l.fetchPriority="low";l.href="/assets/"+f;document.head.appendChild(l);}';
+  return `<script data-spa-preload="1">(${JSON.stringify(table)}[location.pathname.replace(/\\/+$/,"")]||[]).forEach(${add});</script>`;
+}
+
 /** The chunk files a chunk imports statically, by file name, in the order they appear. */
 export function staticImportsOf(code) {
   const out = [];
@@ -166,9 +188,35 @@ export function staticImportsOf(code) {
  * its 45 files; the other 33 (the header and footer's own imports among them)
  * were found only after the entry had downloaded and run and the homepage
  * chunk had been parsed, one more round trip on a phone's first visit.
+ *
+ * EVERY BAKED ROUTE, NOT ONLY "/" (load-time round, 2026-12-24). The same is
+ * true of every route chunk: React renders a lazy page only once every file
+ * it imports statically has arrived, so the whole static closure is each
+ * page's critical path. On /jobs the twelve named 13 of 101 files, and the
+ * other 88 were asked for together only once the entry had run, measured live
+ * at about 1.2 s into the visit and queued behind each other for 2.4 s. A
+ * route chunk now names its whole closure, up to ROUTE_PRELOAD_CAP files
+ * (with the icons in one chunk, /jobs's is under 70); a page without a route
+ * chunk keeps twelve.
  */
+export const ROUTE_PRELOAD_CAP = 96;
 export function preloadCapFor(prefix) {
-  return prefix === "HomePage" ? 64 : 12;
+  return prefix ? ROUTE_PRELOAD_CAP : 12;
+}
+
+/** The entry chunk and every chunk it imports statically, transitively. */
+export function entryClosureOf(entry, readChunk) {
+  const seen = new Set();
+  const queue = [entry];
+  while (queue.length) {
+    const f = queue.shift();
+    if (seen.has(f)) continue;
+    seen.add(f);
+    let code = null;
+    try { code = readChunk(f); } catch { code = null; }
+    for (const dep of staticImportsOf(code)) if (!seen.has(dep)) queue.push(dep);
+  }
+  return seen;
 }
 
 /**
@@ -180,7 +228,9 @@ export function preloadCapFor(prefix) {
 export function preloadClosure(chunk, { readChunk, entry = null, skip = [], cap = 12 }) {
   if (!chunk) return [];
   const out = [];
-  const seen = new Set([...(entry ? [entry] : []), ...skip]);
+  // The entry and what it imports statically: the page's script tag and the
+  // build's own modulepreload links already ask for those.
+  const seen = new Set([...(entry ? entryClosureOf(entry, readChunk) : []), ...skip]);
   const queue = [chunk];
   while (queue.length && out.length < cap) {
     const f = queue.shift();

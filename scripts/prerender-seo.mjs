@@ -46,7 +46,7 @@ import {
   bannedSourcePhrasesIn, orgNode, orgRef, websiteRef, withWebsiteGraph, boardSnapshot, asOfPhrase, ORG_ID, fitSentence,
 } from "./prerender-copy.mjs";
 import { legalBodyFromTsx, legalText } from "./prerender-legal.mjs";
-import { routeChunkPrefix, preloadCapFor, preloadClosure, fallbackPreloadHtml, fontHeadProblems, modulepreloadTag, defersRouteHints, deferredPreloadHtml, dropsSupabasePreconnect, withoutSupabasePreconnect } from "./prerender-preload.mjs";
+import { routeChunkPrefix, preloadCapFor, preloadClosure, fallbackPreloadHtml, spaRoutePreloadHtml, fontHeadProblems, modulepreloadTag, defersRouteHints, deferredPreloadHtml, dropsSupabasePreconnect, withoutSupabasePreconnect } from "./prerender-preload.mjs";
 // The employer's own answer for each posting, GET only (B01, B06).
 import { EMPLOYER_READ_BUDGET_MS, applyEmployerStatements, distrustImplausibleClosures, employerReadAlarms, employerReadLine, readEmployers, summarizeEmployerReads, withoutObligedRemote } from "./employer-reads.mjs";
 import { EMPLOYER_STATED_META, POSTING_CLOSED_META, OPEN_READ_FRESH_HOURS, carriedStatementsOf, checkReadOpenWithin, checkReadsFreshness, earlierCarried, employerStatedList, employerStatedOf, postingClosedOf, statedEndPassed, withCarriedStatements } from "./employer-statements.mjs";
@@ -1980,8 +1980,17 @@ export { fieldWeeks } from "../src/lib/field-weeks";
       // A scanner address of "/" preloads the scanner's chunks instead.
       const scannerRoute = fallback ? chunkFor("Index") : null;
       const scanner = scannerRoute ? { files: preloadClosure(scannerRoute, { readChunk, entry: ENTRY_CHUNK, skip: FOOTER_CHUNK ? [FOOTER_CHUNK] : [] }), predicate: D.scannerAddressScript() } : null;
+      // The account and sign-in pages are never baked: the root file is
+      // theirs too, and names their closures for their own addresses only
+      // (spaRoutePreloadHtml, load-time round 2026-12-24).
+      const spaRoutes = fallback
+        ? [["Account", ["/account"]], ["Auth", ["/auth"]]].map(([prefix, paths]) => ({
+          paths,
+          files: chunkFor(prefix) ? preloadClosure(chunkFor(prefix), { readChunk, entry: ENTRY_CHUNK, skip: FOOTER_CHUNK ? [FOOTER_CHUNK] : [], cap: preloadCapFor(prefix) }) : [],
+        }))
+        : [];
       preloadCache.set(key, fallback
-        ? fallbackPreloadHtml(files, { always: FOOTER_CHUNK ? [FOOTER_CHUNK] : [], scanner })
+        ? fallbackPreloadHtml(files, { always: FOOTER_CHUNK ? [FOOTER_CHUNK] : [], scanner }) + spaRoutePreloadHtml(spaRoutes)
         : files.map(modulepreloadTag).join(""));
     }
     return preloadCache.get(key);

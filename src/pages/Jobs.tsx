@@ -44,7 +44,7 @@ import { BoardBudgetNotice } from "@/components/jobs/BoardBudgetNotice";
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router-dom";
 import { companyLanderPath } from "@/lib/public-href";
 import { landerManifestSettled, loadLanderManifest, useCompanyBoardHref, usePooledBoards } from "@/lib/seo/lander-manifest";
-import { cachedCurves, curveChunks, rememberCurves, type CurveMemo } from "@/lib/board-curve-memo";
+import { SESSION_CURVE_MEMO, cachedCurves, curveChunks, rememberCurves, type CurveMemo } from "@/lib/board-curve-memo";
 import { bakedCompanyPrimary } from "@/lib/prerendered-head";
 import type { BoardJob, FillCurve } from "@/lib/board-job";
 import { foldName } from "../../supabase/functions/job-board/search-routing";
@@ -2792,9 +2792,9 @@ export default function Jobs() {
       ? { ...mounted.current, loc: location }
       : { loc: location, n: mounted.current.n + 1, id: newBoardId() };
   }
-  // The hiring badges' memo outlives each board instance (S12-016).
-  const curveMemo = useRef<CurveMemo>(new Map());
-  return <JobsBoard key={mounted.current.n} boardId={mounted.current.id} curveMemo={curveMemo.current} />;
+  // The hiring badges' memo outlives each board instance (S12-016), and since
+  // the load-time round (2026-12-24) the board itself: it is the tab's.
+  return <JobsBoard key={mounted.current.n} boardId={mounted.current.id} curveMemo={SESSION_CURVE_MEMO} />;
 }
 
 function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMemo }) {
@@ -4139,9 +4139,13 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   const [coachLoading, setCoachLoading] = useState(false);
   const [coachQuestions, setCoachQuestions] = useState<Array<{ category?: string; question: string; whyAsked?: string }> | null>(null);
 
-  // Which postings are already in the user's application tracker.
+  // Which postings are already in the user's application tracker. Read once
+  // per account, not once per session object: the stored session and its
+  // refresh are two objects for one person, and each used to read the tracker
+  // (load-time round, 2026-12-24).
+  const trackerUserId = session?.user?.id ?? null;
   useEffect(() => {
-    if (!session) return;
+    if (!trackerUserId) return;
     appsTable()
       .select("job_id,status")
       .not("job_id", "is", null)
@@ -4149,7 +4153,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         setSavedIds(new Set((data ?? []).map((r) => r.job_id)));
         setAppliedIds(new Set((data ?? []).filter((r) => r.status && r.status !== "saved").map((r) => r.job_id)));
       }, () => {});
-  }, [session]);
+  }, [trackerUserId]);
 
   // THE SIGN-IN COMES BACK HERE (NB-3): to this page with its filters, and
   // the click that sent the reader away is done once they are signed in.
@@ -6545,7 +6549,26 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     }
   };
 
+  // ONE LOOKUP AT A TIME PER ACCOUNT (load-time round, 2026-12-24). The
+  // auto-rank effect re-runs when the session object is replaced (the stored
+  // session, then the refreshed one), and a second run started while the first
+  // was still reading asked user_profiles and user_scans again for the same
+  // answer. A call made while one for the same account is still on its way now
+  // waits for it; once it answers the next call asks afresh as before.
+  const fitResumeFlight = useRef<{ key: string; p: Promise<string | null> } | null>(null);
   const resolveFitResume = async (): Promise<string | null> => {
+    if (fitResume.current) return fitResume.current;
+    const key = session?.user?.id ?? "";
+    const flying = fitResumeFlight.current;
+    if (flying && flying.key === key) return flying.p;
+    const p = resolveFitResumeNow().finally(() => {
+      if (fitResumeFlight.current?.p === p) fitResumeFlight.current = null;
+    });
+    fitResumeFlight.current = { key, p };
+    return p;
+  };
+
+  const resolveFitResumeNow = async (): Promise<string | null> => {
     if (fitResume.current) return fitResume.current;
     // 0) A résumé dropped directly on the board this session (the inline
     //    strip) — most immediate signal, survives reloads within the tab.
