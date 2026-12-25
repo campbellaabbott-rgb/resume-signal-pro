@@ -70,7 +70,7 @@
 # reader, and the eight shard chunks. Nothing is posted and no file is parsed.
 echo "== 99zzzzzzz-bugs-ingest-parsers. bug round, ingest-parsers lane: three parser builds, every refusal in the reader's language, a .txt read in its own encoding, owner gate =="
 
-rm -f /tmp/vd_ip_hdr /tmp/vd_ip_page.html /tmp/vd_ip_entry.js /tmp/vd_ip_idx.js /tmp/vd_ip_acc.js /tmp/vd_ip_cand.js /tmp/vd_ip_reader.js /tmp/vd_ip_shard_*.js /tmp/vd_ip_en.js
+rm -f /tmp/vd_ip_hdr /tmp/vd_ip_page.html /tmp/vd_ip_entry.js /tmp/vd_ip_idx.js /tmp/vd_ip_acc.js /tmp/vd_ip_cand.js /tmp/vd_ip_reader.js /tmp/vd_ip_shard_*.js /tmp/vd_ip_en.js /tmp/vd_ip_map.js
 VDIP_LEDGER="${VDIP_LEDGER:-docs/deploy-ledger.json}"
 # The refusal codes parse-pdf and parse-docx send (PARSE_FAILURE_CODES less
 # the two the page already knew); the suite holds this list to the module's.
@@ -115,6 +115,58 @@ VDIP_ENTRY=$(grep -ao '/assets/index-[A-Za-z0-9_-]*\.js' /tmp/vd_ip_page.html | 
 VDIP_IDX=$(grep -ao '/assets/Index-[A-Za-z0-9_-]*\.js' /tmp/vd_ip_page.html | head -1)
 [ -n "$VDIP_ENTRY" ] && curl -s -m 60 "$SITE$VDIP_ENTRY" > /tmp/vd_ip_entry.js
 [ -n "$VDIP_IDX" ] && curl -s -m 60 "$SITE$VDIP_IDX" > /tmp/vd_ip_idx.js
+
+# vdip_walk ROOTFILE ROOTNAME MODE PATTERN SKIP OUT: the chunk holding PATTERN
+# (grep MODE: -F or -E), the root itself or a chunk it imports, transitively
+# (2026-12-25: the load-time change of 2026-12-24 split chunks, so a key a
+# page carried moved one or two imports down). Breadth first, at most 3
+# imports deep and 150 fetches; each chunk is fetched once (kept in
+# /tmp/vd_ip_walk/ for the next walk), one at a time; SKIP (the entry, which
+# names every page) is never followed. Sets VDIP_WIN (the chunk, copied to
+# OUT), VDIP_WDEPTH, VDIP_WREAD (fetches so far). A 429 or a challenge page
+# sets VDIP_WSTOP and ends this walk and every later one: unread, never
+# retried, never read another way.
+VDIP_WREAD=0; VDIP_WSTOP=""
+rm -rf /tmp/vd_ip_walk; mkdir -p /tmp/vd_ip_walk
+vdip_refs() { grep -aoE '(\./|assets/)[A-Za-z0-9_-]+\.js' "$1" 2>/dev/null | sed -E 's#^(\./|assets/)##' | awk '!s[$0]++'; }
+vdip_walk() {
+  VDIP_WIN=""; VDIP_WDEPTH=""
+  [ -f "$1" ] || return 1
+  if grep -aq "$3" -e "$4" "$1"; then VDIP_WIN=$2; VDIP_WDEPTH=0; cp "$1" "$6"; return 0; fi
+  [ -n "$VDIP_WSTOP" ] && return 1
+  local seen=" $2 $5 " frontier next d c code f
+  frontier=$(vdip_refs "$1")
+  for d in 1 2 3; do
+    next=""
+    for c in $frontier; do
+      case "$seen" in *" $c "*) continue ;; esac
+      seen="$seen$c "
+      f="/tmp/vd_ip_walk/$c"
+      if [ ! -f "$f" ]; then
+        [ "$VDIP_WREAD" -ge 150 ] && return 1
+        rm -f "$f.part" "$f.hdr"
+        curl -s -m 30 -D "$f.hdr" -o "$f.part" "$SITE/assets/$c"
+        code=$(tr -d '\r' < "$f.hdr" 2>/dev/null | awk '/^HTTP\//{c=$2} END{print c+0}'); rm -f "$f.hdr"
+        VDIP_WREAD=$((VDIP_WREAD + 1))
+        if [ "$code" = 429 ] || grep -aqE 'challenge-platform|cf_chl_|<title>Just a moment' "$f.part" 2>/dev/null; then
+          VDIP_WSTOP="HTTP $code on $c"; rm -f "$f.part"; return 1
+        fi
+        if [ "$code" = 200 ]; then mv "$f.part" "$f"; else rm -f "$f.part"; : > "$f"; fi
+      fi
+      if grep -aq "$3" -e "$4" "$f"; then VDIP_WIN=$c; VDIP_WDEPTH=$d; cp "$f" "$6"; return 0; fi
+      [ "$d" -lt 3 ] && next="$next $(vdip_refs "$f")"
+    done
+    frontier=$next
+  done
+  return 1
+}
+
+# The parse-refusal map: the scanner chunk, or (since 2026-12-24) the chunk it
+# imports it from (parse-failure-copy-*.js). R1 and R2 read that chunk.
+VDIP_MAP=""; VDIP_MAPDEPTH=""
+if [ -f /tmp/vd_ip_idx.js ] && vdip_walk /tmp/vd_ip_idx.js "${VDIP_IDX#/assets/}" -F 'homepage.toast.fileDamaged' "${VDIP_ENTRY#/assets/}" /tmp/vd_ip_map.js; then
+  VDIP_MAP=$VDIP_WIN; VDIP_MAPDEPTH=$VDIP_WDEPTH
+fi
 VDIP_ACC=$( { [ -f /tmp/vd_ip_entry.js ] && grep -aoE 'assets/Account-[A-Za-z0-9_-]+\.js' /tmp/vd_ip_entry.js; } | head -1)
 [ -n "$VDIP_ACC" ] && curl -s -m 60 "$SITE/$VDIP_ACC" > /tmp/vd_ip_acc.js
 
@@ -138,8 +190,12 @@ cat /tmp/vd_ip_entry.js /tmp/vd_ip_idx.js > /tmp/vd_ip_en.js 2>/dev/null
 if [ -f /tmp/vd_ip_idx.js ]; then
   for VDIP_C in $(grep -aoE '(from|import)"\./[A-Za-z0-9_-]+\.js"' /tmp/vd_ip_idx.js | sed -E 's/^(from|import)"\.\/(.*)"$/\2/' | sort -u); do
     case "$VDIP_C" in index-*) continue ;; esac
+    # After a 429 or a challenge page, nothing more is asked for (S1 says unread).
+    [ -n "$VDIP_WSTOP" ] && break
     rm -f /tmp/vd_ip_cand.js
-    curl -s -m 30 "$SITE/assets/$VDIP_C" > /tmp/vd_ip_cand.js
+    # A chunk the map's walk already read is not asked for again.
+    if [ -f "/tmp/vd_ip_walk/$VDIP_C" ]; then cp "/tmp/vd_ip_walk/$VDIP_C" /tmp/vd_ip_cand.js
+    else curl -s -m 30 "$SITE/assets/$VDIP_C" > /tmp/vd_ip_cand.js; fi
     { echo; cat /tmp/vd_ip_cand.js; } >> /tmp/vd_ip_en.js
   done
 fi
@@ -148,28 +204,31 @@ VDIP_SHARDS=$( { [ -f /tmp/vd_ip_entry.js ] && grep -aoE '"\./shards/ingest-pars
   | sed -E 's#^"\./shards/ingest-parsers/([A-Za-z-]+)\.json".*import\("\./([A-Za-z0-9_-]+\.js)"$#\1=\2#')
 for VDIP_P in $VDIP_SHARDS; do
   VDIP_L=${VDIP_P%%=*}
+  [ -n "$VDIP_WSTOP" ] && break
   rm -f "/tmp/vd_ip_shard_$VDIP_L.js"
   curl -s -m 30 "$SITE/assets/${VDIP_P#*=}" > "/tmp/vd_ip_shard_$VDIP_L.js"
 done
 
-VDIP_N_ENTRY="$VDIP_ENTRY" VDIP_N_IDX="$VDIP_IDX" VDIP_N_ACC="$VDIP_ACC" VDIP_N_READER="$VDIP_READER" VDIP_SHARDS="$VDIP_SHARDS" \
+VDIP_N_ENTRY="$VDIP_ENTRY" VDIP_N_IDX="$VDIP_IDX" VDIP_N_ACC="$VDIP_ACC" VDIP_N_READER="$VDIP_READER" VDIP_N_MAP="$VDIP_MAP" VDIP_MAPDEPTH="$VDIP_MAPDEPTH" VDIP_WREAD="$VDIP_WREAD" VDIP_WSTOP="$VDIP_WSTOP" VDIP_SHARDS="$VDIP_SHARDS" \
 VDIP_CODES="$VDIP_CODES" VDIP_NEW="$VDIP_NEW" VDIP_LIVE="$VDIP_LIVE" node -e '
 const fs = require("fs");
 const rd = (p) => { try { return fs.readFileSync(p, "utf8"); } catch { return ""; } };
 const E = process.env;
 const say = (v, id, m) => console.log(v + "  " + id + " " + m);
 const base = (s) => s.replace(/^\/?assets\//, "");
-const entry = rd("/tmp/vd_ip_entry.js"), idx = rd("/tmp/vd_ip_idx.js"), reader = rd("/tmp/vd_ip_reader.js"), enHome = rd("/tmp/vd_ip_en.js");
-const N = { entry: E.VDIP_N_ENTRY || "", idx: E.VDIP_N_IDX || "", acc: E.VDIP_N_ACC || "", reader: E.VDIP_N_READER || "" };
+const entry = rd("/tmp/vd_ip_entry.js"), idx = rd("/tmp/vd_ip_map.js"), reader = rd("/tmp/vd_ip_reader.js"), enHome = rd("/tmp/vd_ip_en.js");
+const N = { entry: E.VDIP_N_ENTRY || "", idx: E.VDIP_N_IDX || "", acc: E.VDIP_N_ACC || "", reader: E.VDIP_N_READER || "", map: E.VDIP_N_MAP || "" };
+// The chunk R1 and R2 read: the scanner chunk, or the one it imports the map from.
+const where = N.map && base(N.map) !== base(N.idx) ? base(N.idx) + " (its refusal map in " + base(N.map) + ", which it imports" + (Number(E.VDIP_MAPDEPTH) > 1 ? ", " + E.VDIP_MAPDEPTH + " imports deep" : "") + ")" : base(N.idx);
 
 // L0: the layout.
 const entryOk = N.entry !== "" && entry.length > 0;
-const idxOk = N.idx !== "" && idx.includes("homepage.toast.fileDamaged");
+const idxOk = N.idx !== "" && N.map !== "" && idx.includes("homepage.toast.fileDamaged");
 const readerOk = N.reader !== "" && reader.length > 0;
 if (!entryOk) say("FAIL", "L0", "/resume-checker names no readable /assets/index-*.js entry: the published app cannot be read, so S1 cannot be judged");
-if (!idxOk) say("FAIL", "L0", N.idx ? "the scanner chunk " + base(N.idx) + " holds no parse-refusal map (homepage.toast.fileDamaged): the bundle layout moved, so R1 and R2 cannot be judged" : "/resume-checker names no /assets/Index-*.js scanner chunk: the bundle layout moved, so R1 and R2 cannot be judged");
+if (!idxOk) say("FAIL", "L0", N.idx ? "the scanner chunk " + base(N.idx) + " holds no parse-refusal map (homepage.toast.fileDamaged)" + (E.VDIP_WSTOP ? " (UNREAD: the walk of its imports stopped at " + E.VDIP_WSTOP + " after " + E.VDIP_WREAD + " reads, not retried)" : "") + ": the bundle layout moved, so R1 and R2 cannot be judged" : "/resume-checker names no /assets/Index-*.js scanner chunk: the bundle layout moved, so R1 and R2 cannot be judged");
 if (!readerOk) say("FAIL", "L0", N.acc ? "neither the Account chunk (" + base(N.acc) + ") nor a chunk it imports holds the résumé text reader (it calls parse-pdf and parse-docx and tests a .txt name): the bundle layout moved, so T1 cannot be judged" : "the entry names no Account chunk, so the résumé text reader cannot be found and T1 cannot be judged");
-if (entryOk && idxOk && readerOk) say("INFO", "L0", "chunks read: " + [N.entry, N.idx, N.reader].map(base).join(", "));
+if (entryOk && idxOk && readerOk) say("INFO", "L0", "chunks read: " + [N.entry, N.idx].concat(base(N.map) !== base(N.idx) ? [N.map] : [], [N.reader]).map(base).join(", ") + (base(N.map) !== base(N.idx) ? " (the refusal map in " + base(N.map) + ", which the scanner chunk imports)" : ""));
 
 // The stage: the entry names the lane shards (the English one too, in a
 // build from before the review moved it to the scanner).
@@ -180,7 +239,8 @@ if (entryOk && !published) say("INFO", "S1", "the entry carries no ingest-parser
 const LANGS = ["de", "en-GB", "es", "fr", "hi", "nl", "pt", "tl"];
 const leaves = (o, p, out) => { for (const [k, v] of Object.entries(o || {})) { if (typeof v === "string") out.push([p + k, v]); else leaves(v, p + k + ".", out); } return out; };
 const repo = (l) => { try { return leaves(JSON.parse(fs.readFileSync("src/i18n/shards/ingest-parsers/" + l + ".json", "utf8")).ingestParsers, "", []); } catch { return null; } };
-if (published) {
+if (published && E.VDIP_WSTOP) say("FAIL", "S1", "S14X-183 unread: the site answered " + E.VDIP_WSTOP + " while the scanner chunk\x27s imports were read, so the strings and shards were not asked for (not retried)");
+else if (published) {
   const shards = (E.VDIP_SHARDS || "").split(/\s+/).filter(Boolean).map((p) => [p.slice(0, p.indexOf("=")), p.slice(p.indexOf("=") + 1)]);
   const named = shards.map(([l]) => l);
   const absent = LANGS.filter((l) => !named.includes(l));
@@ -206,13 +266,13 @@ if (idxOk) {
   if (!idx.includes("ingestParsers.refusal.")) missing.push("the ingestParsers.refusal keys");
   if (!idx.includes("docxGarbled")) missing.push("a Word title for garbled text (docxGarbled)");
   const named = codes.filter((c) => new RegExp("[{,]" + c + ":").test(idx)).length;
-  if (!published) say("INFO", "R1", "S14X-183 the scanner chunk " + base(N.idx) + " maps " + named + " of the " + codes.length + " refusal codes the round adds: not published yet");
-  else if (missing.length) say("FAIL", "R1", "S14X-183 the scanner chunk " + base(N.idx) + " is the published round but its refusal map lacks " + missing.join(", ") + ": that refusal shows the page\x27s English fallback");
-  else say("PASS", "R1", "S14X-183 the scanner chunk " + base(N.idx) + " maps every refusal code (" + codes.join(", ") + ") to the ingestParsers strings, and a Word document\x27s garbled text gets a title that does not say PDF");
+  if (!published) say("INFO", "R1", "S14X-183 the scanner chunk " + where + " maps " + named + " of the " + codes.length + " refusal codes the round adds: not published yet");
+  else if (missing.length) say("FAIL", "R1", "S14X-183 the scanner chunk " + where + " is the published round but its refusal map lacks " + missing.join(", ") + ": that refusal shows the page\x27s English fallback");
+  else say("PASS", "R1", "S14X-183 the scanner chunk " + where + " maps every refusal code (" + codes.join(", ") + ") to the ingestParsers strings, and a Word document\x27s garbled text gets a title that does not say PDF");
   const notices = ["rtl_unreliable", "image_pages_skipped"].filter((c) => !idx.includes("\"" + c + "\""));
   if (!published) say("INFO", "R2", "S14X-044 S14X-282 the scanner chunk says " + (2 - notices.length) + " of the 2 new notices: not published yet");
-  else if (notices.length) say("FAIL", "R2", "S14X-044 S14X-282 the scanner chunk " + base(N.idx) + " is the published round but says no " + notices.join(" or ") + " notice: an accepted upload that lost order or skipped pages says nothing");
-  else say("PASS", "R2", "S14X-044 S14X-282 the scanner chunk says an Arabic PDF may read out of order (rtl_unreliable) and how many pages had no text (image_pages_skipped)");
+  else if (notices.length) say("FAIL", "R2", "S14X-044 S14X-282 the scanner chunk " + where + " is the published round but says no " + notices.join(" or ") + " notice: an accepted upload that lost order or skipped pages says nothing");
+  else say("PASS", "R2", "S14X-044 S14X-282 the scanner chunk" + (where !== base(N.idx) ? " " + where : "") + " says an Arabic PDF may read out of order (rtl_unreliable) and how many pages had no text (image_pages_skipped)");
 }
 
 // T1: the résumé text reader.
