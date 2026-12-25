@@ -40,7 +40,7 @@ const open = (id: string, score: (...a: unknown[]) => Promise<FitOutcome>) => re
 );
 
 it("the refusal says the clock time, and the next Check fit says the same one", async () => {
-  const resetAt = new Date(2026, 11, 24, 16, 15).getTime() + 0;
+  const resetAt = Math.ceil((Date.now() + 45 * 60_000) / 60_000) * 60_000;
   const time = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" }).format(new Date(resetAt));
   open("a", vi.fn(async (): Promise<FitOutcome> => ({ kind: "limited", window: "1h", resetAt })));
   await screen.findByText(`You've used this hour's free fit checks. They come back by ${time}; the full report still works now.`);
