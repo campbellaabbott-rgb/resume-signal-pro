@@ -112,6 +112,8 @@
     "otherFields": "Autres domaines",
     "bakedPostings": {
       "title": "Offres ayant leur propre page"
-    }
+    },
+    "fitNoDescriptionSite": "Le site de {{company}} ne partage pas la description complète. Collez-la depuis l’offre pour l’évaluer, ou postulez sur place.",
+    "fitTheEmployer": "l’employeur"
   }
 }

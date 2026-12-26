@@ -43,6 +43,7 @@
     "matchesSearchedRemote": "Searched live company job boards for remote {{role}} roles in {{place}} — the occupation and place this résumé names — then ranked by the same deterministic fit scoring as your report.",
     "applyUndo": "I didn't apply",
     "applyUndone": "Undone. Your tracker is as it was before.",
-    "applyUndoFailed": "Couldn't undo that. Check this job's status in your account."
+    "applyUndoFailed": "Couldn't undo that. Check this job's status in your account.",
+    "trySimilarSearch": "Try a similar search: “{{q}}” — {{n}} openings"
   }
 }

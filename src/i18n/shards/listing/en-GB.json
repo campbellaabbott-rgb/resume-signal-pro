@@ -109,6 +109,8 @@
     "otherFields": "Other fields",
     "bakedPostings": {
       "title": "Openings with a page of their own"
-    }
+    },
+    "fitNoDescriptionSite": "{{company}}'s site doesn't share this job's full description. Paste it from the posting to score it, or apply there.",
+    "fitTheEmployer": "The employer"
   }
 }

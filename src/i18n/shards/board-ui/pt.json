@@ -43,6 +43,7 @@
     "matchesSearchedRemote": "Pesquisamos vagas remotas de {{role}} em {{place}} nos sites de vagas das empresas — a profissão e o local que este currículo indica — e ordenamos com a mesma pontuação de compatibilidade determinística do seu relatório.",
     "applyUndo": "Não me candidatei",
     "applyUndone": "Desfeito. Seu acompanhamento está como antes.",
-    "applyUndoFailed": "Não foi possível desfazer. Confira o status desta vaga na sua conta."
+    "applyUndoFailed": "Não foi possível desfazer. Confira o status desta vaga na sua conta.",
+    "trySimilarSearch": "Experimente uma busca parecida: “{{q}}” — {{n}} ofertas"
   }
 }

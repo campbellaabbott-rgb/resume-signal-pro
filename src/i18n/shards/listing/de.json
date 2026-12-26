@@ -109,6 +109,8 @@
     "otherFields": "Weitere Bereiche",
     "bakedPostings": {
       "title": "Stellen mit eigener Seite"
-    }
+    },
+    "fitNoDescriptionSite": "Die Website von {{company}} zeigt uns nicht die ganze Beschreibung. Fügen Sie sie aus der Anzeige ein oder bewerben Sie sich dort.",
+    "fitTheEmployer": "dem Arbeitgeber"
   }
 }

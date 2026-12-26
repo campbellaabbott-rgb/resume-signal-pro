@@ -43,6 +43,7 @@
     "matchesSearchedRemote": "Recherche de postes de {{role}} en télétravail en {{place}} sur les sites carrière des entreprises — le métier et le lieu indiqués par ce CV — puis classement avec le même score d’adéquation déterministe que votre rapport.",
     "applyUndo": "Je n'ai pas postulé",
     "applyUndone": "Annulé. Votre suivi est comme avant.",
-    "applyUndoFailed": "Impossible d'annuler. Vérifiez le statut de cette offre dans votre compte."
+    "applyUndoFailed": "Impossible d'annuler. Vérifiez le statut de cette offre dans votre compte.",
+    "trySimilarSearch": "Essayez une recherche proche : « {{q}} » — {{n}} offres"
   }
 }

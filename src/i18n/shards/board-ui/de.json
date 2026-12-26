@@ -43,6 +43,7 @@
     "matchesSearchedRemote": "Live-Jobbörsen von Unternehmen nach Remote-Stellen als {{role}} in {{place}} durchsucht — Beruf und Ort, die dieser Lebenslauf nennt — und dann mit derselben deterministischen Passungsbewertung wie Ihr Bericht sortiert.",
     "applyUndo": "Nicht beworben",
     "applyUndone": "Rückgängig gemacht. Der Tracker ist wieder wie vorher.",
-    "applyUndoFailed": "Das ließ sich nicht rückgängig machen. Der Status dieser Stelle steht im Konto."
+    "applyUndoFailed": "Das ließ sich nicht rückgängig machen. Der Status dieser Stelle steht im Konto.",
+    "trySimilarSearch": "Ähnliche Suche probieren: „{{q}}“ — {{n}} Stellen"
   }
 }

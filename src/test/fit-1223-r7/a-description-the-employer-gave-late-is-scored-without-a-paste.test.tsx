@@ -74,7 +74,7 @@ it("a posting with truly none stops asking after the last try", async () => {
   await past(FIT_DESC_RETRY_MS[2] + 5_000);
   expect(description.mock.calls.filter((c) => c[0] === true)).toHaveLength(FIT_DESC_RETRY_MS.length);
   // Only now is the reader asked to paste it (round 9).
-  expect(await screen.findByText(/couldn't get this job's description/)).toBeTruthy();
+  expect(await screen.findByText(/doesn't share this job's full description/)).toBeTruthy();
 });
 
 it("back from the employer's page, the paste box has focus", async () => {

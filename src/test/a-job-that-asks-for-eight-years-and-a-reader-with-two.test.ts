@@ -164,7 +164,8 @@ describe("a job that asks for eight years and a reader with two", () => {
     // min_years is the ranking-is-not-finding bug in a new costume.
     const RAW = readFileSync(resolve(__dirname, "../../supabase/functions/job-fit/index.ts"), "utf8");
     const CODE = RAW.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
-    expect(CODE, "fit-batch must select the column").toMatch(/select\("id, description, min_years"\)/);
+    // Since 2026-12-26.1 the title is read too, for the chips (round 11).
+    expect(CODE, "fit-batch must select the column").toMatch(/select\("id, title, description, min_years"\)/);
     // Since 2026-11-21.1 the call is the shared board scorer (MATCH-11: the
     // tracker calls it too), which hands the column to computeFit itself.
     expect(CODE, "and hand it to the scorer").toMatch(/scoreBoardPosting\(r\.description, resumeScan, minYears\)/);

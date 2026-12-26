@@ -287,17 +287,25 @@ export function Header({ variant = "default" }: { variant?: "default" | "quiet" 
                   aria-label ("Empezar - desplazarse a la sección de carga") did
                   not contain the visible "Comenzar" in Spanish or Portuguese
                   (WCAG 2.5.3 Label in Name). */}
-              <Button
-                onClick={scrollToUpload}
-                size="sm"
-                className="hidden shrink-0 lg:inline-flex"
-                data-header-cta="desktop"
-              >
-                {t("header.getStarted")}
-              </Button>
-              <Button onClick={scrollToUpload} size="sm" className="shrink-0 lg:hidden">
-                {t("header.start")}
-              </Button>
+              {/* A SIGNED-IN MEMBER HAS STARTED (round 11): Get started and
+                  its phone twin Start sat beside Account for someone already
+                  signed in, two calls to action for one person. They are for
+                  signed-out visitors only. */}
+              {!session && (
+                <>
+                  <Button
+                    onClick={scrollToUpload}
+                    size="sm"
+                    className="hidden shrink-0 lg:inline-flex"
+                    data-header-cta="desktop"
+                  >
+                    {t("header.getStarted")}
+                  </Button>
+                  <Button onClick={scrollToUpload} size="sm" className="shrink-0 lg:hidden" data-header-cta="phone">
+                    {t("header.start")}
+                  </Button>
+                </>
+              )}
             </>
           )}
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>

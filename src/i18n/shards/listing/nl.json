@@ -109,6 +109,8 @@
     "otherFields": "Andere vakgebieden",
     "bakedPostings": {
       "title": "Vacatures met een eigen pagina"
-    }
+    },
+    "fitNoDescriptionSite": "De site van {{company}} deelt niet de volledige omschrijving. Plak hem uit de vacature om te scoren, of solliciteer daar.",
+    "fitTheEmployer": "de werkgever"
   }
 }

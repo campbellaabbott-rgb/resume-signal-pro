@@ -127,7 +127,10 @@ describe("every chip a reader sees goes through it", () => {
   const src = (f: string) => readFileSync(resolve(__dirname, "../../../supabase/functions", f), "utf8");
   it("the board's fit-batch (job-fit and job-board's own) and the tracker's application-fit", () => {
     for (const f of ["job-fit/index.ts", "job-board/index.ts"]) {
-      expect(src(f), f).toContain("const lack = skillsToName(r.description, f.missing), have = skillsToName(r.description, f.matched);");
+      // job-fit's chips also leave out generic words and job names since round 11 (src/test/fit-1226-r11).
+      expect(src(f), f).toContain(f === "job-fit/index.ts"
+        ? "const lack = chipsWorthShowing(skillsToName(r.description, f.missing), r.title), have = chipsWorthShowing(skillsToName(r.description, f.matched), r.title);"
+        : "const lack = skillsToName(r.description, f.missing), have = skillsToName(r.description, f.matched);");
       expect(src(f), f).toContain("missing[r.id] = lack.slice(0, 4);");
     }
     expect(src("application-fit/index.ts")).toContain("missing: skillsToName(jobPosting, missing),");

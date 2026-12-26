@@ -109,6 +109,8 @@
     "otherFields": "Iba pang larangan",
     "bakedPostings": {
       "title": "Mga trabahong may sariling pahina"
-    }
+    },
+    "fitNoDescriptionSite": "Hindi ibinabahagi ng site ng {{company}} ang buong paglalarawan. I-paste ito mula sa posting para maiskor, o mag-apply doon.",
+    "fitTheEmployer": "employer"
   }
 }

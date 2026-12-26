@@ -42,30 +42,31 @@ it("while the later asks run it says it is still getting it, not 'paste it'", as
   let asks = 0;
   open(vi.fn(async (fresh?: boolean) => (fresh && ++asks >= 2 ? JD : null)));
   expect(await screen.findByText("Still getting this job's description…")).toBeTruthy();
-  expect(screen.queryByText(/couldn't get this job's description/), "told to paste while still asking").toBeNull();
+  expect(screen.queryByText(/doesn't share this job's full description/), "told to paste while still asking").toBeNull();
   // The paste box is still there, and Open the posting is the quieter button.
   expect(screen.getByPlaceholderText("Paste the job description here")).toBeTruthy();
   expect(screen.getByRole("link", { name: /Open the posting/ }).className).toMatch(/border/);
   await past(FIT_DESC_RETRY_MS[0] + 50);
-  expect(screen.queryByText(/couldn't get this job's description/), "flipped to 'paste it' between asks").toBeNull();
+  expect(screen.queryByText(/doesn't share this job's full description/), "flipped to 'paste it' between asks").toBeNull();
   await past(FIT_DESC_RETRY_MS[1] - FIT_DESC_RETRY_MS[0] + 50);
   expect(await screen.findByText("Strong match")).toBeTruthy();
-  expect(screen.queryByText(/couldn't get this job's description/)).toBeNull();
+  expect(screen.queryByText(/doesn't share this job's full description/)).toBeNull();
 });
 
+// Since round 11 the last words name the employer's site: "… doesn't share this job's full description".
 it("only after the last ask comes back empty does it say 'couldn't get… paste it'", async () => {
   open(vi.fn(async () => null));
   await screen.findByText("Still getting this job's description…");
   await past(FIT_DESC_RETRY_MS[FIT_DESC_RETRY_MS.length - 2] + 50);
-  expect(screen.queryByText(/couldn't get this job's description/)).toBeNull();
+  expect(screen.queryByText(/doesn't share this job's full description/)).toBeNull();
   await past(FIT_DESC_RETRY_MS[FIT_DESC_RETRY_MS.length - 1] + 50);
-  expect(await screen.findByText(/couldn't get this job's description/)).toBeTruthy();
+  expect(await screen.findByText(/doesn't share this job's full description/)).toBeTruthy();
   expect(screen.queryByText("Still getting this job's description…")).toBeNull();
 });
 
 it("with nothing to ask again, it says 'paste it' at once", async () => {
   open(undefined);
-  expect(await screen.findByText(/couldn't get this job's description/)).toBeTruthy();
+  expect(await screen.findByText(/doesn't share this job's full description/)).toBeTruthy();
 });
 
 it("the words are in all nine locales", () => {
