@@ -96,9 +96,14 @@ function checkLanguages(key: string, get: (l: string) => Text, fresh: boolean) {
 describe("the round that went live on 25 December is applied, dated that day", () => {
   const ts = source("src/data/changelog.ts");
   const head = "export const changelog: ChangelogEntry[] = [\n";
-  const top = ts.slice(ts.indexOf(head) + head.length).split("\n").slice(0, APPLIED.length);
+  // Later rounds sit above this one (the 26 December round put its entries on
+  // top), so the fourteen lines are read as one block starting at this round's
+  // first key, in the file's order.
+  const body = ts.slice(ts.indexOf(head) + head.length).split("\n");
+  const from = body.findIndex((l) => l.includes(`id: "${APPLIED[0]}"`));
+  const top = body.slice(Math.max(from, 0), Math.max(from, 0) + APPLIED.length);
 
-  it("fourteen lines at the top of changelog.ts, each dated 2026-12-25, and the queue is empty", () => {
+  it("fourteen lines in a block of changelog.ts, each dated 2026-12-25, and the queue is empty", () => {
     expect(top.map((l) => /id: "([A-Za-z0-9]+)", date: "2026-12-25"/.exec(l)?.[1])).toEqual(APPLIED);
     expect(existsSync(resolve(ROOT, "docs/changelog-pending/dec24.json"))).toBe(false);
     expect(existsSync(resolve(ROOT, "docs/changelog-pending/dec25.json"))).toBe(false);
@@ -120,10 +125,10 @@ describe("the round that went live on 25 December is applied, dated that day", (
     expect(t(NEW[8])).toMatch(/2,000 characters/);
   });
 
-  it("account round 10 is live, so it has its entry, and it is the newest", () => {
+  it("account round 10 is live, so it has its entry, and it is the newest of 25 December", () => {
     const en = shard("en");
     expect(top[0]).toBe(`  { id: "${R10}", date: "2026-12-25", tags: ["improved", "fixed"] },`);
-    const ids = [...ts.matchAll(/id: "([A-Za-z0-9]+)"/g)].map((m) => m[1]);
+    const ids = [...ts.matchAll(/id: "([A-Za-z0-9]+)", date: "2026-12-25"/g)].map((m) => m[1]);
     expect(ids[0]).toBe(R10);
     expect(ids.filter((k) => k === R10)).toHaveLength(1);
     const t = `${en[R10].title} ${en[R10].description}`;
