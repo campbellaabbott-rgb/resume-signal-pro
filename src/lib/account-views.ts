@@ -13,6 +13,7 @@
  * ?view says. A section that moves must move here too
  * (src/test/acct-1221/account-views.test.tsx walks the ids on the page).
  */
+import { interviewSortMs } from "@/lib/interview-time";
 export const ACCOUNT_VIEWS = ["today", "applications", "resume", "settings"] as const;
 export type AccountViewName = (typeof ACCOUNT_VIEWS)[number];
 
@@ -89,7 +90,9 @@ export function orderTrackerRows<R extends OrderedRow>(rows: readonly R[]): { li
     const d = rank(x.r) - rank(y.r);
     if (d !== 0) return d;
     if (x.r.status === "offer" || x.r.status === "interviewing") {
-      const k = dayOf(x.r.interview_at) - dayOf(y.r.interview_at);
+      // The soonest first, by the hour when one is kept (lib/interview-time).
+      const ix = interviewSortMs(x.r.interview_at), iy = interviewSortMs(y.r.interview_at);
+      const k = (Number.isNaN(ix) ? Number.POSITIVE_INFINITY : ix) - (Number.isNaN(iy) ? Number.POSITIVE_INFINITY : iy);
       if (k !== 0 && !Number.isNaN(k)) return k;
     } else if (x.r.status === "applied") {
       const k = dayOf(x.r.applied_at) - dayOf(y.r.applied_at);
@@ -108,4 +111,43 @@ export function notesLine(notes: string | null | undefined, max = 140): string |
   const cut = one.slice(0, max);
   const sp = cut.lastIndexOf(" ");
   return `${(sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,.;:–—-]+$/, "")}…`;
+}
+
+/**
+ * READY TO APPLY (account round 11, the round's new tool).
+ *
+ * A Saved row is where a job search stalls: the posting is kept, and then
+ * nothing. This turns the row into its short to-do from what the row already
+ * holds, in the order that unblocks the next step: the posting's text on the
+ * row (the fit and the kit read it), a résumé to measure it against, the fit
+ * checked (so the strongest matches go first), and, for Pro members, the
+ * application kit (the tailored résumé and checklist) made. No new reads, no AI call: the
+ * fit is the deterministic keyword check the row already runs.
+ *
+ * Each step is true or false from stored data only; nothing is ticked by hand,
+ * so the count never claims work that was not done.
+ */
+export type ReadyStepKey = "posting" | "resume" | "fit" | "kit";
+export interface ReadyRow {
+  status: string;
+  job_posting?: string | null;
+  fit_pct?: number | null;
+  kit?: unknown;
+}
+/** The shortest posting the fit check reads (Account.tsx's paste box and savePosting use the same floor). */
+export const READY_POSTING_MIN = 100;
+
+export function applyReadySteps(
+  row: ReadyRow,
+  opts: { hasResume: boolean; kitOffered: boolean },
+): { steps: { key: ReadyStepKey; done: boolean }[]; done: number; total: number; next: ReadyStepKey | null } | null {
+  if (row.status !== "saved") return null;
+  const steps: { key: ReadyStepKey; done: boolean }[] = [
+    { key: "posting", done: (row.job_posting ?? "").trim().length >= READY_POSTING_MIN },
+    { key: "resume", done: opts.hasResume },
+    { key: "fit", done: typeof row.fit_pct === "number" },
+  ];
+  if (opts.kitOffered) steps.push({ key: "kit", done: !!row.kit && typeof row.kit === "object" });
+  const done = steps.filter((s) => s.done).length;
+  return { steps, done, total: steps.length, next: steps.find((s) => !s.done)?.key ?? null };
 }

@@ -203,7 +203,7 @@ describe("3. Jobs for you's follow-on never puts a deleted row back", () => {
     expect(document.body.textContent).toContain("Saved Co");
     const before = screen.getByText("2 tracked");
     expect(before).toBeTruthy();
-    const rowDelete = screen.getByRole("button", { name: "Delete Analyst at Saved Co from your tracker" });
+    const rowDelete = screen.getByRole("button", { name: "Delete from tracker: Analyst at Saved Co" });
     fireEvent.click(rowDelete);
     await settle();
     expect(document.body.textContent).not.toContain("Saved Co");

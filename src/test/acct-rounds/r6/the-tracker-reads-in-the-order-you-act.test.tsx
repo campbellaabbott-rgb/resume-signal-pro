@@ -290,7 +290,7 @@ describe("X10 + X11: touch-size controls that name their row; delete away from s
     const details = rowEl("app-1").querySelector("details[data-row-details]")!;
     expect(details.querySelector("summary")!.className).toMatch(/\bmin-h-11\b/);
     const del = details.querySelector<HTMLButtonElement>("[data-testid='row-delete']")!;
-    expect(del.getAttribute("aria-label")).toBe("Delete Role 1 at Employer 1 from your tracker");
+    expect(del.getAttribute("aria-label")).toBe("Delete from tracker: Role 1 at Employer 1");
     expect(del.className).toMatch(/\bmin-h-11\b/);
     await act(async () => { fireEvent.click(del); });
     expect(document.getElementById("app-row-app-1")).toBeNull();

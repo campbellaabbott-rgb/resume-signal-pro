@@ -57,7 +57,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SavedSearchNews } from "@/components/account/SavedSearchNews";
 import { AccountView, useAccountView } from "@/components/account/AccountView";
 import type { AccountViewName } from "@/lib/account-views";
-import { orderTrackerRows, CLOSED_STAGES, OPEN_PREP_EVENT, prepAnchorId } from "@/lib/account-views";
+import { orderTrackerRows, CLOSED_STAGES, OPEN_PREP_EVENT, prepAnchorId, accountViewHref } from "@/lib/account-views";
 import { AddApplication, type NewApplication } from "@/components/account/AddApplication";
 // The observation-window floor, imported rather than re-typed: /jobs declares
 // it, every surface that publishes a fourteen-day fill claim reads the same
@@ -80,6 +80,8 @@ import { CopyFallback, copyOrFallback } from "@/components/account/CopyFallback"
 import { WeeklyGoal } from "@/components/account/WeeklyGoal";
 import { FollowUpNudge } from "@/components/account/FollowUpNudge";
 import { RowNotes, hasNotesColumn } from "@/components/account/RowNotes";
+import { ApplyReadyLine } from "@/components/account/ApplyReadyLine";
+import { interviewDayMs, interviewHasTime, interviewLabel, interviewLocalDay, interviewLocalTime, interviewSortMs, interviewValue } from "@/lib/interview-time";
 import { type GoalRow } from "@/lib/weekly-goal";
 import { TrackerRowIntel, useTrackerIntel } from "@/components/account/TrackerRowIntel";
 import { ApplicationInsights } from "@/components/account/ApplicationInsights";
@@ -662,12 +664,13 @@ function AccountPage() {
   const doNext = useMemo(() => {
     const items: Array<{ kind: "interview" | "undated" | "followup" | "saved"; app: Application; n: number }> = [];
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    // interview_at is stored as a UTC-midnight timestamp; parse the DATE part
-    // at local midnight or today's interview disappears west of UTC (audit).
-    const ivMs = (iso: string) => Date.parse(iso.slice(0, 10) + "T00:00:00");
+    // interview_at is a day (UTC midnight) or a day and a time (round 11):
+    // its day is read in the viewer's zone, or today's interview disappears
+    // west of UTC (audit). lib/interview-time.
+    const ivMs = (iso: string) => interviewDayMs(iso);
     const upcoming = applications
       .filter((a) => a.interview_at && !INTERVIEW_OFF.has(a.status) && ivMs(a.interview_at) >= today.getTime())
-      .sort((a, b) => ivMs(a.interview_at!) - ivMs(b.interview_at!));
+      .sort((a, b) => interviewSortMs(a.interview_at) - interviewSortMs(b.interview_at));
     for (const a of upcoming) items.push({ kind: "interview", app: a, n: Math.round((ivMs(a.interview_at!) - today.getTime()) / 86_400_000) });
     // Interviewing with no date: the inline ask was skipped once and never came
     // back (r6 #10). Asked again here, newest move first.
@@ -701,8 +704,8 @@ function AccountPage() {
   const [fitPosting, setFitPosting] = useState("");
   const [fitLoading, setFitLoading] = useState(false);
 
-  /** The fit of a row's new posting, checked at once and kept (a link's posting, a pasted one). */
-  const fitRowNow = (row: Application, posting: string, fitWith: string) => {
+  /** The fit of a row's new posting, checked at once and kept (a link's posting, a pasted one). `say`: a tap asked for it, so a failure is said (round 11). */
+  const fitRowNow = (row: Application, posting: string, fitWith: string, say = false) => {
     fitInFlight.current.add(row.id);
     setFittingNow((s) => new Set(s).add(row.id));
     void fitTrackedRow(row.id, posting, fitWith, row.job_id).then((fit) => {
@@ -715,6 +718,7 @@ function AccountPage() {
       }
       fitInFlight.current.delete(row.id);
       if (fit) setApplications((prev) => prev.map((x) => (x.id === row.id ? { ...x, ...fit } : x)));
+      else if (say) toast.error(t("accountPage.fitCheckFailed", "Fit check failed. Try again shortly."));
     });
   };
   // A POSTING PASTED WHERE A TOOL ASKS FOR ONE (T3): the prep sheet, the pay
@@ -727,6 +731,27 @@ function AccountPage() {
     setApplications((prev) => prev.map((x) => (x.id === a.id ? { ...x, job_posting: posting } : x)));
     if (gapResume) fitRowNow(a, posting, gapResume);
     return true;
+  };
+
+  /**
+   * OPEN A ROW'S FIT BOX (round 11): its Details open, the box open with the
+   * row's posting in it, and focus in the box, from anywhere on the row.
+   */
+  const openRowFit = (a: Application) => {
+    setFitOpenId(a.id);
+    setFitPosting(a.job_posting ?? "");
+    requestAnimationFrame(() => {
+      const details = document.getElementById(`app-row-${a.id}`)?.querySelector<HTMLDetailsElement>("[data-row-details]");
+      if (details) details.open = true;
+      document.getElementById(`fit-posting-${a.id}`)?.focus();
+    });
+  };
+  /** Open a row's Details (the kit lives there) and bring it into view. */
+  const openRowDetails = (a: Application) => {
+    const details = document.getElementById(`app-row-${a.id}`)?.querySelector<HTMLDetailsElement>("[data-row-details]");
+    if (!details) return;
+    details.open = true;
+    details.querySelector<HTMLElement>("summary")?.focus();
   };
 
   // Per-application posting fit: deterministic keyword coverage of the sent
@@ -1309,6 +1334,7 @@ function AccountPage() {
     }
   };
 
+  /** `date` is a day ("2026-12-30"), a stored value from lib/interview-time's interviewValue, or "" to clear. */
   const setInterviewDate = async (id: string, date: string) => {
     const v = date || null;
     const before = applications.find((a) => a.id === id)?.interview_at ?? null;
@@ -1554,7 +1580,14 @@ function AccountPage() {
             was the email address and Sign out sat in the corner. The address
             is said quietly; Sign out lives in Settings, full width on a phone. */}
         <div className="mb-2 pt-3">
-          <h1 className="text-lg font-bold text-foreground">{t("accountView.pageTitle", "Your job search")}</h1>
+          {/* THE H1 SAYS WHAT IS WAITING (round 11, X13): the Do next items, as many as Today lists; "Your job search" when nothing is. */}
+          <h1 className="text-lg font-bold text-foreground" data-account-h1>
+            {doNext.length === 0
+              ? t("accountView.pageTitle", "Your job search")
+              : view === "today"
+                ? t("accountView.pageTitleToDo", { count: doNext.length, defaultValue: doNext.length === 1 ? "1 thing to do today" : "{{count}} things to do today" })
+                : <Link to={accountViewHref("today")} className="hover:underline">{t("accountView.pageTitleToDo", { count: doNext.length, defaultValue: doNext.length === 1 ? "1 thing to do today" : "{{count}} things to do today" })}</Link>}
+          </h1>
           <p className="text-xs text-muted-foreground truncate" data-account-identity>
             {user?.email ? <span>{user.email} · </span> : null}
             {t("accountPage.memberSince", "Member since {{when}}", { when: user?.created_at ? fmtDate(user.created_at, { lng }) : t("accountPage.memberToday", "today") })}
@@ -1613,7 +1646,7 @@ function AccountPage() {
                         : n === 0
                         ? t("accountPage.doInterviewToday", "Interview with {{company}} today — {{role}}", { company: app.company, role: app.role })
                         : t("accountView.doInterviewIn", { count: n, company: app.company, role: app.role, defaultValue: n === 1 ? "Interview with {{company}} tomorrow — {{role}}" : "Interview with {{company}} in {{count}} days — {{role}}" })}
-                      <span className="text-xs font-semibold text-primary"> · {fmtDate(app.interview_at!.slice(0, 10), { lng })}</span>
+                      <span className="text-xs font-semibold text-primary"> · {interviewLabel(app.interview_at, lng)}</span>
                     </span>
                   )}
                   {/* One tap to the row's prep sheet, as the Upcoming interviews card has (r6 #11). */}
@@ -1835,12 +1868,12 @@ function AccountPage() {
             if (versions.length + (defaultVersion ? 0 : 1) < 2) return null;
             return (
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-[11px] text-muted-foreground shrink-0">{t("accountPage.versionSent", "Resume version sent:")}</span>
+              <span className="text-[11px] text-muted-foreground shrink-0">{t("accountPage.versionSent", "Résumé version sent:")}</span>
               <select
                 value={newAppScanId === "matching" ? defaultVersion?.id ?? "matching" : newAppScanId}
                 onChange={(e) => setNewAppScanId(e.target.value === defaultVersion?.id ? "matching" : e.target.value)}
                 className="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-background border border-border text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 coarse:text-base"
-                aria-label={t("accountPage.versionSentLabel", "Resume version used for this application")}
+                aria-label={t("accountPage.versionSentLabel", "Résumé version used for this application")}
               >
                 {!defaultVersion && matching.text && (
                   <option value="matching">{t("accountPage.matchingPasted", "Pasted résumé ({{n}} characters)", { n: fmtCount(matching.text.length, { lng }) })}</option>
@@ -2073,6 +2106,23 @@ function AccountPage() {
                     {/* KNOW YOUR NUMBER: stated pay for this role and place, for rows at Offer (preview at Interviewing). */}
                     {user && <NegotiationPanel app={a} userId={user.id} resumeText={gapResume} onPosting={(text) => savePosting(a, text)} />}
                     <AccountCardBoundary name="row-nudge" quiet><FollowUpNudge app={a} onMarked={markFollowedUp} /></AccountCardBoundary>
+                    {/* READY TO APPLY (round 11): a Saved row's short to-do, one tap for the next step. Not on a posting that came down. */}
+                    {a.status === "saved" && !POSTING_GONE.has(trackedPostingState(a)) && (
+                      <AccountCardBoundary name="row-ready" quiet>
+                        <ApplyReadyLine
+                          rowId={a.id}
+                          row={a}
+                          hasResume={!!rowResume}
+                          kitOffered={pro.active}
+                          checking={fittingNow.has(a.id)}
+                          applyUrl={a.apply_url}
+                          onPaste={() => openRowFit(a)}
+                          onCheckFit={() => { if (a.job_posting && rowResume) fitRowNow(a, a.job_posting, rowResume, true); else openRowFit(a); }}
+                          onKit={() => openRowDetails(a)}
+                          onApplyOpen={() => applyReturn.arm({ rowId: a.id, jobId: a.job_id ?? null, company: a.company, title: a.role ?? "", applyUrl: a.apply_url as string })}
+                        />
+                      </AccountCardBoundary>
+                    )}
                     {/* Interview date: only meaningful at the interviewing/offer
                         stages; feeds the Do-next strip's upcoming entries. */}
                     {askInterview === a.id && a.status === "interviewing" && (
@@ -2101,15 +2151,29 @@ function AccountPage() {
                         <input
                           id={`iv-${a.id}`}
                           type="date"
-                          value={(a.interview_at ?? "").slice(0, 10)}
-                          onChange={(e) => void setInterviewDate(a.id, e.target.value)}
+                          value={interviewLocalDay(a.interview_at) ?? ""}
+                          onChange={(e) => void setInterviewDate(a.id, interviewValue(e.target.value, interviewLocalTime(a.interview_at)) ?? "")}
                           aria-label={t("accountView.ivDateFor", "Interview date for {{name}}", { name: rowName })}
                           className="bg-background border border-border/60 rounded px-2 py-1 text-sm text-foreground coarse:min-h-11 coarse:text-base"
                         />
+                        {/* THE TIME OF DAY (round 11, r6 #2): optional; kept as the local instant, read in local time everywhere (lib/interview-time). */}
+                        {a.interview_at && (
+                          <>
+                            <label htmlFor={`iv-time-${a.id}`}>{t("accountView.ivTimeLabel", "Time:")}</label>
+                            <input
+                              id={`iv-time-${a.id}`}
+                              type="time"
+                              value={interviewLocalTime(a.interview_at)}
+                              onChange={(e) => void setInterviewDate(a.id, interviewValue(interviewLocalDay(a.interview_at) ?? "", e.target.value) ?? "")}
+                              aria-label={t("accountView.ivTimeFor", "Time of the interview for {{name}}", { name: rowName })}
+                              className="bg-background border border-border/60 rounded px-2 py-1 text-sm text-foreground coarse:min-h-11 coarse:text-base"
+                            />
+                          </>
+                        )}
                       </p>
                     )}
                     {a.status === "interviewing" && a.interview_at
-                      && Date.parse(a.interview_at.slice(0, 10) + "T00:00:00") < Date.now() - 86_400_000 && (
+                      && (interviewHasTime(a.interview_at) ? interviewSortMs(a.interview_at) < Date.now() : interviewDayMs(a.interview_at) < Date.now() - 86_400_000) && (
                       /* The interview date has passed — one tap records the
                          outcome, which is what feeds every analytics widget
                          (2026-07-25 audit upgrade). Rejected keeps the
@@ -2287,13 +2351,21 @@ function AccountPage() {
                         curve={appHealth[employerToken(a.job_id) as string] as WindowCurve | undefined}
                       /></AccountCardBoundary>
                     )}
-                  {rowResume && (
+                  {rowResume ? (
                     <button
-                      onClick={() => { setFitOpenId(fitOpenId === a.id ? null : a.id); setFitPosting(a.job_posting ?? ""); }}
-                      className={`text-[11px] px-2 py-1 rounded-full border shrink-0 transition-colors ${a.fit_pct != null ? (a.fit_pct >= 20 ? "border-success/40 text-success" : "border-warning/40 text-warning") : "border-border text-muted-foreground hover:text-foreground"}`}
+                      type="button"
+                      onClick={() => { if (fitOpenId === a.id) setFitOpenId(null); else openRowFit(a); }}
+                      aria-expanded={fitOpenId === a.id}
+                      aria-controls={fitOpenId === a.id ? `fit-box-${a.id}` : undefined}
+                      className={`inline-flex min-h-9 coarse:min-h-11 items-center text-xs px-3 py-1 rounded-full border shrink-0 transition-colors ${a.fit_pct != null ? (a.fit_pct >= 20 ? "border-success/40 text-success" : "border-warning/40 text-warning") : "border-primary/40 text-primary hover:bg-primary/10"}`}
                     >
                       {a.fit_pct != null ? t("accountView.rowFitPct", "fit {{pct}}%", { pct: a.fit_pct }) : t("accountView.rowCheckFit", "check fit")}
                     </button>
+                  ) : (
+                    /* No résumé yet: say what the fit needs instead of showing nothing (round 11). */
+                    <p className="text-[11px] text-muted-foreground">
+                      <Link to={accountViewHref("resume")} className="text-primary hover:underline">{t("accountView.fitNeedsResume", "Add your résumé to check your fit for this job")}</Link>
+                    </p>
                   )}
                   {(a.job_posting || rowResume) && (
                     <ApplyKitPanel
@@ -2309,25 +2381,37 @@ function AccountPage() {
                     />
                   )}
                   {fitOpenId === a.id && rowResume && (
-                    <div className="mt-2 pt-2 border-t border-border/50">
+                    <div className="mt-2 pt-2 border-t border-border/50" id={`fit-box-${a.id}`}>
                       <p className="text-[11px] text-muted-foreground mb-1.5">
                         {t("accountPage.fitIntro", "Paste the job posting: we check which recognized keywords the version you sent actually covers. Deterministic, no AI.")}
                       </p>
                       <textarea
+                        id={`fit-posting-${a.id}`}
                         value={fitPosting}
                         onChange={(e) => setFitPosting(e.target.value)}
+                        aria-describedby={fitPosting.trim().length < 100 ? `fit-need-${a.id}` : undefined}
                         rows={3}
                         placeholder={t("accountPage.fitPlaceholder", "Paste the job posting here…")}
                         aria-label={t("accountPage.fitPlaceholder", "Paste the job posting here…")}
                         className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground mb-1.5 coarse:text-base"
                       />
+                      {/* WHY THE BUTTON WAITS (round 11): it needs 100 characters, and said nothing. */}
+                      {fitPosting.trim().length < 100 && (
+                        <p id={`fit-need-${a.id}`} className="text-[11px] text-muted-foreground mb-1.5">
+                          {t("accountView.fitNeedChars", "Paste the whole posting: at least 100 characters ({{n}} so far).", { n: fitPosting.trim().length })}
+                        </p>
+                      )}
                       <button
+                        type="button"
                         onClick={() => runFitCheck(a, rowResume)}
                         disabled={fitLoading || fitPosting.trim().length < 100}
-                        className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold disabled:opacity-50"
+                        className="inline-flex min-h-9 coarse:min-h-11 items-center px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold disabled:opacity-50"
                       >
                         {fitLoading ? t("accountPage.fitChecking", "Checking…") : t("accountPage.fitCheck", "Check fit")}
                       </button>
+                      {a.fit_pct != null && (a.fit_missing?.length ?? 0) === 0 && (
+                        <p className="mt-2 text-[11px] text-success" data-fit-all-covered>{t("accountView.fitAllCovered", "Every keyword we recognize in this posting is in your résumé.")}</p>
+                      )}
                       {a.fit_pct != null && (a.fit_missing?.length ?? 0) > 0 && (
                         <div className="mt-2">
                           <p className="text-[11px] text-muted-foreground mb-1">{t("accountPage.fitMissing", "Missing from the version you sent:")}</p>
@@ -2343,7 +2427,7 @@ function AccountPage() {
                       <button
                         type="button"
                         onClick={() => deleteApplication(a.id)}
-                        aria-label={t("accountView.deleteRow", "Delete {{name}} from your tracker", { name: rowName })}
+                        aria-label={t("accountView.deleteRow", "Delete from tracker: {{name}}", { name: rowName })}
                         className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs text-muted-foreground hover:text-destructive transition-colors"
                         data-testid="row-delete"
                       >
@@ -2392,7 +2476,7 @@ function AccountPage() {
           {/* Which fit and which résumé version got interviews: read now and then, so folded. */}
           {(appIntel || versionStats.length > 0) && (
           <details className="mt-4" data-outcomes>
-            <summary className="inline-flex min-h-8 cursor-pointer items-center text-xs text-primary hover:underline">{versionStats.length > 0 ? t("accountPage.whichResumeTitle", "Which resume gets interviews") : t("accountPage.appIntelTitle", "Application intelligence")}</summary>
+            <summary className="inline-flex min-h-8 cursor-pointer items-center text-xs text-primary hover:underline">{versionStats.length > 0 ? t("accountPage.whichResumeTitle", "Which résumé gets interviews") : t("accountPage.appIntelTitle", "Application intelligence")}</summary>
           {appIntel && (
             <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 mb-3">
               <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
@@ -2436,7 +2520,7 @@ function AccountPage() {
                     </div>
                   ))}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-2">{t("accountPage.whichResumeNote", "Update application statuses above: this table learns which version of your resume actually lands interviews.")}</p>
+                <p className="text-[11px] text-muted-foreground mt-2">{t("accountPage.whichResumeNote", "Update application statuses above: this table learns which version of your résumé actually lands interviews.")}</p>
               </div>
           )}
           </details>
@@ -2548,7 +2632,7 @@ function AccountPage() {
               {latest.resume_text && scans.length === 1 && copyVersion(latest, "latest")}
             </p>
           ) : !trackerFailed && !fetching && (
-            <Link to="/resume-checker#upload" className="mt-2 inline-block text-xs font-medium text-primary hover:underline">{t("accountPage.scanCta", "Scan my resume")}</Link>
+            <Link to="/resume-checker#upload" className="mt-2 inline-block text-xs font-medium text-primary hover:underline">{t("accountPage.scanCta", "Scan my résumé")}</Link>
           )}
           {latest && copyFallback?.key === `latest:${latest.id}` && <CopyFallback text={copyFallback.text} onClose={() => setCopyFallback(null)} />}
           {pasteOpen && (

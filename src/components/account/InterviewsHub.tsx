@@ -24,9 +24,9 @@
 import type { MouseEvent } from "react";
 import { CalendarClock, CalendarPlus, GraduationCap, History } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { date as fmtDate } from "@/lib/format";
 import { OPEN_PREP_EVENT, notesLine, prepAnchorId } from "@/lib/account-views";
 import { downloadInterviewIcs, googleCalendarUrl } from "@/lib/interview-calendar";
+import { interviewLabel, interviewSortMs } from "@/lib/interview-time";
 import {
   INTERVIEW_OFF, calendarDaysUntil, interviewSignals, isUpcomingInterview,
   type InterviewSignal, type TrackedApplication,
@@ -46,7 +46,7 @@ export function InterviewsHub({ applications, shownAbove }: { applications: AppR
   const { t, i18n } = useTranslation();
   const upcoming = applications
     .filter((a) => isUpcomingInterview(a.interview_at) && !INTERVIEW_OFF.has(a.status ?? "") && !shownAbove?.has(a.id))
-    .sort((a, b) => Date.parse(a.interview_at!) - Date.parse(b.interview_at!))
+    .sort((a, b) => interviewSortMs(a.interview_at) - interviewSortMs(b.interview_at))
     .slice(0, 4);
 
   // Past interviews with something measured to say. `not-observed` is dropped
@@ -145,7 +145,7 @@ export function InterviewsHub({ applications, shownAbove }: { applications: AppR
                       {a.company}{a.role ? <span className="text-muted-foreground"> · {a.role}</span> : null}
                     </span>
                     <span className="shrink-0 text-[11px] font-semibold text-primary">
-                      {dayLabel(a.interview_at!.slice(0, 10) + "T00:00:00")} · {fmtDate(a.interview_at!.slice(0, 10), { lng: i18n.language })}
+                      {dayLabel(a.interview_at!)} · {interviewLabel(a.interview_at, i18n.language)}
                     </span>
                   </div>
                   {notesLine(a.notes) && (

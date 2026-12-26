@@ -93,9 +93,9 @@ describe("1-2. one card holds each saved search once", () => {
     expect(document.querySelectorAll("[data-notif-search]")).toHaveLength(2);
     const badges = h.counts;
     expect(badges).toBe(2);
-    fireEvent.click(screen.getByRole("button", { name: "Email me weekly about Search 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Weekly email for Search 1", pressed: false }));
     await settle();
-    expect(screen.getByRole("button", { name: "Turn off weekly email for Search 1" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Weekly email for Search 1", pressed: true }).getAttribute("aria-pressed")).toBe("true");
     expect(h.counts).toBe(badges);
     fireEvent.click(screen.getByRole("button", { name: "Delete search Search 2" }));
     await settle();
@@ -110,7 +110,7 @@ describe("3. one read of the saved searches per page load", () => {
     render(<MemoryRouter><NotificationsPanel /><Follows /></MemoryRouter>);
     await settle();
     expect(h.reads).toBe(1);
-    fireEvent.click(screen.getByRole("button", { name: "Turn off weekly email for Search 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Weekly email for Search 1", pressed: true }));
     await settle();
     expect(h.reads).toBe(2);
   });

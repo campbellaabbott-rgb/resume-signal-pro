@@ -65,7 +65,7 @@ describe("the saved-searches card", () => {
     expect(select.value).toBe("weekly");
     fireEvent.change(select, { target: { value: "daily" } });
     await waitFor(() => expect(cadenceWrites()).toEqual([{ patch: { digest_cadence: "daily", locale: "en" }, id: "w" }]));
-    expect(screen.getByLabelText("Turn off daily email for Nurse"), "the bell still says weekly").toBeTruthy();
+    expect(screen.getByRole("button", { name: "Daily email for Nurse", pressed: true }), "the bell still says weekly").toBeTruthy();
   });
 
   it("a search whose email is off shows no rhythm to pick", async () => {
@@ -91,6 +91,6 @@ describe("the emails panel", () => {
     expect(select.value).toBe("weekly");
     fireEvent.change(select, { target: { value: "daily" } });
     await waitFor(() => expect(cadenceWrites()).toEqual([{ patch: { digest_cadence: "daily", locale: "en" }, id: "w" }]));
-    expect(screen.getByLabelText("Turn off daily email for Nurse")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Daily email for Nurse", pressed: true })).toBeTruthy();
   });
 });

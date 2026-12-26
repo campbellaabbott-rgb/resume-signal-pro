@@ -71,7 +71,7 @@ describe("every saved search is on the page", () => {
     expect(h.limits).toEqual([SAVED_SEARCH_CAP]);
     expect(SAVED_SEARCH_CAP).toBe(100);
     expect(document.querySelectorAll("[data-notif-search]")).toHaveLength(35);
-    expect(screen.getByLabelText("Turn off daily email for Search 35")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Daily email for Search 35", pressed: true })).toBeTruthy();
     await waitFor(() => expect(h.counts).toBe(BADGE_COUNTS));
   });
 });

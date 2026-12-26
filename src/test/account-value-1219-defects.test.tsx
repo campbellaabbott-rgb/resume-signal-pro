@@ -247,7 +247,7 @@ describe("E: a refused write says so and keeps what was there", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true });
     try {
       await mount();
-      fireEvent.click(screen.getByRole("button", { name: /from your tracker$/ }));
+      fireEvent.click(screen.getByRole("button", { name: /^Delete from tracker: / }));
       await act(async () => { await vi.advanceTimersByTimeAsync(6100); });
     } finally { vi.useRealTimers(); }
     await settle();

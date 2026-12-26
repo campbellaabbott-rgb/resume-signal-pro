@@ -47,12 +47,12 @@ describe("a Jobs-for-you row follows its employer", () => {
     render(<MemoryRouter><JobsForYouCard userId="u1" resumeText={RESUME} industry={null} trackedJobIds={new Set()} /></MemoryRouter>);
     const rows = await screen.findByTestId("jobs-for-you-rows");
     const first = within(rows).getAllByRole("listitem")[0];
-    const btn = await within(first).findByRole("button", { name: /Follow Acme 3/ });
+    const btn = await within(first).findByRole("button", { name: /Follow company: Acme 3/ });
     await waitFor(() => expect((btn as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(btn);
     await waitFor(() => expect(followInserts()).toHaveLength(1));
     expect(followInserts()[0].row).toMatchObject({ user_id: "u1", params: { company: "acme3" }, digest_opt_in: false });
-    await waitFor(() => expect(within(first).getByRole("button", { name: /You follow Acme 3/ })).toBeTruthy());
+    await waitFor(() => expect(within(first).getByRole("button", { name: /Following: Acme 3/ })).toBeTruthy());
   });
 });
 
