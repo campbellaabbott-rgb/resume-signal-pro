@@ -43,6 +43,7 @@
     "matchesSearchedRemote": "Live vacaturesites van bedrijven doorzocht op {{role}}-vacatures op afstand in {{place}} — het beroep en de plaats die dit cv noemt — en daarna gerangschikt met dezelfde deterministische matchscore als je rapport.",
     "applyUndo": "Ik heb niet gesolliciteerd",
     "applyUndone": "Ongedaan gemaakt. Je tracker is weer zoals ervoor.",
-    "applyUndoFailed": "Ongedaan maken is niet gelukt. Controleer de status van deze vacature in je account."
+    "applyUndoFailed": "Ongedaan maken is niet gelukt. Controleer de status van deze vacature in je account.",
+    "trySimilarSearch": "Probeer een vergelijkbare zoekopdracht: ‘{{q}}’ — {{n}} vacatures"
   }
 }

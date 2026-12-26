@@ -159,6 +159,7 @@ describe("job-fit wires the three readers in", () => {
     }
   });
   it("names its build", () => {
-    expect(CODE).toMatch(/const FN_BUILD = "job-fit\.2026-12-24\.1";/);
+    // 2026-12-26.1: Check fit round 11 (chips without generic words or job names).
+    expect(CODE).toMatch(/const FN_BUILD = "job-fit\.2026-12-26\.1";/);
   });
 });

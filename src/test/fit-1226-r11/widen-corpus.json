@@ -1,0 +1,3995 @@
+{
+ "about": "send-search-digest/more-jobs.ts widenTitleQuery, corpus-first (owner rule). Queries are real posting titles read from the live board on 2026-12-25 (job-board list, anon key, 66 seed reads newest-first, then 147 reads of each distinct widened query with sort newest and maxAgeDays 30, sequential, 2 s apart, no 429 or challenge seen). Each widened case is labelled by reading its top rows after the similar section's own filter (pickExtras with titlePhrase): 'same' when they are the original's occupation, 'different' when not. 'refused' means the rule did not widen. Re-label when widenTitleQuery's answer for any query changes.",
+ "collectedAt": "2026-12-25",
+ "cases": [
+  {
+   "q": "Senior Principal - Red Team Operator",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Manager-QA Oversight GCC Quality",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Data Analyst",
+   "widened": "data analyst",
+   "label": "same",
+   "top": [
+    "Senior Data Analyst",
+    "Senior Data Analyst for the Division of Budget & Program Operations (City HAP Program)",
+    "Data Analyst",
+    "Data Analyst",
+    "Data Analyst",
+    "Data Analyst"
+   ]
+  },
+  {
+   "q": "Senior AI Creative Producer",
+   "widened": "ai creative producer",
+   "label": "same",
+   "top": [
+    "Senior AI Creative Producer"
+   ]
+  },
+  {
+   "q": "Senior Software Engineer",
+   "widened": "software engineer",
+   "label": "same",
+   "top": [
+    "Full-Stack Software Engineer - FinTech",
+    "Senior Software Engineer",
+    "Software Engineer /  Principal Software Engineer - Cyber",
+    "AI Software Engineer",
+    "Software Engineer II (Backend) - Consumer Intelligence & Engagement",
+    "Senior Software Engineer (Backend) - Consumer Intelligence & Engagement"
+   ]
+  },
+  {
+   "q": "Senior Fleet Mechanic",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Change Consultant (M365 Adoption Focused)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Office Manager (Fixed-Term Contract)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior HR Operations Advisor",
+   "widened": "hr operations advisor",
+   "label": "same",
+   "top": [
+    "Senior HR Operations Advisor",
+    "Senior HR Operations Advisor"
+   ]
+  },
+  {
+   "q": "Senior Developer - SQL and Mendix",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Business Intelligence Analyst",
+   "widened": "business intelligence analyst",
+   "label": "same",
+   "top": [
+    "Business Intelligence Analyst",
+    "Senior Business Intelligence Analyst",
+    "Sr Business Intelligence Analyst",
+    "Business Intelligence Analyst - Retail Banking Construction",
+    "Senior Business Intelligence Analyst (Credit Portfolio Monitoring)",
+    "Principal Business Intelligence Analyst"
+   ]
+  },
+  {
+   "q": "Senior Accessibility Advisory and ADA Coordinator",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Advisor for Communications",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "SENIOR ZONE COORDINATOR",
+   "widened": "zone coordinator",
+   "label": "different",
+   "why": "a senior zone coordinator's widened rows are foreign-trade-zone coordinators (customs), another occupation",
+   "top": [
+    "SENIOR ZONE COORDINATOR",
+    "Foreign Trade Zone Coordinator",
+    "Foreign Trade Zone Coordinator",
+    "ZONE COORDINATOR- STATEN ISLAND",
+    "Foreign Trade Zone Coordinator"
+   ]
+  },
+  {
+   "q": "Senior Manager - Industry Insights",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Deep Learning Researcher",
+   "widened": "deep learning researcher",
+   "label": "same",
+   "top": [
+    "Senior Deep Learning Researcher"
+   ]
+  },
+  {
+   "q": "Senior Modeler - CAD/BIM - Rail",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Project Manager Construction",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Security Operations Engineer",
+   "widened": "security operations engineer",
+   "label": "same",
+   "top": [
+    "Senior Security Operations Engineer",
+    "Senior Security Operations Engineer",
+    "Cloud Security Operations Engineer",
+    "Senior Security Operations Engineer",
+    "Senior Security Operations Engineer",
+    "Incident and Security Operations Engineer"
+   ]
+  },
+  {
+   "q": "Senior SRE",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Project Manager",
+   "widened": "project manager",
+   "label": "same",
+   "top": [
+    "Bureau of Bridges -Associate Project Manager II",
+    "Project Manager (Chinese-speaking)",
+    "Senior Project Manager Construction",
+    "Project Manager Visual Inspection Process Excellence",
+    "Senior Project Manager",
+    "Senior Project Manager"
+   ]
+  },
+  {
+   "q": "Senior Legal & Compliance",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Trial Attorney",
+   "widened": "trial attorney",
+   "label": "same",
+   "top": [
+    "Senior Trial Attorney",
+    "Senior Trial Attorney",
+    "In-House Trial Attorney - Hybrid",
+    "Trial Attorney Personal Injury",
+    "Trial Attorney",
+    "Trial Attorney"
+   ]
+  },
+  {
+   "q": "Senior Strategic Programs Manager, Japan",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Solutions Consultant – Databricks (m/f/d)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Counsel (Sexual Torts Defense)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Counsel (Medical Malpractice)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Counsel – Lemon Law Litigation",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Counsel (Landlord/Tenant)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Biostatistician",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Counsel (General Liability/Coverage)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Staff Chief Engineer",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Staff Hardware Quality Engineer",
+   "widened": "hardware quality engineer",
+   "label": "same",
+   "top": [
+    "Staff Hardware Quality Engineer",
+    "Senior Hardware Quality Engineer",
+    "Senior Hardware Quality Engineer"
+   ]
+  },
+  {
+   "q": "Staff Manufacturing Engineer",
+   "widened": "manufacturing engineer",
+   "label": "same",
+   "top": [
+    "Manufacturing Engineer",
+    "Associate Manufacturing Engineer",
+    "Manufacturing Engineer",
+    "Manufacturing Engineer",
+    "Manufacturing Engineer - Senior",
+    "Manufacturing Engineer II"
+   ]
+  },
+  {
+   "q": "Staff Back End Engineer",
+   "widened": "back end engineer",
+   "label": "same",
+   "top": [
+    "Staff Back End Engineer",
+    "Staff Back-end Engineer",
+    "Senior Back-End Engineer, Sports Platform",
+    "Senior Back End Engineer I"
+   ]
+  },
+  {
+   "q": "Staff Data Scientist (growth-stage startup)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Staff Engineer, Analog Design Engineerin",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Staff Software Engineer, Contract Orchestration",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Staff Geotechnical Engineer",
+   "widened": "geotechnical engineer",
+   "label": "same",
+   "top": [
+    "Staff Geotechnical Engineer",
+    "Geotechnical Engineer - Professional Engineer",
+    "Graduate Geotechnical Engineer",
+    "Geotechnical Engineer",
+    "Entry- Level Geotechnical Engineer",
+    "Senior Geotechnical Engineer"
+   ]
+  },
+  {
+   "q": "Staff Product Designer, Web Foundations",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Staff Forward Deployed Product Manager",
+   "widened": "forward deployed product manager",
+   "label": "same",
+   "top": [
+    "Staff Forward Deployed Product Manager",
+    "Staff Forward Deployed Product Manager",
+    "Forward Deployed Product Manager, New Verticals",
+    "Forward Deployed Product Manager, Manufacturing",
+    "Forward Deployed Product Manager, Consumer & Retail",
+    "Forward Deployed Product Manager, Financial Services"
+   ]
+  },
+  {
+   "q": "Staff Software Development Engineer",
+   "widened": "software development engineer",
+   "label": "same",
+   "top": [
+    "Software Development Engineer (L2), Backend",
+    "Software Development Engineer in Test (SDET) – Embedded Firmware / SIL – Senior Associate Engineer",
+    "Software Development Engineer in Test (SDET) – Principal",
+    "Associate Software Development Engineer (September 2027 Start Date)",
+    "Staff Software Development Engineer",
+    "Software Development Engineer - Lab Automation & Test Systems (f/m/div.)"
+   ]
+  },
+  {
+   "q": "Staff Accountant",
+   "widened": "accountant",
+   "label": "same",
+   "top": [
+    "Revenue Recognition Accountant",
+    "AP Accountant & Cashier_MA",
+    "Accountant / 経理担当",
+    "Senior Accountant - Finance",
+    "Sr Cost Accountant (Operations Controller)",
+    "Senior Accountant, Technical Accounting"
+   ]
+  },
+  {
+   "q": "Staff Analyst",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Staff Data Manager",
+   "widened": "data manager",
+   "label": "same",
+   "top": [
+    "Staff Data Manager"
+   ]
+  },
+  {
+   "q": "Staff Engineer (Cloud Infrastructure)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Staff Operational Planner",
+   "widened": "operational planner",
+   "label": "same",
+   "top": [
+    "Staff Operational Planner",
+    "Operational Planner",
+    "Operational Planner SME",
+    "CSCM - Operational Planner - Taichung"
+   ]
+  },
+  {
+   "q": "Staff Software Engineer I",
+   "widened": "software engineer",
+   "label": "same",
+   "top": [
+    "Full-Stack Software Engineer - FinTech",
+    "Senior Software Engineer",
+    "Software Engineer /  Principal Software Engineer - Cyber",
+    "AI Software Engineer",
+    "Software Engineer II (Backend) - Consumer Intelligence & Engagement",
+    "Senior Software Engineer (Backend) - Consumer Intelligence & Engagement"
+   ]
+  },
+  {
+   "q": "Staff Engineer (Cloud Engineer - GCP)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Junior Sales Manager",
+   "widened": "sales manager",
+   "label": "same",
+   "top": [
+    "Junior Sales Manager",
+    "Sales Manager, IKEA Batu Kawan",
+    "Area Sales Manager - WIFH _South India",
+    "Partnership Sales Manager",
+    "Partnership Sales Manager / パートナーシップセールス マネージャー",
+    "Industry Sales Manager, Industrial Heating & Cooling."
+   ]
+  },
+  {
+   "q": "Junior Maintenance Technician",
+   "widened": "maintenance technician",
+   "label": "same",
+   "top": [
+    "Aircraft Maintenance Technician - A&P Mechanic",
+    "Aircraft Maintenance Technician - A&P Mechanic",
+    "China – Manufacturing Equipment Maintenance Technician (T)",
+    "Technical Maintenance Technician",
+    "Junior Maintenance Technician",
+    "Maintenance Technician"
+   ]
+  },
+  {
+   "q": "Junior Sous Chef / ジュニアスーシェフ",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Junior Sales Representative & Product Developer",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Junior Software Engineer",
+   "widened": "software engineer",
+   "label": "same",
+   "top": [
+    "Full-Stack Software Engineer - FinTech",
+    "Senior Software Engineer",
+    "Software Engineer /  Principal Software Engineer - Cyber",
+    "AI Software Engineer",
+    "Software Engineer II (Backend) - Consumer Intelligence & Engagement",
+    "Senior Software Engineer (Backend) - Consumer Intelligence & Engagement"
+   ]
+  },
+  {
+   "q": "Junior Warehouseman",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Junior Scheduler / Project Controls Consultant",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Junior Developer (C++/ Python)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Junior Ground Control Engineer",
+   "widened": "ground control engineer",
+   "label": "same",
+   "top": [
+    "Junior Ground Control Engineer"
+   ]
+  },
+  {
+   "q": "Junior Quantity Surveyor",
+   "widened": "quantity surveyor",
+   "label": "same",
+   "top": [
+    "Cost Manager / Quantity Surveyor - Life Sciences Construction",
+    "Senior Cost Manager / Quantity Surveyor – Data Center Construction",
+    "Senior Cost Manager / Quantity Surveyor - Workplace Projects",
+    "Arquitecto/a Técnico/a de Costes y Mediciones (Junior Quantity Surveyor)",
+    "Junior Quantity Surveyor",
+    "Cost Manager/Project Quantity Surveyor - Construction"
+   ]
+  },
+  {
+   "q": "Junior CADD Technician",
+   "widened": "cadd technician",
+   "label": "same",
+   "top": [
+    "Building Envelope CADD Technician",
+    "Junior CADD Technician",
+    "CADD Technician - Building Engineering",
+    "GIS / ePRISMS / CADD Technician",
+    "Junior CADD Technician",
+    "Survey CADD Technician"
+   ]
+  },
+  {
+   "q": "Junior Data Analyst",
+   "widened": "data analyst",
+   "label": "same",
+   "top": [
+    "Senior Data Analyst",
+    "Senior Data Analyst for the Division of Budget & Program Operations (City HAP Program)",
+    "Data Analyst",
+    "Data Analyst",
+    "Data Analyst",
+    "Data Analyst"
+   ]
+  },
+  {
+   "q": "Junior Womenswear Designer - Open Applications",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Junior Consultant Finance Transformation",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Junior Actuarial Analyst",
+   "widened": "actuarial analyst",
+   "label": "same",
+   "top": [
+    "Junior Actuarial Analyst",
+    "Actuarial Analyst, Pricing",
+    "Actuarial Analyst II",
+    "Actuarial Analyst - Hybrid",
+    "Sr. Actuarial Analyst",
+    "Sr Actuarial Analyst"
+   ]
+  },
+  {
+   "q": "Junior Data Scientist",
+   "widened": "data scientist",
+   "label": "same",
+   "top": [
+    "Data Scientist",
+    "Data Scientist - Oil & Gas Industry Experience",
+    "Senior Data Scientist (Oil & Gas Industry)",
+    "Senior Data Scientist",
+    "Data Scientist Journeyman",
+    "Access Data Scientist"
+   ]
+  },
+  {
+   "q": "Junior Business digital Specialist_ME",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Junior Assortment Planner",
+   "widened": "assortment planner",
+   "label": "same",
+   "top": [
+    "Junior Assortment Planner",
+    "Associate Assortment Planner, Men's Shoes (Hybrid, Seattle)",
+    "Lead Assortment Planner, India",
+    "Assortment Planner",
+    "Lead Assortment Planner, Pacific"
+   ]
+  },
+  {
+   "q": "Junior Labeling Specialist",
+   "widened": "labeling specialist",
+   "label": "same",
+   "top": [
+    "Junior Labeling Specialist",
+    "Labeling specialist",
+    "Packaging Artwork & Global Labeling Specialist",
+    "Regional Artwork & Labeling Specialist (12 months Fixed Term Contract)",
+    "Nutrition & Labeling Specialist",
+    "Labeling Specialist, Global Supply Chain"
+   ]
+  },
+  {
+   "q": "Junior Product Manager (m/w/d)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Junior Associate",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Junior Collector",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Junior Controller Fashion & WFJ",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Junior IT Service Desk Analyst",
+   "widened": "it service desk analyst",
+   "label": "same",
+   "top": [
+    "Junior IT Service Desk Analyst",
+    "IT Service Desk Analyst",
+    "IT Service Desk Analyst - Temporary - Cigna Healthcare",
+    "IT Service Desk Analyst",
+    "IT Service Desk Analyst I- 4 pm to 12 am M-F",
+    "IT Service Desk Analyst"
+   ]
+  },
+  {
+   "q": "Junior Buyer-Full Time",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Junior Executive - Operations",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Lead Teller",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Lead Automation Engineer Patch Management",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Lead Baker",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Lead AWS Platform engineer",
+   "widened": "aws platform engineer",
+   "label": "same",
+   "top": [
+    "Lead AWS Platform engineer",
+    "Senior AWS Platform Engineer",
+    "Mongo DB Specialist & AWS Platform Engineer",
+    "AWS Platform Engineer",
+    "Senior AWS Platform Engineer",
+    "Senior Staff AWS Platform Engineer"
+   ]
+  },
+  {
+   "q": "Lead Human Resource",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Lead - Project Safety",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Lead Engineer, Process",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Manager - Online Marketplace Lead",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Lead Product Engineer",
+   "widened": "product engineer",
+   "label": "same",
+   "top": [
+    "Lead Product Engineer",
+    "Sr Product Engineer(光纤连接器）",
+    "Founding Product Engineer",
+    "Technical Product Engineer",
+    "Product Engineer",
+    "Product Engineer"
+   ]
+  },
+  {
+   "q": "Lead Associate Engineer - QE",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Lead Engineer",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal Scientist, GxP Bioanalytical, Clinical Pharmacology",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal Technical Support Engineer",
+   "widened": "technical support engineer",
+   "label": "same",
+   "top": [
+    "Principal Technical Support Engineer",
+    "Technical Support Engineer",
+    "Premier Technical Support Engineer",
+    "Technical Support Engineer",
+    "Associate Technical Support Engineer",
+    "Technical Support Engineer (南區)"
+   ]
+  },
+  {
+   "q": "Principal Scientist, Biochemical and Cellular Pharmacology",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal Cybersecurity Analyst - Roy Utah",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal DFT Engineer (Silicon Engineering)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal Consultant – Sustainability",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal Engineer – Macro Pricing Technology",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal Engineer, Oracle EPM Financials Consultant",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal ASIC Synthesis and Timing Engineer",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal ASIC Physical Design Engineer",
+   "widened": "asic physical design engineer",
+   "label": "same",
+   "top": [
+    "Principal ASIC Physical Design Engineer",
+    "ASIC Physical Design Engineer",
+    "Graduate ASIC Physical Design Engineer",
+    "Senior ASIC Physical Design Engineer, Netlisting",
+    "Senior ASIC Physical Design Engineer",
+    "Advanced ASIC Physical Design Engineer"
+   ]
+  },
+  {
+   "q": "Principal ASIC Package Design Engineer",
+   "widened": "asic package design engineer",
+   "label": "same",
+   "top": [
+    "Senior ASIC Package Design Engineer",
+    "Principal ASIC Package Design Engineer",
+    "ASIC Package Design Engineer",
+    "ASIC Package Design Engineer",
+    "ASIC Package Design Engineer",
+    "ASIC Package Design Engineer"
+   ]
+  },
+  {
+   "q": "Principal Engineer-Consumer Technology",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal Engneer",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal Engineer",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal Engineer – Capital Markets Technology",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal Engineer-Trade Management Platforms",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal Software Engineer - AI Architect",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal Engineer, Software",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal Product Manager",
+   "widened": "product manager",
+   "label": "same",
+   "top": [
+    "Product Manager (PdM)-Product Planning Group,Marketing Division (Rakuten Senior Business)",
+    "[KOREA] Product Manager",
+    "Product Manager",
+    "Product Manager (m/w/x)",
+    "Product Manager DUNE (f/m/x)",
+    "Technical Product Manager, EHR Rules Engine"
+   ]
+  },
+  {
+   "q": "Principal Software Engineer",
+   "widened": "software engineer",
+   "label": "same",
+   "top": [
+    "Full-Stack Software Engineer - FinTech",
+    "Senior Software Engineer",
+    "Software Engineer /  Principal Software Engineer - Cyber",
+    "AI Software Engineer",
+    "Software Engineer II (Backend) - Consumer Intelligence & Engagement",
+    "Senior Software Engineer (Backend) - Consumer Intelligence & Engagement"
+   ]
+  },
+  {
+   "q": "Principal Technical Risk Analyst",
+   "widened": "technical risk analyst",
+   "label": "same",
+   "top": [
+    "Principal Technical Risk Analyst",
+    "OPSEC Technical Risk Analyst",
+    "OPSEC Technical Risk Analyst I"
+   ]
+  },
+  {
+   "q": "Principal Package Design Engineer",
+   "widened": "package design engineer",
+   "label": "same",
+   "top": [
+    "Senior ASIC Package Design Engineer",
+    "Principal ASIC Package Design Engineer",
+    "Principal Package Design Engineer",
+    "Graduate Talent (Package Design Engineer)",
+    "Staff Package Design Engineer",
+    "Silicon Package Design Engineer"
+   ]
+  },
+  {
+   "q": "Principal Test Engineer",
+   "widened": "test engineer",
+   "label": "same",
+   "top": [
+    "Test Engineer II",
+    "Senior Test Engineer",
+    "Principal Test Engineer",
+    "Test Engineer III",
+    "Advanced System Test Engineer",
+    "Senior Systems Test Engineer – Digital & Mobile Healthcare Applications"
+   ]
+  },
+  {
+   "q": "Senior Principal Financial Analyst A",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal Offshore Grid Engineer",
+   "widened": "offshore grid engineer",
+   "label": "same",
+   "top": [
+    "Principal Offshore Grid Engineer"
+   ]
+  },
+  {
+   "q": "Principal Power Systems Engineer",
+   "widened": "power systems engineer",
+   "label": "same",
+   "top": [
+    "Principal Power Systems Engineer",
+    "Principal Power Systems Engineer",
+    "Principal Power Systems Engineer",
+    "Principal Power Systems Engineer",
+    "Principal Power Systems Engineer",
+    "Principal Power Systems Engineer"
+   ]
+  },
+  {
+   "q": "Sr Analyst III Infrastructure Services",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Sr. Manager, Sourcing - Corporate Services",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Sr. Integration Manager",
+   "widened": "integration manager",
+   "label": "same",
+   "top": [
+    "Sr. Integration Manager",
+    "Integration Manager",
+    "Sr Specialist, Clinical Study Integration Manager (Technical Project Management)",
+    "Senior Integration Manager"
+   ]
+  },
+  {
+   "q": "Sr. Supplier Quality Engineer(Machining)_ M",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Warehouse Associate II",
+   "widened": "warehouse associate",
+   "label": "same",
+   "top": [
+    "Warehouse Associate",
+    "Warehouse Associate II",
+    "Warehouse Associate I",
+    "Warehouse Associate I",
+    "Warehouse Associate",
+    "Warehouse Associate"
+   ]
+  },
+  {
+   "q": "Warehouse Associate I",
+   "widened": "warehouse associate",
+   "label": "same",
+   "top": [
+    "Warehouse Associate",
+    "Warehouse Associate II",
+    "Warehouse Associate I",
+    "Warehouse Associate I",
+    "Warehouse Associate",
+    "Warehouse Associate"
+   ]
+  },
+  {
+   "q": "Nurse Case Manager II",
+   "widened": "nurse case manager",
+   "label": "same",
+   "top": [
+    "Nurse Case Manager II",
+    "Nurse Case Manager II",
+    "Hospice Nurse Case Manager",
+    "Hospice Nurse Case Manager",
+    "Nurse Case Manager I",
+    "Telephonic Nurse Case Manager I"
+   ]
+  },
+  {
+   "q": "Senior Accountant - Finance",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Sr Cost Accountant (Operations Controller)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Accountant, Technical Accounting",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Accountant ON SITE",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Accountant (m/f/d), Sales Market AT",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Accountant IV",
+   "widened": "accountant",
+   "label": "same",
+   "top": [
+    "Revenue Recognition Accountant",
+    "AP Accountant & Cashier_MA",
+    "Accountant / 経理担当",
+    "Senior Accountant - Finance",
+    "Sr Cost Accountant (Operations Controller)",
+    "Senior Accountant, Technical Accounting"
+   ]
+  },
+  {
+   "q": "Senior Accountant",
+   "widened": "accountant",
+   "label": "same",
+   "top": [
+    "Revenue Recognition Accountant",
+    "AP Accountant & Cashier_MA",
+    "Accountant / 経理担当",
+    "Senior Accountant - Finance",
+    "Sr Cost Accountant (Operations Controller)",
+    "Senior Accountant, Technical Accounting"
+   ]
+  },
+  {
+   "q": "Senior GL Accountant - Philippines",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior GL Accountant - Argentina",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Accountant I",
+   "widened": "accountant",
+   "label": "same",
+   "top": [
+    "Revenue Recognition Accountant",
+    "AP Accountant & Cashier_MA",
+    "Accountant / 経理担当",
+    "Senior Accountant - Finance",
+    "Sr Cost Accountant (Operations Controller)",
+    "Senior Accountant, Technical Accounting"
+   ]
+  },
+  {
+   "q": "Lead Accountant",
+   "widened": "accountant",
+   "label": "same",
+   "top": [
+    "Revenue Recognition Accountant",
+    "AP Accountant & Cashier_MA",
+    "Accountant / 経理担当",
+    "Senior Accountant - Finance",
+    "Sr Cost Accountant (Operations Controller)",
+    "Senior Accountant, Technical Accounting"
+   ]
+  },
+  {
+   "q": "Senior Tax Accountant",
+   "widened": "tax accountant",
+   "label": "same",
+   "top": [
+    "Tax Accountant",
+    "Senior Tax Accountant",
+    "Tax Accountant",
+    "Experienced Tax Accountant, Real Estate Services",
+    "Tax Accountant",
+    "Senior Tax Accountant"
+   ]
+  },
+  {
+   "q": "Staff Accountant (Salaried)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Accountant, Revenue",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Staff Accountant, Revenue",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Accountant II",
+   "widened": "accountant",
+   "label": "same",
+   "top": [
+    "Revenue Recognition Accountant",
+    "AP Accountant & Cashier_MA",
+    "Accountant / 経理担当",
+    "Senior Accountant - Finance",
+    "Sr Cost Accountant (Operations Controller)",
+    "Senior Accountant, Technical Accounting"
+   ]
+  },
+  {
+   "q": "Senior Financial Accountant",
+   "widened": "financial accountant",
+   "label": "same",
+   "top": [
+    "M4100: Financial Accountant",
+    "Senior Financial Accountant",
+    "Senior Financial Accountant",
+    "Senior Financial Accountant",
+    "Financial Accountant",
+    "Junior Financial Accountant"
+   ]
+  },
+  {
+   "q": "Lead Teacher- LaPetite Academy of Rialto",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Lead Teacher- Montessori Unlimited of Tustin",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Sr. Analyst, Investment Modeling",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Analyst - Pension Admin-13",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Product Analyst",
+   "widened": "product analyst",
+   "label": "same",
+   "top": [
+    "Senior/Principal Product Analyst - Workplace Experience",
+    "Senior Product Analyst",
+    "Senior Product Analyst",
+    "Senior/Principal Product Analyst - WREF",
+    "Product Analyst",
+    "Product Analyst - Dealer Activation Lead"
+   ]
+  },
+  {
+   "q": "Senior Financial Analyst",
+   "widened": "financial analyst",
+   "label": "same",
+   "top": [
+    "Financial Analyst Principal",
+    "Senior Financial Analyst",
+    "Financial Analyst Principal",
+    "Senior Financial Analyst, Global WAM Legal Entity Reporting",
+    "Financial Analyst",
+    "Senior Principal Financial Analyst A"
+   ]
+  },
+  {
+   "q": "Cost Accounting Analyst, Professional III",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Bioprocess Technician III",
+   "widened": "bioprocess technician",
+   "label": "same",
+   "top": [
+    "Bioprocess Technician III",
+    "Bioprocess Technician",
+    "BioProcess Technician I",
+    "Bioprocess Technician",
+    "Bioprocess Technician",
+    "Senior Bioprocess technician Biotech"
+   ]
+  },
+  {
+   "q": "Desktop Support Technician I",
+   "widened": "desktop support technician",
+   "label": "same",
+   "top": [
+    "Desktop Support Technician I",
+    "Desktop Support Technician",
+    "Desktop Support Technician II",
+    "Desktop Support Technician",
+    "Desktop Support Technician - Routine Requirements Lead",
+    "Desktop Support Technician - Routine Requirements"
+   ]
+  },
+  {
+   "q": "Warehouse Specialist I",
+   "widened": "warehouse specialist",
+   "label": "same",
+   "top": [
+    "Warehouse Specialist I",
+    "Warehouse Specialist I",
+    "Warehouse Specialist 21410",
+    "Warehouse Specialist DISA (Must have secret clearanace)",
+    "Warehouse Specialist - INV - 2nd Shift",
+    "Warehouse Specialist"
+   ]
+  },
+  {
+   "q": "Desktop Support Specialist I",
+   "widened": "desktop support specialist",
+   "label": "same",
+   "top": [
+    "Desktop Support Specialist I",
+    "Desktop Support Specialist",
+    "Desktop Support Specialist (Onsite Swing Shift)",
+    "Desktop Support Specialist",
+    "DESKTOP SUPPORT SPECIALIST",
+    "Desktop Support Specialist II"
+   ]
+  },
+  {
+   "q": "Senior Specialist,  Bid Centre of Excellence",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Sr. Sales Specialist",
+   "widened": "sales specialist",
+   "label": "same",
+   "top": [
+    "Sr. Sales Specialist",
+    "CT Product Sales Specialist - South Italy",
+    "industry sales specialist",
+    "ELDS Sales Specialist (North China - PRR)",
+    "Sales Specialist",
+    "Senior Inside Sales Specialist"
+   ]
+  },
+  {
+   "q": "Senior Account Specialists",
+   "widened": "account specialists",
+   "label": "same",
+   "top": [
+    "Senior Account Specialists"
+   ]
+  },
+  {
+   "q": "Report Coordinator II",
+   "widened": "report coordinator",
+   "label": "same",
+   "top": [
+    "Report Coordinator",
+    "Report Coordinator II",
+    "Report Coordinator III"
+   ]
+  },
+  {
+   "q": "Altra: Footwear Developer II",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Manager, Retail Training & Development",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Lead Application Developer",
+   "widened": "application developer",
+   "label": "same",
+   "top": [
+    "Lead Application Developer",
+    "AI APPLICATION DEVELOPER",
+    "Applications Analyst (Mainframe Application Developer)",
+    "Senior Application Developer",
+    "Microsoft BT Cockpit Application Developer (f/m/div.)",
+    "Lead Application Developer"
+   ]
+  },
+  {
+   "q": "Senior Sales Development Representative  - (Remote)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Sr. Consultant, Full Stack Development",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior AI-Native Software Developer",
+   "widened": "ai-native software developer",
+   "label": "same",
+   "top": [
+    "Senior AI-Native Software Developer",
+    "Senior AI-Native Software Developer",
+    "Senior AI-Native Software Developer"
+   ]
+  },
+  {
+   "q": "Senior ASIC Package Design Engineer",
+   "widened": "asic package design engineer",
+   "label": "same",
+   "top": [
+    "Senior ASIC Package Design Engineer",
+    "Principal ASIC Package Design Engineer",
+    "ASIC Package Design Engineer",
+    "ASIC Package Design Engineer",
+    "ASIC Package Design Engineer",
+    "ASIC Package Design Engineer"
+   ]
+  },
+  {
+   "q": "Sr. Electronics Design Engineer",
+   "widened": "electronics design engineer",
+   "label": "same",
+   "top": [
+    "Sr. Electronics Design Engineer",
+    "Intern, Electronics Design Engineer (Fall 2027, Spring/Summer 2028)",
+    "Staff Electronics Design Engineer",
+    "Senior / Lead Electronics Design Engineer",
+    "Electronics Design Engineer",
+    "Intern – AEROSPACE ELECTRONICS Design – Electronics Design Engineer – m/f/d"
+   ]
+  },
+  {
+   "q": "Retail Sales Representative I",
+   "widened": "retail sales representative",
+   "label": "same",
+   "top": [
+    "Retail Sales Representative I",
+    "Retail Sales Representative",
+    "HP Retail Sales Representative",
+    "HP Retail Sales Representative",
+    "HP Retail Sales Representative",
+    "HP Retail Sales Representative"
+   ]
+  },
+  {
+   "q": "Lead Customer Service Representative",
+   "widened": "customer service representative",
+   "label": "same",
+   "top": [
+    "Customer Service Representative - PT",
+    "Customer Service Representative - Window Department",
+    "Customer Service Representative",
+    "Customer Service Representative",
+    "Customer Service Representative",
+    "Customer Service Representative"
+   ]
+  },
+  {
+   "q": "Senior Operator, Warehouse Operations",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Manufacturing Operator 1",
+   "widened": "manufacturing operator",
+   "label": "same",
+   "top": [
+    "Manufacturing Operator 1",
+    "Manufacturing Operator 1",
+    "Manufacturing Operator 1",
+    "Manufacturing Operator 1",
+    "Manufacturing Operator 1",
+    "Manufacturing Operator 1"
+   ]
+  },
+  {
+   "q": "Maintenance Operator IV",
+   "widened": "maintenance operator",
+   "label": "same",
+   "top": [
+    "Maintenance Operator IV",
+    "Maintenance Operator",
+    "Operario/a de Mantenimiento de Pistas de Pruebas (Temporal) / Proving Ground Maintenance Operator",
+    "Maintenance Operator",
+    "Maintenance Operator - First Shift"
+   ]
+  },
+  {
+   "q": "Lead Building Operator",
+   "widened": "building operator",
+   "label": "same",
+   "top": [
+    "Building Operator",
+    "Building Operator - DCC CDC",
+    "Building Operator - Commercial/Retail",
+    "Lead Building Operator",
+    "Roving Building Operator",
+    "Assistant, Building Operator"
+   ]
+  },
+  {
+   "q": "Inventory Control Clerk II",
+   "widened": "inventory control clerk",
+   "label": "same",
+   "top": [
+    "Inventory Control Clerk II",
+    "Inventory Control Clerk I Seasonal",
+    "Receiver - Inventory Control Clerk",
+    "Inventory Control Clerk - 1st Shift",
+    "Inventory Control Clerk I",
+    "Receiver - Inventory Control Clerk"
+   ]
+  },
+  {
+   "q": "Security Officer 1",
+   "widened": "security officer",
+   "label": "same",
+   "top": [
+    "Child Care Security Officer",
+    "Security Officer",
+    "Security Officer",
+    "Security - Officer PT",
+    "Security Officer 1",
+    "Part Time Security Officer - Athens, GA"
+   ]
+  },
+  {
+   "q": "Senior Operations Officer, Derivatives",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Asset Management Consultant",
+   "widened": "asset management consultant",
+   "label": "same",
+   "top": [
+    "Senior Asset Management Consultant",
+    "IT Asset Management Consultant - RDT Digital Operations and Reliability",
+    "Asset Management Consultant",
+    "Senior Asset Management Consultant",
+    "Software Asset Management Consultant (SAM Consultant)",
+    "Senior Asset Management Consultant"
+   ]
+  },
+  {
+   "q": "Document Administrator II",
+   "widened": "document administrator",
+   "label": "same",
+   "top": [
+    "Document Administrator II",
+    "Citybee Estonia Document Administrator",
+    "Korean Field Document Administrator",
+    "Product Document Administrator"
+   ]
+  },
+  {
+   "q": "Senior Azure Cloud/ Systems Administrator",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Research Center Administrator",
+   "widened": "research center administrator",
+   "label": "same",
+   "top": [
+    "Senior Research Center Administrator"
+   ]
+  },
+  {
+   "q": "Graduate Education Administrator",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Sr. Linux Administrator",
+   "widened": "linux administrator",
+   "label": "same",
+   "top": [
+    "Sr. Linux Administrator",
+    "Senior Linux Administrator",
+    "Linux Administrator",
+    "Linux Administrator",
+    "Linux Administrator - Ansible automation",
+    "Linux Administrator"
+   ]
+  },
+  {
+   "q": "Trainee Administrator, Investor Services",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Sr. Professional Services & Equipment Supervisor",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Line Supervisor II",
+   "widened": "line supervisor",
+   "label": "same",
+   "top": [
+    "Line Supervisor II",
+    "Front Line Supervisor",
+    "service Line supervisor",
+    "Front Line Supervisor - Hard Trades",
+    "Front Line Supervisor - Machinery",
+    "First Line Supervisor - Tyvek®"
+   ]
+  },
+  {
+   "q": "Senior Scientist, Lab Automation and Engineering",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Data Scientist",
+   "widened": "data scientist",
+   "label": "same",
+   "top": [
+    "Data Scientist",
+    "Data Scientist - Oil & Gas Industry Experience",
+    "Senior Data Scientist (Oil & Gas Industry)",
+    "Senior Data Scientist",
+    "Data Scientist Journeyman",
+    "Access Data Scientist"
+   ]
+  },
+  {
+   "q": "DATA SCIENTIST ANALYST I",
+   "widened": "data scientist analyst",
+   "label": "same",
+   "top": [
+    "DATA SCIENTIST ANALYST I",
+    "Data Scientist Analyst (Cuauhtémoc, Ciudad de México)"
+   ]
+  },
+  {
+   "q": "Decision Scientist- Lead I",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Sr Validation Scientist",
+   "widened": "validation scientist",
+   "label": "same",
+   "top": [
+    "Sr Validation Scientist",
+    "Sr Validation Scientist",
+    "Senior Validation Scientist - Aseptic Processing",
+    "Validation Scientist - Immunochemistry R&D",
+    "Research Scientist - ICD R&D Validation Scientist",
+    "Validation Scientist - IVD"
+   ]
+  },
+  {
+   "q": "Sr Data Scientist-Pricing & Clearance",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal Data Scientist, Ranking (Vendor)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Staff Scientist 2, GIS and Geology",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Lead Pharmacist - Home Infusion",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Staff Pharmacist FT",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Staff Pharmacist",
+   "widened": "pharmacist",
+   "label": "same",
+   "top": [
+    "Pharmacist I – Sharp Grossmont Hospital – Variable Shift – Per Diem",
+    "Pharmacist Consultant",
+    "Pharmacist",
+    "Floating Registered Pharmacist",
+    "Floating Registered Pharmacist",
+    "Floating Registered Pharmacist"
+   ]
+  },
+  {
+   "q": "Staff Pharmacist Full Time",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Staff Pharmacist Part Time",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Lead Electrician-Full Time (Harrah's Atlantic City)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Electrician",
+   "widened": "electrician",
+   "label": "same",
+   "top": [
+    "Exterior Electrician I/II ($7,500 Sign on Bonus)",
+    "Building Maintenance Electrician",
+    "Electrician Interventii",
+    "Electrician- Residential",
+    "Electrician",
+    "Electrician Helper - Hadley, MA"
+   ]
+  },
+  {
+   "q": "Senior Recruiter",
+   "widened": "recruiter",
+   "label": "same",
+   "top": [
+    "Contract Corporate Recruiter",
+    "Corporate Recruiter",
+    "Bilingual Recruiter",
+    "Bilingual Skilled Trades Recruiter",
+    "Corporate Recruiter",
+    "Associate Recruiter -  Sales & Marketing"
+   ]
+  },
+  {
+   "q": "Senior Technical Recruiter",
+   "widened": "technical recruiter",
+   "label": "same",
+   "top": [
+    "Senior Technical Recruiter",
+    "Senior Technical Recruiter - North America",
+    "Senior Technical Recruiter",
+    "Technical Recruiter, Infosec",
+    "Technical Recruiter",
+    "Senior Technical Recruiter, Murdock"
+   ]
+  },
+  {
+   "q": "Senior Technical Recruiter - North America",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Recruiting Coordinator",
+   "widened": "recruiting coordinator",
+   "label": "same",
+   "top": [
+    "Senior Recruiting Coordinator",
+    "Senior Recruiting Coordinator",
+    "Recruiting Coordinator (On Site) - Baxter Auto - Kansas City Market",
+    "Recruiting Coordinator",
+    "Recruiting Coordinator (Contractor)",
+    "APAC Recruiting Coordinator"
+   ]
+  },
+  {
+   "q": "Senior Executive Recruiter",
+   "widened": "executive recruiter",
+   "label": "same",
+   "top": [
+    "Senior Executive Recruiter",
+    "Executive Recruiter",
+    "Executive Recruiter, AMER",
+    "Executive Recruiter, APAC & Japan",
+    "Executive Recruiter, Global Talent Acquisition",
+    "Executive Recruiter - Financial Services"
+   ]
+  },
+  {
+   "q": "Junior Recruiter",
+   "widened": "recruiter",
+   "label": "same",
+   "top": [
+    "Contract Corporate Recruiter",
+    "Corporate Recruiter",
+    "Bilingual Recruiter",
+    "Bilingual Skilled Trades Recruiter",
+    "Corporate Recruiter",
+    "Associate Recruiter -  Sales & Marketing"
+   ]
+  },
+  {
+   "q": "Recruitment Officer I",
+   "widened": "recruitment officer",
+   "label": "different",
+   "why": "rows split between HR recruitment officers and university student-recruitment officers",
+   "top": [
+    "Recruitment Officer I",
+    "Student Recruitment Officer \"VI\" (2026-13-50)",
+    "THE AMERICAN UNIVERSITY OF INDONESIA - STUDENT RECRUITMENT OFFICER (EDUCATION CONSULTANT)",
+    "Senior Recruitment Officer supporting Simon Fraser University, Canada - Remote in USA",
+    "SAMPOERNA ACADEMY - STUDENT RECRUITMENT OFFICER",
+    "Recruitment Officer ​"
+   ]
+  },
+  {
+   "q": "Sr. Recruiter",
+   "widened": "recruiter",
+   "label": "same",
+   "top": [
+    "Contract Corporate Recruiter",
+    "Corporate Recruiter",
+    "Bilingual Recruiter",
+    "Bilingual Skilled Trades Recruiter",
+    "Corporate Recruiter",
+    "Associate Recruiter -  Sales & Marketing"
+   ]
+  },
+  {
+   "q": "Paralegal II",
+   "widened": "paralegal",
+   "label": "same",
+   "top": [
+    "Derivatives Paralegal",
+    "Criminal Law Paralegal",
+    "Business Law Paralegal",
+    "Personal Injury Paralegal",
+    "Real Estate Paralegal",
+    "Employment Law Paralegal"
+   ]
+  },
+  {
+   "q": "Jr. Paralegal - Compliance & Litigation",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Paralegal",
+   "widened": "paralegal",
+   "label": "same",
+   "top": [
+    "Derivatives Paralegal",
+    "Criminal Law Paralegal",
+    "Business Law Paralegal",
+    "Personal Injury Paralegal",
+    "Real Estate Paralegal",
+    "Employment Law Paralegal"
+   ]
+  },
+  {
+   "q": "Senior Finance and Corporate Transactions Paralegal",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Staff Attorney - 5297",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Staff Attorney - Public Benefits",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Entry-level Attorney (Criminal Defense)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Staff Attorney Housing (Hybrid)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Staff Attorney - Family Law (Hybrid)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Agency Attorney Level 3",
+   "widened": "agency attorney",
+   "label": "same",
+   "top": [
+    "HLD Agency Attorney L2 for the Housing Litigation Division (HLD)",
+    "Agency Attorney Level 3",
+    "Agency Attorney",
+    "Procurement Agency Attorney",
+    "Agency Attorney Interne",
+    "AGENCY ATTORNEY"
+   ]
+  },
+  {
+   "q": "Sr Auditor",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Internal Auditor",
+   "widened": "internal auditor",
+   "label": "same",
+   "top": [
+    "Senior Internal Auditor",
+    "Internal Auditor",
+    "Internal Auditor",
+    "Senior Internal Auditor",
+    "Senior Internal Auditor",
+    "IT & Cybersecurity Internal Auditor"
+   ]
+  },
+  {
+   "q": "Auditor II",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Executive - Coding Auditor",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Auditor",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Lead Internal Auditor",
+   "widened": "internal auditor",
+   "label": "same",
+   "top": [
+    "Senior Internal Auditor",
+    "Internal Auditor",
+    "Internal Auditor",
+    "Senior Internal Auditor",
+    "Senior Internal Auditor",
+    "IT & Cybersecurity Internal Auditor"
+   ]
+  },
+  {
+   "q": "Senior Coding Compliance Auditor - Inpatient",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Sr. Technology Auditor",
+   "widened": "technology auditor",
+   "label": "same",
+   "top": [
+    "Sr. Technology Auditor",
+    "Internal Technology Auditor"
+   ]
+  },
+  {
+   "q": "Cook I",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "F&B COOK 1",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Lead Line Cook",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Marketing Manager",
+   "widened": "marketing manager",
+   "label": "same",
+   "top": [
+    "Growth Marketing Manager (UAM)",
+    "Digital Marketing Manager",
+    "Digital Marketing Manager / デジタルマーケティング マネージャー",
+    "Product Marketing Manager",
+    "Senior Marketing Manager",
+    "Senior Product Marketing Manager"
+   ]
+  },
+  {
+   "q": "Sr. Client Account Manager, Mid-Market",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Product Marketing Manager",
+   "widened": "product marketing manager",
+   "label": "same",
+   "top": [
+    "Product Marketing Manager",
+    "Senior Product Marketing Manager",
+    "Product Marketing Manager (f/m/d)",
+    "Product Marketing Manager",
+    "Product Marketing Manager (Healthcare)",
+    "Product Marketing Manager"
+   ]
+  },
+  {
+   "q": "Sr. Client Partner, Mid-Market, Germany",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Account Manager, Affiliate Marketing",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Assembly Maintenance & Overhaul Technician II",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "IT Testing Engineer II",
+   "widened": "it testing engineer",
+   "label": "same",
+   "top": [
+    "IT Testing Engineer II",
+    "IT Testing Engineer II (MMIS)",
+    "IT Testing Engineer II (MMIS)",
+    "IT Testing Engineer II (MMIS)",
+    "IT Testing Engineer I",
+    "IT Testing Engineer I"
+   ]
+  },
+  {
+   "q": "Commis II",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Test Engineer II",
+   "widened": "test engineer",
+   "label": "same",
+   "top": [
+    "Test Engineer II",
+    "Senior Test Engineer",
+    "Principal Test Engineer",
+    "Test Engineer III",
+    "Advanced System Test Engineer",
+    "Senior Systems Test Engineer – Digital & Mobile Healthcare Applications"
+   ]
+  },
+  {
+   "q": "Downstream Frontline Engineer II",
+   "widened": "downstream frontline engineer",
+   "label": "same",
+   "top": [
+    "Downstream Frontline Engineer II"
+   ]
+  },
+  {
+   "q": "HR Business Partner II",
+   "widened": "hr business partner",
+   "label": "same",
+   "top": [
+    "Senior HR Business Partner",
+    "HR Business Partner II",
+    "Sr HR Business Partner-GCC",
+    "HR Business Partner (m/f/d)",
+    "HR Business Partner",
+    "Senior HR Business Partner"
+   ]
+  },
+  {
+   "q": "Workday Project Manager ITD II",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Construction Superintendent, Level II",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Resident Services Assistant II",
+   "widened": "resident services assistant",
+   "label": "same",
+   "top": [
+    "Resident Services Assistant",
+    "Resident Services Assistant II",
+    "Resident Services Assistant",
+    "Lead Resident Services Assistant"
+   ]
+  },
+  {
+   "q": "Manufacturing Process Specialist II",
+   "widened": "manufacturing process specialist",
+   "label": "same",
+   "top": [
+    "Manufacturing Process Specialist II",
+    "Manufacturing Process Specialist",
+    "Electronic Manufacturing Process Specialist",
+    "Manufacturing Process Specialist (Column Packing)",
+    "Manufacturing Process Specialist",
+    "Manufacturing Process Specialist"
+   ]
+  },
+  {
+   "q": "Manufacturing Engineer II",
+   "widened": "manufacturing engineer",
+   "label": "same",
+   "top": [
+    "Manufacturing Engineer",
+    "Associate Manufacturing Engineer",
+    "Manufacturing Engineer",
+    "Manufacturing Engineer",
+    "Manufacturing Engineer - Senior",
+    "Manufacturing Engineer II"
+   ]
+  },
+  {
+   "q": "Parts Sales Counterperson II",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "TECHNICAL TRAINER III",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "NDA III",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Welder III",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Branch Manager III",
+   "widened": "branch manager",
+   "label": "same",
+   "top": [
+    "Branch Manager",
+    "Branch Manager",
+    "Branch Manager",
+    "Branch Manager",
+    "Assistant Branch Manager",
+    "Branch Manager III"
+   ]
+  },
+  {
+   "q": "Banking Centre Leader III",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Supplier Quality Engineer III",
+   "widened": "supplier quality engineer",
+   "label": "same",
+   "top": [
+    "Sr. Supplier Quality Engineer(Machining)_ M",
+    "Supplier Quality Engineer III",
+    "Supplier Quality Engineer",
+    "Supplier Quality Engineer",
+    "Sr. Supplier Quality Engineer",
+    "Supplier Quality Engineer (m/w/d)"
+   ]
+  },
+  {
+   "q": "Application Engineer III",
+   "widened": "application engineer",
+   "label": "same",
+   "top": [
+    "Application Engineer  - Platform Department, System Division, Rakuten Card Co., Ltd.(Secondment)",
+    "Application Engineer",
+    "Sr Application engineer II",
+    "Application Engineer III",
+    "Technical Application Engineer",
+    "Application Engineer – Mulesoft"
+   ]
+  },
+  {
+   "q": "Activity Security Representative (ASR) III",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Diesel Fleet Mechanic Technician III",
+   "widened": "diesel fleet mechanic technician",
+   "label": "same",
+   "top": [
+    "Diesel Fleet Mechanic Technician III",
+    "Diesel Fleet Mechanic Technician II",
+    "Diesel Fleet Mechanic Technician II",
+    "Diesel Fleet Mechanic Technician II - SIGN ON BONUS : UPTO $10,000",
+    "Diesel Fleet Mechanic Technician III",
+    "Diesel Fleet Mechanic Technician I"
+   ]
+  },
+  {
+   "q": "Electronic Fabricator III",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Electro-Mechanical Technician III",
+   "widened": "electro-mechanical technician",
+   "label": "same",
+   "top": [
+    "Electro-Mechanical Technician",
+    "Electro-Mechanical Technician",
+    "Electro-Mechanical Technician III",
+    "Assembly, Maintenance and Overhaul Electro-Mechanical Technician",
+    "Electro-mechanical Technician, Lead",
+    "Electro-Mechanical Technician"
+   ]
+  },
+  {
+   "q": "Machinist III",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Construction Project Manager III",
+   "widened": "construction project manager",
+   "label": "same",
+   "top": [
+    "Construction Project Manager II (All Ohio Markets)",
+    "Construction Project Manager (On-site) - Dallas, Texas",
+    "Construction Project Manager (On-site) - Chicago, Illinois",
+    "Construction Project Manager (On-site) - Austin, Texas",
+    "Construction Project Manager (On-site) - Atlanta, Georgia",
+    "Construction Project Manager"
+   ]
+  },
+  {
+   "q": "Espec Pag Rec NT III",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "GIS Specialist III",
+   "widened": "gis specialist",
+   "label": "same",
+   "top": [
+    "GIS Specialist II",
+    "GIS Specialist III",
+    "GIS SPECIALIST",
+    "GIS Specialist",
+    "GIS Specialist - Agriculture(Project Based)",
+    "GIS Specialist"
+   ]
+  },
+  {
+   "q": "Security Officer III",
+   "widened": "security officer",
+   "label": "same",
+   "top": [
+    "Child Care Security Officer",
+    "Security Officer",
+    "Security Officer",
+    "Security - Officer PT",
+    "Security Officer 1",
+    "Part Time Security Officer - Athens, GA"
+   ]
+  },
+  {
+   "q": "Manufacturing Engineer III",
+   "widened": "manufacturing engineer",
+   "label": "same",
+   "top": [
+    "Manufacturing Engineer",
+    "Associate Manufacturing Engineer",
+    "Manufacturing Engineer",
+    "Manufacturing Engineer",
+    "Manufacturing Engineer - Senior",
+    "Manufacturing Engineer II"
+   ]
+  },
+  {
+   "q": "Test Engineer III",
+   "widened": "test engineer",
+   "label": "same",
+   "top": [
+    "Test Engineer II",
+    "Senior Test Engineer",
+    "Principal Test Engineer",
+    "Test Engineer III",
+    "Advanced System Test Engineer",
+    "Senior Systems Test Engineer – Digital & Mobile Healthcare Applications"
+   ]
+  },
+  {
+   "q": "Environmental Development Technician III",
+   "widened": "environmental development technician",
+   "label": "same",
+   "top": [
+    "Environmental Development Technician III"
+   ]
+  },
+  {
+   "q": "Blanket Technician III",
+   "widened": "blanket technician",
+   "label": "same",
+   "top": [
+    "Blanket Technician III",
+    "Blanket Technician II",
+    "MLI Blanket Technician"
+   ]
+  },
+  {
+   "q": "Application Engineer - III",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Electrical Design Engineer III",
+   "widened": "electrical design engineer",
+   "label": "same",
+   "top": [
+    "Electrical Design Engineer III",
+    "Electrical Design Engineer – Industrial Automation & Controls",
+    "Senior Electrical Design Engineer",
+    "Electrical Design Engineer",
+    "Sr. Electrical Design Engineer",
+    "Sr. Electrical Design Engineer"
+   ]
+  },
+  {
+   "q": "PCB Layout Designer III",
+   "widened": "pcb layout designer",
+   "label": "same",
+   "top": [
+    "PCB Layout Designer III",
+    "PCB Layout Designer & Engineering Technician",
+    "PCB Layout Designer III",
+    "SIG Senior PCB Layout Designer (HVM)",
+    "PCB Layout Designer"
+   ]
+  },
+  {
+   "q": "Quality Engineer III",
+   "widened": "quality engineer",
+   "label": "same",
+   "top": [
+    "Project Leader _ Material Quality Engineer",
+    "Sr. Supplier Quality Engineer(Machining)_ M",
+    "Quality Engineer",
+    "Quality Engineer",
+    "Senior Quality Engineer",
+    "NPD Quality Engineer - Medical Device"
+   ]
+  },
+  {
+   "q": "Avionics Cable Harness Design Engineer III",
+   "widened": "avionics cable harness design engineer",
+   "label": "same",
+   "top": [
+    "Avionics Cable Harness Design Engineer III"
+   ]
+  },
+  {
+   "q": "Early Years Practitioner - Level 2",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Early Years Practitioner Level 2",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Vehicle Maintenance Technician Level 2",
+   "widened": "vehicle maintenance technician",
+   "label": "same",
+   "top": [
+    "Vehicle Maintenance Technician - Mercedes Benz",
+    "Vehicle Maintenance Technician - Mercedes Benz",
+    "Vehicle Maintenance Technician Level 2",
+    "Vehicle Maintenance Technician",
+    "Vehicle Maintenance Technician",
+    "Vehicle Maintenance Technician- Qatar"
+   ]
+  },
+  {
+   "q": "Field Service Technician - Level 2",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Animal Technician - Level 2",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Pupil Support Assistant Level 2",
+   "widened": "pupil support assistant",
+   "label": "same",
+   "top": [
+    "Pupil Support Assistant Level 2",
+    "Pupil Support Assistant Level 2",
+    "Pupil Support Assistant Level 3",
+    "Pupil Support Assistant Level 2",
+    "Pupil Support Assistant Level 2",
+    "Pupil Support Assistant - Oaklands School"
+   ]
+  },
+  {
+   "q": "Brake Press Operator - Level 2",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Welder - Level 2",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Manufacturing Technician Level 2 or 3",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Technical Editor and Writer Level 2",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Trainee Retail (Mobility)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Trainee Workshop Engineer",
+   "widened": "workshop engineer",
+   "label": "same",
+   "top": [
+    "Trainee Workshop Engineer",
+    "Workshop Engineer",
+    "Workshop Engineer",
+    "Workshop Engineer"
+   ]
+  },
+  {
+   "q": "Trainee Lawyer",
+   "widened": "lawyer",
+   "label": "same",
+   "top": [
+    "Trainee Lawyer",
+    "Lawyer - Temporary (10 months)",
+    "Knowledge & Innovation Lawyer, Real Estate",
+    "Lawyer - Disputes",
+    "Senior Employment Lawyer / Legal Director / Partner",
+    "Volljurist*in (Special Claims Lawyer) (m/w/d) im Bereich Disputes"
+   ]
+  },
+  {
+   "q": "Lead Generator (Trainee Sales Executive)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Deputy Commissioner, Customer Operations",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Deputy Manager - Operations & Maintenance",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Deputy Program Manager",
+   "widened": "program manager",
+   "label": "same",
+   "top": [
+    "Compliance Program Manager (Operational Compliance & Risk Management)",
+    "Technical Program Manager - Wireless Firmware",
+    "Youth Program Manager",
+    "Youth Program Manager / ユースプログラム マネージャー",
+    "Senior Supplier Program Manager",
+    "Senior Program Manager, IT & ATS"
+   ]
+  },
+  {
+   "q": "Deputy Head of AML (m/w/d)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Deputy Director, Investigations and Compliance Unit",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Deputy Manager",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Deputy Manager - Area Sales",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Deputy General Manager - Mine Operation",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Deputy Manager - Secretarial",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Deputy Manager - E & I",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Deputy General Manager - Institutional Relations",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Deputy Director - CDFI Fund",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Deputy Manager- Performance Marketing- E-Com",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Deputy General Counsel",
+   "widened": "general counsel",
+   "label": "same",
+   "top": [
+    "Associate General Counsel, Life Sciences Division",
+    "Executive Assistant - Americas General Counsel",
+    "Associate General Counsel",
+    "General Counsel",
+    "Associate General Counsel / Senior Counsel",
+    "Deputy General Counsel"
+   ]
+  },
+  {
+   "q": "Deputy Technical Manager",
+   "widened": "technical manager",
+   "label": "different",
+   "why": "'technical manager' alone names unrelated jobs: a highways CAD lead and an ERP platform lead",
+   "top": [
+    "Assistant Technical Manager - Civil 3D Highways",
+    "Technical Manager",
+    "Technical Manager, ERP Platforms"
+   ]
+  },
+  {
+   "q": "Deputy Fire Chief of Administrative Services",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "DEPUTY STORE MANAGER Ceuta",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "DEPUTY STORE MANAGER 40h INDEFINIDO",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "DEPUTY STORE MANAGER 40 h INDEFINIDO",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "DEPUTY STORE MANAGER",
+   "widened": "store manager",
+   "label": "same",
+   "top": [
+    "Store Manager - Healthy Food",
+    "Store Manager, Opry Mills - Nashville, TN",
+    "Assistant Store Manager",
+    "Store Manager（店長）/ Tokyo Area",
+    "STORE MANAGER",
+    "Assistant Store Manager"
+   ]
+  },
+  {
+   "q": "Deputy Service Manager",
+   "widened": "service manager",
+   "label": "same",
+   "top": [
+    "Service Manager",
+    "Customer service manager",
+    "Service Manager",
+    "Service Manager",
+    "Branch Customer Service Manager",
+    "Service Manager"
+   ]
+  },
+  {
+   "q": "DEPUTY STORE MANAGER Fuenlabrada",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Regional Sales_MA",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Regional Business Controller (North West Europe)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Regional Client Experience Associate",
+   "widened": "client experience associate",
+   "label": "same",
+   "top": [
+    "Regional Client Experience Associate",
+    "Client Experience Associate, Investly",
+    "Regional Client Experience Associate",
+    "Regional Client Experience Associate",
+    "Regional Client Experience Associate",
+    "Regional Client Experience Associate"
+   ]
+  },
+  {
+   "q": "Regional West Job Shadow",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Regional Property Manager",
+   "widened": "property manager",
+   "label": "same",
+   "top": [
+    "Property Manager II (Salary) - Canton Place",
+    "Assistant Property Manager (CRE)",
+    "Regional Property Manager",
+    "Assistant Property Manager",
+    "Property Manager - Affordable Housing Community",
+    "Property Manager"
+   ]
+  },
+  {
+   "q": "Regional Class A Home Weekly",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Regional Sales Manager - Chesapeake Region",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Regional Sales Manager",
+   "widened": "sales manager",
+   "label": "same",
+   "top": [
+    "Junior Sales Manager",
+    "Sales Manager, IKEA Batu Kawan",
+    "Area Sales Manager - WIFH _South India",
+    "Partnership Sales Manager",
+    "Partnership Sales Manager / パートナーシップセールス マネージャー",
+    "Industry Sales Manager, Industrial Heating & Cooling."
+   ]
+  },
+  {
+   "q": "Regional Sr. Solutions Architect (AI)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Regional Sales Manager (Mid-Atlantic)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Regional Sales Manager (Omaha)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Regional Revenue Audit - Supervisor",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Regional Wound Care Nurse - IL",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Regional Director - South Florida Market",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Regional Sales Engineer, Platform (Hybrid, AUS)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Regional Sales Engineer, Identity (Hybrid, AUS)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Regional Sales Engineer, Cloud (Hybrid, AUS)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Regional Sales Engineering, AI (Hybrid, AUS)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Regional Talent Acquisition Manager",
+   "widened": "talent acquisition manager",
+   "label": "same",
+   "top": [
+    "Talent Acquisition Manager",
+    "Talent Acquisition Manager",
+    "Regional Talent Acquisition Manager",
+    "Talent Acquisition Manager",
+    "Talent Acquisition Manager",
+    "Talent Acquisition Manager"
+   ]
+  },
+  {
+   "q": "Global Software Asset Manager",
+   "widened": "software asset manager",
+   "label": "same",
+   "top": [
+    "Global Software Asset Manager",
+    "Senior Software Asset Manager / IT-Lizenzmanager (m/w/d)"
+   ]
+  },
+  {
+   "q": "Global Financial Solutions Analyst",
+   "widened": "financial solutions analyst",
+   "label": "same",
+   "top": [
+    "Global Financial Solutions Analyst"
+   ]
+  },
+  {
+   "q": "Global Media Effectiveness Manager",
+   "widened": "media effectiveness manager",
+   "label": "same",
+   "top": [
+    "Global Media Effectiveness Manager",
+    "Global Media Effectiveness Manager"
+   ]
+  },
+  {
+   "q": "Global Sourcing & Production Lead",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Global Product Manager",
+   "widened": "product manager",
+   "label": "same",
+   "top": [
+    "Product Manager (PdM)-Product Planning Group,Marketing Division (Rakuten Senior Business)",
+    "[KOREA] Product Manager",
+    "Product Manager",
+    "Product Manager (m/w/x)",
+    "Product Manager DUNE (f/m/x)",
+    "Technical Product Manager, EHR Rules Engine"
+   ]
+  },
+  {
+   "q": "Senior Global Trial Acceleration Associate",
+   "widened": "trial acceleration associate",
+   "label": "same",
+   "top": [
+    "Senior Global Trial Acceleration Associate"
+   ]
+  },
+  {
+   "q": "Senior Manager Global Clinical Science-Immunology",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Manager, Global IT & Security",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Global Influencer & Creator Partnerships",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Global Head of AI Transformation Academy",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Global Accreditation Manager, Forestry",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Global Compensation Analyst",
+   "widened": "compensation analyst",
+   "label": "same",
+   "top": [
+    "Compensation Analyst",
+    "Senior Global Compensation Analyst",
+    "Deal Desk & GTM Compensation Analyst",
+    "Compensation Analyst",
+    "Senior Compensation Analyst",
+    "Compensation Analyst (Part-Time)"
+   ]
+  },
+  {
+   "q": "Graduate Electrical Engineer",
+   "widened": "electrical engineer",
+   "label": "same",
+   "top": [
+    "Graduate Electrical Engineer",
+    "Electrical Engineer, Hardware",
+    "Electrical Engineer",
+    "Senior Electrical Engineer",
+    "Electrical Engineer",
+    "Electrical Engineer"
+   ]
+  },
+  {
+   "q": "Graduate Nurse Emergency, Allegheny General",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Graduate Admissions & Student Administration Specialist",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Graduate Talent (Cloud Application Development Engineer)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Graduate Talent (Lab Engineer)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Graduate Geotechnical Engineer",
+   "widened": "geotechnical engineer",
+   "label": "same",
+   "top": [
+    "Staff Geotechnical Engineer",
+    "Geotechnical Engineer - Professional Engineer",
+    "Graduate Geotechnical Engineer",
+    "Geotechnical Engineer",
+    "Entry- Level Geotechnical Engineer",
+    "Senior Geotechnical Engineer"
+   ]
+  },
+  {
+   "q": "Graduate Engineer",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Graduate Structural Engineer",
+   "widened": "structural engineer",
+   "label": "same",
+   "top": [
+    "Structural Engineers and Designers",
+    "Structural Engineers and Designers",
+    "Structural Engineers and Designers",
+    "Structural Engineers and Designers",
+    "Structural Engineers and Designers",
+    "Structural Engineer"
+   ]
+  },
+  {
+   "q": "Graduate Jeweler Associate Instructor",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Graduate Product Engineer",
+   "widened": "product engineer",
+   "label": "same",
+   "top": [
+    "Lead Product Engineer",
+    "Sr Product Engineer(光纤连接器）",
+    "Founding Product Engineer",
+    "Technical Product Engineer",
+    "Product Engineer",
+    "Product Engineer"
+   ]
+  },
+  {
+   "q": "Graduate Research Coordinator",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Graduate Intern - Project Engineer",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Interim - Azure Data Platform Engineer",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Interim gruppchef - Lokalvård",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Interim HRM-businesspartner",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Interim Financial Controller",
+   "widened": "financial controller",
+   "label": "same",
+   "top": [
+    "Financial Controller - Operating Company Finance - Associate",
+    "Financial Controller",
+    "Senior Manager, Market / Entity Financial Controllers",
+    "Senior Manager, Market / Entity Financial Controllers (Global)",
+    "Financial Controller",
+    "Financial Controller"
+   ]
+  },
+  {
+   "q": "Interim Park Manager",
+   "widened": "park manager",
+   "label": "same",
+   "top": [
+    "Park Manager",
+    "Interim Park Manager"
+   ]
+  },
+  {
+   "q": "Interim Dietary Supervisor",
+   "widened": "dietary supervisor",
+   "label": "same",
+   "top": [
+    "Interim Dietary Supervisor",
+    "Dietary Supervisor - Shore Home East (Buehler House)",
+    "Dietary Supervisor",
+    "Dietary Supervisor",
+    "Dietary Supervisor",
+    "Dietary Supervisor (DS) - Part-Time (PT) - Timmins"
+   ]
+  },
+  {
+   "q": "Interim Choir Director and Organist",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Interim IT and Internal Infrastructure Lead",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Interim Planning Manager, Scandinavia",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Interim Support Lead Part Time",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Interim verksamhetschef inom fastighetsdrift till Skåne",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Interim Senior Digital Campaigner",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Interim Plant Manager",
+   "widened": "plant manager",
+   "label": "same",
+   "top": [
+    "Plant Manager",
+    "Plant Manager",
+    "Plant Manager",
+    "Plant Manager, Behind-the-Meter (BTM) Power Generation",
+    "Plant Manager",
+    "Plant Manager"
+   ]
+  },
+  {
+   "q": "Interim Production Manager",
+   "widened": "production manager",
+   "label": "same",
+   "top": [
+    "Production Manager"
+   ]
+  },
+  {
+   "q": "INTERIM CHIEF PROGRAM OFFICER",
+   "widened": "chief program officer",
+   "label": "same",
+   "top": [
+    "INTERIM CHIEF PROGRAM OFFICER",
+    "Interim Chief Program Officer",
+    "Chief Program Officer",
+    "Deputy Chief Program Officer - Strategy & Systems",
+    "Deputy Chief Program Officer - Program Operations & Resilience"
+   ]
+  },
+  {
+   "q": "Interim Operational Performance Lead EMEA",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Interim Head of Reporting & Controlling",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Interim Corporate Controller",
+   "widened": "corporate controller",
+   "label": "same",
+   "top": [
+    "Corporate Controller",
+    "Corporate Controller",
+    "Corporate Controller",
+    "Corporate Controller",
+    "Corporate Controller",
+    "Interim Corporate Controller"
+   ]
+  },
+  {
+   "q": "Interim vulploegleider Schijndel",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Medical Sonographer",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Software Engineer I",
+   "widened": "software engineer",
+   "label": "same",
+   "top": [
+    "Full-Stack Software Engineer - FinTech",
+    "Senior Software Engineer",
+    "Software Engineer /  Principal Software Engineer - Cyber",
+    "AI Software Engineer",
+    "Software Engineer II (Backend) - Consumer Intelligence & Engagement",
+    "Senior Software Engineer (Backend) - Consumer Intelligence & Engagement"
+   ]
+  },
+  {
+   "q": "Lead Specialty Software Engineer",
+   "widened": "specialty software engineer",
+   "label": "same",
+   "top": [
+    "Lead Specialty Software Engineer",
+    "Lead Specialty Software Engineer – Macro Pricing Technology",
+    "Lead Specialty Software Engineer, Fixed Income Electronic Trading Data Platform",
+    "Lead Specialty Software Engineer Calypso Trading Platform | Java | Capital Markets Technology",
+    "Lead Specialty Software Engineer, CDS Trading & Data Analytics",
+    "Lead Specialty Software Engineer, Credit Electronic Trading UI"
+   ]
+  },
+  {
+   "q": "Lead Java Software Engineer",
+   "widened": "java software engineer",
+   "label": "same",
+   "top": [
+    "Lead Java Software Engineer",
+    "Lead Java Software Engineer- Trade Management Platform",
+    "Lead Specialty Java Software Engineer | OpenLink Endur | Commodities Trading Technology",
+    "Lead Specialty Java Software Engineer – Enterprise Data Platforms | Data Marketplace",
+    "Java Software Engineer",
+    "Java Software Engineer + Inglés (100% teletrabajo)"
+   ]
+  },
+  {
+   "q": "Senior Software Engineer, North Foundation",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Software Engineer - Infrastructure",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Lead Software Engineer - AI",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Software Engineer- Python & Django",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Lead Engineer - Drive Controls Software",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Software Engineer, Infrastructure",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Software Eng",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Data Engineer-SG",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Data Center Support Services Technician",
+   "widened": "data center support services technician",
+   "label": "same",
+   "top": [
+    "Senior Data Center Support Services Technician",
+    "Senior Data Center Support Services Technician",
+    "Lead Data Center Support Services Technician",
+    "Senior Data Center Support Services Technician",
+    "Lead Data Center Support Services Technician",
+    "Lead Data Center Support Services Technician"
+   ]
+  },
+  {
+   "q": "Senior Data Engineer",
+   "widened": "data engineer",
+   "label": "same",
+   "top": [
+    "Senior Data Engineer-SG",
+    "IN_Associate_ Databricks Senior Data Engineer_GCC_Advisory_Bangalore",
+    "IN_Senior Associate_Databricks Senior Data Engineer_GCC_Advisory_Bangalore",
+    "Senior Data Engineer",
+    "Lead Data Engineer",
+    "Sr Data Engineer"
+   ]
+  },
+  {
+   "q": "Lead Data Engineer",
+   "widened": "data engineer",
+   "label": "same",
+   "top": [
+    "Senior Data Engineer-SG",
+    "IN_Associate_ Databricks Senior Data Engineer_GCC_Advisory_Bangalore",
+    "IN_Senior Associate_Databricks Senior Data Engineer_GCC_Advisory_Bangalore",
+    "Senior Data Engineer",
+    "Lead Data Engineer",
+    "Sr Data Engineer"
+   ]
+  },
+  {
+   "q": "Senior Project Engineer",
+   "widened": "project engineer",
+   "label": "same",
+   "top": [
+    "Project Engineer",
+    "Intern（Associate Project Engineer-Solutions)",
+    "Senior Project Engineer",
+    "Field project Engineer -iraq On site",
+    "Project Engineer (HVAC)",
+    "Project Engineer"
+   ]
+  },
+  {
+   "q": "Financial Services Representative II",
+   "widened": "financial services representative",
+   "label": "same",
+   "top": [
+    "Financial Services Representative",
+    "Financial Services Representative - Merrill Wealth Management",
+    "Financial Services Representative - Merrill Wealth Management",
+    "Financial Services Representative - Merrill Wealth Management",
+    "Financial Services Representative - Bilingual Spanish - Merrill Wealth Management",
+    "Financial Services Representative - Universal Banker - Kirkland"
+   ]
+  },
+  {
+   "q": "Sr. Financial Advisor - CIRO-MFD/AMF",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Sr Manager, Tax",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Indirect Tax Specialist",
+   "widened": "indirect tax specialist",
+   "label": "same",
+   "top": [
+    "Senior Indirect Tax Specialist",
+    "Indirect Tax Specialist",
+    "Indirect Tax Specialist",
+    "Indirect Tax Specialists (GST) Manager/Senior Manager | Tax, Reporting and Innovation",
+    "Regional Indirect Tax Specialist APAC",
+    "Indirect Tax Specialist"
+   ]
+  },
+  {
+   "q": "Senior Analyst, Group tax",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "JR Tax Analyst - Tax Operations",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Tax Manager",
+   "widened": "tax manager",
+   "label": "same",
+   "top": [
+    "Tax Manager, Trust & Estate - Private Client Services (PCS)",
+    "Tax Manager",
+    "Tax Manager, Construction",
+    "Tax Manager",
+    "Senior Tax Manager",
+    "Tax Manager - Corporations"
+   ]
+  },
+  {
+   "q": "Senior Account Executive, Enterprise",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Account Executive - FSI",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Sr. Business Analyst",
+   "widened": "business analyst",
+   "label": "same",
+   "top": [
+    "业务分析师(Business Analyst)",
+    "Sr. Business Analyst",
+    "Acceleration Center Healthcare Business Analyst - Senior Associate",
+    "Acceleration Center Healthcare Business Analyst - Experienced Associate",
+    "Senior Business Analyst",
+    "Business Analyst/ Product Owner Senior"
+   ]
+  },
+  {
+   "q": "Senior Business Analyst",
+   "widened": "business analyst",
+   "label": "same",
+   "top": [
+    "业务分析师(Business Analyst)",
+    "Sr. Business Analyst",
+    "Acceleration Center Healthcare Business Analyst - Senior Associate",
+    "Acceleration Center Healthcare Business Analyst - Experienced Associate",
+    "Senior Business Analyst",
+    "Business Analyst/ Product Owner Senior"
+   ]
+  },
+  {
+   "q": "Senior Business Strategy Analyst",
+   "widened": "business strategy analyst",
+   "label": "same",
+   "top": [
+    "Senior Business Strategy Analyst",
+    "Business Strategy Analyst",
+    "Senior Aviation Business Strategy Analyst",
+    "Sr. Business Strategy Analyst, bilingual in Korean"
+   ]
+  },
+  {
+   "q": "Senior Business Analyst (Senior Consultant)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior IT Business Analyst (SAP/ERP)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Sr Business Intelligence Analyst",
+   "widened": "business intelligence analyst",
+   "label": "same",
+   "top": [
+    "Business Intelligence Analyst",
+    "Senior Business Intelligence Analyst",
+    "Sr Business Intelligence Analyst",
+    "Business Intelligence Analyst - Retail Banking Construction",
+    "Senior Business Intelligence Analyst (Credit Portfolio Monitoring)",
+    "Principal Business Intelligence Analyst"
+   ]
+  },
+  {
+   "q": "Sr. Business Continuity Analyst",
+   "widened": "business continuity analyst",
+   "label": "same",
+   "top": [
+    "Sr. Business Continuity Analyst",
+    "Business Continuity Analyst / Operations Analyst - Active Top Secret required",
+    "Disaster Recovery / Business Continuity Analyst",
+    "Business Continuity Analyst, Principal",
+    "Business Continuity Analyst Sr.  - Active TS/SCI required",
+    "Business Continuity Analyst_6+ Yrs_Pune"
+   ]
+  },
+  {
+   "q": "Senior IT Business Analyst",
+   "widened": "it business analyst",
+   "label": "same",
+   "top": [
+    "Associate Analyst Systems IT - Business Analyst",
+    "Senior IT Business Analyst (SAP/ERP)",
+    "Senior IT Business Analyst",
+    "Senior IT Business Analyst",
+    "IT Business Analyst",
+    "Senior IT Business Analyst ( Manufacturing Execution System )"
+   ]
+  },
+  {
+   "q": "Senior Corporate Security Operations Analyst",
+   "widened": "corporate security operations analyst",
+   "label": "same",
+   "top": [
+    "Senior Corporate Security Operations Analyst",
+    "Senior Corporate Security Operations Analyst"
+   ]
+  },
+  {
+   "q": "Senior Physical Security Specialist",
+   "widened": "physical security specialist",
+   "label": "same",
+   "top": [
+    "Senior Physical Security Specialist",
+    "Physical Security Specialist",
+    "PHYSICAL SECURITY SPECIALIST",
+    "Physical Security Specialist",
+    "Physical Security Specialist (Senior Technical Advisor)",
+    "Physical Security Specialist (TSCM)"
+   ]
+  },
+  {
+   "q": "Senior Product Security Engineer",
+   "widened": "product security engineer",
+   "label": "same",
+   "top": [
+    "Senior Product Security Engineer",
+    "Senior Product Security Engineer",
+    "Product Security Engineer - Cyber security - IEC 62443",
+    "Staff Product Security Engineer",
+    "Product Security Engineer",
+    "Senior Product Security Engineer"
+   ]
+  },
+  {
+   "q": "Senior Software Engineer (Security)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Security Assistant Manager",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Building Operator",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Account Executive, Columbus (OH)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Assistant Store Manager",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Bilingual Skilled Trades Recruiter",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Technical Project Coordinator",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Service Manager",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Recruitment and Retention Analyst",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "M4100: Financial Accountant",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Cashier - Cage PT",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Electrical Lead, Global Data Centre Projects",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Service Specialist Technician",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Director of Growth Marketing",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Internal Auditor",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Project Purchasing Assistant_ M",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Driver - CDL A Shuttle",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Personal Banking Associate Trainee",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Head of Global Marketing_MPIN",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "People Systems Administrator",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "High-Performance Computing Linux Systems Administrator",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Director of Sales",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Workers' Compensation Attorney",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Partnership Management Advisor -LIWAY Project",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Host (Administrator)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "ACM_ADAS_Electronics Lead Engineer",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Class B Refrigeration Operator",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Associate Manager",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Termite Technician",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Hotel Cleanliness Supervisor (Floor)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Digital Press Operator 2nd Shift",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Warehouse Associate - CONV",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Manager of Graduate Programs Operations",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "NIH GREAT Graduate Assistant",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Product Experience Program Manager",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "ACM_ADAS_Technical Lead",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "SUPERVISORY ATTORNEY ADVISOR (GENERAL)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Clerk (Status Call)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Paralegal, Enterprise Risk",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Full Time Courtesy Clerk",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Guest Experience Supervisor",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Pricing Clerk",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Workers Compensation Associate Claim Representative",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Physical Therapist -PRN",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Intermediate AE (Power Module)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "AI Scientist",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Executive Compensation Lead",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "VP Business Banking Development Officer",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Social Media Intern",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "INTAKE DIRECTOR",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Self-Managed Care Training Materials Consultant",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Attorney Adviser (Contract)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Aircraft Mechanic (CH147F)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Unit Head - Doe Expense",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Logistics Planning Analyst – Graduate Program",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Service Coordinator",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Engagement Coordinator and Office Administrator (Interim)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "ODRC Program Operations Manager",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Program Administrator, Research",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Recruitment Coordinator",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Business Office Manager Senior Living",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Manager Customer Financial Services",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "[SX/EIT-MM] SAP Consultant Intern",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Database Administrator (Senior)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Full Time Mid Shift Warehouse",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Paralegal - Real Estate",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Child Support Attorney",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Client Account Manager, Mid-Market, Germany",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Tax Resolution Advocate - Future Opportunities",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Member of Technical Staff, Design Engineer",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Physical Therapist – Outpatient - Ortho/Neuro",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "G&A Recruiter",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Account Executive, Yourgi Connect",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Founding Enterprise Account Executive",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Customs Supervisor",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Project Manager Digital Business Innovation (m/f/x)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Claims Data Processing Reviewer",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Heavy Equipment Mechanic",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "[COR] Social Media Intern",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Warehouse Operative - PM Shift",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Associate Staff Engineer - Java Developer",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Security Manager",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "IN_Senior Associate_Master Data Management_GCC_Advisory_Bangalore",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Supervisor, Behavioral Health Residential Services",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Production Staff / Driver",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "GNC Hardware Engineer III - Raven",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Community Engagement Intern",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Software Engineer – Mainframe AVP",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Operation Assistant _Admin & Store",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Innovation Attorney - Labor and Employment",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Medical Assistant Internal Medicine",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Enterprise Account Executive, UK",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Data Architect",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Commercial Account Executive - Benelux",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "APAC Regional Total Rewards Leader",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Warehouse Order Selector, Night",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Agile Product Owner – Wellpoint Federal",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "General Liability Attorney",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Data Scientist Journeyman",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Warehouse Order Selector",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "SAP Consultant_PS_RBCW",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Psychology teacher (AP) (Chinese bilingual)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Associate Director - Design Management",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Inventory Clerk",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Fixed Income Investment Analyst",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Warehouse & Inventory Supervisor",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Manager, Pharma Commercial Operations (Onsite)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "LVC Integration Lead",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Automotive Mechanic",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Electronic Cable Technician",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "New Business Account Executive - DACH",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Assistant Manager",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Cyber Security Architect",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Part-Time House Manager / Family Assistant",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Cashier - Pizza Maker (06194) Full/Part-time",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Manager, Customer Success",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Business Analyst, North Asia",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Account Executive, Strategic",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Tech Trainee",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Tax & Treasury Lead (MC)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Diesel Mechanic - Field Service Technician",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "CDL A Local Delivery Truck Driver-Earn up to $105k/year",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Level 2 Assistant Manager(06895) - 409 E. TX-114 Ste. 700",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Equipment Operator - Baler South San Francisco",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Business Analyst Assurance Confirmé - Services Financiers - Angers",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Cook - The Little Nell - Winter",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "China – Manufacturing Equipment Maintenance Technician (T)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Cybersecurity CloudOps Threat and Incident Response Lead",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Consultant Psychiatrist - Prison Mental Health | Perth, WA",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Structures Engineer III – New Glenn (GS3)(Fixed-Term)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Associate Analyst Systems IT - Business Analyst",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Enterprise Account Executive US Central (Remote US Central)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Mobility Co-Founder / Head of Product (100 % remote) (m/f/d)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Deputy Manager - Agency Management (Pre-Charge Off)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal/Senior Transport Planner (Development Planning) - Birmingham",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Senior Account Executive, Tampa Bay / FL Central Gulf Coast (FL)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal Technical Product Manager, Clinical Decision Support",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "DON Health and Wellness Director RN Senior Living",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Cashier - Pizza Maker (05423) Part/Full time",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Patient Care Nursing Assistant - Acute Care Cardiac Telemetry and Complex Medical",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Intern - Digital Media & Graphic Design",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "VP, Technology & Operations Executive Recruiter, India",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Principal Scientist, In Vitro and In Vivo Pharmacology",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Overnight Prep Cook - Ruta Maya Coffee | Austin Airport (AUS)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Country Monitoring, Evaluation, Accountability and Learning (MEAL) Manager",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Aerospace Technical Sales (100 % remote) (m/f/d)",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Pharmacy Services Coordinator – Pharmacy Benefit Manager",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "EC Teacher Assistant - Interim @ Costner Elementary Leadership Academy",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "Local CDL-A Truck Driver -No Touch, Dedicated Freight",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "RMG Office Assistant - Women's Health Services",
+   "widened": null,
+   "label": "refused"
+  },
+  {
+   "q": "27-1749 Mental Health Therapist AMHS/Outreach Case Management - $2,000 or $4,000 Sign On Bonus!",
+   "widened": null,
+   "label": "refused"
+  }
+ ]
+}

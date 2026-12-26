@@ -43,6 +43,7 @@
     "matchesSearchedRemote": "Buscamos puestos de {{role}} en remoto en {{place}} en las bolsas de empleo de las empresas —la ocupación y el lugar que indica este currículum— y ordenamos con la misma puntuación de ajuste determinista que tu informe.",
     "applyUndo": "No envié la solicitud",
     "applyUndone": "Deshecho. Tu seguimiento está como antes.",
-    "applyUndoFailed": "No se pudo deshacer. Revisa el estado de este empleo en tu cuenta."
+    "applyUndoFailed": "No se pudo deshacer. Revisa el estado de este empleo en tu cuenta.",
+    "trySimilarSearch": "Prueba una búsqueda parecida: «{{q}}» — {{n}} vacantes"
   }
 }

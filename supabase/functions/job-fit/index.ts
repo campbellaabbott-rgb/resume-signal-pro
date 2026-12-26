@@ -35,6 +35,7 @@ import { searchTerms } from "./search-terms.ts";
 import { postingMinYears } from "./min-years.ts";
 import { spendAddressKey } from "../_shared/model-spend-gate.ts";
 import { unscoredReason, type UnscoredReason } from "./score-rows.ts";
+import { chipsWorthShowing } from "./chip-filter.ts";
 
 // 2026-10-09.1: a reader's allowance is keyed on the platform's address, hourly (S8-062).
 // 2026-10-09.1 (wave3/board-data-ingest): the fit score is capped at 100 (_shared/fit-score.ts, L8-13).
@@ -48,7 +49,8 @@ import { unscoredReason, type UnscoredReason } from "./score-rows.ts";
 // 2026-12-22.2 (Check fit round 2, fix/1222-checkfit-r2): fit-batch's chips go through _shared/fit-score.ts skillsToName: never the ad's headings, hiring steps, pay, benefits or location line ("job description", "requirements", "retail" from a "Location:" line), specific terms first; the score is unchanged. fit-terms' years read month ranges and merge overlapping roles.
 // 2026-12-23.1 (Check fit round 6, fix/1223-checkfit-r6): a reader's own Check fit (one id, not marked `rank: true`) spends from its own hourly row (own:<address>, FIT_OWN_CLICK_HOUR), so the board's background ranking can no longer use up the click; the ranking's row and cap are unchanged.
 // 2026-12-24.1 (résumé matching accuracy, fix/1224-match-accuracy, fit-accuracy report 2026-12-24): fit-terms reads the place on far more headers (resume-place.ts 2026-12-24.1: "Leeds LS11", "Bristol |", "Co. Cork", "Joondalup WA 6027", "10115 Berlin", "detroit mi 48205"; "Perth, WA" is Australia), puts a stated objective's role first and, when no term is found, searches the résumé's own title line (search-terms.ts), and says which (`termsSource`, additive). fit-batch reads a posting's minimum years from its description when the stored column is null (min-years.ts). Corpora: src/test/match-1224/.
-const FN_BUILD = "job-fit.2026-12-24.1";
+// 2026-12-26.1 (Check fit round 11, fix/1226-checkfit-r11): fit-batch's chips leave out generic words ("development", "client", "reporting", "portfolio") and names of jobs ("accountant", "controller", the posting's own title) before the four and six are cut (chip-filter.ts, corpus src/test/fit-1226-r11/chip-corpus.json: 2,514 chips on 131 postings, no skill dropped); the score is unchanged. The select reads the title for it.
+const FN_BUILD = "job-fit.2026-12-26.1";
 
 // x-rb-bucket is deliberately NOT in Allow-Headers: a browser cannot send it,
 // and a server caller does not preflight.
@@ -184,7 +186,7 @@ Deno.serve(async (req) => {
       // TITLE ("Senior…" ⇒ senior), which is a guess about the employer's
       // wording, while min_years is a number the posting printed. A demotion
       // has to be able to point at the sentence it came from.
-      const { data: rows, error } = await client.from("job_board_postings").select("id, description, min_years").in("id", ids);
+      const { data: rows, error } = await client.from("job_board_postings").select("id, title, description, min_years").in("id", ids);
       if (error) throw error;
       const fits: Record<string, number | null> = {};
       // Beside each null, why (S14X-052): an additive key, so a bundle that
@@ -207,7 +209,8 @@ Deno.serve(async (req) => {
           const why = unscoredReason(r.description, f.pct, resumeScan.terms.length);
           fits[r.id] = why === "no_resume_terms" ? null : f.pct;
           if (why) unscored[r.id] = why;
-          const lack = skillsToName(r.description, f.missing), have = skillsToName(r.description, f.matched);
+          // Generic words and names of jobs are left out before the cut, so a real skill fills the place (round 11).
+          const lack = chipsWorthShowing(skillsToName(r.description, f.missing), r.title), have = chipsWorthShowing(skillsToName(r.description, f.matched), r.title);
           if (lack.length > 0) missing[r.id] = lack.slice(0, 4);
           if (have.length > 0) matched[r.id] = have.slice(0, 6);
           scored++;

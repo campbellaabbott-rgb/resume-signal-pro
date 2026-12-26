@@ -138,6 +138,8 @@ import { isBoardCategory } from "@/lib/job-board-categories";
 import { honourPendingSkipLink } from "@/lib/skip-link";
 import { agentPrompt, agentDeepLink, toSearchJobsArgs, searchPrompt, copyText, rememberedHostName, rememberedHostChoice, rememberHostName, setupPath, isWithheldSource, withheldVendorLabels, type HandoffJob, type SearchSort } from "@/lib/agent-handoff";
 import { systemLabel } from "@/lib/listing/apply-url";
+import { widenTitleQuery } from "@/lib/similar-search";
+import { chipsWorthShowing } from "../../supabase/functions/job-fit/chip-filter";
 import { SaveFromLinkPrompt, saveRequestFrom } from "@/components/jobs/SaveFromLinkPrompt";
 import { MCP_CHOOSER_HOSTS } from "@/config/mcp-tools";
 
@@ -4226,7 +4228,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       fitText = fitText ?? latestScan?.resume_text ?? null;
       if (fitText) {
         const { data: fit } = await supabase.functions.invoke("application-fit", {
-          body: { jobPosting: description, resumeText: fitText },
+          body: { jobPosting: description, resumeText: fitText, jobId: job.id },
         });
         if ((fit as { success?: boolean })?.success) {
           const { pct, missing } = (fit as { data: { pct: number | null; missing: string[] } }).data;
@@ -8457,7 +8459,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // countOnly calls, cached per filter signature) and offer it as a button —
   // an actionable exit instead of a dead end. Feeds the same honest instinct
   // as the zero-result telemetry: never pad results, just say what would work.
-  const [widenHelp, setWidenHelp] = useState<Array<{ key: string; label: string; count: number; capped: boolean; clear: () => void }> | null>(null);
+  const [widenHelp, setWidenHelp] = useState<Array<{ key: string; label: string; count: number; capped: boolean; clear: () => void; similar?: boolean }> | null>(null);
   /**
    * DID THE PROBE ACTUALLY MEASURE EVERY FILTER IT IS ABOUT TO SPEAK FOR?
    *
@@ -8605,8 +8607,28 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       RELAX[`mode:${m}`] = { workMode: withoutMode(filterState.workMode, m), remoteOnly: false };
     }
     const candidates = relaxableFilters.slice(0, zeroTarget ? 4 : 2);
+    // TRY A SIMILAR SEARCH (round 11). "staff accountant" in Chicago ended at
+    // 2 results with only "Remove 'staff accountant' — 7,957 openings", which
+    // drops the job itself. The job alert mail's rule (src/lib/similar-search,
+    // the digest's widenTitleQuery verbatim) takes the level off instead:
+    // "accountant" there reaches 23. One more probe, counted exactly as the
+    // removals are, and offered only when it beats this page like them. It is
+    // not a filter, so it stays out of widenComplete's "we checked each one".
+    const similarQ = filterState.q ? widenTitleQuery(filterState.q) : null;
     let cancelled = false;
     (async () => {
+      // Asked alongside the removals, the same countOnly read with q swapped;
+      // a failed read is no measurement and leaves the button out.
+      const similarProbe = similarQ && similarQ !== filterState.q.trim().toLowerCase()
+        ? invokeBoard<{ total?: number; relatedTotal?: number; countCapped?: boolean; relatedCapped?: boolean }>({
+            action: "list", countOnly: true, includeFacets: false,
+            ...boardFilterBody({ ...filterState, q: similarQ }),
+            noIntent: noIntent || undefined,
+          }).then(({ data: r, error: e }) => (e || r == null ? null : {
+            key: "q:similar", label: similarQ, clear: () => setQ(similarQ), similar: true,
+            count: (r.total ?? 0) + (r.relatedTotal ?? 0), capped: r.countCapped === true || r.relatedCapped === true,
+          }), () => null)
+        : Promise.resolve(null);
       const probed = await Promise.all(candidates.map(async (c) => {
         try {
           // countCapped was dropped by the type parameter, so a relaxation
@@ -8639,6 +8661,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         } catch { return null; }
       }));
       const results = probed.filter((r): r is NonNullable<typeof r> => r !== null);
+      const similarResult = await similarProbe;
       // A RELAXATION MUST BEAT THE PAGE IT IS OFFERED ON. `count > 0` is the
       // right floor for a zero result and far too low for a terminal one: at
       // the foot of eleven results, "drop the pay floor — 11 openings" widens
@@ -8646,7 +8669,11 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       // surface strictly more than this search already reached.
       const floor = zeroTarget ? 0 : pageTotalCount;
       if (!cancelled) {
-        setWidenHelp(results.filter((r) => r.count > floor).sort((a, b) => b.count - a.count));
+        // The similar search leads: it keeps the job the visitor asked for.
+        setWidenHelp([
+          ...(similarResult && similarResult.count > floor ? [similarResult] : []),
+          ...results.filter((r) => r.count > floor).sort((a, b) => b.count - a.count),
+        ]);
         // WHAT THE EMPTY ARRAY IS ALLOWED TO MEAN. Only when every candidate
         // answered AND the candidates were the whole active filter set may the
         // card say the relaxations were checked and refuted. Two of five chips
@@ -12441,9 +12468,13 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   : t("jobsPage.zeroBody", "We only list postings read from employers' own hiring systems — nothing gets padded in. Loosening one filter helps:")}
               </p>
               <div className="flex flex-wrap justify-center gap-2">
-                {(widenHelp ?? []).map((s) => (
+                {(widenHelp ?? []).map((s) => !s.similar ? (
                   <Button key={s.key} size="sm" variant="outline" className="h-auto max-w-full whitespace-normal" onClick={s.clear}>
                     {t("jobsPage.zeroRemove", "Remove {{label}} — {{n}} openings", { label: s.label, n: `${fmtCount(s.count)}${s.capped ? "+" : ""}` })}
+                  </Button>
+                ) : (
+                  <Button key={s.key} size="sm" variant="outline" onClick={s.clear} className="h-auto max-w-full whitespace-normal" data-similar-search="">
+                    {t("boardUi.trySimilarSearch", "Try a similar search: “{{q}}” — {{n}} openings", { q: s.label, n: `${fmtCount(s.count)}${s.capped ? "+" : ""}` })}
                   </Button>
                 ))}
                 {widenHelp === null && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
@@ -13090,8 +13121,9 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   // A posting checked on its own shows its answer with ranking off too.
                   const shownFit = fitRanking || checkedIds.has(job.id);
                   const fit = shownFit ? fits[job.id] : undefined;
-                  const gaps = shownFit ? (misses[job.id] ?? []) : [];
-                  const strengths = shownFit ? (hits[job.id] ?? []) : [];
+                  // Generic words and job names are no chip (round 11; job-fit 2026-12-26.1 does it too).
+                  const gaps = shownFit ? chipsWorthShowing(misses[job.id] ?? [], job.title) : [];
+                  const strengths = shownFit ? chipsWorthShowing(hits[job.id] ?? [], job.title) : [];
                   // Calibrated on live data: full JDs are keyword-dense, so a
                   // strong same-field resume covers ~20-24% of recognized terms
                   // and a cross-field one ~3%. Show a qualitative tier (precise
@@ -13110,7 +13142,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                     {crossesSeam && (
                       <li aria-hidden="true" className="flex items-center gap-3 py-1">
                         <span className="flex-1 h-px bg-border" />
-                        <span className="text-[11px] text-muted-foreground whitespace-nowrap">
+                        <span className="min-w-0 text-center text-[11px] text-muted-foreground">
                           {t("jobsPage.relatedSeam", "Exact matches end here — below matched in posting text only")}
                         </span>
                         <span className="flex-1 h-px bg-border" />
@@ -13125,7 +13157,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                     {gi === newSinceIndex && (
                       <li aria-hidden="true" className="flex items-center gap-3 py-1">
                         <span className="flex-1 h-px bg-border" />
-                        <span className="text-[11px] text-muted-foreground whitespace-nowrap">
+                        <span className="min-w-0 text-center text-[11px] text-muted-foreground">
                           {t("jobsPage.seenLastVisit", "posted before your last visit")}
                         </span>
                         <span className="flex-1 h-px bg-border" />
@@ -13639,9 +13671,13 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                           so a button here always offers more than the visitor
                           already has. */}
                       <div className="flex flex-wrap justify-center gap-2">
-                        {(widenHelp ?? []).map((s) => (
+                        {(widenHelp ?? []).map((s) => !s.similar ? (
                           <Button key={s.key} size="sm" variant="outline" className="h-auto max-w-full whitespace-normal" onClick={s.clear}>
                             {t("jobsPage.zeroRemove", "Remove {{label}} — {{n}} openings", { label: s.label, n: `${fmtCount(s.count)}${s.capped ? "+" : ""}` })}
+                          </Button>
+                        ) : (
+                          <Button key={s.key} size="sm" variant="outline" onClick={s.clear} className="h-auto max-w-full whitespace-normal" data-similar-search="">
+                            {t("boardUi.trySimilarSearch", "Try a similar search: “{{q}}” — {{n}} openings", { q: s.label, n: `${fmtCount(s.count)}${s.capped ? "+" : ""}` })}
                           </Button>
                         ))}
                       </div>

@@ -114,6 +114,7 @@ describe("fit-terms answers the place beside the terms", () => {
   });
 
   it("names its build", () => {
-    expect(src).toMatch(/const FN_BUILD = "job-fit\.2026-12-24\.1"/);
+    // 2026-12-26.1: Check fit round 11 (chips without generic words or job names).
+    expect(src).toMatch(/const FN_BUILD = "job-fit\.2026-12-26\.1"/);
   });
 });

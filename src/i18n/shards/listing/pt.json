@@ -112,6 +112,8 @@
     "otherFields": "Outras áreas",
     "bakedPostings": {
       "title": "Vagas com página própria"
-    }
+    },
+    "fitNoDescriptionSite": "O site da {{company}} não compartilha a descrição completa. Cole-a do anúncio para pontuar, ou candidate-se lá.",
+    "fitTheEmployer": "empresa"
   }
 }

@@ -43,6 +43,7 @@
     "matchesSearchedRemote": "Hinanap ang mga remote na trabahong {{role}} sa {{place}} sa mga live na job board ng mga kumpanya — ang trabaho at lugar na sinasabi ng résumé na ito — saka inayos gamit ang parehong deterministikong fit scoring ng iyong ulat.",
     "applyUndo": "Hindi ako nag-apply",
     "applyUndone": "Na-undo na. Ang iyong tracker ay tulad ng dati.",
-    "applyUndoFailed": "Hindi ito na-undo. Tingnan ang status ng trabahong ito sa iyong account."
+    "applyUndoFailed": "Hindi ito na-undo. Tingnan ang status ng trabahong ito sa iyong account.",
+    "trySimilarSearch": "Subukan ang katulad na paghahanap: “{{q}}” — {{n}} opening"
   }
 }

@@ -58,7 +58,7 @@ describe("the board has no description", () => {
     expect(open.textContent).toContain("(opens in a new tab)");
     expect(within(sheet()).getByLabelText("Paste its description")).toBeTruthy();
     expect(within(sheet()).queryByRole("button", { name: "Full report" }), "the report cannot score it either").toBeNull();
-    expect(within(sheet()).getByRole("status").textContent).toContain("paste it below");
+    expect(within(sheet()).getByRole("status").textContent).toContain("Paste it from the posting"); // round 11: the employer's site, named
     expect(p.score).toHaveBeenCalledTimes(1);
   });
 

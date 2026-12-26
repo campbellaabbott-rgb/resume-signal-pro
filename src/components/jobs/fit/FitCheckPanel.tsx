@@ -19,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import { Check, ExternalLink, FileUp, Loader2, RotateCcw, Sparkles, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { chipsWorthShowing } from "../../../../supabase/functions/job-fit/chip-filter";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
   accountMatchingResume, heldClickLimit, fitTierOf, holdClickLimit, forgetKeptResume, keepOnDevice, keptResume, MIN_RESUME_CHARS, readResumeFile,
@@ -387,7 +388,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
   );
 
   const reportButton = (variant: "secondary" | "default" = "secondary") => (
-    <Button variant={variant} className="w-full sm:w-auto" disabled={reportBusy} onClick={() => void fullReport()} data-fit-report="">
+    <Button variant={variant} wrap className="w-full sm:w-auto" disabled={reportBusy} onClick={() => void fullReport()} data-fit-report="">
       {reportBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <FileText className="h-4 w-4" aria-hidden="true" />}
       {t("fitCheck.fullReport", "Full report")}
     </Button>
@@ -406,6 +407,11 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     if (!outcome) return null;
     if (outcome.kind === "score") {
       const tier = fitTierOf(outcome.pct);
+      // CHIPS THAT NAME A SKILL (round 11): job-fit leaves out generic words
+      // and job names from 2026-12-26.1; the same filter here covers a build
+      // that predates it. A list left empty by it says nothing, rather than
+      // "none of this posting's keywords", which the score would contradict.
+      const have = chipsWorthShowing(outcome.matched, job?.title), lack = chipsWorthShowing(outcome.missing, job?.title);
       return (
         <div className="space-y-3">
           {/* THE TIER ALONE, AS ON THE CARD (round 4). "Strong match · Keyword
@@ -417,21 +423,21 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
               {tier === "strong" ? t("jobsPage.matchStrong", "Strong match") : tier === "possible" ? t("jobsPage.matchPossible", "Possible match") : t("jobsPage.matchStretch", "Stretch")}
             </span>
           </p>
-          {outcome.matched.length > 0 ? (
+          {have.length > 0 ? (
             <div>
               <p className="text-xs font-semibold text-foreground">{t("fitCheck.have", "You already have")}</p>
               <ul className="mt-1 flex flex-wrap gap-1.5" data-fit-have="">
-                {outcome.matched.map((k) => <li key={k} className="rounded-md bg-success/10 px-2 py-0.5 text-xs text-success">{k}</li>)}
+                {have.map((k) => <li key={k} className="rounded-md bg-success/10 px-2 py-0.5 text-xs text-success">{k}</li>)}
               </ul>
             </div>
-          ) : (
+          ) : outcome.matched.length > 0 ? null : (
             <p className="text-xs text-muted-foreground">{t("fitCheck.noneMatched", "None of this posting's keywords are in your résumé yet.")}</p>
           )}
-          {outcome.missing.length > 0 && (
+          {lack.length > 0 && (
             <div>
               <p className="text-xs font-semibold text-foreground">{t("fitCheck.missing", "Add to compete, if you have them")}</p>
               <ul className="mt-1 flex flex-wrap gap-1.5" data-fit-missing="">
-                {outcome.missing.map((k) => <li key={k} className="rounded-md border border-dashed border-border px-2 py-0.5 text-xs text-foreground">{k}</li>)}
+                {lack.map((k) => <li key={k} className="rounded-md border border-dashed border-border px-2 py-0.5 text-xs text-foreground">{k}</li>)}
               </ul>
             </div>
           )}
@@ -447,7 +453,10 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
             ? t("fitCheck.unscoredTerms", "We hold this posting's description, but the scorer recognised no skill or tool in it (it reads English keywords only). That is no score, not a low one.")
             : stillAsking
             ? <span className="flex items-center gap-2" data-fit-still-asking=""><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{t("fitCheck.stillAsking", "Still getting this job's description…")}</span>
-            : t("fitCheck.unscoredNoDescription", "We couldn't get this job's description. Open the posting, copy its description and paste it below.")}
+            // Asked, and asked again (round 7), and still none: said plainly,
+            // naming the employer, with the two ways on (round 11). About 10
+            // of 478 Workday listings measured never carry one.
+            : t("listing.fitNoDescriptionSite", "{{company}}'s site doesn't share this job's full description. Paste it from the posting to score it, or apply there.", { company: job?.company || t("listing.fitTheEmployer", "The employer") })}
         </p>
       );
     }
@@ -501,7 +510,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
     if (kept === "device") return null;
     return (
       <div className="space-y-1" data-fit-keep="">
-        <Button variant="outline" size="sm" className="w-full sm:w-auto" disabled={kept === "saving"} onClick={() => void keep()} data-fit-keep-button="">
+        <Button variant="outline" size="sm" wrap className="w-full sm:w-auto" disabled={kept === "saving"} onClick={() => void keep()} data-fit-keep-button="">
           {kept === "saving" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           {t("fitCheck.keep", "Keep it for next time")}
         </Button>
@@ -526,7 +535,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
   const pasteDescription = (): ReactNode => (
     <div className="space-y-2" data-fit-paste-description="">
       {postingUrl && (
-        <Button asChild variant={stillAsking ? "outline" : "default"} className="w-full sm:w-auto">
+        <Button asChild variant={stillAsking ? "outline" : "default"} wrap className="w-full sm:w-auto">
           <a href={postingUrl} target="_blank" rel="noopener noreferrer" onClick={() => { awayForPosting.current = true; }} data-fit-open-posting="">
             <ExternalLink className="h-4 w-4" aria-hidden="true" /> {t("fitCheck.openPosting", "Open the posting")}
             <span className="sr-only"> {t("fitCheck.newTab", "(opens in a new tab)")}</span>
@@ -594,7 +603,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
       <div className="space-y-2">
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           {canTailor && (
-            <Button className="w-full sm:w-auto" onClick={() => (descUsed ? onTailor(job, descUsed) : onTailor(job))} data-fit-tailor="">
+            <Button wrap className="w-full sm:w-auto" onClick={() => (descUsed ? onTailor(job, descUsed) : onTailor(job))} data-fit-tailor="">
               <Sparkles className="h-4 w-4" aria-hidden="true" /> {t("fitCheck.tailor", "Tailor my résumé for this")}
             </Button>
           )}
@@ -641,7 +650,7 @@ export function FitCheckPanel(props: FitCheckPanelProps) {
           data-testid="fit-file-input"
           onChange={(e) => void onFile(e.target.files?.[0])}
         />
-        <Button onClick={() => fileInput.current?.click()} className="w-full sm:w-auto">
+        <Button onClick={() => fileInput.current?.click()} wrap className="w-full sm:w-auto">
           <FileUp className="h-4 w-4" aria-hidden="true" /> {t("fitCheck.chooseFile", "Choose your résumé file")}
         </Button>
         <p className="mt-2 text-xs text-muted-foreground">{t("fitCheck.dropHint", "or drop a PDF, Word (.docx) or text file here")}</p>

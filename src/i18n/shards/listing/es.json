@@ -112,6 +112,8 @@
     "otherFields": "Otras áreas",
     "bakedPostings": {
       "title": "Ofertas con página propia"
-    }
+    },
+    "fitNoDescriptionSite": "El sitio de {{company}} no comparte la descripción completa. Pégala desde la oferta para puntuarla, o postúlate allí.",
+    "fitTheEmployer": "la empresa"
   }
 }
