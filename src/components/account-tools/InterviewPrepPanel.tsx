@@ -26,15 +26,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { buildPrep, topicOf, type PrepItem, type PrepModel, type PrepQuestion } from "@/lib/interview-prep";
 import { rowIntel, type IntelRow } from "@/lib/tracker-intel";
 import { resumeFingerprint } from "@/lib/gap-report";
-import { date as fmtDate } from "@/lib/format";
+import { interviewLabel } from "@/lib/interview-time";
 import { LayoffFilingChip } from "@/components/jobs/LayoffFilingLine";
 import { ToolBoundary } from "@/components/account-tools/ToolBoundary";
 import { PastePostingBox } from "@/components/account-tools/PastePostingBox";
 import { ReadTimeout, readResumeRole, withTimeout } from "@/lib/market-sample";
 import type { TrackerIntel } from "@/components/account/TrackerRowIntel";
 
-/** interview_at is a day the person picked, stored at midnight UTC: printed as that day, never as an instant (west of UTC it read the evening before). */
-const interviewDay = (iso: string, lng: string) => fmtDate(iso.slice(0, 10), { lng });
+/** interview_at is a day (stored at midnight UTC, printed as that day in every zone) or, since round 11, a day and a time (printed in the viewer's zone): lib/interview-time. */
+const interviewDay = (iso: string, lng: string) => interviewLabel(iso, lng);
 
 /** The years fit-terms reads off the résumé's own employment dates, per résumé, for this tab. */
 const yearsCache = new Map<string, number | null>();

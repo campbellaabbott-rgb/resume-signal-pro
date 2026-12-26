@@ -155,13 +155,13 @@ describe("the account's saved-searches card", () => {
   it("with no such column yet it goes again without it, and the bell stays on", async () => {
     h.refuse = refuseTheLanguage;
     render(<MemoryRouter><SavedSearchesCard /></MemoryRouter>);
-    const bell = await screen.findByLabelText("Email me weekly about Nurse", {}, SLOW);
+    const bell = await screen.findByRole("button", { name: "Weekly email for Nurse", pressed: false }, SLOW);
     fireEvent.click(bell);
     await waitFor(() => expect(writes().filter((c) => c.row.digest_opt_in === true).length).toBe(2), SLOW);
     const [first, second] = writes().filter((c) => c.row.digest_opt_in === true);
     expect(first.row.locale).toBe("en");
     expect("locale" in second.row).toBe(false);
-    expect(await screen.findByLabelText("Turn off weekly email for Nurse", {}, SLOW)).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Weekly email for Nurse", pressed: true }, SLOW)).toBeTruthy();
   });
 
   const fitWrites = () => writes().filter((c) => "fit_threshold" in c.row);

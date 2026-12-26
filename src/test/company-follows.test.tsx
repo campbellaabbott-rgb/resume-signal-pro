@@ -170,11 +170,11 @@ describe("following writes the watch's row with its email off", () => {
 describe("the Follow button", () => {
   it("follows from a job row and then reads Following", async () => {
     render(<MemoryRouter><FollowButton userId="u1" token="acme" company="Acme Corp" /></MemoryRouter>);
-    const btn = await screen.findByRole("button", { name: "Follow Acme Corp" });
+    const btn = await screen.findByRole("button", { name: "Follow company: Acme Corp" });
     await waitFor(() => expect(btn).not.toBeDisabled());
     h.searches = [follow()];
     fireEvent.click(btn);
-    await waitFor(() => expect(screen.getByRole("button", { name: "You follow Acme Corp" })).toHaveAttribute("data-follow", "on"));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Following: Acme Corp" })).toHaveAttribute("data-follow", "on"));
     expect(h.inserts[0]).toMatchObject({ params: { company: "acme" }, digest_opt_in: false });
   });
 

@@ -157,7 +157,7 @@ describe("every tracked posting is known to Jobs for you", () => {
   it("a deleted row's posting can be suggested again", async () => {
     await mount();
     expect(seen.tracked?.size).toBe(150);
-    fireEvent.click(screen.getAllByRole("button", { name: /from your tracker$/ })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /^Delete from tracker: / })[0]);
     await settle();
     expect(seen.tracked?.size).toBe(149);
     expect(seen.tracked?.has("greenhouse:acme:150")).toBe(true);

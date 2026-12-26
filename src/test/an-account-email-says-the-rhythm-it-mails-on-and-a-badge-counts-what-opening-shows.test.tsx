@@ -57,8 +57,8 @@ afterEach(cleanup);
 describe("the saved-searches card (S13-083, S13-118)", () => {
   it("reads each row's cadence and says daily on a daily row and weekly on a weekly one", async () => {
     render(<MemoryRouter><SavedSearchesCard /></MemoryRouter>);
-    expect(await screen.findByLabelText("Turn off daily email for Watch: Acme")).toBeTruthy();
-    expect(screen.getByLabelText("Turn off weekly email for nurse · agent-ready")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Daily email for Watch: Acme", pressed: true })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Weekly email for nurse · agent-ready", pressed: true })).toBeTruthy();
     expect(screen.getByTitle("Daily email on — click to turn off")).toBeTruthy();
     expect(h.selects.some((s) => /user_job_searches:.*digest_cadence/.test(s))).toBe(true);
     expect(screen.queryByText(/to get a weekly email when fresh jobs match/)).toBeNull();
@@ -82,7 +82,7 @@ describe("the emails panel (S13-083)", () => {
     // row's select shows the rhythm it mails on.
     expect(await screen.findByDisplayValue("daily digest")).toBeTruthy();
     expect(screen.getByDisplayValue("weekly digest")).toBeTruthy();
-    expect(screen.getByLabelText("Turn off daily email for Watch: Acme")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Daily email for Watch: Acme", pressed: true })).toBeTruthy();
     expect(screen.queryByText(/weekly digests on/)).toBeNull();
   });
 });

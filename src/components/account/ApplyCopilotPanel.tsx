@@ -337,7 +337,7 @@ export function ApplyCopilotPanel({
                     </span>
                   </button>
                   {tier && (
-                    <span className={`shrink-0 text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${tier.cls}`} title={t("accountPage.acFitTitle", "{{pct}}% of the posting's recognized keywords are in your resume", { pct: a.fit_pct })}>
+                    <span className={`shrink-0 text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${tier.cls}`} title={t("accountPage.acFitTitle", "{{pct}}% of the posting's recognized keywords are in your résumé", { pct: a.fit_pct })}>
                       {t(tier.key, tier.label)}
                     </span>
                   )}

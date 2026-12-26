@@ -163,7 +163,7 @@ export function ApplyKitPanel({ jobPosting, resumeText, proActive, appId, savedK
         : "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold disabled:opacity-50"}
     >
       {generating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : again ? <RefreshCw className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
-      {generating ? t("accountPage.akGenerating", "Tailoring your resume… (~30s)") : label}
+      {generating ? t("accountPage.akGenerating", "Tailoring your résumé… (~30s)") : label}
     </button>
   );
 
@@ -175,7 +175,7 @@ export function ApplyKitPanel({ jobPosting, resumeText, proActive, appId, savedK
         className="inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-full border border-primary/40 text-primary hover:bg-primary/10 transition-colors"
       >
         <FileText className="w-3 h-3" />
-        {kit && !unsaved ? t("accountView.kitOpen", "Your application kit for this job") : t("accountPage.akButton", "Application kit — tailored resume for this job")}
+        {kit && !unsaved ? t("accountView.kitOpen", "Your application kit for this job") : t("accountPage.akButton", "Application kit — tailored résumé for this job")}
       </button>
 
       {open && (
@@ -209,7 +209,7 @@ export function ApplyKitPanel({ jobPosting, resumeText, proActive, appId, savedK
               {shownRaw && <p className="w-full text-[11px] text-muted-foreground">{t("accountView.kitUnreadableHere", "The kit saved on this job couldn't be read. Make it again to replace it.")}</p>}
               {generateButton(t("accountPage.akGenerate", "Generate kit (included in Pro)"), false)}
               <span className="text-[11px] text-muted-foreground">
-                {t("accountPage.akBlurb", "Tailored resume + gap list + checklist, fact-checked against your real resume.")}
+                {t("accountPage.akBlurb", "Tailored résumé + gap list + checklist, fact-checked against your real résumé.")}
               </span>
             </div>
           )}

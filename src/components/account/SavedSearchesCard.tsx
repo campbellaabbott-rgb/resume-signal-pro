@@ -278,16 +278,18 @@ export function SavedSearchesCard() {
               onClick={() => void toggleDigest(s)}
               disabled={pending.has(s.id)}
               aria-pressed={!!s.digest_opt_in}
+              /* ONE NAME, THE STATE IN aria-pressed (round 11): a name that flipped
+                 to "Turn off…" while pressed was read as "Turn off… pressed". */
               aria-label={isDaily(s)
-                ? (s.digest_opt_in ? t("accountPage.ssBellOffAriaDaily", "Turn off daily email for {{name}}", { name: s.name }) : t("accountPage.ssBellOnAriaDaily", "Email me daily about {{name}}", { name: s.name }))
-                : (s.digest_opt_in ? t("accountPage.ssBellOffAria", "Turn off weekly email for {{name}}", { name: s.name }) : t("accountPage.ssBellOnAria", "Email me weekly about {{name}}", { name: s.name }))}
+                ? t("accountView.ssDigestDaily", "Daily email for {{name}}", { name: s.name })
+                : t("accountView.ssDigestWeekly", "Weekly email for {{name}}", { name: s.name })}
               title={isDaily(s)
                 ? (s.digest_opt_in ? t("accountPage.ssBellOnTitleDaily", "Daily email on — click to turn off") : t("accountPage.ssBellOffTitleDaily", "Email me daily when new jobs match"))
                 : (s.digest_opt_in ? t("accountPage.ssBellOnTitle", "Weekly email on — click to turn off") : t("accountPage.ssBellOffTitle", "Email me weekly when new jobs match"))}
               className={`shrink-0 inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold transition-colors ${s.digest_opt_in ? "border-primary/40 bg-primary/10 text-primary" : "border-border text-muted-foreground hover:text-foreground"}`}
             >
               <BellRing className="w-3.5 h-3.5" aria-hidden="true" />
-              {s.digest_opt_in ? t("accountMail.pulseOn", "On") : t("accountMail.pulseOff", "Off")}
+              <span aria-hidden="true">{s.digest_opt_in ? t("accountMail.pulseOn", "On") : t("accountMail.pulseOff", "Off")}</span>
             </button>
             <button type="button" onClick={() => remove(s.id)} aria-label={t("accountPage.ssDeleteAria", "Delete search {{name}}", { name: s.name })} className="text-muted-foreground/50 hover:text-destructive shrink-0">
               <Trash2 className="w-3.5 h-3.5" />

@@ -182,7 +182,7 @@ describe("one résumé everywhere", () => {
   it("a new row is stamped with the pinned résumé, and the picker lists each scan once with it chosen", async () => {
     world.db.user_profiles = [{ user_id: "u1", matching_scan_id: "s-old", matching_resume_text: null }];
     await mount("/account?view=applications");
-    const picker = screen.getByRole("combobox", { name: "Resume version used for this application" }) as HTMLSelectElement;
+    const picker = screen.getByRole("combobox", { name: "Résumé version used for this application" }) as HTMLSelectElement;
     expect([...picker.options].map((o) => o.value)).toEqual(["s-new", "s-old"]);
     expect(picker.value).toBe("s-old");
     await addTyped("Acme");
@@ -259,7 +259,7 @@ describe("do next that ends", () => {
 });
 
 describe("delete with undo", () => {
-  const trash = () => screen.getAllByRole("button", { name: /from your tracker$/ })[0];
+  const trash = () => screen.getAllByRole("button", { name: /^Delete from tracker: / })[0];
   it("hides the row and sends the delete only after the undo window", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true });
     world.db.user_applications = [app(1)];

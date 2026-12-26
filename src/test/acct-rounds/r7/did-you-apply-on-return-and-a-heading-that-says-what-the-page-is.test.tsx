@@ -259,7 +259,8 @@ describe("X13: the heading says what the page is; Sign out is in Settings", () =
   it("the h1 is 'Your job search', the address is said quietly, and the header has no Sign out", async () => {
     await mount("/account");
     await settle();
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Your job search");
+    // Round 11: the h1 counts what Do next lists, else it is "Your job search".
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/^(Your job search|1 thing to do today|[2-3] things to do today)$/);
     expect(document.querySelector("[data-account-identity]")!.textContent).toContain("u@example.com");
     expect(screen.queryByRole("button", { name: "Sign out" }), "Sign out is still in the page's corner").toBeNull();
   });

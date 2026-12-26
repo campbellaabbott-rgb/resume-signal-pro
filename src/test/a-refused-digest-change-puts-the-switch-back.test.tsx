@@ -78,37 +78,37 @@ describe("S10-160: a refused email-alert change puts the bell back and says so",
   it("turning a search's email on, refused with an answer, leaves it off", async () => {
     h.answer = "refused";
     mount();
-    fireEvent.click(await screen.findByLabelText("Email me weekly about Porter"));
+    fireEvent.click(await screen.findByRole("button", { name: "Weekly email for Porter", pressed: false }));
     await waitFor(() => expect(writesOf("digest_opt_in")).toHaveLength(1));
-    await waitFor(() => expect(screen.getByLabelText("Email me weekly about Porter")).toBeTruthy());
-    expect(screen.queryByLabelText("Turn off weekly email for Porter")).toBeNull();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Weekly email for Porter", pressed: false })).toBeTruthy());
+    expect(screen.queryByRole("button", { name: "Weekly email for Porter", pressed: true })).toBeNull();
     expect(h.toasts).toEqual([SAVE_FAILED]);
   });
 
   it("turning a search's email off, refused with an answer, leaves it on", async () => {
     h.answer = "refused";
     mount();
-    fireEvent.click(await screen.findByLabelText("Turn off weekly email for Nurse"));
+    fireEvent.click(await screen.findByRole("button", { name: "Weekly email for Nurse", pressed: true }));
     await waitFor(() => expect(writesOf("digest_opt_in")).toHaveLength(1));
-    await waitFor(() => expect(screen.getByLabelText("Turn off weekly email for Nurse")).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Weekly email for Nurse", pressed: true })).toBeTruthy());
     expect(h.toasts).toEqual([SAVE_FAILED]);
   });
 
   it("a network failure puts the bell back too, and says so", async () => {
     h.answer = "offline";
     mount();
-    fireEvent.click(await screen.findByLabelText("Email me weekly about Porter"));
+    fireEvent.click(await screen.findByRole("button", { name: "Weekly email for Porter", pressed: false }));
     await waitFor(() => expect(h.toasts).toHaveLength(1));
     // It says the connection failed, not that the database refused.
     expect(h.toasts[0]).toMatch(/^That change was not saved\. .*connection/);
-    expect(screen.getByLabelText("Email me weekly about Porter")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Weekly email for Porter", pressed: false })).toBeTruthy();
   });
 
   it("positive control: an accepted change keeps the bell on and says nothing", async () => {
     mount();
-    fireEvent.click(await screen.findByLabelText("Email me weekly about Porter"));
+    fireEvent.click(await screen.findByRole("button", { name: "Weekly email for Porter", pressed: false }));
     await waitFor(() => expect(writesOf("digest_opt_in")).toHaveLength(1));
-    expect(await screen.findByLabelText("Turn off weekly email for Porter")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Weekly email for Porter", pressed: true })).toBeTruthy();
     expect(h.toasts).toEqual([]);
   });
 });

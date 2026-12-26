@@ -97,8 +97,8 @@ export function FollowButton({ userId, token, company, compact = false }: { user
       type="button"
       onClick={() => void go()}
       disabled={busy || on || status === "loading"}
-      aria-pressed={on}
-      aria-label={on ? t("accountView.followingLabel", "You follow {{company}}", { company }) : t("accountView.followLabel", "Follow {{company}}", { company })}
+      /* The visible words first in the name (round 11, WCAG 2.5.3: a voice user says "Follow company"). Disabled once on, so the state is in the name, not aria-pressed. */
+      aria-label={on ? t("accountView.followingLabel", "Following: {{company}}", { company }) : t("accountView.followLabel", "Follow company: {{company}}", { company })}
       className={compact
         ? `mt-1 inline-flex items-center gap-1 text-xs font-medium transition-colors disabled:cursor-default ${on ? "text-success" : "text-primary hover:underline"}`
         : `inline-flex min-h-11 items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-default ${on ? "border-success/30 bg-success/10 text-success" : "border-border text-foreground hover:bg-muted"}`}

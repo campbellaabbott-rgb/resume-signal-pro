@@ -9,7 +9,9 @@
  * The tracker's date box saves a DAY (`2026-12-30`). A day, or a stamp at
  * exactly midnight UTC (a `timestamptz` column reading a day back), is an
  * all-day event; a stamp with a real time is a one-hour event at that instant,
- * written in UTC (RFC 5545 §3.3.5 form 2).
+ * written in UTC (RFC 5545 §3.3.5 form 2). Since round 11 the tracker's time
+ * box writes that stamp (the local instant the person picked), so a calendar
+ * opened in any zone shows the interview at the right hour.
  */
 
 export interface CalendarInterview {
@@ -46,7 +48,9 @@ export function interviewWhen(at: string | null | undefined): InterviewWhen | nu
     const day = s.slice(0, 10).match(DAY) ? interviewWhen(s.slice(0, 10)) : null;
     return day ?? { allDay: true, day: ymd(d), nextDay: ymd(new Date(t + 86_400_000)) };
   }
-  return { allDay: false, start: stamp(d), end: stamp(new Date(t + 3_600_000)) };
+  // A picked time on midnight UTC is stored one second on (lib/interview-time): to the minute.
+  const m0 = t - (((t % 60_000) + 60_000) % 60_000);
+  return { allDay: false, start: stamp(new Date(m0)), end: stamp(new Date(m0 + 3_600_000)) };
 }
 
 /** RFC 5545 §3.3.11 TEXT: backslash, semicolon, comma and newlines escaped. */
