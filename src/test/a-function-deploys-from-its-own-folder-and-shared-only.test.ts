@@ -34,8 +34,8 @@ describe("a function deploys from its own folder and _shared only", () => {
     expect(bad, "Lovable cannot package these: copy the file into the function's folder or move it to _shared").toEqual([]);
   });
 
-  it("job-alerts' copies of send-search-digest's copy.ts and posted.ts are byte-identical", () => {
-    for (const [mine, theirs] of [["digest-copy.ts", "copy.ts"], ["digest-posted.ts", "posted.ts"]]) {
+  it("job-alerts' copies of send-search-digest's copy.ts, posted.ts and more-jobs.ts are byte-identical", () => {
+    for (const [mine, theirs] of [["digest-copy.ts", "copy.ts"], ["digest-posted.ts", "posted.ts"], ["digest-more-jobs.ts", "more-jobs.ts"]]) {
       expect(readFileSync(join(FNS, "job-alerts", mine), "utf8"), mine).toBe(readFileSync(join(FNS, "send-search-digest", theirs), "utf8"));
     }
   });
