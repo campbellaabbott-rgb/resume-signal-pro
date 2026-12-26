@@ -227,7 +227,9 @@ import("node:fs").then(async (fs) => {
     if (!main) out("FAIL", "C7 the served / names no /assets/index-*.js entry: the React strings were not read");
     else {
       const mainJs = (await get(main, 60000)).body;
-      const chunks = [...new Set([...mainJs.matchAll(/"\.\/((?:en(?:-GB)?|Index)-[A-Za-z0-9_-]+\.js)"/g)].map((m) => m[1]))].slice(0, 12);
+      // Since the home page became its own chunk (HomePage-*.js), the hero
+      // strings ship there, so it is read with the English and Index chunks.
+      const chunks = [...new Set([...mainJs.matchAll(/"\.\/((?:en(?:-GB)?|Index|HomePage)-[A-Za-z0-9_-]+\.js)"/g)].map((m) => m[1]))].slice(0, 13);
       // The changelog bundle is an en-* chunk too: its dated entries may quote a removed sentence, which React renders nowhere but /changelog.
       const rendered = typeof R.withoutChangelogEntries === "function" ? R.withoutChangelogEntries : (js) => js;
       let bundle = rendered(mainJs);
