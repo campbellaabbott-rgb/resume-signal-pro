@@ -1,3 +1,8 @@
+# Deployment checklist 180d463bb — 2026-12-26
+- [x] Checkout is exactly 180d463bb399ea8e482ac61f9ea01c3e8414a6fb; no ledger re-run needed. No migrations applied; all never-apply files untouched.
+- [x] Deployed job-alerts, job-fit and send-search-digest. Every live OPTIONS response returned 200 with the exact requested x-fn-build: job-alerts.2026-12-25.1, job-fit.2026-12-26.1 and send-search-digest.2026-12-25.1.
+- [x] Publish settings confirmed the automatic frontend publication was already at the exact requested commit. Explicit frontend publish then scheduled successfully for resumebooster.work. Older critical paid pitch-writing finding remains open and unchanged.
+
 # Deployment checklist 82ad765b2 — 2026-12-25
 - [x] Checkout is exactly 82ad765b2; no ledger re-run needed. Never-apply files untouched.
 - [x] Applied 20261225100000 unchanged as drizzle 0306; byte-exact copy and self-check passed. Live read-back confirms nullable text notes, 2,000-character bound, RLS enabled, no anonymous read and member update privileges.
