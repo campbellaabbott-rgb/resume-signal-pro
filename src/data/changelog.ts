@@ -23,6 +23,9 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  { id: "jobAlertEmailsShowUpTo10JobsNewMatchesStillOpenOnesAndSimilarRoles", date: "2026-12-26", tags: ["new", "improved"] },
+  { id: "checkFitShowsRealSkillsSaysWhenAJobHasNoDescriptionAndSuggestsASimilarSearch", date: "2026-12-26", tags: ["improved", "fixed"] },
+  { id: "savedJobsSayWhenYouAreReadyToApplyAndInterviewsKeepTheirTimeOfDay", date: "2026-12-26", tags: ["new", "improved"] },
   { id: "notesSaveEvenIfYouCloseTheTabAndYourWholeAccountWasCheckedInNineLanguages", date: "2026-12-25", tags: ["improved", "fixed"] },
   { id: "pagesOpenFasterTheJobBoardLoads61FilesInsteadOf101", date: "2026-12-25", tags: ["improved"] },
   { id: "matchingReadsYourCityWhatToSearchForAndTheYearsAJobAsksFor", date: "2026-12-25", tags: ["improved"] },
