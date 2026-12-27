@@ -10,7 +10,7 @@
  * service role only; each function answers anyone else from what it already
  * knows (a cached result, or the database alone).
  */
-import { adminKeyAccepted } from "./admin-key.ts";
+import { adminKeyAccepted, adminKeyRefusal } from "./admin-key.ts";
 import { isScheduledCaller } from "./email-cron.ts";
 
 type Rpc = {
@@ -18,7 +18,8 @@ type Rpc = {
 };
 
 export async function isProbeOperator(h: Headers, admin: Rpc | null, serviceKey: string): Promise<boolean> {
-  if (adminKeyAccepted(h.get("x-admin-key") ?? "")) return true;
+  const k = h.get("x-admin-key") ?? "";
+  if (!(await adminKeyRefusal(h, k)) && adminKeyAccepted(k)) return true;
   if (!admin) return false;
   return isScheduledCaller(h, admin, serviceKey);
 }

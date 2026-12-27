@@ -1,12 +1,4 @@
-// Role-alias expansion: job seekers type industry shorthand ("swe", "rn",
-// "sdr") but postings title the role in full — with zero synonym handling
-// those searches silently miss thousands of exact-fit roles. The map is
-// CURATED and deliberately small: only abbreviations whose job-search
-// meaning is unambiguous (or whose 2-3 readings are all jobs, e.g. "pm").
-// Anything context-dependent ("pt" could be part-time, "cs" could be
-// customer success or computer science) is left out — a wrong expansion is
-// worse than none. Expansions are disclosed in the UI ("also matching: …"),
-// never applied invisibly.
+// Rationale: docs/job-board-index-notes.md#n2055-export-const-role_aliases-record-string
 export const ROLE_ALIASES: Record<string, string[]> = {
   swe: ["software engineer"],
   sde: ["software development engineer"],
@@ -110,11 +102,7 @@ export function roleAliasesFor(q: string): Record<string, string[]> {
   return out;
 }
 
-/**
- * One spelling for a compound role word: "back end", "back-end" and "backend" are one word, and so are
- * full stack, dev ops, dev sec ops and "a.i.". Back end and front end join only beside a role or software
- * word: a grocery's "Front End Manager" is a checkout, not a web page. Quoted text is left as typed.
- */
+// Rationale: docs/job-board-index-notes.md#n2056-export-function-joincompoundrolewords-q
 export function joinCompoundRoleWords(q: string): string {
   return String(q ?? "").split(/("[^"]*")/).map((part) => {
     if (part.startsWith('"')) return part;

@@ -5,7 +5,8 @@ import { isProbeOperator } from "../_shared/probe-caller.ts";
 // A KEY THAT IS REFUSED IS NOT A HEALTHY SERVICE (register L13-67): the same
 // change as health-check. Stripe passes only on a 200; a missing key or a
 // 401/402/403 from Stripe or the AI gateway is unhealthy.
-const FN_BUILD = "scheduled-health-probe.2026-12-27.1";
+// 2026-12-27.2 (fix/1227-admin-lockout): 5 wrong admin tries from one address refuse it for 15 minutes, the right password included (429); ADMIN_API_KEY is exempt (_shared/admin-key.ts adminKeyRefusal).
+const FN_BUILD = "scheduled-health-probe.2026-12-27.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

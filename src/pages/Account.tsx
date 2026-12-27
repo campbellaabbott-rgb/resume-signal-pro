@@ -57,7 +57,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SavedSearchNews } from "@/components/account/SavedSearchNews";
 import { AccountView, useAccountView } from "@/components/account/AccountView";
 import type { AccountViewName } from "@/lib/account-views";
-import { orderTrackerRows, CLOSED_STAGES, OPEN_PREP_EVENT, prepAnchorId, accountViewHref } from "@/lib/account-views";
+import { orderTrackerRows, CLOSED_STAGES, OPEN_PREP_EVENT, prepAnchorId, accountViewHref, applyReadySteps } from "@/lib/account-views";
+import { namedFollowUpDraft } from "@/lib/follow-up-queue";
+import { FollowUpQueue } from "@/components/account/FollowUpQueue";
 import { AddApplication, type NewApplication } from "@/components/account/AddApplication";
 // The observation-window floor, imported rather than re-typed: /jobs declares
 // it, every surface that publishes a fourteen-day fill claim reads the same
@@ -90,7 +92,7 @@ import { AccountCardBoundary } from "@/components/account/AccountCardBoundary";
 import { CompaniesYouFollow, FollowButton } from "@/components/account/CompaniesYouFollow";
 import { employerToken } from "@/lib/tracker-intel";
 import type { WindowCurve } from "@/lib/closing-window";
-import { byFollowUpValue, daysQuiet, followUpDraft, needsFollowUp, noResponseDue, QUIET_NUDGE_DAYS } from "@/lib/follow-up";
+import { byFollowUpValue, daysQuiet, needsFollowUp, noResponseDue, QUIET_NUDGE_DAYS } from "@/lib/follow-up";
 import { fitTrackedRow, markTrackedJobApplied, matchingVersion, saveJobToTracker } from "@/lib/account-job-actions";
 import { useApplyReturn, type ApplyOpen } from "@/lib/apply-return";
 import { fitTier } from "@/lib/resume-matches";
@@ -644,9 +646,31 @@ function AccountPage() {
     for (const a of applications) c[a.status] = (c[a.status] ?? 0) + 1;
     return c;
   }, [applications]);
+  /**
+   * EVERY ROW'S STAGE, NOT ONLY THE LOADED PAGE'S (round 12, r6 #13). "All"
+   * counted every row (trackedTotal) while each stage chip and "Closed (N)"
+   * counted the first 100. The week read (goalRows) already holds the stage
+   * of every row past Saved; a row on the page is read from the page (its
+   * newest stage), and the Saved rows not loaded are what is left of the
+   * total. Without that read, or with every row loaded, the page's counts.
+   */
+  const stageTotals = useMemo(() => {
+    if (!appsMore || !goalRows) return stageCounts;
+    const c: Record<string, number> = { ...stageCounts };
+    const onPage = new Set(applications.map((a) => a.id));
+    let offPageSent = 0;
+    for (const r of goalRows) {
+      if (onPage.has(r.id) || !r.status || r.status === "saved") continue;
+      c[r.status] = (c[r.status] ?? 0) + 1;
+      offPageSent++;
+    }
+    const savedOff = Math.max(0, trackedTotal - applications.length - offPageSent);
+    if (savedOff > 0) c.saved = (c.saved ?? 0) + savedOff;
+    return c;
+  }, [stageCounts, appsMore, goalRows, applications, trackedTotal]);
   // A stage whose last row moved away has no chip to turn it off: the list
   // shows every stage again instead of an empty list (acct round 6).
-  const activeFilter = appFilter && (stageCounts[appFilter] ?? 0) > 0 ? appFilter : "";
+  const activeFilter = appFilter && (stageTotals[appFilter] ?? 0) > 0 ? appFilter : "";
   // What the week figures count: every sent application when that read
   // landed, else the rows on the page (and the goal says it is capped).
   // A row on the page is the newest word on it (a stage moved here, a row
@@ -662,7 +686,7 @@ function AccountPage() {
   // must not miss), then quiet applications worth a nudge, then saved jobs
   // aging toward closure. Capped at 3; empty when the pipeline needs nothing.
   const doNext = useMemo(() => {
-    const items: Array<{ kind: "interview" | "undated" | "followup" | "saved"; app: Application; n: number }> = [];
+    const items: Array<{ kind: "interview" | "undated" | "ready" | "followup" | "saved"; app: Application; n: number }> = [];
     const today = new Date(); today.setHours(0, 0, 0, 0);
     // interview_at is a day (UTC midnight) or a day and a time (round 11):
     // its day is read in the viewer's zone, or today's interview disappears
@@ -678,18 +702,31 @@ function AccountPage() {
       .filter((a) => a.status === "interviewing" && !a.interview_at)
       .sort((a, b) => Date.parse(b.status_changed_at ?? b.applied_at) - Date.parse(a.status_changed_at ?? a.applied_at));
     for (const a of undated) items.push({ kind: "undated", app: a, n: 0 });
+    // ONE SAVED ROW THAT IS READY TO APPLY (round 12): its Ready line's steps
+    // are all done (posting, résumé, fit, and the kit for Pro), so the next
+    // step is the application itself. The best fit first; not a gone posting.
+    const ready = applications
+      .filter((a) => a.status === "saved" && !POSTING_GONE.has(trackedPostingState(a)))
+      .filter((a) => {
+        const sent = a.scan_id ? scans.find((x) => x.id === a.scan_id)?.resume_text : null;
+        return applyReadySteps(a, { hasResume: !!(sent ?? gapResume), kitOffered: pro.active })?.next === null;
+      })
+      .sort((a, b) => (b.fit_pct ?? 0) - (a.fit_pct ?? 0))[0];
+    if (ready) items.push({ kind: "ready", app: ready, n: ready.fit_pct ?? 0 });
     const quiet = applications
       .filter((a) => a.status === "applied" && daysQuiet(a) >= QUIET_NUDGE_DAYS)
       .sort(byFollowUpValue());
     for (const a of quiet) items.push({ kind: "followup", app: a, n: daysQuiet(a) });
     const agingSaved = applications
-      .filter((a) => a.status === "saved" && daysQuiet(a) >= SAVED_STALE_DAYS && !POSTING_GONE.has(trackedPostingState(a)))
+      .filter((a) => a.status === "saved" && a.id !== ready?.id && daysQuiet(a) >= SAVED_STALE_DAYS && !POSTING_GONE.has(trackedPostingState(a)))
       .sort((a, b) => daysQuiet(b) - daysQuiet(a));
     for (const a of agingSaved) items.push({ kind: "saved", app: a, n: daysQuiet(a) });
     return items.slice(0, 3);
-  }, [applications]);
+  }, [applications, scans, gapResume, pro.active]);
   // The Upcoming interviews card right below leaves these out.
   const interviewsAbove = useMemo(() => new Set(doNext.filter((d) => d.kind === "interview").map((d) => d.app.id)), [doNext]);
+  // The follow-up queue below Do next leaves out the follow-ups Do next shows (round 12).
+  const followUpsAbove = useMemo(() => new Set(doNext.filter((d) => d.kind === "followup").map((d) => d.app.id)), [doNext]);
   const [targetScore, setTargetScore] = useState<number | null>(null);
   const [fetching, setFetching] = useState(true);
   // Credits, orders and the mailbox proof (get-account-data): Settings only, so
@@ -1370,11 +1407,13 @@ function AccountPage() {
       });
     }
   };
-  const answerInterview = async (app: Application, date: string) => {
-    if (!date) return;
+  /** The ask's answer: a day, and the time of day when one was picked (round 12). */
+  const answerInterview = async (app: Application, date: string, time = "") => {
+    const v = interviewValue(date, time);
+    if (!v) return;
     setAskInterview(null);
-    if (await setInterviewDate(app.id, date)) {
-      toast.success(t("accountView.ivAskSaved", "Added: interview with {{company}} on {{date}}. It is on Today's Do next.", { company: app.company, date: fmtDate(date, { lng }) }));
+    if (await setInterviewDate(app.id, v)) {
+      toast.success(t("accountView.ivAskSaved", "Added: interview with {{company}} on {{date}}. It is on Today's Do next.", { company: app.company, date: interviewLabel(v, lng) }));
     }
   };
 
@@ -1674,6 +1713,22 @@ function AccountPage() {
                       </a>
                     </>
                   )}
+                  {kind === "ready" && (
+                    <>
+                      <span>{app.role?.trim()
+                        ? t("accountView.doReady", "Ready to apply: {{role}} at {{company}}. The posting, your résumé and the fit are done.", { company: app.company, role: app.role })
+                        : t("accountView.doReadyNoRole", "Ready to apply: {{company}}. The posting, your résumé and the fit are done.", { company: app.company })}</span>
+                      {app.apply_url ? (
+                        <a href={app.apply_url} target="_blank" rel="noopener noreferrer" onClick={() => applyReturn.arm({ rowId: app.id, jobId: app.job_id, company: app.company, title: app.role ?? "", applyUrl: app.apply_url as string })} className="inline-flex items-center coarse:min-h-11 text-xs text-primary border border-primary/40 rounded-full px-2 py-0.5 coarse:px-3 hover:bg-primary/10" data-track="account-do-next-ready-apply" data-do-ready={app.id}>
+                          {t("accountPage.doApplyNow", "Apply now")}
+                        </a>
+                      ) : (
+                        <button type="button" onClick={() => void moveRow(app, "applied")} className="inline-flex items-center coarse:min-h-11 text-xs text-primary border border-primary/40 rounded-full px-2 py-0.5 coarse:px-3 hover:bg-primary/10" data-track="account-do-next-ready-mark-applied" data-do-ready={app.id}>
+                          {t("accountView.readyDoMarkApplied", "I applied: mark it")}
+                        </button>
+                      )}
+                    </>
+                  )}
                   {kind === "followup" && (
                     <>
                       <span>{app.role?.trim()
@@ -1688,7 +1743,8 @@ function AccountPage() {
                              left out when the row has none; nothing invented
                              (2026-07-25 audit upgrade). */
                           const when = app.applied_at ? fmtDate(app.applied_at, { lng }) : "";
-                          const draft = followUpDraft((k, d, o) => t(k, d, o) as string, app,
+                          // The recruiter by name when the row's notes name them (round 12, lib/follow-up-queue).
+                          const { draft } = namedFollowUpDraft((k, d, o) => t(k, d, o) as string, app,
     when ? t("accountView.followUpWhen", " on {{date}}", { date: when }) : "");
                           // No clipboard threw before the failure toast (r3 #8): the draft is shown, selected.
                           void copyOrFallback(draft,
@@ -1735,6 +1791,7 @@ function AccountPage() {
           </div>
         )}
         <AccountCardBoundary name="interviews"><InterviewsHub applications={applications} shownAbove={interviewsAbove} /></AccountCardBoundary>
+        <AccountCardBoundary name="follow-up-queue"><FollowUpQueue rows={applications} shownAbove={followUpsAbove} onMarked={markFollowedUp} /></AccountCardBoundary>
         {/* First-visit activation checklist — an empty dashboard should feel
             like a starting line, not a broken page */}
         {showWelcome && (
@@ -1908,10 +1965,10 @@ function AccountPage() {
                 className={`inline-flex items-center coarse:min-h-11 text-[11px] coarse:text-xs px-2.5 py-1 rounded-full border transition-colors ${activeFilter === "" ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"}`}>
                 {t("accountPage.laneAll", "All")} {trackedTotal}
               </button>
-              {APP_STATUSES.filter((st) => (stageCounts[st] ?? 0) > 0).map((st) => (
+              {APP_STATUSES.filter((st) => (stageTotals[st] ?? 0) > 0).map((st) => (
                 <button key={st} type="button" onClick={() => setAppFilter(activeFilter === st ? "" : st)} aria-pressed={activeFilter === st}
                   className={`inline-flex items-center coarse:min-h-11 text-[11px] coarse:text-xs px-2.5 py-1 rounded-full border transition-colors ${activeFilter === st ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"}`}>
-                  {t(`accountPage.status.${st}`, st)} {stageCounts[st]}
+                  {t(`accountPage.status.${st}`, st)} {stageTotals[st]}
                 </button>
               ))}
             </div>
@@ -1923,6 +1980,8 @@ function AccountPage() {
               const live = flat ? [...ordered.live, ...ordered.closed] : ordered.live;
               const closed = flat ? [] : ordered.closed;
               const groupOpen = closedOpen || (!!justAdded && closed.some((r) => r.id === justAdded));
+              // Every closed row the account holds, loaded or not (round 12, r6 #13).
+              const closedTotal = activeFilter ? closed.length : Math.max(closed.length, [...CLOSED_STAGES].reduce((n, st) => n + (stageTotals[st] ?? 0), 0));
               // The posting's state in a word or two (X14); the sentence behind it is in Details.
               const postingChip = (a: Application): { label: string; tone: string; unchecked?: boolean } | null => {
                 if (!a.job_id) return null;
@@ -2120,30 +2179,55 @@ function AccountPage() {
                           onCheckFit={() => { if (a.job_posting && rowResume) fitRowNow(a, a.job_posting, rowResume, true); else openRowFit(a); }}
                           onKit={() => openRowDetails(a)}
                           onApplyOpen={() => applyReturn.arm({ rowId: a.id, jobId: a.job_id ?? null, company: a.company, title: a.role ?? "", applyUrl: a.apply_url as string })}
+                          onMarkApplied={() => void moveRow(a, "applied")}
                         />
                       </AccountCardBoundary>
                     )}
                     {/* Interview date: only meaningful at the interviewing/offer
                         stages; feeds the Do-next strip's upcoming entries. */}
                     {askInterview === a.id && a.status === "interviewing" && (
-                      <div className="mt-1.5 rounded-lg border border-primary/40 bg-primary/5 p-2" role="group" aria-labelledby={`iv-ask-${a.id}-q`} data-testid="interview-ask">
+                      /* The day AND the time of day in the ask (round 12): it saved on the day's
+                         change and closed, and the time box only appeared on the row after. Now
+                         Save sends both; the time stays optional. */
+                      <form
+                        className="mt-1.5 rounded-lg border border-primary/40 bg-primary/5 p-2"
+                        role="group"
+                        aria-labelledby={`iv-ask-${a.id}-q`}
+                        data-testid="interview-ask"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const f = e.currentTarget.elements as unknown as Record<string, HTMLInputElement | undefined>;
+                          void answerInterview(a, f[`iv-ask-${a.id}`]?.value ?? "", f[`iv-ask-time-${a.id}`]?.value ?? "");
+                        }}
+                      >
                         <label id={`iv-ask-${a.id}-q`} htmlFor={`iv-ask-${a.id}`} className="block text-sm font-medium text-foreground">
                           {t("accountView.ivAskQ", "When is the interview with {{company}}?", { company: a.company })}
                         </label>
                         <div className="mt-1.5 flex flex-wrap items-center gap-2">
                           <input
                             id={`iv-ask-${a.id}`}
+                            name={`iv-ask-${a.id}`}
                             type="date"
+                            required
                             autoFocus
-                            onChange={(e) => void answerInterview(a, e.target.value)}
                             className="min-h-11 rounded-lg border border-border bg-background px-3 text-base text-foreground"
                           />
-                          <button type="button" onClick={() => setAskInterview(null)} className="min-h-11 px-3 text-sm text-muted-foreground hover:text-foreground">
+                          <label htmlFor={`iv-ask-time-${a.id}`} className="text-sm text-foreground">{t("accountView.ivAskTime", "Time (optional)")}</label>
+                          <input
+                            id={`iv-ask-time-${a.id}`}
+                            name={`iv-ask-time-${a.id}`}
+                            type="time"
+                            className="min-h-11 rounded-lg border border-border bg-background px-3 text-base text-foreground"
+                          />
+                          <button type="submit" className="min-h-11 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90" data-track="account-interview-ask-save">
+                            {t("accountView.ivAskSave", "Save")}
+                          </button>
+                          <button type="button" onClick={() => setAskInterview(null)} className="min-h-11 px-3 text-sm text-muted-foreground hover:text-foreground" data-track="account-interview-ask-skip">
                             {t("accountView.ivAskSkip", "Skip")}
                           </button>
                         </div>
                         <p className="mt-1 text-[11px] text-muted-foreground">{t("accountView.ivAskWhy", "The date puts it on Today's Do next and in this row's interview prep.")}</p>
-                      </div>
+                      </form>
                     )}
                     {(a.status === "interviewing" || a.status === "offer") && askInterview !== a.id && (
                       <p className="text-xs text-muted-foreground mt-1 flex flex-wrap items-center gap-1.5">
@@ -2442,12 +2526,17 @@ function AccountPage() {
               return (
                 <>
                   <div className="space-y-1.5" data-tracker-live>{live.map(renderRow)}</div>
-                  {closed.length > 0 && (
+                  {closedTotal > 0 && (
                     <details className="mt-2" data-closed-rows open={groupOpen} onToggle={(e) => setClosedOpen((e.currentTarget as HTMLDetailsElement).open)}>
                       <summary className="inline-flex min-h-11 cursor-pointer items-center text-xs font-medium text-muted-foreground hover:text-foreground">
-                        {t("accountView.closedRows", "Closed ({{n}})", { n: closed.length })}
+                        {t("accountView.closedRows", "Closed ({{n}})", { n: closedTotal })}
                       </summary>
                       <div className="space-y-1.5 pt-1">{closed.map(renderRow)}</div>
+                      {closedTotal > closed.length && (
+                        <p className="pt-1 text-[11px] text-muted-foreground" data-closed-more>
+                          {t("accountView.closedMoreOlder", { count: closedTotal - closed.length, n: fmtCount(closedTotal - closed.length, { lng }), defaultValue: "{{n}} more are among your older applications: Load older applications shows them." })}
+                        </p>
+                      )}
                     </details>
                   )}
                 </>

@@ -12,8 +12,12 @@ import { writeWithDigestLocale } from "@/lib/saved-search-locale";
 export const BADGE_COUNTS = 20;
 
 export interface SearchToCount { id: string; params: JobSearchParams; last_seen_at: string }
-/** `capped`: the board stopped counting there, so `n` is "at least". */
-export interface NewCount { n: number; capped: boolean }
+/**
+ * `capped`: the board stopped counting there, so `n` is "at least".
+ * `unchecked` (round 12, r8 #13): the board did not answer, so `n` is 0 only
+ * as a placeholder. It is never "nothing new": a badge says "couldn't check".
+ */
+export interface NewCount { n: number; capped: boolean; unchecked?: boolean }
 
 /**
  * WHAT THE BOARD SHOWS WHEN THE SEARCH IS OPENED (S13-118). Searches saved
@@ -59,13 +63,13 @@ async function ask(row: SearchToCount): Promise<NewCount | null> {
   } catch { return null; }
 }
 
-/** New postings for each of the newest searches; one that could not be counted reads 0 and is asked again next time. */
+/** New postings for each of the newest searches; one that could not be counted is `unchecked` (n 0) and is asked again next time. */
 export async function newSinceCounts(rows: SearchToCount[]): Promise<Record<string, NewCount>> {
   const counts = await Promise.all(rows.slice(0, BADGE_COUNTS).map(async (row) => {
     const key = `${row.id}|${row.last_seen_at}|${JSON.stringify(row.params ?? {})}`;
     let p = asked.get(key);
     if (!p) {
-      p = ask(row).then((c) => { if (!c) asked.delete(key); return c ?? { n: 0, capped: false }; });
+      p = ask(row).then((c) => { if (!c) asked.delete(key); return c ?? { n: 0, capped: false, unchecked: true }; });
       asked.set(key, p);
     }
     return [row.id, await p] as const;

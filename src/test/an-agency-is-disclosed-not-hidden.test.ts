@@ -219,7 +219,8 @@ describe("trust round 3: an employer's own board is not labelled an agency, and 
     // board .104 re-admitted OD1's five Workable recruitment firms as labelled agencies (board-104 manifest, C3);
     // 157 since board .113 appended eleven JazzHR staffing firms as labelled agencies (board-1219-more-employers.json).
     // 164 since board .115 appended 7 more (board-1221-more-jobs.json).
-    expect(JOB_SOURCES.filter((s) => (s as { agency?: boolean }).agency === true).length).toBe(164);
+    // 166 since board .119 appended 2 healthcare staffing firms (board-1227-jobs-from-searches.json).
+    expect(JOB_SOURCES.filter((s) => (s as { agency?: boolean }).agency === true).length).toBe(166);
   });
 
   it("every TrueBlue site that lists requisitions is labelled, so the label holds wherever the dedupe stores one", () => {

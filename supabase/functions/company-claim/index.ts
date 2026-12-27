@@ -60,7 +60,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { networkBucket } from "../_shared/network-bucket.ts";
-import { adminKeyAccepted } from "../_shared/admin-key.ts";
+import { adminKeyAccepted, adminKeyRefusal } from "../_shared/admin-key.ts";
 import { alertOwnerOnce } from "../_shared/owner-alert.ts";
 import { domainProven, employerDomains } from "./domain-proof.ts";
 import { CUSTOMER_REPLY_TO } from "../_shared/customer-mail.ts";
@@ -77,7 +77,8 @@ import { companyLanderPath } from "./public-href.ts";
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, site-shell lane, S14X-061): both mails link the company page in the form this host serves, and an inbox that bounced or complained is answered sent with nothing written, counted or mailed.
 // 2026-11-21.1 (bug reconcile of 2026-11-19, lane identity, CRITIC-01): a claim the owner declined answers 410 claim_declined to a new request, before any count, mail or owner note, and its link answers the same code.
-const FN_BUILD = "company-claim.2026-12-27.1";
+// 2026-12-27.2 (fix/1227-admin-lockout): 5 wrong admin tries from one address refuse it for 15 minutes, the right password included (429); ADMIN_API_KEY is exempt (_shared/admin-key.ts adminKeyRefusal).
+const FN_BUILD = "company-claim.2026-12-27.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -168,6 +169,8 @@ Deno.serve(async (req) => {
     // reviewing a batch of claims can't lock the owner out.
     if (body.action === "admin-list" || body.action === "admin-decide") {
       const provided = req.headers.get("x-admin-key") ?? "";
+      const refused = await adminKeyRefusal(req.headers, provided);
+      if (refused) return json({ error: refused.error }, refused.status);
       if (!adminKeyAccepted(provided)) {
         return json({ error: "Unauthorized." }, 401);
       }

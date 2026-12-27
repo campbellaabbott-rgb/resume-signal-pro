@@ -213,6 +213,14 @@
       (function () {
         try {
           var P = location.pathname.replace(/\/+$/, "") || "/", H = document.head, m, i;
+          /* The owner's private pages (the dashboards and every /admin/ and
+             /dev/ page) say noindex, nofollow on any document, baked or not,
+             as well as robots.txt keeping crawlers away (owner, 2026-12-27). */
+          if (/^\/(analytics|errors|health-check|scan-metrics)$|^\/(admin|dev)\//.test(P)) {
+            m = H.querySelectorAll('meta[name="robots"]');
+            for (i = 0; i < m.length; i++) m[i].setAttribute("content", "noindex, nofollow");
+            return;
+          }
           if (P === "/" || !H.querySelector('meta[name="x-prerendered"]') || H.querySelector('link[rel="canonical"]')) return;
           m = H.querySelectorAll('meta[name="robots"]');
           for (i = 0; i < m.length; i++) m[i].setAttribute("content", "noindex, follow");

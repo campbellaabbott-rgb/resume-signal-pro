@@ -194,7 +194,8 @@ describe("Companies you follow", () => {
   it("says a failed read, and Try again reads again", async () => {
     h.readFails = true;
     render(<MemoryRouter><CompaniesYouFollow userId="u1" role={null} verdict={boardVerdict} /></MemoryRouter>);
-    expect(await screen.findByText(/couldn't load the companies you follow/)).toBeInTheDocument();
+    // Round 12: the card asks once more by itself (FOLLOW_RETRY_MS) before it says so.
+    expect(await screen.findByText(/couldn't load the companies you follow/, undefined, { timeout: 3000 })).toBeInTheDocument();
     h.readFails = false;
     h.searches = [follow()];
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
@@ -240,7 +241,7 @@ describe("Companies you follow", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Email me their new roles" }));
     await waitFor(() => expect(h.updates[0]).toMatchObject({ id: "f1", patch: { digest_opt_in: true, digest_cadence: "daily" } }));
     expect(await screen.findByRole("button", { name: "Emailing you new roles daily" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Stop following/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Unfollow: / }));
     await waitFor(() => expect(h.deletes).toEqual(["f1"]));
   });
 

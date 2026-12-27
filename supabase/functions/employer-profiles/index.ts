@@ -32,7 +32,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { stamped } from "../_shared/fn-build.ts";
-import { adminKeyAccepted, keyMatches } from "../_shared/admin-key.ts";
+import { adminKeyAccepted, adminKeyRefusal, keyMatches } from "../_shared/admin-key.ts";
 import { CANDIDATE_KEYS, EXTRACTOR_VERSION } from "../_shared/perks-extract.ts";
 import { runSweep } from "./sweep.ts";
 
@@ -41,7 +41,8 @@ import { runSweep } from "./sweep.ts";
 // 2026-11-02.1 (board-stream round, S13-121): the audit draw passes
 // EXTRACTOR_VERSION and a launch or reaudit record names its drawId
 // (migration 20261102164000).
-export const FN_BUILD = "employer-profiles.2026-12-27.1";
+// 2026-12-27.2 (fix/1227-admin-lockout): 5 wrong admin tries from one address refuse it for 15 minutes, the right password included (429); ADMIN_API_KEY is exempt (_shared/admin-key.ts adminKeyRefusal).
+export const FN_BUILD = "employer-profiles.2026-12-27.2";
 
 const CRON_HEADER = "x-employer-profiles-cron";
 
@@ -138,6 +139,8 @@ export async function handler(req: Request): Promise<Response> {
   if (req.method !== "POST") return json(405, { error: "POST only" });
 
   // Neither key, no work: refused before a body is read or a client exists.
+  const refused = await adminKeyRefusal(req.headers, req.headers.get("x-admin-key") ?? "");
+  if (refused) return json(refused.status, { error: refused.error });
   const byOwner = adminKeyAccepted(req.headers.get("x-admin-key") ?? "");
   const cronKey = req.headers.get(CRON_HEADER) ?? "";
   if (!byOwner && cronKey.length < 32) return json(401, { error: "Unauthorized" });

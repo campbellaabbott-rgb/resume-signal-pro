@@ -39,14 +39,15 @@
 // every door it took.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { defang } from './defang.ts';
-import { adminKeyAccepted } from '../_shared/admin-key.ts';
+import { adminKeyAccepted, adminKeyRefusal } from '../_shared/admin-key.ts';
 
 // Provable from outside without the key: every response, the preflight
 // included, carries this in x-fn-build.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, ops-alerts lane): the spike mail is sent from our own domain first and Resend's onboarding sender second, and one nobody accepted gives its six-hour door back.
 // 2026-11-21.1 (bug round of 2026-11-19, ops-alarm lane, OPS-M1 and OPS-2): an error wave with no visitor id mails the owner, and each error code has its own six-hour door, a wave's apart from a visitor spike's.
 // 2026-12-19.1: re-stamp only, so a deploy of what changed in this file since 2026-11-21.1 can be told from the live build.
-const FN_BUILD = 'check-error-spikes.2026-12-27.1';
+// 2026-12-27.2 (fix/1227-admin-lockout): 5 wrong admin tries from one address refuse it for 15 minutes, the right password included (429); ADMIN_API_KEY is exempt (_shared/admin-key.ts adminKeyRefusal).
+const FN_BUILD = 'check-error-spikes.2026-12-27.2';
 
 /** At most one mail per door per this many minutes, however often it runs. */
 const MAIL_COOLDOWN_MINUTES = 360;
@@ -201,6 +202,8 @@ Deno.serve(async (req) => {
     );
     // The owner's key, or the alerts cron's. Anything else is refused before
     // a client exists.
+    const refused = await adminKeyRefusal(req.headers, req.headers.get('x-admin-key') ?? '');
+    if (refused) return new Response(JSON.stringify({ error: refused.error }), { status: refused.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     const byOwner = adminKeyAccepted(req.headers.get('x-admin-key') ?? '');
     const cronKey = req.headers.get('x-alerts-cron') ?? '';
     if (!byOwner && cronKey.length < 32) {

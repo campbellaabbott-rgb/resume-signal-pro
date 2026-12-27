@@ -3,7 +3,7 @@ import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { getStoredAdminKey, setStoredAdminKey, clearStoredAdminKey } from "@/lib/admin-auth";
+import { ADMIN_LOCKED_MESSAGE, checkAdminKey, getStoredAdminKey, setStoredAdminKey, clearStoredAdminKey } from "@/lib/admin-auth";
 
 interface AdminAuthGateProps {
   children: React.ReactNode;
@@ -16,21 +16,35 @@ interface AdminAuthGateProps {
 // function checking the x-admin-key header against those two secrets. Without
 // this gate the dashboards simply failed silently with no way to ever provide
 // that key, since nothing in the frontend ever sent it.
+//
+// The gate asks the server before it keeps a password (checkAdminKey): a wrong
+// one is said so, and after five wrong tries from one address the server
+// refuses that address for 15 minutes (429), which the gate says plainly.
 export function AdminAuthGate({ children }: AdminAuthGateProps) {
   const [storedKey, setStoredKeyState] = useState<string | null>(() => getStoredAdminKey());
   const [draft, setDraft] = useState("");
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!draft.trim()) return;
-    setStoredAdminKey(draft.trim());
-    setStoredKeyState(draft.trim());
+    const key = draft.trim();
+    if (!key || checking) return;
+    setChecking(true);
+    setRefusal(null);
+    const verdict = await checkAdminKey(key).catch(() => "ok" as const);
+    setChecking(false);
+    if (verdict === "locked") return setRefusal(ADMIN_LOCKED_MESSAGE);
+    if (verdict === "wrong") return setRefusal("That password is not right.");
+    setStoredAdminKey(key);
+    setStoredKeyState(key);
   };
 
   const handleSignOut = () => {
     clearStoredAdminKey();
     setStoredKeyState(null);
     setDraft("");
+    setRefusal(null);
   };
 
   if (!storedKey) {
@@ -57,8 +71,13 @@ export function AdminAuthGate({ children }: AdminAuthGateProps) {
               autoFocus
             />
           </div>
-          <Button type="submit" className="w-full" disabled={!draft.trim()}>
-            Unlock
+          {refusal && (
+            <p role="alert" className="text-xs text-destructive">
+              {refusal}
+            </p>
+          )}
+          <Button type="submit" className="w-full" disabled={!draft.trim() || checking}>
+            {checking ? "Checking…" : "Unlock"}
           </Button>
         </form>
       </div>

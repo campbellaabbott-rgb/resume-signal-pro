@@ -65,6 +65,17 @@ const publicOut = OUT ? join(OUT, "public") : join(root, "public");
 const SITE = "https://resumebooster.work";
 /** The og:locale a page in each language carries (SEO-034). */
 const OG_LOCALE = { en: "en_US", es: "es_ES", fr: "fr_FR", de: "de_DE", pt: "pt_BR", nl: "nl_NL", it: "it_IT", zh: "zh_CN", ja: "ja_JP", ko: "ko_KR" };
+/**
+ * The og:locale for a page in `lang` written for the country `country` (an
+ * ISO 3166-1 alpha-2 code, or null): the language's own territory when the
+ * page names no country (OG_LOCALE), else language_COUNTRY ("pt_PT",
+ * "fr_BE", "de_CH"). Null for a language OG_LOCALE does not know.
+ */
+export const ogLocaleFor = (lang, country = null) => {
+  const base = String(lang ?? "").split("-")[0].toLowerCase();
+  if (!OG_LOCALE[base]) return null;
+  return typeof country === "string" && /^[A-Za-z]{2}$/.test(country) ? `${base}_${country.toUpperCase()}` : OG_LOCALE[base];
+};
 
 // ---- Substitution that inserts its value as-is ----
 //
@@ -111,7 +122,7 @@ export const setContent = (html, prefix, value) => putVerbatim(html, new RegExp(
 // sets the meta robots tag for pages that exist only to serve their own URL
 // (an auth wall, say) and should never be indexed at all.
 export const composeHtml = (
-  { path, title, description, content, jsonLd = [], hreflang = null, lang = null, isFallback = false, canonical = null, robots = null, employerStated = null, postingClosed = null },
+  { path, title, description, content, jsonLd = [], hreflang = null, lang = null, ogCountry = null, isFallback = false, canonical = null, robots = null, employerStated = null, postingClosed = null },
   { template, D, esc, shell, preloadFor, publicHref, onTruncated, routeTailFor = null, skipLinkFor = null },
 ) => {
   // SERP snippets truncate ~160 chars; clamp at a word boundary so no page
@@ -147,9 +158,15 @@ export const composeHtml = (
   // /fr/normes-cv/france and /es/industrias/* set <html lang> and kept
   // og:locale en_US with no content-language: a share card and a crawler that
   // reads headers saw an English page.
+  // A PAGE ABOUT ONE COUNTRY NAMES THAT COUNTRY IN ITS og:locale (SEO audit
+  // 2026-12-27, LOC-1): /pt/padroes-cv/portugal said pt_BR, /fr/normes-cv/
+  // belgique fr_FR and /de/lebenslauf-standards/schweiz de_DE, because the
+  // locale came from the language alone. `ogCountry` (an ISO 3166-1 code) is
+  // the country the page is written for; og:locale is language_TERRITORY.
   if (lang) {
     html = putVerbatim(html, /<html lang="[^"]*"/, `<html lang="${lang}"`);
-    if (OG_LOCALE[lang]) html = setContent(html, '<meta property="og:locale" content="', OG_LOCALE[lang]);
+    const ogLocale = ogLocaleFor(lang, ogCountry);
+    if (ogLocale) html = setContent(html, '<meta property="og:locale" content="', ogLocale);
   }
   // THE SITE'S ONE WebSite NODE, GIVEN ITS @id AND ITS PUBLISHER (SEO-011a).
   // The template owns the block and its SearchAction; this adds the two keys.
@@ -2290,7 +2307,11 @@ export { fieldWeeks } from "../src/lib/field-weeks";
       path: "/industries",
       title: `Resume Keywords by Industry — ${NIND} Fields Covered`,
       description: `ATS keywords, recognized job titles, and expected certifications for ${NIND} industries — straight from the detection engine of a real resume scanner.`,
+      // SEO audit 2026-12-27 (CRUMB-1): Home > this page, shown and marked
+      // up alike, as STRUCTURED-B12 gave the data pages; it carried neither.
+      jsonLd: [dataPageCrumbsLd("Industries", "/industries")],
       content: `
+        ${dataPageCrumbs("Industries")}
         <h1 class="text-3xl font-bold mb-3">Resume keywords, by industry</h1>
         <p class="text-muted-foreground mb-8">Every page below is generated from the live data our scanner uses — the keywords it weights, the titles it recognizes, the certifications it anchors on, and (where available) skills sourced from the U.S. Department of Labor's O*NET database. ${slugs.length} industries, updated whenever the engine improves.</p>
         <div class="grid sm:grid-cols-2 gap-2.5">${slugs.map((s) => `<a href="/industries/${s}" class="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground"><span class="capitalize">${esc(label(s))}</span></a>`).join("")}</div>
@@ -2413,8 +2434,11 @@ export { fieldWeeks } from "../src/lib/field-weeks";
         `How Resume Booster's free resume scan compares to ${c.name}: free-tier depth and score transparency, and where ${c.name} ${w.is} genuinely stronger.`,
         `How Resume Booster's free resume scan compares to ${c.name}, and where ${c.name} ${w.is} genuinely stronger.`,
       ),
-      jsonLd: [faqLd(faqs)],
+      // SEO audit 2026-12-27 (CRUMB-1): Home > this page, shown and marked
+      // up alike, as STRUCTURED-B12 gave the data pages; it carried neither.
+      jsonLd: [faqLd(faqs), dataPageCrumbsLd(`Resume Booster vs ${c.name}`, `/vs/${c.slug}`)],
       content: `
+        ${dataPageCrumbs(`Resume Booster vs ${c.name}`)}
         <h1 class="text-3xl font-bold mb-3">Resume Booster vs ${esc(c.name)}</h1>
         <p class="text-muted-foreground mb-2">${esc(c.intro)} An honest comparison — including the rows where ${esc(c.name)} ${w.is} stronger. Every claim in our column is verifiable by running one free scan; claims about ${esc(c.name)} reflect their ${w.product} as of mid-2026 and may change.</p>
         <p class="text-xs text-muted-foreground mb-8">${esc(c.name)} ${w.trademark}; we're not affiliated.</p>
@@ -2520,7 +2544,11 @@ export { fieldWeeks } from "../src/lib/field-weeks";
       path: "/guides",
       title: D.GUIDES_INDEX_TITLE,
       description: fitSentence(D.GUIDES_INDEX_DESCRIPTION),
+      // SEO audit 2026-12-27 (CRUMB-1): Home > this page, shown and marked
+      // up alike, as STRUCTURED-B12 gave the data pages; it carried neither.
+      jsonLd: [dataPageCrumbsLd("Guides", "/guides")],
       content: `
+        ${dataPageCrumbs("Guides")}
         <h1 class="text-3xl font-bold mb-3">Resume &amp; ATS guides</h1>
         <p class="text-muted-foreground mb-8">${esc(D.GUIDES_INTRO)}</p>
         <div class="space-y-3">
@@ -3019,6 +3047,7 @@ export { fieldWeeks } from "../src/lib/field-weeks";
         write({
           path: `/${cfg.pathBase}/${slug}`,
           lang: cfg.htmlLang,
+          ogCountry: iso,
           hreflang: D.hreflangCluster(iso),
           title: D.cvFill(t.title, vars, locale),
           description: D.cvFill(t.metaDescription, vars, locale),
@@ -5625,7 +5654,10 @@ export { fieldWeeks } from "../src/lib/field-weeks";
       // mirror seoTitle5 / seoDescription5 in Explore.tsx. Audit it by curling
       // this path with a Googlebot UA, never in a browser -- a browser runs the
       // React render and cannot see this document at all.
-      title: "Explore Every Field on the Board — An Exact Live Count and the Roles Inside Each One",
+      // 56 characters (SEO audit 2026-12-27, TITLE-1): at 84 the result
+      // title was cut after "An Exact Live", so the page's subject never
+      // showed. Same meaning, so the same key (explore.seoTitle5).
+      title: "Explore Every Field on the Board — Live Counts and Roles",
       // Under 160 at the source (OBS-2): it ran to 316 and the clamp cut it.
       // The React head (Explore.tsx seoDescription5) is the react group's.
       description: "Every field on the board with a live count, the roles inside each, and remote, pay, experience and country filters that say how much of the field they can see.",
@@ -5803,6 +5835,25 @@ export { fieldWeeks } from "../src/lib/field-weeks";
         <h1 class="text-2xl font-bold mb-3">Internal checkout test</h1>
         <p class="text-muted-foreground">An internal page for testing checkout. It is not part of the site for visitors; <a href="/" class="text-primary underline">the home page</a> is.</p>`,
   });
+
+  // ---- The owner's private pages (2026-12-27): said noindex to every crawler ----
+  //
+  // /analytics, /errors, /health-check, /scan-metrics and /admin/claims open
+  // only with the owner's password. robots.txt keeps crawlers away and the
+  // fallback script says noindex with script; this small page says it to a
+  // crawler that runs none and ignores robots.txt, instead of the homepage's
+  // head the fallback would serve.
+  for (const path of ["/analytics", "/errors", "/health-check", "/scan-metrics", "/admin/claims"]) {
+    write({
+      path,
+      robots: "noindex, nofollow",
+      title: "Owner's page",
+      description: "A private page for the site's owner. It is not part of the site for visitors and is not for search.",
+      content: `
+        <h1 class="text-2xl font-bold mb-3">Owner's page</h1>
+        <p class="text-muted-foreground">A private page for the site's owner. It is not part of the site for visitors; <a href="/" class="text-primary underline">the home page</a> is.</p>`,
+    });
+  }
 
   // GEO-1107-06: the prices and limits /pricing states, from the constants
   // it reads, dated LIMITS_AS_OF, in both llms files (llms-lines.ts).

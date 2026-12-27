@@ -226,6 +226,9 @@ describe("X9: moving to Interviewing asks when", () => {
     expect(box.className).toMatch(/\bmin-h-11\b/);
     expect(document.activeElement).toBe(box);
     await act(async () => { fireEvent.change(box, { target: { value: "2027-01-08" } }); });
+    // Round 12: the ask also takes the time of day, so the date alone no longer saves; Save does.
+    expect(world.updated.some((u) => u.table === "user_applications" && "interview_at" in u.patch)).toBe(false);
+    await act(async () => { fireEvent.click(within(ask).getByRole("button", { name: "Save" })); });
     await settle();
     expect(world.updated.some((u) => u.table === "user_applications" && u.patch.interview_at === "2027-01-08")).toBe(true);
     expect(world.toasts.success.at(-1)).toMatch(/^Added: interview with Employer 1 on .+\. It is on Today's Do next\.$/);

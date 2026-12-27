@@ -89,6 +89,12 @@ export function SavedSearchNews() {
           )}
           <span className="ml-auto">{manage}</span>
         </div>
+        {/* A count the board did not answer is not "nothing new" (round 12, r8 #13). */}
+        {visible.some((r) => counts[r.id]?.unchecked) && (
+          <p className="pb-2 text-xs text-muted-foreground" data-search-unchecked>
+            {t("accountView.ssQuietUnchecked", "We couldn't check for new jobs just now. We'll check again on your next visit.")}
+          </p>
+        )}
       </section>
     );
   }

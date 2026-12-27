@@ -170,6 +170,14 @@ const busyRows = () => Array.from({ length: 36 }, (_, i) => {
     location: "Leeds", followed_up_at: null,
   };
 });
+/** Round 12's member: one saved row ready to apply with no posting link, five applications quiet 8–12 days. */
+const readyRows = () => [
+  { ...busyRows()[0], id: "rd-0", company: "Company40", role: "Role40", status: "saved", fit_pct: 72, apply_url: null, posting_closed_at: null, notes: null,
+    job_posting: "Requirements: SQL, Python, Tableau and stakeholder reporting for a growing analytics team. ".repeat(2), status_changed_at: ago(1), created_at: ago(1) },
+  ...[8, 9, 10, 11, 12].map((d, i) => ({ ...busyRows()[1], id: `rd-${i + 1}`, company: `Company4${i + 1}`, role: `Role4${i + 1}`, status: "applied",
+    status_changed_at: ago(d), created_at: ago(d + 1), applied_at: ymd(new Date(Date.now() - d * DAY)), posting_closed_at: null,
+    job_id: `greenhouse:co4${i + 1}:1`, notes: i === 0 || i === 4 ? `Recruiter: Person4${i + 1}. Next step: call back.` : null })),
+];
 const SCANS = [
   { id: "s1", ats_score: 70, projected_score: 82, label: "Analyst CV", industry: "tech", verdict: "ok", red_flag_count: 1, fix_plan: [{ step: "Add numbers", done: false }], created_at: ago(3), resume_text: "Data analyst with SQL and Python. ".repeat(10) },
   { id: "s2", ats_score: 55, projected_score: null, label: null, industry: null, verdict: null, red_flag_count: 0, fix_plan: null, created_at: ago(30), resume_text: null },
@@ -219,9 +227,12 @@ const nameOf = (el: HTMLElement) => el.getAttribute("aria-label") || el.getAttri
 
 const enSeen: Record<string, Set<string>> = {};
 describe("the whole account: every view, a new and a busy member, nine languages", () => {
-  for (const member of ["new", "busy"] as const) for (const lng of LNGS) for (const view of VIEWS) {
+  // "ready" (round 12): a saved row ready to apply with no link, and five quiet applications, two with a
+  // named recruiter, so Do next's ready line, the follow-up queue and "I applied: mark it" render in every language.
+  for (const member of ["new", "busy", "ready"] as const) for (const lng of LNGS) for (const view of VIEWS) {
     it(`${member} member · ${lng} · ${view}`, async () => {
       if (member === "busy") world.db = { user_scans: SCANS, user_profiles: [{ user_id: "u1", matching_resume_text: null, matching_scan_id: null }], user_applications: busyRows(), user_job_searches: SEARCHES };
+      if (member === "ready") world.db = { user_scans: SCANS, user_profiles: [], user_applications: readyRows(), user_job_searches: SEARCHES.slice(0, 1) };
       await loadLocale(lng); await loadAuthStrings(lng); await i18n.changeLanguage(lng);
       const missing: string[] = [];
       const opts = i18n.options as Record<string, unknown>;
@@ -259,6 +270,17 @@ describe("the whole account: every view, a new and a busy member, nine languages
       const ids = [...document.querySelectorAll("[id]")].map((e) => e.id);
       expect(ids.filter((x, i) => ids.indexOf(x) !== i), "an id used twice").toEqual([]);
       expect(document.querySelectorAll("h1")).toHaveLength(1);
+      // Label in name (WCAG 2.5.3, round 12): a control's visible words are inside its accessible name.
+      const visibleOf = (e: HTMLElement) => { const c = e.cloneNode(true) as HTMLElement; c.querySelectorAll(".sr-only,[aria-hidden=true],svg").forEach((x) => x.remove()); return (c.textContent ?? "").replace(/\s+/g, " ").trim(); };
+      const fold = (x: string) => x.toLocaleLowerCase(lng).replace(/[\s\u00a0]+/g, " ").replace(/[→➜✓✎…]/g, "").trim();
+      expect(controls.filter((e) => /^(BUTTON|A)$/.test(e.tagName) && e.hasAttribute("aria-label") && visibleOf(e) && !fold(e.getAttribute("aria-label")!).includes(fold(visibleOf(e))))
+        .map((e) => `${visibleOf(e)} ⟶ ${e.getAttribute("aria-label")}`).filter((x, i, a) => a.indexOf(x) === i), "a control whose name leaves out its visible words").toEqual([]);
+      if (member === "ready" && view === "today") {
+        expect(document.querySelector("[data-do-ready]"), "Do next names the ready row").toBeTruthy();
+        expect(document.querySelectorAll("[data-fuq-row]").length, "the follow-up queue lists the rest").toBe(3);
+        expect(document.querySelectorAll("[data-fuq-to]").length, "with the recruiter's name").toBe(1);
+      }
+      if (member === "ready" && view === "applications") expect(document.querySelector('[data-apply-ready="ready"] button'), "the Ready line's mark").toBeTruthy();
       // Keyboard order: the page heading, then the four views, then the view itself.
       const nav = document.querySelector('nav[aria-label]')!;
       expect(nav.querySelectorAll("a")).toHaveLength(4);
