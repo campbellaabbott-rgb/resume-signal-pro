@@ -423,6 +423,14 @@ describe("the round's review: what the bake writes now", () => {
     expect(sitemapPaths()).not.toContain("/dev/checkout-test");
     expect(readFileSync(join(DIST, "llms.txt"), "utf8")).toMatch(/the live board asks the employer's system again when you open a posting whose feed it last read more than 6 hours ago, where that system allows it/);
   });
+  it("bakes the owner's private pages noindex, nofollow, each with its own head and none in the sitemap (2026-12-27)", () => {
+    for (const p of ["/analytics", "/errors", "/health-check", "/scan-metrics", "/admin/claims"]) {
+      const h = page(p);
+      expect(robotsOf(h), p).toBe("noindex, nofollow");
+      expect(h, p).not.toMatch(/<link rel="canonical" href="https:\/\/resumebooster\.work\/"/);
+      expect(sitemapPaths(), p).not.toContain(p);
+    }
+  });
   it("logs the D7 ceiling line", () => {
     expect(LOG).toMatch(/D7 at the ceiling: \d+ board\(s\) indexable today kept near the cut/);
   });
