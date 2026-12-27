@@ -23,6 +23,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeDb, loadEdgeHandler, type EdgeHandler } from "../helpers/edge-harness";
+import { SUPABASE_DEFAULTS } from "../helpers/supabase-defaults";
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 120_000 });
 
@@ -42,7 +43,7 @@ let sent: Array<Record<string, unknown>> = [];
 
 beforeAll(async () => {
   pg = new PGlite();
-  await pg.exec("CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN BYPASSRLS; GRANT USAGE ON SCHEMA public TO service_role;");
+  await pg.exec(SUPABASE_DEFAULTS);
   await pg.exec(readFileSync(resolve(__dirname, "../../../supabase/migrations/20261227120000_admin_key_lockout.sql"), "utf8"));
   const g = globalThis as Record<string, unknown>;
   g.Deno = { env: { get: (k: string) => env[k] } };

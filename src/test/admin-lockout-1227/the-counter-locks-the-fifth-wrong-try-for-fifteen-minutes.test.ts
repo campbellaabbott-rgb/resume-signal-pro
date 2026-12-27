@@ -12,6 +12,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { SUPABASE_DEFAULTS } from "../helpers/supabase-defaults";
 
 const MIGRATION = readFileSync(
   resolve(__dirname, "../../../supabase/migrations/20261227120000_admin_key_lockout.sql"),
@@ -24,12 +25,7 @@ let db: PGlite;
 
 beforeAll(async () => {
   db = new PGlite();
-  await db.exec(`
-    CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN BYPASSRLS;
-    GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon, authenticated, service_role;
-  `);
+  await db.exec(SUPABASE_DEFAULTS);
   await db.exec(MIGRATION);
   await db.exec(MIGRATION);
 }, 60_000);
