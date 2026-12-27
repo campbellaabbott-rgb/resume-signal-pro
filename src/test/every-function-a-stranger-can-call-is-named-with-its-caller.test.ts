@@ -403,7 +403,7 @@ describe("the dashboards reach the closed readers only through admin-ops", () =>
 
   it("admin-ops checks the key before anything and calls with the service role", () => {
     const code = codeOf(read("supabase/functions/admin-ops/index.ts"));
-    const gate = code.indexOf("keyMatches(req.headers.get(\"x-admin-key\")");
+    const gate = code.indexOf("adminKeyAccepted(req.headers.get(\"x-admin-key\")");
     expect(gate, "the x-admin-key check is missing").toBeGreaterThan(-1);
     expect(code.indexOf(".rpc(")).toBeGreaterThan(gate);
     expect(code).toMatch(/SUPABASE_SERVICE_ROLE_KEY/);
