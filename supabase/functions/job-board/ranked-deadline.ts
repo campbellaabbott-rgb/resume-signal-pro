@@ -7,13 +7,7 @@ export const RANKED_TITLE_DEADLINE_MS = 4_000;
 
 export type RankedAnswer<T> = { data: T[] | null; error?: { code?: string; message?: string } | null };
 
-/**
- * search_jobs with its description tier bounded. The full call races fullMs;
- * on a miss the title tier alone (p_title_only) answers under titleMs, and
- * `cut` says the description tier was not read. Both clocks missing answers
- * data null with `timedOut`. A clock never outlasts the request's budget.
- * withDeadline cannot cancel SQL: the abandoned call runs to its own 8 s.
- */
+// Rationale: docs/job-board-index-notes.md#n2061-export-async-function-rankedwithdeadline
 export async function rankedWithDeadline<T>(
   call: (titleOnly: boolean) => PromiseLike<RankedAnswer<T>>,
   budgetLeft: () => number,

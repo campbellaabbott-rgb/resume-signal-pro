@@ -28525,3 +28525,145 @@ less, so Rome keeps the plain substring it already had.
 Mumbai/Bombay and The Hague/Den Haag are absent for the opposite reason:
 the alternate spelling returns ZERO postings, so the entry would be dead
 weight pretending to be coverage.
+
+## n2055-export-const-role_aliases-record-string
+
+In `supabase/functions/job-board/search-alias.ts`, above: `export const ROLE_ALIASES: Record<string, string[]> = {`
+
+Role-alias expansion: job seekers type industry shorthand ("swe", "rn",
+"sdr") but postings title the role in full — with zero synonym handling
+those searches silently miss thousands of exact-fit roles. The map is
+CURATED and deliberately small: only abbreviations whose job-search
+meaning is unambiguous (or whose 2-3 readings are all jobs, e.g. "pm").
+Anything context-dependent ("pt" could be part-time, "cs" could be
+customer success or computer science) is left out — a wrong expansion is
+worse than none. Expansions are disclosed in the UI ("also matching: …"),
+never applied invisibly.
+
+## n2056-export-function-joincompoundrolewords-q
+
+In `supabase/functions/job-board/search-alias.ts`, above: `export function joinCompoundRoleWords(q: string): string {`
+
+One spelling for a compound role word: "back end", "back-end" and "backend" are one word, and so are
+full stack, dev ops, dev sec ops and "a.i.". Back end and front end join only beside a role or software
+word: a grocery's "Front End Manager" is a checkout, not a web page. Quoted text is left as typed.
+
+## n2057-import-cn_v4-cn_v6-from-cn-ranges
+
+In `supabase/functions/job-board/geo-cn.ts`, above: `import { CN_V4, CN_V6 } from "./cn-ranges.ts";`
+
+IS THIS ADDRESS IN CHINA? The registry's answer, read from the address the
+platform hands us, because the platform does not hand us a country: on
+Supabase's edge cf-ipcountry never reaches the function (all of the first
+hour of .85 telemetry read XX). The blocks are APNIC's CN delegations plus
+the mainland clouds filed elsewhere (Alibaba's pools under Singapore, AWS
+Beijing/Ningxia), packed by scripts/build-cn-ranges.mjs, which describes the
+format and the sources. Hong Kong and Macau are delegated separately, though
+a few CN-delegated blocks serve Hong Kong cloud regions and read as CN.
+
+Takes the normalised key anon-budget.ts's addressKey makes ("a.b.c.d", or an
+IPv6 /64 written "h:h:h:h::/64"), so it never parses raw header text itself.
+
+## n2058-export-interface-headrow
+
+In `supabase/functions/job-board/meta-cache.ts`, above: `export interface HeadRow {`
+
+The board's headline row (job_board_meta k='refresh_head'), held in this
+isolate for a few seconds so a burst of searches does not each pay a
+database round trip for it.
+
+Measured 2026-12-08 on live list calls: the head read alone cost 135–343 ms
+of a 710–1,145 ms answer, ahead of the search itself. The row changes once
+per refresh pass (minutes apart), so a 15-second hold serves the same
+figures a fresh read would, except in the seconds after a pass ends.
+
+Every caller gets its own copy: the list path sorts and slices arrays read
+from this row, and a shared object would carry one request's changes into
+the next. A write of the row by this isolate drops the hold.
+
+## n2059-export-const-few_open
+
+In `supabase/functions/job-board/company-names.ts`, above: `export const FEW_OPEN = 10;`
+
+A lone exact match with fewer open roles than this is offered as a
+candidate, never searched under the name: the merge recheck found "Meta"
+resolving to a four-role staffing board. Its size alone holds it. Whether
+the catalogue labels a board an agency's never holds it (recheck 3): the
+label was wrong on some employers' own boards (State Farm, Principal), and a
+real agency asked for by its own name is the board that was asked for.
+
+## n2060-export-function-resolvecompanynames-aske
+
+In `supabase/functions/job-board/company-names.ts`, above: `export function resolveCompanyNames(asked: readonly unknown[], catalogue: ReadonlySet<string>, employers: readonly FacetEmployer[], maxNames`
+
+`employers` is company-suggest's merged facet (one row per employer, its
+sub-boards in `tokens`). Entries that are catalogue tokens, or not strings,
+pass through untouched for normalizeFilters to judge.
+
+## n2061-export-async-function-rankedwithdeadline
+
+In `supabase/functions/job-board/ranked-deadline.ts`, above: `export async function rankedWithDeadline<T>(`
+
+search_jobs with its description tier bounded. The full call races fullMs;
+on a miss the title tier alone (p_title_only) answers under titleMs, and
+`cut` says the description tier was not read. Both clocks missing answers
+data null with `timedOut`. A clock never outlasts the request's budget.
+withDeadline cannot cancel SQL: the abandoned call runs to its own 8 s.
+
+## n2062-export-async-function-lightreread-r-v
+
+In `supabase/functions/job-board/light-reread.ts`, above: `export async function lightReread<R>(v: LightRereadInput<R>): Promise<{ r: R | null; failReason: string; lightOversize: boolean }> {`
+
+After a failed first read. Returns the read that landed, or null with the verdict the oversize
+branch defers on: the light read's own oversize verdict, else the first read's, so a re-read
+never turns a deferral into a vendor failure. lightOversize: the light list itself was refused
+by the byte bound in this visit, the only list the greenhouse stream may read (n424).
+
+## n2063-export-function-continuepastseam
+
+In `supabase/functions/job-board/clusters.ts`, above: `export function continuePastSeam(`
+
+S13-012: the page a window's last clusters left short, continued with the
+rows SQL ranks next (`deep`), minus any id already served (`seen`: the merged
+pool, ring rows included). `raw` is the deep rows consumed in SQL rank, the
+dropped ones counted, so the walk resumes exactly there. Null: nothing added.
+
+## n2064-export-function-deciderekick-input-rekic
+
+In `supabase/functions/job-board/chain-watchdog.ts`, above: `export function decideRekick(input: RekickInput): RekickVerdict {`
+
+Decide whether the chain is dead enough to re-kick. Pure; the same inputs
+give the same verdict. `decision === "rekick"` is the ONLY value on which
+index.ts sends anything.
+
+## n2065-let-stampsuperseded-false
+
+In `supabase/functions/job-board/chain-watchdog.ts`, above: `let stampSuperseded = false;`
+
+'continued' proves the chain alive only while nothing has pulsed since it
+was stamped. An unparseable stamp time is read conservatively, as "not
+superseded": the never-fire holds when the row cannot say.
+
+## n2066-export-type-metadb-from-table-string
+
+In `supabase/functions/job-board/abuse-guards.ts`, above: `export type MetaDb = { from: (table: string) => any };`
+
+The database these helpers are handed: the service client, structurally (the
+Supabase client's builder types do not cross from esm.sh into vitest).
+
+## n2067-export-function-summariseincidents
+
+In `supabase/functions/job-board/abuse-guards.ts`, above: `export function summariseIncidents(`
+
+status.filterContract from the per-field rows. The fields of the last
+incident are those stamped with its instant (one page writes one stamp to
+every field it violated), which is what the single row used to report.
+
+## n2068-export-type-namesyncprogress-version-num
+
+In `supabase/functions/job-board/name-sync.ts`, above: `export type NameSyncProgress = { version: number; after: string; retry: string[]; at?: string };`
+
+S12-015, S12-084: WHERE THE LANE RESUMES. name_sync_progress holds the last
+token a hop finished (`after`, in sorted order) and the tokens whose rename
+failed (`retry`). A hop of the same NAME_SYNC_VERSION takes the retries
+first, then every token after `after`; any other version starts over.

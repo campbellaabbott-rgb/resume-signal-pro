@@ -1,17 +1,4 @@
-/**
- * The board's headline row (job_board_meta k='refresh_head'), held in this
- * isolate for a few seconds so a burst of searches does not each pay a
- * database round trip for it.
- *
- * Measured 2026-12-08 on live list calls: the head read alone cost 135–343 ms
- * of a 710–1,145 ms answer, ahead of the search itself. The row changes once
- * per refresh pass (minutes apart), so a 15-second hold serves the same
- * figures a fresh read would, except in the seconds after a pass ends.
- *
- * Every caller gets its own copy: the list path sorts and slices arrays read
- * from this row, and a shared object would carry one request's changes into
- * the next. A write of the row by this isolate drops the hold.
- */
+// Rationale: docs/job-board-index-notes.md#n2058-export-interface-headrow
 export interface HeadRow {
   v: Record<string, unknown>;
   updated_at: string;

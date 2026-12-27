@@ -27,12 +27,7 @@ export interface LightRereadInput<R> {
   stats: LightRereadStats;
 }
 
-/**
- * After a failed first read. Returns the read that landed, or null with the verdict the oversize
- * branch defers on: the light read's own oversize verdict, else the first read's, so a re-read
- * never turns a deferral into a vendor failure. lightOversize: the light list itself was refused
- * by the byte bound in this visit, the only list the greenhouse stream may read (n424).
- */
+// Rationale: docs/job-board-index-notes.md#n2062-export-async-function-lightreread-r-v
 export async function lightReread<R>(v: LightRereadInput<R>): Promise<{ r: R | null; failReason: string; lightOversize: boolean }> {
   const oversize = v.failReason.startsWith("oversize");
   const kept = { r: null, failReason: v.failReason, lightOversize: oversize && v.light };
