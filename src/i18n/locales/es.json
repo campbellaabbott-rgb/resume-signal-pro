@@ -5039,7 +5039,7 @@
     "repostWarn": "{{events}} retiradas aquí tenían otra publicación con el mismo título activa, en {{roles}} títulos durante {{d}} días",
     "intentFields2": "Recorrer todo el tablón",
     "intentCheck": "Comprobar un empleador",
-    "seoTitle5": "Explora todos los campos del tablón — una cifra en vivo exacta y los puestos que hay en cada uno",
+    "seoTitle5": "Explora todos los campos del tablón — cifras en vivo y puestos",
     "seoDescription5": "Cada área del tablón con un recuento en vivo, los puestos de cada una y filtros de remoto, salario, experiencia y país que dicen cuánto del área pueden ver.",
     "headline2": "Empieza por tu campo. Aterriza en una lista que de verdad puedas leer.",
     "staleParts": "{{parts}} no se pudieron recalcular en la última actualización y se muestran a partir de una ejecución anterior.",

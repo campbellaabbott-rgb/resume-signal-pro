@@ -2156,7 +2156,7 @@ export default function Explore() {
             overrides an inline English default, so an orphaned key is one
             careless t() away from rendering the retired claim again. Mirrored
             in scripts/prerender-seo.mjs, the document crawlers receive. */
-          t("explore.seoTitle5", "Explore Every Field on the Board — An Exact Live Count and the Roles Inside Each One")}
+          t("explore.seoTitle5", "Explore Every Field on the Board — Live Counts and Roles")}
         description={/* seoDescription5, NOT seoDescription4: "how much of the
             board each filter can even see" described the board-wide share the
             chips stopped printing; the share on the page is now the FIELD's.

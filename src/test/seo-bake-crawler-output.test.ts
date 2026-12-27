@@ -625,3 +625,65 @@ describe("the links a crawler is served between keyword pages, field landers and
     }
   });
 });
+
+/**
+ * THE SEO AUDIT OF 2026-12-27, READ ACROSS EVERY PAGE THE BAKE WRITES.
+ * Each case below failed on main's bake before the fix it guards, and reads
+ * the whole written set, not the one page the audit happened to fetch, so
+ * the next page of the same shape cannot slip past it.
+ */
+describe("SEO audit 2026-12-27: what every written page tells a crawler", () => {
+  const written = () =>
+    filesUnder(DIST)
+      .filter((f) => f.endsWith("index.html"))
+      .map((f) => ({ path: f === "index.html" ? "/" : `/${f.replace(/\/index\.html$/, "")}`, html: readFileSync(join(DIST, f), "utf8") }))
+      .filter(({ html }) => html.includes('name="x-prerendered"'));
+  const body = (h: string) => h.slice(h.indexOf("<body"));
+  const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+
+  // TITLE-1: /explore's 84-character title was cut after "An Exact Live" in a
+  // result. 68 is the budget the posting titles already keep
+  // (a-posting-page-states-only-what-the-employer-stated) and the line
+  // scripts/seo-audit.mjs warns past.
+  it("no indexable page's title runs past 68 characters", () => {
+    const pages = written().filter(({ html }) => !/<meta name="robots" content="[^"]*noindex/.test(html));
+    expect(pages.length).toBeGreaterThan(100);
+    const long = pages
+      .map(({ path, html }) => ({ path, title: decode(meta(html, /<title>([^<]*)<\/title>/) ?? "") }))
+      .filter(({ title }) => title.length > 68);
+    expect(long).toEqual([]);
+    expect(decode(meta(page("/explore"), /<title>([^<]*)<\/title>/) ?? "")).toBe("Explore Every Field on the Board — Live Counts and Roles");
+  });
+
+  // LOC-1: og:locale came from the language alone, so /pt/padroes-cv/portugal
+  // said pt_BR and the Belgian, Swiss and Austrian pages named France or
+  // Germany. A page in a cluster for one country names that country.
+  it("a translated country page's og:locale is its language and its own country", () => {
+    const want: Record<string, string> = {
+      "/pt/padroes-cv/portugal": "pt_PT", "/pt/padroes-cv/brasil": "pt_BR",
+      "/fr/normes-cv/belgique": "fr_BE", "/fr/normes-cv/suisse": "fr_CH", "/fr/normes-cv/france": "fr_FR",
+      "/de/lebenslauf-standards/oesterreich": "de_AT", "/de/lebenslauf-standards/schweiz": "de_CH",
+      "/nl/cv-normen/belgie": "nl_BE", "/es/normas-cv/mexico": "es_MX", "/es/normas-cv/espana": "es_ES",
+    };
+    for (const [p, loc] of Object.entries(want)) expect(meta(page(p), /<meta property="og:locale" content="([^"]*)"/), p).toBe(loc);
+    // Every page: og:locale's language is the <html lang> language.
+    const off = written()
+      .map(({ path, html }) => ({ path, lang: (meta(html, /<html lang="([^"]*)"/) ?? "").split("-")[0], og: meta(html, /<meta property="og:locale" content="([^"]*)"/) ?? "" }))
+      .filter(({ lang, og }) => og.split("_")[0] !== lang);
+    expect(off).toEqual([]);
+  });
+
+  // CRUMB-1: /vs/*, /industries and /guides carried no trail and no
+  // BreadcrumbList while the pages under and beside them did.
+  it("the comparison pages, /industries and /guides show and mark up a Home trail to themselves", () => {
+    const vs = sitemapPaths().filter((p) => p.startsWith("/vs/"));
+    expect(vs.length).toBeGreaterThan(0);
+    for (const p of [...vs, "/industries", "/guides"]) {
+      const h = page(p);
+      const crumbs = (jsonLdBlocks(h) as Array<Record<string, unknown>>).filter((b) => b["@type"] === "BreadcrumbList") as Array<{ itemListElement: Array<{ item: string }> }>;
+      expect(crumbs.length, p).toBe(1);
+      expect(crumbs[0].itemListElement.map((x) => x.item), p).toEqual([`${SITE}/`, `${SITE}${p}`]);
+      expect(body(h), p).toMatch(/<nav class="text-xs text-muted-foreground mb-4"><a href="\/"[^>]*>Home<\/a>/);
+    }
+  });
+});
