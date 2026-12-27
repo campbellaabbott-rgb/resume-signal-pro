@@ -2150,6 +2150,13 @@
       "when": 1798205058079,
       "tag": "0306_20261225100000_a_tracker_row_keeps_its_owners_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 307,
+      "version": "7",
+      "when": 1798393411268,
+      "tag": "0307_admin_key_lockout",
+      "breakpoints": true
     }
   ]
 }

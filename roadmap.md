@@ -1,3 +1,10 @@
+# Deployment checklist bbc577ea8 — 2026-12-27
+- [x] Checkout is exactly bbc577ea8; integration ledger reports zero code differences and zero violations.
+- [x] Applied 20261227120000_admin_key_lockout.sql unchanged as drizzle 0307; byte equality confirmed. Live table has RLS enabled, with no anonymous or member read access. Never-apply files untouched.
+- [x] Deployed all 19 requested functions; every live OPTIONS response is 200 and returns its exact requested x-fn-build.
+- [x] Existing admin-lockout and owner-password regression tests passed: 33 tests across five files. Latest preview build OK.
+- [x] Frontend publishing requested for resumebooster.work. Completion not yet verified; older critical paid pitch-writing finding remains open and unchanged.
+
 # Admin password for the owner's dashboards — 2026-12-27
 - [x] Saved ADMIN_DASHBOARD_PASSWORD as a server secret (value never in the code or the repo).
 - [x] _shared/admin-key.ts now has adminKeyAccepted / adminKeyAcceptedWith: either ADMIN_API_KEY or ADMIN_DASHBOARD_PASSWORD opens the door, an empty secret never does.
