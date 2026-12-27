@@ -1,7 +1,7 @@
 // deploy-stamp: 2026-10-08T12:00Z
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { keyMatches } from "../_shared/admin-key.ts";
+import { adminKeyAccepted } from "../_shared/admin-key.ts";
 
 // THE DASHBOARD COULD NEVER REACH THIS (register L1-03). Its page sends the
 // owner's key as x-admin-key, and this preflight did not allow that header,
@@ -10,7 +10,7 @@ import { keyMatches } from "../_shared/admin-key.ts";
 // compared in constant time.
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-11-13.1 (bug round of 2026-11-08, part B, ops-alerts-b lane, S14X-157): head counts over the whole range (total, last hour, previous hour, server errors) and a truncated flag ride beside the newest rows the answer carries.
-const FN_BUILD = "get-error-telemetry.2026-11-13.1";
+const FN_BUILD = "get-error-telemetry.2026-12-27.1";
 
 /** The most rows one answer carries. The page shows them as a sample of the range. */
 const SAMPLE_CAP = 1000;
@@ -62,10 +62,9 @@ serve(async (req) => {
     // Verify admin API key — error_telemetry has no SELECT RLS policy (only an
     // anonymous-insert policy for logging), so this function uses the service role
     // client to read it, gated the same way get-analytics gates ab_test_events.
-    const adminApiKey = Deno.env.get('ADMIN_API_KEY') ?? '';
     const authHeader = req.headers.get('x-admin-key') || req.headers.get('authorization')?.replace('Bearer ', '') || '';
 
-    if (!keyMatches(authHeader, adminApiKey)) {
+    if (!adminKeyAccepted(authHeader)) {
       console.log('[GET-ERROR-TELEMETRY] Unauthorized access attempt');
       return new Response(
         JSON.stringify({ error: 'Unauthorized' }),

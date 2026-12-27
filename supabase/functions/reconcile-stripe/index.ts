@@ -56,7 +56,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { findOrphanSessions, redeliveryOf, redeliveryOutcomeLine, redeliveryStateOf, type DeliveryRow, type ReconcileSession } from "./reconcile.ts";
 import { isServiceRoleCaller } from "../_shared/service-caller.ts";
-import { keyMatches } from "../_shared/admin-key.ts";
+import { adminKeyAccepted } from "../_shared/admin-key.ts";
 import { checkoutSessionSettled } from "../_shared/pass-settlement.ts";
 import { buyerEmailOf } from "../_shared/buyer-email.ts";
 
@@ -127,7 +127,7 @@ serve(async (req) => {
   // stranger's POST costs no database call and no Stripe call.
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   const byServer = isServiceRoleCaller(req.headers, serviceKey)
-    || keyMatches(req.headers.get("x-admin-key") ?? "", Deno.env.get("ADMIN_API_KEY") ?? "");
+    || adminKeyAccepted(req.headers.get("x-admin-key") ?? "");
   const cronKey = req.headers.get("x-reconcile-cron") ?? "";
   if (!byServer && cronKey.length < 32) return unauthorized();
 

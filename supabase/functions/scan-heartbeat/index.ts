@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isScheduledCaller } from "../_shared/email-cron.ts";
-import { keyMatches } from "../_shared/admin-key.ts";
+import { adminKeyAccepted } from "../_shared/admin-key.ts";
 // The apply agent's switch (wave 4): its worker's state is read only while it is on.
 import { APPLY_AGENT_ON } from "../_shared/apply-agent-switch.ts";
 // THE BATTERY BELOW IS NOT CANDIDATE DEMAND. Its four filter probes call the
@@ -307,7 +307,7 @@ serve(async (req) => {
   // (x-email-cron, the vault key 20261008123000 makes its job send), our own
   // service role, or the owner's ADMIN_API_KEY (the /scan-metrics button).
   // Everyone else is a 401 before any check runs.
-  const byOwner = keyMatches(req.headers.get('x-admin-key') ?? '', Deno.env.get('ADMIN_API_KEY') ?? '');
+  const byOwner = adminKeyAccepted(req.headers.get('x-admin-key') ?? '');
   if (!byOwner && !(await isScheduledCaller(req.headers, supabase, supabaseServiceKey))) {
     return new Response(
       JSON.stringify({ error: 'The heartbeat runs for its scheduler and the owner only.' }),

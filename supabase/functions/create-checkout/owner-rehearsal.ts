@@ -9,7 +9,7 @@
 // that list live minters leave out a function naming the test key (the
 // test-key sandbox, create-test-checkout).
 
-import { keyMatches } from "../_shared/admin-key.ts";
+import { adminKeyAcceptedWith } from "../_shared/admin-key.ts";
 
 /** What the owner is told when the rehearsal is asked for and no sk_test_ key is set. */
 export const REHEARSAL_UNCONFIGURED = "The rehearsal needs an sk_test_ secret key in STRIPE_TEST_SECRET_KEY.";
@@ -22,7 +22,7 @@ export const REHEARSAL_UNCONFIGURED = "The rehearsal needs an sk_test_ secret ke
  */
 export function rehearsalKeyOf(headers: Headers, body: unknown, env: (k: string) => string | undefined): string | null {
   const asked = (body as { testMode?: unknown } | null | undefined)?.testMode === true
-    && keyMatches(headers.get("x-admin-key") ?? "", env("ADMIN_API_KEY") ?? "");
+    && adminKeyAcceptedWith(headers.get("x-admin-key") ?? "", env);
   if (!asked) return null;
   const key = env("STRIPE_TEST_SECRET_KEY") ?? "";
   return key.startsWith("sk_test_") ? key : "";

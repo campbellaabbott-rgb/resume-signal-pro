@@ -102,7 +102,8 @@ import {
 // 2026-12-20.2: xlsx loads from npm; esm.sh served two builds of one version and the lock refused one.
 // 2026-12-20.1 (board .115, more jobs): both copies lose the comment runs the originals moved to the
 // notes doc, and the catalogue copy appends 264 boards after Whittier Health Network. 44,592 boards.
-export const BUILD_VERSION = "2026-12-20.2";
+// 2026-12-27.1 (board .119, jobs from searches): the catalogue copy appends 31 boards after .115's last. 44,623 boards.
+export const BUILD_VERSION = "2026-12-27.1";
 
 // ── mirror constants (src/config/layoffs.ts names this file) ──────────────
 export const LAYOFF_LOOKBACK_DAYS = 90;
