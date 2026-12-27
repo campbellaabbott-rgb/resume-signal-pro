@@ -56,7 +56,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { findOrphanSessions, redeliveryOf, redeliveryOutcomeLine, redeliveryStateOf, type DeliveryRow, type ReconcileSession } from "./reconcile.ts";
 import { isServiceRoleCaller } from "../_shared/service-caller.ts";
-import { adminKeyAccepted } from "../_shared/admin-key.ts";
+import { adminKeyAccepted, adminKeyRefusal } from "../_shared/admin-key.ts";
 import { checkoutSessionSettled } from "../_shared/pass-settlement.ts";
 import { buyerEmailOf } from "../_shared/buyer-email.ts";
 
@@ -73,7 +73,8 @@ import { buyerEmailOf } from "../_shared/buyer-email.ts";
 // 2026-11-21.1 (bug round of 2026-11-19, lane payments-delivery, S10-082):
 // the marker read's error is read, the ids go 100 at a time, and a run whose
 // read failed judges no orphan (no false alarm, no re-delivery) and says so.
-const BUILD_VERSION = "2026-11-21.1";
+// 2026-12-27.1 (fix/1227-admin-lockout): a wrong x-admin-key counts toward the admin lockout, and a locked address is a 429 (_shared/admin-key.ts adminKeyRefusal).
+const BUILD_VERSION = "2026-12-27.1";
 const FN_BUILD = `reconcile-stripe.${BUILD_VERSION}`;
 
 const MAX_PAGES = 20;
@@ -126,6 +127,8 @@ serve(async (req) => {
   // cron key long enough to be the vault's is even asked about, so a
   // stranger's POST costs no database call and no Stripe call.
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const refused = await adminKeyRefusal(req.headers, req.headers.get("x-admin-key") ?? "");
+  if (refused) return new Response(JSON.stringify({ error: refused.error }), { status: refused.status, headers: { ...cors, "Content-Type": "application/json" } });
   const byServer = isServiceRoleCaller(req.headers, serviceKey)
     || adminKeyAccepted(req.headers.get("x-admin-key") ?? "");
   const cronKey = req.headers.get("x-reconcile-cron") ?? "";

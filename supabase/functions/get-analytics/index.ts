@@ -1,7 +1,7 @@
 // deploy-stamp: 2026-10-09T14:00Z
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { adminKeyAccepted } from "../_shared/admin-key.ts";
+import { adminKeyAccepted, adminKeyRefusal } from "../_shared/admin-key.ts";
 import { createRollup, orderMilestones, type AnalyticsEvent } from "./rollup.ts";
 
 // THE DASHBOARD COULD NEVER REACH THIS (register L1-03). Its page sends the
@@ -15,7 +15,8 @@ import { createRollup, orderMilestones, type AnalyticsEvent } from "./rollup.ts"
 // where (audience.coveredFrom), never the newest.
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-11-13.1 (bug round of 2026-11-08, part B, ops-alerts-b lane, S14X-189, S14X-190): the time and scroll milestones are ordered by value (rollup.ts), and days are bucketed in the time zone the page sends, UTC when it sends none or one that is not valid.
-const FN_BUILD = "get-analytics.2026-12-27.1";
+// 2026-12-27.2 (fix/1227-admin-lockout): 5 wrong admin tries from one address refuse it for 15 minutes, the right password included (429); ADMIN_API_KEY is exempt (_shared/admin-key.ts adminKeyRefusal).
+const FN_BUILD = "get-analytics.2026-12-27.2";
 /** Nothing new is asked for after this long (the isolate dies near 150 s). */
 const READ_BUDGET_MS = 110_000;
 
@@ -37,6 +38,8 @@ serve(async (req) => {
     // Verify admin API key
     const authHeader = req.headers.get('x-admin-key') || req.headers.get('authorization')?.replace('Bearer ', '') || '';
     
+    const refused = await adminKeyRefusal(req.headers, authHeader);
+    if (refused) return new Response(JSON.stringify({ error: refused.error }), { status: refused.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     if (!adminKeyAccepted(authHeader)) {
       console.log('[Analytics] Unauthorized access attempt');
       return new Response(
