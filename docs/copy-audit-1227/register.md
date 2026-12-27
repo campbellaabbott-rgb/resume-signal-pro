@@ -563,3 +563,75 @@ _Rows by the privacy/account auditor._
 | auth mails | auth-strings.ts:35 expires | "It expires in N minutes." | Value passed by the hook | TRUE | – | - |
 | agent digest | send-agent-digest/index.ts:364 | "N roles worth your morning" | Crons removed (20261112153000); APPLY_AGENT_ON=false | TRUE (not sent) | Confirm the unschedule migration applied in production (get_cron_health) | P2 |
 | owner-only mails | agent-pass-status/index.ts:90, stripe-webhook | owner alerts | Not seeker-facing | – | – | - |
+
+## Round 2: verdicts after the fixes (2026-12-27)
+
+Rows by register line. "handled in #183" rows are the analytics/consent wording PR #183 rewrites; "dropped" rows are the two questions the owner dropped. Rows in src/i18n/shards/company/ are deferred to the companies round (none of them is P0/P1).
+
+| line | priority | row | verdict after round 2 | commit |
+|---|---|---|---|---|
+| 369 | P0 | /privacy — P:34 (`PRIVACY_LAST_UPDATED`, src/config/seller.ts:51) | TRUE: PRIVACY_LAST_UPDATED is 2026-12-27, held by a datedAtDeploy rule on job-alerts@2026-12-27.1 | af2131286 |
+| 370 | P0 | /privacy — P:35 SellerIdentity; src/config/seller.ts:24-29 | TRUE: the controller line names Resume Booster, reachable at resumeboostersupp@gmail.com; no address is printed (owner: none to publish) | af2131286 |
+| 378 | P0 | /privacy — P:61 | handled in #183 | – |
+| 381 | P0 | /privacy — P:87 | handled in #183 | – |
+| 406 | P0 | /privacy#cookies — P:237 | handled in #183 | – |
+| 417 | P0 | every page (banner) — en consent.title; ConsentBanner.tsx:91 | handled in #183 | – |
+| 418 | P0 | every page (banner) — en consent.body; ConsentBanner.tsx:97 | handled in #183 | – |
+| 412 | P0 | /privacy — P:288 | TRUE: the date moved with this change | af2131286 |
+| 428 | P0 | /terms — T:35 SellerIdentity; en seller.termsParty | TRUE: the Terms party line names Resume Booster and the contact email | af2131286 |
+| 430 | P0 | /terms — T:63 | TRUE: section 4 states the free tier, the $5 Full Analysis and Pro at $45/month with renewal and cancelling, every figure from termsFacts() | af2131286 |
+| 541 | P0 | marketing mails (search digest, job-alert digest, market pulse, scan report) — s | TRUE: the footer reads "Resume Booster · resumeboostersupp@gmail.com" (no postal address exists; each mailer prints it on its next deploy) | af2131286 |
+| 70 | P1 | / — home pricing strip | dropped by the owner (job-alerts cron question) | – |
+| 71 | P1 | / — home pricing strip | TRUE: home.plans.faBody says it opens on the return page to save as a PDF, with an emailed private link; no delivery time | 42bb011a8 |
+| 76 | P1 | / — Index.tsx hero A/B (`hero.*`, served on scanner landers) | TRUE: see rows 229, 232, 244, 245 | 42bb011a8 |
+| 95 | P1 | /pricing — pricing shard finalBody/refundA | TRUE: "write to resumeboostersupp@gmail.com and we will look into it"; the Terms say the same | 42bb011a8 |
+| 109 | P1 | scanner (Index) — faq.questions.howLongBound.answer | TRUE: no delivery time; "It opens on the page Stripe returns you to … the private link keeps it for 90 days" | 42bb011a8 |
+| 133 | P1 | /jobs — `jobsPage.deadLinkKnown` / `deadLinkUnknown` (Jobs.tsx:12330-12331) | TRUE: "no longer listed — the employer took it down or it closed" in all nine locales | 919ece312 |
+| 216 | P1 | /agents — `agentConnect.selfApplyFree` | TRUE, unchanged: the connector reads FORM_READER_VENDORS minus Ashby (9 vendors), which /agents prints from MCP_FORM_VENDORS (pinned by the-page-says-six and llms-txt-names-the-forms-agents-names); status questionVendors (4) is the board's question-harvest list, a different list | – |
+| 220 | P1 | /guides/how-the-apply-agent-works — live llms-full.txt:279 | dropped by the owner (meaning of "honour what you bought") | – |
+| 229 | P1 | Index (Hero BenefitChips, compact/original layouts) — hero.chips.scan | TRUE: "Results within {{seconds}} seconds" from SCAN_RESULTS_WITHIN_SECONDS | 42bb011a8 |
+| 232 | P1 | Index (Hero, trust strip) — hero.private / hero.chips.private / howItWorks.foote | TRUE: "Never sold · deleted within {{days}} days" from REPORT_CACHE_DAYS | 42bb011a8 |
+| 235 | P1 | landings — tool-landings.ts:87,105; competitors.ts jobscan row | TRUE: O*NET "where your industry has an entry, otherwise from our model, and the report says which" | 42bb011a8 |
+| 244 | P1 | Index (Hero) — hero.atsExplainerSystems | TRUE: "We check formatting for {{vendors}}" from VENDOR_CHECK_SYSTEMS (= computeVendorChecks, held by a test) | 42bb011a8 |
+| 245 | P1 | Index (Hero) — hero.benefits.atsCompatible / hero.worksOnAllAts | TRUE: "Formatting checked for {{vendors}}" / "for {{n}} ATS" | 42bb011a8 |
+| 246 | P1 | Index (scan progress, rendered during every free scan) — scanProgress.stages.ats | TRUE: "Checking how parsers read your file" | 42bb011a8 |
+| 247 | P1 | Index (scan progress) — scanProgress.stages.scoring.description | TRUE: "Placing your score against real scans" | 42bb011a8 |
+| 248 | P1 | Index (scan progress tips) — scanProgress.tips.numbers | TRUE: "Recruiters look for numbers. Add them where they're true" | 42bb011a8 |
+| 249 | P1 | Index (scan progress tips) — scanProgress.tips.keywords | TRUE: the tip is deleted in all nine locales | 42bb011a8 |
+| 250 | P1 | Index (scan progress tips) — scanProgress.tips.placement | TRUE: the tip is deleted in all nine locales | 42bb011a8 |
+| 252 | P1 | Index (Hero sample) — sampleReportPreview.atsIssues.tablesImpact | TRUE: "Tables often break parsing" | 42bb011a8 |
+| 254 | P1 | FAQ (Index) — faq.questions.vsChatGPTTrue.answer | TRUE: "four-part score (keywords, format, impact and content)"; the old faq.questions.vsChatGPT key is deleted | 42bb011a8 |
+| 255 | P1 | FAQ + ComparisonTable (Index) — faq vsChatGPTTrue; comparison.features.industryT | TRUE: "Checks for {{n}} Industries" from DETECTED_INDUSTRY_COUNT | 42bb011a8 |
+| 256 | P1 | ComparisonTable (Index) — comparison.features.atsScoring | TRUE: "Four-Part Score with an Audit Trail" | 42bb011a8 |
+| 267 | P1 | /ats/:vendor (prerender) — scripts/prerender-seo.mjs:2487 | TRUE: the bake prints ${D.SCAN_CHECK_COUNT}-point scan and the vendor list from config | 42bb011a8 |
+| 268 | P1 | /ats/:vendor — AtsVendorGuide.tsx:74-75 + prerender:2483 | TRUE: names what the scan checks (columns and tables on a PDF, tab-aligned text, symbol bullets, long lines, headings); "exact checks" is gone in the SPA and the bake | 42bb011a8 |
+| 277 | P1 | Index report → paid result — analysisResults.heroSubtitle | TRUE: "Here is what we found and how to fix it." | 42bb011a8 |
+| 278 | P1 | /success (paid) — analysisResults.bottomCta / bottomCtaWithLinkedIn | TRUE: "Apply these changes to your resume, then rescan to check them." | 42bb011a8 |
+| 313 | P1 | /vs/jobscan — competitors.ts:82 | TRUE: same O*NET wording as row 235 | 42bb011a8 |
+| 329 | P1 | /account (save version) — en saveResume.versionExplainer (SaveResumeVersion.tsx) | TRUE: "Stored … because you asked … Every other copy … is listed on our Trust page" | 5c5118b48 |
+| 330 | P1 | /account (Orders) — en accountPage.purchasesEmpty (CreditsAndPurchases.tsx:122) | TRUE: "No purchases yet. What you buy with this email shows up here." (past pass rows still list) | 5c5118b48 |
+| 331 | P1 | /account (Plan, EU/UK) — en accountPage.withdraw.body | TRUE: "Bought Pro … from the EU, the EEA or the UK?" | 5c5118b48 |
+| 332 | P1 | /account (Settings) — sh/account-settings settingsCards.notif.accountMail (Notif | TRUE: names the monthly market pulse and job alerts as mail you turned on | 5c5118b48 |
+| 352 | P1 | /agent — sh/account accountView.profileUploadedSaved (ApplyProfilePanel) | TRUE: "Saved. Your CV is attached to your apply profile." | 5c5118b48 |
+| 354 | P1 | /account (Orders) — sh/account accountView.passRetired | dropped by the owner (meaning of "honour what you bought") | – |
+| 358 | P1 | /job-alerts — sh/job-alerts jobAlerts.page.lede / how | dropped by the owner (job-alerts cron question) | – |
+| 377 | P1 | /privacy — P:59 | TRUE: the processor line says the AI models also turn a search typed as a sentence into search filters | 29922b4e6 |
+| 379 | P1 | /privacy — P:66-73 | handled in #183 | – |
+| 385 | P1 | /privacy — P:109 | handled in #183 | – |
+| 407 | P1 | /privacy#cookies — P:238 | handled in #183 | – |
+| 409 | P1 | /privacy#cookies — P:242 button | handled in #183 | – |
+| 398 | P1 | /privacy#job-alerts — P:138 | dropped by the owner (job-alerts cron question) | – |
+| 410 | P1 | /privacy — P:251 | TRUE: the SCC claim is removed (no evidence in the repo); each provider is named so its terms can be read | 29922b4e6 |
+| 429 | P1 | /terms — T:56 | TRUE: Description of Service names the board, alerts, scanner and writing tools, accounts, connector and API, and that we never apply for you | af2131286 |
+| 431 | P1 | /terms — T:66 | TRUE: all sales final except where the law requires; the EU/EEA/UK 14-day withdrawal and its waiver for the one-time purchase are stated | af2131286 |
+| 434 | P1 | /terms — T:81 | TRUE: "other than our published API and AI connector, used within their documented limits" | af2131286 |
+| 437 | P1 | /terms — (missing) | TRUE: the Pro paragraph states price, monthly renewal, the separate renewal box and how to cancel | af2131286 |
+| 439 | P1 | checkout (EU) — en purchaseTerms.serviceStart | TRUE: the Terms now state the pro-rata Pro refund the checkout line describes | af2131286 |
+| 460 | P1 | /trust — src/components/SocialProof.tsx:21 (rendered on /trust) | TRUE: "only when you save one, set one for job matching or upload a CV file"; hours/days from resume-retention | 29922b4e6 |
+| 462 | P1 | /trust — en trustPage.realResultsTitle/Subtitle + ResumeBeforeAfter.tsx:4-20 | TRUE: "What a rewrite looks like" / "Three made-up examples … numbers are invented" | 29922b4e6 |
+| 498 | P1 | /llms.txt — public/llms.txt:5 | TRUE: "where the industry has an entry, otherwise model-written and labelled so" (llms.txt and the baked llms-full.txt) | 919ece312 |
+| 504 | P1 | /llms.txt — public/llms.txt:43 | TRUE, unchanged: see row 216 | – |
+| 506 | P1 | /llms.txt — public/llms.txt:81 | TRUE: names account-saved, job-matching and uploaded CVs, and any given earlier to the now-retired apply agent | 919ece312 |
+| 522 | P1 | /ghost-job-index — prerender-seo.mjs:4673 title | TRUE: "Resume Booster Ghost Job Index: how long postings stay up" (bake, SPA, nine locales, all ≤60 characters) | 919ece312 |
+| 113 | P2 | /product-success (past buyers) — productFeatures.atsDefense.6 | TRUE: the seventh bullet is deleted from all nine locales | 42bb011a8 |
+| 285 | P2 | Index report — LockedPremiumInsight (next roles, interview stories, brand, salar | TRUE: LockedPremiumInsight and its branches are deleted | 42bb011a8 |
