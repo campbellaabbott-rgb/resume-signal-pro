@@ -8,6 +8,19 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.119
+
+Jobs from seekers' searches, 2026-12-27 (board/1227-jobs-from-searches), on .118. No migration. Only sources.ts and
+this constant changed in job-board; layoff-filings carries the same catalogue copy as 2026-12-27.1.
+- 31 boards appended after .115's last (44,592 to 44,623; src/test/fixtures/board-1227-jobs-from-searches.json):
+  Personio 13, Workable 11, Greenhouse 6, Ashby 1; 2 are healthcare staffing firms and carry the agency
+  label. Nothing is repointed, renamed or removed. Each was found by a web search for a term seekers searched
+  (2026-12-20 to 12-26) and read once, robots first; each holds at least 3 postings, one dated in the last 30 days.
+- Four Greenhouse boards use the EU host (`eu~` tokens), as 155 carried boards already do.
+- Most German search-indexed boards were already carried (114 of 191 Personio tenants found). "softwareentwickler" is
+  thin because those boards' developer postings are older than the 30-day window (zollsoft: 69 in its feed, 10 served),
+  not because the boards are missing. That is the fence's call, not this lane's.
+
 ## 2026-09-09.118
 
 Check fit round 2, 2026-12-22 (fix/1222-checkfit-r2), on .117. No migration, no catalog change. The same

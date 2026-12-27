@@ -121,12 +121,7 @@ export function collapseClusters(
   return { jobs: out, rawConsumed };
 }
 
-/**
- * S13-012: the page a window's last clusters left short, continued with the
- * rows SQL ranks next (`deep`), minus any id already served (`seen`: the merged
- * pool, ring rows included). `raw` is the deep rows consumed in SQL rank, the
- * dropped ones counted, so the walk resumes exactly there. Null: nothing added.
- */
+// Rationale: docs/job-board-index-notes.md#n2063-export-function-continuepastseam
 export function continuePastSeam(
   window: Array<Record<string, unknown>>,
   deep: Array<Record<string, unknown>>,

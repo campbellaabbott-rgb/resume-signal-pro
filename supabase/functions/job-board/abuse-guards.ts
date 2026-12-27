@@ -89,10 +89,7 @@ export function demandLaneStatus(
   };
 }
 
-/**
- * The database these helpers are handed: the service client, structurally (the
- * Supabase client's builder types do not cross from esm.sh into vitest).
- */
+// Rationale: docs/job-board-index-notes.md#n2066-export-type-metadb-from-table-string
 // deno-lint-ignore no-explicit-any
 export type MetaDb = { from: (table: string) => any };
 
@@ -159,11 +156,7 @@ export function incidentRows(
   }));
 }
 
-/**
- * status.filterContract from the per-field rows. The fields of the last
- * incident are those stamped with its instant (one page writes one stamp to
- * every field it violated), which is what the single row used to report.
- */
+// Rationale: docs/job-board-index-notes.md#n2067-export-function-summariseincidents
 export function summariseIncidents(
   rows: ReadonlyArray<{ k?: unknown; v?: unknown; updated_at?: unknown }> | null | undefined,
   now: number,

@@ -8,9 +8,14 @@
  * 30 days, or, where the feed carries no date (JazzHR), a sampled posting page that does.
  */
 import { describe, expect, it } from "vitest";
-import { JOB_SOURCES } from "../../supabase/functions/job-board/sources";
-import { JOB_SOURCES as COPY } from "../../supabase/functions/layoff-filings/board-sources";
+import { JOB_SOURCES as LIVE_SOURCES } from "../../supabase/functions/job-board/sources";
+import { JOB_SOURCES as LIVE_COPY } from "../../supabase/functions/layoff-filings/board-sources";
 import { M115, as113 } from "./helpers/board-115-more";
+import { as115 } from "./helpers/board-116-more";
+
+/** The catalogue .115 describes: .119's appends (helpers/board-116-more.ts) are undone. */
+const JOB_SOURCES = as115(LIVE_SOURCES);
+const COPY = as115(LIVE_COPY);
 import { M112 } from "./helpers/board-112-more";
 
 type Board = { source: string; token: string; name: string; host?: string; agency?: boolean };
