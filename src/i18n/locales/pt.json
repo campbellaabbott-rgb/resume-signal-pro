@@ -4867,7 +4867,7 @@
     "deleteFailed": "A exclusão da conta falhou. Contacte o suporte.",
     "lifecycleGoingDown": "Na nossa última verificação, esta vaga já não estava no site da empresa. Vamos datá-la quando for confirmado que foi retirada.",
     "getMoreCredits": "Obter mais créditos →",
-    "purchasesEmpty": "Nenhuma compra ainda. Relatórios e ferramentas comprados com este e-mail, e Agent Passes comprados nesta conta, aparecem aqui.",
+    "purchasesEmpty": "Nenhuma compra ainda. O que você comprar com este e-mail aparece aqui.",
     "passRow": "Agent Pass",
     "passState": {
       "unactivated": "ainda não iniciado",
@@ -4876,7 +4876,7 @@
     },
     "withdraw": {
       "title": "Desistir em até {{days}} dias",
-      "body": "Comprou o Pro ou a Fila da Manhã nos últimos {{days}} dias a partir da UE ou do Reino Unido? Você pode desistir: o plano é cancelado na hora, e o que você pagou, menos os dias já prestados, é reembolsado.",
+      "body": "Comprou o Pro nos últimos {{days}} dias a partir da UE, do EEE ou do Reino Unido? Você pode desistir: o plano é cancelado na hora, e o que você pagou, menos os dias já prestados, é reembolsado.",
       "button": "Desistir do meu plano",
       "confirm": "Desistir do seu plano? Ele é cancelado agora, e o reembolso dos dias ainda não prestados volta para o seu cartão.",
       "done": "Desistência feita. O plano está cancelado e {{amount}} está sendo reembolsado no seu cartão. Uma confirmação está a caminho por e-mail.",
@@ -6043,7 +6043,7 @@
   "saveResume": {
     "boardFit": "Guarde este currículo e o quadro de empregos pontua face a ele cada vaga que vir",
     "boardFitWithCount": "Guarde este currículo e o quadro de empregos pontua face a ele cada vaga que vir — mais de {{n}} vagas ativas para explorar",
-    "versionExplainer": "Guardado na sua conta até o eliminar — é a única vez que guardamos o conteúdo de um currículo, e só porque o pediu. Alimenta as pontuações de compatibilidade das vagas que vê no quadro de empregos, as pontuações automáticas das candidaturas acompanhadas e a vista que mostra que versão consegue entrevistas.",
+    "versionExplainer": "Guardado na sua conta até o eliminar, porque o pediu. Alimenta as pontuações de compatibilidade das vagas que vê no quadro de empregos, as pontuações automáticas das candidaturas acompanhadas e a vista que mostra que versão consegue entrevistas. Todas as outras cópias de um currículo que guardamos, e por quanto tempo, estão na nossa página de confiança.",
     "signedOutTitle": "Ponha esta análise a trabalhar para si",
     "signedOutSearches": "Guarde pesquisas (\"saúde remoto\") e veja quantas vagas novas correspondem desde a última visita",
     "signedOutTracker": "Guarde vagas e o seu acompanhamento de candidaturas preenche-se sozinho, com pontuações de adequação",

@@ -4867,7 +4867,7 @@
     "deleteFailed": "No se pudo eliminar la cuenta. Ponte en contacto con soporte.",
     "lifecycleGoingDown": "En nuestra última revisión esta oferta ya no estaba en el portal del empleador. Le pondremos fecha cuando se confirme que la retiraron.",
     "getMoreCredits": "Conseguir más créditos →",
-    "purchasesEmpty": "Aún no hay compras. Aquí aparecen los informes y herramientas comprados con este correo y los Agent Pass comprados con esta cuenta.",
+    "purchasesEmpty": "Aún no hay compras. Lo que compres con este correo aparece aquí.",
     "passRow": "Agent Pass",
     "passState": {
       "unactivated": "aún no iniciado",
@@ -4876,7 +4876,7 @@
     },
     "withdraw": {
       "title": "Desistir en un plazo de {{days}} días",
-      "body": "¿Compraste Pro o Morning Queue en los últimos {{days}} días desde la UE o el Reino Unido? Puedes desistir: el plan se cancela de inmediato y se reembolsa lo que pagaste, menos los días ya prestados.",
+      "body": "¿Compraste Pro en los últimos {{days}} días desde la UE, el EEE o el Reino Unido? Puedes desistir: el plan se cancela de inmediato y se reembolsa lo que pagaste, menos los días ya prestados.",
       "button": "Desistir de mi plan",
       "confirm": "¿Desistir de tu plan? Se cancela ahora y el reembolso de los días aún no prestados vuelve a tu tarjeta.",
       "done": "Desistimiento hecho. El plan está cancelado y se están reembolsando {{amount}} a tu tarjeta. Te llegará una confirmación por correo.",
@@ -6043,7 +6043,7 @@
   "saveResume": {
     "boardFit": "Guarda este currículum y la bolsa de empleo puntuará con él cada oferta que mires",
     "boardFitWithCount": "Guarda este currículum y la bolsa de empleo puntuará con él cada oferta que mires: más de {{n}} ofertas activas para explorar",
-    "versionExplainer": "Se guarda en tu cuenta hasta que lo elimines: es la única vez que conservamos el contenido de un currículum, y solo porque lo pediste. Permite las puntuaciones de encaje de las ofertas que miras en la bolsa de empleo, las puntuaciones automáticas de las candidaturas registradas y la vista de qué versión consigue entrevistas.",
+    "versionExplainer": "Se guarda en tu cuenta hasta que lo elimines, porque lo pediste. Permite las puntuaciones de encaje de las ofertas que miras en la bolsa de empleo, las puntuaciones automáticas de las candidaturas registradas y la vista de qué versión consigue entrevistas. Cualquier otra copia de un currículum que guardamos, y por cuánto tiempo, aparece en nuestra página de confianza.",
     "signedOutTitle": "Haz que este análisis siga trabajando para ti",
     "signedOutSearches": "Guarda búsquedas (\"sanidad en remoto\") y mira cuántas ofertas nuevas coinciden desde tu última visita",
     "signedOutTracker": "Guarda ofertas y tu seguimiento de candidaturas se rellena solo, con puntuaciones de encaje",

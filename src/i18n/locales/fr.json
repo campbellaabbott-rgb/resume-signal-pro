@@ -4867,7 +4867,7 @@
     "deleteFailed": "La suppression du compte a échoué. Contactez l'assistance.",
     "lifecycleGoingDown": "Lors de notre dernière vérification, cette offre n'était plus sur le site carrières de l'employeur. Nous la daterons quand son retrait sera confirmé.",
     "getMoreCredits": "Obtenir plus de crédits →",
-    "purchasesEmpty": "Aucun achat pour l'instant. Les rapports et outils achetés avec cette adresse e-mail, et les Agent Pass achetés sur ce compte, apparaissent ici.",
+    "purchasesEmpty": "Aucun achat pour l'instant. Ce que vous achetez avec cette adresse e-mail apparaît ici.",
     "passRow": "Agent Pass",
     "passState": {
       "unactivated": "pas encore commencé",
@@ -4876,7 +4876,7 @@
     },
     "withdraw": {
       "title": "Se rétracter sous {{days}} jours",
-      "body": "Vous avez souscrit Pro ou Morning Queue depuis l'UE ou le Royaume-Uni au cours des {{days}} derniers jours ? Vous pouvez vous rétracter : la formule est résiliée immédiatement et ce que vous avez payé, moins les jours déjà fournis, vous est remboursé.",
+      "body": "Vous avez souscrit Pro depuis l'UE, l'EEE ou le Royaume-Uni au cours des {{days}} derniers jours ? Vous pouvez vous rétracter : la formule est résiliée immédiatement et ce que vous avez payé, moins les jours déjà fournis, vous est remboursé.",
       "button": "Me rétracter de ma formule",
       "confirm": "Vous rétracter de votre formule ? Elle est résiliée maintenant, et le remboursement des jours non encore fournis revient sur votre carte.",
       "done": "Rétractation effectuée. La formule est résiliée et {{amount}} vous sont remboursés sur votre carte. Une confirmation arrive par e-mail.",
@@ -6043,7 +6043,7 @@
   "saveResume": {
     "boardFit": "Enregistrez ce CV et le tableau d'offres note chaque offre que vous consultez par rapport à lui",
     "boardFitWithCount": "Enregistrez ce CV et le tableau d'offres note chaque offre que vous consultez par rapport à lui — plus de {{n}} offres actives à parcourir",
-    "versionExplainer": "Conservé dans votre compte jusqu'à ce que vous le supprimiez — c'est le seul cas où nous gardons le contenu d'un CV, et uniquement parce que vous l'avez demandé. Il alimente les scores d'adéquation des offres que vous consultez sur le tableau d'offres, les scores automatiques de vos candidatures suivies et la vue qui montre quelle version décroche des entretiens.",
+    "versionExplainer": "Conservé dans votre compte jusqu'à ce que vous le supprimiez, parce que vous l'avez demandé. Il alimente les scores d'adéquation des offres que vous consultez sur le tableau d'offres, les scores automatiques de vos candidatures suivies et la vue qui montre quelle version décroche des entretiens. Toute autre copie d'un CV que nous gardons, et pour combien de temps, figure sur notre page Confiance.",
     "signedOutTitle": "Faites travailler cette analyse pour vous",
     "signedOutSearches": "Enregistrez des recherches (« santé en télétravail ») et voyez combien de nouvelles offres correspondent depuis votre dernière visite",
     "signedOutTracker": "Mettez des offres de côté et votre suivi de candidatures se remplit seul, scores d'adéquation compris",

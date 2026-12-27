@@ -4820,7 +4820,7 @@
     "deleteFailed": "Het verwijderen van het account is mislukt. Neem contact op met support.",
     "lifecycleGoingDown": "Bij onze laatste controle stond deze vacature niet meer op de site van de werkgever. We geven een datum zodra vaststaat dat ze is verwijderd.",
     "getMoreCredits": "Meer credits krijgen →",
-    "purchasesEmpty": "Nog geen aankopen. Rapporten en tools die met dit e-mailadres zijn gekocht, en Agent Passes die op dit account zijn gekocht, verschijnen hier.",
+    "purchasesEmpty": "Nog geen aankopen. Wat je met dit e-mailadres koopt, verschijnt hier.",
     "passRow": "Agent Pass",
     "passState": {
       "unactivated": "nog niet gestart",
@@ -4829,7 +4829,7 @@
     },
     "withdraw": {
       "title": "Herroepen binnen {{days}} dagen",
-      "body": "Pro of de Ochtendwachtrij in de afgelopen {{days}} dagen vanuit de EU of het VK gekocht? Je kunt herroepen: het abonnement stopt meteen, en wat je betaalde, min de dagen die al zijn geleverd, wordt terugbetaald.",
+      "body": "Pro in de afgelopen {{days}} dagen vanuit de EU, de EER of het VK gekocht? Je kunt herroepen: het abonnement stopt meteen, en wat je betaalde, min de dagen die al zijn geleverd, wordt terugbetaald.",
       "button": "Mijn abonnement herroepen",
       "confirm": "Je abonnement herroepen? Het stopt nu, en de terugbetaling voor de dagen die nog niet zijn geleverd gaat terug naar je kaart.",
       "done": "Herroepen. Het abonnement is gestopt en {{amount}} wordt terugbetaald op je kaart. Er komt een bevestiging per e-mail.",
@@ -5988,7 +5988,7 @@
   "saveResume": {
     "boardFit": "Sla dit cv op en de vacaturebank beoordeelt elke vacature die je bekijkt ten opzichte ervan",
     "boardFitWithCount": "Sla dit cv op en de vacaturebank beoordeelt elke vacature die je bekijkt ten opzichte ervan — meer dan {{n}} actuele vacatures om door te bladeren",
-    "versionExplainer": "Bewaard in je account totdat je het verwijdert — dit is de enige keer dat we cv-inhoud bewaren, en alleen omdat je erom vroeg. Het zorgt voor matchscores bij de vacatures die je in de vacaturebank bekijkt, automatische matchscores bij gevolgde sollicitaties en het overzicht van welke versie tot gesprekken leidt.",
+    "versionExplainer": "Bewaard in je account totdat je het verwijdert, omdat je erom vroeg. Het zorgt voor matchscores bij de vacatures die je in de vacaturebank bekijkt, automatische matchscores bij gevolgde sollicitaties en het overzicht van welke versie tot gesprekken leidt. Elke andere kopie van een cv die we bewaren, en hoe lang, staat op onze Trust-pagina.",
     "signedOutTitle": "Laat deze scan voor je blijven werken",
     "signedOutSearches": "Sla zoekopdrachten op (\"zorg op afstand\") en zie hoeveel nieuwe vacatures passen sinds je laatste bezoek",
     "signedOutTracker": "Bewaar vacatures en je sollicitatietracker vult zichzelf, inclusief matchscores",

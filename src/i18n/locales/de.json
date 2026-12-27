@@ -4820,7 +4820,7 @@
     "deleteFailed": "Das Löschen des Kontos ist fehlgeschlagen. Bitte wenden Sie sich an den Support.",
     "lifecycleGoingDown": "Bei unserer letzten Prüfung war diese Stelle nicht mehr auf der Karriereseite des Arbeitgebers. Ein Datum nennen wir erst, wenn feststeht, dass sie entfernt wurde.",
     "getMoreCredits": "Mehr Credits holen →",
-    "purchasesEmpty": "Noch keine Käufe. Berichte und Tools, die mit dieser E-Mail-Adresse gekauft wurden, und Agent Passes, die mit diesem Konto gekauft wurden, erscheinen hier.",
+    "purchasesEmpty": "Noch keine Käufe. Was Sie mit dieser E-Mail-Adresse kaufen, erscheint hier.",
     "passRow": "Agent Pass",
     "passState": {
       "unactivated": "noch nicht gestartet",
@@ -4829,7 +4829,7 @@
     },
     "withdraw": {
       "title": "Widerruf innerhalb von {{days}} Tagen",
-      "body": "Pro oder die Morning Queue in den letzten {{days}} Tagen aus der EU oder dem Vereinigten Königreich gekauft? Sie können widerrufen: Der Plan wird sofort beendet, und was Sie bezahlt haben, abzüglich der bereits erbrachten Tage, wird erstattet.",
+      "body": "Pro in den letzten {{days}} Tagen aus der EU, dem EWR oder dem Vereinigten Königreich gekauft? Sie können widerrufen: Der Plan wird sofort beendet, und was Sie bezahlt haben, abzüglich der bereits erbrachten Tage, wird erstattet.",
       "button": "Meinen Plan widerrufen",
       "confirm": "Ihren Plan widerrufen? Er wird jetzt beendet, und die Erstattung für die noch nicht erbrachten Tage geht auf Ihre Karte zurück.",
       "done": "Widerrufen. Der Plan ist beendet, und {{amount}} werden auf Ihre Karte erstattet. Eine Bestätigung ist per E-Mail unterwegs.",
@@ -5988,7 +5988,7 @@
   "saveResume": {
     "boardFit": "Speichern Sie diesen Lebenslauf, und die Jobbörse bewertet jede Stelle, die Sie ansehen, im Abgleich damit",
     "boardFitWithCount": "Speichern Sie diesen Lebenslauf, und die Jobbörse bewertet jede Stelle, die Sie ansehen, im Abgleich damit – über {{n}} aktuelle Stellen zum Durchsuchen",
-    "versionExplainer": "In Ihrem Konto gespeichert, bis Sie ihn löschen – nur hier bewahren wir Lebenslaufinhalte auf, und nur, weil Sie es wünschen. Damit funktionieren die Passungswerte für die Stellen, die Sie in der Jobbörse ansehen, automatische Passungswerte für verfolgte Bewerbungen und die Ansicht, welche Version zu Gesprächen führt.",
+    "versionExplainer": "In Ihrem Konto gespeichert, bis Sie ihn löschen, weil Sie es wünschen. Damit funktionieren die Passungswerte für die Stellen, die Sie in der Jobbörse ansehen, automatische Passungswerte für verfolgte Bewerbungen und die Ansicht, welche Version zu Gesprächen führt. Jede andere Kopie eines Lebenslaufs, die wir aufbewahren, und wie lange, steht auf unserer Trust-Seite.",
     "signedOutTitle": "Lassen Sie diesen Scan für Sie weiterarbeiten",
     "signedOutSearches": "Suchen speichern (\"Remote Gesundheitswesen\") und sehen, wie viele neue Anzeigen seit Ihrem letzten Besuch passen",
     "signedOutTracker": "Stellen merken, und Ihr Bewerbungs-Tracker füllt sich selbst, mit Passwerten",

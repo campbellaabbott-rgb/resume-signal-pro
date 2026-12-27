@@ -4820,7 +4820,7 @@
     "deleteFailed": "Nabigo ang pagbura ng account. Makipag-ugnayan sa support.",
     "lifecycleGoingDown": "Sa huli naming pagsusuri, wala na ang posting na ito sa board ng employer. Lalagyan namin ito ng petsa kapag nakumpirmang tinanggal na.",
     "getMoreCredits": "Kumuha ng mas maraming credit →",
-    "purchasesEmpty": "Wala pang binili. Lalabas dito ang mga report at tool na binili gamit ang email na ito, at ang mga Agent Pass na binili sa account na ito.",
+    "purchasesEmpty": "Wala pang binili. Lalabas dito ang bibilhin mo gamit ang email na ito.",
     "passRow": "Agent Pass",
     "passState": {
       "unactivated": "hindi pa nagsisimula",
@@ -4829,7 +4829,7 @@
     },
     "withdraw": {
       "title": "Mag-withdraw sa loob ng {{days}} araw",
-      "body": "Bumili ng Pro o ng Morning Queue sa nakaraang {{days}} araw mula sa EU o UK? Puwede kang mag-withdraw: kakanselahin agad ang plan, at ibabalik ang ibinayad mo, bawas ang mga araw na naibigay na.",
+      "body": "Bumili ng Pro sa nakaraang {{days}} araw mula sa EU, EEA o UK? Puwede kang mag-withdraw: kakanselahin agad ang plan, at ibabalik ang ibinayad mo, bawas ang mga araw na naibigay na.",
       "button": "I-withdraw ang plan ko",
       "confirm": "I-withdraw ang plan mo? Kakanselahin ito ngayon, at ibabalik sa card mo ang refund para sa mga araw na hindi pa naibibigay.",
       "done": "Na-withdraw na. Kanselado na ang plan at ibinabalik ang {{amount}} sa card mo. May kumpirmasyong darating sa email.",
@@ -5988,7 +5988,7 @@
   "saveResume": {
     "boardFit": "I-save ang resume na ito at ini-score ng job board ang bawat opening na tinitingnan mo laban dito",
     "boardFitWithCount": "I-save ang resume na ito at ini-score ng job board ang bawat opening na tinitingnan mo laban dito — mahigit {{n}} na live na opening na puwedeng i-browse",
-    "versionExplainer": "Nakatabi sa account mo hanggang burahin mo ito — ito lang ang pagkakataong nagtatabi kami ng laman ng resume, at dahil lang hiniling mo. Pinapagana nito ang mga fit score sa mga opening na bina-browse mo sa job board, ang awtomatikong fit score sa mga tina-track na application, at ang view kung aling bersyon ang nakakakuha ng interview.",
+    "versionExplainer": "Nakatabi sa account mo hanggang burahin mo ito, dahil hiniling mo. Pinapagana nito ang mga fit score sa mga opening na bina-browse mo sa job board, ang awtomatikong fit score sa mga tina-track na application, at ang view kung aling bersyon ang nakakakuha ng interview. Nakalista sa aming Trust page ang bawat iba pang kopya ng resume na itinatabi namin, at kung gaano katagal.",
     "signedOutTitle": "Hayaang patuloy na gumana ang scan na ito para sa iyo",
     "signedOutSearches": "I-save ang mga search (\"remote healthcare\") at tingnan kung ilang bagong posting ang tugma mula noong huli kang tumingin",
     "signedOutTracker": "I-bookmark ang mga trabaho at kusang mapupuno ang application tracker mo, kasama ang mga fit score",

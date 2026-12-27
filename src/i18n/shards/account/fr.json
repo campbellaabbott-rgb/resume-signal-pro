@@ -28,7 +28,7 @@
     "queueRetired": "Non envoyée : l'agent est désactivé. Postulez vous-même depuis le lien.",
     "queueGivenBack": "Cette candidature a été recréditée sur votre pass.",
     "profileUploadedAndRead": "Enregistré. Informations reprises de votre CV : {{count}}. Vérifiez-les ci-dessous.",
-    "profileUploadedSaved": "Enregistré. Votre CV est joint et l'agent peut commencer.",
+    "profileUploadedSaved": "Enregistré. Votre CV est joint à votre profil de candidature.",
     "agentProfileRetired": "L'agent de candidature est désactivé : rien de ceci n'est envoyé à un employeur. Voici les réponses que vous aviez enregistrées pour lui. Vous pouvez les supprimer ci-dessous, avec votre CV enregistré.",
     "profileNothingStored": "Rien n'est enregistré pour l'agent.",
     "profileCvFile": "Fichier CV enregistré",

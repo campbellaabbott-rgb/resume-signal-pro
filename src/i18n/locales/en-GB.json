@@ -4820,7 +4820,7 @@
     "deleteFailed": "Account deletion failed. Please contact support.",
     "lifecycleGoingDown": "Our last check did not find this posting on the employer's board. We'll date it once it is confirmed down.",
     "getMoreCredits": "Get more credits →",
-    "purchasesEmpty": "No purchases yet. Reports and tools bought with this email, and Agent Passes bought on this account, show up here.",
+    "purchasesEmpty": "No purchases yet. What you buy with this email shows up here.",
     "passRow": "Agent Pass",
     "passState": {
       "unactivated": "not started yet",
@@ -4829,7 +4829,7 @@
     },
     "withdraw": {
       "title": "Withdraw within {{days}} days",
-      "body": "Bought Pro or the Morning Queue in the last {{days}} days from the EU or the UK? You can withdraw: the plan is cancelled at once, and what you paid, less the days already provided, is refunded.",
+      "body": "Bought Pro in the last {{days}} days from the EU, the EEA or the UK? You can withdraw: the plan is cancelled at once, and what you paid, less the days already provided, is refunded.",
       "button": "Withdraw from my plan",
       "confirm": "Withdraw from your plan? It is cancelled now, and the refund for the days not yet provided goes back to your card.",
       "done": "Withdrawn. The plan is cancelled and {{amount}} is being refunded to your card. A confirmation is on its way by email.",
@@ -5988,7 +5988,7 @@
   "saveResume": {
     "boardFit": "Save this CV and the job board scores each opening you look at against it",
     "boardFitWithCount": "Save this CV and the job board scores each opening you look at against it — over {{n}} live openings to browse",
-    "versionExplainer": "Stored in your account until you delete it — this is the only time we keep CV content, and only because you asked. It powers fit scores on the openings you browse on the job board, automatic fit scores on tracked applications, and the which-version-lands-interviews view.",
+    "versionExplainer": "Stored in your account until you delete it, because you asked. It powers fit scores on the openings you browse on the job board, automatic fit scores on tracked applications, and the which-version-lands-interviews view. Every other copy of a CV we keep, and for how long, is listed on our Trust page.",
     "signedOutTitle": "Keep this scan working for you",
     "signedOutSearches": "Save searches (\"remote healthcare\") and see how many new postings match since you last looked",
     "signedOutTracker": "Bookmark jobs and your application tracker fills itself — fit scores included",
