@@ -203,12 +203,21 @@ const P_ONSITE = /\bon-?site\b|\bin-?office\b|\bvor ort\b|\bpresencial\b|\bsur s
 const P_TRADE = /\b(?:remote(?:ly)?(?:\s+|-)(?:sens\w*|pilot\w*|operated|operations?\s+(?:cent|contr)\w*|monitoring|access|sites?|services)|hybrid(?:\s+|-)(?:cloud|infrastructure|vehicles?|drivers?|riders?))\b/gi;
 /** BR-08: text naming a trade term, whose mode changed only by this reading (index.ts logs no employer edit for it). */
 export const namesATrade = (s: string) => s.search(P_TRADE) >= 0;
+/**
+ * A part (the title, say) that negates remote and names no remote of its own
+ * beats a bare "Remote" in another part ("Member Guide (NON-REMOTE)" at
+ * "NJ - Remote", 2026-12-27): the employer's own word for this posting
+ * outranks a site label.
+ */
+function partOnlyNegates(parts: Array<string | null | undefined>): boolean {
+  return parts.some((p) => !!p && p.search(P_NEGATED_REMOTE) >= 0 && !P_REMOTE.test(stripNegatedRemote(p).replace(P_TRADE, " ")));
+}
 export function detectWorkMode(...parts: Array<string | null | undefined>): "remote" | "hybrid" | "onsite" | null {
   const joined = parts.filter(Boolean).join(" · ");
   if (!joined) return null;
   const s = stripNegatedRemote(joined).replace(P_TRADE, " ");
   if (P_HYBRID.test(s)) return "hybrid";
-  if (P_REMOTE.test(s)) return "remote";
+  if (P_REMOTE.test(s) && !partOnlyNegates(parts)) return "remote";
   if (P_ONSITE.test(s)) return "onsite";
   return null;
 }
