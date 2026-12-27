@@ -13,7 +13,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Resend } from "https://esm.sh/resend@2.0.0";
-import { keyMatches } from "../_shared/admin-key.ts";
+import { adminKeyAccepted } from "../_shared/admin-key.ts";
 import { purchaseLinkFor } from "../_shared/purchase-links.ts";
 import { CUSTOMER_REPLY_TO } from "../_shared/customer-mail.ts";
 import { callAIForUsableReply, describeError, looksLikeBrokenJson, type UsableReply } from "../_shared/ai-fallback.ts";
@@ -40,7 +40,7 @@ import { restoreUnsupportedLines, rewrittenResumeFigureIssues, validateProseClai
 // line per reply it reads, token counts and the model id only, so the build
 // moves with it.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, past-buyers lane, RC-S12-106): the owner's re-delivery takes out contact details the résumé does not hold, sends a draft with an unstated figure back once, and refuses what still invents one.
-const FN_BUILD = "admin-regenerate-delivery.2026-11-12.1";
+const FN_BUILD = "admin-regenerate-delivery.2026-12-27.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -431,7 +431,7 @@ serve(async (req) => {
   try {
     // Require admin API key for this privileged endpoint (constant-time; an
     // unset key opens nothing).
-    if (!keyMatches(req.headers.get("x-admin-key") ?? "", Deno.env.get("ADMIN_API_KEY") ?? "")) {
+    if (!adminKeyAccepted(req.headers.get("x-admin-key") ?? "")) {
       return new Response(
         JSON.stringify({ error: "Unauthorized" }),
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }

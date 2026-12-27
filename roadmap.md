@@ -1,3 +1,11 @@
+# Admin password for the owner's dashboards — 2026-12-27
+- [x] Saved ADMIN_DASHBOARD_PASSWORD as a server secret (value never in the code or the repo).
+- [x] _shared/admin-key.ts now has adminKeyAccepted / adminKeyAcceptedWith: either ADMIN_API_KEY or ADMIN_DASHBOARD_PASSWORD opens the door, an empty secret never does.
+- [x] Every owner-key door switched to it: admin-ops, get-analytics, get-error-telemetry, check-alerts, check-error-spikes, scan-heartbeat, warm-up, test-ai-fallback, reconcile-stripe, admin-regenerate-delivery, employer-profiles, company-claim, generate-cohort-report, create-test-coupon, health-check, scheduled-health-probe, create-checkout's owner rehearsal.
+- [x] Deployed all seventeen; fourteen answer their new 2026-12-27.1 marker, scan-heartbeat / reconcile-stripe / create-checkout keep their own markers (their stamp lines were not the changed code).
+- [x] Requirement test src/test/the-owners-password-opens-the-admin-dashboards.requirement.test.ts (5 tests) plus the admin-key, health-page and build-stamp files: 49 tests passed. Live admin-ops still 401s a wrong key and a missing key.
+- [x] AdminAuthGate now asks for "your admin password" instead of naming the old key.
+
 # Deployment checklist 180d463bb — 2026-12-26
 - [x] Checkout is exactly 180d463bb399ea8e482ac61f9ea01c3e8414a6fb; no ledger re-run needed. No migrations applied; all never-apply files untouched.
 - [x] Deployed job-alerts, job-fit and send-search-digest. Every live OPTIONS response returned 200 with the exact requested x-fn-build: job-alerts.2026-12-25.1, job-fit.2026-12-26.1 and send-search-digest.2026-12-25.1.

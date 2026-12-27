@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { stamped } from "../_shared/fn-build.ts";
-import { keyMatches } from "../_shared/admin-key.ts";
+import { adminKeyAccepted } from "../_shared/admin-key.ts";
 import { isScheduledCaller } from "../_shared/email-cron.ts";
 
 // The build every response names (x-fn-build); see _shared/fn-build.ts.
@@ -15,7 +15,7 @@ import { isScheduledCaller } from "../_shared/email-cron.ts";
 // of one named function is unchanged and needs no key.
 // The seven model endpoints nothing called are retired, so the two of them
 // listed here are no longer warmed. Browsers keep the preflight two hours.
-const FN_BUILD = "warm-up.2026-11-09.2";
+const FN_BUILD = "warm-up.2026-12-27.1";
 
 /**
  * Warm-up function that pings critical edge functions to prevent cold starts.
@@ -182,7 +182,7 @@ serve(stamped(FN_BUILD, async (req) => {
     if (target === null) {
       const presented = req.headers.get('x-admin-key') || (typeof body.adminKey === 'string' ? body.adminKey : '');
       const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-      const allowed = keyMatches(presented, Deno.env.get("ADMIN_API_KEY") ?? "")
+      const allowed = adminKeyAccepted(presented)
         || await isScheduledCaller(req.headers, createClient(supabaseUrl, serviceKey), serviceKey);
       if (!allowed) {
         return json({ success: false, error: 'Unauthorized: the full warm-up needs the admin key, so nothing was warmed. Name one function as target to warm it alone.', code: 'admin_key_required' }, 200);

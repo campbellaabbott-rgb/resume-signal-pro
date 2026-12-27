@@ -23,12 +23,12 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Resend } from "https://esm.sh/resend@2.0.0";
-import { keyMatches } from "../_shared/admin-key.ts";
+import { adminKeyAccepted } from "../_shared/admin-key.ts";
 
 // Provable from outside without a key: every response, the preflight
 // included, carries this in x-fn-build.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, ops-alerts lane): the owner's alarm is sent from our own domain first and Resend's onboarding sender second.
-const FN_BUILD = "check-alerts.2026-11-12.1";
+const FN_BUILD = "check-alerts.2026-12-27.1";
 
 const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -103,8 +103,7 @@ serve(async (req) => {
     // The owner's key opens it outright. Without it, only a cron key long
     // enough to be the vault's is even asked about; anything else is refused
     // before a client exists, so a stranger's POST costs no database call.
-    const adminKey = Deno.env.get("ADMIN_API_KEY") ?? "";
-    const byOwner = keyMatches(req.headers.get("x-admin-key") ?? "", adminKey);
+    const byOwner = adminKeyAccepted(req.headers.get("x-admin-key") ?? "");
     const cronKey = req.headers.get("x-alerts-cron") ?? "";
     if (!byOwner && cronKey.length < 32) return unauthorized();
 
