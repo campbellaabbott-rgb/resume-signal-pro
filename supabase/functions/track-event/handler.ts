@@ -14,7 +14,8 @@ import { botVerdict, browserOf, countryOf, deviceOf, osOf } from "./ua.ts";
 import { regionAnswer } from "./region.ts";
 
 // 2026-12-27.1: first build (feat/1227-user-analytics).
-export const FN_BUILD = "track-event.2026-12-27.1";
+// 2026-12-28.1: a job's, company's or search's own id is kept as sent, not masked as a number (validate.ts targetIdOf, C-01).
+export const FN_BUILD = "track-event.2026-12-28.1";
 
 /** One address's events an hour, held in the database across isolates. */
 export const ADDRESS_HOUR_CAP = 3000;

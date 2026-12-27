@@ -46,6 +46,10 @@ export const RETRY_MAX_MS = 5 * 60_000;
 /** A page load records at most this many events: the bound on a runaway loop. */
 export const PAGE_EVENT_CAP = 5000;
 let pageEvents = 0;
+/** One event's own bound, under one batch's: a larger one is sent with its props cut, never refused whole (413) and lost (C-02). */
+export const EVENT_MAX_CHARS = 8_000;
+/** Events the bounded queue pushed out while it could not send: reported once a send gets through (C-03). */
+let queueDropped = 0;
 
 export interface TrackOptions {
   /** A stable control name (data-track), or role:name. */
@@ -202,7 +206,7 @@ function saveSoon(): void {
 }
 
 function trim(): void {
-  if (state.queue.length > QUEUE_MAX) state.queue.splice(0, state.queue.length - QUEUE_MAX);
+  if (state.queue.length > QUEUE_MAX) queueDropped += state.queue.splice(0, state.queue.length - QUEUE_MAX).length;
 }
 
 function currentRoute(): string {
@@ -257,6 +261,7 @@ export function track(name: string, opts: TrackOptions = {}): void {
       const { touch: _t, ...rest } = opts.props;
       ev.props = rest;
     }
+    if (JSON.stringify(ev).length > EVENT_MAX_CHARS) ev.props = { truncated: true };
     state.queue.push(ev);
     trim();
     saveSoon();
@@ -332,6 +337,11 @@ function settle(batch: QueuedEvent[], status: number): void {
     }
     state.failures = 0;
     state.retryAt = 0;
+    if (queueDropped > 0) {
+      const dropped = queueDropped;
+      queueDropped = 0;
+      track("track_queue_dropped", { props: { dropped } });
+    }
   } else {
     state.failures++;
     state.retryAt = Date.now() + Math.min(RETRY_BASE_MS * 2 ** (state.failures - 1), RETRY_MAX_MS);
@@ -461,6 +471,7 @@ export function __resetForTests(): void {
   state.source = {};
   state.loaded = false;
   pageEvents = 0;
+  queueDropped = 0;
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = null;
   sending.clear();

@@ -919,6 +919,8 @@ BEGIN
     'ingest_24h', v_day,
     'ingest_hours', v_hours,
     'client_retries_24h', (SELECT count(*) FROM public.analytics_events WHERE name = 'track_send_retry' AND at >= now() - interval '24 hours'),
+    'client_dropped_24h', (SELECT coalesce(sum(CASE WHEN props->>'dropped' ~ '^[0-9]{1,9}$' THEN (props->>'dropped')::bigint END), 0)
+                             FROM public.analytics_events WHERE name = 'track_queue_dropped' AND at >= now() - interval '24 hours'),
     'status', CASE WHEN v_last_rx IS NULL THEN 'empty'
                    WHEN now() - v_last_rx > interval '6 hours' THEN 'silent'
                    WHEN (v_roll->>'last_rolled_at') IS NULL OR now() - (v_roll->>'last_rolled_at')::timestamptz > interval '2 hours' THEN 'rollup_behind'

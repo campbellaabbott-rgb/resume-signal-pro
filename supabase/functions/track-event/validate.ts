@@ -38,6 +38,26 @@ function str(v: unknown, max: number): string | null {
   return t ? maskText(t).slice(0, max) : null;
 }
 
+/** The kinds whose target id is one of our own identifiers (a posting, a company token, a search id). */
+export const ID_KINDS: ReadonlySet<string> = new Set(["job", "company", "search"]);
+const OUR_ID = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}$/;
+
+/**
+ * A target's id. For a job, a company or a search it is our own identifier
+ * (a numeric posting id, a uuid): kept as sent when it looks like one, since
+ * the six-digit mask would turn every numeric posting id into "[number]" and
+ * cut a uuid apart (C-01: target_id, the job lookup and the top-targets list
+ * could not name a job). Any other kind, or anything with a space or an @,
+ * is masked like every other string.
+ */
+export function targetIdOf(v: unknown, kind: string | null): string | null {
+  if (typeof v !== "string") return null;
+  const t = v.trim();
+  if (!t) return null;
+  if (kind !== null && ID_KINDS.has(kind) && OUR_ID.test(t)) return t;
+  return maskText(t).slice(0, 200);
+}
+
 /** `/jobs?q=x#y` → `/jobs`; anything not a path → null. */
 export function routeOf(v: unknown): string | null {
   if (typeof v !== "string") return null;
@@ -67,7 +87,9 @@ export function referrerOf(v: unknown): string | null {
 export function cleanProps(v: unknown, depth = 0): unknown {
   if (v === null || typeof v === "boolean") return v;
   if (typeof v === "number") return Number.isFinite(v) ? v : null;
-  if (typeof v === "string") return maskText(v).slice(0, MAX_STRING);
+  // A uuid is one of our own ids (a visitor, a search, a session): the six-digit
+  // mask would cut it apart, and Accept's from_visitor would then match nothing (C-04).
+  if (typeof v === "string") return UUID_RE.test(v.trim()) ? v.trim().toLowerCase() : maskText(v).slice(0, MAX_STRING);
   if (depth >= 3) return null;
   if (Array.isArray(v)) return v.slice(0, 20).map((x) => cleanProps(x, depth + 1));
   if (typeof v === "object") {
@@ -195,14 +217,15 @@ export function parseBatch(text: string, now: number): Parsed {
     const pos = typeof e.pos === "number" && Number.isInteger(e.pos) && e.pos >= 1 && e.pos <= 100000 ? e.pos : null;
     const seq = typeof e.seq === "number" && Number.isInteger(e.seq) && e.seq >= 0 && e.seq <= 1_000_000 ? e.seq : null;
     const src = e.src && typeof e.src === "object" && !Array.isArray(e.src) ? (e.src as Record<string, unknown>) : {};
+    const tk = typeof e.tk === "string" && /^[a-z_]{1,32}$/.test(e.tk) ? e.tk : null;
     events.push({
       event_id: id,
       at: eventTime(e.at, ctx.sentAt, now),
       name,
       route: routeOf(e.route),
       element: str(e.el, 120),
-      target_kind: typeof e.tk === "string" && /^[a-z_]{1,32}$/.test(e.tk) ? e.tk : null,
-      target_id: str(e.tid, 200),
+      target_kind: tk,
+      target_id: targetIdOf(e.tid, tk),
       search_id: typeof e.sid === "string" && UUID_RE.test(e.sid) ? e.sid.toLowerCase() : null,
       position: pos,
       seq,
