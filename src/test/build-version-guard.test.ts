@@ -339,7 +339,7 @@ const PINNED = {
   // employers' names, and 29 boards are appended after row A (the five
   // Workable recruitment firms back as agencies, Lyzr, Opplane and Sharegain
   // with a Teamtailor host). layoff-filings carries the copy as 2026-11-19.1.
-  sourcesHash: "aa11efe1feb01918",
+  sourcesHash: "2a2ed797ff81c930",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -402,8 +402,10 @@ const PINNED = {
   // in place. sources.ts also lost 30 comment runs to the notes doc (trim).
   // 44,592 since 2026-09-09.115, UP 264: more real jobs (src/test/fixtures/board-1221-more-jobs.json).
   // Appended after Whittier Health Network, so no board's place moves and nothing else changes.
-  catalogSize: 44_592,
-  catalogHash: "feb15392d86ba7bd",
+  // 44,623 since 2026-09-09.119, UP 31: employers where seekers' searches were thin
+  // (src/test/fixtures/board-1227-jobs-from-searches.json). Appended last; no board's place moves.
+  catalogSize: 44_623,
+  catalogHash: "59842be17e818a20",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
@@ -1669,7 +1671,9 @@ const PINNED = {
   // state ("Austin, MN", "Austintown, OH"). sources.ts and the catalog unchanged.
   // 2026-09-09.118 (checkfit2-1222): fit-batch's chips leave out the ad's own template words and
   // its location line (_shared/fit-score.ts skillsToName). sources.ts and the catalog unchanged.
-  buildVersion: "2026-09-09.118",
+  // 2026-09-09.119 (jobs1227, board/1227-jobs-from-searches): 31 boards appended; sources.ts CHANGED
+  // (catalogSize 44,623, above). No other job-board file changed.
+  buildVersion: "2026-09-09.119",
 };
 
 /**
