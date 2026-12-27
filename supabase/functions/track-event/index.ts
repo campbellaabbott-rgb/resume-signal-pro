@@ -1,6 +1,7 @@
 // track-event: the server around ./handler.ts. See handler.ts for what it does.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { jwtClaims, websiteClaimsRefusal } from "../_shared/website-session.ts";
 import { makeHandler } from "./handler.ts";
 
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -21,8 +22,12 @@ const handle = makeHandler({
     return { data, error: error ? { message: error.message } : null };
   },
   userOf: async (token) => {
+    // A token issued to a connected app (client_id), or any other audience, never names a visitor here:
+    // the auth server is asked only about a website session's token.
+    const claims = jwtClaims(token);
+    if (websiteClaimsRefusal(claims)) return null;
     const { data, error } = await db().auth.getUser(token);
-    return error ? null : data.user?.id ?? null;
+    return error || data.user?.id !== claims?.sub ? null : data.user?.id ?? null;
   },
   bucketOf,
 });

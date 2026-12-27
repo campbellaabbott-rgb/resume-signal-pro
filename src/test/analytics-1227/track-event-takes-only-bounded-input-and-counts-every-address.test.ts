@@ -3,6 +3,8 @@
  * REGION ANSWER, AND NOTHING SENSITIVE KEPT.
  */
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { FN_BUILD, makeHandler, MinuteLimiter, ADDRESS_MINUTE_CAP, addressOf, type RpcResult } from "../../../supabase/functions/track-event/handler";
 import { MAX_BODY_CHARS, MAX_EVENTS, parseBatch, cleanProps } from "../../../supabase/functions/track-event/validate";
 import { addressRegion, regionAnswer } from "../../../supabase/functions/track-event/region";
@@ -137,5 +139,16 @@ describe("the region answer", () => {
     const eu = await h.handle(new Request("https://x.test/functions/v1/track-event?region=1&tz=Europe%2FParis", { method: "GET", headers: { "cf-connecting-ip": "64.1.2.3" } }));
     expect(await eu.json()).toMatchObject({ consentRequired: true });
     expect(h.calls).toHaveLength(0);
+  });
+});
+
+describe("a connected app's token never names a visitor", () => {
+  it("index.ts refuses a token that is not a website session's before it asks the auth server, and keeps a user only when the auth server names the token's own subject", () => {
+    const src = readFileSync(resolve(__dirname, "../../../supabase/functions/track-event/index.ts"), "utf8").replace(/^\s*\/\/.*$/gm, "");
+    const refusal = src.indexOf("websiteClaimsRefusal(");
+    const ask = src.search(/\bgetUser\s*\(/);
+    expect(refusal).toBeGreaterThan(-1);
+    expect(refusal).toBeLessThan(ask);
+    expect(src).toMatch(/data\.user\?\.id !== claims\?\.sub/);
   });
 });
