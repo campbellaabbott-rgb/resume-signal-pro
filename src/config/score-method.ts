@@ -22,5 +22,13 @@ export const SCORE_AUDIT_PARTS = [
 /** The AI's score is held within this many points of the rule-based score (atsScoreEstimate clamp). */
 export const SCORE_AI_BAND = 12;
 
+/**
+ * The ATS systems the report's per-vendor formatting card checks, in its order
+ * (src/components/ReportInsightCards.tsx computeVendorChecks; a test holds the
+ * two equal). Copy that names "the systems we check" reads this list: the
+ * scanner said "Workday, Greenhouse, Lever & 50+ more" (copy audit 2026-12-27).
+ */
+export const VENDOR_CHECK_SYSTEMS = ["Workday", "Greenhouse", "Lever", "iCIMS"] as const;
+
 /** The ATS systems the scan's compatibility step names, in its own order. */
 export const SCAN_ATS_SYSTEMS = ["Workday", "Greenhouse", "Lever", "Taleo", "iCIMS", "BambooHR"] as const;

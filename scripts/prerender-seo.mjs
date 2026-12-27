@@ -877,7 +877,8 @@ export { collidedBoards } from "../src/lib/board-collisions";
 export { countryCodeOfName } from "../src/components/jobs/posting-page";
 export { localityProblem, postingRemoteBasis, postingRequisitionIdentity, postingText, postingLanguage, postingCountryMismatch, postingValidThrough, remoteLocationNamesAPlace } from "../src/components/jobs/posting-page";
 export { changelog } from "../src/data/changelog";
-export { SCAN_ATS_SYSTEMS, SCORE_AI_BAND, SCORE_AUDIT_PARTS } from "../src/config/score-method";
+export { SCAN_ATS_SYSTEMS, SCORE_AI_BAND, SCORE_AUDIT_PARTS, VENDOR_CHECK_SYSTEMS } from "../src/config/score-method";
+export { SCAN_CHECK_COUNT } from "../src/config/scan-checks";
 export { PRIVACY_LAST_UPDATED, SELLER, SELLER_CONTACT_EMAIL, TERMS_LAST_UPDATED, sellerIdentity, sellerParty } from "../src/config/seller";
 export { default as EN_LOCALE } from "../src/i18n/locales/en.json";
 export { default as EN_CHANGELOG } from "../src/i18n/changelog/en.json";
@@ -2484,11 +2485,11 @@ export { fieldWeeks } from "../src/lib/field-weeks";
       content: `
         ${breadcrumbNav([{ name: "Home", href: "/" }, { name: "ATS guides" }, { name: data.name }])}
         <h1 class="text-3xl font-bold mb-3">${esc(data.headline)}</h1>
-        <p class="text-muted-foreground mb-8">These are the documented parsing behaviors our scanner tests every resume against — not speculation. The free scan runs these exact checks on your file.</p>
+        <p class="text-muted-foreground mb-8">These are documented parsing behaviors of ${esc(data.name)}, so you know what to check. Our free scan checks your own file for the layout problems a parser trips on: multiple columns and tables (on a PDF upload), tab-aligned text, symbol bullets, very long lines and non-standard section headings.</p>
         ${countLine ? `<p class="text-sm text-muted-foreground mb-8" data-ats-count="${esc(data.source)}">${esc(countLine)}</p>` : ""}
         <div class="space-y-5 mb-10">${data.behaviors.map((b) => `<section class="rounded-2xl border border-border bg-card p-5"><h2 class="font-semibold text-foreground mb-2">${esc(b.q)}</h2><p class="text-sm text-muted-foreground">${esc(b.a)}</p></section>`).join("")}</div>
         ${data.form ? `<section class="mb-10" data-ats-form="${esc(data.source)}"><h2 class="text-xl font-bold mb-3">What the application form asks</h2><p class="text-sm text-muted-foreground mb-3">${esc(data.form.intro)}</p><ul class="list-disc pl-5 space-y-1.5 text-sm text-muted-foreground mb-3">${data.form.asks.map((a) => `<li>${esc(a)}</li>`).join("")}</ul><p class="text-sm text-muted-foreground">${esc(data.form.note)}</p></section>` : ""}
-        ${cta(`Test your resume against ${data.name} — free`, `Our free scan checks your actual file against ${data.name}'s parsing behaviors plus 24+ other checks. No signup; your resume is deleted within 7 days.`, "Run the free check")}
+        ${cta(`Test your resume against ${data.name} — free`, `Our free scan checks your actual file as part of its ${D.SCAN_CHECK_COUNT}-point scan, including formatting checks for ${D.homeAndList(D.VENDOR_CHECK_SYSTEMS, "en")}. No signup; your resume is deleted within ${D.REPORT_CACHE_DAYS} days.`, "Run the free check")}
         <nav class="mt-6 flex flex-wrap gap-2 text-xs">${Object.keys(D.VENDORS).filter((v) => v !== vendor).map((v) => pill(`/ats/${v}`, `${D.VENDORS[v].name} guide →`)).join("")}</nav>`,
     });
   }
@@ -5496,7 +5497,7 @@ export { fieldWeeks } from "../src/lib/field-weeks";
     };
     const limits = D.limitGroups((k, v) => hp(P.limits[k], v || {}, `pricingPlans.limits.${k}`), G, { money: enMoney, count: enCount });
     const limitsNote = hp(P.limits.note, { date: D.fmtDate(D.LIMITS_AS_OF, { lng: "en" }) }, "pricingPlans.limits.note");
-    const faqVars = { perDay: W.proPackagesPerDay, perMonth: W.proPackagesPerMonth, freePerDay: W.freePerToolPerDay };
+    const faqVars = { perDay: W.proPackagesPerDay, perMonth: W.proPackagesPerMonth, freePerDay: W.freePerToolPerDay, support: D.PRIVACY_EMAIL };
     const faqIds = ["refund", "fit", "package", "cancel", "apply", "interviews"];
     const DA = (D.EN_LOCALE && D.EN_LOCALE.dataApiPage) || {};
     const withheldNames = D.homeAndList(D.PLAN_WITHHELD_SOURCES.map((s) => D.PLAN_WITHHELD_SOURCE_NAMES[s] || s).sort((a, b) => a.localeCompare(b)), "en");
@@ -5515,7 +5516,7 @@ export { fieldWeeks } from "../src/lib/field-weeks";
         <section class="mt-6" data-notice="before">
           <h2 class="text-xl font-bold mb-2">${esc(P.before.h2)}</h2>
           <ul class="space-y-3 text-sm">
-            <li><strong>${esc(P.buy.finalSale)}</strong> ${esc(P.before.finalBody)}</li>
+            <li><strong>${esc(P.buy.finalSale)}</strong> ${esc(hp(P.before.finalBody, { support: D.PRIVACY_EMAIL }, "pricingPlans.before.finalBody"))}</li>
             <li><strong>${esc(P.before.renewalTitle)}</strong> ${esc(hp(P.before.renewalBody, prices, "pricingPlans.before.renewalBody"))}</li>
           </ul>
         </section>

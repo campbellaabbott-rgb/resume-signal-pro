@@ -447,7 +447,7 @@ describe("11. the FAQ is in the DOM while closed", () => {
       expect(d.open).toBe(false);
       expect(d.querySelector("p")?.textContent?.length ?? 0).toBeGreaterThan(40);
     }
-    expect(textOf(container)).toContain("reply to your receipt and we make it again at no charge");
+    expect(textOf(container)).toContain("write to resumeboostersupp@gmail.com and we will look into it");
     expect(textOf(container)).toContain("Cancel online from your account, the same way you signed up");
   });
 

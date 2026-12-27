@@ -61,7 +61,7 @@
     "noSignup": "No sign-up required",
     "worksWithAny": "Works with any resume",
     "actionableFixes": "Actionable fixes included",
-    "private": "100% private",
+    "private": "Never sold · deleted within {{days}} days",
     "testimonial": "This is a very wonderful product. I have just gone through the freemium features & I can confidently say it's going to be a big success.",
     "testimonial2": "Service is super helpful and useful.",
     "testimonialAuthor": "Recent user",
@@ -76,7 +76,7 @@
     "description": "Upload your resume and get ATS-optimized rewrites, red-flag warnings, and keyword improvements — written the way hiring managers actually review resumes.",
     "benefits": {
       "seniorRoles": "Built for senior ICs, managers, and competitive roles",
-      "atsCompatible": "Works on all ATS systems (Workday, Greenhouse, Lever & 50+ more)",
+      "atsCompatible": "Formatting checked for {{vendors}}",
       "oneTime": "One-time payment (never auto-renews)",
       "private": "Free scan: your resume is deleted within 7 days and never sold"
     },
@@ -91,8 +91,8 @@
       "countries": "Countries"
     },
     "chips": {
-      "scan": "30-second scan",
-      "private": "100% private",
+      "scan": "Results within {{seconds}} seconds",
+      "private": "Never sold · deleted within {{days}} days",
       "fixes": "Instant fixes"
     },
     "reveal": {
@@ -122,11 +122,11 @@
       "recentActivityText": "scanned their resume in the last hour"
     },
     "ultraCompactDescription": "ATS-optimized rewrites • Red-flag warnings • Keyword improvements",
-    "worksOnAllAts": "Works on all ATS",
+    "worksOnAllAts": "Formatting checked for {{n}} ATS",
     "atsExplainerToggle": "Large employers screen resumes with ATS software before a human reads them",
     "atsExplainerBoldLead": "ATS (Applicant Tracking Systems)",
     "atsExplainerRest": "parse your resume into a database recruiters search. They rarely auto-reject — the real risk is bad parsing or missing keywords making you unsearchable.",
-    "atsExplainerSystems": "We analyze against Workday, Greenhouse, Lever, Taleo, iCIMS & 50+ more.",
+    "atsExplainerSystems": "We check formatting for {{vendors}}.",
     "seeMethodology": "See our methodology",
     "packagesTeaserPrefix": "Need more than a scan?",
     "packagesTeaserHighlight": "Explore Resume Packages",
@@ -234,7 +234,7 @@
     "footer": {
       "realAi": "Real AI analysis",
       "results": "Results within {{seconds}} seconds",
-      "private": "100% private"
+      "private": "Never sold · deleted within {{days}} days"
     }
   },
   "tieredPricing": {
@@ -440,16 +440,12 @@
         "question": "Do you store my resume data?",
         "answer": "Only briefly, and on a clock. When you upload or paste a resume, its text is held for 24 hours so a checkout can use it, then deleted. Your free report, which quotes lines from your resume, is kept for 7 days so a rescan of the same file against the same posting gets the same report, then deleted. A paid analysis stays behind its private link for 90 days unless you delete it sooner. We keep a resume longer only when you ask us to: a version you save to your account, the resume you set for job matching, or a CV you gave our apply agent before it was switched off. We never sell it. Our Trust page lists every copy and its clock."
       },
-      "vsChatGPT": {
-        "question": "Why is this better than ChatGPT or resume templates?",
-        "answer": "Resume Booster uses AI to simulate how modern AI-powered ATS systems scan resumes, with a 5-category weighted scoring system, 14 industry-specific templates, and recruiter-calibrated feedback. Unlike ChatGPT, you get consistent 10-section structured output without prompt engineering. Unlike templates, we provide personalized rewrites, LinkedIn analysis, and job description alignment. Your resume is never used for training, and the free scan deletes it within 7 days."
-      },
       "bringYourAgent": {
         "question": "Can my own AI agent use this?",
         "answer": "Yes, for free. Connect Resume Booster to Claude, ChatGPT or Claude Code, and your AI can search the board, read postings in full and help you apply on the employer's own site; reading the board needs no key and no account. Your AI drafts and you decide: we never submit an application for you. Every posting and every search on the board has a control that copies a prompt for your AI, and the setup for each app is at /agents."
       },
       "howLongBound": {
-        "answer": "Usually a minute or two after payment, and a few minutes at most. It opens on the page Stripe returns you to, and the private link we email you keeps it for 90 days.",
+        "answer": "It opens on the page Stripe returns you to after payment, and the private link we email you keeps it for {{paidDays}} days.",
         "question": "How long does the analysis take?"
       },
       "subscriptionLine": {
@@ -459,7 +455,7 @@
         "answer": "Both options exist, and you choose. The ${{price}} Full Analysis is a one-time payment that never renews. Separately, there is one optional monthly plan, Pro at ${{proPrice}}/month: {{proSummary}}. It renews every month until you cancel. The resume scan, the job board and connecting your own AI stay free either way. Nothing else upgrades you automatically."
       },
       "vsChatGPTTrue": {
-        "answer": "{{name}} scores your résumé the way applicant tracking systems read it, with a 5-category weighted score, 14 industry-specific templates and recruiter-calibrated feedback. Unlike ChatGPT, you get the same structured report every time, with no prompt to write. Unlike templates, you get rewrites of your own bullets and alignment with the job description. We do not train AI models on your résumé, and the free scan deletes it within 7 days.",
+        "answer": "{{name}} scores your résumé the way applicant tracking systems read it, with a four-part score (keywords, format, impact and content), checks for {{industries}} industries and feedback written from a recruiter's point of view. Unlike ChatGPT, you get the same structured report every time, with no prompt to write. Unlike templates, you get rewrites of your own bullets and alignment with the job description. We do not train AI models on your résumé, and the free scan deletes it within {{days}} days.",
         "question": "Why is this better than ChatGPT or résumé templates?"
       },
       "whatDoIGetNamed": {
@@ -483,8 +479,8 @@
     "free": "Free",
     "ctaText": "Try It Now",
     "features": {
-      "atsScoring": "5-Category AI-ATS Scoring",
-      "industryTemplates": "14 Industry-Specific Templates",
+      "atsScoring": "Four-Part Score with an Audit Trail",
+      "industryTemplates": "Checks for {{n}} Industries",
       "consistentOutput": "Consistent Structured Output",
       "linkedinAnalysis": "LinkedIn Profile Analysis",
       "jobAlignment": "Job Description Alignment",
@@ -809,7 +805,7 @@
       },
       "ats": {
         "label": "Running ATS Simulation",
-        "description": "Testing against 50+ ATS systems"
+        "description": "Checking how parsers read your file"
       },
       "keywords": {
         "label": "Analyzing Keywords",
@@ -817,7 +813,7 @@
       },
       "scoring": {
         "label": "Scoring & Benchmarking",
-        "description": "Comparing against top candidates"
+        "description": "Placing your score against real scans"
       },
       "ai": {
         "label": "AI Deep Analysis",
@@ -829,11 +825,9 @@
       }
     },
     "tips": {
-      "numbers": "💡 Tip: Resumes with numbers get 40% more callbacks",
+      "numbers": "💡 Tip: Recruiters look for numbers. Add them where they're true",
       "atsReject": "📊 Large employers screen resumes with ATS software before a human ever reads them",
-      "keywords": "🎯 Targeted keywords increase match rates by 3x",
-      "actionVerbs": "⚡ Action verbs like 'drove' and 'launched' outperform 'managed' and 'helped'",
-      "placement": "🔑 Most ATS systems rank keyword placement in your top third highest"
+      "actionVerbs": "⚡ Action verbs like 'drove' and 'launched' outperform 'managed' and 'helped'"
     }
   },
   "lockedInsight": {
@@ -2318,7 +2312,7 @@
     "analysisCompleteWithLinkedIn": "Analysis Complete + LinkedIn",
     "fullProfileBreakdown": "Your Full Profile Breakdown",
     "resumeBreakdown": "Your Resume Breakdown",
-    "heroSubtitle": "Here is what we found and how to fix it. Apply these changes to increase your interview chances.",
+    "heroSubtitle": "Here is what we found and how to fix it.",
     "experienceLevel": "{{level}} level",
     "linkedInIncluded": "LinkedIn included",
     "jdMatchPercent": "{{score}}% JD Match",
@@ -2468,8 +2462,8 @@
     "actionPlanTip": "Tip: Complete these tasks in order. Each one builds on the previous to maximize your resume's impact.",
     "analysisProcessing": "Analysis Processing",
     "analysisProcessingDescription": "We could not extract detailed recommendations from your resume. This might happen if the resume format is unusual or if there was an issue during processing.",
-    "bottomCta": "Apply these changes to your resume and watch your interview rate improve!",
-    "bottomCtaWithLinkedIn": "Apply these changes to your resume and LinkedIn profile and watch your interview rate improve!",
+    "bottomCta": "Apply these changes to your resume, then rescan to check them.",
+    "bottomCtaWithLinkedIn": "Apply these changes to your resume and LinkedIn profile, then rescan to check them.",
     "analysisSaved": "This analysis is kept for {{analysisDays}} days, then deleted. Download it as a PDF to keep your own copy.",
     "enum": {
       "industry": {
@@ -3066,7 +3060,7 @@
     },
     "atsIssues": {
       "tablesDetected": "Tables detected",
-      "tablesImpact": "May break parsing in 60% of ATS systems",
+      "tablesImpact": "Tables often break parsing",
       "graphicsUsed": "Graphics/icons used",
       "graphicsImpact": "Will be ignored or cause errors",
       "nonStandardHeaders": "Non-standard section headers",
@@ -5834,8 +5828,7 @@
       "Format restructuring for ATS parsing",
       "Targets up to 3 roles you name before checkout",
       "LinkedIn profile alignment tips",
-      "Industry keyword bank",
-      "30-day re-optimize guarantee"
+      "Industry keyword bank"
     ]
   },
   "dataApiPage": {

@@ -21,7 +21,7 @@
     },
     "before": {
       "h2": "Antes de comprar",
-      "finalBody": "Sem reembolsos, exceto quando a lei exigir um. Não gostou de um resultado pago? Responda ao seu recibo e nós o refazemos, de graça.",
+      "finalBody": "Sem reembolsos, exceto quando a lei exigir um. Não gostou de um resultado pago? Escreva para {{support}} e vamos analisar.",
       "renewalTitle": "Pro: dólares americanos, renova todo mês.",
       "renewalBody": "O Pro é cobrado em dólares americanos e renova todo mês por {{proPrice}} até você cancelar, e você aceita a renovação em uma caixa separada antes do pagamento. A Análise completa é um pagamento único que nunca renova, com preço em dólares americanos, cobrado por um valor parecido na moeda do fuso horário do seu dispositivo quando reconhecemos esse fuso e aceitamos a moeda dele e, nos outros casos, em dólares americanos."
     },
@@ -157,7 +157,7 @@
     "faq": {
       "h2": "Perguntas antes de pagar",
       "refundQ": "Posso pedir reembolso?",
-      "refundA": "Não. Todas as vendas são finais, exceto quando a lei exigir um reembolso. Se não gostar de um resultado pago, responda ao seu recibo e nós o refazemos sem custo, como dizem os nossos Termos.",
+      "refundA": "Não. Todas as vendas são finais, exceto quando a lei exigir um reembolso, como dizem os nossos Termos. Se não gostar de um resultado pago, escreva para {{support}} e vamos analisar.",
       "fitQ": "Preciso de uma conta para conferir a minha compatibilidade?",
       "fitA": "Não. A compatibilidade é grátis, com ou sem conta. Sem conta, ela usa o currículo que você analisou ou soltou no quadro, neste navegador. Com uma conta grátis, o seu currículo salvo funciona em qualquer dispositivo. A compatibilidade é uma correspondência de palavras: mostra quais termos de uma vaga o seu currículo usa. Ela não prevê entrevistas nem ofertas.",
       "packageQ": "O que é um pacote?",

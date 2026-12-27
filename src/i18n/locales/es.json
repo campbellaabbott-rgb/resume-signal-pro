@@ -61,7 +61,7 @@
     "noSignup": "Sin registro requerido",
     "worksWithAny": "Funciona con cualquier CV",
     "actionableFixes": "Correcciones prácticas incluidas",
-    "private": "100% privado",
+    "private": "Nunca se vende · se borra en {{days}} días",
     "headline": {
       "get": "El tablón de empleo con",
       "recruiterGrade": "ofertas en vivo directas de los sistemas de contratación de cada empresa",
@@ -70,7 +70,7 @@
     "description": "Sube tu CV y obtén reescrituras optimizadas para ATS, alertas de red flags y mejoras de palabras clave — como lo revisan los reclutadores.",
     "benefits": {
       "seniorRoles": "Hecho para perfiles senior, managers y roles competitivos",
-      "atsCompatible": "Funciona en todos los ATS (Workday, Greenhouse, Lever y 50+ más)",
+      "atsCompatible": "Formato revisado para {{vendors}}",
       "oneTime": "Pago único (nunca se renueva automáticamente)",
       "private": "Escaneo gratis: tu currículum se borra en un máximo de 7 días y nunca se vende"
     },
@@ -85,8 +85,8 @@
       "countries": "Países"
     },
     "chips": {
-      "scan": "Escaneo de 30 segundos",
-      "private": "100% privado",
+      "scan": "Resultados en {{seconds}} segundos o menos",
+      "private": "Nunca se vende · se borra en {{days}} días",
       "fixes": "Correcciones instantáneas"
     },
     "testimonial": "\"Este es un producto maravilloso. Acabo de probar las funciones gratuitas y puedo decir con confianza que será un gran éxito.\"",
@@ -122,11 +122,11 @@
       "recentActivityText": "escanearon su currículum en la última hora"
     },
     "ultraCompactDescription": "Reescrituras optimizadas para ATS • Alertas de señales de riesgo • Mejoras de palabras clave",
-    "worksOnAllAts": "Funciona con todos los ATS",
+    "worksOnAllAts": "Formato revisado para {{n}} ATS",
     "atsExplainerToggle": "Las grandes empresas filtran los currículums con software ATS antes de que los lea una persona",
     "atsExplainerBoldLead": "ATS (Sistemas de Seguimiento de Candidatos)",
     "atsExplainerRest": "convierten tu currículum en una base de datos que los reclutadores buscan. Rara vez rechazan automáticamente — el riesgo real es que un mal análisis o palabras clave ausentes te vuelvan inencontrable.",
-    "atsExplainerSystems": "Analizamos contra Workday, Greenhouse, Lever, Taleo, iCIMS y más de 50 sistemas adicionales.",
+    "atsExplainerSystems": "Revisamos el formato para {{vendors}}.",
     "seeMethodology": "Ver nuestra metodología",
     "packagesTeaserPrefix": "¿Necesitas más que un escaneo?",
     "packagesTeaserHighlight": "Explora los paquetes de currículum",
@@ -234,7 +234,7 @@
     "footer": {
       "realAi": "Análisis IA real",
       "results": "Resultados en {{seconds}} segundos como máximo",
-      "private": "100% privado"
+      "private": "Nunca se vende · se borra en {{days}} días"
     }
   },
   "tieredPricing": {
@@ -441,16 +441,12 @@
         "question": "¿Almacenan los datos de mi currículum?",
         "answer": "Solo por poco tiempo y con fecha de caducidad. Cuando subes o pegas un currículum, su texto se guarda 24 horas para que un pago pueda usarlo, y luego se borra. Tu informe gratuito, que cita líneas de tu currículum, se guarda 7 días para que un nuevo escaneo del mismo archivo con la misma oferta reciba el mismo informe, y luego se borra. Un análisis de pago permanece tras su enlace privado 90 días, salvo que lo borres antes. Solo guardamos un currículum más tiempo cuando tú lo pides: una versión que guardas en tu cuenta, el currículum que eliges para las coincidencias de empleo o un CV que diste a nuestro agente de candidaturas antes de que se desactivara. Nunca lo vendemos. Nuestra página de confianza enumera cada copia y su plazo."
       },
-      "vsChatGPT": {
-        "question": "¿Por qué es mejor que ChatGPT o plantillas de currículum?",
-        "answer": "Resume Booster está diseñado específicamente para optimización ATS con un sistema de puntuación ponderado de 5 categorías, 14 plantillas específicas por industria y feedback calibrado por reclutadores. A diferencia de ChatGPT, obtienes una salida estructurada de 10 secciones sin necesidad de crear prompts. A diferencia de las plantillas, proporcionamos reescrituras personalizadas, análisis de LinkedIn y alineación con descripciones de trabajo. Tu currículum nunca se usa para entrenamiento, y el escaneo gratis lo borra en un máximo de 7 días."
-      },
       "bringYourAgent": {
         "question": "¿Puede usarlo mi propio agente de IA?",
         "answer": "Sí, gratis. Conecta Resume Booster a Claude, ChatGPT o Claude Code, y tu IA podrá buscar en la bolsa de empleo, leer las ofertas completas y ayudarte a postularte en el sitio del empleador; leer la bolsa no requiere clave ni cuenta. Tu IA redacta y tú decides: nunca enviamos una solicitud por ti. Cada oferta y cada búsqueda de la bolsa tiene un control que copia una instrucción para tu IA, y la configuración de cada aplicación está en /agents."
       },
       "howLongBound": {
-        "answer": "Normalmente uno o dos minutos después del pago, y como mucho unos minutos. Se abre en la página a la que te devuelve Stripe, y el enlace privado que te enviamos por correo lo conserva durante 90 días.",
+        "answer": "Se abre tras el pago en la página a la que te devuelve Stripe, y el enlace privado que te enviamos por correo lo conserva durante {{paidDays}} días.",
         "question": "¿Cuánto tarda el análisis?"
       },
       "subscriptionLine": {
@@ -460,7 +456,7 @@
         "answer": "Existen las dos opciones y tú eliges. El Análisis completo de ${{price}} es un pago único que nunca se renueva. Aparte, hay un plan mensual opcional, Pro a ${{proPrice}}/mes: {{proSummary}}. Se renueva cada mes hasta que lo canceles. El análisis del currículum, la bolsa de empleo y conectar tu propia IA siguen siendo gratis en cualquier caso. Nada más te sube de plan automáticamente."
       },
       "vsChatGPTTrue": {
-        "answer": "{{name}} puntúa tu currículum como lo leen los sistemas de seguimiento de candidatos, con una puntuación ponderada en 5 categorías, 14 plantillas por sector y comentarios calibrados con reclutadores. A diferencia de ChatGPT, obtienes el mismo informe estructurado cada vez, sin escribir ningún prompt. A diferencia de las plantillas, obtienes reescrituras de tus propios puntos y alineación con la descripción del puesto. No entrenamos modelos de IA con tu currículum, y el análisis gratuito lo elimina en un plazo de 7 días.",
+        "answer": "{{name}} puntúa tu currículum como lo leen los sistemas de seguimiento de candidatos, con una puntuación en cuatro partes (palabras clave, formato, impacto y contenido), revisiones para {{industries}} sectores y comentarios escritos desde el punto de vista de un reclutador. A diferencia de ChatGPT, obtienes el mismo informe estructurado cada vez, sin escribir ningún prompt. A diferencia de las plantillas, obtienes reescrituras de tus propios puntos y alineación con la descripción del puesto. No entrenamos modelos de IA con tu currículum, y el análisis gratuito lo elimina en un plazo de {{days}} días.",
         "question": "¿Por qué es mejor que ChatGPT o las plantillas de currículum?"
       },
       "whatDoIGetNamed": {
@@ -484,8 +480,8 @@
     "free": "Gratis",
     "ctaText": "Pruébalo Ahora",
     "features": {
-      "atsScoring": "Puntuación ATS de 5 Categorías",
-      "industryTemplates": "14 Plantillas por Industria",
+      "atsScoring": "Puntuación en cuatro partes con desglose",
+      "industryTemplates": "Revisiones para {{n}} sectores",
       "consistentOutput": "Salida Estructurada Consistente",
       "linkedinAnalysis": "Análisis de Perfil LinkedIn",
       "jobAlignment": "Alineación con Descripción de Trabajo",
@@ -810,7 +806,7 @@
       },
       "ats": {
         "label": "Simulación ATS",
-        "description": "Probando contra 50+ sistemas ATS"
+        "description": "Comprobando cómo leen tu archivo los analizadores"
       },
       "keywords": {
         "label": "Analizando Palabras Clave",
@@ -818,7 +814,7 @@
       },
       "scoring": {
         "label": "Puntuando y Comparando",
-        "description": "Comparando con los mejores candidatos"
+        "description": "Comparando tu puntuación con escaneos reales"
       },
       "ai": {
         "label": "Análisis Profundo IA",
@@ -830,11 +826,9 @@
       }
     },
     "tips": {
-      "numbers": "💡 Consejo: Los CVs con números obtienen 40% más respuestas",
+      "numbers": "💡 Consejo: los reclutadores buscan cifras. Añádelas donde sean ciertas",
       "atsReject": "📊 Las grandes empresas filtran los currículums con software ATS antes de que los lea una persona",
-      "keywords": "🎯 Las palabras clave dirigidas aumentan las coincidencias 3 veces",
-      "actionVerbs": "⚡ Verbos como 'impulsé' y 'lancé' superan a 'gestioné' y 'ayudé'",
-      "placement": "🔑 Los ATS dan más peso a las palabras clave en el primer tercio del CV"
+      "actionVerbs": "⚡ Verbos como 'impulsé' y 'lancé' superan a 'gestioné' y 'ayudé'"
     }
   },
   "lockedInsight": {
@@ -2339,7 +2333,7 @@
     "analysisCompleteWithLinkedIn": "Análisis completo + LinkedIn",
     "fullProfileBreakdown": "Tu análisis de perfil completo",
     "resumeBreakdown": "Tu análisis de currículum",
-    "heroSubtitle": "Esto es lo que encontramos y cómo solucionarlo. Aplica estos cambios para aumentar tus posibilidades de entrevista.",
+    "heroSubtitle": "Esto es lo que encontramos y cómo solucionarlo.",
     "experienceLevel": "Nivel {{level}}",
     "linkedInIncluded": "LinkedIn incluido",
     "jdMatchPercent": "{{score}}% de coincidencia con la oferta",
@@ -2489,8 +2483,8 @@
     "actionPlanTip": "Consejo: completa estas tareas en orden. Cada una se basa en la anterior para maximizar el impacto de tu currículum.",
     "analysisProcessing": "Procesando análisis",
     "analysisProcessingDescription": "No pudimos extraer recomendaciones detalladas de tu currículum. Esto puede ocurrir si el formato del currículum es inusual o si hubo un problema durante el procesamiento.",
-    "bottomCta": "¡Aplica estos cambios a tu currículum y observa cómo mejora tu tasa de entrevistas!",
-    "bottomCtaWithLinkedIn": "¡Aplica estos cambios a tu currículum y perfil de LinkedIn y observa cómo mejora tu tasa de entrevistas!",
+    "bottomCta": "Aplica estos cambios a tu currículum y vuelve a escanearlo para comprobarlos.",
+    "bottomCtaWithLinkedIn": "Aplica estos cambios a tu currículum y perfil de LinkedIn y vuelve a escanear para comprobarlos.",
     "analysisSaved": "Este análisis se conserva {{analysisDays}} días y después se borra. Descárgalo en PDF para guardar tu propia copia.",
     "pageCount_many": "{{count}} páginas",
     "enum": {
@@ -3094,7 +3088,7 @@
     },
     "atsIssues": {
       "tablesDetected": "Tablas detectadas",
-      "tablesImpact": "Puede interrumpir el análisis en el 60 % de los sistemas ATS",
+      "tablesImpact": "Las tablas suelen romper la lectura",
       "graphicsUsed": "Gráficos/iconos utilizados",
       "graphicsImpact": "Serán ignorados o causarán errores",
       "nonStandardHeaders": "Encabezados de sección no estándar",
@@ -5889,8 +5883,7 @@
       "Reestructuración del formato para que los ATS lo lean bien",
       "Se adapta a hasta 3 puestos que indicas antes del pago",
       "Consejos para alinear tu perfil de LinkedIn",
-      "Banco de palabras clave de tu sector",
-      "Garantía de reoptimización de 30 días"
+      "Banco de palabras clave de tu sector"
     ]
   },
   "dataApiPage": {
