@@ -5045,7 +5045,7 @@
     "repostWarn": "{{events}} retraits ici avaient une autre annonce du même intitulé en ligne, sur {{roles}} intitulés en {{d}} jours",
     "intentFields2": "Parcourir tout le tableau",
     "intentCheck": "Vérifier un employeur",
-    "seoTitle5": "Explorer tous les domaines du tableau — un chiffre en direct exact et les postes qu'il contient",
+    "seoTitle5": "Explorer tous les domaines du tableau — chiffres en direct et postes",
     "seoDescription5": "Chaque domaine du tableau avec un décompte en direct, ses postes, et des filtres télétravail, salaire, expérience et pays qui disent quelle part ils en voient.",
     "headline2": "Commencez par votre domaine. Arrivez sur une liste que vous pouvez vraiment lire.",
     "staleParts": "{{parts}} n'ont pas pu être recalculés lors de la dernière actualisation et proviennent d'un calcul antérieur.",
