@@ -30,10 +30,27 @@ describe("who may read", () => {
 
   it("the function checks the key with the shared adminKeyAccepted, and its file holds no password", () => {
     const index = readFileSync(resolve(__dirname, "../../../supabase/functions/analytics-dashboard/index.ts"), "utf8");
-    expect(index).toMatch(/import \{ adminKeyAccepted \} from "\.\.\/_shared\/admin-key\.ts"/);
+    expect(index).toMatch(/import \{ adminKeyAccepted, adminKeyRefusal \} from "\.\.\/_shared\/admin-key\.ts"/);
+    expect(index).toMatch(/refused: \(req, presented\) => adminKeyRefusal\(req\.headers, presented\)/);
     expect(index).toMatch(/accepted: \(presented\) => adminKeyAccepted\(presented\)/);
     const handler = readFileSync(resolve(__dirname, "../../../supabase/functions/analytics-dashboard/handler.ts"), "utf8");
     expect(handler + index).not.toMatch(/Cam_|ADMIN_DASHBOARD_PASSWORD\s*=/);
+  });
+
+  it("a locked-out address is refused before the key is looked at, the right one included, and nothing is read", async () => {
+    const calls: string[] = [];
+    const seen: string[] = [];
+    const handle = makeHandler({
+      refused: async (_req, presented) => { seen.push(presented); return { status: 429, error: "Too many wrong tries. Try again in 15 minutes." }; },
+      accepted: (k) => { calls.push(`accepted:${k}`); return k === "right"; },
+      rpc: async (fn) => { calls.push(fn); return { data: null, error: null }; },
+      now: () => NOW,
+    });
+    const r = await handle(new Request("https://x.test/functions/v1/analytics-dashboard", { method: "POST", body: JSON.stringify({ view: "overview" }), headers: { "x-admin-key": "right" } }));
+    expect(r.status).toBe(429);
+    expect((await r.json()).error).toMatch(/Too many wrong tries/);
+    expect(seen).toEqual(["right"]);
+    expect(calls).toEqual([]);
   });
 });
 

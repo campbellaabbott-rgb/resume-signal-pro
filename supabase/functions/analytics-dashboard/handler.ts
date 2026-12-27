@@ -19,6 +19,8 @@ export const corsHeaders: Record<string, string> = {
 
 export type RpcResult = { data: unknown; error: { message: string } | null };
 export interface Deps {
+  /** 5 wrong tries from one address in 15 minutes refuse it (_shared/admin-key.ts). */
+  refused?: (req: Request, presented: string) => Promise<{ status: number; error: string } | null>;
   accepted: (presented: string) => boolean;
   rpc: (fn: string, args: Record<string, unknown>) => Promise<RpcResult>;
   now?: () => number;
@@ -179,7 +181,10 @@ export function makeHandler(deps: Deps) {
   return async function handle(req: Request): Promise<Response> {
     if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
     if (req.method !== "POST") return json(405, { error: "POST only" });
-    if (!deps.accepted(req.headers.get("x-admin-key") ?? "")) return json(401, { error: "Unauthorized" });
+    const presented = req.headers.get("x-admin-key") ?? "";
+    const refusal = deps.refused ? await deps.refused(req, presented) : null;
+    if (refusal) return json(refusal.status, { error: refusal.error });
+    if (!deps.accepted(presented)) return json(401, { error: "Unauthorized" });
     let body: Record<string, unknown>;
     try {
       const b = await req.json();
