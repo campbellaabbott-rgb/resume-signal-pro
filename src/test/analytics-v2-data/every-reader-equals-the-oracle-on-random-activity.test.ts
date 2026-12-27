@@ -72,6 +72,18 @@ async function checkAll(db: PGlite, model: O.Row[], phase: string, combos: Array
         eq(await one(db, "SELECT public.analytics_conversion($1, $2, $3::jsonb, $4, 500) AS x", [...P, dim]), O.conversion(model, from, to, f, dim), `conversion ${dim} ${L}`);
       }
       eq(await one(db, "SELECT public.analytics_journeys($1, $2, $3::jsonb, 'sign_up', 200) AS x", P), O.journeys(model, from, to, f), `journeys ${L}`);
+      eq(await one(db, "SELECT public.analytics_sessions($1, $2, $3::jsonb, 1000) AS x", P), O.sessions(model, from, to, f), `sessions ${L}`);
+      // The keyset pager reads every row exactly once, however many share a time (A-11).
+      const paged: string[] = [];
+      let cursor: { before_at: string; before_id: string } | null = null;
+      for (let guard = 0; guard < 500; guard++) {
+        const page: { events: Array<{ event_id: string }>; next: { before_at: string; before_id: string } | null } = await one(db,
+          "SELECT public.analytics_raw_page($1, $2, $3::jsonb, NULL, $4, $5, 7) AS x", [...P, cursor?.before_at ?? null, cursor?.before_id ?? null]);
+        paged.push(...page.events.map((e) => e.event_id));
+        if (page.events.length < 7 || !page.next) break;
+        cursor = page.next;
+      }
+      expect(paged.sort(), `raw_page ${L}`).toEqual(O.raw(model, from, to, f, null).map((e) => e.event_id).sort());
       const raw = await one<Array<{ event_id: string }>>(db, "SELECT public.analytics_raw($1, $2, $3::jsonb, NULL, NULL, 1000) AS x", P);
       expect(raw.map((e) => e.event_id).sort(), `raw ${L}`).toEqual(O.raw(model, from, to, f, null).map((e) => e.event_id).sort());
       // The trend, for the owner's days the range touches.

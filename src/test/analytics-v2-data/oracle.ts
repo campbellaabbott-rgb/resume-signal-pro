@@ -525,3 +525,31 @@ export function raw(rows: Row[], from: string, to: string, f: Filter, name: stri
 export function rawOfOwnerDay(rows: Row[], day: string) {
   return rows.filter((e) => dayIn(OWNER_TZ, T(e)) === day).length;
 }
+
+// ── sessions: one row per visit ─────────────────────────────────────────────
+export function sessions(rows: Row[], from: string, to: string, f: Filter, limit = 1000) {
+  const s = scope(rows, from, to, f).filter((e) => e.session_id);
+  const per = [...groupBy(s, (e) => e.session_id!).entries()].map(([session_id, es]) => {
+    es.sort(cmp);
+    const first = es[0];
+    const pv = es.filter((e) => e.name === "page_view");
+    const acts = es.filter((e) => e.name !== "page_view" && !passive(e.name)).length;
+    const users = es.map((e) => e.user_id).filter((x): x is string => !!x).sort();
+    const end = Math.max(...es.map(T));
+    return {
+      session_id, actor: actorOf(first), visitor_id: first.visitor_id, user_id: users.length ? users[users.length - 1] : null,
+      started_at: first.at, ended_at: new Date(end).toISOString(), duration_s: (end - T(first)) / 1000,
+      events: es.length, pages: pv.length, entry: pv.length ? pv[0].route ?? "(none)" : null, exit: pv.length ? pv[pv.length - 1].route ?? "(none)" : null,
+      bounced: pv.length === 1 && acts === 0, source_class: first.source_class, device: first.device, country: first.country,
+    };
+  });
+  const withPv = per.filter((p) => p.pages > 0).length;
+  const bounces = per.filter((p) => p.bounced).length;
+  const by = (k: (p: (typeof per)[number]) => string | null) => [...groupBy(per, (p) => k(p) ?? "(none)").entries()].map(([key, g]) => ({
+    key, sessions: g.length, bounces: g.filter((p) => p.bounced).length, median_s: percentileCont(0.5, g.map((p) => p.duration_s)) }));
+  return {
+    sessions: per.length, with_page_view: withPv, bounces, bounce_rate: withPv ? round(bounces / withPv, 4) : null,
+    by_source: by((p) => p.source_class), by_device: by((p) => p.device), distribution: sessionLengths(rows, from, to, f),
+    list: per.sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at) || (a.session_id < b.session_id ? -1 : 1)).slice(0, limit),
+  };
+}

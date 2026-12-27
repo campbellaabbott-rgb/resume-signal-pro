@@ -4,7 +4,7 @@
  * unless its order is part of the answer (ORDERED).
  */
 const DATE_KEYS = new Set(["day", "cohort", "from_day", "to_day", "previous_from_day", "previous_to_day"]);
-export const ORDERED = new Set(["daily", "days", "previous_days", "retention", "cohorts", "positions", "buckets", "pages_per_session", "last_steps", "journeys", "funnel", "rows_ordered"]);
+export const ORDERED = new Set(["daily", "days", "previous_days", "retention", "cohorts", "positions", "buckets", "pages_per_session", "last_steps", "journeys", "funnel", "list"]);
 const TS = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/;
 
 export function canon(x: unknown, key = ""): unknown {
