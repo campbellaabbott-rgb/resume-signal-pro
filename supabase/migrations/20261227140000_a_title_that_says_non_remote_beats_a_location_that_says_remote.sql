@@ -1,3 +1,5 @@
+-- lovable-cron-fallback-reviewed: no cron; this file schedules no job and changes none (reviewed 2026-12-27, fix/1227-remote-negated-title).
+--
 -- A TITLE THAT SAYS NON-REMOTE BEATS A LOCATION THAT SAYS REMOTE (2026-12-27).
 --
 -- The Remote filter served "Member Guide - Central Monmouth County, New Jersey

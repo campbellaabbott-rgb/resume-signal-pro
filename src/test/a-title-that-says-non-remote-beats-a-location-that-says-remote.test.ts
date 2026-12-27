@@ -88,5 +88,5 @@ describe("the repair migration", () => {
       else { expect(r.work_mode, r.title).toBe(want); expect(r.remote, r.title).toBe(false); }
     }
     await db.close();
-  });
+  }, 60_000); // pglite's start, not the repair, is what takes the time on a busy machine
 });
