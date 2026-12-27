@@ -1,14 +1,8 @@
 import { clientAddressOr } from "./client-address.ts";
 
-/**
- * THE OWNER'S KEY, COMPARED IN CONSTANT TIME.
- *
- * One comparison for every function an operator key opens (admin-ops,
- * check-alerts): an EMPTY secret never matches anything, an empty header
- * included, so an unset ADMIN_API_KEY locks the door instead of opening it,
- * and the comparison takes the same time however many leading characters of
- * a guess are right.
- */
+/** THE OWNER'S KEY, COMPARED IN CONSTANT TIME: an empty secret or value never
+ * matches (an unset key locks its door), and the time never depends on how much
+ * of a guess is right. */
 export function keyMatches(presented: string, secret: string): boolean {
   if (!secret || !presented) return false;
   const a = new TextEncoder().encode(presented);
@@ -18,19 +12,8 @@ export function keyMatches(presented: string, secret: string): boolean {
   return diff === 0;
 }
 
-/**
- * DOES THIS VALUE OPEN THE OWNER'S DOORS, reading the secrets through `env`?
- *
- * Two secrets do: ADMIN_API_KEY, the key the dashboards have always asked for,
- * and ADMIN_DASHBOARD_PASSWORD, the owner's own password. Either one opens the
- * door and the other keeps working, so nothing that already holds the first
- * key is locked out. An empty value never matches, so a secret that was never
- * set locks its own door instead of opening it.
- *
- * The `env` getter is there for the callers that already take their
- * environment as an argument (create-checkout's owner rehearsal) instead of
- * reaching for Deno.env themselves.
- */
+/** Does this value open the owner's doors? ADMIN_API_KEY or ADMIN_DASHBOARD_PASSWORD,
+ * read through `env` (create-checkout's rehearsal passes its own). */
 export function adminKeyAcceptedWith(presented: string, env: (k: string) => string | undefined): boolean {
   return (
     keyMatches(presented, env("ADMIN_API_KEY") ?? "") ||
@@ -38,12 +21,7 @@ export function adminKeyAcceptedWith(presented: string, env: (k: string) => stri
   );
 }
 
-/**
- * DOES THIS VALUE OPEN THE OWNER'S DOORS?
- *
- * The same check, reading the two secrets straight from the function's own
- * environment. This is the one every served handler calls.
- */
+/** The same check on the function's own environment; every served handler calls it. */
 export function adminKeyAccepted(presented: string): boolean {
   return adminKeyAcceptedWith(presented, (k) => Deno.env.get(k));
 }
