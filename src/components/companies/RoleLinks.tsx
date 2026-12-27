@@ -1,0 +1,83 @@
+/**
+ * THE WAY IN: a company's open roles on our board. The primary action of
+ * every tile and card is "See N open roles" into /jobs scoped to the
+ * employer (the row's own scope, never past COMPANY_SCOPE_MAX); under it, its
+ * most common fields as chips, each into /jobs scoped to the employer AND
+ * that field.
+ *
+ * MEASURING: every link carries data-company-click (the row's token),
+ * data-company-click-kind (roles | field | profile) and
+ * data-company-click-section (known | all | insight), so a click counter that
+ * reads data-* attributes can count which employers send seekers to the
+ * board. No tracking code runs here.
+ */
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { ArrowRight } from "lucide-react";
+import { count as fmtCount } from "@/lib/format";
+import { tPlural } from "@/lib/company/plural";
+import { rolesHref, type BoardFacts, type DirectoryRow } from "./directory-model";
+
+export type ClickSection = "known" | "all" | "insight";
+
+export const clickAttrs = (token: string, kind: "roles" | "field" | "profile", section: ClickSection) => ({
+  "data-company-click": token,
+  "data-company-click-kind": kind,
+  "data-company-click-section": section,
+});
+
+export function RoleLinks({
+  row, facts, section, field = null, figure, compact = false,
+}: {
+  row: DirectoryRow;
+  facts: BoardFacts | null;
+  section: ClickSection;
+  /** Field mode: the CTA's figure counts this field, and its link narrows to it. */
+  field?: string | null;
+  /** The figure the CTA prints; null prints "See open roles". */
+  figure: number | null;
+  compact?: boolean;
+}) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language || "en";
+  const href = field || !row.href ? rolesHref(row.scope, { field }) : row.href;
+  const fieldName = field ? t(`jobsPage.categories.${field}`, field) : "";
+  const chips = !field && facts && !row.collided ? facts.fields.slice(0, compact ? 2 : 3) : [];
+  return (
+    <div className={compact ? "mt-2" : "mt-3"}>
+      <Link
+        to={href}
+        className={`inline-flex max-w-full items-center gap-1.5 rounded-md bg-primary font-medium ${compact ? "px-2 py-1 text-xs" : "px-3 py-1.5 text-sm"} text-primary-foreground hover:bg-primary-hover coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`}
+        data-directory-roles=""
+        {...clickAttrs(row.token, "roles", section)}
+      >
+        {figure !== null
+          ? field
+            ? tPlural(t, "companyProfile.directory.fieldOpen", figure, { n: fmtCount(figure, { lng: lang }), field: fieldName }, "{{n}} open role in {{field}}", "{{n}} open roles in {{field}}")
+            : tPlural(t, "companyProfile.directory.seeOpen", figure, { n: fmtCount(figure, { lng: lang }) }, "See {{n}} open role", "See {{n}} open roles")
+          : t("companyProfile.directory.seeRoles", "See open roles")}
+        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+      </Link>
+      {chips.length > 0 ? (
+        <p className="mt-2 flex flex-wrap items-center gap-1.5 text-meta text-muted-foreground" data-directory-chips="">
+          {compact ? null : <span>{t("companyProfile.directory.searchAt", "Search roles at {{company}}:", { company: row.name })}</span>}
+          {chips.map((c) => {
+            const label = t(`jobsPage.categories.${c.field}`, c.field);
+            return (
+              <Link
+                key={c.field}
+                to={rolesHref(row.scope, { field: c.field })}
+                aria-label={t("companyProfile.directory.fieldChipLabel", "Search {{field}} roles at {{company}}", { field: label, company: row.name })}
+                className="rounded-full border border-border bg-muted px-2 py-0.5 text-foreground hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                data-directory-chip={c.field}
+                {...clickAttrs(row.token, "field", section)}
+              >
+                {label}
+              </Link>
+            );
+          })}
+        </p>
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,117 @@
+/**
+ * THE DIRECTORY'S CONTROLS: the company search (CompanySearch, at the top of
+ * the page), field (asks the server for the
+ * boards hiring most in it), location, work mode, "states pay", "growing",
+ * and the sort. Every control is a native, labelled element, so keyboard and
+ * screen readers get what browsers give them; the fact-based ones are shown
+ * only while the reader that answers them is reachable.
+ */
+import { useTranslation } from "react-i18next";
+import { DIRECTORY_FIELDS, type DirectoryField, type DirectoryFilters, type DirectorySort, type WorkModeFilter } from "./directory-model";
+import { countryName } from "./CompanyCard";
+
+const selectCls = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const toggleCls = "inline-flex h-8 cursor-pointer select-none items-center gap-1.5 rounded-md border border-border-strong bg-card px-2.5 text-sm text-foreground has-[:checked]:border-primary has-[:checked]:bg-primary-tint has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring";
+
+export interface DirectoryControlsProps {
+  filters: DirectoryFilters;
+  onFilters: (f: DirectoryFilters) => void;
+  field: DirectoryField | "";
+  onField: (f: DirectoryField | "") => void;
+  sort: DirectorySort;
+  onSort: (s: DirectorySort) => void;
+  countries: string[];
+  /** The facts reader answered: field, location, work mode, pay and their sorts work. */
+  factsReady: boolean;
+  /** The growth reader answered. */
+  growthReady: boolean;
+}
+
+export function DirectoryControls({ filters, onFilters, field, onField, sort, onSort, countries, factsReady, growthReady }: DirectoryControlsProps) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language || "en";
+  const set = (patch: Partial<DirectoryFilters>) => onFilters({ ...filters, ...patch });
+  const toggleMode = (m: WorkModeFilter) => set({ modes: filters.modes.includes(m) ? filters.modes.filter((x) => x !== m) : [...filters.modes, m] });
+
+  return (
+    <section aria-labelledby="directory-find" className="mb-6" data-directory-controls="">
+      <h2 id="directory-find" className="sr-only">{t("companyProfile.directory.findTitle", "Find a company")}</h2>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {factsReady ? (
+          <label className="block text-sm text-muted-foreground">
+            {t("companyProfile.directory.fieldLabel", "Field")}
+            <select name="field" value={field} onChange={(e) => onField(e.target.value as DirectoryField | "")} className={`${selectCls} mt-1`}>
+              <option value="">{t("companyProfile.directory.fieldAll", "All fields")}</option>
+              {DIRECTORY_FIELDS.map((f) => <option key={f} value={f}>{t(`jobsPage.categories.${f}`, f)}</option>)}
+            </select>
+          </label>
+        ) : null}
+        {factsReady && countries.length > 0 ? (
+          <label className="block text-sm text-muted-foreground">
+            {t("companyProfile.directory.locationLabel", "Location")}
+            <select name="country" value={filters.country} onChange={(e) => set({ country: e.target.value })} className={`${selectCls} mt-1`}>
+              <option value="">{t("companyProfile.directory.locationAll", "Anywhere")}</option>
+              {countries.map((c) => <option key={c} value={c}>{countryName(c, lang)}</option>)}
+            </select>
+          </label>
+        ) : null}
+        <label className="block text-sm text-muted-foreground">
+          {t("companyProfile.directory.sortLabel", "Sort by")}
+          <select name="sort" value={sort} onChange={(e) => onSort(e.target.value as DirectorySort)} className={`${selectCls} mt-1`}>
+            <option value="open">{t("companyProfile.directory.sortOpen", "Most open roles")}</option>
+            {factsReady ? <option value="remote">{t("companyProfile.directory.sortRemote", "Largest remote share")}</option> : null}
+            {factsReady ? <option value="pay">{t("companyProfile.directory.sortPay", "Largest share stating pay")}</option> : null}
+            {growthReady ? <option value="growth">{t("companyProfile.directory.sortGrowth", "Fastest growing")}</option> : null}
+            <option value="name">{t("companyProfile.directory.sortName", "Name, A to Z")}</option>
+          </select>
+        </label>
+      </div>
+      <fieldset className="mt-3 flex flex-wrap gap-2">
+        <legend className="sr-only">{t("companyProfile.directory.showOnly", "Show only companies that")}</legend>
+        {factsReady ? (
+          <>
+            <label className={toggleCls}>
+              <input type="checkbox" className="h-3.5 w-3.5 accent-primary" checked={filters.modes.includes("remote")} onChange={() => toggleMode("remote")} />
+              {t("companyProfile.directory.filterRemote", "Have remote roles")}
+            </label>
+            <label className={toggleCls}>
+              <input type="checkbox" className="h-3.5 w-3.5 accent-primary" checked={filters.modes.includes("hybrid")} onChange={() => toggleMode("hybrid")} />
+              {t("companyProfile.directory.filterHybrid", "Have hybrid roles")}
+            </label>
+            <label className={toggleCls}>
+              <input type="checkbox" className="h-3.5 w-3.5 accent-primary" checked={filters.pay} onChange={() => set({ pay: !filters.pay })} />
+              {t("companyProfile.directory.filterPay", "State pay on most roles")}
+            </label>
+          </>
+        ) : null}
+        {growthReady ? (
+          <label className={toggleCls}>
+            <input type="checkbox" className="h-3.5 w-3.5 accent-primary" checked={filters.growing} onChange={() => set({ growing: !filters.growing })} />
+            {t("companyProfile.directory.filterGrowing", "Are growing")}
+          </label>
+        ) : null}
+      </fieldset>
+    </section>
+  );
+}
+
+/** The company search, the first control on the page: a name search over every company the page holds. */
+export function CompanySearch({ query, onQuery }: { query: string; onQuery: (q: string) => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="mb-6" role="search" data-directory-search="">
+      <label className="block text-sm font-medium text-foreground">
+        {t("companyProfile.directory.searchTitle", "Search a company")}
+        <input
+          type="search"
+          name="company-name"
+          value={query}
+          onChange={(e) => onQuery(e.target.value)}
+          placeholder={t("companyProfile.directory.searchPlaceholder", "Search these companies")}
+          className="mt-1.5 h-11 w-full rounded-md border border-input bg-background px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          autoComplete="off"
+        />
+      </label>
+    </div>
+  );
+}
