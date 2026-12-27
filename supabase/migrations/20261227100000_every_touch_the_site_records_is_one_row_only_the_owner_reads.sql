@@ -1111,6 +1111,10 @@ BEGIN
 END
 $grants$;
 
+-- Named as well as looped: the timeline takes a user id, and the exposure guard reads REVOKE statements.
+REVOKE ALL ON FUNCTION public.analytics_timeline(uuid, uuid, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_timeline(uuid, uuid, integer) TO service_role;
+
 -- ── the hourly rollup job ───────────────────────────────────────────────────
 SELECT cron.schedule('analytics-rollup', '17 * * * *',
   $cron$SET statement_timeout = '300s'; SELECT public.analytics_rollup_recent();$cron$);

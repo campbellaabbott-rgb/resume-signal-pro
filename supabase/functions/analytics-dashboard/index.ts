@@ -24,4 +24,14 @@ const handle = makeHandler({
   },
 });
 
-serve((req: Request) => handle(req));
+serve(async (req: Request) => {
+  try {
+    return await handle(req);
+  } catch (e) {
+    console.error("[ANALYTICS-DASHBOARD] unexpected:", e instanceof Error ? e.message : e);
+    return new Response(JSON.stringify({ error: "internal error", build: FN_BUILD }), {
+      status: 500,
+      headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "x-fn-build": FN_BUILD },
+    });
+  }
+});
