@@ -5752,7 +5752,10 @@
     "soldBy": "Ibinebenta ng {{name}}, {{address}}.",
     "termsParty": "Ang mga Tuntuning ito ay kasunduan sa pagitan mo at ng {{name}}, {{address}}.",
     "terms": "Ang mga Tuntuning ito ay kasunduan sa pagitan mo at ng {{name}}, {{address}}.",
-    "controller": "Ang controller ng iyong personal na data ay ang {{name}}, {{address}}."
+    "controller": "Ang controller ng iyong personal na data ay ang {{name}}, {{address}}.",
+    "soldByName": "Ibinebenta ng {{name}}.",
+    "termsContact": "Ang mga Tuntuning ito ay kasunduan sa pagitan mo at ng {{name}}, na maaabot mo sa {{email}}.",
+    "controllerContact": "Ang controller ng iyong personal na data ay ang {{name}}, na maaabot mo sa {{email}}."
   },
   "affiliates": {
     "commission": {

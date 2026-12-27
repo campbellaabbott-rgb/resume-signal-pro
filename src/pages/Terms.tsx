@@ -4,18 +4,24 @@ import { Footer } from "@/components/Footer";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { PRODUCTS } from "@/config/products";
 import { TERMS_UPDATED } from "@/config/terms";
+import { termsFacts } from "@/lib/terms-facts";
 import { SellerIdentity } from "@/components/SellerIdentity";
 
 export default function Terms() {
   const { t, i18n } = useTranslation();
-  const fullAnalysisPrice = `$${PRODUCTS.fullAnalysis.priceUsd.toFixed(2)} USD`;
+  // Every figure the Terms state, from the config that decides it (copy audit
+  // 2026-12-27): rendered as bare identifiers, so the bake fills the same ones.
+  const {
+    fullAnalysisPrice, proPrice, freeScansPerDay, signedInScansPerDay, writingPerDay,
+    proPackagesPerDay, proPackagesPerMonth, proAnalysesPerDay, proAnalysesPerMonth,
+    freeReportDays, paidReportDays, withdrawalDays, supportEmail,
+  } = termsFacts();
   const dateLocale = i18n.language === 'es' ? 'es-ES' : i18n.language === 'hi' ? 'hi-IN' : i18n.language === 'tl' ? 'fil-PH' : 'en-US';
   
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <SEO title="Terms of Service — Resume Booster" description="Read the Resume Booster terms governing use of the resume analysis, rewrite, and career tools." path="/terms" />
+      <SEO title="Terms of Service — Resume Booster" description="The Resume Booster terms for the job board, the résumé scanner and writing tools, Pro, and the AI connector and API." path="/terms" />
       <Header />
       <main className="flex-1 py-16">
         <div className="container max-w-4xl">
@@ -53,17 +59,29 @@ export default function Terms() {
             <section>
               <h2 className="text-2xl font-semibold mb-4 text-foreground">{t('terms.sections.description')}</h2>
               <p className="text-muted-foreground leading-relaxed">
-                Resume Booster provides AI-powered resume analysis services. Our Service analyzes resumes and provides feedback including, but not limited to, ATS optimization suggestions, action verb recommendations, keyword analysis, and other professional insights. The Service is provided for informational and educational purposes only. We do not guarantee employment outcomes, interview invitations, or any specific results from using our analysis.
+                Resume Booster provides a job board of openings read from employers' own hiring systems and USAJOBS, with saved searches and job alerts; a resume scanner and AI writing tools (tailored resumes, cover letters and interview preparation); accounts; and a connector and API that let your own AI tools search the board. You apply for any job yourself, on the employer's own site: Resume Booster never submits a job application for you. The Service is provided for informational and educational purposes only. We do not guarantee employment outcomes, interview invitations, or any specific results from using the Service.
               </p>
             </section>
 
             <section>
               <h2 className="text-2xl font-semibold mb-4 text-foreground">{t('terms.sections.payment')}</h2>
               <p className="text-muted-foreground leading-relaxed mb-4">
-                The Service costs {fullAnalysisPrice} per analysis. Payment is processed securely through Stripe, a third-party payment processor. By making a purchase, you authorize us to charge your payment method for the total amount.
+                <strong className="text-foreground">Free:</strong> Searching the job board and signing up for job alerts are free and need no account. A free resume scan needs no account either, up to {freeScansPerDay} reports a day, or {signedInScansPerDay} a day with a free account; a free report is kept for {freeReportDays} days. A free account also includes up to {writingPerDay} of each writing tool a day (a tailored resume, a cover letter and an interview-prep set). The connector and the API have their own daily limits, listed on the pricing page.
               </p>
               <p className="text-muted-foreground leading-relaxed mb-4">
-                <strong className="text-foreground">No Refunds:</strong> All sales are final. Due to the immediate delivery of digital analysis results upon payment, refunds are not available except where required by applicable law. By completing a purchase, you acknowledge and agree that you are waiving any right to a refund. If you are not satisfied with a paid tool's output, contact us (for example by replying to your purchase receipt) and we will regenerate the deliverable free of charge.
+                <strong className="text-foreground">Full Analysis:</strong> A one-time payment of {fullAnalysisPrice} for one deeper report on your resume. It opens on the page you return to after payment, and the private link we email you keeps it for {paidReportDays} days. It never renews.
+              </p>
+              <p className="text-muted-foreground leading-relaxed mb-4">
+                <strong className="text-foreground">Pro:</strong> A subscription at {proPrice} a month. Pro includes up to {proPackagesPerDay} writing packages a day and {proPackagesPerMonth} a month, the Full Analysis (up to {proAnalysesPerDay} a day and {proAnalysesPerMonth} a month), and no daily cap on scans. Pro renews automatically every month at that price until you cancel, and you agree to the renewal with a separate box before checkout. You can cancel at any time from your account: cancelling stops the next renewal, and Pro stays on until the end of the month you have paid for.
+              </p>
+              <p className="text-muted-foreground leading-relaxed mb-4">
+                Prices are in US dollars; the Full Analysis may be charged at about the same value in the currency of your device's time zone. Payment is processed securely through Stripe, a third-party payment processor. By making a purchase, you authorize us to charge your payment method for the total amount, and for Pro, for each renewal until you cancel.
+              </p>
+              <p className="text-muted-foreground leading-relaxed mb-4">
+                <strong className="text-foreground">No Refunds:</strong> All sales are final. Refunds are not available except where the law requires one, including the withdrawal right below. Cancelling Pro stops future renewals and does not refund the current month. If you are not satisfied with a paid result, write to us at {supportEmail} and we will look into it.
+              </p>
+              <p className="text-muted-foreground leading-relaxed mb-4">
+                <strong className="text-foreground">Right of Withdrawal (consumers in the EU, the EEA and the UK):</strong> The law gives you {withdrawalDays} days to withdraw from a purchase. A one-time purchase such as the Full Analysis is digital content delivered at once: when checkout shows the box for it, you ask for delivery now and acknowledge that your right to withdraw ends once the purchase has been delivered. For Pro, when checkout shows the box for it, you ask for the service to start at once; if you withdraw within {withdrawalDays} days of buying Pro, the plan is cancelled at once and what you paid is refunded, less the days already provided. To withdraw, use the withdrawal button on your account page where it is shown, or write to us at {supportEmail}.
               </p>
               <p className="text-muted-foreground leading-relaxed">
                 <strong className="text-foreground">Chargebacks:</strong> Initiating a chargeback or payment dispute without first contacting us may result in permanent suspension of your access to the Service. We reserve the right to dispute any chargeback and provide evidence of service delivery.
@@ -78,7 +96,7 @@ export default function Terms() {
                 <li>Use the Service for lawful purposes only</li>
                 <li>Not upload content that is illegal, defamatory, obscene, or infringes on third-party rights</li>
                 <li>Not attempt to reverse engineer, decompile, or disassemble any part of the Service</li>
-                <li>Not use automated scripts, bots, or other means to access the Service</li>
+                <li>Not use automated scripts, bots, or other automated means to access the Service, other than our published API and AI connector, used within their documented limits</li>
                 <li>Not attempt to circumvent any security measures or access restrictions</li>
                 <li>Not resell, redistribute, or commercially exploit our analysis services without written consent</li>
                 <li>Not upload malicious code, viruses, or any harmful content</li>

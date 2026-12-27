@@ -5751,8 +5751,11 @@
   "seller": {
     "soldBy": "Verkauft von {{name}}, {{address}}.",
     "termsParty": "Diese Bedingungen sind eine Vereinbarung zwischen Ihnen und {{name}}, {{address}}.",
-    "terms": "Diese Bedingungen sind eine Vereinbarung zwischen dir und {{name}}, {{address}}.",
-    "controller": "Verantwortlicher für deine personenbezogenen Daten ist {{name}}, {{address}}."
+    "terms": "Diese Bedingungen sind eine Vereinbarung zwischen Ihnen und {{name}}, {{address}}.",
+    "controller": "Verantwortlicher für Ihre personenbezogenen Daten ist {{name}}, {{address}}.",
+    "soldByName": "Verkauft von {{name}}.",
+    "termsContact": "Diese Bedingungen sind eine Vereinbarung zwischen Ihnen und {{name}}, erreichbar unter {{email}}.",
+    "controllerContact": "Verantwortlicher für Ihre personenbezogenen Daten ist {{name}}, erreichbar unter {{email}}."
   },
   "affiliates": {
     "commission": {

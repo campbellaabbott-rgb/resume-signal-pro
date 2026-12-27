@@ -5807,7 +5807,10 @@
     "soldBy": "Vendido por {{name}}, {{address}}.",
     "termsParty": "Estes Termos são um acordo entre si e {{name}}, {{address}}.",
     "terms": "Estes Termos são um acordo entre você e {{name}}, {{address}}.",
-    "controller": "O controlador dos seus dados pessoais é {{name}}, {{address}}."
+    "controller": "O controlador dos seus dados pessoais é {{name}}, {{address}}.",
+    "soldByName": "Vendido por {{name}}.",
+    "termsContact": "Estes Termos são um acordo entre você e {{name}}, que pode contactar em {{email}}.",
+    "controllerContact": "O controlador dos seus dados pessoais é {{name}}, que pode contactar em {{email}}."
   },
   "affiliates": {
     "commission": {

@@ -5752,7 +5752,10 @@
     "soldBy": "Sold by {{name}}, {{address}}.",
     "termsParty": "These Terms are an agreement between you and {{name}}, {{address}}.",
     "terms": "These Terms are an agreement between you and {{name}}, {{address}}.",
-    "controller": "The controller of your personal data is {{name}}, {{address}}."
+    "controller": "The controller of your personal data is {{name}}, {{address}}.",
+    "soldByName": "Sold by {{name}}.",
+    "termsContact": "These Terms are an agreement between you and {{name}}, whom you can reach at {{email}}.",
+    "controllerContact": "The controller of your personal data is {{name}}, whom you can reach at {{email}}."
   },
   "affiliates": {
     "commission": {

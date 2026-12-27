@@ -878,11 +878,12 @@ export { countryCodeOfName } from "../src/components/jobs/posting-page";
 export { localityProblem, postingRemoteBasis, postingRequisitionIdentity, postingText, postingLanguage, postingCountryMismatch, postingValidThrough, remoteLocationNamesAPlace } from "../src/components/jobs/posting-page";
 export { changelog } from "../src/data/changelog";
 export { SCAN_ATS_SYSTEMS, SCORE_AI_BAND, SCORE_AUDIT_PARTS } from "../src/config/score-method";
-export { PRIVACY_LAST_UPDATED, SELLER, TERMS_LAST_UPDATED, sellerIdentity } from "../src/config/seller";
+export { PRIVACY_LAST_UPDATED, SELLER, SELLER_CONTACT_EMAIL, TERMS_LAST_UPDATED, sellerIdentity, sellerParty } from "../src/config/seller";
 export { default as EN_LOCALE } from "../src/i18n/locales/en.json";
 export { default as EN_CHANGELOG } from "../src/i18n/changelog/en.json";
 export { TEMP_RESUME_HOURS, REPORT_CACHE_DAYS, AI_CACHE_MAX_HOURS, SHARED_ANALYSIS_DAYS, PRIVACY_EMAIL } from "../src/lib/resume-retention";
 export { MCP_PRIVACY_ROWS } from "../src/config/mcp-privacy";
+export { termsFacts } from "../src/lib/terms-facts";
 export { BOARD_SOURCE_LIST, SERVING_SOURCE_LIST, SERVING_SOURCES, DORMANT_SOURCES, servingSourceSummary } from "../src/config/ats-vendors";
 export { MCP_TOOLS, MCP_HOSTS, MCP_READ_TOOLS, MCP_PAID_TOOLS, MCP_TIER_BADGE, MCP_FIT_ALLOWANCE, MCP_APPLY_TOOLS, MCP_ANON_TOOLS, MCP_ANON_TOOL_NAMES, MCP_ANON_CAPS, MCP_FREE_KEY_DAILY_QUOTA, MCP_PROMPTS, MCP_RESOURCES } from "../src/config/mcp-tools";
 export { MCP_MORE_HOSTS, MCP_TROUBLESHOOTING, troubleFix, MCP_SIGN_IN_NEUTRAL, MCP_SERVER_ADDRESS_NOTE, MCP_ADDRESS_GLOSS, MCP_NEEDS_ACCOUNT_LINE, MCP_WITHHELD_NOTE, MCP_INSTALL_REPO_URL, MCP_REGISTRY_ENTRY_URL, MCP_TEST_QUERY, MCP_SIGN_IN_META_KEY, stepSegments, curlInitialize, andList } from "../src/config/mcp-tools";
@@ -2116,10 +2117,13 @@ export { fieldWeeks } from "../src/lib/field-weeks";
   });
 
   // WHO IS SELLING, in the crawlable footer too, from the one constant the
-  // app's footer reads (src/config/seller.ts). Empty until the owner sets it,
-  // and then nothing renders: an identity is never invented.
-  const SELLER_ID = D.sellerIdentity();
-  const SELLER_LINE = SELLER_ID ? `<p class="mt-4 text-center text-xs text-muted-foreground">Sold by ${esc(SELLER_ID.legalName)}, ${esc(SELLER_ID.postalAddress)}.</p>` : "";
+  // app's footer reads (src/config/seller.ts). Nothing until the name is
+  // set; with no postal address (owner 2026-12-27) the name alone, and the
+  // legal pages give the support address: an address is never invented.
+  const SELLER_PARTY = D.sellerParty();
+  const SELLER_LINE = SELLER_PARTY ? `<p class="mt-4 text-center text-xs text-muted-foreground">Sold by ${esc(SELLER_PARTY.legalName)}${SELLER_PARTY.postalAddress ? `, ${esc(SELLER_PARTY.postalAddress)}` : ""}.</p>` : "";
+  // The party and controller lines, worded as src/components/SellerIdentity.tsx words them.
+  const partyTail = (p) => (p.postalAddress ? `${esc(p.legalName)}, ${esc(p.postalAddress)}.` : `${esc(p.legalName)}, whom you can reach at ${esc(D.SELLER_CONTACT_EMAIL)}.`);
   const FOOTER_AGENTS_LABEL = D.EN_LOCALE?.footer?.links?.agents || "Connect your agent";
   // THE HEADER AND THE FOOTER ARE THE APP'S OWN LISTS (B04, LINK-03): one
   // module, src/lib/site-links.ts, which src/components/Footer.tsx renders
@@ -5402,6 +5406,9 @@ export { fieldWeeks } from "../src/lib/field-weeks";
       // The privacy page's table of what reaches us from an AI, row by row.
       MCP_PRIVACY_ROWS: D.MCP_PRIVACY_ROWS,
       ...(fullAnalysis && typeof fullAnalysis.priceUsd === "number" ? { fullAnalysisPrice: `$${fullAnalysis.priceUsd.toFixed(2)} USD` } : {}),
+      // Every figure the Terms state (prices, free limits, Pro, the withdrawal
+      // period, the support address), from the module Terms.tsx reads.
+      ...D.termsFacts(),
     };
     const legalFailed = [];
     const legal = (path, key, updated, partyLine, file) => {
@@ -5439,8 +5446,8 @@ export { fieldWeeks } from "../src/lib/field-weeks";
         jsonLd: [breadcrumbLd([{ name: "Home", path: "/" }, { name: L.title, path }])],
       });
     };
-    legal("/terms", "terms", D.TERMS_LAST_UPDATED, SELLER_ID ? `These Terms are an agreement between you and ${esc(SELLER_ID.legalName)}, ${esc(SELLER_ID.postalAddress)}.` : "", "src/pages/Terms.tsx");
-    legal("/privacy", "privacy", D.PRIVACY_LAST_UPDATED, SELLER_ID ? `The controller of your personal data is ${esc(SELLER_ID.legalName)}, ${esc(SELLER_ID.postalAddress)}.` : "", "src/pages/Privacy.tsx");
+    legal("/terms", "terms", D.TERMS_LAST_UPDATED, SELLER_PARTY ? `These Terms are an agreement between you and ${partyTail(SELLER_PARTY)}` : "", "src/pages/Terms.tsx");
+    legal("/privacy", "privacy", D.PRIVACY_LAST_UPDATED, SELLER_PARTY ? `The controller of your personal data is ${partyTail(SELLER_PARTY)}` : "", "src/pages/Privacy.tsx");
     if (legalFailed.length) console.error(`[prerender-seo] legal text NOT baked (headings only): ${legalFailed.join(" | ")}`);
     else console.log("[prerender-seo] /terms and /privacy: full text baked from the pages the app renders");
   }

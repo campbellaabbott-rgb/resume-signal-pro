@@ -201,14 +201,17 @@ describe("3. both buy buttons with no seller named (sales stay on, owner 2026-10
     expect(buyButtons(container).map((b) => b.getAttribute("data-buy"))).toEqual(["full-analysis", "pro"]);
     expect(container.querySelector("[data-gate]")).toBeNull();
     expect(textOf(container)).not.toMatch(/open soon/i);
-    expect(textOf(container)).not.toMatch(/Sold by/);
+    // The seller is named with no address (owner 2026-12-27): the footer says
+    // "Sold by Resume Booster." and the buy block, which waits for the full
+    // identity, prints no line of its own.
+    expect(textOf(container).match(/Sold by [^.]*\./g)).toEqual(["Sold by Resume Booster."]);
   });
 
   it("half an identity prints no seller line, and the buttons stay", () => {
     for (const seller of [{ legalName: "TEST SELLER", postalAddress: "" }, { legalName: "  ", postalAddress: "TEST ADDRESS" }]) {
       const { container } = mount({ seller });
       expect(buyButtons(container).map((b) => b.getAttribute("data-buy"))).toEqual(["full-analysis", "pro"]);
-      expect(textOf(container)).not.toMatch(/Sold by/);
+      expect(textOf(container)).not.toMatch(/Sold by (TEST|,)|TEST ADDRESS/);
       cleanup();
     }
   });

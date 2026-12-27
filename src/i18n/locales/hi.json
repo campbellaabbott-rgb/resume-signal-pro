@@ -5752,7 +5752,10 @@
     "soldBy": "विक्रेता: {{name}}, {{address}}।",
     "termsParty": "ये शर्तें आपके और {{name}}, {{address}} के बीच एक समझौता हैं।",
     "terms": "ये शर्तें आपके और {{name}}, {{address}} के बीच एक समझौता हैं।",
-    "controller": "आपके व्यक्तिगत डेटा का नियंत्रक {{name}}, {{address}} है।"
+    "controller": "आपके व्यक्तिगत डेटा का नियंत्रक {{name}}, {{address}} है।",
+    "soldByName": "विक्रेता: {{name}}।",
+    "termsContact": "ये शर्तें आपके और {{name}} के बीच एक समझौता हैं, जिनसे आप {{email}} पर संपर्क कर सकते हैं।",
+    "controllerContact": "आपके व्यक्तिगत डेटा का नियंत्रक {{name}} है, जिससे आप {{email}} पर संपर्क कर सकते हैं।"
   },
   "affiliates": {
     "commission": {

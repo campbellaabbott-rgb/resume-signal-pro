@@ -5807,7 +5807,10 @@
     "soldBy": "Vendu par {{name}}, {{address}}.",
     "termsParty": "Les présentes Conditions constituent un accord entre vous et {{name}}, {{address}}.",
     "terms": "Les présentes Conditions constituent un accord entre vous et {{name}}, {{address}}.",
-    "controller": "Le responsable du traitement de vos données personnelles est {{name}}, {{address}}."
+    "controller": "Le responsable du traitement de vos données personnelles est {{name}}, {{address}}.",
+    "soldByName": "Vendu par {{name}}.",
+    "termsContact": "Les présentes Conditions constituent un accord entre vous et {{name}}, que vous pouvez joindre à {{email}}.",
+    "controllerContact": "Le responsable du traitement de vos données personnelles est {{name}}, que vous pouvez joindre à {{email}}."
   },
   "affiliates": {
     "commission": {

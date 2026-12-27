@@ -59,7 +59,7 @@ export function checkoutOrigin(originHeader: string | null | undefined, env?: En
  * the Terms it was made under. A body without it (an old cached page) is
  * recorded as not shown, never refused.
  */
-export const TERMS_VERSION = "2026-07-10";
+export const TERMS_VERSION = "2026-12-27";
 
 export function termsVersionOf(body: unknown): string | null {
   const b = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
