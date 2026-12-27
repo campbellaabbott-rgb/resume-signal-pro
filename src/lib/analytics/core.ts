@@ -1,0 +1,470 @@
+/**
+ * FIRST-PARTY ANALYTICS: ONE QUEUE, ONE DOOR (owner 2026-12-27: "I wanna know
+ * everything they touch or search for on the platform").
+ *
+ * Every event the site records goes through track() into one queue, and the
+ * queue goes to one edge function, track-event, in batches. The rules:
+ *
+ *   NEVER IN THE WAY. track() returns at once and never throws; nothing on a
+ *   click path awaits the network. A send that fails is retried later; a
+ *   server that is down or slow costs the page nothing.
+ *
+ *   EVERY EVENT ONCE. Each event is minted an id here. A retry, a beacon on
+ *   unload and the offline queue may all send it; the table keeps it once.
+ *
+ *   EVERYONE, BY THE LAW'S RULE (src/lib/consent.ts):
+ *     - "granted" (a yes) or "automatic" (a region whose law asks for none):
+ *       this browser's stored visitor id, and the queue survives a reload or
+ *       a lost connection in localStorage (bounded: QUEUE_MAX events);
+ *     - "cookieless" (a yes is required and was not given): an id held in
+ *       this tab's memory, the queue in memory, nothing written to or read
+ *       from storage, and no screen size, language or time zone sent.
+ *   Sampling is off: everything is recorded.
+ *
+ *   NEVER SENT: passwords, payment details, work authorisation, and anything
+ *   typed into a field other than a search or filter box (autocapture.ts
+ *   reads no other value; the server drops such keys again).
+ */
+import { analyticsAllowed, analyticsBasis, type AnalyticsBasis } from "@/lib/consent";
+import { getVisitorId, isTrackingDisabled } from "@/lib/track-transport";
+import { touchVisit } from "@/lib/visit";
+import { searchContextFor } from "./search-context";
+
+const SUPA_URL = import.meta.env.VITE_SUPABASE_URL as string;
+const SUPA_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
+export const TRACK_ENDPOINT = `${SUPA_URL}/functions/v1/track-event`;
+
+export const QUEUE_KEY = "rb_analytics_queue";
+export const QUEUE_MAX = 500;
+export const BATCH_MAX = 40;
+/** Under the browser's 64 KB keepalive budget, with room for headers. */
+export const BATCH_MAX_CHARS = 56_000;
+export const FLUSH_DELAY_MS = 3_000;
+export const FLUSH_AT = 20;
+export const RETRY_BASE_MS = 15_000;
+export const RETRY_MAX_MS = 5 * 60_000;
+/** A page load records at most this many events: the bound on a runaway loop. */
+export const PAGE_EVENT_CAP = 5000;
+let pageEvents = 0;
+
+export interface TrackOptions {
+  /** A stable control name (data-track), or role:name. */
+  el?: string | null;
+  /** What the target is: job, company, search, item… */
+  tk?: string | null;
+  /** The target's id: a job id, a company token. */
+  tid?: string | null;
+  /** The search this came from. Filled from the search context for a job when absent. */
+  sid?: string | null;
+  /** 1-based position in that search's results. */
+  pos?: number | null;
+  props?: Record<string, unknown>;
+  /** The page it happened on, when not the current one (a page_leave). */
+  route?: string;
+}
+
+export interface QueuedEvent {
+  id: string;
+  name: string;
+  at: number;
+  route: string;
+  el?: string | null;
+  tk?: string | null;
+  tid?: string | null;
+  sid?: string | null;
+  pos?: number | null;
+  seq?: number;
+  props: Record<string, unknown>;
+  src?: SourceStamp;
+  touch?: Record<string, unknown>;
+  /** The basis the event was recorded under; a batch carries one basis. */
+  basis: AnalyticsBasis;
+  /** The visitor and session it belongs to, fixed when recorded. */
+  vid: string;
+  ses: string;
+}
+
+export interface SourceStamp { cls?: string; ref?: string | null; us?: string | null; um?: string | null; uc?: string | null }
+
+/** How a batch leaves. Swappable for tests and for the jsdom end-to-end run. */
+export type Transport = (url: string, body: string, opts: { token: string | null; beacon: boolean }) => Promise<number>;
+
+const uuid = (): string =>
+  typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+      });
+
+interface State {
+  queue: QueuedEvent[];
+  inFlight: Set<string>;
+  timer: ReturnType<typeof setTimeout> | null;
+  retryAt: number;
+  failures: number;
+  token: string | null;
+  userId: string | null;
+  source: SourceStamp;
+  transport: Transport;
+  forceEnabled: boolean;
+  loaded: boolean;
+}
+
+/**
+ * fetch with keepalive first, even when the page is going away: it carries
+ * the apikey and Authorization headers, so it is accepted whether or not the
+ * function's gateway checks a JWT (config.toml verify_jwt). sendBeacon carries
+ * no headers, and a gateway that checks a JWT refuses it while the browser
+ * reports it sent, so it is only the fallback for a browser whose fetch
+ * cannot keep a request alive past the page.
+ */
+const defaultTransport: Transport = async (url, body, { token, beacon }) => {
+  try {
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain", apikey: SUPA_KEY, Authorization: `Bearer ${token ?? SUPA_KEY}` },
+      body,
+      keepalive: true,
+    });
+    return r.status;
+  } catch (e) {
+    if (beacon && typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+      const ok = navigator.sendBeacon(`${url}?apikey=${encodeURIComponent(SUPA_KEY)}`, new Blob([body], { type: "text/plain" }));
+      if (ok) return 202;
+    }
+    throw e;
+  }
+};
+
+/** Sends under way, so a flush can wait for the ones a burst already started. */
+const sending = new Set<Promise<number>>();
+
+const state: State = {
+  queue: [],
+  inFlight: new Set(),
+  timer: null,
+  retryAt: 0,
+  failures: 0,
+  token: null,
+  userId: null,
+  source: {},
+  transport: defaultTransport,
+  forceEnabled: false,
+  loaded: false,
+};
+
+/** Off in development and on localhost (the dev server talks to production), unless a test turns it on. */
+export function analyticsEnabled(): boolean {
+  return state.forceEnabled || !isTrackingDisabled();
+}
+
+function persistent(): boolean {
+  return analyticsAllowed();
+}
+
+function loadQueue(): void {
+  if (state.loaded || !persistent()) return;
+  state.loaded = true;
+  try {
+    const raw = localStorage.getItem(QUEUE_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+    if (!Array.isArray(parsed)) return;
+    const have = new Set(state.queue.map((e) => e.id));
+    for (const e of parsed as QueuedEvent[]) {
+      if (e && typeof e.id === "string" && typeof e.name === "string" && !have.has(e.id)) state.queue.push(e);
+    }
+    trim();
+  } catch {
+    /* an unreadable queue is an empty one */
+  }
+}
+
+function saveQueue(): void {
+  if (!persistent()) return;
+  try {
+    const keep = state.queue.filter((e) => e.basis !== "cookieless");
+    if (keep.length) localStorage.setItem(QUEUE_KEY, JSON.stringify(keep));
+    else localStorage.removeItem(QUEUE_KEY);
+  } catch {
+    /* full or blocked storage: the memory queue still holds them */
+  }
+}
+
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+/** Write the stored queue soon, once for a burst of events (a page-hide send writes it at once). */
+function saveSoon(): void {
+  if (!persistent() || saveTimer) return;
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    saveQueue();
+  }, 250);
+}
+
+function trim(): void {
+  if (state.queue.length > QUEUE_MAX) state.queue.splice(0, state.queue.length - QUEUE_MAX);
+}
+
+function currentRoute(): string {
+  try {
+    return window.location.pathname || "/";
+  } catch {
+    return "/";
+  }
+}
+
+// This recorder's own place-in-visit counter (1, 2, 3, … per visit, per tab).
+let seqVisit = "";
+let seqNext = 0;
+
+/** The owner's own dashboards: their use is not a visitor's, so nothing there is recorded. */
+const OWNER_PATHS = ["/admin", "/analytics", "/errors", "/health-check", "/scan-metrics"];
+export function isOwnerPath(path: string): boolean {
+  return OWNER_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
+}
+
+/** Record one event. Returns at once; never throws. */
+export function track(name: string, opts: TrackOptions = {}): void {
+  try {
+    if (!analyticsEnabled()) return;
+    if (isOwnerPath(opts.route ?? currentRoute())) return;
+    if (++pageEvents > PAGE_EVENT_CAP) return;
+    loadQueue();
+    const basis = analyticsBasis();
+    const ctx = opts.tk === "job" && opts.tid && !opts.sid ? searchContextFor(opts.tid) : null;
+    const visit = touchVisit();
+    if (visit !== seqVisit) { seqVisit = visit; seqNext = 0; }
+    const stamp = { sid: visit, seq: ++seqNext };
+    const ev: QueuedEvent = {
+      id: uuid(),
+      name,
+      at: Date.now(),
+      route: opts.route ?? currentRoute(),
+      el: opts.el ?? null,
+      tk: opts.tk ?? null,
+      tid: opts.tid ?? null,
+      sid: opts.sid ?? ctx?.sid ?? null,
+      pos: opts.pos ?? ctx?.pos ?? null,
+      seq: stamp.seq,
+      props: opts.props ?? {},
+      src: state.source,
+      basis,
+      vid: getVisitorId(),
+      ses: stamp.sid,
+    };
+    if (name === "session_start" && opts.props?.touch && typeof opts.props.touch === "object") {
+      ev.touch = opts.props.touch as Record<string, unknown>;
+      const { touch: _t, ...rest } = opts.props;
+      ev.props = rest;
+    }
+    state.queue.push(ev);
+    trim();
+    saveSoon();
+    schedule();
+  } catch {
+    /* analytics never surfaces an error */
+  }
+}
+
+function schedule(): void {
+  if (state.queue.length - state.inFlight.size >= FLUSH_AT && state.retryAt <= Date.now()) {
+    void flush();
+    return;
+  }
+  if (state.timer) return;
+  const wait = Math.max(FLUSH_DELAY_MS, state.retryAt - Date.now());
+  state.timer = setTimeout(() => {
+    state.timer = null;
+    void flush();
+  }, wait);
+}
+
+function ctxOf(basis: AnalyticsBasis, vid: string, ses: string, beacon: boolean): Record<string, unknown> {
+  const c: Record<string, unknown> = { visitorId: vid, sessionId: ses, consent: basis, sentAt: Date.now() };
+  if (beacon && state.token) c.token = state.token;
+  try {
+    c.webdriver = navigator.webdriver === true;
+    c.headless = /HeadlessChrome/.test(navigator.userAgent);
+    if (basis !== "cookieless") {
+      c.lang = navigator.language;
+      c.tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      c.screen = `${window.screen.width}x${window.screen.height}`;
+    }
+  } catch {
+    /* a field the browser will not give is left out */
+  }
+  return c;
+}
+
+/** The next batch: one basis, one visitor, one session, under the size bound. */
+function nextBatch(): QueuedEvent[] {
+  const first = state.queue.find((e) => !state.inFlight.has(e.id));
+  if (!first) return [];
+  const out: QueuedEvent[] = [];
+  let chars = 600;
+  for (const e of state.queue) {
+    if (out.length >= BATCH_MAX) break;
+    if (state.inFlight.has(e.id) || e.basis !== first.basis || e.vid !== first.vid || e.ses !== first.ses) continue;
+    const size = JSON.stringify(e).length;
+    if (out.length && chars + size > BATCH_MAX_CHARS) break;
+    chars += size;
+    out.push(e);
+  }
+  return out;
+}
+
+function wire(e: QueuedEvent): Record<string, unknown> {
+  const { basis: _b, vid: _v, ses: _s, ...rest } = e;
+  return rest;
+}
+
+function settle(batch: QueuedEvent[], status: number): void {
+  for (const e of batch) state.inFlight.delete(e.id);
+  const done = status === 200 || status === 202 || status === 400 || status === 413;
+  if (done) {
+    const ids = new Set(batch.map((e) => e.id));
+    state.queue = state.queue.filter((e) => !ids.has(e.id));
+    // Sends that failed before this one went through: a data-quality signal.
+    if (state.failures > 0) {
+      const failures = state.failures;
+      state.failures = 0;
+      track("track_send_retry", { props: { failures } });
+    }
+    state.failures = 0;
+    state.retryAt = 0;
+  } else {
+    state.failures++;
+    state.retryAt = Date.now() + Math.min(RETRY_BASE_MS * 2 ** (state.failures - 1), RETRY_MAX_MS);
+  }
+  saveQueue();
+}
+
+/**
+ * Send what is queued. `beacon` on page hide: every batch starts at once
+ * (fetch keepalive, sendBeacon as the fallback), and a stored batch stays
+ * queued until its answer arrives, so the next page sends it again if the
+ * page went first; the server keeps each event once.
+ */
+export async function flush(opts: { beacon?: boolean } = {}): Promise<void> {
+  if (!analyticsEnabled()) return;
+  if (opts.beacon) saveQueue();
+  if (!opts.beacon && state.retryAt > Date.now()) {
+    schedule();
+    return;
+  }
+  for (let guard = 0; guard < 20; guard++) {
+    const batch = nextBatch();
+    if (!batch.length) return;
+    const first = batch[0];
+    const body = JSON.stringify({ v: 1, ctx: ctxOf(first.basis, first.vid, first.ses, !!opts.beacon), events: batch.map(wire) });
+    if (opts.beacon) {
+      // The page may be going away: every batch starts now, none waits for
+      // the one before. An answer settles it as usual; no answer leaves a
+      // stored batch in storage for the next page (the server keeps each
+      // event once), and a cookieless one, which has nowhere to wait, is gone.
+      for (const e of batch) state.inFlight.add(e.id);
+      const release = () => {
+        if (first.basis === "cookieless") settle(batch, 202);
+        else for (const e of batch) state.inFlight.delete(e.id);
+      };
+      try {
+        const send = state.transport(TRACK_ENDPOINT, body, { token: state.token, beacon: true });
+        sending.add(send);
+        send.then(
+          (status) => { sending.delete(send); if (status === 200 || status === 202 || status === 400 || status === 413) settle(batch, status); else release(); },
+          () => { sending.delete(send); release(); },
+        );
+      } catch {
+        release();
+      }
+      continue;
+    }
+    for (const e of batch) state.inFlight.add(e.id);
+    let status = 0;
+    const send = (async () => state.transport(TRACK_ENDPOINT, body, { token: state.token, beacon: false }))();
+    sending.add(send);
+    try {
+      status = await send;
+    } catch {
+      status = 0;
+    } finally {
+      sending.delete(send);
+    }
+    settle(batch, status);
+    if (status !== 200 && status !== 202 && status !== 400 && status !== 413) {
+      schedule();
+      return;
+    }
+  }
+}
+
+/** Wait for every send under way, then send what is left: the test seam and the sign-out path. */
+export async function drain(): Promise<void> {
+  for (let i = 0; i < 10; i++) {
+    if (sending.size) await Promise.allSettled([...sending]);
+    await flush();
+    if (!sending.size && state.queue.every((e) => !state.inFlight.has(e.id))) return;
+  }
+}
+
+/** The member now signed in (their access token rides each batch), or null. */
+export function setMember(userId: string | null, token: string | null): void {
+  state.userId = userId;
+  state.token = token;
+}
+
+export function currentMember(): string | null {
+  return state.userId;
+}
+
+/** The visit's source, stamped on every event (attribution.ts). */
+export function setSourceStamp(s: SourceStamp): void {
+  state.source = s;
+}
+
+/** A no (where a yes is required): what this browser stored for analytics goes. */
+export function forgetStoredQueue(): void {
+  try {
+    localStorage.removeItem(QUEUE_KEY);
+  } catch {
+    /* nothing to forget */
+  }
+  state.loaded = false;
+  for (const e of state.queue) e.basis = "cookieless";
+}
+
+/** A yes: everything queued under the tab's memory id may now be kept and sent under the stored one. */
+export function adoptQueue(fromVid: string, toVid: string, basis: AnalyticsBasis): void {
+  for (const e of state.queue) {
+    if (e.vid === fromVid) {
+      e.vid = toVid;
+      e.basis = basis;
+    }
+  }
+  saveQueue();
+}
+
+// ── test seams ───────────────────────────────────────────────────────────────
+export function __setTransportForTests(t: Transport | null, enabled = true): void {
+  state.transport = t ?? defaultTransport;
+  state.forceEnabled = enabled;
+}
+export function __resetForTests(): void {
+  if (state.timer) clearTimeout(state.timer);
+  state.queue = [];
+  state.inFlight.clear();
+  state.timer = null;
+  state.retryAt = 0;
+  state.failures = 0;
+  state.token = null;
+  state.userId = null;
+  state.source = {};
+  state.loaded = false;
+  pageEvents = 0;
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = null;
+  sending.clear();
+}
+export function __queueForTests(): QueuedEvent[] {
+  return state.queue;
+}

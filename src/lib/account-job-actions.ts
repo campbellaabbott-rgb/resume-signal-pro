@@ -24,6 +24,7 @@
  *
  * Nothing here sends anything: the digest is the person's own opt-in mail.
  */
+import { track } from "@/lib/analytics/core";
 import { supabase } from "@/integrations/supabase/client";
 import { writeWithDigestLocale } from "@/lib/saved-search-locale";
 import { searchName, searchToQuery, type JobSearchParams } from "@/lib/job-search-params";
@@ -101,6 +102,7 @@ export async function saveJobToTracker(userId: string, job: TrackerJob, applied?
   };
   const { data, error } = await table("user_applications").insert(row).select().maybeSingle();
   if (error) return error.code === "23505" ? { ok: true, already: true, row: null } : { ok: false };
+  track(applied ? "applied_marked" : "job_saved", { tk: "job", tid: job.id, props: { company: job.company.slice(0, 120), stage: row.status } });
   return { ok: true, already: false, row: (data as Record<string, unknown> | null) ?? null };
 }
 
@@ -127,7 +129,10 @@ export async function markTrackedJobApplied(
       .update({ status: "applied", applied_at: appliedAt, status_changed_at: new Date().toISOString() })
       .eq("user_id", userId).eq(col, val).eq("status", "saved").select("id");
     if (error) return "failed";
-    if (Array.isArray(data) && data.length > 0) return "applied";
+    if (Array.isArray(data) && data.length > 0) {
+      track("tracker_stage", { tk: "job", tid: match.jobId ?? null, props: { from: "saved", to: "applied", row: match.rowId ?? null } });
+      return "applied";
+    }
     const { data: now, error: readError } = await table("user_applications")
       .select("id,status").eq("user_id", userId).eq(col, val).limit(1);
     if (readError || !Array.isArray(now)) return "failed";
@@ -148,7 +153,9 @@ export async function undoTrackerSave(userId: string, rowId: string): Promise<"d
     const { data, error } = await table("user_applications").delete().eq("id", rowId).eq("user_id", userId).eq("status", "saved").select("id");
     if (error) return "failed";
     // Nothing deleted: the row moved on from Saved (or is already gone), so it stays as it is.
-    return Array.isArray(data) && data.length > 0 ? "deleted" : "moved";
+    const deleted = Array.isArray(data) && data.length > 0;
+    if (deleted) track("job_unsaved", { props: { row: rowId } });
+    return deleted ? "deleted" : "moved";
   } catch { return "failed"; }
 }
 
@@ -238,6 +245,9 @@ export async function saveSearchWithAlert(
 ): Promise<AlertSaveResult> {
   const out = await saveSearchWithAlertQuiet(userId, params, language, categoryLabel);
   if (out === "created" || out === "alertOn") announce();
+  track(out === "created" ? "saved_search_created" : out === "alertOn" ? "alert_created" : "alert_not_created", {
+    props: { result: out, params: params as unknown as Record<string, unknown> },
+  });
   return out;
 }
 

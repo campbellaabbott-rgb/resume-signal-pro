@@ -143,12 +143,16 @@ describe("every event that leaves carries the visit and its place in it", () => 
     for (const r of rows) expect(admits(r.testName, r.variant, r.eventType)).toBe(true);
   });
 
-  it("sends nothing, and opens nothing in storage, before the yes", async () => {
+  // Owner 2026-12-27: where a yes is required and none was given, the event
+  // still goes, cookieless: under an id in this page's memory, storing nothing.
+  it("before the yes, sends cookieless and opens nothing in storage", async () => {
     const sent = hookFetch();
     postTrackEvent({ testName: "job_board", variant: "board_view", eventType: "view" });
     await settle();
-    expect(sent()).toEqual([]);
+    expect(sent()).toHaveLength(1);
+    expect(sent()[0].metadata).toMatchObject({ seq: 1 });
     expect(sessionStorage.getItem(VISIT_KEY)).toBeNull();
+    expect(localStorage.getItem("rb_visitor_id")).toBeNull();
   });
 });
 
