@@ -8,6 +8,17 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.120
+
+A title that says NON-REMOTE beats a location that says Remote (fix/1227-remote-negated-title), on .119.
+Migration 20261227140000 repairs the stored rows; apply it after this build is serving.
+- detectWorkMode: one field (the title) that negates remote and names no remote of its own now outranks a bare
+  "Remote" in another (the site label "NJ - Remote"). The verify line "negated-remote titles under workMode=remote"
+  read 3 of 10 (Amynta, Workday) on 2026-12-27.
+- Corpus: a live read of 546 distinct postings (negated, remote, hybrid and on-site searches) changed exactly 5, all
+  right: Amynta's three "(NON-REMOTE)" roles and two Ramstein Air Base roles marked "*NO REMOTE*". The 587-case
+  hand corpus and the 215 work-mode tests are unchanged.
+
 ## 2026-09-09.119
 
 Jobs from seekers' searches, 2026-12-27 (board/1227-jobs-from-searches), on .118. No migration. Only sources.ts and
