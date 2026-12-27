@@ -35,7 +35,7 @@ export function DirectoryControls({ filters, onFilters, field, onField, sort, on
 
   return (
     <section aria-labelledby="directory-find" className="mb-6" data-directory-controls="">
-      <h2 id="directory-find" className="sr-only">{t("companyProfile.directory.findTitle", "Find a company")}</h2>
+      <h3 id="directory-find" className="sr-only">{t("companyProfile.directory.findTitle", "Find a company")}</h3>
       <div className="grid gap-3 sm:grid-cols-3">
         {factsReady ? (
           <label className="block text-sm text-muted-foreground">

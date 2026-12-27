@@ -58,14 +58,6 @@
    "name": "Nike",
    "open": 276
   },
-  "disney~wd5~disneycareerdc": {
-   "name": "Disney",
-   "open": 18
-  },
-  "disney~wd5~disneycareer": {
-   "name": "Disney",
-   "open": 1
-  },
   "target~wd5~targetcareers": {
    "name": "Target",
    "open": 1413
@@ -98,10 +90,6 @@
    "name": "Boeing",
    "open": 658
   },
-  "boeing~wd1~TAP2": {
-   "name": "Boeing",
-   "open": 12
-  },
   "boeing~wd1~INTERN": {
    "name": "Boeing",
    "open": 3
@@ -110,17 +98,9 @@
    "name": "Johnson & Johnson",
    "open": 1070
   },
-  "jj~wd5~NonCompetetiveHiring": {
-   "name": "Johnson & Johnson",
-   "open": 14
-  },
   "pfizer~wd1~PfizerCareers": {
    "name": "Pfizer",
    "open": 357
-  },
-  "dominos": {
-   "name": "Domino's",
-   "open": 23624
   },
   "jpmc~~CX_1001": {
    "name": "JPMorgan Chase",
@@ -154,17 +134,9 @@
    "name": "Wells Fargo",
    "open": 1205
   },
-  "wf~wd1~wellsfargojobstargeted": {
-   "name": "Wells Fargo",
-   "open": 11
-  },
   "ms~wd5~external": {
    "name": "Morgan Stanley",
    "open": 361
-  },
-  "ms~wd5~private": {
-   "name": "Morgan Stanley",
-   "open": 113
   },
   "capitalone~wd12~Capital_One": {
    "name": "Capital One",
@@ -278,10 +250,6 @@
    "name": "Unilever",
    "open": 1
   },
-  "LinkedIn3": {
-   "name": "LinkedIn",
-   "open": 97
-  },
   "ebay~wd5~apply": {
    "name": "eBay",
    "open": 127
@@ -374,14 +342,6 @@
    "name": "Snapchat",
    "open": 75
   },
-  "snapchat~wd1~sourced": {
-   "name": "Snapchat",
-   "open": 60
-  },
-  "snapchat~wd1~referral19": {
-   "name": "Snapchat",
-   "open": 1
-  },
   "zoom~wd5~Zoom": {
    "name": "Zoom",
    "open": 26
@@ -397,10 +357,6 @@
   "plaid": {
    "name": "Plaid",
    "open": 31
-  },
-  "duolingo": {
-   "name": "Duolingo",
-   "open": 18
   },
   "elevenlabs": {
    "name": "ElevenLabs",

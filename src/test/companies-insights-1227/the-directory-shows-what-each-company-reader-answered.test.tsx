@@ -15,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { clearBoardBudgetRefusal } from "@/lib/board-budget";
+import { resetDirectoryReaders } from "@/components/companies/use-directory-facts";
 
 const invoke = vi.fn();
 const rpc = vi.fn();
@@ -62,11 +63,11 @@ const FIELD_SALES = [
 ];
 
 type Rpc = (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error?: unknown }>;
-function mount(opts: { facts?: "ok" | "fail" } = {}) {
+function mount(opts: { facts?: "ok" | "fail"; field?: "ok" | "fail" } = {}) {
   const impl: Rpc = async (fn, args) => {
     if (fn === "get_company_directory_facts") {
       if (opts.facts === "fail") return { data: null, error: { code: "PGRST202", message: "not found" } };
-      if (args?.p_category === "sales") return { data: FIELD_SALES };
+      if (args?.p_category === "sales") return opts.field === "fail" ? { data: null, error: { code: "57014", message: "canceling statement due to statement timeout" } } : { data: FIELD_SALES };
       return { data: ((args?.p_tokens as string[]) ?? []).map((t) => FACTS[t]).filter(Boolean) };
     }
     if (fn === "get_company_growth") {
@@ -84,7 +85,7 @@ function mount(opts: { facts?: "ok" | "fail" } = {}) {
 }
 const card = (token: string) => document.querySelector(`[data-directory-card="${token}"]`) as HTMLElement | null;
 
-beforeEach(() => { invoke.mockReset(); rpc.mockReset(); clearBoardBudgetRefusal(); });
+beforeEach(() => { invoke.mockReset(); rpc.mockReset(); clearBoardBudgetRefusal(); resetDirectoryReaders(); });
 afterEach(() => { cleanup(); clearBoardBudgetRefusal(); });
 
 describe("a card prints its fixture exactly", () => {
@@ -92,7 +93,7 @@ describe("a card prints its fixture exactly", () => {
     mount();
     await waitFor(() => expect(card("acme")?.querySelector("[data-directory-facts]") ?? null).not.toBeNull(), SLOW);
     const c = card("acme")!;
-    expect(c.querySelector("[data-directory-field]")?.textContent).toBe("Mostly Engineering & IT");
+    expect(c.querySelector("[data-directory-field]")?.textContent).toBe("Most often Engineering & IT");
     expect(c.querySelector("[data-directory-country]")?.textContent).toBe("Mostly in United States, also United Kingdom, Germany");
     expect(c.querySelector("[data-directory-modes] p")?.textContent).toBe("3 remote2 hybrid1 on-site4 not stated");
     expect(c.querySelector("[data-directory-pay]")?.textContent).toBe("Pay stated on 6 of 10");
@@ -166,7 +167,7 @@ describe("filters", () => {
     await waitFor(() => expect(screen.queryByLabelText("Field")).not.toBeNull(), SLOW);
     fireEvent.change(screen.getByLabelText("Field"), { target: { value: "sales" } });
     await waitFor(() => expect(card("sellco") ?? null).not.toBeNull(), SLOW);
-    expect(rpc).toHaveBeenCalledWith("get_company_directory_facts", { p_tokens: null, p_category: "sales" });
+    expect(rpc).toHaveBeenCalledWith("get_company_directory_facts", { p_tokens: null, p_category: "sales", p_open_for: null });
     const s = card("sellco")!;
     expect(s.querySelector("[data-directory-roles]")?.textContent).toBe("12 open roles in Sales & Partnerships");
     expect(s.querySelector("[data-directory-roles]")?.getAttribute("href")).toBe("/jobs?company=sellco&category=sales");
@@ -195,9 +196,68 @@ describe("at a glance", () => {
     expect(stats).toEqual([
       "1 of 2grew over the last 7 days, of the boards we could measure",
       "1 of 2have remote roles",
-      "1 of 2state pay on at least half of their roles",
+      "1 of 2state pay on most of their roles",
       "Engineering & ITthe most common field: 1 board mostly hires in it",
     ]);
     expect(g.querySelector("[data-directory-glance-basis]")?.textContent).toBe("Across the 2 boards read so far, from each one's newest dated open roles (up to 400 each), read 1 min ago.");
+  });
+});
+
+describe("the roles link names its company", () => {
+  it("every 'See N open roles' link has an accessible name with the company in it", async () => {
+    mount();
+    await waitFor(() => expect(card("pwc-us") ?? null).not.toBeNull(), SLOW);
+    expect(card("acme")!.querySelector("[data-directory-roles]")?.getAttribute("aria-label")).toBe("See 120 open roles at Acme");
+    expect(screen.getByRole("link", { name: "See 40 open roles at Quiet Co" })).toBeTruthy();
+    const names = Array.from(document.querySelectorAll("[data-directory-roles]")).map((a) => a.getAttribute("aria-label"));
+    expect(new Set(names).size).toBe(names.length);
+  });
+});
+
+describe("a reader that is not deployed is asked once a session", () => {
+  it("typing does not ask it again; Try again does", async () => {
+    mount({ facts: "fail" });
+    await waitFor(() => expect(document.querySelector("[data-directory-facts-failed]")).not.toBeNull(), SLOW);
+    const asked = () => rpc.mock.calls.filter((c) => c[0] === "get_company_directory_facts").length;
+    const before = asked();
+    fireEvent.change(screen.getByLabelText("Search a company"), { target: { value: "p" } });
+    fireEvent.change(screen.getByLabelText("Search a company"), { target: { value: "pw" } });
+    fireEvent.change(screen.getByLabelText("Search a company"), { target: { value: "" } });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(asked()).toBe(before);
+    fireEvent.click(within(document.querySelector("[data-directory-facts-failed]") as HTMLElement).getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(asked()).toBeGreaterThan(before), SLOW);
+  });
+});
+
+describe("field mode", () => {
+  it("a field read that fails says so in its own words, with Try again", async () => {
+    mount({ field: "fail" });
+    await waitFor(() => expect(screen.queryByLabelText("Field")).not.toBeNull(), SLOW);
+    fireEvent.change(screen.getByLabelText("Field"), { target: { value: "sales" } });
+    await waitFor(() => expect(document.querySelector("[data-directory-field-failed]")).not.toBeNull(), SLOW);
+    expect(document.querySelector("[data-directory-field-failed]")!.textContent).toContain("The boards hiring most in this field couldn't load.");
+    expect(document.querySelector("[data-directory-empty]")).toBeNull();
+  });
+
+  it("Clear filters also leaves the field", async () => {
+    mount();
+    await waitFor(() => expect(screen.queryByLabelText("Field")).not.toBeNull(), SLOW);
+    fireEvent.change(screen.getByLabelText("Field"), { target: { value: "sales" } });
+    await waitFor(() => expect(card("sellco") ?? null).not.toBeNull(), SLOW);
+    fireEvent.change(screen.getByLabelText("Search a company"), { target: { value: "zzz" } });
+    await waitFor(() => expect(document.querySelector("[data-directory-clear]")).not.toBeNull(), SLOW);
+    fireEvent.click(document.querySelector("[data-directory-clear]")!);
+    await waitFor(() => expect(card("acme") ?? null).not.toBeNull(), SLOW);
+    expect((screen.getByLabelText("Field") as HTMLSelectElement).value).toBe("");
+  });
+
+  it("a search with no company match offers the whole board", async () => {
+    mount();
+    await waitFor(() => expect(card("acme") ?? null).not.toBeNull(), SLOW);
+    fireEvent.change(screen.getByLabelText("Search a company"), { target: { value: "nurse" } });
+    await waitFor(() => expect(document.querySelector("[data-directory-search-all]")).not.toBeNull(), SLOW);
+    expect(document.querySelector("[data-directory-search-all]")!.getAttribute("href")).toBe("/jobs?q=nurse");
+    expect(document.querySelector("[data-directory-search-all]")!.textContent).toBe("Search all jobs for “nurse”");
   });
 });

@@ -31,7 +31,7 @@
 // come from the board's last count pass (the reply's refreshedAt), and the
 // page says when that was. A reply that carries no such time prints no
 // counts at all: names only.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SEO } from "@/components/seo/SEO";
@@ -54,7 +54,7 @@ import { WELL_KNOWN } from "@/components/companies/well-known";
 import { DirectoryGlance } from "@/components/companies/DirectoryGlance";
 import { useBoardGrowth, useDirectoryFacts, useFieldBoards } from "@/components/companies/use-directory-facts";
 import {
-  DIRECTORY_PAGE, GROWTH_WINDOW_DAYS, NO_FILTERS, OPEN_WINDOW_DAYS, countryOptions, factFiltersActive, filtersActive, fold, glanceOf, resolveKnown, rowMatches, sortRows, sumFacts,
+  DIRECTORY_PAGE, GROWTH_WINDOW_DAYS, NO_FILTERS, OPEN_WINDOW_DAYS, countryOptions, factFiltersActive, filtersActive, fold, glanceOf, distinctViews, openCountTokens, resolveKnown, rowMatches, sortRows, sumFacts,
   type DirectoryField, type DirectoryFilters, type DirectoryRow, type DirectorySort, type RowView,
 } from "@/components/companies/directory-model";
 
@@ -211,25 +211,38 @@ export default function Companies() {
   // tiles' boards go first, so the top of the page answers first.
   // Rows the tiles stand for leave the directory below them (unless a filter
   // asks for every company); fixed by the editorial list, not by any answer.
-  const knownSet = new Set(searching ? [] : knownCandidates.slice(0, knownLimit).flatMap((e) => e.tokens));
   const anyFilter = filtersActive(filters);
-  const rows = field ? fieldRows : anyFilter ? listRows : listRows.filter((r) => !r.scope.some((tok) => knownSet.has(tok)));
-  const windowRows = nameOnly ? rows : rows.slice(0, limit);
-  const facts = useDirectoryFacts([...knownTokens, ...(field ? [] : windowRows.filter((r) => !r.collided).flatMap((r) => r.scope))], !field, factsAttempt);
+  // The facts are asked for the tiles' boards and for enough of the list to
+  // fill the window whichever tiles end up shown (the window can only move
+  // down the list by as many rows as there are tiles).
+  const askRows = field ? [] : nameOnly ? listRows : listRows.slice(0, limit + knownLimit);
+  const facts = useDirectoryFacts(
+    [...knownTokens, ...askRows.filter((r) => !r.collided).flatMap((r) => r.scope)],
+    !field,
+    factsAttempt,
+    companies.length > 0 && !field ? openCountTokens(knownCandidates, listRows, COMPANY_SCOPE_MAX) : [],
+  );
   const factsFor = (tokens: string[]) => {
     const parts = tokens.map((tok) => facts.byToken[tok]);
     if (parts.some((p) => p === undefined)) return undefined;
     return sumFacts(parts.map((p) => p ?? undefined)) ?? null;
   };
-  const knownAll = resolveKnown(knownCandidates, listRows, factsFor, { scopeMax: COMPANY_SCOPE_MAX, collided: isCollidedToken, factsUnavailable: facts.failed });
-  const knownRows = knownAll.flatMap((k) => (k.row ? [k.row] : []));
-  const knownTiles = knownAll.slice(0, knownLimit);
+  const knownAll = resolveKnown(knownCandidates, listRows, factsFor, { scopeMax: COMPANY_SCOPE_MAX, collided: isCollidedToken, unavailable: facts.unavailable });
+  // WHAT IS SHOWN decides everything below it: the tiles on screen (a spare
+  // promoted into a slot included, a placeholder included) leave the list,
+  // and only they feed the insight lists and the glance.
+  const knownTiles = showKnown ? knownAll.slice(0, knownLimit) : [];
+  const knownRows = knownTiles.flatMap((k) => (k.row ? [k.row] : []));
+  const knownSet = new Set(knownTiles.flatMap((k) => k.tokens));
   const knownMore = knownAll.length > knownLimit || WELL_KNOWN.length > knownCandidates.length;
+  const rows = field ? fieldRows : anyFilter ? listRows : listRows.filter((r) => !r.scope.some((tok) => knownSet.has(tok)));
+  const windowRows = nameOnly ? rows : rows.slice(0, limit);
 
   // A search also finds the tiles the 200-row list does not carry.
-  const extraKnown = searching ? knownRows.filter((r) => !listRows.some((l) => l.scope.includes(r.token))) : [];
+  const searchKnown = searching ? knownAll.flatMap((k) => (k.row ? [k.row] : [])) : [];
+  const extraKnown = searchKnown.filter((r) => !listRows.some((l) => r.scope.some((tok) => l.scope.includes(tok))));
   const searchViews: RowView[] = extraKnown.map((r) => ({ row: r, facts: factsFor(r.scope) ?? null, growth: null }));
-  const growthRows = [...(showKnown ? knownRows : []), ...windowRows];
+  const growthRows = [...knownRows, ...windowRows];
   const growthTokens = Array.from(new Set(growthRows.filter((r) => !r.collided && !r.group).map((r) => r.token)));
   const growth = useBoardGrowth(growthTokens, true, factsAttempt);
   const layoffOf = useEmployerLayoffFilings(windowRows.map((r) => (r.collided ? null : r.token)));
@@ -238,15 +251,31 @@ export default function Companies() {
   const factsOf = (r: DirectoryRow) => (field ? fieldFacts.get(r.token) : factsFor(r.scope));
   const views: RowView[] = windowRows.map((r) => ({ row: r, facts: factsOf(r) ?? null, growth: growth.byToken[r.token] ?? null }));
   const knownViews: RowView[] = knownRows.map((r) => ({ row: r, facts: factsFor(r.scope) ?? null, growth: growth.byToken[r.token] ?? null }));
-  const shown = sortRows([...searchViews, ...views].filter((v) => rowMatches(v, filters)), sort);
-  const insightViews = field ? [] : [...knownViews, ...views.filter((v) => !knownSet.has(v.row.token))];
+  const shown = sortRows(distinctViews([...searchViews, ...views]).filter((v) => rowMatches(v, filters)), sort);
+  const insightViews = field ? [] : distinctViews([...knownViews, ...views]);
   const glance = glanceOf(field ? views : insightViews);
   const countries = countryOptions(views);
   const factsReady = Object.values(facts.byToken).some((f) => f !== null) || (fieldBoards.rows?.length ?? 0) > 0;
   const growthReady = Object.values(growth.byToken).some((g) => g !== null && g.verdict !== "unknown");
-  const factsFailed = (facts.failed && !factsReady) || fieldBoards.failed;
+  // Try again shows while any batch failed, and while the reader is latched unavailable.
+  const factsFailed = !field && (facts.failed || facts.unavailable);
+  const fieldFailed = !!field && fieldBoards.failed;
   const fieldName = field ? t(`jobsPage.categories.${field}`, field) : "";
   const fieldLoading = !!field && fieldBoards.rows === undefined && !fieldBoards.failed;
+  // A sort whose option the controls no longer offer falls back to open roles.
+  const sortOffered = sort === "open" || sort === "name" || ((sort === "remote" || sort === "pay") && (factsReady || !!field)) || (sort === "growth" && growthReady);
+  useEffect(() => { if (!sortOffered) setSort("open"); }, [sortOffered]);
+  // After "show more", focus moves to the first new item, so a keyboard
+  // reader lands where the list grew instead of back at the button.
+  const focusFrom = useRef<{ list: "all" | "known"; index: number } | null>(null);
+  useEffect(() => {
+    const f = focusFrom.current;
+    if (!f) return;
+    const sel = f.list === "all" ? "[data-directory-list] > li" : "[data-directory-known] li[data-known-tile]";
+    const item = document.querySelectorAll<HTMLElement>(sel)[f.index];
+    const link = item?.querySelector<HTMLElement>("a[href]");
+    if (link) { link.focus(); focusFrom.current = null; }
+  });
   const fieldReadAt = field ? (fieldBoards.rows ?? []).map((f) => f.readAt).find((x): x is string => !!x) ?? null : null;
 
   return (
@@ -295,7 +324,7 @@ export default function Companies() {
                   factsOf={(tile) => (tile.row ? factsFor(tile.row.scope) ?? null : null)}
                   countedAt={countedAt}
                   more={knownMore}
-                  onMore={() => setKnownLimit((n) => n + KNOWN_STEP)}
+                  onMore={() => { focusFrom.current = { list: "known", index: knownTiles.length }; setKnownLimit((n) => n + KNOWN_STEP); }}
                 />
               ) : null}
               {showKnown ? <DirectoryInsights views={insightViews} growthDays={GROWTH_WINDOW_DAYS} /> : null}
@@ -330,6 +359,12 @@ export default function Companies() {
                   factsReady={factsReady || !!field}
                   growthReady={growthReady}
                 />
+                {fieldFailed ? (
+                  <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 text-sm text-foreground" data-directory-field-failed="">
+                    <span>{t("companyProfile.directory.fieldFailed", "The boards hiring most in this field couldn't load.")}</span>
+                    <Button size="sm" variant="outline" onClick={() => setFactsAttempt((n) => n + 1)}>{t("jobsPage.retry", "Try again")}</Button>
+                  </div>
+                ) : null}
                 {factsFailed ? (
                   <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground" data-directory-facts-failed="">
                     <span>{t("companyProfile.directory.factsFailed", "Some company details couldn't load.")}</span>
@@ -345,7 +380,7 @@ export default function Companies() {
                     ? tPlural(t, "companyProfile.directory.matchOf", windowRows.length + searchViews.length, { shown: fmtCount(shown.length, { lng: lang }), n: fmtCount(windowRows.length + searchViews.length, { lng: lang }) }, "{{shown}} of {{n}} company read so far match.", "{{shown}} of the {{n}} companies read so far match.")
                     : null}
                 </p>
-                {fieldLoading ? (
+                {fieldFailed ? null : fieldLoading ? (
                   <ul className="grid gap-4 sm:grid-cols-2" aria-hidden="true">
                     {Array.from({ length: 4 }, (_, i) => <li key={i} className="h-44 animate-pulse rounded-lg border border-border bg-muted" />)}
                   </ul>
@@ -359,7 +394,7 @@ export default function Companies() {
                         growth={growth.byToken[v.row.token]}
                         layoff={layoffOf(v.row.token)}
                         field={field || null}
-                        factsUnavailable={!field && facts.failed}
+                        factsUnavailable={!field && (facts.unavailable || v.row.scope.some((tok) => facts.failedTokens.has(tok)))}
                         section="all"
                       />
                     ))}
@@ -367,14 +402,22 @@ export default function Companies() {
                 ) : (
                   <p className="rounded-lg border border-border bg-card p-4 text-sm text-foreground" data-directory-empty="">
                     {t("companyProfile.directory.noMatch", "No company read so far matches these filters.")}{" "}
-                    <button type="button" className="text-primary underline underline-offset-2" onClick={() => setFilters(NO_FILTERS)}>
+                    <button type="button" className="text-primary underline underline-offset-2" onClick={() => { setFilters(NO_FILTERS); setField(""); setLimit(DIRECTORY_PAGE); }} data-directory-clear="">
                       {t("companyProfile.directory.clearFilters", "Clear filters")}
                     </button>
+                    {searching ? (
+                      <>
+                        {" "}
+                        <Link to={`/jobs?q=${encodeURIComponent(query)}`} className="text-primary underline underline-offset-2" data-directory-search-all="">
+                          {t("companyProfile.directory.searchAllJobs", "Search all jobs for “{{q}}”", { q: query })}
+                        </Link>
+                      </>
+                    ) : null}
                   </p>
                 )}
                 {!nameOnly && rows.length > limit ? (
                   <div className="mt-6 flex justify-center">
-                    <Button variant="outline" onClick={() => setLimit((n) => n + DIRECTORY_PAGE)} data-directory-show-more="">
+                    <Button variant="outline" onClick={() => { focusFrom.current = { list: "all", index: shown.length }; setLimit((n) => n + DIRECTORY_PAGE); }} data-directory-show-more="">
                       {anyFilter
                         ? t("companyProfile.directory.readMore", "Read more companies")
                         : t("companyProfile.directory.showMore", "Show more companies")}

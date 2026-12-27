@@ -1,13 +1,22 @@
 /**
- * THE DIRECTORY'S READS, each one batched, deduped and cancel-safe on the
- * rules the board's own employer reads follow (Jobs.tsx): only an ANSWERED
- * read keeps its tokens, a failed one hands them back so the next run asks
- * again, and `error` is read explicitly because supabase-js RESOLVES a
+ * THE DIRECTORY'S READS, each one batched and deduped on the rules the
+ * board's own employer reads follow (Jobs.tsx): only an ANSWERED read keeps
+ * its tokens, and `error` is read explicitly because supabase-js RESOLVES a
  * PostgREST failure (a reader missing in the window before its migration
  * lands answers 404, and that must read as "not known", never as "none").
  *
+ * FAILURE IS PER TOKEN. A failed batch's tokens are listed in `failedTokens`
+ * and are not asked again until the page's Try again (retryKey) asks for
+ * them; their cards and tiles stay placeholders, never guesses, and the page
+ * shows Try again while any token is failed.
+ *
+ * A READER THAT IS NOT DEPLOYED (404 / PGRST202) is latched as unavailable
+ * for the session (module scope, so a remount or a keystroke does not fire
+ * it again). Only an explicit Try again clears the latch and asks once more.
+ *
  *   useDirectoryFacts   get_company_directory_facts, mode 1, for the boards
- *                       on screen, DIRECTORY_PAGE at a time.
+ *                       on screen, DIRECTORY_PAGE at a time; open_n is asked
+ *                       only for the boards in `openFor`.
  *   useFieldBoards      the same reader, mode 2: the boards with the most
  *                       open roles in one field.
  *   useBoardGrowth      get_company_growth for the same boards.
@@ -16,21 +25,41 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { DIRECTORY_PAGE, readFactsRow, readGrowthRow, type BoardFacts, type BoardGrowth, type DirectoryField } from "./directory-model";
 
-type Rpc = (fn: string, args?: Record<string, unknown>) => PromiseLike<{ data?: unknown; error?: unknown } | undefined>;
+type Rpc = (fn: string, args?: Record<string, unknown>) => PromiseLike<{ data?: unknown; error?: unknown; status?: number } | undefined>;
 const rpc: Rpc = (fn, args) => (supabase as unknown as { rpc: Rpc }).rpc(fn, args);
+
+/** The readers found missing this session (404 / PGRST202), by RPC name. */
+const unavailableReaders = new Set<string>();
+/** Test hook: forget the session's latches. */
+export function resetDirectoryReaders(): void { unavailableReaders.clear(); }
+
+const UNAVAILABLE = Symbol("unavailable");
+type ReadResult<T> = Array<{ token: string; value: T }> | null | typeof UNAVAILABLE;
+
+/** A PostgREST answer that says the function does not exist. */
+function isMissing(res: { error?: unknown; status?: number } | undefined): boolean {
+  if (!res) return false;
+  const e = res.error as { code?: unknown; status?: unknown } | null | undefined;
+  return res.status === 404 || e?.code === "PGRST202" || e?.status === 404;
+}
 
 /** What a batched read holds: per token, the answer, or null for "asked, no row". */
 export interface BatchState<T> {
   byToken: Record<string, T | null>;
-  /** Some batch failed; the tokens it carried are asked again on the next change. */
+  /** Tokens whose batch failed; asked again only on Try again. */
+  failedTokens: ReadonlySet<string>;
+  /** Some batch failed (failedTokens is not empty). */
   failed: boolean;
+  /** The reader is not deployed: latched for the session until Try again. */
+  unavailable: boolean;
   /** A batch is in flight. */
   pending: boolean;
 }
 
 function useBatched<T>(
+  name: string,
   tokens: readonly string[],
-  read: (batch: string[]) => Promise<Array<{ token: string; value: T }> | null>,
+  read: (batch: string[]) => Promise<ReadResult<T>>,
   enabled: boolean,
   retryKey = 0,
 ): BatchState<T> {
@@ -39,88 +68,112 @@ function useBatched<T>(
   // answers reshape the list below them); only an unmount drops it.
   const alive = useRef(true);
   const inFlight = useRef(0);
+  const lastRetry = useRef(retryKey);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const [byToken, setByToken] = useState<Record<string, T | null>>({});
-  const [failed, setFailed] = useState(false);
+  const [failedTokens, setFailedTokens] = useState<ReadonlySet<string>>(new Set());
+  const [unavailable, setUnavailable] = useState(() => unavailableReaders.has(name));
   const [pending, setPending] = useState(false);
   const key = Array.from(new Set(tokens)).join("\n");
   useEffect(() => {
-    if (!enabled) { setPending(false); return; }
+    const retried = retryKey !== lastRetry.current;
+    lastRetry.current = retryKey;
+    if (retried) {
+      // Try again: clear the latch and hand the failed tokens back.
+      unavailableReaders.delete(name);
+      setUnavailable(false);
+      for (const tok of failedTokens) attempted.current.delete(tok);
+    }
+    if (!enabled || unavailableReaders.has(name)) { setPending(false); return; }
     const seen = attempted.current;
     const todo = key.split("\n").filter((tok) => tok && !seen.has(tok));
     if (todo.length === 0) { setPending(false); return; }
     const batches: string[][] = [];
     for (let i = 0; i < todo.length; i += DIRECTORY_PAGE) batches.push(todo.slice(i, i + DIRECTORY_PAGE));
     todo.forEach((tok) => seen.add(tok));
-    setFailed(false);
     setPending(true);
     inFlight.current += batches.length;
     for (const batch of batches) void (async () => {
-      let rows: Array<{ token: string; value: T }> | null = null;
+      let rows: ReadResult<T> = null;
       try { rows = await read(batch); } catch { rows = null; }
       inFlight.current -= 1;
       if (!alive.current) return;
       if (inFlight.current === 0) setPending(false);
-      if (rows === null) {
-        // Asked again on the next change or retry.
-        batch.forEach((tok) => seen.delete(tok));
-        setFailed(true);
+      if (rows === UNAVAILABLE) {
+        unavailableReaders.add(name);
+        setUnavailable(true);
+      }
+      if (rows === null || rows === UNAVAILABLE) {
+        // Kept in `seen`: not asked again on a keystroke, only on Try again.
+        setFailedTokens((prev) => new Set([...prev, ...batch]));
         return;
       }
+      const answered = rows;
+      setFailedTokens((prev) => (batch.some((tok) => prev.has(tok)) ? new Set([...prev].filter((tok) => !batch.includes(tok))) : prev));
       setByToken((prev) => {
         const next = { ...prev };
         for (const tok of batch) if (!(tok in next)) next[tok] = null;
-        for (const r of rows!) next[r.token] = r.value;
+        for (const r of answered) next[r.token] = r.value;
         return next;
       });
     })();
     // `read` is stable per hook below; `key` is the deduped token list.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, enabled, retryKey]);
-  return { byToken, failed, pending };
+  return { byToken, failedTokens, failed: failedTokens.size > 0, unavailable, pending };
 }
 
-async function readFacts(batch: string[]): Promise<Array<{ token: string; value: BoardFacts }> | null> {
-  const res = await rpc("get_company_directory_facts", { p_tokens: batch, p_category: null });
-  if (!res || res.error || !Array.isArray(res.data)) return null;
-  return (res.data as unknown[]).map(readFactsRow).filter((x): x is BoardFacts => !!x).map((f) => ({ token: f.token, value: f }));
-}
-
-async function readGrowth(batch: string[]): Promise<Array<{ token: string; value: BoardGrowth }> | null> {
+async function readGrowth(batch: string[]): Promise<ReadResult<BoardGrowth>> {
   const res = await rpc("get_company_growth", { p_tokens: batch });
+  if (isMissing(res)) return UNAVAILABLE;
   if (!res || res.error || !Array.isArray(res.data)) return null;
   return (res.data as unknown[]).map(readGrowthRow).filter((x): x is BoardGrowth & { token: string } => !!x)
     .map(({ token, ...value }) => ({ token, value }));
 }
 
-export function useDirectoryFacts(tokens: readonly string[], enabled = true, retryKey = 0): BatchState<BoardFacts> {
-  return useBatched(tokens, readFacts, enabled, retryKey);
+/**
+ * Mode 1. `openFor` names the boards whose open roles the reader should
+ * count (the well-known tiles the list does not carry); it is read when a
+ * batch is sent, so a board already read is not asked again for it.
+ */
+export function useDirectoryFacts(tokens: readonly string[], enabled = true, retryKey = 0, openFor: readonly string[] = []): BatchState<BoardFacts> {
+  const openRef = useRef<ReadonlySet<string>>(new Set());
+  openRef.current = new Set(openFor);
+  const readRef = useRef(async (batch: string[]): Promise<ReadResult<BoardFacts>> => {
+    const open = batch.filter((tok) => openRef.current.has(tok));
+    const res = await rpc("get_company_directory_facts", { p_tokens: batch, p_category: null, p_open_for: open.length ? open : null });
+    if (isMissing(res)) return UNAVAILABLE;
+    if (!res || res.error || !Array.isArray(res.data)) return null;
+    return (res.data as unknown[]).map(readFactsRow).filter((x): x is BoardFacts => !!x).map((f) => ({ token: f.token, value: f }));
+  });
+  return useBatched("get_company_directory_facts", tokens, readRef.current, enabled, retryKey);
 }
 
 export function useBoardGrowth(tokens: readonly string[], enabled = true, retryKey = 0): BatchState<BoardGrowth> {
-  return useBatched(tokens, readGrowth, enabled, retryKey);
+  return useBatched("get_company_growth", tokens, readGrowth, enabled, retryKey);
 }
 
 /** Mode 2: the boards with the most open roles in `field`, with their facts. undefined = not asked or in flight. */
-export interface FieldBoards { rows: BoardFacts[] | undefined; failed: boolean }
+export interface FieldBoards { rows: BoardFacts[] | undefined; failed: boolean; unavailable: boolean }
 export function useFieldBoards(field: DirectoryField | "", retryKey = 0): FieldBoards {
-  const [state, setState] = useState<{ field: string; rows: BoardFacts[] | undefined; failed: boolean }>({ field: "", rows: undefined, failed: false });
+  const [state, setState] = useState<{ field: string; key: number; rows: BoardFacts[] | undefined; failed: boolean }>({ field: "", key: 0, rows: undefined, failed: false });
   useEffect(() => {
     if (!field) return;
     let cancelled = false;
-    setState({ field, rows: undefined, failed: false });
+    setState({ field, key: retryKey, rows: undefined, failed: false });
     (async () => {
       try {
-        const res = await rpc("get_company_directory_facts", { p_tokens: null, p_category: field });
+        const res = await rpc("get_company_directory_facts", { p_tokens: null, p_category: field, p_open_for: null });
         if (cancelled) return;
-        if (!res || res.error || !Array.isArray(res.data)) { setState({ field, rows: undefined, failed: true }); return; }
-        setState({ field, rows: (res.data as unknown[]).map(readFactsRow).filter((x): x is BoardFacts => !!x && x.fieldOpen !== null), failed: false });
+        if (isMissing(res)) unavailableReaders.add("get_company_directory_facts");
+        if (!res || res.error || !Array.isArray(res.data)) { setState({ field, key: retryKey, rows: undefined, failed: true }); return; }
+        setState({ field, key: retryKey, rows: (res.data as unknown[]).map(readFactsRow).filter((x): x is BoardFacts => !!x && x.fieldOpen !== null), failed: false });
       } catch {
-        if (!cancelled) setState({ field, rows: undefined, failed: true });
+        if (!cancelled) setState({ field, key: retryKey, rows: undefined, failed: true });
       }
     })();
     return () => { cancelled = true; };
   }, [field, retryKey]);
-  if (!field || state.field !== field) return { rows: undefined, failed: false };
-  return { rows: state.rows, failed: state.failed };
+  if (!field || state.field !== field) return { rows: undefined, failed: false, unavailable: false };
+  return { rows: state.rows, failed: state.failed, unavailable: unavailableReaders.has("get_company_directory_facts") };
 }

@@ -24,8 +24,17 @@ export const DIRECTORY_PAGE = 24;
 export const GROWTH_WINDOW_DAYS = 7;
 /** The board's serving window: an open role is one dated in the last 30 days. */
 export const OPEN_WINDOW_DAYS = 30;
-/** "States pay on most roles": at least half of the roles read state pay. */
+/** "Most" means MORE than this share, everywhere on the page: "pay stated on most roles", the
+ *  "state pay on most roles" filter and the at-a-glance count all test share > PAY_MOST_SHARE. */
 export const PAY_MOST_SHARE = 0.5;
+/** "Mostly <field>" / "Mostly in <country>" only when that one is more than this share of the
+ *  roles read; otherwise the card says "Most often". */
+export const MOSTLY_SHARE = 0.5;
+/** True when k of n is "most": strictly more than half. */
+export const isMost = (k: number | null | undefined, n: number | null | undefined, cut = PAY_MOST_SHARE): boolean => {
+  const s = shareOf(k, n);
+  return s !== null && s > cut;
+};
 /** The field slugs the board serves, in the board's own order (jobsPage.categories). */
 export const DIRECTORY_FIELDS = [
   "engineering", "data_ai", "design", "product", "marketing", "sales", "customer", "finance", "legal",
@@ -54,7 +63,8 @@ export interface BoardFacts {
   /** The three most common fields other than 'other', with counts (topField is the first). */
   fields: Array<{ field: DirectoryField; n: number }>;
   readAt: string | null;
-  /** The board's open-role count from the facet pass (the list's own basis), and that pass's as_of. */
+  /** Only for boards asked in p_open_for: open roles counted at read time under the list's serving
+   *  predicate (the same rule, a different moment from the list's own count), and when. */
   openN: number | null;
   openAt: string | null;
 }
@@ -231,7 +241,7 @@ export function rowMatches(v: RowView, f: DirectoryFilters): boolean {
   }
   if (f.pay) {
     const s = shareOf(facts?.pay, facts?.read);
-    if (!(s !== null && s >= PAY_MOST_SHARE)) return false;
+    if (!(s !== null && s > PAY_MOST_SHARE)) return false;
   }
   if (f.growing && v.growth?.verdict !== "grew") return false;
   return true;
@@ -281,7 +291,7 @@ export function glanceOf(views: RowView[]): Glance {
   return {
     measured: withFacts.length,
     remote: withFacts.filter((v) => (v.facts!.remote ?? 0) > 0).length,
-    payMost: withFacts.filter((v) => (shareOf(v.facts!.pay, v.facts!.read) ?? 0) >= PAY_MOST_SHARE).length,
+    payMost: withFacts.filter((v) => isMost(v.facts!.pay, v.facts!.read)).length,
     grew: known.filter((v) => v.growth!.verdict === "grew").length,
     growthKnown: known.length,
     topField: top ? { field: top[0], boards: top[1] } : null,
@@ -325,42 +335,62 @@ export function insightRows(views: RowView[], kind: InsightKind, max = 5): Array
 export const INSIGHT_MIN_READ = 20;
 
 /**
- * The well-known tiles, in the editorial order. An entry the list's own
- * 200-row count carries uses that row (its figure, its scope). Any other
- * takes its count from the facts reader's open_n, the same facet pass's
- * figure, summed over the entry's boards only when every board answered.
- * An entry is SKIPPED when its count is 0, or when nothing says it has an
- * open role (no count and no role read); "loading" holds its place until its
- * reads answer.
+ * The well-known tiles, in the editorial order. An entry whose boards the
+ * list's own 200-row count carries AS ONE ROW WITH EXACTLY THOSE BOARDS uses
+ * that row (its figure, its scope). Any other entry (not carried, or carried
+ * in a group with sub-sites the editorial list leaves out) takes its count
+ * from the facts reader's open_n: the same serving predicate, counted when
+ * the tile is read, summed over the entry's boards only when every board
+ * answered. An entry is SKIPPED when its count is 0, or when nothing says it
+ * has an open role (no count and no role read), or when the reader is
+ * unavailable for the session. One whose read failed stays a placeholder
+ * ("loading") until Try again answers it.
  */
-export interface KnownTile { name: string; tier: 1 | 2; row: DirectoryRow | null; loading: boolean }
+export interface KnownTile { name: string; tier: 1 | 2; tokens: string[]; row: DirectoryRow | null; loading: boolean }
+const sameScope = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
+const entryTokens = (e: { tokens: string[] }, scopeMax: number) => e.tokens.filter((x) => typeof x === "string" && x !== "").slice(0, scopeMax);
+/** The list row that stands for an entry: one whose scope is exactly the entry's boards. */
+export function listedRowFor(e: { tokens: string[] }, listRows: DirectoryRow[], scopeMax: number): DirectoryRow | null {
+  const tokens = entryTokens(e, scopeMax);
+  return listRows.find((r) => sameScope(r.scope, tokens)) ?? null;
+}
+/** The boards the facts reader must count open roles for: entries the list does not count as one exact row. */
+export function openCountTokens(entries: ReadonlyArray<{ tokens: string[] }>, listRows: DirectoryRow[], scopeMax: number): string[] {
+  return entries.flatMap((e) => {
+    const listed = listedRowFor(e, listRows, scopeMax);
+    return listed && listed.open !== null ? [] : entryTokens(e, scopeMax);
+  });
+}
 export function resolveKnown(
   entries: ReadonlyArray<{ name: string; tier: 1 | 2; tokens: string[] }>,
   listRows: DirectoryRow[],
   factsFor: (tokens: string[]) => BoardFacts | null | undefined,
-  opts: { scopeMax: number; collided: (token: string) => boolean; factsUnavailable: boolean },
+  opts: { scopeMax: number; collided: (token: string) => boolean; unavailable: boolean },
 ): KnownTile[] {
-  const byToken = new Map<string, DirectoryRow>();
-  for (const r of listRows) for (const tok of r.scope) if (!byToken.has(tok)) byToken.set(tok, r);
   const out: KnownTile[] = [];
   const seen = new Set<string>();
   for (const e of entries) {
-    const tokens = e.tokens.filter((x) => typeof x === "string" && x !== "").slice(0, opts.scopeMax);
-    if (tokens.length === 0) continue;
-    const listed = byToken.get(tokens[0]);
-    if (listed && seen.has(listed.token)) continue;
+    const tokens = entryTokens(e, opts.scopeMax);
+    if (tokens.length === 0 || tokens.some((tok) => seen.has(tok))) continue;
+    const listed = listedRowFor(e, listRows, opts.scopeMax);
     if (listed && listed.open !== null) {
-      if (listed.open > 0) { seen.add(listed.token); out.push({ name: e.name, tier: e.tier, row: listed, loading: false }); }
+      if (listed.open > 0) { tokens.forEach((tok) => seen.add(tok)); out.push({ name: e.name, tier: e.tier, tokens: listed.scope, row: listed, loading: false }); }
       continue;
     }
+    if (opts.unavailable) continue;
     const facts = factsFor(tokens);
-    if (facts === undefined && !opts.factsUnavailable) { out.push({ name: e.name, tier: e.tier, row: null, loading: true }); continue; }
+    if (facts === undefined) {
+      // In flight, or failed and waiting for Try again: a placeholder, never a guess.
+      out.push({ name: e.name, tier: e.tier, tokens, row: null, loading: true });
+      continue;
+    }
     const openN = facts?.openN ?? null;
     if (openN === 0 || (openN === null && !(facts && facts.read > 0))) continue;
-    seen.add(tokens[0]);
+    tokens.forEach((tok) => seen.add(tok));
     out.push({
       name: e.name,
       tier: e.tier,
+      tokens,
       loading: false,
       row: {
         token: tokens[0],
@@ -374,4 +404,15 @@ export function resolveKnown(
     });
   }
   return out;
+}
+
+/** Views with each board once: a later view whose board an earlier one already holds is dropped. */
+export function distinctViews(views: RowView[]): RowView[] {
+  const seen = new Set<string>();
+  return views.filter((v) => {
+    const toks = [v.row.token, ...v.row.scope];
+    if (toks.some((t) => seen.has(t))) return false;
+    toks.forEach((t) => seen.add(t));
+    return true;
+  });
 }

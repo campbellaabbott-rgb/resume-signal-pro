@@ -48,6 +48,13 @@ export function RoleLinks({
       <Link
         to={href}
         className={`inline-flex max-w-full items-center gap-1.5 rounded-md bg-primary font-medium ${compact ? "px-2 py-1 text-xs" : "px-3 py-1.5 text-sm"} text-primary-foreground hover:bg-primary-hover coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`}
+        aria-label={
+          figure !== null
+            ? field
+              ? tPlural(t, "companyProfile.directory.fieldOpenLabel", figure, { n: fmtCount(figure, { lng: lang }), field: fieldName, company: row.name }, "{{n}} open role in {{field}} at {{company}}", "{{n}} open roles in {{field}} at {{company}}")
+              : tPlural(t, "companyProfile.directory.seeOpenLabel", figure, { n: fmtCount(figure, { lng: lang }), company: row.name }, "See {{n}} open role at {{company}}", "See {{n}} open roles at {{company}}")
+            : t("companyProfile.directory.seeRolesLabel", "See open roles at {{company}}", { company: row.name })
+        }
         data-directory-roles=""
         {...clickAttrs(row.token, "roles", section)}
       >

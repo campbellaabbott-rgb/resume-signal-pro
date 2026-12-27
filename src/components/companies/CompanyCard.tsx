@@ -20,7 +20,7 @@ import { ago as fmtAgo, count as fmtCount, date as fmtDate, percent as fmtPercen
 import { tPlural } from "@/lib/company/plural";
 import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
 import { LayoffFilingChip, type LayoffFiling } from "@/components/jobs/LayoffFilingLine";
-import { type BoardFacts, type BoardGrowth, type DirectoryRow } from "./directory-model";
+import { MOSTLY_SHARE, isMost, type BoardFacts, type BoardGrowth, type DirectoryRow } from "./directory-model";
 import { RoleLinks, clickAttrs, type ClickSection } from "./RoleLinks";
 
 const CompanyDetails = lazy(() => import("./CompanyDetails"));
@@ -158,17 +158,28 @@ function FactsBlock({ facts, lang }: { facts: BoardFacts; lang: string }) {
       {facts.topField || first ? (
         <p className="text-muted-foreground">
           {facts.topField ? (
-            <span data-directory-field="">{t("companyProfile.directory.mostlyField", "Mostly {{field}}", { field: t(`jobsPage.categories.${facts.topField}`, facts.topField) })}</span>
+            <span data-directory-field="">
+              {isMost(facts.topFieldN, n, MOSTLY_SHARE)
+                ? t("companyProfile.directory.mostlyField", "Mostly {{field}}", { field: t(`jobsPage.categories.${facts.topField}`, facts.topField) })
+                : t("companyProfile.directory.mostOftenField", "Most often {{field}}", { field: t(`jobsPage.categories.${facts.topField}`, facts.topField) })}
+            </span>
           ) : null}
           {facts.topField && first ? " · " : null}
           {first ? (
             <span data-directory-country="">
-              {rest.length
-                ? t("companyProfile.directory.mostlyInAlso", "Mostly in {{country}}, also {{others}}", {
-                    country: countryName(first.country, lang),
-                    others: rest.map((c) => countryName(c.country, lang)).join(", "),
-                  })
-                : t("companyProfile.directory.mostlyIn", "Mostly in {{country}}", { country: countryName(first.country, lang) })}
+              {isMost(first.n, n, MOSTLY_SHARE)
+                ? rest.length
+                  ? t("companyProfile.directory.mostlyInAlso", "Mostly in {{country}}, also {{others}}", {
+                      country: countryName(first.country, lang),
+                      others: rest.map((c) => countryName(c.country, lang)).join(", "),
+                    })
+                  : t("companyProfile.directory.mostlyIn", "Mostly in {{country}}", { country: countryName(first.country, lang) })
+                : rest.length
+                  ? t("companyProfile.directory.mostOftenInAlso", "Most often in {{country}}, also {{others}}", {
+                      country: countryName(first.country, lang),
+                      others: rest.map((c) => countryName(c.country, lang)).join(", "),
+                    })
+                  : t("companyProfile.directory.mostOftenIn", "Most often in {{country}}", { country: countryName(first.country, lang) })}
             </span>
           ) : null}
         </p>

@@ -16,7 +16,7 @@ import { Monogram } from "@/components/ui/monogram";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ago as fmtAgo, count as fmtCount, percent as fmtPercent } from "@/lib/format";
 import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
-import { DIRECTORY_READ_MAX, PAY_MOST_SHARE, shareOf, type BoardFacts, type KnownTile } from "./directory-model";
+import { DIRECTORY_READ_MAX, MOSTLY_SHARE, isMost, shareOf, type BoardFacts, type KnownTile } from "./directory-model";
 import { RoleLinks, clickAttrs } from "./RoleLinks";
 
 export function KnownEmployers({
@@ -38,7 +38,7 @@ export function KnownEmployers({
         {t("companyProfile.directory.knownTitle", "Well-known employers hiring now")}
       </h2>
       <p className="mt-1 mb-4 text-sm text-muted-foreground">
-        {t("companyProfile.directory.knownIntro", "Employers you may know, each with its own job board on ours. Pick one to search its open roles.")}
+        {t("companyProfile.directory.knownIntro", "Employers you may know. We read each one's open roles from its own careers site; pick one to search them on our board.")}
       </p>
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
         {tiles.map((tile, i) =>
@@ -73,11 +73,14 @@ function KnownTileCard({ tile, facts, lang }: { tile: KnownTile; facts: BoardFac
   const page = profile(row.token);
   const read = facts && facts.read > 0 && !row.collided ? facts : null;
   const remote = shareOf(read?.remote, read?.read);
-  const pay = shareOf(read?.pay, read?.read);
   const hook = [
-    read?.topField ? t("companyProfile.directory.mostlyField", "Mostly {{field}}", { field: t(`jobsPage.categories.${read.topField}`, read.topField) }) : null,
+    read?.topField
+      ? isMost(read.topFieldN, read.read, MOSTLY_SHARE)
+        ? t("companyProfile.directory.mostlyField", "Mostly {{field}}", { field: t(`jobsPage.categories.${read.topField}`, read.topField) })
+        : t("companyProfile.directory.mostOftenField", "Most often {{field}}", { field: t(`jobsPage.categories.${read.topField}`, read.topField) })
+      : null,
     remote !== null && remote > 0 ? t("companyProfile.directory.hookRemote", "{{pct}} remote", { pct: fmtPercent(remote, { lng: lang }) }) : null,
-    pay !== null && pay >= PAY_MOST_SHARE ? t("companyProfile.directory.hookPayMost", "pay stated on most roles") : null,
+    read && isMost(read.pay, read.read) ? t("companyProfile.directory.hookPayMost", "pay stated on most roles") : null,
   ].filter((x): x is string => !!x);
   return (
     <li className="flex flex-col rounded-lg border border-border bg-card p-3" data-known-tile={row.token} data-known-tier={tile.tier}>

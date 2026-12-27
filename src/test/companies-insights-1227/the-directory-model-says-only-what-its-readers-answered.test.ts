@@ -12,7 +12,7 @@
  */
 import { describe, expect, it } from "vitest";
 import {
-  DIRECTORY_FIELDS, INSIGHT_MIN_READ, NO_FILTERS, countryOptions, glanceOf, insightRows, readFactsRow, readGrowthRow, resolveKnown, rolesHref, rowMatches, sortRows, sumFacts,
+  DIRECTORY_FIELDS, INSIGHT_MIN_READ, NO_FILTERS, countryOptions, glanceOf, insightRows, readFactsRow, readGrowthRow, openCountTokens, resolveKnown, distinctViews, isMost, rolesHref, rowMatches, sortRows, sumFacts,
   type BoardFacts, type DirectoryRow, type RowView,
 } from "@/components/companies/directory-model";
 import { BOARD_CATEGORY_LABELS } from "@/lib/board-category-labels";
@@ -109,7 +109,7 @@ describe("filters and sorts read the facts and nothing else", () => {
 describe("at a glance", () => {
   it("each figure counts over the boards that could answer it", () => {
     const g = glanceOf([
-      view("a", facts({ company_token: "a", remote_n: 1, pay_n: 5 }), grew(0.3)),
+      view("a", facts({ company_token: "a", remote_n: 1, pay_n: 6 }), grew(0.3)),
       view("b", facts({ company_token: "b", remote_n: 0, pay_n: 4, top_category: "sales" }), readGrowthRow({ company_token: "b", verdict: "no-growth" })),
       view("c", facts({ company_token: "c", read_n: 0 }), readGrowthRow({ company_token: "c", verdict: "unknown" })),
       view("d", facts({ company_token: "d" }), null, { collided: true }),
@@ -126,8 +126,8 @@ describe("links", () => {
   });
 });
 
-describe("the fields and the facet count a row carries", () => {
-  it("keeps up to three known fields, never 'other', and the facet count only with its date", () => {
+describe("the fields and the open count a row carries", () => {
+  it("keeps up to three known fields, never 'other', and the open count only with its date", () => {
     const f = facts({ fields: [{ category: "engineering", n: 5 }, { category: "other", n: 4 }, { category: "sales", n: 2 }, { category: "design", n: 1 }, { category: "legal", n: 1 }], open_n: 120, open_at: NOW });
     expect(f.fields).toEqual([{ field: "engineering", n: 5 }, { field: "sales", n: 2 }, { field: "design", n: 1 }]);
     expect([f.openN, f.openAt]).toEqual([120, NOW]);
@@ -135,7 +135,7 @@ describe("the fields and the facet count a row carries", () => {
     expect(facts({ open_n: null, open_at: NOW }).openAt).toBeNull();
   });
 
-  it("a group sums its facet counts only when every board has one", () => {
+  it("a group sums its open counts only when every board has one", () => {
     const a = facts({ company_token: "a", open_n: 10, open_at: "2026-12-27T10:00:00Z" });
     const b = facts({ company_token: "b", open_n: 5, open_at: "2026-12-27T09:00:00Z" });
     expect(sumFacts([a, b])).toMatchObject({ openN: 15, openAt: "2026-12-27T09:00:00Z" });
@@ -163,9 +163,9 @@ describe("the well-known tiles", () => {
     if (parts.some((p) => p === undefined)) return undefined;
     return sumFacts(parts.map((p) => p ?? undefined)) ?? null;
   };
-  const opts = { scopeMax: 12, collided: () => false, factsUnavailable: false };
+  const opts = { scopeMax: 12, collided: () => false, unavailable: false };
 
-  it("keeps the editorial order: the list's own row, a summed facet count, skips a 0 and an uncounted entry, holds one still loading", () => {
+  it("keeps the editorial order: the list's own row, a summed open count, skips a 0 and an uncounted entry, holds one still loading", () => {
     const out = resolveKnown(entries, [row("listed", { open: 50 })], factsFor, opts);
     expect(out.map((k) => [k.name, k.loading, k.row?.open ?? null])).toEqual([
       ["Listed", false, 50],
@@ -175,9 +175,19 @@ describe("the well-known tiles", () => {
     expect(out[1].row).toMatchObject({ token: "c1", scope: ["c1", "c2"], group: true, openAt: NOW });
   });
 
-  it("an entry the list counts 0 is skipped; with the reader down, a waiting entry is dropped, not held", () => {
-    const out = resolveKnown(entries, [row("listed", { open: 0 })], factsFor, { ...opts, factsUnavailable: true });
-    expect(out.map((k) => k.name)).toEqual(["Counted"]);
+  it("an entry the list counts 0 is skipped; with the reader unavailable only the list's own rows remain", () => {
+    expect(resolveKnown(entries, [row("listed", { open: 0 })], factsFor, { ...opts, unavailable: true })).toEqual([]);
+    expect(resolveKnown(entries, [row("listed", { open: 50 })], factsFor, { ...opts, unavailable: true }).map((k) => k.name)).toEqual(["Listed"]);
+  });
+
+  it("a list row whose scope adds a sub-site the entry leaves out is not the entry's figure", () => {
+    const out = resolveKnown(entries.slice(1, 2), [row("c1", { scope: ["c1", "c2", "c1-referral"], open: 99, group: true })], factsFor, opts);
+    expect(out[0].row).toMatchObject({ scope: ["c1", "c2"], open: 10 });
+    expect(out[0].tokens).toEqual(["c1", "c2"]);
+  });
+
+  it("asks the open count only for the entries the list does not count as one exact row", () => {
+    expect(openCountTokens(entries, [row("listed", { open: 50 })], 12)).toEqual(["c1", "c2", "zero", "nothing", "waiting"]);
   });
 });
 
@@ -194,5 +204,23 @@ describe("the A to Z sort", () => {
   it("orders by name, folded, ignoring a leading symbol", () => {
     const vs = [view("b", null, null, { name: "beta" }), view("a", null, null, { name: "_Alpha" }), view("c", null, null, { name: "Ćeta" })];
     expect(sortRows(vs, "name").map((v) => v.row.name)).toEqual(["_Alpha", "beta", "Ćeta"]);
+  });
+});
+
+describe("'most' is more than half, everywhere", () => {
+  it("half is not most; the pay filter and the glance agree", () => {
+    expect(isMost(5, 10)).toBe(false);
+    expect(isMost(6, 10)).toBe(true);
+    const half = view("h", facts({ company_token: "h", pay_n: 5 }));
+    const most = view("m", facts({ company_token: "m", pay_n: 6 }));
+    expect([half, most].filter((v) => rowMatches(v, { ...NO_FILTERS, pay: true })).map((v) => v.row.token)).toEqual(["m"]);
+    expect(glanceOf([half, most]).payMost).toBe(1);
+  });
+});
+
+describe("distinct views", () => {
+  it("keeps each board once, by token or by any board of a group", () => {
+    const vs = [view("a", null), view("b", null, null, { scope: ["b", "a2"] }), view("a", null), view("a2", null), view("c", null)];
+    expect(distinctViews(vs).map((v) => v.row.token)).toEqual(["a", "b", "c"]);
   });
 });

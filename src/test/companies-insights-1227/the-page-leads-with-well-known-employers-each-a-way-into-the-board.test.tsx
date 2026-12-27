@@ -8,7 +8,7 @@
  * into /jobs scoped to that employer and field chips scoped to employer AND
  * field, every link tagged for the click counter. A tile's count comes from
  * the list's own count when the list carries the employer, else from the
- * facts reader's facet count with its own date; an entry counted 0, or that
+ * facts reader's open count (asked only for those tiles) with its own date; an entry counted 0, or that
  * no reader can count, is skipped. The tiles leave the directory below them,
  * and a search finds a tile the list does not carry.
  */
@@ -16,6 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { clearBoardBudgetRefusal } from "@/lib/board-budget";
+import { resetDirectoryReaders } from "@/components/companies/use-directory-facts";
 
 const invoke = vi.fn();
 const rpc = vi.fn();
@@ -34,6 +35,10 @@ vi.mock("@/components/companies/well-known", () => ({
     { name: "Ghost Corp", tier: 1, tokens: ["ghost"] },
     { name: "Unread Co", tier: 1, tokens: ["unread"] },
     { name: "Stripe", tier: 2, tokens: ["stripe"] },
+    // Ten more, so the twelve tile slots fill and two entries are spares:
+    // E9 is promoted into the slot Ghost and Unread left (and the list
+    // carries it), E10 stays a spare (and the list carries it too).
+    ...Array.from({ length: 10 }, (_, i) => ({ name: `E${i + 1}`, tier: 2, tokens: [`e${i + 1}`] })),
   ],
 }));
 
@@ -45,8 +50,10 @@ const REPLY = {
   companies: [
     { token: "nvidia", name: "NVIDIA", open: 717 },
     { token: "acme", name: "Acme", open: 120 },
+    { token: "e9", name: "E9", open: 50 },
+    { token: "e10", name: "E10", open: 40 },
   ],
-  companiesOpenCount: 2,
+  companiesOpenCount: 4,
   refreshedAt: minsAgo(20),
 };
 const fact = (tok: string, extra: Record<string, unknown>) => ({
@@ -61,12 +68,18 @@ const FACTS: Record<string, unknown> = {
   ghost: fact("ghost", { open_n: 0, open_at: minsAgo(20), read_n: 0 }),
   stripe: fact("stripe", { open_n: 143, open_at: minsAgo(20), remote_n: 30 }),
   acme: fact("acme", {}),
+  ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`e${i + 1}`, fact(`e${i + 1}`, { open_n: 10 + i, open_at: minsAgo(20) })])),
   // unread: no row at all.
 };
 
-function mount() {
+function mount(opts: { failOnce?: string } = {}) {
+  let failed = false;
   rpc.mockImplementation(async (fn: string, args?: Record<string, unknown>) => {
-    if (fn === "get_company_directory_facts") return { data: ((args?.p_tokens as string[]) ?? []).map((t) => FACTS[t]).filter(Boolean) };
+    if (fn === "get_company_directory_facts") {
+      const asked = (args?.p_tokens as string[]) ?? [];
+      if (opts.failOnce && !failed && asked.includes(opts.failOnce)) { failed = true; return { data: null, error: { code: "57014", message: "timeout" } }; }
+      return { data: asked.map((t) => FACTS[t]).filter(Boolean) };
+    }
     if (fn === "get_company_growth") return { data: [] };
     return { data: [] };
   });
@@ -76,7 +89,7 @@ function mount() {
 const tile = (tok: string) => document.querySelector(`[data-known-tile="${tok}"]`) as HTMLElement | null;
 const tiles = () => Array.from(document.querySelectorAll("[data-known-tile]")).map((e) => e.getAttribute("data-known-tile"));
 
-beforeEach(() => { invoke.mockReset(); rpc.mockReset(); clearBoardBudgetRefusal(); });
+beforeEach(() => { invoke.mockReset(); rpc.mockReset(); clearBoardBudgetRefusal(); resetDirectoryReaders(); });
 afterEach(() => { cleanup(); clearBoardBudgetRefusal(); });
 
 describe("the top of the page", () => {
@@ -93,18 +106,20 @@ describe("the top of the page", () => {
   it("tiles keep the editorial order, skip a 0 and an employer nothing counted", async () => {
     mount();
     await waitFor(() => expect(tile("stripe")).not.toBeNull(), SLOW);
-    expect(tiles()).toEqual(["nvidia", "openai", "stripe"]);
+    await waitFor(() => expect(tile("e9")).not.toBeNull(), SLOW);
+    expect(tiles()).toEqual(["nvidia", "openai", "stripe", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9"]);
     expect(document.querySelector("[data-known-loading]")).toBeNull();
   });
 });
 
 describe("a tile is a way into the board", () => {
-  it("prints the list's own count where the list carries the employer, else the facet count with its date", async () => {
+  it("prints the list's own count where the list carries the employer, else the reader's open count with its date", async () => {
     mount();
     await waitFor(() => expect(tile("openai")?.querySelector("[data-directory-roles]") ?? null).not.toBeNull(), SLOW);
     expect(tile("nvidia")!.querySelector("[data-directory-roles]")?.textContent).toBe("See 717 open roles");
     const o = tile("openai")!;
     expect(o.querySelector("[data-directory-roles]")?.textContent).toBe("See 229 open roles");
+    expect(o.querySelector("[data-directory-roles]")?.getAttribute("aria-label")).toBe("See 229 open roles at OpenAI");
     expect(o.textContent).toMatch(/Counted .+ ago/);
   });
 
@@ -156,5 +171,41 @@ describe("below the tiles", () => {
     expect(document.querySelector('[data-directory-card="acme"]')).toBeNull();
     expect(screen.getByRole("heading", { level: 2, name: "Companies matching “strip”" })).toBeTruthy();
     expect(document.querySelector('[data-directory-card="stripe"] [data-directory-roles]')?.textContent).toBe("See 143 open roles");
+  });
+});
+
+describe("each board is counted once", () => {
+  it("no token appears twice in any list, a promoted spare leaves the directory, a spare left out stays in it", async () => {
+    mount();
+    await waitFor(() => expect(document.querySelector('[data-directory-card="e10"]')).not.toBeNull(), SLOW);
+    await waitFor(() => expect(tile("e9")).not.toBeNull(), SLOW);
+    const cards = Array.from(document.querySelectorAll("[data-directory-card]")).map((e) => e.getAttribute("data-directory-card"));
+    expect(new Set([...tiles(), ...cards]).size).toBe(tiles().length + cards.length);
+    expect(cards).not.toContain("e9");
+    expect(cards).toContain("e10");
+    for (const list of Array.from(document.querySelectorAll("[data-directory-insight]"))) {
+      const names = Array.from(list.querySelectorAll("a")).map((a) => a.getAttribute("data-company-click"));
+      expect(new Set(names).size).toBe(names.length);
+    }
+  });
+
+  it("the glance counts each board once: twelve tiles and the two cards", async () => {
+    mount();
+    await waitFor(() => expect(document.querySelector('[data-directory-card="e10"] [data-directory-facts]')).not.toBeNull(), SLOW);
+    await waitFor(() => expect(document.querySelector("[data-directory-glance-basis]")?.textContent).toContain("Across the 14 boards"), SLOW);
+    const stats = Array.from(document.querySelectorAll("[data-directory-glance] [data-stat]")).map((x) => x.textContent);
+    expect(stats.slice(0, 2)).toEqual(["14 of 14have remote roles", "14 of 14state pay on most of their roles"]);
+  });
+});
+
+describe("a read that failed", () => {
+  it("keeps the tile a placeholder, shows Try again, and Try again fills it", async () => {
+    mount({ failOnce: "openai" });
+    await waitFor(() => expect(document.querySelector("[data-directory-facts-failed]")).not.toBeNull(), SLOW);
+    expect(tile("openai")).toBeNull();
+    expect(document.querySelector("[data-known-loading]")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(tile("openai")).not.toBeNull(), SLOW);
+    expect(document.querySelector("[data-directory-facts-failed]")).toBeNull();
   });
 });

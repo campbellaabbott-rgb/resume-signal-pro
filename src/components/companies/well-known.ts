@@ -22,6 +22,19 @@
  *     and add its boards to src/test/companies-insights-1227/
  *     well-known-boards-<date>.json; the test fails for any entry whose board
  *     is missing there, named differently, or had no open role.
+ *   - Leave out an employer's referral, private, sourced or targeted
+ *     sub-sites: they re-post the main site's requisitions, so they would
+ *     count one role twice (left out 2026-12-27: Snapchat sourced and
+ *     referral19, Morgan Stanley private, Boeing TAP2, J&J
+ *     NonCompetetiveHiring, Wells Fargo targeted).
+ *   - Only an employer whose board is its own hiring: left out 2026-12-27
+ *     were LinkedIn (the carried board, SmartRecruiters "LinkedIn3", is not
+ *     LinkedIn's own careers site, so not proven to be the employer's),
+ *     Domino's (store roles numbered by location; most Domino's stores are
+ *     franchise-run and the sampled postings never say which, so the employer
+ *     of a role cannot be named honestly), Disney (19 open roles, too few
+ *     for a household name to stand for its hiring) and Duolingo (a board
+ *     name two hiring systems share).
  *   - At run time an entry with no open role, or that no reader can count,
  *     is skipped, never shown with a 0.
  * Checked against the live facet of 2026-12-27 (as_of 19:22 UTC).
@@ -46,21 +59,19 @@ export const WELL_KNOWN: readonly WellKnownEntry[] = [
   { name: "Stripe", tier: 1, tokens: ["stripe"] },
   { name: "Airbnb", tier: 1, tokens: ["airbnb"] },
   { name: "Nike", tier: 1, tokens: ["nike~wd1~nke"] },
-  { name: "Disney", tier: 1, tokens: ["disney~wd5~disneycareerdc", "disney~wd5~disneycareer"] },
   { name: "Target", tier: 1, tokens: ["target~wd5~targetcareers"] },
   { name: "The Home Depot", tier: 1, tokens: ["homedepot~wd5~careerdepot"] },
   { name: "CVS Health", tier: 1, tokens: ["cvshealth~wd1~CVS_Health_Careers"] },
   { name: "The Kroger Co.", tier: 1, tokens: ["eluq~us2~CX_1"] },
   { name: "Marriott", tier: 1, tokens: ["ejwl~us2~CX"] },
   { name: "Hilton", tier: 1, tokens: ["efet~us2~CX_1"] },
-  { name: "Boeing", tier: 1, tokens: ["boeing~wd1~EXTERNAL_CAREERS", "boeing~wd1~external_subsidiary", "boeing~wd1~TAP2", "boeing~wd1~INTERN"] },
-  { name: "Johnson & Johnson", tier: 1, tokens: ["jj~wd5~JJ", "jj~wd5~NonCompetetiveHiring"] },
+  { name: "Boeing", tier: 1, tokens: ["boeing~wd1~EXTERNAL_CAREERS", "boeing~wd1~external_subsidiary", "boeing~wd1~INTERN"] },
+  { name: "Johnson & Johnson", tier: 1, tokens: ["jj~wd5~JJ"] },
   { name: "Pfizer", tier: 1, tokens: ["pfizer~wd1~PfizerCareers"] },
-  { name: "Domino's", tier: 1, tokens: ["dominos"] },
   { name: "JPMorgan Chase", tier: 1, tokens: ["jpmc~~CX_1001"] },
   { name: "Bank of America", tier: 1, tokens: ["ghr~wd1~Lateral-US", "ghr~wd1~lateral-apac", "ghr~wd1~lateral-emea", "ghr~wd1~lateral-ba_continuum", "ghr~wd1~lateral-latam", "ghr~wd1~lateral-canada"] },
-  { name: "Wells Fargo", tier: 1, tokens: ["wf~wd1~wellsfargojobs", "wf~wd1~wellsfargojobstargeted"] },
-  { name: "Morgan Stanley", tier: 1, tokens: ["ms~wd5~external", "ms~wd5~private"] },
+  { name: "Wells Fargo", tier: 1, tokens: ["wf~wd1~wellsfargojobs"] },
+  { name: "Morgan Stanley", tier: 1, tokens: ["ms~wd5~external"] },
   { name: "Capital One", tier: 1, tokens: ["capitalone~wd12~Capital_One"] },
   { name: "American Express", tier: 1, tokens: ["egug~us2~CX_1"] },
   { name: "Mastercard", tier: 1, tokens: ["mastercard~wd1~CorporateCareers", "mastercard~wd1~Campus"] },
@@ -75,7 +86,6 @@ export const WELL_KNOWN: readonly WellKnownEntry[] = [
   { name: "UPS", tier: 1, tokens: ["hcmportal~wd5~Search"] },
   { name: "Samsung Electronics", tier: 1, tokens: ["sec~wd3~Samsung_Careers"] },
   { name: "Unilever", tier: 1, tokens: ["unilever~wd3~Unilever_Experienced_Professionals", "unilever~wd3~Unilever_Early_Careers", "unilever~wd3~UK_TemporaryWorkersite"] },
-  { name: "LinkedIn", tier: 1, tokens: ["LinkedIn3"] },
   { name: "eBay", tier: 1, tokens: ["ebay~wd5~apply"] },
   // Tier 2
   { name: "Databricks", tier: 2, tokens: ["databricks"] },
@@ -99,12 +109,11 @@ export const WELL_KNOWN: readonly WellKnownEntry[] = [
   { name: "Notion", tier: 2, tokens: ["notion"] },
   { name: "Dropbox", tier: 2, tokens: ["dropbox"] },
   { name: "GitLab", tier: 2, tokens: ["gitlab"] },
-  { name: "Snapchat", tier: 2, tokens: ["snapchat~wd1~snap", "snapchat~wd1~sourced", "snapchat~wd1~referral19"] },
+  { name: "Snapchat", tier: 2, tokens: ["snapchat~wd1~snap"] },
   { name: "Zoom", tier: 2, tokens: ["zoom~wd5~Zoom"] },
   { name: "Twilio", tier: 2, tokens: ["twilio"] },
   { name: "Brex", tier: 2, tokens: ["brex"] },
   { name: "Plaid", tier: 2, tokens: ["plaid"] },
-  { name: "Duolingo", tier: 2, tokens: ["duolingo"] },
   { name: "ElevenLabs", tier: 2, tokens: ["elevenlabs"] },
   { name: "Zoox", tier: 2, tokens: ["zoox"] },
   { name: "Lucid Motors", tier: 2, tokens: ["lucidmotors"] },

@@ -31,7 +31,7 @@ export function DirectoryGlance({ glance, growthDays }: { glance: Glance; growth
           <Stat value={of(glance.remote, glance.measured)} label={t("companyProfile.directory.glanceRemote", "have remote roles")} />
         ) : null}
         {glance.measured > 0 ? (
-          <Stat value={of(glance.payMost, glance.measured)} label={t("companyProfile.directory.glancePay", "state pay on at least half of their roles")} />
+          <Stat value={of(glance.payMost, glance.measured)} label={t("companyProfile.directory.glancePay", "state pay on most of their roles")} />
         ) : null}
         {glance.topField ? (
           <Stat
