@@ -2,12 +2,32 @@
  * "WHAT CHANGED", WRITTEN FROM THE NUMBERS (no AI call). Pure, so a test
  * holds every sentence to the fixture that produced it.
  */
-import { fmt, num, obj, rows, type Row } from "./api";
+import { fmt, num, obj, partOf, rows, type PartState, type Row } from "./api";
+import { fillDays } from "./series";
 
-export interface Kpi { key: string; label: string; value: number; previous: number | null; series: number[]; good: "up" | "down"; definition: string }
+export type PartStatus = "ok" | "failed" | "absent";
 
-export function delta(value: number, previous: number | null): number | null {
-  if (previous === null || previous === 0) return null;
+export interface Kpi {
+  key: string; label: string;
+  /** null when its part failed or was not sent: shown as "failed" or "no data", never as 0. */
+  value: number | null;
+  /** null when there is nothing to compare with (compare off, failed, not comparable). */
+  previous: number | null;
+  series: number[];
+  /** The days the sparkline is laid on: the owner's zone, UTC (the source groups by UTC day), or none. */
+  seriesBasis: "zone" | "utc" | null;
+  good: "up" | "down"; definition: string;
+  /** The "all" part the number comes from, and its state. */
+  part: string; state: PartStatus; error?: string;
+  /** Whether the global filters narrow this number ("filtered") or the source cannot be filtered. */
+  filtered: boolean;
+  /** "all time" for a number that ignores the range. */
+  scope: "range" | "all time";
+  compare: "ok" | "failed" | "absent" | "off" | "n/a"; compareError?: string;
+}
+
+export function delta(value: number | null, previous: number | null): number | null {
+  if (value === null || previous === null || previous === 0) return null;
   return (value - previous) / previous;
 }
 
@@ -16,50 +36,82 @@ const trackerCount = (existing: Row, statuses: string[]) =>
 
 /** One definition per number; the tooltip shows it and docs/user-analytics-definitions.md repeats it. */
 export const DEFINITIONS: Record<string, string> = {
-  visitors: "Distinct people with any event in the range: a signed-in member counts once across devices, else one browser. Bot-flagged rows excluded when Humans only is on. From analytics_events.",
+  visitors: "Distinct people with any event in the range: a signed-in member counts once across devices, else one browser. Bot-flagged rows excluded when Humans only is on. The sparkline is distinct people per day, so its days do not add up to the total. From analytics_events.",
   members: "Distinct signed-in members with any event in the range. From analytics_events.user_id.",
-  sign_ups: "Accounts created in the range (auth.users.created_at).",
+  sessions: "Distinct visits (session ids) with any event in the range. From analytics_events.",
+  page_views: "page_view events in the range. From analytics_events.",
+  sign_ups: "Accounts created in the range (auth.users.created_at). The global filters do not apply: an account row has no source, country or device. Sparkline days are UTC.",
   searches: "Job board searches people ran on the site: a board_search event whose kind is search (typed words, a place or a filter; first page and Load more each count). Board loads with nothing chosen (browse) and lists other pages fill by themselves (listing: similar jobs, more at this employer) are left out unless All searches is on. Company-name suggestions while typing are never board searches. From analytics_events.",
   fits: "Check fits that returned a score (check_fit_scored).",
   saves: "Jobs saved to the tracker (job_saved).",
   applies: "Clicks out to an employer's application (apply_click).",
-  interviews: "Tracker rows now at Interviewing or Offer, all time (user_applications.status).",
-  mcp: "Connector calls in the range, every outcome (mcp_calls_daily).",
-  errors: "Front-end errors and failed calls to our functions (error, fetch_failed) plus server errors (error_telemetry).",
+  interviews: "Tracker rows now at Interviewing or Offer, all time (user_applications.status). Ignores the range and the filters.",
+  mcp: "Connector calls in the range, every outcome (mcp_calls_daily, whole UTC days the range touches). The global filters do not apply.",
+  errors: "Front-end errors and failed calls to our functions seen in visitors' browsers (error, fetch_failed events). From analytics_events, filtered like every event.",
+  server_errors: "Errors our edge functions logged (error_telemetry). The global filters do not apply.",
 };
 
-export function kpisOf(all: Row): Kpi[] {
-  const o = obj(all.overview), p = all.previous ? obj(all.previous) : null;
-  const ex = obj(all.existing), pex = all.previous_existing ? obj(all.previous_existing) : null;
-  const daily = rows(o.daily);
-  const series = (k: string) => daily.map((d) => num(d[k]));
-  const mcpDaily = rows(obj(all.agents).mcp_daily);
-  const signUps = obj(ex.sign_ups);
+export interface Previous { overview?: unknown; existing?: unknown; errors?: Record<string, string>; off?: boolean }
+
+/**
+ * The KPI tiles. `prev` is the like-for-like comparison period
+ * (range.ts comparisonRange) the page reads itself; without it the "all"
+ * answer's own previous/previous_existing parts are used.
+ */
+export function kpisOf(all: Row, prev?: Previous, days?: { zone?: string[]; utc?: string[] }): Kpi[] {
+  const ov = partOf(all, "overview"), ex = partOf(all, "existing"), ag = partOf(all, "agents");
+  const o = ov.state === "ok" ? obj(ov.data) : null;
+  const e = ex.state === "ok" ? obj(ex.data) : null;
+  const a = ag.state === "ok" ? obj(ag.data) : null;
+  const pv = prev ? (prev.errors?.overview ? { state: "failed" as const, error: prev.errors.overview } : prev.overview ? { state: "ok" as const, data: prev.overview } : { state: "absent" as const }) : partOf(all, "previous");
+  const pe = prev ? (prev.errors?.existing ? { state: "failed" as const, error: prev.errors.existing } : prev.existing ? { state: "ok" as const, data: prev.existing } : { state: "absent" as const }) : partOf(all, "previous_existing");
+  const p = pv.state === "ok" ? obj(pv.data) : null;
+  const pex = pe.state === "ok" ? obj(pe.data) : null;
+  const fillZone = (data: Row[], key: string) => (days?.zone ? fillDays(data, days.zone, [key]).rows : data).map((d) => num(d[key]));
+  const fillUtc = (data: Row[], key: string) => (days?.utc ? fillDays(data, days.utc, [key]).rows : data).map((d) => num(d[key]));
+  const daily = o ? rows(o.daily) : [];
+  const field = (src: Row | null, k: string): number | null => (src && src[k] !== undefined && src[k] !== null ? num(src[k]) : null);
+  const st = (s: PartState): { state: PartStatus; error?: string } => (s.state === "failed" ? { state: "failed", error: s.error } : { state: s.state });
+  const cmp = (s: PartState): Pick<Kpi, "compare" | "compareError"> =>
+    prev?.off ? { compare: "off" } : s.state === "failed" ? { compare: "failed", compareError: s.error } : { compare: s.state };
+
+  const fromOverview = (key: string, label: string, k: string, good: "up" | "down" = "up", seriesKey: string | null = k): Kpi => ({
+    key, label, value: field(o, k), previous: field(p, k), series: seriesKey ? fillZone(daily, seriesKey) : [], seriesBasis: seriesKey ? "zone" : null,
+    good, definition: DEFINITIONS[key], part: "overview", ...st(ov), filtered: true, scope: "range", ...cmp(pv),
+  });
+  const signUps = e ? obj(e.sign_ups) : null;
   const prevSignUps = pex ? obj(pex.sign_ups) : null;
-  const serverErrors = rows(ex.server_errors).reduce((a, r) => a + num(r.n), 0);
-  const prevServerErrors = pex ? rows(pex.server_errors).reduce((a, r) => a + num(r.n), 0) : 0;
-  const k = (key: string, label: string, value: number, previous: number | null, s: number[], good: "up" | "down" = "up"): Kpi =>
-    ({ key, label, value, previous, series: s, good, definition: DEFINITIONS[key] });
+  const serverErrors = e && Array.isArray(e.server_errors) ? rows(e.server_errors).reduce((acc, r) => acc + num(r.n), 0) : null;
+  const prevServerErrors = pex && Array.isArray(pex.server_errors) ? rows(pex.server_errors).reduce((acc, r) => acc + num(r.n), 0) : null;
+  const mcpDaily = a && Array.isArray(a.mcp_daily) ? rows(a.mcp_daily) : null;
   return [
-    k("visitors", "Visitors", num(o.actors), p ? num(p.actors) : null, series("actors")),
-    k("members", "Signed-in members", num(o.members), p ? num(p.members) : null, series("members")),
-    k("sign_ups", "Sign-ups", num(signUps.in_range), prevSignUps ? num(prevSignUps.in_range) : null, rows(signUps.daily).map((d) => num(d.n))),
-    k("searches", "Searches", num(o.searches), p ? num(p.searches) : null, series("searches")),
-    k("fits", "Check fits", num(o.fits), p ? num(p.fits) : null, series("fits")),
-    k("saves", "Jobs saved", num(o.saves), p ? num(p.saves) : null, series("saves")),
-    k("applies", "Apply clicks", num(o.applies), p ? num(p.applies) : null, series("applies")),
-    k("interviews", "Interviews + offers", trackerCount(ex, ["interviewing", "offer"]), null, []),
-    k("mcp", "MCP calls", mcpDaily.reduce((a, d) => a + num(d.calls), 0), null, mcpDaily.map((d) => num(d.calls))),
-    k("errors", "Errors", num(o.errors) + serverErrors, p ? num(p.errors) + prevServerErrors : null, series("errors"), "down"),
+    fromOverview("visitors", "Visitors", "actors"),
+    fromOverview("members", "Signed-in members", "members"),
+    fromOverview("sessions", "Visits", "sessions", "up", null),
+    fromOverview("page_views", "Page views", "page_views"),
+    fromOverview("searches", "Searches", "searches"),
+    fromOverview("fits", "Check fits", "fits"),
+    fromOverview("saves", "Jobs saved", "saves"),
+    fromOverview("applies", "Apply clicks", "applies"),
+    { key: "sign_ups", label: "Sign-ups", value: signUps && signUps.in_range !== undefined ? num(signUps.in_range) : null, previous: prevSignUps && prevSignUps.in_range !== undefined ? num(prevSignUps.in_range) : null,
+      series: signUps ? fillUtc(rows(signUps.daily), "n") : [], seriesBasis: "utc", good: "up", definition: DEFINITIONS.sign_ups, part: "existing", ...st(ex), filtered: false, scope: "range", ...cmp(pe) },
+    { key: "interviews", label: "Interviews + offers", value: e && Array.isArray(e.tracker) ? trackerCount(e, ["interviewing", "offer"]) : null, previous: null, series: [], seriesBasis: null,
+      good: "up", definition: DEFINITIONS.interviews, part: "existing", ...st(ex), filtered: false, scope: "all time", compare: "n/a" },
+    { key: "mcp", label: "MCP calls", value: mcpDaily ? mcpDaily.reduce((acc, d) => acc + num(d.calls), 0) : null, previous: null, series: mcpDaily ? fillUtc(mcpDaily, "calls") : [], seriesBasis: "utc",
+      good: "up", definition: DEFINITIONS.mcp, part: "agents", ...st(ag), filtered: false, scope: "range", compare: "n/a" },
+    fromOverview("errors", "Front-end errors", "errors", "down"),
+    { key: "server_errors", label: "Server errors", value: serverErrors, previous: prevServerErrors, series: [], seriesBasis: null, good: "down", definition: DEFINITIONS.server_errors,
+      part: "existing", ...st(ex), filtered: false, scope: "range", ...cmp(pe) },
   ];
 }
 
 export interface Callout { tone: "good" | "bad" | "info"; text: string }
 
-export function calloutsOf(all: Row): Callout[] {
+export function calloutsOf(all: Row, prev?: Previous): Callout[] {
   const out: Callout[] = [];
-  for (const k of kpisOf(all)) {
+  for (const k of kpisOf(all, prev)) {
     const d = delta(k.value, k.previous);
+    if (k.value === null) continue;
     if (d === null || Math.abs(d) < 0.2 || Math.abs(k.value - (k.previous ?? 0)) < 5) continue;
     const rose = d > 0;
     const good = (rose && k.good === "up") || (!rose && k.good === "down");
@@ -85,9 +137,12 @@ export function calloutsOf(all: Row): Callout[] {
     if (!worst || keep < worst.keep) worst = { from: String(funnel[i - 1].step), to: String(funnel[i].step), keep };
   }
   if (worst) out.push({ tone: worst.keep < 0.2 ? "bad" : "info", text: `Biggest funnel drop: ${worst.from} → ${worst.to} keeps ${Math.round(worst.keep * 100)}% of people.` });
+  // Share of the range's distinct visitors (overview.actors), the same base as
+  // the Visitors tile: a person who came twice from two sources is in both
+  // rows, so the rows' sum is not a head count and is never the denominator.
   const sources = rows(all.sources).filter((r) => r.key !== "(none)");
-  const totalSrc = sources.reduce((a, r) => a + num(r.actors), 0);
-  if (sources.length && totalSrc > 0) out.push({ tone: "info", text: `Most visitors came from ${String(sources[0].key)} (${Math.round((num(sources[0].actors) / totalSrc) * 100)}%).` });
+  const visitors = num(obj(all.overview).actors);
+  if (sources.length && visitors > 0) out.push({ tone: "info", text: `Most visitors came from ${String(sources[0].key)}: ${fmt(sources[0].actors)} of ${fmt(visitors)} visitors (${Math.round((num(sources[0].actors) / visitors) * 100)}%) had a visit from it.` });
   const countries = rows(all.countries).filter((r) => r.key !== "(none)");
   if (countries.length) out.push({ tone: "info", text: `Top country: ${String(countries[0].key)} with ${fmt(countries[0].actors)} visitors.` });
   const errs = rows(obj(all.health).errors);
