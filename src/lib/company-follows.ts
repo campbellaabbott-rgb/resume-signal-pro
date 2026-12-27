@@ -34,7 +34,7 @@ import { writeWithDigestLocale } from "@/lib/saved-search-locale";
 import { companiesOf, type JobSearchParams } from "@/lib/job-search-params";
 import { SEARCHES_CHANGED_EVENT } from "@/lib/account-job-actions";
 import { isCollidedToken } from "@/lib/board-collisions";
-import { withTimeout } from "@/lib/account-reads";
+import { isTimeout, withTimeout } from "@/lib/account-reads";
 import { readSavedSearches } from "@/lib/saved-searches-read";
 
 /** The most saved searches an account holds (owner_row_cap): the read takes them all. */
@@ -98,7 +98,8 @@ export const followableToken = (token: string | null | undefined): token is stri
 export const FOLLOW_READ_TTL_MS = 10 * 60 * 1000;
 export const followReads = new Map<string, { at: number; p: Promise<unknown> }>();
 
-export type FollowState = { status: "idle" | "loading" | "ok" | "failed"; rows: FollowRow[] };
+/** `timedOut`: the failed read was the 15-second timeout, not a refusal (round 12: the card retries only a quick failure). */
+export type FollowState = { status: "idle" | "loading" | "ok" | "failed"; rows: FollowRow[]; timedOut?: boolean };
 let state: FollowState = { status: "idle", rows: [] };
 const listeners = new Set<() => void>();
 let readSeq = 0;
@@ -134,8 +135,8 @@ export async function loadFollows(): Promise<void> {
     if (error || !Array.isArray(data)) { set({ status: "failed", rows: state.rows }); return; }
     // A row missing its id or params is skipped, never a crash.
     set({ status: "ok", rows: (data as Array<Partial<FollowRow> | null>).filter((r): r is FollowRow => !!r && typeof r.id === "string" && isFollow(r.params)) });
-  } catch {
-    if (seq === readSeq) set({ status: "failed", rows: state.rows });
+  } catch (e) {
+    if (seq === readSeq) set({ status: "failed", rows: state.rows, timedOut: isTimeout(e) });
   }
 }
 

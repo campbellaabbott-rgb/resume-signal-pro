@@ -9,6 +9,8 @@
  *             at once (no paste, no AI).
  *  - kit:     "Make my application kit" opens the row's Details, where the kit is.
  * All done: "Ready to apply", and the posting's own link when the row has one.
+ * A row with no link (added by hand, round 12) gets "I applied: mark it" instead,
+ * so the line still ends in one tap that moves the row.
  */
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -27,9 +29,11 @@ export interface ApplyReadyLineProps {
   onCheckFit: () => void;
   onKit: () => void;
   onApplyOpen?: () => void;
+  /** Moves the row to Applied: offered when the row has no posting link to open (round 12). */
+  onMarkApplied?: () => void;
 }
 
-export function ApplyReadyLine({ rowId, row, hasResume, kitOffered, checking, applyUrl, onPaste, onCheckFit, onKit, onApplyOpen }: ApplyReadyLineProps) {
+export function ApplyReadyLine({ rowId, row, hasResume, kitOffered, checking, applyUrl, onPaste, onCheckFit, onKit, onApplyOpen, onMarkApplied }: ApplyReadyLineProps) {
   const { t } = useTranslation();
   const ready = applyReadySteps(row, { hasResume, kitOffered });
   if (!ready) return null;
@@ -51,6 +55,8 @@ export function ApplyReadyLine({ rowId, row, hasResume, kitOffered, checking, ap
       case "kit": return <button type="button" onClick={onKit} className={btn}>{t("accountView.readyDoKit", "Make my application kit")}</button>;
       default: return applyUrl
         ? <a href={applyUrl} target="_blank" rel="noopener noreferrer" onClick={onApplyOpen} className={btn}>{t("accountView.readyDoApply", "Open the posting to apply")}<ExternalLink className="w-3 h-3" aria-hidden="true" /></a>
+        : onMarkApplied
+        ? <button type="button" onClick={onMarkApplied} className={btn} data-track="account-ready-mark-applied">{t("accountView.readyDoMarkApplied", "I applied: mark it")}</button>
         : null;
     }
   })();

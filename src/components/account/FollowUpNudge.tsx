@@ -15,9 +15,10 @@ import { useTranslation } from "react-i18next";
 import { Copy, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import { date as fmtDate } from "@/lib/format";
-import { daysQuiet, followUpDraft, needsFollowUp, type FollowUpRow } from "@/lib/follow-up";
+import { daysQuiet, needsFollowUp, type FollowUpRow } from "@/lib/follow-up";
+import { namedFollowUpDraft } from "@/lib/follow-up-queue";
 
-export interface NudgeRow extends FollowUpRow { id: string; company: string | null; role: string | null }
+export interface NudgeRow extends FollowUpRow { id: string; company: string | null; role: string | null; notes?: string | null }
 
 export function FollowUpNudge({ app, onMarked, now }: { app: NudgeRow; onMarked: (id: string) => void; now?: number }) {
   const { t, i18n } = useTranslation();
@@ -29,7 +30,8 @@ export function FollowUpNudge({ app, onMarked, now }: { app: NudgeRow; onMarked:
   // row moved back to Applied is not the day the person applied: with no
   // applied_at the letter names no date.
   const when = app.applied_at ? fmtDate(app.applied_at, { lng: i18n.language }) : "";
-  const draft = followUpDraft((k, d, o) => t(k, d, o) as string, app,
+  // The recruiter by name when the row's notes name them (round 12, lib/follow-up-queue).
+  const { draft } = namedFollowUpDraft((k, d, o) => t(k, d, o) as string, app,
     when ? t("accountView.followUpWhen", " on {{date}}", { date: when }) : "");
   // No clipboard (an older browser, a page not served over https) throws
   // before any promise exists: it is the same "copy it by hand" answer.

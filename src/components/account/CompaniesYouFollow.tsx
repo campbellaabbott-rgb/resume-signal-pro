@@ -54,6 +54,9 @@ import { useGrowthVerdicts } from "@/components/account/TrackerRowIntel";
 import { LayoffFilingChip, useEmployerLayoffFilings, type LayoffFiling } from "@/components/jobs/LayoffFilingLine";
 import type { FillCurve } from "@/lib/board-job";
 
+/** How long the card waits before its one quiet retry of a failed first read (round 12). */
+export const FOLLOW_RETRY_MS = 1200;
+
 /** A filing shows when it was made public within this many days. */
 export const FOLLOW_LAYOFF_DAYS = 90;
 
@@ -468,7 +471,7 @@ function FollowedCompany({ row, role, ready = true, hasResume = false, hiring, r
           <span className="text-xs text-muted-foreground" data-follow-fit-only>{t("settingsCards.follow.mailFitOnly", "Only roles that fit your résumé")}</span>
         )}
         <button type="button" onClick={() => void drop()} disabled={busy}
-          aria-label={t("accountView.unfollowLabel", "Stop following {{company}}", { company: name })}
+          aria-label={t("accountView.unfollowLabel", "Unfollow: {{company}}", { company: name })}
           className="inline-flex min-h-9 coarse:min-h-11 items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground disabled:cursor-default">
           <X className="w-3.5 h-3.5" /> {t("accountView.unfollow", "Unfollow")}
         </button>
@@ -480,7 +483,7 @@ function FollowedCompany({ row, role, ready = true, hasResume = false, hiring, r
 /** `verdict` is the board page's own hiring verdict, handed in by the account page (a component cannot import the board page). */
 export function CompaniesYouFollow({ userId, role: givenRole, verdict }: { userId: string; role?: string | null; verdict: HiringVerdictFn }) {
   const { t } = useTranslation();
-  const { status, rows: followed } = useFollows(userId);
+  const { status, rows: followed, timedOut } = useFollows(userId);
   // A follow deleted under Saved searches leaves this list at once, not when its Undo runs out (acct round 3).
   const hidden = useHiddenSavedSearches();
   const rows = useMemo(() => (hidden.size ? followed.filter((r) => !hidden.has(r.id)) : followed), [followed, hidden]);
@@ -491,6 +494,25 @@ export function CompaniesYouFollow({ userId, role: givenRole, verdict }: { userI
   const curveOf = curves.curveOf;
   const growthOf = useGrowthVerdicts(leads);
   const layoffOf = useEmployerLayoffFilings(leads);
+  /*
+   * ONE QUIET RETRY BEFORE THE ERROR (round 12). The first read of the page
+   * can lose to the other reads the Applications view sends at the same
+   * moment (withTimeout), and "We couldn't load the companies you follow"
+   * showed though Try again then loaded at once. A first failure with
+   * nothing held asks once more by itself after a short wait, still saying
+   * "Loading"; only a second failure shows the error and its Try again.
+   * A read that already waited out the 15-second timeout is not asked again
+   * by itself: the error and Try again show at once.
+   */
+  const retried = useRef(false);
+  const [retrying, setRetrying] = useState(false);
+  useEffect(() => {
+    if (status !== "failed" || rows.length > 0 || retried.current || timedOut) return;
+    retried.current = true;
+    setRetrying(true);
+    const tm = setTimeout(() => { void loadFollows().finally(() => setRetrying(false)); }, FOLLOW_RETRY_MS);
+    return () => { clearTimeout(tm); setRetrying(false); };
+  }, [status, rows.length, timedOut]);
   return (
     <section id="companies" data-testid="companies-you-follow" className="rounded-2xl border border-border bg-card p-4 sm:p-5 mb-6 scroll-mt-28">
       <div className="flex items-center gap-2 mb-1">
@@ -499,7 +521,7 @@ export function CompaniesYouFollow({ userId, role: givenRole, verdict }: { userI
         {rows.length > 0 && <span className="ml-auto text-xs text-muted-foreground">{t("accountView.followCount", "{{count}} followed", { count: rows.length })}</span>}
       </div>
       <p className="text-xs text-muted-foreground">{t("accountView.followSub", "Employers you want to work for: whether they are hiring, what is open in your line of work, what is new since you last looked, and any layoff filing in the last 90 days.")}</p>
-      {status === "failed" && rows.length === 0 ? (
+      {status === "failed" && rows.length === 0 && !retrying && (retried.current || timedOut) ? (
         <div className="mt-3" role="status">
           <p className="text-sm text-muted-foreground mb-2">{t("accountView.followLoadFailed", "We couldn't load the companies you follow. Nothing is lost.")}</p>
           <button type="button" onClick={() => void loadFollows()} className="text-xs font-semibold text-primary hover:underline">{t("accountView.jfyRetry", "Try again")}</button>
