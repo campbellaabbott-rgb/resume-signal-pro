@@ -4675,7 +4675,7 @@ export { fieldWeeks } from "../src/lib/field-weeks";
         // GEO-1107-05: the brand in the title and the H1 ("Ghost Job Index"
         // is another site's name too), and the title's question answered in
         // the first sentence under the H1, from the page's own figures.
-        title: "Resume Booster Ghost Job Index: how many postings are real?",
+        title: "Resume Booster Ghost Job Index: how long postings stay up",
         description: DATA_FIGURES.ghost.desc ?? (RECHECK_FRESH
           ? "How many roles are open, how long postings stay up, how often they come down, and a daily re-check against employers' own systems."
           : `How many roles are open, how long postings stay up, how often they come down, and a re-check against employers' own systems, ${RECHECK_SCHEDULE}.`),
@@ -5900,7 +5900,7 @@ export { fieldWeeks } from "../src/lib/field-weeks";
     const lines = [];
     lines.push("# Resume Booster — full text for AI/answer engines");
     lines.push("");
-    lines.push(`> A live job board of jobs straight from employers' own hiring systems (resumebooster.work), with a free diagnostic résumé scanner at https://resumebooster.work/resume-checker: ATS score with a point-by-point audit trail, every quoted finding verified against the actual document, per-vendor parsing checks (Workday, Greenhouse, Lever, iCIMS), keyword expectations sourced from the U.S. Department of Labor's O*NET database. ${NIND} industries, an interface in ${UI_LANGUAGES} languages, native Spanish résumé detection. Free scan, no signup; the résumé text is deleted after 24 hours and the report that quotes it after 7 days. See /llms.txt for the short overview.`);
+    lines.push(`> A live job board of jobs straight from employers' own hiring systems (resumebooster.work), with a free diagnostic résumé scanner at https://resumebooster.work/resume-checker: ATS score with a point-by-point audit trail, every quoted finding verified against the actual document, per-vendor parsing checks (Workday, Greenhouse, Lever, iCIMS), keyword expectations from the U.S. Department of Labor's O*NET database where the industry has an entry, otherwise model-written and labelled so. ${NIND} industries, an interface in ${UI_LANGUAGES} languages, native Spanish résumé detection. Free scan, no signup; the résumé text is deleted after 24 hours and the report that quotes it after 7 days. See /llms.txt for the short overview.`);
     // A corpus line in the file answer engines quote is a live reading or
     // nothing: a snapshot-fed bake prints no board total here (L4-03).
     if (BOARD_TOTAL && facetsSource !== "snapshot") {
