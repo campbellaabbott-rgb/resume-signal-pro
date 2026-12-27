@@ -19,7 +19,10 @@ import * as O from "./oracle";
 import { canon, pick } from "./compare";
 import { addDays, dayIn, midnightIn } from "@/pages/admin/analytics/range";
 
-const SEEDS = [11, 2026, 90210];
+// CI runs one seed over a sample of ranges and filters (well under a minute);
+// ANALYTICS_DEEP=1 runs three seeds over every range and filter (~6 minutes).
+const DEEP = process.env.ANALYTICS_DEEP === "1";
+const SEEDS = DEEP ? [11, 2026, 90210] : [2026];
 const FILTERS: O.Filter[] = [
   {}, { humans_only: false }, { country: "de" }, { device: "mobile" }, { source: "email" },
   { signed_in: "yes", tz: "Europe/Berlin" }, { signed_in: "no", all_searches: true }, { tz: "UTC", humans_only: false },
@@ -39,9 +42,11 @@ const eq = (got: unknown, want: unknown, label: string) => expect(canon(pick(got
 const f$ = (f: O.Filter) => JSON.stringify(f);
 
 /** Every reader against the oracle, for every range and filter. */
-async function checkAll(db: PGlite, model: O.Row[], phase: string) {
-  for (const [from, to] of RANGES) {
-    for (const f of FILTERS) {
+async function checkAll(db: PGlite, model: O.Row[], phase: string, combos: Array<[number, number]>) {
+  for (const [ri, fi] of DEEP ? RANGES.flatMap((_, r) => FILTERS.map((_, k) => [r, k] as [number, number])) : combos) {
+    const [from, to] = RANGES[ri];
+    const f = FILTERS[fi];
+    {
       const L = `${phase} ${from.slice(5, 16)}→${to.slice(5, 16)} ${f$(f)}`;
       const P = [from, to, f$(f)];
       eq(await one(db, "SELECT public.analytics_overview($1, $2, $3::jsonb) AS x", P), O.overview(model, from, to, f), `overview ${L}`);
@@ -124,7 +129,7 @@ for (const seed of SEEDS) {
     it("before the rollup catches up: every reader equals the oracle", { timeout: 600_000 }, async () => {
       const model = await stored(db);
       expect(O.ingestModel([...early, ...middle]).length).toBe(model.length);
-      await checkAll(db, model, "unrolled");
+      await checkAll(db, model, "unrolled", [[0, 0], [1, 5], [2, 3], [0, 6]]);
       await checkRollup(db, model, "unrolled");
     });
 
@@ -133,7 +138,7 @@ for (const seed of SEEDS) {
       const model = await stored(db);
       const days = await checkRollup(db, model, "rolled");
       for (const day of days) expect((await one<{ clean: boolean }>(db, "SELECT public.analytics_rollup_check($1::date) AS x", [day])).clean, day).toBe(true);
-      await checkAll(db, model, "rolled");
+      await checkAll(db, model, "rolled", [[0, 1], [2, 2], [1, 7]]);
     });
 
     it("late rows, resends and back-fills on rolled-up days: still exact before and after the next rollup", { timeout: 600_000 }, async () => {
@@ -149,7 +154,7 @@ for (const seed of SEEDS) {
         const dirty = await one<boolean>(db, "SELECT NOT public.analytics_rollup_check($1::date)->>'clean' = 'true' AS x", [dayIn(NY, O.T(old))]);
         expect(dirty, "a back-filled day is marked stale").toBe(true);
       }
-      await checkAll(db, model, "late");
+      await checkAll(db, model, "late", [[0, 0], [2, 4]]);
       await db.query("SELECT public.analytics_rollup_recent()");
       model = await stored(db);
       await checkRollup(db, model, "late+rolled");

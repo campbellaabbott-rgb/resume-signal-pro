@@ -1207,6 +1207,196 @@ BEGIN
 END;
 $$;
 
+-- ── sessions: one row per visit ─────────────────────────────────────────────
+-- Sessions with an event in scope; their first and last event in the range
+-- ((at, seq, event_id) order), seconds between, events, page views, entry
+-- and exit page (first and last page view), bounce (one page view, nothing
+-- else done but passive events), and source, device and country from the
+-- first event. Newest first; with analytics_session_lengths' distribution.
+CREATE OR REPLACE FUNCTION public.analytics_sessions(p_from timestamptz, p_to timestamptz,
+  p_filter jsonb DEFAULT '{}'::jsonb, p_limit integer DEFAULT 100)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+SET statement_timeout = '25s'
+AS $$
+DECLARE
+  v_lim integer := least(greatest(coalesce(p_limit, 100), 1), 1000);
+  v jsonb;
+BEGIN
+  WITH s AS (
+    SELECT * FROM public.analytics_scope(p_from, p_to, p_filter) WHERE session_id IS NOT NULL
+  ), firstev AS (
+    SELECT DISTINCT ON (session_id) session_id, public.analytics_actor(user_id, visitor_id) AS actor, visitor_id,
+           source_class, device, country, at AS started_at
+      FROM s ORDER BY session_id, at, coalesce(seq, 0), event_id
+  ), agg AS (
+    SELECT session_id, max(at) AS ended_at, count(*) AS events, count(*) FILTER (WHERE name = 'page_view') AS pages,
+           count(*) FILTER (WHERE name <> 'page_view' AND NOT public.analytics_passive(name)) AS acts,
+           max(user_id::text)::uuid AS user_id
+      FROM s GROUP BY 1
+  ), ent AS (
+    SELECT DISTINCT ON (session_id) session_id, coalesce(route, '(none)') AS entry
+      FROM s WHERE name = 'page_view' ORDER BY session_id, at, coalesce(seq, 0), event_id
+  ), ex AS (
+    SELECT DISTINCT ON (session_id) session_id, coalesce(route, '(none)') AS exit
+      FROM s WHERE name = 'page_view' ORDER BY session_id, at DESC, coalesce(seq, 0) DESC, event_id DESC
+  ), per AS (
+    SELECT f.session_id, f.actor, f.visitor_id, a.user_id, f.started_at, a.ended_at,
+           extract(epoch FROM a.ended_at - f.started_at)::double precision AS duration_s, a.events, a.pages,
+           ent.entry, ex.exit, (a.pages = 1 AND a.acts = 0) AS bounced, f.source_class, f.device, f.country
+      FROM firstev f JOIN agg a USING (session_id) LEFT JOIN ent USING (session_id) LEFT JOIN ex USING (session_id)
+  )
+  SELECT jsonb_build_object(
+    'sessions', (SELECT count(*) FROM per),
+    'with_page_view', (SELECT count(*) FROM per WHERE pages > 0),
+    'bounces', (SELECT count(*) FILTER (WHERE bounced) FROM per),
+    'bounce_rate', (SELECT CASE WHEN count(*) FILTER (WHERE pages > 0) = 0 THEN NULL
+                     ELSE round(count(*) FILTER (WHERE bounced)::numeric / count(*) FILTER (WHERE pages > 0), 4) END FROM per),
+    'by_source', (SELECT coalesce(jsonb_agg(t ORDER BY t.sessions DESC, t.key), '[]'::jsonb) FROM (
+        SELECT coalesce(source_class, '(none)') AS key, count(*) AS sessions, count(*) FILTER (WHERE bounced) AS bounces,
+               percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_s) AS median_s FROM per GROUP BY 1) t),
+    'by_device', (SELECT coalesce(jsonb_agg(t ORDER BY t.sessions DESC, t.key), '[]'::jsonb) FROM (
+        SELECT coalesce(device, '(none)') AS key, count(*) AS sessions, count(*) FILTER (WHERE bounced) AS bounces,
+               percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_s) AS median_s FROM per GROUP BY 1) t),
+    'distribution', public.analytics_session_lengths(p_from, p_to, p_filter),
+    'list', (SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.started_at DESC, t.session_id), '[]'::jsonb) FROM (
+        SELECT * FROM per ORDER BY started_at DESC, session_id LIMIT v_lim) t))
+    INTO v;
+  RETURN v;
+END;
+$$;
+
+-- ── raw events, a keyset page at a time ─────────────────────────────────────
+-- v1's analytics_raw pages by a strict time cursor, so rows sharing the last
+-- row's time are skipped (A-11). This pages by (at, event_id), newest first:
+-- pass the last row's at and event_id; both NULL is the first page.
+CREATE OR REPLACE FUNCTION public.analytics_raw_page(p_from timestamptz, p_to timestamptz, p_filter jsonb DEFAULT '{}'::jsonb,
+  p_name text DEFAULT NULL, p_before_at timestamptz DEFAULT NULL, p_before_id uuid DEFAULT NULL, p_limit integer DEFAULT 200)
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+SET statement_timeout = '25s'
+AS $$
+  WITH page AS (
+    SELECT * FROM public.analytics_scope(p_from, CASE WHEN p_before_at IS NULL THEN p_to ELSE least(p_to, p_before_at + interval '1 microsecond') END, p_filter) s
+     WHERE (p_name IS NULL OR s.name = p_name)
+       AND (p_before_at IS NULL OR (s.at, s.event_id) < (p_before_at, coalesce(p_before_id, 'ffffffff-ffff-ffff-ffff-ffffffffffff'::uuid)))
+     ORDER BY s.at DESC, s.event_id DESC LIMIT least(greatest(coalesce(p_limit, 200), 1), 1000)
+  )
+  SELECT jsonb_build_object(
+    'events', coalesce((SELECT jsonb_agg(to_jsonb(t) - 'received_at' ORDER BY t.at DESC, t.event_id DESC) FROM page t), '[]'::jsonb),
+    'next', (SELECT jsonb_build_object('before_at', t.at, 'before_id', t.event_id) FROM page t ORDER BY t.at, t.event_id LIMIT 1))
+$$;
+
+-- ── everything already held: sign-ups by the owner's day (A-12) ─────────────
+-- v1's answer, field for field, with the sign-up trend counted in the
+-- owner's days like every other trend, and the board rollup's day range no
+-- longer reading the UTC day after a range that ends at midnight (A-08).
+-- mcp_calls_daily, api_usage and job_board_search_rollup are stored as UTC
+-- days by their writers and cannot be re-cut here: they stay UTC days.
+CREATE OR REPLACE FUNCTION public.analytics_existing(p_from timestamptz, p_to timestamptz)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  out jsonb := '{}'::jsonb;
+  v jsonb;
+  d_from date := (p_from AT TIME ZONE 'UTC')::date;
+  d_to date := ((p_to - interval '1 microsecond') AT TIME ZONE 'UTC')::date;
+BEGIN
+  IF to_regclass('public.ab_test_events') IS NOT NULL THEN
+    EXECUTE $q$SELECT coalesce(jsonb_agg(t ORDER BY t.events DESC, t.test_name, t.variant, t.event_type), '[]'::jsonb) FROM (
+      SELECT test_name, variant, event_type, count(*) AS events, count(DISTINCT visitor_id) AS visitors
+        FROM public.ab_test_events WHERE created_at >= $1 AND created_at < $2
+       GROUP BY 1, 2, 3 ORDER BY 4 DESC, 1, 2, 3 LIMIT 500) t$q$ INTO v USING p_from, p_to;
+    out := out || jsonb_build_object('ab_events', v);
+  END IF;
+  IF to_regclass('public.checkout_starts') IS NOT NULL THEN
+    EXECUTE $q$SELECT coalesce(jsonb_agg(t ORDER BY t.starts DESC, t.product_type, t.origin_path), '[]'::jsonb) FROM (
+      SELECT product_type, coalesce(origin_path, '') AS origin_path, count(*) AS starts,
+             count(DISTINCT visitor_id) AS visitors, sum(coalesce(amount_cents, 0)) AS amount_cents
+        FROM public.checkout_starts WHERE created_at >= $1 AND created_at < $2
+       GROUP BY 1, 2 ORDER BY 3 DESC, 1, 2 LIMIT 200) t$q$ INTO v USING p_from, p_to;
+    out := out || jsonb_build_object('checkout_starts', v);
+  END IF;
+  IF to_regclass('public.error_telemetry') IS NOT NULL THEN
+    EXECUTE $q$SELECT coalesce(jsonb_agg(t ORDER BY t.n DESC, t.function_name, t.error_type, t.error_code), '[]'::jsonb) FROM (
+      SELECT coalesce(function_name, '') AS function_name, error_type, error_code, max(http_status) AS http_status,
+             count(*) AS n, max(created_at) AS last_at
+        FROM public.error_telemetry WHERE created_at >= $1 AND created_at < $2
+       GROUP BY 1, 2, 3 ORDER BY 5 DESC, 1, 2, 3 LIMIT 200) t$q$ INTO v USING p_from, p_to;
+    out := out || jsonb_build_object('server_errors', v);
+  END IF;
+  IF to_regclass('public.scan_metrics') IS NOT NULL THEN
+    EXECUTE $q$SELECT coalesce(jsonb_agg(t ORDER BY t.scans DESC, t.scan_type, t.status), '[]'::jsonb) FROM (
+      SELECT scan_type, status, count(*) AS scans, count(DISTINCT visitor_id) AS visitors,
+             round(avg(duration_ms)) AS avg_ms, round(avg(response_score)) AS avg_score
+        FROM public.scan_metrics WHERE created_at >= $1 AND created_at < $2 AND scan_type <> 'heartbeat'
+       GROUP BY 1, 2) t$q$ INTO v USING p_from, p_to;
+    out := out || jsonb_build_object('scans', v);
+  END IF;
+  IF to_regclass('public.job_board_search_clicks') IS NOT NULL THEN
+    EXECUTE $q$SELECT coalesce(jsonb_agg(t ORDER BY t.clicks DESC, t.kind), '[]'::jsonb) FROM (
+      SELECT kind, count(*) AS clicks, count(DISTINCT search_id) AS searches, round(avg(position), 1) AS avg_position
+        FROM public.job_board_search_clicks WHERE at >= $1 AND at < $2 GROUP BY 1) t$q$ INTO v USING p_from, p_to;
+    out := out || jsonb_build_object('board_clicks', v);
+  END IF;
+  IF to_regclass('public.job_board_search_misses') IS NOT NULL THEN
+    EXECUTE $q$SELECT coalesce(jsonb_agg(t ORDER BY t.n DESC, t.q, t.location, t.src), '[]'::jsonb) FROM (
+      SELECT lower(btrim(q)) AS q, lower(btrim(location)) AS location, src, count(*) AS n
+        FROM public.job_board_search_misses WHERE at >= $1 AND at < $2
+       GROUP BY 1, 2, 3 ORDER BY 4 DESC, 1, 2, 3 LIMIT 200) t$q$ INTO v USING p_from, p_to;
+    out := out || jsonb_build_object('board_misses', v);
+  END IF;
+  IF to_regclass('public.job_board_search_rollup') IS NOT NULL THEN
+    EXECUTE $q$SELECT coalesce(jsonb_agg(t ORDER BY t.day), '[]'::jsonb) FROM (
+      SELECT day, sum(searches) AS searches, sum(zero_results) AS zero_results, sum(clicked_searches) AS clicked_searches,
+             sum(distinct_queries) AS distinct_queries
+        FROM public.job_board_search_rollup
+       WHERE day >= $1 AND day <= $2 GROUP BY 1) t$q$ INTO v USING d_from, d_to;
+    out := out || jsonb_build_object('board_rollup', v);
+  END IF;
+  IF to_regclass('public.user_applications') IS NOT NULL THEN
+    EXECUTE $q$SELECT coalesce(jsonb_agg(t ORDER BY t.rows DESC, t.status), '[]'::jsonb) FROM (
+      SELECT status, count(*) AS rows, count(DISTINCT user_id) AS members,
+             count(*) FILTER (WHERE created_at >= $1 AND created_at < $2) AS added_in_range
+        FROM public.user_applications GROUP BY 1) t$q$ INTO v USING p_from, p_to;
+    out := out || jsonb_build_object('tracker', v);
+  END IF;
+  IF to_regclass('public.user_job_searches') IS NOT NULL THEN
+    EXECUTE $q$SELECT jsonb_build_object('created', count(*) FILTER (WHERE created_at >= $1 AND created_at < $2),
+                                         'total', count(*), 'members', count(DISTINCT user_id))
+                 FROM public.user_job_searches$q$ INTO v USING p_from, p_to;
+    out := out || jsonb_build_object('saved_searches', v);
+  END IF;
+  IF to_regclass('public.job_alerts') IS NOT NULL THEN
+    EXECUTE $q$SELECT coalesce(jsonb_agg(t ORDER BY t.alerts DESC, t.status), '[]'::jsonb) FROM (
+      SELECT status, count(*) AS alerts, count(*) FILTER (WHERE created_at >= $1 AND created_at < $2) AS created_in_range
+        FROM public.job_alerts GROUP BY 1) t$q$ INTO v USING p_from, p_to;
+    out := out || jsonb_build_object('email_alerts', v);
+  END IF;
+  IF to_regclass('auth.users') IS NOT NULL THEN
+    EXECUTE $q$SELECT jsonb_build_object(
+        'total', (SELECT count(*) FROM auth.users),
+        'in_range', (SELECT count(*) FROM auth.users WHERE created_at >= $1 AND created_at < $2),
+        'tz', $3,
+        'daily', (SELECT coalesce(jsonb_agg(t ORDER BY t.day), '[]'::jsonb) FROM (
+                    SELECT (created_at AT TIME ZONE $3)::date AS day, count(*) AS n FROM auth.users
+                     WHERE created_at >= $1 AND created_at < $2 GROUP BY 1) t))$q$ INTO v USING p_from, p_to, public.analytics_owner_tz();
+    out := out || jsonb_build_object('sign_ups', v);
+  END IF;
+  RETURN out;
+END;
+$$;
+
 -- ── one-time repair and rebuild ─────────────────────────────────────────────
 -- A browser that took a tab's rows on Accept under v1 kept its own, later,
 -- first-seen time (A-05): every browser's first and last seen and count are
