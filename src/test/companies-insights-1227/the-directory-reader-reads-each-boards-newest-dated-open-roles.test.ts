@@ -31,7 +31,7 @@ const STAND_INS = `
     posted_at timestamptz, missing_since timestamptz, effective_posted timestamptz NOT NULL DEFAULT now()
   );
   CREATE TABLE public.showcase_excluded (company_token text PRIMARY KEY);
-  CREATE TABLE public.job_board_meta (k text PRIMARY KEY, v jsonb, updated_at timestamptz NOT NULL DEFAULT now());
+  CREATE INDEX job_board_postings_dated_live_token_idx ON public.job_board_postings (company_token, posted_at) WHERE missing_since IS NULL;
 `;
 
 let n = 0;
@@ -65,9 +65,9 @@ const SEED = `
     ...many(4, { token: "undated", company: "Undated", posted: null, category: "sales" }),
   ].join(",\n  ")};
   INSERT INTO public.showcase_excluded VALUES ('hidden');
-  INSERT INTO public.job_board_meta (k, v) VALUES
-    ('facets', '{"as_of": "2026-12-27T19:22:07.333951+00:00", "companiesOpen": {"acme": 120, "big": 450, "hidden": 5}}'),
-    ('refresh', '{"companiesOpen": {"staff": 999}}');
+  -- redated: open and served (effective_posted recent) but stated 40 days ago.
+  INSERT INTO public.job_board_postings (id, company_token, company, category, posted_at, effective_posted)
+    VALUES ('r1', 'redated', 'Redated', 'legal', now() - interval '40 days', now() - interval '1 day');
 `;
 
 let db: PGlite;
@@ -85,8 +85,8 @@ interface Fact {
   countries: Array<{ country: string; n: number }>; read_at: string;
   fields: Array<{ category: string; n: number }>; open_n: number | null; open_at: string | Date | null;
 }
-const facts = async (tokens: string[] | null, category: string | null = null) =>
-  (await db.query<Fact>("SELECT * FROM public.get_company_directory_facts($1::text[], $2)", [tokens, category])).rows;
+const facts = async (tokens: string[] | null, category: string | null = null, openFor: string[] | null = null) =>
+  (await db.query<Fact>("SELECT * FROM public.get_company_directory_facts($1::text[], $2, $3::text[])", [tokens, category, openFor])).rows;
 
 describe("mode 1: the boards the page names", () => {
   it("counts only open roles dated in the last 30 days with a stated post date", async () => {
@@ -113,14 +113,42 @@ describe("mode 1: the boards the page names", () => {
     expect(u.fields).toEqual([]);
   });
 
-  it("open_n is the facet pass's own count with its as_of, and NULL where that pass did not count the board", async () => {
-    const [a] = await facts(["acme"]);
-    expect(a.open_n).toBe(120);
-    expect(new Date(a.open_at as string).toISOString()).toBe("2026-12-27T19:22:07.333Z");
-    // staff is counted only under another meta key: the reader names one source.
-    const [s] = await facts(["staff"]);
-    expect(s.open_n).toBeNull();
-    expect(s.open_at).toBeNull();
+  it("open_n counts the serving predicate, only for the boards p_open_for names", async () => {
+    // acme: 10 dated + 1 undated open in the window; the closed and the 45-day-old ones are not counted.
+    const [a, s] = await facts(["acme", "staff"], null, ["acme"]);
+    expect([a.company_token, a.open_n]).toEqual(["acme", 11]);
+    expect(Number.isFinite(new Date(a.open_at as string).getTime())).toBe(true);
+    expect([s.company_token, s.open_n, s.open_at]).toEqual(["staff", null, null]);
+    // Not asked: no count, and never a count for a board p_tokens did not ask.
+    expect((await facts(["acme"]))[0].open_n).toBeNull();
+    expect((await facts(["staff"], null, ["acme"]))[0].open_n).toBeNull();
+  });
+
+  it("the per-board read is bounded by the stated date too; the open count is not", async () => {
+    const [r] = await facts(["redated"], null, ["redated"]);
+    expect(r.read_n).toBe(0);
+    expect(r.open_n).toBe(1);
+    expect(SQL).toMatch(/AND p\.posted_at >= now\(\) - interval '30 days'/);
+  });
+
+  it("both per-board reads probe the (company_token, posted_at) live index", async () => {
+    await db.exec("SET enable_seqscan = off");
+    try {
+      const plan = async (q: string) => (await db.query<{ "QUERY PLAN": string }>(`EXPLAIN ${q}`)).rows.map((r) => r["QUERY PLAN"]).join("\n");
+      const count = await plan("SELECT count(*) FROM public.job_board_postings p WHERE p.company_token = 'acme' AND p.missing_since IS NULL AND p.effective_posted >= now() - interval '30 days'");
+      expect(count).toMatch(/job_board_postings_dated_live_token_idx/);
+      const read = await plan("SELECT 1 FROM public.job_board_postings p WHERE p.company_token = 'acme' AND p.missing_since IS NULL AND p.posted_at IS NOT NULL AND p.posted_at >= now() - interval '30 days' AND p.effective_posted >= now() - interval '30 days' ORDER BY p.posted_at DESC LIMIT 400");
+      expect(read).toMatch(/Index.*job_board_postings_dated_live_token_idx/);
+      expect(read).not.toMatch(/\bSort\b/);
+      // No meta row is read any more.
+      expect(SQL).not.toMatch(/job_board_meta/);
+    } finally {
+      await db.exec("RESET enable_seqscan");
+    }
+  });
+
+  it("caps the counted boards at 24", async () => {
+    expect(SQL).toMatch(/\(COALESCE\(p_open_for, '\{\}'::text\[\]\)\)\[1:24\]/);
   });
 
   it("reads at most 400 roles of one board", async () => {
@@ -174,11 +202,11 @@ describe("mode 2: the boards with the most open roles in one field", () => {
 describe("who may call it", () => {
   it("anon and authenticated may execute it; PUBLIC holds no grant", async () => {
     const r = await db.query<{ a: boolean; u: boolean; s: boolean; pub: boolean }>(`
-      SELECT has_function_privilege('anon', 'public.get_company_directory_facts(text[],text)', 'EXECUTE') AS a,
-             has_function_privilege('authenticated', 'public.get_company_directory_facts(text[],text)', 'EXECUTE') AS u,
-             has_function_privilege('service_role', 'public.get_company_directory_facts(text[],text)', 'EXECUTE') AS s,
+      SELECT has_function_privilege('anon', 'public.get_company_directory_facts(text[],text,text[])', 'EXECUTE') AS a,
+             has_function_privilege('authenticated', 'public.get_company_directory_facts(text[],text,text[])', 'EXECUTE') AS u,
+             has_function_privilege('service_role', 'public.get_company_directory_facts(text[],text,text[])', 'EXECUTE') AS s,
              EXISTS (SELECT 1 FROM pg_proc p, aclexplode(p.proacl) x
-                      WHERE p.oid = 'public.get_company_directory_facts(text[],text)'::regprocedure AND x.grantee = 0) AS pub`);
+                      WHERE p.oid = 'public.get_company_directory_facts(text[],text,text[])'::regprocedure AND x.grantee = 0) AS pub`);
     expect(r.rows[0]).toEqual({ a: true, u: true, s: true, pub: false });
   });
 
@@ -195,7 +223,7 @@ describe("who may call it", () => {
 
   it("the census re-issued in the same file lists it, and the file's own check passes on a re-run", async () => {
     const census = await db.query<{ j: { allowlisted_not_callable: string[] } }>("SELECT public.client_callable_census() AS j");
-    expect(census.rows[0].j.allowlisted_not_callable).not.toContain("public.get_company_directory_facts(text[],text)");
+    expect(census.rows[0].j.allowlisted_not_callable).not.toContain("public.get_company_directory_facts(text[],text,text[])");
     await expect(db.exec(SQL)).resolves.toBeDefined();
   });
 });

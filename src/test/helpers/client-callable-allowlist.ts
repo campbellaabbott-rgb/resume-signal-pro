@@ -104,8 +104,8 @@ export const CLIENT_CALLABLE: AllowedFunction[] = [
   // Opened by the census re-issue that names it (feat/1227-companies-insights):
   // the /companies directory's per-board facts, read from at most 400 of each
   // board's newest dated open roles, for at most 60 boards a call.
-  since("20261227150000", A("public.get_company_directory_facts(text[],text)", "src/components/companies/use-directory-facts.ts",
-    "aggregates: per board, counts of its newest dated open roles by work mode and stating pay, its most common field and three most common countries, the staffing flag, and in field mode the board's open-role count in that field")),
+  since("20261227150000", A("public.get_company_directory_facts(text[],text,text[])", "src/components/companies/use-directory-facts.ts",
+    "aggregates: per board, counts of its newest dated open roles by work mode and stating pay, its most common field and three most common countries, the staffing flag, in field mode the board's open-role count in that field, and for the tile boards it names the board's open-role count under the serving predicate")),
 
   // ── the owner's tooling, run with the publishable key (verify-deploy, smoke, scan-trends)
   // The two board-meter readers and get_cron_health stay open ONLY because

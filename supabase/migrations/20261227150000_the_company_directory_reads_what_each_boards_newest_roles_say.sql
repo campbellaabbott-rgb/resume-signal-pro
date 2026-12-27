@@ -7,7 +7,7 @@
 -- for one employer at a time (get_company_intel); no reader answered it for a
 -- page of employers, and none answered work mode or pay-stated shares at all.
 --
--- public.get_company_directory_facts(p_tokens text[], p_category text)
+-- public.get_company_directory_facts(p_tokens text[], p_category text, p_open_for text[])
 --   Mode 1, p_category NULL: the boards the page names, at most 60
 --   (p_tokens[1:60]; the page sends 24 at a time).
 --   Mode 2, p_category one of the board's field slugs: the 48 boards with the
@@ -18,7 +18,10 @@
 --   For each board, the facts are read from its NEWEST DATED OPEN ROLES, at
 --   most 400 (read_n says how many), through job_board_postings_dated_live_token_idx:
 --   open (missing_since IS NULL), dated in the last 30 days (the board's two
---   serving predicates), posted_at stated by the employer. So 60 boards cost
+--   serving predicates), posted_at stated by the employer AND within the same
+--   30 days (so the index range on (company_token, posted_at) is bounded at
+--   both ends, not walked back through a board's whole live history). So 60
+--   boards cost
 --   at most 24,000 index-ordered rows, not the 177,000 the 24 largest boards
 --   hold. The page says "of its N newest dated open roles", never "of its
 --   roles".
@@ -33,19 +36,27 @@
 --   (top_category is the first of them).
 --   countries: the three most common stated countries, with counts.
 --   read_at: when this answer was computed (now()).
---   open_n / open_at: the board's open-role count as the board's facet pass
---   last published it (job_board_meta 'facets' companiesOpen, the figure the
---   board's own list action prints: open, dated in the last 30 days) and that
---   pass's as_of. NULL when the pass did not count the board. The page uses
---   it only for a board its 200-row list did not carry, so one basis serves
---   every count on the page.
+--   open_n / open_at: ONLY for the boards named in p_open_for (at most 24,
+--   and only those also asked in p_tokens): the board's open roles counted
+--   now under the board's serving predicate, the one its list and /jobs
+--   count by (missing_since IS NULL, effective_posted in the last 30 days),
+--   through job_board_postings_dated_live_token_idx's company_token prefix;
+--   open_at = now(). NULL for every other board. The page asks it only for
+--   a well-known tile its 200-row list did not carry, so the expensive
+--   boards (the list's largest) are never counted here. The same predicate
+--   as the list's count, counted at a different moment: the tile says when.
 --   Boards in showcase_excluded answer nothing.
 --
 -- What a stranger receives: company-level aggregates of public postings, the
 -- shape get_company_intel already hands out per employer. No posting row, no
 -- personal data. SECURITY DEFINER because anon holds no SELECT on
--- job_board_postings (20260827130000); search_path pinned; an 8-second
--- statement_timeout bounds one call.
+-- job_board_postings (20260827130000); search_path pinned.
+-- TIMEOUT: the function carries SET statement_timeout = '8s', but a
+-- function-level statement_timeout does not cut short the statement already
+-- running (the caller's own statement); the cap that binds a PostgREST call
+-- is the calling role's. Nothing here promises an 8-second answer: a call
+-- that runs out errors, and the page treats that batch as failed and offers
+-- Try again.
 --
 -- client_callable_census() is re-issued whole from 20261113101000 with this
 -- one signature added to its anon allowlist, so the census does not report an
@@ -55,7 +66,23 @@
 -- The last block reads the end state back and raises if any part did not
 -- land. Safe to run twice.
 
-CREATE OR REPLACE FUNCTION public.get_company_directory_facts(p_tokens text[], p_category text DEFAULT NULL)
+-- An earlier draft of this file defined a two-argument version; it never
+-- shipped, but any other signature of the name is dropped from the catalog
+-- (never by a hand-listed signature) so exactly one is callable.
+DO $drop$
+DECLARE
+  r regprocedure;
+BEGIN
+  FOR r IN
+    SELECT p.oid::regprocedure
+      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+     WHERE n.nspname = 'public' AND p.proname = 'get_company_directory_facts' AND p.pronargs <> 3
+  LOOP
+    EXECUTE format('DROP FUNCTION %s', r);
+  END LOOP;
+END $drop$;
+
+CREATE OR REPLACE FUNCTION public.get_company_directory_facts(p_tokens text[], p_category text DEFAULT NULL, p_open_for text[] DEFAULT NULL)
 RETURNS TABLE (
   company_token  text,
   company        text,
@@ -116,6 +143,7 @@ AS $$
         WHERE p.company_token = t.tok
           AND p.missing_since IS NULL
           AND p.posted_at IS NOT NULL
+          AND p.posted_at >= now() - interval '30 days'
           AND p.effective_posted >= now() - interval '30 days'
         ORDER BY p.posted_at DESC
         LIMIT 400
@@ -152,13 +180,16 @@ AS $$
      WHERE z.rk <= 3
      GROUP BY z.tok
   ),
-  facet AS MATERIALIZED (
-    SELECT m.v -> 'companiesOpen' AS o,
-           CASE WHEN (m.v ->> 'as_of') ~ '^\d{4}-\d{2}-\d{2}' THEN (m.v ->> 'as_of')::timestamptz END AS at
-      FROM public.job_board_meta m
-     WHERE m.k = 'facets'
-       AND jsonb_typeof(m.v -> 'companiesOpen') = 'object'
-     LIMIT 1
+  counted AS (
+    SELECT t.tok,
+           (SELECT count(*)::int
+              FROM public.job_board_postings p
+             WHERE p.company_token = t.tok
+               AND p.missing_since IS NULL
+               AND p.effective_posted >= now() - interval '30 days') AS n
+      FROM toks t
+     WHERE p_category IS NULL
+       AND t.tok = ANY ((COALESCE(p_open_for, '{}'::text[]))[1:24])
   ),
   ctry AS (
     SELECT z.tok, jsonb_agg(jsonb_build_object('country', z.country, 'n', z.n) ORDER BY z.n DESC, z.country) AS v
@@ -186,18 +217,18 @@ AS $$
          COALESCE(k.v, '[]'::jsonb)           AS countries,
          now()                                AS read_at,
          COALESCE(g.v, '[]'::jsonb)           AS fields,
-         CASE WHEN jsonb_typeof(fc.o -> t.tok) = 'number' THEN (fc.o ->> t.tok)::int END AS open_n,
-         CASE WHEN jsonb_typeof(fc.o -> t.tok) = 'number' THEN fc.at END                 AS open_at
+         o.n                                  AS open_n,
+         CASE WHEN o.tok IS NOT NULL THEN now() END AS open_at
     FROM toks t
     LEFT JOIN agg a  ON a.tok = t.tok
     LEFT JOIN cat c  ON c.tok = t.tok
     LEFT JOIN ctry k ON k.tok = t.tok
     LEFT JOIN flds g ON g.tok = t.tok
-    LEFT JOIN facet fc ON true
+    LEFT JOIN counted o ON o.tok = t.tok
    ORDER BY t.field_n DESC NULLS LAST, t.tok
 $$;
 
-COMMENT ON FUNCTION public.get_company_directory_facts(text[], text) IS
+COMMENT ON FUNCTION public.get_company_directory_facts(text[], text, text[]) IS
   'The /companies directory''s per-board facts (20261227150000). Mode 1 (p_category NULL): the '
   'boards named in p_tokens[1:60]. Mode 2 (p_category a board field slug other than other): the 48 '
   'boards with the most open roles dated in the last 30 days in that field, field_open_n = that '
@@ -206,11 +237,12 @@ COMMENT ON FUNCTION public.get_company_directory_facts(text[], text) IS
   'hybrid_n, onsite_n count work_mode as classified (a role with no mode is in none of them); pay_n '
   'counts salary IS NOT NULL; agency = any read role carries the staffing flag; top_category is the '
   'most common field other than other and fields the three most common; countries the three most '
-  'common, with counts; read_at = now(); open_n/open_at the board''s open count and as_of from the '
-  'facet pass (job_board_meta facets.companiesOpen), NULL when that pass did not count it. showcase_excluded boards answer nothing. Aggregates only; anon-callable.';
+  'common, with counts; read_at = now(); open_n/open_at, only for boards in p_open_for[1:24], the '
+  'board''s open roles counted now under the serving predicate (missing_since IS NULL, '
+  'effective_posted within 30 days), NULL otherwise. showcase_excluded boards answer nothing. Aggregates only; anon-callable.';
 
-REVOKE ALL ON FUNCTION public.get_company_directory_facts(text[], text) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.get_company_directory_facts(text[], text) TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.get_company_directory_facts(text[], text, text[]) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.get_company_directory_facts(text[], text, text[]) TO anon, authenticated, service_role;
 
 -- The census, re-issued whole with the directory reader in its anon allowlist.
 CREATE OR REPLACE FUNCTION public.client_callable_census()
@@ -293,7 +325,7 @@ AS $census$
         'public.get_board_flow(integer)',
         'public.get_board_vendor_counts()',
         'public.get_company_claim_status(text)',
-        'public.get_company_directory_facts(text[],text)',
+        'public.get_company_directory_facts(text[],text,text[])',
         'public.get_company_fill_curve(text[])',
         'public.get_company_financials(text)',
         'public.get_company_growth(text[])',
@@ -425,12 +457,16 @@ GRANT EXECUTE ON FUNCTION public.client_callable_census() TO anon, authenticated
 -- The end state, read back.
 DO $verify$
 DECLARE
-  f      regprocedure := to_regprocedure('public.get_company_directory_facts(text[],text)');
+  f      regprocedure := to_regprocedure('public.get_company_directory_facts(text[],text,text[])');
   census text;
   cfg    text[];
 BEGIN
   IF f IS NULL THEN
-    RAISE EXCEPTION '20261227150000: get_company_directory_facts(text[], text) is missing';
+    RAISE EXCEPTION '20261227150000: get_company_directory_facts(text[], text, text[]) is missing';
+  END IF;
+  IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+       WHERE n.nspname = 'public' AND p.proname = 'get_company_directory_facts') <> 1 THEN
+    RAISE EXCEPTION '20261227150000: more than one get_company_directory_facts signature exists';
   END IF;
   IF NOT (SELECT p.prosecdef FROM pg_proc p WHERE p.oid = f) THEN
     RAISE EXCEPTION '20261227150000: get_company_directory_facts is not SECURITY DEFINER';
@@ -451,13 +487,13 @@ BEGIN
     RAISE EXCEPTION '20261227150000: get_company_directory_facts is granted to PUBLIC';
   END IF;
   SELECT p.prosrc INTO census FROM pg_proc p WHERE p.oid = 'public.client_callable_census()'::regprocedure;
-  IF position('public.get_company_directory_facts(text[],text)' IN census) = 0 THEN
+  IF position('public.get_company_directory_facts(text[],text,text[])' IN census) = 0 THEN
     RAISE EXCEPTION '20261227150000: the census does not list get_company_directory_facts';
   END IF;
   IF position('get_category_fill_curve' IN census) > 0 THEN
     RAISE EXCEPTION '20261227150000: the census re-issue brought back get_category_fill_curve';
   END IF;
-  IF (public.client_callable_census() -> 'allowlisted_not_callable') ? 'public.get_company_directory_facts(text[],text)' THEN
+  IF (public.client_callable_census() -> 'allowlisted_not_callable') ? 'public.get_company_directory_facts(text[],text,text[])' THEN
     RAISE EXCEPTION '20261227150000: the census reports get_company_directory_facts as allowlisted but not callable';
   END IF;
 END $verify$;
