@@ -2,13 +2,14 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { stamped } from "../_shared/fn-build.ts";
-import { adminKeyAccepted } from "../_shared/admin-key.ts";
+import { adminKeyAccepted, adminKeyRefusal } from "../_shared/admin-key.ts";
 
 // The build every response names (x-fn-build); see _shared/fn-build.ts.
 // 2026-11-03.1 (S13-062): a run without body.code mints a code nobody can
 // guess (TEST plus 16 random characters) instead of one fixed name printed in
 // a public repository, which a stranger could redeem first on any checkout.
-const FN_BUILD = "create-test-coupon.2026-12-27.1";
+// 2026-12-27.2 (fix/1227-admin-lockout): 5 wrong admin tries from one address refuse it for 15 minutes, the right password included (429); ADMIN_API_KEY is exempt (_shared/admin-key.ts adminKeyRefusal).
+const FN_BUILD = "create-test-coupon.2026-12-27.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -40,6 +41,8 @@ serve(stamped(FN_BUILD, async (req) => {
   try {
     const authHeader = req.headers.get("x-admin-key") || req.headers.get("authorization")?.replace("Bearer ", "") || "";
 
+    const refused = await adminKeyRefusal(req.headers, authHeader);
+    if (refused) return new Response(JSON.stringify({ error: refused.error }), { status: refused.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     if (!adminKeyAccepted(authHeader)) {
       return new Response(
         JSON.stringify({ error: "Unauthorized" }),

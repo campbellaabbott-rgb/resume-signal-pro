@@ -76,7 +76,7 @@ describe("the owner's coupon tool", () => {
 
   it("names its build, and the old fixed code is nowhere in the code", async () => {
     const res = await mint(new Request("https://harness.supabase.co/functions/v1/create-test-coupon", { method: "OPTIONS" }));
-    expect(res.headers.get("x-fn-build")).toBe("create-test-coupon.2026-12-27.1");
+    expect(res.headers.get("x-fn-build")).toBe("create-test-coupon.2026-12-27.2");
     const src = codeOf(readFileSync(resolve(__dirname, "../../supabase/functions/create-test-coupon/index.ts"), "utf8"));
     expect(src).not.toMatch(/TESTFREE/);
   });

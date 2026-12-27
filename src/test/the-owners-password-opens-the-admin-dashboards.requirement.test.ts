@@ -14,8 +14,12 @@
  *   - a value that is neither is refused and runs nothing;
  *   - the owner's password opens the error reader, a wrong value does not;
  *   - a password that was never set locks its own door instead of opening it.
+ *
+ * The password path asks the admin lockout's counter (admin_key_attempt, fix
+ * 1227); its PostgREST call is answered "not locked" here. The lockout itself
+ * is held in src/test/admin-lockout-1227/.
  */
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeDb, loadEdgeHandler, type EdgeHandler } from "./helpers/edge-harness";
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 120_000 });
@@ -65,6 +69,12 @@ beforeEach(() => {
   const g = globalThis as Record<string, unknown>;
   g.__opsDb = db;
   g.__opsClients = clients;
+  vi.stubGlobal("fetch", async (url: unknown) =>
+    String(url).endsWith("/rest/v1/rpc/admin_key_attempt") ? new Response("false") : new Response("{}", { status: 404 }));
+});
+
+afterAll(() => {
+  vi.unstubAllGlobals();
 });
 
 async function askOps(body: unknown, headers: Record<string, string> = {}): Promise<number> {
