@@ -5836,6 +5836,25 @@ export { fieldWeeks } from "../src/lib/field-weeks";
         <p class="text-muted-foreground">An internal page for testing checkout. It is not part of the site for visitors; <a href="/" class="text-primary underline">the home page</a> is.</p>`,
   });
 
+  // ---- The owner's private pages (2026-12-27): said noindex to every crawler ----
+  //
+  // /analytics, /errors, /health-check, /scan-metrics and /admin/claims open
+  // only with the owner's password. robots.txt keeps crawlers away and the
+  // fallback script says noindex with script; this small page says it to a
+  // crawler that runs none and ignores robots.txt, instead of the homepage's
+  // head the fallback would serve.
+  for (const path of ["/analytics", "/errors", "/health-check", "/scan-metrics", "/admin/claims"]) {
+    write({
+      path,
+      robots: "noindex, nofollow",
+      title: "Owner's page",
+      description: "A private page for the site's owner. It is not part of the site for visitors and is not for search.",
+      content: `
+        <h1 class="text-2xl font-bold mb-3">Owner's page</h1>
+        <p class="text-muted-foreground">A private page for the site's owner. It is not part of the site for visitors; <a href="/" class="text-primary underline">the home page</a> is.</p>`,
+    });
+  }
+
   // GEO-1107-06: the prices and limits /pricing states, from the constants
   // it reads, dated LIMITS_AS_OF, in both llms files (llms-lines.ts).
   const LLMS_PRICE_LINES = D.llmsPriceLines(
