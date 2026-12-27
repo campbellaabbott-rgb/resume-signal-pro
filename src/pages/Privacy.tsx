@@ -98,7 +98,7 @@ export default function Privacy() {
                   <ul className="list-disc pl-6 mt-2 space-y-1" data-processors>
                     <li>Stripe (payment processing)</li>
                     <li>Lovable (hosting, and the AI gateway our analysis runs through); its cloud runs on Supabase (database, sign-in and server functions)</li>
-                    <li>Google and OpenAI, whose AI models analyze resume text, reached through Lovable's AI gateway</li>
+                    <li>Google and OpenAI, whose AI models analyze resume text and turn a job search typed as a sentence into search filters, reached through Lovable's AI gateway</li>
                     <li data-signin-mail>Lovable Emails, which sends sign-in emails through Mailgun from the EU; a sign-in email it cannot send goes through Resend, from the United States, instead</li>
                     <li>Resend (receipts, reports and our other email, from the United States)</li>
                     <li data-ipinfo>ipinfo (the country of the IP address a free scan, or a request to email you a scan report, comes from: to set the free scan's limits, and to refuse a report email from a region we do not serve)</li>
@@ -248,7 +248,7 @@ export default function Privacy() {
             <section>
               <h2 className="text-2xl font-semibold mb-4 text-foreground">{t('privacy.sections.international')}</h2>
               <p className="text-muted-foreground leading-relaxed">
-                Your information may be transferred to and processed in countries other than your country of residence, including the United States. These countries may have different data protection laws. We ensure appropriate safeguards are in place for such transfers, including Standard Contractual Clauses approved by the European Commission where applicable.
+                Your information may be transferred to and processed in countries other than your country of residence, including the United States. These countries may have different data protection laws. Each provider listed above is named so you can read the terms it processes data under.
               </p>
             </section>
 

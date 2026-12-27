@@ -1,5 +1,6 @@
 import { Scale, ShieldCheck, FileSearch, Globe2 } from "lucide-react";
 import { LANGUAGE_COUNT } from "@/i18n";
+import { TEMP_RESUME_HOURS, REPORT_CACHE_DAYS } from "@/lib/resume-retention";
 
 // Credibility section. Every claim here is verifiable inside the product
 // itself — no invented testimonials, no unsourced percentages. If a claim
@@ -18,7 +19,9 @@ const TRUST_POINTS = [
   {
     icon: ShieldCheck,
     title: "How long we keep your resume, in writing",
-    body: "A free scan's text is deleted after 24 hours and its report after 7 days. An account keeps a resume only when you save one or give one to the apply agent — the full list is on our Trust page.",
+    // Copy audit 2026-12-27: the apply agent is retired and takes no CV; a
+    // matching résumé and an uploaded CV file are kept too.
+    body: `A free scan's text is deleted after ${TEMP_RESUME_HOURS} hours and its report after ${REPORT_CACHE_DAYS} days. An account keeps a resume only when you save one, set one for job matching or upload a CV file — the full list is on our Trust page.`,
   },
   {
     icon: Globe2,
