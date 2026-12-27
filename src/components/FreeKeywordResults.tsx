@@ -852,28 +852,6 @@ export function FreeKeywordResults({
   // The ATS score's one set of bands (src/lib/score-bands.ts, S13-019).
   const atsTone = scoreTone(atsScoreEstimate);
 
-  // Real counts for the "Complete Keyword Gap Analysis" upsell card below —
-  // these used to be the same hardcoded marketing copy for every user
-  // ("50+ missing keywords", "12 critical hard skills") regardless of what's
-  // actually in their resume, which is exactly the kind of fake-precision
-  // claim that undercuts trust right in the section meant to convert. Computed
-  // from the same analyzeKeywordPresence() used by IndustryKeywordSuggestions.
-  const realKeywordGapStats = useMemo(() => {
-    if (!resumeText) return null;
-    const analysis = analyzeKeywordPresence(effectiveIndustry, resumeText);
-    if (analysis.missing.length === 0 && analysis.present.length === 0) return null; // No config for this industry
-
-    const byCategory = (category: string) => analysis.missing.filter((k) => k.category === category).length;
-    return {
-      totalMissing: analysis.missing.length,
-      criticalMissing: analysis.missing.filter((k) => k.importance === 'critical').length,
-      technical: byCategory('technical'),
-      certifications: byCategory('certification'),
-      tools: byCategory('tool'),
-      methodology: byCategory('methodology'),
-    };
-  }, [effectiveIndustry, resumeText]);
-
   // Handle industry correction. ONE CORRECTION IS ONE LOGGED ROW (S14X-046):
   // the industry card's grid (IndustryConfidenceIndicator) logs its own full
   // row before it calls back here, so a change from the card is not logged a
@@ -1030,29 +1008,6 @@ export function FreeKeywordResults({
       .filter((l) => /^([•\-*·])\s+/.test(l))
       .map((l) => l.replace(/^([•\-*·])\s+/, "").trim())
       .filter(Boolean);
-
-  // Real weak bullets for the "AI-Rewritten Bullet Points" upsell card below —
-  // this used to show the same generic stock example ("Replace 'Responsible
-  // for managing team of 5'...") to every single user. Quoting their own
-  // actual bullet that lacks a number is both more honest and a much harder
-  // claim to dismiss than a made-up illustration. Deliberately NOT showing a
-  // fabricated "after" rewrite of their specific bullet — that's the actual
-  // paid output, not something to give away or fake in the free preview.
-  const realWeakBullets = useMemo(() => {
-    const expText = getExperienceSectionText();
-    const bullets = extractBullets(expText);
-    if (!bullets.length) return null;
-
-    const hasNumber = (s: string) => /(\$|%|\b\d[\d,.]*\b|\b\d+\s*(k|m|b)\b)/i.test(s);
-    const weak = bullets.filter((b) => !hasNumber(b) && b.length >= 30 && b.length <= 180);
-
-    return {
-      weakCount: weak.length,
-      totalCount: bullets.length,
-      examples: weak.slice(0, 2),
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resumeText]);
 
   const computeQuantificationFromText = (): QuantificationScore | null => {
     const expText = getExperienceSectionText();

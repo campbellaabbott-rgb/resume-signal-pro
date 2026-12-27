@@ -4829,7 +4829,7 @@
     },
     "withdraw": {
       "title": "Withdraw within {{days}} days",
-      "body": "Bought Pro in the last {{days}} days from the EU, the EEA or the UK? You can withdraw: the plan is cancelled at once, and what you paid, less the days already provided, is refunded.",
+      "body": "Bought Pro in the last {{days}} days from the EU, the EEA or the UK? You can withdraw: the plan is cancelled at once, and what you paid is refunded in full, or, if you asked for Pro to start at once, less the days already provided.",
       "button": "Withdraw from my plan",
       "confirm": "Withdraw from your plan? It is cancelled now, and the refund for the days not yet provided goes back to your card.",
       "done": "Withdrawn. The plan is cancelled and {{amount}} is being refunded to your card. A confirmation is on its way by email.",

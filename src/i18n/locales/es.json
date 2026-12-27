@@ -4876,7 +4876,7 @@
     },
     "withdraw": {
       "title": "Desistir en un plazo de {{days}} días",
-      "body": "¿Compraste Pro en los últimos {{days}} días desde la UE, el EEE o el Reino Unido? Puedes desistir: el plan se cancela de inmediato y se reembolsa lo que pagaste, menos los días ya prestados.",
+      "body": "¿Compraste Pro en los últimos {{days}} días desde la UE, el EEE o el Reino Unido? Puedes desistir: el plan se cancela de inmediato y se te reembolsa lo que pagaste íntegro o, si pediste que Pro empezara de inmediato, menos los días ya prestados.",
       "button": "Desistir de mi plan",
       "confirm": "¿Desistir de tu plan? Se cancela ahora y el reembolso de los días aún no prestados vuelve a tu tarjeta.",
       "done": "Desistimiento hecho. El plan está cancelado y se están reembolsando {{amount}} a tu tarjeta. Te llegará una confirmación por correo.",
@@ -5580,7 +5580,7 @@
     "layoffReasonFills": "vimos retirarse definitivamente menos de {{minFills}} de esas vacantes, y la proporción que esta frase imprimiría es una proporción de retiradas",
     "layoffReasonRelists": "vimos volver a publicarse más de esas vacantes que retirarse definitivamente, así que la proporción de retiradas se apoyaría en la mitad más pequeña de lo que vimos",
     "layoffReasonPrecision": "el intervalo es más de un {{maxRel}}% tan ancho como la proporción de vacantes que dice retiradas, así que no fija esa proporción",
-    "seoTitle": "Índice de empleos fantasma de Resume Booster: cuánto duran",
+    "seoTitle": "Empleos fantasma Resume Booster: cuánto duran las ofertas",
     "seoDescription": "Medida en vivo de Resume Booster de la frescura de las ofertas: abiertas, antigüedad según la fecha del empleador y retiradas sin republicar.",
     "fillTerm": "Con qué frecuencia se retiran ofertas sin republicarlas",
     "fillCurveTitle": "Con qué frecuencia se retiran ofertas sin republicarlas, por campo",

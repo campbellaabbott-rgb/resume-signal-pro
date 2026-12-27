@@ -4829,7 +4829,7 @@
     },
     "withdraw": {
       "title": "Widerruf innerhalb von {{days}} Tagen",
-      "body": "Pro in den letzten {{days}} Tagen aus der EU, dem EWR oder dem Vereinigten Königreich gekauft? Sie können widerrufen: Der Plan wird sofort beendet, und was Sie bezahlt haben, abzüglich der bereits erbrachten Tage, wird erstattet.",
+      "body": "Pro in den letzten {{days}} Tagen aus der EU, dem EWR oder dem Vereinigten Königreich gekauft? Sie können widerrufen: Der Plan wird sofort beendet, und was Sie bezahlt haben, wird vollständig erstattet oder, wenn Sie einen sofortigen Beginn verlangt haben, abzüglich der bereits erbrachten Tage.",
       "button": "Meinen Plan widerrufen",
       "confirm": "Ihren Plan widerrufen? Er wird jetzt beendet, und die Erstattung für die noch nicht erbrachten Tage geht auf Ihre Karte zurück.",
       "done": "Widerrufen. Der Plan ist beendet, und {{amount}} werden auf Ihre Karte erstattet. Eine Bestätigung ist per E-Mail unterwegs.",

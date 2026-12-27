@@ -4876,7 +4876,7 @@
     },
     "withdraw": {
       "title": "Se rétracter sous {{days}} jours",
-      "body": "Vous avez souscrit Pro depuis l'UE, l'EEE ou le Royaume-Uni au cours des {{days}} derniers jours ? Vous pouvez vous rétracter : la formule est résiliée immédiatement et ce que vous avez payé, moins les jours déjà fournis, vous est remboursé.",
+      "body": "Vous avez souscrit Pro depuis l'UE, l'EEE ou le Royaume-Uni au cours des {{days}} derniers jours ? Vous pouvez vous rétracter : la formule est résiliée immédiatement et ce que vous avez payé vous est remboursé intégralement ou, si vous avez demandé que Pro commence tout de suite, moins les jours déjà fournis.",
       "button": "Me rétracter de ma formule",
       "confirm": "Vous rétracter de votre formule ? Elle est résiliée maintenant, et le remboursement des jours non encore fournis revient sur votre carte.",
       "done": "Rétractation effectuée. La formule est résiliée et {{amount}} vous sont remboursés sur votre carte. Une confirmation arrive par e-mail.",

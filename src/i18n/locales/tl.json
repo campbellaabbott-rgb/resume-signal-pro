@@ -4829,7 +4829,7 @@
     },
     "withdraw": {
       "title": "Mag-withdraw sa loob ng {{days}} araw",
-      "body": "Bumili ng Pro sa nakaraang {{days}} araw mula sa EU, EEA o UK? Puwede kang mag-withdraw: kakanselahin agad ang plan, at ibabalik ang ibinayad mo, bawas ang mga araw na naibigay na.",
+      "body": "Bumili ng Pro sa nakaraang {{days}} araw mula sa EU, EEA o UK? Puwede kang mag-withdraw: kakanselahin agad ang plan, at ibabalik nang buo ang ibinayad mo, o, kung hiniling mong magsimula agad ang Pro, bawas ang mga araw na naibigay na.",
       "button": "I-withdraw ang plan ko",
       "confirm": "I-withdraw ang plan mo? Kakanselahin ito ngayon, at ibabalik sa card mo ang refund para sa mga araw na hindi pa naibibigay.",
       "done": "Na-withdraw na. Kanselado na ang plan at ibinabalik ang {{amount}} sa card mo. May kumpirmasyong darating sa email.",
@@ -5525,7 +5525,7 @@
     "layoffReasonFills": "wala pang {{minFills}} sa mga tungkuling iyon ang nakitang tuluyang inalis, at ang bahagdang ililimbag ng pangungusap na ito ay bahagdan ng pag-alis",
     "layoffReasonRelists": "mas marami sa mga tungkuling iyon ang nakitang inilista muli kaysa tuluyang inalis, kaya ang bahagdan ng pag-alis ay sasandal sa mas maliit na kalahati ng aming nakita",
     "layoffReasonPrecision": "ang saklaw ay mahigit {{maxRel}}% kalawak ng bahagdan ng mga tungkuling sinasabi nitong inalis, kaya hindi nito naitutukoy ang bahagdang iyon",
-    "seoTitle": "Index ng mga ghost job ng Resume Booster: gaano katagal",
+    "seoTitle": "Ghost job index ng Resume Booster: gaano katagal ang posting",
     "seoDescription": "Live na sukat ng Resume Booster sa pagiging sariwa ng posting: bukas na posisyon, edad ayon sa petsa ng employer, at tinanggal na hindi muling ipinaskil.",
     "fillTerm": "Gaano kadalas tinatanggal ang mga posisyon at hindi muling ipinapaskil",
     "fillCurveTitle": "Gaano kadalas tinatanggal ang mga posisyon at hindi muling ipinapaskil, ayon sa larangan",

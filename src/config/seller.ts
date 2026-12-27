@@ -11,7 +11,11 @@
  * address to publish, so postalAddress stays EMPTY. Set here AND in
  * supabase/functions/_shared/seller-identity.ts (a test holds the two equal).
  * Never put an invented address or a placeholder here: where an address
- * would print, nothing prints (sellerParty).
+ * would print, nothing prints (sellerParty). The mail footer therefore names
+ * the seller and the contact address but NO postal address, so it does not
+ * meet 15 U.S.C. 7704(a)(5) or B&P 17538(d) as they read; that is the
+ * owner's open decision (copy-audit review M2), and no copy may call the
+ * footer compliant.
  *
  * Once set, they show in the footer, on /terms and /privacy, beside every buy
  * and sign-up button (PurchaseTerms), in the bake's crawlable footer and legal

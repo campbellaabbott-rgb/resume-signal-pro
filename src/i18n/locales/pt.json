@@ -447,7 +447,7 @@
         "answer": "Sim, de graça. Conecte o Resume Booster ao Claude, ao ChatGPT ou ao Claude Code, e a sua IA pode buscar no quadro, ler as vagas por completo e ajudar você a se candidatar no site do empregador; ler o quadro não exige chave nem conta. A sua IA faz o rascunho e você decide: nunca enviamos uma candidatura por você. Cada vaga e cada busca no quadro tem um controle que copia um prompt para a sua IA, e a configuração de cada app está em /agents."
       },
       "howLongBound": {
-        "answer": "Abre após o pagamento na página para onde a Stripe o devolve, e a ligação privada que lhe enviamos por e-mail guarda-a durante {{paidDays}} dias.",
+        "answer": "Ela abre na página para onde a Stripe leva você depois do pagamento, e o link privado que enviamos por e-mail a mantém disponível por {{paidDays}} dias.",
         "question": "Quanto tempo demora a análise?"
       },
       "subscriptionLine": {
@@ -457,7 +457,7 @@
         "answer": "Existem as duas opções, e é você quem escolhe. A Análise completa de ${{price}} é um pagamento único que nunca se renova. À parte, existe um plano mensal opcional, o Pro a ${{proPrice}}/mês: {{proSummary}}. Renova-se todos os meses até cancelar. A análise do currículo, o quadro de empregos e a ligação da sua própria IA continuam gratuitos em qualquer caso. Nada mais o passa automaticamente para um plano superior."
       },
       "vsChatGPTTrue": {
-        "answer": "O {{name}} pontua o seu currículo como os sistemas de gestão de candidaturas o leem, com uma pontuação em quatro partes (palavras-chave, formato, impacto e conteúdo), verificações para {{industries}} setores e feedback escrito do ponto de vista de um recrutador. Ao contrário do ChatGPT, obtém sempre o mesmo relatório estruturado, sem escrever nenhum prompt. Ao contrário dos modelos, obtém reescritas dos seus próprios tópicos e alinhamento com a descrição de funções. Não treinamos modelos de IA com o seu currículo, e a análise gratuita elimina-o no prazo de {{days}} dias.",
+        "answer": "O {{name}} pontua seu currículo do jeito que os sistemas de recrutamento (ATS) o leem, com uma pontuação em quatro partes (palavras-chave, formato, impacto e conteúdo), verificações para {{industries}} setores e feedback escrito do ponto de vista de um recrutador. Diferente do ChatGPT, você recebe sempre o mesmo relatório estruturado, sem precisar escrever nenhum prompt. Diferente dos modelos, você recebe reescritas dos seus próprios tópicos e alinhamento com a descrição da vaga. Não treinamos modelos de IA com o seu currículo, e a análise gratuita o apaga em até {{days}} dias.",
         "question": "Porque é melhor do que o ChatGPT ou modelos de currículo?"
       },
       "whatDoIGetNamed": {
@@ -2333,7 +2333,7 @@
     "analysisCompleteWithLinkedIn": "Análise concluída + LinkedIn",
     "fullProfileBreakdown": "A sua análise de perfil completa",
     "resumeBreakdown": "A sua análise de currículo",
-    "heroSubtitle": "Eis o que encontrámos e como corrigir.",
+    "heroSubtitle": "Veja o que encontramos e como corrigir.",
     "experienceLevel": "Nível {{level}}",
     "linkedInIncluded": "LinkedIn incluído",
     "jdMatchPercent": "{{score}}% de correspondência com a vaga",
@@ -2483,8 +2483,8 @@
     "actionPlanTip": "Dica: conclua estas tarefas por ordem. Cada uma baseia-se na anterior para maximizar o impacto do seu currículo.",
     "analysisProcessing": "A processar análise",
     "analysisProcessingDescription": "Não foi possível extrair recomendações detalhadas do seu currículo. Isto pode acontecer se o formato do currículo for inusual ou se tiver ocorrido um problema durante o processamento.",
-    "bottomCta": "Aplique estas alterações ao seu currículo e depois analise-o de novo para as verificar.",
-    "bottomCtaWithLinkedIn": "Aplique estas alterações ao seu currículo e perfil LinkedIn e depois analise de novo para as verificar.",
+    "bottomCta": "Aplique estas mudanças no seu currículo e depois faça uma nova análise para conferir.",
+    "bottomCtaWithLinkedIn": "Aplique estas mudanças no seu currículo e no seu perfil do LinkedIn e depois faça uma nova análise para conferir.",
     "analysisSaved": "Esta análise fica salva por {{analysisDays}} dias e depois é excluída. Baixe-a em PDF para guardar a sua própria cópia.",
     "pageCount_many": "{{count}} páginas",
     "enum": {
@@ -4195,9 +4195,9 @@
     "closeMatchChip": "correspondência aproximada",
     "zeroAlertHint": "Novas vagas chegam todos os dias. Receba um e-mail quando surgirem vagas que correspondam a esta pesquisa:",
     "zeroAlertCta": "Avisar-me quando existir",
-    "deadLinkKnown": "“{{title}}”{{at}} já não está publicada — o empregador retirou-a ou ela foi encerrada.",
+    "deadLinkKnown": "“{{title}}”{{at}} não está mais publicada — o empregador a retirou ou ela foi encerrada.",
     "deadLinkAt": "na",
-    "deadLinkUnknown": "A vaga desse link já não está publicada — o empregador retirou-a ou ela foi encerrada.",
+    "deadLinkUnknown": "A vaga desse link não está mais publicada — o empregador a retirou ou ela foi encerrada.",
     "unlistedLink": "A vaga desse link não está mais listada neste quadro. Isso não diz nada sobre o empregador — pode continuar aberta no site dele.",
     "unlistedLinkDesc": "Ler a última descrição que guardamos",
     "deepLinkFailed": "Não conseguimos carregar a vaga desse link agora.",
@@ -4876,7 +4876,7 @@
     },
     "withdraw": {
       "title": "Desistir em até {{days}} dias",
-      "body": "Comprou o Pro nos últimos {{days}} dias a partir da UE, do EEE ou do Reino Unido? Você pode desistir: o plano é cancelado na hora, e o que você pagou, menos os dias já prestados, é reembolsado.",
+      "body": "Comprou o Pro nos últimos {{days}} dias a partir da UE, do EEE ou do Reino Unido? Você pode desistir: o plano é cancelado na hora, e o que você pagou é reembolsado integralmente ou, se você pediu que o Pro começasse na hora, menos os dias já prestados.",
       "button": "Desistir do meu plano",
       "confirm": "Desistir do seu plano? Ele é cancelado agora, e o reembolso dos dias ainda não prestados volta para o seu cartão.",
       "done": "Desistência feita. O plano está cancelado e {{amount}} está sendo reembolsado no seu cartão. Uma confirmação está a caminho por e-mail.",
@@ -5803,8 +5803,8 @@
     "terms": "Estes Termos são um acordo entre você e {{name}}, {{address}}.",
     "controller": "O controlador dos seus dados pessoais é {{name}}, {{address}}.",
     "soldByName": "Vendido por {{name}}.",
-    "termsContact": "Estes Termos são um acordo entre você e {{name}}, que pode contactar em {{email}}.",
-    "controllerContact": "O controlador dos seus dados pessoais é {{name}}, que pode contactar em {{email}}."
+    "termsContact": "Estes Termos são um acordo entre você e {{name}}, que você pode contatar em {{email}}.",
+    "controllerContact": "O controlador dos seus dados pessoais é {{name}}, que você pode contatar em {{email}}."
   },
   "affiliates": {
     "commission": {
@@ -6043,7 +6043,7 @@
   "saveResume": {
     "boardFit": "Guarde este currículo e o quadro de empregos pontua face a ele cada vaga que vir",
     "boardFitWithCount": "Guarde este currículo e o quadro de empregos pontua face a ele cada vaga que vir — mais de {{n}} vagas ativas para explorar",
-    "versionExplainer": "Guardado na sua conta até o eliminar, porque o pediu. Alimenta as pontuações de compatibilidade das vagas que vê no quadro de empregos, as pontuações automáticas das candidaturas acompanhadas e a vista que mostra que versão consegue entrevistas. Todas as outras cópias de um currículo que guardamos, e por quanto tempo, estão na nossa página de confiança.",
+    "versionExplainer": "Salvo na sua conta até você excluí-lo, porque você pediu. Ele alimenta as pontuações de compatibilidade das vagas que você vê no quadro de empregos, as pontuações automáticas das candidaturas acompanhadas e a visão que mostra qual versão consegue entrevistas. Todas as outras cópias de um currículo que guardamos, e por quanto tempo, estão na nossa página de confiança.",
     "signedOutTitle": "Ponha esta análise a trabalhar para si",
     "signedOutSearches": "Guarde pesquisas (\"saúde remoto\") e veja quantas vagas novas correspondem desde a última visita",
     "signedOutTracker": "Guarde vagas e o seu acompanhamento de candidaturas preenche-se sozinho, com pontuações de adequação",

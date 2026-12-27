@@ -635,3 +635,9 @@ Rows by register line. "handled in #183" rows are the analytics/consent wording 
 | 522 | P1 | /ghost-job-index — prerender-seo.mjs:4673 title | TRUE: "Resume Booster Ghost Job Index: how long postings stay up" (bake, SPA, nine locales, all ≤60 characters) | 919ece312 |
 | 113 | P2 | /product-success (past buyers) — productFeatures.atsDefense.6 | TRUE: the seventh bullet is deleted from all nine locales | 42bb011a8 |
 | 285 | P2 | Index report — LockedPremiumInsight (next roles, interview stories, brand, salar | TRUE: LockedPremiumInsight and its branches are deleted | 42bb011a8 |
+
+### Review fixes (2026-12-27)
+
+- H1/M1 (fc0f8386a): the checkouts accept both Terms versions a live page may send (2026-07-10, 2026-12-27) and record the one sent; 20 functions reached by the shared changes are re-stamped 2026-12-27 so the ledger deploys them.
+- L1: the withdrawal panel and the Terms say a full refund, or less the days provided when the buyer asked Pro to start at once (withdraw-subscription's rule). L2: pt reads as Brazilian Portuguese in the strings this round touched. L3: a test ties the Terms' "never submits a job application for you" to APPLY_AGENT_ON = false. L4: es/tl Ghost Job Index titles say what stays up. L5: two unused upsell computations are deleted.
+- M2 (postal address) stays the owner's decision: the mail footer carries no postal address and no copy calls it compliant (src/config/seller.ts says so).

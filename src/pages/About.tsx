@@ -10,10 +10,13 @@
  * load from the baked file, the baked head itself, preferBakedHead), the same
  * lead, the same two sections and the same links. Its board count is the
  * live one, dated to the day it was read; the bake's is its own build's,
- * dated to its build. One clause of the baked board paragraph is left out on
- * purpose: that this site never submits an application, which is not true
- * while the server-side apply agent is live (d823aae4 took the same claim off
- * the homepage); the bake drops it too (hand-off).
+ * dated to its build. One clause of the baked board paragraph is still left
+ * out: that this site never submits an application. It was untrue while the
+ * server-side apply agent was live (d823aae4 took the same claim off the
+ * homepage); the agent is switched off now (APPLY_AGENT_ON = false in
+ * supabase/functions/_shared/apply-agent-switch.ts), and the Terms state the
+ * clause, tied to that switch by src/test/copy-audit-1227/. The bake drops it
+ * here too (hand-off).
  *
  * It names no person, legal name or postal address: those print only once
  * src/config/seller.ts carries them (sellerIdentity). The contact line is
