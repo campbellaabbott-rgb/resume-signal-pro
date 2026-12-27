@@ -46,7 +46,9 @@ import { buyerCountryOf, inWithdrawalTerritory, serviceStartRequested, withdrawa
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, payments lane, RC-S13-063, through the shared buyer-record module): the record can carry the buyer's network key; this function hands it no address, so what it does is unchanged.
 // 2026-12-21.1 (bug sweep, 2026-12-21): the withdrawal mail links to /account#plan; plain /account now opens on Today.
-const FN_BUILD = "withdraw-subscription.2026-12-21.1";
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+const FN_BUILD = "withdraw-subscription.2026-12-27.1";
 const PRO_PRODUCT_NAME = "Resume Booster Pro";
 
 const corsHeaders = {

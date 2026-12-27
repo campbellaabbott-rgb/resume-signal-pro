@@ -134,7 +134,9 @@ import { networkBucket } from "../_shared/network-bucket.ts";
 // takes the next sequence (DEPLOY-LEDGER §3).
 // 2026-11-12.1 (bug round of 2026-11-08, part A, full-analysis lane, S14X-220, RC-S13-048, S14X-110, S14X-041, S14X-042; payments lane, S14X-078, through the shared plan module): the order closes only once its mail is sent or refused, every refusal has a code and every outage is a retryable 503, a missing section is named, a named claim stores no address, the résumé's language is read by the free scanner's detector, and a grant minted in a paid month stays redeemable.
 // 2026-11-21.1 (bug round of 2026-11-19, lane payments-delivery, S9-030, S11-069): a Pro grant that was taken back no longer hands back its stored analysis, and a core reply with no real ATS score is not delivered as 0/100: the next model is asked, and when none gives one the answer is a retryable 503 with nothing redeemed.
-const FN_BUILD = "analyze-resume.2026-11-21.1";
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+const FN_BUILD = "analyze-resume.2026-12-27.1";
 
 // Declare EdgeRuntime for background tasks
 declare const EdgeRuntime: { waitUntil: (promise: Promise<unknown>) => void };

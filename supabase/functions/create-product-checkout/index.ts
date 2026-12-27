@@ -54,7 +54,9 @@ import { proIncludes } from "../_shared/pro-perks.ts";
 // 2026-11-12.1 (bug round of 2026-11-08, part A, payments lane, S14X-078, S14X-079, RC-S13-063, through the shared plan, perk and buyer-record modules): the Pro perk list names the Full Analysis cap; this function still answers retired and hands the buyer record no address.
 // 2026-11-18.2 (bug round part B, the owner's S14X-143 pick B of 2026-11-18, through _shared/product-cuts.ts): a cut product's sentence says a past buyer's link keeps working and names no day count; it sorts above 2026-11-18.1, the owner branch's Add to Claude build.
 // 2026-11-21.1 (bug round of 2026-11-19, the ship branch fix/1129-ship, restamp only): the _shared/checkout-resume-ref.ts it bundles gained the payments-webhook lane's S10-075, a reference lookup that fails answering "unreadable" instead of "no résumé". This function only writes the reference (rememberCheckoutResume) and reads none, so what it does is unchanged.
-const FN_BUILD = "create-product-checkout.2026-11-21.1";
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+const FN_BUILD = "create-product-checkout.2026-12-27.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
