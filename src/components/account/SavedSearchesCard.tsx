@@ -62,7 +62,7 @@ export function SavedSearchesCard() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [searches, setSearches] = useState<SavedSearch[]>([]);
-  const [newCounts, setNewCounts] = useState<Record<string, { n: number; capped: boolean }>>({});
+  const [newCounts, setNewCounts] = useState<Record<string, { n: number; capped: boolean; unchecked?: boolean }>>({});
   const [loaded, setLoaded] = useState(false);
   const [failure, setFailure] = useState<CallFailure | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -245,6 +245,12 @@ export function SavedSearchesCard() {
             {(newCounts[s.id]?.n ?? 0) > 0 && (
               <span className="shrink-0 text-[11px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">
                 {t("accountPage.ssNewBadge", "{{n}} new", { n: `${fmtCount(newCounts[s.id].n)}${newCounts[s.id].capped ? "+" : ""}` })}
+              </span>
+            )}
+            {/* The board did not answer (round 12, r8 #13): said, never shown as nothing new. */}
+            {newCounts[s.id]?.unchecked && (
+              <span className="shrink-0 text-[11px] text-muted-foreground" data-new-unchecked>
+                {t("accountView.ssUnchecked", "couldn't check for new jobs")}
               </span>
             )}
             {s.digest_opt_in && (
