@@ -886,7 +886,9 @@ describe("3. every private route is disallowed whichever matching rule a reader 
     expect(at).toBeGreaterThan(-1);
     const noAdmin = ROBOTS.slice(0, at) + ROBOTS.slice(at).replace("Disallow: /admin/\n", "");
     expect(noAdmin).not.toBe(ROBOTS);
-    expect(offences(noAdmin)).toEqual(["* allows /admin/claims (longest match)", "* allows /admin/claims (first match)"]);
+    // Every /admin/ route the router has (claims, and the owner's analytics since 2026-12-27) is named.
+    expect(offences(noAdmin)).toEqual(PROBES.filter((p) => p.startsWith("/admin/")).flatMap((p) => [`* allows ${p} (longest match)`, `* allows ${p} (first match)`]));
+    expect(offences(noAdmin)).toContain("* allows /admin/claims (first match)");
     // Two User-agent lines in a row are one group (RFC 9309), so both are judged.
     expect(groupsOf("User-agent: a\nUser-agent: b\nDisallow: /auth\n")).toEqual([{ agents: ["a", "b"], rules: [{ allow: false, path: "/auth" }] }]);
   });

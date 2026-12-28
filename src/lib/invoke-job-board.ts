@@ -27,6 +27,7 @@
 import type { FunctionInvokeOptions } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { readBoardBudgetRefusal } from "@/lib/board-budget";
+import { observeBoardCall } from "@/lib/analytics/board";
 import { BOARD_PASS_HEADER, boardPassEnabled, ensureBoardPass, forgetBoardPass, heldBoardPass } from "@/lib/board-pass";
 
 /**
@@ -81,6 +82,8 @@ export function requestFreshBoardPass(): Promise<string | null> {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function invokeJobBoard<T = any>(options?: FunctionInvokeOptions) {
-  if (!boardPassEnabled()) return supabase.functions.invoke<T>("job-board", options);
-  return withPass<T>(options);
+  const call = !boardPassEnabled() ? supabase.functions.invoke<T>("job-board", options) : withPass<T>(options);
+  // Seen by the owner's analytics after the caller has its answer (src/lib/analytics/board.ts).
+  void Promise.resolve(call).then((res) => observeBoardCall(options?.body, res), () => undefined);
+  return call;
 }

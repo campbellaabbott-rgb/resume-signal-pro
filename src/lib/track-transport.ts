@@ -24,6 +24,7 @@
 import { analyticsAllowed, setAnalyticsConsent } from "./consent";
 import { forgetAnalyticsSession } from "./analytics-session-store";
 import { humanInputSeen, nextVisitStamp } from "./visit";
+import { track } from "./analytics/core";
 
 const SUPA_URL = import.meta.env.VITE_SUPABASE_URL as string;
 const SUPA_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
@@ -140,6 +141,8 @@ export function eventKeyOf(body: unknown): string | null {
 }
 
 function readSent(): Record<string, number> {
+  // Cookieless (no yes where one is required): this page's memory only.
+  if (!analyticsAllowed()) return memorySent;
   try {
     const raw = sessionStorage.getItem(SENT_EVENTS_KEY);
     const parsed = raw ? (JSON.parse(raw) as unknown) : null;
@@ -150,6 +153,10 @@ function readSent(): Record<string, number> {
 }
 
 function writeSent(map: Record<string, number>): void {
+  if (!analyticsAllowed()) {
+    memorySent = map;
+    return;
+  }
   try {
     sessionStorage.setItem(SENT_EVENTS_KEY, JSON.stringify(map));
   } catch {
@@ -224,14 +231,26 @@ async function acknowledged(r: Response): Promise<boolean> {
 
 /**
  * Fire-and-forget POST to the track-ab-event edge function. Never throws.
- * Nothing leaves before the visitor allowed analytics (S12-011, ./consent).
+ *
+ * WHO IS RECORDED (owner 2026-12-27, superseding S12-011's opt-in for all):
+ * everyone. Where the law asks for no yes (./consent consentRegion
+ * "automatic") or after a yes, under this browser's stored visitor id; where
+ * it does and none was given, cookieless: getVisitorId() answers an id held
+ * in this page's memory, and the repeat map below stays in memory too, so
+ * nothing is written to or read from storage.
  */
 export function postTrackEvent(body: unknown): void {
-  if (isTrackingDisabled() || !analyticsAllowed()) return;
+  if (isTrackingDisabled()) return;
   try {
     const prepared = prepareTrackBody(body);
     const key = eventKeyOf(prepared);
     if (key && (inFlight.has(key) || wasSentRecently(key))) return;
+    // Mirrored once per identity per page, as the writer keeps it once: a
+    // repeat this transport sends again after a failed send is not a second row.
+    if (!key || !mirrored.has(key)) {
+      if (key) mirrored.add(key);
+      mirrorToAnalytics(body);
+    }
     if (key) inFlight.add(key);
     const stamped = withVisitStamp(prepared);
     void fetch(`${SUPA_URL}/functions/v1/track-ab-event`, {
@@ -257,6 +276,32 @@ export function postTrackEvent(body: unknown): void {
       });
   } catch {
     /* ditto */
+  }
+}
+
+/**
+ * Every funnel, A/B, scan and checkout event this transport sends is also a
+ * row of the owner's analytics (src/lib/analytics), named funnel:<test>.<type>
+ * with its variant and plain metadata, so the one dashboard holds them all.
+ */
+const mirrored = new Set<string>();
+function mirrorToAnalytics(body: unknown): void {
+  try {
+    const b = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    const clean = (v: unknown) => String(v ?? "").toLowerCase().replace(/[^a-z0-9_.-]/g, "_").slice(0, 28);
+    // The variant names the step in most callers (conversion_funnel's stage,
+    // job_board's action), so it is in the name; the event type rides along.
+    const name = `funnel:${clean(b.testName)}.${clean(b.variant)}`.slice(0, 64);
+    const meta = b.metadata && typeof b.metadata === "object" && !Array.isArray(b.metadata) ? (b.metadata as Record<string, unknown>) : {};
+    const props: Record<string, unknown> = { event_type: typeof b.eventType === "string" ? b.eventType.slice(0, 40) : null };
+    for (const [k, v] of Object.entries(meta)) {
+      if (Object.keys(props).length >= 30) break;
+      if (typeof v === "string") props[k] = PAGE_FIELD_KEYS.includes(k as (typeof PAGE_FIELD_KEYS)[number]) ? pathnameOnly(v) : v.slice(0, 200);
+      else if (typeof v === "number" || typeof v === "boolean") props[k] = v;
+    }
+    track(name, { props });
+  } catch {
+    /* the mirror never stops the event */
   }
 }
 
