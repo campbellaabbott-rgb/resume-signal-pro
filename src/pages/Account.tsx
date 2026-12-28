@@ -32,6 +32,7 @@
 //             moved, in the reader's own calendar; the "which resume gets
 //             interviews" table counts only rows that were sent.
 
+import { DeviceSavesPrompt } from "@/components/jobs/DeviceSavesPrompt";
 import { YourMarketCard } from "@/components/account-tools/YourMarketCard";
 import { InterviewPrepPanel } from "@/components/account-tools/InterviewPrepPanel";
 import { NegotiationPanel } from "@/components/account-tools/NegotiationPanel";
@@ -1853,6 +1854,10 @@ function AccountPage() {
           </div>
         )}
 
+        {/* Postings saved on the job board while signed out, on this
+            device: asked here too, so the move does not need a board visit
+            (review L4). */}
+        {user && <DeviceSavesPrompt className="mb-4" onMoved={() => void loadAll()} />}
         {user && localOffer && (
           <AccountCardBoundary name="local-history"><LocalHistoryOffer
             db={supabase as unknown as { from: (t: string) => any }}

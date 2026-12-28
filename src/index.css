@@ -417,8 +417,10 @@
      each the inner top highlight and the hairline shadow without touching
      them. :where() makes it weightless, so any shadow utility a card names
      (shadow-lift, shadow-glow, shadow-none, a focus ring) still wins, and
-     attribute selectors keep Tailwind from cloning it under variants. */
-  :where([class~="bg-card"][class~="border"]:is([class~="rounded-lg"], [class~="rounded-xl"], [class~="rounded-2xl"])) {
+     attribute selectors keep Tailwind from cloning it under variants.
+     Scoped to page content (main), so dialogs, menus, the header and the
+     footer keep the shadows they name (review L5). */
+  :where(main [class~="bg-card"][class~="border"]:is([class~="rounded-lg"], [class~="rounded-xl"], [class~="rounded-2xl"])) {
     box-shadow: var(--shadow-surface);
   }
 
@@ -451,6 +453,18 @@
       color: transparent;
     }
   }
+  /* WINDOWS HIGH CONTRAST and other forced colours: clipped gradient text
+     would vanish, so it is plain text in the system colour (review L6). Not
+     currentColor: the rules above set color to transparent, so currentColor
+     would be transparent too; CanvasText is the forced text colour. */
+  @media (forced-colors: active) {
+    .text-gradient,
+    .text-gradient-fade {
+      -webkit-text-fill-color: CanvasText;
+      color: CanvasText;
+      background: none;
+    }
+  }
 
   /* THE PRIMARY BUTTON'S SHEEN: a two-stop gradient, a 1px inner highlight
      on top and, hovered, a soft violet glow. The label's contrast is
@@ -473,15 +487,19 @@
 
   /* GLASS: the sticky header's surface. Opaque enough to read over any
      content; blurred where the browser can. */
+  /* Blur only on a desktop pointer (review M3): on touch devices a large
+     backdrop-filter costs scroll frames, so they get the opaque surface. */
   .glass {
-    background-color: hsl(var(--background) / 0.94);
+    background-color: hsl(var(--background));
   }
+  @media (hover: hover) and (pointer: fine) {
   @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     .glass {
       background-color: hsl(var(--background) / 0.72);
       -webkit-backdrop-filter: saturate(180%) blur(14px);
       backdrop-filter: saturate(180%) blur(14px);
     }
+  }
   }
 
   /* GLASS FOR OVERLAYS: menus, popovers, selects, tooltips and toasts. The
@@ -491,12 +509,14 @@
   .overlay-glass {
     background-color: hsl(var(--popover));
   }
+  @media (hover: hover) and (pointer: fine) {
   @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     .overlay-glass {
       background-color: hsl(var(--popover) / 0.92);
       -webkit-backdrop-filter: saturate(160%) blur(16px);
       backdrop-filter: saturate(160%) blur(16px);
     }
+  }
   }
 
   /* A 1px rule that glows violet to cyan at its centre, for a header's or a
@@ -677,14 +697,6 @@
   .blur-\[80px\] {
     filter: blur(50px);
   }
-}
-
-/* THE BOARD'S FILTER PANEL FOLDS (round 5). Its quick controls (field, pay
-   floor, work mode, date) always show; every control marked
-   data-advanced-filter waits behind the "Filters" button. The controls stay
-   in the DOM either way, so their state, names and tests are unchanged. */
-[data-filters-open="false"] [data-advanced-filter] {
-  display: none;
 }
 
 /* Print styles for PDF export */

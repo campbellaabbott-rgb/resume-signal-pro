@@ -54,7 +54,7 @@ export function PostingHeader({ job, level = 2, sticky = true, hideEmployer, men
   const href = profile ? profile.href : null;
   const Heading = level === 1 ? "h1" : "h2";
   return (
-    <header className={`${sticky ? "glass sticky top-0 z-20" : "bg-background"} border-b border-border px-4 py-3 sm:px-5`} data-posting-header="">
+    <header className={`${sticky ? "bg-card sticky top-0 z-20" : "bg-background"} border-b border-border px-4 py-3 sm:px-5`} data-posting-header="">
       {back && (
         <button
           type="button"

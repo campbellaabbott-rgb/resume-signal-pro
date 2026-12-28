@@ -90,8 +90,8 @@ afterEach(() => cleanup());
 describe("a sign-in the board asked for finishes the click that asked", () => {
   // GROWTH ROUND 4 (2026-12-28): a signed-out Save no longer leaves the page
   // for /auth (most readers sent there never came back). The posting is kept
-  // on this device, and the first signed-in visit writes it to the tracker,
-  // once. The protection is the same: the click is not lost, and it is done
+  // on this device, and a signed-in visit asks to add it to the tracker
+  // ("Add" writes it once; review M2). The protection is the same: the click is not lost, and it is done
   // exactly once.
   it("signed out, Save keeps the posting on this device and stays on the board", async () => {
     mount("/jobs?mode=remote");
@@ -110,7 +110,12 @@ describe("a sign-in the board asked for finishes the click that asked", () => {
     cleanup();
     auth.value = { user: { id: "u1" }, session: { user: { id: "u1" }, access_token: "t" } };
     mount("/jobs");
+    // ASKED, NOT IMPORTED (review M2): nothing is written until "Add".
+    const add = await screen.findByRole("button", { name: "Add" }, SLOW);
+    expect(saves(), "the kept posting was written before the reader was asked").toEqual([]);
+    fireEvent.click(add);
     await waitFor(() => expect(saves().length, "the posting kept on the device never reached the tracker").toBe(1), SLOW);
+    await waitFor(() => expect(localStorage.getItem(DEVICE_SAVED_JOBS_KEY), "a moved posting stayed on the device").toBeNull(), SLOW);
     expect(saves()[0].row).toMatchObject({ job_id: "greenhouse:acme:1001", status: "saved", user_id: "u1" });
     cleanup();
     mount("/jobs");

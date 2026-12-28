@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type ElementType, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { BellRing, Check, Link2, Loader2 } from "lucide-react";
@@ -35,7 +35,9 @@ type State = "idle" | "sending" | "sent" | "invalid" | "error";
  * role they want without searching first; or a posting's own page, set to
  * that posting's role and place (PostingAlert, 2026-12-12).
  */
-export type JobAlertSurface = "board" | "scan" | "page" | "posting";
+// "dialog": the board's own dialog, opened by a signed-out Save search,
+// "Alert me" or Watch (growth round 4), counted apart from the foot-of-page box.
+export type JobAlertSurface = "board" | "scan" | "page" | "posting" | "dialog";
 
 /**
  * THE ALERT FUNNEL IS COUNTED, or a box nobody fills in looks the same as one
@@ -53,7 +55,17 @@ export function trackJobAlert(step: JobAlertStep, surface?: JobAlertSurface): vo
 
 export const ALERT_EMAIL = /^[^@\s<>,;"']+@[^@\s<>,;"']+\.[^@\s<>,;"'.]{2,}$/;
 
-export function JobAlertSignup({ params, label, page, className, surface = "board", countShown = true }: { params: JobAlertParams; label: string; page: string; className?: string; surface?: JobAlertSurface; countShown?: boolean }) {
+/**
+ * In a dialog (`inDialog`) the heading and lede render as the dialog's own
+ * Title and Description (`Heading`, `Description`), so the dialog is named and
+ * described once, by them, with no second heading; the card drops its own
+ * border and glow inside the dialog's. `note` is said under the lede, inside
+ * the description, before the address is asked for.
+ */
+export function JobAlertSignup({ params, label, page, className, surface = "board", countShown = true, inDialog, note }: {
+  params: JobAlertParams; label: string; page: string; className?: string; surface?: JobAlertSurface; countShown?: boolean;
+  inDialog?: { Heading: ElementType; Description: ElementType }; note?: ReactNode;
+}) {
   const { t, i18n } = useTranslation();
   const inputId = useId();
   const [email, setEmail] = useState("");
@@ -83,17 +95,20 @@ export function JobAlertSignup({ params, label, page, className, surface = "boar
     }
   };
 
+  const Heading: ElementType = inDialog?.Heading ?? "h2";
+  const Description: ElementType = inDialog?.Description ?? "p";
   return (
-    <section data-job-alert-signup="" aria-labelledby={`${inputId}-h`} className={`surface-featured rounded-xl border border-primary/40 bg-card p-5 shadow-glow ${className ?? ""}`}>
+    <section data-job-alert-signup="" aria-labelledby={inDialog ? undefined : `${inputId}-h`} className={`${inDialog ? "p-5" : "surface-featured rounded-xl border border-primary/40 bg-card p-5 shadow-glow"} ${className ?? ""}`}>
       <div className="flex items-start gap-3">
         <div className="mt-0.5 rounded-lg border border-primary/25 bg-primary-tint p-2 shadow-highlight"><BellRing className="h-4 w-4 text-primary" aria-hidden /></div>
         <div className="min-w-0 flex-1">
-          <h2 id={`${inputId}-h`} className="text-base font-semibold text-foreground">
+          <Heading {...(inDialog ? {} : { id: `${inputId}-h` })} className="text-base font-semibold text-foreground">
             {t("jobAlerts.heading", "Get new {{label}} by email", { label })}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          </Heading>
+          <Description className="mt-1 text-sm text-muted-foreground">
             {t("jobAlerts.lede", "On any day new matches appear on companies' own job boards. No account, and one click to stop.")}
-          </p>
+            {note && <span data-alert-note="" className="mt-2 block text-foreground">{note}</span>}
+          </Description>
           {state === "sent" ? (
             <p role="status" className="mt-3 flex items-center gap-2 text-sm font-medium text-foreground">
               <Check className="h-4 w-4 text-success" aria-hidden />
