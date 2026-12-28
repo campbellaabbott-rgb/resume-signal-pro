@@ -20,7 +20,7 @@ import { tPlural } from "@/lib/company/plural";
 import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
 import { LayoffFilingChip, type LayoffFiling } from "@/components/jobs/LayoffFilingLine";
 import { MOSTLY_SHARE, isMost, type BoardFacts, type BoardGrowth, type DirectoryRow } from "./directory-model";
-import { CompanyMark } from "./CompanyMark";
+import { CompanyLogo } from "./CompanyLogo";
 import { TileInsights } from "./TileInsights";
 import { RoleLinks, clickAttrs, type ClickSection } from "./RoleLinks";
 
@@ -64,7 +64,7 @@ export function CompanyCard({ row, facts, growth, layoff, field = null, factsUna
   return (
     <li className="relative flex flex-col rounded-xl border border-border bg-card p-5 shadow-xs transition-colors hover:border-border-strong focus-within:border-primary" data-directory-card={row.token}>
       <div className="flex items-start gap-3">
-        <CompanyMark name={row.name} />
+        <CompanyLogo name={row.name} tokens={row.scope} />
         <div className="min-w-0 flex-1">
           <h3 className="text-base font-semibold leading-snug text-foreground">
             <Link to={page.href} rel={page.rel} className={`hover:underline underline-offset-2 after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring`} data-directory-profile="" {...clickAttrs(row.token, "profile", section)}>

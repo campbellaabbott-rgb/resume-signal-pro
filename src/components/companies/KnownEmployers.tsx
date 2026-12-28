@@ -17,7 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ago as fmtAgo, count as fmtCount } from "@/lib/format";
 import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
 import { DIRECTORY_READ_MAX, MOSTLY_SHARE, isMost, type BoardFacts, type KnownTile } from "./directory-model";
-import { CompanyMark } from "./CompanyMark";
+import { CompanyLogo } from "./CompanyLogo";
 import { TileInsights } from "./TileInsights";
 import { RoleLinks, clickAttrs } from "./RoleLinks";
 
@@ -58,7 +58,7 @@ export function KnownEmployers({
               <Skeleton className="mt-5 h-9 w-full rounded-md" />
             </li>
           ) : (
-            <KnownTileCard key={tile.row.token} tile={tile} facts={factsOf(tile)} lang={lang} />
+            <KnownTileCard key={tile.row.token} tile={tile} facts={factsOf(tile)} lang={lang} eager={i < EAGER_LOGOS} />
           ),
         )}
       </ul>
@@ -77,7 +77,10 @@ export function KnownEmployers({
   );
 }
 
-function KnownTileCard({ tile, facts, lang }: { tile: KnownTile; facts: BoardFacts | null; lang: string }) {
+/** The first tiles sit above the fold on a phone and a desktop alike: their logos load at once. */
+const EAGER_LOGOS = 4;
+
+function KnownTileCard({ tile, facts, lang, eager }: { tile: KnownTile; facts: BoardFacts | null; lang: string; eager: boolean }) {
   const { t } = useTranslation();
   const profile = useCompanyProfileLink();
   const row = tile.row!;
@@ -97,7 +100,7 @@ function KnownTileCard({ tile, facts, lang }: { tile: KnownTile; facts: BoardFac
       data-known-tier={tile.tier}
     >
       <div className="flex items-center gap-3">
-        <CompanyMark name={row.name} />
+        <CompanyLogo name={row.name} tokens={row.scope} eager={eager} />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-semibold leading-snug text-foreground">
             {/* THE WHOLE TILE OPENS THE COMPANY PAGE (the name's link, stretched over the

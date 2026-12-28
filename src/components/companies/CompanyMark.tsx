@@ -1,13 +1,12 @@
 /**
  * AN EMPLOYER'S MARK ON THE DIRECTORY: its initials in a neutral tile.
  *
- * Not a logo. A real logo needs a source we may serve: hot-linking each
- * employer's own favicon from the visitor's browser would hand every
- * visitor's address to every employer on the page, and the cached path
- * that would avoid that (fetched once server-side, served from our own
- * host) is not built. Until it is, the mark is the employer's initials:
- * neutral, never hued (a colour per employer would read as a category),
- * and decorative, since the name is printed beside it.
+ * The stand-in for a logo. CompanyLogo shows the self-hosted logo of a
+ * well-known employer that has one (public/logos/) and falls back to this
+ * for every other board, and for any logo file that fails to load. Never a
+ * hot-linked favicon: that would hand every visitor's address to every
+ * employer on the page. Neutral, never hued (a colour per employer would
+ * read as a category), and decorative, since the name is printed beside it.
  */
 import { cn } from "@/lib/utils";
 
