@@ -129,7 +129,6 @@
       "matchOf_other": "{{shown}} das {{n}} empresas lidas até agora correspondem.",
       "knownTitle": "Empregadores conhecidos contratando agora",
       "knownIntro": "Empregadores que você talvez conheça. Lemos as vagas abertas de cada um no próprio site de carreiras; escolha um para buscá-las no nosso quadro.",
-      "knownBasis": "As vagas abertas são a última contagem do quadro. Área, parcela remota e salário são lidos das vagas abertas datadas mais recentes de cada empregador, até {{max}} cada.",
       "knownMore": "Mostrar mais empregadores conhecidos",
       "seeOpen_one": "Ver {{n}} vaga aberta",
       "seeOpen_many": "Ver {{n}} vagas abertas",
@@ -203,7 +202,10 @@
       "colRemote": "Remoto",
       "colPay": "Com salário",
       "colWeek": "Novas em {{days}} dias",
-      "sortColumn": "Ordenar por {{column}}"
+      "sortColumn": "Ordenar por {{column}}",
+      "knownBasisCount": "As vagas abertas são a última contagem do quadro.",
+      "knownBasisRead": "Área, parcela remota e salário são lidos das vagas abertas datadas mais recentes de cada empregador, até {{max}} cada.",
+      "statWeekCappedGroupBasis": "Em pelo menos um dos seus quadros, cada uma das {{max}} vagas abertas mais recentes que lemos foi publicada nos últimos {{days}} dias, então, somando os quadros, a semana tem pelo menos {{n}}. Lido {{ago}}."
     },
     "facts": {
       "countriesLabel": "A maioria das vagas em",

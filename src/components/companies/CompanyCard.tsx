@@ -19,7 +19,7 @@ import { ago as fmtAgo, count as fmtCount, date as fmtDate, percent as fmtPercen
 import { tPlural } from "@/lib/company/plural";
 import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
 import { LayoffFilingChip, type LayoffFiling } from "@/components/jobs/LayoffFilingLine";
-import { MOSTLY_SHARE, isMost, type BoardFacts, type BoardGrowth, type DirectoryRow } from "./directory-model";
+import { MOSTLY_SHARE, TILE_MIN_READ, isMost, type BoardFacts, type BoardGrowth, type DirectoryRow } from "./directory-model";
 import { CompanyLogo } from "./CompanyLogo";
 import { TileInsights } from "./TileInsights";
 import { RoleLinks, clickAttrs, type ClickSection } from "./RoleLinks";
@@ -167,21 +167,25 @@ function FactsBlock({ facts, lang }: { facts: BoardFacts; lang: string }) {
   const modesKnown = facts.remote !== null && facts.hybrid !== null && facts.onsite !== null;
   const unstated = Math.max(0, n - remote - hybrid - onsite);
   const pct = (k: number) => `${(100 * k) / n}%`;
-  const [first, ...rest] = facts.countries;
+  // "Mostly ..." from a handful of roles is no pattern: the field and place
+  // line prints only over at least TILE_MIN_READ roles read.
+  const enough = n >= TILE_MIN_READ;
+  const [first, ...rest] = enough ? facts.countries : [];
+  const topField = enough ? facts.topField : null;
   const fmt = (k: number) => fmtCount(k, { lng: lang });
 
   return (
     <div className="mt-3 space-y-2 text-meta text-foreground" data-directory-facts="">
-      {facts.topField || first ? (
+      {topField || first ? (
         <p className="text-muted-foreground">
-          {facts.topField ? (
+          {topField ? (
             <span data-directory-field="">
               {isMost(facts.topFieldN, n, MOSTLY_SHARE)
-                ? t("companyProfile.directory.mostlyField", "Mostly {{field}}", { field: t(`jobsPage.categories.${facts.topField}`, facts.topField) })
-                : t("companyProfile.directory.mostOftenField", "Most often {{field}}", { field: t(`jobsPage.categories.${facts.topField}`, facts.topField) })}
+                ? t("companyProfile.directory.mostlyField", "Mostly {{field}}", { field: t(`jobsPage.categories.${topField}`, topField) })
+                : t("companyProfile.directory.mostOftenField", "Most often {{field}}", { field: t(`jobsPage.categories.${topField}`, topField) })}
             </span>
           ) : null}
-          {facts.topField && first ? " · " : null}
+          {topField && first ? " · " : null}
           {first ? (
             <span data-directory-country="">
               {isMost(first.n, n, MOSTLY_SHARE)

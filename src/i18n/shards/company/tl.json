@@ -119,7 +119,6 @@
       "matchOf_other": "{{shown}} sa {{n}} kumpanyang nabasa na ang tumutugma.",
       "knownTitle": "Mga kilalang employer na nagha-hire ngayon",
       "knownIntro": "Mga employer na baka kilala mo. Binabasa namin ang mga bukas na role ng bawat isa mula sa sarili nitong careers site; pumili ng isa para hanapin ang mga ito sa aming board.",
-      "knownBasis": "Ang bilang ng bukas na role ay ang huling bilang ng board. Ang larangan, bahaging remote at sahod ay binasa mula sa pinakabagong may-petsang bukas na role ng bawat employer, hanggang {{max}} bawat isa.",
       "knownMore": "Magpakita ng higit pang kilalang employer",
       "seeOpen_one": "Tingnan ang {{n}} bukas na role",
       "seeOpen_other": "Tingnan ang {{n}} bukas na role",
@@ -189,7 +188,10 @@
       "colRemote": "Remote",
       "colPay": "May sahod",
       "colWeek": "Bago sa {{days}} araw",
-      "sortColumn": "Ayusin ayon sa {{column}}"
+      "sortColumn": "Ayusin ayon sa {{column}}",
+      "knownBasisCount": "Ang bilang ng bukas na role ay ang huling bilang ng board.",
+      "knownBasisRead": "Ang larangan, bahaging remote at sahod ay binasa mula sa pinakabagong may-petsang bukas na role ng bawat employer, hanggang {{max}} bawat isa.",
+      "statWeekCappedGroupBasis": "Sa kahit isa sa mga board nito, bawat isa sa {{max}} pinakabagong bukas na role na binasa namin ay na-post sa huling {{days}} araw, kaya sa lahat ng board nito ang linggo ay may hindi bababa sa {{n}}. Binasa {{ago}}."
     },
     "facts": {
       "countriesLabel": "Karamihan ng role sa",

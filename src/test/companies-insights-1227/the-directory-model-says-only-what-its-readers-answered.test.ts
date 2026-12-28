@@ -211,6 +211,33 @@ describe("the A to Z sort", () => {
   });
 });
 
+describe("a share the page acts on needs TILE_MIN_READ roles read", () => {
+  // Nine roles read, all remote and all stating pay: no share to act on.
+  const thin = view("thin", facts({ company_token: "thin", read_n: 9, remote_n: 9, hybrid_n: 0, onsite_n: 0, pay_n: 9 }));
+  const solid = view("solid", facts({ company_token: "solid", read_n: 10, remote_n: 2, pay_n: 6 }));
+
+  it("the remote and pay sorts rank a thin read below every read that counts", () => {
+    expect(sortRows([thin, solid], "remote").map((v) => v.row.token)).toEqual(["solid", "thin"]);
+    expect(sortRows([thin, solid], "pay").map((v) => v.row.token)).toEqual(["solid", "thin"]);
+  });
+
+  it("the pay filter does not match a thin read, and the glance does not count it", () => {
+    expect([thin, solid].filter((v) => rowMatches(v, { ...NO_FILTERS, pay: true })).map((v) => v.row.token)).toEqual(["solid"]);
+    expect(glanceOf([thin, solid]).payMost).toBe(1);
+  });
+});
+
+describe("a group's capped week", () => {
+  it("is marked as pooled, so its basis can say the floor holds on one board", () => {
+    const a = facts({ company_token: "a", posted_7d_n: 400, posted_7d_capped: true });
+    const b = facts({ company_token: "b", posted_7d_n: 3, posted_7d_capped: false });
+    const g = sumFacts([a, b])!;
+    expect(g.posted7dCapped).toBe(true);
+    expect(g.pooled).toBe(true);
+    expect(a.pooled).toBeFalsy();
+  });
+});
+
 describe("'most' is more than half, everywhere", () => {
   it("half is not most; the pay filter and the glance agree", () => {
     expect(isMost(5, 10)).toBe(false);

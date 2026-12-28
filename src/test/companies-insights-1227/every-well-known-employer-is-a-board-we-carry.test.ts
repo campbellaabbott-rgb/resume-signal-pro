@@ -64,7 +64,7 @@ describe("the well-known list", () => {
 
   it("the section is labelled plainly: no featured, partner or sponsored wording", () => {
     const d = EN.companyProfile.directory;
-    for (const k of ["knownTitle", "knownIntro", "knownBasis"]) expect(d[k], k).not.toMatch(/featured|partner|sponsor|endorse|promoted/i);
+    for (const k of ["knownTitle", "knownIntro", "knownBasisCount", "knownBasisRead"]) expect(d[k], k).not.toMatch(/featured|partner|sponsor|endorse|promoted/i);
     expect(d.knownTitle).toBe("Well-known employers hiring now");
   });
 });

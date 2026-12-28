@@ -129,7 +129,6 @@
       "matchOf_other": "{{shown}} de las {{n}} empresas leídas hasta ahora coinciden.",
       "knownTitle": "Empleadores conocidos que contratan ahora",
       "knownIntro": "Empleadores que quizá conozcas. Leemos los puestos abiertos de cada uno en su propio sitio de empleo; elige uno para buscarlos en nuestra bolsa.",
-      "knownBasis": "Los puestos abiertos son el último recuento de la bolsa. El área, la parte en remoto y el salario se leen de los puestos abiertos fechados más recientes de cada empleador, hasta {{max}} por empleador.",
       "knownMore": "Mostrar más empleadores conocidos",
       "seeOpen_one": "Ver {{n}} puesto abierto",
       "seeOpen_many": "Ver {{n}} puestos abiertos",
@@ -203,7 +202,10 @@
       "colRemote": "Remoto",
       "colPay": "Con salario",
       "colWeek": "Nuevos en {{days}} días",
-      "sortColumn": "Ordenar por {{column}}"
+      "sortColumn": "Ordenar por {{column}}",
+      "knownBasisCount": "Los puestos abiertos son el último recuento de la bolsa.",
+      "knownBasisRead": "El área, la parte en remoto y el salario se leen de los puestos abiertos fechados más recientes de cada empleador, hasta {{max}} por empleador.",
+      "statWeekCappedGroupBasis": "En al menos uno de sus portales, cada uno de los {{max}} puestos abiertos más recientes que leímos se publicó en los últimos {{days}} días, así que entre todos sus portales la semana suma al menos {{n}}. Leído {{ago}}."
     },
     "facts": {
       "countriesLabel": "La mayoría de las vacantes en",

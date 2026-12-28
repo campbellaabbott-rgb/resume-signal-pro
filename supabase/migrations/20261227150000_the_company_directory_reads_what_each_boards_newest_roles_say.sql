@@ -133,6 +133,10 @@ AS $$
       JOIN fields f ON c.category = f.slug
      WHERE c.missing_since IS NULL
        AND c.effective_posted >= now() - interval '30 days'
+       -- Excluded and nameless boards leave BEFORE the cut, so the field's
+       -- list still holds 48 boards a seeker can be shown.
+       AND c.company_token NOT IN (SELECT s.company_token FROM public.showcase_excluded s)
+       AND c.company IS NOT NULL AND btrim(c.company) <> ''
      GROUP BY c.company_token
      ORDER BY count(*) DESC, c.company_token
      LIMIT 48

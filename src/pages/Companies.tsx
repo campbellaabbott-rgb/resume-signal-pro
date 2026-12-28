@@ -108,6 +108,8 @@ export function companyLinkScope(c: { token: string; tokens?: string[] }): strin
 /** Well-known tiles shown first, and how many more each "show more" adds. */
 const KNOWN_FIRST = 12;
 const KNOWN_STEP = 24;
+/** How long after a twice-failed read the page asks once more by itself. */
+const QUIET_RETRY_MS = 15_000;
 /** Entries read past the shown tiles, so one skipped for having no open role leaves no hole. */
 const KNOWN_SPARE = 4;
 
@@ -263,7 +265,7 @@ export default function Companies() {
     const f = facts.byToken[tok];
     return f === null || (f !== undefined && f.openN === null);
   };
-  const counts = useBoardCounts(openTokens.filter(factsCannotCount), !field);
+  const counts = useBoardCounts(openTokens.filter(factsCannotCount), !field, factsAttempt);
   const countFor = (tokens: string[]): TileCount | null | undefined => {
     const f = facts.unavailable ? null : factsFor(tokens);
     if (f && f.openN !== null) return { open: f.openN, at: f.openAt };
@@ -311,6 +313,17 @@ export default function Companies() {
     if (!factsDown) return;
     postTrackEvent({ testName: "job_board", variant: facts.unavailable ? "directory_facts_missing" : "directory_facts_failed", eventType: "view", visitorId: getVisitorId() });
   }, [factsDown, facts.unavailable]);
+  // ONE QUIET RETRY PER VISIT. A read that failed twice (each batch asks once
+  // more by itself) is asked again once, QUIET_RETRY_MS later, by moving
+  // factsAttempt: the facts, the fallback counts and growth re-ask exactly
+  // their failed tokens, so a tile dropped for want of a count can return.
+  const quietRetried = useRef(false);
+  const readFailed = (facts.failed && !facts.unavailable) || (counts.failed && !counts.unavailable);
+  useEffect(() => {
+    if (!readFailed || quietRetried.current) return;
+    const id = setTimeout(() => { quietRetried.current = true; setFactsAttempt((n) => n + 1); }, QUIET_RETRY_MS);
+    return () => clearTimeout(id);
+  }, [readFailed]);
   const fieldFailed = !!field && fieldBoards.failed;
   const fieldName = field ? t(`jobsPage.categories.${field}`, field) : "";
   const fieldLoading = !!field && fieldBoards.rows === undefined && !fieldBoards.failed;
@@ -326,7 +339,12 @@ export default function Companies() {
     const sel = f.list === "all" ? "[data-directory-list] > li" : "[data-directory-known] li[data-known-tile]";
     const item = document.querySelectorAll<HTMLElement>(sel)[f.index];
     const link = item?.querySelector<HTMLElement>("a[href]");
-    if (link) { link.focus(); focusFrom.current = null; }
+    if (link) { link.focus(); focusFrom.current = null; return; }
+    // NOTHING NEW TO LAND ON: "show more" added no linkable item (every new
+    // entry was skipped) and no tile is still loading, so the request is
+    // dropped rather than left to steal focus on some later render.
+    const stillLoading = f.list === "known" && document.querySelector("[data-known-loading]") !== null;
+    if (!stillLoading) focusFrom.current = null;
   });
   const fieldReadAt = field ? (fieldBoards.rows ?? []).map((f) => f.readAt).find((x): x is string => !!x) ?? null : null;
 
@@ -509,7 +527,7 @@ export default function Companies() {
                     {Array.from({ length: 6 }, (_, i) => <li key={i} className="h-44 animate-pulse rounded-xl border border-border bg-muted" />)}
                   </ul>
                 ) : shown.length > 0 && view === "table" && !field ? (
-                  <DirectoryTable rows={shown.map((v) => ({ row: v.row, facts: factsOf(v.row) }))} />
+                  <DirectoryTable rows={shown.map((v) => ({ row: v.row, facts: factsOf(v.row) }))} pageSort={sort} factsReady={factsReady} />
                 ) : shown.length > 0 ? (
                   <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" data-directory-list="">
                     {shown.map((v) => (

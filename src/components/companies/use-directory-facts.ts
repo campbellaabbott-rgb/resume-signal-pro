@@ -5,10 +5,13 @@
  * PostgREST failure (a reader missing in the window before its migration
  * lands answers 404, and that must read as "not known", never as "none").
  *
- * FAILURE IS PER TOKEN. A failed batch's tokens are listed in `failedTokens`
- * and are not asked again until the page's Try again (retryKey) asks for
- * them; their cards and tiles stay placeholders, never guesses, and the page
- * shows Try again while any token is failed.
+ * FAILURE IS PER TOKEN, AND RETRIED QUIETLY. A batch that fails is asked once
+ * more by itself after RETRY_BACKOFF_MS; only if that fails too are its
+ * tokens listed in `failedTokens`. Those are asked again when retryKey moves
+ * (the page moves it once on its own a while later, and its field banner's
+ * Try again moves it too). Their cards and tiles stay placeholders or fall
+ * back to the other count reader, never guesses; a failure is reported to
+ * analytics, never shown to the visitor.
  *
  * A READER THAT IS NOT DEPLOYED (404 / PGRST202) is latched as unavailable
  * for the session (module scope, so a remount or a keystroke does not fire
@@ -34,6 +37,9 @@ const unavailableReaders = new Set<string>();
 export function resetDirectoryReaders(): void { unavailableReaders.clear(); }
 
 const UNAVAILABLE = Symbol("unavailable");
+/** How long a failed batch waits before its one automatic second ask. */
+export const RETRY_BACKOFF_MS = 1000;
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 type ReadResult<T> = Array<{ token: string; value: T }> | null | typeof UNAVAILABLE;
 
 /** A PostgREST answer that says the function does not exist. */
@@ -46,7 +52,7 @@ function isMissing(res: { error?: unknown; status?: number } | undefined): boole
 /** What a batched read holds: per token, the answer, or null for "asked, no row". */
 export interface BatchState<T> {
   byToken: Record<string, T | null>;
-  /** Tokens whose batch failed; asked again only on Try again. */
+  /** Tokens whose batch failed twice; asked again when retryKey moves. */
   failedTokens: ReadonlySet<string>;
   /** Some batch failed (failedTokens is not empty). */
   failed: boolean;
@@ -96,6 +102,12 @@ function useBatched<T>(
     for (const batch of batches) void (async () => {
       let rows: ReadResult<T> = null;
       try { rows = await read(batch); } catch { rows = null; }
+      // ONE QUIET SECOND ASK for a batch that failed (a timeout under load is
+      // the usual cause); a reader that is not deployed is not asked again.
+      if (rows === null && alive.current) {
+        await wait(RETRY_BACKOFF_MS);
+        if (alive.current) { try { rows = await read(batch); } catch { rows = null; } }
+      }
       inFlight.current -= 1;
       if (!alive.current) return;
       if (inFlight.current === 0) setPending(false);
@@ -104,7 +116,7 @@ function useBatched<T>(
         setUnavailable(true);
       }
       if (rows === null || rows === UNAVAILABLE) {
-        // Kept in `seen`: not asked again on a keystroke, only on Try again.
+        // Kept in `seen`: not asked again on a keystroke, only when retryKey moves.
         setFailedTokens((prev) => new Set([...prev, ...batch]));
         return;
       }
@@ -172,8 +184,8 @@ async function readCounts(batch: string[]): Promise<ReadResult<BoardCount>> {
  * so it matches what /jobs serves for the board. Asked only for the
  * well-known boards the list does not count, 24 at a time.
  */
-export function useBoardCounts(tokens: readonly string[], enabled = true): BatchState<BoardCount> {
-  return useBatched("get_company_hiring_health", tokens, readCounts, enabled, 0);
+export function useBoardCounts(tokens: readonly string[], enabled = true, retryKey = 0): BatchState<BoardCount> {
+  return useBatched("get_company_hiring_health", tokens, readCounts, enabled, retryKey);
 }
 
 export function useBoardGrowth(tokens: readonly string[], enabled = true, retryKey = 0): BatchState<BoardGrowth> {

@@ -6,7 +6,7 @@
  * screen readers get what browsers give them; the fact-based ones are shown
  * only while the reader that answers them is reachable.
  */
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Search } from "lucide-react";
 import { DIRECTORY_FIELDS, type DirectoryField, type DirectoryFilters, type DirectorySort, type WorkModeFilter } from "./directory-model";
@@ -105,9 +105,30 @@ export function DirectoryControls({ filters, onFilters, field, onField, sort, on
   );
 }
 
-/** The company search, the first control on the page: a name search over every company the page holds. */
+/** How long the search waits after the last keystroke, and the fewest letters it searches by. */
+export const SEARCH_DEBOUNCE_MS = 250;
+export const SEARCH_MIN_CHARS = 2;
+
+/**
+ * The company search, the first control on the page: a name search over
+ * every company the page holds. DEBOUNCED: the page hears a query only
+ * SEARCH_DEBOUNCE_MS after the last keystroke, and only from
+ * SEARCH_MIN_CHARS letters (fewer reads as no search), so typing one or two
+ * letters never fans out a read per keystroke.
+ */
 export function CompanySearch({ query, onQuery }: { query: string; onQuery: (q: string) => void }) {
   const { t } = useTranslation();
+  const [value, setValue] = useState(query);
+  // The page cleared the search (Clear filters): the box follows.
+  useEffect(() => { if (query === "") setValue((v) => (v.trim().length >= SEARCH_MIN_CHARS ? "" : v)); }, [query]);
+  useEffect(() => {
+    const q = value.trim().length >= SEARCH_MIN_CHARS ? value : "";
+    if (q === query) return;
+    const id = setTimeout(() => onQuery(q), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(id);
+    // onQuery is a fresh closure each render; the value is what matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, query]);
   return (
     <div className="max-w-2xl" role="search" data-directory-search="">
       <label className="block text-sm font-medium text-foreground">
@@ -117,8 +138,8 @@ export function CompanySearch({ query, onQuery }: { query: string; onQuery: (q: 
           <input
             type="search"
             name="company-name"
-            value={query}
-            onChange={(e) => onQuery(e.target.value)}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
             placeholder={t("companyProfile.directory.searchPlaceholder", "Search these companies")}
             className="h-12 w-full rounded-lg border border-input bg-background pl-11 pr-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             autoComplete="off"

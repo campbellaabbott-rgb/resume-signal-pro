@@ -10,13 +10,13 @@
  * figure nobody answered prints a dash, never a 0. On a phone the table
  * scrolls sideways inside a focusable, labelled region.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { count as fmtCount, percent as fmtPercent } from "@/lib/format";
 import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
-import { TILE_MIN_READ, rolesHref, type BoardFacts, type DirectoryRow } from "./directory-model";
+import { TILE_MIN_READ, rolesHref, type BoardFacts, type DirectoryRow, type DirectorySort } from "./directory-model";
 import { tPlural } from "@/lib/company/plural";
 import { CompanyLogo } from "./CompanyLogo";
 import { clickAttrs } from "./RoleLinks";
@@ -43,12 +43,34 @@ function valueOf(r: TableRow, col: Col): number | string | null {
   }
 }
 
-export function DirectoryTable({ rows }: { rows: TableRow[] }) {
+/** The column the page's own Sort control orders by, and which way. */
+function pageColumn(s: DirectorySort): { col: Col; dir: Dir } | null {
+  switch (s) {
+    case "open": return { col: "open", dir: "desc" };
+    case "name": return { col: "name", dir: "asc" };
+    case "remote": return { col: "remote", dir: "desc" };
+    case "pay": return { col: "pay", dir: "desc" };
+    default: return null;
+  }
+}
+
+export function DirectoryTable({ rows, pageSort, factsReady }: {
+  rows: TableRow[];
+  /** The page's Sort control: the rows arrive in its order, and its column says so. */
+  pageSort: DirectorySort;
+  /** The facts reader answered: without it the share and week columns would be all dashes, so they are left out. */
+  factsReady: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "en";
   const profile = useCompanyProfileLink();
   // No column pressed: the page's own order (its sort control).
   const [sort, setSort] = useState<{ col: Col; dir: Dir } | null>(null);
+  // A COLUMN SORT NEVER OUTLIVES ITS CONTEXT: a change of the page's Sort, or
+  // of which companies are listed, hands the order back to the page.
+  const members = rows.map((r) => r.row.token).sort().join("\n");
+  useEffect(() => { setSort(null); }, [pageSort, members]);
+  const shownSort = sort ?? pageColumn(pageSort);
 
   const sorted = sort
     ? [...rows].sort((a, b) => {
@@ -64,14 +86,21 @@ export function DirectoryTable({ rows }: { rows: TableRow[] }) {
     : rows;
 
   const press = (col: Col) =>
-    setSort((s) => (s && s.col === col ? { col, dir: s.dir === "asc" ? "desc" : "asc" } : { col, dir: col === "name" ? "asc" : "desc" }));
+    setSort((s) => {
+      const cur = s ?? pageColumn(pageSort);
+      return cur && cur.col === col ? { col, dir: cur.dir === "asc" ? "desc" : "asc" } : { col, dir: col === "name" ? "asc" : "desc" };
+    });
 
   const cols: Array<[Col, string]> = [
     ["name", t("companyProfile.directory.colCompany", "Company")],
     ["open", t("companyProfile.directory.colOpen", "Open roles")],
-    ["remote", t("companyProfile.directory.colRemote", "Remote")],
-    ["pay", t("companyProfile.directory.colPay", "Pay stated")],
-    ["week", t("companyProfile.directory.colWeek", "New in {{days}} days", { days: fmtCount(WEEK_DAYS, { lng: lang }) })],
+    ...(factsReady
+      ? ([
+          ["remote", t("companyProfile.directory.colRemote", "Remote")],
+          ["pay", t("companyProfile.directory.colPay", "Pay stated")],
+          ["week", t("companyProfile.directory.colWeek", "New in {{days}} days", { days: fmtCount(WEEK_DAYS, { lng: lang }) })],
+        ] as Array<[Col, string]>)
+      : []),
   ];
   const caption = t("companyProfile.directory.tableCaption", "The largest company boards, compared by what their newest open roles say");
   const dash = <span className="text-subtle-foreground">—</span>;
@@ -84,18 +113,18 @@ export function DirectoryTable({ rows }: { rows: TableRow[] }) {
       tabIndex={0}
       data-directory-table=""
     >
-      <table className="w-full min-w-[40rem] border-collapse text-sm">
+      <table className={`w-full border-collapse text-sm ${factsReady ? "min-w-[40rem]" : ""}`}>
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="border-b border-border bg-muted text-left">
             {cols.map(([col, label]) => {
-              const on = sort?.col === col;
-              const Icon = !on ? ArrowUpDown : sort!.dir === "asc" ? ArrowUp : ArrowDown;
+              const on = shownSort?.col === col;
+              const Icon = !on ? ArrowUpDown : shownSort!.dir === "asc" ? ArrowUp : ArrowDown;
               return (
                 <th
                   key={col}
                   scope="col"
-                  aria-sort={on ? (sort!.dir === "asc" ? "ascending" : "descending") : "none"}
+                  aria-sort={on ? (shownSort!.dir === "asc" ? "ascending" : "descending") : "none"}
                   className={`px-3 py-2 font-medium text-muted-foreground ${col === "name" ? "" : "text-right"}`}
                   data-table-col={col}
                 >
@@ -141,11 +170,13 @@ export function DirectoryTable({ rows }: { rows: TableRow[] }) {
                     </Link>
                   ) : dash}
                 </td>
-                <td className="px-3 py-2 text-right tabular-nums" data-table-cell="remote">{remote !== null ? fmtPercent(remote, { lng: lang }) : dash}</td>
-                <td className="px-3 py-2 text-right tabular-nums" data-table-cell="pay">{pay !== null ? fmtPercent(pay, { lng: lang }) : dash}</td>
-                <td className="px-3 py-2 text-right tabular-nums" data-table-cell="week">
-                  {week !== null ? fmtCount(week, { lng: lang, floor: f?.posted7dCapped }) : dash}
-                </td>
+                {factsReady ? <td className="px-3 py-2 text-right tabular-nums" data-table-cell="remote">{remote !== null ? fmtPercent(remote, { lng: lang }) : dash}</td> : null}
+                {factsReady ? <td className="px-3 py-2 text-right tabular-nums" data-table-cell="pay">{pay !== null ? fmtPercent(pay, { lng: lang }) : dash}</td> : null}
+                {factsReady ? (
+                  <td className="px-3 py-2 text-right tabular-nums" data-table-cell="week">
+                    {week !== null ? fmtCount(week, { lng: lang, floor: f?.posted7dCapped }) : dash}
+                  </td>
+                ) : null}
               </tr>
             );
           })}

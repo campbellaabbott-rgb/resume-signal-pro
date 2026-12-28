@@ -55,7 +55,7 @@ export function RoleLinks({
   const linkEl = (
         <Link
           to={href}
-          className="group inline-flex max-w-full items-center gap-1.5 rounded-sm py-1 text-sm font-medium text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className={`group inline-flex ${compact ? "shrink-0 whitespace-nowrap" : "max-w-full"} items-center gap-1.5 rounded-sm py-1 text-sm font-medium text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`}
           aria-label={
             figure !== null
               ? field
@@ -100,7 +100,7 @@ export function RoleLinks({
     return (
       <div className="relative z-10 mt-2">
         {chipsEl}
-        <div className="relative z-10 mt-1 flex items-center justify-between gap-2">
+        <div className="relative z-10 mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
           {linkEl}
           {aside}
         </div>

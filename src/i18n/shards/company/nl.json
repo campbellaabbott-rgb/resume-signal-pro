@@ -119,7 +119,6 @@
       "matchOf_other": "{{shown}} van de {{n}} tot nu toe gelezen bedrijven passen.",
       "knownTitle": "Bekende werkgevers die nu aannemen",
       "knownIntro": "Werkgevers die u misschien kent. We lezen de open vacatures van elke werkgever op diens eigen carrièresite; kies er een om ze op onze vacaturebank te doorzoeken.",
-      "knownBasis": "Het aantal open vacatures is de laatste telling van de vacaturebank. Vakgebied, aandeel op afstand en salaris worden gelezen uit de nieuwste gedateerde open vacatures van elke werkgever, tot {{max}} per werkgever.",
       "knownMore": "Meer bekende werkgevers tonen",
       "seeOpen_one": "Bekijk {{n}} open vacature",
       "seeOpen_other": "Bekijk {{n}} open vacatures",
@@ -189,7 +188,10 @@
       "colRemote": "Op afstand",
       "colPay": "Salaris genoemd",
       "colWeek": "Nieuw in {{days}} dagen",
-      "sortColumn": "Sorteren op {{column}}"
+      "sortColumn": "Sorteren op {{column}}",
+      "knownBasisCount": "Het aantal open vacatures is de laatste telling van de vacaturebank.",
+      "knownBasisRead": "Vakgebied, aandeel op afstand en salaris worden gelezen uit de nieuwste gedateerde open vacatures van elke werkgever, tot {{max}} per werkgever.",
+      "statWeekCappedGroupBasis": "Op minstens één van de borden is elk van de {{max}} nieuwste open vacatures die we lazen in de laatste {{days}} dagen geplaatst, dus over al die borden telt de week er minstens {{n}}. Gelezen {{ago}}."
     },
     "facts": {
       "countriesLabel": "De meeste vacatures in",

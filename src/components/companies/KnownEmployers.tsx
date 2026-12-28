@@ -25,7 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ago as fmtAgo, count as fmtCount } from "@/lib/format";
 import { tPlural } from "@/lib/company/plural";
 import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
-import { DIRECTORY_READ_MAX, MOSTLY_SHARE, isMost, type BoardFacts, type KnownTile } from "./directory-model";
+import { DIRECTORY_READ_MAX, MOSTLY_SHARE, TILE_MIN_READ, isMost, type BoardFacts, type KnownTile } from "./directory-model";
 import { CompanyLogo } from "./CompanyLogo";
 import { TileInsights } from "./TileInsights";
 import { RoleLinks, clickAttrs } from "./RoleLinks";
@@ -64,6 +64,7 @@ export function KnownEmployers({
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "en";
   if (tiles.length === 0 && !category) return null;
+  const factsShown = tiles.some((tile) => { const f = factsOf(tile); return !!f && f.read > 0; });
   const rail: Array<[KnownCategory | "", string]> = [
     ["", t("companyProfile.directory.catAll", "All")],
     ...KNOWN_CATEGORIES.map((c): [KnownCategory, string] => [c, categoryLabel(t, c)]),
@@ -119,12 +120,15 @@ export function KnownEmployers({
               <Skeleton className="mt-3 h-12 w-full rounded-lg" />
             </li>
           ) : (
-            <KnownTileCard key={tile.row.token} tile={tile} facts={factsOf(tile)} lang={lang} eager={i < EAGER_LOGOS} />
+            <KnownTileCard key={tile.row.token} tile={tile} facts={factsOf(tile)} lang={lang} eager={i < EAGER_LOGOS} countedAt={countedAt} />
           ),
         )}
       </ul>
       <p className="mt-4 text-xs text-subtle-foreground" data-directory-known-basis="">
-        {t("companyProfile.directory.knownBasis", "Open-role counts are the board's last count. Field, remote share and pay are read from each employer's newest dated open roles, up to {{max}} each.", { max: fmtCount(DIRECTORY_READ_MAX, { lng: lang }) })}
+        {t("companyProfile.directory.knownBasisCount", "Open-role counts are the board's last count.")}
+        {/* The facts sentence only while some tile prints a fact: with the facts
+            reader missing, no tile shows a field, remote share or pay. */}
+        {factsShown ? ` ${t("companyProfile.directory.knownBasisRead", "Field, remote share and pay are read from each employer's newest dated open roles, up to {{max}} each.", { max: fmtCount(DIRECTORY_READ_MAX, { lng: lang }) })}` : null}
         {countedAt ? ` ${t("companyProfile.directory.countedShort", "Counted {{ago}}", { ago: fmtAgo(countedAt, { lng: lang }) })}.` : null}
       </p>
       {more ? (
@@ -138,7 +142,7 @@ export function KnownEmployers({
   );
 }
 
-function KnownTileCard({ tile, facts, lang, eager }: { tile: KnownTile; facts: BoardFacts | null; lang: string; eager: boolean }) {
+function KnownTileCard({ tile, facts, lang, eager, countedAt }: { tile: KnownTile; facts: BoardFacts | null; lang: string; eager: boolean; countedAt: string | null }) {
   const { t } = useTranslation();
   const profile = useCompanyProfileLink();
   const row = tile.row!;
@@ -146,9 +150,13 @@ function KnownTileCard({ tile, facts, lang, eager }: { tile: KnownTile; facts: B
   const read = facts && facts.read > 0 && !row.collided ? facts : null;
   const field = read?.topField ? t(`jobsPage.categories.${read.topField}`, read.topField) : null;
   const sector = CATEGORY_OF.get(tile.name);
-  // ONE LINE ON WHAT IT HIRES FOR: the field its newest roles mostly name;
-  // until that answers (or where it cannot), its sector.
-  const hook = read?.topField && field
+  // EVERY TILE SAYS WHEN IT WAS COUNTED: its own reader's time, else the
+  // list's count time (a tile the list counted carries no time of its own).
+  const counted = row.openAt ?? countedAt;
+  // ONE LINE ON WHAT IT HIRES FOR: the field its newest roles mostly name,
+  // read over at least TILE_MIN_READ roles; until then (or where it cannot),
+  // its sector.
+  const hook = read?.topField && field && read.read >= TILE_MIN_READ
     ? isMost(read.topFieldN, read.read, MOSTLY_SHARE)
       ? t("companyProfile.directory.mostlyField", "Mostly {{field}}", { field })
       : t("companyProfile.directory.mostOftenField", "Most often {{field}}", { field })
@@ -192,9 +200,9 @@ function KnownTileCard({ tile, facts, lang, eager }: { tile: KnownTile; facts: B
           figure={row.open}
           compact
           countShown={row.open !== null}
-          aside={row.openAt && row.open !== null ? (
-            <span className="truncate text-xs text-subtle-foreground" data-known-counted="">
-              {t("companyProfile.directory.countedShort", "Counted {{ago}}", { ago: fmtAgo(row.openAt, { lng: lang }) })}
+          aside={counted && row.open !== null ? (
+            <span className="whitespace-nowrap text-xs text-subtle-foreground" data-known-counted="">
+              {t("companyProfile.directory.countedShort", "Counted {{ago}}", { ago: fmtAgo(counted, { lng: lang }) })}
             </span>
           ) : null}
         />

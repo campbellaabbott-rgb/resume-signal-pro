@@ -196,6 +196,19 @@ describe("mode 1: the boards the page names", () => {
 });
 
 describe("mode 2: the boards with the most open roles in one field", () => {
+  it("an excluded or nameless board leaves before the cut of 48, so the field still lists 48 showable boards", async () => {
+    const vals = [
+      ...Array.from({ length: 48 }, (_, i) => many(2, { token: `d${i}`, company: `Design ${i}`, category: "design" })).flat(),
+      ...many(10, { token: "hidden", company: "Hidden", category: "design" }),
+      ...many(9, { token: "nameless", company: "", category: "design" }),
+    ];
+    await db.exec(`INSERT INTO public.job_board_postings (id, company_token, company, category, country, work_mode, salary, agency, posted_at, missing_since, effective_posted) VALUES ${vals.join(",\n")};`);
+    const rows = await facts(null, "design");
+    expect(rows).toHaveLength(48);
+    expect(rows.map((r) => r.company_token)).not.toContain("hidden");
+    expect(rows.map((r) => r.company_token)).not.toContain("nameless");
+  });
+
   it("ranks by open roles in that field and says the count", async () => {
     const rows = await facts(null, "sales");
     expect(rows.map((r) => [r.company_token, r.field_open_n])).toEqual([["undated", 4], ["staff", 3], ["acme", 2]]);

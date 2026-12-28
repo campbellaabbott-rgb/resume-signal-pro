@@ -14,7 +14,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { DirectoryTable, type TableRow } from "@/components/companies/DirectoryTable";
-import type { BoardFacts, DirectoryRow } from "@/components/companies/directory-model";
+import type { BoardFacts, DirectoryRow, DirectorySort } from "@/components/companies/directory-model";
 
 afterEach(cleanup);
 
@@ -29,7 +29,9 @@ const ROWS: TableRow[] = [
   { row: row("dune", "Dune", null), facts: null },
 ];
 
-const mount = () => render(<MemoryRouter><DirectoryTable rows={ROWS} /></MemoryRouter>);
+// The page's Sort is "growth" here, a column the table does not have, so no header starts sorted.
+const mount = (o: { pageSort?: DirectorySort; factsReady?: boolean } = {}) =>
+  render(<MemoryRouter><DirectoryTable rows={ROWS} pageSort={o.pageSort ?? "growth"} factsReady={o.factsReady ?? true} /></MemoryRouter>);
 const order = () => Array.from(document.querySelectorAll("[data-table-row]")).map((r) => r.getAttribute("data-table-row"));
 const cell = (tok: string, col: string) => document.querySelector(`[data-table-row="${tok}"] [data-table-cell="${col}"]`)!.textContent;
 const header = (col: string) => document.querySelector(`[data-table-col="${col}"]`)!;
@@ -84,5 +86,27 @@ describe("the directory table", () => {
       expect(b.getAttribute("type")).toBe("button");
       expect(b.textContent).toMatch(/Sort by /);
     }
+  });
+
+  it("without facts it leaves out the share and week columns instead of printing three columns of dashes", () => {
+    mount({ factsReady: false });
+    expect(Array.from(document.querySelectorAll("thead th")).map((th) => th.getAttribute("data-table-col"))).toEqual(["name", "open"]);
+    expect(document.querySelector("[data-table-cell=\"remote\"]")).toBeNull();
+  });
+
+  it("names the page's own sort on its column, and a column sort gives way when the page's Sort changes", () => {
+    const { rerender } = mount({ pageSort: "open" });
+    expect(header("open").getAttribute("aria-sort")).toBe("descending");
+    fireEvent.click(header("name").querySelector("button")!);
+    expect(header("name").getAttribute("aria-sort")).toBe("ascending");
+    expect(header("open").getAttribute("aria-sort")).toBe("none");
+    rerender(<MemoryRouter><DirectoryTable rows={ROWS} pageSort="name" factsReady /></MemoryRouter>);
+    // Back to the page's order (the rows as handed in) and the page's column.
+    expect(order()).toEqual(["acme", "bolt", "cora", "dune"]);
+    expect(header("name").getAttribute("aria-sort")).toBe("ascending");
+    fireEvent.click(header("open").querySelector("button")!);
+    expect(order()).toEqual(["cora", "acme", "bolt", "dune"]);
+    rerender(<MemoryRouter><DirectoryTable rows={ROWS.slice(0, 3)} pageSort="name" factsReady /></MemoryRouter>);
+    expect(order()).toEqual(["acme", "bolt", "cora"]);
   });
 });

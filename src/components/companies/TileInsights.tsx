@@ -70,7 +70,9 @@ export function TileInsights({ facts, stats = true }: { facts: BoardFacts | null
           key: "week",
           value: fmtCount(week, { lng: lang, floor: facts.posted7dCapped }),
           label: t("companyProfile.directory.statWeek", "posted in {{days}} days", { days: fmtCount(7, { lng: lang }) }),
-          basis: facts.posted7dCapped
+          basis: facts.posted7dCapped && facts.pooled
+            ? t("companyProfile.directory.statWeekCappedGroupBasis", "On at least one of its boards, every one of the {{max}} newest open roles we read was posted in the last {{days}} days, so across its boards the week holds at least {{n}}. Read {{ago}}.", { max: fmtCount(DIRECTORY_READ_MAX, { lng: lang }), days: fmtCount(7, { lng: lang }), n: fmtCount(week, { lng: lang }), ago })
+            : facts.posted7dCapped
             ? t("companyProfile.directory.statWeekCappedBasis", "Every one of the {{max}} newest open roles we read was posted in the last {{days}} days, so the week holds at least that many. Read {{ago}}.", { max: fmtCount(DIRECTORY_READ_MAX, { lng: lang }), days: fmtCount(7, { lng: lang }), ago })
             : t("companyProfile.directory.statWeekBasis", "Open roles whose stated posting date is in the last {{days}} days, among its {{n}} newest dated open roles, read {{ago}}.", { n, days: fmtCount(7, { lng: lang }), ago }),
         } : null,

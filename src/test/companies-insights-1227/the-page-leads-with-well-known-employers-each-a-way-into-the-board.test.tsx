@@ -81,13 +81,14 @@ const FACTS: Record<string, unknown> = {
 // The lifecycle reader's live counts, for a board the facts reader could not count.
 const HEALTH: Record<string, number> = { openai: 228, stripe: 142 };
 
-function mount(opts: { failOnce?: string; factsMissing?: boolean } = {}) {
+function mount(opts: { failOnce?: string; failAlways?: string; factsMissing?: boolean } = {}) {
   let failed = false;
   rpc.mockImplementation(async (fn: string, args?: Record<string, unknown>) => {
     if (fn === "get_company_directory_facts") {
       const asked = (args?.p_tokens as string[]) ?? [];
       if (opts.factsMissing) return { data: null, error: { code: "PGRST202", message: "not found" } };
       if (opts.failOnce && !failed && asked.includes(opts.failOnce)) { failed = true; return { data: null, error: { code: "57014", message: "timeout" } }; }
+      if (opts.failAlways && asked.includes(opts.failAlways)) return { data: null, error: { code: "57014", message: "timeout" } };
       return { data: asked.map((t) => FACTS[t]).filter(Boolean) };
     }
     if (fn === "get_company_growth") return { data: [] };
@@ -215,7 +216,12 @@ describe("a tile is a way into the board", () => {
     expect(o.textContent).toMatch(/Counted .+ ago/);
     // The counted time sits on the roles link's own line, at the tile's foot,
     // so a tile without it keeps its figure level with its row-mates.
+    // A tile the list counted carries the list's count time.
+    expect(tile("nvidia")!.querySelector("[data-known-counted]")?.textContent).toBe("Counted 20 min ago");
     const counted = o.querySelector("[data-known-counted]")!;
+    expect(counted.className).toContain("whitespace-nowrap");
+    expect(counted.className).not.toContain("truncate");
+    expect(o.querySelector("[data-directory-roles]")!.className).toContain("whitespace-nowrap");
     expect(counted.parentElement).toBe(o.querySelector("[data-directory-roles]")!.parentElement);
     expect(o.querySelector("[data-known-hook]")!.compareDocumentPosition(o.querySelector("[data-known-open]")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -289,6 +295,20 @@ describe("below the tiles", () => {
     expect(document.querySelector("[data-directory-insights-basis]")?.textContent).toBe("Among the employers read so far, each share from at least 20 of its newest dated open roles.");
   });
 
+  it("a search waits for the typing to pause, and one letter is no search", async () => {
+    mount();
+    await waitFor(() => expect(tile("stripe")).not.toBeNull(), SLOW);
+    const box = screen.getByLabelText("Search a company");
+    fireEvent.change(box, { target: { value: "s" } });
+    await new Promise((r) => setTimeout(r, 400));
+    expect(tile("stripe")).not.toBeNull();
+    expect(screen.queryByRole("heading", { level: 2, name: /Companies matching/ })).toBeNull();
+    fireEvent.change(box, { target: { value: "st" } });
+    // Not yet: the page hears the query only after the pause.
+    expect(screen.queryByRole("heading", { level: 2, name: /Companies matching/ })).toBeNull();
+    await waitFor(() => expect(screen.getByRole("heading", { level: 2, name: "Companies matching “st”" })).toBeTruthy(), SLOW);
+  });
+
   it("a search finds a tile's employer the list does not carry, and hides the tiles", async () => {
     mount();
     await waitFor(() => expect(tile("stripe")).not.toBeNull(), SLOW);
@@ -341,10 +361,17 @@ describe("each board is counted once", () => {
 });
 
 describe("a read that failed", () => {
-  it("counts the tile with the lifecycle reader instead, and says nothing to the visitor", async () => {
+  it("is asked once more by itself, and the second answer counts the tile", async () => {
     mount({ failOnce: "openai" });
-    await waitFor(() => expect(tile("openai")).not.toBeNull(), SLOW);
-    expect(tile("openai")!.querySelector("[data-known-open]")?.textContent).toBe("228 open roles");
+    await waitFor(() => expect(tile("openai")?.querySelector("[data-known-open]")?.textContent).toBe("229 open roles"), SLOW);
+    const asks = rpc.mock.calls.filter((c) => c[0] === "get_company_directory_facts" && (c[1].p_tokens as string[]).includes("openai"));
+    expect(asks).toHaveLength(2);
+    expect(document.body.textContent).not.toMatch(/couldn.t load|Try again/);
+  });
+
+  it("failing twice, counts the tile with the lifecycle reader instead, and says nothing to the visitor", async () => {
+    mount({ failAlways: "openai" });
+    await waitFor(() => expect(tile("openai")?.querySelector("[data-known-open]")?.textContent).toBe("228 open roles"), SLOW);
     expect(document.body.textContent).not.toMatch(/couldn.t load|Try again/);
   });
 
@@ -355,6 +382,10 @@ describe("a read that failed", () => {
     expect(tile("stripe")!.querySelector("[data-known-open]")?.textContent).toBe("142 open roles");
     // E9 and E10 are in the list; E1..E8 have no count anywhere, so no tile.
     expect(tiles()).toEqual(["nvidia", "openai", "stripe", "e9", "e10"]);
+    // No tile prints a fact, so the basis promises none.
+    const basis = document.querySelector("[data-directory-known-basis]")!.textContent!;
+    expect(basis).toContain("Open-role counts are the board's last count.");
+    expect(basis).not.toContain("remote share");
     expect(rpc.mock.calls.filter((c) => c[0] === "get_company_hiring_health").every((c) => !(c[1].p_tokens as string[]).includes("nvidia"))).toBe(true);
   });
 });

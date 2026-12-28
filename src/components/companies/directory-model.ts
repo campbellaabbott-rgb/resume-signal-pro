@@ -76,6 +76,8 @@ export interface BoardFacts {
   /** Roles read whose stated posting date is in the last 7 days; `posted7dCapped` when all read were. */
   posted7d: number | null;
   posted7dCapped: boolean;
+  /** Summed over several boards (sumFacts): the capped week is a floor on one board, not on all. */
+  pooled?: boolean;
   /** Posted pay: the median stated annual minimum and maximum, in the most common currency, over `n` roles. */
   payRange: { currency: string; n: number; lo: number; hi: number } | null;
 }
@@ -194,6 +196,7 @@ export function sumFacts(parts: Array<BoardFacts | undefined>): BoardFacts | nul
     newestAt: newest,
     posted7d: weeks.every((x): x is number => x !== null) ? weeks.reduce((a, b) => a + b, 0) : null,
     posted7dCapped: ps.some((p) => p.posted7dCapped),
+    pooled: true,
     // Medians do not add: a group states no posted-pay range.
     payRange: null,
     // The oldest read: the group's figures are true as of no later than it.
@@ -272,6 +275,14 @@ export const fold = (s: string): string => s.normalize("NFD").replace(/[\u0300-\
 export const shareOf = (k: number | null | undefined, n: number | null | undefined): number | null =>
   typeof k === "number" && typeof n === "number" && n > 0 ? k / n : null;
 
+/**
+ * A share the page may ACT ON (sort, filter, count in the glance): only over
+ * at least TILE_MIN_READ roles read, the same floor the tiles print by. One
+ * remote role of two is no "largest remote share".
+ */
+export const readShare = (k: number | null | undefined, n: number | null | undefined): number | null =>
+  typeof n === "number" && n >= TILE_MIN_READ ? shareOf(k, n) : null;
+
 export interface RowView { row: DirectoryRow; facts: BoardFacts | null; growth: BoardGrowth | null }
 
 export function rowMatches(v: RowView, f: DirectoryFilters): boolean {
@@ -284,7 +295,7 @@ export function rowMatches(v: RowView, f: DirectoryFilters): boolean {
     if (!(typeof k === "number" && k > 0)) return false;
   }
   if (f.pay) {
-    const s = shareOf(facts?.pay, facts?.read);
+    const s = readShare(facts?.pay, facts?.read);
     if (!(s !== null && s > PAY_MOST_SHARE)) return false;
   }
   if (f.growing && v.growth?.verdict !== "grew") return false;
@@ -303,7 +314,7 @@ export function sortRows(views: RowView[], sort: DirectorySort): RowView[] {
     if (sort === "open") return v.row.open;
     if (sort === "growth") return v.growth?.verdict === "grew" ? v.growth.rate : null;
     const f = v.facts && v.facts.read > 0 ? v.facts : null;
-    return sort === "remote" ? shareOf(f?.remote, f?.read) : shareOf(f?.pay, f?.read);
+    return sort === "remote" ? readShare(f?.remote, f?.read) : readShare(f?.pay, f?.read);
   };
   return views
     .map((v, i) => ({ v, i, k: key(v) }))
@@ -335,7 +346,7 @@ export function glanceOf(views: RowView[]): Glance {
   return {
     measured: withFacts.length,
     remote: withFacts.filter((v) => (v.facts!.remote ?? 0) > 0).length,
-    payMost: withFacts.filter((v) => isMost(v.facts!.pay, v.facts!.read)).length,
+    payMost: withFacts.filter((v) => readShare(v.facts!.pay, v.facts!.read) !== null && isMost(v.facts!.pay, v.facts!.read)).length,
     grew: known.filter((v) => v.growth!.verdict === "grew").length,
     growthKnown: known.length,
     topField: top ? { field: top[0], boards: top[1] } : null,

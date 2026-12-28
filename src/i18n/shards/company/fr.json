@@ -129,7 +129,6 @@
       "matchOf_other": "{{shown}} des {{n}} entreprises lues jusqu'ici correspondent.",
       "knownTitle": "Employeurs connus qui recrutent",
       "knownIntro": "Des employeurs que vous connaissez peut-être. Nous lisons les postes ouverts de chacun sur son propre site carrières ; choisissez-en un pour les chercher sur notre site.",
-      "knownBasis": "Les postes ouverts viennent du dernier comptage du site. Le domaine, la part en télétravail et la rémunération sont lus dans les postes ouverts datés les plus récents de chaque employeur, jusqu'à {{max}} chacun.",
       "knownMore": "Afficher plus d'employeurs connus",
       "seeOpen_one": "Voir {{n}} poste ouvert",
       "seeOpen_many": "Voir {{n}} postes ouverts",
@@ -203,7 +202,10 @@
       "colRemote": "À distance",
       "colPay": "Salaire indiqué",
       "colWeek": "Nouveaux en {{days}} jours",
-      "sortColumn": "Trier par {{column}}"
+      "sortColumn": "Trier par {{column}}",
+      "knownBasisCount": "Les postes ouverts viennent du dernier comptage du site.",
+      "knownBasisRead": "Le domaine, la part en télétravail et la rémunération sont lus dans les postes ouverts datés les plus récents de chaque employeur, jusqu'à {{max}} chacun.",
+      "statWeekCappedGroupBasis": "Sur au moins un de ses sites, chacun des {{max}} postes ouverts les plus récents que nous avons lus a été publié dans les {{days}} derniers jours : sur l'ensemble de ses sites, la semaine en compte donc au moins {{n}}. Lu {{ago}}."
     },
     "facts": {
       "countriesLabel": "La plupart des postes en",

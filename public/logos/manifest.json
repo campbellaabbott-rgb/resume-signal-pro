@@ -34,14 +34,6 @@
       "found": "favicon.ico at the site root (the homepage named no icon)",
       "fetched": "2026-12-28"
     },
-    "aig": {
-      "employer": "AIG",
-      "file": "/logos/aig.png",
-      "source": "https://www.aig.com/favicon.ico",
-      "requested": "https://www.aig.com/favicon.ico",
-      "found": "favicon.ico at the site root (the homepage named no icon)",
-      "fetched": "2026-12-28"
-    },
     "airbnb": {
       "employer": "Airbnb",
       "file": "/logos/airbnb.png",
@@ -792,14 +784,6 @@
       "source": "https://www.salesforce.com/c2/public/app/favicon.ico?bc=DB",
       "requested": "https://www.salesforce.com/c2/public/app/favicon.ico",
       "found": "icon-unsized named by the homepage https://www.salesforce.com/?bc=DB",
-      "fetched": "2026-12-28"
-    },
-    "samsung-electronics": {
-      "employer": "Samsung Electronics",
-      "file": "/logos/samsung-electronics.png",
-      "source": "https://resources.samsung.com/etc.clientlibs/samsung/clientlibs/consumer/global/clientlib-common/resources/images/app_ico.png",
-      "requested": "https://resources.samsung.com/etc.clientlibs/samsung/clientlibs/consumer/global/clientlib-common/resources/images/app_ico.png",
-      "found": "apple-touch-icon named by the homepage https://www.samsung.com/us/",
       "fetched": "2026-12-28"
     },
     "sanofi": {
