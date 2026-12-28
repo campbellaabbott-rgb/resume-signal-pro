@@ -8,12 +8,13 @@
  * list to one sector; the sectors are assigned by hand in well-known.ts.
  *
  * A TILE READS TOP TO BOTTOM: the employer's logo (or initials) and name
- * (into the company page), one line saying what it mostly hires for (read
- * from its newest dated open roles; its sector until that answers) and when
- * it was counted; then its open roles as one big figure, the stat strip
+ * (into the company page) and one line saying what it mostly hires for (read
+ * from its newest dated open roles; its sector until that answers); then its open roles as one big figure, the stat strip
  * (remote, pay stated, new this week) and the insight lines; last, a quiet
- * "See open roles" link into /jobs scoped to the employer, with up to two
- * field chips. The page's one primary action is the search above, so no
+ * footer of up to two field chips and one line holding the "See open roles"
+ * link into /jobs scoped to the employer and, beside it, when the figure was
+ * counted (a line every tile has in the same place, so the figures in a row
+ * line up). The page's one primary action is the search above, so no
  * tile shouts. Every figure prints only when its reader answered.
  */
 import { Link } from "react-router-dom";
@@ -172,11 +173,6 @@ function KnownTileCard({ tile, facts, lang, eager }: { tile: KnownTile; facts: B
             </Link>
           </h3>
           {hook ? <p className="truncate text-meta text-muted-foreground" data-known-hook="">{hook}</p> : null}
-          {row.openAt && row.open !== null ? (
-            <p className="truncate text-xs text-subtle-foreground" data-known-counted="">
-              {t("companyProfile.directory.countedShort", "Counted {{ago}}", { ago: fmtAgo(row.openAt, { lng: lang }) })}
-            </p>
-          ) : null}
         </div>
       </div>
       {row.open !== null ? (
@@ -189,7 +185,19 @@ function KnownTileCard({ tile, facts, lang, eager }: { tile: KnownTile; facts: B
       ) : null}
       <TileInsights facts={read} />
       <div className="mt-auto pt-3">
-        <RoleLinks row={row} facts={read} section="known" figure={row.open} compact countShown={row.open !== null} />
+        <RoleLinks
+          row={row}
+          facts={read}
+          section="known"
+          figure={row.open}
+          compact
+          countShown={row.open !== null}
+          aside={row.openAt && row.open !== null ? (
+            <span className="truncate text-xs text-subtle-foreground" data-known-counted="">
+              {t("companyProfile.directory.countedShort", "Counted {{ago}}", { ago: fmtAgo(row.openAt, { lng: lang }) })}
+            </span>
+          ) : null}
+        />
       </div>
     </li>
   );

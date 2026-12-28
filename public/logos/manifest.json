@@ -1,5 +1,5 @@
 {
-  "note": "Each employer's logo, fetched once from that employer's own domain (its apple-touch-icon), scaled to 64x64 PNG. Shown beside the employer's name on /companies to identify it; nothing here implies endorsement.",
+  "note": "Each employer's logo, fetched once from that employer's own domain or its own CDN, scaled to 64x64 PNG (an icon smaller than 64 px is centred on a white square, never upscaled). Shown beside the employer's name on /companies to identify it; nothing here implies endorsement.",
   "fetched": "2026-12-28",
   "logos": {
     "abbott": {
@@ -7,6 +7,15 @@
       "file": "/logos/abbott.png",
       "source": "https://www.abbott.com/apple-touch-icon.png",
       "requested": "https://abbott.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "accenture": {
+      "employer": "Accenture",
+      "file": "/logos/accenture.png",
+      "source": "https://www.accenture.com/favicon.ico",
+      "requested": "https://www.accenture.com/favicon.ico",
+      "found": "favicon.ico at the site root (the homepage named no icon)",
       "fetched": "2026-12-28"
     },
     "adobe": {
@@ -14,6 +23,39 @@
       "file": "/logos/adobe.png",
       "source": "https://www.adobe.com/apple-touch-icon.png",
       "requested": "https://adobe.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "affirm": {
+      "employer": "Affirm",
+      "file": "/logos/affirm.png",
+      "source": "https://www.affirm.com/favicon.ico",
+      "requested": "https://www.affirm.com/favicon.ico",
+      "found": "favicon.ico at the site root (the homepage named no icon)",
+      "fetched": "2026-12-28"
+    },
+    "aig": {
+      "employer": "AIG",
+      "file": "/logos/aig.png",
+      "source": "https://www.aig.com/favicon.ico",
+      "requested": "https://www.aig.com/favicon.ico",
+      "found": "favicon.ico at the site root (the homepage named no icon)",
+      "fetched": "2026-12-28"
+    },
+    "airbnb": {
+      "employer": "Airbnb",
+      "file": "/logos/airbnb.png",
+      "source": "https://a0.muscache.com/airbnb/static/icons/apple-touch-icon-76x76-3b313d93b1b5823293524b9764352ac9.png",
+      "requested": "https://a0.muscache.com/airbnb/static/icons/apple-touch-icon-76x76-3b313d93b1b5823293524b9764352ac9.png",
+      "found": "apple-touch-icon named by the homepage, on the employer's own CDN",
+      "fetched": "2026-12-28"
+    },
+    "amentum": {
+      "employer": "Amentum",
+      "file": "/logos/amentum.png",
+      "source": "https://www.amentum.com/wp-content/uploads/cropped-cropped-Amentum-Favicon-32x32-1-180x180.webp",
+      "requested": "https://www.amentum.com/wp-content/uploads/cropped-cropped-Amentum-Favicon-32x32-1-180x180.webp",
+      "found": "apple-touch-icon named by the homepage https://www.amentum.com/",
       "fetched": "2026-12-28"
     },
     "american-express": {
@@ -21,6 +63,39 @@
       "file": "/logos/american-express.png",
       "source": "https://www.americanexpress.com/apple-touch-icon.png",
       "requested": "https://americanexpress.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "anduril-industries": {
+      "employer": "Anduril Industries",
+      "file": "/logos/anduril-industries.png",
+      "source": "https://www.anduril.com:443/assets/favicon/apple-touch-icon.xxx1TpF2gg.png",
+      "requested": "https://www.anduril.com:443/assets/favicon/apple-touch-icon.xxx1TpF2gg.png",
+      "found": "apple-touch-icon named by the homepage https://www.anduril.com:443/",
+      "fetched": "2026-12-28"
+    },
+    "anthropic": {
+      "employer": "Anthropic",
+      "file": "/logos/anthropic.png",
+      "source": "https://www.anthropic.com/images/icons/apple-touch-icon.png",
+      "requested": "https://www.anthropic.com/images/icons/apple-touch-icon.png",
+      "found": "apple-touch-icon named by the homepage https://www.anthropic.com/",
+      "fetched": "2026-12-28"
+    },
+    "astrazeneca": {
+      "employer": "AstraZeneca",
+      "file": "/logos/astrazeneca.png",
+      "source": "https://www.astrazeneca.com/etc/designs/az/img/favicons/icon-apple-touch-icon.png",
+      "requested": "https://www.astrazeneca.com/etc/designs/az/img/favicons/icon-apple-touch-icon.png",
+      "found": "apple-touch-icon named by the homepage https://www.astrazeneca.com/",
+      "fetched": "2026-12-28"
+    },
+    "at-and-t": {
+      "employer": "AT&T",
+      "file": "/logos/at-and-t.png",
+      "source": "https://www.att.com/favicon.ico",
+      "requested": "https://www.att.com/favicon.ico",
+      "found": "favicon.ico at the site root (the homepage named no icon)",
       "fetched": "2026-12-28"
     },
     "autozone": {
@@ -28,6 +103,15 @@
       "file": "/logos/autozone.png",
       "source": "https://www.autozone.com/apple-touch-icon.png",
       "requested": "https://autozone.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "bank-of-america": {
+      "employer": "Bank of America",
+      "file": "/logos/bank-of-america.png",
+      "source": "https://www.bankofamerica.com/homepage/spa-assets/images/assets-images-global-favicon-apple-touch-icon-CSX889b28c.png",
+      "requested": "https://www.bankofamerica.com/homepage/spa-assets/images/assets-images-global-favicon-apple-touch-icon-CSX889b28c.png",
+      "found": "apple-touch-icon named by the homepage https://www.bankofamerica.com/",
       "fetched": "2026-12-28"
     },
     "barclays": {
@@ -35,6 +119,23 @@
       "file": "/logos/barclays.png",
       "source": "https://www.home.barclays/content/dam/icons/favicons/barclays/apple-touch-icon-180x180.png",
       "requested": "https://barclays.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "bny": {
+      "employer": "BNY",
+      "file": "/logos/bny.png",
+      "source": "https://www.bny.com/content/dam/bnymellon/web/favicons/favicon-152.png",
+      "requested": "https://www.bny.com/content/dam/bnymellon/web/favicons/favicon-152.png",
+      "found": "icon-152 named by the homepage https://www.bny.com/corporate/global/en.html",
+      "fetched": "2026-12-28"
+    },
+    "bosch-group": {
+      "employer": "Bosch Group",
+      "file": "/logos/bosch-group.png",
+      "source": "https://www.bosch.com/media/tech/tech_images/apple-touch-icon.png",
+      "requested": "https://www.bosch.com/media/tech/tech_images/apple-touch-icon.png",
+      "found": "apple-touch-icon named by the homepage https://www.bosch.com/",
       "fetched": "2026-12-28"
     },
     "brex": {
@@ -42,6 +143,31 @@
       "file": "/logos/brex.png",
       "source": "https://www.brex.com/apple-touch-icon.png",
       "requested": "https://brex.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "bristol-myers-squibb": {
+      "employer": "Bristol Myers Squibb",
+      "file": "/logos/bristol-myers-squibb.png",
+      "source": "https://www.bms.com/favicon.ico",
+      "requested": "https://www.bms.com/favicon.ico",
+      "found": "favicon.ico at the site root (the homepage named no icon)",
+      "fetched": "2026-12-28"
+    },
+    "broadcom": {
+      "employer": "Broadcom",
+      "file": "/logos/broadcom.png",
+      "source": "https://www.broadcom.com/favicon-96x96.png",
+      "requested": "https://www.broadcom.com/favicon-96x96.png",
+      "found": "icon-96 named by the homepage https://www.broadcom.com/",
+      "fetched": "2026-12-28"
+    },
+    "caci": {
+      "employer": "CACI",
+      "file": "/logos/caci.png",
+      "source": "https://www.caci.com/themes/custom/caci/favicon.ico",
+      "requested": "https://www.caci.com/themes/custom/caci/favicon.ico",
+      "found": "icon-unsized named by the homepage https://www.caci.com//",
       "fetched": "2026-12-28"
     },
     "capital-one": {
@@ -49,6 +175,15 @@
       "file": "/logos/capital-one.png",
       "source": "https://www.capitalone.com/apple-touch-icon.png",
       "requested": "https://capitalone.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "carvana": {
+      "employer": "Carvana",
+      "file": "/logos/carvana.png",
+      "source": "https://www.carvana.com/apple-touch-icon.png",
+      "requested": "https://carvana.com/apple-touch-icon.png",
+      "found": "apple-touch-icon at the site root",
       "fetched": "2026-12-28"
     },
     "chime": {
@@ -56,6 +191,23 @@
       "file": "/logos/chime.png",
       "source": "https://www.chime.com/apple-touch-icon.png",
       "requested": "https://chime.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "cigna": {
+      "employer": "Cigna",
+      "file": "/logos/cigna.png",
+      "source": "https://www.cigna.com/themes/custom/cigna/favicon.ico",
+      "requested": "https://www.cigna.com/themes/custom/cigna/favicon.ico",
+      "found": "icon-unsized named by the homepage https://www.cigna.com/",
+      "fetched": "2026-12-28"
+    },
+    "cleveland-clinic": {
+      "employer": "Cleveland Clinic",
+      "file": "/logos/cleveland-clinic.png",
+      "source": "https://my.clevelandclinic.org/assets/imgs/touch-icon-iphone-retina.png",
+      "requested": "https://my.clevelandclinic.org/assets/imgs/touch-icon-iphone-retina.png",
+      "found": "apple-touch-icon named by the homepage https://my.clevelandclinic.org/",
       "fetched": "2026-12-28"
     },
     "cloudflare": {
@@ -63,20 +215,63 @@
       "file": "/logos/cloudflare.png",
       "source": "https://www.cloudflare.com/apple-touch-icon.png",
       "requested": "https://cloudflare.com/apple-touch-icon.png",
-      "fetched": "2026-12-28"
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
     },
     "cohere": {
       "employer": "Cohere",
       "file": "/logos/cohere.png",
       "source": "https://cohere.com/apple-touch-icon.png",
       "requested": "https://cohere.com/apple-touch-icon.png",
-      "fetched": "2026-12-28"
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
     },
     "coinbase": {
       "employer": "Coinbase",
       "file": "/logos/coinbase.png",
       "source": "https://coinbase.com/apple-touch-icon.png",
       "requested": "https://coinbase.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "crowdstrike": {
+      "employer": "Crowdstrike",
+      "file": "/logos/crowdstrike.png",
+      "source": "https://www.crowdstrike.com/etc.clientlibs/crowdstrike/clientlibs/crowdstrike-common/resources/favicon.ico",
+      "requested": "https://www.crowdstrike.com/etc.clientlibs/crowdstrike/clientlibs/crowdstrike-common/resources/favicon.ico",
+      "found": "icon-unsized named by the homepage https://www.crowdstrike.com/en-us/",
+      "fetched": "2026-12-28"
+    },
+    "cvs-health": {
+      "employer": "CVS Health",
+      "file": "/logos/cvs-health.png",
+      "source": "https://www.cvshealth.com/favicon.ico",
+      "requested": "https://www.cvshealth.com/favicon.ico",
+      "found": "favicon.ico at the site root (the homepage named no icon)",
+      "fetched": "2026-12-28"
+    },
+    "danaher": {
+      "employer": "Danaher",
+      "file": "/logos/danaher.png",
+      "source": "https://www.danaher.com:443/themes/custom/danaher/favicon.ico",
+      "requested": "https://www.danaher.com:443/themes/custom/danaher/favicon.ico",
+      "found": "icon-unsized named by the homepage https://www.danaher.com:443/",
+      "fetched": "2026-12-28"
+    },
+    "databricks": {
+      "employer": "Databricks",
+      "file": "/logos/databricks.png",
+      "source": "https://www.databricks.com/en-website-assets/icons/icon-512x512.png?v=c9b9916c3b27dc51866c46b79a6e9b88",
+      "requested": "https://www.databricks.com/en-website-assets/icons/icon-512x512.png?v=c9b9916c3b27dc51866c46b79a6e9b88",
+      "found": "apple-touch-icon named by the homepage https://www.databricks.com/",
+      "fetched": "2026-12-28"
+    },
+    "datadog": {
+      "employer": "Datadog",
+      "file": "/logos/datadog.png",
+      "source": "https://corp.dd-static.net/img/favicons/apple-touch-icon.png",
+      "requested": "https://corp.dd-static.net/img/favicons/apple-touch-icon.png",
+      "found": "apple-touch-icon named by the homepage, on the employer's own CDN",
       "fetched": "2026-12-28"
     },
     "dell-technologies": {
@@ -84,6 +279,135 @@
       "file": "/logos/dell-technologies.png",
       "source": "https://www.dell.com/apple-touch-icon.png",
       "requested": "https://dell.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "deutsche-bank": {
+      "employer": "Deutsche Bank",
+      "file": "/logos/deutsche-bank.png",
+      "source": "https://prod2.master.dwebcms.db.com/application/themes/default/favicon/apple-touch-icon.png",
+      "requested": "https://prod2.master.dwebcms.db.com/application/themes/default/favicon/apple-touch-icon.png",
+      "found": "apple-touch-icon named by the homepage https://www.db.com:443/",
+      "fetched": "2026-12-28"
+    },
+    "disney": {
+      "employer": "Disney",
+      "file": "/logos/disney.png",
+      "source": "https://static-mh.content.disney.io/matterhorn/assets/apple-touch-icon-2747f4e2a5dd.png",
+      "requested": "https://static-mh.content.disney.io/matterhorn/assets/apple-touch-icon-2747f4e2a5dd.png",
+      "found": "apple-touch-icon named by the homepage https://www.disney.com/",
+      "fetched": "2026-12-28"
+    },
+    "dollar-tree": {
+      "employer": "Dollar Tree",
+      "file": "/logos/dollar-tree.png",
+      "source": "https://www.dollartree.com/file/v8569639453284500459/general/Dollar-Tree-Icon-RGB-SM.png",
+      "requested": "https://www.dollartree.com/file/v8569639453284500459/general/Dollar-Tree-Icon-RGB-SM.png",
+      "found": "icon-unsized named by the homepage https://www.dollartree.com/",
+      "fetched": "2026-12-28"
+    },
+    "dropbox": {
+      "employer": "Dropbox",
+      "file": "/logos/dropbox.png",
+      "source": "https://cfl.dropboxstatic.com/static/metaserver/static/images/favicon.ico",
+      "requested": "https://cfl.dropboxstatic.com/static/metaserver/static/images/favicon.ico",
+      "found": "icon-unsized named by the homepage https://www.dropbox.com/",
+      "fetched": "2026-12-28"
+    },
+    "ebay": {
+      "employer": "eBay",
+      "file": "/logos/ebay.png",
+      "source": "https://pages.ebay.com/apple-touch-icon.png",
+      "requested": "https://ebay.com/apple-touch-icon.png",
+      "found": "apple-touch-icon at the site root",
+      "fetched": "2026-12-28"
+    },
+    "elevance-health": {
+      "employer": "Elevance Health",
+      "file": "/logos/elevance-health.png",
+      "source": "https://www.elevancehealth.com/content/dam/elevance-health-non-index/logos/Elevance_Health_Avatar_1200x1200.png",
+      "requested": "https://www.elevancehealth.com/content/dam/elevance-health-non-index/logos/Elevance_Health_Avatar_1200x1200.png",
+      "found": "icon-unsized named by the homepage https://www.elevancehealth.com/",
+      "fetched": "2026-12-28"
+    },
+    "elevenlabs": {
+      "employer": "ElevenLabs",
+      "file": "/logos/elevenlabs.png",
+      "source": "https://elevenlabs.io/apple-icon.png?6592732ab34b1d42",
+      "requested": "https://elevenlabs.io/apple-icon.png?6592732ab34b1d42",
+      "found": "apple-touch-icon named by the homepage https://elevenlabs.io/",
+      "fetched": "2026-12-28"
+    },
+    "etsy": {
+      "employer": "Etsy",
+      "file": "/logos/etsy.png",
+      "source": "https://www.etsy.com/apple-touch-icon.png",
+      "requested": "https://etsy.com/apple-touch-icon.png",
+      "found": "apple-touch-icon at the site root",
+      "fetched": "2026-12-28"
+    },
+    "expedia": {
+      "employer": "Expedia",
+      "file": "/logos/expedia.png",
+      "source": "https://www.expedia.com/apple-touch-icon.png",
+      "requested": "https://expedia.com/apple-touch-icon.png",
+      "found": "apple-touch-icon at the site root",
+      "fetched": "2026-12-28"
+    },
+    "fidelity": {
+      "employer": "Fidelity",
+      "file": "/logos/fidelity.png",
+      "source": "https://www.fidelity.com/apple-touch-icon.png",
+      "requested": "https://fidelity.com/apple-touch-icon.png",
+      "found": "apple-touch-icon at the site root",
+      "fetched": "2026-12-28"
+    },
+    "figma": {
+      "employer": "Figma",
+      "file": "/logos/figma.png",
+      "source": "https://static.figma.com/app/icon/2/touch-180.png",
+      "requested": "https://static.figma.com/app/icon/2/touch-180.png",
+      "found": "apple-touch-icon named by the homepage https://www.figma.com/",
+      "fetched": "2026-12-28"
+    },
+    "ford-global": {
+      "employer": "Ford Global",
+      "file": "/logos/ford-global.png",
+      "source": "https://www.ford.com/acslibs/content/dam/na/ford/en_us/img/shared/shortcut-icon-180px.png",
+      "requested": "https://www.ford.com/acslibs/content/dam/na/ford/en_us/img/shared/shortcut-icon-180px.png",
+      "found": "apple-touch-icon named by the homepage https://www.ford.com/",
+      "fetched": "2026-12-28"
+    },
+    "ge-aerospace": {
+      "employer": "GE Aerospace",
+      "file": "/logos/ge-aerospace.png",
+      "source": "https://www.geaerospace.com/themes/custom/aero_sub_theme/favicon.ico",
+      "requested": "https://www.geaerospace.com/themes/custom/aero_sub_theme/favicon.ico",
+      "found": "icon-unsized named by the homepage https://www.geaerospace.com/",
+      "fetched": "2026-12-28"
+    },
+    "ge-healthcare": {
+      "employer": "GE HealthCare",
+      "file": "/logos/ge-healthcare.png",
+      "source": "https://www.gehealthcare.com/etc.clientlibs/gehealthcare/clientlibs/clientlib-site/resources/favicons/favicon-512x512.png",
+      "requested": "https://www.gehealthcare.com/etc.clientlibs/gehealthcare/clientlibs/clientlib-site/resources/favicons/favicon-512x512.png",
+      "found": "icon-512 named by the homepage https://www.gehealthcare.com/en-us",
+      "fetched": "2026-12-28"
+    },
+    "ge-vernova": {
+      "employer": "GE Vernova",
+      "file": "/logos/ge-vernova.png",
+      "source": "https://www.gevernova.com/themes/custom/ge_vernova_unified/favicon.ico",
+      "requested": "https://www.gevernova.com/themes/custom/ge_vernova_unified/favicon.ico",
+      "found": "icon-unsized named by the homepage https://www.gevernova.com/",
+      "fetched": "2026-12-28"
+    },
+    "gilead": {
+      "employer": "Gilead",
+      "file": "/logos/gilead.png",
+      "source": "https://www.gilead.com/-/media/gileadcorpredesign/images/favicon_180.png",
+      "requested": "https://www.gilead.com/-/media/gileadcorpredesign/images/favicon_180.png",
+      "found": "icon-unsized named by the homepage https://www.gilead.com/",
       "fetched": "2026-12-28"
     },
     "gitlab": {
@@ -91,6 +415,175 @@
       "file": "/logos/gitlab.png",
       "source": "https://gitlab.com/apple-touch-icon.png",
       "requested": "https://gitlab.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "gsk": {
+      "employer": "GSK",
+      "file": "/logos/gsk.png",
+      "source": "https://www.gsk.com:443/nuxtassets/img/favicons/apple-touch-icon-152x152.png",
+      "requested": "https://www.gsk.com:443/nuxtassets/img/favicons/apple-touch-icon-152x152.png",
+      "found": "apple-touch-icon named by the homepage https://www.gsk.com:443/en-gb/",
+      "fetched": "2026-12-28"
+    },
+    "h-and-m-group": {
+      "employer": "H&M Group",
+      "file": "/logos/h-and-m-group.png",
+      "source": "https://hmgroup.com/wp-content/uploads/2025/01/hm-group-fav-ico-400x400.png",
+      "requested": "https://hmgroup.com/wp-content/uploads/2025/01/hm-group-fav-ico-400x400.png",
+      "found": "apple-touch-icon named by the homepage https://hmgroup.com/",
+      "fetched": "2026-12-28"
+    },
+    "harvey": {
+      "employer": "Harvey",
+      "file": "/logos/harvey.png",
+      "source": "https://www.harvey.ai/icons/brand-favicon.png",
+      "requested": "https://www.harvey.ai/icons/brand-favicon.png",
+      "found": "icon-unsized named by the homepage https://www.harvey.ai/",
+      "fetched": "2026-12-28"
+    },
+    "hertz": {
+      "employer": "Hertz",
+      "file": "/logos/hertz.png",
+      "source": "https://www.hertz.com/etc.clientlibs/vulcan-aem/clientlibs/clientlib-react/resources/hertz/apple-touch-icon-152x152.png",
+      "requested": "https://www.hertz.com/etc.clientlibs/vulcan-aem/clientlibs/clientlib-react/resources/hertz/apple-touch-icon-152x152.png",
+      "found": "apple-touch-icon named by the homepage https://www.hertz.com/us/en",
+      "fetched": "2026-12-28"
+    },
+    "honeywell": {
+      "employer": "Honeywell",
+      "file": "/logos/honeywell.png",
+      "source": "https://www.honeywell.com/etc.clientlibs/honeywell/clientlibs/clientlib-common/resources/icons/favicon_HON_48.png",
+      "requested": "https://www.honeywell.com/etc.clientlibs/honeywell/clientlibs/clientlib-common/resources/icons/favicon_HON_48.png",
+      "found": "icon-unsized named by the homepage https://www.honeywell.com/us/en",
+      "fetched": "2026-12-28"
+    },
+    "hp": {
+      "employer": "HP",
+      "file": "/logos/hp.png",
+      "source": "https://www.hp.com/apple-touch-icon.png",
+      "requested": "https://hp.com/apple-touch-icon.png",
+      "found": "apple-touch-icon at the site root",
+      "fetched": "2026-12-28"
+    },
+    "hubspot": {
+      "employer": "HubSpot",
+      "file": "/logos/hubspot.png",
+      "source": "https://www.hubspot.com/hubfs/HubSpot_Logos/HubSpot-Inversed-Favicon.png",
+      "requested": "https://www.hubspot.com/hubfs/HubSpot_Logos/HubSpot-Inversed-Favicon.png",
+      "found": "icon-unsized named by the homepage https://www.hubspot.com/",
+      "fetched": "2026-12-28"
+    },
+    "intel": {
+      "employer": "Intel",
+      "file": "/logos/intel.png",
+      "source": "https://www.intel.com/apple-touch-icon.png",
+      "requested": "https://intel.com/apple-touch-icon.png",
+      "found": "apple-touch-icon at the site root",
+      "fetched": "2026-12-28"
+    },
+    "johnson-and-johnson": {
+      "employer": "Johnson & Johnson",
+      "file": "/logos/johnson-and-johnson.png",
+      "source": "https://www.jnj.com/favicon.ico",
+      "requested": "https://www.jnj.com/favicon.ico",
+      "found": "favicon.ico at the site root (the homepage named no icon)",
+      "fetched": "2026-12-28"
+    },
+    "jpmorgan-chase": {
+      "employer": "JPMorgan Chase",
+      "file": "/logos/jpmorgan-chase.png",
+      "source": "https://www.jpmorganchase.com/etc.clientlibs/cws/clientlibs/clientlib-base/resources/jpmc/images/jpmc-favicon-57.png",
+      "requested": "https://www.jpmorganchase.com/etc.clientlibs/cws/clientlibs/clientlib-base/resources/jpmc/images/jpmc-favicon-57.png",
+      "found": "apple-touch-icon named by the homepage https://www.jpmorganchase.com/",
+      "fetched": "2026-12-28"
+    },
+    "labcorp": {
+      "employer": "Labcorp",
+      "file": "/logos/labcorp.png",
+      "source": "https://www.labcorp.com/etc.clientlibs/labcorpfuturevisionaem/clientlibs/clientlib-sitebase/resources/images/favicon.ico",
+      "requested": "https://www.labcorp.com/etc.clientlibs/labcorpfuturevisionaem/clientlibs/clientlib-sitebase/resources/images/favicon.ico",
+      "found": "icon-unsized named by the homepage https://www.labcorp.com/",
+      "fetched": "2026-12-28"
+    },
+    "leidos": {
+      "employer": "Leidos",
+      "file": "/logos/leidos.png",
+      "source": "https://www.leidos.com/themes/custom/lp/apple-touch-icon.png",
+      "requested": "https://www.leidos.com/themes/custom/lp/apple-touch-icon.png",
+      "found": "apple-touch-icon named by the homepage https://www.leidos.com/",
+      "fetched": "2026-12-28"
+    },
+    "lyft": {
+      "employer": "Lyft",
+      "file": "/logos/lyft.png",
+      "source": "https://www.lyft.com/favicon.ico",
+      "requested": "https://www.lyft.com/favicon.ico",
+      "found": "favicon.ico at the site root (the homepage named no icon)",
+      "fetched": "2026-12-28"
+    },
+    "maersk": {
+      "employer": "Maersk",
+      "file": "/logos/maersk.png",
+      "source": "https://www.maersk.com/Assets_sc9/Maersk/favicon.ico?v=1",
+      "requested": "https://www.maersk.com/Assets_sc9/Maersk/favicon.ico?v=1",
+      "found": "icon-unsized named by the homepage https://www.maersk.com/",
+      "fetched": "2026-12-28"
+    },
+    "marsh": {
+      "employer": "Marsh",
+      "file": "/logos/marsh.png",
+      "source": "https://www.marsh.com/favicon.ico",
+      "requested": "https://www.marsh.com/favicon.ico",
+      "found": "favicon.ico at the site root (the homepage named no icon)",
+      "fetched": "2026-12-28"
+    },
+    "medtronic": {
+      "employer": "Medtronic",
+      "file": "/logos/medtronic.png",
+      "source": "https://www.medtronic.com/content/dam/medtronic-wide/public/channel-configuration/favicons/apple-touch-icon.png",
+      "requested": "https://www.medtronic.com/content/dam/medtronic-wide/public/channel-configuration/favicons/apple-touch-icon.png",
+      "found": "apple-touch-icon named by the homepage https://www.medtronic.com/en-us/index.html",
+      "fetched": "2026-12-28"
+    },
+    "mistral-ai": {
+      "employer": "Mistral AI",
+      "file": "/logos/mistral-ai.png",
+      "source": "https://mistral.ai/favicon.ico",
+      "requested": "https://mistral.ai/favicon.ico",
+      "found": "favicon.ico at the site root (the homepage named no icon)",
+      "fetched": "2026-12-28"
+    },
+    "mondelez-international": {
+      "employer": "Mondelēz International",
+      "file": "/logos/mondelez-international.png",
+      "source": "https://www.mondelezinternational.com/icons/icon-512x512.png?v=af2d837f687754a78d28edb596b45c6c",
+      "requested": "https://www.mondelezinternational.com/icons/icon-512x512.png?v=af2d837f687754a78d28edb596b45c6c",
+      "found": "apple-touch-icon named by the homepage https://www.mondelezinternational.com/",
+      "fetched": "2026-12-28"
+    },
+    "mongodb": {
+      "employer": "MongoDB",
+      "file": "/logos/mongodb.png",
+      "source": "https://www.mongodb.com/favicon.ico",
+      "requested": "https://www.mongodb.com/favicon.ico",
+      "found": "icon-64 named by the homepage https://www.mongodb.com/",
+      "fetched": "2026-12-28"
+    },
+    "monzo": {
+      "employer": "Monzo",
+      "file": "/logos/monzo.png",
+      "source": "https://static-assets.monzo.com/monzo-com/2b98fb071c605393ddc727f17fbf3509f3c41022/_next/static/media/favicon.4c6ebc6f.svg",
+      "requested": "https://static-assets.monzo.com/monzo-com/2b98fb071c605393ddc727f17fbf3509f3c41022/_next/static/media/favicon.4c6ebc6f.svg",
+      "found": "icon-svg named by the homepage https://monzo.com/",
+      "fetched": "2026-12-28"
+    },
+    "msd": {
+      "employer": "MSD",
+      "file": "/logos/msd.png",
+      "source": "https://www.msd.com/wp-content/themes/cex-wpvip-mhh-mhh2-mcc-theme/images/apple-touch-icon.png",
+      "requested": "https://www.msd.com/wp-content/themes/cex-wpvip-mhh-mhh2-mcc-theme/images/apple-touch-icon.png",
+      "found": "apple-touch-icon named by the homepage https://www.msd.com/",
       "fetched": "2026-12-28"
     },
     "nike": {
@@ -98,13 +591,39 @@
       "file": "/logos/nike.png",
       "source": "https://www.nike.com/apple-touch-icon.png",
       "requested": "https://nike.com/apple-touch-icon.png",
-      "fetched": "2026-12-28"
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
     },
     "nordstrom": {
       "employer": "Nordstrom",
       "file": "/logos/nordstrom.png",
       "source": "https://www.nordstrom.com/apple-touch-icon.png",
       "requested": "https://nordstrom.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "notion": {
+      "employer": "Notion",
+      "file": "/logos/notion.png",
+      "source": "https://www.notion.com/front-static/logo-ios-v2.png",
+      "requested": "https://www.notion.com/front-static/logo-ios-v2.png",
+      "found": "apple-touch-icon named by the homepage https://www.notion.com/",
+      "fetched": "2026-12-28"
+    },
+    "nvidia": {
+      "employer": "NVIDIA",
+      "file": "/logos/nvidia.png",
+      "source": "https://www.nvidia.com/favicon.ico",
+      "requested": "https://www.nvidia.com/favicon.ico",
+      "found": "favicon.ico at the site root (the homepage named no icon)",
+      "fetched": "2026-12-28"
+    },
+    "okta": {
+      "employer": "Okta",
+      "file": "/logos/okta.png",
+      "source": "https://www.okta.com/apple-touch-icon.png",
+      "requested": "https://okta.com/apple-touch-icon.png",
+      "found": "apple-touch-icon at the site root",
       "fetched": "2026-12-28"
     },
     "openai": {
@@ -112,6 +631,31 @@
       "file": "/logos/openai.png",
       "source": "https://openai.com/apple-icon.png",
       "requested": "https://openai.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "palantir": {
+      "employer": "Palantir",
+      "file": "/logos/palantir.png",
+      "source": "https://www.palantir.com/favicon.ico",
+      "requested": "https://www.palantir.com/favicon.ico",
+      "found": "icon-unsized named by the homepage https://www.palantir.com/",
+      "fetched": "2026-12-28"
+    },
+    "palo-alto-networks": {
+      "employer": "Palo Alto Networks",
+      "file": "/logos/palo-alto-networks.png",
+      "source": "https://www.paloaltonetworks.com/etc/clientlibs/pan/img/favicons2020/apple-touch-icon-180x180.png",
+      "requested": "https://www.paloaltonetworks.com/etc/clientlibs/pan/img/favicons2020/apple-touch-icon-180x180.png",
+      "found": "apple-touch-icon named by the homepage https://www.paloaltonetworks.com/",
+      "fetched": "2026-12-28"
+    },
+    "peloton": {
+      "employer": "Peloton",
+      "file": "/logos/peloton.png",
+      "source": "https://www.onepeloton.com/images/apple-touch-icon-192.png",
+      "requested": "https://www.onepeloton.com/images/apple-touch-icon-192.png",
+      "found": "apple-touch-icon named by the homepage https://www.onepeloton.com/",
       "fetched": "2026-12-28"
     },
     "perplexity": {
@@ -119,6 +663,15 @@
       "file": "/logos/perplexity.png",
       "source": "https://www.perplexity.ai/apple-touch-icon.png",
       "requested": "https://perplexity.ai/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "philips": {
+      "employer": "Philips",
+      "file": "/logos/philips.png",
+      "source": "https://www.usa.philips.com/c-resources/favicons/apple-touch-icon-152x152.png",
+      "requested": "https://www.usa.philips.com/c-resources/favicons/apple-touch-icon-152x152.png",
+      "found": "apple-touch-icon named by the homepage https://www.usa.philips.com/",
       "fetched": "2026-12-28"
     },
     "pinterest": {
@@ -126,6 +679,39 @@
       "file": "/logos/pinterest.png",
       "source": "https://www.pinterest.com/apple-touch-icon.png",
       "requested": "https://pinterest.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "plaid": {
+      "employer": "Plaid",
+      "file": "/logos/plaid.png",
+      "source": "https://plaid.com/assets/img/favicons/apple-touch-icon.png",
+      "requested": "https://plaid.com/assets/img/favicons/apple-touch-icon.png",
+      "found": "apple-touch-icon named by the homepage https://plaid.com/",
+      "fetched": "2026-12-28"
+    },
+    "pnc": {
+      "employer": "PNC",
+      "file": "/logos/pnc.png",
+      "source": "https://www.pnc.com/etc.clientlibs/pnc-aem-base/clientlibs/clientlib-site/resources/favicon-512x512.png",
+      "requested": "https://www.pnc.com/etc.clientlibs/pnc-aem-base/clientlibs/clientlib-site/resources/favicon-512x512.png",
+      "found": "icon-512 named by the homepage https://www.pnc.com/en/personal-banking.html",
+      "fetched": "2026-12-28"
+    },
+    "providence": {
+      "employer": "Providence",
+      "file": "/logos/providence.png",
+      "source": "https://cdn.providence.org/asset/cRuCbgzLIr+Wa4TQxTA1BA11/favicon_providence-32x32/png",
+      "requested": "https://cdn.providence.org/asset/cRuCbgzLIr+Wa4TQxTA1BA11/favicon_providence-32x32/png",
+      "found": "icon-32 named by the homepage https://www.providence.org/",
+      "fetched": "2026-12-28"
+    },
+    "prudential": {
+      "employer": "Prudential",
+      "file": "/logos/prudential.png",
+      "source": "https://www.prudential.com/etc.clientlibs/pru/clientlibs/clientlib-site/resources/images/favicon.ico",
+      "requested": "https://www.prudential.com/etc.clientlibs/pru/clientlibs/clientlib-site/resources/images/favicon.ico",
+      "found": "icon-unsized named by the homepage https://www.prudential.com/",
       "fetched": "2026-12-28"
     },
     "ramp": {
@@ -133,6 +719,47 @@
       "file": "/logos/ramp.png",
       "source": "https://ramp.com/apple-touch-icon.png",
       "requested": "https://ramp.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "reddit": {
+      "employer": "Reddit",
+      "file": "/logos/reddit.png",
+      "source": "https://reddit.com/apple-touch-icon.png",
+      "requested": "https://reddit.com/apple-touch-icon.png",
+      "found": "apple-touch-icon at the site root",
+      "fetched": "2026-12-28"
+    },
+    "replit": {
+      "employer": "Replit",
+      "file": "/logos/replit.png",
+      "source": "https://replit.com/public/icons/favicon-prompt-192-rebrand.png",
+      "requested": "https://replit.com/public/icons/favicon-prompt-192-rebrand.png",
+      "found": "apple-touch-icon named by the homepage https://replit.com/",
+      "fetched": "2026-12-28"
+    },
+    "riot-games": {
+      "employer": "Riot Games",
+      "file": "/logos/riot-games.png",
+      "source": "https://www.riotgames.com/assets/img/meta/87021767499a895b42bbe1e6a9edaf27/apple-touch-icon-precomposed-180x180.png",
+      "requested": "https://www.riotgames.com/assets/img/meta/87021767499a895b42bbe1e6a9edaf27/apple-touch-icon-precomposed-180x180.png",
+      "found": "apple-touch-icon named by the homepage https://www.riotgames.com/en",
+      "fetched": "2026-12-28"
+    },
+    "robinhood": {
+      "employer": "Robinhood",
+      "file": "/logos/robinhood.png",
+      "source": "https://robinhood.com/us/en/rh_favicon_60.png?v=2024",
+      "requested": "https://robinhood.com/us/en/rh_favicon_60.png?v=2024",
+      "found": "apple-touch-icon named by the homepage https://robinhood.com/us/en/",
+      "fetched": "2026-12-28"
+    },
+    "roblox": {
+      "employer": "Roblox",
+      "file": "/logos/roblox.png",
+      "source": "https://images.rbxcdn.com/905bd722ee0a6ceda3caacde54c0b081.png",
+      "requested": "https://images.rbxcdn.com/905bd722ee0a6ceda3caacde54c0b081.png",
+      "found": "apple-touch-icon named by the homepage, on the employer's own CDN",
       "fetched": "2026-12-28"
     },
     "roche": {
@@ -140,6 +767,47 @@
       "file": "/logos/roche.png",
       "source": "https://www.roche.com/apple-touch-icon.png",
       "requested": "https://roche.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "rtx": {
+      "employer": "RTX",
+      "file": "/logos/rtx.png",
+      "source": "https://www.rtx.com/-/media/themes/raytheon-technologies/rtx-shared/rtx-theme/images/rtx-balck-favicon.png?rev=3da99ab1a2a54dca92c98a2ede690339&rid=e3e3f4840c2742cc9f36e2d33430c8cd",
+      "requested": "https://www.rtx.com/-/media/themes/raytheon-technologies/rtx-shared/rtx-theme/images/rtx-balck-favicon.png?rev=3da99ab1a2a54dca92c98a2ede690339&rid=e3e3f4840c2742cc9f36e2d33430c8cd",
+      "found": "icon-unsized named by the homepage https://www.rtx.com/",
+      "fetched": "2026-12-28"
+    },
+    "ryder": {
+      "employer": "Ryder",
+      "file": "/logos/ryder.png",
+      "source": "https://www.ryder.com/assets/images/favicon.png",
+      "requested": "https://www.ryder.com/assets/images/favicon.png",
+      "found": "icon-unsized named by the homepage https://www.ryder.com/en-us",
+      "fetched": "2026-12-28"
+    },
+    "salesforce": {
+      "employer": "Salesforce",
+      "file": "/logos/salesforce.png",
+      "source": "https://www.salesforce.com/c2/public/app/favicon.ico?bc=DB",
+      "requested": "https://www.salesforce.com/c2/public/app/favicon.ico",
+      "found": "icon-unsized named by the homepage https://www.salesforce.com/?bc=DB",
+      "fetched": "2026-12-28"
+    },
+    "samsung-electronics": {
+      "employer": "Samsung Electronics",
+      "file": "/logos/samsung-electronics.png",
+      "source": "https://resources.samsung.com/etc.clientlibs/samsung/clientlibs/consumer/global/clientlib-common/resources/images/app_ico.png",
+      "requested": "https://resources.samsung.com/etc.clientlibs/samsung/clientlibs/consumer/global/clientlib-common/resources/images/app_ico.png",
+      "found": "apple-touch-icon named by the homepage https://www.samsung.com/us/",
+      "fetched": "2026-12-28"
+    },
+    "sanofi": {
+      "employer": "Sanofi",
+      "file": "/logos/sanofi.png",
+      "source": "https://www.sanofi.com/icons/favicon-180x180.png",
+      "requested": "https://www.sanofi.com/icons/favicon-180x180.png",
+      "found": "apple-touch-icon named by the homepage https://www.sanofi.com/en",
       "fetched": "2026-12-28"
     },
     "santander": {
@@ -147,6 +815,39 @@
       "file": "/logos/santander.png",
       "source": "https://www.santander.com/apple-touch-icon.png",
       "requested": "https://santander.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "shell": {
+      "employer": "Shell",
+      "file": "/logos/shell.png",
+      "source": "https://www.shell.com/etc.clientlibs/amidala/clientlibs/theme-base/resources/favicon/apple-touch-icon.png",
+      "requested": "https://www.shell.com/etc.clientlibs/amidala/clientlibs/theme-base/resources/favicon/apple-touch-icon.png",
+      "found": "apple-touch-icon named by the homepage https://www.shell.com/",
+      "fetched": "2026-12-28"
+    },
+    "spacex": {
+      "employer": "SpaceX",
+      "file": "/logos/spacex.png",
+      "source": "https://www.spacex.com/assets/favicon-spacex.ico",
+      "requested": "https://www.spacex.com/assets/favicon-spacex.ico",
+      "found": "icon-unsized named by the homepage https://www.spacex.com/",
+      "fetched": "2026-12-28"
+    },
+    "stryker": {
+      "employer": "Stryker",
+      "file": "/logos/stryker.png",
+      "source": "https://www.stryker.com/content/dam/stryker/global/icons/apple-touch-icon.png",
+      "requested": "https://www.stryker.com/content/dam/stryker/global/icons/apple-touch-icon.png",
+      "found": "apple-touch-icon named by the homepage https://www.stryker.com/",
+      "fetched": "2026-12-28"
+    },
+    "sysco": {
+      "employer": "Sysco",
+      "file": "/logos/sysco.png",
+      "source": "https://www.sysco.com/favicon.ico",
+      "requested": "https://www.sysco.com/favicon.ico",
+      "found": "icon-32 named by the homepage https://www.sysco.com/",
       "fetched": "2026-12-28"
     },
     "target": {
@@ -154,6 +855,39 @@
       "file": "/logos/target.png",
       "source": "https://www.target.com/apple-touch-icon.png",
       "requested": "https://target.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "td-bank": {
+      "employer": "TD Bank",
+      "file": "/logos/td-bank.png",
+      "source": "https://www.td.com/etc.clientlibs/tdsite/clientlibs/clientlib-wealth/resources/images/favicon.ico",
+      "requested": "https://www.td.com/etc.clientlibs/tdsite/clientlibs/clientlib-wealth/resources/images/favicon.ico",
+      "found": "icon-unsized named by the homepage https://www.td.com/us/en/personal-banking",
+      "fetched": "2026-12-28"
+    },
+    "texas-instruments": {
+      "employer": "Texas Instruments",
+      "file": "/logos/texas-instruments.png",
+      "source": "https://www.ti.com/favicon.ico",
+      "requested": "https://www.ti.com/favicon.ico",
+      "found": "favicon.ico at the site root (the homepage named no icon)",
+      "fetched": "2026-12-28"
+    },
+    "the-home-depot": {
+      "employer": "The Home Depot",
+      "file": "/logos/the-home-depot.png",
+      "source": "https://www.homedepot.com/favicon.ico",
+      "requested": "https://homedepot.com/favicon.ico",
+      "found": "favicon.ico at the site root (the homepage named no icon)",
+      "fetched": "2026-12-28"
+    },
+    "truist": {
+      "employer": "Truist",
+      "file": "/logos/truist.png",
+      "source": "https://www.truist.com/favicon.ico",
+      "requested": "https://www.truist.com/favicon.ico",
+      "found": "favicon.ico at the site root (the homepage named no icon)",
       "fetched": "2026-12-28"
     },
     "twilio": {
@@ -161,13 +895,23 @@
       "file": "/logos/twilio.png",
       "source": "https://www.twilio.com/content/dam/twilio-com/core-assets/social/apple-touch-icon.png",
       "requested": "https://twilio.com/apple-touch-icon.png",
-      "fetched": "2026-12-28"
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
     },
     "twitch": {
       "employer": "Twitch",
       "file": "/logos/twitch.png",
       "source": "https://www.twitch.tv/apple-touch-icon.png",
       "requested": "https://twitch.tv/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "tyson-foods": {
+      "employer": "Tyson Foods",
+      "file": "/logos/tyson-foods.png",
+      "source": "https://www.tysonfoods.com/etc.clientlibs/tyson-foods/clientlibs/clientlib-site-tyson-foods/resources/images/apple-touch-icon.png",
+      "requested": "https://www.tysonfoods.com/etc.clientlibs/tyson-foods/clientlibs/clientlib-site-tyson-foods/resources/images/apple-touch-icon.png",
+      "found": "apple-touch-icon named by the homepage https://www.tysonfoods.com/",
       "fetched": "2026-12-28"
     },
     "u-haul": {
@@ -175,6 +919,15 @@
       "file": "/logos/u-haul.png",
       "source": "https://www.uhaul.com/apple-touch-icon.png",
       "requested": "https://uhaul.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "uber": {
+      "employer": "Uber",
+      "file": "/logos/uber.png",
+      "source": "https://www.uber.com/favicon.ico",
+      "requested": "https://uber.com/favicon.ico",
+      "found": "favicon.ico at the site root (the homepage named no icon)",
       "fetched": "2026-12-28"
     },
     "vercel": {
@@ -182,13 +935,47 @@
       "file": "/logos/vercel.png",
       "source": "https://vercel.com/apple-touch-icon.png",
       "requested": "https://vercel.com/apple-touch-icon.png",
-      "fetched": "2026-12-28"
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
     },
     "walmart": {
       "employer": "Walmart",
       "file": "/logos/walmart.png",
       "source": "https://www.walmart.com/apple-touch-icon.png",
       "requested": "https://walmart.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "waymo": {
+      "employer": "Waymo",
+      "file": "/logos/waymo.png",
+      "source": "https://waymo.com/favicon.png",
+      "requested": "https://waymo.com/favicon.png",
+      "found": "apple-touch-icon named by the homepage https://waymo.com/",
+      "fetched": "2026-12-28"
+    },
+    "wells-fargo": {
+      "employer": "Wells Fargo",
+      "file": "/logos/wells-fargo.png",
+      "source": "https://www17.wellsfargomedia.com/assets/images/icons/apple-touch-icon_180x180.png",
+      "requested": "https://www17.wellsfargomedia.com/assets/images/icons/apple-touch-icon_180x180.png",
+      "found": "apple-touch-icon named by the homepage https://www.wellsfargo.com/",
+      "fetched": "2026-12-28"
+    },
+    "wise": {
+      "employer": "Wise",
+      "file": "/logos/wise.png",
+      "source": "https://wise.com/public-resources/assets/icons/wise-personal/apple_touch_icon.png",
+      "requested": "https://wise.com/public-resources/assets/icons/wise-personal/apple_touch_icon.png",
+      "found": "apple-touch-icon named by the homepage https://wise.com/",
+      "fetched": "2026-12-28"
+    },
+    "workday": {
+      "employer": "Workday",
+      "file": "/logos/workday.png",
+      "source": "https://www.workday.com/favicon.ico",
+      "requested": "https://www.workday.com/favicon.ico",
+      "found": "favicon.ico at the site root (the homepage named no icon)",
       "fetched": "2026-12-28"
     },
     "zillow": {
@@ -196,13 +983,31 @@
       "file": "/logos/zillow.png",
       "source": "https://www.zillow.com/apple-touch-icon.png",
       "requested": "https://zillow.com/apple-touch-icon.png",
-      "fetched": "2026-12-28"
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
     },
     "zoom": {
       "employer": "Zoom",
       "file": "/logos/zoom.png",
       "source": "https://zoom.us/apple-touch-icon.png",
       "requested": "https://zoom.com/apple-touch-icon.png",
+      "fetched": "2026-12-28",
+      "found": "apple-touch-icon at the site root"
+    },
+    "zoox": {
+      "employer": "Zoox",
+      "file": "/logos/zoox.png",
+      "source": "https://zoox.com/common/favicons/apple-touch-icon.png",
+      "requested": "https://zoox.com/common/favicons/apple-touch-icon.png",
+      "found": "apple-touch-icon named by the homepage https://zoox.com/",
+      "fetched": "2026-12-28"
+    },
+    "zscaler": {
+      "employer": "Zscaler",
+      "file": "/logos/zscaler.png",
+      "source": "https://www.zscaler.com:443/favicons/apple-touch-icon.png",
+      "requested": "https://www.zscaler.com:443/favicons/apple-touch-icon.png",
+      "found": "apple-touch-icon named by the homepage https://www.zscaler.com:443/",
       "fetched": "2026-12-28"
     }
   }

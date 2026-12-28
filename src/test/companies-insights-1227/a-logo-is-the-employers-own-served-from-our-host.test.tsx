@@ -15,13 +15,14 @@ import { fireEvent, render } from "@testing-library/react";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { CompanyLogo, logoFor, logoSlug } from "@/components/companies/CompanyLogo";
+import { companyInitials, markTint } from "@/components/companies/CompanyMark";
 import { LOGO_SLUGS } from "@/components/companies/logo-slugs";
 import { WELL_KNOWN } from "@/components/companies/well-known";
 
 const DIR = resolve(__dirname, "../../../public/logos");
 const MANIFEST = JSON.parse(readFileSync(resolve(DIR, "manifest.json"), "utf8")) as {
   fetched: string;
-  logos: Record<string, { employer: string; file: string; source: string; requested: string; fetched: string }>;
+  logos: Record<string, { employer: string; file: string; source: string; requested: string; found: string; fetched: string }>;
 };
 
 describe("the logo files", () => {
@@ -31,6 +32,10 @@ describe("the logo files", () => {
     expect(LOGO_SLUGS.size).toBeGreaterThan(0);
     expect(files.map((f) => f.replace(/\.png$/, "")).sort()).toEqual([...LOGO_SLUGS].sort());
     expect(Object.keys(MANIFEST.logos).sort()).toEqual([...LOGO_SLUGS].sort());
+  });
+
+  it("cover most of the well-known list", () => {
+    expect(LOGO_SLUGS.size).toBeGreaterThanOrEqual(120);
   });
 
   it("are each a 64 px square PNG", () => {
@@ -48,7 +53,8 @@ describe("the logo files", () => {
       expect(names.get(slug), slug).toBe(m.employer);
       expect(m.file).toBe(`/logos/${slug}.png`);
       expect(m.source, slug).toMatch(/^https:\/\/[^/]+\//);
-      expect(m.requested, slug).toMatch(/^https:\/\/[^/]+\/apple-touch-icon\.png$/);
+      expect(m.requested, slug).toMatch(/^https:\/\/[^/]+\//);
+      expect(m.found, slug).toMatch(/apple-touch-icon|icon|favicon/);
       expect(m.fetched).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
   });
@@ -90,3 +96,25 @@ describe("the logo on the page", () => {
     expect(broken.container.querySelector("[data-company-mark]")).not.toBeNull();
   });
 });
+
+describe("the initials mark, while no logo stands in", () => {
+  it("takes one letter from a one-word name and two from a longer one", () => {
+    expect(companyInitials("NVIDIA")).toBe("N");
+    expect(companyInitials("Stripe")).toBe("S");
+    expect(companyInitials("The Home Depot")).toBe("HD");
+    expect(companyInitials("Johnson & Johnson")).toBe("JJ");
+    expect(companyInitials("")).toBe("·");
+  });
+
+  it("wears a theme tint chosen by the name, the same every time, and not all the same", () => {
+    const names = ["Acme", "Bolt", "Cora", "Dune", "Echo", "Fern", "Gale", "Hive"];
+    for (const n of names) {
+      expect(markTint(n)).toBe(markTint(n));
+      expect(markTint(n)).toMatch(/^bg-(primary|signal|success|warning)-tint$/);
+    }
+    expect(new Set(names.map(markTint)).size).toBeGreaterThan(1);
+    const { container } = render(<CompanyLogo name="Acme Rockets" tokens={["acme"]} />);
+    expect(container.querySelector("[data-company-mark]")!.className).toContain(markTint("Acme Rockets"));
+  });
+});
+

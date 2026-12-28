@@ -213,6 +213,11 @@ describe("a tile is a way into the board", () => {
     expect(o.querySelector("[data-directory-roles]")?.textContent).toBe("See open roles");
     expect(o.querySelector("[data-directory-roles]")?.getAttribute("aria-label")).toBe("See 229 open roles at OpenAI");
     expect(o.textContent).toMatch(/Counted .+ ago/);
+    // The counted time sits on the roles link's own line, at the tile's foot,
+    // so a tile without it keeps its figure level with its row-mates.
+    const counted = o.querySelector("[data-known-counted]")!;
+    expect(counted.parentElement).toBe(o.querySelector("[data-directory-roles]")!.parentElement);
+    expect(o.querySelector("[data-known-hook]")!.compareDocumentPosition(o.querySelector("[data-known-open]")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("links into /jobs scoped to the employer, chips to employer and field, every link tagged", async () => {

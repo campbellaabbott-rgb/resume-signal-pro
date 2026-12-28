@@ -2,9 +2,11 @@
  * AN EMPLOYER'S LOGO ON THE DIRECTORY, SERVED FROM OUR OWN HOST.
  *
  * Each well-known employer's logo was fetched once from that employer's own
- * domain (its apple-touch-icon), scaled to 64 px and committed under
- * public/logos/; public/logos/manifest.json records, per file, the address
- * it came from and the date. The visitor's browser asks only our host, so no
+ * domain or its own CDN (its apple-touch-icon, the icon its homepage names,
+ * or its favicon.ico), scaled to 64 px (an icon under 64 px is centred on a
+ * white square, never upscaled) and committed under public/logos/;
+ * public/logos/manifest.json records, per file, the address it came from,
+ * how it was found and the date. The visitor's browser asks only our host, so no
  * employer learns who looked at the page. The logo identifies the employer
  * beside its name (nominative use); it is decorative (alt=""), because the
  * name is printed next to it.
