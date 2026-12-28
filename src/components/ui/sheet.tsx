@@ -30,7 +30,7 @@ const SheetOverlay = React.forwardRef<
     ref={ref}
     data-sheet-overlay=""
     className={cn(
-      "fixed inset-0 z-50 bg-background/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      "fixed inset-0 z-50 bg-background/70 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className,
     )}
     {...props}
@@ -112,7 +112,7 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Co
             }
           }}
         >
-          <div className="sticky top-0 z-10 flex min-h-14 items-center gap-2 border-b border-border bg-card px-4 py-2">
+          <div className="glass sticky top-0 z-10 flex min-h-14 items-center gap-2 border-b border-border px-4 py-2">
             {headerStart}
             <DialogPrimitive.Title asChild>
               <h2 className={cn("min-w-0 flex-1 truncate text-base font-semibold", hideTitle && "sr-only")}>{title}</h2>

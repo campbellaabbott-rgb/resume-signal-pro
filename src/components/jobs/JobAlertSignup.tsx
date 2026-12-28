@@ -84,9 +84,9 @@ export function JobAlertSignup({ params, label, page, className, surface = "boar
   };
 
   return (
-    <section data-job-alert-signup="" aria-labelledby={`${inputId}-h`} className={`rounded-2xl border border-primary/30 bg-primary/5 p-5 ${className ?? ""}`}>
+    <section data-job-alert-signup="" aria-labelledby={`${inputId}-h`} className={`surface-featured rounded-xl border border-primary/40 bg-card p-5 shadow-glow ${className ?? ""}`}>
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 rounded-full bg-primary/10 p-2"><BellRing className="h-4 w-4 text-primary" aria-hidden /></div>
+        <div className="mt-0.5 rounded-lg border border-primary/25 bg-primary-tint p-2 shadow-highlight"><BellRing className="h-4 w-4 text-primary" aria-hidden /></div>
         <div className="min-w-0 flex-1">
           <h2 id={`${inputId}-h`} className="text-base font-semibold text-foreground">
             {t("jobAlerts.heading", "Get new {{label}} by email", { label })}
@@ -112,12 +112,12 @@ export function JobAlertSignup({ params, label, page, className, surface = "boar
                 onChange={(e) => { setEmail(e.target.value); if (state === "invalid") setState("idle"); }}
                 placeholder={t("jobAlerts.placeholder", "you@example.com")}
                 aria-invalid={state === "invalid"}
-                className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                className="min-w-0 flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-highlight transition-[border-color,box-shadow] duration-fast placeholder:text-muted-foreground hover:border-muted-foreground focus:outline-none focus:border-primary focus:shadow-focus-glow focus:ring-2 focus:ring-ring"
               />
               <button
                 type="submit"
                 disabled={state === "sending"}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+                className="btn-primary inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-[color,background-color,box-shadow] duration-fast hover:bg-primary-hover disabled:opacity-60"
               >
                 {state === "sending" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
                 {t("jobAlerts.submit", "Email me new jobs")}

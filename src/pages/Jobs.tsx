@@ -10207,7 +10207,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                     placeholder={t("jobsPage.nlPlaceholder", "e.g. remote product roles over $150k posted this week")}
                     // NB-45: a placeholder is not a name; it vanishes as you type.
                     aria-label={t("boardUi.nlLabel", "Describe the job you want in plain language")}
-                    className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-card border border-border-strong text-sm shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
                   />
                   <Button size="sm" disabled={nlLoading || nlQuery.trim().length < 3} onClick={() => void applyNlSearch()}>
                     {nlLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : t("jobsPage.nlGo", "Search")}
@@ -10228,7 +10228,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           {/* top-14 lg:top-16: the header's own heights (h-14, lg:h-16). At
               top-16 under lg a 7px strip showed cards scrolling between the
               header and this row. */}
-          <div className="sticky top-14 lg:top-16 z-20 -mx-4 px-4 py-2 bg-background/90 backdrop-blur mb-2">
+          <div className="glass sticky top-14 lg:top-16 z-20 -mx-4 px-4 py-2 mb-2">
             <div className="flex gap-2">
               <div className="relative flex-1 min-w-0">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -10252,7 +10252,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   id="board-search"
                   aria-label={t("filterBar.keywordLabel", "Search jobs by title or keyword")}
                   placeholder={t("jobsPage.searchPlaceholder", "Title or keyword — e.g. product designer")}
-                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-card border border-border-strong text-sm shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
                 />
                 {/* Long queries read like sentences — offer the AI parse right
                     where they typed it (salary, remote, dates, sort, proven
@@ -10268,7 +10268,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   </button>
                 )}
                 {suggestOpen && flatSuggestions.length > 0 && (
-                  <div id="search-suggest-list" role="listbox" className="absolute z-30 mt-1 left-0 right-0 max-h-80 overflow-auto rounded-lg border border-border bg-background shadow-lg text-sm py-1">
+                  <div id="search-suggest-list" role="listbox" className="absolute z-30 mt-1 left-0 right-0 max-h-80 overflow-auto rounded-lg border border-border-strong bg-popover text-popover-foreground shadow-overlay text-sm py-1">
                     {flatSuggestions.map((sug, si) => (
                       <button
                         key={`${sug.kind}:${sug.value}`}
@@ -10299,7 +10299,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder={t("jobsPage.locationPlaceholder", "Location")}
                   aria-label={t("filterBar.locationLabel", "Location")}
-                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-card border border-border-strong text-sm shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
                 />
               </div>
               <button
@@ -10327,7 +10327,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder={t("jobsPage.locationPlaceholder", "Location")}
                 aria-label={t("filterBar.locationLabel", "Location")}
-                className="w-full pl-9 pr-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                className="w-full pl-9 pr-3 py-2 rounded-lg bg-card border border-border-strong text-sm shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
               />
             </div>
             {/* THREE FIELDS AT ONCE. The board has unioned comma-joined fields
@@ -10437,7 +10437,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               <select
                 value={maxYears || ""}
                 onChange={(e) => setMaxYears(Number(e.target.value) || 0)}
-                className="px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                className="px-3 py-2 rounded-lg bg-card border border-border-strong text-sm shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
                 aria-label={t("jobsPage.maxYearsFieldLabel", "Maximum years of experience required")}
                 title={t("jobsPage.maxYearsTip", "Hides postings that ask for more than this many years. Only postings that state a number can be matched, so the rest are hidden while this is on.")}
               >
@@ -10532,11 +10532,11 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   } else if (e.key === "Escape") { setCompanyQuery(null); setCompanyIdx(-1); }
                 }}
                 placeholder={t("jobsPage.companySearch", "Company…")}
-                className="px-3 py-2 rounded-lg bg-background border border-border text-sm w-36 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                className="px-3 py-2 rounded-lg bg-card border border-border-strong text-sm shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow w-36 focus:outline-none focus:ring-2 focus:ring-primary/40"
                 aria-label={t("jobsPage.companyFieldLabel", "Employer")}
               />
               {companyQuery !== null && (
-                <div id="company-typeahead-list" role="listbox" className="absolute z-30 mt-1 w-64 max-h-72 overflow-auto rounded-lg border border-border bg-background shadow-lg text-sm">
+                <div id="company-typeahead-list" role="listbox" className="absolute z-30 mt-1 w-64 max-h-72 overflow-auto rounded-lg border border-border-strong bg-popover text-popover-foreground shadow-overlay text-sm">
                   {company && (
                     <button type="button" className="block w-full text-left px-3 py-2 hover:bg-muted text-muted-foreground" onMouseDown={(e) => { e.preventDefault(); setCompany(""); setCompanyQuery(null); }}>
                       {t("jobsPage.allCompanies", "All companies")}
@@ -10599,7 +10599,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               <select
                 value={salaryFloor || ""}
                 onChange={(e) => setSalaryFloor(Number(e.target.value) || 0)}
-                className="px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                className="px-3 py-2 rounded-lg bg-card border border-border-strong text-sm shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
                 aria-label={t("jobsPage.salaryFieldLabel", "Minimum stated pay")}
                 title={t("jobsPage.salaryFloorTip", "Filters on pay the posting itself states, annualized where we can and compared in approximate US dollars at fixed rates unchanged since {{since}}. Hidden while this is on: postings that publish no figure — most of the board — and figures we cannot turn into a comparable yearly dollar amount, like an hourly rate on a part-time role or a currency we don't convert.", { since: fxSince })}
               >
@@ -10621,7 +10621,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               <select
                 value={salaryCeiling || ""}
                 onChange={(e) => setSalaryCeiling(Number(e.target.value) || 0)}
-                className="px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                className="px-3 py-2 rounded-lg bg-card border border-border-strong text-sm shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
                 aria-label={t("jobsPage.salaryCeilingFieldLabel", "Maximum stated pay")}
                 title={t("jobsPage.salaryCeilingTip", "The other end of the band, on the same annualized and approximately converted figure as the floor (fixed rates unchanged since {{since}}). Useful for screening out roles you're overqualified for — and, like the floor, it can only see postings whose figure we could convert.", { since: fxSince })}
               >
@@ -10641,7 +10641,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               <select
                 value={payBasis}
                 onChange={(e) => setPayBasis(e.target.value as "" | "hourly" | "salaried")}
-                className="px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                className="px-3 py-2 rounded-lg bg-card border border-border-strong text-sm shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
                 aria-label={t("jobsPage.payBasisFieldLabel", "Pay basis")}
                 title={t("jobsPage.payBasisTip", "Whether the posting quotes an hourly rate or a salary. Only one posting in ten says which, and the rest are hidden while this is on — this is a scalpel, not a broad filter.")}
               >
@@ -10969,7 +10969,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 aria-pressed={freshness === v}
                 title={v ? t("jobsPage.freshHint", "Counts company-stated posting dates only") : undefined}
                 className={`shrink-0 whitespace-nowrap text-xs px-3 py-1.5 rounded-full border transition-colors ${
-                  freshness === v ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"
+                  freshness === v ? "border-primary bg-primary-tint text-primary font-semibold shadow-highlight" : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground"
                 }`}
               >
                 {label}
@@ -11082,7 +11082,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                       type="button"
                       onClick={() => setCategory(category === c ? "" : c)}
                       className={`inline-flex h-[30px] items-center gap-1.5 text-xs px-3 rounded-full border whitespace-nowrap transition-colors ${
-                        category === c ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"
+                        category === c ? "border-primary bg-primary-tint text-primary font-semibold shadow-highlight" : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground"
                       }`}
                     >
                       <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentFor(c) }} />
@@ -11152,7 +11152,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               onClick={() => setActivelyHiringOnly((v) => !v)}
               aria-pressed={activelyHiringOnly}
               className={`hidden lg:inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-colors ${
-                activelyHiringOnly ? "border-success bg-success/10 text-success font-semibold" : "border-border text-muted-foreground hover:text-foreground"
+                activelyHiringOnly ? "border-success bg-success/10 text-success font-semibold" : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground"
               }`}
               // THE LABEL IS "ACTIVELY HIRING" AND, SINCE MIGRATION
               // 20260909227000, BOTH HALVES OF THE CLAIM ARE MEASURED. The
@@ -11182,7 +11182,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 onClick={() => setSavedOnly((v) => !v)}
                 aria-pressed={savedOnly}
                 className={`inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-colors ${
-                  savedOnly ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"
+                  savedOnly ? "border-primary bg-primary-tint text-primary font-semibold shadow-highlight" : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground"
                 }`}
                 title={t("jobsPage.savedViewTip", "Show only the postings you've saved to your application tracker. Like the hiring toggle beside it, it narrows the results already loaded on this page rather than re-searching the whole board.")}
               >
@@ -11196,7 +11196,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 onClick={() => setHideViewed((v) => !v)}
                 aria-pressed={hideViewed}
                 className={`inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-colors ${
-                  hideViewed ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"
+                  hideViewed ? "border-primary bg-primary-tint text-primary font-semibold shadow-highlight" : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground"
                 }`}
                 title={t("jobsPage.hideViewedTip", "Hide postings you have already opened. Which ones those are is remembered in this browser only — it is the same record that dims a visited posting's title — so clearing site data resets it. The posting you are reading now stays put.")}
               >
@@ -11209,7 +11209,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 onClick={() => setHideApplied((v) => !v)}
                 aria-pressed={hideApplied}
                 className={`inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-colors ${
-                  hideApplied ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"
+                  hideApplied ? "border-primary bg-primary-tint text-primary font-semibold shadow-highlight" : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground"
                 }`}
                 title={t("jobsPage.hideAppliedTip", "Hide postings your application tracker already records an application for — the same rows that wear the “Applied” check.")}
               >
@@ -13811,7 +13811,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               />
             </div>
           ) : (
-          <div className="hidden lg:block sticky top-[132px] max-h-[calc(100vh-9rem)] overflow-y-auto rounded-2xl border border-border bg-card min-w-0">
+          <div className="hidden lg:block sticky top-[132px] max-h-[calc(100vh-9rem)] overflow-y-auto rounded-xl border border-border bg-card shadow-lift min-w-0">
             {detailJob ? detailInner : (
               <div className="p-10 text-center text-sm text-muted-foreground">
                 {t("jobsPage.paneEmpty", "Select a posting — or use the ↑ ↓ keys to move through the list.")}

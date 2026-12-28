@@ -87,9 +87,11 @@ describe("measuring in a browser", () => {
     expect(send).toHaveBeenCalledWith("inp", 320, "jobs");
   });
 
-  it("the app starts it after mount, the transport it sends through waits for consent, and the privacy page says so", () => {
+  // Owner 2026-12-27: sent everywhere; where a yes is required and none was
+  // given, cookieless (the transport's getVisitorId answers a memory id).
+  it("the app starts it after mount, the transport sends it on any basis but the developer's own machine, and the privacy page says so", () => {
     expect(readFileSync("src/main.tsx", "utf8")).toMatch(/import\("\.\/lib\/web-vitals"\)\.then\(\(m\) => m\.startWebVitals\(\)\)/);
-    expect(readFileSync("src/lib/track-transport.ts", "utf8")).toMatch(/if \(isTrackingDisabled\(\) \|\| !analyticsAllowed\(\)\) return;/);
+    expect(readFileSync("src/lib/track-transport.ts", "utf8")).toMatch(/export function postTrackEvent\(body: unknown\): void \{\n  if \(isTrackingDisabled\(\)\) return;/);
     expect(readFileSync("src/pages/Privacy.tsx", "utf8")).toContain("how quickly pages load and respond on your device");
   });
 });

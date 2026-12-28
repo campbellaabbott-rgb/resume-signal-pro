@@ -196,7 +196,7 @@ export function Header({ variant = "default" }: { variant?: "default" | "quiet" 
   const isCurrent = (to: string) => location.pathname === to || (to !== "/" && location.pathname.startsWith(`${to}/`));
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-border bg-background/90 backdrop-blur-sm" role="banner" lang={pageLocale ?? undefined}>
+    <header className="fixed inset-x-0 top-0 z-40 glass edge-glow border-b border-border" role="banner" lang={pageLocale ?? undefined}>
       <div ref={row} data-header-row className="container flex h-14 items-center gap-2 lg:h-16 lg:gap-4">
         <Link
           to="/"
@@ -212,7 +212,7 @@ export function Header({ variant = "default" }: { variant?: "default" | "quiet" 
           <Logo className="h-7 w-7" />
           {/* The wordmark gives way under 375px so the actions never clip. */}
           <span className="text-base font-bold tracking-tight max-[374px]:sr-only lg:text-lg">
-            Resume <span className="text-primary">Booster</span>
+            Resume <span className="text-gradient">Booster</span>
           </span>
         </Link>
 
@@ -224,8 +224,10 @@ export function Header({ variant = "default" }: { variant?: "default" | "quiet" 
               onClick={onClick}
               aria-current={isCurrent(to) ? "page" : undefined}
               className={cn(
-                "inline-flex h-9 items-center whitespace-nowrap rounded-md px-2.5 text-sm font-medium transition-colors duration-fast hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                isCurrent(to) ? "text-foreground" : "text-muted-foreground",
+                "relative inline-flex h-9 items-center whitespace-nowrap rounded-md px-2.5 text-sm font-medium transition-colors duration-fast hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                // The current page: full-strength text and a 2px primary bar
+                // under the label (shape as well as colour).
+                isCurrent(to) ? "text-foreground after:absolute after:inset-x-2.5 after:-bottom-[11px] after:h-0.5 after:rounded-full after:bg-primary lg:after:-bottom-[15px]" : "text-muted-foreground",
               )}
             >
               {label}

@@ -117,7 +117,9 @@ function RadialGauge({ score, size = 140, strokeWidth = 10 }: { score: number; s
           strokeDashoffset={offset}
           strokeLinecap="round"
           className="transition-all duration-1000 ease-out"
-          style={{ filter: `drop-shadow(0 0 6px ${getColor()}40)` }}
+          // The glow is the band's own token at 45%: a hex alpha appended to an
+          // hsl() string was invalid CSS, so the arc never glowed.
+          style={{ filter: `drop-shadow(0 0 8px hsl(var(--${scoreTone(animatedScore)}) / 0.45))` }}
         />
       </svg>
       {/* Center text */}
@@ -234,7 +236,7 @@ export function ScoreHero({
       )}
 
       {/* Main hero card */}
-      <div className="rounded-2xl border border-border bg-card p-6">
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-surface">
         {/* Top row: badge */}
         <div className="flex items-center justify-between mb-5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-success/10 text-success text-xs font-semibold uppercase tracking-wider">

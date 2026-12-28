@@ -134,9 +134,16 @@ describe("chips, menus, buttons", () => {
     expect(b.className).not.toMatch(/\bwhitespace-nowrap\b/);
   });
 
-  it("buttons are flat: no gradient, glow or press-scale", () => {
+  // THE OWNER CHANGED THIS CONTRACT (2026-12-28: "an enterprise like color
+  // scheme ... Make this look like a kick ass website"). The primary now
+  // carries a sheen and a hover glow, but from one token-built class in
+  // src/index.css, never ad-hoc gradient or shadow utilities here, and
+  // still no press-scale.
+  it("the primary's sheen comes from the one btn-primary class, with no press-scale", () => {
     render(<Button>Apply</Button>);
-    expect(screen.getByRole("button").className).not.toMatch(/gradient|shadow-primary|active:scale/);
+    const cls = screen.getByRole("button").className;
+    expect(cls).toMatch(/\bbtn-primary\b/);
+    expect(cls).not.toMatch(/bg-gradient|from-|shadow-primary|active:scale/);
   });
 
   it("Monogram is neutral and decorative", () => {
