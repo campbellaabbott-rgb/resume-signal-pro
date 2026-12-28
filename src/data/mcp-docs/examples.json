@@ -307,10 +307,10 @@
         "allowance": "connection",
         "pool": "forms",
         "partition": "other",
-        "partitionLeftToday": 3160,
-        "partitionCap": 4000,
-        "globalLeftToday": 14880,
-        "globalCap": 20000,
+        "partitionLeftToday": 790,
+        "partitionCap": 1000,
+        "globalLeftToday": 3720,
+        "globalCap": 5000,
         "resetsInSeconds": 43200,
         "note": "keyless: 88 of 100 application-form reads left today for this connection; resets at midnight UTC; a free key gives 1,000 (https://resumebooster.work/data-api)"
       }

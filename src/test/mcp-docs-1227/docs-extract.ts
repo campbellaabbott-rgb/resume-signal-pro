@@ -10,6 +10,8 @@
  * reader mistakes an example answer for a live posting.
  */
 import type { DocsServer } from "./docs-server";
+import { FREE_KEY_RATE_PER_MIN } from "@/config/free-key-limits";
+import { MCP_FREE_KEY_DAILY_QUOTA } from "@/config/mcp-tools";
 
 /** A key-shaped credential (agent-mcp/oauth.ts API_KEY_PREFIX) that the faked check answers for. */
 export const EXAMPLE_KEY = "rb_live_docs_example_key";
@@ -82,15 +84,39 @@ export function fixtureFit(body: Record<string, unknown>): Response {
   return new Response(JSON.stringify({ fits, matched, missing }), { status: 200 });
 }
 
-/** A key the check allows: a confirmed free key, mid-day. */
-const ALLOWED_KEY = { is_allowed: true, deny_reason: null, api_key_id: "key-docs-example", key_tier: "free", rate_limit: 60, rate_used: 3, quota_limit: 1000, quota_used: 41 };
-const DENIED = (deny_reason: string) => ({ ...ALLOWED_KEY, is_allowed: false, deny_reason, rate_used: deny_reason === "rate_limited" ? 60 : 3, quota_used: deny_reason === "quota_exceeded" ? 1000 : 41 });
-/** The keyless meter (mcp_anon_check_v2) with room left, and spent three ways. */
-const METER_OK = { allowed: true, refused_by: null, bucket_used: 12, bucket_cap: 100, share_used: 840, share_cap: 4000, overall_used: 5120, overall_cap: 20000, minute_used: 2, minute_cap: 15 };
-const METER = (refused_by: string) => ({
-  ...METER_OK, allowed: false, refused_by,
-  bucket_used: refused_by === "bucket" ? 100 : 12, share_used: refused_by === "share" ? 4000 : 840, minute_used: refused_by === "minute" ? 15 : 2,
-});
+/**
+ * A key the check allows: a confirmed free key, mid-day. The DB holds a key's
+ * caps, so they come from the constants the server and the pages share
+ * (FREE_KEY_RATE_PER_MIN, MCP_FREE_KEY_DAILY_QUOTA); a cap that moves moves
+ * here, and the committed docs fail until regenerated.
+ */
+export const ALLOWED_KEY = { is_allowed: true, deny_reason: null, api_key_id: "key-docs-example", key_tier: "free", rate_limit: FREE_KEY_RATE_PER_MIN, rate_used: 3, quota_limit: MCP_FREE_KEY_DAILY_QUOTA, quota_used: 41 };
+const DENIED = (deny_reason: string) => ({ ...ALLOWED_KEY, is_allowed: false, deny_reason, rate_used: deny_reason === "rate_limited" ? FREE_KEY_RATE_PER_MIN : 3, quota_used: deny_reason === "quota_exceeded" ? MCP_FREE_KEY_DAILY_QUOTA : 41 });
+
+/** The caps the handler sent mcp_anon_check_v2 on its last call, for the guard test. */
+export const lastMeterArgs: { value: Record<string, unknown> | null } = { value: null };
+/**
+ * The keyless meter (mcp_anon_check_v2) answers with the caps the HANDLER SENT
+ * (p_bucket_cap, p_global_cap, p_overall_cap, p_minute_cap), never typed ones:
+ * a cap changed in allowance.ts changes the answer, and so the refusal text.
+ * `refused_by` spends the named bucket to its cap.
+ */
+const meter = (refused_by: string | null) => (args: Record<string, unknown>) => {
+  lastMeterArgs.value = args;
+  const bucket = Number(args.p_bucket_cap), share = Number(args.p_global_cap), overall = Number(args.p_overall_cap), minute = Number(args.p_minute_cap);
+  return {
+    data: {
+      allowed: !refused_by, refused_by,
+      bucket_used: refused_by === "bucket" ? bucket : Math.min(12, bucket), bucket_cap: bucket,
+      share_used: refused_by === "share" ? share : Math.floor(share * 0.21), share_cap: share,
+      overall_used: Math.floor(overall * 0.256), overall_cap: overall,
+      minute_used: refused_by === "minute" ? minute : Math.min(2, minute), minute_cap: minute,
+    },
+    error: null,
+  };
+};
+const METER_OK = meter(null);
+const METER = (refused_by: string) => meter(refused_by);
 
 // ── one call per tool ───────────────────────────────────────────────────────
 
@@ -138,7 +164,7 @@ export interface DocsData {
 export async function extractDocsData(s: DocsServer): Promise<DocsData> {
   s.board = fixtureBoard;
   s.fit = fixtureFit;
-  s.answers.mcp_anon_check_v2 = { data: METER_OK, error: null };
+  s.answers.mcp_anon_check_v2 = METER_OK;
   s.answers.api_key_check = { data: ALLOWED_KEY, error: null };
   // A confirmed free key with 3 scorings spent today (_shared/fit-gate.ts reads these columns).
   s.answers.api_key_fit_allowance = { data: [{ fa_user_id: null, fa_confirmed: true, fa_proven: false, fa_used: 3 }], error: null };
@@ -257,10 +283,10 @@ export async function extractDocsData(s: DocsServer): Promise<DocsData> {
   s.answers.api_key_check = { data: ALLOWED_KEY, error: null };
 
   for (const [id, refused] of [["keyless-day-spent", "bucket"], ["keyless-share-spent", "share"], ["keyless-minute", "minute"]] as const) {
-    s.answers.mcp_anon_check_v2 = { data: METER(refused), error: null };
+    s.answers.mcp_anon_check_v2 = METER(refused);
     await rpcCase(id, `search_jobs with no key when the keyless meter refuses (${refused})`, "tools/call", { name: "search_jobs", arguments: { query: "nurse" } });
   }
-  s.answers.mcp_anon_check_v2 = { data: METER_OK, error: null };
+  s.answers.mcp_anon_check_v2 = METER_OK;
 
   s.board = () => new Response("upstream unavailable", { status: 503 });
   await rpcCase("board-unreachable", "any job tool while job-board answers 503", "tools/call", { name: "get_job", arguments: { id: J1 } }, { headers: KEYED });

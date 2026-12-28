@@ -105,3 +105,35 @@ describe("the examples are calls a reader can copy", () => {
     }
   });
 });
+
+describe("the fixture's caps are the constants, so a cap change fails the docs", () => {
+  it("the keyless meter answers with the caps the handler sent, and those are allowance.ts' figures", async () => {
+    const { ANON_ALLOWANCE } = await import("../../../supabase/functions/agent-mcp/allowance");
+    const { lastMeterArgs } = await import("./docs-extract");
+    // The last meter call of the extraction is a keyless call from outside both platforms (the edition the error cases use).
+    const a = lastMeterArgs.value as Record<string, unknown>;
+    expect(a, "the extraction never reached mcp_anon_check_v2").toBeTruthy();
+    expect(a.p_overall_cap).toBe(ANON_ALLOWANCE.overallPerDay);
+    expect(a.p_global_cap).toBe(ANON_ALLOWANCE.shares.other);
+    expect(a.p_minute_cap).toBe(ANON_ALLOWANCE.perMinute.other);
+    expect(a.p_bucket_cap).toBe(ANON_ALLOWANCE.otherPerConnection);
+    // And the refusal text the docs print carries them.
+    const byId = Object.fromEntries((live.errors as Array<{ id: string; text?: string; message?: string }>).map((e) => [e.id, e.text ?? e.message ?? ""]));
+    expect(byId["keyless-day-spent"]).toContain(`${ANON_ALLOWANCE.otherPerConnection} lookups a day`);
+    expect(byId["keyless-share-spent"]).toContain(`${ANON_ALLOWANCE.shares.other.toLocaleString("en-US")} lookups a day`);
+    expect(byId["keyless-minute"]).toContain(`(${ANON_ALLOWANCE.perMinute.other} of ${ANON_ALLOWANCE.perMinute.other})`);
+  });
+  it("the key fixture's rate and quota are the constants the server and the pages share", async () => {
+    const { ALLOWED_KEY } = await import("./docs-extract");
+    const { FREE_KEY_RATE_PER_MIN } = await import("@/config/free-key-limits");
+    const { MCP_FREE_KEY_DAILY_QUOTA } = await import("@/config/mcp-tools");
+    const src = readFileSync(resolve(__dirname, "../../../supabase/functions/agent-mcp/index.ts"), "utf8");
+    expect(src).toContain(`const FREE_KEY_DAILY_QUOTA = ${MCP_FREE_KEY_DAILY_QUOTA};`);
+    expect(src).toContain(`const FREE_KEY_RATE_PER_MIN = ${FREE_KEY_RATE_PER_MIN};`);
+    expect(ALLOWED_KEY.rate_limit).toBe(FREE_KEY_RATE_PER_MIN);
+    expect(ALLOWED_KEY.quota_limit).toBe(MCP_FREE_KEY_DAILY_QUOTA);
+    const byId = Object.fromEntries((live.errors as Array<{ id: string; text?: string; message?: string }>).map((e) => [e.id, e.text ?? e.message ?? ""]));
+    expect(byId["key-rate-limited"]).toContain(`${FREE_KEY_RATE_PER_MIN} requests/minute`);
+    expect(byId["key-quota"]).toContain(`${MCP_FREE_KEY_DAILY_QUOTA} requests`);
+  });
+});
