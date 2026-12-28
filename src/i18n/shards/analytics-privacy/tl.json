@@ -1,0 +1,20 @@
+{
+  "analyticsPrivacy": {
+    "banner": {
+      "title": "Puwede ba kaming magtabi ng analytics id sa browser na ito?",
+      "body": "Binibilang namin kung aling mga page, button at paghahanap ang ginagamit nang walang itinatabi sa browser mo. Kung papayagan mo, magtatabi rin kami rito ng anonymous na visitor id para malaman namin kapag bumalik ka. Pareho ang takbo ng site alinman ang piliin mo."
+    },
+    "section": {
+      "heading": "Ano ang itinatala namin kapag ginagamit mo ang site",
+      "what": "Itinatala namin kung paano ginagamit ang site: ang mga page na binubuksan mo at kung gaano ka katagal, ang kini-click o tina-tap mo, ang mga paghahanap mo sa job board (ang mga salita, ang lugar, bawat filter, at kung aling mga resulta ang nakikita at binubuksan mo), ang mga Check fit na pinapatakbo mo at ang mga score nito, ang mga trabahong sine-save mo at inaaplayan, ang mga yugtong itinatakda mo sa iyong tracker, mga error at mabagal na page, at kung saan nanggaling ang pagbisita mo (ang site na nag-link sa iyo, isang campaign tag o ang email na kinlick mo). Sa isang field ng form, ang pangalan lang nito at kung may laman ito ang itinatala namin, hindi kailanman ang tinype mo, maliban sa mga search at filter box, kung saan itinatala namin ang mga salitang hinanap mo.",
+      "never": "Hindi namin kailanman itinatala ang mga password, detalye ng bayad, sagot tungkol sa pahintulot na magtrabaho, o ang text na tina-type mo sa ibang field.",
+      "device": "Sa bawat event, itinatala namin ang uri ng device mo, browser, operating system at tinatayang bansa, at, kung saan puwedeng magtabi ng id, ang wika, time zone at laki ng screen mo.",
+      "ids": "Sa labas ng EU/EEA, UK at Switzerland, nagtatabi kami ng anonymous na visitor id sa browser na ito mula sa una mong pagbisita, para malaman namin kapag bumalik ka. Sa EU/EEA, UK at Switzerland, wala kaming itinatabi sa browser mo para dito maliban kung piliin mo ang Payagan sa banner; hanggang doon, hiwalay na binibilang ang bawat tab, gamit ang id na nasa memory lang ng tab na iyon at nakakalimutan kapag isinara mo ito. Tinutukoy namin kung alin ang naaangkop mula sa network address mo at sa time zone ng browser mo; kung hindi namin matukoy, itinuturing ka naming nasa EU.",
+      "signin": "Kapag nag-sign in ka, ikinakabit ang mga event mo sa account mo, kasama ang mga naunang event ng browser na ito.",
+      "why": "Bakit: para maintindihan kung aling bahagi ng site ang tumutulong sa mga tao na makahanap at makakuha ng trabaho, para ayusin ang nasisira, at para pagbutihin ang paghahanap at pagtutugma. Sa EU/EEA, UK at Switzerland, ang pagbibilang nang walang nakatabing id ay nakabatay sa lehitimong interes namin sa pagpapatakbo at pagpapabuti ng serbisyo; puwede kang tumutol anumang oras sa pagsulat sa amin (tingnan ang Contact), at titigil kami sa pagtatala ng mga pagbisita mo. Ang pagtatabi ng id doon ay nakabatay sa pahintulot mo, na puwede mong bawiin gamit ang analytics choice sa ibaba.",
+      "sell": "Hindi namin ibinebenta o ibinabahagi ang data na ito, at hindi namin ito ginagamit sa advertising. Nakatabi ito sa sarili naming database, na naka-host sa Supabase, at hindi kailanman ipinapadala sa isang analytics company.",
+      "who": "Sino ang makakakita nito: ang may-ari lang ng site, sa pamamagitan ng dashboard na may password.",
+      "keep": "Gaano katagal: itinatago ang mga event record hanggang burahin mo ang account mo o hilingin mong burahin namin ang mga ito. Binubura pagkalipas ng dalawang araw ang counter bawat network na ginagamit namin para limitahan ang pang-aabuso."
+    }
+  }
+}

@@ -45,9 +45,11 @@ describe("the Affiliate Program entry, as the crawler reads it", () => {
   });
 
   it("is listed under Affiliate program in the Cookies list", () => {
-    const cookie = items.find((t) => t.startsWith("Affiliate program, only if you allow analytics:")) ?? "";
+    const cookie = items.find((t) => t.startsWith("Affiliate program:")) ?? "";
     expect(cookie).toContain("affiliate_ref");
     expect(cookie).toMatch(/30 days/);
+    // Owner 2026-12-27: stored from the first visit outside Europe, after Allow inside it.
+    expect(cookie).toMatch(/in the EU\/EEA, the UK and Switzerland, only after Allow/);
     expect(entry).toMatch(/listed under Affiliate program in the Cookies section/);
   });
 });

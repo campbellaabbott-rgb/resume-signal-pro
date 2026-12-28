@@ -48,6 +48,8 @@ const OWNER_PAGES = [
   "src/pages/ScanMetrics.tsx",
   "src/pages/AdminClaims.tsx",
   "src/pages/ErrorDashboard.tsx",
+  // The owner's analytics (2026-12-27): mounts the classic /analytics view inside its own.
+  "src/pages/admin/UserAnalytics.tsx",
 ];
 const OWNER_PARTS = [
   "src/components/dashboard/UserHealthTable.tsx",
@@ -150,7 +152,7 @@ describe("no page lets the browser pick the language of a number or a date", () 
 describe("the files left out are read by no reader", () => {
   it.each(OWNER_PAGES)("%s is an owner page only the router mounts", (page) => {
     expect(existsSync(join(ROOT, page)), `${page} is gone: take it off OWNER_PAGES`).toBe(true);
-    expect(importersOf(page, FILES)).toEqual(["src/App.tsx"]);
+    expect(importersOf(page, FILES).filter((f) => !OWNER_PAGES.includes(f))).toEqual(["src/App.tsx"]);
   });
 
   it.each(OWNER_PARTS)("%s is imported by the owner's dashboards alone", (part) => {

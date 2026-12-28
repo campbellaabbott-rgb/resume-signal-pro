@@ -21,6 +21,7 @@
  *
  * Every function here answers; none throws.
  */
+import { track } from "@/lib/analytics/core";
 import { supabase } from "@/integrations/supabase/client";
 import { resilientCallers } from "@/lib/resilient-edge-function";
 import { parseFailureCopy } from "@/lib/parse-failure-copy";
@@ -150,7 +151,29 @@ export function holdClickLimit(window: "1h" | "24h", now: number = Date.now(), r
  * (or holds no row at all): the board pane already has it, the posting page
  * already has it, and the board fetches it from its detail action.
  */
-export async function scoreOneJob({
+export async function scoreOneJob(args: Parameters<typeof scoreOneJobRaw>[0]): Promise<FitOutcome> {
+  const out = await scoreOneJobRaw(args);
+  noteFit(args.jobId, out, "board");
+  return out;
+}
+
+/** One Check fit, recorded for the owner's analytics (src/lib/analytics): the outcome, never the résumé. */
+function noteFit(jobId: string, out: FitOutcome, via: "board" | "pasted"): void {
+  track(out.kind === "score" ? "check_fit_scored" : `check_fit_${out.kind}`, {
+    tk: "job",
+    tid: jobId,
+    props: {
+      via,
+      pct: out.kind === "score" ? out.pct : null,
+      tier: out.kind === "score" ? fitTierOf(out.pct) : null,
+      reason: out.kind === "unscored" ? out.reason : out.kind === "failed" ? out.cause ?? "server" : out.kind === "limited" ? out.window : null,
+      matched: out.kind === "score" ? out.matched.length : null,
+      missing: out.kind === "score" ? out.missing.length : null,
+    },
+  });
+}
+
+async function scoreOneJobRaw({
   jobId, resumeText, description, invoke = invokeFn,
 }: {
   jobId: string;
@@ -188,7 +211,7 @@ export async function scoreOneJob({
     text = null;
   }
   if (!text || text.trim().length < MIN_RESUME_CHARS) return { kind: "unscored", reason: "no_description" };
-  return scoreAgainstText({ jobId, resumeText, text, invoke });
+  return scoreAgainstTextRaw({ jobId, resumeText, text, invoke });
 }
 
 /**
@@ -211,7 +234,13 @@ export const MIN_PASTED_DESCRIPTION_CHARS = MIN_RESUME_CHARS;
  * one comes back; a reader who already pasted or typed is left alone.
  */
 export const FIT_DESC_RETRY_MS = [3_000, 8_000, 15_000] as const;
-export async function scoreAgainstText({
+export async function scoreAgainstText(args: { jobId: string; resumeText: string; text: string; invoke?: Invoke }): Promise<FitOutcome> {
+  const out = await scoreAgainstTextRaw(args);
+  noteFit(args.jobId, out, "pasted");
+  return out;
+}
+
+async function scoreAgainstTextRaw({
   jobId, resumeText, text, invoke = invokeFn,
 }: { jobId: string; resumeText: string; text: string; invoke?: Invoke }): Promise<FitOutcome> {
   if (resumeText.trim().length < MIN_RESUME_CHARS) return { kind: "unscored", reason: "no_resume_terms" };

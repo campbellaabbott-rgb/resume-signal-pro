@@ -85,7 +85,8 @@ describe("signing out clears this browser's copies, as the page says", () => {
 describe("the cookie paragraph speaks for our own analytics only", () => {
   it("it no longer says nothing at all is sent before the choice, and still names the host's counter", () => {
     expect(privacy).not.toMatch(/Until you choose, nothing is stored or sent for analytics/);
-    expect(privacy).toMatch(/Until you choose, our own analytics stores and sends nothing/);
+    // Owner 2026-12-27: recorded everywhere; in Europe nothing is stored until Allow.
+    expect(privacy).toMatch(/In the EU\/EEA, the UK and Switzerland it is kept only if you choose Allow; until then, and after No thanks, nothing is stored in this browser for analytics/);
     expect(privacy).toMatch(/hosting provider runs its own page-visit counter/);
   });
 });

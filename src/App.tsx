@@ -2,6 +2,7 @@ import { Suspense, lazy, type ReactNode } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { OwnerOnly } from "./pages/admin/OwnerOnly";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { FloatingHelpButton } from "./components/FloatingHelpButton";
 import { ScrollToTop } from "./components/ScrollToTop";
@@ -15,6 +16,8 @@ const TargetRolesDialog = lazy(() => import("./components/TargetRolesDialog").th
 // imports (SEO-040's budget, the bug round's review). The baked head is still
 // read before any route renders: this renders only once its chunk, and the
 // reader, have run, and every page that reads the baked head imports it too.
+// The recorder is its own chunk, loaded right after the entry: it records the page it starts on, so the landing view is kept.
+const AnalyticsRoot = lazy(() => import("./lib/analytics/AnalyticsRoot").then((m) => ({ default: m.AnalyticsRoot })));
 const RouteDefaultHead = lazy(() => import("./components/RouteDefaultHead").then((m) => ({ default: m.RouteDefaultHead })));
 
 // Every route is lazy-loaded, so a visitor to one page does not download the
@@ -69,6 +72,7 @@ const DevCheckoutTest = lazy(() => import("./pages/DevCheckoutTest"));
 const Affiliates = lazy(() => import("./pages/Affiliates"));
 const AffiliateRedirect = lazy(() => import("./pages/AffiliateRedirect"));
 const AnalyticsDashboard = lazy(() => import("./pages/AnalyticsDashboard"));
+const UserAnalytics = lazy(() => import("./pages/admin/UserAnalytics"));
 const ErrorDashboard = lazy(() => import("./pages/ErrorDashboard"));
 const AdminClaims = lazy(() => import("./pages/AdminClaims"));
 const HealthCheck = lazy(() => import("./pages/HealthCheck"));
@@ -130,6 +134,8 @@ const App = () => (
     <BrowserRouter future={{ v7_startTransition: true }}>
       {/* First, so it reads the landing address before any page edits it. */}
       <VisitSource />
+      {/* First-party analytics: every page, touch and search (src/lib/analytics). */}
+      <Suspense fallback={null}><AnalyticsRoot /></Suspense>
       <SkipLinkFallback />
       <ScrollToTop />
       {/* A title for the routes whose pages write none (NB-43). */}
@@ -209,11 +215,12 @@ const App = () => (
           <Route path="/alerts/confirm" element={<JobAlertConfirm />} />
           <Route path="/r/:code" element={<AffiliateRedirect />} />
           <Route path="/dev/checkout-test" element={<DevCheckoutTest />} />
-          <Route path="/analytics" element={<ForceDark><AnalyticsDashboard /></ForceDark>} />
-          <Route path="/errors" element={<ForceDark><ErrorDashboard /></ForceDark>} />
-          <Route path="/admin/claims" element={<ForceDark><AdminClaims /></ForceDark>} />
-          <Route path="/health-check" element={<ForceDark><HealthCheck /></ForceDark>} />
-          <Route path="/scan-metrics" element={<ForceDark><ScanMetrics /></ForceDark>} />
+          <Route path="/analytics" element={<ForceDark><OwnerOnly><AnalyticsDashboard /></OwnerOnly></ForceDark>} />
+          <Route path="/errors" element={<ForceDark><OwnerOnly><ErrorDashboard /></OwnerOnly></ForceDark>} />
+          <Route path="/admin/claims" element={<ForceDark><OwnerOnly><AdminClaims /></OwnerOnly></ForceDark>} />
+          <Route path="/admin/analytics" element={<ForceDark><OwnerOnly><UserAnalytics /></OwnerOnly></ForceDark>} />
+          <Route path="/health-check" element={<ForceDark><OwnerOnly><HealthCheck /></OwnerOnly></ForceDark>} />
+          <Route path="/scan-metrics" element={<ForceDark><OwnerOnly><ScanMetrics /></OwnerOnly></ForceDark>} />
           <Route path="/trust" element={<Trust />} />
           <Route path="/builder" element={<ResumeBuilder />} />
           <Route path="/changelog" element={<Changelog />} />
