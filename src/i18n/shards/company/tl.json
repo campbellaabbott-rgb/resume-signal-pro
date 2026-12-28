@@ -165,7 +165,19 @@
       "linePay": "Naka-post na sahod {{lo}}–{{hi}} bawat taon",
       "linePayBasis": "Ang median ng nakasaad na taunang minimum at ang median ng nakasaad na taunang maximum ng {{k}} role na may sahod sa {{currency}}, sa {{n}} pinakabagong may-petsang bukas na role nito, binasa {{ago}}. Hindi ito alok at hindi karaniwang sahod.",
       "lineNewest": "Pinakabagong role na-post {{ago}}",
-      "lineNewestBasis": "Ang pinakabagong petsa ng pag-post na sinasabi ng employer sa mga bukas na role nito, binasa {{ago}}."
+      "lineNewestBasis": "Ang pinakabagong petsa ng pag-post na sinasabi ng employer sa mga bukas na role nito, binasa {{ago}}.",
+      "catAll": "Lahat",
+      "catAi": "AI",
+      "catTech": "Tech",
+      "catFinance": "Pananalapi",
+      "catHealth": "Kalusugan",
+      "catRetail": "Retail at consumer goods",
+      "catConsumer": "Biyahe at media",
+      "catIndustry": "Industriya at logistics",
+      "catGovernment": "Depensa at gobyerno",
+      "categoryLabel": "Ipakita ang mga kilalang employer sa",
+      "tileOpen_one": "bukas na role",
+      "tileOpen_other": "bukas na role"
     },
     "facts": {
       "countriesLabel": "Karamihan ng role sa",

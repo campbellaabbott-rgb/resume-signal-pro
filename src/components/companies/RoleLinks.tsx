@@ -1,6 +1,7 @@
 /**
- * THE WAY IN: a company's open roles on our board. The primary action of
- * every tile and card is "See N open roles" into /jobs scoped to the
+ * THE WAY IN: a company's open roles on our board. Every tile and card ends
+ * in a quiet "See open roles →" link (a text link, never a filled button:
+ * the page's one primary action is the search above) into /jobs scoped to the
  * employer (the row's own scope, never past COMPANY_SCOPE_MAX); under it, its
  * most common fields as chips, each into /jobs scoped to the employer AND
  * that field.
@@ -27,7 +28,7 @@ export const clickAttrs = (token: string, kind: "roles" | "field" | "profile", s
 });
 
 export function RoleLinks({
-  row, facts, section, field = null, figure, compact = false,
+  row, facts, section, field = null, figure, compact = false, countShown = false,
 }: {
   row: DirectoryRow;
   facts: BoardFacts | null;
@@ -37,6 +38,8 @@ export function RoleLinks({
   /** The figure the CTA prints; null prints "See open roles". */
   figure: number | null;
   compact?: boolean;
+  /** The tile prints the figure big already: the link says "See open roles" (its accessible name keeps the figure). */
+  countShown?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "en";
@@ -47,7 +50,7 @@ export function RoleLinks({
     <div className={`relative z-10 ${compact ? "mt-2" : "mt-3"}`}>
       <Link
         to={href}
-        className={`${compact ? "flex w-full justify-between px-3 py-2" : "inline-flex max-w-full px-3.5 py-2"} items-center gap-1.5 rounded-md bg-primary text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`}
+        className="group inline-flex max-w-full items-center gap-1.5 rounded-sm py-1 text-sm font-medium text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         aria-label={
           figure !== null
             ? field
@@ -58,12 +61,12 @@ export function RoleLinks({
         data-directory-roles=""
         {...clickAttrs(row.token, "roles", section)}
       >
-        {figure !== null
+        {figure !== null && !(countShown && !field)
           ? field
             ? tPlural(t, "companyProfile.directory.fieldOpen", figure, { n: fmtCount(figure, { lng: lang }), field: fieldName }, "{{n}} open role in {{field}}", "{{n}} open roles in {{field}}")
             : tPlural(t, "companyProfile.directory.seeOpen", figure, { n: fmtCount(figure, { lng: lang }) }, "See {{n}} open role", "See {{n}} open roles")
           : t("companyProfile.directory.seeRoles", "See open roles")}
-        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
       </Link>
       {chips.length > 0 ? (
         <p className="mt-2 flex flex-wrap items-center gap-1.5 text-meta text-muted-foreground" data-directory-chips="">

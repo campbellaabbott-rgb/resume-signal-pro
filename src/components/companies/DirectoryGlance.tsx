@@ -21,7 +21,7 @@ export function DirectoryGlance({ glance, growthDays }: { glance: Glance; growth
   const of = (k: number, n: number) => t("companyProfile.directory.ofN", "{{k}} of {{n}}", { k: fmt(k), n: fmt(n) });
 
   return (
-    <section aria-labelledby="directory-glance" className="mb-14 rounded-xl border border-border bg-card p-5 shadow-xs" data-directory-glance="">
+    <section aria-labelledby="directory-glance" className="mb-14 rounded-xl border border-border bg-card p-5" data-directory-glance="">
       <h2 id="directory-glance" className="text-lg font-semibold text-foreground">{t("companyProfile.directory.glanceTitle", "At a glance")}</h2>
       <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {growthOk ? (

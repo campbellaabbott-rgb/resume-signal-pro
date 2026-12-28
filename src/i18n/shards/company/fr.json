@@ -178,7 +178,20 @@
       "linePay": "Salaire affiché de {{lo}} à {{hi}} par an",
       "linePayBasis": "La médiane du minimum annuel indiqué et la médiane du maximum annuel indiqué de {{k}} postes indiquant un salaire en {{currency}}, parmi ses {{n}} postes ouverts datés les plus récents, lu {{ago}}. Ce n'est ni une offre ni un salaire type.",
       "lineNewest": "Poste le plus récent publié {{ago}}",
-      "lineNewestBasis": "La date de publication la plus récente que l'employeur indique parmi ses postes ouverts, lu {{ago}}."
+      "lineNewestBasis": "La date de publication la plus récente que l'employeur indique parmi ses postes ouverts, lu {{ago}}.",
+      "catAll": "Toutes",
+      "catAi": "IA",
+      "catTech": "Tech",
+      "catFinance": "Finance",
+      "catHealth": "Santé",
+      "catRetail": "Commerce et biens de consommation",
+      "catConsumer": "Voyage et médias",
+      "catIndustry": "Industrie et logistique",
+      "catGovernment": "Défense et secteur public",
+      "categoryLabel": "Afficher les employeurs connus du secteur",
+      "tileOpen_one": "poste ouvert",
+      "tileOpen_other": "postes ouverts",
+      "tileOpen_many": "postes ouverts"
     },
     "facts": {
       "countriesLabel": "La plupart des postes en",

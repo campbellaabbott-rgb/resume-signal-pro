@@ -37,7 +37,7 @@ export function DirectoryInsights({ views, growthDays }: { views: RowView[]; gro
       </h2>
       <div className="grid gap-3 md:grid-cols-3">
         {ranked.map((l) => (
-          <div key={l.kind} className="rounded-xl border border-border bg-card p-5 shadow-xs" data-directory-insight={l.kind}>
+          <div key={l.kind} className="rounded-xl border border-border bg-card p-5" data-directory-insight={l.kind}>
             <h3 className="text-sm font-semibold text-foreground">{l.title}</h3>
             <ol className="mt-2 space-y-1.5 text-sm">
               {l.rows.map(({ view, value }) => (

@@ -165,7 +165,19 @@
       "linePay": "Ausgeschriebenes Gehalt {{lo}}–{{hi}} pro Jahr",
       "linePayBasis": "Der Median des angegebenen jährlichen Minimums und der Median des angegebenen jährlichen Maximums von {{k}} Stellen mit Gehalt in {{currency}}, unter seinen {{n}} neuesten datierten offenen Stellen, gelesen {{ago}}. Kein Angebot und kein typisches Gehalt.",
       "lineNewest": "Neueste Stelle ausgeschrieben {{ago}}",
-      "lineNewestBasis": "Das neueste Ausschreibungsdatum, das der Arbeitgeber unter seinen offenen Stellen angibt, gelesen {{ago}}."
+      "lineNewestBasis": "Das neueste Ausschreibungsdatum, das der Arbeitgeber unter seinen offenen Stellen angibt, gelesen {{ago}}.",
+      "catAll": "Alle",
+      "catAi": "KI",
+      "catTech": "Tech",
+      "catFinance": "Finanzen",
+      "catHealth": "Gesundheit",
+      "catRetail": "Handel und Konsumgüter",
+      "catConsumer": "Reisen und Medien",
+      "catIndustry": "Industrie und Logistik",
+      "catGovernment": "Verteidigung und Behörden",
+      "categoryLabel": "Bekannte Arbeitgeber anzeigen aus",
+      "tileOpen_one": "offene Stelle",
+      "tileOpen_other": "offene Stellen"
     },
     "facts": {
       "countriesLabel": "Die meisten Stellen in",

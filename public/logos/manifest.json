@@ -5,203 +5,203 @@
     "abbott": {
       "employer": "Abbott",
       "file": "/logos/abbott.png",
-      "source": "3994",
+      "source": "https://www.abbott.com/apple-touch-icon.png",
       "requested": "https://abbott.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "adobe": {
       "employer": "Adobe",
       "file": "/logos/adobe.png",
-      "source": "3524",
+      "source": "https://www.adobe.com/apple-touch-icon.png",
       "requested": "https://adobe.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "american-express": {
       "employer": "American Express",
       "file": "/logos/american-express.png",
-      "source": "3673",
+      "source": "https://www.americanexpress.com/apple-touch-icon.png",
       "requested": "https://americanexpress.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "autozone": {
       "employer": "AutoZone",
       "file": "/logos/autozone.png",
-      "source": "13865",
+      "source": "https://www.autozone.com/apple-touch-icon.png",
       "requested": "https://autozone.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "barclays": {
       "employer": "Barclays",
       "file": "/logos/barclays.png",
-      "source": "6581",
+      "source": "https://www.home.barclays/content/dam/icons/favicons/barclays/apple-touch-icon-180x180.png",
       "requested": "https://barclays.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "brex": {
       "employer": "Brex",
       "file": "/logos/brex.png",
-      "source": "24061",
+      "source": "https://www.brex.com/apple-touch-icon.png",
       "requested": "https://brex.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "capital-one": {
       "employer": "Capital One",
       "file": "/logos/capital-one.png",
-      "source": "1232",
+      "source": "https://www.capitalone.com/apple-touch-icon.png",
       "requested": "https://capitalone.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "chime": {
       "employer": "Chime",
       "file": "/logos/chime.png",
-      "source": "27110",
+      "source": "https://www.chime.com/apple-touch-icon.png",
       "requested": "https://chime.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "cloudflare": {
       "employer": "Cloudflare",
       "file": "/logos/cloudflare.png",
-      "source": "1688",
+      "source": "https://www.cloudflare.com/apple-touch-icon.png",
       "requested": "https://cloudflare.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "cohere": {
       "employer": "Cohere",
       "file": "/logos/cohere.png",
-      "source": "8022",
+      "source": "https://cohere.com/apple-touch-icon.png",
       "requested": "https://cohere.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "coinbase": {
       "employer": "Coinbase",
       "file": "/logos/coinbase.png",
-      "source": "14776",
+      "source": "https://coinbase.com/apple-touch-icon.png",
       "requested": "https://coinbase.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "dell-technologies": {
       "employer": "Dell Technologies",
       "file": "/logos/dell-technologies.png",
-      "source": "2084",
+      "source": "https://www.dell.com/apple-touch-icon.png",
       "requested": "https://dell.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "gitlab": {
       "employer": "GitLab",
       "file": "/logos/gitlab.png",
-      "source": "7455",
+      "source": "https://gitlab.com/apple-touch-icon.png",
       "requested": "https://gitlab.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "nike": {
       "employer": "Nike",
       "file": "/logos/nike.png",
-      "source": "2388",
+      "source": "https://www.nike.com/apple-touch-icon.png",
       "requested": "https://nike.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "nordstrom": {
       "employer": "Nordstrom",
       "file": "/logos/nordstrom.png",
-      "source": "3822",
+      "source": "https://www.nordstrom.com/apple-touch-icon.png",
       "requested": "https://nordstrom.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "openai": {
       "employer": "OpenAI",
       "file": "/logos/openai.png",
-      "source": "6578",
+      "source": "https://openai.com/apple-icon.png",
       "requested": "https://openai.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "perplexity": {
       "employer": "Perplexity",
       "file": "/logos/perplexity.png",
-      "source": "8912",
+      "source": "https://www.perplexity.ai/apple-touch-icon.png",
       "requested": "https://perplexity.ai/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "pinterest": {
       "employer": "Pinterest",
       "file": "/logos/pinterest.png",
-      "source": "7998",
+      "source": "https://www.pinterest.com/apple-touch-icon.png",
       "requested": "https://pinterest.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "ramp": {
       "employer": "Ramp",
       "file": "/logos/ramp.png",
-      "source": "23966",
+      "source": "https://ramp.com/apple-touch-icon.png",
       "requested": "https://ramp.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "roche": {
       "employer": "Roche",
       "file": "/logos/roche.png",
-      "source": "3650",
+      "source": "https://www.roche.com/apple-touch-icon.png",
       "requested": "https://roche.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "santander": {
       "employer": "Santander",
       "file": "/logos/santander.png",
-      "source": "6501",
+      "source": "https://www.santander.com/apple-touch-icon.png",
       "requested": "https://santander.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "target": {
       "employer": "Target",
       "file": "/logos/target.png",
-      "source": "3393",
+      "source": "https://www.target.com/apple-touch-icon.png",
       "requested": "https://target.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "twilio": {
       "employer": "Twilio",
       "file": "/logos/twilio.png",
-      "source": "8103",
+      "source": "https://www.twilio.com/content/dam/twilio-com/core-assets/social/apple-touch-icon.png",
       "requested": "https://twilio.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "twitch": {
       "employer": "Twitch",
       "file": "/logos/twitch.png",
-      "source": "524",
+      "source": "https://www.twitch.tv/apple-touch-icon.png",
       "requested": "https://twitch.tv/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "u-haul": {
       "employer": "U-Haul",
       "file": "/logos/u-haul.png",
-      "source": "350",
+      "source": "https://www.uhaul.com/apple-touch-icon.png",
       "requested": "https://uhaul.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "vercel": {
       "employer": "Vercel",
       "file": "/logos/vercel.png",
-      "source": "534",
+      "source": "https://vercel.com/apple-touch-icon.png",
       "requested": "https://vercel.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "walmart": {
       "employer": "Walmart",
       "file": "/logos/walmart.png",
-      "source": "7882",
+      "source": "https://www.walmart.com/apple-touch-icon.png",
       "requested": "https://walmart.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "zillow": {
       "employer": "Zillow",
       "file": "/logos/zillow.png",
-      "source": "1039",
+      "source": "https://www.zillow.com/apple-touch-icon.png",
       "requested": "https://zillow.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     },
     "zoom": {
       "employer": "Zoom",
       "file": "/logos/zoom.png",
-      "source": "4380",
+      "source": "https://zoom.us/apple-touch-icon.png",
       "requested": "https://zoom.com/apple-touch-icon.png",
       "fetched": "2026-12-28"
     }

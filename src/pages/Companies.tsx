@@ -51,7 +51,7 @@ import { CompanyCard } from "@/components/companies/CompanyCard";
 import { CompanySearch, DirectoryControls } from "@/components/companies/DirectoryControls";
 import { DirectoryInsights } from "@/components/companies/DirectoryInsights";
 import { KnownEmployers } from "@/components/companies/KnownEmployers";
-import { WELL_KNOWN } from "@/components/companies/well-known";
+import { WELL_KNOWN, type KnownCategory } from "@/components/companies/well-known";
 import { DirectoryGlance } from "@/components/companies/DirectoryGlance";
 import { useBoardCounts, useBoardGrowth, useDirectoryFacts, useFieldBoards } from "@/components/companies/use-directory-facts";
 import { getVisitorId, postTrackEvent } from "@/lib/track-transport";
@@ -108,6 +108,19 @@ const KNOWN_STEP = 24;
 /** Entries read past the shown tiles, so one skipped for having no open role leaves no hole. */
 const KNOWN_SPARE = 4;
 
+/** The heading's one accent: the formatted figure inside a translated sentence, in the gradient. */
+function accentFigure(sentence: string, figure: string) {
+  const at = sentence.indexOf(figure);
+  if (at < 0) return sentence;
+  return (
+    <>
+      {sentence.slice(0, at)}
+      <span className="text-gradient tabular-nums">{figure}</span>
+      {sentence.slice(at + figure.length)}
+    </>
+  );
+}
+
 export default function Companies() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "en";
@@ -128,6 +141,8 @@ export default function Companies() {
   const [limit, setLimit] = useState(DIRECTORY_PAGE);
   const [factsAttempt, setFactsAttempt] = useState(0);
   const [knownLimit, setKnownLimit] = useState(KNOWN_FIRST);
+  // The sector rail over the tiles; "" shows every sector.
+  const [knownCategory, setKnownCategory] = useState<KnownCategory | "">("");
 
   useEffect(() => {
     let cancelled = false;
@@ -202,9 +217,10 @@ export default function Companies() {
   // asked for the tiles on screen and a few spare, so an entry skipped for
   // having no open role does not leave a hole.
   const showKnown = !field && !searching;
+  const knownPool = knownCategory ? WELL_KNOWN.filter((e) => e.category === knownCategory) : WELL_KNOWN;
   const knownCandidates = searching
     ? WELL_KNOWN.filter((e) => fold(e.name).includes(fold(query)))
-    : WELL_KNOWN.slice(0, knownLimit + KNOWN_SPARE);
+    : knownPool.slice(0, knownLimit + KNOWN_SPARE);
   const knownTokens = companies.length > 0 && !field ? knownCandidates.flatMap((e) => e.tokens.slice(0, COMPANY_SCOPE_MAX)) : [];
 
   // Only a name search looks past the boards read so far: it needs no fact.
@@ -260,7 +276,7 @@ export default function Companies() {
   const knownTiles = showKnown ? knownAll.slice(0, knownLimit) : [];
   const knownRows = knownTiles.flatMap((k) => (k.row ? [k.row] : []));
   const knownSet = new Set(knownTiles.flatMap((k) => k.tokens));
-  const knownMore = knownAll.length > knownLimit || WELL_KNOWN.length > knownCandidates.length;
+  const knownMore = knownAll.length > knownLimit || knownPool.length > knownCandidates.length;
   const rows = field ? fieldRows : anyFilter ? listRows : listRows.filter((r) => !r.scope.some((tok) => knownSet.has(tok)));
   const windowRows = nameOnly ? rows : rows.slice(0, limit);
 
@@ -319,46 +335,55 @@ export default function Companies() {
       />
       <Header />
       <main className="min-h-screen pt-20 pb-24">
-        <div className="border-b border-border bg-card" data-directory-hero="">
+        <div className="relative border-b border-border bg-card edge-glow" data-directory-hero="">
           <div className="container max-w-6xl py-12 md:py-16">
-            <p className="text-meta font-medium text-primary">{t("companyProfile.directory.eyebrow", "Company directory")}</p>
-            <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+            <p className="type-eyebrow">{t("companyProfile.directory.eyebrow", "Company directory")}</p>
+            <h1 className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-foreground md:text-5xl md:leading-[1.08]">
               {/* BOARDS, NOT EMPLOYERS. One employer can run several feed tokens
                   (PwC ships five Workday sub-sites; 76 such employers in the top
                   1,500 alone), and the display-name merge happens after this
-                  count — so "N companies" over it would overstate employers. */}
+                  count — so "N companies" over it would overstate employers.
+                  The figure is the heading's one accent (text-gradient): the
+                  translated sentence is split around the formatted figure, so
+                  every language keeps its own word order. */}
               {openBoards && counted
-                ? tPlural(t, "companyProfile.directory.h1Count", openBoards, { n: fmtCount(openBoards, { lng: lang }) }, "{{n}} company job board hiring now", "{{n}} company job boards hiring now")
+                ? accentFigure(
+                    tPlural(t, "companyProfile.directory.h1Count", openBoards, { n: fmtCount(openBoards, { lng: lang }) }, "{{n}} company job board hiring now", "{{n}} company job boards hiring now"),
+                    fmtCount(openBoards, { lng: lang }),
+                  )
                 : t("companyProfile.directory.h1", "Companies hiring now")}
             </h1>
-            <p className="mt-3 max-w-2xl text-base text-muted-foreground">
+            <p className="mt-4 max-w-2xl text-base text-muted-foreground md:text-lg">
               {t("companyProfile.directory.heroLead", "Find an employer, see what its open roles say, and search them on our board. Every role is read from the employer's own hiring system.")}
             </p>
             {companies.length > 0 ? (
-              <div className="mt-6">
+              <div className="surface-featured mt-8 max-w-3xl rounded-2xl border border-primary/40 bg-card p-4 shadow-glow md:p-5" data-directory-search-card="">
                 <CompanySearch query={filters.query} onQuery={(q) => setFilters((x) => ({ ...x, query: q }))} />
+                {counted && (openBoards || openRoles) ? (
+                  <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+                  <dl className="flex flex-wrap items-center gap-2" data-directory-hero-stats="">
+                    {openRoles ? (
+                      <div className="stat-chip px-3 py-1">
+                        <dt className="order-2 text-muted-foreground">{t("companyProfile.directory.heroRolesLabel", "Open roles on the board")}</dt>
+                        <dd className="order-1 font-semibold tabular-nums">{fmtCount(openRoles, { lng: lang })}</dd>
+                      </div>
+                    ) : null}
+                    {openBoards ? (
+                      <div className="stat-chip px-3 py-1">
+                        <dt className="order-2 text-muted-foreground">{t("companyProfile.directory.heroBoardsLabel", "Company boards hiring")}</dt>
+                        <dd className="order-1 font-semibold tabular-nums">{fmtCount(openBoards, { lng: lang })}</dd>
+                      </div>
+                    ) : null}
+                  </dl>
+                    <p className="flex items-center gap-2 px-1 text-xs text-muted-foreground">
+                      <span className="live-dot" aria-hidden="true" />
+                      <span data-directory-counted="">
+                        {t("companyProfile.directory.countedAgo", "Counts from the board's last count, {{ago}}.", { ago: counted })}
+                      </span>
+                    </p>
+                  </div>
+                ) : null}
               </div>
-            ) : null}
-            {counted && (openBoards || openRoles) ? (
-              <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3" data-directory-hero-stats="">
-                {openRoles ? (
-                  <div>
-                    <dt className="text-xs text-muted-foreground">{t("companyProfile.directory.heroRolesLabel", "Open roles on the board")}</dt>
-                    <dd className="text-xl font-semibold tabular-nums text-foreground">{fmtCount(openRoles, { lng: lang })}</dd>
-                  </div>
-                ) : null}
-                {openBoards ? (
-                  <div>
-                    <dt className="text-xs text-muted-foreground">{t("companyProfile.directory.heroBoardsLabel", "Company boards hiring")}</dt>
-                    <dd className="text-xl font-semibold tabular-nums text-foreground">{fmtCount(openBoards, { lng: lang })}</dd>
-                  </div>
-                ) : null}
-                <div className="self-end">
-                  <dd className="text-xs text-subtle-foreground" data-directory-counted="">
-                    {t("companyProfile.directory.countedAgo", "Counts from the board's last count, {{ago}}.", { ago: counted })}
-                  </dd>
-                </div>
-              </dl>
             ) : null}
           </div>
         </div>
@@ -373,7 +398,7 @@ export default function Companies() {
           {companies.length === 0 && !failed && !budgetRefusal ? (
             <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" aria-hidden="true" data-directory-page-loading="">
               {Array.from({ length: 8 }, (_, i) => (
-                <li key={i} className="rounded-xl border border-border bg-card p-4 shadow-xs">
+                <li key={i} className="rounded-xl border border-border bg-card p-4">
                   <div className="flex items-center gap-3">
                     <Skeleton className="h-11 w-11 rounded-lg" />
                     <div className="flex-1 space-y-2"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/2" /></div>
@@ -391,6 +416,8 @@ export default function Companies() {
                   factsOf={(tile) => (tile.row ? factsFor(tile.row.scope) ?? null : null)}
                   countedAt={countedAt}
                   more={knownMore}
+                  category={knownCategory}
+                  onCategory={(c) => { setKnownCategory(c); setKnownLimit(KNOWN_FIRST); }}
                   onMore={() => { focusFrom.current = { list: "known", index: knownTiles.length }; setKnownLimit((n) => n + KNOWN_STEP); }}
                 />
               ) : null}

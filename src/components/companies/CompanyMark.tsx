@@ -40,7 +40,7 @@ export function CompanyMark({ name, size = "md", className }: { name: string; si
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex shrink-0 select-none items-center justify-center rounded-lg border border-border bg-muted font-semibold tracking-tight text-foreground shadow-xs",
+        "inline-flex shrink-0 select-none items-center justify-center rounded-lg border border-border bg-muted font-semibold tracking-tight text-foreground",
         SIZES[size],
         className,
       )}

@@ -165,7 +165,19 @@
       "linePay": "Posted pay {{lo}}–{{hi}} a year",
       "linePayBasis": "The median stated annual minimum and the median stated annual maximum of {{k}} roles stating pay in {{currency}}, among its {{n}} newest dated open roles, read {{ago}}. Not an offer and not a typical salary.",
       "lineNewest": "Newest role posted {{ago}}",
-      "lineNewestBasis": "The newest posting date the employer states among its open roles, read {{ago}}."
+      "lineNewestBasis": "The newest posting date the employer states among its open roles, read {{ago}}.",
+      "catAll": "All",
+      "catAi": "AI",
+      "catTech": "Tech",
+      "catFinance": "Finance",
+      "catHealth": "Health",
+      "catRetail": "Retail and consumer goods",
+      "catConsumer": "Travel and media",
+      "catIndustry": "Industry and logistics",
+      "catGovernment": "Defense and government",
+      "categoryLabel": "Show well-known employers in",
+      "tileOpen_one": "open role",
+      "tileOpen_other": "open roles"
     },
     "facts": {
       "countriesLabel": "Most roles in",

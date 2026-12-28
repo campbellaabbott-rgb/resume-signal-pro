@@ -13,7 +13,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { WELL_KNOWN } from "@/components/companies/well-known";
+import { KNOWN_CATEGORIES, WELL_KNOWN } from "@/components/companies/well-known";
 import { COMPANY_SCOPE_MAX } from "@/lib/company-scope";
 
 const SNAP = JSON.parse(readFileSync(resolve(__dirname, "well-known-boards-2026-12-27.json"), "utf8")) as {
@@ -24,6 +24,11 @@ const SNAP = JSON.parse(readFileSync(resolve(__dirname, "well-known-boards-2026-
 const EN = JSON.parse(readFileSync(resolve(__dirname, "../../i18n/shards/company/en.json"), "utf8")) as { companyProfile: { directory: Record<string, string> } };
 
 describe("the well-known list", () => {
+  it("puts every entry in one sector of the rail, and every sector fills a row of tiles", () => {
+    for (const e of WELL_KNOWN) expect(KNOWN_CATEGORIES, e.name).toContain(e.category);
+    for (const c of KNOWN_CATEGORIES) expect(WELL_KNOWN.filter((e) => e.category === c).length, c).toBeGreaterThanOrEqual(4);
+  });
+
   it("holds tier 1 before tier 2, and enough names to fill the first screen", () => {
     const tiers = WELL_KNOWN.map((e) => e.tier);
     expect(tiers.indexOf(2)).toBeGreaterThan(12);

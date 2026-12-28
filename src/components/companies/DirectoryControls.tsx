@@ -111,7 +111,7 @@ export function CompanySearch({ query, onQuery }: { query: string; onQuery: (q: 
             value={query}
             onChange={(e) => onQuery(e.target.value)}
             placeholder={t("companyProfile.directory.searchPlaceholder", "Search these companies")}
-            className="h-12 w-full rounded-lg border border-input bg-background pl-11 pr-3 text-base text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-12 w-full rounded-lg border border-input bg-background pl-11 pr-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             autoComplete="off"
           />
         </span>

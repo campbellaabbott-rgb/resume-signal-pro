@@ -62,7 +62,7 @@ export function CompanyCard({ row, facts, growth, layoff, field = null, factsUna
   const openFigure = field ? facts?.fieldOpen ?? null : row.open;
 
   return (
-    <li className="relative flex flex-col rounded-xl border border-border bg-card p-5 shadow-xs transition-colors hover:border-border-strong focus-within:border-primary" data-directory-card={row.token}>
+    <li className="relative flex flex-col rounded-xl border border-border bg-card p-5 transition-colors hover:border-border-strong focus-within:border-primary" data-directory-card={row.token}>
       <div className="flex items-start gap-3">
         <CompanyLogo name={row.name} tokens={row.scope} />
         <div className="min-w-0 flex-1">

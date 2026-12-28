@@ -4,7 +4,7 @@
  * (feat/1227-companies-insights, owner direction 2026-12-27).
  *
  * Rendered from fixtures: the search box comes first, then the editorial
- * tiles in the list's order (tier 1 first), each with "See N open roles"
+ * tiles in the list's order (tier 1 first), each with its open roles as a big figure and a "See open roles"
  * into /jobs scoped to that employer and field chips scoped to employer AND
  * field, every link tagged for the click counter. A tile's count comes from
  * the list's own count when the list carries the employer, else from the
@@ -29,16 +29,17 @@ vi.mock("@/integrations/supabase/client", () => ({
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null, session: null }) }));
 // A small editorial list, so the fixture decides every tile.
 vi.mock("@/components/companies/well-known", () => ({
+  KNOWN_CATEGORIES: ["ai", "tech", "finance", "health", "retail", "consumer", "industry", "government"],
   WELL_KNOWN: [
-    { name: "NVIDIA", tier: 1, tokens: ["nvidia"] },
-    { name: "OpenAI", tier: 1, tokens: ["openai"] },
-    { name: "Ghost Corp", tier: 1, tokens: ["ghost"] },
-    { name: "Unread Co", tier: 1, tokens: ["unread"] },
-    { name: "Stripe", tier: 2, tokens: ["stripe"] },
+    { name: "NVIDIA", category: "tech", tier: 1, tokens: ["nvidia"] },
+    { name: "OpenAI", category: "ai", tier: 1, tokens: ["openai"] },
+    { name: "Ghost Corp", category: "tech", tier: 1, tokens: ["ghost"] },
+    { name: "Unread Co", category: "tech", tier: 1, tokens: ["unread"] },
+    { name: "Stripe", category: "finance", tier: 2, tokens: ["stripe"] },
     // Ten more, so the twelve tile slots fill and two entries are spares:
     // E9 is promoted into the slot Ghost and Unread left (and the list
     // carries it), E10 stays a spare (and the list carries it too).
-    ...Array.from({ length: 10 }, (_, i) => ({ name: `E${i + 1}`, tier: 2, tokens: [`e${i + 1}`] })),
+    ...Array.from({ length: 10 }, (_, i) => ({ name: `E${i + 1}`, category: "health", tier: 2, tokens: [`e${i + 1}`] })),
   ],
 }));
 
@@ -122,13 +123,55 @@ describe("the top of the page", () => {
   });
 });
 
+describe("the sector rail", () => {
+  it("narrows the tiles to one sector, says which is pressed, and All brings every tile back", async () => {
+    mount();
+    await waitFor(() => expect(tile("e9")).not.toBeNull(), SLOW);
+    const rail = document.querySelector("[data-known-rail]")!;
+    expect(rail.getAttribute("role")).toBe("group");
+    expect(rail.getAttribute("aria-label")).toBe("Show well-known employers in");
+    const btn = (c: string) => rail.querySelector(`[data-known-category="${c}"]`) as HTMLButtonElement;
+    expect(btn("all").getAttribute("aria-pressed")).toBe("true");
+    expect(btn("ai").textContent).toBe("AI");
+    fireEvent.click(btn("ai"));
+    await waitFor(() => expect(tiles()).toEqual(["openai"]), SLOW);
+    expect(btn("ai").getAttribute("aria-pressed")).toBe("true");
+    expect(btn("all").getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(btn("finance"));
+    await waitFor(() => expect(tiles()).toEqual(["stripe"]), SLOW);
+    fireEvent.click(btn("all"));
+    await waitFor(() => expect(tiles()).toEqual(["nvidia", "openai", "stripe", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9"]), SLOW);
+  });
+
+  it("a tile says what it hires for: its field once read, its sector before", async () => {
+    mount();
+    await waitFor(() => expect(tile("openai")?.querySelector("[data-known-hook]")?.textContent).toBe("Mostly Engineering & IT"), SLOW);
+    cleanup(); resetDirectoryReaders();
+    // No facts reader: E9 (counted by the list) says its sector instead.
+    mount({ factsMissing: true });
+    await waitFor(() => expect(tile("e9")?.querySelector("[data-known-hook]")?.textContent).toBe("Health"), SLOW);
+  });
+
+  it("the heading's figure is its one accent, and the count is live-dotted", async () => {
+    mount();
+    await waitFor(() => expect(document.querySelector("[data-directory-counted]")).not.toBeNull(), SLOW);
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1.querySelectorAll(".text-gradient")).toHaveLength(1);
+    expect(h1.textContent).toContain(h1.querySelector(".text-gradient")!.textContent!);
+    expect(document.querySelector("[data-directory-counted]")!.parentElement!.querySelector(".live-dot")).not.toBeNull();
+    expect(document.querySelector("[data-directory-search-card]")!.className).toContain("surface-featured");
+  });
+});
+
 describe("a tile is a way into the board", () => {
   it("prints the list's own count where the list carries the employer, else the reader's open count with its date", async () => {
     mount();
     await waitFor(() => expect(tile("openai")?.querySelector("[data-directory-roles]") ?? null).not.toBeNull(), SLOW);
-    expect(tile("nvidia")!.querySelector("[data-directory-roles]")?.textContent).toBe("See 717 open roles");
+    expect(tile("nvidia")!.querySelector("[data-known-open]")?.textContent).toBe("717 open roles");
+    expect(tile("nvidia")!.querySelector("[data-directory-roles]")?.textContent).toBe("See open roles");
     const o = tile("openai")!;
-    expect(o.querySelector("[data-directory-roles]")?.textContent).toBe("See 229 open roles");
+    expect(o.querySelector("[data-known-open]")?.textContent).toBe("229 open roles");
+    expect(o.querySelector("[data-directory-roles]")?.textContent).toBe("See open roles");
     expect(o.querySelector("[data-directory-roles]")?.getAttribute("aria-label")).toBe("See 229 open roles at OpenAI");
     expect(o.textContent).toMatch(/Counted .+ ago/);
   });
@@ -257,7 +300,7 @@ describe("a read that failed", () => {
   it("counts the tile with the lifecycle reader instead, and says nothing to the visitor", async () => {
     mount({ failOnce: "openai" });
     await waitFor(() => expect(tile("openai")).not.toBeNull(), SLOW);
-    expect(tile("openai")!.querySelector("[data-directory-roles]")?.textContent).toBe("See 228 open roles");
+    expect(tile("openai")!.querySelector("[data-known-open]")?.textContent).toBe("228 open roles");
     expect(document.body.textContent).not.toMatch(/couldn.t load|Try again/);
   });
 
@@ -265,7 +308,7 @@ describe("a read that failed", () => {
     mount({ factsMissing: true });
     await waitFor(() => expect(tile("stripe")).not.toBeNull(), SLOW);
     expect(tiles().slice(0, 3)).toEqual(["nvidia", "openai", "stripe"]);
-    expect(tile("stripe")!.querySelector("[data-directory-roles]")?.textContent).toBe("See 142 open roles");
+    expect(tile("stripe")!.querySelector("[data-known-open]")?.textContent).toBe("142 open roles");
     // E9 and E10 are in the list; E1..E8 have no count anywhere, so no tile.
     expect(tiles()).toEqual(["nvidia", "openai", "stripe", "e9", "e10"]);
     expect(rpc.mock.calls.filter((c) => c[0] === "get_company_hiring_health").every((c) => !(c[1].p_tokens as string[]).includes("nvidia"))).toBe(true);

@@ -165,7 +165,19 @@
       "linePay": "Vermeld salaris {{lo}}–{{hi}} per jaar",
       "linePayBasis": "De mediaan van het opgegeven jaarlijkse minimum en de mediaan van het opgegeven jaarlijkse maximum van {{k}} vacatures met salaris in {{currency}}, van de {{n}} nieuwste gedateerde open vacatures, gelezen {{ago}}. Geen aanbod en geen gebruikelijk salaris.",
       "lineNewest": "Nieuwste vacature geplaatst {{ago}}",
-      "lineNewestBasis": "De nieuwste plaatsingsdatum die de werkgever bij de open vacatures opgeeft, gelezen {{ago}}."
+      "lineNewestBasis": "De nieuwste plaatsingsdatum die de werkgever bij de open vacatures opgeeft, gelezen {{ago}}.",
+      "catAll": "Alle",
+      "catAi": "AI",
+      "catTech": "Tech",
+      "catFinance": "Financiën",
+      "catHealth": "Zorg",
+      "catRetail": "Retail en consumentengoederen",
+      "catConsumer": "Reizen en media",
+      "catIndustry": "Industrie en logistiek",
+      "catGovernment": "Defensie en overheid",
+      "categoryLabel": "Bekende werkgevers tonen in",
+      "tileOpen_one": "open vacature",
+      "tileOpen_other": "open vacatures"
     },
     "facts": {
       "countriesLabel": "De meeste vacatures in",
