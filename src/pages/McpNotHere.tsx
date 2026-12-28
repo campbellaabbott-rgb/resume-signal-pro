@@ -7,13 +7,15 @@
 // Authorization header on some hosts — claude.com's troubleshooting page
 // says so — and a proxy would fork the resource identity the OAuth server
 // binds tokens to), so this route is a tiny page that says so, shows the
-// real address with its one sentence, and links the how-to. noindex, listed
+// real address with its one sentence, and links the how-to and the docs
+// (/docs/mcp). noindex, listed
 // nowhere, prerendered (scripts/prerender-seo.mjs) so a curl sees the same.
 // A host that POSTs here still fails at initialize — the same as before,
 // and no page can change that.
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Check, Copy } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
 import { Header } from "@/components/Header";
@@ -44,6 +46,7 @@ function AddressBlock({ code }: { code: string }) {
 export const MCP_NOT_HERE_TITLE = "This is not the server address";
 
 export default function McpNotHere() {
+  const { t } = useTranslation();
   return (
     <>
       <SEO
@@ -63,6 +66,9 @@ export default function McpNotHere() {
           <p className="text-sm text-muted-foreground mt-3">{MCP_SERVER_ADDRESS_NOTE}</p>
           <p className="text-sm mt-6">
             <Link to="/agents" className="text-primary hover:underline">How to connect your agent, app by app →</Link>
+          </p>
+          <p className="text-sm mt-2">
+            <Link to="/docs/mcp" className="text-primary hover:underline">{t("mcpDocs.notHere.docsLink", "Read the MCP server docs →")}</Link>
           </p>
         </div>
       </main>

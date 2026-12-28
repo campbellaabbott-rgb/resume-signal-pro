@@ -574,7 +574,8 @@ export default function DataApi() {
               <p className="text-sm text-muted-foreground text-center mt-4">
                 Pointing an AI agent at this data instead of writing code? The same free keys work on our{" "}
                 <Link to="/agents" className="text-primary hover:underline">MCP server</Link> — connect{" "}
-                {andList(MCP_PAGE_HOSTS.map((h) => h.name))}, or any other agent.
+                {andList(MCP_PAGE_HOSTS.map((h) => h.name))}, or any other agent. Every tool, limit and error is in
+                the <Link to="/docs/mcp" className="text-primary hover:underline">MCP server docs</Link>.
               </p>
             </div>
 
