@@ -7,6 +7,7 @@
  * only while the reader that answers them is reachable.
  */
 import { useTranslation } from "react-i18next";
+import { Search } from "lucide-react";
 import { DIRECTORY_FIELDS, type DirectoryField, type DirectoryFilters, type DirectorySort, type WorkModeFilter } from "./directory-model";
 import { countryName } from "./CompanyCard";
 
@@ -99,18 +100,21 @@ export function DirectoryControls({ filters, onFilters, field, onField, sort, on
 export function CompanySearch({ query, onQuery }: { query: string; onQuery: (q: string) => void }) {
   const { t } = useTranslation();
   return (
-    <div className="mb-6" role="search" data-directory-search="">
+    <div className="max-w-2xl" role="search" data-directory-search="">
       <label className="block text-sm font-medium text-foreground">
-        {t("companyProfile.directory.searchTitle", "Search a company")}
-        <input
-          type="search"
-          name="company-name"
-          value={query}
-          onChange={(e) => onQuery(e.target.value)}
-          placeholder={t("companyProfile.directory.searchPlaceholder", "Search these companies")}
-          className="mt-1.5 h-11 w-full rounded-md border border-input bg-background px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          autoComplete="off"
-        />
+        <span className="sr-only">{t("companyProfile.directory.searchTitle", "Search a company")}</span>
+        <span className="relative mt-1.5 block">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <input
+            type="search"
+            name="company-name"
+            value={query}
+            onChange={(e) => onQuery(e.target.value)}
+            placeholder={t("companyProfile.directory.searchPlaceholder", "Search these companies")}
+            className="h-12 w-full rounded-lg border border-input bg-background pl-11 pr-3 text-base text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            autoComplete="off"
+          />
+        </span>
       </label>
     </div>
   );

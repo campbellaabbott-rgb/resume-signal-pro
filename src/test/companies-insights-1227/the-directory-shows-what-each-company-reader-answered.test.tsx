@@ -26,6 +26,8 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null, session: null }) }));
+const tracked = vi.fn();
+vi.mock("@/lib/track-transport", async (orig) => ({ ...(await orig<typeof import("@/lib/track-transport")>()), postTrackEvent: (b: unknown) => tracked(b) }));
 
 import Companies from "@/pages/Companies";
 
@@ -85,7 +87,7 @@ function mount(opts: { facts?: "ok" | "fail"; field?: "ok" | "fail" } = {}) {
 }
 const card = (token: string) => document.querySelector(`[data-directory-card="${token}"]`) as HTMLElement | null;
 
-beforeEach(() => { invoke.mockReset(); rpc.mockReset(); clearBoardBudgetRefusal(); resetDirectoryReaders(); });
+beforeEach(() => { invoke.mockReset(); rpc.mockReset(); tracked.mockReset(); clearBoardBudgetRefusal(); resetDirectoryReaders(); });
 afterEach(() => { cleanup(); clearBoardBudgetRefusal(); });
 
 describe("a card prints its fixture exactly", () => {
@@ -176,9 +178,10 @@ describe("filters", () => {
 });
 
 describe("a facts reader that fails", () => {
-  it("hides the controls that need it, says so, and keeps the list", async () => {
+  it("hides the controls that need it, keeps the list, tells the owner's analytics and not the visitor", async () => {
     mount({ facts: "fail" });
-    await waitFor(() => expect(document.querySelector("[data-directory-facts-failed]")).not.toBeNull(), SLOW);
+    await waitFor(() => expect(tracked).toHaveBeenCalledWith(expect.objectContaining({ testName: "job_board", variant: "directory_facts_missing", eventType: "view" })), SLOW);
+    expect(document.body.textContent).not.toMatch(/couldn.t load|Try again/);
     expect(screen.queryByLabelText("Field")).toBeNull();
     expect(screen.queryByLabelText("Have remote roles")).toBeNull();
     expect(card("acme")!.querySelector("[data-directory-facts]")).toBeNull();
@@ -188,18 +191,10 @@ describe("a facts reader that fails", () => {
 });
 
 describe("at a glance", () => {
-  it("counts over the boards that answered, with the read's basis", async () => {
+  it("says nothing over two boards: '1 of 2' is not a finding", async () => {
     mount();
-    await waitFor(() => expect(document.querySelector("[data-directory-glance-basis]")).not.toBeNull(), SLOW);
-    const g = document.querySelector("[data-directory-glance]")!;
-    const stats = Array.from(g.querySelectorAll("[data-stat]")).map((s) => s.textContent);
-    expect(stats).toEqual([
-      "1 of 2grew over the last 7 days, of the boards we could measure",
-      "1 of 2have remote roles",
-      "1 of 2state pay on most of their roles",
-      "Engineering & ITthe most common field: 1 board mostly hires in it",
-    ]);
-    expect(g.querySelector("[data-directory-glance-basis]")?.textContent).toBe("Across the 2 boards read so far, from each one's newest dated open roles (up to 400 each), read 1 min ago.");
+    await waitFor(() => expect(card("acme")!.querySelector("[data-directory-facts]")).not.toBeNull(), SLOW);
+    expect(document.querySelector("[data-directory-glance]")).toBeNull();
   });
 });
 
@@ -215,9 +210,10 @@ describe("the roles link names its company", () => {
 });
 
 describe("a reader that is not deployed is asked once a session", () => {
-  it("typing does not ask it again; Try again does", async () => {
+  it("typing does not ask it again", async () => {
     mount({ facts: "fail" });
-    await waitFor(() => expect(document.querySelector("[data-directory-facts-failed]")).not.toBeNull(), SLOW);
+    await waitFor(() => expect(rpc.mock.calls.some((c) => c[0] === "get_company_directory_facts")).toBe(true), SLOW);
+    await new Promise((r) => setTimeout(r, 50));
     const asked = () => rpc.mock.calls.filter((c) => c[0] === "get_company_directory_facts").length;
     const before = asked();
     fireEvent.change(screen.getByLabelText("Search a company"), { target: { value: "p" } });
@@ -225,8 +221,6 @@ describe("a reader that is not deployed is asked once a session", () => {
     fireEvent.change(screen.getByLabelText("Search a company"), { target: { value: "" } });
     await new Promise((r) => setTimeout(r, 50));
     expect(asked()).toBe(before);
-    fireEvent.click(within(document.querySelector("[data-directory-facts-failed]") as HTMLElement).getByRole("button", { name: "Try again" }));
-    await waitFor(() => expect(asked()).toBeGreaterThan(before), SLOW);
   });
 });
 

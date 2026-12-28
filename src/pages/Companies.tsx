@@ -44,6 +44,7 @@ import { boardBudgetRefusal, markBoardBudgetRefused, readBoardBudgetRefusal, use
 import { BoardBudgetNotice } from "@/components/jobs/BoardBudgetNotice";
 import { COMPANY_SCOPE_MAX } from "@/lib/company-scope";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { isCollidedToken } from "@/lib/board-collisions";
 import { useEmployerLayoffFilings } from "@/components/jobs/LayoffFilingLine";
 import { CompanyCard } from "@/components/companies/CompanyCard";
@@ -52,9 +53,10 @@ import { DirectoryInsights } from "@/components/companies/DirectoryInsights";
 import { KnownEmployers } from "@/components/companies/KnownEmployers";
 import { WELL_KNOWN } from "@/components/companies/well-known";
 import { DirectoryGlance } from "@/components/companies/DirectoryGlance";
-import { useBoardGrowth, useDirectoryFacts, useFieldBoards } from "@/components/companies/use-directory-facts";
+import { useBoardCounts, useBoardGrowth, useDirectoryFacts, useFieldBoards } from "@/components/companies/use-directory-facts";
+import { getVisitorId, postTrackEvent } from "@/lib/track-transport";
 import {
-  DIRECTORY_PAGE, GROWTH_WINDOW_DAYS, NO_FILTERS, OPEN_WINDOW_DAYS, countryOptions, factFiltersActive, filtersActive, fold, glanceOf, distinctViews, openCountTokens, resolveKnown, rowMatches, sortRows, sumFacts,
+  DIRECTORY_PAGE, GROWTH_WINDOW_DAYS, NO_FILTERS, OPEN_WINDOW_DAYS, countryOptions, factFiltersActive, filtersActive, fold, glanceOf, distinctViews, openCountTokens, resolveKnown, rowMatches, sortRows, sumCounts, sumFacts, type TileCount,
   type DirectoryField, type DirectoryFilters, type DirectoryRow, type DirectorySort, type RowView,
 } from "@/components/companies/directory-model";
 
@@ -111,6 +113,7 @@ export default function Companies() {
   const lang = i18n.language || "en";
   const [companies, setCompanies] = useState<CompanyChip[]>([]);
   const [openBoards, setOpenBoards] = useState<number | null>(null);
+  const [openRoles, setOpenRoles] = useState<number | null>(null);
   const [countedAt, setCountedAt] = useState<string | null>(null);
   // A board-budget refusal rendered as an empty list read as "no companies";
   // it is the board pausing this connection, and the notice says so.
@@ -149,10 +152,12 @@ export default function Companies() {
         //
         // Absent (an older cached pass) means NOT MEASURED, so the heading
         // drops its number rather than falling back to the larger one.
-        const d = data as { companies?: CompanyChip[]; companiesOpenCount?: number; refreshedAt?: string | null } | null;
+        const d = data as { companies?: CompanyChip[]; companiesOpenCount?: number; totalAllCompanies?: number; refreshedAt?: string | null } | null;
         if (!Array.isArray(d?.companies)) setFailed(true);
         else setCompanies(d.companies.filter((c) => c?.token && c?.name));
         if (typeof d?.companiesOpenCount === "number" && d.companiesOpenCount > 0) setOpenBoards(d.companiesOpenCount);
+        // The board's live openings, the same figure /jobs prints beside companiesOpenCount.
+        if (typeof d?.totalAllCompanies === "number" && d.totalAllCompanies > 0) setOpenRoles(d.totalAllCompanies);
         if (typeof d?.refreshedAt === "string" && Number.isFinite(Date.parse(d.refreshedAt))) setCountedAt(d.refreshedAt);
       })
       .catch(() => { if (!cancelled) setFailed(true); });
@@ -216,18 +221,39 @@ export default function Companies() {
   // fill the window whichever tiles end up shown (the window can only move
   // down the list by as many rows as there are tiles).
   const askRows = field ? [] : nameOnly ? listRows : listRows.slice(0, limit + knownLimit);
+  const openTokens = companies.length > 0 && !field ? openCountTokens(knownCandidates, listRows, COMPANY_SCOPE_MAX) : [];
   const facts = useDirectoryFacts(
     [...knownTokens, ...askRows.filter((r) => !r.collided).flatMap((r) => r.scope)],
     !field,
     factsAttempt,
-    companies.length > 0 && !field ? openCountTokens(knownCandidates, listRows, COMPANY_SCOPE_MAX) : [],
+    openTokens,
   );
   const factsFor = (tokens: string[]) => {
     const parts = tokens.map((tok) => facts.byToken[tok]);
     if (parts.some((p) => p === undefined)) return undefined;
     return sumFacts(parts.map((p) => p ?? undefined)) ?? null;
   };
-  const knownAll = resolveKnown(knownCandidates, listRows, factsFor, { scopeMax: COMPANY_SCOPE_MAX, collided: isCollidedToken, unavailable: facts.unavailable });
+  // A TILE IS NEVER EMPTY FOR WANT OF AN ENHANCEMENT. Its count comes from the
+  // facts reader's open_n where that answered; for any board it could not
+  // count (not deployed, its read failed, or no row) the lifecycle reader's
+  // open_roles counts it on the same serving predicate.
+  const factsCannotCount = (tok: string) => {
+    if (facts.unavailable || facts.failedTokens.has(tok)) return true;
+    const f = facts.byToken[tok];
+    return f === null || (f !== undefined && f.openN === null);
+  };
+  const counts = useBoardCounts(openTokens.filter(factsCannotCount), !field);
+  const countFor = (tokens: string[]): TileCount | null | undefined => {
+    const f = facts.unavailable ? null : factsFor(tokens);
+    if (f && f.openN !== null) return { open: f.openN, at: f.openAt };
+    if (f === undefined && !tokens.some(factsCannotCount)) return undefined;
+    return sumCounts(tokens.map((tok) => {
+      const c = counts.byToken[tok];
+      if (c !== undefined) return c;
+      return counts.unavailable || counts.failedTokens.has(tok) ? null : undefined;
+    }));
+  };
+  const knownAll = resolveKnown(knownCandidates, listRows, countFor, { scopeMax: COMPANY_SCOPE_MAX, collided: isCollidedToken });
   // WHAT IS SHOWN decides everything below it: the tiles on screen (a spare
   // promoted into a slot included, a placeholder included) leave the list,
   // and only they feed the insight lists and the glance.
@@ -257,8 +283,13 @@ export default function Companies() {
   const countries = countryOptions(views);
   const factsReady = Object.values(facts.byToken).some((f) => f !== null) || (fieldBoards.rows?.length ?? 0) > 0;
   const growthReady = Object.values(growth.byToken).some((g) => g !== null && g.verdict !== "unknown");
-  // Try again shows while any batch failed, and while the reader is latched unavailable.
-  const factsFailed = !field && (facts.failed || facts.unavailable);
+  // A MISSING ENHANCEMENT DEGRADES SILENTLY: the page shows what the list
+  // counted and says nothing to the visitor; the owner's analytics hear it.
+  const factsDown = !field && (facts.failed || facts.unavailable);
+  useEffect(() => {
+    if (!factsDown) return;
+    postTrackEvent({ testName: "job_board", variant: facts.unavailable ? "directory_facts_missing" : "directory_facts_failed", eventType: "view", visitorId: getVisitorId() });
+  }, [factsDown, facts.unavailable]);
   const fieldFailed = !!field && fieldBoards.failed;
   const fieldName = field ? t(`jobsPage.categories.${field}`, field) : "";
   const fieldLoading = !!field && fieldBoards.rows === undefined && !fieldBoards.failed;
@@ -287,37 +318,73 @@ export default function Companies() {
         preferBakedHead
       />
       <Header />
-      <main className="min-h-screen pt-24 pb-20">
-        <div className="container max-w-5xl">
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground mb-3">
-            {/* BOARDS, NOT EMPLOYERS. One employer can run several feed tokens
-                (PwC ships five Workday sub-sites; 76 such employers in the top
-                1,500 alone), and the display-name merge happens after this
-                count — so "N companies" over it would overstate employers. */}
-            {openBoards && counted
-              ? tPlural(t, "companyProfile.directory.h1Count", openBoards, { n: fmtCount(openBoards, { lng: lang }) }, "{{n}} company job board hiring now", "{{n}} company job boards hiring now")
-              : t("companyProfile.directory.h1", "Companies hiring now")}
-          </h1>
-          {budgetRefusal && <BoardBudgetNotice refusal={budgetRefusal} variant="banner" />}
-          {/* Under the heading, not above it: the line arrives with the reply,
-              and above the heading it pushed the page down under the reader.
-              Here it arrives with the tiles and list it dates. */}
-          {counted && (openBoards || companies.some((c) => typeof c.open === "number")) ? (
-            <p className="mb-4 text-sm text-muted-foreground" data-directory-counted="">
-              {t("companyProfile.directory.countedAgo", "Counts from the board's last count, {{ago}}.", { ago: counted })}
+      <main className="min-h-screen pt-20 pb-24">
+        <div className="border-b border-border bg-card" data-directory-hero="">
+          <div className="container max-w-6xl py-12 md:py-16">
+            <p className="text-meta font-medium text-primary">{t("companyProfile.directory.eyebrow", "Company directory")}</p>
+            <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+              {/* BOARDS, NOT EMPLOYERS. One employer can run several feed tokens
+                  (PwC ships five Workday sub-sites; 76 such employers in the top
+                  1,500 alone), and the display-name merge happens after this
+                  count — so "N companies" over it would overstate employers. */}
+              {openBoards && counted
+                ? tPlural(t, "companyProfile.directory.h1Count", openBoards, { n: fmtCount(openBoards, { lng: lang }) }, "{{n}} company job board hiring now", "{{n}} company job boards hiring now")
+                : t("companyProfile.directory.h1", "Companies hiring now")}
+            </h1>
+            <p className="mt-3 max-w-2xl text-base text-muted-foreground">
+              {t("companyProfile.directory.heroLead", "Find an employer, see what its open roles say, and search them on our board. Every role is read from the employer's own hiring system.")}
             </p>
-          ) : null}
+            {companies.length > 0 ? (
+              <div className="mt-6">
+                <CompanySearch query={filters.query} onQuery={(q) => setFilters((x) => ({ ...x, query: q }))} />
+              </div>
+            ) : null}
+            {counted && (openBoards || openRoles) ? (
+              <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3" data-directory-hero-stats="">
+                {openRoles ? (
+                  <div>
+                    <dt className="text-xs text-muted-foreground">{t("companyProfile.directory.heroRolesLabel", "Open roles on the board")}</dt>
+                    <dd className="text-xl font-semibold tabular-nums text-foreground">{fmtCount(openRoles, { lng: lang })}</dd>
+                  </div>
+                ) : null}
+                {openBoards ? (
+                  <div>
+                    <dt className="text-xs text-muted-foreground">{t("companyProfile.directory.heroBoardsLabel", "Company boards hiring")}</dt>
+                    <dd className="text-xl font-semibold tabular-nums text-foreground">{fmtCount(openBoards, { lng: lang })}</dd>
+                  </div>
+                ) : null}
+                <div className="self-end">
+                  <dd className="text-xs text-subtle-foreground" data-directory-counted="">
+                    {t("companyProfile.directory.countedAgo", "Counts from the board's last count, {{ago}}.", { ago: counted })}
+                  </dd>
+                </div>
+              </dl>
+            ) : null}
+          </div>
+        </div>
+        <div className="container max-w-6xl pt-10">
+          {budgetRefusal && <BoardBudgetNotice refusal={budgetRefusal} variant="banner" />}
           {failed && !budgetRefusal && (
             <div role="alert" className="mb-6 flex flex-wrap items-center gap-3 text-sm text-foreground">
               <span>{t("jobsPage.error", "The board couldn't load right now.")}</span>
               <Button size="sm" variant="outline" onClick={() => setAttempt((n) => n + 1)}>{t("jobsPage.retry", "Try again")}</Button>
             </div>
           )}
+          {companies.length === 0 && !failed && !budgetRefusal ? (
+            <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" aria-hidden="true" data-directory-page-loading="">
+              {Array.from({ length: 8 }, (_, i) => (
+                <li key={i} className="rounded-xl border border-border bg-card p-4 shadow-xs">
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="h-11 w-11 rounded-lg" />
+                    <div className="flex-1 space-y-2"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/2" /></div>
+                  </div>
+                  <Skeleton className="mt-5 h-9 w-full rounded-md" />
+                </li>
+              ))}
+            </ul>
+          ) : null}
           {companies.length > 0 && (
             <>
-              {/* THE ORDER IS THE PITCH: a search box, the employers a seeker
-                  knows, what the boards say, then every other company. */}
-              <CompanySearch query={filters.query} onQuery={(q) => setFilters((x) => ({ ...x, query: q }))} />
               {showKnown ? (
                 <KnownEmployers
                   tiles={knownTiles}
@@ -331,7 +398,7 @@ export default function Companies() {
               {showKnown ? <DirectoryGlance glance={glance} growthDays={GROWTH_WINDOW_DAYS} /> : null}
 
               <section aria-labelledby="directory-all" data-directory-all="">
-                <h2 id="directory-all" className="text-xl font-semibold text-foreground">
+                <h2 id="directory-all" className="text-2xl font-semibold tracking-tight text-foreground">
                   {searching
                     ? t("companyProfile.directory.searchHeading", "Companies matching “{{q}}”", { q: query })
                     : field
@@ -365,12 +432,6 @@ export default function Companies() {
                     <Button size="sm" variant="outline" onClick={() => setFactsAttempt((n) => n + 1)}>{t("jobsPage.retry", "Try again")}</Button>
                   </div>
                 ) : null}
-                {factsFailed ? (
-                  <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground" data-directory-facts-failed="">
-                    <span>{t("companyProfile.directory.factsFailed", "Some company details couldn't load.")}</span>
-                    <Button size="sm" variant="outline" onClick={() => setFactsAttempt((n) => n + 1)}>{t("jobsPage.retry", "Try again")}</Button>
-                  </div>
-                ) : null}
                 <p className="mt-1 mb-4 text-sm text-muted-foreground" aria-live="polite" data-directory-status="">
                   {field && fieldReadAt
                     ? t("companyProfile.directory.fieldBasis", "Ranked by open roles in this field dated in the last {{days}} days, counted {{ago}}.", { days: fmtCount(OPEN_WINDOW_DAYS, { lng: lang }), ago: fmtAgo(fieldReadAt, { lng: lang }) })
@@ -381,11 +442,11 @@ export default function Companies() {
                     : null}
                 </p>
                 {fieldFailed ? null : fieldLoading ? (
-                  <ul className="grid gap-4 sm:grid-cols-2" aria-hidden="true">
-                    {Array.from({ length: 4 }, (_, i) => <li key={i} className="h-44 animate-pulse rounded-lg border border-border bg-muted" />)}
+                  <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+                    {Array.from({ length: 6 }, (_, i) => <li key={i} className="h-44 animate-pulse rounded-xl border border-border bg-muted" />)}
                   </ul>
                 ) : shown.length > 0 ? (
-                  <ul className="grid gap-4 sm:grid-cols-2" data-directory-list="">
+                  <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" data-directory-list="">
                     {shown.map((v) => (
                       <CompanyCard
                         key={v.row.token}

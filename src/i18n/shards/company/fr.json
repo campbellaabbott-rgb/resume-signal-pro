@@ -117,7 +117,6 @@
       "filterPay": "Indiquent le salaire sur la plupart",
       "filterGrowing": "Sont en croissance",
       "howTo": "Comparez les employeurs selon ce que disent leurs offres ouvertes les plus récentes : le domaine, le lieu, télétravail ou sur site, et si le salaire est indiqué. Ouvrez une entreprise pour voir à quelle vitesse ses offres disparaissent, les déclarations publiques et plus encore.",
-      "factsFailed": "Certaines informations sur les entreprises n'ont pas pu être chargées.",
       "fieldHeading": "Sites qui recrutent le plus en {{field}}",
       "listHeading": "Les plus grands sites carrière d'entreprises",
       "fieldBasis": "Classé par offres ouvertes dans ce domaine datées des {{days}} derniers jours, comptées {{ago}}.",
@@ -163,7 +162,11 @@
       "fieldOpenLabel_many": "{{n}} postes ouverts en {{field}} chez {{company}}",
       "fieldOpenLabel_other": "{{n}} postes ouverts en {{field}} chez {{company}}",
       "fieldFailed": "Les sites qui recrutent le plus dans ce domaine n'ont pas pu se charger.",
-      "searchAllJobs": "Chercher toutes les offres pour « {{q}} »"
+      "searchAllJobs": "Chercher toutes les offres pour « {{q}} »",
+      "eyebrow": "Annuaire des entreprises",
+      "heroLead": "Trouvez un employeur, voyez ce que disent ses postes ouverts et cherchez-les sur notre site. Chaque poste est lu dans le système de recrutement de l'employeur lui-même.",
+      "heroRolesLabel": "Postes ouverts sur le site",
+      "heroBoardsLabel": "Sites d'entreprises qui recrutent"
     },
     "facts": {
       "countriesLabel": "La plupart des postes en",

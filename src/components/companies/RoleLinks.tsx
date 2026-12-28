@@ -47,7 +47,7 @@ export function RoleLinks({
     <div className={compact ? "mt-2" : "mt-3"}>
       <Link
         to={href}
-        className={`inline-flex max-w-full items-center gap-1.5 rounded-md bg-primary font-medium ${compact ? "px-2 py-1 text-xs" : "px-3 py-1.5 text-sm"} text-primary-foreground hover:bg-primary-hover coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`}
+        className={`${compact ? "flex w-full justify-between px-3 py-2" : "inline-flex max-w-full px-3.5 py-2"} items-center gap-1.5 rounded-md bg-primary text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`}
         aria-label={
           figure !== null
             ? field
@@ -63,7 +63,7 @@ export function RoleLinks({
             ? tPlural(t, "companyProfile.directory.fieldOpen", figure, { n: fmtCount(figure, { lng: lang }), field: fieldName }, "{{n}} open role in {{field}}", "{{n}} open roles in {{field}}")
             : tPlural(t, "companyProfile.directory.seeOpen", figure, { n: fmtCount(figure, { lng: lang }) }, "See {{n}} open role", "See {{n}} open roles")
           : t("companyProfile.directory.seeRoles", "See open roles")}
-        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
       </Link>
       {chips.length > 0 ? (
         <p className="mt-2 flex flex-wrap items-center gap-1.5 text-meta text-muted-foreground" data-directory-chips="">

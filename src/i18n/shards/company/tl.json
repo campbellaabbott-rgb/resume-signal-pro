@@ -108,7 +108,6 @@
       "filterPay": "Nagsasaad ng sahod sa karamihan",
       "filterGrowing": "Lumalaki",
       "howTo": "Ihambing ang mga employer ayon sa sinasabi ng pinakabago nilang bukas na role: ang larangan, kung nasaan ang mga role, remote o on-site, at kung nakasaad ang sahod. Buksan ang isang kumpanya para makita kung gaano kabilis naaalis ang mga role nito, mga pampublikong filing at iba pa.",
-      "factsFailed": "Hindi ma-load ang ilang detalye ng kumpanya.",
       "fieldHeading": "Mga board na pinakamaraming kumukuha sa {{field}}",
       "listHeading": "Ang pinakamalalaking job board ng kumpanya",
       "fieldBasis": "Inayos ayon sa mga bukas na role sa larangang ito na may petsa sa nakaraang {{days}} araw, binilang {{ago}}.",
@@ -150,7 +149,11 @@
       "fieldOpenLabel_one": "{{n}} bukas na role sa {{field}} sa {{company}}",
       "fieldOpenLabel_other": "{{n}} bukas na role sa {{field}} sa {{company}}",
       "fieldFailed": "Hindi ma-load ang mga board na pinakamaraming nagha-hire sa larangang ito.",
-      "searchAllJobs": "Hanapin ang lahat ng trabaho para sa “{{q}}”"
+      "searchAllJobs": "Hanapin ang lahat ng trabaho para sa “{{q}}”",
+      "eyebrow": "Direktoryo ng mga kumpanya",
+      "heroLead": "Maghanap ng employer, tingnan kung ano ang sinasabi ng mga bukas na role nito, at hanapin ang mga ito sa aming board. Bawat role ay binabasa mula sa sariling hiring system ng employer.",
+      "heroRolesLabel": "Mga bukas na role sa board",
+      "heroBoardsLabel": "Mga board ng kumpanyang nagha-hire"
     },
     "facts": {
       "countriesLabel": "Karamihan ng role sa",

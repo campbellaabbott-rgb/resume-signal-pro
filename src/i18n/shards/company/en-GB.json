@@ -108,7 +108,6 @@
       "filterPay": "State pay on most roles",
       "filterGrowing": "Are growing",
       "howTo": "Compare employers by what their newest open roles say: the field, where the roles are, remote or on-site, and whether pay is stated. Open a company to see how fast its roles come down, public filings and more.",
-      "factsFailed": "Some company details couldn't load.",
       "fieldHeading": "Boards hiring most in {{field}}",
       "listHeading": "The largest company job boards",
       "fieldBasis": "Ranked by open roles in this field dated in the last {{days}} days, counted {{ago}}.",
@@ -150,7 +149,11 @@
       "fieldOpenLabel_one": "{{n}} open role in {{field}} at {{company}}",
       "fieldOpenLabel_other": "{{n}} open roles in {{field}} at {{company}}",
       "fieldFailed": "The boards hiring most in this field couldn't load.",
-      "searchAllJobs": "Search all jobs for “{{q}}”"
+      "searchAllJobs": "Search all jobs for “{{q}}”",
+      "eyebrow": "Company directory",
+      "heroLead": "Find an employer, see what its open roles say, and search them on our board. Every role is read from the employer's own hiring system.",
+      "heroRolesLabel": "Open roles on the board",
+      "heroBoardsLabel": "Company boards hiring"
     },
     "facts": {
       "countriesLabel": "Most roles in",

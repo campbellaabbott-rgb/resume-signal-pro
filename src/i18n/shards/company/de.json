@@ -108,7 +108,6 @@
       "filterPay": "bei den meisten Stellen das Gehalt nennen",
       "filterGrowing": "wachsen",
       "howTo": "Vergleichen Sie Arbeitgeber danach, was ihre neuesten offenen Stellen sagen: das Fachgebiet, wo die Stellen sind, remote oder vor Ort und ob das Gehalt genannt wird. Öffnen Sie ein Unternehmen, um zu sehen, wie schnell seine Stellen verschwinden, öffentliche Meldungen und mehr.",
-      "factsFailed": "Einige Unternehmensangaben konnten nicht geladen werden.",
       "fieldHeading": "Jobbörsen, die am meisten in {{field}} einstellen",
       "listHeading": "Die größten Unternehmens-Jobbörsen",
       "fieldBasis": "Sortiert nach offenen Stellen in diesem Fachgebiet mit Datum in den letzten {{days}} Tagen, gezählt {{ago}}.",
@@ -150,7 +149,11 @@
       "fieldOpenLabel_one": "{{n}} offene Stelle in {{field}} bei {{company}}",
       "fieldOpenLabel_other": "{{n}} offene Stellen in {{field}} bei {{company}}",
       "fieldFailed": "Die Jobbörsen, die in diesem Fachgebiet am meisten einstellen, konnten nicht geladen werden.",
-      "searchAllJobs": "Alle Stellen nach „{{q}}“ durchsuchen"
+      "searchAllJobs": "Alle Stellen nach „{{q}}“ durchsuchen",
+      "eyebrow": "Unternehmensverzeichnis",
+      "heroLead": "Finden Sie einen Arbeitgeber, sehen Sie, was seine offenen Stellen sagen, und durchsuchen Sie sie auf unserer Jobbörse. Jede Stelle wird aus dem eigenen Bewerbungssystem des Arbeitgebers gelesen.",
+      "heroRolesLabel": "Offene Stellen auf der Jobbörse",
+      "heroBoardsLabel": "Unternehmensbörsen, die einstellen"
     },
     "facts": {
       "countriesLabel": "Die meisten Stellen in",

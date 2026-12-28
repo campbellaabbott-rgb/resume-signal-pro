@@ -12,8 +12,8 @@
  */
 import { describe, expect, it } from "vitest";
 import {
-  DIRECTORY_FIELDS, INSIGHT_MIN_READ, NO_FILTERS, countryOptions, glanceOf, insightRows, readFactsRow, readGrowthRow, openCountTokens, resolveKnown, distinctViews, isMost, rolesHref, rowMatches, sortRows, sumFacts,
-  type BoardFacts, type DirectoryRow, type RowView,
+  DIRECTORY_FIELDS, INSIGHT_MIN_READ, NO_FILTERS, countryOptions, glanceOf, insightRows, readFactsRow, readGrowthRow, openCountTokens, resolveKnown, sumCounts, distinctViews, isMost, rolesHref, rowMatches, sortRows, sumFacts,
+  type BoardFacts, type DirectoryRow, type RowView, type TileCount,
 } from "@/components/companies/directory-model";
 import { BOARD_CATEGORY_LABELS } from "@/lib/board-category-labels";
 
@@ -151,19 +151,15 @@ describe("the well-known tiles", () => {
     { name: "Nothing", tier: 2 as const, tokens: ["nothing"] },
     { name: "Waiting", tier: 2 as const, tokens: ["waiting"] },
   ];
-  const byTok: Record<string, BoardFacts | null | undefined> = {
-    listed: facts({ company_token: "listed" }),
-    c1: facts({ company_token: "c1", open_n: 7, open_at: NOW }),
-    c2: facts({ company_token: "c2", open_n: 3, open_at: NOW }),
-    zero: facts({ company_token: "zero", open_n: 0, open_at: NOW }),
+  const byTok: Record<string, TileCount | null | undefined> = {
+    listed: { open: 99, at: NOW },
+    c1: { open: 7, at: NOW },
+    c2: { open: 3, at: "2026-12-27T11:00:00Z" },
+    zero: { open: 0, at: NOW },
     nothing: null,
   };
-  const factsFor = (toks: string[]) => {
-    const parts = toks.map((t) => byTok[t]);
-    if (parts.some((p) => p === undefined)) return undefined;
-    return sumFacts(parts.map((p) => p ?? undefined)) ?? null;
-  };
-  const opts = { scopeMax: 12, collided: () => false, unavailable: false };
+  const factsFor = (toks: string[]) => sumCounts(toks.map((t) => byTok[t]));
+  const opts = { scopeMax: 12, collided: () => false };
 
   it("keeps the editorial order: the list's own row, a summed open count, skips a 0 and an uncounted entry, holds one still loading", () => {
     const out = resolveKnown(entries, [row("listed", { open: 50 })], factsFor, opts);
@@ -172,12 +168,19 @@ describe("the well-known tiles", () => {
       ["Counted", false, 10],
       ["Waiting", true, null],
     ]);
-    expect(out[1].row).toMatchObject({ token: "c1", scope: ["c1", "c2"], group: true, openAt: NOW });
+    // A sum is dated by its oldest count.
+    expect(out[1].row).toMatchObject({ token: "c1", scope: ["c1", "c2"], group: true, openAt: "2026-12-27T11:00:00Z" });
   });
 
-  it("an entry the list counts 0 is skipped; with the reader unavailable only the list's own rows remain", () => {
-    expect(resolveKnown(entries, [row("listed", { open: 0 })], factsFor, { ...opts, unavailable: true })).toEqual([]);
-    expect(resolveKnown(entries, [row("listed", { open: 50 })], factsFor, { ...opts, unavailable: true }).map((k) => k.name)).toEqual(["Listed"]);
+  it("an entry the list counts 0 is skipped; with no reader able to count, only the list's own rows remain", () => {
+    expect(resolveKnown(entries, [row("listed", { open: 0 })], factsFor, opts).map((k) => k.name)).toEqual(["Counted", "Waiting"]);
+    expect(resolveKnown(entries, [row("listed", { open: 50 })], () => null, opts).map((k) => k.name)).toEqual(["Listed"]);
+  });
+
+  it("a group is summed only when every board was counted", () => {
+    expect(sumCounts([{ open: 2, at: NOW }, undefined])).toBeUndefined();
+    expect(sumCounts([{ open: 2, at: NOW }, null])).toBeNull();
+    expect(sumCounts([])).toBeNull();
   });
 
   it("a list row whose scope adds a sub-site the entry leaves out is not the entry's figure", () => {

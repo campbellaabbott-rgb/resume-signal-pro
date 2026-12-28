@@ -108,7 +108,6 @@
       "filterPay": "Bij de meeste het salaris noemen",
       "filterGrowing": "Groeien",
       "howTo": "Vergelijk werkgevers op wat hun nieuwste open vacatures zeggen: het vakgebied, waar de vacatures zijn, op afstand of op locatie, en of het salaris wordt genoemd. Open een bedrijf om te zien hoe snel de vacatures verdwijnen, openbare meldingen en meer.",
-      "factsFailed": "Sommige bedrijfsgegevens konden niet worden geladen.",
       "fieldHeading": "Vacaturesites die het meest werven in {{field}}",
       "listHeading": "De grootste vacaturesites van bedrijven",
       "fieldBasis": "Gerangschikt op open vacatures in dit vakgebied met een datum in de afgelopen {{days}} dagen, geteld {{ago}}.",
@@ -150,7 +149,11 @@
       "fieldOpenLabel_one": "{{n}} open vacature in {{field}} bij {{company}}",
       "fieldOpenLabel_other": "{{n}} open vacatures in {{field}} bij {{company}}",
       "fieldFailed": "De vacaturebanken die in dit vakgebied het meest aannemen, konden niet laden.",
-      "searchAllJobs": "Zoek alle vacatures naar ‘{{q}}’"
+      "searchAllJobs": "Zoek alle vacatures naar ‘{{q}}’",
+      "eyebrow": "Bedrijvengids",
+      "heroLead": "Vind een werkgever, zie wat de open vacatures zeggen en doorzoek ze op onze vacaturebank. Elke vacature wordt gelezen uit het eigen wervingssysteem van de werkgever.",
+      "heroRolesLabel": "Open vacatures op de vacaturebank",
+      "heroBoardsLabel": "Bedrijfsvacaturebanken die aannemen"
     },
     "facts": {
       "countriesLabel": "De meeste vacatures in",

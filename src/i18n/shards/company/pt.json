@@ -117,7 +117,6 @@
       "filterPay": "Informam o salário na maioria",
       "filterGrowing": "Estão crescendo",
       "howTo": "Compare empregadores pelo que dizem as suas vagas abertas mais recentes: a área, onde estão, remotas ou presenciais, e se informam o salário. Abra uma empresa para ver com que rapidez as vagas saem do ar, registros públicos e mais.",
-      "factsFailed": "Alguns dados das empresas não puderam ser carregados.",
       "fieldHeading": "Portais que mais contratam em {{field}}",
       "listHeading": "Os maiores portais de vagas de empresas",
       "fieldBasis": "Ordenado por vagas abertas nesta área datadas nos últimos {{days}} dias, contadas {{ago}}.",
@@ -163,7 +162,11 @@
       "fieldOpenLabel_many": "{{n}} vagas abertas em {{field}} na {{company}}",
       "fieldOpenLabel_other": "{{n}} vagas abertas em {{field}} na {{company}}",
       "fieldFailed": "Não foi possível carregar os quadros que mais contratam nesta área.",
-      "searchAllJobs": "Buscar todas as vagas por “{{q}}”"
+      "searchAllJobs": "Buscar todas as vagas por “{{q}}”",
+      "eyebrow": "Diretório de empresas",
+      "heroLead": "Encontre um empregador, veja o que dizem as vagas abertas e busque-as no nosso quadro. Cada vaga é lida no próprio sistema de contratação do empregador.",
+      "heroRolesLabel": "Vagas abertas no quadro",
+      "heroBoardsLabel": "Quadros de empresas contratando"
     },
     "facts": {
       "countriesLabel": "A maioria das vagas em",

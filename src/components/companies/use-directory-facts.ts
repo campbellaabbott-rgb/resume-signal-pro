@@ -149,6 +149,33 @@ export function useDirectoryFacts(tokens: readonly string[], enabled = true, ret
   return useBatched("get_company_directory_facts", tokens, readRef.current, enabled, retryKey);
 }
 
+/** A board's open roles counted when it was asked, and when. */
+export interface BoardCount { open: number; at: string }
+
+async function readCounts(batch: string[]): Promise<ReadResult<BoardCount>> {
+  const res = await rpc("get_company_hiring_health", { p_tokens: batch });
+  if (isMissing(res)) return UNAVAILABLE;
+  if (!res || res.error || !Array.isArray(res.data)) return null;
+  const at = new Date().toISOString();
+  return (res.data as unknown[]).flatMap((r) => {
+    const x = r as { company_token?: unknown; open_roles?: unknown };
+    return typeof x?.company_token === "string" && typeof x.open_roles === "number" && Number.isFinite(x.open_roles) && x.open_roles >= 0
+      ? [{ token: x.company_token, value: { open: Math.trunc(x.open_roles), at } }]
+      : [];
+  });
+}
+
+/**
+ * THE TILES' COUNT WHEN THE FACTS READER CANNOT GIVE ONE (not deployed, or
+ * its read for that board failed): get_company_hiring_health's open_roles,
+ * which applies both serving predicates (live, dated in the last 30 days),
+ * so it matches what /jobs serves for the board. Asked only for the
+ * well-known boards the list does not count, 24 at a time.
+ */
+export function useBoardCounts(tokens: readonly string[], enabled = true): BatchState<BoardCount> {
+  return useBatched("get_company_hiring_health", tokens, readCounts, enabled, 0);
+}
+
 export function useBoardGrowth(tokens: readonly string[], enabled = true, retryKey = 0): BatchState<BoardGrowth> {
   return useBatched("get_company_growth", tokens, readGrowth, enabled, retryKey);
 }

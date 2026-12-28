@@ -12,11 +12,12 @@
  */
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Monogram } from "@/components/ui/monogram";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ago as fmtAgo, count as fmtCount, percent as fmtPercent } from "@/lib/format";
 import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
 import { DIRECTORY_READ_MAX, MOSTLY_SHARE, isMost, shareOf, type BoardFacts, type KnownTile } from "./directory-model";
+import { CompanyMark } from "./CompanyMark";
 import { RoleLinks, clickAttrs } from "./RoleLinks";
 
 export function KnownEmployers({
@@ -33,34 +34,43 @@ export function KnownEmployers({
   const lang = i18n.language || "en";
   if (tiles.length === 0) return null;
   return (
-    <section aria-labelledby="known-employers" className="mb-10" data-directory-known="">
-      <h2 id="known-employers" className="text-xl font-semibold text-foreground">
-        {t("companyProfile.directory.knownTitle", "Well-known employers hiring now")}
-      </h2>
-      <p className="mt-1 mb-4 text-sm text-muted-foreground">
-        {t("companyProfile.directory.knownIntro", "Employers you may know. We read each one's open roles from its own careers site; pick one to search them on our board.")}
-      </p>
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+    <section aria-labelledby="known-employers" className="mb-14" data-directory-known="">
+      <div className="mb-5 max-w-3xl">
+        <h2 id="known-employers" className="text-2xl font-semibold tracking-tight text-foreground">
+          {t("companyProfile.directory.knownTitle", "Well-known employers hiring now")}
+        </h2>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          {t("companyProfile.directory.knownIntro", "Employers you may know. We read each one's open roles from its own careers site; pick one to search them on our board.")}
+        </p>
+      </div>
+      <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {tiles.map((tile, i) =>
           tile.loading || !tile.row ? (
-            <li key={`l${i}`} className="rounded-lg border border-border bg-card p-3" aria-hidden="true" data-known-loading="">
-              <Skeleton className="h-5 w-2/3" />
-              <Skeleton className="mt-2 h-3 w-full" />
-              <Skeleton className="mt-3 h-8 w-3/4" />
+            <li key={`l${i}`} className="flex flex-col rounded-xl border border-border bg-card p-4 shadow-xs" aria-hidden="true" data-known-loading="">
+              <div className="flex items-center gap-3">
+                <Skeleton className="h-11 w-11 rounded-lg" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-2/3" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+              </div>
+              <Skeleton className="mt-5 h-9 w-full rounded-md" />
             </li>
           ) : (
             <KnownTileCard key={tile.row.token} tile={tile} facts={factsOf(tile)} lang={lang} />
           ),
         )}
       </ul>
-      <p className="mt-3 text-xs text-subtle-foreground" data-directory-known-basis="">
+      <p className="mt-4 text-xs text-subtle-foreground" data-directory-known-basis="">
         {t("companyProfile.directory.knownBasis", "Open-role counts are the board's last count. Field, remote share and pay are read from each employer's newest dated open roles, up to {{max}} each.", { max: fmtCount(DIRECTORY_READ_MAX, { lng: lang }) })}
         {countedAt ? ` ${t("companyProfile.directory.countedShort", "Counted {{ago}}", { ago: fmtAgo(countedAt, { lng: lang }) })}.` : null}
       </p>
       {more ? (
-        <button type="button" onClick={onMore} className="mt-3 text-sm text-primary underline underline-offset-2" data-directory-known-more="">
-          {t("companyProfile.directory.knownMore", "Show more well-known employers")}
-        </button>
+        <div className="mt-5 flex justify-center">
+          <Button type="button" variant="outline" onClick={onMore} data-directory-known-more="">
+            {t("companyProfile.directory.knownMore", "Show more well-known employers")}
+          </Button>
+        </div>
       ) : null}
     </section>
   );
@@ -83,21 +93,29 @@ function KnownTileCard({ tile, facts, lang }: { tile: KnownTile; facts: BoardFac
     read && isMost(read.pay, read.read) ? t("companyProfile.directory.hookPayMost", "pay stated on most roles") : null,
   ].filter((x): x is string => !!x);
   return (
-    <li className="flex flex-col rounded-lg border border-border bg-card p-3" data-known-tile={row.token} data-known-tier={tile.tier}>
-      <div className="flex items-center gap-2">
-        <Monogram name={row.name} size="sm" />
-        <h3 className="min-w-0 truncate text-sm font-semibold text-foreground">
-          <Link to={page.href} rel={page.rel} className="hover:underline underline-offset-2" {...clickAttrs(row.token, "profile", "known")}>
-            {row.name}
-          </Link>
-        </h3>
+    <li
+      className="flex flex-col rounded-xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-border-strong focus-within:border-primary"
+      data-known-tile={row.token}
+      data-known-tier={tile.tier}
+    >
+      <div className="flex items-center gap-3">
+        <CompanyMark name={row.name} />
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-base font-semibold leading-snug text-foreground">
+            <Link to={page.href} rel={page.rel} className="rounded-sm hover:underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" {...clickAttrs(row.token, "profile", "known")}>
+              {row.name}
+            </Link>
+          </h3>
+          {row.openAt && row.open !== null ? (
+            <p className="truncate text-xs text-subtle-foreground" data-known-counted="">
+              {t("companyProfile.directory.countedShort", "Counted {{ago}}", { ago: fmtAgo(row.openAt, { lng: lang }) })}
+            </p>
+          ) : null}
+        </div>
       </div>
-      {hook.length ? <p className="mt-1.5 text-xs text-muted-foreground" data-known-hook="">{hook.join(" · ")}</p> : null}
-      <div className="mt-auto">
+      {hook.length ? <p className="mt-3 text-meta text-muted-foreground" data-known-hook="">{hook.join(" · ")}</p> : null}
+      <div className="mt-auto pt-3">
         <RoleLinks row={row} facts={read} section="known" figure={row.open} compact />
-        {row.openAt && row.open !== null ? (
-          <p className="mt-1 text-xs text-subtle-foreground">{t("companyProfile.directory.countedShort", "Counted {{ago}}", { ago: fmtAgo(row.openAt, { lng: lang }) })}</p>
-        ) : null}
       </div>
     </li>
   );

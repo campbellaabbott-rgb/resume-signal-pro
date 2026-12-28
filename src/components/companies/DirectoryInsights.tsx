@@ -25,18 +25,19 @@ export function DirectoryInsights({ views, growthDays }: { views: RowView[]; gro
     { kind: "pay", title: t("companyProfile.directory.insightPay", "Most often state pay"), value: (v) => t("companyProfile.directory.insightPayValue", "pay on {{pct}}", { pct: fmtPercent(v, { lng: lang }) }) },
     { kind: "growing", title: t("companyProfile.directory.insightGrowing", "Growing this week"), value: (v) => t("companyProfile.directory.insightGrowingValue", "up {{pct}}", { pct: fmtPercent(v, { lng: lang }) }) },
   ];
-  const ranked = lists.map((l) => ({ ...l, rows: insightRows(views, l.kind) })).filter((l) => l.rows.length > 0);
+  // A "top" list of one or two employers ranks nothing: it prints from three.
+  const ranked = lists.map((l) => ({ ...l, rows: insightRows(views, l.kind) })).filter((l) => l.rows.length >= 3);
   if (ranked.length === 0) return null;
   const hasShare = ranked.some((l) => l.kind !== "growing");
   const hasGrowth = ranked.some((l) => l.kind === "growing");
   return (
-    <section aria-labelledby="directory-insights" className="mb-10" data-directory-insights="">
-      <h2 id="directory-insights" className="mb-3 text-xl font-semibold text-foreground">
+    <section aria-labelledby="directory-insights" className="mb-14" data-directory-insights="">
+      <h2 id="directory-insights" className="mb-4 text-2xl font-semibold tracking-tight text-foreground">
         {t("companyProfile.directory.insightsTitle", "What the boards say")}
       </h2>
       <div className="grid gap-3 md:grid-cols-3">
         {ranked.map((l) => (
-          <div key={l.kind} className="rounded-lg border border-border bg-card p-4" data-directory-insight={l.kind}>
+          <div key={l.kind} className="rounded-xl border border-border bg-card p-5 shadow-xs" data-directory-insight={l.kind}>
             <h3 className="text-sm font-semibold text-foreground">{l.title}</h3>
             <ol className="mt-2 space-y-1.5 text-sm">
               {l.rows.map(({ view, value }) => (

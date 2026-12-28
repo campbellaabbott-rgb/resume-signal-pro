@@ -72,15 +72,20 @@ const FACTS: Record<string, unknown> = {
   // unread: no row at all.
 };
 
-function mount(opts: { failOnce?: string } = {}) {
+// The lifecycle reader's live counts, for a board the facts reader could not count.
+const HEALTH: Record<string, number> = { openai: 228, stripe: 142 };
+
+function mount(opts: { failOnce?: string; factsMissing?: boolean } = {}) {
   let failed = false;
   rpc.mockImplementation(async (fn: string, args?: Record<string, unknown>) => {
     if (fn === "get_company_directory_facts") {
       const asked = (args?.p_tokens as string[]) ?? [];
+      if (opts.factsMissing) return { data: null, error: { code: "PGRST202", message: "not found" } };
       if (opts.failOnce && !failed && asked.includes(opts.failOnce)) { failed = true; return { data: null, error: { code: "57014", message: "timeout" } }; }
       return { data: asked.map((t) => FACTS[t]).filter(Boolean) };
     }
     if (fn === "get_company_growth") return { data: [] };
+    if (fn === "get_company_hiring_health") return { data: ((args?.p_tokens as string[]) ?? []).filter((t) => HEALTH[t] !== undefined).map((t) => ({ company_token: t, open_roles: HEALTH[t] })) };
     return { data: [] };
   });
   invoke.mockResolvedValue({ data: REPLY, error: null });
@@ -199,13 +204,20 @@ describe("each board is counted once", () => {
 });
 
 describe("a read that failed", () => {
-  it("keeps the tile a placeholder, shows Try again, and Try again fills it", async () => {
+  it("counts the tile with the lifecycle reader instead, and says nothing to the visitor", async () => {
     mount({ failOnce: "openai" });
-    await waitFor(() => expect(document.querySelector("[data-directory-facts-failed]")).not.toBeNull(), SLOW);
-    expect(tile("openai")).toBeNull();
-    expect(document.querySelector("[data-known-loading]")).not.toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(tile("openai")).not.toBeNull(), SLOW);
-    expect(document.querySelector("[data-directory-facts-failed]")).toBeNull();
+    expect(tile("openai")!.querySelector("[data-directory-roles]")?.textContent).toBe("See 228 open roles");
+    expect(document.body.textContent).not.toMatch(/couldn.t load|Try again/);
+  });
+
+  it("before the facts reader is deployed, every tile the list misses still gets its count", async () => {
+    mount({ factsMissing: true });
+    await waitFor(() => expect(tile("stripe")).not.toBeNull(), SLOW);
+    expect(tiles().slice(0, 3)).toEqual(["nvidia", "openai", "stripe"]);
+    expect(tile("stripe")!.querySelector("[data-directory-roles]")?.textContent).toBe("See 142 open roles");
+    // E9 and E10 are in the list; E1..E8 have no count anywhere, so no tile.
+    expect(tiles()).toEqual(["nvidia", "openai", "stripe", "e9", "e10"]);
+    expect(rpc.mock.calls.filter((c) => c[0] === "get_company_hiring_health").every((c) => !(c[1].p_tokens as string[]).includes("nvidia"))).toBe(true);
   });
 });

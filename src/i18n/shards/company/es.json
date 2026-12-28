@@ -117,7 +117,6 @@
       "filterPay": "Indican el salario en la mayoría",
       "filterGrowing": "Están creciendo",
       "howTo": "Compara empleadores según lo que dicen sus vacantes abiertas más recientes: el área, dónde están, en remoto o presenciales, y si indican el salario. Abre una empresa para ver con qué rapidez se retiran sus vacantes, registros públicos y más.",
-      "factsFailed": "Algunos datos de las empresas no se pudieron cargar.",
       "fieldHeading": "Portales que más contratan en {{field}}",
       "listHeading": "Los portales de empleo de empresa más grandes",
       "fieldBasis": "Ordenado por vacantes abiertas en esta área con fecha en los últimos {{days}} días, contadas {{ago}}.",
@@ -163,7 +162,11 @@
       "fieldOpenLabel_many": "{{n}} puestos abiertos en {{field}} en {{company}}",
       "fieldOpenLabel_other": "{{n}} puestos abiertos en {{field}} en {{company}}",
       "fieldFailed": "No se pudieron cargar las bolsas que más contratan en esta área.",
-      "searchAllJobs": "Buscar todos los empleos de «{{q}}»"
+      "searchAllJobs": "Buscar todos los empleos de «{{q}}»",
+      "eyebrow": "Directorio de empresas",
+      "heroLead": "Encuentra un empleador, mira lo que dicen sus puestos abiertos y búscalos en nuestra bolsa. Cada puesto se lee del propio sistema de contratación del empleador.",
+      "heroRolesLabel": "Puestos abiertos en la bolsa",
+      "heroBoardsLabel": "Bolsas de empresas que contratan"
     },
     "facts": {
       "countriesLabel": "La mayoría de las vacantes en",

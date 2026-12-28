@@ -14,13 +14,13 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, TrendingUp } from "lucide-react";
 import { Chip } from "@/components/ui/chip";
-import { Monogram } from "@/components/ui/monogram";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ago as fmtAgo, count as fmtCount, date as fmtDate, percent as fmtPercent } from "@/lib/format";
 import { tPlural } from "@/lib/company/plural";
 import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
 import { LayoffFilingChip, type LayoffFiling } from "@/components/jobs/LayoffFilingLine";
 import { MOSTLY_SHARE, isMost, type BoardFacts, type BoardGrowth, type DirectoryRow } from "./directory-model";
+import { CompanyMark } from "./CompanyMark";
 import { RoleLinks, clickAttrs, type ClickSection } from "./RoleLinks";
 
 const CompanyDetails = lazy(() => import("./CompanyDetails"));
@@ -61,12 +61,12 @@ export function CompanyCard({ row, facts, growth, layoff, field = null, factsUna
   const openFigure = field ? facts?.fieldOpen ?? null : row.open;
 
   return (
-    <li className="flex flex-col rounded-lg border border-border bg-card p-4" data-directory-card={row.token}>
+    <li className="flex flex-col rounded-xl border border-border bg-card p-5 shadow-xs transition-colors hover:border-border-strong focus-within:border-primary" data-directory-card={row.token}>
       <div className="flex items-start gap-3">
-        <Monogram name={row.name} size="sm" />
+        <CompanyMark name={row.name} />
         <div className="min-w-0 flex-1">
           <h3 className="text-base font-semibold leading-snug text-foreground">
-            <Link to={page.href} rel={page.rel} className="hover:underline underline-offset-2" data-directory-profile="" {...clickAttrs(row.token, "profile", section)}>
+            <Link to={page.href} rel={page.rel} className="rounded-sm hover:underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" data-directory-profile="" {...clickAttrs(row.token, "profile", section)}>
               {row.name}
             </Link>
           </h3>

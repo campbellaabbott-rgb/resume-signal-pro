@@ -22,6 +22,8 @@ export const DIRECTORY_READ_MAX = 400;
 export const DIRECTORY_PAGE = 24;
 /** get_company_growth's window (its k.window_days): the verdict compares two days this far apart. */
 export const GROWTH_WINDOW_DAYS = 7;
+/** An at-a-glance figure prints only over at least this many boards: "0 of 1" says nothing. */
+export const GLANCE_MIN_BOARDS = 10;
 /** The board's serving window: an open role is one dated in the last 30 days. */
 export const OPEN_WINDOW_DAYS = 30;
 /** "Most" means MORE than this share, everywhere on the page: "pay stated on most roles", the
@@ -339,14 +341,14 @@ export const INSIGHT_MIN_READ = 20;
  * list's own 200-row count carries AS ONE ROW WITH EXACTLY THOSE BOARDS uses
  * that row (its figure, its scope). Any other entry (not carried, or carried
  * in a group with sub-sites the editorial list leaves out) takes its count
- * from the facts reader's open_n: the same serving predicate, counted when
- * the tile is read, summed over the entry's boards only when every board
- * answered. An entry is SKIPPED when its count is 0, or when nothing says it
- * has an open role (no count and no role read), or when the reader is
- * unavailable for the session. One whose read failed stays a placeholder
- * ("loading") until Try again answers it.
+ * from `countFor`: the facts reader's open_n where it answered, else the
+ * lifecycle reader's open_roles; both apply the list's serving predicate,
+ * counted when the tile was read. An entry is SKIPPED when its count is 0 or
+ * when no reader can count it; one still being counted is a placeholder.
  */
 export interface KnownTile { name: string; tier: 1 | 2; tokens: string[]; row: DirectoryRow | null; loading: boolean }
+/** A tile's count: undefined while asked, null when nothing could count it. */
+export interface TileCount { open: number; at: string | null }
 const sameScope = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 const entryTokens = (e: { tokens: string[] }, scopeMax: number) => e.tokens.filter((x) => typeof x === "string" && x !== "").slice(0, scopeMax);
 /** The list row that stands for an entry: one whose scope is exactly the entry's boards. */
@@ -354,18 +356,27 @@ export function listedRowFor(e: { tokens: string[] }, listRows: DirectoryRow[], 
   const tokens = entryTokens(e, scopeMax);
   return listRows.find((r) => sameScope(r.scope, tokens)) ?? null;
 }
-/** The boards the facts reader must count open roles for: entries the list does not count as one exact row. */
+/** The boards a reader must count open roles for: entries the list does not count as one exact row. */
 export function openCountTokens(entries: ReadonlyArray<{ tokens: string[] }>, listRows: DirectoryRow[], scopeMax: number): string[] {
   return entries.flatMap((e) => {
     const listed = listedRowFor(e, listRows, scopeMax);
     return listed && listed.open !== null ? [] : entryTokens(e, scopeMax);
   });
 }
+/** Sum per-board counts only when every board answered; the oldest count's time dates the sum. */
+export function sumCounts(parts: ReadonlyArray<TileCount | null | undefined>): TileCount | null | undefined {
+  if (parts.length === 0) return null;
+  if (parts.some((p) => p === undefined)) return undefined;
+  if (parts.some((p) => p === null)) return null;
+  const xs = parts as TileCount[];
+  const ats = xs.map((p) => p.at).filter((x): x is string => !!x).sort();
+  return { open: xs.reduce((n, p) => n + p.open, 0), at: ats[0] ?? null };
+}
 export function resolveKnown(
   entries: ReadonlyArray<{ name: string; tier: 1 | 2; tokens: string[] }>,
   listRows: DirectoryRow[],
-  factsFor: (tokens: string[]) => BoardFacts | null | undefined,
-  opts: { scopeMax: number; collided: (token: string) => boolean; unavailable: boolean },
+  countFor: (tokens: string[]) => TileCount | null | undefined,
+  opts: { scopeMax: number; collided: (token: string) => boolean },
 ): KnownTile[] {
   const out: KnownTile[] = [];
   const seen = new Set<string>();
@@ -377,15 +388,12 @@ export function resolveKnown(
       if (listed.open > 0) { tokens.forEach((tok) => seen.add(tok)); out.push({ name: e.name, tier: e.tier, tokens: listed.scope, row: listed, loading: false }); }
       continue;
     }
-    if (opts.unavailable) continue;
-    const facts = factsFor(tokens);
-    if (facts === undefined) {
-      // In flight, or failed and waiting for Try again: a placeholder, never a guess.
+    const c = countFor(tokens);
+    if (c === undefined) {
       out.push({ name: e.name, tier: e.tier, tokens, row: null, loading: true });
       continue;
     }
-    const openN = facts?.openN ?? null;
-    if (openN === 0 || (openN === null && !(facts && facts.read > 0))) continue;
+    if (!c || !(c.open > 0)) continue;
     tokens.forEach((tok) => seen.add(tok));
     out.push({
       name: e.name,
@@ -396,8 +404,8 @@ export function resolveKnown(
         token: tokens[0],
         name: e.name,
         scope: tokens,
-        open: openN,
-        openAt: openN !== null ? facts?.openAt ?? null : null,
+        open: c.open,
+        openAt: c.at,
         group: tokens.length > 1,
         collided: tokens.some((tok) => opts.collided(tok)),
       },
