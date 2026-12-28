@@ -22,9 +22,9 @@ export interface EmptyStateProps {
 export function EmptyState({ title, body, icon, actions, children, headingLevel = 2, className }: EmptyStateProps) {
   const H = headingLevel === 3 ? "h3" : "h2";
   return (
-    <section className={cn("rounded-lg border border-border bg-card px-5 py-6", className)} data-empty-state="">
-      {icon ? <div aria-hidden="true" className="mb-3 text-muted-foreground [&_svg]:size-6">{icon}</div> : null}
-      <H className="text-lg font-semibold text-foreground">{title}</H>
+    <section className={cn("rounded-lg border border-border bg-card px-5 py-6 shadow-surface", className)} data-empty-state="">
+      {icon ? <div aria-hidden="true" className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-primary/25 bg-primary-tint text-primary shadow-highlight [&_svg]:size-5">{icon}</div> : null}
+      <H className="text-lg font-semibold tracking-[-0.015em] text-foreground">{title}</H>
       {body ? <div className="mt-1 max-w-reading text-sm text-muted-foreground">{body}</div> : null}
       {actions ? <div className="mt-4 flex flex-wrap gap-2">{actions}</div> : null}
       {children ? <div className="mt-5">{children}</div> : null}
