@@ -63,7 +63,7 @@
 }
 
 @layer base {
-  /* ── DARK: served to everyone ────────────────────────────────────────────
+  /* ── DARK: served to everyone (2026-12-28: obsidian neutrals, electric violet primary, cyan signal) ──
      The light block below applies only under [data-theme=light], which this
      release reaches through ?theme=light for QA. Every pair is measured in
      src/test/design-tokens-contrast.test.ts. */
@@ -71,130 +71,130 @@
   [data-theme="dark"] {
     color-scheme: dark;
 
-    --background: 217 37% 7%;
-    --foreground: 216 26% 92.5%;
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
 
-    --card: 220 35% 10%;
-    --card-foreground: 216 26% 92.5%;
+    --card: 240 8% 6.5%;
+    --card-foreground: 0 0% 98%;
 
-    --popover: 219 29% 13.7%;
-    --popover-foreground: 216 26% 92.5%;
+    --popover: 240 6% 10%;
+    --popover-foreground: 0 0% 98%;
 
-    --muted: 219 29% 13.7%;
-    --muted-foreground: 217 17% 69%;
-    --subtle-foreground: 217 14% 61%;
+    --muted: 240 5% 11%;
+    --muted-foreground: 240 5% 68%;
+    --subtle-foreground: 240 4% 62%;
 
-    --secondary: 219 29% 13.7%;
-    --secondary-foreground: 216 26% 92.5%;
+    --secondary: 240 5% 11%;
+    --secondary-foreground: 0 0% 98%;
 
     /* A neutral hover surface, never a colour that carries meaning. */
-    --accent: 219 27% 16.7%;
-    --accent-foreground: 216 26% 92.5%;
+    --accent: 240 5% 15%;
+    --accent-foreground: 0 0% 98%;
 
-    --primary: 218 100% 72%;
-    --primary-foreground: 217 37% 7%;
-    --primary-hover: 218 100% 78%;
-    --primary-tint: 219 49% 15%;
+    --primary: 250 100% 76%;
+    --primary-foreground: 240 10% 3.9%;
+    --primary-hover: 250 100% 81%;
+    --primary-tint: 252 38% 13%;
     /* Kept for the few legacy gradients still in place; equals primary. */
-    --primary-glow: 218 100% 72%;
+    --primary-glow: 250 100% 76%;
 
-    --border: 218 26% 18%;
-    --border-strong: 218 23% 25.5%;
-    --input: 218 15% 43%;
-    --ring: 218 100% 72%;
+    --border: 240 5% 15%;
+    --border-strong: 240 4% 23%;
+    --input: 240 4% 46%;
+    --ring: 250 100% 76%;
 
-    --success: 151 50% 53%;
-    --success-foreground: 217 37% 7%;
-    --success-tint: 153 41% 11%;
+    --success: 152 62% 52%;
+    --success-foreground: 240 10% 3.9%;
+    --success-tint: 155 42% 9.5%;
 
-    --warning: 38 85% 62%;
-    --warning-foreground: 217 37% 7%;
-    --warning-tint: 36 42% 12%;
+    --warning: 38 92% 60%;
+    --warning-foreground: 240 10% 3.9%;
+    --warning-tint: 36 42% 10%;
 
-    --destructive: 4 89% 73%;
-    --destructive-foreground: 217 37% 7%;
-    --destructive-tint: 355 35% 13%;
+    --destructive: 0 86% 72%;
+    --destructive-foreground: 240 10% 3.9%;
+    --destructive-tint: 355 38% 11.5%;
 
-    --signal: 243 100% 83%;
-    --signal-foreground: 217 37% 7%;
-    --signal-tint: 242 33% 16.5%;
+    --signal: 189 90% 62%;
+    --signal-foreground: 240 10% 3.9%;
+    --signal-tint: 192 48% 10%;
 
     --radius: 0.5rem;
 
-    --shadow-xs: 0 1px 2px 0 hsl(220 40% 2% / 0.4);
-    --shadow-overlay: 0 12px 32px -8px hsl(220 40% 2% / 0.6), 0 2px 6px -2px hsl(220 40% 2% / 0.4);
+    --shadow-xs: 0 1px 2px 0 hsl(240 10% 2% / 0.5);
+    --shadow-overlay: 0 12px 32px -8px hsl(240 10% 2% / 0.7), 0 2px 6px -2px hsl(240 10% 2% / 0.5);
 
-    --sidebar-background: 220 35% 10%;
-    --sidebar-foreground: 216 26% 92.5%;
-    --sidebar-primary: 218 100% 72%;
-    --sidebar-primary-foreground: 217 37% 7%;
-    --sidebar-accent: 219 27% 16.7%;
-    --sidebar-accent-foreground: 216 26% 92.5%;
-    --sidebar-border: 218 26% 18%;
-    --sidebar-ring: 218 100% 72%;
+    --sidebar-background: 240 8% 6.5%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 250 100% 76%;
+    --sidebar-primary-foreground: 240 10% 3.9%;
+    --sidebar-accent: 240 5% 15%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 240 5% 15%;
+    --sidebar-ring: 250 100% 76%;
   }
 
   /* ── LIGHT: reachable for QA only in this release ─────────────────────── */
   [data-theme="light"] {
     color-scheme: light;
 
-    --background: 220 23% 97.5%;
-    --foreground: 222 47% 11%;
+    --background: 0 0% 100%;
+    --foreground: 240 10% 4%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 240 10% 4%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 240 10% 4%;
 
-    --muted: 214 26% 94.7%;
-    --muted-foreground: 216 18% 34%;
-    --subtle-foreground: 217 15% 42%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 34%;
+    --subtle-foreground: 240 4% 41%;
 
-    --secondary: 214 26% 94.7%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 10% 4%;
 
-    --accent: 216 25% 92.2%;
-    --accent-foreground: 222 47% 11%;
+    --accent: 240 5% 93%;
+    --accent-foreground: 240 10% 4%;
 
-    --primary: 218 76% 46.5%;
+    --primary: 252 78% 55%;
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 218 75% 40.6%;
-    --primary-tint: 218 90% 96%;
-    --primary-glow: 218 76% 46.5%;
+    --primary-hover: 252 72% 48%;
+    --primary-tint: 250 100% 97%;
+    --primary-glow: 252 78% 55%;
 
-    --border: 216 21% 90.6%;
-    --border-strong: 215 19% 82%;
-    --input: 218 13% 54%;
-    --ring: 218 76% 46.5%;
+    --border: 240 6% 90%;
+    --border-strong: 240 5% 82%;
+    --input: 240 4% 54%;
+    --ring: 252 78% 55%;
 
     --success: 153 78% 27%;
     --success-foreground: 0 0% 100%;
-    --success-tint: 146 39% 93%;
+    --success-tint: 146 39% 94%;
 
     --warning: 35 100% 27%;
     --warning-foreground: 0 0% 100%;
-    --warning-tint: 37 83% 93%;
+    --warning-tint: 37 83% 94%;
 
-    --destructive: 4 77% 40%;
+    --destructive: 0 72% 42%;
     --destructive-foreground: 0 0% 100%;
-    --destructive-tint: 6 76% 95%;
+    --destructive-tint: 0 80% 96%;
 
-    --signal: 243 51% 52%;
+    --signal: 194 90% 28%;
     --signal-foreground: 0 0% 100%;
-    --signal-tint: 244 64% 96%;
+    --signal-tint: 190 70% 95%;
 
     --shadow-xs: 0 1px 2px 0 hsl(222 47% 11% / 0.06);
     --shadow-overlay: 0 12px 32px -8px hsl(222 47% 11% / 0.18), 0 2px 6px -2px hsl(222 47% 11% / 0.08);
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 222 47% 11%;
-    --sidebar-primary: 218 76% 46.5%;
+    --sidebar-foreground: 240 10% 4%;
+    --sidebar-primary: 252 78% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 216 25% 92.2%;
-    --sidebar-accent-foreground: 222 47% 11%;
-    --sidebar-border: 216 21% 90.6%;
-    --sidebar-ring: 218 76% 46.5%;
+    --sidebar-accent: 240 5% 93%;
+    --sidebar-accent-foreground: 240 10% 4%;
+    --sidebar-border: 240 6% 90%;
+    --sidebar-ring: 252 78% 55%;
   }
 }
 

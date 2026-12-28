@@ -118,8 +118,8 @@ describe("the served default is dark", () => {
   });
 
   it("positive control: the parser reads a real value", () => {
-    expect(DARK.background).toEqual([217, 37, 7]);
-    expect(LIGHT.background).toEqual([220, 23, 97.5]);
+    expect(DARK.background).toEqual([240, 10, 3.9]);
+    expect(LIGHT.background).toEqual([0, 0, 100]);
     // A failing pair is caught: white text on the dark warning token is ~1.9:1.
     expect(ratio([0, 0, 100], DARK.warning)).toBeLessThan(3);
   });
