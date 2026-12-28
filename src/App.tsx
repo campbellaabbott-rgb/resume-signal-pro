@@ -56,6 +56,8 @@ const DataApi = lazy(() => import("./pages/DataApi"));
 const AgentConnect = lazy(() => import("./pages/AgentConnect"));
 const AgentPass = lazy(() => import("./pages/AgentPass"));
 const McpNotHere = lazy(() => import("./pages/McpNotHere"));
+const DocsHub = lazy(() => import("./pages/docs/DocsHub"));
+const McpDocs = lazy(() => import("./pages/docs/McpDocs"));
 const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
 const PayTransparencyIndex = lazy(() => import("./pages/PayTransparencyIndex"));
 const Privacy = lazy(() => import("./pages/Privacy"));
@@ -185,6 +187,8 @@ const App = () => (
               lands on the sentence that says so and the real address, not on
               the homepage. noindex, prerendered, in no sitemap. */}
           <Route path="/mcp" element={<McpNotHere />} />
+          <Route path="/docs" element={<DocsHub />} />
+          <Route path="/docs/mcp" element={<McpDocs />} />
           <Route path="/pay-transparency" element={<PayTransparencyIndex />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/pricing" element={<Pricing />} />
