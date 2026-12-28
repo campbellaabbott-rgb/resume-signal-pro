@@ -41,7 +41,7 @@
       "addressLabel": "Die Serveradresse",
       "addressNote": "Diese Adresse liegt bei Supabase, der Firma, die unseren Server hostet; sie gehört uns. Fügen Sie sie genau so ein, wie sie ist.",
       "doesH": "Was er tut",
-      "does1": "Durchsucht die aktuelle Jobbörse: Stellen aus den eigenen Bewerbungssystemen der Arbeitgeber, keine älter als 30 Tage.",
+      "does1": "Durchsucht die aktuelle Stellenbörse: Stellen aus den eigenen Bewerbungssystemen der Arbeitgeber, datiert innerhalb der letzten 30 Tage.",
       "does2": "Liest eine Stelle vollständig, oder bis zu {{max}} auf einmal, und sagt, wenn eine Stelle geschlossen ist.",
       "does3": "Prüft, ob Ihre gespeicherten Stellen noch offen sind, damit Sie keiner Stelle nachlaufen, die es nicht mehr gibt.",
       "does4": "Liest das Bewerbungsformular des Arbeitgebers, wo dessen Bewerbungssystem eines veröffentlicht, und sagt, wer welche Frage beantwortet.",

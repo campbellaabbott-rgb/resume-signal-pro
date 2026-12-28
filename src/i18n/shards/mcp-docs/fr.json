@@ -41,7 +41,7 @@
       "addressLabel": "L'adresse du serveur",
       "addressNote": "Cette adresse est chez Supabase, l'entreprise qui héberge notre serveur ; elle est bien à nous. Collez-la telle quelle.",
       "doesH": "Ce qu'il fait",
-      "does1": "Cherche dans le site d'emploi en direct : des offres lues dans les propres systèmes de recrutement des employeurs, aucune de plus de 30 jours.",
+      "does1": "Cherche dans le tableau d'offres en direct : des offres lues dans les propres systèmes de recrutement des employeurs, datées des 30 derniers jours.",
       "does2": "Lit une offre en entier, ou jusqu'à {{max}} à la fois, et indique quand une offre est fermée.",
       "does3": "Vérifie si les offres que vous avez gardées sont encore ouvertes, pour ne jamais courir après un poste qui n'existe plus.",
       "does4": "Lit le formulaire de candidature de l'employeur, quand son système de recrutement en publie un, et dit qui répond à chaque question.",

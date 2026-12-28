@@ -41,7 +41,7 @@
       "addressLabel": "Het serveradres",
       "addressNote": "Dit adres staat op Supabase, het bedrijf dat onze server host; het is van ons. Plak het precies zoals het is.",
       "doesH": "Wat hij doet",
-      "does1": "Zoekt op de live vacaturesite: vacatures uit de eigen wervingssystemen van werkgevers, geen ouder dan 30 dagen.",
+      "does1": "Doorzoekt het live vacatureoverzicht: vacatures uit de eigen wervingssystemen van werkgevers, gedateerd binnen de laatste 30 dagen.",
       "does2": "Leest een vacature volledig, of tot {{max}} tegelijk, en zegt wanneer een vacature gesloten is.",
       "does3": "Controleert of de vacatures die je bewaarde nog open zijn, zodat je nooit achter een functie aan gaat die weg is.",
       "does4": "Leest het eigen sollicitatieformulier van de werkgever, als zijn wervingssysteem er een publiceert, en zegt wie elke vraag beantwoordt.",

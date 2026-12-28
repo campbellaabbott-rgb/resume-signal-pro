@@ -41,7 +41,7 @@
       "addressLabel": "Ang address ng server",
       "addressNote": "Nasa Supabase ang address na ito, ang kumpanyang nagho-host ng aming server; amin ito. I-paste ito nang eksakto.",
       "doesH": "Ano ang ginagawa nito",
-      "does1": "Naghahanap sa live na board: mga posting na binasa mula sa mismong hiring system ng mga employer, walang mas luma sa 30 araw.",
+      "does1": "Hinahanap ang live na job board: mga posting na binasa mula sa sariling hiring system ng mga employer, may petsa sa loob ng huling 30 araw.",
       "does2": "Binabasa nang buo ang isang posting, o hanggang {{max}} nang sabay, at sinasabi kung kailan nagsara ang isang posting.",
       "does3": "Tinitingnan kung bukas pa ang mga trabahong na-save mo, para hindi ka maghabol ng posisyong wala na.",
       "does4": "Binabasa ang mismong application form ng employer, kung inilalathala ito ng hiring system nila, at sinasabi kung sino ang sasagot sa bawat tanong.",

@@ -41,7 +41,7 @@
       "addressLabel": "O endereço do servidor",
       "addressNote": "Este endereço fica no Supabase, a empresa que hospeda nosso servidor; ele é nosso. Cole-o exatamente como está.",
       "doesH": "O que ele faz",
-      "does1": "Pesquisa o quadro ao vivo: vagas lidas dos próprios sistemas de contratação dos empregadores, nenhuma com mais de 30 dias.",
+      "does1": "Busca no quadro de vagas ao vivo: vagas lidas dos próprios sistemas de contratação dos empregadores, datadas dos últimos 30 dias.",
       "does2": "Lê uma vaga por completo, ou até {{max}} de uma vez, e avisa quando uma vaga foi encerrada.",
       "does3": "Verifica se as vagas que você salvou ainda estão abertas, para você nunca correr atrás de uma vaga que já não existe.",
       "does4": "Lê o próprio formulário de candidatura do empregador, quando o sistema de contratação dele publica um, e diz quem responde cada pergunta.",

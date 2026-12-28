@@ -41,7 +41,7 @@
       "addressLabel": "La dirección del servidor",
       "addressNote": "Esta dirección está en Supabase, la empresa que aloja nuestro servidor; es nuestra. Pégala tal como está.",
       "doesH": "Qué hace",
-      "does1": "Busca en la bolsa en vivo: ofertas leídas de los propios sistemas de contratación de los empleadores, ninguna de más de 30 días.",
+      "does1": "Busca en la bolsa de empleo en vivo: ofertas leídas de los propios sistemas de contratación de las empresas, fechadas en los últimos 30 días.",
       "does2": "Lee una oferta completa, o hasta {{max}} a la vez, y avisa cuando una oferta se ha cerrado.",
       "does3": "Comprueba si los empleos que guardaste siguen abiertos, para que nunca persigas un puesto que ya no existe.",
       "does4": "Lee el formulario de solicitud del propio empleador, cuando su sistema de contratación publica uno, y dice quién responde cada pregunta.",

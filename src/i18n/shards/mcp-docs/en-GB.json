@@ -41,7 +41,7 @@
       "addressLabel": "The server address",
       "addressNote": "This address is on Supabase, the company that hosts our server; it is ours. Paste it exactly as it is.",
       "doesH": "What it does",
-      "does1": "Searches the live board: postings read from employers' own hiring systems, none older than 30 days.",
+      "does1": "Searches the live board: postings read from employers' own hiring systems, dated within the last 30 days.",
       "does2": "Reads a posting in full, or up to {{max}} at once, and says when a posting has closed.",
       "does3": "Checks whether the jobs you saved are still open, so you never chase a role that is gone.",
       "does4": "Reads the employer's own application form, where its hiring system publishes one, and says who answers each question.",
