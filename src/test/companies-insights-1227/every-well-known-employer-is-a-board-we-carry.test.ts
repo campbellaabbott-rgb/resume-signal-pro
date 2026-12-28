@@ -4,7 +4,7 @@
  * (src/components/companies/well-known.ts, the editorial list).
  *
  * The snapshot beside this file is the live facet read anonymously on
- * 2026-12-27 (get_job_board_facets: companiesFacet names, companiesOpen
+ * 2026-12-27 (the round-2 additions on 2026-12-28, through get_company_suggest) (get_job_board_facets: companiesFacet names, companiesOpen
  * counts) for every board the list names. Each entry's boards are in it,
  * every one under exactly the entry's name, and the entry had open roles
  * that day. No entry repeats a board, a group stays within what the /jobs
@@ -18,6 +18,7 @@ import { COMPANY_SCOPE_MAX } from "@/lib/company-scope";
 
 const SNAP = JSON.parse(readFileSync(resolve(__dirname, "well-known-boards-2026-12-27.json"), "utf8")) as {
   as_of: string;
+  as_of_additions?: string;
   boards: Record<string, { name: string; open: number }>;
 };
 const EN = JSON.parse(readFileSync(resolve(__dirname, "../../i18n/shards/company/en.json"), "utf8")) as { companyProfile: { directory: Record<string, string> } };
@@ -51,6 +52,8 @@ describe("the well-known list", () => {
 
   it("the snapshot is the dated live read, and holds nothing the list does not name", () => {
     expect(SNAP.as_of).toMatch(/^2026-12-27T/);
+    // The round-2 additions were read on their own date (get_company_suggest, anon).
+    expect(SNAP.as_of_additions).toMatch(/^2026-12-28T/);
     expect(Object.keys(SNAP.boards).sort()).toEqual(WELL_KNOWN.flatMap((e) => e.tokens).sort());
   });
 
