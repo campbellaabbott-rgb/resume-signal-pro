@@ -89,6 +89,18 @@ export function currentVisit(now: number = Date.now()): VisitState {
 }
 
 /**
+ * The visit's id, marking it active, WITHOUT counting an event: for the
+ * owner's analytics (src/lib/analytics), which number their own events, so
+ * track-ab-event's seq (1, 2, 3, …) still counts only the events it sends.
+ * Never throws.
+ */
+export function touchVisit(now: number = Date.now()): string {
+  const v = currentVisit(now);
+  writeVisit({ ...v, lastAt: now });
+  return v.id;
+}
+
+/**
  * What one outgoing event carries: the visit's id and its place in the visit
  * (1, 2, 3, …). Counts the event and marks the visit active. Never throws.
  */

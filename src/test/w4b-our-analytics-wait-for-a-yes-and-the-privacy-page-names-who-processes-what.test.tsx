@@ -15,13 +15,16 @@
  *            retired apply agent and said an uploaded CV had to be erased by
  *            email although deleting the account removes it.
  *
- * WHAT HOLDS NOW.
- *   - Before a choice: no event leaves, no visitor id is read or stored, no
- *     A/B assignment is stored; a checkout still gets a per-page id.
- *   - After "Allow": events go and the id persists. After "No thanks": the
- *     stored ids are removed and nothing goes.
- *   - The banner shows until a choice, says the host's own counter is not
- *     controlled by it, and the Privacy page can open it again.
+ * WHAT HOLDS NOW (owner 2026-12-27, "log everything automatically, globally";
+ * the rule in src/lib/consent.ts and src/test/analytics-1227/):
+ *   - Where a yes is required (the EU/EEA, the UK, Switzerland, or a region
+ *     that could not be told), before a choice: events are recorded
+ *     COOKIELESS, under an id held in this page's memory; no stored visitor id
+ *     is read or written; a checkout still gets that per-page id.
+ *   - After "Allow": the id persists. After "No thanks": the stored ids are
+ *     removed, and events are still recorded cookieless.
+ *   - The banner asks only where a yes is required, says the host's own
+ *     counter is not controlled by it, and the Privacy page can open it again.
  *   - The comparison table makes no training claim and offers no LinkedIn row;
  *     the Privacy page names its processors and the Shortlist rule.
  */
@@ -33,7 +36,7 @@ import { MOUNT_TEST_BUDGET } from "./helpers/mount-budget";
 
 vi.setConfig(MOUNT_TEST_BUDGET);
 
-import { CONSENT_KEY, analyticsConsent, resetConsentMemory, setAnalyticsConsent } from "@/lib/consent";
+import { CONSENT_KEY, analyticsConsent, resetConsentMemory, setAnalyticsConsent, setConsentRegion } from "@/lib/consent";
 import { checkoutContext, chooseAnalytics, getVisitorId, postTrackEvent, VISITOR_ID_KEY } from "@/lib/track-transport";
 import { ConsentBanner, openConsentChoice } from "@/components/ConsentBanner";
 import { ComparisonTable, COMPARISON_FEATURES } from "@/components/ComparisonTable";
@@ -47,25 +50,27 @@ beforeEach(() => {
   // A production address with DEV off, so the transport would send (as a-repeat-the-writer-would-refuse runs it).
   vi.stubEnv("DEV", false);
   vi.stubGlobal("fetch", fetchSpy);
+  setConsentRegion("required");
 });
 afterEach(() => { cleanup(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 const sends = () => fetchSpy.mock.calls.filter((c) => String(c[0]).includes("/functions/v1/track-ab-event"));
 
-describe("S12-011: before a choice, nothing", () => {
-  it("no event leaves and no visitor id is read or stored; a checkout still has a per-page id", () => {
+describe("S12-011, where a yes is required: before a choice, cookieless", () => {
+  it("the event goes under the page's memory id; no stored visitor id is read or stored; a checkout has the same per-page id", () => {
     localStorage.setItem(VISITOR_ID_KEY, "11111111-1111-4111-8111-111111111111");
     const getItem = vi.spyOn(Storage.prototype, "getItem");
     postTrackEvent({ testName: "t", variant: "a", eventType: "view" });
-    expect(sends()).toEqual([]);
+    expect(sends()).toHaveLength(1);
     const id = getVisitorId();
+    expect(JSON.parse(String(sends()[0][1]?.body)).visitorId).toBe(id);
     expect(id).not.toBe("11111111-1111-4111-8111-111111111111");
     expect(getItem.mock.calls.filter((c) => c[0] === VISITOR_ID_KEY)).toEqual([]);
     getItem.mockRestore();
     expect(checkoutContext().visitorId).toBe(id);
   });
 
-  it("after Allow, events go and the id persists; after No thanks, the ids are removed and nothing goes", async () => {
+  it("after Allow, the id persists; after No thanks, the ids are removed and events still go, cookieless", async () => {
     setAnalyticsConsent("granted");
     postTrackEvent({ testName: "t", variant: "a", eventType: "view" });
     expect(sends()).toHaveLength(1);
@@ -76,19 +81,29 @@ describe("S12-011: before a choice, nothing", () => {
     expect(localStorage.getItem(VISITOR_ID_KEY)).toBeNull();
     expect(localStorage.getItem("ab_some_test")).toBeNull();
     postTrackEvent({ testName: "t2", variant: "a", eventType: "view" });
-    expect(sends()).toHaveLength(1);
+    expect(sends()).toHaveLength(2);
+    expect(localStorage.getItem(VISITOR_ID_KEY)).toBeNull();
     expect(localStorage.getItem(CONSENT_KEY)).toBe("denied");
   });
 });
 
 describe("the banner", () => {
-  it("shows until a choice, names the host's own counter, and records the choice", () => {
+  it("shows until a choice where a yes is required, names the host's own counter, and records the choice", () => {
     render(<ConsentBanner />);
     const banner = screen.getByRole("dialog", { name: "Analytics choice" });
-    expect(banner.textContent).toMatch(/Nothing is stored or sent for this until you choose/);
+    expect(banner.textContent).toMatch(/without storing anything in your browser/);
     expect(banner.textContent).toMatch(/hosting provider runs its own page-visit counter, which this choice does not control/);
     fireEvent.click(screen.getByRole("button", { name: "Allow analytics" }));
     expect(analyticsConsent()).toBe("granted");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("never shows where no yes is required", () => {
+    resetConsentMemory();
+    setConsentRegion("automatic");
+    render(<ConsentBanner />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    act(() => openConsentChoice());
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 

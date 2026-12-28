@@ -29,7 +29,7 @@ const FUNCTIONS = join(ROOT, "supabase/functions");
 
 /** The functions browsers call whose preflight this lane made cacheable. */
 const CACHED = [
-  "account-order", "account-settings", "admin-ops", "affiliate-payout-request", "agent-access", "agent-mcp",
+  "account-order", "account-settings", "admin-ops", "analytics-dashboard", "track-event", "affiliate-payout-request", "agent-access", "agent-mcp",
   "agent-pass-status", "analyze-resume", "api-key-request", "application-fit", "auth-signed-in", "check-subscription",
   "company-claim", "create-agent-checkout", "create-checkout", "create-portal-session", "create-product-checkout",
   "create-scan-pack-checkout", "create-subscription-checkout", "create-test-checkout", "delete-account",

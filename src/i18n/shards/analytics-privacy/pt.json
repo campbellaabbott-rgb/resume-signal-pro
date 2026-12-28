@@ -1,0 +1,20 @@
+{
+  "analyticsPrivacy": {
+    "banner": {
+      "title": "Podemos guardar um identificador de análise neste navegador?",
+      "body": "Contamos quais páginas, botões e pesquisas são usados sem guardar nada no seu navegador. Se permitir, também guardamos aqui um identificador de visitante anônimo para saber quando você volta. O site funciona igual nos dois casos."
+    },
+    "section": {
+      "heading": "O que registramos quando você usa o site",
+      "what": "Registramos como o site é usado: as páginas que você abre e quanto tempo fica, o que clica ou toca, as pesquisas que faz no quadro de vagas (as palavras, o local, cada filtro e quais resultados vê e abre), as verificações de compatibilidade que faz e suas pontuações, as vagas que salva e às quais se candidata, as etapas que marca no seu acompanhamento, erros e páginas lentas, e de onde veio sua visita (o site que o trouxe, uma etiqueta de campanha ou o e-mail em que clicou). De um campo de formulário registramos só o nome e se foi preenchido, nunca o que você digitou, exceto nas caixas de pesquisa e de filtro, onde registramos as palavras pesquisadas.",
+      "never": "Nunca registramos senhas, dados de pagamento, respostas sobre autorização de trabalho nem o texto que você digita em qualquer outro campo.",
+      "device": "Com cada evento registramos o tipo de dispositivo, o navegador, o sistema operacional e um país aproximado e, onde um identificador pode ser guardado, seu idioma, fuso horário e tamanho de tela.",
+      "ids": "Fora da UE/EEE, do Reino Unido e da Suíça, guardamos um identificador de visitante anônimo neste navegador desde a sua primeira visita, para saber quando você volta. Na UE/EEE, no Reino Unido e na Suíça, não guardamos nada no seu navegador para isso, a menos que você escolha Permitir no aviso; até lá, cada aba é contada separadamente, com um identificador mantido só na memória dessa aba e esquecido quando você a fecha. Definimos o que se aplica pelo seu endereço de rede e pelo fuso horário do navegador; se não conseguirmos saber, tratamos você como se estivesse na UE.",
+      "signin": "Quando você entra na conta, seus eventos são ligados à sua conta, incluindo os eventos anteriores deste navegador.",
+      "why": "Por quê: para entender quais partes do site ajudam as pessoas a encontrar e conseguir emprego, corrigir o que falha e melhorar a pesquisa e a correspondência. Na UE/EEE, no Reino Unido e na Suíça, contar sem um identificador guardado se baseia no nosso interesse legítimo em operar e melhorar o serviço; você pode se opor a qualquer momento escrevendo para nós (veja Contato), e deixaremos de registrar suas visitas. Guardar um identificador lá se baseia no seu consentimento, que você pode retirar com a escolha de análise abaixo.",
+      "sell": "Não vendemos nem compartilhamos esses dados e não os usamos para publicidade. Eles ficam no nosso próprio banco de dados, hospedado pela Supabase, e nunca são enviados a uma empresa de análise.",
+      "who": "Quem pode vê-los: apenas o proprietário do site, por meio de um painel protegido por senha.",
+      "keep": "Por quanto tempo: os registros de eventos são mantidos até você excluir sua conta ou nos pedir para apagá-los. O contador por rede que usamos para limitar abusos é apagado após dois dias."
+    }
+  }
+}

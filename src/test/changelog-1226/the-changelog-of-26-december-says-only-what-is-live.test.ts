@@ -74,9 +74,14 @@ function checkLanguages(key: string, get: (l: string) => Text) {
 describe("the round that went live on 26 December is applied, dated that day", () => {
   const ts = source("src/data/changelog.ts");
   const head = "export const changelog: ChangelogEntry[] = [\n";
-  const top = ts.slice(ts.indexOf(head) + head.length).split("\n").slice(0, APPLIED.length + 1);
+  // Later rounds sit above this one (the 27 December round put its entries on
+  // top), so the three lines are read as one block starting at this round's
+  // first key, in the file's order, with 25 December right after.
+  const body = ts.slice(ts.indexOf(head) + head.length).split("\n");
+  const from = body.findIndex((l) => l.includes(`id: "${APPLIED[0]}"`));
+  const top = body.slice(Math.max(from, 0), Math.max(from, 0) + APPLIED.length + 1);
 
-  it("three lines at the top of changelog.ts, each dated 2026-12-26 with its tags, and 25 December right after", () => {
+  it("three lines in a block of changelog.ts, each dated 2026-12-26 with its tags, and 25 December right after", () => {
     expect(top.slice(0, 3)).toEqual(APPLIED.map((k) => `  { id: "${k}", date: "2026-12-26", tags: ${TAGS[k]} },`));
     expect(top[3]).toMatch(/date: "2026-12-25"/);
     const ids = [...ts.matchAll(/id: "([A-Za-z0-9]+)"/g)].map((m) => m[1]);

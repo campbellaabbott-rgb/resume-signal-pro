@@ -1,0 +1,20 @@
+{
+  "analyticsPrivacy": {
+    "banner": {
+      "title": "Mogen we een analyse-id in deze browser bewaren?",
+      "body": "We tellen welke pagina's, knoppen en zoekopdrachten worden gebruikt zonder iets in je browser op te slaan. Als je het toestaat, bewaren we hier ook een anonieme bezoekers-id, zodat we zien wanneer je terugkomt. De site werkt in beide gevallen hetzelfde."
+    },
+    "section": {
+      "heading": "Wat we vastleggen als je de site gebruikt",
+      "what": "We leggen vast hoe de site wordt gebruikt: welke pagina's je opent en hoe lang je blijft, waarop je klikt of tikt, de zoekopdrachten op het vacaturebord (de woorden, de plaats, elk filter en welke resultaten je ziet en opent), de fit-checks die je doet en hun scores, de vacatures die je bewaart en waarop je solliciteert, de fases die je in je tracker zet, fouten en trage pagina's, en waar je bezoek vandaan kwam (de site die naar ons linkte, een campagnetag of de e-mail waarop je klikte). Van een formulierveld leggen we alleen de naam vast en of het is ingevuld, nooit wat je typte, behalve in zoek- en filtervelden, waar we de gezochte woorden vastleggen.",
+      "never": "We leggen nooit wachtwoorden, betaalgegevens, antwoorden over werkvergunning of de tekst die je in andere velden typt vast.",
+      "device": "Bij elke gebeurtenis leggen we je apparaattype, browser, besturingssysteem en een globaal land vast en, waar een id mag worden bewaard, je taal, tijdzone en schermgrootte.",
+      "ids": "Buiten de EU/EER, het VK en Zwitserland bewaren we vanaf je eerste bezoek een anonieme bezoekers-id in deze browser, zodat we zien wanneer je terugkomt. In de EU/EER, het VK en Zwitserland slaan we hiervoor niets in je browser op, tenzij je in de banner voor Toestaan kiest; tot dan wordt elk tabblad apart geteld, met een id die alleen in het geheugen van dat tabblad staat en wordt vergeten als je het sluit. Wat geldt, bepalen we aan de hand van je netwerkadres en de tijdzone van je browser; als we het niet kunnen vaststellen, behandelen we je alsof je in de EU bent.",
+      "signin": "Als je inlogt, worden je gebeurtenissen aan je account gekoppeld, ook de eerdere gebeurtenissen van deze browser.",
+      "why": "Waarom: om te begrijpen welke delen van de site mensen helpen een baan te vinden en te krijgen, om op te lossen wat stukgaat en om zoeken en matchen te verbeteren. In de EU/EER, het VK en Zwitserland berust tellen zonder opgeslagen id op ons gerechtvaardigd belang bij het runnen en verbeteren van de dienst; je kunt op elk moment bezwaar maken door ons te schrijven (zie Contact), en dan leggen we je bezoeken niet meer vast. Het opslaan van een id berust daar op je toestemming, die je met de analysekeuze hieronder kunt intrekken.",
+      "sell": "We verkopen of delen deze gegevens niet en gebruiken ze niet voor advertenties. Ze worden bewaard in onze eigen database, gehost door Supabase, en nooit naar een analysebedrijf gestuurd.",
+      "who": "Wie ze kan zien: alleen de eigenaar van de site, via een met een wachtwoord beveiligd dashboard.",
+      "keep": "Hoe lang: gebeurtenisgegevens worden bewaard tot je je account verwijdert of ons vraagt ze te wissen. De teller per netwerk waarmee we misbruik beperken, wordt na twee dagen verwijderd."
+    }
+  }
+}

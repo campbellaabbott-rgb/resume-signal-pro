@@ -8,6 +8,17 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.120
+
+A title that says NON-REMOTE beats a location that says Remote (fix/1227-remote-negated-title), on .119.
+Migration 20261227140000 repairs the stored rows; apply it after this build is serving.
+- detectWorkMode: one field (the title) that negates remote and names no remote of its own now outranks a bare
+  "Remote" in another (the site label "NJ - Remote"). The verify line "negated-remote titles under workMode=remote"
+  read 3 of 10 (Amynta, Workday) on 2026-12-27.
+- Corpus: a live read of 546 distinct postings (negated, remote, hybrid and on-site searches) changed exactly 5, all
+  right: Amynta's three "(NON-REMOTE)" roles and two Ramstein Air Base roles marked "*NO REMOTE*". The 587-case
+  hand corpus and the 215 work-mode tests are unchanged.
+
 ## 2026-09-09.119
 
 Jobs from seekers' searches, 2026-12-27 (board/1227-jobs-from-searches), on .118. No migration. Only sources.ts and
@@ -450,7 +461,7 @@ Ships:
 - Through _shared/model-spend-gate.ts only, one S9-001 line: analyze-linkedin-profile, application-fit, free-keyword-scan, free-keyword-scan-stream, generate-application-answers, generate-apply-package, generate-ats-defense, generate-career-path, generate-career-snapshot, generate-cover-letter, generate-cover-letter-stream, generate-elevator-pitch, generate-freelance-boost, generate-graduate-gameplan, generate-interview-coach, generate-keyword-fix, generate-premium-package, generate-premium-package-stream, generate-product-preview, generate-recruiter-view, generate-resume-roast, generate-summary, generate-tailored-resume, import-freelance-profile, job-fit, nl-search, parse-resume-structured, test-ai-fallback.
 - Fourteen migrations, 20261103100000 to 20261103240000.
 - A frontend publish, which the merge into main makes by itself.
-- Generate the deploy message over the whole branch at the merge commit (scripts/deploy-ledger.mjs --message). On the merge day src/config/seller.ts PRIVACY_LAST_UPDATED must read that day (UTC), or the ledger refuses the message; it reads 2026-11-18 now. Plan the merge and the paste for that UTC day: past it, another date commit must land before the message can be made, while the pages are already public.
+- Generate the deploy message over the whole branch at the merge commit (scripts/deploy-ledger.mjs --message). On the merge day src/config/seller.ts PRIVACY_LAST_UPDATED must read that day (UTC), or the ledger refuses the message; it reads 2026-12-28 now. Plan the merge and the paste for that UTC day: past it, another date commit must land before the message can be made, while the pages are already public.
 
 APPLY ORDER. All fourteen go in step 1, before the functions, in filename order. None waits for a function.
 - 20261103100000 an affiliate buying under an alias of their own address earns nothing.

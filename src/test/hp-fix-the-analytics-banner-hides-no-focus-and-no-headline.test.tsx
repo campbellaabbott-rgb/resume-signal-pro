@@ -17,6 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
 import { CONSENT_EVENT } from "@/lib/consent";
 import en from "@/i18n/locales/en.json";
+import enAnalytics from "@/i18n/shards/analytics-privacy/en.json";
 import { HOME_H1_CLASS } from "@/lib/home/hero-classes";
 
 vi.mock("@/lib/consent", async (orig) => ({ ...(await orig<typeof import("@/lib/consent")>()), analyticsConsent: () => "unset" }));
@@ -73,7 +74,8 @@ describe("while the banner is open", () => {
   it("the body is two paragraphs, so neither is the page's largest painted block", () => {
     const { container } = render(<ConsentBanner />);
     const ps = [...container.querySelectorAll("[data-consent-banner] p")];
-    const body = ps.find((p) => p.textContent?.includes(en.consent.body));
+    // The banner's body is the analytics-privacy shard's since 2026-12-27.
+    const body = ps.find((p) => p.textContent?.includes(enAnalytics.analyticsPrivacy.banner.body));
     const host = ps.find((p) => p.textContent?.includes(en.consent.host));
     expect(body, "the body paragraph").toBeTruthy();
     expect(host, "the host paragraph").toBeTruthy();

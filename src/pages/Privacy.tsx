@@ -9,9 +9,23 @@ import { AI_CACHE_MAX_HOURS, SHARED_ANALYSIS_DAYS } from "@/lib/resume-retention
 import { PRIVACY_LAST_UPDATED } from "@/config/seller";
 import { MCP_PRIVACY_ROWS } from "@/config/mcp-privacy";
 import { openConsentChoice } from "@/components/ConsentBanner";
+import { useEffect, useState } from "react";
+import { REGION_EVENT, consentRegion } from "@/lib/consent";
+
+/** The analytics choice exists only where the visitor's law wants a yes. */
+function useConsentAsked(): boolean {
+  const [asked, setAsked] = useState(() => consentRegion() !== "automatic");
+  useEffect(() => {
+    const on = () => setAsked(consentRegion() !== "automatic");
+    window.addEventListener(REGION_EVENT, on);
+    return () => window.removeEventListener(REGION_EVENT, on);
+  }, []);
+  return asked;
+}
 
 export default function Privacy() {
   const { t, i18n } = useTranslation();
+  const consentAsked = useConsentAsked();
   const dateLocale = i18n.language === 'es' ? 'es-ES' : i18n.language === 'hi' ? 'hi-IN' : i18n.language === 'tl' ? 'fil-PH' : 'en-US';
   
   return (
@@ -56,7 +70,7 @@ export default function Privacy() {
               <h3 className="text-xl font-medium mb-3 text-foreground">{t('privacy.sections.infoAuto')}</h3>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
                 <li><strong className="text-foreground">Device Information:</strong> Browser type, operating system, device identifiers</li>
-                <li><strong className="text-foreground">Usage Data:</strong> Pages visited, time spent, features used, click patterns, how quickly pages load and respond on your device, and the searches run on the job board with the results opened from them (no account, address or visitor id is stored with a search)</li>
+                <li><strong className="text-foreground">Usage Data:</strong> Pages visited, time spent, features used, click patterns, how quickly pages load and respond on your device, and the searches run on the job board with the results opened from them (the board's own search log keeps no account, address or visitor id; the usage record described under What we record when you use the site does)</li>
                 <li><strong className="text-foreground">Log Data:</strong> IP address, access times, referring URLs, error logs</li>
                 <li><strong className="text-foreground">Cookies and Browser Storage:</strong> What keeps you signed in and remembers your settings, and, only if you allow it, an analytics visitor id (see the Cookies section)</li>
               </ul>
@@ -106,7 +120,7 @@ export default function Privacy() {
                   </ul>
                 </li>
                 <li><strong className="text-foreground">Shortlist:</strong> An employer who screens candidates with Shortlist uploads their resumes and confirms, for each one, that they may have it scored by AI. We remove protected-class proxies before scoring, keep the redacted text and the evaluation for that employer until they delete the candidate, the role or their account, and delete any still held four years after it was uploaded; we record no candidate's sex or race</li>
-                <li data-affiliate-entry><strong className="text-foreground">Affiliate Program:</strong> Some people reach us through a referral link that carries an affiliate's code (for example ?ref=example). If you arrive on such a link and choose Allow analytics, we store that code in a cookie named affiliate_ref and in this browser's local storage for 30 days, so that the affiliate is credited if you buy something in that time. If you choose No thanks we do not store the code, and choosing No thanks later clears it. When the code is stored we also record the click: the date and time, the page you landed on, the referring website, your browser's user-agent string, and a keyed hash of your IP address. We do not store the IP address itself, and the hash cannot be reversed by us or by the affiliate. We keep these click records for 90 days and then delete them automatically. Affiliates never see your identity: they see counts, and the value of purchases credited to them. The cookie is listed under Affiliate program in the Cookies section</li>
+                <li data-affiliate-entry><strong className="text-foreground">Affiliate Program:</strong> Some people reach us through a referral link that carries an affiliate's code (for example ?ref=example). If you arrive on such a link, we store that code in a cookie named affiliate_ref and in this browser's local storage for 30 days, so that the affiliate is credited if you buy something in that time. In the EU/EEA, the UK and Switzerland we store it only if you choose Allow analytics there: If you choose No thanks we do not store the code, and choosing No thanks later clears it. When the code is stored we also record the click: the date and time, the page you landed on, the referring website, your browser's user-agent string, and a keyed hash of your IP address. We do not store the IP address itself, and the hash cannot be reversed by us or by the affiliate. We keep these click records for 90 days and then delete them automatically. Affiliates never see your identity: they see counts, and the value of purchases credited to them. The cookie is listed under Affiliate program in the Cookies section</li>
                 <li><strong className="text-foreground">Legal Requirements:</strong> When required by law, court order, or governmental authority</li>
                 <li><strong className="text-foreground">Protection of Rights:</strong> To protect our rights, privacy, safety, or property</li>
                 <li><strong className="text-foreground">Business Transfers:</strong> In connection with a merger, acquisition, or sale of assets</li>
@@ -127,7 +141,7 @@ export default function Privacy() {
                 <li><strong className="text-foreground">Payment Records:</strong> The Stripe reference, amount, date and the address on the receipt, retained as required by tax and financial regulations (typically 7 years), including after an account is deleted</li>
                 <li><strong className="text-foreground">Email Address and Mail:</strong> The monthly market pulse keeps your address until you unsubscribe. We keep a record of each email we send (the address, the time and whether it was delivered) to show delivery and to honour unsubscribes, and a do-not-mail note after you unsubscribe or delete your account, so that no mail already queued reaches you</li>
                 <li><strong className="text-foreground">Log Data:</strong> Retained for up to 90 days for security and debugging purposes</li>
-                <li data-search-retention><strong className="text-foreground">Job Board Searches:</strong> The words, place and filters of a search on the job board, and which results were opened from it, are kept for 180 days with no account, address or visitor id attached, then only as daily totals.</li>
+                <li data-search-retention><strong className="text-foreground">Job Board Searches:</strong> In the job board's own search log, the words, place and filters of a search, and which results were opened from it, are kept for 180 days with no account, address or visitor id attached, then only as daily totals. The site's usage record of the same search, described under "What we record when you use the site", is kept as that section says.</li>
                 <li><strong className="text-foreground">In Your Browser:</strong> The resume text a tab carries between pages is in that tab's session storage until you close it. A resume you build on the site, your recent scan history and recent reports are in this browser's local storage until it is cleared; the Clear Browser Data button on a paid results page clears them, as does clearing this site's data in your browser. Signing out on this device clears them too, apart from anything you choose to keep on this device.</li>
               </ul>
             </section>
@@ -228,19 +242,32 @@ export default function Privacy() {
               </p>
             </section>
 
+            <section id="analytics" className="scroll-mt-24" data-analytics-privacy>
+              <h2 className="text-2xl font-semibold mb-4 text-foreground">{t('analyticsPrivacy.section.heading')}</h2>
+              <p className="text-muted-foreground leading-relaxed mb-4" data-analytics-privacy-part="what">{t('analyticsPrivacy.section.what')}</p>
+              <p className="text-muted-foreground leading-relaxed mb-4" data-analytics-privacy-part="never">{t('analyticsPrivacy.section.never')}</p>
+              <p className="text-muted-foreground leading-relaxed mb-4" data-analytics-privacy-part="device">{t('analyticsPrivacy.section.device')}</p>
+              <p className="text-muted-foreground leading-relaxed mb-4" data-analytics-privacy-part="ids">{t('analyticsPrivacy.section.ids')}</p>
+              <p className="text-muted-foreground leading-relaxed mb-4" data-analytics-privacy-part="signin">{t('analyticsPrivacy.section.signin')}</p>
+              <p className="text-muted-foreground leading-relaxed mb-4" data-analytics-privacy-part="why">{t('analyticsPrivacy.section.why')}</p>
+              <p className="text-muted-foreground leading-relaxed mb-4" data-analytics-privacy-part="sell">{t('analyticsPrivacy.section.sell')}</p>
+              <p className="text-muted-foreground leading-relaxed mb-4" data-analytics-privacy-part="who">{t('analyticsPrivacy.section.who')}</p>
+              <p className="text-muted-foreground leading-relaxed mb-4" data-analytics-privacy-part="keep">{t('analyticsPrivacy.section.keep')}</p>
+            </section>
+
             <section id="cookies" className="scroll-mt-24">
               <h2 className="text-2xl font-semibold mb-4 text-foreground">{t('privacy.sections.cookies')}</h2>
               <p className="text-muted-foreground leading-relaxed mb-4">We use cookies and this browser's storage for:</p>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
                 <li><strong className="text-foreground">Essential:</strong> keeping you signed in, security, and the choice you make below</li>
                 <li><strong className="text-foreground">Preferences:</strong> remembering your settings, recent searches and the resumes and reports you keep in this browser</li>
-                <li><strong className="text-foreground">Analytics, only if you allow it:</strong> an anonymous visitor id kept in this browser, and a record of which pages and steps you use and how quickly they load and respond. Until you choose, our own analytics stores and sends nothing; choosing no removes the id and the records this browser kept for it</li>
-                <li data-affiliate-cookie><strong className="text-foreground">Affiliate program, only if you allow analytics:</strong> the affiliate_ref cookie and the same entry in this browser's storage, holding the code of the referral link you arrived on for 30 days; choosing No thanks, then or later, clears both</li>
+                <li><strong className="text-foreground">Analytics:</strong> an anonymous visitor id kept in this browser, and the events waiting to be sent to us. Outside the EU/EEA, the UK and Switzerland it is kept from your first visit. In the EU/EEA, the UK and Switzerland it is kept only if you choose Allow; until then, and after No thanks, nothing is stored in this browser for analytics and each tab is counted with an id held only in its memory. Choosing No thanks removes the id and the events this browser kept for it</li>
+                <li data-affiliate-cookie><strong className="text-foreground">Affiliate program:</strong> the affiliate_ref cookie and the same entry in this browser's storage, holding the code of the referral link you arrived on for 30 days (in the EU/EEA, the UK and Switzerland, only after Allow); choosing No thanks, then or later, clears both</li>
               </ul>
               <p className="text-muted-foreground leading-relaxed mt-4">
                 Our hosting provider runs its own page-visit counter, which this choice does not control.
               </p>
-              <button type="button" onClick={openConsentChoice} className="mt-4 text-primary underline" data-change-consent>
+              <button type="button" onClick={openConsentChoice} className="mt-4 text-primary underline" data-change-consent hidden={!consentAsked}>
                 {t('privacy.changeConsent', 'Change my analytics choice')}
               </button>
             </section>
@@ -278,7 +305,7 @@ export default function Privacy() {
             <section>
               <h2 className="text-2xl font-semibold mb-4 text-foreground">{t('privacy.sections.doNotTrack')}</h2>
               <p className="text-muted-foreground leading-relaxed">
-                Some browsers have a "Do Not Track" feature that signals websites not to track browsing activity. Our Service does not currently respond to Do Not Track signals, as there is no consistent industry standard for compliance.
+                Some browsers have a "Do Not Track" feature that signals websites not to track browsing activity. Our Service does not currently respond to Do Not Track or Global Privacy Control signals, as there is no consistent industry standard for compliance. We do not sell or share personal information, so there is nothing for such a signal to opt you out of.
               </p>
             </section>
 
