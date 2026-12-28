@@ -76,7 +76,7 @@ BEGIN
   FOR r IN
     SELECT p.oid::regprocedure
       FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-     WHERE n.nspname = 'public' AND p.proname = 'get_company_directory_facts' AND p.pronargs <> 3
+     WHERE n.nspname = 'public' AND p.proname = 'get_company_directory_facts'
   LOOP
     EXECUTE format('DROP FUNCTION %s', r);
   END LOOP;
@@ -99,7 +99,15 @@ RETURNS TABLE (
   read_at        timestamptz,
   fields         jsonb,
   open_n         int,
-  open_at        timestamptz
+  open_at        timestamptz,
+  places         jsonb,
+  newest_at      timestamptz,
+  posted_7d_n    int,
+  posted_7d_capped boolean,
+  pay_currency   text,
+  pay_range_n    int,
+  pay_mid_min    int,
+  pay_mid_max    int
 )
 LANGUAGE sql
 STABLE
@@ -135,10 +143,12 @@ AS $$
      WHERE x.tok NOT IN (SELECT s.company_token FROM public.showcase_excluded s)
   ),
   sample AS (
-    SELECT t.tok, r.company, r.work_mode, r.has_pay, r.agency, r.category, r.country
+    SELECT t.tok, r.company, r.work_mode, r.has_pay, r.agency, r.category, r.country,
+           r.location, r.posted_at, r.salary_min_annual, r.salary_max_annual, r.salary_currency
       FROM toks t
      CROSS JOIN LATERAL (
-       SELECT p.company, p.work_mode, (p.salary IS NOT NULL) AS has_pay, p.agency, p.category, p.country
+       SELECT p.company, p.work_mode, (p.salary IS NOT NULL) AS has_pay, p.agency, p.category, p.country,
+              p.location, p.posted_at, p.salary_min_annual, p.salary_max_annual, p.salary_currency
          FROM public.job_board_postings p
         WHERE p.company_token = t.tok
           AND p.missing_since IS NULL
@@ -157,7 +167,11 @@ AS $$
            count(*) FILTER (WHERE s.work_mode = 'hybrid')::int AS hybrid_n,
            count(*) FILTER (WHERE s.work_mode = 'onsite')::int AS onsite_n,
            count(*) FILTER (WHERE s.has_pay)::int AS pay_n,
-           COALESCE(bool_or(s.agency), false) AS agency
+           COALESCE(bool_or(s.agency), false) AS agency,
+           max(s.posted_at) AS newest_at,
+           count(*) FILTER (WHERE s.posted_at >= now() - interval '7 days')::int AS posted_7d_n,
+           -- The read holds the newest 400: when all 400 are inside the week, the week holds more.
+           (count(*) >= 400 AND min(s.posted_at) >= now() - interval '7 days') AS posted_7d_capped
       FROM sample s
      GROUP BY s.tok
   ),
@@ -191,6 +205,40 @@ AS $$
      WHERE p_category IS NULL
        AND t.tok = ANY ((COALESCE(p_open_for, '{}'::text[]))[1:24])
   ),
+  -- The three most common stated locations, verbatim, leaving out the ones that
+  -- name no place (remote, anywhere, multiple or various locations).
+  plc AS (
+    SELECT z.tok, jsonb_agg(jsonb_build_object('place', z.place, 'n', z.n) ORDER BY z.n DESC, z.place) AS v
+      FROM (
+        SELECT s.tok, btrim(s.location) AS place, count(*)::int AS n,
+               row_number() OVER (PARTITION BY s.tok ORDER BY count(*) DESC, btrim(s.location)) AS rk
+          FROM sample s
+         WHERE s.location IS NOT NULL AND btrim(s.location) <> ''
+           AND s.location !~* '^\s*(remote|anywhere|multiple|various|flexible|virtual|home)\y'
+         GROUP BY s.tok, btrim(s.location)
+      ) z
+     WHERE z.rk <= 3
+     GROUP BY z.tok
+  ),
+  -- Posted pay: the board's most common currency among roles stating an annual
+  -- minimum, then the median minimum and the median maximum (the minimum where no
+  -- maximum is stated) of those roles, and how many there were.
+  payc AS (
+    SELECT DISTINCT ON (s.tok) s.tok, s.salary_currency AS cur
+      FROM sample s
+     WHERE s.salary_min_annual > 0 AND s.salary_currency ~ '^[A-Z]{3}$'
+     GROUP BY s.tok, s.salary_currency
+     ORDER BY s.tok, count(*) DESC, s.salary_currency
+  ),
+  payr AS (
+    SELECT s.tok, c.cur, count(*)::int AS n,
+           round(percentile_cont(0.5) WITHIN GROUP (ORDER BY s.salary_min_annual))::int AS lo,
+           round(percentile_cont(0.5) WITHIN GROUP (ORDER BY GREATEST(COALESCE(s.salary_max_annual, s.salary_min_annual), s.salary_min_annual)))::int AS hi
+      FROM sample s
+      JOIN payc c ON c.tok = s.tok AND c.cur = s.salary_currency
+     WHERE s.salary_min_annual > 0
+     GROUP BY s.tok, c.cur
+  ),
   ctry AS (
     SELECT z.tok, jsonb_agg(jsonb_build_object('country', z.country, 'n', z.n) ORDER BY z.n DESC, z.country) AS v
       FROM (
@@ -218,13 +266,23 @@ AS $$
          now()                                AS read_at,
          COALESCE(g.v, '[]'::jsonb)           AS fields,
          o.n                                  AS open_n,
-         CASE WHEN o.tok IS NOT NULL THEN now() END AS open_at
+         CASE WHEN o.tok IS NOT NULL THEN now() END AS open_at,
+         COALESCE(l.v, '[]'::jsonb)           AS places,
+         a.newest_at,
+         a.posted_7d_n,
+         a.posted_7d_capped,
+         y.cur                                AS pay_currency,
+         y.n                                  AS pay_range_n,
+         y.lo                                 AS pay_mid_min,
+         y.hi                                 AS pay_mid_max
     FROM toks t
     LEFT JOIN agg a  ON a.tok = t.tok
     LEFT JOIN cat c  ON c.tok = t.tok
     LEFT JOIN ctry k ON k.tok = t.tok
     LEFT JOIN flds g ON g.tok = t.tok
     LEFT JOIN counted o ON o.tok = t.tok
+    LEFT JOIN plc l  ON l.tok = t.tok
+    LEFT JOIN payr y ON y.tok = t.tok
    ORDER BY t.field_n DESC NULLS LAST, t.tok
 $$;
 
@@ -239,7 +297,11 @@ COMMENT ON FUNCTION public.get_company_directory_facts(text[], text, text[]) IS
   'most common field other than other and fields the three most common; countries the three most '
   'common, with counts; read_at = now(); open_n/open_at, only for boards in p_open_for[1:24], the '
   'board''s open roles counted now under the serving predicate (missing_since IS NULL, '
-  'effective_posted within 30 days), NULL otherwise. showcase_excluded boards answer nothing. Aggregates only; anon-callable.';
+  'effective_posted within 30 days), NULL otherwise. places = the three most common stated '
+  'locations (none that name no place); newest_at = the newest stated posted_at read; posted_7d_n = '
+  'read roles posted in the last 7 days, posted_7d_capped when all 400 read are inside the week; '
+  'pay_* = among read roles stating an annual minimum in the most common currency, how many, and the '
+  'median minimum and median maximum. showcase_excluded boards answer nothing. Aggregates only; anon-callable.';
 
 REVOKE ALL ON FUNCTION public.get_company_directory_facts(text[], text, text[]) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_company_directory_facts(text[], text, text[]) TO anon, authenticated, service_role;

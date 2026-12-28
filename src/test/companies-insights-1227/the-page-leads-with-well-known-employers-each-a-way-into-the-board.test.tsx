@@ -64,7 +64,12 @@ const fact = (tok: string, extra: Record<string, unknown>) => ({
 });
 const FACTS: Record<string, unknown> = {
   nvidia: fact("nvidia", { open_n: 717, open_at: minsAgo(20) }),
-  openai: fact("openai", { open_n: 229, open_at: minsAgo(30) }),
+  openai: fact("openai", {
+    open_n: 229, open_at: minsAgo(30),
+    places: [{ place: "San Francisco, CA", n: 20 }, { place: "New York, NY", n: 8 }, { place: "London", n: 3 }],
+    newest_at: minsAgo(120), posted_7d_n: 6, posted_7d_capped: false,
+    pay_currency: "USD", pay_range_n: 12, pay_mid_min: 190000, pay_mid_max: 310000,
+  }),
   ghost: fact("ghost", { open_n: 0, open_at: minsAgo(20), read_n: 0 }),
   stripe: fact("stripe", { open_n: 143, open_at: minsAgo(20), remote_n: 30 }),
   acme: fact("acme", {}),
@@ -143,7 +148,37 @@ describe("a tile is a way into the board", () => {
     expect(chips[0].getAttribute("href")).toBe("/jobs?company=openai&category=engineering");
     expect(chips[0].getAttribute("aria-label")).toBe("Search Engineering & IT roles at OpenAI");
     expect(chips[0].getAttribute("data-company-click-kind")).toBe("field");
-    expect(o.querySelector("[data-known-hook]")?.textContent).toBe("Mostly Engineering & IT · 25% remote · pay stated on most roles");
+    expect(o.querySelector("[data-known-hook]")?.textContent).toBe("Mostly Engineering & IT");
+  });
+
+  it("states what its open roles say, each figure with its basis", async () => {
+    mount();
+    await waitFor(() => expect(tile("openai")?.querySelector("[data-tile-insights]") ?? null).not.toBeNull(), SLOW);
+    const o = tile("openai")!;
+    const stat = (k: string) => o.querySelector(`[data-tile-stat="${k}"]`);
+    // What the figure shows is the button's text; its basis is the button's description.
+    const shown = (el: Element | null) => el?.querySelector("button")?.textContent;
+    expect(shown(stat("remote"))).toBe("25% remote");
+    expect(shown(stat("pay"))).toBe("75% state pay");
+    expect(shown(stat("week"))).toBe("6 posted in 7 days");
+    const basisOf = (el: Element | null) => {
+      const b = el?.querySelector("button");
+      return document.getElementById(b?.getAttribute("aria-describedby") ?? "")?.textContent;
+    };
+    expect(basisOf(stat("remote"))).toBe("Share of its 40 newest dated open roles whose work mode is remote, read 1 min ago.");
+    expect(shown(o.querySelector('[data-tile-line="places"]'))).toBe("Most roles in San Francisco, CA · New York, NY");
+    expect(shown(o.querySelector('[data-tile-line="pay"]'))).toBe("Posted pay $190K–$310K a year");
+    expect(basisOf(o.querySelector('[data-tile-line="pay"]'))).toBe("The median stated annual minimum and the median stated annual maximum of 12 roles stating pay in USD, among its 40 newest dated open roles, read 1 min ago. Not an offer and not a typical salary.");
+    expect(shown(o.querySelector('[data-tile-line="newest"]'))).toBe("Newest role posted 2 hr ago");
+  });
+
+  it("a tile whose reader stated less prints less, never a 0", async () => {
+    mount();
+    await waitFor(() => expect(tile("stripe")?.querySelector("[data-tile-insights]") ?? null).not.toBeNull(), SLOW);
+    const st = tile("stripe")!;
+    expect(st.querySelector('[data-tile-stat="week"]')).toBeNull();
+    expect(st.querySelector('[data-tile-line="pay"]')).toBeNull();
+    expect(st.querySelector('[data-tile-line="newest"]')).toBeNull();
   });
 });
 
@@ -176,6 +211,21 @@ describe("below the tiles", () => {
     expect(document.querySelector('[data-directory-card="acme"]')).toBeNull();
     expect(screen.getByRole("heading", { level: 2, name: "Companies matching “strip”" })).toBeTruthy();
     expect(document.querySelector('[data-directory-card="stripe"] [data-directory-roles]')?.textContent).toBe("See 143 open roles");
+  });
+});
+
+describe("where a tile leads", () => {
+  it("the name (stretched over the whole tile) opens the company page at the board's own token; the button opens its roles", async () => {
+    mount();
+    await waitFor(() => expect(tile("openai")).not.toBeNull(), SLOW);
+    const o = tile("openai")!;
+    const name = o.querySelector("[data-known-profile]")!;
+    expect(name.getAttribute("href")).toBe("/jobs/company/openai");
+    expect(name.className).toContain("after:inset-0");
+    expect(o.querySelector("[data-directory-roles]")!.getAttribute("href")).toBe("/jobs?company=openai");
+    // Every other target sits above the stretched link.
+    expect(o.querySelector("[data-directory-roles]")!.parentElement!.className).toContain("z-10");
+    expect(o.querySelector("[data-tile-insights]")?.className ?? "z-10").toContain("z-10");
   });
 });
 

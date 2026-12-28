@@ -14,10 +14,11 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ago as fmtAgo, count as fmtCount, percent as fmtPercent } from "@/lib/format";
+import { ago as fmtAgo, count as fmtCount } from "@/lib/format";
 import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
-import { DIRECTORY_READ_MAX, MOSTLY_SHARE, isMost, shareOf, type BoardFacts, type KnownTile } from "./directory-model";
+import { DIRECTORY_READ_MAX, MOSTLY_SHARE, isMost, type BoardFacts, type KnownTile } from "./directory-model";
 import { CompanyMark } from "./CompanyMark";
+import { TileInsights } from "./TileInsights";
 import { RoleLinks, clickAttrs } from "./RoleLinks";
 
 export function KnownEmployers({
@@ -82,19 +83,16 @@ function KnownTileCard({ tile, facts, lang }: { tile: KnownTile; facts: BoardFac
   const row = tile.row!;
   const page = profile(row.token);
   const read = facts && facts.read > 0 && !row.collided ? facts : null;
-  const remote = shareOf(read?.remote, read?.read);
   const hook = [
     read?.topField
       ? isMost(read.topFieldN, read.read, MOSTLY_SHARE)
         ? t("companyProfile.directory.mostlyField", "Mostly {{field}}", { field: t(`jobsPage.categories.${read.topField}`, read.topField) })
         : t("companyProfile.directory.mostOftenField", "Most often {{field}}", { field: t(`jobsPage.categories.${read.topField}`, read.topField) })
       : null,
-    remote !== null && remote > 0 ? t("companyProfile.directory.hookRemote", "{{pct}} remote", { pct: fmtPercent(remote, { lng: lang }) }) : null,
-    read && isMost(read.pay, read.read) ? t("companyProfile.directory.hookPayMost", "pay stated on most roles") : null,
   ].filter((x): x is string => !!x);
   return (
     <li
-      className="flex flex-col rounded-xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-border-strong focus-within:border-primary"
+      className="relative flex flex-col rounded-xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-border-strong focus-within:border-primary"
       data-known-tile={row.token}
       data-known-tier={tile.tier}
     >
@@ -102,7 +100,10 @@ function KnownTileCard({ tile, facts, lang }: { tile: KnownTile; facts: BoardFac
         <CompanyMark name={row.name} />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-semibold leading-snug text-foreground">
-            <Link to={page.href} rel={page.rel} className="rounded-sm hover:underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" {...clickAttrs(row.token, "profile", "known")}>
+            {/* THE WHOLE TILE OPENS THE COMPANY PAGE (the name's link, stretched over the
+                tile); the roles button, the field chips and each figure's basis sit
+                above it as their own targets. */}
+            <Link to={page.href} rel={page.rel} className={`hover:underline underline-offset-2 after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring`} data-known-profile="" {...clickAttrs(row.token, "profile", "known")}>
               {row.name}
             </Link>
           </h3>
@@ -113,7 +114,8 @@ function KnownTileCard({ tile, facts, lang }: { tile: KnownTile; facts: BoardFac
           ) : null}
         </div>
       </div>
-      {hook.length ? <p className="mt-3 text-meta text-muted-foreground" data-known-hook="">{hook.join(" · ")}</p> : null}
+      {hook.length ? <p className="mt-3 text-meta font-medium text-foreground" data-known-hook="">{hook.join(" · ")}</p> : null}
+      <TileInsights facts={read} />
       <div className="mt-auto pt-3">
         <RoleLinks row={row} facts={read} section="known" figure={row.open} compact />
       </div>

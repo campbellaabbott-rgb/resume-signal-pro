@@ -69,7 +69,21 @@ export interface BoardFacts {
    *  predicate (the same rule, a different moment from the list's own count), and when. */
   openN: number | null;
   openAt: string | null;
+  /** The three most common stated locations among the roles read (none that name no place). */
+  places: Array<{ place: string; n: number }>;
+  /** The newest stated posting date among the roles read. */
+  newestAt: string | null;
+  /** Roles read whose stated posting date is in the last 7 days; `posted7dCapped` when all read were. */
+  posted7d: number | null;
+  posted7dCapped: boolean;
+  /** Posted pay: the median stated annual minimum and maximum, in the most common currency, over `n` roles. */
+  payRange: { currency: string; n: number; lo: number; hi: number } | null;
 }
+
+/** A tile's shares and places print only over at least this many roles read. */
+export const TILE_MIN_READ = 10;
+/** A posted-pay range prints only over at least this many roles stating it. */
+export const PAY_RANGE_MIN_N = 5;
 
 const int = (v: unknown): number | null => {
   const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
@@ -119,6 +133,24 @@ export function readFactsRow(raw: unknown): BoardFacts | null {
     readAt: stamp(r.read_at),
     openN: stamp(r.open_at) ? int(r.open_n) : null,
     openAt: int(r.open_n) !== null ? stamp(r.open_at) : null,
+    places: read > 0 && Array.isArray(r.places)
+      ? (r.places as unknown[]).flatMap((c) => {
+          const o = c as { place?: unknown; n?: unknown } | null;
+          const n = int(o?.n);
+          const place = typeof o?.place === "string" ? o.place.trim() : "";
+          return place && place.length <= 80 && n ? [{ place, n }] : [];
+        }).slice(0, 3)
+      : [],
+    newestAt: read > 0 ? stamp(r.newest_at) : null,
+    posted7d: read > 0 ? int(r.posted_7d_n) : null,
+    posted7dCapped: read > 0 && r.posted_7d_capped === true,
+    payRange: (() => {
+      const n = int(r.pay_range_n);
+      const lo = int(r.pay_mid_min);
+      const hi = int(r.pay_mid_max);
+      const cur = typeof r.pay_currency === "string" && /^[A-Z]{3}$/.test(r.pay_currency) ? r.pay_currency : null;
+      return read > 0 && cur && n && lo && hi && hi >= lo ? { currency: cur, n, lo, hi } : null;
+    })(),
   };
 }
 
@@ -131,7 +163,7 @@ export function sumFacts(parts: Array<BoardFacts | undefined>): BoardFacts | nul
   const opens = ps.map((p) => p.openN);
   const openN = opens.every((x): x is number => x !== null) ? opens.reduce((a, b) => a + b, 0) : null;
   const openAt = openN === null ? null : ps.map((p) => p.openAt).filter((x): x is string => !!x).sort()[0] ?? null;
-  if (read === 0) return { ...ps[0], read: 0, remote: null, hybrid: null, onsite: null, pay: null, topField: null, topFieldN: null, countries: [], fields: [], openN, openAt };
+  if (read === 0) return { ...ps[0], read: 0, remote: null, hybrid: null, onsite: null, pay: null, topField: null, topFieldN: null, countries: [], fields: [], openN, openAt, places: [], newestAt: null, posted7d: null, posted7dCapped: false, payRange: null };
   const add = (k: "remote" | "hybrid" | "onsite" | "pay") => (ps.every((p) => p.read === 0 || p[k] !== null) ? ps.reduce((s, p) => s + (p[k] ?? 0), 0) : null);
   const fields = new Map<string, number>();
   for (const p of ps) if (p.topField && p.topFieldN) fields.set(p.topField, (fields.get(p.topField) ?? 0) + p.topFieldN);
@@ -141,6 +173,10 @@ export function sumFacts(parts: Array<BoardFacts | undefined>): BoardFacts | nul
   const ctry = new Map<string, number>();
   for (const p of ps) for (const c of p.countries) ctry.set(c.country, (ctry.get(c.country) ?? 0) + c.n);
   const stamps = ps.map((p) => p.readAt).filter((x): x is string => !!x).sort();
+  const plc = new Map<string, number>();
+  for (const p of ps) for (const c of p.places) plc.set(c.place, (plc.get(c.place) ?? 0) + c.n);
+  const newest = ps.map((p) => p.newestAt).filter((x): x is string => !!x).sort().reverse()[0] ?? null;
+  const weeks = ps.filter((p) => p.read > 0).map((p) => p.posted7d);
   return {
     token: ps[0].token,
     company: ps[0].company,
@@ -154,6 +190,12 @@ export function sumFacts(parts: Array<BoardFacts | undefined>): BoardFacts | nul
     fields: [...fieldSum.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3).map(([field, n]) => ({ field, n })),
     openN,
     openAt,
+    places: [...plc.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3).map(([place, n]) => ({ place, n })),
+    newestAt: newest,
+    posted7d: weeks.every((x): x is number => x !== null) ? weeks.reduce((a, b) => a + b, 0) : null,
+    posted7dCapped: ps.some((p) => p.posted7dCapped),
+    // Medians do not add: a group states no posted-pay range.
+    payRange: null,
     // The oldest read: the group's figures are true as of no later than it.
     readAt: stamps[0] ?? null,
   };

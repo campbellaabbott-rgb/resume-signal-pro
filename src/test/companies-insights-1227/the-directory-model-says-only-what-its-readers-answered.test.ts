@@ -33,6 +33,7 @@ describe("reading a facts row", () => {
       token: "acme", company: "Acme", fieldOpen: null, read: 10, remote: 3, hybrid: 2, onsite: 1, pay: 6, agency: false,
       topField: "engineering", topFieldN: 3, countries: [{ country: "US", n: 7 }, { country: "GB", n: 2 }], readAt: NOW,
       fields: [], openN: null, openAt: null,
+      places: [], newestAt: null, posted7d: null, posted7dCapped: false, payRange: null,
     });
   });
 
@@ -218,6 +219,29 @@ describe("'most' is more than half, everywhere", () => {
     const most = view("m", facts({ company_token: "m", pay_n: 6 }));
     expect([half, most].filter((v) => rowMatches(v, { ...NO_FILTERS, pay: true })).map((v) => v.row.token)).toEqual(["m"]);
     expect(glanceOf([half, most]).payMost).toBe(1);
+  });
+});
+
+describe("the tile's insight reads", () => {
+  it("keeps places, the newest date, the week's count and a posted-pay range only when whole", () => {
+    const f = facts({
+      places: [{ place: "New York, NY", n: 3 }, { place: "", n: 2 }, { place: "Austin, TX", n: 0 }],
+      newest_at: NOW, posted_7d_n: 4, posted_7d_capped: false,
+      pay_currency: "USD", pay_range_n: 6, pay_mid_min: 110000, pay_mid_max: 140000,
+    });
+    expect(f.places).toEqual([{ place: "New York, NY", n: 3 }]);
+    expect(f).toMatchObject({ newestAt: NOW, posted7d: 4, posted7dCapped: false, payRange: { currency: "USD", n: 6, lo: 110000, hi: 140000 } });
+    expect(facts({ pay_currency: "usd", pay_range_n: 6, pay_mid_min: 1, pay_mid_max: 2 }).payRange).toBeNull();
+    expect(facts({ pay_currency: "USD", pay_range_n: 6, pay_mid_min: 200, pay_mid_max: 100 }).payRange).toBeNull();
+    expect(facts({ read_n: 0, newest_at: NOW, posted_7d_n: 4 })).toMatchObject({ newestAt: null, posted7d: null });
+  });
+
+  it("a group merges places, keeps the newest date, sums the week, and states no pay range", () => {
+    const a = facts({ company_token: "a", places: [{ place: "NYC", n: 3 }], newest_at: "2026-12-26T00:00:00Z", posted_7d_n: 2, pay_currency: "USD", pay_range_n: 9, pay_mid_min: 1, pay_mid_max: 2 });
+    const b = facts({ company_token: "b", places: [{ place: "NYC", n: 1 }, { place: "LA", n: 2 }], newest_at: NOW, posted_7d_n: 5, posted_7d_capped: true });
+    const g = sumFacts([a, b])!;
+    expect(g.places).toEqual([{ place: "NYC", n: 4 }, { place: "LA", n: 2 }]);
+    expect(g).toMatchObject({ newestAt: NOW, posted7d: 7, posted7dCapped: true, payRange: null });
   });
 });
 

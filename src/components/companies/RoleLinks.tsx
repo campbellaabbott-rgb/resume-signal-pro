@@ -44,7 +44,7 @@ export function RoleLinks({
   const fieldName = field ? t(`jobsPage.categories.${field}`, field) : "";
   const chips = !field && facts && !row.collided ? facts.fields.slice(0, compact ? 2 : 3) : [];
   return (
-    <div className={compact ? "mt-2" : "mt-3"}>
+    <div className={`relative z-10 ${compact ? "mt-2" : "mt-3"}`}>
       <Link
         to={href}
         className={`${compact ? "flex w-full justify-between px-3 py-2" : "inline-flex max-w-full px-3.5 py-2"} items-center gap-1.5 rounded-md bg-primary text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`}
@@ -75,7 +75,7 @@ export function RoleLinks({
                 key={c.field}
                 to={rolesHref(row.scope, { field: c.field })}
                 aria-label={t("companyProfile.directory.fieldChipLabel", "Search {{field}} roles at {{company}}", { field: label, company: row.name })}
-                className="rounded-full border border-border bg-muted px-2 py-0.5 text-foreground hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 text-foreground hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11 coarse:px-3"
                 data-directory-chip={c.field}
                 {...clickAttrs(row.token, "field", section)}
               >

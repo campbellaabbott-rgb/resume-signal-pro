@@ -44,7 +44,7 @@ export function DirectoryInsights({ views, growthDays }: { views: RowView[]; gro
                 <li key={view.row.token} className="flex items-baseline justify-between gap-2">
                   <Link
                     to={view.row.href ?? rolesHref(view.row.scope)}
-                    className="min-w-0 truncate text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary"
+                    className="min-w-0 truncate text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary coarse:inline-flex coarse:min-h-11 coarse:items-center"
                     {...clickAttrs(view.row.token, "roles", "insight")}
                   >
                     {view.row.name}

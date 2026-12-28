@@ -28,7 +28,8 @@ const STAND_INS = `
   CREATE TABLE public.job_board_postings (
     id text PRIMARY KEY, company_token text NOT NULL, company text NOT NULL DEFAULT '',
     category text, country text, work_mode text, salary text, agency boolean NOT NULL DEFAULT false,
-    posted_at timestamptz, missing_since timestamptz, effective_posted timestamptz NOT NULL DEFAULT now()
+    posted_at timestamptz, missing_since timestamptz, effective_posted timestamptz NOT NULL DEFAULT now(),
+    location text NOT NULL DEFAULT '', salary_min_annual numeric, salary_max_annual numeric, salary_currency text
   );
   CREATE TABLE public.showcase_excluded (company_token text PRIMARY KEY);
   CREATE INDEX job_board_postings_dated_live_token_idx ON public.job_board_postings (company_token, posted_at) WHERE missing_since IS NULL;
@@ -68,6 +69,17 @@ const SEED = `
   -- redated: open and served (effective_posted recent) but stated 40 days ago.
   INSERT INTO public.job_board_postings (id, company_token, company, category, posted_at, effective_posted)
     VALUES ('r1', 'redated', 'Redated', 'legal', now() - interval '40 days', now() - interval '1 day');
+  -- insight: places, post dates and posted pay.
+  INSERT INTO public.job_board_postings (id, company_token, company, location, posted_at, effective_posted, salary_min_annual, salary_max_annual, salary_currency) VALUES
+    ('i1', 'insight', 'Insight', 'New York, NY', now() - interval '1 day', now() - interval '1 day', 100000, 140000, 'USD'),
+    ('i2', 'insight', 'Insight', 'New York, NY', now() - interval '2 days', now() - interval '2 days', 120000, 160000, 'USD'),
+    ('i3', 'insight', 'Insight', 'New York, NY', now() - interval '3 days', now() - interval '3 days', 140000, NULL, 'USD'),
+    ('i4', 'insight', 'Insight', 'Austin, TX', now() - interval '10 days', now() - interval '10 days', 90000, 110000, 'USD'),
+    ('i5', 'insight', 'Insight', 'Austin, TX', now() - interval '12 days', now() - interval '12 days', 50000, 60000, 'GBP'),
+    ('i6', 'insight', 'Insight', 'Remote - US', now() - interval '14 days', now() - interval '14 days', NULL, NULL, NULL),
+    ('i7', 'insight', 'Insight', 'Multiple Locations', now() - interval '15 days', now() - interval '15 days', NULL, NULL, NULL),
+    ('i8', 'insight', 'Insight', 'Chicago, IL', now() - interval '16 days', now() - interval '16 days', NULL, NULL, NULL),
+    ('i9', 'insight', 'Insight', 'Denver, CO', now() - interval '17 days', now() - interval '17 days', NULL, NULL, NULL);
 `;
 
 let db: PGlite;
@@ -84,6 +96,8 @@ interface Fact {
   agency: boolean | null; top_category: string | null; top_category_n: number | null;
   countries: Array<{ country: string; n: number }>; read_at: string;
   fields: Array<{ category: string; n: number }>; open_n: number | null; open_at: string | Date | null;
+  places: Array<{ place: string; n: number }>; newest_at: string | Date | null; posted_7d_n: number | null; posted_7d_capped: boolean | null;
+  pay_currency: string | null; pay_range_n: number | null; pay_mid_min: number | null; pay_mid_max: number | null;
 }
 const facts = async (tokens: string[] | null, category: string | null = null, openFor: string[] | null = null) =>
   (await db.query<Fact>("SELECT * FROM public.get_company_directory_facts($1::text[], $2, $3::text[])", [tokens, category, openFor])).rows;
@@ -196,6 +210,37 @@ describe("mode 2: the boards with the most open roles in one field", () => {
     const rows = await facts(["big"], "healthcare");
     expect(rows.map((r) => r.company_token)).toEqual(["big"]);
     expect(rows[0].field_open_n).toBe(450);
+  });
+});
+
+describe("what a tile's insight line reads", () => {
+  it("names the three most common places, leaving out the ones that name none", async () => {
+    const [i] = await facts(["insight"]);
+    expect(i.places).toEqual([{ place: "New York, NY", n: 3 }, { place: "Austin, TX", n: 2 }, { place: "Chicago, IL", n: 1 }]);
+  });
+
+  it("dates the newest role and counts the roles posted in the last 7 days", async () => {
+    const [i] = await facts(["insight"]);
+    expect(Date.now() - new Date(i.newest_at as string).getTime()).toBeLessThan(26 * 3600_000);
+    expect(i.posted_7d_n).toBe(3);
+    expect(i.posted_7d_capped).toBe(false);
+  });
+
+  it("says when the read itself caps the week: all 400 read are inside it", async () => {
+    const [b] = await facts(["big"]);
+    expect(b.posted_7d_n).toBe(400);
+    expect(b.posted_7d_capped).toBe(true);
+  });
+
+  it("states posted pay in the most common currency only: the median minimum, the median maximum and how many", async () => {
+    const [i] = await facts(["insight"]);
+    // USD minimums 90k, 100k, 120k, 140k; maximums 110k, 140k, 160k, and 140k for the role with no maximum.
+    expect(i).toMatchObject({ pay_currency: "USD", pay_range_n: 4, pay_mid_min: 110000, pay_mid_max: 140000 });
+  });
+
+  it("a board that states no pay has no range at all", async () => {
+    const [a] = await facts(["acme"]);
+    expect(a).toMatchObject({ pay_currency: null, pay_range_n: null, pay_mid_min: null, pay_mid_max: null });
   });
 });
 
