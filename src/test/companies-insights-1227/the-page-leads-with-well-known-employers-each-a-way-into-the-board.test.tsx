@@ -167,7 +167,7 @@ describe("the directory below the tiles", () => {
   it("says what it is in one line, with how we count one tap away", async () => {
     mount();
     await waitFor(() => expect(document.querySelector("[data-directory-list-line]")).not.toBeNull(), SLOW);
-    expect(document.querySelector("[data-directory-list-line] span")!.textContent).toBe("The largest company boards we carry, each read from its own hiring system.");
+    expect(document.querySelector("[data-directory-list-line] span")!.textContent).toBe("The largest boards we carry, each read from its own hiring system: mostly employers', with staffing agencies and USAJOBS labelled.");
     const how = document.querySelector("[data-directory-how]") as HTMLButtonElement;
     expect(how.textContent).toBe("How we count");
     expect(document.body.textContent).not.toContain("USAJOBS is the federal government's listing site");

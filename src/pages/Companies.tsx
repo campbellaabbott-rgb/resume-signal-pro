@@ -441,7 +441,7 @@ export default function Companies() {
                     are read from (employers', staffing agencies', USAJOBS) and what the
                     cards compare sit in the "How we count" popover. */}
                 <div className="mt-1 mb-4 flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground" data-directory-list-line="">
-                  <span>{t("companyProfile.directory.listLine", "The largest company boards we carry, each read from its own hiring system.")}</span>
+                  <span>{t("companyProfile.directory.listLine", "The largest boards we carry, each read from its own hiring system: mostly employers', with staffing agencies and USAJOBS labelled.")}</span>
                   <Popover>
                     <PopoverTrigger asChild>
                       <button type="button" className="inline-flex items-center gap-1 rounded-sm text-foreground underline decoration-dotted underline-offset-4 hover:decoration-solid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11" data-directory-how="">
