@@ -1,7 +1,7 @@
 {
   "mcpDocs": {
     "meta": {
-      "hubTitle": "Doku — Resume Booster",
+      "hubTitle": "Resume Booster Doku: MCP-Server, KI-Einrichtung, Daten-API",
       "hubDescription": "Doku zum MCP-Server und zur Daten-API von Resume Booster: Verbinden Sie Claude, ChatGPT oder Claude Code mit der Jobbörse und suchen Sie im Chat.",
       "mcpTitle": "MCP-Server: Tools, Limits, Fehler — Resume Booster",
       "mcpDescription": "So funktioniert der MCP-Server von Resume Booster: Claude, ChatGPT oder Claude Code verbinden, Gratis-Kontingent, alle Tools mit Beispielen, alle Fehler."
@@ -46,19 +46,20 @@
       "does3": "Prüft, ob Ihre gespeicherten Stellen noch offen sind, damit Sie keiner Stelle nachlaufen, die es nicht mehr gibt.",
       "does4": "Liest das Bewerbungsformular des Arbeitgebers, wo dessen Bewerbungssystem eines veröffentlicht, und sagt, wer welche Frage beantwortet.",
       "does5": "Zeigt die Einstellungshistorie eines Arbeitgebers auf unserer Jobbörse, richtet einen kostenlosen E-Mail-Alarm für neue Stellen ein und erstellt eine Jobbörse für eine Website.",
-      "does6": "Mit einem kostenlosen Schlüssel oder einer Anmeldung: bewertet Ihren Lebenslauf gegen offene Stellen ({{free}} Bewertungen pro Tag).",
+      "does6": "Mit einem kostenlosen Schlüssel oder einer Anmeldung aus Claude oder Claude Code: bewertet Ihren Lebenslauf gegen offene Stellen ({{free}} Bewertungen am Tag). ChatGPT bietet das nicht an.",
       "doesNotH": "Was er nicht tut",
-      "doesNot1": "Er bewirbt sich nie für Sie. Er sendet nie ein Formular ab, legt kein Konto bei einem Arbeitgeber an, gibt kein Passwort ein und löst kein CAPTCHA: Sie klicken auf der Website des Arbeitgebers auf Absenden.",
+      "doesNot1": "Er verschickt nie eine Bewerbung. Er sendet nie ein Formular ab, legt kein Konto bei einem Arbeitgeber an, gibt kein Passwort ein und löst kein CAPTCHA: Auf „Absenden“ drücken Sie selbst, auf der Website des Arbeitgebers.",
       "doesNot2": "Er führt keine Liste gespeicherter Stellen. Ihre KI behält die Job-IDs in Ihrem Chat; der Server prüft sie erneut, wenn Sie fragen.",
       "doesNot3": "Er behält keine Kopie eines Lebenslaufs, den er bewertet, und kein Tool ohne Schlüssel nimmt überhaupt einen Lebenslauf an.",
-      "doesNot4": "Er sendet keine E-Mail, außer Sie bitten um einen Alarm, und dann erst, nachdem Sie auf den Bestätigungslink geklickt haben.",
+      "doesNot4": "Er sendet keine E-Mail, außer Sie bitten um einen Job-Alarm, und dann nur die Bestätigungs-E-Mail, bis Sie deren Link anklicken.",
       "countLine": "{{tools}} Tools, direkt vom Server gelesen (Build {{build}}): {{keyless}} davon antworten ganz ohne Schlüssel."
     },
     "quick": {
       "h": "Schnellstart",
-      "lead": "Wählen Sie Ihre App. Jede braucht nur die Adresse oben; die kostenlosen Tools funktionieren sofort, ohne Schlüssel und ohne Konto.",
+      "lead": "Wählen Sie die App, die Sie nutzen. Jede braucht nur die Adresse oben. In Claude und Claude Code funktionieren die kostenlosen Werkzeuge sofort, ohne Schlüssel und ohne Konto; ChatGPT braucht einen Tarif, der einen eigenen Connector hinzufügen kann, wie die Schritte unten sagen.",
       "moreSteps": "Dieselben Schritte, mit einer Schaltfläche, die den Server testet: /agents",
       "checked": "Schritte geprüft mit der Seite des Anbieters am {{date}}:",
+      "noChecked": "Das sind die Schritte der Seite /agents; ein eigenes Prüfdatum haben sie nicht. Die Seite des Anbieters:",
       "verify": "So sehen Sie, dass es funktioniert hat:",
       "signInH": "Anmelden",
       "firstAsk": "Fragen Sie dann zum Beispiel:"
@@ -77,18 +78,18 @@
       "fromChatgptNobody": "ChatGPT-Aufrufe, die niemanden nennen, zusammen",
       "fromOther": "Claude Code und alle anderen Apps, zusammen",
       "fromOtherConnection": "Claude Code und alle anderen Apps, je Internetverbindung",
-      "formsBody": "Das Lesen eines Bewerbungsformulars (apply_myself) hat ein eigenes Kontingent, {{forms}} Lesevorgänge pro Tag, und verbraucht daher nie eine Suche. board_stats und make_job_board_widget werden nie gezählt.",
+      "formsBody": "Das Lesen eines Bewerbungsformulars (apply_myself) hat ein eigenes Kontingent und verbraucht nie eine Suche: {{forms}} Abrufe am Tag für alle zusammen, aufgeteilt in {{claude}} für Claude, {{chatgpt}} für ChatGPT und {{other}} für alle anderen Apps; jede Person in ChatGPT und jede andere Verbindung erhält {{perBucket}} davon. board_stats und make_job_board_widget werden nie gezählt.",
       "pageBody": "Ohne Schlüssel liefert eine Suche {{rows}} Stellen pro Seite, bis Offset {{offset}}, und check_jobs_open nimmt {{ids}} IDs pro Aufruf.",
       "keyH": "Ein kostenloser Schlüssel",
       "keyBody": "Ein kostenloser Schlüssel von der Seite der Daten-API erhöht das Kontingent auf {{quota}} Aufrufe pro Tag bei {{rate}} pro Minute, Seiten bis {{keyedRows}} Stellen bis Offset {{keyedOffset}}, prüft {{keyedIds}} IDs pro Aufruf und schaltet fit_resume frei. Er braucht nur eine E-Mail-Adresse, die Sie bestätigen.",
       "keyHow": "Claude Code und andere Apps, die einen Header senden können, nutzen ihn als Authorization: Bearer <key> oder x-api-key: <key>. Claude und ChatGPT haben kein Feld für einen Schlüssel.",
       "getKey": "Kostenlosen Schlüssel holen",
       "signInH": "Anmelden",
-      "signInBody": "Claude und ChatGPT melden Sie an, statt einen Schlüssel zu nehmen, aber nur, solange die Anmeldung des Servers eingeschaltet ist. Solange sie aus ist, antwortet ein Tool, das Ihr Konto braucht, in Worten, und die Tools ohne Schlüssel funktionieren weiter. Die Einrichtungsseite zeigt den heutigen Stand.",
+      "signInBody": "Claude und ChatGPT haben kein Feld für einen Schlüssel und melden Sie stattdessen an, aber nur, solange die Anmeldung des Servers eingeschaltet ist. Ist sie aus, antwortet ein Werkzeug, das Ihr Konto braucht, mit einem Hinweis, und die Werkzeuge ohne Schlüssel funktionieren weiter. Eine Anmeldung aus ChatGPT schaltet fit_resume und key_status nicht frei: ChatGPT werden sie nie angeboten. Die Einrichtungsseite zeigt den heutigen Stand.",
       "fitH": "Lebenslauf-Bewertung",
       "fitBody": "fit_resume bewertet {{free}}-mal pro Tag mit einem bestätigten kostenlosen Schlüssel oder einem Konto mit bestätigter E-Mail, und {{full}}-mal pro Tag mit einem Konto mit bezahltem Tarif.",
       "limitH": "Am Limit",
-      "limitBody": "Ein abgelehnter Aufruf wird nie berechnet. Die Antwort sagt, welches Limit erreicht wurde, wann es zurückgesetzt wird und was noch funktioniert: dieselbe Suche auf resumebooster.work braucht nichts. Den genauen Wortlaut finden Sie unter Fehler."
+      "limitBody": "Ein abgelehnter Aufruf ohne Schlüssel wird dem kostenlosen Kontingent nie angerechnet. Ein Aufruf mit Schlüssel wird zuerst auf Minute und Tag dieses Schlüssels gezählt, daher zählt auch ein abgelehnter Aufruf mit Schlüssel. Die Antwort nennt das erreichte Limit, wann es zurückgesetzt wird und was weiter funktioniert: Dieselbe Suche auf resumebooster.work braucht nichts. Den genauen Wortlaut finden Sie unter Fehler."
     },
     "tools": {
       "h": "Tools",
@@ -97,7 +98,7 @@
       "needsKey": "Braucht einen Schlüssel oder eine Anmeldung",
       "notOnChatgpt": "Nicht in ChatGPT verfügbar",
       "readOnly": "Nur lesen",
-      "writes": "Sendet eine E-Mail erst nach Ihrer Bestätigung",
+      "writes": "Sendet nur die Bestätigungs-E-Mail, bis Sie sie anklicken",
       "inputs": "Argumente",
       "noInputs": "Keine Argumente.",
       "colName": "Name",
@@ -147,7 +148,7 @@
         "retired-tool": "Ein Tool des eingestellten Bewerbungsagenten.",
         "missing-argument": "Ein Pflichtargument fehlt.",
         "alert-address": "Eine E-Mail-Adresse, die keine ist.",
-        "needs-a-key": "Ein Tool, das einen Schlüssel braucht, ohne Schlüssel aufgerufen.",
+        "needs-a-key": "Ein Werkzeug, das einen Schlüssel braucht, ohne Schlüssel aufgerufen, während die Anmeldung über diesen Server ausgeschaltet ist.",
         "key-unknown": "Ein Schlüssel, den der Server nicht kennt.",
         "key-revoked": "Ein Schlüssel, der widerrufen wurde.",
         "key-rate-limited": "Ein Schlüssel über seiner Rate pro Minute.",
@@ -190,9 +191,9 @@
       "fitAsk": "Hier ist mein Lebenslauf. Wie gut passe ich zu dieser Stelle, und was fehlt mir?",
       "fitStep1": "get_job mit der ID der Stelle oder ihrem resumebooster.work-Link, um die ganze Stelle zu lesen.",
       "fitStep2": "Ihre KI vergleicht die Stelle mit dem Lebenslauf in Ihrem Chat. Ohne Schlüssel verlässt der Lebenslauf Ihren Chat nie.",
-      "fitStep3": "Mit einem kostenlosen Schlüssel oder einer Anmeldung bewertet fit_resume den Lebenslauf von 0 bis 100 gegen offene Stellen und nennt passende und fehlende Begriffe. Es behält keine Kopie des Lebenslaufs.",
+      "fitStep3": "Mit einem kostenlosen Schlüssel oder einer Anmeldung aus Claude oder Claude Code bewertet fit_resume den Lebenslauf von 0 bis 100 gegen offene Stellen und nennt passende und fehlende Begriffe. Eine Kopie des Lebenslaufs behält er nicht. ChatGPT bietet das nicht an.",
       "trackH": "Eine Stelle speichern und verfolgen",
-      "trackAsk": "Behalte diese drei Stellen auf einer Merkliste und sag mir nächste Woche, welche noch offen sind.",
+      "trackAsk": "Bitte diese drei Stellen auf eine Merkliste setzen und mir, wenn ich nächste Woche frage, sagen, welche noch offen sind.",
       "trackStep1": "Der Server führt keine gespeicherte Liste: Ihre KI behält die IDs in Ihrem Chat oder Ihren Notizen.",
       "trackStep2": "check_jobs_open mit den IDs. Es antwortet, welche offen und welche geschlossen sind, und woher es das weiß.",
       "trackStep3": "create_job_alert schickt Ihnen mit einer E-Mail-Adresse, die Sie angeben, neue passende Stellen, nachdem Sie auf den Bestätigungslink geklickt haben.",
@@ -213,10 +214,8 @@
       "colDate": "In main seit",
       "historyNote": "Aus der Quellcode-Historie des Servers selbst gelesen."
     },
-    "notHere": {
-      "docsLink": "Doku zum MCP-Server lesen →"
-    },
     "copy": "Kopieren",
-    "copied": "Kopiert"
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren nicht möglich: Markieren Sie den Text und kopieren Sie ihn selbst."
   }
 }

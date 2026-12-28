@@ -80,6 +80,8 @@ export const MCP_DOCS_RESOURCES = T.resources;
 export const MCP_DOCS_EXAMPLES = examplesJson as unknown as Record<string, DocsExample>;
 export const MCP_DOCS_ERRORS = errorsJson as unknown as DocsError[];
 export const MCP_DOCS_VERSIONS = (versionsJson as { builds: Array<{ build: string; date: string; commit: string }> }).builds;
+/** The day the documented build reached main: the React page's dateModified (the bake uses the sitemap's lastmod). */
+export const MCP_DOCS_MODIFIED = MCP_DOCS_VERSIONS.find((v) => v.build === MCP_DOCS_FN_BUILD)?.date ?? MCP_DOCS_VERSIONS[0]?.date ?? null;
 
 /** The error table's groups, in the page's order, by case id. */
 export const MCP_DOCS_ERROR_GROUPS: ReadonlyArray<{ group: "groupHttp" | "groupRpc" | "groupTool" | "groupKey" | "groupLimit" | "groupBoard"; ids: readonly string[] }> = [
@@ -105,6 +107,10 @@ export const MCP_DOCS_LIMITS = {
   otherPerConnection: ANON_ALLOWANCE.otherPerConnection,
   overallPerMinute: ANON_ALLOWANCE.perMinute.overall,
   forms: ANON_ALLOWANCE.forms.overall,
+  formsClaude: ANON_ALLOWANCE.forms.shares.claude,
+  formsChatgpt: ANON_ALLOWANCE.forms.shares.chatgpt,
+  formsOther: ANON_ALLOWANCE.forms.shares.other,
+  formsPerBucket: ANON_ALLOWANCE.forms.perBucket,
   rows: ANON_ALLOWANCE.searchRows,
   offset: ANON_ALLOWANCE.maxOffset,
   ids: ANON_ALLOWANCE.checkJobsOpenIds,

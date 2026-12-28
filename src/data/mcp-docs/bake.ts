@@ -9,16 +9,32 @@
  * handed in; `mcpUrl` is the server address it already computes.
  */
 import en from "@/i18n/shards/mcp-docs/en.json";
-import { MCP_PAGE_HOSTS, MCP_EXAMPLE_QUESTION, stepSegments } from "@/config/mcp-tools";
+import { MCP_PAGE_HOSTS, MCP_ADD_TO_CLAUDE_LIVE, MCP_EXAMPLE_QUESTION, stepSegments, type McpHost } from "@/config/mcp-tools";
+// The /agents strings the quick start reuses (the plan rule, "Or add it by hand"), in English as the bake writes.
+import enMain from "@/i18n/locales/en.json";
 import { MCP_PRIVACY_ROWS } from "@/config/mcp-privacy";
 import { MCP_PROTOCOL_VERSIONS } from "../../../supabase/functions/agent-mcp/protocol";
-import { MCP_DOCS_ERRORS, MCP_DOCS_ERROR_GROUPS, MCP_DOCS_EXAMPLES, MCP_DOCS_FN_BUILD, MCP_DOCS_KEYLESS_TOOLS, MCP_DOCS_LIMITS, MCP_DOCS_PROMPTS, MCP_DOCS_RESOURCES, MCP_DOCS_TOOLS, MCP_DOCS_VERSIONS, exampleRequest, schemaRows, type DocsError } from "./index";
-import { DOCS_HEAD, DOCS_HUB_CRUMBS, DOCS_MCP_CRUMBS, docsJsonLd } from "./seo";
+import { MCP_DOCS_ERRORS, MCP_DOCS_ERROR_GROUPS, MCP_DOCS_EXAMPLES, MCP_DOCS_FN_BUILD, MCP_DOCS_MODIFIED, MCP_DOCS_KEYLESS_TOOLS, MCP_DOCS_LIMITS, MCP_DOCS_PROMPTS, MCP_DOCS_RESOURCES, MCP_DOCS_TOOLS, MCP_DOCS_VERSIONS, exampleRequest, schemaRows, type DocsError } from "./index";
+import { docsCrumbs, docsHead, docsHeadText, docsJsonLd } from "./seo";
 import { DOCS_HUB_CARDS } from "../../pages/docs/hub-cards";
 import { MCP_DOCS_SECTIONS } from "../../pages/docs/sections";
 
 type Esc = (s: string) => string;
 const M = en.mcpDocs;
+const AC = (enMain as unknown as { agentConnect: Record<string, string> }).agentConnect;
+/** The English head strings, read by key from the shard. */
+export const DOCS_EN_HEAD = docsHeadText((k) => k.split(".").reduce<unknown>((o, part) => (o as Record<string, unknown>)[part], M) as string);
+/**
+ * The bake's write() calls a jsonLd function with the page's sitemap lastmod,
+ * so dateModified is the sitemap's date; without one (a test) it falls back
+ * to the day the documented build reached main.
+ */
+const jsonLdFor = (kind: "hub" | "mcp") => (lastmod?: string) =>
+  docsJsonLd(kind, DOCS_EN_HEAD, { modified: lastmod ?? (kind === "mcp" ? MCP_DOCS_MODIFIED : null), version: kind === "mcp" ? MCP_DOCS_FN_BUILD : null });
+const readOn = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+/** <rule>…</rule>-style tags as links, the rest escaped (the /agents bake's tagLinks). */
+const tagLinks = (esc: Esc, text: string, links: Record<string, string>) =>
+  esc(text).replace(/&lt;(\w+)&gt;(.*?)&lt;\/\1&gt;/g, (_m, tag: string, inner: string) => (links[tag] ? `<a href="${links[tag]}">${inner}</a>` : inner));
 const nf = (x: number) => x.toLocaleString("en-US");
 
 /** i18next's {{name}} interpolation, for the English strings. */
@@ -43,13 +59,12 @@ export function docsHubBakePage(esc: Esc) {
     const body = M.hub[`${c.id}Body` as keyof typeof M.hub];
     return `<li class="p-6 rounded-2xl border mb-4"><h2 class="text-lg font-semibold mb-2"><a href="${c.path}">${esc(title)}</a></h2><p class="text-sm text-muted-foreground">${esc(body)}</p></li>`;
   }).join("");
+  const head = docsHead("hub", DOCS_EN_HEAD);
   return {
-    path: DOCS_HEAD.hub.path,
-    title: DOCS_HEAD.hub.title,
-    description: DOCS_HEAD.hub.description,
-    jsonLd: docsJsonLd("hub"),
+    ...head,
+    jsonLd: jsonLdFor("hub"),
     content: `
-      ${crumbsNav(esc, DOCS_HUB_CRUMBS)}
+      ${crumbsNav(esc, docsCrumbs("hub", DOCS_EN_HEAD))}
       <h1 class="text-3xl font-bold mb-3">${esc(M.hub.h1)}</h1>
       <p class="text-muted-foreground mb-8">${esc(M.hub.lead)}</p>
       <ul>${cards}</ul>`,
@@ -68,14 +83,28 @@ export function docsMcpBakePage(esc: Esc, mcpUrl: string) {
   const toc = `<nav aria-label="${esc(M.nav.onThisPage)}" class="text-sm mb-8"><p class="font-semibold">${esc(M.nav.onThisPage)}</p><ul>${MCP_DOCS_SECTIONS.map((s) => `<li><a href="#${s}">${esc(nav(s))}</a></li>`).join("")}</ul></nav>`;
   const section = (id: string, title: string, body: string) => `<section id="${id}" class="py-8 border-t"><h2 class="text-2xl font-bold mb-4">${esc(title)}</h2>${body}</section>`;
   const p = (s: string) => `<p class="text-sm text-muted-foreground mb-3">${esc(s)}</p>`;
-  const ctx = { url: mcpUrl };
-
-  const hosts = MCP_PAGE_HOSTS.map((h) => `
-    <section id="start-${h.id}" class="p-5 rounded-2xl border mb-4"><h3 class="text-lg font-semibold mb-2">${esc(h.name)}</h3>
-      <ol class="list-decimal pl-5 text-sm">${h.steps(ctx).map((s) => `<li>${marked(esc, s.text)}${s.copy !== undefined ? `<pre><code>${esc(s.copy)}</code></pre>` : ""}</li>`).join("")}</ol>
+  // The page's own context: the one-click Add to Claude path is shown while it
+  // is live, with the manual steps under it, exactly as McpDocs renders.
+  const ctx = { url: mcpUrl, addToClaude: MCP_ADD_TO_CLAUDE_LIVE };
+  const stepList = (steps: ReturnType<McpHost["steps"]>) =>
+    `<ol class="list-decimal pl-5 text-sm">${steps.map((s) => `<li>${marked(esc, s.text)}${s.copy !== undefined ? `<pre><code>${esc(s.copy)}</code></pre>` : ""}${s.note ? `<p class="text-xs">${marked(esc, s.note)}</p>` : ""}</li>`).join("")}</ol>`;
+  const hosts = MCP_PAGE_HOSTS.map((h) => {
+    const links = (h.deeplinks?.(ctx) ?? []).filter((l) => !l.secondary);
+    const fallback = MCP_ADD_TO_CLAUDE_LIVE && h.fallbackSteps ? h.fallbackSteps(ctx) : null;
+    const checked = h.docs[0]
+      ? `<p class="text-xs">${esc(h.checked ? fill(M.quick.checked, { date: readOn(h.checked) }) : M.quick.noChecked)} <a href="${esc(h.docs[0])}">${esc(new URL(h.docs[0]).hostname)}</a></p>`
+      : "";
+    return `
+    <section id="start-${h.id}" class="p-5 rounded-2xl border mb-4"><h3 class="text-lg font-semibold mb-2">${esc(h.name)}${h.small ? ` <span class="text-sm font-normal">— ${esc(h.small)}</span>` : ""}</h3>
+      ${h.planRule ? `<p class="text-sm" data-plan-rule="${h.id}">${tagLinks(esc, fill(AC.chatgptPlanRule, { date: readOn(h.planRule.read), quote: h.planRule.quote }), { rule: esc(h.planRule.url), claude: "#start-claude" })}</p>` : ""}
+      ${links.length ? `<p>${links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join(" ")}</p>` : ""}
+      ${stepList(h.steps(ctx))}
+      ${fallback ? `<details><summary>${esc(AC.manualSteps)}</summary>${stepList(fallback)}</details>` : ""}
       <p class="text-sm"><strong>${esc(M.quick.verify)}</strong> ${marked(esc, h.verify)}</p>
+      ${checked}
       <p class="text-xs"><a href="/agents#${h.id}">${esc(M.quick.moreSteps)}</a></p>
-    </section>`).join("");
+    </section>`;
+  }).join("");
 
   const limitRows: Array<[string, number, number | null]> = [
     [M.access.fromClaude, L.claude, L.claudePerMinute],
@@ -119,7 +148,7 @@ export function docsMcpBakePage(esc: Esc, mcpUrl: string) {
   const E = M.examples;
 
   const content = `
-      ${crumbsNav(esc, DOCS_MCP_CRUMBS)}
+      ${crumbsNav(esc, docsCrumbs("mcp", DOCS_EN_HEAD))}
       <h1 class="text-3xl font-bold mb-3">${esc(M.overview.h1)}</h1>
       ${toc}
       <section id="overview">
@@ -139,7 +168,7 @@ export function docsMcpBakePage(esc: Esc, mcpUrl: string) {
         <h3 class="text-lg font-semibold">${esc(M.access.keylessH)}</h3>
         ${p(fill(M.access.keylessBody, { keyless: MCP_DOCS_KEYLESS_TOOLS.length, overall: nf(L.overall) }))}
         ${limits}
-        ${p(fill(M.access.formsBody, { forms: nf(L.forms) }))}
+        ${p(fill(M.access.formsBody, { forms: nf(L.forms), claude: nf(L.formsClaude), chatgpt: nf(L.formsChatgpt), other: nf(L.formsOther), perBucket: nf(L.formsPerBucket) }))}
         ${p(fill(M.access.pageBody, { rows: nf(L.rows), offset: nf(L.offset), ids: nf(L.ids) }))}
         <h3 class="text-lg font-semibold">${esc(M.access.keyH)}</h3>
         ${p(fill(M.access.keyBody, { quota: nf(L.quota), rate: nf(L.rate), keyedRows: nf(L.keyedRows), keyedOffset: nf(L.keyedOffset), keyedIds: nf(L.keyedIds) }))}
@@ -163,5 +192,5 @@ export function docsMcpBakePage(esc: Esc, mcpUrl: string) {
         <p class="text-sm"><a href="/privacy">${esc(M.privacy.link)}</a></p>`)}
       ${section("versions", M.versions.h, `${p(fill(M.versions.current, { build: MCP_DOCS_FN_BUILD }))}${p(fill(M.versions.protocol, { versions: MCP_PROTOCOL_VERSIONS.join(", "), latest: MCP_PROTOCOL_VERSIONS[0] }))}
         <table class="text-sm"><thead><tr><th>${esc(M.versions.colBuild)}</th><th>${esc(M.versions.colDate)}</th></tr></thead><tbody>${MCP_DOCS_VERSIONS.slice(0, 12).map((v) => `<tr><td><code>${esc(v.build)}</code></td><td>${esc(v.date)}</td></tr>`).join("")}</tbody></table>`)}`;
-  return { path: DOCS_HEAD.mcp.path, title: DOCS_HEAD.mcp.title, description: DOCS_HEAD.mcp.description, jsonLd: docsJsonLd("mcp"), content };
+  return { ...docsHead("mcp", DOCS_EN_HEAD), jsonLd: jsonLdFor("mcp"), content };
 }

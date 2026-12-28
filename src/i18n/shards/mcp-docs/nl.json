@@ -1,7 +1,7 @@
 {
   "mcpDocs": {
     "meta": {
-      "hubTitle": "Documentatie — Resume Booster",
+      "hubTitle": "Resume Booster-documentatie: MCP-server en data-API",
       "hubDescription": "Documentatie voor de MCP-server en data-API van Resume Booster: koppel Claude, ChatGPT of Claude Code aan de live vacaturesite en zoek vanuit je chat.",
       "mcpTitle": "MCP-server: tools, limieten, fouten — Resume Booster",
       "mcpDescription": "Zo werkt de MCP-server van Resume Booster: Claude, ChatGPT of Claude Code koppelen, gratis tegoed, elke tool met voorbeelden en elke fout met oplossing."
@@ -46,19 +46,20 @@
       "does3": "Controleert of de vacatures die je bewaarde nog open zijn, zodat je nooit achter een functie aan gaat die weg is.",
       "does4": "Leest het eigen sollicitatieformulier van de werkgever, als zijn wervingssysteem er een publiceert, en zegt wie elke vraag beantwoordt.",
       "does5": "Toont de wervingsgeschiedenis van een werkgever op onze site, zet een gratis e-mailalert voor nieuwe vacatures op en maakt een vacaturesite voor een website.",
-      "does6": "Met een gratis sleutel of als je bent ingelogd: scoort je cv tegen open vacatures ({{free}} scores per dag).",
+      "does6": "Met een gratis sleutel, of ingelogd vanuit Claude of Claude Code: beoordeelt je cv tegen openstaande vacatures ({{free}} beoordelingen per dag). ChatGPT biedt dit niet aan.",
       "doesNotH": "Wat hij niet doet",
-      "doesNot1": "Hij solliciteert nooit voor je. Hij verstuurt nooit een formulier, maakt geen account aan bij een werkgever, vult geen wachtwoord in en lost geen CAPTCHA op: jij drukt op Versturen op de site van de werkgever.",
+      "doesNot1": "Hij verstuurt nooit een sollicitatie. Hij verstuurt nooit een formulier, maakt geen account aan bij een werkgever, vult geen wachtwoord in en lost geen CAPTCHA op: op Versturen druk je zelf, op de site van de werkgever.",
       "doesNot2": "Hij houdt geen lijst met bewaarde vacatures bij. Je AI bewaart de vacature-id's in je chat; de server controleert ze opnieuw als je erom vraagt.",
       "doesNot3": "Hij bewaart geen kopie van een cv dat hij scoort, en geen enkele tool zonder sleutel neemt een cv aan.",
-      "doesNot4": "Hij stuurt geen e-mail tenzij je om een alert vraagt, en dan pas nadat je op de bevestigingslink klikt.",
+      "doesNot4": "Hij stuurt geen e-mail tenzij je om een melding vraagt, en dan alleen de bevestigingsmail tot je erop klikt.",
       "countLine": "{{tools}} tools, gelezen van de server zelf (build {{build}}): {{keyless}} ervan antwoorden zonder enige sleutel."
     },
     "quick": {
       "h": "Snel starten",
-      "lead": "Kies de app die je gebruikt. Elke app heeft alleen het adres hierboven nodig; de gratis tools werken meteen, zonder sleutel en zonder account.",
+      "lead": "Kies de app die je gebruikt. Elke app heeft alleen het adres hierboven nodig. In Claude en Claude Code werken de gratis tools meteen, zonder sleutel en zonder account; ChatGPT heeft een abonnement nodig dat een eigen connector kan toevoegen, zoals de stappen hieronder zeggen.",
       "moreSteps": "Dezelfde stappen, met een knop die de server test: /agents",
       "checked": "Stappen gecontroleerd tegen de eigen pagina van de leverancier op {{date}}:",
+      "noChecked": "Dit zijn de stappen van de pagina /agents; ze hebben geen eigen controledatum. De pagina van de leverancier:",
       "verify": "Zo weet je dat het werkt:",
       "signInH": "Inloggen",
       "firstAsk": "Vraag daarna bijvoorbeeld:"
@@ -77,18 +78,18 @@
       "fromChatgptNobody": "ChatGPT-aanroepen die niemand noemen, samen",
       "fromOther": "Claude Code en alle andere apps, alles samen",
       "fromOtherConnection": "Claude Code en alle andere apps, per internetverbinding",
-      "formsBody": "Een sollicitatieformulier lezen (apply_myself) heeft een eigen pot, {{forms}} keer per dag, dus het kost nooit een zoekopdracht. board_stats en make_job_board_widget worden nooit geteld.",
+      "formsBody": "Een sollicitatieformulier lezen (apply_myself) heeft een eigen tegoed en kost dus nooit een zoekopdracht: {{forms}} keer per dag voor iedereen samen, verdeeld in {{claude}} voor Claude, {{chatgpt}} voor ChatGPT en {{other}} voor alle andere apps; elke persoon in ChatGPT en elke andere verbinding krijgt daar {{perBucket}} van. board_stats en make_job_board_widget tellen nooit mee.",
       "pageBody": "Zonder sleutel geeft een zoekopdracht {{rows}} vacatures per pagina, tot offset {{offset}}, en neemt check_jobs_open {{ids}} id's per aanroep.",
       "keyH": "Een gratis sleutel",
       "keyBody": "Een gratis sleutel van de data-API-pagina verhoogt het tegoed naar {{quota}} aanroepen per dag met {{rate}} per minuut, pagina's tot {{keyedRows}} vacatures tot offset {{keyedOffset}}, controleert {{keyedIds}} id's per aanroep en opent fit_resume. Je hebt alleen een e-mailadres nodig dat je bevestigt.",
       "keyHow": "Claude Code en andere apps die een header kunnen sturen, gebruiken hem als Authorization: Bearer <key> of x-api-key: <key>. Claude en ChatGPT hebben geen veld voor een sleutel.",
       "getKey": "Vraag een gratis sleutel aan",
       "signInH": "Inloggen",
-      "signInBody": "Claude en ChatGPT laten je inloggen in plaats van een sleutel te vragen, maar alleen zolang het inloggen van de server aanstaat. Staat het uit, dan antwoordt een tool die je account nodig heeft in woorden en blijven de tools zonder sleutel werken. De instellingspagina toont de stand van vandaag.",
+      "signInBody": "Claude en ChatGPT hebben geen veld voor een sleutel en laten je daarom inloggen, maar alleen zolang inloggen bij de server aanstaat. Staat het uit, dan antwoordt een tool die je account nodig heeft met een bericht en blijven de tools zonder sleutel werken. Inloggen vanuit ChatGPT voegt fit_resume en key_status niet toe: ChatGPT krijgt ze nooit aangeboden. De instelpagina toont de stand van vandaag.",
       "fitH": "Cv scoren",
       "fitBody": "fit_resume scoort {{free}} keer per dag met een bevestigde gratis sleutel of een account met een bevestigd e-mailadres, en {{full}} keer per dag met een account met een betaald abonnement.",
       "limitH": "Aan de limiet",
-      "limitBody": "Een geweigerde aanroep wordt nooit geteld. Het antwoord zegt welke limiet is bereikt, wanneer die opnieuw begint en wat nog werkt: dezelfde zoekopdracht op resumebooster.work heeft niets nodig. De exacte woorden staan bij Fouten."
+      "limitBody": "Een geweigerde aanroep zonder sleutel gaat nooit van het gratis tegoed af. Een aanroep met sleutel wordt eerst geteld voor de minuut en de dag van die sleutel, dus een geweigerde aanroep met sleutel telt wel. Het antwoord zegt welke grens is bereikt, wanneer die terugzet en wat nog werkt: dezelfde zoekopdracht op resumebooster.work heeft niets nodig. De precieze woorden staan bij Fouten."
     },
     "tools": {
       "h": "Tools",
@@ -97,7 +98,7 @@
       "needsKey": "Sleutel of inloggen nodig",
       "notOnChatgpt": "Niet beschikbaar in ChatGPT",
       "readOnly": "Alleen lezen",
-      "writes": "Stuurt pas een e-mail nadat je bevestigt",
+      "writes": "Stuurt alleen de bevestigingsmail tot je erop klikt",
       "inputs": "Argumenten",
       "noInputs": "Geen argumenten.",
       "colName": "Naam",
@@ -147,7 +148,7 @@
         "retired-tool": "Een tool van de stopgezette sollicitatie-agent.",
         "missing-argument": "Een verplicht argument ontbreekt.",
         "alert-address": "Een e-mailadres dat geen e-mailadres is.",
-        "needs-a-key": "Een tool die een sleutel nodig heeft, aangeroepen zonder sleutel.",
+        "needs-a-key": "Een tool die een sleutel nodig heeft, zonder sleutel aangeroepen, terwijl inloggen via deze server uitstaat.",
         "key-unknown": "Een sleutel die de server niet herkent.",
         "key-revoked": "Een sleutel die is ingetrokken.",
         "key-rate-limited": "Een sleutel boven zijn limiet per minuut.",
@@ -190,9 +191,9 @@
       "fitAsk": "Hier is mijn cv. Hoe goed pas ik bij deze vacature, en wat mis ik?",
       "fitStep1": "get_job met de id van de vacature of de link op resumebooster.work, om de hele vacature te lezen.",
       "fitStep2": "Je AI vergelijkt de vacature met het cv in je chat. Zonder sleutel verlaat het cv je chat nooit.",
-      "fitStep3": "Met een gratis sleutel of als je bent ingelogd, scoort fit_resume het cv van 0-100 tegen open vacatures en noemt het de gevonden en ontbrekende termen. Het bewaart geen kopie van het cv.",
+      "fitStep3": "Met een gratis sleutel, of ingelogd vanuit Claude of Claude Code, geeft fit_resume het cv een score van 0 tot 100 tegen openstaande vacatures en noemt het de passende en ontbrekende termen. Er blijft geen kopie van het cv bewaard. ChatGPT biedt dit niet aan.",
       "trackH": "Een vacature bewaren en volgen",
-      "trackAsk": "Zet deze drie vacatures op een shortlist en vertel me volgende week welke nog open zijn.",
+      "trackAsk": "Zet deze drie vacatures op een lijst en vertel me, als ik het volgende week vraag, welke nog openstaan.",
       "trackStep1": "De server houdt geen bewaarde lijst bij: je AI bewaart de id's in je chat of je notities.",
       "trackStep2": "check_jobs_open met de id's. Het antwoord zegt welke open zijn en welke gesloten, en hoe de server dat weet.",
       "trackStep3": "create_job_alert, met een e-mailadres dat je opgeeft, mailt je nieuwe passende vacatures nadat je op de bevestigingslink klikt.",
@@ -213,10 +214,8 @@
       "colDate": "In main sinds",
       "historyNote": "Gelezen uit de eigen brongeschiedenis van de server."
     },
-    "notHere": {
-      "docsLink": "Lees de documentatie van de MCP-server →"
-    },
     "copy": "Kopiëren",
-    "copied": "Gekopieerd"
+    "copied": "Gekopieerd",
+    "copyFailed": "Kopiëren lukte niet: selecteer de tekst en kopieer hem zelf."
   }
 }

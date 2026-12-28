@@ -1,7 +1,7 @@
 {
   "mcpDocs": {
     "meta": {
-      "hubTitle": "Documentation — Resume Booster",
+      "hubTitle": "Documentation Resume Booster : serveur MCP et API",
       "hubDescription": "Documentation du serveur MCP et de l'API de données de Resume Booster : connectez Claude, ChatGPT ou Claude Code au site d'emploi depuis votre chat.",
       "mcpTitle": "Serveur MCP : outils, limites, erreurs — Resume Booster",
       "mcpDescription": "Le serveur MCP de Resume Booster : connecter Claude, ChatGPT ou Claude Code, le quota gratuit, chaque outil avec exemples, chaque erreur et sa solution."
@@ -46,19 +46,20 @@
       "does3": "Vérifie si les offres que vous avez gardées sont encore ouvertes, pour ne jamais courir après un poste qui n'existe plus.",
       "does4": "Lit le formulaire de candidature de l'employeur, quand son système de recrutement en publie un, et dit qui répond à chaque question.",
       "does5": "Montre l'historique de recrutement d'un employeur sur notre site, crée une alerte e-mail gratuite pour les nouvelles offres et fabrique un site d'emploi pour un site web.",
-      "does6": "Avec une clé gratuite ou une connexion : note votre CV par rapport aux offres ouvertes ({{free}} notations par jour).",
+      "does6": "Avec une clé gratuite, ou une connexion depuis Claude ou Claude Code : note votre CV par rapport aux offres ouvertes ({{free}} notations par jour). ChatGPT ne le propose pas.",
       "doesNotH": "Ce qu'il ne fait pas",
-      "doesNot1": "Il ne postule jamais à votre place. Il n'envoie jamais de formulaire, ne crée pas de compte chez un employeur, ne saisit pas de mot de passe et ne résout pas de CAPTCHA : c'est vous qui cliquez sur Envoyer sur le site de l'employeur.",
+      "doesNot1": "Il n'envoie jamais de candidature. Il ne soumet jamais de formulaire, ne crée pas de compte chez un employeur, ne saisit pas de mot de passe et ne résout pas de CAPTCHA : c'est vous qui cliquez sur Envoyer, sur le site de l'employeur.",
       "doesNot2": "Il ne garde aucune liste d'offres sauvegardées. Votre IA garde les identifiants des offres dans votre chat ; le serveur les revérifie quand on le lui demande.",
       "doesNot3": "Il ne garde aucune copie d'un CV qu'il note, et aucun outil sans clé n'accepte de CV.",
-      "doesNot4": "Il n'envoie aucun e-mail sauf si vous demandez une alerte, et seulement après que vous avez cliqué sur le lien de confirmation.",
+      "doesNot4": "Il n'envoie aucun e-mail sauf si vous demandez une alerte, et alors rien d'autre que l'e-mail de confirmation tant que vous n'avez pas cliqué dessus.",
       "countLine": "{{tools}} outils, lus sur le serveur lui-même (build {{build}}) : {{keyless}} d'entre eux répondent sans aucune clé."
     },
     "quick": {
       "h": "Démarrage rapide",
-      "lead": "Choisissez votre application. Chacune n'a besoin que de l'adresse ci-dessus ; les outils gratuits marchent tout de suite, sans clé ni compte.",
+      "lead": "Choisissez l'application que vous utilisez. Chacune n'a besoin que de l'adresse ci-dessus. Dans Claude et Claude Code, les outils gratuits marchent tout de suite, sans clé ni compte ; ChatGPT demande un forfait qui peut ajouter un connecteur personnalisé, comme l'indiquent ses étapes ci-dessous.",
       "moreSteps": "Les mêmes étapes, avec un bouton qui teste le serveur : /agents",
       "checked": "Étapes vérifiées sur la page de l'éditeur le {{date}} :",
+      "noChecked": "Ce sont les étapes de la page /agents ; elles n'ont pas de date de vérification propre. La page de l'éditeur :",
       "verify": "Comment savoir que ça a marché :",
       "signInH": "Se connecter",
       "firstAsk": "Puis demandez par exemple :"
@@ -77,18 +78,18 @@
       "fromChatgptNobody": "Appels ChatGPT qui ne nomment personne, ensemble",
       "fromOther": "Claude Code et toutes les autres applications, ensemble",
       "fromOtherConnection": "Claude Code et toutes les autres applications, par connexion internet",
-      "formsBody": "La lecture d'un formulaire de candidature (apply_myself) a son propre quota, {{forms}} lectures par jour, et ne consomme donc jamais une recherche. board_stats et make_job_board_widget ne sont jamais comptés.",
+      "formsBody": "Lire un formulaire de candidature (apply_myself) a son propre quota, il ne consomme donc jamais de recherche : {{forms}} lectures par jour pour tout le monde, réparties en {{claude}} pour Claude, {{chatgpt}} pour ChatGPT et {{other}} pour toutes les autres applications ; chaque personne dans ChatGPT et chaque autre connexion en reçoit {{perBucket}}. board_stats et make_job_board_widget ne sont jamais comptés.",
       "pageBody": "Sans clé, une recherche renvoie {{rows}} offres par page, jusqu'à l'offset {{offset}}, et check_jobs_open accepte {{ids}} identifiants par appel.",
       "keyH": "Une clé gratuite",
       "keyBody": "Une clé gratuite depuis la page de l'API de données porte le quota à {{quota}} appels par jour à {{rate}} par minute, des pages jusqu'à {{keyedRows}} offres jusqu'à l'offset {{keyedOffset}}, vérifie {{keyedIds}} identifiants par appel et ouvre fit_resume. Il suffit d'une adresse e-mail que vous confirmez.",
       "keyHow": "Claude Code et les autres applications qui peuvent envoyer un en-tête l'utilisent sous la forme Authorization: Bearer <key> ou x-api-key: <key>. Claude et ChatGPT n'ont pas de champ pour une clé.",
       "getKey": "Obtenir une clé gratuite",
       "signInH": "Se connecter",
-      "signInBody": "Claude et ChatGPT vous connectent au lieu de prendre une clé, mais seulement tant que la connexion du serveur est activée. Tant qu'elle est désactivée, un outil qui a besoin de votre compte répond par un texte et les outils sans clé continuent de marcher. La page de configuration montre l'état du jour.",
+      "signInBody": "Claude et ChatGPT n'ont pas de champ pour une clé : ils vous connectent à la place, mais seulement tant que la connexion du serveur est activée. Quand elle est désactivée, un outil qui a besoin de votre compte répond par un message et les outils sans clé continuent de marcher. Se connecter depuis ChatGPT n'ajoute ni fit_resume ni key_status : ChatGPT ne les propose jamais. La page de configuration indique l'état du jour.",
       "fitH": "Notation du CV",
       "fitBody": "fit_resume note {{free}} fois par jour avec une clé gratuite confirmée ou un compte dont l'e-mail est vérifié, et {{full}} fois par jour avec un compte qui a une offre payante.",
       "limitH": "À la limite",
-      "limitBody": "Un appel refusé n'est jamais décompté. La réponse dit quelle limite est atteinte, quand elle repart et ce qui marche encore : la même recherche sur resumebooster.work ne demande rien. Le texte exact est dans Erreurs."
+      "limitBody": "Un appel sans clé refusé n'est jamais décompté du quota gratuit. Un appel avec clé est d'abord compté sur la minute et la journée de cette clé : un appel avec clé refusé compte donc quand même. La réponse indique la limite atteinte, quand elle se réinitialise et ce qui marche encore : la même recherche sur resumebooster.work ne demande rien. Le texte exact est dans Erreurs."
     },
     "tools": {
       "h": "Outils",
@@ -97,7 +98,7 @@
       "needsKey": "Nécessite une clé ou une connexion",
       "notOnChatgpt": "Non proposé dans ChatGPT",
       "readOnly": "Lecture seule",
-      "writes": "Envoie un e-mail seulement après votre confirmation",
+      "writes": "N'envoie que l'e-mail de confirmation tant que vous n'avez pas cliqué",
       "inputs": "Arguments",
       "noInputs": "Aucun argument.",
       "colName": "Nom",
@@ -147,7 +148,7 @@
         "retired-tool": "Un outil de l'ancien agent de candidature, retiré.",
         "missing-argument": "Un argument obligatoire manque.",
         "alert-address": "Une adresse e-mail qui n'en est pas une.",
-        "needs-a-key": "Un outil qui demande une clé, appelé sans clé.",
+        "needs-a-key": "Un outil qui demande une clé, appelé sans clé, pendant que la connexion via ce serveur est désactivée.",
         "key-unknown": "Une clé que le serveur ne reconnaît pas.",
         "key-revoked": "Une clé qui a été révoquée.",
         "key-rate-limited": "Une clé au-delà de sa limite par minute.",
@@ -190,9 +191,9 @@
       "fitAsk": "Voici mon CV. Est-ce que je corresponds à ce poste, et qu'est-ce qui me manque ?",
       "fitStep1": "get_job avec l'identifiant de l'offre ou son lien resumebooster.work, pour lire toute l'offre.",
       "fitStep2": "Votre IA compare l'offre avec le CV de votre chat. Sans clé, le CV ne quitte jamais votre chat.",
-      "fitStep3": "Avec une clé gratuite ou une connexion, fit_resume note le CV de 0 à 100 par rapport aux offres ouvertes et cite les termes trouvés et manquants. Il ne garde aucune copie du CV.",
+      "fitStep3": "Avec une clé gratuite, ou une connexion depuis Claude ou Claude Code, fit_resume note le CV de 0 à 100 par rapport aux offres ouvertes et nomme les termes trouvés et manquants. Il ne garde aucune copie du CV. ChatGPT ne le propose pas.",
       "trackH": "Garder et suivre une offre",
-      "trackAsk": "Garde ces trois offres dans une liste et dis-moi la semaine prochaine lesquelles sont encore ouvertes.",
+      "trackAsk": "Garde ces trois offres dans une liste et, quand je te demanderai la semaine prochaine, dis-moi lesquelles sont encore ouvertes.",
       "trackStep1": "Le serveur ne garde aucune liste : votre IA garde les identifiants dans votre chat ou vos notes.",
       "trackStep2": "check_jobs_open avec les identifiants. Il répond lesquelles sont ouvertes et lesquelles sont fermées, et comment il le sait.",
       "trackStep3": "create_job_alert, avec une adresse e-mail que vous lui donnez, vous envoie les nouvelles offres correspondantes après que vous avez cliqué sur son lien de confirmation.",
@@ -213,10 +214,8 @@
       "colDate": "Arrivé dans main",
       "historyNote": "Lu dans l'historique du code source du serveur lui-même."
     },
-    "notHere": {
-      "docsLink": "Lire la documentation du serveur MCP →"
-    },
     "copy": "Copier",
-    "copied": "Copié"
+    "copied": "Copié",
+    "copyFailed": "Copie impossible : sélectionnez le texte et copiez-le vous-même."
   }
 }

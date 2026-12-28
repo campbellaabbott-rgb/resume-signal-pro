@@ -1,7 +1,7 @@
 {
   "mcpDocs": {
     "meta": {
-      "hubTitle": "Docs — Resume Booster",
+      "hubTitle": "Resume Booster docs: MCP server, AI setup and data API",
       "hubDescription": "Documentation for Resume Booster's MCP server and data API: connect Claude, ChatGPT or Claude Code to the live job board and search it from your chat.",
       "mcpTitle": "MCP server docs: tools, limits, errors — Resume Booster",
       "mcpDescription": "How Resume Booster's MCP server works: connect Claude, ChatGPT or Claude Code, the free allowance, every tool with examples, and every error with its fix."
@@ -46,19 +46,20 @@
       "does3": "Checks whether the jobs you saved are still open, so you never chase a role that is gone.",
       "does4": "Reads the employer's own application form, where its hiring system publishes one, and says who answers each question.",
       "does5": "Shows an employer's hiring record on our board, sets up a free email alert for new jobs, and makes a job board for a website.",
-      "does6": "With a free key or a sign-in: scores your résumé against open jobs ({{free}} scorings a day).",
+      "does6": "With a free key, or a sign-in from Claude or Claude Code: scores your résumé against open jobs ({{free}} scorings a day). ChatGPT does not offer it.",
       "doesNotH": "What it does not do",
-      "doesNot1": "It never applies for you. It never submits a form, creates an account with an employer, enters a password or solves a CAPTCHA: you press Submit on the employer's site.",
+      "doesNot1": "It never sends an application. It never submits a form, creates an account with an employer, enters a password or solves a CAPTCHA: you press Submit on the employer's site.",
       "doesNot2": "It keeps no list of saved jobs. Your AI keeps the job ids in your chat; the server re-checks them when asked.",
       "doesNot3": "It keeps no copy of a résumé it scores, and no keyless tool takes a résumé at all.",
-      "doesNot4": "It sends no email unless you ask for an alert, and then only after you click the confirmation link.",
+      "doesNot4": "It sends no email unless you ask for an alert, and then nothing but the confirmation email until you click it.",
       "countLine": "{{tools}} tools, read from the server itself (build {{build}}): {{keyless}} of them answer with no key at all."
     },
     "quick": {
       "h": "Quick start",
-      "lead": "Pick the app you use. Each one needs only the address above; the free tools work at once, with no key and no account.",
+      "lead": "Pick the app you use. Each one needs only the address above. In Claude and Claude Code the free tools work at once, with no key and no account; ChatGPT needs a plan that can add a custom connector, as its steps below say.",
       "moreSteps": "The same steps, with a button that tests the server: /agents",
       "checked": "Steps checked against the vendor's own page on {{date}}:",
+      "noChecked": "These are the steps the /agents page shows; they carry no checked date of their own. The vendor's own page:",
       "verify": "How you know it worked:",
       "signInH": "Signing in",
       "firstAsk": "Then ask something like:"
@@ -77,18 +78,18 @@
       "fromChatgptNobody": "ChatGPT calls that name nobody, together",
       "fromOther": "Claude Code and every other app, all together",
       "fromOtherConnection": "Claude Code and every other app, each internet connection",
-      "formsBody": "Reading an application form (apply_myself) has a pool of its own, {{forms}} reads a day, so it never spends a search. board_stats and make_job_board_widget are never counted.",
+      "formsBody": "Reading an application form (apply_myself) has a pool of its own, so it never spends a search: {{forms}} reads a day shared by everyone, split {{claude}} for Claude, {{chatgpt}} for ChatGPT and {{other}} for every other app; each ChatGPT person and each other connection gets {{perBucket}} of its part. board_stats and make_job_board_widget are never counted.",
       "pageBody": "Without a key a search returns {{rows}} jobs a page, up to offset {{offset}}, and check_jobs_open takes {{ids}} ids a call.",
       "keyH": "A free key",
       "keyBody": "A free key from the data API page raises the allowance to {{quota}} calls a day at {{rate}} a minute, pages up to {{keyedRows}} jobs to offset {{keyedOffset}}, checks {{keyedIds}} ids a call and opens fit_resume. It needs only an email address that you confirm.",
       "keyHow": "Claude Code and other apps that can send a header use it as Authorization: Bearer <key> or x-api-key: <key>. Claude and ChatGPT have no field for a key.",
       "getKey": "Get a free key",
       "signInH": "Signing in",
-      "signInBody": "Claude and ChatGPT sign you in instead of taking a key, but only while the server's sign-in is switched on. While it is off, a tool that needs your account answers in words and the keyless tools keep working. The setup page shows today's state.",
+      "signInBody": "Claude and ChatGPT have no field for a key, so they sign you in instead, but only while the server's sign-in is switched on. While it is off, a tool that needs your account answers in words and the keyless tools keep working. Signing in from ChatGPT does not add fit_resume or key_status: ChatGPT is never offered them. The setup page shows today's state.",
       "fitH": "Résumé scoring",
       "fitBody": "fit_resume scores {{free}} times a day on a confirmed free key or an account that proved its email, and {{full}} times a day on an account with a paid plan.",
       "limitH": "At the limit",
-      "limitBody": "A refused call is never charged. The answer says which limit it hit, when it resets, and what still works: the same search on resumebooster.work needs nothing. The exact words are in Errors."
+      "limitBody": "A refused keyless call is never charged against the free allowance. A call with a key is counted against that key's minute and day before anything else, so a refused keyed call still counts. The answer says which limit it hit, when it resets, and what still works: the same search on resumebooster.work needs nothing. The exact words are in Errors."
     },
     "tools": {
       "h": "Tools",
@@ -97,7 +98,7 @@
       "needsKey": "Needs a key or a sign-in",
       "notOnChatgpt": "Not offered in ChatGPT",
       "readOnly": "Read-only",
-      "writes": "Sends an email only after you confirm",
+      "writes": "Sends nothing but the confirmation email until you click it",
       "inputs": "Arguments",
       "noInputs": "No arguments.",
       "colName": "Name",
@@ -147,7 +148,7 @@
         "retired-tool": "A tool of the retired apply agent.",
         "missing-argument": "A required argument is missing.",
         "alert-address": "An email address that is not one.",
-        "needs-a-key": "A tool that needs a key, called with none.",
+        "needs-a-key": "A tool that needs a key, called with none, while sign-in through this server is off.",
         "key-unknown": "A key the server does not recognise.",
         "key-revoked": "A key that was revoked.",
         "key-rate-limited": "A key over its per-minute rate.",
@@ -190,9 +191,9 @@
       "fitAsk": "Here is my résumé. How well do I fit this job, and what am I missing?",
       "fitStep1": "get_job with the job's id or its resumebooster.work link, to read the whole posting.",
       "fitStep2": "Your AI compares the posting with the résumé in your chat. With no key, the résumé never leaves your chat.",
-      "fitStep3": "With a free key or a sign-in, fit_resume scores the résumé 0-100 against open jobs and names the matched and missing terms. It keeps no copy of the résumé.",
+      "fitStep3": "With a free key, or a sign-in from Claude or Claude Code, fit_resume scores the résumé 0-100 against open jobs and names the matched and missing terms. It keeps no copy of the résumé. ChatGPT does not offer it.",
       "trackH": "Save and track a job",
-      "trackAsk": "Keep these three jobs on a shortlist and tell me which are still open next week.",
+      "trackAsk": "Keep these three jobs on a shortlist, and when I ask next week, tell me which are still open.",
       "trackStep1": "The server keeps no saved list: your AI keeps the ids in your chat or your notes.",
       "trackStep2": "check_jobs_open with the ids. It answers which are open and which closed, and how it knows.",
       "trackStep3": "create_job_alert, with an email address you give it, emails you new matching jobs after you click its confirmation link.",
@@ -213,10 +214,8 @@
       "colDate": "Reached main",
       "historyNote": "Read from the server's own source history."
     },
-    "notHere": {
-      "docsLink": "Read the MCP server docs →"
-    },
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "copyFailed": "Could not copy: select the text and copy it yourself."
   }
 }

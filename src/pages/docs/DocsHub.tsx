@@ -8,19 +8,22 @@ import { SEO } from "@/components/seo/SEO";
 import { PageJsonLd } from "@/components/seo/PageJsonLd";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { DocsCrumbs } from "@/components/docs/DocsParts";
-import { DOCS_HEAD, DOCS_HUB_CRUMBS, docsJsonLd } from "@/data/mcp-docs/seo";
+import { DocsCrumbs } from "@/components/docs/DocsCrumbs";
+import { docsCrumbs, docsHead, docsHeadText, docsJsonLd } from "@/data/mcp-docs/seo";
 import { DOCS_HUB_CARDS } from "./hub-cards";
 
 const ICONS = { mcp: BookOpen, agents: Bot, apply: FileText, dataApi: Database } as const;
 
 export default function DocsHub() {
   const { t } = useTranslation();
-  const crumbs = DOCS_HUB_CRUMBS.map((c, i) => ({ name: t(`mcpDocs.crumbs.${["home", "docs"][i]}`, c.name), path: c.path }));
+  // The head is built from t(), never from the shard file: this chunk loads no tool data and no JSON.
+  const T = docsHeadText((k) => t(`mcpDocs.${k}`));
+  const head = docsHead("hub", T);
+  const crumbs = docsCrumbs("hub", T);
   return (
     <>
-      <SEO title={DOCS_HEAD.hub.title} description={DOCS_HEAD.hub.description} path={DOCS_HEAD.hub.path} />
-      <PageJsonLd blocks={docsJsonLd("hub")} />
+      <SEO title={head.title} description={head.description} path={head.path} />
+      <PageJsonLd blocks={docsJsonLd("hub", T)} />
       <Header />
       <main className="min-h-screen pt-24 pb-20">
         <div className="container max-w-4xl">

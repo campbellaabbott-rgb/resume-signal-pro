@@ -23,7 +23,7 @@ import { PageJsonLd } from "@/components/seo/PageJsonLd";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { TaggedText } from "@/components/home/TaggedText";
-import { DocsCode, DocsCrumbs, DocsSection, DocsToc, MarkedText } from "@/components/docs/DocsParts";
+import { DocsCode, DocsCrumbs, DocsSection, DocsToc, DocsTocMobile, MarkedText, useHashScroll } from "@/components/docs/DocsParts";
 import { McpToolReference } from "@/components/docs/McpToolReference";
 import { McpErrorTable } from "@/components/docs/McpErrorTable";
 import { MCP_PAGE_HOSTS, MCP_ADD_TO_CLAUDE_LIVE, MCP_EXAMPLE_QUESTION, type McpHost } from "@/config/mcp-tools";
@@ -31,10 +31,9 @@ import { MCP_PRIVACY_ROWS } from "@/config/mcp-privacy";
 import { MCP_URL } from "@/lib/mcp-test";
 import { MCP_PROTOCOL_VERSIONS } from "../../../supabase/functions/agent-mcp/protocol";
 import { count as fmtCount, date as fmtDate } from "@/lib/format";
-import { MCP_DOCS_FN_BUILD, MCP_DOCS_KEYLESS_TOOLS, MCP_DOCS_LIMITS, MCP_DOCS_TOOLS, MCP_DOCS_VERSIONS } from "@/data/mcp-docs";
-import { DOCS_HEAD, DOCS_MCP_CRUMBS, docsJsonLd } from "@/data/mcp-docs/seo";
+import { MCP_DOCS_FN_BUILD, MCP_DOCS_KEYLESS_TOOLS, MCP_DOCS_LIMITS, MCP_DOCS_MODIFIED, MCP_DOCS_TOOLS, MCP_DOCS_VERSIONS } from "@/data/mcp-docs";
+import { docsCrumbs, docsHead, docsHeadText, docsJsonLd } from "@/data/mcp-docs/seo";
 import { MCP_DOCS_SECTIONS } from "./sections";
-import en from "@/i18n/shards/mcp-docs/en.json";
 
 /** A date the vendor's page was read, as the reader's language writes it. */
 const readOn = (day: string, lng: string) =>
@@ -93,9 +92,11 @@ function HostQuickStart({ host }: { host: McpHost }) {
         </details>
       )}
       <p className="text-sm mt-3"><span className="font-medium text-foreground">{t("mcpDocs.quick.verify", "How you know it worked:")}</span> <MarkedText text={host.verify} className="text-muted-foreground" /></p>
-      {host.checked && host.docs[0] && (
-        <p className="text-xs text-muted-foreground mt-2">
-          {t("mcpDocs.quick.checked", "Steps checked against the vendor's own page on {{date}}:", { date: readOn(host.checked, lng) })}{" "}
+      {host.docs[0] && (
+        <p className="text-xs text-muted-foreground mt-2" data-steps-checked={host.checked ?? "agents"}>
+          {host.checked
+            ? t("mcpDocs.quick.checked", "Steps checked against the vendor's own page on {{date}}:", { date: readOn(host.checked, lng) })
+            : t("mcpDocs.quick.noChecked", "These are the /agents page's steps, with no checked date of their own; the vendor's own page:")}{" "}
           <a href={host.docs[0]} className="text-primary hover:underline">{new URL(host.docs[0]).hostname}</a>
         </p>
       )}
@@ -168,23 +169,27 @@ export default function McpDocs() {
   const lng = i18n.language || "en";
   const n = (x: number) => fmtCount(x, { lng });
   const L = MCP_DOCS_LIMITS;
-  const crumbs = DOCS_MCP_CRUMBS.map((c, i) => ({ name: t(`mcpDocs.crumbs.${["home", "docs", "mcp"][i]}`, c.name), path: c.path }));
+  const T = docsHeadText((k) => t(`mcpDocs.${k}`));
+  const head = docsHead("mcp", T);
+  const crumbs = docsCrumbs("mcp", T);
+  useHashScroll();
   const toc = MCP_DOCS_SECTIONS.map((s) => ({ id: s, label: t(`mcpDocs.nav.${s === "quick-start" ? "quickStart" : s}`) }));
   const versions = MCP_DOCS_VERSIONS.slice(0, 12);
   return (
     <>
-      <SEO title={DOCS_HEAD.mcp.title} description={DOCS_HEAD.mcp.description} path={DOCS_HEAD.mcp.path} />
-      <PageJsonLd blocks={docsJsonLd("mcp")} />
+      <SEO title={head.title} description={head.description} path={head.path} />
+      <PageJsonLd blocks={docsJsonLd("mcp", T, { modified: MCP_DOCS_MODIFIED, version: MCP_DOCS_FN_BUILD })} />
       <Header />
       <main className="min-h-screen pt-24 pb-20">
         <div className="container max-w-6xl">
           <DocsCrumbs items={crumbs} />
+          <DocsTocMobile items={toc} />
           <div className="grid lg:grid-cols-[13rem_minmax(0,1fr)] gap-10">
             <aside className="hidden lg:block"><div className="sticky top-24"><DocsToc items={toc} /></div></aside>
             <div className="min-w-0">
               {/* ── overview ── */}
               <section id="overview" aria-labelledby="overview-h" className="scroll-mt-24 pb-8">
-                <h1 id="overview-h" className="text-3xl md:text-4xl font-bold mb-3">{t("mcpDocs.overview.h1", en.mcpDocs.overview.h1)}</h1>
+                <h1 id="overview-h" className="text-3xl md:text-4xl font-bold mb-3">{T.mcpH1}</h1>
                 <p className="text-lg text-muted-foreground mb-5">{t("mcpDocs.overview.lead")}</p>
                 <p className="text-sm font-medium mb-1">{t("mcpDocs.overview.addressLabel", "The server address")}</p>
                 <DocsCode code={MCP_URL} label={t("mcpDocs.overview.addressLabel", "The server address")} />
@@ -221,7 +226,7 @@ export default function McpDocs() {
                 <h3 className="text-lg font-semibold mb-2">{t("mcpDocs.access.keylessH")}</h3>
                 <p className="text-sm text-muted-foreground">{t("mcpDocs.access.keylessBody", { keyless: MCP_DOCS_KEYLESS_TOOLS.length, overall: n(L.overall) })}</p>
                 <LimitsTable />
-                <p className="text-sm text-muted-foreground mb-2">{t("mcpDocs.access.formsBody", { forms: n(L.forms) })}</p>
+                <p className="text-sm text-muted-foreground mb-2">{t("mcpDocs.access.formsBody", { forms: n(L.forms), claude: n(L.formsClaude), chatgpt: n(L.formsChatgpt), other: n(L.formsOther), perBucket: n(L.formsPerBucket) })}</p>
                 <p className="text-sm text-muted-foreground mb-6">{t("mcpDocs.access.pageBody", { rows: n(L.rows), offset: n(L.offset), ids: n(L.ids) })}</p>
                 <h3 className="text-lg font-semibold mb-2 flex items-center gap-2"><KeyRound className="w-4 h-4 text-primary" /> {t("mcpDocs.access.keyH")}</h3>
                 <p className="text-sm text-muted-foreground mb-2">{t("mcpDocs.access.keyBody", { quota: n(L.quota), rate: n(L.rate), keyedRows: n(L.keyedRows), keyedOffset: n(L.keyedOffset), keyedIds: n(L.keyedIds) })}</p>

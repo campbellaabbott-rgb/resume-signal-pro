@@ -1,7 +1,7 @@
 {
   "mcpDocs": {
     "meta": {
-      "hubTitle": "Documentación — Resume Booster",
+      "hubTitle": "Documentación de Resume Booster: servidor MCP y API",
       "hubDescription": "Documentación del servidor MCP y la API de datos de Resume Booster: conecta Claude, ChatGPT o Claude Code a la bolsa de empleo y busca desde tu chat.",
       "mcpTitle": "Servidor MCP: herramientas, límites, errores",
       "mcpDescription": "Cómo funciona el servidor MCP de Resume Booster: conecta Claude, ChatGPT o Claude Code, el cupo gratis, cada herramienta con ejemplos y cada error."
@@ -46,19 +46,20 @@
       "does3": "Comprueba si los empleos que guardaste siguen abiertos, para que nunca persigas un puesto que ya no existe.",
       "does4": "Lee el formulario de solicitud del propio empleador, cuando su sistema de contratación publica uno, y dice quién responde cada pregunta.",
       "does5": "Muestra el historial de contratación de un empleador en nuestra bolsa, crea una alerta gratis por email de nuevos empleos y hace una bolsa de empleo para un sitio web.",
-      "does6": "Con una clave gratis o iniciando sesión: puntúa tu currículum frente a empleos abiertos ({{free}} puntuaciones al día).",
+      "does6": "Con una clave gratuita, o iniciando sesión desde Claude o Claude Code: puntúa tu currículum frente a empleos abiertos ({{free}} puntuaciones al día). ChatGPT no lo ofrece.",
       "doesNotH": "Qué no hace",
-      "doesNot1": "Nunca se postula por ti. Nunca envía un formulario, crea una cuenta con un empleador, introduce una contraseña ni resuelve un CAPTCHA: tú pulsas Enviar en el sitio del empleador.",
+      "doesNot1": "Nunca envía una candidatura. Nunca envía un formulario, crea una cuenta con una empresa, introduce una contraseña ni resuelve un CAPTCHA: el botón Enviar lo pulsas tú, en el sitio de la empresa.",
       "doesNot2": "No guarda ninguna lista de empleos. Tu IA guarda los ids de los empleos en tu chat; el servidor los vuelve a comprobar cuando se le pide.",
       "doesNot3": "No guarda copia de ningún currículum que puntúa, y ninguna herramienta sin clave acepta un currículum.",
-      "doesNot4": "No envía ningún email salvo que pidas una alerta, y solo después de que hagas clic en el enlace de confirmación.",
+      "doesNot4": "No envía ningún correo salvo que pidas una alerta, y entonces solo el correo de confirmación hasta que hagas clic en él.",
       "countLine": "{{tools}} herramientas, leídas del propio servidor (build {{build}}): {{keyless}} de ellas responden sin ninguna clave."
     },
     "quick": {
       "h": "Inicio rápido",
-      "lead": "Elige la app que usas. Cada una solo necesita la dirección de arriba; las herramientas gratis funcionan al momento, sin clave y sin cuenta.",
+      "lead": "Elige la app que usas. Cada una solo necesita la dirección de arriba. En Claude y Claude Code las herramientas gratuitas funcionan al momento, sin clave ni cuenta; ChatGPT necesita un plan que pueda añadir un conector personalizado, como explican sus pasos más abajo.",
       "moreSteps": "Los mismos pasos, con un botón que prueba el servidor: /agents",
       "checked": "Pasos comprobados con la página del propio proveedor el {{date}}:",
+      "noChecked": "Son los pasos que muestra la página /agents; no tienen fecha de comprobación propia. La página del proveedor:",
       "verify": "Cómo saber que funcionó:",
       "signInH": "Iniciar sesión",
       "firstAsk": "Después pregunta algo como:"
@@ -77,18 +78,18 @@
       "fromChatgptNobody": "Llamadas de ChatGPT que no nombran a nadie, en conjunto",
       "fromOther": "Claude Code y todas las demás apps, en conjunto",
       "fromOtherConnection": "Claude Code y todas las demás apps, por cada conexión a internet",
-      "formsBody": "Leer un formulario de solicitud (apply_myself) tiene su propio cupo, {{forms}} lecturas al día, así que nunca gasta una búsqueda. board_stats y make_job_board_widget nunca se cuentan.",
+      "formsBody": "Leer un formulario de candidatura (apply_myself) tiene su propio cupo, así que nunca gasta una búsqueda: {{forms}} lecturas al día para todos, repartidas en {{claude}} para Claude, {{chatgpt}} para ChatGPT y {{other}} para el resto de apps; cada persona en ChatGPT y cada otra conexión recibe {{perBucket}} de su parte. board_stats y make_job_board_widget nunca cuentan.",
       "pageBody": "Sin clave, una búsqueda devuelve {{rows}} empleos por página, hasta el offset {{offset}}, y check_jobs_open acepta {{ids}} ids por llamada.",
       "keyH": "Una clave gratis",
       "keyBody": "Una clave gratis de la página de la API de datos sube el cupo a {{quota}} llamadas al día a {{rate}} por minuto, páginas de hasta {{keyedRows}} empleos hasta el offset {{keyedOffset}}, comprueba {{keyedIds}} ids por llamada y abre fit_resume. Solo necesita una dirección de email que confirmes.",
       "keyHow": "Claude Code y otras apps que pueden enviar un encabezado la usan como Authorization: Bearer <key> o x-api-key: <key>. Claude y ChatGPT no tienen campo para una clave.",
       "getKey": "Obtener una clave gratis",
       "signInH": "Iniciar sesión",
-      "signInBody": "Claude y ChatGPT te hacen iniciar sesión en lugar de pedir una clave, pero solo mientras el inicio de sesión del servidor está activado. Mientras está desactivado, una herramienta que necesita tu cuenta responde con texto y las herramientas sin clave siguen funcionando. La página de configuración muestra el estado de hoy.",
+      "signInBody": "Claude y ChatGPT no tienen un campo para la clave, así que te piden iniciar sesión, pero solo mientras el inicio de sesión del servidor está activado. Mientras está desactivado, una herramienta que necesita tu cuenta responde con un mensaje y las herramientas sin clave siguen funcionando. Iniciar sesión desde ChatGPT no añade fit_resume ni key_status: ChatGPT nunca los ofrece. La página de configuración muestra el estado de hoy.",
       "fitH": "Puntuación del currículum",
       "fitBody": "fit_resume puntúa {{free}} veces al día con una clave gratis confirmada o una cuenta que verificó su email, y {{full}} veces al día con una cuenta con plan de pago.",
       "limitH": "Al llegar al límite",
-      "limitBody": "Una llamada rechazada nunca se cobra. La respuesta dice qué límite alcanzó, cuándo se reinicia y qué sigue funcionando: la misma búsqueda en resumebooster.work no necesita nada. El texto exacto está en Errores."
+      "limitBody": "Una llamada sin clave rechazada nunca se descuenta del cupo gratuito. Una llamada con clave se cuenta primero en el minuto y el día de esa clave, así que una llamada con clave rechazada sí cuenta. La respuesta dice qué límite alcanzó, cuándo se reinicia y qué sigue funcionando: la misma búsqueda en resumebooster.work no necesita nada. El texto exacto está en Errores."
     },
     "tools": {
       "h": "Herramientas",
@@ -97,7 +98,7 @@
       "needsKey": "Necesita una clave o iniciar sesión",
       "notOnChatgpt": "No disponible en ChatGPT",
       "readOnly": "Solo lectura",
-      "writes": "Envía un email solo después de que confirmes",
+      "writes": "Solo envía el correo de confirmación hasta que hagas clic en él",
       "inputs": "Argumentos",
       "noInputs": "Sin argumentos.",
       "colName": "Nombre",
@@ -147,7 +148,7 @@
         "retired-tool": "Una herramienta del agente de solicitudes retirado.",
         "missing-argument": "Falta un argumento obligatorio.",
         "alert-address": "Una dirección de email que no es válida.",
-        "needs-a-key": "Una herramienta que necesita clave, llamada sin ninguna.",
+        "needs-a-key": "Una herramienta que necesita clave, llamada sin ella, mientras el inicio de sesión a través de este servidor está desactivado.",
         "key-unknown": "Una clave que el servidor no reconoce.",
         "key-revoked": "Una clave que fue revocada.",
         "key-rate-limited": "Una clave por encima de su límite por minuto.",
@@ -190,9 +191,9 @@
       "fitAsk": "Aquí está mi currículum. ¿Cuánto encajo en este empleo y qué me falta?",
       "fitStep1": "get_job con el id del empleo o su enlace de resumebooster.work, para leer la oferta completa.",
       "fitStep2": "Tu IA compara la oferta con el currículum de tu chat. Sin clave, el currículum nunca sale de tu chat.",
-      "fitStep3": "Con una clave gratis o iniciando sesión, fit_resume puntúa el currículum de 0 a 100 frente a empleos abiertos y nombra los términos que coinciden y los que faltan. No guarda copia del currículum.",
+      "fitStep3": "Con una clave gratuita, o iniciando sesión desde Claude o Claude Code, fit_resume puntúa el currículum de 0 a 100 frente a empleos abiertos y nombra los términos que coinciden y los que faltan. No guarda copia del currículum. ChatGPT no lo ofrece.",
       "trackH": "Guarda y sigue un empleo",
-      "trackAsk": "Guarda estos tres empleos en una lista corta y dime la semana que viene cuáles siguen abiertos.",
+      "trackAsk": "Guarda estos tres empleos en una lista y, cuando te pregunte la semana que viene, dime cuáles siguen abiertos.",
       "trackStep1": "El servidor no guarda ninguna lista: tu IA guarda los ids en tu chat o en tus notas.",
       "trackStep2": "check_jobs_open con los ids. Responde cuáles están abiertos y cuáles cerrados, y cómo lo sabe.",
       "trackStep3": "create_job_alert, con una dirección de email que le des, te envía nuevos empleos que encajan después de que hagas clic en su enlace de confirmación.",
@@ -213,10 +214,8 @@
       "colDate": "Llegó a main",
       "historyNote": "Leído del propio historial de código del servidor."
     },
-    "notHere": {
-      "docsLink": "Lee la documentación del servidor MCP →"
-    },
     "copy": "Copiar",
-    "copied": "Copiado"
+    "copied": "Copiado",
+    "copyFailed": "No se pudo copiar: selecciona el texto y cópialo tú."
   }
 }
