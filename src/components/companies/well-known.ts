@@ -28,13 +28,11 @@
  *     referral19, Morgan Stanley private, Boeing TAP2, J&J
  *     NonCompetetiveHiring, Wells Fargo targeted).
  *   - Only an employer whose board is its own hiring: left out 2026-12-27
- *     were LinkedIn (the carried board, SmartRecruiters "LinkedIn3", is not
- *     LinkedIn's own careers site, so not proven to be the employer's),
- *     Domino's (store roles numbered by location; most Domino's stores are
- *     franchise-run and the sampled postings never say which, so the employer
- *     of a role cannot be named honestly), Disney (19 open roles, too few
- *     for a household name to stand for its hiring) and Duolingo (a board
- *     name two hiring systems share).
+ *     was Domino's (store roles numbered by location; most Domino's stores
+ *     are franchise-run and the sampled postings never say which, so the
+ *     employer of a role cannot be named honestly). LinkedIn, Disney and
+ *     Duolingo are in by owner decision 2026-12-27, each with its basis on
+ *     its entry.
  *   - At run time an entry with no open role, or that no reader can count,
  *     is skipped, never shown with a 0.
  * Checked against the live facet of 2026-12-27 (as_of 19:22 UTC).
@@ -59,6 +57,8 @@ export const WELL_KNOWN: readonly WellKnownEntry[] = [
   { name: "Stripe", tier: 1, tokens: ["stripe"] },
   { name: "Airbnb", tier: 1, tokens: ["airbnb"] },
   { name: "Nike", tier: 1, tokens: ["nike~wd1~nke"] },
+  // Disney: both carried boards; the tile prints the real count, small as it is (owner 2026-12-27).
+  { name: "Disney", tier: 1, tokens: ["disney~wd5~disneycareerdc", "disney~wd5~disneycareer"] },
   { name: "Target", tier: 1, tokens: ["target~wd5~targetcareers"] },
   { name: "The Home Depot", tier: 1, tokens: ["homedepot~wd5~careerdepot"] },
   { name: "CVS Health", tier: 1, tokens: ["cvshealth~wd1~CVS_Health_Careers"] },
@@ -86,6 +86,10 @@ export const WELL_KNOWN: readonly WellKnownEntry[] = [
   { name: "UPS", tier: 1, tokens: ["hcmportal~wd5~Search"] },
   { name: "Samsung Electronics", tier: 1, tokens: ["sec~wd3~Samsung_Careers"] },
   { name: "Unilever", tier: 1, tokens: ["unilever~wd3~Unilever_Experienced_Professionals", "unilever~wd3~Unilever_Early_Careers", "unilever~wd3~UK_TemporaryWorkersite"] },
+  // LinkedIn: SmartRecruiters "LinkedIn3" is LinkedIn's own hiring. Checked live 2026-12-27:
+  // 96 open roles, every one with company "LinkedIn" (LinkedIn Marketing Solutions sales,
+  // support and analytics roles in SF, NY, Chicago, Bengaluru, Shanghai).
+  { name: "LinkedIn", tier: 1, tokens: ["LinkedIn3"] },
   { name: "eBay", tier: 1, tokens: ["ebay~wd5~apply"] },
   // Tier 2
   { name: "Databricks", tier: 2, tokens: ["databricks"] },
@@ -114,6 +118,12 @@ export const WELL_KNOWN: readonly WellKnownEntry[] = [
   { name: "Twilio", tier: 2, tokens: ["twilio"] },
   { name: "Brex", tier: 2, tokens: ["brex"] },
   { name: "Plaid", tier: 2, tokens: ["plaid"] },
+  // Duolingo: the token is in board-collisions (Greenhouse + Breezy). Both are Duolingo's own,
+  // checked 2026-12-27: Greenhouse roles say "Duolingo" and apply on careers.duolingo.com;
+  // Breezy roles (contractor, localization) say "Duolingo" on duolingo.breezy.hr. The tile
+  // scopes the token, the same scope /jobs shows (both sources); as a collided token it
+  // prints no employer-level facts.
+  { name: "Duolingo", tier: 2, tokens: ["duolingo"] },
   { name: "ElevenLabs", tier: 2, tokens: ["elevenlabs"] },
   { name: "Zoox", tier: 2, tokens: ["zoox"] },
   { name: "Lucid Motors", tier: 2, tokens: ["lucidmotors"] },

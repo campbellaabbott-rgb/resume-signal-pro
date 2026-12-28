@@ -389,6 +389,22 @@
   "twitch": {
    "name": "Twitch",
    "open": 12
+  },
+  "disney~wd5~disneycareerdc": {
+   "name": "Disney",
+   "open": 18
+  },
+  "disney~wd5~disneycareer": {
+   "name": "Disney",
+   "open": 1
+  },
+  "LinkedIn3": {
+   "name": "LinkedIn",
+   "open": 97
+  },
+  "duolingo": {
+   "name": "Duolingo",
+   "open": 18
   }
  }
 }
