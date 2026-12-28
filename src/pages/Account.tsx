@@ -1620,7 +1620,7 @@ function AccountPage() {
             is said quietly; Sign out lives in Settings, full width on a phone. */}
         <div className="mb-2 pt-3">
           {/* THE H1 SAYS WHAT IS WAITING (round 11, X13): the Do next items, as many as Today lists; "Your job search" when nothing is. */}
-          <h1 className="text-lg font-bold text-foreground" data-account-h1>
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-foreground" data-account-h1>
             {doNext.length === 0
               ? t("accountView.pageTitle", "Your job search")
               : view === "today"

@@ -412,6 +412,16 @@
     color: hsl(var(--muted-foreground));
   }
 
+  /* EVERY BORDERED CARD GETS THE SURFACE ELEVATION. Hundreds of legacy
+     cards are written by hand as "rounded-xl border ... bg-card"; this gives
+     each the inner top highlight and the hairline shadow without touching
+     them. :where() makes it weightless, so any shadow utility a card names
+     (shadow-lift, shadow-glow, shadow-none, a focus ring) still wins, and
+     attribute selectors keep Tailwind from cloning it under variants. */
+  :where([class~="bg-card"][class~="border"]:is([class~="rounded-lg"], [class~="rounded-xl"], [class~="rounded-2xl"])) {
+    box-shadow: var(--shadow-surface);
+  }
+
   /* ACCENT WORDS: violet into cyan, clipped to the glyphs. Both ends are AA
      on every surface (design-tokens-contrast measures primary and signal),
      so every point of the gradient is too. Without background-clip:text the
@@ -471,6 +481,21 @@
       background-color: hsl(var(--background) / 0.72);
       -webkit-backdrop-filter: saturate(180%) blur(14px);
       backdrop-filter: saturate(180%) blur(14px);
+    }
+  }
+
+  /* GLASS FOR OVERLAYS: menus, popovers, selects, tooltips and toasts. The
+     popover colour at 92% over a heavy blur, so whatever sits behind reads
+     as a soft wash and the text keeps its measured contrast; an opaque
+     popover where the browser cannot blur. Use instead of bg-popover. */
+  .overlay-glass {
+    background-color: hsl(var(--popover));
+  }
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .overlay-glass {
+      background-color: hsl(var(--popover) / 0.92);
+      -webkit-backdrop-filter: saturate(160%) blur(16px);
+      backdrop-filter: saturate(160%) blur(16px);
     }
   }
 

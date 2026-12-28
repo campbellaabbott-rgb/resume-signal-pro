@@ -278,10 +278,10 @@ export function Hero({ onFileSelect, heading }: { onFileSelect?: (file: File) =>
     return (
       <>
       <label
-        className={`mt-3 flex w-full sm:max-w-md mx-auto cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-3 text-xs sm:text-sm transition-colors focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 focus-within:ring-offset-background ${
+        className={`mt-3 flex w-full sm:max-w-md mx-auto cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-3 text-xs sm:text-sm transition-[color,background-color,border-color,box-shadow] focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 focus-within:ring-offset-background ${
           isDragOver
-            ? 'border-success bg-success/10 text-foreground'
-            : 'border-border text-muted-foreground hover:border-success/60 hover:text-foreground'
+            ? 'border-primary bg-primary-tint text-foreground shadow-glow'
+            : 'border-border-strong bg-card/40 text-muted-foreground shadow-highlight hover:border-primary/60 hover:text-foreground'
         }`}
         onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
         onDragLeave={() => setIsDragOver(false)}

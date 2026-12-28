@@ -591,14 +591,14 @@ export default function AgentConnect() {
       <main className="min-h-screen pt-20">
         {/* Hero — the count derived, and nothing above the fold that names a
             key, a header, a transport or a status code. */}
-        <section className="py-16 md:py-24 bg-gradient-to-b from-primary/5 via-background to-background">
+        <section className="py-16 md:py-24">
           <div className="container">
             <div className="max-w-3xl mx-auto text-center">
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
                 <Bot className="w-4 h-4 text-primary" />
                 <span className="text-sm font-medium text-primary">{t("agentConnect.badge", "Connect your own AI")}</span>
               </div>
-              <h1 className="text-4xl md:text-5xl font-bold mb-6">
+              <h1 className="type-display text-gradient-fade mb-6">
                 {t("agentConnect.heroTitle", "Search jobs and apply yourself, with your own AI")}
               </h1>
               <p className="text-xl text-muted-foreground" data-agents-hero-sub>
