@@ -26,7 +26,7 @@ export function Footer() {
   const { t, pageLocale } = useSiteShellT();
 
   return (
-    <footer className="border-t border-border py-10 safe-bottom sm:py-12" role="contentinfo" lang={pageLocale ?? undefined}>
+    <footer className="edge-glow-top relative border-t border-border bg-card/40 py-10 safe-bottom sm:py-12" role="contentinfo" lang={pageLocale ?? undefined}>
       <div className="container">
         <div className="mb-8 flex flex-col items-center gap-2 border-b border-border pb-8">
           <p className="text-sm text-muted-foreground">{t("footer.questions")}</p>
@@ -55,7 +55,7 @@ export function Footer() {
           aria-label={t("footer.jobsByField", "Jobs by field")}
           className="mb-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 border-b border-border pb-8 text-sm"
         >
-          <span className="font-medium text-foreground">{t("footer.jobsByField", "Jobs by field")}</span>
+          <span className="type-eyebrow">{t("footer.jobsByField", "Jobs by field")}</span>
           {FIELD_PAGE_LINKS.map((r) => (
             <Link key={r.to} to={r.to} className={linkClass}>
               {t(r.key, r.fallback)}
