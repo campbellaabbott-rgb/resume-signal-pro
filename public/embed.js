@@ -9,7 +9,11 @@
  * Each div becomes its own board, so a page can carry a general board and one
  * per specialty. Settings (all optional): data-field (a board field such as
  * engineering, healthcare, sales), data-q (role words), data-location,
- * data-remote="1", data-limit (3-25), data-theme="dark", data-title, data-lang.
+ * data-remote="1", data-limit (3-25), data-theme="dark", data-title, data-lang,
+ * data-list (a named employer list we hold, e.g. "scbc": the Second Chance
+ * Business Coalition's members) and data-source (a short a-z, 0-9, dash tag
+ * for the links' utm_source). With either set, the board is never told the
+ * page's hostname and the frame sends no referrer.
  * The board sizes itself to its rows; the div's own content (a link to the
  * same jobs) is what a reader without scripts sees.
  */
@@ -24,7 +28,7 @@
   } catch (e) { /* keep the default */ }
   var CLASS = "resumebooster-jobs";
   var MESSAGE = "resumebooster-jobs:height";
-  var ATTRS = ["field", "q", "location", "remote", "limit", "theme", "title", "lang"];
+  var ATTRS = ["field", "q", "location", "remote", "limit", "theme", "title", "lang", "list", "source"];
   var w = window;
   if (w.__resumeboosterJobs) { w.__resumeboosterJobs.scan(); return; }
 
@@ -44,13 +48,16 @@
       var v = div.getAttribute("data-" + ATTRS[i]);
       if (v !== null && v !== "") qs.push(encodeURIComponent(ATTRS[i]) + "=" + encodeURIComponent(v.slice(0, 80)));
     }
-    var h = host();
+    // A board on a named list, or with its own source tag, never names the page it sits on.
+    var quiet = !!(div.getAttribute("data-list") || div.getAttribute("data-source"));
+    var h = quiet ? "" : host();
     if (h) qs.push("host=" + encodeURIComponent(h));
     qs.push("wid=" + id);
     var f = document.createElement("iframe");
     f.src = ORIGIN + "/embed/jobs?" + qs.join("&");
     f.title = div.getAttribute("data-title") || "Jobs";
     f.loading = "lazy";
+    if (quiet) f.setAttribute("referrerpolicy", "no-referrer");
     f.setAttribute("scrolling", "no");
     f.style.cssText = "display:block;width:100%;min-width:260px;height:360px;border:0;overflow:hidden;background:transparent;color-scheme:normal";
     frames[id] = f;

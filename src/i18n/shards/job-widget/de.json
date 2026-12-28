@@ -60,8 +60,23 @@
       "readyTitle": "Fertige Jobbörsen: kopieren, einfügen, fertig",
       "readyLead": "Suchen Sie die gewünschte Jobbörse, klicken Sie auf „Kopieren“ und fügen Sie den Code dort in Ihre Website ein, wo sie erscheinen soll. Mehr ist nicht einzurichten.",
       "customTitle": "Oder selbst zusammenstellen",
-      "customLead": "Beschränken Sie eine Jobbörse auf einen Beruf oder Ort, zeigen Sie nur Remote-Stellen, ändern Sie Größe oder Farben, oder setzen Sie eine Jobbörse für jedes von mehreren Fachgebieten auf eine Seite."
+      "customLead": "Beschränken Sie eine Jobbörse auf einen Beruf oder Ort, zeigen Sie nur Remote-Stellen, ändern Sie Größe oder Farben, oder setzen Sie eine Jobbörse für jedes von mehreren Fachgebieten auf eine Seite.",
+      "readyList": "Arbeitgeber mit zweiter Chance ({{list}})",
+      "employers": "Arbeitgeber",
+      "employersAll": "Alle Arbeitgeber",
+      "employersListNote": "Nur Arbeitgeber, die Mitglieder der {{list}} sind, wie deren eigene Seite sie aufführt. Das Board zeigt immer, um welche Liste es sich handelt und dass eine Hintergrundprüfung trotzdem stattfinden kann. Seine Links tragen eine neutrale Quelle, nie den Namen Ihrer Website."
     },
-    "nav": "Jobbörse für Ihre Website"
+    "nav": "Jobbörse für Ihre Website",
+    "list": {
+      "heading": "Jobs bei Mitgliedern der {{list}}",
+      "basis": "Mitglied der {{list}}, eine Zusage des Unternehmens. Keine Aussage über diese Stelle.",
+      "notice": "Die hier gezeigten Arbeitgeber sind Mitglieder der {{list}}, deren Mitglieder sich verpflichten, Menschen mit Vorstrafen mehr Arbeitsmöglichkeiten zu bieten. Das betrifft das Unternehmen, nicht eine einzelne Stelle: Eine Hintergrundprüfung kann trotzdem stattfinden, und für manche Stellen gelten gesetzliche Grenzen. Liste geprüft am {{date}}.",
+      "tag": "Mitglied der {{list}}",
+      "retry": "Erneut versuchen",
+      "emptyPlace": "Keiner dieser Arbeitgeber hat gerade eine offene Stelle für {{place}}.",
+      "anywhere": "Ihre Stellen an allen Orten zeigen",
+      "more": "Mehr Jobs zeigen",
+      "moreError": "Weitere Jobs konnten nicht geladen werden. Erneut versuchen"
+    }
   }
 }

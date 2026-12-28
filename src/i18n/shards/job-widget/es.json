@@ -60,8 +60,23 @@
       "readyTitle": "Bolsas listas: copia, pega y listo",
       "readyLead": "Busca la bolsa que quieres, pulsa su botón Copiar y pega el código en tu web donde deba aparecer. No hay nada más que configurar.",
       "customTitle": "O crea la tuya",
-      "customLead": "Limita una bolsa a un puesto o un lugar, muestra solo empleos remotos, cambia su tamaño o colores, o pon una bolsa para cada una de varias especialidades en una página."
+      "customLead": "Limita una bolsa a un puesto o un lugar, muestra solo empleos remotos, cambia su tamaño o colores, o pon una bolsa para cada una de varias especialidades en una página.",
+      "readyList": "Empleadores de segunda oportunidad ({{list}})",
+      "employers": "Empleadores",
+      "employersAll": "Todos los empleadores",
+      "employersListNote": "Solo empleadores que son miembros de la {{list}}, según su propia página. La bolsa siempre muestra qué lista es y que puede haber una verificación de antecedentes. Sus enlaces llevan una fuente neutral, nunca el nombre de tu sitio."
     },
-    "nav": "Bolsa de empleo para tu web"
+    "nav": "Bolsa de empleo para tu web",
+    "list": {
+      "heading": "Empleos en miembros de la {{list}}",
+      "basis": "Miembro de la {{list}}, un compromiso de la empresa. No es una afirmación sobre este empleo.",
+      "notice": "Los empleadores que aparecen aquí son miembros de la {{list}}, cuyos miembros se comprometen a ampliar las oportunidades de empleo para personas con antecedentes penales. Esto se refiere a la empresa, no a un empleo concreto: puede haber una verificación de antecedentes, y algunos puestos tienen límites legales. Lista revisada el {{date}}.",
+      "tag": "Miembro de la {{list}}",
+      "retry": "Intentar de nuevo",
+      "emptyPlace": "Ninguno de estos empleadores tiene ahora un puesto abierto que coincida con {{place}}.",
+      "anywhere": "Ver sus empleos en todos los lugares",
+      "more": "Ver más empleos",
+      "moreError": "No se pudieron cargar más empleos. Intentar de nuevo"
+    }
   }
 }

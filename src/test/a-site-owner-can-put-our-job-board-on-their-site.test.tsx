@@ -230,8 +230,10 @@ describe("the ready-made boards", () => {
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (s: string) => { written.push(s); } } });
     render(<HelmetProvider><MemoryRouter><JobWidgetPage /></MemoryRouter></HelmetProvider>);
     const cards = Array.from(document.querySelectorAll("[data-ready-boards] [data-ready-board]"));
-    expect(cards).toHaveLength(1 + WIDGET_FIELDS.length);
+    // The general board, the second-chance employers' board (2026-12-28), then one per specialty.
+    expect(cards).toHaveLength(2 + WIDGET_FIELDS.length);
     expect(cards[0].getAttribute("data-ready-board")).toBe("General job board (every field)");
+    expect(cards[1].getAttribute("data-ready-board")).toBe("Second-chance employers (Second Chance Business Coalition)");
     const general = (cards[0].querySelector("textarea") as HTMLTextAreaElement).value;
     expect(general).not.toContain("data-field");
     expect(general).toContain('<script src="https://resumebooster.work/embed.js" async></script>');

@@ -60,8 +60,23 @@
       "readyTitle": "Quadros prontos: copie, cole e pronto",
       "readyLead": "Encontre o quadro que você quer, clique no botão Copiar e cole o código no seu site onde ele deve aparecer. Não há mais nada para configurar.",
       "customTitle": "Ou monte o seu",
-      "customLead": "Limite um quadro a um cargo ou local, mostre só vagas remotas, mude o tamanho ou as cores, ou coloque um quadro para cada uma de várias especialidades em uma página."
+      "customLead": "Limite um quadro a um cargo ou local, mostre só vagas remotas, mude o tamanho ou as cores, ou coloque um quadro para cada uma de várias especialidades em uma página.",
+      "readyList": "Empregadores de segunda chance ({{list}})",
+      "employers": "Empregadores",
+      "employersAll": "Todos os empregadores",
+      "employersListNote": "Apenas empregadores que são membros da {{list}}, conforme a própria página a lista. O quadro sempre mostra qual é a lista e que ainda pode haver verificação de antecedentes. Os links levam uma fonte neutra, nunca o nome do seu site."
     },
-    "nav": "Quadro de vagas para o seu site"
+    "nav": "Quadro de vagas para o seu site",
+    "list": {
+      "heading": "Vagas em membros da {{list}}",
+      "basis": "Membro da {{list}}, um compromisso da empresa. Não é uma afirmação sobre esta vaga.",
+      "notice": "Os empregadores listados aqui são membros da {{list}}, cujos membros se comprometem a ampliar as oportunidades de emprego para pessoas com antecedentes criminais. Isto diz respeito à empresa, não a uma vaga específica: ainda pode haver verificação de antecedentes, e algumas funções têm limites legais. Lista verificada em {{date}}.",
+      "tag": "Membro da {{list}}",
+      "retry": "Tentar novamente",
+      "emptyPlace": "Nenhum destes empregadores tem agora uma vaga aberta que corresponda a {{place}}.",
+      "anywhere": "Ver as vagas deles em todos os lugares",
+      "more": "Ver mais vagas",
+      "moreError": "Não foi possível carregar mais vagas. Tentar novamente"
+    }
   }
 }

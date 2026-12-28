@@ -60,8 +60,23 @@
       "readyTitle": "Tableaux prêts à l’emploi : copiez, collez, c’est fait",
       "readyLead": "Trouvez le tableau voulu, cliquez sur son bouton Copier et collez le code dans votre site à l’endroit où il doit apparaître. Rien d’autre à configurer.",
       "customTitle": "Ou créez le vôtre",
-      "customLead": "Limitez un tableau à un poste ou un lieu, n’affichez que le télétravail, changez sa taille ou ses couleurs, ou placez un tableau pour chacune de plusieurs spécialités sur une page."
+      "customLead": "Limitez un tableau à un poste ou un lieu, n’affichez que le télétravail, changez sa taille ou ses couleurs, ou placez un tableau pour chacune de plusieurs spécialités sur une page.",
+      "readyList": "Employeurs de la seconde chance ({{list}})",
+      "employers": "Employeurs",
+      "employersAll": "Tous les employeurs",
+      "employersListNote": "Uniquement les employeurs membres de la {{list}}, tels que sa propre page les liste. Le tableau indique toujours de quelle liste il s'agit et qu'une vérification des antécédents peut quand même avoir lieu. Ses liens portent une source neutre, jamais le nom de votre site."
     },
-    "nav": "Offres d’emploi pour votre site"
+    "nav": "Offres d’emploi pour votre site",
+    "list": {
+      "heading": "Offres chez les membres de la {{list}}",
+      "basis": "Membre de la {{list}}, un engagement de l'entreprise. Ce n'est pas une affirmation sur ce poste.",
+      "notice": "Les employeurs présentés ici sont membres de la {{list}}, dont les membres s'engagent à élargir les possibilités d'emploi des personnes ayant un casier judiciaire. Cela concerne l'entreprise, pas un poste en particulier : une vérification des antécédents peut quand même avoir lieu, et certains postes ont des limites légales. Liste vérifiée le {{date}}.",
+      "tag": "Membre de la {{list}}",
+      "retry": "Réessayer",
+      "emptyPlace": "Aucun de ces employeurs n'a de poste ouvert correspondant à {{place}} pour le moment.",
+      "anywhere": "Voir leurs offres partout",
+      "more": "Voir plus d'offres",
+      "moreError": "Impossible de charger plus d'offres. Réessayer"
+    }
   }
 }

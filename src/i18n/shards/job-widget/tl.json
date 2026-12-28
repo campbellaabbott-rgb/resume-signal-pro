@@ -60,8 +60,23 @@
       "readyTitle": "Mga handang board: kopyahin, i-paste, tapos na",
       "readyLead": "Hanapin ang board na gusto mo, pindutin ang Copy button nito, at i-paste ang code sa site mo kung saan dapat lumabas ang board. Wala nang ibang ise-set up.",
       "customTitle": "O gumawa ng sarili mo",
-      "customLead": "Limitahan ang board sa isang tungkulin o lugar, ipakita lang ang remote na trabaho, baguhin ang laki o kulay, o maglagay ng board para sa bawat isa sa ilang specialty sa iisang page."
+      "customLead": "Limitahan ang board sa isang tungkulin o lugar, ipakita lang ang remote na trabaho, baguhin ang laki o kulay, o maglagay ng board para sa bawat isa sa ilang specialty sa iisang page.",
+      "readyList": "Mga employer na nagbibigay ng pangalawang pagkakataon ({{list}})",
+      "employers": "Mga employer",
+      "employersAll": "Lahat ng employer",
+      "employersListNote": "Mga employer lang na miyembro ng {{list}}, ayon sa sarili nitong pahina. Laging ipinapakita ng board kung anong listahan ito at na maaari pa ring magkaroon ng background check. May neutral na source ang mga link nito, hindi kailanman ang pangalan ng site mo."
     },
-    "nav": "Job board para sa site mo"
+    "nav": "Job board para sa site mo",
+    "list": {
+      "heading": "Mga trabaho sa mga miyembro ng {{list}}",
+      "basis": "Miyembro ng {{list}}, isang pangako ng kumpanya. Hindi ito pahayag tungkol sa trabahong ito.",
+      "notice": "Ang mga employer na nakalista rito ay miyembro ng {{list}}, na ang mga miyembro ay nangangakong palawakin ang mga oportunidad sa trabaho para sa mga taong may criminal record. Tungkol ito sa kumpanya, hindi sa isang partikular na trabaho: maaari pa ring magkaroon ng background check, at may legal na limitasyon ang ilang posisyon. Sinuri ang listahan noong {{date}}.",
+      "tag": "Miyembro ng {{list}}",
+      "retry": "Subukang muli",
+      "emptyPlace": "Wala sa mga employer na ito ang may bukas na posisyon na tugma sa {{place}} ngayon.",
+      "anywhere": "Ipakita ang kanilang mga trabaho sa lahat ng lugar",
+      "more": "Magpakita ng higit pang trabaho",
+      "moreError": "Hindi ma-load ang higit pang trabaho. Subukang muli"
+    }
   }
 }

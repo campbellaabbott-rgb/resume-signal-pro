@@ -5,6 +5,8 @@
  * each of several specialties), narrows it by role words, place or remote if
  * they like, sees it live, and copies the code: one div per board and the
  * script line once. No account, no key: the widget reads the public board.
+ * A board can also be limited to the Second Chance Business Coalition's
+ * members (data-list="scbc", src/lib/second-chance-list.ts), a list we hold.
  *
  * noindex and disallowed in robots.txt until its baked page is written, as
  * /job-alerts is (scripts/prerender-seo.mjs is held by the SEO branches).
@@ -12,6 +14,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Copy, LayoutList } from "lucide-react";
+import { SCBC_LIST } from "@/lib/second-chance-list";
 import { toast } from "sonner";
 import { SEO } from "@/components/seo/SEO";
 import { Header } from "@/components/Header";
@@ -108,14 +111,16 @@ export default function JobWidgetPage() {
   const [remote, setRemote] = useState(false);
   const [limit, setLimit] = useState(WIDGET_LIMIT_DEFAULT);
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [list, setList] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
 
   const fieldName = (f: BoardCategorySlug) => t(`jobsPage.categories.${f}`, BOARD_CATEGORY_LABELS[f]);
-  const base: WidgetConfig = { ...DEFAULT_WIDGET, q, location, remote, limit, theme };
+  const base: WidgetConfig = { ...DEFAULT_WIDGET, q, location, remote, limit, theme, list };
   const previewField = mode === "all" ? null : mode === "one" ? one : (each[0] ?? one);
   const preview: WidgetConfig = { ...base, field: previewField };
-  const linkText = (c: WidgetConfig) => c.field
+  // A list board's no-script link opens the general board, so it is named as the general board.
+  const linkText = (c: WidgetConfig) => c.field && !c.list
     ? t("jobWidget.page.linkField", "{{field}} jobs on Resume Booster", { field: fieldName(c.field) })
     : t("jobWidget.page.linkAll", "Jobs on Resume Booster");
   const code = snippetFor(mode, base, one, each, linkText);
@@ -125,7 +130,7 @@ export default function JobWidgetPage() {
     sp.set("wid", "preview");
     return `${EMBED_PATH}?${sp.toString()}`;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [preview.field, preview.q, preview.location, preview.remote, preview.limit, preview.theme]);
+  }, [preview.field, preview.q, preview.location, preview.remote, preview.limit, preview.theme, preview.list]);
 
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
@@ -150,8 +155,8 @@ export default function JobWidgetPage() {
   };
 
   const previewRef = useRef<HTMLElement>(null);
-  const previewBoard = (field: BoardCategorySlug | null) => {
-    setQ(""); setLocation(""); setRemote(false);
+  const previewBoard = (field: BoardCategorySlug | null, onList: string | null = null) => {
+    setQ(""); setLocation(""); setRemote(false); setList(onList);
     if (field) { setMode("one"); setOne(field); } else setMode("all");
     previewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -186,6 +191,10 @@ export default function JobWidgetPage() {
           <p className="mb-4 mt-1 max-w-2xl text-sm text-muted-foreground">{t("jobWidget.page.readyLead", "Find the board you want, press its Copy button, and paste the code into your site where the board should appear. Nothing else to set up.")}</p>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
             <ReadyBoard featured name={readyName(null)} code={widgetSnippet(DEFAULT_WIDGET, linkText(DEFAULT_WIDGET))} onPreview={() => previewBoard(null)} />
+            {(() => {
+              const c = { ...DEFAULT_WIDGET, list: SCBC_LIST.id };
+              return <ReadyBoard featured name={t("jobWidget.page.readyList", "Second-chance employers ({{list}})", { list: SCBC_LIST.name })} code={widgetSnippet(c, linkText(c))} onPreview={() => previewBoard(null, SCBC_LIST.id)} />;
+            })()}
             {WIDGET_FIELDS.map((f) => {
               const c = { ...DEFAULT_WIDGET, field: f };
               return <ReadyBoard key={f} name={readyName(f)} code={widgetSnippet(c, linkText(c))} onPreview={() => previewBoard(f)} />;
@@ -235,6 +244,19 @@ export default function JobWidgetPage() {
                 </div>
               </fieldset>
             )}
+
+            <div>
+              <label htmlFor={`${id}-list`} className={label}>{t("jobWidget.page.employers", "Employers")}</label>
+              <select id={`${id}-list`} className={input} value={list ?? ""} onChange={(e) => setList(e.target.value === SCBC_LIST.id ? SCBC_LIST.id : null)}>
+                <option value="">{t("jobWidget.page.employersAll", "Every employer")}</option>
+                <option value={SCBC_LIST.id}>{t("jobWidget.page.readyList", "Second-chance employers ({{list}})", { list: SCBC_LIST.name })}</option>
+              </select>
+              {list && (
+                <p className="mt-1 text-xs text-muted-foreground" data-widget-list-note="">
+                  {t("jobWidget.page.employersListNote", "Only employers that are members of the {{list}}, as its own page lists them. The board always shows what the list is and that a background check may still apply. Its links are tagged with a neutral source, never your site's name.", { list: SCBC_LIST.name })}
+                </p>
+              )}
+            </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>

@@ -60,8 +60,23 @@
       "readyTitle": "Kant-en-klare vacaturebanken: kopiëren, plakken, klaar",
       "readyLead": "Zoek de vacaturebank die je wilt, klik op Kopiëren en plak de code in je site waar hij moet verschijnen. Verder hoef je niets in te stellen.",
       "customTitle": "Of stel er zelf een samen",
-      "customLead": "Beperk een vacaturebank tot een functie of plaats, toon alleen vacatures op afstand, verander de grootte of kleuren, of zet een vacaturebank voor elk van meerdere specialismen op één pagina."
+      "customLead": "Beperk een vacaturebank tot een functie of plaats, toon alleen vacatures op afstand, verander de grootte of kleuren, of zet een vacaturebank voor elk van meerdere specialismen op één pagina.",
+      "readyList": "Werkgevers die een tweede kans geven ({{list}})",
+      "employers": "Werkgevers",
+      "employersAll": "Alle werkgevers",
+      "employersListNote": "Alleen werkgevers die lid zijn van de {{list}}, zoals de eigen pagina ze vermeldt. De vacaturebank laat altijd zien welke lijst het is en dat er nog steeds een antecedentenonderzoek kan plaatsvinden. De links dragen een neutrale bron, nooit de naam van je site."
     },
-    "nav": "Vacaturebank voor je site"
+    "nav": "Vacaturebank voor je site",
+    "list": {
+      "heading": "Vacatures bij leden van de {{list}}",
+      "basis": "Lid van de {{list}}, een toezegging van het bedrijf. Geen uitspraak over deze vacature.",
+      "notice": "De werkgevers hier zijn leden van de {{list}}, waarvan de leden zich inzetten om meer werkkansen te bieden aan mensen met een strafblad. Dit gaat over het bedrijf, niet over één vacature: er kan nog steeds een antecedentenonderzoek plaatsvinden, en voor sommige functies gelden wettelijke grenzen. Lijst gecontroleerd op {{date}}.",
+      "tag": "Lid van de {{list}}",
+      "retry": "Opnieuw proberen",
+      "emptyPlace": "Geen van deze werkgevers heeft nu een open vacature die past bij {{place}}.",
+      "anywhere": "Toon hun vacatures op alle plaatsen",
+      "more": "Meer vacatures tonen",
+      "moreError": "Meer vacatures konden niet laden. Opnieuw proberen"
+    }
   }
 }
