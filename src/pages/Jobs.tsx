@@ -91,7 +91,6 @@ import { listingAge, readerTimeZone } from "@/lib/listing/age";
 import { displayLocation as listingDisplayLocation, searchedAsPlaces } from "@/lib/listing/location";
 import { outOfReach, resumeSearchPlace, THIN_POOL } from "@/lib/card-place";
 import { parseFailureCopy } from "@/lib/parse-failure-copy";
-import { useMinWidth } from "@/lib/home/use-min-width";
 import { postingJsonLd, postingPagePath } from "@/components/jobs/posting-page";
 import { useBakedPostingPath } from "@/lib/seo/posting-manifest";
 import { LcaFiledWagesLine } from "@/components/jobs/LcaFiledWagesLine";
@@ -2015,6 +2014,28 @@ function clearBoardAction(): void {
 }
 
 /**
+ * SAVED ON THIS DEVICE, NO ACCOUNT (growth round 4, 2026-12-28). A signed-out
+ * Save used to send the reader to /auth, and most never came back (growth
+ * audit finding 2). The posting is kept in this browser instead, shown as
+ * saved at once, and written to the application tracker the first time the
+ * reader is signed in here; then the device list is cleared.
+ */
+export const DEVICE_SAVED_JOBS_KEY = "rb_saved_jobs_device";
+type DeviceSavedJob = { id: string; company: string; title: string; applyUrl: string; location: string };
+function readDeviceSavedJobs(): DeviceSavedJob[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(DEVICE_SAVED_JOBS_KEY) ?? "[]");
+    return Array.isArray(raw) ? raw.filter((j): j is DeviceSavedJob => !!j && typeof j.id === "string") : [];
+  } catch { return []; }
+}
+function writeDeviceSavedJobs(list: DeviceSavedJob[]): void {
+  try {
+    if (list.length) localStorage.setItem(DEVICE_SAVED_JOBS_KEY, JSON.stringify(list.slice(-200)));
+    else localStorage.removeItem(DEVICE_SAVED_JOBS_KEY);
+  } catch { /* blocked storage: saved for this visit only */ }
+}
+
+/**
  * A function's refusal as the page can read it: the HTTP status and the JSON
  * body supabase-js keeps on error.context (a Response). Nulls when the error
  * carries neither (a network failure, a thrown fetch).
@@ -3852,7 +3873,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // already pending in the same debounce).
   const [listResync, setListResync] = useState(0);
   const { session } = useAuth();
-  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set(readDeviceSavedJobs().map((j) => j.id)));
   // A save link (/jobs?job=<id>&save=1) asks once, on that posting, and never
   // saves on load: read before the board rewrites its address, held until
   // answered (SaveFromLinkPrompt).
@@ -4074,6 +4095,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // hero pushed the first job 2.5 screens down on mobile — the measured 76%
   // bounce), and on mobile the secondary filters live behind one button.
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [alertDialogOpen, setAlertDialogOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   // Dismissed postings: hidden on this device only (localStorage — works
   // signed-out). Nothing is deleted; a restore control brings them all back.
@@ -4152,7 +4174,19 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       .select("job_id,status")
       .not("job_id", "is", null)
       .then(({ data }: { data: Array<{ job_id: string; status: string }> | null }) => {
-        setSavedIds(new Set((data ?? []).map((r) => r.job_id)));
+        const tracked = new Set((data ?? []).map((r) => r.job_id));
+        // The postings this browser kept while signed out go into the
+        // tracker now, once each, and the device list is cleared.
+        const onDevice = readDeviceSavedJobs().filter((j) => !tracked.has(j.id));
+        writeDeviceSavedJobs([]);
+        for (const j of onDevice) {
+          tracked.add(j.id);
+          void Promise.resolve(appsTable().insert({
+            user_id: trackerUserId, company: j.company, role: j.title, status: "saved",
+            job_id: j.id, apply_url: j.applyUrl, location: j.location,
+          })).catch(() => { /* the tracker is a convenience */ });
+        }
+        setSavedIds(tracked);
         setAppliedIds(new Set((data ?? []).filter((r) => r.status && r.status !== "saved").map((r) => r.job_id)));
       }, () => {});
   }, [trackerUserId]);
@@ -4172,7 +4206,17 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // shows. Best effort afterwards: pull the description so the tracker's
   // deterministic fit check is one click instead of a paste.
   const saveJob = async (job: BoardJob) => {
-    if (!session) return requireAuth({ kind: "saveJob", job: { id: job.id, company: job.company, title: job.title, applyUrl: job.applyUrl, location: job.location } });
+    if (!session) {
+      if (savedIds.has(job.id)) return;
+      const kept = readDeviceSavedJobs().filter((j) => j.id !== job.id);
+      writeDeviceSavedJobs([...kept, { id: job.id, company: job.company, title: job.title, applyUrl: job.applyUrl, location: job.location }]);
+      setSavedIds((prev) => new Set(prev).add(job.id));
+      toast({
+        title: t("jobsPage.jobSavedDevice", "Saved on this device"),
+        description: t("jobsPage.jobSavedDeviceDesc", "Sign in any time to keep it in your application tracker."),
+      });
+      return;
+    }
     if (savedIds.has(job.id)) return;
     setSavedIds((prev) => new Set(prev).add(job.id));
     // Attach the latest scan as the working resume version — keeps "sent
@@ -4367,7 +4411,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // exists"). A plain save stays email-silent — clicking Save is not consent
   // to be mailed; clicking an alert CTA is, and it gets the daily cadence.
   const saveCurrentSearch = async (alert = false) => {
-    if (!session) return requireAuth({ kind: "saveSearch", alert });
+    // NO ACCOUNT NEEDED (growth round 4): a signed-out Save search or
+    // "Alert me" opens the email alert for this search, the same no-account
+    // JobAlertSignup the foot of the page carries.
+    if (!session) { setAlertDialogOpen(true); return; }
     // Every active filter must ride along: a saved search is a promise to mail
     // THIS query. country and the freshness window were dropped, so a US-only
     // zero-result "Alert me when this exists" saved an all-countries search
@@ -5854,7 +5901,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // same there (the SEO round's merge review).
   const watchCompany = async (promise = true) => {
     if (!landerCompany) return;
-    if (!session) return requireAuth({ kind: "watch", promise });
+    if (!session) { setAlertDialogOpen(true); return; }
     // A BOARD NAME TWO HIRING SYSTEMS SHARE IS NO EMPLOYER (S13-117): its
     // watch is named for the boards, as its page and its button are.
     const boardsNamed = landerModel?.variant === "collision";
@@ -8076,7 +8123,11 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // Save this search, in one place at a time: the end of the filter panel where
   // that panel is always open, beside the chips on a phone where it is folded.
   const canSaveSearch = !!q || activeBoardFilterKeys(filterState).length > 0;
-  const filterPanelAlwaysOpen = useMinWidth(768);
+  // WHERE "SAVE THIS SEARCH" SITS. It used to be the end of the filter panel
+  // from 768px up, where the panel was always open. Since round 5 the panel's
+  // advanced controls fold behind "Filters" at every width, so the button sits
+  // in the panel only while it is open, and in the active-filter row otherwise.
+  const filterPanelAlwaysOpen = filtersOpen;
 
   // Keep the last facet we were handed, and use it to replace a vague capped
   // total with the exact one when the ONLY thing narrowing the board is a single
@@ -9737,8 +9788,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   const f = e.dataTransfer.files?.[0];
                   if (f) void handleBoardResumeFile(f);
                 }}
-                className={`rounded-xl border px-3 py-2 mb-3 ${display} flex-wrap items-center gap-x-3 gap-y-1.5 transition-colors ${
-                  resumeDragOver ? "border-primary bg-primary/10 border-dashed" : "border-primary/30 bg-primary/5"
+                className={`rounded-lg border px-3 py-2 ${display} flex-wrap items-center gap-x-3 gap-y-1.5 transition-colors ${
+                  resumeDragOver ? "border-primary bg-primary/10 border-dashed shadow-glow" : "border-primary/30 bg-primary-tint shadow-highlight"
                 }`}
               >
                 {parsingResume ? <Loader2 className="w-4 h-4 text-primary shrink-0 animate-spin" /> : <Upload className="w-4 h-4 text-primary shrink-0" />}
@@ -9828,6 +9879,31 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
             });
   const fieldHead = landerCategory ? fieldBoardHead({ label: t(`jobsPage.categories.${landerCategory}`, landerCategory), t: headT }) : null;
   const boardHead = jobsBoardHead({ t: headT });
+
+  // THE NO-ACCOUNT ALERT FOR THIS VIEW: its own filters and its name, for the
+  // box at the foot of the page and the dialog a signed-out Save search,
+  // "Alert me" or Watch opens (growth round 4).
+  const boardAlert = (): { params: JobAlertParams; label: string } => {
+    const qText = q.trim();
+    const one = (v: string, re: RegExp) => (re.test(v) ? v : undefined);
+    const companies = company ? company.split(",").map((c) => c.trim()).filter(Boolean) : [];
+    const params: JobAlertParams = {
+      q: qText || undefined,
+      category: category || undefined,
+      companies: companies.length ? companies : undefined,
+      country: one(country, /^[A-Za-z]{2}$/),
+      workMode: one(workMode, /^(remote|hybrid|onsite)$/),
+      location: location.trim() || undefined,
+    };
+    const label = landerCompany && landerCompanyName
+      ? t("jobAlerts.labelCompany", "jobs at {{company}}", { company: landerCompanyName })
+      : category
+        ? t("jobAlerts.labelField", "{{field}} jobs", { field: t(`jobsPage.categories.${category}`, category) })
+        : qText
+          ? t("jobAlerts.labelSearch", "“{{q}}” jobs", { q: qText.slice(0, 60) })
+          : t("jobAlerts.labelAll", "jobs");
+    return { params, label };
+  };
 
   return (
     <div className="min-h-screen bg-background" {...holdBaked}>
@@ -9920,11 +9996,39 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
             />
           ) : (
           <>
-          <div className="flex items-center gap-2 mb-1">
+          {/* ONE QUIET HEADER ROW (round 5 of the enterprise pass). The trust
+              chips, the activity strip's details and the plain-language
+              search used to stack four rows above the search bar; the chips
+              now live inside "How this board works", and both toggles sit at
+              the end of the heading's row. */}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
             <Briefcase className="w-5 h-5 text-primary" />
-            <h1 className="text-2xl md:text-3xl font-bold">{landerCategory
+            <h1 className="text-2xl md:text-3xl font-semibold tracking-[-0.02em]">{landerCategory
               ? t("jobsPage.landerH1", "Live {{category}} jobs", { category: t(`jobsPage.categories.${landerCategory}`, landerCategory) })
               : t("jobsPage.h1", "Live job board")}</h1>
+            {!onCompanyPage && (
+              <div className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-xs" data-board-trust="">
+                <button
+                  type="button"
+                  onClick={() => setAboutOpen((v) => !v)}
+                  aria-expanded={aboutOpen}
+                  className="inline-flex min-h-6 items-center gap-0.5 text-primary hover:underline"
+                >
+                  {t("jobsPage.aboutToggle", "How this board works")}
+                  <ChevronDown className={`w-3 h-3 transition-transform ${aboutOpen ? "rotate-180" : ""}`} />
+                </button>
+                {!nlOpen && (
+                  <button
+                    type="button"
+                    onClick={() => setNlOpen(true)}
+                    className="inline-flex min-h-6 items-center gap-1.5 text-primary hover:underline"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    {t("jobsPage.nlOpen", "Search in plain language")}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
           {/* THE COUNT LINE KEEPS ITS SPACE WHILE THE COUNTS LOAD (SEO-022).
               It painted one line (the count-free sentence), then the activity
@@ -10127,31 +10231,23 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               header. */}
           {!onCompanyPage && (
           <>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3 text-[11px] text-muted-foreground" data-board-trust="">
-            <span className="hidden sm:inline-flex items-center gap-1 min-w-0">
-              <ShieldCheck className="w-3.5 h-3.5 text-success shrink-0" />
-              {t("jobsPage.badgeOfficial", "Official feeds only")}
-            </span>
-            <span className="hidden sm:inline-flex items-center gap-1 min-w-0" title={t("jobsPage.guaranteeFreshTip", "Any role whose posting date passes 30 days is automatically dropped from the board — the ghost/pipeline postings other boards leave up for months never appear here.")}>
-              <Clock className="w-3.5 h-3.5 text-success shrink-0" />
-              {t("jobsPage.badgeFresh", "30-day freshness cap")}
-            </span>
-            <span className="hidden sm:inline-flex items-center gap-1 min-w-0">
-              <RefreshCw className="w-3.5 h-3.5 text-success shrink-0" />
-              {t("jobsPage.badgeLive", "Re-checked when you apply, where the system allows it")}
-            </span>
-            <button
-              type="button"
-              onClick={() => setAboutOpen((v) => !v)}
-              aria-expanded={aboutOpen}
-              className="inline-flex min-h-6 items-center gap-0.5 text-primary hover:underline"
-            >
-              {t("jobsPage.aboutToggle", "How this board works")}
-              <ChevronDown className={`w-3 h-3 transition-transform ${aboutOpen ? "rotate-180" : ""}`} />
-            </button>
-          </div>
           {aboutOpen && (
             <div className="rounded-xl border border-border bg-card p-4 mb-4 text-[13px] text-muted-foreground space-y-2">
+              {/* The trust chips, moved here from their own row above the search. */}
+              <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs" data-board-trust-chips="">
+                <span className="inline-flex items-center gap-1 min-w-0">
+                  <ShieldCheck className="w-3.5 h-3.5 text-success shrink-0" />
+                  {t("jobsPage.badgeOfficial", "Official feeds only")}
+                </span>
+                <span className="inline-flex items-center gap-1 min-w-0" title={t("jobsPage.guaranteeFreshTip", "Any role whose posting date passes 30 days is automatically dropped from the board — the ghost/pipeline postings other boards leave up for months never appear here.")}>
+                  <Clock className="w-3.5 h-3.5 text-success shrink-0" />
+                  {t("jobsPage.badgeFresh", "30-day freshness cap")}
+                </span>
+                <span className="inline-flex items-center gap-1 min-w-0">
+                  <RefreshCw className="w-3.5 h-3.5 text-success shrink-0" />
+                  {t("jobsPage.badgeLive", "Re-checked when you apply, where the system allows it")}
+                </span>
+              </p>
               <p>
                 {t("jobsPage.subtitle", "Every job here is read from the hiring system that published it — an employer's own, a staffing agency's (labeled as one) or the federal government's listing site — never copied from another job board, and nothing is re-listed by us. When an employer itself re-lists a role, the posting says so. Where the employer's system allows it, we re-check a posting when you apply.")}
               </p>
@@ -10182,17 +10278,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           <>
           {/* Natural-language search: describe the search in plain words; an
               LLM maps it to the board's real filters and shows how it read it. */}
+          {nlOpen && (
           <div className="mb-2">
-            {!nlOpen ? (
-              <button
-                type="button"
-                onClick={() => setNlOpen(true)}
-                className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                {t("jobsPage.nlOpen", "Search in plain language")}
-              </button>
-            ) : (
               <div className="rounded-xl border border-primary/40 bg-primary/5 p-2.5">
                 <div className="flex gap-2">
                   <input
@@ -10218,8 +10305,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   {t("jobsPage.nlHintLong", "We map it to real filters and show exactly how we read it — adjust anything below.")}
                 </p>
               </div>
-            )}
           </div>
+          )}
 
           {/* P0 filter bar: the primary search row stays put (sticky) while the
               list scrolls; on mobile the secondary controls collapse behind one
@@ -10305,8 +10392,11 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               <button
                 type="button"
                 onClick={() => setFiltersOpen((v) => !v)}
-                className={`md:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm shrink-0 ${filtersOpen ? "border-primary text-primary" : "border-border text-muted-foreground"}`}
+                // EVERY WIDTH (round 5): the advanced filters fold behind this
+                // button on a desktop too; the quick row stays out.
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm shrink-0 shadow-highlight transition-colors ${filtersOpen ? "border-primary bg-primary-tint text-primary" : "border-border-strong bg-card text-foreground hover:border-input"}`}
                 aria-expanded={filtersOpen}
+                aria-controls="board-filter-panel"
               >
                 <SlidersHorizontal className="w-4 h-4" />
                 {t("jobsPage.filtersBtn", "Filters")}
@@ -10318,8 +10408,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               </button>
             </div>
           </div>
-          <div className={`${filtersOpen ? "flex" : "hidden"} md:flex flex-wrap gap-2 mb-3`}>
-            <div className="relative w-full md:hidden">
+          <div id="board-filter-panel" data-filter-panel="" data-filters-open={filtersOpen ? "true" : "false"} className={`${filtersOpen ? "flex" : "hidden md:flex"} flex-wrap items-center gap-2 mb-2`}>
+            <div data-advanced-filter="" className="relative w-full md:hidden">
               <MapPin className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
@@ -10412,7 +10502,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 columns with separate coverage (experience_band usable on 43.1%,
                 min_years on 28.9%) and they AND together, so they cannot be one
                 control. */}
-            <div role="group" aria-label={t("jobsPage.experienceFieldLabel", "Experience level")} className="flex flex-wrap gap-2">
+            <div role="group" aria-label={t("jobsPage.experienceFieldLabel", "Experience level")} data-advanced-filter="" className="flex flex-wrap gap-2">
               {/* FOUR BANDS AT ONCE. The cap IS the list, so nothing is ever
                   disabled — but the at-max note still fires at 4 of 4, and it
                   has to. Picking every band is NOT the same as picking none:
@@ -10475,7 +10565,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 are dropped the moment anything other than the country
                 selection is narrowing the board. */}
             {(countryFacet.length > 0 || fallbackCountries.length > 0 || !countryFacetSettled) && (
-              <MultiSelectFilter
+              <span data-advanced-filter="" className="contents"><MultiSelectFilter
                 value={country}
                 onChange={setCountry}
                 max={5}
@@ -10498,12 +10588,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 title={countryCountsShown
                   ? t("jobsPage.countryTipCounts", "Country read from each posting's own location text — postings we can't place are excluded while this is on, never guessed. The counts are the whole board's totals.")
                   : t("jobsPage.countryTipNoCounts", "Country read from each posting's own location text — postings we can't place are excluded while this is on, never guessed. Counts are hidden because the only figures we hold are the whole board's, and you have narrowed the board.")}
-              />
+              /></span>
             )}
             {/* U4: at ~25k companies a dropdown is unusable — type-ahead over the
                 served facet (top slice by count; the full set stays searchable
                 through the q box, which matches company names server-side). */}
-            <div className="relative">
+            <div data-advanced-filter="" className="relative">
               <input
                 type="text"
                 role="combobox"
@@ -10618,7 +10708,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   is refused by the server and named in ignoredFilters, and the
                   visitor learning that is better than the page quietly picking
                   a number for them. */}
-              <select
+              <select data-advanced-filter=""
                 value={salaryCeiling || ""}
                 onChange={(e) => setSalaryCeiling(Number(e.target.value) || 0)}
                 className="px-3 py-2 rounded-lg bg-card border border-border-strong text-sm shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
@@ -10638,7 +10728,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               {/* HOURLY vs SALARIED, from salary_period. The thinnest filter on
                   the board — 59,505 of 559,805 rows say which — and the
                   coverage line beneath the results says so whenever it is on. */}
-              <select
+              <select data-advanced-filter=""
                 value={payBasis}
                 onChange={(e) => setPayBasis(e.target.value as "" | "hourly" | "salaried")}
                 className="px-3 py-2 rounded-lg bg-card border border-border-strong text-sm shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
@@ -10709,7 +10799,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   them, which is the property this change is about. Excluding them
                   needs a nonzero-VALUE test in four runtimes; that decision has
                   not been made. */}
-              <label
+              <label data-advanced-filter=""
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-background text-sm whitespace-nowrap text-muted-foreground cursor-pointer"
                 /* THE PROMISE THE CHECKBOX NOW KEEPS. Until 2026-09-27 this
                    control bound the ANNUALISED figure, so a posting printing
@@ -10785,7 +10875,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 is the one new filter that hides nothing at all — and the only
                 vendor control before it was the agent-can-apply toggle, which
                 pins the board to the 5.4% the agent can drive. */}
-            <MultiSelectFilter
+            <span data-advanced-filter="" className="contents"><MultiSelectFilter
               value={vendor}
               onChange={setVendor}
               max={VENDOR_LIMIT}
@@ -10810,7 +10900,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                     when: ` ${new Date(vendorInventory.at).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" })}`,
                   })
                 : undefined}
-            />
+            /></span>
             {/* HIDE STAFFING AGENCIES — the opt-in decline of the disclosed
                 agency inventory (2026-08-31 charter: agencies are carried and
                 badged, never quietly dropped). Same checkbox idiom as "States
@@ -10818,7 +10908,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 and the request cannot disagree. Every row has a verdict (the
                 flag rides the catalog with a false default), so unlike the
                 pay and mode scalpels this hides nothing it cannot see. */}
-            <label
+            <label data-advanced-filter=""
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-background text-sm whitespace-nowrap text-muted-foreground cursor-pointer"
               title={t("jobsPage.hideAgenciesTip", "Hide postings from staffing and recruiting agencies. Their cards carry a “Staffing agency” badge; this takes them off the page entirely. Off by default — agency openings are real openings.")}
             >
@@ -10862,7 +10952,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 ordinary question. Employer-stated only (nine vendors carry a
                 structured field); unstated postings are excluded while active,
                 with the coverage disclosure saying how many that hides. */}
-            <div
+            <div data-advanced-filter=""
               role="group"
               aria-label={t("jobsPage.employmentType.label", "Employment type")}
               className="inline-flex items-center gap-1 rounded-lg border border-border bg-background p-1"
@@ -10893,6 +10983,47 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 );
               })}
             </div>
+            {/* FIVE WINDOWS OUT OF THE THIRTY THE API TAKES, not two. The step
+                list is deliberately short — a chip row is not a slider — but it
+                now spans the whole serving window instead of stopping at a
+                week, which was the only reason "posted in the last fortnight"
+                required hand-editing the URL. */}
+            {/* IN THE QUICK ROW (round 5). From md up the six date chips sit
+                beside the field, pay and work-mode controls, the row a desktop
+                always shows. On a phone the panel folds behind "Filters" as it
+                always has, and the one-tap chips below the controls carry
+                "Posted this week", Remote, Hybrid and $100k+. */}
+            <div className="contents" data-board-date-chips="">
+            {([
+              ["", t("jobsPage.freshAll", "Any date")],
+              ["1", t("jobsPage.freshDay", "Today")],
+              ["3", t("jobsPage.fresh3", "Last 3 days")],
+              ["7", t("jobsPage.freshWeek", "This week")],
+              ["14", t("jobsPage.fresh14", "Last 2 weeks")],
+              ["30", t("jobsPage.fresh30", "Last 30 days")],
+            ] as const).map(([v, label]) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setFreshness(v)}
+                // The selected chip was distinguished by colour and weight
+                // only, so a screen reader read three identical buttons and
+                // could not tell which date window was applied.
+                aria-pressed={freshness === v}
+                title={v ? t("jobsPage.freshHint", "Counts company-stated posting dates only") : undefined}
+                className={`shrink-0 whitespace-nowrap text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                  freshness === v ? "border-primary bg-primary-tint text-primary font-semibold shadow-highlight" : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+            </div>
+            {freshness && (
+              <span className="text-[11px] text-muted-foreground">
+                {t("jobsPage.freshHint", "Counts company-stated posting dates only")}
+              </span>
+            )}
             {canSaveSearch && filterPanelAlwaysOpen && (
               <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => saveCurrentSearch()}>
                 <BookmarkCheck className="w-3.5 h-3.5" />
@@ -10942,45 +11073,6 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
 
           {/* Freshness + fit-ranking row */}
           <div className="flex flex-wrap items-center gap-2 mb-1.5 lg:mb-3 -mt-2">
-            {/* FIVE WINDOWS OUT OF THE THIRTY THE API TAKES, not two. The step
-                list is deliberately short — a chip row is not a slider — but it
-                now spans the whole serving window instead of stopping at a
-                week, which was the only reason "posted in the last fortnight"
-                required hand-editing the URL. */}
-            {/* ONE ROW ON A PHONE. Six date chips wrapped to two rows there;
-                they scroll sideways under the same edge mask as the badge strip
-                (display:contents from sm up, so the wide layout is unchanged). */}
-            <div className="basis-full min-w-0 flex flex-nowrap items-center gap-2 overflow-x-auto [mask-image:linear-gradient(to_right,black_92%,transparent)] sm:contents">
-            {([
-              ["", t("jobsPage.freshAll", "Any date")],
-              ["1", t("jobsPage.freshDay", "Today")],
-              ["3", t("jobsPage.fresh3", "Last 3 days")],
-              ["7", t("jobsPage.freshWeek", "This week")],
-              ["14", t("jobsPage.fresh14", "Last 2 weeks")],
-              ["30", t("jobsPage.fresh30", "Last 30 days")],
-            ] as const).map(([v, label]) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setFreshness(v)}
-                // The selected chip was distinguished by colour and weight
-                // only, so a screen reader read three identical buttons and
-                // could not tell which date window was applied.
-                aria-pressed={freshness === v}
-                title={v ? t("jobsPage.freshHint", "Counts company-stated posting dates only") : undefined}
-                className={`shrink-0 whitespace-nowrap text-xs px-3 py-1.5 rounded-full border transition-colors ${
-                  freshness === v ? "border-primary bg-primary-tint text-primary font-semibold shadow-highlight" : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-            </div>
-            {freshness && (
-              <span className="text-[11px] text-muted-foreground">
-                {t("jobsPage.freshHint", "Counts company-stated posting dates only")}
-              </span>
-            )}
             {/* S2: the board's breadth, visible — live per-category counts as
                 one-tap pills (facet data the dropdown was hiding). */}
             {/* COLLAPSED TO ONE ROW, NOT SCROLLED SIDEWAYS.
@@ -11050,7 +11142,9 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               const worthToggling = cats.length > 6;
               return (
             <>
-            <div className="basis-full min-w-0 w-full flex items-start gap-2">
+            {/* The counted field rail opens with the other filters (round 5): the
+                quick row's Field control answers the same question in one box. */}
+            <div className={`${filtersOpen ? "flex" : "hidden"} basis-full min-w-0 w-full items-start gap-2`} data-board-field-rail="">
               {/* SWIPE ON TOUCH, EXPANDER ON DESKTOP — the same split this
                   file already uses for the disclosure row above.
                   A sideways swipe is a real, discoverable gesture on a phone,
@@ -11114,7 +11208,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 a different matcher than the list it serves, so it sends no
                 numbers for a text search, and the rail says so (L13-24). */}
             {facetWithheld && q.trim() && (
-              <p className="basis-full text-[11px] text-muted-foreground" data-facet-withheld="">
+              <p className={`${filtersOpen ? "" : "hidden"} basis-full text-[11px] text-muted-foreground`} data-facet-withheld="">
                 {t("jobsPage.facetWithheld", "No counts beside the fields for a text search: we would count them a different way from the list, so they would not match it.")}
               </p>
             )}
@@ -11832,7 +11926,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               the same server parsers as the scanner) and the board re-ranks
               itself instantly; the full scan stays one link away. Shown only to
               visitors we KNOW have no résumé yet. */}
-          {resumeAvailable !== true && !fitRanking && resumeDropPanel(resumeAvailable === null ? "hidden lg:flex invisible" : "hidden lg:flex")}
+          {/* (Round 5: the strip moved into the results, after the first three
+              postings, at every width; see mobileDropAt below.) */}
 
           {/* Split-pane on lg+: list column left, detail column right. */}
           <div className={`lg:grid ${onCompanyPage && !detailJob ? "lg:grid-cols-[minmax(0,1fr)_380px]" : "lg:grid-cols-[minmax(0,46%)_minmax(0,54%)]"} lg:gap-6 lg:items-start`}>
@@ -13151,8 +13246,14 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                     {onCompanyPage && landerAbout && gi === 3 && (
                       <li className="lg:hidden"><CompanyLanderAccordion {...landerAbout} /></li>
                     )}
-                    {gi === mobileDropAt && resumeAvailable === false && !fitRanking && (
-                      <li className="lg:hidden">{resumeDropPanel("flex")}</li>
+                    {/* THE RÉSUMÉ STRIP IS ONE SLIM CARD IN THE RESULTS (round 5), at
+                        every width: above the list it pushed the first posting
+                        about 60px further down the first screen. While the
+                        board does not yet know whether a résumé exists, the
+                        slot is held invisibly, so the rows under it never move
+                        when the answer is "no résumé". */}
+                    {gi === mobileDropAt && resumeAvailable !== true && !fitRanking && (
+                      <li>{resumeDropPanel(resumeAvailable === null ? "flex invisible" : "flex")}</li>
                     )}
                     {gi === newSinceIndex && (
                       <li aria-hidden="true" className="flex items-center gap-3 py-1">
@@ -14254,30 +14355,30 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         </div>
       )}
       {!session && (() => {
-        const qText = q.trim();
-        const one = (v: string, re: RegExp) => (re.test(v) ? v : undefined);
-        const companies = company ? company.split(",").map((c) => c.trim()).filter(Boolean) : [];
-        const params: JobAlertParams = {
-          q: qText || undefined,
-          category: category || undefined,
-          companies: companies.length ? companies : undefined,
-          country: one(country, /^[A-Za-z]{2}$/),
-          workMode: one(workMode, /^(remote|hybrid|onsite)$/),
-          location: location.trim() || undefined,
-        };
-        const label = landerCompany && landerCompanyName
-          ? t("jobAlerts.labelCompany", "jobs at {{company}}", { company: landerCompanyName })
-          : category
-            ? t("jobAlerts.labelField", "{{field}} jobs", { field: t(`jobsPage.categories.${category}`, category) })
-            : qText
-              ? t("jobAlerts.labelSearch", "“{{q}}” jobs", { q: qText.slice(0, 60) })
-              : t("jobAlerts.labelAll", "jobs");
+        const { params, label } = boardAlert();
         return (
           <div className="container mt-10">
             <JobAlertSignup params={params} label={label} page={typeof window === "undefined" ? "/jobs" : window.location.pathname} />
           </div>
         );
       })()}
+      {/* THE SAME ALERT, IN PLACE (growth round 4): what a signed-out Save
+          search, "Alert me" or Watch opens instead of the sign-in page. */}
+      {!session && (
+        <Dialog open={alertDialogOpen} onOpenChange={setAlertDialogOpen}>
+          <DialogContent className="max-w-lg p-0 overflow-hidden">
+            {(() => {
+              const { params, label } = boardAlert();
+              return (
+                <>
+                  <DialogTitle className="sr-only">{t("jobAlerts.heading", "Get new {{label}} by email", { label })}</DialogTitle>
+                  <JobAlertSignup params={params} label={label} countShown={false} page={typeof window === "undefined" ? "/jobs" : window.location.pathname} />
+                </>
+              );
+            })()}
+          </DialogContent>
+        </Dialog>
+      )}
       {/* CRAWL18B-4: the bake's posting-page and field links, drawn again for the rendered page. */}
       <BoardLanderLinks field={landerCategory ?? null} token={landerCompany && !landerCollision ? landerCompany : null} />
       {/* Older roles still open (31-90 days, its own list; never in the search above): job-board .112. */}

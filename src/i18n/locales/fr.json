@@ -3869,6 +3869,8 @@
     "signInToSaveTitle": "Connectez-vous pour suivre des offres",
     "signInToSave": "Les offres et recherches enregistrées vivent dans votre compte gratuit.",
     "jobSaved": "Ajouté à votre suivi de candidatures",
+    "jobSavedDevice": "Enregistrée sur cet appareil",
+    "jobSavedDeviceDesc": "Connectez-vous quand vous voulez pour la garder dans votre suivi de candidatures.",
     "saveAskTitle": "Ajouter cette offre à votre suivi de candidatures ?",
     "saveAskBody": "Votre suivi gratuit garde à quoi vous avez postulé, où et quand. Rien n'est enregistré tant que vous ne le décidez pas.",
     "saveAskSave": "Ajouter à mon suivi",

@@ -3832,6 +3832,8 @@
     "signInToSaveTitle": "Log in om vacatures te volgen",
     "signInToSave": "Opgeslagen vacatures en zoekopdrachten staan in je gratis account.",
     "jobSaved": "Opgeslagen in je sollicitatietracker",
+    "jobSavedDevice": "Opgeslagen op dit apparaat",
+    "jobSavedDeviceDesc": "Log op elk moment in om de vacature in je sollicitatietracker te bewaren.",
     "saveAskTitle": "Deze vacature opslaan in je sollicitatietracker?",
     "saveAskBody": "Je gratis tracker houdt bij waarop je solliciteerde, waar en wanneer. Er wordt niets opgeslagen tot jij dat kiest.",
     "saveAskSave": "Opslaan in mijn tracker",

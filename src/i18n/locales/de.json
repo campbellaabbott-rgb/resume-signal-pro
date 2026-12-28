@@ -3832,6 +3832,8 @@
     "signInToSaveTitle": "Anmelden, um Jobs zu verfolgen",
     "signInToSave": "Gespeicherte Jobs und Suchen leben in Ihrem kostenlosen Konto.",
     "jobSaved": "Im Bewerbungstracker gespeichert",
+    "jobSavedDevice": "Auf diesem Gerät gespeichert",
+    "jobSavedDeviceDesc": "Melde dich jederzeit an, um die Stelle in deinem Bewerbungstracker zu behalten.",
     "saveAskTitle": "Diese Stelle in deinem Bewerbungstracker speichern?",
     "saveAskBody": "Dein kostenloser Tracker hält fest, worauf du dich wo und wann beworben hast. Gespeichert wird erst, wenn du es willst.",
     "saveAskSave": "In meinem Tracker speichern",

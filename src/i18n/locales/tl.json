@@ -3832,6 +3832,8 @@
     "signInToSaveTitle": "Mag-sign in para subaybayan ang mga trabaho",
     "signInToSave": "Ang mga naka-save na trabaho at paghahanap ay nasa libreng account mo.",
     "jobSaved": "Na-save sa iyong application tracker",
+    "jobSavedDevice": "Na-save sa device na ito",
+    "jobSavedDeviceDesc": "Mag-sign in kahit kailan para manatili ito sa iyong application tracker.",
     "saveAskTitle": "I-save ang posting na ito sa iyong application tracker?",
     "saveAskBody": "Itinatala ng libre mong tracker kung ano ang inapplyan mo, saan at kailan. Walang nase-save hangga't hindi mo pinipili.",
     "saveAskSave": "I-save sa aking tracker",

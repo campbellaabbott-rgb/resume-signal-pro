@@ -3869,6 +3869,8 @@
     "signInToSaveTitle": "Entre para acompanhar vagas",
     "signInToSave": "Vagas e buscas salvas ficam na sua conta gratuita.",
     "jobSaved": "Salvo no seu rastreador de candidaturas",
+    "jobSavedDevice": "Salvo neste dispositivo",
+    "jobSavedDeviceDesc": "Entre quando quiser para mantê-la no seu controle de candidaturas.",
     "saveAskTitle": "Salvar esta vaga no seu rastreador de candidaturas?",
     "saveAskBody": "Seu rastreador gratuito guarda a que vagas você se candidatou, onde e quando. Nada é salvo até você escolher.",
     "saveAskSave": "Salvar no meu rastreador",

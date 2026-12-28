@@ -3832,6 +3832,8 @@
     "signInToSaveTitle": "Sign in to track jobs",
     "signInToSave": "Saved jobs and searches live in your free account.",
     "jobSaved": "Saved to your application tracker",
+    "jobSavedDevice": "Saved on this device",
+    "jobSavedDeviceDesc": "Sign in any time to keep it in your application tracker.",
     "saveAskTitle": "Save this posting to your tracker?",
     "saveAskBody": "Your free tracker keeps what you applied to, where and when. Nothing is saved until you choose to.",
     "saveAskSave": "Save to my tracker",

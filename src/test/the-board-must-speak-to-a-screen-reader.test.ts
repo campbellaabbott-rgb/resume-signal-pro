@@ -86,11 +86,14 @@ describe("a phone shows a job before it shows a conversion surface", () => {
     expect((SRC.match(/Drop your résumé here/g) ?? []).length).toBe(1);
   });
 
-  it("the desktop copy is hidden on mobile and the mobile copy on desktop", () => {
-    // Pass B: while the board does not yet know whether a résumé exists, the
-    // desktop strip holds its place invisibly (same box, same breakpoints).
-    expect(SRC).toMatch(/resumeDropPanel\((?:resumeAvailable === null \? "hidden lg:flex invisible" : )?"hidden lg:flex"\)/);
-    expect(SRC).toMatch(/<li className="lg:hidden">\{resumeDropPanel\("flex"\)\}<\/li>/);
+  it("one placement at every width: in the results after the first three postings, never above them", () => {
+    // Round 5 of the enterprise pass (2026-12-28): the desktop strip above the
+    // list pushed the first posting down the first screen, so the in-list slot
+    // the phone already had now serves every width. While the board does not
+    // yet know whether a résumé exists, that slot holds its place invisibly.
+    expect(SRC).not.toMatch(/resumeDropPanel\([^)]*"hidden lg:flex/);
+    expect(SRC).toMatch(/\{gi === mobileDropAt && resumeAvailable !== true && !fitRanking && \(\s*<li>\{resumeDropPanel\(resumeAvailable === null \? "flex invisible" : "flex"\)\}<\/li>/);
+    expect((SRC.match(/resumeDropPanel\(/g) ?? []).length, "one call site, so the strip cannot appear twice").toBe(1);
   });
 
   it("a short result page still gets the panel", () => {

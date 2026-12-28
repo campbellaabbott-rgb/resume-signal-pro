@@ -679,6 +679,14 @@
   }
 }
 
+/* THE BOARD'S FILTER PANEL FOLDS (round 5). Its quick controls (field, pay
+   floor, work mode, date) always show; every control marked
+   data-advanced-filter waits behind the "Filters" button. The controls stay
+   in the DOM either way, so their state, names and tests are unchanged. */
+[data-filters-open="false"] [data-advanced-filter] {
+  display: none;
+}
+
 /* Print styles for PDF export */
 @media print {
   header,

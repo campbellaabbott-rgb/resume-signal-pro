@@ -103,7 +103,7 @@ export function MultiSelectFilter({
           type="button"
           aria-label={ariaLabel}
           title={title}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+          className="inline-flex shrink-0 items-center gap-1.5 px-3 py-2 rounded-lg bg-card border border-border-strong text-sm shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:outline-none focus:border-primary focus:shadow-focus-glow focus:ring-2 focus:ring-primary/40"
         >
           <span className={selected.length ? "text-foreground" : "text-muted-foreground"}>{triggerText}</span>
           <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />

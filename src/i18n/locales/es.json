@@ -3869,6 +3869,8 @@
     "signInToSaveTitle": "Inicia sesión para seguir empleos",
     "signInToSave": "Los empleos y búsquedas guardados viven en tu cuenta gratuita.",
     "jobSaved": "Guardado en tu registro de candidaturas",
+    "jobSavedDevice": "Guardado en este dispositivo",
+    "jobSavedDeviceDesc": "Inicia sesión cuando quieras para conservarlo en tu registro de candidaturas.",
     "saveAskTitle": "¿Guardar esta oferta en tu registro de candidaturas?",
     "saveAskBody": "Tu registro gratuito guarda a qué te postulaste, dónde y cuándo. No se guarda nada hasta que tú lo decidas.",
     "saveAskSave": "Guardar en mi registro",
