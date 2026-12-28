@@ -45,6 +45,8 @@ import { BoardBudgetNotice } from "@/components/jobs/BoardBudgetNotice";
 import { COMPANY_SCOPE_MAX } from "@/lib/company-scope";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Info, LayoutGrid, Table2 } from "lucide-react";
 import { isCollidedToken } from "@/lib/board-collisions";
 import { useEmployerLayoffFilings } from "@/components/jobs/LayoffFilingLine";
 import { CompanyCard } from "@/components/companies/CompanyCard";
@@ -53,6 +55,7 @@ import { DirectoryInsights } from "@/components/companies/DirectoryInsights";
 import { KnownEmployers } from "@/components/companies/KnownEmployers";
 import { WELL_KNOWN, type KnownCategory } from "@/components/companies/well-known";
 import { DirectoryGlance } from "@/components/companies/DirectoryGlance";
+import { DirectoryTable } from "@/components/companies/DirectoryTable";
 import { useBoardCounts, useBoardGrowth, useDirectoryFacts, useFieldBoards } from "@/components/companies/use-directory-facts";
 import { getVisitorId, postTrackEvent } from "@/lib/track-transport";
 import {
@@ -143,6 +146,8 @@ export default function Companies() {
   const [knownLimit, setKnownLimit] = useState(KNOWN_FIRST);
   // The sector rail over the tiles; "" shows every sector.
   const [knownCategory, setKnownCategory] = useState<KnownCategory | "">("");
+  // The directory below as cards (default) or as a table for comparing.
+  const [view, setView] = useState<"cards" | "table">("cards");
 
   useEffect(() => {
     let cancelled = false;
@@ -432,16 +437,30 @@ export default function Companies() {
                       ? t("companyProfile.directory.fieldHeading", "Boards hiring most in {{field}}", { field: fieldName })
                       : t("companyProfile.directory.listHeading", "The largest company job boards")}
                 </h2>
-                <p className="mt-1 mb-3 max-w-3xl text-sm text-muted-foreground">
-                  {t("companyProfile.directory.intro2", "Each board is read from its own hiring system: most are employers' own, staffing-agency boards are labelled on their pages, and USAJOBS is the federal government's listing site, where agencies post their roles. The largest boards are below.")}{" "}
-                  <Link to="/jobs" className="text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary">
-                    {t("companyProfile.directory.searchLink", "Search the live board")}
-                  </Link>{" "}
-                  {t("companyProfile.directory.searchTail", "to filter any employer by role, pay, or location.")}
-                </p>
-                <p className="mb-4 max-w-3xl text-sm text-muted-foreground">
-                  {t("companyProfile.directory.howTo", "Compare employers by what their newest open roles say: the field, where the roles are, remote or on-site, and whether pay is stated. Open a company to see how fast its roles come down, public filings and more.")}
-                </p>
+                {/* ONE LINE, AND THE FULL ACCOUNT ONE TAP AWAY: whose systems the boards
+                    are read from (employers', staffing agencies', USAJOBS) and what the
+                    cards compare sit in the "How we count" popover. */}
+                <div className="mt-1 mb-4 flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground" data-directory-list-line="">
+                  <span>{t("companyProfile.directory.listLine", "The largest company boards we carry, each read from its own hiring system.")}</span>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button type="button" className="inline-flex items-center gap-1 rounded-sm text-foreground underline decoration-dotted underline-offset-4 hover:decoration-solid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11" data-directory-how="">
+                        <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t("companyProfile.directory.howWeCount", "How we count")}
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent align="start" className="w-80 space-y-2 text-sm" data-directory-how-content="">
+                      <p>{t("companyProfile.directory.intro2", "Each board is read from its own hiring system: most are employers' own, staffing-agency boards are labelled on their pages, and USAJOBS is the federal government's listing site, where agencies post their roles. The largest boards are below.")}</p>
+                      <p className="text-muted-foreground">{t("companyProfile.directory.howTo", "Compare employers by what their newest open roles say: the field, where the roles are, remote or on-site, and whether pay is stated. Open a company to see how fast its roles come down, public filings and more.")}</p>
+                      <p>
+                        <Link to="/jobs" className="text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary">
+                          {t("companyProfile.directory.searchLink", "Search the live board")}
+                        </Link>{" "}
+                        {t("companyProfile.directory.searchTail", "to filter any employer by role, pay, or location.")}
+                      </p>
+                    </PopoverContent>
+                  </Popover>
+                </div>
                 <DirectoryControls
                   filters={filters}
                   onFilters={setFilters}
@@ -452,6 +471,23 @@ export default function Companies() {
                   countries={countries}
                   factsReady={factsReady || !!field}
                   growthReady={growthReady}
+                  trailing={field ? null : (
+                    <div role="group" aria-label={t("companyProfile.directory.viewLabel", "View")} className="inline-flex rounded-md border border-border-strong p-0.5" data-directory-view="">
+                      {(["cards", "table"] as const).map((v) => (
+                        <button
+                          key={v}
+                          type="button"
+                          aria-pressed={view === v}
+                          onClick={() => setView(v)}
+                          className={`inline-flex h-8 items-center gap-1.5 rounded-sm px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11 ${view === v ? "bg-primary-tint text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                          data-directory-view-option={v}
+                        >
+                          {v === "cards" ? <LayoutGrid className="h-4 w-4" aria-hidden="true" /> : <Table2 className="h-4 w-4" aria-hidden="true" />}
+                          {v === "cards" ? t("companyProfile.directory.viewCards", "Cards") : t("companyProfile.directory.viewTable", "Table")}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 />
                 {fieldFailed ? (
                   <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 text-sm text-foreground" data-directory-field-failed="">
@@ -472,6 +508,8 @@ export default function Companies() {
                   <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
                     {Array.from({ length: 6 }, (_, i) => <li key={i} className="h-44 animate-pulse rounded-xl border border-border bg-muted" />)}
                   </ul>
+                ) : shown.length > 0 && view === "table" && !field ? (
+                  <DirectoryTable rows={shown.map((v) => ({ row: v.row, facts: factsOf(v.row) }))} />
                 ) : shown.length > 0 ? (
                   <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" data-directory-list="">
                     {shown.map((v) => (

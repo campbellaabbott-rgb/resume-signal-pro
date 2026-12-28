@@ -177,7 +177,19 @@
       "catGovernment": "Depensa at gobyerno",
       "categoryLabel": "Ipakita ang mga kilalang employer sa",
       "tileOpen_one": "bukas na role",
-      "tileOpen_other": "bukas na role"
+      "tileOpen_other": "bukas na role",
+      "listLine": "Ang pinakamalalaking company board na dala namin, bawat isa ay binasa mula sa sarili nitong hiring system.",
+      "howWeCount": "Paano kami nagbibilang",
+      "viewLabel": "View",
+      "viewCards": "Cards",
+      "viewTable": "Table",
+      "tableCaption": "Ang pinakamalalaking company board, pinaghambing ayon sa sinasabi ng pinakabago nilang bukas na role",
+      "colCompany": "Kompanya",
+      "colOpen": "Bukas na role",
+      "colRemote": "Remote",
+      "colPay": "May sahod",
+      "colWeek": "Bago sa {{days}} araw",
+      "sortColumn": "Ayusin ayon sa {{column}}"
     },
     "facts": {
       "countriesLabel": "Karamihan ng role sa",

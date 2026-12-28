@@ -163,6 +163,45 @@ describe("the sector rail", () => {
   });
 });
 
+describe("the directory below the tiles", () => {
+  it("says what it is in one line, with how we count one tap away", async () => {
+    mount();
+    await waitFor(() => expect(document.querySelector("[data-directory-list-line]")).not.toBeNull(), SLOW);
+    expect(document.querySelector("[data-directory-list-line] span")!.textContent).toBe("The largest company boards we carry, each read from its own hiring system.");
+    const how = document.querySelector("[data-directory-how]") as HTMLButtonElement;
+    expect(how.textContent).toBe("How we count");
+    expect(document.body.textContent).not.toContain("USAJOBS is the federal government's listing site");
+    fireEvent.click(how);
+    await waitFor(() => expect(document.querySelector("[data-directory-how-content]")?.textContent).toContain("USAJOBS is the federal government's listing site"), SLOW);
+  });
+
+  it("switches between cards and a table of the same companies", async () => {
+    mount();
+    await waitFor(() => expect(document.querySelector('[data-directory-card="acme"]')).not.toBeNull(), SLOW);
+    const opt = (v: string) => document.querySelector(`[data-directory-view-option="${v}"]`) as HTMLButtonElement;
+    expect(document.querySelector("[data-directory-view]")!.getAttribute("aria-label")).toBe("View");
+    expect(opt("cards").getAttribute("aria-pressed")).toBe("true");
+    expect(document.querySelector("[data-directory-toolbar] [data-directory-view]")).not.toBeNull();
+    fireEvent.click(opt("table"));
+    await waitFor(() => expect(document.querySelector("[data-directory-table]")).not.toBeNull(), SLOW);
+    expect(opt("table").getAttribute("aria-pressed")).toBe("true");
+    expect(document.querySelector('[data-table-row="acme"]')).not.toBeNull();
+    expect(document.querySelector("[data-directory-list]")).toBeNull();
+    fireEvent.click(opt("cards"));
+    await waitFor(() => expect(document.querySelector('[data-directory-card="acme"]')).not.toBeNull(), SLOW);
+  });
+
+  it("a card leads with the big figure like a tile, its link quiet", async () => {
+    mount();
+    await waitFor(() => expect(document.querySelector('[data-directory-card="acme"] [data-directory-open]')).not.toBeNull(), SLOW);
+    const c = document.querySelector('[data-directory-card="acme"]')!;
+    expect(c.querySelector("[data-directory-open]")!.textContent).toBe("120 open roles");
+    expect(c.querySelector("[data-directory-roles]")!.textContent).toBe("See open roles");
+    expect(c.querySelector("[data-directory-roles]")!.getAttribute("aria-label")).toBe("See 120 open roles at Acme");
+    expect(c.querySelector("[data-directory-roles]")!.className).not.toContain("bg-primary");
+  });
+});
+
 describe("a tile is a way into the board", () => {
   it("prints the list's own count where the list carries the employer, else the reader's open count with its date", async () => {
     mount();
@@ -253,7 +292,7 @@ describe("below the tiles", () => {
     expect(document.querySelector("[data-directory-known]")).toBeNull();
     expect(document.querySelector('[data-directory-card="acme"]')).toBeNull();
     expect(screen.getByRole("heading", { level: 2, name: "Companies matching “strip”" })).toBeTruthy();
-    expect(document.querySelector('[data-directory-card="stripe"] [data-directory-roles]')?.textContent).toBe("See 143 open roles");
+    expect(document.querySelector('[data-directory-card="stripe"] [data-directory-open]')?.textContent).toBe("143 open roles");
   });
 });
 

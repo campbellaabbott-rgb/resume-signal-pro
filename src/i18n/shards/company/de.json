@@ -177,7 +177,19 @@
       "catGovernment": "Verteidigung und Behörden",
       "categoryLabel": "Bekannte Arbeitgeber anzeigen aus",
       "tileOpen_one": "offene Stelle",
-      "tileOpen_other": "offene Stellen"
+      "tileOpen_other": "offene Stellen",
+      "listLine": "Die größten Unternehmensbörsen bei uns, jede aus ihrem eigenen Bewerbungssystem gelesen.",
+      "howWeCount": "So zählen wir",
+      "viewLabel": "Ansicht",
+      "viewCards": "Karten",
+      "viewTable": "Tabelle",
+      "tableCaption": "Die größten Unternehmensbörsen im Vergleich, nach dem, was ihre neuesten offenen Stellen sagen",
+      "colCompany": "Unternehmen",
+      "colOpen": "Offene Stellen",
+      "colRemote": "Remote",
+      "colPay": "Mit Gehalt",
+      "colWeek": "Neu in {{days}} Tagen",
+      "sortColumn": "Nach {{column}} sortieren"
     },
     "facts": {
       "countriesLabel": "Die meisten Stellen in",

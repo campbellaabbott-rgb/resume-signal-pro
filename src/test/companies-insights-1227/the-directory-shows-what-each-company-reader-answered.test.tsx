@@ -100,7 +100,8 @@ describe("a card prints its fixture exactly", () => {
     expect(c.querySelector("[data-directory-modes] p")?.textContent).toBe("3 remote2 hybrid1 on-site4 not stated");
     expect(c.querySelector("[data-directory-pay]")?.textContent).toBe("Pay stated on 6 of 10");
     expect(c.querySelector("[data-directory-basis]")?.textContent).toBe("Of its 10 newest dated open roles");
-    expect(c.querySelector("[data-directory-roles]")?.textContent).toBe("See 120 open roles");
+    expect(c.querySelector("[data-directory-open]")?.textContent).toBe("120 open roles");
+    expect(c.querySelector("[data-directory-roles]")?.textContent).toBe("See open roles");
   });
 
   it("growth prints only for a board that grew, with both counts and dates", async () => {
@@ -119,7 +120,7 @@ describe("a card prints its fixture exactly", () => {
     expect(q.querySelector("[data-directory-facts]")).toBeNull();
     expect(q.querySelector("[data-directory-facts-loading]")).toBeNull();
     expect(q.textContent).not.toMatch(/\b0\b/);
-    expect(q.textContent).toContain("See 40 open roles");
+    expect(q.textContent).toContain("40 open roles");
   });
 
   it("a group sums its boards' facts and carries the staffing flag any board carries", async () => {
@@ -186,7 +187,7 @@ describe("a facts reader that fails", () => {
     expect(screen.queryByLabelText("Have remote roles")).toBeNull();
     expect(card("acme")!.querySelector("[data-directory-facts]")).toBeNull();
     expect(card("acme")!.querySelector("[data-directory-facts-loading]")).toBeNull();
-    expect(card("acme")!.textContent).toContain("See 120 open roles");
+    expect(card("acme")!.textContent).toContain("120 open roles");
   });
 });
 

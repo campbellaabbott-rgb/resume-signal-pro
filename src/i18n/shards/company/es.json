@@ -191,7 +191,19 @@
       "categoryLabel": "Mostrar empleadores conocidos de",
       "tileOpen_one": "puesto abierto",
       "tileOpen_other": "puestos abiertos",
-      "tileOpen_many": "puestos abiertos"
+      "tileOpen_many": "puestos abiertos",
+      "listLine": "Los mayores portales de empresa que publicamos, cada uno leído de su propio sistema de selección.",
+      "howWeCount": "Cómo contamos",
+      "viewLabel": "Vista",
+      "viewCards": "Tarjetas",
+      "viewTable": "Tabla",
+      "tableCaption": "Los mayores portales de empresa, comparados por lo que dicen sus puestos abiertos más recientes",
+      "colCompany": "Empresa",
+      "colOpen": "Puestos abiertos",
+      "colRemote": "Remoto",
+      "colPay": "Con salario",
+      "colWeek": "Nuevos en {{days}} días",
+      "sortColumn": "Ordenar por {{column}}"
     },
     "facts": {
       "countriesLabel": "La mayoría de las vacantes en",

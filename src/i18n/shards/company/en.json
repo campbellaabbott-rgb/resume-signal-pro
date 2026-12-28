@@ -177,7 +177,19 @@
       "catGovernment": "Defense and government",
       "categoryLabel": "Show well-known employers in",
       "tileOpen_one": "open role",
-      "tileOpen_other": "open roles"
+      "tileOpen_other": "open roles",
+      "listLine": "The largest company boards we carry, each read from its own hiring system.",
+      "howWeCount": "How we count",
+      "viewLabel": "View",
+      "viewCards": "Cards",
+      "viewTable": "Table",
+      "tableCaption": "The largest company boards, compared by what their newest open roles say",
+      "colCompany": "Company",
+      "colOpen": "Open roles",
+      "colRemote": "Remote",
+      "colPay": "Pay stated",
+      "colWeek": "New in {{days}} days",
+      "sortColumn": "Sort by {{column}}"
     },
     "facts": {
       "countriesLabel": "Most roles in",

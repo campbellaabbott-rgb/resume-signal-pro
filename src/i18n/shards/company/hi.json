@@ -177,7 +177,19 @@
       "catGovernment": "रक्षा और सरकार",
       "categoryLabel": "इस क्षेत्र के जाने-माने नियोक्ता दिखाएँ",
       "tileOpen_one": "खुली भूमिका",
-      "tileOpen_other": "खुली भूमिकाएँ"
+      "tileOpen_other": "खुली भूमिकाएँ",
+      "listLine": "हमारे पास के सबसे बड़े कंपनी बोर्ड, हर एक उसकी अपनी भर्ती प्रणाली से पढ़ा गया।",
+      "howWeCount": "हम कैसे गिनते हैं",
+      "viewLabel": "दृश्य",
+      "viewCards": "कार्ड",
+      "viewTable": "तालिका",
+      "tableCaption": "सबसे बड़े कंपनी बोर्ड, उनकी सबसे नई खुली भूमिकाओं के आधार पर तुलना",
+      "colCompany": "कंपनी",
+      "colOpen": "खुली भूमिकाएँ",
+      "colRemote": "रिमोट",
+      "colPay": "वेतन बताया",
+      "colWeek": "{{days}} दिनों में नई",
+      "sortColumn": "{{column}} के अनुसार क्रमबद्ध करें"
     },
     "facts": {
       "countriesLabel": "ज़्यादातर रोल यहाँ",

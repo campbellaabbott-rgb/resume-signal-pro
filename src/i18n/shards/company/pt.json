@@ -191,7 +191,19 @@
       "categoryLabel": "Mostrar empregadores conhecidos de",
       "tileOpen_one": "vaga aberta",
       "tileOpen_other": "vagas abertas",
-      "tileOpen_many": "vagas abertas"
+      "tileOpen_many": "vagas abertas",
+      "listLine": "Os maiores quadros de empresa que publicamos, cada um lido do seu próprio sistema de recrutamento.",
+      "howWeCount": "Como contamos",
+      "viewLabel": "Visualização",
+      "viewCards": "Cartões",
+      "viewTable": "Tabela",
+      "tableCaption": "Os maiores quadros de empresa, comparados pelo que dizem suas vagas abertas mais recentes",
+      "colCompany": "Empresa",
+      "colOpen": "Vagas abertas",
+      "colRemote": "Remoto",
+      "colPay": "Com salário",
+      "colWeek": "Novas em {{days}} dias",
+      "sortColumn": "Ordenar por {{column}}"
     },
     "facts": {
       "countriesLabel": "A maioria das vagas em",

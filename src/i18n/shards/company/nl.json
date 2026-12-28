@@ -177,7 +177,19 @@
       "catGovernment": "Defensie en overheid",
       "categoryLabel": "Bekende werkgevers tonen in",
       "tileOpen_one": "open vacature",
-      "tileOpen_other": "open vacatures"
+      "tileOpen_other": "open vacatures",
+      "listLine": "De grootste bedrijfsborden die we tonen, elk gelezen uit het eigen wervingssysteem.",
+      "howWeCount": "Hoe we tellen",
+      "viewLabel": "Weergave",
+      "viewCards": "Kaarten",
+      "viewTable": "Tabel",
+      "tableCaption": "De grootste bedrijfsborden, vergeleken op wat hun nieuwste open vacatures zeggen",
+      "colCompany": "Bedrijf",
+      "colOpen": "Open vacatures",
+      "colRemote": "Op afstand",
+      "colPay": "Salaris genoemd",
+      "colWeek": "Nieuw in {{days}} dagen",
+      "sortColumn": "Sorteren op {{column}}"
     },
     "facts": {
       "countriesLabel": "De meeste vacatures in",

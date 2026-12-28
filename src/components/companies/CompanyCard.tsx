@@ -76,13 +76,23 @@ export function CompanyCard({ row, facts, growth, layoff, field = null, factsUna
             {!isUsajobs && read?.agency ? <Chip variant="agency">{t("companyProfile.directory.kindAgency", "Staffing agency")}</Chip> : null}
             {grew ? <Chip variant="signal" icon={<TrendingUp />}>{t("companyProfile.directory.badgeGrowing", "Growing")}</Chip> : null}
           </div>
+          {row.openAt && !field && row.open !== null ? (
+            <p className="mt-1 text-xs text-subtle-foreground" data-directory-row-counted="">
+              {t("companyProfile.directory.countedShort", "Counted {{ago}}", { ago: fmtAgo(row.openAt, { lng: lang }) })}
+            </p>
+          ) : null}
         </div>
       </div>
 
-      <RoleLinks row={row} facts={read} section={section} field={field} figure={openFigure} />
-      {row.openAt && !field && row.open !== null ? (
-        <p className="mt-1 text-xs text-subtle-foreground" data-directory-row-counted="">
-          {t("companyProfile.directory.countedShort", "Counted {{ago}}", { ago: fmtAgo(row.openAt, { lng: lang }) })}
+      {/* THE SAME ANATOMY AS A WELL-KNOWN TILE: the open roles as one big
+          figure, then the stat strip. In field mode the figure counts one
+          field, so it stays in the link's own words instead. */}
+      {!field && row.open !== null ? (
+        <p className="mt-4 flex items-baseline gap-1.5" data-directory-open="">
+          <span className="text-3xl font-semibold leading-none tracking-tight tabular-nums text-foreground">{fmtCount(row.open, { lng: lang })}</span>{" "}
+          <span className="text-sm text-muted-foreground">
+            {tPlural(t, "companyProfile.directory.tileOpen", row.open, {}, "open role", "open roles")}
+          </span>
         </p>
       ) : null}
 
@@ -106,8 +116,8 @@ export function CompanyCard({ row, facts, growth, layoff, field = null, factsUna
         </div>
       ) : read ? (
         <>
+          <TileInsights facts={read} />
           <FactsBlock facts={read} lang={lang} />
-          <TileInsights facts={read} stats={false} />
         </>
       ) : null}
 
@@ -117,7 +127,10 @@ export function CompanyCard({ row, facts, growth, layoff, field = null, factsUna
         </p>
       ) : null}
 
-      <div className="relative z-10 mt-auto pt-3">
+      <div className="mt-auto pt-1">
+        <RoleLinks row={row} facts={read} section={section} field={field} figure={openFigure} countShown={!field && row.open !== null} />
+      </div>
+      <div className="relative z-10 pt-2">
         {!row.collided ? (
           <button
             type="button"

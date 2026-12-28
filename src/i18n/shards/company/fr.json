@@ -191,7 +191,19 @@
       "categoryLabel": "Afficher les employeurs connus du secteur",
       "tileOpen_one": "poste ouvert",
       "tileOpen_other": "postes ouverts",
-      "tileOpen_many": "postes ouverts"
+      "tileOpen_many": "postes ouverts",
+      "listLine": "Les plus grands sites carrières d'entreprise que nous publions, chacun lu depuis son propre système de recrutement.",
+      "howWeCount": "Comment nous comptons",
+      "viewLabel": "Affichage",
+      "viewCards": "Cartes",
+      "viewTable": "Tableau",
+      "tableCaption": "Les plus grands sites carrières d'entreprise, comparés selon ce que disent leurs postes ouverts les plus récents",
+      "colCompany": "Entreprise",
+      "colOpen": "Postes ouverts",
+      "colRemote": "À distance",
+      "colPay": "Salaire indiqué",
+      "colWeek": "Nouveaux en {{days}} jours",
+      "sortColumn": "Trier par {{column}}"
     },
     "facts": {
       "countriesLabel": "La plupart des postes en",
