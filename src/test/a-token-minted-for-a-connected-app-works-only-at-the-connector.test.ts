@@ -598,6 +598,7 @@ const CALLERS: Record<string, string> = {
   "create-agent-checkout/index.ts": "section 3 here",
   "create-portal-session/index.ts": "section 3b here",
   "free-keyword-scan/index.ts": "through websiteSessionOf (r1-server-website-session)",
+  "track-event/index.ts": "websiteClaimsRefusal before getUser: a connector token or another audience records the event with no user (analytics-1227 track-event test)",
   "free-keyword-scan-stream/index.ts": "through websiteSessionOf (r1-server-website-session)",
   "generate-apply-package/index.ts": "through websiteSessionOf (r1-server-website-session)",
 };
