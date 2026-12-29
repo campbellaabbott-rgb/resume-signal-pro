@@ -61,7 +61,7 @@
     "noSignup": "Walang kailangang mag-sign-up",
     "worksWithAny": "Gumagana sa kahit anong resume",
     "actionableFixes": "May kasamang praktikal na ayos",
-    "private": "100% private",
+    "private": "Hindi ibinebenta · binubura sa loob ng {{days}} araw",
     "headline": {
       "get": "Ang job board na may",
       "recruiterGrade": "mga live na trabaho mula mismo sa sariling hiring system ng mga employer",
@@ -70,7 +70,7 @@
     "description": "I-upload ang iyong resume at makakuha ng ATS-optimized rewrites, red-flag warnings, at keyword improvements — gaya ng tunay na pag-review ng hiring managers.",
     "benefits": {
       "seniorRoles": "Para sa senior roles, managers, at competitive positions",
-      "atsCompatible": "Gumagana sa lahat ng ATS (Workday, Greenhouse, Lever at 50+ pa)",
+      "atsCompatible": "Sinuri ang formatting para sa {{vendors}}",
       "oneTime": "Isang beses na bayad (hindi awtomatikong nagre-renew)",
       "private": "Libreng scan: binubura ang resume mo sa loob ng 7 araw at hindi kailanman ibinebenta"
     },
@@ -85,8 +85,8 @@
       "countries": "Mga bansa"
     },
     "chips": {
-      "scan": "30-second scan",
-      "private": "100% private",
+      "scan": "Resulta sa loob ng {{seconds}} segundo",
+      "private": "Hindi ibinebenta · binubura sa loob ng {{days}} araw",
       "fixes": "Instant fixes"
     },
     "testimonial": "\"Ito ay isang napakagandang produkto. Sinubukan ko ang mga libreng feature at masasabi kong magiging malaking tagumpay ito.\"",
@@ -122,11 +122,11 @@
       "recentActivityText": "ang nag-scan ng kanilang resume sa huling oras"
     },
     "ultraCompactDescription": "ATS-optimized na rewrites • Red-flag warnings • Keyword improvements",
-    "worksOnAllAts": "Gumagana sa lahat ng ATS",
+    "worksOnAllAts": "Sinuri ang formatting para sa {{n}} ATS",
     "atsExplainerToggle": "Malalaking employer ay nagsasala ng resume gamit ang ATS software bago pa ito basahin ng tao",
     "atsExplainerBoldLead": "ATS (Applicant Tracking Systems)",
     "atsExplainerRest": "ginagawang database ang resume mo na hinahanapan ng mga recruiter. Bihira silang awtomatikong tumanggi — ang tunay na panganib ay ang maling parsing o kulang na keywords na nagpapawala sa iyo sa paghahanap.",
-    "atsExplainerSystems": "Sinusuri namin laban sa Workday, Greenhouse, Lever, Taleo, iCIMS at 50+ pa.",
+    "atsExplainerSystems": "Sinusuri namin ang formatting para sa {{vendors}}.",
     "seeMethodology": "Tingnan ang aming methodology",
     "packagesTeaserPrefix": "Kailangan ng higit pa sa scan?",
     "packagesTeaserHighlight": "I-explore ang mga Resume Package",
@@ -234,7 +234,7 @@
     "footer": {
       "realAi": "Tunay na AI analysis",
       "results": "Resulta sa loob ng {{seconds}} segundo",
-      "private": "100% private"
+      "private": "Hindi ibinebenta · binubura sa loob ng {{days}} araw"
     }
   },
   "tieredPricing": {
@@ -440,16 +440,12 @@
         "question": "Iniimbak ba ninyo ang aking resume data?",
         "answer": "Sandali lang, at may takdang oras. Kapag nag-upload o nag-paste ka ng resume, iniimbak ang text nito nang 24 oras para magamit ng checkout, saka binubura. Ang libre mong report, na sumisipi ng mga linya mula sa resume mo, ay iniimbak nang 7 araw para pareho ang report kapag ni-rescan ang parehong file laban sa parehong job posting, saka binubura. Ang bayad na pagsusuri ay nananatili sa likod ng pribadong link nito nang 90 araw, maliban kung burahin mo ito nang mas maaga. Mas matagal lang naming iniimbak ang resume kapag hiniling mo: isang bersyong sine-save mo sa account mo, ang resume na itinakda mo para sa job matching, o isang CV na ibinigay mo sa aming apply agent bago ito pinatay. Hindi namin ito kailanman ibinebenta. Nakalista sa aming Trust page ang bawat kopya at ang takdang oras nito."
       },
-      "vsChatGPT": {
-        "question": "Bakit ito mas maganda kaysa ChatGPT o resume templates?",
-        "answer": "Ang Resume Booster ay sadyang ginawa para sa ATS optimization na may 5-kategoryang weighted scoring system, 14 industry-specific na templates, at recruiter-calibrated feedback. Hindi tulad ng ChatGPT, makakakuha ka ng consistent 10-section structured output nang walang prompt engineering. Hindi tulad ng templates, nagbibigay kami ng personalized rewrites, LinkedIn analysis, at job description alignment. Hindi kailanman ginagamit sa training ang resume mo, at binubura ito ng libreng scan sa loob ng 7 araw."
-      },
       "bringYourAgent": {
         "question": "Magagamit ba ito ng sarili kong AI agent?",
         "answer": "Oo, nang libre. Ikonekta ang Resume Booster sa Claude, ChatGPT o Claude Code, at kaya ng iyong AI na maghanap sa board, basahin nang buo ang mga posting at tulungan kang mag-apply sa sariling site ng employer; hindi kailangan ng key o account para basahin ang board. Gumagawa ng draft ang iyong AI at ikaw ang nagpapasya: hindi kami kailanman nagsusumite ng application para sa iyo. Bawat posting at bawat paghahanap sa board ay may kontrol na kumokopya ng prompt para sa iyong AI, at ang setup para sa bawat app ay nasa /agents."
       },
       "howLongBound": {
-        "answer": "Kadalasan isa o dalawang minuto pagkatapos magbayad, at ilang minuto lang sa pinakamatagal. Bubukas ito sa page na pinagbabalikan sa iyo ng Stripe, at itatabi ito nang 90 araw ng pribadong link na ini-email namin sa iyo.",
+        "answer": "Bubukas ito pagkatapos magbayad sa page na pinagbabalikan sa iyo ng Stripe, at itatabi ito nang {{paidDays}} araw ng pribadong link na ini-email namin sa iyo.",
         "question": "Gaano katagal ang analysis?"
       },
       "subscriptionLine": {
@@ -459,7 +455,7 @@
         "answer": "Parehong mayroon, at ikaw ang pipili. Ang ${{price}} na Full Analysis ay isang beses na bayad na hindi kailanman nagre-renew. Hiwalay doon, may isang opsyonal na buwanang plan, ang Pro sa ${{proPrice}}/buwan: {{proSummary}}. Nagre-renew ito bawat buwan hanggang magkansela ka. Libre pa rin anuman ang piliin mo ang resume scan, ang job board at ang pag-connect ng sarili mong AI. Wala nang iba pang awtomatikong mag-a-upgrade sa iyo."
       },
       "vsChatGPTTrue": {
-        "answer": "Ini-score ng {{name}} ang resume mo kung paano ito binabasa ng mga applicant tracking system, gamit ang weighted score sa 5 kategorya, 14 na template ayon sa industriya at feedback na naka-calibrate sa mga recruiter. Hindi tulad ng ChatGPT, pare-pareho ang structured report na makukuha mo bawat beses, nang walang prompt na isusulat. Hindi tulad ng mga template, makakakuha ka ng mga rewrite ng sarili mong mga bullet at pagtutugma sa job description. Hindi kami nagte-train ng anumang AI model gamit ang resume mo, at binubura ito ng libreng scan sa loob ng 7 araw.",
+        "answer": "Ini-score ng {{name}} ang resume mo kung paano ito binabasa ng mga applicant tracking system, gamit ang score na may apat na bahagi (keywords, format, impact at content), mga check para sa {{industries}} na industriya at feedback na isinulat mula sa pananaw ng recruiter. Hindi tulad ng ChatGPT, pare-pareho ang structured report na makukuha mo bawat beses, nang walang prompt na isusulat. Hindi tulad ng mga template, makakakuha ka ng mga rewrite ng sarili mong mga bullet at pagtutugma sa job description. Hindi kami nagte-train ng anumang AI model gamit ang resume mo, at binubura ito ng libreng scan sa loob ng {{days}} araw.",
         "question": "Bakit mas mahusay ito kaysa sa ChatGPT o mga resume template?"
       },
       "whatDoIGetNamed": {
@@ -483,8 +479,8 @@
     "free": "Libre",
     "ctaText": "Subukan Ngayon",
     "features": {
-      "atsScoring": "5-Kategoryang ATS Scoring",
-      "industryTemplates": "14 Industry-Specific na Templates",
+      "atsScoring": "Score na may apat na bahagi at paliwanag",
+      "industryTemplates": "Mga check para sa {{n}} na industriya",
       "consistentOutput": "Consistent Structured Output",
       "linkedinAnalysis": "LinkedIn Profile Analysis",
       "jobAlignment": "Job Description Alignment",
@@ -809,7 +805,7 @@
       },
       "ats": {
         "label": "Pinapatakbo ang ATS Simulation",
-        "description": "Sinusubok laban sa 50+ ATS systems"
+        "description": "Sinusuri kung paano binabasa ng mga parser ang file mo"
       },
       "keywords": {
         "label": "Sinusuri ang mga Keyword",
@@ -817,7 +813,7 @@
       },
       "scoring": {
         "label": "Scoring at Benchmarking",
-        "description": "Ikinocompare sa mga top candidates"
+        "description": "Inihahambing ang score mo sa mga totoong scan"
       },
       "ai": {
         "label": "AI Deep Analysis",
@@ -829,11 +825,9 @@
       }
     },
     "tips": {
-      "numbers": "💡 Tip: Ang mga resume na may numero ay nakakakuha ng 40% mas maraming callbacks",
+      "numbers": "💡 Tip: Naghahanap ng mga numero ang mga recruiter. Idagdag ang mga ito kung totoo",
       "atsReject": "📊 Malalaking employer ay nagsasala ng resume gamit ang ATS software bago pa ito basahin ng tao",
-      "keywords": "🎯 Ang targeted keywords ay nagpapataas ng match rates ng 3x",
-      "actionVerbs": "⚡ Ang action verbs tulad ng 'pinangunahan' at 'inilunsad' ay mas maganda kaysa 'pinamamahalaan'",
-      "placement": "🔑 Karamihan ng ATS systems ay mas binibigyan ng halaga ang keywords sa unang ikatlong bahagi"
+      "actionVerbs": "⚡ Ang action verbs tulad ng 'pinangunahan' at 'inilunsad' ay mas maganda kaysa 'pinamamahalaan'"
     }
   },
   "lockedInsight": {
@@ -2318,7 +2312,7 @@
     "analysisCompleteWithLinkedIn": "Kumpleto ang Pagsusuri + LinkedIn",
     "fullProfileBreakdown": "Ang Iyong Kumpletong Pagsusuri ng Profile",
     "resumeBreakdown": "Ang Iyong Pagsusuri ng Resume",
-    "heroSubtitle": "Ito ang nahanap namin at paano ito ayusin. I-apply ang mga pagbabagong ito upang mapataas ang iyong mga pagkakataon sa interview.",
+    "heroSubtitle": "Ito ang nahanap namin at paano ito ayusin.",
     "experienceLevel": "Antas na {{level}}",
     "linkedInIncluded": "Kasama ang LinkedIn",
     "jdMatchPercent": "{{score}}% JD Match",
@@ -2468,8 +2462,8 @@
     "actionPlanTip": "Tip: Tapusin ang mga gawaing ito ayon sa pagkasunod-sunod. Ang bawat isa ay umaasa sa nauna upang mapakinabangan ang epekto ng iyong resume.",
     "analysisProcessing": "Pinoproseso ang Pagsusuri",
     "analysisProcessingDescription": "Hindi namin nakuha ang detalyadong rekomendasyon mula sa iyong resume. Maaari itong mangyari kung hindi pangkaraniwan ang format ng resume o nagkaroon ng isyu sa pagproseso.",
-    "bottomCta": "I-apply ang mga pagbabagong ito sa iyong resume at panoorin ang pagpapahusay ng iyong interview rate!",
-    "bottomCtaWithLinkedIn": "I-apply ang mga pagbabagong ito sa iyong resume at LinkedIn profile at panoorin ang pagpapahusay ng iyong interview rate!",
+    "bottomCta": "I-apply ang mga pagbabagong ito sa iyong resume, saka i-scan ulit para suriin ang mga ito.",
+    "bottomCtaWithLinkedIn": "I-apply ang mga pagbabagong ito sa iyong resume at LinkedIn profile, saka i-scan ulit para suriin ang mga ito.",
     "analysisSaved": "Itinatago ang pagsusuring ito nang {{analysisDays}} araw, saka binubura. I-download ito bilang PDF para magtabi ng sarili mong kopya.",
     "enum": {
       "industry": {
@@ -2804,8 +2798,8 @@
     "transparentScoringTitle": "Transparent na AI Scoring",
     "transparentScoringSubtitle": "Naniniwala kami sa kumpletong transparency. Tingnan nang eksakto kung paano sinusuri ng aming AI ang mga resume, anong mga factor namin isinasaalang-alang, at paano kinakalkula ang mga score.",
     "viewMethodology": "Tingnan ang Aming Methodology",
-    "realResultsTitle": "Tunay na Resulta, Tunay na Pagpapahusay",
-    "realResultsSubtitle": "Tingnan kung paano binabago ng aming AI ang malabo na bullet point patungo sa makapangyarihan, may sukat na mga tagumpay.",
+    "realResultsTitle": "Ganito ang hitsura ng isang rewrite",
+    "realResultsSubtitle": "Tatlong gawa-gawang halimbawa ng uri ng rewrite na iminumungkahi ng analysis. Gawa-gawa ang mga numero nila: ilagay lang ang mga numerong totoo para sa iyo.",
     "trustedByTitle": "Pinagkakatiwalaan ng mga Job Seeker sa Nangungunang Kumpanya",
     "trustedBySubtitle": "Ginagamit ng mga propesyonal mula sa nangungunang kumpanya ang Resume Booster upang makuha ang trabahong kanilang pinangarap.",
     "ctaTitle": "Handa na Pahusayin ang Iyong Resume?",
@@ -3066,7 +3060,7 @@
     },
     "atsIssues": {
       "tablesDetected": "Nadetektahan ang mga talahanayan",
-      "tablesImpact": "Maaaring makaabala sa pag-parse sa 60% ng mga ATS system",
+      "tablesImpact": "Kadalasang nasisira ng mga table ang pag-parse",
       "graphicsUsed": "Ginagamit ang mga graphics/icon",
       "graphicsImpact": "Maaaring balewalain o magdulot ng mga error",
       "nonStandardHeaders": "Hindi pamantayang mga header ng seksyon",
@@ -4163,9 +4157,9 @@
     "closeMatchChip": "malapit na tugma",
     "zeroAlertHint": "May mga bagong posting araw-araw. Makatanggap ng email kapag may lumabas na tugmang trabaho sa paghahanap na ito:",
     "zeroAlertCta": "Abisuhan ako kapag mayroon na",
-    "deadLinkKnown": "Ang “{{title}}”{{at}} ay hindi na live — napunan na o tinanggal.",
+    "deadLinkKnown": "Ang “{{title}}”{{at}} ay hindi na nakalista — tinanggal ito ng employer o nagsara na.",
     "deadLinkAt": "sa",
-    "deadLinkUnknown": "Ang posting sa link na iyon ay hindi na live — napunan na o tinanggal.",
+    "deadLinkUnknown": "Ang posting sa link na iyon ay hindi na nakalista — tinanggal ito ng employer o nagsara na.",
     "unlistedLink": "Hindi na nakalista sa board na ito ang posting sa link na iyon. Wala itong sinasabi tungkol sa employer — maaaring bukas pa rin ito sa sarili nilang site.",
     "unlistedLinkDesc": "Basahin ang huling paglalarawang hawak namin",
     "deepLinkFailed": "Hindi namin ma-load ang posting sa link na iyon ngayon.",
@@ -4826,7 +4820,7 @@
     "deleteFailed": "Nabigo ang pagbura ng account. Makipag-ugnayan sa support.",
     "lifecycleGoingDown": "Sa huli naming pagsusuri, wala na ang posting na ito sa board ng employer. Lalagyan namin ito ng petsa kapag nakumpirmang tinanggal na.",
     "getMoreCredits": "Kumuha ng mas maraming credit →",
-    "purchasesEmpty": "Wala pang binili. Lalabas dito ang mga report at tool na binili gamit ang email na ito, at ang mga Agent Pass na binili sa account na ito.",
+    "purchasesEmpty": "Wala pang binili. Lalabas dito ang bibilhin mo gamit ang email na ito.",
     "passRow": "Agent Pass",
     "passState": {
       "unactivated": "hindi pa nagsisimula",
@@ -4835,7 +4829,7 @@
     },
     "withdraw": {
       "title": "Mag-withdraw sa loob ng {{days}} araw",
-      "body": "Bumili ng Pro o ng Morning Queue sa nakaraang {{days}} araw mula sa EU o UK? Puwede kang mag-withdraw: kakanselahin agad ang plan, at ibabalik ang ibinayad mo, bawas ang mga araw na naibigay na.",
+      "body": "Bumili ng Pro sa nakaraang {{days}} araw mula sa EU, EEA o UK? Puwede kang mag-withdraw: kakanselahin agad ang plan, at ibabalik nang buo ang ibinayad mo, o, kung hiniling mong magsimula agad ang Pro, bawas ang mga araw na naibigay na.",
       "button": "I-withdraw ang plan ko",
       "confirm": "I-withdraw ang plan mo? Kakanselahin ito ngayon, at ibabalik sa card mo ang refund para sa mga araw na hindi pa naibibigay.",
       "done": "Na-withdraw na. Kanselado na ang plan at ibinabalik ang {{amount}} sa card mo. May kumpirmasyong darating sa email.",
@@ -5531,7 +5525,7 @@
     "layoffReasonFills": "wala pang {{minFills}} sa mga tungkuling iyon ang nakitang tuluyang inalis, at ang bahagdang ililimbag ng pangungusap na ito ay bahagdan ng pag-alis",
     "layoffReasonRelists": "mas marami sa mga tungkuling iyon ang nakitang inilista muli kaysa tuluyang inalis, kaya ang bahagdan ng pag-alis ay sasandal sa mas maliit na kalahati ng aming nakita",
     "layoffReasonPrecision": "ang saklaw ay mahigit {{maxRel}}% kalawak ng bahagdan ng mga tungkuling sinasabi nitong inalis, kaya hindi nito naitutukoy ang bahagdang iyon",
-    "seoTitle": "Index ng mga ghost job ng Resume Booster: ilan ang totoo?",
+    "seoTitle": "Ghost job index ng Resume Booster: gaano katagal ang posting",
     "seoDescription": "Live na sukat ng Resume Booster sa pagiging sariwa ng posting: bukas na posisyon, edad ayon sa petsa ng employer, at tinanggal na hindi muling ipinaskil.",
     "fillTerm": "Gaano kadalas tinatanggal ang mga posisyon at hindi muling ipinapaskil",
     "fillCurveTitle": "Gaano kadalas tinatanggal ang mga posisyon at hindi muling ipinapaskil, ayon sa larangan",
@@ -5752,7 +5746,10 @@
     "soldBy": "Ibinebenta ng {{name}}, {{address}}.",
     "termsParty": "Ang mga Tuntuning ito ay kasunduan sa pagitan mo at ng {{name}}, {{address}}.",
     "terms": "Ang mga Tuntuning ito ay kasunduan sa pagitan mo at ng {{name}}, {{address}}.",
-    "controller": "Ang controller ng iyong personal na data ay ang {{name}}, {{address}}."
+    "controller": "Ang controller ng iyong personal na data ay ang {{name}}, {{address}}.",
+    "soldByName": "Ibinebenta ng {{name}}.",
+    "termsContact": "Ang mga Tuntuning ito ay kasunduan sa pagitan mo at ng {{name}}, na maaabot mo sa {{email}}.",
+    "controllerContact": "Ang controller ng iyong personal na data ay ang {{name}}, na maaabot mo sa {{email}}."
   },
   "affiliates": {
     "commission": {
@@ -5831,8 +5828,7 @@
       "Pag-aayos ng format para mabasa nang malinis ng ATS",
       "Tinutugunan ang hanggang 3 posisyong ibibigay mo bago mag-checkout",
       "Mga tip para maitugma ang iyong LinkedIn profile",
-      "Keyword bank para sa iyong industriya",
-      "30-araw na garantiya ng muling pag-optimize"
+      "Keyword bank para sa iyong industriya"
     ]
   },
   "dataApiPage": {
@@ -5992,7 +5988,7 @@
   "saveResume": {
     "boardFit": "I-save ang resume na ito at ini-score ng job board ang bawat opening na tinitingnan mo laban dito",
     "boardFitWithCount": "I-save ang resume na ito at ini-score ng job board ang bawat opening na tinitingnan mo laban dito — mahigit {{n}} na live na opening na puwedeng i-browse",
-    "versionExplainer": "Nakatabi sa account mo hanggang burahin mo ito — ito lang ang pagkakataong nagtatabi kami ng laman ng resume, at dahil lang hiniling mo. Pinapagana nito ang mga fit score sa mga opening na bina-browse mo sa job board, ang awtomatikong fit score sa mga tina-track na application, at ang view kung aling bersyon ang nakakakuha ng interview.",
+    "versionExplainer": "Nakatabi sa account mo hanggang burahin mo ito, dahil hiniling mo. Pinapagana nito ang mga fit score sa mga opening na bina-browse mo sa job board, ang awtomatikong fit score sa mga tina-track na application, at ang view kung aling bersyon ang nakakakuha ng interview. Nakalista sa aming Trust page ang bawat iba pang kopya ng resume na itinatabi namin, at kung gaano katagal.",
     "signedOutTitle": "Hayaang patuloy na gumana ang scan na ito para sa iyo",
     "signedOutSearches": "I-save ang mga search (\"remote healthcare\") at tingnan kung ilang bagong posting ang tugma mula noong huli kang tumingin",
     "signedOutTracker": "I-bookmark ang mga trabaho at kusang mapupuno ang application tracker mo, kasama ang mga fit score",

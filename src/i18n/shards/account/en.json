@@ -28,7 +28,7 @@
     "queueRetired": "Not sent: the agent is switched off. Apply yourself from the link.",
     "queueGivenBack": "This application was given back to your pass.",
     "profileUploadedAndRead": "Saved. We filled in {{count}} details from your CV — check them below.",
-    "profileUploadedSaved": "Saved. Your CV is attached and the agent can start.",
+    "profileUploadedSaved": "Saved. Your CV is attached to your apply profile.",
     "agentProfileRetired": "The apply agent is switched off, so nothing here is sent to any employer. These are the answers you stored for it. You can delete them, with your stored CV, below.",
     "profileNothingStored": "Nothing is stored for the agent.",
     "profileCvFile": "Stored CV file",

@@ -19,7 +19,7 @@
       "othersOpen": "Ir a Correos y alertas"
     },
     "notif": {
-      "accountMail": "se envían siempre, porque cada uno trata de tu cuenta o de un pedido. No enviamos boletines.",
+      "accountMail": "se envían siempre, porque cada uno trata de tu cuenta o de un pedido. Cualquier otro correo, como el pulso mensual del mercado o una alerta de empleo, es uno que activaste tú.",
       "accountMailLabel": "Inicio de sesión, recibos y lo que compraste",
       "agentSaveFailed": "No se pudo guardar ese cambio en tu correo matutino, así que quedó como estaba. Inténtalo de nuevo.",
       "blurbShort": "Cada correo que podemos enviarte y dónde se activa o desactiva cada uno.",

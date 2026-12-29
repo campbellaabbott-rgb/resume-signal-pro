@@ -10,7 +10,9 @@ import { checkoutOrigin } from "../_shared/checkout-policy.ts";
 // test session for any caller, returned to the public dev page and rehearsed
 // none of the real checkout path. A POST answers 410 before Stripe.
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
-const FN_BUILD = "create-test-checkout.2026-11-09.1";
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+const FN_BUILD = "create-test-checkout.2026-12-27.1";
 
 /** The dev checkout's switch: off. Typed `boolean` so the dormant path still type-checks. */
 const TEST_CHECKOUT_ON: boolean = false;

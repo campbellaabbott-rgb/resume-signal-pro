@@ -40,12 +40,12 @@ export function ScanProgressStages({ streamingProgress }: ScanProgressStagesProp
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [tip, setTip] = useState(0);
 
+  // No tip states a figure nobody measured (copy audit 2026-12-27: "40% more
+  // callbacks", "3x match rates" and "top third" had no source and are gone).
   const tipKeys = [
     "scanProgress.tips.numbers",
     "scanProgress.tips.atsReject",
-    "scanProgress.tips.keywords",
     "scanProgress.tips.actionVerbs",
-    "scanProgress.tips.placement",
   ];
 
   const progress = streamingProgress?.progress ?? fallbackProgress;

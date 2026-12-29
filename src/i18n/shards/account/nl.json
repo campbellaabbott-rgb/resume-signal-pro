@@ -28,7 +28,7 @@
     "queueRetired": "Niet verstuurd: de agent staat uit. Solliciteer zelf via de link.",
     "queueGivenBack": "Deze sollicitatie is teruggezet op je pass.",
     "profileUploadedAndRead": "Opgeslagen. We hebben {{count}} gegevens uit je cv ingevuld; controleer ze hieronder.",
-    "profileUploadedSaved": "Opgeslagen. Je cv is bijgevoegd en de agent kan beginnen.",
+    "profileUploadedSaved": "Opgeslagen. Je cv is bijgevoegd bij je sollicitatieprofiel.",
     "agentProfileRetired": "De sollicitatieagent staat uit, dus niets hiervan wordt naar een werkgever gestuurd. Dit zijn de antwoorden die je ervoor hebt opgeslagen. Je kunt ze hieronder verwijderen, samen met je opgeslagen cv.",
     "profileNothingStored": "Er is niets opgeslagen voor de agent.",
     "profileCvFile": "Opgeslagen cv-bestand",

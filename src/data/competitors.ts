@@ -79,7 +79,7 @@ export const COMPETITORS: Record<string, Competitor> = {
     intro: "Jobscan is the long-standing leader in resume-to-job-description matching.",
     rows: [
       { dim: "Free tier", us: US_FREE, them: "Limited free match reports per month; most findings gated behind the paid plan.", usWins: true },
-      { dim: "Works without a job posting", us: "Yes — expectations sourced per-occupation from the U.S. Department of Labor's O*NET database, cited in your report.", them: "Built around pasting a job description; far less useful without one.", usWins: true },
+      { dim: "Works without a job posting", us: "Yes — without a posting, expectations come from the U.S. Department of Labor's O*NET database where your industry has an entry (cited in your report), otherwise from our model, labelled as such.", them: "Built around pasting a job description; far less useful without one.", usWins: true },
       { dim: "Score honesty", us: US_HONESTY, them: "A single match-rate percentage.", usWins: true },
       { dim: "Pricing model", us: US_PRICING, them: "Subscription (roughly $50/month at full price, as of mid-2026).", usWins: true },
       { dim: "Track many applications against JDs", us: "Basic application tracker; deeper per-JD workflow is on our roadmap.", them: "Mature multi-job tracking workflow — their strongest feature.", usWins: false },

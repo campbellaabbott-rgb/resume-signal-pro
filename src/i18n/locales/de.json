@@ -61,7 +61,7 @@
     "noSignup": "Keine Anmeldung erforderlich",
     "worksWithAny": "Funktioniert mit jedem Lebenslauf",
     "actionableFixes": "Umsetzbare Korrekturen inklusive",
-    "private": "100% privat",
+    "private": "Nie verkauft · in {{days}} Tagen gelöscht",
     "testimonial": "\"Das ist ein wunderbares Produkt. Ich habe die kostenlosen Funktionen getestet und kann zuversichtlich sagen, dass es ein großer Erfolg wird.\"",
     "testimonial2": "Der Service ist super hilfreich und nützlich.",
     "testimonialAuthor": "Kürzlicher Nutzer",
@@ -76,7 +76,7 @@
     "description": "Laden Sie Ihren Lebenslauf hoch und erhalten Sie ATS-optimierte Umschreibungen, Red-Flag-Warnungen und Keyword-Verbesserungen — so wie Personalverantwortliche Lebensläufe wirklich prüfen.",
     "benefits": {
       "seniorRoles": "Entwickelt für Senior-Positionen, Manager und kompetitive Rollen",
-      "atsCompatible": "Funktioniert mit allen ATS-Systemen (Workday, Greenhouse, Lever & 50+ mehr)",
+      "atsCompatible": "Formatierung geprüft für {{vendors}}",
       "oneTime": "Einmalige Zahlung (verlängert sich nie automatisch)",
       "private": "Gratis-Scan: Ihr Lebenslauf wird innerhalb von 7 Tagen gelöscht und nie verkauft"
     },
@@ -91,8 +91,8 @@
       "countries": "Länder"
     },
     "chips": {
-      "scan": "30-Sekunden-Scan",
-      "private": "100% privat",
+      "scan": "Ergebnis in höchstens {{seconds}} Sekunden",
+      "private": "Nie verkauft · in {{days}} Tagen gelöscht",
       "fixes": "Sofortige Korrekturen"
     },
     "reveal": {
@@ -122,11 +122,11 @@
       "recentActivityText": "haben in der letzten Stunde ihren Lebenslauf gescannt"
     },
     "ultraCompactDescription": "ATS-optimierte Umformulierungen • Warnsignal-Hinweise • Schlüsselwort-Verbesserungen",
-    "worksOnAllAts": "Funktioniert mit allen ATS",
+    "worksOnAllAts": "Formatierung für {{n}} ATS geprüft",
     "atsExplainerToggle": "Große Arbeitgeber filtern Lebensläufe mit ATS-Software, bevor ein Mensch sie liest",
     "atsExplainerBoldLead": "ATS (Applicant Tracking Systems)",
     "atsExplainerRest": "überführen Ihren Lebenslauf in eine Datenbank, die Recruiter durchsuchen. Sie lehnen selten automatisch ab — das echte Risiko ist, durch schlechtes Parsing oder fehlende Keywords unauffindbar zu werden.",
-    "atsExplainerSystems": "Wir analysieren gegen Workday, Greenhouse, Lever, Taleo, iCIMS & 50+ weitere.",
+    "atsExplainerSystems": "Wir prüfen die Formatierung für {{vendors}}.",
     "seeMethodology": "Unsere Methodik ansehen",
     "packagesTeaserPrefix": "Brauchst du mehr als einen Scan?",
     "packagesTeaserHighlight": "Lebenslauf-Pakete entdecken",
@@ -234,7 +234,7 @@
     "footer": {
       "realAi": "Echte KI-Analyse",
       "results": "Ergebnisse innerhalb von {{seconds}} Sekunden",
-      "private": "100% privat"
+      "private": "Nie verkauft · in {{days}} Tagen gelöscht"
     }
   },
   "tieredPricing": {
@@ -440,16 +440,12 @@
         "question": "Speichern Sie meine Lebenslaufdaten?",
         "answer": "Nur kurz und mit Ablaufdatum. Wenn Sie einen Lebenslauf hochladen oder einfügen, wird sein Text 24 Stunden lang aufbewahrt, damit ein Kauf darauf zugreifen kann, und dann gelöscht. Ihr kostenloser Bericht, der Zeilen aus Ihrem Lebenslauf zitiert, wird 7 Tage lang aufbewahrt, damit ein erneuter Scan derselben Datei mit derselben Stellenanzeige denselben Bericht erhält, und dann gelöscht. Eine bezahlte Analyse bleibt 90 Tage hinter ihrem privaten Link, sofern Sie sie nicht früher löschen. Länger behalten wir einen Lebenslauf nur, wenn Sie es wünschen: eine Version, die Sie in Ihrem Konto speichern, den Lebenslauf für das Job-Matching oder einen Lebenslauf, den Sie unserem Bewerbungsagenten gegeben haben, bevor er abgeschaltet wurde. Wir verkaufen ihn nie. Unsere Vertrauensseite listet jede Kopie und ihre Frist auf."
       },
-      "vsChatGPT": {
-        "question": "Warum ist das besser als ChatGPT?",
-        "answer": "Resume Booster ist speziell für ATS-Optimierung gebaut mit einem 5-Kategorien-Scoring-System, 14 branchenspezifischen Vorlagen und Recruiter-kalibriertem Feedback."
-      },
       "bringYourAgent": {
         "question": "Kann mein eigener KI-Agent das nutzen?",
         "answer": "Ja, kostenlos. Verbinde Resume Booster mit Claude, ChatGPT oder Claude Code, und deine KI kann die Jobbörse durchsuchen, Stellenanzeigen vollständig lesen und dir helfen, dich auf der Website des Arbeitgebers zu bewerben; zum Lesen der Jobbörse brauchst du weder Schlüssel noch Konto. Deine KI entwirft, du entscheidest: Wir senden niemals eine Bewerbung für dich ab. Jede Stelle und jede Suche auf der Jobbörse hat ein Bedienelement, das einen Prompt für deine KI kopiert, und die Einrichtung für jede App steht unter /agents."
       },
       "howLongBound": {
-        "answer": "Meist ein oder zwei Minuten nach der Zahlung, höchstens ein paar Minuten. Sie öffnet sich auf der Seite, zu der Stripe Sie zurückleitet, und der private Link, den wir Ihnen per E-Mail senden, bewahrt sie 90 Tage auf.",
+        "answer": "Sie öffnet sich nach der Zahlung auf der Seite, zu der Stripe Sie zurückleitet, und der private Link, den wir Ihnen per E-Mail senden, bewahrt sie {{paidDays}} Tage auf.",
         "question": "Wie lange dauert die Analyse?"
       },
       "subscriptionLine": {
@@ -459,7 +455,7 @@
         "answer": "Beide Möglichkeiten gibt es, und Sie entscheiden. Die vollständige Analyse für ${{price}} ist eine einmalige Zahlung, die sich nie verlängert. Daneben gibt es einen optionalen Monatstarif, Pro für ${{proPrice}}/Monat: {{proSummary}}. Er verlängert sich jeden Monat, bis Sie kündigen. Der Lebenslauf-Scan, die Jobbörse und die Verbindung Ihrer eigenen KI bleiben in jedem Fall kostenlos. Sonst stuft Sie nichts automatisch hoch."
       },
       "vsChatGPTTrue": {
-        "answer": "{{name}} bewertet Ihren Lebenslauf so, wie Bewerbermanagementsysteme ihn lesen, mit einem gewichteten Wert aus 5 Kategorien, 14 branchenspezifischen Vorlagen und an Recruitern kalibriertem Feedback. Anders als bei ChatGPT erhalten Sie jedes Mal denselben strukturierten Bericht, ohne einen Prompt zu schreiben. Anders als bei Vorlagen erhalten Sie Umformulierungen Ihrer eigenen Stichpunkte und eine Ausrichtung auf die Stellenbeschreibung. Wir trainieren keine KI-Modelle mit Ihrem Lebenslauf, und der kostenlose Scan löscht ihn innerhalb von 7 Tagen.",
+        "answer": "{{name}} bewertet Ihren Lebenslauf so, wie Bewerbermanagementsysteme ihn lesen, mit einem Score aus vier Teilen (Keywords, Format, Wirkung und Inhalt), Prüfungen für {{industries}} Branchen und Feedback aus der Sicht von Recruitern. Anders als bei ChatGPT erhalten Sie jedes Mal denselben strukturierten Bericht, ohne einen Prompt zu schreiben. Anders als bei Vorlagen erhalten Sie Umformulierungen Ihrer eigenen Stichpunkte und eine Ausrichtung auf die Stellenbeschreibung. Wir trainieren keine KI-Modelle mit Ihrem Lebenslauf, und der kostenlose Scan löscht ihn innerhalb von {{days}} Tagen.",
         "question": "Warum ist das besser als ChatGPT oder Lebenslaufvorlagen?"
       },
       "whatDoIGetNamed": {
@@ -483,8 +479,8 @@
     "free": "Kostenlos",
     "ctaText": "Jetzt testen",
     "features": {
-      "atsScoring": "5-Kategorien ATS-Scoring",
-      "industryTemplates": "14 Branchenspezifische Vorlagen",
+      "atsScoring": "Score aus vier Teilen mit Nachweis",
+      "industryTemplates": "Prüfungen für {{n}} Branchen",
       "consistentOutput": "Konsistente strukturierte Ausgabe",
       "linkedinAnalysis": "LinkedIn-Profil-Analyse",
       "jobAlignment": "Stellenausschreibungs-Abgleich",
@@ -809,7 +805,7 @@
       },
       "ats": {
         "label": "ATS-Simulation läuft",
-        "description": "Test gegen 50+ ATS-Systeme"
+        "description": "Prüft, wie Parser Ihre Datei lesen"
       },
       "keywords": {
         "label": "Keywords werden analysiert",
@@ -817,7 +813,7 @@
       },
       "scoring": {
         "label": "Bewertung & Benchmark",
-        "description": "Vergleich mit Top-Kandidaten"
+        "description": "Ordnet Ihren Score im Vergleich zu echten Scans ein"
       },
       "ai": {
         "label": "KI-Tiefenanalyse",
@@ -829,11 +825,9 @@
       }
     },
     "tips": {
-      "numbers": "💡 Tipp: Lebensläufe mit Zahlen erhalten 40% mehr Rückrufe",
+      "numbers": "💡 Tipp: Recruiter achten auf Zahlen. Nennen Sie sie, wo sie stimmen",
       "atsReject": "📊 Große Arbeitgeber filtern Lebensläufe mit ATS-Software, bevor ein Mensch sie liest",
-      "keywords": "🎯 Gezielte Keywords erhöhen die Match-Rate um das 3-fache",
-      "actionVerbs": "⚡ Aktionsverben wie 'getrieben' und 'gestartet' übertreffen 'verwaltet' und 'geholfen'",
-      "placement": "🔑 Die meisten ATS-Systeme bewerten Keywords im oberen Drittel am höchsten"
+      "actionVerbs": "⚡ Aktionsverben wie 'getrieben' und 'gestartet' übertreffen 'verwaltet' und 'geholfen'"
     }
   },
   "lockedInsight": {
@@ -2318,7 +2312,7 @@
     "analysisCompleteWithLinkedIn": "Analyse abgeschlossen + LinkedIn",
     "fullProfileBreakdown": "Deine vollständige Profilanalyse",
     "resumeBreakdown": "Deine Lebenslauf-Analyse",
-    "heroSubtitle": "Hier ist, was wir gefunden haben und wie du es behebst. Wende diese Änderungen an, um deine Interviewchancen zu erhöhen.",
+    "heroSubtitle": "Hier ist, was wir gefunden haben und wie Sie es beheben.",
     "experienceLevel": "Niveau: {{level}}",
     "linkedInIncluded": "LinkedIn enthalten",
     "jdMatchPercent": "{{score}}% JD-Abgleich",
@@ -2468,8 +2462,8 @@
     "actionPlanTip": "Tipp: Erledige diese Aufgaben in der angegebenen Reihenfolge. Jede baut auf der vorherigen auf, um die Wirkung deines Lebenslaufs zu maximieren.",
     "analysisProcessing": "Analyse wird verarbeitet",
     "analysisProcessingDescription": "Wir konnten keine detaillierten Empfehlungen aus deinem Lebenslauf extrahieren. Dies kann passieren, wenn das Lebenslaufformat ungewöhnlich ist oder es bei der Verarbeitung ein Problem gab.",
-    "bottomCta": "Wende diese Änderungen auf deinen Lebenslauf an und beobachte, wie sich deine Interviewquote verbessert!",
-    "bottomCtaWithLinkedIn": "Wende diese Änderungen auf deinen Lebenslauf und dein LinkedIn-Profil an und beobachte, wie sich deine Interviewquote verbessert!",
+    "bottomCta": "Übernehmen Sie diese Änderungen in Ihren Lebenslauf und scannen Sie ihn danach erneut, um sie zu prüfen.",
+    "bottomCtaWithLinkedIn": "Übernehmen Sie diese Änderungen in Ihren Lebenslauf und Ihr LinkedIn-Profil und scannen Sie danach erneut, um sie zu prüfen.",
     "analysisSaved": "Diese Analyse wird {{analysisDays}} Tage aufbewahrt und dann gelöscht. Lade sie als PDF herunter, um eine eigene Kopie zu behalten.",
     "enum": {
       "industry": {
@@ -2804,8 +2798,8 @@
     "transparentScoringTitle": "Transparente KI-Bewertung",
     "transparentScoringSubtitle": "Wir glauben an vollständige Transparenz. Sieh genau, wie unsere KI Lebensläufe analysiert, welche Faktoren wir berücksichtigen und wie Punktzahlen berechnet werden.",
     "viewMethodology": "Unsere Methodik ansehen",
-    "realResultsTitle": "Echte Ergebnisse, echte Verbesserungen",
-    "realResultsSubtitle": "Sieh, wie unsere KI vage Aufzählungspunkte in aussagekräftige, quantifizierte Erfolge verwandelt.",
+    "realResultsTitle": "So sieht eine Überarbeitung aus",
+    "realResultsSubtitle": "Drei erfundene Beispiele für die Art von Überarbeitung, die die Analyse vorschlägt. Ihre Zahlen sind ausgedacht: Tragen Sie nur Zahlen ein, die für Sie stimmen.",
     "trustedByTitle": "Vertraut von Bewerbern bei Top-Unternehmen",
     "trustedBySubtitle": "Fachkräfte führender Unternehmen nutzen Resume Booster, um ihre Traumjobs zu bekommen.",
     "ctaTitle": "Bereit, deinen Lebenslauf zu verbessern?",
@@ -3066,7 +3060,7 @@
     },
     "atsIssues": {
       "tablesDetected": "Tabellen erkannt",
-      "tablesImpact": "Kann das Parsing in 60 % der ATS-Systeme beeinträchtigen",
+      "tablesImpact": "Tabellen stören oft das Auslesen",
       "graphicsUsed": "Grafiken/Symbole verwendet",
       "graphicsImpact": "Werden ignoriert oder verursachen Fehler",
       "nonStandardHeaders": "Nicht standardmäßige Abschnittsüberschriften",
@@ -4163,9 +4157,9 @@
     "closeMatchChip": "ähnlicher Treffer",
     "zeroAlertHint": "Täglich kommen neue Stellen dazu. Erhalte eine E-Mail, sobald passende Stellen zu dieser Suche erscheinen:",
     "zeroAlertCta": "Benachrichtigen, sobald es das gibt",
-    "deadLinkKnown": "„{{title}}“{{at}} ist nicht mehr online — die Stelle wurde besetzt oder zurückgezogen.",
+    "deadLinkKnown": "„{{title}}“{{at}} ist nicht mehr ausgeschrieben — der Arbeitgeber hat sie entfernt oder die Stelle ist geschlossen.",
     "deadLinkAt": "bei",
-    "deadLinkUnknown": "Die Stelle hinter diesem Link ist nicht mehr online — sie wurde besetzt oder zurückgezogen.",
+    "deadLinkUnknown": "Die Stelle hinter diesem Link ist nicht mehr ausgeschrieben — der Arbeitgeber hat sie entfernt oder sie ist geschlossen.",
     "unlistedLink": "Die Stelle aus diesem Link ist auf diesem Board nicht mehr gelistet. Über den Arbeitgeber sagt das nichts — auf dessen eigener Seite kann sie noch offen sein.",
     "unlistedLinkDesc": "Die zuletzt gespeicherte Beschreibung lesen",
     "deepLinkFailed": "Die Stelle aus diesem Link ließ sich gerade nicht laden.",
@@ -4826,7 +4820,7 @@
     "deleteFailed": "Das Löschen des Kontos ist fehlgeschlagen. Bitte wenden Sie sich an den Support.",
     "lifecycleGoingDown": "Bei unserer letzten Prüfung war diese Stelle nicht mehr auf der Karriereseite des Arbeitgebers. Ein Datum nennen wir erst, wenn feststeht, dass sie entfernt wurde.",
     "getMoreCredits": "Mehr Credits holen →",
-    "purchasesEmpty": "Noch keine Käufe. Berichte und Tools, die mit dieser E-Mail-Adresse gekauft wurden, und Agent Passes, die mit diesem Konto gekauft wurden, erscheinen hier.",
+    "purchasesEmpty": "Noch keine Käufe. Was Sie mit dieser E-Mail-Adresse kaufen, erscheint hier.",
     "passRow": "Agent Pass",
     "passState": {
       "unactivated": "noch nicht gestartet",
@@ -4835,7 +4829,7 @@
     },
     "withdraw": {
       "title": "Widerruf innerhalb von {{days}} Tagen",
-      "body": "Pro oder die Morning Queue in den letzten {{days}} Tagen aus der EU oder dem Vereinigten Königreich gekauft? Sie können widerrufen: Der Plan wird sofort beendet, und was Sie bezahlt haben, abzüglich der bereits erbrachten Tage, wird erstattet.",
+      "body": "Pro in den letzten {{days}} Tagen aus der EU, dem EWR oder dem Vereinigten Königreich gekauft? Sie können widerrufen: Der Plan wird sofort beendet, und was Sie bezahlt haben, wird vollständig erstattet oder, wenn Sie einen sofortigen Beginn verlangt haben, abzüglich der bereits erbrachten Tage.",
       "button": "Meinen Plan widerrufen",
       "confirm": "Ihren Plan widerrufen? Er wird jetzt beendet, und die Erstattung für die noch nicht erbrachten Tage geht auf Ihre Karte zurück.",
       "done": "Widerrufen. Der Plan ist beendet, und {{amount}} werden auf Ihre Karte erstattet. Eine Bestätigung ist per E-Mail unterwegs.",
@@ -5531,7 +5525,7 @@
     "layoffReasonFills": "weniger als {{minFills}} dieser Stellen haben wir endgültig entfernt gesehen, und der Anteil, den dieser Satz drucken würde, ist ein Entfernungsanteil",
     "layoffReasonRelists": "mehr dieser Stellen haben wir neu ausgeschrieben als endgültig entfernt gesehen, der Entfernungsanteil würde also auf der kleineren Hälfte des Gesehenen ruhen",
     "layoffReasonPrecision": "das Intervall ist mehr als {{maxRel}}% so breit wie der Anteil der Stellen, die es als entfernt ausweist, und legt diesen Anteil damit nicht fest",
-    "seoTitle": "Resume Booster Ghost-Job-Index: Wie viele Stellen sind echt?",
+    "seoTitle": "Resume Booster Ghost-Job-Index: Laufzeit und Löschungen",
     "seoDescription": "Resume Booster misst live, wie aktuell Stellenanzeigen sind: offene Stellen, Alter nach Arbeitgeberdatum und entfernte, nicht neu ausgeschriebene Stellen.",
     "fillTerm": "Wie oft Stellen entfernt und nicht neu ausgeschrieben werden",
     "fillCurveTitle": "Wie oft Stellen entfernt und nicht neu ausgeschrieben werden, nach Bereich",
@@ -5751,8 +5745,11 @@
   "seller": {
     "soldBy": "Verkauft von {{name}}, {{address}}.",
     "termsParty": "Diese Bedingungen sind eine Vereinbarung zwischen Ihnen und {{name}}, {{address}}.",
-    "terms": "Diese Bedingungen sind eine Vereinbarung zwischen dir und {{name}}, {{address}}.",
-    "controller": "Verantwortlicher für deine personenbezogenen Daten ist {{name}}, {{address}}."
+    "terms": "Diese Bedingungen sind eine Vereinbarung zwischen Ihnen und {{name}}, {{address}}.",
+    "controller": "Verantwortlicher für Ihre personenbezogenen Daten ist {{name}}, {{address}}.",
+    "soldByName": "Verkauft von {{name}}.",
+    "termsContact": "Diese Bedingungen sind eine Vereinbarung zwischen Ihnen und {{name}}, erreichbar unter {{email}}.",
+    "controllerContact": "Verantwortlicher für Ihre personenbezogenen Daten ist {{name}}, erreichbar unter {{email}}."
   },
   "affiliates": {
     "commission": {
@@ -5831,8 +5828,7 @@
       "Format-Umbau, damit ATS deinen Lebenslauf sauber einlesen",
       "Zielt auf bis zu 3 Rollen, die du vor der Bezahlung nennst",
       "Tipps zum Abgleich deines LinkedIn-Profils",
-      "Keyword-Sammlung für deine Branche",
-      "30-Tage-Garantie auf erneute Optimierung"
+      "Keyword-Sammlung für deine Branche"
     ]
   },
   "dataApiPage": {
@@ -5992,7 +5988,7 @@
   "saveResume": {
     "boardFit": "Speichern Sie diesen Lebenslauf, und die Jobbörse bewertet jede Stelle, die Sie ansehen, im Abgleich damit",
     "boardFitWithCount": "Speichern Sie diesen Lebenslauf, und die Jobbörse bewertet jede Stelle, die Sie ansehen, im Abgleich damit – über {{n}} aktuelle Stellen zum Durchsuchen",
-    "versionExplainer": "In Ihrem Konto gespeichert, bis Sie ihn löschen – nur hier bewahren wir Lebenslaufinhalte auf, und nur, weil Sie es wünschen. Damit funktionieren die Passungswerte für die Stellen, die Sie in der Jobbörse ansehen, automatische Passungswerte für verfolgte Bewerbungen und die Ansicht, welche Version zu Gesprächen führt.",
+    "versionExplainer": "In Ihrem Konto gespeichert, bis Sie ihn löschen, weil Sie es wünschen. Damit funktionieren die Passungswerte für die Stellen, die Sie in der Jobbörse ansehen, automatische Passungswerte für verfolgte Bewerbungen und die Ansicht, welche Version zu Gesprächen führt. Jede andere Kopie eines Lebenslaufs, die wir aufbewahren, und wie lange, steht auf unserer Trust-Seite.",
     "signedOutTitle": "Lassen Sie diesen Scan für Sie weiterarbeiten",
     "signedOutSearches": "Suchen speichern (\"Remote Gesundheitswesen\") und sehen, wie viele neue Anzeigen seit Ihrem letzten Besuch passen",
     "signedOutTracker": "Stellen merken, und Ihr Bewerbungs-Tracker füllt sich selbst, mit Passwerten",

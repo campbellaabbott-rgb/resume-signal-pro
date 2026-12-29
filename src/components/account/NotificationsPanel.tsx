@@ -112,7 +112,7 @@ function NotificationsPanelBody({ mail }: { mail?: ReactNode }) {
           </li>
           <li data-notif-other-row="account">
             <span className="text-foreground font-medium">{t("settingsCards.notif.accountMailLabel", "Sign-in, receipts and what you bought")}:</span>{" "}
-            {t("settingsCards.notif.accountMail", "always sent, because each is about your account or an order. We send no newsletters.")}
+            {t("settingsCards.notif.accountMail", "always sent, because each is about your account or an order. Every other email, such as the monthly market pulse or a job alert, is one you turned on.")}
           </li>
         </ul>
       </details>
