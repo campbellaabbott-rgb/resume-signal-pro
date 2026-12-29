@@ -65,13 +65,14 @@
       "employers": "Employeurs",
       "employersAll": "Tous les employeurs",
       "employersListNote": "Uniquement les employeurs membres de la {{list}}, tels que sa propre page les liste : nous en couvrons {{carried}}. Le tableau indique toujours de quelle liste il s'agit et qu'une vérification des antécédents peut quand même avoir lieu. Ses liens portent une source neutre, jamais le nom de votre site.",
-      "csp": "Si votre site envoie une Content-Security-Policy, autorisez https://resumebooster.work dans script-src et frame-src, sinon le tableau ne s'affichera pas."
+      "csp": "Si votre site envoie une Content-Security-Policy, autorisez https://resumebooster.work dans script-src et frame-src, sinon le tableau ne s'affichera pas.",
+      "employersListLimits": "Ce tableau ne montre que des offres aux États-Unis. Il se poursuit avec « Voir plus d'offres » jusqu'à {{max}} offres et n'a pas d'alertes par e-mail. Ajoutez data-source=\"your-tag\" au div pour définir votre propre étiquette neutre."
     },
     "nav": "Offres d’emploi pour votre site",
     "list": {
       "heading": "Offres chez les membres de la {{list}}",
       "basis": "Membre de la {{list}}, un engagement de l'entreprise. Ce n'est pas une affirmation sur ce poste.",
-      "notice": "Les employeurs présentés ici sont membres de la {{list}}, dont les membres s'engagent à élargir les possibilités d'emploi des personnes ayant un casier judiciaire. Cela concerne l'entreprise, pas un poste en particulier : une vérification des antécédents peut quand même avoir lieu, et certains postes ont des limites légales. Liste vérifiée le {{date}}.",
+      "notice": "Les employeurs présentés ici sont membres de la {{list}}, dont les membres s'engagent à élargir les possibilités d'emploi des personnes ayant un casier judiciaire. Cela concerne l'entreprise, pas un poste en particulier : une vérification des antécédents peut quand même avoir lieu, et la loi interdit aux banques et aux assureurs d'embaucher des personnes ayant certaines condamnations à certains postes. Liste vérifiée le {{date}}.",
       "tag": "Membre de la {{list}}",
       "retry": "Réessayer",
       "emptyPlace": "Aucun de ces employeurs n'a de poste ouvert correspondant à {{place}} pour le moment.",
@@ -79,7 +80,15 @@
       "more": "Voir plus d'offres",
       "moreError": "Impossible de charger plus d'offres. Réessayer",
       "unknown": "Ce tableau indique une liste d'employeurs que nous ne reconnaissons pas : il n'affiche donc aucune offre.",
-      "back": "Revenir aux offres à {{place}}"
+      "back": "Revenir aux offres à {{place}}",
+      "tagNote": "Les offres marquées « {{tag}} » sont chez des employeurs membres : un engagement de l'entreprise, pas une affirmation sur le poste.",
+      "headingUnknown": "Offres d'emploi",
+      "moreCount_one": "{{count}} offre de plus",
+      "moreCount_many": "{{count}} offres de plus",
+      "moreCount_other": "{{count}} offres de plus",
+      "none": "Aucune offre trouvée",
+      "endAll": "Ce sont toutes les offres que nous avons pour cette recherche.",
+      "endCap": "Voici les {{max}} offres les plus récentes. Ajoutez des mots du poste pour affiner."
     }
   }
 }

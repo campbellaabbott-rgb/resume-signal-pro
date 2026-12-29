@@ -65,13 +65,14 @@
       "employers": "Empleadores",
       "employersAll": "Todos los empleadores",
       "employersListNote": "Solo empleadores que son miembros de la {{list}}, según su propia página: tenemos {{carried}} de sus miembros. La bolsa siempre muestra qué lista es y que puede haber una verificación de antecedentes. Sus enlaces llevan una fuente neutral, nunca el nombre de tu sitio.",
-      "csp": "Si tu sitio envía una Content-Security-Policy, permite https://resumebooster.work en script-src y frame-src, o la bolsa no aparecerá."
+      "csp": "Si tu sitio envía una Content-Security-Policy, permite https://resumebooster.work en script-src y frame-src, o la bolsa no aparecerá.",
+      "employersListLimits": "Esta bolsa solo muestra empleos en EE. UU. Avanza con «Ver más empleos» hasta {{max}} empleos y no tiene alertas por correo. Añade data-source=\"your-tag\" al div para poner tu propia etiqueta neutral."
     },
     "nav": "Bolsa de empleo para tu web",
     "list": {
       "heading": "Empleos en miembros de la {{list}}",
       "basis": "Miembro de la {{list}}, un compromiso de la empresa. No es una afirmación sobre este empleo.",
-      "notice": "Los empleadores que aparecen aquí son miembros de la {{list}}, cuyos miembros se comprometen a ampliar las oportunidades de empleo para personas con antecedentes penales. Esto se refiere a la empresa, no a un empleo concreto: puede haber una verificación de antecedentes, y algunos puestos tienen límites legales. Lista revisada el {{date}}.",
+      "notice": "Los empleadores que aparecen aquí son miembros de la {{list}}, cuyos miembros se comprometen a ampliar las oportunidades de empleo para personas con antecedentes penales. Esto se refiere a la empresa, no a un empleo concreto: puede haber una verificación de antecedentes, y por ley los bancos y las aseguradoras no pueden contratar a personas con ciertas condenas para algunos puestos. Lista revisada el {{date}}.",
       "tag": "Miembro de la {{list}}",
       "retry": "Intentar de nuevo",
       "emptyPlace": "Ninguno de estos empleadores tiene ahora un puesto abierto que coincida con {{place}}.",
@@ -79,7 +80,15 @@
       "more": "Ver más empleos",
       "moreError": "No se pudieron cargar más empleos. Intentar de nuevo",
       "unknown": "Esta bolsa indica una lista de empleadores que no reconocemos, así que no muestra empleos.",
-      "back": "Volver a los empleos en {{place}}"
+      "back": "Volver a los empleos en {{place}}",
+      "tagNote": "Los empleos con la etiqueta «{{tag}}» son de empleadores miembros: un compromiso de la empresa, no una afirmación sobre el empleo.",
+      "headingUnknown": "Empleos",
+      "moreCount_one": "{{count}} empleo más",
+      "moreCount_many": "{{count}} empleos más",
+      "moreCount_other": "{{count}} empleos más",
+      "none": "No se encontraron empleos",
+      "endAll": "Estos son todos los empleos que tenemos para esta búsqueda.",
+      "endCap": "Estos son los {{max}} empleos más recientes. Añade palabras del puesto para acotar la búsqueda."
     }
   }
 }

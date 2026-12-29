@@ -53,6 +53,8 @@ const TEXT_MAX = 80;
  * a secret (job-board/anon-budget.ts pageCeiling).
  */
 export const WIDGET_LIST_PAGE = 50;
+/** How far a list board pages within itself ("Show more"), then says it has shown the newest this many. */
+export const WIDGET_LIST_ROWS_MAX = 100;
 
 export type WidgetTheme = "light" | "dark";
 
@@ -135,8 +137,9 @@ export function parseWidgetParams(sp: URLSearchParams): WidgetConfig & { host: s
     theme: sp.get("theme") === "dark" ? "dark" : "light",
     title: cleanText(sp.get("title")),
     list,
-    // A list was asked for and is not one we hold: the board fails closed, it never widens to every employer.
-    listUnknown: !!listRaw && !list,
+    // A list was asked for and is not one we hold (or was left empty or blank): the board fails closed,
+    // it never widens to every employer.
+    listUnknown: sp.has("list") && !list,
     source: cleanSource(sp.get("source")),
     // A hostname only (letters, digits, dots, dashes): it names the site in a link's utm_source, nothing else.
     host: /^[a-z0-9.-]{1,253}$/.test(host) ? host : "",

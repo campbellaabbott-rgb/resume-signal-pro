@@ -21,8 +21,14 @@
  *   - the framed board always shows the notice, links the list's own page,
  *     tags only rows of listed employers, never says "felon", and on an empty
  *     answer for a place offers the same search without it, and a way back;
- *   - embed.js mounts divs added after load;
- *   - the builder prints data-list="scbc";
+ *   - embed.js mounts divs added after load, a div that gains the class, and a
+ *     clone of a mounted div, forgets frames taken off the page, and passes an
+ *     empty data-list through (that board fails closed and is quiet);
+ *   - every control puts focus where its answer lands, one polite live region
+ *     says how many more jobs came, "Show more" stays mixed between employers
+ *     while the board has more, reads at most three pages a press, and the
+ *     board says when it has shown everything (or the newest hundred);
+ *   - the builder prints data-list="scbc" and says what a list board does not do;
  *   - every string is in all nine languages with English's placeholders and no digits.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -117,6 +123,11 @@ describe("reading list and source from an address", () => {
     expect(parseWidgetParams(new URLSearchParams("list=felons")).listUnknown).toBe(true);
     expect(parseWidgetParams(new URLSearchParams("list=scbc")).listUnknown).toBe(false);
     expect(parseWidgetParams(new URLSearchParams("")).listUnknown).toBe(false);
+    // A list asked for but left empty or blank names no list we hold: unknown, never every employer.
+    for (const qs of ["list=", "list=%20%20", "list"]) {
+      expect(parseWidgetParams(new URLSearchParams(qs)).list, qs).toBeNull();
+      expect(parseWidgetParams(new URLSearchParams(qs)).listUnknown, qs).toBe(true);
+    }
     expect(parseWidgetParams(new URLSearchParams("source=Partner-SC")).source).toBe("partner-sc");
     expect(parseWidgetParams(new URLSearchParams("source=evil.com")).source).toBe("");
     expect(parseWidgetParams(new URLSearchParams(`source=${"a".repeat(33)}`)).source).toBe("");
@@ -204,6 +215,79 @@ describe("the tracking tag is neutral", () => {
     expect(document.querySelectorAll("iframe")).toHaveLength(2);
     stopEmbed();
   });
+
+  const embed = () => {
+    // eslint-disable-next-line no-new-func
+    new Function(readFileSync("public/embed.js", "utf8"))();
+    return (window as unknown as { __resumeboosterJobs: { count: () => number } }).__resumeboosterJobs;
+  };
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+
+  it("passes an empty or blank data-list through, quiet, and names the frame for the list", () => {
+    document.body.innerHTML = `<div class="${WIDGET_CLASS}" data-list=""></div><div class="${WIDGET_CLASS}" data-list="  "></div><div class="${WIDGET_CLASS}" data-list="scbc"></div><div class="${WIDGET_CLASS}" data-list="scbc" data-title="Fair-chance jobs"></div><div class="${WIDGET_CLASS}"></div>`;
+    embed();
+    const frames = Array.from(document.querySelectorAll("iframe"));
+    const [a, b] = frames.map((f) => new URL(f.src));
+    expect(a.searchParams.has("list")).toBe(true);
+    expect(a.searchParams.get("list")).toBe("");
+    expect(a.searchParams.has("host")).toBe(false);
+    expect(b.searchParams.get("list")).toBe("  ");
+    expect(b.searchParams.has("host")).toBe(false);
+    for (const f of frames.slice(0, 2)) expect(f.getAttribute("referrerpolicy")).toBe("no-referrer");
+    // The board reads both as a list it does not hold.
+    expect(parseWidgetParams(a.searchParams).listUnknown).toBe(true);
+    expect(parseWidgetParams(b.searchParams).listUnknown).toBe(true);
+    expect(frames.map((f) => f.title)).toEqual(["Jobs", "Jobs", "Second Chance Business Coalition employers' jobs", "Fair-chance jobs", "Jobs"]);
+    stopEmbed();
+  });
+
+  it("mounts a clone of a mounted div again, mounts a div that gains the class, and forgets frames taken off the page", async () => {
+    document.body.innerHTML = `<div id="one" class="${WIDGET_CLASS}" data-list="scbc"></div><div id="later" data-field="healthcare"></div>`;
+    const api = embed();
+    expect(api.count()).toBe(1);
+    const one = document.getElementById("one")!;
+    // A page builder's deep copy carries the mark and a copy of the frame, but not the frame we made.
+    const deep = one.cloneNode(true) as HTMLElement;
+    deep.id = "deep";
+    // A shallow copy carries the mark and no frame at all.
+    const shallow = one.cloneNode(false) as HTMLElement;
+    shallow.id = "shallow";
+    document.body.append(deep, shallow);
+    await tick();
+    for (const id of ["one", "deep", "shallow"]) expect(document.querySelectorAll(`#${id} > iframe`), id).toHaveLength(1);
+    const ids = ["one", "deep", "shallow"].map((id) => new URL(document.querySelector<HTMLIFrameElement>(`#${id} > iframe`)!.src).searchParams.get("wid"));
+    expect(new Set(ids).size).toBe(3);
+    expect(api.count()).toBe(3);
+    // Mounted once: the observer sees its own frames and does nothing more.
+    await tick();
+    expect(document.querySelectorAll("iframe")).toHaveLength(3);
+    // A div that gains the class later.
+    document.getElementById("later")!.classList.add(WIDGET_CLASS);
+    await tick();
+    expect(document.querySelectorAll("#later > iframe")).toHaveLength(1);
+    expect(api.count()).toBe(4);
+    // Taken off the page: forgotten.
+    deep.remove();
+    shallow.remove();
+    await tick();
+    expect(api.count()).toBe(2);
+    stopEmbed();
+  });
+
+  it("a height message for a frame no longer on the page forgets it, even with the observer stopped", () => {
+    document.body.innerHTML = `<div class="${WIDGET_CLASS}"></div>`;
+    const api = embed();
+    (window as unknown as { __resumeboosterJobs: { stop: () => void } }).__resumeboosterJobs.stop();
+    const f = document.querySelector("iframe")!;
+    const id = new URL(f.src).searchParams.get("wid");
+    f.parentElement!.remove();
+    expect(api.count()).toBe(1);
+    window.dispatchEvent(new MessageEvent("message", { origin: "https://resumebooster.work", data: { type: "resumebooster-jobs:height", id, height: 500 } }));
+    expect(api.count()).toBe(0);
+    // An id that names the prototype is nobody's frame.
+    expect(() => window.dispatchEvent(new MessageEvent("message", { origin: "https://resumebooster.work", data: { type: "resumebooster-jobs:height", id: "__proto__", height: 500 } }))).not.toThrow();
+    stopEmbed();
+  });
 });
 
 function stopEmbed() {
@@ -271,19 +355,22 @@ describe("the framed list board", () => {
     answer = (b) => {
       const off = Number(b.offset);
       if (off === 0) return { total: 9, hasMore: true, nextOffset: 3, jobs: first };
-      if (off < 9) return { total: 9, hasMore: true, nextOffset: off + 2, jobs: first.slice(0, 2) };
+      if (off < 11) return { total: 9, hasMore: true, nextOffset: off + 2, jobs: first.slice(0, 2) };
       return { total: 9, hasMore: false, nextOffset: off + 2, jobs: [first[0], job("a2", A, "CVS Health"), job("d1", "jpmc~~CX_1001", "JPMorgan Chase")] };
     };
     mount("list=scbc&limit=3");
     await screen.findByText("Role a1");
+    // The first step read a second page to have two steps in hand (it was all repeats).
+    expect(invoked.map((b) => b.offset)).toEqual([0, 3]);
     fireEvent.click(document.querySelector("[data-embed-more]")!);
-    // Three pages of nothing new: the button stays, the rows do not change.
-    await waitFor(() => expect(invoked).toHaveLength(4));
-    await waitFor(() => expect((document.querySelector("[data-embed-more]") as HTMLButtonElement | null)?.disabled).toBe(false));
+    // Three pages of nothing new, and no more than three: the button stays, the rows do not change.
+    await waitFor(() => expect(invoked).toHaveLength(5));
+    await waitFor(() => expect(document.querySelector("[data-embed-more]")?.getAttribute("aria-disabled")).toBeNull());
+    expect(invoked).toHaveLength(5);
     expect(shownIds()).toEqual(["a1", "b1", "c1"]);
     fireEvent.click(document.querySelector("[data-embed-more]")!);
     await screen.findByText("Role d1");
-    expect(invoked.map((b) => b.offset)).toEqual([0, 3, 5, 7, 9]);
+    expect(invoked.map((b) => b.offset)).toEqual([0, 3, 5, 7, 9, 11]);
     const ids = shownIds();
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toEqual(["a1", "b1", "c1", "a2", "d1"]);
@@ -294,7 +381,8 @@ describe("the framed list board", () => {
     let release: (a: Answer) => void = () => {};
     answer = (b) => {
       if (b.location) return { total: 0, hasMore: false, jobs: [] };
-      if (Number(b.offset) === 0) return { total: 9, hasMore: true, nextOffset: 3, jobs: [job("a1", A, "CVS Health"), job("b1", B, "Target"), job("c1", C, "The Home Depot")] };
+      // Two steps in hand at first, so the first step needs no second read.
+      if (Number(b.offset) === 0) return { total: 9, hasMore: true, nextOffset: 6, jobs: [job("a1", A, "CVS Health"), job("b1", B, "Target"), job("c1", C, "The Home Depot"), job("a2", A, "CVS Health"), job("b2", B, "Target"), job("c2", C, "The Home Depot")] };
       return new Promise<Answer>((r) => { release = r; });
     };
     mount("list=scbc&limit=3&location=Nowhere,%20ND");
@@ -302,7 +390,7 @@ describe("the framed list board", () => {
     fireEvent.click(document.querySelector("[data-embed-anywhere]")!);
     await screen.findByText("Role a1");
     fireEvent.click(document.querySelector("[data-embed-more]")!);
-    await waitFor(() => expect(invoked.some((b) => Number(b.offset) === 3)).toBe(true));
+    await waitFor(() => expect(invoked.some((b) => Number(b.offset) === 6)).toBe(true));
     // Back to the place while that page is still loading.
     fireEvent.click(document.querySelector("[data-embed-back] button")!);
     await waitFor(() => expect(document.querySelector("[data-embed-empty]")).toBeTruthy());
@@ -353,12 +441,277 @@ describe("the framed list board", () => {
     expect(document.body.innerHTML).not.toContain("realjobs");
   });
 
-  it("names no sentence per row for a screen reader, and the frame's skip link has its target", async () => {
+  it("says the notice once, never per row, explains the tag in visible text, and labels the board by its heading", async () => {
     answer = () => ({ total: 2, jobs: rows });
     mount("list=scbc");
     await screen.findByText("Pharmacy Technician");
-    expect(document.querySelector("[data-embed-list-tag] .sr-only")).toBeNull();
-    expect(document.getElementById("main-content")?.hasAttribute("data-embed-board")).toBe(true);
+    const main = document.getElementById("main-content")!;
+    expect(main.hasAttribute("data-embed-board")).toBe(true);
+    const h1 = document.querySelector("h1")!;
+    expect(main.getAttribute("aria-labelledby")).toBe(h1.id);
+    expect(h1.id).not.toBe("");
+    // The tag's meaning is in the notice, visible, once.
+    const note = document.querySelector("[data-embed-list-notice] [data-embed-tag-note]")!;
+    expect(note.textContent).toContain("Second Chance Business Coalition member");
+    expect(note.textContent).toContain("not a statement about the job");
+    expect(note.closest(".sr-only")).toBeNull();
+    // No row carries any of it: no hidden text, no description, no label, and no words from the notice.
+    const phrases = ["background check", "criminal record", "statement about", "by law", "commit", "employer-level", "List checked", "Second Chance Business Coalition, "];
+    for (const li of Array.from(document.querySelectorAll("li"))) {
+      expect(li.querySelector(".sr-only, [aria-describedby], [aria-label], [aria-description]"), li.textContent!).toBeNull();
+      for (const ph of phrases) expect(li.textContent, ph).not.toContain(ph);
+    }
+    // The tag keeps its hover title, and the rows' text is only title, employer, place, date and tag.
+    const tagged = document.querySelector("[data-embed-list-tag]")!.closest("li")!;
+    expect(tagged.textContent).toMatch(/^Pharmacy TechnicianCVS HealthHouston, TX(Posted [A-Za-z]+ \d+)?Second Chance Business Coalition member$/);
+    expect(document.querySelector("[data-embed-list-tag]")!.getAttribute("title")).toContain("Not a statement about this job");
+    // The notice names the legal limit concretely.
+    expect(document.querySelector("[data-embed-list-notice]")!.textContent).toContain("by law banks and insurers cannot hire people with some convictions into some roles");
+  });
+
+  it("an empty data-list is an unknown list: the notice for it, a neutral heading, no call, no host", async () => {
+    answer = () => ({ total: 1, jobs: [rows[0]] });
+    for (const qs of ["list=", "list=%20%20"]) {
+      mount(`${qs}&host=realjobs.example`);
+      const line = await waitFor(() => {
+        const el = document.querySelector("[data-embed-list-unknown]");
+        if (!el) throw new Error("not yet");
+        return el;
+      });
+      expect(line.textContent).toContain("don't recognise");
+      expect(document.querySelector("h1")!.textContent).toBe("Jobs");
+      expect(document.body.innerHTML).not.toContain("realjobs");
+      expect(document.querySelector("[data-embed-see-all]")).toBeNull();
+      cleanup();
+    }
+    await new Promise((r) => setTimeout(r, 20));
+    expect(invoked).toHaveLength(0);
+  });
+});
+
+describe("a list board's controls: focus, the live region, variety, and where it ends", () => {
+  const A = "cvshealth~wd1~CVS_Health_Careers", B = "target~wd5~targetcareers", C = "homedepot~wd5~careerdepot";
+  const TOK: Record<string, string> = { A, B, C };
+  const job = (id: string) => ({ id, title: `Role ${id}`, company: `Employer ${id[0]}`, token: TOK[id[0]], location: "New York, NY" });
+  const mount = (qs: string) => {
+    window.history.replaceState(null, "", `/embed/jobs?${qs}`);
+    return render(<HelmetProvider><MemoryRouter><EmbedJobs /></MemoryRouter></HelmetProvider>);
+  };
+  const rowLinks = () => Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-embed-row]"));
+  const ids = () => rowLinks().map((a) => (a.querySelector("span > span")!.textContent ?? "").replace(/^Role /, ""));
+  const moreBtn = () => document.querySelector<HTMLButtonElement>("[data-embed-more]");
+  const live = () => (document.querySelector("[data-embed-live]")!.textContent ?? "").replace(/\u00a0/g, "").trim();
+  const press = (el: HTMLElement) => { el.focus(); fireEvent.click(el); };
+  const broken = { total: 0, jobs: null } as unknown as Answer;
+
+  /**
+   * A board of three employers where A dominates: its first page is 45 A, 3 B and 2 C; every later page is
+   * 48 A, one B and one C. Fifty rows a page, twelve pages, the board's own next offset and hasMore.
+   */
+  const lopsided = () => {
+    const all: string[] = [];
+    for (let p = 0; p < 12; p++) {
+      for (let i = 0; i < 50; i++) {
+        const e = p === 0 ? ([1, 10, 20].includes(i) ? "B" : [5, 30].includes(i) ? "C" : "A") : i === 7 ? "B" : i === 40 ? "C" : "A";
+        all.push(`${e}-${p}-${i}`);
+      }
+    }
+    return (b: Record<string, unknown>): Answer => {
+      const off = Number(b.offset);
+      const page = all.slice(off, off + Number(b.limit));
+      return { total: all.length, jobs: page.map(job), hasMore: off + page.length < all.length, nextOffset: off + page.length };
+    };
+  };
+
+  it("stays mixed at every step while the board has more, in at most two reads a press, and stops at the hundredth row", async () => {
+    answer = lopsided();
+    mount("list=scbc&limit=10&location=New%20York,%20NY");
+    await screen.findByText("Role A-0-0");
+    const steps: string[][] = [ids()];
+    for (let k = 1; k < 10; k++) {
+      const before = invoked.length;
+      press(moreBtn()!);
+      await waitFor(() => expect(rowLinks()).toHaveLength(10 * (k + 1)));
+      expect(invoked.length - before, `step ${k}`).toBeLessThanOrEqual(2);
+      steps.push(ids().slice(10 * k));
+      // Focus lands on the first new row, and the live region says how many came.
+      expect(document.activeElement).toBe(rowLinks()[10 * k]);
+      expect(live()).toBe("10 more jobs");
+    }
+    for (const [k, step] of steps.entries()) expect(new Set(step.map((id) => id[0])).size, `step ${k}: ${step.join(",")}`).toBeGreaterThan(1);
+    const all = ids();
+    expect(new Set(all).size).toBe(100);
+    // The hundredth row: no more button, and the line that says so.
+    expect(moreBtn()).toBeNull();
+    const end = document.querySelector("[data-embed-end]")!;
+    expect(end.getAttribute("data-embed-end")).toBe("cap");
+    expect(end.textContent).toBe("That's the newest 100 jobs. Add role words to narrow it.");
+  });
+
+  it("at twenty-five a step, the cap is four presses and its end line", async () => {
+    answer = lopsided();
+    mount("list=scbc&limit=25");
+    await screen.findByText("Role A-0-0");
+    for (let k = 1; k < 4; k++) {
+      press(moreBtn()!);
+      await waitFor(() => expect(rowLinks()).toHaveLength(25 * (k + 1)));
+    }
+    expect(moreBtn()).toBeNull();
+    expect(document.querySelector("[data-embed-end]")!.getAttribute("data-embed-end")).toBe("cap");
+  });
+
+  it("when the board says it has no more, it shows what it has and says that is every job", async () => {
+    answer = () => ({ total: 5, hasMore: false, jobs: ["A1", "B1", "C1", "A2", "B2"].map(job) });
+    mount("list=scbc&limit=10");
+    await screen.findByText("Role A1");
+    expect(rowLinks()).toHaveLength(5);
+    expect(moreBtn()).toBeNull();
+    const end = document.querySelector("[data-embed-end]")!;
+    expect(end.getAttribute("data-embed-end")).toBe("all");
+    expect(end.textContent).toBe("That's every job we have for this search.");
+    expect(invoked).toHaveLength(1);
+    expect(live()).toBe("");
+  });
+
+  it("an ordinary board shows no end line", async () => {
+    answer = () => ({ total: 1, jobs: [job("A1")] });
+    mount("limit=10");
+    await screen.findByText("Role A1");
+    expect(document.querySelector("[data-embed-end]")).toBeNull();
+  });
+
+  it("says one more job, singular, and the step's count each time", async () => {
+    answer = () => ({ total: 4, hasMore: false, jobs: ["A1", "B1", "C1", "A2"].map(job) });
+    mount("list=scbc&limit=3");
+    await screen.findByText("Role A1");
+    const live1 = document.querySelector("[data-embed-live]")!;
+    expect(live1.getAttribute("aria-live")).toBe("polite");
+    expect(document.querySelectorAll("[aria-live]")).toHaveLength(1);
+    press(moreBtn()!);
+    await screen.findByText("Role A2");
+    expect(live()).toBe("1 more job");
+    expect(document.activeElement).toBe(rowLinks()[3]);
+    // The board ended with that step: the end line follows the rows.
+    expect(document.querySelector("[data-embed-end]")!.getAttribute("data-embed-end")).toBe("all");
+  });
+
+  it("reads at most three pages a press, and after two presses that brought nothing new it ends", async () => {
+    const first = ["A1", "B1", "C1"].map(job);
+    answer = (b) => (Number(b.offset) === 0
+      ? { total: 99, hasMore: true, nextOffset: 3, jobs: first }
+      : { total: 99, hasMore: true, nextOffset: Number(b.offset) + 3, jobs: first });
+    mount("list=scbc&limit=3");
+    await screen.findByText("Role A1");
+    expect(invoked).toHaveLength(2);
+    press(moreBtn()!);
+    await waitFor(() => expect(live()).toBe("No jobs found"));
+    expect(invoked).toHaveLength(5);
+    // Nothing came: the button stays, with focus on it.
+    expect(moreBtn()).toBeTruthy();
+    expect(document.activeElement).toBe(moreBtn());
+    expect(moreBtn()!.getAttribute("aria-disabled")).toBeNull();
+    press(moreBtn()!);
+    await waitFor(() => expect(moreBtn()).toBeNull());
+    expect(invoked).toHaveLength(8);
+    const end = document.querySelector<HTMLElement>("[data-embed-end]")!;
+    expect(end.getAttribute("data-embed-end")).toBe("all");
+    expect(document.activeElement).toBe(end);
+    expect(ids()).toEqual(["A1", "B1", "C1"]);
+  });
+
+  it("while it reads, Show more stays focusable (aria-disabled, not disabled) and a second press does nothing", async () => {
+    let release: (a: Answer) => void = () => {};
+    answer = (b) => (Number(b.offset) === 0
+      ? { total: 99, hasMore: true, nextOffset: 6, jobs: ["A1", "B1", "C1", "A2", "B2", "C2"].map(job) }
+      : new Promise<Answer>((r) => { release = r; }));
+    mount("list=scbc&limit=3");
+    await screen.findByText("Role A1");
+    press(moreBtn()!);
+    // It had six in hand: three shown, three left, so it reads on for a second step's worth.
+    await waitFor(() => expect(moreBtn()!.getAttribute("aria-disabled")).toBe("true"));
+    expect(moreBtn()!.disabled).toBe(false);
+    expect(document.activeElement).toBe(moreBtn());
+    const calls = invoked.length;
+    fireEvent.click(moreBtn()!);
+    fireEvent.click(moreBtn()!);
+    expect(invoked).toHaveLength(calls);
+    release({ total: 99, hasMore: false, jobs: ["A3", "B3"].map(job) });
+    await screen.findByText("Role A2");
+    expect(moreBtn()!.getAttribute("aria-disabled")).toBeNull();
+    expect(document.activeElement).toBe(rowLinks()[3]);
+  });
+
+  it("an initial load that fails offers Retry; Retry lands focus on the first row once the rows come", async () => {
+    let n = 0;
+    answer = () => (n++ < 2 ? broken : { total: 3, hasMore: false, jobs: ["A1", "B1", "C1"].map(job) });
+    mount("list=scbc&limit=3");
+    const retry = await waitFor(() => {
+      const el = document.querySelector<HTMLButtonElement>("[data-embed-retry]");
+      if (!el) throw new Error("not yet");
+      return el;
+    });
+    // Fails again: focus on the new Retry.
+    press(retry);
+    await waitFor(() => expect(invoked).toHaveLength(2));
+    await waitFor(() => expect(document.activeElement).toBe(document.querySelector("[data-embed-retry]")));
+    press(document.querySelector<HTMLButtonElement>("[data-embed-retry]")!);
+    await screen.findByText("Role A1");
+    await waitFor(() => expect(document.activeElement).toBe(rowLinks()[0]));
+  });
+
+  it("a Show more that fails says so on the button, and pressing it again lands focus on the first new row", async () => {
+    let fails = 2;
+    answer = (b) => {
+      if (Number(b.offset) === 0) return { total: 99, hasMore: true, nextOffset: 3, jobs: ["A1", "B1", "C1"].map(job) };
+      if (fails > 0) { fails--; return broken; }
+      return { total: 99, hasMore: false, nextOffset: 9, jobs: ["A2", "B2", "C2"].map(job) };
+    };
+    mount("list=scbc&limit=3");
+    // The first step's extra read (only for variety) fails: the step it has still shows.
+    await screen.findByText("Role A1");
+    expect(invoked).toHaveLength(2);
+    expect(document.querySelector("[data-embed-retry]")).toBeNull();
+    // The next step needs its read, and it fails: the button says so, nothing is lost.
+    press(moreBtn()!);
+    await waitFor(() => expect(moreBtn()!.textContent).toContain("More jobs could not load"));
+    expect(rowLinks()).toHaveLength(3);
+    expect(document.activeElement).toBe(moreBtn());
+    press(moreBtn()!);
+    await screen.findByText("Role A2");
+    expect(rowLinks()).toHaveLength(6);
+    expect(document.activeElement).toBe(rowLinks()[3]);
+    expect(live()).toBe("3 more jobs");
+  });
+
+  it("Show their jobs in every place, and Back, put focus on the heading; an empty answer is announced", async () => {
+    answer = (b) => (b.location ? { total: 0, hasMore: false, jobs: [] } : { total: 2, hasMore: false, jobs: ["A1", "B1"].map(job) });
+    mount("list=scbc&location=Nowhere,%20ND");
+    const anywhere = await waitFor(() => {
+      const el = document.querySelector<HTMLButtonElement>("[data-embed-anywhere]");
+      if (!el) throw new Error("not yet");
+      return el;
+    });
+    const h1 = document.querySelector("h1")!;
+    expect(h1.getAttribute("tabindex")).toBe("-1");
+    press(anywhere);
+    expect(document.activeElement).toBe(h1);
+    await screen.findByText("Role A1");
+    expect(document.activeElement).toBe(h1);
+    press(document.querySelector<HTMLButtonElement>("[data-embed-back] button")!);
+    expect(document.activeElement).toBe(h1);
+    await waitFor(() => expect(document.querySelector("[data-embed-empty]")).toBeTruthy());
+    expect(document.activeElement).toBe(h1);
+    await waitFor(() => expect(live()).toBe("No jobs found"));
+  });
+
+  it("lets the place line wrap under the heading instead of cutting it", async () => {
+    answer = () => ({ total: 1, jobs: [job("A1")] });
+    mount("list=scbc&location=Los%20Angeles,%20CA");
+    await screen.findByText("Role A1");
+    const where = document.querySelector("[data-embed-where]")!;
+    expect(where.textContent).toBe("Los Angeles, CA");
+    expect(where.className).not.toContain("truncate");
+    expect(where.parentElement!.className).toContain("flex-wrap");
   });
 });
 
@@ -379,6 +732,11 @@ describe("the code a partner pastes", () => {
     expect(note.textContent).toContain(`we carry ${SCBC_LIST.employers.length} of its members`);
     expect(document.querySelector("[data-widget-csp]")!.textContent).toContain("https://resumebooster.work in its script-src and frame-src");
     expect(document.querySelector("[data-widget-preview]")!.getAttribute("src")).toContain("list=scbc");
+    const limits = document.querySelector("[data-widget-list-limits]")!.textContent!;
+    expect(limits).toContain("US-only");
+    expect(limits).toContain("up to 100 jobs");
+    expect(limits).toContain("no email alerts");
+    expect(limits).toContain('data-source="your-tag"');
     const ready = document.querySelector("[data-ready-board='Second-chance employers (Second Chance Business Coalition)'] textarea") as HTMLTextAreaElement;
     expect(ready.value).toContain('data-list="scbc"');
   });
@@ -390,13 +748,30 @@ describe("the strings, in every language", () => {
   const en = load("en");
   const keys = [
     ...Object.keys(en.list).map((k) => ["list", k] as const),
-    ...["readyList", "employers", "employersAll", "employersListNote", "csp"].map((k) => ["page", k] as const),
+    ...["readyList", "employers", "employersAll", "employersListNote", "employersListLimits", "csp"].map((k) => ["page", k] as const),
   ];
   const ph = (s: string) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
   it("German says which employers' jobs and keeps the term second chance", () => {
     const de = load("de");
     expect(de.list.anywhere).toBe("Stellen dieser Arbeitgeber an allen Orten zeigen");
     expect(de.page.readyList).toContain("Second-Chance-Arbeitgeber");
+  });
+  // The notice names the legal limit concretely: by law, banks and insurers.
+  const LAW: Record<string, [string, string]> = {
+    en: ["by law", "banks and insurers"], "en-GB": ["by law", "banks and insurers"], de: ["Gesetzes wegen", "Banken und Versicherer"],
+    es: ["por ley", "los bancos y las aseguradoras"], fr: ["la loi", "aux banques et aux assureurs"], hi: ["कानून", "बैंक और बीमा कंपनियाँ"],
+    nl: ["volgens de wet", "banken en verzekeraars"], pt: ["por lei", "bancos e seguradoras"], tl: ["ayon sa batas", "mga bangko at insurer"],
+  };
+  for (const l of LANGS) {
+    it(`${l} says in its notice that by law banks and insurers turn down some convictions for some roles`, () => {
+      const n = load(l).list.notice as string;
+      for (const w of LAW[l]) expect(n, l).toContain(w);
+      expect(n).not.toContain("some roles have legal limits");
+    });
+  }
+  it("es, fr and pt also carry the many form of the count", () => {
+    for (const l of ["es", "fr", "pt"]) expect(ph(load(l).list.moreCount_many), l).toEqual(["count"]);
+    for (const l of LANGS) for (const k of ["moreCount_one", "moreCount_other"]) expect(ph(load(l).list[k]), `${l} ${k}`).toEqual(["count"]);
   });
   for (const l of LANGS) {
     it(`${l} carries every list string with English's placeholders, no digits, and no "felon"`, () => {

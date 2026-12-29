@@ -22,7 +22,7 @@ import { Footer } from "@/components/Footer";
 import { BOARD_CATEGORY_LABELS } from "@/lib/board-category-labels";
 import type { BoardCategorySlug } from "@/lib/job-board-categories";
 import {
-  DEFAULT_WIDGET, EMBED_PATH, WIDGET_FIELDS, WIDGET_HEIGHT_MESSAGE, WIDGET_LIMIT_DEFAULT,
+  DEFAULT_WIDGET, EMBED_PATH, WIDGET_FIELDS, WIDGET_HEIGHT_MESSAGE, WIDGET_LIMIT_DEFAULT, WIDGET_LIST_ROWS_MAX,
   widgetParams, widgetScriptTag, widgetSnippet, type WidgetConfig,
 } from "@/lib/job-widget";
 
@@ -254,6 +254,11 @@ export default function JobWidgetPage() {
               {list && (
                 <p className="mt-1 text-xs text-muted-foreground" data-widget-list-note="">
                   {t("jobWidget.page.employersListNote", "Only employers that are members of the {{list}}, as its own page lists them: we carry {{carried}} of its members. The board always shows what the list is and that a background check may still apply. Its links are tagged with a neutral source, never your site's name.", { list: SCBC_LIST.name, carried: SCBC_LIST.employers.length })}
+                </p>
+              )}
+              {list && (
+                <p className="mt-1 text-xs text-muted-foreground" data-widget-list-limits="">
+                  {t("jobWidget.page.employersListLimits", "This board is US-only. It pages with “Show more jobs” up to {{max}} jobs and has no email alerts. Add data-source=\"your-tag\" to the div to set your own neutral tag.", { max: WIDGET_LIST_ROWS_MAX })}
                 </p>
               )}
             </div>
