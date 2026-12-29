@@ -1673,7 +1673,9 @@ const PINNED = {
   // its location line (_shared/fit-score.ts skillsToName). sources.ts and the catalog unchanged.
   // 2026-09-09.119 (jobs1227, board/1227-jobs-from-searches): 31 boards appended; sources.ts CHANGED
   // (catalogSize 44,623, above). No other job-board file changed.
-  buildVersion: "2026-09-09.119",
+  // 2026-09-09.120 (remote1227, fix/1227-remote-negated-title): a title that says NON-REMOTE beats a
+  // location that says Remote (normalize.ts detectWorkMode). sources.ts and the catalog unchanged.
+  buildVersion: "2026-09-09.120",
 };
 
 /**

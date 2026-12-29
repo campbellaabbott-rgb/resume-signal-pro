@@ -57,7 +57,9 @@ import { KEY_COPY, mailLanguageOf, type MailLanguage } from "./copy.ts";
 // is written in the asking page's language (body.language, else the
 // browser's Accept-Language, else English; ./copy.ts).
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
-const FN_BUILD = "api-key-request.2026-11-09.1";
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+const FN_BUILD = "api-key-request.2026-12-27.1";
 
 /**
  * Résumé fit scoring calls a UTC day on the key this door mints (owner

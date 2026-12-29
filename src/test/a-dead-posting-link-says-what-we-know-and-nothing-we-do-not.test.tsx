@@ -95,10 +95,10 @@ beforeEach(() => {
 });
 
 describe("a dead posting link says what we know and nothing we do not", () => {
-  it("positive control: a closure we watched still says filled or taken down", async () => {
+  it("positive control: a closure we watched says the employer took it down or it closed", async () => {
     detail = () => ({ data: { job: null, closed: { title: "Senior Welder", company: "Acme", closedAt: new Date().toISOString() } }, error: null });
     mount(`/jobs?job=${DEAD}`);
-    await waitFor(() => expect(text()).toMatch(/“Senior Welder” at Acme is no longer live — it was filled or taken down/), SLOW);
+    await waitFor(() => expect(text()).toMatch(/“Senior Welder” at Acme is no longer listed — the employer took it down or it closed/), SLOW);
     // The robots tag is a passive effect after the paint above: waited for.
     await waitFor(() => expect(noindex()).toBe(true), SLOW);
   });
@@ -107,7 +107,7 @@ describe("a dead posting link says what we know and nothing we do not", () => {
     detail = () => httpError(404, { error: "Posting not found (it may have closed)" });
     mount(`/jobs?job=${DEAD}`);
     await waitFor(() => expect(text()).toMatch(/no longer listed on this board/), SLOW);
-    expect(text(), "a 404 was published as the employer filling the role").not.toMatch(/filled or taken down/);
+    expect(text(), "a 404 was published as the employer filling the role").not.toMatch(/took it down or it closed/);
     // Still a dead URL for this board, so still noindex.
     await waitFor(() => expect(noindex()).toBe(true), SLOW);
   });
@@ -116,7 +116,7 @@ describe("a dead posting link says what we know and nothing we do not", () => {
     detail = () => ({ data: { job: null, description: "Weld structural steel to AS/NZS 1554. Night shift allowance applies." }, error: null });
     mount(`/jobs?job=${DEAD}`);
     await waitFor(() => expect(text()).toMatch(/no longer listed on this board/), SLOW);
-    expect(text()).not.toMatch(/filled or taken down/);
+    expect(text()).not.toMatch(/took it down or it closed/);
     const summary = screen.getByText("Read the last description we held");
     fireEvent.click(summary);
     expect(text()).toContain("Night shift allowance applies.");
@@ -130,7 +130,7 @@ describe("a dead posting link says what we know and nothing we do not", () => {
     await waitFor(() => expect(text()).toMatch(/couldn't load the posting in that link/), SLOW);
     await settle(50); // an absence is only meaningful once the effects have run
     expect(noindex(), "a failed read marked a possibly-live posting noindex").toBe(false);
-    expect(text()).not.toMatch(/filled or taken down|no longer listed/);
+    expect(text()).not.toMatch(/took it down or it closed|no longer listed/);
     const before = detailCalls();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(detailCalls()).toBe(before + 1), SLOW);
@@ -144,6 +144,6 @@ describe("a dead posting link says what we know and nothing we do not", () => {
     mount(`/jobs?q=welder&country=NZ&job=${DEAD}`);
     await waitFor(() => expect(noindex()).toBe(true), SLOW);
     await settle(50);
-    expect(text(), "noindex and the title were set while the visitor saw no answer").toMatch(/“Senior Welder” at Acme is no longer live/);
+    expect(text(), "noindex and the title were set while the visitor saw no answer").toMatch(/“Senior Welder” at Acme is no longer listed/);
   });
 });

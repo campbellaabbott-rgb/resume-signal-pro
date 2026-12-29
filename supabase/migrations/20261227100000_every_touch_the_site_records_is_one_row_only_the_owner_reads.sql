@@ -1111,6 +1111,62 @@ BEGIN
 END
 $grants$;
 
+-- Named one by one as well as looped: the exposure guards read REVOKE statements, not the loop above.
+REVOKE ALL ON FUNCTION public.analytics_ingest(jsonb, text, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_ingest(jsonb, text, integer) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_scope(timestamp with time zone, timestamp with time zone, jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_scope(timestamp with time zone, timestamp with time zone, jsonb) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_actor(uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_actor(uuid, uuid) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_tz(jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_tz(jsonb) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_is_search(text, jsonb, jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_is_search(text, jsonb, jsonb) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_overview(timestamp with time zone, timestamp with time zone, jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_overview(timestamp with time zone, timestamp with time zone, jsonb) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_top(text, timestamp with time zone, timestamp with time zone, jsonb, text, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_top(text, timestamp with time zone, timestamp with time zone, jsonb, text, integer) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_funnel(text[], timestamp with time zone, timestamp with time zone, jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_funnel(text[], timestamp with time zone, timestamp with time zone, jsonb) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_retention(timestamp with time zone, timestamp with time zone, jsonb, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_retention(timestamp with time zone, timestamp with time zone, jsonb, integer) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_actors(timestamp with time zone, timestamp with time zone, jsonb, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_actors(timestamp with time zone, timestamp with time zone, jsonb, integer) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_paths(timestamp with time zone, timestamp with time zone, jsonb, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_paths(timestamp with time zone, timestamp with time zone, jsonb, integer) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_searches(timestamp with time zone, timestamp with time zone, jsonb, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_searches(timestamp with time zone, timestamp with time zone, jsonb, integer) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_frustration(timestamp with time zone, timestamp with time zone, jsonb, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_frustration(timestamp with time zone, timestamp with time zone, jsonb, integer) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_health(timestamp with time zone, timestamp with time zone, jsonb, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_health(timestamp with time zone, timestamp with time zone, jsonb, integer) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_agents(timestamp with time zone, timestamp with time zone) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_agents(timestamp with time zone, timestamp with time zone) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_rollup(date) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_rollup(date) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_rollup_recent() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_rollup_recent() TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_daily_series(date, date, jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_daily_series(date, date, jsonb) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_quality(timestamp with time zone, timestamp with time zone) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_quality(timestamp with time zone, timestamp with time zone) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_rollup_check(date) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_rollup_check(date) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_existing(timestamp with time zone, timestamp with time zone) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_existing(timestamp with time zone, timestamp with time zone) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_insights(timestamp with time zone, timestamp with time zone, jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_insights(timestamp with time zone, timestamp with time zone, jsonb) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_live(integer, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_live(integer, integer) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_lookup(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_lookup(text) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_raw(timestamp with time zone, timestamp with time zone, jsonb, text, timestamp with time zone, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_raw(timestamp with time zone, timestamp with time zone, jsonb, text, timestamp with time zone, integer) TO service_role;
+
+-- Named as well as looped: the timeline takes a user id, and the exposure guard reads REVOKE statements.
+REVOKE ALL ON FUNCTION public.analytics_timeline(uuid, uuid, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_timeline(uuid, uuid, integer) TO service_role;
+
 -- ── the hourly rollup job ───────────────────────────────────────────────────
 SELECT cron.schedule('analytics-rollup', '17 * * * *',
   $cron$SET statement_timeout = '300s'; SELECT public.analytics_rollup_recent();$cron$);

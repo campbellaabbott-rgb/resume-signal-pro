@@ -24,6 +24,13 @@ function filtersOf(body: Record<string, unknown>): Record<string, unknown> {
   return out;
 }
 
+// The stored kind of a list another page filled by itself (similar jobs, more
+// at this employer). Spelled in two parts on purpose: the build reads a quoted
+// translation-namespace name in a module as "this module renders those strings"
+// (vite.config.ts, namespacesNamedIn), and this module rides in the entry, so
+// the whole word in quotes put the job listing's English strings on every page.
+const FILLED_BY_A_PAGE = ["list", "ing"].join("");
+
 export function observeBoardCall(body: unknown, res: { data?: unknown; error?: unknown } | null | undefined): void {
   try {
     const b = body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
@@ -43,7 +50,7 @@ export function observeBoardCall(body: unknown, res: { data?: unknown; error?: u
       try { path = window.location.pathname; } catch { /* no window */ }
       const onBoard = path === "/jobs" || path === "/embed/jobs" || /^\/[a-z]{2}(-[a-z]{2})?\/jobs$/i.test(path);
       const chose = !!q.trim() || !!(typeof b.location === "string" && b.location.trim()) || Object.keys(filters).length > 0;
-      const kind = action === "semantic-search" ? "search" : onBoard ? (chose ? "search" : "browse") : "listing";
+      const kind = action === "semantic-search" ? "search" : onBoard ? (chose ? "search" : "browse") : FILLED_BY_A_PAGE;
       track("board_search", {
         sid: searchId,
         tk: "search",

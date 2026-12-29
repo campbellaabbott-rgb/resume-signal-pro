@@ -23,7 +23,9 @@ import { experienceLabel, industryLabel, jobMatchScoreOf, mailGrade, mailScoreCo
 // page shows in the mail's language, never the fixed choice's spelling
 // ("data_engineering"); ./grade.ts.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, full-analysis lane): the mail names the level as the page does, shows the posting's match score the analysis writes, and names a section the analysis could not write.
-const FN_BUILD = "send-analysis-email.2026-11-12.1";
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+const FN_BUILD = "send-analysis-email.2026-12-27.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

@@ -60,7 +60,9 @@ import { SHOWN_MAX, extraWindowDays, pickExtras, plainText, widenTitleQuery } fr
 // 2026-11-19.1 (OD16, lane api4/od16-federal): a USAJOBS announcement prints no age, like the board's cards, because USAJOBS re-dates an open-continuous announcement each time it is reposted (posted.ts REDATING_SOURCES, pinned to src/lib/listing/age.ts).
 // 2026-12-22.2 (Check fit round 2, fix/1222-checkfit-r2): carries _shared/fit-score.ts (years from month ranges, overlaps merged); nothing of its own changed.
 // 2026-12-25.1 (owner 12-25, "more jobs in each email", feat/1225-digest-more-jobs): a mail lists up to 10 postings: the new ones (the headline's count, 10 shown, was 5), then "still open and matching your search" (the same search, not new, never mailed to it, newest first, inside its freshness window and 30 days), then "similar roles" (the query with its level taken off, more-jobs.ts widenTitleQuery, corpus src/test/digest-1225), each recorded as sent; still sent only when something is new; a plain-text part beside the HTML.
-const FN_BUILD = "send-search-digest.2026-12-25.1";
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+const FN_BUILD = "send-search-digest.2026-12-27.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

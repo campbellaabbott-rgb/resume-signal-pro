@@ -74,9 +74,9 @@ const ask = (body: Record<string, unknown>) => h["send-market-pulse"](new Reques
   method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.9" }, body: JSON.stringify(body),
 }));
 
-describe("the premise: the identity ships empty, and nothing is invented", () => {
-  it("both halves are empty", () => {
-    expect(SELLER_IDENTITY).toEqual({ legalName: "", postalAddress: "" });
+describe("the premise: no postal address ships, and nothing is invented", () => {
+  it("the name is the owner's (2026-12-27) and the postal address is empty", () => {
+    expect(SELLER_IDENTITY).toEqual({ legalName: "Resume Booster", postalAddress: "" });
   });
 
   it("no marketing sender says it is paused, on its preflight or anywhere", async () => {

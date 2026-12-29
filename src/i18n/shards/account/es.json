@@ -28,7 +28,7 @@
     "queueRetired": "No enviada: el agente está desactivado. Postúlate tú desde el enlace.",
     "queueGivenBack": "Esta postulación se devolvió a tu pase.",
     "profileUploadedAndRead": "Guardado. Completamos {{count}} datos a partir de tu CV; revísalos abajo.",
-    "profileUploadedSaved": "Guardado. Tu CV está adjunto y el agente puede empezar.",
+    "profileUploadedSaved": "Guardado. Tu CV está adjunto a tu perfil de candidatura.",
     "agentProfileRetired": "El agente de postulación está desactivado, así que nada de esto se envía a ningún empleador. Estas son las respuestas que guardaste para él. Puedes borrarlas abajo, junto con tu CV guardado.",
     "profileNothingStored": "No hay nada guardado para el agente.",
     "profileCvFile": "Archivo de CV guardado",

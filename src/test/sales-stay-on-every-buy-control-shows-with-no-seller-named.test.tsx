@@ -86,8 +86,8 @@ const nothingOpensSoon = () => {
 };
 
 describe("the premise", () => {
-  it("the page's seller ships empty", () => {
-    expect({ ...SELLER }).toEqual({ legalName: "", postalAddress: "" });
+  it("the page's seller ships with no postal address (owner 2026-12-27: the name only)", () => {
+    expect({ ...SELLER }).toEqual({ legalName: "Resume Booster", postalAddress: "" });
   });
 });
 

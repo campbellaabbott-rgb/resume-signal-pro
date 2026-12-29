@@ -13,7 +13,6 @@ import {
   TrendingUp, RefreshCw, Share2, Star, MessageSquare, Lightbulb, Copy, Rocket,
   BarChart3, Shield, Search, Settings2, FileEdit, Send
 } from "lucide-react";
-import { LockedPremiumInsight } from "./LockedPremiumInsight";
 import { ScanOutcomeAsk } from "./ScanOutcomeAsk";
 import { SaveResumeVersion } from "./SaveResumeVersion";
 import { PersonalizedInsights } from "./PersonalizedInsights";
@@ -828,8 +827,8 @@ export function FreeKeywordResults({
   const { variant: contentDepthVariant, trackClick: trackContentDepthConversion } = useABTest('free_content_depth');
   // Diagnostic layout supersedes the gated-content experiment: locked/blurred
   // cards mid-report are interleaved commerce, which the layout decision
-  // rejected. Deep insights render ungated for everyone.
-  const gateDeepInsights = false;
+  // rejected. Deep insights render ungated for everyone, and the locked
+  // branches are deleted (copy audit 2026-12-27).
   void contentDepthVariant;
   // Diagnostic-report layout — promoted from A/B test to the default by owner
   // decision (2026-07-05): findings run uninterrupted, every offer lives in
@@ -852,28 +851,6 @@ export function FreeKeywordResults({
   const formatIndustry = scanIndustryLabel(industry, t);
   // The ATS score's one set of bands (src/lib/score-bands.ts, S13-019).
   const atsTone = scoreTone(atsScoreEstimate);
-
-  // Real counts for the "Complete Keyword Gap Analysis" upsell card below —
-  // these used to be the same hardcoded marketing copy for every user
-  // ("50+ missing keywords", "12 critical hard skills") regardless of what's
-  // actually in their resume, which is exactly the kind of fake-precision
-  // claim that undercuts trust right in the section meant to convert. Computed
-  // from the same analyzeKeywordPresence() used by IndustryKeywordSuggestions.
-  const realKeywordGapStats = useMemo(() => {
-    if (!resumeText) return null;
-    const analysis = analyzeKeywordPresence(effectiveIndustry, resumeText);
-    if (analysis.missing.length === 0 && analysis.present.length === 0) return null; // No config for this industry
-
-    const byCategory = (category: string) => analysis.missing.filter((k) => k.category === category).length;
-    return {
-      totalMissing: analysis.missing.length,
-      criticalMissing: analysis.missing.filter((k) => k.importance === 'critical').length,
-      technical: byCategory('technical'),
-      certifications: byCategory('certification'),
-      tools: byCategory('tool'),
-      methodology: byCategory('methodology'),
-    };
-  }, [effectiveIndustry, resumeText]);
 
   // Handle industry correction. ONE CORRECTION IS ONE LOGGED ROW (S14X-046):
   // the industry card's grid (IndustryConfidenceIndicator) logs its own full
@@ -1031,29 +1008,6 @@ export function FreeKeywordResults({
       .filter((l) => /^([•\-*·])\s+/.test(l))
       .map((l) => l.replace(/^([•\-*·])\s+/, "").trim())
       .filter(Boolean);
-
-  // Real weak bullets for the "AI-Rewritten Bullet Points" upsell card below —
-  // this used to show the same generic stock example ("Replace 'Responsible
-  // for managing team of 5'...") to every single user. Quoting their own
-  // actual bullet that lacks a number is both more honest and a much harder
-  // claim to dismiss than a made-up illustration. Deliberately NOT showing a
-  // fabricated "after" rewrite of their specific bullet — that's the actual
-  // paid output, not something to give away or fake in the free preview.
-  const realWeakBullets = useMemo(() => {
-    const expText = getExperienceSectionText();
-    const bullets = extractBullets(expText);
-    if (!bullets.length) return null;
-
-    const hasNumber = (s: string) => /(\$|%|\b\d[\d,.]*\b|\b\d+\s*(k|m|b)\b)/i.test(s);
-    const weak = bullets.filter((b) => !hasNumber(b) && b.length >= 30 && b.length <= 180);
-
-    return {
-      weakCount: weak.length,
-      totalCount: bullets.length,
-      examples: weak.slice(0, 2),
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resumeText]);
 
   const computeQuantificationFromText = (): QuantificationScore | null => {
     const expText = getExperienceSectionText();
@@ -2813,16 +2767,7 @@ export function FreeKeywordResults({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {/* Next Role Suggestions */}
               {personalizedCareerInsights.nextRoleSuggestions && personalizedCareerInsights.nextRoleSuggestions?.length > 0 && (
-                gateDeepInsights ? (
-                  <LockedPremiumInsight
-                    title={t('freeResults.personalizedCareerInsights.nextMoves')}
-                    description={t('freeResults.lockedInsights.careerNextRole')}
-                    previewLines={(personalizedCareerInsights.nextRoleSuggestions ?? []).slice(0, 2).map(r => `→ ${r.title}`)}
-                    onUnlock={() => handleUpgradeClick('locked_next_roles')}
-                    isLoading={isLoading}
-                  />
-                ) : (
-                <div>
+                                <div>
                   <div className="flex items-center gap-2 mb-3">
                     <Rocket className="w-4 h-4 text-primary" />
                     <h5 className="font-semibold text-sm">{t('freeResults.personalizedCareerInsights.nextMoves')}</h5>
@@ -2847,21 +2792,11 @@ export function FreeKeywordResults({
                     ))}
                   </div>
                 </div>
-                )
               )}
 
               {/* Interview Talking Points */}
               {personalizedCareerInsights.interviewTalkingPoints && personalizedCareerInsights.interviewTalkingPoints?.length > 0 && (
-                gateDeepInsights ? (
-                  <LockedPremiumInsight
-                    title={t('freeResults.personalizedCareerInsights.interviewStories')}
-                    description={t('freeResults.lockedInsights.careerInterview')}
-                    previewLines={(personalizedCareerInsights.interviewTalkingPoints ?? []).slice(0, 2).map(p => `"${(p.achievement ?? '').substring(0, 60)}..."`)}
-                    onUnlock={() => handleUpgradeClick('locked_interview_stories')}
-                    isLoading={isLoading}
-                  />
-                ) : (
-                <div>
+                                <div>
                   <div className="flex items-center gap-2 mb-3">
                     <MessageSquare className="w-4 h-4 text-primary" />
                     <h5 className="font-semibold text-sm">{t('freeResults.personalizedCareerInsights.interviewStories')}</h5>
@@ -2875,7 +2810,6 @@ export function FreeKeywordResults({
                     ))}
                   </div>
                 </div>
-                )
               )}
             </div>
 
@@ -2906,19 +2840,7 @@ export function FreeKeywordResults({
 
               {/* Personal Brand */}
               {personalizedCareerInsights.personalBrand && (
-                gateDeepInsights ? (
-                  <LockedPremiumInsight
-                    title={t('freeResults.personalizedCareerInsights.personalBrand')}
-                    description={t('freeResults.lockedInsights.careerBrand')}
-                    previewLines={[
-                      `${t('freeResults.personalizedCareerInsights.currentLabel')} ${personalizedCareerInsights.personalBrand?.currentBrand.substring(0, 50)}...`,
-                      `${t('freeResults.personalizedCareerInsights.idealLabel')} ...`,
-                    ]}
-                    onUnlock={() => handleUpgradeClick('locked_personal_brand')}
-                    isLoading={isLoading}
-                  />
-                ) : (
-                <div>
+                                <div>
                   <div className="flex items-center gap-2 mb-2">
                     <User className="w-4 h-4 text-primary" />
                     <h5 className="font-semibold text-sm">{t('freeResults.personalizedCareerInsights.personalBrand')}</h5>
@@ -2938,7 +2860,6 @@ export function FreeKeywordResults({
                     </div>
                   </div>
                 </div>
-                )
               )}
             </div>
           </div>
@@ -4140,92 +4061,9 @@ export function FreeKeywordResults({
         </div>
       )}
 
-      {/* Score-Gated Premium Insights — pure upsell; moved to Next Steps in diagnostic */}
-      {!diagnosticLayout && (
-      <div className="space-y-4 mb-6">
-        <LockedPremiumInsight
-          title={t('freeResults.bulletRewriteSection.title')}
-          description={t('freeResults.bulletRewriteSection.description')}
-          previewLines={
-            realWeakBullets && realWeakBullets.weakCount > 0
-              ? [
-                  ...realWeakBullets.examples.map((bullet) => {
-                    const truncated = bullet.length > 100 ? `${bullet.slice(0, 100)}...` : bullet;
-                    return t('freeResults.lockedInsights.bulletWithData1', { bullet: truncated });
-                  }),
-                  t('freeResults.lockedInsights.bulletWithData2', { weak: realWeakBullets.weakCount, total: realWeakBullets.totalCount }),
-                  t('freeResults.lockedInsights.bulletWithData3'),
-                ]
-              : [
-                  t('freeResults.lockedInsights.bulletLine1'),
-                  t('freeResults.lockedInsights.bulletLine2'),
-                  t('freeResults.lockedInsights.bulletLine3'),
-                  t('freeResults.lockedInsights.bulletLine4'),
-                ]
-          }
-          onUnlock={() => handleUpgradeClick('locked_bullet_rewrites')}
-          isLoading={isLoading}
-          variant="highlight"
-        />
-
-        <LockedPremiumInsight
-          title={t('freeResults.keywordGapSection.title')}
-          description={
-            realKeywordGapStats && realKeywordGapStats.totalMissing > 0
-              ? t('freeResults.lockedInsights.kwDescWithStats', { count: realKeywordGapStats.totalMissing, industry: effectiveIndustry.replace(/_/g, ' ') })
-              : realKeywordGapStats
-                ? t('freeResults.lockedInsights.kwDescGood', { industry: effectiveIndustry.replace(/_/g, ' ') })
-                : t('freeResults.lockedInsights.kwDescDefault', { industry: effectiveIndustry.replace(/_/g, ' ') })
-          }
-          previewLines={
-            realKeywordGapStats && realKeywordGapStats.totalMissing > 0
-              ? [
-                  t('freeResults.lockedInsights.kwHard', { count: realKeywordGapStats.criticalMissing }),
-                  ...(realKeywordGapStats.certifications > 0
-                    ? [t('freeResults.lockedInsights.kwCerts', { count: realKeywordGapStats.certifications })]
-                    : []),
-                  ...(realKeywordGapStats.tools > 0
-                    ? [t('freeResults.lockedInsights.kwTools', { count: realKeywordGapStats.tools })]
-                    : []),
-                  ...(realKeywordGapStats.methodology > 0
-                    ? [t('freeResults.lockedInsights.kwMethodology', { count: realKeywordGapStats.methodology })]
-                    : []),
-                ]
-              : realKeywordGapStats
-                ? [
-                    t('freeResults.lockedInsights.kwPlacement'),
-                    t('freeResults.lockedInsights.kwVerbs'),
-                    t('freeResults.lockedInsights.kwDensity'),
-                  ]
-                : [
-                    t('freeResults.lockedInsights.kwHardDefault'),
-                    t('freeResults.lockedInsights.kwCertsDefault'),
-                    t('freeResults.lockedInsights.kwVerbsDefault'),
-                    t('freeResults.lockedInsights.kwMethodDefault'),
-                  ]
-          }
-          onUnlock={() => handleUpgradeClick('locked_keyword_gap')}
-          isLoading={isLoading}
-        />
-
-        <LockedPremiumInsight
-          title={t('freeResults.careerStrategySection.title')}
-          description={
-            currentRole
-              ? t('freeResults.lockedInsights.careerDescWithRole', { role: currentRole })
-              : t('freeResults.lockedInsights.careerDescDefault', { industry: effectiveIndustry.replace(/_/g, ' ') })
-          }
-          previewLines={[
-            t('freeResults.lockedInsights.careerSalary'),
-            t('freeResults.lockedInsights.careerNextRole'),
-            t('freeResults.lockedInsights.careerInterview'),
-            t('freeResults.lockedInsights.careerBrand'),
-          ]}
-          onUnlock={() => handleUpgradeClick('locked_career_strategy')}
-          isLoading={isLoading}
-        />
-      </div>
-      )}
+      {/* The score-gated upsell cards (LockedPremiumInsight) are deleted, not
+          hidden behind a flag: they sold career, brand and interview content
+          the Full Analysis does not contain (copy audit 2026-12-27). */}
 
       {/* Detailed Section Check */}
       <div className="rounded-2xl bg-card border border-border p-5 mb-5">

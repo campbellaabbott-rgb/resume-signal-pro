@@ -28,7 +28,7 @@
     "queueRetired": "Não enviada: o agente está desligado. Candidate-se você mesmo pelo link.",
     "queueGivenBack": "Esta candidatura foi devolvida ao seu passe.",
     "profileUploadedAndRead": "Salvo. Preenchemos {{count}} dados a partir do seu currículo; confira abaixo.",
-    "profileUploadedSaved": "Salvo. Seu currículo está anexado e o agente pode começar.",
+    "profileUploadedSaved": "Salvo. Seu currículo está anexado ao seu perfil de candidatura.",
     "agentProfileRetired": "O agente de candidatura está desligado, então nada disto é enviado a nenhum empregador. Estas são as respostas que você guardou para ele. Você pode excluí-las abaixo, junto com o currículo guardado.",
     "profileNothingStored": "Não há nada guardado para o agente.",
     "profileCvFile": "Arquivo de currículo guardado",

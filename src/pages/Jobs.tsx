@@ -12327,8 +12327,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 ) : (
                   <p className="text-foreground">
                     {deadLink.title
-                      ? t("jobsPage.deadLinkKnown", "“{{title}}”{{at}} is no longer live — it was filled or taken down.", { title: deadLink.title, at: deadLink.company ? ` ${t("jobsPage.deadLinkAt", "at")} ${deadLink.company}` : "" })
-                      : t("jobsPage.deadLinkUnknown", "The posting in that link is no longer live — it was filled or taken down.")}
+                      ? t("jobsPage.deadLinkKnown", "“{{title}}”{{at}} is no longer listed — the employer took it down or it closed.", { title: deadLink.title, at: deadLink.company ? ` ${t("jobsPage.deadLinkAt", "at")} ${deadLink.company}` : "" })
+                      : t("jobsPage.deadLinkUnknown", "The posting in that link is no longer listed — the employer took it down or it closed.")}
                   </p>
                 )}
                 <div className="mt-1 flex flex-wrap gap-3">

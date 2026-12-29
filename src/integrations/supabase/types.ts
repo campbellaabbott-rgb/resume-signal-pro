@@ -130,6 +130,28 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_key_attempts: {
+        Row: {
+          address_hash: string
+          failures: number
+          locked_until: string | null
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          address_hash: string
+          failures?: number
+          locked_until?: string | null
+          window_start?: string
+        }
+        Update: {
+          address_hash?: string
+          failures?: number
+          locked_until?: string | null
+          window_start?: string
+        }
+        Relationships: []
+      }
       affiliate_account_links: {
         Row: {
           affiliate_id: string
@@ -6280,6 +6302,10 @@ export type Database = {
       }
       add_scan_credits: {
         Args: { p_credits: number; p_email: string }
+        Returns: boolean
+      }
+      admin_key_attempt: {
+        Args: { p_address_hash: string; p_ok: boolean }
         Returns: boolean
       }
       affiliate_address_key: { Args: { p_email: string }; Returns: string }

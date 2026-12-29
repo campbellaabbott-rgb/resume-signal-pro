@@ -23,6 +23,8 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  { id: "thirtyOneMoreEmployersOnTheBoardChosenFromSearchesThatFoundFewJobs", date: "2026-12-27", tags: ["new"] },
+  { id: "todayListsEveryFollowUpToSendAndGreetsTheRecruiterYourNotesName", date: "2026-12-27", tags: ["new", "improved"] },
   { id: "jobAlertEmailsShowUpTo10JobsNewMatchesStillOpenOnesAndSimilarRoles", date: "2026-12-26", tags: ["new", "improved"] },
   { id: "checkFitShowsRealSkillsSaysWhenAJobHasNoDescriptionAndSuggestsASimilarSearch", date: "2026-12-26", tags: ["improved", "fixed"] },
   { id: "savedJobsSayWhenYouAreReadyToApplyAndInterviewsKeepTheirTimeOfDay", date: "2026-12-26", tags: ["new", "improved"] },

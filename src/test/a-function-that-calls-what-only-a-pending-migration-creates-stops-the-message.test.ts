@@ -116,6 +116,9 @@ function repo(policyExtra: Record<string, unknown> = {}) {
   return { run };
 }
 
+// Each test runs the real script up to twice, each run allowed 60 s (execFileSync timeout), so a test gets 150 s, not vitest's default 5 s.
+const RUN_BUDGET_MS = 150_000;
+
 describe("the report: a call through a _shared module stops the message", () => {
   it("--json lists the call under aheadOfMigration and exits 6; --draft refuses", () => {
     const r = repo();
@@ -127,7 +130,7 @@ describe("the report: a call through a _shared module stops the message", () => 
     const draft = r.run("--draft");
     expect(draft.out).toMatch(/UNCHECKED {2}alpha calls new_reader, which only 20261201100000_a_new_reader\.sql creates/);
     expect(draft.out).toMatch(/REFUSED: a function above calls what only an unapplied migration creates/);
-  });
+  }, RUN_BUDGET_MS);
 
   it("positive control: recorded under absentTolerant, the same tree prints its message", () => {
     const r = repo({ absentTolerant: { "alpha:new_reader": "answers without the count while new_reader is absent" } });
@@ -138,7 +141,7 @@ describe("the report: a call through a _shared module stops the message", () => 
     expect(draft.out).toMatch(/TOLERATED {2}alpha calls new_reader/);
     expect(draft.out).not.toMatch(/REFUSED/);
     expect(draft.out).toMatch(/^DRAFT from main at /m);
-  });
+  }, RUN_BUDGET_MS);
 });
 
 describe("section 49 FAILs a call ahead of its migration until it is recorded", () => {
@@ -159,10 +162,10 @@ describe("section 49 FAILs a call ahead of its migration until it is recorded", 
     ], errors: ["x"] } });
     expect(lines.some((l) => l.startsWith(`FAIL  alpha calls new_reader, which only ${NEW} creates, and Lovable deploys functions ahead of their migrations`)), lines.join("\n")).toBe(true);
     expect(lines.some((l) => l === `INFO  beta calls new_rows, which only ${NEW} creates; absentTolerant records how it copes: reads nothing while it is absent`), lines.join("\n")).toBe(true);
-  });
+  }, RUN_BUDGET_MS);
 
   it("an older ledger with no aheadOfMigration key prints nothing about it", () => {
     const lines = runSection49({ ...base });
     expect(lines.some((l) => / calls /.test(l))).toBe(false);
-  });
+  }, RUN_BUDGET_MS);
 });

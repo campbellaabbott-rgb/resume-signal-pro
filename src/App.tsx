@@ -3,7 +3,6 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { OwnerOnly } from "./pages/admin/OwnerOnly";
-import { AnalyticsRoot } from "./lib/analytics/AnalyticsRoot";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { FloatingHelpButton } from "./components/FloatingHelpButton";
 import { ScrollToTop } from "./components/ScrollToTop";
@@ -17,6 +16,8 @@ const TargetRolesDialog = lazy(() => import("./components/TargetRolesDialog").th
 // imports (SEO-040's budget, the bug round's review). The baked head is still
 // read before any route renders: this renders only once its chunk, and the
 // reader, have run, and every page that reads the baked head imports it too.
+// The recorder is its own chunk, loaded right after the entry: it records the page it starts on, so the landing view is kept.
+const AnalyticsRoot = lazy(() => import("./lib/analytics/AnalyticsRoot").then((m) => ({ default: m.AnalyticsRoot })));
 const RouteDefaultHead = lazy(() => import("./components/RouteDefaultHead").then((m) => ({ default: m.RouteDefaultHead })));
 
 // Every route is lazy-loaded, so a visitor to one page does not download the
@@ -132,7 +133,7 @@ const App = () => (
       {/* First, so it reads the landing address before any page edits it. */}
       <VisitSource />
       {/* First-party analytics: every page, touch and search (src/lib/analytics). */}
-      <AnalyticsRoot />
+      <Suspense fallback={null}><AnalyticsRoot /></Suspense>
       <SkipLinkFallback />
       <ScrollToTop />
       {/* A title for the routes whose pages write none (NB-43). */}

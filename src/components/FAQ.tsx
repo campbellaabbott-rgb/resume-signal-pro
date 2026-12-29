@@ -4,6 +4,8 @@ import { PRODUCTS, SUBSCRIPTIONS } from "@/config/products";
 import { proSummaryOnSale } from "@/config/pro-perks";
 import { TRADING_NAME } from "@/config/seller";
 import { fullAnalysisOnSale, proOnSale } from "@/lib/purchases-open";
+import { DETECTED_INDUSTRY_COUNT } from "@/config/scan-coverage";
+import { REPORT_CACHE_DAYS, SHARED_ANALYSIS_DAYS } from "@/lib/resume-retention";
 import {
   Accordion,
   AccordionContent,
@@ -19,7 +21,7 @@ const faqKeys = [
   "share",
   "whoWrites",
   "dataStorage",
-  "vsChatGPT",
+  "vsChatGPT", // reads FAQ_REWORDED.vsChatGPT; the old key was deleted (copy audit 2026-12-27)
   // Bringing your own AI: connecting it for free, applying yourself with its
   // help, and the board's hand-off controls. Since the apply pivot (owner
   // decision 2026-10-11) the answer sells nothing and says we never submit.
@@ -51,7 +53,8 @@ const faqKeys = [
 export const FAQ_REWORDED: Readonly<Record<string, { question?: [string, string]; answer?: [string, string] }>> = {
   howLong: {
     question: ["faq.questions.howLongBound.question", "How long does the analysis take?"],
-    answer: ["faq.questions.howLongBound.answer", "Usually a minute or two after payment, and a few minutes at most. It opens on the page Stripe returns you to, and the private link we email you keeps it for 90 days."],
+    // No delivery time: none has been watched (copy audit 2026-12-27).
+    answer: ["faq.questions.howLongBound.answer", "It opens on the page Stripe returns you to after payment, and the private link we email you keeps it for {{paidDays}} days."],
   },
   subscription: {
     question: ["faq.questions.subscriptionLine.question", "Is this a subscription?"],
@@ -62,7 +65,9 @@ export const FAQ_REWORDED: Readonly<Record<string, { question?: [string, string]
   },
   vsChatGPT: {
     question: ["faq.questions.vsChatGPTTrue.question", "Why is this better than ChatGPT or résumé templates?"],
-    answer: ["faq.questions.vsChatGPTTrue.answer", "{{name}} scores your résumé the way applicant tracking systems read it, with a 5-category weighted score, 14 industry-specific templates and recruiter-calibrated feedback. Unlike ChatGPT, you get the same structured report every time, with no prompt to write. Unlike templates, you get rewrites of your own bullets and alignment with the job description. We do not train AI models on your résumé, and the free scan deletes it within 7 days."],
+    // The score has four parts (src/config/score-method.ts SCORE_AUDIT_PARTS) and
+    // the scanner knows DETECTED_INDUSTRY_COUNT industries (copy audit 2026-12-27).
+    answer: ["faq.questions.vsChatGPTTrue.answer", "{{name}} scores your résumé the way applicant tracking systems read it, with a four-part score (keywords, format, impact and content), checks for {{industries}} industries and feedback written from a recruiter's point of view. Unlike ChatGPT, you get the same structured report every time, with no prompt to write. Unlike templates, you get rewrites of your own bullets and alignment with the job description. We do not train AI models on your résumé, and the free scan deletes it within {{days}} days."],
   },
 };
 
@@ -114,6 +119,9 @@ export function FAQ() {
         price: fullAnalysisPrice,
         proSummary: t(proSummaryOnSale().key, proSummaryOnSale().text),
         name: TRADING_NAME,
+        industries: DETECTED_INDUSTRY_COUNT,
+        days: REPORT_CACHE_DAYS,
+        paidDays: SHARED_ANALYSIS_DAYS,
       })
       : t(`faq.questions.${key}.answer`, {
         proPrice: SUBSCRIPTIONS.pro.priceUsd,
