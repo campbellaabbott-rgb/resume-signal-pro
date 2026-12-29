@@ -8,6 +8,7 @@
  * caller has it.
  */
 import { track } from "./core";
+import { mask } from "./mask";
 import { lastSearch, rememberSearch } from "./search-context";
 
 /** Body keys that are plumbing, not a choice the searcher made. */
@@ -68,7 +69,8 @@ export function observeBoardCall(body: unknown, res: { data?: unknown; error?: u
           total,
           zero: jobs.length === 0,
           // The board's own suggestion for the words (Did you mean …?), so the owner's zero-result list can show it.
-          did_you_mean: typeof data?.didYouMean === "string" && data.didYouMean.trim() ? data.didYouMean.slice(0, 120) : null,
+          // Built from the words typed (one token swapped), so it is masked like a typed value (emails, long numbers).
+          did_you_mean: typeof data?.didYouMean === "string" && data.didYouMean.trim() ? mask(data.didYouMean.trim()).slice(0, 120) : null,
           failed: !!res?.error,
           action,
         },

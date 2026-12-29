@@ -714,7 +714,8 @@ BEGIN
         SELECT q, location, count(*) AS n, count(DISTINCT actor) AS actors,
                count(*) FILTER (WHERE outcome = 'searched_again') AS searched_again,
                count(*) FILTER (WHERE outcome = 'opened_a_job') AS opened_a_job,
-               count(*) FILTER (WHERE outcome = 'ended') AS ended, max(did_you_mean) AS did_you_mean
+               count(*) FILTER (WHERE outcome = 'ended') AS ended,
+               (array_agg(did_you_mean ORDER BY at DESC, event_id DESC) FILTER (WHERE did_you_mean IS NOT NULL))[1] AS did_you_mean
           FROM cl GROUP BY 1, 2 ORDER BY 3 DESC, 1, 2 LIMIT v_lim) t),
     'refinements', (SELECT coalesce(jsonb_agg(t ORDER BY t.n DESC, t.q, t.next_q), '[]'::jsonb) FROM (
         SELECT q, next_q, count(*) AS n, count(*) FILTER (WHERE next_results = '0') AS next_zero

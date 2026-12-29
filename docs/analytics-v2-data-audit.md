@@ -389,3 +389,38 @@ writes a `web` row (an unlabelled one is no longer counted).
 Owner steps: apply 20261228100000 (still the one unapplied migration) and redeploy analytics-dashboard
 (2026-12-29.2); the site's next publish carries the did-you-mean capture. Then the before/after check
 (findings SQL 1): `desinger` drops out of the top terms, and the maintenance line shows about 168 a week.
+
+## Round 3 review (independent, 2026-12-29)
+
+Reviewed `69693380e..c30371150` against job-board on origin/main (read-only). Verdict: **pass with fixes**.
+The claims hold:
+- People = callers web, mcp, api. `resolveCaller` (`job-board/index.ts:2066`) writes only `web`, `api`, `mcp`, `digest`, `maintenance` or NULL.
+  scan-heartbeat's `desinger` probe sends a service-role bearer plus `searchCallerHeader('maintenance')`. The
+  filter-audit self-check sends `caller: "maintenance"` with the service key; its ten QUERY_CASES are `registered nurse`,
+  `software engineer`, `data scientist`, `occupational therapist`, `veterinary technician`, `barista`, `zzzqqxnonsensequery`
+  and three more. The owner's 12-29 "most searched" list is largely those, so excluding maintenance is the right default.
+- First page: `offset_n` is `NOT NULL DEFAULT 0` and comes from the request's offset. Keyset-cursor paging only exists for
+  empty-q browses, and the page sends the offset with the cursor, so `coalesce(offset_n, 0) = 0` drops no first page.
+- The ±60 s miss join is a `LATERAL … LIMIT 1` per miss, so there is no fan-out and no double count. It range-scans
+  `job_board_search_events_at_idx` for 120 s per miss. `job_board_search_misses` (no `at` index) is retained 30 days, so its
+  scan is bounded.
+- Per-caller totals add up: `by_class` sums to `all_calls`, and counted calls plus `not_counted` equal `all_calls`.
+- The trend groups by `(at AT TIME ZONE tz)::date`, which is DST-correct, and is laid on the zone's days.
+- The new helpers are invoker IMMUTABLE SQL with no table reads. The `analytics\_%` REVOKE loop and the self-check cover
+  them. The self-check's new block is pure, so it passes on an empty database.
+- `board_rollup` now filters `caller IN ('web','mcp','api')`. The rollup files NULL under `'unknown'`, so that bucket is
+  correctly excluded. No card reads it.
+
+| id | sev | finding | fix |
+|---|---|---|---|
+| R3R-01 | MEDIUM | `search_callers = 'all'` passed through the function but nothing in the UI could send it. The owner could not see the term lists with every caller, and Jobs demand would have said "people" even when every caller was counted. | "Every board caller" checkbox (`?callers=all`), a filter chip, `Filter.search_callers`. Jobs demand's basis and definition follow the filter. |
+| R3R-02 | MEDIUM | `did_you_mean` is built from the typed words with one token swapped (`earnedDym = qText.replace(tok, w)`), so it is typed text in all but one word. It was stored unmasked and untrimmed. | `mask(didYouMean.trim()).slice(0, 120)`, like every typed value autocapture records. |
+| R3R-03 | LOW | `analytics_zero_searches.terms.did_you_mean` was `max()` (alphabetical), not "the latest" as the register says. | `(array_agg(… ORDER BY at DESC, event_id DESC) FILTER (WHERE … IS NOT NULL))[1]`. |
+| R3R-04 | LOW, open | A ranked-route miss stores `qText` (normalised: phrase terms, compound words joined), not `body.q`. Those misses can fail the words match and land in "unmatched" (shown, labelled "may include our checks"). | Not fixed: the proper fix is writing caller on the miss insert after the job-board freeze (R3-05). |
+| R3R-05 | LOW, open | `board_search.props.q` (pre-existing, rounds 1–2) is not passed through `mask()`, while `search_input` values are. | Not changed here: q is the join key to the board's own log. Owner or legal call. |
+| R3R-06 | LOW, open | Under `search_callers=all` the miss split still uses the people rule. The board-total tile's "site · MCP · API" sub-line does not sum to the total. The drill panel still says "people". | Labelled enough for an investigation view. Not changed. |
+| R3R-07 | LOW, open | MCP verify probes call the board as `mcp` and count as people. | Same as round 3's note on `mcp_calls_daily`. Needs the probe to send `x-rb-budget: probe` through agent-mcp. |
+| R3R-08 | info | The helpers have no `SET search_path` (the Supabase linter may flag it). They read no table, and a SET would stop them being inlined in per-row scans. | Left as is. |
+
+No HIGH finding. The analytics-dashboard build is `2026-12-29.2` in both handler.ts and index.ts, and no edge code changed in
+this review.

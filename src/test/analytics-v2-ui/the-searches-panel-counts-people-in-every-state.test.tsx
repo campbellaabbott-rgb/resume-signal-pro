@@ -145,3 +145,27 @@ describe("Jobs demand: the miss log", () => {
     await waitFor(() => expect(container.querySelector('[data-miss-split="unknown"]')).not.toBeNull());
   });
 });
+
+describe("Every board caller (round 3 review): the owner can count our own checks too", () => {
+  it("callers=all sends search_callers: all, names itself as a chip, and the demand card says every caller", async () => {
+    const inv = server();
+    const { container } = renderAt("?s=demand&callers=all", inv);
+    await waitFor(() => expect(container.querySelector('[data-filter-chip="search_callers"]')).not.toBeNull());
+    const box = container.querySelector('[data-filter-control="search_callers"]') as HTMLInputElement;
+    expect(box.checked).toBe(true);
+    const sent = inv.mock.calls.map((c) => (c[1] as { filter?: Record<string, unknown> })?.filter).filter(Boolean);
+    expect(sent.length).toBeGreaterThan(0);
+    expect(sent.every((f) => f!.search_callers === "all")).toBe(true);
+    const demand = () => text(container.querySelector('section[aria-label="Demand against supply, per search term"] [data-basis]'));
+    expect(demand()).toContain("every caller: site, API, MCP, our own checks");
+  });
+  it("by default nothing asks for every caller", async () => {
+    const inv = server();
+    const { container } = renderAt("?s=demand", inv);
+    await waitFor(() => expect(container.querySelector('[data-filter-control="search_callers"]')).not.toBeNull());
+    expect((container.querySelector('[data-filter-control="search_callers"]') as HTMLInputElement).checked).toBe(false);
+    expect(inv.mock.calls.some((c) => (c[1] as { filter?: Record<string, unknown> })?.filter?.search_callers !== undefined)).toBe(false);
+    expect(container.querySelector('[data-filter-chip="search_callers"]')).toBeNull();
+    expect(text(container.querySelector('section[aria-label="Demand against supply, per search term"] [data-basis]'))).toContain("people only: site, MCP, API");
+  });
+});

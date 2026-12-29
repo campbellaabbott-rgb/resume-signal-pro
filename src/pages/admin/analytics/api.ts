@@ -6,7 +6,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { adminAuthHeaders } from "@/lib/admin-auth";
 
-export interface Filter { source?: string; country?: string; device?: string; signed_in?: "yes" | "no"; humans_only?: boolean; tz?: string; all_searches?: boolean }
+export interface Filter { source?: string; country?: string; device?: string; signed_in?: "yes" | "no"; humans_only?: boolean; tz?: string; all_searches?: boolean; search_callers?: "all" }
 export interface Query { from: string; to: string; filter: Filter }
 
 export type Row = Record<string, unknown>;

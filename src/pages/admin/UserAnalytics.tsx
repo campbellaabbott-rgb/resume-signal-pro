@@ -70,6 +70,8 @@ export function useDashboardState() {
     tz,
     humans_only: params.get("humans") !== "0",
     all_searches: params.get("all") === "1" || undefined,
+    // Board searches count people (site, MCP, API) unless the owner asks for every caller, our own checks included (round 3 review).
+    search_callers: params.get("callers") === "all" ? "all" : undefined,
     source: params.get("source") || undefined,
     country: params.get("country") || undefined,
     device: params.get("device") || undefined,
@@ -97,6 +99,7 @@ export function filterWords(f: F): Array<{ key: string; param: string; text: str
   if (f.device) out.push({ key: "device", param: "device", text: `device: ${f.device}` });
   if (f.signed_in) out.push({ key: "signed_in", param: "signed", text: f.signed_in === "yes" ? "signed-in members" : "not signed in" });
   if (f.all_searches) out.push({ key: "all_searches", param: "all", text: "all searches (browse and listing loads too)" });
+  if (f.search_callers === "all") out.push({ key: "search_callers", param: "callers", text: "board searches by every caller (our own checks, digests and unlabelled calls too)" });
   return out;
 }
 
@@ -298,6 +301,7 @@ export function Dashboard({ invoke = invokeDashboard, now: nowProp = () => Date.
                 </select>
                 <label className="flex items-center gap-1 text-muted-foreground whitespace-nowrap"><input type="checkbox" checked={st.filter.humans_only !== false} onChange={(e) => st.set({ humans: e.target.checked ? null : "0" })} /> Humans only</label>
                 <label className="flex items-center gap-1 text-muted-foreground whitespace-nowrap"><input type="checkbox" checked={!!st.filter.all_searches} onChange={(e) => st.set({ all: e.target.checked ? "1" : null })} /> All searches</label>
+                <label className="flex items-center gap-1 text-muted-foreground whitespace-nowrap" title="Board search figures count people (the site, MCP, API) by default. Tick to count every caller: our own checks, digests and unlabelled calls too."><input type="checkbox" data-filter-control="search_callers" checked={st.filter.search_callers === "all"} onChange={(e) => st.set({ callers: e.target.checked ? "all" : null })} /> Every board caller</label>
                 <select aria-label="Time zone for days" value={st.tz} onChange={(e) => st.set({ tz: e.target.value === DEFAULT_TZ ? null : e.target.value })} className={control}>
                   {Array.from(new Set([st.tz, ...TZ_CHOICES])).map((z) => <option key={z} value={z}>{z}</option>)}
                 </select>

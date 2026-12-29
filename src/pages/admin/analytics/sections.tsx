@@ -1033,13 +1033,15 @@ export function PagesClicks({ all, loading, at }: SectionProps) {
 }
 
 // ── Jobs demand ─────────────────────────────────────────────────────────────
-export function JobsDemand({ all, loading, at }: SectionProps) {
+export function JobsDemand({ all, loading, at, q }: SectionProps) {
+  // The owner can ask for every caller (Every board caller); demand then follows it, and says so.
+  const everyCaller = q?.filter?.search_callers === "all";
   const demand = rows(obj(all?.insights).demand);
   const misses = rows(obj(all?.existing).board_misses);
   const ms = missSplit(obj(all?.existing));
   return (
     <div className="space-y-4">
-      <Panel title="Demand against supply, per search term" basis={[BASIS.people, BASIS.unfiltered]} definition="First-page searches for a term by people (at least two in the range, job_board_search_events; the site, MCP and API, never our own checks) against the median number of jobs those searches found. Demand per job = searches ÷ median jobs (a median of 0 counts as 1): the higher, the more the board should add for it." at={at}>
+      <Panel title="Demand against supply, per search term" basis={[everyCaller ? BASIS.allCallers : BASIS.people, BASIS.unfiltered]} definition={`First-page searches for a term ${everyCaller ? "by every caller, our own checks, digests and unlabelled calls included (the Every board caller filter is on)" : "by people (the site, MCP and API, never our own checks)"} (at least two in the range, job_board_search_events) against the median number of jobs those searches found. Demand per job = searches ÷ median jobs (a median of 0 counts as 1): the higher, the more the board should add for it.`} at={at}>
         <States loading={loading} error={partError(all, "insights")} empty={demand.length === 0}>
           <ChartOrTable
             label="Demand against supply"
