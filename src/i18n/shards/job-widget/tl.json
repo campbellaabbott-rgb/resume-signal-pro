@@ -64,7 +64,8 @@
       "readyList": "Mga employer na nagbibigay ng pangalawang pagkakataon ({{list}})",
       "employers": "Mga employer",
       "employersAll": "Lahat ng employer",
-      "employersListNote": "Mga employer lang na miyembro ng {{list}}, ayon sa sarili nitong pahina. Laging ipinapakita ng board kung anong listahan ito at na maaari pa ring magkaroon ng background check. May neutral na source ang mga link nito, hindi kailanman ang pangalan ng site mo."
+      "employersListNote": "Mga employer lang na miyembro ng {{list}}, ayon sa sarili nitong pahina: {{carried}} sa mga miyembro nito ang dala namin. Laging ipinapakita ng board kung anong listahan ito at na maaari pa ring magkaroon ng background check. May neutral na source ang mga link nito, hindi kailanman ang pangalan ng site mo.",
+      "csp": "Kung nagpapadala ang site mo ng Content-Security-Policy, payagan ang https://resumebooster.work sa script-src at frame-src nito, o hindi lalabas ang board."
     },
     "nav": "Job board para sa site mo",
     "list": {
@@ -76,7 +77,9 @@
       "emptyPlace": "Wala sa mga employer na ito ang may bukas na posisyon na tugma sa {{place}} ngayon.",
       "anywhere": "Ipakita ang kanilang mga trabaho sa lahat ng lugar",
       "more": "Magpakita ng higit pang trabaho",
-      "moreError": "Hindi ma-load ang higit pang trabaho. Subukang muli"
+      "moreError": "Hindi ma-load ang higit pang trabaho. Subukang muli",
+      "unknown": "Isang listahan ng employer na hindi namin kilala ang nakasaad sa board na ito, kaya wala itong ipinapakitang trabaho.",
+      "back": "Bumalik sa mga trabaho sa {{place}}"
     }
   }
 }

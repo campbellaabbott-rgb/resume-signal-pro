@@ -64,7 +64,8 @@
       "readyList": "Empregadores de segunda chance ({{list}})",
       "employers": "Empregadores",
       "employersAll": "Todos os empregadores",
-      "employersListNote": "Apenas empregadores que são membros da {{list}}, conforme a própria página a lista. O quadro sempre mostra qual é a lista e que ainda pode haver verificação de antecedentes. Os links levam uma fonte neutra, nunca o nome do seu site."
+      "employersListNote": "Apenas empregadores que são membros da {{list}}, conforme a própria página a lista: temos {{carried}} dos seus membros. O quadro sempre mostra qual é a lista e que ainda pode haver verificação de antecedentes. Os links levam uma fonte neutra, nunca o nome do seu site.",
+      "csp": "Se o seu site envia uma Content-Security-Policy, permita https://resumebooster.work em script-src e frame-src, ou o quadro não vai aparecer."
     },
     "nav": "Quadro de vagas para o seu site",
     "list": {
@@ -76,7 +77,9 @@
       "emptyPlace": "Nenhum destes empregadores tem agora uma vaga aberta que corresponda a {{place}}.",
       "anywhere": "Ver as vagas deles em todos os lugares",
       "more": "Ver mais vagas",
-      "moreError": "Não foi possível carregar mais vagas. Tentar novamente"
+      "moreError": "Não foi possível carregar mais vagas. Tentar novamente",
+      "unknown": "Este quadro indica uma lista de empregadores que não reconhecemos, então não mostra vagas.",
+      "back": "Voltar às vagas em {{place}}"
     }
   }
 }

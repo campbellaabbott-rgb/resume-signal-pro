@@ -61,10 +61,11 @@
       "readyLead": "Suchen Sie die gewünschte Jobbörse, klicken Sie auf „Kopieren“ und fügen Sie den Code dort in Ihre Website ein, wo sie erscheinen soll. Mehr ist nicht einzurichten.",
       "customTitle": "Oder selbst zusammenstellen",
       "customLead": "Beschränken Sie eine Jobbörse auf einen Beruf oder Ort, zeigen Sie nur Remote-Stellen, ändern Sie Größe oder Farben, oder setzen Sie eine Jobbörse für jedes von mehreren Fachgebieten auf eine Seite.",
-      "readyList": "Arbeitgeber mit zweiter Chance ({{list}})",
+      "readyList": "Second-Chance-Arbeitgeber ({{list}})",
       "employers": "Arbeitgeber",
       "employersAll": "Alle Arbeitgeber",
-      "employersListNote": "Nur Arbeitgeber, die Mitglieder der {{list}} sind, wie deren eigene Seite sie aufführt. Das Board zeigt immer, um welche Liste es sich handelt und dass eine Hintergrundprüfung trotzdem stattfinden kann. Seine Links tragen eine neutrale Quelle, nie den Namen Ihrer Website."
+      "employersListNote": "Nur Arbeitgeber, die Mitglieder der {{list}} sind, wie deren eigene Seite sie aufführt: Wir führen {{carried}} ihrer Mitglieder. Das Board zeigt immer, um welche Liste es sich handelt und dass eine Hintergrundprüfung trotzdem stattfinden kann. Seine Links tragen eine neutrale Quelle, nie den Namen Ihrer Website.",
+      "csp": "Sendet Ihre Website eine Content-Security-Policy, erlauben Sie https://resumebooster.work in script-src und frame-src, sonst erscheint das Board nicht."
     },
     "nav": "Jobbörse für Ihre Website",
     "list": {
@@ -74,9 +75,11 @@
       "tag": "Mitglied der {{list}}",
       "retry": "Erneut versuchen",
       "emptyPlace": "Keiner dieser Arbeitgeber hat gerade eine offene Stelle für {{place}}.",
-      "anywhere": "Ihre Stellen an allen Orten zeigen",
+      "anywhere": "Stellen dieser Arbeitgeber an allen Orten zeigen",
       "more": "Mehr Jobs zeigen",
-      "moreError": "Weitere Jobs konnten nicht geladen werden. Erneut versuchen"
+      "moreError": "Weitere Jobs konnten nicht geladen werden. Erneut versuchen",
+      "unknown": "Dieses Board nennt eine Arbeitgeberliste, die wir nicht kennen, daher zeigt es keine Stellen.",
+      "back": "Zurück zu den Stellen in {{place}}"
     }
   }
 }

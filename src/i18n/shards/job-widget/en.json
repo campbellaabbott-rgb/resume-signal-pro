@@ -64,7 +64,8 @@
       "readyList": "Second-chance employers ({{list}})",
       "employers": "Employers",
       "employersAll": "Every employer",
-      "employersListNote": "Only employers that are members of the {{list}}, as its own page lists them. The board always shows what the list is and that a background check may still apply. Its links are tagged with a neutral source, never your site's name."
+      "employersListNote": "Only employers that are members of the {{list}}, as its own page lists them: we carry {{carried}} of its members. The board always shows what the list is and that a background check may still apply. Its links are tagged with a neutral source, never your site's name.",
+      "csp": "If your site sends a Content-Security-Policy, allow https://resumebooster.work in its script-src and frame-src, or the board will not appear."
     },
     "nav": "Job board for your site",
     "list": {
@@ -76,7 +77,9 @@
       "emptyPlace": "None of these employers has an open role matching {{place}} right now.",
       "anywhere": "Show their jobs in every place",
       "more": "Show more jobs",
-      "moreError": "More jobs could not load. Try again"
+      "moreError": "More jobs could not load. Try again",
+      "unknown": "This board names an employer list we don't recognise, so it shows no jobs.",
+      "back": "Back to jobs in {{place}}"
     }
   }
 }

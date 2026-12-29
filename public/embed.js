@@ -15,7 +15,8 @@
  * for the links' utm_source). With either set, the board is never told the
  * page's hostname and the frame sends no referrer.
  * The board sizes itself to its rows; the div's own content (a link to the
- * same jobs) is what a reader without scripts sees.
+ * same jobs) is what a reader without scripts sees. A div added to the page
+ * later (a page builder, a tab that renders on click) becomes a board too.
  */
 (function () {
   "use strict";
@@ -79,7 +80,33 @@
     f.style.height = Math.max(80, Math.min(4000, Math.ceil(d.height))) + "px";
   });
 
-  w.__resumeboosterJobs = { scan: scan };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan);
-  else scan();
+  // Divs added after load: look only at what was added, never the whole page again.
+  function added(records) {
+    for (var i = 0; i < records.length; i++) {
+      var nodes = records[i].addedNodes;
+      for (var j = 0; j < nodes.length; j++) {
+        var n = nodes[j];
+        if (n.nodeType !== 1) continue;
+        if (n.classList && n.classList.contains(CLASS)) mount(n);
+        else if (n.getElementsByClassName && n.firstElementChild) {
+          var inner = n.getElementsByClassName(CLASS);
+          for (var k = 0; k < inner.length; k++) mount(inner[k]);
+        }
+      }
+    }
+  }
+  var watcher = null;
+  function watch() {
+    if (watcher || typeof MutationObserver === "undefined" || !document.documentElement) return;
+    watcher = new MutationObserver(added);
+    watcher.observe(document.documentElement, { childList: true, subtree: true });
+  }
+
+  w.__resumeboosterJobs = {
+    scan: scan,
+    stop: function () { if (watcher) { watcher.disconnect(); watcher = null; } },
+  };
+  function start() { scan(); watch(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
 })();

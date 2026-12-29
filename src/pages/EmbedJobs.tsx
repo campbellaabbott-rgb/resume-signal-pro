@@ -12,13 +12,16 @@
  * publishes it and when we read it, and that it speaks about the company, not
  * any one job. Its links carry an opaque tag, never the host's name. The
  * board's own page cannot carry the whole list (it takes a dozen employers),
- * so such a board pages within itself instead of linking "see all".
+ * so such a board pages within itself instead of linking "see all". It asks
+ * for a wider page than it shows and takes turns between employers, so one
+ * employer's busy day cannot fill it. A list id we do not hold fails closed:
+ * no rows and one line saying so, never the general board.
  *
  * It tells its frame how tall it is (WIDGET_HEIGHT_MESSAGE, with the id the
  * script gave it), so the frame never scrolls inside the host page. noindex:
  * the same rows are the board's own pages.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight, BadgeCheck, BellRing, Briefcase, Info, MapPin } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
@@ -29,13 +32,28 @@ import { listingEmployer } from "@/lib/listing/employer";
 import { displayLocation } from "@/lib/listing/location";
 import type { ListingJob } from "@/lib/listing/types";
 import {
-  EMBED_PATH, WIDGET_HEIGHT_MESSAGE, parseWidgetParams, widgetAlertsHref, widgetBoardHref, widgetList, widgetListBody, widgetPostingHref,
+  EMBED_PATH, WIDGET_HEIGHT_MESSAGE, interleaveByEmployer, parseWidgetParams, widgetAlertsHref, widgetBoardHref, widgetList, widgetListBody, widgetPostingHref,
   widgetPoweredByHref, widgetUtmSource,
 } from "@/lib/job-widget";
 import { listHasToken } from "@/lib/second-chance-list";
 
 type Row = ListingJob;
-type Load = { state: "loading" } | { state: "error" } | { state: "done"; rows: Row[]; total: number | null; more?: "loading" | "error" };
+type Load =
+  | { state: "loading" } | { state: "error" } | { state: "unknown" }
+  | { state: "done"; rows: Row[]; total: number | null; canMore?: boolean; more?: "loading" | "error" };
+
+/**
+ * Where a list board's paging stands: rows fetched but not yet shown, every id
+ * already seen (newest-first pages can repeat a row as new ones arrive), the
+ * offset to ask next, and whether the board said there is nothing after it.
+ */
+interface Paging { pool: Row[]; seen: Set<string>; next: number; exhausted: boolean; shown: number }
+
+/** How many pages one "Show more" may read looking for rows it has not shown (a page can be all repeats). */
+const LIST_FETCHES_PER_STEP = 3;
+
+/** Whether "Show more" has anything to give: rows in hand, or a board that has not said it ended. */
+const canMore = (p: Paging) => p.shown < LIST_ROWS_MAX && (p.pool.length > 0 || !p.exhausted);
 
 /** How far a list board pages within itself. */
 const LIST_ROWS_MAX = 100;
@@ -60,10 +78,14 @@ export default function EmbedJobs() {
   // "Show these jobs anywhere": the same board without its place, after an empty answer.
   const [anywhere, setAnywhere] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const root = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null);
   const list = widgetList(cfg);
-  const utm = widgetUtmSource(cfg, cfg.host);
+  // A board whose list we do not hold names neither its host nor a list: only the owner's own tag, if any.
+  const utm = cfg.listUnknown ? (cfg.source || "widget") : widgetUtmSource(cfg, cfg.host);
   const asked = useMemo(() => (anywhere ? { ...cfg, location: "" } : cfg), [cfg, anywhere]);
+  // Each new search is a new generation: a page still loading for an older one never lands in this one.
+  const gen = useRef(0);
+  const paging = useRef<Paging | null>(null);
 
   // The site's own palette is dark by default (index.css: ":root, [data-theme=dark]"), so a board asked
   // for light must say so on the whole document, or the frame's page background stays dark around it.
@@ -79,35 +101,72 @@ export default function EmbedJobs() {
     if (lng && i18n.language !== lng) void i18n.changeLanguage(lng);
   }, [cfg.lang, i18n]);
 
+  /** One page of a list board, from `offset`: its usable rows, the offset after it, and whether it was the last. */
+  const readPage = useCallback(async (offset: number) => {
+    const body: Record<string, unknown> = { ...widgetListBody(asked), offset };
+    const { data, error } = await invokeJobBoard({ body });
+    const d = (data ?? null) as { jobs?: unknown; nextOffset?: unknown; hasMore?: unknown } | null;
+    if (error || !d || !Array.isArray(d.jobs)) throw new Error("board");
+    const jobs = d.jobs as Row[];
+    // The board's own next offset counts the raw rows it read (grouping can serve fewer); else what came back.
+    // (Its nextCursor is not used: the board does not page sort=newest by cursor.)
+    const nextOffset = Number(d.nextOffset);
+    const next = Number.isFinite(nextOffset) && nextOffset > offset ? nextOffset : offset + jobs.length;
+    const exhausted = jobs.length === 0 || (typeof d.hasMore === "boolean" ? !d.hasMore : jobs.length < Number(body.limit));
+    return { rows: jobs.filter((r) => r && typeof r.id === "string"), next, exhausted };
+  }, [asked]);
+
+  /** Reads until a list board has a step of rows to show (or the board ends), then takes them in turns by employer. */
+  const fill = useCallback(async (p: Paging): Promise<Row[]> => {
+    for (let i = 0; i < LIST_FETCHES_PER_STEP && p.pool.length < cfg.limit && !p.exhausted; i++) {
+      const page = await readPage(p.next);
+      p.next = page.next;
+      p.exhausted = page.exhausted;
+      for (const r of page.rows) if (!p.seen.has(r.id)) { p.seen.add(r.id); p.pool.push(r); }
+    }
+    const step = interleaveByEmployer(p.pool).slice(0, Math.min(cfg.limit, LIST_ROWS_MAX - p.shown));
+    const taken = new Set(step.map((r) => r.id));
+    p.pool = p.pool.filter((r) => !taken.has(r.id));
+    p.shown += step.length;
+    return step;
+  }, [cfg.limit, readPage]);
+
   useEffect(() => {
-    let live = true;
+    const mine = ++gen.current;
+    paging.current = null;
+    if (cfg.listUnknown) { setLoad({ state: "unknown" }); return; }
     setLoad({ state: "loading" });
+    if (list) {
+      const p: Paging = { pool: [], seen: new Set(), next: 0, exhausted: false, shown: 0 };
+      paging.current = p;
+      fill(p)
+        .then((rows) => { if (gen.current === mine) setLoad({ state: "done", rows, total: null, canMore: canMore(p) }); })
+        .catch(() => { if (gen.current === mine) setLoad({ state: "error" }); });
+      return;
+    }
     invokeJobBoard({ body: widgetListBody(asked) })
       .then(({ data, error }) => {
-        if (!live) return;
+        if (gen.current !== mine) return;
         const jobs = (data as { jobs?: unknown } | null)?.jobs;
         if (error || !Array.isArray(jobs)) { setLoad({ state: "error" }); return; }
         const total = Number((data as { total?: unknown }).total);
         setLoad({ state: "done", rows: (jobs as Row[]).filter((r) => r && typeof r.id === "string").slice(0, cfg.limit), total: Number.isFinite(total) ? total : null });
       })
-      .catch(() => { if (live) setLoad({ state: "error" }); });
-    return () => { live = false; };
-  }, [asked, attempt]);
+      .catch(() => { if (gen.current === mine) setLoad({ state: "error" }); });
+  }, [asked, attempt, cfg.listUnknown, cfg.limit, list, fill]);
 
-  // A list board's next page, added under the rows it has.
+  // A list board's next rows, added under the rows it has. A search changed meanwhile drops the answer.
   const showMore = () => {
-    if (load.state !== "done" || load.more === "loading") return;
-    const have = load.rows;
+    const p = paging.current;
+    if (!p || load.state !== "done" || load.more === "loading") return;
+    const mine = gen.current;
     setLoad({ ...load, more: "loading" });
-    invokeJobBoard({ body: { ...widgetListBody(asked), offset: have.length } })
-      .then(({ data, error }) => {
-        const jobs = (data as { jobs?: unknown } | null)?.jobs;
-        if (error || !Array.isArray(jobs)) { setLoad((l) => (l.state === "done" ? { ...l, more: "error" } : l)); return; }
-        const seen = new Set(have.map((r) => r.id));
-        const next = (jobs as Row[]).filter((r) => r && typeof r.id === "string" && !seen.has(r.id));
-        setLoad((l) => (l.state === "done" ? { ...l, rows: [...have, ...next].slice(0, LIST_ROWS_MAX), more: undefined, total: next.length ? l.total : have.length } : l));
+    fill(p)
+      .then((next) => {
+        if (gen.current !== mine) return;
+        setLoad((l) => (l.state === "done" ? { ...l, rows: [...l.rows, ...next], more: undefined, canMore: canMore(p) } : l));
       })
-      .catch(() => setLoad((l) => (l.state === "done" ? { ...l, more: "error" } : l)));
+      .catch(() => { if (gen.current === mine) setLoad((l) => (l.state === "done" ? { ...l, more: "error" } : l)); });
   };
 
   // Tell the frame our height whenever it changes.
@@ -141,7 +200,7 @@ export default function EmbedJobs() {
   const notice = list
     ? t("jobWidget.list.notice", "Employers listed here are members of the {{list}}, whose members commit to expanding job opportunities for people with criminal records. This is about the company, not any one job: a background check may still apply, and some roles have legal limits. List checked {{date}}.", { list: LIST_MARK, date: checked }).split(LIST_MARK)
     : [];
-  const more = load.state === "done" && list && load.total !== null && load.total > load.rows.length && load.rows.length < LIST_ROWS_MAX;
+  const more = load.state === "done" && !!list && !!load.canMore;
   // THE LISTING RULES FOR A DATE (src/lib/listing/age.ts), as on our own cards:
   // a date-only stamp is the employer's calendar day and is not shifted into
   // the reader's zone (it read a day early everywhere west of London), and a
@@ -162,7 +221,8 @@ export default function EmbedJobs() {
   return (
     <div data-theme={theme} className="bg-background text-foreground">
       <SEO title={t("jobWidget.embed.metaTitle", "Jobs from Resume Booster")} description={t("jobWidget.embed.metaDescription", "Live jobs from employers' own career pages.")} path={EMBED_PATH} noIndex />
-      <div ref={root} className="p-3 sm:p-4" data-embed-board="">
+      {/* index.html's "Skip to main content" link lands here (it names #main-content on every page). */}
+      <main ref={root} id="main-content" tabIndex={-1} className="p-3 sm:p-4 focus:outline-none" data-embed-board="">
         <div className="mb-3 flex items-baseline justify-between gap-3">
           <h1 className="text-base font-semibold leading-tight">{heading}</h1>
           {where && <span className="truncate text-xs text-muted-foreground">{where}</span>}
@@ -184,6 +244,20 @@ export default function EmbedJobs() {
           </p>
         )}
 
+        {list && anywhere && cfg.location && (
+          <p className="mb-3 text-xs text-muted-foreground" data-embed-back="">
+            <button type="button" onClick={() => setAnywhere(false)} className="text-primary underline underline-offset-2">
+              {t("jobWidget.list.back", "Back to jobs in {{place}}", { place: cfg.location })}
+            </button>
+          </p>
+        )}
+
+        {load.state === "unknown" && (
+          <p className="text-sm text-muted-foreground" data-embed-list-unknown="">
+            {t("jobWidget.list.unknown", "This board names an employer list we don't recognise, so it shows no jobs.")}
+          </p>
+        )}
+
         {load.state === "loading" && (
           <ul className="space-y-2" aria-busy="true" aria-label={t("jobWidget.embed.loading", "Loading jobs")}>
             {[0, 1, 2].map((i) => <li key={i} className="h-14 animate-pulse rounded-md bg-muted" />)}
@@ -193,7 +267,7 @@ export default function EmbedJobs() {
         {load.state === "error" && (
           <p className="text-sm text-muted-foreground">
             {t("jobWidget.embed.error", "These jobs could not load just now.")}{" "}
-            {list ? (
+            {list || cfg.listUnknown ? (
               <button type="button" onClick={() => setAttempt((n) => n + 1)} className="text-primary underline underline-offset-2" data-embed-retry="">
                 {t("jobWidget.list.retry", "Try again")}
               </button>
@@ -242,7 +316,6 @@ export default function EmbedJobs() {
                       <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-border px-1.5 py-px text-[10px] text-muted-foreground" title={basis} data-embed-list-tag="">
                         <BadgeCheck className="h-3 w-3" aria-hidden />
                         {t("jobWidget.list.tag", "{{list}} member", { list: list.name })}
-                        <span className="sr-only">. {basis}</span>
                       </span>
                     )}
                   </a>
@@ -253,7 +326,7 @@ export default function EmbedJobs() {
         )}
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          {list ? (
+          {list || cfg.listUnknown ? (
             // The board's own page and the alerts page cannot carry the whole list, so a list board pages here.
             more ? (
               <button type="button" onClick={showMore} disabled={load.state === "done" && load.more === "loading"} className="font-medium text-primary underline-offset-2 hover:underline disabled:opacity-60" data-embed-more="">
@@ -280,7 +353,7 @@ export default function EmbedJobs() {
             {t("jobWidget.embed.poweredBy", "Job board by Resume Booster")}
           </a>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

@@ -5,7 +5,8 @@
  *
  * A list is held here, in our code, and nowhere else. A host page picks one by
  * its id (data-list="scbc") and can never add an employer, a token or a label:
- * an unknown id is ignored and the board is the ordinary one.
+ * an unknown id fails closed (a board with no rows that says the list is not
+ * one we know), never the ordinary board.
  *
  * The only honest basis for such a list is a public, employer-level
  * commitment, cited with its link and the date we read it. It is said about
@@ -13,12 +14,22 @@
  * background check may still apply, and some roles carry legal bars.
  *
  * SCBC: the Second Chance Business Coalition's member page, read 2026-12-28,
- * 55 members. The 25 below are the members we carry as exact matches, by
+ * 55 members. The ones below are the members we carry as exact matches, by
  * their board tokens (the board's company-suggest typeahead, same day; the
  * sweep is ~/.config/resumebooster/second-chance-2026-12-28/sweep.md). Left
  * out as uncertain: Walmart (our board is a sub-unit), Deloitte (country
  * boards), Virgin (we carry Virgin Hotels only). Carried but empty that day,
- * so not listed: Aon, KeHE, McDonald's, Visa.
+ * so not listed: Aon, KeHE, McDonald's, Visa. Left out as the wrong company
+ * (review, 2026-12-29): Prudential (our tokens are Prudential plc, UK/Asia;
+ * the member is the US Prudential Financial) and Avanade (a separate brand
+ * from Accenture).
+ *
+ * The coalition is American and so is the board built on it: every entry is
+ * marked US, a list board asks the job board for country US only, and the
+ * tokens with no US jobs that day (Bank of America's Canada, EMEA, APAC,
+ * LatAm and BA Continuum boards, Mastercard's campus board) are not held.
+ * A row whose country the board could not tell is lost to that filter; the
+ * review accepted the loss over showing jobs abroad (2026-12-29).
  *
  * Pure: no React, no I/O.
  */
@@ -28,6 +39,8 @@ export interface ListedEmployer {
   name: string;
   /** Its board tokens, as the job board's `companies` filter takes them. */
   tokens: readonly string[];
+  /** The country (ISO alpha-2) the list board asks for this employer's jobs in. */
+  country: "US";
 }
 
 export interface EmployerList {
@@ -50,36 +63,37 @@ export const SCBC_LIST: EmployerList = {
   checked: "2026-12-28",
   utmSource: "partner-sc",
   employers: [
-    { name: "Accenture", tokens: ["accenture~wd103~AccentureCareers", "accenture~wd103~AvanadeCareers"] },
-    { name: "Allstate", tokens: ["allstate~wd5~allstate_careers", "allstate~wd5~Agent"] },
-    { name: "AT&T", tokens: ["att~wd1~ATTGeneral"] },
-    {
-      name: "Bank of America",
-      tokens: ["ghr~wd1~Lateral-US", "ghr~wd1~lateral-canada", "ghr~wd1~lateral-emea", "ghr~wd1~lateral-apac", "ghr~wd1~lateral-latam", "ghr~wd1~lateral-ba_continuum"],
-    },
-    { name: "BorgWarner", tokens: ["borgwarner~wd5~BorgWarner_Careers"] },
-    { name: "ConEdison", tokens: ["ejcu~us6~CX_1035"] },
-    { name: "CVS Health", tokens: ["cvshealth~wd1~CVS_Health_Careers"] },
-    { name: "DICK'S Sporting Goods", tokens: ["dickssportinggoods~wd1~DSG"] },
-    { name: "Gap", tokens: ["gapinc~wd1~GAPINC"] },
-    { name: "General Motors", tokens: ["generalmotors~wd5~Careers_GM"] },
-    { name: "The Home Depot", tokens: ["homedepot~wd5~careerdepot"] },
-    { name: "JPMorgan Chase", tokens: ["jpmc~~CX_1001"] },
-    { name: "Kroger", tokens: ["eluq~us2~CX_1"] },
-    { name: "Lennar", tokens: ["lennar~wd1~lennar_jobs"] },
-    { name: "LKQ", tokens: ["lkqcorp~wd5~ExternalCareerSite-LKQ"] },
-    { name: "Macy's", tokens: ["ebwh~us2~CX_1001"] },
-    { name: "Mastercard", tokens: ["mastercard~wd1~CorporateCareers", "mastercard~wd1~Campus"] },
-    { name: "Micron", tokens: ["micron~wd1~external"] },
-    { name: "NBCUniversal", tokens: ["NBCUniversal3"] },
-    { name: "P&G", tokens: ["pg~wd5~1000"] },
-    { name: "Prudential", tokens: ["prudential~wd3~prudential", "prudential~wd3~prudential_eastspring"] },
-    { name: "Radius Recycling", tokens: ["recruiting2~SCH1011SSTL~02ac23c5-914c-4ab4-9851-dc1bc7bd9c94"] },
-    { name: "Target", tokens: ["target~wd5~targetcareers"] },
-    { name: "Texas Instruments", tokens: ["edbz~us2~CX_1"] },
-    { name: "Xylem", tokens: ["xylem~wd5~xylem-careers"] },
+    { name: "Accenture", tokens: ["accenture~wd103~AccentureCareers"], country: "US" },
+    { name: "Allstate", tokens: ["allstate~wd5~allstate_careers", "allstate~wd5~Agent"], country: "US" },
+    { name: "AT&T", tokens: ["att~wd1~ATTGeneral"], country: "US" },
+    { name: "Bank of America", tokens: ["ghr~wd1~Lateral-US"], country: "US" },
+    { name: "BorgWarner", tokens: ["borgwarner~wd5~BorgWarner_Careers"], country: "US" },
+    { name: "ConEdison", tokens: ["ejcu~us6~CX_1035"], country: "US" },
+    { name: "CVS Health", tokens: ["cvshealth~wd1~CVS_Health_Careers"], country: "US" },
+    { name: "DICK'S Sporting Goods", tokens: ["dickssportinggoods~wd1~DSG"], country: "US" },
+    { name: "Gap", tokens: ["gapinc~wd1~GAPINC"], country: "US" },
+    { name: "General Motors", tokens: ["generalmotors~wd5~Careers_GM"], country: "US" },
+    { name: "The Home Depot", tokens: ["homedepot~wd5~careerdepot"], country: "US" },
+    { name: "JPMorgan Chase", tokens: ["jpmc~~CX_1001"], country: "US" },
+    { name: "Kroger", tokens: ["eluq~us2~CX_1"], country: "US" },
+    { name: "Lennar", tokens: ["lennar~wd1~lennar_jobs"], country: "US" },
+    { name: "LKQ", tokens: ["lkqcorp~wd5~ExternalCareerSite-LKQ"], country: "US" },
+    { name: "Macy's", tokens: ["ebwh~us2~CX_1001"], country: "US" },
+    { name: "Mastercard", tokens: ["mastercard~wd1~CorporateCareers"], country: "US" },
+    { name: "Micron", tokens: ["micron~wd1~external"], country: "US" },
+    { name: "NBCUniversal", tokens: ["NBCUniversal3"], country: "US" },
+    { name: "P&G", tokens: ["pg~wd5~1000"], country: "US" },
+    { name: "Radius Recycling", tokens: ["recruiting2~SCH1011SSTL~02ac23c5-914c-4ab4-9851-dc1bc7bd9c94"], country: "US" },
+    { name: "Target", tokens: ["target~wd5~targetcareers"], country: "US" },
+    { name: "Texas Instruments", tokens: ["edbz~us2~CX_1"], country: "US" },
+    { name: "Xylem", tokens: ["xylem~wd5~xylem-careers"], country: "US" },
   ],
 };
+
+/** The countries a list's employers are asked in, each once (the job board's `country` filter). */
+export function listCountries(list: EmployerList): string[] {
+  return [...new Set(list.employers.map((e) => e.country))];
+}
 
 /** Every list a widget may name, by id. */
 export const EMPLOYER_LISTS: Readonly<Record<string, EmployerList>> = { [SCBC_LIST.id]: SCBC_LIST };

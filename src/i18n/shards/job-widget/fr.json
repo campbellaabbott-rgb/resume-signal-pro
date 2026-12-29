@@ -64,7 +64,8 @@
       "readyList": "Employeurs de la seconde chance ({{list}})",
       "employers": "Employeurs",
       "employersAll": "Tous les employeurs",
-      "employersListNote": "Uniquement les employeurs membres de la {{list}}, tels que sa propre page les liste. Le tableau indique toujours de quelle liste il s'agit et qu'une vérification des antécédents peut quand même avoir lieu. Ses liens portent une source neutre, jamais le nom de votre site."
+      "employersListNote": "Uniquement les employeurs membres de la {{list}}, tels que sa propre page les liste : nous en couvrons {{carried}}. Le tableau indique toujours de quelle liste il s'agit et qu'une vérification des antécédents peut quand même avoir lieu. Ses liens portent une source neutre, jamais le nom de votre site.",
+      "csp": "Si votre site envoie une Content-Security-Policy, autorisez https://resumebooster.work dans script-src et frame-src, sinon le tableau ne s'affichera pas."
     },
     "nav": "Offres d’emploi pour votre site",
     "list": {
@@ -76,7 +77,9 @@
       "emptyPlace": "Aucun de ces employeurs n'a de poste ouvert correspondant à {{place}} pour le moment.",
       "anywhere": "Voir leurs offres partout",
       "more": "Voir plus d'offres",
-      "moreError": "Impossible de charger plus d'offres. Réessayer"
+      "moreError": "Impossible de charger plus d'offres. Réessayer",
+      "unknown": "Ce tableau indique une liste d'employeurs que nous ne reconnaissons pas : il n'affiche donc aucune offre.",
+      "back": "Revenir aux offres à {{place}}"
     }
   }
 }

@@ -18,7 +18,8 @@
  *
  * A board may also be limited to a named employer list held in our code
  * (src/lib/second-chance-list.ts), by id only: data-list="scbc". A host page
- * can never add employers or labels. Such a board, or one given an opaque
+ * can never add employers or labels, and a list id we do not hold fails
+ * closed: no rows, never the general board. Such a board, or one given an opaque
  * data-source tag, tags its links with that tag instead of the host's name:
  * a visit tagged with a second-chance site's name would say something
  * sensitive about the person who made it (2026-12-28).
@@ -28,7 +29,7 @@
  */
 import { BOARD_CATEGORY_SLUGS, type BoardCategorySlug } from "@/lib/job-board-categories";
 import { HOME_BOARD_FRESH_WINDOW_DAYS, homePostingPath } from "@/lib/home/posting-href";
-import { employerList, listTokens, type EmployerList } from "@/lib/second-chance-list";
+import { employerList, listCountries, listTokens, type EmployerList } from "@/lib/second-chance-list";
 
 /** Where the widget's pages are served from: the address a pasted snippet names. */
 export const WIDGET_ORIGIN = "https://resumebooster.work";
@@ -45,6 +46,13 @@ export const WIDGET_LIMIT_MIN = 3;
 export const WIDGET_LIMIT_MAX = 25;
 export const WIDGET_LIMIT_DEFAULT = 10;
 const TEXT_MAX = 80;
+/**
+ * How many rows a list board asks for at a time: more than it shows, so it can
+ * take turns between employers (interleaveByEmployer) instead of showing one
+ * employer's newest twenty. Inside the 60 the job board serves anyone without
+ * a secret (job-board/anon-budget.ts pageCeiling).
+ */
+export const WIDGET_LIST_PAGE = 50;
 
 export type WidgetTheme = "light" | "dark";
 
@@ -112,7 +120,9 @@ export function clampLimit(v: unknown): number {
 }
 
 /** The settings an embed address carries. Anything unknown or malformed falls back to the default. */
-export function parseWidgetParams(sp: URLSearchParams): WidgetConfig & { host: string; lang: string } {
+export function parseWidgetParams(sp: URLSearchParams): WidgetConfig & { host: string; lang: string; listUnknown: boolean } {
+  const listRaw = cleanText(sp.get("list"));
+  const list = cleanList(listRaw);
   const field = cleanText(sp.get("field")).toLowerCase();
   const host = cleanText(sp.get("host")).toLowerCase();
   const lang = cleanText(sp.get("lang")).toLowerCase();
@@ -124,7 +134,9 @@ export function parseWidgetParams(sp: URLSearchParams): WidgetConfig & { host: s
     limit: clampLimit(sp.get("limit")),
     theme: sp.get("theme") === "dark" ? "dark" : "light",
     title: cleanText(sp.get("title")),
-    list: cleanList(sp.get("list")),
+    list,
+    // A list was asked for and is not one we hold: the board fails closed, it never widens to every employer.
+    listUnknown: !!listRaw && !list,
     source: cleanSource(sp.get("source")),
     // A hostname only (letters, digits, dots, dashes): it names the site in a link's utm_source, nothing else.
     host: /^[a-z0-9.-]{1,253}$/.test(host) ? host : "",
@@ -168,10 +180,41 @@ export function widgetListBody(c: WidgetConfig): Record<string, unknown> {
   if (c.location.trim()) body.location = cleanText(c.location);
   if (c.field) body.category = c.field;
   if (c.remote) body.workMode = "remote";
-  // A list asks for its employers' boards only; field, words, place and remote still narrow it.
+  // A list asks for its employers' boards only, in the list's country; field, words, place and remote
+  // still narrow it. It asks for a wider page than it shows, so it can take turns between employers.
   const list = widgetList(c);
-  if (list) body.companies = listTokens(list);
+  if (list) {
+    body.companies = listTokens(list);
+    body.country = listCountries(list).join(",");
+    body.limit = WIDGET_LIST_PAGE;
+  }
   return body;
+}
+
+/** The employer a row belongs to, for taking turns: its board token, else its company name. */
+export function rowEmployerKey(r: { token?: unknown; company?: unknown }): string {
+  if (typeof r.token === "string" && r.token) return `t:${r.token}`;
+  if (typeof r.company === "string" && r.company.trim()) return `c:${r.company.trim().toLowerCase()}`;
+  return "";
+}
+
+/**
+ * Rows in turns by employer: each employer's first row, then each one's second,
+ * and so on, every employer in the order it first appears and its own rows in
+ * the order given (newest first). One employer posting forty jobs in a day
+ * cannot fill the whole board.
+ */
+export function interleaveByEmployer<T extends { token?: unknown; company?: unknown }>(rows: readonly T[]): T[] {
+  const groups = new Map<string, T[]>();
+  rows.forEach((r, i) => {
+    const k = rowEmployerKey(r) || `row:${i}`;
+    const g = groups.get(k);
+    if (g) g.push(r); else groups.set(k, [r]);
+  });
+  const lanes = [...groups.values()];
+  const out: T[] = [];
+  for (let i = 0; out.length < rows.length; i++) for (const g of lanes) if (i < g.length) out.push(g[i]);
+  return out;
 }
 
 /** utm tags on every link out of a widget: `source` is what widgetUtmSource chose (the host site, or an opaque tag). */

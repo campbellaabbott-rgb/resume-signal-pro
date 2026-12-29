@@ -253,7 +253,7 @@ export default function JobWidgetPage() {
               </select>
               {list && (
                 <p className="mt-1 text-xs text-muted-foreground" data-widget-list-note="">
-                  {t("jobWidget.page.employersListNote", "Only employers that are members of the {{list}}, as its own page lists them. The board always shows what the list is and that a background check may still apply. Its links are tagged with a neutral source, never your site's name.", { list: SCBC_LIST.name })}
+                  {t("jobWidget.page.employersListNote", "Only employers that are members of the {{list}}, as its own page lists them: we carry {{carried}} of its members. The board always shows what the list is and that a background check may still apply. Its links are tagged with a neutral source, never your site's name.", { list: SCBC_LIST.name, carried: SCBC_LIST.employers.length })}
                 </p>
               )}
             </div>
@@ -304,6 +304,7 @@ export default function JobWidgetPage() {
               </button>
             </div>
             <p className="text-xs text-muted-foreground">{t("jobWidget.page.works", "Works on any site that lets you add HTML: WordPress (a Custom HTML block), Squarespace (a Code block), Wix (Embed code), Webflow (Embed), or your own pages.")}</p>
+            <p className="text-xs text-muted-foreground" data-widget-csp="">{t("jobWidget.page.csp", "If your site sends a Content-Security-Policy, allow https://resumebooster.work in its script-src and frame-src, or the board will not appear.")}</p>
           </section>
 
           <section aria-labelledby={`${id}-preview`} ref={previewRef} className="scroll-mt-20">
