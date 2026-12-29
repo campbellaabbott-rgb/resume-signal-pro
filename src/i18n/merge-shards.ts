@@ -65,6 +65,8 @@ export const SHARD_ROOT_KEYS: Readonly<Record<string, string>> = {
   // The account's activity record: what deleting takes, the export's cap, and
   // the "My activity" card (feat/1229-account-erase-export, accounts-tools round 2).
   "account-activity": "accountActivity",
+  // The OAuth consent page's failure sentences (accounts-tools round 2, M24).
+  "oauth-consent": "oauthConsentPage",
 };
 
 export interface Shard {

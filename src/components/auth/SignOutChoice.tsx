@@ -23,9 +23,15 @@ type Props = {
   children: ReactNode;
   /** Where the page goes once signed out. */
   after?: string;
+  /**
+   * Work the page must finish while the session still holds (accounts-tools
+   * round 2, L2): the account's tracker deletes waiting out their Undo window
+   * are sent here, so a sign-out inside it does not fail them after.
+   */
+  beforeSignOut?: () => Promise<unknown> | unknown;
 };
 
-export function SignOutChoice({ everywhere = false, className, children, after = "/" }: Props) {
+export function SignOutChoice({ everywhere = false, className, children, after = "/", beforeSignOut }: Props) {
   const { t } = useTranslation();
   useAuthStrings();
   const navigate = useNavigate();
@@ -46,6 +52,8 @@ export function SignOutChoice({ everywhere = false, className, children, after =
   const leave = async (keepLocalDrafts: boolean) => {
     setBusy(true);
     try {
+      // What the page still owes the server goes first; its failure never stops the sign-out.
+      try { await beforeSignOut?.(); } catch { /* the page has said what failed */ }
       if (everywhere) await signOutEverywhere({ keepLocalDrafts });
       else await signOut({ keepLocalDrafts });
     } finally {
