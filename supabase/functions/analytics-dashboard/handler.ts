@@ -9,7 +9,8 @@
 // 2026-12-28.1: v2 readers (series, cohorts, zero_searches, pages, session_lengths,
 // sessions, conversion, journeys, freshness, raw_page); the overview's rollup
 // trend asks for the filter zone's days the range touches (A-13).
-export const FN_BUILD = "analytics-dashboard.2026-12-28.1";
+// 2026-12-29.1: capture (sent against stored: loss %, refused batches by reason, lag), in "all" too.
+export const FN_BUILD = "analytics-dashboard.2026-12-29.1";
 
 export const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -30,7 +31,7 @@ export interface Deps {
 }
 
 export const VIEWS = ["all", "overview", "top", "funnel", "retention", "searches", "paths", "frustration", "health", "agents", "actors", "timeline", "existing", "insights", "live", "lookup", "raw", "quality", "rollup_check",
-  "series", "cohorts", "zero_searches", "pages", "session_lengths", "sessions", "conversion", "journeys", "freshness", "raw_page"] as const;
+  "series", "cohorts", "zero_searches", "pages", "session_lengths", "sessions", "conversion", "journeys", "freshness", "raw_page", "capture"] as const;
 export type View = (typeof VIEWS)[number];
 export const DIMS = ["route", "element", "name", "referrer", "source_class", "utm_source", "utm_medium", "utm_campaign", "country", "device", "browser", "os", "language", "timezone", "screen", "target_id", "landing"] as const;
 export const CONVERSION_DIMS = ["source_class", "country", "device", "landing", "utm_source", "utm_medium", "utm_campaign", "referrer", "browser", "os", "language"] as const;
@@ -170,6 +171,7 @@ export function makeHandler(deps: Deps) {
         return call("analytics_journeys", { ...base, p_kind: kind, p_limit: limit });
       }
       case "freshness": return call("analytics_freshness", {});
+      case "capture": return call("analytics_capture", { p_from: range.from, p_to: range.to });
       case "raw_page": {
         const name = typeof a.name === "string" && /^[a-z][a-z0-9_.:-]{0,63}$/.test(a.name) ? a.name : null;
         const beforeAt = typeof a.before_at === "string" && !Number.isNaN(Date.parse(a.before_at)) ? a.before_at : null;
@@ -212,6 +214,7 @@ export function makeHandler(deps: Deps) {
           ["cohorts", "cohorts", {}],
           ["conversion", "conversion", {}],
           ["freshness", "freshness", {}],
+          ["capture", "capture", {}],
         ];
         // Compare: the same overview for the window of the same length just
         // before this one, cut at the same time of day (not midnight-aligned:

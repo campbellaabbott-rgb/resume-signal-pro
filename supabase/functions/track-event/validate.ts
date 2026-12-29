@@ -123,6 +123,8 @@ export interface Ctx {
   headless: boolean;
   sentAt: number | null;
   token: string | null;
+  /** The page's own count of the event ids in this batch (round 2: sent against stored); null from an older page. */
+  sent: number | null;
 }
 
 export interface CleanEvent {
@@ -144,9 +146,19 @@ export interface CleanEvent {
   utm_campaign: string | null;
 }
 
+/** Why a batch was refused before the writer: the reasons analytics_ingest_refusals holds. */
+export type RefusalReason = "too_large" | "not_json" | "bad_shape" | "bad_ctx" | "no_events" | "too_many" | "no_valid_event";
+
 export type Parsed =
   | { ok: true; ctx: Ctx; events: CleanEvent[]; dropped: number }
-  | { ok: false; status: 400 | 413; error: string };
+  | { ok: false; status: 400 | 413; error: string; reason: RefusalReason; events: number };
+
+/** A batch's declared count, when the page sent one: the field the page writes first in ctx, read without parsing a body that is too large to parse. */
+export function declaredSent(text: string): number | null {
+  const m = /"sent"\s*:\s*(\d{1,4})\b/.exec(text.slice(0, 2048));
+  return m ? Number(m[1]) : null;
+}
+const sentOf = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 1000 ? v : null);
 
 export function parseCtx(raw: unknown): Ctx | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
@@ -168,6 +180,7 @@ export function parseCtx(raw: unknown): Ctx | null {
     headless: c.headless === true,
     sentAt: typeof c.sentAt === "number" && Number.isFinite(c.sentAt) ? c.sentAt : null,
     token,
+    sent: sentOf(c.sent),
   };
 }
 
@@ -180,15 +193,17 @@ export function eventTime(at: unknown, sentAt: number | null, now: number): stri
 }
 
 export function parseBatch(text: string, now: number): Parsed {
-  if (text.length > MAX_BODY_CHARS) return { ok: false, status: 413, error: "batch too large" };
+  const declared = declaredSent(text) ?? 0;
+  if (text.length > MAX_BODY_CHARS) return { ok: false, status: 413, error: "batch too large", reason: "too_large", events: declared };
   let body: unknown;
-  try { body = JSON.parse(text); } catch { return { ok: false, status: 400, error: "body must be JSON" }; }
-  if (!body || typeof body !== "object" || Array.isArray(body)) return { ok: false, status: 400, error: "body must be an object" };
+  try { body = JSON.parse(text); } catch { return { ok: false, status: 400, error: "body must be JSON", reason: "not_json", events: declared }; }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return { ok: false, status: 400, error: "body must be an object", reason: "bad_shape", events: declared };
   const b = body as Record<string, unknown>;
+  const count = (sentOf((b.ctx as Record<string, unknown> | null)?.sent ?? null) ?? (Array.isArray(b.events) ? b.events.length : 0));
   const ctx = parseCtx(b.ctx);
-  if (!ctx) return { ok: false, status: 400, error: "ctx missing or invalid" };
-  if (!Array.isArray(b.events) || b.events.length === 0) return { ok: false, status: 400, error: "events must be a non-empty array" };
-  if (b.events.length > MAX_EVENTS) return { ok: false, status: 413, error: `at most ${MAX_EVENTS} events a batch` };
+  if (!ctx) return { ok: false, status: 400, error: "ctx missing or invalid", reason: "bad_ctx", events: count };
+  if (!Array.isArray(b.events) || b.events.length === 0) return { ok: false, status: 400, error: "events must be a non-empty array", reason: "no_events", events: count };
+  if (b.events.length > MAX_EVENTS) return { ok: false, status: 413, error: `at most ${MAX_EVENTS} events a batch`, reason: "too_many", events: count };
 
   const seen = new Set<string>();
   const events: CleanEvent[] = [];
@@ -237,6 +252,6 @@ export function parseBatch(text: string, now: number): Parsed {
       utm_campaign: str(src.uc, 100),
     });
   }
-  if (events.length === 0) return { ok: false, status: 400, error: "no valid event in the batch" };
+  if (events.length === 0) return { ok: false, status: 400, error: "no valid event in the batch", reason: "no_valid_event", events: ctx.sent ?? b.events.length };
   return { ok: true, ctx, events, dropped };
 }

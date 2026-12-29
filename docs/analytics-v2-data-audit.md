@@ -177,3 +177,124 @@ existing.sign_ups gains `tz` and owner-day `daily`, rollup_check gains `rollup_a
   caller's statement that started it.
 - A browser shared by two members: analytics_visitors keeps the latest member; per-event user_id
   is right, and every v2 reader reads events.
+
+
+## Round 2: the capture census and sent against stored (2026-12-29)
+
+Branch: `feat/1227-analytics-andata` is now the programme's one branch: origin/main merged, then
+`feat/1227-analytics-anui` (UI v2) merged in (no conflicts), and the UI wired to round 1's v2 views.
+SQL stays in `20261228100000_analytics_v2_every_number_checked.sql` (still unapplied).
+Functions: `analytics-dashboard.2026-12-29.1`, `track-event.2026-12-29.1`.
+
+### The census
+
+`src/test/analytics-v2-data/census.ts` parses every `.tsx` under `src/` (TypeScript's parser) and
+finds, for every element that reacts to a person, whether autocapture's document listeners can see
+and name it. `the-capture-census-finds-no-silent-element.test.ts` fails on any finding not in the
+written ALLOWLIST, proves each rule on the shape it names, and holds the census's role and
+search-name lists equal to autocapture's. `census.json` (in `src/pages/admin/analytics/`) is what the
+dashboard shows; refresh with `UPDATE_CENSUS=1`; the test compares its judged parts (silent count,
+kinds, allowlist, the files whose typed values are recorded), not the element count, which moves
+with every edit.
+
+Kinds: **unrecorded** (a pointer handler on an element INTERACTIVE does not match), **nameless**
+(icon-only button/link, no label: records as `button:`), **search_value** (a box that feeds a search
+with no mark, so its words are not recorded), **private_value** (a box marked as a search box whose
+value is a person's own record), **unknown** (a third-party component's handler).
+
+First run (372 files, 1,532 interactive elements): 27 findings.
+
+| id | kind | where | fix |
+|---|---|---|---|
+| K-01 | unrecorded | IndustryConfidenceIndicator (expand), JobSelector (job card), SampleReportPreview (expand), SmartProductRecommendations (Card), JobsCommandPalette ×2 (backdrop dialogs) | `data-track` with a stable name |
+| K-02 | unrecorded | Account.tsx `<main onClick={onLinkClick}>` | allowlisted: a delegate; each link records itself |
+| K-03 | nameless | ProductSelectionModal ×2 (info buttons), ScanPackPurchase ×2 (+/− icon buttons), three tooltip help icons (EnhancedAnalysisDisplay, FreeKeywordResults, MetricCardsGrid) | `data-track` (help icons also `data-track-hover`) |
+| K-04 | nameless | Affiliates SelectTrigger | false positive (SelectValue is text); the census learnt it |
+| K-05 | search_value | Jobs.tsx (plain-language box, location ×2), JobsCommandPalette, MorningQueuePanel (roles, places), JobAlertsPage (place), JobWidgetPage (role words, place) | `data-track-value` |
+| K-06 | search_value | ResumeBuilder contact location, ExperienceEditor location | allowlisted: résumé content, never recorded (see C-05) |
+| C-05 | privacy | autocapture `isSearchField` | see below |
+| C-06 | naming | autocapture `elementName` read the nearest ancestor's `data-track`, so a tracked card renamed every button inside it | only the control's own `data-track` |
+
+After: 0 silent, 14 findings allowed by 12 written exceptions (the owner's pages, the ui primitives
+themselves, the delegate, the résumé fields), 16 boxes in 9 files record their typed value.
+
+**C-05 (legal line).** `isSearchField` matched any field whose name, id, label or placeholder
+*contained* a search word. The résumé builder's `builder-contact-location` and every experience
+row's `…-company` and `…-location` ids contained one, so a person's home town and employers were
+recorded as they typed them, against the owner's rule (no typed values but search and filter
+boxes). And the board's boxes, recognised only by a translated label, stopped recording their words
+in every language but English. Now a box is a search box only by an explicit mark:
+`data-track-value`, `type=search`, `role=searchbox|combobox`, or a name/id that is exactly
+q/query/search/keyword(s)/location/where/place; the sensitive and personal-autocomplete fences still
+win over any mark. Proof: `a-fixed-element-records-and-no-own-record-is-a-search.test.ts`. Rows
+already stored with such values: production was not read; a deletion query is an owner decision
+(below).
+
+### Sent against stored
+
+- Page (`core.ts`): every batch's ctx starts with `sent` = its event ids. A batch refused for good
+  (400/413) is counted and reported as `track_send_refused {events, batches, by_status}` after the
+  next stored send, never on a refusal (a refused report would loop).
+- track-event (`validate.ts`, `handler.ts`): a refusal names its reason and the events the batch
+  declared (read from the head of a body too large to parse). Refusals are summed in memory and
+  written by `analytics_ingest_refused` at most once per reason per 10 s per isolate (a refused
+  burst is not a burst of writes; an isolate stopped mid-window loses ≤10 s of refusal counts, so the
+  tally is a floor). The writer gets `p_meta {sent, invalid}`; if the database does not take p_meta
+  yet (function deployed before the migration), the batch is written without it.
+- SQL: `analytics_ingest_hours` gains `sent, sent_batches, sent_gap, invalid`;
+  `analytics_ingest_refusals (hour, reason, batches, events)`; `analytics_tally` and
+  `analytics_ingest` gain `p_meta` (the old argument lists are dropped first, so there is still one
+  writer; a 3-argument call still resolves); `analytics_capture(p_from, p_to)`; freshness gains
+  `refused_24h` (round 1's open item); `track_send_refused` and `track_queue_dropped` are passive.
+
+**Definitions** (analytics_capture, hours starting in [hour of from, to)):
+sent_total = Σ sent (a page's own count; an older page's batch = what arrived) − limited (the hour
+cap: the page sends those again) + events in batches refused for good + track_queue_dropped;
+stored = recorded + duplicate; lost = sent_total − stored = invalid + sent_gap + refused for good +
+queue dropped; loss_pct = lost ÷ sent_total, null when nothing was sent. Retried refusals
+(minute_limit, write_failed, the hour cap) are listed, not lost. A resend counts each time it
+arrives (in sent and as a duplicate).
+
+```
+capture: { from, to, basis, hours, first_hour, last_hour,
+  arrived: {batches, declared_batches, sent, events, recorded, duplicate, limited, invalid, sent_gap},
+  refused: [{reason, batches, events, final}], refused_final: {batches, events}, refused_retried: {batches, events},
+  client: {queue_dropped, send_refused_events, send_refused_batches, retries},
+  sent_total, stored, lost, loss_pct | null, lost_by: {invalid, sent_gap, refused, queue_dropped},
+  lag: {events, median_s, p90_s, p99_s, max_s, late_1h}, last_received_at, receive_lag_s }
+```
+`all` gains `capture`.
+
+### UI
+
+- Data quality opens with **Capture health**: loss % (with lost of sent, and a check that the parts
+  add up), stored, batches refused for good, the census's silent count; where lost events went;
+  refusals by reason (lost / sent again); arrival lag, newest arrival, rollup lag and status; the
+  census's allowlist and the files that record typed values. Basis chips: every caller, robots
+  included, filters don't apply, whole hours.
+- Overview: **Visits** reads `all.sessions` (tiles, length buckets in order with quiet ones 0, by
+  source/device, latest visits drilling to the person); Sign-ups lay the owner's days when the
+  server says `tz` and name the zone.
+- Raw events page on `raw_page`'s keyset cursor (and fall back to v1's `raw` only when the server
+  lacks it, saying so). UI v2's pager never offered "Load older" (asked for 100 rows, offered more
+  only at 400): fixed.
+
+### Tests (round 2)
+
+`the-capture-census-finds-no-silent-element`, `a-fixed-element-records-and-no-own-record-is-a-search`,
+`sent-against-stored-every-lost-event-is-counted` (end to end page → track-event → PGlite),
+`capture-health-and-the-v2-views-in-every-state` (empty, one row, huge, slow, failed, absent);
+updated: the dashboard-views test (capture), the zero/no-data test (Visits), the track-event bounds
+test (refusals are tallied, events still not written).
+
+### Open after round 2 (for the reviewer and the owner)
+
+- Rows already stored by C-05: `analytics_events` rows named `search_input`/`form_submit` whose
+  element is a builder field may hold résumé locations or employers. Not read (production is
+  read-only here). Owner decision: a one-off DELETE/UPDATE of those props.
+- The census is a source scan: an element whose handler arrives through a spread, or whose search
+  state is set through a callback name it does not know, is not judged (`spread` count shown).
+- Icon-only controls fixed with `data-track` still have no accessible name for a screen reader
+  (needs translated aria-labels in 9 locales): an a11y follow-up, not an analytics one.
+- JobAlertsPage's role box has `autocomplete=organization-title`, so it is never a search box even
+  marked; its words reach the server as the alert itself.

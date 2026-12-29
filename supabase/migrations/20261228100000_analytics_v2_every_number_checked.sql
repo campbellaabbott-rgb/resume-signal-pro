@@ -89,7 +89,31 @@ CREATE TABLE IF NOT EXISTS public.analytics_ingest_hours (
   events    bigint NOT NULL DEFAULT 0,
   recorded  bigint NOT NULL DEFAULT 0,
   duplicate bigint NOT NULL DEFAULT 0,
-  limited   bigint NOT NULL DEFAULT 0
+  limited   bigint NOT NULL DEFAULT 0,
+  -- Round 2 (sent against stored): what the browsers said they sent in the
+  -- batches that reached the writer (a batch from an older page declares
+  -- nothing and counts as what arrived), how many batches declared it, the
+  -- declared count minus what arrived (should be 0), and the events
+  -- track-event's validation dropped before the writer.
+  sent         bigint NOT NULL DEFAULT 0,
+  sent_batches bigint NOT NULL DEFAULT 0,
+  sent_gap     bigint NOT NULL DEFAULT 0,
+  invalid      bigint NOT NULL DEFAULT 0
+);
+ALTER TABLE public.analytics_ingest_hours ADD COLUMN IF NOT EXISTS sent bigint NOT NULL DEFAULT 0;
+ALTER TABLE public.analytics_ingest_hours ADD COLUMN IF NOT EXISTS sent_batches bigint NOT NULL DEFAULT 0;
+ALTER TABLE public.analytics_ingest_hours ADD COLUMN IF NOT EXISTS sent_gap bigint NOT NULL DEFAULT 0;
+ALTER TABLE public.analytics_ingest_hours ADD COLUMN IF NOT EXISTS invalid bigint NOT NULL DEFAULT 0;
+
+-- Round 2: batches track-event refused before the writer (a body too large or
+-- not JSON, the minute limit, a write that failed), per hour and reason, with
+-- the events they declared (0 when the body could not be read).
+CREATE TABLE IF NOT EXISTS public.analytics_ingest_refusals (
+  hour    timestamptz NOT NULL,
+  reason  text NOT NULL CHECK (reason IN ('too_large', 'not_json', 'bad_shape', 'bad_ctx', 'no_events', 'too_many', 'no_valid_event', 'minute_limit', 'write_failed')),
+  batches bigint NOT NULL DEFAULT 0,
+  events  bigint NOT NULL DEFAULT 0,
+  PRIMARY KEY (hour, reason)
 );
 
 CREATE INDEX IF NOT EXISTS analytics_events_received_brin ON public.analytics_events USING brin (received_at);
@@ -97,9 +121,10 @@ CREATE INDEX IF NOT EXISTS analytics_events_received_brin ON public.analytics_ev
 ALTER TABLE public.analytics_daily_actors ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.analytics_rollup_days  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.analytics_ingest_hours ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON TABLE public.analytics_daily_actors, public.analytics_rollup_days, public.analytics_ingest_hours
+ALTER TABLE public.analytics_ingest_refusals ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.analytics_daily_actors, public.analytics_rollup_days, public.analytics_ingest_hours, public.analytics_ingest_refusals
   FROM PUBLIC, anon, authenticated;
-GRANT ALL ON TABLE public.analytics_daily_actors, public.analytics_rollup_days, public.analytics_ingest_hours TO service_role;
+GRANT ALL ON TABLE public.analytics_daily_actors, public.analytics_rollup_days, public.analytics_ingest_hours, public.analytics_ingest_refusals TO service_role;
 
 -- ── small shared helpers ────────────────────────────────────────────────────
 -- The zone the rollup's days are counted in: the owner's.
@@ -122,7 +147,7 @@ $$;
 -- searcher did next" skips them.
 CREATE OR REPLACE FUNCTION public.analytics_passive(p_name text)
 RETURNS boolean LANGUAGE sql IMMUTABLE AS $$
-  SELECT p_name IN ('session_start', 'page_leave', 'web_vital', 'slow_fetch', 'fetch_failed', 'error', 'track_send_retry',
+  SELECT p_name IN ('session_start', 'page_leave', 'web_vital', 'slow_fetch', 'fetch_failed', 'error', 'track_send_retry', 'track_send_refused', 'track_queue_dropped',
                     'tab_hidden', 'tab_visible', 'window_blur', 'window_focus', 'idle_start', 'idle_end', 'scroll_depth',
                     'resize', 'orientation', 'network_online', 'network_offline', 'impression', 'hover', 'text_select')
 $$;
@@ -137,18 +162,47 @@ RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
   ON CONFLICT (day) DO UPDATE SET dirty_n = d.dirty_n + 1, dirty_at = excluded.dirty_at
 $$;
 
-CREATE OR REPLACE FUNCTION public.analytics_tally(p_events integer, p_recorded integer, p_duplicate integer, p_limited integer)
+-- Round 2: the tally also keeps what the batch said it sent (p_meta.sent, the
+-- browser's own count of the event ids in it) and what validation dropped
+-- (p_meta.invalid). An older page declares nothing: its batch counts as sent
+-- what arrived (events + invalid) and is not a declared batch.
+DROP FUNCTION IF EXISTS public.analytics_tally(integer, integer, integer, integer);
+CREATE OR REPLACE FUNCTION public.analytics_tally(p_events integer, p_recorded integer, p_duplicate integer, p_limited integer,
+  p_meta jsonb DEFAULT NULL)
 RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
-  INSERT INTO public.analytics_ingest_hours AS h (hour, batches, events, recorded, duplicate, limited)
-  VALUES (date_trunc('hour', now()), 1, greatest(p_events, 0), greatest(p_recorded, 0), greatest(p_duplicate, 0), greatest(p_limited, 0))
+  WITH m AS (
+    SELECT CASE WHEN p_meta->>'invalid' ~ '^[0-9]{1,6}$' THEN (p_meta->>'invalid')::integer ELSE 0 END AS invalid,
+           CASE WHEN p_meta->>'sent' ~ '^[0-9]{1,6}$' THEN (p_meta->>'sent')::integer END AS sent
+  )
+  INSERT INTO public.analytics_ingest_hours AS h (hour, batches, events, recorded, duplicate, limited, sent, sent_batches, sent_gap, invalid)
+  SELECT date_trunc('hour', now()), 1, greatest(p_events, 0), greatest(p_recorded, 0), greatest(p_duplicate, 0), greatest(p_limited, 0),
+         coalesce(m.sent, greatest(p_events, 0) + m.invalid), (m.sent IS NOT NULL)::integer,
+         coalesce(m.sent - (greatest(p_events, 0) + m.invalid), 0), m.invalid
+    FROM m
   ON CONFLICT (hour) DO UPDATE SET batches = h.batches + 1, events = h.events + excluded.events,
-    recorded = h.recorded + excluded.recorded, duplicate = h.duplicate + excluded.duplicate, limited = h.limited + excluded.limited
+    recorded = h.recorded + excluded.recorded, duplicate = h.duplicate + excluded.duplicate, limited = h.limited + excluded.limited,
+    sent = h.sent + excluded.sent, sent_batches = h.sent_batches + excluded.sent_batches, sent_gap = h.sent_gap + excluded.sent_gap,
+    invalid = h.invalid + excluded.invalid
+$$;
+
+-- Round 2: a batch refused before the writer, tallied by hour and reason.
+CREATE OR REPLACE FUNCTION public.analytics_ingest_refused(p_reason text, p_batches integer, p_events integer)
+RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  INSERT INTO public.analytics_ingest_refusals AS r (hour, reason, batches, events)
+  SELECT date_trunc('hour', now()), p_reason, greatest(coalesce(p_batches, 1), 0), greatest(coalesce(p_events, 0), 0)
+   WHERE p_reason IN ('too_large', 'not_json', 'bad_shape', 'bad_ctx', 'no_events', 'too_many', 'no_valid_event', 'minute_limit', 'write_failed')
+  ON CONFLICT (hour, reason) DO UPDATE SET batches = r.batches + excluded.batches, events = r.events + excluded.events
 $$;
 
 -- ── the writer ──────────────────────────────────────────────────────────────
 -- v1's inputs, rules and answer, plus: the changed days are marked, the hour
 -- is tallied, and an Accept carries the tab's first-seen and count (A-05).
-CREATE OR REPLACE FUNCTION public.analytics_ingest(p_events jsonb, p_bucket text, p_hour_cap integer DEFAULT 5000)
+-- Round 2: a fourth argument, p_meta {sent, invalid}, for the sent-against-
+-- stored tally. The three-argument writer is dropped first so there is still
+-- exactly one (the self-check below); a track-event that does not send p_meta
+-- yet still resolves to this one.
+DROP FUNCTION IF EXISTS public.analytics_ingest(jsonb, text, integer);
+CREATE OR REPLACE FUNCTION public.analytics_ingest(p_events jsonb, p_bucket text, p_hour_cap integer DEFAULT 5000, p_meta jsonb DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -166,7 +220,7 @@ BEGIN
   END IF;
   v_n := jsonb_array_length(p_events);
   IF v_n = 0 OR v_n > 100 THEN
-    PERFORM public.analytics_tally(v_n, 0, 0, v_n);
+    PERFORM public.analytics_tally(v_n, 0, 0, v_n, p_meta);
     RETURN jsonb_build_object('recorded', 0, 'duplicate', 0, 'limited', v_n);
   END IF;
 
@@ -178,7 +232,7 @@ BEGIN
     DELETE FROM public.analytics_rate WHERE hour < now() - interval '2 days';
   END IF;
   IF v_used > greatest(coalesce(p_hour_cap, 5000), 1) THEN
-    PERFORM public.analytics_tally(v_n, 0, 0, v_n);
+    PERFORM public.analytics_tally(v_n, 0, 0, v_n, p_meta);
     RETURN jsonb_build_object('recorded', 0, 'duplicate', 0, 'limited', v_n);
   END IF;
 
@@ -282,7 +336,7 @@ BEGIN
            WHERE x.visitor_id IS NOT NULL AND x.user_id IS NOT NULL) s
    WHERE a.visitor_id = s.visitor_id AND a.user_id IS DISTINCT FROM s.user_id;
 
-  PERFORM public.analytics_tally(v_n, v_rec, v_n - v_rec, 0);
+  PERFORM public.analytics_tally(v_n, v_rec, v_n - v_rec, 0, p_meta);
   RETURN jsonb_build_object('recorded', v_rec, 'duplicate', v_n - v_rec, 'limited', 0);
 END;
 $$;
@@ -890,6 +944,7 @@ DECLARE
   v_last_rx timestamptz;
   v_hours jsonb;
   v_day jsonb;
+  v_ref jsonb;
   v_roll jsonb;
 BEGIN
   -- Read through the time indexes: the last two days first, all time only when they are empty.
@@ -901,8 +956,12 @@ BEGIN
     SELECT hour, batches, events, recorded, duplicate, limited FROM public.analytics_ingest_hours
      WHERE hour >= date_trunc('hour', now()) - interval '47 hours') t;
   SELECT jsonb_build_object('batches', coalesce(sum(batches), 0), 'events', coalesce(sum(events), 0), 'recorded', coalesce(sum(recorded), 0),
-           'duplicate', coalesce(sum(duplicate), 0), 'limited', coalesce(sum(limited), 0))
+           'duplicate', coalesce(sum(duplicate), 0), 'limited', coalesce(sum(limited), 0),
+           'sent', coalesce(sum(sent), 0), 'invalid', coalesce(sum(invalid), 0))
     INTO v_day FROM public.analytics_ingest_hours WHERE hour >= date_trunc('hour', now()) - interval '23 hours';
+  -- Round 2 (closes round 1's open item): batches refused before the writer.
+  SELECT jsonb_build_object('batches', coalesce(sum(batches), 0), 'events', coalesce(sum(events), 0))
+    INTO v_ref FROM public.analytics_ingest_refusals WHERE hour >= date_trunc('hour', now()) - interval '23 hours';
   SELECT jsonb_build_object(
            'last_rolled_at', max(rolled_at),
            'lag_s', extract(epoch FROM now() - max(rolled_at)),
@@ -917,6 +976,7 @@ BEGIN
     'receive_lag_s', extract(epoch FROM now() - v_last_rx),
     'rollup', v_roll,
     'ingest_24h', v_day,
+    'refused_24h', v_ref,
     'ingest_hours', v_hours,
     'client_retries_24h', (SELECT count(*) FROM public.analytics_events WHERE name = 'track_send_retry' AND at >= now() - interval '24 hours'),
     'client_dropped_24h', (SELECT coalesce(sum(CASE WHEN props->>'dropped' ~ '^[0-9]{1,9}$' THEN (props->>'dropped')::bigint END), 0)
@@ -925,6 +985,89 @@ BEGIN
                    WHEN now() - v_last_rx > interval '6 hours' THEN 'silent'
                    WHEN (v_roll->>'last_rolled_at') IS NULL OR now() - (v_roll->>'last_rolled_at')::timestamptz > interval '2 hours' THEN 'rollup_behind'
                    ELSE 'ok' END);
+END;
+$$;
+
+-- ── capture health (round 2): sent against stored ──────────────────────────
+-- Over the writer's hours that start in [hour of p_from, p_to):
+--   sent_total = what browsers sent that the writer saw (their own count; an
+--                older page's batch counts as what arrived), less the events
+--                the hour cap refused (the page sends those again), plus the
+--                events in batches refused for good before the writer, plus
+--                the events a browser's full queue pushed out unsent
+--                (track_queue_dropped);
+--   stored     = recorded + duplicate (a duplicate was kept the first time);
+--   lost       = sent_total - stored = invalid + sent_gap + refused for good
+--                + queue dropped; loss_pct = lost / sent_total.
+-- Refusals the page retries (the minute limit, a failed write, the hour cap)
+-- are listed but are not losses: the page sends those events again.
+CREATE OR REPLACE FUNCTION public.analytics_capture(p_from timestamptz, p_to timestamptz)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+SET statement_timeout = '25s'
+AS $$
+DECLARE
+  v_h0 timestamptz := date_trunc('hour', p_from);
+  v_t record;
+  v_refused jsonb;
+  v_final_b bigint; v_final_e bigint; v_retry_b bigint; v_retry_e bigint;
+  v_dropped bigint; v_cref_e bigint; v_cref_b bigint; v_retries bigint;
+  v_lag jsonb;
+  v_last_rx timestamptz;
+  v_sent bigint; v_stored bigint; v_lost bigint;
+BEGIN
+  SELECT count(*) AS hours, min(hour) AS first_hour, max(hour) AS last_hour,
+         coalesce(sum(batches), 0) AS batches, coalesce(sum(sent_batches), 0) AS sent_batches, coalesce(sum(sent), 0) AS sent,
+         coalesce(sum(events), 0) AS events, coalesce(sum(recorded), 0) AS recorded, coalesce(sum(duplicate), 0) AS duplicate,
+         coalesce(sum(limited), 0) AS limited, coalesce(sum(invalid), 0) AS invalid, coalesce(sum(sent_gap), 0) AS sent_gap
+    INTO v_t FROM public.analytics_ingest_hours WHERE hour >= v_h0 AND hour < p_to;
+  SELECT coalesce(jsonb_agg(jsonb_build_object('reason', reason, 'batches', b, 'events', e, 'final', fin) ORDER BY b DESC, reason), '[]'::jsonb),
+         coalesce(sum(b) FILTER (WHERE fin), 0), coalesce(sum(e) FILTER (WHERE fin), 0),
+         coalesce(sum(b) FILTER (WHERE NOT fin), 0), coalesce(sum(e) FILTER (WHERE NOT fin), 0)
+    INTO v_refused, v_final_b, v_final_e, v_retry_b, v_retry_e
+    FROM (SELECT reason, sum(batches) AS b, sum(events) AS e, reason NOT IN ('minute_limit', 'write_failed') AS fin
+            FROM public.analytics_ingest_refusals WHERE hour >= v_h0 AND hour < p_to GROUP BY reason) x;
+  SELECT coalesce(sum(CASE WHEN name = 'track_queue_dropped' AND props->>'dropped' ~ '^[0-9]{1,9}$' THEN (props->>'dropped')::bigint END), 0),
+         coalesce(sum(CASE WHEN name = 'track_send_refused' AND props->>'events' ~ '^[0-9]{1,9}$' THEN (props->>'events')::bigint END), 0),
+         coalesce(sum(CASE WHEN name = 'track_send_refused' AND props->>'batches' ~ '^[0-9]{1,9}$' THEN (props->>'batches')::bigint END), 0),
+         count(*) FILTER (WHERE name = 'track_send_retry')
+    INTO v_dropped, v_cref_e, v_cref_b, v_retries
+    FROM public.analytics_events
+   WHERE at >= p_from AND at < p_to AND name IN ('track_queue_dropped', 'track_send_refused', 'track_send_retry');
+  SELECT jsonb_build_object(
+           'events', count(*),
+           'median_s', round((percentile_cont(0.5) WITHIN GROUP (ORDER BY d))::numeric, 1),
+           'p90_s', round((percentile_cont(0.9) WITHIN GROUP (ORDER BY d))::numeric, 1),
+           'p99_s', round((percentile_cont(0.99) WITHIN GROUP (ORDER BY d))::numeric, 1),
+           'max_s', round(max(d)::numeric, 1),
+           'late_1h', count(*) FILTER (WHERE d > 3600))
+    INTO v_lag
+    FROM (SELECT greatest(extract(epoch FROM received_at - at), 0) AS d FROM public.analytics_events WHERE at >= p_from AND at < p_to) l;
+  SELECT max(received_at) INTO v_last_rx FROM public.analytics_events WHERE received_at >= now() - interval '2 days';
+  IF v_last_rx IS NULL THEN SELECT max(received_at) INTO v_last_rx FROM public.analytics_events; END IF;
+
+  v_sent := v_t.sent - v_t.limited + v_final_e + v_dropped;
+  v_stored := v_t.recorded + v_t.duplicate;
+  v_lost := v_sent - v_stored;
+  RETURN jsonb_build_object(
+    'from', p_from, 'to', p_to,
+    'basis', 'the writer''s hourly tally (kept since analytics v2) for the hours starting in the range, and the browsers'' own reports (track_queue_dropped, track_send_refused) recorded in the range',
+    'hours', v_t.hours, 'first_hour', v_t.first_hour, 'last_hour', v_t.last_hour,
+    'arrived', jsonb_build_object('batches', v_t.batches, 'declared_batches', v_t.sent_batches, 'sent', v_t.sent, 'events', v_t.events,
+                                  'recorded', v_t.recorded, 'duplicate', v_t.duplicate, 'limited', v_t.limited, 'invalid', v_t.invalid, 'sent_gap', v_t.sent_gap),
+    'refused', v_refused,
+    'refused_final', jsonb_build_object('batches', v_final_b, 'events', v_final_e),
+    'refused_retried', jsonb_build_object('batches', v_retry_b, 'events', v_retry_e),
+    'client', jsonb_build_object('queue_dropped', v_dropped, 'send_refused_events', v_cref_e, 'send_refused_batches', v_cref_b, 'retries', v_retries),
+    'sent_total', v_sent, 'stored', v_stored, 'lost', v_lost,
+    'loss_pct', CASE WHEN v_sent > 0 THEN round(greatest(v_lost, 0)::numeric * 100 / v_sent, 3) END,
+    'lost_by', jsonb_build_object('invalid', v_t.invalid, 'sent_gap', v_t.sent_gap, 'refused', v_final_e, 'queue_dropped', v_dropped),
+    'lag', v_lag,
+    'last_received_at', v_last_rx,
+    'receive_lag_s', extract(epoch FROM now() - v_last_rx));
 END;
 $$;
 
@@ -1446,7 +1589,7 @@ DECLARE
   c jsonb;
 BEGIN
   FOREACH t IN ARRAY ARRAY['analytics_events', 'analytics_visitors', 'analytics_daily', 'analytics_rate',
-                           'analytics_daily_actors', 'analytics_rollup_days', 'analytics_ingest_hours'] LOOP
+                           'analytics_daily_actors', 'analytics_rollup_days', 'analytics_ingest_hours', 'analytics_ingest_refusals'] LOOP
     IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid = ('public.' || t)::regclass) THEN
       RAISE EXCEPTION 'self-check: row level security is off on %', t;
     END IF;

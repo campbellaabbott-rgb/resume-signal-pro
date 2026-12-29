@@ -22,15 +22,15 @@ const V1_VIEWS = ["all", "overview", "top", "funnel", "retention", "searches", "
 const NEW: Record<string, string> = {
   series: "analytics_series", cohorts: "analytics_cohorts", zero_searches: "analytics_zero_searches", pages: "analytics_pages",
   session_lengths: "analytics_session_lengths", sessions: "analytics_sessions", conversion: "analytics_conversion", journeys: "analytics_journeys",
-  freshness: "analytics_freshness", raw_page: "analytics_raw_page",
+  freshness: "analytics_freshness", raw_page: "analytics_raw_page", capture: "analytics_capture",
 };
 const R = { from: "2026-03-01T05:00:00.000Z", to: "2026-03-08T05:00:00.000Z" };
 
 describe("the views", () => {
-  it("keeps every v1 view and adds the v2 ones; the build is 2026-12-28.1 in both files", () => {
+  it("keeps every v1 view and adds the v2 ones; the build is 2026-12-29.1 (round 2: capture) in both files", () => {
     for (const v of V1_VIEWS) expect(VIEWS as readonly string[]).toContain(v);
     for (const v of Object.keys(NEW)) expect(VIEWS as readonly string[]).toContain(v);
-    expect(FN_BUILD).toBe("analytics-dashboard.2026-12-28.1");
+    expect(FN_BUILD).toBe("analytics-dashboard.2026-12-29.1");
     const index = readFileSync(resolve(__dirname, "../../../supabase/functions/analytics-dashboard/index.ts"), "utf8");
     expect(index).toContain(`if (FN_BUILD !== "${FN_BUILD}")`);
   });
@@ -67,7 +67,7 @@ describe("the views", () => {
   it("'all' carries the new parts beside every v1 part", async () => {
     const h = harness();
     const body = (await (await h.post({ view: "all", ...R })).json()) as { data: Record<string, unknown> };
-    for (const k of ["overview", "routes", "previous", "previous_existing", "series", "sessions", "pages", "zero_searches", "cohorts", "conversion", "freshness"]) expect(body.data, k).toHaveProperty(k);
+    for (const k of ["overview", "routes", "previous", "previous_existing", "series", "sessions", "pages", "zero_searches", "cohorts", "conversion", "freshness", "capture"]) expect(body.data, k).toHaveProperty(k);
   });
 });
 

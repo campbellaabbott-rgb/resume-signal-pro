@@ -24,6 +24,7 @@ function harness(opts: { fail?: boolean; limited?: boolean } = {}) {
   const rpc = async (fn: string, args: Record<string, unknown>): Promise<RpcResult> => {
     calls.push({ fn, args });
     if (opts.fail) return { data: null, error: { message: "db down" } };
+    if (fn === "analytics_ingest_refused") return { data: null, error: null };
     const rows = args.p_events as unknown[];
     return { data: { recorded: rows.length, duplicate: 0, limited: opts.limited ? rows.length : 0 }, error: null };
   };
@@ -41,7 +42,8 @@ describe("input bounds", () => {
     }
     expect((await h.post("x".repeat(MAX_BODY_CHARS + 1))).status).toBe(413);
     expect((await h.post(body(Array.from({ length: MAX_EVENTS + 1 }, () => ev())))).status).toBe(413);
-    expect(h.calls).toHaveLength(0);
+    // Nothing is written as an event; the refusals are tallied (analytics round 2), at most one write per reason per 10 s.
+    expect(h.calls.filter((c) => c.fn !== "analytics_ingest_refused")).toHaveLength(0);
   });
 
   it("drops a bad event, keeps the good ones, and drops a repeated id inside a batch", async () => {

@@ -56,7 +56,7 @@ export const cmp = (a: Row, b: Row) => T(a) - T(b) || (a.seq ?? 0) - (b.seq ?? 0
 export const tzOf = (f: Filter) => f.tz ?? OWNER_TZ;
 export const isSearch = (e: Row, f: Filter) => e.name === "board_search" && (f.all_searches === true || String(e.props.kind ?? "search") === "search");
 export const isSearchDefault = (e: Row) => isSearch(e, {});
-const PASSIVE = new Set(["session_start", "page_leave", "web_vital", "slow_fetch", "fetch_failed", "error", "track_send_retry",
+const PASSIVE = new Set(["session_start", "page_leave", "web_vital", "slow_fetch", "fetch_failed", "error", "track_send_retry", "track_send_refused", "track_queue_dropped",
   "tab_hidden", "tab_visible", "window_blur", "window_focus", "idle_start", "idle_end", "scroll_depth",
   "resize", "orientation", "network_online", "network_offline", "impression", "hover", "text_select"]);
 export const passive = (n: string) => PASSIVE.has(n);

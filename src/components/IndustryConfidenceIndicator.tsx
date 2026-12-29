@@ -208,6 +208,7 @@ export function IndustryConfidenceIndicator({
       {/* Main Header */}
       <div 
         className="p-4 cursor-pointer"
+        data-track="industry-confidence-toggle"
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <div className="flex items-center justify-between flex-wrap gap-2">

@@ -17,6 +17,7 @@ import {
 import { ago, fmt, isUnknownView, num, obj, partOf, pct, per, rows, span, timeIn, type Invoke, type Query, type Row } from "./api";
 import { calloutsOf, delta, kpisOf, type Kpi, type Previous } from "./insights";
 import { fillBuckets, fillDays, sum } from "./series";
+import { CaptureHealth } from "./capture";
 import {
   BarList, BasisChips, CHART, ChartOrTable, DataTable, DeltaBadge, Empty, Failed, Loading, Panel, Spark, StatValue, States, Unavailable, cellText, useDrill, type Column, type Patch,
 } from "./ui";
@@ -236,16 +237,96 @@ export function Overview({ all, loading, error, at, reload, compare, prev, days,
           </p>
         </States>
       </Panel>
-      <FutureView view="sessions" title="Visits: length, pages per visit, bounce" definition="Per visit (session id): how long it lasted, how many pages it opened, and the share that left after one page. Needs the server's sessions view." q={q} invoke={invoke} />
-      <ExistingSummary all={all} loading={loading} at={at} utc={utc} />
+      <Sessions all={all} loading={loading} at={at} tz={tz} />
+      <ExistingSummary all={all} loading={loading} at={at} utc={utc} days={days} tz={tz} />
     </div>
   );
 }
 
-function ExistingSummary({ all, loading, at, utc }: { all: Row | null; loading: boolean; at: Date | null; utc: string[] }) {
+const BUCKET_ORDER = ["under 1s", "1-10s", "10-30s", "30-60s", "1-3m", "3-10m", "10-30m", "30m+"];
+
+/**
+ * Visits (the v2 sessions reader): one row per visit with an in-scope event.
+ * Bounce rate is over visits with a page view; a visit's source, device and
+ * country are its first event's.
+ */
+export function Sessions({ all, loading, at, tz }: { all: Row | null; loading: boolean; at: Date | null; tz: string }) {
+  const p = partOf(all, "sessions");
+  const s = p.state === "ok" ? obj(p.data) : {};
+  const dist = obj(s.distribution);
+  const buckets = BUCKET_ORDER.map((b) => ({ bucket: b, sessions: num(rows(dist.buckets).find((r) => r.bucket === b)?.sessions) }));
+  const st = p.state;
+  const error = p.state === "failed" ? p.error : undefined;
+  return (
+    <Panel id="sessions" title="Visits: length, pages per visit, bounce" at={at}
+      definition={`One row per visit (session id) with an event in the range and filters. Length: first to last event of the visit. Bounce: one page view and nothing done but passive events (timers, the tab, measurements); the rate is over visits that opened a page. A visit's source, device and country are its first event's. Times in ${tz}.`}>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3" data-sessions-tiles>
+        <Tile label="Visits" value={st === "ok" ? num(s.sessions) : null} state={st} error={error} loading={loading} data={{ "data-sessions": "sessions" }}
+          sub={st === "ok" ? `${fmt(s.with_page_view)} opened a page` : undefined} />
+        <Tile label="Bounce rate" value={st === "ok" && s.bounce_rate !== null && s.bounce_rate !== undefined ? num(s.bounce_rate) * 100 : null} digits={1}
+          state={st === "ok" && (s.bounce_rate === null || s.bounce_rate === undefined) ? "absent" : st} error={error} loading={loading} data={{ "data-sessions": "bounce_rate" }}
+          sub={st === "ok" ? `% · ${fmt(s.bounces)} of ${fmt(s.with_page_view)} visits with a page` : undefined} />
+        <Tile label="Median length" value={st === "ok" && dist.median_s !== null && dist.median_s !== undefined ? num(dist.median_s) : null} digits={1}
+          state={st === "ok" && (dist.median_s === null || dist.median_s === undefined) ? "absent" : st} error={error} loading={loading} data={{ "data-sessions": "median_s" }}
+          sub={st === "ok" ? `seconds · 90th pct ${dist.p90_s === null || dist.p90_s === undefined ? "—" : fmt(dist.p90_s, 1)} s` : undefined} />
+        <Tile label="Events per visit (median)" value={st === "ok" && dist.events_per_session_median !== null && dist.events_per_session_median !== undefined ? num(dist.events_per_session_median) : null} digits={1}
+          state={st === "ok" && (dist.events_per_session_median === null || dist.events_per_session_median === undefined) ? "absent" : st} error={error} loading={loading} data={{ "data-sessions": "events_median" }} />
+      </div>
+      <States loading={loading} error={error ?? null} empty={st !== "ok" || num(s.sessions) === 0} emptyText={st === "ok" ? "No visit in this range." : "The server sent no visits (its sessions view may not be applied yet)."}>
+        <div className="grid lg:grid-cols-3 gap-4">
+          <div className="min-w-0">
+            <h4 className="text-xs font-semibold text-foreground mb-1">How long visits lasted</h4>
+            <BarList name="session_buckets" data={buckets} labelKey="bucket" valueKey="sessions" max={8} total={num(s.sessions)} />
+          </div>
+          <div className="min-w-0">
+            <h4 className="text-xs font-semibold text-foreground mb-1">By source (first event)</h4>
+            <DataTable name="sessions_by_source" data={rows(s.by_source)} filterable={false} limit={10} columns={[
+              { key: "key", label: "Source", drill: (r) => drillTo.filter("source", r.key) }, { key: "sessions", label: "Visits", numeric: true },
+              { key: "bounces", label: "Bounced", numeric: true }, { key: "median_s", label: "Median s", numeric: true, render: (r) => (r.median_s === null || r.median_s === undefined ? "—" : fmt(r.median_s, 1)) },
+            ]} />
+          </div>
+          <div className="min-w-0">
+            <h4 className="text-xs font-semibold text-foreground mb-1">By device (first event)</h4>
+            <DataTable name="sessions_by_device" data={rows(s.by_device)} filterable={false} limit={10} columns={[
+              { key: "key", label: "Device", drill: (r) => drillTo.filter("device", r.key) }, { key: "sessions", label: "Visits", numeric: true },
+              { key: "bounces", label: "Bounced", numeric: true }, { key: "median_s", label: "Median s", numeric: true, render: (r) => (r.median_s === null || r.median_s === undefined ? "—" : fmt(r.median_s, 1)) },
+            ]} />
+          </div>
+        </div>
+        <div className="mt-4">
+          <h4 className="text-xs font-semibold text-foreground mb-1">Latest visits</h4>
+          <DataTable name="sessions_list" dense data={rows(s.list)} limit={25} columns={[
+            { key: "started_at", label: "Started", render: (r) => timeIn(r.started_at, tz, false) },
+            { key: "duration_s", label: "Length s", numeric: true, render: (r) => fmt(r.duration_s, 1) },
+            { key: "pages", label: "Pages", numeric: true }, { key: "events", label: "Events", numeric: true },
+            { key: "entry", label: "Entry", drill: (r) => drillTo.route(r.entry) }, { key: "exit", label: "Exit", drill: (r) => drillTo.route(r.exit) },
+            { key: "bounced", label: "Bounced", render: (r) => (r.bounced ? "yes" : "") },
+            { key: "source_class", label: "Source" }, { key: "device", label: "Device" }, { key: "country", label: "Country" },
+            { key: "actor", label: "Who", render: (r) => String(r.user_id ? `member ${String(r.user_id).slice(0, 8)}` : r.visitor_id ? `visitor ${String(r.visitor_id).slice(0, 8)}` : "—"), drill: (r) => drillTo.who(r) },
+          ]} />
+        </div>
+      </States>
+    </Panel>
+  );
+}
+
+/**
+ * Sign-ups per day: v2's existing.sign_ups carries `tz` and counts the owner's
+ * days (A-12); a v1 answer without `tz` counts UTC days. The chip and the
+ * days laid under the sparkline follow what the server said.
+ */
+export function signUpDaysOf(signUps: Row, days: string[], utc: string[]): { days: Row[]; zone: string | null } {
+  const zone = typeof signUps.tz === "string" ? signUps.tz : null;
+  return { days: fillDays(rows(signUps.daily), zone ? days : utc, ["n"]).rows, zone };
+}
+
+function ExistingSummary({ all, loading, at, utc, days, tz }: { all: Row | null; loading: boolean; at: Date | null; utc: string[]; days: string[]; tz: string }) {
   const ex = obj(all?.existing);
   const err = partError(all, "existing");
-  const signUpDays = fillDays(rows(obj(ex.sign_ups).daily), utc, ["n"]).rows;
+  const signUps = signUpDaysOf(obj(ex.sign_ups), days, utc);
+  // The server's owner days are New York's; another chosen zone is not what it counted.
+  const signUpZoneMatches = signUps.zone === null || signUps.zone === tz;
+  const signUpDays = signUps.days;
   return (
     <div className="grid md:grid-cols-2 gap-4">
       <Panel title="Funnel events (the /analytics view)" basis={[BASIS.unfiltered]} definition="ab_test_events: the funnel and A/B events the site has sent since before this dashboard, per test, variant and step. The classic view keeps every chart of /analytics." at={at}>
@@ -276,10 +357,11 @@ function ExistingSummary({ all, loading, at, utc }: { all: Row | null; loading: 
           <DataTable name="scans" data={rows(ex.scans)} columns={[{ key: "scan_type", label: "Type" }, { key: "status", label: "Status" }, { key: "scans", label: "Scans", numeric: true }, { key: "visitors", label: "Visitors", numeric: true }, { key: "avg_ms", label: "Avg ms", numeric: true }, { key: "avg_score", label: "Avg score", numeric: true }]} limit={10} />
         </States>
       </Panel>
-      <Panel title="Sign-ups" basis={[BASIS.unfiltered, BASIS.utc]} definition="auth.users: accounts created in the range, and all accounts. The sparkline is per UTC day." at={at}>
+      <Panel title="Sign-ups" basis={[BASIS.unfiltered, signUps.zone ? `${signUps.zone} days` : BASIS.utc]} definition={`auth.users: accounts created in the range, and all accounts. The sparkline is per calendar day in ${signUps.zone ?? "UTC"}${signUps.zone && !signUpZoneMatches ? ` (the server's zone, not the ${tz} chosen above)` : ""}.`} at={at}>
         <States loading={loading} error={err} empty={!ex.sign_ups}>
           <p className="text-sm text-foreground" data-sign-ups><span className="text-2xl font-semibold tabular-nums">{fmt(obj(ex.sign_ups).in_range)}</span> in range · {fmt(obj(ex.sign_ups).total)} accounts in all</p>
-          <Spark values={signUpDays.map((d) => num(d.n))} label="Sign-ups per UTC day" />
+          <Spark values={signUpDays.map((d) => num(d.n))} label={`Sign-ups per day (${signUps.zone ?? "UTC"})`} />
+          {!signUpZoneMatches ? <p className="text-xs text-muted-foreground mt-1" data-sign-up-zone>Days are {signUps.zone}'s, the server's zone for sign-ups.</p> : null}
         </States>
       </Panel>
     </div>
@@ -1041,6 +1123,7 @@ export function DataQuality({ all, loading, at, q, invoke, tz, now }: SectionPro
   const shareState = (k: string) => (qp.state === "failed" ? "failed" : shares[k] === undefined ? "absent" : "ok") as "ok" | "failed" | "absent";
   return (
     <div className="space-y-4">
+      <CaptureHealth all={all} loading={loading} at={at} tz={tz} now={now} />
       {silent.length ? (
         <div role="alert" className="rounded-xl border border-destructive bg-destructive/10 p-3 text-sm text-foreground" data-silent-banner>
           <strong className="font-semibold">Silent sources: </strong>
@@ -1109,34 +1192,66 @@ export function DataQuality({ all, loading, at, q, invoke, tz, now }: SectionPro
 }
 
 // ── Raw events ──────────────────────────────────────────────────────────────
+/** A v2 reader the database does not hold yet (the migration not applied): the function's 502 names it as missing. */
+export function notAppliedYet(e: unknown, fn: string): boolean {
+  const m = e instanceof Error ? e.message : String(e ?? "");
+  return m.includes(fn) && /could not find the function|does not exist|PGRST202/i.test(m);
+}
+
 export const RAW_PAGE = 400;
 
+/**
+ * Every row, newest first, a page at a time. v2's raw_page pages by a keyset
+ * cursor on (at, event_id), so rows that share the last row's time are never
+ * skipped (A-11); until the server offers it, v1's raw pages by time alone and
+ * the page says so. The page asks for RAW_PAGE rows (the server's limit is
+ * 4 × the args limit) and "Load older" shows while a page came back full.
+ */
 export function RawEvents({ q, invoke, tz }: SectionProps) {
   const [name, setName] = useState("");
   const [data, setData] = useState<Row[]>([]);
-  const [state, setState] = useState<{ loading: boolean; error: string | null; done: boolean }>({ loading: true, error: null, done: false });
-  const load = useCallback(async (before: string | null, append: boolean) => {
+  const [state, setState] = useState<{ loading: boolean; error: string | null; next: { before_at: string; before_id: string } | null; v1: boolean; v1Before: string | null }>(
+    { loading: true, error: null, next: null, v1: false, v1Before: null });
+  const v1Ref = useRef(false);
+  const load = useCallback(async (cursor: { before_at: string; before_id: string } | null, v1Before: string | null, append: boolean) => {
     setState((s) => ({ ...s, loading: true, error: null }));
+    const nameArg = name.trim() || undefined;
     try {
-      const r = rows(await invoke("raw", q, { name: name.trim() || undefined, before: before ?? undefined, limit: 100 }));
+      if (!v1Ref.current) {
+        try {
+          const r = obj(await invoke("raw_page", q, { name: nameArg, before_at: cursor?.before_at, before_id: cursor?.before_id, limit: RAW_PAGE / 4 }));
+          const ev = rows(r.events);
+          const nx = obj(r.next);
+          setData((d) => (append ? [...d, ...ev] : ev));
+          setState({ loading: false, error: null, next: ev.length >= RAW_PAGE && nx.before_at ? { before_at: String(nx.before_at), before_id: String(nx.before_id) } : null, v1: false, v1Before: null });
+          return;
+        } catch (e) {
+          if (!isUnknownView(e) && !notAppliedYet(e, "analytics_raw_page")) throw e;
+          v1Ref.current = true;
+          append = false;
+        }
+      }
+      const r = rows(await invoke("raw", q, { name: nameArg, before: v1Before ?? undefined, limit: RAW_PAGE / 4 }));
       setData((d) => (append ? [...d, ...r] : r));
-      setState({ loading: false, error: null, done: r.length < RAW_PAGE });
+      setState({ loading: false, error: null, next: null, v1: true, v1Before: r.length >= RAW_PAGE ? String(r[r.length - 1].at) : null });
     } catch (e) {
-      setState({ loading: false, error: e instanceof Error ? e.message : String(e), done: true });
+      setState((s) => ({ ...s, loading: false, error: e instanceof Error ? e.message : String(e), next: null, v1Before: null }));
     }
   }, [invoke, q, name]);
-  useEffect(() => { void load(null, false); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { void load(null, null, false); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
+  const more = state.v1 ? state.v1Before !== null : state.next !== null;
   return (
-    <Panel title="Raw events" definition={`Every recorded row in the range and filters, newest first, with every field; ${RAW_PAGE} a page. Filter by event name; Load older pages back. Times in ${tz}.`}>
-      <form className="flex flex-wrap gap-2 mb-3" onSubmit={(e) => { e.preventDefault(); void load(null, false); }} data-track-ignore>
+    <Panel title="Raw events" definition={`Every recorded row in the range and filters, newest first, with every field; ${RAW_PAGE} a page. Filter by event name; Load older pages back${state.v1 ? " by time (the server's older reader: rows that share the last row's exact time can be skipped)" : " by time and id, so no row is skipped"}. Times in ${tz}.`}>
+      <form className="flex flex-wrap gap-2 mb-3" onSubmit={(e) => { e.preventDefault(); void load(null, null, false); }} data-track-ignore>
         <input type="search" value={name} onChange={(e) => setName(e.target.value)} placeholder="event name, e.g. apply_click" aria-label="Event name"
           className="h-8 w-64 max-w-full rounded-md border border-border bg-background px-2 text-xs text-foreground" />
         <button type="submit" className="h-8 px-3 rounded-md bg-primary text-primary-foreground text-xs font-semibold">Show</button>
       </form>
-      {state.error ? <Failed error={state.error} onRetry={() => void load(null, false)} /> : null}
+      {state.v1 ? <p className="text-xs text-muted-foreground mb-2" data-raw-reader="v1">Paged by v1's time cursor: the keyset reader (raw_page) is not on the server yet.</p> : null}
+      {state.error ? <Failed error={state.error} onRetry={() => void load(null, null, false)} /> : null}
       {!state.error && !state.loading && data.length === 0 ? <Empty /> : null}
       {data.length ? (
-        <DataTable name="raw_events" dense data={data} limit={RAW_PAGE} columns={[
+        <DataTable name="raw_events" dense data={data} limit={RAW_PAGE * 10} columns={[
           { key: "at", label: "When", render: (r) => timeIn(r.at, tz) }, { key: "name", label: "Event" }, { key: "route", label: "Page", drill: (r) => drillTo.route(r.route) }, { key: "element", label: "Element" },
           { key: "target_id", label: "Target" }, { key: "visitor_id", label: "Visitor", render: (r) => String(r.visitor_id ?? "").slice(0, 8), drill: (r) => (r.visitor_id ? { who: `v:${String(r.visitor_id)}`, s: "members" } : null) },
           { key: "user_id", label: "Member", render: (r) => String(r.user_id ?? "").slice(0, 8), drill: (r) => (r.user_id ? { who: `u:${String(r.user_id)}`, s: "members" } : null) },
@@ -1145,10 +1260,10 @@ export function RawEvents({ q, invoke, tz }: SectionProps) {
         ]} />
       ) : null}
       {state.loading ? <Loading rows={2} /> : null}
-      {!state.done && data.length ? (
-        <button type="button" className="mt-2 text-xs text-primary hover:underline" onClick={() => void load(String(data[data.length - 1].at), true)}>Load older</button>
+      {more && data.length && !state.loading ? (
+        <button type="button" className="mt-2 text-xs text-primary hover:underline" data-raw-more onClick={() => void load(state.next, state.v1Before, true)}>Load older</button>
       ) : null}
+      {data.length ? <p className="text-xs text-muted-foreground mt-1" data-raw-count>{fmt(data.length)} row(s) shown{more ? "" : ", the last page"}.</p> : null}
     </Panel>
   );
 }
-

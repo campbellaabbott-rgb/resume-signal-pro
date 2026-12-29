@@ -1,0 +1,82 @@
+{
+  "generated": "2026-12-29",
+  "files": 373,
+  "elements": 1528,
+  "silent": 0,
+  "by_kind": {
+    "unrecorded": 0,
+    "nameless": 0,
+    "search_value": 0,
+    "private_value": 0,
+    "unknown": 0
+  },
+  "allowed": 14,
+  "allowlist": [
+    {
+      "file": "src/pages/admin/",
+      "reason": "The owner's own dashboards: track() records nothing on /admin (isOwnerPath), by design."
+    },
+    {
+      "file": "src/pages/AnalyticsDashboard.tsx",
+      "reason": "The owner's classic /analytics: never recorded (isOwnerPath)."
+    },
+    {
+      "file": "src/pages/ErrorDashboard.tsx",
+      "reason": "The owner's /errors: never recorded (isOwnerPath)."
+    },
+    {
+      "file": "src/pages/HealthCheck.tsx",
+      "reason": "The owner's /health-check: never recorded (isOwnerPath)."
+    },
+    {
+      "file": "src/pages/ScanMetrics.tsx",
+      "reason": "The owner's /scan-metrics: never recorded (isOwnerPath)."
+    },
+    {
+      "file": "src/pages/AdminClaims.tsx",
+      "reason": "The owner's /admin/claims: never recorded (isOwnerPath)."
+    },
+    {
+      "file": "src/components/dashboard/",
+      "reason": "Parts of the owner's dashboards (AdminAuthGate and the classic charts): never recorded (isOwnerPath)."
+    },
+    {
+      "file": "src/components/ui/",
+      "kind": "unrecorded",
+      "reason": "The primitives themselves: their handlers are the props a page hands them, and each page's use is judged where it is written."
+    },
+    {
+      "file": "src/test/",
+      "reason": "Tests render fixtures, not the site a visitor uses."
+    },
+    {
+      "file": "src/pages/Account.tsx",
+      "kind": "unrecorded",
+      "tag": "main",
+      "reason": "A delegate: <main onClick> watches the links inside it (onLinkClick), and each of those links records its own click."
+    },
+    {
+      "file": "src/pages/ResumeBuilder.tsx",
+      "kind": "search_value",
+      "reason": "Résumé content (the person's own location): never recorded, by the legal line. Its id is builder-contact-location, which C-05 stopped counting as a search box."
+    },
+    {
+      "file": "src/components/builder/ExperienceEditor.tsx",
+      "kind": "search_value",
+      "reason": "Résumé content (where a person worked): never recorded, by the legal line (C-05)."
+    }
+  ],
+  "valued": 16,
+  "valued_files": [
+    "src/components/JobsCommandPalette.tsx",
+    "src/components/account/CompaniesYouFollow.tsx",
+    "src/components/account/MorningQueuePanel.tsx",
+    "src/components/home/HomeSearchHero.tsx",
+    "src/components/jobs/company/CompanyEmptyState.tsx",
+    "src/pages/Explore.tsx",
+    "src/pages/JobAlertsPage.tsx",
+    "src/pages/JobWidgetPage.tsx",
+    "src/pages/Jobs.tsx"
+  ],
+  "spread": 1
+}

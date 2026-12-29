@@ -50,6 +50,17 @@ let pageEvents = 0;
 export const EVENT_MAX_CHARS = 8_000;
 /** Events the bounded queue pushed out while it could not send: reported once a send gets through (C-03). */
 let queueDropped = 0;
+/**
+ * Sent against stored (analytics round 2): every batch says how many event ids
+ * it carries (ctx.sent), so the writer can tally what was sent beside what it
+ * kept. A batch the server refused for good (400, 413: it is not sent again)
+ * is counted here and reported as track_send_refused {events, batches,
+ * by_status} once a later send is stored (200/202), never on a refusal (a
+ * report that is itself refused would loop).
+ */
+let refusedEvents = 0;
+let refusedBatches = 0;
+let refusedBy: Record<string, number> = {};
 
 export interface TrackOptions {
   /** A stable control name (data-track), or role:name. */
@@ -284,8 +295,9 @@ function schedule(): void {
   }, wait);
 }
 
-function ctxOf(basis: AnalyticsBasis, vid: string, ses: string, beacon: boolean): Record<string, unknown> {
-  const c: Record<string, unknown> = { visitorId: vid, sessionId: ses, consent: basis, sentAt: Date.now() };
+function ctxOf(basis: AnalyticsBasis, vid: string, ses: string, beacon: boolean, sent: number): Record<string, unknown> {
+  // `sent` first: track-event reads it from the head of a body too large to parse.
+  const c: Record<string, unknown> = { sent, visitorId: vid, sessionId: ses, consent: basis, sentAt: Date.now() };
   if (beacon && state.token) c.token = state.token;
   try {
     c.webdriver = navigator.webdriver === true;
@@ -326,6 +338,11 @@ function wire(e: QueuedEvent): Record<string, unknown> {
 function settle(batch: QueuedEvent[], status: number): void {
   for (const e of batch) state.inFlight.delete(e.id);
   const done = status === 200 || status === 202 || status === 400 || status === 413;
+  if (status === 400 || status === 413) {
+    refusedEvents += batch.length;
+    refusedBatches++;
+    refusedBy[String(status)] = (refusedBy[String(status)] ?? 0) + batch.length;
+  }
   if (done) {
     const ids = new Set(batch.map((e) => e.id));
     state.queue = state.queue.filter((e) => !ids.has(e.id));
@@ -341,6 +358,13 @@ function settle(batch: QueuedEvent[], status: number): void {
       const dropped = queueDropped;
       queueDropped = 0;
       track("track_queue_dropped", { props: { dropped } });
+    }
+    if ((status === 200 || status === 202) && refusedBatches > 0) {
+      const props = { events: refusedEvents, batches: refusedBatches, by_status: refusedBy };
+      refusedEvents = 0;
+      refusedBatches = 0;
+      refusedBy = {};
+      track("track_send_refused", { props });
     }
   } else {
     state.failures++;
@@ -366,7 +390,7 @@ export async function flush(opts: { beacon?: boolean } = {}): Promise<void> {
     const batch = nextBatch();
     if (!batch.length) return;
     const first = batch[0];
-    const body = JSON.stringify({ v: 1, ctx: ctxOf(first.basis, first.vid, first.ses, !!opts.beacon), events: batch.map(wire) });
+    const body = JSON.stringify({ v: 1, ctx: ctxOf(first.basis, first.vid, first.ses, !!opts.beacon, batch.length), events: batch.map(wire) });
     if (opts.beacon) {
       // The page may be going away: every batch starts now, none waits for
       // the one before. An answer settles it as usual; no answer leaves a
@@ -472,6 +496,9 @@ export function __resetForTests(): void {
   state.loaded = false;
   pageEvents = 0;
   queueDropped = 0;
+  refusedEvents = 0;
+  refusedBatches = 0;
+  refusedBy = {};
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = null;
   sending.clear();

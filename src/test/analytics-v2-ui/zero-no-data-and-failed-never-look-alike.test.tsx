@@ -73,16 +73,18 @@ describe("on the page", () => {
     expect(container.querySelector("[data-compare-range]")).toBeNull();
   });
 
-  it("a view the server does not offer yet shows 'not available yet', not an error", async () => {
+  it("visits the server did not send read 'no data', not an error and not a 0 (round 2: the sessions part of all)", async () => {
     const { container } = renderAt("?s=overview", server());
-    await waitFor(() => expect(container.querySelector('[data-state="unavailable"][data-view="sessions"]')).not.toBeNull());
-    expect(container.querySelector('#future-sessions [data-state="error"]')).toBeNull();
+    await waitFor(() => expect(container.querySelector('#sessions [data-sessions="sessions"] [data-stat="absent"]')).not.toBeNull());
+    expect(container.querySelector('#sessions [data-state="error"]')).toBeNull();
+    expect(text(container.querySelector("#sessions"))).toContain("no data");
   });
 
-  it("the same slot fills in once the server offers the view", async () => {
-    const { container } = renderAt("?s=overview", server({ sessions: { visits: 83, bounce_rate: 0.4, by_length: [{ bucket: "0-10s", visits: 30 }] } }));
-    await waitFor(() => expect(container.querySelector('[data-table="sessions_by_length"]')).not.toBeNull());
-    expect(text(container.querySelector("#future-sessions"))).toContain("83");
+  it("the same card fills in once the server sends its visits", async () => {
+    const all = { ...ALL, sessions: { sessions: 83, with_page_view: 80, bounces: 32, bounce_rate: 0.4, by_source: [], by_device: [], distribution: { median_s: 12.5, p90_s: 300, events_per_session_median: 6, buckets: [{ bucket: "1-10s", sessions: 30 }] }, list: [] } };
+    const { container } = renderAt("?s=overview", server({ all }));
+    await waitFor(() => expect(text(container.querySelector('#sessions [data-sessions="sessions"] [data-kpi-value]'))).toBe("83"));
+    expect(text(container.querySelector('#sessions [data-sessions="bounce_rate"] [data-kpi-value]'))).toBe("40");
   });
 
   it("the rollup check that fails shows its error, not a skeleton forever", async () => {

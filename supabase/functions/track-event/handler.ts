@@ -15,12 +15,17 @@ import { regionAnswer } from "./region.ts";
 
 // 2026-12-27.1: first build (feat/1227-user-analytics).
 // 2026-12-28.1: a job's, company's or search's own id is kept as sent, not masked as a number (validate.ts targetIdOf, C-01).
-export const FN_BUILD = "track-event.2026-12-28.1";
+// 2026-12-29.1: sent against stored (analytics round 2). The writer is handed the page's own count of the
+//   batch's ids and what validation dropped (p_meta); a batch refused before the writer is tallied by reason
+//   (analytics_ingest_refused), summed in memory and written at most once per REFUSAL_FLUSH_MS per isolate.
+export const FN_BUILD = "track-event.2026-12-29.1";
 
 /** One address's events an hour, held in the database across isolates. */
 export const ADDRESS_HOUR_CAP = 3000;
 /** One address's events a minute, held in this isolate's memory: the burst bound before any database call. */
 export const ADDRESS_MINUTE_CAP = 300;
+/** Refusals are summed in memory and written at most this often per isolate (a burst of bad or refused batches must not become a burst of writes). */
+export const REFUSAL_FLUSH_MS = 10_000;
 
 export const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -88,9 +93,42 @@ function bearerOf(h: Headers): string | null {
   return m ? m[1] : null;
 }
 
+/**
+ * A writer that does not take p_meta yet (track-event deployed before the
+ * round-2 migration applied): PostgREST names the missing function or the
+ * unknown argument. The batch is then written without it, never lost.
+ */
+export function noMetaYet(message: string): boolean {
+  return /p_meta|could not find the function|function public\.analytics_ingest\(.*\) does not exist|PGRST202/i.test(message);
+}
+
 export function makeHandler(deps: Deps, limiter = new MinuteLimiter()) {
   const userCache = new Map<string, { user: string | null; until: number }>();
   const now = () => (deps.now ? deps.now() : Date.now());
+  // Refusals not yet written, by reason: one write per reason per REFUSAL_FLUSH_MS at most. What an
+  // isolate holds when it is stopped is lost (at most REFUSAL_FLUSH_MS of refusals): the tally is a floor.
+  const pending = new Map<string, { batches: number; events: number }>();
+  let flushedAt = 0;
+  function refuse(reason: string, events: number): void {
+    const p = pending.get(reason) ?? { batches: 0, events: 0 };
+    p.batches++;
+    p.events += Math.max(0, events);
+    pending.set(reason, p);
+  }
+  async function flushRefusals(): Promise<void> {
+    if (!pending.size || now() - flushedAt < REFUSAL_FLUSH_MS) return;
+    flushedAt = now();
+    const due = [...pending];
+    pending.clear();
+    await Promise.all(due.map(async ([reason, p]) => {
+      try {
+        const { error } = await deps.rpc("analytics_ingest_refused", { p_reason: reason, p_batches: p.batches, p_events: p.events });
+        if (error) console.error(`[TRACK-EVENT] refusal tally failed: ${error.message}`);
+      } catch (e) {
+        console.error("[TRACK-EVENT] refusal tally failed:", e instanceof Error ? e.message : e);
+      }
+    }));
+  }
 
   async function memberOf(tokens: Array<string | null>): Promise<string | null> {
     for (const t of tokens) {
@@ -126,19 +164,32 @@ export function makeHandler(deps: Deps, limiter = new MinuteLimiter()) {
     const parsed = parseBatch(text, t);
     if (parsed.ok === false) {
       const bad = parsed as Extract<typeof parsed, { ok: false }>;
+      refuse(bad.reason, bad.events);
+      await flushRefusals();
       return json(bad.status, { error: bad.error });
     }
     const { ctx, events, dropped } = parsed as Extract<typeof parsed, { ok: true }>;
 
     const bucket = await deps.bucketOf(addressOf(req.headers));
-    if (!limiter.take(bucket, events.length, t)) return json(429, { error: "slow down", recorded: 0 });
+    if (!limiter.take(bucket, events.length, t)) {
+      refuse("minute_limit", ctx.sent ?? events.length + dropped);
+      await flushRefusals();
+      return json(429, { error: "slow down", recorded: 0 });
+    }
+    await flushRefusals();
 
     const userId = await memberOf([bearerOf(req.headers), ctx.token]);
 
     const rows = shapeRows(events, ctx, userId, req.headers);
-    const { data, error } = await deps.rpc("analytics_ingest", { p_events: rows, p_bucket: bucket, p_hour_cap: ADDRESS_HOUR_CAP });
+    const meta = { sent: ctx.sent, invalid: dropped };
+    let { data, error } = await deps.rpc("analytics_ingest", { p_events: rows, p_bucket: bucket, p_hour_cap: ADDRESS_HOUR_CAP, p_meta: meta });
+    if (error && noMetaYet(error.message)) {
+      ({ data, error } = await deps.rpc("analytics_ingest", { p_events: rows, p_bucket: bucket, p_hour_cap: ADDRESS_HOUR_CAP }));
+    }
     if (error) {
       console.error(`[TRACK-EVENT] ingest failed: ${error.message}`);
+      refuse("write_failed", ctx.sent ?? events.length + dropped);
+      await flushRefusals();
       return json(500, { error: "could not record" });
     }
     const r = (data ?? {}) as { recorded?: number; duplicate?: number; limited?: number };
