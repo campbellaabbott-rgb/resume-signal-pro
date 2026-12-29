@@ -19,7 +19,8 @@ import { installWindowCrashReporting } from "./lib/client-crash-report";
 // widget's frame (/embed/) takes the theme its address names, light unless
 // dark, and remembers nothing: a partner's light board must not turn this
 // site light, or show the QA switch, on the visitor's next visit.
-const embedded = window.location.pathname.startsWith("/embed/");
+// Case-insensitive, like the router (/Embed/jobs is the same board).
+const embedded = /^\/embed\//i.test(window.location.pathname);
 applyTheme(embedded ? embedTheme(window.location.search) : resolveTheme(window.location.search));
 
 // The prerendered company lander carries the employer's name in its <h1>.
@@ -62,7 +63,7 @@ createRoot(mountBesidePrerendered(document, document.getElementById("root")!)).r
 // ARE still recorded, on the law's rule for no choice (src/lib/analytics/core.ts):
 // where a yes is required, cookieless (an id in the tab's memory, nothing
 // stored); where none is, as on any page.
-if (!window.location.pathname.startsWith("/embed/")) {
+if (!embedded) {
   void import("./components/ConsentBanner").then((m) => m.mountConsentBanner()).catch(() => undefined);
 }
 

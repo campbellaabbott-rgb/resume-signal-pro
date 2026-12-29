@@ -19,9 +19,10 @@ import { SkipLinkFallback } from "./components/SkipLinkFallback";
 const AnalyticsRoot = lazy(() => import("./lib/analytics/AnalyticsRoot").then((m) => ({ default: m.AnalyticsRoot })));
 const EmbedJobs = lazy(() => import("./pages/EmbedJobs"));
 
-/** The board's own address, with or without a trailing slash: the one address this shell serves. */
+/** The board's own address, with or without a trailing slash, in any case (the router matches /Embed/jobs too): the one address this shell serves. */
 export function isEmbedBoardPath(pathname: string): boolean {
-  return pathname === "/embed/jobs" || pathname === "/embed/jobs/";
+  const p = pathname.toLowerCase();
+  return p === "/embed/jobs" || p === "/embed/jobs/";
 }
 
 const EmbedApp = () => (

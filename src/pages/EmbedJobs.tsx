@@ -39,6 +39,7 @@ import {
   WIDGET_LIST_ROWS_MAX, widgetPoweredByHref, widgetUtmSource,
 } from "@/lib/job-widget";
 import { listHasToken } from "@/lib/second-chance-list";
+import { embedLang } from "@/i18n/embed-langs";
 
 type Row = ListingJob;
 type Load =
@@ -79,7 +80,6 @@ const LIST_ROWS_MAX = WIDGET_LIST_ROWS_MAX;
 const LIST_MARK = "%%LIST%%";
 
 /** The site's nine languages, as an address may name them. */
-const LANGS: Record<string, string> = { en: "en", "en-gb": "en-GB", de: "de", es: "es", fr: "fr", hi: "hi", nl: "nl", pt: "pt", tl: "tl" };
 
 /** The frame id embed.js passes, so a page with several boards sizes the right one. */
 export function frameId(sp: URLSearchParams): string {
@@ -123,7 +123,8 @@ export default function EmbedJobs() {
   }, [theme]);
 
   useEffect(() => {
-    const lng = LANGS[cfg.lang];
+    // The same map src/i18n/index.ts reads at init (src/i18n/embed-langs.ts), so this is usually a no-op; nothing is stored.
+    const lng = embedLang(cfg.lang);
     if (lng && i18n.language !== lng) void i18n.changeLanguage(lng);
   }, [cfg.lang, i18n]);
 

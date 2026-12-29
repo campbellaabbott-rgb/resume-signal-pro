@@ -19,9 +19,14 @@
  * The board sizes itself to its rows; the div's own content (a link to the
  * same jobs) is what a reader without scripts sees, and what every reader sees
  * until the board has drawn itself: the frame stays hidden until its first
- * height message, then takes the link's place. A frame that has not spoken in
- * 12 seconds (blocked, offline, a strict policy) is taken away and the link
- * stays. A browser too old for the board (no module scripts) keeps the link. A div added to the page
+ * height message, then takes the link's place. The link is hidden then, not
+ * removed (hidden attribute: not read aloud), so a copied board still carries
+ * it. A frame that has not spoken in 12 seconds (slow, blocked, offline, a
+ * strict policy) leaves the link in view and stays in place, hidden and flat:
+ * a slow one that speaks later still takes the link's place, and a blocked
+ * one never shows. A frame that fails to load at all (its error event) is
+ * taken away, and the link stays.
+ * A browser too old for the board (no module scripts) keeps the link. A div added to the page
  * later (a page builder, a tab that renders on click), a div that gains the
  * class later, and a copy of a mounted div (a page builder's clone) become
  * boards too. A board taken off the page is forgotten.
@@ -44,7 +49,7 @@
   try { if (!("noModule" in document.createElement("script"))) return; } catch (e) { return; }
   /** The tallest a frame may grow: a list board pages to 100 rows, about 11,500 px on a phone. */
   var MAX_HEIGHT = 20000;
-  /** How long a frame has to draw itself before the link is left in its place. */
+  /** How long a frame has to draw itself before the board is marked slow (the link stays; the frame may still speak). */
   var FIRST_WORD_MS = 12000;
 
   // No prototype: an id from a message or an attribute ("__proto__") can only name a frame we made.
@@ -90,38 +95,70 @@
     // A frame from an earlier mount of this div (a clone's copy of it) goes; the link stays until the new one speaks.
     var old = div.getElementsByTagName("iframe");
     for (var o = old.length - 1; o >= 0; o--) if (old[o].parentNode === div) div.removeChild(old[o]);
+    // A copy of a board that had shown carries its link hidden: it is in view again until this frame speaks.
+    div.removeAttribute("data-rb-slow");
+    for (var c = div.firstChild; c; c = c.nextSibling) {
+      if (c.nodeType === 1 && c.hasAttribute("data-rb-fallback")) { c.removeAttribute("hidden"); c.style.display = ""; c.removeAttribute("data-rb-fallback"); }
+    }
     div.appendChild(f);
     wait(div, f, id);
   }
 
+  function unobserve(f) {
+    if (f.__rbIo) { f.__rbIo.disconnect(); f.__rbIo = null; }
+  }
+
   // The 12 seconds start once the board is near the screen (a lazy frame further down has not begun to load).
+  // At 12 s nothing is taken away: the link is still in view and the hidden frame keeps listening, so a slow
+  // board that speaks later still takes the link's place. The div is marked slow, for the page's own styles.
   function wait(div, f, id) {
     var start = function () {
+      unobserve(f);
       if (f.__rbTimer || f.__rbShown) return;
       f.__rbTimer = setTimeout(function () {
+        f.__rbTimer = null;
+        unobserve(f);
         if (f.__rbShown) return;
-        if (frames[id] === f) delete frames[id];
-        if (f.parentNode) f.parentNode.removeChild(f);
-        if (div.getAttribute("data-rb-mounted") === id) div.setAttribute("data-rb-mounted", "failed");
+        if (div.getAttribute("data-rb-mounted") === id) div.setAttribute("data-rb-slow", "");
       }, FIRST_WORD_MS);
     };
+    // A frame that could not load at all (its error event): taken away, the link stays, a later scan may retry.
+    f.addEventListener("error", function () {
+      if (f.__rbShown) return;
+      if (f.__rbTimer) { clearTimeout(f.__rbTimer); f.__rbTimer = null; }
+      unobserve(f);
+      if (frames[id] === f) delete frames[id];
+      if (f.parentNode) f.parentNode.removeChild(f);
+      if (div.getAttribute("data-rb-mounted") === id) div.setAttribute("data-rb-mounted", "failed");
+    });
     if (typeof IntersectionObserver === "undefined") { start(); return; }
     var io = new IntersectionObserver(function (entries) {
-      for (var i = 0; i < entries.length; i++) if (entries[i].isIntersecting) { io.disconnect(); start(); return; }
+      for (var i = 0; i < entries.length; i++) if (entries[i].isIntersecting) { start(); return; }
     }, { rootMargin: "200px" });
+    f.__rbIo = io;
     io.observe(div);
   }
 
-  // The first height message: the frame has drawn itself, so it takes the link's place.
+  // The first height message: the frame has drawn itself, so it takes the link's place. The link is hidden,
+  // not removed (the hidden attribute: out of view and not read aloud), so a copy of the board still carries it.
   function show(f) {
     if (f.__rbShown) return;
     f.__rbShown = true;
-    if (f.__rbTimer) clearTimeout(f.__rbTimer);
+    if (f.__rbTimer) { clearTimeout(f.__rbTimer); f.__rbTimer = null; }
+    unobserve(f);
     var div = f.parentNode;
     if (div) {
-      var kids = [];
-      for (var c = div.firstChild; c; c = c.nextSibling) if (c !== f) kids.push(c);
-      for (var k = 0; k < kids.length; k++) div.removeChild(kids[k]);
+      div.removeAttribute("data-rb-slow");
+      for (var c = div.firstChild; c; c = c.nextSibling) {
+        if (c === f) continue;
+        if (c.nodeType === 1) { c.setAttribute("hidden", ""); c.style.display = "none"; c.setAttribute("data-rb-fallback", ""); }
+        else if (c.nodeType === 3 && /\S/.test(c.nodeValue || "")) {
+          // Bare text (no element to hide) goes into one, hidden the same way.
+          var span = document.createElement("span");
+          span.setAttribute("hidden", ""); span.style.display = "none"; span.setAttribute("data-rb-fallback", "");
+          div.insertBefore(span, c); span.appendChild(c); c = span;
+        }
+      }
     }
     f.style.visibility = "visible";
   }

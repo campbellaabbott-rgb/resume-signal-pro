@@ -6,9 +6,12 @@
  *   - public/embed.js grows a frame up to 20,000 px (a list board pages to 100
  *     rows: about 11,400 px on a 360 px phone), not 4,000;
  *   - the frame stays hidden and flat, the div's own link in view, until the
- *     frame's first height message; then the frame shows and the link goes. A
- *     frame silent for 12 s once near the screen is taken away, the link
- *     stays, and a later scan may try again;
+ *     frame's first height message; then the frame shows and the link is
+ *     hidden (the hidden attribute, kept in the div, so a copy carries it). A
+ *     frame silent for 12 s once near the screen leaves the link in view and
+ *     stays in place, hidden: one that speaks later still takes the link's
+ *     place (round 4). Only its error event takes it away. The near-the-screen
+ *     watcher is disconnected once the clock starts, on show and at 12 s;
  *   - embed.js always names the theme (light unless data-theme="dark"), and
  *     the frame's first paint takes it without remembering it (main.tsx,
  *     src/lib/theme.ts embedTheme);
@@ -110,31 +113,121 @@ describe("the frame shows only once it has drawn itself", () => {
     speak(f, 400);
     expect(f.style.visibility).toBe("visible");
     expect(f.style.height).toBe("400px");
-    expect(document.getElementById("fallback")).toBeNull();
-    expect(f.parentElement!.children).toHaveLength(1);
+    // The link is hidden, not removed: out of view and out of the reading order, still in the div.
+    const link = document.getElementById("fallback")!;
+    expect(link.parentElement).toBe(f.parentElement);
+    expect(link.hidden).toBe(true);
+    expect(link.style.display).toBe("none");
+    expect(link.getAttribute("href")).toBe("https://resumebooster.work/jobs");
   });
 
-  it("a frame silent for 12 seconds is taken away and the link stays; one that spoke stays", () => {
+  it("bare text in the div is hidden in a span the same way, and a copy of a shown board shows its link again", () => {
+    document.body.innerHTML = `<div class="${WIDGET_CLASS}" id="a">Jobs at <a href="https://resumebooster.work/jobs" id="fallback">Resume Booster</a></div>`;
+    const api = embed()!;
+    const f = document.querySelector("iframe")!;
+    speak(f, 300);
+    const div = document.getElementById("a")!;
+    const span = div.querySelector("span[data-rb-fallback]") as HTMLElement;
+    expect(span.hidden).toBe(true);
+    expect(span.textContent).toBe("Jobs at ");
+    // A page builder's clone: its link is in view again until its own frame speaks.
+    const copy = div.cloneNode(true) as HTMLElement;
+    copy.id = "b";
+    document.body.appendChild(copy);
+    api.scan();
+    // (By tag: two elements now share the id, and jsdom's id lookup finds the original's.)
+    const link = copy.querySelector<HTMLElement>("a")!;
+    expect((copy.querySelector("span") as HTMLElement).hidden).toBe(false);
+    expect(link.hidden).toBe(false);
+    expect(link.style.display).toBe("");
+    expect(copy.querySelectorAll("iframe")).toHaveLength(1);
+    expect(copy.querySelector("iframe")!.style.visibility).toBe("hidden");
+  });
+
+  it("at 12 seconds the link stays in view and the hidden frame stays; one that speaks later still takes the link's place", () => {
     vi.useFakeTimers();
-    document.body.innerHTML = `<div class="${WIDGET_CLASS}" id="dead"><a href="https://resumebooster.work/jobs" id="fallback">Jobs</a></div><div class="${WIDGET_CLASS}" id="live"><a href="#">x</a></div>`;
+    document.body.innerHTML = `<div class="${WIDGET_CLASS}" id="slow"><a href="https://resumebooster.work/jobs" id="fallback">Jobs</a></div><div class="${WIDGET_CLASS}" id="live"><a href="#">x</a></div>`;
     const api = embed()!;
     const live = document.querySelector<HTMLIFrameElement>("#live > iframe")!;
+    const slow = document.querySelector<HTMLIFrameElement>("#slow > iframe")!;
     expect(api.count()).toBe(2);
     vi.advanceTimersByTime(5000);
     speak(live, 300);
-    vi.advanceTimersByTime(6999);
-    expect(document.querySelector("#dead > iframe")).not.toBeNull();
-    vi.advanceTimersByTime(1);
-    expect(document.querySelector("#dead > iframe")).toBeNull();
-    expect(document.getElementById("fallback")!.textContent).toBe("Jobs");
-    expect(document.getElementById("dead")!.getAttribute("data-rb-mounted")).toBe("failed");
-    expect(document.querySelector("#live > iframe")).toBe(live);
+    vi.advanceTimersByTime(7000);
+    // 12 s: nothing is taken away. The link is in view, the frame is still there, hidden and flat.
+    expect(document.querySelector("#slow > iframe")).toBe(slow);
+    expect(slow.style.visibility).toBe("hidden");
+    expect(slow.style.height).toBe("0px");
+    const link = document.getElementById("fallback")!;
+    expect(link.hidden).toBe(false);
+    expect(link.style.display).toBe("");
+    expect(document.getElementById("slow")!.getAttribute("data-rb-mounted")).not.toBe("failed");
+    expect(document.getElementById("slow")!.hasAttribute("data-rb-slow")).toBe(true);
+    expect(api.count()).toBe(2);
     expect(live.style.visibility).toBe("visible");
-    expect(api.count()).toBe(1);
-    // A later scan (a second copy of the script) tries the failed board again.
+    // A scan does not mount it twice.
+    api.scan();
+    expect(document.querySelectorAll("#slow > iframe")).toHaveLength(1);
+    // The late speaker, at 30 s, still replaces the link.
+    vi.advanceTimersByTime(18000);
+    speak(slow, 500);
+    expect(slow.style.visibility).toBe("visible");
+    expect(slow.style.height).toBe("500px");
+    expect(link.hidden).toBe(true);
+    expect(document.getElementById("slow")!.hasAttribute("data-rb-slow")).toBe(false);
+  });
+
+  it("a frame that fails to load (its error event) is taken away, the link stays, and a later scan tries again", () => {
+    document.body.innerHTML = `<div class="${WIDGET_CLASS}" id="dead"><a href="https://resumebooster.work/jobs" id="fallback">Jobs</a></div>`;
+    const api = embed()!;
+    const f = document.querySelector("iframe")!;
+    f.dispatchEvent(new Event("error"));
+    expect(document.querySelector("#dead > iframe")).toBeNull();
+    expect(document.getElementById("fallback")!.hidden).toBe(false);
+    expect(document.getElementById("dead")!.getAttribute("data-rb-mounted")).toBe("failed");
+    expect(api.count()).toBe(0);
     api.scan();
     expect(document.querySelectorAll("#dead > iframe")).toHaveLength(1);
-    expect(document.getElementById("fallback")).not.toBeNull();
+  });
+});
+
+describe("the near-the-screen watcher is let go", () => {
+  const made: Array<{ disconnect: ReturnType<typeof vi.fn>; fire: (hit: boolean) => void }> = [];
+  const real = (window as unknown as { IntersectionObserver?: unknown }).IntersectionObserver;
+  beforeEach(() => {
+    made.length = 0;
+    (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver = class {
+      disconnect = vi.fn();
+      cb: (e: Array<{ isIntersecting: boolean }>) => void;
+      constructor(cb: (e: Array<{ isIntersecting: boolean }>) => void) {
+        this.cb = cb;
+        made.push({ disconnect: this.disconnect, fire: (hit) => this.cb([{ isIntersecting: hit }]) });
+      }
+      observe() {}
+    };
+  });
+  afterEach(() => { (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver = real; });
+
+  it("when the frame speaks before it is near the screen", () => {
+    document.body.innerHTML = `<div class="${WIDGET_CLASS}"><a href="#">Jobs</a></div>`;
+    embed();
+    expect(made).toHaveLength(1);
+    expect(made[0].disconnect).not.toHaveBeenCalled();
+    speak(document.querySelector("iframe")!, 300);
+    expect(made[0].disconnect).toHaveBeenCalled();
+  });
+
+  it("when it comes near the screen, and the clock runs out", () => {
+    vi.useFakeTimers();
+    document.body.innerHTML = `<div class="${WIDGET_CLASS}"><a href="#">Jobs</a></div>`;
+    embed();
+    made[0].fire(false);
+    expect(made[0].disconnect).not.toHaveBeenCalled();
+    made[0].fire(true);
+    expect(made[0].disconnect).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(12000);
+    // Nothing left to let go twice, and nothing thrown.
+    expect(made[0].disconnect).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -223,6 +316,9 @@ describe("the frame's shell carries only the board", () => {
   it("is picked for the board's address only", () => {
     expect(isEmbedBoardPath("/embed/jobs")).toBe(true);
     expect(isEmbedBoardPath("/embed/jobs/")).toBe(true);
+    // In any case, as the router matches it (round 4, L6).
+    expect(isEmbedBoardPath("/Embed/jobs")).toBe(true);
+    expect(isEmbedBoardPath("/EMBED/JOBS/")).toBe(true);
     for (const p of ["/", "/jobs", "/embed/other", "/embed/jobsx"]) expect(isEmbedBoardPath(p), p).toBe(false);
     expect(readFileSync("src/main.tsx", "utf8")).toContain("{isEmbedBoardPath(window.location.pathname) ? <EmbedApp /> : <App />}");
   });

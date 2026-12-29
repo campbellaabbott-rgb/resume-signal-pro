@@ -262,7 +262,9 @@ describe("the site around it", () => {
     expect(readFileSync("src/components/Footer.tsx", "utf8")).not.toContain("/job-board-widget");
     expect(readFileSync("src/components/Header.tsx", "utf8")).toContain('{ to: "/job-board-widget", label: t("header.jobWidget", "Job board for your site"), icon: LayoutList }');
     // Nothing of ours inside someone else's page but the board.
-    expect(readFileSync("src/main.tsx", "utf8")).toContain('if (!window.location.pathname.startsWith("/embed/"))');
+    const main = readFileSync("src/main.tsx", "utf8");
+    expect(main).toContain("const embedded = /^\\/embed\\//i.test(window.location.pathname);");
+    expect(main).toContain("if (!embedded) {");
     expect(readFileSync("src/components/FloatingHelpButton.tsx", "utf8")).toContain('if (pathname.startsWith("/embed/")) return null;');
   });
 });
