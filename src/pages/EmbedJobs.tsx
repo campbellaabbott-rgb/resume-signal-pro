@@ -65,6 +65,15 @@ export default function EmbedJobs() {
   const utm = widgetUtmSource(cfg, cfg.host);
   const asked = useMemo(() => (anywhere ? { ...cfg, location: "" } : cfg), [cfg, anywhere]);
 
+  // The site's own palette is dark by default (index.css: ":root, [data-theme=dark]"), so a board asked
+  // for light must say so on the whole document, or the frame's page background stays dark around it.
+  const theme = cfg.theme === "dark" ? "dark" : "light";
+  useEffect(() => {
+    const html = document.documentElement;
+    html.setAttribute("data-theme", theme);
+    html.style.colorScheme = theme;
+  }, [theme]);
+
   useEffect(() => {
     const lng = LANGS[cfg.lang];
     if (lng && i18n.language !== lng) void i18n.changeLanguage(lng);
@@ -151,7 +160,7 @@ export default function EmbedJobs() {
   };
 
   return (
-    <div data-theme={cfg.theme === "dark" ? "dark" : undefined} className="bg-background text-foreground">
+    <div data-theme={theme} className="bg-background text-foreground">
       <SEO title={t("jobWidget.embed.metaTitle", "Jobs from Resume Booster")} description={t("jobWidget.embed.metaDescription", "Live jobs from employers' own career pages.")} path={EMBED_PATH} noIndex />
       <div ref={root} className="p-3 sm:p-4" data-embed-board="">
         <div className="mb-3 flex items-baseline justify-between gap-3">
