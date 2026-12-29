@@ -9,11 +9,23 @@ export const DEFAULT_TZ = "America/New_York";
 export const PRESETS = ["today", "7d", "30d", "90d", "custom"] as const;
 export type Preset = (typeof PRESETS)[number];
 
+// One formatter per zone and shape: building an Intl formatter costs far more than using one.
+const formatters = new Map<string, Intl.DateTimeFormat>();
+function formatter(kind: "full" | "day", tz: string): Intl.DateTimeFormat {
+  const key = `${kind}|${tz}`;
+  let f = formatters.get(key);
+  if (!f) {
+    f = kind === "full"
+      ? new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      : new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" });
+    formatters.set(key, f);
+  }
+  return f;
+}
+
 /** Minutes the zone is ahead of UTC at this instant. */
 export function offsetMinutes(tz: string, at: number): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
-  }).formatToParts(new Date(at));
+  const parts = formatter("full", tz).formatToParts(new Date(at));
   const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
   const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"), get("second"));
   return Math.round((asUtc - Math.floor(at / 1000) * 1000) / 60_000);
@@ -21,7 +33,7 @@ export function offsetMinutes(tz: string, at: number): number {
 
 /** The calendar day (YYYY-MM-DD) an instant falls on in the zone. */
 export function dayIn(tz: string, at: number): string {
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(at));
+  const parts = formatter("day", tz).formatToParts(new Date(at));
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
@@ -69,4 +81,92 @@ export function validTz(tz: string | null | undefined): string {
   } catch {
     return DEFAULT_TZ;
   }
+}
+
+/** The number of calendar days a preset covers (custom: from its dates). */
+export function presetDays(preset: Preset): number {
+  return preset === "today" ? 1 : preset === "30d" ? 30 : preset === "90d" ? 90 : 7;
+}
+
+/**
+ * The calendar days (in the zone) a range covers, oldest first: exactly the
+ * days the server groups `at AT TIME ZONE tz` into, so a chart can show a day
+ * with nothing as an explicit 0. A preset ends today; a custom range ends on
+ * its last chosen day.
+ */
+export function rangeDays(preset: Preset, tz: string, now: number, custom?: { from?: string; to?: string }): string[] {
+  const today = dayIn(tz, now);
+  let first: string, last: string;
+  if (preset === "custom" && custom?.from && /^\d{4}-\d{2}-\d{2}$/.test(custom.from)) {
+    first = custom.from;
+    last = custom.to && /^\d{4}-\d{2}-\d{2}$/.test(custom.to) ? custom.to : today;
+  } else {
+    first = addDays(today, -(presetDays(preset) - 1));
+    last = today;
+  }
+  const out: string[] = [];
+  for (let d = first; d <= last && out.length < 400; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+
+/** The UTC calendar days a range touches (for sources the server groups by UTC day). */
+export function utcDays(r: Range): string[] {
+  const out: string[] = [];
+  const last = new Date(Math.max(Date.parse(r.from), Date.parse(r.to) - 1)).toISOString().slice(0, 10);
+  for (let d = r.from.slice(0, 10); d <= last && out.length < 400; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+
+/**
+ * THE PERIOD TO COMPARE WITH, LIKE FOR LIKE. The same number of calendar days
+ * just before, starting at a midnight in the zone, and, for a preset that ends
+ * now, ending at the same time of day: 7d at 3 pm Saturday compares with the
+ * seven days before it up to 3 pm the Saturday before, not with seven full
+ * days. A custom range compares with the same number of whole days before it.
+ */
+export function comparisonRange(preset: Preset, tz: string, now: number, custom?: { from?: string; to?: string }): Range {
+  const days = rangeDays(preset, tz, now, custom);
+  const n = days.length;
+  const prevFirst = addDays(days[0], -n);
+  const from = midnightIn(tz, prevFirst);
+  if (preset === "custom" && custom?.from && /^\d{4}-\d{2}-\d{2}$/.test(custom.from)) {
+    return { from: new Date(from).toISOString(), to: new Date(midnightIn(tz, days[0])).toISOString() };
+  }
+  // Elapsed since today's midnight, laid on the same day n days back.
+  const today = days[days.length - 1];
+  const elapsed = now - midnightIn(tz, today);
+  const to = midnightIn(tz, addDays(today, -n)) + elapsed + 60_000;
+  return { from: new Date(from).toISOString(), to: new Date(to).toISOString() };
+}
+
+/** "Dec 21 – Dec 27, 2026" in the zone, from a range's instants (the end is exclusive). */
+export function describeRange(r: Range, tz: string): string {
+  const md = new Intl.DateTimeFormat("en-US", { timeZone: tz, month: "short", day: "numeric" });
+  const y = new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric" });
+  const a = new Date(Date.parse(r.from)), b = new Date(Date.parse(r.to) - 1);
+  const [ma, mb, ya, yb] = [md.format(a), md.format(b), y.format(a), y.format(b)];
+  if (ma === mb && ya === yb) return `${ma}, ${ya}`;
+  return ya === yb ? `${ma} – ${mb}, ${yb}` : `${ma}, ${ya} – ${mb}, ${yb}`;
+}
+
+/** A short zone name for labels: "EST", "GMT+5:30". */
+export function zoneLabel(tz: string, at: number): string {
+  try {
+    const p = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "short" }).formatToParts(new Date(at));
+    return p.find((x) => x.type === "timeZoneName")?.value ?? tz;
+  } catch {
+    return tz;
+  }
+}
+
+/** "Dec 21 – Dec 27, 2026" from the calendar days themselves (no zone arithmetic). */
+export function describeDays(days: string[]): string {
+  if (!days.length) return "";
+  const f = (d: string) => {
+    const [y, m, dd] = d.split("-").map(Number);
+    return { md: new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" }), y: String(y) };
+  };
+  const a = f(days[0]), b = f(days[days.length - 1]);
+  if (days.length === 1) return `${a.md}, ${a.y}`;
+  return a.y === b.y ? `${a.md} – ${b.md}, ${b.y}` : `${a.md}, ${a.y} – ${b.md}, ${b.y}`;
 }
