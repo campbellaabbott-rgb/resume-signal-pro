@@ -1,0 +1,6 @@
+{
+  "accountActivity": {
+    "deletedActivity": "También se borra tu registro de actividad: las páginas, los clics y las búsquedas que registramos para esta cuenta y los de los navegadores en los que iniciaste sesión.",
+    "exportCapped": "Tu registro de actividad es largo, así que el archivo contiene sus {{n}} eventos más recientes. Los eventos anteriores se siguen conservando y no están en este archivo."
+  }
+}

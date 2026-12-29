@@ -1,0 +1,6 @@
+{
+  "accountActivity": {
+    "deletedActivity": "Your activity record goes too: the pages, clicks and searches we recorded for this account, and those of the browsers you signed in on.",
+    "exportCapped": "Your activity record is long, so the file holds its newest {{n}} events. Older events are still kept and are not in this file."
+  }
+}

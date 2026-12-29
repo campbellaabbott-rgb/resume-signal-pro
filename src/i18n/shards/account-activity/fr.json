@@ -1,0 +1,6 @@
+{
+  "accountActivity": {
+    "deletedActivity": "Votre historique d'activité est aussi supprimé : les pages, clics et recherches que nous avons enregistrés pour ce compte, et ceux des navigateurs sur lesquels vous vous êtes connecté.",
+    "exportCapped": "Votre historique d'activité est long : le fichier contient ses {{n}} événements les plus récents. Les événements plus anciens restent conservés et ne figurent pas dans ce fichier."
+  }
+}

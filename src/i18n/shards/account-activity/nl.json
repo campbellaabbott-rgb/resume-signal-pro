@@ -1,0 +1,6 @@
+{
+  "accountActivity": {
+    "deletedActivity": "Ook je activiteitenoverzicht wordt verwijderd: de pagina's, klikken en zoekopdrachten die we voor dit account hebben vastgelegd, en die van de browsers waarin je was ingelogd.",
+    "exportCapped": "Je activiteitenoverzicht is lang, dus het bestand bevat de {{n}} nieuwste gebeurtenissen. Oudere gebeurtenissen blijven bewaard en staan niet in dit bestand."
+  }
+}

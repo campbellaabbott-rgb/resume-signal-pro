@@ -1,0 +1,6 @@
+{
+  "accountActivity": {
+    "deletedActivity": "O seu registo de atividade também é apagado: as páginas, os cliques e as pesquisas que registámos para esta conta e os dos navegadores em que iniciou sessão.",
+    "exportCapped": "O seu registo de atividade é longo, por isso o ficheiro contém os {{n}} eventos mais recentes. Os eventos mais antigos continuam guardados e não estão neste ficheiro."
+  }
+}

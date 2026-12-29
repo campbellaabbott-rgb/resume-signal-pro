@@ -62,6 +62,9 @@ export const SHARD_ROOT_KEYS: Readonly<Record<string, string>> = {
   // First-party analytics (feat/1227-user-analytics): the consent banner's EU
   // text and the Privacy page's "What we record" section.
   "analytics-privacy": "analyticsPrivacy",
+  // The account's activity record: what deleting takes, the export's cap, and
+  // the "My activity" card (feat/1229-account-erase-export, accounts-tools round 2).
+  "account-activity": "accountActivity",
 };
 
 export interface Shard {

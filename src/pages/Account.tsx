@@ -111,7 +111,7 @@ import { lastScanResumeToOffer, localScansToOffer } from "@/lib/account-history-
 import { LocalHistoryOffer } from "@/components/account/LocalHistoryOffer";
 import type { ScanHistoryEntry } from "@/hooks/use-scan-history";
 import { WithdrawalPanel } from "@/components/account/WithdrawalPanel";
-import { collectAccountExport, collectServerExport, exportGaps, type ExportClient } from "@/lib/account-export";
+import { collectAccountExport, collectServerExport, exportActivityCapped, exportGaps, type ExportClient } from "@/lib/account-export";
 import { savedOffersOf } from "@/lib/negotiation";
 import { deleteRefusalView, type DeleteRefusal, type DeleteRefusalView } from "@/lib/account-delete";
 import { trackedEmployerChip } from "@/lib/tracked-employer-chip";
@@ -1487,8 +1487,9 @@ function AccountPage() {
     const [records, serverRecords] = await Promise.all([
       collectAccountExport(supabase as unknown as ExportClient, uid),
       // What only the server can read (S14X-100): the documents made for the
-      // purchases, Pro grants, keys by prefix, mailbox proofs and the lists
-      // the address is on. Named as not included, with why, when it fails.
+      // purchases, Pro grants, keys by prefix, mailbox proofs, the lists the
+      // address is on and the activity record (accounts-tools round 2). Named
+      // as not included, with why, when it fails.
       collectServerExport((fn, o) => supabase.functions.invoke(fn, o)),
     ]);
     const payload = {
@@ -1517,8 +1518,9 @@ function AccountPage() {
     document.body.appendChild(a);
     try { a.click(); } finally { a.remove(); }
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
-    // What the card says: the parts the file could not hold (lib/account-export).
-    return { gaps: exportGaps(payload) };
+    // What the card says: the parts the file could not hold, and how many
+    // activity events it holds when the record is longer than it can (lib/account-export).
+    return { gaps: exportGaps(payload), activityCapped: exportActivityCapped(payload) };
   };
 
   const saveLabel = async (scanId: string) => {
