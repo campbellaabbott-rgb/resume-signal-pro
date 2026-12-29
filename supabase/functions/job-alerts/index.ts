@@ -54,7 +54,8 @@ import { ACCOUNT_COPY, CONFIRM_COPY, alertLanguage } from "./copy.ts";
 // 2026-12-20.1 (debug round, 2026-12-20): a mail call that throws is a refused send (given back, or the sign-up asked again), never the end of the run; an alert the run never reached is due the next hour; a U.S. ZIP is watched as its state.
 // 2026-12-22.1: re-stamp only; two commits after 89abf0e9 changed this function under the 12-20.1 stamp.
 // 2026-12-25.1 (owner 12-25, "more jobs in each email", feat/1225-digest-more-jobs): the alert mail lists up to 10 postings, as the saved-search digest now does: the new ones (the count, 10 shown, was 5), then "still open and matching your search" (the alert's own filters, not new, never mailed to it, newest first, 30 days), then "similar roles" (digest-more-jobs.ts widenTitleQuery), each recorded in job_alert_sent; still sent only when something is new; a plain-text part beside the HTML.
-const FN_BUILD = "job-alerts.2026-12-25.1";
+// 2026-12-27.1 (copy audit round 2, owner 12-27): the footer's seller line names "Resume Booster" and the support address (_shared/seller.ts; no postal address exists to print). The Terms and Privacy pages published with it date themselves by this build (docs/deploy-ledger.json datedAtDeploy).
+const FN_BUILD = "job-alerts.2026-12-27.1";
 const SITE_URL = "https://resumebooster.work";
 const FROM = "Resume Booster <reports@resumebooster.work>";
 const corsHeaders = {

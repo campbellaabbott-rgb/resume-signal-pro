@@ -66,7 +66,9 @@ import { oneClickHeaders, oneClickUrl, redirectToConfirm, unsubscribeParams, uns
 // and no response carries a marketing-state header.
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, mail lane): each recipient is checked against the do-not-mail list, fit is scored only against the owner's own scan, postings are dated by the calendar day, and every run is stamped.
-const FN_BUILD = "send-agent-digest.2026-11-12.1";
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+const FN_BUILD = "send-agent-digest.2026-12-27.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

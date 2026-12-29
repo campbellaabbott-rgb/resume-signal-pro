@@ -28,7 +28,7 @@
     "queueRetired": "Nicht gesendet: Der Agent ist abgeschaltet. Bewerben Sie sich selbst über den Link.",
     "queueGivenBack": "Diese Bewerbung wurde Ihrem Pass wieder gutgeschrieben.",
     "profileUploadedAndRead": "Gespeichert. Wir haben {{count}} Angaben aus Ihrem Lebenslauf übernommen. Prüfen Sie sie unten.",
-    "profileUploadedSaved": "Gespeichert. Ihr Lebenslauf ist angehängt und der Agent kann loslegen.",
+    "profileUploadedSaved": "Gespeichert. Ihr Lebenslauf ist an Ihr Bewerbungsprofil angehängt.",
     "agentProfileRetired": "Der Bewerbungsagent ist abgeschaltet, deshalb wird nichts hiervon an einen Arbeitgeber gesendet. Das sind die Antworten, die Sie für ihn gespeichert haben. Sie können sie unten zusammen mit Ihrem gespeicherten Lebenslauf löschen.",
     "profileNothingStored": "Für den Agenten ist nichts gespeichert.",
     "profileCvFile": "Gespeicherte Lebenslauf-Datei",

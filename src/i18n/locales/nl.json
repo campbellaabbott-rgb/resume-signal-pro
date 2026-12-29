@@ -61,7 +61,7 @@
     "noSignup": "Geen aanmelding nodig",
     "worksWithAny": "Werkt met elk cv",
     "actionableFixes": "Concrete verbeteringen inbegrepen",
-    "private": "100% privé",
+    "private": "Nooit verkocht · binnen {{days}} dagen gewist",
     "headline": {
       "get": "Het vacaturebord met",
       "recruiterGrade": "live vacatures rechtstreeks uit de wervingssystemen van werkgevers",
@@ -70,7 +70,7 @@
     "description": "Upload je cv en krijg ATS-geoptimaliseerde herschrijvingen, red-flag waarschuwingen en keyword-verbeteringen — zoals hiring managers cv’s echt beoordelen.",
     "benefits": {
       "seniorRoles": "Gemaakt voor senior profielen, managers en competitieve rollen",
-      "atsCompatible": "Werkt op alle ATS-systemen (Workday, Greenhouse, Lever & 50+ meer)",
+      "atsCompatible": "Opmaak gecontroleerd voor {{vendors}}",
       "oneTime": "Eenmalige betaling (verlengt nooit automatisch)",
       "private": "Gratis scan: je cv wordt binnen 7 dagen verwijderd en nooit verkocht"
     },
@@ -85,8 +85,8 @@
       "countries": "Landen"
     },
     "chips": {
-      "scan": "Scan in 30 seconden",
-      "private": "100% privé",
+      "scan": "Resultaat binnen {{seconds}} seconden",
+      "private": "Nooit verkocht · binnen {{days}} dagen gewist",
       "fixes": "Directe fixes"
     },
     "testimonial": "\"Dit is een geweldig product. Ik heb de gratis functies getest en kan vol vertrouwen zeggen dat het een groot succes wordt.\"",
@@ -122,11 +122,11 @@
       "recentActivityText": "hebben hun cv in het afgelopen uur gescand"
     },
     "ultraCompactDescription": "ATS-geoptimaliseerde herschrijvingen • Waarschuwingssignalen • Zoekwoordverbeteringen",
-    "worksOnAllAts": "Werkt met alle ATS",
+    "worksOnAllAts": "Opmaak gecontroleerd voor {{n}} ATS",
     "atsExplainerToggle": "Grote werkgevers screenen cv's met ATS-software voordat een mens ze leest",
     "atsExplainerBoldLead": "ATS (Applicant Tracking Systems)",
     "atsExplainerRest": "zetten je cv om in een database die recruiters doorzoeken. Ze wijzen zelden automatisch af — het echte risico is dat slechte parsing of ontbrekende trefwoorden je onvindbaar maken.",
-    "atsExplainerSystems": "We analyseren tegen Workday, Greenhouse, Lever, Taleo, iCIMS en 50+ meer.",
+    "atsExplainerSystems": "We controleren de opmaak voor {{vendors}}.",
     "seeMethodology": "Bekijk onze methodologie",
     "packagesTeaserPrefix": "Meer nodig dan een scan?",
     "packagesTeaserHighlight": "Ontdek cv-pakketten",
@@ -234,7 +234,7 @@
     "footer": {
       "realAi": "Echte AI-analyse",
       "results": "Resultaten binnen {{seconds}} seconden",
-      "private": "100% privé"
+      "private": "Nooit verkocht · binnen {{days}} dagen gewist"
     }
   },
   "tieredPricing": {
@@ -440,16 +440,12 @@
         "question": "Slaan jullie mijn CV-gegevens op?",
         "answer": "Alleen kort, en met een vervaldatum. Als je een cv uploadt of plakt, wordt de tekst 24 uur bewaard zodat een betaling hem kan gebruiken, en daarna verwijderd. Je gratis rapport, dat regels uit je cv citeert, wordt 7 dagen bewaard zodat een nieuwe scan van hetzelfde bestand met dezelfde vacature hetzelfde rapport krijgt, en daarna verwijderd. Een betaalde analyse blijft 90 dagen achter de privélink, tenzij je hem eerder verwijdert. Langer bewaren we een cv alleen als jij daarom vraagt: een versie die je in je account opslaat, het cv dat je instelt voor vacaturematching, of een cv dat je aan onze sollicitatieagent gaf voordat die werd uitgeschakeld. We verkopen het nooit. Onze Vertrouwen-pagina somt elke kopie en de termijn ervan op."
       },
-      "vsChatGPT": {
-        "question": "Waarom is dit beter dan ChatGPT?",
-        "answer": "Resume Booster is specifiek gebouwd voor ATS-optimalisatie met een 5-categorie scoring systeem, 14 branchespecifieke templates, en recruiter-gekalibreerde feedback."
-      },
       "bringYourAgent": {
         "question": "Kan mijn eigen AI-agent dit gebruiken?",
         "answer": "Ja, gratis. Koppel Resume Booster aan Claude, ChatGPT of Claude Code, en je AI kan het bord doorzoeken, vacatures volledig lezen en je helpen solliciteren op de site van de werkgever; voor het lezen van het bord heb je geen sleutel en geen account nodig. Je AI schrijft een concept en jij beslist: we versturen nooit een sollicitatie namens jou. Elke vacature en elke zoekopdracht op het bord heeft een knop die een prompt voor je AI kopieert, en de instelling per app staat op /agents."
       },
       "howLongBound": {
-        "answer": "Meestal een minuut of twee na de betaling, en hooguit een paar minuten. Hij opent op de pagina waarnaar Stripe je terugstuurt, en de privélink die we je mailen bewaart hem 90 dagen.",
+        "answer": "Hij opent na de betaling op de pagina waarnaar Stripe je terugstuurt, en de privélink die we je mailen bewaart hem {{paidDays}} dagen.",
         "question": "Hoe lang duurt de analyse?"
       },
       "subscriptionLine": {
@@ -459,7 +455,7 @@
         "answer": "Beide opties bestaan, en jij kiest. De volledige analyse van ${{price}} is een eenmalige betaling die nooit wordt verlengd. Daarnaast is er één optioneel maandabonnement, Pro voor ${{proPrice}}/maand: {{proSummary}}. Het wordt elke maand verlengd totdat je opzegt. De cv-scan, de vacaturebank en het koppelen van je eigen AI blijven in elk geval gratis. Niets anders zet je automatisch over op een hoger abonnement."
       },
       "vsChatGPTTrue": {
-        "answer": "{{name}} beoordeelt je cv zoals sollicitatievolgsystemen het lezen, met een gewogen score over 5 categorieën, 14 branchespecifieke sjablonen en op recruiters gekalibreerde feedback. Anders dan bij ChatGPT krijg je elke keer hetzelfde gestructureerde rapport, zonder een prompt te schrijven. Anders dan bij sjablonen krijg je herschrijvingen van je eigen opsommingspunten en afstemming op de functieomschrijving. We trainen geen AI-modellen met je cv, en de gratis scan verwijdert het binnen 7 dagen.",
+        "answer": "{{name}} beoordeelt je cv zoals sollicitatievolgsystemen het lezen, met een score in vier delen (trefwoorden, opmaak, impact en inhoud), controles voor {{industries}} branches en feedback geschreven vanuit een recruiter. Anders dan bij ChatGPT krijg je elke keer hetzelfde gestructureerde rapport, zonder een prompt te schrijven. Anders dan bij sjablonen krijg je herschrijvingen van je eigen opsommingspunten en afstemming op de functieomschrijving. We trainen geen AI-modellen met je cv, en de gratis scan verwijdert het binnen {{days}} dagen.",
         "question": "Waarom is dit beter dan ChatGPT of cv-sjablonen?"
       },
       "whatDoIGetNamed": {
@@ -483,8 +479,8 @@
     "free": "Gratis",
     "ctaText": "Probeer nu",
     "features": {
-      "atsScoring": "5-categorie ATS-scoring",
-      "industryTemplates": "14 branchespecifieke templates",
+      "atsScoring": "Score in vier delen met onderbouwing",
+      "industryTemplates": "Controles voor {{n}} branches",
       "consistentOutput": "Consistente gestructureerde output",
       "linkedinAnalysis": "LinkedIn-profiel analyse",
       "jobAlignment": "Vacature-afstemming",
@@ -809,7 +805,7 @@
       },
       "ats": {
         "label": "ATS-simulatie draait",
-        "description": "Test tegen 50+ ATS-systemen"
+        "description": "Controleren hoe parsers je bestand lezen"
       },
       "keywords": {
         "label": "Keywords worden geanalyseerd",
@@ -817,7 +813,7 @@
       },
       "scoring": {
         "label": "Scoring en benchmark",
-        "description": "Vergelijking met topcandidaten"
+        "description": "Je score vergelijken met echte scans"
       },
       "ai": {
         "label": "AI diepte-analyse",
@@ -829,11 +825,9 @@
       }
     },
     "tips": {
-      "numbers": "💡 Tip: CV's met cijfers krijgen 40% meer reacties",
+      "numbers": "💡 Tip: recruiters zoeken naar cijfers. Voeg ze toe waar ze kloppen",
       "atsReject": "📊 Grote werkgevers screenen cv's met ATS-software voordat een mens ze leest",
-      "keywords": "🎯 Gerichte keywords verhogen de match-rate met 3x",
-      "actionVerbs": "⚡ Actiewerkwoorden zoals 'aangedreven' en 'gelanceerd' presteren beter dan 'beheerd'",
-      "placement": "🔑 De meeste ATS-systemen waarderen keywords in het bovenste derde het hoogst"
+      "actionVerbs": "⚡ Actiewerkwoorden zoals 'aangedreven' en 'gelanceerd' presteren beter dan 'beheerd'"
     }
   },
   "lockedInsight": {
@@ -2318,7 +2312,7 @@
     "analysisCompleteWithLinkedIn": "Analyse voltooid + LinkedIn",
     "fullProfileBreakdown": "Jouw volledige profielanalyse",
     "resumeBreakdown": "Jouw cv-analyse",
-    "heroSubtitle": "Dit is wat we hebben gevonden en hoe je het oplost. Pas deze wijzigingen toe om je interviewkansen te vergroten.",
+    "heroSubtitle": "Dit is wat we hebben gevonden en hoe je het oplost.",
     "experienceLevel": "{{level}}-niveau",
     "linkedInIncluded": "LinkedIn inbegrepen",
     "jdMatchPercent": "{{score}}% functie-match",
@@ -2468,8 +2462,8 @@
     "actionPlanTip": "Tip: voer deze taken op volgorde uit. Elke taak bouwt voort op de vorige om de impact van je cv te maximaliseren.",
     "analysisProcessing": "Analyse wordt verwerkt",
     "analysisProcessingDescription": "We konden geen gedetailleerde aanbevelingen uit je cv halen. Dit kan gebeuren als het cv-formaat ongewoon is of als er een probleem was tijdens de verwerking.",
-    "bottomCta": "Pas deze wijzigingen toe op je cv en zie je interviewpercentage verbeteren!",
-    "bottomCtaWithLinkedIn": "Pas deze wijzigingen toe op je cv en LinkedIn-profiel en zie je interviewpercentage verbeteren!",
+    "bottomCta": "Pas deze wijzigingen toe op je cv en scan het daarna opnieuw om ze te controleren.",
+    "bottomCtaWithLinkedIn": "Pas deze wijzigingen toe op je cv en LinkedIn-profiel en scan daarna opnieuw om ze te controleren.",
     "analysisSaved": "Deze analyse wordt {{analysisDays}} dagen bewaard en daarna verwijderd. Download hem als pdf om je eigen kopie te houden.",
     "enum": {
       "industry": {
@@ -2804,8 +2798,8 @@
     "transparentScoringTitle": "Transparante AI-scoring",
     "transparentScoringSubtitle": "Wij geloven in volledige transparantie. Bekijk precies hoe onze AI cv's analyseert, welke factoren we meenemen en hoe scores worden berekend.",
     "viewMethodology": "Bekijk onze methodologie",
-    "realResultsTitle": "Echte resultaten, echte verbeteringen",
-    "realResultsSubtitle": "Zie hoe onze AI vage bulletpoints omzet in krachtige, gekwantificeerde prestaties.",
+    "realResultsTitle": "Zo ziet een herschrijving eruit",
+    "realResultsSubtitle": "Drie verzonnen voorbeelden van het soort herschrijving dat de analyse voorstelt. De cijfers zijn verzonnen: zet er alleen cijfers in die voor jou kloppen.",
     "trustedByTitle": "Vertrouwd door werkzoekenden bij topbedrijven",
     "trustedBySubtitle": "Professionals van toonaangevende bedrijven gebruiken Resume Booster om hun droombaan te bemachtigen.",
     "ctaTitle": "Klaar om je cv te verbeteren?",
@@ -3066,7 +3060,7 @@
     },
     "atsIssues": {
       "tablesDetected": "Tabellen gedetecteerd",
-      "tablesImpact": "Kan parsing verstoren in 60 % van de ATS-systemen",
+      "tablesImpact": "Tabellen verstoren vaak het inlezen",
       "graphicsUsed": "Afbeeldingen/pictogrammen gebruikt",
       "graphicsImpact": "Worden genegeerd of veroorzaken fouten",
       "nonStandardHeaders": "Niet-standaard sectiekoppen",
@@ -4163,9 +4157,9 @@
     "closeMatchChip": "vergelijkbaar resultaat",
     "zeroAlertHint": "Er komen dagelijks nieuwe vacatures bij. Ontvang een e-mail zodra er vacatures verschijnen die bij deze zoekopdracht passen:",
     "zeroAlertCta": "Waarschuw me zodra dit bestaat",
-    "deadLinkKnown": "“{{title}}”{{at}} is niet meer live — de functie is vervuld of verwijderd.",
+    "deadLinkKnown": "“{{title}}”{{at}} staat er niet meer — de werkgever heeft de vacature verwijderd of gesloten.",
     "deadLinkAt": "bij",
-    "deadLinkUnknown": "De vacature in die link is niet meer live — deze is vervuld of verwijderd.",
+    "deadLinkUnknown": "De vacature in die link staat er niet meer — de werkgever heeft haar verwijderd of gesloten.",
     "unlistedLink": "De vacature uit die link staat niet meer op dit bord. Dat zegt niets over de werkgever — op hun eigen site kan ze nog openstaan.",
     "unlistedLinkDesc": "Lees de laatste beschrijving die we hadden",
     "deepLinkFailed": "We konden de vacature uit die link nu even niet laden.",
@@ -4826,7 +4820,7 @@
     "deleteFailed": "Het verwijderen van het account is mislukt. Neem contact op met support.",
     "lifecycleGoingDown": "Bij onze laatste controle stond deze vacature niet meer op de site van de werkgever. We geven een datum zodra vaststaat dat ze is verwijderd.",
     "getMoreCredits": "Meer credits krijgen →",
-    "purchasesEmpty": "Nog geen aankopen. Rapporten en tools die met dit e-mailadres zijn gekocht, en Agent Passes die op dit account zijn gekocht, verschijnen hier.",
+    "purchasesEmpty": "Nog geen aankopen. Wat je met dit e-mailadres koopt, verschijnt hier.",
     "passRow": "Agent Pass",
     "passState": {
       "unactivated": "nog niet gestart",
@@ -4835,7 +4829,7 @@
     },
     "withdraw": {
       "title": "Herroepen binnen {{days}} dagen",
-      "body": "Pro of de Ochtendwachtrij in de afgelopen {{days}} dagen vanuit de EU of het VK gekocht? Je kunt herroepen: het abonnement stopt meteen, en wat je betaalde, min de dagen die al zijn geleverd, wordt terugbetaald.",
+      "body": "Pro in de afgelopen {{days}} dagen vanuit de EU, de EER of het VK gekocht? Je kunt herroepen: het abonnement stopt meteen, en wat je betaalde wordt volledig terugbetaald of, als je vroeg om Pro meteen te laten starten, min de dagen die al zijn geleverd.",
       "button": "Mijn abonnement herroepen",
       "confirm": "Je abonnement herroepen? Het stopt nu, en de terugbetaling voor de dagen die nog niet zijn geleverd gaat terug naar je kaart.",
       "done": "Herroepen. Het abonnement is gestopt en {{amount}} wordt terugbetaald op je kaart. Er komt een bevestiging per e-mail.",
@@ -5531,7 +5525,7 @@
     "layoffReasonFills": "minder dan {{minFills}} van die vacatures zagen we definitief verwijderd worden, en het aandeel dat deze zin zou afdrukken is een verwijderingsaandeel",
     "layoffReasonRelists": "we zagen meer van die vacatures opnieuw geplaatst worden dan definitief verwijderd, dus het verwijderingsaandeel zou op de kleinere helft van wat we zagen rusten",
     "layoffReasonPrecision": "het interval is meer dan {{maxRel}}% zo breed als het aandeel vacatures dat het als verwijderd opgeeft, en legt dat aandeel dus niet vast",
-    "seoTitle": "Resume Booster Spookvacature-index: hoeveel zijn er echt?",
+    "seoTitle": "Resume Booster Spookvacature-index: hoe lang ze online staan",
     "seoDescription": "De live meting van Resume Booster van hoe vers vacatures zijn: open vacatures, leeftijd volgens de werkgeversdatum en weggehaalde, niet herplaatste vacatures.",
     "fillTerm": "Hoe vaak vacatures worden weggehaald en niet opnieuw geplaatst",
     "fillCurveTitle": "Hoe vaak vacatures worden weggehaald en niet opnieuw geplaatst, per vakgebied",
@@ -5752,7 +5746,10 @@
     "soldBy": "Verkocht door {{name}}, {{address}}.",
     "termsParty": "Deze Voorwaarden zijn een overeenkomst tussen u en {{name}}, {{address}}.",
     "terms": "Deze Voorwaarden zijn een overeenkomst tussen jou en {{name}}, {{address}}.",
-    "controller": "De verwerkingsverantwoordelijke voor je persoonsgegevens is {{name}}, {{address}}."
+    "controller": "De verwerkingsverantwoordelijke voor je persoonsgegevens is {{name}}, {{address}}.",
+    "soldByName": "Verkocht door {{name}}.",
+    "termsContact": "Deze Voorwaarden zijn een overeenkomst tussen jou en {{name}}, bereikbaar via {{email}}.",
+    "controllerContact": "De verwerkingsverantwoordelijke voor je persoonsgegevens is {{name}}, bereikbaar via {{email}}."
   },
   "affiliates": {
     "commission": {
@@ -5831,8 +5828,7 @@
       "Opmaak aangepast zodat ATS je cv goed inlezen",
       "Richt zich op maximaal 3 functies die je vóór het afrekenen noemt",
       "Tips om je LinkedIn-profiel af te stemmen",
-      "Trefwoordenbank voor je branche",
-      "30 dagen garantie op heroptimalisatie"
+      "Trefwoordenbank voor je branche"
     ]
   },
   "dataApiPage": {
@@ -5992,7 +5988,7 @@
   "saveResume": {
     "boardFit": "Sla dit cv op en de vacaturebank beoordeelt elke vacature die je bekijkt ten opzichte ervan",
     "boardFitWithCount": "Sla dit cv op en de vacaturebank beoordeelt elke vacature die je bekijkt ten opzichte ervan — meer dan {{n}} actuele vacatures om door te bladeren",
-    "versionExplainer": "Bewaard in je account totdat je het verwijdert — dit is de enige keer dat we cv-inhoud bewaren, en alleen omdat je erom vroeg. Het zorgt voor matchscores bij de vacatures die je in de vacaturebank bekijkt, automatische matchscores bij gevolgde sollicitaties en het overzicht van welke versie tot gesprekken leidt.",
+    "versionExplainer": "Bewaard in je account totdat je het verwijdert, omdat je erom vroeg. Het zorgt voor matchscores bij de vacatures die je in de vacaturebank bekijkt, automatische matchscores bij gevolgde sollicitaties en het overzicht van welke versie tot gesprekken leidt. Elke andere kopie van een cv die we bewaren, en hoe lang, staat op onze Trust-pagina.",
     "signedOutTitle": "Laat deze scan voor je blijven werken",
     "signedOutSearches": "Sla zoekopdrachten op (\"zorg op afstand\") en zie hoeveel nieuwe vacatures passen sinds je laatste bezoek",
     "signedOutTracker": "Bewaar vacatures en je sollicitatietracker vult zichzelf, inclusief matchscores",

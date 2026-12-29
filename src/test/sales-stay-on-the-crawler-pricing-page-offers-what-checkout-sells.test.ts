@@ -53,8 +53,8 @@ const ldBlocks = (h: string) => [...h.matchAll(/<script type="application\/ld\+j
 const descOf = (h: string) => ((/<meta name="description" content="([^"]*)"/.exec(h) || [])[1] ?? "").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 
 describe("the premise", () => {
-  it("the bake ran with the seller as it ships: empty", () => {
-    expect({ ...SELLER }).toEqual({ legalName: "", postalAddress: "" });
+  it("the bake ran with the seller as it ships: the name only, no postal address", () => {
+    expect({ ...SELLER }).toEqual({ legalName: "Resume Booster", postalAddress: "" });
   });
 });
 

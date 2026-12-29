@@ -361,8 +361,9 @@ describe("a posting age with nothing to measure it against", () => {
     //     how a rate over four dated closures reached the screen.
     const { unmount } = mount([row()], { company: [curve({ sufficient: false })] });
     await waitFor(() => expect(panelText()).toContain(COMPANY_ANSWERED), SLOW);
-    expect(panelText()).toContain("Posted 24 days ago");
-    expect(panelText(), "the field line is a different statistic and must survive").toContain(FIELD_LINE);
+    // The field curve answers on its own; wait for it before judging the panel.
+    await waitFor(() => expect(panelText()).toContain("Posted 24 days ago"), SLOW);
+    await waitFor(() => expect(panelText(), "the field line is a different statistic and must survive").toContain(FIELD_LINE), SLOW);
     expect(panelText(), "a rate the estimator will not stand behind reached the screen")
       .not.toContain(EMPLOYER_LINE);
     unmount();
@@ -374,7 +375,7 @@ describe("a posting age with nothing to measure it against", () => {
     invoke.mockReset(); rpc.mockReset();
     mount([row()], { company: [curve({ dated_coverage: 0.12 })] });
     await waitFor(() => expect(panelText()).toContain(COMPANY_ANSWERED), SLOW);
-    expect(panelText()).toContain(FIELD_LINE);
+    await waitFor(() => expect(panelText()).toContain(FIELD_LINE), SLOW);
     expect(panelText(), "a duration was published over a record that mostly carries our dates, not theirs")
       .not.toContain(EMPLOYER_LINE);
   });
@@ -410,7 +411,7 @@ describe("a posting age with nothing to measure it against", () => {
   it("behaviour: a posting that has NOT outlived the employer's pace is not accused of it", async () => {
     const { unmount } = mount([row({ postedAt: daysAgoIso(3) })]);
     await waitFor(() => expect(panelText()).toContain(COMPANY_ANSWERED), SLOW);
-    expect(panelText()).toContain("Posted 3 days ago");
+    await waitFor(() => expect(panelText()).toContain("Posted 3 days ago"), SLOW);
     expect(panelText()).not.toContain(EMPLOYER_LINE);
     unmount();
 
@@ -420,7 +421,7 @@ describe("a posting age with nothing to measure it against", () => {
     invoke.mockReset(); rpc.mockReset();
     mount([row({ postedAt: daysAgoIso(14) })]);
     await waitFor(() => expect(panelText()).toContain(COMPANY_ANSWERED), SLOW);
-    expect(panelText()).toContain("Posted 14 days ago");
+    await waitFor(() => expect(panelText()).toContain("Posted 14 days ago"), SLOW);
     expect(panelText(), "a posting AT the horizon has not outlived it").not.toContain(EMPLOYER_LINE);
   });
 

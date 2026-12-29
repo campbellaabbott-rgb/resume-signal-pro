@@ -443,7 +443,7 @@ export function ApplyProfilePanel({ userId }: { userId: string }) {
       ? t("applyProfile.uploadedCheck", "Saved. Check what we read from your CV below before the agent uses it.")
       : filled.length
       ? t("accountView.profileUploadedAndRead", "Saved. We filled in {{count}} details from your CV — check them below.", { count: filled.length })
-      : t("accountView.profileUploadedSaved", "Saved. Your CV is attached and the agent can start."));
+      : t("accountView.profileUploadedSaved", "Saved. Your CV is attached to your apply profile."));
   }, [userId, t, p, persist]);
 
   const save = useCallback(async () => {

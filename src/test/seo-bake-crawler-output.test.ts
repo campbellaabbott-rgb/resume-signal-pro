@@ -522,7 +522,7 @@ describe("B09 / GEO-1107-04 / GEO-1107-05: what the data pages say and when they
   });
   it("/ghost-job-index carries the brand in its title and H1", () => {
     const h = page("/ghost-job-index");
-    expect(titleOf(h)).toBe("Resume Booster Ghost Job Index: how many postings are real?");
+    expect(titleOf(h)).toBe("Resume Booster Ghost Job Index: how long postings stay up");
     expect(h).toMatch(/<h1[^>]*>Resume Booster Ghost Job Index<\/h1>/);
     // Offline the figures are unread, so there is no answer sentence to print.
     expect(h).not.toContain("data-answer");

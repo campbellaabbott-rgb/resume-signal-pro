@@ -84,7 +84,7 @@ export const TOOL_LANDINGS: Record<string, ToolLanding> = {
       "No sign-up and no email required for the full report",
       "Your resume is deleted within 7 days and never sold",
       "Score shown with an audit trail — every point traceable to a finding",
-      "Works with or without a job description (expectations sourced from the U.S. Department of Labor's O*NET when you don't have one)",
+      "Works with or without a job description (without one, expectations come from the U.S. Department of Labor's O*NET where your industry has an entry, otherwise from our model, and the report says which)",
       "58 industries detected, including Spanish-language resumes",
     ],
     faqs: [
@@ -102,7 +102,7 @@ export const TOOL_LANDINGS: Record<string, ToolLanding> = {
       },
       {
         q: "Do I need a job description to check my resume?",
-        a: "No. With a job posting, keywords come from the posting itself. Without one, expectations are sourced per-occupation from the U.S. Department of Labor's O*NET database and cited in your report.",
+        a: "No. With a job posting, keywords come from the posting itself. Without one, expectations come from the U.S. Department of Labor's O*NET database where your industry has an entry, cited in your report; otherwise they are model-written, and the report labels them so.",
       },
     ],
   },

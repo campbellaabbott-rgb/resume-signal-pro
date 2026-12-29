@@ -59,11 +59,14 @@ export function checkoutOrigin(originHeader: string | null | undefined, env?: En
  * the Terms it was made under. A body without it (an old cached page) is
  * recorded as not shown, never refused.
  */
-export const TERMS_VERSION = "2026-07-10";
+export const TERMS_VERSION = "2026-12-28";
+/** Every version a still-open page may send; the one the buyer sent is recorded. */
+export const KNOWN_TERMS_VERSIONS: readonly string[] = ["2026-07-10", TERMS_VERSION];
 
 export function termsVersionOf(body: unknown): string | null {
   const b = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
-  return b.termsVersion === TERMS_VERSION ? TERMS_VERSION : null;
+  const v = b.termsVersion;
+  return typeof v === "string" && KNOWN_TERMS_VERSIONS.includes(v) ? v : null;
 }
 
 /** An affiliate's code as the affiliate page mints it: hex, at most 20 characters. */

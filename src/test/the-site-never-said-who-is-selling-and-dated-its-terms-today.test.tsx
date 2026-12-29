@@ -4,15 +4,16 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { codeOf } from "./helpers/strip-comments";
 import { SellerIdentity } from "@/components/SellerIdentity";
-import { PRIVACY_LAST_UPDATED, SELLER, TERMS_LAST_UPDATED, sellerIdentity } from "@/config/seller";
+import { PRIVACY_LAST_UPDATED, SELLER, TERMS_LAST_UPDATED, sellerIdentity, sellerParty } from "@/config/seller";
 
 /**
  * WHAT WAS WRONG (commercial-readiness plan 2026-10-08, item 10; register
  * L1-09): no legal name or postal address appeared in the footer, the Terms
  * or the Privacy policy, and both legal pages printed "Last updated:" with
- * `new Date()`, so the date was always today. The owner has not chosen the
- * selling entity yet, so the place for it exists and stays empty, and an
- * empty identity renders nothing rather than a placeholder.
+ * `new Date()`, so the date was always today. Owner 2026-12-27: the seller is
+ * "Resume Booster" with no postal address; the address stays empty and prints
+ * nothing rather than a placeholder, and the legal lines give the support
+ * address in its place.
  */
 
 const ROOT = resolve(__dirname, "../..");
@@ -20,16 +21,18 @@ const code = (p: string) => codeOf(readFileSync(resolve(ROOT, p), "utf8"));
 const ACME = { legalName: "Example Seller LLC", postalAddress: "1 Main St, Springfield" };
 
 describe("the seller is named only once the owner has set it", () => {
-  it("ships empty, and empty renders nothing on any surface", () => {
-    expect(SELLER).toEqual({ legalName: "", postalAddress: "" });
+  it("ships the owner's name with no postal address, and no surface prints an address", () => {
+    expect(SELLER).toEqual({ legalName: "Resume Booster", postalAddress: "" });
     expect(sellerIdentity()).toBeNull();
-    for (const variant of ["footer", "terms", "privacy"] as const) {
-      const { container } = render(<SellerIdentity variant={variant} />);
-      expect(container.innerHTML, variant).toBe("");
-    }
+    expect(sellerParty()).toEqual({ legalName: "Resume Booster", postalAddress: "" });
+    expect(render(<SellerIdentity variant="footer" />).container.textContent).toBe("Sold by Resume Booster.");
+    expect(render(<SellerIdentity variant="terms" />).container.textContent).toBe("These Terms are an agreement between you and Resume Booster, whom you can reach at resumeboostersupp@gmail.com.");
+    expect(render(<SellerIdentity variant="privacy" />).container.textContent).toBe("The controller of your personal data is Resume Booster, whom you can reach at resumeboostersupp@gmail.com.");
+    const { container } = render(<SellerIdentity variant="footer" seller={{ legalName: "", postalAddress: "" }} />);
+    expect(container.innerHTML).toBe("");
   });
 
-  it("a name with no address is still not an identity", () => {
+  it("a name with no address is not a full identity (no gate that needs an address opens)", () => {
     expect(sellerIdentity({ legalName: "Example Seller LLC", postalAddress: " " })).toBeNull();
   });
 
@@ -43,7 +46,7 @@ describe("the seller is named only once the owner has set it", () => {
     expect(code("src/components/Footer.tsx")).toMatch(/<SellerIdentity variant="footer"/);
     expect(code("src/pages/Terms.tsx")).toMatch(/<SellerIdentity variant="terms"/);
     expect(code("src/pages/Privacy.tsx")).toMatch(/<SellerIdentity variant="privacy"/);
-    expect(code("scripts/prerender-seo.mjs")).toMatch(/const SELLER_ID = D\.sellerIdentity\(\);/);
+    expect(code("scripts/prerender-seo.mjs")).toMatch(/const SELLER_PARTY = D\.sellerParty\(\);/);
   });
 });
 

@@ -78,7 +78,9 @@ import { companyLanderPath } from "./public-href.ts";
 // 2026-11-12.1 (bug round of 2026-11-08, part A, site-shell lane, S14X-061): both mails link the company page in the form this host serves, and an inbox that bounced or complained is answered sent with nothing written, counted or mailed.
 // 2026-11-21.1 (bug reconcile of 2026-11-19, lane identity, CRITIC-01): a claim the owner declined answers 410 claim_declined to a new request, before any count, mail or owner note, and its link answers the same code.
 // 2026-12-27.2 (fix/1227-admin-lockout): 5 wrong admin tries from one address refuse it for 15 minutes, the right password included (429); ADMIN_API_KEY is exempt (_shared/admin-key.ts adminKeyRefusal).
-const FN_BUILD = "company-claim.2026-12-27.2";
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+const FN_BUILD = "company-claim.2026-12-27.3";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

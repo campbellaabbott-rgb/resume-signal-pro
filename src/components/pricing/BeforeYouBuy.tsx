@@ -23,6 +23,7 @@ import { useTranslation } from "react-i18next";
 import "@/i18n/pricing-strings";
 import { money } from "@/lib/format";
 import { PRO_PRICE_USD } from "./plan-facts";
+import { PRO_SUPPORT_EMAIL } from "@/config/pro-support";
 import { useMinWidth } from "./use-media";
 
 interface Item {
@@ -39,7 +40,7 @@ export function BeforeYouBuy() {
   const wide = useMinWidth(1024);
   const proPrice = money(PRO_PRICE_USD, "USD", { lng: i18n.language });
   const items: Item[] = [
-    { id: "final", icon: <Receipt aria-hidden="true" />, title: t("pricingPlans.buy.finalSale"), body: t("pricingPlans.before.finalBody"), alwaysOpen: false },
+    { id: "final", icon: <Receipt aria-hidden="true" />, title: t("pricingPlans.buy.finalSale"), body: t("pricingPlans.before.finalBody", { support: PRO_SUPPORT_EMAIL }), alwaysOpen: false },
     { id: "renewal", icon: <Banknote aria-hidden="true" />, title: t("pricingPlans.before.renewalTitle"), body: t("pricingPlans.before.renewalBody", { proPrice }), alwaysOpen: false },
   ];
   const iconCls = "mt-0.5 inline-flex shrink-0 text-foreground [&_svg]:h-4 [&_svg]:w-4";
