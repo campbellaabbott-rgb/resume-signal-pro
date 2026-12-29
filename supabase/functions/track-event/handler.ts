@@ -18,6 +18,7 @@ import { regionAnswer } from "./region.ts";
 // 2026-12-29.1: sent against stored (analytics round 2). The writer is handed the page's own count of the
 //   batch's ids and what validation dropped (p_meta); a batch refused before the writer is tallied by reason
 //   (analytics_ingest_refused), summed in memory and written at most once per REFUSAL_FLUSH_MS per isolate.
+//   Review: a writer without p_meta is remembered for META_RETRY_MS; a declared count over MAX_EVENTS is not believed.
 export const FN_BUILD = "track-event.2026-12-29.1";
 
 /** One address's events an hour, held in the database across isolates. */
@@ -26,6 +27,8 @@ export const ADDRESS_HOUR_CAP = 3000;
 export const ADDRESS_MINUTE_CAP = 300;
 /** Refusals are summed in memory and written at most this often per isolate (a burst of bad or refused batches must not become a burst of writes). */
 export const REFUSAL_FLUSH_MS = 10_000;
+/** After the writer refuses p_meta (the migration not applied yet), this isolate writes without it for this long before it tries p_meta again. */
+export const META_RETRY_MS = 5 * 60_000;
 
 export const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -109,6 +112,8 @@ export function makeHandler(deps: Deps, limiter = new MinuteLimiter()) {
   // isolate holds when it is stopped is lost (at most REFUSAL_FLUSH_MS of refusals): the tally is a floor.
   const pending = new Map<string, { batches: number; events: number }>();
   let flushedAt = 0;
+  // Until when this isolate writes without p_meta (the database answered that it does not take it yet).
+  let metaOffUntil = 0;
   function refuse(reason: string, events: number): void {
     const p = pending.get(reason) ?? { batches: 0, events: 0 };
     p.batches++;
@@ -182,9 +187,14 @@ export function makeHandler(deps: Deps, limiter = new MinuteLimiter()) {
 
     const rows = shapeRows(events, ctx, userId, req.headers);
     const meta = { sent: ctx.sent, invalid: dropped };
-    let { data, error } = await deps.rpc("analytics_ingest", { p_events: rows, p_bucket: bucket, p_hour_cap: ADDRESS_HOUR_CAP, p_meta: meta });
-    if (error && noMetaYet(error.message)) {
-      ({ data, error } = await deps.rpc("analytics_ingest", { p_events: rows, p_bucket: bucket, p_hour_cap: ADDRESS_HOUR_CAP }));
+    const plain = { p_events: rows, p_bucket: bucket, p_hour_cap: ADDRESS_HOUR_CAP };
+    let { data, error } = now() < metaOffUntil
+      ? await deps.rpc("analytics_ingest", plain)
+      : await deps.rpc("analytics_ingest", { ...plain, p_meta: meta });
+    if (error && now() >= metaOffUntil && noMetaYet(error.message)) {
+      // Round 2 review: remembered for META_RETRY_MS, so a database without p_meta costs one extra call per isolate per interval, not one per batch.
+      metaOffUntil = now() + META_RETRY_MS;
+      ({ data, error } = await deps.rpc("analytics_ingest", plain));
     }
     if (error) {
       console.error(`[TRACK-EVENT] ingest failed: ${error.message}`);

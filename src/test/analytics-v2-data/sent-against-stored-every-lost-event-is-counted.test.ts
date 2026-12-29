@@ -11,7 +11,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { freshDb, one, rows } from "./db";
-import { makeHandler, MinuteLimiter, noMetaYet, REFUSAL_FLUSH_MS, type RpcResult } from "../../../supabase/functions/track-event/handler";
+import { makeHandler, META_RETRY_MS, MinuteLimiter, noMetaYet, REFUSAL_FLUSH_MS, type RpcResult } from "../../../supabase/functions/track-event/handler";
 import { declaredSent, MAX_BODY_CHARS } from "../../../supabase/functions/track-event/validate";
 import { __queueForTests, __resetForTests, __setTransportForTests, drain, track, type Transport } from "@/lib/analytics/core";
 import { resetConsentMemory, setConsentRegion } from "@/lib/consent";
@@ -175,6 +175,20 @@ describe("the writer's tally and analytics_capture", () => {
     expect(b.lost - a.lost).toBe(0);
   });
 
+  it("a forged count can neither hide a loss nor add one past a batch's bound (round 2 review)", async () => {
+    const { from, to } = hourRange();
+    const a = await capture(from, to);
+    // Declares 0 while sending 3: counted as the 3 that arrived, so sent_gap never goes negative.
+    expect((await post(body([ev(), ev(), ev()], { sent: 0 }))).status).toBe(200);
+    // Declares 1000 while sending 1: over MAX_EVENTS, not believed (an older page's basis: what arrived).
+    expect((await post(body([ev()], { sent: 1000 }))).status).toBe(200);
+    const b = await capture(from, to);
+    expect(b.arrived.sent - a.arrived.sent).toBe(4);
+    expect(b.arrived.sent_gap - a.arrived.sent_gap).toBe(0);
+    expect(b.lost - a.lost).toBe(0);
+    expect(declaredSent(`{"v":1,"ctx":{"sent":9999,` + "x".repeat(MAX_BODY_CHARS))).toBeNull();
+  });
+
   it("a range with no hours answers zeros and no loss %, never a 0% that was never measured", async () => {
     const c = await capture("2020-01-01T00:00:00Z", "2020-01-02T00:00:00Z");
     expect(c).toMatchObject({ hours: 0, sent_total: 0, stored: 0, lost: 0, loss_pct: null, refused: [], first_hour: null });
@@ -208,6 +222,13 @@ describe("deploy order", () => {
     const res = await post(body([ev()], { sent: 1 }), hh);
     expect(res.status).toBe(200);
     expect(calls.filter((c) => c === "analytics_ingest")).toHaveLength(2);
+    // Round 2 review: the isolate remembers, so the next batch is one call, not two.
+    expect((await post(body([ev()], { sent: 1 }), hh)).status).toBe(200);
+    expect(calls.filter((c) => c === "analytics_ingest")).toHaveLength(3);
+    // After META_RETRY_MS it tries p_meta again (the migration may have applied since).
+    clock += META_RETRY_MS + 1;
+    expect((await post(body([ev()], { sent: 1 }), hh)).status).toBe(200);
+    expect(calls.filter((c) => c === "analytics_ingest")).toHaveLength(5);
     expect(noMetaYet("function public.analytics_ingest(jsonb, text, integer, jsonb) does not exist")).toBe(true);
     expect(noMetaYet("canceling statement due to statement timeout")).toBe(false);
   });

@@ -156,9 +156,16 @@ export type Parsed =
 /** A batch's declared count, when the page sent one: the field the page writes first in ctx, read without parsing a body that is too large to parse. */
 export function declaredSent(text: string): number | null {
   const m = /"sent"\s*:\s*(\d{1,4})\b/.exec(text.slice(0, 2048));
-  return m ? Number(m[1]) : null;
+  return m ? sentOf(Number(m[1])) : null;
 }
-const sentOf = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 1000 ? v : null);
+/**
+ * A declared count no page can send (over MAX_EVENTS: the page's own batch is
+ * at most BATCH_MAX = 40) is not believed (round 2 review): one forged batch
+ * could otherwise add up to 1,000 "lost" events to the Capture panel.
+ */
+function sentOf(v: unknown): number | null {
+  return typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= MAX_EVENTS ? v : null;
+}
 
 export function parseCtx(raw: unknown): Ctx | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;

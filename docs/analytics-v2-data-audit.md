@@ -298,3 +298,36 @@ test (refusals are tallied, events still not written).
   (needs translated aria-labels in 9 locales): an a11y follow-up, not an analytics one.
 - JobAlertsPage's role box has `autocomplete=organization-title`, so it is never a search box even
   marked; its words reach the server as the alert itself.
+
+## Round 2 review (independent, 2026-12-29)
+
+Verdict: PASS after fixes. No HIGH finding; three MEDIUM fixed here; LOW items listed.
+
+Checked and holding: every `data-track-value` (9 boxes: the board, the command palette, the morning
+queue's role/place, job alerts' place, the widget's role/place) and every other way `isSearchField`
+says yes (`type=search`: board/explore/company/follow boxes; `role=combobox`: only Jobs.tsx; exact
+names: only HomeSearchHero's `q`/`location`) is a search or filter box. The owner's lookup box (which
+takes an email) is on /admin, which `track()` never records. No password, payment or work-authorisation
+field records a value (ApplyProfilePanel's three-way answers render only with the agent on, and a click
+there records "radio:Yes", not the question). `track_send_refused` and `ctx.sent` carry counts only.
+`analytics_ingest_refused` is a SECURITY DEFINER with `search_path` set, revoked from PUBLIC, anon and
+authenticated by the migration's loop and held there by its self-check; it stores only the nine
+reasons. One `analytics_ingest` (the 3-argument one is dropped first), so PostgREST is never
+ambiguous; an old track-event's 3-argument call resolves to it through the default. The migration
+is still unapplied, so extending it is safe. Account round 2's migrations (20261229100000,
+20261229110000) sort after this one and share no name.
+
+| id | sev | finding | fix |
+|---|---|---|---|
+| R2-1 | MEDIUM | `ctx.sent` was believed up to 1,000 (and a too-large body's head up to 9,999): one forged batch of 1 event could add 999 "lost" events; a declared 0 made `sent_gap` negative and hid real losses in the hour. | validate.ts `sentOf` takes 0..MAX_EVENTS only (declaredSent too); `analytics_tally` raises a declared count below what arrived to what arrived. Test: "a forged count can neither hide a loss nor add one". |
+| R2-2 | MEDIUM | An hour-capped batch (429, which the page sends again) tallied its invalid events and declared gap as lost on every capped attempt, then again when stored. | The capped branch tallies `{sent: v_n}` (net 0); the stored attempt counts them once. |
+| R2-3 | MEDIUM (load) | With track-event deployed before the migration, every batch cost two writer calls (p_meta refused, then the retry). | The isolate remembers the refusal for META_RETRY_MS (5 min), then tries p_meta again. Test extended. |
+| R2-4 | LOW | `too_many` counts the forged array's length (a 64 KB body of `0,` is ~30k "refused events"). Anyone can already post events; listed, not fixed. | — |
+| R2-5 | LOW | `analytics_capture` sorts every event in the range for the lag percentiles, and runs in `all`. Small at today's volume; sample it if the table grows past a few million rows a range. | — |
+| R2-6 | LOW | Raw events: "Load older" reads the name box as typed now, not as last shown, so an unsubmitted edit pages a different filter. | — |
+| R2-7 | LOW | The refusal tally is awaited inside the request (at most once per 10 s per isolate); a slow database adds that wait to one visitor's beacon. | — |
+| R2-8 | cross-branch | Account round 2 deletes an erased account's `analytics_events` and `analytics_daily_actors` but does not mark those days dirty, so `rollup_check` will show rollup ≠ raw for them, and the next rebuild of the day (this migration's repair loop, or any dirty mark) drops the "kept" `analytics_daily` totals anyway. Theirs to settle: call `analytics_mark_days` on the deleted events' times when it exists, or accept and document. | not edited (their worktree) |
+
+Census: deterministic (a source scan, no clock), and cheap: the three files it ran with took 2.3 s of test time together (4.4 s wall, under load); it fails an unrelated PR only when that PR adds a
+silent element or a new box whose value is recorded (census.json's `valued_files` must then be
+refreshed with UPDATE_CENSUS=1 — intended: it is the legal line's inventory).

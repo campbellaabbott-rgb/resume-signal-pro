@@ -170,9 +170,14 @@ DROP FUNCTION IF EXISTS public.analytics_tally(integer, integer, integer, intege
 CREATE OR REPLACE FUNCTION public.analytics_tally(p_events integer, p_recorded integer, p_duplicate integer, p_limited integer,
   p_meta jsonb DEFAULT NULL)
 RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
-  WITH m AS (
+  -- Round 2 review: a declared count below what arrived (only a forged or
+  -- broken page sends one) is raised to what arrived, so sent_gap is never
+  -- negative and cannot hide a loss elsewhere in the hour.
+  WITH m0 AS (
     SELECT CASE WHEN p_meta->>'invalid' ~ '^[0-9]{1,6}$' THEN (p_meta->>'invalid')::integer ELSE 0 END AS invalid,
            CASE WHEN p_meta->>'sent' ~ '^[0-9]{1,6}$' THEN (p_meta->>'sent')::integer END AS sent
+  ), m AS (
+    SELECT invalid, CASE WHEN sent IS NOT NULL THEN greatest(sent, greatest(p_events, 0) + invalid) END AS sent FROM m0
   )
   INSERT INTO public.analytics_ingest_hours AS h (hour, batches, events, recorded, duplicate, limited, sent, sent_batches, sent_gap, invalid)
   SELECT date_trunc('hour', now()), 1, greatest(p_events, 0), greatest(p_recorded, 0), greatest(p_duplicate, 0), greatest(p_limited, 0),
@@ -232,7 +237,11 @@ BEGIN
     DELETE FROM public.analytics_rate WHERE hour < now() - interval '2 days';
   END IF;
   IF v_used > greatest(coalesce(p_hour_cap, 5000), 1) THEN
-    PERFORM public.analytics_tally(v_n, 0, 0, v_n, p_meta);
+    -- Round 2 review: the page sends a capped batch again (429), so its
+    -- invalid events and any declared gap are counted on the attempt that is
+    -- stored, not on every capped attempt: here it counts as sent what
+    -- arrived, all of it limited (a net 0 in analytics_capture).
+    PERFORM public.analytics_tally(v_n, 0, 0, v_n, CASE WHEN p_meta IS NULL THEN NULL ELSE jsonb_build_object('sent', v_n) END);
     RETURN jsonb_build_object('recorded', 0, 'duplicate', 0, 'limited', v_n);
   END IF;
 
