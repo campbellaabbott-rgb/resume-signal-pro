@@ -18,6 +18,7 @@ import { ago, fmt, isUnknownView, num, obj, partOf, pct, per, rows, span, timeIn
 import { calloutsOf, delta, kpisOf, type Kpi, type Previous } from "./insights";
 import { fillBuckets, fillDays, sum } from "./series";
 import { CaptureHealth } from "./capture";
+import { classLabel, jobsNowHref, missSplit, searchSplit } from "./searches";
 import {
   BarList, BasisChips, CHART, ChartOrTable, DataTable, DeltaBadge, Empty, Failed, Loading, Panel, Spark, StatValue, States, Unavailable, cellText, useDrill, type Column, type Patch,
 } from "./ui";
@@ -46,7 +47,8 @@ export interface SectionProps {
 export const BASIS = {
   utc: "UTC days",
   unfiltered: "filters don't apply",
-  allCallers: "every caller: site, API, MCP",
+  allCallers: "every caller: site, API, MCP, our own checks",
+  people: "people only: site, MCP, API",
   allTime: "all time",
   robots: "robots included",
   noRobots: "robots excluded",
@@ -468,21 +470,82 @@ export function actorPatch(actor: unknown): Patch | null {
 }
 
 // ── Searches ────────────────────────────────────────────────────────────────
-export function Searches({ all, loading, at, reload, utc }: SectionProps) {
+/** "Jobs we have now": the board for these words, in a new tab (opening it is one more site search, the owner's). */
+const jobsNowCol: Column = {
+  key: "jobs_now", label: "Jobs we have now",
+  render: (r) => {
+    const h = jobsNowHref(r.q, r.location);
+    return h ? <a href={h} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline" data-jobs-now={h}>open /jobs</a> : "—";
+  },
+};
+
+export function Searches({ all, loading, at, reload, days }: SectionProps) {
   const part = partOf(all, "searches");
   const s = obj(all?.searches), site = obj(s.site), board = obj(s.board);
   const err = partError(all, "searches");
   const st = part.state === "ok" ? "ok" : part.state;
+  const split = searchSplit(board);
   const terms = rows(site.terms).map((t) => ({ ...t, opens_per: num(t.searches) ? num(t.clicks) / num(t.searches) : 0, applies_per: num(t.searches) ? num(t.applies) / num(t.searches) : 0 }));
-  const trend = fillDays(rows(board.trend), utc, ["n", "zero"]).rows;
+  const trend = fillDays(rows(board.trend), days, ["n", "zero"]).rows;
   const tileState = (v: unknown) => (st !== "ok" ? st : v === undefined || v === null ? "absent" : "ok") as "ok" | "failed" | "absent";
+  const peopleBasis = split.scope === "all" ? [BASIS.allCallers, BASIS.unfiltered] : [BASIS.people, BASIS.unfiltered];
+  const who = split.scope === "all" ? "every caller, our own checks included" : "people (the site, the MCP connector, the API)";
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Tile label="Searches on the site" def="Distinct searches (search ids) people ran on the site in the range; Load more on the same search is the same search. The Overview's Searches tile counts every board_search event, first page and Load more alike, so it can be higher." value={num(site.searches)} state={tileState(site.searches)} error={part.state === "failed" ? part.error : undefined} loading={loading} data={{ "data-search-tile": "searches" }} />
         <Tile label="…with a result opened" def="Searches (of the tile before) whose search id was followed by a result_click." value={num(site.with_click)} state={tileState(site.with_click)} error={err ?? undefined} loading={loading} sub={`${pct(site.with_click, site.searches)} of searches`} data={{ "data-search-tile": "with_click" }} />
         <Tile label="…with an apply click" def="Searches whose search id was followed by an apply_click." value={num(site.with_apply)} state={tileState(site.with_apply)} error={err ?? undefined} loading={loading} sub={`${pct(site.with_apply, site.searches)} of searches`} data={{ "data-search-tile": "with_apply" }} />
-        <Tile label="All board calls (every caller)" def="job_board_search_events: every search the board answered, from the site, the API, the MCP connector, digests and upkeep. Filters do not apply." value={num(board.total)} state={tileState(board.total)} error={err ?? undefined} loading={loading} data={{ "data-search-tile": "board_total" }} />
+        <Tile label={split.scope === null ? "All board calls (every caller)" : split.scope === "all" ? "Board searches, every caller" : "Board searches by people"}
+          def={`job_board_search_events: first-page searches the board answered for ${who}. Load more is not another search. Filters do not apply.`}
+          value={num(board.total)} state={tileState(board.total)} error={err ?? undefined} loading={loading}
+          sub={split.scope === null ? undefined : `site ${fmt(split.site)} · MCP ${fmt(split.mcp)} · API ${fmt(split.api)}`} data={{ "data-search-tile": "board_total" }} />
+      </div>
+      {!loading && st === "ok" ? (
+        split.scope === null ? (
+          <p className="text-xs text-warning" data-search-scope="every-caller">
+            This server still counts every caller in the board's search numbers, our own checks included (migration 20261228100000 is not applied yet).
+          </p>
+        ) : (
+          <div className="text-xs text-muted-foreground space-y-0.5" data-search-scope={split.scope}>
+            {split.scope === "people" ? <p data-own-checks={split.ownChecks}>{fmt(split.ownChecks)} searches by our own checks, not counted.</p> : <p data-own-checks={split.ownChecks}>Every caller is counted here, our own checks ({fmt(split.ownChecks)} calls) included.</p>}
+            {split.otherNotCounted > 0 ? <p data-other-not-counted={split.otherNotCounted}>{fmt(split.otherNotCounted)} more from saved-search digests and calls that named no caller, not counted.</p> : null}
+            {!split.addsUp ? <p className="text-destructive" data-split-adds="no">The per-caller split does not add up to the totals the server sent: read the numbers here with care.</p> : null}
+          </div>
+        )
+      ) : null}
+      <div className="grid lg:grid-cols-2 gap-4">
+        <Panel title="What people search for" basis={peopleBasis} definition={`job_board_search_events by term, first pages only, ${who}; the site, MCP and API columns split the searches; median jobs is the median number of jobs those searches found. "Jobs we have now" opens the board for the term (that visit is itself one site search).`} at={at}>
+          <States loading={loading} error={err} empty={rows(board.top_terms).length === 0} onRetry={reload}>
+            <DataTable name="board_terms" data={rows(board.top_terms)} columns={[
+              { key: "q", label: "Term", drill: (r) => drillTo.term(r.q) }, { key: "n", label: "Searches", numeric: true }, { key: "zero", label: "No results", numeric: true },
+              { key: "site", label: "Site", numeric: true }, { key: "mcp", label: "MCP", numeric: true }, { key: "api", label: "API", numeric: true },
+              { key: "supply", label: "Median jobs", numeric: true }, jobsNowCol,
+            ]} limit={20} />
+          </States>
+        </Panel>
+        <Panel title="Searches that found nothing" basis={peopleBasis} definition={`job_board_search_events whose first page had no result, ${who}: the demand we cannot answer yet. "Did you mean" is the board's suggestion for the words as the site recorded it (from round 3 on; MCP and API searches carry none).`} at={at}>
+          <States loading={loading} error={err} empty={rows(board.zero_terms).length === 0} onRetry={reload}>
+            <DataTable name="zero_result_terms" data={rows(board.zero_terms)} columns={[
+              { key: "q", label: "Term", drill: (r) => drillTo.term(r.q) }, { key: "location", label: "Place" }, { key: "n", label: "Searches", numeric: true },
+              { key: "did_you_mean", label: "Did you mean", render: (r) => (r.did_you_mean ? String(r.did_you_mean) : "—") }, jobsNowCol,
+            ]} limit={20} />
+          </States>
+        </Panel>
+        <Panel title="Who searched" basis={[BASIS.allCallers, BASIS.unfiltered]} definition="Every board call in the range by who made it. Counted: in the term lists above. Searches are first pages; calls include Load more. Our own checks are scan-heartbeat's hourly probe, the board's self-check and our verify probes (caller maintenance)." at={at}>
+          <States loading={loading} error={err} empty={split.byClass.length === 0} onRetry={reload}>
+            <DataTable name="search_callers" filterable={false} data={split.byClass} columns={[
+              { key: "class", label: "Caller", render: (r) => classLabel(r.class) }, { key: "counted", label: "Counted", render: (r) => (r.counted === true ? "yes" : "no") },
+              { key: "searches", label: "Searches", numeric: true }, { key: "zero", label: "No results", numeric: true }, { key: "calls", label: "Calls", numeric: true },
+            ]} />
+            <p className="text-xs text-muted-foreground mt-1" data-calls-total>{fmt(split.allCalls)} calls in all.</p>
+          </States>
+        </Panel>
+        <Panel title="What our own checks searched (not counted)" basis={[BASIS.unfiltered]} definition="job_board_search_events with caller maintenance, by term: the probes, shown so a term like a deliberate typo is not read as demand." at={at}>
+          <States loading={loading} error={err} empty={rows(board.own_check_terms).length === 0} emptyText="No search by our own checks in the range.">
+            <DataTable name="own_check_terms" filterable={false} data={rows(board.own_check_terms)} columns={[{ key: "q", label: "Term" }, { key: "n", label: "Calls", numeric: true }, { key: "zero", label: "No results", numeric: true }]} limit={10} />
+          </States>
+        </Panel>
       </div>
       <Panel title="Search terms → opens, fits, saves, applies" definition="Per search term typed on the site: distinct searches, and the result opens, Check fits, saves and apply clicks that followed them (linked by search id). Opens and applies are counts of events, so one search can open several results: 'per search' is a ratio, not a share, and can pass 1. Choose a term for everything about it." at={at}>
         <States loading={loading} error={err} empty={terms.length === 0} onRetry={reload}>
@@ -496,11 +559,6 @@ export function Searches({ all, loading, at, reload, utc }: SectionProps) {
         </States>
       </Panel>
       <div className="grid lg:grid-cols-2 gap-4">
-        <Panel title="Searches that found nothing" basis={[BASIS.allCallers, BASIS.unfiltered]} definition="job_board_search_events with no result, every caller: the demand we cannot answer yet." at={at}>
-          <States loading={loading} error={err} empty={rows(board.zero_terms).length === 0}>
-            <DataTable name="zero_result_terms" data={rows(board.zero_terms)} columns={[{ key: "q", label: "Term", drill: (r) => drillTo.term(r.q) }, { key: "location", label: "Place" }, { key: "n", label: "Searches", numeric: true }]} limit={20} />
-          </States>
-        </Panel>
         <Panel title="Where a result was opened" definition="result_click events by their position in the list (1 = first result), positions 1 to 50." at={at}>
           <States loading={loading} error={err} empty={rows(site.positions).length === 0}>
             <ChartOrTable label="Result position" chart={
@@ -515,16 +573,11 @@ export function Searches({ all, loading, at, reload, utc }: SectionProps) {
             } table={<DataTable name="positions" data={rows(site.positions)} filterable={false} columns={[{ key: "position", label: "Position", numeric: true }, { key: "clicks", label: "Clicks", numeric: true }]} />} />
           </States>
         </Panel>
-        <Panel title="Top board terms, every caller" basis={[BASIS.allCallers, BASIS.unfiltered]} definition="job_board_search_events grouped by term: what is searched on the board through the site, the API and agents." at={at}>
-          <States loading={loading} error={err} empty={rows(board.top_terms).length === 0}>
-            <DataTable name="board_terms" data={rows(board.top_terms)} columns={[{ key: "q", label: "Term", drill: (r) => drillTo.term(r.q) }, { key: "n", label: "Searches", numeric: true }, { key: "zero", label: "No results", numeric: true }]} limit={20} />
-          </States>
-        </Panel>
-        <Panel title="Places and callers" basis={[BASIS.allCallers, BASIS.unfiltered]} definition="job_board_search_events by place searched, and by caller (site, api, mcp, digest, maintenance)." at={at}>
+        <Panel title="Places and callers" basis={peopleBasis} definition={`job_board_search_events first pages by place searched, and by caller, ${who}.`} at={at}>
           <States loading={loading} error={err} empty={rows(board.places).length === 0 && rows(board.callers).length === 0}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <BarList data={rows(board.places)} labelKey="location" valueKey="n" name="Places" />
-              <BarList data={rows(board.callers)} labelKey="caller" valueKey="n" name="Callers" total={num(board.total)} />
+              <BarList data={rows(board.callers).map((r) => ({ ...r, caller: classLabel(r.caller) }))} labelKey="caller" valueKey="n" name="Callers" total={num(board.total)} />
             </div>
           </States>
         </Panel>
@@ -533,10 +586,10 @@ export function Searches({ all, loading, at, reload, utc }: SectionProps) {
             <DataTable name="filters_used" data={rows(site.suggestions)} columns={[{ key: "suggestion", label: "Element" }, { key: "n", label: "Events", numeric: true }]} limit={15} />
           </States>
         </Panel>
-        <Panel title="Board searches per day" basis={[BASIS.allCallers, BASIS.unfiltered, BASIS.utc]} definition="job_board_search_events per UTC day, every caller; a day with none is 0." at={at}>
+        <Panel title="Board searches per day" basis={peopleBasis} definition={`job_board_search_events first pages per day in the dashboard's zone, ${who}; a day with none is 0.`} at={at}>
           <States loading={loading} error={err} empty={part.state !== "ok" || !Array.isArray(board.trend)}>
             <ChartOrTable label="Board searches per day" chart={<Series data={trend} height={160} keys={[["n", "Searches", CHART.primary], ["zero", "No results", CHART.destructive]]} />}
-              table={<DataTable name="board_trend" data={trend} filterable={false} columns={[{ key: "day", label: "Day (UTC)" }, { key: "n", label: "Searches", numeric: true }, { key: "zero", label: "No results", numeric: true }]} />} />
+              table={<DataTable name="board_trend" data={trend} filterable={false} columns={[{ key: "day", label: "Day" }, { key: "n", label: "Searches", numeric: true }, { key: "zero", label: "No results", numeric: true }]} />} />
           </States>
         </Panel>
       </div>
@@ -983,9 +1036,10 @@ export function PagesClicks({ all, loading, at }: SectionProps) {
 export function JobsDemand({ all, loading, at }: SectionProps) {
   const demand = rows(obj(all?.insights).demand);
   const misses = rows(obj(all?.existing).board_misses);
+  const ms = missSplit(obj(all?.existing));
   return (
     <div className="space-y-4">
-      <Panel title="Demand against supply, per search term" basis={[BASIS.allCallers, BASIS.unfiltered]} definition="First-page searches for a term (at least two in the range, job_board_search_events, every caller) against the median number of jobs those searches found. Demand per job = searches ÷ median jobs (a median of 0 counts as 1): the higher, the more the board should add for it." at={at}>
+      <Panel title="Demand against supply, per search term" basis={[BASIS.people, BASIS.unfiltered]} definition="First-page searches for a term by people (at least two in the range, job_board_search_events; the site, MCP and API, never our own checks) against the median number of jobs those searches found. Demand per job = searches ÷ median jobs (a median of 0 counts as 1): the higher, the more the board should add for it." at={at}>
         <States loading={loading} error={partError(all, "insights")} empty={demand.length === 0}>
           <ChartOrTable
             label="Demand against supply"
@@ -1000,13 +1054,21 @@ export function JobsDemand({ all, loading, at }: SectionProps) {
                 </BarChart>
               </ResponsiveContainer>
             }
-            table={<DataTable name="demand" data={demand} columns={[{ key: "q", label: "Term", drill: (r) => drillTo.term(r.q) }, { key: "searches", label: "Searches", numeric: true }, { key: "supply", label: "Median jobs", numeric: true }, { key: "zero", label: "No results", numeric: true }, { key: "demand_per_job", label: "Demand per job", numeric: true, render: (r) => fmt(r.demand_per_job, 2) }]} />}
+            table={<DataTable name="demand" data={demand} columns={[{ key: "q", label: "Term", drill: (r) => drillTo.term(r.q) }, { key: "searches", label: "Searches", numeric: true }, { key: "supply", label: "Median jobs", numeric: true }, { key: "zero", label: "No results", numeric: true }, { key: "demand_per_job", label: "Demand per job", numeric: true, render: (r) => fmt(r.demand_per_job, 2) }, jobsNowCol]} />}
           />
         </States>
       </Panel>
-      <Panel title="Searches the board missed" basis={[BASIS.unfiltered]} definition="job_board_search_misses: searches the board logged as unanswered, by term, place and source." at={at}>
+      <Panel title="Searches the board missed" basis={[BASIS.unfiltered]} definition="job_board_search_misses: searches the board logged as unanswered, by term, place and source. The log names no caller, so each row is matched to the board's search event with the same words within a minute: People are matched to the site, MCP or API; rows matched to our own checks, a digest or an unlabelled call are left out; 'May include our checks' found no event to match and could be anyone's." at={at}>
         <States loading={loading} error={partError(all, "existing")} empty={misses.length === 0}>
-          <DataTable name="board_misses" data={misses} columns={[{ key: "q", label: "Term", drill: (r) => drillTo.term(r.q) }, { key: "location", label: "Place" }, { key: "src", label: "Source" }, { key: "n", label: "Searches", numeric: true }]} />
+          {ms.known ? (
+            <p className="text-xs text-muted-foreground mb-1" data-miss-split>
+              {fmt(ms.people)} by people · {fmt(ms.unmatched)} unmatched (may include our own checks) · {fmt(ms.ownChecks)} by our own checks and {fmt(ms.other)} by digests or unlabelled calls, not listed.
+            </p>
+          ) : (
+            <p className="text-xs text-warning mb-1" data-miss-split="unknown">These rows have no caller and may include our own checks (the server does not match them yet).</p>
+          )}
+          <DataTable name="board_misses" data={misses} columns={[{ key: "q", label: "Term", drill: (r) => drillTo.term(r.q) }, { key: "location", label: "Place" }, { key: "src", label: "Source" }, { key: "n", label: "Searches", numeric: true },
+            ...(ms.known ? [{ key: "people", label: "People", numeric: true }, { key: "unmatched", label: "May include our checks", numeric: true }] : []), jobsNowCol]} />
         </States>
       </Panel>
       <Panel title="Board clicks (the board's own log)" basis={[BASIS.allCallers, BASIS.unfiltered]} definition="job_board_search_clicks: results opened and apply links followed, as the board logged them, with the average position." at={at}>
@@ -1053,7 +1115,7 @@ export function Agents({ all, loading, at, utc }: SectionProps) {
           </States>
         </Panel>
       </div>
-      <Panel title="What agents search for" basis={[BASIS.unfiltered]} definition="job_board_search_events whose caller is not the site (the API, the MCP connector, digests), by term and place." at={at}>
+      <Panel title="What agents search for" basis={[BASIS.unfiltered]} definition="job_board_search_events first pages from the MCP connector and the API, by term and place (our own checks and digests are not agents)." at={at}>
         <States loading={loading} error={partError(all, "searches")} empty={rows(board.agent_terms).length === 0}>
           <DataTable name="agent_terms" data={rows(board.agent_terms)} columns={[{ key: "caller", label: "Caller" }, { key: "q", label: "Term", drill: (r) => drillTo.term(r.q) }, { key: "location", label: "Place" }, { key: "n", label: "Searches", numeric: true }]} />
         </States>

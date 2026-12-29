@@ -673,7 +673,8 @@ BEGIN
   WITH srch AS (
     SELECT s.event_id, s.at, coalesce(s.seq, 0) AS seq, s.session_id, s.search_id,
            lower(btrim(coalesce(s.props->>'q', ''))) AS q, lower(btrim(coalesce(s.props->>'location', ''))) AS location,
-           public.analytics_actor(s.user_id, s.visitor_id) AS actor, s.props->>'results' AS results
+           public.analytics_actor(s.user_id, s.visitor_id) AS actor, s.props->>'results' AS results,
+           nullif(btrim(s.props->>'did_you_mean'), '') AS did_you_mean
       FROM public.analytics_scope(p_from, p_to, p_filter) s
      WHERE public.analytics_is_search(s.name, s.props, p_filter)
        AND coalesce(s.props->>'offset', '0') IN ('0', '')
@@ -713,7 +714,7 @@ BEGIN
         SELECT q, location, count(*) AS n, count(DISTINCT actor) AS actors,
                count(*) FILTER (WHERE outcome = 'searched_again') AS searched_again,
                count(*) FILTER (WHERE outcome = 'opened_a_job') AS opened_a_job,
-               count(*) FILTER (WHERE outcome = 'ended') AS ended
+               count(*) FILTER (WHERE outcome = 'ended') AS ended, max(did_you_mean) AS did_you_mean
           FROM cl GROUP BY 1, 2 ORDER BY 3 DESC, 1, 2 LIMIT v_lim) t),
     'refinements', (SELECT coalesce(jsonb_agg(t ORDER BY t.n DESC, t.q, t.next_q), '[]'::jsonb) FROM (
         SELECT q, next_q, count(*) AS n, count(*) FILTER (WHERE next_results = '0') AS next_zero
@@ -1177,7 +1178,33 @@ AS $$
    ORDER BY g.last_at DESC, g.a LIMIT least(greatest(coalesce(p_limit, 100), 1), 1000)
 $$;
 
+-- ── round 3: every search number is people's by default ────────────────────
+-- job_board_search_events.caller is a closed set (web, api, mcp, digest,
+-- maintenance) or NULL (unattributed: not a browser, see the column's
+-- comment). The board's own checks (scan-heartbeat's hourly "desinger" probe,
+-- the filter audit's self-calls, every verify/diagnostic probe sent with
+-- x-rb-budget: probe, which resolveCaller files as maintenance) are not
+-- people, and neither is a digest replaying a saved search or a call that
+-- declared nothing. People are the site (web), the MCP connector and the API.
+-- p_filter.search_callers = 'all' counts every caller (an investigation, not
+-- the default). v2 before round 3 folded NULL into 'site' and counted every
+-- caller in top_terms, zero_terms, places and trend (R3-01, R3-02).
+CREATE OR REPLACE FUNCTION public.analytics_search_class(p_caller text)
+RETURNS text LANGUAGE sql IMMUTABLE AS $$
+  SELECT CASE p_caller WHEN 'web' THEN 'site' WHEN 'mcp' THEN 'mcp' WHEN 'api' THEN 'api'
+                       WHEN 'maintenance' THEN 'own_checks' WHEN 'digest' THEN 'digest' ELSE 'unlabelled' END
+$$;
+
+CREATE OR REPLACE FUNCTION public.analytics_search_counted(p_caller text, p_filter jsonb)
+RETURNS boolean LANGUAGE sql IMMUTABLE AS $$
+  SELECT coalesce(p_filter->>'search_callers', '') = 'all' OR coalesce(p_caller IN ('web', 'mcp', 'api'), false)
+$$;
+
 -- A-07: the board's trend in the filter's zone; A-06 ties broken.
+-- R3: people only by default; a search is its first page (offset 0), Load
+-- more is a request of the same search (R3-03); the per-caller split sums to
+-- every call; zero-result terms carry the board's "did you mean" as the
+-- site recorded it.
 CREATE OR REPLACE FUNCTION public.analytics_searches(p_from timestamptz, p_to timestamptz,
   p_filter jsonb DEFAULT '{}'::jsonb, p_limit integer DEFAULT 50)
 RETURNS jsonb
@@ -1190,26 +1217,56 @@ DECLARE
   v_lim integer := least(greatest(coalesce(p_limit, 50), 1), 500);
   v_board jsonb := '{}'::jsonb;
   v_site jsonb;
+  v_dym jsonb := '{}'::jsonb;
 BEGIN
+  -- The board's suggestion for a term, as the page recorded it (board_search
+  -- props.did_you_mean, from round 3 on): the latest one per term in range.
+  SELECT coalesce(jsonb_object_agg(q, dym), '{}'::jsonb) INTO v_dym FROM (
+    SELECT DISTINCT ON (lower(btrim(e.props->>'q'))) lower(btrim(e.props->>'q')) AS q, e.props->>'did_you_mean' AS dym
+      FROM public.analytics_events e
+     WHERE e.name = 'board_search' AND e.at >= p_from AND e.at < p_to
+       AND nullif(btrim(e.props->>'did_you_mean'), '') IS NOT NULL AND nullif(btrim(e.props->>'q'), '') IS NOT NULL
+     ORDER BY lower(btrim(e.props->>'q')), e.at DESC) d;
+
   IF to_regclass('public.job_board_search_events') IS NOT NULL THEN
     EXECUTE format($q$
-      WITH s AS (SELECT lower(btrim(q)) AS q, lower(btrim(location)) AS location, results, total, coalesce(caller, 'site') AS caller, at
-                   FROM public.job_board_search_events WHERE at >= $1 AND at < $2)
+      WITH a AS (SELECT lower(btrim(q)) AS q, lower(btrim(location)) AS location, results, total,
+                        coalesce(offset_n, 0) = 0 AS first_page, public.analytics_search_class(caller) AS cls,
+                        public.analytics_search_counted(caller, $3) AS counted, at
+                   FROM public.job_board_search_events WHERE at >= $1 AND at < $2),
+           s AS (SELECT * FROM a WHERE counted AND first_page)
       SELECT jsonb_build_object(
+        'scope', CASE WHEN coalesce($3->>'search_callers', '') = 'all' THEN 'all' ELSE 'people' END,
         'total', (SELECT count(*) FROM s),
-        'top_terms', (SELECT coalesce(jsonb_agg(t ORDER BY t.n DESC, t.q), '[]'::jsonb) FROM (SELECT q, count(*) AS n, count(*) FILTER (WHERE results = 0) AS zero
+        'zero', (SELECT count(*) FROM s WHERE results = 0),
+        'requests', (SELECT count(*) FROM a WHERE counted),
+        'all_calls', (SELECT count(*) FROM a),
+        'own_checks', (SELECT count(*) FROM a WHERE cls = 'own_checks'),
+        'not_counted', (SELECT count(*) FROM a WHERE NOT counted),
+        'by_class', (SELECT coalesce(jsonb_agg(t ORDER BY t.calls DESC, t.class), '[]'::jsonb) FROM (
+                        SELECT cls AS class, bool_and(counted) AS counted, count(*) AS calls,
+                               count(*) FILTER (WHERE first_page) AS searches, count(*) FILTER (WHERE first_page AND results = 0) AS zero
+                          FROM a GROUP BY 1) t),
+        'own_check_terms', (SELECT coalesce(jsonb_agg(t ORDER BY t.n DESC, t.q), '[]'::jsonb) FROM (SELECT q, count(*) AS n, count(*) FILTER (WHERE results = 0) AS zero
+                        FROM a WHERE cls = 'own_checks' AND q <> '' GROUP BY q ORDER BY 2 DESC, 1 LIMIT 20) t),
+        'top_terms', (SELECT coalesce(jsonb_agg(t ORDER BY t.n DESC, t.q), '[]'::jsonb) FROM (SELECT q, count(*) AS n, count(*) FILTER (WHERE results = 0) AS zero,
+                               count(*) FILTER (WHERE cls = 'site') AS site, count(*) FILTER (WHERE cls = 'mcp') AS mcp, count(*) FILTER (WHERE cls = 'api') AS api,
+                               count(*) FILTER (WHERE cls NOT IN ('site', 'mcp', 'api')) AS other,
+                               percentile_disc(0.5) WITHIN GROUP (ORDER BY coalesce(total, results)) AS supply
                         FROM s WHERE q <> '' GROUP BY q ORDER BY 2 DESC, 1 LIMIT %1$s) t),
-        'zero_terms', (SELECT coalesce(jsonb_agg(t ORDER BY t.n DESC, t.q NULLS LAST, t.location NULLS LAST), '[]'::jsonb) FROM (SELECT q, location, count(*) AS n
+        'zero_terms', (SELECT coalesce(jsonb_agg(t ORDER BY t.n DESC, t.q NULLS LAST, t.location NULLS LAST), '[]'::jsonb) FROM (
+                        SELECT q, location, count(*) AS n, count(*) FILTER (WHERE cls = 'site') AS site, count(*) FILTER (WHERE cls = 'mcp') AS mcp,
+                               count(*) FILTER (WHERE cls = 'api') AS api, max(at) AS last_at, $4->>q AS did_you_mean
                         FROM s WHERE results = 0 GROUP BY 1, 2 ORDER BY 3 DESC, 1 NULLS LAST, 2 NULLS LAST LIMIT %1$s) t),
         'places', (SELECT coalesce(jsonb_agg(t ORDER BY t.n DESC, t.location), '[]'::jsonb) FROM (SELECT location, count(*) AS n
                         FROM s WHERE location <> '' GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT %1$s) t),
-        'callers', (SELECT coalesce(jsonb_agg(t ORDER BY t.n DESC, t.caller), '[]'::jsonb) FROM (SELECT caller, count(*) AS n
+        'callers', (SELECT coalesce(jsonb_agg(t ORDER BY t.n DESC, t.caller), '[]'::jsonb) FROM (SELECT cls AS caller, count(*) AS n
                         FROM s GROUP BY 1) t),
-        'agent_terms', (SELECT coalesce(jsonb_agg(t ORDER BY t.n DESC, t.caller, t.q NULLS LAST, t.location NULLS LAST), '[]'::jsonb) FROM (SELECT caller, q, location, count(*) AS n
-                        FROM s WHERE caller <> 'site' GROUP BY 1, 2, 3 ORDER BY 4 DESC, 1, 2 NULLS LAST, 3 NULLS LAST LIMIT %1$s) t),
+        'agent_terms', (SELECT coalesce(jsonb_agg(t ORDER BY t.n DESC, t.caller, t.q NULLS LAST, t.location NULLS LAST), '[]'::jsonb) FROM (SELECT cls AS caller, q, location, count(*) AS n
+                        FROM s WHERE cls IN ('mcp', 'api') GROUP BY 1, 2, 3 ORDER BY 4 DESC, 1, 2 NULLS LAST, 3 NULLS LAST LIMIT %1$s) t),
         'trend', (SELECT coalesce(jsonb_agg(t ORDER BY t.day), '[]'::jsonb) FROM (SELECT (at AT TIME ZONE %2$L)::date AS day,
                         count(*) AS n, count(*) FILTER (WHERE results = 0) AS zero FROM s GROUP BY 1) t))$q$, v_lim, public.analytics_tz(p_filter))
-      INTO v_board USING p_from, p_to;
+      INTO v_board USING p_from, p_to, coalesce(p_filter, '{}'::jsonb), v_dym;
   END IF;
 
   WITH srch AS (
@@ -1251,6 +1308,7 @@ BEGIN
 END;
 $$;
 
+-- R3: demand is people's searches (analytics_search_counted), never our own checks.
 -- A-09: conversion keyed by the actor's first event in the range, not the
 -- alphabetically largest source or country they ever had; A-06 ties broken.
 CREATE OR REPLACE FUNCTION public.analytics_insights(p_from timestamptz, p_to timestamptz, p_filter jsonb DEFAULT '{}'::jsonb)
@@ -1273,8 +1331,9 @@ BEGIN
              count(*) FILTER (WHERE results = 0) AS zero,
              round(count(*)::numeric / greatest(percentile_disc(0.5) WITHIN GROUP (ORDER BY coalesce(total, results)), 1), 3) AS demand_per_job
         FROM public.job_board_search_events
-       WHERE at >= $1 AND at < $2 AND btrim(q) <> '' AND offset_n = 0
-       GROUP BY 1 HAVING count(*) >= 2 ORDER BY 5 DESC, 2 DESC, 1 LIMIT 100) t$q$ INTO v_demand USING p_from, p_to;
+       WHERE at >= $1 AND at < $2 AND btrim(q) <> '' AND coalesce(offset_n, 0) = 0
+         AND public.analytics_search_counted(caller, $3)
+       GROUP BY 1 HAVING count(*) >= 2 ORDER BY 5 DESC, 2 DESC, 1 LIMIT 100) t$q$ INTO v_demand USING p_from, p_to, coalesce(p_filter, '{}'::jsonb);
   END IF;
 
   WITH s AS (SELECT public.analytics_actor(user_id, visitor_id) AS actor, * FROM public.analytics_scope(p_from, p_to, p_filter)
@@ -1503,20 +1562,56 @@ BEGIN
         FROM public.job_board_search_clicks WHERE at >= $1 AND at < $2 GROUP BY 1) t$q$ INTO v USING p_from, p_to;
     out := out || jsonb_build_object('board_clicks', v);
   END IF;
+  -- R3: a miss row has no caller (its insert, in job-board, carries none).
+  -- Each is matched to the nearest first-page search event with the same
+  -- words up to 60 s either side (the board writes both from one request):
+  -- people when that event's caller is (analytics_search_counted with no
+  -- filter), own_checks when it is maintenance, other for a digest or an
+  -- unlabelled call, unmatched when no event is near. Rows only our own
+  -- checks or other callers made are left out of the list and counted in
+  -- board_misses_own_checks / board_misses_other; unmatched rows stay, and
+  -- the dashboard says they may include our own checks.
   IF to_regclass('public.job_board_search_misses') IS NOT NULL THEN
-    EXECUTE $q$SELECT coalesce(jsonb_agg(t ORDER BY t.n DESC, t.q, t.location, t.src), '[]'::jsonb) FROM (
-      SELECT lower(btrim(q)) AS q, lower(btrim(location)) AS location, src, count(*) AS n
-        FROM public.job_board_search_misses WHERE at >= $1 AND at < $2
-       GROUP BY 1, 2, 3 ORDER BY 4 DESC, 1, 2, 3 LIMIT 200) t$q$ INTO v USING p_from, p_to;
-    out := out || jsonb_build_object('board_misses', v);
+    IF to_regclass('public.job_board_search_events') IS NOT NULL THEN
+      EXECUTE $q$WITH m AS (
+          SELECT m.id, lower(btrim(m.q)) AS q, lower(btrim(m.location)) AS location, m.src, ev.caller, ev.id IS NOT NULL AS matched
+            FROM public.job_board_search_misses m
+            LEFT JOIN LATERAL (
+              SELECT e.id, e.caller FROM public.job_board_search_events e
+               WHERE e.at >= m.at - interval '60 seconds' AND e.at <= m.at + interval '60 seconds'
+                 AND coalesce(e.offset_n, 0) = 0
+                 AND lower(btrim(left(e.q, 120))) = lower(btrim(m.q))
+               ORDER BY abs(extract(epoch FROM e.at - m.at)), e.id LIMIT 1) ev ON true
+           WHERE m.at >= $1 AND m.at < $2
+        ), c AS (
+          SELECT *, CASE WHEN NOT matched THEN 'unmatched' WHEN public.analytics_search_counted(caller, '{}'::jsonb) THEN 'people'
+                         WHEN caller = 'maintenance' THEN 'own_checks' ELSE 'other' END AS who FROM m)
+        SELECT jsonb_build_object(
+          'rows', (SELECT coalesce(jsonb_agg(t ORDER BY t.n DESC, t.q, t.location, t.src), '[]'::jsonb) FROM (
+             SELECT q, location, src, count(*) AS n, count(*) FILTER (WHERE who = 'people') AS people,
+                    count(*) FILTER (WHERE who = 'unmatched') AS unmatched
+               FROM c WHERE who IN ('people', 'unmatched') GROUP BY 1, 2, 3 ORDER BY 4 DESC, 1, 2, 3 LIMIT 200) t),
+          'own_checks', (SELECT count(*) FROM c WHERE who = 'own_checks'),
+          'other', (SELECT count(*) FROM c WHERE who = 'other'),
+          'people', (SELECT count(*) FROM c WHERE who = 'people'),
+          'unmatched', (SELECT count(*) FROM c WHERE who = 'unmatched'))$q$ INTO v USING p_from, p_to;
+      out := out || jsonb_build_object('board_misses', v->'rows', 'board_misses_split',
+                                       jsonb_build_object('people', v->'people', 'unmatched', v->'unmatched', 'own_checks', v->'own_checks', 'other', v->'other'));
+    ELSE
+      EXECUTE $q$SELECT coalesce(jsonb_agg(t ORDER BY t.n DESC, t.q, t.location, t.src), '[]'::jsonb) FROM (
+        SELECT lower(btrim(q)) AS q, lower(btrim(location)) AS location, src, count(*) AS n, 0 AS people, count(*) AS unmatched
+          FROM public.job_board_search_misses WHERE at >= $1 AND at < $2
+         GROUP BY 1, 2, 3 ORDER BY 4 DESC, 1, 2, 3 LIMIT 200) t$q$ INTO v USING p_from, p_to;
+      out := out || jsonb_build_object('board_misses', v);
+    END IF;
   END IF;
   IF to_regclass('public.job_board_search_rollup') IS NOT NULL THEN
     EXECUTE $q$SELECT coalesce(jsonb_agg(t ORDER BY t.day), '[]'::jsonb) FROM (
       SELECT day, sum(searches) AS searches, sum(zero_results) AS zero_results, sum(clicked_searches) AS clicked_searches,
              sum(distinct_queries) AS distinct_queries
         FROM public.job_board_search_rollup
-       WHERE day >= $1 AND day <= $2 GROUP BY 1) t$q$ INTO v USING d_from, d_to;
-    out := out || jsonb_build_object('board_rollup', v);
+       WHERE day >= $1 AND day <= $2 AND caller IN ('web', 'mcp', 'api') GROUP BY 1) t$q$ INTO v USING d_from, d_to;
+    out := out || jsonb_build_object('board_rollup', v, 'board_rollup_callers', 'people: web, mcp, api');
   END IF;
   IF to_regclass('public.user_applications') IS NOT NULL THEN
     EXECUTE $q$SELECT coalesce(jsonb_agg(t ORDER BY t.rows DESC, t.status), '[]'::jsonb) FROM (
@@ -1614,6 +1709,13 @@ BEGIN
       RAISE EXCEPTION 'self-check: a client role can call %', f;
     END IF;
   END LOOP;
+  -- R3: our own checks, a digest and an unlabelled call are never people; the site, MCP and API are.
+  IF public.analytics_search_counted('maintenance', '{}'::jsonb) OR public.analytics_search_counted('digest', '{}'::jsonb)
+     OR public.analytics_search_counted(NULL, '{}'::jsonb) OR NOT public.analytics_search_counted('web', '{}'::jsonb)
+     OR NOT public.analytics_search_counted('mcp', '{}'::jsonb) OR NOT public.analytics_search_counted('api', '{}'::jsonb)
+     OR NOT public.analytics_search_counted('maintenance', '{"search_callers": "all"}'::jsonb) THEN
+    RAISE EXCEPTION 'self-check: analytics_search_counted counts the wrong callers';
+  END IF;
   -- One writer only: a second analytics_ingest (another argument list) would make track-event's call ambiguous.
   IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname = 'analytics_ingest') <> 1 THEN
     RAISE EXCEPTION 'self-check: analytics_ingest has more than one argument list';

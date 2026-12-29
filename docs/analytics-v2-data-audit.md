@@ -331,3 +331,61 @@ is still unapplied, so extending it is safe. Account round 2's migrations (20261
 Census: deterministic (a source scan, no clock), and cheap: the three files it ran with took 2.3 s of test time together (4.4 s wall, under load); it fails an unrelated PR only when that PR adds a
 silent element or a new box whose value is recorded (census.json's `valued_files` must then be
 refreshed with UPDATE_CENSUS=1 — intended: it is the legal line's inventory).
+
+## Round 3: every search number is people's (2026-12-29)
+
+Why: the owner read "desinger: 164 searches, zero results" off the dashboard as lost demand. It was
+scan-heartbeat's hourly filter-contract probe (`scan-heartbeat/index.ts` ~1636, `{companies:["stripe"],
+q:"desinger"}`, meant to be empty). The board's self-check (`job-board/index.ts` ~7470, `filter-audit`)
+adds about 27 runs a week to ten terms plus `nurse` paged up to four times, and verify/diagnostic
+probes add more. All of them are already stored as `caller = 'maintenance'`: `resolveCaller`
+(`job-board/index.ts:2066`) files a service-role bearer and any request with `x-rb-budget: probe` as
+maintenance, so probe traffic is not stored separately. Only the readers ignored the label.
+
+Who is a person (`analytics_search_counted`): caller `web` (the site), `mcp`, `api`. Not counted:
+`maintenance` (our own checks), `digest` (send-search-digest replaying a saved search) and NULL
+(unattributed: the column's own contract says a NULL is not a browser and must never be counted as
+one). `p_filter.search_callers = 'all'` counts everyone (the dashboard function passes it through; the
+UI does not offer it yet).
+
+| id | sev | finding | fix |
+|---|---|---|---|
+| R3-01 | HIGH | `analytics_searches` board half (`top_terms`, `zero_terms`, `places`, `trend`, `total`) counted every caller, our own checks included. | People only by default; `own_checks`, `not_counted`, `all_calls` and `by_class` (every class, counted or not, sums to `all_calls`); `own_check_terms` lists what our checks searched. |
+| R3-02 | MEDIUM | `coalesce(caller, 'site')` filed unattributed calls as the site, and `agent_terms` (`caller <> 'site'`) listed the real site (`web`) as an agent. | `analytics_search_class`: web→site, mcp, api, maintenance→own_checks, digest, NULL→unlabelled; `agent_terms` is mcp and api only. |
+| R3-03 | MEDIUM | Board term counts counted every page: a Load more (and the self-check's four `nurse` pages) was another search. | A search is its first page (`offset_n = 0`), as in `job_board_search_rollup.searches`; `requests` keeps every page. |
+| R3-04 | HIGH | `analytics_insights.demand` (Jobs demand → demand against supply) counted every caller. | People only. |
+| R3-05 | MEDIUM | `job_board_search_misses` has no caller (its insert is in frozen job-board), so our probes' misses were "demand". | `analytics_existing.board_misses`: each miss matched to the nearest first-page search event with the same words (first 120 characters, case and edge spaces ignored) within ±60 s; people kept, own checks / digest / unlabelled left out and counted (`board_misses_split`), unmatched kept and labelled "may include our own checks". Proper fix after the freeze: write caller on the miss insert. |
+| R3-06 | LOW | `analytics_existing.board_rollup` summed every caller (not drawn on any card). | `caller IN ('web','mcp','api')`. |
+| R3-07 | LOW | The board trend is in the filter's zone (A-07) but the card laid it on UTC days and labelled them UTC. | Laid on the zone's days, labelled "Day". |
+| R3-08 | feature | Zero-result terms had no "did you mean". The board returns `didYouMean` but stores it nowhere. | The page now records it on `board_search` (`props.did_you_mean`, `src/lib/analytics/board.ts`); `analytics_searches.zero_terms` and `analytics_zero_searches.terms` carry the latest one per term. Site searches only, from this deploy on. |
+
+Other figures checked for probe traffic (item 4):
+- Page events (`analytics_events`): no verify script posts to track-event (99-user-analytics-1227.sh says so;
+  only a GET region probe). The curl lanes fetch HTML and run no script, so they record nothing. The two
+  Playwright scripts (`verify-home-pricing-rendered.mjs`, `seo-lab-font-check.mjs`) run the page, but under
+  automation `navigator.webdriver` is true and headless Chrome says HeadlessChrome. track-event marks both
+  `is_bot` (`ua.ts` botVerdict), and every reader's default `humans_only` leaves them out.
+- Not separable: a check run by hand in the owner's own Chrome (the live click-through technique) records as
+  a person, like any other owner visit. So does each "Jobs we have now" link the owner opens: it is one site
+  search. Owner visits have no marker today; a later round could tag the owner's browser.
+- `job_board_search_clicks` (Board clicks) names no caller; the probes send no click, so it is left as is.
+- MCP (`mcp_calls_daily`) and API (`api_usage`) are per-caller tables already; our verify probes of the MCP
+  are in them (`host` names them where the probe sets one): not changed here.
+
+UI: Searches has "Board searches by people" (site · MCP · API), the line "N searches by our own checks, not
+counted" (plus digests/unlabelled when any), What people search for (site/MCP/API columns, median jobs,
+"Jobs we have now" → `/jobs?q=…&location=…`), Searches that found nothing (with Did you mean), Who searched
+(every class, counted or not, and the calls total), What our own checks searched. A server before this
+migration is named ("still counts every caller"); a split that does not add up says so. Jobs demand: people
+only, a jobs-now link, and the miss log's match line. Pure helpers in `src/pages/admin/analytics/searches.ts`.
+
+Tests (round 3): `src/test/analytics-v2-data/a-search-by-our-own-checks-is-never-a-persons.test.ts` (PGlite:
+a maintenance row is in no list and in `own_checks` once; the split adds up three ways; `search_callers=all`;
+demand; miss matching; rollup; did-you-mean; grants) and
+`src/test/analytics-v2-ui/the-searches-panel-counts-people-in-every-state.test.tsx` (empty, one row, huge,
+failed, pre-round-3 server, a split that does not add up; the miss log matched and unknown). A-07's case now
+writes a `web` row (an unlabelled one is no longer counted).
+
+Owner steps: apply 20261228100000 (still the one unapplied migration) and redeploy analytics-dashboard
+(2026-12-29.2); the site's next publish carries the did-you-mean capture. Then the before/after check
+(findings SQL 1): `desinger` drops out of the top terms, and the maintenance line shows about 168 a week.

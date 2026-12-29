@@ -67,6 +67,8 @@ export function observeBoardCall(body: unknown, res: { data?: unknown; error?: u
           results: jobs.length,
           total,
           zero: jobs.length === 0,
+          // The board's own suggestion for the words (Did you mean …?), so the owner's zero-result list can show it.
+          did_you_mean: typeof data?.didYouMean === "string" && data.didYouMean.trim() ? data.didYouMean.slice(0, 120) : null,
           failed: !!res?.error,
           action,
         },

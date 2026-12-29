@@ -10,7 +10,8 @@
 // sessions, conversion, journeys, freshness, raw_page); the overview's rollup
 // trend asks for the filter zone's days the range touches (A-13).
 // 2026-12-29.1: capture (sent against stored: loss %, refused batches by reason, lag), in "all" too.
-export const FN_BUILD = "analytics-dashboard.2026-12-29.1";
+// 2026-12-29.2: search_callers "all" passes through (round 3: searches are people's by default).
+export const FN_BUILD = "analytics-dashboard.2026-12-29.2";
 
 export const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -65,6 +66,7 @@ export function filterOf(raw: unknown): Record<string, unknown> {
   if (r.signed_in === "yes" || r.signed_in === "no") out.signed_in = r.signed_in;
   if (r.humans_only === false) out.humans_only = false;
   if (r.all_searches === true) out.all_searches = true;
+  if (r.search_callers === "all") out.search_callers = "all";
   if (typeof r.tz === "string" && /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(r.tz)) out.tz = r.tz;
   return out;
 }

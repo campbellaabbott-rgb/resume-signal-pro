@@ -105,7 +105,7 @@ export function DrillPanel({ all, target, tz, loading }: { all: Row | null; targ
   const any = Object.values(t).some((x) => x.length);
   const site = t.site[0];
   return (
-    <Panel title={title} actions={close} definition="Every row the dashboard already holds about this term, picked out of its own table unchanged. Site rows follow the filters; board rows are every caller." id="drill">
+    <Panel title={title} actions={close} definition="Every row the dashboard already holds about this term, picked out of its own table unchanged. Site rows follow the filters; board rows are people (the site, MCP, API), never our own checks." id="drill">
       <div data-drill-panel="term" className="space-y-3">
         {site ? (
           <p className="text-sm text-foreground" data-drill-headline>
@@ -115,11 +115,11 @@ export function DrillPanel({ all, target, tz, loading }: { all: Row | null; targ
         ) : null}
         {!any ? <Empty text="Nothing about this term in the loaded tables (each holds its top rows only)." /> : null}
         <div className="grid lg:grid-cols-2 gap-3">
-          <Block title="On the board, every caller" basis={[BASIS.allCallers]} data={t.board} columns={[{ key: "q", label: "Term" }, n("n", "Searches"), n("zero", "No results")]} />
-          <Block title="Found nothing" basis={[BASIS.allCallers]} data={t.zero} columns={[{ key: "location", label: "Place" }, n("n", "Searches")]} />
-          <Block title="Demand against supply" basis={[BASIS.allCallers]} data={t.demand} columns={[n("searches", "Searches"), n("supply", "Median jobs"), { key: "demand_per_job", label: "Demand per job", numeric: true, render: (x) => fmt(x.demand_per_job, 2) }]} />
+          <Block title="On the board, people" basis={[BASIS.people]} data={t.board} columns={[{ key: "q", label: "Term" }, n("n", "Searches"), n("zero", "No results")]} />
+          <Block title="Found nothing" basis={[BASIS.people]} data={t.zero} columns={[{ key: "location", label: "Place" }, n("n", "Searches")]} />
+          <Block title="Demand against supply" basis={[BASIS.people]} data={t.demand} columns={[n("searches", "Searches"), n("supply", "Median jobs"), { key: "demand_per_job", label: "Demand per job", numeric: true, render: (x) => fmt(x.demand_per_job, 2) }]} />
           <Block title="Agents" data={t.agents} columns={[{ key: "caller", label: "Caller" }, { key: "location", label: "Place" }, n("n", "Searches")]} />
-          <Block title="The board's miss log" basis={[BASIS.unfiltered]} data={t.misses} columns={[{ key: "location", label: "Place" }, { key: "src", label: "Source" }, n("n", "Searches")]} />
+          <Block title="The board's miss log" basis={[BASIS.unfiltered]} data={t.misses} columns={[{ key: "location", label: "Place" }, { key: "src", label: "Source" }, n("n", "Searches"), n("people", "People"), n("unmatched", "May include our checks")]} />
         </div>
       </div>
     </Panel>

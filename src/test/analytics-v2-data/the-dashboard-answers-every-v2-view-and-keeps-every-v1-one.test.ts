@@ -30,7 +30,7 @@ describe("the views", () => {
   it("keeps every v1 view and adds the v2 ones; the build is 2026-12-29.1 (round 2: capture) in both files", () => {
     for (const v of V1_VIEWS) expect(VIEWS as readonly string[]).toContain(v);
     for (const v of Object.keys(NEW)) expect(VIEWS as readonly string[]).toContain(v);
-    expect(FN_BUILD).toBe("analytics-dashboard.2026-12-29.1");
+    expect(FN_BUILD).toBe("analytics-dashboard.2026-12-29.2");
     const index = readFileSync(resolve(__dirname, "../../../supabase/functions/analytics-dashboard/index.ts"), "utf8");
     expect(index).toContain(`if (FN_BUILD !== "${FN_BUILD}")`);
   });

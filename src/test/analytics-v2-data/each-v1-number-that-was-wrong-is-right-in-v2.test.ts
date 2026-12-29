@@ -102,7 +102,7 @@ describe("the readers fixed in place", () => {
 
   it("A-07: the board's search trend is in the owner's days", { timeout: 60_000 }, async () => {
     const [a, b] = await both([]);
-    for (const db of [a, b]) await db.query("INSERT INTO public.job_board_search_events (q, location, results, at) VALUES ('nurse', '', 3, '2026-03-03T02:30:00Z')");
+    for (const db of [a, b]) await db.query("INSERT INTO public.job_board_search_events (q, location, results, at, caller) VALUES ('nurse', '', 3, '2026-03-03T02:30:00Z', 'web')");
     const t = (db: PGlite) => one<{ board: { trend: Array<{ day: string }> } }>(db, "SELECT public.analytics_searches('2026-03-02T05:00Z', '2026-03-04T05:00Z', '{}'::jsonb) AS x");
     expect((await t(a)).board.trend[0].day).toBe("2026-03-03");
     expect((await t(b)).board.trend[0].day).toBe("2026-03-02");
