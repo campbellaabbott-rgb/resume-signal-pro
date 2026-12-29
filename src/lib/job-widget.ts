@@ -110,6 +110,7 @@ export function widgetUtmSource(c: Pick<WidgetConfig, "list" | "source">, host: 
 }
 
 const cleanText = (v: unknown): string =>
+  // eslint-disable-next-line no-control-regex -- the control characters an address can carry are what this removes
   typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, TEXT_MAX) : "";
 
 const isField = (v: string): v is BoardCategorySlug => (WIDGET_FIELDS as readonly string[]).includes(v);
@@ -193,6 +194,27 @@ export function widgetListBody(c: WidgetConfig): Record<string, unknown> {
   }
   return body;
 }
+
+/**
+ * What the owner's analytics record of a widget's board call: the body sent,
+ * except that a board on a named list records the list's id (list: "scbc")
+ * in place of its employers' board tokens. The event is kept, and still says
+ * what was asked (words, place, field, the list); it just does not carry the
+ * list's whole membership on every search.
+ */
+export function widgetObservedBody(c: WidgetConfig, body: Record<string, unknown>): Record<string, unknown> {
+  const list = widgetList(c);
+  if (!list) return body;
+  const rest: Record<string, unknown> = { ...body };
+  delete rest.companies;
+  return { ...rest, list: list.id };
+}
+
+/** The tallest a framed board may grow (public/embed.js MAX_HEIGHT): a list board's hundred rows on a phone are about 11,500 px. */
+export const WIDGET_MAX_HEIGHT = 20000;
+
+/** How long the framed board waits for the board's answer before it says it could not load. */
+export const WIDGET_BOARD_TIMEOUT_MS = 15000;
 
 /** The employer a row belongs to, for taking turns: its board token, else its company name. */
 export function rowEmployerKey(r: { token?: unknown; company?: unknown }): string {

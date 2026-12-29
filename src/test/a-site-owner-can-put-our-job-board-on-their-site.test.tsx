@@ -134,6 +134,8 @@ describe("the code a site owner pastes", () => {
 
 describe("public/embed.js", () => {
   const js = readFileSync("public/embed.js", "utf8");
+  // jsdom runs no module scripts; every browser the board runs in does, and embed.js checks (it keeps the link otherwise).
+  Object.defineProperty(HTMLScriptElement.prototype, "noModule", { configurable: true, value: false });
   it("reads the same attributes and class, and sends the same height message", () => {
     expect(js).toContain(`var ATTRS = ${JSON.stringify([...WIDGET_ATTRS]).replace(/,/g, ", ")};`);
     expect(js).toContain(`var CLASS = "${WIDGET_CLASS}";`);
@@ -155,12 +157,15 @@ describe("public/embed.js", () => {
     const wid = src0.searchParams.get("wid")!;
     const send = (origin: string, source: Window | null, height: number) =>
       window.dispatchEvent(new MessageEvent("message", { origin, source, data: { type: WIDGET_HEIGHT_MESSAGE, id: wid, height } }));
+    // Flat and hidden until its own frame speaks (the div's link shows meanwhile).
     send("https://evil.example", frames[0].contentWindow, 900);
-    expect(frames[0].style.height).toBe("360px");
+    expect(frames[0].style.height).toBe("0px");
+    expect(frames[0].style.visibility).toBe("hidden");
     send("https://resumebooster.work", frames[1].contentWindow, 900);
-    expect(frames[0].style.height).toBe("360px");
+    expect(frames[0].style.height).toBe("0px");
     send("https://resumebooster.work", frames[0].contentWindow, 512);
     expect(frames[0].style.height).toBe("512px");
+    expect(frames[0].style.visibility).toBe("visible");
     // A second copy of the script on the page mounts nothing twice.
     new Function(js)();
     expect(document.querySelectorAll("iframe")).toHaveLength(2);

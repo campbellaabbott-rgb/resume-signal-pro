@@ -35,7 +35,7 @@ import { listingEmployer } from "@/lib/listing/employer";
 import { displayLocation } from "@/lib/listing/location";
 import type { ListingJob } from "@/lib/listing/types";
 import {
-  EMBED_PATH, WIDGET_HEIGHT_MESSAGE, interleaveByEmployer, parseWidgetParams, rowEmployerKey, widgetAlertsHref, widgetBoardHref, widgetList, widgetListBody, widgetPostingHref,
+  EMBED_PATH, WIDGET_BOARD_TIMEOUT_MS, WIDGET_HEIGHT_MESSAGE, interleaveByEmployer, widgetObservedBody, parseWidgetParams, rowEmployerKey, widgetAlertsHref, widgetBoardHref, widgetList, widgetListBody, widgetPostingHref,
   WIDGET_LIST_ROWS_MAX, widgetPoweredByHref, widgetUtmSource,
 } from "@/lib/job-widget";
 import { listHasToken } from "@/lib/second-chance-list";
@@ -130,7 +130,7 @@ export default function EmbedJobs() {
   /** One page of a list board, from `offset`: its usable rows, the offset after it, and whether it was the last. */
   const readPage = useCallback(async (offset: number) => {
     const body: Record<string, unknown> = { ...widgetListBody(asked), offset };
-    const { data, error } = await invokeJobBoard({ body });
+    const { data, error } = await invokeJobBoard({ body, timeout: WIDGET_BOARD_TIMEOUT_MS }, { body: widgetObservedBody(asked, body) });
     const d = (data ?? null) as { jobs?: unknown; nextOffset?: unknown; hasMore?: unknown } | null;
     if (error || !d || !Array.isArray(d.jobs)) throw new Error("board");
     const jobs = d.jobs as Row[];
@@ -185,7 +185,9 @@ export default function EmbedJobs() {
         .catch(() => { if (gen.current === mine) setLoad({ state: "error" }); });
       return;
     }
-    invokeJobBoard({ body: widgetListBody(asked) })
+    const body = widgetListBody(asked);
+    // A board that has not answered in 15 seconds is an error (and, on a list board, Try again).
+    invokeJobBoard({ body, timeout: WIDGET_BOARD_TIMEOUT_MS }, { body: widgetObservedBody(asked, body) })
       .then(({ data, error }) => {
         if (gen.current !== mine) return;
         const jobs = (data as { jobs?: unknown } | null)?.jobs;
@@ -275,7 +277,7 @@ export default function EmbedJobs() {
   })();
   const basis = list ? t("jobWidget.list.basis", "Member of the {{list}}, an employer-level commitment. Not a statement about this job.", { list: list.name }) : "";
   const notice = list
-    ? t("jobWidget.list.notice", "Employers listed here are members of the {{list}}, whose members commit to expanding job opportunities for people with criminal records. This is about the company, not any one job: a background check may still apply, and some roles have legal limits. List checked {{date}}.", { list: LIST_MARK, date: checked }).split(LIST_MARK)
+    ? t("jobWidget.list.notice", "Employers listed here are members of the {{list}}, whose members commit to expanding job opportunities for people with criminal records. This is about the company, not any one job: a background check may still apply, and US federal law bars banks and insurers from employing people with certain convictions unless a regulator consents. List checked {{date}}.", { list: LIST_MARK, date: checked }).split(LIST_MARK)
     : [];
   const tagLabel = list ? t("jobWidget.list.tag", "{{list}} member", { list: list.name }) : "";
   const tagNote = list ? t("jobWidget.list.tagNote", "Jobs tagged “{{tag}}” are at member employers: an employer-level commitment, not a statement about the job.", { tag: tagLabel }) : "";
@@ -340,7 +342,7 @@ export default function EmbedJobs() {
 
         {load.state === "unknown" && (
           <p className="text-sm text-muted-foreground" data-embed-list-unknown="">
-            {t("jobWidget.list.unknown", "This board names an employer list we don't recognise, so it shows no jobs.")}
+            {t("jobWidget.list.unknown", "This board names an employer list we don't recognize, so it shows no jobs.")}
           </p>
         )}
 

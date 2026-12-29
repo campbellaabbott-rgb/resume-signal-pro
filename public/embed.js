@@ -17,7 +17,11 @@
  * A data-list that is there but empty names no list we hold: that board shows
  * no jobs (it never widens to every employer) and is quiet too.
  * The board sizes itself to its rows; the div's own content (a link to the
- * same jobs) is what a reader without scripts sees. A div added to the page
+ * same jobs) is what a reader without scripts sees, and what every reader sees
+ * until the board has drawn itself: the frame stays hidden until its first
+ * height message, then takes the link's place. A frame that has not spoken in
+ * 12 seconds (blocked, offline, a strict policy) is taken away and the link
+ * stays. A browser too old for the board (no module scripts) keeps the link. A div added to the page
  * later (a page builder, a tab that renders on click), a div that gains the
  * class later, and a copy of a mounted div (a page builder's clone) become
  * boards too. A board taken off the page is forgotten.
@@ -36,6 +40,12 @@
   var ATTRS = ["field", "q", "location", "remote", "limit", "theme", "title", "lang", "list", "source"];
   var w = window;
   if (w.__resumeboosterJobs) { w.__resumeboosterJobs.scan(); return; }
+  // The board is a module-script app: a browser that cannot run one would show a blank frame. It keeps the link.
+  try { if (!("noModule" in document.createElement("script"))) return; } catch (e) { return; }
+  /** The tallest a frame may grow: a list board pages to 100 rows, about 11,500 px on a phone. */
+  var MAX_HEIGHT = 20000;
+  /** How long a frame has to draw itself before the link is left in its place. */
+  var FIRST_WORD_MS = 12000;
 
   // No prototype: an id from a message or an attribute ("__proto__") can only name a frame we made.
   var frames = Object.create(null);
@@ -54,6 +64,7 @@
     div.setAttribute("data-rb-mounted", id);
     var qs = [];
     for (var i = 0; i < ATTRS.length; i++) {
+      if (ATTRS[i] === "theme") continue;
       var v = div.getAttribute("data-" + ATTRS[i]);
       // An empty data-list still travels: the board must know a list was asked for, so it shows none.
       if (v !== null && (v !== "" || ATTRS[i] === "list")) qs.push(encodeURIComponent(ATTRS[i]) + "=" + encodeURIComponent(v.slice(0, 80)));
@@ -62,6 +73,8 @@
     var listed = div.hasAttribute("data-list");
     var quiet = listed || !!div.getAttribute("data-source");
     var h = quiet ? "" : host();
+    // The theme is always said, so the frame's first paint is already in it (the site's own default is dark).
+    qs.push("theme=" + (String(div.getAttribute("data-theme") || "").toLowerCase() === "dark" ? "dark" : "light"));
     if (h) qs.push("host=" + encodeURIComponent(h));
     qs.push("wid=" + id);
     var f = document.createElement("iframe");
@@ -71,10 +84,46 @@
     f.loading = "lazy";
     if (quiet) f.setAttribute("referrerpolicy", "no-referrer");
     f.setAttribute("scrolling", "no");
-    f.style.cssText = "display:block;width:100%;min-width:260px;height:360px;border:0;overflow:hidden;background:transparent;color-scheme:normal";
+    // Hidden and flat until it has drawn itself: the div's own link stays in view meanwhile.
+    f.style.cssText = "display:block;width:100%;min-width:260px;height:0;border:0;overflow:hidden;background:transparent;color-scheme:normal;visibility:hidden";
     frames[id] = f;
-    while (div.firstChild) div.removeChild(div.firstChild);
+    // A frame from an earlier mount of this div (a clone's copy of it) goes; the link stays until the new one speaks.
+    var old = div.getElementsByTagName("iframe");
+    for (var o = old.length - 1; o >= 0; o--) if (old[o].parentNode === div) div.removeChild(old[o]);
     div.appendChild(f);
+    wait(div, f, id);
+  }
+
+  // The 12 seconds start once the board is near the screen (a lazy frame further down has not begun to load).
+  function wait(div, f, id) {
+    var start = function () {
+      if (f.__rbTimer || f.__rbShown) return;
+      f.__rbTimer = setTimeout(function () {
+        if (f.__rbShown) return;
+        if (frames[id] === f) delete frames[id];
+        if (f.parentNode) f.parentNode.removeChild(f);
+        if (div.getAttribute("data-rb-mounted") === id) div.setAttribute("data-rb-mounted", "failed");
+      }, FIRST_WORD_MS);
+    };
+    if (typeof IntersectionObserver === "undefined") { start(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) if (entries[i].isIntersecting) { io.disconnect(); start(); return; }
+    }, { rootMargin: "200px" });
+    io.observe(div);
+  }
+
+  // The first height message: the frame has drawn itself, so it takes the link's place.
+  function show(f) {
+    if (f.__rbShown) return;
+    f.__rbShown = true;
+    if (f.__rbTimer) clearTimeout(f.__rbTimer);
+    var div = f.parentNode;
+    if (div) {
+      var kids = [];
+      for (var c = div.firstChild; c; c = c.nextSibling) if (c !== f) kids.push(c);
+      for (var k = 0; k < kids.length; k++) div.removeChild(kids[k]);
+    }
+    f.style.visibility = "visible";
   }
 
   function scan() {
@@ -90,7 +139,8 @@
     if (!f || f.nodeType !== 1) return;
     if (!document.documentElement.contains(f)) { delete frames[d.id]; return; }
     if (f.contentWindow !== e.source) return;
-    f.style.height = Math.max(80, Math.min(4000, Math.ceil(d.height))) + "px";
+    f.style.height = Math.max(80, Math.min(MAX_HEIGHT, Math.ceil(d.height))) + "px";
+    show(f);
   });
 
   // Frames no longer on the page are forgotten.

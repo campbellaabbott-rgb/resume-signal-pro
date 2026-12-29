@@ -61,33 +61,33 @@
       "readyLead": "Suchen Sie die gewünschte Jobbörse, klicken Sie auf „Kopieren“ und fügen Sie den Code dort in Ihre Website ein, wo sie erscheinen soll. Mehr ist nicht einzurichten.",
       "customTitle": "Oder selbst zusammenstellen",
       "customLead": "Beschränken Sie eine Jobbörse auf einen Beruf oder Ort, zeigen Sie nur Remote-Stellen, ändern Sie Größe oder Farben, oder setzen Sie eine Jobbörse für jedes von mehreren Fachgebieten auf eine Seite.",
-      "readyList": "Second-Chance-Arbeitgeber ({{list}})",
+      "readyList": "Arbeitgeber mit Second-Chance-Zusage ({{list}})",
       "employers": "Arbeitgeber",
       "employersAll": "Alle Arbeitgeber",
       "employersListNote": "Nur Arbeitgeber, die Mitglieder der {{list}} sind, wie deren eigene Seite sie aufführt: Wir führen {{carried}} ihrer Mitglieder. Das Board zeigt immer, um welche Liste es sich handelt und dass eine Hintergrundprüfung trotzdem stattfinden kann. Seine Links tragen eine neutrale Quelle, nie den Namen Ihrer Website.",
-      "csp": "Sendet Ihre Website eine Content-Security-Policy, erlauben Sie https://resumebooster.work in script-src und frame-src, sonst erscheint das Board nicht.",
-      "employersListLimits": "Dieses Board zeigt nur Stellen in den USA. Es blättert mit „Mehr Jobs zeigen“ bis zu {{max}} Jobs weiter und hat keine E-Mail-Benachrichtigungen. Mit data-source=\"your-tag\" im div legen Sie Ihre eigene neutrale Kennung fest."
+      "csp": "Sendet Ihre Website eine Content-Security-Policy, erlauben Sie https://resumebooster.work in script-src und frame-src, sonst erscheint die Jobbörse nicht.",
+      "employersListLimits": "Diese Jobbörse zeigt nur Stellen in den USA. Mit „Weitere Stellen anzeigen“ lädt sie bis zu {{max}} Stellen nach und bietet keine E-Mail-Benachrichtigungen. Mit data-source=\"your-tag\" im div legen Sie Ihre eigene neutrale Kennung fest."
     },
     "nav": "Jobbörse für Ihre Website",
     "list": {
-      "heading": "Jobs bei Mitgliedern der {{list}}",
+      "heading": "Stellen bei Mitgliedern der {{list}}",
       "basis": "Mitglied der {{list}}, eine Zusage des Unternehmens. Keine Aussage über diese Stelle.",
-      "notice": "Die hier gezeigten Arbeitgeber sind Mitglieder der {{list}}, deren Mitglieder sich verpflichten, Menschen mit Vorstrafen mehr Arbeitsmöglichkeiten zu bieten. Das betrifft das Unternehmen, nicht eine einzelne Stelle: Eine Hintergrundprüfung kann trotzdem stattfinden, und Banken und Versicherer dürfen Menschen mit bestimmten Vorstrafen von Gesetzes wegen für manche Stellen nicht einstellen. Liste geprüft am {{date}}.",
+      "notice": "Die hier gezeigten Arbeitgeber sind Mitglieder der {{list}}, deren Mitglieder sich verpflichten, Menschen mit Vorstrafen mehr Arbeitsmöglichkeiten zu bieten. Das betrifft das Unternehmen, nicht eine einzelne Stelle: Eine Hintergrundprüfung kann trotzdem stattfinden, und nach US-Bundesrecht dürfen Banken und Versicherer Menschen mit bestimmten Vorstrafen nur mit Zustimmung einer Aufsichtsbehörde beschäftigen. Liste geprüft am {{date}}.",
       "tag": "Mitglied der {{list}}",
       "retry": "Erneut versuchen",
-      "emptyPlace": "Keiner dieser Arbeitgeber hat gerade eine offene Stelle für {{place}}.",
-      "anywhere": "Stellen dieser Arbeitgeber an allen Orten zeigen",
-      "more": "Mehr Jobs zeigen",
-      "moreError": "Weitere Jobs konnten nicht geladen werden. Erneut versuchen",
-      "unknown": "Dieses Board nennt eine Arbeitgeberliste, die wir nicht kennen, daher zeigt es keine Stellen.",
+      "emptyPlace": "Keiner dieser Arbeitgeber hat derzeit eine offene Stelle in {{place}}.",
+      "anywhere": "Stellen dieser Arbeitgeber überall anzeigen",
+      "more": "Weitere Stellen anzeigen",
+      "moreError": "Weitere Stellen konnten nicht geladen werden. Erneut versuchen",
+      "unknown": "Diese Jobbörse nennt eine Arbeitgeberliste, die wir nicht kennen, und zeigt daher keine Stellen.",
       "back": "Zurück zu den Stellen in {{place}}",
       "tagNote": "Mit „{{tag}}“ markierte Stellen sind bei Mitgliedsunternehmen: eine Zusage des Unternehmens, keine Aussage über die Stelle.",
       "headingUnknown": "Jobs",
-      "moreCount_one": "{{count}} weiterer Job",
-      "moreCount_other": "{{count}} weitere Jobs",
-      "none": "Keine Jobs gefunden",
-      "endAll": "Das sind alle Jobs, die wir für diese Suche haben.",
-      "endCap": "Das sind die neuesten {{max}} Jobs. Fügen Sie Begriffe zur Stelle hinzu, um die Suche einzugrenzen."
+      "moreCount_one": "{{count}} weitere Stelle",
+      "moreCount_other": "{{count}} weitere Stellen",
+      "none": "Keine Stellen gefunden",
+      "endAll": "Das sind alle Stellen, die wir für diese Suche haben.",
+      "endCap": "Das sind die {{max}} neuesten Stellen. Grenzen Sie die Suche mit Begriffen zur Tätigkeit ein."
     }
   }
 }

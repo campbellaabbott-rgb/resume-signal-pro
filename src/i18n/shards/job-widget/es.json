@@ -70,16 +70,16 @@
     },
     "nav": "Bolsa de empleo para tu web",
     "list": {
-      "heading": "Empleos en miembros de la {{list}}",
+      "heading": "Empleos en empresas miembro de la {{list}}",
       "basis": "Miembro de la {{list}}, un compromiso de la empresa. No es una afirmación sobre este empleo.",
-      "notice": "Los empleadores que aparecen aquí son miembros de la {{list}}, cuyos miembros se comprometen a ampliar las oportunidades de empleo para personas con antecedentes penales. Esto se refiere a la empresa, no a un empleo concreto: puede haber una verificación de antecedentes, y por ley los bancos y las aseguradoras no pueden contratar a personas con ciertas condenas para algunos puestos. Lista revisada el {{date}}.",
+      "notice": "Los empleadores que aparecen aquí son miembros de la {{list}}, cuyos miembros se comprometen a ampliar las oportunidades de empleo para personas con antecedentes penales. Esto se refiere a la empresa, no a un empleo concreto: puede haber una verificación de antecedentes, y la ley federal de EE. UU. prohíbe a bancos y aseguradoras emplear a personas con ciertas condenas sin el consentimiento de un organismo regulador. Lista revisada el {{date}}.",
       "tag": "Miembro de la {{list}}",
       "retry": "Intentar de nuevo",
-      "emptyPlace": "Ninguno de estos empleadores tiene ahora un puesto abierto que coincida con {{place}}.",
-      "anywhere": "Ver sus empleos en todos los lugares",
+      "emptyPlace": "Ninguno de estos empleadores tiene ahora un puesto abierto en {{place}}.",
+      "anywhere": "Ver sus empleos en cualquier lugar",
       "more": "Ver más empleos",
       "moreError": "No se pudieron cargar más empleos. Intentar de nuevo",
-      "unknown": "Esta bolsa indica una lista de empleadores que no reconocemos, así que no muestra empleos.",
+      "unknown": "Esta bolsa usa una lista de empleadores que no reconocemos, así que no muestra empleos.",
       "back": "Volver a los empleos en {{place}}",
       "tagNote": "Los empleos con la etiqueta «{{tag}}» son de empleadores miembros: un compromiso de la empresa, no una afirmación sobre el empleo.",
       "headingUnknown": "Empleos",
@@ -88,7 +88,7 @@
       "moreCount_other": "{{count}} empleos más",
       "none": "No se encontraron empleos",
       "endAll": "Estos son todos los empleos que tenemos para esta búsqueda.",
-      "endCap": "Estos son los {{max}} empleos más recientes. Añade palabras del puesto para acotar la búsqueda."
+      "endCap": "Estos son los {{max}} empleos más recientes. Añade palabras sobre el puesto para acotar la búsqueda."
     }
   }
 }

@@ -72,7 +72,7 @@
     "list": {
       "heading": "Mga trabaho sa mga miyembro ng {{list}}",
       "basis": "Miyembro ng {{list}}, isang pangako ng kumpanya. Hindi ito pahayag tungkol sa trabahong ito.",
-      "notice": "Ang mga employer na nakalista rito ay miyembro ng {{list}}, na ang mga miyembro ay nangangakong palawakin ang mga oportunidad sa trabaho para sa mga taong may criminal record. Tungkol ito sa kumpanya, hindi sa isang partikular na trabaho: maaari pa ring magkaroon ng background check, at ayon sa batas, hindi puwedeng kunin ng mga bangko at insurer ang mga taong may ilang conviction para sa ilang posisyon. Sinuri ang listahan noong {{date}}.",
+      "notice": "Ang mga employer na nakalista rito ay miyembro ng {{list}}, na ang mga miyembro ay nangangakong palawakin ang mga oportunidad sa trabaho para sa mga taong may criminal record. Tungkol ito sa kumpanya, hindi sa isang partikular na trabaho: maaari pa ring magkaroon ng background check, at ayon sa pederal na batas ng US, hindi maaaring kumuha ang mga bangko at insurer ng mga taong may ilang conviction nang walang pahintulot ng regulator. Sinuri ang listahan noong {{date}}.",
       "tag": "Miyembro ng {{list}}",
       "retry": "Subukang muli",
       "emptyPlace": "Wala sa mga employer na ito ang may bukas na posisyon na tugma sa {{place}} ngayon.",

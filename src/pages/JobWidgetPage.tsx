@@ -22,7 +22,7 @@ import { Footer } from "@/components/Footer";
 import { BOARD_CATEGORY_LABELS } from "@/lib/board-category-labels";
 import type { BoardCategorySlug } from "@/lib/job-board-categories";
 import {
-  DEFAULT_WIDGET, EMBED_PATH, WIDGET_FIELDS, WIDGET_HEIGHT_MESSAGE, WIDGET_LIMIT_DEFAULT, WIDGET_LIST_ROWS_MAX,
+  DEFAULT_WIDGET, EMBED_PATH, WIDGET_FIELDS, WIDGET_HEIGHT_MESSAGE, WIDGET_LIMIT_DEFAULT, WIDGET_LIST_ROWS_MAX, WIDGET_MAX_HEIGHT,
   widgetParams, widgetScriptTag, widgetSnippet, type WidgetConfig,
 } from "@/lib/job-widget";
 
@@ -137,7 +137,7 @@ export default function JobWidgetPage() {
       if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
       const d = e.data as { type?: string; id?: string; height?: number } | null;
       if (d?.type === WIDGET_HEIGHT_MESSAGE && d.id === "preview" && typeof d.height === "number" && frame.current) {
-        frame.current.style.height = `${Math.max(80, Math.min(4000, Math.ceil(d.height)))}px`;
+        frame.current.style.height = `${Math.max(80, Math.min(WIDGET_MAX_HEIGHT, Math.ceil(d.height)))}px`;
       }
     };
     window.addEventListener("message", onMsg);

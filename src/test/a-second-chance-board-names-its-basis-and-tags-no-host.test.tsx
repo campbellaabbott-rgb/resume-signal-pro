@@ -62,6 +62,9 @@ import {
 import EmbedJobs from "@/pages/EmbedJobs";
 import JobWidgetPage from "@/pages/JobWidgetPage";
 
+// jsdom runs no module scripts; every browser the board runs in does, and embed.js checks (it keeps the link otherwise).
+Object.defineProperty(HTMLScriptElement.prototype, "noModule", { configurable: true, value: false });
+
 afterEach(() => { cleanup(); invoked.length = 0; answer = () => ({ total: 0, jobs: [] }); window.history.replaceState(null, "", "/"); });
 
 const SC = { ...DEFAULT_WIDGET, list: "scbc" };
@@ -431,7 +434,7 @@ describe("the framed list board", () => {
       if (!el) throw new Error("not yet");
       return el;
     });
-    expect(line.textContent).toContain("don't recognise");
+    expect(line.textContent).toContain("don't recognize");
     await new Promise((r) => setTimeout(r, 20));
     expect(invoked).toHaveLength(0);
     expect(document.querySelectorAll("li")).toHaveLength(0);
@@ -466,7 +469,7 @@ describe("the framed list board", () => {
     expect(tagged.textContent).toMatch(/^Pharmacy TechnicianCVS HealthHouston, TX(Posted [A-Za-z]+ \d+)?Second Chance Business Coalition member$/);
     expect(document.querySelector("[data-embed-list-tag]")!.getAttribute("title")).toContain("Not a statement about this job");
     // The notice names the legal limit concretely.
-    expect(document.querySelector("[data-embed-list-notice]")!.textContent).toContain("by law banks and insurers cannot hire people with some convictions into some roles");
+    expect(document.querySelector("[data-embed-list-notice]")!.textContent).toContain("US federal law bars banks and insurers from employing people with certain convictions unless a regulator consents");
   });
 
   it("an empty data-list is an unknown list: the notice for it, a neutral heading, no call, no host", async () => {
@@ -478,7 +481,7 @@ describe("the framed list board", () => {
         if (!el) throw new Error("not yet");
         return el;
       });
-      expect(line.textContent).toContain("don't recognise");
+      expect(line.textContent).toContain("don't recognize");
       expect(document.querySelector("h1")!.textContent).toBe("Jobs");
       expect(document.body.innerHTML).not.toContain("realjobs");
       expect(document.querySelector("[data-embed-see-all]")).toBeNull();
@@ -753,20 +756,29 @@ describe("the strings, in every language", () => {
   const ph = (s: string) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
   it("German says which employers' jobs and keeps the term second chance", () => {
     const de = load("de");
-    expect(de.list.anywhere).toBe("Stellen dieser Arbeitgeber an allen Orten zeigen");
-    expect(de.page.readyList).toContain("Second-Chance-Arbeitgeber");
+    expect(de.list.anywhere).toBe("Stellen dieser Arbeitgeber überall anzeigen");
+    expect(de.page.readyList).toBe("Arbeitgeber mit Second-Chance-Zusage ({{list}})");
   });
-  // The notice names the legal limit concretely: by law, banks and insurers.
-  const LAW: Record<string, [string, string]> = {
-    en: ["by law", "banks and insurers"], "en-GB": ["by law", "banks and insurers"], de: ["Gesetzes wegen", "Banken und Versicherer"],
-    es: ["por ley", "los bancos y las aseguradoras"], fr: ["la loi", "aux banques et aux assureurs"], hi: ["कानून", "बैंक और बीमा कंपनियाँ"],
-    nl: ["volgens de wet", "banken en verzekeraars"], pt: ["por lei", "bancos e seguradoras"], tl: ["ayon sa batas", "mga bangko at insurer"],
+  // The notice names the legal limit as it stands (review round 3, 2026-12-29): US federal law, banks and
+  // insurers, certain convictions, and a regulator's consent; never a flat "cannot hire".
+  const LAW: Record<string, string> = {
+    en: "a background check may still apply, and US federal law bars banks and insurers from employing people with certain convictions unless a regulator consents. List checked {{date}}.",
+    "en-GB": "a background check may still apply, and US federal law bars banks and insurers from employing people with certain convictions unless a regulator consents. List checked {{date}}.",
+    de: "und nach US-Bundesrecht dürfen Banken und Versicherer Menschen mit bestimmten Vorstrafen nur mit Zustimmung einer Aufsichtsbehörde beschäftigen. Liste geprüft am {{date}}.",
+    es: "y la ley federal de EE. UU. prohíbe a bancos y aseguradoras emplear a personas con ciertas condenas sin el consentimiento de un organismo regulador. Lista revisada el {{date}}.",
+    fr: "et la loi fédérale américaine interdit aux banques et aux assureurs d’employer des personnes ayant certaines condamnations sans l’accord d’une autorité de contrôle. Liste vérifiée le {{date}}.",
+    hi: "और अमेरिकी संघीय कानून के तहत बैंक और बीमा कंपनियाँ कुछ दोषसिद्धियों वाले लोगों को नियामक की सहमति के बिना नौकरी पर नहीं रख सकतीं। सूची {{date}} को जाँची गई।",
+    nl: "en volgens de Amerikaanse federale wet mogen banken en verzekeraars mensen met bepaalde veroordelingen alleen met toestemming van een toezichthouder in dienst nemen. Lijst gecontroleerd op {{date}}.",
+    pt: "e a lei federal dos EUA proíbe bancos e seguradoras de empregar pessoas com certas condenações sem o consentimento de um órgão regulador. Lista verificada em {{date}}.",
+    tl: "at ayon sa pederal na batas ng US, hindi maaaring kumuha ang mga bangko at insurer ng mga taong may ilang conviction nang walang pahintulot ng regulator. Sinuri ang listahan noong {{date}}.",
   };
+  const OLD_LAW = ["cannot hire", "some roles have legal limits", "nicht einstellen", "no pueden contratar", "d'embaucher", "d’embaucher", "कुछ भूमिकाओं में", "niet aannemen", "não podem contratar", "hindi puwedeng kunin"];
   for (const l of LANGS) {
-    it(`${l} says in its notice that by law banks and insurers turn down some convictions for some roles`, () => {
+    it(`${l} says in its notice that US federal law bars banks and insurers from employing some convictions without a regulator's consent`, () => {
       const n = load(l).list.notice as string;
-      for (const w of LAW[l]) expect(n, l).toContain(w);
-      expect(n).not.toContain("some roles have legal limits");
+      expect(n.endsWith(LAW[l]), `${l}: ${n}`).toBe(true);
+      expect(ph(n)).toEqual(["date", "list"]);
+      for (const w of OLD_LAW) expect(n, `${l} ${w}`).not.toContain(w);
     });
   }
   it("es, fr and pt also carry the many form of the count", () => {
