@@ -18,6 +18,7 @@ import { ago, fmt, isUnknownView, num, obj, partOf, pct, per, rows, span, timeIn
 import { calloutsOf, delta, kpisOf, type Kpi, type Previous } from "./insights";
 import { fillBuckets, fillDays, sum } from "./series";
 import { CaptureHealth } from "./capture";
+import { OutcomesCheck } from "./outcomes";
 import { classLabel, jobsNowHref, missSplit, searchSplit } from "./searches";
 import {
   BarList, BasisChips, CHART, ChartOrTable, DataTable, DeltaBadge, Empty, Failed, Loading, Panel, Spark, StatValue, States, Unavailable, cellText, useDrill, type Column, type Patch,
@@ -155,7 +156,10 @@ function KpiTile({ k, loading, compare, tz }: { k: Kpi | null; loading: boolean;
     return <div className="rounded-xl border border-border bg-card p-3"><Loading rows={3} /></div>;
   }
   const d = delta(k.value, k.previous);
-  const chips = [!k.filtered ? BASIS.unfiltered : null, k.scope === "all time" ? BASIS.allTime : null, k.seriesBasis === "utc" && k.series.length ? BASIS.utc : null].filter(Boolean) as string[];
+  // R6-02: a series counted in another zone than the page's says whose days they are.
+  const otherZone = k.seriesBasis === "zone" && k.seriesZone && k.seriesZone !== tz ? k.seriesZone : null;
+  const chips = [!k.filtered ? BASIS.unfiltered : null, k.scope === "all time" ? BASIS.allTime : null, k.seriesBasis === "utc" && k.series.length ? BASIS.utc : null,
+    otherZone && k.series.length ? `${otherZone} days` : null].filter(Boolean) as string[];
   return (
     <div className="rounded-xl border border-border bg-card p-3 min-w-0 flex flex-col" data-kpi={k.key} data-kpi-state={k.state}>
       <div className="flex items-center justify-between gap-1">
@@ -175,7 +179,7 @@ function KpiTile({ k, loading, compare, tz }: { k: Kpi | null; loading: boolean;
           ) : k.compare === "n/a" ? null : k.compare === "absent" ? <span className="text-xs text-muted-foreground">no earlier data</span> : null
         ) : null}
       </div>
-      {k.state === "ok" ? <Spark values={k.series} label={`${k.label} per day${k.seriesBasis === "utc" ? " (UTC)" : ` (${tz})`}`} /> : <div className="h-8" aria-hidden />}
+      {k.state === "ok" ? <Spark values={k.series} label={`${k.label} per day${k.seriesBasis === "utc" ? " (UTC)" : ` (${otherZone ?? tz})`}`} /> : <div className="h-8" aria-hidden />}
       <div className="mt-auto pt-1 flex flex-wrap items-center gap-1">
         <BasisChips basis={chips} />
         <details className="w-full">
@@ -1176,6 +1180,8 @@ export function DataQuality({ all, loading, at, q, invoke, tz, now }: SectionPro
   const [day, setDay] = useState(() => yesterdayUtc(now()));
   const check = useView(invoke, "rollup_check", q, { day });
   const c = obj(check.data);
+  // Round 6: asked for on its own (it reads the overview and existing readers again), so a slow or failed check never holds the page.
+  const outcomes = useView(invoke, "outcomes", q, {});
   const silent = rows(dq.silent);
   const end = Date.parse(q.to), start = Math.max(Date.parse(q.from), end - 7 * 86_400_000);
   const hours = useMemo(() => fillBuckets(rows(dq.hours), "hour", start, end, 3_600_000, ["events", "bots"]), [dq.hours, start, end]);
@@ -1188,6 +1194,7 @@ export function DataQuality({ all, loading, at, q, invoke, tz, now }: SectionPro
   return (
     <div className="space-y-4">
       <CaptureHealth all={all} loading={loading} at={at} tz={tz} now={now} />
+      <OutcomesCheck v={outcomes} tz={tz} at={at} />
       {silent.length ? (
         <div role="alert" className="rounded-xl border border-destructive bg-destructive/10 p-3 text-sm text-foreground" data-silent-banner>
           <strong className="font-semibold">Silent sources: </strong>

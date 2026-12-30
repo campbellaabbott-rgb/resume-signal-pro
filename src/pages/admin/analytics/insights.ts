@@ -16,6 +16,8 @@ export interface Kpi {
   series: number[];
   /** The days the sparkline is laid on: the owner's zone, UTC (the source groups by UTC day), or none. */
   seriesBasis: "zone" | "utc" | null;
+  /** R6-02: the zone the server counted the days in, when the server names one (sign-ups: the owner's, whatever zone the page shows). */
+  seriesZone?: string;
   good: "up" | "down"; definition: string;
   /** The "all" part the number comes from, and its state. */
   part: string; state: PartStatus; error?: string;
@@ -40,7 +42,7 @@ export const DEFINITIONS: Record<string, string> = {
   members: "Distinct signed-in members with any event in the range. From analytics_events.user_id.",
   sessions: "Distinct visits (session ids) with any event in the range. From analytics_events.",
   page_views: "page_view events in the range. From analytics_events.",
-  sign_ups: "Accounts created in the range (auth.users.created_at). The global filters do not apply: an account row has no source, country or device. Sparkline days are UTC.",
+  sign_ups: "Accounts created in the range (auth.users.created_at). The global filters do not apply: an account row has no source, country or device. Sparkline days are the owner's (America/New_York), as the server counts them; an older server's are UTC.",
   searches: "Job board searches people ran on the site: a board_search event whose kind is search (typed words, a place or a filter; first page and Load more each count). Board loads with nothing chosen (browse) and lists other pages fill by themselves (listing: similar jobs, more at this employer) are left out unless All searches is on. Company-name suggestions while typing are never board searches. From analytics_events.",
   fits: "Check fits that returned a score (check_fit_scored).",
   saves: "Jobs saved to the tracker (job_saved).",
@@ -80,6 +82,8 @@ export function kpisOf(all: Row, prev?: Previous, days?: { zone?: string[]; utc?
     good, definition: DEFINITIONS[key], part: "overview", ...st(ov), filtered: true, scope: "range", ...cmp(pv),
   });
   const signUps = e ? obj(e.sign_ups) : null;
+  // R6-02: v2 counts sign-ups per owner's day and says so (sign_ups.tz); v1 counted UTC days and named no zone.
+  const signUpZone = signUps && typeof signUps.tz === "string" ? signUps.tz : null;
   const prevSignUps = pex ? obj(pex.sign_ups) : null;
   const serverErrors = e && Array.isArray(e.server_errors) ? rows(e.server_errors).reduce((acc, r) => acc + num(r.n), 0) : null;
   const prevServerErrors = pex && Array.isArray(pex.server_errors) ? rows(pex.server_errors).reduce((acc, r) => acc + num(r.n), 0) : null;
@@ -94,7 +98,8 @@ export function kpisOf(all: Row, prev?: Previous, days?: { zone?: string[]; utc?
     fromOverview("saves", "Jobs saved", "saves"),
     fromOverview("applies", "Apply clicks", "applies"),
     { key: "sign_ups", label: "Sign-ups", value: signUps && signUps.in_range !== undefined ? num(signUps.in_range) : null, previous: prevSignUps && prevSignUps.in_range !== undefined ? num(prevSignUps.in_range) : null,
-      series: signUps ? fillUtc(rows(signUps.daily), "n") : [], seriesBasis: "utc", good: "up", definition: DEFINITIONS.sign_ups, part: "existing", ...st(ex), filtered: false, scope: "range", ...cmp(pe) },
+      series: signUps ? (signUpZone ? fillZone(rows(signUps.daily), "n") : fillUtc(rows(signUps.daily), "n")) : [], seriesBasis: signUpZone ? "zone" : "utc",
+      ...(signUpZone ? { seriesZone: signUpZone } : {}), good: "up", definition: DEFINITIONS.sign_ups, part: "existing", ...st(ex), filtered: false, scope: "range", ...cmp(pe) },
     { key: "interviews", label: "Interviews + offers", value: e && Array.isArray(e.tracker) ? trackerCount(e, ["interviewing", "offer"]) : null, previous: null, series: [], seriesBasis: null,
       good: "up", definition: DEFINITIONS.interviews, part: "existing", ...st(ex), filtered: false, scope: "all time", compare: "n/a" },
     { key: "mcp", label: "MCP calls", value: mcpDaily ? mcpDaily.reduce((acc, d) => acc + num(d.calls), 0) : null, previous: null, series: mcpDaily ? fillUtc(mcpDaily, "calls") : [], seriesBasis: "utc",
