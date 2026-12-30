@@ -20,7 +20,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { STAND_INS as ANALYTICS_STAND_INS, migrationSql as analyticsSql } from "./analytics-1227/db";
-import { ERASERS, ERASER_STAND_INS, MIGRATIONS_DIR as DIR } from "./helpers/eraser-stand-ins";
+import { ERASERS, ERASER_STAND_INS, MIGRATIONS_DIR as DIR } from "./accounts-r3/eraser-stand-ins";
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 180_000 });
 

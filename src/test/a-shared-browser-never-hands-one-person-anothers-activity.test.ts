@@ -25,7 +25,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { STAND_INS, migrationSql } from "./analytics-1227/db";
-import { ERASERS, ERASER_STAND_INS, MIGRATIONS_DIR } from "./helpers/eraser-stand-ins";
+import { ERASERS, ERASER_STAND_INS, MIGRATIONS_DIR } from "./accounts-r3/eraser-stand-ins";
 import { FakeDb, loadEdgeHandler, type EdgeHandler } from "./helpers/edge-harness";
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 180_000 });

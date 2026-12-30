@@ -34,6 +34,7 @@ export const NOTES_MAX = 2000;
 export const NOTES_DEBOUNCE_MS = 900;
 
 /** The tab's copy of a row's unsaved notes (session storage: gone with the tab). */
+// The prefix is in AuthContext's PERSONAL_SESSION_PREFIXES: a sign-out removes these (a shared computer's next person).
 export const notesDraftKey = (appId: string) => `rb:row-notes-draft:${appId}`;
 const readDraft = (appId: string): string | null => {
   try { return sessionStorage.getItem(notesDraftKey(appId)); } catch { return null; }
