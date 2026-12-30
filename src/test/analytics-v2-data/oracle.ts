@@ -265,7 +265,8 @@ export function siteSearches(rows: Row[], from: string, to: string, f: Filter) {
   for (const e of s.filter((x) => x.search_id && srch.has(x.search_id) && x.name !== "board_search")) {
     const n = nxt.get(e.search_id!) ?? { clicks: 0, fits: 0, saves: 0, applies: 0 };
     if (e.name === "result_click") n.clicks++;
-    if (e.name.startsWith("check_fit")) n.fits++;
+    // R6-01: a Check fit is a score that came back.
+    if (e.name === "check_fit_scored") n.fits++;
     if (e.name === "job_saved") n.saves++;
     if (e.name === "apply_click") n.applies++;
     nxt.set(e.search_id!, n);
@@ -341,7 +342,7 @@ export function insights(rows: Row[], from: string, to: string, f: Filter) {
     const first = [...es].sort(cmp)[0];
     return {
       source: first.source_class, country: first.country, searched: es.some((e) => isSearch(e, f)), applied: es.some((e) => e.name === "apply_click"),
-      fitted: es.some((e) => e.name.startsWith("check_fit")), saved: es.some((e) => e.name === "job_saved"),
+      fitted: es.some((e) => e.name === "check_fit_scored"), saved: es.some((e) => e.name === "job_saved"),
     };
   });
   const conv = (key: (p: (typeof per)[number]) => string | null) => [...groupBy(per, (p) => key(p) ?? "(none)").entries()].map(([k, ps]) => ({
@@ -351,7 +352,7 @@ export function insights(rows: Row[], from: string, to: string, f: Filter) {
   const ttvs: number[] = [];
   for (const es of by.values()) {
     const first = Math.min(...es.map(T));
-    const vals = es.filter((e) => e.name.startsWith("check_fit") || e.name === "job_saved" || e.name === "apply_click").map(T);
+    const vals = es.filter((e) => e.name === "check_fit_scored" || e.name === "job_saved" || e.name === "apply_click").map(T);
     if (vals.length) ttvs.push((Math.min(...vals) - first) / 1000);
   }
   const med = percentileCont(0.5, ttvs), p90 = percentileCont(0.9, ttvs);
@@ -518,7 +519,7 @@ export function conversion(rows: Row[], from: string, to: string, f: Filter, dim
     const first = [...es].sort(cmp)[0];
     const key = dim === "landing" ? first.route : (first as unknown as Record<string, string | null>)[dim];
     return { key, searched: es.some((e) => isSearch(e, f)), opened: es.some((e) => e.name === "result_click" || e.name === "job_detail_view"),
-      fitted: es.some((e) => e.name.startsWith("check_fit")), saved: es.some((e) => e.name === "job_saved"),
+      fitted: es.some((e) => e.name === "check_fit_scored"), saved: es.some((e) => e.name === "job_saved"),
       applied: es.some((e) => e.name === "apply_click"), signed_up: es.some((e) => e.name === "sign_up") };
   });
   return {
