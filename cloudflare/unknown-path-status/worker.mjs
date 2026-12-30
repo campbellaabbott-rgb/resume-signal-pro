@@ -23,7 +23,9 @@
  *     renders NotFound there), and 200 when it does (a real page the bake did
  *     not write: an unbaked posting or company, a signed-in page).
  * Everything else passes through untouched: "/" itself, every baked page,
- * assets, non-HTML, errors. Any failure passes the origin's answer through.
+ * assets, non-HTML, errors. A failure while reading or rewriting passes the
+ * origin's answer through; a failure of the origin fetch itself propagates as
+ * it would without the worker (Cloudflare then shows its error page).
  *
  * NO CLOAKING: the user agent is never read; a crawler and a person get the
  * same document and the same status. The rewrite is exactly what the
@@ -71,11 +73,11 @@ export const FALLBACK_MARKER = '<script>if(location.pathname!=="/"';
 
 export const isFallbackDocument = (html) => typeof html === "string" && html.includes(FALLBACK_MARKER);
 
-const segmentsOf = (pathname) => {
-  let p = String(pathname || "/");
-  try { p = decodeURIComponent(p); } catch { /* keep it as sent */ }
-  return p.toLowerCase().split("/").filter(Boolean);
-};
+/** Split first, then decode each segment, as React Router does: a %2F stays inside its segment. */
+const segmentsOf = (pathname) =>
+  String(pathname || "/").split("/").filter(Boolean).map((s) => {
+    try { return decodeURIComponent(s).toLowerCase(); } catch { return s.toLowerCase(); }
+  });
 
 /** Whether React Router (case-insensitive, trailing slash ignored, a param is one segment) has a route for the path. */
 export const hasRoute = (pathname) => {
@@ -132,6 +134,7 @@ export const rewriteFallback = (html) => {
 
 export default {
   async fetch(request) {
+    // The origin's own failure is the origin's answer: this worker adds none.
     const origin = await fetch(request);
     try {
       if (request.method !== "GET" && request.method !== "HEAD") return origin;

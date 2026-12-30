@@ -18,9 +18,17 @@ Nothing in the build can do this: the host serves `dist/index.html` both for
 2. Edit code: paste the whole of `worker.mjs`, Deploy.
 3. The worker -> Settings -> Domains & Routes -> Add route:
    `resumebooster.work/*`, zone resumebooster.work. Failure mode: **Fail open**.
-4. Run the live check in `~/.config/resumebooster/get-found-1230/round2.md`.
+   The resumebooster.work DNS record must be proxied (orange cloud) in this
+   zone, as it is for the /jobs challenge rule; otherwise the route never runs.
+4. Check it runs: `curl -sI https://resumebooster.work/remote-jobs` must show
+   `HTTP/2 404` and `x-rb-fallback: unknown-path`.
+5. Run the live check in `~/.config/resumebooster/get-found-1230/round2.md`.
 
 To undo: remove the route (step 3). The site goes back to what it serves today.
 
 The worker never reads the user agent: a crawler and a person get the same
-document and status. Any error passes the host's own answer through.
+document and status. An error while reading or rewriting passes the host's
+own answer through. "Fail open" covers the free plan's daily request limit:
+past it, requests skip the worker and the site serves what it does today.
+To keep assets off the worker's count, add a second route
+`resumebooster.work/assets/*` with Worker set to None.

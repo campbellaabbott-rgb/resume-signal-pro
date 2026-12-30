@@ -52,7 +52,7 @@ const robotsOf = (html: string) => [...html.matchAll(/<meta name="robots" conten
 const canonicalOf = (html: string) => /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1] ?? null;
 
 const UNKNOWN = ["/remote-jobs", "/no-degree-jobs", "/jobs/field/nursing", "/jobs/city/new-york", "/this-page-does-not-exist-1230", "/es", "/de", "/jobs/field", "/jobs/posting", "/jobs/posting/a/b/c/d"];
-const REAL_UNBAKED = ["/auth", "/account/", "/jobs/posting/greenhouse/acme/123", "/jobs/posting/greenhouse:acme:123", "/jobs/company/acme", "/JOBS/Field/Healthcare", "/jobs/field/healthcare/", "/v1/anything", "/r/abc", "/privacy", "/terms"];
+const REAL_UNBAKED = ["/auth", "/account/", "/jobs/posting/greenhouse/acme/123", "/jobs/posting/greenhouse:acme:123", "/jobs/company/acme", "/JOBS/Field/Healthcare", "/jobs/field/healthcare/", "/v1/anything", "/r/abc", "/privacy", "/terms", "/jobs/company/a%2Fb", "/jobs/company/careers.ulta.com/"];
 
 describe("the worker's route table is the router's", () => {
   const appRoutes = (): string[] => {
@@ -60,6 +60,12 @@ describe("the worker's route table is the router's", () => {
       .replace(/\/\*[\s\S]*?\*\//g, " ").replace(/^\s*\/\/[^\n]*/gm, " ").replace(/\{\/\*[\s\S]*?\*\/\}/g, " ");
     return [...src.matchAll(/<Route\s+path="([^"]+)"/g)].map((m) => m[1]);
   };
+
+  it("reads every route as a literal top-level path (a path={…} or a relative child would be missed, and 404)", () => {
+    const src = readFileSync(resolve(ROOT, "src/App.tsx"), "utf8");
+    expect(src).not.toMatch(/<Route[^>]*\spath=\{/);
+    expect([...src.matchAll(/<Route\s+path="([^"]+)"/g)].map((m) => m[1]).filter((r) => r !== "*" && !r.startsWith("/"))).toEqual([]);
+  });
 
   it("names every App.tsx route and no other (an absent one would answer a real page 404)", () => {
     const routes = appRoutes().filter((r) => r !== "*");
@@ -193,6 +199,9 @@ describe("the fetch handler", () => {
     expect(await (await call(`${SITE}/jobs/field/healthcare`, page)).text()).toBe(page);
     expect((await call(`${SITE}/assets/x.js`, FALLBACK, {}, 200, "application/javascript")).status).toBe(200);
     expect((await call(`${SITE}/nope.html`, "Not found", {}, 404, "text/plain")).status).toBe(404);
+    const err = await call(`${SITE}/remote-jobs`, FALLBACK, {}, 500);
+    expect(err.status, "an origin error carrying the fallback is passed through").toBe(500);
+    expect(await err.text()).toBe(FALLBACK);
     expect((await call(`${SITE}/remote-jobs`, FALLBACK, { method: "POST", body: "x" })).status).toBe(200);
   });
 
