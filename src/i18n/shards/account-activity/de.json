@@ -1,6 +1,6 @@
 {
   "accountActivity": {
-    "deletedActivity": "Auch Ihr Aktivitätsprotokoll wird gelöscht: die Seiten, Klicks und Suchen, die wir für dieses Konto erfasst haben, und die der Browser, in denen Sie angemeldet waren.",
+    "deletedActivity": "Auch Ihr Aktivitätsprotokoll wird gelöscht: die Seiten, Klicks und Suchen, die wir für dieses Konto erfasst haben. Was jemand abgemeldet an einem gemeinsam genutzten Computer getan hat, wurde nie Ihnen zugeordnet und bleibt.",
     "exportCapped": "Ihr Aktivitätsprotokoll ist lang, daher enthält die Datei die {{n}} neuesten Ereignisse. Ältere Ereignisse bleiben gespeichert und sind nicht in dieser Datei.",
     "title": "Meine Aktivität",
     "intro": "Was wir darüber erfasst haben, wie Sie die Website nutzen, verknüpft mit diesem Konto: die Seiten, die Sie öffnen, was Sie anklicken und welche Suchen Sie ausführen. Nur Sie und der Betreiber der Website können es sehen.",

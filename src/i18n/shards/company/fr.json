@@ -212,7 +212,13 @@
       "lineEntryBasis": "Postes que nous lisons comme ouverts aux débutants parmi ses {{n}} postes ouverts datés les plus récents, lu {{ago}} : une exigence de {{years}} ans au plus indiquée dans l'offre ; à défaut, stage, trainee, apprenti, junior, jeune diplômé ou débutant dans l'intitulé, ou le niveau qu'indique le système de recrutement de l'employeur. C'est notre classement ; un poste qui n'indique rien de tout cela n'est pas compté, il peut donc y en avoir davantage. Le lien ouvre tous ses postes ouverts aux débutants, qui peuvent être plus nombreux que ceux comptés ici.",
       "entryLink": "Les voir",
       "colEntry": "Débutants",
-      "entryLinkContext": "(postes pour débutants chez {{company}})"
+      "entryLinkContext": "(postes pour débutants chez {{company}})",
+      "lineTrendUp": "Notre comptage quotidien : {{from}} → {{to}} sur les {{days}} jours jusqu'au {{end}}, {{change}} de plus",
+      "lineTrendDown": "Notre comptage quotidien : {{from}} → {{to}} sur les {{days}} jours jusqu'au {{end}}, {{change}} de moins",
+      "lineTrendFlat": "Notre comptage quotidien : {{from}} → {{to}} sur les {{days}} jours jusqu'au {{end}}, sans changement",
+      "trendPoint": "{{day}} : {{n}}",
+      "lineTrendBasis": "Postes ouverts que notre site a listés pour cette entreprise dans notre comptage quotidien (fait à {{time}} UTC), le {{start}} puis tous les {{step}} jours jusqu'au {{end}}. Notre comptage des postes que nous listons, pas le total de l'employeur ni une mesure des embauches.",
+      "trendChartLabel": "Postes ouverts sur {{days}} jours : {{points}}"
     },
     "facts": {
       "countriesLabel": "La plupart des postes en",

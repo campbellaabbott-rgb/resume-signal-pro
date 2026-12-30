@@ -1,6 +1,6 @@
 {
   "accountActivity": {
-    "deletedActivity": "Votre historique d'activité est aussi supprimé : les pages, clics et recherches que nous avons enregistrés pour ce compte, et ceux des navigateurs sur lesquels vous vous êtes connecté.",
+    "deletedActivity": "Votre historique d'activité est aussi supprimé : les pages, clics et recherches que nous avons enregistrés pour ce compte. Ce que quiconque a fait sans être connecté sur un ordinateur partagé n'a jamais été lié à vous et reste.",
     "exportCapped": "Votre historique d'activité est long : le fichier contient ses {{n}} événements les plus récents. Les événements plus anciens restent conservés et ne figurent pas dans ce fichier.",
     "title": "Mon activité",
     "intro": "Ce que nous avons enregistré sur votre utilisation du site, lié à ce compte : les pages que vous ouvrez, ce sur quoi vous cliquez et les recherches que vous lancez. Seuls vous et le propriétaire du site pouvez le voir.",

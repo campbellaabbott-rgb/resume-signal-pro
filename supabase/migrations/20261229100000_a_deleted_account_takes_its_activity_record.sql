@@ -18,12 +18,16 @@
 -- WHAT THIS CHANGES. account_erase_personal_data (same signature, still a
 -- definer with an empty search_path, still service_role only, still one
 -- transaction, every earlier step unchanged and in its place) also deletes:
---   - analytics_events joined to the account, and the anonymous events
---     (user_id NULL) of every browser whose analytics_visitors row names the
---     account; an event of such a browser that names another account stays;
---   - analytics_daily_actors rows of the same actors, when 20261228100000 has
+--   - analytics_events joined to the account (user_id), and no other row:
+--     never a signed-out row by way of a browser the account used, since a
+--     browser may be a shared computer and its signed-out rows anyone's
+--     (round 3, R4-04; the analytics stitch of 20261228100000 now puts a
+--     member's own same-visit signed-out rows on their user_id);
+--   - analytics_daily_actors rows naming the account, when 20261228100000 has
 --     created that table (its absence is skipped, so either order applies);
---   - the account's analytics_visitors rows;
+--   - and unlinks the account from its analytics_visitors rows (user_id set
+--     NULL): a browser row describes the browser, which may be someone
+--     else's too, so it is not deleted;
 --   - and, before those deletes, marks the days of the erased events changed
 --     through analytics_mark_days (20261228100000, when applied; else
 --     skipped), so the hourly rollup rebuilds them and its self-check stays
@@ -77,7 +81,6 @@ DECLARE
   v_lifecycle integer := 0;
   v_mints_deleted integer := 0;
   v_mints_unlinked integer := 0;
-  v_visitors uuid[] := '{}'::uuid[];
   v_hours timestamptz[] := '{}'::timestamptz[];
   v_n integer := 0;
   v_valid boolean;
@@ -156,16 +159,17 @@ BEGIN
   END IF;
 
   -- The activity record (20261227100000): every event joined to the account,
-  -- and the anonymous events of each browser the account signed in on (the
-  -- same browser before sign-in, or after sign-out). An event of that browser
-  -- that names ANOTHER account is that account's and stays. Then the
-  -- per-actor daily rollup rows (20261228100000, when it is applied), then the
-  -- browser rows themselves. analytics_daily holds totals with no actor in it
-  -- and stays.
-  IF to_regclass('public.analytics_visitors') IS NOT NULL THEN
-    SELECT coalesce(array_agg(v.visitor_id), '{}'::uuid[]) INTO v_visitors
-      FROM public.analytics_visitors v WHERE v.user_id = p_user_id;
-  END IF;
+  -- by user_id ONLY. A browser is often a shared computer (a library, a job
+  -- centre, a family laptop): its signed-out rows may be anyone's, so none is
+  -- read or erased for the account by way of the browser (round 3, R4-04).
+  -- The member's own signed-out start of a visit is theirs already: the
+  -- analytics stitch (20261228100000, round 4) puts the same visit's
+  -- signed-out rows on the member who signs in. Then the per-actor daily
+  -- rollup rows naming the account (20261228100000, when applied). A browser
+  -- row (analytics_visitors) describes the browser, not the person: a row
+  -- naming the account is unlinked (user_id NULL), never deleted, so another
+  -- person's history of that browser is not erased with this account.
+  -- analytics_daily holds totals with no actor in it and stays.
   IF to_regclass('public.analytics_events') IS NOT NULL THEN
     -- The days these events fall on are marked changed first (20261228100000's
     -- analytics_mark_days, when it is applied), so the rollup rebuilds them
@@ -175,28 +179,20 @@ BEGIN
     IF to_regproc('public.analytics_mark_days') IS NOT NULL THEN
       SELECT coalesce(array_agg(DISTINCT date_trunc('hour', e.at)), '{}'::timestamptz[]) INTO v_hours
         FROM public.analytics_events e
-       WHERE e.user_id = p_user_id
-          OR (e.user_id IS NULL AND cardinality(v_visitors) > 0 AND e.visitor_id = ANY (v_visitors));
+       WHERE e.user_id = p_user_id;
       IF cardinality(v_hours) > 0 THEN
         PERFORM public.analytics_mark_days(v_hours);
       END IF;
     END IF;
     DELETE FROM public.analytics_events e WHERE e.user_id = p_user_id;
     GET DIAGNOSTICS v_events = ROW_COUNT;
-    IF cardinality(v_visitors) > 0 THEN
-      DELETE FROM public.analytics_events e WHERE e.user_id IS NULL AND e.visitor_id = ANY (v_visitors);
-      GET DIAGNOSTICS v_n = ROW_COUNT;
-      v_events := v_events + v_n;
-    END IF;
   END IF;
   IF to_regclass('public.analytics_daily_actors') IS NOT NULL THEN
-    DELETE FROM public.analytics_daily_actors d
-     WHERE d.user_id = p_user_id
-        OR (d.user_id IS NULL AND cardinality(v_visitors) > 0 AND d.visitor_id = ANY (v_visitors));
+    DELETE FROM public.analytics_daily_actors d WHERE d.user_id = p_user_id;
     GET DIAGNOSTICS v_actor_days = ROW_COUNT;
   END IF;
   IF to_regclass('public.analytics_visitors') IS NOT NULL THEN
-    DELETE FROM public.analytics_visitors v WHERE v.user_id = p_user_id;
+    UPDATE public.analytics_visitors v SET user_id = NULL WHERE v.user_id = p_user_id;
     GET DIAGNOSTICS v_visitor_rows = ROW_COUNT;
   END IF;
 
@@ -257,7 +253,7 @@ BEGIN
     'pro_grants_deleted', v_grants,
     'pro_cache_rows_deleted', v_cache,
     'analytics_events_deleted', v_events,
-    'analytics_visitors_deleted', v_visitor_rows,
+    'analytics_visitors_unlinked', v_visitor_rows,
     'analytics_actor_days_deleted', v_actor_days,
     'lifecycle_reads_deleted', v_lifecycle,
     'agent_mints_deleted', v_mints_deleted,
@@ -267,11 +263,13 @@ BEGIN
 END;
 $$;
 
--- Round 2 review: 20261228100000 indexes analytics_daily_actors by day only,
--- so the eraser's delete by member and by browser would read the whole table
--- inside delete-account. Where the table already exists, it gets those two
--- indexes here; where it does not yet, the eraser still runs (by scan) and the
--- analytics branch is asked to add them (register, Round 2 review).
+-- Round 2 review: analytics_daily_actors needs an index by member for the
+-- eraser's delete inside delete-account. 20261228100000 (analytics round 4)
+-- now creates analytics_daily_actors_user and analytics_daily_actors_visitor
+-- itself; these are the same names and the SAME definitions, character for
+-- character, so whichever file applies first makes them and the other is a
+-- no-op. The by-browser index is no longer read by this eraser (round 3:
+-- by user id only) and is kept identical so neither file drifts from the other.
 DO $$
 BEGIN
   IF to_regclass('public.analytics_daily_actors') IS NOT NULL THEN
@@ -288,8 +286,8 @@ COMMENT ON FUNCTION public.account_erase_personal_data(uuid, text, boolean) IS
   'and blanks their owner_email; deletes the documents made for the account''s bound purchases and Pro grants (a Full '
   'Analysis in resume_analyses through its purchased_content pointer, then the pointer), and the grants; deletes the '
   'account''s pro_subscribers and agent_subscribers rows with no Stripe customer and its address''s not-live ones (the '
-  'check-subscription cache); deletes its activity record (analytics_events of the account and the anonymous events of '
-  'its browsers, analytics_daily_actors of the same, its analytics_visitors rows), its lifecycle_reads, and its '
+  'check-subscription cache); deletes its activity record by user id only (analytics_events of the account, '
+  'analytics_daily_actors naming it, and unlinks it from its analytics_visitors rows; never a browser''s signed-out rows), its lifecycle_reads, and its '
   'api_key_agent_mints older than a day (newer ones are unlinked to the nil id for the mint limits); with p_email_proven, '
   'also the address''s documents, analyses, grants, keys, key requests, market-pulse row, lead rows, unsubscribe token and '
   'every no-customer plan row, and adds a do-not-mail entry so queued mail is dropped. Payment records are untouched. '
@@ -298,9 +296,10 @@ COMMENT ON FUNCTION public.account_erase_personal_data(uuid, text, boolean) IS
 -- Self-verifying: still a definer with a fixed search_path, closed to the
 -- client roles and open to service_role; it still names every table the
 -- earlier bodies erased, and now the activity tables; and where the analytics
--- tables exist, it deletes a probe account's events, its browser's anonymous
--- events and its browser row, while keeping another account's event on that
--- browser and another browser's events. The probe runs inside a block that
+-- tables exist, it deletes a probe account's events and unlinks its browser
+-- row, while keeping the browser's signed-out events (a shared computer's,
+-- maybe someone else's), another account's event on that browser and another
+-- browser's events. The probe runs inside a block that
 -- always rolls back.
 DO $$
 DECLARE
@@ -354,8 +353,11 @@ BEGIN
     END;
     v_out := public.account_erase_personal_data(v_probe, 'erase-activity-probe@example.invalid', false);
     IF EXISTS (SELECT 1 FROM public.analytics_events WHERE event_id IN ('00000000-0000-4000-8000-0000000e2d01',
-               '00000000-0000-4000-8000-0000000e2d02', '00000000-0000-4000-8000-0000000e2d05')) THEN
-      RAISE EXCEPTION 'the account''s events, or its browser''s anonymous events, were kept';
+               '00000000-0000-4000-8000-0000000e2d05')) THEN
+      RAISE EXCEPTION 'the account''s events were kept';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM public.analytics_events WHERE event_id = '00000000-0000-4000-8000-0000000e2d02') THEN
+      RAISE EXCEPTION 'a signed-out event of a browser the account used was deleted (it may be another person''s)';
     END IF;
     IF NOT EXISTS (SELECT 1 FROM public.analytics_events WHERE event_id = '00000000-0000-4000-8000-0000000e2d03') THEN
       RAISE EXCEPTION 'another account''s event on the same browser was deleted';
@@ -363,12 +365,12 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM public.analytics_events WHERE event_id = '00000000-0000-4000-8000-0000000e2d04') THEN
       RAISE EXCEPTION 'another browser''s event was deleted';
     END IF;
-    IF EXISTS (SELECT 1 FROM public.analytics_visitors WHERE visitor_id = v_browser)
+    IF NOT EXISTS (SELECT 1 FROM public.analytics_visitors WHERE visitor_id = v_browser AND user_id IS NULL)
        OR NOT EXISTS (SELECT 1 FROM public.analytics_visitors WHERE visitor_id = v_stranger) THEN
-      RAISE EXCEPTION 'the browser rows were not erased exactly';
+      RAISE EXCEPTION 'the browser rows were not unlinked exactly';
     END IF;
-    IF coalesce((v_out ->> 'analytics_events_deleted')::int, -1) <> 3
-       OR coalesce((v_out ->> 'analytics_visitors_deleted')::int, -1) <> 1 THEN
+    IF coalesce((v_out ->> 'analytics_events_deleted')::int, -1) <> 2
+       OR coalesce((v_out ->> 'analytics_visitors_unlinked')::int, -1) <> 1 THEN
       RAISE EXCEPTION 'the counts are %', v_out;
     END IF;
     RAISE EXCEPTION 'erase-activity-selfcheck-rollback';

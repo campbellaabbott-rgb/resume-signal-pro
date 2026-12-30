@@ -60,6 +60,8 @@ export function CompanyCard({ row, facts, growth, layoff, field = null, factsUna
   const isUsajobs = row.token === "usajobs";
   const grew = !row.collided && !row.group && growth?.verdict === "grew" ? growth : null;
   const openFigure = field ? facts?.fieldOpen ?? null : row.open;
+  // The trend counts the whole board: in field mode the card's figure is one field's, so no trend.
+  const trend = !row.collided && !field ? facts?.trend ?? null : null;
 
   return (
     <li className="relative flex flex-col rounded-xl border border-border bg-card p-5 transition-colors hover:border-border-strong focus-within:border-primary" data-directory-card={row.token}>
@@ -116,9 +118,12 @@ export function CompanyCard({ row, facts, growth, layoff, field = null, factsUna
         </div>
       ) : read ? (
         <>
-          <TileInsights facts={read} entryLink={read ? { href: rolesHref(row.scope, { experience: "entry" }), company: row.name, attrs: clickAttrs(row.token, "roles", section) } : null} />
+          <TileInsights facts={read} trend={trend} entryLink={read ? { href: rolesHref(row.scope, { experience: "entry" }), company: row.name, attrs: clickAttrs(row.token, "roles", section) } : null} />
           <FactsBlock facts={read} lang={lang} />
         </>
+      ) : trend ? (
+        // No dated role read, but the board has a served count: the trend alone.
+        <TileInsights facts={null} trend={trend} />
       ) : null}
 
       {!row.collided && layoff ? (

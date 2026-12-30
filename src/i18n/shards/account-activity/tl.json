@@ -1,6 +1,6 @@
 {
   "accountActivity": {
-    "deletedActivity": "Mabubura rin ang record ng iyong aktibidad: ang mga page, click at paghahanap na itinala namin para sa account na ito, at ang sa mga browser kung saan ka nag-sign in.",
+    "deletedActivity": "Mabubura rin ang record ng iyong aktibidad: ang mga page, click at paghahanap na itinala namin para sa account na ito. Ang ginawa ng sinuman sa isang shared na computer habang naka-sign out ay hindi kailanman naiugnay sa iyo, at mananatili.",
     "exportCapped": "Mahaba ang record ng iyong aktibidad, kaya ang file ay may pinakabagong {{n}} na event. Nakatago pa rin ang mga mas luma at wala sa file na ito.",
     "title": "Aking aktibidad",
     "intro": "Ang naitala namin tungkol sa paggamit mo ng site, naka-ugnay sa account na ito: ang mga page na binubuksan mo, ang kina-click mo at ang mga hinahanap mo. Ikaw lang at ang may-ari ng site ang makakakita nito.",

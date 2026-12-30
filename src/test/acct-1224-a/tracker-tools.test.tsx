@@ -232,7 +232,8 @@ describe("do next that ends", () => {
     expect(toast.o?.action?.label).toBe("Undo");
     await act(async () => { toast.o!.action!.onClick(); });
     await settle();
-    expect(world.updated.at(-1)?.patch).toEqual({ status: "applied", status_changed_at: old });
+    // Round 3: Undo also puts back the day the row was applied (never an empty one).
+    expect(world.updated.at(-1)?.patch).toEqual({ status: "applied", status_changed_at: old, applied_at: ymd(daysAgo(40)) });
   });
 
   it("a saved row with no role reads without a gap, and Not interested waits for its Undo", async () => {

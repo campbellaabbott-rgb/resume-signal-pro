@@ -212,7 +212,13 @@
       "lineEntryBasis": "Puestos que leemos como de nivel inicial entre sus {{n}} puestos abiertos fechados más recientes, leído {{ago}}: un requisito de {{years}} años como máximo indicado en la oferta; si no lo hay, prácticas, trainee, aprendiz, junior, graduado o nivel inicial en el título, o el nivel que indica el sistema de selección del empleador. Es nuestra clasificación; un puesto que no dice nada de esto no se cuenta, así que puede haber más. El enlace abre todos sus puestos abiertos para principiantes, que pueden ser más que los contados aquí.",
       "entryLink": "Verlos",
       "colEntry": "Nivel inicial",
-      "entryLinkContext": "(puestos para principiantes en {{company}})"
+      "entryLinkContext": "(puestos para principiantes en {{company}})",
+      "lineTrendUp": "Nuestro recuento diario: {{from}} → {{to}} en los {{days}} días hasta el {{end}}, {{change}} más",
+      "lineTrendDown": "Nuestro recuento diario: {{from}} → {{to}} en los {{days}} días hasta el {{end}}, {{change}} menos",
+      "lineTrendFlat": "Nuestro recuento diario: {{from}} → {{to}} en los {{days}} días hasta el {{end}}, sin cambios",
+      "trendPoint": "{{day}}: {{n}}",
+      "lineTrendBasis": "Puestos abiertos que nuestro portal listó para esta empresa en nuestro recuento diario (hecho a las {{time}} UTC), el {{start}} y cada {{step}} días después hasta el {{end}}. Nuestro recuento de los puestos que listamos, no el total del empleador ni una medida de contratación.",
+      "trendChartLabel": "Puestos abiertos en {{days}} días: {{points}}"
     },
     "facts": {
       "countriesLabel": "La mayoría de las vacantes en",

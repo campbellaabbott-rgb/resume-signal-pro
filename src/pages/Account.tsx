@@ -83,9 +83,14 @@ import { CopyFallback, copyOrFallback } from "@/components/account/CopyFallback"
 import { WeeklyGoal } from "@/components/account/WeeklyGoal";
 import { FollowUpNudge } from "@/components/account/FollowUpNudge";
 import { RowNotes, hasNotesColumn } from "@/components/account/RowNotes";
+import { RowReminder } from "@/components/account/RowReminder";
+import { RemindersCard } from "@/components/account/RemindersCard";
+import { REMINDER_READ_COLUMNS, dayFromToday, hasReminderColumn, type ReminderRow } from "@/lib/tracker-reminders";
 import { ApplyReadyLine } from "@/components/account/ApplyReadyLine";
 import { interviewDayMs, interviewHasTime, interviewLabel, interviewLocalDay, interviewLocalTime, interviewSortMs, interviewValue } from "@/lib/interview-time";
 import { type GoalRow } from "@/lib/weekly-goal";
+import { PIPELINE_COLUMNS, mergePipeline, pipelineRowOf, stageLoadedNote, type PipelineRow } from "@/lib/tracker-pipeline";
+import { hiddenMeansLeaving, setLeaveToken, writeOnLeave } from "@/lib/leave-write";
 import { TrackerRowIntel, useTrackerIntel } from "@/components/account/TrackerRowIntel";
 import { ApplicationInsights } from "@/components/account/ApplicationInsights";
 import { CloseWindowLine } from "@/components/account/ClosingSoon";
@@ -174,6 +179,8 @@ interface Application {
   interview_at?: string | null;
   /** The member's own notes on the row (U10); the key is absent until 20261225100000 is applied. */
   notes?: string | null;
+  /** The member's reminder day (round 3, F1); the key is absent until 20261230100000 is applied. */
+  remind_on?: string | null;
 }
 
 /** One tracker-row chip (X14): small, quiet, wraps on a phone. */
@@ -289,6 +296,33 @@ const TRACKER_ROW_CAP = 2000;
 const isCapRefusal = (e: unknown) => (e as { code?: string } | null)?.code === "54000";
 /** How many tracker rows one read brings (S10-069). */
 const TRACKER_PAGE = 100;
+/**
+ * PostgREST answers at most this many rows per response (the project's
+ * max-rows, Supabase's default), whatever .limit() asks (review of round 3).
+ */
+const PG_MAX_ROWS = 1000;
+type PagedRead = { data: unknown[] | null; error: unknown; capped: boolean };
+/**
+ * A read of up to the tracker's 2,000-row cap, one PostgREST response at a
+ * time: .range(0, 999), then .range(1000, 1999) only when the first came back
+ * full. `build` must order by a unique tail (the id) so the two pages neither
+ * repeat nor skip a row. `capped` is said honestly: the read stopped at the cap,
+ * so there may be rows it did not reach.
+ */
+const readUpToCap = async (build: (from: number, to: number) => PromiseLike<{ data?: unknown; error?: unknown } | null | undefined>): Promise<PagedRead> => {
+  // One tick first: a builder is sent when it is awaited, so without it this
+  // read would go out ahead of the tracker's own page asked beside it.
+  await null;
+  const out: unknown[] = [];
+  for (let from = 0; from < TRACKER_ROW_CAP; from += PG_MAX_ROWS) {
+    const res = await build(from, Math.min(from + PG_MAX_ROWS, TRACKER_ROW_CAP) - 1);
+    if (!res || res.error || !Array.isArray(res.data)) return { data: null, error: res?.error ?? true, capped: false };
+    out.push(...res.data);
+    if (res.data.length < PG_MAX_ROWS) return { data: out, error: null, capped: false };
+  }
+  return { data: out, error: null, capped: out.length >= TRACKER_ROW_CAP };
+};
+const untyped = () => supabase as unknown as { from: (t: string) => any };
 
 /** One page of the tracker, newest first, with the exact count beside it (S10-069). */
 const readTrackerPage = (from: number) =>
@@ -310,9 +344,9 @@ const readTrackedJobIds = async (): Promise<string[] | null> => {
   // One tick first, so the tracker's own page read is sent ahead of this one.
   await null;
   try {
-    const res = await (supabase as unknown as { from: (t: string) => any }).from("user_applications")
-      .select("job_id").not("job_id", "is", null).limit(TRACKER_ROW_CAP);
-    if (res?.error || !Array.isArray(res?.data)) return null;
+    const res = await readUpToCap((from, to) => untyped().from("user_applications")
+      .select("job_id").not("job_id", "is", null).order("id", { ascending: true }).range(from, to));
+    if (res.error || !Array.isArray(res.data)) return null;
     return (res.data as Array<{ job_id?: unknown }>).map((r) => r.job_id).filter((x): x is string => typeof x === "string" && !!x);
   } catch { return null; }
 };
@@ -402,7 +436,11 @@ function AccountPage() {
   // pages (debug F): the weekly goal, the week tile and the bars counted only
   // the first page, newest saved first, so a busy week could read short.
   // null = that read failed and the counts fall back to the rows on the page.
-  const [goalRows, setGoalRows] = useState<Array<GoalRow & { id: string }> | null>(null);
+  // Round 3 (M2, M3): the same read carries the short columns Do next, the
+  // interviews and follow-up cards and the insights read (lib/tracker-pipeline).
+  const [goalRows, setGoalRows] = useState<PipelineRow[] | null>(null);
+  // That read stopped at the tracker's 2,000-row cap: Today says it counts the newest 2,000.
+  const [pipelineCapped, setPipelineCapped] = useState(false);
   // Every tracked posting id past the first page (readTrackedJobIds); null until read or when it failed.
   const [allTrackedIds, setAllTrackedIds] = useState<ReadonlySet<string> | null>(null);
   // S14X-258: the scans or the tracker could not be read on the last load.
@@ -416,6 +454,38 @@ function AccountPage() {
   const [appsOffset, setAppsOffset] = useState(0);
   const [appsMore, setAppsMore] = useState(false);
   const [appsLoadingMore, setAppsLoadingMore] = useState(false);
+  /**
+   * EVERY ROW PAST SAVED, NOT THE FIRST PAGE (accounts-tools round 3, M2, M3):
+   * the page's rows, then each sent row the page has not reached, from the
+   * pipeline read. Do next, Upcoming interviews, the follow-up queue, the
+   * insights and "which résumé gets interviews" read this; the list itself
+   * still shows the page. A row off the page has no notes key (no notes box)
+   * and no posting text.
+   */
+  const pipelineRows: Application[] = useMemo(
+    () => mergePipeline(applications, goalRows ? goalRows.map((r) => ({ ...r, scan_score: null }) as Application) : null) as Application[],
+    [applications, goalRows],
+  );
+  // REMINDERS (round 3, F1): every row with a reminder day, read apart from
+  // the pages so an old row's reminder still shows. null = not read, or the
+  // column is not there yet (no card, no control); failed = said on Today.
+  const [reminderRows, setReminderRows] = useState<ReminderRow[] | null>(null);
+  const [remindersFailed, setRemindersFailed] = useState(false);
+  const remindersOn = reminderRows !== null || applications.some(hasReminderColumn);
+  const reminderList: ReminderRow[] = useMemo(
+    () => (remindersOn ? mergePipeline(applications.filter(hasReminderColumn), reminderRows ?? []) as ReminderRow[] : []),
+    [remindersOn, applications, reminderRows],
+  );
+  const pageIds = useMemo(() => new Set(applications.map((a) => a.id)), [applications]);
+  /** A row's change, on the page's copy and on the pipeline read's (an off-page row lives only there). */
+  const patchRow = (id: string, patch: (a: Application) => Partial<Application> | null) => {
+    setApplications((prev) => prev.map((a) => { const p = a.id === id ? patch(a) : null; return p ? { ...a, ...p } : a; }));
+    setGoalRows((prev) => (prev ? prev.map((r) => {
+      if (r.id !== id) return r;
+      const p = patch({ ...r, scan_score: null } as Application);
+      return p ? { ...r, ...(p as Partial<PipelineRow>) } : r;
+    }) : prev));
+  };
   // Employer lifecycle facts (fills vs re-listing churn) for tracked rows —
   // most actionable exactly where you're waiting to hear back. Token comes
   // from the board posting id embedded in job_id (source:token:externalId).
@@ -513,7 +583,7 @@ function AccountPage() {
   // history to be meaningful (>=5 applied overall, >=3 per tier) — no stats on
   // two data points. Same fit thresholds as the board (20 / 10).
   const appIntel = useMemo(() => {
-    const applied = applications.filter((a) => a.status !== "saved" && typeof a.fit_pct === "number");
+    const applied = pipelineRows.filter((a) => a.status !== "saved" && typeof a.fit_pct === "number");
     if (applied.length < 5) return null;
     const tiers: Record<"strong" | "possible" | "stretch", { n: number; adv: number }> = {
       strong: { n: 0, adv: 0 }, possible: { n: 0, adv: 0 }, stretch: { n: 0, adv: 0 },
@@ -529,11 +599,11 @@ function AccountPage() {
     const shown = (["strong", "possible", "stretch"] as const).filter((t) => tiers[t].n >= 3);
     if (shown.length === 0) return null;
     return { applied: applied.length, tiers, shown };
-  }, [applications]);
-  const sentCount = applications.filter((a) => a.status !== "saved").length;
+  }, [pipelineRows]);
+  const sentCount = pipelineRows.filter((a) => a.status !== "saved").length;
   /** How each résumé version sent did, best first; empty under STATS_FROM sent applications. */
   const versionStats = useMemo(() => {
-    const linked = applications.filter(a => a.scan_id && a.status !== "saved");
+    const linked = pipelineRows.filter(a => a.scan_id && a.status !== "saved");
     if (linked.length < STATS_FROM) return [];
     const byVersion = new Map<string, { sent: number; interviews: number; offers: number }>();
     for (const a of linked) {
@@ -548,7 +618,7 @@ function AccountPage() {
       .filter((r): r is typeof r & { scan: UserScan } => !!r.scan)
       .sort((x, y) => y.interviews / y.sent - x.interviews / x.sent || y.sent - x.sent);
     return rows;
-  }, [applications, scans]);
+  }, [pipelineRows, scans]);
   // Skill-gap insight: the missing keywords that recur across the postings this
   // user actually pursued — the highest-signal "what to add" there is, because
   // it's drawn from their own targets, not a generic list. Floors: ≥3 apps with
@@ -677,11 +747,7 @@ function AccountPage() {
   // landed, else the rows on the page (and the goal says it is capped).
   // A row on the page is the newest word on it (a stage moved here, a row
   // just added); the read adds the rows the page has not reached.
-  const weekRows: GoalRow[] = useMemo(() => {
-    if (!goalRows) return applications;
-    const onPage = new Set(applications.map((a) => a.id));
-    return [...applications, ...goalRows.filter((r) => !onPage.has(r.id))];
-  }, [goalRows, applications]);
+  const weekRows: GoalRow[] = pipelineRows;
   const weekRowsCapped = goalRows === null && appsMore;
   // ACC3 "Do next": ONE synthesized answer to "what should I do right now",
   // from data already on the tracker — upcoming interviews first (a date you
@@ -694,13 +760,13 @@ function AccountPage() {
     // its day is read in the viewer's zone, or today's interview disappears
     // west of UTC (audit). lib/interview-time.
     const ivMs = (iso: string) => interviewDayMs(iso);
-    const upcoming = applications
+    const upcoming = pipelineRows
       .filter((a) => a.interview_at && !INTERVIEW_OFF.has(a.status) && ivMs(a.interview_at) >= today.getTime())
       .sort((a, b) => interviewSortMs(a.interview_at) - interviewSortMs(b.interview_at));
     for (const a of upcoming) items.push({ kind: "interview", app: a, n: Math.round((ivMs(a.interview_at!) - today.getTime()) / 86_400_000) });
     // Interviewing with no date: the inline ask was skipped once and never came
     // back (r6 #10). Asked again here, newest move first.
-    const undated = applications
+    const undated = pipelineRows
       .filter((a) => a.status === "interviewing" && !a.interview_at)
       .sort((a, b) => Date.parse(b.status_changed_at ?? b.applied_at) - Date.parse(a.status_changed_at ?? a.applied_at));
     for (const a of undated) items.push({ kind: "undated", app: a, n: 0 });
@@ -715,7 +781,7 @@ function AccountPage() {
       })
       .sort((a, b) => (b.fit_pct ?? 0) - (a.fit_pct ?? 0))[0];
     if (ready) items.push({ kind: "ready", app: ready, n: ready.fit_pct ?? 0 });
-    const quiet = applications
+    const quiet = pipelineRows
       .filter((a) => a.status === "applied" && daysQuiet(a) >= QUIET_NUDGE_DAYS)
       .sort(byFollowUpValue());
     for (const a of quiet) items.push({ kind: "followup", app: a, n: daysQuiet(a) });
@@ -724,7 +790,7 @@ function AccountPage() {
       .sort((a, b) => daysQuiet(b) - daysQuiet(a));
     for (const a of agingSaved) items.push({ kind: "saved", app: a, n: daysQuiet(a) });
     return items.slice(0, 3);
-  }, [applications, scans, gapResume, pro.active]);
+  }, [applications, pipelineRows, scans, gapResume, pro.active]);
   // The Upcoming interviews card right below leaves these out.
   const interviewsAbove = useMemo(() => new Set(doNext.filter((d) => d.kind === "interview").map((d) => d.app.id)), [doNext]);
   // The follow-up queue below Do next leaves out the follow-ups Do next shows (round 12).
@@ -867,6 +933,25 @@ function AccountPage() {
   };
 
   /** get-account-data on its own: only Settings and its cards wait for it (X1). A later read wins. */
+  /** The reminders read (round 3, F1). A missing column is "not there yet", any other failure is said. */
+  const loadReminders = async () => {
+    try {
+      // Paged past PostgREST's 1,000-row answer (review of round 3); soonest first, the id breaking ties.
+      const res = await readUpToCap((from, to) => untyped().from("user_applications")
+        .select(REMINDER_READ_COLUMNS).not("remind_on", "is", null)
+        .order("remind_on", { ascending: true }).order("id", { ascending: true }).range(from, to));
+      const code = (res?.error as { code?: string } | null)?.code;
+      if (res?.error) {
+        setRemindersFailed(!(code === "42703" || code === "PGRST204" || /remind_on/.test(String((res.error as { message?: string }).message ?? ""))));
+        setReminderRows(null);
+        return;
+      }
+      setRemindersFailed(false);
+      setReminderRows(Array.isArray(res?.data) ? res.data as ReminderRow[] : []);
+    } catch {
+      setRemindersFailed(true);
+    }
+  };
   const loadAccount = async () => {
     const mine = ++accountSeq.current;
     setAccountFetching(true);
@@ -882,6 +967,7 @@ function AccountPage() {
     // Asked first and alongside, never waited for here: the edge function is
     // the slowest read, and Today showed nothing until it answered (X1).
     void loadAccount();
+    void loadReminders();
     const mainReads = Promise.all([
       supabase.from("user_scans").select("*").order("created_at", { ascending: false }).limit(50),
       readTrackerPage(0),
@@ -891,8 +977,13 @@ function AccountPage() {
         .select("target_score, matching_scan_id, matching_resume_text").eq("user_id", uid).maybeSingle(),
       // Every sent row's stage and date for the week counts (debug F): two
       // short columns, up to the tracker's own 2,000-row cap, so none is missed.
-      (supabase as unknown as { from: (t: string) => any }).from("user_applications")
-        .select("id, status, applied_at").neq("status", "saved").order("applied_at", { ascending: false }).limit(TRACKER_ROW_CAP),
+      // Round 3 (M2, M3): with the short columns the Today panels read too.
+      // Review of round 3: in two answers of 1,000 (PostgREST's most per
+      // response; a .limit(2000) got 1,000), newest applied first, the id
+      // breaking ties so no row is read twice or skipped.
+      readUpToCap((from, to) => untyped().from("user_applications")
+        .select(PIPELINE_COLUMNS).neq("status", "saved")
+        .order("applied_at", { ascending: false }).order("id", { ascending: false }).range(from, to)),
     ]);
     // Asked alongside, after the tracker's own page (readTrackedJobIds waits a tick).
     const [[scansRes, appsRes, profileRes, weekRes], trackedIdsRes] = await Promise.all([mainReads, readTrackedJobIds()]);
@@ -913,8 +1004,11 @@ function AccountPage() {
 
       setScans(cloudScans);
       setApplications(apps);
-      const week = weekRes as { data?: unknown; error?: unknown } | undefined;
-      setGoalRows(!week?.error && Array.isArray(week?.data) ? week.data as Array<GoalRow & { id: string }> : null);
+      const week = weekRes as PagedRead;
+      setGoalRows(!week.error && Array.isArray(week.data)
+        ? week.data.map(pipelineRowOf).filter((r): r is PipelineRow => r !== null)
+        : null);
+      setPipelineCapped(!week.error && week.capped);
       setAllTrackedIds(trackedIdsRes ? new Set(trackedIdsRes) : null);
       // The exact count, never the page's length (S10-069): 150 rows read as
       // "100 tracked" and the oldest fifty were out of reach.
@@ -1162,9 +1256,18 @@ function AccountPage() {
     return true;
   };
 
-  const updateAppStatus = async (id: string, status: string): Promise<boolean> => {
+  /**
+   * A stage move. Answers what the row now holds (its stage, the move's stamp
+   * and its applied day), or null when the move was refused, so an Undo can
+   * check the row still holds THIS move before it puts the old one back
+   * (round 3, M7). Works on a row off the page too (M3): Do next and the
+   * follow-up queue carry those.
+   */
+  // applied_at absent: the move did not know the row's day, and a refused undo leaves it as it is.
+  type StageMove = { status: string; status_changed_at: string | null; applied_at?: string };
+  const updateAppStatus = async (id: string, status: string): Promise<StageMove | null> => {
     const now = new Date().toISOString();
-    const before = applications.find((a) => a.id === id);
+    const before = pipelineRows.find((a) => a.id === id);
     // A saved job moved on was applied to the day it moved (S11-095). The row
     // kept the day it was saved, which "applied this week", the weekly bars
     // and the row's own date all read as the application date. A date column,
@@ -1172,7 +1275,7 @@ function AccountPage() {
     const moved: { status: string; applied_at?: string } = before?.status === "saved" && status !== "saved"
       ? { status, applied_at: localDay() }
       : { status };
-    setApplications((prev) => prev.map(a => a.id === id ? { ...a, ...moved, status_changed_at: now } : a));
+    patchRow(id, () => ({ ...moved, status_changed_at: now }));
     // status_changed_at may lag the migration one publish — status still lands.
     let res = await supabase.from("user_applications").update({ ...moved, status_changed_at: now }).eq("id", id).select("id");
     if (res.error) res = await supabase.from("user_applications").update(moved).eq("id", id).select("id");
@@ -1181,13 +1284,15 @@ function AccountPage() {
       // account's): revert the optimistic UI and say so, instead of showing a
       // status the DB does not hold (audit 2026-07-25). A later move of the
       // same row stands.
-      setApplications((prev) => prev.map((a) => a.id === id && a.status_changed_at === now && before
-        ? { ...a, status: before.status, applied_at: before.applied_at, status_changed_at: before.status_changed_at }
-        : a));
+      patchRow(id, (a) => (a.status_changed_at === now && before
+        ? { status: before.status, applied_at: before.applied_at, status_changed_at: before.status_changed_at }
+        : null));
       toast.error(t("accountPage.statusSaveFailed", "Couldn't save that status — please try again."));
-      return false;
+      return null;
     }
-    return true;
+    // A row the page holds no copy of answers no applied day, never "" (review of round 3).
+    const appliedAt = moved.applied_at ?? before?.applied_at;
+    return appliedAt ? { status, status_changed_at: now, applied_at: appliedAt } : { status, status_changed_at: now };
   };
 
   /**
@@ -1195,20 +1300,29 @@ function AccountPage() {
    * puts back the stage and its date, so the follow-up clock is not restarted.
    */
   const markNoResponse = async (app: Application) => {
-    const before = { status: app.status, status_changed_at: app.status_changed_at ?? null };
-    if (!(await updateAppStatus(app.id, "no_response"))) return;
+    // The applied day too (round 3, L1): an undo puts back every field the move changed.
+    const before: StageMove = { status: app.status, status_changed_at: app.status_changed_at ?? null, applied_at: app.applied_at };
+    const moved = await updateAppStatus(app.id, "no_response");
+    if (!moved) return;
     toast(t("accountView.noResponseMarked", "Marked as no response: {{company}}.", { company: app.company }), {
       duration: UNDO_MS,
-      action: { label: t("accountView.undo", "Undo"), onClick: () => { void restoreStatus(app.id, before); } },
+      action: { label: t("accountView.undo", "Undo"), onClick: () => { void restoreStatus(app.id, before, moved); } },
     });
   };
-  const restoreStatus = async (id: string, before: { status: string; status_changed_at: string | null }) => {
-    const was = applications.find((a) => a.id === id);
-    setApplications((prev) => prev.map((a) => (a.id === id ? { ...a, ...before } : a)));
+  /**
+   * UNDO OF A STAGE MOVE (round 3, M7 and L1). The toast's closure held the
+   * render of the moment it was made, so a refused undo "put back" the stage
+   * from before the move while the database kept the move. Now the move
+   * itself (`moved`, as updateAppStatus answered it) is what a refused undo
+   * returns to, and the applied day is restored with the stage: Saved →
+   * Rejected → Undo no longer leaves the row "applied today".
+   */
+  const restoreStatus = async (id: string, before: StageMove, moved: StageMove) => {
+    patchRow(id, () => before);
     let res = await supabase.from("user_applications").update(before as never).eq("id", id).select("id");
-    if (res.error) res = await supabase.from("user_applications").update({ status: before.status } as never).eq("id", id).select("id");
+    if (res.error) res = await supabase.from("user_applications").update({ status: before.status, applied_at: before.applied_at } as never).eq("id", id).select("id");
     if (writeRefused(res)) {
-      if (was) setApplications((prev) => prev.map((a) => (a.id === id ? { ...a, status: was.status, status_changed_at: was.status_changed_at } : a)));
+      patchRow(id, (a) => (a.status === before.status ? moved : null));
       toast.error(t("accountPage.statusSaveFailed", "Couldn't save that status — please try again."));
     }
   };
@@ -1362,13 +1476,38 @@ function AccountPage() {
 
   // Each of these three shows the change at once and takes it back, saying
   // so, when the write is refused (debug E): it used to stay as if saved.
+  /**
+   * A row's reminder day, or null to clear it (round 3, F1): shown at once, put
+   * back and said when the write is refused. Answers whether it landed.
+   */
+  const setReminder = async (id: string, day: string | null): Promise<boolean> => {
+    const before = reminderList.find((r) => r.id === id)?.remind_on ?? null;
+    const put = (v: string | null) => {
+      setApplications((prev) => prev.map((a) => (a.id === id && hasReminderColumn(a) ? { ...a, remind_on: v } : a)));
+      setReminderRows((prev) => {
+        if (!prev) return prev;
+        if (prev.some((r) => r.id === id)) return prev.map((r) => (r.id === id ? { ...r, remind_on: v } : r));
+        const row = applications.find((a) => a.id === id);
+        return v && row ? [...prev, { id, company: row.company, role: row.role, status: row.status, remind_on: v }] : prev;
+      });
+    };
+    put(day);
+    const res = await (supabase as unknown as { from: (t: string) => any }).from("user_applications")
+      .update({ remind_on: day }).eq("id", id).select("id");
+    if (writeRefused(res ?? {})) {
+      put(before);
+      toast.error(t("accountView.trkRemindSaveFailed", "Couldn't save that reminder, so it is as it was. Try again."));
+      return false;
+    }
+    return true;
+  };
   const markFollowedUp = async (id: string) => {
     const now = new Date().toISOString();
-    const before = applications.find((a) => a.id === id)?.followed_up_at ?? null;
-    setApplications((prev) => prev.map(a => a.id === id ? { ...a, followed_up_at: now } : a));
+    const before = pipelineRows.find((a) => a.id === id)?.followed_up_at ?? null;
+    patchRow(id, () => ({ followed_up_at: now }));
     const res = await supabase.from("user_applications").update({ followed_up_at: now }).eq("id", id).select("id");
     if (writeRefused(res)) {
-      setApplications((prev) => prev.map(a => a.id === id ? { ...a, followed_up_at: before } : a));
+      patchRow(id, () => ({ followed_up_at: before }));
       toast.error(t("accountView.followUpSaveFailed", "Couldn't save that you followed up. Try again."));
     }
   };
@@ -1376,11 +1515,11 @@ function AccountPage() {
   /** `date` is a day ("2026-12-30"), a stored value from lib/interview-time's interviewValue, or "" to clear. */
   const setInterviewDate = async (id: string, date: string) => {
     const v = date || null;
-    const before = applications.find((a) => a.id === id)?.interview_at ?? null;
-    setApplications((prev) => prev.map(a => a.id === id ? { ...a, interview_at: v } : a));
+    const before = pipelineRows.find((a) => a.id === id)?.interview_at ?? null;
+    patchRow(id, () => ({ interview_at: v }));
     const res = await supabase.from("user_applications").update({ interview_at: v }).eq("id", id).select("id");
     if (writeRefused(res)) {
-      setApplications((prev) => prev.map(a => a.id === id ? { ...a, interview_at: before } : a));
+      patchRow(id, () => ({ interview_at: before }));
       toast.error(t("accountView.interviewSaveFailed", "Couldn't save the interview date. Try again."));
       return false;
     }
@@ -1395,9 +1534,10 @@ function AccountPage() {
     // The ask is on the row: a stage filter that would hide the moved row steps aside.
     if (ask) { setAskInterview(app.id); if (appFilter && appFilter !== status) setAppFilter(""); }
     else if (askInterview === app.id) setAskInterview(null);
-    const before = { status: app.status, status_changed_at: app.status_changed_at ?? null };
+    const before: StageMove = { status: app.status, status_changed_at: app.status_changed_at ?? null, applied_at: app.applied_at };
     if (CLOSED_STAGES.has(status) && !CLOSED_STAGES.has(app.status)) refocusRow.current = app.id;
-    const ok = await updateAppStatus(app.id, status);
+    const moved = await updateAppStatus(app.id, status);
+    const ok = !!moved;
     if (!ok && ask) setAskInterview((cur) => (cur === app.id ? null : cur));
     // The re-sort moves the row: it is outlined and scrolled to where it went.
     if (ok && !CLOSED_STAGES.has(status) && status !== app.status) setJustAdded(app.id);
@@ -1405,7 +1545,7 @@ function AccountPage() {
     if (ok && CLOSED_STAGES.has(status) && !CLOSED_STAGES.has(app.status)) {
       toast(t("accountView.movedToClosed", "Moved {{company}} to {{stage}}. It is under Closed at the foot of the tracker.", { company: app.company, stage: t(`accountPage.status.${status}`, status) }), {
         duration: UNDO_MS,
-        action: { label: t("accountView.undo", "Undo"), onClick: () => { void restoreStatus(app.id, before); } },
+        action: { label: t("accountView.undo", "Undo"), onClick: () => { if (moved) void restoreStatus(app.id, before, moved); } },
       });
     }
   };
@@ -1425,8 +1565,34 @@ function AccountPage() {
    * undo never has to put a row back. A refused delete brings the row back
    * and says so. Leaving the page sends what is waiting.
    */
-  const pendingDeletes = useRef(new Map<string, () => Promise<void>>());
+  const pendingDeletes = useRef(new Map<string, (leaving?: boolean) => Promise<void>>());
+  // The member's token, held for a write sent as the tab closes (lib/leave-write).
+  const accessToken = session?.access_token ?? null;
+  useEffect(() => { setLeaveToken(accessToken); }, [accessToken]);
+  useEffect(() => () => setLeaveToken(null), []);
   useEffect(() => () => { for (const send of [...pendingDeletes.current.values()]) void send(); }, []);
+  /**
+   * A CLOSED TAB SENDS WHAT IS WAITING (round 3, M4). The waiting deletes went
+   * out only when the page unmounted, which a closed tab or a phone putting the
+   * browser away never does, so the row came back on the next visit. They now
+   * go on pagehide and when the page is hidden, as RowNotes' saves do; the
+   * Undo toast of a delete sent early is closed, since there is nothing left
+   * for it to undo.
+   */
+  /*
+   * REVIEW OF ROUND 3: the close path is a keepalive fetch (lib/leave-write)
+   * with the token held below, started inside the event: supabase-js awaited
+   * the session first, so a desktop tab close cancelled the delete. And a
+   * hidden page counts as leaving only on a touch-first device: a desktop tab
+   * switch had ended the Undo window; a closed desktop tab fires pagehide.
+   */
+  useEffect(() => {
+    const flush = () => { for (const send of [...pendingDeletes.current.values()]) void send(true); };
+    const onVis = () => { if (document.visibilityState === "hidden" && hiddenMeansLeaving()) flush(); };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVis);
+    return () => { window.removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", onVis); };
+  }, []);
   /**
    * SIGNING OUT SENDS WHAT IS WAITING (accounts-tools round 2, L2). A sign-out
    * inside the Undo window unmounted the page after the session was gone, so
@@ -1441,8 +1607,10 @@ function AccountPage() {
     const row = at >= 0 ? applications[at] : null;
     if (!row || pendingDeletes.current.has(id)) return;
     const goalRow = goalRows?.find((r) => r.id === id) ?? null;
+    const reminderRow = reminderRows?.find((r) => r.id === id) ?? null;
     setApplications((prev) => prev.filter(a => a.id !== id));
     setGoalRows((prev) => (prev ? prev.filter((r) => r.id !== id) : prev));
+    setReminderRows((prev) => (prev ? prev.filter((r) => r.id !== id) : prev));
     // Untracked: Jobs for you may suggest it again, unless another row still holds it.
     const goneJobId = row.job_id && !applications.some((a) => a.id !== id && a.job_id === row.job_id) ? row.job_id : null;
     if (goneJobId) setAllTrackedIds((prev) => {
@@ -1457,16 +1625,21 @@ function AccountPage() {
     const restore = () => {
       setApplications((prev) => (prev.some((a) => a.id === id) ? prev : [...prev.slice(0, at), row, ...prev.slice(at)]));
       if (goalRow) setGoalRows((prev) => (prev && !prev.some((r) => r.id === id) ? [...prev, goalRow] : prev));
+      if (reminderRow) setReminderRows((prev) => (prev && !prev.some((r) => r.id === id) ? [...prev, reminderRow] : prev));
       if (goneJobId) setAllTrackedIds((prev) => (prev ? new Set([...prev, goneJobId]) : prev));
       setAppsOffset((o) => o + 1);
       setAppsTotal((n) => (n === null ? n : n + 1));
     };
     let settled = false;
+    let toastId: string | number | undefined;
     const settle = () => { settled = true; clearTimeout(timer); pendingDeletes.current.delete(id); };
-    const send = async () => {
+    const send = async (leaving = false) => {
       if (settled) return;
       settle();
-      const res = await supabase.from("user_applications").delete().eq("id", id).select("id");
+      if (toastId !== undefined) toast.dismiss(toastId);
+      // Leaving: on the wire before the event returns (keepalive), else as before.
+      const onLeave = leaving ? writeOnLeave("user_applications", id, "DELETE") : null;
+      const res = onLeave ? await onLeave : await supabase.from("user_applications").delete().eq("id", id).select("id");
       if (writeRefused(res)) {
         restore();
         toast.error(t("accountView.deleteFailed", "Couldn't delete that application. It is still in your tracker."));
@@ -1474,7 +1647,7 @@ function AccountPage() {
     };
     const timer = setTimeout(() => { void send(); }, UNDO_MS);
     pendingDeletes.current.set(id, send);
-    toast(why === "notInterested"
+    toastId = toast(why === "notInterested"
       ? t("accountView.notInterestedDone", "Removed {{company}} from your tracker.", { company: row.company })
       : t("accountView.rowDeleted", "Deleted {{company}} from your tracker.", { company: row.company }), {
       duration: UNDO_MS,
@@ -1702,7 +1875,8 @@ function AccountPage() {
                     </span>
                   )}
                   {/* One tap to the row's prep sheet, as the Upcoming interviews card has (r6 #11). */}
-                  {kind === "interview" && app.status === "interviewing" && (
+                  {/* Only for a row the page holds: the prep sheet lives on the row (review of round 3). */}
+                  {kind === "interview" && app.status === "interviewing" && pageIds.has(app.id) && (
                     <a
                       href={`#${prepAnchorId(app.id)}`}
                       onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PREP_EVENT, { detail: app.id }))}
@@ -1716,14 +1890,14 @@ function AccountPage() {
                   {kind === "undated" && (
                     <>
                       <span>{t("accountView.doInterviewNoDate", "{{company}} is at Interviewing: when is the interview?", { company: app.company })}</span>
-                      <a
+                      {pageIds.has(app.id) && <a
                         href="#pipeline"
                         onClick={() => { setAskInterview(app.id); setJustAdded(app.id); }}
                         className="inline-flex items-center coarse:min-h-11 text-xs text-primary border border-primary/40 rounded-full px-2 py-0.5 coarse:px-3 hover:bg-primary/10"
                         data-do-interview-date={app.id}
                       >
                         {t("accountView.doAddInterviewDate", "Add the date")}
-                      </a>
+                      </a>}
                     </>
                   )}
                   {kind === "ready" && (
@@ -1803,8 +1977,14 @@ function AccountPage() {
             </ul>
           </div>
         )}
-        <AccountCardBoundary name="interviews"><InterviewsHub applications={applications} shownAbove={interviewsAbove} /></AccountCardBoundary>
-        <AccountCardBoundary name="follow-up-queue"><FollowUpQueue rows={applications} shownAbove={followUpsAbove} onMarked={markFollowedUp} /></AccountCardBoundary>
+        {remindersOn && (
+          <AccountCardBoundary name="reminders">
+            <RemindersCard rows={reminderList} onPage={pageIds} failed={remindersFailed}
+              onDone={(id) => void setReminder(id, null)} onSnooze={(id) => void setReminder(id, dayFromToday(7))} />
+          </AccountCardBoundary>
+        )}
+        <AccountCardBoundary name="interviews"><InterviewsHub applications={pipelineRows} shownAbove={interviewsAbove} onPage={pageIds} /></AccountCardBoundary>
+        <AccountCardBoundary name="follow-up-queue"><FollowUpQueue rows={pipelineRows} shownAbove={followUpsAbove} onMarked={markFollowedUp} /></AccountCardBoundary>
         {/* First-visit activation checklist — an empty dashboard should feel
             like a starting line, not a broken page */}
         {showWelcome && (
@@ -1918,6 +2098,11 @@ function AccountPage() {
               {t("accountView.weekCountCapped", "This week's count reads the {{n}} newest rows on this page; load older applications to count the rest.", { n: fmtCount(applications.length, { lng }) })}
             </p>
           )}
+          {pipelineCapped && (
+            <p className="text-xs text-muted-foreground -mt-2 mb-3" role="status" data-pipeline-capped>
+              {t("accountView.pipelineCapped", "These counts read your {{n}} newest applications, the tracker's limit. Older ones are not counted.", { n: fmtCount(TRACKER_ROW_CAP, { lng }) })}
+            </p>
+          )}
         </>)}</AccountView>
 
         <AccountView name="applications" current={view}>{() => (<>
@@ -1989,6 +2174,22 @@ function AccountPage() {
                 </button>
               ))}
             </div>
+            {(() => {
+              // A STAGE CHIP COUNTS THE WHOLE TRACKER, THE LIST HOLDS THE PAGE
+              // (round 3, L3): "Interviewing 8" listed 3 rows and said nothing.
+              // Now it says how many of the stage are loaded, beside Load older.
+              if (!activeFilter || !appsMore) return null;
+              const note = stageLoadedNote(applications.filter((a) => a.status === activeFilter).length, stageTotals[activeFilter] ?? 0);
+              if (!note) return null;
+              return (
+                <p className="mb-2 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground" role="status" data-stage-loaded-note>
+                  {t("accountView.trkStageLoaded", "Showing {{loaded}} of {{total}} here. The rest are older:", { loaded: fmtCount(note.loaded, { lng }), total: fmtCount(note.total, { lng }) })}
+                  <button type="button" onClick={() => void loadMoreApplications()} disabled={appsLoadingMore} className="inline-flex items-center coarse:min-h-11 rounded-full border border-primary/40 px-2.5 py-0.5 text-primary hover:bg-primary/10 disabled:opacity-50">
+                    {t("accountView.trackerLoadMore", "Load older applications")}
+                  </button>
+                </p>
+              );
+            })()}
             {(() => {
               // Stage order, closed rows folded (acct round 6, X8); a stage
               // chip shows its rows flat, Rejected and No response included.
@@ -2325,6 +2526,12 @@ function AccountPage() {
                   {/* FOLLOW THE EMPLOYER, ON THE ROW ITSELF (acct round 2): it sat inside
                       the collapsed Details, the only place on the page to follow from. */}
                   {user && <AccountCardBoundary name="row-follow" quiet><FollowButton userId={user.id} token={employerToken(a.job_id)} company={a.company} compact /></AccountCardBoundary>}
+                  {/* REMIND ME (round 3, F1): shown once the reminder column exists (the row read carries the key). */}
+                  {hasReminderColumn(a) && (
+                    <AccountCardBoundary name="row-reminder" quiet>
+                      <RowReminder rowName={rowName} remindOn={a.remind_on} onSet={(day) => setReminder(a.id, day)} />
+                    </AccountCardBoundary>
+                  )}
                   {/* THE EMPLOYER'S RECORD, THE FIT AND THE KIT, ONE TAP AWAY (2026-12-21):
                       a dozen facts on every row hid the ones that need doing. */}
                   {/* DELETE LIVES IN DETAILS (acct round 6, X10): beside the
@@ -2650,7 +2857,7 @@ function AccountPage() {
             a saved search the digest can mail once its bell is on. */}
         {user && <AccountCardBoundary name="companies"><CompaniesYouFollow userId={user.id} role={resumeRole} verdict={boardHiringVerdict} /></AccountCardBoundary>}
 
-        {sentCount >= STATS_FROM && <AccountCardBoundary name="insights"><ApplicationInsights rows={applications} loading={fetching} failed={trackerFailed} /></AccountCardBoundary>}
+        {sentCount >= STATS_FROM && <AccountCardBoundary name="insights"><ApplicationInsights rows={pipelineRows} loading={fetching} failed={trackerFailed} /></AccountCardBoundary>}
         {/* THE RETIRED APPLY AGENT (U9, acct round 8). While the agent is switched
             off nothing about it is shown here: its bridge card, queue,
             status band, profile and questions went (a past buyer still finds

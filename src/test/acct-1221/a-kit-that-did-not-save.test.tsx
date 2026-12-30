@@ -81,7 +81,8 @@ describe("a kit whose save fails", () => {
     expect(h.writes).toHaveLength(3);
     for (const w of h.writes) expect(w).toEqual(h.writes[0]);
     expect(h.invoke, "nothing was generated again").toHaveBeenCalledTimes(2);
-    expect(leaving()).toBe(false);
+    // The leave warning is removed by the effect that runs after the alert goes, a tick later.
+    await waitFor(() => expect(leaving()).toBe(false), SLOW);
   });
 });
 

@@ -103,10 +103,12 @@ const exportAs = async () => {
 const idsOf = (rows: unknown, key = "event_id") => (Array.isArray(rows) ? rows.map((r) => (r as Record<string, string>)[key]) : rows);
 
 describe("the activity record in the file", () => {
-  it("holds the account's events and its browser's anonymous ones, newest first, and nobody else's", async () => {
+  it("holds the account's own events, newest first, and no signed-out event of its browser (round 3, R4-04)", async () => {
     const { status, s } = await exportAs();
     expect(status).toBe(200);
-    expect(idsOf(s.activityEvents)).toEqual(["e-mine", "e-no-browser", "e-before-sign-in"]);
+    // e-before-sign-in is a signed-out row of a browser the account used: on a
+    // shared computer it may be anyone's, so it is never in this file.
+    expect(idsOf(s.activityEvents)).toEqual(["e-mine", "e-no-browser"]);
     expect(idsOf(s.activityBrowsers, "visitor_id")).toEqual([MY_BROWSER]);
     expect(s.activityEventsCapped).toBeUndefined();
   });
@@ -130,16 +132,16 @@ describe("the activity record in the file", () => {
     expect(exportActivityCapped({ serverRecords: s })).toBe(10_000);
   }, 60_000);
 
-  it("round 2 review: past the cap, the newest are kept across the account's and its browser's anonymous events", async () => {
+  it("past the cap, the newest of the account's own are kept, and the browser's signed-out ones never enter", async () => {
     const rows = db.rows("analytics_events");
     rows.length = 0;
-    // The browser's anonymous event is the newest of all; the account's own fill the cap on their own.
+    // The browser's signed-out event is the newest of all, and still not the account's.
     rows.push(ev("e-anon-newest", 0, { user_id: null, visitor_id: MY_BROWSER }));
     for (let i = 0; i < 10_050; i++) rows.push(ev(`e-${i}`, i + 10, { user_id: USER_ID, visitor_id: MY_BROWSER }));
     const { s } = await exportAs();
     expect(s.activityEvents).toHaveLength(10_000);
-    expect(s.activityEvents[0].event_id).toBe("e-anon-newest");
-    expect(s.activityEvents[9_999].event_id).toBe("e-9998");
+    expect(s.activityEvents[0].event_id).toBe("e-0");
+    expect(s.activityEvents[9_999].event_id).toBe("e-9999");
     expect(s.activityEventsCapped).toMatchObject({ included: 10_000, cap: 10_000 });
   }, 60_000);
 
