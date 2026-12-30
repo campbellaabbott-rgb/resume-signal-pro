@@ -21,12 +21,13 @@
  *   * rows placed exactly on the window, cohort and watch-floor edges;
  * at six (p_days, p_min_n) variants and four session time zones.
  *
- * The data is shown to exercise the change: five deliberately broken copies
+ * The data is shown to exercise the change: six deliberately broken copies
  * of the new body (the served-again witness dropped, the witness taken from an
  * uncategorised live row, uncategorised live rows let into the risk set, the
  * seen-again seek on the postings key dropped, and the same seek kept from
  * live postings -- the seek now carries the live sightings seen_last no
- * longer reads) each disagree with the old answer
+ * longer reads, and the closed-twice came-back witness dropped) each
+ * disagree with the old answer
  * somewhere in the same suite.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -209,7 +210,7 @@ const rowsOf = async (fn: string, d: number, n: number) =>
 
 type Diff = { shape: string; zone: string; variant: string; was: string[]; now: string[] };
 const results: Diff[] = [];
-const mutantDiffers: Record<string, number> = { m1: 0, m3: 0, m4: 0, m5: 0, m6: 0 };
+const mutantDiffers: Record<string, number> = { m1: 0, m3: 0, m4: 0, m5: 0, m6: 0, m7: 0 };
 
 /** Every variant in every zone, both definitions (and the mutants) in one transaction. */
 async function compareAll(shape: string, setup?: string) {
@@ -252,6 +253,7 @@ beforeAll(async () => {
   await db.exec(mutant("m6",
     "FROM public.job_board_postings p2 WHERE p2.id = a.pid)",
     "FROM public.job_board_postings p2 WHERE p2.id = a.pid AND p2.missing_since IS NOT NULL)"));
+  await db.exec(mutant("m7", "WHERE g.n_close > 1 OR g.sup OR", "WHERE g.sup OR"));
 
   await compareAll("empty");
   for (const seed of [1, 2, 3, 4]) {
@@ -301,6 +303,11 @@ describe("the field curve answers exactly what it answered before", () => {
     // and the data holds doubted rows whose only later sighting is a LIVE
     // posting -- the path seen_last's dropped live branch used to cover
     expect(mutantDiffers.m6, "the seek kept from live postings").toBeGreaterThan(0);
+    // and the closed-twice witness of the regrouped came_back is reached. (The
+    // superseded witness has no mutant: a lone superseded closure is already
+    // a re-list in its arm, and a second closure of the same role trips the
+    // closed-twice witness, so dropping it changes no answer in either body.)
+    expect(mutantDiffers.m7, "a role that closed twice").toBeGreaterThan(0);
   });
 });
 
