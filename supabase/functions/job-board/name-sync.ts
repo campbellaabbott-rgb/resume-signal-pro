@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1493-export-function-overridefor-token-string
+// Rationale: docs/job-board-index-notes.md#n1493
 
 /** The override the trigger would write for this token, or null. */
 export function overrideFor(token: string, table: ReadonlyMap<string, string>): string | null {
@@ -27,7 +27,7 @@ export function overrideTable(rows: ReadonlyArray<{ slug?: unknown; display_name
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n2068-export-type-namesyncprogress-version-num
+// Rationale: docs/job-board-index-notes.md#n2068
 export type NameSyncProgress = { version: number; after: string; retry: string[]; at?: string };
 export function nameSyncQueue(tokens: readonly string[], prior: NameSyncProgress | null | undefined, version: number): { tokens: string[]; retry: Set<string>; resumeAfter: string } {
   const sorted = [...new Set(tokens)].sort();

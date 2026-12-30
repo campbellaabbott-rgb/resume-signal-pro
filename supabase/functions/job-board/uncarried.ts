@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1506-export-function-uncarriedcompanies-token
+// Rationale: docs/job-board-index-notes.md#n1506
 
 /** The tokens of a company scope none of which the catalogue carries, or null. */
 export function uncarriedCompanies(tokens: readonly string[], catalogue: ReadonlySet<string>): string[] | null {

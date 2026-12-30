@@ -1,10 +1,10 @@
-// Rationale: docs/job-board-index-notes.md#n1487-import-type-jobsource-from-sources-ts
+// Rationale: docs/job-board-index-notes.md#n1487
 
 import type { JobSource } from "../sources.ts";
 import { categorize } from "../categories.ts";
 import { detectWorkMode, normalizeEmploymentType, safeIso, type EmploymentType, type JobPosting } from "../normalize.ts";
 
-// Rationale: docs/job-board-index-notes.md#n2022-export-const-jazzhr_max_rows
+// Rationale: docs/job-board-index-notes.md#n2022
 export const JAZZHR_MAX_ROWS = 250;
 
 export interface JazzhrListItem {
@@ -26,7 +26,7 @@ export interface JazzhrDetail {
   workMode: "remote" | null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n2023-export-function-jazzhrhost-s-pick-jobsou
+// Rationale: docs/job-board-index-notes.md#n2023
 export function jazzhrHost(s: Pick<JobSource, "token" | "host">): string {
   return s.host ?? `${s.token}.applytojob.com`;
 }
@@ -40,11 +40,11 @@ const unescapeEntities = (s: string): string =>
     .replace(/&nbsp;/g, " ").replace(/&quot;/g, '"').replace(/&#039;|&apos;/g, "'")
     .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 const clean = (s: string): string => unescapeEntities(s).replace(/\s+/g, " ").trim();
-// Rationale: docs/job-board-index-notes.md#n2024-const-safeurl-u-string-string
+// Rationale: docs/job-board-index-notes.md#n2024
 const safeUrl = (u: string): string =>
   /^https:\/\//i.test(u) ? u : /^http:\/\//i.test(u) ? "https://" + u.slice(7) : "";
 
-// Rationale: docs/job-board-index-notes.md#n2025-const-heading-list-group-item-heading
+// Rationale: docs/job-board-index-notes.md#n2025
 const HEADING = /list-group-item-heading/g;
 const ANCHOR = /<a\s[^>]*href=["']([^"']*\/apply\/([A-Za-z0-9]{6,})(?:\/[^"']*)?)["'][^>]*>([\s\S]*?)<\/a>/;
 const LOCATION = /fa-map-marker['"]?\s*><\/i>\s*([^<]*)/;
@@ -74,7 +74,7 @@ export function parseJazzhrList(html: string): JazzhrListItem[] {
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n2027-export-function-parsejazzhrorgname-html
+// Rationale: docs/job-board-index-notes.md#n2027
 export function parseJazzhrOrgName(html: string): string | null {
   for (const node of jsonLdNodes(html)) {
     if (node["@type"] === "Organization" && typeof node.name === "string" && node.name.trim()) return clean(node.name);
@@ -84,9 +84,9 @@ export function parseJazzhrOrgName(html: string): string | null {
   return name || null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n2028-export-function-isjazzhrcareerpage-html
+// Rationale: docs/job-board-index-notes.md#n2028
 export function isJazzhrCareerPage(html: string): boolean {
-  // Rationale: docs/job-board-index-notes.md#n2029-return-s-career-page-s-title
+  // Rationale: docs/job-board-index-notes.md#n2029
   return /-\s*Career Page\s*<\/title>/i.test(html) || /list-group-item-heading/.test(html);
 }
 
@@ -107,7 +107,7 @@ export function normalizeJazzhr(items: JazzhrListItem[], company: string, token:
         workMode,
         remote: workMode === "remote",
         department: dept,
-        // Rationale: docs/job-board-index-notes.md#n2030-postedat-null
+        // Rationale: docs/job-board-index-notes.md#n2030
         postedAt: null,
         category: categorize(title, dept),
         salary: null,
@@ -120,7 +120,7 @@ export function normalizeJazzhr(items: JazzhrListItem[], company: string, token:
 
 export type JazzhrFetch = (url: string, init?: RequestInit) => Promise<Response>;
 
-// Rationale: docs/job-board-index-notes.md#n2031-export-async-function-fetchjazzhr
+// Rationale: docs/job-board-index-notes.md#n2031
 export async function fetchJazzhr(
   s: JobSource,
   get: JazzhrFetch = fetch,
@@ -128,7 +128,7 @@ export async function fetchJazzhr(
   const res = await get(jazzhrListUrl(s), { headers: { Accept: "text/html" } });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const html = await res.text();
-  // Rationale: docs/job-board-index-notes.md#n2032-let-finalhost
+  // Rationale: docs/job-board-index-notes.md#n2032
   let finalHost = "";
   try { finalHost = new URL(res.url).hostname; } catch { /* a fake Response may carry no url */ }
   if (/^app\.applytojob\.com$/i.test(finalHost) || /notfound\.html/i.test(res.url ?? "")) {
@@ -165,7 +165,7 @@ function jsonLdNodes(html: string): Array<Record<string, unknown>> {
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n2033-const-desc_start-id-job-description-i
+// Rationale: docs/job-board-index-notes.md#n2033
 const DESC_START = /id=["']job-description["'][^>]*>/i;
 const DESC_END = /<div[^>]*class=["'][^"']*col-xs-5|class=["']page-footer|id=["']job-application|id=["']resumator-mobile-apply-button/i;
 const EMPLOYMENT = /resumator-job-employment[^>]*>\s*(?:<i[^>]*><\/i>)?\s*([^<]+)/i;

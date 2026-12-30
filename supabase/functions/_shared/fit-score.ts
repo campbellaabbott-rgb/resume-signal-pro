@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1896-import-industry_keywords-from-industry-d
+// Rationale: docs/job-board-index-notes.md#n1896
 
 import { INDUSTRY_KEYWORDS } from "./industry-detection.ts";
 
@@ -18,7 +18,7 @@ const DICTIONARY: string[] = (() => {
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// Rationale: docs/job-board-index-notes.md#n1897-const-term_re-new-map-string-regexp
+// Rationale: docs/job-board-index-notes.md#n1897
 const TERM_RE = new Map<string, RegExp>();
 // Rationale: docs/job-board-deploy-notes.md#fit-score-moved (word edges)
 const FIRST_WORD = new Map(DICTIONARY.map((t) => [t, /^[a-z0-9]+/.exec(t)?.[0]]));
@@ -45,11 +45,11 @@ export interface FitResult {
   /** Share of the RÉSUMÉ's terms this job is about. Low for a broad CV against
    *  a narrow role — that is correct, and it is what stops padding paying. */
   precision: number;
-  // Rationale: docs/job-board-index-notes.md#n1898-reach-number
+  // Rationale: docs/job-board-index-notes.md#n1898
   reach: number;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1899-export-interface-resumescan
+// Rationale: docs/job-board-index-notes.md#n1899
 /** A résumé scanned once, reusable across a whole batch of postings. */
 export interface ResumeScan {
   lower: string;
@@ -58,7 +58,7 @@ export interface ResumeScan {
   years: number | null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1900-export-const-reach_margin_years
+// Rationale: docs/job-board-index-notes.md#n1900
 /** Years short of a stated minimum that still counts as within reach. */
 export const REACH_MARGIN_YEARS = 3;
 
@@ -82,7 +82,7 @@ export function reachFactor(postingMinYears: number | null, resumeYears: number 
   return Math.max(0.4, 0.6 - 0.02 * short);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1901-const-experience_heading-professional-wo
+// Rationale: docs/job-board-index-notes.md#n1901
 const EXPERIENCE_HEADING = /^(?:professional |work |relevant |clinical |teaching |career |employment )?(?:experience|employment(?: history)?|work history|career history|professional background)\s*:?$/i;
 const OTHER_HEADING = /^(?:education(?: (?:&|and) training)?|academic(?: background)?|skills|technical skills|core competencies|summary|professional summary|profile|objective|certifications?|licen[cs]es?(?: (?:&|and) certifications?)?|projects?|volunteer(?:ing)?(?: experience)?|publications|awards|qualifications|training|coursework|interests|references|languages)\s*:?$/i;
 const DEGREE_LINE = /\b(?:bachelor|master'?s|b\.?\s?s\.?c?\.?|b\.?\s?a\.?|m\.?\s?s\.?c?\.?|m\.?\s?ed\.?|mba|ph\.?\s?d|bsn|msn|a\.?\s?s\.?|associate'?s degree|degree|diploma|gpa|graduated|university|college|polytechnic|high school diploma)\b/i;
@@ -139,10 +139,10 @@ export function resumeYears(resumeText: string): number | null {
   return best < 0 ? null : Math.min(45, best);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1902-export-function-scanresume-resumetext-st
+// Rationale: docs/job-board-index-notes.md#n1902
 export function scanResume(resumeText: string): ResumeScan {
   const lower = resumeText.toLowerCase();
-  // Rationale: docs/job-board-index-notes.md#n1903-const-terms-string
+  // Rationale: docs/job-board-index-notes.md#n1903
   const terms: string[] = [];
   const words = wordsOf(lower);
   for (const term of DICTIONARY) {
@@ -161,7 +161,7 @@ const NOT_A_SKILL = new Set(("job description|requirements|title|benefits|compen
   "inclusion|equity|policy|policies|federal|state|department of|agency|law|fine motor|develop|safe|matter|nice|rest|don").split("|"));
 const PLACE_LINE = /^[\s*•-]*(?:job title|title|(?:work |job )?location|address|city|site)\s*:.*$/gm;
 
-// Rationale: docs/job-board-index-notes.md#n1904-export-function-computefit
+// Rationale: docs/job-board-index-notes.md#n1904
 export function computeFit(
   jobPosting: string,
   resume: string | ResumeScan,
@@ -179,17 +179,17 @@ export function computeFit(
     if (containsTerm(postingLower, term, words)) postingTerms.push(term);
   }
 
-  // Rationale: docs/job-board-index-notes.md#n1905-const-matched-postingterms-filter-t-cont
+  // Rationale: docs/job-board-index-notes.md#n1905
   const matched = postingTerms.filter((t) => containsTerm(scan.lower, t));
   const missing = postingTerms.filter((t) => !containsTerm(scan.lower, t));
 
   if (postingTerms.length === 0) {
-    // Rationale: docs/job-board-index-notes.md#n1906-return-pct-null-matched-missing-totalrec
+    // Rationale: docs/job-board-index-notes.md#n1906
     return { pct: null, matched, missing, totalRecognized: 0, coverage: 0, precision: 0, reach: 1 };
   }
 
   const coverage = matched.length / postingTerms.length;
-  // Rationale: docs/job-board-index-notes.md#n1907-const-precision-scan-terms-length-math
+  // Rationale: docs/job-board-index-notes.md#n1907
   const precision = scan.terms.length ? Math.min(1, matched.length / scan.terms.length) : 0;
   const reach = reachFactor(postingMinYears, scan.years);
   const raw = coverage === 0 || precision === 0
@@ -208,8 +208,8 @@ export function skillsToName(jobPosting: string, terms: string[]): string[] {
   return terms.filter((t) => !NOT_A_SKILL.has(t) && containsTerm(text, t)).sort((a, b) => rank(b) - rank(a));
 }
 
-// Rationale: docs/job-board-index-notes.md#n1908-const-not_an_occupation-new-set-gtm-go
-// Rationale: docs/job-board-index-notes.md#n1909-const-not_an_occupation-new-set-gtm-go
+// Rationale: docs/job-board-index-notes.md#n1908
+// Rationale: docs/job-board-index-notes.md#n1909
 const NOT_AN_OCCUPATION = new Set(["gtm", "go-to-market"]);
 /** Roles the industry lists never carried because no industry owns them. */
 const GENERAL_TITLES = [
@@ -218,7 +218,7 @@ const GENERAL_TITLES = [
   "cfo", "chief financial officer", "chief of staff", "managing director",
   "general manager", "vice president", "executive director",
 ];
-// Rationale: docs/job-board-index-notes.md#n1910-const-common_titles
+// Rationale: docs/job-board-index-notes.md#n1910
 const COMMON_TITLES = [
   "store driver", "retail parts pro", "commercial parts pro", "parts pro",
   "relationship banker", "personal banker", "leasing professional", "leasing consultant",
@@ -227,7 +227,7 @@ const COMMON_TITLES = [
   "coffee shop barista", "facilities coordinator", "mechanical technician",
   "application developer", "client services representative", "operating engineer",
   "mechatronics technician", "robotics technician", "order fulfillment associate",
-  // Rationale: docs/job-board-index-notes.md#n1911-warehouse-lead-warehouse-supervisor-ware
+  // Rationale: docs/job-board-index-notes.md#n1911
   "warehouse lead", "warehouse supervisor", "warehouse manager", "shift lead",
   "shift supervisor", "shift manager", "inventory lead",
   "inventory supervisor", "shipping lead", "receiving lead", "shipping supervisor",
@@ -244,13 +244,13 @@ const TITLE_VOCAB: string[] = (() => {
       if (t.includes(" ") ? t.length >= 4 : t.length >= 6) set.add(t);
     }
   }
-  // Rationale: docs/job-board-index-notes.md#n1912-for-const-t-of-general_titles-set
+  // Rationale: docs/job-board-index-notes.md#n1912
   for (const t of GENERAL_TITLES) set.add(t);
   for (const t of COMMON_TITLES) set.add(t);
   return [...set];
 })();
 
-// Rationale: docs/job-board-index-notes.md#n1913-const-generic_singles-new-set
+// Rationale: docs/job-board-index-notes.md#n1913
 const GENERIC_SINGLES = new Set([
   "manager", "analyst", "director", "associate", "specialist", "consultant",
   "partner", "principal", "fellow", "veteran", "captain", "server", "doctor",
@@ -258,18 +258,18 @@ const GENERIC_SINGLES = new Set([
   "postdoctoral",
 ]);
 
-// Rationale: docs/job-board-index-notes.md#n1914-const-grade_prefixes
-// Rationale: docs/job-board-index-notes.md#n1915-const-grade_prefixes
+// Rationale: docs/job-board-index-notes.md#n1914
+// Rationale: docs/job-board-index-notes.md#n1915
 const GRADE_PREFIXES = [
   "journeyman", "apprentice", "trainee", "senior", "junior", "staff", "lead",
   "master", "entry level", "entry-level", "sr", "jr", "assistant", "associate",
 ];
 
-// Rationale: docs/job-board-index-notes.md#n1916-const-title_line_chars
+// Rationale: docs/job-board-index-notes.md#n1916
 const TITLE_LINE_CHARS = 200;
 function titleLines(lower: string): string[] {
   const out: string[] = [];
-  // Rationale: docs/job-board-index-notes.md#n1917-let-budget-title_line_chars
+  // Rationale: docs/job-board-index-notes.md#n1917
   let budget = TITLE_LINE_CHARS;
   for (const raw of lower.split("\n")) {
     const line = raw.trim();
@@ -310,7 +310,7 @@ const CONNECTORS = new Set([
   "as", "de", "del", "la", "el", "y", "und", "der", "die", "des",
 ]);
 
-// Rationale: docs/job-board-index-notes.md#n1918-function-headlinecompounds-lower-string
+// Rationale: docs/job-board-index-notes.md#n1918
 function headlineCompounds(lower: string, lines: string[]): string[] {
   const out: string[] = [];
   for (const line of lines) {
@@ -333,7 +333,7 @@ function headlineCompounds(lower: string, lines: string[]): string[] {
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1919-export-function-resumeroleterms-resumete
+// Rationale: docs/job-board-index-notes.md#n1919
 export function resumeRoleTerms(resumeText: string, limit = 4): string[] {
   const lower = resumeText.toLowerCase();
   if (lower.trim().length < 100) return [];
@@ -353,7 +353,7 @@ export function resumeRoleTerms(resumeText: string, limit = 4): string[] {
     const inHead = containsTerm(head, term);
     if (single && !inHead) continue; // a bare word counts only as a headline
     const first = lower.indexOf(term);
-    // Rationale: docs/job-board-index-notes.md#n1920-const-freq-math-min-lower-split
+    // Rationale: docs/job-board-index-notes.md#n1920
     const freq = Math.min(2, lower.split(term).length - 1);
     found.push({
       term,
@@ -368,11 +368,11 @@ export function resumeRoleTerms(resumeText: string, limit = 4): string[] {
     const p = GRADE_PREFIXES.find((g) => f.term.startsWith(g + " "));
     return !(p && found.some((o) => o.term === f.term.slice(p.length + 1)));
   });
-  // Rationale: docs/job-board-index-notes.md#n1921-const-kept-ungraded-filter-a
+  // Rationale: docs/job-board-index-notes.md#n1921
   const kept = ungraded.filter((a) =>
     !ungraded.some((b) => b.term !== a.term && !b.coined && b.term.includes(a.term))
   );
-  // Rationale: docs/job-board-index-notes.md#n1922-kept-sort-a-b
+  // Rationale: docs/job-board-index-notes.md#n1922
   kept.sort((a, b) =>
     Number(b.inHead) - Number(a.inHead) ||
     b.score - a.score || a.first - b.first

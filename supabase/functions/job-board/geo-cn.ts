@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n2057-import-cn_v4-cn_v6-from-cn-ranges
+// Rationale: docs/job-board-index-notes.md#n2057
 import { CN_V4, CN_V6 } from "./cn-ranges.ts";
 
 type Blocks = { starts: Float64Array; ends: Float64Array };

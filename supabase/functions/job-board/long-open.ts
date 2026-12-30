@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1925-older-roles-still-open
+// Rationale: docs/job-board-index-notes.md#n1925
 import type { MetaDb } from "./abuse-guards.ts";
 import type { JobPosting } from "./normalize.ts";
 

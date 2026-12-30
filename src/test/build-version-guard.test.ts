@@ -339,7 +339,7 @@ const PINNED = {
   // employers' names, and 29 boards are appended after row A (the five
   // Workable recruitment firms back as agencies, Lyzr, Opplane and Sharegain
   // with a Teamtailor host). layoff-filings carries the copy as 2026-11-19.1.
-  sourcesHash: "27607484b376cd74",
+  sourcesHash: "94195af387a94ef0",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -406,8 +406,10 @@ const PINNED = {
   // (src/test/fixtures/board-1227-jobs-from-searches.json). Appended last; no board's place moves.
   // 44,627 since 2026-09-09.121, UP 4: free jobs round 2 (src/test/fixtures/board-1229-free-jobs.json).
   // Appended after .119's last board; no board's place moves.
-  catalogSize: 44_627,
-  catalogHash: "2a938f4811556c1d",
+  // 44,628 since 2026-09-09.122, UP 1: free jobs round 4, Parkland Health on its own career site (vendor appvault;
+  // src/test/board-1230/). Appended after .121's last board; no board's place moves.
+  catalogSize: 44_628,
+  catalogHash: "a8318d5eb928ca8f",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
@@ -1679,7 +1681,10 @@ const PINNED = {
   // location that says Remote (normalize.ts detectWorkMode). sources.ts and the catalog unchanged.
   // 2026-09-09.121 (freejobs1229, feat/1229-free-jobs-r2): 4 boards appended; sources.ts CHANGED
   // (catalogSize 44,627, above). No other job-board file changed.
-  buildVersion: "2026-09-09.121",
+  // 2026-09-09.122 (free-jobs round 4, feat/1230-free-jobs-r4): 1,544 comment pointers name only their
+  // notes section id (-46,182 bytes, code identical once comments are stripped); then Parkland Health appended on the
+  // new appvault reader (vendors/appvault.ts); sources.ts CHANGED (catalogSize 44,628, above).
+  buildVersion: "2026-09-09.122",
 };
 
 /**

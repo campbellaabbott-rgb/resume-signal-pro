@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n2058-export-interface-headrow
+// Rationale: docs/job-board-index-notes.md#n2058
 export interface HeadRow {
   v: Record<string, unknown>;
   updated_at: string;

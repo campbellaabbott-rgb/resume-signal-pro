@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1858-const-k-_000
+// Rationale: docs/job-board-index-notes.md#n1858
 
 const K = 1_000;
 
@@ -9,7 +9,7 @@ const RANGE_SEP = String.raw`\s*(?:-|–|—|to|through)\s*`;
 // pay-period wording that ties a figure to compensation
 const PERIOD = String.raw`(?:per\s+(?:hour|year|annum|month|week)|an?\s+(?:hour|year)|hourly|annually|yearly|monthly|\/\s?(?:hr|hour|yr|year|mo|month|wk|week))`;
 
-// Rationale: docs/job-board-index-notes.md#n1859-const-range_re-new-regexp-money-s
+// Rationale: docs/job-board-index-notes.md#n1859
 const RANGE_RE = new RegExp(`(${MONEY})(?:\\s*${PERIOD})?${RANGE_SEP}(${MONEY})(\\s*${PERIOD})?`, "i");
 const RANGE_FIRST_PERIOD = new RegExp(`^${MONEY}\\s*(${PERIOD})`, "i");
 // "Up to $38/hr" is a ceiling: the qualifier is kept in the mined text, and
@@ -17,7 +17,7 @@ const RANGE_FIRST_PERIOD = new RegExp(`^${MONEY}\\s*(${PERIOD})`, "i");
 const CEILING_WORDS = String.raw`(?:up\s+to|as\s+much\s+as|maximum\s+of|max(?:imum)?\.?)`;
 const SINGLE_RE = new RegExp(`(?:${CEILING_WORDS}\\s*)?(${MONEY})(\\s*${PERIOD})`, "i");
 
-// Rationale: docs/job-board-index-notes.md#n1860-const-not_pay-bonus-sign-on-stipend
+// Rationale: docs/job-board-index-notes.md#n1860
 const NOT_PAY = /bonus|sign[- ]?on|stipend|reimburse|referral|allowance|credit|deposit|discount|401|gift|donat\w*|charit\w*|quota|revenue|bookings|funding|raised|valuation|in sales|sales target|budget\w*|grant\w*|scholarship|prize|fundrais\w*/i;
 
 function parseMoney(raw: string): number | null {
@@ -64,7 +64,7 @@ function paidPerUnit(s: string, description: string | null | undefined): string 
   return i >= 0 ? payUnit(hay, i, i + text.length) : null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1861-export-interface-parsedsalary
+// Rationale: docs/job-board-index-notes.md#n1861
 
 export interface ParsedSalary {
   min: number;
@@ -79,25 +79,25 @@ export interface ParsedSalary {
   /** Annualized upper bound — only when a real range parsed AND the spread is
       plausible (max ≤ 6× min); otherwise null, never a guess. */
   annualMax: number | null;
-  // Rationale: docs/job-board-index-notes.md#n1862-currency-string-null
+  // Rationale: docs/job-board-index-notes.md#n1862
   currency: string | null;
-  // Rationale: docs/job-board-index-notes.md#n1863-annualmultiplier-number-null
+  // Rationale: docs/job-board-index-notes.md#n1863
   annualMultiplier: number | null;
-  // Rationale: docs/job-board-index-notes.md#n1864-parttimesignal-string-null
+  // Rationale: docs/job-board-index-notes.md#n1864
   partTimeSignal: string | null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1865-const-p_iso-b-usd-eur-gbp
+// Rationale: docs/job-board-index-notes.md#n1865
 const P_ISO = /\b(USD|EUR|GBP|CAD|AUD|NZD|CHF|SEK|DKK|NOK|PLN|INR|SGD|JPY|BRL|MXN|PHP|HKD|TWD|ARS|CLP|COP|DOP|UYU)\b/i;
 const P_CAD = /C(?:A)?\$/;
 const P_AUD = /A(?:U)?\$/;
-// Rationale: docs/job-board-index-notes.md#n1866-const-bare_dollar_by_country-record-stri
+// Rationale: docs/job-board-index-notes.md#n1866
 const BARE_DOLLAR_BY_COUNTRY: Record<string, string> = {
   CA: "CAD", AU: "AUD", NZ: "NZD", MX: "MXN", SG: "SGD", HK: "HKD",
   // L13-19: "NT$2,000,000 per year" in Taiwan was stored as USD 2,000,000.
   TW: "TWD",
 };
-// Rationale: docs/job-board-index-notes.md#n1867-const-bare_dollar_peso-record-string-str
+// Rationale: docs/job-board-index-notes.md#n1867
 const BARE_DOLLAR_PESO: Record<string, string> = {
   AR: "ARS", CL: "CLP", CO: "COP", DO: "DOP", UY: "UYU",
 };
@@ -131,11 +131,11 @@ function detectCurrency(s: string, country?: string | null): string | null {
   return null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1868-const-parity_currencies-new-set-usd-eur
+// Rationale: docs/job-board-index-notes.md#n1868
 const PARITY_CURRENCIES = new Set(["USD", "EUR", "GBP", "CAD", "AUD", "NZD", "CHF", "SGD"]);
 const PARITY_MONTHLY_MAX = 35_000;
 
-// Rationale: docs/job-board-index-notes.md#n1869-const-p_money-s-d-d-d
+// Rationale: docs/job-board-index-notes.md#n1869
 const P_MONEY = /[$€£]?\s?(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:\.\d{1,2}|,\d{2}(?![\d,])(?!\.\d))?)\s?([kK])?/;
 const P_RANGE = new RegExp(
   P_MONEY.source
@@ -149,24 +149,24 @@ const P_MILLIONS = /\d(?:[.,]\d+)?\s?(?:mm?|mn|million|bn|billion)\b/i;
 // A ceiling with no floor ("Up to 95000.00 (USD) Annually", "Up to $38/hr") is
 // not a pay floor; it was stored as one (L7-06).
 const P_CEILING_ONLY = /^\W*(?:pay(?:\s+range)?\s*:?\s*)?(?:up\s+to|as\s+much\s+as|maximum\s+of|max(?:imum)?\.?)\s/i;
-// Rationale: docs/job-board-index-notes.md#n1870-const-p_hour-per-s-hour-s
+// Rationale: docs/job-board-index-notes.md#n1870
 const P_HOUR = /per[\s-]?hour|\/\s?hr\b|\/\s?hour|hourly|hour-?wage|\ban?\s+hour\b/i;
 const P_WEEK = /per[\s-]?week|\/\s?wk\b|\/\s?week|weekly|\ba\s+week\b/i;
 const P_MONTH = /per[\s-]?month|\/\s?mo\b|\/\s?month|monthly|\ba\s+month\b/i;
 const P_YEAR = /per[\s-]?(?:year|annum)|\/\s?yr\b|\/\s?year|annual|yearly|year-?salary|\ba\s+year\b/i;
-// Rationale: docs/job-board-index-notes.md#n1871-const-p_day-per-s-day-s
+// Rationale: docs/job-board-index-notes.md#n1871
 const P_DAY = /per[\s-]?day|\/\s?day\b|\bdaily\b|day-?rate|day-?wage|\ba\s+day\b|\bdiem\s+rate\b/i;
 
-// Rationale: docs/job-board-index-notes.md#n1872-const-dot3-d-d-d-d
+// Rationale: docs/job-board-index-notes.md#n1872
 const DOT3 = /(?<![\d.,])(\d{1,3})\.(\d{3})(?![\d.,])/g;
 const COMMA_THOUSANDS = /(?<![\d.,])\d{1,3},\d{3}(?![\d])/;
-// Rationale: docs/job-board-index-notes.md#n1873-const-p_year_or_month-per-s-year-annum
+// Rationale: docs/job-board-index-notes.md#n1873
 const P_YEAR_OR_MONTH = /per[\s-]?(?:year|annum|month)|\/\s?(?:yr|year|mo|month)\b|annual|yearly|monthly|year-?salary|\ba\s+(?:year|month)\b/i;
-// Rationale: docs/job-board-index-notes.md#n1874-const-dot_decimal_currencies-new-set-usd
+// Rationale: docs/job-board-index-notes.md#n1874
 const DOT_DECIMAL_CURRENCIES = new Set(["USD", "CAD", "GBP", "AUD", "NZD", "SGD", "HKD", "INR", "PHP", "MXN", "JPY"]);
 const DOT_DECIMAL_COUNTRIES = new Set(["US", "CA", "GB", "AU", "NZ", "IE", "SG", "HK", "IN", "PH", "MX", "JP", "MY", "TH", "KR", "IL", "CN"]);
 
-// Rationale: docs/job-board-index-notes.md#n1875-export-function-readsdotthreeasrate
+// Rationale: docs/job-board-index-notes.md#n1875
 export function readsDotThreeAsRate(
   s: string,
   currency: string | null,
@@ -187,13 +187,13 @@ export function readsDotThreeAsRate(
   return cty ? DOT_DECIMAL_COUNTRIES.has(cty) : false;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1876-export-const-period_multiplier-hour-day
+// Rationale: docs/job-board-index-notes.md#n1876
 export const PERIOD_MULTIPLIER = { hour: 2080, day: 260, week: 52, month: 12, year: 1 } as const;
 
-// Rationale: docs/job-board-index-notes.md#n1877-export-const-load_dependent_periods-new
+// Rationale: docs/job-board-index-notes.md#n1877
 export const LOAD_DEPENDENT_PERIODS = new Set<string>(["hour", "day", "week"]);
 
-// Rationale: docs/job-board-index-notes.md#n1878-export-interface-salarycontext
+// Rationale: docs/job-board-index-notes.md#n1878
 
 export interface SalaryContext {
   /** Posting title. Titles are declarations, not prose — "Substitute Teacher",
@@ -207,7 +207,7 @@ export interface SalaryContext {
   employmentType?: string | null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1879-const-pt_short-regexp
+// Rationale: docs/job-board-index-notes.md#n1879
 const PT_SHORT: RegExp[] = [
   /\bpart[\s_-]?time\b/i,
   /\bfull[\s_-]?or[\s_-]?part[\s_-]?time\b/i,
@@ -228,7 +228,7 @@ const PT_SHORT: RegExp[] = [
   /\brelief\s+(?:staff|work(?:er)?s?|shifts?|cover|basis|pool)\b/i,
 ];
 
-// Rationale: docs/job-board-index-notes.md#n1880-const-pt_prose-regexp
+// Rationale: docs/job-board-index-notes.md#n1880
 const PT_PROSE: RegExp[] = [
   /\bpart[\s-]?time\b/i,
   /\bcasual\s+(?:hours?|basis|contract|work(?:ers?)?|staff|shifts?|position|role|employment|vacanc)/i,
@@ -239,10 +239,10 @@ const PT_PROSE: RegExp[] = [
   /\brelief\s+(?:staff|work(?:er)?s?|shifts?|cover|basis|pool)\b/i,
 ];
 
-// Rationale: docs/job-board-index-notes.md#n1881-const-pt_boilerplate-eligib-benefits-s-p
+// Rationale: docs/job-board-index-notes.md#n1881
 const PT_BOILERPLATE = /eligib|benefits?\s+(?:package|plan|program|are|also\s+apply|apply|extend|include)|401\(?k|equal\s+opportunit|discriminat|regardless\s+of|reasonable\s+accommodat|paid\s+time\s+off|\bPTO\b|health\s+insurance|pro[\s-]?rate|employees?\s+(?:are|have|has|may|will|receive|also|with|and)/i;
 
-// Rationale: docs/job-board-index-notes.md#n1882-const-weekly_hours-d-s-to-s
+// Rationale: docs/job-board-index-notes.md#n1882
 const WEEKLY_HOURS = /(\d{1,2})(?:\s*(?:-|–|—|to)\s*(\d{1,2}))?\s*(?:hours?|hrs?)\s*(?:per|a|each|\/)\s*week/gi;
 const FULL_TIME_WEEKLY_HOURS = 30;
 
@@ -270,10 +270,10 @@ function scanProse(s: string): string | null {
   return null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1883-const-ft_declared-bfull-s-time-b
+// Rationale: docs/job-board-index-notes.md#n1883
 const FT_DECLARED = /\bfull[\s-]?time\b/i;
 
-// Rationale: docs/job-board-index-notes.md#n1884-export-function-detectparttime-ctx-salar
+// Rationale: docs/job-board-index-notes.md#n1884
 export function detectPartTime(ctx: SalaryContext | null | undefined): string | null {
   if (!ctx) return null;
   const short = `${ctx.title ?? ""}\n${ctx.employmentType ?? ""}`;
@@ -293,17 +293,17 @@ export function parseSalaryStructured(
   if (!text) return null;
   const s = decodeLegacyEntities(String(text).slice(0, 300));
   if (P_MILLIONS.test(s)) return null;
-  // Rationale: docs/job-board-index-notes.md#n1885-let-currency-detectcurrency-s-country
+  // Rationale: docs/job-board-index-notes.md#n1885
   let currency = detectCurrency(s, country);
   const dotThreeIsRate = readsDotThreeAsRate(s, currency, country);
   const num = (raw: string, k?: string): number | null => {
-    // Rationale: docs/job-board-index-notes.md#n1886-if-dotthreeisrate-d-d-test-raw
+    // Rationale: docs/job-board-index-notes.md#n1886
     if (dotThreeIsRate && /^\d{1,3}\.\d{3}$/.test(raw)) {
       const rate = Number(raw);
       if (!Number.isFinite(rate)) return null;
       return k ? rate * 1000 : rate;
     }
-    // Rationale: docs/job-board-index-notes.md#n1887-const-m-raw-match-d-d
+    // Rationale: docs/job-board-index-notes.md#n1887
     const m = raw.match(/^(\d{1,3}(?:[.,]\d{3})*|\d+)(?:[.,](\d{1,2}))?$/);
     const base = m ? Number(m[1].replace(/[.,]/g, "") + (m[2] ? `.${m[2]}` : "")) : Number(raw.replace(/,/g, ""));
     if (!Number.isFinite(base)) return null;
@@ -323,7 +323,7 @@ export function parseSalaryStructured(
     if (min !== null && max !== null && max < min && r[2] && !r[4]) max *= 1000;
     if (min !== null && max !== null && min < max / 900 && !r[2] && r[4]) min *= 1000;
   } else {
-    // Rationale: docs/job-board-index-notes.md#n1888-if-p_ceiling_only-test-s-return-null
+    // Rationale: docs/job-board-index-notes.md#n1888
     if (P_CEILING_ONLY.test(s)) return null;
     const m1 = s.match(P_MONEY);
     if (m1 && m1[1]) min = num(m1[1], m1[2]);
@@ -340,7 +340,7 @@ export function parseSalaryStructured(
   // returned annualMin cannot drift from the multiplier that produced it.
   let annualMin: number | null = null;
   let mult: number | null = null;
-  // Rationale: docs/job-board-index-notes.md#n1889-let-basis-string-null-period
+  // Rationale: docs/job-board-index-notes.md#n1889
   let basis: string | null = period;
   let inferred = false, perUnit = false;
   if (period) {
@@ -360,7 +360,7 @@ export function parseSalaryStructured(
     mult = 1;
     basis = "year";
   } else if (
-    // Rationale: docs/job-board-index-notes.md#n1890-currency-null-parity_currencies-has-curr
+    // Rationale: docs/job-board-index-notes.md#n1890
     currency !== null && PARITY_CURRENCIES.has(currency) &&
     min >= 7 && (max ?? min) < 200 && (max === null || max >= min)
   ) {
@@ -379,16 +379,16 @@ export function parseSalaryStructured(
     }
   }
 
-  // Rationale: docs/job-board-index-notes.md#n1891-const-parttimesignal-detectparttime-cont
+  // Rationale: docs/job-board-index-notes.md#n1891
   const partTimeSignal = detectPartTime(context);
   if (partTimeSignal && basis !== null && LOAD_DEPENDENT_PERIODS.has(basis)) {
     annualMin = null;
     mult = null;
   }
-  // Rationale: docs/job-board-index-notes.md#n1892-let-annualmax-number-null-null
+  // Rationale: docs/job-board-index-notes.md#n1892
   let annualMax: number | null = null;
   if (annualMin !== null && mult !== null && max !== null && max >= min) {
-    // Rationale: docs/job-board-index-notes.md#n1893-const-am-max-mult
+    // Rationale: docs/job-board-index-notes.md#n1893
     const am = max * mult;
     if (max / Math.max(min, 1) <= 6 && am <= 4_000_000) annualMax = am;
   }
@@ -403,7 +403,7 @@ export function parseSalaryStructured(
 }
 
 /** Extract the posting's own pay text, or null when nothing clearly stated. */
-// Rationale: docs/job-board-index-notes.md#n1894-const-decodelegacyentities-s-string
+// Rationale: docs/job-board-index-notes.md#n1894
 const decodeLegacyEntities = (s: string) =>
   s.replace(/&mdash;/gi, "\u2014").replace(/&ndash;/gi, "\u2013").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&");
 
@@ -416,7 +416,7 @@ const decodeLegacyEntities = (s: string) =>
 // or a word that is not pay stands between it and the figure. A range refused for the words around it
 // no longer ends the search: the next range is read. A range refused for its figures still ends it, since
 // the next one is then another place's band or an earnings claim (Gusto's Denver posting, Andersen's 1099).
-// Rationale: docs/job-board-index-notes.md#n1601-the-figures-own-clause
+// Rationale: docs/job-board-index-notes.md#n1601
 const RANGE_ALL = new RegExp(RANGE_RE.source, "gi");
 const CLAUSE_STOP = /[.!?](?=\s)|[;•|·]/g;
 const PAY_LABEL = /\b(?:base\s+(?:salary|pay)(?:\s+range)?|(?:pay|salary)\s+range)\b(?:\s*\([^)]{0,80}\))?/gi;
@@ -465,7 +465,7 @@ export function extractSalary(text: string | null | undefined): string | null {
     }
     break;
   }
-  // Rationale: docs/job-board-index-notes.md#n1895-if-sawrange-return-null
+  // Rationale: docs/job-board-index-notes.md#n1895
   if (sawRange) return null;
 
   // Single figure only when explicitly tied to a pay period ("$95,000 per year").
