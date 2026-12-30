@@ -53,6 +53,41 @@
 --   early career in the title, else the level the employer's ATS gives). Our
 --   classification; 'unspecified'
 --   counts as not entry, so the figure undercounts rather than overcounts.
+--   trend_day / trend_n (round 9, 2026-12-30): the board's open roles as our
+--   board SERVED them (job_board_company_snapshots.open_roles_served, the
+--   02:30 UTC daily count under the serving predicate; never open_roles, which
+--   counts rows the board does not serve) on SEVEN days five days apart:
+--   trend_day - 30, - 25, ... , trend_day, oldest first. trend_day is the
+--   board's newest served snapshot, and it must be yesterday or today (the
+--   growth reader's max_series_lag_days). Seven counts, not thirty-one: the
+--   tile draws a sparkline and states the two ends, and get_company_growth's
+--   rule stands that no per-day series row is handed out. Both are NULL
+--   (never a short or padded series) unless ALL of:
+--     - every one of the seven days has a served count (a gap is never
+--       interpolated) and at least 25 of the 31 days in the window do;
+--     - the read ledger (job_board_board_state) over [trend_day - 31,
+--       trend_day], one day earlier than the series because a snapshot dated
+--       D is the product of the read dated D-1: the read that produced each
+--       of the seven counts is 'ok'; at least 25 of the 32 days read 'ok';
+--       and no day reads anything but 'ok' or 'error' ('truncated' understates
+--       a count and the first whole read after one draws as a jump, the CVS
+--       case in 20260909227000; 'empty' and 'dark' are not readings of the
+--       board). An unread board's count still moves as our 30-day fence ages
+--       its rows out, so a board we mostly did not read draws nothing;
+--     - the flow ledger (job_board_company_flow) has rows in the window, with
+--       none of the departures WE cause: departures_untracked (a board taken
+--       out of sources), departures_dormant (our prune of a board whose
+--       fetches kept failing, usually its whole inventory at once) and
+--       departures_backdated (our fence); and fewer departures_removed than
+--       the first count (more roles leaving than the pool held means the pool
+--       was replaced or re-keyed under us, not that it grew or shrank);
+--     - a fall is backed by the employer: when the last count is below the
+--       first, departures_removed (the employer's feed stopping to list a
+--       role) is at least the fall, so a fall made by roles ageing past our
+--       30-day fence (departures_aged_out, an onboarding cohort's cliff) is
+--       never stated as the employer's.
+--   Field mode (p_category set) reads no trend: the page prints none there.
+--   The ledgers are read only as gates; none of their rows is returned.
 --
 -- What a stranger receives: company-level aggregates of public postings, the
 -- shape get_company_intel already hands out per employer. No posting row, no
@@ -115,7 +150,9 @@ RETURNS TABLE (
   pay_range_n    int,
   pay_mid_min    int,
   pay_mid_max    int,
-  entry_n        int
+  entry_n        int,
+  trend_day      date,
+  trend_n        int[]
 )
 LANGUAGE sql
 STABLE
@@ -257,6 +294,75 @@ AS $$
      WHERE s.salary_min_annual > 0
      GROUP BY s.tok, c.cur
   ),
+  -- Round 9: the served count on seven days five apart, gated (header).
+  tr_end AS (
+    SELECT t.tok,
+           (SELECT s.snapshot_date
+              FROM public.job_board_company_snapshots s
+             WHERE s.company_token = t.tok
+               AND s.open_roles_served IS NOT NULL
+             ORDER BY s.snapshot_date DESC
+             LIMIT 1) AS day_end
+      FROM toks t
+  ),
+  tr_win AS (
+    SELECT e.tok, e.day_end FROM tr_end e WHERE p_category IS NULL AND e.day_end >= current_date - 1
+  ),
+  tr_ser AS (
+    SELECT w.tok, w.day_end,
+           count(*)::int AS days_n,
+           array_agg(s.open_roles_served ORDER BY s.snapshot_date)
+             FILTER (WHERE (w.day_end - s.snapshot_date) % 5 = 0) AS pts
+      FROM tr_win w
+      JOIN public.job_board_company_snapshots s
+        ON s.company_token = w.tok
+       AND s.snapshot_date BETWEEN w.day_end - 30 AND w.day_end
+       AND s.open_roles_served IS NOT NULL
+     GROUP BY w.tok, w.day_end
+  ),
+  tr_led AS (
+    SELECT w.tok,
+           count(*) FILTER (WHERE bs.state = 'ok')::int AS ok_n,
+           -- Anything but ok or error, by equality on the writer's vocabulary.
+           count(*) FILTER (WHERE bs.state IS DISTINCT FROM 'ok' AND bs.state IS DISTINCT FROM 'error')::int AS bad_n,
+           -- The reads that produced the seven counts: day_end - 1, - 6, ..., - 31.
+           count(*) FILTER (WHERE bs.state = 'ok'
+                              AND (w.day_end - bs.observed_on) BETWEEN 1 AND 31
+                              AND (w.day_end - bs.observed_on - 1) % 5 = 0)::int AS sampled_ok_n
+      FROM tr_win w
+      JOIN public.job_board_board_state bs
+        ON bs.company_token = w.tok
+       AND bs.observed_on BETWEEN w.day_end - 31 AND w.day_end
+     GROUP BY w.tok
+  ),
+  tr_flo AS (
+    SELECT w.tok,
+           sum(f.departures_untracked)::int AS untracked_n,
+           sum(f.departures_dormant)::int   AS dormant_n,
+           sum(f.departures_backdated)::int AS backdated_n,
+           sum(f.departures_removed)::int   AS removed_n
+      FROM tr_win w
+      JOIN public.job_board_company_flow f
+        ON f.company_token = w.tok
+       AND f.flow_date BETWEEN w.day_end - 30 AND w.day_end
+     GROUP BY w.tok
+  ),
+  trend AS (
+    SELECT s.tok, s.day_end, s.pts
+      FROM tr_ser s
+      JOIN tr_led l ON l.tok = s.tok
+      JOIN tr_flo f ON f.tok = s.tok
+     WHERE cardinality(s.pts) = 7
+       AND s.days_n >= 25
+       AND l.sampled_ok_n = 7
+       AND l.ok_n >= 25
+       AND l.bad_n = 0
+       AND f.untracked_n = 0
+       AND f.dormant_n = 0
+       AND f.backdated_n = 0
+       AND f.removed_n < s.pts[1]
+       AND (s.pts[7] >= s.pts[1] OR f.removed_n >= s.pts[1] - s.pts[7])
+  ),
   ctry AS (
     SELECT z.tok, jsonb_agg(jsonb_build_object('country', z.country, 'n', z.n) ORDER BY z.n DESC, z.country) AS v
       FROM (
@@ -293,7 +399,9 @@ AS $$
          y.n                                  AS pay_range_n,
          y.lo                                 AS pay_mid_min,
          y.hi                                 AS pay_mid_max,
-         a.entry_n
+         a.entry_n,
+         tr.day_end                           AS trend_day,
+         tr.pts                               AS trend_n
     FROM toks t
     LEFT JOIN agg a  ON a.tok = t.tok
     LEFT JOIN cat c  ON c.tok = t.tok
@@ -302,6 +410,7 @@ AS $$
     LEFT JOIN counted o ON o.tok = t.tok
     LEFT JOIN plc l  ON l.tok = t.tok
     LEFT JOIN payr y ON y.tok = t.tok
+    LEFT JOIN trend tr ON tr.tok = t.tok
    ORDER BY t.field_n DESC NULLS LAST, t.tok
 $$;
 
@@ -321,7 +430,12 @@ COMMENT ON FUNCTION public.get_company_directory_facts(text[], text, text[]) IS
   'read roles posted in the last 7 days, posted_7d_capped when all 400 read are inside the week; '
   'pay_* = among read roles stating an annual minimum in the most common currency, how many, and the '
   'median minimum and median maximum. entry_n = read roles whose experience_band is entry (our '
-  'classification: stated years, else title words, else the ATS level; unspecified counts as not entry, so it undercounts). showcase_excluded boards answer nothing. Aggregates only; anon-callable.';
+  'classification: stated years, else title words, else the ATS level; unspecified counts as not entry, so it undercounts). '
+  'trend_day/trend_n = the board''s served open roles (open_roles_served) on trend_day - 30, - 25, ..., trend_day, '
+  'oldest first; trend_day is its newest served snapshot, yesterday or today; mode 1 only. NULL unless all seven days '
+  'and 25 of the 31 are counted; over [trend_day - 31, trend_day] the seven producing reads are ok, 25 of 32 days are '
+  'ok and none is other than ok or error; the flow ledger has rows, no untracked, dormant or backdated departures, '
+  'fewer removed departures than the first count, and a fall no larger than the removed departures. showcase_excluded boards answer nothing. Aggregates only; anon-callable.';
 
 REVOKE ALL ON FUNCTION public.get_company_directory_facts(text[], text, text[]) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_company_directory_facts(text[], text, text[]) TO anon, authenticated, service_role;

@@ -66,3 +66,84 @@ Review (one independent reviewer, on 5f9ec4152). No HIGH. Fixed:
 - LOW (left): the link reuses click kind "roles", so analytics cannot tell it from the main roles link
   (ClickSection/kind values feed analytics; a new kind is a round for the analytics reader too). The table
   prints a dash for both 0 and no answer, by the same "zero prints nothing" rule, pinned by a test.
+
+## Round 9 (2026-12-30, feat/1230-companies-r9): the 30-day open-roles trend on every tile
+
+Why this slice. Round 4's one remaining item was the 30-day hiring trend. The rule for this round was no new
+client-callable function and no change to src/test/helpers/**, so the series comes from the reader the tiles
+already call. Before the edit, the deploy ledger was checked: 20261227150000 is still unapplied (the
+production GET answered 404 in round 8). The one applied-later file that names it, 20261230110000, depends
+only on its census, and this round leaves the census unchanged.
+
+What shipped.
+- Reader: `get_company_directory_facts` (20261227150000, extended in place as rounds 3 and 8 did) gains
+  `trend_day date` and `trend_n int[]`. The values are the board's `open_roles_served` (the 02:30 UTC daily
+  count under the serving predicate, never `open_roles`) on seven days five apart, `trend_day - 30` up to
+  `trend_day`, oldest first. `trend_day` is the board's newest served snapshot and must be yesterday or
+  today. Both are NULL unless every one of these holds:
+  - the seven days and 25 of the 31 days are counted;
+  - over [trend_day - 31, trend_day], the seven reads that produced the counts are 'ok', 25 of the 32 days
+    are 'ok', and no day is anything but 'ok' or 'error';
+  - the flow ledger has rows, with no untracked, dormant or backdated departures (all three are our own
+    actions);
+  - removed departures are fewer than the first count (otherwise the pool was replaced);
+  - a fall is no larger than the employer's removed departures.
+
+  The ledgers are used as gates only, and no ledger row is returned. Seven points, not 31, keeps
+  get_company_growth's rule that no per-day series is handed out. Mode 1 only. Same signature, so the
+  census is unchanged.
+- Model (`directory-model.ts`):
+  - `BoardFacts.trend` is read strictly: exactly 7 whole non-negative counts plus a day, else null.
+  - `sumTrends` sums a group day by day only when every board answered with the same end day.
+  - `trendDays` and `trendChange` give the dates and the up/down/flat change.
+- Tile and card (`TileInsights`):
+  - The tile shows "Our daily count: A → B in the 30 days to <day>, up N / down N / no change". The line
+    wraps and is never truncated. Its basis gives the days and says "not the employer's own total and not
+    a measure of hiring".
+  - The sparkline uses currentColor and `role="img"`. Its accessible name lists every day and count, and
+    colour carries no meaning.
+  - Nothing is shown without a series, while loading, when the reader failed, for a collided board, or in
+    field mode. A board with no dated role read shows the trend alone.
+- 6 strings in 9 locales, in the company shard. That shard ships as its own chunk (vite.config.ts), so the
+  entry bundle does not grow. Not measured with a build: builds are off-limits on this machine.
+- Payload: 32 bytes of JSON per tile without a series and 65 with three-digit counts (at most 80 with
+  five-digit counts). 185 tiles add at most about 12 KB before gzip.
+
+Tests.
+- `src/test/companies-insights-1227/the-30-day-trend-is-our-served-count-and-a-short-series-says-nothing.test.tsx`
+  is new. It covers strict reading, the days and direction, group sums, the sentence and its basis, the
+  sparkline's label and drawing, the no-series, loading, failed, collided and field-mode states, and
+  wrapping.
+- The pglite reader test gains the snapshot, ledger and flow stand-ins and 30 trend cases: each gate
+  refusing, the cases that stand, the payload measured on real rows, and field mode.
+- Final runs: the whole `companies-insights-1227` directory plus 7 related guards (19 files / 713 tests),
+  and 11 more guards that scan migrations (153 tests). All pass. One unrelated timing test
+  (a-role-that-came-back) failed once under load and passed when rerun alone.
+
+Owner step. Nothing new. As in round 8, migration 20261227150000 goes to Lovable with the rounds 1-9
+deploy message, sent as the file stands on main after merge. After it applies, check how many well-known
+tiles draw a trend. The gates refuse in the safe direction, but a board read on a 46-hour lap, or a board
+with high monthly turnover (removed ≥ the first count), draws none. If most tiles stay dark, the next
+step is to measure which gate refuses them, not to loosen a gate by guesswork.
+
+Review (one independent reviewer, on c5115100d). Fixed in 004351ff7:
+- HIGH: our dormant prune, our backdating fence and a fall caused by the 30-day fence (aged out) could
+  print as "down N". All are now refused, and a fall must be covered by the employer's removals.
+- HIGH: one 'ok' read in 32 days was enough. The producing reads must now be ok, 25 of 32 days ok, and no
+  empty, dark or truncated day.
+- HIGH: on narrow tiles the sentence truncated mid-number. It now wraps.
+- MEDIUM: the end figure could be confused with the tile's live count. The sentence now names its day
+  and says "Our daily count".
+- MEDIUM: German and Dutch "in 30 Tagen/dagen" read as future time. Reworded.
+- MEDIUM: the model comment overclaimed. Reworded.
+- LOW (fixed): field mode no longer computes the trend. The payload test measures real rows.
+- LOW (left):
+  - Planner risk on production data. EXPLAIN before applying, or after with a timed call: each probe is a
+    PK range on (company_token, date).
+  - Refusal share on high-turnover boards (see Owner step).
+  - The Growing chip (7-day) can sit beside a 30-day "down N". Both are true.
+  - Screen readers read "→" as "right arrow". The sparkline's name carries the data.
+  - No KnownEmployers-level test for a collided known tile's trend. The prop is guarded in code
+    (`row.collided ? null`).
+
+Not started: the round 6-10 category rails. This round used the time.

@@ -1,6 +1,6 @@
 {
   "accountActivity": {
-    "deletedActivity": "Your activity record goes too: the pages, clicks and searches we recorded for this account, and those of the browsers you signed in on.",
+    "deletedActivity": "Your activity record goes too: the pages, clicks and searches we recorded for this account. What anyone did on a shared computer while signed out was never joined to you, and stays.",
     "exportCapped": "Your activity record is long, so the file holds its newest {{n}} events. Older events are still kept and are not in this file.",
     "title": "My activity",
     "intro": "What we have recorded about how you use the site, joined to this account: the pages you open, what you click and the searches you run. Only you and the site's owner can see it.",

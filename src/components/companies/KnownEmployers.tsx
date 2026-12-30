@@ -191,7 +191,7 @@ function KnownTileCard({ tile, facts, lang, eager, countedAt }: { tile: KnownTil
           </span>
         </p>
       ) : null}
-      <TileInsights facts={read} entryLink={read ? { href: rolesHref(row.scope, { experience: "entry" }), company: row.name, attrs: clickAttrs(row.token, "roles", "known") } : null} />
+      <TileInsights facts={read} trend={row.collided ? null : facts?.trend ?? null} entryLink={read ? { href: rolesHref(row.scope, { experience: "entry" }), company: row.name, attrs: clickAttrs(row.token, "roles", "known") } : null} />
       <div className="mt-auto pt-3">
         <RoleLinks
           row={row}
