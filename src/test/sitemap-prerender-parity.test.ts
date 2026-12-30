@@ -8,6 +8,7 @@ import { HOME_ROWS_WINDOW_DAYS } from "@/lib/home/rows";
 import { REDATING_SOURCES } from "@/lib/listing/age";
 import { bracketsBalanced } from "../../scripts/prerender-copy.mjs";
 import { EMPLOYMENT_TYPE_LABEL } from "@/components/jobs/posting-page";
+import { decide as decideAtEdge, isFallbackDocument, rewriteFallback } from "../../cloudflare/unknown-path-status/worker.mjs";
 
 /**
  * EVERY URL WE SUBMIT FOR INDEXING MUST SERVE ITS OWN HTML.
@@ -563,5 +564,43 @@ describe.skipIf(skipWithoutDist(built))("STRUCTURED-B18: every built posting pag
       for (const t of types) if (!body.includes(EMPLOYMENT_TYPE_LABEL[t] ?? t)) missing.push(`${p}: ${t}`);
     }
     if (typed) expect(missing).toEqual([]);
+  });
+});
+
+/**
+ * THE FALLBACK IS NEVER AN INDEXABLE COPY OF THE HOMEPAGE, AND "/" STAYS
+ * INDEXABLE (get-found round 2, FALLBACK-1 / SOFT404-1). The host serves
+ * dist/index.html for "/" and for every address with no file of its own, so
+ * one file is both. The edge worker (cloudflare/unknown-path-status) finds
+ * the fallback by the bake's fallback script and rewrites it at every other
+ * path; these hold the built files to what it relies on.
+ */
+describe.skipIf(skipWithoutDist(built))("the built fallback, the homepage and the sitemap pages, as the edge worker reads them", () => {
+  const home = () => readFileSync(FALLBACK_FILE, "utf8");
+
+  it("the homepage says index, follow once, with its canonical to '/'", () => {
+    const h = home();
+    expect([...h.matchAll(/<meta name="robots" content="([^"]*)"/g)].map((m) => m[1])).toEqual(["index, follow"]);
+    expect(/<link rel="canonical" href="([^"]*)"/.exec(h)?.[1]).toBe(`${SITE}/`);
+    expect(decideAtEdge("/", h), "the worker leaves '/' alone").toBeNull();
+  });
+
+  it("the same file at any other address is noindex, follow with no canonical, and 404 where no route exists", () => {
+    const h = home();
+    expect(isFallbackDocument(h), "the worker cannot find the fallback: its marker is gone from dist/index.html").toBe(true);
+    const out = rewriteFallback(h);
+    expect([...out.matchAll(/<meta name="robots" content="([^"]*)"/g)].map((m) => m[1])).toEqual(["noindex, follow"]);
+    expect(/<link rel="canonical"/.test(out)).toBe(false);
+    expect(decideAtEdge("/remote-jobs", h)).toEqual({ status: 404, rewrite: true });
+    expect(decideAtEdge("/jobs/posting/greenhouse/acme/1", h)).toEqual({ status: 200, rewrite: true });
+  });
+
+  it("every sitemap URL has a file of its own that the worker passes through untouched", () => {
+    const touched = sitemapPaths().filter((p) => {
+      if (p === "/") return false;
+      const f = servedFile(p);
+      return !f || f === FALLBACK_FILE || decideAtEdge(p.replace(/\/$/, ""), readFileSync(f, "utf8")) !== null;
+    });
+    expect(touched, "sitemap URLs the edge would serve as the fallback (noindex, or 404)").toEqual([]);
   });
 });
