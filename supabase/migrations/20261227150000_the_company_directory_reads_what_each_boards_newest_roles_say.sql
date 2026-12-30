@@ -67,15 +67,26 @@
 --       interpolated) and at least 25 of the 31 days in the window do;
 --     - the read ledger (job_board_board_state) over [trend_day - 31,
 --       trend_day], one day earlier than the series because a snapshot dated
---       D is the product of the read dated D-1, holds at least one 'ok' read
---       and no 'truncated' one: a windowed read understates a count, and the
---       first whole read after one would draw as a jump (the CVS case in
---       20260909227000);
+--       D is the product of the read dated D-1: the read that produced each
+--       of the seven counts is 'ok'; at least 25 of the 32 days read 'ok';
+--       and no day reads anything but 'ok' or 'error' ('truncated' understates
+--       a count and the first whole read after one draws as a jump, the CVS
+--       case in 20260909227000; 'empty' and 'dark' are not readings of the
+--       board). An unread board's count still moves as our 30-day fence ages
+--       its rows out, so a board we mostly did not read draws nothing;
 --     - the flow ledger (job_board_company_flow) has rows in the window, with
---       no departures_untracked (OUR removals: a fall we caused is not the
---       employer's) and fewer departures_removed than the first count (more
---       roles leaving than the pool held means the pool was replaced or
---       re-keyed under us, not that it grew or shrank).
+--       none of the departures WE cause: departures_untracked (a board taken
+--       out of sources), departures_dormant (our prune of a board whose
+--       fetches kept failing, usually its whole inventory at once) and
+--       departures_backdated (our fence); and fewer departures_removed than
+--       the first count (more roles leaving than the pool held means the pool
+--       was replaced or re-keyed under us, not that it grew or shrank);
+--     - a fall is backed by the employer: when the last count is below the
+--       first, departures_removed (the employer's feed stopping to list a
+--       role) is at least the fall, so a fall made by roles ageing past our
+--       30-day fence (departures_aged_out, an onboarding cohort's cliff) is
+--       never stated as the employer's.
+--   Field mode (p_category set) reads no trend: the page prints none there.
 --   The ledgers are read only as gates; none of their rows is returned.
 --
 -- What a stranger receives: company-level aggregates of public postings, the
@@ -295,7 +306,7 @@ AS $$
       FROM toks t
   ),
   tr_win AS (
-    SELECT e.tok, e.day_end FROM tr_end e WHERE e.day_end >= current_date - 1
+    SELECT e.tok, e.day_end FROM tr_end e WHERE p_category IS NULL AND e.day_end >= current_date - 1
   ),
   tr_ser AS (
     SELECT w.tok, w.day_end,
@@ -311,8 +322,13 @@ AS $$
   ),
   tr_led AS (
     SELECT w.tok,
-           count(*) FILTER (WHERE bs.state = 'ok')::int        AS ok_n,
-           count(*) FILTER (WHERE bs.state = 'truncated')::int AS truncated_n
+           count(*) FILTER (WHERE bs.state = 'ok')::int AS ok_n,
+           -- Anything but ok or error, by equality on the writer's vocabulary.
+           count(*) FILTER (WHERE bs.state IS DISTINCT FROM 'ok' AND bs.state IS DISTINCT FROM 'error')::int AS bad_n,
+           -- The reads that produced the seven counts: day_end - 1, - 6, ..., - 31.
+           count(*) FILTER (WHERE bs.state = 'ok'
+                              AND (w.day_end - bs.observed_on) BETWEEN 1 AND 31
+                              AND (w.day_end - bs.observed_on - 1) % 5 = 0)::int AS sampled_ok_n
       FROM tr_win w
       JOIN public.job_board_board_state bs
         ON bs.company_token = w.tok
@@ -322,6 +338,8 @@ AS $$
   tr_flo AS (
     SELECT w.tok,
            sum(f.departures_untracked)::int AS untracked_n,
+           sum(f.departures_dormant)::int   AS dormant_n,
+           sum(f.departures_backdated)::int AS backdated_n,
            sum(f.departures_removed)::int   AS removed_n
       FROM tr_win w
       JOIN public.job_board_company_flow f
@@ -336,10 +354,14 @@ AS $$
       JOIN tr_flo f ON f.tok = s.tok
      WHERE cardinality(s.pts) = 7
        AND s.days_n >= 25
-       AND l.ok_n >= 1
-       AND l.truncated_n = 0
+       AND l.sampled_ok_n = 7
+       AND l.ok_n >= 25
+       AND l.bad_n = 0
        AND f.untracked_n = 0
+       AND f.dormant_n = 0
+       AND f.backdated_n = 0
        AND f.removed_n < s.pts[1]
+       AND (s.pts[7] >= s.pts[1] OR f.removed_n >= s.pts[1] - s.pts[7])
   ),
   ctry AS (
     SELECT z.tok, jsonb_agg(jsonb_build_object('country', z.country, 'n', z.n) ORDER BY z.n DESC, z.country) AS v
@@ -410,9 +432,10 @@ COMMENT ON FUNCTION public.get_company_directory_facts(text[], text, text[]) IS
   'median minimum and median maximum. entry_n = read roles whose experience_band is entry (our '
   'classification: stated years, else title words, else the ATS level; unspecified counts as not entry, so it undercounts). '
   'trend_day/trend_n = the board''s served open roles (open_roles_served) on trend_day - 30, - 25, ..., trend_day, '
-  'oldest first; trend_day is its newest served snapshot, yesterday or today; NULL unless all seven days and 25 of '
-  'the 31 are counted, the read ledger over [trend_day - 31, trend_day] has an ok read and no truncated one, and the '
-  'flow ledger has rows, no untracked departures and fewer removed departures than the first count. showcase_excluded boards answer nothing. Aggregates only; anon-callable.';
+  'oldest first; trend_day is its newest served snapshot, yesterday or today; mode 1 only. NULL unless all seven days '
+  'and 25 of the 31 are counted; over [trend_day - 31, trend_day] the seven producing reads are ok, 25 of 32 days are '
+  'ok and none is other than ok or error; the flow ledger has rows, no untracked, dormant or backdated departures, '
+  'fewer removed departures than the first count, and a fall no larger than the removed departures. showcase_excluded boards answer nothing. Aggregates only; anon-callable.';
 
 REVOKE ALL ON FUNCTION public.get_company_directory_facts(text[], text, text[]) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_company_directory_facts(text[], text, text[]) TO anon, authenticated, service_role;

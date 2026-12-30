@@ -24,8 +24,9 @@
  *
  * THE 30-DAY TREND (round 9, `trend`): the open roles our board served on
  * seven days five apart (get_company_directory_facts trend_n), drawn as a
- * small line and stated as "Open roles: A → B over 30 days, up/down N" or
- * "no change". The direction is the two ends' numbers in words, never a
+ * small line and stated as "Our daily count: A → B in the 30 days to
+ * <day>, up/down N" or "no change", dated because the tile's big figure is
+ * counted at another moment. The sentence wraps rather than truncate. The direction is the two ends' numbers in words, never a
  * grade; the line's picture is decoration beside that sentence, and its
  * accessible name lists every day and count. The reader answers nothing for
  * a short, gappy or windowed series, and then nothing prints: never a flat
@@ -111,12 +112,13 @@ function trendLine(trend: BoardTrend | null | undefined, t: ReturnType<typeof us
   if (!trend) return null;
   const { from, to, change, direction } = trendChange(trend);
   const days = trendDays(trend);
-  const opts = { from: fmtCount(from, { lng: lang }), to: fmtCount(to, { lng: lang }), change: fmtCount(change, { lng: lang }), days: fmtCount(TREND_SPAN_DAYS, { lng: lang }) };
+  // The end day is in the sentence: the tile's big figure is counted now, this one at 02:30 UTC that day.
+  const opts = { from: fmtCount(from, { lng: lang }), to: fmtCount(to, { lng: lang }), change: fmtCount(change, { lng: lang }), days: fmtCount(TREND_SPAN_DAYS, { lng: lang }), end: fmtDate(days[days.length - 1], { lng: lang }) };
   const text = direction === "up"
-    ? t("companyProfile.directory.lineTrendUp", "Open roles: {{from}} → {{to}} over {{days}} days, up {{change}}", opts)
+    ? t("companyProfile.directory.lineTrendUp", "Our daily count: {{from}} → {{to}} in the {{days}} days to {{end}}, up {{change}}", opts)
     : direction === "down"
-    ? t("companyProfile.directory.lineTrendDown", "Open roles: {{from}} → {{to}} over {{days}} days, down {{change}}", opts)
-    : t("companyProfile.directory.lineTrendFlat", "Open roles: {{from}} → {{to}} over {{days}} days, no change", opts);
+    ? t("companyProfile.directory.lineTrendDown", "Our daily count: {{from}} → {{to}} in the {{days}} days to {{end}}, down {{change}}", opts)
+    : t("companyProfile.directory.lineTrendFlat", "Our daily count: {{from}} → {{to}} in the {{days}} days to {{end}}, no change", opts);
   const points = days.map((d, i) => t("companyProfile.directory.trendPoint", "{{day}}: {{n}}", { day: fmtDate(d, { lng: lang }), n: fmtCount(trend.counts[i], { lng: lang }) })).join(", ");
   return {
     key: "trend",
@@ -252,9 +254,10 @@ export function TileInsights({ facts, stats = true, entryLink = null, trend = nu
 
 function TrendItem({ row }: { row: NonNullable<ReturnType<typeof trendLine>> }) {
   return (
-    <li className="flex min-w-0 items-center gap-2" data-tile-line="trend">
-      <Sparkline counts={row.counts} label={row.label} />
-      <Basis basis={row.basis} className="min-w-0 truncate">{row.text}</Basis>
+    // Wraps, never truncates: a clipped "120 → 1…" would state a wrong number.
+    <li className="flex min-w-0 items-start gap-2" data-tile-line="trend">
+      <span className="mt-0.5 shrink-0"><Sparkline counts={row.counts} label={row.label} /></span>
+      <Basis basis={row.basis} className="min-w-0 whitespace-normal">{row.text}</Basis>
     </li>
   );
 }

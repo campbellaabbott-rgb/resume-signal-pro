@@ -199,9 +199,9 @@
       "entryLink": "देखें",
       "colEntry": "शुरुआती करियर",
       "entryLinkContext": "({{company}} में शुरुआती करियर रोल)",
-      "lineTrendUp": "खुली भूमिकाएँ: {{days}} दिनों में {{from}} → {{to}}, {{change}} ज़्यादा",
-      "lineTrendDown": "खुली भूमिकाएँ: {{days}} दिनों में {{from}} → {{to}}, {{change}} कम",
-      "lineTrendFlat": "खुली भूमिकाएँ: {{days}} दिनों में {{from}} → {{to}}, कोई बदलाव नहीं",
+      "lineTrendUp": "हमारी दैनिक गिनती: {{end}} तक के {{days}} दिनों में {{from}} → {{to}}, {{change}} ज़्यादा",
+      "lineTrendDown": "हमारी दैनिक गिनती: {{end}} तक के {{days}} दिनों में {{from}} → {{to}}, {{change}} कम",
+      "lineTrendFlat": "हमारी दैनिक गिनती: {{end}} तक के {{days}} दिनों में {{from}} → {{to}}, कोई बदलाव नहीं",
       "trendPoint": "{{day}}: {{n}}",
       "lineTrendBasis": "हमारी दैनिक गिनती ({{time}} UTC पर) में हमारे बोर्ड पर इसकी सूचीबद्ध खुली भूमिकाएँ, {{start}} को और उसके बाद हर {{step}} दिन पर {{end}} तक। यह हमारी सूचीबद्ध भूमिकाओं की गिनती है, नियोक्ता की कुल संख्या नहीं और भर्ती का माप नहीं।",
       "trendChartLabel": "{{days}} दिनों में खुली भूमिकाएँ: {{points}}"

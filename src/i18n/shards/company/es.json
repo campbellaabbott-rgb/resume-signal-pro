@@ -213,9 +213,9 @@
       "entryLink": "Verlos",
       "colEntry": "Nivel inicial",
       "entryLinkContext": "(puestos para principiantes en {{company}})",
-      "lineTrendUp": "Puestos abiertos: {{from}} → {{to}} en {{days}} días, {{change}} más",
-      "lineTrendDown": "Puestos abiertos: {{from}} → {{to}} en {{days}} días, {{change}} menos",
-      "lineTrendFlat": "Puestos abiertos: {{from}} → {{to}} en {{days}} días, sin cambios",
+      "lineTrendUp": "Nuestro recuento diario: {{from}} → {{to}} en los {{days}} días hasta el {{end}}, {{change}} más",
+      "lineTrendDown": "Nuestro recuento diario: {{from}} → {{to}} en los {{days}} días hasta el {{end}}, {{change}} menos",
+      "lineTrendFlat": "Nuestro recuento diario: {{from}} → {{to}} en los {{days}} días hasta el {{end}}, sin cambios",
       "trendPoint": "{{day}}: {{n}}",
       "lineTrendBasis": "Puestos abiertos que nuestro portal listó para esta empresa en nuestro recuento diario (hecho a las {{time}} UTC), el {{start}} y cada {{step}} días después hasta el {{end}}. Nuestro recuento de los puestos que listamos, no el total del empleador ni una medida de contratación.",
       "trendChartLabel": "Puestos abiertos en {{days}} días: {{points}}"

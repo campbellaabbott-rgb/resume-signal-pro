@@ -199,9 +199,9 @@
       "entryLink": "Tingnan",
       "colEntry": "Pang-baguhan",
       "entryLinkContext": "(mga role na pang-baguhan sa {{company}})",
-      "lineTrendUp": "Mga bukas na role: {{from}} → {{to}} sa loob ng {{days}} araw, dagdag na {{change}}",
-      "lineTrendDown": "Mga bukas na role: {{from}} → {{to}} sa loob ng {{days}} araw, bawas na {{change}}",
-      "lineTrendFlat": "Mga bukas na role: {{from}} → {{to}} sa loob ng {{days}} araw, walang pagbabago",
+      "lineTrendUp": "Aming araw-araw na bilang: {{from}} → {{to}} sa {{days}} araw hanggang {{end}}, dagdag na {{change}}",
+      "lineTrendDown": "Aming araw-araw na bilang: {{from}} → {{to}} sa {{days}} araw hanggang {{end}}, bawas na {{change}}",
+      "lineTrendFlat": "Aming araw-araw na bilang: {{from}} → {{to}} sa {{days}} araw hanggang {{end}}, walang pagbabago",
       "trendPoint": "{{day}}: {{n}}",
       "lineTrendBasis": "Mga bukas na role na inilista ng aming board para rito sa aming araw-araw na bilang (kinukuha nang {{time}} UTC), noong {{start}} at bawat {{step}} araw pagkatapos hanggang {{end}}. Ang aming bilang ng mga role na inilista namin, hindi ang sariling kabuuan ng employer at hindi sukat ng pagha-hire.",
       "trendChartLabel": "Mga bukas na role sa loob ng {{days}} araw: {{points}}"

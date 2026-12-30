@@ -199,9 +199,9 @@
       "entryLink": "Ansehen",
       "colEntry": "Berufseinstieg",
       "entryLinkContext": "(Stellen für Berufseinsteiger bei {{company}})",
-      "lineTrendUp": "Offene Stellen: {{from}} → {{to}} in {{days}} Tagen, {{change}} mehr",
-      "lineTrendDown": "Offene Stellen: {{from}} → {{to}} in {{days}} Tagen, {{change}} weniger",
-      "lineTrendFlat": "Offene Stellen: {{from}} → {{to}} in {{days}} Tagen, unverändert",
+      "lineTrendUp": "Unsere tägliche Zählung: {{from}} → {{to}} in den {{days}} Tagen bis zum {{end}}, {{change}} mehr",
+      "lineTrendDown": "Unsere tägliche Zählung: {{from}} → {{to}} in den {{days}} Tagen bis zum {{end}}, {{change}} weniger",
+      "lineTrendFlat": "Unsere tägliche Zählung: {{from}} → {{to}} in den {{days}} Tagen bis zum {{end}}, unverändert",
       "trendPoint": "{{day}}: {{n}}",
       "lineTrendBasis": "Offene Stellen, die unser Stellenmarkt für dieses Unternehmen in unserer täglichen Zählung (um {{time}} UTC) geführt hat, am {{start}} und danach alle {{step}} Tage bis zum {{end}}. Unsere Zählung der Stellen, die wir zeigen, nicht die Gesamtzahl des Arbeitgebers und kein Maß für Einstellungen.",
       "trendChartLabel": "Offene Stellen über {{days}} Tage: {{points}}"

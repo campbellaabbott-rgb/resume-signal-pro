@@ -213,9 +213,9 @@
       "entryLink": "Les voir",
       "colEntry": "Débutants",
       "entryLinkContext": "(postes pour débutants chez {{company}})",
-      "lineTrendUp": "Postes ouverts : {{from}} → {{to}} en {{days}} jours, {{change}} de plus",
-      "lineTrendDown": "Postes ouverts : {{from}} → {{to}} en {{days}} jours, {{change}} de moins",
-      "lineTrendFlat": "Postes ouverts : {{from}} → {{to}} en {{days}} jours, sans changement",
+      "lineTrendUp": "Notre comptage quotidien : {{from}} → {{to}} sur les {{days}} jours jusqu'au {{end}}, {{change}} de plus",
+      "lineTrendDown": "Notre comptage quotidien : {{from}} → {{to}} sur les {{days}} jours jusqu'au {{end}}, {{change}} de moins",
+      "lineTrendFlat": "Notre comptage quotidien : {{from}} → {{to}} sur les {{days}} jours jusqu'au {{end}}, sans changement",
       "trendPoint": "{{day}} : {{n}}",
       "lineTrendBasis": "Postes ouverts que notre site a listés pour cette entreprise dans notre comptage quotidien (fait à {{time}} UTC), le {{start}} puis tous les {{step}} jours jusqu'au {{end}}. Notre comptage des postes que nous listons, pas le total de l'employeur ni une mesure des embauches.",
       "trendChartLabel": "Postes ouverts sur {{days}} jours : {{points}}"

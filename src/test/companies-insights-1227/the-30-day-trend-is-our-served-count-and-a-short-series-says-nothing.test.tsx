@@ -9,8 +9,9 @@
  *   - reads it strictly (exactly seven whole non-negative counts and a day,
  *     else no trend; never padded, never clamped), and sums it over a group
  *     only when every board answered one ending the same day;
- *   - prints "Open roles: A → B over 30 days, up/down N" (or "no change")
- *     with a basis naming the days and saying it is our count, not hiring;
+ *   - prints "Our daily count: A → B in the 30 days to <day>, up/down N" (or
+ *     "no change"), wrapping, never truncated, with a basis naming the days
+ *     and saying it is our count, not hiring;
  *   - draws a small line whose accessible name lists every day and count,
  *     in the text colour (no meaning carried by colour alone);
  *   - prints nothing without a series, while loading, when the reader
@@ -105,17 +106,17 @@ describe("the tile line", () => {
   it("says the two ends and the change, with a dated basis", () => {
     render(<MemoryRouter><TileInsights facts={facts()} trend={facts().trend} /></MemoryRouter>);
     const btn = line()!.querySelector("button")!;
-    expect(btn.textContent).toBe("Open roles: 120 → 140 over 30 days, up 20");
+    expect(btn.textContent).toBe("Our daily count: 120 → 140 in the 30 days to 29 Dec 2026, up 20");
     const basis = document.getElementById(btn.getAttribute("aria-describedby") ?? "")?.textContent ?? "";
     expect(basis).toBe("Open roles our board listed for it in our daily count (taken at 02:30 UTC), on 29 Nov 2026 and every 5 days after it up to 29 Dec 2026. Our count of the roles we list, not the employer's own total and not a measure of hiring.");
   });
 
   it("down and no change are plain words with the numbers", () => {
     const { unmount } = render(<MemoryRouter><TileInsights facts={null} trend={{ endDay: "2026-12-29", counts: [50, 60, 40, 30, 30, 30, 35] }} /></MemoryRouter>);
-    expect(line()!.querySelector("button")!.textContent).toBe("Open roles: 50 → 35 over 30 days, down 15");
+    expect(line()!.querySelector("button")!.textContent).toBe("Our daily count: 50 → 35 in the 30 days to 29 Dec 2026, down 15");
     unmount();
     render(<MemoryRouter><TileInsights facts={null} trend={{ endDay: "2026-12-29", counts: [9, 12, 3, 9, 9, 9, 9] }} /></MemoryRouter>);
-    expect(line()!.querySelector("button")!.textContent).toBe("Open roles: 9 → 9 over 30 days, no change");
+    expect(line()!.querySelector("button")!.textContent).toBe("Our daily count: 9 → 9 in the 30 days to 29 Dec 2026, no change");
   });
 
   it("the line's picture names every day and count, and carries no colour of its own", () => {
@@ -163,17 +164,17 @@ describe("a card's states", () => {
   it("the reader failed: nothing about it", () => {
     render(<MemoryRouter><CompanyCard row={row()} facts={undefined} factsUnavailable growth={null} layoff={null} /></MemoryRouter>);
     expect(line()).toBeNull();
-    expect(document.body.textContent).not.toMatch(/over 30 days/);
+    expect(document.body.textContent).not.toMatch(/daily count/);
   });
 
   it("answered: the trend prints on the card", () => {
     render(<MemoryRouter><CompanyCard row={row()} facts={facts()} growth={null} layoff={null} /></MemoryRouter>);
-    expect(line()?.textContent).toContain("Open roles: 120 → 140 over 30 days, up 20");
+    expect(line()?.textContent).toContain("Our daily count: 120 → 140 in the 30 days to 29 Dec 2026, up 20");
   });
 
   it("no dated role read but a served series: the trend alone", () => {
     render(<MemoryRouter><CompanyCard row={row()} facts={facts({ read_n: 0 })} growth={null} layoff={null} /></MemoryRouter>);
-    expect(line()?.textContent).toContain("Open roles: 120 → 140 over 30 days");
+    expect(line()?.textContent).toContain("Our daily count: 120 → 140 in the 30 days to 29 Dec 2026");
     expect(document.querySelector('[data-tile-stat="remote"]')).toBeNull();
   });
 
@@ -188,12 +189,12 @@ describe("a card's states", () => {
   });
 });
 
-describe("the payload stays small", () => {
-  it("adds at most 80 bytes of JSON per tile with a series, and 35 without", () => {
-    const withTrend = JSON.stringify({ trend_day: "2026-12-29", trend_n: [12345, 12345, 12345, 12345, 12345, 12345, 12345] }).length - 2;
-    const without = JSON.stringify({ trend_day: null, trend_n: null }).length - 2;
-    // +1 for the comma that joins the two keys to the row's others.
-    expect(withTrend + 1).toBeLessThanOrEqual(80);
-    expect(without + 1).toBeLessThanOrEqual(35);
+describe("the sentence is never clipped", () => {
+  it("wraps instead of truncating, so a narrow tile cannot show a cut-off number", () => {
+    render(<MemoryRouter><TileInsights facts={null} trend={facts().trend} /></MemoryRouter>);
+    const btn = line()!.querySelector("button")!;
+    expect(btn.className).not.toMatch(/\btruncate\b/);
+    expect(btn.className).toContain("whitespace-normal");
+    expect(line()!.className).not.toMatch(/\btruncate\b/);
   });
 });

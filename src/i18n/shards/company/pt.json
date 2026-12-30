@@ -213,9 +213,9 @@
       "entryLink": "Ver vagas",
       "colEntry": "Início de carreira",
       "entryLinkContext": "(vagas de início de carreira na {{company}})",
-      "lineTrendUp": "Vagas abertas: {{from}} → {{to}} em {{days}} dias, {{change}} a mais",
-      "lineTrendDown": "Vagas abertas: {{from}} → {{to}} em {{days}} dias, {{change}} a menos",
-      "lineTrendFlat": "Vagas abertas: {{from}} → {{to}} em {{days}} dias, sem mudança",
+      "lineTrendUp": "Nossa contagem diária: {{from}} → {{to}} nos {{days}} dias até {{end}}, {{change}} a mais",
+      "lineTrendDown": "Nossa contagem diária: {{from}} → {{to}} nos {{days}} dias até {{end}}, {{change}} a menos",
+      "lineTrendFlat": "Nossa contagem diária: {{from}} → {{to}} nos {{days}} dias até {{end}}, sem mudança",
       "trendPoint": "{{day}}: {{n}}",
       "lineTrendBasis": "Vagas abertas que nosso site listou para esta empresa na nossa contagem diária (feita às {{time}} UTC), em {{start}} e a cada {{step}} dias depois até {{end}}. Nossa contagem das vagas que listamos, não o total do empregador nem uma medida de contratações.",
       "trendChartLabel": "Vagas abertas em {{days}} dias: {{points}}"

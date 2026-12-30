@@ -47,6 +47,8 @@ const STAND_INS = `
   CREATE TABLE public.job_board_company_flow (
     company_token text NOT NULL, flow_date date NOT NULL, arrivals_observed integer NOT NULL DEFAULT 0,
     departures_removed integer NOT NULL DEFAULT 0, departures_untracked integer NOT NULL DEFAULT 0,
+    departures_dormant integer NOT NULL DEFAULT 0, departures_backdated integer NOT NULL DEFAULT 0,
+    departures_aged_out integer NOT NULL DEFAULT 0,
     PRIMARY KEY (company_token, flow_date)
   );
 `;
@@ -301,7 +303,7 @@ describe("what a tile's insight line reads", () => {
 describe("the 30-day trend (round 9)", () => {
   // A board's served count on current_date - d is 130 - d (oldest 100, newest 130), each day read
   // 'ok' over [end - 31, end] and a flow row with nothing removed, unless a case says otherwise.
-  interface Series { end?: number; from?: number; skip?: number[]; state?: Record<number, string>; ledger?: boolean; flow?: boolean; untracked?: number; removed?: number; served?: (d: number) => number | null }
+  interface Series { end?: number; from?: number; skip?: number[]; state?: Record<number, string | null>; ledger?: boolean; flow?: boolean; untracked?: number; removed?: number; dormant?: number; backdated?: number; agedOut?: number; served?: (d: number) => number | null }
   const seed = (tok: string, o: Series = {}) => {
     const end = o.end ?? 0;
     const from = o.from ?? end + 30;
@@ -312,11 +314,14 @@ describe("the 30-day trend (round 9)", () => {
     ];
     if (o.ledger !== false) {
       const led = Array.from({ length: 33 }, (_, i) => end + i);
-      sql.push(`INSERT INTO public.job_board_board_state (company_token, observed_on, state) VALUES ${led.map((d) => `('${tok}', current_date - ${d}, '${o.state?.[d - end] ?? "ok"}')`).join(", ")};`);
+      // A state of null leaves that day with no ledger row.
+      const rows = led.filter((d) => o.state?.[d - end] !== null);
+      sql.push(`INSERT INTO public.job_board_board_state (company_token, observed_on, state) VALUES ${rows.map((d) => `('${tok}', current_date - ${d}, '${o.state?.[d - end] ?? "ok"}')`).join(", ")};`);
     }
     if (o.flow !== false) {
       const fl = Array.from({ length: 31 }, (_, i) => end + i);
-      sql.push(`INSERT INTO public.job_board_company_flow (company_token, flow_date, departures_untracked, departures_removed) VALUES ${fl.map((d, i) => `('${tok}', current_date - ${d}, ${i === 3 ? o.untracked ?? 0 : 0}, ${i === 3 ? o.removed ?? 0 : 0})`).join(", ")};`);
+      const on3 = (i: number, v?: number) => (i === 3 ? v ?? 0 : 0);
+      sql.push(`INSERT INTO public.job_board_company_flow (company_token, flow_date, departures_untracked, departures_removed, departures_dormant, departures_backdated, departures_aged_out) VALUES ${fl.map((d, i) => `('${tok}', current_date - ${d}, ${on3(i, o.untracked)}, ${on3(i, o.removed)}, ${on3(i, o.dormant)}, ${on3(i, o.backdated)}, ${on3(i, o.agedOut)})`).join(", ")};`);
     }
     return sql.join("\n");
   };
@@ -334,7 +339,22 @@ describe("the 30-day trend (round 9)", () => {
       seed("tr_short", { from: 20 }),
       seed("tr_truncated_first", { state: { 31: "truncated" } }),
       seed("tr_truncated_before", { state: { 32: "truncated" } }),
-      seed("tr_error_day", { state: { 10: "error", 11: "dark" } }),
+      // Producing reads are end - 1, - 6, ..., - 31; day 10 is not one of them.
+      seed("tr_error_day", { state: { 10: "error" } }),
+      seed("tr_error_sampled", { state: { 11: "error" } }),
+      seed("tr_dark_day", { state: { 10: "dark" } }),
+      seed("tr_empty_day", { state: { 10: "empty" } }),
+      // Read only on the seven producing days: the rest of the window has no ledger row.
+      seed("tr_mostly_unread", { state: Object.fromEntries(Array.from({ length: 33 }, (_, d) => [d, [1, 6, 11, 16, 21, 26, 31].includes(d) ? "ok" : null])) }),
+      // Seven unread days: 25 of 32 read ok, the floor.
+      seed("tr_seven_unread", { state: { 0: null, 2: null, 3: null, 4: null, 5: null, 7: null, 8: null } }),
+      seed("tr_eight_unread", { state: { 0: null, 2: null, 3: null, 4: null, 5: null, 7: null, 8: null, 9: null } }),
+      seed("tr_dormant", { dormant: 40 }),
+      seed("tr_backdated", { backdated: 2 }),
+      // Falls from 130 to 100 (served = 100 + d): unexplained unless the employer removed at least 30.
+      seed("tr_fall_aged", { served: (d) => 100 + d, agedOut: 30 }),
+      seed("tr_fall_removed", { served: (d) => 100 + d, removed: 30 }),
+      seed("tr_fall_short", { served: (d) => 100 + d, removed: 29 }),
       seed("tr_no_ledger", { ledger: false }),
       seed("tr_untracked", { untracked: 3 }),
       seed("tr_replaced", { removed: 100 }),
@@ -374,6 +394,15 @@ describe("the 30-day trend (round 9)", () => {
     ["a series shorter than 30 days", "tr_short"],
     ["a windowed read on the day before the first count", "tr_truncated_first"],
     ["no read in the ledger at all", "tr_no_ledger"],
+    ["a failed read that produced one of the seven counts", "tr_error_sampled"],
+    ["a dark read in the window", "tr_dark_day"],
+    ["an empty read in the window", "tr_empty_day"],
+    ["a board read only on the seven producing days", "tr_mostly_unread"],
+    ["eight unread days (24 of 32 ok)", "tr_eight_unread"],
+    ["our prune of a dead board in the window", "tr_dormant"],
+    ["our backdating fence in the window", "tr_backdated"],
+    ["a fall our 30-day fence made, not the employer", "tr_fall_aged"],
+    ["a fall larger than the employer's removals", "tr_fall_short"],
     ["a removal we made in the window", "tr_untracked"],
     ["as many roles removed as the first count held", "tr_replaced"],
     ["no flow rows to check removals against", "tr_no_flow"],
@@ -387,11 +416,27 @@ describe("the 30-day trend (round 9)", () => {
   it.each([
     ["six non-sampled days missing (25 of 31 counted)", "tr_six_gaps"],
     ["a windowed read before the ledger window", "tr_truncated_before"],
-    ["a failed or dark read (it changes no count)", "tr_error_day"],
+    ["a failed read that produced none of the seven counts", "tr_error_day"],
+    ["seven unread days (25 of 32 ok)", "tr_seven_unread"],
     ["fewer roles removed than the first count held", "tr_removed_some"],
   ])("%s: the trend stands", async (_, tok) => {
     const [r] = await facts([tok]);
     expect(r.trend_n).toEqual([100, 105, 110, 115, 120, 125, 130]);
+  });
+
+  it("a fall the employer's own removals cover is stated", async () => {
+    const [r] = await facts(["tr_fall_removed"]);
+    expect(r.trend_n).toEqual([130, 125, 120, 115, 110, 105, 100]);
+  });
+
+  it("adds 65 bytes of JSON per tile with a three-digit series and 32 without, measured on the reader's rows", async () => {
+    const bytes = (r: Fact) => JSON.stringify({ trend_day: day(r.trend_day), trend_n: r.trend_n }).length - 2 + 1;
+    const [ok] = await facts(["tr_ok"]);
+    const [none] = await facts(["acme"]);
+    expect(bytes(ok)).toBe(65); // three-digit counts
+    expect(bytes(none)).toBe(32);
+    // A board serving five-digit counts: the most a series costs.
+    expect(bytes({ ...ok, trend_n: Array(7).fill(99999) })).toBeLessThanOrEqual(80);
   });
 
   it("a board we never snapshotted answers no trend; a showcase board answers nothing", async () => {
@@ -400,9 +445,11 @@ describe("the 30-day trend (round 9)", () => {
     expect(await facts(["hidden"])).toEqual([]);
   });
 
-  it("the field mode carries it too", async () => {
+  it("field mode reads no trend (the page prints none there)", async () => {
+    await db.exec(seed("big"));
+    expect((await facts(["big"]))[0].trend_n).toEqual([100, 105, 110, 115, 120, 125, 130]);
     const rows = await facts(null, "healthcare");
-    expect(rows[0]).toHaveProperty("trend_n", null);
+    expect(rows[0]).toMatchObject({ company_token: "big", trend_day: null, trend_n: null });
   });
 });
 

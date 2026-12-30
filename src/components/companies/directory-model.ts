@@ -14,8 +14,10 @@
  *               ever said, a fall is never said (our own removals move it).
  *   trend       the same reader's trend_day / trend_n (round 9): the open roles
  *               our board served on seven days five apart, oldest first, or
- *               nothing. The reader refuses a series with a gap, a windowed
- *               read or a removal we made, so a fall it states is the board's.
+ *               nothing. The reader refuses a series with a gap, a board we
+ *               mostly did not read, a windowed read, any departure we cause
+ *               (untracked, dormant, backdated), and a fall larger than the
+ *               employer's own removals.
  * A missing fact is absent (undefined/null), never 0: a board with nothing
  * read shows no share at all.
  */
