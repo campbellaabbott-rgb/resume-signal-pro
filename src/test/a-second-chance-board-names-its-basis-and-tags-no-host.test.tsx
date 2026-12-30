@@ -538,7 +538,7 @@ describe("a list board's controls: focus, the live region, variety, and where it
       expect(invoked.length - before, `step ${k}`).toBeLessThanOrEqual(2);
       steps.push(ids().slice(10 * k));
       // Focus lands on the first new row, and the live region says how many came.
-      expect(document.activeElement).toBe(rowLinks()[10 * k]);
+      await waitFor(() => expect(document.activeElement).toBe(rowLinks()[10 * k]));
       expect(live()).toBe("10 more jobs");
     }
     for (const [k, step] of steps.entries()) expect(new Set(step.map((id) => id[0])).size, `step ${k}: ${step.join(",")}`).toBeGreaterThan(1);
@@ -593,7 +593,7 @@ describe("a list board's controls: focus, the live region, variety, and where it
     press(moreBtn()!);
     await screen.findByText("Role A2");
     expect(live()).toBe("1 more job");
-    expect(document.activeElement).toBe(rowLinks()[3]);
+    await waitFor(() => expect(document.activeElement).toBe(rowLinks()[3]));
     // The board ended with that step: the end line follows the rows.
     expect(document.querySelector("[data-embed-end]")!.getAttribute("data-embed-end")).toBe("all");
   });
@@ -618,7 +618,7 @@ describe("a list board's controls: focus, the live region, variety, and where it
     expect(invoked).toHaveLength(8);
     const end = document.querySelector<HTMLElement>("[data-embed-end]")!;
     expect(end.getAttribute("data-embed-end")).toBe("all");
-    expect(document.activeElement).toBe(end);
+    await waitFor(() => expect(document.activeElement).toBe(end));
     expect(ids()).toEqual(["A1", "B1", "C1"]);
   });
 
@@ -641,7 +641,7 @@ describe("a list board's controls: focus, the live region, variety, and where it
     release({ total: 99, hasMore: false, jobs: ["A3", "B3"].map(job) });
     await screen.findByText("Role A2");
     expect(moreBtn()!.getAttribute("aria-disabled")).toBeNull();
-    expect(document.activeElement).toBe(rowLinks()[3]);
+    await waitFor(() => expect(document.activeElement).toBe(rowLinks()[3]));
   });
 
   it("an initial load that fails offers Retry; Retry lands focus on the first row once the rows come", async () => {
@@ -682,7 +682,7 @@ describe("a list board's controls: focus, the live region, variety, and where it
     press(moreBtn()!);
     await screen.findByText("Role A2");
     expect(rowLinks()).toHaveLength(6);
-    expect(document.activeElement).toBe(rowLinks()[3]);
+    await waitFor(() => expect(document.activeElement).toBe(rowLinks()[3]));
     expect(live()).toBe("3 more jobs");
   });
 
