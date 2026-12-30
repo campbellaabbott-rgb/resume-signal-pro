@@ -134,9 +134,28 @@ export const PERSONAL_SESSION_KEYS = [
 /** The "signed in from a link" banner, per tab (LinkSignInBanner). */
 export const LINK_BANNER_KEY = "rb_link_banner";
 
+/**
+ * Session keys named by a prefix, one per row (review of accounts round 3):
+ * RowNotes keeps a row's unsaved private notes under `rb:row-notes-draft:<row id>`
+ * (recruiter names, what was said). On a shared computer the next person signs
+ * in on the same tab: a sign-out removes them like the keys above.
+ */
+export const PERSONAL_SESSION_PREFIXES: readonly string[] = ["rb:row-notes-draft:"];
+const sessionKeysByPrefix = (): string[] => {
+  const out: string[] = [];
+  try {
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const k = sessionStorage.key(i);
+      if (k && PERSONAL_SESSION_PREFIXES.some((p) => k.startsWith(p))) out.push(k);
+    }
+  } catch { /* storage blocked: nothing kept */ }
+  return out;
+};
+
 /** What one tab holds for the person: its session copies and its stash. */
 function clearThisTabsPersonalData(): void {
   try { for (const k of PERSONAL_SESSION_KEYS) sessionStorage.removeItem(k); } catch { /* storage blocked: nothing kept */ }
+  try { for (const k of sessionKeysByPrefix()) sessionStorage.removeItem(k); } catch { /* storage blocked: nothing kept */ }
   try { sessionStorage.removeItem(LINK_BANNER_KEY); } catch { /* nothing kept */ }
   clearStash();
 }
@@ -175,7 +194,7 @@ function snapshotPersonalBrowserData(): BrowserDataSnapshot {
     }
   } catch { /* storage blocked: nothing to keep, and nothing will be cleared */ }
   try {
-    for (const k of [...PERSONAL_SESSION_KEYS, LINK_BANNER_KEY]) {
+    for (const k of [...PERSONAL_SESSION_KEYS, LINK_BANNER_KEY, ...sessionKeysByPrefix()]) {
       const v = sessionStorage.getItem(k);
       if (v !== null) session.push([k, v]);
     }
