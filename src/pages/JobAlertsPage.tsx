@@ -186,7 +186,7 @@ export default function JobAlertsPage() {
             </div>
             <div>
               <label htmlFor={`${id}-place`} className="mb-1 block text-sm font-medium text-foreground">{t("jobAlerts.page.placeLabel", "Place (optional)")}</label>
-              <input id={`${id}-place`} type="text" value={place} maxLength={80}
+              <input id={`${id}-place`} type="text" data-track-value value={place} maxLength={80}
                 onChange={(e) => setPlace(e.target.value)}
                 placeholder={t("jobAlerts.page.placePlaceholder", "e.g. Austin, TX")} className={field} />
             </div>

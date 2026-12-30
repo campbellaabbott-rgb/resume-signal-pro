@@ -129,7 +129,7 @@ const MetricTooltip = ({ metricKey }: { metricKey: MetricTooltipKey }) => {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <HelpCircle className="w-3 h-3 text-muted-foreground/50 hover:text-muted-foreground cursor-help transition-colors" />
+        <HelpCircle data-track={`help:${tooltip.title}`} data-track-hover className="w-3 h-3 text-muted-foreground/50 hover:text-muted-foreground cursor-help transition-colors" />
       </TooltipTrigger>
       <TooltipContent side="top" className="max-w-[280px] p-3">
         <p className="font-semibold text-foreground mb-1">{tooltip.title}</p>

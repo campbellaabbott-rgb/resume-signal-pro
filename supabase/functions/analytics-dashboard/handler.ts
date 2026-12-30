@@ -6,7 +6,12 @@
 // import and the tests drive it). Then, and only then, it calls the
 // analytics_* readers with the service role; a view not named in VIEWS is
 // refused before anything is called, and every argument is bounded here.
-export const FN_BUILD = "analytics-dashboard.2026-12-27.1";
+// 2026-12-28.1: v2 readers (series, cohorts, zero_searches, pages, session_lengths,
+// sessions, conversion, journeys, freshness, raw_page); the overview's rollup
+// trend asks for the filter zone's days the range touches (A-13).
+// 2026-12-29.1: capture (sent against stored: loss %, refused batches by reason, lag), in "all" too.
+// 2026-12-29.2: search_callers "all" passes through (round 3: searches are people's by default).
+export const FN_BUILD = "analytics-dashboard.2026-12-29.2";
 
 export const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -26,9 +31,11 @@ export interface Deps {
   now?: () => number;
 }
 
-export const VIEWS = ["all", "overview", "top", "funnel", "retention", "searches", "paths", "frustration", "health", "agents", "actors", "timeline", "existing", "insights", "live", "lookup", "raw", "quality", "rollup_check"] as const;
+export const VIEWS = ["all", "overview", "top", "funnel", "retention", "searches", "paths", "frustration", "health", "agents", "actors", "timeline", "existing", "insights", "live", "lookup", "raw", "quality", "rollup_check",
+  "series", "cohorts", "zero_searches", "pages", "session_lengths", "sessions", "conversion", "journeys", "freshness", "raw_page", "capture"] as const;
 export type View = (typeof VIEWS)[number];
 export const DIMS = ["route", "element", "name", "referrer", "source_class", "utm_source", "utm_medium", "utm_campaign", "country", "device", "browser", "os", "language", "timezone", "screen", "target_id", "landing"] as const;
+export const CONVERSION_DIMS = ["source_class", "country", "device", "landing", "utm_source", "utm_medium", "utm_campaign", "referrer", "browser", "os", "language"] as const;
 export const DEFAULT_FUNNEL = ["page_view", "board_search", "result_click", "check_fit_scored", "apply_click"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STEP = /^([a-z][a-z0-9_.:-]{0,63}(\|[^|]{1,120})?|tracker:(interviewing|offer))$/;
@@ -59,8 +66,26 @@ export function filterOf(raw: unknown): Record<string, unknown> {
   if (r.signed_in === "yes" || r.signed_in === "no") out.signed_in = r.signed_in;
   if (r.humans_only === false) out.humans_only = false;
   if (r.all_searches === true) out.all_searches = true;
+  if (r.search_callers === "all") out.search_callers = "all";
   if (typeof r.tz === "string" && /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(r.tz)) out.tz = r.tz;
   return out;
+}
+
+/** The calendar day an instant falls on in a zone (the zone the filter names, else the owner's). */
+export function dayIn(tz: string, at: number): string {
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(at));
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+    return `${get("year")}-${get("month")}-${get("day")}`;
+  } catch {
+    return dayIn("America/New_York", at);
+  }
+}
+
+/** The days a range touches in the zone: the first instant's day to the last instant's (an end at midnight is not a day). */
+export function daysOf(range: Range, filter: Record<string, unknown>): { from: string; to: string } {
+  const tz = typeof filter.tz === "string" ? filter.tz : "America/New_York";
+  return { from: dayIn(tz, Date.parse(range.from)), to: dayIn(tz, Date.parse(range.to) - 1) };
 }
 
 export function makeHandler(deps: Deps) {
@@ -78,7 +103,7 @@ export function makeHandler(deps: Deps) {
       case "overview": {
         const [o, series] = await Promise.all([
           call("analytics_overview", base),
-          call("analytics_daily_series", { p_from: range.from.slice(0, 10), p_to: range.to.slice(0, 10), p_filter: filter }),
+          call("analytics_daily_series", { p_from: daysOf(range, filter).from, p_to: daysOf(range, filter).to, p_filter: filter }),
         ]);
         return { ...(o as Record<string, unknown>), rollup: series };
       }
@@ -128,6 +153,34 @@ export function makeHandler(deps: Deps) {
         return call("analytics_raw", { ...base, p_name: name, p_before: before, p_limit: Math.min(limit * 4, 1000) });
       }
       case "quality": return call("analytics_quality", { p_from: range.from, p_to: range.to });
+      case "series": return call("analytics_series", base);
+      case "cohorts": {
+        const weeks = typeof a.weeks === "number" && a.weeks >= 1 && a.weeks <= 26 ? Math.trunc(a.weeks) : 8;
+        return call("analytics_cohorts", { ...base, p_weeks: weeks });
+      }
+      case "zero_searches": return call("analytics_zero_searches", { ...base, p_limit: limit });
+      case "pages": return call("analytics_pages", { ...base, p_limit: limit });
+      case "session_lengths": return call("analytics_session_lengths", base);
+      case "sessions": return call("analytics_sessions", { ...base, p_limit: typeof a.limit === "number" && a.limit >= 1 && a.limit <= 1000 ? Math.trunc(a.limit) : 100 });
+      case "conversion": {
+        const dim = typeof a.dim === "string" && (CONVERSION_DIMS as readonly string[]).includes(a.dim) ? a.dim : a.dim === undefined ? "source_class" : null;
+        if (!dim) throw new RangeError("dim must be one of " + CONVERSION_DIMS.join(", "));
+        return call("analytics_conversion", { ...base, p_dim: dim, p_limit: limit });
+      }
+      case "journeys": {
+        const kind = a.kind === undefined ? "sign_up" : a.kind === "sign_up" || a.kind === "checkout" ? a.kind : null;
+        if (!kind) throw new RangeError("kind must be sign_up or checkout");
+        return call("analytics_journeys", { ...base, p_kind: kind, p_limit: limit });
+      }
+      case "freshness": return call("analytics_freshness", {});
+      case "capture": return call("analytics_capture", { p_from: range.from, p_to: range.to });
+      case "raw_page": {
+        const name = typeof a.name === "string" && /^[a-z][a-z0-9_.:-]{0,63}$/.test(a.name) ? a.name : null;
+        const beforeAt = typeof a.before_at === "string" && !Number.isNaN(Date.parse(a.before_at)) ? a.before_at : null;
+        const beforeId = typeof a.before_id === "string" && UUID.test(a.before_id) ? a.before_id.toLowerCase() : null;
+        if (beforeId && !beforeAt) throw new RangeError("before_id needs before_at");
+        return call("analytics_raw_page", { ...base, p_name: name, p_before_at: beforeAt, p_before_id: beforeId, p_limit: Math.min(limit * 4, 1000) });
+      }
       case "rollup_check": {
         const day = typeof a.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(a.day) ? a.day : new Date(now() - 86_400_000).toISOString().slice(0, 10);
         return call("analytics_rollup_check", { p_day: day });
@@ -156,8 +209,18 @@ export function makeHandler(deps: Deps) {
           ["existing", "existing", {}],
           ["insights", "insights", {}],
           ["quality", "quality", {}],
+          ["series", "series", {}],
+          ["sessions", "sessions", {}],
+          ["pages", "pages", {}],
+          ["zero_searches", "zero_searches", {}],
+          ["cohorts", "cohorts", {}],
+          ["conversion", "conversion", {}],
+          ["freshness", "freshness", {}],
+          ["capture", "capture", {}],
         ];
-        // Compare: the same overview for the period just before this one.
+        // Compare: the same overview for the window of the same length just
+        // before this one, cut at the same time of day (not midnight-aligned:
+        // "series" carries the owner-day comparison, previous_days).
         const span = Date.parse(range.to) - Date.parse(range.from);
         const prev: Range = { from: new Date(Date.parse(range.from) - span).toISOString(), to: range.from };
         const settled = await Promise.allSettled([

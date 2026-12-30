@@ -10292,6 +10292,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 <div className="flex gap-2">
                   <input
                     type="text"
+                    data-track-value
                     value={nlQuery}
                     autoFocus
                     onChange={(e) => setNlQuery(e.target.value)}
@@ -10390,6 +10391,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 <MapPin className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="text"
+                  data-track-value
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder={t("jobsPage.locationPlaceholder", "Location")}
@@ -10542,6 +10544,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 <MapPin className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="text"
+                  data-track-value
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder={t("jobsPage.locationPlaceholder", "Location")}

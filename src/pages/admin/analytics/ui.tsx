@@ -4,11 +4,19 @@
  * sparkline, and the loading, empty and error states every view shows.
  * Tokens only (src/index.css): no raw palette, so both themes stay measured.
  */
-import { Component, useMemo, useState, type ErrorInfo, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Download, Info, TriangleAlert } from "lucide-react";
+import { Component, createContext, useContext, useMemo, useState, type ErrorInfo, type ReactNode } from "react";
+import { ArrowDown, ArrowUp, Clock, Download, Info, TriangleAlert } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Skeleton } from "@/components/ui/skeleton";
 import { downloadCsv, fmt, type Row } from "./api";
+
+/**
+ * Drill-down: any cell can open a filtered view. The page provides one
+ * function that writes the patch into the address (filters, drill, who).
+ */
+export type Patch = Record<string, string | null>;
+export const DrillContext = createContext<(patch: Patch) => void>(() => undefined);
+export const useDrill = () => useContext(DrillContext);
 
 export function asOf(at: Date | null): string {
   if (!at) return "";
@@ -31,15 +39,26 @@ export function Definition({ text }: { text?: string }) {
   );
 }
 
-export function Panel({ title, definition, at, actions, children, className = "", id }: {
-  title: string; definition?: string; at?: Date | null; actions?: React.ReactNode; children: React.ReactNode; className?: string; id?: string;
+/** The basis a number is counted on, when it differs from the page's own (see BasisLine). */
+export function BasisChips({ basis }: { basis?: string[] }) {
+  if (!basis?.length) return null;
+  return (
+    <span className="inline-flex flex-wrap gap-1" data-basis>
+      {basis.map((b) => <span key={b} className="rounded border border-border px-1 text-xs leading-4 text-muted-foreground whitespace-nowrap">{b}</span>)}
+    </span>
+  );
+}
+
+export function Panel({ title, definition, at, actions, children, className = "", id, basis }: {
+  title: string; definition?: string; at?: Date | null; actions?: React.ReactNode; children: React.ReactNode; className?: string; id?: string; basis?: string[];
 }) {
   return (
-    <section id={id} className={`rounded-xl border border-border bg-card p-4 ${className}`} aria-label={title}>
-      <header className="flex items-start justify-between gap-2 mb-3">
-        <div className="flex items-center gap-1.5 min-w-0">
+    <section id={id} className={`rounded-xl border border-border bg-card p-3 sm:p-4 min-w-0 ${className}`} aria-label={title}>
+      <header className="flex flex-wrap items-start justify-between gap-2 mb-3">
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
           <h3 className="text-sm font-semibold text-foreground truncate">{title}</h3>
           <Definition text={definition} />
+          <BasisChips basis={basis} />
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {actions}
@@ -74,6 +93,38 @@ export function Failed({ error, onRetry }: { error: string; onRetry?: () => void
       </div>
     </div>
   );
+}
+
+/** A slot for a view the server does not offer yet (it answered 400 unknown view). */
+export function Unavailable({ view, text }: { view: string; text?: string }) {
+  return (
+    <div className="flex items-start gap-2 rounded-lg border border-dashed border-border p-3 text-sm text-muted-foreground" data-state="unavailable" data-view={view}>
+      <Clock className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
+      <p>{text ?? `Not available yet: the server does not offer the “${view}” view. This card fills in by itself once it does.`}</p>
+    </div>
+  );
+}
+
+/**
+ * A single number in one of four looks that never resemble each other: the
+ * number (0 included), "no data" (the server sent nothing for it), "failed"
+ * (with the server's message), or a skeleton while loading.
+ */
+export function StatValue({ value, state, error, loading, digits = 0, className = "text-2xl" }: {
+  value: number | null | undefined; state: "ok" | "failed" | "absent"; error?: string; loading?: boolean; digits?: number; className?: string;
+}) {
+  if (loading) return <Skeleton className="h-7 w-16" data-state="loading" />;
+  if (state === "failed") {
+    return (
+      <span className="inline-flex items-center gap-1 text-sm font-medium text-destructive" data-stat="failed" title={error} role="status">
+        <TriangleAlert className="w-3.5 h-3.5" aria-hidden /> failed<span className="sr-only">: {error}</span>
+      </span>
+    );
+  }
+  if (state === "absent" || value === null || value === undefined || !Number.isFinite(value)) {
+    return <span className="text-sm text-muted-foreground" data-stat="absent">no data</span>;
+  }
+  return <span className={`${className} font-semibold tabular-nums text-foreground`} data-stat="ok" data-kpi-value>{fmt(value, digits)}</span>;
 }
 
 /** A view's three states before its content: loading, failed, empty. */
@@ -112,12 +163,17 @@ export function DeltaBadge({ value, good }: { value: number | null; good: "up" |
   );
 }
 
-export interface Column { key: string; label: string; numeric?: boolean; render?: (r: Row) => React.ReactNode }
+export interface Column {
+  key: string; label: string; numeric?: boolean; render?: (r: Row) => React.ReactNode;
+  /** The address patch that opens this row's filtered view (a route, a term, a source, a person). */
+  drill?: (r: Row) => Patch | null;
+}
 
 /** Sortable, filterable, exportable. Every table in the dashboard is this one. */
-export function DataTable({ data, columns, name, limit = 100, filterable = true, dense = false }: {
-  data: Row[]; columns: Column[]; name: string; limit?: number; filterable?: boolean; dense?: boolean;
+export function DataTable({ data, columns, name, limit = 100, filterable = true, dense = false, caption }: {
+  data: Row[]; columns: Column[]; name: string; limit?: number; filterable?: boolean; dense?: boolean; caption?: string;
 }) {
+  const drill = useDrill();
   const [sort, setSort] = useState<{ key: string; dir: 1 | -1 } | null>(null);
   const [q, setQ] = useState("");
   const [showAll, setShowAll] = useState(false);
@@ -149,13 +205,14 @@ export function DataTable({ data, columns, name, limit = 100, filterable = true,
             className="h-7 flex-1 min-w-0 rounded-md border border-border bg-background px-2 text-xs text-foreground"
           />
         ) : <span className="flex-1" />}
-        <span className="text-xs text-muted-foreground">{fmt(shown.length)} rows</span>
+        <span className="text-xs text-muted-foreground tabular-nums" data-row-count>{shown.length === data.length ? `${fmt(data.length)} rows` : `${fmt(shown.length)} of ${fmt(data.length)} rows`}</span>
         <button type="button" onClick={() => downloadCsv(name, shown, columns.map((c) => c.key))} className="inline-flex items-center gap-1 text-xs text-primary hover:underline" aria-label={`Export ${name} as CSV`}>
           <Download className="w-3 h-3" /> CSV
         </button>
       </div>
       <div className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-xs">
+          {caption ? <caption className="sr-only">{caption}</caption> : null}
           <thead className="bg-muted">
             <tr>
               {columns.map((c) => (
@@ -168,11 +225,22 @@ export function DataTable({ data, columns, name, limit = 100, filterable = true,
             </tr>
           </thead>
           <tbody>
+            {visible.length === 0 && data.length > 0 ? (
+              <tr><td colSpan={columns.length} className="px-2 py-3 text-center text-muted-foreground" data-state="no-match">No row matches “{q}”.</td></tr>
+            ) : null}
             {visible.map((r, i) => (
               <tr key={i} className="border-t border-border hover:bg-muted">
                 {columns.map((c) => (
                   <td key={c.key} className={`px-2 ${dense ? "py-0.5" : "py-1"} text-foreground ${c.numeric ? "text-right tabular-nums" : "text-left"} max-w-[28rem] truncate`}>
-                    {c.render ? c.render(r) : c.numeric ? fmt(r[c.key]) : cellText(r[c.key])}
+                    {(() => {
+                      const inner = c.render ? c.render(r) : c.numeric ? fmt(r[c.key]) : cellText(r[c.key]);
+                      const patch = c.drill?.(r);
+                      return patch ? (
+                        <button type="button" className="text-primary hover:underline text-left truncate max-w-full" onClick={() => drill(patch)} title={`Open ${cellText(r[c.key])}`} data-drill>
+                          {inner}
+                        </button>
+                      ) : inner;
+                    })()}
                   </td>
                 ))}
               </tr>
@@ -196,20 +264,33 @@ export function cellText(v: unknown): string {
 }
 
 /** A ranked list with bars: the quick read of a top-N table. */
-export function BarList({ data, labelKey, valueKey, name, max = 10 }: { data: Row[]; labelKey: string; valueKey: string; name: string; max?: number }) {
+export function BarList({ data, labelKey, valueKey, name, max = 10, drill, total }: {
+  data: Row[]; labelKey: string; valueKey: string; name: string; max?: number; drill?: (r: Row) => Patch | null;
+  /** When given, each bar also shows its share of this one base (the same base for every row). */
+  total?: number;
+}) {
+  const open = useDrill();
   const top = data.slice(0, max);
   const peak = Math.max(...top.map((r) => Number(r[valueKey] ?? 0)), 1);
   return (
-    <ul className="space-y-1" aria-label={name}>
-      {top.map((r, i) => (
-        <li key={i} className="relative rounded-md overflow-hidden">
-          <div className="absolute inset-y-0 left-0 bg-primary/15" style={{ width: `${(Number(r[valueKey] ?? 0) / peak) * 100}%` }} aria-hidden />
-          <div className="relative flex justify-between gap-2 px-2 py-1 text-xs">
-            <span className="truncate text-foreground">{cellText(r[labelKey])}</span>
-            <span className="tabular-nums text-muted-foreground">{fmt(r[valueKey])}</span>
-          </div>
-        </li>
-      ))}
+    <ul className="space-y-1" aria-label={name} data-barlist={name}>
+      {top.map((r, i) => {
+        const v = Number(r[valueKey] ?? 0);
+        const patch = drill?.(r);
+        const label = <span className="truncate text-foreground">{cellText(r[labelKey])}</span>;
+        return (
+          <li key={i} className="relative rounded-md overflow-hidden">
+            <div className="absolute inset-y-0 left-0 bg-primary/15" style={{ width: `${(v / peak) * 100}%` }} aria-hidden />
+            <div className="relative flex justify-between gap-2 px-2 py-1 text-xs">
+              {patch ? <button type="button" className="truncate text-left hover:underline" onClick={() => open(patch)} data-drill>{label}</button> : label}
+              <span className="tabular-nums text-muted-foreground" data-bar-value>
+                {fmt(v)}{total && total > 0 ? <span className="ml-1">· {((v / total) * 100).toFixed(1)}%</span> : null}
+              </span>
+            </div>
+          </li>
+        );
+      })}
+      {data.length > max ? <li className="px-2 text-xs text-muted-foreground">+ {fmt(data.length - max)} more in the table</li> : null}
     </ul>
   );
 }

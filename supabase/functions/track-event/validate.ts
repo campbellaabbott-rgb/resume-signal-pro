@@ -38,6 +38,26 @@ function str(v: unknown, max: number): string | null {
   return t ? maskText(t).slice(0, max) : null;
 }
 
+/** The kinds whose target id is one of our own identifiers (a posting, a company token, a search id). */
+export const ID_KINDS: ReadonlySet<string> = new Set(["job", "company", "search"]);
+const OUR_ID = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}$/;
+
+/**
+ * A target's id. For a job, a company or a search it is our own identifier
+ * (a numeric posting id, a uuid): kept as sent when it looks like one, since
+ * the six-digit mask would turn every numeric posting id into "[number]" and
+ * cut a uuid apart (C-01: target_id, the job lookup and the top-targets list
+ * could not name a job). Any other kind, or anything with a space or an @,
+ * is masked like every other string.
+ */
+export function targetIdOf(v: unknown, kind: string | null): string | null {
+  if (typeof v !== "string") return null;
+  const t = v.trim();
+  if (!t) return null;
+  if (kind !== null && ID_KINDS.has(kind) && OUR_ID.test(t)) return t;
+  return maskText(t).slice(0, 200);
+}
+
 /** `/jobs?q=x#y` → `/jobs`; anything not a path → null. */
 export function routeOf(v: unknown): string | null {
   if (typeof v !== "string") return null;
@@ -67,7 +87,9 @@ export function referrerOf(v: unknown): string | null {
 export function cleanProps(v: unknown, depth = 0): unknown {
   if (v === null || typeof v === "boolean") return v;
   if (typeof v === "number") return Number.isFinite(v) ? v : null;
-  if (typeof v === "string") return maskText(v).slice(0, MAX_STRING);
+  // A uuid is one of our own ids (a visitor, a search, a session): the six-digit
+  // mask would cut it apart, and Accept's from_visitor would then match nothing (C-04).
+  if (typeof v === "string") return UUID_RE.test(v.trim()) ? v.trim().toLowerCase() : maskText(v).slice(0, MAX_STRING);
   if (depth >= 3) return null;
   if (Array.isArray(v)) return v.slice(0, 20).map((x) => cleanProps(x, depth + 1));
   if (typeof v === "object") {
@@ -101,6 +123,8 @@ export interface Ctx {
   headless: boolean;
   sentAt: number | null;
   token: string | null;
+  /** The page's own count of the event ids in this batch (round 2: sent against stored); null from an older page. */
+  sent: number | null;
 }
 
 export interface CleanEvent {
@@ -122,9 +146,26 @@ export interface CleanEvent {
   utm_campaign: string | null;
 }
 
+/** Why a batch was refused before the writer: the reasons analytics_ingest_refusals holds. */
+export type RefusalReason = "too_large" | "not_json" | "bad_shape" | "bad_ctx" | "no_events" | "too_many" | "no_valid_event";
+
 export type Parsed =
   | { ok: true; ctx: Ctx; events: CleanEvent[]; dropped: number }
-  | { ok: false; status: 400 | 413; error: string };
+  | { ok: false; status: 400 | 413; error: string; reason: RefusalReason; events: number };
+
+/** A batch's declared count, when the page sent one: the field the page writes first in ctx, read without parsing a body that is too large to parse. */
+export function declaredSent(text: string): number | null {
+  const m = /"sent"\s*:\s*(\d{1,4})\b/.exec(text.slice(0, 2048));
+  return m ? sentOf(Number(m[1])) : null;
+}
+/**
+ * A declared count no page can send (over MAX_EVENTS: the page's own batch is
+ * at most BATCH_MAX = 40) is not believed (round 2 review): one forged batch
+ * could otherwise add up to 1,000 "lost" events to the Capture panel.
+ */
+function sentOf(v: unknown): number | null {
+  return typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= MAX_EVENTS ? v : null;
+}
 
 export function parseCtx(raw: unknown): Ctx | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
@@ -146,6 +187,7 @@ export function parseCtx(raw: unknown): Ctx | null {
     headless: c.headless === true,
     sentAt: typeof c.sentAt === "number" && Number.isFinite(c.sentAt) ? c.sentAt : null,
     token,
+    sent: sentOf(c.sent),
   };
 }
 
@@ -158,15 +200,17 @@ export function eventTime(at: unknown, sentAt: number | null, now: number): stri
 }
 
 export function parseBatch(text: string, now: number): Parsed {
-  if (text.length > MAX_BODY_CHARS) return { ok: false, status: 413, error: "batch too large" };
+  const declared = declaredSent(text) ?? 0;
+  if (text.length > MAX_BODY_CHARS) return { ok: false, status: 413, error: "batch too large", reason: "too_large", events: declared };
   let body: unknown;
-  try { body = JSON.parse(text); } catch { return { ok: false, status: 400, error: "body must be JSON" }; }
-  if (!body || typeof body !== "object" || Array.isArray(body)) return { ok: false, status: 400, error: "body must be an object" };
+  try { body = JSON.parse(text); } catch { return { ok: false, status: 400, error: "body must be JSON", reason: "not_json", events: declared }; }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return { ok: false, status: 400, error: "body must be an object", reason: "bad_shape", events: declared };
   const b = body as Record<string, unknown>;
+  const count = (sentOf((b.ctx as Record<string, unknown> | null)?.sent ?? null) ?? (Array.isArray(b.events) ? b.events.length : 0));
   const ctx = parseCtx(b.ctx);
-  if (!ctx) return { ok: false, status: 400, error: "ctx missing or invalid" };
-  if (!Array.isArray(b.events) || b.events.length === 0) return { ok: false, status: 400, error: "events must be a non-empty array" };
-  if (b.events.length > MAX_EVENTS) return { ok: false, status: 413, error: `at most ${MAX_EVENTS} events a batch` };
+  if (!ctx) return { ok: false, status: 400, error: "ctx missing or invalid", reason: "bad_ctx", events: count };
+  if (!Array.isArray(b.events) || b.events.length === 0) return { ok: false, status: 400, error: "events must be a non-empty array", reason: "no_events", events: count };
+  if (b.events.length > MAX_EVENTS) return { ok: false, status: 413, error: `at most ${MAX_EVENTS} events a batch`, reason: "too_many", events: count };
 
   const seen = new Set<string>();
   const events: CleanEvent[] = [];
@@ -178,8 +222,11 @@ export function parseBatch(text: string, now: number): Parsed {
     const name = typeof e.name === "string" && NAME_RE.test(e.name) ? e.name : null;
     if (!id || !name || seen.has(id)) { dropped++; continue; }
     seen.add(id);
+    // Read from the RAW props: cleanProps keeps 40 keys, and the page adds `unclaimed` last (review R5 LOW-1).
+    const unclaimed = !!e.props && typeof e.props === "object" && (e.props as Record<string, unknown>).unclaimed === true;
     let props = cleanProps(e.props ?? {}) as Record<string, unknown> | null;
     if (!props || typeof props !== "object" || Array.isArray(props)) props = {};
+    if (unclaimed) props.unclaimed = true;
     if (name === "session_start" && e.touch && typeof e.touch === "object") {
       const t = e.touch as Record<string, unknown>;
       props.touch = {
@@ -191,18 +238,21 @@ export function parseBatch(text: string, now: number): Parsed {
         source_class: typeof t.source_class === "string" && SOURCE_CLASSES.has(t.source_class) ? t.source_class : null,
       };
     }
-    if (JSON.stringify(props).length > MAX_PROPS_CHARS) props = { truncated: true };
+    // Round 5: `unclaimed` (sent without the token of the member it was recorded under) survives the cut,
+    // as the stitch reads it.
+    if (JSON.stringify(props).length > MAX_PROPS_CHARS) props = unclaimed ? { truncated: true, unclaimed: true } : { truncated: true };
     const pos = typeof e.pos === "number" && Number.isInteger(e.pos) && e.pos >= 1 && e.pos <= 100000 ? e.pos : null;
     const seq = typeof e.seq === "number" && Number.isInteger(e.seq) && e.seq >= 0 && e.seq <= 1_000_000 ? e.seq : null;
     const src = e.src && typeof e.src === "object" && !Array.isArray(e.src) ? (e.src as Record<string, unknown>) : {};
+    const tk = typeof e.tk === "string" && /^[a-z_]{1,32}$/.test(e.tk) ? e.tk : null;
     events.push({
       event_id: id,
       at: eventTime(e.at, ctx.sentAt, now),
       name,
       route: routeOf(e.route),
       element: str(e.el, 120),
-      target_kind: typeof e.tk === "string" && /^[a-z_]{1,32}$/.test(e.tk) ? e.tk : null,
-      target_id: str(e.tid, 200),
+      target_kind: tk,
+      target_id: targetIdOf(e.tid, tk),
       search_id: typeof e.sid === "string" && UUID_RE.test(e.sid) ? e.sid.toLowerCase() : null,
       position: pos,
       seq,
@@ -214,6 +264,6 @@ export function parseBatch(text: string, now: number): Parsed {
       utm_campaign: str(src.uc, 100),
     });
   }
-  if (events.length === 0) return { ok: false, status: 400, error: "no valid event in the batch" };
+  if (events.length === 0) return { ok: false, status: 400, error: "no valid event in the batch", reason: "no_valid_event", events: ctx.sent ?? b.events.length };
   return { ok: true, ctx, events, dropped };
 }

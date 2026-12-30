@@ -955,12 +955,12 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
               )}
             </div>
           )}
-          <input value={form.q} onChange={(e) => setForm((f) => ({ ...f, q: e.target.value }))}
+          <input data-track-value value={form.q} onChange={(e) => setForm((f) => ({ ...f, q: e.target.value }))}
             placeholder={t("morningQueue.qPlaceholder", "Product Manager, Programme Manager")}
             aria-label={t("morningQueue.qPlaceholder", "Product Manager, Programme Manager")}
             className="rounded-lg border border-border bg-background px-3 py-2 text-sm coarse:text-base" />
           <TermChips raw={form.q} label="Roles being searched" />
-          <input value={form.location} onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
+          <input data-track-value value={form.location} onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
             placeholder={t("morningQueue.locPlaceholder", "London, Manchester, Remote")}
             aria-label={t("morningQueue.locPlaceholder", "London, Manchester, Remote")}
             className="rounded-lg border border-border bg-background px-3 py-2 text-sm coarse:text-base" />

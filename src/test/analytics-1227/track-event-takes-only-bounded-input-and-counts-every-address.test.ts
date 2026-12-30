@@ -24,6 +24,7 @@ function harness(opts: { fail?: boolean; limited?: boolean } = {}) {
   const rpc = async (fn: string, args: Record<string, unknown>): Promise<RpcResult> => {
     calls.push({ fn, args });
     if (opts.fail) return { data: null, error: { message: "db down" } };
+    if (fn === "analytics_ingest_refused") return { data: null, error: null };
     const rows = args.p_events as unknown[];
     return { data: { recorded: rows.length, duplicate: 0, limited: opts.limited ? rows.length : 0 }, error: null };
   };
@@ -41,7 +42,8 @@ describe("input bounds", () => {
     }
     expect((await h.post("x".repeat(MAX_BODY_CHARS + 1))).status).toBe(413);
     expect((await h.post(body(Array.from({ length: MAX_EVENTS + 1 }, () => ev())))).status).toBe(413);
-    expect(h.calls).toHaveLength(0);
+    // Nothing is written as an event; the refusals are tallied (analytics round 2), at most one write per reason per 10 s.
+    expect(h.calls.filter((c) => c.fn !== "analytics_ingest_refused")).toHaveLength(0);
   });
 
   it("drops a bad event, keeps the good ones, and drops a repeated id inside a batch", async () => {
@@ -61,6 +63,19 @@ describe("input bounds", () => {
     expect(p.ok && JSON.stringify(p.events[0].props).length).toBeLessThanOrEqual(4000);
   });
 
+  it("keeps the unclaimed mark on an event past the 40-key and size cuts, and never invents it", () => {
+    const many: Record<string, unknown> = {};
+    for (let i = 0; i < 45; i++) many[`k${i}`] = i;
+    const p = parseBatch(body([
+      ev("a", { props: { ...many, unclaimed: true } }),
+      ev("b", { props: { big: "y".repeat(5000), unclaimed: true } }),
+      ev("c", { props: { ...many } }),
+    ]), NOW);
+    expect(p.ok).toBe(true);
+    if (!p.ok) return;
+    const u = p.events.map((e) => (e.props as Record<string, unknown>).unclaimed);
+    expect(u).toEqual([true, true, undefined]);
+  });
   it("puts a skewed or ancient client clock back on the server's", () => {
     const p = parseBatch(JSON.stringify({ ctx: { consent: "automatic", sentAt: NOW + 3_600_000 }, events: [{ id: id(), name: "a", at: NOW + 3_600_000 }, { id: id(), name: "b", at: NOW - 30 * 86_400_000 }] }), NOW);
     expect(p.ok).toBe(true);

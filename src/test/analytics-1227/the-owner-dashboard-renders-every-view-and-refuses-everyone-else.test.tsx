@@ -53,6 +53,9 @@ const answers = (mode: "data" | "empty" | "error"): Invoke => vi.fn(async (view:
   if (view === "funnel") return ALL.funnel;
   if (view === "raw") return [{ at: "2026-12-27T10:00:00Z", name: "click", route: "/jobs", consent: "automatic", props: {} }];
   if (view === "rollup_check") return { day: day(26), raw: 900, rollup: 900 };
+  // The comparison period is read on its own, like for like (feat/1227-analytics-anui).
+  if (view === "overview") return ALL.previous;
+  if (view === "existing") return ALL.previous_existing;
   return {};
 });
 
@@ -108,7 +111,10 @@ describe("the numbers on the cards are the numbers handed", () => {
     expect(value("applies")).toBe("18");
     expect(value("interviews")).toBe("6");
     expect(value("mcp")).toBe("170");
-    expect(value("errors")).toBe("8");
+    // Front-end errors (filtered events) and server errors (error_telemetry, no
+    // filter) are two tiles since feat/1227-analytics-anui: one sum mixed two bases.
+    expect(value("errors")).toBe("6");
+    expect(value("server_errors")).toBe("2");
     // 110 against 80 = +37.5%
     expect(container.querySelector('[data-kpi="visitors"] [data-delta]')?.getAttribute("data-delta")).toBe("0.375");
     for (const k of kpisOf(ALL)) expect(k.definition, k.key).toBe(DEFINITIONS[k.key]);

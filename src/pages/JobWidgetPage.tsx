@@ -266,11 +266,11 @@ export default function JobWidgetPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor={`${id}-q`} className={label}>{t("jobWidget.page.role", "Role words (optional)")}</label>
-                <input id={`${id}-q`} className={input} value={q} maxLength={80} onChange={(e) => setQ(e.target.value)} placeholder={t("jobWidget.page.rolePlaceholder", "e.g. registered nurse")} />
+                <input id={`${id}-q`} data-track-value className={input} value={q} maxLength={80} onChange={(e) => setQ(e.target.value)} placeholder={t("jobWidget.page.rolePlaceholder", "e.g. registered nurse")} />
               </div>
               <div>
                 <label htmlFor={`${id}-where`} className={label}>{t("jobWidget.page.place", "Place (optional)")}</label>
-                <input id={`${id}-where`} className={input} value={location} maxLength={80} onChange={(e) => setLocation(e.target.value)} placeholder={t("jobWidget.page.placePlaceholder", "e.g. Austin, TX")} />
+                <input id={`${id}-where`} data-track-value className={input} value={location} maxLength={80} onChange={(e) => setLocation(e.target.value)} placeholder={t("jobWidget.page.placePlaceholder", "e.g. Austin, TX")} />
               </div>
             </div>
 
