@@ -109,6 +109,14 @@ export function rangeDays(preset: Preset, tz: string, now: number, custom?: { fr
   return out;
 }
 
+/** The calendar days a range touches in a zone: its first instant's day to its last instant's (an end at midnight is not a day). */
+export function zoneDays(r: Range, tz: string): string[] {
+  const out: string[] = [];
+  const last = dayIn(tz, Math.max(Date.parse(r.from), Date.parse(r.to) - 1));
+  for (let d = dayIn(tz, Date.parse(r.from)); d <= last && out.length < 401; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+
 /** The UTC calendar days a range touches (for sources the server groups by UTC day). */
 export function utcDays(r: Range): string[] {
   const out: string[] = [];

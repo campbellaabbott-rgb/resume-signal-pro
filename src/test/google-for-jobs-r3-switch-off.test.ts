@@ -113,10 +113,10 @@ describe.runIf(COMMITTED === "false")("with the switch as committed (off), no wr
     { salary: "$18 - $21 an hour", salaryMinAnnual: 37440, salaryMaxAnnual: 43680, salaryPeriod: "hour", salaryCurrency: "USD" },
   ];
   const row = (over: Partial<PostingRow>): PostingRow => ({
-    id: "smartrecruiters:acmelogistics:744000123456789",
+    id: "smartrecruiters:acme7:744000123456789",
     title: "Warehouse Associate",
     company: "Acme Logistics",
-    token: "acmelogistics",
+    token: "acme7",
     source: "smartrecruiters",
     location: "Joliet, IL",
     country: "US",
@@ -136,7 +136,7 @@ describe.runIf(COMMITTED === "false")("with the switch as committed (off), no wr
   });
 
   it("the bake keeps each page live with no markup, and the readiness pass counts them without writing any", () => {
-    const entries = rows.map((over, i) => ({ page: bakePostingPage(row({ ...over, id: `smartrecruiters:acmelogistics:74400012345678${i}` }), DESC, { D, SITE, carried: true }), description: DESC, unread: false }));
+    const entries = rows.map((over, i) => ({ page: bakePostingPage(row({ ...over, id: `smartrecruiters:acme7:74400012345678${i}` }), DESC, { D, SITE, carried: true }), description: DESC, unread: false }));
     for (const e of entries) expect(e.page).toMatchObject({ live: true, ld: null, switchedOff: true });
     const rd = postingMarkupReadiness(entries, { D, SITE });
     expect(rd).toMatchObject({ live: rows.length, marked: 0, wouldMark: rows.length, problems: [] });
