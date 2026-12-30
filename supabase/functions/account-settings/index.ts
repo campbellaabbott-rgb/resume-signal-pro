@@ -27,7 +27,7 @@
 //        the filters it keeps, pending or confirmed, dates, paused_until and
 //        cadence; null while the address is unproven or the read failed
 //        (jobAlertsFailed says which). jobAlertControls is false while
-//        20261230120000 (pause, cadence) is not applied: the list still shows,
+//        20261230130000 (pause, cadence) is not applied: the list still shows,
 //        with rename and stop only. Never the address, a token or a hash.
 //   POST {action:"job_alert", id, op, ...} -> {alert}: one alert under the
 //        proven address changes: op "pause" {days: 7|14|30}, "resume",
@@ -36,7 +36,7 @@
 //        tokens cleared). Another address's alert, a stopped one or an id
 //        that is no alert answers 404, the same as no alert at all. 403
 //        address_unproven while the address is unproven; 409 not_ready for
-//        pause and cadence while 20261230120000 is not applied. NO MAIL is
+//        pause and cadence while 20261230130000 is not applied. NO MAIL is
 //        sent by any of them.
 //   POST {action:"pulse_off"} -> {unsubscribed:n}: every market pulse row under
 //        the proven address stops (unsubscribed_at), as its mail's own link
@@ -87,7 +87,7 @@ export const JOB_ALERTS_LISTED = 50;
 const ALERT_COLUMNS = "id, label, params, status, created_at, confirmed_at, last_sent_at";
 const ALERT_CONTROL_COLUMNS = "paused_until, cadence";
 const PAUSE_DAYS = [7, 14, 30];
-/** A column 20261230120000 adds, refused because the database predates it. */
+/** A column 20261230130000 adds, refused because the database predates it. */
 const missingColumn = (e: { code?: string; message?: string } | null | undefined): boolean =>
   !!e && (e.code === "PGRST204" || e.code === "42703" || /paused_until|cadence/.test(String(e.message ?? "")));
 
@@ -208,7 +208,7 @@ Deno.serve(async (req) => {
 
     // read
     // The email-only alerts under the proven address (round 4). A database
-    // without 20261230120000 is read without its two columns.
+    // without 20261230130000 is read without its two columns.
     const readAlerts = async (): Promise<{ rows: JobAlertRow[] | null; controls: boolean }> => {
       if (!provenEmail) return { rows: null, controls: false };
       const ask = (cols: string) => service.from("job_alerts").select(cols)

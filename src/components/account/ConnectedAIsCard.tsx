@@ -46,7 +46,7 @@ export type AccountSettings = {
    */
   jobAlerts?: JobAlertRow[] | null;
   jobAlertsFailed?: boolean;
-  /** Pause and daily/weekly work (20261230120000 applied). */
+  /** Pause and daily/weekly work (20261230130000 applied). */
   jobAlertControls?: boolean;
 };
 

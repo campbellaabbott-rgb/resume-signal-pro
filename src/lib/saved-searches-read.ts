@@ -22,12 +22,12 @@ import { supabase } from "@/integrations/supabase/client";
 export const SAVED_SEARCHES_READ_CAP = 100;
 /** Every column any account card reads, so one read serves them all. */
 export const SAVED_SEARCH_COLUMNS = "id,name,params,last_seen_at,digest_opt_in,fit_threshold,digest_cadence";
-/** The pause (accounts round 4, 20261230120000); read beside the rest once the column exists. */
+/** The pause (accounts round 4, 20261230130000); read beside the rest once the column exists. */
 export const SAVED_SEARCH_PAUSE_COLUMN = "digest_paused_until";
 
 /**
  * Whether the last read found the pause column. A database without
- * 20261230120000 refuses the read that names it (42703), and the page then
+ * 20261230130000 refuses the read that names it (42703), and the page then
  * reads without it and shows no pause: never a failed list.
  */
 let pauseColumn: boolean | null = null;

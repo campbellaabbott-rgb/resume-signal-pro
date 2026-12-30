@@ -7,7 +7,7 @@
  * listed here", and the only way to stop one was the link in one of its mails.
  * The alerts under the account's PROVEN address are now listed here, each with
  * the filters it carries, and can be renamed, stopped (with Undo), and, once
- * 20261230120000 is applied, paused for a while and set to daily or weekly.
+ * 20261230130000 is applied, paused for a while and set to daily or weekly.
  *
  * Read by account-settings with the rest of the card (one call; never the
  * address, a token or a hash). Every change goes through account-settings

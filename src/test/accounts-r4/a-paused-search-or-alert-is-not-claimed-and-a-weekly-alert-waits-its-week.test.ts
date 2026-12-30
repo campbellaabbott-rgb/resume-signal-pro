@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * ACCOUNTS ROUND 4, THE DATABASE (20261230120000), in pglite from Supabase's
+ * ACCOUNTS ROUND 4, THE DATABASE (20261230130000), in pglite from Supabase's
  * default grants over the tables' own migrations:
  *  - a saved search paused into the future is not claimed by the digest; one
  *    whose pause has passed is; the claim's order and stamps are unchanged;
@@ -18,7 +18,7 @@ import { SUPABASE_DEFAULTS } from "../helpers/supabase-defaults";
 
 const OWNER = "00000000-0000-4000-8000-0000000c0a01";
 const OTHER = "00000000-0000-4000-8000-0000000c0a02";
-const PREFIX = "20261230120000_";
+const PREFIX = "20261230130000_";
 let db: PGlite;
 
 async function as(role: "anon" | "authenticated" | "service_role", sql: string, params: unknown[] = []) {

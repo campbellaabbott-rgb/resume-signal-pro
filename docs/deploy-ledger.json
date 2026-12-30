@@ -599,7 +599,7 @@
       "afterMigrations": ["20261227150000", "20261229110000"],
       "why": "feat/1229-account-erase-export (accounts-tools round 2, F23 My activity): client_callable_census() re-issued whole from 20261227150000 (the company directory's census, the newest) with account_my_activity(integer) on its signed-in list, so the census does not count the new reader as unlisted; every other entry unchanged. After 20261227150000, whose census it extends, and 20261229110000, whose function it checks for and stops without. No function or frontend depends on it."
     },
-    "20261230120000": {
+    "20261230130000": {
       "afterMigrations": ["20261009144000", "20261112162000", "20261212100000"],
       "why": "feat/1230-accounts-r4 (accounts-tools round 4, F5/F6/M8): user_job_searches.digest_paused_until (authenticated may write it beside the eight columns of 20261112162000), job_alerts.paused_until, cadence (daily default, every existing alert unchanged) and confirm_token_hash_prev (job_alerts stays service-role only); search_digest_claim_batch re-issued from 20261009144000 and job_alert_claim_batch from 20261212100000, each only adding conditions that skip rows (a paused row; a weekly alert inside its week), same signatures and grants. Either order against job-alerts 2026-12-30.1 and account-settings 2026-12-30.1 and the frontend: each reads or writes the new columns and falls back without them (42703/PGRST204), the account page then offers no pause or weekly rhythm."
     }

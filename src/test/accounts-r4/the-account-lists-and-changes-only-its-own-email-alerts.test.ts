@@ -11,7 +11,7 @@
  *  - nothing in the answer is the address, a token or a hash;
  *  - pause, resume and the rhythm touch confirmed alerts only; rename strips a
  *    link or an address from the name (it is printed in the alert's mail);
- *  - before 20261230120000 the list still shows, without the controls, and a
+ *  - before 20261230130000 the list still shows, without the controls, and a
  *    pause answers 409 not_ready; a failed read is said (jobAlertsFailed);
  *  - fifty alerts are listed (the most the page shows).
  * The database is faked; no mail is sent by any of these actions.
@@ -91,7 +91,7 @@ describe("read", () => {
     expect(r.json.jobAlertsFailed).toBe(false);
   });
 
-  it("before 20261230120000 the list still shows, without pause or rhythm", async () => {
+  it("before 20261230130000 the list still shows, without pause or rhythm", async () => {
     db.faults.push({ table: "job_alerts", op: "select", error: { code: "42703", message: "column job_alerts.paused_until does not exist" } });
     const r = await ask({ action: "read" });
     expect((r.json.jobAlerts as unknown[]).length).toBe(2);
@@ -174,7 +174,7 @@ describe("job_alert", () => {
     expect(row(1).status).toBe("confirmed");
   });
 
-  it("before 20261230120000 a pause is 409 not_ready, and a rename still lands", async () => {
+  it("before 20261230130000 a pause is 409 not_ready, and a rename still lands", async () => {
     db.faults.push({ table: "job_alerts", op: "update", error: { code: "42703", message: "column job_alerts.paused_until does not exist" } });
     const p = await ask({ action: "job_alert", id: id(1), op: "pause", days: 7 });
     expect(p.status).toBe(409);

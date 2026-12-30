@@ -251,7 +251,7 @@ describe("the email card around them", () => {
     expect(document.querySelector("[data-alerts-list], [data-alerts-empty], [data-alerts-failed]")).toBeNull();
   });
 
-  it("controls off (no 20261230120000): rename and stop only", () => {
+  it("controls off (no 20261230130000): rename and stop only", () => {
     card({ mailboxProven: true, alerts: { jobAlerts: [alert(1)], jobAlertsFailed: false, jobAlertControls: false } });
     expect(document.querySelector("[data-alert-cadence], [data-alert-pause]")).toBeNull();
     expect(screen.getByLabelText("Rename the alert Alert 1")).toBeTruthy();

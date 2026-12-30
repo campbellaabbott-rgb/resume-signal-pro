@@ -12,7 +12,7 @@
 // ROUND 4 (accounts-tools, 2026-12-30). Each row now says which filters it
 // carries (lib/saved-search-filters), can be renamed in place, and an email
 // that is on can be paused for a week, two or four and resumed
-// (digest_paused_until, 20261230120000; the digest's claim skips a paused
+// (digest_paused_until, 20261230130000; the digest's claim skips a paused
 // search). Before that migration the read finds no pause column and the page
 // offers no pause. A delete waiting out its Undo goes out when the tab closes
 // (pagehide; hidden on a phone), through lib/leave-write's keepalive (M5).
@@ -60,7 +60,7 @@ interface SavedSearch {
   fit_threshold?: number; // 0 = any new; 10 = possible+; 20 = strong-only
   /** 'daily' for the alert-flavoured saves (/jobs "Alert me", watch company), 'weekly' otherwise. */
   digest_cadence?: string | null;
-  /** The email is paused until then (round 4); absent before 20261230120000. */
+  /** The email is paused until then (round 4); absent before 20261230130000. */
   digest_paused_until?: string | null;
 }
 
@@ -89,7 +89,7 @@ export function SavedSearchesCard() {
   const [attempt, setAttempt] = useState(0);
   // A row whose write is in flight is held: a second press waits for the answer.
   const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
-  // The pause shows only once a read found its column (20261230120000).
+  // The pause shows only once a read found its column (20261230130000).
   const [canPause, setCanPause] = useState(false);
   // The row whose name is being edited, its draft and what was wrong with it.
   const [renaming, setRenaming] = useState<string | null>(null);

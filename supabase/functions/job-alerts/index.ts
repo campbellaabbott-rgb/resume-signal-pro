@@ -55,7 +55,7 @@ import { ACCOUNT_COPY, CONFIRM_COPY, alertLanguage } from "./copy.ts";
 // 2026-12-22.1: re-stamp only; two commits after 89abf0e9 changed this function under the 12-20.1 stamp.
 // 2026-12-25.1 (owner 12-25, "more jobs in each email", feat/1225-digest-more-jobs): the alert mail lists up to 10 postings, as the saved-search digest now does: the new ones (the count, 10 shown, was 5), then "still open and matching your search" (the alert's own filters, not new, never mailed to it, newest first, 30 days), then "similar roles" (digest-more-jobs.ts widenTitleQuery), each recorded in job_alert_sent; still sent only when something is new; a plain-text part beside the HTML.
 // 2026-12-27.1 (copy audit round 2, owner 12-27): the footer's seller line names "Resume Booster" and the support address (_shared/seller.ts; no postal address exists to print). The Terms and Privacy pages published with it date themselves by this build (docs/deploy-ledger.json datedAtDeploy).
-// 2026-12-30.1 (accounts-tools round 4): a resent confirmation keeps the first mail's link working (confirm_token_hash_prev, 20261230120000; audit M8); a second tab's sign-up of the same search answers "check your inbox", not 503 (L17); the send asks the board for every filter alert.ts keeps (more than six only while JOB_ALERT_ALL_FILTERS_ON, all-filters-switch.ts, which is off). Every write of the new column falls back without it while 20261230120000 is not applied.
+// 2026-12-30.1 (accounts-tools round 4): a resent confirmation keeps the first mail's link working (confirm_token_hash_prev, 20261230130000; audit M8); a second tab's sign-up of the same search answers "check your inbox", not 503 (L17); the send asks the board for every filter alert.ts keeps (more than six only while JOB_ALERT_ALL_FILTERS_ON, all-filters-switch.ts, which is off). Every write of the new column falls back without it while 20261230130000 is not applied.
 const FN_BUILD = "job-alerts.2026-12-30.1";
 const SITE_URL = "https://resumebooster.work";
 const FROM = "Resume Booster <reports@resumebooster.work>";
@@ -105,7 +105,7 @@ const CANDIDATES = 60;
 const escapeHtml = (t: unknown) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
 /**
- * A column 20261230120000 adds, refused because the database predates it
+ * A column 20261230130000 adds, refused because the database predates it
  * (PostgREST: PGRST204 on a write, 42703 on a read). The write or read is
  * then made again without it, so a deploy of this build ahead of the
  * migration changes nothing that worked.
