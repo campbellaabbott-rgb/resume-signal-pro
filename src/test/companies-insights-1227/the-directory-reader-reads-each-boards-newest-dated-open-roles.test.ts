@@ -29,7 +29,8 @@ const STAND_INS = `
     id text PRIMARY KEY, company_token text NOT NULL, company text NOT NULL DEFAULT '',
     category text, country text, work_mode text, salary text, agency boolean NOT NULL DEFAULT false,
     posted_at timestamptz, missing_since timestamptz, effective_posted timestamptz NOT NULL DEFAULT now(),
-    location text NOT NULL DEFAULT '', salary_min_annual numeric, salary_max_annual numeric, salary_currency text
+    location text NOT NULL DEFAULT '', salary_min_annual numeric, salary_max_annual numeric, salary_currency text,
+    experience_band text
   );
   CREATE TABLE public.showcase_excluded (company_token text PRIMARY KEY);
   CREATE INDEX job_board_postings_dated_live_token_idx ON public.job_board_postings (company_token, posted_at) WHERE missing_since IS NULL;
@@ -80,6 +81,16 @@ const SEED = `
     ('i7', 'insight', 'Insight', 'Multiple Locations', now() - interval '15 days', now() - interval '15 days', NULL, NULL, NULL),
     ('i8', 'insight', 'Insight', 'Chicago, IL', now() - interval '16 days', now() - interval '16 days', NULL, NULL, NULL),
     ('i9', 'insight', 'Insight', 'Denver, CO', now() - interval '17 days', now() - interval '17 days', NULL, NULL, NULL);
+  -- levels (round 8): 2 entry, 1 mid, 1 unspecified, 1 never classified (NULL), 1 closed entry,
+  -- 1 entry older than the 30-day read; only the 2 open, dated entry roles count.
+  INSERT INTO public.job_board_postings (id, company_token, company, posted_at, effective_posted, missing_since, experience_band) VALUES
+    ('l1', 'levels', 'Levels', now() - interval '1 day', now() - interval '1 day', NULL, 'entry'),
+    ('l2', 'levels', 'Levels', now() - interval '2 days', now() - interval '2 days', NULL, 'entry'),
+    ('l3', 'levels', 'Levels', now() - interval '3 days', now() - interval '3 days', NULL, 'mid'),
+    ('l4', 'levels', 'Levels', now() - interval '4 days', now() - interval '4 days', NULL, 'unspecified'),
+    ('l5', 'levels', 'Levels', now() - interval '5 days', now() - interval '5 days', NULL, NULL),
+    ('l6', 'levels', 'Levels', now() - interval '1 day', now() - interval '1 day', now(), 'entry'),
+    ('l7', 'levels', 'Levels', now() - interval '40 days', now() - interval '40 days', NULL, 'entry');
 `;
 
 let db: PGlite;
@@ -98,6 +109,7 @@ interface Fact {
   fields: Array<{ category: string; n: number }>; open_n: number | null; open_at: string | Date | null;
   places: Array<{ place: string; n: number }>; newest_at: string | Date | null; posted_7d_n: number | null; posted_7d_capped: boolean | null;
   pay_currency: string | null; pay_range_n: number | null; pay_mid_min: number | null; pay_mid_max: number | null;
+  entry_n: number | null;
 }
 const facts = async (tokens: string[] | null, category: string | null = null, openFor: string[] | null = null) =>
   (await db.query<Fact>("SELECT * FROM public.get_company_directory_facts($1::text[], $2, $3::text[])", [tokens, category, openFor])).rows;
@@ -249,6 +261,19 @@ describe("what a tile's insight line reads", () => {
     const [i] = await facts(["insight"]);
     // USD minimums 90k, 100k, 120k, 140k; maximums 110k, 140k, 160k, and 140k for the role with no maximum.
     expect(i).toMatchObject({ pay_currency: "USD", pay_range_n: 4, pay_mid_min: 110000, pay_mid_max: 140000 });
+  });
+
+  it("counts the early-career roles among the roles read: entry only, never unspecified or unclassified", async () => {
+    const [l] = await facts(["levels"]);
+    expect(l).toMatchObject({ read_n: 5, entry_n: 2 });
+  });
+
+  it("a board none of whose read roles is early-career answers 0, and a board with nothing read answers no count", async () => {
+    const [a] = await facts(["acme"]);
+    expect(a.entry_n).toBe(0);
+    const [u] = await facts(["undated"]);
+    expect(u.read_n).toBe(0);
+    expect(u.entry_n).toBeNull();
   });
 
   it("a board that states no pay has no range at all", async () => {

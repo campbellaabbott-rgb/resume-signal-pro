@@ -927,6 +927,7 @@ export { count as fmtCount, money as fmtMoney, date as fmtDate } from "../src/li
 export { studyBasisLine, studyFaqs } from "../src/lib/score-study";
 export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCAN_SIGNED_IN_PER_DAY } from "../src/config/scan-allowance";
 export { fieldWeeks } from "../src/lib/field-weeks";
+export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
 `));
   const bundle = OUT ? join(OUT, ".prerender-data.mjs") : join(root, "scripts", ".prerender-data.mjs");
   execSync(`npx esbuild "${entry}" --bundle --format=esm --outfile="${bundle}" --log-level=error`, { cwd: root, stdio: "inherit" });
@@ -5262,8 +5263,15 @@ export { fieldWeeks } from "../src/lib/field-weeks";
           <p class="text-muted-foreground mb-4">The server your agent talks to is not at this URL. This is the address it needs:</p>
           ${mcpUrl ? `<p class="text-sm mb-2"><code>${h(mcpUrl)}</code></p>` : ""}
           <p class="text-sm text-muted-foreground">${h(D.MCP_SERVER_ADDRESS_NOTE)}</p>
-          <p class="text-sm mt-6"><a href="/agents" class="text-primary underline">How to connect your agent, app by app →</a></p>`,
+          <p class="text-sm mt-6"><a href="/agents" class="text-primary underline">How to connect your agent, app by app →</a></p>
+          <p class="text-sm mt-2"><a href="/docs/mcp" class="text-primary underline">Read the MCP server docs →</a></p>`,
       });
+
+      // THE MCP DOCS (feat/1227-mcp-docs): the same pages /docs and /docs/mcp
+      // render, from src/data/mcp-docs (the server's own answers) and the en shard.
+      const ha = (s) => h(s).replace(/"/g, "&quot;");
+      write({ path: "/docs", ...D.docsHubBakePage(ha) });
+      if (mcpUrl) write({ path: "/docs/mcp", ...D.docsMcpBakePage(ha, mcpUrl) });
     }
 
     // FREELANCE BOOST IS NO LONGER SOLD (wave 4: _shared/product-cuts.ts,

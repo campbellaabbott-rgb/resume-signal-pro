@@ -34,6 +34,7 @@ Prices are in USD; days are UTC days. The same figures are on [/pricing](https:/
 
 ## Free tools
 
+- [MCP server docs](https://resumebooster.work/docs/mcp): every tool with its inputs, answer shape and an example, the free and keyed limits, every refusal and its fix.
 - [Free resume scan](https://resumebooster.work/resume-checker): Full diagnostic report within 90 seconds — score with audit trail, weakest bullets graded and rewritten, recruiter panel, interview questions the resume will trigger, ATS vendor checks.
 - [Resume checker](https://resumebooster.work/resume-checker), [ATS resume test](https://resumebooster.work/ats-resume-test), [Resume score](https://resumebooster.work/resume-score): The same scanner under the query each visitor asked — each page answers its own FAQs.
 - [Revisar currículum (español)](https://resumebooster.work/es/revisar-curriculum): Native Spanish resume checking — the engine detects Spanish terms, titles, and certifications directly.
