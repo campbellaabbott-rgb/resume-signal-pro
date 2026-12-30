@@ -781,9 +781,10 @@ export function ResumeUploader({
                 onDrop={handleDrop}
                 className={cn(
                   "relative rounded-2xl bg-card/50 backdrop-blur-sm p-6 sm:p-8 text-center cursor-pointer border-2 border-dashed transition-all duration-300",
+                  // Dragged over, the zone lights: primary border, tint and the glow.
                   dragOver 
-                    ? "border-primary bg-primary/5 scale-[1.01]" 
-                    : "border-border/50 hover:border-primary/40 hover:bg-card/80 active:bg-card/90",
+                    ? "border-primary bg-primary-tint shadow-glow scale-[1.01]" 
+                    : "border-border-strong shadow-highlight hover:border-primary/50 hover:bg-card/80 active:bg-card/90",
                   uploadReady && "border-success/50 bg-success/5"
                 )}
               >

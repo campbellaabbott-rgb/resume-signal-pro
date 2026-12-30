@@ -8,6 +8,19 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.121
+
+Free jobs, round 2, 2026-12-30 (feat/1229-free-jobs-r2), on .120 (merged, not yet deployed: deploying .121 deploys .120's
+work-mode fix too, and its migration 20261227140000 still waits for a serving build of .120 or later). No migration.
+Only sources.ts and this constant changed in job-board; layoff-filings carries the same catalogue copy as 2026-12-29.1.
+- 4 boards appended after .119's last (44,623 to 44,627; src/test/fixtures/board-1229-free-jobs.json): Optimal Care -
+  Evergreen (Greenhouse, home health in IN/MI/OH, 49 jobs in the window), Mountain State Oral & Facial Surgery
+  (Workable, 16), Town & Country Animal Hospital (Greenhouse, 3) and Cogent Analytics (Lever, 62), which recruits for its
+  clients and carries the agency label. Each was read once on 2026-12-30, at least 3.3 s apart, no 429 or challenge.
+- Three of the census's seven were not added: Link Rehab and Wellness, Serene Home Nursing Agency and Scismic have no
+  posting dated in the last 30 days, so the fence would serve none of them.
+- Upload tally: 4,439,675 bytes, 325 under the 4,440,000 trigger (the appends cost 388 bytes).
+
 ## 2026-09-09.120
 
 A title that says NON-REMOTE beats a location that says Remote (fix/1227-remote-negated-title), on .119.
@@ -461,7 +474,7 @@ Ships:
 - Through _shared/model-spend-gate.ts only, one S9-001 line: analyze-linkedin-profile, application-fit, free-keyword-scan, free-keyword-scan-stream, generate-application-answers, generate-apply-package, generate-ats-defense, generate-career-path, generate-career-snapshot, generate-cover-letter, generate-cover-letter-stream, generate-elevator-pitch, generate-freelance-boost, generate-graduate-gameplan, generate-interview-coach, generate-keyword-fix, generate-premium-package, generate-premium-package-stream, generate-product-preview, generate-recruiter-view, generate-resume-roast, generate-summary, generate-tailored-resume, import-freelance-profile, job-fit, nl-search, parse-resume-structured, test-ai-fallback.
 - Fourteen migrations, 20261103100000 to 20261103240000.
 - A frontend publish, which the merge into main makes by itself.
-- Generate the deploy message over the whole branch at the merge commit (scripts/deploy-ledger.mjs --message). On the merge day src/config/seller.ts PRIVACY_LAST_UPDATED must read that day (UTC), or the ledger refuses the message; it reads 2026-12-28 now. Plan the merge and the paste for that UTC day: past it, another date commit must land before the message can be made, while the pages are already public.
+- Generate the deploy message over the whole branch at the merge commit (scripts/deploy-ledger.mjs --message). On the merge day src/config/seller.ts PRIVACY_LAST_UPDATED must read that day (UTC), or the ledger refuses the message; it reads 2026-12-30 now. Plan the merge and the paste for that UTC day: past it, another date commit must land before the message can be made, while the pages are already public.
 
 APPLY ORDER. All fourteen go in step 1, before the functions, in filename order. None waits for a function.
 - 20261103100000 an affiliate buying under an alias of their own address earns nothing.

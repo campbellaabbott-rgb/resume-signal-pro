@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-29",
-  "files": 373,
-  "elements": 1528,
+  "generated": "2026-12-30",
+  "files": 386,
+  "elements": 1584,
   "silent": 0,
   "by_kind": {
     "unrecorded": 0,
@@ -66,11 +66,12 @@
       "reason": "Résumé content (where a person worked): never recorded, by the legal line (C-05)."
     }
   ],
-  "valued": 16,
+  "valued": 17,
   "valued_files": [
     "src/components/JobsCommandPalette.tsx",
     "src/components/account/CompaniesYouFollow.tsx",
     "src/components/account/MorningQueuePanel.tsx",
+    "src/components/companies/DirectoryControls.tsx",
     "src/components/home/HomeSearchHero.tsx",
     "src/components/jobs/company/CompanyEmptyState.tsx",
     "src/pages/Explore.tsx",

@@ -101,6 +101,11 @@ export const CLIENT_CALLABLE: AllowedFunction[] = [
   // verify section 80 also asks it with the publishable key.
   since("20261012110100", A("public.get_employer_perks(text)", "src/components/jobs/CompanyPerks.tsx",
     "aggregates: one board's published perk rows -- k of n readable postings per country, one quoted benefits line and the id of the still-serving posting it came from, the statutory note where one exists, and why a board shows none")),
+  // Opened by the census re-issue that names it (feat/1227-companies-insights):
+  // the /companies directory's per-board facts, read from at most 400 of each
+  // board's newest dated open roles, for at most 60 boards a call.
+  since("20261227150000", A("public.get_company_directory_facts(text[],text,text[])", "src/components/companies/use-directory-facts.ts",
+    "aggregates: per board, counts of its newest dated open roles by work mode and stating pay, its most common field and three most common countries, the staffing flag, in field mode the board's open-role count in that field, and for the tile boards it names the board's open-role count under the serving predicate")),
 
   // ── the owner's tooling, run with the publishable key (verify-deploy, smoke, scan-trends)
   // The two board-meter readers and get_cron_health stay open ONLY because

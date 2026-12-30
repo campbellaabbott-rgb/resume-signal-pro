@@ -473,15 +473,15 @@ export default function DataApi() {
 
       <main className="min-h-screen pt-20">
         {/* Hero */}
-        <section className="py-16 md:py-24 bg-gradient-to-b from-primary/5 via-background to-background">
+        <section className="py-16 md:py-24">
           <div className="container">
             <div className="max-w-3xl mx-auto text-center">
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
                 <Database className="w-4 h-4 text-primary" />
                 <span className="text-sm font-medium text-primary">Hiring Data &amp; API</span>
               </div>
-              <h1 className="text-4xl md:text-5xl font-bold mb-6">
-                The job-posting dataset that tracks <span className="text-primary">what actually happens</span>
+              <h1 className="type-display text-gradient-fade mb-6">
+                The job-posting dataset that tracks <span className="text-gradient">what actually happens</span>
               </h1>
               <p className="text-xl text-muted-foreground mb-8">
                 Most job data stops at "posted." Ours follows every posting to the end: when it closed, whether it was
@@ -489,17 +489,17 @@ export default function DataApi() {
                 companies' own official career sites and {auditCopy.hero}.
               </p>
               <div className="flex flex-wrap justify-center gap-4 text-sm">
-                <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-card border border-border">
+                <div className="stat-chip px-4 py-2">
                   <span className="font-bold text-foreground">{fmt(stats?.total_open)}</span>
                   <span className="text-muted-foreground">open postings tracked now</span>
                 </div>
-                <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-card border border-border">
+                <div className="stat-chip px-4 py-2">
                   <span className="font-bold text-foreground">{fmt(stats?.total_company_names ?? stats?.total_companies)}</span>
                   <span className="text-muted-foreground">
                     {stats?.total_company_names ? "companies" : "employer feeds"}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-card border border-border">
+                <div className="stat-chip px-4 py-2">
                   <span className="font-bold text-foreground">{fmt(stats?.closed_90d)}</span>
                   {/* 90 was the REQUESTED window; the log began 2026-07-14. The
                       same payload carries the real depth, so use it and never

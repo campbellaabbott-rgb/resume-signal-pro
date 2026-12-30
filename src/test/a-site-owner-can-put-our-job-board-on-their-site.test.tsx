@@ -134,6 +134,8 @@ describe("the code a site owner pastes", () => {
 
 describe("public/embed.js", () => {
   const js = readFileSync("public/embed.js", "utf8");
+  // jsdom runs no module scripts; every browser the board runs in does, and embed.js checks (it keeps the link otherwise).
+  Object.defineProperty(HTMLScriptElement.prototype, "noModule", { configurable: true, value: false });
   it("reads the same attributes and class, and sends the same height message", () => {
     expect(js).toContain(`var ATTRS = ${JSON.stringify([...WIDGET_ATTRS]).replace(/,/g, ", ")};`);
     expect(js).toContain(`var CLASS = "${WIDGET_CLASS}";`);
@@ -155,12 +157,15 @@ describe("public/embed.js", () => {
     const wid = src0.searchParams.get("wid")!;
     const send = (origin: string, source: Window | null, height: number) =>
       window.dispatchEvent(new MessageEvent("message", { origin, source, data: { type: WIDGET_HEIGHT_MESSAGE, id: wid, height } }));
+    // Flat and hidden until its own frame speaks (the div's link shows meanwhile).
     send("https://evil.example", frames[0].contentWindow, 900);
-    expect(frames[0].style.height).toBe("360px");
+    expect(frames[0].style.height).toBe("0px");
+    expect(frames[0].style.visibility).toBe("hidden");
     send("https://resumebooster.work", frames[1].contentWindow, 900);
-    expect(frames[0].style.height).toBe("360px");
+    expect(frames[0].style.height).toBe("0px");
     send("https://resumebooster.work", frames[0].contentWindow, 512);
     expect(frames[0].style.height).toBe("512px");
+    expect(frames[0].style.visibility).toBe("visible");
     // A second copy of the script on the page mounts nothing twice.
     new Function(js)();
     expect(document.querySelectorAll("iframe")).toHaveLength(2);
@@ -230,8 +235,10 @@ describe("the ready-made boards", () => {
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (s: string) => { written.push(s); } } });
     render(<HelmetProvider><MemoryRouter><JobWidgetPage /></MemoryRouter></HelmetProvider>);
     const cards = Array.from(document.querySelectorAll("[data-ready-boards] [data-ready-board]"));
-    expect(cards).toHaveLength(1 + WIDGET_FIELDS.length);
+    // The general board, the second-chance employers' board (2026-12-28), then one per specialty.
+    expect(cards).toHaveLength(2 + WIDGET_FIELDS.length);
     expect(cards[0].getAttribute("data-ready-board")).toBe("General job board (every field)");
+    expect(cards[1].getAttribute("data-ready-board")).toBe("Second-chance employers (Second Chance Business Coalition)");
     const general = (cards[0].querySelector("textarea") as HTMLTextAreaElement).value;
     expect(general).not.toContain("data-field");
     expect(general).toContain('<script src="https://resumebooster.work/embed.js" async></script>');
@@ -255,7 +262,9 @@ describe("the site around it", () => {
     expect(readFileSync("src/components/Footer.tsx", "utf8")).not.toContain("/job-board-widget");
     expect(readFileSync("src/components/Header.tsx", "utf8")).toContain('{ to: "/job-board-widget", label: t("header.jobWidget", "Job board for your site"), icon: LayoutList }');
     // Nothing of ours inside someone else's page but the board.
-    expect(readFileSync("src/main.tsx", "utf8")).toContain('if (!window.location.pathname.startsWith("/embed/"))');
+    const main = readFileSync("src/main.tsx", "utf8");
+    expect(main).toContain("const embedded = /^\\/embed\\//i.test(window.location.pathname);");
+    expect(main).toContain("if (!embedded) {");
     expect(readFileSync("src/components/FloatingHelpButton.tsx", "utf8")).toContain('if (pathname.startsWith("/embed/")) return null;');
   });
 });

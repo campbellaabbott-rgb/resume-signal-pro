@@ -9,13 +9,13 @@ import { cn } from "@/lib/utils";
  * colour; this stays so the existing callers keep rendering.
  */
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+  "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-primary-tint text-primary",
-        secondary: "border-transparent bg-muted text-foreground",
-        destructive: "border-transparent bg-destructive-tint text-destructive",
+        default: "border-primary/25 bg-primary-tint text-primary",
+        secondary: "border-border bg-muted text-foreground",
+        destructive: "border-destructive/25 bg-destructive-tint text-destructive",
         outline: "border-border-strong text-foreground",
       },
     },
