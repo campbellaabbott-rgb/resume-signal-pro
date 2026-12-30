@@ -598,3 +598,93 @@ Left open: the accounts branch's by-browser erase and export (round-4 review HIG
 - Results, 2026-12-30: the round-4, round-5 and privacy tests plus the 8 regression files gave 11 files and 129 tests,
   all passing. The 5 other client files that touch core.ts gave 89 tests, all passing. `deno check
   supabase/functions/track-event/index.ts` is clean.
+
+## Round 6: outcomes checked against their own tables (2026-12-30)
+
+Branch `feat/1230-analytics-r6`, on main after PR #196. Migration `20261230160000_outcomes_checked_against_their_own_tables.sql`
+(new; 20261228100000 is not edited). analytics-dashboard `2026-12-30.1`. track-event is unchanged.
+
+**The reader.** `analytics_outcomes_reconcile(p_from, p_to)` is service role only, revoked from PUBLIC, anon and
+authenticated by name and absent from the client-callable list. For each outcome the dashboard shows it returns
+`{key, label, kind, dashboard_n, source_n, diff = dashboard − source, status, error, basis {dashboard, source}, extra}`.
+The status is one of `match`, `differ`, `no_source` or `failed`. The dashboard side is read through the dashboard's own
+readers: `analytics_overview` with no filter (so Humans only, like the cards) and `analytics_existing`. A fault in a
+reader therefore shows up as a difference. Each outcome is computed in its own exception block, so one failure never
+blanks the others. It returns counts only.
+
+| key | kind | dashboard side | its own table |
+|---|---|---|---|
+| sign_ups_card, sign_ups_days | card | Sign-ups card; the sparkline's owner-day rows summed | auth.users created in the range |
+| sign_up_events | events | members with a sign_up event, each once (extra: events, accounts with or without an event) | auth.users created in the range |
+| checkouts_card | card | Checkouts started list, Starts summed (the list holds at most 200 rows) | checkout_starts |
+| purchases | events | conversion_funnel/purchase_completed rows in ab_test_events (extra: test-session rows, what the 500-group list shows) | paid Stripe sessions in webhook_events, one per session at its first paid event, test mode left out (extra: test mode left out, refunded or disputed since) |
+| upgrades | events | product_conversion/pro rows in ab_test_events | paid sessions whose product is pro_subscription |
+| purchases_in_visits | events | `funnel:conversion_funnel.purchase_completed` visitor events, one per Stripe session | paid one-time sessions |
+| fits | events | Check fits card (check_fit_scored) | **none**: job-fit keeps no row per score. Its only trace is the rate_limits allowance counter, reset each window and swept after 24 h |
+| applies | events | Apply clicks card | job_board_search_clicks of kind apply (robots included) |
+| tracker_card | card | Tracker stages, Added in range summed | user_applications created |
+| tracker_from_postings | events | job_saved + applied_marked | user_applications created with a job_id |
+| email_alerts_card | card | job alerts, Created in range summed | job_alerts created |
+| alert_requests, alert_confirmations | events | `funnel:job_board.alert_sent_*` and `.alert_confirmed` | job_alerts created and confirmed_at (asking again for the same search updates the row) |
+| saved_searches_card, saved_search_events | card, events | Saved searches created; saved_search_created events | user_job_searches created |
+
+**The panel.** "Outcomes checked against their own tables" sits in Data quality under Capture health. It is fetched on
+its own (`view: "outcomes"`, not part of `all`), so a slow check never holds up the page. It shows one row per outcome:
+the dashboard number, the table's number, the signed difference (0 included, with its share of the table), the status
+in words and both bases. A card that differs from its table gets a red "a reader fault" label and a `role=alert`
+banner, unless the card's list is capped and falls short of the table, which is labelled as a cap instead. The panel
+has a state each for loading, failed (with Try again), not on the server, migration not applied, and an answer with no
+row. Its "Data as of" time is its own answer's `as_of`. The owner UI is English-only, as in rounds 2 to 5, so no locale
+strings were added.
+
+| id | sev | finding | fix |
+|---|---|---|---|
+| R6-01 | MEDIUM | "Check fit" counted two ways. The card and the trend counted `check_fit_scored`. The search-terms table (`analytics_searches` terms.fits), the conversion tables (`analytics_conversion.fitted`, `analytics_insights` by_source/by_country) and time to value counted **every** `check_fit_*` event. A check the allowance refused (`_limited`), one that failed, or one with nothing to score (`_unscored`) showed as a Check fit and as reaching value. | The three readers are re-issued from v2 word for word, except that the rule is now `check_fit_scored`. The oracle follows (`oracle.ts`). The self-check refuses a reader still matching every `check_fit_*` event. The zero-search "what came next" keeps every check as "opened a job" on purpose, since an attempt is a next step. |
+| R6-02 | LOW | Timezone. The Sign-ups card's sparkline laid the server's New York days (v2, A-12) on the UTC day list and labelled them UTC. With a page zone other than the owner's, days fell off the line. | The KPI reads `sign_ups.tz`. The days are those of the server's zone over the range (`zoneDays`), labelled and chipped with that zone. An older server with no `tz` gets UTC days, as before. |
+| R6-03 | MEDIUM | The writer failed now and then. `analytics_mark_days` did `SELECT DISTINCT (day, 1, clock_timestamp())`, and clock_timestamp() is read per row. Two same-day instants a microsecond apart made two rows for one day, and `ON CONFLICT (day) DO UPDATE` then raised "cannot affect row a second time". Every batch calls it, so a multi-event batch failed about one run in seven here. track-event answered 500 and the page re-sent. Found by this round's seeded test flaking. | The days are made distinct first and stamped after. Same signature and answer; track-event is unchanged. A self-check (rolled back) and a test run 30 × 2,000 instants and 10 × 40-event batches. |
+| R6-04 | — (review M-1) | Purchases and upgrades read their dashboard number from `analytics_existing.ab_events`, which keeps only the 500 largest groups. Purchases (a few events) sort last and are dropped first, which would show a false "differ". | They are counted from ab_test_events itself. What the list shows is kept as `extra.shown_in_funnel_table`. Test-session rows (`cs_test_`) on the dashboard side are counted in `extra` (review L-4). |
+
+Not treated as mismatches, with the reason:
+- `overview.sign_ups` and the series/rollup `sign_ups` count sign_up **events**: two tabs give two. No card shows them.
+  The Sign-ups card is auth.users, and the reconciler's sign_up_events row counts members once and shows the event count
+  beside it.
+- No owner or test-account exclusion exists anywhere in the analytics tables, so none was invented here. Robots are out
+  of every events-side number (Humans only), and Stripe test mode is out of every source-side number.
+
+### Round 6 review (independent, 2026-12-30)
+A fresh reviewer, given only the diff, found 0 HIGH, 3 MEDIUM and 7 LOW.
+- **M-1** (500-group cut): fixed, see R6-04.
+- **M-3** (sparkline with a page zone other than the owner's): fixed in R6-02, using the server zone's own days, with a
+  Tokyo test.
+- **M-2** (card rows recount with the same SQL as the reader, so they cannot catch a fault in it): answered and the
+  copy corrected. A card row checks that the reader's answer, as the page receives it, is what the table holds. That
+  covers caps, a wrong column, a key that goes missing, and future changes to the reader. It does not check how the page
+  draws that answer. The panel now says "recounted" and "checks the server's answer, not how the page draws it". The
+  page's own day totals are checked in the Overview (`dayTotalsCheck`).
+- **L-4** (test-mode rows on the dashboard side): counted in `extra`.
+- **L-5** (sign_up_events basis misdescribed the conversion table): basis corrected.
+- **L-8** (a capped list read as a reader fault): labelled as a cap now.
+- **L-9** (the panel showed the wrong fetch's time): now its own `as_of`.
+- **L-10** (redelivery case wording, and missing cap, zone and test-session cases): comment corrected and cases added.
+- **L-6** (a function-level `statement_timeout` does not bound the RPC's own statement): the same as every v2 reader.
+  The edge function's call is bounded by the role's timeout. Left as is.
+- **L-7** (SQLERRM in a failed row may echo a value): left as is. It is owner-only behind the admin key, and a failed
+  row must say why. The message is cut to 300 characters.
+
+### Tests (round 6)
+- `src/test/analytics-v2-data/each-outcome-equals-its-own-table.test.ts` (PGlite: v1, v2 ×2, R6 ×2). It covers:
+  - an empty database (16 outcomes; cards 0 = 0; no table said as no table, never 0);
+  - a seeded range with known differences: a second tab's sign_up, a robot's apply, two paid events for one session, a
+    test-mode session, an unpaid session, a session first paid before the range, a refund, an alert asked for twice;
+  - counts only;
+  - a failing reader marking only its own rows;
+  - a capped list;
+  - the 500-group cut;
+  - a reversed range;
+  - client roles refused;
+  - R6-01 across searches, conversion and insights;
+  - R6-03.
+- `src/test/analytics-v2-ui/the-outcomes-check-shows-every-difference-in-every-state.test.tsx`: the panel in every state
+  (full, one row, empty, huge, failed with retry, no view, not applied, slow, capped), plus R6-02 (owner zone, Tokyo, UTC).
+- `db.ts` applies R6 after v2, so every v2-data test runs on it. `oracle.ts` carries R6-01. The dashboard view test
+  pins build 2026-12-30.1 and finds every reader in v1 + v2 + R6.
