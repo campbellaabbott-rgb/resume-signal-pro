@@ -15,6 +15,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { STAND_INS, migrationSql } from "./analytics-1227/db";
+import { SUPABASE_DEFAULTS } from "./helpers/supabase-defaults";
 import { parseMyActivity } from "@/lib/my-activity";
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 180_000 });
@@ -106,7 +107,7 @@ describe("account_my_activity", () => {
   it("before the analytics tables exist it answers 'not available', never an empty record", async () => {
     const bare = new PGlite();
     try {
-      await bare.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA auth; ${AUTH_UID}`);
+      await bare.exec(`${SUPABASE_DEFAULTS} CREATE SCHEMA auth; ${AUTH_UID}`);
       await bare.exec(READER);
       await bare.query("SELECT set_config('request.jwt.claim.sub', $1, false)", [A]);
       const r = (await bare.query<{ r: unknown }>("SELECT public.account_my_activity() AS r")).rows[0].r;
