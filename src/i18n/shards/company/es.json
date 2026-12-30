@@ -205,7 +205,14 @@
       "sortColumn": "Ordenar por {{column}}",
       "knownBasisCount": "Los puestos abiertos son el último recuento de la bolsa.",
       "knownBasisRead": "El área, la parte en remoto y el salario se leen de los puestos abiertos fechados más recientes de cada empleador, hasta {{max}} por empleador.",
-      "statWeekCappedGroupBasis": "En al menos uno de sus portales, cada uno de los {{max}} puestos abiertos más recientes que leímos se publicó en los últimos {{days}} días, así que entre todos sus portales la semana suma al menos {{n}}. Leído {{ago}}."
+      "statWeekCappedGroupBasis": "En al menos uno de sus portales, cada uno de los {{max}} puestos abiertos más recientes que leímos se publicó en los últimos {{days}} días, así que entre todos sus portales la semana suma al menos {{n}}. Leído {{ago}}.",
+      "sortEntry": "Mayor proporción para principiantes",
+      "filterEntry": "Tienen puestos para principiantes",
+      "lineEntry": "Para principiantes: {{k}} de sus {{n}} puestos más recientes",
+      "lineEntryBasis": "Puestos que leemos como de nivel inicial entre sus {{n}} puestos abiertos fechados más recientes, leído {{ago}}: un requisito indicado de {{years}} años como máximo, o prácticas, trainee, aprendiz, junior, graduado o nivel inicial en el título. Es nuestra lectura, no la etiqueta del empleador; un puesto que no dice ninguna de las dos cosas no se cuenta, así que puede haber más.",
+      "entryLink": "Verlos",
+      "entryLinkLabel": "Ver puestos para principiantes en {{company}}",
+      "colEntry": "Nivel inicial"
     },
     "facts": {
       "countriesLabel": "La mayoría de las vacantes en",

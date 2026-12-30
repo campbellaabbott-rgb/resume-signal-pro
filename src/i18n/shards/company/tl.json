@@ -191,7 +191,14 @@
       "sortColumn": "Ayusin ayon sa {{column}}",
       "knownBasisCount": "Ang bilang ng bukas na role ay ang huling bilang ng board.",
       "knownBasisRead": "Ang larangan, bahaging remote at sahod ay binasa mula sa pinakabagong may-petsang bukas na role ng bawat employer, hanggang {{max}} bawat isa.",
-      "statWeekCappedGroupBasis": "Sa kahit isa sa mga board nito, bawat isa sa {{max}} pinakabagong bukas na role na binasa namin ay na-post sa huling {{days}} araw, kaya sa lahat ng board nito ang linggo ay may hindi bababa sa {{n}}. Binasa {{ago}}."
+      "statWeekCappedGroupBasis": "Sa kahit isa sa mga board nito, bawat isa sa {{max}} pinakabagong bukas na role na binasa namin ay na-post sa huling {{days}} araw, kaya sa lahat ng board nito ang linggo ay may hindi bababa sa {{n}}. Binasa {{ago}}.",
+      "sortEntry": "Pinakamalaking bahaging pang-baguhan",
+      "filterEntry": "May role na pang-baguhan",
+      "lineEntry": "Pang-baguhan: {{k}} sa {{n}} pinakabagong role nito",
+      "lineEntryBasis": "Mga role na binabasa naming pang-baguhan sa {{n}} pinakabagong may-petsang bukas na role nito, binasa {{ago}}: nakasaad na kailangan ang hindi hihigit sa {{years}} taon, o intern, trainee, apprentice, junior, graduate o entry-level sa titulo. Pagbasa namin ito, hindi label ng employer; hindi binibilang ang role na walang sinasabing alinman, kaya maaaring may higit pa.",
+      "entryLink": "Tingnan",
+      "entryLinkLabel": "Tingnan ang mga role na pang-baguhan sa {{company}}",
+      "colEntry": "Pang-baguhan"
     },
     "facts": {
       "countriesLabel": "Karamihan ng role sa",

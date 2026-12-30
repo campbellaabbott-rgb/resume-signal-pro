@@ -34,6 +34,8 @@ describe("reading a facts row", () => {
       topField: "engineering", topFieldN: 3, countries: [{ country: "US", n: 7 }, { country: "GB", n: 2 }], readAt: NOW,
       fields: [], openN: null, openAt: null,
       places: [], newestAt: null, posted7d: null, posted7dCapped: false, payRange: null,
+      // No entry_n in the row (a reader from before round 8): no count, never 0.
+      entry: null,
     });
   });
 

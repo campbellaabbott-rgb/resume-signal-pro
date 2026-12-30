@@ -191,7 +191,14 @@
       "sortColumn": "Sorteren op {{column}}",
       "knownBasisCount": "Het aantal open vacatures is de laatste telling van de vacaturebank.",
       "knownBasisRead": "Vakgebied, aandeel op afstand en salaris worden gelezen uit de nieuwste gedateerde open vacatures van elke werkgever, tot {{max}} per werkgever.",
-      "statWeekCappedGroupBasis": "Op minstens één van de borden is elk van de {{max}} nieuwste open vacatures die we lazen in de laatste {{days}} dagen geplaatst, dus over al die borden telt de week er minstens {{n}}. Gelezen {{ago}}."
+      "statWeekCappedGroupBasis": "Op minstens één van de borden is elk van de {{max}} nieuwste open vacatures die we lazen in de laatste {{days}} dagen geplaatst, dus over al die borden telt de week er minstens {{n}}. Gelezen {{ago}}.",
+      "sortEntry": "Grootste aandeel voor starters",
+      "filterEntry": "Vacatures voor starters hebben",
+      "lineEntry": "Starters: {{k}} van de {{n}} nieuwste vacatures",
+      "lineEntryBasis": "Vacatures die wij lezen als startersfunctie, van de {{n}} nieuwste gedateerde open vacatures, gelezen {{ago}}: een opgegeven eis van hoogstens {{years}} jaar, of stage, trainee, leerling, junior, afgestudeerde of starter in de titel. Onze lezing, niet het label van de werkgever; een vacature die geen van beide noemt telt niet mee, dus het kunnen er meer zijn.",
+      "entryLink": "Bekijken",
+      "entryLinkLabel": "Bekijk vacatures voor starters bij {{company}}",
+      "colEntry": "Starters"
     },
     "facts": {
       "countriesLabel": "De meeste vacatures in",

@@ -205,7 +205,14 @@
       "sortColumn": "Ordenar por {{column}}",
       "knownBasisCount": "As vagas abertas são a última contagem do quadro.",
       "knownBasisRead": "Área, parcela remota e salário são lidos das vagas abertas datadas mais recentes de cada empregador, até {{max}} cada.",
-      "statWeekCappedGroupBasis": "Em pelo menos um dos seus quadros, cada uma das {{max}} vagas abertas mais recentes que lemos foi publicada nos últimos {{days}} dias, então, somando os quadros, a semana tem pelo menos {{n}}. Lido {{ago}}."
+      "statWeekCappedGroupBasis": "Em pelo menos um dos seus quadros, cada uma das {{max}} vagas abertas mais recentes que lemos foi publicada nos últimos {{days}} dias, então, somando os quadros, a semana tem pelo menos {{n}}. Lido {{ago}}.",
+      "sortEntry": "Maior parcela para início de carreira",
+      "filterEntry": "Têm vagas de início de carreira",
+      "lineEntry": "Início de carreira: {{k}} das {{n}} vagas mais recentes",
+      "lineEntryBasis": "Vagas que lemos como de início de carreira entre as {{n}} vagas abertas datadas mais recentes, lido {{ago}}: um requisito informado de no máximo {{years}} anos, ou estágio, trainee, aprendiz, júnior, recém-formado ou nível inicial no título. É a nossa leitura, não o rótulo do empregador; uma vaga que não diz nenhum dos dois não é contada, então pode haver mais.",
+      "entryLink": "Ver vagas",
+      "entryLinkLabel": "Ver vagas de início de carreira na {{company}}",
+      "colEntry": "Início de carreira"
     },
     "facts": {
       "countriesLabel": "A maioria das vagas em",

@@ -191,7 +191,14 @@
       "sortColumn": "Nach {{column}} sortieren",
       "knownBasisCount": "Die Zahl offener Stellen stammt aus der letzten Zählung der Börse.",
       "knownBasisRead": "Fachgebiet, Remote-Anteil und Gehalt werden aus den neuesten datierten offenen Stellen jedes Arbeitgebers gelesen, je bis zu {{max}}.",
-      "statWeekCappedGroupBasis": "Auf mindestens einer seiner Börsen wurde jede der {{max}} neuesten gelesenen offenen Stellen in den letzten {{days}} Tagen veröffentlicht, über alle Börsen hinweg sind es in der Woche also mindestens {{n}}. Gelesen {{ago}}."
+      "statWeekCappedGroupBasis": "Auf mindestens einer seiner Börsen wurde jede der {{max}} neuesten gelesenen offenen Stellen in den letzten {{days}} Tagen veröffentlicht, über alle Börsen hinweg sind es in der Woche also mindestens {{n}}. Gelesen {{ago}}.",
+      "sortEntry": "Größter Anteil für Berufseinsteiger",
+      "filterEntry": "Stellen für Berufseinsteiger haben",
+      "lineEntry": "Berufseinstieg: {{k}} von seinen {{n}} neuesten Stellen",
+      "lineEntryBasis": "Stellen, die wir als Berufseinstieg lesen, unter seinen {{n}} neuesten datierten offenen Stellen, gelesen {{ago}}: eine angegebene Anforderung von höchstens {{years}} Jahren oder Praktikum, Trainee, Ausbildung, Junior, Absolvent oder Einstieg im Titel. Unsere Lesart, nicht die Bezeichnung des Arbeitgebers; eine Stelle, die keins davon nennt, wird nicht gezählt, es können also mehr sein.",
+      "entryLink": "Ansehen",
+      "entryLinkLabel": "Stellen für Berufseinsteiger bei {{company}} ansehen",
+      "colEntry": "Berufseinstieg"
     },
     "facts": {
       "countriesLabel": "Die meisten Stellen in",

@@ -4,7 +4,8 @@
  * Read from the board's newest dated open roles (at most DIRECTORY_READ_MAX,
  * get_company_directory_facts): the remote share, the share stating pay,
  * how many were posted in the last 7 days, the most common places, the
- * posted-pay range and the newest role's date. Every figure prints only
+ * posted-pay range, the early-career count (round 8) and the newest role's
+ * date. Every figure prints only
  * when its reader answered and its base is big enough (TILE_MIN_READ roles
  * for a share or a place, PAY_RANGE_MIN_N for a pay range); nothing prints
  * as 0 for want of an answer. A board name two hiring systems share prints
@@ -13,12 +14,20 @@
  * THE BASIS. Each figure is a button that opens a tooltip naming what was
  * counted, over how many roles, and when; the same sentence is the
  * button's accessible description, so a screen reader hears it too.
+ *
+ * EARLY-CAREER (hasEntryRoles): "Early-career: K of its N newest roles",
+ * printed only when K > 0 over at least TILE_MIN_READ roles read, with a
+ * link to the same board's roles filtered to the entry band (/jobs
+ * ?experience=entry), the band the reader counts. The basis says it is our
+ * reading of titles and stated years, not the employer's label, and that it
+ * can undercount; it is never a grade of the employer.
  */
 import { useId, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ago as fmtAgo, count as fmtCount, money as fmtMoney, percent as fmtPercent } from "@/lib/format";
-import { DIRECTORY_READ_MAX, PAY_RANGE_MIN_N, TILE_MIN_READ, shareOf, type BoardFacts } from "./directory-model";
+import { DIRECTORY_READ_MAX, PAY_RANGE_MIN_N, TILE_MIN_READ, hasEntryRoles, shareOf, type BoardFacts } from "./directory-model";
 
 function Basis({ children, basis, className }: { children: ReactNode; basis: string; className?: string }) {
   const id = useId();
@@ -39,7 +48,16 @@ function Basis({ children, basis, className }: { children: ReactNode; basis: str
   );
 }
 
-export function TileInsights({ facts, stats = true }: { facts: BoardFacts | null; stats?: boolean }) {
+export interface EntryLink {
+  /** The board's roles in the entry band: rolesHref(scope, { experience: "entry" }). */
+  href: string;
+  /** The company's name, for the link's accessible name. */
+  company: string;
+  /** Click attributes (clickAttrs) the page's analytics read. */
+  attrs?: Record<string, string>;
+}
+
+export function TileInsights({ facts, stats = true, entryLink = null }: { facts: BoardFacts | null; stats?: boolean; entryLink?: EntryLink | null }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "en";
   if (!facts || facts.read <= 0) return null;
@@ -51,6 +69,7 @@ export function TileInsights({ facts, stats = true }: { facts: BoardFacts | null
   const week = facts.posted7d;
   const places = enough ? facts.places.slice(0, 2) : [];
   const range = facts.payRange && facts.payRange.n >= PAY_RANGE_MIN_N ? facts.payRange : null;
+  const entry = hasEntryRoles(facts) ? facts.entry : null;
 
   const cells = stats
     ? [
@@ -91,6 +110,11 @@ export function TileInsights({ facts, stats = true }: { facts: BoardFacts | null
         : t("companyProfile.directory.linePay", "Posted pay {{lo}}–{{hi}} a year", { lo: fmtMoney(range.lo, range.currency, { lng: lang, compact: true }), hi: fmtMoney(range.hi, range.currency, { lng: lang, compact: true }) }),
       basis: t("companyProfile.directory.linePayBasis", "The median stated annual minimum and the median stated annual maximum of {{k}} roles stating pay in {{currency}}, among its {{n}} newest dated open roles, read {{ago}}. Not an offer and not a typical salary.", { k: fmtCount(range.n, { lng: lang }), currency: range.currency, n, ago }),
     } : null,
+    entry !== null ? {
+      key: "entry",
+      text: t("companyProfile.directory.lineEntry", "Early-career: {{k}} of its {{n}} newest roles", { k: fmtCount(entry, { lng: lang }), n }),
+      basis: t("companyProfile.directory.lineEntryBasis", "Roles we read as early-career among its {{n}} newest dated open roles, read {{ago}}: a stated requirement of at most {{years}} years, or intern, trainee, apprentice, junior, graduate or entry-level in the title. Our reading, not the employer's label; a role that says neither is not counted, so there may be more.", { n, ago, years: fmtCount(2, { lng: lang }) }),
+    } : null,
     facts.newestAt ? {
       key: "newest",
       text: t("companyProfile.directory.lineNewest", "Newest role posted {{ago}}", { ago: fmtAgo(facts.newestAt, { lng: lang }) }),
@@ -117,9 +141,24 @@ export function TileInsights({ facts, stats = true }: { facts: BoardFacts | null
         {lines.length > 0 ? (
           <ul className="mt-2 space-y-1 text-meta text-muted-foreground">
             {lines.map((l) => (
-              <li key={l.key} className="min-w-0 truncate" data-tile-line={l.key}>
-                <Basis basis={l.basis}>{l.text}</Basis>
-              </li>
+              l.key === "entry" && entryLink ? (
+                <li key={l.key} className="flex min-w-0 flex-wrap items-baseline gap-x-2" data-tile-line={l.key}>
+                  <Basis basis={l.basis} className="min-w-0 truncate">{l.text}</Basis>
+                  <Link
+                    to={entryLink.href}
+                    className="shrink-0 rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11"
+                    aria-label={t("companyProfile.directory.entryLinkLabel", "See early-career roles at {{company}}", { company: entryLink.company })}
+                    data-tile-entry-link=""
+                    {...(entryLink.attrs ?? {})}
+                  >
+                    {t("companyProfile.directory.entryLink", "See them")}
+                  </Link>
+                </li>
+              ) : (
+                <li key={l.key} className="min-w-0 truncate" data-tile-line={l.key}>
+                  <Basis basis={l.basis}>{l.text}</Basis>
+                </li>
+              )
             ))}
           </ul>
         ) : null}

@@ -19,7 +19,7 @@ import { ago as fmtAgo, count as fmtCount, date as fmtDate, percent as fmtPercen
 import { tPlural } from "@/lib/company/plural";
 import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
 import { LayoffFilingChip, type LayoffFiling } from "@/components/jobs/LayoffFilingLine";
-import { MOSTLY_SHARE, TILE_MIN_READ, isMost, type BoardFacts, type BoardGrowth, type DirectoryRow } from "./directory-model";
+import { MOSTLY_SHARE, TILE_MIN_READ, isMost, rolesHref, type BoardFacts, type BoardGrowth, type DirectoryRow } from "./directory-model";
 import { CompanyLogo } from "./CompanyLogo";
 import { TileInsights } from "./TileInsights";
 import { RoleLinks, clickAttrs, type ClickSection } from "./RoleLinks";
@@ -116,7 +116,7 @@ export function CompanyCard({ row, facts, growth, layoff, field = null, factsUna
         </div>
       ) : read ? (
         <>
-          <TileInsights facts={read} />
+          <TileInsights facts={read} entryLink={read ? { href: rolesHref(row.scope, { experience: "entry" }), company: row.name, attrs: clickAttrs(row.token, "roles", section) } : null} />
           <FactsBlock facts={read} lang={lang} />
         </>
       ) : null}

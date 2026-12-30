@@ -46,6 +46,12 @@
 --   boards (the list's largest) are never counted here. The same predicate
 --   as the list's count, counted at a different moment: the tile says when.
 --   Boards in showcase_excluded answer nothing.
+--   entry_n (round 8, 2026-12-30): of the roles read, how many the board's
+--   experience classifier put in the 'entry' band (job-board/experience.ts:
+--   a stated requirement of at most 2 years, else intern / trainee /
+--   apprentice / entry-level / junior / graduate / new grad / early career in
+--   the title). Our classification, not the employer's word; 'unspecified'
+--   counts as not entry, so the figure undercounts rather than overcounts.
 --
 -- What a stranger receives: company-level aggregates of public postings, the
 -- shape get_company_intel already hands out per employer. No posting row, no
@@ -107,7 +113,8 @@ RETURNS TABLE (
   pay_currency   text,
   pay_range_n    int,
   pay_mid_min    int,
-  pay_mid_max    int
+  pay_mid_max    int,
+  entry_n        int
 )
 LANGUAGE sql
 STABLE
@@ -148,11 +155,13 @@ AS $$
   ),
   sample AS (
     SELECT t.tok, r.company, r.work_mode, r.has_pay, r.agency, r.category, r.country,
-           r.location, r.posted_at, r.salary_min_annual, r.salary_max_annual, r.salary_currency
+           r.location, r.posted_at, r.salary_min_annual, r.salary_max_annual, r.salary_currency,
+           r.experience_band
       FROM toks t
      CROSS JOIN LATERAL (
        SELECT p.company, p.work_mode, (p.salary IS NOT NULL) AS has_pay, p.agency, p.category, p.country,
-              p.location, p.posted_at, p.salary_min_annual, p.salary_max_annual, p.salary_currency
+              p.location, p.posted_at, p.salary_min_annual, p.salary_max_annual, p.salary_currency,
+              p.experience_band
          FROM public.job_board_postings p
         WHERE p.company_token = t.tok
           AND p.missing_since IS NULL
@@ -175,7 +184,11 @@ AS $$
            max(s.posted_at) AS newest_at,
            count(*) FILTER (WHERE s.posted_at >= now() - interval '7 days')::int AS posted_7d_n,
            -- The read holds the newest 400: when all 400 are inside the week, the week holds more.
-           (count(*) >= 400 AND min(s.posted_at) >= now() - interval '7 days') AS posted_7d_capped
+           (count(*) >= 400 AND min(s.posted_at) >= now() - interval '7 days') AS posted_7d_capped,
+           -- Roles the board's experience classifier read as early-career
+           -- (experience_band = 'entry', the band /jobs?experience=entry serves).
+           -- 'unspecified' and NULL count as not early-career, so this can only undercount.
+           count(*) FILTER (WHERE s.experience_band = 'entry')::int AS entry_n
       FROM sample s
      GROUP BY s.tok
   ),
@@ -278,7 +291,8 @@ AS $$
          y.cur                                AS pay_currency,
          y.n                                  AS pay_range_n,
          y.lo                                 AS pay_mid_min,
-         y.hi                                 AS pay_mid_max
+         y.hi                                 AS pay_mid_max,
+         a.entry_n
     FROM toks t
     LEFT JOIN agg a  ON a.tok = t.tok
     LEFT JOIN cat c  ON c.tok = t.tok
@@ -305,7 +319,8 @@ COMMENT ON FUNCTION public.get_company_directory_facts(text[], text, text[]) IS
   'locations (none that name no place); newest_at = the newest stated posted_at read; posted_7d_n = '
   'read roles posted in the last 7 days, posted_7d_capped when all 400 read are inside the week; '
   'pay_* = among read roles stating an annual minimum in the most common currency, how many, and the '
-  'median minimum and median maximum. showcase_excluded boards answer nothing. Aggregates only; anon-callable.';
+  'median minimum and median maximum. entry_n = read roles whose experience_band is entry (our '
+  'classification from titles and stated years; unspecified counts as not entry, so it undercounts). showcase_excluded boards answer nothing. Aggregates only; anon-callable.';
 
 REVOKE ALL ON FUNCTION public.get_company_directory_facts(text[], text, text[]) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_company_directory_facts(text[], text, text[]) TO anon, authenticated, service_role;
