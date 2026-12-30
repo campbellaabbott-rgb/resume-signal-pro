@@ -58,10 +58,14 @@ beforeAll(async () => {
 afterAll(async () => { try { await pg.close(); } catch { /* best effort */ } });
 
 describe("account_my_activity", () => {
-  it("answers A's events and A's browser's anonymous ones, and none of B's", async () => {
+  it("answers A's events, by user id only, and none of B's (round 3, R4-04)", async () => {
     await as(A);
     const r = await read();
     expect(r.available).toBe(true);
+    // This file's ingest (20261227100000's stitch) hands every earlier
+    // signed-out row of the browser to A at A's next signed-in batch, so all
+    // five carry A's id; what decides is the id alone. A row still signed out
+    // is never read: a-shared-browser-never-hands-one-person-anothers-activity.
     expect(r.total).toBe(5);
     expect(r.searches.map((s: { q: string }) => s.q)).toEqual(["nurse"]);
     expect(r.searches[0]).toMatchObject({ location: "Austin", results: 37 });

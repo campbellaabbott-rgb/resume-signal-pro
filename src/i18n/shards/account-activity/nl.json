@@ -1,6 +1,6 @@
 {
   "accountActivity": {
-    "deletedActivity": "Ook je activiteitenoverzicht wordt verwijderd: de pagina's, klikken en zoekopdrachten die we voor dit account hebben vastgelegd, en die van de browsers waarin je was ingelogd.",
+    "deletedActivity": "Ook je activiteitenoverzicht wordt verwijderd: de pagina's, klikken en zoekopdrachten die we voor dit account hebben vastgelegd. Wat iemand uitgelogd op een gedeelde computer deed, is nooit aan jou gekoppeld en blijft staan.",
     "exportCapped": "Je activiteitenoverzicht is lang, dus het bestand bevat de {{n}} nieuwste gebeurtenissen. Oudere gebeurtenissen blijven bewaard en staan niet in dit bestand.",
     "title": "Mijn activiteit",
     "intro": "Wat we hebben vastgelegd over hoe je de site gebruikt, gekoppeld aan dit account: de pagina's die je opent, waar je op klikt en de zoekopdrachten die je uitvoert. Alleen jij en de eigenaar van de site kunnen het zien.",
