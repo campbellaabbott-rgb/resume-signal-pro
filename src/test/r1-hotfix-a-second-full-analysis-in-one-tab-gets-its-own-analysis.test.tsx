@@ -71,7 +71,6 @@ vi.mock("@/hooks/useAgentSender", () => ({ useAgentSender: () => ({ online: fals
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: h.toast, dismiss() {}, toasts: [] }), toast: h.toast }));
 vi.mock("@/components/Header", () => ({ Header: () => null }));
 vi.mock("@/components/Footer", () => ({ Footer: () => null }));
-vi.mock("@/components/SmartProductRecommendations", () => ({ SmartProductRecommendations: () => null }));
 vi.mock("@/components/AnalysisResults", () => ({
   AnalysisResults: ({ data }: { data: { industry?: string } }) => <div data-testid="analysis">{String(data?.industry ?? "")}</div>,
 }));

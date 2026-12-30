@@ -69,8 +69,8 @@ describe("the posting page's source note", () => {
 });
 
 describe("the strings", () => {
-  // agentHero.* is rendered only by AgentHero, which nothing imports; it is
-  // not a page's text.
+  // agentHero.* was rendered only by AgentHero, deleted 2026-12-30 (dead code
+  // round 2); the keys go with the dead-i18n round. They are no page's text.
   const DEAD = /^agentHero\./;
 
   it.each(LOCALE_FILES)("%s: no string a page renders makes a banned source claim", (file) => {

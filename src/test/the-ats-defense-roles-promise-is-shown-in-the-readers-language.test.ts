@@ -63,7 +63,9 @@ describe("ATS Defense's bullets in nine locales", () => {
     for (const f of ["pages/pricing/PricingPage.tsx", ...readdirSync(resolve(__dirname, "..", "components/pricing")).filter((x) => x.endsWith(".tsx")).map((x) => `components/pricing/${x}`)]) {
       expect(readFileSync(resolve(__dirname, "..", f), "utf8"), f).not.toMatch(/\.features\.(map|slice)\(/);
     }
-    for (const f of ["pages/ProductSuccess.tsx", "components/TieredPricingSection.tsx", "components/ProductSelectionModal.tsx"]) {
+    // TieredPricingSection.tsx was on this list until it was deleted (dead code
+    // round 2, 2026-12-30: nothing imported it, so it listed bullets on no page).
+    for (const f of ["pages/ProductSuccess.tsx", "components/ProductSelectionModal.tsx"]) {
       const src = readFileSync(resolve(__dirname, "..", f), "utf8");
       expect(src, f).toMatch(/productFeatures\(t, /);
       expect(src, f).not.toMatch(/product\.features\.(map|slice)\(/);

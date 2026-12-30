@@ -26,7 +26,8 @@ export const LOCAL_RESUME_COPY_KEYS = {
 export const LOCAL_RESUME_COPY_PREFIXES = {
   /** src/hooks/use-streaming-scan.ts: a finished report, for an instant rescan. */
   scanReport: "resume_scan_cache",
-  /** src/components/AISummary.tsx: the AI-written summary, which can use the name. */
+  /** The AI-written summary, which can use the name. Its writer (AISummary.tsx) was deleted
+   *  2026-12-30 as dead code; browsers that ran it may still hold these, so the clear keeps them. */
   aiSummary: "ai_summary_",
   /** src/lib/jobs-for-you-last.ts: the last Jobs for you list (role, place, jobs), one per account. */
   jobsForYou: "rb_jfy_last_",
