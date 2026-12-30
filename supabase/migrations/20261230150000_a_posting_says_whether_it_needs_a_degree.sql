@@ -311,6 +311,8 @@ CREATE OR REPLACE FUNCTION public.backfill_degree_req(p_rows integer DEFAULT 250
 RETURNS jsonb
 LANGUAGE plpgsql
 VOLATILE
+-- Definer like every reader of the corpus (the key-wall rule); only service_role may call it.
+SECURITY DEFINER
 SET search_path = public, pg_catalog
 SET statement_timeout = '150s'
 AS $$
