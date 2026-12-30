@@ -34,6 +34,21 @@ const STAND_INS = `
   );
   CREATE TABLE public.showcase_excluded (company_token text PRIMARY KEY);
   CREATE INDEX job_board_postings_dated_live_token_idx ON public.job_board_postings (company_token, posted_at) WHERE missing_since IS NULL;
+  -- Round 9's trend reads the daily served series and gates it on the two ledgers.
+  CREATE TABLE public.job_board_company_snapshots (
+    company_token text NOT NULL, snapshot_date date NOT NULL, company text NOT NULL DEFAULT '',
+    open_roles integer NOT NULL DEFAULT 0, open_roles_served integer, PRIMARY KEY (company_token, snapshot_date)
+  );
+  CREATE TABLE public.job_board_board_state (
+    company_token text NOT NULL, observed_on date NOT NULL DEFAULT current_date, source text NOT NULL DEFAULT '',
+    observed_at timestamptz NOT NULL DEFAULT now(), live_count integer, stored_count integer, feed_total integer,
+    state text NOT NULL DEFAULT 'ok', PRIMARY KEY (company_token, observed_on)
+  );
+  CREATE TABLE public.job_board_company_flow (
+    company_token text NOT NULL, flow_date date NOT NULL, arrivals_observed integer NOT NULL DEFAULT 0,
+    departures_removed integer NOT NULL DEFAULT 0, departures_untracked integer NOT NULL DEFAULT 0,
+    PRIMARY KEY (company_token, flow_date)
+  );
 `;
 
 let n = 0;
@@ -110,6 +125,7 @@ interface Fact {
   places: Array<{ place: string; n: number }>; newest_at: string | Date | null; posted_7d_n: number | null; posted_7d_capped: boolean | null;
   pay_currency: string | null; pay_range_n: number | null; pay_mid_min: number | null; pay_mid_max: number | null;
   entry_n: number | null;
+  trend_day: string | Date | null; trend_n: number[] | null;
 }
 const facts = async (tokens: string[] | null, category: string | null = null, openFor: string[] | null = null) =>
   (await db.query<Fact>("SELECT * FROM public.get_company_directory_facts($1::text[], $2, $3::text[])", [tokens, category, openFor])).rows;
@@ -279,6 +295,114 @@ describe("what a tile's insight line reads", () => {
   it("a board that states no pay has no range at all", async () => {
     const [a] = await facts(["acme"]);
     expect(a).toMatchObject({ pay_currency: null, pay_range_n: null, pay_mid_min: null, pay_mid_max: null });
+  });
+});
+
+describe("the 30-day trend (round 9)", () => {
+  // A board's served count on current_date - d is 130 - d (oldest 100, newest 130), each day read
+  // 'ok' over [end - 31, end] and a flow row with nothing removed, unless a case says otherwise.
+  interface Series { end?: number; from?: number; skip?: number[]; state?: Record<number, string>; ledger?: boolean; flow?: boolean; untracked?: number; removed?: number; served?: (d: number) => number | null }
+  const seed = (tok: string, o: Series = {}) => {
+    const end = o.end ?? 0;
+    const from = o.from ?? end + 30;
+    const days = Array.from({ length: from - end + 1 }, (_, i) => end + i).filter((d) => !(o.skip ?? []).includes(d));
+    const served = o.served ?? ((d: number) => 130 - d);
+    const sql = [
+      `INSERT INTO public.job_board_company_snapshots (company_token, snapshot_date, open_roles, open_roles_served) VALUES ${days.map((d) => `('${tok}', current_date - ${d}, 999, ${served(d) ?? "NULL"})`).join(", ")};`,
+    ];
+    if (o.ledger !== false) {
+      const led = Array.from({ length: 33 }, (_, i) => end + i);
+      sql.push(`INSERT INTO public.job_board_board_state (company_token, observed_on, state) VALUES ${led.map((d) => `('${tok}', current_date - ${d}, '${o.state?.[d - end] ?? "ok"}')`).join(", ")};`);
+    }
+    if (o.flow !== false) {
+      const fl = Array.from({ length: 31 }, (_, i) => end + i);
+      sql.push(`INSERT INTO public.job_board_company_flow (company_token, flow_date, departures_untracked, departures_removed) VALUES ${fl.map((d, i) => `('${tok}', current_date - ${d}, ${i === 3 ? o.untracked ?? 0 : 0}, ${i === 3 ? o.removed ?? 0 : 0})`).join(", ")};`);
+    }
+    return sql.join("\n");
+  };
+  const day = (v: string | Date | null) => (v === null ? null : v instanceof Date ? v.toISOString().slice(0, 10) : String(v).slice(0, 10));
+  const today = async (minus: number) => (await db.query<{ d: string | Date }>(`SELECT (current_date - ${minus})::date AS d`)).rows[0].d;
+
+  beforeAll(async () => {
+    await db.exec([
+      seed("tr_ok"),
+      seed("tr_yday", { end: 1 }),
+      seed("tr_stale", { end: 2 }),
+      seed("tr_point_gap", { skip: [15] }),
+      seed("tr_six_gaps", { skip: [1, 2, 3, 4, 6, 7] }),
+      seed("tr_seven_gaps", { skip: [1, 2, 3, 4, 6, 7, 8] }),
+      seed("tr_short", { from: 20 }),
+      seed("tr_truncated_first", { state: { 31: "truncated" } }),
+      seed("tr_truncated_before", { state: { 32: "truncated" } }),
+      seed("tr_error_day", { state: { 10: "error", 11: "dark" } }),
+      seed("tr_no_ledger", { ledger: false }),
+      seed("tr_untracked", { untracked: 3 }),
+      seed("tr_replaced", { removed: 100 }),
+      seed("tr_removed_some", { removed: 99 }),
+      seed("tr_no_flow", { flow: false }),
+      seed("tr_unmeasured_today", { served: (d) => (d === 0 ? null : 130 - d), from: 31 }),
+      seed("tr_zero_start", { served: (d) => (d === 30 ? 0 : 5) }),
+      seed("hidden"),
+    ].join("\n"));
+  });
+
+  it("answers seven served counts five days apart, oldest first, ending on the board's newest served day", async () => {
+    const [r] = await facts(["tr_ok"]);
+    expect(r.trend_n).toEqual([100, 105, 110, 115, 120, 125, 130]);
+    expect(day(r.trend_day)).toBe(day(await today(0)));
+    // The served count, never open_roles (999 in every row here).
+    expect(r.trend_n).not.toContain(999);
+  });
+
+  it("a board whose newest count is yesterday's answers; two days old does not", async () => {
+    const [y] = await facts(["tr_yday"]);
+    expect(day(y.trend_day)).toBe(day(await today(1)));
+    expect(y.trend_n).toEqual([99, 104, 109, 114, 119, 124, 129]);
+    const [s] = await facts(["tr_stale"]);
+    expect([s.trend_day, s.trend_n]).toEqual([null, null]);
+  });
+
+  it("a day not yet measured (NULL served) is not the end; the newest measured day is", async () => {
+    const [u] = await facts(["tr_unmeasured_today"]);
+    expect(day(u.trend_day)).toBe(day(await today(1)));
+    expect(u.trend_n).toEqual([99, 104, 109, 114, 119, 124, 129]);
+  });
+
+  it.each([
+    ["a sampled day missing", "tr_point_gap"],
+    ["seven of the 31 days missing", "tr_seven_gaps"],
+    ["a series shorter than 30 days", "tr_short"],
+    ["a windowed read on the day before the first count", "tr_truncated_first"],
+    ["no read in the ledger at all", "tr_no_ledger"],
+    ["a removal we made in the window", "tr_untracked"],
+    ["as many roles removed as the first count held", "tr_replaced"],
+    ["no flow rows to check removals against", "tr_no_flow"],
+    ["a first count of zero (any removal replaces the pool)", "tr_zero_start"],
+  ])("%s: no trend, never a short or padded one", async (_, tok) => {
+    const [r] = await facts([tok]);
+    expect(r.company_token).toBe(tok);
+    expect([r.trend_day, r.trend_n]).toEqual([null, null]);
+  });
+
+  it.each([
+    ["six non-sampled days missing (25 of 31 counted)", "tr_six_gaps"],
+    ["a windowed read before the ledger window", "tr_truncated_before"],
+    ["a failed or dark read (it changes no count)", "tr_error_day"],
+    ["fewer roles removed than the first count held", "tr_removed_some"],
+  ])("%s: the trend stands", async (_, tok) => {
+    const [r] = await facts([tok]);
+    expect(r.trend_n).toEqual([100, 105, 110, 115, 120, 125, 130]);
+  });
+
+  it("a board we never snapshotted answers no trend; a showcase board answers nothing", async () => {
+    const [a] = await facts(["acme"]);
+    expect([a.trend_day, a.trend_n]).toEqual([null, null]);
+    expect(await facts(["hidden"])).toEqual([]);
+  });
+
+  it("the field mode carries it too", async () => {
+    const rows = await facts(null, "healthcare");
+    expect(rows[0]).toHaveProperty("trend_n", null);
   });
 });
 

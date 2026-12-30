@@ -198,7 +198,13 @@
       "lineEntryBasis": "Roles we read as early-career among its {{n}} newest dated open roles, read {{ago}}: a requirement of at most {{years}} years stated in the posting; failing that, intern, trainee, apprentice, junior, graduate or entry-level in the title, or the level the employer's hiring system gives. Our classification; a role that says none of these is not counted, so there may be more. The link opens all of its open early-career roles, which can be more than counted here.",
       "entryLink": "See them",
       "colEntry": "Early-career",
-      "entryLinkContext": "(early-career roles at {{company}})"
+      "entryLinkContext": "(early-career roles at {{company}})",
+      "lineTrendUp": "Open roles: {{from}} → {{to}} over {{days}} days, up {{change}}",
+      "lineTrendDown": "Open roles: {{from}} → {{to}} over {{days}} days, down {{change}}",
+      "lineTrendFlat": "Open roles: {{from}} → {{to}} over {{days}} days, no change",
+      "trendPoint": "{{day}}: {{n}}",
+      "lineTrendBasis": "Open roles our board listed for it in our daily count (taken at {{time}} UTC), on {{start}} and every {{step}} days after it up to {{end}}. Our count of the roles we list, not the employer's own total and not a measure of hiring.",
+      "trendChartLabel": "Open roles over {{days}} days: {{points}}"
     },
     "facts": {
       "countriesLabel": "Most roles in",

@@ -198,7 +198,13 @@
       "lineEntryBasis": "Stellen, die wir als Berufseinstieg lesen, unter seinen {{n}} neuesten datierten offenen Stellen, gelesen {{ago}}: eine in der Ausschreibung genannte Anforderung von höchstens {{years}} Jahren; sonst Praktikum, Trainee, Ausbildung, Junior, Absolvent oder Einstieg im Titel oder die Stufe, die das Bewerbungssystem des Arbeitgebers angibt. Unsere Einordnung; eine Stelle, die nichts davon nennt, wird nicht gezählt, es können also mehr sein. Der Link öffnet alle offenen Einstiegsstellen, das können mehr sein als hier gezählt.",
       "entryLink": "Ansehen",
       "colEntry": "Berufseinstieg",
-      "entryLinkContext": "(Stellen für Berufseinsteiger bei {{company}})"
+      "entryLinkContext": "(Stellen für Berufseinsteiger bei {{company}})",
+      "lineTrendUp": "Offene Stellen: {{from}} → {{to}} in {{days}} Tagen, {{change}} mehr",
+      "lineTrendDown": "Offene Stellen: {{from}} → {{to}} in {{days}} Tagen, {{change}} weniger",
+      "lineTrendFlat": "Offene Stellen: {{from}} → {{to}} in {{days}} Tagen, unverändert",
+      "trendPoint": "{{day}}: {{n}}",
+      "lineTrendBasis": "Offene Stellen, die unser Stellenmarkt für dieses Unternehmen in unserer täglichen Zählung (um {{time}} UTC) geführt hat, am {{start}} und danach alle {{step}} Tage bis zum {{end}}. Unsere Zählung der Stellen, die wir zeigen, nicht die Gesamtzahl des Arbeitgebers und kein Maß für Einstellungen.",
+      "trendChartLabel": "Offene Stellen über {{days}} Tage: {{points}}"
     },
     "facts": {
       "countriesLabel": "Die meisten Stellen in",

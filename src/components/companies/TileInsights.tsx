@@ -21,13 +21,53 @@
  * ?experience=entry), the band the reader counts. The basis says it is our
  * classification (stated years, else title words, else the ATS level) and
  * that it can undercount; it is never a grade of the employer.
+ *
+ * THE 30-DAY TREND (round 9, `trend`): the open roles our board served on
+ * seven days five apart (get_company_directory_facts trend_n), drawn as a
+ * small line and stated as "Open roles: A → B over 30 days, up/down N" or
+ * "no change". The direction is the two ends' numbers in words, never a
+ * grade; the line's picture is decoration beside that sentence, and its
+ * accessible name lists every day and count. The reader answers nothing for
+ * a short, gappy or windowed series, and then nothing prints: never a flat
+ * line for want of data. It is passed apart from `facts` because a board
+ * with no dated roles read still has a served count.
  */
 import { useId, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { ago as fmtAgo, count as fmtCount, money as fmtMoney, percent as fmtPercent } from "@/lib/format";
-import { DIRECTORY_READ_MAX, PAY_RANGE_MIN_N, TILE_MIN_READ, hasEntryRoles, shareOf, type BoardFacts } from "./directory-model";
+import { ago as fmtAgo, count as fmtCount, date as fmtDate, money as fmtMoney, percent as fmtPercent } from "@/lib/format";
+import {
+  DIRECTORY_READ_MAX, PAY_RANGE_MIN_N, TILE_MIN_READ, TREND_SPAN_DAYS, TREND_STEP_DAYS, hasEntryRoles, shareOf, trendChange, trendDays,
+  type BoardFacts, type BoardTrend,
+} from "./directory-model";
+
+const SPARK_W = 56;
+const SPARK_H = 16;
+/** The trend's picture: one line in the text colour, scaled to its own range; `label` names every point. */
+function Sparkline({ counts, label }: { counts: number[]; label: string }) {
+  const lo = Math.min(...counts);
+  const hi = Math.max(...counts);
+  const pad = 2;
+  const y = (v: number) => (hi === lo ? SPARK_H / 2 : pad + (1 - (v - lo) / (hi - lo)) * (SPARK_H - 2 * pad));
+  const x = (i: number) => pad + (i * (SPARK_W - 2 * pad)) / (counts.length - 1);
+  const pts = counts.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const last = counts.length - 1;
+  return (
+    <svg
+      role="img"
+      aria-label={label}
+      viewBox={`0 0 ${SPARK_W} ${SPARK_H}`}
+      width={SPARK_W}
+      height={SPARK_H}
+      className="inline-block shrink-0 align-middle text-foreground"
+      data-tile-sparkline=""
+    >
+      <polyline points={pts} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <circle cx={x(last)} cy={y(counts[last])} r={1.75} fill="currentColor" />
+    </svg>
+  );
+}
 
 function Basis({ children, basis, className }: { children: ReactNode; basis: string; className?: string }) {
   const id = useId();
@@ -57,10 +97,51 @@ export interface EntryLink {
   attrs?: Record<string, string>;
 }
 
-export function TileInsights({ facts, stats = true, entryLink = null }: { facts: BoardFacts | null; stats?: boolean; entryLink?: EntryLink | null }) {
+/** The daily count's clock time (02:30 UTC, the snapshot cron), in the reader's own digits. */
+function snapshotTime(lang: string): string {
+  try {
+    return new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(Date.UTC(2000, 0, 1, 2, 30));
+  } catch {
+    return "02:30";
+  }
+}
+
+/** The trend's sentence, its basis and its picture's label, or null when there is no series. */
+function trendLine(trend: BoardTrend | null | undefined, t: ReturnType<typeof useTranslation>["t"], lang: string) {
+  if (!trend) return null;
+  const { from, to, change, direction } = trendChange(trend);
+  const days = trendDays(trend);
+  const opts = { from: fmtCount(from, { lng: lang }), to: fmtCount(to, { lng: lang }), change: fmtCount(change, { lng: lang }), days: fmtCount(TREND_SPAN_DAYS, { lng: lang }) };
+  const text = direction === "up"
+    ? t("companyProfile.directory.lineTrendUp", "Open roles: {{from}} → {{to}} over {{days}} days, up {{change}}", opts)
+    : direction === "down"
+    ? t("companyProfile.directory.lineTrendDown", "Open roles: {{from}} → {{to}} over {{days}} days, down {{change}}", opts)
+    : t("companyProfile.directory.lineTrendFlat", "Open roles: {{from}} → {{to}} over {{days}} days, no change", opts);
+  const points = days.map((d, i) => t("companyProfile.directory.trendPoint", "{{day}}: {{n}}", { day: fmtDate(d, { lng: lang }), n: fmtCount(trend.counts[i], { lng: lang }) })).join(", ");
+  return {
+    key: "trend",
+    text,
+    basis: t("companyProfile.directory.lineTrendBasis", "Open roles our board listed for it in our daily count (taken at {{time}} UTC), on {{start}} and every {{step}} days after it up to {{end}}. Our count of the roles we list, not the employer's own total and not a measure of hiring.", { time: snapshotTime(lang), start: fmtDate(days[0], { lng: lang }), end: fmtDate(days[days.length - 1], { lng: lang }), step: fmtCount(TREND_STEP_DAYS, { lng: lang }) }),
+    label: t("companyProfile.directory.trendChartLabel", "Open roles over {{days}} days: {{points}}", { days: opts.days, points }),
+    counts: trend.counts,
+  };
+}
+
+export function TileInsights({ facts, stats = true, entryLink = null, trend = null }: { facts: BoardFacts | null; stats?: boolean; entryLink?: EntryLink | null; trend?: BoardTrend | null }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "en";
-  if (!facts || facts.read <= 0) return null;
+  const trendRow = trendLine(trend, t, lang);
+  if (!facts || facts.read <= 0) {
+    return trendRow ? (
+      <TooltipProvider delayDuration={150}>
+        <div className="relative z-10 mt-3" data-tile-insights="">
+          <ul className="mt-2 space-y-1 text-meta text-muted-foreground">
+            <TrendItem row={trendRow} />
+          </ul>
+        </div>
+      </TooltipProvider>
+    ) : null;
+  }
   const n = fmtCount(facts.read, { lng: lang });
   const ago = facts.readAt ? fmtAgo(facts.readAt, { lng: lang }) : "";
   const enough = facts.read >= TILE_MIN_READ;
@@ -121,7 +202,7 @@ export function TileInsights({ facts, stats = true, entryLink = null }: { facts:
       basis: t("companyProfile.directory.lineNewestBasis", "The newest posting date the employer states among its open roles, read {{ago}}.", { ago }),
     } : null,
   ].filter((l): l is { key: string; text: string; basis: string } => !!l);
-  if (cells.length === 0 && lines.length === 0) return null;
+  if (cells.length === 0 && lines.length === 0 && !trendRow) return null;
 
   return (
     <TooltipProvider delayDuration={150}>
@@ -138,8 +219,9 @@ export function TileInsights({ facts, stats = true, entryLink = null }: { facts:
             ))}
           </ul>
         ) : null}
-        {lines.length > 0 ? (
+        {lines.length > 0 || trendRow ? (
           <ul className="mt-2 space-y-1 text-meta text-muted-foreground">
+            {trendRow ? <TrendItem row={trendRow} /> : null}
             {lines.map((l) => (
               l.key === "entry" && entryLink ? (
                 <li key={l.key} className="flex min-w-0 flex-wrap items-baseline gap-x-2" data-tile-line={l.key}>
@@ -165,5 +247,14 @@ export function TileInsights({ facts, stats = true, entryLink = null }: { facts:
         ) : null}
       </div>
     </TooltipProvider>
+  );
+}
+
+function TrendItem({ row }: { row: NonNullable<ReturnType<typeof trendLine>> }) {
+  return (
+    <li className="flex min-w-0 items-center gap-2" data-tile-line="trend">
+      <Sparkline counts={row.counts} label={row.label} />
+      <Basis basis={row.basis} className="min-w-0 truncate">{row.text}</Basis>
+    </li>
   );
 }
