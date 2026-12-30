@@ -46,8 +46,8 @@ describe("the scanner page carries one hero", () => {
     expect(indexCode, "the old homepage hero is back").not.toMatch(/<HomeHero\b/);
     expect(indexCode, "the second stacked hero is back").not.toMatch(/<JobBoardHero \/>/);
     // AgentHero.tsx and ApplyAgentShowcase.tsx were deleted (dead code round 2,
-    // 2026-12-30: nothing imported them); these two lines keep them from coming
-    // back onto the scanner page under the same names.
+    // 2026-12-30: nothing imported them); this line and the next test keep them
+    // from coming back onto the scanner page under the same names.
     expect(indexCode, "the old agent hero is back").not.toMatch(/<AgentHero \/>/);
   });
 
