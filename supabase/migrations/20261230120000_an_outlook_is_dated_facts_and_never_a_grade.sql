@@ -29,14 +29,18 @@
 --               the window as a parameter: the outlook reads up to 365 days
 --               (owner decision O1, recommended), the board chip keeps 90.
 --               Newest first (event_date, public_date, filing_id), 50 rows at
---               most, and the full count is returned and counted.
+--               most, and the full count is returned and counted. An 8-K whose
+--               parser read no workforce event (an exit-cost filing) is listed
+--               as exit_cost_filing, context, and never counted as a layoff.
 --   revenue     get_company_financials(token): the two newest fiscal years that
 --               state a revenue, dated by the row's load day (no filed date is
 --               stored). Never the ticker, the exchange or net income.
 --   pay_stated  k of n served roles on this token with a salary stated (n >= 5).
 --   older       job_board_long_open: roles the employer itself dated 31-90 days
---               ago that are still listed (five vendors only). Company page only
---               until the GD1 audit.
+--               ago that are still listed (five vendors only; the window is
+--               re-applied here, agency rows left out). Company page only until
+--               the GD1 audit, and the table's own note says no count reads it:
+--               an owner yes is needed before this aggregate reaches a stranger.
 --   h1b         get_employer_lca_wages(ARRAY[token]): the employer's certified
 --               LCA filings in the newest quarter held.
 --   record      the fill-curve row from company_fact_cache when fresh (6 hours),
@@ -49,16 +53,21 @@
 -- (ungated), Ghost Measure B, any ranking or comparison with other employers.
 --
 -- REFUSALS. A token two hiring systems share (layoff_board_names holds it under
--- more than one vendor), a staffing agency's board, and the USAJOBS listing site
+-- more than one vendor, or its live postings come from more than one source),
+-- a staffing agency's board, and the USAJOBS listing site
 -- answer their kind with no facts: a fact there would describe the wrong
--- employer. A token we have never seen answers kind unknown with no facts: empty,
--- never invented.
+-- employer. A token we have never seen (no live posting, no mirror row) answers
+-- kind unknown with no facts and reads nothing else: empty, never invented.
 --
 -- THE SUMMARY counts growth and caution facts dated within 365 days, and says
 -- whether every caution source read (cautions_fully_read): false when the growth
--- reader answered unknown, when a fall could not be judged, or when the SEC or
--- WARN read is past its cadence. A zero caution count over a failed read is
--- never presented as complete.
+-- reader answered unknown, when a fall could not be judged, when the SEC poll
+-- (layoff_read_log edgar_atom) or the WARN poll (layoff_read_log warn) has no ok
+-- run inside its cadence, when a state feed's extract failed or its last ok read
+-- is past the cadence, or when the board is not in the name matcher's mirror
+-- (only a curated alias can reach it). A zero caution count over a failed read
+-- is never presented as complete. Cautions are counted as facts: each layoff
+-- filing is one, so a WARN notice and an 8-K about one event count twice.
 --
 -- WHO MAY CALL IT, THIS ROUND: the service role only. No page calls it yet; the
 -- posting-page round (4) opens it to anon and authenticated with its caller on
@@ -156,6 +165,11 @@ SECURITY DEFINER
 SET search_path = public
 SET statement_timeout = '4s'
 AS $fn$
+-- The header's timeout does not re-arm the timer of the statement already
+-- running: the CALLER's timeout governs (project memory: field curve timeout).
+-- So this is no cost bound for a stranger. Before any client role is granted
+-- this function, round 4 must serve it from a cached row under a meter and
+-- time it on the largest live token (verify section).
 DECLARE
   -- ── the constants, named once; src/config/outlook.ts mirrors them ─────────
   c_summary_days      constant integer := 365;
@@ -178,7 +192,7 @@ DECLARE
     'feed_read_at', 'feed_state'];
 
   v_tok          text := btrim(COALESCE(p_token, ''));
-  v_days         integer := LEAST(GREATEST(COALESCE(p_layoff_days, 365), 1), 365);
+  v_days         integer := LEAST(GREATEST(COALESCE(p_layoff_days, 365), 1), c_layoff_days_max);
   v_fall_caution boolean := COALESCE(p_fall_is_caution, true);
   v_now          timestamptz := now();
   v_today        date := current_date;
@@ -203,9 +217,12 @@ DECLARE
   v_down         boolean;
 
   v_layoffs      jsonb;
-  v_layoff_n     integer := 0;
+  v_layoff_n     integer := 0;   -- filings that describe a workforce event: the cautions
+  v_layoff_all_n integer := 0;   -- every qualifying filing, exit-cost 8-Ks included
   v_sec_ok_at    timestamptz;
   v_warn_ok_at   timestamptz;
+  v_etl_failed   boolean;
+  v_warn_bad     text[];
   v_sec_fresh    boolean;
   v_warn_fresh   boolean;
 
@@ -233,13 +250,8 @@ BEGIN
   END IF;
 
   -- ── who the board is ──────────────────────────────────────────────────────
-  SELECT count(DISTINCT n.vendor)::int, min(n.display_name)
-    INTO v_vendors, v_name
-    FROM public.layoff_board_names n
-   WHERE n.company_token = v_tok;
-
   SELECT count(*) FILTER (WHERE p.effective_posted >= v_now - interval '30 days')::int,
-         count(*) FILTER (WHERE p.effective_posted >= v_now - interval '30 days' AND p.salary IS NOT NULL)::int,
+         count(*) FILTER (WHERE p.effective_posted >= v_now - interval '30 days' AND NULLIF(btrim(p.salary), '') IS NOT NULL)::int,
          COALESCE(bool_or(p.agency), false),
          array_agg(DISTINCT p.source) FILTER (WHERE p.source IS NOT NULL),
          count(*) > 0,
@@ -249,18 +261,24 @@ BEGIN
    WHERE p.company_token = v_tok
      AND p.missing_since IS NULL;
   -- The catalogue's display name wins over a posting's spelling when it has one.
-  SELECT COALESCE(min(n.display_name), v_name) INTO v_name
-    FROM public.layoff_board_names n WHERE n.company_token = v_tok;
+  SELECT count(DISTINCT n.vendor)::int, COALESCE(min(n.display_name), v_name)
+    INTO v_vendors, v_name
+    FROM public.layoff_board_names n
+   WHERE n.company_token = v_tok;
 
   v_kind := CASE
     WHEN v_vendors > 1                                   THEN 'collision'
+    WHEN COALESCE(cardinality(v_sources), 0) > 1         THEN 'collision'
     WHEN 'usajobs' = ANY (COALESCE(v_sources, '{}'))     THEN 'usajobs'
     WHEN v_agency                                        THEN 'agency'
     WHEN v_seen OR v_vendors > 0                         THEN 'employer'
     ELSE 'unknown'
   END;
 
-  IF v_kind IN ('collision', 'usajobs', 'agency') THEN
+  -- A shared token, an agency's board, the USAJOBS listing site and a token
+  -- nobody carries answer their kind and nothing else: a fact there would
+  -- describe the wrong employer, or no employer we hold.
+  IF v_kind IN ('collision', 'usajobs', 'agency', 'unknown') THEN
     RETURN jsonb_build_object(
       'token', v_tok, 'employer', v_name, 'kind', v_kind, 'sec', NULL,
       'facts', '[]'::jsonb, 'unread', '[]'::jsonb, 'summary', NULL,
@@ -318,14 +336,14 @@ BEGIN
   END IF;
 
   -- ── layoffs: the lander reader's predicates, the outlook's window ─────────
-  SELECT COALESCE(jsonb_agg(x.fact ORDER BY x.rn), '[]'::jsonb), COALESCE(max(x.n_all), 0)::int
-    INTO v_layoffs, v_layoff_n
+  SELECT COALESCE(jsonb_agg(x.fact ORDER BY x.rn), '[]'::jsonb), COALESCE(max(x.n_all), 0)::int, COALESCE(max(x.n_work), 0)::int
+    INTO v_layoffs, v_layoff_all_n, v_layoff_n
     FROM (
-      SELECT q.n_all, q.rn,
+      SELECT q.n_all, q.n_work, q.rn,
              jsonb_build_object(
-               'key', 'layoff',
-               'polarity', 'caution',
-               'direction', 'down',
+               'key', CASE WHEN q.workforce IS TRUE THEN 'layoff' ELSE 'exit_cost_filing' END,
+               'polarity', CASE WHEN q.workforce IS TRUE THEN 'caution' ELSE 'context' END,
+               'direction', CASE WHEN q.workforce IS TRUE THEN 'down' ELSE NULL END,
                'date', q.event_date, 'date_basis', q.event_basis,
                'public_date', q.public_date, 'public_basis', q.public_basis,
                'read_at', q.source_read_at,
@@ -343,6 +361,7 @@ BEGIN
           SELECT f.*, m.relation,
                  CASE WHEN f.source = 'state_warn' THEN true ELSE f.is_workforce_event END AS workforce,
                  count(*) OVER () AS n_all,
+                 count(*) FILTER (WHERE (CASE WHEN f.source = 'state_warn' THEN true ELSE f.is_workforce_event END) IS TRUE) OVER () AS n_work,
                  row_number() OVER (ORDER BY f.event_date DESC, f.public_date DESC, f.filing_id) AS rn
             FROM public.layoff_matches m
             JOIN public.layoff_filings f ON f.filing_id = m.filing_id
@@ -367,15 +386,35 @@ BEGIN
   -- still a fact either way; only the completeness of the count changes.
   SELECT max(r.read_at) INTO v_sec_ok_at
     FROM public.layoff_read_log r WHERE r.kind = 'edgar_atom' AND r.ok;
-  SELECT max(h.last_ok_at) INTO v_warn_ok_at
-    FROM public.layoff_feed_health h WHERE h.feed = 'bln_etl';
+  -- WARN: the poller's own ok run (layoff_read_log kind warn), and no state
+  -- feed whose extract failed or whose last ok read is past the cadence. The
+  -- ETL metadata row (bln_etl) reads no notice, so only its extract flag counts.
+  SELECT max(r.read_at) INTO v_warn_ok_at
+    FROM public.layoff_read_log r WHERE r.kind = 'warn' AND r.ok;
+  SELECT bool_or(h.extract_failed IS TRUE) INTO v_etl_failed
+    FROM public.layoff_feed_health h WHERE h.feed = 'bln_etl' AND h.state = '';
+  SELECT array_agg(DISTINCT h.state::text ORDER BY h.state::text) INTO v_warn_bad
+    FROM public.layoff_feed_health h
+   WHERE h.state <> ''
+     AND (h.extract_failed IS TRUE OR (h.last_ok_at IS NOT NULL AND h.last_ok_at < v_now - c_warn_cadence));
   v_sec_fresh  := v_sec_ok_at IS NOT NULL AND v_sec_ok_at >= v_now - c_sec_cadence;
-  v_warn_fresh := v_warn_ok_at IS NOT NULL AND v_warn_ok_at >= v_now - c_warn_cadence;
+  v_warn_fresh := v_warn_ok_at IS NOT NULL AND v_warn_ok_at >= v_now - c_warn_cadence
+                  AND NOT COALESCE(v_etl_failed, false) AND v_warn_bad IS NULL;
   IF NOT v_sec_fresh THEN
     v_unread := v_unread || jsonb_build_array(jsonb_build_object('key', 'layoff_sec', 'reason', 'read_overdue', 'last_ok_at', v_sec_ok_at));
   END IF;
   IF NOT v_warn_fresh THEN
-    v_unread := v_unread || jsonb_build_array(jsonb_build_object('key', 'layoff_warn', 'reason', 'read_overdue', 'last_ok_at', v_warn_ok_at));
+    v_unread := v_unread || jsonb_build_array(jsonb_build_object(
+      'key', 'layoff_warn',
+      'reason', CASE WHEN v_warn_ok_at IS NULL OR v_warn_ok_at < v_now - c_warn_cadence THEN 'read_overdue'
+                     WHEN COALESCE(v_etl_failed, false) THEN 'extract_failed' ELSE 'state_feeds_failing' END,
+      'last_ok_at', v_warn_ok_at, 'states', COALESCE(to_jsonb(v_warn_bad), '[]'::jsonb)));
+  END IF;
+  -- The name matcher compares filings only with boards in the mirror; a board
+  -- outside it can be reached by a curated alias alone, so no layoff count on
+  -- it is complete.
+  IF v_vendors = 0 THEN
+    v_unread := v_unread || jsonb_build_array(jsonb_build_object('key', 'layoffs', 'reason', 'board_not_in_matcher'));
   END IF;
 
   -- ── revenue as filed, dated by the day it was loaded ──────────────────────
@@ -397,6 +436,7 @@ BEGIN
         'polarity', 'context',
         'direction', CASE
           WHEN jsonb_array_length(v_rev) < 2 THEN NULL
+          WHEN (v_rev -> 0 ->> 'fy')::int <> (v_rev -> 1 ->> 'fy')::int + 1 THEN NULL
           WHEN (v_rev -> 0 ->> 'revenue')::numeric > (v_rev -> 1 ->> 'revenue')::numeric THEN 'up'
           WHEN (v_rev -> 0 ->> 'revenue')::numeric < (v_rev -> 1 ->> 'revenue')::numeric THEN 'down'
           ELSE 'steady' END,
@@ -435,7 +475,10 @@ BEGIN
     SELECT count(*)::int, min(lo.posted_at)::date, max(lo.posted_at)::date
       INTO v_lo_n, v_lo_min, v_lo_max
       FROM public.job_board_long_open lo
-     WHERE lo.company_token = v_tok;
+     WHERE lo.company_token = v_tok
+       AND lo.posted_at >= v_now - interval '90 days'
+       AND lo.posted_at <  v_now - interval '31 days'
+       AND NOT lo.agency;
     IF v_lo_n > 0 THEN
       v_ord := v_ord + 1;
       v_facts := v_facts || jsonb_build_array(jsonb_build_object(
@@ -464,13 +507,17 @@ BEGIN
       'figures', jsonb_build_object('filings', l.ow_employer_filings_n, 'cells', l.ow_employer_cells_n, 'quarter', l.ow_fiscal_quarter),
       'surfaces', jsonb_build_array('posting', 'company'),
       '_ord', v_ord));
+  ELSE
+    v_unread := v_unread || jsonb_build_array(jsonb_build_object('key', 'h1b_filings', 'reason', 'no_filing_held'));
   END IF;
 
   -- ── the takedown record's inputs, from the cache only ─────────────────────
   SELECT c.facts, c.computed_at INTO v_rec_facts, v_rec_at
     FROM public.company_fact_cache c
-   WHERE c.kind = 'fill_curve' AND c.company_token = v_tok AND c.computed_at >= v_now - c_record_fresh;
-  IF v_rec_facts IS NOT NULL AND jsonb_typeof(v_rec_facts) = 'object' THEN
+   WHERE c.kind = 'fill_curve' AND c.company_token = v_tok;
+  IF v_rec_at IS NOT NULL AND v_rec_at < v_now - c_record_fresh THEN
+    v_unread := v_unread || jsonb_build_array(jsonb_build_object('key', 'takedown_record', 'reason', 'stale', 'computed_at', v_rec_at));
+  ELSIF v_rec_facts IS NOT NULL AND jsonb_typeof(v_rec_facts) = 'object' THEN
     v_record := jsonb_build_object(
       'computed_at', v_rec_at,
       'gate', 'src/lib/hiring-record-gate.ts',
@@ -493,7 +540,8 @@ BEGIN
     INTO v_growth_n, v_caution_n
     FROM jsonb_array_elements(v_sorted) e
    WHERE (e ->> 'date') IS NOT NULL AND (e ->> 'date')::date >= v_today - c_summary_days;
-  -- Every layoff in the window counts, the ones past the row cap included.
+  -- Every workforce filing in the window counts, the ones past the row cap
+  -- included; an exit-cost 8-K that describes no workforce event does not.
   v_caution_n := v_caution_n + v_layoff_n;
 
   RETURN jsonb_build_object(
@@ -504,12 +552,13 @@ BEGIN
     'board', jsonb_build_object('served_roles', v_served, 'counted_at', v_now, 'sources', COALESCE(to_jsonb(v_sources), '[]'::jsonb)),
     'facts', v_sorted,
     'unread', v_unread,
-    'layoffs', jsonb_build_object('total', v_layoff_n, 'returned', jsonb_array_length(COALESCE(v_layoffs, '[]'::jsonb)),
+    'layoffs', jsonb_build_object('total', v_layoff_all_n, 'workforce', v_layoff_n, 'returned', jsonb_array_length(COALESCE(v_layoffs, '[]'::jsonb)),
                                   'window_days', v_days, 'sec_last_ok_at', v_sec_ok_at, 'warn_last_ok_at', v_warn_ok_at),
     'record', v_record,
     'summary', jsonb_build_object(
-      'growth', v_growth_n, 'caution', v_caution_n, 'window_days', c_summary_days,
-      'cautions_fully_read', v_growth_read AND v_sec_fresh AND v_warn_fresh),
+      'growth', v_growth_n, 'caution', v_caution_n, 'caution_unit', 'facts; each layoff filing is one',
+      'window_days', c_summary_days, 'layoff_window_days', v_days,
+      'cautions_fully_read', v_growth_read AND v_sec_fresh AND v_warn_fresh AND v_vendors > 0),
     'parameters', jsonb_build_object('layoff_days', v_days, 'fall_is_caution', v_fall_caution),
     'read_at', v_now);
 END

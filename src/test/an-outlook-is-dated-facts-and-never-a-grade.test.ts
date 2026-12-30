@@ -85,13 +85,15 @@ const STAND_INS = `
     vendor text, company_token text, display_name text NOT NULL, display_norm text NOT NULL DEFAULT '',
     mirrored_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (vendor, company_token));
   CREATE TABLE public.layoff_read_log (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, kind text, read_at timestamptz, ok boolean NOT NULL);
-  CREATE TABLE public.layoff_feed_health (feed text, state char(2) NOT NULL DEFAULT '', last_ok_at timestamptz, PRIMARY KEY (feed, state));
+  CREATE TABLE public.layoff_feed_health (feed text, state char(2) NOT NULL DEFAULT '', last_ok_at timestamptz, extract_failed boolean,
+    PRIMARY KEY (feed, state));
   CREATE TABLE public.company_financials (
     slug text PRIMARY KEY, cik bigint NOT NULL, ticker text NOT NULL, exchange text NOT NULL DEFAULT '', sec_name text NOT NULL DEFAULT '',
     currency text NOT NULL DEFAULT 'USD', series jsonb NOT NULL DEFAULT '[]', updated_at timestamptz NOT NULL DEFAULT now(), matched_source text);
   CREATE TABLE public.company_fact_cache (kind text, company_token text, facts jsonb, computed_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (kind, company_token));
-  CREATE TABLE public.job_board_long_open (id text PRIMARY KEY, source text NOT NULL, company_token text NOT NULL, posted_at timestamptz NOT NULL);
+  CREATE TABLE public.job_board_long_open (id text PRIMARY KEY, source text NOT NULL, company_token text NOT NULL, posted_at timestamptz NOT NULL,
+    agency boolean NOT NULL DEFAULT false);
   CREATE TABLE public.oflc_lca_wages (
     company_token text, fiscal_quarter text, filings_n int, source_file text, source_url text, coverage_from date, coverage_to date,
     published_on date, soc_code text, soc_title text, worksite_state text,
@@ -166,13 +168,18 @@ const SEED = [
        {"fy": 2024, "revenue": 100000000, "net_income": -1000000}, {"fy": 2023, "revenue": 90000000, "net_income": 1}]', 'greenhouse', '2026-12-01');`,
   `INSERT INTO public.oflc_lca_wages VALUES ('acme', 'FY2026 Q3', 5, 'LCA_Disclosure_FY2026_Q3.xlsx', 'https://www.dol.gov/lca', '2026-04-01', '2026-06-30',
      '2026-08-01', '15-1252', 'Software Developers', 'CA', 120000, 180000, 150000);`,
-  `INSERT INTO public.job_board_long_open VALUES ('acme:old1', 'greenhouse', 'acme', now() - interval '45 days'), ('acme:old2', 'greenhouse', 'acme', now() - interval '60 days');`,
+  `INSERT INTO public.job_board_long_open VALUES ('acme:old1', 'greenhouse', 'acme', now() - interval '45 days', false),
+     ('acme:old2', 'greenhouse', 'acme', now() - interval '60 days', false),
+     ('acme:young', 'greenhouse', 'acme', now() - interval '10 days', false),
+     ('acme:ancient', 'greenhouse', 'acme', now() - interval '100 days', false),
+     ('acme:agency', 'greenhouse', 'acme', now() - interval '50 days', true);`,
   `INSERT INTO public.company_fact_cache VALUES ('fill_curve', 'acme', '{"filled_roles_90d": 12, "relisted_roles_90d": 1, "tracking_days": 60,
      "observability_bucket": "full_read", "multi_site_title_share": 0, "open_roles": 999, "sufficient": true}', now() - interval '1 hour');`,
   // quietco: no SEC match, steady.
   `INSERT INTO public.layoff_board_names (vendor, company_token, display_name) VALUES ('lever', 'quietco', 'Quiet Co');`,
   board("quietco", 20, 21),
   postings("quietco", "lever", 7, 0),
+  `INSERT INTO public.job_board_postings VALUES ('quietco:blank', 'lever', 'quietco', 'Quiet Co', now() - interval '1 day', NULL, '   ', false);`,
   // shrinkco: a fall exactly at the bars (16 -> 12: -4, -25%), and layoffs including every refused kind and a tie.
   `INSERT INTO public.layoff_board_names (vendor, company_token, display_name) VALUES ('greenhouse', 'shrinkco', 'Shrink Co');`,
   board("shrinkco", 16, 12, { untracked: 0 }),
@@ -213,9 +220,24 @@ const SEED = [
   `INSERT INTO public.layoff_board_names (vendor, company_token, display_name) VALUES ('greenhouse', 'bigfiler', 'Big Filer');`,
   postings("bigfiler", "greenhouse", 3, 0),
   ...Array.from({ length: 60 }, (_, i) => filing({ id: `warn:big:${String(i).padStart(2, "0")}`, tok: "bigfiler", daysAgo: 1 + i })),
+  // mixed: one token, live postings from two hiring systems.  nomirror: postings, no mirror row.
+  postings("mixed", "greenhouse", 3, 3),
+  `INSERT INTO public.job_board_postings VALUES ('mixed:l', 'lever', 'mixed', 'Mixed', now() - interval '1 day', NULL, NULL, false);`,
+  postings("nomirror", "greenhouse", 5, 1),
+  // phantom: nobody carries it, yet an alias filing and an H-1B row name it.
+  filing({ id: "warn:phantom", tok: "phantom", daysAgo: 5 }),
+  `INSERT INTO public.oflc_lca_wages VALUES ('phantom', 'FY2026 Q3', 9, 'f.xlsx', 'https://www.dol.gov/lca', '2026-04-01', '2026-06-30',
+     '2026-08-01', '15-1252', 'Software Developers', 'CA', 1, 2, 1);`,
+  // gapyear: two fiscal years that are not consecutive.
+  `INSERT INTO public.layoff_board_names (vendor, company_token, display_name) VALUES ('greenhouse', 'gapyear', 'Gap Year');`,
+  postings("gapyear", "greenhouse", 1, 0),
+  `INSERT INTO public.company_financials (slug, cik, ticker, sec_name, series, matched_source)
+     VALUES ('gapyear', 7654321, 'GAPY', 'GAP YEAR INC', '[{"fy": 2025, "revenue": 50}, {"fy": 2022, "revenue": 80}]', 'greenhouse');`,
   // The layoff reads on cadence.
+  `INSERT INTO public.layoff_read_log (kind, read_at, ok) VALUES ('warn', now() - interval '20 hours', true);`,
+  `INSERT INTO public.layoff_feed_health (feed, state, last_ok_at, extract_failed) VALUES ('bln_raw', 'CA', now() - interval '1 day', false);`,
   `INSERT INTO public.layoff_read_log (kind, read_at, ok) VALUES ('edgar_atom', now() - interval '1 hour', true), ('edgar_atom', now() - interval '10 minutes', false);`,
-  `INSERT INTO public.layoff_feed_health (feed, state, last_ok_at) VALUES ('bln_etl', '', now() - interval '1 day');`,
+  `INSERT INTO public.layoff_feed_health (feed, state, last_ok_at, extract_failed) VALUES ('bln_etl', '', now() - interval '1 day', false);`,
 ].join("\n");
 
 type Fact = {
@@ -225,9 +247,9 @@ type Fact = {
 };
 type Outlook = {
   token: string | null; employer: string | null; kind: string; sec: { matched: boolean; cik?: number; sec_name?: string } | null;
-  facts: Fact[]; unread: Array<{ key: string; reason: string }>; layoffs: { total: number; returned: number; window_days: number };
+  facts: Fact[]; unread: Array<{ key: string; reason: string }>; layoffs: { total: number; workforce: number; returned: number; window_days: number };
   record: { computed_at: string; gate: string; row: Record<string, unknown> } | null;
-  summary: { growth: number; caution: number; window_days: number; cautions_fully_read: boolean } | null;
+  summary: { growth: number; caution: number; window_days: number; layoff_window_days: number; cautions_fully_read: boolean } | null;
   parameters: { layoff_days: number; fall_is_caution: boolean };
 };
 
@@ -286,7 +308,7 @@ describe("an outlook is dated facts and never a grade", () => {
     expect(by.h1b_filings).toMatchObject({ date: "2026-08-01", date_basis: "dol_file_published", rests_on: { n: 5 } });
     expect(o.record?.gate).toBe("src/lib/hiring-record-gate.ts");
     expect(o.record?.row).toEqual({ filled_roles_90d: 12, relisted_roles_90d: 1, tracking_days: 60, observability_bucket: "full_read", multi_site_title_share: 0, sufficient: true });
-    expect(o.summary).toEqual({ growth: 1, caution: 0, window_days: 365, cautions_fully_read: true });
+    expect(o.summary).toMatchObject({ growth: 1, caution: 0, window_days: 365, layoff_window_days: 365, cautions_fully_read: true });
     expect(o.unread).toEqual([]);
   });
 
@@ -294,6 +316,7 @@ describe("an outlook is dated facts and never a grade", () => {
     const o = await outlook("quietco");
     expect(o.sec).toEqual({ matched: false });
     expect(o.facts.map((f) => f.key).sort()).toEqual(["pay_stated", "roles_steady"]);
+    expect(o.facts.find((f) => f.key === "pay_stated")?.figures, "a blank salary is not pay stated").toEqual({ k: 0, n: 8 });
     expect(o.facts.every((f) => f.source.kind === "board")).toBe(true);
     expect(o.facts.find((f) => f.key === "roles_steady")).toMatchObject({ polarity: "context", direction: "steady" });
     expect(JSON.stringify(o)).not.toMatch(/private/i);
@@ -303,26 +326,32 @@ describe("an outlook is dated facts and never a grade", () => {
     const o = await outlook("shrinkco");
     const keys = o.facts.map((f) => f.key);
     // Cautions (the fall at today's date, then the layoffs newest first) before any context line.
-    expect(keys.slice(0, 5)).toEqual(["roles_down", "layoff", "layoff", "layoff", "layoff"]);
+    expect(keys.slice(0, 4)).toEqual(["roles_down", "layoff", "layoff", "layoff"]);
     const lay = o.facts.filter((f) => f.key === "layoff");
     expect(lay.map((f) => f.source.url)).toEqual([
-      "https://example.gov/warn:a", "https://example.gov/warn:b", "https://example.gov/sec:exitcost", "https://example.gov/sec:200",
+      "https://example.gov/warn:a", "https://example.gov/warn:b", "https://example.gov/sec:200",
     ]);
     expect(lay[0]).toMatchObject({ polarity: "caution", direction: "down", date_basis: "warn_notice_date", source: { kind: "state_warn" },
       figures: { site: "1 Main St, San Jose", workers: 120, temporary: false, workforce: true } });
-    expect(lay[2].figures.workforce, "an exit-cost filing is not a workforce event").toBe(false);
+    const exit = o.facts.find((f) => f.key === "exit_cost_filing");
+    expect(exit, "an exit-cost 8-K is still listed").toMatchObject({ polarity: "context", direction: null, figures: { workforce: false } });
     expect(o.facts.find((f) => f.key === "roles_down")).toMatchObject({ figures: { from: 16, to: 12, net: -4, our_removals: 0 } });
-    expect(o.summary).toEqual({ growth: 0, caution: 5, window_days: 365, cautions_fully_read: true });
-    expect(o.layoffs).toMatchObject({ total: 4, returned: 4, window_days: 365 });
+    expect(o.summary).toMatchObject({ growth: 0, caution: 4, window_days: 365, cautions_fully_read: true });
+    expect(o.layoffs).toMatchObject({ total: 4, workforce: 3, returned: 4, window_days: 365 });
   });
 
   it("every layoff the company page lists, the outlook lists", async () => {
     for (const tok of ["shrinkco", "bigfiler"]) {
       const page = (await db.query<{ la_source_url: string }>(`SELECT la_source_url FROM public.get_employer_layoff_filings_all(${q(tok)})`)).rows.map((r) => r.la_source_url);
       expect(page.length, `${tok}: the lander shows nothing, so the check proves nothing`).toBeGreaterThan(0);
-      const mine = new Set((await outlook(tok)).facts.filter((f) => f.key === "layoff").map((f) => f.source.url));
+      const filings = (o: Outlook) => o.facts.filter((f) => f.key === "layoff" || f.key === "exit_cost_filing").map((f) => f.source.url);
+      const mine = new Set(filings(await outlook(tok)));
       for (const u of page) expect(mine.has(u), `${tok}: ${u} is on the company page and missing from the outlook`).toBe(true);
     }
+    // Over the lander's own 90 days and under its 20-row cap, the two lists are the same list.
+    const page = (await db.query<{ la_source_url: string }>(`SELECT la_source_url FROM public.get_employer_layoff_filings_all('shrinkco')`)).rows.map((r) => r.la_source_url);
+    const ninety = (await outlook("shrinkco", ", 90")).facts.filter((f) => f.key === "layoff" || f.key === "exit_cost_filing").map((f) => f.source.url);
+    expect([...ninety].sort()).toEqual([...page].sort());
   });
 
   it("every layoff in the window is counted, the ones past the row cap included", async () => {
@@ -337,6 +366,7 @@ describe("an outlook is dated facts and never a grade", () => {
     expect(ninety.facts.filter((f) => f.key === "layoff").map((f) => f.source.url)).not.toContain("https://example.gov/sec:200");
     expect(ninety.layoffs.total).toBe(3);
     expect(ninety.parameters.layoff_days).toBe(90);
+    expect(ninety.summary?.layoff_window_days).toBe(90);
     expect((await outlook("shrinkco", ", 99999")).parameters.layoff_days).toBe(365);
     expect((await outlook("shrinkco", ", -5")).parameters.layoff_days).toBe(1);
     expect((await outlook("shrinkco", ", 99999")).layoffs.total, "the 400-day-old notice stays out").toBe(4);
@@ -345,7 +375,7 @@ describe("an outlook is dated facts and never a grade", () => {
   it("O2: a fall returned as context is not counted", async () => {
     const o = await outlook("shrinkco", ", 365, false");
     expect(o.facts.find((f) => f.key === "roles_down")).toMatchObject({ polarity: "context", direction: "down" });
-    expect(o.summary?.caution).toBe(4);
+    expect(o.summary?.caution).toBe(3);
   });
 
   it("a fall our own removals explain, or whose removals we cannot count, is unread and never a caution", async () => {
@@ -367,13 +397,24 @@ describe("an outlook is dated facts and never a grade", () => {
   });
 
   it("a token nobody carries answers unknown with no fact: empty, never invented", async () => {
-    const o = await outlook("ghost");
-    expect(o.kind).toBe("unknown");
-    expect(o.facts).toEqual([]);
-    expect(o.sec).toEqual({ matched: false });
-    expect(o.summary).toMatchObject({ growth: 0, caution: 0, cautions_fully_read: false });
-    expect(o.unread).toContainEqual({ key: "open_roles", reason: "no_series" });
-    expect(o.unread).toContainEqual({ key: "takedown_record", reason: "not_computed_yet" });
+    for (const tok of ["ghost", "phantom"]) {
+      const o = await outlook(tok);
+      expect(o.kind, tok).toBe("unknown");
+      expect(o.facts, `${tok}: a filing or H-1B row naming a board nobody carries is not an outlook`).toEqual([]);
+      expect(o.summary, tok).toBeNull();
+    }
+  });
+
+  it("a board outside the name matcher's mirror says its layoff count is not complete", async () => {
+    const o = await outlook("nomirror");
+    expect(o.kind).toBe("employer");
+    expect(o.unread).toContainEqual({ key: "layoffs", reason: "board_not_in_matcher" });
+    expect(o.summary?.cautions_fully_read).toBe(false);
+  });
+
+  it("revenue across fiscal years that are not consecutive states no direction", async () => {
+    const rev = (await outlook("gapyear")).facts.find((f) => f.key === "revenue");
+    expect(rev).toMatchObject({ direction: null, rests_on: { n: 2 } });
   });
 
   it("zero open roles: no pay line, the reason said; the growth half unread", async () => {
@@ -388,13 +429,13 @@ describe("an outlook is dated facts and never a grade", () => {
     const o = await outlook("gapco");
     expect(o.facts.map((f) => f.key)).toEqual(["pay_stated"]);
     expect(o.unread).toContainEqual({ key: "open_roles", reason: "ledger_gap" });
-    expect(o.unread).toContainEqual({ key: "takedown_record", reason: "not_computed_yet" });
+    expect(o.unread).toContainEqual(expect.objectContaining({ key: "takedown_record", reason: "stale" }));
     expect(o.record).toBeNull();
     expect(o.summary).toMatchObject({ caution: 0, cautions_fully_read: false });
   });
 
   it("a shared token, an agency's board and USAJOBS answer their kind and no fact", async () => {
-    for (const [tok, kind] of [["twin", "collision"], ["staffco", "agency"], ["usa", "usajobs"]] as const) {
+    for (const [tok, kind] of [["twin", "collision"], ["mixed", "collision"], ["staffco", "agency"], ["usa", "usajobs"]] as const) {
       const o = await outlook(tok);
       expect(o.kind, tok).toBe(kind);
       expect(o.facts, tok).toEqual([]);
@@ -408,15 +449,30 @@ describe("an outlook is dated facts and never a grade", () => {
   });
 
   it("a layoff read past its cadence leaves the filings listed and says the count is not complete", async () => {
-    await db.exec(`UPDATE public.layoff_feed_health SET last_ok_at = now() - interval '4 days' WHERE feed = 'bln_etl';`);
-    try {
-      const o = await outlook("shrinkco");
-      expect(o.facts.filter((f) => f.key === "layoff")).toHaveLength(4);
-      expect(o.unread).toContainEqual(expect.objectContaining({ key: "layoff_warn", reason: "read_overdue" }));
-      expect(o.summary?.cautions_fully_read).toBe(false);
-    } finally {
-      await db.exec(`UPDATE public.layoff_feed_health SET last_ok_at = now() - interval '1 day' WHERE feed = 'bln_etl';`);
-    }
+    const warnCase = async (break_: string, heal: string, reason: string, states: string[] = []) => {
+      await db.exec(break_);
+      try {
+        const o = await outlook("shrinkco");
+        expect(o.facts.filter((f) => f.key === "layoff"), reason).toHaveLength(3);
+        expect(o.unread, reason).toContainEqual(expect.objectContaining({ key: "layoff_warn", reason, states }));
+        expect(o.summary?.cautions_fully_read, reason).toBe(false);
+      } finally {
+        await db.exec(heal);
+      }
+      expect((await outlook("shrinkco")).summary?.cautions_fully_read, `${reason}: healed`).toBe(true);
+    };
+    // The poller has not read WARN in four days, though the ETL metadata row is fresh.
+    await warnCase(`UPDATE public.layoff_read_log SET read_at = now() - interval '4 days' WHERE kind = 'warn';`,
+      `UPDATE public.layoff_read_log SET read_at = now() - interval '20 hours' WHERE kind = 'warn';`, "read_overdue");
+    // One state's extract failed.
+    await warnCase(`UPDATE public.layoff_feed_health SET extract_failed = true WHERE feed = 'bln_raw' AND state = 'CA';`,
+      `UPDATE public.layoff_feed_health SET extract_failed = false WHERE feed = 'bln_raw' AND state = 'CA';`, "state_feeds_failing", ["CA"]);
+    // One state's last ok read is past the cadence.
+    await warnCase(`UPDATE public.layoff_feed_health SET last_ok_at = now() - interval '5 days' WHERE feed = 'bln_raw' AND state = 'CA';`,
+      `UPDATE public.layoff_feed_health SET last_ok_at = now() - interval '1 day' WHERE feed = 'bln_raw' AND state = 'CA';`, "state_feeds_failing", ["CA"]);
+    // The ETL reports a failed extract.
+    await warnCase(`UPDATE public.layoff_feed_health SET extract_failed = true WHERE feed = 'bln_etl';`,
+      `UPDATE public.layoff_feed_health SET extract_failed = false WHERE feed = 'bln_etl';`, "extract_failed");
     await db.exec(`DELETE FROM public.layoff_read_log WHERE kind = 'edgar_atom' AND ok;`);
     const o = await outlook("acme");
     expect(o.unread).toContainEqual(expect.objectContaining({ key: "layoff_sec", reason: "read_overdue" }));
@@ -458,6 +514,19 @@ describe("the outlook answers only the service role this round", () => {
   });
 });
 
+describe("the migration refuses a layoff reader that drifted from the predicates it copies", () => {
+  it("raises when the lander reader's body no longer holds one of them", async () => {
+    const d = new PGlite();
+    await d.exec(STAND_INS);
+    for (const r of READERS) {
+      const def = newestDefinition(r);
+      await d.exec(r === "get_employer_layoff_filings_all" ? def.replace("f.status = 'active'", "f.status IN ('active', 'amended')") : def);
+    }
+    await expect(d.exec(OUTLOOK)).rejects.toThrow(/no longer holds/);
+    await d.close();
+  });
+});
+
 describe("the reader's code and its mirror", () => {
   const code = sqlCodeOf(OUTLOOK);
 
@@ -487,7 +556,7 @@ describe("the reader's code and its mirror", () => {
     expect(c("c_warn_cadence")).toBe(CFG.OUTLOOK_WARN_CADENCE_DAYS);
     expect(code).toMatch(new RegExp(`p_layoff_days integer DEFAULT ${CFG.OUTLOOK_LAYOFF_DAYS}\\b`));
     expect(code).toMatch(new RegExp(`p_fall_is_caution boolean DEFAULT ${CFG.OUTLOOK_FALL_IS_CAUTION}\\b`));
-    expect(code).toMatch(new RegExp(`COALESCE\\(p_layoff_days, ${CFG.OUTLOOK_LAYOFF_DAYS}\\), 1\\), ${CFG.OUTLOOK_LAYOFF_DAYS_MAX}\\)`));
+    expect(code).toMatch(new RegExp(`COALESCE\\(p_layoff_days, ${CFG.OUTLOOK_LAYOFF_DAYS}\\), 1\\), c_layoff_days_max\\)`));
     expect(CFG.OUTLOOK_READ_FOR_AUTOMATED_AGENTS).toBe(false);
   });
 });
