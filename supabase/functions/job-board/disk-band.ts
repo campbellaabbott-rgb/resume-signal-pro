@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1591-export-const-disk_offset_gb
+// Rationale: docs/job-board-index-notes.md#n1591
 export const DISK_OFFSET_GB = 0.73;
 /** The WAL bound when a stamp carries no WAL figure (spec §7, C-D6): Supabase's stated default max_wal_size, 1 GB. */
 export const MAX_WAL_BOUND_BYTES = 1_073_741_824;

@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1359-import-type-jobcategory-from-categories
+// Rationale: docs/job-board-index-notes.md#n1359
 
 import type { JobCategory } from "./categories.ts";
 import { CATEGORIZE_VERSION, proposeCategory } from "./categories.ts";
@@ -9,7 +9,7 @@ export type Field = Exclude<JobCategory, "other">;
 // ── Versions ───────────────────────────────────────────────────────────────
 // Rationale: docs/job-board-index-notes.md#t105-58
 export const CATEGORY_SHADOW_VERSION = 1;
-// Rationale: docs/job-board-index-notes.md#n1360-export-const-employer_defaults_valid_thr
+// Rationale: docs/job-board-index-notes.md#n1360
 export const EMPLOYER_DEFAULTS_VALID_THROUGH_CATEGORIZE_VERSION = 10;
 
 // ── Mechanism 1: RULE gates (categories.ts V10_TERMS) ──────────────────────
@@ -27,7 +27,7 @@ export const EMPLOYER_MIN_PURITY = 0.95;
 export const EMPLOYER_MIN_N = 40;
 /** An independent second page, drawn deep, must also clear 0.95 (the Bass Pro lesson: 55/60 on page one, 41/60 at offset 370). */
 export const EMPLOYER_SECOND_PAGE_MIN = 0.95;
-// Rationale: docs/job-board-index-notes.md#n1361-export-const-employer_second_page_offset
+// Rationale: docs/job-board-index-notes.md#n1361
 export const EMPLOYER_SECOND_PAGE_OFFSET_BAND: readonly [number, number] = [0.4, 0.6];
 
 // Rationale: docs/job-board-index-notes.md#t105-59
@@ -75,7 +75,7 @@ export interface ShadowProposal {
   confidence: number;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1362-export-interface-shadowpatch
+// Rationale: docs/job-board-index-notes.md#n1362
 export interface ShadowPatch {
   category_proposed: Field | null;
   category_basis: CategoryBasis | null;
@@ -110,7 +110,7 @@ export interface EmployerDefault {
   bucketTotal: number;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1363-export-const-employer_defaults-readonlya
+// Rationale: docs/job-board-index-notes.md#n1363
 export const EMPLOYER_DEFAULTS: ReadonlyArray<EmployerDefault> = [
   // Chili's — 120/120 on both pages, no guard needed (the cleanest default).
   {
@@ -148,7 +148,7 @@ export const EMPLOYER_DEFAULTS: ReadonlyArray<EmployerDefault> = [
     target: "hospitality_retail", mode: "conditional", guard: /fuel|receiver|\(prod\)|insights|senior manager/i,
     purity: 112 / 112, n: 112, unguarded: { right: 112, n: 120 }, secondPage: { right: 55, n: 55, offset: 1000 }, bucketTotal: 2018,
   },
-  // Rationale: docs/job-board-index-notes.md#n1364-block
+  // Rationale: docs/job-board-index-notes.md#n1364
   {
     token: "dominos", name: "Domino's", judgedKey: "dominos",
     target: "hospitality_retail", mode: "conditional", guard: /delivery|e-biker|driver|\bCSR\b/i,
@@ -156,7 +156,7 @@ export const EMPLOYER_DEFAULTS: ReadonlyArray<EmployerDefault> = [
   },
 ];
 
-// Rationale: docs/job-board-index-notes.md#n1365-export-const-refuted_employer_tokens-rea
+// Rationale: docs/job-board-index-notes.md#n1365
 export const REFUTED_EMPLOYER_TOKENS: ReadonlyArray<[judgedKey: string, name: string, why: string]> = [
   ["ejwl~us2~CX", "Marriott", "0.83 — enriched for Executive Resolution / finance / receiving"],
   ["efet~us2~CX_1", "Hilton", "0.78"],
@@ -190,13 +190,13 @@ export function employerGuardExcludes(e: EmployerDefault, title: string): boolea
   return e.guard ? e.guard.test(title ?? "") : false;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1366-export-function-employerholds-companytok
+// Rationale: docs/job-board-index-notes.md#n1366
 export function employerHolds(companyToken: string | null | undefined, title: string): boolean {
   const e = companyToken ? EMPLOYER_BY_TOKEN.get(companyToken) : undefined;
   return e ? employerGuardExcludes(e, title) : false;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1367-export-function-proposebyemployer-compan
+// Rationale: docs/job-board-index-notes.md#n1367
 export function proposeByEmployer(companyToken: string | null | undefined, title: string): ShadowProposal | null {
   const e = companyToken ? EMPLOYER_BY_TOKEN.get(companyToken) : undefined;
   if (!e) return null;
@@ -204,7 +204,7 @@ export function proposeByEmployer(companyToken: string | null | undefined, title
   return { basis: "employer", key: e.token, target: e.target, confidence: e.purity };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1368-export-function-validateemployerdefaults
+// Rationale: docs/job-board-index-notes.md#n1368
 export function validateEmployerDefaults(
   defaults: ReadonlyArray<EmployerDefault>,
   catalogTokens: ReadonlySet<string>,
@@ -237,7 +237,7 @@ export function validateEmployerDefaults(
 }
 
 // ── Mechanism 3: the embed verdict, as the resolver receives it ────────────
-// Rationale: docs/job-board-index-notes.md#n1369-export-function-embedtoshadow-p-field-st
+// Rationale: docs/job-board-index-notes.md#n1369
 export function embedToShadow(p: { field: string; key: string; confidence: number } | null | undefined): ShadowProposal | null {
   if (!p) return null;
   if (p.key !== EMBED_ANCHOR_VERSION) return null;
@@ -269,7 +269,7 @@ function admissible(p: ShadowProposal | null | undefined): p is ShadowProposal {
   return true;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1370-export-function-resolvefirstclaim-propos
+// Rationale: docs/job-board-index-notes.md#n1370
 export function resolveFirstClaim(proposals: ReadonlyArray<ShadowProposal | null | undefined>): ShadowResolution {
   const fired = proposals.filter(admissible).sort((a, b) => BASIS_RANK[a.basis] - BASIS_RANK[b.basis]);
   if (fired.length === 0) return { kind: "silent" };
@@ -278,7 +278,7 @@ export function resolveFirstClaim(proposals: ReadonlyArray<ShadowProposal | null
   return { kind: "claim", proposal: fired[0], agreed: fired };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1371-export-function-shadowrowpatch-res-shado
+// Rationale: docs/job-board-index-notes.md#n1371
 export function shadowRowPatch(res: ShadowResolution, version: number, at: string = new Date().toISOString()): ShadowPatch | null {
   if (res.kind === "silent" || res.kind === "held") return null;
   if (res.kind === "conflict") {
@@ -302,7 +302,7 @@ export interface ShadowRowInput {
   embed?: { field: string; key: string; confidence: number } | null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1372-export-function-resolveshadowrow-input-s
+// Rationale: docs/job-board-index-notes.md#n1372
 export function resolveShadowRow(input: ShadowRowInput): ShadowResolution {
   const token = input.company_token ?? null;
   if (employerHolds(token, input.title ?? "")) return { kind: "held", token: token as string };
@@ -318,7 +318,7 @@ export function resolveShadowRow(input: ShadowRowInput): ShadowResolution {
 export const SHADOW_PROPOSED_VERSION = CATEGORIZE_VERSION;
 
 // ── The promotion reader (job_board_meta.category_promotions) ──────────────
-// Rationale: docs/job-board-index-notes.md#n1373-export-interface-promotion
+// Rationale: docs/job-board-index-notes.md#n1373
 export interface Promotion {
   basis: CategoryBasis;
   key: string;
@@ -337,7 +337,7 @@ const asCount = (v: unknown): number | null => {
   return null;
 };
 
-// Rationale: docs/job-board-index-notes.md#n1374-export-function-readpromotions-value-unk
+// Rationale: docs/job-board-index-notes.md#n1374
 export function readPromotions(value: unknown): Promotion[] {
   let list: unknown[] = [];
   if (Array.isArray(value)) list = value;
@@ -366,7 +366,7 @@ export function readPromotions(value: unknown): Promotion[] {
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1375-export-function-promotionclearsbar-p-pro
+// Rationale: docs/job-board-index-notes.md#n1375
 export function promotionClearsBar(p: Promotion): boolean {
   if (!p.audit) return false;
   if (p.judged === null || p.wrong === null) return false;
@@ -380,7 +380,7 @@ export function isPromoted(list: ReadonlyArray<Promotion>, basis: CategoryBasis,
   return list.some((p) => p.basis === basis && p.key === key && p.target === target);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1376-export-function-promotionsvalidforanchor
+// Rationale: docs/job-board-index-notes.md#n1376
 export function promotionsValidForAnchors(list: ReadonlyArray<Promotion>, anchorVersion: string = EMBED_ANCHOR_VERSION): Promotion[] {
   return list.filter((p) => p.basis !== "embed" || p.key === anchorVersion);
 }

@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1358-export-interface-rekickinput
+// Rationale: docs/job-board-index-notes.md#n1358
 
 export interface RekickInput {
   /** Date.now() of the evaluation. */
@@ -53,7 +53,7 @@ export interface RekickVerdict {
 
 const parse = (v: unknown): number => (typeof v === "string" ? Date.parse(v) : NaN);
 
-// Rationale: docs/job-board-index-notes.md#n2064-export-function-deciderekick-input-rekic
+// Rationale: docs/job-board-index-notes.md#n2064
 export function decideRekick(input: RekickInput): RekickVerdict {
   const coldEma = Number(input.coldEmaMs);
   const thresholdMs = 2 * (Number.isFinite(coldEma) && coldEma > 0 ? coldEma : 0) + input.sliceLockMs;
@@ -74,7 +74,7 @@ export function decideRekick(input: RekickInput): RekickVerdict {
   }
   const pulseAgeMs = input.now - pulseMs;
 
-  // Rationale: docs/job-board-index-notes.md#n2065-let-stampsuperseded-false
+  // Rationale: docs/job-board-index-notes.md#n2065
   let stampSuperseded = false;
   if (chainOutcome === "continued") {
     const chainMs = parse(input.chainAt);

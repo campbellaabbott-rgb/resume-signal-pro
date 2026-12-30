@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1492-import-foldtypeahead-from-search-routing
+// Rationale: docs/job-board-index-notes.md#n1492
 import { foldTypeahead } from "./search-routing.ts";
 
 export type FacetEmployer = { token?: string; name?: string; open?: number; count?: number; tokens?: string[] };
@@ -17,7 +17,7 @@ export type CompanyScope = {
 
 /** Names looked up in one call; agent-mcp looks up the same five. */
 export const NAMES_PER_CALL = 5;
-// Rationale: docs/job-board-index-notes.md#n2059-export-const-few_open
+// Rationale: docs/job-board-index-notes.md#n2059
 export const FEW_OPEN = 10;
 
 /** The scope a request asks for, when it names an employer by name rather than by token; null otherwise. */
@@ -52,7 +52,7 @@ function indexOf(employers: readonly FacetEmployer[]): NameIndex {
   return ix;
 }
 
-// Rationale: docs/job-board-index-notes.md#n2060-export-function-resolvecompanynames-aske
+// Rationale: docs/job-board-index-notes.md#n2060
 export function resolveCompanyNames(asked: readonly unknown[], catalogue: ReadonlySet<string>, employers: readonly FacetEmployer[], maxNames = NAMES_PER_CALL, facts?: BoardFacts): CompanyScope {
   const out: CompanyScope = { companies: [], resolved: [], unresolved: [], skipped: [] };
   const keep = new Set<unknown>();

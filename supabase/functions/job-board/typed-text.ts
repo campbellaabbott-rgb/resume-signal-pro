@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1505-const-apostrophe_like
+// Rationale: docs/job-board-index-notes.md#n1505
 const APOSTROPHE_LIKE = "‘’‛ʼ＇";
 const ANY_APOSTROPHE = new RegExp(`[${APOSTROPHE_LIKE}]`, "g");
 const HAS_APOSTROPHE = new RegExp(`[${APOSTROPHE_LIKE}]`);

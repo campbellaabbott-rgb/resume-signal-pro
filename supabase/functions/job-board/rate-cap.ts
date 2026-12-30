@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1590-export-type-capclock-now-number-sleep
+// Rationale: docs/job-board-index-notes.md#n1590
 export type CapClock = { now: () => number; sleep: (ms: number) => Promise<void> };
 
 export function rateCap(

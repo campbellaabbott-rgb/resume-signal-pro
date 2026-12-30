@@ -3,7 +3,7 @@
 export type JobSourceKind =
   | "greenhouse" | "lever" | "ashby" | "smartrecruiters" | "workable" | "bamboohr"
   | "recruitee" | "teamtailor" | "personio" | "breezy" | "rippling" | "workday" | "pinpoint"
-  | "oracle" | "icims" | "paylocity" | "adp" | "ukg" | "jazzhr" | "usajobs";
+  | "oracle" | "icims" | "paylocity" | "adp" | "ukg" | "jazzhr" | "appvault" | "usajobs";
 
 export interface JobSource {
   name: string; // display name
@@ -1204,6 +1204,8 @@ export const JOB_SOURCES: JobSource[] = [
   // Board .121 (2026-12-30): free jobs R2 (src/test/fixtures/board-1229-free-jobs.json). Appended last.
   { name: "Cogent Analytics", source: "lever", token: "cogentanalytics", agency: true },
   ...u("Optimal Care - Evergreen\v1\voptimalcare-evergreen\nMountain State Oral & Facial Surgery\v5\vmountain-state-oraland-facial-surgery\nTown & Country Animal Hospital\v1\vtownncountryvet"),
+  // Board .122 (2026-12-30): free jobs R4. Parkland Health's own career site (AppVault API); the token is its host.
+  { name: "Parkland Health", source: "appvault", token: "jobs.parklandcareers.com" },
 ];
 
 // Rationale: docs/job-board-index-notes.md#n1955-export-const-oracle_canonical_sites-read
