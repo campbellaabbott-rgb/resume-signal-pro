@@ -130,6 +130,19 @@ describe("the activity record in the file", () => {
     expect(exportActivityCapped({ serverRecords: s })).toBe(10_000);
   }, 60_000);
 
+  it("round 2 review: past the cap, the newest are kept across the account's and its browser's anonymous events", async () => {
+    const rows = db.rows("analytics_events");
+    rows.length = 0;
+    // The browser's anonymous event is the newest of all; the account's own fill the cap on their own.
+    rows.push(ev("e-anon-newest", 0, { user_id: null, visitor_id: MY_BROWSER }));
+    for (let i = 0; i < 10_050; i++) rows.push(ev(`e-${i}`, i + 10, { user_id: USER_ID, visitor_id: MY_BROWSER }));
+    const { s } = await exportAs();
+    expect(s.activityEvents).toHaveLength(10_000);
+    expect(s.activityEvents[0].event_id).toBe("e-anon-newest");
+    expect(s.activityEvents[9_999].event_id).toBe("e-9998");
+    expect(s.activityEventsCapped).toMatchObject({ included: 10_000, cap: 10_000 });
+  }, 60_000);
+
   it("a failed read is named, never an empty list, and the card's count includes it", async () => {
     db.faults.push({ table: "analytics_events", op: "select", error: { code: "57014", message: "statement timeout" } });
     const { s } = await exportAs();

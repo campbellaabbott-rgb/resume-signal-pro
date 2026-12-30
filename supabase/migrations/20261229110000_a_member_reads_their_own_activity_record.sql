@@ -56,11 +56,14 @@ BEGIN
   SELECT coalesce(array_agg(v.visitor_id), '{}'::uuid[]) INTO v_visitors
     FROM public.analytics_visitors v WHERE v.user_id = v_uid;
 
+  -- Round 2 review: only a search's props are read (the card shows nothing
+  -- else from them), so a long record does not carry every event's props
+  -- (up to 8 kB each) through the materialized set.
   WITH mine AS MATERIALIZED (
-    SELECT e.at, e.name, e.route, e.element, e.target_kind, e.props
+    SELECT e.at, e.name, e.route, e.element, e.target_kind, CASE WHEN e.name = 'board_search' THEN e.props END AS props
       FROM public.analytics_events e WHERE e.user_id = v_uid
     UNION ALL
-    SELECT e.at, e.name, e.route, e.element, e.target_kind, e.props
+    SELECT e.at, e.name, e.route, e.element, e.target_kind, CASE WHEN e.name = 'board_search' THEN e.props END AS props
       FROM public.analytics_events e
      WHERE e.user_id IS NULL AND cardinality(v_visitors) > 0 AND e.visitor_id = ANY (v_visitors)
   )

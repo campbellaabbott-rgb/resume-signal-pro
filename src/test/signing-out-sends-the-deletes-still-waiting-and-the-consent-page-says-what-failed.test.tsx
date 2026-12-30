@@ -71,6 +71,22 @@ describe("L2: signing out sends what is waiting first", () => {
     await waitFor(() => expect(signOut).toHaveBeenCalledTimes(1));
   });
 
+  it("round 2 review: a beforeSignOut that never answers holds the sign-out five seconds at most", async () => {
+    vi.useFakeTimers();
+    try {
+      const before = vi.fn(() => new Promise<void>(() => { /* a stalled network: never settles */ }));
+      render(<MemoryRouter><SignOutChoice beforeSignOut={before}>Sign out</SignOutChoice></MemoryRouter>);
+      fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(4_900); });
+      expect(before).toHaveBeenCalledTimes(1);
+      expect(signOut).not.toHaveBeenCalled();
+      await act(async () => { await vi.advanceTimersByTimeAsync(200); });
+      expect(signOut).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("without one it signs out as before", async () => {
     render(<MemoryRouter><SignOutChoice>Sign out</SignOutChoice></MemoryRouter>);
     fireEvent.click(screen.getByRole("button", { name: "Sign out" }));

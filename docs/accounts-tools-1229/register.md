@@ -61,3 +61,45 @@ still held by other builders):
    analytics files.
 2. Deploy `get-account-data` (2026-12-29.1). `delete-account` is unchanged.
 3. Decide whether members may erase their activity record without deleting the account.
+
+## Round 2 review (independent bug gate, 2026-12-29)
+
+Verdict: **pass after fixes**. Commits bb9759abe and 5252a2a17 do what the register says; no HIGH finding.
+Checked by reading every changed line, diffing the eraser against 20261112101000 statement by statement
+(every earlier step is byte-identical and in place; only new declarations, the new block and six counts
+were added), reading 20261227100000 (indexes, `analytics_ingest` stitching) and 20261228100000 on
+feat/1227-analytics-andata (`analytics_daily_actors`, `analytics_mark_days(timestamptz[])`).
+
+What holds:
+- The eraser deletes only `user_id = p_user_id` rows, and `user_id IS NULL` rows of browsers whose visitor
+  row names the account; another account's event on a shared browser stays. A NULL account raises before
+  any statement; an empty browser list is guarded by `cardinality(...) > 0` and `= ANY('{}')` is false.
+- Event deletes use `analytics_events_user_at` and `analytics_events_visitor_at`; visitor rows use
+  `analytics_visitors_user`; mints use `api_key_agent_mints_user_idx`. Every mint limit reads 24 hours only,
+  so deleting older mints breaks none.
+- Export: anonymous events are read with `user_id IS NULL`, so another account's events never enter the
+  file; job alerts and mail are read only for a proven address, with explicit columns (no `confirm_token_hash`,
+  `ip_hash`, `alert_key`, `message_id`, `metadata`); mints without `mint_net`. Auth is the same
+  `requireWebsiteSession` + `isAuthUserId` gate as before the change.
+- `account_my_activity`: definer, `search_path = ''`, `auth.uid()` on every branch, no account argument,
+  anon revoked, `p_limit` clamped 1..200 (null → 50). The card reads nothing until pressed; every state has
+  its own sentence; 9 locales complete for both new shards (43 and 4 keys, placeholders match).
+- Migration order: both new files check tables/functions with `to_regclass`/`to_regproc` at call time;
+  self-checks roll back. `deploy-ledger --against origin/main`: 0 violations; `--overlap HEAD
+  feat/1227-analytics-andata`: no shared files or functions.
+
+| Sev | Finding | Fix |
+|---|---|---|
+| MEDIUM | Unlinked agent-key mints (nil id + keyed network hash) were kept forever: nothing deletes `api_key_agent_mints` rows, so "unlinked for the limit" meant "kept indefinitely". | The eraser also deletes every nil-id mint older than 24 hours at each erase (indexed). Test: "an unlinked mint past its day goes at the next erase". |
+| MEDIUM | The sign-out flush awaited the tracker deletes with no limit: a stalled request held the person signed in with a disabled button. | `SignOutChoice` waits for `beforeSignOut` at most 5 s (`BEFORE_SIGN_OUT_MS`), a late rejection is caught. Test: "a beforeSignOut that never answers holds the sign-out five seconds at most". |
+| MEDIUM | `analytics_daily_actors` (20261228100000) is indexed by day only, so the eraser's delete by member/browser scans the whole table inside delete-account. | Where the table exists when 20261229100000 applies, it creates `analytics_daily_actors_user` and `analytics_daily_actors_visitor` (partial). If andata applies after, the erase still works by scan: **the analytics branch should add the same two indexes**. |
+| MEDIUM (not fixed: analytics lane) | Shared-browser stitching: `analytics_ingest` hands every earlier anonymous row of a browser to whoever signs in next, with no time or session bound. On a shared computer, person X's signed-out searches become member Y's, and Y now sees them in My activity and the download (and Y's delete erases them). Pre-existing in ingest; F23 and H2 newly show it to a member. | Not changed here (track-event/`analytics_ingest` are the analytics workstream's files). Suggest: stitch only rows of the signing-in session, or since the browser's last sign-out. |
+| LOW (fixed) | Export cap: own events filled the cap first, so a newer anonymous event could be left out while the note said "the newest N". | Each source is read to the cap, merged, sorted, cut. Test: "past the cap, the newest are kept across…". |
+| LOW (fixed) | `account_my_activity` materialized every event's `props` (up to 8 kB each) though only searches' are shown. | Props are carried for `board_search` rows only. |
+| LOW | My activity's "The full record is in Download all my data" is untrue past 10,000 events (the file holds the newest 10,000 and says so). | Not fixed; word it when an account nears the cap. |
+| LOW | track-event caches a token's member for 5 minutes per isolate, so events can still carry a deleted id for that window (the register's "JWT lifetime" is wider than the real window, since `userOf` re-checks after it). | Not fixed (analytics lane). |
+| LOW | OAuth consent's read path still shows `err.message` (server English) when the server gives one; only the no-message case is translated. | Not fixed. |
+| LOW | `my activity` reads all of a member's rows per press with no per-member rate limit; bounded by the authenticated statement timeout and the card's 15 s wait. | Not fixed. |
+
+Tests (targeted only, load-gated): the five round-2 files, 43 tests (4 added by this review), pass; the
+eight earlier eraser and migration-guard files (46 tests) pass; `deno check get-account-data/index.ts` passes.

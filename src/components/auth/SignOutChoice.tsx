@@ -31,6 +31,9 @@ type Props = {
   beforeSignOut?: () => Promise<unknown> | unknown;
 };
 
+/** The longest a sign-out waits for the page's own work before it goes ahead. */
+const BEFORE_SIGN_OUT_MS = 5_000;
+
 export function SignOutChoice({ everywhere = false, className, children, after = "/", beforeSignOut }: Props) {
   const { t } = useTranslation();
   useAuthStrings();
@@ -53,7 +56,19 @@ export function SignOutChoice({ everywhere = false, className, children, after =
     setBusy(true);
     try {
       // What the page still owes the server goes first; its failure never stops the sign-out.
-      try { await beforeSignOut?.(); } catch { /* the page has said what failed */ }
+      // Round 2 review: it is waited for at most BEFORE_SIGN_OUT_MS, so a send
+      // that never answers (a stalled network) cannot hold the person signed in.
+      if (beforeSignOut) {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const work = Promise.resolve().then(() => beforeSignOut());
+        work.catch(() => { /* a late failure after the wait is the page's to say */ });
+        try {
+          await Promise.race([
+            work,
+            new Promise((done) => { timer = setTimeout(done, BEFORE_SIGN_OUT_MS); }),
+          ]);
+        } catch { /* the page has said what failed */ } finally { clearTimeout(timer); }
+      }
       if (everywhere) await signOutEverywhere({ keepLocalDrafts });
       else await signOut({ keepLocalDrafts });
     } finally {

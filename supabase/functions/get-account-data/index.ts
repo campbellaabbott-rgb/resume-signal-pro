@@ -114,7 +114,7 @@ import { requireWebsiteSession } from "../_shared/website-session.ts";
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // Also (Worth doing, small sequential hops): the checkout_buyers read starts with the mailbox proof, right after the session is accepted, instead of after the proof and the proof row.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, account lane, S14X-108, S14X-221, S14X-223, S14X-100; auth-signin lane, S14X-228, through the shared mailbox guard): each order is listed once under the reference it opens by, statuses are the ones the writers store, a granted agent product is no order, the export holds what only the server can read, and proving the address revokes keys made before it.
-// 2026-12-29.1 (accounts-tools round 2, H2 and M1): the export holds the activity record (events newest first, capped and said so; the browsers) and the eight tables it left out.
+// 2026-12-29.1 (accounts-tools round 2, H2 and M1): the export holds the activity record (events newest first, capped and said so; the browsers) and the eight tables it left out. Round 2 review (same build, never deployed): the cap keeps the newest across the account's and its browsers' events.
 const FN_BUILD = "get-account-data.2026-12-29.1";
 
 const corsHeaders = {
@@ -336,18 +336,21 @@ export type ActivityExport = {
  */
 export async function activityRecordOf(db: ActivityDb, userId: string, cap = ACTIVITY_EXPORT_CAP): Promise<ActivityExport> {
   const browsers = await readEveryPage(() => db.from("analytics_visitors").select("*").eq("user_id", userId) as unknown as PageQuery);
+  // Round 2 review: each source (the account's events, then each batch of its
+  // browsers' anonymous ones) is read newest first up to the cap on its own,
+  // then the whole is sorted and cut to the cap, so "the newest N" is true
+  // even when the account's own events alone pass the cap.
   const events: Row[] = [];
   let more = false;
   const take = async (make: () => ActivityQuery): Promise<boolean> => {
-    for (let from = 0; events.length < cap; from += EXPORT_PAGE) {
+    let got = 0;
+    for (let from = 0; got < cap; from += EXPORT_PAGE) {
       const { data, error } = await make().order("at", { ascending: false }).range(from, from + EXPORT_PAGE - 1);
-      if (error) {
-        if (missingTable(error)) return true;
-        return false;
-      }
+      if (error) return missingTable(error);
       const rows = (Array.isArray(data) ? data : []) as Row[];
-      const room = cap - events.length;
+      const room = cap - got;
       events.push(...rows.slice(0, room).map(withoutCredentials));
+      got += Math.min(rows.length, room);
       if (rows.length > room) { more = true; return true; }
       if (rows.length < EXPORT_PAGE) return true;
     }
@@ -359,13 +362,13 @@ export async function activityRecordOf(db: ActivityDb, userId: string, cap = ACT
   const ids = Array.isArray(browsers)
     ? browsers.map((b) => b.visitor_id).filter((v): v is string => typeof v === "string" && !!v)
     : [];
-  for (let i = 0; ok && i < ids.length && events.length < cap; i += BROWSERS_PER_READ) {
+  for (let i = 0; ok && i < ids.length; i += BROWSERS_PER_READ) {
     const slice = ids.slice(i, i + BROWSERS_PER_READ);
     ok = await take(() => db.from("analytics_events").select("*").in("visitor_id", slice).is("user_id", null));
   }
-  if (ok && ids.length && events.length >= cap) more = true;
   if (!ok) return { activityEvents: { error: "could not be read" }, activityBrowsers: browsers };
   events.sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")));
+  if (events.length > cap) { events.length = cap; more = true; }
   return {
     activityEvents: events,
     activityBrowsers: browsers,

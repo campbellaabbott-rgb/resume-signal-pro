@@ -31,7 +31,8 @@
 --   - the account's lifecycle_reads rows;
 --   - the account's api_key_agent_mints rows older than a day, and unlinks the
 --     newer ones (user id set to the nil id) so the network and daily mint
---     limits still count them.
+--     limits still count them; and every unlinked mint past its day, so
+--     none outlives the limit it is kept for (round 2 review).
 -- It answers six more counts. analytics_daily (totals with no actor in them)
 -- stays. Each table is touched only when it exists, at call time.
 --
@@ -220,6 +221,13 @@ BEGIN
        SET user_id = '00000000-0000-0000-0000-000000000000'::uuid
      WHERE m.user_id = p_user_id;
     GET DIAGNOSTICS v_mints_unlinked = ROW_COUNT;
+    -- Round 2 review: an unlinked mint is kept only while it counts toward a
+    -- limit. Nothing else ever deletes these rows, so each erase also takes
+    -- every earlier deleted account's unlinked mint that has passed its day
+    -- (api_key_agent_mints_user_idx: the nil id, then created_at).
+    DELETE FROM public.api_key_agent_mints m
+     WHERE m.user_id = '00000000-0000-0000-0000-000000000000'::uuid
+       AND m.created_at <= now() - interval '24 hours';
   END IF;
 
   IF v_by_address THEN
@@ -258,6 +266,19 @@ BEGIN
   );
 END;
 $$;
+
+-- Round 2 review: 20261228100000 indexes analytics_daily_actors by day only,
+-- so the eraser's delete by member and by browser would read the whole table
+-- inside delete-account. Where the table already exists, it gets those two
+-- indexes here; where it does not yet, the eraser still runs (by scan) and the
+-- analytics branch is asked to add them (register, Round 2 review).
+DO $$
+BEGIN
+  IF to_regclass('public.analytics_daily_actors') IS NOT NULL THEN
+    EXECUTE 'CREATE INDEX IF NOT EXISTS analytics_daily_actors_user ON public.analytics_daily_actors (user_id) WHERE user_id IS NOT NULL';
+    EXECUTE 'CREATE INDEX IF NOT EXISTS analytics_daily_actors_visitor ON public.analytics_daily_actors (visitor_id) WHERE user_id IS NULL AND visitor_id IS NOT NULL';
+  END IF;
+END $$;
 
 REVOKE ALL ON FUNCTION public.account_erase_personal_data(uuid, text, boolean) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.account_erase_personal_data(uuid, text, boolean) TO service_role;

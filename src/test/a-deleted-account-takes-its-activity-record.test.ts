@@ -152,6 +152,22 @@ describe("account_erase_personal_data takes the activity record", () => {
     expect(r).toMatchObject({ lifecycle_reads_deleted: 2, agent_mints_deleted: 1, agent_mints_unlinked: 1 });
   });
 
+  it("round 2 review: an unlinked mint past its day goes at the next erase; one still counting stays", async () => {
+    await pg.query(`INSERT INTO public.api_key_agent_mints (user_id, mint_net, created_at) VALUES
+      ($1, 'net-old', now() - interval '5 days'), ($1, 'net-new', now() - interval '3 hours')`, [NIL]);
+    await erase(B);
+    expect(await count("public.api_key_agent_mints WHERE mint_net = 'net-old'")).toBe(0);
+    expect(await count("public.api_key_agent_mints WHERE mint_net = 'net-new' AND user_id = $1", [NIL])).toBe(1);
+    // B's own mint of the last hour is unlinked and still counted.
+    expect(await count("public.api_key_agent_mints WHERE user_id = $1", [B])).toBe(0);
+    expect(await count("public.api_key_agent_mints WHERE mint_net = 'net-a' AND created_at > now() - interval '24 hours'")).toBe(2);
+  });
+
+  it("round 2 review: the per-actor rollup is indexed by member and by browser for the erase", async () => {
+    const { rows } = await pg.query<{ i: string }>("SELECT indexname AS i FROM pg_indexes WHERE tablename = 'analytics_daily_actors' ORDER BY 1");
+    expect(rows.map((r) => r.i)).toEqual(expect.arrayContaining(["analytics_daily_actors_user", "analytics_daily_actors_visitor"]));
+  });
+
   it("marks the days of the erased events changed, so the rollup rebuilds them (R2-8)", async () => {
     const days = (await pg.query<{ d: string }>(`SELECT DISTINCT (e.at AT TIME ZONE 'UTC')::date::text AS d FROM public.analytics_events e
       WHERE e.user_id = $1 OR (e.user_id IS NULL AND e.visitor_id = $2) ORDER BY 1`, [A, A_PHONE])).rows.map((r) => r.d);
