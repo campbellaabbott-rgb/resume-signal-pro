@@ -6,8 +6,12 @@
 -- WHAT THIS ADDS. account_my_activity(p_limit), for the signed-in member only:
 -- a summary of what 20261227100000 recorded about them, the same rows
 -- account_erase_personal_data deletes (20261229100000) and the export holds:
--- the events joined to the account, and the anonymous events of the browsers
--- whose analytics_visitors row names the account. It answers
+-- the events joined to the account by user_id, and nothing else. Round 3
+-- (R4-04): it no longer reads the signed-out rows of the browsers whose
+-- analytics_visitors row names the account. A browser may be a shared
+-- computer, so those rows may be another person's searches; the analytics
+-- stitch (20261228100000, round 4) puts a member's own same-visit signed-out
+-- rows on their user_id, so nothing of theirs is lost by this. It answers
 --   {available, total, first_at, last_at,
 --    by_name:  [{name, n}]                       the 20 commonest kinds,
 --    searches: [{at, q, location, results}]      the 20 newest board searches,
@@ -22,8 +26,8 @@
 -- service_role only. Nothing is written.
 --
 -- LOAD. The account page calls it only when the member opens the card, never
--- on page load. Each read uses the per-member and per-browser indexes
--- (analytics_events_user_at, analytics_events_visitor_at, analytics_visitors_user).
+-- on page load. Each read uses the per-member indexes
+-- (analytics_events_user_at, analytics_visitors_user).
 --
 -- It does not touch the analytics functions or tables that 20261227100000 and
 -- 20261228100000 define, and its name is not theirs (analytics_*), so either
@@ -43,7 +47,6 @@ AS $$
 DECLARE
   v_uid uuid := auth.uid();
   v_limit integer := least(greatest(coalesce(p_limit, 50), 1), 200);
-  v_visitors uuid[] := '{}'::uuid[];
   v_out jsonb;
 BEGIN
   IF v_uid IS NULL THEN
@@ -53,19 +56,12 @@ BEGIN
     RETURN jsonb_build_object('available', false);
   END IF;
 
-  SELECT coalesce(array_agg(v.visitor_id), '{}'::uuid[]) INTO v_visitors
-    FROM public.analytics_visitors v WHERE v.user_id = v_uid;
-
   -- Round 2 review: only a search's props are read (the card shows nothing
   -- else from them), so a long record does not carry every event's props
   -- (up to 8 kB each) through the materialized set.
   WITH mine AS MATERIALIZED (
     SELECT e.at, e.name, e.route, e.element, e.target_kind, CASE WHEN e.name = 'board_search' THEN e.props END AS props
       FROM public.analytics_events e WHERE e.user_id = v_uid
-    UNION ALL
-    SELECT e.at, e.name, e.route, e.element, e.target_kind, CASE WHEN e.name = 'board_search' THEN e.props END AS props
-      FROM public.analytics_events e
-     WHERE e.user_id IS NULL AND cardinality(v_visitors) > 0 AND e.visitor_id = ANY (v_visitors)
   )
   SELECT jsonb_build_object(
     'available', true,
@@ -98,8 +94,8 @@ REVOKE ALL ON FUNCTION public.account_my_activity(integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.account_my_activity(integer) TO authenticated, service_role;
 
 COMMENT ON FUNCTION public.account_my_activity(integer) IS
-  'The signed-in member''s own activity record (accounts-tools round 2, F23): events joined to auth.uid() and the anonymous '
-  'events of the browsers whose analytics_visitors row names it, as totals, the commonest kinds, the newest searches and '
+  'The signed-in member''s own activity record (accounts-tools round 2, F23): events joined to auth.uid() only (round 3: '
+  'never a browser''s signed-out rows, which on a shared computer may be another person''s), as totals, the commonest kinds, the newest searches and '
   'events, and the browsers. Refuses a caller with no session; reads nobody else''s rows; writes nothing. 20261229110000.';
 
 -- Self-verifying: a definer with a fixed search_path, closed to anon and open

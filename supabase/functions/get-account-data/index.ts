@@ -81,8 +81,7 @@
 // audit H2 and M1, 2026-12-29). The file left out the largest thing held about
 // a member: the events 20261227100000 records (page views, clicks, searches,
 // Check fits, saves) and the browsers joined to the account. It now holds
-// activityEvents (the account's events and its browsers' anonymous ones,
-// newest first, at most ACTIVITY_EXPORT_CAP; past it, activityEventsCapped
+// activityEvents (the account's events, by user id only, newest first, at most ACTIVITY_EXPORT_CAP; past it, activityEventsCapped
 // says how many are in the file and that older ones are not) and
 // activityBrowsers. It also holds the tables the eraser deletes or that name
 // the account and were missing: the plan cache rows (pro_subscribers,
@@ -115,7 +114,8 @@ import { requireWebsiteSession } from "../_shared/website-session.ts";
 // Also (Worth doing, small sequential hops): the checkout_buyers read starts with the mailbox proof, right after the session is accepted, instead of after the proof and the proof row.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, account lane, S14X-108, S14X-221, S14X-223, S14X-100; auth-signin lane, S14X-228, through the shared mailbox guard): each order is listed once under the reference it opens by, statuses are the ones the writers store, a granted agent product is no order, the export holds what only the server can read, and proving the address revokes keys made before it.
 // 2026-12-29.1 (accounts-tools round 2, H2 and M1): the export holds the activity record (events newest first, capped and said so; the browsers) and the eight tables it left out. Round 2 review (same build, never deployed): the cap keeps the newest across the account's and its browsers' events.
-const FN_BUILD = "get-account-data.2026-12-29.1";
+// 2026-12-30.1 (accounts-tools round 3, R4-04): the activity record is read by user id only. A browser's signed-out events are never read for the account (on a shared computer they may be another person's; the analytics stitch already puts the member's own same-visit ones on their user id), and a browser row is exported without the visit counts and first and last touch that describe every person who used it.
+const FN_BUILD = "get-account-data.2026-12-30.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -306,11 +306,9 @@ const shareIdOf = (content: unknown): string | null => {
 
 type ServiceDb = { from: (table: string) => { select: (cols: string) => { eq: (c: string, v: string) => PageQuery; in: (c: string, v: string[]) => PageQuery } } };
 
-/** The activity read: by one column, or by the browsers with no account named, newest first. */
+/** The activity read: by the account's user id, newest first. */
 type ActivityQuery = {
   eq: (c: string, v: string) => ActivityQuery;
-  in: (c: string, v: string[]) => ActivityQuery;
-  is: (c: string, v: null) => ActivityQuery;
   order: (c: string, o: { ascending: boolean }) => ActivityQuery;
   range: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>;
 };
@@ -318,8 +316,12 @@ type ActivityDb = { from: (table: string) => { select: (cols: string) => Activit
 
 /** The most activity events the file holds: the newest, so a long record still downloads. */
 export const ACTIVITY_EXPORT_CAP = 10_000;
-/** Browsers per anonymous-events read (an IN list in the URL). */
-const BROWSERS_PER_READ = 50;
+/**
+ * What a browser row says that is the browser's, not every visitor's: the
+ * visit counts and first and last touch (referrer, campaign) of a shared
+ * computer describe whoever used it, so they stay out of one member's file.
+ */
+export const BROWSER_EXPORT_COLUMNS = "visitor_id,first_seen,last_seen,country,device,browser,os,language,timezone";
 
 export type ActivityExport = {
   activityEvents: ExportRows;
@@ -329,17 +331,17 @@ export type ActivityExport = {
 };
 
 /**
- * The account's activity record (20261227100000): its browsers, its own events,
- * then its browsers' anonymous events, newest first, until ACTIVITY_EXPORT_CAP.
- * The same rows account_erase_personal_data deletes (20261229100000). A table
- * that is not there yet is no rows; a failed read names itself.
+ * The account's activity record (20261227100000): the browsers whose row names
+ * it, and its own events (user_id), newest first, until ACTIVITY_EXPORT_CAP.
+ * The same events account_erase_personal_data deletes (20261229100000). Round 3
+ * (R4-04): never a browser's signed-out events, which on a shared computer may
+ * be another person's. A table that is not there yet is no rows; a failed read
+ * names itself.
  */
 export async function activityRecordOf(db: ActivityDb, userId: string, cap = ACTIVITY_EXPORT_CAP): Promise<ActivityExport> {
-  const browsers = await readEveryPage(() => db.from("analytics_visitors").select("*").eq("user_id", userId) as unknown as PageQuery);
-  // Round 2 review: each source (the account's events, then each batch of its
-  // browsers' anonymous ones) is read newest first up to the cap on its own,
-  // then the whole is sorted and cut to the cap, so "the newest N" is true
-  // even when the account's own events alone pass the cap.
+  const browsers = await readEveryPage(() => db.from("analytics_visitors").select(BROWSER_EXPORT_COLUMNS).eq("user_id", userId) as unknown as PageQuery);
+  // Read newest first up to the cap, then sorted and cut to the cap, so "the
+  // newest N" is true.
   const events: Row[] = [];
   let more = false;
   const take = async (make: () => ActivityQuery): Promise<boolean> => {
@@ -358,14 +360,7 @@ export async function activityRecordOf(db: ActivityDb, userId: string, cap = ACT
     more = true;
     return true;
   };
-  let ok = await take(() => db.from("analytics_events").select("*").eq("user_id", userId));
-  const ids = Array.isArray(browsers)
-    ? browsers.map((b) => b.visitor_id).filter((v): v is string => typeof v === "string" && !!v)
-    : [];
-  for (let i = 0; ok && i < ids.length; i += BROWSERS_PER_READ) {
-    const slice = ids.slice(i, i + BROWSERS_PER_READ);
-    ok = await take(() => db.from("analytics_events").select("*").in("visitor_id", slice).is("user_id", null));
-  }
+  const ok = await take(() => db.from("analytics_events").select("*").eq("user_id", userId));
   if (!ok) return { activityEvents: { error: "could not be read" }, activityBrowsers: browsers };
   events.sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")));
   if (events.length > cap) { events.length = cap; more = true; }

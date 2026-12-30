@@ -2,7 +2,8 @@
  * THE DIRECTORY AS A TABLE: the same companies as the cards, one row each,
  * for comparing them side by side: open roles, the remote share and the
  * share stating pay among its newest dated open roles, and how many of those
- * were posted in the last week.
+ * were posted in the last week, and (once the reader answers it) the share
+ * we read as early-career.
  *
  * Each column header is a button that sorts by it (again to reverse); the
  * header carries aria-sort, so a screen reader hears the order. A share
@@ -16,13 +17,13 @@ import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { count as fmtCount, percent as fmtPercent } from "@/lib/format";
 import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
-import { TILE_MIN_READ, rolesHref, type BoardFacts, type DirectoryRow, type DirectorySort } from "./directory-model";
+import { TILE_MIN_READ, hasEntryRoles, rolesHref, type BoardFacts, type DirectoryRow, type DirectorySort } from "./directory-model";
 import { tPlural } from "@/lib/company/plural";
 import { CompanyLogo } from "./CompanyLogo";
 import { clickAttrs } from "./RoleLinks";
 
 export interface TableRow { row: DirectoryRow; facts: BoardFacts | null | undefined }
-type Col = "name" | "open" | "remote" | "pay" | "week";
+type Col = "name" | "open" | "remote" | "pay" | "entry" | "week";
 type Dir = "asc" | "desc";
 
 const WEEK_DAYS = 7;
@@ -39,6 +40,8 @@ function valueOf(r: TableRow, col: Col): number | string | null {
     case "open": return r.row.open;
     case "remote": return shareOf(f?.remote, f);
     case "pay": return shareOf(f?.pay, f);
+    // Zero prints a dash, as on the tile: the classifier can only undercount.
+    case "entry": return f && hasEntryRoles(f) ? shareOf(f.entry, f) : null;
     case "week": return f?.posted7d ?? null;
   }
 }
@@ -50,16 +53,19 @@ function pageColumn(s: DirectorySort): { col: Col; dir: Dir } | null {
     case "name": return { col: "name", dir: "asc" };
     case "remote": return { col: "remote", dir: "desc" };
     case "pay": return { col: "pay", dir: "desc" };
+    case "entry": return { col: "entry", dir: "desc" };
     default: return null;
   }
 }
 
-export function DirectoryTable({ rows, pageSort, factsReady }: {
+export function DirectoryTable({ rows, pageSort, factsReady, entryReady = false }: {
   rows: TableRow[];
   /** The page's Sort control: the rows arrive in its order, and its column says so. */
   pageSort: DirectorySort;
   /** The facts reader answered: without it the share and week columns would be all dashes, so they are left out. */
   factsReady: boolean;
+  /** Some board answered an early-career count: the column is shown. */
+  entryReady?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "en";
@@ -98,6 +104,7 @@ export function DirectoryTable({ rows, pageSort, factsReady }: {
       ? ([
           ["remote", t("companyProfile.directory.colRemote", "Remote")],
           ["pay", t("companyProfile.directory.colPay", "Pay stated")],
+          ...(entryReady ? ([["entry", t("companyProfile.directory.colEntry", "Early-career")]] as Array<[Col, string]>) : []),
           ["week", t("companyProfile.directory.colWeek", "New in {{days}} days", { days: fmtCount(WEEK_DAYS, { lng: lang }) })],
         ] as Array<[Col, string]>)
       : []),
@@ -113,7 +120,7 @@ export function DirectoryTable({ rows, pageSort, factsReady }: {
       tabIndex={0}
       data-directory-table=""
     >
-      <table className={`w-full border-collapse text-sm ${factsReady ? "min-w-[40rem]" : ""}`}>
+      <table className={`w-full border-collapse text-sm ${factsReady ? (entryReady ? "min-w-[46rem]" : "min-w-[40rem]") : ""}`}>
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="border-b border-border bg-muted text-left">
@@ -147,6 +154,7 @@ export function DirectoryTable({ rows, pageSort, factsReady }: {
             const page = profile(r.row.token);
             const remote = valueOf(r, "remote") as number | null;
             const pay = valueOf(r, "pay") as number | null;
+            const entry = valueOf(r, "entry") as number | null;
             const f = r.facts && r.facts.read > 0 && !r.row.collided ? r.facts : null;
             const week = f?.posted7d ?? null;
             return (
@@ -172,6 +180,7 @@ export function DirectoryTable({ rows, pageSort, factsReady }: {
                 </td>
                 {factsReady ? <td className="px-3 py-2 text-right tabular-nums" data-table-cell="remote">{remote !== null ? fmtPercent(remote, { lng: lang }) : dash}</td> : null}
                 {factsReady ? <td className="px-3 py-2 text-right tabular-nums" data-table-cell="pay">{pay !== null ? fmtPercent(pay, { lng: lang }) : dash}</td> : null}
+                {factsReady && entryReady ? <td className="px-3 py-2 text-right tabular-nums" data-table-cell="entry">{entry !== null ? fmtPercent(entry, { lng: lang }) : dash}</td> : null}
                 {factsReady ? (
                   <td className="px-3 py-2 text-right tabular-nums" data-table-cell="week">
                     {week !== null ? fmtCount(week, { lng: lang, floor: f?.posted7dCapped }) : dash}

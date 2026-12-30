@@ -191,7 +191,20 @@
       "sortColumn": "Sorteren op {{column}}",
       "knownBasisCount": "Het aantal open vacatures is de laatste telling van de vacaturebank.",
       "knownBasisRead": "Vakgebied, aandeel op afstand en salaris worden gelezen uit de nieuwste gedateerde open vacatures van elke werkgever, tot {{max}} per werkgever.",
-      "statWeekCappedGroupBasis": "Op minstens één van de borden is elk van de {{max}} nieuwste open vacatures die we lazen in de laatste {{days}} dagen geplaatst, dus over al die borden telt de week er minstens {{n}}. Gelezen {{ago}}."
+      "statWeekCappedGroupBasis": "Op minstens één van de borden is elk van de {{max}} nieuwste open vacatures die we lazen in de laatste {{days}} dagen geplaatst, dus over al die borden telt de week er minstens {{n}}. Gelezen {{ago}}.",
+      "sortEntry": "Grootste aandeel voor starters",
+      "filterEntry": "Vacatures voor starters hebben",
+      "lineEntry": "Starters: {{k}} van de {{n}} nieuwste vacatures",
+      "lineEntryBasis": "Vacatures die wij lezen als startersfunctie, van de {{n}} nieuwste gedateerde open vacatures, gelezen {{ago}}: een in de vacature genoemde eis van hoogstens {{years}} jaar; anders stage, trainee, leerling, junior, afgestudeerde of starter in de titel, of het niveau dat het wervingssysteem van de werkgever opgeeft. Onze indeling; een vacature die niets hiervan noemt telt niet mee, dus het kunnen er meer zijn. De link opent al zijn open startersvacatures, dat kunnen er meer zijn dan hier geteld.",
+      "entryLink": "Bekijken",
+      "colEntry": "Starters",
+      "entryLinkContext": "(vacatures voor starters bij {{company}})",
+      "lineTrendUp": "Onze dagelijkse telling: {{from}} → {{to}} in de {{days}} dagen tot {{end}}, {{change}} meer",
+      "lineTrendDown": "Onze dagelijkse telling: {{from}} → {{to}} in de {{days}} dagen tot {{end}}, {{change}} minder",
+      "lineTrendFlat": "Onze dagelijkse telling: {{from}} → {{to}} in de {{days}} dagen tot {{end}}, geen verandering",
+      "trendPoint": "{{day}}: {{n}}",
+      "lineTrendBasis": "Open vacatures die onze vacaturebank voor dit bedrijf toonde in onze dagelijkse telling (om {{time}} UTC), op {{start}} en daarna elke {{step}} dagen tot {{end}}. Onze telling van de vacatures die wij tonen, niet het eigen totaal van de werkgever en geen maat voor aannemen.",
+      "trendChartLabel": "Open vacatures over {{days}} dagen: {{points}}"
     },
     "facts": {
       "countriesLabel": "De meeste vacatures in",

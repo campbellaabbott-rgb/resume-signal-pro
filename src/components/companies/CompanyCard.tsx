@@ -19,7 +19,7 @@ import { ago as fmtAgo, count as fmtCount, date as fmtDate, percent as fmtPercen
 import { tPlural } from "@/lib/company/plural";
 import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
 import { LayoffFilingChip, type LayoffFiling } from "@/components/jobs/LayoffFilingLine";
-import { MOSTLY_SHARE, TILE_MIN_READ, isMost, type BoardFacts, type BoardGrowth, type DirectoryRow } from "./directory-model";
+import { MOSTLY_SHARE, TILE_MIN_READ, isMost, rolesHref, type BoardFacts, type BoardGrowth, type DirectoryRow } from "./directory-model";
 import { CompanyLogo } from "./CompanyLogo";
 import { TileInsights } from "./TileInsights";
 import { RoleLinks, clickAttrs, type ClickSection } from "./RoleLinks";
@@ -60,6 +60,8 @@ export function CompanyCard({ row, facts, growth, layoff, field = null, factsUna
   const isUsajobs = row.token === "usajobs";
   const grew = !row.collided && !row.group && growth?.verdict === "grew" ? growth : null;
   const openFigure = field ? facts?.fieldOpen ?? null : row.open;
+  // The trend counts the whole board: in field mode the card's figure is one field's, so no trend.
+  const trend = !row.collided && !field ? facts?.trend ?? null : null;
 
   return (
     <li className="relative flex flex-col rounded-xl border border-border bg-card p-5 transition-colors hover:border-border-strong focus-within:border-primary" data-directory-card={row.token}>
@@ -116,9 +118,12 @@ export function CompanyCard({ row, facts, growth, layoff, field = null, factsUna
         </div>
       ) : read ? (
         <>
-          <TileInsights facts={read} />
+          <TileInsights facts={read} trend={trend} entryLink={read ? { href: rolesHref(row.scope, { experience: "entry" }), company: row.name, attrs: clickAttrs(row.token, "roles", section) } : null} />
           <FactsBlock facts={read} lang={lang} />
         </>
+      ) : trend ? (
+        // No dated role read, but the board has a served count: the trend alone.
+        <TileInsights facts={null} trend={trend} />
       ) : null}
 
       {!row.collided && layoff ? (
