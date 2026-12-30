@@ -25,7 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ago as fmtAgo, count as fmtCount } from "@/lib/format";
 import { tPlural } from "@/lib/company/plural";
 import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
-import { DIRECTORY_READ_MAX, MOSTLY_SHARE, TILE_MIN_READ, isMost, type BoardFacts, type KnownTile } from "./directory-model";
+import { DIRECTORY_READ_MAX, MOSTLY_SHARE, TILE_MIN_READ, isMost, rolesHref, type BoardFacts, type KnownTile } from "./directory-model";
 import { CompanyLogo } from "./CompanyLogo";
 import { TileInsights } from "./TileInsights";
 import { RoleLinks, clickAttrs } from "./RoleLinks";
@@ -191,7 +191,7 @@ function KnownTileCard({ tile, facts, lang, eager, countedAt }: { tile: KnownTil
           </span>
         </p>
       ) : null}
-      <TileInsights facts={read} />
+      <TileInsights facts={read} entryLink={read ? { href: rolesHref(row.scope, { experience: "entry" }), company: row.name, attrs: clickAttrs(row.token, "roles", "known") } : null} />
       <div className="mt-auto pt-3">
         <RoleLinks
           row={row}

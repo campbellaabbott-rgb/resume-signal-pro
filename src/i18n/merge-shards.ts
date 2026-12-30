@@ -59,6 +59,8 @@ export const SHARD_ROOT_KEYS: Readonly<Record<string, string>> = {
   // The account's market, interview and negotiation tools (feat/1219-account-tools):
   // mkt*/prep*/tool*/neg* leaves under their own root: "accountView" is the account shard's.
   "account-tools": "accountTools",
+  // The MCP server's documentation, /docs and /docs/mcp (feat/1227-mcp-docs).
+  "mcp-docs": "mcpDocs",
   // First-party analytics (feat/1227-user-analytics): the consent banner's EU
   // text and the Privacy page's "What we record" section.
   "analytics-privacy": "analyticsPrivacy",

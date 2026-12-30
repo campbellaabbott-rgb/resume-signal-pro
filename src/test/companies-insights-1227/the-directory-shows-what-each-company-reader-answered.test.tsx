@@ -65,12 +65,13 @@ const FIELD_SALES = [
 ];
 
 type Rpc = (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error?: unknown }>;
-function mount(opts: { facts?: "ok" | "fail"; field?: "ok" | "fail" } = {}) {
+function mount(opts: { facts?: "ok" | "fail"; field?: "ok" | "fail"; entry?: boolean } = {}) {
+  const withEntry = (r: Record<string, unknown>) => (opts.entry ? { ...r, entry_n: Number(r.read_n) > 0 ? 2 : null } : r);
   const impl: Rpc = async (fn, args) => {
     if (fn === "get_company_directory_facts") {
       if (opts.facts === "fail") return { data: null, error: { code: "PGRST202", message: "not found" } };
-      if (args?.p_category === "sales") return opts.field === "fail" ? { data: null, error: { code: "57014", message: "canceling statement due to statement timeout" } } : { data: FIELD_SALES };
-      return { data: ((args?.p_tokens as string[]) ?? []).map((t) => FACTS[t]).filter(Boolean) };
+      if (args?.p_category === "sales") return opts.field === "fail" ? { data: null, error: { code: "57014", message: "canceling statement due to statement timeout" } } : { data: FIELD_SALES.map(withEntry) };
+      return { data: ((args?.p_tokens as string[]) ?? []).map((t) => FACTS[t]).filter(Boolean).map(withEntry) };
     }
     if (fn === "get_company_growth") {
       return {
@@ -222,6 +223,30 @@ describe("a reader that is not deployed is asked once a session", () => {
     fireEvent.change(screen.getByLabelText("Search a company"), { target: { value: "" } });
     await new Promise((r) => setTimeout(r, 50));
     expect(asked()).toBe(before);
+  });
+});
+
+describe("the early-career controls (round 8)", () => {
+  const toggle = () => screen.queryByText("Have early-career roles");
+  it("a reader without the count offers no early-career filter or sort, in the list or in field mode", async () => {
+    mount();
+    await waitFor(() => expect(screen.queryByLabelText("Field")).not.toBeNull(), SLOW);
+    expect(toggle()).toBeNull();
+    expect(document.querySelector('option[value="entry"]')).toBeNull();
+    fireEvent.change(screen.getByLabelText("Field"), { target: { value: "sales" } });
+    await waitFor(() => expect(card("sellco") ?? null).not.toBeNull(), SLOW);
+    expect(toggle()).toBeNull();
+    expect(document.querySelector('option[value="entry"]')).toBeNull();
+  });
+
+  it("a reader with it offers both, and the filter keeps the boards that have early-career roles", async () => {
+    mount({ entry: true });
+    await waitFor(() => expect(toggle()).not.toBeNull(), SLOW);
+    expect(document.querySelector('option[value="entry"]')).not.toBeNull();
+    expect(card("acme")?.querySelector('[data-tile-line="entry"] button')?.textContent).toBe("Early-career: 2 of its 10 newest roles");
+    fireEvent.click(toggle()!);
+    await waitFor(() => expect(card("quiet")).toBeNull(), SLOW);
+    expect(card("acme")).not.toBeNull();
   });
 });
 

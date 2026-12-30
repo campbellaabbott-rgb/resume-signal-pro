@@ -1,7 +1,8 @@
 /**
  * THE DIRECTORY'S CONTROLS: the company search (CompanySearch, at the top of
  * the page), field (asks the server for the
- * boards hiring most in it), location, work mode, "states pay", "growing",
+ * boards hiring most in it), location, work mode, "states pay", "early-career
+ * roles" (only once the reader answered that count), "growing",
  * and the sort, as one compact toolbar. Every control is a native, labelled element, so keyboard and
  * screen readers get what browsers give them; the fact-based ones are shown
  * only while the reader that answers them is reachable.
@@ -27,11 +28,13 @@ export interface DirectoryControlsProps {
   factsReady: boolean;
   /** The growth reader answered. */
   growthReady: boolean;
+  /** The facts reader answered an early-career count: its filter and sort work. */
+  entryReady?: boolean;
   /** Placed at the toolbar's end: the cards/table switch. */
   trailing?: ReactNode;
 }
 
-export function DirectoryControls({ filters, onFilters, field, onField, sort, onSort, countries, factsReady, growthReady, trailing }: DirectoryControlsProps) {
+export function DirectoryControls({ filters, onFilters, field, onField, sort, onSort, countries, factsReady, growthReady, entryReady = false, trailing }: DirectoryControlsProps) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "en";
   const set = (patch: Partial<DirectoryFilters>) => onFilters({ ...filters, ...patch });
@@ -69,6 +72,7 @@ export function DirectoryControls({ filters, onFilters, field, onField, sort, on
             <option value="open">{t("companyProfile.directory.sortOpen", "Most open roles")}</option>
             {factsReady ? <option value="remote">{t("companyProfile.directory.sortRemote", "Largest remote share")}</option> : null}
             {factsReady ? <option value="pay">{t("companyProfile.directory.sortPay", "Largest share stating pay")}</option> : null}
+            {factsReady && entryReady ? <option value="entry">{t("companyProfile.directory.sortEntry", "Largest early-career share")}</option> : null}
             {growthReady ? <option value="growth">{t("companyProfile.directory.sortGrowth", "Fastest growing")}</option> : null}
             <option value="name">{t("companyProfile.directory.sortName", "Name, A to Z")}</option>
           </select>
@@ -90,6 +94,12 @@ export function DirectoryControls({ filters, onFilters, field, onField, sort, on
                 <input type="checkbox" className="h-3.5 w-3.5 accent-primary" checked={filters.pay} onChange={() => set({ pay: !filters.pay })} />
                 {t("companyProfile.directory.filterPay", "State pay on most roles")}
               </label>
+              {entryReady ? (
+                <label className={toggleCls}>
+                  <input type="checkbox" className="h-3.5 w-3.5 accent-primary" checked={filters.entry} onChange={() => set({ entry: !filters.entry })} />
+                  {t("companyProfile.directory.filterEntry", "Have early-career roles")}
+                </label>
+              ) : null}
             </>
           ) : null}
           {growthReady ? (
