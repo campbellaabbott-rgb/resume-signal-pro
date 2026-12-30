@@ -12,7 +12,6 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
-  Zap,
   BookOpen,
   ListChecks,
   AlertCircle,

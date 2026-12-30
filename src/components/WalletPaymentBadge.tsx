@@ -1,4 +1,4 @@
-import { Apple, CreditCard } from "lucide-react";
+import { Apple } from "lucide-react";
 
 interface WalletPaymentBadgeProps {
   className?: string;

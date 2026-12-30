@@ -16,7 +16,6 @@ import {
   FileText,
   Users,
   Building2,
-  Clock,
   Sparkles
 } from "lucide-react";
 import { SCAN_ATS_SYSTEMS, SCORE_AI_BAND, SCORE_AUDIT_PARTS } from "@/config/score-method";

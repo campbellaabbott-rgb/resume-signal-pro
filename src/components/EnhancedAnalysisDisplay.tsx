@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { 
   Target, Users, FileText, CheckCircle2, AlertTriangle, 
   Briefcase, TrendingUp, MessageSquare, Lightbulb, 
-  Mail, Phone, Globe, MapPin, HelpCircle, X
+  Mail, Globe, HelpCircle, X
 } from "lucide-react";
 import { useState } from "react";
 import {

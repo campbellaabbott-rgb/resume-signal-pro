@@ -25,7 +25,6 @@ import {
   Target,
   TrendingUp,
   Lightbulb,
-  RefreshCw,
   ShieldCheck,
   Brain,
   Calendar,

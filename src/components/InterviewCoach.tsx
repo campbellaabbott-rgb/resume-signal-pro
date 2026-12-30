@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
   MessageSquare, Loader2, ChevronRight, CheckCircle, AlertTriangle,
-  Send, RotateCcw, Star, Download, Lightbulb
+  Send, RotateCcw, Download, Lightbulb
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";

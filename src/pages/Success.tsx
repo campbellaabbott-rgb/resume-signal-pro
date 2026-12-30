@@ -15,7 +15,6 @@ import {
   Trash2,
   Mail,
   Monitor,
-  AlertTriangle,
   RefreshCw,
   Link2
 } from "lucide-react";

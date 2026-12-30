@@ -2,9 +2,9 @@ import { useTranslation } from "react-i18next";
 // Role-specific keyword suggestions component
 // Shows keywords tailored to detected/target job title
 
-import { CheckCircle2, XCircle, Target, ChevronDown, ChevronUp, Star, Zap, Award, Briefcase } from "lucide-react";
+import { CheckCircle2, XCircle, Target, ChevronDown, ChevronUp, Star, Zap, Briefcase } from "lucide-react";
 import { useState } from "react";
-import { findRoleConfig, analyzeRoleKeywords, RoleKeyword, RoleKeywordConfig } from "@/config/role-keywords";
+import { analyzeRoleKeywords, RoleKeyword } from "@/config/role-keywords";
 import { cn } from "@/lib/utils";
 
 interface RoleKeywordSuggestionsProps {

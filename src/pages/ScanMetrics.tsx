@@ -10,8 +10,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { adminAuthHeaders, adminRpc } from '@/lib/admin-auth';
 import { AdminAuthGate } from '@/components/dashboard/AdminAuthGate';
 import {
-  LineChart,
-  Line,
   XAxis,
   YAxis,
   CartesianGrid,

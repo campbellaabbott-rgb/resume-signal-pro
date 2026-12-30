@@ -6,11 +6,6 @@ import {
   HelpCircle, X, RefreshCw, Lightbulb, ThumbsUp, ThumbsDown
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { INDUSTRY_KEYWORDS } from "@/config/industry-keywords";
 import { scanIndustryLabel, scanIndustryOptions } from "@/config/scan-industries";

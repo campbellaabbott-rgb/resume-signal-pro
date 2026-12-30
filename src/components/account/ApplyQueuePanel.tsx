@@ -35,7 +35,7 @@ import { CheckCircle2, Clock, AlertTriangle, Send, ExternalLink, Loader2, Inbox,
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { refusalFace } from "@/lib/refusalCopy";
-import { packetState, needsAttention as packetNeedsAttention } from "@/lib/packetState";
+import { packetState } from "@/lib/packetState";
 import { isSendableVendor } from "../../../supabase/functions/_shared/apply-automation";
 import { APPROVABLE_REFUSALS } from "../../../supabase/functions/_shared/apply-release";
 import { APPLY_AGENT_ON } from "../../../supabase/functions/_shared/apply-agent-switch";

@@ -1,9 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { FileText, Zap, Target, AlertTriangle, Shield, Clock, Star, Sparkles, Info, X, ArrowRight, Package, Award, Check, ScanSearch, Globe2, Briefcase } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { FileText, Zap, Target, AlertTriangle, Shield, Clock, Sparkles, Info, X, ArrowRight, Package, Award, Check, ScanSearch, Globe2, Briefcase } from "lucide-react";
 import { useScanTotals } from "@/hooks/use-scan-totals";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useTranslation } from "react-i18next";
 import { useCurrency } from "@/hooks/use-currency";
 import { useIsMobile } from "@/hooks/use-mobile";
