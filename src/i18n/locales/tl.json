@@ -4647,6 +4647,7 @@
     "landerSeoDescriptionTail": ", bawat isa binasa mula sa hiring system na naglathala nito.",
     "landerSeoTitleCountRoles": "{{n}} {{category}} Jobs: {{roles}} at iba pa",
     "landerSeoTitleRoles": "{{category}} Jobs: {{roles}} at iba pa",
+    "landerSeoTitleShort": "{{category}} Jobs — live na bakante",
     "landerSeoDescriptionRoles": ", kasama ang mga posisyong {{roles}}",
     "seoTitleCountBoards": "{{n}} live na trabaho mula sa {{boards}} job board ng mga kumpanya",
     "seoPhraseAsOf": "{{phrase}} ({{asOf}})",

@@ -142,16 +142,18 @@ export function companyBoardHead(o: {
 export const SERP_TITLE_MAX = 60;
 const fitTo = (max: number, ...options: string[]) => {
   const opts = options.filter((o) => o.length > 0);
-  return opts.find((o) => o.length <= max) ?? opts[opts.length - 1] ?? "";
+  // None fits: the shortest, never the last (review, round 4).
+  return opts.find((o) => o.length <= max) ?? opts.reduce((a, b) => (b.length < a.length ? b : a), opts[0] ?? "");
 };
 
 /** A role name as a title prints it: "Registered Nurse", "UX Designer", "HR Business Partner". */
+const MINOR_WORDS = new Set(["and", "of", "the", "for", "in", "to"]);
 const UPPER_WORDS = new Set(["ai", "hr", "it", "qa", "ui", "ux", "rn", "lpn", "cna", "sdr", "bdr", "devops"]);
 export function roleTitleCase(role: string): string {
   return String(role ?? "")
     .trim()
     .split(/\s+/)
-    .map((w) => (w === "devops" ? "DevOps" : UPPER_WORDS.has(w.toLowerCase()) ? w.toUpperCase() : w ? `${w[0].toUpperCase()}${w.slice(1)}` : w))
+    .map((w, i) => (w === "devops" ? "DevOps" : UPPER_WORDS.has(w.toLowerCase()) ? w.toUpperCase() : i > 0 && MINOR_WORDS.has(w) ? w : w ? `${w[0].toUpperCase()}${w.slice(1)}` : w))
     .join(" ");
 }
 
@@ -164,7 +166,7 @@ export function roleProse(role: string): string {
     .join(" ");
 }
 
-/** "a", "a and b": the roles in a description (the bake writes English; React passes none). */
+/** "a", "a and b": the roles in a description. English on purpose: only the English bake passes roles; React passes none. */
 const andRoles = (roles: readonly string[]) => (roles.length <= 1 ? roles.join("") : `${roles.slice(0, -1).join(", ")} and ${roles[roles.length - 1]}`);
 
 /**
@@ -206,12 +208,14 @@ export function fieldBoardHead(o: { label: string; t: HeadT; n?: string | null; 
   const countTitle = o.n
     ? t("jobsPage.landerSeoTitleCount", "{{category}} Jobs — {{n}} Live Openings", v)
     : t("jobsPage.landerSeoTitle", "{{category}} Jobs — Live Openings from Company Boards", v);
+  // A long label's count-free title is 61-67 characters: the short form then.
+  const shortTitle = t("jobsPage.landerSeoTitleShort", "{{category}} Jobs — Live Openings", v);
   return {
     // Count and role first, then the role alone, then the count alone: what a
     // searcher typed is worth more in the title than the size of the field.
     title: roles.length
-      ? fitTo(SERP_TITLE_MAX, ...titleRoles(2), ...titleRoles(1), countTitle, t("jobsPage.landerSeoTitle", "{{category}} Jobs — Live Openings from Company Boards", v))
-      : countTitle,
+      ? fitTo(SERP_TITLE_MAX, ...titleRoles(2), ...titleRoles(1), countTitle, shortTitle)
+      : fitTo(SERP_TITLE_MAX, countTitle, shortTitle),
     // The roles before the board count: the count of boards is on the page,
     // the role is what the searcher typed.
     description: snip(
@@ -248,6 +252,8 @@ export function jobsBoardHead(o: { t: HeadT; n?: string | null; boards?: string 
     description: snip(
       t("jobsPage.seoDescription", "Browse {{phrase}}, each read from the hiring system that published it, never copied from another job board. No dated posting older than 30 days.", { phrase }),
       t("jobsPage.seoDescriptionShort", "Browse {{phrase}}, each read from the hiring system that published it.", { phrase }),
+      // An undated reading ("as of the last build that could read the board") is long: the phrase without it.
+      t("jobsPage.seoDescriptionShort", "Browse {{phrase}}, each read from the hiring system that published it.", { phrase: jobsBoardPhrase({ ...o, asOf: null }) }),
     ),
   };
 }

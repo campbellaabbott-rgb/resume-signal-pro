@@ -4647,6 +4647,7 @@
     "landerSeoDescriptionTail": ", हर एक उसी भर्ती सिस्टम से पढ़ा गया जिसने उसे प्रकाशित किया।",
     "landerSeoTitleCountRoles": "{{n}} {{category}} नौकरियाँ: {{roles}} और अधिक",
     "landerSeoTitleRoles": "{{category}} नौकरियाँ: {{roles}} और अधिक",
+    "landerSeoTitleShort": "{{category}} नौकरियाँ — लाइव पद",
     "landerSeoDescriptionRoles": ", जिनमें {{roles}} के पद शामिल हैं",
     "seoTitleCountBoards": "{{boards}} कंपनी जॉब बोर्ड से {{n}} लाइव नौकरियाँ",
     "seoPhraseAsOf": "{{phrase}} ({{asOf}})",

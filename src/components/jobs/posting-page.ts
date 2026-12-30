@@ -2252,3 +2252,27 @@ export function postingPageDescription(job: PostingRow): string {
   add(" Check your resume against it before you apply.");
   return out;
 }
+
+/**
+ * THE DESCRIPTION, DIFFERENT FROM EVERY ONE THE BAKE HAS ALREADY WRITTEN
+ * (get-found round 4 review). Two postings of one job at one employer in one
+ * town on one day (an Oracle sub-site pair, ~3%) render one description, and
+ * two long addresses can shrink to one town. A taken description gets the
+ * posting's short reference ("Ref #cfd7da23"), the mark its title takes,
+ * built inside the budget; React, which writes one page, calls the plain form.
+ */
+export function postingPageDescriptionAvoiding(job: PostingRow, taken: ReadonlySet<string>): string {
+  const first = postingPageDescription(job);
+  if (!taken.has(first)) return first;
+  const ref = shortReference(job) || readableKey(job);
+  if (!ref) return first;
+  const mark = ` Ref ${ref.startsWith("#") ? ref : `#${ref}`}.`;
+  // Drop the closing clauses until the mark fits.
+  let base = first;
+  while (servedLength(base + mark) > DESCRIPTION_BUDGET) {
+    const cut = base.replace(/ [^.]*\.$/, "");
+    if (cut === base || cut.length < 20) break;
+    base = cut;
+  }
+  return `${base}${mark}`;
+}

@@ -4647,6 +4647,7 @@
     "landerSeoDescriptionTail": ", elk gelezen uit het wervingssysteem dat hem publiceerde.",
     "landerSeoTitleCountRoles": "{{n}} {{category}}-vacatures: {{roles}} en meer",
     "landerSeoTitleRoles": "{{category}}-vacatures: {{roles}} en meer",
+    "landerSeoTitleShort": "{{category}}-vacatures — live",
     "landerSeoDescriptionRoles": ", waaronder functies als {{roles}}",
     "seoTitleCountBoards": "{{n}} live vacatures van {{boards}} vacaturebanken van bedrijven",
     "seoPhraseAsOf": "{{phrase}} ({{asOf}})",

@@ -4647,6 +4647,7 @@
     "landerSeoDescriptionTail": ", each read from the hiring system that published it.",
     "landerSeoTitleCountRoles": "{{n}} {{category}} Jobs: {{roles}} & More",
     "landerSeoTitleRoles": "{{category}} Jobs: {{roles}} & More",
+    "landerSeoTitleShort": "{{category}} Jobs — Live Openings",
     "landerSeoDescriptionRoles": ", including {{roles}} roles",
     "seoTitleCountBoards": "{{n}} Live Jobs From {{boards}} Company Job Boards",
     "seoPhraseAsOf": "{{phrase}} ({{asOf}})",

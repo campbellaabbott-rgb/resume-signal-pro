@@ -58,7 +58,10 @@ export function textOf(body) {
 }
 
 /** How many <h1> elements the body opens. */
-export const h1Count = (body) => (String(body ?? "").match(/<h1[\s>]/gi) ?? []).length;
+export const h1Count = (body) => (String(body ?? "")
+  .replace(/<script[\s\S]*?<\/script>/gi, " ")
+  .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
+  .match(/<h1[\s>]/gi) ?? []).length;
 
 /**
  * The figures a line states: "801,783", "26,000+", "33.3%", "$45". A date
@@ -68,7 +71,8 @@ export const h1Count = (body) => (String(body ?? "").match(/<h1[\s>]/gi) ?? []).
 export function figuresIn(line) {
   const s = String(line ?? "").replace(/\b\d{4}-\d{2}-\d{2}\b/g, " ");
   const out = [];
-  for (const m of s.matchAll(/(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(\+)?/g)) {
+  // A "#" reference ("#cfd7da23", "#670719") is a key, not a figure.
+  for (const m of s.matchAll(/(?<![\w.,#])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(\+)?/g)) {
     const raw = m[0];
     const value = Number(`${m[1].replace(/,/g, "")}${m[2] ? `.${m[2]}` : ""}`);
     if (!Number.isFinite(value)) continue;
@@ -86,11 +90,14 @@ export function figuresIn(line) {
  * (the bake's claims are the figure x 0.93 rounded down to a step; a claim
  * under half its figure is another, older number).
  */
-export function unbackedFigures(line, bodyText, { plusFloor = 0.5 } = {}) {
+export function unbackedFigures(line, bodyText, { plusFloor = 0.5, keys = "" } = {}) {
   const body = figuresIn(bodyText);
+  const keyDigits = new Set(String(keys).match(/\d{2,}/g) ?? []);
   const exact = new Set(body.map((f) => f.value));
   const bad = [];
   for (const f of figuresIn(line)) {
+    // A requisition key the address itself carries (a posting title names it to stay unique).
+    if (!f.plus && keyDigits.has(f.raw.replace(/,/g, ""))) continue;
     if (f.plus) {
       if (!body.some((b) => !b.plus && b.value >= f.value && f.value >= plusFloor * b.value) && !body.some((b) => b.plus && b.value === f.value)) bad.push(f.raw);
     } else if (!exact.has(f.value)) {
@@ -108,6 +115,8 @@ export const DESCRIPTION_MAX = 160;
 /** The templates round 4 rebuilt hold the display budget itself. */
 export const STRICT_TITLE_MAX = 60;
 export const STRICT_TITLE_PATHS = /^\/jobs(?:\/field\/[a-z_]+)?$/;
+/** A posting title made unique past the budget carries its mark in brackets (postingPageTitleAvoiding). */
+export const POSTING_TITLE_MAX = 90;
 
 /**
  * Every problem one indexed page's head has, as readable strings. `path` is
@@ -121,10 +130,10 @@ export function headProblems(path, html) {
   if (!title) out.push("no <title>");
   if (!description) out.push("no meta description");
   if (title) {
-    const max = STRICT_TITLE_PATHS.test(path) ? STRICT_TITLE_MAX : TITLE_MAX;
+    const max = STRICT_TITLE_PATHS.test(path) ? STRICT_TITLE_MAX : path.startsWith("/jobs/posting/") ? POSTING_TITLE_MAX : TITLE_MAX;
     if (title.length < TITLE_MIN || title.length > max) out.push(`title is ${title.length} characters (${TITLE_MIN}-${max}): ${title}`);
     if (/…$|\.\.\.$/.test(title)) out.push(`title is cut: ${title}`);
-    const bad = unbackedFigures(title, text);
+    const bad = unbackedFigures(title, text, { keys: path });
     if (bad.length) out.push(`title states ${bad.join(", ")}, which the page does not print: ${title}`);
   }
   if (description) {
@@ -132,7 +141,7 @@ export function headProblems(path, html) {
     // /changelog clips its newest entry's title at a word end on purpose
     // (changelogDescription, held by two-products-are-named-as-two.test.ts).
     if (/…$|\.\.\.$/.test(description) && path !== "/changelog") out.push(`description is cut: ${description}`);
-    const bad = unbackedFigures(description, text);
+    const bad = unbackedFigures(description, text, { keys: path });
     if (bad.length) out.push(`description states ${bad.join(", ")}, which the page does not print: ${description}`);
   }
   const h1 = h1Count(body);

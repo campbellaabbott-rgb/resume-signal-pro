@@ -4693,6 +4693,7 @@
     "landerSeoDescriptionTail": ", chacune lue dans le système de recrutement qui l'a publiée.",
     "landerSeoTitleCountRoles": "{{n}} emplois {{category}} : {{roles}} et plus",
     "landerSeoTitleRoles": "Emplois {{category}} : {{roles}} et plus",
+    "landerSeoTitleShort": "Emplois {{category}} en direct",
     "landerSeoDescriptionRoles": ", dont des postes de {{roles}}",
     "seoTitleCountBoards": "{{n}} offres en direct de {{boards}} sites d'emploi d'entreprises",
     "seoPhraseAsOf": "{{phrase}} ({{asOf}})",

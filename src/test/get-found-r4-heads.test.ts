@@ -19,7 +19,7 @@ import { resolve } from "node:path";
 import { fieldBoardHead, jobsBoardHead, jobsBoardPhrase, roleProse, roleTitleCase, SERP_TITLE_MAX, type HeadT } from "@/lib/seo/board-heads";
 import { FIELD_ROLES } from "@/data/field-roles";
 import { FIELD_SEARCHED_FIRST, fieldHeadRoles } from "@/data/field-search-roles";
-import { postingPageDescription, type PostingRow } from "@/components/jobs/posting-page";
+import { postingPageDescription, postingPageDescriptionAvoiding, type PostingRow } from "@/components/jobs/posting-page";
 import EN from "@/i18n/locales/en.json";
 import {
   figuresIn, h1Count, headOf, headProblems, sharedHeads, textOf, unbackedFigures,
@@ -108,14 +108,25 @@ describe("a field page's head names the roles people search, only ones the page 
     expect(roleTitleCase("ai engineer")).toBe("AI Engineer");
     expect(roleTitleCase("hr business partner")).toBe("HR Business Partner");
     expect(roleTitleCase("ux designer")).toBe("UX Designer");
+    expect(roleTitleCase("trust and safety analyst")).toBe("Trust and Safety Analyst");
     expect(roleProse("ai engineer")).toBe("AI engineer");
     expect(roleProse("registered nurse")).toBe("registered nurse");
   });
 
-  it("is what React prints on a navigation: no count and no role, the sentences it printed before", () => {
+  it("is what React prints on a navigation: no count and no role, the sentences it printed before, inside 60", () => {
+    expect(fieldBoardHead({ label: "Design", t: enT }).title).toBe("Design Jobs — Live Openings from Company Boards");
     const h = fieldBoardHead({ label: "Healthcare & Clinical", t: enT });
-    expect(h.title).toBe("Healthcare & Clinical Jobs — Live Openings from Company Boards");
+    // 62 characters in the long form: the short one (review, round 4).
+    expect(h.title).toBe("Healthcare & Clinical Jobs — Live Openings");
     expect(h.description).toBe("Live Healthcare & Clinical openings, each read from the hiring system that published it.");
+    for (const label of ["Customer Service & Support", "Security & Cybersecurity", "Operations & Logistics"]) {
+      expect(fieldBoardHead({ label, t: enT }).title.length, label).toBeLessThanOrEqual(SERP_TITLE_MAX);
+      expect(fieldBoardHead({ label, t: enT, roles: ["registered nurse"] }).title.length, label).toBeLessThanOrEqual(SERP_TITLE_MAX);
+    }
+  });
+
+  it("the bake never claims '0+': a field too small for its step prints no count", () => {
+    expect(read("scripts/prerender-seo.mjs")).toMatch(/n: n && !plusClaim\(n, n >= 10000 \? 1000 : 100\)\.startsWith\("0\+"\)/);
   });
 });
 
@@ -134,6 +145,11 @@ describe("the board's head: a title that displays, a description in the body's o
   it("gives the body the same phrase the description carries", () => {
     expect(jobsBoardPhrase({ ...args, asOf: null })).toBe("801,783 live openings across 28,623 company job boards");
     expect(jobsBoardHead(args).description).toContain(jobsBoardPhrase(args));
+  });
+  it("drops an undated reading's long day rather than run past the snippet", () => {
+    const h = jobsBoardHead({ ...args, asOf: "as of the last build that could read the board" });
+    expect(h.description.length).toBeLessThanOrEqual(160);
+    expect(h.description).toBe("Browse 801,783 live openings across 28,623 company job boards, each read from the hiring system that published it.");
   });
   it("is count-free for React, and for a bake that read no count", () => {
     const r = jobsBoardHead({ t: enT });
@@ -175,7 +191,7 @@ describe("the bake builds those heads with the same builders, and prints the sam
 
 describe("the new head keys exist, translated, in all nine locales", () => {
   const LOCALES = ["en", "en-GB", "de", "es", "fr", "hi", "nl", "pt", "tl"];
-  const KEYS = ["landerSeoTitleCountRoles", "landerSeoTitleRoles", "landerSeoDescriptionRoles", "seoTitleCountBoards", "seoPhraseAsOf", "seoDescriptionShort"];
+  const KEYS = ["landerSeoTitleCountRoles", "landerSeoTitleRoles", "landerSeoTitleShort", "landerSeoDescriptionRoles", "seoTitleCountBoards", "seoPhraseAsOf", "seoDescriptionShort"];
   const vars = (s: string) => [...s.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]).sort();
   const en = (EN as unknown as { jobsPage: Record<string, string> }).jobsPage;
   for (const lng of LOCALES) {
@@ -222,6 +238,21 @@ describe("a posting's snippet: a place a searcher reads, and the day the employe
     expect(d.length).toBeLessThanOrEqual(160);
     expect(postingPageDescription(row({ location: "Princeton - NJ - US", country: "US" }))).toContain("Princeton - NJ - US");
   });
+  it("gives a second posting with the same words its reference, inside the budget", () => {
+    const a = row({ id: "oracle:eppr~us2~CX_2:189149", token: "eppr~us2~CX_2" });
+    const b = row({ id: "oracle:eppr~us2~CX_1:189150", token: "eppr~us2~CX_1" });
+    const first = postingPageDescriptionAvoiding(a, new Set());
+    expect(first).toBe(postingPageDescription(a));
+    const second = postingPageDescriptionAvoiding(b, new Set([first]));
+    expect(second).not.toBe(first);
+    expect(second).toMatch(/ Ref #\S+\.$/);
+    expect(second.length).toBeLessThanOrEqual(160);
+    const long = row({ title: "Senior Principal Clinical Research Associate, Oncology Therapeutic Area", company: "The Church of Jesus Christ of Latter-day Saints", location: "Salt Lake City, Utah", salary: "$146,897 - $169,387" });
+    const again = postingPageDescriptionAvoiding(long, new Set([postingPageDescription(long)]));
+    expect(again.length).toBeLessThanOrEqual(160);
+    expect(again).toMatch(/ Ref #\S+\.$/);
+    expect(read("scripts/prerender-seo.mjs")).toMatch(/D\.postingPageDescriptionAvoiding\(job, postingDescriptionsTaken\)/);
+  });
   it("still fits the snippet with pay, a day and a long name", () => {
     const d = postingPageDescription(row({ title: "Director, Program Management, Neuroscience", company: "Bristol Myers Squibb", location: "Princeton - NJ - US", salary: "$217,250 - $263,258" }));
     expect(d.length).toBeLessThanOrEqual(160);
@@ -252,7 +283,13 @@ describe("the served-head guard fails each way a head has been wrong", () => {
     expect(headProblems("/about", page("About Resume Booster", "y".repeat(161), "<h1>About</h1>")).some((p) => /description is 161/.test(p))).toBe(true);
     expect(headProblems("/about", page("About Resume Booster", `${"y".repeat(70)}…`, "<h1>About</h1>")).some((p) => /description is cut/.test(p))).toBe(true);
   });
-  it("fails a page with no H1 or two", () => {
+  it("reads no reference or requisition key as a figure", () => {
+    expect(figuresIn("Nurse — Acme Health #670719").map((f) => f.raw)).toEqual([]);
+    expect(unbackedFigures("Nurse — Acme Health 4567890", "<p>no number</p>", { keys: "/jobs/posting/greenhouse/acme/4567890" })).toEqual([]);
+    expect(unbackedFigures("Nurse — Acme Health 4567890", "<p>no number</p>")).toEqual(["4567890"]);
+  });
+  it("fails a page with no H1 or two, counting no H1 inside a script", () => {
+    expect(h1Count("<h1>a</h1><script>'<h1>x</h1>'</script>")).toBe(1);
     expect(h1Count("<h1>a</h1><h1 class='x'>b</h1>")).toBe(2);
     expect(headProblems("/x", page("A title long enough", "z".repeat(80), "<p>no heading</p>"))).toContain("0 <h1> elements");
     expect(headProblems("/x", page("A title long enough", "z".repeat(80), "<h1>a</h1><h1>b</h1>"))).toContain("2 <h1> elements");

@@ -4693,6 +4693,7 @@
     "landerSeoDescriptionTail": ", cada una leída del sistema de contratación que la publicó.",
     "landerSeoTitleCountRoles": "{{n}} empleos de {{category}}: {{roles}} y más",
     "landerSeoTitleRoles": "Empleos de {{category}}: {{roles}} y más",
+    "landerSeoTitleShort": "Empleos de {{category}} en vivo",
     "landerSeoDescriptionRoles": ", incluidos puestos de {{roles}}",
     "seoTitleCountBoards": "{{n}} empleos en vivo de {{boards}} bolsas de empleo de empresas",
     "seoPhraseAsOf": "{{phrase}} ({{asOf}})",

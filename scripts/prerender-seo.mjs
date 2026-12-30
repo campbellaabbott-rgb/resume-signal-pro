@@ -941,7 +941,7 @@ export { MCP_FORMS_ALLOWANCE, MCP_CONNECTOR_NAME, MCP_ADD_TO_CLAUDE_LIVE, claude
 export { formVendorPhrase, MCP_FORM_VENDORS_ON_CHATGPT } from "../src/config/mcp-tools";
 export { applyYourselfBakeHtml } from "../src/components/agents/apply-yourself-copy";
 export { FREE_KEY_RATE_PER_MIN } from "../src/config/free-key-limits";
-export { BOARD_FRESH_WINDOW_DAYS, POSTING_LD_TAG_ID, POSTING_PATH_PREFIX, isPostingLive, jdParagraphs, postingEmployer, postingIdFromPath, postingIdentity, postingJsonLd, postingPageDescription, postingPagePath, postingPageTitle, postingPageTitleAvoiding, postingPathParts } from "../src/components/jobs/posting-page";
+export { BOARD_FRESH_WINDOW_DAYS, POSTING_LD_TAG_ID, POSTING_PATH_PREFIX, isPostingLive, jdParagraphs, postingEmployer, postingIdFromPath, postingIdentity, postingJsonLd, postingPageDescription, postingPageDescriptionAvoiding, postingPagePath, postingPageTitle, postingPageTitleAvoiding, postingPathParts } from "../src/components/jobs/posting-page";
 export { ldEmploymentType, postingJsonLdShape, postingEmploymentTypeLine } from "../src/components/jobs/posting-page";
 export { jdTextOnce, openApplicationTitle, postingMarkupTitle, postingSameJob, postingTitleText } from "../src/components/jobs/posting-page";
 export { JOB_POSTING_MARKUP } from "../src/config/seo-switches";
@@ -1711,7 +1711,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         // ranks, inside the snippet budget (the dated form only when it fits).
         desc: entryN && share !== null
           ? [
-              `${entryN} early-career openings (${share}% of the board${isoOf(P.stats?.computed_at) ? `, measured ${isoOf(P.stats?.computed_at)}` : ""}), counted only where the posting's own title or requirements say so, boards ranked by share.`,
+              `${entryN} early-career openings (${share}% of the board${isoOf(P.stats?.computed_at) ? `, measured ${String(isoOf(P.stats?.computed_at)).slice(0, 10)}` : ""}), counted only where the posting's own title or requirements say so, boards ranked by share.`,
               `${entryN} early-career openings — ${share}% of the board — counted only where the posting's own title or requirements say so.`,
             ].find((d) => d.length <= 160) ?? `${entryN} early-career openings — ${share}% of the board.`
           : null,
@@ -1833,7 +1833,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         desc: lastFull
           ? [
               // get-found round 4: what else the page shows, when it fits the snippet.
-              `${fmt(lastFull.new_postings)} roles employers dated in the last complete week${wk ? ` (from ${wk})` : ""}${closurePublished ? `, and ${fmt(closure.closed)} closure events logged` : ""}. By field, week on week, from company job boards.`,
+              `${fmt(lastFull.new_postings)} roles employers dated in the last complete week${wk ? ` (from ${wk})` : ""}${closurePublished ? `, and ${fmt(closure.closed)} closure events logged` : ""}. By field, week on week, from the boards we read.`,
               `${fmt(lastFull.new_postings)} roles employers dated in the last complete week${wk ? ` (from ${wk})` : ""}${closurePublished ? `, and ${fmt(closure.closed)} closure events logged` : ""}.`,
             ].find((d) => d.length <= 160) ?? `${fmt(lastFull.new_postings)} roles employers dated in the last complete week.`
           : null,
@@ -3821,6 +3821,8 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       // title is remembered, and a later page that would repeat one carries
       // its requisition key instead (postingPageTitleAvoiding).
       const postingTitlesTaken = new Set();
+      // get-found round 4: no two posting pages share a description either.
+      const postingDescriptionsTaken = new Set();
       let titlesDisambiguated = 0;
       let nameWithheld = 0;
       let unreadWithheld = 0;
@@ -3893,7 +3895,11 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
             postingTitlesTaken.add(t);
             return t;
           })(),
-          description: D.postingPageDescription(job),
+          description: (() => {
+            const d = D.postingPageDescriptionAvoiding(job, postingDescriptionsTaken);
+            postingDescriptionsTaken.add(d);
+            return d;
+          })(),
           content: `
             <p><a href="/jobs">All openings</a></p>
             <h1>${esc(title)}</h1>
@@ -4201,7 +4207,8 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           t: enT,
           // L13-37: the "+" is a promise, so it takes the churn margin like every
           // other headline count (plusClaim), not the exact baked figure.
-          n: n ? plusClaim(n, n >= 10000 ? 1000 : 100) : null,
+          // A field too small for its step claims "0+": no count in the title then.
+          n: n && !plusClaim(n, n >= 10000 ? 1000 : 100).startsWith("0+") ? plusClaim(n, n >= 10000 ? 1000 : 100) : null,
           exact: n ? fmt(n) : null,
           boards: boardCompanies ? fmt(boardCompanies) : null,
           countsDay: n ? COUNTS_DAY : null,
@@ -4721,8 +4728,8 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       // "26,000+" boards beside 28,623 on every field page from the same bake.
       const headArgs = {
         t: enT,
-        n: boardTotal ? plusClaim(boardTotal, 50000) : null,
-        boards: boardTotal && boardCompanies ? plusClaim(boardCompanies, 1000) : null,
+        n: boardTotal && !plusClaim(boardTotal, 50000).startsWith("0+") ? plusClaim(boardTotal, 50000) : null,
+        boards: boardTotal && boardCompanies && !plusClaim(boardCompanies, 1000).startsWith("0+") ? plusClaim(boardCompanies, 1000) : null,
         exact: boardTotal ? fmt(boardTotal) : null,
         exactBoards: boardTotal && boardCompanies ? fmt(boardCompanies) : null,
         asOf: boardTotal ? BOARD_AS_OF : null,
