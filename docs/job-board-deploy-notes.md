@@ -8,6 +8,19 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.121
+
+Free jobs, round 2, 2026-12-30 (feat/1229-free-jobs-r2), on .120 (merged, not yet deployed: deploying .121 deploys .120's
+work-mode fix too, and its migration 20261227140000 still waits for a serving build of .120 or later). No migration.
+Only sources.ts and this constant changed in job-board; layoff-filings carries the same catalogue copy as 2026-12-29.1.
+- 4 boards appended after .119's last (44,623 to 44,627; src/test/fixtures/board-1229-free-jobs.json): Optimal Care -
+  Evergreen (Greenhouse, home health in IN/MI/OH, 49 jobs in the window), Mountain State Oral & Facial Surgery
+  (Workable, 16), Town & Country Animal Hospital (Greenhouse, 3) and Cogent Analytics (Lever, 62), which recruits for its
+  clients and carries the agency label. Each was read once on 2026-12-30, at least 3.3 s apart, no 429 or challenge.
+- Three of the census's seven were not added: Link Rehab and Wellness, Serene Home Nursing Agency and Scismic have no
+  posting dated in the last 30 days, so the fence would serve none of them.
+- Upload tally: 4,439,675 bytes, 325 under the 4,440,000 trigger (the appends cost 388 bytes).
+
 ## 2026-09-09.120
 
 A title that says NON-REMOTE beats a location that says Remote (fix/1227-remote-negated-title), on .119.
