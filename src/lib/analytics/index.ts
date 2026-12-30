@@ -5,10 +5,10 @@
  * board.ts, identity.ts, region-check.ts.
  */
 import { analyticsEnabled, flush } from "./core";
-import { installAutocapture, uninstallAutocapture } from "./autocapture";
-import { installHealth, uninstallHealth } from "./health";
-import { installIdentity, uninstallIdentity } from "./identity";
-import { installPages, notePage, uninstallPages } from "./pages";
+import { installAutocapture } from "./autocapture";
+import { installHealth } from "./health";
+import { installIdentity } from "./identity";
+import { installPages, notePage } from "./pages";
 import { resolveRegion } from "./region-check";
 
 export { track, flush } from "./core";
@@ -33,12 +33,4 @@ export function startAnalytics(): void {
   } catch {
     /* analytics never breaks the page */
   }
-}
-
-export function stopAnalytics(): void {
-  started = false;
-  uninstallAutocapture();
-  uninstallHealth();
-  uninstallPages();
-  uninstallIdentity();
 }

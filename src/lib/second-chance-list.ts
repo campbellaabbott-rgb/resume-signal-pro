@@ -98,7 +98,6 @@ export function listCountries(list: EmployerList): string[] {
 /** Every list a widget may name, by id. */
 export const EMPLOYER_LISTS: Readonly<Record<string, EmployerList>> = { [SCBC_LIST.id]: SCBC_LIST };
 export const EMPLOYER_LIST_IDS = Object.keys(EMPLOYER_LISTS);
-export type EmployerListId = string;
 
 /** The list an id names, or null for anything else. */
 export function employerList(id: unknown): EmployerList | null {

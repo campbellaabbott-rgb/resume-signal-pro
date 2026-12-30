@@ -359,5 +359,3 @@ export function LayoffPartitionSection() {
     </div>
   );
 }
-
-export default LayoffPartitionSection;

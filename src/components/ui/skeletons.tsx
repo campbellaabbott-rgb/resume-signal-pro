@@ -42,20 +42,3 @@ export function HeaderSkeleton({ className }: { className?: string }) {
     </div>
   );
 }
-
-/** The detail pane's footprint. */
-export function PaneSkeleton({ className }: { className?: string }) {
-  return (
-    <div aria-hidden="true" data-skeleton="pane" className={cn("rounded-lg border border-border bg-card p-5", className)}>
-      <Skeleton className="h-7 w-4/5" />
-      <Skeleton className="mt-2 h-4 w-1/2" />
-      <Skeleton className="mt-5 h-11 w-full" />
-      <div className="mt-5 space-y-2">
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-11/12" />
-        <Skeleton className="h-4 w-4/5" />
-        <Skeleton className="h-4 w-full" />
-      </div>
-    </div>
-  );
-}

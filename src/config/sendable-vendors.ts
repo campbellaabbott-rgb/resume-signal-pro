@@ -23,11 +23,6 @@ export const SENDABLE_VENDOR_LABELS: readonly string[] = SENDABLE_VENDOR_KEYS.ma
   (k) => ATS_VENDORS.find((v) => v.key === k)?.label ?? k,
 );
 
-/** "A, B, C and D" — English prose form for the page. */
-export const SENDABLE_VENDOR_SENTENCE = SENDABLE_VENDOR_LABELS.length > 1
-  ? `${SENDABLE_VENDOR_LABELS.slice(0, -1).join(", ")} and ${SENDABLE_VENDOR_LABELS[SENDABLE_VENDOR_LABELS.length - 1]}`
-  : SENDABLE_VENDOR_LABELS.join("");
-
 /**
  * The vendor rows the agent SUBMITS on, and every other ATS row (prepared for
  * the person to send). Agent copy reads these, never the CAPTCHA tier: the

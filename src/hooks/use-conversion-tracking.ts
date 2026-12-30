@@ -101,6 +101,3 @@ export function useConversionTracking() {
     trackPurchaseCompleted,
   };
 }
-
-// Standalone function for use outside of React components
-export const trackProductConversion = trackConversionEvent;

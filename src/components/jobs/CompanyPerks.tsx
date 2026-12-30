@@ -424,5 +424,3 @@ export function CompanyPerks({ companyToken }: { companyToken: string }) {
   const answer = useEmployerPerks(companyToken);
   return <CompanyPerksView answer={answer} />;
 }
-
-export default CompanyPerks;
