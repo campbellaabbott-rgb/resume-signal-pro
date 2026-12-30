@@ -2,13 +2,13 @@
 // be judged against. Pure: no I/O; index.ts hands the numbers in.
 // Rationale: docs/job-board-index-notes.md#n413-workday-total-past-offset-zero
 
-// Rationale: docs/job-board-index-notes.md#n1494-export-function-workdaywindowed-startoff
+// Rationale: docs/job-board-index-notes.md#n1494
 export function workdayWindowed(startOffset: number, feedTotal: number, fetched: number, exhausted: boolean): boolean {
   if (startOffset > 0) return true;
   return feedTotal > 0 ? feedTotal > fetched : !exhausted;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1495-export-function-laptotal-visittotal-numb
+// Rationale: docs/job-board-index-notes.md#n1495
 export function lapTotal(visitTotal: number | null | undefined, cursorBefore: number, lapT0: number | null | undefined): number {
   const v = Math.max(0, Math.trunc(Number(visitTotal) || 0));
   if (v > 0) return v;
@@ -16,7 +16,7 @@ export function lapTotal(visitTotal: number | null | undefined, cursorBefore: nu
   return 0;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1496-export-function-stampfeedtotal-visittota
+// Rationale: docs/job-board-index-notes.md#n1496
 export function stampFeedTotal(visitTotal: number | null | undefined, cursorBefore: number, lapT0: number | null | undefined): number | null | undefined {
   if (typeof visitTotal === "number" && Number.isFinite(visitTotal) && visitTotal > 0) return visitTotal;
   if (cursorBefore === 0) return visitTotal ?? null;
@@ -24,7 +24,7 @@ export function stampFeedTotal(visitTotal: number | null | undefined, cursorBefo
   return t0 > 0 ? t0 : undefined;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1497-export-function-emptyfirstpage-firstoffs
+// Rationale: docs/job-board-index-notes.md#n1497
 export function emptyFirstPage(firstOffset: number, fetched: number, feedTotal: number): "refused" | "ended" | "restart" | null {
   if (fetched > 0) return null;
   const total = Math.max(0, Math.trunc(Number(feedTotal) || 0));
@@ -32,7 +32,7 @@ export function emptyFirstPage(firstOffset: number, fetched: number, feedTotal: 
   return total > firstOffset ? "restart" : "ended";
 }
 
-// Rationale: docs/job-board-index-notes.md#n1498-export-function-emptyinsidelaptotal-curs
+// Rationale: docs/job-board-index-notes.md#n1498
 export function emptyInsideLapTotal(cursorBefore: number, endOffset: number | null | undefined, lapT0: number | null | undefined): boolean {
   const t0 = Math.max(0, Math.trunc(Number(lapT0) || 0));
   return cursorBefore > 0 && typeof endOffset === "number" && endOffset <= cursorBefore && t0 > cursorBefore;
@@ -41,7 +41,7 @@ export function emptyInsideLapTotal(cursorBefore: number, endOffset: number | nu
 /** How long a deep board must have been failing before its cursor is called stranded. */
 export const CURSOR_STRAND_MS = 6 * 3_600_000;
 
-// Rationale: docs/job-board-index-notes.md#n1499-export-function-cursorafterfailure-curso
+// Rationale: docs/job-board-index-notes.md#n1499
 export function cursorAfterFailure(cursor: number, streakBefore: number, failingSinceMs?: number, nowMs: number = Date.now()): number {
   if (cursor <= 0 || streakBefore < 1) return cursor;
   if (typeof failingSinceMs === "number" && Number.isFinite(failingSinceMs) && nowMs - failingSinceMs < CURSOR_STRAND_MS) return cursor;

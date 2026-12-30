@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1336-import-job_categories-from-_shared-board
+// Rationale: docs/job-board-index-notes.md#n1336
 import { JOB_CATEGORIES } from "../_shared/board-domains.ts";
 import type { JobCategory } from "./categories.ts";
 import {
@@ -38,11 +38,11 @@ export const EMBED_POOLING = "mean";
 export const EMBED_NORMALIZE = true;
 export const EMBED_DIM = 384;
 
-// Rationale: docs/job-board-index-notes.md#n1337-export-const-embed_anchor_count
+// Rationale: docs/job-board-index-notes.md#n1337
 export const EMBED_ANCHOR_COUNT = 2272;
 export const EMBED_ANCHORS_SHA256 = "e1773494f9b12ffbb8ad87ee5feb6ffdc8ea0ee60de4108c4297f7e787e38b86";
 
-// Rationale: docs/job-board-index-notes.md#n1338-one-neighbour-as-category_knn-returns-it
+// Rationale: docs/job-board-index-notes.md#n1338
 
 /** One neighbour as category_knn returns it: (id, field, title, sim). */
 export interface KnnRow {
@@ -113,7 +113,7 @@ export function dot(a: ArrayLike<number>, b: ArrayLike<number>): number {
   return s;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1339-export-function-withinlootolerance-agree
+// Rationale: docs/job-board-index-notes.md#n1339
 export function withinLooTolerance(agreement: number): boolean {
   return Number.isFinite(agreement) && Math.abs(agreement - EMBED_LOO_REFERENCE) <= EMBED_LOO_TOLERANCE + 1e-9;
 }
@@ -125,7 +125,7 @@ function l2(v: ArrayLike<number>): number[] {
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1340-export-function-scoreknn-rows-readonly-k
+// Rationale: docs/job-board-index-notes.md#n1340
 export function scoreKnn(rows: readonly KnnRow[], k: number = EMBED_K): KnnScore | null {
   if (!rows.length || k < 1) return null;
   const top = rows
@@ -192,7 +192,7 @@ export function centroidTop1(
   return best ? { ...best, margin: Number.isFinite(second) ? best.sim - second : best.sim } : null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1341-export-function-readanchorstamp-value-un
+// Rationale: docs/job-board-index-notes.md#n1341
 export function readAnchorStamp(value: unknown): AnchorStamp | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const v = value as Record<string, unknown>;
@@ -206,7 +206,7 @@ export function readAnchorStamp(value: unknown): AnchorStamp | null {
   };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1342-export-function-assertanchorstamp-stamp
+// Rationale: docs/job-board-index-notes.md#n1342
 export function assertAnchorStamp(stamp: AnchorStamp | null | undefined): void {
   if (!stamp || typeof stamp !== "object") throw new AnchorStampError("no anchor version stamp: load_category_anchors has not run");
   if (stamp.version !== EMBED_ANCHOR_VERSION) {
@@ -234,7 +234,7 @@ export function assertAnchorStamp(stamp: AnchorStamp | null | undefined): void {
   if (loo.normalize !== undefined && loo.normalize !== EMBED_NORMALIZE) throw new AnchorStampError("LOO vectors were not L2-normalised");
 }
 
-// Rationale: docs/job-board-index-notes.md#n1343-export-function-resolveembed
+// Rationale: docs/job-board-index-notes.md#n1343
 export function resolveEmbed(
   rows: readonly KnnRow[],
   centroidField: string | null,
@@ -262,9 +262,9 @@ export function resolveEmbed(
   };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1344-block
+// Rationale: docs/job-board-index-notes.md#n1344
 
-// Rationale: docs/job-board-index-notes.md#n1345-export-function-looagreement
+// Rationale: docs/job-board-index-notes.md#n1345
 export function looAgreement(
   anchors: readonly { field: string; embedding: ArrayLike<number> }[],
   k: number = EMBED_K,
@@ -295,7 +295,7 @@ export function looAgreement(
   return { agreement: n ? agree / n : 0, agree, n, k };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1346-export-function-computeloostamp
+// Rationale: docs/job-board-index-notes.md#n1346
 export function computeLooStamp(
   anchors: readonly { field: string; embedding: ArrayLike<number> }[],
   anchorsSha256: string,

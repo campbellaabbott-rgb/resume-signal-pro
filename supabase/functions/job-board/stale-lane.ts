@@ -10,9 +10,9 @@ export const STALE_PER_SLICE = 3;
 export const STALE_LANE_MIN_AGE_H = 72;
 /** Fetches the lane spends on one board before calling it unresolved. */
 export const STALE_TRIES_MAX = 4;
-// Rationale: docs/job-board-index-notes.md#n1377-export-const-stale_exclude_max
+// Rationale: docs/job-board-index-notes.md#n1377
 export const STALE_EXCLUDE_MAX = 400;
-// Rationale: docs/job-board-index-notes.md#n1545-export-const-prototype_names-readonly-st
+// Rationale: docs/job-board-index-notes.md#n1545
 export const PROTOTYPE_NAMES: readonly string[] = Object.getOwnPropertyNames(Object.prototype);
 
 /** One row of get_stalest_boards(), as PostgREST returns it. */
@@ -44,7 +44,7 @@ export type StaleClass =
   /** Catalogued, vendor healthy, no failure, dormancy or oversize record: the rotation has not reached it. The lane's candidate. */
   | "unexplained";
 
-// Rationale: docs/job-board-index-notes.md#n1546-export-interface-stalecontext
+// Rationale: docs/job-board-index-notes.md#n1546
 export interface StaleContext {
   /** Every token in JOB_SOURCES. */
   catalogued: ReadonlySet<string>;
@@ -70,12 +70,12 @@ export interface StaleVerdict {
   row: StaleRow;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1378-export-function-isprototypename-token-st
+// Rationale: docs/job-board-index-notes.md#n1378
 export function isPrototypeName(token: string): boolean {
   return typeof token === "string" && token in Object.prototype;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1379-export-function-tokensof-rec-unknown-set
+// Rationale: docs/job-board-index-notes.md#n1379
 export function tokensOf(rec: unknown): Set<string> {
   if (rec === null || typeof rec !== "object" || Array.isArray(rec)) return new Set();
   return new Set(Object.keys(rec as Record<string, unknown>).map((k) => {
@@ -84,7 +84,7 @@ export function tokensOf(rec: unknown): Set<string> {
   }));
 }
 
-// Rationale: docs/job-board-index-notes.md#n1547-export-function-keysof-rec-unknown-set
+// Rationale: docs/job-board-index-notes.md#n1547
 export function keysOf(rec: unknown): Set<string> {
   if (rec === null || typeof rec !== "object" || Array.isArray(rec)) return new Set();
   return new Set(Object.keys(rec as Record<string, unknown>));
@@ -110,7 +110,7 @@ export function writeStaleTries(tries: ReadonlyMap<string, number>): Record<stri
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1380-export-function-bumpstaletries
+// Rationale: docs/job-board-index-notes.md#n1380
 export function bumpStaleTries(
   tries: ReadonlyMap<string, number>,
   fetched: readonly string[],
@@ -125,7 +125,7 @@ export function bumpStaleTries(
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1381-export-function-unresolvedtokens
+// Rationale: docs/job-board-index-notes.md#n1381
 export function unresolvedTokens(
   tries: ReadonlyMap<string, number>,
   triesMax: number = STALE_TRIES_MAX,
@@ -135,7 +135,7 @@ export function unresolvedTokens(
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1382-export-function-staleexclusion
+// Rationale: docs/job-board-index-notes.md#n1382
 export function staleExclusion(
   ctx: { oversize: Iterable<string>; tries: ReadonlyMap<string, number>; triesMax?: number },
   max: number = STALE_EXCLUDE_MAX,
@@ -147,7 +147,7 @@ export function staleExclusion(
   return [...out].slice(0, Math.max(max, 0));
 }
 
-// Rationale: docs/job-board-index-notes.md#n1383-export-function-classifystale-rows-reado
+// Rationale: docs/job-board-index-notes.md#n1383
 export function classifyStale(rows: readonly StaleRow[], ctx: StaleContext): StaleVerdict[] {
   const triesMax = ctx.triesMax ?? STALE_TRIES_MAX;
   const out: StaleVerdict[] = [];
@@ -187,7 +187,7 @@ export function classifyStale(rows: readonly StaleRow[], ctx: StaleContext): Sta
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1548-export-function-selectstalelane
+// Rationale: docs/job-board-index-notes.md#n1548
 export function selectStaleLane(
   verdicts: readonly StaleVerdict[],
   opts: { perSlice: number; exclude: ReadonlySet<string> },

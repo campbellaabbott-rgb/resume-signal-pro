@@ -27,7 +27,7 @@ export interface LightRereadInput<R> {
   stats: LightRereadStats;
 }
 
-// Rationale: docs/job-board-index-notes.md#n2062-export-async-function-lightreread-r-v
+// Rationale: docs/job-board-index-notes.md#n2062
 export async function lightReread<R>(v: LightRereadInput<R>): Promise<{ r: R | null; failReason: string; lightOversize: boolean }> {
   const oversize = v.failReason.startsWith("oversize");
   const kept = { r: null, failReason: v.failReason, lightOversize: oversize && v.light };

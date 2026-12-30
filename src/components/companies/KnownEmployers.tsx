@@ -32,7 +32,7 @@ import { RoleLinks, clickAttrs } from "./RoleLinks";
 import { KNOWN_CATEGORIES, WELL_KNOWN, type KnownCategory } from "./well-known";
 
 /** A sector's name; each a literal key, so the shard test sees every one called. */
-function categoryLabel(t: TFunction, c: KnownCategory): string {
+export function categoryLabel(t: TFunction, c: KnownCategory): string {
   switch (c) {
     case "ai": return t("companyProfile.directory.catAi", "AI");
     case "tech": return t("companyProfile.directory.catTech", "Tech");
@@ -191,7 +191,7 @@ function KnownTileCard({ tile, facts, lang, eager, countedAt }: { tile: KnownTil
           </span>
         </p>
       ) : null}
-      <TileInsights facts={read} entryLink={read ? { href: rolesHref(row.scope, { experience: "entry" }), company: row.name, attrs: clickAttrs(row.token, "roles", "known") } : null} />
+      <TileInsights facts={read} trend={row.collided ? null : facts?.trend ?? null} entryLink={read ? { href: rolesHref(row.scope, { experience: "entry" }), company: row.name, attrs: clickAttrs(row.token, "roles", "known") } : null} />
       <div className="mt-auto pt-3">
         <RoleLinks
           row={row}
