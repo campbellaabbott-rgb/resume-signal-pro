@@ -103,3 +103,40 @@ What holds:
 
 Tests (targeted only, load-gated): the five round-2 files, 43 tests (4 added by this review), pass; the
 eight earlier eraser and migration-guard files (46 tests) pass; `deno check get-account-data/index.ts` passes.
+
+## Round 3: saved jobs and the tracker (branch feat/1230-accounts-r3, off feat/1229-account-erase-export)
+
+Builder: round-3 builder, 2026-12-30. Independent review: pending.
+
+### First: R4-04, a shared computer (commit f96779da5; privacy, MEDIUM)
+
+| Item | What was wrong | What changed | Proof |
+|---|---|---|---|
+| R4-04 | `account_my_activity`, the export (`get-account-data`) and `account_erase_personal_data` read or erased every `user_id IS NULL` row of every browser whose `analytics_visitors.user_id` named the account. On a library computer, X's signed-out searches showed in Y's My activity and file, and Y's delete erased them. | All three by `user_id` only (the analytics stitch of 20261228100000, round 4, now puts a member's own same-visit signed-out rows on their id). Delete **unlinks** (`user_id = NULL`) the browser rows naming the account instead of deleting them; `analytics_daily_actors` loses only the rows naming the account; the days marked dirty are the account's own events'. The export lists a browser without `first_touch`, `last_touch` and `events` (they describe everyone who used it). Count key `analytics_visitors_deleted` is now `analytics_visitors_unlinked`. The delete card's sentence ("…and those of the browsers you signed in on") was untrue after the change: rewritten in 9 locales. Both migrations edited in place (unapplied); `get-account-data` 2026-12-30.1. The `analytics_daily_actors_user` / `_visitor` index definitions are unchanged and identical to 82e8aef34's. | `src/test/a-shared-browser-never-hands-one-person-anothers-activity.test.ts` (pglite + the shipped edge function): X signed out, Y signs in later; Y's My activity, file and delete never include X's rows; the export asks for events by Y's id only. The four round-2 files updated. |
+
+Trade-off, said plainly: a member's own signed-out rows that the stitch did not join (another visit, or after their sign-out) are no longer in their file and stay after their delete. They name nobody. This is the analytics branch's stated rule ("same visit"), applied here.
+
+### Round 3 proper
+
+| Item | What was wrong | What changed | Proof |
+|---|---|---|---|
+| M2, F2 (insights) | Application insights read the first tracker page (100 rows). | The week read (every row past Saved, to the 2,000 cap) now carries the short columns the Today panels need (`lib/tracker-pipeline.ts`, `PIPELINE_COLUMNS`: no notes, no posting, no kit); `pipelineRows` = the page's rows over that read's. Insights, "which résumé gets interviews", the fit-tier stats and the sent count read it. | accounts-r3 page test: "Replies of 130 applications" with 100 on the page |
+| M3 | Do next, Upcoming interviews and the follow-up queue read the page: an interview on row 101 never appeared. | They read `pipelineRows`. Marking followed up, an interview date and a stage move patch both copies (`patchRow`), so an off-page row moves too, and its `before` is found off the page. | page test: interview past the page in Do next; 27 queued; Mark followed up on an off-page row writes and leaves the queue |
+| L3 | "Interviewing 8" listed 3 rows and said nothing. | A stage chip with more rows than loaded says "Showing 3 of 8 here. The rest are older:" with Load older beside it (`role=status`). | page test |
+| M4 | A delete waiting in its 6 s Undo window was sent only on unmount: a closed tab or a phone putting the browser away lost it. | Sent on `pagehide` and on `visibilitychange` to hidden; the Undo toast of a delete sent early is dismissed (its Undo could do nothing). | page test (both events) |
+| M6 | After a refused notes save nothing was "waiting", so leaving dropped the text. | Leaving saves whenever the box holds unsaved text; the unsaved text is kept in **session** storage under the row (gone with the tab: a shared computer keeps no private notes) and put back and saved on remount; `beforeunload` asks while text is unsaved; a saved box keeps no copy. | `src/test/accounts-r3/notes-whose-save-failed-are-not-lost.test.tsx` |
+| M7 | A refused Undo of No response / Closed "put back" the stale render's stage while the database kept the move. | `updateAppStatus` answers the move it made; a refused Undo returns the row to that move. | page test |
+| L1 | Saved → Rejected → Undo left `applied_at` = today. | The Undo restores `applied_at` with the stage. | page test |
+| F1 (feature) | Nothing let a person say "remind me about this one on Friday". | Migration `20261230100000_a_tracker_row_can_carry_a_reminder.sql`: `user_applications.remind_on date` + partial index `(user_id, remind_on)`; owner RLS covers it; self-check. **Remind me** on every row (3 days / a week / two weeks / a day / clear); **Reminders** card on Today (overdue and today first, then 7 days; Done, Next week, Open when the row is on the page), fed by its own short read so an old row's reminder shows. A refused write is put back and said. Before the migration: no control, no card, nothing said. **No mail**: `REMINDER_MAIL_ON = false` in `lib/tracker-reminders.ts`, nothing reads an opt-in, and the card says "we don't email them". 34 new `accountView.trk*` keys in 9 locales (account shard; `merge-shards.ts` is held by pr#187, so no new shard). | page test (5 cases), `reminders-and-the-pipeline-count-days-and-rows-exactly.test.ts` |
+| device saves | The plan names "device-saves move-in". | Checked, nothing to move: a signed-out board save goes through `requireAuth` with the pending save (Jobs.tsx `saveJob`), so no save lives only on the device. | read only |
+
+Not done this round: L6 (unverified overlap of DidYouApplyPrompt and toasts; needs a phone render, round 10); F3, F4, F24; F2's 8-week funnel (only the whole-tracker part of F2 shipped, through M2).
+
+### Render check
+
+jsdom only (load, and no browser tab free): tracker of 0, 2, 130 rows; reminders empty, one, overdue/today/later, a refused write, the column absent; notes refused, restored, saved.
+
+### Owner decisions
+
+1. F1 reminder **email**: wording and cadence (GR 27/47). Nothing sends until then; a sender would read `remind_on` in the account's zone.
+2. Apply `20261230100000` (any order; the page tolerates it absent).

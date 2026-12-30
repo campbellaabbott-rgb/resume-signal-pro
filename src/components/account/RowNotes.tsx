@@ -11,6 +11,17 @@
  * so a row without a notes key means the column is not there: the box is not
  * shown and nothing is written (`available`). A write the server refuses for a
  * missing column hides the box too, quietly; any other refusal says so.
+ *
+ * NOTES WHOSE SAVE FAILED ARE NOT LOST (accounts-tools round 3, M6). The tab
+ * flush ran only while a save was waiting; after a refused save nothing was
+ * waiting, so a closed tab or a reload dropped the text. Now:
+ *   - leaving (unmount, pagehide, the page hidden) saves whenever the box
+ *     holds text the server has not got, not only while a save is waiting;
+ *   - the unsaved text is kept in this tab's session storage under the row,
+ *     and put back (and saved) when the box comes back after a reload;
+ *     session storage goes with the tab, so a shared computer keeps no
+ *     private notes once it is closed; a saved box keeps no copy at all;
+ *   - while text is unsaved, closing the tab asks first (beforeunload).
  */
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -21,6 +32,18 @@ import { count as fmtCount } from "@/lib/format";
 export const NOTES_MAX = 2000;
 /** How long the box waits after the last keystroke before it saves. */
 export const NOTES_DEBOUNCE_MS = 900;
+
+/** The tab's copy of a row's unsaved notes (session storage: gone with the tab). */
+export const notesDraftKey = (appId: string) => `rb:row-notes-draft:${appId}`;
+const readDraft = (appId: string): string | null => {
+  try { return sessionStorage.getItem(notesDraftKey(appId)); } catch { return null; }
+};
+const writeDraft = (appId: string, text: string | null) => {
+  try {
+    if (text === null) sessionStorage.removeItem(notesDraftKey(appId));
+    else sessionStorage.setItem(notesDraftKey(appId), text.slice(0, NOTES_MAX));
+  } catch { /* storage blocked: the beforeunload ask still holds */ }
+};
 
 /** True when a tracker row read with select("*") carries the notes column. */
 export const hasNotesColumn = (row: object): boolean => Object.prototype.hasOwnProperty.call(row, "notes");
@@ -41,7 +64,11 @@ export function RowNotes({ appId, company, initial, onSaved }: {
   onSaved?: (id: string, notes: string | null) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const [text, setText] = useState(initial ?? "");
+  // A draft this tab kept after a failed save, put back over what the server holds.
+  const [text, setText] = useState(() => {
+    const draft = readDraft(appId);
+    return draft !== null && draft !== (initial ?? "") ? draft : (initial ?? "");
+  });
   const [state, setState] = useState<State>("idle");
   const [gone, setGone] = useState(false);
   const saved = useRef(initial ?? "");
@@ -61,6 +88,7 @@ export function RowNotes({ appId, company, initial, onSaved }: {
       if (res?.error && isMissingColumn(res.error)) { setGone(true); return; }
       if (res?.error || (Array.isArray(res?.data) && res.data.length === 0)) { setState("failed"); return; }
       saved.current = value;
+      if (latest.current.slice(0, NOTES_MAX) === value) writeDraft(appId, null);
       onSaved?.(appId, v);
       // Typed again while this save ran: the next save is already waiting.
       setState(latest.current === value ? "saved" : "saving");
@@ -69,18 +97,35 @@ export function RowNotes({ appId, company, initial, onSaved }: {
     }
   };
 
-  // A pending save still goes out when the row unmounts (a reload or another view).
-  useEffect(() => () => { if (timer.current) { clearTimeout(timer.current); void save(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  /** The box holds text the server has not got (a save waiting, running or refused). */
+  const unsaved = () => latest.current.slice(0, NOTES_MAX) !== saved.current;
+  // A pending or failed save still goes out when the row unmounts (a reload or another view).
+  useEffect(() => () => { if (timer.current || unsaved()) { if (timer.current) clearTimeout(timer.current); void save(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // A draft put back after a reload is saved at once.
+  useEffect(() => { if (unsaved()) void save(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // ...and when the tab is closed or put away within the wait (r9 #15): a phone
   // that switches app fires visibilitychange, a closing tab pagehide.
   const saveRef = useRef(save);
   saveRef.current = save;
+  const unsavedRef = useRef(unsaved);
+  unsavedRef.current = unsaved;
   useEffect(() => {
-    const flush = () => { if (timer.current) void saveRef.current(); };
+    const flush = () => { if (timer.current || unsavedRef.current()) void saveRef.current(); };
     const onVis = () => { if (document.visibilityState === "hidden") flush(); };
+    // Closing the tab with notes the server has not got asks first.
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!unsavedRef.current()) return;
+      e.preventDefault();
+      e.returnValue = "";
+    };
     window.addEventListener("pagehide", flush);
+    window.addEventListener("beforeunload", onBeforeUnload);
     document.addEventListener("visibilitychange", onVis);
-    return () => { window.removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", onVis); };
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, []);
 
   if (gone) return null;
@@ -100,6 +145,7 @@ export function RowNotes({ appId, company, initial, onSaved }: {
         aria-describedby={`${id}-state`}
         onChange={(e) => {
           setText(e.target.value);
+          writeDraft(appId, e.target.value);
           setState("idle");
           if (timer.current) clearTimeout(timer.current);
           timer.current = setTimeout(() => { timer.current = null; void save(); }, NOTES_DEBOUNCE_MS);
