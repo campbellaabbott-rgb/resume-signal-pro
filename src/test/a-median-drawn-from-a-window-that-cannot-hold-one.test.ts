@@ -582,8 +582,14 @@ describe("a median drawn from a window that cannot hold one — the seven-day fl
     // through a cap on how many boards a page may ask for at once. The
     // seven-day-floor property is untouched; the pin follows the definition
     // that runs.
+    // MOVED, NOT DROPPED, an eleventh time, the field curve alone: on
+    // 2026-12-30 (Lovable Cloud cost round 2) it is re-issued with the live
+    // arm held once and every output unchanged (the pglite guard
+    // the-field-curve-reads-each-live-role-once compares both definitions).
+    // The seven-day-floor property is untouched; the pin follows the
+    // definition that runs.
     const COMPANY_CURVE = "20261207151000_a_company_curve_takes_no_more_boards_than_a_page_sends.sql";
-    const CATEGORY_CURVE = "20261112192500_a_role_that_came_back_is_no_fill_in_the_field_pool.sql";
+    const CATEGORY_CURVE = "20261230190000_the_field_curve_reads_each_live_role_once.sql";
     expect(LIVE.get("get_company_fill_curve")?.file).toBe(COMPANY_CURVE);
     expect(LIVE.get("get_category_fill_curve")?.file).toBe(CATEGORY_CURVE);
   });
