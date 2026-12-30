@@ -65,6 +65,8 @@ export const ROUTE_EVENTS: Record<string, string> = {
   "/agents/pass": FUNNEL,
   "/oauth/consent": "page events (the agent host's consent screen)",
   "/mcp": "MCP page: clicks, copy of the connector address",
+  "/docs": "docs hub: page events and clicks into each doc",
+  "/docs/mcp": "MCP server docs: page events, copy-button clicks, in-page section links",
   "/pay-transparency": "page events",
   "/privacy": "page events; consent_granted / consent_denied (Europe only)",
   "/pricing": `pricing: clicks on each plan, ${FUNNEL} (product_clicked, checkout_started)`,

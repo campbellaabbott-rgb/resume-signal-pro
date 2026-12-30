@@ -306,6 +306,10 @@ export default function Companies() {
   const countries = countryOptions(views);
   const factsReady = Object.values(facts.byToken).some((f) => f !== null) || (fieldBoards.rows?.length ?? 0) > 0;
   const growthReady = Object.values(growth.byToken).some((g) => g !== null && g.verdict !== "unknown");
+  // The early-career count arrived with the reader (round 8): its filter and
+  // sort are offered only once some board answered it, so a reader without
+  // the column never offers a control that would empty the list.
+  const entryReady = Object.values(facts.byToken).some((f) => !!f && f.entry !== null) || (fieldBoards.rows ?? []).some((f) => f.entry !== null);
   // A MISSING ENHANCEMENT DEGRADES SILENTLY: the page shows what the list
   // counted and says nothing to the visitor; the owner's analytics hear it.
   const factsDown = !field && (facts.failed || facts.unavailable);
@@ -328,7 +332,7 @@ export default function Companies() {
   const fieldName = field ? t(`jobsPage.categories.${field}`, field) : "";
   const fieldLoading = !!field && fieldBoards.rows === undefined && !fieldBoards.failed;
   // A sort whose option the controls no longer offer falls back to open roles.
-  const sortOffered = sort === "open" || sort === "name" || ((sort === "remote" || sort === "pay") && (factsReady || !!field)) || (sort === "growth" && growthReady);
+  const sortOffered = sort === "open" || sort === "name" || ((sort === "remote" || sort === "pay") && (factsReady || !!field)) || (sort === "entry" && entryReady) || (sort === "growth" && growthReady);
   useEffect(() => { if (!sortOffered) setSort("open"); }, [sortOffered]);
   // After "show more", focus moves to the first new item, so a keyboard
   // reader lands where the list grew instead of back at the button.
@@ -489,6 +493,7 @@ export default function Companies() {
                   countries={countries}
                   factsReady={factsReady || !!field}
                   growthReady={growthReady}
+                  entryReady={entryReady}
                   trailing={field ? null : (
                     <div role="group" aria-label={t("companyProfile.directory.viewLabel", "View")} className="inline-flex rounded-md border border-border-strong p-0.5" data-directory-view="">
                       {(["cards", "table"] as const).map((v) => (
@@ -527,7 +532,7 @@ export default function Companies() {
                     {Array.from({ length: 6 }, (_, i) => <li key={i} className="h-44 animate-pulse rounded-xl border border-border bg-muted" />)}
                   </ul>
                 ) : shown.length > 0 && view === "table" && !field ? (
-                  <DirectoryTable rows={shown.map((v) => ({ row: v.row, facts: factsOf(v.row) }))} pageSort={sort} factsReady={factsReady} />
+                  <DirectoryTable rows={shown.map((v) => ({ row: v.row, facts: factsOf(v.row) }))} pageSort={sort} factsReady={factsReady} entryReady={entryReady} />
                 ) : shown.length > 0 ? (
                   <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" data-directory-list="">
                     {shown.map((v) => (

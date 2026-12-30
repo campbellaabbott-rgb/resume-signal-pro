@@ -878,6 +878,7 @@ export default function AgentConnect() {
                       that says the same things in the same order.
                     </p>
                     <div className="flex flex-wrap gap-3 text-sm">
+                      <Link to="/docs/mcp" className="px-4 py-2 rounded-lg bg-background border border-border hover:border-primary/40 transition-colors">MCP server docs</Link>
                       <Link to="/data-api" className="px-4 py-2 rounded-lg bg-background border border-border hover:border-primary/40 transition-colors">Hiring Data &amp; API</Link>
                       <Link to="/jobs" className="px-4 py-2 rounded-lg bg-background border border-border hover:border-primary/40 transition-colors">The live board</Link>
                       <a href={MCP_INSTALL_REPO_URL} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-background border border-border hover:border-primary/40 transition-colors">Install repository <ExternalLink className="w-3.5 h-3.5" /></a>
