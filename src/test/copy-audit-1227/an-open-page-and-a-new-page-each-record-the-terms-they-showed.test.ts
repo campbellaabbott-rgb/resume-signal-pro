@@ -2,7 +2,7 @@
  * A PAGE STILL OPEN ON THE OLD TERMS RECORDS THE OLD TERMS (copy-audit review
  * H1, 2026-12-27).
  *
- * TERMS_VERSION moved from 2026-07-10 to 2026-12-28 (the copy audit's Terms; 2026-12-27 was never served). termsVersionOf() used to
+ * TERMS_VERSION moved from 2026-07-10 to 2026-12-30 (the copy audit's Terms; 2026-12-27, 2026-12-28 and 2026-12-29 were never served). termsVersionOf() used to
  * accept only the current version, so a buyer whose tab was opened before the
  * deploy (and sends "2026-07-10") would be recorded as shown no Terms at all,
  * and a new page sent to a checkout not yet redeployed would be recorded as
@@ -16,24 +16,24 @@ import { TERMS_VERSION as PAGE_TERMS_VERSION } from "@/config/terms";
 
 describe("termsVersionOf records the version the buyer was shown", () => {
   it("knows the previous live version and the current one, and the page sends the current one", () => {
-    expect(KNOWN_TERMS_VERSIONS).toEqual(["2026-07-10", "2026-12-28"]);
-    expect(TERMS_VERSION).toBe("2026-12-28");
+    expect(KNOWN_TERMS_VERSIONS).toEqual(["2026-07-10", "2026-12-30"]);
+    expect(TERMS_VERSION).toBe("2026-12-30");
     expect(PAGE_TERMS_VERSION).toBe(TERMS_VERSION);
   });
 
   it("an old open page records the old version, a new page the new one", () => {
     expect(termsVersionOf({ termsVersion: "2026-07-10" })).toBe("2026-07-10");
-    expect(termsVersionOf({ termsVersion: "2026-12-28" })).toBe("2026-12-28");
+    expect(termsVersionOf({ termsVersion: "2026-12-30" })).toBe("2026-12-30");
     expect(policyMetadata({ termsVersion: "2026-07-10" }).terms_version).toBe("2026-07-10");
-    expect(policyMetadata({ termsVersion: "2026-12-28" }).terms_version).toBe("2026-12-28");
+    expect(policyMetadata({ termsVersion: "2026-12-30" }).terms_version).toBe("2026-12-30");
   });
 
   it("anything else is recorded as not shown", () => {
-    for (const v of ["1999-01-01", "2026-12-27", "", " 2026-12-28", "2026-07-10 ", 20261228, null, undefined, ["2026-12-28"], { v: "2026-12-28" }]) {
+    for (const v of ["1999-01-01", "2026-12-27", "2026-12-28", "2026-12-29", "", " 2026-12-30", "2026-07-10 ", 20261228, null, undefined, ["2026-12-29"], { v: "2026-12-29" }]) {
       expect(termsVersionOf({ termsVersion: v }), JSON.stringify(v)).toBeNull();
     }
     expect(termsVersionOf(null)).toBeNull();
-    expect(termsVersionOf("2026-12-28")).toBeNull();
+    expect(termsVersionOf("2026-12-30")).toBeNull();
     expect(policyMetadata({ termsVersion: "1999-01-01" })).not.toHaveProperty("terms_version");
   });
 });

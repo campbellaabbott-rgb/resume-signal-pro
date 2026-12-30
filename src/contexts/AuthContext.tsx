@@ -115,6 +115,7 @@ export const PERSONAL_LOCAL_KEYS: readonly string[] = [
   "rb_recent_searches", "rb_recent_jobs", "rb_viewed_jobs", // Jobs: what this person searched for and opened
   "rb_board_pending_action", // Jobs: a save or alert waiting for a sign-in, which would run in the next person's account
   "rb_board_resume_kept", // fit-check KEPT_RESUME_KEY: the résumé "Keep it for next time" kept in this browser for 7 days
+  "rb_saved_jobs_device", // device-saved-jobs DEVICE_SAVED_JOBS_KEY: postings saved on the board while signed out
 ];
 export const PERSONAL_SESSION_KEYS = [
   "rb_resume_text", "rb_linkedin_text", "rb_job_description_text", "rb_multi_column_detected", // use-session-resume

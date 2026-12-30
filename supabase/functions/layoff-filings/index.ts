@@ -103,7 +103,8 @@ import {
 // 2026-12-20.1 (board .115, more jobs): both copies lose the comment runs the originals moved to the
 // notes doc, and the catalogue copy appends 264 boards after Whittier Health Network. 44,592 boards.
 // 2026-12-27.1 (board .119, jobs from searches): the catalogue copy appends 31 boards after .115's last. 44,623 boards.
-export const BUILD_VERSION = "2026-12-27.1";
+// 2026-12-29.1 (board .121, free jobs R2): the catalogue copy appends 4 boards after .119's last. 44,627 boards.
+export const BUILD_VERSION = "2026-12-29.1";
 
 // ── mirror constants (src/config/layoffs.ts names this file) ──────────────
 export const LAYOFF_LOOKBACK_DAYS = 90;

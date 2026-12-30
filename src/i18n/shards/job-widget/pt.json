@@ -60,8 +60,35 @@
       "readyTitle": "Quadros prontos: copie, cole e pronto",
       "readyLead": "Encontre o quadro que você quer, clique no botão Copiar e cole o código no seu site onde ele deve aparecer. Não há mais nada para configurar.",
       "customTitle": "Ou monte o seu",
-      "customLead": "Limite um quadro a um cargo ou local, mostre só vagas remotas, mude o tamanho ou as cores, ou coloque um quadro para cada uma de várias especialidades em uma página."
+      "customLead": "Limite um quadro a um cargo ou local, mostre só vagas remotas, mude o tamanho ou as cores, ou coloque um quadro para cada uma de várias especialidades em uma página.",
+      "readyList": "Empregadores de segunda chance ({{list}})",
+      "employers": "Empregadores",
+      "employersAll": "Todos os empregadores",
+      "employersListNote": "Apenas empregadores que são membros da {{list}}, conforme a própria página a lista: temos {{carried}} dos seus membros. O quadro sempre mostra qual é a lista e que ainda pode haver verificação de antecedentes. Os links levam uma fonte neutra, nunca o nome do seu site.",
+      "csp": "Se o seu site envia uma Content-Security-Policy, permita https://resumebooster.work em script-src e frame-src, ou o quadro não vai aparecer.",
+      "employersListLimits": "Este quadro mostra só vagas nos EUA. Ele avança com “Ver mais vagas” até {{max}} vagas e não tem alertas por e-mail. Adicione data-source=\"your-tag\" ao div para definir sua própria etiqueta neutra."
     },
-    "nav": "Quadro de vagas para o seu site"
+    "nav": "Quadro de vagas para o seu site",
+    "list": {
+      "heading": "Vagas em empresas-membro da {{list}}",
+      "basis": "Membro da {{list}}, um compromisso da empresa. Não é uma afirmação sobre esta vaga.",
+      "notice": "Os empregadores listados aqui são membros da {{list}}, cujos membros se comprometem a ampliar as oportunidades de emprego para pessoas com antecedentes criminais. Isto diz respeito à empresa, não a uma vaga específica: ainda pode haver verificação de antecedentes, e a lei federal dos EUA proíbe bancos e seguradoras de empregar pessoas com certas condenações sem o consentimento de um órgão regulador. Lista verificada em {{date}}.",
+      "tag": "Membro da {{list}}",
+      "retry": "Tentar novamente",
+      "emptyPlace": "Nenhum destes empregadores tem agora uma vaga aberta que corresponda a {{place}}.",
+      "anywhere": "Ver as vagas dessas empresas em qualquer lugar",
+      "more": "Ver mais vagas",
+      "moreError": "Não foi possível carregar mais vagas. Tentar novamente",
+      "unknown": "Este quadro usa uma lista de empregadores que não reconhecemos, então não mostra vagas.",
+      "back": "Voltar às vagas em {{place}}",
+      "tagNote": "As vagas marcadas com “{{tag}}” são de empregadores membros: um compromisso da empresa, não uma afirmação sobre a vaga.",
+      "headingUnknown": "Vagas",
+      "moreCount_one": "mais {{count}} vaga",
+      "moreCount_many": "mais {{count}} vagas",
+      "moreCount_other": "mais {{count}} vagas",
+      "none": "Nenhuma vaga encontrada",
+      "endAll": "Estas são todas as vagas que temos para esta busca.",
+      "endCap": "Estas são as {{max}} vagas mais recentes. Adicione palavras do cargo para refinar."
+    }
   }
 }

@@ -109,8 +109,10 @@ export default function Auth() {
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
       <main id="main-content" className="flex-1 flex items-center justify-center px-4 pt-16 pb-16" data-auth-flags={AUTH_FLAGS_MARK}>
-        <div className="w-full max-w-sm">
-          <AuthBody key={mode} mode={mode} next={next} />
+        <div className="w-full max-w-md">
+          <div className="rounded-xl border border-border bg-card p-6 shadow-lift sm:p-8">
+            <AuthBody key={mode} mode={mode} next={next} />
+          </div>
           <AuthFootnote />
         </div>
       </main>

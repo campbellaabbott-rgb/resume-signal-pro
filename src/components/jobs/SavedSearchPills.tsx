@@ -126,7 +126,7 @@ export function SavedSearchPills() {
           key={s.id}
           type="button"
           onClick={() => openSearch(s)}
-          className="inline-flex h-8 items-center text-sm px-3 rounded-md border border-border-strong bg-card text-foreground hover:bg-accent transition-colors duration-fast max-w-[240px] truncate coarse:h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-8 items-center text-sm px-3 rounded-full border border-border-strong bg-card text-foreground shadow-highlight hover:border-primary/50 hover:bg-accent transition-colors duration-fast max-w-[240px] truncate coarse:h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {s.name}
           {newCounts[s.id] ? (
