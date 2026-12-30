@@ -80,6 +80,9 @@ export interface BoardFacts {
   pooled?: boolean;
   /** Posted pay: the median stated annual minimum and maximum, in the most common currency, over `n` roles. */
   payRange: { currency: string; n: number; lo: number; hi: number } | null;
+  /** Roles read that the board's experience classifier put in the early-career ('entry') band:
+   *  our reading of titles and stated years, never the employer's label; it can only undercount. */
+  entry: number | null;
 }
 
 /** A tile's shares and places print only over at least this many roles read. */
@@ -121,6 +124,8 @@ export function readFactsRow(raw: unknown): BoardFacts | null {
     hybrid: read > 0 ? int(r.hybrid_n) : null,
     onsite: read > 0 ? int(r.onsite_n) : null,
     pay: read > 0 ? int(r.pay_n) : null,
+    // A count larger than the roles read is malformed: dropped, never clamped.
+    entry: (() => { const k = int(r.entry_n); return read > 0 && k !== null && k <= read ? k : null; })(),
     agency: typeof r.agency === "boolean" ? r.agency : null,
     topField: read > 0 && isDirectoryField(r.top_category) ? r.top_category : null,
     topFieldN: read > 0 && isDirectoryField(r.top_category) ? int(r.top_category_n) : null,
@@ -165,8 +170,8 @@ export function sumFacts(parts: Array<BoardFacts | undefined>): BoardFacts | nul
   const opens = ps.map((p) => p.openN);
   const openN = opens.every((x): x is number => x !== null) ? opens.reduce((a, b) => a + b, 0) : null;
   const openAt = openN === null ? null : ps.map((p) => p.openAt).filter((x): x is string => !!x).sort()[0] ?? null;
-  if (read === 0) return { ...ps[0], read: 0, remote: null, hybrid: null, onsite: null, pay: null, topField: null, topFieldN: null, countries: [], fields: [], openN, openAt, places: [], newestAt: null, posted7d: null, posted7dCapped: false, payRange: null };
-  const add = (k: "remote" | "hybrid" | "onsite" | "pay") => (ps.every((p) => p.read === 0 || p[k] !== null) ? ps.reduce((s, p) => s + (p[k] ?? 0), 0) : null);
+  if (read === 0) return { ...ps[0], read: 0, remote: null, hybrid: null, onsite: null, pay: null, topField: null, topFieldN: null, countries: [], fields: [], openN, openAt, places: [], newestAt: null, posted7d: null, posted7dCapped: false, payRange: null, entry: null };
+  const add = (k: "remote" | "hybrid" | "onsite" | "pay" | "entry") => (ps.every((p) => p.read === 0 || p[k] !== null) ? ps.reduce((s, p) => s + (p[k] ?? 0), 0) : null);
   const fields = new Map<string, number>();
   for (const p of ps) if (p.topField && p.topFieldN) fields.set(p.topField, (fields.get(p.topField) ?? 0) + p.topFieldN);
   const top = [...fields.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
@@ -184,7 +189,7 @@ export function sumFacts(parts: Array<BoardFacts | undefined>): BoardFacts | nul
     company: ps[0].company,
     fieldOpen: null,
     read,
-    remote: add("remote"), hybrid: add("hybrid"), onsite: add("onsite"), pay: add("pay"),
+    remote: add("remote"), hybrid: add("hybrid"), onsite: add("onsite"), pay: add("pay"), entry: add("entry"),
     agency: ps.some((p) => p.agency === true) ? true : ps.every((p) => p.agency === false) ? false : null,
     topField: top ? top[0] : null,
     topFieldN: top ? top[1] : null,
@@ -255,19 +260,21 @@ export interface DirectoryRow {
 }
 
 export type WorkModeFilter = "remote" | "hybrid";
-export type DirectorySort = "open" | "remote" | "pay" | "growth" | "name";
+export type DirectorySort = "open" | "remote" | "pay" | "entry" | "growth" | "name";
 export interface DirectoryFilters {
   query: string;
   country: string;
   modes: WorkModeFilter[];
   pay: boolean;
+  /** Only companies with early-career roles among the roles read (hasEntryRoles). */
+  entry: boolean;
   growing: boolean;
 }
-export const NO_FILTERS: DirectoryFilters = { query: "", country: "", modes: [], pay: false, growing: false };
+export const NO_FILTERS: DirectoryFilters = { query: "", country: "", modes: [], pay: false, entry: false, growing: false };
 export const filtersActive = (f: DirectoryFilters): boolean =>
-  f.query.trim() !== "" || f.country !== "" || f.modes.length > 0 || f.pay || f.growing;
+  f.query.trim() !== "" || f.country !== "" || f.modes.length > 0 || f.pay || f.entry || f.growing;
 /** Filters that need a fact to decide: a row without one cannot match them. */
-export const factFiltersActive = (f: DirectoryFilters): boolean => f.country !== "" || f.modes.length > 0 || f.pay;
+export const factFiltersActive = (f: DirectoryFilters): boolean => f.country !== "" || f.modes.length > 0 || f.pay || f.entry;
 
 /** Search folds case and accents: "nestle" finds "Nestlé". */
 export const fold = (s: string): string => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -282,6 +289,15 @@ export const shareOf = (k: number | null | undefined, n: number | null | undefin
  */
 export const readShare = (k: number | null | undefined, n: number | null | undefined): number | null =>
   typeof n === "number" && n >= TILE_MIN_READ ? shareOf(k, n) : null;
+
+/**
+ * EARLY-CAREER ROLES, the rule the tile line, the filter and the sort share:
+ * at least one read role in the 'entry' band, over at least TILE_MIN_READ
+ * roles read. Zero prints nothing (the classifier can only undercount, so
+ * "0 early-career" would claim more than it knows).
+ */
+export const hasEntryRoles = (f: BoardFacts | null | undefined): boolean =>
+  !!f && f.read >= TILE_MIN_READ && typeof f.entry === "number" && f.entry > 0;
 
 export interface RowView { row: DirectoryRow; facts: BoardFacts | null; growth: BoardGrowth | null }
 
@@ -298,6 +314,7 @@ export function rowMatches(v: RowView, f: DirectoryFilters): boolean {
     const s = readShare(facts?.pay, facts?.read);
     if (!(s !== null && s > PAY_MOST_SHARE)) return false;
   }
+  if (f.entry && (v.row.collided || !hasEntryRoles(facts))) return false;
   if (f.growing && v.growth?.verdict !== "grew") return false;
   return true;
 }
@@ -314,6 +331,7 @@ export function sortRows(views: RowView[], sort: DirectorySort): RowView[] {
     if (sort === "open") return v.row.open;
     if (sort === "growth") return v.growth?.verdict === "grew" ? v.growth.rate : null;
     const f = v.facts && v.facts.read > 0 ? v.facts : null;
+    if (sort === "entry") return !v.row.collided && hasEntryRoles(f) ? readShare(f?.entry, f?.read) : null;
     return sort === "remote" ? readShare(f?.remote, f?.read) : readShare(f?.pay, f?.read);
   };
   return views
@@ -362,11 +380,13 @@ export function countryOptions(views: RowView[]): string[] {
 }
 
 /** The /jobs address of a row's open roles, narrowed the way the card's figure was counted. */
-export function rolesHref(scope: string[], opts: { field?: string | null } = {}): string {
+export function rolesHref(scope: string[], opts: { field?: string | null; experience?: "entry" | null } = {}): string {
   // encodeURIComponent, as the directory always built it: the comma-joined
   // group arrives as one value the board splits (company-scope.ts).
   const field = opts.field ? `&category=${encodeURIComponent(opts.field)}` : "";
-  return `/jobs?company=${encodeURIComponent(scope.join(","))}${field}`;
+  // The board's own experience filter (experience_band = 'entry'), the band the reader counts.
+  const experience = opts.experience ? `&experience=${encodeURIComponent(opts.experience)}` : "";
+  return `/jobs?company=${encodeURIComponent(scope.join(","))}${field}${experience}`;
 }
 
 /** An insight list: up to `max` rows ranked by one figure, each over the rows that can answer it. */
