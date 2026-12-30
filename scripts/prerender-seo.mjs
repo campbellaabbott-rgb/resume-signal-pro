@@ -400,7 +400,10 @@ export function bakePostingPage(row, description, { D, SITE, carried }) {
     return { path, named, nameRefused, rawJob, job, ld: null, live: false, nameOnly, mismatchOnly, switchedOff: false, nm: null };
   }
   const nm = nameRefused ? "the employer" : D.postingEmployer(job);
-  return { path, named, nameRefused, rawJob, job, ld, live: true, nameOnly, mismatchOnly, switchedOff, nm };
+  // `shape` is the markup the row would carry with the switch on, kept for the
+  // Google for Jobs readiness pass (postingMarkupReadiness); it is never
+  // written to a page by itself.
+  return { path, named, nameRefused, rawJob, job, ld, shape, live: true, nameOnly, mismatchOnly, switchedOff, nm };
 }
 
 /**
@@ -417,7 +420,7 @@ export function withEmployerCountry(page, stated, { D, carried }) {
   const statedCountry = employerStatedCountry(stated, D);
   const rowCountry = String(page?.rawJob?.country ?? "").trim().toUpperCase();
   if (!page || !page.path || !page.live || !statedCountry || !rowCountry || statedCountry === rowCountry) return page;
-  return { ...page, ld: null, switchedOff: false, mismatchOnly: true, statedCountry, live: !!carried };
+  return { ...page, ld: null, shape: null, switchedOff: false, mismatchOnly: true, statedCountry, live: !!carried };
 }
 
 /**
@@ -644,6 +647,48 @@ export function postingMarkupWithheld(page) {
 export function withUnreadWithheld(page, unread) {
   if (!unread || !page || !page.live || !page.ld) return page;
   return { ...page, ld: null, unread: true };
+}
+
+/**
+ * GOOGLE FOR JOBS READINESS (get-found round 3, 2026-12-30): WHAT EVERY LIVE
+ * POSTING PAGE WOULD CARRY THE DAY THE OWNER TURNS THE SWITCH BACK ON, read
+ * back against src/components/jobs/posting-markup-guard.ts. Nothing here is
+ * written to a page: while the switch is off the markup stays off, and the
+ * pass reads only postingJsonLdShape's answer (`page.shape`).
+ *
+ * A page is counted as one the switch would mark up when its shape exists and
+ * no other rule withholds it: a page this bake marks up (the switch on), or a
+ * switched-off page that the unread-Workday rule would not withhold (`unread`,
+ * askEmployersAbout). `entries` are the bake's {page, description, unread}.
+ * Returns {live, marked, wouldMark, withheld, coverage, problems}, coverage
+ * counted over the pages the switch would mark up.
+ */
+export function postingMarkupReadiness(entries, { D, SITE, now = new Date() }) {
+  const out = { live: 0, marked: 0, wouldMark: 0, withheld: { name: 0, country: 0, unread: 0 }, coverage: {}, problems: [] };
+  for (const { page, description, unread } of entries ?? []) {
+    if (!page?.live) continue;
+    out.live++;
+    if (page.ld) out.marked++;
+    const would = page.ld ?? (page.switchedOff && page.shape && !unread ? page.shape : null);
+    if (!would) {
+      if (page.switchedOff && page.shape && unread) out.withheld.unread++;
+      else if (page.unread) out.withheld.unread++;
+      else if (page.nameRefused) out.withheld.name++;
+      else out.withheld.country++;
+      continue;
+    }
+    out.wouldMark++;
+    for (const [k, v] of Object.entries(D.jobPostingCoverage(would))) out.coverage[k] = (out.coverage[k] ?? 0) + (v ? 1 : 0);
+    const wrong = D.jobPostingProblems(would, page.job, description, { site: SITE, now });
+    if (wrong.length) out.problems.push({ path: page.path, wrong });
+  }
+  return out;
+}
+
+/** The readiness pass in one log line. */
+export function postingMarkupReadinessLine(r, switchOn) {
+  const cov = Object.entries(r.coverage).map(([k, n]) => `${k} ${n}`).join(", ");
+  return `Google for Jobs readiness: ${r.live} live posting pages, ${switchOn ? `${r.marked} marked up` : "switch OFF, none marked up"}; ${r.wouldMark} would carry JobPosting with the switch on (withheld: ${r.withheld.unread} unread Workday, ${r.withheld.name} name, ${r.withheld.country} country); fields over those ${r.wouldMark}: ${cov || "none"}; ${r.problems.length} with a value the row did not state`;
 }
 
 /**
@@ -897,6 +942,7 @@ export { BOARD_FRESH_WINDOW_DAYS, POSTING_LD_TAG_ID, POSTING_PATH_PREFIX, isPost
 export { ldEmploymentType, postingJsonLdShape, postingEmploymentTypeLine } from "../src/components/jobs/posting-page";
 export { jdTextOnce, openApplicationTitle, postingMarkupTitle, postingSameJob, postingTitleText } from "../src/components/jobs/posting-page";
 export { JOB_POSTING_MARKUP } from "../src/config/seo-switches";
+export { jobPostingCoverage, jobPostingProblems } from "../src/components/jobs/posting-markup-guard";
 export { boardName, employerName, isCodeShapedName, isUnreviewedTenantName, possessive } from "../src/lib/company-display";
 export { systemLabel } from "../src/lib/listing/apply-url";
 export { POSTING_MIN_DESCRIPTION, postingDescribedEnough, postingMarkupGate, postingNameVerdict } from "../src/components/jobs/posting-page";
@@ -2263,6 +2309,8 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
   };
   /** JobPosting markup this bake would not stand behind (SEO-003, SEO-016): logged at the end, loudly. */
   const markupFound = [];
+  /** Google for Jobs readiness (postingMarkupReadiness): logged at the end, and written to PRERENDER_G4J_REPORT when that names a file. */
+  let g4jReadiness = null;
   const write = (page) => {
     // THE PAGE'S DATES BEFORE ITS MARKUP (B09, DATE-09): the sitemap's
     // lastmod and the dateModified a page's markup states come from one
@@ -3736,6 +3784,11 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         }
         d.job = d.page.rawJob;
       }
+
+      // GOOGLE FOR JOBS READINESS (get-found round 3): every live page's
+      // would-be markup read back against the guard. Writes nothing to a page.
+      g4jReadiness = postingMarkupReadiness(detailed, { D, SITE });
+      if (D.JOB_POSTING_MARKUP !== false) for (const p of g4jReadiness.problems) markupFound.push(p);
 
       // The visible pay line stays (the employer's own words); the markup
       // carries none (SEO-016), so the log counts the visible line.
@@ -6370,6 +6423,19 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
   if (markupFound.length) {
     console.error(`[prerender-seo] JOB MARKUP the bake would not stand behind on ${markupFound.length} page(s): ${markupFound.slice(0, 20).map((r) => `${r.path}: ${r.wrong.join("; ")}`).join(" | ")}`);
   } else console.log("[prerender-seo] job-markup check: no TELECOMMUTE without a vendor flag, no junk locality (a dash at an end, a country inside, a site code, a work mode), no baseSalary");
+  if (g4jReadiness) {
+    const line = `[prerender-seo] ${postingMarkupReadinessLine(g4jReadiness, D.JOB_POSTING_MARKUP !== false)}`;
+    if (g4jReadiness.problems.length) console.error(`${line}: ${g4jReadiness.problems.slice(0, 20).map((r) => `${r.path}: ${r.wrong.join("; ")}`).join(" | ")}`);
+    else console.log(line);
+    // A file outside dist/, never served (as PRERENDER_NAME_GATE_REPORT is).
+    if (process.env.PRERENDER_G4J_REPORT) {
+      try {
+        writeFileSync(resolve(process.env.PRERENDER_G4J_REPORT), JSON.stringify({ at: new Date().toISOString(), switchOn: D.JOB_POSTING_MARKUP !== false, ...g4jReadiness }, null, 2));
+      } catch (e) {
+        console.warn(`[prerender-seo] could not write the Google for Jobs readiness report: ${e?.message ?? e}`);
+      }
+    }
+  }
 
   // Say out loud what the clamp had to cut. Silent truncation is how the
   // homepage shipped a snippet ending "…Upload your CV and an AI…".
