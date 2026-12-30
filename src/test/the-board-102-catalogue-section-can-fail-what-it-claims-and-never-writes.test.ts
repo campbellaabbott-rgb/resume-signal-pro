@@ -42,6 +42,7 @@ import { LEFT_104, M104 } from "./helpers/board-104-manifest";
 import { M112 } from "./helpers/board-112-more";
 import { M115 } from "./helpers/board-115-more";
 import { M119 } from "./helpers/board-116-more";
+import { M121 } from "./helpers/board-1229-free";
 import { M111 } from "./helpers/board-111-demand";
 import { NAMES_PER_CALL } from "../../supabase/functions/job-board/company-names";
 
@@ -260,7 +261,7 @@ describe("the section's keys are the catalogue's", () => {
     const rowA = JSON.parse(readFileSync(resolve(ROOT, "src/test/fixtures/board-103-row-a-2026-11-17.json"), "utf8")) as { added: unknown[] };
     expect(/const CATALOGUE=(\d+),/.exec(SECTION)?.[1]).toBe(String(f103.catalogue.before));
     expect(f103.catalogue.after + rowA.added.length).toBe(M104.base.catalogSize);
-    expect(M104.base.catalogSize + M104.appended.length - LEFT_104.length + M111.appended.length + M112.appended.length + M115.appended.length + M119.appended.length).toBe(JOB_SOURCES.length); // .111, .113, .115 and .119 append after .104 (helpers/board-111-demand.ts, board-112-more.ts)
+    expect(M104.base.catalogSize + M104.appended.length - LEFT_104.length + M111.appended.length + M112.appended.length + M115.appended.length + M119.appended.length + M121.appended.length).toBe(JOB_SOURCES.length); // .111, .113, .115, .119 and .121 append after .104 (helpers/board-111-demand.ts, board-112-more.ts)
   });
 });
 
