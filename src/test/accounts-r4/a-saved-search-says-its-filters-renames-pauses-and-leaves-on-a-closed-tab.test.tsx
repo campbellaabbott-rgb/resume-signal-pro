@@ -172,7 +172,11 @@ describe("pause", () => {
     mount();
     await screen.findByText("Search 1");
     const before = Date.now();
-    fireEvent.change(screen.getByLabelText("Pause email for Search 1"), { target: { value: "14" } });
+    // Choosing the length (an arrow key on a closed select) pauses nothing (review M2).
+    fireEvent.change(screen.getByLabelText("How long to pause email for Search 1"), { target: { value: "14" } });
+    await flush();
+    expect(h.updates).toEqual([]);
+    fireEvent.click(screen.getByLabelText("Pause email for Search 1"));
     await flush();
     const until = h.updates.at(-1)!.patch.digest_paused_until as string;
     expect(Date.parse(until) - before).toBeGreaterThanOrEqual(14 * 86_400_000 - 1000);

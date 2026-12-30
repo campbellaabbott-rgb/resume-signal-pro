@@ -470,7 +470,7 @@
     "ssFDepartment": "Afdeling: {{v}}",
     "ssFVendor": "Wervingssysteem: {{v}}",
     "ssFNoAgencies": "Geen uitzendbureaus",
-    "ssFFresh_one": "Geplaatst in de laatste {{count}} dag",
+    "ssFFresh_one": "Hooguit {{count}} dag oud",
     "ssFFresh_other": "Geplaatst in de laatste {{count}} dagen",
     "ssFAll": "Alle vacatures op de site",
     "ssFiltersAria": "Filters van {{name}}",
@@ -511,6 +511,8 @@
     "alertResumeAria": "De melding {{name}} hervatten",
     "alertPauseAria": "De melding {{name}} pauzeren",
     "alertsCapped": "Dit zijn je {{n}} nieuwste meldingen. De e-mail van elke oudere heeft een eigen afmeldlink.",
-    "alertsOtherLine": "staan hierboven onder E-mailmeldingen zodra deze pagina kan controleren dat het adres van jou is. De e-mail van elk heeft ook een afmeldlink met één klik."
+    "alertsOtherLine": "staan hierboven onder E-mailmeldingen zodra deze pagina kan controleren dat het adres van jou is. De e-mail van elk heeft ook een afmeldlink met één klik.",
+    "ssPauseLengthAria": "Hoe lang de e-mail voor {{name}} pauzeert",
+    "ssPauseGo": "E-mail pauzeren"
   }
 }

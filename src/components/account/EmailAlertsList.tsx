@@ -28,6 +28,7 @@ import { date as fmtDate, count as fmtCount } from "@/lib/format";
 import { failureOf, failureText, withTimeout } from "@/lib/settings-call";
 import { searchFilterChips } from "@/lib/saved-search-filters";
 import { hiddenMeansLeaving, invokeOnLeave } from "@/lib/leave-write";
+import { PauseChooser } from "./PauseChooser";
 
 export type JobAlertRow = {
   id: string;
@@ -44,7 +45,6 @@ export type JobAlertRow = {
 /** account-settings lists at most this many (JOB_ALERTS_LISTED). */
 export const ALERTS_LISTED = 50;
 export const ALERT_UNDO_MS = 6000;
-export const ALERT_PAUSE_DAYS = [7, 14, 30] as const;
 export const ALERT_LABEL_MAX = 120;
 
 type Op =
@@ -97,9 +97,11 @@ export function EmailAlertsList({ alerts, controls, failed, onRetry }: {
   const mounted = useRef(true);
   // Stops waiting out their Undo, each with the send that writes it now.
   const pendingStops = useRef(new Map<string, (leaving?: boolean) => void>());
+  // Stops already sent: a read that started before one landed must not bring the row back.
+  const stoppedIds = useRef(new Set<string>());
 
   // A new read of the card (Try again, a change elsewhere) is the truth, less what waits for its Undo.
-  useEffect(() => { setRows((alerts ?? []).filter((a) => !pendingStops.current.has(a.id))); }, [alerts]);
+  useEffect(() => { setRows((alerts ?? []).filter((a) => !pendingStops.current.has(a.id) && !stoppedIds.current.has(a.id))); }, [alerts]);
   useEffect(() => { setCanControl(controls); }, [controls]);
   useEffect(() => {
     mounted.current = true;
@@ -116,6 +118,10 @@ export function EmailAlertsList({ alerts, controls, failed, onRetry }: {
     };
   }, []);
 
+  /** Puts focus on a row's control after the one that had it went away (rename closed, pause became Resume). */
+  const focusIn = (id: string, selector: string) => requestAnimationFrame(() => {
+    (document.querySelector(`[data-alert-row="${id}"] ${selector}`) as HTMLElement | null)?.focus();
+  });
   const hold = (id: string, on: boolean) => setPending((prev) => { const n = new Set(prev); if (on) n.add(id); else n.delete(id); return n; });
   const patch = (id: string, v: Partial<JobAlertRow>) => setRows((prev) => prev.map((a) => (a.id === id ? { ...a, ...v } : a)));
 
@@ -153,16 +159,23 @@ export function EmailAlertsList({ alerts, controls, failed, onRetry }: {
     refused(a, r as Failure);
   };
 
-  const pause = (a: JobAlertRow, days: number) =>
-    apply(a, { op: "pause", days }, { pausedUntil: new Date(Date.now() + days * 86_400_000).toISOString() });
+  const pause = (a: JobAlertRow, days: number) => {
+    const done = apply(a, { op: "pause", days }, { pausedUntil: new Date(Date.now() + days * 86_400_000).toISOString() });
+    focusIn(a.id, "[data-alert-resume]");
+    return done;
+  };
   const resume = (a: JobAlertRow) => apply(a, { op: "resume" }, { pausedUntil: null });
   const setCadence = (a: JobAlertRow, cadence: "daily" | "weekly") => apply(a, { op: "cadence", cadence }, { cadence });
 
   const startRename = (a: JobAlertRow) => { setRenaming(a.id); setDraft(a.label); setRenameError(null); };
-  const cancelRename = () => { setRenaming(null); setRenameError(null); };
+  const cancelRename = () => {
+    if (renaming) focusIn(renaming, "[data-alert-rename-open]");
+    setRenaming(null); setRenameError(null);
+  };
   const rename = async (a: JobAlertRow) => {
     const label = draft.replace(/\s+/g, " ").trim().slice(0, ALERT_LABEL_MAX);
     if (!label) { setRenameError(t("accountView.alertRenameEmpty", "Give the alert a name.")); return; }
+    if (pending.has(a.id)) return; // Save waits (it is marked busy) until the row's last change answers
     cancelRename();
     if (label === a.label) return;
     await apply(a, { op: "rename", label }, { label });
@@ -179,18 +192,21 @@ export function EmailAlertsList({ alerts, controls, failed, onRetry }: {
     let settled = false;
     let toastId: string | number | undefined;
     const settle = () => { settled = true; clearTimeout(timer); pendingStops.current.delete(a.id); };
-    const send = async (leaving = false) => {
+    const send = async (leaving = false, early = true) => {
       if (settled) return;
       settle();
-      if (leaving && toastId !== undefined) toast.dismiss(toastId);
+      stoppedIds.current.add(a.id);
+      // Sent before its timer (leaving, unmounting): its Undo can do nothing now.
+      if (early && toastId !== undefined) toast.dismiss(toastId);
       const onLeave = leaving ? invokeOnLeave("account-settings", { action: "job_alert", id: a.id, op: "stop" }) : null;
-      if (onLeave) { if (!(await onLeave)) putBack(); return; }
+      if (onLeave) { if (!(await onLeave)) { stoppedIds.current.delete(a.id); putBack(); } return; }
       const r = await change(a.id, { op: "stop" });
       if (r.ok === true || (r as Failure).status === 404) return; // gone already is stopped
+      stoppedIds.current.delete(a.id);
       putBack();
       toast.error(t("accountView.alertStopFailed", "Couldn't stop that alert. It is still on, and its email's own link also stops it."));
     };
-    const timer = setTimeout(() => { void send(); }, ALERT_UNDO_MS);
+    const timer = setTimeout(() => { void send(false, false); }, ALERT_UNDO_MS);
     pendingStops.current.set(a.id, (leaving) => { void send(leaving); });
     toastId = toast(t("accountView.alertStopped", "Stopped the email alert {{name}}.", { name: a.label }), {
       duration: ALERT_UNDO_MS,
@@ -249,7 +265,7 @@ export function EmailAlertsList({ alerts, controls, failed, onRetry }: {
                       aria-describedby={renameError ? `alert-rename-error-${a.id}` : undefined}
                       className="flex-1 min-w-[8rem] text-sm rounded-md border border-border bg-background px-2 py-1 text-foreground coarse:text-base"
                     />
-                    <button type="submit" className="min-h-8 px-2.5 rounded-md border border-primary/40 text-xs font-semibold text-primary hover:bg-primary/10">
+                    <button type="submit" aria-disabled={busy || undefined} className="min-h-8 px-2.5 rounded-md border border-primary/40 text-xs font-semibold text-primary hover:bg-primary/10 aria-disabled:opacity-60">
                       {t("accountView.ssRenameSave", "Save name")}
                     </button>
                     <button type="button" onClick={cancelRename} className="min-h-8 px-2.5 rounded-md border border-border text-xs text-muted-foreground hover:text-foreground">
@@ -267,10 +283,10 @@ export function EmailAlertsList({ alerts, controls, failed, onRetry }: {
                 ) : canControl ? (
                   <select
                     value={a.cadence}
-                    disabled={busy}
-                    onChange={(e) => void setCadence(a, e.target.value === "weekly" ? "weekly" : "daily")}
+                    aria-disabled={busy || undefined}
+                    onChange={(e) => { if (!busy) void setCadence(a, e.target.value === "weekly" ? "weekly" : "daily"); }}
                     aria-label={t("accountView.alertCadenceAria", "How often the alert {{name}} emails you", { name: a.label })}
-                    className="shrink-0 text-[11px] rounded-md border border-border bg-background px-1.5 py-1 text-muted-foreground coarse:text-base"
+                    className="shrink-0 min-h-8 text-[11px] rounded-md border border-border bg-background px-1.5 py-1 text-muted-foreground coarse:text-base"
                     data-alert-cadence
                   >
                     <option value="daily">{t("accountView.alertDaily", "daily, when new roles match")}</option>
@@ -306,19 +322,13 @@ export function EmailAlertsList({ alerts, controls, failed, onRetry }: {
                       </button>
                     </>
                   ) : (
-                    <select
-                      value=""
-                      disabled={busy}
-                      onChange={(e) => { const d = Number(e.target.value); if (d > 0) void pause(a, d); }}
-                      aria-label={t("accountView.alertPauseAria", "Pause the alert {{name}}", { name: a.label })}
-                      className="rounded-md border border-border bg-background px-1.5 py-1 text-muted-foreground coarse:text-base"
-                      data-alert-pause
-                    >
-                      <option value="">{t("accountView.ssPause", "Pause email…")}</option>
-                      {ALERT_PAUSE_DAYS.map((d) => (
-                        <option key={d} value={d}>{t("accountView.ssPauseDays", "for {{count}} days", { count: d })}</option>
-                      ))}
-                    </select>
+                    <PauseChooser
+                      name={a.label}
+                      busy={busy}
+                      onPause={(d) => void pause(a, d)}
+                      buttonAria={t("accountView.alertPauseAria", "Pause the alert {{name}}", { name: a.label })}
+                      data="alert"
+                    />
                   ))}
                 </div>
               )}

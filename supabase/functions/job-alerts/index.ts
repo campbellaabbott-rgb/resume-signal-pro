@@ -225,10 +225,13 @@ Deno.serve(async (req) => {
     const now = new Date().toISOString();
     let id: string;
     if (live) {
-      // THE FIRST MAIL'S LINK STILL WORKS (audit M8): the token it carried is
-      // kept as the previous one, so whichever mail the person opens confirms.
+      // THE LAST DELIVERED MAIL'S LINK STILL WORKS (audit M8): the token it
+      // carried is kept as the previous one, so the newest and the one before
+      // it both confirm. A hash whose mail was refused (confirm_sent_at set
+      // back to null) was never delivered, so it never displaces the one that
+      // was: the previous hash is left as it is.
       const resent = { confirm_token_hash: tokenHash, confirm_sent_at: now, label, page, locale };
-      let { error } = await db.from("job_alerts").update({ ...resent, confirm_token_hash_prev: live.confirm_token_hash ?? null }).eq("id", live.id);
+      let { error } = await db.from("job_alerts").update(live.confirm_sent_at ? { ...resent, confirm_token_hash_prev: live.confirm_token_hash ?? null } : resent).eq("id", live.id);
       if (missingColumn(error, "confirm_token_hash_prev")) ({ error } = await db.from("job_alerts").update(resent).eq("id", live.id));
       if (error) { console.error("[JOB-ALERTS] pending update failed:", error.message); return json({ error: "Try again in a minute." }, 503); }
       id = live.id;

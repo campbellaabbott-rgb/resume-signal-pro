@@ -179,7 +179,7 @@ The four round-3 files hold 42 tests (page 18, notes 10, reminders/pipeline 9, s
 
 ## Round 4: alerts and saved searches (branch feat/1230-accounts-r4, off feat/1230-accounts-r3)
 
-Builder: round-4 builder, 2026-12-30. Independent review: see "Round 4 review" below.
+Builder: round-4 builder, 2026-12-30. Independent review: see "Round 4 review" at the end of this section.
 
 | Item | What was wrong | What changed | Proof |
 |---|---|---|---|
@@ -218,3 +218,20 @@ Saved searches: 0, 2, 100 (cap note, 100 filter lists), a failed read, no pause 
 1. Apply `20261230120000` (any order against the two functions and the site; each falls back without it).
 2. Deploy `account-settings` (2026-12-30.1) and `job-alerts` (2026-12-30.1). No mail behaviour changes while `JOB_ALERT_ALL_FILTERS_ON` is false, except that the first confirmation link keeps working after a resend.
 3. Decide on `JOB_ALERT_ALL_FILTERS_ON` (a commit flipping it, then deploy `job-alerts` and publish the site): alerts made after it keep every filter on screen and mail only roles that match all of them.
+
+### Round 4 review (one independent reviewer, on 2c4492a54)
+
+No HIGH. Fixed in the review commit:
+
+| # | Sev | Finding | Fix | Proof |
+|---|---|---|---|---|
+| 1 | MEDIUM | A stop or delete sent before its timer by an unmount (a failed re-read swapping the card, SPA navigation) left its Undo toast up; Undo then did nothing. | Every early send (unmount, pagehide, hidden) dismisses the toast; only the timer's own send leaves it to close. Both cards. | email-card test "a stop sent early…" |
+| 2 | MEDIUM | The pause control was a `<select>` acting on change: ArrowDown on a closed select (Chrome/Firefox on Windows) paused at once, then focus fell to the body. | `PauseChooser` (shared): a length select that does nothing by itself and a "Pause email" button; focus moves to Resume after a pause. 2 new keys, 9 locales. | both page tests now pick a length (no write) then press the button |
+| 3 | LOW | The rhythm select was disabled while its write ran (blurring it); rename closing lost focus. | `aria-disabled` and ignored input while busy; Save/Cancel/Escape put focus back on the pencil. | — |
+| 4 | LOW | A resend whose mail Resend refused moved the delivered hash out of `confirm_token_hash_prev`, so the next resend lost the first link. | A resend keeps `prev` unless the last mail was delivered (`confirm_sent_at` set). | job-alerts test "a resend Resend refused…" (also: another alert's token confirms nothing) |
+| 5 | LOW | A rename submitted while the row's rhythm change was in flight closed the form and dropped the name. | Save waits (form stays open, Save marked busy). | email-card test "a rhythm change in flight…" |
+| 6 | LOW | A re-read begun before a stop landed brought the stopped row back. | Stopped ids are remembered and filtered from later reads. | email-card test "a read that started before…" |
+| 8 | LOW | de `alertNotSentYet` capital "Sie"; awkward singular `ssFFresh_one` in de/es/pt/nl/fr. | Reworded. | strings test |
+| 9 | LOW | The selects were ~22 px tall. | `min-h-8`. | — |
+
+Not changed: **7** (a saved-search name is not link-stripped like an alert's; it is printed only in the member's own digest, and send-search-digest already passes it through `mailSafeText` before printing, line 581) and **11** (after a 30-day pause the first mail reaches back to the last one; the claims' `job_alert_sent` stops repeats and this is the same as a member switching email off and on) are recorded, not fixed. **10** (keepalive POST needs a CORS preflight; the 7200 s max-age covers a page that already called the function) is the same exposure round 3's `writeOnLeave` has; a browser check is listed for the deploy verification.

@@ -495,7 +495,7 @@
     "ssFDepartment": "Service : {{v}}",
     "ssFVendor": "Logiciel de recrutement : {{v}}",
     "ssFNoAgencies": "Sans agences de recrutement",
-    "ssFFresh_one": "Publiée depuis {{count}} jour",
+    "ssFFresh_one": "Publiée il y a {{count}} jour au plus",
     "ssFFresh_other": "Publiée dans les {{count}} derniers jours",
     "ssFAll": "Toutes les offres du site",
     "ssFiltersAria": "Filtres de {{name}}",
@@ -536,6 +536,8 @@
     "alertResumeAria": "Reprendre l'alerte {{name}}",
     "alertPauseAria": "Mettre en pause l'alerte {{name}}",
     "alertsCapped": "Voici vos {{n}} alertes les plus récentes. L'e-mail de chaque alerte plus ancienne a son propre lien de désabonnement.",
-    "alertsOtherLine": "listées plus haut, sous Alertes e-mail, dès que cette page peut vérifier que l'adresse est la vôtre. L'e-mail de chacune contient aussi un lien de désabonnement en un clic."
+    "alertsOtherLine": "listées plus haut, sous Alertes e-mail, dès que cette page peut vérifier que l'adresse est la vôtre. L'e-mail de chacune contient aussi un lien de désabonnement en un clic.",
+    "ssPauseLengthAria": "Durée de la pause de l'e-mail pour {{name}}",
+    "ssPauseGo": "Mettre l'e-mail en pause"
   }
 }

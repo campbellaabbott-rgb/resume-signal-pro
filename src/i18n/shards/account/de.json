@@ -470,7 +470,7 @@
     "ssFDepartment": "Abteilung: {{v}}",
     "ssFVendor": "Bewerbungssystem: {{v}}",
     "ssFNoAgencies": "Keine Personalvermittler",
-    "ssFFresh_one": "In den letzten {{count}} Tag veröffentlicht",
+    "ssFFresh_one": "Höchstens {{count}} Tag alt",
     "ssFFresh_other": "In den letzten {{count}} Tagen veröffentlicht",
     "ssFAll": "Alle Stellen der Jobbörse",
     "ssFiltersAria": "Filter von {{name}}",
@@ -507,10 +507,12 @@
     "alertRenameOpen": "Benachrichtigung {{name}} umbenennen",
     "alertStopAria": "Benachrichtigung {{name}} beenden",
     "alertLastSent": "Zuletzt gemailt am {{date}}",
-    "alertNotSentYet": "Noch nicht gemailt: Sie schreibt an einem Tag, an dem neue Stellen passen",
+    "alertNotSentYet": "Noch nicht gemailt: sie schreibt an einem Tag, an dem neue Stellen passen",
     "alertResumeAria": "Benachrichtigung {{name}} fortsetzen",
     "alertPauseAria": "Benachrichtigung {{name}} pausieren",
     "alertsCapped": "Das sind deine {{n}} neuesten Benachrichtigungen. Die E-Mail jeder älteren hat ihren eigenen Abbestell-Link.",
-    "alertsOtherLine": "oben unter E-Mail-Benachrichtigungen aufgeführt, sobald diese Seite prüfen kann, dass die Adresse dir gehört. Jede ihrer E-Mails hat auch einen Link zum Abbestellen mit einem Klick."
+    "alertsOtherLine": "oben unter E-Mail-Benachrichtigungen aufgeführt, sobald diese Seite prüfen kann, dass die Adresse dir gehört. Jede ihrer E-Mails hat auch einen Link zum Abbestellen mit einem Klick.",
+    "ssPauseLengthAria": "Wie lange die E-Mail für {{name}} pausiert",
+    "ssPauseGo": "E-Mail pausieren"
   }
 }

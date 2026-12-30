@@ -18,7 +18,7 @@ import { describeSearchFilters, searchFilterChips } from "@/lib/saved-search-fil
 const ROOT = resolve(__dirname, "../../..");
 const LOCALES = ["en", "en-GB", "de", "es", "fr", "hi", "nl", "pt", "tl"];
 const shard = (dir: string, loc: string) => JSON.parse(readFileSync(resolve(ROOT, `src/i18n/shards/${dir}/${loc}.json`), "utf8"));
-const FILES = ["src/components/account/SavedSearchesCard.tsx", "src/components/account/EmailAlertsList.tsx", "src/lib/saved-search-filters.ts", "src/components/account/NotificationsPanel.tsx"];
+const FILES = ["src/components/account/PauseChooser.tsx", "src/components/account/SavedSearchesCard.tsx", "src/components/account/EmailAlertsList.tsx", "src/lib/saved-search-filters.ts", "src/components/account/NotificationsPanel.tsx"];
 const keysAsked = (() => {
   const out = new Set<string>();
   for (const f of FILES) {

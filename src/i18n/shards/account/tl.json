@@ -511,6 +511,8 @@
     "alertResumeAria": "Ituloy ang alert na {{name}}",
     "alertPauseAria": "I-pause ang alert na {{name}}",
     "alertsCapped": "Ito ang iyong {{n}} pinakabagong alert. May sariling link para ihinto ang email ng bawat mas luma.",
-    "alertsOtherLine": "nakalista sa itaas sa ilalim ng Mga email alert kapag masuri ng page na ito na iyo ang address. May one-click na link din para mag-unsubscribe sa email ng bawat isa."
+    "alertsOtherLine": "nakalista sa itaas sa ilalim ng Mga email alert kapag masuri ng page na ito na iyo ang address. May one-click na link din para mag-unsubscribe sa email ng bawat isa.",
+    "ssPauseLengthAria": "Gaano katagal i-pause ang email para sa {{name}}",
+    "ssPauseGo": "I-pause ang email"
   }
 }

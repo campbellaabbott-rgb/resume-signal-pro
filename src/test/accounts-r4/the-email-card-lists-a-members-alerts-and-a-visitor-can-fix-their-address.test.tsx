@@ -23,10 +23,11 @@ const h = vi.hoisted(() => ({
   toasts: [] as Array<{ msg: string; action?: { label: string; onClick: () => void } }>,
   errors: [] as string[],
   fetches: [] as Array<{ url: string; init: RequestInit }>,
+  dismissed: [] as unknown[],
 }));
 vi.mock("sonner", () => ({
   toast: Object.assign((msg: string, o?: { action?: { label: string; onClick: () => void } }) => { h.toasts.push({ msg, action: o?.action }); return h.toasts.length; }, {
-    error: (m: string) => { h.errors.push(m); }, success: () => undefined, dismiss: () => undefined,
+    error: (m: string) => { h.errors.push(m); }, success: () => undefined, dismiss: (id: unknown) => { h.dismissed.push(id); },
   }),
 }));
 vi.mock("@/integrations/supabase/client", () => ({
@@ -51,7 +52,7 @@ const list = (alerts: JobAlertRow[] | null, controls = true, failed = false, onR
 const rowOf = (a: JobAlertRow) => document.querySelector(`[data-alert-row="${a.id}"]`) as HTMLElement;
 
 beforeEach(() => {
-  h.calls = []; h.toasts = []; h.errors = []; h.fetches = [];
+  h.calls = []; h.toasts = []; h.errors = []; h.fetches = []; h.dismissed = [];
   h.answer = (b) => ({ data: { alert: null, stopped: b.op === "stop" }, error: null });
   vi.stubEnv("VITE_SUPABASE_URL", "https://proj.supabase.co");
   vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "pk");
@@ -77,7 +78,12 @@ describe("a member's email alerts", () => {
     const until = new Date(Date.now() + 7 * 86_400_000).toISOString();
     h.answer = (b) => ({ data: { alert: { ...a, pausedUntil: b.op === "pause" ? until : null, cadence: b.op === "cadence" ? b.cadence : "daily" } }, error: null });
     list([a]);
-    fireEvent.change(screen.getByLabelText("Pause the alert Alert 1"), { target: { value: "7" } });
+    // The length alone does nothing (an arrow key on a closed select, review M2); the button pauses.
+    fireEvent.change(screen.getByLabelText("How long to pause email for Alert 1"), { target: { value: "14" } });
+    await flush();
+    expect(h.calls).toEqual([]);
+    fireEvent.change(screen.getByLabelText("How long to pause email for Alert 1"), { target: { value: "7" } });
+    fireEvent.click(screen.getByLabelText("Pause the alert Alert 1"));
     await flush();
     expect(h.calls.at(-1)).toEqual({ action: "job_alert", id: a.id, op: "pause", days: 7 });
     expect(within(rowOf(a)).getByText(/^Email paused until /)).toBeTruthy();
@@ -99,11 +105,11 @@ describe("a member's email alerts", () => {
     expect((screen.getByLabelText("How often the alert Alert 1 emails you") as HTMLSelectElement).value).toBe("daily");
     expect(h.errors.at(-1)).toMatch(/Couldn't change that alert/);
     h.answer = () => refusal(404);
-    fireEvent.change(screen.getByLabelText("Pause the alert Alert 2"), { target: { value: "14" } });
+    fireEvent.click(screen.getByLabelText("Pause the alert Alert 2"));
     await flush();
     expect(rowOf(b)).toBeNull();
     h.answer = () => refusal(409, "not_ready");
-    fireEvent.change(screen.getByLabelText("Pause the alert Alert 1"), { target: { value: "30" } });
+    fireEvent.click(screen.getByLabelText("Pause the alert Alert 1"));
     await flush();
     expect(document.querySelector("[data-alert-pause]")).toBeNull();
     expect(document.querySelector("[data-alert-cadence]")).toBeNull();
@@ -165,6 +171,53 @@ describe("a member's email alerts", () => {
     expect(JSON.parse(String(h.fetches[0].init.body))).toEqual({ action: "job_alert", id: a.id, op: "stop" });
     await act(async () => { vi.advanceTimersByTime(ALERT_UNDO_MS + 100); });
     expect(h.calls).toEqual([]);
+  });
+
+  it("a stop sent early (the list unmounts) dismisses its Undo; one sent by its timer leaves the toast to close itself", async () => {
+    const a = alert(1), b = alert(2);
+    const { unmount } = list([a, b]);
+    fireEvent.click(screen.getByLabelText("Stop the alert Alert 2"));
+    await act(async () => { vi.advanceTimersByTime(ALERT_UNDO_MS + 100); });
+    await flush();
+    expect(h.dismissed).toEqual([]);
+    fireEvent.click(screen.getByLabelText("Stop the alert Alert 1"));
+    const id = h.toasts.length;
+    unmount();
+    await flush();
+    expect(h.dismissed).toEqual([id]);
+    expect(h.calls.filter((c) => c.op === "stop").map((c) => c.id)).toEqual([b.id, a.id]);
+  });
+
+  it("a read that started before a stop landed does not bring the stopped row back (review L6)", async () => {
+    const a = alert(1), b = alert(2);
+    const { rerender } = list([a, b]);
+    fireEvent.click(screen.getByLabelText("Stop the alert Alert 1"));
+    await act(async () => { vi.advanceTimersByTime(ALERT_UNDO_MS + 100); });
+    await flush();
+    rerender(<MemoryRouter><EmailAlertsList alerts={[a, b]} controls failed={false} /></MemoryRouter>);
+    expect(rowOf(a)).toBeNull();
+    expect(rowOf(b)).not.toBeNull();
+  });
+
+  it("a rhythm change in flight keeps the rename form open and Save waits (review L5)", async () => {
+    const a = alert(1);
+    let release: (v: { data: unknown; error: unknown }) => void = () => undefined;
+    h.answer = () => new Promise((r) => { release = r; }) as unknown as { data: unknown; error: unknown };
+    list([a]);
+    fireEvent.click(screen.getByLabelText("Rename the alert Alert 1"));
+    fireEvent.change(screen.getByLabelText("How often the alert Alert 1 emails you"), { target: { value: "weekly" } });
+    const box = screen.getByLabelText("New name for the alert Alert 1");
+    fireEvent.change(box, { target: { value: "Nights" } });
+    fireEvent.submit(box.closest("form")!);
+    expect(screen.getByLabelText("New name for the alert Alert 1")).toBeTruthy();
+    expect(h.calls).toHaveLength(1);
+    await act(async () => { release({ data: { alert: { ...a, cadence: "weekly" } }, error: null }); });
+    await flush();
+    h.answer = (bd) => ({ data: { alert: { ...a, cadence: "weekly", label: String(bd.label) } }, error: null });
+    fireEvent.submit(screen.getByLabelText("New name for the alert Alert 1").closest("form")!);
+    await flush();
+    expect(h.calls.at(-1)).toEqual({ action: "job_alert", id: a.id, op: "rename", label: "Nights" });
+    expect(screen.getByText("Nights")).toBeTruthy();
   });
 
   it("empty, failed (with Try again) and fifty alerts each say what they are", async () => {

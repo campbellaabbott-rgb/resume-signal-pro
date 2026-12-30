@@ -41,7 +41,7 @@ beforeAll(async () => {
   const stubs = {
     ...SELLER_SET_STUB,
     "https://esm.sh/@supabase/supabase-js@2": "export const createClient = () => globalThis.__fakeSupabase;",
-    "https://esm.sh/resend@2.0.0": "export class Resend { constructor() { this.emails = { send: async (m) => { globalThis.__r4Mails.push({ to: Array.isArray(m.to) ? m.to[0] : m.to, html: m.html }); return { data: { id: 'em' }, error: null }; } }; } }",
+    "https://esm.sh/resend@2.0.0": "export class Resend { constructor() { this.emails = { send: async (m) => { if (globalThis.__r4Refuse) { globalThis.__r4Refuse = false; return { data: null, error: { message: 'refused' } }; } globalThis.__r4Mails.push({ to: Array.isArray(m.to) ? m.to[0] : m.to, html: m.html }); return { data: { id: 'em' }, error: null }; } }; } }",
   };
   const q = Object.getPrototypeOf(db.from("job_alerts")) as { gte?: unknown };
   q.gte ??= function (this: { preds: Array<(r: Record<string, unknown>) => boolean> }, col: string, val: unknown) { this.preds.push((r) => r[col] != null && String(r[col]) >= String(val)); return this; };
@@ -92,6 +92,22 @@ describe("a resent confirmation keeps the first mail's link working (M8)", () =>
     expect(row.confirm_token_hash).toBeNull();
     expect(row.confirm_token_hash_prev).toBeNull();
     expect(r.build).toBe("job-alerts.2026-12-30.1");
+  });
+
+  it("a resend Resend refused never displaces the delivered link; another alert's token confirms nothing (review L4)", async () => {
+    await subscribe();
+    const first = tokenOf(mails[0].html);
+    age();
+    (globalThis as Record<string, unknown>).__r4Refuse = true;
+    expect((await subscribe()).status).toBe(503);
+    expect(db.rows("job_alerts")[0].confirm_sent_at).toBeNull();
+    expect((await subscribe()).status).toBe(200);
+    expect(mails).toHaveLength(2);
+    await post({ action: "subscribe", email: "me@example.com", params: { q: "welder" }, label: "welder jobs" });
+    const other = tokenOf(mails[2].html);
+    expect(other.id).not.toBe(first.id);
+    expect((await post({ action: "confirm", id: first.id, token: other.token })).status).toBe(400);
+    expect((await post({ action: "confirm", id: first.id, token: first.token })).json.confirmed).toBe(true);
   });
 
   it("the newest link confirms too, and a made-up token still does not", async () => {

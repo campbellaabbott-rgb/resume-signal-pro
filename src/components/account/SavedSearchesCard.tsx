@@ -33,6 +33,7 @@ import { failureOf, failureText, withTimeout, type CallFailure } from "@/lib/set
 import { readSavedSearches, savedSearchPauseColumn } from "@/lib/saved-searches-read";
 import { searchFilterChips } from "@/lib/saved-search-filters";
 import { hiddenMeansLeaving, writeOnLeave } from "@/lib/leave-write";
+import { PauseChooser, PAUSE_DAY_CHOICES } from "./PauseChooser";
 
 /**
  * EVERY SAVED SEARCH IS LISTED (debug 2026-12-19). The read stopped at 20 while
@@ -46,7 +47,7 @@ export const SAVED_SEARCH_CAP = 100;
 /** How long a saved-search delete waits for its Undo before it is written (as the tracker's delete does). */
 export const SS_UNDO_MS = 6000;
 /** The pauses a saved search's email offers, in days. */
-export const SS_PAUSE_DAYS = [7, 14, 30] as const;
+export const SS_PAUSE_DAYS = PAUSE_DAY_CHOICES;
 /** The longest name a saved search takes from the rename box. */
 export const SS_NAME_MAX = 120;
 
@@ -189,11 +190,11 @@ export function SavedSearchesCard() {
     let settled = false;
     let toastId: string | number | undefined;
     const settle = () => { settled = true; clearTimeout(timer); pendingDeletes.current.delete(id); };
-    const send = async (leaving = false) => {
+    const send = async (leaving = false, early = true) => {
       if (settled) return;
       settle();
-      // Sent early: its Undo can do nothing now.
-      if (leaving && toastId !== undefined) toast.dismiss(toastId);
+      // Sent before its timer (leaving, unmounting): its Undo can do nothing now.
+      if (early && toastId !== undefined) toast.dismiss(toastId);
       let ok = false;
       try {
         // Leaving: on the wire before the event returns (keepalive), else as before.
@@ -206,7 +207,7 @@ export function SavedSearchesCard() {
       putBack();
       toast.error(t("accountView.ssDeleteFailed", "Couldn't delete that saved search. It is still saved."));
     };
-    const timer = setTimeout(() => { void send(); }, SS_UNDO_MS);
+    const timer = setTimeout(() => { void send(false, false); }, SS_UNDO_MS);
     pendingDeletes.current.set(id, (leaving) => { void send(leaving); });
     toastId = toast(t("accountView.ssDeleted", "Deleted the saved search {{name}}.", { name: was.name }), {
       duration: SS_UNDO_MS,
@@ -256,9 +257,17 @@ export function SavedSearchesCard() {
    * the email off and forget it; a pause ends by itself. The claim skips the
    * search until then; Resume clears it at once.
    */
-  const pause = (s: SavedSearch, days: number) => settle(s.id,
-    { digest_paused_until: new Date(Date.now() + days * 86_400_000).toISOString() },
-    { digest_paused_until: s.digest_paused_until ?? null });
+  /** Puts focus on a row's control after the one that had it went away. */
+  const focusIn = (id: string, selector: string) => requestAnimationFrame(() => {
+    (document.querySelector(`[data-notif-search="${id}"] ${selector}`) as HTMLElement | null)?.focus();
+  });
+  const pause = (s: SavedSearch, days: number) => {
+    const done = settle(s.id,
+      { digest_paused_until: new Date(Date.now() + days * 86_400_000).toISOString() },
+      { digest_paused_until: s.digest_paused_until ?? null });
+    focusIn(s.id, "[data-ss-resume]");
+    return done;
+  };
   const resume = (s: SavedSearch) => settle(s.id, { digest_paused_until: null }, { digest_paused_until: s.digest_paused_until ?? null });
 
   /**
@@ -269,7 +278,10 @@ export function SavedSearchesCard() {
    * the write. A refused write puts the old name back and says so.
    */
   const startRename = (s: SavedSearch) => { setRenaming(s.id); setDraft(s.name); setRenameError(null); };
-  const cancelRename = () => { setRenaming(null); setRenameError(null); };
+  const cancelRename = () => {
+    if (renaming) focusIn(renaming, "[data-ss-rename-open]");
+    setRenaming(null); setRenameError(null);
+  };
   const rename = async (s: SavedSearch) => {
     if (pending.has(s.id)) return;
     const name = draft.replace(/\s+/g, " ").trim().slice(0, SS_NAME_MAX);
@@ -348,7 +360,7 @@ export function SavedSearchesCard() {
                   aria-describedby={renameError ? `ss-rename-error-${s.id}` : undefined}
                   className="flex-1 min-w-[8rem] text-sm rounded-md border border-border bg-background px-2 py-1 text-foreground coarse:text-base"
                 />
-                <button type="submit" className="min-h-8 px-2.5 rounded-md border border-primary/40 text-xs font-semibold text-primary hover:bg-primary/10">
+                <button type="submit" aria-disabled={pending.has(s.id) || undefined} className="min-h-8 px-2.5 rounded-md border border-primary/40 text-xs font-semibold text-primary hover:bg-primary/10 aria-disabled:opacity-60">
                   {t("accountView.ssRenameSave", "Save name")}
                 </button>
                 <button type="button" onClick={cancelRename} className="min-h-8 px-2.5 rounded-md border border-border text-xs text-muted-foreground hover:text-foreground">
@@ -460,19 +472,13 @@ export function SavedSearchesCard() {
                   </button>
                 </>
               ) : (
-                <select
-                  value=""
-                  disabled={pending.has(s.id)}
-                  onChange={(e) => { const d = Number(e.target.value); if (d > 0) void pause(s, d); }}
-                  aria-label={t("accountView.ssPauseAria", "Pause email for {{name}}", { name: s.name })}
-                  className="rounded-md border border-border bg-background px-1.5 py-1 text-muted-foreground coarse:text-base"
-                  data-ss-pause-select
-                >
-                  <option value="">{t("accountView.ssPause", "Pause email…")}</option>
-                  {SS_PAUSE_DAYS.map((d) => (
-                    <option key={d} value={d}>{t("accountView.ssPauseDays", "for {{count}} days", { count: d })}</option>
-                  ))}
-                </select>
+                <PauseChooser
+                  name={s.name}
+                  busy={pending.has(s.id)}
+                  onPause={(d) => void pause(s, d)}
+                  buttonAria={t("accountView.ssPauseAria", "Pause email for {{name}}", { name: s.name })}
+                  data="ss"
+                />
               )}
             </div>
           )}

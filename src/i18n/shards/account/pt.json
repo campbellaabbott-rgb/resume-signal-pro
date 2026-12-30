@@ -495,7 +495,7 @@
     "ssFDepartment": "Departamento: {{v}}",
     "ssFVendor": "Sistema de recrutamento: {{v}}",
     "ssFNoAgencies": "Sem agências de recrutamento",
-    "ssFFresh_one": "Publicada no último {{count}} dia",
+    "ssFFresh_one": "Publicada há {{count}} dia ou menos",
     "ssFFresh_other": "Publicada nos últimos {{count}} dias",
     "ssFAll": "Todas as vagas do site",
     "ssFiltersAria": "Filtros de {{name}}",
@@ -536,6 +536,8 @@
     "alertResumeAria": "Retomar o alerta {{name}}",
     "alertPauseAria": "Pausar o alerta {{name}}",
     "alertsCapped": "Estes são seus {{n}} alertas mais recentes. O e-mail de cada alerta mais antigo tem seu próprio link para cancelar.",
-    "alertsOtherLine": "aparecem acima, em Alertas por e-mail, quando esta página consegue confirmar que o endereço é seu. O e-mail de cada um também tem um link para cancelar com um clique."
+    "alertsOtherLine": "aparecem acima, em Alertas por e-mail, quando esta página consegue confirmar que o endereço é seu. O e-mail de cada um também tem um link para cancelar com um clique.",
+    "ssPauseLengthAria": "Por quanto tempo pausar o e-mail de {{name}}",
+    "ssPauseGo": "Pausar o e-mail"
   }
 }

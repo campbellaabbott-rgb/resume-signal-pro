@@ -495,7 +495,7 @@
     "ssFDepartment": "Departamento: {{v}}",
     "ssFVendor": "Sistema de selección: {{v}}",
     "ssFNoAgencies": "Sin agencias de empleo",
-    "ssFFresh_one": "Publicado en el último {{count}} día",
+    "ssFFresh_one": "Publicado hace {{count}} día o menos",
     "ssFFresh_other": "Publicado en los últimos {{count}} días",
     "ssFAll": "Todos los empleos del portal",
     "ssFiltersAria": "Filtros de {{name}}",
@@ -536,6 +536,8 @@
     "alertResumeAria": "Reanudar la alerta {{name}}",
     "alertPauseAria": "Pausar la alerta {{name}}",
     "alertsCapped": "Estas son tus {{n}} alertas más recientes. El correo de cada una más antigua tiene su propio enlace para darse de baja.",
-    "alertsOtherLine": "aparecen arriba, en Alertas por correo, cuando esta página puede comprobar que la dirección es tuya. El correo de cada una también tiene un enlace para darse de baja con un clic."
+    "alertsOtherLine": "aparecen arriba, en Alertas por correo, cuando esta página puede comprobar que la dirección es tuya. El correo de cada una también tiene un enlace para darse de baja con un clic.",
+    "ssPauseLengthAria": "Cuánto tiempo pausar el correo de {{name}}",
+    "ssPauseGo": "Pausar el correo"
   }
 }
