@@ -1,6 +1,6 @@
 /**
  * WHO, ONCE THEY SAY. On sign-in the member's id joins every event, and an
- * identify event hands this browser's earlier events to them (the stitch in
+ * identify event hands this visit's earlier signed-out events to them (the stitch in
  * analytics_ingest). A member created in the last ten minutes is a sign_up,
  * else a sign_in, with the provider they used; signing out is sign_out.
  * A yes in the banner sends consent_granted naming the tab's memory id, so

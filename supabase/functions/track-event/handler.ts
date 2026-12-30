@@ -19,7 +19,9 @@ import { regionAnswer } from "./region.ts";
 //   batch's ids and what validation dropped (p_meta); a batch refused before the writer is tallied by reason
 //   (analytics_ingest_refused), summed in memory and written at most once per REFUSAL_FLUSH_MS per isolate.
 //   Review: a writer without p_meta is remembered for META_RETRY_MS; a declared count over MAX_EVENTS is not believed.
-export const FN_BUILD = "track-event.2026-12-29.1";
+// 2026-12-29.2: a token's member is trusted for MEMBER_CACHE_MS (one minute, was five), so a deleted account
+//   stops being recorded under its id within a minute (analytics round 4).
+export const FN_BUILD = "track-event.2026-12-29.2";
 
 /** One address's events an hour, held in the database across isolates. */
 export const ADDRESS_HOUR_CAP = 3000;
@@ -29,6 +31,13 @@ export const ADDRESS_MINUTE_CAP = 300;
 export const REFUSAL_FLUSH_MS = 10_000;
 /** After the writer refuses p_meta (the migration not applied yet), this isolate writes without it for this long before it tries p_meta again. */
 export const META_RETRY_MS = 5 * 60_000;
+/**
+ * How long an isolate trusts its answer about a token's member (Round 4): a
+ * deleted account's token is believed for at most this long after the
+ * delete, so its events are recorded under it for at most a minute (was five).
+ * One auth lookup per token per minute per isolate.
+ */
+export const MEMBER_CACHE_MS = 60_000;
 
 export const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -145,7 +154,7 @@ export function makeHandler(deps: Deps, limiter = new MinuteLimiter()) {
       let user: string | null = null;
       try { user = await deps.userOf(t); } catch { user = null; }
       if (userCache.size > 1000) userCache.clear();
-      userCache.set(t, { user, until: now() + 5 * 60_000 });
+      userCache.set(t, { user, until: now() + MEMBER_CACHE_MS });
       if (user) return user;
     }
     return null;

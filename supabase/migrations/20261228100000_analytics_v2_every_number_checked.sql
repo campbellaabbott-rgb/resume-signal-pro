@@ -74,6 +74,11 @@ CREATE TABLE IF NOT EXISTS public.analytics_daily_actors (
   sign_ups     bigint NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS analytics_daily_actors_day ON public.analytics_daily_actors (day);
+-- Round 4: by member and by signed-out browser, for an account's export and
+-- erase (20261229100000 creates the same two, by the same names and the same
+-- definitions, so whichever applies first wins and the other is a no-op).
+CREATE INDEX IF NOT EXISTS analytics_daily_actors_user ON public.analytics_daily_actors (user_id) WHERE user_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS analytics_daily_actors_visitor ON public.analytics_daily_actors (visitor_id) WHERE user_id IS NULL AND visitor_id IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS public.analytics_rollup_days (
   day       date PRIMARY KEY,
@@ -326,14 +331,34 @@ BEGIN
              AND x.props->>'from_visitor' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$') s
    WHERE a.visitor_id = s.from_visitor AND s.from_visitor <> s.visitor_id;
 
-  -- Stitching: a browser that signed in hands its earlier rows to the member.
-  WITH s AS (
-    SELECT DISTINCT x.visitor_id, x.user_id
-      FROM jsonb_to_recordset(p_events) AS x(visitor_id uuid, user_id uuid, name text)
-     WHERE x.visitor_id IS NOT NULL AND x.user_id IS NOT NULL
+  -- Stitching (Round 4): within one visit (session_id) on one browser, the
+  -- signed-out rows go to the visit's FIRST member (the member of its earliest
+  -- signed-in row), and only those from before the visit's first sign_out or
+  -- first row of a different member, and no later than this batch. A browser
+  -- is often a shared computer: a person who searched signed out in an
+  -- earlier visit is never handed to whoever signs in next, and nothing after
+  -- a sign-out or another account in a visit is handed to anyone. A row that
+  -- names a member is never touched (user_id IS NULL). Trade-off: register
+  -- "Round 4".
+  WITH g AS (
+    SELECT x.visitor_id, x.session_id, x.user_id, max(coalesce(x.at, now())) AS last_at
+      FROM jsonb_to_recordset(p_events) AS x(visitor_id uuid, user_id uuid, session_id uuid, at timestamptz)
+     WHERE x.visitor_id IS NOT NULL AND x.user_id IS NOT NULL AND x.session_id IS NOT NULL
+     GROUP BY 1, 2, 3
+  ), f AS (
+    SELECT g.*, (SELECT o.user_id FROM public.analytics_events o
+                  WHERE o.session_id = g.session_id AND o.visitor_id = g.visitor_id AND o.user_id IS NOT NULL
+                  ORDER BY o.at, o.event_id LIMIT 1) AS first_user
+      FROM g
+  ), s AS (
+    SELECT f.*, (SELECT min(o.at) FROM public.analytics_events o
+                  WHERE o.session_id = f.session_id AND o.visitor_id = f.visitor_id
+                    AND (o.name = 'sign_out' OR o.user_id <> f.first_user)) AS cut
+      FROM f WHERE f.first_user = f.user_id
   ), st AS (
     UPDATE public.analytics_events e SET user_id = s.user_id FROM s
-     WHERE e.visitor_id = s.visitor_id AND e.user_id IS NULL
+     WHERE e.session_id = s.session_id AND e.visitor_id = s.visitor_id AND e.user_id IS NULL
+       AND e.at <= s.last_at AND (s.cut IS NULL OR e.at < s.cut)
     RETURNING e.at
   )
   SELECT array_agg(DISTINCT date_trunc('hour', at)) INTO v_days FROM st;
@@ -1729,5 +1754,33 @@ BEGIN
       RAISE EXCEPTION 'self-check: the rollup of % does not equal its raw rows: %', d, c;
     END IF;
   END LOOP;
+  -- R4: a shared browser. An earlier visit's signed-out row stays signed out;
+  -- in a visit whose first member was someone else, nothing moves and that
+  -- member's row keeps its member; in a visit where this member is the first,
+  -- its signed-out row joins them. Written and undone here (rolled back).
+  BEGIN
+    INSERT INTO public.analytics_events (event_id, at, name, visitor_id, session_id, user_id) VALUES
+      ('00000000-0000-4000-8000-0000000a4d01', now() - interval '3 hours', 'board_search', '00000000-0000-4000-8000-0000000a4b01', '00000000-0000-4000-8000-0000000a4501', NULL),
+      ('00000000-0000-4000-8000-0000000a4d02', now() - interval '10 minutes', 'board_search', '00000000-0000-4000-8000-0000000a4b01', '00000000-0000-4000-8000-0000000a4502', NULL),
+      ('00000000-0000-4000-8000-0000000a4d03', now() - interval '8 minutes', 'page_view', '00000000-0000-4000-8000-0000000a4b01', '00000000-0000-4000-8000-0000000a4502', '00000000-0000-4000-8000-0000000a4c02'),
+      ('00000000-0000-4000-8000-0000000a4d04', now() - interval '6 minutes', 'board_search', '00000000-0000-4000-8000-0000000a4b01', '00000000-0000-4000-8000-0000000a4502', NULL),
+      ('00000000-0000-4000-8000-0000000a4d06', now() - interval '5 minutes', 'board_search', '00000000-0000-4000-8000-0000000a4b01', '00000000-0000-4000-8000-0000000a4503', NULL);
+    PERFORM public.analytics_ingest(jsonb_build_array(jsonb_build_object(
+      'event_id', '00000000-0000-4000-8000-0000000a4d05', 'at', now() - interval '1 minute', 'name', 'identify',
+      'visitor_id', '00000000-0000-4000-8000-0000000a4b01', 'session_id', '00000000-0000-4000-8000-0000000a4502',
+      'user_id', '00000000-0000-4000-8000-0000000a4c01'), jsonb_build_object(
+      'event_id', '00000000-0000-4000-8000-0000000a4d07', 'at', now() - interval '1 minute', 'name', 'sign_up',
+      'visitor_id', '00000000-0000-4000-8000-0000000a4b01', 'session_id', '00000000-0000-4000-8000-0000000a4503',
+      'user_id', '00000000-0000-4000-8000-0000000a4c01')), 'r4-selfcheck', 1000000);
+    IF (SELECT string_agg(coalesce(right(user_id::text, 2), '-'), ',' ORDER BY event_id) FROM public.analytics_events
+         WHERE event_id IN ('00000000-0000-4000-8000-0000000a4d01', '00000000-0000-4000-8000-0000000a4d02',
+                            '00000000-0000-4000-8000-0000000a4d03', '00000000-0000-4000-8000-0000000a4d04',
+                            '00000000-0000-4000-8000-0000000a4d06')) IS DISTINCT FROM '-,-,02,-,01' THEN
+      RAISE EXCEPTION 'self-check: a sign-in took signed-out rows of another visit or another person';
+    END IF;
+    RAISE EXCEPTION 'r4-stitch-selfcheck-rollback';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'r4-stitch-selfcheck-rollback' THEN RAISE; END IF;
+  END;
 END
 $check$;

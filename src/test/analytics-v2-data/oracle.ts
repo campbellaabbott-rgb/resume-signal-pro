@@ -41,9 +41,36 @@ export function ingestModel(batches: Row[][]): Row[] {
       if (e.name === "consent_granted" && e.visitor_id && typeof from === "string" && UUID.test(from) && from.toLowerCase() !== e.visitor_id) moves.set(from.toLowerCase(), e.visitor_id);
     }
     for (const r of store.values()) if (r.visitor_id && moves.has(r.visitor_id)) r.visitor_id = moves.get(r.visitor_id)!;
-    const stitch = new Map<string, string>();
-    for (const e of batch) if (e.visitor_id && e.user_id) stitch.set(e.visitor_id, e.user_id);
-    for (const r of store.values()) if (r.visitor_id && r.user_id === null && stitch.has(r.visitor_id)) r.user_id = stitch.get(r.visitor_id)!;
+    // Round 4: within one visit on one browser, the signed-out rows go to the visit's first member, only
+    // those before the visit's first sign_out or first row of a different member, and no later than the
+    // batch; a row naming a member is never touched.
+    const groups = new Map<string, { v: string; s: string; u: string; last: number }>();
+    for (const e of batch) {
+      if (!e.visitor_id || !e.user_id || !e.session_id) continue;
+      const k = `${e.visitor_id}|${e.session_id}|${e.user_id}`;
+      const g = groups.get(k);
+      if (!g) groups.set(k, { v: e.visitor_id, s: e.session_id, u: e.user_id, last: Date.parse(e.at) });
+      else g.last = Math.max(g.last, Date.parse(e.at));
+    }
+    const plans = [...groups.values()].map((g) => {
+      const visit = [...store.values()].filter((o) => o.visitor_id === g.v && o.session_id === g.s);
+      let first: Row | null = null;
+      for (const o of visit) {
+        if (o.user_id === null) continue;
+        if (!first || Date.parse(o.at) < Date.parse(first.at) || (Date.parse(o.at) === Date.parse(first.at) && o.event_id < first.event_id)) first = o;
+      }
+      if (!first || first.user_id !== g.u) return null;
+      let cut = Infinity;
+      for (const o of visit) if (o.name === "sign_out" || (o.user_id !== null && o.user_id !== g.u)) cut = Math.min(cut, Date.parse(o.at));
+      return { ...g, cut };
+    });
+    for (const p of plans) {
+      if (!p) continue;
+      for (const r of store.values()) {
+        const t = Date.parse(r.at);
+        if (r.visitor_id === p.v && r.session_id === p.s && r.user_id === null && t <= p.last && t < p.cut) r.user_id = p.u;
+      }
+    }
   }
   return [...store.values()];
 }

@@ -424,3 +424,77 @@ The claims hold:
 
 No HIGH finding. The analytics-dashboard build is `2026-12-29.2` in both handler.ts and index.ts, and no edge code changed in
 this review.
+
+## Round 4: a shared browser never hands one person's searches to the next (2026-12-29)
+
+From the accounts round-2 reviewer. SQL stays in `20261228100000_analytics_v2_every_number_checked.sql` (still unapplied,
+so extended in place). Functions: `track-event.2026-12-29.2`.
+
+**The problem.** `analytics_ingest`'s stitch gave every earlier signed-out row (user_id NULL) of a browser (visitor_id) to
+whoever signed in next on it, with no time or visit limit. On a shared computer (library, family, job centre, which is
+where many of our seekers search), person X's signed-out searches showed up in member Y's "My activity" and export, and
+went with Y's account delete.
+
+**The rule chosen.** Within one visit (`session_id`, which ends after thirty idle minutes, src/lib/visit.ts) on one browser,
+the signed-out rows go to the visit's **first member** (the member on its earliest signed-in row). Only rows from before
+the visit's first `sign_out`, or its first row of a different member, are moved, and none later than the batch doing
+the stitch. A row that already names a member is never touched (`user_id IS NULL` only). Every signed-in batch re-runs the
+stitch, so a signed-out batch of the same visit that arrives late still joins.
+
+Why this rule and not the alternatives:
+- *Same session only* (the brief's first option) still hands over everything signed-out in a visit. After Z signs out,
+  X searches, and Y signs in, X's rows would go to Y. Taking only the stretch before the visit's first member and before
+  any sign-out closes that.
+- *After the browser's last sign-out or last other account* (the brief's alternative) still crosses visits. X's
+  signed-out search last week on a library PC nobody signed into since would go to Y today. Same-visit is narrower.
+- The owner's sign-up funnel (signed-out visit → sign-up in the same visit) is exactly what is kept. The funnel readers
+  (`analytics_conversion`, `analytics_journeys`, `analytics_cohorts`) see the same rows they did for that path.
+
+**Trade-offs (what the owner loses, and what is left open).**
+- A member who searched signed out in an earlier visit, and signs in on a later one, no longer gets those searches.
+  Their signed-out visits stay counted as a browser (`v:` actor), so a cohort's "first seen" for that member is the
+  sign-in visit, not the earlier one. That is fewer cross-visit funnels, which is the cost of not mis-attributing them.
+- Residual: if X searches signed out and walks away, and Y sits down **within thirty idle minutes** and signs in without
+  anyone signing out, the visit is one session and X's rows go to Y. The browser cannot tell two people apart without a
+  sign-out. That window is now one idle half-hour instead of forever.
+- Out-of-order delivery across two accounts in one visit: if Y's batch is stored before Z's earlier one, Y is the
+  visit's first member when the stitch runs. This is rare: the page sends one session's batches in order.
+- `analytics_visitors.user_id` still names the browser's latest member, as before. **The accounts branch
+  (`feat/1229-account-erase-export`, 20261229100000/20261229110000) still reads and erases every `user_id IS NULL` row
+  of every browser whose `analytics_visitors` row names the account.** That path still exposes X's rows to Y and
+  erases them with Y's account, whatever this stitch does. Since this round, a member's own signed-out rows that belong to
+  them carry their `user_id`. The accounts branch should read and erase by `user_id` alone, and drop the
+  by-browser arm of `account_erase_personal_data`, `my_activity` and `analytics_daily_actors`. Not edited here (another
+  branch).
+- Rows already stitched under the old rule: none in production (analytics is not deployed yet), so no back-fix is needed.
+
+**Indexes.** `analytics_daily_actors_user (user_id) WHERE user_id IS NOT NULL` and `analytics_daily_actors_visitor
+(visitor_id) WHERE user_id IS NULL AND visitor_id IS NOT NULL` are added `IF NOT EXISTS`. The names and definitions are
+character for character the accounts branch's, so whichever migration applies first wins and the other is a no-op. The
+stitch's own lookups use the existing `analytics_events_session (session_id, at)`.
+
+**The member cache (reviewer LOW).** track-event trusted a token's member for five minutes per isolate, so a deleted
+account could be recorded under its id for up to five minutes. Now `MEMBER_CACHE_MS = 60_000`. That is one auth
+lookup per token per minute per isolate, which is cheap at our traffic. A per-batch deletion check would cost a lookup
+on every batch, and the DB-side check (nulling a `user_id` with no `auth.users` row) would make the writer depend on
+auth. So the bound is one minute, documented, and not zero.
+
+**Copy.** The privacy page's sign-in line said "including this browser's earlier events". In all nine locales it now
+says signed-out events from earlier in the same visit, never from an earlier visit (`src/i18n/shards/analytics-privacy`).
+
+| id | sev | finding | fix |
+|---|---|---|---|
+| R4-01 | HIGH | The stitch handed every earlier signed-out row of a browser to the next member, across visits and people. | Same visit, first member only, before a sign-out or another member. Self-check case in the migration. |
+| R4-02 | MEDIUM | `analytics_daily_actors` had no member or browser index, so the account eraser would scan it. | Two partial indexes, identical to the accounts branch's. |
+| R4-03 | LOW | A deleted account could be recorded for 5 minutes (member cache). | 1 minute (`MEMBER_CACHE_MS`). |
+| R4-04 | MEDIUM, open (accounts branch) | The export and erase read every signed-out row of a browser whose visitor row names the account. | Hand to the accounts branch: read and erase by `user_id` only. |
+| R4-05 | LOW | The privacy copy promised the old cross-visit join. | Nine locales updated. |
+
+### Tests (round 4)
+- `src/test/analytics-v2-data/a-shared-browser-never-hands-one-persons-searches-to-the-next.test.ts` (PGlite, the v2
+  migration applied twice). Cases: a new visit takes none of X's rows; the same-visit sign-up funnel stitches, including a
+  late batch; after a sign-out or another member nothing moves; rows naming another member are never re-assigned;
+  a batch with no visit id stitches nothing; both indexes exist with the accounts branch's definitions; the
+  member cache asks again after one minute.
+- The oracle's writer model (`oracle.ts ingestModel`) follows the same rule, so the random-activity equality test checks
+  every reader against it.
