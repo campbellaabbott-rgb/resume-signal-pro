@@ -12481,6 +12481,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               </div>
             </div>
           )}
+          {/* An empty result has no fourth posting to carry the résumé strip
+              (round 5 put it in the results), so it stands above the empty
+              state (or a failed list) instead: a visitor with no matches can still drop a résumé. */}
+          {!loading && jobs.length === 0 && resumeAvailable !== true && !fitRanking && (
+            <div className="mb-3">{resumeDropPanel(resumeAvailable === null ? "flex invisible" : "flex")}</div>
+          )}
           {loading ? (
             // Skeleton cards: the page keeps its shape while the first load
             // lands — no spinner void, no layout jump when cards arrive.
