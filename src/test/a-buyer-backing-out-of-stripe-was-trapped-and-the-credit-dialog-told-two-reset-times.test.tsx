@@ -36,7 +36,6 @@ vi.mock("@/integrations/supabase/client", () => ({
 import { useBackForwardRestore } from "@/hooks/use-back-forward-restore";
 import { CheckoutOverlay, CLOSE_OFFERED_AFTER_MS } from "@/components/CheckoutOverlay";
 import { RateLimitUpsell } from "@/components/RateLimitUpsell";
-import { ScanPackPurchase } from "@/components/ScanPackPurchase";
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -119,11 +118,8 @@ describe("what the credit dialogs say credits follow (S8-058)", () => {
     // so a revival cannot bring "tied to your email" back with them.
     upsell({ onClose: () => {}, resetHours: null });
     expect(screen.queryByText(en.rateLimitUpsell.creditsLinkedToEmail)).toBeNull();
-    cleanup();
-    render(<ScanPackPurchase />);
-    expect(document.querySelector("[data-scan-packs-retired]")).toBeTruthy();
-    expect(screen.queryByText(en.scanPackPurchase.creditsTiedToEmail)).toBeNull();
-    expect(document.body.textContent).toMatch(/already bought still work/);
+    // The pack dialog (ScanPackPurchase.tsx) was deleted 2026-12-30 (dead code
+    // round 2: no page imported it); its locale line is still held below.
     for (const said of [en.rateLimitUpsell.creditsLinkedToEmail, en.scanPackPurchase.creditsTiedToEmail]) {
       expect(said).toMatch(/this browser/);
       expect(said).toMatch(/receipt/);

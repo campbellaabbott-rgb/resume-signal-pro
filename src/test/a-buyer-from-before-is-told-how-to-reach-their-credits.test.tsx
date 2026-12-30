@@ -32,7 +32,6 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 vi.mock("@/hooks/use-currency", () => ({ useCurrency: () => ({ formatPrice: (n: number) => `$${n}`, isLocalCurrency: false }) }));
-vi.mock("@/components/ScanPackPurchase", () => ({ ScanPackPurchase: () => null }));
 
 import { ScanCreditsCounter } from "@/components/ScanCreditsCounter";
 import { CREDIT_SESSIONS_KEY } from "@/hooks/use-scan-credits";

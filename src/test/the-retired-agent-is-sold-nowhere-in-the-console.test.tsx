@@ -71,7 +71,6 @@ import { MorningQueuePanel } from "../components/account/MorningQueuePanel";
 import { ApplyKitPanel } from "../components/account/ApplyKitPanel";
 import { AgentRetiredNotice } from "../components/agents/AgentRetiredNotice";
 import { AgentStatusBand } from "../components/account/AgentStatusBand";
-import { AgentBridgeCard } from "../components/account/AgentBridgeCard";
 import { ApplyQueuePanel } from "../components/account/ApplyQueuePanel";
 
 const RESUME = "Registered nurse with eight years on acute medical wards, charge-nurse rotations, and a BSN; ".repeat(3);
@@ -183,12 +182,9 @@ describe("the status band says nothing of a running agent while it is switched o
   });
 });
 
-describe("the Morning Queue bridge card is gone while there is no queue", () => {
-  it("renders nothing, so no line says the agent reviews postings overnight", () => {
-    const { container } = render(<MemoryRouter><AgentBridgeCard topGap="SQL" /></MemoryRouter>);
-    expect(container.textContent).toBe("");
-  });
-});
+// The Morning Queue bridge card (AgentBridgeCard.tsx) rendered nothing and no
+// page imported it; it was deleted 2026-12-30 (dead code round 2). The account
+// page's source is still held free of <AgentBridgeCard below.
 
 describe("the prepared-applications panel offers no send", () => {
   it("a person with no packet sees no panel, and no line about the agent working overnight", async () => {

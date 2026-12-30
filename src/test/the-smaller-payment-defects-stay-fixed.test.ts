@@ -27,7 +27,6 @@ import { buildIsAtLeast } from "./helpers/fn-build";
 import { analyzeResumeHarness, fullAnalysisSession, RESUME, type Harness } from "./helpers/analyze-resume-harness";
 import { OWING_SUBSCRIPTION_STATUSES as DENO_OWING } from "../../supabase/functions/_shared/subscription-standing";
 import { OWING_SUBSCRIPTION_STATUSES as WEB_OWING } from "@/config/subscription-status";
-import { MAX_SCAN_CREDITS, MIN_SCAN_CREDITS } from "@/config/scan-credits";
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 120_000 });
 
@@ -182,11 +181,14 @@ describe("the smallest credit pack is one Stripe will charge (L6-11)", () => {
     expect(params.line_items[0].quantity * params.line_items[0].price_data.unit_amount).toBeGreaterThanOrEqual(50);
   });
 
-  it("the pickers' bounds are the checkout's", () => {
+  // The pickers' mirror (src/config/scan-credits.ts) went with the last picker,
+  // ScanPackPurchase.tsx, deleted 2026-12-30 (dead code round 2); the
+  // checkout's own bounds are what charge.
+  it("the checkout's smallest pack clears Stripe's 50-cent minimum", () => {
     const src = readFileSync(resolve(__dirname, "../../supabase/functions/create-scan-pack-checkout/index.ts"), "utf8");
-    expect(Number(/export const MIN_CREDITS = (\d+);/.exec(src)?.[1])).toBe(MIN_SCAN_CREDITS);
-    expect(Number(/export const MAX_CREDITS = (\d+);/.exec(src)?.[1])).toBe(MAX_SCAN_CREDITS);
-    expect(MIN_SCAN_CREDITS * 20, "the smallest pack must clear Stripe's 50-cent minimum").toBeGreaterThanOrEqual(50);
+    const min = Number(/export const MIN_CREDITS = (\d+);/.exec(src)?.[1]);
+    expect(min * 20, "the smallest pack must clear Stripe's 50-cent minimum").toBeGreaterThanOrEqual(50);
+    expect(Number(/export const MAX_CREDITS = (\d+);/.exec(src)?.[1])).toBeGreaterThan(min);
   });
 });
 
