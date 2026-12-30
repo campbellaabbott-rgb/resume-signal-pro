@@ -1,6 +1,6 @@
 {
   "accountActivity": {
-    "deletedActivity": "O seu registo de atividade também é apagado: as páginas, os cliques e as pesquisas que registámos para esta conta e os dos navegadores em que iniciou sessão.",
+    "deletedActivity": "O seu registo de atividade também é apagado: as páginas, os cliques e as pesquisas que registámos para esta conta. O que alguém fez sem sessão iniciada num computador partilhado nunca foi associado a si e mantém-se.",
     "exportCapped": "O seu registo de atividade é longo, por isso o ficheiro contém os {{n}} eventos mais recentes. Os eventos mais antigos continuam guardados e não estão neste ficheiro.",
     "title": "A minha atividade",
     "intro": "O que registámos sobre a forma como usa o site, associado a esta conta: as páginas que abre, aquilo em que clica e as pesquisas que faz. Só o utilizador e o proprietário do site o podem ver.",

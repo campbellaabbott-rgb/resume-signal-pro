@@ -17,55 +17,14 @@
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { STAND_INS as ANALYTICS_STAND_INS, migrationSql as analyticsSql } from "./analytics-1227/db";
+import { ERASERS, ERASER_STAND_INS, MIGRATIONS_DIR as DIR } from "./helpers/eraser-stand-ins";
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 180_000 });
 
-const DIR = resolve(__dirname, "../../supabase/migrations");
-const ERASERS = readdirSync(DIR)
-  .filter((n) => n.endsWith(".sql") && /FUNCTION public\.account_erase_personal_data\(/.test(readFileSync(resolve(DIR, n), "utf8")))
-  .sort();
 const NEWEST = "20261229100000_a_deleted_account_takes_its_activity_record.sql";
-
-// What the eraser's earlier bodies need, on top of the analytics stand-ins.
-const ERASER_STAND_INS = `
-  ALTER TABLE auth.users ADD COLUMN email_confirmed_at timestamptz;
-  CREATE TABLE auth.identities (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, provider text NOT NULL, identity_data jsonb NOT NULL DEFAULT '{}');
-  ALTER TABLE public.api_keys ADD COLUMN key_hash text, ADD COLUMN owner_email text, ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(),
-    ADD COLUMN revoked_at timestamptz, ADD COLUMN user_id uuid, ALTER COLUMN id SET DEFAULT gen_random_uuid(),
-    ALTER COLUMN tier SET DEFAULT 'trial';
-  CREATE TABLE public.api_key_requests (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL);
-  CREATE TABLE public.market_pulse_subscribers (email text PRIMARY KEY);
-  CREATE TABLE public.free_scan_leads (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL);
-  CREATE TABLE public.email_unsubscribe_tokens (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL UNIQUE);
-  CREATE TABLE public.suppressed_emails (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL UNIQUE, reason text NOT NULL, metadata jsonb);
-  CREATE TABLE public.mailbox_proof_settings (id boolean PRIMARY KEY DEFAULT true, confirmation_required_since timestamptz);
-  CREATE TABLE public.resume_analyses (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), share_id text NOT NULL UNIQUE DEFAULT md5(random()::text),
-    resume_text text NOT NULL, analysis_result jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
-  CREATE TABLE public.purchased_content (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), stripe_session_id text NOT NULL UNIQUE,
-    customer_email text NOT NULL, product_type text NOT NULL, product_name text, generated_content jsonb);
-  CREATE TABLE public.pro_grants (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL, product_id text NOT NULL,
-    product_type text, product_name text, user_id uuid, revoked_at timestamptz, created_at timestamptz NOT NULL DEFAULT now());
-  CREATE TABLE public.checkout_buyers (stripe_session_id text PRIMARY KEY, user_id uuid, checkout_function text NOT NULL DEFAULT 'x');
-  CREATE TABLE public.pro_subscribers (email text PRIMARY KEY, stripe_customer_id text, status text NOT NULL DEFAULT 'inactive',
-    current_period_end timestamptz, updated_at timestamptz NOT NULL DEFAULT now(), user_id uuid, cancel_at_period_end boolean);
-  CREATE TABLE public.agent_subscribers (email text PRIMARY KEY, stripe_customer_id text, status text NOT NULL DEFAULT 'inactive',
-    current_period_end timestamptz, updated_at timestamptz NOT NULL DEFAULT now(), user_id uuid);
-  -- 20261009131000 and 20261005130000, as they create them.
-  CREATE TABLE public.lifecycle_reads (user_id uuid NOT NULL, day date NOT NULL, job_id text NOT NULL, PRIMARY KEY (user_id, day, job_id));
-  CREATE TABLE public.api_key_agent_mints (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, user_id uuid NOT NULL, mint_net text,
-    via text NOT NULL DEFAULT 'connect', paying boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now());
-  -- 20261228100000's per-actor daily rollup, with the columns the eraser reads.
-  CREATE TABLE public.analytics_daily_actors (day date NOT NULL, visitor_id uuid, user_id uuid, events bigint NOT NULL DEFAULT 1);
-  -- 20261228100000's dirty-day marker, as it writes it (the owner's zone is UTC here).
-  CREATE TABLE public.analytics_rollup_days (day date PRIMARY KEY, dirty_n bigint NOT NULL DEFAULT 0, dirty_at timestamptz);
-  CREATE FUNCTION public.analytics_mark_days(p_at timestamptz[]) RETURNS void LANGUAGE sql AS $mark$
-    INSERT INTO public.analytics_rollup_days AS d (day, dirty_n, dirty_at)
-    SELECT DISTINCT (t AT TIME ZONE 'UTC')::date, 1, clock_timestamp() FROM unnest(p_at) AS t WHERE t IS NOT NULL
-    ON CONFLICT (day) DO UPDATE SET dirty_n = d.dirty_n + 1, dirty_at = excluded.dirty_at $mark$;
-`;
 
 const A = "00000000-0000-4000-8000-0000000ac001";
 const B = "00000000-0000-4000-8000-0000000ac002";
@@ -127,19 +86,22 @@ describe("account_erase_personal_data takes the activity record", () => {
     expect(await owner(SHARED_BROWSER)).toBe(B);
   });
 
-  it("deletes A's events, A's browser's anonymous ones and A's browser row; B's, B's browser's and the stranger's stay", async () => {
+  it("deletes A's events by user id only and unlinks A's browser row; signed-out rows, B's and the stranger's stay (round 3, R4-04)", async () => {
     const r = await erase(A);
     expect(await count("public.analytics_events WHERE user_id = $1", [A])).toBe(0);
-    expect(await count("public.analytics_events WHERE visitor_id = $1", [A_PHONE])).toBe(0);
+    // The phone's signed-out row names nobody: on a shared computer it could be anyone's, so it stays.
+    expect(await count("public.analytics_events WHERE user_id IS NULL AND visitor_id = $1", [A_PHONE])).toBe(1);
     expect(await count("public.analytics_events WHERE user_id = $1", [B])).toBe(1);
     expect(await count("public.analytics_events WHERE user_id IS NULL AND visitor_id = $1", [SHARED_BROWSER])).toBe(1);
     expect(await count("public.analytics_events WHERE visitor_id = $1", [STRANGER])).toBe(2);
-    expect(await count("public.analytics_visitors WHERE visitor_id = $1", [A_PHONE])).toBe(0);
-    expect(await count("public.analytics_visitors WHERE visitor_id IN ($1, $2)", [SHARED_BROWSER, STRANGER])).toBe(2);
-    expect(r).toMatchObject({ analytics_events_deleted: 6, analytics_visitors_deleted: 1, analytics_actor_days_deleted: 2 });
-    // The per-actor rollup: A's row and the phone's anonymous row go; the rest stay.
-    expect(await count("public.analytics_daily_actors")).toBe(3);
-    expect(await count("public.analytics_daily_actors WHERE user_id = $1 OR visitor_id = $2", [A, A_PHONE])).toBe(0);
+    // The browser row stays, naming nobody; the other browsers' rows are untouched.
+    expect(await count("public.analytics_visitors WHERE visitor_id = $1 AND user_id IS NULL", [A_PHONE])).toBe(1);
+    expect(await count("public.analytics_visitors WHERE user_id = $1", [A])).toBe(0);
+    expect(await count("public.analytics_visitors WHERE visitor_id = $1 AND user_id = $2", [SHARED_BROWSER, B])).toBe(1);
+    expect(r).toMatchObject({ analytics_events_deleted: 5, analytics_visitors_unlinked: 1, analytics_actor_days_deleted: 1 });
+    // The per-actor rollup: only the row naming A goes.
+    expect(await count("public.analytics_daily_actors")).toBe(4);
+    expect(await count("public.analytics_daily_actors WHERE user_id = $1", [A])).toBe(0);
   });
 
   it("deletes A's closure reads, and A's old mints, and unlinks A's mints of the last day so the limits still count them", async () => {
@@ -163,14 +125,14 @@ describe("account_erase_personal_data takes the activity record", () => {
     expect(await count("public.api_key_agent_mints WHERE mint_net = 'net-a' AND created_at > now() - interval '24 hours'")).toBe(2);
   });
 
-  it("round 2 review: the per-actor rollup is indexed by member and by browser for the erase", async () => {
+  it("round 2 review: the per-actor rollup is indexed by member and by browser, as the analytics branch defines them", async () => {
     const { rows } = await pg.query<{ i: string }>("SELECT indexname AS i FROM pg_indexes WHERE tablename = 'analytics_daily_actors' ORDER BY 1");
     expect(rows.map((r) => r.i)).toEqual(expect.arrayContaining(["analytics_daily_actors_user", "analytics_daily_actors_visitor"]));
   });
 
   it("marks the days of the erased events changed, so the rollup rebuilds them (R2-8)", async () => {
     const days = (await pg.query<{ d: string }>(`SELECT DISTINCT (e.at AT TIME ZONE 'UTC')::date::text AS d FROM public.analytics_events e
-      WHERE e.user_id = $1 OR (e.user_id IS NULL AND e.visitor_id = $2) ORDER BY 1`, [A, A_PHONE])).rows.map((r) => r.d);
+      WHERE e.user_id = $1 ORDER BY 1`, [A])).rows.map((r) => r.d);
     expect(days.length).toBeGreaterThan(0);
     await erase(A);
     const marked = (await pg.query<{ d: string }>("SELECT day::text AS d FROM public.analytics_rollup_days WHERE dirty_n > 0 ORDER BY 1")).rows.map((r) => r.d);
@@ -191,7 +153,7 @@ describe("account_erase_personal_data takes the activity record", () => {
 
   it("a second erase finds nothing more, and an account with no record erases cleanly", async () => {
     await erase(A);
-    expect(await erase(A)).toMatchObject({ analytics_events_deleted: 0, analytics_visitors_deleted: 0, lifecycle_reads_deleted: 0, agent_mints_deleted: 0, agent_mints_unlinked: 0 });
+    expect(await erase(A)).toMatchObject({ analytics_events_deleted: 0, analytics_visitors_unlinked: 0, lifecycle_reads_deleted: 0, agent_mints_deleted: 0, agent_mints_unlinked: 0 });
     expect(await erase("00000000-0000-4000-8000-0000000ac0ff")).toMatchObject({ analytics_events_deleted: 0 });
   });
 
@@ -219,7 +181,7 @@ describe("where the analytics tables are not there yet", () => {
         ${ERASER_STAND_INS.replace(/CREATE TABLE public\.(lifecycle_reads|api_key_agent_mints|analytics_daily_actors)[^;]*;/g, "")}`);
       for (const f of ERASERS) await bare.exec(readFileSync(resolve(DIR, f), "utf8"));
       const r = (await bare.query<{ r: Record<string, unknown> }>("SELECT public.account_erase_personal_data($1, 'x@example.com', false) AS r", [A])).rows[0].r;
-      expect(r).toMatchObject({ analytics_events_deleted: 0, analytics_visitors_deleted: 0, lifecycle_reads_deleted: 0, agent_mints_unlinked: 0 });
+      expect(r).toMatchObject({ analytics_events_deleted: 0, analytics_visitors_unlinked: 0, lifecycle_reads_deleted: 0, agent_mints_unlinked: 0 });
     } finally {
       await bare.close();
     }
