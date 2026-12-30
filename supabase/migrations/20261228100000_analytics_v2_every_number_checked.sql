@@ -1,3 +1,4 @@
+-- lovable-cron-fallback-reviewed: no cron; this file schedules no job and changes none (reviewed 2026-12-30, feat/1227-analytics-andata).
 -- ANALYTICS V2: EVERY NUMBER CHECKED (owner 2026-12-27: "lets continue
 -- upgrading this owner dashboard and make sure that all data is correct").
 --
@@ -1713,6 +1714,41 @@ END
 $repair$;
 
 -- ── grants: the service role only ───────────────────────────────────────────
+-- Written out one by one, so a reader of this file (and the stranger-callable
+-- test, which replays only plain statements) sees each closed; the loop below
+-- then closes any analytics_ function this list missed.
+REVOKE ALL ON FUNCTION public.analytics_capture(timestamp with time zone,timestamp with time zone) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_capture(timestamp with time zone,timestamp with time zone) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_cohorts(timestamp with time zone,timestamp with time zone,jsonb,integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_cohorts(timestamp with time zone,timestamp with time zone,jsonb,integer) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_conversion(timestamp with time zone,timestamp with time zone,jsonb,text,integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_conversion(timestamp with time zone,timestamp with time zone,jsonb,text,integer) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_day_rows(date,date,jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_day_rows(date,date,jsonb) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_freshness() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_freshness() TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_ingest(jsonb,text,integer,jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_ingest(jsonb,text,integer,jsonb) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_ingest_refused(text,integer,integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_ingest_refused(text,integer,integer) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_journeys(timestamp with time zone,timestamp with time zone,jsonb,text,integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_journeys(timestamp with time zone,timestamp with time zone,jsonb,text,integer) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_mark_days(timestamp with time zone[]) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_mark_days(timestamp with time zone[]) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_pages(timestamp with time zone,timestamp with time zone,jsonb,integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_pages(timestamp with time zone,timestamp with time zone,jsonb,integer) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_raw_page(timestamp with time zone,timestamp with time zone,jsonb,text,timestamp with time zone,uuid,integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_raw_page(timestamp with time zone,timestamp with time zone,jsonb,text,timestamp with time zone,uuid,integer) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_series(timestamp with time zone,timestamp with time zone,jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_series(timestamp with time zone,timestamp with time zone,jsonb) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_session_lengths(timestamp with time zone,timestamp with time zone,jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_session_lengths(timestamp with time zone,timestamp with time zone,jsonb) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_sessions(timestamp with time zone,timestamp with time zone,jsonb,integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_sessions(timestamp with time zone,timestamp with time zone,jsonb,integer) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_tally(integer,integer,integer,integer,jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_tally(integer,integer,integer,integer,jsonb) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_zero_searches(timestamp with time zone,timestamp with time zone,jsonb,integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_zero_searches(timestamp with time zone,timestamp with time zone,jsonb,integer) TO service_role;
 DO $grants$
 DECLARE
   f regprocedure;
