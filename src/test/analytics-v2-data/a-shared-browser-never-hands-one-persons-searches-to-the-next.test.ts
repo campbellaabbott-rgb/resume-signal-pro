@@ -89,6 +89,18 @@ describe("the stitch on a shared browser", () => {
     expect((await owners())[w.event_id]).toBeNull();
   });
 
+  it("a sign-out before the visit's first stored member row: the next member takes nothing from before it", async () => {
+    // X's last rows were queued and sent after X signed out, so they carry no member (a batch takes the token at send time).
+    const xRows = [ev("page_view", 0, S2, null), ev("click", 1, S2, null), ev("sign_out", 2, S2, null)];
+    await ingest(db, xRows);
+    const yBefore = ev("board_search", 4, S2, null);
+    await ingest(db, [yBefore]);
+    await ingest(db, [ev("identify", 6, S2, Y)]);
+    const o = await owners();
+    for (const e of xRows) expect(o[e.event_id], e.name).toBeNull();
+    expect(o[yBefore.event_id]).toBeNull();
+  });
+
   it("rows that already name another member are never re-assigned, and another browser is never touched", async () => {
     const xs = [ev("board_search", 0, S2, X), ev("page_view", 1, S2, X)];
     const elsewhere = ev("board_search", 2, S2, null, OTHER_VID);

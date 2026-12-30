@@ -346,15 +346,21 @@ BEGIN
      WHERE x.visitor_id IS NOT NULL AND x.user_id IS NOT NULL AND x.session_id IS NOT NULL
      GROUP BY 1, 2, 3
   ), f AS (
-    SELECT g.*, (SELECT o.user_id FROM public.analytics_events o
-                  WHERE o.session_id = g.session_id AND o.visitor_id = g.visitor_id AND o.user_id IS NOT NULL
-                  ORDER BY o.at, o.event_id LIMIT 1) AS first_user
+    SELECT g.*, fm.user_id AS first_user, fm.at AS first_at
       FROM g
-  ), s AS (
+      LEFT JOIN LATERAL (SELECT o.user_id, o.at FROM public.analytics_events o
+                  WHERE o.session_id = g.session_id AND o.visitor_id = g.visitor_id AND o.user_id IS NOT NULL
+                  ORDER BY o.at, o.event_id LIMIT 1) fm ON true
+  ), c AS (
     SELECT f.*, (SELECT min(o.at) FROM public.analytics_events o
                   WHERE o.session_id = f.session_id AND o.visitor_id = f.visitor_id
                     AND (o.name = 'sign_out' OR o.user_id <> f.first_user)) AS cut
       FROM f WHERE f.first_user = f.user_id
+  ), s AS (
+    -- Review: a sign_out at or before the first member's first row means an
+    -- earlier person's session ended in this visit (their member rows may be
+    -- stored signed out: a batch takes the token at send time). Nothing moves.
+    SELECT c.* FROM c WHERE c.cut IS NULL OR c.cut > c.first_at
   ), st AS (
     UPDATE public.analytics_events e SET user_id = s.user_id FROM s
      WHERE e.session_id = s.session_id AND e.visitor_id = s.visitor_id AND e.user_id IS NULL

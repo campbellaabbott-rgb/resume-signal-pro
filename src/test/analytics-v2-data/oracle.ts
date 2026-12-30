@@ -62,6 +62,8 @@ export function ingestModel(batches: Row[][]): Row[] {
       if (!first || first.user_id !== g.u) return null;
       let cut = Infinity;
       for (const o of visit) if (o.name === "sign_out" || (o.user_id !== null && o.user_id !== g.u)) cut = Math.min(cut, Date.parse(o.at));
+      // A sign_out at or before the first member's first row: an earlier person's session ended here; nothing moves.
+      if (cut <= Date.parse(first.at)) return null;
       return { ...g, cut };
     });
     for (const p of plans) {
