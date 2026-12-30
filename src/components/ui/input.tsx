@@ -3,8 +3,13 @@ import { Search } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
+/**
+ * THE FIELD. A 3:1 border at rest, brighter under the pointer; focused, the
+ * border turns primary and a soft violet glow (shadow-focus-glow) spreads
+ * past the 2px ring, which stays the indicator (WCAG 2.4.7 / 2.4.13).
+ */
 const inputBase =
-  "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base text-foreground ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-subtle-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 md:text-sm";
+  "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base text-foreground shadow-highlight ring-offset-background transition-[border-color,box-shadow] duration-fast file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-subtle-foreground hover:border-muted-foreground focus-visible:border-primary focus-visible:shadow-focus-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60 md:text-sm";
 
 const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
   ({ className, type, ...props }, ref) => {

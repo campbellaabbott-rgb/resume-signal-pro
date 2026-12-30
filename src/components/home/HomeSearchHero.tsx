@@ -85,7 +85,7 @@ export function HomeSearchHero({ openTotal, asOf }: HomeSearchHeroProps) {
           role="search"
           aria-label={t("home.hero.formLabel")}
           onSubmit={submit}
-          className="mt-3.5 grid max-w-[980px] gap-2 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_auto] md:items-end md:gap-2.5"
+          className="search-halo mt-3.5 grid max-w-[980px] gap-2 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_auto] md:items-end md:gap-2.5"
         >
           <div className="min-w-0">
             <label htmlFor="home-q" className="mb-1 block text-meta font-medium text-muted-foreground">{t("home.hero.qLabel")}</label>
@@ -100,7 +100,7 @@ export function HomeSearchHero({ openTotal, asOf }: HomeSearchHeroProps) {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={t("home.hero.qPlaceholder")}
-                className="h-11 w-full rounded-md border border-input bg-background pl-10 pr-3 text-base text-foreground placeholder:text-subtle-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="h-11 w-full rounded-md border border-border-strong bg-card pl-10 pr-3 text-base text-foreground shadow-surface transition-[border-color,box-shadow] duration-fast placeholder:text-subtle-foreground hover:border-input focus-visible:border-primary focus-visible:shadow-focus-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
               />
             </div>
           </div>
@@ -117,7 +117,7 @@ export function HomeSearchHero({ openTotal, asOf }: HomeSearchHeroProps) {
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder={t("home.hero.locationPlaceholder")}
-                className="h-11 w-full rounded-md border border-input bg-background pl-10 pr-3 text-base text-foreground placeholder:text-subtle-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="h-11 w-full rounded-md border border-border-strong bg-card pl-10 pr-3 text-base text-foreground shadow-surface transition-[border-color,box-shadow] duration-fast placeholder:text-subtle-foreground hover:border-input focus-visible:border-primary focus-visible:shadow-focus-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
               />
             </div>
           </div>
@@ -133,7 +133,7 @@ export function HomeSearchHero({ openTotal, asOf }: HomeSearchHeroProps) {
               key={c.key}
               to={c.to}
               rel={TRY_CHIP_REL}
-              className={`inline-flex h-9 items-center rounded-md border border-border-strong bg-card px-3 text-sm font-medium text-foreground transition-colors duration-fast hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background coarse:h-11 ${c.optional ? "max-[479px]:hidden" : ""}`}
+              className={`inline-flex h-9 items-center rounded-full border border-border-strong bg-card px-3.5 text-sm font-medium text-foreground shadow-highlight transition-colors duration-fast hover:border-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background coarse:h-11 ${c.optional ? "max-[479px]:hidden" : ""}`}
             >
               {t(`home.hero.try.${c.key}`)}
             </Link>
@@ -142,11 +142,15 @@ export function HomeSearchHero({ openTotal, asOf }: HomeSearchHeroProps) {
 
         {/* The line keeps its height while the count is in flight, so the
             scan link and the board below it never move when it lands. */}
-        <p className="mt-3 min-h-[2.25rem] text-meta text-subtle-foreground sm:min-h-[1.125rem]" data-home-count="">
+        {/* The figure sits in a stat chip with a live dot; the line reserves
+            the chip's 24px (two rows on a phone), so nothing moves when the
+            count lands. */}
+        <p className="mt-3 flex min-h-[2.75rem] flex-wrap items-center gap-x-2 gap-y-1 text-meta text-subtle-foreground sm:min-h-6" data-home-count="">
           {openTotal !== null && stamp ? (
             <>
-              <strong className="font-medium text-foreground">
-                {t("home.hero.count", { count: openTotal, formatted: fmtCount(openTotal, { lng }) })}
+              <strong className="stat-chip h-6 px-2.5 font-semibold">
+                <span aria-hidden="true" className="live-dot" />
+                <span className="text-gradient">{t("home.hero.count", { count: openTotal, formatted: fmtCount(openTotal, { lng }) })}</span>
               </strong>
               {" · "}
               <time dateTime={stamp.iso}>{t("home.hero.counted", { date: stamp.date, time: stamp.time })}</time>
