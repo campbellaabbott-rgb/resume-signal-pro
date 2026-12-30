@@ -458,7 +458,7 @@ Why this rule and not the alternatives:
   anyone signing out, the visit is one session and X's rows go to Y. The browser cannot tell two people apart without a
   sign-out. That window is now one idle half-hour instead of forever.
 - Out-of-order delivery across two accounts in one visit: if Y's batch is stored before Z's earlier one, Y is the
-  visit's first member when the stitch runs. This is rare: the page sends one session's batches in order.
+  visit's first member when the stitch runs. *(Corrected in round 5: an earlier version said "the page sends one session's batches in order". That is false on page hide: in beacon mode every batch starts at once and none waits for the one before, so they can arrive in any order. Since round 5 a batch holds one member, and a member's batch sent after they are no longer signed in goes unclaimed, so a late batch can no longer hand a visit to someone who had left it; what remains is the order of two members' own signed-in batches, which only decides who is "first" for the visit's signed-out start.)*
 - `analytics_visitors.user_id` still names the browser's latest member, as before. **The accounts branch
   (`feat/1229-account-erase-export`, 20261229100000/20261229110000) still reads and erases every `user_id IS NULL` row
   of every browser whose `analytics_visitors` row names the account.** That path still exposes X's rows to Y and
@@ -498,3 +498,103 @@ says signed-out events from earlier in the same visit, never from an earlier vis
   member cache asks again after one minute.
 - The oracle's writer model (`oracle.ts ingestModel`) follows the same rule, so the random-activity equality test checks
   every reader against it.
+
+## Round 5: one person's queued events never land under the next (2026-12-29)
+
+From the independent review of round 4. SQL stays in `20261228100000_analytics_v2_every_number_checked.sql` (still
+unapplied, so extended in place). Functions: `track-event.2026-12-29.3`.
+
+**Review MEDIUM-1 (its own commit first).** A sign_out at or before the visit's first stored member row means an earlier
+person's session ended in this visit. Their member rows may be stored signed out, because a batch took the token at send
+time. So nothing moves (`s` CTE: `cut IS NULL OR cut > first_at`; the oracle has the same rule). Reviewed and kept. The
+new test case is "a sign-out before the visit's first stored member row".
+
+**HIGH-1: the page's queue.** The queue (`src/lib/analytics/core.ts`) waits in localStorage when a send fails: offline,
+a beacon nobody answered, the retry backoff, or a 429 at a shared library address. It sent every batch with the token
+signed in *at send time*, and one batch could mix members. So X's unsent events, signed in or signed out, were stored
+under Y when Y signed in later on the same browser, and `identity.ts` cleared the token before recording `sign_out`.
+Now:
+- Every event is stamped with the member signed in when it was recorded: `mem`, a user id or null. `mem` is kept in
+  the stored queue and never sent. An event an older page stored has no `mem` and counts as "unknown".
+- `nextBatch` splits by member as well as by basis, visitor and session. One batch never holds two members' events.
+- A batch carries a token only when its member is the one signed in now, and then it carries their *current* token
+  (a token refreshed for the same person is still that person). In every other case the batch goes with **no
+  token**: the member signed out, someone else signed in, or the member is unknown. Each event in it is marked
+  `props.unclaimed: true`. Batches of events recorded signed out (`mem` null) go with no token and no mark, as before.
+- The beacon's `ctx.token` follows the same rule. It used to be the current token whatever the batch held.
+- On a reload the stored queue is read before the auth client has restored the session. A stored event of member M
+  waits until `setMember` is first called, at most `AUTH_WAIT_MS` (10 s). So M's own events are not sent unclaimed only
+  because the session had not been restored yet. After the wait they go unclaimed, never under anyone else.
+- **sign_out (decided).** It is recorded under the member who signed out (`mem` = X; `noteAuth` sets the member back
+  for the one call, as before). It is **sent without a token**. When supabase-js fires `SIGNED_OUT` it has already
+  revoked the session on the server, so the token would not be believed. It is stored with no member, marked
+  unclaimed, and the visit's stitch stops at it (the cut matches `name = 'sign_out'` whoever's row it is). Cost:
+  `sign_out` rows carry no `user_id`, so "sign-outs per member" cannot be read. The dashboard counts them by name
+  only, so nothing it shows changes.
+
+**Server.** `track-event` (`handler.ts shapeRows`) stores an event marked unclaimed with `user_id` NULL, even when the
+request carries a live token. `validate.ts` keeps the mark when the props bound cuts the props
+(`{truncated, unclaimed}`). In `analytics_ingest`'s stitch, an unclaimed row is **never moved**, and it **ends the
+stretch** like a sign_out. It is another person's row, or a row from an ended session, inside this visit. So an
+unclaimed row at or before the first member's first row also means nothing moves. The mark can only keep a row from
+being stitched. It can never give a row to anybody, so the page's word is enough and no check is needed. The oracle's
+`ingestModel` follows the same rule.
+
+Not done, and why: "the server refuses to attach a token's user to events whose session id is not the batch's current
+visit". The server cannot know the page's current visit. Every batch already carries one session, and with the
+per-member split and the unclaimed rule the page never sends another member's events under a token. Old pages are
+covered too: an event an older page stored has no `mem`, so it is "unknown" and goes unclaimed.
+
+**LOW-4: the random oracle.** `generate.ts` now emits a `sign_out` mid-visit (recorded under the member who leaves). It
+emits a second member's `sign_in` in the same visit after that, and, rarely, a switch to another member with no
+sign-out. Batches are built as the page now builds them: one member per batch, sent at once or late (at the visit's
+end), with the token only if the batch's member is still the one signed in, otherwise unclaimed. `sign_out` is always
+unclaimed. So the every-reader equality test now covers the cut, the other-member branch and the unclaimed branch.
+Visitor 0 is always a shared library computer: a member signs in at once, a sign-out at its 4th event and the next
+person's sign-in at its 5th, so every seed reaches these branches. A new case asserts this: a sign_out, an unclaimed
+row, two members in one visit, and one member per batch. That exposed an old gap in the writer test. The early batches
+go through v1's writer, whose stitch crosses visits, but the model applied v2's rule to them. Seed 2026 had never hit
+the difference. `ingestModel(batches, v1Batches)` now models v1's rule for those batches.
+The "late rows" case used to pick the first stored signed-out row, so whether the stitch moved it depended on the seed.
+It now picks a row of a visit that has no member row, no `sign_out` and no unclaimed row. The stitch must move that
+row, and the test asserts that one exists.
+
+**LOW-5: privacy copy.** In nine locales the sign-in line now says what a visit is: one browser tab, ended by 30 idle
+minutes or by closing the tab. It also states the residual plainly: on a shared computer, if someone used a tab without
+signing in and you sign in on that same tab within 30 minutes, their events from that visit are joined to your
+account too.
+
+**LOW-1 register claim.** Corrected above (Round 4, "Out-of-order delivery"): in beacon mode a session's batches all
+start at once and can arrive in any order.
+
+| id | sev | finding | fix |
+|---|---|---|---|
+| R5-00 | MEDIUM (review M-1) | A sign_out before the visit's first stored member row still let the next member take the rows before it. | `cut > first_at` or nothing moves (own commit). |
+| R5-01 | HIGH (review H-1) | Queued events went with the token at send time, and a batch could mix members, so X's events landed under Y. | `mem` per event, one member per batch, the token only for the current member, otherwise unclaimed. |
+| R5-02 | HIGH (review H-1) | The server and the stitch would still store or move a row the page sent without its member. | An unclaimed row is stored with no member, never moved, and ends the stretch. |
+| R5-03 | MEDIUM | The beacon's `ctx.token` was the current one whatever the batch held. | `tokenFor(batch)`. |
+| R5-04 | LOW (review L-4) | The oracle generator had no sign_out, no second member, and a seed-dependent late test. | Generator extended. The late test picks a row the stitch must move. |
+| R5-05 | LOW (review L-5) | The privacy copy did not say what a visit is or name the shared-tab residual. | Nine locales. |
+| R5-06 | LOW (review L-1) | The register said a session's batches arrive in order, which is false in beacon mode. | Corrected. |
+
+Left open: the accounts branch's by-browser erase and export (round-4 review HIGH-2, R4-04). It is being fixed on
+`feat/1230-accounts-r3`, not here.
+
+### Tests (round 5)
+- `src/test/analytics-v2-data/one-persons-queued-events-never-land-under-the-next.test.ts`. Client cases use a capturing
+  transport, localStorage and fake timers where a backoff matters:
+  - offline, X's signed-in events and sign_out go with no token and unclaimed after Y signs in;
+  - X's signed-out events stored by an earlier page go with no token;
+  - a batch never mixes members across interleaved switches, and the token is only the current member's;
+  - a 429 and the backoff never move X's events under Y's token;
+  - the beacon's ctx token is the batch's own member's;
+  - a member's stored events wait for the session to be restored, then go with their token;
+  - with no auth answer they go unclaimed after `AUTH_WAIT_MS`.
+
+  End to end (page → handler → PGlite with v2 applied): on one tab in one visit, X searches signed out, signs in, and
+  signs out, all offline; then Y signs in. None of X's rows is Y's and all of Y's are. An unclaimed event sent with a
+  live token is stored with no member, and the mark survives the props cut. On the SQL side, an unclaimed row of X
+  before Y's first row means nothing moves, and the unclaimed rows themselves are never moved.
+- Results, 2026-12-30: the round-4, round-5 and privacy tests plus the 8 regression files gave 11 files and 129 tests,
+  all passing. The 5 other client files that touch core.ts gave 89 tests, all passing. `deno check
+  supabase/functions/track-event/index.ts` is clean.

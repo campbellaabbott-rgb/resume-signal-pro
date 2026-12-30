@@ -30,9 +30,16 @@ export const OWNER_TZ = "America/New_York";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // ── the writer ──────────────────────────────────────────────────────────────
-export function ingestModel(batches: Row[][]): Row[] {
+/** props->>'unclaimed' = 'true': a JSON true or the string "true". */
+const unclaimed = (r: Row) => { const v = r.props?.unclaimed; return v === true || v === "true"; };
+/**
+ * `v1Batches`: how many of the first batches were written while only v1 was applied (v1's writer, which the
+ * every-reader test feeds first, as production holds it): v1's stitch gave every signed-out row of a browser
+ * to the batch's member, with no visit or time limit (the rule round 4 replaced).
+ */
+export function ingestModel(batches: Row[][], v1Batches = 0): Row[] {
   const store = new Map<string, Row>();
-  for (const batch of batches) {
+  for (const [bi, batch] of batches.entries()) {
     if (batch.length === 0 || batch.length > 100) continue;
     for (const e of batch) if (!store.has(e.event_id)) store.set(e.event_id, { ...e, props: e.props ?? {} });
     const moves = new Map<string, string>();
@@ -41,6 +48,12 @@ export function ingestModel(batches: Row[][]): Row[] {
       if (e.name === "consent_granted" && e.visitor_id && typeof from === "string" && UUID.test(from) && from.toLowerCase() !== e.visitor_id) moves.set(from.toLowerCase(), e.visitor_id);
     }
     for (const r of store.values()) if (r.visitor_id && moves.has(r.visitor_id)) r.visitor_id = moves.get(r.visitor_id)!;
+    if (bi < v1Batches) {
+      const v1 = new Map<string, string>();
+      for (const e of batch) if (e.visitor_id && e.user_id && !v1.has(e.visitor_id)) v1.set(e.visitor_id, e.user_id);
+      for (const r of store.values()) if (r.user_id === null && r.visitor_id && v1.has(r.visitor_id)) r.user_id = v1.get(r.visitor_id)!;
+      continue;
+    }
     // Round 4: within one visit on one browser, the signed-out rows go to the visit's first member, only
     // those before the visit's first sign_out or first row of a different member, and no later than the
     // batch; a row naming a member is never touched.
@@ -61,7 +74,8 @@ export function ingestModel(batches: Row[][]): Row[] {
       }
       if (!first || first.user_id !== g.u) return null;
       let cut = Infinity;
-      for (const o of visit) if (o.name === "sign_out" || (o.user_id !== null && o.user_id !== g.u)) cut = Math.min(cut, Date.parse(o.at));
+      // Round 5: an unclaimed row (recorded under a member, sent without their token) ends the stretch too.
+      for (const o of visit) if (o.name === "sign_out" || (o.user_id !== null && o.user_id !== g.u) || (o.user_id === null && unclaimed(o))) cut = Math.min(cut, Date.parse(o.at));
       // A sign_out at or before the first member's first row: an earlier person's session ended here; nothing moves.
       if (cut <= Date.parse(first.at)) return null;
       return { ...g, cut };
@@ -70,7 +84,7 @@ export function ingestModel(batches: Row[][]): Row[] {
       if (!p) continue;
       for (const r of store.values()) {
         const t = Date.parse(r.at);
-        if (r.visitor_id === p.v && r.session_id === p.s && r.user_id === null && t <= p.last && t < p.cut) r.user_id = p.u;
+        if (r.visitor_id === p.v && r.session_id === p.s && r.user_id === null && t <= p.last && t < p.cut && !unclaimed(r)) r.user_id = p.u;
       }
     }
   }

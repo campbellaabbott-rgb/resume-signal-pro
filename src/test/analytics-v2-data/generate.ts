@@ -8,6 +8,15 @@
  * York, Berlin and UTC across the US clock change, events at the very same
  * millisecond, searches with no results, later pages of one search, and
  * batches that arrive twice and out of order.
+ *
+ * Round 5 (review LOW-4): a visit can hold a sign_out and then a second
+ * member's sign-in, or a switch to another member with no sign-out (a shared
+ * computer). The batches are made as the page makes them since round 5: one
+ * member per batch (the member at record time); a batch is sent either at once
+ * or late (at the visit's end), and carries the member's token only if that
+ * member is still the one signed in then, else it is sent with no member and
+ * every row marked `unclaimed`. sign_out is always sent unclaimed (the session
+ * has ended when the page hears of it).
  */
 import type { Row } from "./oracle";
 
@@ -52,19 +61,22 @@ export function generate(seed: number): Generated {
   const shared: Array<{ user: string }> = [];
   for (let vi = 0; vi < nVisitors; vi++) {
     const country = r.pick(["US", "US", "CA", "IN", "DE", "FR", "GB", null] as const);
-    const bot = r.chance(0.1);
+    // Visitor 0 is a shared library computer, whatever the seed: a member signs in at once, and sign-outs
+    // and a next person's sign-in in the same visit are likely, so every seed reaches the stitch's cut branches.
+    const lib = vi === 0;
+    const bot = !lib && r.chance(0.1);
     const device = bot ? "bot" : r.pick(["desktop", "mobile", "tablet"] as const);
     const eu = country !== null && EU.has(country);
     // A second device of an earlier member: signed in from its first event.
     const twin = !bot && shared.length > 0 && r.chance(0.15) ? r.pick(shared).user : null;
-    const member = twin ?? (!bot && r.chance(0.45) ? mkId(9) : null);
+    const member = twin ?? (!bot && (lib || r.chance(0.45)) ? mkId(9) : null);
     if (member && !twin) { users.push(member); shared.push({ user: member }); }
     const nSessions = r.int(1, 4);
-    const signInAt = member && !twin ? { s: r.int(0, nSessions - 1), k: r.int(0, 6) } : null;
+    const signInAt = member && !twin ? (lib ? { s: 0, k: 0 } : { s: r.int(0, nSessions - 1), k: r.int(0, 6) }) : null;
     const signOutSession = signInAt && r.chance(0.2) ? signInAt.s + 1 : null;
     const willAccept = eu && r.chance(0.5) ? { s: r.int(0, nSessions - 1), k: r.int(1, 5) } : null;
     let stored = eu ? null : mkId(1); // a stored id, from the first view outside Europe
-    let signedIn = !!twin;
+    let cur: string | null = twin ? member : null; // the member signed in now
     const browser = r.pick(["Chrome", "Safari", "Firefox"]);
     let day = r.int(0, DAYS.length - 3);
     for (let si = 0; si < nSessions; si++) {
@@ -73,26 +85,58 @@ export function generate(seed: number): Generated {
       const source = r.pick(SOURCES);
       let tab = stored ?? mkId(5); // cookieless: a new in-memory id for this tab
       let consent: Row["consent"] = stored ? (eu ? "granted" : "automatic") : "cookieless";
-      if (signOutSession === si) signedIn = false;
+      if (signOutSession === si) cur = null;
+      let leftThisVisit = false;
       let t = Date.parse(`${DAYS[day]}T${r.pick(START_TIMES)}:00.000Z`) + r.int(0, 59) * 1000;
-      const nEvents = r.int(1, 14);
+      const nEvents = lib ? 14 : r.int(1, 14);
       let seq = 0;
       let lastSearch: { id: string; q: string; results: number } | null = null;
       const sessionRows: Row[] = [];
+      /** The member signed in when each row was recorded, and after it. */
+      const memOf = new Map<string, string | null>();
+      const curAfter: Array<string | null> = [];
+      const push = (x: Row) => { memOf.set(x.event_id, cur); sessionRows.push(x); curAfter.push(cur); };
+      const otherMember = (): string => {
+        const others = shared.map((m) => m.user).filter((u) => u !== member && u !== cur);
+        if (others.length && r.chance(0.5)) return r.pick(others);
+        const u = mkId(9);
+        users.push(u);
+        shared.push({ user: u });
+        return u;
+      };
       const row = (name: string, extra: Partial<Row> = {}): Row => ({
         event_id: mkId(2), at: new Date(t).toISOString(), name, route: r.pick(ROUTES), element: null, target_kind: null, target_id: null,
-        search_id: null, position: null, props: {}, visitor_id: tab, user_id: signedIn ? member : null, session_id: session, seq: ++seq,
+        search_id: null, position: null, props: {}, visitor_id: tab, user_id: cur, session_id: session, seq: ++seq,
         source_class: source, referrer: source === "referral" ? "https://example.org/list" : null, utm_source: source === "email" ? "newsletter" : null,
         utm_medium: null, utm_campaign: source === "email" ? r.pick(["dec", "jan"]) : null, country, language: consent === "cookieless" ? null : "en-US",
         timezone: consent === "cookieless" ? null : "America/New_York", device, browser, os: r.pick(["macOS", "Windows", "iOS"]), screen: null,
         is_bot: bot, bot_reason: bot ? "ua" : null, consent, ...extra,
       });
-      sessionRows.push(row("session_start", { props: { touch: { source_class: source } } }));
+      push(row("session_start", { props: { touch: { source_class: source } } }));
       for (let k = 0; k < nEvents; k++) {
         t += Math.round(r.pick(GAPS_S) * 1000);
-        if (signInAt && signInAt.s === si && signInAt.k === k && !signedIn) {
-          signedIn = true;
-          sessionRows.push(row(r.chance(0.6) ? "sign_up" : "sign_in", { route: "/auth" }));
+        if (signInAt && signInAt.s === si && signInAt.k === k && cur === null) {
+          cur = member;
+          push(row(r.chance(0.6) ? "sign_up" : "sign_in", { route: "/auth" }));
+          continue;
+        }
+        // A sign-out mid-visit (recorded under the member who signs out).
+        if (cur !== null && !bot && (lib && si === 0 && k === 3 ? true : r.chance(lib ? 0.3 : 0.08))) {
+          push(row("sign_out", { route: "/auth" }));
+          cur = null;
+          leftThisVisit = true;
+          continue;
+        }
+        // On a shared computer, after a sign-out, someone else signs in within the same visit.
+        if (cur === null && leftThisVisit && (lib && si === 0 && k === 4 ? true : r.chance(lib ? 0.8 : 0.35))) {
+          cur = otherMember();
+          push(row("sign_in", { route: "/auth" }));
+          continue;
+        }
+        // Rarely, another account signs in without anyone signing out first.
+        if (cur !== null && !bot && r.chance(0.03)) {
+          cur = otherMember();
+          push(row("sign_in", { route: "/auth" }));
           continue;
         }
         if (willAccept && willAccept.s === si && willAccept.k === k && !stored) {
@@ -100,11 +144,11 @@ export function generate(seed: number): Generated {
           const from = tab;
           tab = stored;
           consent = "granted";
-          sessionRows.push(row("consent_granted", { props: { from_visitor: from } }));
+          push(row("consent_granted", { props: { from_visitor: from } }));
           continue;
         }
         const roll = r.next();
-        if (roll < 0.22) sessionRows.push(row("page_view"));
+        if (roll < 0.22) push(row("page_view"));
         else if (roll < 0.38) {
           const more = lastSearch && r.chance(0.25);
           const kind = r.pick(["search", "search", "search", "browse", "listing"]);
@@ -112,33 +156,40 @@ export function generate(seed: number): Generated {
           const results = more ? r.pick([0, 5]) : r.pick([0, 0, 3, 20]);
           const id = more ? lastSearch!.id : mkId(3);
           if (!more) lastSearch = { id, q, results };
-          sessionRows.push(row("board_search", { route: "/jobs", search_id: id, target_kind: "search", target_id: id,
+          push(row("board_search", { route: "/jobs", search_id: id, target_kind: "search", target_id: id,
             props: { q, location: r.pick(["", "Boston", "remote"]), kind, results, offset: more ? 20 : r.pick([0, 0, undefined]), total: results * 2 } }));
-        } else if (roll < 0.46) sessionRows.push(row("result_click", { search_id: lastSearch?.id ?? null, position: r.int(1, 30), target_kind: "job", target_id: `job-${r.int(1, 9)}` }));
-        else if (roll < 0.5) sessionRows.push(row("job_detail_view", { target_kind: "job", target_id: `job-${r.int(1, 9)}` }));
-        else if (roll < 0.54) sessionRows.push(row(r.pick(["check_fit_scored", "check_fit_started"]), { search_id: lastSearch?.id ?? null }));
-        else if (roll < 0.57) sessionRows.push(row("job_saved", { search_id: lastSearch?.id ?? null }));
-        else if (roll < 0.61) sessionRows.push(row("apply_click", { search_id: lastSearch?.id ?? null, target_id: `job-${r.int(1, 9)}` }));
-        else if (roll < 0.69) sessionRows.push(row("click", { element: r.pick(["button:Save", "link:Jobs", "button:Apply"]) }));
-        else if (roll < 0.71) sessionRows.push(row(r.pick(["rage_click", "dead_click"]), { element: r.pick(["button:Save", "div:card"]) }));
-        else if (roll < 0.73) sessionRows.push(row("error", { props: { message: r.pick(["boom", "x is undefined"]) } }));
-        else if (roll < 0.75) sessionRows.push(row(r.pick(["fetch_failed", "slow_fetch"]), { props: { fn: r.pick(["job-board", "check-fit"]), status: r.pick([500, 502, 0]) } }));
-        else if (roll < 0.79) sessionRows.push(row("web_vital", { props: { metric: r.pick(["LCP", "CLS"]), value: r.int(1, 40000) / 10 } }));
-        else if (roll < 0.83) sessionRows.push(row(r.pick(["scroll_depth", "tab_hidden", "hover"]), { props: { pct: 50 } }));
-        else if (roll < 0.86) sessionRows.push(row(r.pick(["filter_set", "search_suggestion", "filter_removed"]), { element: r.pick(["remote", "salary", "nurse jobs"]) }));
-        else if (roll < 0.88) sessionRows.push(row("page_leave"));
-        else sessionRows.push(row("page_view", { route: "/jobs" }));
+        } else if (roll < 0.46) push(row("result_click", { search_id: lastSearch?.id ?? null, position: r.int(1, 30), target_kind: "job", target_id: `job-${r.int(1, 9)}` }));
+        else if (roll < 0.5) push(row("job_detail_view", { target_kind: "job", target_id: `job-${r.int(1, 9)}` }));
+        else if (roll < 0.54) push(row(r.pick(["check_fit_scored", "check_fit_started"]), { search_id: lastSearch?.id ?? null }));
+        else if (roll < 0.57) push(row("job_saved", { search_id: lastSearch?.id ?? null }));
+        else if (roll < 0.61) push(row("apply_click", { search_id: lastSearch?.id ?? null, target_id: `job-${r.int(1, 9)}` }));
+        else if (roll < 0.69) push(row("click", { element: r.pick(["button:Save", "link:Jobs", "button:Apply"]) }));
+        else if (roll < 0.71) push(row(r.pick(["rage_click", "dead_click"]), { element: r.pick(["button:Save", "div:card"]) }));
+        else if (roll < 0.73) push(row("error", { props: { message: r.pick(["boom", "x is undefined"]) } }));
+        else if (roll < 0.75) push(row(r.pick(["fetch_failed", "slow_fetch"]), { props: { fn: r.pick(["job-board", "check-fit"]), status: r.pick([500, 502, 0]) } }));
+        else if (roll < 0.79) push(row("web_vital", { props: { metric: r.pick(["LCP", "CLS"]), value: r.int(1, 40000) / 10 } }));
+        else if (roll < 0.83) push(row(r.pick(["scroll_depth", "tab_hidden", "hover"]), { props: { pct: 50 } }));
+        else if (roll < 0.86) push(row(r.pick(["filter_set", "search_suggestion", "filter_removed"]), { element: r.pick(["remote", "salary", "nurse jobs"]) }));
+        else if (roll < 0.88) push(row("page_leave"));
+        else push(row("page_view", { route: "/jobs" }));
       }
-      // Batches: a run of the session's rows under one basis and visitor, as the client sends them.
+      // Batches: a run of the session's rows under one basis, one visitor and ONE MEMBER, as the client sends them.
+      const end = cur;
       let i = 0;
       while (i < sessionRows.length) {
         const first = sessionRows[i];
+        const mem = memOf.get(first.event_id) ?? null;
         const b: Row[] = [];
         const size = r.int(1, 8);
-        while (i < sessionRows.length && b.length < size && sessionRows[i].visitor_id === first.visitor_id && sessionRows[i].consent === first.consent) b.push(sessionRows[i++]);
-        // The batch carries the member the request's token names: its last event's.
-        const u = b[b.length - 1].user_id;
-        batches.push(b.map((e) => ({ ...e, user_id: u })));
+        let last = i;
+        while (i < sessionRows.length && b.length < size && sessionRows[i].visitor_id === first.visitor_id && sessionRows[i].consent === first.consent
+          && (memOf.get(sessionRows[i].event_id) ?? null) === mem) { last = i; b.push(sessionRows[i++]); }
+        // Sent at once, or late (offline, a lost beacon, a retry): at the visit's end. The token rides only if
+        // the batch's member is the one signed in when it is sent.
+        const now = r.chance(0.2) ? end : curAfter[last];
+        const u = mem !== null && mem === now ? mem : null;
+        const unclaimed = mem !== null && u === null;
+        batches.push(b.map((e) => ({ ...e, user_id: u, props: unclaimed ? { ...e.props, unclaimed: true } : e.props })));
       }
     }
   }

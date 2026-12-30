@@ -235,7 +235,9 @@ export function parseBatch(text: string, now: number): Parsed {
         source_class: typeof t.source_class === "string" && SOURCE_CLASSES.has(t.source_class) ? t.source_class : null,
       };
     }
-    if (JSON.stringify(props).length > MAX_PROPS_CHARS) props = { truncated: true };
+    // Round 5: `unclaimed` (sent without the token of the member it was recorded under) survives the cut,
+    // as the stitch reads it.
+    if (JSON.stringify(props).length > MAX_PROPS_CHARS) props = props.unclaimed === true ? { truncated: true, unclaimed: true } : { truncated: true };
     const pos = typeof e.pos === "number" && Number.isInteger(e.pos) && e.pos >= 1 && e.pos <= 100000 ? e.pos : null;
     const seq = typeof e.seq === "number" && Number.isInteger(e.seq) && e.seq >= 0 && e.seq <= 1_000_000 ? e.seq : null;
     const src = e.src && typeof e.src === "object" && !Array.isArray(e.src) ? (e.src as Record<string, unknown>) : {};

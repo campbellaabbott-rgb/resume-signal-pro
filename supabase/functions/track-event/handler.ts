@@ -21,7 +21,10 @@ import { regionAnswer } from "./region.ts";
 //   Review: a writer without p_meta is remembered for META_RETRY_MS; a declared count over MAX_EVENTS is not believed.
 // 2026-12-29.2: a token's member is trusted for MEMBER_CACHE_MS (one minute, was five), so a deleted account
 //   stops being recorded under its id within a minute (analytics round 4).
-export const FN_BUILD = "track-event.2026-12-29.2";
+// 2026-12-29.3: an event the page marks unclaimed (recorded under a member, sent without their token) is
+//   stored with no member even if the request carries a token, and keeps the mark through the props bound,
+//   so the stitch never hands it to anyone (analytics round 5).
+export const FN_BUILD = "track-event.2026-12-29.3";
 
 /** One address's events an hour, held in the database across isolates. */
 export const ADDRESS_HOUR_CAP = 3000;
@@ -230,7 +233,7 @@ export function shapeRows(events: CleanEvent[], ctx: Ctx, userId: string | null,
       ...e,
       visitor_id: ctx.visitorId,
       session_id: ctx.sessionId,
-      user_id: userId,
+      user_id: e.props.unclaimed === true ? null : userId,
       country,
       language: cookieless ? null : ctx.language,
       timezone: cookieless ? null : ctx.timezone,

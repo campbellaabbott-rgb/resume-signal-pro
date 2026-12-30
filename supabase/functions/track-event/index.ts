@@ -39,7 +39,7 @@ serve(async (req: Request) => {
     console.error("[TRACK-EVENT] unexpected:", e instanceof Error ? e.message : e);
     return new Response(JSON.stringify({ error: "internal error" }), {
       status: 500,
-      headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "x-fn-build": "track-event.2026-12-29.2" },
+      headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "x-fn-build": "track-event.2026-12-29.3" },
     });
   }
 });

@@ -125,8 +125,20 @@ for (const seed of SEEDS) {
     }, 120_000);
     afterAll(async () => { await db?.close(); });
 
+    it("the activity reaches every branch of the stitch: a sign_out, an unclaimed row, two members in one visit", () => {
+      const all = gen.batches.flat();
+      expect(all.some((e) => e.name === "sign_out"), "a sign_out").toBe(true);
+      expect(all.some((e) => e.props?.unclaimed === true), "an unclaimed row").toBe(true);
+      const members = new Map<string, Set<string>>();
+      for (const e of all) if (e.user_id && e.session_id) (members.get(e.session_id) ?? members.set(e.session_id, new Set()).get(e.session_id)!).add(e.user_id);
+      expect([...members.values()].some((m) => m.size > 1), "two members in one visit").toBe(true);
+      // And a batch never mixes members (the page's rule since round 5).
+      for (const b of gen.batches) expect(new Set(b.map((e) => e.user_id)).size).toBe(1);
+    });
+
     it("the table holds exactly what the writer's model says, once each", { timeout: 60_000 }, async () => {
-      const model = O.ingestModel([...early, ...middle]);
+      // The early batches went through v1's writer (cross-visit stitch); the rest through v2's.
+      const model = O.ingestModel([...early, ...middle], early.length);
       const got = await stored(db);
       const by = (xs: O.Row[]) => xs.map((e) => [e.event_id, e.visitor_id, e.user_id, e.at] as const).sort((a, b) => (a[0] < b[0] ? -1 : 1));
       expect(by(got)).toEqual(by(model));
@@ -156,7 +168,13 @@ for (const seed of SEEDS) {
     it("late rows, resends and back-fills on rolled-up days: still exact before and after the next rollup", { timeout: 600_000 }, async () => {
       for (const b of late) await ingest(db, b);
       // A member signs in on a browser whose rows are on old, rolled-up days: the back-fill reaches them.
-      const old = (await stored(db)).find((e) => !e.user_id && e.visitor_id && !e.is_bot);
+      // Round 5 (review LOW-4): the row is picked so the stitch must move it, whatever the seed: a person's
+      // row in a visit that has no member row, no sign_out and no unclaimed row at all.
+      const all = await stored(db);
+      const plain = (e: O.Row) => !e.user_id && e.name !== "sign_out" && e.props?.unclaimed !== true;
+      const old = all.find((e) => e.visitor_id && e.session_id && !e.is_bot
+        && all.every((o) => o.session_id !== e.session_id || o.visitor_id !== e.visitor_id || plain(o)));
+      expect(old, "a signed-out visit to back-fill").toBeTruthy();
       if (old) {
         await ingest(db, [{ ...old, event_id: "ffffffff-0000-4000-8000-000000000001", name: "sign_in", at: "2026-03-16T15:00:00.000Z", user_id: "eeeeeeee-0000-4000-8000-000000000001" }]);
       }

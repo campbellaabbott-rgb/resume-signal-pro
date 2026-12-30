@@ -21,6 +21,18 @@
  *       from storage, and no screen size, language or time zone sent.
  *   Sampling is off: everything is recorded.
  *
+ *   ONE MEMBER PER BATCH (analytics round 5). Each event is stamped with the
+ *   member signed in when it was recorded (`mem`, null when signed out). A
+ *   batch holds one member's events, and carries a token only when that
+ *   member is still the one signed in (their current token). An event whose
+ *   member has since signed out or been replaced is sent with NO token and
+ *   marked `props.unclaimed`, so it is stored with no member and the stitch
+ *   never hands it to anyone: an earlier person's queued events (offline, a
+ *   lost beacon, a retry backoff, a 429 at a shared address) never land under
+ *   the next person who signs in on this browser. sign_out is recorded under
+ *   the member who signed out; their session is already ended when the page
+ *   hears of it, so it too is sent unclaimed, and the visit's stitch stops at it.
+ *
  *   NEVER SENT: passwords, payment details, work authorisation, and anything
  *   typed into a field other than a search or filter box (autocapture.ts
  *   reads no other value; the server drops such keys again).
@@ -97,6 +109,11 @@ export interface QueuedEvent {
   /** The visitor and session it belongs to, fixed when recorded. */
   vid: string;
   ses: string;
+  /**
+   * The member signed in when it was recorded (null: signed out). Absent on an
+   * event an older page stored: unknown, so treated as another member's.
+   */
+  mem?: string | null;
 }
 
 export interface SourceStamp { cls?: string; ref?: string | null; us?: string | null; um?: string | null; uc?: string | null }
@@ -124,7 +141,19 @@ interface State {
   transport: Transport;
   forceEnabled: boolean;
   loaded: boolean;
+  /** The page has heard who is signed in (setMember), so a stored member's events can be judged. */
+  authKnown: boolean;
+  /** Until then, a stored event of a member who is not (yet) the current one waits, at most this long. */
+  authWaitUntil: number;
 }
+
+/**
+ * On a reload the stored queue is read before the auth client has said who is
+ * signed in. A stored event of member M waits up to this long for that answer,
+ * so M's own events are not sent unclaimed only because the session was not
+ * restored yet; after it, they go unclaimed (never under someone else).
+ */
+export const AUTH_WAIT_MS = 10_000;
 
 /**
  * fetch with keepalive first, even when the page is going away: it carries
@@ -167,6 +196,8 @@ const state: State = {
   transport: defaultTransport,
   forceEnabled: false,
   loaded: false,
+  authKnown: false,
+  authWaitUntil: Date.now() + AUTH_WAIT_MS,
 };
 
 /** Off in development and on localhost (the dev server talks to production), unless a test turns it on. */
@@ -266,6 +297,7 @@ export function track(name: string, opts: TrackOptions = {}): void {
       basis,
       vid: getVisitorId(),
       ses: stamp.sid,
+      mem: state.userId,
     };
     if (name === "session_start" && opts.props?.touch && typeof opts.props.touch === "object") {
       ev.touch = opts.props.touch as Record<string, unknown>;
@@ -283,7 +315,8 @@ export function track(name: string, opts: TrackOptions = {}): void {
 }
 
 function schedule(): void {
-  if (state.queue.length - state.inFlight.size >= FLUSH_AT && state.retryAt <= Date.now()) {
+  if (state.queue.length - state.inFlight.size >= FLUSH_AT && state.retryAt <= Date.now()
+    && state.queue.filter((e) => !state.inFlight.has(e.id) && !held(e)).length >= FLUSH_AT) {
     void flush();
     return;
   }
@@ -295,10 +328,10 @@ function schedule(): void {
   }, wait);
 }
 
-function ctxOf(basis: AnalyticsBasis, vid: string, ses: string, beacon: boolean, sent: number): Record<string, unknown> {
+function ctxOf(basis: AnalyticsBasis, vid: string, ses: string, token: string | null, beacon: boolean, sent: number): Record<string, unknown> {
   // `sent` first: track-event reads it from the head of a body too large to parse.
   const c: Record<string, unknown> = { sent, visitorId: vid, sessionId: ses, consent: basis, sentAt: Date.now() };
-  if (beacon && state.token) c.token = state.token;
+  if (beacon && token) c.token = token;
   try {
     c.webdriver = navigator.webdriver === true;
     c.headless = /HeadlessChrome/.test(navigator.userAgent);
@@ -313,15 +346,29 @@ function ctxOf(basis: AnalyticsBasis, vid: string, ses: string, beacon: boolean,
   return c;
 }
 
-/** The next batch: one basis, one visitor, one session, under the size bound. */
+/** Whose an event is, as a batch key: "" signed out, "?" unknown (an older page's), else the member id. */
+const memKey = (e: QueuedEvent): string => (e.mem === undefined ? "?" : e.mem ?? "");
+
+/** Recorded under a member who is not the current one, while the page has not yet heard who is signed in. */
+function held(e: QueuedEvent): boolean {
+  return typeof e.mem === "string" && e.mem !== state.userId && e.basis !== "cookieless"
+    && !state.authKnown && Date.now() < state.authWaitUntil;
+}
+
+/** The token a batch may carry: the current one, and only when the batch's member is the current member. */
+function tokenFor(first: QueuedEvent): string | null {
+  return typeof first.mem === "string" && first.mem === state.userId ? state.token : null;
+}
+
+/** The next batch: one basis, one visitor, one session, ONE MEMBER, under the size bound. */
 function nextBatch(): QueuedEvent[] {
-  const first = state.queue.find((e) => !state.inFlight.has(e.id));
+  const first = state.queue.find((e) => !state.inFlight.has(e.id) && !held(e));
   if (!first) return [];
   const out: QueuedEvent[] = [];
   let chars = 600;
   for (const e of state.queue) {
     if (out.length >= BATCH_MAX) break;
-    if (state.inFlight.has(e.id) || e.basis !== first.basis || e.vid !== first.vid || e.ses !== first.ses) continue;
+    if (state.inFlight.has(e.id) || held(e) || e.basis !== first.basis || e.vid !== first.vid || e.ses !== first.ses || memKey(e) !== memKey(first)) continue;
     const size = JSON.stringify(e).length;
     if (out.length && chars + size > BATCH_MAX_CHARS) break;
     chars += size;
@@ -330,9 +377,14 @@ function nextBatch(): QueuedEvent[] {
   return out;
 }
 
-function wire(e: QueuedEvent): Record<string, unknown> {
-  const { basis: _b, vid: _v, ses: _s, ...rest } = e;
-  return rest;
+/**
+ * The event as sent. `unclaimed`: it was recorded under a member (or an older
+ * page did not say) and goes without that member's token, so the server keeps
+ * it with no member and never stitches it to anyone.
+ */
+function wire(e: QueuedEvent, unclaimed: boolean): Record<string, unknown> {
+  const { basis: _b, vid: _v, ses: _s, mem: _m, ...rest } = e;
+  return unclaimed ? { ...rest, props: { ...rest.props, unclaimed: true } } : rest;
 }
 
 function settle(batch: QueuedEvent[], status: number): void {
@@ -388,9 +440,24 @@ export async function flush(opts: { beacon?: boolean } = {}): Promise<void> {
   }
   for (let guard = 0; guard < 20; guard++) {
     const batch = nextBatch();
-    if (!batch.length) return;
+    if (!batch.length) {
+      // A stored member's events waiting to hear who is signed in: look again soon (a timer, never at once).
+      if (!state.timer && state.queue.some(held)) {
+        state.timer = setTimeout(() => {
+          state.timer = null;
+          void flush();
+        }, FLUSH_DELAY_MS);
+      }
+      return;
+    }
     const first = batch[0];
-    const body = JSON.stringify({ v: 1, ctx: ctxOf(first.basis, first.vid, first.ses, !!opts.beacon, batch.length), events: batch.map(wire) });
+    const token = tokenFor(first);
+    const unclaimed = first.mem !== null && token === null;
+    const body = JSON.stringify({
+      v: 1,
+      ctx: ctxOf(first.basis, first.vid, first.ses, token, !!opts.beacon, batch.length),
+      events: batch.map((e) => wire(e, unclaimed)),
+    });
     if (opts.beacon) {
       // The page may be going away: every batch starts now, none waits for
       // the one before. An answer settles it as usual; no answer leaves a
@@ -402,7 +469,7 @@ export async function flush(opts: { beacon?: boolean } = {}): Promise<void> {
         else for (const e of batch) state.inFlight.delete(e.id);
       };
       try {
-        const send = state.transport(TRACK_ENDPOINT, body, { token: state.token, beacon: true });
+        const send = state.transport(TRACK_ENDPOINT, body, { token, beacon: true });
         sending.add(send);
         send.then(
           (status) => { sending.delete(send); if (status === 200 || status === 202 || status === 400 || status === 413) settle(batch, status); else release(); },
@@ -415,7 +482,7 @@ export async function flush(opts: { beacon?: boolean } = {}): Promise<void> {
     }
     for (const e of batch) state.inFlight.add(e.id);
     let status = 0;
-    const send = (async () => state.transport(TRACK_ENDPOINT, body, { token: state.token, beacon: false }))();
+    const send = (async () => state.transport(TRACK_ENDPOINT, body, { token, beacon: false }))();
     sending.add(send);
     try {
       status = await send;
@@ -445,6 +512,9 @@ export async function drain(): Promise<void> {
 export function setMember(userId: string | null, token: string | null): void {
   state.userId = userId;
   state.token = token;
+  const wasKnown = state.authKnown;
+  state.authKnown = true;
+  if (!wasKnown && state.queue.length) schedule();
 }
 
 export function currentMember(): string | null {
@@ -494,6 +564,8 @@ export function __resetForTests(): void {
   state.userId = null;
   state.source = {};
   state.loaded = false;
+  state.authKnown = false;
+  state.authWaitUntil = Date.now() + AUTH_WAIT_MS;
   pageEvents = 0;
   queueDropped = 0;
   refusedEvents = 0;

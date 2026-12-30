@@ -340,6 +340,13 @@ BEGIN
   -- a sign-out or another account in a visit is handed to anyone. A row that
   -- names a member is never touched (user_id IS NULL). Trade-off: register
   -- "Round 4".
+  -- Round 5: an UNCLAIMED row (props.unclaimed: the page recorded it under a
+  -- member, or an older page did not say, and sent it without that member's
+  -- token, because they had signed out or someone else had signed in) is
+  -- never moved, and it ends the stretch like a sign_out: it is another
+  -- person's (or an ended session's) row in this visit. The flag can only
+  -- keep a row from being stitched, never give one to anybody, so the page's
+  -- word is enough.
   WITH g AS (
     SELECT x.visitor_id, x.session_id, x.user_id, max(coalesce(x.at, now())) AS last_at
       FROM jsonb_to_recordset(p_events) AS x(visitor_id uuid, user_id uuid, session_id uuid, at timestamptz)
@@ -354,7 +361,8 @@ BEGIN
   ), c AS (
     SELECT f.*, (SELECT min(o.at) FROM public.analytics_events o
                   WHERE o.session_id = f.session_id AND o.visitor_id = f.visitor_id
-                    AND (o.name = 'sign_out' OR o.user_id <> f.first_user)) AS cut
+                    AND (o.name = 'sign_out' OR o.user_id <> f.first_user
+                         OR (o.user_id IS NULL AND o.props->>'unclaimed' = 'true'))) AS cut
       FROM f WHERE f.first_user = f.user_id
   ), s AS (
     -- Review: a sign_out at or before the first member's first row means an
@@ -365,6 +373,7 @@ BEGIN
     UPDATE public.analytics_events e SET user_id = s.user_id FROM s
      WHERE e.session_id = s.session_id AND e.visitor_id = s.visitor_id AND e.user_id IS NULL
        AND e.at <= s.last_at AND (s.cut IS NULL OR e.at < s.cut)
+       AND e.props->>'unclaimed' IS DISTINCT FROM 'true'
     RETURNING e.at
   )
   SELECT array_agg(DISTINCT date_trunc('hour', at)) INTO v_days FROM st;
