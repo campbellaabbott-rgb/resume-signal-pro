@@ -1,0 +1,214 @@
+[
+  {
+    "id": "opened-in-a-browser",
+    "request": "GET, as a browser opens it",
+    "status": 405,
+    "message": "This is an MCP server for AI agents, not a web page. Paste this address into your agent; the how-to is at https://resumebooster.work/agents.",
+    "docs": "https://resumebooster.work/agents"
+  },
+  {
+    "id": "sse-transport",
+    "request": "GET with Accept: text/event-stream (a client set to the old sse transport)",
+    "status": 405,
+    "message": "This server speaks Streamable HTTP only: set the transport type to http, not sse, and POST to this same address.",
+    "docs": "https://resumebooster.work/agents"
+  },
+  {
+    "id": "listen-stream",
+    "request": "GET with Accept: text/event-stream and MCP-Protocol-Version (a listening stream)",
+    "status": 405,
+    "message": "This server opens no event stream on GET: send each message as a POST to this address.",
+    "docs": "https://resumebooster.work/agents"
+  },
+  {
+    "id": "wrong-method",
+    "request": "PUT",
+    "status": 405,
+    "message": "This is an MCP server for AI agents, not a web page. Paste this address into your agent; the how-to is at https://resumebooster.work/agents.",
+    "docs": "https://resumebooster.work/agents"
+  },
+  {
+    "id": "wrong-content-type",
+    "request": "POST with Content-Type: text/plain",
+    "status": 415,
+    "rpcCode": -32600,
+    "message": "Send the JSON-RPC message with Content-Type: application/json."
+  },
+  {
+    "id": "from-a-web-page",
+    "request": "POST from a web page (an Origin header)",
+    "status": 403,
+    "rpcCode": -32600,
+    "message": "This server does not answer calls made from a web page on https://example.com. Call it from your agent or a script, which send no Origin."
+  },
+  {
+    "id": "not-json",
+    "request": "POST whose body is not JSON",
+    "status": 400,
+    "rpcCode": -32700,
+    "message": "The request body is not JSON. Send one JSON-RPC 2.0 message per POST."
+  },
+  {
+    "id": "not-a-message",
+    "request": "POST whose body is not a JSON-RPC object",
+    "status": 400,
+    "rpcCode": -32600,
+    "message": "Invalid request: send one JSON-RPC 2.0 message object per POST."
+  },
+  {
+    "id": "batch-not-allowed",
+    "request": "a JSON array with MCP-Protocol-Version: 2025-06-18",
+    "status": 400,
+    "rpcCode": -32600,
+    "message": "batching not supported; send one message per request"
+  },
+  {
+    "id": "batch-too-big",
+    "request": "a JSON array of 11 messages",
+    "status": 400,
+    "rpcCode": -32600,
+    "message": "A batch holds at most 10 messages; this one holds 11. Send them in smaller batches or one per request."
+  },
+  {
+    "id": "batch-with-initialize",
+    "request": "initialize inside a JSON array",
+    "status": 200,
+    "batch": [
+      {
+        "rpcCode": -32600,
+        "message": "initialize cannot be part of a batch: send it on its own first."
+      }
+    ]
+  },
+  {
+    "id": "modern-revision",
+    "request": "server/discover (the stateless 2026-07-28 revision)",
+    "status": 400,
+    "rpcCode": -32600,
+    "message": "This server speaks the initialize handshake (protocol 2025-11-25 and earlier): send initialize first.",
+    "data": {
+      "handshakeVersions": [
+        "2025-11-25",
+        "2025-06-18",
+        "2025-03-26",
+        "2024-11-05"
+      ]
+    }
+  },
+  {
+    "id": "unknown-method",
+    "request": "a method the server does not answer",
+    "status": 200,
+    "rpcCode": -32601,
+    "message": "method not found: tools/execute — supported: initialize, ping, logging/setLevel, tools/list, tools/call, prompts/list, prompts/get, resources/list, resources/templates/list, resources/read"
+  },
+  {
+    "id": "unknown-tool",
+    "request": "tools/call with a name that means no tool",
+    "status": 200,
+    "rpcCode": -32602,
+    "message": "unknown tool: \"make_coffee\". This server's tools are: search_jobs, get_job, get_jobs, check_jobs_open, apply_myself, board_stats, employer_hiring_record, employer_growth, create_job_alert, make_job_board_widget, search, fetch. For example, tools/call {\"name\": \"search_jobs\", \"arguments\": {\"query\": \"nurse\"}}."
+  },
+  {
+    "id": "retired-tool",
+    "request": "tools/call request_application (the retired apply agent)",
+    "status": 200,
+    "isError": true,
+    "message": "The apply agent is switched off and this tool is retired: request_application belonged to it, and we no longer send applications for anyone.",
+    "fix": "Apply yourself with apply_myself: it reads the employer's own form where its hiring system publishes one and says who answers each question; you submit on the employer's site."
+  },
+  {
+    "id": "missing-argument",
+    "request": "get_job with no id",
+    "status": 200,
+    "isError": true,
+    "message": "get_job needs the job: its id, applyUrl or link.",
+    "fix": "Send {\"id\": \"greenhouse:acme:12345\"}: the id on a search_jobs card, its applyUrl, or its resumebooster.work link. To find postings by words, call search_jobs {\"query\": \"nurse\"} instead of get_job."
+  },
+  {
+    "id": "alert-address",
+    "request": "create_job_alert with an address that is not one",
+    "status": 200,
+    "isError": true,
+    "message": "That does not look like an email address, so no alert was set up.",
+    "fix": "Check the address with the person (for example name@example.com) and call again."
+  },
+  {
+    "id": "needs-a-key",
+    "request": "fit_resume with no key or sign-in",
+    "status": 200,
+    "isError": true,
+    "message": "Sign-in through this server is not switched on yet, so this tool needs a key.",
+    "fix": "Score a CV against a posting on https://resumebooster.work/jobs, free there, and keep searching here with search_jobs. A free key (https://resumebooster.work/data-api) works from Claude Code or any client that can send Authorization: Bearer <key> or x-api-key."
+  },
+  {
+    "id": "key-unknown",
+    "request": "fit_resume with a key the check does not recognise",
+    "status": 200,
+    "isError": true,
+    "message": "That key is not recognised.",
+    "fix": "Check for truncation; keys start with rb_live_, and the header must read Authorization: Bearer <key> with the space (or x-api-key: <key>)."
+  },
+  {
+    "id": "key-revoked",
+    "request": "fit_resume with a key the check refuses (revoked)",
+    "status": 200,
+    "isError": true,
+    "message": "This key has been revoked.",
+    "fix": "The key was revoked: a fourth key confirmed for the same mailbox retired it as the least recently used of three, it went unused for 30 days, or it was a free key issued before keys needed a confirmed email (2026-10-04). Use your newest key, or get one at https://resumebooster.work/data-api (we email you a link) and update every app that holds the old one."
+  },
+  {
+    "id": "key-rate-limited",
+    "request": "fit_resume with a key the check refuses (rate_limited)",
+    "status": 200,
+    "isError": true,
+    "message": "Over 60 requests/minute.",
+    "fix": "Wait a minute, then continue."
+  },
+  {
+    "id": "key-quota",
+    "request": "fit_resume with a key the check refuses (quota_exceeded)",
+    "status": 200,
+    "isError": true,
+    "message": "Daily quota of 1000 requests used.",
+    "fix": "Quota resets at midnight UTC. Without the key, board_stats, search_jobs, search, fetch, get_job, get_jobs, check_jobs_open, employer_hiring_record, employer_growth, apply_myself, create_job_alert, make_job_board_widget still answer."
+  },
+  {
+    "id": "key-check-unavailable",
+    "request": "any keyed call while the key check cannot be read",
+    "status": 200,
+    "rpcCode": -32603,
+    "message": "key verification temporarily unavailable — retry shortly"
+  },
+  {
+    "id": "keyless-day-spent",
+    "request": "search_jobs with no key when the keyless meter refuses (bucket)",
+    "status": 200,
+    "isError": true,
+    "message": "The unkeyed allowance is spent: 100 lookups a day for this connection. It resets at midnight UTC, in about 12 hours.",
+    "fix": "Meanwhile the board on https://resumebooster.work/jobs needs nothing. A free key (https://resumebooster.work/data-api) gives 1,000 calls a day, no account: send it as Authorization: Bearer <key> or x-api-key."
+  },
+  {
+    "id": "keyless-share-spent",
+    "request": "search_jobs with no key when the keyless meter refuses (share)",
+    "status": 200,
+    "isError": true,
+    "message": "The unkeyed allowance is spent: 4,000 lookups a day for everyone outside Claude and ChatGPT. It resets at midnight UTC, in about 12 hours.",
+    "fix": "Meanwhile the board on https://resumebooster.work/jobs needs nothing. A free key (https://resumebooster.work/data-api) gives 1,000 calls a day, no account: send it as Authorization: Bearer <key> or x-api-key."
+  },
+  {
+    "id": "keyless-minute",
+    "request": "search_jobs with no key when the keyless meter refuses (minute)",
+    "status": 200,
+    "isError": true,
+    "message": "Too many keyless calls this minute from outside Claude and ChatGPT (15 of 15). Nothing was counted for this call.",
+    "fix": "Try again in 60 seconds. Meanwhile the board on https://resumebooster.work/jobs needs nothing."
+  },
+  {
+    "id": "board-unreachable",
+    "request": "any job tool while job-board answers 503",
+    "status": 200,
+    "isError": true,
+    "message": "The job board could not be reached just now; the call itself was not the problem. Try again in a minute."
+  }
+]
