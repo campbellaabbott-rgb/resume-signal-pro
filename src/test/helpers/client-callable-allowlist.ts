@@ -155,6 +155,11 @@ export const CLIENT_CALLABLE: AllowedFunction[] = [
     "one seniority_corrections row from the level a visitor picked: both levels one of four values and different, years <=40 and industry <=60 chars, the visitor id only in visitor-id form, 20 per address and 300 in all an hour")),
 
   // ── signed-in browsers only
+  // Opened after the census, by the census re-issue that names it (F23 "My
+  // activity", 20261229110000): a definer that reads only auth.uid()'s own
+  // analytics rows, anon revoked; the account page asks it when the card opens.
+  since("20261230110000", U("public.account_my_activity(integer)", "src/lib/my-activity.ts",
+    "own rows: the signed-in member's own analytics record (auth.uid()) -- event totals and kinds, their newest board searches and events, and the browsers joined to the account; never another user's, and {available:false} while the tables are absent")),
   U("public.agent_sender_online(integer)", "src/components/account/AgentStatusBand.tsx", "aggregates: one boolean, is the apply worker alive"),
   // Was anon-callable for ANY 500 posting ids: the per-posting closure ledger
   // (the moat), in bulk, behind no meter. 20261004110000 made it signed-in
