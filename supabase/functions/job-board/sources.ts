@@ -1208,7 +1208,6 @@ export const JOB_SOURCES: JobSource[] = [
   { name: "Parkland Health", source: "appvault", token: "jobs.parklandcareers.com" },
   // Board .123 (2026-12-30): startup + corporate R2 (src/test/fixtures/board-1230-startup-corporate.json). Appended last.
   ...u("NinjaOne\v1\vninjaone\nAmwins\v1\vamwins\nLetter AI\v4\vletterai\nWithin\v4\vwithin.ai\nVitable Health\v4\vvitable\nFreshpaint\v4\vfreshpaint\nKavak\v2\vkavak\nNous Research\v4\vnousresearch\nVergeSense\v2\vvergesense\nEmplifi\v1\vemplifi\nIneffable Intelligence\v4\vineffable\nVerge Labs\v4\vverge-labs\nMeru Health\v1\vmeruhealth\nWabi\v4\vwabi\nAlign Technology\v13\vjobs-aligntech\nHealthpeak Properties\v19\vhealthpeak\nInstinct Science\v19\vinstinctscience"),
-  ...u("Rentokil Initial\v3\vRentokilInitial1\nWynn Resorts\v3\vWynnResorts"),
 ];
 
 // Rationale: docs/job-board-index-notes.md#n1955-export-const-oracle_canonical_sites-read

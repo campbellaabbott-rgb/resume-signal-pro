@@ -14,16 +14,16 @@ Startup + corporate jobs, round 2, 2026-12-30 (feat/1230-startup-corporate-r2), 
 "We need to add more startup and corporate jobs". Round 1 (~/.config/resumebooster/startup-corporate-1230/round1.md)
 resolved 1,303 listed employers to the board their own careers page links; every change here was re-read once on
 2026-12-30 (src/test/fixtures/board-1230-startup-corporate.json). Catalogue only: sources.ts, and in index.ts the twin
-keys, the renamed tokens, NAME_SYNC_VERSION 9 and this constant. 44,628 -> 44,636 boards.
-- 19 boards appended after Parkland Health: NinjaOne, Amwins, Emplifi (main board; the catalogue had only Emplifi FR),
+keys, the renamed tokens, NAME_SYNC_VERSION 9 and this constant. 44,628 -> 44,634 boards.
+- 17 boards appended after Parkland Health: NinjaOne, Amwins, Emplifi (main board; the catalogue had only Emplifi FR),
   Meru Health (Greenhouse); Letter AI, Within (within.ai; greenhouse:agencywithin is a different firm), Vitable Health,
   Freshpaint, Nous Research, Ineffable Intelligence, Verge Labs, Wabi (Ashby); Kavak (its Lever engineering board; its
   main board is Workday, not read), VergeSense (Lever); Align Technology (Pinpoint, jobs.aligntech.com); Healthpeak
-  Properties, Instinct Science (JazzHR); then, as their own last row, Rentokil Initial (continental Europe) and Wynn
-  Resorts on SmartRecruiters. 884 open: 637 on the dated feeds, 291 of them in the 30-day window, and 247 on the undated
-  Pinpoint and JazzHR lists, which serve on their first-seen date as every carried board on those vendors does.
-- SmartRecruiters is AT RISK in the 2026-11-16 legal ledger and the owner's 2026-12-19 add round excluded it; the two
-  boards are the last u() row so the owner can cut them in one line (and catalogSize/catalogHash) before the deploy.
+  Properties, Instinct Science (JazzHR). 567 open: 320 on the dated feeds, 124 of them in the 30-day window, and 247 on
+  the undated Pinpoint and JazzHR lists, which serve on their first-seen date as every carried board on those vendors does.
+- Not added: Rentokil Initial and Wynn Resorts on SmartRecruiters (317 open, 167 in the window). SmartRecruiters is AT RISK
+  in the 2026-11-16 legal ledger (counsel), the owner excluded it on 2026-12-19, and the owner's rule of 2026-12-30 is jobs
+  that don't need permission.
 - Personio's own board is NOT added: 50 of its 69 postings carry createdAt 2026-12-03 (a bulk re-date), and the
   Personio reader stores createdAt as the posting date, so older roles would be served as new and age out together.
 - Five boards follow their employer in place (the employer's own careers page links the new board): Doctolib
@@ -53,7 +53,7 @@ keys, the renamed tokens, NAME_SYNC_VERSION 9 and this constant. 44,628 -> 44,63
   job-fit need nothing.
 - Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzz-startup1230.sh (SC2-0..SC2-5); set VDSC2_DEPLOYED_AT to the
   paste time so SC2-4/SC2-5 judge after 48 h.
-- Upload tally: 4,399,393 bytes (+416), 40,607 under the 4,440,000 trigger.
+- Upload tally: 4,399,314 bytes (+337), 40,686 under the 4,440,000 trigger.
 
 ## 2026-09-09.122
 

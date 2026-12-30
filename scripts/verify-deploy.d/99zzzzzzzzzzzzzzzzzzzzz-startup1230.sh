@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# ── 99zzzzzzzzzzzzzzzzzzzzz-startup1230. STARTUP + CORPORATE R2: 19 BOARDS JOIN, 5 FOLLOW THEIR EMPLOYER, 11 DEAD ONES LEAVE
+# ── 99zzzzzzzzzzzzzzzzzzzzz-startup1230. STARTUP + CORPORATE R2: 17 BOARDS JOIN, 5 FOLLOW THEIR EMPLOYER, 11 DEAD ONES LEAVE
 # (feat/1230-startup-corporate-r2; owner 2026-12-30: "We need to add more startup and corporate jobs"). Twenty-one z's:
 # it sorts after 99zzzzzzzzzzzzzzzzzzzz-freejobs1230.sh. The boards, counts and names are read from
 # src/test/fixtures/board-1230-startup-corporate.json (a checkout without it FAILs SC2-2..SC2-5 as unjudgeable).
@@ -7,7 +7,7 @@
 # THE CLAIMS, one line each:
 #   SC2-0  job-board serves 2026-09-09.123 or later. Until it does, every line below prints INFO and no
 #          further call is made;
-#   SC2-1  its catalogue holds at least the boards .123 shipped (44,636) and the orphan prune is not blocked;
+#   SC2-1  its catalogue holds at least the boards .123 shipped (44,634) and the orphan prune is not blocked;
 #   SC2-x  VDSC2_DEPLOYED_AT (the paste time, ISO) is set: without it the 48 h deadlines below cannot fire;
 #   SC2-2  per added or repointed board, by its own vendor: the open rows served are about what the vendor itself
 #          had in the 30-day window at the fixture's read (within 3 or 35%), each under the fixture's name. Pinpoint

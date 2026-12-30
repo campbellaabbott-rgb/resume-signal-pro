@@ -3,7 +3,7 @@
  * src/test/board-1230/startup-and-corporate-boards-join-and-the-dead-ones-leave.test.ts) undone. Older catalogue tests
  * judge the catalogue through this before as121 and their own chain, so each stays a statement about the build it
  * describes. .123 does four things, and this undoes each exactly:
- *  - cuts the 19 boards appended after Parkland Health (throws when they are not the last boards);
+ *  - cuts the 17 boards appended after Parkland Health (throws when they are not the last boards);
  *  - puts the five repointed boards back on their old vendor, token and name, in place;
  *  - gives the three renamed namesakes their old names back;
  *  - puts the eleven pruned boards back at the index each held in .122 (throws when the board before it is not the
@@ -14,7 +14,6 @@ export const APPENDED_123 = [
   "greenhouse:ninjaone", "greenhouse:amwins", "ashby:letterai", "ashby:within.ai", "ashby:vitable", "ashby:freshpaint",
   "lever:kavak", "ashby:nousresearch", "lever:vergesense", "greenhouse:emplifi", "ashby:ineffable", "ashby:verge-labs",
   "greenhouse:meruhealth", "ashby:wabi", "pinpoint:jobs-aligntech", "jazzhr:healthpeak", "jazzhr:instinctscience",
-  "smartrecruiters:RentokilInitial1", "smartrecruiters:WynnResorts",
 ] as const;
 
 /** [key in .123, the record it had in .122]. */

@@ -12,8 +12,8 @@
  "catalogue": {
   "before": 44628,
   "pruned": 11,
-  "appended": 19,
-  "after": 44636
+  "appended": 17,
+  "after": 44634
  },
  "repointed": [
   {
@@ -354,31 +354,6 @@
    "domain": "instinct.vet",
    "nameEvidence": "Instinct Science - Career Page ; linked from instinct.vet; JazzHR list undated ; https://instinctscience.applytojob.com/apply/",
    "inWindowBasis": "undated list: the board serves each row on its first-seen date (effective_posted = coalesce(posted_at, first_seen)), as every carried Pinpoint and JazzHR board does"
-  },
-  {
-   "key": "smartrecruiters:RentokilInitial1",
-   "name": "Rentokil Initial",
-   "total": 168,
-   "inWindow": 100,
-   "segment": "corporate",
-   "lists": [
-    "FTSE 100"
-   ],
-   "domain": "rentokil-initial.com",
-   "nameEvidence": "Rentokil Initial (postings[].company.name) ; linked from rentokil-initial.com ; both pages read (168 postings, 100 released in the window; countries nl/es/be/se/no/de/it/ch/fr/dk only, so no overlap with Terminix's North America Workday board; the Workable 'rentokil-initial' board is not read from this machine) ; https://api.smartrecruiters.com/v1/companies/RentokilInitial1/postings?limit=100"
-  },
-  {
-   "key": "smartrecruiters:WynnResorts",
-   "name": "Wynn Resorts",
-   "total": 149,
-   "inWindow": 67,
-   "segment": "corporate",
-   "lists": [
-    "S&P 500"
-   ],
-   "domain": "wynnresorts.com",
-   "nameEvidence": "Wynn Resorts ; token guess; feed company name 'Wynn Resorts'; in-window is from the first 100 of 149 (floor) ; https://api.smartrecruiters.com/v1/companies/WynnResorts/postings?limit=100",
-   "note": "reviewer full-feed recount 67 (builder first-100 read 70)"
   }
  ],
  "notAdded": [
@@ -393,9 +368,16 @@
   {
    "key": "ashby:apollo",
    "why": "Apollo.io's live board, but its token is pinpoint:apollo's too (a different employer); token-keyed company pages would merge them. Waits for the source+token company scope."
+  },
+  {
+   "key": "smartrecruiters:RentokilInitial1",
+   "why": "168 open, 100 in the window on 2026-12-30, but SmartRecruiters is AT RISK in the 2026-11-16 legal ledger (counsel), the owner excluded it on 2026-12-19, and the owner's rule of 2026-12-30 is jobs that don't need permission (coordinator decision 2026-12-30)"
+  },
+  {
+   "key": "smartrecruiters:WynnResorts",
+   "why": "149 open, 67 in the window on 2026-12-30, but SmartRecruiters is AT RISK in the 2026-11-16 legal ledger (counsel), the owner excluded it on 2026-12-19, and the owner's rule of 2026-12-30 is jobs that don't need permission (coordinator decision 2026-12-30)"
   }
  ],
- "smartRecruitersNote": "Rentokil Initial and Wynn Resorts sit on SmartRecruiters, which the legal-max ledger of 2026-11-16 marks AT RISK and the owner's 2026-12-19 add round excluded. They are the last u() row, so cutting them is one line and two pins.",
  "aliases": {
   "removed": [
    "aoncorporation -> jobs.aon.com (pruned)"

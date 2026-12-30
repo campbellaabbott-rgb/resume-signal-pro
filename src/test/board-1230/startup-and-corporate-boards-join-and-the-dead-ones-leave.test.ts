@@ -5,15 +5,15 @@
  *
  * Owner, 2026-12-30: "We need to add more startup and corporate jobs". Round 1 resolved 1,303 listed employers to the
  * board their own careers page links; round 2 re-read each change once and ships it in the catalogue only:
- *  - 19 boards appended after Parkland Health (17 on CLEAR or cleared vendors, then the two SmartRecruiters boards
- *    as their own last row, so the owner can cut them in one line);
+ *  - 17 boards appended after Parkland Health, on Greenhouse, Ashby, Lever, Pinpoint and JazzHR (the two SmartRecruiters
+ *    boards round 1 found are held: the vendor is AT RISK in the legal ledger);
  *  - 5 boards repointed in place onto the board the employer posts on now. Where the token stays, the old
  *    vendor:token joins RETIRED_TWIN_KEYS (the token-keyed orphan prune cannot reach it); where it changes, the old
  *    token is in no entry, so the orphan prune takes its rows;
  *  - 11 dead boards (404, or a host that redirects away) leave; no other entry carries their tokens;
  *  - 3 namesakes are relabelled to the employer they really are, with their tokens in RENAMED_TOKENS and a
  *    NAME_SYNC_VERSION bump so stored rows are renamed too.
- * The catalogue grows (44,628 -> 44,636), so the high-water never blocks the orphan prune that closes the old rows.
+ * The catalogue grows (44,628 -> 44,634), so the high-water never blocks the orphan prune that closes the old rows.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -37,7 +37,6 @@ type Fx = {
 };
 const FX = JSON.parse(readFileSync(resolve(__dirname, "../fixtures/board-1230-startup-corporate.json"), "utf8")) as Fx;
 const INDEX = readFileSync(resolve(__dirname, "../../../supabase/functions/job-board/index.ts"), "utf8");
-const SOURCES_TEXT = readFileSync(resolve(__dirname, "../../../supabase/functions/job-board/sources.ts"), "utf8");
 const listOf = (name: string) => [...(new RegExp(`const ${name}: readonly string\\[\\] = \\[([\\s\\S]*?)\\];`).exec(INDEX)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 const TWINS = new Set(listOf("RETIRED_TWIN_KEYS"));
 const RENAMED = new Set(listOf("RENAMED_TOKENS"));
@@ -84,10 +83,12 @@ describe("the appends", () => {
     }
   });
 
-  it("the two SmartRecruiters boards are their own last row, so they can be cut in one line", () => {
-    const sr = FX.appended.filter((a) => a.key.startsWith("smartrecruiters:"));
-    expect(sr.map((a) => a.key)).toEqual(APPENDED_123.slice(-2));
-    expect(SOURCES_TEXT).toContain('  ...u("Rentokil Initial\\v3\\vRentokilInitial1\\nWynn Resorts\\v3\\vWynnResorts"),\n];');
+  it("no SmartRecruiters board joins: the vendor is AT RISK in the legal ledger and needs counsel", () => {
+    for (const a of FX.appended) expect(a.key.startsWith("smartrecruiters:"), a.key).toBe(false);
+    for (const k of ["smartrecruiters:RentokilInitial1", "smartrecruiters:WynnResorts"]) {
+      expect(BY_KEY.has(k), k).toBe(false);
+      expect(FX.notAdded.find((n) => n.key === k)?.why, k).toMatch(/AT RISK/);
+    }
   });
 
   it("Personio's own board is held back: its dates are a bulk re-date", () => {
