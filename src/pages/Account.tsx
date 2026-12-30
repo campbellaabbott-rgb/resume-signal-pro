@@ -90,6 +90,7 @@ import { ApplyReadyLine } from "@/components/account/ApplyReadyLine";
 import { interviewDayMs, interviewHasTime, interviewLabel, interviewLocalDay, interviewLocalTime, interviewSortMs, interviewValue } from "@/lib/interview-time";
 import { type GoalRow } from "@/lib/weekly-goal";
 import { PIPELINE_COLUMNS, mergePipeline, pipelineRowOf, stageLoadedNote, type PipelineRow } from "@/lib/tracker-pipeline";
+import { hiddenMeansLeaving, setLeaveToken, writeOnLeave } from "@/lib/leave-write";
 import { TrackerRowIntel, useTrackerIntel } from "@/components/account/TrackerRowIntel";
 import { ApplicationInsights } from "@/components/account/ApplicationInsights";
 import { CloseWindowLine } from "@/components/account/ClosingSoon";
@@ -295,6 +296,33 @@ const TRACKER_ROW_CAP = 2000;
 const isCapRefusal = (e: unknown) => (e as { code?: string } | null)?.code === "54000";
 /** How many tracker rows one read brings (S10-069). */
 const TRACKER_PAGE = 100;
+/**
+ * PostgREST answers at most this many rows per response (the project's
+ * max-rows, Supabase's default), whatever .limit() asks (review of round 3).
+ */
+const PG_MAX_ROWS = 1000;
+type PagedRead = { data: unknown[] | null; error: unknown; capped: boolean };
+/**
+ * A read of up to the tracker's 2,000-row cap, one PostgREST response at a
+ * time: .range(0, 999), then .range(1000, 1999) only when the first came back
+ * full. `build` must order by a unique tail (the id) so the two pages neither
+ * repeat nor skip a row. `capped` is said honestly: the read stopped at the cap,
+ * so there may be rows it did not reach.
+ */
+const readUpToCap = async (build: (from: number, to: number) => PromiseLike<{ data?: unknown; error?: unknown } | null | undefined>): Promise<PagedRead> => {
+  // One tick first: a builder is sent when it is awaited, so without it this
+  // read would go out ahead of the tracker's own page asked beside it.
+  await null;
+  const out: unknown[] = [];
+  for (let from = 0; from < TRACKER_ROW_CAP; from += PG_MAX_ROWS) {
+    const res = await build(from, Math.min(from + PG_MAX_ROWS, TRACKER_ROW_CAP) - 1);
+    if (!res || res.error || !Array.isArray(res.data)) return { data: null, error: res?.error ?? true, capped: false };
+    out.push(...res.data);
+    if (res.data.length < PG_MAX_ROWS) return { data: out, error: null, capped: false };
+  }
+  return { data: out, error: null, capped: out.length >= TRACKER_ROW_CAP };
+};
+const untyped = () => supabase as unknown as { from: (t: string) => any };
 
 /** One page of the tracker, newest first, with the exact count beside it (S10-069). */
 const readTrackerPage = (from: number) =>
@@ -316,9 +344,9 @@ const readTrackedJobIds = async (): Promise<string[] | null> => {
   // One tick first, so the tracker's own page read is sent ahead of this one.
   await null;
   try {
-    const res = await (supabase as unknown as { from: (t: string) => any }).from("user_applications")
-      .select("job_id").not("job_id", "is", null).limit(TRACKER_ROW_CAP);
-    if (res?.error || !Array.isArray(res?.data)) return null;
+    const res = await readUpToCap((from, to) => untyped().from("user_applications")
+      .select("job_id").not("job_id", "is", null).order("id", { ascending: true }).range(from, to));
+    if (res.error || !Array.isArray(res.data)) return null;
     return (res.data as Array<{ job_id?: unknown }>).map((r) => r.job_id).filter((x): x is string => typeof x === "string" && !!x);
   } catch { return null; }
 };
@@ -411,6 +439,8 @@ function AccountPage() {
   // Round 3 (M2, M3): the same read carries the short columns Do next, the
   // interviews and follow-up cards and the insights read (lib/tracker-pipeline).
   const [goalRows, setGoalRows] = useState<PipelineRow[] | null>(null);
+  // That read stopped at the tracker's 2,000-row cap: Today says it counts the newest 2,000.
+  const [pipelineCapped, setPipelineCapped] = useState(false);
   // Every tracked posting id past the first page (readTrackedJobIds); null until read or when it failed.
   const [allTrackedIds, setAllTrackedIds] = useState<ReadonlySet<string> | null>(null);
   // S14X-258: the scans or the tracker could not be read on the last load.
@@ -906,8 +936,10 @@ function AccountPage() {
   /** The reminders read (round 3, F1). A missing column is "not there yet", any other failure is said. */
   const loadReminders = async () => {
     try {
-      const res = await (supabase as unknown as { from: (t: string) => any }).from("user_applications")
-        .select(REMINDER_READ_COLUMNS).not("remind_on", "is", null).order("remind_on", { ascending: true }).limit(TRACKER_ROW_CAP);
+      // Paged past PostgREST's 1,000-row answer (review of round 3); soonest first, the id breaking ties.
+      const res = await readUpToCap((from, to) => untyped().from("user_applications")
+        .select(REMINDER_READ_COLUMNS).not("remind_on", "is", null)
+        .order("remind_on", { ascending: true }).order("id", { ascending: true }).range(from, to));
       const code = (res?.error as { code?: string } | null)?.code;
       if (res?.error) {
         setRemindersFailed(!(code === "42703" || code === "PGRST204" || /remind_on/.test(String((res.error as { message?: string }).message ?? ""))));
@@ -946,8 +978,12 @@ function AccountPage() {
       // Every sent row's stage and date for the week counts (debug F): two
       // short columns, up to the tracker's own 2,000-row cap, so none is missed.
       // Round 3 (M2, M3): with the short columns the Today panels read too.
-      (supabase as unknown as { from: (t: string) => any }).from("user_applications")
-        .select(PIPELINE_COLUMNS).neq("status", "saved").order("applied_at", { ascending: false }).limit(TRACKER_ROW_CAP),
+      // Review of round 3: in two answers of 1,000 (PostgREST's most per
+      // response; a .limit(2000) got 1,000), newest applied first, the id
+      // breaking ties so no row is read twice or skipped.
+      readUpToCap((from, to) => untyped().from("user_applications")
+        .select(PIPELINE_COLUMNS).neq("status", "saved")
+        .order("applied_at", { ascending: false }).order("id", { ascending: false }).range(from, to)),
     ]);
     // Asked alongside, after the tracker's own page (readTrackedJobIds waits a tick).
     const [[scansRes, appsRes, profileRes, weekRes], trackedIdsRes] = await Promise.all([mainReads, readTrackedJobIds()]);
@@ -968,10 +1004,11 @@ function AccountPage() {
 
       setScans(cloudScans);
       setApplications(apps);
-      const week = weekRes as { data?: unknown; error?: unknown } | undefined;
-      setGoalRows(!week?.error && Array.isArray(week?.data)
-        ? (week.data as unknown[]).map(pipelineRowOf).filter((r): r is PipelineRow => r !== null)
+      const week = weekRes as PagedRead;
+      setGoalRows(!week.error && Array.isArray(week.data)
+        ? week.data.map(pipelineRowOf).filter((r): r is PipelineRow => r !== null)
         : null);
+      setPipelineCapped(!week.error && week.capped);
       setAllTrackedIds(trackedIdsRes ? new Set(trackedIdsRes) : null);
       // The exact count, never the page's length (S10-069): 150 rows read as
       // "100 tracked" and the oldest fifty were out of reach.
@@ -1226,7 +1263,8 @@ function AccountPage() {
    * (round 3, M7). Works on a row off the page too (M3): Do next and the
    * follow-up queue carry those.
    */
-  type StageMove = { status: string; status_changed_at: string | null; applied_at: string };
+  // applied_at absent: the move did not know the row's day, and a refused undo leaves it as it is.
+  type StageMove = { status: string; status_changed_at: string | null; applied_at?: string };
   const updateAppStatus = async (id: string, status: string): Promise<StageMove | null> => {
     const now = new Date().toISOString();
     const before = pipelineRows.find((a) => a.id === id);
@@ -1252,7 +1290,9 @@ function AccountPage() {
       toast.error(t("accountPage.statusSaveFailed", "Couldn't save that status — please try again."));
       return null;
     }
-    return { status, status_changed_at: now, applied_at: moved.applied_at ?? before?.applied_at ?? "" };
+    // A row the page holds no copy of answers no applied day, never "" (review of round 3).
+    const appliedAt = moved.applied_at ?? before?.applied_at;
+    return appliedAt ? { status, status_changed_at: now, applied_at: appliedAt } : { status, status_changed_at: now };
   };
 
   /**
@@ -1525,7 +1565,11 @@ function AccountPage() {
    * undo never has to put a row back. A refused delete brings the row back
    * and says so. Leaving the page sends what is waiting.
    */
-  const pendingDeletes = useRef(new Map<string, () => Promise<void>>());
+  const pendingDeletes = useRef(new Map<string, (leaving?: boolean) => Promise<void>>());
+  // The member's token, held for a write sent as the tab closes (lib/leave-write).
+  const accessToken = session?.access_token ?? null;
+  useEffect(() => { setLeaveToken(accessToken); }, [accessToken]);
+  useEffect(() => () => setLeaveToken(null), []);
   useEffect(() => () => { for (const send of [...pendingDeletes.current.values()]) void send(); }, []);
   /**
    * A CLOSED TAB SENDS WHAT IS WAITING (round 3, M4). The waiting deletes went
@@ -1535,9 +1579,16 @@ function AccountPage() {
    * Undo toast of a delete sent early is closed, since there is nothing left
    * for it to undo.
    */
+  /*
+   * REVIEW OF ROUND 3: the close path is a keepalive fetch (lib/leave-write)
+   * with the token held below, started inside the event: supabase-js awaited
+   * the session first, so a desktop tab close cancelled the delete. And a
+   * hidden page counts as leaving only on a touch-first device: a desktop tab
+   * switch had ended the Undo window; a closed desktop tab fires pagehide.
+   */
   useEffect(() => {
-    const flush = () => { for (const send of [...pendingDeletes.current.values()]) void send(); };
-    const onVis = () => { if (document.visibilityState === "hidden") flush(); };
+    const flush = () => { for (const send of [...pendingDeletes.current.values()]) void send(true); };
+    const onVis = () => { if (document.visibilityState === "hidden" && hiddenMeansLeaving()) flush(); };
     window.addEventListener("pagehide", flush);
     document.addEventListener("visibilitychange", onVis);
     return () => { window.removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", onVis); };
@@ -1582,11 +1633,13 @@ function AccountPage() {
     let settled = false;
     let toastId: string | number | undefined;
     const settle = () => { settled = true; clearTimeout(timer); pendingDeletes.current.delete(id); };
-    const send = async () => {
+    const send = async (leaving = false) => {
       if (settled) return;
       settle();
       if (toastId !== undefined) toast.dismiss(toastId);
-      const res = await supabase.from("user_applications").delete().eq("id", id).select("id");
+      // Leaving: on the wire before the event returns (keepalive), else as before.
+      const onLeave = leaving ? writeOnLeave("user_applications", id, "DELETE") : null;
+      const res = onLeave ? await onLeave : await supabase.from("user_applications").delete().eq("id", id).select("id");
       if (writeRefused(res)) {
         restore();
         toast.error(t("accountView.deleteFailed", "Couldn't delete that application. It is still in your tracker."));
@@ -1822,7 +1875,8 @@ function AccountPage() {
                     </span>
                   )}
                   {/* One tap to the row's prep sheet, as the Upcoming interviews card has (r6 #11). */}
-                  {kind === "interview" && app.status === "interviewing" && (
+                  {/* Only for a row the page holds: the prep sheet lives on the row (review of round 3). */}
+                  {kind === "interview" && app.status === "interviewing" && pageIds.has(app.id) && (
                     <a
                       href={`#${prepAnchorId(app.id)}`}
                       onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PREP_EVENT, { detail: app.id }))}
@@ -1836,14 +1890,14 @@ function AccountPage() {
                   {kind === "undated" && (
                     <>
                       <span>{t("accountView.doInterviewNoDate", "{{company}} is at Interviewing: when is the interview?", { company: app.company })}</span>
-                      <a
+                      {pageIds.has(app.id) && <a
                         href="#pipeline"
                         onClick={() => { setAskInterview(app.id); setJustAdded(app.id); }}
                         className="inline-flex items-center coarse:min-h-11 text-xs text-primary border border-primary/40 rounded-full px-2 py-0.5 coarse:px-3 hover:bg-primary/10"
                         data-do-interview-date={app.id}
                       >
                         {t("accountView.doAddInterviewDate", "Add the date")}
-                      </a>
+                      </a>}
                     </>
                   )}
                   {kind === "ready" && (
@@ -1929,7 +1983,7 @@ function AccountPage() {
               onDone={(id) => void setReminder(id, null)} onSnooze={(id) => void setReminder(id, dayFromToday(7))} />
           </AccountCardBoundary>
         )}
-        <AccountCardBoundary name="interviews"><InterviewsHub applications={pipelineRows} shownAbove={interviewsAbove} /></AccountCardBoundary>
+        <AccountCardBoundary name="interviews"><InterviewsHub applications={pipelineRows} shownAbove={interviewsAbove} onPage={pageIds} /></AccountCardBoundary>
         <AccountCardBoundary name="follow-up-queue"><FollowUpQueue rows={pipelineRows} shownAbove={followUpsAbove} onMarked={markFollowedUp} /></AccountCardBoundary>
         {/* First-visit activation checklist — an empty dashboard should feel
             like a starting line, not a broken page */}
@@ -2042,6 +2096,11 @@ function AccountPage() {
           {weekRowsCapped && (
             <p className="text-xs text-muted-foreground -mt-2 mb-3" data-week-capped>
               {t("accountView.weekCountCapped", "This week's count reads the {{n}} newest rows on this page; load older applications to count the rest.", { n: fmtCount(applications.length, { lng }) })}
+            </p>
+          )}
+          {pipelineCapped && (
+            <p className="text-xs text-muted-foreground -mt-2 mb-3" role="status" data-pipeline-capped>
+              {t("accountView.pipelineCapped", "These counts read your {{n}} newest applications, the tracker's limit. Older ones are not counted.", { n: fmtCount(TRACKER_ROW_CAP, { lng }) })}
             </p>
           )}
         </>)}</AccountView>

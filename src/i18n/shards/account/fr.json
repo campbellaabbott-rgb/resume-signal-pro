@@ -142,6 +142,7 @@
     "interviewSaveFailed": "Impossible d'enregistrer la date de l'entretien. Réessayez.",
     "deleteFailed": "Impossible de supprimer cette candidature. Elle est toujours dans votre suivi.",
     "weekCountCapped": "Le décompte de la semaine lit les {{n}} lignes les plus récentes de cette page ; chargez les candidatures plus anciennes pour compter le reste.",
+    "pipelineCapped": "Ces chiffres lisent vos {{n}} candidatures les plus récentes, la limite du suivi. Les plus anciennes ne sont pas comptées.",
     "followName": "Nouveaux postes chez {{company}}",
     "followFailed": "Impossible de suivre {{company}}. Réessayez.",
     "followAlready": "Vous suivez déjà {{company}}.",
@@ -365,6 +366,9 @@
     "notesSaved": "Enregistré",
     "notesFailed": "Impossible d'enregistrer vos notes.",
     "notesRetry": "Réessayer",
+    "notesNewerSaved": "Ces notes ont changé depuis que cet onglet a gardé votre texte non enregistré. Les notes enregistrées sont affichées.",
+    "notesPutBack": "Utiliser le texte de cet onglet",
+    "notesKeepSaved": "Garder les notes enregistrées",
     "notesCount": "{{n}} caractères sur {{max}}",
     "notesInSummary": "vos notes",
     "matchingSavedOverScan": "Enregistré. La correspondance utilise désormais votre texte modifié au lieu de l'analyse, et une nouvelle analyse ne le remplacera pas tant que vous ne réinitialisez pas.",
@@ -457,6 +461,9 @@
     "trkRemindDoneFor": "Fait : {{name}}",
     "trkRemindersMore_one": "{{n}} de plus cette semaine",
     "trkRemindersMore_other": "{{n}} de plus cette semaine",
-    "trkRemindersMore_many": "{{n}} de plus cette semaine"
+    "trkRemindersMore_many": "{{n}} de plus cette semaine",
+    "trkRemindersMoreDue_one": "1 autre à traiter",
+    "trkRemindersMoreDue_other": "{{n}} autres à traiter",
+    "trkRemindersMoreDue_many": "{{n}} autres à traiter"
   }
 }

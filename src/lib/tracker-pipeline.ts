@@ -38,6 +38,20 @@ export interface PipelineRow {
   created_at?: string | null;
 }
 
+/**
+ * The day a timestamp falls on in the reader's calendar (review of round 3):
+ * applied_at is a date column, and the fallback to created_at gave the panels
+ * a timestamp ("2026-12-30T23:10:00+00:00") where every reader expects a day.
+ * A value that is already a day is kept as it is.
+ */
+export function dayOf(ts: string | null): string | null {
+  if (!ts) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(ts)) return ts;
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return null;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 /** A row the read answered, made safe for the panels: a missing text is "", a missing id field null. */
 export function pipelineRowOf(raw: unknown): PipelineRow | null {
   if (!raw || typeof raw !== "object") return null;
@@ -47,7 +61,7 @@ export function pipelineRowOf(raw: unknown): PipelineRow | null {
   return {
     id: r.id,
     status: r.status,
-    applied_at: str(r.applied_at) ?? str(r.created_at) ?? "",
+    applied_at: str(r.applied_at) ?? dayOf(str(r.created_at)) ?? "",
     status_changed_at: str(r.status_changed_at),
     interview_at: str(r.interview_at),
     followed_up_at: str(r.followed_up_at),

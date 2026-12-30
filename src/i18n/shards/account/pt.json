@@ -142,6 +142,7 @@
     "interviewSaveFailed": "Não foi possível salvar a data da entrevista. Tente de novo.",
     "deleteFailed": "Não foi possível excluir essa candidatura. Ela continua no seu acompanhamento.",
     "weekCountCapped": "A contagem desta semana lê as {{n}} linhas mais recentes desta página; carregue candidaturas mais antigas para contar o resto.",
+    "pipelineCapped": "Estas contagens leem as suas {{n}} candidaturas mais recentes, o limite do acompanhamento. As mais antigas não são contadas.",
     "followName": "Novas vagas na {{company}}",
     "followFailed": "Não foi possível seguir a {{company}}. Tente de novo.",
     "followAlready": "Você já segue a {{company}}.",
@@ -365,6 +366,9 @@
     "notesSaved": "Salvo",
     "notesFailed": "Não foi possível salvar suas anotações.",
     "notesRetry": "Tentar de novo",
+    "notesNewerSaved": "Estas notas mudaram depois de este separador guardar o seu texto não salvo. São mostradas as notas salvas.",
+    "notesPutBack": "Usar o texto deste separador",
+    "notesKeepSaved": "Manter as notas salvas",
     "notesCount": "{{n}} de {{max}} caracteres",
     "notesInSummary": "suas anotações",
     "matchingSavedOverScan": "Salvo. A correspondência agora usa seu texto editado em vez da análise, e uma nova análise não o substituirá até você redefinir.",
@@ -457,6 +461,9 @@
     "trkRemindDoneFor": "Feito: {{name}}",
     "trkRemindersMore_one": "Mais {{n}} esta semana",
     "trkRemindersMore_other": "Mais {{n}} esta semana",
-    "trkRemindersMore_many": "Mais {{n}} esta semana"
+    "trkRemindersMore_many": "Mais {{n}} esta semana",
+    "trkRemindersMoreDue_one": "Mais 1 pendente",
+    "trkRemindersMoreDue_other": "Mais {{n}} pendentes",
+    "trkRemindersMoreDue_many": "Mais {{n}} pendentes"
   }
 }

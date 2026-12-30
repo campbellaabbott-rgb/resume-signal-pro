@@ -13,6 +13,11 @@
  * F1. Reminders on rows: Remind me on a row, the reminders card on Today, no
  * mail; before migration 20261230100000 nothing shows.
  *
+ * Review of round 3: PostgREST answers at most 1,000 rows per response (the
+ * fake does too), so the whole-tracker reads come in two ranges and say when
+ * they stopped at the 2,000 cap; a delete sent as the tab closes is a
+ * keepalive fetch, and on a desktop a tab switch does not end the Undo window.
+ *
  * The real Account page, with the database faked as the round-10 sweep fakes it.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -23,7 +28,8 @@ type Op = "select" | "update" | "insert" | "upsert" | "delete";
 
 const world = vi.hoisted(() => ({
   db: {} as Record<string, Row[]>,
-  reads: [] as Array<{ table: string }>,
+  reads: [] as Array<{ table: string; from?: number; to?: number; cols?: string }>,
+  leave: [] as Array<{ url: string; method?: string; keepalive?: boolean; auth?: string }>,
   fail: [] as Array<{ table: string; op: string; code?: string }>,
   toasts: { error: [] as string[], success: [] as string[] },
   inserts: 0,
@@ -54,7 +60,7 @@ vi.mock("@/integrations/supabase/client", () => {
     const filters: Array<(r: Row) => boolean> = [];
     let op: Op = "select";
     let written: Row | null = null; let patch: Row | null = null;
-    let limit = Infinity; let from = 0; let to = Infinity; let count = false; let missingColumn = false;
+    let limit = Infinity; let from = 0; let to = Infinity; let count = false; let missingColumn = false; let cols = "";
     const refused = () => world.fail.find((f) => f.table === table && f.op === op);
     const rows = () => [...(world.db[table] ?? [])].filter((r) => filters.every((f) => f(r)));
     const run = () => {
@@ -68,12 +74,13 @@ vi.mock("@/integrations/supabase/client", () => {
         return { data: hit.map((r) => ({ ...r, ...patch })), error: null };
       }
       if (op !== "select") return { data: written ? [written] : [], error: null };
-      world.reads.push({ table });
+      world.reads.push({ table, from, to: Number.isFinite(to) ? to : undefined, cols });
       const all = rows();
-      return { data: all.slice(from, Math.min(to + 1, from + limit)), error: null, count: count ? all.length : null };
+      // PostgREST's max-rows: never more than 1,000 rows in one answer, whatever was asked.
+      return { data: all.slice(from, Math.min(to + 1, from + limit, from + 1000)), error: null, count: count ? all.length : null };
     };
     const impl: Record<string, (...a: unknown[]) => unknown> = {
-      select: (_c?: unknown, o?: unknown) => { if ((o as { count?: string } | undefined)?.count) count = true; return chain; },
+      select: (c?: unknown, o?: unknown) => { cols = typeof c === "string" ? c : ""; if ((o as { count?: string } | undefined)?.count) count = true; return chain; },
       eq: (c, v) => { filters.push((r) => !((c as string) in r) || r[c as string] === v); return chain; },
       neq: (c, v) => { filters.push((r) => r[c as string] !== v); return chain; },
       not: (c, _op, _v) => { if (c === "remind_on" && world.noReminderColumn) missingColumn = true; filters.push((r) => r[c as string] != null); return chain; },
@@ -163,7 +170,16 @@ beforeEach(() => {
   window.scrollTo = (() => undefined) as typeof window.scrollTo;
   Object.defineProperty(document, "visibilityState", { configurable: true, get: () => vis });
   vis = "visible";
-  vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ jobs: [], total: 0 }), { status: 200, headers: { "content-type": "application/json" } }));
+  world.leave = [];
+  vi.stubGlobal("fetch", async (url: unknown, init?: RequestInit) => {
+    const u = String(url);
+    if (u.includes("/rest/v1/")) {
+      world.leave.push({ url: u, method: init?.method, keepalive: init?.keepalive, auth: (init?.headers as Record<string, string> | undefined)?.Authorization });
+      if (init?.method === "DELETE") world.deleted.push({ table: "user_applications", at: Date.now() });
+      return new Response(JSON.stringify([{ id: "x" }]), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    return new Response(JSON.stringify({ jobs: [], total: 0 }), { status: 200, headers: { "content-type": "application/json" } });
+  });
   world.db = { user_scans: [], user_profiles: [], user_applications: [], user_job_searches: [] };
   world.reads = []; world.fail = []; world.toasts = { error: [], success: [] }; world.updated = []; world.deleted = []; world.toastOpts = []; world.plain = []; world.upserts = [];
   world.noRow = []; world.pinFails = false; world.accountDown = false; world.posting = null; world.fit = null; world.lifecycle = null; world.noReminderColumn = false;
@@ -172,7 +188,10 @@ beforeEach(() => {
   localStorage.clear(); sessionStorage.clear();
   resetSavedSearchesRead(); resetFollows(); resetHiddenSavedSearches();
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.useRealTimers(); });
+const coarse = (on: boolean) => {
+  vi.stubGlobal("matchMedia", (q: string) => ({ matches: on && q === "(pointer: coarse)", media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false }));
+};
 
 describe("M2, M3: Today reads the whole tracker, not its first page", () => {
   it("an interview on row 101 reaches Do next, and the quiet applications past the page reach the follow-up queue", async () => {
@@ -205,6 +224,34 @@ describe("M2, M3: Today reads the whole tracker, not its first page", () => {
     expect(replies.textContent).toContain("Replies of 130 applications");
   });
 
+  it("review: the pipeline is read in two answers of 1,000, so an interview on row 1,250 of 1,300 reaches Do next", async () => {
+    world.db.user_applications = [
+      ...Array.from({ length: 1249 }, (_, i) => row(i)),
+      row(5000, { company: "DeepInterviewCo", role: "Analyst", status: "interviewing", interview_at: ahead(1), status_changed_at: ago(40), applied_at: ymd(new Date(Date.now() - 40 * DAY)) }),
+      ...Array.from({ length: 50 }, (_, i) => row(6000 + i)),
+    ];
+    await mount("/account");
+    const pipe = world.reads.filter((r) => r.table === "user_applications" && r.cols?.startsWith("id, status, applied_at"));
+    expect(pipe.map((r) => [r.from, r.to])).toEqual([[0, 999], [1000, 1999]]);
+    expect(document.body.textContent).toContain("Interview with DeepInterviewCo tomorrow");
+    // Off the page: Do next names it, with no prep link to a row that is not drawn.
+    expect(document.querySelector("[data-do-prep='a-5000']")).toBeNull();
+    expect(document.querySelector("[data-pipeline-capped]")).toBeNull();
+  });
+
+  it("review: a read that reaches the 2,000 cap says the counts read the newest 2,000", async () => {
+    world.db.user_applications = Array.from({ length: 2000 }, (_, i) => row(i));
+    await mount("/account");
+    expect(document.querySelector("[data-pipeline-capped]")!.textContent).toBe("These counts read your 2,000 newest applications, the tracker's limit. Older ones are not counted.");
+  });
+
+  it("review: one short answer is one request", async () => {
+    world.db.user_applications = bigTracker();
+    await mount("/account");
+    const pipe = world.reads.filter((r) => r.table === "user_applications" && r.cols?.startsWith("id, status, applied_at"));
+    expect(pipe.map((r) => [r.from, r.to])).toEqual([[0, 999]]);
+  });
+
   it("L3: a stage chip that counts more rows than are loaded says so, with Load older beside it", async () => {
     world.db.user_applications = bigTracker();
     await mount("/account?view=applications");
@@ -216,18 +263,44 @@ describe("M2, M3: Today reads the whole tracker, not its first page", () => {
 });
 
 describe("M4: a closed tab sends the deletes still waiting", () => {
-  it("pagehide inside the Undo window sends the delete at once", async () => {
+  it("pagehide inside the Undo window sends the delete at once, as a keepalive fetch with the member's token", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://proj.example.co");
+    vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "pk_test");
     world.db.user_applications = [row(1), row(2)];
     await mount("/account?view=applications");
     const del = document.getElementById("app-row-a-1")!.querySelector<HTMLButtonElement>("[data-testid='row-delete']")!;
     await act(async () => { fireEvent.click(del); });
     expect(world.deleted).toHaveLength(0);
-    await act(async () => { window.dispatchEvent(new Event("pagehide")); });
+    // fetch is called inside the event (no await first): a desktop tab close cannot cancel it before it starts.
+    act(() => { window.dispatchEvent(new Event("pagehide")); });
+    expect(world.leave).toEqual([{ url: "https://proj.example.co/rest/v1/user_applications?id=eq.a-1&select=id", method: "DELETE", keepalive: true, auth: "Bearer jwt" }]);
     await settle(5);
+    // Sent once, and not again through the client.
     expect(world.deleted).toHaveLength(1);
+    expect(world.toasts.error).toEqual([]);
   });
 
-  it("the page put away (a phone switching app) sends it too, and a later Undo cannot bring back a row already deleted", async () => {
+  it("on a desktop, a tab switch (hidden) sends nothing and Undo still brings the row back", async () => {
+    coarse(false);
+    world.db.user_applications = [row(1), row(2)];
+    await mount("/account?view=applications");
+    const del = document.getElementById("app-row-a-1")!.querySelector<HTMLButtonElement>("[data-testid='row-delete']")!;
+    await act(async () => { fireEvent.click(del); });
+    const said = world.plain.at(-1)!;
+    vis = "hidden";
+    await act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
+    await settle(5);
+    expect(world.deleted).toHaveLength(0);
+    vis = "visible";
+    await act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
+    await act(async () => { said.opts!.action!.onClick(); });
+    await settle(5);
+    expect(document.getElementById("app-row-a-1")).not.toBeNull();
+    expect(world.deleted).toHaveLength(0);
+  });
+
+  it("the page put away on a phone (hidden) sends it, and a later Undo cannot bring back a row already deleted", async () => {
+    coarse(true);
     world.db.user_applications = [row(1), row(2)];
     await mount("/account?view=applications");
     const del = document.getElementById("app-row-a-1")!.querySelector<HTMLButtonElement>("[data-testid='row-delete']")!;
@@ -312,6 +385,18 @@ describe("F1: reminders on tracker rows, in the app", () => {
     // Nothing is due now; TodayCo's reminder is a week on, still inside the week the card lists.
     expect(screen.getByTestId("reminders-card").querySelector("h2")!.textContent).toContain("1 reminder this week");
     expect(screen.getByTestId("reminders-card").querySelector("[data-reminder-when='7']")).not.toBeNull();
+  });
+
+  it("review: what the card does not show is said apart, overdue as due and never as this week", async () => {
+    world.db.user_applications = [
+      ...Array.from({ length: 7 }, (_, i) => row(i, { remind_on: dayFromToday(-1 - i), company: `Late${i}` })),
+      row(50, { remind_on: dayFromToday(3), company: "SoonCo" }),
+    ];
+    await mount("/account");
+    const card = screen.getByTestId("reminders-card");
+    expect(card.querySelectorAll("[data-reminder-row]")).toHaveLength(5);
+    expect(card.querySelector("[data-reminders-more-due]")!.textContent).toBe("2 more due");
+    expect(card.querySelector("[data-reminders-more-week]")!.textContent).toBe("1 more this week");
   });
 
   it("a refused reminder write is put back and said", async () => {

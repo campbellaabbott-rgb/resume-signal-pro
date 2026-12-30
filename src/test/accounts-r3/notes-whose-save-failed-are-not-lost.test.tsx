@@ -7,11 +7,15 @@
  * (session storage, gone with the tab) and puts it back after a reload, and
  * closing the tab with unsaved notes asks first. A box whose save landed keeps
  * no copy.
+ *
+ * Review of round 3: a save sent as the tab closes is a keepalive fetch with
+ * the held token; a tab copy typed over notes that have changed since does
+ * not overwrite them; a box gone with its column asks nothing on leaving.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-const db = vi.hoisted(() => ({ writes: [] as Array<{ notes: unknown }>, refuse: false }));
+const db = vi.hoisted(() => ({ writes: [] as Array<{ notes: unknown }>, refuse: false, missing: false }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: () => ({
@@ -19,6 +23,7 @@ vi.mock("@/integrations/supabase/client", () => ({
         eq: () => ({
           select: async () => {
             db.writes.push(patch);
+            if (db.missing) return { data: null, error: { code: "42703", message: "column user_applications.notes does not exist" } };
             return db.refuse ? { data: null, error: { code: "57014", message: "timeout" } } : { data: [{ id: "a1" }], error: null };
           },
         }),
@@ -28,11 +33,13 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 
 import { RowNotes, notesDraftKey } from "@/components/account/RowNotes";
+import { setLeaveToken } from "@/lib/leave-write";
 
 const settle = async () => { await act(async () => { for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0)); }); };
 
-beforeEach(() => { db.writes = []; db.refuse = false; sessionStorage.clear(); });
-afterEach(() => cleanup());
+beforeEach(() => { db.writes = []; db.refuse = false; db.missing = false; sessionStorage.clear(); setLeaveToken(null); });
+afterEach(() => { cleanup(); setLeaveToken(null); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+const draftText = (id: string) => { const raw = sessionStorage.getItem(notesDraftKey(id)); return raw === null ? null : (JSON.parse(raw) as { t: string }).t; };
 
 describe("RowNotes after a refused save", () => {
   it("leaving the view sends the unsaved text again", async () => {
@@ -66,7 +73,7 @@ describe("RowNotes after a refused save", () => {
     const first = render(<RowNotes appId="a1" company="Acme" initial="old" />);
     await act(async () => { fireEvent.change(screen.getByRole("textbox"), { target: { value: "old, then new" } }); fireEvent.blur(screen.getByRole("textbox")); });
     await settle();
-    expect(sessionStorage.getItem(notesDraftKey("a1"))).toBe("old, then new");
+    expect(draftText("a1")).toBe("old, then new");
     first.unmount();
     await settle();
     db.refuse = false;
@@ -102,5 +109,81 @@ describe("RowNotes after a refused save", () => {
     await settle();
     expect(db.writes).toEqual([]);
     expect(sessionStorage.getItem(notesDraftKey("a1"))).toBeNull();
+  });
+});
+
+describe("RowNotes, review of round 3", () => {
+  it("a save sent on pagehide is a keepalive fetch with the held token, started inside the event", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://proj.example.co");
+    vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "pk_test");
+    const calls: Array<{ url: string; init: RequestInit }> = [];
+    vi.stubGlobal("fetch", (url: string, init: RequestInit) => { calls.push({ url, init }); return Promise.resolve(new Response(JSON.stringify([{ id: "a1" }]), { status: 200 })); });
+    setLeaveToken("tok-member");
+    db.refuse = true;
+    render(<RowNotes appId="a1" company="Acme" initial={null} />);
+    await act(async () => { fireEvent.change(screen.getByRole("textbox"), { target: { value: "Recruiter: Sam" } }); fireEvent.blur(screen.getByRole("textbox")); });
+    await settle();
+    const viaClient = db.writes.length;
+    // No await between the event and fetch: it is called inside dispatchEvent.
+    window.dispatchEvent(new Event("pagehide"));
+    expect(calls).toHaveLength(1);
+    const { url, init } = calls[0];
+    expect(url).toBe("https://proj.example.co/rest/v1/user_applications?id=eq.a1&select=id");
+    expect(init.method).toBe("PATCH");
+    expect(init.keepalive).toBe(true);
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer tok-member");
+    expect(JSON.parse(String(init.body))).toEqual({ notes: "Recruiter: Sam" });
+    await settle();
+    expect(db.writes.length, "the leave save also went through the client").toBe(viaClient);
+    expect(screen.getByText("Saved")).toBeInTheDocument();
+    expect(sessionStorage.getItem(notesDraftKey("a1"))).toBeNull();
+  });
+
+  it("a tab copy typed over notes that changed since keeps the newer saved notes, saves nothing, and offers the copy back", async () => {
+    sessionStorage.setItem(notesDraftKey("a1"), JSON.stringify({ t: "tab text from Monday", b: "old" }));
+    render(<RowNotes appId="a1" company="Acme" initial="newer, from the phone" />);
+    await settle();
+    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("newer, from the phone");
+    expect(db.writes).toEqual([]);
+    const ask = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(ask);
+    expect(ask.defaultPrevented).toBe(false);
+    expect(document.querySelector("[data-notes-newer]")).not.toBeNull();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Use this tab's text" })); });
+    await settle();
+    expect(db.writes).toEqual([{ notes: "tab text from Monday" }]);
+    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("tab text from Monday");
+  });
+
+  it("Keep the saved notes drops the tab copy", async () => {
+    sessionStorage.setItem(notesDraftKey("a1"), JSON.stringify({ t: "stale", b: "old" }));
+    render(<RowNotes appId="a1" company="Acme" initial="newer" />);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Keep the saved notes" })); });
+    expect(sessionStorage.getItem(notesDraftKey("a1"))).toBeNull();
+    expect(document.querySelector("[data-notes-newer]")).toBeNull();
+    expect(db.writes).toEqual([]);
+  });
+
+  it("a tab copy typed over the notes still saved is put back and saved, as before", async () => {
+    sessionStorage.setItem(notesDraftKey("a1"), JSON.stringify({ t: "old, then more", b: "old" }));
+    render(<RowNotes appId="a1" company="Acme" initial="old" />);
+    await settle();
+    expect(db.writes).toEqual([{ notes: "old, then more" }]);
+  });
+
+  it("once the column is found missing the box is gone, and leaving asks nothing and keeps no copy", async () => {
+    db.missing = true;
+    render(<RowNotes appId="a1" company="Acme" initial="" />);
+    await act(async () => { fireEvent.change(screen.getByRole("textbox"), { target: { value: "x" } }); fireEvent.blur(screen.getByRole("textbox")); });
+    await settle();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    const ask = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(ask);
+    expect(ask.defaultPrevented).toBe(false);
+    expect(sessionStorage.getItem(notesDraftKey("a1"))).toBeNull();
+    const n = db.writes.length;
+    await act(async () => { window.dispatchEvent(new Event("pagehide")); });
+    await settle();
+    expect(db.writes.length).toBe(n);
   });
 });

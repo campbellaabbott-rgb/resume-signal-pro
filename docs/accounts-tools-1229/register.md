@@ -106,7 +106,7 @@ eight earlier eraser and migration-guard files (46 tests) pass; `deno check get-
 
 ## Round 3: saved jobs and the tracker (branch feat/1230-accounts-r3, off feat/1229-account-erase-export)
 
-Builder: round-3 builder, 2026-12-30. Independent review: pending.
+Builder: round-3 builder, 2026-12-30. Independent review: done 2026-12-30, findings fixed (see "Round 3 review" below).
 
 ### First: R4-04, a shared computer (commit f96779da5; privacy, MEDIUM)
 
@@ -140,3 +140,39 @@ jsdom only (load, and no browser tab free): tracker of 0, 2, 130 rows; reminders
 
 1. F1 reminder **email**: wording and cadence (GR 27/47). Nothing sends until then; a sender would read `remind_on` in the account's zone.
 2. Apply `20261230100000` (any order; the page tolerates it absent).
+
+## Round 3 review (independent bug gate, 2026-12-30)
+
+Verdict: **pass after fixes**, no HIGH. The reviewer left three edits uncommitted; the builder checked each
+and committed them on their own (first commit below), then fixed the findings (second commit).
+
+Reviewer edits, verified and kept:
+- `src/test/helpers/eraser-stand-ins.ts` moved to `src/test/accounts-r3/` (both importers updated; its
+  `MIGRATIONS_DIR` is the same depth, so it still resolves). The branch now leaves `src/test/helpers/` and
+  `src/test/setup*` exactly as its base de23cb44a, so the pre-push hook does not run the whole suite.
+- A sign-out removes the tab's unsaved row notes: `PERSONAL_SESSION_PREFIXES = ["rb:row-notes-draft:"]`,
+  swept by `clearThisTabsPersonalData` (sign-out, and other tabs through the mark) and read into the
+  handover snapshot (AUTH-RLS-03), so a failed handover puts them back.
+- Tagalog's plural "one" covers 1, 2, 3, 5, 7, 8…, so a `_one` form must carry the count: the three reminder
+  keys, and (builder) `pageTitleToDo_one`, `fuqTitle_one`.
+
+| Sev | Finding | Fix |
+|---|---|---|
+| MEDIUM | The whole-pipeline read, the reminders read and the tracked-ids read asked `.limit(2000)`, but PostgREST answers at most 1,000 rows per response: past 1,000 sent rows Today, the insights and the reminders silently stopped. | `readUpToCap` (Account.tsx) reads `.range(0, 999)` then `.range(1000, 1999)` only when the first came back full, ordered with the id as the last key (pipeline `applied_at desc, id desc`; reminders `remind_on, id`; job ids `id`), and says `capped` when it stopped at 2,000. Today then says "These counts read your 2,000 newest applications, the tracker's limit. Older ones are not counted." (`accountView.pipelineCapped`, 9 locales). Assumes the project's max-rows is Supabase's default 1,000; a lower setting would under-read. |
+| MEDIUM | A delete waiting in its Undo window was sent on `pagehide` through supabase-js, which awaits the session before fetch: a desktop tab close tore the page down first. And `visibilitychange` → hidden sent it at once, so a desktop tab switch ended the Undo window. Same gap for RowNotes' save on leave. | `lib/leave-write.ts`: `writeOnLeave` is a `fetch(..., { keepalive: true })` to `/rest/v1/user_applications?id=eq.<id>` with the access token the page already holds (`setLeaveToken`, kept current from the session, cleared on sign-out and unmount), called inside the event with no await before it. Hidden counts as leaving only when `(pointer: coarse)` matches (a phone: hidden is the last reliable event); a desktop sends on `pagehide` only. RowNotes saves on hidden everywhere (a save has no Undo window to keep) and sends both leave paths through `writeOnLeave`. No token or URL: the old supabase-js path. |
+| MEDIUM (test gap) | Nothing proved a sign-out clears a `rb:row-notes-draft:*` key, or that a failed handover keeps it. | `src/test/accounts-r3/a-sign-out-takes-a-rows-unsaved-notes.test.tsx`. |
+| LOW | RemindersCard's "N more this week" counted overdue and today's reminders past the five shown. | Said apart: "N more due" (`trkRemindersMoreDue`, 9 locales) and "N more this week" for the later ones only. |
+| LOW | After a save found the notes column missing, the box went but the leave prompt stayed for its unsaved text. | `goneRef`: unsaved is false once gone; the tab copy is removed. |
+| LOW | A tab copy kept after a failed save was put back and auto-saved over notes changed since on another device. | The copy now records the saved text it was typed over (`{t, b}`); when the row's saved notes are no longer that text, the newer saved notes stay on screen, nothing is saved, and the box says so with "Use this tab's text" / "Keep the saved notes" (3 keys, 9 locales). An older plain-text copy is restored as before. |
+| LOW | Do next's "Prep sheet" / "Add the date" and Upcoming interviews' "Prep sheet" linked to a row the page had not loaded (it lives on the row). | Shown only for rows on the page (`pageIds`; InterviewsHub `onPage`). |
+| LOW | `updateAppStatus` answered `applied_at: ""` for a row with no copy on the page, which a refused Undo then wrote onto the row. | `applied_at` is left out when unknown. |
+| LOW | `pipelineRowOf`'s fallback to `created_at` gave a timestamp where a day is expected. | `dayOf`: the reader's calendar day. |
+
+Tests (targeted only, load-gated, through heavy.sh): batch 1, 15 files, 402 tests: 401 passed, 1 failed
+(`the-tracker-counts-every-application…`: the paged pipeline read went out ahead of the tracker's own page,
+because an async read sends its builder at once; `readUpToCap` now waits a tick first, as
+`readTrackedJobIds` does). Batch 2, 15 files (that file again, the round-3 page test again, rounds 5/7/8,
+the two eraser files on the moved stand-ins, the sign-out files and five more tracker files): 154 passed.
+The four round-3 files hold 42 tests (page 18, notes 10, reminders/pipeline 9, sign-out 5).
+`git diff --stat de23cb44a -- src/test/helpers src/test/setup*` is empty.
+

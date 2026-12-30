@@ -140,6 +140,7 @@
     "interviewSaveFailed": "Das Gesprächsdatum konnte nicht gespeichert werden. Versuchen Sie es erneut.",
     "deleteFailed": "Diese Bewerbung konnte nicht gelöscht werden. Sie ist noch in Ihrem Tracker.",
     "weekCountCapped": "Die Zählung dieser Woche liest die {{n}} neuesten Zeilen auf dieser Seite; laden Sie ältere Bewerbungen, um den Rest zu zählen.",
+    "pipelineCapped": "Diese Zahlen lesen Ihre {{n}} neuesten Bewerbungen, die Grenze des Trackers. Ältere werden nicht gezählt.",
     "followName": "Neue Stellen bei {{company}}",
     "followFailed": "Folgen bei {{company}} hat nicht geklappt. Versuchen Sie es noch einmal.",
     "followAlready": "Sie folgen {{company}} bereits.",
@@ -350,6 +351,9 @@
     "notesSaved": "Gespeichert",
     "notesFailed": "Ihre Notizen konnten nicht gespeichert werden.",
     "notesRetry": "Erneut versuchen",
+    "notesNewerSaved": "Diese Notizen wurden geändert, seit dieser Tab Ihren nicht gespeicherten Text aufbewahrt hat. Die gespeicherten Notizen werden angezeigt.",
+    "notesPutBack": "Text dieses Tabs verwenden",
+    "notesKeepSaved": "Gespeicherte Notizen behalten",
     "notesCount": "{{n}} von {{max}} Zeichen",
     "notesInSummary": "Ihre Notizen",
     "matchingSavedOverScan": "Gespeichert. Der Abgleich nutzt jetzt Ihren bearbeiteten Text statt des Scans, und ein neuer Scan ersetzt ihn erst, wenn Sie zurücksetzen.",
@@ -433,6 +437,8 @@
     "trkRemindDone": "Erledigt",
     "trkRemindDoneFor": "Erledigt: {{name}}",
     "trkRemindersMore_one": "{{n}} weitere diese Woche",
-    "trkRemindersMore_other": "{{n}} weitere diese Woche"
+    "trkRemindersMore_other": "{{n}} weitere diese Woche",
+    "trkRemindersMoreDue_one": "1 weitere fällig",
+    "trkRemindersMoreDue_other": "{{n}} weitere fällig"
   }
 }

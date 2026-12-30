@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 import {
   REMINDER_MAIL_ON, dayFromToday, daysUntil, dueNowCount, dueReminders, hasReminderColumn, reminderDay,
 } from "@/lib/tracker-reminders";
-import { mergePipeline, pipelineRowOf, stageLoadedNote } from "@/lib/tracker-pipeline";
+import { dayOf, mergePipeline, pipelineRowOf, stageLoadedNote } from "@/lib/tracker-pipeline";
 
 const at = (y: number, m: number, d: number, h = 9) => new Date(y, m - 1, d, h);
 
@@ -75,9 +75,17 @@ describe("the whole pipeline", () => {
   });
 
   it("a read row is made safe: no id or stage is no row; missing text is empty, never undefined", () => {
-    expect(pipelineRowOf({ id: "x", status: "applied", company: null, created_at: "2026-12-01T00:00:00Z" })).toMatchObject({
-      id: "x", company: "", role: "", applied_at: "2026-12-01T00:00:00Z", interview_at: null, fit_pct: null,
+    // Review of round 3: the fallback to created_at is that moment's day in the reader's calendar, never a timestamp.
+    const ts = "2026-12-01T12:00:00Z";
+    const d = new Date(ts);
+    const local = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    expect(pipelineRowOf({ id: "x", status: "applied", company: null, created_at: ts })).toMatchObject({
+      id: "x", company: "", role: "", applied_at: local, interview_at: null, fit_pct: null,
     });
+    expect(pipelineRowOf({ id: "x", status: "applied", applied_at: "2026-11-30", created_at: ts })!.applied_at).toBe("2026-11-30");
+    expect(dayOf("2026-12-01")).toBe("2026-12-01");
+    expect(dayOf("not a time")).toBeNull();
+    expect(dayOf(null)).toBeNull();
     expect(pipelineRowOf({ status: "applied" })).toBeNull();
     expect(pipelineRowOf({ id: "x" })).toBeNull();
     expect(pipelineRowOf(null)).toBeNull();

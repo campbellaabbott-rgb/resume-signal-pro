@@ -140,6 +140,7 @@
     "interviewSaveFailed": "De gespreksdatum kon niet worden opgeslagen. Probeer het opnieuw.",
     "deleteFailed": "Die sollicitatie kon niet worden verwijderd. Hij staat nog in je tracker.",
     "weekCountCapped": "De telling van deze week leest de {{n}} nieuwste rijen op deze pagina; laad oudere sollicitaties om de rest te tellen.",
+    "pipelineCapped": "Deze tellingen lezen je {{n}} nieuwste sollicitaties, de limiet van de tracker. Oudere worden niet geteld.",
     "followName": "Nieuwe functies bij {{company}}",
     "followFailed": "Kon {{company}} niet volgen. Probeer het opnieuw.",
     "followAlready": "Je volgt {{company}} al.",
@@ -350,6 +351,9 @@
     "notesSaved": "Opgeslagen",
     "notesFailed": "Je notities konden niet worden opgeslagen.",
     "notesRetry": "Opnieuw proberen",
+    "notesNewerSaved": "Deze notities zijn gewijzigd sinds dit tabblad je niet-opgeslagen tekst bewaarde. De opgeslagen notities worden getoond.",
+    "notesPutBack": "De tekst van dit tabblad gebruiken",
+    "notesKeepSaved": "De opgeslagen notities houden",
     "notesCount": "{{n}} van {{max}} tekens",
     "notesInSummary": "je notities",
     "matchingSavedOverScan": "Opgeslagen. Matching gebruikt nu je bewerkte tekst in plaats van de scan, en een nieuwe scan vervangt die pas als je reset.",
@@ -433,6 +437,8 @@
     "trkRemindDone": "Klaar",
     "trkRemindDoneFor": "Klaar: {{name}}",
     "trkRemindersMore_one": "Nog {{n}} deze week",
-    "trkRemindersMore_other": "Nog {{n}} deze week"
+    "trkRemindersMore_other": "Nog {{n}} deze week",
+    "trkRemindersMoreDue_one": "Nog 1 open",
+    "trkRemindersMoreDue_other": "Nog {{n}} open"
   }
 }

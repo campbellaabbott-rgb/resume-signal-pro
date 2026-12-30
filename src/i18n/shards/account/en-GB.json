@@ -140,6 +140,7 @@
     "interviewSaveFailed": "Couldn't save the interview date. Try again.",
     "deleteFailed": "Couldn't delete that application. It is still in your tracker.",
     "weekCountCapped": "This week's count reads the {{n}} newest rows on this page; load older applications to count the rest.",
+    "pipelineCapped": "These counts read your {{n}} newest applications, the tracker's limit. Older ones are not counted.",
     "followName": "New roles at {{company}}",
     "followFailed": "Couldn't follow {{company}}. Try again.",
     "followAlready": "You already follow {{company}}.",
@@ -350,6 +351,9 @@
     "notesSaved": "Saved",
     "notesFailed": "Couldn't save your notes.",
     "notesRetry": "Try again",
+    "notesNewerSaved": "These notes changed since this tab kept your unsaved text. The saved notes are shown.",
+    "notesPutBack": "Use this tab's text",
+    "notesKeepSaved": "Keep the saved notes",
     "notesCount": "{{n}} of {{max}} characters",
     "notesInSummary": "your notes",
     "matchingSavedOverScan": "Saved. Matching now uses your edited text instead of the scan, and a new scan won't replace it until you reset.",
@@ -433,6 +437,8 @@
     "trkRemindDone": "Done",
     "trkRemindDoneFor": "Done: {{name}}",
     "trkRemindersMore_one": "{{n}} more this week",
-    "trkRemindersMore_other": "{{n}} more this week"
+    "trkRemindersMore_other": "{{n}} more this week",
+    "trkRemindersMoreDue_one": "1 more due",
+    "trkRemindersMoreDue_other": "{{n}} more due"
   }
 }

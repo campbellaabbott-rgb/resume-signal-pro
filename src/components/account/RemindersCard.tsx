@@ -38,6 +38,9 @@ export function RemindersCard<T extends ReminderRow>({ rows, onPage, onDone, onS
   }
   const shown = due.slice(0, REMINDERS_SHOWN);
   const nowN = dueNowCount(due);
+  const hidden = due.slice(shown.length);
+  const moreNow = hidden.filter((d) => d.days <= 0).length;
+  const moreLater = hidden.length - moreNow;
   const when = (days: number, day: string) => {
     const d = fmtDate(day, { lng });
     if (days < 0) return t("accountView.trkRemindOverdue", { count: -days, date: d, defaultValue: -days === 1 ? "was due yesterday ({{date}})" : "was due {{count}} days ago ({{date}})" });
@@ -85,8 +88,13 @@ export function RemindersCard<T extends ReminderRow>({ rows, onPage, onDone, onS
           );
         })}
       </ul>
-      {due.length > shown.length && (
-        <p className="mt-2 text-xs text-muted-foreground">{t("accountView.trkRemindersMore", { count: due.length - shown.length, n: fmtCount(due.length - shown.length, { lng }), defaultValue: "{{n}} more this week" })}</p>
+      {/* What is not shown, said apart: overdue and today's are "due", never "this week" (review of round 3). */}
+      {(moreNow > 0 || moreLater > 0) && (
+        <p className="mt-2 text-xs text-muted-foreground" data-reminders-more>
+          {moreNow > 0 && <span data-reminders-more-due>{t("accountView.trkRemindersMoreDue", { count: moreNow, n: fmtCount(moreNow, { lng }), defaultValue: moreNow === 1 ? "1 more due" : "{{n}} more due" })}</span>}
+          {moreNow > 0 && moreLater > 0 && " · "}
+          {moreLater > 0 && <span data-reminders-more-week>{t("accountView.trkRemindersMore", { count: moreLater, n: fmtCount(moreLater, { lng }), defaultValue: "{{n}} more this week" })}</span>}
+        </p>
       )}
     </section>
   );
