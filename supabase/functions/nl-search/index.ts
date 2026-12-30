@@ -40,7 +40,8 @@ import { ParseMemo, normaliseQuery } from "./memo.ts";
 // (memo.ts). Browsers keep the preflight for two hours. The usage line of
 // every reply is logged (numbers only).
 // 2026-11-12.1 (bug round of 2026-11-08, part A, board-ui lane, S14X-293, NB-23, NB-24): an unreadable reply goes down the chain, an empty answer is not remembered, and no upstream text reaches the reader.
-const FN_BUILD = "nl-search.2026-11-12.1";
+// 2026-12-30.1: the vendor vocabulary learns "appvault" (job-board .122, Parkland Health), as BOARD_VENDORS did.
+const FN_BUILD = "nl-search.2026-12-30.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

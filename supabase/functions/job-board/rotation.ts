@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1500-export-interface-refreshprogress
+// Rationale: docs/job-board-index-notes.md#n1500
 
 /** The complete refresh_progress meta value. Every write must carry every field. */
 export interface RefreshProgress {

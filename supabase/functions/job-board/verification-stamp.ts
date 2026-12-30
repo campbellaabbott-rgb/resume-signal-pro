@@ -1,11 +1,11 @@
 // The verification stamp (job_board_verifications), keyed by board on a shared token.
-// Rationale: docs/job-board-index-notes.md#n428-a-stamp-per-board-on-a-shared-token
+// Rationale: docs/job-board-index-notes.md#n428
 import { boardKey } from "./dormancy.ts";
 
 type Board = { source: string; token: string };
 export interface StampRow { company_token: string; verified_at: string }
 
-// Rationale: docs/job-board-index-notes.md#n2051-export-function-stamprows-s-board-shared
+// Rationale: docs/job-board-index-notes.md#n2051
 export function stampRows(s: Board, shared: ReadonlySet<string>, fields: Record<string, unknown>): Array<Record<string, unknown>> {
   const key = boardKey(s.source, s.token, shared);
   return key === s.token
@@ -19,7 +19,7 @@ export function stampKeyOfJob(j: { source?: unknown; token?: unknown }, shared: 
   return token ? boardKey(String(j.source ?? ""), token, shared) : "";
 }
 
-// Rationale: docs/job-board-index-notes.md#n2052-export-function-stampplan
+// Rationale: docs/job-board-index-notes.md#n2052
 export function stampPlan(
   have: readonly string[],
   bare: readonly unknown[],
