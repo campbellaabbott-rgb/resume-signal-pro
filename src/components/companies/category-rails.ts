@@ -41,15 +41,17 @@ import type { KnownCategory, WellKnownEntry } from "./well-known";
 /** A rail with fewer members is not drawn. */
 export const RAIL_MIN = 3;
 /** The most tiles one rail draws. */
-export const RAIL_MAX = 12;
+export const RAIL_MAX = 8;
 /** Entries an editorial rail asks the readers about: RAIL_MAX and a few spare, for an entry skipped at 0. */
-export const RAIL_ASK = RAIL_MAX + 3;
+export const RAIL_ASK = RAIL_MAX + 2;
 /** "Big employers hiring": at least this many open roles at the last count. */
 export const BIG_OPEN_MIN = 1000;
 /** "Mostly remote": more than half (isMost) of at least this many roles read. */
 export const REMOTE_MIN_READ = INSIGHT_MIN_READ;
-/** "Hiring early-career": at least this many early-career roles among the roles read. */
+/** "Hiring early-career": at least this many early-career roles among the roles read ... */
 export const ENTRY_RAIL_MIN = 5;
+/** ... over at least this many roles read (the tile's own floor). */
+export const ENTRY_MIN_READ = TILE_MIN_READ;
 /** The startup mark (well-known.ts `startup`): founded in this year or later ... */
 export const STARTUP_FOUNDED_FROM = 2010;
 /** ... and checked by hand on this day. */
@@ -82,10 +84,14 @@ export const RAILS: readonly RailDef[] = [
   { id: "government", featured: false, kind: "editorial", pick: sector("government"), link: "roles", sector: "government" },
 ];
 
-/** The well-known entries the editorial rails ask about: each rail's first RAIL_ASK, once each, in list order. */
-export function railCandidates(entries: readonly WellKnownEntry[]): WellKnownEntry[] {
+/**
+ * The well-known entries the editorial rails ask about: each rail's first RAIL_ASK, once each, in list
+ * order. READ COST: the page asks for the featured rails' entries at once and for the other rails'
+ * only once their place on the page nears the screen (`featured` picks which set).
+ */
+export function railCandidates(entries: readonly WellKnownEntry[], featured?: boolean): WellKnownEntry[] {
   const want = new Set<WellKnownEntry>();
-  for (const r of RAILS) if (r.kind === "editorial") entries.filter(r.pick).slice(0, RAIL_ASK).forEach((e) => want.add(e));
+  for (const r of RAILS) if (r.kind === "editorial" && (featured === undefined || r.featured === featured)) entries.filter(r.pick).slice(0, RAIL_ASK).forEach((e) => want.add(e));
   return entries.filter((e) => want.has(e));
 }
 
@@ -106,6 +112,8 @@ export interface RailInput {
   listRows: readonly DirectoryRow[];
   /** A scope's facts: undefined while asked, null when none. */
   factsFor: (scope: string[]) => BoardFacts | null | undefined;
+  /** A facts read is in flight: the big rail holds its place ("loading") while it could still fill. */
+  factsPending?: boolean;
 }
 
 /** The /jobs address a rail's tile links to. */
@@ -150,13 +158,17 @@ export function buildRails(input: RailInput): Rail[] {
       continue;
     }
     if (def.kind === "big") {
-      const members = pool
-        .filter(({ row, vouched }) => row.open !== null && row.open >= BIG_OPEN_MIN && employerRow(row, factsFor(row.scope), vouched))
+      const big = pool.filter(({ row }) => row.open !== null && row.open >= BIG_OPEN_MIN);
+      const members = big
+        .filter(({ row, vouched }) => employerRow(row, factsFor(row.scope), vouched))
         .map(({ row }, i) => ({ row, i }))
         .sort((a, b) => b.row.open! - a.row.open! || a.i - b.i)
         .slice(0, RAIL_MAX)
         .map(({ row }) => ({ row, href: railHref(row, def.link), note: null }));
+      // Rows still waiting on their facts could yet join: hold the rail's place rather than pop it in.
+      const undecided = big.filter(({ row, vouched }) => !vouched && !row.collided && factsFor(row.scope) === undefined).length;
       if (members.length >= RAIL_MIN) out.push({ def, state: "ready", members });
+      else if (input.factsPending && members.length + undecided >= RAIL_MIN) out.push({ def, state: "loading", members: [] });
       continue;
     }
     const scored = pool.flatMap(({ row, vouched }, i): Array<{ row: DirectoryRow; i: number; key: number; note: NonNullable<RailMember["note"]> }> => {
@@ -166,7 +178,7 @@ export function buildRails(input: RailInput): Rail[] {
         if (f.read < REMOTE_MIN_READ || f.remote === null || !isMost(f.remote, f.read)) return [];
         return [{ row, i, key: readShare(f.remote, f.read) ?? 0, note: { kind: "remote" as const, k: f.remote, n: f.read } }];
       }
-      if (f.read < TILE_MIN_READ || f.entry === null || f.entry < ENTRY_RAIL_MIN) return [];
+      if (f.read < ENTRY_MIN_READ || f.entry === null || f.entry < ENTRY_RAIL_MIN) return [];
       return [{ row, i, key: f.entry, note: { kind: "entry" as const, k: f.entry, n: f.read } }];
     });
     const members = scored

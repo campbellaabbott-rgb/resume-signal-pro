@@ -60,10 +60,13 @@ export interface WellKnownEntry {
   tier: 1 | 2;
   /** STARTUP (round 10's "Startups hiring" rail): marked by hand, true only for a company that is
    *  privately held (not listed on any stock exchange), venture-backed, founded in STARTUP_FOUNDED_FROM
-   *  (category-rails.ts) or later, and not a subsidiary of another company. Checked on STARTUP_CHECKED (category-rails.ts); a company that lists,
-   *  is acquired or becomes a subsidiary loses the mark (left out on that day: SpaceX and Epic Games,
-   *  founded before 2010; Brex, agreed to be acquired; Discord, reported to be preparing a listing;
-   *  Waymo and Zoox, subsidiaries; Figma, Chime and Wise, listed). */
+   *  (category-rails.ts) or later, and not part of another company (no parent company holding a large
+   *  stake). Checked on STARTUP_CHECKED (category-rails.ts); a company that lists, is acquired or comes
+   *  under another company loses the mark. Left out on that day: SpaceX and Epic Games (founded before
+   *  2010); Waymo and Zoox (subsidiaries); Scale AI (Meta holds about 49%); Brex (agreed to be
+   *  acquired); Figma, Chime and Wise (listed); Discord (a 2026 listing was reported and could not be
+   *  confirmed either way on the day: re-check, and mark it if it is still private). OpenAI is in: its
+   *  hiring company is controlled by its own nonprofit foundation, not by another company. */
   startup?: true;
   tokens: string[];
 }
@@ -203,7 +206,7 @@ export const WELL_KNOWN: readonly WellKnownEntry[] = [
   { name: "Mistral AI", category: "ai", tier: 2, startup: true, tokens: ["mistral.ai"] },
   { name: "Cohere", category: "ai", tier: 2, startup: true, tokens: ["cohere"] },
   { name: "Perplexity", category: "ai", tier: 2, startup: true, tokens: ["perplexity"] },
-  { name: "Scale AI", category: "ai", tier: 2, startup: true, tokens: ["scaleai"] },
+  { name: "Scale AI", category: "ai", tier: 2, tokens: ["scaleai"] },
   { name: "Anduril Industries", category: "government", tier: 2, startup: true, tokens: ["andurilindustries"] },
   { name: "Waymo", category: "ai", tier: 2, tokens: ["waymo"] },
   { name: "Palantir", category: "tech", tier: 2, tokens: ["palantir"] },

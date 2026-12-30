@@ -156,6 +156,27 @@ describe("the rules", () => {
     expect(rail(r, "entry")!.members[0].href).toBe("/jobs?company=e2&experience=entry");
   });
 
+  it("Big employers holds its place while facts that could fill it are in flight, and is hidden once they answer short", () => {
+    const list = [row("a", 5000), row("b", 4000), row("c", 3000)];
+    const waiting = rail(buildRails({ ...input([], {}, list, { a: facts("a") }), factsPending: true }), "big")!;
+    expect(waiting.state).toBe("loading");
+    expect(waiting.members).toEqual([]);
+    expect(rail(buildRails({ ...input([], {}, list, { a: facts("a") }), factsPending: false }), "big")).toBeUndefined();
+    expect(rail(buildRails({ ...input([], {}, list, { a: facts("a"), b: facts("b", { agency: true }), c: null }), factsPending: true }), "big")).toBeUndefined();
+  });
+
+  it("the featured rails' entries are asked apart from the others", () => {
+    const es = [entry("S", { startup: true, category: "consumer", tier: 2 }), entry("H", { category: "health" }), entry("T")];
+    expect(railCandidates(es, true).map((e) => e.name)).toEqual(["S"]);
+    expect(railCandidates(es, false).map((e) => e.name)).toEqual(["H", "T"]);
+  });
+
+  it("a list row is vouched by any one board of a well-known entry's scope", () => {
+    const es = [entry("W", { tokens: ["w1", "w2"] })];
+    const r = buildRails(input(es, {}, [row("w2", 5000), row("x", 4000), row("y", 3000)], { x: facts("x"), y: facts("y") }));
+    expect(members(r, "big")).toEqual(["w2", "x", "y"]);
+  });
+
   it("the fact rails say nothing while the facts are unread, failed or missing", () => {
     const list = [row("a", 100), row("b", 100), row("c", 100)];
     expect(rail(buildRails(input([], {}, list, {})), "remote")).toBeUndefined();
@@ -206,7 +227,7 @@ describe("the rail on screen", () => {
     const btn = screen.getByRole("button", { name: "How “Big employers hiring” is chosen" });
     expect(btn.tagName).toBe("BUTTON");
     fireEvent.click(btn);
-    await waitFor(() => expect(document.querySelector("[data-rail-rule]")?.textContent).toBe("Employers with at least 1,000 open roles on our board at the last count, largest first. Staffing agencies and the federal listing site are left out."));
+    await waitFor(() => expect(document.querySelector("[data-rail-rule]")?.textContent).toBe("Employers with at least 1,000 open roles on our board at the last count, largest first. Only employers we could check on this page: ones from our well-known list, or whose newest roles we read and none of them came through a staffing agency. The US federal jobs site (USAJOBS) is left out."));
   });
 
   it("each tile is one link into /jobs, its name led by the visible words", () => {
@@ -220,23 +241,29 @@ describe("the rail on screen", () => {
     expect(document.querySelector('[data-rail-tile="c0"] [data-rail-open]')!.textContent).toBe("100 open roles");
   });
 
-  it("scroll buttons are real buttons for the list, disabled where there is nothing to scroll, and move only on a press", () => {
+  it("scroll buttons are real buttons for the list, aria-disabled where there is nothing to scroll (focus kept), and move only on a press", () => {
     render(<MemoryRouter><CategoryRails rails={[readyRail("startups", 8)]} featured /></MemoryRouter>);
     const list = screen.getByRole("list", { name: "Startups hiring" });
     const back = screen.getByRole("button", { name: "Scroll “Startups hiring” back" }) as HTMLButtonElement;
     const fwd = screen.getByRole("button", { name: "Scroll “Startups hiring” forward" }) as HTMLButtonElement;
     expect(back.getAttribute("aria-controls")).toBe(list.id);
     expect(fwd.getAttribute("aria-controls")).toBe(list.id);
-    // jsdom lays nothing out: nothing overflows, so both are disabled.
-    expect(back.disabled && fwd.disabled).toBe(true);
+    // jsdom lays nothing out: nothing overflows, so both say so, yet stay focusable and do nothing.
+    expect(back.getAttribute("aria-disabled")).toBe("true");
+    expect(fwd.getAttribute("aria-disabled")).toBe("true");
+    expect(back.disabled || fwd.disabled).toBe(false);
+    fwd.focus();
+    fireEvent.click(fwd);
+    expect(document.activeElement).toBe(fwd);
     // Give the list an overflow and a scroll position, then measure.
     Object.defineProperty(list, "scrollWidth", { configurable: true, value: 2000 });
     Object.defineProperty(list, "clientWidth", { configurable: true, value: 500 });
     const scrollBy = vi.fn();
     (list as unknown as { scrollBy: unknown }).scrollBy = scrollBy;
     fireEvent.scroll(list);
-    expect(fwd.disabled).toBe(false);
-    expect(back.disabled).toBe(true);
+    expect(fwd.getAttribute("aria-disabled")).toBe("false");
+    expect(back.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(back);
     // A wheel or a key on the list does nothing of ours.
     fireEvent.wheel(list, { deltaY: 100 });
     fireEvent.keyDown(list, { key: "ArrowRight" });
@@ -271,6 +298,8 @@ describe("the rail on screen", () => {
     const link = document.querySelector('[data-rail-tile="e0"] a')!;
     expect(link.textContent).toMatch(/^See early-career roles/);
     expect(link.getAttribute("href")).toBe("/jobs?company=e0&experience=entry");
+    // Its link opens only the early-career roles, so the employer's whole count is not its figure.
+    expect(document.querySelector('[data-rail-tile="e0"] [data-rail-open]')).toBeNull();
   });
 
   it("every rail has a title and a rule that names its numbers", () => {
@@ -286,13 +315,13 @@ describe("the rail on screen", () => {
 
 // ---------------------------------------------------------------- the real editorial list and the languages
 describe("the real list and the nine languages", () => {
-  it("the real editorial list fills every editorial rail with at least three candidates, and marks startups only on tier-two-or-AI-or-fintech names it carries", async () => {
+  it("the real editorial list fills every editorial rail with at least three candidates, and leaves out the companies its startup rule excludes", async () => {
     const { WELL_KNOWN } = await vi.importActual<typeof import("@/components/companies/well-known")>("@/components/companies/well-known");
     for (const def of RAILS) if (def.kind === "editorial") expect(WELL_KNOWN.filter(def.pick).length, def.id).toBeGreaterThanOrEqual(RAIL_MIN);
     const startups = WELL_KNOWN.filter((e) => e.startup).map((e) => e.name);
     expect(startups.length).toBeGreaterThanOrEqual(10);
     // Left out by the rule's own terms on its day (well-known.ts): founded before 2010, listed, acquired or a subsidiary.
-    for (const n of ["SpaceX", "Epic Games", "Waymo", "Zoox", "Figma", "Chime", "Wise", "Brex", "Discord", "Robinhood"]) expect(startups, n).not.toContain(n);
+    for (const n of ["SpaceX", "Epic Games", "Waymo", "Zoox", "Scale AI", "Figma", "Chime", "Wise", "Brex", "Discord", "Robinhood"]) expect(startups, n).not.toContain(n);
   });
 
   it("every rail string is in all nine languages, and translated outside English", () => {
@@ -304,6 +333,9 @@ describe("the real list and the nine languages", () => {
     for (const l of LOCALES) {
       const s = shard(l);
       for (const k of keys) expect(s[k]?.trim(), `${l} ${k}`).toBeTruthy();
+      // Every locale keeps English's placeholders (a plural _one may drop {{n}}).
+      const ph = (x: string) => [...x.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]).sort();
+      for (const k of keys) if (!k.endsWith("_one")) expect(ph(s[k] ?? ""), `${l} ${k}`).toEqual(ph(en[k] ?? en[k.replace(/_many$/, "_other")]));
       if (l !== "en" && l !== "en-GB") for (const k of ["railStartupsTitle", "railBigTitle", "railBigRule", "railStartupsRule", "railSeeRoles", "railScrollForward"]) expect(s[k], `${l} ${k}`).not.toBe(en[k]);
     }
   });
@@ -325,6 +357,12 @@ vi.mock("@/components/companies/well-known", () => ({
     { name: "Startup B", category: "tech", tier: 2, startup: true, tokens: ["sb"] },
     { name: "Startup C", category: "finance", tier: 2, startup: true, tokens: ["sc"] },
     { name: "Startup Zero", category: "tech", tier: 2, startup: true, tokens: ["sz"] },
+    // Fillers past the well-known tiles' reads (12 + 4 spare), then three government entries only the
+    // non-featured rails ask about.
+    ...Array.from({ length: 12 }, (_, i) => ({ name: `Filler ${i}`, category: "industry", tier: 2, tokens: [`f${i}`] })),
+    { name: "Gov A", category: "government", tier: 2, tokens: ["ga"] },
+    { name: "Gov B", category: "government", tier: 2, tokens: ["gb"] },
+    { name: "Gov C", category: "government", tier: 2, tokens: ["gc"] },
   ],
 }));
 
@@ -352,6 +390,7 @@ const FX: Record<string, unknown> = {
   bigco: fx("bigco"), megabank: fx("megabank"), staffco: fx("staffco", { agency: true }), plainco: fx("plainco"), tiny: fx("tiny"),
   sa: fx("sa", { open_n: 120, open_at: minsAgo(5) }), sb: fx("sb", { open_n: 45, open_at: minsAgo(5) }), sc: fx("sc", { open_n: 30, open_at: minsAgo(5) }),
   sz: fx("sz", { open_n: 0, open_at: minsAgo(5), read_n: 0 }),
+  ga: fx("ga", { open_n: 60, open_at: minsAgo(5) }), gb: fx("gb", { open_n: 50, open_at: minsAgo(5) }), gc: fx("gc", { open_n: 40, open_at: minsAgo(5) }),
 };
 const HEALTH: Record<string, number> = { sa: 119, sb: 44, sc: 29, sz: 0 };
 
@@ -399,6 +438,25 @@ describe("the rails on /companies", () => {
     // Bigco and Megabank are well-known (vouched); Plainco was never read, so it is left out; two are not a list.
     expect(document.querySelector('[data-category-rail="big"]')).toBeNull();
     expect(document.querySelector('[data-category-rail="remote"]')).toBeNull();
+  });
+
+  it("the other rails' entries are read only once their place nears the screen", async () => {
+    let fire: ((es: Array<{ isIntersecting: boolean }>) => void) | null = null;
+    class IO { constructor(cb: (es: Array<{ isIntersecting: boolean }>) => void) { fire = cb; } observe() {} disconnect() {} }
+    vi.stubGlobal("IntersectionObserver", IO);
+    try {
+      mount();
+      await waitFor(() => expect(railTokens("startups")).toHaveLength(3), SLOW);
+      const asked = () => rpc.mock.calls.filter((c) => c[0] === "get_company_directory_facts").flatMap((c) => (c[1]?.p_tokens as string[]) ?? []);
+      expect(asked()).not.toContain("ga");
+      expect(document.querySelector('[data-category-rails="more"]')).toBeNull();
+      expect(document.querySelector("[data-rails-sentinel]")).not.toBeNull();
+      fire!([{ isIntersecting: true }]);
+      await waitFor(() => expect(railTokens("government")).toEqual(["ga", "gb", "gc"]), SLOW);
+      expect(asked()).toEqual(expect.arrayContaining(["ga", "gb", "gc"]));
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("a search hides the rails", async () => {

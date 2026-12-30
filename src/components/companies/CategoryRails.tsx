@@ -32,7 +32,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { count as fmtCount, date as fmtDate, percent as fmtPercent } from "@/lib/format";
 import { tPlural } from "@/lib/company/plural";
 import {
-  BIG_OPEN_MIN, DIRECTORY_READ_MAX, ENTRY_RAIL_MIN, REMOTE_MIN_READ, STARTUP_CHECKED, STARTUP_FOUNDED_FROM,
+  BIG_OPEN_MIN, DIRECTORY_READ_MAX, ENTRY_MIN_READ, ENTRY_RAIL_MIN, REMOTE_MIN_READ, STARTUP_CHECKED, STARTUP_FOUNDED_FROM,
   type Rail, type RailDef, type RailMember,
 } from "./category-rails";
 import { CompanyLogo } from "./CompanyLogo";
@@ -65,11 +65,11 @@ export function railRule(t: TFunction, def: RailDef, lang: string): string {
         year: String(STARTUP_FOUNDED_FROM), date: fmtDate(STARTUP_CHECKED, { lng: lang }),
       });
     case "big":
-      return t("companyProfile.directory.railBigRule", "Employers with at least {{min}} open roles on our board at the last count, largest first. Staffing agencies and the federal listing site are left out.", { min: n(BIG_OPEN_MIN) });
+      return t("companyProfile.directory.railBigRule", "Employers with at least {{min}} open roles on our board at the last count, largest first. Only employers we could check on this page: ones from our well-known list, or whose newest roles we read and none of them came through a staffing agency. The US federal jobs site (USAJOBS) is left out.", { min: n(BIG_OPEN_MIN) });
     case "remote":
       return t("companyProfile.directory.railRemoteRule", "Employers on this page where more than half of their newest dated open roles are marked remote, over at least {{min}} roles read (up to {{max}}). Largest share first; the link shows their remote roles.", { min: n(REMOTE_MIN_READ), max: n(DIRECTORY_READ_MAX) });
     case "entry":
-      return t("companyProfile.directory.railEntryRule", "Employers on this page with at least {{min}} early-career roles among their newest dated open roles (up to {{max}} read), most first. Our classification of titles and stated years, so it can undercount.", { min: n(ENTRY_RAIL_MIN), max: n(DIRECTORY_READ_MAX) });
+      return t("companyProfile.directory.railEntryRule", "Employers on this page with at least {{min}} early-career roles among their newest dated open roles, over at least {{read}} roles read (up to {{max}}), most first. Our classification of titles and stated years, so it can undercount.", { min: n(ENTRY_RAIL_MIN), read: n(ENTRY_MIN_READ), max: n(DIRECTORY_READ_MAX) });
     case "bigtech":
       return t("companyProfile.directory.railBigTechRule", "The best-known employers we put in our Tech sector by hand (it includes telecoms and IT services), in our list's order.");
     default:
@@ -124,12 +124,17 @@ function RailSection({ rail, level }: { rail: Rail; level: 2 | 3 }) {
   }, []);
   useEffect(() => {
     measure();
+    // The list's own width can change without the window's (a font loading, a sidebar): watch the list.
+    const el = list.current;
+    const ro = typeof ResizeObserver === "function" && el ? new ResizeObserver(measure) : null;
+    if (ro && el) ro.observe(el);
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    return () => { ro?.disconnect(); window.removeEventListener("resize", measure); };
   }, [measure, rail.members.length, rail.state]);
   const scroll = (dir: 1 | -1) => {
     const el = list.current;
-    if (!el) return;
+    // At an end the button stays focusable (aria-disabled, never disabled, so focus is not lost) and does nothing.
+    if (!el || !(dir > 0 ? ends.forward : ends.back)) return;
     const by = Math.max(el.clientWidth * 0.85, 200) * dir;
     if (typeof el.scrollBy === "function") el.scrollBy({ left: by, behavior: reducedMotion() ? "auto" : "smooth" });
     else el.scrollLeft += by;
@@ -153,19 +158,20 @@ function RailSection({ rail, level }: { rail: Rail; level: 2 | 3 }) {
               <Info className="h-4 w-4" aria-hidden="true" />
             </button>
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-80 text-sm" data-rail-rule="">
+          <PopoverContent align="start" className="w-[min(20rem,calc(100vw-2rem))] text-sm" data-rail-rule="">
             {rule}
           </PopoverContent>
         </Popover>
-        <span id={ruleId} className="sr-only">{rule}</span>
+        {/* Hidden, so browse mode does not read it twice; aria-describedby still reads hidden text. */}
+        <span id={ruleId} hidden>{rule}</span>
         <div className="ml-auto hidden gap-1 sm:flex">
           <button
             type="button"
             aria-controls={listId}
             aria-label={t("companyProfile.directory.railScrollBack", "Scroll “{{title}}” back", { title })}
-            disabled={!ends.back}
+            aria-disabled={!ends.back}
             onClick={() => scroll(-1)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-40"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-default aria-disabled:opacity-40"
             data-rail-scroll="back"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -174,9 +180,9 @@ function RailSection({ rail, level }: { rail: Rail; level: 2 | 3 }) {
             type="button"
             aria-controls={listId}
             aria-label={t("companyProfile.directory.railScrollForward", "Scroll “{{title}}” forward", { title })}
-            disabled={!ends.forward}
+            aria-disabled={!ends.forward}
             onClick={() => scroll(1)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-40"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-default aria-disabled:opacity-40"
             data-rail-scroll="forward"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -187,6 +193,8 @@ function RailSection({ rail, level }: { rail: Rail; level: 2 | 3 }) {
         id={listId}
         ref={list}
         onScroll={measure}
+        // role="list": Safari drops a styled <ul>'s list role otherwise.
+        role="list"
         aria-labelledby={headingId}
         aria-describedby={ruleId}
         aria-busy={rail.state === "loading" || undefined}
@@ -230,9 +238,11 @@ function RailTile({ member, rail, lang, featured }: { member: RailMember; rail: 
     >
       <div className="flex min-w-0 items-center gap-3">
         <CompanyLogo name={row.name} tokens={row.scope} size="sm" />
-        <p className="min-w-0 truncate text-base font-semibold leading-snug text-foreground" data-rail-name="">{row.name}</p>
+        <p className="line-clamp-2 min-w-0 break-words text-base font-semibold leading-snug text-foreground" title={row.name} data-rail-name="">{row.name}</p>
       </div>
-      {row.open !== null ? (
+      {/* A FACT RAIL'S TILE PRINTS ITS RULE'S FIGURE, not the employer's whole count: its link opens
+          only the remote or early-career roles, so a big "1,200 open roles" would not be what it shows. */}
+      {rail.link === "roles" && row.open !== null ? (
         <p className="mt-3 flex items-baseline gap-1.5" data-rail-open="">
           <span className="text-2xl font-semibold leading-none tracking-tight tabular-nums text-foreground">{fmtCount(row.open, { lng: lang })}</span>{" "}
           <span className="text-sm text-muted-foreground">
@@ -240,7 +250,7 @@ function RailTile({ member, rail, lang, featured }: { member: RailMember; rail: 
           </span>
         </p>
       ) : null}
-      {noteText ? <p className="mt-2 text-meta text-muted-foreground" data-rail-note="">{noteText}</p> : null}
+      {noteText ? <p className="mt-3 text-sm font-medium text-foreground" data-rail-note="">{noteText}</p> : null}
       <div className="mt-auto pt-3">
         {/* THE WHOLE TILE IS THIS ONE LINK (stretched over it). */}
         <Link
