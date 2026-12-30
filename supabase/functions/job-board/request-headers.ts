@@ -6,7 +6,7 @@
 export const WORKDAY_ACCEPT_LANGUAGE = "en-US,en;q=0.9";
 const ENGLISH = { "Accept-Language": WORKDAY_ACCEPT_LANGUAGE };
 
-// Rationale: docs/job-board-index-notes.md#n2049-const-siteneedsenglish-new-map-string-bo
+// Rationale: docs/job-board-index-notes.md#n2049
 const siteNeedsEnglish = new Map<string, boolean>();
 const MEMO_CAP = 4096;
 
@@ -26,7 +26,7 @@ function remember(site: string, english: boolean): void {
   siteNeedsEnglish.set(site, english);
 }
 
-// Rationale: docs/job-board-index-notes.md#n2050-export-async-function-withworkdaylanguag
+// Rationale: docs/job-board-index-notes.md#n2050
 export async function withWorkdayLanguage(
   url: string,
   headers: HeadersInit | undefined,

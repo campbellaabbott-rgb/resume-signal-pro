@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n2012-export-const-board_pass_header-x-rb-pass
+// Rationale: docs/job-board-index-notes.md#n2012
 
 /** The request header a browser carries its pass in. Listed in job-board's CORS allow-list. */
 export const BOARD_PASS_HEADER = "x-rb-pass";
@@ -31,7 +31,7 @@ function sameHex(a: string, b: string): boolean {
   return d === 0;
 }
 
-// Rationale: docs/job-board-index-notes.md#n2013-export-async-function-signboardpass-serv
+// Rationale: docs/job-board-index-notes.md#n2013
 export async function signBoardPass(serviceKey: string, now = Date.now()): Promise<{ pass: string; expiresAt: string; ttlSeconds: number }> {
   const exp = Math.floor(now / 1000) + BOARD_PASS_TTL_S;
   const body = `v1.${exp}.${hexOf(crypto.getRandomValues(new Uint8Array(16)))}`;
@@ -53,7 +53,7 @@ export async function verifyBoardPass(pass: string, serviceKey: string, now = Da
   return sameHex(m[3], await sigOf(`v1.${m[1]}.${m[2]}`, serviceKey));
 }
 
-// Rationale: docs/job-board-index-notes.md#n2014-export-async-function-readboardpass
+// Rationale: docs/job-board-index-notes.md#n2014
 export async function readBoardPass(
   h: Headers, serviceKey: string, secret: string, now = Date.now(),
 ): Promise<{ state: PassState; id: string | null }> {
@@ -70,7 +70,7 @@ export async function passStateOf(h: Headers, serviceKey: string, secret: string
 
 type Siteverify = { success?: unknown; hostname?: unknown; "error-codes"?: unknown };
 
-// Rationale: docs/job-board-index-notes.md#n2015-export-async-function-boardpassaction
+// Rationale: docs/job-board-index-notes.md#n2015
 export async function boardPassAction(
   body: Record<string, unknown>,
   opts: { secret: string; serviceKey: string; remoteip: string; fetch?: typeof fetch; now?: number; timeoutMs?: number },

@@ -7,7 +7,7 @@ export const RANKED_TITLE_DEADLINE_MS = 4_000;
 
 export type RankedAnswer<T> = { data: T[] | null; error?: { code?: string; message?: string } | null };
 
-// Rationale: docs/job-board-index-notes.md#n2061-export-async-function-rankedwithdeadline
+// Rationale: docs/job-board-index-notes.md#n2061
 export async function rankedWithDeadline<T>(
   call: (titleOnly: boolean) => PromiseLike<RankedAnswer<T>>,
   budgetLeft: () => number,

@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1587-type-board-source-string-token-string
+// Rationale: docs/job-board-index-notes.md#n1587
 
 type Board = { source: string; token: string };
 
@@ -8,7 +8,7 @@ export function readersChanged(stored: Readonly<Record<string, number>> | null |
   return new Set([...Object.keys(now), ...Object.keys(s)].filter((v) => (now[v] ?? 0) !== (s[v] ?? 0)));
 }
 
-// Rationale: docs/job-board-index-notes.md#n1588-export-function-repointedtokens-twins-re
+// Rationale: docs/job-board-index-notes.md#n1588
 export function repointedTokens(twins: readonly string[], storedTwins: readonly string[] | null | undefined, sources: readonly Board[]): string[] {
   const seen = new Set(storedTwins ?? []);
   const out: string[] = [];
@@ -41,7 +41,7 @@ export function bootstrapSeed(i: {
   return { queue: [...out], repointed: a, unread: b, readerChanged: out.size - a - b };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1589-export-function-clearrepointedfailures-v
+// Rationale: docs/job-board-index-notes.md#n1589
 export function clearRepointedFailures(v: Record<string, unknown>, tokens: readonly string[], sourcesOf: (token: string) => readonly string[]): Record<string, unknown> | null {
   const keys = new Set(tokens.flatMap((t) => [t, ...sourcesOf(t).map((s) => `${s}:${t}`)]));
   let hit = false;

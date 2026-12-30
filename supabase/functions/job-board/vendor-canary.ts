@@ -121,6 +121,9 @@ export function rawItemCount(vendor: VendorKind, raw: unknown): number {
     case "jazzhr":
       // fetchJazzhr hands back { items } — the parsed list rows, pre-normalization.
       return Array.isArray(r.items) ? r.items.length : 0;
+    case "appvault":
+      // fetchAppvault hands back { items }, the API's rows before normalizing: rows read but none kept is drift.
+      return Array.isArray(r.items) ? r.items.length : 0;
     default:
       return 0;
   }

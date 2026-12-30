@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1606-the-listed-roles-past-the-window-by-age-band
+// Rationale: docs/job-board-index-notes.md#n1606
 
 /** Lists whose dates cannot size an older role: one undated band. */
 export const AGE_UNDATED_VENDORS: ReadonlySet<string> = new Set(["workday", "ukg", "paylocity"]);
@@ -83,7 +83,7 @@ export function agedStatus(v: unknown) {
   };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1609-the-federal-rows-that-carry-who-may-apply
+// Rationale: docs/job-board-index-notes.md#n1609
 type Who = { who_may_apply?: unknown; hiring_paths?: unknown };
 type FedCount = { read: number; labelled: number };
 /** The read or the stored row states who may apply, or a hiring path. */

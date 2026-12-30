@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n2055-export-const-role_aliases-record-string
+// Rationale: docs/job-board-index-notes.md#n2055
 export const ROLE_ALIASES: Record<string, string[]> = {
   swe: ["software engineer"],
   sde: ["software development engineer"],
@@ -36,7 +36,7 @@ export const ROLE_ALIASES: Record<string, string[]> = {
   devops: ["dev ops"],
   devsecops: ["dev sec ops"],
 
-  // Rationale: docs/job-board-index-notes.md#n1501-rep-representative
+  // Rationale: docs/job-board-index-notes.md#n1501
   rep: ["representative"],
   reps: ["representatives"],
   asst: ["assistant"],
@@ -102,7 +102,7 @@ export function roleAliasesFor(q: string): Record<string, string[]> {
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n2056-export-function-joincompoundrolewords-q
+// Rationale: docs/job-board-index-notes.md#n2056
 export function joinCompoundRoleWords(q: string): string {
   return String(q ?? "").split(/("[^"]*")/).map((part) => {
     if (part.startsWith('"')) return part;
@@ -118,15 +118,15 @@ export function joinCompoundRoleWords(q: string): string {
   }).join("");
 }
 
-// Rationale: docs/job-board-index-notes.md#n1502-const-phrase_to_abbrev-map-string-string
-// Rationale: docs/job-board-index-notes.md#n1503-const-phrase_to_abbrev-map-string-string
+// Rationale: docs/job-board-index-notes.md#n1502
+// Rationale: docs/job-board-index-notes.md#n1503
 const PHRASE_TO_ABBREV: Map<string, string[]> = (() => {
   const m = new Map<string, string[]>();
   for (const [abbrev, phrases] of Object.entries(ROLE_ALIASES)) {
     for (const phrase of phrases) {
       const key = phrase.toLowerCase();
       const cur = m.get(key) ?? [];
-      // Rationale: docs/job-board-index-notes.md#n1504-if-phrases-length-cur-includes-abbrev
+      // Rationale: docs/job-board-index-notes.md#n1504
       if (phrases.length === 1 && !cur.includes(abbrev)) cur.push(abbrev);
       m.set(key, cur);
     }
