@@ -1,4 +1,4 @@
--- lovable-cron-fallback-reviewed: no cron; this file schedules no job and changes none: it re-issues three analytics readers and adds three service-role-only functions (reviewed 2026-12-30, feat/1230-analytics-r6).
+-- lovable-cron-fallback-reviewed: no cron; this file schedules no job and changes none: it re-issues three analytics readers and the rollup's day marker and adds three service-role-only functions (reviewed 2026-12-30, feat/1230-analytics-r6).
 -- ANALYTICS ROUND 6: OUTCOMES CHECKED AGAINST THEIR OWN TABLES (owner
 -- 2026-12-27: "make sure it's accurate"; plan
 -- ~/.config/resumebooster/analytics-10-rounds-2026-12-27.md, round 6:
@@ -14,6 +14,11 @@
 --     and analytics_conversion counted every check_fit_* event; a refused,
 --     failed or unscored check is not a Check fit. Now check_fit_scored, the
 --     rule the Check fits card and the trend already used.
+--   * R6-03: analytics_mark_days stamped each row with clock_timestamp()
+--     before making the days distinct, so a batch with several events on one
+--     day could insert the same day twice and fail the writer ("ON CONFLICT DO
+--     UPDATE command cannot affect row a second time"). The days are made
+--     distinct first now.
 --   * New: analytics_outcomes_reconcile(p_from, p_to). Per outcome the
 --     dashboard shows (sign-ups, checkouts, purchases, Pro upgrades, Check
 --     fits, apply clicks, tracker rows, saves, email alerts, saved searches):
@@ -29,7 +34,7 @@
 -- function by name below, and none is on the client-callable list.
 --
 -- UNDO: re-run 20261228100000's three readers (analytics_searches,
--- analytics_insights, analytics_conversion); DROP FUNCTION
+-- analytics_insights, analytics_conversion) and analytics_mark_days; DROP FUNCTION
 -- analytics_outcomes_reconcile, analytics_outcome_row, analytics_outcome_failed.
 
 -- ── R6-01: a Check fit is a score that came back ─────────────────────────────
@@ -259,6 +264,23 @@ BEGIN
 END;
 $$;
 
+-- ── R6-03: a batch with several events on one day is marked once ────────────
+-- v2's analytics_mark_days took SELECT DISTINCT over (day, 1, clock_timestamp()).
+-- clock_timestamp() is read per row, so two instants of one day that were read
+-- a microsecond apart were two "distinct" rows for the same day, and the
+-- INSERT ... ON CONFLICT (day) DO UPDATE then failed with "ON CONFLICT DO UPDATE
+-- command cannot affect row a second time". The writer calls it for every
+-- batch, so a batch of a busy visit failed now and then: track-event answered
+-- 500 and the page sent it again (found by this round's test, one run in about
+-- seven). Now the days are made distinct first and stamped after.
+CREATE OR REPLACE FUNCTION public.analytics_mark_days(p_at timestamptz[])
+RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  INSERT INTO public.analytics_rollup_days AS d (day, dirty_n, dirty_at)
+  SELECT x.day, 1, clock_timestamp()
+    FROM (SELECT DISTINCT (t AT TIME ZONE public.analytics_owner_tz())::date AS day FROM unnest(p_at) AS t WHERE t IS NOT NULL) x
+  ON CONFLICT (day) DO UPDATE SET dirty_n = d.dirty_n + 1, dirty_at = excluded.dirty_at
+$$;
+
 -- ── the outcomes, each against its own table (round 6) ──────────────────────
 -- One row of the answer: what the dashboard counts, what the outcome's own
 -- table holds, the difference (dashboard − source, never hidden) and a status:
@@ -329,6 +351,10 @@ DECLARE
   pay_pro bigint;
   pay_refunded bigint;
   v_pay_err text;
+  ab_buy bigint;
+  ab_buy_test bigint;
+  ab_pro bigint;
+  ab_pro_test bigint;
   NO_TABLE constant text := 'the table is not in this database';
 BEGIN
   IF p_from IS NULL OR p_to IS NULL OR p_to <= p_from THEN RAISE EXCEPTION 'from must be before to'; END IF;
@@ -344,6 +370,7 @@ BEGIN
            count(*) FILTER (WHERE e.name = 'applied_marked') AS applied_marked,
            count(DISTINCT coalesce(nullif(e.props->>'stripeSessionId', ''), e.event_id::text)) FILTER (WHERE e.name = 'funnel:conversion_funnel.purchase_completed') AS purchases_seen,
            count(*) FILTER (WHERE e.name = 'funnel:conversion_funnel.purchase_completed') AS purchase_events,
+           count(DISTINCT e.props->>'stripeSessionId') FILTER (WHERE e.name = 'funnel:conversion_funnel.purchase_completed' AND e.props->>'stripeSessionId' LIKE 'cs\_test\_%') AS purchase_test_sessions,
            count(*) FILTER (WHERE e.name LIKE 'funnel:job\_board.alert\_sent\_%') AS alerts_sent,
            count(*) FILTER (WHERE e.name = 'funnel:job_board.alert_confirmed') AS alerts_confirmed,
            count(*) FILTER (WHERE e.name = 'saved_search_created') AS saved_searches
@@ -415,7 +442,7 @@ BEGIN
       END IF;
       out := out || jsonb_build_array(public.analytics_outcome_row('sign_up_events', 'Sign-ups the site recorded', 'events',
         v_ev.sign_up_members, s,
-        'members with a sign_up event in the range, each once (the conversion table and the sign-up journeys count these), Humans only',
+        'members with a sign_up event in the range, each once, Humans only (a sign_up event with no member, which the conversion table counts by browser, is in events without member)',
         CASE WHEN v_has_users THEN 'auth.users rows created in the range: an account made where the site was not recording (analytics declined, another app, the API) has no event' ELSE 'auth.users: ' || NO_TABLE END,
         jsonb_build_object('events', v_ev.sign_up_events, 'events_without_member', v_ev.sign_up_no_member,
                            'accounts_with_an_event', x1, 'accounts_without_an_event', s - x1)));
@@ -435,35 +462,46 @@ BEGIN
       END IF;
       out := out || jsonb_build_array(public.analytics_outcome_row('checkouts_card', 'Checkouts started card', 'card',
         CASE WHEN v_ex ? 'checkout_starts' THEN (SELECT coalesce(sum((x->>'starts')::bigint), 0)::bigint FROM jsonb_array_elements(v_ex->'checkout_starts') x) END, s,
-        'the Checkouts started table: its Starts column summed (at most 200 product and page rows)',
-        CASE WHEN s IS NOT NULL THEN 'checkout_starts rows created in the range' ELSE 'checkout_starts: ' || NO_TABLE END));
+        'the Checkouts started table: its Starts column summed (it lists at most 200 product and page rows)',
+        CASE WHEN s IS NOT NULL THEN 'checkout_starts rows created in the range' ELSE 'checkout_starts: ' || NO_TABLE END,
+        jsonb_build_object('list_cap', 200)));
     END IF;
   EXCEPTION WHEN OTHERS THEN
     out := out || jsonb_build_array(public.analytics_outcome_failed('checkouts_card', 'Checkouts started card', 'card', SQLERRM));
   END;
+  -- Purchases and Pro upgrades: the funnel table's rows counted from ab_test_events itself (the
+  -- Funnel events list shows them only among its 500 largest groups, where a few purchases sort last).
   BEGIN
-    IF v_ex_err IS NOT NULL THEN
-      out := out || jsonb_build_array(public.analytics_outcome_failed('purchases', 'Purchases (funnel events)', 'events', 'analytics_existing: ' || v_ex_err));
-      out := out || jsonb_build_array(public.analytics_outcome_failed('upgrades', 'Pro upgrades', 'events', 'analytics_existing: ' || v_ex_err));
-    ELSIF v_pay_err IS NOT NULL THEN
-      out := out || jsonb_build_array(public.analytics_outcome_failed('purchases', 'Purchases (funnel events)', 'events', 'webhook_events: ' || v_pay_err));
-      out := out || jsonb_build_array(public.analytics_outcome_failed('upgrades', 'Pro upgrades', 'events', 'webhook_events: ' || v_pay_err));
+    IF v_pay_err IS NOT NULL THEN
+      out := out || jsonb_build_array(public.analytics_outcome_failed('purchases', 'Purchases (funnel events)', 'events', 'webhook_events: ' || v_pay_err),
+                                      public.analytics_outcome_failed('upgrades', 'Pro upgrades', 'events', 'webhook_events: ' || v_pay_err));
     ELSE
+      ab_buy := NULL; ab_buy_test := NULL; ab_pro := NULL; ab_pro_test := NULL;
+      IF to_regclass('public.ab_test_events') IS NOT NULL THEN
+        EXECUTE $q$SELECT count(*) FILTER (WHERE test_name = 'conversion_funnel' AND variant = 'purchase_completed'),
+                          count(*) FILTER (WHERE test_name = 'conversion_funnel' AND variant = 'purchase_completed' AND metadata->>'stripeSessionId' LIKE 'cs\_test\_%'),
+                          count(*) FILTER (WHERE test_name = 'product_conversion' AND variant = 'pro'),
+                          count(*) FILTER (WHERE test_name = 'product_conversion' AND variant = 'pro' AND metadata->>'stripeSessionId' LIKE 'cs\_test\_%')
+                     FROM public.ab_test_events
+                    WHERE created_at >= $1 AND created_at < $2
+                      AND ((test_name = 'conversion_funnel' AND variant = 'purchase_completed') OR (test_name = 'product_conversion' AND variant = 'pro'))$q$
+          INTO ab_buy, ab_buy_test, ab_pro, ab_pro_test USING p_from, p_to;
+      END IF;
       out := out || jsonb_build_array(public.analytics_outcome_row('purchases', 'Purchases (funnel events)', 'events',
-        CASE WHEN v_ex ? 'ab_events' THEN (SELECT coalesce(sum((x->>'events')::bigint), 0)::bigint FROM jsonb_array_elements(v_ex->'ab_events') x
-                                            WHERE x->>'test_name' = 'conversion_funnel' AND x->>'variant' = 'purchase_completed') END,
-        pay_live,
-        'the Funnel events table: conversion_funnel purchase_completed rows (ab_test_events; the payment webhook and the success page write one per paid session)',
+        ab_buy, pay_live,
+        'conversion_funnel purchase_completed rows in ab_test_events in the range (the Funnel events table; the payment webhook and the success page write one per paid session), test-session rows included',
         CASE WHEN v_has_hooks THEN 'paid Stripe checkout sessions in webhook_events (checkout.session.completed or async_payment_succeeded, payment_status paid), one per session at its first paid event; test-mode sessions left out'
              ELSE 'webhook_events: ' || NO_TABLE END,
-        CASE WHEN v_has_hooks THEN jsonb_build_object('test_mode_left_out', pay_test, 'refunded_or_disputed_later', pay_refunded, 'one_time', pay_one_time) ELSE '{}'::jsonb END),
+        jsonb_build_object('test_session_rows', ab_buy_test,
+          'shown_in_funnel_table', CASE WHEN v_ex ? 'ab_events' THEN (SELECT sum((x->>'events')::bigint) FROM jsonb_array_elements(v_ex->'ab_events') x
+                                       WHERE x->>'test_name' = 'conversion_funnel' AND x->>'variant' = 'purchase_completed') END)
+          || CASE WHEN v_has_hooks THEN jsonb_build_object('test_mode_left_out', pay_test, 'refunded_or_disputed_later', pay_refunded, 'one_time', pay_one_time) ELSE '{}'::jsonb END),
         public.analytics_outcome_row('upgrades', 'Pro upgrades', 'events',
-        CASE WHEN v_ex ? 'ab_events' THEN (SELECT coalesce(sum((x->>'events')::bigint), 0)::bigint FROM jsonb_array_elements(v_ex->'ab_events') x
-                                            WHERE x->>'test_name' = 'product_conversion' AND x->>'variant' = 'pro') END,
-        pay_pro,
-        'the Funnel events table: product_conversion pro rows (the payment webhook writes one per paid Pro session)',
+        ab_pro, pay_pro,
+        'product_conversion pro rows in ab_test_events in the range (the payment webhook writes one per paid Pro session), test-session rows included',
         CASE WHEN v_has_hooks THEN 'paid Stripe sessions in webhook_events whose product is pro_subscription (checkout_starts, else the session''s own metadata); test mode left out'
-             ELSE 'webhook_events: ' || NO_TABLE END));
+             ELSE 'webhook_events: ' || NO_TABLE END,
+        jsonb_build_object('test_session_rows', ab_pro_test)));
     END IF;
   EXCEPTION WHEN OTHERS THEN
     out := out || jsonb_build_array(public.analytics_outcome_failed('purchases', 'Purchases (funnel events)', 'events', SQLERRM),
@@ -475,9 +513,9 @@ BEGIN
     ELSE
       out := out || jsonb_build_array(public.analytics_outcome_row('purchases_in_visits', 'Purchases the site recorded', 'events',
         v_ev.purchases_seen, pay_one_time,
-        'funnel:conversion_funnel.purchase_completed visitor events, one per Stripe session they name (the last step of Scan → checkout → purchase), Humans only: only a buyer whose success page loaded and who allows analytics',
+        'funnel:conversion_funnel.purchase_completed visitor events, one per Stripe session they name (the last step of Scan → checkout → purchase), Humans only, test sessions included: only a buyer whose success page loaded and who allows analytics',
         CASE WHEN v_has_hooks THEN 'paid one-time Stripe sessions (mode payment) in webhook_events, test mode left out' ELSE 'webhook_events: ' || NO_TABLE END,
-        jsonb_build_object('events', v_ev.purchase_events)));
+        jsonb_build_object('events', v_ev.purchase_events, 'test_sessions', v_ev.purchase_test_sessions)));
     END IF;
   EXCEPTION WHEN OTHERS THEN
     out := out || jsonb_build_array(public.analytics_outcome_failed('purchases_in_visits', 'Purchases the site recorded', 'events', SQLERRM));
@@ -655,6 +693,8 @@ REVOKE ALL ON FUNCTION public.analytics_insights(timestamp with time zone,timest
 GRANT EXECUTE ON FUNCTION public.analytics_insights(timestamp with time zone,timestamp with time zone,jsonb) TO service_role;
 REVOKE ALL ON FUNCTION public.analytics_conversion(timestamp with time zone,timestamp with time zone,jsonb,text,integer) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.analytics_conversion(timestamp with time zone,timestamp with time zone,jsonb,text,integer) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_mark_days(timestamp with time zone[]) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_mark_days(timestamp with time zone[]) TO service_role;
 DO $grants$
 DECLARE
   f regprocedure;
@@ -672,6 +712,7 @@ DO $check$
 DECLARE
   f regprocedure;
   r jsonb;
+  i integer;
 BEGIN
   FOR f IN SELECT p.oid::regprocedure FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
             WHERE n.nspname = 'public' AND p.proname LIKE 'analytics\_%' LOOP
@@ -685,6 +726,18 @@ BEGIN
                 AND p.prosrc LIKE '%LIKE ''check\_fit\%''%') THEN
     RAISE EXCEPTION 'self-check: a reader still counts every check_fit_* event as a Check fit';
   END IF;
+  -- R6-03: many instants of one day, read on a moving clock, mark that day once (written and undone here).
+  BEGIN
+    FOR i IN 1 .. 20 LOOP
+      PERFORM public.analytics_mark_days(ARRAY(SELECT '1990-01-01 12:00:00+00'::timestamptz + g * interval '1 second' FROM generate_series(1, 500) g));
+    END LOOP;
+    IF (SELECT dirty_n FROM public.analytics_rollup_days WHERE day = '1990-01-01') <> 20 THEN
+      RAISE EXCEPTION 'self-check: analytics_mark_days did not mark the day once per call';
+    END IF;
+    RAISE EXCEPTION 'r6-mark-days-selfcheck-rollback';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'r6-mark-days-selfcheck-rollback' THEN RAISE; END IF;
+  END;
   -- The reconciler answers every outcome for the last hour, and none fails.
   r := public.analytics_outcomes_reconcile(now() - interval '1 hour', now());
   IF jsonb_array_length(r->'outcomes') <> 16 THEN

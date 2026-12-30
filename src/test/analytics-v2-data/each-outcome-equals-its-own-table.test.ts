@@ -8,7 +8,8 @@
  * known differences (a second tab's sign_up, a robot's apply, a Stripe
  * redelivery, a test-mode session, an alert asked for twice), a reader that
  * fails, a capped table, and the client roles refused. R6-01: a refused,
- * failed or unscored check is not a Check fit in any reader.
+ * failed or unscored check is not a Check fit in any reader. R6-03: the
+ * writer's day marker never inserts one day twice.
  */
 import { describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
@@ -81,7 +82,8 @@ async function seeded(): Promise<PGlite> {
     [IN(6.9), IN(12), IN(13)]);
   const hook = (eid: string, type: string, at: string, payload: Record<string, unknown>) =>
     db.query(`INSERT INTO public.webhook_events (event_id, event_type, created_at, payload) VALUES ($1, $2, $3, $4::jsonb)`, [eid, type, at, JSON.stringify(payload)]);
-  // A paid, then redelivered (one session); B a paid Pro subscription named only by checkout_starts; C test mode;
+  // A paid, then a second paid event for the same session (Stripe's retry of a failed delivery is the same event id, so
+  // one row; two events naming one session must still be one purchase); B a paid Pro subscription named only by checkout_starts; C test mode;
   // D completed unpaid; E paid before the range, its async event inside it (not a purchase of this range).
   await hook("evt_1", "checkout.session.completed", IN(7), { id: "cs_test_A", payment_status: "paid", livemode: true, mode: "payment" });
   await hook("evt_2", "checkout.session.completed", IN(7.5), { id: "cs_test_A", payment_status: "paid", livemode: true, mode: "payment" });
@@ -126,7 +128,7 @@ describe("analytics_outcomes_reconcile", () => {
     // Checkouts and purchases.
     expect(pair(o.checkouts_card)).toEqual(["match", 3, 3, 0]);
     expect(pair(o.purchases)).toEqual(["match", 2, 2, 0]);
-    expect(o.purchases.extra).toMatchObject({ test_mode_left_out: 1, refunded_or_disputed_later: 1, one_time: 1 });
+    expect(o.purchases.extra).toMatchObject({ test_mode_left_out: 1, refunded_or_disputed_later: 1, one_time: 1, shown_in_funnel_table: 2, test_session_rows: 0 });
     expect(pair(o.upgrades)).toEqual(["match", 1, 1, 0]);
     expect(pair(o.purchases_in_visits)).toEqual(["match", 1, 1, 0]);
     // Check fits: two scores (the refused one is not a fit), and no table to recount.
@@ -162,14 +164,17 @@ describe("analytics_outcomes_reconcile", () => {
     const a = await reconcile(db);
     const o = byKey(a);
     expect(a.outcomes.map((x) => x.key)).toEqual(KEYS);
-    for (const k of ["sign_ups_card", "sign_ups_days", "checkouts_card", "purchases", "upgrades", "tracker_card", "email_alerts_card", "saved_searches_card"]) {
+    for (const k of ["sign_ups_card", "sign_ups_days", "checkouts_card", "tracker_card", "email_alerts_card", "saved_searches_card"]) {
       expect(o[k].status, k).toBe("failed");
       expect(o[k].error, k).toMatch(/analytics_existing/);
     }
     expect(o.saved_search_events.status).toBe("failed");
     expect(pair(o.applies)).toEqual(["differ", 2, 3, -1]);
     expect(pair(o.sign_up_events)).toEqual(["differ", 2, 3, -1]);
-    expect(a.summary.failed).toBe(9);
+    // Purchases and upgrades count ab_test_events themselves, so they still answer.
+    expect(pair(o.purchases)).toEqual(["match", 2, 2, 0]);
+    expect(o.purchases.extra.shown_in_funnel_table).toBeNull();
+    expect(a.summary.failed).toBe(7);
     await db.close();
   });
 
@@ -179,6 +184,20 @@ describe("analytics_outcomes_reconcile", () => {
       SELECT 'cs_' || g, 'p' || g, '/x' || g, $1::timestamptz FROM generate_series(1, 205) g`, [IN(3)]);
     const o = byKey(await reconcile(db));
     expect(pair(o.checkouts_card)).toEqual(["differ", 200, 205, -5]);
+    expect(o.checkouts_card.extra.list_cap).toBe(200);
+    await db.close();
+  });
+
+  it("purchases are counted from the funnel table itself, not from its 500-group list where a few purchases sort last; test-session rows are named", { timeout: 60_000 }, async () => {
+    const db = await freshDb();
+    await db.query(`INSERT INTO public.ab_test_events (test_name, variant, event_type, created_at)
+      SELECT 'client_error', 'e' || g, 'view', $1::timestamptz FROM generate_series(1, 510) g, generate_series(1, 2) k`, [IN(2)]);
+    await db.query(`INSERT INTO public.ab_test_events (test_name, variant, event_type, metadata, created_at) VALUES
+      ('conversion_funnel', 'purchase_completed', 'conversion', '{"stripeSessionId": "cs_live_1"}', $1),
+      ('conversion_funnel', 'purchase_completed', 'conversion', '{"stripeSessionId": "cs_test_2"}', $1)`, [IN(3)]);
+    const o = byKey(await reconcile(db));
+    expect(o.purchases.dashboard_n).toBe(2);
+    expect(o.purchases.extra).toMatchObject({ test_session_rows: 1, shown_in_funnel_table: null });
     await db.close();
   });
 
@@ -193,6 +212,22 @@ describe("analytics_outcomes_reconcile", () => {
     for (const fn of ["analytics_outcomes_reconcile(timestamptz,timestamptz)", "analytics_outcome_row(text,text,text,bigint,bigint,text,text,jsonb)", "analytics_outcome_failed(text,text,text,text)"]) {
       for (const role of ["anon", "authenticated"]) expect(await one<boolean>(db, `SELECT has_function_privilege('${role}', 'public.${fn}', 'EXECUTE') AS x`), `${role} ${fn}`).toBe(false);
       expect(await one<boolean>(db, `SELECT has_function_privilege('service_role', 'public.${fn}', 'EXECUTE') AS x`), fn).toBe(true);
+    }
+    await db.close();
+  });
+});
+
+describe("R6-03: a batch with many events on one day never fails the writer", () => {
+  it("marks the day once per call, however the clock moves between rows (v2 failed about one run in seven)", { timeout: 60_000 }, async () => {
+    const db = await freshDb();
+    for (let k = 0; k < 30; k++) {
+      await db.query("SELECT public.analytics_mark_days(ARRAY(SELECT $1::timestamptz + g * interval '1 second' FROM generate_series(1, 2000) g))", [IN(1)]);
+    }
+    expect(await one<number>(db, "SELECT dirty_n AS x FROM public.analytics_rollup_days WHERE day = '2026-03-02'")).toBe(30);
+    // And through the writer: forty events of one visit on one day, ten batches.
+    for (let k = 0; k < 10; k++) {
+      const r = await ingest(db, Array.from({ length: 40 }, (_, j) => ev(IN(1 + k * 0.01 + j * 0.0001), "page_view")));
+      expect(r.recorded).toBe(40);
     }
     await db.close();
   });

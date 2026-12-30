@@ -4,6 +4,7 @@
  */
 import { fmt, num, obj, partOf, rows, type PartState, type Row } from "./api";
 import { fillDays } from "./series";
+import { zoneDays, type Range } from "./range";
 
 export type PartStatus = "ok" | "failed" | "absent";
 
@@ -60,7 +61,12 @@ export interface Previous { overview?: unknown; existing?: unknown; errors?: Rec
  * (range.ts comparisonRange) the page reads itself; without it the "all"
  * answer's own previous/previous_existing parts are used.
  */
-export function kpisOf(all: Row, prev?: Previous, days?: { zone?: string[]; utc?: string[] }): Kpi[] {
+/**
+ * `days.tz` and `days.range` (R6-02, review M-3): a series the server counts in
+ * another zone than the page's (sign-ups: the owner's days) is laid on that
+ * zone's own days of the range, never on the page zone's list.
+ */
+export function kpisOf(all: Row, prev?: Previous, days?: { zone?: string[]; utc?: string[]; tz?: string; range?: Range }): Kpi[] {
   const ov = partOf(all, "overview"), ex = partOf(all, "existing"), ag = partOf(all, "agents");
   const o = ov.state === "ok" ? obj(ov.data) : null;
   const e = ex.state === "ok" ? obj(ex.data) : null;
@@ -70,6 +76,8 @@ export function kpisOf(all: Row, prev?: Previous, days?: { zone?: string[]; utc?
   const p = pv.state === "ok" ? obj(pv.data) : null;
   const pex = pe.state === "ok" ? obj(pe.data) : null;
   const fillZone = (data: Row[], key: string) => (days?.zone ? fillDays(data, days.zone, [key]).rows : data).map((d) => num(d[key]));
+  const fillIn = (tz: string, data: Row[], key: string) =>
+    days?.range && days.tz && days.tz !== tz ? fillDays(data, zoneDays(days.range, tz), [key]).rows.map((d) => num(d[key])) : fillZone(data, key);
   const fillUtc = (data: Row[], key: string) => (days?.utc ? fillDays(data, days.utc, [key]).rows : data).map((d) => num(d[key]));
   const daily = o ? rows(o.daily) : [];
   const field = (src: Row | null, k: string): number | null => (src && src[k] !== undefined && src[k] !== null ? num(src[k]) : null);
@@ -98,7 +106,7 @@ export function kpisOf(all: Row, prev?: Previous, days?: { zone?: string[]; utc?
     fromOverview("saves", "Jobs saved", "saves"),
     fromOverview("applies", "Apply clicks", "applies"),
     { key: "sign_ups", label: "Sign-ups", value: signUps && signUps.in_range !== undefined ? num(signUps.in_range) : null, previous: prevSignUps && prevSignUps.in_range !== undefined ? num(prevSignUps.in_range) : null,
-      series: signUps ? (signUpZone ? fillZone(rows(signUps.daily), "n") : fillUtc(rows(signUps.daily), "n")) : [], seriesBasis: signUpZone ? "zone" : "utc",
+      series: signUps ? (signUpZone ? fillIn(signUpZone, rows(signUps.daily), "n") : fillUtc(rows(signUps.daily), "n")) : [], seriesBasis: signUpZone ? "zone" : "utc",
       ...(signUpZone ? { seriesZone: signUpZone } : {}), good: "up", definition: DEFINITIONS.sign_ups, part: "existing", ...st(ex), filtered: false, scope: "range", ...cmp(pe) },
     { key: "interviews", label: "Interviews + offers", value: e && Array.isArray(e.tracker) ? trackerCount(e, ["interviewing", "offer"]) : null, previous: null, series: [], seriesBasis: null,
       good: "up", definition: DEFINITIONS.interviews, part: "existing", ...st(ex), filtered: false, scope: "all time", compare: "n/a" },

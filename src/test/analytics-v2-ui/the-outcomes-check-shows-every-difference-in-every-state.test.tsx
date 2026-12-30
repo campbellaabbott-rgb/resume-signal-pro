@@ -83,6 +83,16 @@ describe("the Outcomes panel in Data quality", () => {
     expect(p.querySelector("caption")?.textContent).toMatch(/difference/);
   });
 
+  it("a capped card list short of its table is said as a cap, not a reader fault; the panel's time is its own answer's", async () => {
+    const { container } = quality(answer([row("checkouts_card", "card", 200, 205, "differ", { list_cap: 200 })]));
+    await waitFor(() => expect(panel(container).querySelector("[data-outcomes-table]")).toBeTruthy());
+    const p = panel(container);
+    expect(text(p.querySelector('[data-outcome="checkouts_card"] [data-outcome-status]'))).toBe("differ (the card's list is capped)");
+    expect(p.querySelector("[data-outcomes-fault]")).toBeNull();
+    expect(text(p.querySelector("[data-outcomes-summary]"))).toMatch(/1 differ \(1 a capped list\)/);
+    expect(text(p.querySelector("[data-as-of]"))).toMatch(/Data as of/);
+  });
+
   it("one row that matches: no fault banner, the difference is 0", async () => {
     const { container } = quality(answer([row("sign_ups_card", "card", 0, 0, "match")]));
     await waitFor(() => expect(panel(container).querySelector("[data-outcomes-table]")).toBeTruthy());
@@ -126,7 +136,7 @@ describe("the Outcomes panel in Data quality", () => {
 
   it("slow: loading until it answers, and the rest of Data quality does not wait for it", async () => {
     const v: ViewState = { state: "loading", data: null, error: null, reload: () => undefined };
-    const { container } = render(<OutcomesCheck v={v} tz="America/New_York" at={null} />);
+    const { container } = render(<OutcomesCheck v={v} tz="America/New_York" />);
     expect(container.querySelector('#outcomes-check [data-state="loading"]')).toBeTruthy();
     cleanup();
     const never = server({ outcomes: () => new Promise(() => undefined) });
@@ -145,6 +155,14 @@ describe("R6-02: the Sign-ups card's sparkline is laid on the days the server co
     const k = kpisOf(all({ in_range: 2, tz: "America/New_York", daily: [{ day: "2026-12-26", n: 2 }] }), { off: true }, days).find((x) => x.key === "sign_ups")!;
     expect([k.seriesBasis, k.seriesZone, k.series]).toEqual(["zone", "America/New_York", [0, 2]]);
     expect(k.definition).toMatch(/owner's \(America\/New_York\)/);
+  });
+  it("a page in another zone: the owner's days of the range, so no sign-up falls off the line", () => {
+    // Tokyo midnight 1 Dec is 10:00 on 30 Nov in New York: the server's 30 Nov row is inside the range.
+    const range = { from: "2026-11-30T15:00:00.000Z", to: "2026-12-02T15:00:00.000Z" };
+    const k = kpisOf(all({ in_range: 3, tz: "America/New_York", daily: [{ day: "2026-11-30", n: 1 }, { day: "2026-12-02", n: 2 }] }), { off: true },
+      { zone: ["2026-12-01", "2026-12-02"], utc: ["2026-11-30", "2026-12-01", "2026-12-02"], tz: "Asia/Tokyo", range }).find((x) => x.key === "sign_ups")!;
+    expect(k.series).toEqual([1, 0, 2]);
+    expect(k.series.reduce((a, b) => a + b, 0)).toBe(k.value);
   });
   it("an older server names none (UTC days): the UTC days, as before", () => {
     const k = kpisOf(all({ in_range: 2, daily: [{ day: "2026-12-26", n: 2 }] }), { off: true }, days).find((x) => x.key === "sign_ups")!;

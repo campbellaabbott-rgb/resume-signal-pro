@@ -203,7 +203,7 @@ export function dayTotalsCheck(overview: Row, filled: Row[]): Array<{ key: strin
 }
 
 export function Overview({ all, loading, error, at, reload, compare, prev, days, utc, tz, q, invoke }: SectionProps) {
-  const kpis = useMemo(() => (all ? kpisOf(all, prev, { zone: days, utc }) : []), [all, prev, days, utc]);
+  const kpis = useMemo(() => (all ? kpisOf(all, prev, { zone: days, utc, tz, range: { from: q.from, to: q.to } }) : []), [all, prev, days, utc, tz, q.from, q.to]);
   const callouts = useMemo(() => (all ? calloutsOf(all, prev) : []), [all, prev]);
   const ov = partOf(all, "overview");
   const o = obj(all?.overview);
@@ -1194,7 +1194,7 @@ export function DataQuality({ all, loading, at, q, invoke, tz, now }: SectionPro
   return (
     <div className="space-y-4">
       <CaptureHealth all={all} loading={loading} at={at} tz={tz} now={now} />
-      <OutcomesCheck v={outcomes} tz={tz} at={at} />
+      <OutcomesCheck v={outcomes} tz={tz} />
       {silent.length ? (
         <div role="alert" className="rounded-xl border border-destructive bg-destructive/10 p-3 text-sm text-foreground" data-silent-banner>
           <strong className="font-semibold">Silent sources: </strong>
