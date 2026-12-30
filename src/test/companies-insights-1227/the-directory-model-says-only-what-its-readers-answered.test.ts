@@ -36,6 +36,8 @@ describe("reading a facts row", () => {
       places: [], newestAt: null, posted7d: null, posted7dCapped: false, payRange: null,
       // No entry_n in the row (a reader from before round 8): no count, never 0.
       entry: null,
+      // No trend_day / trend_n (a reader from before round 9): no trend.
+      trend: null,
     });
   });
 

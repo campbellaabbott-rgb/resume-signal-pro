@@ -12,6 +12,12 @@
  *               so every share says "of its N newest dated open roles".
  *   growth      get_company_growth: the RPC owns the verdict; only "grew" is
  *               ever said, a fall is never said (our own removals move it).
+ *   trend       the same reader's trend_day / trend_n (round 9): the open roles
+ *               our board served on seven days five apart, oldest first, or
+ *               nothing. The reader refuses a series with a gap, a board we
+ *               mostly did not read, a windowed read, any departure we cause
+ *               (untracked, dormant, backdated), and a fall larger than the
+ *               employer's own removals.
  * A missing fact is absent (undefined/null), never 0: a board with nothing
  * read shows no share at all.
  */
@@ -83,6 +89,46 @@ export interface BoardFacts {
   /** Roles read that the board's experience classifier put in the early-career ('entry') band:
    *  our reading of titles and stated years, never the employer's label; it can only undercount. */
   entry: number | null;
+  /** The open roles our board served on TREND_POINTS days TREND_STEP_DAYS apart, ending `endDay`
+   *  (oldest first), from the daily 02:30 UTC count; null when the reader refused or did not answer. */
+  trend: BoardTrend | null;
+}
+
+/** The trend's shape, as the migration's tr_ser CTE builds it (trend_day - 30, - 25, ..., trend_day). */
+export const TREND_POINTS = 7;
+export const TREND_STEP_DAYS = 5;
+export const TREND_SPAN_DAYS = (TREND_POINTS - 1) * TREND_STEP_DAYS;
+export interface BoardTrend { endDay: string; counts: number[] }
+
+/** A trend row read strictly: a day, and exactly TREND_POINTS whole non-negative counts, or nothing. */
+export function readTrend(day: unknown, counts: unknown): BoardTrend | null {
+  if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day.slice(0, 10)) || !Number.isFinite(Date.parse(day.slice(0, 10)))) return null;
+  if (!Array.isArray(counts) || counts.length !== TREND_POINTS) return null;
+  const xs = counts.map((c) => (typeof c === "number" ? c : typeof c === "string" && c.trim() !== "" ? Number(c) : NaN));
+  if (!xs.every((x) => Number.isInteger(x) && x >= 0)) return null;
+  return { endDay: day.slice(0, 10), counts: xs };
+}
+
+/** The calendar days the trend's counts were taken on, oldest first (YYYY-MM-DD, UTC). */
+export function trendDays(t: BoardTrend): string[] {
+  const end = Date.parse(`${t.endDay}T00:00:00Z`);
+  return t.counts.map((_, i) => new Date(end - (TREND_POINTS - 1 - i) * TREND_STEP_DAYS * 86_400_000).toISOString().slice(0, 10));
+}
+
+/** The plain direction of the two ends: a fact with its numbers, never a grade. */
+export function trendChange(t: BoardTrend): { from: number; to: number; change: number; direction: "up" | "down" | "flat" } {
+  const from = t.counts[0];
+  const to = t.counts[t.counts.length - 1];
+  const change = to - from;
+  return { from, to, change: Math.abs(change), direction: change > 0 ? "up" : change < 0 ? "down" : "flat" };
+}
+
+/** A group's trend: summed day by day only when every board answered one ending the same day. */
+export function sumTrends(parts: ReadonlyArray<BoardTrend | null>): BoardTrend | null {
+  if (parts.length === 0 || parts.some((p) => !p)) return null;
+  const ts = parts as BoardTrend[];
+  if (ts.some((p) => p.endDay !== ts[0].endDay)) return null;
+  return { endDay: ts[0].endDay, counts: ts[0].counts.map((_, i) => ts.reduce((s, p) => s + p.counts[i], 0)) };
 }
 
 /** A tile's shares and places print only over at least this many roles read. */
@@ -158,6 +204,8 @@ export function readFactsRow(raw: unknown): BoardFacts | null {
       const cur = typeof r.pay_currency === "string" && /^[A-Z]{3}$/.test(r.pay_currency) ? r.pay_currency : null;
       return read > 0 && cur && n && lo && hi && hi >= lo ? { currency: cur, n, lo, hi } : null;
     })(),
+    // Independent of the roles read: an undated board has a served count too.
+    trend: readTrend(r.trend_day, r.trend_n),
   };
 }
 
@@ -167,10 +215,11 @@ export function sumFacts(parts: Array<BoardFacts | undefined>): BoardFacts | nul
   const ps = parts as BoardFacts[];
   if (ps.length === 1) return ps[0];
   const read = ps.reduce((s, p) => s + p.read, 0);
+  const trend = sumTrends(ps.map((p) => p.trend ?? null));
   const opens = ps.map((p) => p.openN);
   const openN = opens.every((x): x is number => x !== null) ? opens.reduce((a, b) => a + b, 0) : null;
   const openAt = openN === null ? null : ps.map((p) => p.openAt).filter((x): x is string => !!x).sort()[0] ?? null;
-  if (read === 0) return { ...ps[0], read: 0, remote: null, hybrid: null, onsite: null, pay: null, topField: null, topFieldN: null, countries: [], fields: [], openN, openAt, places: [], newestAt: null, posted7d: null, posted7dCapped: false, payRange: null, entry: null };
+  if (read === 0) return { ...ps[0], read: 0, remote: null, hybrid: null, onsite: null, pay: null, topField: null, topFieldN: null, countries: [], fields: [], openN, openAt, places: [], newestAt: null, posted7d: null, posted7dCapped: false, payRange: null, entry: null, trend };
   const add = (k: "remote" | "hybrid" | "onsite" | "pay" | "entry") => (ps.every((p) => p.read === 0 || p[k] !== null) ? ps.reduce((s, p) => s + (p[k] ?? 0), 0) : null);
   const fields = new Map<string, number>();
   for (const p of ps) if (p.topField && p.topFieldN) fields.set(p.topField, (fields.get(p.topField) ?? 0) + p.topFieldN);
@@ -204,6 +253,7 @@ export function sumFacts(parts: Array<BoardFacts | undefined>): BoardFacts | nul
     pooled: true,
     // Medians do not add: a group states no posted-pay range.
     payRange: null,
+    trend,
     // The oldest read: the group's figures are true as of no later than it.
     readAt: stamps[0] ?? null,
   };
