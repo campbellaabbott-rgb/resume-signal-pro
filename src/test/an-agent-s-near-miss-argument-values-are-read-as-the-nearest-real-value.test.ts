@@ -6,7 +6,7 @@
  * connector calls in a week were refused for their arguments).
  *
  * The causes named there: category words outside the board's slugs (the
- * schema names none), experience sent as a title (lead, staff, director), a
+ * schema names none), experience sent as a title (lead, principal, director), a
  * fraction of maxAgeDays, and a U.S. state or a region sent as country.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -53,7 +53,7 @@ describe("experience: the board's own title rule", () => {
     const v = readFilterValues({ experience: "lead,mid" });
     expect(v.ok && v.values.experience).toBe("senior,mid");
   });
-  it.each(["manager", "boss", "any"])("%s stays refused, listing the four bands", (sent) => {
+  it.each(["manager", "boss", "any", "staff"])("%s stays refused, listing the four bands", (sent) => {
     const v = readFilterValues({ experience: sent });
     expect(v.ok).toBe(false);
     if (!v.ok) expect(err(v).message).toBe(`experience ${JSON.stringify(sent)} is not one this board files postings under. It takes: entry, mid, senior, expert.`);
@@ -64,7 +64,7 @@ describe("category: plain words read as the board's slug", () => {
   it.each([
     ["nursing", "healthcare"], ["Medical", "healthcare"], ["warehouse", "operations"], ["logistics", "operations"], ["supply chain", "operations"],
     ["hr", "people_hr"], ["Human Resources", "people_hr"], ["tech", "engineering"], ["software engineering", "engineering"],
-    ["data", "data_ai"], ["data science", "data_ai"], ["accounting", "finance"], ["customer service", "customer"], ["customer-support", "customer"],
+    ["data science", "data_ai"], ["accounting", "finance"], ["customer service", "customer"], ["customer-support", "customer"],
     ["retail", "hospitality_retail"], ["hospitality", "hospitality_retail"], ["teaching", "education"], ["cybersecurity", "security"],
     ["administrative", "admin"], ["ux", "design"], ["law", "legal"], ["research", "science"],
   ])("%s is read as %s", (sent, slug) => {
@@ -76,7 +76,7 @@ describe("category: plain words read as the board's slug", () => {
     const v = readFilterValues({ category: "nursing,medical,hr,warehouse" });
     expect(v.ok && v.values.category).toBe("healthcare,people_hr,operations");
   });
-  it.each(["gardening", "crypto", "misc stuff"])("%s stays refused, listing every slug", (sent) => {
+  it.each(["gardening", "crypto", "misc stuff", "data", "development"])("%s stays refused, listing every slug", (sent) => {
     const v = readFilterValues({ category: sent });
     expect(v.ok).toBe(false);
     if (!v.ok) {
@@ -104,9 +104,9 @@ describe("whole numbers", () => {
     expect(l.ok && l.args.maxAgeDays).toBe(n);
     expect(l.ok && l.lines[0]).toBe(`maxAgeDays ${JSON.stringify(sent)} was read as ${n}: it takes whole days, so the fraction was rounded up.`);
   });
-  it("maxYears rounds up, offset rounds down (never a skipped row)", () => {
+  it("maxYears and offset round down (at most 2.5 years is at most 2; never a skipped row)", () => {
     const l = readLenientSearchValues({ maxYears: 2.5, offset: 10.7 });
-    expect(l.ok && l.args).toMatchObject({ maxYears: 3, offset: 10 });
+    expect(l.ok && l.args).toMatchObject({ maxYears: 2, offset: 10 });
   });
   it.each([0, -1, 7, "7", "soon"])("maxAgeDays %j is left as sent (a whole number, or searchBody's refusal)", (sent) => {
     const l = readLenientSearchValues({ maxAgeDays: sent });

@@ -565,7 +565,7 @@ const SCOPED_VALUE_SYNONYMS: Readonly<Partial<Record<"workMode" | "employmentTyp
  */
 export const NEAREST_VALUE_SYNONYMS: Readonly<Record<"employmentType" | "experience" | "category", Readonly<Record<string, string>>>> = {
   experience: {
-    lead: "senior", staff: "senior", principal: "senior", sr: "senior", "sr.": "senior", senior_level: "senior",
+    lead: "senior", principal: "senior", sr: "senior", "sr.": "senior", senior_level: "senior",
     director: "expert", vp: "expert", vice_president: "expert", head: "expert", head_of: "expert",
     executive: "expert", exec: "expert", chief: "expert", c_level: "expert", c_suite: "expert",
     beginner: "entry", no_experience: "entry", new_grad: "entry", early_career: "entry", intermediate: "mid",
@@ -573,8 +573,8 @@ export const NEAREST_VALUE_SYNONYMS: Readonly<Record<"employmentType" | "experie
   employmentType: { seasonal: "temporary", freelance: "contract", freelancer: "contract", ft: "full_time", pt: "part_time" },
   category: {
     tech: "engineering", technology: "engineering", software: "engineering", software_engineering: "engineering",
-    software_development: "engineering", development: "engineering", developer: "engineering", programming: "engineering", engineer: "engineering",
-    data: "data_ai", ai: "data_ai", data_science: "data_ai", analytics: "data_ai", machine_learning: "data_ai", ml: "data_ai", artificial_intelligence: "data_ai",
+    software_development: "engineering", developer: "engineering", programming: "engineering", engineer: "engineering",
+    ai: "data_ai", data_science: "data_ai", analytics: "data_ai", machine_learning: "data_ai", ml: "data_ai", artificial_intelligence: "data_ai",
     ux: "design", ui: "design", ux_design: "design", ui_ux: "design", ux_ui: "design", graphic_design: "design", creative: "design",
     product_management: "product",
     advertising: "marketing", digital_marketing: "marketing",
@@ -888,8 +888,8 @@ export type LenientReading =
  * THE SEARCH TOOLS' VALUES, READ AS THE NEAREST REAL ONE AND SAID (lane
  * feat/1229-mcp-lenient-args). Run by the dispatcher after readToolArgs, on
  * search_jobs, debug_search and fit_resume, before anything is counted. PURE.
- * (1) A fraction of maxAgeDays or maxYears is rounded up (1.5 days is 2), of
- * offset down (never a skipped row); 0 and negatives are left for searchBody
+ * (1) A fraction of maxAgeDays is rounded up (1.5 days is 2), of maxYears and
+ * offset down (at most 1.5 years is at most 1; never a skipped row); 0 and negatives are left for searchBody
  * to refuse as before. (2) A country value the country reader refuses is read
  * entry by entry: a U.S. state is country US with the state as location (when
  * no location was sent; two states and no location are refused, one place
@@ -904,12 +904,16 @@ export type LenientReading =
 export function readLenientSearchValues(sent: Record<string, unknown>): LenientReading {
   const args: Record<string, unknown> = { ...sent };
   const lines: string[] = [];
-  for (const [name, up, unit] of [["maxAgeDays", true, "days"], ["maxYears", true, "years"], ["offset", false, "rows"]] as const) {
+  // maxYears rounds DOWN: the board keeps a row when its whole minYears <= maxYears,
+  // so "at most 1.5 years" is exactly "at most 1"; rounding up would admit 2-year roles.
+  for (const [name, up, unit] of [["maxAgeDays", true, "days"], ["maxYears", false, "years"], ["offset", false, "rows"]] as const) {
     const v = args[name];
     if (!isSent(v) || (typeof v !== "number" && typeof v !== "string")) continue;
     const n = Number(typeof v === "string" ? v.trim() : v);
     if (!Number.isFinite(n) || n <= 0 || Number.isInteger(n)) continue;
     const r = up ? Math.ceil(n) : Math.floor(n);
+    // maxYears 0.5 has no whole reading the board applies (it takes 1-20): left for searchBody's refusal.
+    if (name === "maxYears" && r < 1) continue;
     args[name] = r;
     lines.push(`${name} ${JSON.stringify(v)} was read as ${r}: it takes whole ${unit}, so the fraction was rounded ${up ? "up" : "down"}.`);
   }
@@ -966,7 +970,8 @@ export function readLenientSearchValues(sent: Record<string, unknown>): LenientR
       const codes = [...new Set(kept)];
       if (codes.length) args.country = codes.join(",");
       else delete args.country;
-      for (const l of said) lines.push(`${l}.`);
+      // One line per distinct reading: "TX,TX,TX…" is not a line per entry.
+      for (const l of said) if (!lines.includes(`${l}.`)) lines.push(`${l}.`);
     }
   }
 
@@ -974,7 +979,8 @@ export function readLenientSearchValues(sent: Record<string, unknown>): LenientR
     if (!isSent(args[name])) continue;
     for (const e of entriesOf(args[name])) {
       const v = nearestValueOf(e, name);
-      if (v && filterSpelling(e, name) === v) lines.push(`${name} ${JSON.stringify(e)} was read as ${JSON.stringify(v)}, the nearest value the board files postings under.`);
+      const line = `${name} ${JSON.stringify(e)} was read as ${JSON.stringify(v)}, the nearest value the board files postings under.`;
+      if (v && filterSpelling(e, name) === v && !lines.includes(line)) lines.push(line);
     }
   }
   return { ok: true, args, lines };
