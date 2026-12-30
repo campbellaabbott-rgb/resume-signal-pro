@@ -119,7 +119,7 @@ export function OutcomesCheck({ v, tz }: { v: ViewState; tz: string }) {
       {v.state === "loading" || v.state === "idle" ? <Loading rows={3} /> : v.state === "unavailable" ? (
         <Unavailable view="outcomes" text="Not available yet: the server does not offer the outcomes check (analytics-dashboard 2026-12-30.1 or later). This panel fills in by itself once it does." />
       ) : notApplied ? (
-        <Unavailable view="outcomes" text="Not available yet: the database does not hold analytics_outcomes_reconcile (migration 20261230150000 not applied)." />
+        <Unavailable view="outcomes" text="Not available yet: the database does not hold analytics_outcomes_reconcile (migration 20261230160000 not applied)." />
       ) : v.state === "failed" ? <Failed error={v.error ?? "failed"} onRetry={v.reload} /> : lines.length === 0 ? (
         <Empty text="The server checked no outcome for this range." />
       ) : (

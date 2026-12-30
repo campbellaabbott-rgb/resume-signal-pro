@@ -14,7 +14,7 @@ import { SUPABASE_DEFAULTS } from "../helpers/supabase-defaults";
 export const V1 = "20261227100000_every_touch_the_site_records_is_one_row_only_the_owner_reads.sql";
 export const V2 = "20261228100000_analytics_v2_every_number_checked.sql";
 /** Round 6: the Check fit rule (R6-01) and the outcomes reconciler. */
-export const R6 = "20261230150000_outcomes_checked_against_their_own_tables.sql";
+export const R6 = "20261230160000_outcomes_checked_against_their_own_tables.sql";
 export const sqlOf = (file: string): string => readFileSync(resolve(__dirname, "../../../supabase/migrations", file), "utf8");
 
 export const STAND_INS = `

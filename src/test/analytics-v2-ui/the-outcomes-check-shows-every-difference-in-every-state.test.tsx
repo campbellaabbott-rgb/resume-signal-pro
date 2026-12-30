@@ -131,7 +131,7 @@ describe("the Outcomes panel in Data quality", () => {
     cleanup();
     const b = renderAt("?s=quality", server({ outcomes: new DashboardError("analytics_outcomes_reconcile: Could not find the function public.analytics_outcomes_reconcile(p_from, p_to) in the schema cache", 502) }));
     await waitFor(() => expect(panel(b.container).querySelector('[data-state="unavailable"]')).toBeTruthy());
-    expect(text(panel(b.container))).toContain("20261230150000");
+    expect(text(panel(b.container))).toContain("20261230160000");
   });
 
   it("slow: loading until it answers, and the rest of Data quality does not wait for it", async () => {

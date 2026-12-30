@@ -601,7 +601,7 @@ Left open: the accounts branch's by-browser erase and export (round-4 review HIG
 
 ## Round 6: outcomes checked against their own tables (2026-12-30)
 
-Branch `feat/1230-analytics-r6`, on main after PR #196. Migration `20261230150000_outcomes_checked_against_their_own_tables.sql`
+Branch `feat/1230-analytics-r6`, on main after PR #196. Migration `20261230160000_outcomes_checked_against_their_own_tables.sql`
 (new; 20261228100000 is not edited). analytics-dashboard `2026-12-30.1`. track-event is unchanged.
 
 **The reader.** `analytics_outcomes_reconcile(p_from, p_to)` is service role only, revoked from PUBLIC, anon and

@@ -1,7 +1,7 @@
 /**
  * ROUND 6: EVERY OUTCOME THE DASHBOARD SHOWS, AGAINST ITS OWN TABLE.
  *
- * analytics_outcomes_reconcile (20261230150000) puts each outcome's dashboard
+ * analytics_outcomes_reconcile (20261230160000) puts each outcome's dashboard
  * number (read from the dashboard's own readers) beside a recount from the
  * outcome's own table, with the difference and what each side counts. These
  * cases hold every row to rows written here by hand: empty, a full range with
