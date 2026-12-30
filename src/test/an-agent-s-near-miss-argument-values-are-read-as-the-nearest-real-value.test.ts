@@ -39,7 +39,7 @@ describe("the table maps only to the board's own values", () => {
 
 describe("experience: the board's own title rule", () => {
   it.each([
-    ["lead", "senior"], ["Staff", "senior"], ["principal", "senior"], ["Sr.", "senior"],
+    ["lead", "senior"], ["principal", "senior"], ["Sr.", "senior"],
     ["director", "expert"], ["VP", "expert"], ["Vice President", "expert"], ["head of", "expert"], ["executive", "expert"], ["C-level", "expert"],
     ["new grad", "entry"], ["intermediate", "mid"],
   ])("%s is read as %s and said", (sent, band) => {
@@ -53,7 +53,7 @@ describe("experience: the board's own title rule", () => {
     const v = readFilterValues({ experience: "lead,mid" });
     expect(v.ok && v.values.experience).toBe("senior,mid");
   });
-  it.each(["manager", "boss", "any", "staff"])("%s stays refused, listing the four bands", (sent) => {
+  it.each(["manager", "boss", "any", "staff", "Staff"])("%s stays refused, listing the four bands", (sent) => {
     const v = readFilterValues({ experience: sent });
     expect(v.ok).toBe(false);
     if (!v.ok) expect(err(v).message).toBe(`experience ${JSON.stringify(sent)} is not one this board files postings under. It takes: entry, mid, senior, expert.`);
