@@ -18,6 +18,8 @@ import {
   liveVerdict,
   pageFacts,
   readLiveSample,
+  readinessVerdict,
+  statedFileFresh,
   spreadSample,
   switchAsCommitted,
 } from "../../scripts/google-for-jobs-clean-days.mjs";
@@ -79,6 +81,28 @@ describe("a clean day is the STOP rule's own test, mirrored", () => {
   });
 });
 
+describe("the readiness report and the --exclude-unmeasured condition", () => {
+  it("holds only on a bake that would mark pages up and found no invented value", () => {
+    expect(readinessVerdict({ at: "x", live: 474, wouldMark: 170, problems: [] }).ok).toBe(true);
+    expect(readinessVerdict({ at: "x", live: 474, wouldMark: 0, problems: [] }).ok).toBe(false);
+    expect(readinessVerdict({ at: "x", live: 474, wouldMark: 170, problems: [{ path: "/jobs/posting/a/b/c", wrong: ["invented field baseSalary"] }] }).message).toMatch(/invented field baseSalary/);
+    expect(readinessVerdict(null).ok).toBe(false);
+  });
+
+  it("the check file is fresh only with an open read within 36 h", () => {
+    const now = Date.parse("2026-12-30T12:00:00Z");
+    expect(statedFileFresh("/jobs/posting/greenhouse/a/1 2026-12-30T09:53Z open -\n", now).fresh).toBe(true);
+    expect(statedFileFresh("/jobs/posting/greenhouse/a/1 2026-12-27T09:53Z open -\n", now).fresh).toBe(false);
+    expect(statedFileFresh("# only comments\n", now)).toEqual({ fresh: false, newest: null });
+  });
+
+  it("a same-date pair counts once, a gap is named, and a future record fails", () => {
+    expect(cleanStreak([rec("2026-12-29"), rec("2026-12-30"), rec("2026-12-30")]).streak).toBe(2);
+    expect(historyVerdict([rec("2026-12-27"), rec("2026-12-30")], "2026-12-30").message).toMatch(/no record between 2026-12-27 and 2026-12-30/);
+    expect(historyVerdict([rec("2026-12-30"), rec("2026-12-31")], "2026-12-30").message).toMatch(/after 2026-12-30/);
+  });
+});
+
 describe("the live sample: apply links 20/20, dates the employer's, no JobPosting while off", () => {
   const page = (day: string | null, extra = "") =>
     `<html><head><meta name="robots" content="index, follow">${extra}</head><body>${day ? `<p>Posted ${day}, as stated by the employer.</p>` : ""}<a href="https://acme.example/jobs/1?a=1&amp;b=2" rel="noopener noreferrer nofollow">Apply on Acme's own site</a></body></html>`;
@@ -87,6 +111,9 @@ describe("the live sample: apply links 20/20, dates the employer's, no JobPostin
   it("reads what a page prints", () => {
     expect(pageFacts(page("2026-12-20"))).toEqual({ printed: "2026-12-20", applyUrl: "https://acme.example/jobs/1?a=1&b=2", noindex: false, jobPostings: 0 });
     expect(pageFacts(page("2026-12-20", `<script type="application/ld+json">{"@type":"JobPosting"}</script>`)).jobPostings).toBe(1);
+    expect(pageFacts(page("2026-12-20", `<script type="application/ld+json">{"@graph":[{"@type":["JobPosting"]}]}</script>`)).jobPostings).toBe(1);
+    expect(pageFacts(page("2026-12-20").replace('<meta name="robots" content="index, follow">', '<meta content="noindex" name="robots">')).noindex).toBe(true);
+    expect(pageFacts(page("2026-12-20"), "noindex").noindex).toBe(true);
   });
 
   it("holds only when every sampled posting is open, dated by its employer, indexable, and unmarked while off", () => {
@@ -127,9 +154,17 @@ describe("the live sample: apply links 20/20, dates the employer's, no JobPostin
 describe("the check is read-only and changes no switch", () => {
   const src = readFileSync(resolve(__dirname, "../../scripts/google-for-jobs-clean-days.mjs"), "utf8");
 
-  it("writes no file and sends no request but GET", () => {
-    expect(src).not.toMatch(/writeFileSync|appendFileSync|rmSync|unlinkSync/);
+  it("writes nothing but the CI artifact it downloads into a temporary folder and removes, and sends only GETs", () => {
+    expect(src).not.toMatch(/writeFileSync|appendFileSync|unlinkSync|renameSync/);
+    expect(src.match(/rmSync\(/g)).toHaveLength(1);
+    expect(src).toMatch(/const dir = mkdtempSync\(join\(tmpdir\(\), "g4j-clean-days-"\)\);[\s\S]*?finally \{\s*rmSync\(dir, \{ recursive: true, force: true \}\);/);
     expect(src).not.toMatch(/method:\s*["'](POST|PUT|PATCH|DELETE)/i);
+    expect(src).not.toMatch(/seo-switches\.ts["'`][^\n]*write|gh", \["(pr|issue|api|workflow)"/);
+  });
+
+  it("reads a CI run whatever its conclusion: an unjudged day fails the run and still uploads its history", () => {
+    expect(src).not.toMatch(/--status", "success"/);
+    expect(src).toMatch(/"--branch", "main"/);
   });
 
   it("reads the switch as committed, as section 98-r2 does", () => {

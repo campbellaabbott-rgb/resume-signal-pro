@@ -87,11 +87,15 @@ describe("one builder of JobPosting, one door to a page, and the switch on the d
     expect(bake).toMatch(/const ld = shape \? D\.postingJsonLd\(job, description, \{ site: SITE \}\) : null;/);
     expect(bake).toMatch(/jsonLd: \[\.\.\.\(ld \? \[ld\] : \[\]\), \{/);
     expect(bake).not.toMatch(/jsonLd: \[[^\]]*shape/);
-    const fn = postingMarkupReadiness.toString();
-    expect(fn).not.toMatch(/write|dist/);
-    const report = bake.slice(bake.indexOf("if (process.env.PRERENDER_G4J_REPORT)"), bake.indexOf("if (process.env.PRERENDER_G4J_REPORT)") + 400);
-    expect(report).toMatch(/writeFileSync\(resolve\(process\.env\.PRERENDER_G4J_REPORT\)/);
+    // The readiness pass returns counts; the one file it reaches is the report, refused under dist/.
+    const at = bake.indexOf("const reportPath = process.env.PRERENDER_G4J_REPORT");
+    expect(at).toBeGreaterThan(0);
+    const report = bake.slice(at, at + 900);
+    expect(report).toMatch(/reportPath\.startsWith\(`\$\{resolve\(dist\)\}\/`\)/);
+    expect(report).toMatch(/else if \(reportPath\) \{\s*try \{\s*writeFileSync\(reportPath,/);
     expect(report).not.toMatch(/join\(dist/);
+    // The variable is read in one line, the one that refuses dist/.
+    expect(bake.match(/process\.env\.PRERENDER_G4J_REPORT/g)?.length).toBe(2);
   });
 });
 

@@ -33,11 +33,12 @@ import {
   jobPostingShapeProblems,
   jobPostingsIn,
   jsonLdBlocks,
+  rawRowProblems,
   servedJobPostingProblems,
 } from "@/components/jobs/posting-markup-guard";
 import * as guard from "@/components/jobs/posting-markup-guard";
 import { JOB_POSTING_MARKUP } from "@/config/seo-switches";
-import { bakePostingPage, postingMarkupReadiness, postingMarkupReadinessLine } from "../../scripts/prerender-seo.mjs";
+import { bakePostingPage, postingMarkupReadiness, postingMarkupReadinessLine, withUnreadWithheld } from "../../scripts/prerender-seo.mjs";
 import { skipWithoutDist } from "./helpers/built-output";
 
 const SITE = "https://resumebooster.work";
@@ -95,10 +96,14 @@ describe("every shape the producer writes passes the guard", () => {
     expect(marked.length).toBeGreaterThanOrEqual(15);
   });
 
+  // The variants the producer gives no markup, pinned so none passes by having no shape.
+  const NO_SHAPE = new Set<string>([]);
   for (const [name, over] of Object.entries(VARIANTS)) {
-    it(`${name}: no problem, every required field present`, () => {
+    it(`${name}: ${NO_SHAPE.has(name) ? "no markup" : "no problem, every required field present"}`, () => {
       const r = row(over);
       const ld = shape(r);
+      if (NO_SHAPE.has(name)) return expect(ld).toBeNull();
+      expect(ld, "this variant is marked up").toBeTruthy();
       if (!ld) return;
       expect(problems(ld, r)).toEqual([]);
       const cov = jobPostingCoverage(ld);
@@ -194,8 +199,25 @@ describe("the guard fails every invented value", () => {
   }
 
   it("fails markup on a posting its employer's feed no longer serves, or past its window", () => {
-    expect(problems(base, { ...r, missingSince: "2026-12-29T00:00:00Z" }).join(" ")).toMatch(/refuses|no longer serves/);
-    expect(problems(base, { ...r, postedAt: "2026-11-01T00:00:00Z" }).join(" ")).toMatch(/refuses|already past|not the employer's stated date/);
+    const gone = problems(base, { ...r, missingSince: "2026-12-29T00:00:00Z" });
+    expect(gone).toContain("markup on a posting its employer's feed no longer serves");
+    expect(gone.some((p) => /runs past the row's own end \(2026-12-29/.test(p))).toBe(true);
+    const old = problems(base, { ...r, postedAt: "2026-11-01T00:00:00Z" });
+    expect(old.some((p) => /datePosted "2026-12-20" is not the row's own posted day \(2026-11-01\)/.test(p))).toBe(true);
+  });
+
+  it("the raw-row half catches what a shared helper could get wrong, with no helper of the producer's", () => {
+    // A window that forgot the employer's own end date.
+    const ended = { ...r, employerValidThrough: "2027-01-02" };
+    expect(rawRowProblems(base, ended, DESC, NOW).some((p) => /runs past the row's own end \(2027-01-02/.test(p))).toBe(true);
+    // A type guessed from the description, not stated and not in the title.
+    expect(rawRowProblems({ ...base, employmentType: "PART_TIME" }, r, DESC, NOW).join(" ")).toMatch(/neither the stated type nor a word in the employer's title/);
+    // Text that is not the employer's.
+    expect(rawRowProblems({ ...base, description: `${base.description} Apply today through Resume Booster for the best pay in town now` }, r, DESC, NOW).join(" ")).toMatch(/not the employer's/);
+    // TELECOMMUTE on a remote row with no vendor flag.
+    const labelRemote = { ...r, workMode: "remote", location: "Remote - US" };
+    expect(rawRowProblems({ ...base, jobLocationType: "TELECOMMUTE" }, labelRemote, DESC, NOW).join(" ")).toMatch(/did not flag remote/);
+    expect(rawRowProblems(base, r, DESC, NOW)).toEqual([]);
   });
 });
 
@@ -215,11 +237,12 @@ describe("a closed or expired posting has no markup to carry", () => {
       { r: row({ postedAt, id: "greenhouse:acmehealth:4012346", employmentType: "full_time" }), unread: false },
       { r: row({ postedAt, id: "workday:acme~wd5~Careers:JR9", token: "acme~wd5~Careers", source: "workday", location: "USA - CO - Denver" }), unread: true },
       { r: row({ postedAt, id: "greenhouse:acmehealth:4012347", agency: true }), unread: false },
-    ].map(({ r, unread }) => ({ page: bakePostingPage(r, DESC, { D, SITE, carried: true }), description: DESC, unread }));
+    ].map(({ r, unread }) => ({ page: withUnreadWithheld(bakePostingPage(r, DESC, { D, SITE, carried: true }), unread), description: DESC, unread }));
     const rd = postingMarkupReadiness(entries, { D, SITE });
     expect(rd.live).toBe(3);
-    expect(rd.wouldMark).toBe(JOB_POSTING_MARKUP ? 3 : 2);
-    expect(rd.withheld.unread).toBe(JOB_POSTING_MARKUP ? 0 : 1);
+    // The unread Workday page is withheld on either side of the switch.
+    expect(rd.wouldMark).toBe(2);
+    expect(rd.withheld.unread).toBe(1);
     expect(rd.coverage.title).toBe(rd.wouldMark);
     expect(rd.coverage.employmentType).toBe(1);
     expect(rd.coverage.baseSalary ?? 0).toBe(0);

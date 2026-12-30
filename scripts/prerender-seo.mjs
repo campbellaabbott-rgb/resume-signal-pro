@@ -669,9 +669,10 @@ export function postingMarkupReadiness(entries, { D, SITE, now = new Date() }) {
     if (!page?.live) continue;
     out.live++;
     if (page.ld) out.marked++;
-    const would = page.ld ?? (page.switchedOff && page.shape && !unread ? page.shape : null);
+    // The unread-Workday rule holds on either side of the switch.
+    const would = unread ? null : page.ld ?? (page.switchedOff && page.shape ? page.shape : null);
     if (!would) {
-      if (page.switchedOff && page.shape && unread) out.withheld.unread++;
+      if (unread && (page.ld || (page.switchedOff && page.shape))) out.withheld.unread++;
       else if (page.unread) out.withheld.unread++;
       else if (page.nameRefused) out.withheld.name++;
       else out.withheld.country++;
@@ -6428,9 +6429,12 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     if (g4jReadiness.problems.length) console.error(`${line}: ${g4jReadiness.problems.slice(0, 20).map((r) => `${r.path}: ${r.wrong.join("; ")}`).join(" | ")}`);
     else console.log(line);
     // A file outside dist/, never served (as PRERENDER_NAME_GATE_REPORT is).
-    if (process.env.PRERENDER_G4J_REPORT) {
+    // Never under dist/: the report quotes markup values and is not a page.
+    const reportPath = process.env.PRERENDER_G4J_REPORT ? resolve(process.env.PRERENDER_G4J_REPORT) : null;
+    if (reportPath && (reportPath === resolve(dist) || reportPath.startsWith(`${resolve(dist)}/`))) console.warn(`[prerender-seo] PRERENDER_G4J_REPORT points under dist/ (${reportPath}): not written, a report is never served`);
+    else if (reportPath) {
       try {
-        writeFileSync(resolve(process.env.PRERENDER_G4J_REPORT), JSON.stringify({ at: new Date().toISOString(), switchOn: D.JOB_POSTING_MARKUP !== false, ...g4jReadiness }, null, 2));
+        writeFileSync(reportPath, JSON.stringify({ at: new Date().toISOString(), switchOn: D.JOB_POSTING_MARKUP !== false, ...g4jReadiness }, null, 2));
       } catch (e) {
         console.warn(`[prerender-seo] could not write the Google for Jobs readiness report: ${e?.message ?? e}`);
       }

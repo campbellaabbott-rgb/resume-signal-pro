@@ -11,11 +11,16 @@
  *
  * TWO READS:
  *   - jobPostingProblems(ld, row, description): the markup against the row it
- *     was built from. Every value must be derivable from the row: the title the
- *     employer typed, the employer's own description, the employer's own date,
- *     the employer's own end date or the board's 30-day window (whichever ends
- *     first), the hiring system's own remote field, the employer's stated job
- *     type. A key this module does not know is an invented field.
+ *     was built from, in two layers. (a) INDEPENDENT OF THE PRODUCER: each
+ *     value is re-derived from the raw row with no helper postingJsonLdShape
+ *     uses (rawRowProblems): datePosted is the row's own postedAt day (or
+ *     today, never later); validThrough ends no later than that day + 30, the
+ *     employer's own end date and the day the feed dropped the posting; every
+ *     employmentType is the stated type or a word in the employer's own title;
+ *     TELECOMMUTE stands only on a remote row the hiring system flagged; the
+ *     description is a slice of the employer's text. (b) The producer's exact
+ *     values, so drift between the two shows. A key this module does not know
+ *     is an invented field.
  *   - servedJobPostingProblems(ld, html): the markup a baked page serves,
  *     against the page under it (the date it prints, the place it prints, the
  *     Remote word). The built-output guard reads every posting page with it.
@@ -160,10 +165,10 @@ export function jobPostingProblems(
   const out = jobPostingShapeProblems(ld);
   if (!isObj(ld)) return out;
   const now = opts.now ?? new Date();
+  for (const p of rawRowProblems(ld, row, description, now)) if (!out.includes(p)) out.push(p);
   const job = postingMarkupGate(row, description, { now });
   if (!job) return [...out, "markup for a row the bake's gate refuses"];
-  if (!job.postedAt) return [...out, "markup for a row with no date its employer stated"];
-  if (row.missingSince) out.push("markup on a posting its employer's feed no longer serves");
+  if (!job.postedAt) return out;
   const want = (k: string, v: unknown, why: string) => {
     if (JSON.stringify(ld[k]) !== JSON.stringify(v)) out.push(`${k} ${JSON.stringify(ld[k])} is not ${why} (${JSON.stringify(v)})`);
   };
@@ -176,7 +181,6 @@ export function jobPostingProblems(
   if (through === null) {
     if ("validThrough" in ld) out.push("validThrough with no window to state");
   } else want("validThrough", `${through}T23:59:59+00:00`, "the employer's end date or the board's window, whichever ends first");
-  if (typeof ld.validThrough === "string" && ld.validThrough.slice(0, 10) < now.toISOString().slice(0, 10)) out.push("validThrough already past: an expired posting is marked up");
   const employer = postingEmployer(job);
   const org = ld.hiringOrganization;
   if (isObj(org) && org.name !== employer) out.push(`hiringOrganization ${JSON.stringify(org.name)} is not the employer the page names (${JSON.stringify(employer)})`);
@@ -199,7 +203,76 @@ export function jobPostingProblems(
   const types = postingEmploymentTypes(job, typeof description === "string" ? jdTextOnce(description).trim() : "");
   const got = asList(ld.employmentType);
   if (JSON.stringify(got) !== JSON.stringify(types)) out.push(`employmentType ${JSON.stringify(got)} is not what the employer stated (${JSON.stringify(types)})`);
+  return out;
+}
+
+/** The schema job types the stated type can name, read without the producer's table. */
+const STATED_TYPE: Record<string, string> = {
+  full_time: "FULL_TIME", "full time": "FULL_TIME", "full-time": "FULL_TIME", fulltime: "FULL_TIME",
+  part_time: "PART_TIME", "part time": "PART_TIME", "part-time": "PART_TIME", parttime: "PART_TIME",
+  contract: "CONTRACTOR", contractor: "CONTRACTOR", temporary: "TEMPORARY", temp: "TEMPORARY", seasonal: "TEMPORARY",
+  intern: "INTERN", internship: "INTERN", per_diem: "PER_DIEM", "per diem": "PER_DIEM", volunteer: "VOLUNTEER",
+};
+/** The job types the employer's own title words can justify (a superset of what the producer reads). */
+const TITLE_TYPE: [RegExp, string][] = [
+  [/\bcontract(?:or)?\b/i, "CONTRACTOR"],
+  [/\b(?:seasonal|temporary|temp)\b/i, "TEMPORARY"],
+  [/\bintern(?:ship)?s?\b|\bco-?op\b|\bpraktikum\b|\bstagiaire\b|\bstage\b/i, "INTERN"],
+  [/\bpart[\s-]?time\b/i, "PART_TIME"],
+  [/\bfull[\s-]?time\b/i, "FULL_TIME"],
+  [/\bper[\s-]?diem\b|\bprn\b/i, "PER_DIEM"],
+];
+/** Text compared as text: the common entities decoded, the feed's stray "undefined" lines out, spaces collapsed, case folded. */
+const plain = (s: string) =>
+  s
+    .replace(/&#(\d+);/g, (_m, d) => String.fromCodePoint(Number(d)))
+    .replace(/&#x([0-9a-f]+);/gi, (_m, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
+    .replace(/^[ \t]*undefined[ \t]*$/gm, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+
+/**
+ * THE MARKUP AGAINST THE RAW ROW, WITH NO HELPER THE PRODUCER USES: the
+ * independent half of jobPostingProblems, so a bug in a shared helper (a
+ * window that forgets the employer's end date, a type guessed from a
+ * description) is still caught.
+ */
+export function rawRowProblems(ld: Record<string, unknown>, row: PostingRow, description: string | null | undefined, now: Date): string[] {
+  const out: string[] = [];
+  const today = now.toISOString().slice(0, 10);
+  const posted = typeof row.postedAt === "string" && /^\d{4}-\d{2}-\d{2}/.test(row.postedAt) ? row.postedAt.slice(0, 10) : null;
+  if (!posted) return ["markup for a row with no date its employer stated"];
+  const wantPosted = posted > today ? today : posted;
+  if (ld.datePosted !== wantPosted) out.push(`datePosted ${JSON.stringify(ld.datePosted)} is not the row's own posted day (${wantPosted})`);
+  const ends = [addDays(wantPosted, BOARD_FRESH_WINDOW_DAYS)];
+  if (typeof row.employerValidThrough === "string" && /^\d{4}-\d{2}-\d{2}/.test(row.employerValidThrough)) ends.push(row.employerValidThrough.slice(0, 10));
+  if (typeof row.missingSince === "string" && /^\d{4}-\d{2}-\d{2}/.test(row.missingSince)) ends.push(row.missingSince.slice(0, 10));
+  const latest = ends.reduce((a, b) => (b < a ? b : a));
+  const vt = typeof ld.validThrough === "string" ? ld.validThrough.slice(0, 10) : null;
+  if (vt && vt > latest) out.push(`validThrough ${vt} runs past the row's own end (${latest}: posted + ${BOARD_FRESH_WINDOW_DAYS}, the employer's end date, the day the feed dropped it)`);
+  if (vt && vt < today) out.push("validThrough already past: an expired posting is marked up");
+  if (row.missingSince) out.push("markup on a posting its employer's feed no longer serves");
+  const stated = row.employmentType ? STATED_TYPE[String(row.employmentType).toLowerCase().replace(/\s+/g, " ").trim()] : undefined;
+  const title = String(row.title ?? "");
+  for (const t of asList(ld.employmentType)) {
+    if (t === stated) continue;
+    if (TITLE_TYPE.some(([re, type]) => type === t && re.test(title))) continue;
+    out.push(`employmentType ${JSON.stringify(t)} is neither the stated type nor a word in the employer's title`);
+  }
+  if (ld.jobLocationType === "TELECOMMUTE" && !(row.workMode === "remote" && row.workModeSource === "vendor")) out.push("TELECOMMUTE on a row the hiring system did not flag remote");
   if ("baseSalary" in ld) out.push("baseSalary (owner decision SEO-016: pay is never in the markup)");
+  if (typeof ld.description === "string" && typeof description === "string") {
+    // Every line of the markup's description is a line of the employer's text
+    // (the producer only drops whole lines: a repeated paragraph, "undefined").
+    const src = plain(description);
+    for (const line of ld.description.split("\n")) {
+      const l = plain(line);
+      if (l && !src.includes(l)) { out.push(`description carries text that is not the employer's ("${l.slice(0, 80)}")`); break; }
+    }
+  }
+  if (isObj(ld.hiringOrganization) && !nonEmpty(row.company)) out.push("hiringOrganization on a row that names no employer");
   return out;
 }
 
@@ -246,23 +319,29 @@ export function jobPostingsIn(html: string): Record<string, unknown>[] {
 
 /**
  * THE MARKUP A BAKED PAGE SERVES, AGAINST THE PAGE UNDER IT. The page prints
- * "Posted YYYY-MM-DD, as stated by the employer", its employer and place line
- * ("— Remote" where the row is remote): the markup may not claim more.
+ * "Posted YYYY-MM-DD, as stated by the employer" and, right under its h1, its
+ * employer and place line ("— Remote" where the row is remote): the markup
+ * may not claim more. `opts.buildDay` is the day the page was built: a
+ * datePosted one day before the printed date is the clamp only when the
+ * printed date is after it.
  */
-export function servedJobPostingProblems(ld: unknown, html: string): string[] {
+export function servedJobPostingProblems(ld: unknown, html: string, opts: { buildDay?: string } = {}): string[] {
   const out = jobPostingShapeProblems(ld);
   if (!isObj(ld)) return out;
   const text = String(html);
   const printed = /Posted (\d{4}-\d{2}-\d{2}), as stated by the employer/.exec(text)?.[1] ?? null;
+  const clampOk = (d: string) => (opts.buildDay ? printed! > opts.buildDay && d === opts.buildDay : d === addDays(printed!, -1));
   if (!printed) out.push("the page prints no employer-stated date");
   else if (typeof ld.datePosted === "string" && ld.datePosted > printed) out.push(`datePosted ${ld.datePosted} is later than the date the page prints (${printed})`);
-  // One day earlier is the clamp (postingDatePosted): an employer's
-  // "tomorrow" is marked up as the bake's today. Anything earlier is not the
-  // employer's date.
-  else if (typeof ld.datePosted === "string" && ld.datePosted < addDays(printed, -1)) out.push(`datePosted ${ld.datePosted} is earlier than the date the page prints (${printed})`);
-  if (/name=["']robots["'][^>]*noindex/i.test(text)) out.push("JobPosting on a noindex page");
+  else if (typeof ld.datePosted === "string" && ld.datePosted < printed && !clampOk(ld.datePosted)) out.push(`datePosted ${ld.datePosted} is earlier than the date the page prints (${printed})`);
+  if (opts.buildDay && typeof ld.validThrough === "string" && ld.validThrough.slice(0, 10) < opts.buildDay) out.push("validThrough already past when the page was built");
+  if (/<meta[^>]+name=["']robots["'][^>]*noindex|<meta[^>]+content=["'][^"']*noindex[^"']*["'][^>]+name=["']robots["']/i.test(text)) out.push("JobPosting on a noindex page");
   if (/This posting is no longer listed|This posting no longer has a page of its own/.test(text)) out.push("JobPosting on a closed or retired posting's page");
-  if (ld.jobLocationType === "TELECOMMUTE" && !/ — Remote<\/p>/.test(text)) out.push("TELECOMMUTE on a page that does not say Remote");
+  // The posting's own line: the first paragraph after its h1.
+  const ownLine = /<\/h1>\s*<p>([\s\S]*?)<\/p>/.exec(text)?.[1] ?? "";
+  if (ld.jobLocationType === "TELECOMMUTE" && !/ — Remote$/.test(ownLine.trim())) out.push("TELECOMMUTE on a page whose own line does not say Remote");
+  const org = isObj(ld.hiringOrganization) ? ld.hiringOrganization.name : null;
+  if (typeof org === "string" && ownLine && !ownLine.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').startsWith(org)) out.push(`hiringOrganization ${JSON.stringify(org)} is not the employer the page names`);
   if (/"baseSalary"/.test(text)) out.push("baseSalary somewhere on the page");
   return out;
 }
