@@ -11,7 +11,7 @@
 --
 -- 1. The function must be in the catalogue; when it is missing nothing is
 --    changed and the file stops.
--- 2. client_callable_census() is re-issued whole from 20261113101000 with
+-- 2. client_callable_census() is re-issued whole from 20261227150000 with
 --    that one row added to its signed-in list. Every other entry is
 --    20261113101000's, letter for letter.
 --    src/test/helpers/client-callable-allowlist.ts names the caller beside it.
@@ -109,6 +109,7 @@ AS $census$
         'public.get_board_flow(integer)',
         'public.get_board_vendor_counts()',
         'public.get_company_claim_status(text)',
+        'public.get_company_directory_facts(text[],text,text[])',
         'public.get_company_fill_curve(text[])',
         'public.get_company_financials(text)',
         'public.get_company_growth(text[])',
