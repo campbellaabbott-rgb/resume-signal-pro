@@ -1,0 +1,412 @@
+{
+ "build": "2026-09-09.123",
+ "readOn": "2026-12-30",
+ "base": {
+  "ref": "feat/1230-free-jobs-r4",
+  "commit": "8ed6a5f98",
+  "catalogSize": 44628,
+  "appendedAfter": "appvault:jobs.parklandcareers.com"
+ },
+ "why": "Owner, 2026-12-30: \"We need to add more startup and corporate jobs\". Round 1 (~/.config/resumebooster/startup-corporate-1230/round1.md) checked 1,303 employers from ten lists (YC, Forbes AI 50, unicorns, Fortune 500 / S&P 500, FTSE 100, DAX 40, CAC 40, Global 50) against the catalogue and resolved each missing one to the board its own careers page links. Round 2 re-read every add, repoint and prune once on 2026-12-30 (r2/probe-r2*.json, one reader per vendor host, >=1.1 s apart, generic UA, no 429 or challenge). Workday, Rippling and Workable were not read.",
+ "inWindowBasis": "The date in the feed: Greenhouse first_published, Lever createdAt, Ashby publishedAt, SmartRecruiters releasedDate (every page read), within the 30 days before readOn. Pinpoint and JazzHR lists carry no date.",
+ "catalogue": {
+  "before": 44628,
+  "pruned": 11,
+  "appended": 19,
+  "after": 44636
+ },
+ "repointed": [
+  {
+   "from": "greenhouse:doctolib",
+   "to": "ashby:doctolib",
+   "name": "Doctolib",
+   "oldRead": "404",
+   "total": 117,
+   "inWindow": 42,
+   "twinKey": true,
+   "evidence": "Ashby org 'Doctolib', website careers.doctolib.com; boards-api.greenhouse.io/v1/boards/doctolib answers 404"
+  },
+  {
+   "from": "lever:captivateiq",
+   "to": "ashby:captivateiq",
+   "name": "CaptivateIQ",
+   "oldRead": "200, 0 postings",
+   "total": 17,
+   "inWindow": 13,
+   "twinKey": true,
+   "evidence": "Ashby org 'Captivate IQ', website captivateiq.com; api.lever.co/v0/postings/captivateiq answers []"
+  },
+  {
+   "from": "greenhouse:gigs",
+   "to": "ashby:gigs",
+   "name": "Gigs",
+   "oldRead": "404",
+   "total": 20,
+   "inWindow": 3,
+   "twinKey": true,
+   "evidence": "Ashby org 'Gigs', website gigs.com; Greenhouse gigs answers 404"
+  },
+  {
+   "from": "greenhouse:noomgrowth",
+   "to": "ashby:noom-inc",
+   "name": "Noom",
+   "oldName": "Noom US",
+   "oldRead": "200, 0 postings",
+   "total": 3,
+   "inWindow": 3,
+   "twinKey": false,
+   "evidence": "Ashby org 'Noom Inc.', website noom.com; Greenhouse noomgrowth answers an empty list. The token changes, so the orphan prune takes the old token's rows"
+  },
+  {
+   "from": "workday:snyk~wd103~External",
+   "to": "ashby:snyk",
+   "name": "Snyk",
+   "oldRead": "not read (Workday is stopped from this machine)",
+   "total": 31,
+   "inWindow": 17,
+   "twinKey": false,
+   "evidence": "snyk.io/careers/all-jobs/ (read 2026-12-30, and again by the reviewer) lists 31 distinct jobs.ashbyhq.com/Snyk/<id> postings, matching Ashby's 31, and no 'workday' string at all; Ashby org 'Snyk', website snyk.io. The token changes, so the orphan prune takes the Workday token's rows"
+  }
+ ],
+ "pruned": [
+  {
+   "key": "ashby:cursor",
+   "name": "Cursor",
+   "read": "404"
+  },
+  {
+   "key": "greenhouse:abnormalsecurity",
+   "name": "Abnormal",
+   "read": "404"
+  },
+  {
+   "key": "greenhouse:apolloio",
+   "name": "Apollo.io",
+   "read": "404",
+   "note": "Apollo.io now posts on Ashby 'apollo' (28 open, 10 in the window, website apollo.io; r2/probe-r2d.json). Not repointed this round: the token 'apollo' is already carried by pinpoint:apollo, a different employer, and company pages, facets and snapshots are keyed by token alone, so the two would merge on one page. Add it with the source+token company scope (plan round 6)."
+  },
+  {
+   "key": "greenhouse:aiven36",
+   "name": "Aiven",
+   "read": "404"
+  },
+  {
+   "key": "greenhouse:automatticcareers",
+   "name": "Automattic Careers",
+   "read": "404"
+  },
+  {
+   "key": "lever:metlife",
+   "name": "MetLife",
+   "read": "404 (MetLife posts on Avature, a vendor we do not read)"
+  },
+  {
+   "key": "lever:boltjobs",
+   "name": "Bolt",
+   "read": "404"
+  },
+  {
+   "key": "ashby:seismic-change.com",
+   "name": "Seismic",
+   "read": "404"
+  },
+  {
+   "key": "icims:jobs.aon.com",
+   "name": "Aon Corporation",
+   "read": "redirects to https://www.aon.com/en/about/careers?page=1&limit=100"
+  },
+  {
+   "key": "icims:jobs.constellationenergy.com",
+   "name": "Constellation Energy Generation, LLC.",
+   "read": "redirects to https://www.constellationenergy.com/site-update.html"
+  },
+  {
+   "key": "icims:careers.pplweb.com",
+   "name": "PPL Corporation",
+   "read": "redirects to https://careers.pplweb.com/errorpage/?errortype=404"
+  }
+ ],
+ "renamed": [
+  {
+   "key": "oracle:fa-ewlx-saasfaprod1~ocs~CX_2",
+   "from": "Vodafone",
+   "to": "Vodafone Australia",
+   "evidence": "all 10 postings are Customer Solutions Advisor roles in Australian stores (Indooroopilly, George Street); Vodafone Group's own boards are Eightfold and SuccessFactors"
+  },
+  {
+   "key": "ashby:pylon",
+   "from": "Pylon",
+   "to": "Pylon Lending",
+   "evidence": "Ashby board's public website pylonlending.com; titles are mortgage operations (Technical Oversight - Underwriting). Pylon the support-software startup is ashby:pylon-labs"
+  },
+  {
+   "key": "workday:idex~wd3~toutes-nos-offres-demploi",
+   "from": "Idex",
+   "to": "Idex (France)",
+   "evidence": "site name 'toutes nos offres d'emploi' is the French energy group Idex (idex.fr), not IDEX Corporation (idexcorp~wd5~idex_careers). Not read (Workday is stopped); relabel from the site name alone"
+  }
+ ],
+ "appended": [
+  {
+   "key": "greenhouse:ninjaone",
+   "name": "NinjaOne",
+   "total": 145,
+   "inWindow": 55,
+   "segment": "startup",
+   "lists": [
+    "Unicorns (Wikipedia)"
+   ],
+   "domain": "ninjaone.com",
+   "nameEvidence": "NinjaOne ; website job-boards.greenhouse.io ; token guess; feed name NinjaOne (10-24 saw Jobvite on its site; it now posts here) ; https://boards-api.greenhouse.io/v1/boards/ninjaone/jobs"
+  },
+  {
+   "key": "greenhouse:amwins",
+   "name": "Amwins",
+   "total": 88,
+   "inWindow": 25,
+   "segment": "startup",
+   "lists": [
+    "Unicorns (Wikipedia)"
+   ],
+   "domain": "amwins.com",
+   "nameEvidence": "Amwins ; website amwins.com ; linked from amwins.com careers page; feed name Amwins ; https://boards-api.greenhouse.io/v1/boards/amwins/jobs"
+  },
+  {
+   "key": "ashby:letterai",
+   "name": "Letter AI",
+   "total": 16,
+   "inWindow": 15,
+   "segment": "startup",
+   "lists": [
+    "YC hiring growth"
+   ],
+   "domain": "letter.ai",
+   "nameEvidence": "Letter AI Jobs | org=Letter AI ; website letter.ai ; linked from letter.ai; Ashby org 'Letter AI' ; https://api.ashbyhq.com/posting-api/job-board/letterai"
+  },
+  {
+   "key": "ashby:within.ai",
+   "name": "Within",
+   "total": 22,
+   "inWindow": 5,
+   "segment": "startup",
+   "lists": [
+    "YC hiring growth"
+   ],
+   "domain": "within.ai",
+   "nameEvidence": "Within Jobs | org=Within ; website within.ai ; bug-gate re-run: linked from within.ai; Ashby org 'Within'; catalogue 'agencywithin' is a different firm ; https://api.ashbyhq.com/posting-api/job-board/within.ai"
+  },
+  {
+   "key": "ashby:vitable",
+   "name": "Vitable Health",
+   "total": 7,
+   "inWindow": 5,
+   "segment": "startup",
+   "lists": [
+    "YC hiring growth"
+   ],
+   "domain": "vitablehealth.com",
+   "nameEvidence": "Vitable Jobs | org=Vitable ; website vitablehealth.com ; linked from vitablehealth.com; Ashby org 'Vitable' ; https://api.ashbyhq.com/posting-api/job-board/vitable"
+  },
+  {
+   "key": "ashby:freshpaint",
+   "name": "Freshpaint",
+   "total": 5,
+   "inWindow": 4,
+   "segment": "startup",
+   "lists": [
+    "YC hiring growth"
+   ],
+   "domain": "freshpaint.io",
+   "nameEvidence": "Freshpaint Jobs | org=Freshpaint ; website freshpaint.io ; linked from freshpaint.io; Ashby org 'Freshpaint' ; https://api.ashbyhq.com/posting-api/job-board/freshpaint"
+  },
+  {
+   "key": "lever:kavak",
+   "name": "Kavak",
+   "total": 5,
+   "inWindow": 4,
+   "segment": "startup",
+   "lists": [
+    "Unicorns (Wikipedia)"
+   ],
+   "domain": "kavak.com",
+   "nameEvidence": "Kavak ; token guess; Lever carries no org name; titles fit Kavak (Mexico) engineering ; https://api.lever.co/v0/postings/kavak?mode=json",
+   "note": "secondary board; Kavak main board is Workday (needs counsel)"
+  },
+  {
+   "key": "ashby:nousresearch",
+   "name": "Nous Research",
+   "total": 14,
+   "inWindow": 3,
+   "segment": "startup",
+   "lists": [
+    "Unicorns (Wikipedia)"
+   ],
+   "domain": "nousresearch.com",
+   "nameEvidence": "Nous Research Jobs | org=Nous Research ; website nousresearch.com ; token guess; Ashby org 'Nous Research', website nousresearch.com ; https://api.ashbyhq.com/posting-api/job-board/nousresearch"
+  },
+  {
+   "key": "lever:vergesense",
+   "name": "VergeSense",
+   "total": 3,
+   "inWindow": 3,
+   "segment": "startup",
+   "lists": [
+    "YC hiring growth"
+   ],
+   "domain": "vergesense.com",
+   "nameEvidence": "VergeSense ; linked from vergesense.com ; https://api.lever.co/v0/postings/vergesense?mode=json"
+  },
+  {
+   "key": "greenhouse:emplifi",
+   "name": "Emplifi",
+   "total": 6,
+   "inWindow": 1,
+   "segment": "startup",
+   "lists": [
+    "Unicorns (Wikipedia)"
+   ],
+   "domain": "emplifi.io",
+   "nameEvidence": "Emplifi ; website job-boards.greenhouse.io ; token guess; feed name Emplifi; catalogue already has 'Emplifi FR' (emplififr), name collision only ; https://boards-api.greenhouse.io/v1/boards/emplifi/jobs"
+  },
+  {
+   "key": "ashby:ineffable",
+   "name": "Ineffable Intelligence",
+   "total": 4,
+   "inWindow": 1,
+   "segment": "startup",
+   "lists": [
+    "Unicorns (Wikipedia)"
+   ],
+   "domain": "ineffable.ai",
+   "nameEvidence": "Ineffable Intelligence Jobs | org=Ineffable Intelligence ; website ineffable.ai ; linked from ineffable.ai; Ashby org of the same name ; https://api.ashbyhq.com/posting-api/job-board/ineffable"
+  },
+  {
+   "key": "ashby:verge-labs",
+   "name": "Verge Labs",
+   "total": 2,
+   "inWindow": 1,
+   "segment": "startup",
+   "lists": [
+    "YC hiring growth"
+   ],
+   "domain": "vergegenomics.com",
+   "nameEvidence": "Verge Labs Jobs | org=Verge Labs ; website vergelabs.com ; linked from vergegenomics.com; Ashby org 'Verge Labs', website vergelabs.com (rebrand?) ; https://api.ashbyhq.com/posting-api/job-board/verge-labs"
+  },
+  {
+   "key": "greenhouse:meruhealth",
+   "name": "Meru Health",
+   "total": 2,
+   "inWindow": 1,
+   "segment": "startup",
+   "lists": [
+    "YC hiring growth"
+   ],
+   "domain": "meruhealth.com",
+   "nameEvidence": "Meru Health ; website boards.greenhouse.io ; linked from meruhealth.com ; https://boards-api.greenhouse.io/v1/boards/meruhealth/jobs"
+  },
+  {
+   "key": "ashby:wabi",
+   "name": "Wabi",
+   "total": 1,
+   "inWindow": 1,
+   "segment": "startup",
+   "lists": [
+    "Unicorns (Wikipedia)"
+   ],
+   "domain": "wabi.ai",
+   "nameEvidence": "Wabi, Inc. Jobs | org=Wabi, Inc. ; website wabi.ai ; token guess; Ashby org 'Wabi, Inc.', website wabi.ai ; https://api.ashbyhq.com/posting-api/job-board/wabi"
+  },
+  {
+   "key": "pinpoint:jobs-aligntech",
+   "name": "Align Technology",
+   "total": 221,
+   "inWindow": null,
+   "segment": "corporate",
+   "lists": [
+    "S&P 500"
+   ],
+   "domain": "aligntech.com",
+   "nameEvidence": " ; linked from aligntech.com (jobs.aligntech.com is Pinpoint); Pinpoint list has no dates, in-window not measured ; https://jobs-aligntech.pinpointhq.com/postings.json",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date (effective_posted = coalesce(posted_at, first_seen)), as every carried Pinpoint and JazzHR board does"
+  },
+  {
+   "key": "jazzhr:healthpeak",
+   "name": "Healthpeak Properties",
+   "total": 22,
+   "inWindow": null,
+   "segment": "corporate",
+   "lists": [
+    "S&P 500"
+   ],
+   "domain": "healthpeak.com",
+   "nameEvidence": "Healthpeak Properties, Inc. - Career Page ; linked from healthpeak.com; page title 'Healthpeak Properties, Inc. - Career Page'; JazzHR list undated ; https://healthpeak.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date (effective_posted = coalesce(posted_at, first_seen)), as every carried Pinpoint and JazzHR board does"
+  },
+  {
+   "key": "jazzhr:instinctscience",
+   "name": "Instinct Science",
+   "total": 4,
+   "inWindow": null,
+   "segment": "startup",
+   "lists": [
+    "Unicorns (Wikipedia)"
+   ],
+   "domain": "instinct.vet",
+   "nameEvidence": "Instinct Science - Career Page ; linked from instinct.vet; JazzHR list undated ; https://instinctscience.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date (effective_posted = coalesce(posted_at, first_seen)), as every carried Pinpoint and JazzHR board does"
+  },
+  {
+   "key": "smartrecruiters:RentokilInitial1",
+   "name": "Rentokil Initial",
+   "total": 168,
+   "inWindow": 100,
+   "segment": "corporate",
+   "lists": [
+    "FTSE 100"
+   ],
+   "domain": "rentokil-initial.com",
+   "nameEvidence": "Rentokil Initial (postings[].company.name) ; linked from rentokil-initial.com ; both pages read (168 postings, 100 released in the window; countries nl/es/be/se/no/de/it/ch/fr/dk only, so no overlap with Terminix's North America Workday board; the Workable 'rentokil-initial' board is not read from this machine) ; https://api.smartrecruiters.com/v1/companies/RentokilInitial1/postings?limit=100"
+  },
+  {
+   "key": "smartrecruiters:WynnResorts",
+   "name": "Wynn Resorts",
+   "total": 149,
+   "inWindow": 67,
+   "segment": "corporate",
+   "lists": [
+    "S&P 500"
+   ],
+   "domain": "wynnresorts.com",
+   "nameEvidence": "Wynn Resorts ; token guess; feed company name 'Wynn Resorts'; in-window is from the first 100 of 149 (floor) ; https://api.smartrecruiters.com/v1/companies/WynnResorts/postings?limit=100",
+   "note": "reviewer full-feed recount 67 (builder first-100 read 70)"
+  }
+ ],
+ "notAdded": [
+  {
+   "key": "personio:personio",
+   "why": "69 postings, of which 50 carry createdAt 2026-12-03 (the rest 12-09..12-24): a bulk re-date, not the employer's posting dates. The Personio reader stores createdAt as the posting date, so 50 older roles would be served as 27 days old and leave the window together on 2027-01-02"
+  },
+  {
+   "key": "workday:american~wd1~AU",
+   "why": "not renamed: the 'American' tenant is not AIG (aig~wd1~aig is), but its employer was not confirmed: Workday is stopped from this machine and american.edu answered 403"
+  },
+  {
+   "key": "ashby:apollo",
+   "why": "Apollo.io's live board, but its token is pinpoint:apollo's too (a different employer); token-keyed company pages would merge them. Waits for the source+token company scope."
+  }
+ ],
+ "smartRecruitersNote": "Rentokil Initial and Wynn Resorts sit on SmartRecruiters, which the legal-max ledger of 2026-11-16 marks AT RISK and the owner's 2026-12-19 add round excluded. They are the last u() row, so cutting them is one line and two pins.",
+ "aliases": {
+  "removed": [
+   "aoncorporation -> jobs.aon.com (pruned)"
+  ],
+  "renamed": [
+   "idex -> name 'Idex (France)'"
+  ]
+ },
+ "retiredTwinKeysAdded": [
+  "greenhouse:doctolib",
+  "lever:captivateiq",
+  "greenhouse:gigs"
+ ]
+}

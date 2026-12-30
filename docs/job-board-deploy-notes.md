@@ -8,6 +8,53 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.123
+
+Startup + corporate jobs, round 2, 2026-12-30 (feat/1230-startup-corporate-r2), on .122. No migration. Owner 2026-12-30:
+"We need to add more startup and corporate jobs". Round 1 (~/.config/resumebooster/startup-corporate-1230/round1.md)
+resolved 1,303 listed employers to the board their own careers page links; every change here was re-read once on
+2026-12-30 (src/test/fixtures/board-1230-startup-corporate.json). Catalogue only: sources.ts, and in index.ts the twin
+keys, the renamed tokens, NAME_SYNC_VERSION 9 and this constant. 44,628 -> 44,636 boards.
+- 19 boards appended after Parkland Health: NinjaOne, Amwins, Emplifi (main board; the catalogue had only Emplifi FR),
+  Meru Health (Greenhouse); Letter AI, Within (within.ai; greenhouse:agencywithin is a different firm), Vitable Health,
+  Freshpaint, Nous Research, Ineffable Intelligence, Verge Labs, Wabi (Ashby); Kavak (its Lever engineering board; its
+  main board is Workday, not read), VergeSense (Lever); Align Technology (Pinpoint, jobs.aligntech.com); Healthpeak
+  Properties, Instinct Science (JazzHR); then, as their own last row, Rentokil Initial (continental Europe) and Wynn
+  Resorts on SmartRecruiters. 884 open: 637 on the dated feeds, 291 of them in the 30-day window, and 247 on the undated
+  Pinpoint and JazzHR lists, which serve on their first-seen date as every carried board on those vendors does.
+- SmartRecruiters is AT RISK in the 2026-11-16 legal ledger and the owner's 2026-12-19 add round excluded it; the two
+  boards are the last u() row so the owner can cut them in one line (and catalogSize/catalogHash) before the deploy.
+- Personio's own board is NOT added: 50 of its 69 postings carry createdAt 2026-12-03 (a bulk re-date), and the
+  Personio reader stores createdAt as the posting date, so older roles would be served as new and age out together.
+- Five boards follow their employer in place (the employer's own careers page links the new board): Doctolib
+  (Greenhouse 404 -> Ashby), CaptivateIQ (Lever empty -> Ashby), Gigs (Greenhouse 404 -> Ashby), Noom US -> Noom
+  (Greenhouse noomgrowth empty -> Ashby noom-inc) and Snyk (Workday snyk~wd103~External -> Ashby snyk; snyk.io's job list
+  links only jobs.ashbyhq.com/Snyk, Workday not read). 188 open, 78 in the window. greenhouse:doctolib,
+  lever:captivateiq and greenhouse:gigs keep their token, so they join RETIRED_TWIN_KEYS (the bootstrap lane seeds them
+  first); Noom's and Snyk's tokens change, so the orphan prune takes the old tokens' rows. New ids, so no tombstone or
+  re-date interaction (Ashby re-dates only under its own ids).
+- Eleven dead boards leave: Cursor, Seismic (Ashby 404), Abnormal, Apollo.io, Aiven, Automattic Careers (Greenhouse
+  404), MetLife, Bolt (Lever 404), and the iCIMS hosts of Aon (redirects to aon.com), Constellation Energy (a
+  site-update page) and PPL (an error page). No other entry carries their tokens, so the pass-end orphan prune closes
+  their rows (logged as untracked). The catalogue still grows, so the high-water never blocks that prune. CURSOR
+  SHIFT: each board after the first pruned one (index 882) moves up at most 11 places, so the lap in flight skips or
+  repeats at most 11 boards once.
+- Three namesakes are renamed (RENAMED_TOKENS, NAME_SYNC_VERSION 8 -> 9, so the name lane renames stored rows):
+  oracle fa-ewlx-saasfaprod1~ocs~CX_2 "Vodafone" -> "Vodafone Australia" (all its roles are Australian stores),
+  ashby pylon "Pylon" -> "Pylon Lending" (its board's website is pylonlending.com), workday idex~wd3 "Idex" ->
+  "Idex (France)" (the French energy group, not IDEX Corporation). workday american~wd1~AU "American" is not AIG but
+  its employer was not confirmed (Workday not read; american.edu answered 403), so it keeps its name.
+- Apollo.io's dead Greenhouse board is pruned, not repointed: it now posts on Ashby "apollo" (28 open, 10 in the window),
+  but pinpoint:apollo, a different employer, already carries that token and company pages are keyed by token alone.
+  It waits for the source+token company scope.
+- employer-aliases.ts: the aoncorporation alias (to the pruned jobs.aon.com) is removed, so "Aon Corporation" no longer
+  routes to a board with no rows; the idex alias is named "Idex (France)".
+- layoff-filings ships both copies (catalogue and aliases) as 2026-12-30.2. No vendor is new, so nl-search, public-api, agent-mcp and
+  job-fit need nothing.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzz-startup1230.sh (SC2-0..SC2-5); set VDSC2_DEPLOYED_AT to the
+  paste time so SC2-4/SC2-5 judge after 48 h.
+- Upload tally: 4,399,393 bytes (+416), 40,607 under the 4,440,000 trigger.
+
 ## 2026-09-09.122
 
 Free jobs, round 4, 2026-12-30 (feat/1230-free-jobs-r4), on .121. No migration.

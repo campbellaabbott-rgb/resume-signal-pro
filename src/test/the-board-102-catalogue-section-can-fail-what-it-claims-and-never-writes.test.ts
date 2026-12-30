@@ -46,6 +46,7 @@ import { M121 } from "./helpers/board-1229-free";
 import { M111 } from "./helpers/board-111-demand";
 import { NAMES_PER_CALL } from "../../supabase/functions/job-board/company-names";
 import { APPENDED_122 } from "./board-1230/as121";
+import { APPENDED_123, PRUNED_123 } from "./board-1230/as122";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -262,7 +263,7 @@ describe("the section's keys are the catalogue's", () => {
     const rowA = JSON.parse(readFileSync(resolve(ROOT, "src/test/fixtures/board-103-row-a-2026-11-17.json"), "utf8")) as { added: unknown[] };
     expect(/const CATALOGUE=(\d+),/.exec(SECTION)?.[1]).toBe(String(f103.catalogue.before));
     expect(f103.catalogue.after + rowA.added.length).toBe(M104.base.catalogSize);
-    expect(M104.base.catalogSize + M104.appended.length - LEFT_104.length + M111.appended.length + M112.appended.length + M115.appended.length + M119.appended.length + M121.appended.length + APPENDED_122.length).toBe(JOB_SOURCES.length); // .111, .113, .115, .119, .121 and .122 append after .104 (helpers/board-111-demand.ts, board-112-more.ts)
+    expect(M104.base.catalogSize + M104.appended.length - LEFT_104.length + M111.appended.length + M112.appended.length + M115.appended.length + M119.appended.length + M121.appended.length + APPENDED_122.length + APPENDED_123.length - PRUNED_123.length).toBe(JOB_SOURCES.length); // .111, .113, .115, .119, .121, .122 and .123 append after .104 (helpers/board-111-demand.ts, board-112-more.ts); .123 also prunes eleven
   });
 });
 

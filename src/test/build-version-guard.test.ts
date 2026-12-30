@@ -339,7 +339,7 @@ const PINNED = {
   // employers' names, and 29 boards are appended after row A (the five
   // Workable recruitment firms back as agencies, Lyzr, Opplane and Sharegain
   // with a Teamtailor host). layoff-filings carries the copy as 2026-11-19.1.
-  sourcesHash: "94195af387a94ef0",
+  sourcesHash: "678357ad17c5fc8f",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -408,8 +408,11 @@ const PINNED = {
   // Appended after .119's last board; no board's place moves.
   // 44,628 since 2026-09-09.122, UP 1: free jobs round 4, Parkland Health on its own career site (vendor appvault;
   // src/test/board-1230/). Appended after .121's last board; no board's place moves.
-  catalogSize: 44_628,
-  catalogHash: "a8318d5eb928ca8f",
+  // 44,636 since 2026-09-09.123, UP 8: startup + corporate R2 (src/test/fixtures/board-1230-startup-corporate.json).
+  // 11 dead boards leave (each board after the first of them moves up at most 11 places), five boards follow their employer in place,
+  // three namesakes are renamed, and 19 boards are appended after Parkland Health.
+  catalogSize: 44_636,
+  catalogHash: "1cc4c32e6fd8e00d",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
@@ -1684,7 +1687,9 @@ const PINNED = {
   // 2026-09-09.122 (free-jobs round 4, feat/1230-free-jobs-r4): 1,544 comment pointers name only their
   // notes section id (-46,182 bytes, code identical once comments are stripped); then Parkland Health appended on the
   // new appvault reader (vendors/appvault.ts); sources.ts CHANGED (catalogSize 44,628, above).
-  buildVersion: "2026-09-09.122",
+  // 2026-09-09.123 (startup + corporate R2, feat/1230-startup-corporate-r2): catalogue only (sources.ts CHANGED,
+  // catalogSize 44,636, above); index.ts adds three RETIRED_TWIN_KEYS, three RENAMED_TOKENS and NAME_SYNC_VERSION 9.
+  buildVersion: "2026-09-09.123",
 };
 
 /**

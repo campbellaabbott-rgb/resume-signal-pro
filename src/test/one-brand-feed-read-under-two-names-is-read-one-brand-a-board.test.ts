@@ -29,6 +29,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { JOB_SOURCES } from "../../supabase/functions/job-board/sources";
 import { JOB_SOURCES as COPY } from "../../supabase/functions/layoff-filings/board-sources";
+import { as122 } from "./board-1230/as122";
 import { codeOf } from "./helpers/strip-comments";
 import * as L from "../../scripts/deploy-ledger.mjs";
 
@@ -61,7 +62,9 @@ describe("the catalogue: five Reyes boards, each one brand of the shared feed", 
   });
 
   it("the two carried boards keep their catalogue places and names; the three new ones come after JPMorgan Chase", () => {
-    const at = (t: string) => JOB_SOURCES.findIndex((s) => s.token === t);
+    // The places are .122's: .123 prunes eleven boards ahead of some of them (board-1230/as122.ts undoes that round).
+    const AT122 = as122(JOB_SOURCES);
+    const at = (t: string) => AT122.findIndex((s) => s.token === t);
     // .102 retired 25 boards ahead of these places (17 before Martin Brower) and appended Convergint after Reyes.
     // .103 took 342 more out (board-103-catalogue-2026-11-17.json's left102), 302 of them before Martin Brower:
     // .102's 28163, 40998 and 44494-44497 less the boards that left ahead of each, and nothing else moved.
@@ -70,7 +73,7 @@ describe("the catalogue: five Reyes boards, each one brand of the shared feed", 
     expect(at("talent.reyesholdings.com")).toBe(40654);
     expect(at("jpmc~~CX_1001")).toBe(44150);
     expect([at("jobportal.reyescocacola.com"), at("jobportal.reyesfleet.com"), at("jobportal.reyesholdings.com")]).toEqual([44151, 44152, 44153]);
-    expect(JOB_SOURCES.length).toBe(44628); // .103 appends row A's six after Convergint, .104 its 29 after row A, .111 SpotHero , .113 its 137 , .115 its 264, .119 its 31, .121 its 4 and .122 Parkland Health last, behind every place above
+    expect(AT122.length).toBe(44628); // .103 appends row A's six after Convergint, .104 its 29 after row A, .111 SpotHero , .113 its 137 , .115 its 264, .119 its 31, .121 its 4 and .122 Parkland Health last, behind every place above
   });
 
   it("layoff-filings' copy carries the same five, field for field", () => {

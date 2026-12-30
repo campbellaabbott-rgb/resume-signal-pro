@@ -146,7 +146,7 @@ describe("a rename actually reaches stored rows", () => {
   // 6 and 102 since trust round 3 (2026-09-09.96): 64 catalogue renames.
   // 7 and 106 since board .102: creatoriq, harmattan-ai, deag and americaatwork.
   // 8 and 106 since a237bdabd (job-board .106): the lane walks the same 106 again.
-  const PINNED = { nameSyncVersion: 8, tokenCount: 106 };
+  const PINNED = { nameSyncVersion: 9, tokenCount: 109 }; // .123: three namesakes renamed (board-1230 fixture)
 
   /** The lane's own block: from its version read to its last log line. It sat
    *  before the salary kick until S11-001 moved the kicks ahead of the slow

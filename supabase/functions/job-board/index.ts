@@ -157,11 +157,11 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002
-const BUILD_VERSION = "2026-09-09.122"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.123"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003
 
 // Rationale: docs/job-board-index-notes.md#n483
-const NAME_SYNC_VERSION = 8;
+const NAME_SYNC_VERSION = 9;
 // Rationale: docs/job-board-index-notes.md#n1840
 // Rationale: docs/job-board-index-notes.md#n484
 
@@ -277,6 +277,9 @@ const RENAMED_TOKENS: readonly string[] = [
   "harmattan-ai",
   "deag-deutsche-entertainment-ag",
   "americaatwork",
+  "fa-ewlx-saasfaprod1~ocs~CX_2",
+  "pylon",
+  "idex~wd3~toutes-nos-offres-demploi",
 ];
 
 const STALE_MS = 12 * 60_000; // SWR threshold — cron target is 10 min
@@ -542,8 +545,8 @@ const boardByKey = (key: string): JobSource | undefined => {
 };
 /** Every catalogued board's key, once: the stale lane's 'uncatalogued' test (n428). */
 const CATALOGUE_KEYS: ReadonlySet<string> = new Set(JOB_SOURCES.map(boardKeyOf));
-/** Retired vendor:token boards whose token another vendor still carries, so the token-keyed orphan prune never reaches them (.102; .103, .104, .111 and .113 add the keys their repoints and retirements left). */
-const RETIRED_TWIN_KEYS: readonly string[] = ["pinpoint:helsing", "greenhouse:wayve", "greenhouse:clickhouse", "lever:swordhealth", "greenhouse:lovable", "greenhouse:kalshi", "greenhouse:webflow", "greenhouse:worldlabs", "ashby:stay22", "bamboohr:everstand", "bamboohr:couriernewsroom", "rippling:droneshield", "greenhouse:amplitude", "lever:ledger", "greenhouse:outschool", "greenhouse:7shifts", "greenhouse:alt", "greenhouse:hivewatch", "greenhouse:inspiren", "greenhouse:companycam", "greenhouse:1uphealth", "greenhouse:cardflight", "greenhouse:inovalon", "greenhouse:toogoodtogo", "greenhouse:neighborsbank", "greenhouse:shelf", "greenhouse:philo", "greenhouse:regscale", "greenhouse:whop", "greenhouse:rockbot", "greenhouse:ferocia", "greenhouse:sisense", "greenhouse:amenitiz", "greenhouse:radixark", "personio:egym", "personio:vaeridion", "rippling:plenful", "greenhouse:capitalize", "greenhouse:evermore", "greenhouse:simply", "personio:futrue", "rippling:ujv", "lever:whoop", "lever:qonto", "workable:afg", "lever:arrivelogistics", "greenhouse:drivewealth", "greenhouse:upgrade", "lever:patsnap", "lever:remofirst", "lever:frontify"];
+/** Retired vendor:token boards whose token another vendor still carries, so the token-keyed orphan prune never reaches them (.102; .103, .104, .111, .113 and .123 add the keys their repoints and retirements left). */
+const RETIRED_TWIN_KEYS: readonly string[] = ["pinpoint:helsing", "greenhouse:wayve", "greenhouse:clickhouse", "lever:swordhealth", "greenhouse:lovable", "greenhouse:kalshi", "greenhouse:webflow", "greenhouse:worldlabs", "ashby:stay22", "bamboohr:everstand", "bamboohr:couriernewsroom", "rippling:droneshield", "greenhouse:amplitude", "lever:ledger", "greenhouse:outschool", "greenhouse:7shifts", "greenhouse:alt", "greenhouse:hivewatch", "greenhouse:inspiren", "greenhouse:companycam", "greenhouse:1uphealth", "greenhouse:cardflight", "greenhouse:inovalon", "greenhouse:toogoodtogo", "greenhouse:neighborsbank", "greenhouse:shelf", "greenhouse:philo", "greenhouse:regscale", "greenhouse:whop", "greenhouse:rockbot", "greenhouse:ferocia", "greenhouse:sisense", "greenhouse:amenitiz", "greenhouse:radixark", "personio:egym", "personio:vaeridion", "rippling:plenful", "greenhouse:capitalize", "greenhouse:evermore", "greenhouse:simply", "personio:futrue", "rippling:ujv", "lever:whoop", "lever:qonto", "workable:afg", "lever:arrivelogistics", "greenhouse:drivewealth", "greenhouse:upgrade", "lever:patsnap", "lever:remofirst", "lever:frontify", "greenhouse:doctolib", "lever:captivateiq", "greenhouse:gigs"];
 /** OD14-ASHBY: vendors whose application form is not read, with what a caller is told (n1603). */
 const QUESTIONS_NOT_READ: Readonly<Record<string, string>> = {
   ashby: "Not read: Ashby's robots file disallows the request that returns an application form. The posting's own page shows its questions.",
