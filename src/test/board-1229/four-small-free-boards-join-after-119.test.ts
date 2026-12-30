@@ -8,10 +8,16 @@
  * three have nothing the 30-day fence would serve and are held back with that reason.
  */
 import { describe, expect, it } from "vitest";
-import { JOB_SOURCES } from "../../../supabase/functions/job-board/sources";
-import { JOB_SOURCES as COPY } from "../../../supabase/functions/layoff-filings/board-sources";
+import { JOB_SOURCES as LIVE_SOURCES } from "../../../supabase/functions/job-board/sources";
+import { JOB_SOURCES as LIVE_COPY } from "../../../supabase/functions/layoff-filings/board-sources";
 import { M121, as119 } from "../helpers/board-1229-free";
 import { M119 } from "../helpers/board-116-more";
+
+/** The catalogue .121 describes: .122's one append (Parkland Health, src/test/board-1230/) is undone. */
+const as121 = <T extends { source: string; token: string }>(all: readonly T[]): T[] =>
+  all.filter((s) => !(s.source === "appvault" && s.token === "jobs.parklandcareers.com"));
+const JOB_SOURCES = as121(LIVE_SOURCES);
+const COPY = as121(LIVE_COPY);
 
 type Board = { source: string; token: string; name: string; host?: string; agency?: boolean };
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;

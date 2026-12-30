@@ -17,7 +17,23 @@ Free jobs, round 4, 2026-12-30 (feat/1230-free-jobs-r4), on .121. No migration.
   whole slug. Proof: every changed file is identical to .121 once the TypeScript parser's comments are stripped and
   whitespace collapsed (the trim script's own check), and the upload-tally guard resolves a short pointer by its id.
   scripts/trim-job-board-comments.mjs now writes the short form.
-- Upload tally (git ls-tree -r -l): 4,439,675 -> 4,393,493 bytes (-46,182), 46,507 under the 4,440,000 trigger.
+- First spend: Parkland Health (Dallas County's public hospital) joins on a new reader, vendors/appvault.ts (kind
+  `appvault`, in BOARD_VENDORS). It reads the employer's own host, jobs.parklandcareers.com/api/mcp/jobs
+  (tool=search_jobs, 100 a page, 3 calls a lap for 212 jobs). Its robots.txt allows /api/mcp/ and its llms.txt
+  documents the API; the Workday tenant its Apply links lead to is never read. No descriptions are stored (the list
+  only has 300-character snippets). Catalogue 44,627 -> 44,628, appended after .121's last board.
+- Dates: the site turns Workday's "30+ Days Ago" into exactly the read day minus 30 (108 of 212 rows read 2026-11-30
+  on 2026-12-30; get_job 985502 was created 2026-10-30). The reader reads any day 30 or more before the read as 31 days
+  old, as normalizeWorkday does, so those rows stay out of the 30-day window and are never re-dated into it. 104 jobs
+  are in the window at the recorded read.
+- layoff-filings ships the catalogue copy as 2026-12-30.1. nl-search's own vendor copy learns "appvault"
+  (nl-search.2026-12-30.1). public-api, agent-mcp and job-fit import BOARD_VENDORS from _shared/board-domains.ts.
+  Until they are redeployed, they reject `vendor: "appvault"` as unknown, as they reject any vendor they do not know.
+- Frontend: src/config/ats-vendors.ts names AppVault as a non-ATS source, marked `serving: false`, so no public copy
+  names it before the deployed board has rows for it. Take the marker off, and re-measure the list in
+  a-vendor-list-typed-by-hand-is-a-list-that-drifts.test.ts, once verify FJ4-2 passes.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzz-freejobs1230.sh (FJ4-0..FJ4-3).
+- Upload tally after the spend: 4,398,166 bytes, 41,834 under the trigger.
 
 ## 2026-09-09.121
 

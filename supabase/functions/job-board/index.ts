@@ -4,6 +4,7 @@ import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supa
 import { HOT_TOKENS, JOB_SOURCES, LIGHT_DESC_TOKENS, ORACLE_CANONICAL_SITES, ORACLE_POOL_SITES, type JobSource } from "./sources.ts";
 import { BOARD_DESC_SOURCES, buildEmbedInput, DETAIL_DESC_SOURCES, jobPostingLd, workdayCxsUrl } from "./descriptions.ts";
 import { fetchJazzhr, jazzhrPostingUrl, parseJazzhrDetail } from "./vendors/jazzhr.ts";
+import { fetchAppvault } from "./vendors/appvault.ts";
 import { uncarriedCompanies, uncarriedListReply } from "./uncarried.ts";
 import {
   COUNTRY_MAP_VERSION,
@@ -1788,6 +1789,7 @@ async function fetchBoard(
       const { jobs, raw, windowed, feedTotal } = await fetchJazzhr(s, fetchWithTimeout);
       return { jobs, raw, windowed, feedTotal };
     }
+    if (s.source === "appvault") return await fetchAppvault(s, fetchWithTimeout);
     if (s.source === "ukg") {
     const { items, ...r } = await fetchUkg(s, startOffset);
     return { jobs: normalizeUkg(items as never, s.name, s.token), ...r };
