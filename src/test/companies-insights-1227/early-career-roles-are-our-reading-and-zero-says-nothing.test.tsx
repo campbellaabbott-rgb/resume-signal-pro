@@ -107,10 +107,14 @@ describe("the tile line", () => {
     const basis = document.getElementById(btn.getAttribute("aria-describedby") ?? "")?.textContent ?? "";
     expect(basis).toMatch(/^Roles we read as early-career among its 40 newest dated open roles, read /);
     expect(basis).toContain("at most 2 years");
-    expect(basis).toContain("Our reading, not the employer's label");
+    expect(basis).toContain("Our classification; a role that says none of these is not counted");
+    expect(basis).toContain("or the level the employer's hiring system gives");
+    expect(basis).toContain("can be more than counted here");
     const a = line()!.querySelector("a[data-tile-entry-link]")!;
     expect(a.getAttribute("href")).toBe("/jobs?company=acme&experience=entry");
-    expect(a.getAttribute("aria-label")).toBe("See early-career roles at Acme");
+    expect(a.getAttribute("aria-label")).toBeNull();
+    expect(a.textContent).toBe("See them (early-career roles at Acme)");
+    expect(a.className).toContain("coarse:min-h-11");
     expect(a.getAttribute("data-company-click")).toBe("acme");
   });
 

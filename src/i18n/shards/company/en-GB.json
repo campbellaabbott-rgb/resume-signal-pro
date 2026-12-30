@@ -195,10 +195,10 @@
       "sortEntry": "Largest early-career share",
       "filterEntry": "Have early-career roles",
       "lineEntry": "Early-career: {{k}} of its {{n}} newest roles",
-      "lineEntryBasis": "Roles we read as early-career among its {{n}} newest dated open roles, read {{ago}}: a stated requirement of at most {{years}} years, or intern, trainee, apprentice, junior, graduate or entry-level in the title. Our reading, not the employer's label; a role that says neither is not counted, so there may be more.",
+      "lineEntryBasis": "Roles we read as early-career among its {{n}} newest dated open roles, read {{ago}}: a requirement of at most {{years}} years stated in the posting; failing that, intern, trainee, apprentice, junior, graduate or entry-level in the title, or the level the employer's hiring system gives. Our classification; a role that says none of these is not counted, so there may be more. The link opens all of its open early-career roles, which can be more than counted here.",
       "entryLink": "See them",
-      "entryLinkLabel": "See early-career roles at {{company}}",
-      "colEntry": "Early-career"
+      "colEntry": "Early-career",
+      "entryLinkContext": "(early-career roles at {{company}})"
     },
     "facts": {
       "countriesLabel": "Most roles in",

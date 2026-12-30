@@ -195,10 +195,10 @@
       "sortEntry": "Grootste aandeel voor starters",
       "filterEntry": "Vacatures voor starters hebben",
       "lineEntry": "Starters: {{k}} van de {{n}} nieuwste vacatures",
-      "lineEntryBasis": "Vacatures die wij lezen als startersfunctie, van de {{n}} nieuwste gedateerde open vacatures, gelezen {{ago}}: een opgegeven eis van hoogstens {{years}} jaar, of stage, trainee, leerling, junior, afgestudeerde of starter in de titel. Onze lezing, niet het label van de werkgever; een vacature die geen van beide noemt telt niet mee, dus het kunnen er meer zijn.",
+      "lineEntryBasis": "Vacatures die wij lezen als startersfunctie, van de {{n}} nieuwste gedateerde open vacatures, gelezen {{ago}}: een in de vacature genoemde eis van hoogstens {{years}} jaar; anders stage, trainee, leerling, junior, afgestudeerde of starter in de titel, of het niveau dat het wervingssysteem van de werkgever opgeeft. Onze indeling; een vacature die niets hiervan noemt telt niet mee, dus het kunnen er meer zijn. De link opent al zijn open startersvacatures, dat kunnen er meer zijn dan hier geteld.",
       "entryLink": "Bekijken",
-      "entryLinkLabel": "Bekijk vacatures voor starters bij {{company}}",
-      "colEntry": "Starters"
+      "colEntry": "Starters",
+      "entryLinkContext": "(vacatures voor starters bij {{company}})"
     },
     "facts": {
       "countriesLabel": "De meeste vacatures in",

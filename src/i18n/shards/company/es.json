@@ -209,10 +209,10 @@
       "sortEntry": "Mayor proporción para principiantes",
       "filterEntry": "Tienen puestos para principiantes",
       "lineEntry": "Para principiantes: {{k}} de sus {{n}} puestos más recientes",
-      "lineEntryBasis": "Puestos que leemos como de nivel inicial entre sus {{n}} puestos abiertos fechados más recientes, leído {{ago}}: un requisito indicado de {{years}} años como máximo, o prácticas, trainee, aprendiz, junior, graduado o nivel inicial en el título. Es nuestra lectura, no la etiqueta del empleador; un puesto que no dice ninguna de las dos cosas no se cuenta, así que puede haber más.",
+      "lineEntryBasis": "Puestos que leemos como de nivel inicial entre sus {{n}} puestos abiertos fechados más recientes, leído {{ago}}: un requisito de {{years}} años como máximo indicado en la oferta; si no lo hay, prácticas, trainee, aprendiz, junior, graduado o nivel inicial en el título, o el nivel que indica el sistema de selección del empleador. Es nuestra clasificación; un puesto que no dice nada de esto no se cuenta, así que puede haber más. El enlace abre todos sus puestos abiertos para principiantes, que pueden ser más que los contados aquí.",
       "entryLink": "Verlos",
-      "entryLinkLabel": "Ver puestos para principiantes en {{company}}",
-      "colEntry": "Nivel inicial"
+      "colEntry": "Nivel inicial",
+      "entryLinkContext": "(puestos para principiantes en {{company}})"
     },
     "facts": {
       "countriesLabel": "La mayoría de las vacantes en",

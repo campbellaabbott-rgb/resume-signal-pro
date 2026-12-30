@@ -195,10 +195,10 @@
       "sortEntry": "Größter Anteil für Berufseinsteiger",
       "filterEntry": "Stellen für Berufseinsteiger haben",
       "lineEntry": "Berufseinstieg: {{k}} von seinen {{n}} neuesten Stellen",
-      "lineEntryBasis": "Stellen, die wir als Berufseinstieg lesen, unter seinen {{n}} neuesten datierten offenen Stellen, gelesen {{ago}}: eine angegebene Anforderung von höchstens {{years}} Jahren oder Praktikum, Trainee, Ausbildung, Junior, Absolvent oder Einstieg im Titel. Unsere Lesart, nicht die Bezeichnung des Arbeitgebers; eine Stelle, die keins davon nennt, wird nicht gezählt, es können also mehr sein.",
+      "lineEntryBasis": "Stellen, die wir als Berufseinstieg lesen, unter seinen {{n}} neuesten datierten offenen Stellen, gelesen {{ago}}: eine in der Ausschreibung genannte Anforderung von höchstens {{years}} Jahren; sonst Praktikum, Trainee, Ausbildung, Junior, Absolvent oder Einstieg im Titel oder die Stufe, die das Bewerbungssystem des Arbeitgebers angibt. Unsere Einordnung; eine Stelle, die nichts davon nennt, wird nicht gezählt, es können also mehr sein. Der Link öffnet alle offenen Einstiegsstellen, das können mehr sein als hier gezählt.",
       "entryLink": "Ansehen",
-      "entryLinkLabel": "Stellen für Berufseinsteiger bei {{company}} ansehen",
-      "colEntry": "Berufseinstieg"
+      "colEntry": "Berufseinstieg",
+      "entryLinkContext": "(Stellen für Berufseinsteiger bei {{company}})"
     },
     "facts": {
       "countriesLabel": "Die meisten Stellen in",

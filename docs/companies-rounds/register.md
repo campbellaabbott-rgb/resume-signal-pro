@@ -30,8 +30,9 @@ What shipped.
   at least TILE_MIN_READ = 10 roles read) is the one rule the tile, filter, sort and table share; filter
   `entry`, sort `entry` (by share); `rolesHref(scope, { experience: "entry" })`.
 - Tile and card (`TileInsights`): "Early-career: K of its N newest roles", the figure a button whose tooltip and
-  accessible description give the basis ("Our reading, not the employer's label ... so there may be more"),
-  and a "See them" link (accessible name "See early-career roles at <company>") to `/jobs?company=<scope>
+  accessible description give the basis (stated years first, else title words, else the ATS level; "Our
+  classification ... so there may be more"; the link can show more than counted), and a "See them" link
+  (visible words lead its accessible name, the company follows in an sr-only span) to `/jobs?company=<scope>
   &experience=entry`, the board's own filter on the same band. Zero prints nothing (the classifier can only
   undercount, so "0 early-career" would claim more than it knows). Nothing for a collided board, while
   loading, or when the reader failed.
@@ -50,3 +51,18 @@ test: see the Review section for the final count.
 
 Owner step. None new beyond the one already pending: migration 20261227150000 goes to Lovable with the
 round 1-7 deploy message; this round only changed its content, so send the file as it is on main after merge.
+
+Review (one independent reviewer, on 5f9ec4152). No HIGH. Fixed:
+- MEDIUM: in field mode the filter and sort were offered on `entryReady || !!field`, so a field reader without
+  the column offered a filter that empties the list. Now `entryReady` alone (it already reads the field rows),
+  for the controls and for the sort fallback; page test added.
+- MEDIUM: the basis said "our reading, not the employer's label" and "years, or title words". The classifier
+  (job-board/experience.ts detectExperience) takes stated years first, then title words, then the level the
+  employer's ATS gives, so some entry rows are the employer's own level. Reworded in 9 locales and in the
+  migration comment.
+- LOW (fixed): the link's aria-label did not contain its visible words (WCAG 2.5.3); now the visible "See them"
+  leads, an sr-only span adds the company. LOW (fixed): the basis says the link can show more roles than
+  counted (/jobs is not capped at 400 and does not need a stated date).
+- LOW (left): the link reuses click kind "roles", so analytics cannot tell it from the main roles link
+  (ClickSection/kind values feed analytics; a new kind is a round for the analytics reader too). The table
+  prints a dash for both 0 and no answer, by the same "zero prints nothing" rule, pinned by a test.

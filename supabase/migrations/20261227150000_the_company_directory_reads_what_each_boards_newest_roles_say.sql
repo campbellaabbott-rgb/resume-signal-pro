@@ -48,9 +48,10 @@
 --   Boards in showcase_excluded answer nothing.
 --   entry_n (round 8, 2026-12-30): of the roles read, how many the board's
 --   experience classifier put in the 'entry' band (job-board/experience.ts:
---   a stated requirement of at most 2 years, else intern / trainee /
---   apprentice / entry-level / junior / graduate / new grad / early career in
---   the title). Our classification, not the employer's word; 'unspecified'
+--   a requirement of at most 2 years stated in the posting wins; failing that,
+--   intern / trainee / apprentice / entry-level / junior / graduate / new grad /
+--   early career in the title, else the level the employer's ATS gives). Our
+--   classification; 'unspecified'
 --   counts as not entry, so the figure undercounts rather than overcounts.
 --
 -- What a stranger receives: company-level aggregates of public postings, the
@@ -320,7 +321,7 @@ COMMENT ON FUNCTION public.get_company_directory_facts(text[], text, text[]) IS
   'read roles posted in the last 7 days, posted_7d_capped when all 400 read are inside the week; '
   'pay_* = among read roles stating an annual minimum in the most common currency, how many, and the '
   'median minimum and median maximum. entry_n = read roles whose experience_band is entry (our '
-  'classification from titles and stated years; unspecified counts as not entry, so it undercounts). showcase_excluded boards answer nothing. Aggregates only; anon-callable.';
+  'classification: stated years, else title words, else the ATS level; unspecified counts as not entry, so it undercounts). showcase_excluded boards answer nothing. Aggregates only; anon-callable.';
 
 REVOKE ALL ON FUNCTION public.get_company_directory_facts(text[], text, text[]) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_company_directory_facts(text[], text, text[]) TO anon, authenticated, service_role;

@@ -332,7 +332,7 @@ export default function Companies() {
   const fieldName = field ? t(`jobsPage.categories.${field}`, field) : "";
   const fieldLoading = !!field && fieldBoards.rows === undefined && !fieldBoards.failed;
   // A sort whose option the controls no longer offer falls back to open roles.
-  const sortOffered = sort === "open" || sort === "name" || ((sort === "remote" || sort === "pay") && (factsReady || !!field)) || (sort === "entry" && (entryReady || !!field)) || (sort === "growth" && growthReady);
+  const sortOffered = sort === "open" || sort === "name" || ((sort === "remote" || sort === "pay") && (factsReady || !!field)) || (sort === "entry" && entryReady) || (sort === "growth" && growthReady);
   useEffect(() => { if (!sortOffered) setSort("open"); }, [sortOffered]);
   // After "show more", focus moves to the first new item, so a keyboard
   // reader lands where the list grew instead of back at the button.
@@ -493,7 +493,7 @@ export default function Companies() {
                   countries={countries}
                   factsReady={factsReady || !!field}
                   growthReady={growthReady}
-                  entryReady={entryReady || !!field}
+                  entryReady={entryReady}
                   trailing={field ? null : (
                     <div role="group" aria-label={t("companyProfile.directory.viewLabel", "View")} className="inline-flex rounded-md border border-border-strong p-0.5" data-directory-view="">
                       {(["cards", "table"] as const).map((v) => (

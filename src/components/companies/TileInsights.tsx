@@ -19,8 +19,8 @@
  * printed only when K > 0 over at least TILE_MIN_READ roles read, with a
  * link to the same board's roles filtered to the entry band (/jobs
  * ?experience=entry), the band the reader counts. The basis says it is our
- * reading of titles and stated years, not the employer's label, and that it
- * can undercount; it is never a grade of the employer.
+ * classification (stated years, else title words, else the ATS level) and
+ * that it can undercount; it is never a grade of the employer.
  */
 import { useId, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -113,7 +113,7 @@ export function TileInsights({ facts, stats = true, entryLink = null }: { facts:
     entry !== null ? {
       key: "entry",
       text: t("companyProfile.directory.lineEntry", "Early-career: {{k}} of its {{n}} newest roles", { k: fmtCount(entry, { lng: lang }), n }),
-      basis: t("companyProfile.directory.lineEntryBasis", "Roles we read as early-career among its {{n}} newest dated open roles, read {{ago}}: a stated requirement of at most {{years}} years, or intern, trainee, apprentice, junior, graduate or entry-level in the title. Our reading, not the employer's label; a role that says neither is not counted, so there may be more.", { n, ago, years: fmtCount(2, { lng: lang }) }),
+      basis: t("companyProfile.directory.lineEntryBasis", "Roles we read as early-career among its {{n}} newest dated open roles, read {{ago}}: a requirement of at most {{years}} years stated in the posting; failing that, intern, trainee, apprentice, junior, graduate or entry-level in the title, or the level the employer's hiring system gives. Our classification; a role that says none of these is not counted, so there may be more. The link opens all of its open early-career roles, which can be more than counted here.", { n, ago, years: fmtCount(2, { lng: lang }) }),
     } : null,
     facts.newestAt ? {
       key: "newest",
@@ -147,11 +147,12 @@ export function TileInsights({ facts, stats = true, entryLink = null }: { facts:
                   <Link
                     to={entryLink.href}
                     className="shrink-0 rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11"
-                    aria-label={t("companyProfile.directory.entryLinkLabel", "See early-career roles at {{company}}", { company: entryLink.company })}
                     data-tile-entry-link=""
                     {...(entryLink.attrs ?? {})}
                   >
                     {t("companyProfile.directory.entryLink", "See them")}
+                    {/* The visible words lead the accessible name (WCAG 2.5.3); the company follows for screen readers. */}
+                    <span className="sr-only"> {t("companyProfile.directory.entryLinkContext", "(early-career roles at {{company}})", { company: entryLink.company })}</span>
                   </Link>
                 </li>
               ) : (
