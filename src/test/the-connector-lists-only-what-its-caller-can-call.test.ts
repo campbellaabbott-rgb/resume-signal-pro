@@ -321,7 +321,8 @@ describe("refusals a chat user meets carry no header advice and name the keyless
 
 describe("arguments are judged before anything is counted", () => {
   it("words sent as an id, a missing id and an empty id list cost nothing (an empty search answers the newest postings since mcp/1219-every-call)", async () => {
-    for (const [name, args] of [["get_job", { id: "not an id at all" }], ["fetch", {}], ["get_jobs", { ids: [] }], ["apply_myself", { id: "" }], ["search_jobs", { maxYears: 1.5 }]] as const) {
+    for (const [name, args] of [["get_job", { id: "not an id at all" }], ["fetch", {}], ["get_jobs", { ids: [] }], ["apply_myself", { id: "" }], ["search_jobs", { maxYears: "lots" }]] as const) {
+      // maxYears 1.5 is read as 2 since feat/1229-mcp-lenient-args; a value that is no number is still refused.
       const { body } = await rpc("tools/call", { name, arguments: args });
       expect(body.result.isError, name).toBe(true);
     }
