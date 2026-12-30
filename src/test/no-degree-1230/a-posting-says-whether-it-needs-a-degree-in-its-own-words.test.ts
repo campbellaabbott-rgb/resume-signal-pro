@@ -109,6 +109,15 @@ describe("the classifier", () => {
     expect(await state("Bachelor's degree preferred but not required. High school diploma required.")).toBe("no_degree");
     expect(await state("Requirements\nAssociate\u2019s degree")).toBe("degree");
     expect(await state("Earn your bachelor's degree with our tuition program.")).toBe("silent");
+    // The four classes the round 2 bug gate found reading as no_degree (each a shape, not one spelling).
+    expect(await state("Active RN license required. BSN preferred.")).toBe("silent");
+    expect(await state("LPN license required. Associate's degree preferred.")).toBe("silent");
+    expect(await state("Bachelor's degree required, with 2 years of management experience or 4 years of supervisory experience.")).toBe("degree");
+    expect(await state("Bachelor's degree in Engineering required. 5 years of experience or equivalent experience in a related industry.")).toBe("degree");
+    expect(await state("Preferred Qualifications\nCRM experience\nRequired Education and Experience\nBachelor's degree in Accounting")).toBe("degree");
+    expect(await state("High school diploma AND bachelor's degree.")).toBe("degree");
+    // ...while a substitute in the degree's own clause still reads as one.
+    expect(await state("Bachelor's degree in business or 4 years of related experience.")).toBe("no_degree");
     expect(await state(null)).toBe("silent");
     expect(await state("")).toBe("silent");
   });
@@ -147,6 +156,17 @@ describe("the triggers", () => {
     expect(await row("t:new:none")).toEqual({ degree_req: "no_degree", degree_req_line: "marker" });
     await db.query(`UPDATE public.job_board_postings SET description = NULL WHERE id = 't:new:none'`);
     expect(await row("t:new:none")).toEqual({ degree_req: null, degree_req_line: null });
+  });
+
+  it("read an upsert that meets an existing row by the text it leaves there", async () => {
+    const upsert = (text: string) => db.query(
+      `INSERT INTO public.job_board_postings (id, description) VALUES ('t:new:hs', $1)
+       ON CONFLICT (id) DO UPDATE SET description = EXCLUDED.description`, [text]);
+    await upsert("About us\nHigh school diploma or GED required.");
+    expect(await row("t:new:hs")).toEqual({ degree_req: "no_degree", degree_req_line: "High school diploma or GED required." });
+    await upsert("Master's degree in Social Work required.");
+    expect(await row("t:new:hs")).toEqual({ degree_req: "degree", degree_req_line: "Master's degree in Social Work required." });
+    await upsert("About us\nHigh school diploma or GED required.");
   });
 
   it("refuse a value outside the three states", async () => {

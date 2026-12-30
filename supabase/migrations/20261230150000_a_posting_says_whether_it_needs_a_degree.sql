@@ -19,16 +19,27 @@
 --                                       (round 4). NULL whenever degree_req is.
 --   classify_degree_req(text)           the rule set nd-v5, IMMUTABLE: round 1's
 --                                       nd-v4 (~/.config/resumebooster/no-degree-
---                                       1229/rules.md, tools/score.py) plus a
+--                                       1229/rules.md, tools/score.py) plus: a
 --                                       whole-line read of "No degree? No
---                                       problem." and curly apostrophes read as
---                                       plain ones. Each pattern is score.py's own
+--                                       problem."; curly apostrophes read as
+--                                       plain ones; an RN/LPN/therapist licence
+--                                       marks a licensed-programme job (never
+--                                       no_degree); a substitute counts only in
+--                                       the degree's own clause, before an
+--                                       experience requirement joined to it; a
+--                                       sentence also ends before a digit; more
+--                                       required headings ("Education
+--                                       Requirements") end a "Preferred" one;
+--                                       and/plus/with in any case joins a pair. Each pattern is score.py's own
 --                                       source with \b written \y, emitted by
 --                                       tools/gen_sql.py, so it is not a hand
 --                                       copy; src/test/no-degree-1230 holds this
 --                                       SQL to the Python reference on all 286
---                                       training postings, row by row. English
---                                       only: any other language reads as NULL.
+--                                       training postings, row by row. Written
+--                                       for English: another language mostly
+--                                       reads as NULL, and a stray English word
+--                                       ("Bachelor") can read as 'degree', which
+--                                       never shows a posting as no-degree.
 --                                       Only the description is read, never the
 --                                       title or the industry.
 --   two BEFORE triggers                 on INSERT (when a description is given)
@@ -61,9 +72,12 @@
 --   that pace the ~802k postings take about 37 hourly runs, a day and a half.
 --
 -- LOCKS. The read phase takes no row lock. The write phase locks its rows with
--- FOR UPDATE SKIP LOCKED, so the backfill never waits on the ingest and the two
--- cannot deadlock; a row the ingest holds is put on a retry list in the cursor
--- row and read again at the start of the next run. A row whose description
+-- FOR NO KEY UPDATE SKIP LOCKED, so the backfill never waits on the ingest and
+-- the two cannot deadlock; an ingest patch of one of those rows waits for the
+-- write phase to commit (seconds), and foreign-key checks against the rows do
+-- not wait at all (NO KEY); a row the ingest holds is put on a retry list in the cursor
+-- row and read again at the start of the next run (past 5,000 held rows the
+-- cursor steps back to the last one kept). A row whose description
 -- changed between the two phases is left alone (its md5 no longer matches): the
 -- trigger has already read the new text. The ALTER TABLE and CREATE TRIGGER
 -- statements come last, each under a two-second lock_timeout tried five times,
@@ -103,7 +117,6 @@ $v$;
 CREATE OR REPLACE FUNCTION public.classify_degree_req(p_text text, OUT state text, OUT reason text, OUT line text)
 LANGUAGE plpgsql
 IMMUTABLE
-PARALLEL SAFE
 SET search_path = pg_catalog
 AS $fn$
 DECLARE
@@ -116,11 +129,13 @@ DECLARE
   re_not_req      constant text := $re$\y(?:but\s+)?not\s+(?:required|mandatory|a\s+requirement|necessary)\y$re$;
   re_req_word     constant text := $re$\y(?:required|requires?|must|mandatory)\y$re$;
   re_offtopic     constant text := $re$(?:tuition|scholarship|student\s+loan|debt[- ]free|guild|earn\s+(?:a|your)\s+(?:\w+'?s?\s+)?degree|pursue\s+(?:a|your)\s+(?:\w+'?s?\s+)?degree|degree\s+programs?\y|continuing\s+education|equal\s+(?:employment\s+)?opportunity|without\s+regard|veteran|compensation|salary|base\s+pay|pay\s+(?:range|rate|scale)|starting\s+(?:pay|wage)|hourly\s+(?:rate|range)|factors|\y\d{2,3}[- ]degrees?\y|degree\s+of\y|high\s+degree|degrees?\s+(?:fahrenheit|celsius|[fc]\y)|high[- ]school\s+students|our\s+(?:founders|team)\s+(?:have|hold))$re$;
-  re_program      constant text := $re$(?:graduat\w*\s+(?:of|from)\s+(?:an?\s+)?(?:accredited\s+|approved\s+|state[- ]approved\s+)*(?:school\s+of\s+nursing|nursing|rn|lpn|lvn|physical\s+therap|occupational\s+therap|respiratory)|(?:completion|graduation)\s+(?:of|from)\s+(?:an?\s+)?(?:accredited\s+|approved\s+)*(?:rn|nursing|lpn|lvn)\s+(?:program|school)|\ynursing\s+(?:program|school)\y)$re$;
+  re_program      constant text := $re$(?:graduat\w*\s+(?:of|from)\s+(?:an?\s+)?(?:accredited\s+|approved\s+|state[- ]approved\s+)*(?:school\s+of\s+nursing|nursing|rn|lpn|lvn|physical\s+therap|occupational\s+therap|respiratory)|(?:completion|graduation)\s+(?:of|from)\s+(?:an?\s+)?(?:accredited\s+|approved\s+)*(?:rn|nursing|lpn|lvn)\s+(?:program|school)|\ynursing\s+(?:program|school)\y|\y(?:rn|lpn|lvn|registered\s+nurse|licensed\s+(?:practical|vocational)\s+nurse|nurse|nursing)\s+licen[cs](?:e|ure)\y|\ylicen[cs](?:e|ed|ure)\s+(?:as\s+an?\s+)?(?:registered|licensed\s+(?:practical|vocational))\s+nurse\y|\ylicensed\s+(?:rn|lpn|lvn)\y|\y(?:physical|occupational|respiratory)\s+therap\w*\s+licen[cs])$re$;
   re_enroll       constant text := $re$(?:currently\s+(?:enrolled|pursuing)|working\s+toward|pursuing\s+(?:a|or\s+have)\s+|enrolled\s+in|completed\s+or\s+expected|expected\s+by)$re$;
   re_wish_head    constant text := $re$^\W*(?:additional\s+)?(?:preferred|desired|bonus|nice[- ]to[- ]have(?:\(s\))?|recommended|extra\s+credit|plus(?:es)?|what\s+would\s+be\s+nice\s+to\s+have)(?:\s+(?:qualifications?|skills|experience|requirements|points|education))?\W*$$re$;
   re_need_head    constant text := $re$^\W*(?:(?:required|minimum|basic|essential)\s+(?:qualifications?|skills|experience|requirements|education)|requirements|qualifications|education(?:\s+(?:and|&)\s+experience)?|what\s+you(?:'ll)?\s+(?:need|bring)|who\s+you\s+are|minimum\s+education)\W*$$re$;
-  re_prefilter    constant text := $re$degree|lieu|substitut|alternativ|equivalen|bachelor|baccalaureate|master|associate|doctor|ph\.?\s?d|\yb\.?s\.?n\y|\yadn\y|\ymsn\y|\ymba\y|\ym\.ed\y|\y[bm]\.\s?[as]\.|\y(?:bs|ba|ms|ma)\y|graduat|completion|nursing|high[- ]school|diploma|\yg\.?e\.?d|\yhiset\y|secondary\s+school$re$;
+  re_joined_exp   constant text := $re$\y(?:and|with|plus|&)\s+(?:at\s+least\s+|a\s+minimum\s+of\s+|minimum\s+(?:of\s+)?)?(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve)\+?\s*(?:\(\d+\)\s*)?(?:-\s*(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve)\s*)?\+?\s*(?:or\s+more\s+)?years?\y$re$;
+  re_need_head2   constant text := $re$\y(?:requirements?|required|qualifications?|must[- ]haves?|minimum)\y$re$;
+  re_prefilter    constant text := $re$degree|lieu|substitut|alternativ|equivalen|bachelor|baccalaureate|master|associate|doctor|ph\.?\s?d|\yb\.?s\.?n\y|\yadn\y|\ymsn\y|\ymba\y|\ym\.ed\y|\y[bm]\.\s?[as]\.|\y(?:bs|ba|ms|ma)\y|graduat|completion|nursing|licen[cs]|licensed|high[- ]school|diploma|\yg\.?e\.?d|\yhiset\y|secondary\s+school$re$;
   t        text;
   ln       text;
   s        text;
@@ -128,6 +143,8 @@ DECLARE
   parts    text[];
   k        integer;
   ms       integer;
+  j        integer;
+  tail     text;
   me       integer;
   hst      integer;
   hen      integer;
@@ -153,13 +170,14 @@ BEGIN
   FOR ln IN SELECT x FROM regexp_split_to_table(t, E'\n+') AS x LOOP
     ln := btrim(ln, E' \t-*\u2022\u00b7');
     CONTINUE WHEN ln = '';
-    IF length(ln) <= 45 AND (ln ~* re_wish_head OR ln ~* re_need_head) THEN
+    IF length(ln) <= 45 AND (ln ~* re_wish_head OR ln ~* re_need_head
+                             OR (ln ~* re_need_head2 AND ln !~* re_prefilter AND ln !~* re_wish)) THEN
       head := ln; CONTINUE;
     END IF;
     CONTINUE WHEN ln !~* re_prefilter;
     SELECT coalesce(array_agg(q.y ORDER BY q.o), '{}') INTO parts
       FROM (SELECT regexp_replace(z.x, '^\s+|\s+$', '', 'g') AS y, z.o
-              FROM regexp_split_to_table(ln, '(?<=[.!?;])\s+(?=[A-Z(])') WITH ORDINALITY AS z(x, o)) q
+              FROM regexp_split_to_table(ln, '(?<=[.!?;])\s+(?=[A-Z(0-9])') WITH ORDINALITY AS z(x, o)) q
      WHERE q.y <> '';
     -- The whole-line read (nd-v5): a line of several sentences that says "no degree" only across a break.
     IF cardinality(parts) > 1 AND ln ~* re_no_deg
@@ -183,7 +201,10 @@ BEGIN
       END IF;
       IF ms > 0 THEN
         CONTINUE WHEN s ~* re_enroll;
-        IF s ~* re_subst THEN
+        tail := substr(s, ms);
+        j := regexp_instr(tail, re_joined_exp, 1, 1, 0, 'i');
+        IF j > 0 THEN tail := substr(tail, 1, j - 1); END IF;  -- the degree's own clause
+        IF tail ~* re_subst THEN
           no_kind := no_kind || 'substitutes'::text; no_line := no_line || s; CONTINUE;
         END IF;
         me := regexp_instr(s, re_deg, 1, 1, 1, 'i');
@@ -197,7 +218,7 @@ BEGIN
         IF hst > 0 THEN
           hen := regexp_instr(s, re_hs, 1, 1, 1, 'i');
           gap := substr(s, least(hen, me), greatest(greatest(hst, ms) - least(hen, me), 0));
-          IF length(gap) <= 60 AND gap !~ '\y(?:and|plus|with)\y' AND s !~* re_req_word THEN
+          IF length(gap) <= 60 AND gap !~* '\y(?:and|plus|with)\y' AND s !~* re_req_word THEN
             hs_kind := hs_kind || 'hs-or-degree list'::text; hs_line := hs_line || s; CONTINUE;
           END IF;
         END IF;
@@ -248,7 +269,7 @@ $fn$;
 COMMENT ON FUNCTION public.classify_degree_req(text) IS
   'No-degree rule set nd-v5 (20261230150000): reads a posting description and '
   'returns state no_degree | degree | silent, the reason, and the deciding '
-  'sentence. English only. Ported from round 1''s score.py with \b as \y; held '
+  'sentence. Written for English. Ported from round 1''s score.py with \b as \y; held '
   'to it row by row by src/test/no-degree-1230. Not callable by clients.';
 
 REVOKE ALL ON FUNCTION public.classify_degree_req(text) FROM PUBLIC, anon, authenticated;
@@ -396,7 +417,7 @@ BEGIN
     SELECT p.id FROM public.job_board_postings p
      WHERE p.id = ANY (ids)
      ORDER BY p.id
-     FOR UPDATE OF p SKIP LOCKED
+     FOR NO KEY UPDATE OF p SKIP LOCKED
   ), upd AS (
     UPDATE public.job_board_postings p
        SET degree_req = w.st, degree_req_line = w.ln
@@ -410,6 +431,11 @@ BEGIN
          ARRAY(SELECT w.id FROM w WHERE w.id NOT IN (SELECT got.id FROM got) ORDER BY w.id LIMIT k_retry_cap)
     INTO v_written, v_locked, v_retry;
   v_moved := cardinality(ids) - v_written - v_locked;
+  -- More held rows than the retry list keeps: walk again from the last one kept, so none is skipped for good.
+  IF v_locked > k_retry_cap THEN
+    v_after := v_retry[k_retry_cap];
+    v_done := false;
+  END IF;
 
   st := st || jsonb_build_object(
     'version', k_version,
@@ -435,7 +461,7 @@ COMMENT ON FUNCTION public.backfill_degree_req(integer, integer) IS
   'Reads degree_req for postings stored before 20261230150000, in primary-key '
   'order from the cursor in job_board_meta k = degree_req_backfill: up to '
   'p_rows rows or p_read_seconds of reading with no lock, then one UPDATE of '
-  'the rows whose answer changed (FOR UPDATE SKIP LOCKED; a held row is '
+  'the rows whose answer changed (FOR NO KEY UPDATE SKIP LOCKED; a held row is '
   'retried next run; a row whose text changed meanwhile is left to the '
   'trigger). Unschedules degree-req-backfill once the pass is done. Run by the '
   'hourly cron; the owner may call it by hand to finish sooner (a second '
@@ -504,7 +530,7 @@ END $$;
 COMMENT ON COLUMN public.job_board_postings.degree_req IS
   'no_degree | degree | NULL: what the posting''s own description says about a '
   'college degree (classify_degree_req, nd-v5, 20261230150000). NULL = silent, '
-  'conflicting, a licensed-programme job, not English, or not read yet (see '
+  'conflicting, a licensed-programme job, mostly any other language, or not read yet (see '
   'job_board_meta k = degree_req_backfill). Never inferred from the title.';
 COMMENT ON COLUMN public.job_board_postings.degree_req_line IS
   'The employer''s own sentence that decided degree_req, at most 300 characters; '
@@ -518,7 +544,8 @@ BEGIN
     RETURN;
   END IF;
   IF NOT EXISTS (SELECT 1 FROM cron.job j WHERE j.jobname = 'degree-req-backfill')
-     AND NOT coalesce((SELECT (m.v->>'done')::boolean FROM public.job_board_meta m WHERE m.k = 'degree_req_backfill'), false) THEN
+     AND NOT coalesce((SELECT (m.v->>'done')::boolean AND m.v->>'version' = 'nd-v5'
+                         FROM public.job_board_meta m WHERE m.k = 'degree_req_backfill'), false) THEN
     PERFORM cron.schedule('degree-req-backfill', '53 * * * *',
       $cmd$SET statement_timeout = '150s'; SELECT public.backfill_degree_req();$cmd$);
   END IF;
@@ -567,7 +594,12 @@ BEGIN
       ('We offer tuition assistance to earn your bachelor''s degree.', 'silent'),
       ('Graduate of an accredited school of nursing. BSN preferred.', 'silent'),
       ('Currently pursuing a bachelor''s degree in computer science.', 'silent'),
-      ('No experience required. Proficient in MS Office.', 'silent')) AS v(txt, want) LOOP
+      ('No experience required. Proficient in MS Office.', 'silent'),
+      ('Active RN license required. BSN preferred.', 'silent'),
+      ('Bachelor''s degree and 3+ years of experience in finance or 5+ years of experience in accounting.', 'degree'),
+      ('Bachelor''s degree in Computer Science. 3+ years of experience or equivalent experience with Python.', 'degree'),
+      (E'Preferred Qualifications\nCRM experience\nEducation Requirements\nBachelor''s degree in Accounting', 'degree'),
+      ('Bachelor''s degree in business or 4 years of related experience.', 'no_degree')) AS v(txt, want) LOOP
     IF (SELECT c.state FROM public.classify_degree_req(r.txt) c) IS DISTINCT FROM r.want THEN
       RAISE EXCEPTION 'self-check: classify_degree_req(%) is not %', r.txt, r.want;
     END IF;

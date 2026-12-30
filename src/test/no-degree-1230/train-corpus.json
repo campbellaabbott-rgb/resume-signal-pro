@@ -35,7 +35,7 @@
 {
 "id": "ashby:fira-health:657719b1-82a4-4475-8dbc-6c77bbf764fd",
 "label": "NO_DEGREE",
-"text": "REQUIREMENTS\n1+ years of experience providing personal care (home health, assisted living, nursing home, or hospital setting)\nHigh school diploma or GED",
+"text": "REQUIREMENTS\nMust-haves\n1+ years of experience providing personal care (home health, assisted living, nursing home, or hospital setting)\nCurrent Texas driver's license and reliable transportation\nHigh school diploma or GED",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -75,7 +75,7 @@
 {
 "id": "ashby:generate:4948556e-01aa-4755-b37d-8602a71290d2",
 "label": "UNKNOWN",
-"text": "",
+"text": "Generate's compensation packages are dependent on the facts and circumstances of each case. Salary decisions take into account a wide variety of factors including, but not limited to: skill sets, experience and training, licensure and certifications, geographic location, and other business and organizational needs. A reasonable estimate of the base salary range for this role is $75,000 - $100,000. In addition, the compensation package may include a discretionary bonus and other benefits, including health care benefits, retirement benefits, benefits permitting paid days off (including sick leave, parental leave, and paid time off or vacation benefits), and other benefits that must be reported for federal tax purposes. It is not typical for an individual to be hired at the top of this range.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -85,7 +85,7 @@
 {
 "id": "ashby:replit:e3d91c87-8f27-46eb-8666-0d6c1564797a",
 "label": "UNKNOWN",
-"text": "BONUS QUALIFICATIONS\nComfortable creating presentations, documents, and spreadsheets with a high degree of accuracy.",
+"text": "REQUIRED SKILLS & EXPERIENCE\nBONUS QUALIFICATIONS\nComfortable creating presentations, documents, and spreadsheets with a high degree of accuracy.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -125,10 +125,10 @@
 {
 "id": "ashby:vynca:dffd615d-940c-4273-8f86-d69319750658",
 "label": "UNKNOWN",
-"text": "Must have general computer skills and a working knowledge of MS Office and the internet.\nPreferred Qualifications",
+"text": "YOUR EXPERIENCE AND QUALIFICATIONS\nActive, unrestricted California Registered Nurse (RN) license, with the ability and willingness to obtain licensure in other states.\nMust have general computer skills and a working knowledge of MS Office and the internet.\nPreferred Qualifications\nOregon RN license, strongly preferred.",
 "expect": {
 "state": "silent",
-"reason": "silent",
+"reason": "licensed programme",
 "line": null
 }
 },
@@ -145,7 +145,7 @@
 {
 "id": "ashby:cowboyspace:7014b89b-8655-4a27-95a4-7a2300168abb",
 "label": "DEGREE_REQUIRED",
-"text": "Basic Qualifications\nBachelor’s degree in Computer Science, Computer Engineering, or related field\nPreferred Qualifications",
+"text": "Basic Qualifications\nBachelor’s degree in Computer Science, Computer Engineering, or related field\nPreferred Qualifications\nITAR Requirements",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -155,7 +155,7 @@
 {
 "id": "ashby:New-Story-Schools-OH:17161a48-a1e2-473a-8b88-064631d3a9f5",
 "label": "UNKNOWN",
-"text": "Associate’s degree or a minimum of 48 semester credit hours from an accredited institution",
+"text": "What You’ll Need\nAssociate’s degree or a minimum of 48 semester credit hours from an accredited institution\nReliable transportation, valid driver’s license, and active auto insurance coverage",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -165,7 +165,7 @@
 {
 "id": "ashby:renuity:1100299a-6fde-4199-9754-a8c139297aba",
 "label": "UNKNOWN",
-"text": "Retail (sales associates, cashiers, team leads, merchandisers)",
+"text": "Retail (sales associates, cashiers, team leads, merchandisers)\nKey Qualifications:\nCriminal background checks required",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -175,7 +175,7 @@
 {
 "id": "ashby:renuity:2c0b4749-254b-4315-ba25-9b0c236cef38",
 "label": "UNKNOWN",
-"text": "Retail (sales associates, cashiers, team leads, merchandisers)\nQualifications:",
+"text": "Retail (sales associates, cashiers, team leads, merchandisers)\nQualifications:\nCriminal background checks required",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -185,7 +185,7 @@
 {
 "id": "ashby:savvy:02899bee-0645-44d9-9ab6-15acf945ff68",
 "label": "UNKNOWN",
-"text": "Nice to Have:",
+"text": "Must Have:\nNice to Have:",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -195,17 +195,17 @@
 {
 "id": "ashby:neko-health:35e3efe3-c033-4bc9-b544-00c6c624b140",
 "label": "UNKNOWN",
-"text": "MINIMUM QUALIFICATIONS\nPREFERRED QUALIFICATIONS\nA postgraduate certification in a specialist clinical area or in leadership",
+"text": "MINIMUM QUALIFICATIONS\nAn active national certification as a Medical Assistant or Phlebotomy Technician (CMA, CCMA, RMA, NCMA, NRCMA or CPT), or an active LPN license\nPREFERRED QUALIFICATIONS\nA postgraduate certification in a specialist clinical area or in leadership",
 "expect": {
 "state": "silent",
-"reason": "silent",
+"reason": "licensed programme",
 "line": null
 }
 },
 {
 "id": "adp:f8961589-94e7-41ba-869e-76b23233a86e:9201295376526_4",
 "label": "UNKNOWN",
-"text": "The Warehouse Supervisor serves as a leader and provides guidance for all warehouse labor duties. Responsible for directing daily activities of the warehouse including labor, scheduling, and supervision of day-to-day operations. Oversees and provides training to warehouse associates following Metropolitan's set standards and quality guidelines for loading, unloading, packaging and scan discipline. Oversees inventory levels, monitors the safety of goods, and ensures the efficient usage of warehouse space. Assigns tasks and aids Warehouse Manager with all shipping and receiving responsibilities. Assists and provides guidance for different warehouse duties as needed.\nRequired qualifications\nExperience supervising warehouse associates, assigning work, monitoring productivity, and providing coaching.",
+"text": "The Warehouse Supervisor serves as a leader and provides guidance for all warehouse labor duties. Responsible for directing daily activities of the warehouse including labor, scheduling, and supervision of day-to-day operations. Oversees and provides training to warehouse associates following Metropolitan's set standards and quality guidelines for loading, unloading, packaging and scan discipline. Oversees inventory levels, monitors the safety of goods, and ensures the efficient usage of warehouse space. Assigns tasks and aids Warehouse Manager with all shipping and receiving responsibilities. Assists and provides guidance for different warehouse duties as needed.\nRequired qualifications\nExperience supervising warehouse associates, assigning work, monitoring productivity, and providing coaching.\nPhysical Requirements:",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -215,7 +215,7 @@
 {
 "id": "workday:ryder~wd5~RyderCareers:R192626-1",
 "label": "NO_DEGREE",
-"text": "The Manager Logistics is responsible to manage all activities associated with the efficient operation of accounts. This includes P&L responsibility, ensuring customer satisfaction, compliance, employee relations and safety.\nQualifications\nH.S. diploma/GED required\nBachelor's degree in Business, Logistics, Supply Chain preferred\nThe compensation offered to a candidate may be influenced by a variety of factors, including the candidate’s relevant experience; education, including relevant degrees or certifications; work location; market data/ranges; internal equity; internal salary ranges; etc. The position may also be eligible to receive an annual bonus, commission, and/or long-term incentive plan based on the level and/or type. Compensation ranges for the position are below:",
+"text": "The Manager Logistics is responsible to manage all activities associated with the efficient operation of accounts. This includes P&L responsibility, ensuring customer satisfaction, compliance, employee relations and safety.\nQualifications\nH.S. diploma/GED required\nBachelor's degree in Business, Logistics, Supply Chain preferred\nThe compensation offered to a candidate may be influenced by a variety of factors, including the candidate’s relevant experience; education, including relevant degrees or certifications; work location; market data/ranges; internal equity; internal salary ranges; etc. The position may also be eligible to receive an annual bonus, commission, and/or long-term incentive plan based on the level and/or type. Compensation ranges for the position are below:\nMinimum Pay Range :",
 "expect": {
 "state": "no_degree",
 "reason": "preferred",
@@ -225,7 +225,7 @@
 {
 "id": "workday:cswg~wd1~CS_Careers:R-269527",
 "label": "NO_DEGREE",
-"text": "Manage and supervise the daily activities of Warehouse Associates in the fulfillment of customer orders and general warehouse operations\r\nInstruct and provide oversight to Warehouse Associates in the proper execution of all established quality, safety and sanitation practices of warehouse operations\r\nCollaborate with Shift Manager in the development of employee performance development plans (PDPs); Coach, mentor and guide Associates in the execution of PDPs; Utilize progressive coaching and counseling concepts according to established policies and procedures to provide continuous feedback on performance, increase employee retention and improve employee relations.\r\nUse discretion and judgment to conduct a variety of Safety, Quality, Shrink and Operational audits and encourage a sense of responsibility and ownership in the results of these audits in Associates\r\nYears Of Experience 2-5 : related warehouse experience; Team Lead or Supervisory experience managing 15+ associates is highly desired; Exposure to Warehouse Management Systems; voice recognition, inventory control, labor management is a plus\nQualifications\nAssociate Degree - General Studies, Bachelor's Degree - General Studies, General Equivalency Diploma - General Studies, High School Diploma - General Studies",
+"text": "Manage and supervise the daily activities of Warehouse Associates in the fulfillment of customer orders and general warehouse operations\r\nInstruct and provide oversight to Warehouse Associates in the proper execution of all established quality, safety and sanitation practices of warehouse operations\r\nCollaborate with Shift Manager in the development of employee performance development plans (PDPs); Coach, mentor and guide Associates in the execution of PDPs; Utilize progressive coaching and counseling concepts according to established policies and procedures to provide continuous feedback on performance, increase employee retention and improve employee relations.\r\nUse discretion and judgment to conduct a variety of Safety, Quality, Shrink and Operational audits and encourage a sense of responsibility and ownership in the results of these audits in Associates\r\nTravel Required:No\nYears Of Experience 2-5 : related warehouse experience; Team Lead or Supervisory experience managing 15+ associates is highly desired; Exposure to Warehouse Management Systems; voice recognition, inventory control, labor management is a plus\nQualifications\nAssociate Degree - General Studies, Bachelor's Degree - General Studies, General Equivalency Diploma - General Studies, High School Diploma - General Studies",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -235,7 +235,7 @@
 {
 "id": "workday:allianceground~wd1~AGI_Careers:R-112330",
 "label": "NO_DEGREE",
-"text": "Qualifications:\nBe at least 18 years of age and possess a high school diploma, GED, or work experience equivalent.",
+"text": "Physical Requirements:\nQualifications:\nBe at least 18 years of age and possess a high school diploma, GED, or work experience equivalent.\nPossess a valid driver’s license with a clean driving record.",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -255,7 +255,7 @@
 {
 "id": "adp:0f2ff4a2-0d91-4097-8a21-ebff0d0b4ce2:9200654287623_1",
 "label": "NO_DEGREE",
-"text": "We are looking for a highly motivated, results driven Sales Associate for our retail store, with a passion for classic American Sportswear and the ability to achieve goals and objectives while upholding the ideals and standards of the company. The ideal candidate should be sales driven and leads by example in building impactful relationships. As brand ambassadors, Sales Associates are the experts in taking care of clients, selling, and creating a unique shopping experience with new and existing customers.\nHigh School Diploma or GED required",
+"text": "We are looking for a highly motivated, results driven Sales Associate for our retail store, with a passion for classic American Sportswear and the ability to achieve goals and objectives while upholding the ideals and standards of the company. The ideal candidate should be sales driven and leads by example in building impactful relationships. As brand ambassadors, Sales Associates are the experts in taking care of clients, selling, and creating a unique shopping experience with new and existing customers.\nSkills & Requirements:\nHigh School Diploma or GED required",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -265,7 +265,7 @@
 {
 "id": "paylocity:86c9f59b-6d00-42ed-b104-2a9d39670575:4761827",
 "label": "UNKNOWN",
-"text": "Job Summary: The Sales Associate will be performing demonstrations, building relationships, facilitating customer under-standing, providing customer advocacy and deal representation during sales and above all giving the customer a pleasant experience.\nRequirements",
+"text": "Job Summary: The Sales Associate will be performing demonstrations, building relationships, facilitating customer under-standing, providing customer advocacy and deal representation during sales and above all giving the customer a pleasant experience.\nRequirements\nSkills Required:",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -285,7 +285,7 @@
 {
 "id": "lever:thuma:22aa09f8-a975-4996-baf5-f3b4dbba5a52",
 "label": "UNKNOWN",
-"text": "",
+"text": "What You’ll Need\nPhysical Requirements:",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -295,7 +295,7 @@
 {
 "id": "oracle:ejwl~us2~CX:26167840",
 "label": "NO_DEGREE",
-"text": "PREFERRED QUALIFICATION\nEducation: High school diploma or G.E.D. equivalent.\nAt Marriott International, we are dedicated to being an equal opportunity employer, welcoming all and providing access to opportunity. We actively foster an environment where the unique backgrounds of our associates are valued and celebrated. Our greatest strength lies in the rich blend of culture, talent, and experiences of our associates. We are committed to non-discrimination on any protected basis, including disability, veteran status, or other basis protected by applicable law.",
+"text": "PREFERRED QUALIFICATION\nEducation: High school diploma or G.E.D. equivalent.\nLicense or Certification: None\nAt Marriott International, we are dedicated to being an equal opportunity employer, welcoming all and providing access to opportunity. We actively foster an environment where the unique backgrounds of our associates are valued and celebrated. Our greatest strength lies in the rich blend of culture, talent, and experiences of our associates. We are committed to non-discrimination on any protected basis, including disability, veteran status, or other basis protected by applicable law.",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -315,7 +315,7 @@
 {
 "id": "ukg:recruiting2~TRO1001TROO~2b13054b-60bb-410d-9136-e52c1c7d9720:dd01a5eb-63e4-4193-9332-4a89d386cc83",
 "label": "UNKNOWN",
-"text": "This job description is not an exclusive or exhaustive list of all job functions that an associate in this position may be asked to perform from time to time.",
+"text": "Minimum Qualifications for the Barista:\nExperience not required but will train.\nMust have food handler's card.\nMust have a flexible schedule.\nThis job description is not an exclusive or exhaustive list of all job functions that an associate in this position may be asked to perform from time to time.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -335,7 +335,7 @@
 {
 "id": "paylocity:98af4e9a-0fcd-4e0b-98f9-c20c6e9c6f7e:4761574",
 "label": "UNKNOWN",
-"text": "Requirements\n1+ year of kitchen experience or equivalent culinary education",
+"text": "Requirements\n1+ year of kitchen experience or equivalent culinary education\nWork Environment & Physical Requirements",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -355,7 +355,7 @@
 {
 "id": "workday:wegmans~wd1~Wegmans:R0308617",
 "label": "UNKNOWN",
-"text": "Requirements:\nPreferred Qualifications:",
+"text": "Availability Requirement for this role:\nAge Requirement:\nRequirements:\nPreferred Qualifications:",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -385,7 +385,7 @@
 {
 "id": "workday:mbk~wd5~MSLCareers:JR111955",
 "label": "NO_DEGREE",
-"text": "The Caregiver is a vital member of our community, dedicated to providing the highest degree of quality care and services. They assist residents with Activities of Daily Living (ADL), including but not limited to personal and dental hygiene, transportation to meals and activities, and bodily functions. Caregivers are responsible for delivering exceptional hands-on care while supporting the social and emotional well-being of MBK residents with compassion and superior customer service, as outlined in each resident’s Individualized Service Plan, while prioritizing dignity, privacy, and safety in accordance with all policies, procedures, regulations, and guidelines.\nHigh school diploma or equivalent (GED), required.\nAll Team Members prior to commencing employment and once employed must not be considered an “Excluded Party” as defined by the Medicare and state Medicaid Programs as well as other federal and state government contract programs. If as an associate you learn you are an Excluded Party, you must present your Excluded Party notice letter to your supervisor immediately. An Excluded Party is a person that the federal or state government found not eligible to provide care and services in a Community that receives Medicare or Medicaid funding. In addition, at all times, during your employment, all associates must be in compliance with certain laws and regulations that affect the company, including but not limited to Resident Rights, HIPAA, State licensing regulations, and those laws relating you an associates’ professional license.",
+"text": "The Caregiver is a vital member of our community, dedicated to providing the highest degree of quality care and services. They assist residents with Activities of Daily Living (ADL), including but not limited to personal and dental hygiene, transportation to meals and activities, and bodily functions. Caregivers are responsible for delivering exceptional hands-on care while supporting the social and emotional well-being of MBK residents with compassion and superior customer service, as outlined in each resident’s Individualized Service Plan, while prioritizing dignity, privacy, and safety in accordance with all policies, procedures, regulations, and guidelines.\nEducation and Licenses/Certifications Requirements:\nHigh school diploma or equivalent (GED), required.\nExperience Requirements (in years):\nRequired Competencies :\nOther Regulatory Requirements: If employed at one of our senior living communities, team members must continually comply with certain laws and regulations that impact the company, including, but not limited to, as applicable, state licensing regulations, the Health Insurance Portability and Accountability Act of 1996 (HIPAA), Resident Rights as defined by the U.S. Department of Health and Human Services, and any other federal or state laws relating to team members’ professional licenses.\nAll Team Members prior to commencing employment and once employed must not be considered an “Excluded Party” as defined by the Medicare and state Medicaid Programs as well as other federal and state government contract programs. If as an associate you learn you are an Excluded Party, you must present your Excluded Party notice letter to your supervisor immediately. An Excluded Party is a person that the federal or state government found not eligible to provide care and services in a Community that receives Medicare or Medicaid funding. In addition, at all times, during your employment, all associates must be in compliance with certain laws and regulations that affect the company, including but not limited to Resident Rights, HIPAA, State licensing regulations, and those laws relating you an associates’ professional license.",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -395,7 +395,7 @@
 {
 "id": "breezy:caring:82386f6a9a05-caregiver",
 "label": "UNKNOWN",
-"text": "Qualifications:",
+"text": "Qualifications:\nValid driver’s license and own insured car.\nPhysical Requirements",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -405,7 +405,7 @@
 {
 "id": "lever:momentshospice-2:c3d91d5f-7008-48ce-b8d9-a82be08c7735",
 "label": "UNKNOWN",
-"text": "Qualifications:\nActive Certified Nursing Assistant (CNA) certification (required)\nHealthcare caregiving experience in home care, assisted living/memory care, skilled nursing, hospital, or hospice a plus\n#CNA #NursingAssistant #CNANursingAssistant #CertifiedNursingAssistant #HHA #HospiceCNA #HospiceAide",
+"text": "Qualifications:\nActive Certified Nursing Assistant (CNA) certification (required)\nHealthcare caregiving experience in home care, assisted living/memory care, skilled nursing, hospital, or hospice a plus\nValid driver's license and current auto insurance (required)\n#CNA #NursingAssistant #CNANursingAssistant #CertifiedNursingAssistant #HHA #HospiceCNA #HospiceAide",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -435,7 +435,7 @@
 {
 "id": "jazzhr:elitehomehealthcare:SJNYaT8LFO",
 "label": "UNKNOWN",
-"text": "",
+"text": "Elite Home Health Care is a licensed home care agency providing professional in-home services across New York Metropolitan, Central, and Upstate NY regions .\nWe hire only the most qualified caregivers — individuals who are licensed, background-checked , and chosen not only for their skills, but for their warmth, attentiveness, and reliability .",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -445,7 +445,7 @@
 {
 "id": "workday:nyuhs~wd12~nyuhscareers1:R0000017116",
 "label": "NO_DEGREE",
-"text": "High School Diploma or equivalent\nPreferred:\nUnited Health Services, Inc. and the members of the UHS System neither are affiliated with, sponsored, endorsed nor approved by, nor otherwise associated with, Universal Health Services, Inc. (NYSE: UHS), UHS of Delaware, Inc. nor their affiliates, which can be found at www.uhsinc.com.",
+"text": "Position Qualifications\nRequired:\nHigh School Diploma or equivalent\nDriver License\nPreferred:\nUnited Health Services, Inc. and the members of the UHS System neither are affiliated with, sponsored, endorsed nor approved by, nor otherwise associated with, Universal Health Services, Inc. (NYSE: UHS), UHS of Delaware, Inc. nor their affiliates, which can be found at www.uhsinc.com.",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -455,7 +455,7 @@
 {
 "id": "jazzhr:associatedhomecare:aM6INdkUci",
 "label": "NO_DEGREE",
-"text": "Join the Associated Home Care Team!\nCompany: Associated Home Care\nAt Associated Home Care , our caregivers are the heart of what we do.\nHigh School Diploma or GED (required).\nAssociated Caregivers have that special something — empathy, reliability, and heart. They make clients feel seen, heard, and cared for — whether by preparing a favorite meal, helping with mobility, or sharing a smile.",
+"text": "Join the Associated Home Care Team!\nCompany: Associated Home Care\nAt Associated Home Care , our caregivers are the heart of what we do.\nHigh School Diploma or GED (required).\nValid driver’s license, car insurance, and reliable transportation (required).\nHHA Certificate or CNA License preferred , but not required — we provide training!\nAssociated Caregivers have that special something — empathy, reliability, and heart. They make clients feel seen, heard, and cared for — whether by preparing a favorite meal, helping with mobility, or sharing a smile.",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -465,7 +465,7 @@
 {
 "id": "workday:circlek~wd3~CircleKStoreJobs:R646281-1",
 "label": "NO_DEGREE",
-"text": "Sales associate or cashiering experience\nHigh school diploma or equivalent",
+"text": "Sales associate or cashiering experience\nHigh school diploma or equivalent\nPhysical Requirements:",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -475,7 +475,7 @@
 {
 "id": "workday:jci~wd5~JCI:WD30285446",
 "label": "NO_DEGREE",
-"text": "High school diploma or equivalent.\nPreferred",
+"text": "Required\nHigh school diploma or equivalent.\nPreferred",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -485,7 +485,7 @@
 {
 "id": "workday:hubinternational~wd1~HUBInternational:R0040223-1",
 "label": "NO_DEGREE",
-"text": "Requirements:\nHigh school diploma or equivalent; additional education or certifications in customer service or insurance is advantageous.\nInitial training: 3-4 weeks in length and is scheduled 10:00 am -6:00pm ET Monday through Friday. Scheduled shift hours begin after the successful completion of initial training.",
+"text": "Requirements:\nBackground verification must not inhibit ability to obtain insurance licenses.\nHigh school diploma or equivalent; additional education or certifications in customer service or insurance is advantageous.\nInitial training: 3-4 weeks in length and is scheduled 10:00 am -6:00pm ET Monday through Friday. Scheduled shift hours begin after the successful completion of initial training.\nWe invest in your growth. HUB offers structured training, licensing support , and ongoing development opportunities designed to accelerate your career. Benefits and programs vary based on employment status, role, location, and applicable eligibility requirements.",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -585,7 +585,7 @@
 {
 "id": "ukg:recruiting~XAN1001XANI~37076711-face-41fb-99ca-043b00cf1312:7bf3ae28-dfbc-421a-8ed2-3d93f456a2b8",
 "label": "NO_DEGREE",
-"text": "High school diploma and 10 years related experience.\nProficient in MS Office Suites (Word, Excel, Powerpoint). Good computer skills are necessary.",
+"text": "Minimum Qualifications for Consideration:\nHigh school diploma and 10 years related experience.\nGood computer skills are required.\nKnowledge, Skills, and Abilities Required:\nProficient in MS Office Suites (Word, Excel, Powerpoint). Good computer skills are necessary.\nPhysical Functions Required:",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -595,7 +595,7 @@
 {
 "id": "workday:petersonholding~wd1~PetersonJobs:REQ-2026-3555",
 "label": "NO_DEGREE",
-"text": "QUALIFICATIONS\nHigh school diploma or general education degree (GED)\nMinimum of one year of experience as an administrative assistant; or equivalent combination of education and experience.",
+"text": "QUALIFICATIONS\nHigh school diploma or general education degree (GED)\nMinimum of one year of experience as an administrative assistant; or equivalent combination of education and experience.\nCERTIFICATES, LICENSES, REGISTRATIONS\nValid Driver’s License and satisfactory driving record required.",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -605,7 +605,7 @@
 {
 "id": "workday:srsdistribution~wd1~GMS:REQ58254",
 "label": "NO_DEGREE",
-"text": "Minimum Qualifications:\nPreferred Qualifications:\nMinimum Education:\nHigh School diploma or GED.\nPreferred Education:\nThe base salary for this position typically falls within the range of $23.51 to $29.90 per hour. Starting wage may vary based on a number of factors including, but not limited to, the position being offered, location, education, training, and/or experience. SRS Distribution offers additional competitive and non-financial benefits. Hourly associates may be eligible for overtime based on business needs. Depending on the role, associates may also be eligible for performance-based bonus programs, commissions, car allowance or automobile and fuel program, and reimbursement for travel expenses in accordance with company travel policy.\nAll employment offers are contingent upon successful completion of a background check and drug screen, as permitted by law. ‎",
+"text": "Travel Requirements:\nPhysical Requirements:\nMinimum Qualifications:\nMust have a valid commercial driver's license (CDL).\nMinimum Class B License, Class A strongly preferred\nPreferred Qualifications:\nMinimum Education:\nHigh School diploma or GED.\nPreferred Education:\nMinimum Years of Work Experience:\nThe base salary for this position typically falls within the range of $23.51 to $29.90 per hour. Starting wage may vary based on a number of factors including, but not limited to, the position being offered, location, education, training, and/or experience. SRS Distribution offers additional competitive and non-financial benefits. Hourly associates may be eligible for overtime based on business needs. Depending on the role, associates may also be eligible for performance-based bonus programs, commissions, car allowance or automobile and fuel program, and reimbursement for travel expenses in accordance with company travel policy.\nAll employment offers are contingent upon successful completion of a background check and drug screen, as permitted by law. ‎",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -615,7 +615,7 @@
 {
 "id": "oracle:ejhp~us6~CX_1:2632061",
 "label": "NO_DEGREE",
-"text": "Minimum Requirements:\nPreferred Qualifications:\nHave at least a High School diploma or GED",
+"text": "Minimum Requirements:\nMust have a valid, unrestricted Driver’s License\nPreferred Qualifications:\nHave at least a High School diploma or GED",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -625,7 +625,7 @@
 {
 "id": "adp:d80cc1a2-e8ce-4e28-a8dc-c0fff93628c0:9202933189106_235",
 "label": "UNKNOWN",
-"text": "What You'll Need",
+"text": "What You'll Need\nValid driver's license and an acceptable driving record.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -645,7 +645,7 @@
 {
 "id": "paylocity:82b0e6f1-d085-410c-a118-963d89fde0c4:4575023",
 "label": "NO_DEGREE",
-"text": "Requirements\nQualifications:\nHigh school diploma or equivalent.",
+"text": "Requirements\nQualifications:\nHigh school diploma or equivalent.\nValid driver’s license with a clean driving record.",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -665,7 +665,7 @@
 {
 "id": "workday:bah~wd1~BAH_Jobs:R0252596",
 "label": "DEGREE_REQUIRED",
-"text": "Support periodic close and reporting procedures associated with leases, software, share-based payment compensation, debt finance, acquisitions, and non-routine transactions.\nBachelor’s degree in Business, Finance, or Accounting",
+"text": "Support periodic close and reporting procedures associated with leases, software, share-based payment compensation, debt finance, acquisitions, and non-routine transactions.\nBachelor’s degree in Business, Finance, or Accounting\nCertified Public Accountant (CPA) license",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -675,7 +675,7 @@
 {
 "id": "adp:cbfbdc9a-a7f6-4833-9211-9b7695508c8f~9200648049722_3:9205261893071_1642",
 "label": "UNKNOWN",
-"text": "Perform health screenings and nursing assessments using evidence-based practices.\nAdminister medications and treatments, including IM injections, in accordance with physician orders and nursing standards.\nMaintain compliance with medication management policies and nursing regulations.\nDeliver person-centered, recovery-focused nursing care.\nQualifications\nGraduate of an accredited nursing program (Associate Degree, Diploma Program, or BSN).\nStrong clinical assessment and nursing skills.\nPreferred\nBachelor of Science in Nursing (BSN).\nUse hands and fingers to perform nursing duties and operate equipment.\nIf you're looking for a rewarding nursing career where your compassion, clinical expertise, and commitment make a meaningful impact every day, we encourage you to apply.",
+"text": "Perform health screenings and nursing assessments using evidence-based practices.\nAdminister medications and treatments, including IM injections, in accordance with physician orders and nursing standards.\nMaintain compliance with medication management policies and nursing regulations.\nDeliver person-centered, recovery-focused nursing care.\nMaintain compliance with organizational, licensing, accreditation, and funding requirements.\nQualifications\nRequired\nGraduate of an accredited nursing program (Associate Degree, Diploma Program, or BSN).\nCurrent and unrestricted Registered Nurse (RN) license.\nStrong clinical assessment and nursing skills.\nPreferred\nBachelor of Science in Nursing (BSN).\nPhysical Requirements\nUse hands and fingers to perform nursing duties and operate equipment.\nIf you're looking for a rewarding nursing career where your compassion, clinical expertise, and commitment make a meaningful impact every day, we encourage you to apply.",
 "expect": {
 "state": "silent",
 "reason": "licensed programme",
@@ -685,7 +685,7 @@
 {
 "id": "workday:jeffersonhealth~wd5~ThomasJeffersonExternal:REQ-0043019-1",
 "label": "UNKNOWN",
-"text": "Provides professional nursing care through skillful assessment, diagnosis, outcomes identification, planning, implementation, and evaluation in accordance with facility or department policies and procedures. Directs and manages the care of designated patients. Utilizes effective and appropriate communication styles. Assists in maintaining a safe work environment and maintains clinical and professional competency as appropriate to the population of patients served.\nProvides professional nursing care through skillful assessment, diagnosis, outcomes identification, planning, implementation, and evaluation in accordance with facility or department policies and procedures. Directs and manages the care of designated patients. Utilizes effective and appropriate communication styles. Assists in maintaining a safe work environment and maintains clinical and professional competency as appropriate to the population of patients served.\nUtilizes technology and incorporates technology to optimize alternative modes of care delivery.\nMinimum Qualifications Graduate of accredited Nursing program.\nKnowledge and competence that reflects current nursing practice.\nSuccessful completion of additional orientation programs related to specialty.\nPreferred Qualifications Bachelor’s Degree Nursing\nNationally ranked, Jefferson, which is principally located in the greater Philadelphia region, Lehigh Valley and Northeastern Pennsylvania and southern New Jersey, is reimagining health care and higher education to create unparalleled value. Jefferson is more than 65,000 people strong, dedicated to providing the highest-quality, compassionate clinical care for patients; making our communities healthier and stronger; preparing tomorrow's professional leaders for 21st-century careers; and creating new knowledge through basic/programmatic, clinical and applied research. Thomas Jefferson University , home of Sidney Kimmel Medical College, Jefferson College of Nursing, and the Kanbar College of Design, Engineering and Commerce, dates back to 1824 and today comprises 10 colleges and three schools offering 200+ undergraduate and graduate programs to more than 8,300 students. Jefferson Health , nationally ranked as one of the top 15 not-for-profit health care systems in the country and the largest provider in the Philadelphia and Lehigh Valley areas, serves patients through millions of encounters each year at 32 hospitals campuses and more than 700 outpatient and urgent care locations throughout the region. Jefferson Health Plans is a not-for-profit managed health care organization providing a broad range of health coverage options in Pennsylvania and New Jersey for more than 35 years.",
+"text": "Provides professional nursing care through skillful assessment, diagnosis, outcomes identification, planning, implementation, and evaluation in accordance with facility or department policies and procedures. Directs and manages the care of designated patients. Utilizes effective and appropriate communication styles. Assists in maintaining a safe work environment and maintains clinical and professional competency as appropriate to the population of patients served.\nProvides professional nursing care through skillful assessment, diagnosis, outcomes identification, planning, implementation, and evaluation in accordance with facility or department policies and procedures. Directs and manages the care of designated patients. Utilizes effective and appropriate communication styles. Assists in maintaining a safe work environment and maintains clinical and professional competency as appropriate to the population of patients served.\nUtilizes technology and incorporates technology to optimize alternative modes of care delivery.\nMinimum Qualifications Graduate of accredited Nursing program.\nKnowledge and competence that reflects current nursing practice.\nSuccessful completion of additional orientation programs related to specialty.\nRN - Licensed Registered Nurse_PA - State of Pennsylvania Upon Hire\nPreferred Qualifications Bachelor’s Degree Nursing\nNationally ranked, Jefferson, which is principally located in the greater Philadelphia region, Lehigh Valley and Northeastern Pennsylvania and southern New Jersey, is reimagining health care and higher education to create unparalleled value. Jefferson is more than 65,000 people strong, dedicated to providing the highest-quality, compassionate clinical care for patients; making our communities healthier and stronger; preparing tomorrow's professional leaders for 21st-century careers; and creating new knowledge through basic/programmatic, clinical and applied research. Thomas Jefferson University , home of Sidney Kimmel Medical College, Jefferson College of Nursing, and the Kanbar College of Design, Engineering and Commerce, dates back to 1824 and today comprises 10 colleges and three schools offering 200+ undergraduate and graduate programs to more than 8,300 students. Jefferson Health , nationally ranked as one of the top 15 not-for-profit health care systems in the country and the largest provider in the Philadelphia and Lehigh Valley areas, serves patients through millions of encounters each year at 32 hospitals campuses and more than 700 outpatient and urgent care locations throughout the region. Jefferson Health Plans is a not-for-profit managed health care organization providing a broad range of health coverage options in Pennsylvania and New Jersey for more than 35 years.",
 "expect": {
 "state": "silent",
 "reason": "licensed programme",
@@ -695,7 +695,7 @@
 {
 "id": "adp:8802c141-7774-4099-8662-5e95ce71ab54:9201592599515_1",
 "label": "DEGREE_REQUIRED",
-"text": "Everleap Fertility is seeking a compassionate, detail-oriented Registered Nurse (RN) to join our fertility care team in Concord, MA. The RN will play an essential role in supporting patients throughout their fertility journey, providing clinical care, patient education, treatment coordination, and ongoing support.\nDemonstrates skills and judgment necessary to implement the plan of care. Performs nursing interventions and procedures as necessary to promote the care and safety of the patient.\nStudies area: Nursing\nBSN Degree—Required Studies level: University Education (Bachelor's Degree)\nStudies area: Nursing",
+"text": "Everleap Fertility is seeking a compassionate, detail-oriented Registered Nurse (RN) to join our fertility care team in Concord, MA. The RN will play an essential role in supporting patients throughout their fertility journey, providing clinical care, patient education, treatment coordination, and ongoing support.\nDemonstrates skills and judgment necessary to implement the plan of care. Performs nursing interventions and procedures as necessary to promote the care and safety of the patient.\nActive RN license without limitations - required Studies level: License\nStudies area: Nursing\nBSN Degree—Required Studies level: University Education (Bachelor's Degree)\nStudies area: Nursing\nPosition Requirements/Experience:",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -705,7 +705,7 @@
 {
 "id": "paylocity:8b17e90c-273e-4300-b857-5cbb874ea815:4759509",
 "label": "DEGREE_REQUIRED",
-"text": "As a Registered Nurse with Valor, you will assist practitioners with patient care, physical examinations, and ancillary tests, as well as perform a variety of clerical duties. You will use the nursing process and evidenced based practice to collaborate with the core PACT Team (Primary Care Provider, LPN/LVN and Medical Assistant) and expanded PACT Team, including family/ caregiver, VA, and community-based services involved in developing the patient care plan.\nRequirements\nBachelor of Science in Nursing (BSN) required; if VA contract allows, may be Associate Degree RN.",
+"text": "As a Registered Nurse with Valor, you will assist practitioners with patient care, physical examinations, and ancillary tests, as well as perform a variety of clerical duties. You will use the nursing process and evidenced based practice to collaborate with the core PACT Team (Primary Care Provider, LPN/LVN and Medical Assistant) and expanded PACT Team, including family/ caregiver, VA, and community-based services involved in developing the patient care plan.\nRequirements\nBachelor of Science in Nursing (BSN) required; if VA contract allows, may be Associate Degree RN.\nMust comply with and maintain all requirements for a valid, unrestricted license in the state of desired employment, or in any U.S. state or territory, depending on VA contractual requirements.",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -725,7 +725,7 @@
 {
 "id": "workday:gdit~wd5~External_Career_Site:RQ234411-1",
 "label": "NO_DEGREE",
-"text": "B.A./B.S. in Data Science, Computer Science, or a related field.\nAlternatively, 3-5 years of experience in data analytics.\nRequired Skills:\nDesired Skills:",
+"text": "Public Trust/Other Required:\nJob Qualifications:\nB.A./B.S. in Data Science, Computer Science, or a related field.\nAlternatively, 3-5 years of experience in data analytics.\nRequired Skills:\nDesired Skills:\nClearance Requirement:\nTravel Required:",
 "expect": {
 "state": "no_degree",
 "reason": "substitutes elsewhere",
@@ -745,7 +745,7 @@
 {
 "id": "greenhouse:loenbro:4570245009",
 "label": "NO_DEGREE",
-"text": "Essential Requirements:\nGED or High School Diploma",
+"text": "Essential Requirements:\nDriving if required to travel.\nSkills/Qualifications:\nGED or High School Diploma",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -755,7 +755,7 @@
 {
 "id": "greenhouse:eositsolutions:8989734002",
 "label": "NO_DEGREE",
-"text": "Skills and checks: Reliable time management, local road/GPS familiarity, basic customer service, high school diploma/GED preferred.",
+"text": "QUALIFICATIONS & REQUIREMENTS:\nLicensing and driving record: Valid state driver's license (Standard Class C for vans, light trucks and a clean driving record).\nSkills and checks: Reliable time management, local road/GPS familiarity, basic customer service, high school diploma/GED preferred.",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -765,7 +765,7 @@
 {
 "id": "greenhouse:fairlife:5323421007",
 "label": "NO_DEGREE",
-"text": "High School Diploma or equivalent preferred\nTemperatures from 34 degrees to 77 degrees\nUnsolicited resumes or submissions from external agencies not authorized by our Talent Acquisition team will be considered direct candidate applications. As such, fairlife will not assume responsibility for any placement fees associated with these submissions.",
+"text": "skills/qualifications required:\nHigh School Diploma or equivalent preferred\nWorking Conditions and Physical Requirements:\nTemperatures from 34 degrees to 77 degrees\nfood safety requirements:\ntravel requirements: minimal\nUnsolicited resumes or submissions from external agencies not authorized by our Talent Acquisition team will be considered direct candidate applications. As such, fairlife will not assume responsibility for any placement fees associated with these submissions.",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -775,7 +775,7 @@
 {
 "id": "greenhouse:spacex:8977476002",
 "label": "NO_DEGREE",
-"text": "BASIC QUALIFICATIONS:\nHigh school diploma or equivalency certificate",
+"text": "BASIC QUALIFICATIONS:\nHigh school diploma or equivalency certificate\nADDITIONAL REQUIREMENTS:\nITAR REQUIREMENTS:",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -785,7 +785,7 @@
 {
 "id": "greenhouse:nordicnaturals:4557124009",
 "label": "NO_DEGREE",
-"text": "Education:\nAt least high school diploma",
+"text": "POSITION QUALIFICATIONS\nEducation:\nAt least high school diploma",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -795,7 +795,7 @@
 {
 "id": "greenhouse:greenthumbindustries:8430721",
 "label": "NO_DEGREE",
-"text": "Minimum Qualifications\nAssociate's Degree or certificate from college or technical school desired, Bachelor’s Degree in Supply Chain Management, Business Management, or related field preferred",
+"text": "Minimum Qualifications\nAssociate's Degree or certificate from college or technical school desired, Bachelor’s Degree in Supply Chain Management, Business Management, or related field preferred\nAdditional Requirements\nMust possess valid driver’s license\nMust be a minimum of 21 years of age",
 "expect": {
 "state": "no_degree",
 "reason": "preferred",
@@ -805,7 +805,7 @@
 {
 "id": "greenhouse:equipmentsharecom:8517659",
 "label": "NO_DEGREE",
-"text": "Build the Future with Us — EquipmentShare is Hiring a Sales Associate\nWe’re hiring a Sales Associate at our Forge & Build facility in Ashland, MO , and we’re looking for someone who’s ready to grow with us, bring energy and drive to their work, and help us build the future of construction. Yard Technicians are responsible for helping the rental facility keep their storage yard in top shape by helping with maintenance and every day tasks of a rental facility.\nEducation and Experience:\nHigh School diploma or equivalent",
+"text": "Build the Future with Us — EquipmentShare is Hiring a Sales Associate\nWe’re hiring a Sales Associate at our Forge & Build facility in Ashland, MO , and we’re looking for someone who’s ready to grow with us, bring energy and drive to their work, and help us build the future of construction. Yard Technicians are responsible for helping the rental facility keep their storage yard in top shape by helping with maintenance and every day tasks of a rental facility.\nSkills & Qualifications\nRequired Skills/Abilities:\nEducation and Experience:\nHigh School diploma or equivalent\nPhysical Requirements:",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -845,7 +845,7 @@
 {
 "id": "greenhouse:fourhands:4532927009",
 "label": "UNKNOWN",
-"text": "Join Four Hands as a Sales Associate & Designer where you will build lasting customer relationships through your design and product expertise. You will educate customers on our product offerings, lead product presentations, and contribute to the organizational sales goals. Your role will ensure an exceptional customer experience by supporting our customers at every step in their journey, from the initial consultation to product delivery.",
+"text": "Join Four Hands as a Sales Associate & Designer where you will build lasting customer relationships through your design and product expertise. You will educate customers on our product offerings, lead product presentations, and contribute to the organizational sales goals. Your role will ensure an exceptional customer experience by supporting our customers at every step in their journey, from the initial consultation to product delivery.\nAbility to work weekends required",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -855,7 +855,7 @@
 {
 "id": "greenhouse:clarksoneyecare:8967042002",
 "label": "NO_DEGREE",
-"text": "Title: Sales Associate - Training Provided!\nA (Sales Associate) Optical Technician will achieve a world class Total Patient Experience that maximizes retail sales while also supporting the patients’ medical needs. This team member is trained to dispense and fit glasses and contacts, working from the prescriptions written by Optometrists and Ophthalmologists. They connect the patient's needs to the goods and services offered.\nQUALIFICATIONS\nMinimum of 1 year in a position interacting with customers/patients or the equivalent combination of education and experience\nHigh school diploma or GED required",
+"text": "Title: Sales Associate - Training Provided!\nA (Sales Associate) Optical Technician will achieve a world class Total Patient Experience that maximizes retail sales while also supporting the patients’ medical needs. This team member is trained to dispense and fit glasses and contacts, working from the prescriptions written by Optometrists and Ophthalmologists. They connect the patient's needs to the goods and services offered.\nQUALIFICATIONS\nMinimum of 1 year in a position interacting with customers/patients or the equivalent combination of education and experience\nHigh school diploma or GED required\nLICENSES AND CREDENTIALS\nPHYSICAL REQUIREMENTS",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -875,7 +875,7 @@
 {
 "id": "greenhouse:reformation:8521248",
 "label": "UNKNOWN",
-"text": "Sales Associate:\nNo position at Reformation is about the status quo, every team member is passionate about building a company rooted in excellence. Obsessed with customers and sustainability we use tech to create a unique interaction between our customers, employees, and the Reformation brand. The Associate will execute all efforts required to achieve individual sales goals.",
+"text": "Sales Associate:\nNo position at Reformation is about the status quo, every team member is passionate about building a company rooted in excellence. Obsessed with customers and sustainability we use tech to create a unique interaction between our customers, employees, and the Reformation brand. The Associate will execute all efforts required to achieve individual sales goals.\nWhat you’ll bring:",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -905,7 +905,7 @@
 {
 "id": "greenhouse:whalarinc:6292064004",
 "label": "UNKNOWN",
-"text": "",
+"text": "Physical Requirements:",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -915,7 +915,7 @@
 {
 "id": "greenhouse:comstock:4534314009",
 "label": "UNKNOWN",
-"text": "Provide courteous, professional, and engaging service to all guests and associates at all times",
+"text": "Provide courteous, professional, and engaging service to all guests and associates at all times\nQualification s\nThe wage range listed for this position reflects a reasonable estimate and considers multiple factors that influence compensation decisions. These may include, but are not limited to, your skills, experience, training, licensure, certifications, and the specific needs of the organization. The posted range does not reflect adjustments for geographic differentials tied to where the role may be filled.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -925,7 +925,7 @@
 {
 "id": "greenhouse:whalarinc:6289724004",
 "label": "UNKNOWN",
-"text": "A strong hospitality background, ideally as a floor manager or assistant general manager in a hotel or restaurant, or in an equivalent management role. 7+ years in cafe, bar or restaurant operations, including experience supervising or managing a team.\nA TIPS, ATAP or equivalent responsible beverage service certification, or the ability to get one within 30 days of hire. You'll also need an NYC Food Protection Certificate, or the ability to get one within 60 days of hire.",
+"text": "This is also a floor leadership role. Beyond the cafe and bar, you'll be an on-duty management presence across the campus floor, owning hospitality, service quality and space upkeep, and building the shift structure and culture that keeps the day running from open to close. You'll start by leading a small team. As our full liquor license comes online, you'll grow that team and build a cocktail and spirits program from the ground up.\nOversee bar setup, service and closing. Curate the beer and wine program now, and lead the build-out of a cocktail and spirits program once the full liquor license is in place.\nSupport the process to secure and launch our full liquor license, and keep the team compliant with New York State Liquor Authority rules, health codes and food safety standards.\nA strong hospitality background, ideally as a floor manager or assistant general manager in a hotel or restaurant, or in an equivalent management role. 7+ years in cafe, bar or restaurant operations, including experience supervising or managing a team.\nA TIPS, ATAP or equivalent responsible beverage service certification, or the ability to get one within 30 days of hire. You'll also need an NYC Food Protection Certificate, or the ability to get one within 60 days of hire.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -935,7 +935,7 @@
 {
 "id": "greenhouse:spsnorthamerica:5515358008",
 "label": "NO_DEGREE",
-"text": "Reports To: Client Services Supervisor, Client Services Manager, or equivalent leadership\nAre you passionate about hospitality and delivering excellent customer service? As a Hospitality Associate , you'll help create a welcoming and well-maintained workplace by managing food and beverage services, preparing meeting spaces, and supporting daily office operations.\nWhat You Bring\nHigh School Diploma or equivalent.",
+"text": "Reports To: Client Services Supervisor, Client Services Manager, or equivalent leadership\nAre you passionate about hospitality and delivering excellent customer service? As a Hospitality Associate , you'll help create a welcoming and well-maintained workplace by managing food and beverage services, preparing meeting spaces, and supporting daily office operations.\nWhat You Bring\nHigh School Diploma or equivalent.\nPhysical Requirements",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -945,7 +945,7 @@
 {
 "id": "greenhouse:saxbys:8936724002",
 "label": "UNKNOWN",
-"text": "Qualifications :",
+"text": "Qualifications :\nPhysical Requirements:",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -955,7 +955,7 @@
 {
 "id": "greenhouse:greenthumbindustries:8509499",
 "label": "UNKNOWN",
-"text": "RISE Personal Care Specialists engage in one-on-one interactions with patients and/or customers from the time they enter the retail area until they check out and exit the store. Our ideal Personal Care Specialist candidate should be friendly and upbeat, much like a barista in your favorite coffee shop. Our incredible Personal Care Specialists are Green Thumb’s secret to success—they connect each unique patient and/or customer with just the right product and method of consumption for their needs. The Personal Care Specialist is a master of our menu and knows exactly how to help anyone who walks through the dispensary’s doors.\nQualifications",
+"text": "RISE Personal Care Specialists engage in one-on-one interactions with patients and/or customers from the time they enter the retail area until they check out and exit the store. Our ideal Personal Care Specialist candidate should be friendly and upbeat, much like a barista in your favorite coffee shop. Our incredible Personal Care Specialists are Green Thumb’s secret to success—they connect each unique patient and/or customer with just the right product and method of consumption for their needs. The Personal Care Specialist is a master of our menu and knows exactly how to help anyone who walks through the dispensary’s doors.\nMaintenance of hard copy files as required\nQualifications\nPossess valid driver’s license or state ID\nPrior cannabis experience not required\nAdditional Requirements",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -965,7 +965,7 @@
 {
 "id": "greenhouse:philzcoffeecareers:8240196003",
 "label": "UNKNOWN",
-"text": "",
+"text": "WHAT YOU’LL NEED\nKEY REQUIREMENTS\nESSENTIAL PHYSICAL REQUIREMENTS",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -975,7 +975,7 @@
 {
 "id": "greenhouse:philzcoffeecareers:8240193003",
 "label": "UNKNOWN",
-"text": "",
+"text": "WHAT YOU’LL NEED\nESSENTIAL PHYSICAL REQUIREMENTS",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1005,7 +1005,7 @@
 {
 "id": "greenhouse:sohohouseco:5058586101",
 "label": "UNKNOWN",
-"text": "",
+"text": "Required Skills/Qualifications\nPhysical Requirements",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1055,7 +1055,7 @@
 {
 "id": "greenhouse:welbehealth:8985954002",
 "label": "NO_DEGREE",
-"text": "High school diploma or equivalent required\nCertification of Home Health Aide (HHA) or Certified Nursing Assistant in California (CNA) preferred",
+"text": "Job requirements include:\nHigh school diploma or equivalent required\nCertification of Home Health Aide (HHA) or Certified Nursing Assistant in California (CNA) preferred",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -1085,7 +1085,7 @@
 {
 "id": "greenhouse:crestwoodcareers:8232822003",
 "label": "NO_DEGREE",
-"text": "Title: Certified Nursing Assistant | CNA\nJob Duties: The Certified Nursing Assistant (CNA) is responsible in the provision of routine daily nursing care and services that support the care delivered to the clients, in accordance with the established nursing care procedures and as directed by the Nursing Supervisor. Other duties may be assigned as needed by the Director of Nursing Services or designee, Unit Supervisor, DSD, and Infection Control Nurse.\nQualifications:\nHigh school diploma.\nPrevious nursing assistant experience preferred.\nQualifying Supervision for BBS Associates\nAbout the Campus: The “Courtyard at Idylwood” is a 106-bed skilled nursing facility providing services for individuals with a combination of medical and behavioral needs. Services focus on skilled nursing, along with specific clinical programming addressing behavioral needs. The facility is near the freeway and surrounded by shopping and restaurants.\nEmployment is contingent upon successful completion of a background investigation including criminal history and identity check.",
+"text": "Title: Certified Nursing Assistant | CNA\nJob Duties: The Certified Nursing Assistant (CNA) is responsible in the provision of routine daily nursing care and services that support the care delivered to the clients, in accordance with the established nursing care procedures and as directed by the Nursing Supervisor. Other duties may be assigned as needed by the Director of Nursing Services or designee, Unit Supervisor, DSD, and Infection Control Nurse.\nQualifications:\nHigh school diploma.\nPrevious nursing assistant experience preferred.\nQualifying Supervision for BBS Associates\nAbout the Campus: The “Courtyard at Idylwood” is a 106-bed skilled nursing facility providing services for individuals with a combination of medical and behavioral needs. Services focus on skilled nursing, along with specific clinical programming addressing behavioral needs. The facility is near the freeway and surrounded by shopping and restaurants.\nThe salary range listed below represents the minimum and maximum base pay per hour at the time of posting. Final salary offered to the candidate selected for the position will be based on factors including but not limited to candidate's skills, experience, licensure, and program acuity.\nEmployment is contingent upon successful completion of a background investigation including criminal history and identity check.",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -1095,7 +1095,7 @@
 {
 "id": "greenhouse:eliotcommunityhumanservices:5504311008",
 "label": "NO_DEGREE",
-"text": "Eliot is seeking a Certified Nursing Assistant to join our Adult Community Clinical Services (ACCS) division. Adult Community Clinical Services (ACCS) provides clinically focused evidenced based interventions to adults with severe and persistent mental illness. Services are person centered and are delivered by a multidisciplinary team of professionals in either residential or community based settings.\nQualifications:\nRequires a High school diploma or equivalent",
+"text": "Eliot is seeking a Certified Nursing Assistant to join our Adult Community Clinical Services (ACCS) division. Adult Community Clinical Services (ACCS) provides clinically focused evidenced based interventions to adults with severe and persistent mental illness. Services are person centered and are delivered by a multidisciplinary team of professionals in either residential or community based settings.\nQualifications:\nRequires a High school diploma or equivalent\nValid CNA license provided by the Commonwealth of Massachusetts\nValid Massachusetts drivers license",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -1105,7 +1105,7 @@
 {
 "id": "greenhouse:ennoblecare:4737474006",
 "label": "UNKNOWN",
-"text": "We are actively seeking a compassionate and dedicated Certified Nursing Assistant (CNA) to join our expanding Hospice Company. This full-time position is specifically for our Arlington/Loudoun/Fairfax County, VA region.\nQualifications:",
+"text": "We are actively seeking a compassionate and dedicated Certified Nursing Assistant (CNA) to join our expanding Hospice Company. This full-time position is specifically for our Arlington/Loudoun/Fairfax County, VA region.\nQualifications:\nMust have a valid Virginia CNA license\nValid Driver’s License and reliable mode of transportation",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1115,7 +1115,7 @@
 {
 "id": "greenhouse:crestwoodcareers:8238765003",
 "label": "NO_DEGREE",
-"text": "Title: Certified Nursing Assistant | CNA\nJob Duties: The Certified Nursing Assistant (CNA) is responsible in the provision of routine daily nursing care and services that support the care delivered to the clients, in accordance with the established nursing care procedures and as directed by Nursing Supervisor. Other duties may be assigned as needed by the Director of Nursing Services or designee, Unit Supervisor, DSD, and Infection Control Nurse.\nQualifications:\nHigh School Diploma.\nPrevious nursing assistant experience preferred.\nQualifying Supervision for BBS Associates\nAbout the Campus: Crestwood Treatment Center in Fremont is a skilled nursing facility that provides long-term care to individuals diagnosed with an organic brain disease. Residents at this facility typically have a combination of psychiatric and dementia-related behaviors.\nEmployment is contingent upon successful completion of a background investigation including criminal history and identity check.",
+"text": "Title: Certified Nursing Assistant | CNA\nJob Duties: The Certified Nursing Assistant (CNA) is responsible in the provision of routine daily nursing care and services that support the care delivered to the clients, in accordance with the established nursing care procedures and as directed by Nursing Supervisor. Other duties may be assigned as needed by the Director of Nursing Services or designee, Unit Supervisor, DSD, and Infection Control Nurse.\nQualifications:\nHigh School Diploma.\nPrevious nursing assistant experience preferred.\nQualifying Supervision for BBS Associates\nAbout the Campus: Crestwood Treatment Center in Fremont is a skilled nursing facility that provides long-term care to individuals diagnosed with an organic brain disease. Residents at this facility typically have a combination of psychiatric and dementia-related behaviors.\nThe salary range listed below represents the minimum and maximum base pay per hour at the time of posting. Final salary offered to the candidate selected for the position will be based on factors including but not limited to candidate's skills, experience, licensure, and program acuity.\nEmployment is contingent upon successful completion of a background investigation including criminal history and identity check.",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -1135,7 +1135,7 @@
 {
 "id": "greenhouse:abricareinc:4570801009",
 "label": "UNKNOWN",
-"text": "Caregivers with Advanced Personal Care (APC) and/or Certified Nursing Assistants (CNAs) are strongly encouraged to apply; APC or CNA certification preferred, but not required\nRelated roles include caregiver, home care aide, home health aide, personal care aide, companion caregiver, CNA, certified nursing assistant and in-home senior care jobs in St. Louis, MO.\nVeterans welcome. Military medical experience transfers directly to this role, including Army 68W Combat Medic Specialist and 68C Practical Nursing Specialist, Navy Hospital Corpsman (HM), and Air Force 4N0X1 Aerospace Medical Service.",
+"text": "Caregivers with Advanced Personal Care (APC) and/or Certified Nursing Assistants (CNAs) are strongly encouraged to apply; APC or CNA certification preferred, but not required\nValid driver's license\nRelated roles include caregiver, home care aide, home health aide, personal care aide, companion caregiver, CNA, certified nursing assistant and in-home senior care jobs in St. Louis, MO.\nVeterans welcome. Military medical experience transfers directly to this role, including Army 68W Combat Medic Specialist and 68C Practical Nursing Specialist, Navy Hospital Corpsman (HM), and Air Force 4N0X1 Aerospace Medical Service.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1145,7 +1145,7 @@
 {
 "id": "greenhouse:ennoblecare:4737389006",
 "label": "UNKNOWN",
-"text": "Qualifications:\nIn NJ, homemaker-home health aide means a person who has completed a training program approved by the New Jersey Board of Nursing and who is so certified by the Board in accordance with NJSA 45:11-23 et seq and NJAC 13:37.",
+"text": "Qualifications:\nIn NJ, homemaker-home health aide means a person who has completed a training program approved by the New Jersey Board of Nursing and who is so certified by the Board in accordance with NJSA 45:11-23 et seq and NJAC 13:37.\nMust be a licensed driver with an insured automobile in good working order.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1155,7 +1155,7 @@
 {
 "id": "greenhouse:centriahealthcare:8969061002",
 "label": "UNKNOWN",
-"text": "Are you a compassionate and dependable Certified Nursing Assistant (CNA) or Home Health Aide (HHA) looking for a rewarding opportunity? Centria Healthcare is hiring caregivers to provide in-home support\n📝 Qualifications\nCNA, HHA , or equivalent experience in home care preferred\nCentria Healthcare, founded in 2009 and headquartered in Farmington Hills , is one of Michigan’s leading providers of catastrophic injury care, private duty nursing, and rehabilitative home support . We serve clients of all ages with a deep commitment to quality, compassion, and respect.",
+"text": "Are you a compassionate and dependable Certified Nursing Assistant (CNA) or Home Health Aide (HHA) looking for a rewarding opportunity? Centria Healthcare is hiring caregivers to provide in-home support\n📝 Qualifications\nCNA, HHA , or equivalent experience in home care preferred\n✅ Documentation Requirements\nValid Driver’s License\nCentria Healthcare, founded in 2009 and headquartered in Farmington Hills , is one of Michigan’s leading providers of catastrophic injury care, private duty nursing, and rehabilitative home support . We serve clients of all ages with a deep commitment to quality, compassion, and respect.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1165,7 +1165,7 @@
 {
 "id": "greenhouse:welbehealth:8987654002",
 "label": "UNKNOWN",
-"text": "Conduct home health nursing assessments to determine the nursing equipment needs in the home, including participant preferences and goals\nDeliver and document home health nursing interventions as agreed upon in participant care plans, including but not limited to maintaining a healthy and safe environment, promptly responding to physician orders, and accurately administering medications and performing ordered tests and treatments\nCollaborate with the Physician and other IDT members to assist in smooth care transitions between settings (hospitals, skilled nursing facilities, home, etc.)\nGraduate of an accredited school of nursing\nMinimum of one (1) year of nursing experience in a clinical setting with a frail or elderly population; home health agency experience preferred",
+"text": "Conduct home health nursing assessments to determine the nursing equipment needs in the home, including participant preferences and goals\nDeliver and document home health nursing interventions as agreed upon in participant care plans, including but not limited to maintaining a healthy and safe environment, promptly responding to physician orders, and accurately administering medications and performing ordered tests and treatments\nCollaborate with the Physician and other IDT members to assist in smooth care transitions between settings (hospitals, skilled nursing facilities, home, etc.)\nJob requirements include:\nGraduate of an accredited school of nursing\nUnencumbered RN License required\nMinimum of one (1) year of nursing experience in a clinical setting with a frail or elderly population; home health agency experience preferred",
 "expect": {
 "state": "silent",
 "reason": "licensed programme",
@@ -1175,7 +1175,7 @@
 {
 "id": "greenhouse:otterbein:8244650003",
 "label": "DEGREE_REQUIRED",
-"text": "Education and Experience\nEducation: Bachelor’s degree or master’s in physical therapy.\nMedical Insurance with free virtual doctor visits\nOtterbein SeniorLife consists of lifestyle communities, revolutionary small house neighborhoods, home health, and hospice care in Ohio and Indiana. We offer different lifestyle options for seniors through independent living, assisted living, skilled nursing, rehab, memory support, respite care, in-home care, and hospice services.",
+"text": "Education and Experience\nEducation: Bachelor’s degree or master’s in physical therapy.\nLicensure, Registration, and/or Certification: Current license as a Physical Therapist from the State of Ohio or made application for same. Must have a valid Ohio driver’s license and access to reliable transportation. Current CPR certification required.\nMedical Insurance with free virtual doctor visits\nOtterbein SeniorLife consists of lifestyle communities, revolutionary small house neighborhoods, home health, and hospice care in Ohio and Indiana. We offer different lifestyle options for seniors through independent living, assisted living, skilled nursing, rehab, memory support, respite care, in-home care, and hospice services.",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -1185,7 +1185,7 @@
 {
 "id": "greenhouse:otterbein:8244652003",
 "label": "DEGREE_REQUIRED",
-"text": "Qualifications\nEducation : Graduate of an accredited physical therapy assistant program with either an associate’s degree in science or applied science that is approved by American Physical Therapy Association, Inc.",
+"text": "Qualifications\nEducation : Graduate of an accredited physical therapy assistant program with either an associate’s degree in science or applied science that is approved by American Physical Therapy Association, Inc.\nLicensure/Certification: Possesses and maintains current CPR certification\nMust be a licensed driver with an automobile in good working condition and have automobile insurance in accordance with Ohio laws.",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -1195,7 +1195,7 @@
 {
 "id": "greenhouse:lakefieldveterinarygroup:4565290009",
 "label": "NO_DEGREE",
-"text": "Education :\nHigh School Diploma or GED required\nExercises tact and diplomacy in dealing with sensitive issues and situations",
+"text": "Education :\nHigh School Diploma or GED required\nProfessional Licenses/Certifications: None\nExercises tact and diplomacy in dealing with sensitive issues and situations",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -1215,7 +1215,7 @@
 {
 "id": "greenhouse:luminishealth:5496572008",
 "label": "NO_DEGREE",
-"text": "High school diploma or GED, typing minimum of 20 wpm.",
+"text": "Educational/Experience Requirements:\nHigh school diploma or GED, typing minimum of 20 wpm.\nRequired License/Certifications:",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -1225,7 +1225,7 @@
 {
 "id": "greenhouse:nextinsurance66:8230300003",
 "label": "UNKNOWN",
-"text": "",
+"text": "● New York or Massachusetts Property &amp; Casualty Insurance License preferred",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1245,7 +1245,7 @@
 {
 "id": "greenhouse:esri:5322305007",
 "label": "NO_DEGREE",
-"text": "Requirements\nHigh School diploma or equivalent\nRecommended Qualifications\nBachelor’s in business or related field",
+"text": "Requirements\nHigh School diploma or equivalent\nRecommended Qualifications\nBachelor’s in business or related field\nMinimum typing speed of 35 wpm\nEsri’s competitive total rewards strategy includes industry-leading health and welfare benefits: medical, dental, vision, basic and supplemental life insurance for employees (and their families), 401(k) and profit-sharing programs, minimum accrual of 64 hours of vacation leave, twelve paid holidays throughout the calendar year, and opportunities for personal and professional growth. Base salary is one c omponent of our total rewards strategy. Compensation decisions and the base range for this role take into account many factors including but not limited to skill sets; experience and training; licensure and certifications; and other business and organizational needs.",
 "expect": {
 "state": "no_degree",
 "reason": "preferred",
@@ -1265,7 +1265,7 @@
 {
 "id": "greenhouse:careerteam:4760391005",
 "label": "NO_DEGREE",
-"text": "Associates degree required or comparable experience\nMust be computer literate and have MS Applications (Word, Excel, and Outlook) skills at minimum, and the ability to learn specialized databases and software systems\nBackground Check Requirements. Employment is contingent upon successful completion of a background check (including criminal, prior employment and education verification). Failure to satisfactorily complete the background check may affect the application status of applicants or continued employment of current employees who apply for the position.",
+"text": "Associates degree required or comparable experience\nMust be computer literate and have MS Applications (Word, Excel, and Outlook) skills at minimum, and the ability to learn specialized databases and software systems\nA Valid Driver’s License\nBackground Check Requirements. Employment is contingent upon successful completion of a background check (including criminal, prior employment and education verification). Failure to satisfactorily complete the background check may affect the application status of applicants or continued employment of current employees who apply for the position.",
 "expect": {
 "state": "no_degree",
 "reason": "substitutes",
@@ -1275,7 +1275,7 @@
 {
 "id": "greenhouse:capitalbank:4531273009",
 "label": "NO_DEGREE",
-"text": "One year of college education or equivalent work experience",
+"text": "Minimum Education & Experience\nOne year of college education or equivalent work experience",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1305,7 +1305,7 @@
 {
 "id": "greenhouse:spsnorthamerica:5521151008",
 "label": "NO_DEGREE",
-"text": "Client Services Supervisor, Client Services Manager, or equivalent leadership\nHigh School Diploma or equivalent\nPreferred",
+"text": "Client Services Supervisor, Client Services Manager, or equivalent leadership\nRequired\nHigh School Diploma or equivalent\nPreferred\nPhysical Requirements",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -1335,7 +1335,7 @@
 {
 "id": "greenhouse:aksengineeringforestryllc:4529464009",
 "label": "UNKNOWN",
-"text": "Who You Are\nNice to Have",
+"text": "Who You Are\nAttributes: Self-motivated and proactive. Must have a valid driver’s license.\nNice to Have",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1345,7 +1345,7 @@
 {
 "id": "greenhouse:ascendtogether:5313677007",
 "label": "NO_DEGREE",
-"text": "As a Receptionist / Front-Desk Coordinator at Glenn Burdette in our Paso Robles office, you will provide general office support with a variety of clerical activities and related tasks. You will be responsible for answering incoming calls and directing the calls to appropriate associates; receiving and transmitting messages; greeting and escorting clients and visitors to proper party; performing some clerical duties to support the daily business activities of the firm; receiving and routing mail; and assisting in maintaining kitchen and front office lobby.\nRequired Qualifications\nHigh School Diploma\nPreferred Qualifications\nBachelor's degree",
+"text": "As a Receptionist / Front-Desk Coordinator at Glenn Burdette in our Paso Robles office, you will provide general office support with a variety of clerical activities and related tasks. You will be responsible for answering incoming calls and directing the calls to appropriate associates; receiving and transmitting messages; greeting and escorting clients and visitors to proper party; performing some clerical duties to support the daily business activities of the firm; receiving and routing mail; and assisting in maintaining kitchen and front office lobby.\nRequired Qualifications\nHigh School Diploma\nValid California driver’s license and proof of insurance\nPreferred Qualifications\nBachelor's degree\nCommitment to Professional Development, including a CPA bonus for employees obtaining their CPA license",
 "expect": {
 "state": "no_degree",
 "reason": "preferred",
@@ -1355,7 +1355,7 @@
 {
 "id": "greenhouse:convenientmd:5521230008",
 "label": "NO_DEGREE",
-"text": "Register patients efficiently, ensuring completion of all required forms with accurate information.\nWho You Are\nEducation: High School Diploma or GED required .\nBonus Qualifications",
+"text": "Register patients efficiently, ensuring completion of all required forms with accurate information.\nRequired Availability\nWho You Are\nEducation: High School Diploma or GED required .\nBonus Qualifications",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -1395,7 +1395,7 @@
 {
 "id": "greenhouse:loenbro:4570020009",
 "label": "UNKNOWN",
-"text": "Minimum Qualifications\nPreferred:",
+"text": "Minimum Qualifications\nRequired:\nPreferred:\nIf driving is required, maintain a valid driver's license and proof of insurability. Drivers are subject to a DMV background records search.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1425,7 +1425,7 @@
 {
 "id": "greenhouse:holderconstruction:4554502009",
 "label": "UNKNOWN",
-"text": "Holder Construction is a nationally recognized leader in the construction industry, consistently ranked among the top firms on ENR’s Top 400 Contractors list. We are a performance-driven company that believes in rewarding excellence and investing in our people. Our structured career development program empowers associates to grow quickly into expanded roles and responsibilities based on merit. With operations throughout the United States, w e offer a highly competitive compensation and benefits package, including:\nQualifications",
+"text": "Holder Construction is a nationally recognized leader in the construction industry, consistently ranked among the top firms on ENR’s Top 400 Contractors list. We are a performance-driven company that believes in rewarding excellence and investing in our people. Our structured career development program empowers associates to grow quickly into expanded roles and responsibilities based on merit. With operations throughout the United States, w e offer a highly competitive compensation and benefits package, including:\nQualifications\nRequired:",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1475,7 +1475,7 @@
 {
 "id": "greenhouse:crestwoodcareers:8219950003",
 "label": "NO_DEGREE",
-"text": "Qualifications:\nA high school diploma/GED.\nQualifying Supervision for BBS Associates\nEmployment is contingent upon successful completion of a background investigation including criminal history and identity check.",
+"text": "Qualifications:\nA high school diploma/GED.\nQualifying Supervision for BBS Associates\nThe salary range listed below represents the minimum and maximum base pay per hour at the time of posting. Final salary offered to the candidate selected for the position will be based on factors including but not limited to candidate's skills, experience, licensure, and program acuity.\nEmployment is contingent upon successful completion of a background investigation including criminal history and identity check.",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -1485,7 +1485,7 @@
 {
 "id": "greenhouse:equipmentsharecom:8502668",
 "label": "UNKNOWN",
-"text": "Education and Experience:",
+"text": "Skills & Qualifications\nRequired Skills/Abilities:\nEducation and Experience:\nMust hold either a commercial drivers license or chauffeur’s license depending on state, appropriate for weight of vehicle to be operated.\nMust have a clean driving record.\nPhysical Requirements:",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1495,7 +1495,7 @@
 {
 "id": "greenhouse:try-picnic:8917943002",
 "label": "UNKNOWN",
-"text": "Qualifications:",
+"text": "Qualifications:\nLicense & Insurance: Valid driver’s license, clean driving record, and insurance.\nExperience : None required",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1505,7 +1505,7 @@
 {
 "id": "greenhouse:wheelpros:4567663009",
 "label": "UNKNOWN",
-"text": "Requirements:",
+"text": "Requirements:\nMaintain a good driving record and be properly licensed.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1515,7 +1515,7 @@
 {
 "id": "greenhouse:greenthumbindustries:8415341",
 "label": "NO_DEGREE",
-"text": "Qualifications\nMinimum of a high school diploma or GED; associates degree or certifications preferred",
+"text": "Qualifications\nMinimum of a high school diploma or GED; associates degree or certifications preferred\nHold and maintain a valid driver's license and an acceptable motor vehicle record\nPrevious cannabis experience not required\nAdditional Requirements\nMust be a minimum of 21 years of age",
 "expect": {
 "state": "no_degree",
 "reason": "preferred",
@@ -1525,7 +1525,7 @@
 {
 "id": "greenhouse:nabis:6306222004",
 "label": "UNKNOWN",
-"text": "What you bring",
+"text": "Nabis was founded in 2018, is backed by Y Combinator, and today powers more than $1 billion a year in licensed cannabis commerce. Thousands of brand and retailer partners rely on us for an online marketplace, multi-channel fulfillment, payment processing, financing, data analytics and sales and marketing services, all built to give a fast-moving industry the predictability it needs to grow.\nEvery licensed cannabis product on a California shelf made a trip to get there. At Nabis, you make that trip. Our Delivery Drivers are the face of the #1 cannabis wholesale platform in the country: the person a retailer sees first, trusts most and, if we're doing this right, is always glad to see.\nWhat you bring\nA valid California driver's license, carried with you on every shift",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1535,7 +1535,7 @@
 {
 "id": "greenhouse:nabis:6278340004",
 "label": "UNKNOWN",
-"text": "What you bring",
+"text": "Nabis was founded in 2018, is backed by Y Combinator, and today powers more than $1 billion a year in licensed cannabis commerce. Thousands of brand and retailer partners rely on us for an online marketplace, multi-channel fulfillment, payment processing, financing, data analytics and sales and marketing services, all built to give a fast-moving industry the predictability it needs to grow.\nEvery licensed cannabis product on a California shelf made a trip to get there. At Nabis, you make that trip. Our Delivery Drivers are the face of the #1 cannabis wholesale platform in the country: the person a retailer sees first, trusts most and, if we're doing this right, is always glad to see.\nWhat you bring\nA valid California driver's license, carried with you on every shift",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1545,7 +1545,7 @@
 {
 "id": "greenhouse:greenthumbindustries:8505664",
 "label": "UNKNOWN",
-"text": "Manage documents associated with medical cannabis delivery, ensuring that proper documents are kept, and manifests are returned completed and ready for filing\nQualifications",
+"text": "Manage documents associated with medical cannabis delivery, ensuring that proper documents are kept, and manifests are returned completed and ready for filing\nQualifications\nPrior cannabis experience not required\nAdditional Requirements",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1555,7 +1555,7 @@
 {
 "id": "greenhouse:accreditedlabs:4540781009",
 "label": "UNKNOWN",
-"text": "Requirements:",
+"text": "Requirements:\nValid driver's license and acceptable driving record.\nNo CDL required.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1565,7 +1565,7 @@
 {
 "id": "greenhouse:soligent:6306885004",
 "label": "UNKNOWN",
-"text": "Qualifications:",
+"text": "Qualifications:\nValid state-issued driver’s license",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1585,7 +1585,7 @@
 {
 "id": "greenhouse:spacex:8989900002",
 "label": "DEGREE_REQUIRED",
-"text": "BASIC QUALIFICATIONS:\nBachelor’s degree\nBachelor’s degree in accounting, finance, business, or other business discipline\nCPA license or equivalent",
+"text": "BASIC QUALIFICATIONS:\nBachelor’s degree\nBachelor’s degree in accounting, finance, business, or other business discipline\nCPA license or equivalent\nADDITIONAL REQUIREMENTS:\nITAR REQUIREMENTS:",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -1605,7 +1605,7 @@
 {
 "id": "greenhouse:thematherevanston:5314909007",
 "label": "NO_DEGREE",
-"text": "Bachelor’s Degree or equivalent experience (Accounting or Finance major).\nPreferred:",
+"text": "Prepares and files government compliance reports and business licenses as required.\nQUALIFICATIONS AND SKILLS\nRequired:\nBachelor’s Degree or equivalent experience (Accounting or Finance major).\nPreferred:",
 "expect": {
 "state": "no_degree",
 "reason": "substitutes",
@@ -1625,7 +1625,7 @@
 {
 "id": "greenhouse:aegworldwide:8960372002",
 "label": "DEGREE_REQUIRED",
-"text": "Required Qualifications:\nBachelor of Arts/Sciences Degree in Accounting or Finance is required\nProficient in MS Office: Word, Excel, Outlook",
+"text": "Required Qualifications:\nBachelor of Arts/Sciences Degree in Accounting or Finance is required\nProficient in MS Office: Word, Excel, Outlook\nStrong attention to detail is required",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -1645,27 +1645,27 @@
 {
 "id": "greenhouse:cranialtechnologies:8995410002",
 "label": "UNKNOWN",
-"text": "Qualifications:",
+"text": "A background in pediatrics is required.\nQualifications:\nLicensed RN\nPrior pediatric experience required\nClinician Continuing Education Benefit & Licensure Renewal Fees Reimbursed",
 "expect": {
 "state": "silent",
-"reason": "silent",
+"reason": "licensed programme",
 "line": null
 }
 },
 {
 "id": "greenhouse:galileo:8996265002",
 "label": "UNKNOWN",
-"text": "Clinic Procedures: Assist doctors with exams and in-office procedures, perform phlebotomy, administer vaccines, and give injections.\nWe would love to hear from you if you have the following or equivalent experience:\nWe have recently become aware of the fraudulent use of our name on job postings and via recruiting emails that are illegitimate and not in any way associated with us. We will never ask you to provide sensitive personal information as part of the recruiting process, such as your social security number; send you any unsolicited job offers or employment contracts; require any fees, payments or access to any financial accounts; and/or conduct text-only interviews. If you suspect you are being scammed or have been scammed online, you may report the crime to the Federal Bureau of Investigation and obtain more information regarding online scams at the Federal Trade Commission .",
+"text": "Clinic Procedures: Assist doctors with exams and in-office procedures, perform phlebotomy, administer vaccines, and give injections.\nWe would love to hear from you if you have the following or equivalent experience:\nLicensed RN with 2+ years experience doing clinical triage\nWe have recently become aware of the fraudulent use of our name on job postings and via recruiting emails that are illegitimate and not in any way associated with us. We will never ask you to provide sensitive personal information as part of the recruiting process, such as your social security number; send you any unsolicited job offers or employment contracts; require any fees, payments or access to any financial accounts; and/or conduct text-only interviews. If you suspect you are being scammed or have been scammed online, you may report the crime to the Federal Bureau of Investigation and obtain more information regarding online scams at the Federal Trade Commission .",
 "expect": {
 "state": "silent",
-"reason": "silent",
+"reason": "licensed programme",
 "line": null
 }
 },
 {
 "id": "greenhouse:metroveincenters:4561766009",
 "label": "DEGREE_REQUIRED",
-"text": "This is a hands-on nursing role with a unique opportunity to develop specialized skills in cosmetic laser treatments and sclerotherapy for spider veins . Working under the direction of our physicians, you'll assess patients, provide treatments, educate patients on their care, monitor outcomes, and help deliver an exceptional experience throughout their treatment journey.\nPrior vein, vascular, or aesthetic experience is not required. We provide comprehensive clinical training for RNs who bring strong nursing fundamentals, sound clinical judgment, and an interest in developing procedural and cosmetic treatment skills.\nWhat You'll Bring\nNursing degree from an accredited nursing program\nPreferred Experience\nOutpatient or ambulatory nursing\nCosmetic or aesthetic nursing\nProcedural nursing",
+"text": "This is a hands-on nursing role with a unique opportunity to develop specialized skills in cosmetic laser treatments and sclerotherapy for spider veins . Working under the direction of our physicians, you'll assess patients, provide treatments, educate patients on their care, monitor outcomes, and help deliver an exceptional experience throughout their treatment journey.\nPrior vein, vascular, or aesthetic experience is not required. We provide comprehensive clinical training for RNs who bring strong nursing fundamentals, sound clinical judgment, and an interest in developing procedural and cosmetic treatment skills.\nWhat You'll Bring\nEducation, Licensure & Experience\nActive and unrestricted Registered Nurse (RN) license in the applicable state required\nNursing degree from an accredited nursing program\nPreferred Experience\nOutpatient or ambulatory nursing\nCosmetic or aesthetic nursing\nProcedural nursing\nEnglish proficiency required.",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -1675,7 +1675,7 @@
 {
 "id": "greenhouse:unitedveincenters:5520702008",
 "label": "UNKNOWN",
-"text": "The Registered Nurse (RN) is responsible for managing patients admitted or being seen for medical conditions or surgical procedures. They will perform the primary function of a professional nurse in assessing, planning, guiding, and evaluating nursing care provided to patients.\nProvides safe, competent nursing care for patients in accordance with facility policies, standards, and philosophy.\nQualifications",
+"text": "The Registered Nurse (RN) is responsible for managing patients admitted or being seen for medical conditions or surgical procedures. They will perform the primary function of a professional nurse in assessing, planning, guiding, and evaluating nursing care provided to patients.\nProvides safe, competent nursing care for patients in accordance with facility policies, standards, and philosophy.\nQualifications\nACLS and BLS certification required.\nMust have an active Registered Nurse (RN) license in good standing in the state to which you are applying.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1685,7 +1685,7 @@
 {
 "id": "greenhouse:vitalcaringgroup:4541394009",
 "label": "UNKNOWN",
-"text": "Deliver skilled nursing care, including medication management, treatments, and interventions\nWhat You Bring\nGraduate of an accredited nursing program\nBSN\nApply today and experience a different kind of nursing with VitalCaring.",
+"text": "Deliver skilled nursing care, including medication management, treatments, and interventions\nWhat You Bring\nActive RN license (or compact eligibility) + CPR certification\nGraduate of an accredited nursing program\nValid driver’s license and reliable transportation\nBSN\nIf you’re looking for a role where you can practice at the top of your license, build real patient relationships, and deliver care that truly changes outcomes - this is it.\nApply today and experience a different kind of nursing with VitalCaring.",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -1695,7 +1695,7 @@
 {
 "id": "greenhouse:springfertility:4766256005",
 "label": "DEGREE_REQUIRED",
-"text": "Bachelor's Degree\nLicensed Registered Nurse in Colorado (RN)/(BSN)\nThe salary range for this role is $45-$50/hour. Salary is based on several factors including job related knowledge and skill set, depth of experience, certifications and/or degrees.",
+"text": "Education, Licenses, Certifications and Other Requirements\nBachelor's Degree\nLicensed Registered Nurse in Colorado (RN)/(BSN)\nThe salary range for this role is $45-$50/hour. Salary is based on several factors including job related knowledge and skill set, depth of experience, certifications and/or degrees.",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -1705,7 +1705,7 @@
 {
 "id": "greenhouse:skyepointdecisionsinc:4571302009",
 "label": "UNKNOWN",
-"text": "Required Qualifications:",
+"text": "Required Qualifications:\nSecret Clearance Required",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1715,7 +1715,7 @@
 {
 "id": "greenhouse:rvohealth:4765429005",
 "label": "NO_DEGREE",
-"text": "Bachelor's degree in a quantitative field (e.g., data science, statistics, computer science) or equivalent experience.\nPreferred :\nRVO Health is a health-technology company created through a joint venture between Red Ventures and UnitedHealth Group’s Optum. Together, we’ve brought some of the most trusted names in healthcare under one roof, including Healthline, Healthgrades, Fullspan Health, Medical News Today, Optum Perks, and more. We're the #1 source for doctor search in the U.S. Every day, people turn to our brands in moments that matter to find reliable health information, connect with doctors, save money on prescriptions, and take meaningful action on their wellbeing.",
+"text": "Required :\nBachelor's degree in a quantitative field (e.g., data science, statistics, computer science) or equivalent experience.\nPreferred :\nRVO Health is a health-technology company created through a joint venture between Red Ventures and UnitedHealth Group’s Optum. Together, we’ve brought some of the most trusted names in healthcare under one roof, including Healthline, Healthgrades, Fullspan Health, Medical News Today, Optum Perks, and more. We're the #1 source for doctor search in the U.S. Every day, people turn to our brands in moments that matter to find reliable health information, connect with doctors, save money on prescriptions, and take meaningful action on their wellbeing.",
 "expect": {
 "state": "no_degree",
 "reason": "substitutes",
@@ -1775,7 +1775,7 @@
 {
 "id": "greenhouse:equipmentsharecom:8506051",
 "label": "DEGREE_REQUIRED",
-"text": "Bachelor's degree in Accounting, Finance, Statistics, Economics, Computer Science, Mathematics or related field",
+"text": "Requirements as a Financial Data Analyst\nBachelor's degree in Accounting, Finance, Statistics, Economics, Computer Science, Mathematics or related field",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -1785,7 +1785,7 @@
 {
 "id": "greenhouse:mks2technologies:6293667004",
 "label": "DEGREE_REQUIRED",
-"text": "Bachelor’s degree in a relevant discipline from an accredited institution of higher learning.\nMaster’s or higher degree in a relevant discipline from an accredited institution of higher learning.\nBachelor’s degree in accounting, finance, economics, or business information systems.",
+"text": "Basic Required Qualifications and Skills:\nBachelor’s degree in a relevant discipline from an accredited institution of higher learning.\nMaster’s or higher degree in a relevant discipline from an accredited institution of higher learning.\nBachelor’s degree in accounting, finance, economics, or business information systems.",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -1795,7 +1795,7 @@
 {
 "id": "greenhouse:grvty:4529274009",
 "label": "NO_DEGREE",
-"text": "Bachelors degree in a relevant field. Equivalent years of experience may be substituted in lieu of a degree.\nWhat Would be Nice to Have",
+"text": "What You Must Have\nBachelors degree in a relevant field. Equivalent years of experience may be substituted in lieu of a degree.\nWhat Would be Nice to Have",
 "expect": {
 "state": "no_degree",
 "reason": "substitutes elsewhere",
@@ -1868,7 +1868,7 @@
 "text": "Bachelor’s or Master’s degree in Computer Science, Electrical Engineering, or a related field.\n5+ years of work experience in software engineering, focusing on autonomous driving, robotics, or similar domains, or 3+ years of work experience with a Master's degree.\nEmployment at Seyond is contingent upon proof of your legal right to work in the United States under applicable law, verification of satisfactory references and successful completion of a background check, and signing all your on-boarding documents.",
 "expect": {
 "state": "degree",
-"reason": "required beats preferred",
+"reason": "stated",
 "line": "Bachelor's or Master's degree in Computer Science, Electrical Engineering, or a related field."
 }
 },
@@ -1915,7 +1915,7 @@
 {
 "id": "greenhouse:townsquareacademy:5312059007",
 "label": "NO_DEGREE",
-"text": "What You'll Need:\nHigh school diploma or equivalent\nRequired Education: High school diploma or GED",
+"text": "Town Square Academy is an established, state licensed center that is committed to investing in our staff and developing a caring, friendly community of educators and learners. It is our mission to grow independent and confident, compassionate individuals. Our dedication to creating a stimulating and enriching environment for students and teachers alike makes us an amazing place to work!\nWhat You'll Need:\nHigh school diploma or equivalent\nRequired Education: High school diploma or GED\nMinimum Experience: 1+ years",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -1925,7 +1925,7 @@
 {
 "id": "greenhouse:townsquareacademy:5335296007",
 "label": "NO_DEGREE",
-"text": "Requirements\nCDA or Associate Degree in Early Childhood Education or a related field.",
+"text": "Town Square Academy is an established, state licensed center that is committed to investing in our staff and developing a caring, friendly community of educators and learners. It is our mission to grow independent and confident, compassionate individuals. Our dedication to creating a stimulating and enriching environment for students and teachers alike makes us an amazing place to work!\nRequirements\nAt least 1 year of experience in a licensed childcare center, preferably in a Montessori setting.\nCDA or Associate Degree in Early Childhood Education or a related field.",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -1965,7 +1965,7 @@
 {
 "id": "greenhouse:luminishealth:5509872008",
 "label": "UNKNOWN",
-"text": "Responds to patient and nursing requests immediately.",
+"text": "Responds to patient and nursing requests immediately.\nEducational/Experience Requirements:\nNo experience required.\nRequiredLicense/Certifications:",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -1975,7 +1975,7 @@
 {
 "id": "greenhouse:fanaticsfbg:4566646009",
 "label": "NO_DEGREE",
-"text": "High School diploma or GED equivalent required.\nRanges will change based on country and state of residence, which are reflected in Geographical Zones defined by Fanatics Betting and Gaming. The range incorporates all of our Geographical Compensation Zones and is subject to change as the Zone associated with the actual offer is confirmed. In addition to the base and bonus, full-time employment, and more. For information about our benefits, please visit https://benefitsatfanatics.com/",
+"text": "Fanatics is a leading global sports platform redefining how fans connect with the teams, players and moments they love. Our businesses — Fanatics Commerce, Fanatics Collectibles, Fanatics Betting & Gaming, Fanatics Events, Fanatics Advertising, Fanatics Markets and Fanatics Studios — maximize the presence and reach for hundreds of partners globally and create a one-stop experience that allows fans to buy, bet, collect, and earn, while engaging with sports in deeper, more immersive ways. This includes licensed fan gear and lifestyle products, sportsbook and iGaming, physical and digital trading cards, live events, premium sports entertainment content, credit card offerings and more. Together, they form a powerful, integrated ecosystem — connected by the Fanatics ONE loyalty program and FanCash, the currency of sport — delivering personalized experiences to over 100 million fans worldwide. Fanatics holds partnerships with over 900 sports properties, from professional leagues and players’ associations to teams, colleges and retail partners; over 7,000 athletes and celebrities; and over 2,000 retail locations, including all Lids stores. Backed by a team of more than 22,000 employees, Fanatics is committed to relentlessly enhancing the fan experience.\nHigh School diploma or GED equivalent required.\nMust be able to obtain and maintain valid gaming license\nRanges will change based on country and state of residence, which are reflected in Geographical Zones defined by Fanatics Betting and Gaming. The range incorporates all of our Geographical Compensation Zones and is subject to change as the Zone associated with the actual offer is confirmed. In addition to the base and bonus, full-time employment, and more. For information about our benefits, please visit https://benefitsatfanatics.com/",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -1985,7 +1985,7 @@
 {
 "id": "greenhouse:oportun:4761904005",
 "label": "UNKNOWN",
-"text": "Who You Are\nWhat You Bring\nNice to Have",
+"text": "Who You Are\nWhat You Bring\nRequired\nNice to Have",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2005,7 +2005,7 @@
 {
 "id": "greenhouse:onemedical:8521376",
 "label": "UNKNOWN",
-"text": "One Medical is a primary care solution challenging the industry status quo by making quality care more affordable, accessible and enjoyable. But this isn’t your average doctor’s office. We’re on a mission to transform healthcare, which means improving the experience for everyone involved - from patients and providers to employers and health networks. Our seamless in-office and 24/7 virtual care services, on-site labs, and programs for preventive care, chronic care management, common illnesses and mental health concerns have been delighting people for the past fifteen years.\nYou are an advocate for patients, with a mastery of human connection and a strong drive for service. You have a passion for removing barriers to care, resulting in a truly exceptional in-office patient experience. You bring strong communication skills and enjoy collaborating with an integrated primary care team to facilitate overall better healthcare outcomes for our patients.\nGraduated from an accredited postsecondary program that is accredited by the Commission on Accreditation of Allied Health Education Programs (CAAHEP) or the Accrediting Bureau of Health Education Schools (ABHES) or completed relevant Medical Assistant training by any branch of the armed forces",
+"text": "One Medical is a primary care solution challenging the industry status quo by making quality care more affordable, accessible and enjoyable. But this isn’t your average doctor’s office. We’re on a mission to transform healthcare, which means improving the experience for everyone involved - from patients and providers to employers and health networks. Our seamless in-office and 24/7 virtual care services, on-site labs, and programs for preventive care, chronic care management, common illnesses and mental health concerns have been delighting people for the past fifteen years.\nYou are an advocate for patients, with a mastery of human connection and a strong drive for service. You have a passion for removing barriers to care, resulting in a truly exceptional in-office patient experience. You bring strong communication skills and enjoy collaborating with an integrated primary care team to facilitate overall better healthcare outcomes for our patients.\nWhat you’ll need:\nGraduated from an accredited postsecondary program that is accredited by the Commission on Accreditation of Allied Health Education Programs (CAAHEP) or the Accrediting Bureau of Health Education Schools (ABHES) or completed relevant Medical Assistant training by any branch of the armed forces",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2025,7 +2025,7 @@
 {
 "id": "greenhouse:optimamedical:4570799009",
 "label": "UNKNOWN",
-"text": "Medical Assistant Course Completion Diploma or CMA designation required.",
+"text": "Medical Assistant Job Qualifications:\nMedical Assistant Course Completion Diploma or CMA designation required.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2035,7 +2035,7 @@
 {
 "id": "greenhouse:luminishealth:5505534008",
 "label": "NO_DEGREE",
-"text": "High School diploma or equivalent.",
+"text": "Educational/Experience Requirements:\nHigh School diploma or equivalent.\nRequired License/Certifications:",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -2045,7 +2045,7 @@
 {
 "id": "greenhouse:springfertility:4766286005",
 "label": "NO_DEGREE",
-"text": "Bachelor's Degree preferred\nThe salary range for this role is $25-28/hr. Salary is based on several factors including job related knowledge and skill set, depth of experience, certifications and/or degrees.",
+"text": "Education, Licenses, Certifications\nBachelor's Degree preferred\nThe salary range for this role is $25-28/hr. Salary is based on several factors including job related knowledge and skill set, depth of experience, certifications and/or degrees.",
 "expect": {
 "state": "no_degree",
 "reason": "preferred",
@@ -2065,7 +2065,7 @@
 {
 "id": "greenhouse:divergehealth:5326191007",
 "label": "NO_DEGREE",
-"text": "Partner with providers to identify care gaps and coordinate completion of recommended preventive services and screenings, so no patient leaves a visit with an open need unaddressed.\nWhat You Bring\nMedical Assistant certification (CMA, RMA, or equivalent) and a high school diploma or equivalent.\nPreferred Experience\nWho You Are",
+"text": "Partner with providers to identify care gaps and coordinate completion of recommended preventive services and screenings, so no patient leaves a visit with an open need unaddressed.\nWhat You Bring\nMedical Assistant certification (CMA, RMA, or equivalent) and a high school diploma or equivalent.\nPreferred Experience\nWho You Are\nPhysical Requirements",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -2095,7 +2095,7 @@
 {
 "id": "greenhouse:oulahealth:5503195008",
 "label": "NO_DEGREE",
-"text": "Perform responsibilities within MA scope of practice\nWe would love to hear from you if you have the following or equivalent experience:\nBachelor’s degree preferred, or High School Diploma/GED required with 3+ years of relevant healthcare experience",
+"text": "Perform responsibilities within MA scope of practice\nSupport cross-site coverage as required\nWe would love to hear from you if you have the following or equivalent experience:\nBachelor’s degree preferred, or High School Diploma/GED required with 3+ years of relevant healthcare experience",
 "expect": {
 "state": "no_degree",
 "reason": "preferred",
@@ -2105,7 +2105,7 @@
 {
 "id": "greenhouse:modenaallergyasthma:4561993009",
 "label": "NO_DEGREE",
-"text": "Function as part of the immunotherapy nursing team, administering injections per protocols\nEducation : High school diploma or GED (minimum requirement)\nActive MA certification in the state of California",
+"text": "Function as part of the immunotherapy nursing team, administering injections per protocols\nQualifications & Requirements\nEducation : High school diploma or GED (minimum requirement)\nLicensure & Certifications :\nActive MA certification in the state of California\nPhysical Requirements",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -2115,7 +2115,7 @@
 {
 "id": "greenhouse:ecpcareers:8967657002",
 "label": "NO_DEGREE",
-"text": "Requirements:\nHigh School Diploma or GED Equivalent required\nAssist the doctor in preliminary testing\nEffectively communicate with patients, doctors, and managers\nPractice urgency at all times with patient’s time, as well as doctor’s time and schedule\nRequired skills include: dilation, refraction, pressures, and performing a variety of diagnostic tests including visual fields, OCT, GDX, IOL master, auto refractor and topography\nQUALIFICATIONS\nMinimum Required: High school diploma or general education degree (GED) required\nMinimum Required: One year of related experience and/or training; or equivalent combination of education and experience",
+"text": "Requirements:\nHigh School Diploma or GED Equivalent required\nFavorable result on Background Check required\nAssist the doctor in preliminary testing\nEffectively communicate with patients, doctors, and managers\nPractice urgency at all times with patient’s time, as well as doctor’s time and schedule\nRequired skills include: dilation, refraction, pressures, and performing a variety of diagnostic tests including visual fields, OCT, GDX, IOL master, auto refractor and topography\nQUALIFICATIONS\nMinimum Required: High school diploma or general education degree (GED) required\nMinimum Required: One year of related experience and/or training; or equivalent combination of education and experience\nLICENSES AND CREDENTIALS\nPHYSICAL REQUIREMENTS",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -2125,7 +2125,7 @@
 {
 "id": "workable:dsi-systems:115725E2DA",
 "label": "UNKNOWN",
-"text": "DSI is a sales enablement company with an immediate career opportunity for a motivated Warehouse Associate to join our distribution center in Columbus, Ohio. This key role is responsible for shipping and receiving and must have a general knowledge in all phases of warehousing. To succeed in this role, you will need to have intermediate computer skills, warehouse management system experience is preferred.\nAs the Warehouse Associate, you will be responsible for invoices, and the fulfillment of orders. Additionally, you will load and unload trucks; prior experience in operating a sit-down forklift is preferred. Excellent written and verbal communication skills are required.",
+"text": "DSI is a sales enablement company with an immediate career opportunity for a motivated Warehouse Associate to join our distribution center in Columbus, Ohio. This key role is responsible for shipping and receiving and must have a general knowledge in all phases of warehousing. To succeed in this role, you will need to have intermediate computer skills, warehouse management system experience is preferred.\nAs the Warehouse Associate, you will be responsible for invoices, and the fulfillment of orders. Additionally, you will load and unload trucks; prior experience in operating a sit-down forklift is preferred. Excellent written and verbal communication skills are required.\nMust have reliable transportation",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2135,7 +2135,7 @@
 {
 "id": "workable:krush-tech-inc:A1BC393F0A",
 "label": "UNKNOWN",
-"text": "",
+"text": "Qualifications and Requirements\nPhysical Requirements",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2145,7 +2145,7 @@
 {
 "id": "workable:hoffmann-brothers:5781AA79FC",
 "label": "UNKNOWN",
-"text": "Expedite job staging and same-day deliveries using available resources (warehouse associates, department apprentices, or department field managers)",
+"text": "Expedite job staging and same-day deliveries using available resources (warehouse associates, department apprentices, or department field managers)\nPhysical Requirements and Work Environment",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2185,7 +2185,7 @@
 {
 "id": "workable:byrider:FCF6DEB5CB",
 "label": "UNKNOWN",
-"text": "Sales Associate (Consumer Finance)\nAt Byrider, your earnings are directly tied to your performance. We’re looking for driven Sales Associates who thrive in a fast-paced environment and want unlimited earning potential. With a guaranteed monthly income plus uncapped commissions, top performers routinely earn $75,000 to $90,000+ per year.",
+"text": "Sales Associate (Consumer Finance)\nAt Byrider, your earnings are directly tied to your performance. We’re looking for driven Sales Associates who thrive in a fast-paced environment and want unlimited earning potential. With a guaranteed monthly income plus uncapped commissions, top performers routinely earn $75,000 to $90,000+ per year.\nMost Saturdays required with one weekday off\nValid driver’s license",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2195,7 +2195,7 @@
 {
 "id": "workable:mi-homes:E987936D11",
 "label": "UNKNOWN",
-"text": "Associate degree (A.A.) or equivalent in specialized training from a two-year college or technical school combined with relevant course study including seminars and workshops in sales and marketing techniques and a minimum of one year retail sales experience and/or training. Real Estate license required.",
+"text": "To assist the New Home Sales Consultant (NHC) participating in the sales process with customers - all to assist in the capture of new home sales. Learns, practices, and develops essential skills in sales and marketing techniques, studies and applies appropriate Company guidelines, including the New Home Consultant’s Minimum Performance Standards. Assist the NHC in performing monthly competitive analyses to increase knowledge of communities. Assists the NHC in weekly Realtor office visits. Assist NHC in maintaining the integrity of their assigned community on a daily basis. Develops customer service skills to ensure customer satisfaction in accordance with Company objectives. Participates in all sales and training meetings with NHCs. If currently not a licensed Real Estate Sales professional, SA will be required to take the necessary state courses needed to earn their Real Estate Sales license. This position is a feeder role for New Home Consultant (NHC). Weekend work required.\nAdditional responsibilities may be required.\nMinimum Education Experience:\nAssociate degree (A.A.) or equivalent in specialized training from a two-year college or technical school combined with relevant course study including seminars and workshops in sales and marketing techniques and a minimum of one year retail sales experience and/or training. Real Estate license required.",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -2205,7 +2205,7 @@
 {
 "id": "workable:perryhomes:3366FA2FBC",
 "label": "NO_DEGREE",
-"text": "As a Sales Associate, you’ll play a key role in guiding prospective buyers through the stages of the homebuying journey while gaining hands-on experience in new home sales.\nAs a Sales Associate, you will support the sales process from first customer interaction through closing, while assisting the Sales Professional in delivering an exceptional homebuying experience.\nHigh School Diploma Required, Bachelor’s degree preferred (or equivalent experience)",
+"text": "As a Sales Associate, you’ll play a key role in guiding prospective buyers through the stages of the homebuying journey while gaining hands-on experience in new home sales.\nAs a Sales Associate, you will support the sales process from first customer interaction through closing, while assisting the Sales Professional in delivering an exceptional homebuying experience.\nHigh School Diploma Required, Bachelor’s degree preferred (or equivalent experience)\nValid driver’s license and reliable transportation\nNo Real Estate License Required : Jumpstart your career without extra licensing hurdles",
 "expect": {
 "state": "no_degree",
 "reason": "substitutes",
@@ -2215,7 +2215,7 @@
 {
 "id": "workable:perryhomes:7679CBFEBF",
 "label": "NO_DEGREE",
-"text": "As a Sales Associate, you’ll play a key role in guiding prospective buyers through the stages of the homebuying journey while gaining hands-on experience in new home sales.\nAs a Sales Associate, you will support the sales process from first customer interaction through closing, while assisting the Sales Professional in delivering an exceptional homebuying experience.\nHigh School Diploma Required, Bachelor’s degree preferred (or equivalent experience)",
+"text": "As a Sales Associate, you’ll play a key role in guiding prospective buyers through the stages of the homebuying journey while gaining hands-on experience in new home sales.\nAs a Sales Associate, you will support the sales process from first customer interaction through closing, while assisting the Sales Professional in delivering an exceptional homebuying experience.\nHigh School Diploma Required, Bachelor’s degree preferred (or equivalent experience)\nValid driver’s license and reliable transportation\nNo Real Estate License Required : Jumpstart your career without extra licensing hurdles",
 "expect": {
 "state": "no_degree",
 "reason": "substitutes",
@@ -2245,7 +2245,7 @@
 {
 "id": "workable:chelsea-hospitality-group:36C1768595",
 "label": "UNKNOWN",
-"text": "",
+"text": "Must have a valid driver’s license and clean driving record.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2305,7 +2305,7 @@
 {
 "id": "workable:navionsl:BE3C468631",
 "label": "NO_DEGREE",
-"text": "High School diploma or GED accepted",
+"text": "High School diploma or GED accepted\nKnowledge of safety and sanitary requirements",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -2315,7 +2315,7 @@
 {
 "id": "workable:navionsl:864F47921B",
 "label": "NO_DEGREE",
-"text": "High School diploma or GED accepted.",
+"text": "High School diploma or GED accepted.\nKnowledge of safety and sanitary requirements",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -2325,7 +2325,7 @@
 {
 "id": "workable:christian-senior-care-services:14CA39150B",
 "label": "UNKNOWN",
-"text": "Requirements:",
+"text": "Requirements:\nMust have driver's license, automobile with insurance coverage\nMust have caregiving experience",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2335,7 +2335,7 @@
 {
 "id": "workable:windward-life-care:8F2689CC23",
 "label": "UNKNOWN",
-"text": "",
+"text": "Valid Driver's License, Auto Insurance and Clean Driving Record -must feel comfortable driving clients in your vehicle",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2345,7 +2345,7 @@
 {
 "id": "workable:windward-life-care:7F0656C459",
 "label": "UNKNOWN",
-"text": "",
+"text": "Valid Driver's License, Auto Insurance and Clean Driving Record -must feel comfortable driving clients in your vehicle",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2375,7 +2375,7 @@
 {
 "id": "workable:elitecaremanagement:D6AF405283",
 "label": "UNKNOWN",
-"text": "Elite Care Management, Inc. is seeking compassionate and dedicated Certified Nursing Assistants (CNA) to join our dynamic healthcare team. We have been a leading provider over 25 years in the private duty health care industry, we pride ourselves on delivering exceptional patient care and improving health outcomes within our community.",
+"text": "Elite Care Management, Inc. is seeking compassionate and dedicated Certified Nursing Assistants (CNA) to join our dynamic healthcare team. We have been a leading provider over 25 years in the private duty health care industry, we pride ourselves on delivering exceptional patient care and improving health outcomes within our community.\nDriver's License",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2385,7 +2385,7 @@
 {
 "id": "workable:elitecaremanagement:24DE525F26",
 "label": "UNKNOWN",
-"text": "Elite Care Management, Inc. is seeking compassionate and dedicated Certified Nursing Assistants (CNA) and Home Health Aides (HHA) to join our dynamic healthcare team. We have been a leading provider over 25 years in the private duty health care industry, we pride ourselves on delivering exceptional patient care and improving health outcomes within our community.",
+"text": "Elite Care Management, Inc. is seeking compassionate and dedicated Certified Nursing Assistants (CNA) and Home Health Aides (HHA) to join our dynamic healthcare team. We have been a leading provider over 25 years in the private duty health care industry, we pride ourselves on delivering exceptional patient care and improving health outcomes within our community.\nDriver’s License and Auto Insurance Card",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2405,7 +2405,7 @@
 {
 "id": "workable:phoenix-home-care-and-hospice:E0BCF415F8",
 "label": "UNKNOWN",
-"text": "Requirements",
+"text": "Requirements\nCNA certification required.\nValid Driver’s License",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2415,7 +2415,7 @@
 {
 "id": "workable:cura-health:BABDDFC35C",
 "label": "UNKNOWN",
-"text": "Cura of Long Prairie is looking for some CNAs to join our team in a part-time or casual/on-call position. Every other weekend and every other holiday required. Paid training available if you do not have your CNA license. As a Nursing Assistant you will provide personal care and designated health-related services in a safe, caring manner designed to maintain the resident’s physical and emotional well-being to make sure our residents lead fulfilling lives. Our Nursing Assistants assist nursing personnel in maintaining supplies, performing cares, and residents’ activities of daily living. Evening and overnight differential eligible.",
+"text": "Cura of Long Prairie is looking for some CNAs to join our team in a part-time or casual/on-call position. Every other weekend and every other holiday required. Paid training available if you do not have your CNA license. As a Nursing Assistant you will provide personal care and designated health-related services in a safe, caring manner designed to maintain the resident’s physical and emotional well-being to make sure our residents lead fulfilling lives. Our Nursing Assistants assist nursing personnel in maintaining supplies, performing cares, and residents’ activities of daily living. Evening and overnight differential eligible.\nValid CNA license - classes available if you do not have your certification",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2425,7 +2425,7 @@
 {
 "id": "workable:advantmed:242B3EDF53",
 "label": "UNKNOWN",
-"text": "Certified Nursing Assistant - In-Home Quality Screenings\nEducation: Must be a Certified Nursing Assistant in good standing with the Oregon State Board of Nursing. Must have current CNA license.\nPreferred Qualifications",
+"text": "Certified Nursing Assistant - In-Home Quality Screenings\nRequired Skills and Qualifications\nEducation: Must be a Certified Nursing Assistant in good standing with the Oregon State Board of Nursing. Must have current CNA license.\nPreferred Qualifications",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2455,7 +2455,7 @@
 {
 "id": "workable:ovation:09D3F1EB9A",
 "label": "UNKNOWN",
-"text": "Certified Nursing Assistant / CNA\nThe primary responsibility as a Certified Nursing Assistant is to provide each of your assigned residents with routine daily nursing care and services in accordance with the resident’s assessment and care plan. Certified Nursing Assistants (CNAs) in memory care and assisted living facilities provide hands-on daily care to residents who need physical or cognitive support. They assist with Activities of Daily Living (ADLs), manage behavioral symptoms, monitor health changes, and offer emotional companionship in a safe, resident-centered environment.\nMay assist with other nursing tasks as assigned by the supervising nurse.\nExperience as a Certified Nursing Assistant CNA in a Skilled Nursing, Memory Care Unit and or Assisted Living Facility.\nLicensed Certified Nursing Assistant CNA in the state this position is held in.",
+"text": "Certified Nursing Assistant / CNA\nThe primary responsibility as a Certified Nursing Assistant is to provide each of your assigned residents with routine daily nursing care and services in accordance with the resident’s assessment and care plan. Certified Nursing Assistants (CNAs) in memory care and assisted living facilities provide hands-on daily care to residents who need physical or cognitive support. They assist with Activities of Daily Living (ADLs), manage behavioral symptoms, monitor health changes, and offer emotional companionship in a safe, resident-centered environment.\nMay assist with other nursing tasks as assigned by the supervising nurse.\nRequirements and Qualifications\nExperience as a Certified Nursing Assistant CNA in a Skilled Nursing, Memory Care Unit and or Assisted Living Facility.\nLicensed Certified Nursing Assistant CNA in the state this position is held in.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2475,7 +2475,7 @@
 {
 "id": "workable:advisacare-2:209B1630A8",
 "label": "NO_DEGREE",
-"text": "High School Graduate or GED",
+"text": "High School Graduate or GED\nValid Driver's License",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -2495,7 +2495,7 @@
 {
 "id": "workable:keystonecare:81EC46D582",
 "label": "NO_DEGREE",
-"text": "A Bachelor's Degree in Business, Human Resources, or a related field (preferred).\nAdditional Preferred Qualifications:",
+"text": "Managing and coordinating all pre-employment screening requirements, including criminal background checks, drug screenings, physical examinations, SSN verification, reference checks, child abuse clearances, driving record reviews, license verification, and other compliance-related requirements.\nA Bachelor's Degree in Business, Human Resources, or a related field (preferred).\nAdditional Preferred Qualifications:",
 "expect": {
 "state": "no_degree",
 "reason": "preferred",
@@ -2505,7 +2505,7 @@
 {
 "id": "workable:home-care-providers-of-texas-1:D2E4ABDE0C",
 "label": "UNKNOWN",
-"text": "",
+"text": "Meets mandatory continuing education requirements of the Agency and licensing board.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2535,7 +2535,7 @@
 {
 "id": "workable:uworld:98118E28DD",
 "label": "DEGREE_REQUIRED",
-"text": "Since 2003, UWorld has been the worldwide leader in online test preparation, helping thousands of students achieve their academic and professional goals through industry-leading practice question banks and learning resources. Our products support students preparing for high-stakes examinations across medicine, nursing, law, accounting, finance, and other professional fields.\nEducation & Experience\nAssociate degree required.\nTwo or more years of administrative assistant or office coordination experience. Relevant experience requirements may be offset by a four-year degree from an accredited college or university.",
+"text": "Since 2003, UWorld has been the worldwide leader in online test preparation, helping thousands of students achieve their academic and professional goals through industry-leading practice question banks and learning resources. Our products support students preparing for high-stakes examinations across medicine, nursing, law, accounting, finance, and other professional fields.\nWhat We're Looking For | Qualifications\nEducation & Experience\nAssociate degree required.\nTwo or more years of administrative assistant or office coordination experience. Relevant experience requirements may be offset by a four-year degree from an accredited college or university.",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -2545,7 +2545,7 @@
 {
 "id": "workable:hungry-marketplace:8FCA06B27D",
 "label": "UNKNOWN",
-"text": "",
+"text": "Valid driver's license and access to dependable transportation to warehouse sites as needed.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2555,7 +2555,7 @@
 {
 "id": "workable:1915-south-ashley:30854244F4",
 "label": "NO_DEGREE",
-"text": "Required Qualifications:\nEducation: High school diploma or equivalent, required.",
+"text": "Required Qualifications:\nEducation: High school diploma or equivalent, required.\nPhysical and Work Environment Requirements:",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -2565,7 +2565,7 @@
 {
 "id": "workable:charger-water:5C4AE39C23",
 "label": "UNKNOWN",
-"text": "Monday - Friday 8:00 am - until route completion. Fulltime plus overtime.\nMonday - Friday 8:00 am - until route completion\nMonday - Friday 8am - until route completion.",
+"text": "Monday - Friday 8:00 am - until route completion. Fulltime plus overtime.\nMonday - Friday 8:00 am - until route completion\nHave a valid driver's license and clean driving record\nMonday - Friday 8am - until route completion.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2575,7 +2575,7 @@
 {
 "id": "workable:hungry-marketplace:052B140012",
 "label": "UNKNOWN",
-"text": "",
+"text": "Requires use of personal vehicle for most events (seeking drivers with vehicle, license, and auto insurance)\nValid driver’s license and insurance.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2585,7 +2585,7 @@
 {
 "id": "workable:vestahome:E55AD2279E",
 "label": "UNKNOWN",
-"text": "Effectively communicate with dispatch. Provide timely updates throughout the day on the progress, and completion of tasks.",
+"text": "Effectively communicate with dispatch. Provide timely updates throughout the day on the progress, and completion of tasks.\nConversational english required\nKey Requirements:\nValid and clean driver's license with appropriate endorsements for operating box trucks.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2595,7 +2595,7 @@
 {
 "id": "workable:landcare-1:4AF855E924",
 "label": "DEGREE_REQUIRED",
-"text": "Bachelor’s degree in accounting, finance, or a related field",
+"text": "QUALIFICATIONS AND EXPERIENCE\nBachelor’s degree in accounting, finance, or a related field",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -2625,7 +2625,7 @@
 {
 "id": "workable:sand-cherry-associates-1:F92CEED69E",
 "label": "DEGREE_REQUIRED",
-"text": "At Sand Cherry Associates, we excel in the design and delivery of strategic customer-centric initiatives through digitally native, data-impowered solutions. Our client’s confidence in us is centered on exceptionally skilled, high-energy talent working with the support of the full Sand Cherry Team. Finding the right match for this role is a critical aspect of our success.\nBachelor’s degree required in Accounting, Finance, or Economics.\nFor individuals assigned or hired to work in Colorado, Sand Cherry Associates are required by law to include a reasonable estimate of the compensation range for this role. This compensation range considers a wide range of factors in making compensation decisions including but not limited to skill sets; experience and training; licensure and certifications; and delivery model. This is a long-term consulting engagement with expected W2 salary range of $130,000-$160,000. Years of experience, level of education, geographic location, unique skills/qualifications for the specific role and potential certifications can be key factors in the final compensation for this role. This is a long term, 12+ month engagement which will be a remote opportunity. This candidate must be willing to cover CST time zone. All qualified candidates must be authorized to work without visa sponsorship or visa transfers. Please note that we do not work C2C.",
+"text": "At Sand Cherry Associates, we excel in the design and delivery of strategic customer-centric initiatives through digitally native, data-impowered solutions. Our client’s confidence in us is centered on exceptionally skilled, high-energy talent working with the support of the full Sand Cherry Team. Finding the right match for this role is a critical aspect of our success.\nBachelor’s degree required in Accounting, Finance, or Economics.\nLicensed CPA is preferred and helpful.\nFor individuals assigned or hired to work in Colorado, Sand Cherry Associates are required by law to include a reasonable estimate of the compensation range for this role. This compensation range considers a wide range of factors in making compensation decisions including but not limited to skill sets; experience and training; licensure and certifications; and delivery model. This is a long-term consulting engagement with expected W2 salary range of $130,000-$160,000. Years of experience, level of education, geographic location, unique skills/qualifications for the specific role and potential certifications can be key factors in the final compensation for this role. This is a long term, 12+ month engagement which will be a remote opportunity. This candidate must be willing to cover CST time zone. All qualified candidates must be authorized to work without visa sponsorship or visa transfers. Please note that we do not work C2C.",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -2635,7 +2635,7 @@
 {
 "id": "workable:greenlife-healthcare-staffing-1:518A834CC4",
 "label": "DEGREE_REQUIRED",
-"text": "Must have a Bachelor’s Degree in Nursing",
+"text": "Must be licensed to practice as a Registered Professional Nurse in New York State\nMust have a Bachelor’s Degree in Nursing\nMust have prior experience in Oncology",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -2645,7 +2645,7 @@
 {
 "id": "workable:therecoveryvillage:EFCBC3BB0D",
 "label": "UNKNOWN",
-"text": "The Registered Nurse provides professional, direct client care in a medical detoxification and residential program settings in accordance with established program procedures. This position provides, delegates, coordinates and evaluates patient care through the collaborative efforts of health team members and in accordance with the nursing process and standards of care and practice.\nRecord patient observations and activities in patient records accurately and timely in accordance with nursing standards and organizational policy and procedure.\nMaintain and demonstrates a current working knowledge of applicable clinical procedures and nursing care based on company policy and State and Federal guidelines.\nEducation:\nHigh school diploma or equivalent\nCompletion of accredited RN program, required.\nAssociates or Bachelor’s degree, preferred.",
+"text": "The Registered Nurse provides professional, direct client care in a medical detoxification and residential program settings in accordance with established program procedures. This position provides, delegates, coordinates and evaluates patient care through the collaborative efforts of health team members and in accordance with the nursing process and standards of care and practice.\nRecord patient observations and activities in patient records accurately and timely in accordance with nursing standards and organizational policy and procedure.\nMaintain and demonstrates a current working knowledge of applicable clinical procedures and nursing care based on company policy and State and Federal guidelines.\nEducation:\nHigh school diploma or equivalent\nCompletion of accredited RN program, required.\nAssociates or Bachelor’s degree, preferred.\nCurrent, valid RN license.",
 "expect": {
 "state": "silent",
 "reason": "licensed programme",
@@ -2655,7 +2655,7 @@
 {
 "id": "workable:weekday-1:33F0E119FD",
 "label": "DEGREE_REQUIRED",
-"text": "This opportunity is ideal for nursing professionals with strong clinical judgment, an understanding of the US healthcare system, and the ability to communicate clinical insights clearly.\nEvaluate whether recommendations align with current nursing standards, evidence-based practices, and patient safety requirements.\nRequired Qualifications\nInpatient or outpatient nursing\nBSN or MSN degree.\nBackground in clinical documentation review, quality improvement, nursing education, or precepting.",
+"text": "We are seeking experienced, US-licensed Registered Nurses (RNs) to contribute their clinical expertise to a healthcare AI training project. In this role, you will review AI-generated care navigation content, patient scenarios, and care recommendations, providing expert feedback to improve the accuracy, safety, and practicality of AI-driven healthcare solutions.\nThis opportunity is ideal for nursing professionals with strong clinical judgment, an understanding of the US healthcare system, and the ability to communicate clinical insights clearly.\nEvaluate whether recommendations align with current nursing standards, evidence-based practices, and patient safety requirements.\nRequired Qualifications\nActive and unrestricted Registered Nurse (RN) license in the United States.\nInpatient or outpatient nursing\nGood-to-Have Qualifications\nBSN or MSN degree.\nBackground in clinical documentation review, quality improvement, nursing education, or precepting.",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -2665,7 +2665,7 @@
 {
 "id": "workable:opendatajobs:6557FBD988",
 "label": "DEGREE_REQUIRED",
-"text": "Current, favorably adjudicated federal background investigation at Tier 2 or higher, or a government-accepted equivalent, verifiable before contract award.\nBachelor's degree.\nPreferred\nDegree or coursework in statistics, mathematics, economics, data science, business analytics, or a related quantitative or business field.\nWho you are\nWhat you bring",
+"text": "Eligibility requirements\nCurrent, favorably adjudicated federal background investigation at Tier 2 or higher, or a government-accepted equivalent, verifiable before contract award.\nBackground investigation requirements\nBachelor's degree.\nPreferred\nDegree or coursework in statistics, mathematics, economics, data science, business analytics, or a related quantitative or business field.\nWho you are\nWhat you bring",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -2675,7 +2675,7 @@
 {
 "id": "workable:northramp:93F8959DB2",
 "label": "DEGREE_REQUIRED",
-"text": "Databricks Certified Data Analyst Associate\nMicrosoft Certified: Power BI Data Analyst Associate\nMicrosoft Certified: Fabric Analytics Engineer Associate\nCandidates without a current certification who demonstrate equivalent hands-on experience may be considered, provided they obtain an applicable certification within 90 days of employment.\nEducation and Experience\nBachelor's degree in Data Analytics, Data Science, Computer Science, Information Systems, Mathematics, Statistics, Business Analytics, or a related discipline.\nMaster's degree in Data Analytics, Data Science, or a related discipline preferred.",
+"text": "Required Technical Qualifications\nRequired Certifications\nDatabricks Certified Data Analyst Associate\nMicrosoft Certified: Power BI Data Analyst Associate\nMicrosoft Certified: Fabric Analytics Engineer Associate\nCandidates without a current certification who demonstrate equivalent hands-on experience may be considered, provided they obtain an applicable certification within 90 days of employment.\nEducation and Experience\nBachelor's degree in Data Analytics, Data Science, Computer Science, Information Systems, Mathematics, Statistics, Business Analytics, or a related discipline.\nMaster's degree in Data Analytics, Data Science, or a related discipline preferred.",
 "expect": {
 "state": "degree",
 "reason": "required beats preferred",
@@ -2695,7 +2695,7 @@
 {
 "id": "workable:opendatajobs:02D6D8E647",
 "label": "DEGREE_REQUIRED",
-"text": "Current, favorably adjudicated federal background investigation at Tier 2 or higher, or a government-accepted equivalent, verifiable before contract award.\nBachelor's degree.\nPreferred\nDegree or substantial coursework in statistics, mathematics, operations research, economics, data science, engineering, or a related quantitative field.\nWho you are\nWhat you bring",
+"text": "Eligibility requirements\nCurrent, favorably adjudicated federal background investigation at Tier 2 or higher, or a government-accepted equivalent, verifiable before contract award.\nBachelor's degree.\nPreferred\nDegree or substantial coursework in statistics, mathematics, operations research, economics, data science, engineering, or a related quantitative field.\nWho you are\nWhat you bring",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -2745,7 +2745,7 @@
 {
 "id": "workable:st-catherines-school:5F98123033",
 "label": "NO_DEGREE",
-"text": "An offer of employment for this position is contingent upon the applicant’s right to work in the United States, authorization for and completion of successful background checks as may be requested by the school or required by law.\nBachelor’s degree in Mathematics or Mathematics Education preferred, or an equivalent combination of education, training, and relevant professional experience. A Master’s degree is preferred",
+"text": "An offer of employment for this position is contingent upon the applicant’s right to work in the United States, authorization for and completion of successful background checks as may be requested by the school or required by law.\nREQUIREMENTS AND QUALIFICATIONS\nBachelor’s degree in Mathematics or Mathematics Education preferred, or an equivalent combination of education, training, and relevant professional experience. A Master’s degree is preferred",
 "expect": {
 "state": "no_degree",
 "reason": "substitutes",
@@ -2765,7 +2765,7 @@
 {
 "id": "workable:dragonfly-cares:FE2D6DD982",
 "label": "DEGREE_REQUIRED",
-"text": "Master’s degree in ABA or a related field\nPreferred",
+"text": "Master’s degree in ABA or a related field\nPreferred\nProfessional Growth: Advance your career with access to Continuing Education Units (CEUs) and Professional Development Units (PDUs) to support ongoing learning, certification, and licensure requirements.",
 "expect": {
 "state": "degree",
 "reason": "stated",
@@ -2775,7 +2775,7 @@
 {
 "id": "workable:behavioral-health-works:C06EF69307",
 "label": "NO_DEGREE",
-"text": "Tuition Reduction for Partnered Universities: All BHW employees are eligible to enroll in bachelor’s, master’s, and doctoral-level programs and take advantage of discounted tuition with all of our affiliated universities. Partners include: National University, California Southern University, Vanguard University, Capella University, Purdue Global, and William James University.\nYou have 6-months of recent experience as a Behavior Technician (BT), Registered Behavior Technician (RBT), Paraprofessional, Instructional Aide, Special Education Aide, Direct Support Professional (DSP), Caregiver, Respite Worker, Youth Coach, Preschool Teacher, Teacher's Assistant, Childcare Provider, Nanny, Babysitter, Camp Counselor, Tutor, Substitute Teacher, Behavioral Health Technician, Interventionist, Social Services Worker, Foster Care Worker, Qualified Mental Health Professional (QMHP), Autism Advocate, Mental Health Advocate, After-School Program Staff, Childcare Volunteer, or in a similar role supporting children and/or individuals with developmental disabilities.\nYou are currently pursuing or have completed college coursework or a degree in Psychology, Education, Special Education, Early Childhood Education, Human Development, Child Development, Sociology, Social Work, Behavioral Sciences, or a related field.",
+"text": "Tuition Reduction for Partnered Universities: All BHW employees are eligible to enroll in bachelor’s, master’s, and doctoral-level programs and take advantage of discounted tuition with all of our affiliated universities. Partners include: National University, California Southern University, Vanguard University, Capella University, Purdue Global, and William James University.\nWhat You’ll Bring\nPosition Requirements\nYou have 6-months of recent experience as a Behavior Technician (BT), Registered Behavior Technician (RBT), Paraprofessional, Instructional Aide, Special Education Aide, Direct Support Professional (DSP), Caregiver, Respite Worker, Youth Coach, Preschool Teacher, Teacher's Assistant, Childcare Provider, Nanny, Babysitter, Camp Counselor, Tutor, Substitute Teacher, Behavioral Health Technician, Interventionist, Social Services Worker, Foster Care Worker, Qualified Mental Health Professional (QMHP), Autism Advocate, Mental Health Advocate, After-School Program Staff, Childcare Volunteer, or in a similar role supporting children and/or individuals with developmental disabilities.\nYou are currently pursuing or have completed college coursework or a degree in Psychology, Education, Special Education, Early Childhood Education, Human Development, Child Development, Sociology, Social Work, Behavioral Sciences, or a related field.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2835,7 +2835,7 @@
 {
 "id": "workable:usa-vein-clinics:EA0B2F92F8",
 "label": "NO_DEGREE",
-"text": "Greet patients and escort them to the examination rooms; assist patients with the completion of forms as necessary.\nAssist doctors during Endovenous Laser Therapy procedures in accordance with instructions and individual doctor preferences.\nHigh School Diploma or GED required",
+"text": "Fluency in Spanish and English is required.\nGreet patients and escort them to the examination rooms; assist patients with the completion of forms as necessary.\nAssist doctors during Endovenous Laser Therapy procedures in accordance with instructions and individual doctor preferences.\nHigh School Diploma or GED required\nFluency in Spanish and English is required.",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
@@ -2845,7 +2845,7 @@
 {
 "id": "workable:greenlife-healthcare-staffing-1:EEAA9278DB",
 "label": "UNKNOWN",
-"text": "",
+"text": "Licensure: Current CPR/BLS certification is a plus.",
 "expect": {
 "state": "silent",
 "reason": "silent",
@@ -2855,7 +2855,7 @@
 {
 "id": "workable:dane-street-llc:9531240953",
 "label": "NO_DEGREE",
-"text": "Days 1–30: Focus on mastering core medical-legal compliance standards, learning equipment/supplies protocols, and shadowing experienced chaperones to establish reliable travel, intake, and basic clinical support routines.\nHigh school diploma or GED required.\nCompletion of an accredited Medical Assistant program preferred but not required.\nPreferred Qualifications:",
+"text": "Days 1–30: Focus on mastering core medical-legal compliance standards, learning equipment/supplies protocols, and shadowing experienced chaperones to establish reliable travel, intake, and basic clinical support routines.\nHigh school diploma or GED required.\nCompletion of an accredited Medical Assistant program preferred but not required.\nMust Haves:\nValid California driver’s license, clean driving record and reliable transportation.\nrequired for field operations.\nPreferred Qualifications:\nReliable transportation, good driving record and a valid California driver’s license are\nrequired.",
 "expect": {
 "state": "no_degree",
 "reason": "hs",
