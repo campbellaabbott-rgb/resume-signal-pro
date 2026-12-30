@@ -281,7 +281,7 @@ describe("the served guard reads a page's markup against the page", () => {
 // no page serves a JobPosting (the STOP rule, provably honoured); with it on,
 // only posting pages serve one, each passing the served guard.
 const ROOT = resolve(__dirname, "../..");
-const DIST = join(ROOT, "dist");
+const DIST = resolve(ROOT, "dist");
 const htmlFiles = (dir: string): string[] => {
   const out: string[] = [];
   const walk = (d: string) => {
