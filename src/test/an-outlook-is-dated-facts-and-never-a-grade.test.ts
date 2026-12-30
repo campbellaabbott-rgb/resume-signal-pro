@@ -304,7 +304,8 @@ describe("an outlook is dated facts and never a grade", () => {
     expect(by.revenue).toMatchObject({ polarity: "context", direction: "up", date: "2026-12-01", date_basis: "sec_figures_loaded_day",
       rests_on: { n: 2 }, figures: { years: [{ fy: 2025, revenue: 120000000 }, { fy: 2024, revenue: 100000000 }] } });
     expect(by.pay_stated).toMatchObject({ figures: { k: 6, n: 10 }, rests_on: { n: 10, unit: "open roles" } });
-    expect(by.older_listings).toMatchObject({ figures: { k: 2 }, surfaces: ["company"] });
+    // Held back until the owner's O4 yes: the older-roles table stays read by its own code only.
+    expect(by.older_listings).toBeUndefined();
     expect(by.h1b_filings).toMatchObject({ date: "2026-08-01", date_basis: "dol_file_published", rests_on: { n: 5 } });
     expect(o.record?.gate).toBe("src/lib/hiring-record-gate.ts");
     expect(o.record?.row).toEqual({ filled_roles_90d: 12, relisted_roles_90d: 1, tracking_days: 60, observability_bucket: "full_read", multi_site_title_share: 0, sufficient: true });

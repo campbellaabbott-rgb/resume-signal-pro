@@ -36,11 +36,9 @@
 --               state a revenue, dated by the row's load day (no filed date is
 --               stored). Never the ticker, the exchange or net income.
 --   pay_stated  k of n served roles on this token with a salary stated (n >= 5).
---   older       job_board_long_open: roles the employer itself dated 31-90 days
---               ago that are still listed (five vendors only; the window is
---               re-applied here, agency rows left out). Company page only until
---               the GD1 audit, and the table's own note says no count reads it:
---               an owner yes is needed before this aggregate reaches a stranger.
+--   older       held back: listing an aggregate of the older-roles table needs the
+--               owner's yes (O4) and the GD1 audit first; that table stays read by
+--               its own migration and long-open.ts only.
 --   h1b         get_employer_lca_wages(ARRAY[token]): the employer's certified
 --               LCA filings in the newest quarter held.
 --   record      the fill-curve row from company_fact_cache when fresh (6 hours),
@@ -183,7 +181,6 @@ DECLARE
   c_sec_cadence       constant interval := interval '6 hours';
   c_warn_cadence      constant interval := interval '3 days';
   c_token_max_len     constant integer := 200;
-  c_long_open_vendors constant text[] := ARRAY['greenhouse', 'workable', 'ashby', 'teamtailor', 'personio'];
   c_record_keys       constant text[] := ARRAY[
     'sufficient', 'dated_coverage', 'tracking_days', 'observability_bucket', 'median_censored',
     'median_days_to_fill', 'filled_roles_90d', 'relisted_roles_90d', 'sufficient_30', 'insufficient_reason_30',
@@ -231,9 +228,6 @@ DECLARE
   v_sec          jsonb := jsonb_build_object('matched', false);
 
   l              record;
-  v_lo_n         integer;
-  v_lo_min       date;
-  v_lo_max       date;
 
   v_rec_facts    jsonb;
   v_rec_at       timestamptz;
@@ -468,29 +462,6 @@ BEGIN
   ELSE
     v_unread := v_unread || jsonb_build_array(jsonb_build_object(
       'key', 'pay_stated', 'reason', CASE WHEN v_served = 0 THEN 'no_open_roles' ELSE 'too_few_roles' END, 'n', v_served));
-  END IF;
-
-  -- ── older roles still open (employer-dated 31-90 days; five vendors) ──────
-  IF COALESCE(v_sources, '{}') && c_long_open_vendors THEN
-    SELECT count(*)::int, min(lo.posted_at)::date, max(lo.posted_at)::date
-      INTO v_lo_n, v_lo_min, v_lo_max
-      FROM public.job_board_long_open lo
-     WHERE lo.company_token = v_tok
-       AND lo.posted_at >= v_now - interval '90 days'
-       AND lo.posted_at <  v_now - interval '31 days'
-       AND NOT lo.agency;
-    IF v_lo_n > 0 THEN
-      v_ord := v_ord + 1;
-      v_facts := v_facts || jsonb_build_array(jsonb_build_object(
-        'key', 'older_listings', 'polarity', 'context', 'direction', NULL,
-        'date', v_today, 'date_basis', 'counted_when_read',
-        'window_from', v_lo_min, 'window_to', v_lo_max,
-        'source', jsonb_build_object('kind', 'board', 'name', 'Its own posting dates', 'url', NULL),
-        'rests_on', jsonb_build_object('n', v_lo_n, 'unit', 'roles the employer dated 31-90 days ago'),
-        'figures', jsonb_build_object('k', v_lo_n, 'posted_from', v_lo_min, 'posted_to', v_lo_max),
-        'surfaces', jsonb_build_array('company'),
-        '_ord', v_ord));
-    END IF;
   END IF;
 
   -- ── H-1B filings (DOL OFLC), the newest quarter held ──────────────────────
