@@ -106,7 +106,8 @@ export default function OAuthConsent() {
     (async () => {
       const { data, error: err } = await supabase.auth.oauth.getAuthorizationDetails(authorizationId);
       if (!live) return;
-      if (err || !data) { setError(err?.message ?? "unknown"); return; }
+      // No reason from the server is said in words, never as a raw "unknown" (accounts-tools round 2, M24).
+      if (err || !data) { setError(err?.message || t("oauthConsentPage.readNoReason", "the request may have expired. Start again from the Connect button in the chat.")); return; }
       // A redirect_url on the details means consent was already given for
       // this client — send the person straight back rather than asking twice.
       if (data.redirect_url) { window.location.assign(data.redirect_url); return; }
@@ -115,6 +116,14 @@ export default function OAuthConsent() {
     return () => { live = false; };
   }, [session, authorizationId]);
 
+  /**
+   * A DECISION THAT FAILS SAYS SO (accounts-tools round 2, M24). decide() had
+   * no catch: a network drop threw past it, the buttons came back and nothing
+   * was said, so the person was stuck mid-connect; a refusal printed the
+   * server's English, and an answer with no way back printed "no redirect".
+   * Each case now has its own sentence in the person's language, said in an
+   * alert, and the buttons stay to try again.
+   */
   const decide = async (action: "approve" | "deny") => {
     setBusy(action); setError(null);
     try {
@@ -122,8 +131,19 @@ export default function OAuthConsent() {
         ? supabase.auth.oauth.approveAuthorization(authorizationId, { skipBrowserRedirect: true })
         : supabase.auth.oauth.denyAuthorization(authorizationId, { skipBrowserRedirect: true });
       const { data, error: err } = await call;
-      if (err || !data?.redirect_url) { setError(err?.message ?? "no redirect"); return; }
+      if (err) {
+        console.warn("[oauth-consent] decision refused:", err.message);
+        setError(t("oauthConsentPage.decideRefused", "The sign-in server didn't accept your answer, so nothing was connected. The request may have expired: start again from the Connect button in the chat."));
+        return;
+      }
+      if (!data?.redirect_url) {
+        setError(t("oauthConsentPage.decideNoWayBack", "Your answer was sent, but the sign-in server gave no way back to your chat. Go back to the chat and start the connection again."));
+        return;
+      }
       window.location.assign(data.redirect_url);
+    } catch (e) {
+      console.warn("[oauth-consent] decision did not reach the server:", e instanceof Error ? e.message : String(e));
+      setError(t("oauthConsentPage.decideUnreached", "Your answer didn't reach the sign-in server, so nothing was connected. Check your connection and press Allow or Deny again."));
     } finally { setBusy(null); }
   };
 
@@ -190,7 +210,7 @@ export default function OAuthConsent() {
                 {user?.email && (
                   <p className="text-xs text-muted-foreground mb-4">{t("oauthConsent.signedInAs", "Signed in as {{email}}.", { email: user.email })}</p>
                 )}
-                {error && <p className="text-sm text-destructive mb-3">{error}</p>}
+                {error && <p className="text-sm text-destructive mb-3" role="alert" data-testid="consent-decide-error">{error}</p>}
                 {/* Connecting a host is agreeing to act under the Terms (item 12). */}
                 <PurchaseTerms kind="signup" className="mb-3" />
                 <div className="flex gap-2">

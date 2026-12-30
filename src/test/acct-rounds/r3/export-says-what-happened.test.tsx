@@ -54,6 +54,6 @@ describe("exportGaps", () => {
   it("the page writes unread credits as not included, never 0, and hands the count to the card", () => {
     const page = readFileSync(resolve(__dirname, "../../../pages/Account.tsx"), "utf8");
     expect(page).not.toContain("credits: account?.credits ?? 0");
-    expect(page).toContain("return { gaps: exportGaps(payload) };");
+    expect(page).toContain("return { gaps: exportGaps(payload), activityCapped: exportActivityCapped(payload) };");
   });
 });

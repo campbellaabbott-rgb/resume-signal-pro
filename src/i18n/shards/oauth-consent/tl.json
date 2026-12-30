@@ -1,0 +1,8 @@
+{
+  "oauthConsentPage": {
+    "readNoReason": "maaaring nag-expire na ang request. Magsimula muli mula sa Connect button sa chat.",
+    "decideRefused": "Hindi tinanggap ng sign-in server ang iyong sagot, kaya walang na-connect. Maaaring nag-expire na ang request: magsimula muli mula sa Connect button sa chat.",
+    "decideNoWayBack": "Naipadala ang iyong sagot, pero walang ibinigay ang sign-in server na daan pabalik sa iyong chat. Bumalik sa chat at simulan muli ang koneksyon.",
+    "decideUnreached": "Hindi nakarating sa sign-in server ang iyong sagot, kaya walang na-connect. Suriin ang iyong koneksyon at pindutin muli ang Allow o Deny."
+  }
+}

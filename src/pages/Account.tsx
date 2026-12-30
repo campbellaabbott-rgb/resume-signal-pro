@@ -107,12 +107,13 @@ import type { AccountOrder } from "@/components/account/OrdersList";
 import { SecurityCard, type MailboxProofSummary } from "@/components/account/SecurityCard";
 import { SignOutChoice } from "@/components/auth/SignOutChoice";
 import { DataPrivacyCard } from "@/components/account/DataPrivacyCard";
+import { MyActivityCard } from "@/components/account/MyActivityCard";
 import { AccountSettingsCards } from "@/components/account/ConnectedAIsCard";
 import { lastScanResumeToOffer, localScansToOffer } from "@/lib/account-history-import";
 import { LocalHistoryOffer } from "@/components/account/LocalHistoryOffer";
 import type { ScanHistoryEntry } from "@/hooks/use-scan-history";
 import { WithdrawalPanel } from "@/components/account/WithdrawalPanel";
-import { collectAccountExport, collectServerExport, exportGaps, type ExportClient } from "@/lib/account-export";
+import { collectAccountExport, collectServerExport, exportActivityCapped, exportGaps, type ExportClient } from "@/lib/account-export";
 import { savedOffersOf } from "@/lib/negotiation";
 import { deleteRefusalView, type DeleteRefusal, type DeleteRefusalView } from "@/lib/account-delete";
 import { trackedEmployerChip } from "@/lib/tracked-employer-chip";
@@ -1424,8 +1425,17 @@ function AccountPage() {
    * undo never has to put a row back. A refused delete brings the row back
    * and says so. Leaving the page sends what is waiting.
    */
-  const pendingDeletes = useRef(new Map<string, () => void>());
-  useEffect(() => () => { for (const send of [...pendingDeletes.current.values()]) send(); }, []);
+  const pendingDeletes = useRef(new Map<string, () => Promise<void>>());
+  useEffect(() => () => { for (const send of [...pendingDeletes.current.values()]) void send(); }, []);
+  /**
+   * SIGNING OUT SENDS WHAT IS WAITING (accounts-tools round 2, L2). A sign-out
+   * inside the Undo window unmounted the page after the session was gone, so
+   * the delete was refused and an error toast followed the person out. The
+   * sign-out now sends every waiting delete first and waits for the answers.
+   */
+  const flushPendingDeletes = async () => {
+    await Promise.allSettled([...pendingDeletes.current.values()].map((send) => send()));
+  };
   const deleteApplication = (id: string, why: "delete" | "notInterested" = "delete") => {
     const at = applications.findIndex((a) => a.id === id);
     const row = at >= 0 ? applications[at] : null;
@@ -1463,7 +1473,7 @@ function AccountPage() {
       }
     };
     const timer = setTimeout(() => { void send(); }, UNDO_MS);
-    pendingDeletes.current.set(id, () => { void send(); });
+    pendingDeletes.current.set(id, send);
     toast(why === "notInterested"
       ? t("accountView.notInterestedDone", "Removed {{company}} from your tracker.", { company: row.company })
       : t("accountView.rowDeleted", "Deleted {{company}} from your tracker.", { company: row.company }), {
@@ -1488,8 +1498,9 @@ function AccountPage() {
     const [records, serverRecords] = await Promise.all([
       collectAccountExport(supabase as unknown as ExportClient, uid),
       // What only the server can read (S14X-100): the documents made for the
-      // purchases, Pro grants, keys by prefix, mailbox proofs and the lists
-      // the address is on. Named as not included, with why, when it fails.
+      // purchases, Pro grants, keys by prefix, mailbox proofs, the lists the
+      // address is on and the activity record (accounts-tools round 2). Named
+      // as not included, with why, when it fails.
       collectServerExport((fn, o) => supabase.functions.invoke(fn, o)),
     ]);
     const payload = {
@@ -1518,8 +1529,9 @@ function AccountPage() {
     document.body.appendChild(a);
     try { a.click(); } finally { a.remove(); }
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
-    // What the card says: the parts the file could not hold (lib/account-export).
-    return { gaps: exportGaps(payload) };
+    // What the card says: the parts the file could not hold, and how many
+    // activity events it holds when the record is longer than it can (lib/account-export).
+    return { gaps: exportGaps(payload), activityCapped: exportActivityCapped(payload) };
   };
 
   const saveLabel = async (scanId: string) => {
@@ -2938,7 +2950,7 @@ function AccountPage() {
             Asks before a sign-out deletes a résumé kept only in this browser (S14X-097). */}
         <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-4" data-testid="settings-sign-out">
           <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{t("accountSettings.sessions", "Signed in as {{email}}", { email: user?.email ?? "" })}</span>
-          <SignOutChoice className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border px-4 text-sm font-semibold text-foreground hover:border-foreground/30 transition-colors sm:w-auto">
+          <SignOutChoice beforeSignOut={flushPendingDeletes} className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border px-4 text-sm font-semibold text-foreground hover:border-foreground/30 transition-colors sm:w-auto">
             <LogOut className="w-4 h-4" /> {t("accountPage.signOut", "Sign out")}
           </SignOutChoice>
         </div>
@@ -2957,6 +2969,8 @@ function AccountPage() {
         <AccountCardBoundary name="settings"><AccountSettingsCards /></AccountCardBoundary>
         {/* Sign-in and security, then the data card: export and delete (S12-060, S12-137, D9) */}
         <AccountCardBoundary name="security"><SecurityCard proven={account ? account.mailboxProven : undefined} proof={account?.mailboxProof ?? null} /></AccountCardBoundary>
+        {/* What we recorded about you, read only when opened (accounts-tools round 2, F23) */}
+        <AccountCardBoundary name="activity"><MyActivityCard /></AccountCardBoundary>
         <AccountCardBoundary name="data"><DataPrivacyCard onExport={exportData} onDelete={deleteAccount} /></AccountCardBoundary>
         {/* The employer-side product, as one line at the foot: it sat as a
             full promo card between a seeker's credits and their security
