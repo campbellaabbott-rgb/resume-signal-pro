@@ -134,42 +134,137 @@ export function companyBoardHead(o: {
 }
 
 /**
+ * THE SERP TITLE BUDGET OF THE FIELD PAGES AND THE BOARD (get-found round 4,
+ * 2026-12-30). A results page shows about 60 characters of a title; the 68
+ * above is the company pages' older budget (their whole name stays). The field
+ * and board titles are built up to 60, never cut.
+ */
+export const SERP_TITLE_MAX = 60;
+const fitTo = (max: number, ...options: string[]) => {
+  const opts = options.filter((o) => o.length > 0);
+  return opts.find((o) => o.length <= max) ?? opts[opts.length - 1] ?? "";
+};
+
+/** A role name as a title prints it: "Registered Nurse", "UX Designer", "HR Business Partner". */
+const UPPER_WORDS = new Set(["ai", "hr", "it", "qa", "ui", "ux", "rn", "lpn", "cna", "sdr", "bdr", "devops"]);
+export function roleTitleCase(role: string): string {
+  return String(role ?? "")
+    .trim()
+    .split(/\s+/)
+    .map((w) => (w === "devops" ? "DevOps" : UPPER_WORDS.has(w.toLowerCase()) ? w.toUpperCase() : w ? `${w[0].toUpperCase()}${w.slice(1)}` : w))
+    .join(" ");
+}
+
+/** A role name inside a sentence: lower case, its acronyms kept ("ai engineer" -> "AI engineer"). */
+export function roleProse(role: string): string {
+  return String(role ?? "")
+    .trim()
+    .split(/\s+/)
+    .map((w) => (w.toLowerCase() === "devops" ? "DevOps" : UPPER_WORDS.has(w.toLowerCase()) ? w.toUpperCase() : w.toLowerCase()))
+    .join(" ");
+}
+
+/** "a", "a and b": the roles in a description (the bake writes English; React passes none). */
+const andRoles = (roles: readonly string[]) => (roles.length <= 1 ? roles.join("") : `${roles.slice(0, -1).join(", ")} and ${roles[roles.length - 1]}`);
+
+/**
  * A field page (/jobs/field/<slug>). `n` is the bake's margined claim
  * ("85,000+"), `exact` the formatted count for the description, `boards`
  * the formatted board count and `countsDay` the bake's dated clause; React
  * passes none of them and prints the count-free sentences.
+ *
+ * `roles` (get-found round 4): the role names a searcher types ("registered
+ * nurse") that THIS page links to an opening of its own (the bake's
+ * landerRoleLinks), most-searched first. A role the page does not link is
+ * never in its head, so the title cannot promise a role the page does not
+ * show. React passes none, and its head names none.
  */
-export function fieldBoardHead(o: { label: string; t: HeadT; n?: string | null; exact?: string | null; boards?: string | null; countsDay?: string | null }): BoardHead {
+export function fieldBoardHead(o: { label: string; t: HeadT; n?: string | null; exact?: string | null; boards?: string | null; countsDay?: string | null; roles?: readonly string[] | null }): BoardHead {
   const { label: category, t } = o;
   const v = { category, n: o.n, exact: o.exact, boards: o.boards, countsDay: o.countsDay };
+  const roles = (o.roles ?? []).filter((r) => typeof r === "string" && r.trim()).slice(0, 2);
   const lead = o.exact && o.countsDay
     ? t("jobsPage.landerSeoDescriptionLeadCount", "{{exact}} live {{category}} openings, {{countsDay}}", v)
     : t("jobsPage.landerSeoDescriptionLead", "Live {{category}} openings", v);
   const boards = o.boards ? t("jobsPage.landerSeoDescriptionBoards", ", from {{boards}} company job boards", v) : "";
+  const tail = t("jobsPage.landerSeoDescriptionTail", ", each read from the hiring system that published it.", v);
+  // Null when the page names fewer than k roles: that option is not offered.
+  const rolesClause = (k: number) => (roles.length >= k && k > 0
+    ? t("jobsPage.landerSeoDescriptionRoles", ", including {{roles}} roles", { ...v, roles: andRoles(roles.slice(0, k).map(roleProse)) })
+    : null);
+  const withRoles = (k: number, rest: string) => {
+    const c = rolesClause(k);
+    return c === null ? "" : `${lead}${c}${rest}${tail}`;
+  };
+  const titled = (k: number) => roles.slice(0, k).map(roleTitleCase).join(", ");
+  const titleRoles = (k: number) => (roles.length >= k
+    ? [
+        o.n ? t("jobsPage.landerSeoTitleCountRoles", "{{n}} {{category}} Jobs: {{roles}} & More", { ...v, roles: titled(k) }) : "",
+        t("jobsPage.landerSeoTitleRoles", "{{category}} Jobs: {{roles}} & More", { ...v, roles: titled(k) }),
+      ]
+    : []);
+  const countTitle = o.n
+    ? t("jobsPage.landerSeoTitleCount", "{{category}} Jobs — {{n}} Live Openings", v)
+    : t("jobsPage.landerSeoTitle", "{{category}} Jobs — Live Openings from Company Boards", v);
   return {
-    title: o.n
-      ? t("jobsPage.landerSeoTitleCount", "{{category}} Jobs — {{n}} Live Openings", v)
-      : t("jobsPage.landerSeoTitle", "{{category}} Jobs — Live Openings from Company Boards", v),
-    description: `${lead}${boards}${t("jobsPage.landerSeoDescriptionTail", ", each read from the hiring system that published it.", v)}`,
+    // Count and role first, then the role alone, then the count alone: what a
+    // searcher typed is worth more in the title than the size of the field.
+    title: roles.length
+      ? fitTo(SERP_TITLE_MAX, ...titleRoles(2), ...titleRoles(1), countTitle, t("jobsPage.landerSeoTitle", "{{category}} Jobs — Live Openings from Company Boards", v))
+      : countTitle,
+    // The roles before the board count: the count of boards is on the page,
+    // the role is what the searcher typed.
+    description: snip(
+      withRoles(2, boards),
+      withRoles(1, boards),
+      withRoles(2, ""),
+      withRoles(1, ""),
+      `${lead}${boards}${tail}`,
+      `${lead}${tail}`,
+    ),
   };
 }
 
 /**
- * The board (/jobs). `n` and `boards` are the bake's margined claims; React
- * passes neither and prints the count-free sentences.
+ * The board (/jobs). `n` and `boards` are the bake's margined claims for the
+ * title; `exact`, `exactBoards` and `asOf` (get-found round 4) the exact
+ * figures and their day for the description, which the baked body prints in
+ * the same words. React passes none and prints the count-free sentences.
  */
-export function jobsBoardHead(o: { t: HeadT; n?: string | null; boards?: string | null }): BoardHead {
+export function jobsBoardHead(o: { t: HeadT; n?: string | null; boards?: string | null; exact?: string | null; exactBoards?: string | null; asOf?: string | null }): BoardHead {
   const { t } = o;
   const v = { n: o.n, boards: o.boards };
-  const phrase = o.n && o.boards
-    ? t("jobsPage.seoPhraseCountBoards", "{{n}} live openings across {{boards}} company job boards", v)
-    : o.n
-      ? t("jobsPage.seoPhraseCount", "{{n}} live openings", v)
-      : t("jobsPage.seoPhrase", "live openings from companies' own job boards", v);
+  const phrase = jobsBoardPhrase(o);
+  const title = o.n
+    ? fitTo(
+        SERP_TITLE_MAX,
+        o.boards ? t("jobsPage.seoTitleCountBoards", "{{n}} Live Jobs From {{boards}} Company Job Boards", v) : "",
+        t("jobsPage.seoTitleCount", "Live Job Board — {{n}} Openings Direct From Company Career Pages", v),
+        t("jobsPage.seoTitle", "Live Job Board — Openings Direct From Company Career Pages", v),
+      )
+    : t("jobsPage.seoTitle", "Live Job Board — Openings Direct From Company Career Pages", v);
   return {
-    title: o.n
-      ? t("jobsPage.seoTitleCount", "Live Job Board — {{n}} Openings Direct From Company Career Pages", v)
-      : t("jobsPage.seoTitle", "Live Job Board — Openings Direct From Company Career Pages", v),
-    description: t("jobsPage.seoDescription", "Browse {{phrase}}, each read from the hiring system that published it, never copied from another job board. No dated posting older than 30 days.", { phrase }),
+    title,
+    description: snip(
+      t("jobsPage.seoDescription", "Browse {{phrase}}, each read from the hiring system that published it, never copied from another job board. No dated posting older than 30 days.", { phrase }),
+      t("jobsPage.seoDescriptionShort", "Browse {{phrase}}, each read from the hiring system that published it.", { phrase }),
+    ),
   };
+}
+
+/**
+ * The phrase the board's description and its baked body share: the exact
+ * figures with their day when the bake has them, else the margined claims,
+ * else none.
+ */
+export function jobsBoardPhrase(o: { t: HeadT; n?: string | null; boards?: string | null; exact?: string | null; exactBoards?: string | null; asOf?: string | null }): string {
+  const { t } = o;
+  const n = o.exact ?? o.n ?? null;
+  const boards = o.exact ? (o.exactBoards ?? null) : (o.boards ?? null);
+  const base = n && boards
+    ? t("jobsPage.seoPhraseCountBoards", "{{n}} live openings across {{boards}} company job boards", { n, boards })
+    : n
+      ? t("jobsPage.seoPhraseCount", "{{n}} live openings", { n })
+      : t("jobsPage.seoPhrase", "live openings from companies' own job boards", {});
+  return n && o.asOf ? t("jobsPage.seoPhraseAsOf", "{{phrase}} ({{asOf}})", { phrase: base, asOf: o.asOf }) : base;
 }

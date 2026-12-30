@@ -900,6 +900,8 @@ export { TOOL_LANDINGS } from "../src/data/tool-landings";
 export { SCAN_RESULTS_WITHIN_SECONDS } from "../src/config/scan-timing";
 export { COMPETITORS, competitorWords } from "../src/data/competitors";
 export { FIELD_ROLES } from "../src/data/field-roles";
+export { FIELD_SEARCHED_FIRST, fieldHeadRoles } from "../src/data/field-search-roles";
+export { fieldBoardHead, jobsBoardHead, jobsBoardPhrase } from "../src/lib/seo/board-heads";
 export { DEMAND_EMPLOYER_TOKENS, DEMAND_EMPLOYER_MIN_OPEN, DEMAND_EMPLOYER_CAP } from "../src/data/demand-employers";
 export { BOARD_CATEGORY_SLUGS, INDUSTRY_TO_CATEGORY } from "../src/lib/job-board-categories";
 export { BOARD_CATEGORY_LABELS } from "../src/lib/board-category-labels";
@@ -979,6 +981,14 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
   const bundle = OUT ? join(OUT, ".prerender-data.mjs") : join(root, "scripts", ".prerender-data.mjs");
   execSync(`npx esbuild "${entry}" --bundle --format=esm --outfile="${bundle}" --log-level=error`, { cwd: root, stdio: "inherit" });
   const D = await import(bundle + `?t=${Date.now()}`);
+  // The main locale's t(key, default, vars), for the heads the bake and React
+  // build with one builder (src/lib/seo/board-heads.ts): the English value of
+  // `key` in en.json, else the default, with {{var}} filled verbatim.
+  const enT = (key, defaultValue, vars = {}) => {
+    const found = String(key).split(".").reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), D.EN_LOCALE);
+    const template = typeof found === "string" ? found : defaultValue;
+    return String(template).replace(/\{\{\s*(\w+)\s*\}\}/g, (all, k) => (vars && vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : all));
+  };
   // EVERY BOARD READ THIS BAKE MAKES IS COUNTED HERE: the facets rung, the
   // posting pool, every carried re-check and every new posting (rule 6 of
   // the posting rule below) share boardBudget; the employer pages' listings
@@ -1697,7 +1707,14 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       return {
         html,
         modified: isoOf(P.stats?.computed_at),
-        desc: entryN && share !== null ? `${entryN} early-career openings — ${share}% of the board — counted only where the posting's own title or requirements say so.` : null,
+        // get-found round 4: the day the figure was measured, and what the page
+        // ranks, inside the snippet budget (the dated form only when it fits).
+        desc: entryN && share !== null
+          ? [
+              `${entryN} early-career openings (${share}% of the board${isoOf(P.stats?.computed_at) ? `, measured ${isoOf(P.stats?.computed_at)}` : ""}), counted only where the posting's own title or requirements say so, boards ranked by share.`,
+              `${entryN} early-career openings — ${share}% of the board — counted only where the posting's own title or requirements say so.`,
+            ].find((d) => d.length <= 160) ?? `${entryN} early-career openings — ${share}% of the board.`
+          : null,
         read: true,
       };
     })();
@@ -1814,7 +1831,11 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           ? `new postings by field dated ${settled.last} against ${settled.prior} (UTC)`
           : rolling && catRows.length ? "new postings by field, last 7 days" : "new postings by field",
         desc: lastFull
-          ? `${fmt(lastFull.new_postings)} roles employers dated in the last complete week${wk ? ` (from ${wk})` : ""}${closurePublished ? `, and ${fmt(closure.closed)} closure events logged` : ""}.`
+          ? [
+              // get-found round 4: what else the page shows, when it fits the snippet.
+              `${fmt(lastFull.new_postings)} roles employers dated in the last complete week${wk ? ` (from ${wk})` : ""}${closurePublished ? `, and ${fmt(closure.closed)} closure events logged` : ""}. By field, week on week, from company job boards.`,
+              `${fmt(lastFull.new_postings)} roles employers dated in the last complete week${wk ? ` (from ${wk})` : ""}${closurePublished ? `, and ${fmt(closure.closed)} closure events logged` : ""}.`,
+            ].find((d) => d.length <= 160) ?? `${fmt(lastFull.new_postings)} roles employers dated in the last complete week.`
           : null,
         read: true,
       };
@@ -3029,7 +3050,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     const sorted = [...isoList].sort((a, b) => D.COUNTRY_STANDARDS[a].name.localeCompare(D.COUNTRY_STANDARDS[b].name));
     write({
       path: "/cv-standards",
-      title: "CV & Resume Standards by Country — Photo, Length, Format Rules",
+      title: "CV & Resume Standards by Country: Photo, Length, Format",
       description: `Resume and CV rules in ${isoList.length} countries: photo norms, expected length, personal-data rules and formatting, from the per-market data our scanner applies.`,
       jsonLd: [breadcrumbLd([{ name: "Home", path: "/" }, { name: "CV Standards", path: "/cv-standards" }])],
       content: `
@@ -4169,11 +4190,26 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         // a baked posting page whose title names it; a name with no page here
         // is left out, so no name stands unlinked and no count is claimed.
         const roleLinks = landerRoleLinks(D.FIELD_ROLES[slug] ?? [], fieldPostings.get(slug) ?? []);
-        write({
-          path: `/jobs/field/${slug}`,
+        // ONE BUILDER FOR THE HEAD (get-found round 4): board-heads.ts
+        // fieldBoardHead, the one React prints on a navigation, over the main
+        // locale's own keys. The title names the most-searched roles THIS page
+        // links an opening for (roleLinks below), so it never promises a role
+        // the page does not show; the description states the body's own count,
+        // its day and its board count.
+        const head = D.fieldBoardHead({
+          label,
+          t: enT,
           // L13-37: the "+" is a promise, so it takes the churn margin like every
           // other headline count (plusClaim), not the exact baked figure.
-          title: n ? `${label} Jobs — ${plusClaim(n, n >= 10000 ? 1000 : 100)} Live Openings` : `${label} Jobs — Live Openings from Company Boards`,
+          n: n ? plusClaim(n, n >= 10000 ? 1000 : 100) : null,
+          exact: n ? fmt(n) : null,
+          boards: boardCompanies ? fmt(boardCompanies) : null,
+          countsDay: n ? COUNTS_DAY : null,
+          roles: D.fieldHeadRoles(slug, roleLinks.map((r) => r.role)),
+        });
+        write({
+          path: `/jobs/field/${slug}`,
+          title: head.title,
           // THE NOUN AND THE FALLBACK, both wrong in the same clause. The number
           // is companiesOpenCount — a count of company_token BOARDS, and one
           // employer can run several — so "N companies" overstates employers,
@@ -4183,9 +4219,9 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           // The tail React's fieldBoardHead prints (board-heads.ts): the counts
           // include USAJOBS and staffing agencies' boards, so "the employer's
           // own hiring system" was not true of every opening counted.
-          description: `${n ? `${fmt(n)} live ${label} openings, ${COUNTS_DAY}` : `Live ${label} openings`}${boardCompanies ? `, from ${fmt(boardCompanies)} company job boards` : ""}${D.EN_LOCALE?.jobsPage?.landerSeoDescriptionTail || ", each read from the hiring system that published it."}`,
+          description: head.description,
           content: `
-          <h1>Live ${label} jobs</h1>
+          <h1>${esc(enT("jobsPage.landerH1", "Live {{category}} jobs", { category: label }))}</h1>
           <p>${countPhrase[0].toUpperCase()}${countPhrase.slice(1)}${boardTotal && boardCompanies ? ` — part of ${fmt(boardTotal)} live postings across ${fmt(boardCompanies)} company job boards with open roles` : boardTotal ? ` — part of ${fmt(boardTotal)} live postings` : ""}, ${esc(COUNTS_BASIS)}. Every opening is ${BOARD_SOURCE_SENTENCE}. The hiring systems read are ${D.SERVING_SOURCE_LIST}, and applying happens on the employer's own site.</p>
           ${shares.length ? `<p>${shares.join(". ")}.</p>` : ""}
           ${employers.length ? `<h2>Employers with the most ${label} roles</h2>
@@ -4677,23 +4713,27 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       // boardCompanies is null whenever the pass could not compute the
       // servable board count — plusClaim(null) is NaN, so the clause has to
       // come off rather than ride along as "NaN+ companies".
-      const jobsPhrase = boardTotal && boardCompanies
-        ? `${plusClaim(boardTotal, 50000)} live openings across ${plusClaim(boardCompanies, 1000)} company job boards`
-        : boardTotal
-        ? `${plusClaim(boardTotal, 50000)} live openings`
-        : "live openings from companies' own job boards";
+      // ONE BUILDER FOR THE HEAD (get-found round 4): board-heads.ts
+      // jobsBoardHead. The TITLE keeps the margined claims; the DESCRIPTION and
+      // the body's first sentence state the exact figures with their day, in
+      // the same words (jobsBoardPhrase), as the field pages do: a dated figure
+      // is not stale, it is dated (SEO-026). Round 1 found the description's
+      // "26,000+" boards beside 28,623 on every field page from the same bake.
+      const headArgs = {
+        t: enT,
+        n: boardTotal ? plusClaim(boardTotal, 50000) : null,
+        boards: boardTotal && boardCompanies ? plusClaim(boardCompanies, 1000) : null,
+        exact: boardTotal ? fmt(boardTotal) : null,
+        exactBoards: boardTotal && boardCompanies ? fmt(boardCompanies) : null,
+        asOf: boardTotal ? BOARD_AS_OF : null,
+      };
+      const jobsHead = D.jobsBoardHead(headArgs);
+      // The body's sentence carries the day in its own words below.
+      const jobsPhrase = D.jobsBoardPhrase({ ...headArgs, asOf: null });
       write({
         path: "/jobs",
-        title: boardTotal
-          ? `Live Job Board — ${plusClaim(boardTotal, 50000)} Openings Direct From Company Career Pages`
-          : "Live Job Board — Openings Direct From Company Career Pages",
-        // Dated (SEO-026) and in the one source sentence (R5a), inside the
-        // snippet budget (OBS-2).
-        description: fitDesc(
-          `Browse ${jobsPhrase} (${BOARD_AS_OF}), ${SOURCE_SENTENCE}; no dated posting older than 30 days.`,
-          `Browse ${jobsPhrase} (${BOARD_AS_OF}), read from employers' own hiring systems.`,
-          `Browse ${jobsPhrase}, read from employers' own hiring systems.`,
-        ),
+        title: jobsHead.title,
+        description: jobsHead.description,
         content: `
           <h1>Live job board</h1>
           <p>${jobsPhrase[0].toUpperCase()}${jobsPhrase.slice(1)} (${esc(BOARD_AS_OF)}), ${BOARD_SOURCE_SENTENCE}. They come from ${D.SERVING_SOURCE_LIST}; applying happens on the employer's own site, and no dated posting older than 30 days stays on the board. Where a company states no date at all we can't judge the posting old, so we keep it and show no age rather than guess one. The counts were ${esc(COUNTS_BASIS)}; the board's own count refreshes periodically through the day.</p>
@@ -4770,7 +4810,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         path: "/entry-level-index",
         // B09 (DATE-09): the sitemap dates this page by the day its figures were measured, the Dataset's dateModified.
         ...(DATA_FIGURES.entry.modified ? { lastmod: DATA_FIGURES.entry.modified, lastmodExact: true } : {}),
-        title: "The Entry-Level Index — who's actually hiring entry-level right now?",
+        title: "The Entry-Level Index: Who's Hiring Entry-Level Right Now",
         description: DATA_FIGURES.entry.desc ?? "Job boards ranked by the share of their open roles that are early-career, counted from the postings' own titles and stated requirements.",
         content: `
           ${dataPageCrumbs("Entry-Level Index")}
@@ -4798,7 +4838,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         path: "/hiring-trends",
         // B09 (DATE-09): the sitemap dates this page by the day its figures were measured, the Dataset's dateModified.
         ...(DATA_FIGURES.trends.modified ? { lastmod: DATA_FIGURES.trends.modified, lastmodExact: true } : {}),
-        title: "Weekly Hiring Trends — how many jobs were really posted this week?",
+        title: "Weekly Hiring Trends: Jobs Really Posted This Week",
         description: DATA_FIGURES.trends.desc ?? "Roles employers dated each week, the fields they are in, and the closure events logged each week, counted from employers' own job boards.",
         content: `
           ${dataPageCrumbs("Weekly Hiring Trends")}
