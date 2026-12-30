@@ -24,7 +24,8 @@ import { regionAnswer } from "./region.ts";
 // 2026-12-29.3: an event the page marks unclaimed (recorded under a member, sent without their token) is
 //   stored with no member even if the request carries a token, and keeps the mark through the props bound,
 //   so the stitch never hands it to anyone (analytics round 5).
-export const FN_BUILD = "track-event.2026-12-29.3";
+// 2026-12-30.1: the unclaimed mark is read from the raw props, so the 40-key cut cannot drop it (review R5 LOW-1).
+export const FN_BUILD = "track-event.2026-12-30.1";
 
 /** One address's events an hour, held in the database across isolates. */
 export const ADDRESS_HOUR_CAP = 3000;

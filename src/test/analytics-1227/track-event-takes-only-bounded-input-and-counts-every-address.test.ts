@@ -63,6 +63,19 @@ describe("input bounds", () => {
     expect(p.ok && JSON.stringify(p.events[0].props).length).toBeLessThanOrEqual(4000);
   });
 
+  it("keeps the unclaimed mark on an event past the 40-key and size cuts, and never invents it", () => {
+    const many: Record<string, unknown> = {};
+    for (let i = 0; i < 45; i++) many[`k${i}`] = i;
+    const p = parseBatch(body([
+      ev("a", { props: { ...many, unclaimed: true } }),
+      ev("b", { props: { big: "y".repeat(5000), unclaimed: true } }),
+      ev("c", { props: { ...many } }),
+    ]), NOW);
+    expect(p.ok).toBe(true);
+    if (!p.ok) return;
+    const u = p.events.map((e) => (e.props as Record<string, unknown>).unclaimed);
+    expect(u).toEqual([true, true, undefined]);
+  });
   it("puts a skewed or ancient client clock back on the server's", () => {
     const p = parseBatch(JSON.stringify({ ctx: { consent: "automatic", sentAt: NOW + 3_600_000 }, events: [{ id: id(), name: "a", at: NOW + 3_600_000 }, { id: id(), name: "b", at: NOW - 30 * 86_400_000 }] }), NOW);
     expect(p.ok).toBe(true);

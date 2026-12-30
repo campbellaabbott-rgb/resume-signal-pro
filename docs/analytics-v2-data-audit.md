@@ -502,7 +502,7 @@ says signed-out events from earlier in the same visit, never from an earlier vis
 ## Round 5: one person's queued events never land under the next (2026-12-29)
 
 From the independent review of round 4. SQL stays in `20261228100000_analytics_v2_every_number_checked.sql` (still
-unapplied, so extended in place). Functions: `track-event.2026-12-29.3`.
+unapplied, so extended in place). Functions: `track-event.2026-12-30.1` (R5 review LOW-1: unclaimed read from raw props).
 
 **Review MEDIUM-1 (its own commit first).** A sign_out at or before the visit's first stored member row means an earlier
 person's session ended in this visit. Their member rows may be stored signed out, because a batch took the token at send

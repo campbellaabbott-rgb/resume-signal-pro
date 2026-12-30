@@ -222,8 +222,11 @@ export function parseBatch(text: string, now: number): Parsed {
     const name = typeof e.name === "string" && NAME_RE.test(e.name) ? e.name : null;
     if (!id || !name || seen.has(id)) { dropped++; continue; }
     seen.add(id);
+    // Read from the RAW props: cleanProps keeps 40 keys, and the page adds `unclaimed` last (review R5 LOW-1).
+    const unclaimed = !!e.props && typeof e.props === "object" && (e.props as Record<string, unknown>).unclaimed === true;
     let props = cleanProps(e.props ?? {}) as Record<string, unknown> | null;
     if (!props || typeof props !== "object" || Array.isArray(props)) props = {};
+    if (unclaimed) props.unclaimed = true;
     if (name === "session_start" && e.touch && typeof e.touch === "object") {
       const t = e.touch as Record<string, unknown>;
       props.touch = {
@@ -237,7 +240,7 @@ export function parseBatch(text: string, now: number): Parsed {
     }
     // Round 5: `unclaimed` (sent without the token of the member it was recorded under) survives the cut,
     // as the stitch reads it.
-    if (JSON.stringify(props).length > MAX_PROPS_CHARS) props = props.unclaimed === true ? { truncated: true, unclaimed: true } : { truncated: true };
+    if (JSON.stringify(props).length > MAX_PROPS_CHARS) props = unclaimed ? { truncated: true, unclaimed: true } : { truncated: true };
     const pos = typeof e.pos === "number" && Number.isInteger(e.pos) && e.pos >= 1 && e.pos <= 100000 ? e.pos : null;
     const seq = typeof e.seq === "number" && Number.isInteger(e.seq) && e.seq >= 0 && e.seq <= 1_000_000 ? e.seq : null;
     const src = e.src && typeof e.src === "object" && !Array.isArray(e.src) ? (e.src as Record<string, unknown>) : {};
