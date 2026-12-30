@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1570-import-board_reader_header-boardreaderke
+// Rationale: docs/job-board-index-notes.md#n1570
 import { BOARD_READER_HEADER, boardReaderKey } from "../_shared/board-reader-key.ts";
 import { inChina } from "./geo-cn.ts";
 import { type PassState, passStateOf, readBoardPass } from "./board-pass.ts";
@@ -7,13 +7,13 @@ import { type PassState, passStateOf, readBoardPass } from "./board-pass.ts";
 export const BUDGETED_ACTIONS: ReadonlySet<string> = new Set([
   "list", "detail", "facets", "company-suggest", "exists", "resolve", "long-open", "semantic-search", "application-questions", "verify",
 ]);
-// Rationale: docs/job-board-index-notes.md#n1571-export-const-metered_actions-readonlyset
+// Rationale: docs/job-board-index-notes.md#n1571
 export const METERED_ACTIONS: ReadonlySet<string> = new Set([...BUDGETED_ACTIONS, "status"]);
 
-// Rationale: docs/job-board-index-notes.md#n1572-export-const-address_daily_cap-_000
+// Rationale: docs/job-board-index-notes.md#n1572
 /** Jobs.tsx mounted under vitest: an extreme human day is ~6,400 counted calls. */
 export const ADDRESS_DAILY_CAP = 10_000;
-// Rationale: docs/job-board-index-notes.md#n1573-export-const-build_daily_cap-_000
+// Rationale: docs/job-board-index-notes.md#n1573
 export const BUILD_DAILY_CAP = 15_000;
 /** x-rb-budget: probe. A label at the browser's cap: lower would refuse our own verify run on the owner's address after a heavy browsing day. */
 export const PROBE_DAILY_CAP = ADDRESS_DAILY_CAP;
@@ -100,7 +100,7 @@ const publicV4 = ([a, b]: number[]): boolean =>
     || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254)
     || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168));
 
-// Rationale: docs/job-board-index-notes.md#n1574-export-function-addresskey-raw-string-st
+// Rationale: docs/job-board-index-notes.md#n1574
 export function addressKey(raw: string): string | null {
   let s = raw.trim().toLowerCase();
   const bracketed = /^\[([^\]]+)\](?::\d+)?$/.exec(s);
@@ -120,7 +120,7 @@ export function addressKey(raw: string): string | null {
   return `${w.slice(0, 4).map((x) => x.toString(16)).join(":")}::/64`;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1575-export-function-networkof-key-string-nul
+// Rationale: docs/job-board-index-notes.md#n1575
 export function networkOf(key: string | null): string | null {
   if (!key) return null;
   const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.\d{1,3}$/.exec(key);
@@ -131,7 +131,7 @@ export function networkOf(key: string | null): string | null {
 
 export type CountrySource = "cf" | "registry" | "none";
 
-// Rationale: docs/job-board-index-notes.md#n1576-export-function-countryof-h-headers-key
+// Rationale: docs/job-board-index-notes.md#n1576
 export function countryOf(h: Headers, key: string | null = null): { country: string; source: CountrySource } {
   const c = (h.get("cf-ipcountry") ?? "").trim().toUpperCase();
   if (/^[A-Z]{2}$/.test(c) && c !== "XX") return { country: c, source: "cf" };
@@ -154,20 +154,20 @@ export async function exemptKind(h: Headers, serviceKey: string): Promise<"servi
   return offered && sameSecret(offered, await boardReaderKey(serviceKey)) ? "reader" : null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1577-export-const-browser_page_rows
+// Rationale: docs/job-board-index-notes.md#n1577
 export const BROWSER_PAGE_ROWS = 60;
 export const SERVER_PAGE_ROWS = 200;
 export async function pageCeiling(h: Headers, serviceKey: string): Promise<number> {
   return (await exemptKind(h, serviceKey)) ? SERVER_PAGE_ROWS : BROWSER_PAGE_ROWS;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1578-export-const-anon_offset_ceiling-_000
+// Rationale: docs/job-board-index-notes.md#n1578
 export const ANON_OFFSET_CEILING = 10_000;
 export async function offsetCeiling(h: Headers, serviceKey: string): Promise<number> {
   return (await exemptKind(h, serviceKey)) ? Number.POSITIVE_INFINITY : ANON_OFFSET_CEILING;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1579-export-async-function-classifycaller-h-h
+// Rationale: docs/job-board-index-notes.md#n1579
 export async function classifyCaller(h: Headers, serviceKey: string, passSecret = ""): Promise<Caller> {
   const exempt = await exemptKind(h, serviceKey);
   if (exempt) return { exempt: true, kind: exempt };
@@ -185,7 +185,7 @@ export async function classifyCaller(h: Headers, serviceKey: string, passSecret 
   return { ...base, kind: DECLARED.get(declared) ?? "address" };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1580-export-async-function-bucketfor-c-counte
+// Rationale: docs/job-board-index-notes.md#n1580
 export async function bucketFor(c: CountedCaller, serviceKey: string): Promise<string> {
   if (c.kind === "unknown_address" || !c.key) return "unknown";
   return `ip:${(await sha256Hex(`${serviceKey}:board-anon:${c.key}`)).slice(0, 16)}`;
@@ -204,7 +204,7 @@ const REFUSAL_MESSAGE: Record<Exclude<RefusalCode, "address">, string> = {
   pass: `Your browser needs to finish a quick check before the job board can load. Reload the page; if this keeps happening, write to ${BOARD_BUDGET_CONTACT}.`,
 };
 
-// Rationale: docs/job-board-index-notes.md#n1581-export-function-budgetrefusal
+// Rationale: docs/job-board-index-notes.md#n1581
 export function budgetRefusal(
   r: { code: RefusalCode; limit: number; used: number },
   cors: Record<string, string>,
@@ -235,7 +235,7 @@ export type AnonCheckRpc = (
   signal: AbortSignal,
 ) => PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>;
 
-// Rationale: docs/job-board-index-notes.md#n1582-export-async-function-anonbudgetgate
+// Rationale: docs/job-board-index-notes.md#n1582
 export async function anonBudgetGate(
   req: Request,
   action: string,
@@ -264,7 +264,7 @@ export async function anonBudgetGate(
     }
     const row = (Array.isArray(data) ? data[0] : data) as Record<string, unknown> | null | undefined;
     if (!row || row.is_allowed !== false) return null;
-    // Rationale: docs/job-board-index-notes.md#n1583-return-budgetrefusal
+    // Rationale: docs/job-board-index-notes.md#n1583
     return budgetRefusal({
       code: row.network_rule === true ? "network" : row.pass_rule === true ? "pass" : row.country_rule === true ? "country" : "address",
       limit: Number(row.cap_today) || 0,
@@ -300,7 +300,7 @@ export function anonBudgetStatus(v: unknown, opts: { passConfigured?: boolean } 
     countriesListed: listed(o.countries),
     countryCap: typeof o.countryCap === "number" ? o.countryCap : null,
     networksListed: listed(o.blockedNetworks),
-    // Rationale: docs/job-board-index-notes.md#n1584-pass-configured-opts-passconfigured-true
+    // Rationale: docs/job-board-index-notes.md#n1584
     pass: { configured: opts.passConfigured === true, required: o.requirePass === true, cap: typeof o.passCap === "number" ? o.passCap : null },
     overrides: Object.fromEntries(["addressCap", "buildCap", "probeCap"].filter((k) => typeof o[k] === "number").map((k) => [k, o[k]])),
     defaults: { address: ADDRESS_DAILY_CAP, build: BUILD_DAILY_CAP, probe: PROBE_DAILY_CAP },

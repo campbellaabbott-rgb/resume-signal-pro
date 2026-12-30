@@ -43,7 +43,7 @@ export function hostDelayOf(url: string, extra?: (host: string) => number | unde
   return typeof ms === "number" && ms > 0 ? { host, ms } : null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1586-export-async-function-awaithostslot-url
+// Rationale: docs/job-board-index-notes.md#n1586
 export async function awaitHostSlot(url: string, deps: GateDeps): Promise<boolean> {
   const d = hostDelayOf(url, deps.extra);
   if (!d) return true;

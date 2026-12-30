@@ -23,12 +23,13 @@ import { JOB_SOURCES as COPY } from "../../supabase/functions/layoff-filings/boa
 import { codeOf } from "./helpers/strip-comments";
 import { M111, as110 } from "./helpers/board-111-demand";
 import { as111, twins111 } from "./helpers/board-112-more";
+import { as121 } from "./board-1230/as121";
 
 const ROOT = resolve(__dirname, "../..");
 const INDEX = codeOf(readFileSync(resolve(ROOT, "supabase/functions/job-board/index.ts"), "utf8"));
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 /** The catalogue as .111 left it: .112's more-employers adds undone (helpers/board-112-more.ts). */
-const JOB_SOURCES = as111(LIVE_SOURCES);
+const JOB_SOURCES = as111(as121(LIVE_SOURCES));
 const KEYS = JOB_SOURCES.map(key);
 const HAS = new Set(KEYS);
 const TWINS = twins111(JSON.parse(`[${/const RETIRED_TWIN_KEYS: readonly string\[\] = \[([^\]]*)\];/.exec(INDEX)?.[1] ?? ""}]`) as string[]);

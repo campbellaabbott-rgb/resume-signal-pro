@@ -46,6 +46,7 @@ import { ashbyGate, ashbyNewIn103, newAshbyBoards, ASHBY_102 } from "./helpers/a
 import { as103, M104 } from "./helpers/board-104-manifest";
 import { M112 } from "./helpers/board-112-more";
 import { M111 } from "./helpers/board-111-demand";
+import { as121 } from "./board-1230/as121";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
@@ -70,7 +71,7 @@ const ROW_A = (JSON.parse(read("src/test/fixtures/board-103-row-a-2026-11-17.jso
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 const tokenOf = (k: string) => k.slice(k.indexOf(":") + 1);
 /** The catalogue as .103 left it: .104's manifest undone. */
-const BOARDS = as103(JOB_SOURCES.map((s) => ({ key: key(s), name: s.name })));
+const BOARDS = as103(as121(JOB_SOURCES).map((s) => ({ key: key(s), name: s.name })));
 const KEYS = BOARDS.map((b) => b.key);
 const HAS = new Set(KEYS);
 const TOKENS = new Set(KEYS.map(tokenOf));

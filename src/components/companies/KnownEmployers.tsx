@@ -32,7 +32,7 @@ import { RoleLinks, clickAttrs } from "./RoleLinks";
 import { KNOWN_CATEGORIES, WELL_KNOWN, type KnownCategory } from "./well-known";
 
 /** A sector's name; each a literal key, so the shard test sees every one called. */
-function categoryLabel(t: TFunction, c: KnownCategory): string {
+export function categoryLabel(t: TFunction, c: KnownCategory): string {
   switch (c) {
     case "ai": return t("companyProfile.directory.catAi", "AI");
     case "tech": return t("companyProfile.directory.catTech", "Tech");

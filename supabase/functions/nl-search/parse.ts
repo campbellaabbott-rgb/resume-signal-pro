@@ -68,7 +68,7 @@ export const PAY_BASES = ["hourly", "salaried"] as const;
 export const VENDORS = [
   "greenhouse", "lever", "ashby", "smartrecruiters", "workable", "bamboohr",
   "recruitee", "teamtailor", "personio", "breezy", "rippling", "workday",
-  "pinpoint", "oracle", "icims", "usajobs", "paylocity", "ukg", "adp", "jazzhr",
+  "pinpoint", "oracle", "icims", "usajobs", "paylocity", "ukg", "adp", "jazzhr", "appvault",
 ] as const;
 
 /**

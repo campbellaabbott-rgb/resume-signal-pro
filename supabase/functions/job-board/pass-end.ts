@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n2034-export-const-pass_end_steps-serve-kicks
+// Rationale: docs/job-board-index-notes.md#n2034
 
 /** In order. "sweep" may run again (PASS_END_SWEEP_HOPS) when its clock stopped it first. */
 export const PASS_END_STEPS = ["serve", "kicks", "hygiene", "sweep", "capacity", "names"] as const;
@@ -6,7 +6,7 @@ export type PassEndStep = typeof PASS_END_STEPS[number];
 
 /** Freshness-sweep hops a pass may take, each on its own clock and cap. */
 export const PASS_END_SWEEP_HOPS = 3;
-// Rationale: docs/job-board-index-notes.md#n2035-export-const-pass_end_name_hops
+// Rationale: docs/job-board-index-notes.md#n2035
 export const PASS_END_NAME_HOPS = 4;
 /** A step neither started nor finished this long after its kick is re-kicked. */
 export const PASS_END_STALL_MS = 10 * 60_000;
@@ -41,7 +41,7 @@ export function passEndDone(v: PassEndRow | null | undefined): boolean {
   return Number.isFinite(d) && d >= ms(v?.startedAt);
 }
 
-// Rationale: docs/job-board-index-notes.md#n2036-export-function-stalledpassendstep-v-pas
+// Rationale: docs/job-board-index-notes.md#n2036
 export function stalledPassEndStep(v: PassEndRow | null | undefined, now: number): PassEndStep | null {
   if (!v || passEndDone(v) || !isPassEndStep(v.next)) return null;
   const r = v.steps?.[v.next] ?? {};
