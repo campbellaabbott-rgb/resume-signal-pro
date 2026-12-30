@@ -9,9 +9,14 @@
  * one of them dated in the last 30 days.
  */
 import { describe, expect, it } from "vitest";
-import { JOB_SOURCES } from "../../../supabase/functions/job-board/sources";
-import { JOB_SOURCES as COPY } from "../../../supabase/functions/layoff-filings/board-sources";
+import { JOB_SOURCES as LIVE_SOURCES } from "../../../supabase/functions/job-board/sources";
+import { JOB_SOURCES as LIVE_COPY } from "../../../supabase/functions/layoff-filings/board-sources";
 import { M119, as115 } from "../helpers/board-116-more";
+import { as119 } from "../helpers/board-1229-free";
+
+/** The catalogue .119 describes: .121's appends (helpers/board-1229-free.ts) are undone. */
+const JOB_SOURCES = as119(LIVE_SOURCES);
+const COPY = as119(LIVE_COPY);
 import { M115 } from "../helpers/board-115-more";
 
 type Board = { source: string; token: string; name: string; host?: string; agency?: boolean };

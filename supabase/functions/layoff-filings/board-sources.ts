@@ -1201,6 +1201,9 @@ export const JOB_SOURCES: JobSource[] = [
   { name: "VitalHire", source: "workable", token: "vitalhire", agency: true },
   { name: "WorkFit Medical Staffing", source: "workable", token: "workfitstaffing", agency: true },
   ...u("Inwerk GmbH\v10\vinwerk-gmbh\nadvasolutions SE\v10\vadvasolutions\nMOLL bauökologische Produkte GmbH\v10\vmoll-group\nTaskom\v10\vtaskom\nJohner Institut GmbH\v10\vjohner-institut-gmbh\nK2 Systems GmbH\v10\vk2-systems-gmbh\nHeidelberg Engineering GmbH\v10\vheidelbergengineering\nNexia GmbH\v10\vnexia\nPlambeck\v10\vwohnungsunternehmen-plambeck\nWellcosan GmbH\v10\vwellcosan-gmbh\nPointsharp\v10\vpointsharp\nGCS Global Clearance Solutions\v10\vgcs\nQEMETICA Salz Deutschland GmbH\v10\vqemetica-salz-deutschland-gmbh\nZable\v4\vZable\nArcher Lewis\v1\varcherlewisservicesllc\nHSO\v1\veu~hsogroupbv\nSiriusPoint\v1\veu~siriuspoint\nAccountsIQ\v1\veu~accountsiq\nkununu\v1\veu~kununu\nKnighted Ventures\v1\vknightedventures\nKitt\v5\vkitt\nMumsnet\v5\vmumsnet\nUnimacts Global\v5\vunimacts\nConner Industries\v5\vconner-industries-inc\nKRUSH Tech\v5\vkrush-tech-inc\nDallas Behavioral Healthcare Hospital\v5\vdbhh\nGunnebo Safe Storage\v5\vgunnebo\nAvacone\v5\vavacone\nConvoy Finance\v5\vconvoy-finance"),
+  // Board .121 (2026-12-30): free jobs R2 (src/test/fixtures/board-1229-free-jobs.json). Appended last.
+  { name: "Cogent Analytics", source: "lever", token: "cogentanalytics", agency: true },
+  ...u("Optimal Care - Evergreen\v1\voptimalcare-evergreen\nMountain State Oral & Facial Surgery\v5\vmountain-state-oraland-facial-surgery\nTown & Country Animal Hospital\v1\vtownncountryvet"),
 ];
 
 // Rationale: docs/job-board-index-notes.md#n1955-export-const-oracle_canonical_sites-read

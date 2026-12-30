@@ -339,7 +339,7 @@ const PINNED = {
   // employers' names, and 29 boards are appended after row A (the five
   // Workable recruitment firms back as agencies, Lyzr, Opplane and Sharegain
   // with a Teamtailor host). layoff-filings carries the copy as 2026-11-19.1.
-  sourcesHash: "2a2ed797ff81c930",
+  sourcesHash: "27607484b376cd74",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -404,8 +404,10 @@ const PINNED = {
   // Appended after Whittier Health Network, so no board's place moves and nothing else changes.
   // 44,623 since 2026-09-09.119, UP 31: employers where seekers' searches were thin
   // (src/test/fixtures/board-1227-jobs-from-searches.json). Appended last; no board's place moves.
-  catalogSize: 44_623,
-  catalogHash: "59842be17e818a20",
+  // 44,627 since 2026-09-09.121, UP 4: free jobs round 2 (src/test/fixtures/board-1229-free-jobs.json).
+  // Appended after .119's last board; no board's place moves.
+  catalogSize: 44_627,
+  catalogHash: "2a938f4811556c1d",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
@@ -1675,7 +1677,9 @@ const PINNED = {
   // (catalogSize 44,623, above). No other job-board file changed.
   // 2026-09-09.120 (remote1227, fix/1227-remote-negated-title): a title that says NON-REMOTE beats a
   // location that says Remote (normalize.ts detectWorkMode). sources.ts and the catalog unchanged.
-  buildVersion: "2026-09-09.120",
+  // 2026-09-09.121 (freejobs1229, feat/1229-free-jobs-r2): 4 boards appended; sources.ts CHANGED
+  // (catalogSize 44,627, above). No other job-board file changed.
+  buildVersion: "2026-09-09.121",
 };
 
 /**
