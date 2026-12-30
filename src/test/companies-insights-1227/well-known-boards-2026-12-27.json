@@ -1,0 +1,847 @@
+{
+ "as_of": "2026-12-27T19:22:07.333951+00:00",
+ "source": "get_job_board_facets() companiesFacet names + companiesOpen counts, read anonymously 2026-12-27",
+ "boards": {
+  "nvidia~wd5~NVIDIAExternalCareerSite": {
+   "name": "NVIDIA",
+   "open": 717
+  },
+  "openai": {
+   "name": "OpenAI",
+   "open": 229
+  },
+  "anthropic": {
+   "name": "Anthropic",
+   "open": 235
+  },
+  "spacex": {
+   "name": "SpaceX",
+   "open": 1221
+  },
+  "salesforce~wd12~External_Career_Site": {
+   "name": "Salesforce",
+   "open": 500
+  },
+  "salesforce~wd12~Slack": {
+   "name": "Salesforce",
+   "open": 15
+  },
+  "salesforce~wd12~Mulesoft_Careersite": {
+   "name": "Salesforce",
+   "open": 6
+  },
+  "eeho~us2~CX_1": {
+   "name": "Oracle",
+   "open": 1530
+  },
+  "intel~wd1~External": {
+   "name": "Intel",
+   "open": 407
+  },
+  "adobe~wd5~external_experienced": {
+   "name": "Adobe",
+   "open": 126
+  },
+  "iaziqy~ocs~CX_1": {
+   "name": "Uber",
+   "open": 403
+  },
+  "stripe": {
+   "name": "Stripe",
+   "open": 143
+  },
+  "airbnb": {
+   "name": "Airbnb",
+   "open": 83
+  },
+  "nike~wd1~nke": {
+   "name": "Nike",
+   "open": 276
+  },
+  "target~wd5~targetcareers": {
+   "name": "Target",
+   "open": 1413
+  },
+  "homedepot~wd5~careerdepot": {
+   "name": "The Home Depot",
+   "open": 396
+  },
+  "cvshealth~wd1~CVS_Health_Careers": {
+   "name": "CVS Health",
+   "open": 12717
+  },
+  "eluq~us2~CX_1": {
+   "name": "The Kroger Co.",
+   "open": 8986
+  },
+  "ejwl~us2~CX": {
+   "name": "Marriott",
+   "open": 7407
+  },
+  "efet~us2~CX_1": {
+   "name": "Hilton",
+   "open": 2590
+  },
+  "boeing~wd1~EXTERNAL_CAREERS": {
+   "name": "Boeing",
+   "open": 783
+  },
+  "boeing~wd1~external_subsidiary": {
+   "name": "Boeing",
+   "open": 658
+  },
+  "boeing~wd1~INTERN": {
+   "name": "Boeing",
+   "open": 3
+  },
+  "jj~wd5~JJ": {
+   "name": "Johnson & Johnson",
+   "open": 1070
+  },
+  "pfizer~wd1~PfizerCareers": {
+   "name": "Pfizer",
+   "open": 357
+  },
+  "jpmc~~CX_1001": {
+   "name": "JPMorgan Chase",
+   "open": 300
+  },
+  "ghr~wd1~Lateral-US": {
+   "name": "Bank of America",
+   "open": 858
+  },
+  "ghr~wd1~lateral-apac": {
+   "name": "Bank of America",
+   "open": 58
+  },
+  "ghr~wd1~lateral-emea": {
+   "name": "Bank of America",
+   "open": 42
+  },
+  "ghr~wd1~lateral-ba_continuum": {
+   "name": "Bank of America",
+   "open": 39
+  },
+  "ghr~wd1~lateral-latam": {
+   "name": "Bank of America",
+   "open": 3
+  },
+  "ghr~wd1~lateral-canada": {
+   "name": "Bank of America",
+   "open": 3
+  },
+  "wf~wd1~wellsfargojobs": {
+   "name": "Wells Fargo",
+   "open": 1205
+  },
+  "ms~wd5~external": {
+   "name": "Morgan Stanley",
+   "open": 361
+  },
+  "capitalone~wd12~Capital_One": {
+   "name": "Capital One",
+   "open": 867
+  },
+  "egug~us2~CX_1": {
+   "name": "American Express",
+   "open": 273
+  },
+  "mastercard~wd1~CorporateCareers": {
+   "name": "Mastercard",
+   "open": 261
+  },
+  "mastercard~wd1~Campus": {
+   "name": "Mastercard",
+   "open": 8
+  },
+  "accenture~wd103~AccentureCareers": {
+   "name": "Accenture",
+   "open": 8758
+  },
+  "accenture~wd103~AvanadeCareers": {
+   "name": "Accenture",
+   "open": 290
+  },
+  "pwc~wd3~crm_experienced_careers_site": {
+   "name": "PwC",
+   "open": 863
+  },
+  "pwc~wd3~Global_Experienced_Careers": {
+   "name": "PwC",
+   "open": 684
+  },
+  "pwc~wd3~global_campus_careers": {
+   "name": "PwC",
+   "open": 341
+  },
+  "pwc~wd3~US_Experienced_Careers": {
+   "name": "PwC",
+   "open": 207
+  },
+  "ccf~wd1~ClevelandClinicCareers": {
+   "name": "Cleveland Clinic",
+   "open": 1669
+  },
+  "ccf~wd1~ClevelandClinicCareersUK": {
+   "name": "Cleveland Clinic",
+   "open": 23
+  },
+  "tmobile~wd1~External": {
+   "name": "T-Mobile",
+   "open": 1443
+  },
+  "att~wd1~ATTGeneral": {
+   "name": "AT&T",
+   "open": 803
+  },
+  "iawmqy~ocs~CX_1": {
+   "name": "Dell Technologies",
+   "open": 386
+  },
+  "hp~wd5~EXTEU-AC-CareerSite": {
+   "name": "HP",
+   "open": 489
+  },
+  "hp~wd5~ExternalCareerSite": {
+   "name": "HP",
+   "open": 377
+  },
+  "fedex~wd1~fxe-eu_external": {
+   "name": "FedEx",
+   "open": 189
+  },
+  "fedex~wd1~FXE-LAC_External_Career_Site": {
+   "name": "FedEx",
+   "open": 101
+  },
+  "fedex~wd1~FXE_APAC_External": {
+   "name": "FedEx",
+   "open": 47
+  },
+  "fedex~wd1~FXE-MEISA-External": {
+   "name": "FedEx",
+   "open": 25
+  },
+  "fedex~wd1~FTN_EMEIA_External": {
+   "name": "FedEx",
+   "open": 5
+  },
+  "fedex~wd1~FTN_APAC_External": {
+   "name": "FedEx",
+   "open": 4
+  },
+  "hcmportal~wd5~Search": {
+   "name": "UPS",
+   "open": 550
+  },
+  "sec~wd3~Samsung_Careers": {
+   "name": "Samsung Electronics",
+   "open": 286
+  },
+  "unilever~wd3~Unilever_Experienced_Professionals": {
+   "name": "Unilever",
+   "open": 299
+  },
+  "unilever~wd3~Unilever_Early_Careers": {
+   "name": "Unilever",
+   "open": 4
+  },
+  "unilever~wd3~UK_TemporaryWorkersite": {
+   "name": "Unilever",
+   "open": 1
+  },
+  "ebay~wd5~apply": {
+   "name": "eBay",
+   "open": 127
+  },
+  "databricks": {
+   "name": "Databricks",
+   "open": 100
+  },
+  "snowflake": {
+   "name": "Snowflake",
+   "open": 163
+  },
+  "cloudflare": {
+   "name": "Cloudflare",
+   "open": 154
+  },
+  "datadog": {
+   "name": "Datadog",
+   "open": 96
+  },
+  "mongodb": {
+   "name": "MongoDB",
+   "open": 147
+  },
+  "mistral.ai": {
+   "name": "Mistral AI",
+   "open": 79
+  },
+  "cohere": {
+   "name": "Cohere",
+   "open": 57
+  },
+  "perplexity": {
+   "name": "Perplexity",
+   "open": 30
+  },
+  "scaleai": {
+   "name": "Scale AI",
+   "open": 20
+  },
+  "andurilindustries": {
+   "name": "Anduril Industries",
+   "open": 705
+  },
+  "waymo": {
+   "name": "Waymo",
+   "open": 42
+  },
+  "palantir": {
+   "name": "Palantir",
+   "open": 13
+  },
+  "coinbase": {
+   "name": "Coinbase",
+   "open": 45
+  },
+  "robinhood": {
+   "name": "Robinhood",
+   "open": 111
+  },
+  "reddit": {
+   "name": "Reddit",
+   "open": 65
+  },
+  "pinterest": {
+   "name": "Pinterest",
+   "open": 56
+  },
+  "lyft": {
+   "name": "Lyft",
+   "open": 65
+  },
+  "figma": {
+   "name": "Figma",
+   "open": 38
+  },
+  "notion": {
+   "name": "Notion",
+   "open": 32
+  },
+  "dropbox": {
+   "name": "Dropbox",
+   "open": 55
+  },
+  "gitlab": {
+   "name": "GitLab",
+   "open": 112
+  },
+  "snapchat~wd1~snap": {
+   "name": "Snapchat",
+   "open": 75
+  },
+  "zoom~wd5~Zoom": {
+   "name": "Zoom",
+   "open": 26
+  },
+  "twilio": {
+   "name": "Twilio",
+   "open": 52
+  },
+  "brex": {
+   "name": "Brex",
+   "open": 109
+  },
+  "plaid": {
+   "name": "Plaid",
+   "open": 31
+  },
+  "elevenlabs": {
+   "name": "ElevenLabs",
+   "open": 17
+  },
+  "zoox": {
+   "name": "Zoox",
+   "open": 75
+  },
+  "lucidmotors": {
+   "name": "Lucid Motors",
+   "open": 250
+  },
+  "hpe~wd5~acjobsite": {
+   "name": "HPE",
+   "open": 701
+  },
+  "hpe~wd5~Jobsathpe": {
+   "name": "HPE",
+   "open": 690
+  },
+  "blackrock~wd1~BlackRock_Professional": {
+   "name": "Blackrock",
+   "open": 152
+  },
+  "instacart": {
+   "name": "Instacart",
+   "open": 31
+  },
+  "twitch": {
+   "name": "Twitch",
+   "open": 12
+  },
+  "disney~wd5~disneycareerdc": {
+   "name": "Disney",
+   "open": 18
+  },
+  "disney~wd5~disneycareer": {
+   "name": "Disney",
+   "open": 1
+  },
+  "LinkedIn3": {
+   "name": "LinkedIn",
+   "open": 97
+  },
+  "duolingo": {
+   "name": "Duolingo",
+   "open": 18
+  },
+  "efds~em5~CX_1": {
+   "name": "Ford Global",
+   "open": 361
+  },
+  "generalmotors~wd5~Careers_GM": {
+   "name": "General Motors",
+   "open": 352
+  },
+  "ibqbjb~ocs~CX_1": {
+   "name": "Honeywell",
+   "open": 545
+  },
+  "cat~wd5~caterpillarcareers": {
+   "name": "Caterpillar",
+   "open": 743
+  },
+  "ngc~wd1~Northrop_Grumman_External_Site": {
+   "name": "Northrop Grumman",
+   "open": 1672
+  },
+  "globalhr~wd5~REC_RTX_Ext_Gateway": {
+   "name": "RTX",
+   "open": 1541
+  },
+  "geaerospace~wd5~GE_ExternalSite": {
+   "name": "GE Aerospace",
+   "open": 434
+  },
+  "gehc~wd5~GEHC_ExternalSite": {
+   "name": "GE HealthCare",
+   "open": 572
+  },
+  "ag~wd3~Airbus": {
+   "name": "Airbus",
+   "open": 1670
+  },
+  "BoschGroup": {
+   "name": "Bosch Group",
+   "open": 1555
+  },
+  "shell~wd3~shellcareers": {
+   "name": "Shell",
+   "open": 86
+  },
+  "philips~wd3~jobs-and-careers": {
+   "name": "Philips",
+   "open": 428
+  },
+  "fa-evmr-saasfaprod1~ocs~CX_1": {
+   "name": "Nokia Corporation",
+   "open": 345
+  },
+  "NBCUniversal3": {
+   "name": "NBCUniversal",
+   "open": 228
+  },
+  "micron~wd1~external": {
+   "name": "Micron",
+   "open": 1047
+  },
+  "broadcom~wd1~External_Career": {
+   "name": "Broadcom",
+   "open": 254
+  },
+  "edbz~us2~CX_1": {
+   "name": "Texas Instruments",
+   "open": 167
+  },
+  "workday~wd5~Workday": {
+   "name": "Workday",
+   "open": 220
+  },
+  "paloaltonetworks~wd5~panwexternalcareers": {
+   "name": "Palo Alto Networks",
+   "open": 431
+  },
+  "crowdstrike~wd5~crowdstrikecareers": {
+   "name": "Crowdstrike",
+   "open": 502
+  },
+  "expedia~wd108~search": {
+   "name": "Expedia",
+   "open": 99
+  },
+  "doordashusa": {
+   "name": "DoorDash USA",
+   "open": 122
+  },
+  "zillow~wd5~Zillow_Group_External": {
+   "name": "Zillow",
+   "open": 116
+  },
+  "etsy~wd5~Etsy_Careers": {
+   "name": "Etsy",
+   "open": 20
+  },
+  "ebwh~us2~CX_1001": {
+   "name": "Macy's",
+   "open": 1321
+  },
+  "kohls~wd504~kohlscareers": {
+   "name": "Kohl's",
+   "open": 463
+  },
+  "nordstrom~wd501~nordstrom_careers": {
+   "name": "Nordstrom",
+   "open": 349
+  },
+  "dickssportinggoods~wd1~DSG": {
+   "name": "Dick's Sporting Goods",
+   "open": 2352
+  },
+  "HMGroup": {
+   "name": "H&M Group",
+   "open": 668
+  },
+  "egud~us2~CX_1": {
+   "name": "AutoZone",
+   "open": 7281
+  },
+  "dollartree~wd5~dollartreeus": {
+   "name": "Dollar Tree",
+   "open": 6962
+  },
+  "eofd~us6~CX_1": {
+   "name": "Albertsons Companies",
+   "open": 8255
+  },
+  "oreillyauto~wd1~oreilly": {
+   "name": "O'Reilly Auto Parts",
+   "open": 2758
+  },
+  "sysco~wd5~syscocareers": {
+   "name": "Sysco",
+   "open": 1374
+  },
+  "uhaul~wd1~UhaulJobs": {
+   "name": "U-Haul",
+   "open": 961
+  },
+  "fa-evlf-saasfaprod1~ocs~CX_1": {
+   "name": "Hertz",
+   "open": 253
+  },
+  "fa-evax-saasfaprod1~ocs~CX_1": {
+   "name": "IHG",
+   "open": 937
+  },
+  "fourseasons~wd3~search": {
+   "name": "Four Seasons",
+   "open": 1128
+  },
+  "tysonfoods~wd5~TSN": {
+   "name": "Tyson Foods",
+   "open": 856
+  },
+  "mdlz~wd3~External": {
+   "name": "Mondelēz International",
+   "open": 733
+  },
+  "medtronic~wd1~MedtronicCareers": {
+   "name": "Medtronic",
+   "open": 441
+  },
+  "stryker~wd1~StrykerCareers": {
+   "name": "Stryker",
+   "open": 679
+  },
+  "thermofisher~wd5~ThermoFisherCareers": {
+   "name": "Thermo Fisher Scientific",
+   "open": 1531
+  },
+  "labcorp~wd1~External": {
+   "name": "Labcorp",
+   "open": 1121
+  },
+  "hdox~us6~CX_1": {
+   "name": "Quest Diagnostics",
+   "open": 983
+  },
+  "novartis~wd3~Novartis_Careers": {
+   "name": "Novartis",
+   "open": 508
+  },
+  "sanofi~wd3~SanofiCareers": {
+   "name": "Sanofi",
+   "open": 639
+  },
+  "gsk~wd5~GSKCareers": {
+   "name": "GSK",
+   "open": 564
+  },
+  "msd~wd5~SearchJobs": {
+   "name": "MSD",
+   "open": 665
+  },
+  "AbbVie": {
+   "name": "AbbVie",
+   "open": 1179
+  },
+  "abbott~wd5~abbottcareers": {
+   "name": "Abbott",
+   "open": 1880
+  },
+  "bristolmyerssquibb~wd5~BMS": {
+   "name": "Bristol Myers Squibb",
+   "open": 403
+  },
+  "astrazeneca~wd3~Careers": {
+   "name": "AstraZeneca",
+   "open": 945
+  },
+  "gilead~wd1~gileadcareers": {
+   "name": "Gilead",
+   "open": 433
+  },
+  "roche~wd3~roche-ext": {
+   "name": "Roche",
+   "open": 891
+  },
+  "regeneron~wd1~Careers": {
+   "name": "Regeneron",
+   "open": 297
+  },
+  "td~wd3~TD_Bank_Careers": {
+   "name": "TD Bank",
+   "open": 1298
+  },
+  "pnc~wd5~External": {
+   "name": "PNC",
+   "open": 1751
+  },
+  "truist~wd1~careers": {
+   "name": "Truist",
+   "open": 687
+  },
+  "usbank~wd1~US_Bank_Careers": {
+   "name": "U.S. Bank",
+   "open": 866
+  },
+  "santander~wd3~SantanderCareers": {
+   "name": "Santander",
+   "open": 681
+  },
+  "barclays~wd3~External_Career_Site_Barclays": {
+   "name": "Barclays",
+   "open": 239
+  },
+  "db~wd3~DBWebsite": {
+   "name": "Deutsche Bank",
+   "open": 507
+  },
+  "eofe~us2~CX_1": {
+   "name": "BNY",
+   "open": 373
+  },
+  "fmr~wd1~fidelitycareers": {
+   "name": "Fidelity",
+   "open": 435
+  },
+  "vanguard~wd5~vanguard_external": {
+   "name": "Vanguard",
+   "open": 176
+  },
+  "allstate~wd5~allstate_careers": {
+   "name": "Allstate",
+   "open": 387
+  },
+  "prudential~wd3~prudential": {
+   "name": "Prudential",
+   "open": 191
+  },
+  "aig~wd1~aig": {
+   "name": "AIG",
+   "open": 142
+  },
+  "cigna~wd5~cignacareers": {
+   "name": "Cigna",
+   "open": 239
+  },
+  "elevancehealth~wd1~ANT": {
+   "name": "Elevance Health",
+   "open": 227
+  },
+  "humana~wd5~Humana_External_Career_Site": {
+   "name": "Humana",
+   "open": 275
+  },
+  "centene~wd5~Centene_External": {
+   "name": "Centene",
+   "open": 204
+  },
+  "massgeneralbrigham~wd1~MGBExternal": {
+   "name": "Mass General Brigham",
+   "open": 1413
+  },
+  "leidos~wd5~External": {
+   "name": "Leidos",
+   "open": 2880
+  },
+  "caci~wd1~External": {
+   "name": "CACI",
+   "open": 709
+  },
+  "eihu~us8~CX_1": {
+   "name": "SAIC",
+   "open": 486
+  },
+  "pae~wd1~Amentum_Careers": {
+   "name": "Amentum",
+   "open": 1198
+  },
+  "amat~wd1~External": {
+   "name": "Applied Materials",
+   "open": 925
+  },
+  "gevernova~wd5~Vernova_ExternalSite": {
+   "name": "GE Vernova",
+   "open": 1251
+  },
+  "abb~wd3~external_career_page": {
+   "name": "ABB",
+   "open": 2087
+  },
+  "danaher~wd1~DanaherJobs": {
+   "name": "Danaher",
+   "open": 666
+  },
+  "maersk~wd3~Maersk_Careers": {
+   "name": "Maersk",
+   "open": 743
+  },
+  "okta": {
+   "name": "Okta",
+   "open": 94
+  },
+  "zscaler": {
+   "name": "Zscaler",
+   "open": 100
+  },
+  "carvana": {
+   "name": "Carvana",
+   "open": 765
+  },
+  "ryder~wd5~RyderCareers": {
+   "name": "Ryder",
+   "open": 1530
+  },
+  "mmc~wd1~MMC": {
+   "name": "Marsh",
+   "open": 761
+  },
+  "evac~us2~CX_1": {
+   "name": "Providence",
+   "open": 1122
+  },
+  "bmo~wd3~External": {
+   "name": "BMO",
+   "open": 910
+  },
+  "harvey": {
+   "name": "Harvey",
+   "open": 111
+  },
+  "gleanwork": {
+   "name": "Glean",
+   "open": 19
+  },
+  "ramp": {
+   "name": "Ramp",
+   "open": 41
+  },
+  "gusto": {
+   "name": "Gusto",
+   "open": 43
+  },
+  "chime": {
+   "name": "Chime",
+   "open": 24
+  },
+  "sofi": {
+   "name": "SoFi",
+   "open": 32
+  },
+  "affirm": {
+   "name": "Affirm",
+   "open": 55
+  },
+  "Wise": {
+   "name": "Wise",
+   "open": 117
+  },
+  "monzo": {
+   "name": "Monzo",
+   "open": 18
+  },
+  "Canva": {
+   "name": "Canva",
+   "open": 13
+  },
+  "peloton": {
+   "name": "Peloton",
+   "open": 30
+  },
+  "roblox": {
+   "name": "Roblox",
+   "open": 62
+  },
+  "riotgames": {
+   "name": "Riot Games",
+   "open": 49
+  },
+  "epicgames": {
+   "name": "Epic Games",
+   "open": 18
+  },
+  "hubspotjobs": {
+   "name": "HubSpot",
+   "open": 10
+  },
+  "discord": {
+   "name": "Discord",
+   "open": 9
+  },
+  "vercel": {
+   "name": "Vercel",
+   "open": 9
+  },
+  "replit": {
+   "name": "Replit",
+   "open": 8
+  },
+  "Walmart30": {
+   "name": "Walmart",
+   "open": 33
+  }
+ },
+ "as_of_additions": "2026-12-28T03:00:00Z"
+}
