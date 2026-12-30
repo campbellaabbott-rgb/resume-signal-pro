@@ -33,7 +33,10 @@ Free jobs, round 4, 2026-12-30 (feat/1230-free-jobs-r4), on .121. No migration.
   names it before the deployed board has rows for it. Take the marker off, and re-measure the list in
   a-vendor-list-typed-by-hand-is-a-list-that-drifts.test.ts, once verify FJ4-2 passes.
 - Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzz-freejobs1230.sh (FJ4-0..FJ4-3).
-- Upload tally after the spend: 4,398,166 bytes, 41,834 under the trigger.
+- Review fixes: completeness is judged on distinct requisitions (a repeated page or a repeat across pages reads
+  windowed, so nothing skipped is closed); no stated total is stored as no feed_total; the vendor canary counts
+  appvault's raw rows, so rows read and none kept is drift, not an empty board; FJ4-3 fails a row on the clamp day.
+- Upload tally after the spend: 4,398,977 bytes, 41,023 under the trigger.
 
 ## 2026-09-09.121
 

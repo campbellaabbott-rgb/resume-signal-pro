@@ -22,6 +22,7 @@ import { APPVAULT_MAX_PAGES, APPVAULT_PAGE, appvaultPostedAt, fetchAppvault, nor
 import { JOB_SOURCES } from "../../../supabase/functions/job-board/sources";
 import { JOB_SOURCES as COPY } from "../../../supabase/functions/layoff-filings/board-sources";
 import { BOARD_VENDORS } from "../../../supabase/functions/_shared/board-domains";
+import { rawItemCount } from "../../../supabase/functions/job-board/vendor-canary";
 
 type Page = { page: number; pageSize: number; totalCount: number; results: AppvaultJob[] };
 const FX = JSON.parse(readFileSync(resolve(__dirname, "../fixtures/appvault-parkland-2026-12-30.json"), "utf8")) as {
@@ -91,6 +92,41 @@ describe("a read of the career site", () => {
     const r = await fetchAppvault(BOARD, fakeHost(short).get);
     expect(r.jobs).toHaveLength(40);
     expect(r.windowed).toBe(true);
+  });
+
+  it("is windowed when the host repeats a page (it ignores page=) or a requisition repeats across pages, so the read never closes what it skipped", async () => {
+    // A host that answers page 1 for every page: 100 distinct rows against a total of 212.
+    const ignores = async () => new Response(JSON.stringify(FX.pages[0]), { status: 200 });
+    const a = await fetchAppvault(BOARD, ignores);
+    expect(a.jobs).toHaveLength(100);
+    expect(a.windowed).toBe(true);
+    // The list shifted: page 3 repeats a row of page 2 and one requisition is never shown. 212 rows, 211 distinct.
+    const shifted = FX.pages.map((p) => (p.page === 3 ? { ...p, results: [FX.pages[1].results[0], ...p.results.slice(1)] } : p));
+    const b = await fetchAppvault(BOARD, fakeHost(shifted).get);
+    expect(b.raw.items).toHaveLength(212);
+    expect(b.jobs).toHaveLength(211);
+    expect(b.windowed).toBe(true);
+  });
+
+  it("states no total when the site states none, and an empty first page with no total is windowed, not an empty board", async () => {
+    const bare = [{ page: 1, pageSize: 100, results: [] }] as unknown as Page[];
+    const r = await fetchAppvault(BOARD, async () => new Response(JSON.stringify(bare[0]), { status: 200 }));
+    expect(r.jobs).toEqual([]);
+    expect(r.windowed).toBe(true);
+    expect(r.feedTotal).toBeUndefined();
+    const small = { page: 1, pageSize: 100, results: FX.pages[2].results };
+    const s2 = await fetchAppvault(BOARD, async () => new Response(JSON.stringify(small), { status: 200 }));
+    expect(s2.windowed).toBe(false);
+    expect(s2.feedTotal).toBeUndefined();
+  });
+
+  it("hands the canary its raw rows, so rows read and none kept is drift, not an empty board", async () => {
+    const r = await fetchAppvault(BOARD, fakeHost(FX.pages).get);
+    expect(rawItemCount("appvault", r.raw)).toBe(212);
+    const drifted = FX.pages.map((p) => ({ ...p, results: p.results.map((x) => ({ ...x, applyUrl: "/apply" })) }));
+    const d = await fetchAppvault(BOARD, fakeHost(drifted).get);
+    expect(d.jobs).toHaveLength(0);
+    expect(rawItemCount("appvault", d.raw)).toBe(212);
   });
 
   it("fails the visit on an HTTP error or a body that is not the search_jobs shape, rather than reading an empty board", async () => {

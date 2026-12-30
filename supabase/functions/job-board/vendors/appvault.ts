@@ -68,26 +68,37 @@ export function normalizeAppvault(items: AppvaultJob[], company: string, token: 
 export type AppvaultFetch = (url: string, init?: RequestInit) => Promise<Response>;
 
 /**
- * Every page of search_jobs, 100 a page, until a short page or the stated total; the token is the career site's
- * host. A read that stops at the page cap, or short of the stated total, is windowed, so nothing it missed is closed.
+ * Every page of search_jobs, 100 a page, until a short page, the stated total, or a page that adds no requisition
+ * it has not seen (a host that ignores page=). The token is the career site's host. Completeness is judged on
+ * DISTINCT requisitions: a read that stops at the page cap, repeats a page, holds fewer distinct rows than the stated
+ * total, or states no total and returns nothing is windowed, so nothing it may have missed is closed.
  */
 export async function fetchAppvault(
   s: JobSource,
   get: AppvaultFetch = fetch,
-): Promise<{ jobs: JobPosting[]; raw: { items: AppvaultJob[] }; windowed: boolean; feedTotal: number }> {
+): Promise<{ jobs: JobPosting[]; raw: { items: AppvaultJob[] }; windowed: boolean; feedTotal?: number }> {
   const items: AppvaultJob[] = [];
+  const ids = new Set<string>();
   let total = -1;
   let ended = false;
+  let repeated = false;
   for (let page = 1; page <= APPVAULT_MAX_PAGES && !ended; page++) {
     const res = await get(`https://${s.token}/api/mcp/jobs?tool=search_jobs&pageSize=${APPVAULT_PAGE}&page=${page}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) {
+      await res.body?.cancel().catch(() => {});
+      throw new Error(`HTTP ${res.status}`);
+    }
     const body = await res.json() as { results?: AppvaultJob[]; totalCount?: number };
     if (!Array.isArray(body?.results)) throw new Error("appvault payload shape unrecognized");
     const stated = Number(body.totalCount);
-    if (Number.isInteger(stated) && stated >= 0) total = stated;
+    if (body.totalCount != null && Number.isInteger(stated) && stated >= 0) total = stated;
+    const before = ids.size;
+    for (const r of body.results) ids.add(String(r?.requisitionId ?? ""));
     items.push(...body.results);
-    ended = body.results.length < APPVAULT_PAGE || (total >= 0 && items.length >= total);
+    if (page > 1 && body.results.length && ids.size === before) repeated = true;
+    ended = repeated || body.results.length < APPVAULT_PAGE || (total >= 0 && ids.size >= total);
   }
   const jobs = normalizeAppvault(items, s.name, s.token);
-  return { jobs, raw: { items }, windowed: !ended || items.length < total, feedTotal: total >= 0 ? total : items.length };
+  const windowed = !ended || repeated || (total >= 0 ? ids.size < total : items.length === 0);
+  return { jobs, raw: { items }, windowed, ...(total >= 0 ? { feedTotal: total } : {}) };
 }

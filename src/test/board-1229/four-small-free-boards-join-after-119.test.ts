@@ -12,10 +12,9 @@ import { JOB_SOURCES as LIVE_SOURCES } from "../../../supabase/functions/job-boa
 import { JOB_SOURCES as LIVE_COPY } from "../../../supabase/functions/layoff-filings/board-sources";
 import { M121, as119 } from "../helpers/board-1229-free";
 import { M119 } from "../helpers/board-116-more";
+import { as121 } from "../board-1230/as121";
 
 /** The catalogue .121 describes: .122's one append (Parkland Health, src/test/board-1230/) is undone. */
-const as121 = <T extends { source: string; token: string }>(all: readonly T[]): T[] =>
-  all.filter((s) => !(s.source === "appvault" && s.token === "jobs.parklandcareers.com"));
 const JOB_SOURCES = as121(LIVE_SOURCES);
 const COPY = as121(LIVE_COPY);
 
