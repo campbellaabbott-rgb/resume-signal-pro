@@ -11,7 +11,7 @@
  * agreed to is the date the page shows. Change it in BOTH places in the same
  * commit as any change to the Terms text.
  */
-export const TERMS_VERSION = "2026-12-28";
+export const TERMS_VERSION = "2026-12-30";
 
 /** The version as the date the Terms page prints. */
 export const TERMS_UPDATED = new Date(`${TERMS_VERSION}T12:00:00Z`);
