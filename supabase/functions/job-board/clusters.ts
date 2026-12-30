@@ -1,20 +1,20 @@
-// Rationale: docs/job-board-index-notes.md#n1323-import-clusterkey-from-descriptions-ts
+// Rationale: docs/job-board-index-notes.md#n1323
 import { clusterKey } from "./descriptions.ts";
 
-// Rationale: docs/job-board-index-notes.md#n1324-export-const-group_overfetch
+// Rationale: docs/job-board-index-notes.md#n1324
 export const GROUP_OVERFETCH = 3;
 export const GROUP_SAMPLE_LOCATIONS = 6;
-// Rationale: docs/job-board-index-notes.md#n1325-export-const-group_siblings_max
+// Rationale: docs/job-board-index-notes.md#n1325
 export const GROUP_SIBLINGS_MAX = 50;
 
-// Rationale: docs/job-board-index-notes.md#n1326-export-function-rowclusterkey-r-record-s
+// Rationale: docs/job-board-index-notes.md#n1326
 export function rowClusterKey(r: Record<string, unknown>): string {
   const country = String(r.country ?? "").trim().toUpperCase();
   return `${clusterKey(String(r.company ?? r.token ?? ""), String(r.title ?? ""), typeof r.location === "string" ? r.location : null)}\u0002${country}`;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1327-const-max_consecutive_per_company
-// Rationale: docs/job-board-index-notes.md#n1328-const-max_consecutive_per_company
+// Rationale: docs/job-board-index-notes.md#n1327
+// Rationale: docs/job-board-index-notes.md#n1328
 const MAX_CONSECUTIVE_PER_COMPANY = 2;
 
 export function interleaveByCompany(rows: Array<Record<string, unknown>>): Array<Record<string, unknown>> {
@@ -23,7 +23,7 @@ export function interleaveByCompany(rows: Array<Record<string, unknown>>): Array
   let runKey = "";
   let runLen = 0;
   const keyOf = (r: Record<string, unknown>) => String(r.company ?? r.company_token ?? "");
-  // Rationale: docs/job-board-index-notes.md#n1329-const-tieof-r-record-string-unknown
+  // Rationale: docs/job-board-index-notes.md#n1329
   const tieOf = (r: Record<string, unknown>) => String(r.postedAt ?? r.effective_posted ?? r.firstSeen ?? "");
   let tie = rows.length ? tieOf(rows[0]) : "";
   const flush = () => { out.push(...deferred); deferred = []; runKey = ""; runLen = 0; };
@@ -49,7 +49,7 @@ export function interleaveByCompany(rows: Array<Record<string, unknown>>): Array
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1330-export-function-visiblecategories
+// Rationale: docs/job-board-index-notes.md#n1330
 export function visibleCategories(
   facet: Record<string, number> | undefined,
   unfiltered: boolean,
@@ -61,7 +61,7 @@ export function visibleCategories(
   return typeof n === "number" ? { [activeCategory]: n } : undefined;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1836-one-requisition-two-sites
+// Rationale: docs/job-board-index-notes.md#n1836
 export function requisitionKey(r: Record<string, unknown>): string | null {
   const [src, tok = "", req = ""] = String(r.id ?? "").split(":");
   const own = src === "workday" ? req.replace(/(\d{3}.*)-\d{1,2}$/, "$1") : src === "adp" ? req : "";
@@ -81,13 +81,13 @@ export function collapseClusters(
   // six-item display sample, because this feeds the COUNT the card states.
   const locSets = new Map<string, Set<string>>();
   for (const r of rows) {
-    // Rationale: docs/job-board-index-notes.md#n1331-const-key-rowclusterkey-r
+    // Rationale: docs/job-board-index-notes.md#n1331
     const key = similar ? rowClusterKey(r) : requisitionKey(r) ?? `\u0003${r.id}`;
     const hit = byKey.get(key);
     if (!hit && out.length >= limit) break; // next page starts exactly here
     rawConsumed++;
     if (hit) {
-      // Rationale: docs/job-board-index-notes.md#n1332-hit-postingcount-number-hit-postingcount
+      // Rationale: docs/job-board-index-notes.md#n1332
       hit.postingCount = (Number(hit.postingCount) || 1) + 1;
       const locs = hit.otherLocations as string[];
       const loc = typeof r.location === "string" ? r.location.trim() : "";
@@ -121,7 +121,7 @@ export function collapseClusters(
   return { jobs: out, rawConsumed };
 }
 
-// Rationale: docs/job-board-index-notes.md#n2063-export-function-continuepastseam
+// Rationale: docs/job-board-index-notes.md#n2063
 export function continuePastSeam(
   window: Array<Record<string, unknown>>,
   deep: Array<Record<string, unknown>>,
@@ -136,19 +136,19 @@ export function continuePastSeam(
   return { grouped, raw: used >= at.length ? deep.length : at[used - 1] + 1 };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1398-one-employer-two-stems
+// Rationale: docs/job-board-index-notes.md#n1398
 const SAME_EMPLOYER_STEM = new Map([["notexternal", "bpcs"]]);
 
-// Rationale: docs/job-board-index-notes.md#n1333-export-function-mergecompanyfacet-rows-a
+// Rationale: docs/job-board-index-notes.md#n1333
 export function mergeCompanyFacet(rows: Array<{ token?: string; name?: string; count?: number; open?: number }>): Array<{ token?: string; name?: string; count?: number; open?: number; tokens?: string[] }> {
   const byName = new Map<string, { token?: string; name?: string; count: number; open?: number; tokens: string[]; top: number }>();
   const out: Array<{ token?: string; name?: string; count?: number; open?: number; tokens?: string[] }> = [];
   for (const r of rows) {
-    // Rationale: docs/job-board-index-notes.md#n1334-const-stem-r-token-split-trim
+    // Rationale: docs/job-board-index-notes.md#n1334
     const own = (r.token ?? "").split("~")[0].trim().toLowerCase();
     const stem = SAME_EMPLOYER_STEM.get(own) ?? own;
     const nm = (r.name ?? "").trim().toLowerCase();
-    // Rationale: docs/job-board-index-notes.md#n1335-if-nm-out-push-r-continue
+    // Rationale: docs/job-board-index-notes.md#n1335
     if (!nm) { out.push(r); continue; }
     const key = nm + "|" + stem;
     const hit = byName.get(key);

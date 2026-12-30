@@ -146,7 +146,7 @@ const lastPage = (b: unknown) => (b && typeof b === "object" && (b as { hasMore?
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(lastPage(body)), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-// Rationale: docs/job-board-index-notes.md#n001-sitemap-days
+// Rationale: docs/job-board-index-notes.md#n001
 // RETAINED WITH NO READER, ON PURPOSE. Its one consumer — the live sitemap
 // index — was retired on 2026-10-01 (see the 410 in the GET handler). Four
 // guards read this declaration as a comment-stripper canary, asserting it
@@ -155,16 +155,16 @@ const json = (body: unknown, status = 200) =>
 // them rather than tidy the file. See
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
-// Rationale: docs/job-board-index-notes.md#n002-build-version
-const BUILD_VERSION = "2026-09-09.121"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
-// Rationale: docs/job-board-index-notes.md#n003-stored-names-do-not-heal-themselves-the-refr
+// Rationale: docs/job-board-index-notes.md#n002
+const BUILD_VERSION = "2026-09-09.122"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+// Rationale: docs/job-board-index-notes.md#n003
 
-// Rationale: docs/job-board-index-notes.md#n483-const-name_sync_version
+// Rationale: docs/job-board-index-notes.md#n483
 const NAME_SYNC_VERSION = 8;
-// Rationale: docs/job-board-index-notes.md#n1840-name-sync-8
-// Rationale: docs/job-board-index-notes.md#n484-boards-whose-catalog-display-name-was
+// Rationale: docs/job-board-index-notes.md#n1840
+// Rationale: docs/job-board-index-notes.md#n484
 
-// Rationale: docs/job-board-index-notes.md#n1135-const-renamed_tokens-readonly-string
+// Rationale: docs/job-board-index-notes.md#n1135
 const RENAMED_TOKENS: readonly string[] = [
   "analogdevices~wd1~External",
   "broadviewfcu~wd1~broadviewfcucareers",
@@ -196,18 +196,18 @@ const RENAMED_TOKENS: readonly string[] = [
   "integritymarketing~wd1~RitterInsuranceMarketing",
   "integritymarketing~wd1~connexionpoint",
 
-  // Rationale: docs/job-board-index-notes.md#n004-nfamilyclub
+  // Rationale: docs/job-board-index-notes.md#n004
   "nfamilyclub",
   "gianttiger~wd3~gianttiger",
   "picknpay~wd3~PNP_Careers",
   "alignmenthealthcare~wd12~ahc_external",
-  // Rationale: docs/job-board-index-notes.md#n485-embryriddle-wd1-external
+  // Rationale: docs/job-board-index-notes.md#n485
   "embryriddle~wd1~External",
   "embryriddle~wd1~AdjunctFacultyOpportunities",
   "standoutforgood~wd12~StandOutForGood",
   "trilongroup",
   "exactcare~wd1~AnewHealth_Career_Site",
-  // Rationale: docs/job-board-index-notes.md#n1397-renamed-tokens-trust-round-3
+  // Rationale: docs/job-board-index-notes.md#n1397
   "bb661c48-7edc-400c-adfb-40f8f7743374",
   "b3bc545f-6177-4880-8881-2ac6904aec6b",
   "71562ff3-8368-4253-b712-0c0c15bc181b",
@@ -280,26 +280,26 @@ const RENAMED_TOKENS: readonly string[] = [
 
 const STALE_MS = 12 * 60_000; // SWR threshold — cron target is 10 min
 const LOCK_MS = 5 * 60_000; // min gap between refresh passes
-// Rationale: docs/job-board-index-notes.md#n486-const-fetch_timeout_ms-_000
+// Rationale: docs/job-board-index-notes.md#n486
 const FETCH_TIMEOUT_MS = 20_000;
-// Rationale: docs/job-board-index-notes.md#n005-concurrency
+// Rationale: docs/job-board-index-notes.md#n005
 const CONCURRENCY = 5;
 const HOT_CONCURRENCY = 2; // hot boards are giants — two multi-MB parses at once is the memory ceiling
-// Rationale: docs/job-board-index-notes.md#n487-const-desc_sweep_per_hop
+// Rationale: docs/job-board-index-notes.md#n487
 const DESC_SWEEP_PER_HOP = 120;
-// Rationale: docs/job-board-index-notes.md#n006-stored-desc-cap
+// Rationale: docs/job-board-index-notes.md#n006
 const STORED_DESC_CAP = 12_000;
 const RAW_HTML_CAP = 24_000;
 const DESC_SWEEP_CONCURRENCY = 8;
 /** W4-17: SmartRecruiters posting reads, whichever lane asks: at most 4 at once and 5 started a second, per isolate. */
 const SR_DETAIL_CAP = rateCap({ concurrent: 4, perSecond: 5 });
-// Rationale: docs/job-board-index-notes.md#n007-structured-sweep-sources
+// Rationale: docs/job-board-index-notes.md#n007
 const STRUCTURED_SWEEP_SOURCES: readonly string[] = ["workday"];
-// Rationale: docs/job-board-index-notes.md#n008-structured-sweep-per-hop
+// Rationale: docs/job-board-index-notes.md#n008
 const STRUCTURED_SWEEP_PER_HOP = 24;
-// Rationale: docs/job-board-index-notes.md#n488-const-hot_slice
+// Rationale: docs/job-board-index-notes.md#n488
 const HOT_SLICE = 10;
-// Rationale: docs/job-board-index-notes.md#n1136-const-slice_posting_budget-_500
+// Rationale: docs/job-board-index-notes.md#n1136
 // SET FROM THE MEASUREMENT, SO IT CAN ACTUALLY BIND.
 //
 // This bound was in the right unit from the day it was written and never fired
@@ -477,9 +477,9 @@ const HOT_SLICE = 10;
 // slice that has not existed for weeks. At 2,600 the same branch is 109s of
 // loop — 11s from the wall, with a 20s straggler still to come.
 const SLICE_POSTING_BUDGET = 1_500;
-// Rationale: docs/job-board-index-notes.md#n009-hot-posting-budget
+// Rationale: docs/job-board-index-notes.md#n009
 const HOT_POSTING_BUDGET = 1_200;
-// Rationale: docs/job-board-index-notes.md#n010-cold-board-reserve
+// Rationale: docs/job-board-index-notes.md#n010
 const COLD_BOARD_RESERVE = 200;
 // Twenty yields is five seconds of waiting for a board that is not coming.
 const YIELD_SPIN_LIMIT = 20;
@@ -492,9 +492,9 @@ const HEAP_SOFT_LIMIT_MB = 150;
 // dying at heap 70 and 132, far below both the 150MB bound and the ~256MB
 // ceiling, so the bound never even fired. Recorded here because I shipped that
 // theory to production and it was wrong.
-// Rationale: docs/job-board-index-notes.md#n1471-const-slice_wall_budget_ms-_000
+// Rationale: docs/job-board-index-notes.md#n1471
 const SLICE_WALL_BUDGET_MS = 120_000;
-// Rationale: docs/job-board-index-notes.md#n012-min-boards-per-slice
+// Rationale: docs/job-board-index-notes.md#n012
 const MIN_BOARDS_PER_SLICE = 80;
 // MEASURED, AT LAST. The .47 ramp was built to find this number and it found
 // it within four minutes of deploying:
@@ -502,24 +502,24 @@ const MIN_BOARDS_PER_SLICE = 80;
 //     budget 16  slice completes   (works 3123 -> 3125)
 //     budget 24  slice DIES        (chainKick http_error, trace frozen at
 //                                   "loop 24", works stops at 3125)
-// Rationale: docs/job-board-index-notes.md#n1472-const-max_boards_per_slice
+// Rationale: docs/job-board-index-notes.md#n1472
 // RAISED BACK, BECAUSE THE MEASUREMENT THAT SET IT WAS TAKEN ON BROKEN CODE.
-// Rationale: docs/job-board-index-notes.md#n1473-const-max_boards_per_slice
+// Rationale: docs/job-board-index-notes.md#n1473
 const MAX_BOARDS_PER_SLICE = 80;
 const BOARDS_RAMP_STEP = 8;
 const CAPPED_VISIT_VENDORS = new Set(["workday", "oracle", "icims", "smartrecruiters", "rippling", "usajobs", "teamtailor"]);
 const COLD_SLICE = 80; // cold boards are small (that's why they're cold); 80/hop at CONCURRENCY=5 is 16 sequential rounds, and SLICE_POSTING_BUDGET stops the loop near 51 boards long before the list is exhausted — the list size is a ceiling, not a plan. Rotation speed comes from concurrency + hops-per-pass, never bigger slices (proven-safe size).
 const BOOTSTRAP_PER_SLICE = 25; // zero-row boards prepended per cold slice after a deploy — +31% slice load, still ~3 rounds under the wall-time margin; a 1,900-board merge drains in ~1.5 passes instead of waiting a full rotation for its FIRST ingest
 // Rationale: docs/job-board-index-notes.md#n013-
-// Rationale: docs/job-board-index-notes.md#n1137-const-deep_volume_per_slice
-// Rationale: docs/job-board-index-notes.md#n014-deep-volume-per-slice
+// Rationale: docs/job-board-index-notes.md#n1137
+// Rationale: docs/job-board-index-notes.md#n014
 const DEEP_VOLUME_PER_SLICE = 500;
 const DEEP_PER_SLICE = 2; // = floor(DEEP_VOLUME_PER_SLICE / MAX_POSTINGS_PER_VISIT); pinned by test
 // Rationale: docs/job-board-index-notes.md#n426-deep-lane-ahead-of-base
 const DEEP_LANE_TAKE = 1; // deep boards a cold slice takes at rest, out of the bootstrap take; 0 turns the lane off
-// Rationale: docs/job-board-index-notes.md#n015-retry-per-slice
+// Rationale: docs/job-board-index-notes.md#n015
 const RETRY_PER_SLICE = 5;
-// Rationale: docs/job-board-index-notes.md#n016-stale-rpc-limit
+// Rationale: docs/job-board-index-notes.md#n016
 const STALE_RPC_LIMIT = 60;
 const STALE_RPC_DEADLINE_MS = 4_000;
 /** Every catalogued token, once: the demand lane's test. A Set, so a token named 'constructor' is a real member. */
@@ -591,14 +591,14 @@ const waitUntil = (p: Promise<unknown>) => {
 
 // ── board fetching ─────────────────────────────────────────────────────────
 
-// Rationale: docs/job-board-index-notes.md#n017-light-capable-vendors
+// Rationale: docs/job-board-index-notes.md#n017
 const LIGHT_CAPABLE_VENDORS = new Set(["greenhouse"]);
 
 /** The light set's key: one BOARD (`source:token`), so a shared token's greenhouse board can go light alone (n415). */
 const lightKey = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 
-// Rationale: docs/job-board-index-notes.md#n018-lighttokenrefusal
-// Rationale: docs/job-board-index-notes.md#n415-light-mode-is-per-board
+// Rationale: docs/job-board-index-notes.md#n018
+// Rationale: docs/job-board-index-notes.md#n415
 const lightBoardRefusal = (key: string): string | null => {
   const at = key.indexOf(":");
   if (at <= 0) return "not a source:token key";
@@ -613,7 +613,7 @@ const lightBoardRefusal = (key: string): string | null => {
   return null;
 };
 
-// Rationale: docs/job-board-index-notes.md#n1138-class-lightcapableonly-extends-set-strin
+// Rationale: docs/job-board-index-notes.md#n1138
 class LightCapableOnly extends Set<string> {
   override add(key: string): this {
     const refusal = lightBoardRefusal(key);
@@ -625,13 +625,13 @@ class LightCapableOnly extends Set<string> {
   }
 }
 
-// Rationale: docs/job-board-index-notes.md#n019-dynamic-light
+// Rationale: docs/job-board-index-notes.md#n019
 const DYNAMIC_LIGHT: Set<string> = new LightCapableOnly();
 const AUTO_LIGHT_THRESHOLD_CHARS = 2_500_000; // ~2.5MB of raw content HTML
 const AUTO_LIGHT_CAP = 500; // 107 greenhouse boards needed a slot on 2026-10-01, and 50 made every one of them miss; see n019
 const isLight = (s: { source: string; token: string }) => LIGHT_DESC_TOKENS.has(s.token) || DYNAMIC_LIGHT.has(lightKey(s));
 
-// Rationale: docs/job-board-index-notes.md#n1139-const-desc_backfill_vendor-greenhouse-ba
+// Rationale: docs/job-board-index-notes.md#n1139
 const DESC_BACKFILL_VENDOR = "greenhouse"; // backfill-desc hits the GH per-JOB endpoint and only that
 const descBackfillBoards = (): JobSource[] =>
   JOB_SOURCES.filter((s) => s.source === DESC_BACKFILL_VENDOR && isLight(s));
@@ -657,9 +657,9 @@ async function loadDynamicLight(client: SupabaseClient): Promise<void> {
   try {
     const tokens = (row.v as { tokens?: unknown } | null)?.tokens;
     DYNAMIC_LIGHT.clear();
-    // Rationale: docs/job-board-index-notes.md#n489-const-refused-string
+    // Rationale: docs/job-board-index-notes.md#n489
     const refused: string[] = [];
-    // Rationale: docs/job-board-index-notes.md#n490-let-converted
+    // Rationale: docs/job-board-index-notes.md#n490
     let converted = 0;
     if (Array.isArray(tokens)) {
       for (const t of tokens) {
@@ -674,7 +674,7 @@ async function loadDynamicLight(client: SupabaseClient): Promise<void> {
       }
     }
     if (refused.length > 0 || converted > 0) {
-      // Rationale: docs/job-board-index-notes.md#n491-if-refused-length-console-warn-job
+      // Rationale: docs/job-board-index-notes.md#n491
       if (refused.length > 0) console.warn(`[JOB-BOARD] light_desc_dynamic swept: ${refused.length} non-light-capable board(s) removed (${refused.slice(0, 10).join(", ")})`);
       await client.from("job_board_meta").upsert(
         {
@@ -693,7 +693,7 @@ async function loadDynamicLight(client: SupabaseClient): Promise<void> {
   } catch { /* the row was read; a failed sweep write retries on the next load */ }
 }
 
-// Rationale: docs/job-board-index-notes.md#n020-oversize-boards
+// Rationale: docs/job-board-index-notes.md#n020
 const OVERSIZE_BOARDS = new Map<string, OversizeEntry>();
 const OVERSIZE_CAP = 200;
 /** WB-INST: each registered board's last bare read, by key (n1605). */
@@ -752,7 +752,7 @@ async function seedBoardStamps(client: SupabaseClient): Promise<void> {
   } catch { /* the stamps seed on the next slice */ }
 }
 
-// Rationale: docs/job-board-index-notes.md#n1140-async-function-enroldynamiclight-client
+// Rationale: docs/job-board-index-notes.md#n1140
 async function enrolDynamicLight(client: SupabaseClient, board: Pick<JobSource, "source" | "token">, why: string): Promise<boolean> {
   const key = lightKey(board);
   DYNAMIC_LIGHT.add(key);
@@ -769,7 +769,7 @@ async function enrolDynamicLight(client: SupabaseClient, board: Pick<JobSource, 
   return true;
 }
 
-// Rationale: docs/job-board-index-notes.md#n021-startoffset-is-honoured-only-by-the-paginatin
+// Rationale: docs/job-board-index-notes.md#n021
 
 // Rationale: docs/job-board-index-notes.md#t105-72
 const listUrl = (s: JobSource, startOffset = 0, details = !isLight(s)) =>
@@ -784,34 +784,34 @@ const listUrl = (s: JobSource, startOffset = 0, details = !isLight(s)) =>
         : s.source === "smartrecruiters"
           ? `https://api.smartrecruiters.com/v1/companies/${s.token}/postings?limit=100${startOffset ? `&offset=${startOffset}` : ""}`
           : s.source === "workable"
-            // Rationale: docs/job-board-index-notes.md#n492-https-apply-workable-com-api-v1
+            // Rationale: docs/job-board-index-notes.md#n492
             ? `https://apply.workable.com/api/v1/widget/accounts/${s.token}?details=${details}`
             : s.source === "recruitee"
               ? `https://${s.token}.recruitee.com/api/offers/`
               : s.source === "breezy"
                 ? `https://${s.token}.breezy.hr/json`
                 : s.source === "teamtailor"
-                  // Rationale: docs/job-board-index-notes.md#n493-https-s-host-s-token-teamtailor
+                  // Rationale: docs/job-board-index-notes.md#n493
                   ? `https://${s.host ?? `${s.token}.teamtailor.com`}/jobs.rss`
                   : s.source === "pinpoint"
-                    // Rationale: docs/job-board-index-notes.md#n036-pinpointhost
+                    // Rationale: docs/job-board-index-notes.md#n036
                     ? `https://${s.token.includes(".") ? s.token : `${s.token}.pinpointhq.com`}/postings.json`
                     : `https://${s.token}.bamboohr.com/careers/list`;
 
-// Rationale: docs/job-board-index-notes.md#n022-sr-page
+// Rationale: docs/job-board-index-notes.md#n022
 const SR_PAGE = 100;
 const SR_PAGE_CAP = 20;
 const SR_CAP = SR_PAGE * SR_PAGE_CAP; // 2,000/board/pass
 async function fetchSmartRecruiters(s: JobSource, startOffset = 0): Promise<{ content: unknown[]; windowed: boolean; feedTotal: number; nextOffset: number; feedEnded: boolean; endOffset: number }> {
-  // Rationale: docs/job-board-index-notes.md#n494-const-first-await-fetchwithtimeout-listu
+  // Rationale: docs/job-board-index-notes.md#n494
   const first = await fetchWithTimeout(listUrl(s, startOffset));
   if (!first.ok) throw new Error(`HTTP ${first.status}`);
   const page1 = await first.json();
-  // Rationale: docs/job-board-index-notes.md#n495-const-feedtotal-number-page1-totalfound
+  // Rationale: docs/job-board-index-notes.md#n495
   const feedTotal = Number(page1.totalFound) || 0;
   const total = Math.min(feedTotal, SR_CAP);
   const content: unknown[] = [...(page1.content ?? [])];
-  // Rationale: docs/job-board-index-notes.md#n496-let-srended-page1-content-length-sr_page
+  // Rationale: docs/job-board-index-notes.md#n496
   let srEnded = (page1.content ?? []).length < SR_PAGE;
   // The visit stops at MAX_POSTINGS_PER_VISIT (the slice reserves that for a
   // CAPPED_VISIT_VENDOR; this used to run to SR_CAP), srEnded false, so it resumes.
@@ -827,7 +827,7 @@ async function fetchSmartRecruiters(s: JobSource, startOffset = 0): Promise<{ co
     // RECORD the ending; a short page is the only end-of-feed observation.
     if (batch.length < want) { srEnded = true; break; }
   }
-  // Rationale: docs/job-board-index-notes.md#n497-const-advancedsr-startoffset-content-len
+  // Rationale: docs/job-board-index-notes.md#n497
   const advancedSr = startOffset + content.length;
   const nextOffset = srEnded || content.length === 0 || (feedTotal > 0 && advancedSr >= feedTotal) ? 0 : advancedSr;
   return { content, windowed: feedTotal > content.length || startOffset > 0, feedTotal, nextOffset, feedEnded: srEnded || content.length === 0, endOffset: advancedSr };
@@ -947,29 +947,29 @@ const SLIM_DESC_CEILING = 2_500_000;
 // Our own function answering our own chain kick / maintenance probe. Status
 // and list payloads, not vendor feeds, so the ceiling is a tenth of a board's.
 const SELF_RESPONSE_BYTES = 400_000;
-// Rationale: docs/job-board-index-notes.md#n498-const-max_request_bytes-_000_000
+// Rationale: docs/job-board-index-notes.md#n498
 const MAX_REQUEST_BYTES = 2_000_000;
 // Carried in the thrown message because fetchBoard's classifier reads message
 // text; the worker keys the DEFERRAL on it, and a deferral is not a failure.
 const OVERSIZE_MARKER = "OVERSIZE_BODY";
 
-// Rationale: docs/job-board-index-notes.md#n1141-function-discardbody-src-body-readablest
+// Rationale: docs/job-board-index-notes.md#n1141
 function discardBody(src: { body: ReadableStream<Uint8Array> | null } | null | undefined): void {
   try {
     void src?.body?.cancel().catch(() => {});
   } catch { /* already consumed, locked, or no body — nothing to release */ }
 }
 
-// Rationale: docs/job-board-index-notes.md#n1142-function-discardrest-rs-array-response-n
+// Rationale: docs/job-board-index-notes.md#n1142
 function discardRest(rs: Array<Response | null>, from: number): void {
   for (let k = from; k < rs.length; k++) discardBody(rs[k]);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1143-const-isoversize-e-unknown-string-e
+// Rationale: docs/job-board-index-notes.md#n1143
 /** The byte bound refusing a body — declared length or running total. */
 const isOversize = (e: unknown) => String((e as Error)?.message ?? e).includes(OVERSIZE_MARKER);
 
-// Rationale: docs/job-board-index-notes.md#n1144-function-chunkpagerefusal-e-unknown-isfi
+// Rationale: docs/job-board-index-notes.md#n1144
 function chunkPageRefusal(e: unknown, isFirstPage: boolean): null {
   if (!isFirstPage && isOversize(e)) return null;
   throw e;
@@ -987,7 +987,7 @@ async function readChunkPage(res: Response): Promise<{ body: unknown; over: bool
 }
 
 // The body's clock (S8-030): FETCH_TIMEOUT_MS covers only the wait for headers.
-// Rationale: docs/job-board-index-notes.md#n438-a-body-has-a-clock
+// Rationale: docs/job-board-index-notes.md#n438
 const BODY_LATE_MARKER = "BODY_DEADLINE";
 const isLate = (e: unknown) => String((e as Error)?.message ?? e).includes(BODY_LATE_MARKER);
 function bodyDeadline(res: Response, ms: number): Response {
@@ -1006,7 +1006,7 @@ function bodyDeadline(res: Response, ms: number): Response {
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1145-function-boundbody-src-response-request
+// Rationale: docs/job-board-index-notes.md#n1145
 function boundBody(src: Response | Request, limit = MAX_RESPONSE_BYTES): Response {
   const declared = Number(src.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > limit) {
@@ -1031,7 +1031,7 @@ function boundBody(src: Response | Request, limit = MAX_RESPONSE_BYTES): Respons
     }),
   );
   const out = new Response(bounded, { status, statusText: (src as Response).statusText || "", headers: src.headers });
-  // Rationale: docs/job-board-index-notes.md#n499-try
+  // Rationale: docs/job-board-index-notes.md#n499
   try {
     Object.defineProperty(out, "url", { value: (src as Response).url || "", configurable: true });
   } catch { /* diagnostics only — never worth failing a fetch over */ }
@@ -1073,7 +1073,7 @@ async function fetchWithTimeout(url: string, init?: RequestInit, limit = MAX_RES
   if (res.headers.has("x-rb-gate")) return boundBody(res, limit);
   // A challenged 429/503 is not waited out and asked again: a challenge is a stop signal.
   if (!res.ok && await noteChallenge(url, res)) return boundBody(res, limit);
-  // Rationale: docs/job-board-index-notes.md#n500-if-res-status
+  // Rationale: docs/job-board-index-notes.md#n500
   // BB-09: a 503 that names a Retry-After is the same refusal for load.
   const busy = (x: Response) => x.status === 429 || (x.status === 503 && x.headers.has("retry-after"));
   if (busy(res)) {
@@ -1117,16 +1117,16 @@ async function noteChallenge(url: string, res: Response): Promise<boolean> {
   return hit;
 }
 
-// Rationale: docs/job-board-index-notes.md#n501-async-function-fetchpersonio-s-jobsource
+// Rationale: docs/job-board-index-notes.md#n501
 async function fetchPersonio(s: JobSource): Promise<{ xml: string; host: string }> {
-  // Rationale: docs/job-board-index-notes.md#n023-for-const-host-of-jobs-personio-de-jobs-pe
+  // Rationale: docs/job-board-index-notes.md#n023
   for (const host of ["jobs.personio.de", "jobs.personio.com"]) {
     try {
       const res = await fetchWithTimeout(`https://${s.token}.${host}/xml`);
       if (res.ok) {
         const xml = await res.text();
         if (xml.includes("<workzag-jobs") || xml.includes("<position")) {
-          // Rationale: docs/job-board-index-notes.md#n1423-a-personio-posting-in-another-language
+          // Rationale: docs/job-board-index-notes.md#n1423
           if (!PERSONIO_NO_DESCRIPTION.test(xml)) return { xml, host };
           try {
             const en = await fetchWithTimeout(`https://${s.token}.${host}/xml?language=en`);
@@ -1137,7 +1137,7 @@ async function fetchPersonio(s: JobSource): Promise<{ xml: string; host: string 
         }
       } else discardBody(res);
     } catch (e) {
-      // Rationale: docs/job-board-index-notes.md#n024-string-e-as-error-message-e-inclu
+      // Rationale: docs/job-board-index-notes.md#n024
       if (String((e as Error)?.message ?? e).includes(OVERSIZE_MARKER)) throw e;
       /* otherwise: try the other host */
     }
@@ -1146,9 +1146,9 @@ async function fetchPersonio(s: JobSource): Promise<{ xml: string; host: string 
 }
 
 /** Fetch + normalize one board. Returns null on failure (caller decides). */
-// Rationale: docs/job-board-index-notes.md#n502-const-rippling_page_cap
+// Rationale: docs/job-board-index-notes.md#n502
 const RIPPLING_PAGE_CAP = 10;
-// Rationale: docs/job-board-index-notes.md#n503-async-function-fetchrippling-s-jobsource
+// Rationale: docs/job-board-index-notes.md#n503
 async function fetchRippling(s: JobSource, startOffset = 0): Promise<{ items: unknown[]; raw: string; windowed: boolean; feedTotal: number; nextOffset: number; feedEnded: boolean; endOffset: number }> {
   const RIPPLING_PER_PAGE = 20;
   const startPage = Math.max(0, Math.floor(startOffset / RIPPLING_PER_PAGE));
@@ -1186,13 +1186,13 @@ async function fetchRippling(s: JobSource, startOffset = 0): Promise<{ items: un
     windowed: totalPages > RIPPLING_PAGE_CAP || startPage > 0 || broke,
     feedTotal,
     nextOffset: broke ? brokeResume : reachedEnd ? 0 : lastPage * RIPPLING_PER_PAGE,
-    // Rationale: docs/job-board-index-notes.md#n025-feedended-ranout
+    // Rationale: docs/job-board-index-notes.md#n025
     feedEnded: ranOut,
     endOffset: startPage * RIPPLING_PER_PAGE + items.length,
   };
 }
 
-// Rationale: docs/job-board-index-notes.md#n026-fetchpaylocity
+// Rationale: docs/job-board-index-notes.md#n026
 async function fetchPaylocity(s: JobSource): Promise<{ items: unknown[]; raw: string }> {
   const res = await fetchWithTimeout(`https://recruiting.paylocity.com/recruiting/jobs/All/${s.token}`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1202,7 +1202,7 @@ async function fetchPaylocity(s: JobSource): Promise<{ items: unknown[]; raw: st
   return { items: page.items, raw: html };
 }
 
-// Rationale: docs/job-board-index-notes.md#n504-const-ukg_page
+// Rationale: docs/job-board-index-notes.md#n504
 const UKG_PAGE = 50;
 const UKG_PAGE_CAP = 12; // 12 × 50 = 600 postings/board/pass
 const UKG_CHUNK = 4;     // same politeness ceiling as oracle/icims/adp
@@ -1217,7 +1217,7 @@ async function fetchUkg(s: JobSource, startOffset = 0): Promise<{ items: unknown
   outer: for (let start = 0; start < pageCap; start += UKG_CHUNK) {
     const pages: number[] = [];
     for (let p = start; p < Math.min(start + UKG_CHUNK, pageCap); p++) pages.push(p);
-    // Rationale: docs/job-board-index-notes.md#n505-const-responses-await-promise-all-pages
+    // Rationale: docs/job-board-index-notes.md#n505
     const responses = await Promise.all(pages.map(async (page) => {
       try {
         const res = await fetchWithTimeout(url, {
@@ -1255,7 +1255,7 @@ async function fetchUkg(s: JobSource, startOffset = 0): Promise<{ items: unknown
   return { items: all, raw: { opportunities: all }, ...resumeAt(startOffset, all.length, feedTotal, exhausted) };
 }
 
-// Rationale: docs/job-board-index-notes.md#n027-adp-page
+// Rationale: docs/job-board-index-notes.md#n027
 const ADP_PAGE = 20;
 const ADP_PAGE_CAP = 15; // 15 × 20 = 300 postings/board/pass
 // Rationale: docs/job-board-index-notes.md#t105-77
@@ -1292,7 +1292,7 @@ async function fetchAdp(s: JobSource, startOffset = 0): Promise<{ items: unknown
         if (late && all.length === 0) throw late;
         if (over) { if (all.length === 0) throw new Error(`${OVERSIZE_MARKER} over ${MAX_RESPONSE_BYTES} on page ${pages[i]}`); break outer; }
         const reqs = (body as { jobRequisitions?: unknown[] } | undefined)?.jobRequisitions;
-        // Rationale: docs/job-board-index-notes.md#n506-if-array-isarray-reqs
+        // Rationale: docs/job-board-index-notes.md#n506
         if (!Array.isArray(reqs)) {
           if (pages[i] === 0) throw new Error("adp payload shape unrecognized");
           break outer;
@@ -1303,12 +1303,12 @@ async function fetchAdp(s: JobSource, startOffset = 0): Promise<{ items: unknown
       }
     } finally { discardRest(responses, read); }
   }
-  // Rationale: docs/job-board-index-notes.md#n507-if-all-length-feedtotal-throw-new
+  // Rationale: docs/job-board-index-notes.md#n507
   return { items: all, raw: { jobRequisitions: all }, ...resumeAt(startOffset, all.length, feedTotal, exhausted) };
 }
 
 // Rationale: docs/job-board-index-notes.md#n028-
-// Rationale: docs/job-board-index-notes.md#n1146-const-max_postings_per_visit
+// Rationale: docs/job-board-index-notes.md#n1146
 // MEASURED AT LAST: ~105KB OF HEAP PER POSTING HELD.
 //
 // The .40 breadcrumbs finally caught a slice at the moment it died, and the
@@ -1331,21 +1331,21 @@ async function fetchAdp(s: JobSource, startOffset = 0): Promise<{ items: unknown
 // which is the mechanism the deep lane has always used.
 const MAX_POSTINGS_PER_VISIT = 250;
 
-// Rationale: docs/job-board-index-notes.md#n1147-type-lapstate
+// Rationale: docs/job-board-index-notes.md#n1147
 type LapState = {
-  // Rationale: docs/job-board-index-notes.md#n1148-e-number
+  // Rationale: docs/job-board-index-notes.md#n1148
   e: number;
-  // Rationale: docs/job-board-index-notes.md#n1149-s-number
+  // Rationale: docs/job-board-index-notes.md#n1149
   s: number;
   /** When the lap opened (ours, not any employer date). */
   t: string;
   /** 1 = an epoch write failed somewhere in this lap, so it can never prove absence. */
   f: 0 | 1;
-  // Rationale: docs/job-board-index-notes.md#n1150-t0-number
+  // Rationale: docs/job-board-index-notes.md#n1150
   t0: number;
   /** When this board last COMPLETED a provable lap. Absent = it never has. */
   w?: string;
-  // Rationale: docs/job-board-index-notes.md#n1151-w0-string
+  // Rationale: docs/job-board-index-notes.md#n1151
   w0?: string;
   /** At the last proof: rows found absent, rows held (n1835). */
   c?: number;
@@ -1354,10 +1354,10 @@ type LapState = {
 /** A refresh slice's partition records (deep_cursor.__wdpart) and the boards it visited (n1831). */
 type WdParts = { recs: Map<string, PartitionRecord>; touched: Set<string> };
 
-// Rationale: docs/job-board-index-notes.md#n1152-const-lap_coverage_min
+// Rationale: docs/job-board-index-notes.md#n1152
 const LAP_COVERAGE_MIN = 0.9;
 
-// Rationale: docs/job-board-index-notes.md#n1153-const-lap_tail_slack
+// Rationale: docs/job-board-index-notes.md#n1153
 const LAP_TAIL_SLACK = 100;
 
 /** fit-batch bounds — see the action. 20 ids survives the shared worker pool; 60 did not. */
@@ -1368,12 +1368,12 @@ const WORKDAY_PAGE_CAP = 25; // 25 × 20 = up to 500 postings/board/pass
 // Rationale: docs/job-board-index-notes.md#t105-79
 const ORACLE_PAGE_SIZE = 100;
 const ORACLE_PAGE_CAP = 20;
-// Rationale: docs/job-board-index-notes.md#n508-const-oracle_site_rank-readonlymap-strin
+// Rationale: docs/job-board-index-notes.md#n508
 const ORACLE_SITE_RANK: ReadonlyMap<string, number> = rankOracleSites(JOB_SOURCES, ORACLE_CANONICAL_SITES, ORACLE_POOL_SITES);
-// Rationale: docs/job-board-index-notes.md#n509-let-oraclereqkeymissinguntil
+// Rationale: docs/job-board-index-notes.md#n509
 let oracleReqKeyMissingUntil = 0;
 const ORACLE_REQ_KEY_BACKOFF_MS = 10 * 60_000;
-// Rationale: docs/job-board-index-notes.md#n029-fetchworkday
+// Rationale: docs/job-board-index-notes.md#n029
 async function fetchWorkday(s: JobSource, startOffset = 0, applied: Applied = {}, stopAt = Infinity): Promise<{ jobPostings: unknown[]; raw: unknown; windowed: boolean; feedTotal: number; nextOffset: number; feedEnded: boolean; endOffset: number }> {
   const [tenant, dc, site] = s.token.split("~");
   if (!tenant || !dc || !site) throw new Error("bad workday token");
@@ -1381,7 +1381,7 @@ async function fetchWorkday(s: JobSource, startOffset = 0, applied: Applied = {}
   const all: unknown[] = [];
   let feedTotal = 0;
   let exhausted = false;
-  // Rationale: docs/job-board-index-notes.md#n510-const-workdaypagecap-math-max-s-pages
+  // Rationale: docs/job-board-index-notes.md#n510
   const workdayPageCap = Math.max(1, s.pages ?? WORKDAY_PAGE_CAP);
   const WORKDAY_CHUNK = 4;
   outer: for (let start = 0; start < workdayPageCap; start += WORKDAY_CHUNK) {
@@ -1409,7 +1409,7 @@ async function fetchWorkday(s: JobSource, startOffset = 0, applied: Applied = {}
         const { body, over, late } = await readChunkPage(res);
         if (late && all.length === 0) throw late;
         if (over) { if (all.length === 0) throw new Error(`${OVERSIZE_MARKER} over ${MAX_RESPONSE_BYTES} on page ${pages[i]}`); break outer; }
-        // Rationale: docs/job-board-index-notes.md#n511-if-body-undefined
+        // Rationale: docs/job-board-index-notes.md#n511
         if (body === undefined) {
           if (pages[i] === 0) throw new Error("workday payload unreadable");
           break outer;
@@ -1418,20 +1418,20 @@ async function fetchWorkday(s: JobSource, startOffset = 0, applied: Applied = {}
         const items = Array.isArray((body as { jobPostings?: unknown[] }).jobPostings) ? (body as { jobPostings: unknown[] }).jobPostings : [];
         all.push(...items);
         if (items.length < 20) { exhausted = true; break outer; } // last page — wrap next pass
-        // Rationale: docs/job-board-index-notes.md#n512-if-all-length-max_postings_per_visit-bre
+        // Rationale: docs/job-board-index-notes.md#n512
         if (all.length >= MAX_POSTINGS_PER_VISIT) break outer;
       }
     } finally { discardRest(responses, read); }
   }
-  // Rationale: docs/job-board-index-notes.md#n1474-const-empty-emptyfirstpage-startoffset-a
+  // Rationale: docs/job-board-index-notes.md#n1474
   const empty = emptyFirstPage(startOffset, all.length, feedTotal);
   if (empty === "refused") throw new Error(`empty page but total=${feedTotal}`);
   if (empty) exhausted = empty === "ended";
   if (startOffset + all.length >= stopAt) exhausted = true;
-  // Rationale: docs/job-board-index-notes.md#n030-advanced
+  // Rationale: docs/job-board-index-notes.md#n030
   const advanced = startOffset + all.length;
   const nextOffset = exhausted || empty === "restart" || (feedTotal > 0 && advanced >= feedTotal) ? 0 : advanced;
-  // Rationale: docs/job-board-index-notes.md#n031-return-jobpostings-all-raw-jobpostings-a
+  // Rationale: docs/job-board-index-notes.md#n031
   // Rationale: docs/job-board-index-notes.md#n413-workday-total-past-offset-zero
   return { jobPostings: all, raw: { jobPostings: all }, windowed: workdayWindowed(startOffset, feedTotal, all.length, exhausted), feedTotal, nextOffset, feedEnded: exhausted, endOffset: advanced };
 }
@@ -1456,18 +1456,18 @@ async function workdayPartVisit(s: JobSource, startOffset: number, wd: WdParts) 
   return v;
 }
 
-// Rationale: docs/job-board-index-notes.md#n032-fetchoracle
+// Rationale: docs/job-board-index-notes.md#n032
 async function fetchOracle(s: JobSource, startOffset = 0): Promise<{ items: unknown[]; raw: unknown; windowed: boolean; feedTotal: number; nextOffset: number; feedEnded: boolean; endOffset: number; capFloor?: string }> {
   const site = s.token.split("~")[2], host = oracleHost(s.token);
   if (!host) throw new Error("bad oracle token");
   const base = `https://${host}/hcmRestApi/resources/latest/recruitingCEJobRequisitions`;
   const all: unknown[] = [];
   let feedTotal = 0;
-  // Rationale: docs/job-board-index-notes.md#n513-let-exhausted-false
+  // Rationale: docs/job-board-index-notes.md#n513
   let exhausted = false;
-  // Rationale: docs/job-board-index-notes.md#n514-const-oraclepagecap-math-max-s-pages
+  // Rationale: docs/job-board-index-notes.md#n514
   const oraclePageCap = Math.max(1, s.pages ?? ORACLE_PAGE_CAP);
-  // Rationale: docs/job-board-index-notes.md#n033-oracle-chunk
+  // Rationale: docs/job-board-index-notes.md#n033
   const ORACLE_CHUNK = 4;
   outer: for (let start = 0; start < oraclePageCap; start += ORACLE_CHUNK) {
     const pages: number[] = [];
@@ -1506,7 +1506,7 @@ async function fetchOracle(s: JobSource, startOffset = 0): Promise<{ items: unkn
       }
     } finally { discardRest(responses, read); }
   }
-  // Rationale: docs/job-board-index-notes.md#n515-const-empty-emptyfirstpage-startoffset-a
+  // Rationale: docs/job-board-index-notes.md#n515
   const empty = emptyFirstPage(startOffset, all.length, feedTotal);
   if (empty === "refused") throw new Error(`empty page but total=${feedTotal}`);
   if (empty) exhausted = empty === "ended";
@@ -1516,7 +1516,7 @@ async function fetchOracle(s: JobSource, startOffset = 0): Promise<{ items: unkn
   if (atCap && feedTotal <= advancedOr) exhausted = true;
   const capFloor = atCap && !exhausted ? String((all.at(-1) as { PostedDate?: string } | undefined)?.PostedDate ?? "") : undefined;
   const nextOffset = exhausted || capFloor !== undefined || empty === "restart" || (feedTotal > 0 && advancedOr >= feedTotal) ? 0 : advancedOr;
-  // Rationale: docs/job-board-index-notes.md#n034-return-items-all-raw-items-all-window
+  // Rationale: docs/job-board-index-notes.md#n034
   return { items: all, raw: { items: all }, windowed: !exhausted || startOffset > 0, feedTotal, nextOffset, feedEnded: exhausted, endOffset: advancedOr, capFloor };
 }
 
@@ -1524,7 +1524,7 @@ async function fetchOracle(s: JobSource, startOffset = 0): Promise<{ items: unkn
 const ICIMS_PAGE_SIZES: readonly number[] = [100, 50, 25];
 const ICIMS_SIZE_HINT = new Map<string, number>();
 
-// Rationale: docs/job-board-index-notes.md#n516-async-function-fetchicims-s-jobsource-st
+// Rationale: docs/job-board-index-notes.md#n516
 async function fetchIcims(s: JobSource, startOffset: number, pageSize: number): Promise<{ items: unknown[]; windowed: boolean; feedTotal: number; nextOffset: number; feedEnded: boolean; endOffset: number }> {
   // Item 18: every iCIMS tenant is paced (its stated Crawl-delay, or the default until its robots is read), so its pages
   // are asked one at a time and a short page ends the walk before another is asked (S13-035, n1432).
@@ -1535,7 +1535,7 @@ async function fetchIcims(s: JobSource, startOffset: number, pageSize: number): 
   const lastPage = startPage + ICIMS_MAX_PAGES - 1;
   const all: unknown[] = [];
   let feedTotal = 0, exhausted = false;
-  // Rationale: docs/job-board-index-notes.md#n517-const-fetchpage-async-page-number
+  // Rationale: docs/job-board-index-notes.md#n517
   const fetchPage = async (page: number) => {
     try {
       const res = await fetchWithTimeout(`https://${s.token}/api/jobs?page=${page}&limit=${pageSize}${s.brand ? `&brand=${encodeURIComponent(s.brand)}` : ""}`, {
@@ -1558,7 +1558,7 @@ async function fetchIcims(s: JobSource, startOffset: number, pageSize: number): 
         if (responses[i] === null) break outer;
         const { body, over, late } = await readChunkPage(responses[i]!);
         if (late && all.length === 0) throw late;
-        // Rationale: docs/job-board-index-notes.md#n518-if-over-if-all-length-throw
+        // Rationale: docs/job-board-index-notes.md#n518
         if (over) { if (all.length === 0) throw new Error(`${OVERSIZE_MARKER} over ${MAX_RESPONSE_BYTES} on page ${pages[i]}`); break outer; }
         const page = body as { jobs?: unknown[]; totalCount?: number } | undefined;
         if (!page) { if (all.length === 0) throw new Error("icims payload unreadable"); break outer; }
@@ -1573,14 +1573,14 @@ async function fetchIcims(s: JobSource, startOffset: number, pageSize: number): 
       }
     } finally { discardRest(responses, read); }
   }
-  // Rationale: docs/job-board-index-notes.md#n519-const-empty-emptyfirstpage-base-all-leng
+  // Rationale: docs/job-board-index-notes.md#n519
   const empty = emptyFirstPage(base, all.length, feedTotal);
   if (empty === "refused") throw new Error(`empty page but total=${feedTotal}`);
   if (empty) exhausted = empty === "ended";
   const advancedIc = base + all.length;
   const nextOffset = exhausted || empty === "restart" || (feedTotal > 0 && advancedIc >= feedTotal) ? 0 : advancedIc;
   // A resumed read is windowed by definition — see the note in fetchOracle.
-  // Rationale: docs/job-board-index-notes.md#n1395-icims-org-scope
+  // Rationale: docs/job-board-index-notes.md#n1395
   const items = icimsOrgScope(all, s.org);
   const whole = exhausted && startOffset === 0;
   const orgRefused = icimsOrgRefusal(s.org, whole, all.length, items.length);
@@ -1588,7 +1588,7 @@ async function fetchIcims(s: JobSource, startOffset: number, pageSize: number): 
   return { items, windowed: !whole, feedTotal: s.org ? items.length : feedTotal, nextOffset, feedEnded: exhausted, endOffset: advancedIc };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1154-async-function-fetchicimssized-s-jobsour
+// Rationale: docs/job-board-index-notes.md#n1154
 async function fetchIcimsSized(s: JobSource, startOffset: number): Promise<Awaited<ReturnType<typeof fetchIcims>> & { pageSize: number }> {
   let hint = ICIMS_PAGE_SIZES.indexOf(ICIMS_SIZE_HINT.get(s.token) ?? ICIMS_PAGE_SIZES[0]);
   if (hint < 0) hint = 0;
@@ -1604,10 +1604,10 @@ async function fetchIcimsSized(s: JobSource, startOffset: number): Promise<Await
   }
 }
 
-// Rationale: docs/job-board-index-notes.md#n1155-const-usajobs_result_cap-_000
+// Rationale: docs/job-board-index-notes.md#n1155
 const USAJOBS_RESULT_CAP = 10_000;
 
-// Rationale: docs/job-board-index-notes.md#n520-async-function-fetchusajobs-s-jobsource
+// Rationale: docs/job-board-index-notes.md#n520
 async function fetchUsajobs(s: JobSource, startOffset: number, key: string, ua: string): Promise<{ items: unknown[]; windowed: boolean; feedTotal: number; nextOffset: number; feedEnded: boolean; endOffset: number }> {
   const PAGE = 100, MAX_PAGES = Math.max(1, s.pages ?? 40);
   const startPage = Math.floor(startOffset / PAGE) + 1;
@@ -1742,11 +1742,11 @@ async function readWorkableBare(s: JobSource): Promise<{ jobs: JobPosting[]; raw
   } catch { return null; }
 }
 
-// Rationale: docs/job-board-index-notes.md#n521-async-function-fetchboard
+// Rationale: docs/job-board-index-notes.md#n521
 async function fetchBoard(
   s: JobSource,
   onFail?: (reason: string) => void,
-  // Rationale: docs/job-board-index-notes.md#n522-startoffset
+  // Rationale: docs/job-board-index-notes.md#n522
   startOffset = 0,
   wd?: WdParts,
 ): Promise<{ jobs: JobPosting[]; raw: unknown; windowed?: boolean; feedTotal?: number; nextOffset?: number; feedEnded?: boolean; endOffset?: number; capFloor?: string; part?: { proven: boolean; why: string } } | null> {
@@ -1757,12 +1757,12 @@ async function fetchBoard(
       return { jobs: normalizeOracle(items as never, s.name, s.token), ...r };
     }
     if (s.source === "icims") {
-      // Rationale: docs/job-board-index-notes.md#n035-icims-page
+      // Rationale: docs/job-board-index-notes.md#n035
       const r = await fetchIcimsSized(s, startOffset);
       return { jobs: normalizeIcims(r.items as never, s.name, s.token), raw: { items: r.items }, windowed: r.windowed, feedTotal: r.feedTotal, nextOffset: r.nextOffset, feedEnded: r.feedEnded, endOffset: r.endOffset };
     }
     if (s.source === "usajobs") {
-      // Rationale: docs/job-board-index-notes.md#n523-const-key-deno-env-get-usajobs_api_key
+      // Rationale: docs/job-board-index-notes.md#n523
       const key = Deno.env.get("USAJOBS_API_KEY") ?? "";
       const ua = Deno.env.get("USAJOBS_USER_AGENT") ?? "";
       if (!key || !ua) {
@@ -1815,7 +1815,7 @@ async function fetchBoard(
     const raw = s.source === "smartrecruiters" ? await fetchSmartRecruiters(s, startOffset) : await (async () => {
       const res = await fetchWithTimeout(listUrl(s));
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      // Rationale: docs/job-board-index-notes.md#n037-ct
+      // Rationale: docs/job-board-index-notes.md#n037
       const ct = res.headers.get("content-type") ?? "";
       if (!/json/i.test(ct)) {
         const where = (() => { try { return new URL(res.url).pathname; } catch { return res.url; } })();
@@ -1843,7 +1843,7 @@ async function fetchBoard(
                   : s.source === "breezy"
                     ? normalizeBreezy(raw, s.name, s.token)
                     : normalizeBambooHR(raw, s.name, s.token);
-    // Rationale: docs/job-board-index-notes.md#n524-if-s-source-smartrecruiters
+    // Rationale: docs/job-board-index-notes.md#n524
     if (s.source === "smartrecruiters") {
       const sr = raw as { windowed?: boolean; feedTotal?: number; nextOffset?: number; feedEnded?: boolean; endOffset?: number };
       return { jobs, raw, windowed: sr.windowed === true, feedTotal: sr.feedTotal ?? 0, nextOffset: sr.nextOffset, feedEnded: sr.feedEnded === true, endOffset: sr.endOffset };
@@ -1851,9 +1851,9 @@ async function fetchBoard(
     return { jobs, raw };
   } catch (e) {
     const raw = String((e as Error)?.message ?? e);
-    // Rationale: docs/job-board-index-notes.md#n525-const-http-raw-match-http-d
+    // Rationale: docs/job-board-index-notes.md#n525
     const http = raw.match(/HTTP (\d{3})/)?.[1];
-    // Rationale: docs/job-board-index-notes.md#n526-const-over-raw-match-oversize_body-w
+    // Rationale: docs/job-board-index-notes.md#n526
     const over = raw.match(/OVERSIZE_BODY \w+ (\d+)/);
     const reason = over
       ? `oversize ${(Number(over[1]) / 1e6).toFixed(1)}MB`
@@ -1874,7 +1874,7 @@ async function fetchBoard(
 
 // ── refresh: fan-out → upsert → prune (only successful boards) ─────────────
 
-// Rationale: docs/job-board-index-notes.md#n038-interleavebyvendor
+// Rationale: docs/job-board-index-notes.md#n038
 const interleaveByVendor = (list: JobSource[]): JobSource[] => {
   const buckets = new Map<string, JobSource[]>();
   for (const s of list) {
@@ -1890,10 +1890,10 @@ const interleaveByVendor = (list: JobSource[]): JobSource[] => {
 };
 const HOT_SIZE = 120;
 const FALLBACK_HOT_LIST = interleaveByVendor(JOB_SOURCES.filter((s) => HOT_TOKENS.has(s.token)));
-// Rationale: docs/job-board-index-notes.md#n527-const-fallback_cold_list-interleavebyven
+// Rationale: docs/job-board-index-notes.md#n527
 const FALLBACK_COLD_LIST = interleaveByVendor(JOB_SOURCES.filter((s) => !HOT_TOKENS.has(s.token)));
 
-// Rationale: docs/job-board-index-notes.md#n528-async-function-tierlists-client-supabase
+// Rationale: docs/job-board-index-notes.md#n528
 async function tierLists(client: SupabaseClient): Promise<{ hotList: JobSource[]; coldList: JobSource[] }> {
   const { data } = await client.from("job_board_meta").select("v").eq("k", "hot_tokens").maybeSingle();
   const tokens = (data?.v as { tokens?: unknown } | null)?.tokens;
@@ -1906,33 +1906,33 @@ async function tierLists(client: SupabaseClient): Promise<{ hotList: JobSource[]
     coldList: interleaveByVendor(JOB_SOURCES.filter((s) => !hot.has(s.token))),
   };
 }
-// Rationale: docs/job-board-index-notes.md#n039-cold-slices-per-pass
+// Rationale: docs/job-board-index-notes.md#n039
 const COLD_SLICES_PER_PASS = 160;
 
-// Rationale: docs/job-board-index-notes.md#n040-dead-board-threshold
+// Rationale: docs/job-board-index-notes.md#n040
 const DEAD_BOARD_THRESHOLD = 6; // consecutive failures before prune + dormancy (unchanged bar from the prior prune)
-// Rationale: docs/job-board-index-notes.md#n041-dead-board-min-failing-ms
+// Rationale: docs/job-board-index-notes.md#n041
 const DEAD_BOARD_MIN_FAILING_MS = 40 * 60 * 60_000;
 const DORMANT_RECHECK_MS = 12 * 60 * 60_000; // recovery probe cadence for a dormant board
 const DORMANT_CAP = 8_000; // max tracked dormant boards (raised with the 26k-board catalog — census waves include older-crawl boards that die over time)
 
-// Rationale: docs/job-board-index-notes.md#n042-vendor-zero-trip
+// Rationale: docs/job-board-index-notes.md#n042
 const VENDOR_ZERO_TRIP = 0.5; // zero-feed fraction that trips the breaker
 const VENDOR_ZERO_RESET = 0.3; // hysteresis: quarantine lifts below this
 const VENDOR_MIN_ATTEMPTS = 20; // never judge a vendor on a handful of fetches
 const VENDOR_STATS_DECAY = 0.8; // per-slice decay — recent slices dominate
 
-// Rationale: docs/job-board-index-notes.md#n1475-const-experience_version
+// Rationale: docs/job-board-index-notes.md#n1475
 const EXPERIENCE_VERSION = 3;
-// Rationale: docs/job-board-index-notes.md#n043-salary-parse-version
+// Rationale: docs/job-board-index-notes.md#n043
 const SALARY_PARSE_VERSION = 12;
 // v6 (2026-08-24): // v6 (2026-08-24): "an hour"/"a year" vocabulary + unambiguous-hourly inference for parity currencies in [7,200) — 17,641 workday vendor-stated ranges sat unannualized; whole-dollar rounding
 const COUNTRY_VERSION = 1; // v1: deterministic country from location text (names + US/CA state patterns)
-// Rationale: docs/job-board-index-notes.md#n044-the-completion-stamp-expires-without-this-th
+// Rationale: docs/job-board-index-notes.md#n044
 
 // Rationale: docs/job-board-index-notes.md#n045-
-// Rationale: docs/job-board-index-notes.md#n1156-async-function-undatedbacklog-client-sup
-// Rationale: docs/job-board-index-notes.md#n529-async-function-undatedbacklog-client-sup
+// Rationale: docs/job-board-index-notes.md#n1156
+// Rationale: docs/job-board-index-notes.md#n529
 // deno-lint-ignore no-explicit-any
 async function undatedBacklog(client: SupabaseClient<any, any, any>): Promise<number | null> {
   try {
@@ -1944,21 +1944,21 @@ async function undatedBacklog(client: SupabaseClient<any, any, any>): Promise<nu
 }
 
 const BACKFILL_HOP_PAUSE_MS = 3_000;
-// Rationale: docs/job-board-index-notes.md#n530-const-velocity_hot_slots
+// Rationale: docs/job-board-index-notes.md#n530
 const VELOCITY_HOT_SLOTS = 40;
 const VELOCITY_WINDOW_DAYS = 7;
-// Rationale: docs/job-board-index-notes.md#n1157-const-hot_step_floor-math-min-math-max
+// Rationale: docs/job-board-index-notes.md#n1157
 const HOT_STEP_FLOOR = Math.min(3, Math.max(1, Math.floor(HOT_POSTING_BUDGET / MAX_POSTINGS_PER_VISIT)));
 const CHAIN_CAP = Math.ceil(HOT_SIZE / HOT_STEP_FLOOR) + COLD_SLICES_PER_PASS + 4; // pass length at the slowest hot step + stall headroom
 
-// Rationale: docs/job-board-index-notes.md#n046-corpus-ceiling
+// Rationale: docs/job-board-index-notes.md#n046
 const CORPUS_CEILING = 1_200_000; // arm eviction above this
 const CORPUS_TARGET = 1_150_000;  // evict down to this
 
-// Rationale: docs/job-board-index-notes.md#n531-const-fresh_window_days
+// Rationale: docs/job-board-index-notes.md#n531
 const FRESH_WINDOW_DAYS = 30;
 
-// Rationale: docs/job-board-index-notes.md#n047-backdate-slack-ms
+// Rationale: docs/job-board-index-notes.md#n047
 const BACKDATE_SLACK_MS = FRESH_WINDOW_DAYS * 86_400_000;
 function exitReasonFor(postedAt: unknown, firstSeen: unknown): "aged_out" | "backdated" {
   const p = postedAt ? Date.parse(String(postedAt)) : NaN;
@@ -1967,7 +1967,7 @@ function exitReasonFor(postedAt: unknown, firstSeen: unknown): "aged_out" | "bac
   return p < f - BACKDATE_SLACK_MS ? "backdated" : "aged_out";
 }
 
-// Rationale: docs/job-board-index-notes.md#n1841-function-tenuredays
+// Rationale: docs/job-board-index-notes.md#n1841
 function tenureDays(
   postedAt: unknown,
   firstSeen: unknown,
@@ -1982,7 +1982,7 @@ function tenureDays(
   return { days: null, basis: null };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1158-async-function-settleinserterror
+// Rationale: docs/job-board-index-notes.md#n1158
 async function settleInsertError(
   client: SupabaseClient,
   table: string,
@@ -2016,7 +2016,7 @@ async function settleInsertError(
   return err ?? null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1159-const-exit_optional_cols
+// Rationale: docs/job-board-index-notes.md#n1159
 const EXIT_OPTIONAL_COLS = [
   "posted_at",
   "origin_basis", "title", "company", "department", "country", "region_code",
@@ -2025,7 +2025,7 @@ const EXIT_OPTIONAL_COLS = [
   "exit_basis",
 ] as const;
 
-// Rationale: docs/job-board-index-notes.md#n1160-const-closure_optional_cols
+// Rationale: docs/job-board-index-notes.md#n1160
 const CLOSURE_OPTIONAL_COLS = [
   "suspect", "batch_removed", "batch_live_before", "absence_basis",
   "department", "country", "region_code", "work_mode", "employment_type",
@@ -2033,7 +2033,7 @@ const CLOSURE_OPTIONAL_COLS = [
   "salary_min_annual", "salary_max_annual", "salary_period", "salary_currency",
 ] as const;
 
-// Rationale: docs/job-board-index-notes.md#n1161-function-lifecyclefacets-r-record-string
+// Rationale: docs/job-board-index-notes.md#n1161
 function lifecycleFacets(r: Record<string, unknown>): Record<string, unknown> {
   return {
     department: r.department ?? null,
@@ -2050,7 +2050,7 @@ function lifecycleFacets(r: Record<string, unknown>): Record<string, unknown> {
   };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1162-const-derived_feed_total_sources-new-set
+// Rationale: docs/job-board-index-notes.md#n1162
 const DERIVED_FEED_TOTAL_SOURCES = new Set(["rippling", "jazzhr", "teamtailor"]);
 
 /** The widened posting select both delete paths now read before pruning. */
@@ -2059,9 +2059,9 @@ const LIFECYCLE_SELECT =
   "department, country, region_code, work_mode, employment_type, experience_band, min_years, " +
   "salary_min_annual, salary_max_annual, salary_period, salary_currency";
 
-// Rationale: docs/job-board-index-notes.md#n1163-const-search_callers-new-set-web-api
+// Rationale: docs/job-board-index-notes.md#n1163
 
-// Rationale: docs/job-board-index-notes.md#n1164-const-search_callers-new-set-web-api
+// Rationale: docs/job-board-index-notes.md#n1164
 const SEARCH_CALLERS = new Set(["web", "api", "mcp", "digest", "maintenance"]);
 function resolveCaller(req: Request, body: Record<string, unknown>): string | null {
   const declared = String(
@@ -2078,7 +2078,7 @@ function resolveCaller(req: Request, body: Record<string, unknown>): string | nu
   return null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n048-insertexits
+// Rationale: docs/job-board-index-notes.md#n048
 async function insertExits(
   client: SupabaseClient,
   rows: Array<Record<string, unknown>>,
@@ -2092,8 +2092,8 @@ async function insertExits(
   };
 }
 
-// Rationale: docs/job-board-index-notes.md#n049-logwholeboardexit
-// Rationale: docs/job-board-index-notes.md#n1165-async-function-logwholeboardexit
+// Rationale: docs/job-board-index-notes.md#n049
+// Rationale: docs/job-board-index-notes.md#n1165
 async function logWholeBoardExit(
   client: SupabaseClient,
   token: string,
@@ -2108,14 +2108,14 @@ async function logWholeBoardExit(
   const board: Record<string, string> = source ? { company_token: token, source } : { company_token: token };
   try {
     for (let from = 0; ; from += 500) {
-      // Rationale: docs/job-board-index-notes.md#n532-let-res-await-client
+      // Rationale: docs/job-board-index-notes.md#n532
       let res = await client
         .from("job_board_postings")
         .select(LIFECYCLE_SELECT)
         .match(board)
         .order("id")
         .range(from, from + 499);
-      // Rationale: docs/job-board-index-notes.md#n533-if-res-error
+      // Rationale: docs/job-board-index-notes.md#n533
       if (res.error) {
         res = (await client
           .from("job_board_postings")
@@ -2128,7 +2128,7 @@ async function logWholeBoardExit(
       if (error) { console.warn(`[JOB-BOARD] exit-log read failed for ${token} (board kept, nothing deleted):`, error.message?.slice(0, 120)); break; }
       const rows = (page ?? []) as unknown as Array<Record<string, unknown>>;
       if (!rows.length) { complete = true; break; }
-      // Rationale: docs/job-board-index-notes.md#n534-const-exitrow-r-record-string-unknown
+      // Rationale: docs/job-board-index-notes.md#n534
       const exitRow = (r: Record<string, unknown>) => {
         const t = tenureDays(r.posted_at, r.first_seen, exitedAt);
         return {
@@ -2161,7 +2161,7 @@ async function logWholeBoardExit(
   return { logged, complete, loggedIds };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1166-async-function-prunewholeboard
+// Rationale: docs/job-board-index-notes.md#n1166
 async function pruneWholeBoard(
   client: SupabaseClient,
   token: string,
@@ -2184,7 +2184,7 @@ async function pruneWholeBoard(
   return { logged, complete };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1167-async-function-closevanishedchunk
+// Rationale: docs/job-board-index-notes.md#n1167
 async function closeVanishedChunk(
   client: SupabaseClient,
   s: { source: string; token: string },
@@ -2210,12 +2210,12 @@ async function closeVanishedChunk(
   const keep = new Set<string>();
   const agedIds = new Set<string>(agedOutIds);
   try {
-    // Rationale: docs/job-board-index-notes.md#n122-logres
+    // Rationale: docs/job-board-index-notes.md#n122
     let logRes = await client
       .from("job_board_postings")
       .select(LIFECYCLE_SELECT)
       .in("id", chunk);
-    // Rationale: docs/job-board-index-notes.md#n535-if-logres-error
+    // Rationale: docs/job-board-index-notes.md#n535
     if (logRes.error) {
       logRes = (await client
         .from("job_board_postings")
@@ -2227,7 +2227,7 @@ async function closeVanishedChunk(
       console.warn(`[JOB-BOARD] closure-log read failed for ${s.token} (chunk kept, retried next visit):`, String(logRes.error.message ?? "").slice(0, 150));
     }
     const toLog = logRes.data as unknown as Array<Record<string, unknown>> | null;
-    // Rationale: docs/job-board-index-notes.md#n123-isagedout
+    // Rationale: docs/job-board-index-notes.md#n123
     const isAgedOut = (r: Record<string, unknown>) => {
       if (agedOutIds.has(String(r.id))) return true;
       const posted = r.posted_at ? new Date(String(r.posted_at)).getTime() : NaN;
@@ -2236,7 +2236,7 @@ async function closeVanishedChunk(
     const agedRows = ((toLog ?? []) as Array<Record<string, unknown>>).filter(isAgedOut);
     for (const r of agedRows) agedIds.add(String(r.id));
     if (agedRows.length) {
-      // Rationale: docs/job-board-index-notes.md#n124-agedexitrow
+      // Rationale: docs/job-board-index-notes.md#n124
       const agedExitRow = (r: Record<string, unknown>) => {
         const t = tenureDays(r.posted_at, r.first_seen, closedAt);
         return {
@@ -2254,7 +2254,7 @@ async function closeVanishedChunk(
           ...lifecycleFacets(r),
         };
       };
-      // Rationale: docs/job-board-index-notes.md#n536-const-error-agederr-await-insertexits-cl
+      // Rationale: docs/job-board-index-notes.md#n536
       const { error: agedErr } = await insertExits(client, agedRows.map(agedExitRow), s.token);
       if (agedErr) {
         for (const r of agedRows) keep.add(String(r.id));
@@ -2267,7 +2267,7 @@ async function closeVanishedChunk(
       return lapMode || !(liveTitles.has(norm) && recentSuperseded.has(norm)); // superseded repeat within 24h — skip, never on a lap (n1443)
     });
     if (rows.length) {
-      // Rationale: docs/job-board-index-notes.md#n125-closurerows
+      // Rationale: docs/job-board-index-notes.md#n125
       const closureRows = rows.map((r) => ({
         posting_id: r.id,
         source: r.source,
@@ -2275,7 +2275,7 @@ async function closeVanishedChunk(
         company: r.company ?? "",
         title: r.title ?? "",
         category: r.category ?? "other",
-        // Rationale: docs/job-board-index-notes.md#n537-first_seen-r-first_seen-null
+        // Rationale: docs/job-board-index-notes.md#n537
         first_seen: r.first_seen ?? null,
         posted_at: r.posted_at ?? null,
         closed_at: closedAt,
@@ -2283,13 +2283,13 @@ async function closeVanishedChunk(
         suspect: batchSuspect,
         batch_removed: absentInPass,
         batch_live_before: removableBefore,
-        // Rationale: docs/job-board-index-notes.md#n538-absence_basis-lapmode
+        // Rationale: docs/job-board-index-notes.md#n538
         absence_basis: basis ?? (lapMode
           ? (lapBackfillUntil && (missingSinceById.get(String(r.id)) ?? startIso) <= lapBackfillUntil ? "lap_backfill" : "lap")
           : "full_read"),
         ...lifecycleFacets(r),
       }));
-      // Rationale: docs/job-board-index-notes.md#n126-const-error-rawclerr-await-client-from-j
+      // Rationale: docs/job-board-index-notes.md#n126
       const { error: rawClErr } = await client.from("job_board_closures").insert(closureRows);
       const clErr = await settleInsertError(client, "job_board_closures", rawClErr, () => closureRows, CLOSURE_OPTIONAL_COLS, s.token);
       if (clErr) {
@@ -2297,7 +2297,7 @@ async function closeVanishedChunk(
         for (const r of rows) keep.add(String(r.id));
         console.warn(`[JOB-BOARD] closure insert failed for ${s.token} (${rows.length} kept, retried next visit):`, clErr.message?.slice(0, 150));
       }
-      // Rationale: docs/job-board-index-notes.md#n127-removedexitrow
+      // Rationale: docs/job-board-index-notes.md#n127
       const removedExitRow = (r: Record<string, unknown>) => {
         const t = tenureDays(r.posted_at, r.first_seen, closedAt);
         return {
@@ -2336,7 +2336,7 @@ async function closeVanishedChunk(
   return doomed;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1168-function-droptombstones-client-supabasec
+// Rationale: docs/job-board-index-notes.md#n1168
 function dropTombstones(client: SupabaseClient, ids: readonly string[]): void {
   for (let i = 0; i < ids.length; i += 200) {
     waitUntil(Promise.resolve(client.from("job_board_aged_out").delete().in("id", ids.slice(i, i + 200))).then(({ error }) => {
@@ -2345,14 +2345,14 @@ function dropTombstones(client: SupabaseClient, ids: readonly string[]): void {
   }
 }
 
-// Rationale: docs/job-board-index-notes.md#n539-const-fresh_prune_max-_000
+// Rationale: docs/job-board-index-notes.md#n539
 const FRESH_PRUNE_MAX = 15_000;
-// Rationale: docs/job-board-index-notes.md#n1169-const-pass_end_sweep_until_ms-_000
+// Rationale: docs/job-board-index-notes.md#n1169
 const PASS_END_SWEEP_UNTIL_MS = 90_000;
 /** The name-sync lane takes no new board after this, from its own hop's start (S11-133); a board not reached waits a pass. */
 const NAME_SYNC_UNTIL_MS = 90_000;
 
-// Rationale: docs/job-board-index-notes.md#n540-let-chainkeypromise-promise-string-null
+// Rationale: docs/job-board-index-notes.md#n540
 let chainKeyPromise: Promise<string> | null = null;
 function chainKey(): Promise<string> {
   chainKeyPromise ??= (async () => {
@@ -2368,12 +2368,12 @@ const STATUS_MEMO_MS = 30_000;
 let statusMemo: { at: number; text: string } | null = null;
 /** host_sweep without a maintenance credential: one sweep per this gap, arrival to arrival (the cron's is 60 minutes). */
 const HOST_SWEEP_ANON_GAP_MS = 50 * 60_000;
-// Rationale: docs/job-board-index-notes.md#n1171-const-suggest_memo_ms-_000
+// Rationale: docs/job-board-index-notes.md#n1171
 const SUGGEST_MEMO_MS = 60_000;
 let suggestMemo: { at: number; facet: unknown; open: unknown; merged?: ReturnType<typeof mergeCompanyFacet> } | null = null;
 /** company-suggest's employers, one row per employer with its open count; the list resolves names from the same rows. */
 async function suggestEmployers(client: SupabaseClient): Promise<ReturnType<typeof mergeCompanyFacet>> {
-  // Rationale: docs/job-board-index-notes.md#n273-const-data-metarow-await-client-from-job
+  // Rationale: docs/job-board-index-notes.md#n273
   // .88: the two keys this needs, by JSON path, and this isolate's copy for
   // SUGGEST_MEMO_MS -- an autocomplete re-read the whole refresh row per keystroke.
   let suggestV: Record<string, unknown>;
@@ -2392,7 +2392,7 @@ async function suggestEmployers(client: SupabaseClient): Promise<ReturnType<type
   const facet = (Array.isArray(suggestV.companiesFacet) ? suggestV.companiesFacet : []) as Array<{ token?: string; name?: string; count?: number }>;
   const openRaw = suggestV.companiesOpen;
   const openMap = openRaw && typeof openRaw === "object" && !Array.isArray(openRaw) ? openRaw as Record<string, number> : null;
-  // Rationale: docs/job-board-index-notes.md#n541-const-fold
+  // Rationale: docs/job-board-index-notes.md#n541
   const fold = () => {
     return mergeCompanyFacet(
       openMap
@@ -2420,7 +2420,7 @@ const LIVE_KEY_REFUSE: ReadonlySet<string> = new Set([
 const ROUTE_TABLE = withLiveBrands({ ...EMPLOYER_ALIASES, ...ROUTE_BRANDS }, Object.values(EMPLOYER_ALIASES).map((e) => ({ ...e, open: BRAND_MIN_OPEN })), LIVE_KEY_REFUSE);
 let liveRouteAliases: { at: number; aliases: typeof EMPLOYER_ALIASES } | null = null;
 let liveRouteBuilding = false;
-// Rationale: docs/job-board-index-notes.md#n1842-export-function-routealiasesfor-client-s
+// Rationale: docs/job-board-index-notes.md#n1842
 export function routeAliasesFor(client: SupabaseClient): typeof EMPLOYER_ALIASES {
   const now = Date.now();
   const built = liveRouteAliases && now - liveRouteAliases.at < ROUTE_ALIAS_STALE_MS ? liveRouteAliases : null;
@@ -2445,7 +2445,7 @@ function cursorPaged(b: Record<string, unknown>): boolean {
 /** The longest id `exists` reads (S12-123): every posting id is source:token:externalId, well under this. */
 const EXISTS_ID_MAX = 300;
 
-// Rationale: docs/job-board-index-notes.md#n1442-exists-detail-fence
+// Rationale: docs/job-board-index-notes.md#n1442
 function pastFence(r: Record<string, unknown>, cutoffMs: number): boolean {
   const eff = Date.parse(String(r.effective_posted ?? ""));
   return Number.isFinite(eff) && eff < cutoffMs;
@@ -2457,7 +2457,7 @@ async function isMaintenance(req: Request, body: Record<string, unknown>): Promi
   return (await exemptKind(req.headers, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "")) === "service";
 }
 
-// Rationale: docs/job-board-index-notes.md#n1173-async-function-claimrun-client-supabasec
+// Rationale: docs/job-board-index-notes.md#n1173
 async function claimRun(client: SupabaseClient, key: string, holdMs: number): Promise<boolean> {
   const now = new Date().toISOString();
   const { data, error } = await client.from("job_board_meta").update({ v: { at: now }, updated_at: now })
@@ -2468,9 +2468,9 @@ async function claimRun(client: SupabaseClient, key: string, holdMs: number): Pr
   return insErr?.code !== "23505";
 }
 
-// Rationale: docs/job-board-index-notes.md#n050-isingestpaused
+// Rationale: docs/job-board-index-notes.md#n050
 async function isIngestPaused(client: SupabaseClient): Promise<boolean> {
-  // Rationale: docs/job-board-index-notes.md#n542-const-readonce-async-promise-boolean-nul
+  // Rationale: docs/job-board-index-notes.md#n542
   const readOnce = async (): Promise<boolean | null> => {
     try {
       const res = await Promise.race([
@@ -2500,7 +2500,7 @@ const ISOLATE_BORN = Date.now();
 /** W4-2 / SUP-a: a kick that names the refresh_progress stamp it was sent against is admitted only while that stamp stands. */
 const kickStale = (after: string, prog: { updated_at: string } | null) => !!after && Date.parse(prog?.updated_at ?? "") !== Date.parse(after);
 
-// Rationale: docs/job-board-index-notes.md#n1174-function-chainnextslice-hop-number-clien
+// Rationale: docs/job-board-index-notes.md#n1174
 function chainNextSlice(hop: number, client?: SupabaseClient, nextBoards?: number, cas?: { after: string; passEnd?: string }) {
   const url = `${Deno.env.get("SUPABASE_URL")}/functions/v1/job-board`;
   const stamp = async (v: Record<string, unknown>) => {
@@ -2518,7 +2518,7 @@ function chainNextSlice(hop: number, client?: SupabaseClient, nextBoards?: numbe
       await stamp({ outcome: "paused", note: "deliberate stop — ingest_paused is set" });
       return;
     }
-    // Rationale: docs/job-board-index-notes.md#n543-await-stamp-outcome-kicked
+    // Rationale: docs/job-board-index-notes.md#n543
     await stamp({ outcome: "kicked" });
     const key = await chainKey();
     // W4-2: the pass end starts the next pass's hop 0; every other kick is the next hop.
@@ -2573,12 +2573,12 @@ function chainNextSlice(hop: number, client?: SupabaseClient, nextBoards?: numbe
   }));
 }
 
-// Rationale: docs/job-board-index-notes.md#n544-const-slice_stats_write_ms-_000
+// Rationale: docs/job-board-index-notes.md#n544
 
-// Rationale: docs/job-board-index-notes.md#n1843-const-slice_stats_write_ms-_000
+// Rationale: docs/job-board-index-notes.md#n1843
 const SLICE_STATS_WRITE_MS = 5_000;
 
-// Rationale: docs/job-board-index-notes.md#n1175-async-function-stampslicework-client-sup
+// Rationale: docs/job-board-index-notes.md#n1175
 async function stampSliceWork(client: SupabaseClient, inHotPhase: boolean, sliceWallStart: number): Promise<void> {
   const workMs = Date.now() - sliceWallStart;
   const phase = inHotPhase ? "hot" : "cold";
@@ -2586,7 +2586,7 @@ async function stampSliceWork(client: SupabaseClient, inHotPhase: boolean, slice
   const write = (async () => {
     const { data: prev } = await client.from("job_board_meta").select("v").eq("k", "slice_stats").maybeSingle();
     const pv = (prev?.v ?? {}) as { works?: number; workHotEmaMs?: number; workColdEmaMs?: number; build?: unknown; buildSince?: unknown };
-    // Rationale: docs/job-board-index-notes.md#n545-const-key-phase-hot-workhotemams-workcol
+    // Rationale: docs/job-board-index-notes.md#n545
     const key = phase === "hot" ? "workHotEmaMs" : "workColdEmaMs";
     const prevEma = typeof pv[key] === "number" ? pv[key]! : workMs;
     await client.from("job_board_meta").upsert({
@@ -2616,8 +2616,8 @@ function firstSliceOf(pv: { build?: unknown; buildSince?: unknown }, sliceWallSt
   return { build: BUILD_VERSION, buildSince: since };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1176-let-slicebudgetnote-fetched-number-skipp
-// Rationale: docs/job-board-index-notes.md#n546-let-slicebudgetnote-fetched-number-skipp
+// Rationale: docs/job-board-index-notes.md#n1176
+// Rationale: docs/job-board-index-notes.md#n546
 let sliceBudgetNote: { fetched: number; skipped: number; hit: boolean; lastUpsertError: string | null; heapStopped: boolean; wallStopped: boolean; sizeStopped: boolean; boardBudget: number } | null = null;
 // This slice's light re-reads (n081), added to the row's running totals by the recorder.
 let sliceLightReread: LightRereadStats | null = null;
@@ -2625,11 +2625,11 @@ let sliceLightReread: LightRereadStats | null = null;
 let sliceReads = { streamed: 0, bare: 0, rateLimited: [] as string[], rawNoRows: [] as string[], srPartial: [] as string[] };
 // This slice's boards whose feed read but whose rows our database would not read or store (S11-023).
 let sliceDbFailNote: { boards: number; alarm: number } | null = null;
-// Rationale: docs/job-board-index-notes.md#n547-let-currenthop
+// Rationale: docs/job-board-index-notes.md#n547
 let currentHop = 0;
-// Rationale: docs/job-board-index-notes.md#n051-slicestamperror
+// Rationale: docs/job-board-index-notes.md#n051
 let sliceStampError: string | null = null;
-// Rationale: docs/job-board-index-notes.md#n052-traceseq
+// Rationale: docs/job-board-index-notes.md#n052
 let traceSeq = 0;
 // INST: the running slice (set once admitted, cleared at its record), for a shutdown stamp.
 let instSlice = { at: 0, boardsDone: 0, fetched: 0 };
@@ -2652,7 +2652,7 @@ async function breadcrumb(client: SupabaseClient, mark: string, extra?: Record<s
   })().catch(() => { /* never break the thing it measures */ });
   await Promise.race([write, new Promise<void>((r) => setTimeout(r, 600))]);
 }
-// Rationale: docs/job-board-index-notes.md#n1177-async-function-stamppassend-client-supab
+// Rationale: docs/job-board-index-notes.md#n1177
 async function stampPassEnd(client: SupabaseClient, v: Record<string, unknown>): Promise<void> {
   const write = (async () => {
     const { error } = await client.from("job_board_meta").upsert(
@@ -2700,7 +2700,7 @@ async function recordSliceStats(client: SupabaseClient, sliceWallStart: number, 
   instSlice.at = 0;
   const phase = inHotPhase ? "hot" : "cold";
   const mem = memStamp();
-  // Rationale: docs/job-board-index-notes.md#n548-const-write-async
+  // Rationale: docs/job-board-index-notes.md#n548
   const write = (async () => {
     const { data: prevSs } = await client.from("job_board_meta").select("v").eq("k", "slice_stats").maybeSingle();
     const pv = (prevSs?.v ?? {}) as { hotEmaMs?: number; coldEmaMs?: number; slices?: number };
@@ -2744,7 +2744,7 @@ async function recordSliceStats(client: SupabaseClient, sliceWallStart: number, 
   await Promise.race([write, new Promise<void>((res) => setTimeout(res, SLICE_STATS_WRITE_MS))]);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1178-async-function-admitslice
+// Rationale: docs/job-board-index-notes.md#n1178
 async function admitSlice(
   client: SupabaseClient,
   next: RefreshProgress,
@@ -2773,7 +2773,7 @@ async function admitSlice(
 }
 
 async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, boardBudget = MIN_BOARDS_PER_SLICE, after = "", passEndAt = ""): Promise<{ ok: boolean; detail: string }> {
-  // Rationale: docs/job-board-index-notes.md#n1844-if-await-isingestpaused-client
+  // Rationale: docs/job-board-index-notes.md#n1844
   if (await isIngestPaused(client)) {
     return { ok: true, detail: "ingest paused — set job_board_meta.ingest_paused.paused=false to resume" };
   }
@@ -2783,9 +2783,9 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
   if (!force && !after && prog && Date.now() - new Date(prog.updated_at).getTime() < SLICE_LOCK_MS) {
     return { ok: true, detail: "skipped — a slice ran moments ago" };
   }
-  // Rationale: docs/job-board-index-notes.md#n549-const-slicewallstart-date-now
+  // Rationale: docs/job-board-index-notes.md#n549
   const sliceWallStart = Date.now();
-  // Rationale: docs/job-board-index-notes.md#n550-slicestalenote-null
+  // Rationale: docs/job-board-index-notes.md#n550
   sliceStaleNote = null;
   sliceCursorNote = null;
   sliceLightReread = null;
@@ -2793,19 +2793,19 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
   sliceReads = { streamed: 0, bare: 0, rateLimited: [], rawNoRows: [], srPartial: [] };
   const { hotList: HOT_LIST, coldList: COLD_LIST } = await tierLists(client);
   await loadDynamicLight(client); // auto-enrolled giant boards fetch without content
-  // Rationale: docs/job-board-index-notes.md#n551-await-loadoversizeboards-client
+  // Rationale: docs/job-board-index-notes.md#n551
   await loadOversizeBoards(client);
   await seedBoardStamps(client);
   const pv = (prog?.v ?? {}) as { hot?: number; cold?: number; coldDone?: number; failedAcc?: string[]; failedTotal?: number };
   let hot = Math.max(0, Number(pv.hot) || 0);
   let cold = Math.max(0, Number(pv.cold) || 0) % Math.max(1, COLD_LIST.length);
   let coldDone = Math.max(0, Number(pv.coldDone) || 0);
-  // Rationale: docs/job-board-index-notes.md#n552-if-chainhop
+  // Rationale: docs/job-board-index-notes.md#n552
   if (chainHop === 0) {
     const progAge = prog ? Date.now() - new Date(prog.updated_at).getTime() : Infinity;
     const storedDone = hot >= HOT_LIST.length && coldDone >= COLD_SLICES_PER_PASS;
     if (storedDone || progAge > 45 * 60_000) {
-      // Rationale: docs/job-board-index-notes.md#n553-const-diedmidhot-storeddone-hot-hot-hot_
+      // Rationale: docs/job-board-index-notes.md#n553
       const diedMidHot = !storedDone && hot > 0 && hot < HOT_LIST.length;
       if (!diedMidHot) hot = 0;
       coldDone = 0;
@@ -2816,7 +2816,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
 
   const inHotPhase = hot < HOT_LIST.length;
 
-  // Rationale: docs/job-board-index-notes.md#n053-shed-read-timeout
+  // Rationale: docs/job-board-index-notes.md#n053
   const SHED_READ_TIMEOUT = Symbol("shed-read-timeout");
   const shedSignal = await (async () => {
     try {
@@ -2839,7 +2839,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
       return { kind: "unreadable" as const };
     }
   })();
-  // Rationale: docs/job-board-index-notes.md#n055-hotphase
+  // Rationale: docs/job-board-index-notes.md#n055
   const hotPhase = inHotPhase;
   const l1 = hotPhase ? 95_000 : 92_000;
   const l2 = hotPhase ? 150_000 : 125_000;
@@ -2851,23 +2851,23 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
     : 0;
   const shedEma = shedSignal.kind === "ema" ? shedSignal.ms : 0;
   const shedColdSlice = shedLevel === 2 ? 24 : shedLevel === 1 ? 48 : COLD_SLICE;
-  // Rationale: docs/job-board-index-notes.md#n056-effconcurrency
+  // Rationale: docs/job-board-index-notes.md#n056
   const effConcurrency = Math.min(CONCURRENCY, shedLevel === 2 ? 3 : CONCURRENCY);
   // The deep lane is the most expensive work a hop does and the least urgent —
   // it re-pages boards we already carry. It is the first thing to go.
   const effDeepPerSlice = shedLevel === 2 ? 0 : Math.min(DEEP_LANE_TAKE, shedLevel === 1 ? 1 : DEEP_PER_SLICE);
-  // Rationale: docs/job-board-index-notes.md#n057-hotbybudget
+  // Rationale: docs/job-board-index-notes.md#n057
   const hotByBudget = Math.max(1, Math.floor(HOT_POSTING_BUDGET / MAX_POSTINGS_PER_VISIT));
   const effHotSlice = Math.min(shedLevel === 2 ? 3 : shedLevel === 1 ? 5 : HOT_SLICE, hotByBudget);
-  // Rationale: docs/job-board-index-notes.md#n058-effbootstrapperslice
+  // Rationale: docs/job-board-index-notes.md#n058
   const effBootstrapPerSlice = shedLevel === 2 ? 0 : shedLevel === 1 ? 10 : BOOTSTRAP_PER_SLICE;
   const shedRetryPerSlice = shedLevel === 2 ? 0 : shedLevel === 1 ? 2 : RETRY_PER_SLICE;
-  // Rationale: docs/job-board-index-notes.md#n554-const-effstaleperslice-shedlevel-shedlev
+  // Rationale: docs/job-board-index-notes.md#n554
   const effStalePerSlice = shedLevel === 2 ? 0 : shedLevel === 1 ? 1 : STALE_PER_SLICE;
   const shedBootstrapPerSlice = effBootstrapPerSlice;
   const shedDeepPerSlice = effDeepPerSlice;
 
-  // Rationale: docs/job-board-index-notes.md#n059-deeptake
+  // Rationale: docs/job-board-index-notes.md#n059
   const deepTake = shedDeepPerSlice;
   const retryTake = shedRetryPerSlice;
   // The deep take comes out of the bootstrap take, so the lanes ahead of base hold as many boards as before (n426).
@@ -2883,7 +2883,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
     : COLD_LIST.slice(cold, cold + effColdSlice);
   // Rationale: docs/job-board-index-notes.md#n555-let-demandboards-jobsource
   let demandBoards: JobSource[] = [];
-  // Rationale: docs/job-board-index-notes.md#n556-let-demandtaken-string
+  // Rationale: docs/job-board-index-notes.md#n556
   let demandTaken: string[] = [];
   if (!inHotPhase) {
     const sliceTokens = new Set(baseSlice.map((s) => s.token));
@@ -2894,11 +2894,11 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
     demandTaken = demandBoards.map((s) => s.token);
     // Rationale: docs/job-board-index-notes.md#n060-
   }
-  // Rationale: docs/job-board-index-notes.md#n557-let-bootstrapboards-jobsource
+  // Rationale: docs/job-board-index-notes.md#n557
   let bootstrapBoards: JobSource[] = [];
   if (!inHotPhase) {
     try {
-      // Rationale: docs/job-board-index-notes.md#n061-bootstrapviarpc
+      // Rationale: docs/job-board-index-notes.md#n061
       let bootstrapViaRpc = false;
       {
         const rpcAbsent = (e: { code?: string; message?: string } | null | undefined) =>
@@ -2930,7 +2930,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             const takeArgs = { p_n: bootstrapTake, p_skip: [...sliceTokens], p_version: BUILD_VERSION, p_stamp_version: appendDone };
             const take = await client.rpc("bootstrap_queue_take", takeArgs);
             if (take.error) throw take.error;
-            // Rationale: docs/job-board-index-notes.md#n1845-if-commitseed-await-commitseed-catch
+            // Rationale: docs/job-board-index-notes.md#n1845
             if (commitSeed) await commitSeed().catch(() => {});
             const res = take.data as { taken?: string[]; drained?: number; remaining?: number } | null;
             const taken = Array.isArray(res?.taken) ? (res!.taken as string[]) : [];
@@ -2940,7 +2940,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             await client.rpc("bootstrap_queue_stamp", { p_selected: bootstrapBoards.length });
             bootstrapViaRpc = true;
           } catch (e) {
-            // Rationale: docs/job-board-index-notes.md#n558-if-rpcabsent-e-as-code-string
+            // Rationale: docs/job-board-index-notes.md#n558
             if (!rpcAbsent(e as { code?: string; message?: string })) throw e;
           }
         }
@@ -2958,7 +2958,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           queue = seed.queue;
           commitSeed = seed.commit;
         } catch (e) {
-          // Rationale: docs/job-board-index-notes.md#n559-bootstrapappenddone-false
+          // Rationale: docs/job-board-index-notes.md#n559
           bootstrapAppendDone = false;
           console.error(`[JOB-BOARD] bootstrap seed failed (will retry next slice): ${e instanceof Error ? e.message.slice(0, 120) : e}`);
         }
@@ -2972,12 +2972,12 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           .filter((s): s is JobSource => !!s);
       }
       if (queue.length > 0 || bs.version !== BUILD_VERSION) {
-        // Rationale: docs/job-board-index-notes.md#n064-await-client-from-job-board-meta-upsert
+        // Rationale: docs/job-board-index-notes.md#n064
         const { error: bsErr } = await client.from("job_board_meta").upsert(
           {
             k: "bootstrap",
             v: {
-              // Rationale: docs/job-board-index-notes.md#n560-queue-queue-slice-bootstraptake
+              // Rationale: docs/job-board-index-notes.md#n560
               queue: queue.slice(bootstrapTake),
               version: bootstrapAppendDone ? BUILD_VERSION : (bs.version ?? ""),
               lastSlice: {
@@ -3002,9 +3002,9 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
       return (data?.v ?? {}) as Record<string, unknown>;
     } catch { return {}; } // a missing cursor costs one restart, never a failure
   })();
-  // Rationale: docs/job-board-index-notes.md#n561-const-deepcursors-map-string-number-toke
+  // Rationale: docs/job-board-index-notes.md#n561
   const deepCursors: Map<string, number> = tokenMapFromRecord(deepCursorRow);
-  // Rationale: docs/job-board-index-notes.md#n066-deeplaps
+  // Rationale: docs/job-board-index-notes.md#n066
   const deepLaps: Record<string, LapState> = (() => {
     const out: Record<string, LapState> = {};
     const raw = deepCursorRow.__laps;
@@ -3013,7 +3013,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         const o = v as Partial<LapState> | null;
         if (!o || typeof o !== "object") continue;
         if (!Number.isInteger(o.e) || (o.e as number) <= 0) continue;
-        // Rationale: docs/job-board-index-notes.md#n562-if-k-includes-continue
+        // Rationale: docs/job-board-index-notes.md#n562
         if (!k.includes(":")) continue;
         out[k] = {
           e: o.e as number,
@@ -3032,7 +3032,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
   let deepCursorsDirty = false;
   const wdParts: WdParts = { recs: readParts(deepCursorRow.__wdpart), touched: new Set() };
 
-  // Rationale: docs/job-board-index-notes.md#n067-deepboards
+  // Rationale: docs/job-board-index-notes.md#n067
   let deepBoards: JobSource[] = [];
   let deepLane: { at: string; candidates: number; selected: number; visited: number; start: number } | null = null;
   if (!inHotPhase) {
@@ -3044,12 +3044,12 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         deepBoards = picked
           .map((t) => JOB_SOURCES.find((s) => s.token === t))
           .filter((s): s is JobSource => !!s);
-        // Rationale: docs/job-board-index-notes.md#n068-deeplane-at-new-date-toisostring-candi
+        // Rationale: docs/job-board-index-notes.md#n068
         deepLane = { at: new Date().toISOString(), candidates: tokens.length, selected: deepBoards.length, visited: 0, start };
       }
     } catch { /* accelerator only — on any error the cold rotation still reaches every board */ }
   }
-  // Rationale: docs/job-board-index-notes.md#n069-const-data-bfmeta-await-client-from-job
+  // Rationale: docs/job-board-index-notes.md#n069
   const { data: bfMeta } = await client.from("job_board_meta").select("v").eq("k", "board_failures").maybeSingle();
   const bfV = (bfMeta?.v ?? {}) as Partial<BoardFailureState>;
   // Entries an older build keyed by a bare shared token go: their boards are
@@ -3061,7 +3061,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
     firstFailedAt: { ...(bfV.firstFailedAt ?? {}) },
   }, SHARED_TOKENS).state;
 
-  // Rationale: docs/job-board-index-notes.md#n563-let-retryboards-jobsource
+  // Rationale: docs/job-board-index-notes.md#n563
   let retryBoards: JobSource[] = [];
   let retryLane: { at: string; candidates: number; selected: number } | null = null;
   if (!inHotPhase) {
@@ -3079,7 +3079,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
       retryBoards = dueKeys
         .map(boardByKey)
         .filter((s): s is JobSource => !!s);
-      // Rationale: docs/job-board-index-notes.md#n564-retrylane
+      // Rationale: docs/job-board-index-notes.md#n564
       retryLane = {
         at: new Date().toISOString(),
         candidates: Object.keys(boardFailures.failedAt ?? {}).length,
@@ -3087,7 +3087,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
       };
     } catch { /* accelerator only — the rotation still reaches every board if this throws */ }
   }
-  // Rationale: docs/job-board-index-notes.md#n070-const-data-vhmeta-await-client-from-job
+  // Rationale: docs/job-board-index-notes.md#n070
   const { data: vhMeta } = await client.from("job_board_meta").select("v").eq("k", "vendor_breaker").maybeSingle();
   const vhV = (vhMeta?.v ?? {}) as { vendors?: Record<string, { a: number; z: number }>; quarantined?: string[] };
   const vendorPrev: Record<string, { a: number; z: number }> = { ...(vhV.vendors ?? {}) };
@@ -3099,7 +3099,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
   const outageReads: OutageRead[] = [];
   const outageHeld = new Set<string>();
 
-  // Rationale: docs/job-board-index-notes.md#n071-staleboards
+  // Rationale: docs/job-board-index-notes.md#n071
   let staleBoards: JobSource[] = [];
   let staleTries: Map<string, number> = new Map();
   let staleLane: StaleLaneRun | null = null;
@@ -3109,7 +3109,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
       staleTries = readStaleTries(slMeta?.v);
       // By board key since .91 (n428): a shared token's bare entry names no board.
       for (const k of [...staleTries.keys()]) if (SHARED_TOKENS.has(k)) staleTries.delete(k);
-      // Rationale: docs/job-board-index-notes.md#n072-staleexclude
+      // Rationale: docs/job-board-index-notes.md#n072
       const staleExclude = staleExclusion({ oversize: unreadKeys(OVERSIZE_BOARDS), tries: staleTries });
       const askStale = (exclude: readonly string[] | null) => withDeadline(
         client.rpc("get_stalest_boards", { p_limit: STALE_RPC_LIMIT, p_min_age_hours: STALE_LANE_MIN_AGE_H, ...(exclude ? { p_exclude: exclude } : {}) })
@@ -3121,7 +3121,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
       let rpc = await askStale(staleExclude);
       let excluded = staleExclude.length;
       let rpcErr = errOf(rpc);
-      // Rationale: docs/job-board-index-notes.md#n565-if-rpcerr-code-pgrst202
+      // Rationale: docs/job-board-index-notes.md#n565
       if (rpcErr?.code === "PGRST202") {
         console.warn(`[JOB-BOARD] stale lane: get_stalest_boards has no p_exclude arm yet (apply migration 20260909222000) — asking unexcluded (${(rpcErr.message ?? "").slice(0, 120)})`);
         rpc = await askStale(null);
@@ -3152,7 +3152,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           at: new Date().toISOString(),
           rpc: "ok",
           asked: rows.length,
-          // Rationale: docs/job-board-index-notes.md#n566-windowfull-rows-length-stale_rpc_limit-c
+          // Rationale: docs/job-board-index-notes.md#n566
           windowFull: rows.length >= STALE_RPC_LIMIT && classes.unexplained === 0 && staleBoards.length === 0,
           excluded,
           classes,
@@ -3195,10 +3195,10 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
   for (const s of slice) if (s.source === "workable" && WORKABLE_OVERSIZE_HELD.has(s.token)) skipTokens.add(boardKeyOf(s));
   // Rationale: docs/job-board-index-notes.md#n073-the-cursor-rule-advanceprogress-is-shared-w
 
-  // Rationale: docs/job-board-index-notes.md#n567-const-advanceargs
+  // Rationale: docs/job-board-index-notes.md#n567
   const advanceArgs = {
     inHotPhase,
-    // Rationale: docs/job-board-index-notes.md#n568-hotslice-effhotslice
+    // Rationale: docs/job-board-index-notes.md#n568
     hotSlice: effHotSlice,
     baseSliceLen: baseSlice.length,
     coldListLen: COLD_LIST.length,
@@ -3209,12 +3209,12 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
     failedTotal: Number(pv.failedTotal) || 0,
   };
 
-  // Rationale: docs/job-board-index-notes.md#n569-block
+  // Rationale: docs/job-board-index-notes.md#n569
   {
     const { next } = advanceProgress({ prev: progressBefore, ...advanceArgs });
     // SUP-a: the admitted stamp names its hop, so a parent's re-kick can tell its dead child's stamp from a later hop's.
     next.hop = chainHop;
-    // Rationale: docs/job-board-index-notes.md#n074-await-admitslice-client-next-force
+    // Rationale: docs/job-board-index-notes.md#n074
     if (!(await admitSlice(client, next, { force, prog: (prog as { updated_at: string } | null) ?? null }))) {
       return { ok: true, detail: "skipped — a slice was admitted moments ago" };
     }
@@ -3246,10 +3246,10 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
   const failed: string[] = [];
   let sliceTotal = 0;
   let fetchedInSlice = 0;
-  // Rationale: docs/job-board-index-notes.md#n075-inflightreserve
+  // Rationale: docs/job-board-index-notes.md#n075
   let inFlightReserve = 0;
   let boardsDone = 0;
-  // Rationale: docs/job-board-index-notes.md#n570-const-basetokens-new-set-baseslice-map
+  // Rationale: docs/job-board-index-notes.md#n570
   const baseTokens = new Set(baseSlice.map((b) => b.token));
   let baseAttempted = 0;
   // Board keys started or skipped as dormant: the cursor passes a prefix of these (n446).
@@ -3265,7 +3265,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
   const deepTokens = new Set(deepBoards.map((b) => b.token));
   await breadcrumb(client, "slice-start", { boards: queue.length, budget: boardBudget, phase: inHotPhase ? "hot" : "cold", elapsedMs: Date.now() - sliceWallStart });
   const budgetSkipped: string[] = [];
-  // Rationale: docs/job-board-index-notes.md#n571-const-oversized-string
+  // Rationale: docs/job-board-index-notes.md#n571
   const oversized: string[] = [];
   // Written once per slice, and only when the registry actually changed — a
   // permanently oversize board must not cost a meta write every ten minutes.
@@ -3293,9 +3293,9 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         if (outGate.peek(s.source) === "hold") { outageHeld.add(boardKeyOf(s)); baseConsumed.add(boardKeyOf(s)); continue; }
         // Checked before STARTING a board: landed postings, board count, wall and heap defer it; a full reservation waits.
         const gate = canStart(true);
-        // Rationale: docs/job-board-index-notes.md#n076-fetchedinslice-inflightreserve-slic
+        // Rationale: docs/job-board-index-notes.md#n076
         if (gate === "reserve") {
-          // Rationale: docs/job-board-index-notes.md#n077-spins
+          // Rationale: docs/job-board-index-notes.md#n077
           const spins = (yieldsByToken.get(s.token) ?? 0) + 1;
           yieldsByToken.set(s.token, spins);
           if (inFlightReserve === 0 || spins > YIELD_SPIN_LIMIT) {
@@ -3317,7 +3317,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         const outageProbe = outGate.admit(s.source) === "probe";
         const noteRead = (ok: boolean, why = "") => outageReads.push({ vendor: s.source, key: boardKeyOf(s), ok, kind: ok ? null : outageKindOf(why), reason: why || undefined, probe: outageProbe });
         let failReason = "";
-        // Rationale: docs/job-board-index-notes.md#n078-reserve
+        // Rationale: docs/job-board-index-notes.md#n078
         const reserve = inHotPhase || deepTokens.has(s.token) || CAPPED_VISIT_VENDORS.has(s.source) || !!s.pages ? MAX_POSTINGS_PER_VISIT : COLD_BOARD_RESERVE;
         if (baseTokens.has(s.token)) baseAttempted++;
         baseConsumed.add(boardKeyOf(s));
@@ -3364,10 +3364,10 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           } else waits = true;
         }
         if (r) fetchedInSlice += r.jobs.length;
-        // Rationale: docs/job-board-index-notes.md#n079-boardsdone
+        // Rationale: docs/job-board-index-notes.md#n079
         ++boardsDone;
         await breadcrumb(client, "board-fetched", { boardsDone, token: s.token, got: r ? r.jobs.length : 0, fetched: fetchedInSlice, inFlight: inFlightReserve, elapsedMs: Date.now() - sliceWallStart });
-        // Rationale: docs/job-board-index-notes.md#n572-if-deeplane-deeptokens-has-s-token
+        // Rationale: docs/job-board-index-notes.md#n572
         if (deepLane && deepTokens.has(s.token)) deepLane.visited++;
         if (!r) {
           // Rationale: docs/job-board-index-notes.md#n080-failreason-startswith-oversize
@@ -3375,7 +3375,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             noteRead(true); // the vendor answered: too big is an answer
             oversized.push(s.token);
             const mb = Number(failReason.match(/([\d.]+)MB/)?.[1]) || 0;
-            // Rationale: docs/job-board-index-notes.md#n573-if-noteoversize-oversize_boards-s-mb-sha
+            // Rationale: docs/job-board-index-notes.md#n573
             if (noteOversize(OVERSIZE_BOARDS, s, mb, SHARED_TOKENS, undefined, waits ? "wait" : undefined)) oversizeDirty = true;
             budgetSkipped.push(s.token);
             continue;
@@ -3390,7 +3390,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           noteRead(false, failReason);
           failed.push(`${s.name} (vendor${failReason ? `: ${failReason}` : ""})`);
           if (tallied(s)) agedVisits.push({ key: boardKeyOf(s), source: s.source, hot: inHotPhase, bands: null });
-          // Rationale: docs/job-board-index-notes.md#n082-waituntil-promise-resolve-client-from-job-board
+          // Rationale: docs/job-board-index-notes.md#n082
           waitUntil(Promise.resolve(client.from("job_board_board_state").upsert(
             {
               company_token: s.token,
@@ -3416,7 +3416,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           continue;
         }
         noteRead(true);
-        // Rationale: docs/job-board-index-notes.md#n574-const-cursorbefore-deepcursors-get-s-tok
+        // Rationale: docs/job-board-index-notes.md#n574
         const cursorBefore = deepCursors.get(s.token) ?? 0;
         if (typeof r.nextOffset === "number") {
           const prev = cursorBefore;
@@ -3430,12 +3430,12 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         let lapSeen = 0;
         // Rationale: docs/job-board-index-notes.md#t105-88
         const lapKey = `${s.source}:${s.token}`;
-        // Rationale: docs/job-board-index-notes.md#n084-lapopens
+        // Rationale: docs/job-board-index-notes.md#n084
         const lapOpens = cursorBefore === 0 && typeof r.nextOffset === "number" && r.nextOffset > 0;
         if (r.windowed === true && typeof r.nextOffset === "number") {
           let rec: LapState | undefined = deepLaps[lapKey];
           if (lapOpens) {
-            // Rationale: docs/job-board-index-notes.md#n085-rec
+            // Rationale: docs/job-board-index-notes.md#n085
             rec = {
               e: Math.max(Math.floor(Date.now() / 1000) - 1_600_000_000, (rec?.e ?? 0) + 1),
               s: 0, t: startIso, f: 0, t0: Math.max(0, Math.trunc(r.feedTotal ?? 0)),
@@ -3451,7 +3451,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             rec = undefined;
           }
           if (rec) {
-            // Rationale: docs/job-board-index-notes.md#n575-const-reached-typeof-r-endoffset-number
+            // Rationale: docs/job-board-index-notes.md#n575
             const reached = typeof r.endOffset === "number" && r.endOffset > 0
               ? r.endOffset
               : (typeof r.nextOffset === "number" && r.nextOffset > 0 ? r.nextOffset : cursorBefore + r.jobs.length);
@@ -3460,7 +3460,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           if (rec) {
             lapEpoch = rec.e;
             lapSeen = rec.s;
-            // Rationale: docs/job-board-index-notes.md#n086-totalnow
+            // Rationale: docs/job-board-index-notes.md#n086
             // A mid-feed visit on a tenant that states its total only at offset 0 is judged against the lap's t0 (n413).
             const totalNow = lapTotal(r.feedTotal, cursorBefore, rec.t0);
             const totalRef = Math.max(totalNow, 0);
@@ -3474,32 +3474,32 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             }
           }
         } else if (deepLaps[lapKey]) {
-          // Rationale: docs/job-board-index-notes.md#n576-delete-deeplaps-lapkey
+          // Rationale: docs/job-board-index-notes.md#n576
           delete deepLaps[lapKey];
           deepCursorsDirty = true;
         }
-        // Rationale: docs/job-board-index-notes.md#n1179-const-faillap
+        // Rationale: docs/job-board-index-notes.md#n1179
         const failLap = () => {
           const rec = deepLaps[lapKey];
           if (rec && rec.f !== 1) { rec.f = 1; deepCursorsDirty = true; }
         };
         // S14X-063(b): items that all failed to normalise are drift, not an empty board (Ashby and ADP drop unlisted ones by design).
         const unread = r.jobs.length === 0 && s.source !== "ashby" && s.source !== "adp" && rawItemCount(s.source, r.raw) > 0;
-        // Rationale: docs/job-board-index-notes.md#n087-s-source-workday-r-jobs-length
+        // Rationale: docs/job-board-index-notes.md#n087
         if (s.source === "workday" && r.jobs.length > 0) {
           const tenant = s.token.split("~")[0];
           const isSuffixed = (req: string) => {
             const m = /-\d{1,2}$/.exec(req);
             return !!m && /\d{3}/.test(req.slice(0, m.index));
           };
-          // Rationale: docs/job-board-index-notes.md#n577-const-bases-new-set
+          // Rationale: docs/job-board-index-notes.md#n577
           const bases = [...new Set(
             r.jobs.map((j) => j.id.split(":")[2] ?? "")
               .filter(isSuffixed)
               .map((req) => req.replace(/-\d{1,2}$/, ""))
               .filter((base) => /^[A-Za-z0-9_-]+$/.test(base)),
           )];
-          // Rationale: docs/job-board-index-notes.md#n578-if-bases-length-bases-length-try
+          // Rationale: docs/job-board-index-notes.md#n578
           if (bases.length > 0 && bases.length <= 120) try {
             const { data: hits } = await client.from("job_board_postings")
               .select("id")
@@ -3509,7 +3509,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
               .limit(bases.length * 4);
             const held = new Set((hits ?? []).map((h) => String((h as { id: string }).id).split(":")[2] ?? ""));
             if (held.size > 0) {
-              // Rationale: docs/job-board-index-notes.md#n088-suffixedids
+              // Rationale: docs/job-board-index-notes.md#n088
               const suffixedIds = r.jobs
                 .map((j) => j.id)
                 .filter((id) => isSuffixed(id.split(":")[2] ?? ""));
@@ -3529,7 +3529,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             }
           } catch { /* dedupe is an optimisation — the board must still refresh without it */ }
         }
-        // Rationale: docs/job-board-index-notes.md#n579-block
+        // Rationale: docs/job-board-index-notes.md#n579
         {
           const vs = vendorStats.get(s.source) ?? { a: 0, z: 0 };
           vs.a += 1;
@@ -3548,7 +3548,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         }
         const cpu0 = performance.now();
         const descs = new Map<string, string>();
-        // Rationale: docs/job-board-index-notes.md#n580-let-descsdeferred-false
+        // Rationale: docs/job-board-index-notes.md#n580
         let descsDeferred = bareRead;
         if (s.source === "lever") {
           for (const j of (Array.isArray(r.raw) ? r.raw : []) as Array<{ id: string; descriptionPlain?: string; lists?: unknown; additionalPlain?: string }>) {
@@ -3562,10 +3562,10 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           }
         } else if (s.source === "greenhouse" && !isLight(s)) {
           const ghJobs = (r.raw as { jobs?: Array<{ id: number; content?: string }> }).jobs ?? [];
-          // Rationale: docs/job-board-index-notes.md#n581-const-contentchars-ghjobs-reduce-n-j
+          // Rationale: docs/job-board-index-notes.md#n581
           const contentChars = ghJobs.reduce((n, j) => n + (j.content?.length ?? 0), 0);
           if (contentChars >= AUTO_LIGHT_THRESHOLD_CHARS) {
-            // Rationale: docs/job-board-index-notes.md#n089-await-enroldynamiclight-client-s-token
+            // Rationale: docs/job-board-index-notes.md#n089
             if (!await enrolDynamicLight(client, s, `content payload ${(contentChars / 1e6).toFixed(1)}MB >= threshold`)) descsDeferred = true;
           } else {
             for (const j of ghJobs) {
@@ -3580,7 +3580,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             if (text) descs.set(`recruitee:${s.token}:${o.id}`, text.slice(0, STORED_DESC_CAP));
           }
         } else if (s.source === "workable" && !isLight(s)) {
-          // Rationale: docs/job-board-index-notes.md#n582-const-wkjobs-r-raw-as-jobs
+          // Rationale: docs/job-board-index-notes.md#n582
           const wkJobs = (r.raw as { jobs?: Array<{ shortcode?: string; description?: string }> }).jobs ?? [];
           const contentChars = wkJobs.reduce((n, j) => n + (j.description?.length ?? 0), 0);
           if (contentChars >= AUTO_LIGHT_THRESHOLD_CHARS) {
@@ -3590,12 +3590,12 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             for (const [k, v] of listPayloadDescriptions(s, r.raw)) descs.set(k, v);
           }
         } else if (s.source === "pinpoint") {
-          // Rationale: docs/job-board-index-notes.md#n583-for-const-k-v-of-listpayloaddescriptions
+          // Rationale: docs/job-board-index-notes.md#n583
           for (const [k, v] of listPayloadDescriptions(s, r.raw)) descs.set(k, v);
         } else if (s.source === "icims") {
-          // Rationale: docs/job-board-index-notes.md#n584-for-const-k-v-of-listpayloaddescriptions
+          // Rationale: docs/job-board-index-notes.md#n584
           for (const [k, v] of listPayloadDescriptions(s, r.raw)) descs.set(k, v);
-        // Rationale: docs/job-board-index-notes.md#n585-else-if-s-source-personio-typeof
+        // Rationale: docs/job-board-index-notes.md#n585
         } else if (s.source === "personio" && typeof r.raw === "string") {
           for (const block of xmlBlocks(r.raw, "position")) {
             const pid = xmlValue(block, "id");
@@ -3614,13 +3614,13 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           for (const [k, v] of usajobsDescriptions((r.raw as { items?: unknown[] }).items, s.token)) descs.set(k, v.slice(0, STORED_DESC_CAP));
         }
         const clean = (x: string | null | undefined) => (x == null ? null : x.replace(/\u0000/g, ""));
-        // Rationale: docs/job-board-index-notes.md#n586-const-lightdescs-islight-s-descsdeferred
+        // Rationale: docs/job-board-index-notes.md#n586
         const lightDescs = isLight(s) || descsDeferred;
         const rowsById = new Map<string, Record<string, unknown>>();
         const pathPlaced = new Set<string>(); // Workday rows whose place was read off the path (.114)
-        // Rationale: docs/job-board-index-notes.md#n091-schedulewordsbyid
+        // Rationale: docs/job-board-index-notes.md#n091
         const scheduleWordsById = new Map<string, string>();
-        // Rationale: docs/job-board-index-notes.md#n587-const-agedoutids-new-set-string
+        // Rationale: docs/job-board-index-notes.md#n587
         const agedOutIds = new Set<string>();
         // Older roles (n1925): their own table, never a row here.
         const loOn = longOpenOn() && LONG_OPEN_VENDORS.has(s.source), longRows: LongRow[] = [], loNow = Date.now();
@@ -3629,7 +3629,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           // Salary resolves once — vendor text wins, else description mining —
           // and the structured parse feeds the salary-floor filter/benchmarks.
           const salaryText = (clean(j.salary?.slice(0, 200) ?? null) || null) ?? (lightDescs ? null : extractSalary(descs.get(j.id) ?? null));
-          // Rationale: docs/job-board-index-notes.md#n588-if-isdatedbefore-posted-freshcutoffms-ag
+          // Rationale: docs/job-board-index-notes.md#n588
           const lo = loOn && isDatedBefore(posted, freshCutoffMs) ? longOpenRow(j, posted, freshCutoffMs, loNow, lightDescs ? null : (descs.get(j.id) ?? null), s.agency === true) : null;
           if (lo) longRows.push(lo);
           if (isDatedBefore(posted, freshCutoffMs)) { agedOutIds.add(j.id); continue; }
@@ -3644,28 +3644,28 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             id: j.id,
             source: j.source,
             company_token: j.token,
-            // Rationale: docs/job-board-index-notes.md#n589-j-source-oracle-req_key-oraclereqkeyofid
+            // Rationale: docs/job-board-index-notes.md#n589
             ...(j.source === "oracle" ? { req_key: oracleReqKeyOfId(j.id) } : {}),
             company: j.company,
             // One apostrophe in what we store, the one a search folds to (S11-021).
             title: clean(foldApostrophes(j.title.trim()).slice(0, 300)),
             location: clean(foldApostrophes(j.location.trim()).slice(0, 300)),
             country: rowCountry,
-            // Rationale: docs/job-board-index-notes.md#n590-region_code-detectregion-j-location-rowc
+            // Rationale: docs/job-board-index-notes.md#n590
             region_code: detectRegion(j.location, rowCountry),
             remote: j.remote,
             work_mode: j.workMode ?? null,
       employment_type: j.employmentType ?? null,
-            // Rationale: docs/job-board-index-notes.md#n591-agency-s-agency-true
+            // Rationale: docs/job-board-index-notes.md#n591
             agency: s.agency === true,
             department: clean(j.department?.slice(0, 200) ?? null),
             category: j.category,
             posted_at: posted,
             apply_url: j.applyUrl,
-            // Rationale: docs/job-board-index-notes.md#n592-salary-salarytext
+            // Rationale: docs/job-board-index-notes.md#n592
             salary: salaryText,
             ...(() => {
-              // Rationale: docs/job-board-index-notes.md#n092-p
+              // Rationale: docs/job-board-index-notes.md#n092
               const p = parseSalaryStructured(salaryText, j.country ?? detectCountry(j.location), { title: j.title ?? null, description: lightDescs ? null : (descs.get(j.id) ?? null), employmentType: scheduleWordsById.get(j.id) ?? null });
               return {
                 salary_min_annual: p?.annualMin ?? null,
@@ -3687,9 +3687,9 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         const rows = [...rowsById.values()];
         sliceCpuMs += performance.now() - cpu0;
 
-        // Rationale: docs/job-board-index-notes.md#n593-let-boardok-true
+        // Rationale: docs/job-board-index-notes.md#n593
         let boardOk = true;
-        // Rationale: docs/job-board-index-notes.md#n594-type-existingrow
+        // Rationale: docs/job-board-index-notes.md#n594
         type ExistingRow = {
           id: string; missing_since: string | null;
           title?: string | null; location?: string | null; country?: string | null;
@@ -3704,14 +3704,14 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         let missingColUnknown = false; // pre-migration: column absent → legacy single-pass behavior
         // Rationale: docs/job-board-index-notes.md#t105-91
         let regionColUnknown = false;
-        // Rationale: docs/job-board-index-notes.md#n093-lapcolunknown
+        // Rationale: docs/job-board-index-notes.md#n093
         let lapColUnknown = false;
         // XR-1: a USAJOBS row's stored close date, so a read can move it.
         let closesCol = s.source === "usajobs" ? ",closes_at" : "";
         // Who may apply (n1608).
         let whoCol = s.source === "usajobs" ? ",who_may_apply,hiring_paths" : "";
         for (let from = 0; ; from += 1000) {
-          // Rationale: docs/job-board-index-notes.md#n094-res
+          // Rationale: docs/job-board-index-notes.md#n094
           let res = await client
             .from("job_board_postings")
             .select(`id,lap_epoch,missing_since,title,location,country,region_code,apply_url,work_mode,employment_type,remote,salary,agency,first_seen,posted_at,department${closesCol}${whoCol}`)
@@ -3732,7 +3732,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
               .order("id")
               .range(from, from + 999)) as typeof res;
           }
-          // Rationale: docs/job-board-index-notes.md#n595-if-res-error-message-includes-region_cod
+          // Rationale: docs/job-board-index-notes.md#n595
           if (res.error?.message?.includes("region_code")) {
             regionColUnknown = true;
             lapColUnknown = true; // the narrower list below does not carry it
@@ -3743,7 +3743,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
               .order("id")
               .range(from, from + 999)) as typeof res;
           }
-          // Rationale: docs/job-board-index-notes.md#n596-if-res-error-message-includes-agency
+          // Rationale: docs/job-board-index-notes.md#n596
           if (res.error?.message?.includes("agency")) {
             lapColUnknown = true; // as above: this list does not carry it either
             res = (await client
@@ -3774,28 +3774,28 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             title: r.title ?? null, location: r.location ?? null, country: r.country ?? null,
             apply_url: r.apply_url ?? null, work_mode: r.work_mode ?? null,
             remote: r.remote ?? null, salary: r.salary ?? null,
-            // Rationale: docs/job-board-index-notes.md#n095-agency-r-agency-null-employment-type-r-emp
+            // Rationale: docs/job-board-index-notes.md#n095
             agency: r.agency ?? null, employment_type: r.employment_type ?? null,
             region_code: r.region_code ?? null,
-            // Rationale: docs/job-board-index-notes.md#n597-first_seen-r-as-first_seen-string-null
+            // Rationale: docs/job-board-index-notes.md#n597
             first_seen: (r as { first_seen?: string | null }).first_seen ?? null,
             posted_at: r.posted_at ?? null, // the cap floor reads it (n1430)
             department: r.department ?? null, closes_at: r.closes_at ?? null, // the heal and XR-1 patch compare them
             who_may_apply: r.who_may_apply ?? null, hiring_paths: r.hiring_paths ?? null,
-            // Rationale: docs/job-board-index-notes.md#n598-lap_epoch-r-as-lap_epoch-number-null
+            // Rationale: docs/job-board-index-notes.md#n598
             lap_epoch: (r as { lap_epoch?: number | null }).lap_epoch ?? null,
           })));
           if (!page || page.length < 1000) break;
         }
         if (!boardOk) {
           failed.push(`${s.name} (db-read)`);
-          // Rationale: docs/job-board-index-notes.md#n599-faillap
+          // Rationale: docs/job-board-index-notes.md#n599
           failLap();
           // Our read failed, not the vendor's feed (S11-023).
           dbFailedKeys.push(boardKeyOf(s));
           continue;
         }
-        // Rationale: docs/job-board-index-notes.md#n096-servedthisvisit
+        // Rationale: docs/job-board-index-notes.md#n096
         const servedThisVisit = rowsById.size;
         if (s.source === "oracle" && ORACLE_SITE_RANK.has(s.token) && Date.now() >= oracleReqKeyMissingUntil) {
           const myRank = ORACLE_SITE_RANK.get(s.token)!;
@@ -3811,7 +3811,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           const holders = new Map<string, OracleHolderRow[]>();
           const holderRows = new Map<string, Record<string, unknown>>();
           let lookupOk = keys.length > 0;
-          // Rationale: docs/job-board-index-notes.md#n097-holder-keys-per-query
+          // Rationale: docs/job-board-index-notes.md#n097
           const HOLDER_KEYS_PER_QUERY = 100;
           lookup: for (let i = 0; i < keys.length; i += HOLDER_KEYS_PER_QUERY) {
             const chunk = keys.slice(i, i + HOLDER_KEYS_PER_QUERY);
@@ -3852,7 +3852,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             }
           }
           if (lookupOk) {
-            // Rationale: docs/job-board-index-notes.md#n098-windowedread
+            // Rationale: docs/job-board-index-notes.md#n098
             const windowedRead = r.windowed === true;
             const plan = planOracleSubsiteVisit({ token: s.token, rank: myRank, fetched, stored, holders, fullRead: !windowedRead });
             for (const rq of plan.dropReqIds) rowsById.delete(`oracle:${s.token}:${rq}`);
@@ -3860,9 +3860,9 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             if (plan.dropReqIds.size) rows.splice(0, rows.length, ...rows.filter((row) => rowsById.has(String(row.id))));
             const shed = [...plan.shedMineIds, ...plan.shedSiblingIds];
             if (shed.length) {
-              // Rationale: docs/job-board-index-notes.md#n600-const-exitedat-new-date-toisostring
+              // Rationale: docs/job-board-index-notes.md#n600
               const exitedAt = new Date().toISOString();
-              // Rationale: docs/job-board-index-notes.md#n601-const-unread-shed-filter-id-holderrows
+              // Rationale: docs/job-board-index-notes.md#n601
               const unread = shed.filter((id) => !holderRows.has(id));
               for (let i = 0; i < unread.length; i += 200) {
                 const { data: byId, error: byIdErr } = await client
@@ -3913,7 +3913,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         const existing = new Set(missingSinceById.keys());
         const liveIds = new Set(rowsById.keys());
         let newRows = rows.filter((r) => !existing.has(r.id as string));
-        // Rationale: docs/job-board-index-notes.md#n099-newrows-length-0
+        // Rationale: docs/job-board-index-notes.md#n099
         // Tombstoned ids the feed has since re-dated; their tombstones move only after the insert lands.
         // Rationale: docs/job-board-index-notes.md#n412-redated-past-tombstone
         let readmitted: Array<Record<string, unknown>> = [];
@@ -3945,7 +3945,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         }
         const vanishedAll = [...existing].filter((id) => !liveIds.has(id) && (agedOutIds.has(id) || !belowCapFloor(existingById.get(id)?.posted_at, r.capFloor)));
 
-        // Rationale: docs/job-board-index-notes.md#n100-grace-ms
+        // Rationale: docs/job-board-index-notes.md#n100
         const GRACE_MS = 5 * 60 * 1000;
         const RATCHET_MS = 6 * 60 * 60 * 1000;
         const SHRINK_RATIO = 0.6;
@@ -3953,15 +3953,15 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         let vanished: string[];
         const toStamp: string[] = [];
         let toUnstamp: string[] = [];
-        // Rationale: docs/job-board-index-notes.md#n602-const-lapmark-missingcolunknown-lapcolun
+        // Rationale: docs/job-board-index-notes.md#n602
         const lapMark = missingColUnknown || lapColUnknown ? 0 : lapEpoch;
-        // Rationale: docs/job-board-index-notes.md#n101-lapmark-0-faillap
+        // Rationale: docs/job-board-index-notes.md#n101
         if (lapMark === 0) failLap();
         // The one visit per lap that may conclude a posting is gone.
         const lapMode = r.windowed === true && lapProven && lapMark > 0;
-        // Rationale: docs/job-board-index-notes.md#n102-lapbackfilluntil
+        // Rationale: docs/job-board-index-notes.md#n102
         const lapBackfillUntil = lapMode ? (deepLaps[lapKey]?.w0 ?? startIso) : "";
-        // Rationale: docs/job-board-index-notes.md#n603-if-lapmode
+        // Rationale: docs/job-board-index-notes.md#n603
         if (lapMode) {
           const lrec = deepLaps[lapKey];
           if (lrec) {
@@ -3970,14 +3970,14 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             deepCursorsDirty = true; // the receipt must survive the hop, even if no offset moved
           }
         }
-        // Rationale: docs/job-board-index-notes.md#n604-let-absencecount
+        // Rationale: docs/job-board-index-notes.md#n604
         let absenceCount = 0;
         if (missingColUnknown) {
           vanished = vanishedAll; // legacy behavior until the migration applies
           for (const id of vanishedAll) if (!agedOutIds.has(id)) absenceCount++;
         } else {
           const partialRead = r.windowed === true;
-          // Rationale: docs/job-board-index-notes.md#n103-for-const-id-of-vanishedall
+          // Rationale: docs/job-board-index-notes.md#n103
           for (const id of vanishedAll) {
             if (agedOutIds.has(id)) continue;
             if (partialRead && !(lapMode && existingById.get(id)?.lap_epoch !== lapMark)) continue;
@@ -3991,7 +3991,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           }
           // A stamp written since this lap opened is this lap's own first miss, even on a replayed proof (n440).
           const lapOpenMs = lapMode ? Date.parse(deepLaps[lapKey]?.t ?? "") : NaN;
-          // Rationale: docs/job-board-index-notes.md#n104-vanished
+          // Rationale: docs/job-board-index-notes.md#n104
           vanished = [];
           for (const id of vanishedAll) {
             if (agedOutIds.has(id)) { vanished.push(id); continue; } // freshness cap — no grace, no log
@@ -4002,7 +4002,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             else if (!stamp) toStamp.push(id); // first miss — stamp only
             // recent stamp → still in grace, leave as-is
           }
-          // Rationale: docs/job-board-index-notes.md#n105-tounstamp-liveids-filter-id
+          // Rationale: docs/job-board-index-notes.md#n105
           toUnstamp = [...liveIds].filter((id) => {
             const ex = existingById.get(id);
             if (!ex) return false; // inserted this visit — it carries the epoch already
@@ -4021,22 +4021,22 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             .in("id", toUnstamp.slice(i, i + 200));
           if (unErr) {
             console.warn(`[JOB-BOARD] missing-unstamp failed for ${s.token} (harmless until next miss):`, unErr.message?.slice(0, 120));
-            // Rationale: docs/job-board-index-notes.md#n605-if-lapmark-faillap
+            // Rationale: docs/job-board-index-notes.md#n605
             if (lapMark > 0) failLap();
           }
         }
 
-        // Rationale: docs/job-board-index-notes.md#n106-corrections
+        // Rationale: docs/job-board-index-notes.md#n106
         const corrections: Array<Record<string, unknown>> = [];
         // Who may apply lands by its own update, one per value (n1608).
         const whoPatches = new Map<string, string[]>();
-        // Rationale: docs/job-board-index-notes.md#n606-const-changemarks-number
+        // Rationale: docs/job-board-index-notes.md#n606
         const changeMarks: number[] = [];
-        // Rationale: docs/job-board-index-notes.md#n107-derived-not-employer-edits
+        // Rationale: docs/job-board-index-notes.md#n107
         // country too (wave 3, L7-14/L7-15): a COUNTRY_MAP_VERSION change re-derives it on
         // the next read with the location unchanged, and an employer's own move logs as location.
         const DERIVED_NOT_EMPLOYER_EDITS = new Set(["region_code", "country"]);
-        // Rationale: docs/job-board-index-notes.md#n108-vendor-field-first-read
+        // Rationale: docs/job-board-index-notes.md#n108
         const VENDOR_FIELD_FIRST_READ = new Set(["personio:salary"]);
         const OUR_READING_CHANGED = new Set([
           // Remove after 2026-12-31 (n1602): a greenhouse board's own stated pay replaces our mined reading on its first lap.
@@ -4046,12 +4046,12 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         const changeLog: Array<Record<string, unknown>> = [];
         const changeAt = new Date().toISOString();
         let changesDropped = 0;
-        // Rationale: docs/job-board-index-notes.md#n109-changecapat
+        // Rationale: docs/job-board-index-notes.md#n109
         let changeCapAt = -1;
         let changeCapLogAt = -1;
-        // Rationale: docs/job-board-index-notes.md#n607-let-changecutat
+        // Rationale: docs/job-board-index-notes.md#n607
         let changeCutAt = -1;
-        // Rationale: docs/job-board-index-notes.md#n608-const-corrections_per_visit-_000
+        // Rationale: docs/job-board-index-notes.md#n608
         const CORRECTIONS_PER_VISIT = 1_000;
         for (const [id, row] of rowsById) {
           const prev = existingById.get(id);
@@ -4075,7 +4075,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             // S14X-216: so is a value that differs only by HTML entities ('R&amp;D' read as 'R&D').
             if (typeof oldV === "string" && typeof newV === "string" && unescapeEntities(oldV) === unescapeEntities(newV)) return;
             if (changeLog.length >= FIELD_CHANGES_PER_VISIT) {
-              // Rationale: docs/job-board-index-notes.md#n609-if-changecapat-changecapat-corrections-l
+              // Rationale: docs/job-board-index-notes.md#n609
               if (changeCapAt < 0) { changeCapAt = corrections.length; changeCapLogAt = logMark; }
               changesDropped++;
               return;
@@ -4095,7 +4095,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             if (next !== cur) { patch[k] = next ?? null; note(k, cur, next ?? null); }
           };
           // The list's weaker reading never overwrites what the detail sweep filled.
-          // Rationale: docs/job-board-index-notes.md#n419-two-readers-one-posting
+          // Rationale: docs/job-board-index-notes.md#n419
           const listPlaceholder = isPlacelessLocation(row.location as string | null) && !isPlacelessLocation(prev.location as string | null);
           const keepStoredMode = !listMayRewriteMode(s.source, prev as { work_mode?: string | null; location?: string | null; title?: string | null }, row as { location?: string | null; title?: string | null });
           // Vendor-authoritative on every fetch: correct these even to null.
@@ -4103,11 +4103,11 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           if (!listPlaceholder) put("location", row.location, prev.location, false);
           put("apply_url", row.apply_url, prev.apply_url, false);
           put("country", row.country, prev.country, false);
-          // Rationale: docs/job-board-index-notes.md#n110-regioncolunknown
+          // Rationale: docs/job-board-index-notes.md#n110
           if (!regionColUnknown) {
             const nextRegion = ((row as Record<string, unknown>).region_code as string | null) ?? null;
             put("region_code", nextRegion, prev.region_code, false);
-            // Rationale: docs/job-board-index-notes.md#n111-nextregion-null-prev-region-code
+            // Rationale: docs/job-board-index-notes.md#n111
             if (nextRegion === null && prev.region_code != null && (patch.location !== undefined || patch.country !== undefined)) {
               patch.region_code = null;
             }
@@ -4115,22 +4115,22 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           // Stated-only: silence from the vendor must not erase enrichment.
           if (!keepStoredMode) put("work_mode", row.work_mode, prev.work_mode, false);
           put("employment_type", (row as Record<string, unknown>).employment_type, (prev as Record<string, unknown>).employment_type, false);
-          // Rationale: docs/job-board-index-notes.md#n112-nextpay
+          // Rationale: docs/job-board-index-notes.md#n112
           const nextPay = (row.salary ?? null) as string | null;
           const curPay = (prev.salary ?? null) as string | null;
           const payCountry = ((row.country ?? prev.country) ?? null) as string | null;
           const sameMoney = statesTheSameMoney(nextPay, curPay, payCountry);
-          // Rationale: docs/job-board-index-notes.md#n610-const-firstvendorread-curpay-null-nextpa
+          // Rationale: docs/job-board-index-notes.md#n610
           const firstVendorRead = curPay === null && nextPay !== null && VENDOR_FIELD_FIRST_READ.has(`${s.source}:salary`);
           if (sameMoney || firstVendorRead) patch.salary = nextPay;
           else put("salary", row.salary, prev.salary, false);
-          // Rationale: docs/job-board-index-notes.md#n113-patch-salary-undefined
+          // Rationale: docs/job-board-index-notes.md#n113
           const reparse = payToReparse(patch, row.salary, prev.salary);
           if (reparse !== undefined) {
             const rp = parseSalaryStructured(
               reparse,
               (patch.country ?? row.country ?? prev.country) as string | null | undefined,
-              // Rationale: docs/job-board-index-notes.md#n114-title-row-title-as-string-null-null-d
+              // Rationale: docs/job-board-index-notes.md#n114
               { title: (row.title as string | null) ?? null, description: lightDescs ? null : (descs.get(id) ?? null), employmentType: scheduleWordsById.get(id) ?? null },
             );
             patch.salary_min_annual = rp?.annualMin ?? null;
@@ -4138,21 +4138,21 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             patch.salary_period = rp?.period ?? null;
             patch.salary_currency = rp?.currency ?? null;
           }
-          // Rationale: docs/job-board-index-notes.md#n115-nextmode
+          // Rationale: docs/job-board-index-notes.md#n115
           if (typeof row.remote === "boolean" && !keepStoredMode) {
             if (row.remote !== prev.remote) {
               patch.remote = row.remote;
               note("remote", prev.remote, row.remote);
             }
-            // Rationale: docs/job-board-index-notes.md#n1476-const-nextmode-row-as-record-string
+            // Rationale: docs/job-board-index-notes.md#n1476
             const nextMode = ((row as Record<string, unknown>).work_mode ?? null) as string | null;
-            // Rationale: docs/job-board-index-notes.md#n611-if-nextmode-prev-work_mode-patch-work_mo
+            // Rationale: docs/job-board-index-notes.md#n611
             if (nextMode !== prev.work_mode && patch.work_mode === undefined) {
               patch.work_mode = nextMode;
               note("work_mode", prev.work_mode, nextMode);
             }
           }
-          // Rationale: docs/job-board-index-notes.md#n612-if-typeof-row-agency-boolean-typeof
+          // Rationale: docs/job-board-index-notes.md#n612
           if (typeof row.agency === "boolean" && typeof prev.agency === "boolean" && row.agency !== prev.agency) {
             patch.agency = row.agency;
           }
@@ -4175,12 +4175,12 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           // Everything after this index belongs to a patch the cap will drop.
           if (changeCutAt < 0 && corrections.length === CORRECTIONS_PER_VISIT) changeCutAt = changeLog.length;
         }
-        // Rationale: docs/job-board-index-notes.md#n1399-stored-town-refile
+        // Rationale: docs/job-board-index-notes.md#n1399
         for (const p of townRefilePatches(existingRows, rowsById, s.source, !regionColUnknown)) {
           corrections.push(p);
           changeMarks.push(changeLog.length);
         }
-        // Rationale: docs/job-board-index-notes.md#n116-changecapat-0
+        // Rationale: docs/job-board-index-notes.md#n116
         if (changeCapAt >= 0) {
           if (corrections.length > changeCapAt) {
             console.log(`[JOB-BOARD] field-change log filled for ${s.token}: deferring ${corrections.length - changeCapAt} correction(s) to the next rotation visit so their history is not lost`);
@@ -4194,16 +4194,16 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           console.log(`[JOB-BOARD] corrections capped for ${s.token}: applying ${CORRECTIONS_PER_VISIT} of ${corrections.length} (remainder on next rotation visit)`);
           corrections.length = CORRECTIONS_PER_VISIT;
           changeMarks.length = CORRECTIONS_PER_VISIT;
-          // Rationale: docs/job-board-index-notes.md#n613-if-changecutat-changelog-length-changecu
+          // Rationale: docs/job-board-index-notes.md#n613
           if (changeCutAt >= 0) changeLog.length = changeCutAt;
         }
-        // Rationale: docs/job-board-index-notes.md#n117-appliedthrough
+        // Rationale: docs/job-board-index-notes.md#n117
         let appliedThrough = corrections.length;
         for (let i = 0; i < corrections.length; i += 200) {
           const chunk = corrections.slice(i, i + 200);
           const { error: cErr } = await client.rpc("apply_posting_corrections", { p_patches: chunk });
           if (cErr) {
-            // Rationale: docs/job-board-index-notes.md#n614-if-cerr-message-includes-apply_posting_c
+            // Rationale: docs/job-board-index-notes.md#n614
             if (cErr.message?.includes("apply_posting_corrections") || (cErr as { code?: string }).code === "PGRST202") {
               let rowsDone = 0;
               for (const c of chunk) {
@@ -4237,7 +4237,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           else console.log(`[JOB-BOARD] ${s.token}: corrected ${corrections.length} existing rows`);
         }
 
-        // Rationale: docs/job-board-index-notes.md#n118-appliedthrough-corrections-length
+        // Rationale: docs/job-board-index-notes.md#n118
         if (appliedThrough < corrections.length) {
           const keep = appliedThrough > 0 ? (changeMarks[appliedThrough - 1] ?? 0) : 0;
           if (changeLog.length > keep) {
@@ -4261,27 +4261,27 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           }
         }
 
-        // Rationale: docs/job-board-index-notes.md#n119-lapmark-0-for-const-nr-of-newrows
+        // Rationale: docs/job-board-index-notes.md#n119
         if (lapMark > 0) for (const nr of newRows) (nr as Record<string, unknown>).lap_epoch = lapMark;
         for (let i = 0; i < newRows.length; i += 250) {
           let { error } = await client.from("job_board_postings").upsert(newRows.slice(i, i + 250), { onConflict: "id" });
-          // Rationale: docs/job-board-index-notes.md#n615-if-error-message-includes-country
+          // Rationale: docs/job-board-index-notes.md#n615
           if (error?.message?.includes("country")) {
             const stripped = newRows.slice(i, i + 250).map((r) => { const { country: _c, ...rest } = r as Record<string, unknown>; return rest; });
             ({ error } = await client.from("job_board_postings").upsert(stripped, { onConflict: "id" }));
           }
-          // Rationale: docs/job-board-index-notes.md#n616-if-error-message-includes-agency
+          // Rationale: docs/job-board-index-notes.md#n616
           if (error?.message?.includes("agency")) {
-            // Rationale: docs/job-board-index-notes.md#n617-const-stripped-newrows-slice-i-i
+            // Rationale: docs/job-board-index-notes.md#n617
             const stripped = newRows.slice(i, i + 250).map((r) => { const { agency: _a, country: _c, ...rest } = r as Record<string, unknown>; return rest; });
             ({ error } = await client.from("job_board_postings").upsert(stripped, { onConflict: "id" }));
           }
-          // Rationale: docs/job-board-index-notes.md#n618-if-error-message-includes-region_code
+          // Rationale: docs/job-board-index-notes.md#n618
           if (error?.message?.includes("region_code")) {
             const stripped = newRows.slice(i, i + 250).map((r) => { const { region_code: _r, ...rest } = r as Record<string, unknown>; return rest; });
             ({ error } = await client.from("job_board_postings").upsert(stripped, { onConflict: "id" }));
           }
-          // Rationale: docs/job-board-index-notes.md#n619-if-error-message-includes-req_key
+          // Rationale: docs/job-board-index-notes.md#n619
           if (error?.message?.includes("req_key")) {
             const stripped = newRows.slice(i, i + 250).map((r) => { const { req_key: _k, ...rest } = r as Record<string, unknown>; return rest; });
             ({ error } = await client.from("job_board_postings").upsert(stripped, { onConflict: "id" }));
@@ -4317,16 +4317,16 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           );
           if (rdErr) console.warn(`[JOB-BOARD] ${s.token}: re-admitted tombstones not moved (a re-dated row may re-enter once more):`, String(rdErr.message ?? "").slice(0, 120));
         }
-        // Rationale: docs/job-board-index-notes.md#n120-truncatedfetch
+        // Rationale: docs/job-board-index-notes.md#n120
         const truncatedFetch = r.windowed === true;
         if (loOn) waitUntil(syncLongOpen(client, s.source, s.token, longRows, !truncatedFetch && r.jobs.length > 0, loNow)
           .catch((e) => console.warn(`[JOB-BOARD] ${s.token}: older roles not synced:`, String((e as Error)?.message ?? e).slice(0, 120))));
-        // Rationale: docs/job-board-index-notes.md#n1477-const-feed_short_ratio
+        // Rationale: docs/job-board-index-notes.md#n1477
         // Marked, never suppressed. The closure log is the asset that cannot be
         // re-derived; a batch we doubt is still INSERTED, carrying the numbers
         // that produced the doubt so a reader can recompute the decision or
         // overturn it. Exclusion happens at READ time, in the estimator.
-        // Rationale: docs/job-board-index-notes.md#n1478-const-feed_short_ratio
+        // Rationale: docs/job-board-index-notes.md#n1478
         const FEED_SHORT_RATIO = 0.6;
         let removableBefore = 0; // = existing.size minus this pass's freshness-cap age-outs
         for (const id of existing) if (!agedOutIds.has(id)) removableBefore += 1;
@@ -4336,7 +4336,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         const servedInPass = lapMode ? lapSeen : r.jobs.length;
         const shareImplausible = absentInPass > Math.max(5, 0.30 * removableBefore);
         const feedCameBackShort = servedInPass < FEED_SHORT_RATIO * removableBefore;
-        // Rationale: docs/job-board-index-notes.md#n121-batchsuspect
+        // Rationale: docs/job-board-index-notes.md#n121
         const batchSuspect = shareImplausible && feedCameBackShort;
         if ((!truncatedFetch || lapMode) && (batchSuspect || (shareImplausible && vanished.length))) {
           console.warn(
@@ -4347,7 +4347,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
               : "feed served a full list, so this reads as a real takedown — logged unmarked"),
           );
         }
-        // Rationale: docs/job-board-index-notes.md#n620-if-vanished-length-truncatedfetch-lapmod
+        // Rationale: docs/job-board-index-notes.md#n620
         if (vanished.length && (!truncatedFetch || lapMode)) {
           const closedAt = new Date().toISOString();
           // Rationale: docs/job-board-index-notes.md#n1440-lap-live-titles
@@ -4355,7 +4355,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             [...rowsById.values(), ...(lapMode ? [...existingById.values()].filter((ex) => ex.lap_epoch === lapMark && !ex.missing_since && !agedOutIds.has(ex.id)) : [])]
               .map((r) => normalizeCloseTitle(String(r.title ?? ""), lapMode ? String(r.location ?? "") : undefined)).filter(Boolean),
           );
-          // Rationale: docs/job-board-index-notes.md#n621-let-recentsuperseded-new-set-string
+          // Rationale: docs/job-board-index-notes.md#n621
           let recentSuperseded = new Set<string>();
           if (!lapMode) try {
             const { data: recent } = await client
@@ -4375,7 +4375,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             });
           }
         } else if (vanished.length) {
-          // Rationale: docs/job-board-index-notes.md#n622-const-aged-vanished-filter-id-agedoutids
+          // Rationale: docs/job-board-index-notes.md#n622
           const aged = vanished.filter((id) => agedOutIds.has(id));
           const closedAt = new Date().toISOString();
           for (let i = 0; i < aged.length; i += 200) {
@@ -4392,14 +4392,14 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         }
         okKeys.push(boardKeyOf(s));
         if (s.source === "usajobs") fedRead = addFederal(fedRead, rows, existingById, !!whoCol);
-        // Rationale: docs/job-board-index-notes.md#n623-if-clearoversize-oversize_boards-s-share
+        // Rationale: docs/job-board-index-notes.md#n623
         // D7: a board read without its details stays registered, marked bare, so the description sweep goes straight to the filler.
         if (bareRead ? noteOversize(OVERSIZE_BOARDS, s, Number(failReason.match(/([\d.]+)MB/)?.[1]) || 0, SHARED_TOKENS, undefined, "bare") : clearOversize(OVERSIZE_BOARDS, s, SHARED_TOKENS)) oversizeDirty = true;
         // WB-INST (n1605).
         if (bareRead) { OVERSIZE_READS.set(boardKeyOf(s), { got: r.jobs.length, inWindow: rows.length, at: new Date().toISOString() }); oversizeDirty = true; }
-        // Rationale: docs/job-board-index-notes.md#n624-try
+        // Rationale: docs/job-board-index-notes.md#n624
         try {
-          // Rationale: docs/job-board-index-notes.md#n625-const-stamptotal-stampfeedtotal-r-feedto
+          // Rationale: docs/job-board-index-notes.md#n625
           const stampTotal = stampFeedTotal(r.feedTotal, cursorBefore, deepLaps[lapKey]?.t0);
           // The board's own key, and the bare token too on a shared one (n428).
           let { error: stampErr } = await client.from("job_board_verifications").upsert(
@@ -4423,7 +4423,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
 
         // Rationale: docs/job-board-index-notes.md#n128-
         {
-          // Rationale: docs/job-board-index-notes.md#n129-livecount
+          // Rationale: docs/job-board-index-notes.md#n129
           let liveCount = 0;
           for (const row of rows) {
             const posted = row.posted_at ? Date.parse(String(row.posted_at)) : NaN;
@@ -4442,13 +4442,13 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             observed_at: new Date().toISOString(),
             live_count: liveCount,
             stored_count: storedCount,
-            // Rationale: docs/job-board-index-notes.md#n130-feed-total-derived-feed-total-sources-has-s-sou
+            // Rationale: docs/job-board-index-notes.md#n130
             feed_total: DERIVED_FEED_TOTAL_SOURCES.has(s.source)
               ? null
               // The lap's stated count (n1607).
               : s.source === "usajobs" ? federalFeedTotal(deepLaps[lapKey]?.t0, r.feedTotal)
               : (typeof r.feedTotal === "number" && Number.isFinite(r.feedTotal) && r.feedTotal > 0 ? r.feedTotal : null),
-            // Rationale: docs/job-board-index-notes.md#n131-state-r-windowed-true
+            // Rationale: docs/job-board-index-notes.md#n131
             state: r.windowed === true
               ? "truncated"
               : (servedThisVisit === 0 ? (existingById.size > 0 ? "dark" : "empty") : "ok"),
@@ -4461,13 +4461,13 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             }).catch(() => {}));
         }
         sliceTotal += rows.length;
-        // Rationale: docs/job-board-index-notes.md#n626-await-breadcrumb-client-board-stored-boa
+        // Rationale: docs/job-board-index-notes.md#n626
         await breadcrumb(client, "board-stored", { boardsDone, token: s.token, rows: rows.length, fetched: fetchedInSlice });
       }
     }),
   );
 
-  // Rationale: docs/job-board-index-notes.md#n132-slicebudgetnote-fetched-fetchedinslice-ski
+  // Rationale: docs/job-board-index-notes.md#n132
   sliceBudgetNote = { fetched: fetchedInSlice, skipped: budgetSkipped.length, hit: budgetSkipped.length > 0, lastUpsertError, heapStopped, wallStopped, sizeStopped, boardBudget };
   if (budgetSkipped.length) console.warn(`[JOB-BOARD] slice budget hit: ${fetchedInSlice} postings fetched, ${budgetSkipped.length} board(s) deferred to next pass`);
   if (oversized.length) console.warn(`[JOB-BOARD] byte budget: ${oversized.length} board(s) over ${MAX_RESPONSE_BYTES} bytes and deferred — ${oversized.slice(0, 10).join(", ")}`);
@@ -4476,10 +4476,10 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
   await breadcrumb(client, "loop-done", { boardsDone, fetched: fetchedInSlice, skipped: budgetSkipped.length, heapStopped, wallStopped, sizeStopped, elapsedMs: Date.now() - sliceWallStart });
   await stampSliceWork(client, inHotPhase, sliceWallStart);
 
-  // Rationale: docs/job-board-index-notes.md#n133-failedacc
+  // Rationale: docs/job-board-index-notes.md#n133
   const failedAcc = [...(Array.isArray(pv.failedAcc) ? pv.failedAcc : []), ...failed].slice(-120);
   const failedTotal = (Number(pv.failedTotal) || 0) + failed.length;
-  // Rationale: docs/job-board-index-notes.md#n627-const-next-progressafter-wrapped-advance
+  // Rationale: docs/job-board-index-notes.md#n627
   const { next: progressAfter, wrapped } = advanceProgress({
     prev: { ...progressBefore, failedAcc, failedTotal },
     ...advanceArgs,
@@ -4493,16 +4493,16 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
   }
   cold = progressAfter.cold;
   coldDone = progressAfter.coldDone;
-  // Rationale: docs/job-board-index-notes.md#n628-if-wrapped
+  // Rationale: docs/job-board-index-notes.md#n628
   if (wrapped) {
-    // Rationale: docs/job-board-index-notes.md#n134-const-data-prevrot-error-prevroterr-awa
+    // Rationale: docs/job-board-index-notes.md#n134
     const { data: prevRot, error: prevRotErr } = await client.from("job_board_meta")
       .select("v").eq("k", "cold_rotation").maybeSingle();
     if (prevRotErr) {
       console.error(`[JOB-BOARD] cold_rotation pre-wrap read failed (${prevRotErr.code ?? ""} ${String(prevRotErr.message ?? "").slice(0, 100)}) — this wrap's duration will not be stamped`);
     }
     const prevAt = Date.parse(String((prevRot?.v as { completedAt?: string } | null)?.completedAt ?? ""));
-    // Rationale: docs/job-board-index-notes.md#n629-const-rawwrap-number-isfinite-prevat-mat
+    // Rationale: docs/job-board-index-notes.md#n629
     const rawWrap = Number.isFinite(prevAt) ? Math.round((Date.now() - prevAt) / 60_000) : 0;
     const wrapMin = !prevRotErr && rawWrap >= 1 ? rawWrap : null;
     await client.from("job_board_meta").upsert(
@@ -4544,7 +4544,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
 
   // Rationale: docs/job-board-index-notes.md#n135-
   {
-    // Rationale: docs/job-board-index-notes.md#n630-const-budgetskippedset-new-set-budgetski
+    // Rationale: docs/job-board-index-notes.md#n630
     const budgetSkippedSet = new Set(budgetSkipped);
     // BY BOARD KEY (n417): on a shared token the twin that read no longer
     // clears the failing twin's streak. The deferral sets stay token-keyed.
@@ -4596,7 +4596,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
       );
       if (deepCursorsDirty || deepLane || wdParts.touched.size) {
         let partsOut = (deepCursorRow.__wdpart ?? {}) as Record<string, PartitionRecord>;
-        // Rationale: docs/job-board-index-notes.md#n136-lapcutoff
+        // Rationale: docs/job-board-index-notes.md#n136
         const lapCutoff = Date.now() - 45 * 86_400_000;
         const lapsOut: Record<string, LapState> = {};
         for (const [tok, rec] of Object.entries(deepLaps)) {
@@ -4604,7 +4604,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           if (Number.isFinite(t) && t < lapCutoff) continue;
           lapsOut[tok] = rec;
         }
-        // Rationale: docs/job-board-index-notes.md#n137-try
+        // Rationale: docs/job-board-index-notes.md#n137
         try {
           const { data: fresh } = await client.from("job_board_meta").select("v").eq("k", "deep_cursor").maybeSingle();
           const fv = fresh?.v as Record<string, unknown> | null | undefined;
@@ -4619,7 +4619,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
               if ((o.e as number) > mine.e) { lapsOut[k] = o as LapState; continue; }
               if ((o.e as number) === mine.e && o.f === 1) mine.f = 1;
             }
-            // Rationale: docs/job-board-index-notes.md#n631-block
+            // Rationale: docs/job-board-index-notes.md#n631
           }
         } catch { /* fold is best-effort; the write below still lands */ }
         partsOut = { ...partsOut };
@@ -4631,7 +4631,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
     }
     // BREAKER-1219: a board held for its vendor's outage was not tried.
     if (outageHeld.size) staleBoards = staleBoards.filter((s) => !outageHeld.has(boardKeyOf(s)));
-    // Rationale: docs/job-board-index-notes.md#n138-stalelane
+    // Rationale: docs/job-board-index-notes.md#n138
     if (staleLane) {
       try {
         // A 429 deferral and a feed that normalised nothing were tried: they count toward STALE_TRIES_MAX.
@@ -4653,7 +4653,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
     }
   }
 
-  // Rationale: docs/job-board-index-notes.md#n632-if-vendorstats-size-quarantinedvendors-s
+  // Rationale: docs/job-board-index-notes.md#n632
   if (vendorStats.size > 0 || quarantinedVendors.size > 0 || outageReads.length > 0 || outageAtStart.size > 0 || Object.keys(outagePrev.windows).length > 0) {
     const merged: Record<string, { a: number; z: number }> = {};
     const names = new Set([...Object.keys(vendorPrev), ...vendorStats.keys()]);
@@ -4682,7 +4682,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
   }
 
   if (passDone) {
-    // Rationale: docs/job-board-index-notes.md#n633-const-passendstartedat-new-date-toisostr
+    // Rationale: docs/job-board-index-notes.md#n633
     const passEndStartedAt = new Date().toISOString();
     const ctx: PassEndCtx = { startedAt: passEndStartedAt, hop: chainHop, refreshedAt: startIso, freshCutoffMs, failedSources: failedAcc, failedCount: failedTotal };
     const { error: ctxErr } = await client.from("job_board_meta").upsert({ k: "pass_end_ctx", v: ctx, updated_at: passEndStartedAt }, { onConflict: "k" });
@@ -4696,9 +4696,9 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
     return { ok: true, detail: `pass complete — cold rotation at ${cold}/${COLD_LIST.length}; the pass-end tail runs as its own hops from "${PASS_END_STEPS[0]}"${lastUpsertError ? ` — last upsert error: ${String(lastUpsertError).slice(0, 120)}` : ""}` };
   }
 
-  // Rationale: docs/job-board-index-notes.md#n166-await-maybekickmaintenance-client
+  // Rationale: docs/job-board-index-notes.md#n166
   await maybeKickMaintenance(client);
-  // Rationale: docs/job-board-index-notes.md#n634-if-chainhop-chain_cap-chainnextslice-cha
+  // Rationale: docs/job-board-index-notes.md#n634
   if (chainHop < CHAIN_CAP) chainNextSlice(chainHop, client, Math.min(MAX_BOARDS_PER_SLICE, boardBudget + BOARDS_RAMP_STEP));
   const phase = inHotPhase ? `hot ${Math.min(hot, HOT_LIST.length)}/${HOT_LIST.length}` : `cold slice ${coldDone}/${COLD_SLICES_PER_PASS} (rotation ${cold}/${COLD_LIST.length})`;
   await recordSliceStats(client, sliceWallStart, inHotPhase);
@@ -4851,7 +4851,7 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
     if (sErr) console.warn("[JOB-BOARD] pool sample failed (non-fatal):", sErr.message?.slice(0, 140));
     else console.log(`[JOB-BOARD] pool sample recorded: serving=${sampled}`);
 
-    // Rationale: docs/job-board-index-notes.md#n140-const-data-flow-error-ferr-await-client
+    // Rationale: docs/job-board-index-notes.md#n140
     const { data: flow, error: fErr } = await client.rpc("get_board_flow", { p_hours: 24 });
     if (fErr) console.warn("[JOB-BOARD] board flow cache failed (non-fatal):", fErr.message?.slice(0, 140));
     else {
@@ -4865,11 +4865,11 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
     }
   }
 
-  // Rationale: docs/job-board-index-notes.md#n141-const-data-facets-error-facetserr-await
+  // Rationale: docs/job-board-index-notes.md#n141
   const { data: facets, error: facetsErr } = await client.rpc("refresh_job_board_facets");
   let f = (facets ?? {}) as Record<string, unknown>;
   const facetsOk = !facetsErr && !!f.total;
-  // Rationale: docs/job-board-index-notes.md#n142-facetscarried
+  // Rationale: docs/job-board-index-notes.md#n142
   let facetsCarried = false;
   // When the carried counts were counted, not when this pass ran (facet-carry.ts).
   let facetsCountedAt: string | null = null;
@@ -4887,11 +4887,11 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
         total: pv.total,
         companiesFacet: pv.companiesFacet ?? [],
         categoriesFacet: pv.categoriesFacet ?? {},
-        // Rationale: docs/job-board-index-notes.md#n143-pv-companiesopen-typeof-pv-companiesopen
+        // Rationale: docs/job-board-index-notes.md#n143
         ...(pv.companiesOpen && typeof pv.companiesOpen === "object"
           ? { companiesOpen: pv.companiesOpen, companiesOpenCount: pv.companiesOpenCount }
           : {}),
-        // Rationale: docs/job-board-index-notes.md#n635-pv-sourcesfacet-typeof-pv-sourcesfacet-o
+        // Rationale: docs/job-board-index-notes.md#n635
         ...(pv.sourcesFacet && typeof pv.sourcesFacet === "object" && !Array.isArray(pv.sourcesFacet)
           ? { sourcesFacet: pv.sourcesFacet }
           : {}),
@@ -4899,20 +4899,20 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
       facetsCarried = true;
       facetsCountedAt = carriedCountsAt(pv);
     } else {
-      // Rationale: docs/job-board-index-notes.md#n636-return-ok-true-detail-pass-complete
+      // Rationale: docs/job-board-index-notes.md#n636
       return { ok: true, detail: `pass complete but facets RPC unavailable (${facetsErr?.message ?? "empty result"}) and no previous facets to carry` };
     }
   }
   let companies = Array.isArray(f.companiesFacet) ? f.companiesFacet : [];
 
-  // Rationale: docs/job-board-index-notes.md#n144-try
+  // Rationale: docs/job-board-index-notes.md#n144
   try {
     const ranks = Object.fromEntries(ORACLE_SITE_RANK);
     const rankJson = JSON.stringify(ranks);
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rankJson));
     const rankHash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
     const { data: rankRow } = await client.from("job_board_meta").select("v").eq("k", "oracle_site_rank").maybeSingle();
-    // Rationale: docs/job-board-index-notes.md#n637-const-rankstored-rankrow-v-null-as
+    // Rationale: docs/job-board-index-notes.md#n637
     const rankStored = (rankRow?.v ?? null) as { hash?: string; version?: string } | null;
     if (rankStored?.hash !== rankHash || rankStored?.version !== BUILD_VERSION) {
       await client.from("job_board_meta").upsert(
@@ -4928,7 +4928,7 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
   const { data: hwRow } = await client.from("job_board_meta").select("v").eq("k", "catalog_highwater").maybeSingle();
   const highwater = Number((hwRow?.v as { size?: number } | null)?.size) || 0;
   if (!facetsOk) {
-    // Rationale: docs/job-board-index-notes.md#n638-console-warn-job-board-orphan-prune
+    // Rationale: docs/job-board-index-notes.md#n638
     console.warn("[JOB-BOARD] orphan prune SKIPPED: facets carried, not computed — no deletions from a stale company list");
   } else if (JOB_SOURCES.length < highwater) {
     console.warn(`[JOB-BOARD] orphan prune SKIPPED: bundle catalog ${JOB_SOURCES.length} < high-water ${highwater} — stale deploy must not wipe newer boards`);
@@ -4964,11 +4964,11 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
     await breadcrumb(client, "pass-end-pruned", { orphans: orphanTokens.length, twinsLogged, heldLogged, elapsedMs: Date.now() - sliceWallStart });
   }
 
-  // Rationale: docs/job-board-index-notes.md#n149-coverage
+  // Rationale: docs/job-board-index-notes.md#n149
   const coverage = await (async () => {
-    // Rationale: docs/job-board-index-notes.md#n639-const-freshiso-new-date-date-now
+    // Rationale: docs/job-board-index-notes.md#n639
     const freshIso = new Date(Date.now() - FRESH_WINDOW_DAYS * 86_400_000).toISOString();
-    // Rationale: docs/job-board-index-notes.md#n150-coveragefailed
+    // Rationale: docs/job-board-index-notes.md#n150
     const coverageFailed: string[] = [];
     const one = async (col: string, op: "not.is.null" | "neq.unspecified") => {
       const q = client.from("job_board_postings").select("id", { count: "exact", head: true })
@@ -4989,7 +4989,7 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
         return c && typeof c === "object" ? c as Record<string, unknown> : null;
       } catch { return null; }
     })();
-    // Rationale: docs/job-board-index-notes.md#n151-try
+    // Rationale: docs/job-board-index-notes.md#n151
     try {
       const { data: fcRaw, error: fcErr } = await client.rpc("get_filter_coverage");
       const fc = fcRaw as Record<string, unknown> | null;
@@ -4997,7 +4997,7 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
         const open = fc.open as number;
         const frac = (n: unknown) => (typeof n === "number" ? Math.round((n / open) * 1000) / 1000 : null);
         const prevCov = (prevCoverage ?? {}) as Record<string, unknown>;
-        // Rationale: docs/job-board-index-notes.md#n640-const-keep-name-string
+        // Rationale: docs/job-board-index-notes.md#n640
         const keep = (name: string) => {
           const f = frac(fc[name]);
           if (f !== null) return f;
@@ -5014,12 +5014,12 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
           // The five that were pinned constants until this scan existed.
           payBasis: keep("payBasis"),
           hasStatedPay: keep("hasStatedPay"),
-          // Rationale: docs/job-board-index-notes.md#n641-salarytext-keep-salarytext
+          // Rationale: docs/job-board-index-notes.md#n641
           salaryText: keep("salaryText"),
           maxYears: keep("maxYears"),
           department: keep("department"),
           employmentType: keep("employmentType"),
-          // Rationale: docs/job-board-index-notes.md#n152-annualwithouttext-typeof-fc-annual-without-text
+          // Rationale: docs/job-board-index-notes.md#n152
           annualWithoutText: typeof fc.annual_without_text === "number" ? fc.annual_without_text : null,
           ...(coverageFailed.length ? { staleParts: coverageFailed } : {}),
         };
@@ -5027,21 +5027,21 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
       if (fcErr) {
         console.warn(`[JOB-BOARD] get_filter_coverage unavailable (${fcErr.code ?? ""} ${String(fcErr.message ?? "").slice(0, 80)}) — falling back to per-column counts`);
       }
-      // Rationale: docs/job-board-index-notes.md#n153-const-count-open-await-client-from-job-b
+      // Rationale: docs/job-board-index-notes.md#n153
       const { count: open } = await client.from("job_board_postings")
         .select("id", { count: "exact", head: true }).is("missing_since", null)
         .gte("effective_posted", new Date(Date.now() - FRESH_WINDOW_DAYS * 86_400_000).toISOString());
       if (!open) return undefined;
-      // Rationale: docs/job-board-index-notes.md#n154-const-sal-wm-exp-ctry-await-promise-all
+      // Rationale: docs/job-board-index-notes.md#n154
       const [sal, wm, exp, ctry] = await Promise.all([
         one("salary_rank_usd", "not.is.null"),
         one("work_mode", "not.is.null"),
         one("experience_band", "neq.unspecified"),
-        // Rationale: docs/job-board-index-notes.md#n155-one-country-not-is-null
+        // Rationale: docs/job-board-index-notes.md#n155
         one("country", "not.is.null"),
       ]);
       const frac = (n: number | null) => (n === null ? null : Math.round((n / open) * 1000) / 1000);
-      // Rationale: docs/job-board-index-notes.md#n642-const-prevcov-prevcoverage-as-record-str
+      // Rationale: docs/job-board-index-notes.md#n642
       const prevCov = (prevCoverage ?? {}) as Record<string, unknown>;
       const keep = (name: string, n: number | null) => {
         const f = frac(n);
@@ -5052,7 +5052,7 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
       if (coverageFailed.length) {
         console.warn(`[JOB-BOARD] filter coverage carried forward for: ${coverageFailed.join(", ")}`);
       }
-      // Rationale: docs/job-board-index-notes.md#n643-const-carrylive-name-string
+      // Rationale: docs/job-board-index-notes.md#n643
       const carryLive = (name: string) => {
         const old = (prevCoverage ?? {} as Record<string, unknown>)[name];
         if (typeof old === "number") { coverageFailed.push(name); return old; }
@@ -5066,16 +5066,16 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
         country: keep("country", ctry),
         payBasis: carryLive("payBasis"),
         hasStatedPay: carryLive("hasStatedPay"),
-        // Rationale: docs/job-board-index-notes.md#n644-salarytext-carrylive-salarytext
+        // Rationale: docs/job-board-index-notes.md#n644
         salaryText: carryLive("salaryText"),
         maxYears: carryLive("maxYears"),
         department: carryLive("department"),
         employmentType: carryLive("employmentType"),
-        // Rationale: docs/job-board-index-notes.md#n645-annualwithouttext-carrylive-annualwithou
+        // Rationale: docs/job-board-index-notes.md#n645
         annualWithoutText: carryLive("annualWithoutText"),
         ...(coverageFailed.length ? { staleParts: coverageFailed } : {}),
       };
-      // Rationale: docs/job-board-index-notes.md#n646-catch-return-undefined
+      // Rationale: docs/job-board-index-notes.md#n646
     } catch { return undefined; }
   })();
 
@@ -5086,47 +5086,47 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
     // How many actually failed, versus how many fit in the sample above.
     failedCount: failedTotal,
     companiesFacet: companies,
-    // Rationale: docs/job-board-index-notes.md#n156-f-companiesopen-typeof-f-companiesopen
+    // Rationale: docs/job-board-index-notes.md#n156
     ...(f.companiesOpen && typeof f.companiesOpen === "object" ? { companiesOpen: f.companiesOpen } : {}),
     ...(typeof f.companiesOpenCount === "number" ? { companiesOpenCount: f.companiesOpenCount } : {}),
     categoriesFacet: f.categoriesFacet ?? {},
-    // Rationale: docs/job-board-index-notes.md#n647-f-sourcesfacet-typeof-f-sourcesfacet-obj
+    // Rationale: docs/job-board-index-notes.md#n647
     ...(f.sourcesFacet && typeof f.sourcesFacet === "object" && !Array.isArray(f.sourcesFacet)
       ? { sourcesFacet: f.sourcesFacet }
       : {}),
-    // Rationale: docs/job-board-index-notes.md#n157-coverage-coverage-coverage-at-st
+    // Rationale: docs/job-board-index-notes.md#n157
     ...(coverage ? { coverage: { ...coverage, at: startIso } } : {}),
-    // Rationale: docs/job-board-index-notes.md#n648-facetscarried-facetscarried-true
+    // Rationale: docs/job-board-index-notes.md#n648
     ...(facetsCarried ? { facetsCarried: true } : {}),
     // When those carried counts were counted, so the next carry keeps it (facet-carry.ts).
     ...(facetsCarried ? { facetsCarriedAt: facetsCountedAt ?? startIso } : {}),
     refreshedAt: startIso,
   };
   await client.from("job_board_meta").upsert({ k: "refresh", v, updated_at: new Date().toISOString() }, { onConflict: "k" });
-  // Rationale: docs/job-board-index-notes.md#n158-vhead
+  // Rationale: docs/job-board-index-notes.md#n158
   const vHead = {
     total: v.total,
     boards: v.boards,
     failedSources: v.failedSources,
     failedCount: v.failedCount,
     categoriesFacet: v.categoriesFacet,
-    // Rationale: docs/job-board-index-notes.md#n159-coverage-coverage-coverage-tracke
+    // Rationale: docs/job-board-index-notes.md#n159
     ...(coverage ? { coverage: { ...coverage, tracked: v.total, at: v.refreshedAt } } : {}),
-    // Rationale: docs/job-board-index-notes.md#n649-facetscarried-facetscarried-true-facetsc
+    // Rationale: docs/job-board-index-notes.md#n649
     ...(facetsCarried ? { facetsCarried: true, facetsCarriedAt: facetsCountedAt ?? v.refreshedAt } : {}),
     refreshedAt: v.refreshedAt,
     companiesCount: companies.length,
-    // Rationale: docs/job-board-index-notes.md#n160-typeof-v-as-companiesopencount-number
+    // Rationale: docs/job-board-index-notes.md#n160
     ...(typeof (v as { companiesOpenCount?: number }).companiesOpenCount === "number"
       ? { companiesOpenCount: (v as { companiesOpenCount?: number }).companiesOpenCount }
       : {}),
-    // Rationale: docs/job-board-index-notes.md#n161-v-as-sourcesfacet-unknown-sourcesfac
+    // Rationale: docs/job-board-index-notes.md#n161
     ...((v as { sourcesFacet?: unknown }).sourcesFacet
         && typeof (v as { sourcesFacet?: unknown }).sourcesFacet === "object"
         && !Array.isArray((v as { sourcesFacet?: unknown }).sourcesFacet)
       ? { sourcesFacet: (v as { sourcesFacet?: Record<string, number> }).sourcesFacet }
       : {}),
-    // Rationale: docs/job-board-index-notes.md#n650-companiesfacet
+    // Rationale: docs/job-board-index-notes.md#n650
     companiesFacet: (() => {
       const om = (v as { companiesOpen?: Record<string, number> }).companiesOpen;
       const withOpen = (companies as Array<{ token?: string; name?: string; count?: number }>).map((c) =>
@@ -5139,7 +5139,7 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
   };
   await client.from("job_board_meta").upsert({ k: "refresh_head", v: vHead, updated_at: new Date().toISOString() }, { onConflict: "k" });
   dropHead();
-  // Rationale: docs/job-board-index-notes.md#n162-hotexcluded
+  // Rationale: docs/job-board-index-notes.md#n162
   const hotExcluded = new Set<string>();
   try {
     const { data: ex } = await client.from("showcase_excluded").select("company_token");
@@ -5167,7 +5167,7 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
     hotSet.add(t);
   }
   const ranked = [...hotSet];
-  // Rationale: docs/job-board-index-notes.md#n651-if-ranked-length
+  // Rationale: docs/job-board-index-notes.md#n651
   if (ranked.length >= 50) {
     await client.from("job_board_meta").upsert(
       { k: "hot_tokens", v: { tokens: ranked }, updated_at: new Date().toISOString() },
@@ -5180,7 +5180,7 @@ async function passEndServe(client: SupabaseClient, ctx: PassEndCtx, sliceWallSt
 
 /** Step "kicks": the backfill sweeps and the filter audit, each only when due. */
 async function passEndKicks(client: SupabaseClient): Promise<{ ok: boolean; detail: string }> {
-  // Rationale: docs/job-board-index-notes.md#n652-const-data-expver-await-client-from
+  // Rationale: docs/job-board-index-notes.md#n652
   const { data: expVer } = await client.from("job_board_meta").select("v").eq("k", "experience_version").maybeSingle();
   if ((expVer?.v as { version?: number } | null)?.version !== EXPERIENCE_VERSION) {
     const { data: xb } = await client.from("job_board_meta").select("v, updated_at").eq("k", "experience_backfill").maybeSingle();
@@ -5206,7 +5206,7 @@ async function passEndKicks(client: SupabaseClient): Promise<{ ok: boolean; deta
       body: JSON.stringify({ action: "backfill-country", chainKey: key }),
     })).then((r) => discardBody(r)).catch(() => {}));
   }
-  // Rationale: docs/job-board-index-notes.md#n163-filter-audit-every-ms
+  // Rationale: docs/job-board-index-notes.md#n163
   const FILTER_AUDIT_EVERY_MS = 6 * 60 * 60_000;
   const { data: faRow } = await client.from("job_board_meta").select("updated_at").eq("k", "filter_audit").maybeSingle();
   const faAge = faRow?.updated_at ? Date.now() - Date.parse(faRow.updated_at) : Infinity;
@@ -5232,7 +5232,7 @@ async function passEndKicks(client: SupabaseClient): Promise<{ ok: boolean; deta
     ).then((r) => discardBody(r)).catch(() => {}));
   }
 
-  // Rationale: docs/job-board-index-notes.md#n653-const-data-pbver-await-client-from
+  // Rationale: docs/job-board-index-notes.md#n653
   const { data: pbVer } = await client.from("job_board_meta").select("v").eq("k", "posted_backfill").maybeSingle();
   const pbV = (pbVer?.v ?? {}) as { version?: number; resumeVersion?: number; phase?: string; cursor?: string; at?: string; sweptAt?: string; backlogAtSweep?: number };
   const pbAlive = typeof pbV.at === "string" && Date.now() - Date.parse(pbV.at) < 5 * 60_000;
@@ -5240,7 +5240,7 @@ async function passEndKicks(client: SupabaseClient): Promise<{ ok: boolean; deta
   const pbBacklog = pbAlive ? null : await undatedBacklog(client);
   if (postedBackfillDue(pbV, pbBacklog) && !pbAlive) {
     const url = `${Deno.env.get("SUPABASE_URL")}/functions/v1/job-board`;
-    // Rationale: docs/job-board-index-notes.md#n164-resume
+    // Rationale: docs/job-board-index-notes.md#n164
     const resume = pbV.resumeVersion === POSTED_BACKFILL_VERSION
       && typeof pbV.phase === "string" && typeof pbV.cursor === "string"
       ? { phase: pbV.phase, cursor: pbV.cursor }
@@ -5307,7 +5307,7 @@ async function closeStatedClosed(client: SupabaseClient): Promise<number> {
   return closed;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1479-async-function-freshnesssweep-client-sup
+// Rationale: docs/job-board-index-notes.md#n1479
 async function freshnessSweep(client: SupabaseClient, freshCutoffMs: number, sliceWallStart: number): Promise<{ swept: number; stop: string }> {
   const freshCutoffIso = new Date(freshCutoffMs).toISOString();
   const sweepUntil = sliceWallStart + PASS_END_SWEEP_UNTIL_MS;
@@ -5331,7 +5331,7 @@ async function freshnessSweep(client: SupabaseClient, freshCutoffMs: number, sli
     if (pageErr) { console.warn("[JOB-BOARD] freshness sweep select error:", pageErr.message); sweepStop = "select-error"; break; }
     const ids: string[] = (page ?? []).map((r) => r.id as string);
     if (ids.length === 0) break;
-    // Rationale: docs/job-board-index-notes.md#n146-alreadytombstoned
+    // Rationale: docs/job-board-index-notes.md#n146
     const alreadyTombstoned = new Set<string>();
     try {
       for (let i = 0; i < ids.length; i += 200) {
@@ -5346,7 +5346,7 @@ async function freshnessSweep(client: SupabaseClient, freshCutoffMs: number, sli
     const exitedAt = new Date().toISOString();
     for (let i = 0; i < ids.length; i += 200) {
       const slice = ids.slice(i, i + 200);
-      // Rationale: docs/job-board-index-notes.md#n654-let-agedres-await-client
+      // Rationale: docs/job-board-index-notes.md#n654
       let agedRes = await client
         .from("job_board_postings")
         .select(`${LIFECYCLE_SELECT}, effective_posted`)
@@ -5380,7 +5380,7 @@ async function freshnessSweep(client: SupabaseClient, freshCutoffMs: number, sli
         );
         if (tombErr) console.warn("[JOB-BOARD] freshness sweep tombstone write failed (non-fatal):", String(tombErr.message ?? tombErr).slice(0, 120));
       }
-      // Rationale: docs/job-board-index-notes.md#n147-oversizeheld
+      // Rationale: docs/job-board-index-notes.md#n147
       const oversizeHeld = agedRows.filter((r) => heldOversize(OVERSIZE_BOARDS, r, SHARED_TOKENS) && !alreadyTombstoned.has(String(r.id)));
       for (const r of oversizeHeld) alreadyTombstoned.add(String(r.id));
       if (oversizeHeld.length > 0) {
@@ -5388,7 +5388,7 @@ async function freshnessSweep(client: SupabaseClient, freshCutoffMs: number, sli
       }
       const freshlyDead = agedRows.filter((r) => !alreadyTombstoned.has(String(r.id)));
       if (freshlyDead.length === 0) continue;
-      // Rationale: docs/job-board-index-notes.md#n655-const-sweptexitrow-r-record-string-unkno
+      // Rationale: docs/job-board-index-notes.md#n655
       const sweptExitRow = (r: Record<string, unknown>) => {
         const t = tenureDays(r.posted_at, r.first_seen, exitedAt);
         return {
@@ -5425,7 +5425,7 @@ async function freshnessSweep(client: SupabaseClient, freshCutoffMs: number, sli
   }
   if (swept > 0) console.log(`[JOB-BOARD] freshness cap: dropped ${swept} postings older than ${FRESH_WINDOW_DAYS}d (stopped: ${sweepStop})`);
   await breadcrumb(client, "pass-end-swept", { dropped: swept, stop: sweepStop, elapsedMs: Date.now() - sliceWallStart });
-  // Rationale: docs/job-board-index-notes.md#n656-try
+  // Rationale: docs/job-board-index-notes.md#n656
   try {
     await client.from("job_board_aged_out").delete()
       .lt("aged_at", new Date(Date.now() - 180 * 86_400_000).toISOString());
@@ -5436,7 +5436,7 @@ async function freshnessSweep(client: SupabaseClient, freshCutoffMs: number, sli
 /** Step "capacity": the corpus against its ceiling. */
 async function passEndCapacity(client: SupabaseClient): Promise<{ ok: boolean; detail: string }> {
   const nowIso = new Date().toISOString();
-  // Rationale: docs/job-board-index-notes.md#n148-const-count-plannedsize-await-client-from
+  // Rationale: docs/job-board-index-notes.md#n148
   const { count: plannedSize } = await client.from("job_board_postings").select("id", { count: "planned", head: true });
   const estimate = typeof plannedSize === "number" ? plannedSize : null;
   let corpusSize: number | null = null;
@@ -5476,7 +5476,7 @@ async function passEndCapacity(client: SupabaseClient): Promise<{ ok: boolean; d
     );
     console.warn(`[JOB-BOARD] capacity governor: corpus ${corpusSize} > ${CORPUS_CEILING} — evicted ${evicted} stalest postings toward ${CORPUS_TARGET}`);
   } else {
-    // Rationale: docs/job-board-index-notes.md#n657-await-client-from-job_board_meta-upsert
+    // Rationale: docs/job-board-index-notes.md#n657
     await client.from("job_board_meta").upsert(
       {
         k: "capacity",
@@ -5499,7 +5499,7 @@ async function passEndCapacity(client: SupabaseClient): Promise<{ ok: boolean; d
 
 /** Step "names": the name-sync lane, a board at a time on this step's clock. */
 async function passEndNames(client: SupabaseClient, sliceWallStart: number): Promise<{ ok: boolean; detail: string; stop?: string }> {
-  // Rationale: docs/job-board-index-notes.md#n1480-const-data-nsver-await-client-from
+  // Rationale: docs/job-board-index-notes.md#n1480
   const { data: nsVer } = await client.from("job_board_meta").select("v").eq("k", "name_sync_version").maybeSingle();
   if ((nsVer?.v as { version?: number } | null)?.version !== NAME_SYNC_VERSION) {
   try {
@@ -5511,14 +5511,14 @@ async function passEndNames(client: SupabaseClient, sliceWallStart: number): Pro
       const { data: escRows } = await client.from("job_board_postings").select("company_token").like("company", pat).limit(1000);
       for (const r of escRows ?? []) tokens.add(r.company_token as string);
     }
-    // Rationale: docs/job-board-index-notes.md#n658-for-const-tk-of-renamed_tokens-tokens
+    // Rationale: docs/job-board-index-notes.md#n658
     for (const tk of RENAMED_TOKENS) tokens.add(tk);
     for (const s of JOB_SOURCES) if (overrideFor(s.token, overrides) !== null) tokens.add(s.token);
     const { data: progRow } = await client.from("job_board_meta").select("v").eq("k", "name_sync_progress").maybeSingle();
     const prior = (progRow?.v ?? null) as NameSyncProgress | null;
     const queue = nameSyncQueue([...tokens], prior, NAME_SYNC_VERSION);
     const nameSyncUntil = sliceWallStart + NAME_SYNC_UNTIL_MS;
-    // Rationale: docs/job-board-index-notes.md#n165-fixed
+    // Rationale: docs/job-board-index-notes.md#n165
     let fixed = 0, failed = 0, already = 0, waiting = 0;
     const failedTokens: string[] = [];
     // A retry the clock never reached sorts at or before `after`: carried, or it is never visited again.
@@ -5542,7 +5542,7 @@ async function passEndNames(client: SupabaseClient, sliceWallStart: number): Pro
       // Rationale: docs/job-board-index-notes.md#t105-102
       for (const src of JOB_SOURCES.filter((s) => s.token === tk)) {
         const target = nameSyncTarget(src, overrides);
-        // Rationale: docs/job-board-index-notes.md#n659-const-data-stale-await-client-from
+        // Rationale: docs/job-board-index-notes.md#n659
         const { data: stale } = await client.from("job_board_postings")
           .select("company_token").eq("company_token", tk).eq("source", src.source).neq("company", target).limit(1);
         const { data: staleClosed } = await client.from("job_board_closures")
@@ -5574,7 +5574,7 @@ async function passEndNames(client: SupabaseClient, sliceWallStart: number): Pro
       if (!queue.retry.has(tk) && tk > after) after = tk;
     }
     const doneAt = new Date().toISOString();
-    // Rationale: docs/job-board-index-notes.md#n660-if-waiting-failed
+    // Rationale: docs/job-board-index-notes.md#n660
     if (waiting > 0 || failed > 0) {
       const progress: NameSyncProgress = { version: NAME_SYNC_VERSION, after, retry: [...failedTokens, ...unreachedRetries].slice(0, 200), at: doneAt };
       await client.from("job_board_meta").upsert({ k: "name_sync_progress", v: progress, updated_at: doneAt }, { onConflict: "k" });
@@ -5598,13 +5598,13 @@ async function passEndNames(client: SupabaseClient, sliceWallStart: number): Pro
   return { ok: true, detail: `name sync v${NAME_SYNC_VERSION} done`, stop: "done" };
 }
 
-// Rationale: docs/job-board-index-notes.md#n167-verify-grace-ms
+// Rationale: docs/job-board-index-notes.md#n167
 
 const MAINTENANCE_ANY_GAP_MS = 10 * 60_000; // floor between any two kicks
-// Rationale: docs/job-board-index-notes.md#n168-maintenance-stall-ms
+// Rationale: docs/job-board-index-notes.md#n168
 const MAINTENANCE_STALL_MS = 12 * 60_000;
 
-// Rationale: docs/job-board-index-notes.md#n1180-async-function-mayberekickdeadchain-clie
+// Rationale: docs/job-board-index-notes.md#n1180
 async function maybeRekickDeadChain(client: SupabaseClient, opts: { inHop?: boolean; readOnly?: boolean } = {}): Promise<Record<string, unknown> | null> {
   try {
     const { data: rows } = await client.from("job_board_meta").select("k, v, updated_at").in("k", ["slice_stats", "chain_kick", "chain_watchdog", "slice_trace", "refresh_progress"]);
@@ -5637,9 +5637,9 @@ async function maybeRekickDeadChain(client: SupabaseClient, opts: { inHop?: bool
       console.warn(`[JOB-BOARD] chain watchdog (in-hop, observing only): pulse ${Math.round((verdict.pulseAgeMs ?? 0) / 1000)}s old (> ${Math.round(verdict.thresholdMs / 1000)}s) from ${verdict.pulse ?? "none"} while this hop runs — a tail outlasted the window; no kick`);
       return { ...report, decision: "in_hop" };
     }
-    // Rationale: docs/job-board-index-notes.md#n661-if-await-isingestpaused-client-return-re
+    // Rationale: docs/job-board-index-notes.md#n661
     if (await isIngestPaused(client)) return { ...report, decision: "paused" };
-    // Rationale: docs/job-board-index-notes.md#n662-const-stampv-at-report-at-pulseagems
+    // Rationale: docs/job-board-index-notes.md#n662
     const stampV = { at: report.at, pulseAgeMs: verdict.pulseAgeMs, pulse: verdict.pulse, thresholdMs: verdict.thresholdMs, chainOutcome: verdict.chainOutcome, stampSuperseded: verdict.stampSuperseded, hop: 0 };
     const { data: taken } = await client.from("job_board_meta")
       .update({ v: stampV, updated_at: report.at })
@@ -5668,7 +5668,7 @@ async function maybeRekickDeadChain(client: SupabaseClient, opts: { inHop?: bool
 
 async function maybeKickMaintenance(client: SupabaseClient): Promise<void> {
   try {
-    // Rationale: docs/job-board-index-notes.md#n663-await-mayberekickdeadchain-client-inhop
+    // Rationale: docs/job-board-index-notes.md#n663
     await maybeRekickDeadChain(client, { inHop: true });
     await maybeResumePassEnd(client);
     const { data: mk } = await client.from("job_board_meta").select("v, updated_at").eq("k", "maintenance_kick").maybeSingle();
@@ -5693,7 +5693,7 @@ async function maybeKickMaintenance(client: SupabaseClient): Promise<void> {
       })).then((r) => discardBody(r)).catch(() => {}));
     };
 
-    // Rationale: docs/job-board-index-notes.md#n169-try
+    // Rationale: docs/job-board-index-notes.md#n169
     try {
       const { data: rfRow } = await client.from("job_board_meta").select("v").eq("k", "refresh").maybeSingle();
       const cov = ((rfRow?.v ?? {}) as { coverage?: { openAt?: string } }).coverage;
@@ -5710,7 +5710,7 @@ async function maybeKickMaintenance(client: SupabaseClient): Promise<void> {
       }
     } catch { /* a stale headline is a worse number, never a broken request */ }
 
-    // Rationale: docs/job-board-index-notes.md#n170-cb
+    // Rationale: docs/job-board-index-notes.md#n170
     const cb = await alive("country_backfill");
     const cbDone = Number(cb.v?.mapVersion) === COUNTRY_MAP_VERSION && typeof cb.v?.doneAt === "string";
     if (!cbDone && !cb.alive) {
@@ -5718,7 +5718,7 @@ async function maybeKickMaintenance(client: SupabaseClient): Promise<void> {
       await kick("backfill-country", cbCursor ? { cursor: cbCursor } : {});
     }
 
-    // Rationale: docs/job-board-index-notes.md#n664-const-es-await-alive-embed_sweep
+    // Rationale: docs/job-board-index-notes.md#n664
     const es = await alive("embed_sweep");
     const esDoneAt = typeof es.v?.doneAt === "string" ? Date.parse(es.v.doneAt as string) : NaN;
     const esSettled = Number.isFinite(esDoneAt) && Date.now() - esDoneAt < 60 * 60_000;
@@ -5726,7 +5726,7 @@ async function maybeKickMaintenance(client: SupabaseClient): Promise<void> {
       await kick("embed-sweep");
     }
 
-    // Rationale: docs/job-board-index-notes.md#n171-pb
+    // Rationale: docs/job-board-index-notes.md#n171
     const pb = await alive("posted_backfill");
     const pbv = (pb.v ?? {}) as { version?: number; sweptAt?: string; resumeVersion?: number; phase?: string; cursor?: string; backlogAtSweep?: number };
     if (!pb.alive && postedBackfillDue(pbv, await undatedBacklog(client))) {
@@ -5737,13 +5737,13 @@ async function maybeKickMaintenance(client: SupabaseClient): Promise<void> {
       await kick("backfill-posted", pbResume);
     }
 
-    // Rationale: docs/job-board-index-notes.md#n172-ss
+    // Rationale: docs/job-board-index-notes.md#n172
     const ss = await alive("structured_sweep");
     const ssDone = typeof ss.v?.doneAt === "string" ? Date.parse(ss.v.doneAt as string) : NaN;
     // 24h, not desc-sweep's 6: a posting's remoteType does not change, so
     // re-walking sooner buys nothing but vendor requests.
     const ssSettled = Number.isFinite(ssDone) && Date.now() - ssDone < 24 * 60 * 60_000;
-    // Rationale: docs/job-board-index-notes.md#n173-sszeropasses
+    // Rationale: docs/job-board-index-notes.md#n173
     const ssZeroPasses = Number((ss.v as { zeroFilledPasses?: number } | null)?.zeroFilledPasses ?? 0);
     const ssBackoffH = ssZeroPasses >= 2 ? Math.min(24 * Math.pow(2, ssZeroPasses - 1), 168) : 24;
     const ssBackedOff = Number.isFinite(ssDone) && Date.now() - ssDone < ssBackoffH * 60 * 60_000;
@@ -5752,42 +5752,42 @@ async function maybeKickMaintenance(client: SupabaseClient): Promise<void> {
       await kick("structured-sweep", { vi: 0, cursor: ssCursor });
     }
 
-    // Rationale: docs/job-board-index-notes.md#n665-const-data-catver-await-client-from
+    // Rationale: docs/job-board-index-notes.md#n665
     const { data: catVer } = await client.from("job_board_meta").select("v").eq("k", "category_rules_version").maybeSingle();
     const cv = (catVer?.v ?? null) as { version?: number; startedUnder?: number } | null;
-    // Rationale: docs/job-board-index-notes.md#n666-if-cv-version-categorize_version-number
+    // Rationale: docs/job-board-index-notes.md#n666
     if (cv?.version !== CATEGORIZE_VERSION || Number(cv?.startedUnder) !== CATEGORIZE_VERSION) {
       const prog = await alive("recategorize_progress");
       if (!prog.alive) {
-        // Rationale: docs/job-board-index-notes.md#n667-const-sameversion-number-prog-v-startedu
+        // Rationale: docs/job-board-index-notes.md#n667
         const sameVersion = Number(prog.v?.startedUnder) === CATEGORIZE_VERSION;
         const cursor = sameVersion && typeof prog.v?.cursor === "string" ? prog.v.cursor as string : "";
         await kick("recategorize", { ...(cursor ? { cursor } : {}), rulesVersion: CATEGORIZE_VERSION });
       }
       return;
     }
-    // Rationale: docs/job-board-index-notes.md#n668-const-data-bf-await-client-from
+    // Rationale: docs/job-board-index-notes.md#n668
     const { data: bf } = await client.from("job_board_meta").select("v, updated_at").eq("k", "desc_backfill").maybeSingle();
     const bfAge = bf ? Date.now() - new Date(bf.updated_at).getTime() : Infinity;
     const bfIncomplete = !!(bf?.v as { incompleteAt?: string } | null)?.incompleteAt;
-    // Rationale: docs/job-board-index-notes.md#n174-lighttokens
+    // Rationale: docs/job-board-index-notes.md#n174
     const lightTokens = descBackfillBoards().map((s) => s.token);
     let missingCoverage = false;
     if (lightTokens.length > 0 && bfAge > 30 * 60_000) {
       const { count } = await client.from("job_board_postings").select("id", { count: "exact", head: true }).in("company_token", lightTokens).eq("source", DESC_BACKFILL_VENDOR).is("description", null);
       missingCoverage = (count ?? 0) > 50;
     }
-    // Rationale: docs/job-board-index-notes.md#n175-missingcoverage-bfage-bfincomplete
+    // Rationale: docs/job-board-index-notes.md#n175
     if (missingCoverage || bfAge > (bfIncomplete ? 60 * 60_000 : 24 * 60 * 60_000)) {
       await kick("backfill-desc", { ti: 0, off: 0 });
     }
-    // Rationale: docs/job-board-index-notes.md#n176-ds
+    // Rationale: docs/job-board-index-notes.md#n176
     const ds = await alive("desc_sweep");
     const doneAt = typeof ds.v?.doneAt === "string" ? Date.parse(ds.v.doneAt as string) : NaN;
-    // Rationale: docs/job-board-index-notes.md#n669-const-settled-number-isfinite-doneat-dat
+    // Rationale: docs/job-board-index-notes.md#n669
     const settled = Number.isFinite(doneAt) && Date.now() - doneAt < 6 * 60 * 60_000;
     if (!ds.alive && !settled) {
-      // Rationale: docs/job-board-index-notes.md#n177-len
+      // Rationale: docs/job-board-index-notes.md#n177
       const LEN = DETAIL_DESC_SOURCES.length;
       const dsv = (ds.v ?? {}) as { nextStartVi?: number; runningVi?: number };
       const startVi = Number.isFinite(Number(dsv.nextStartVi))
@@ -5801,7 +5801,7 @@ async function maybeKickMaintenance(client: SupabaseClient): Promise<void> {
   }
 }
 
-// Rationale: docs/job-board-index-notes.md#n1181-function-withdeadline-t-p-promiselike-t
+// Rationale: docs/job-board-index-notes.md#n1181
 function withDeadline<T>(p: PromiseLike<T>, ms: number): Promise<T | { data: null }> {
   return Promise.race([
     Promise.resolve(p).then((r) => r, () => ({ data: null } as { data: null })),
@@ -5811,16 +5811,16 @@ function withDeadline<T>(p: PromiseLike<T>, ms: number): Promise<T | { data: nul
 
 // ── detail: one posting's description (bounded memo, no bulk caching) ─────
 
-// Rationale: docs/job-board-index-notes.md#n1846-const-detailcache-new-map-string-at
+// Rationale: docs/job-board-index-notes.md#n1846
 
-// Rationale: docs/job-board-index-notes.md#n670-const-detailcache-new-map-string-at
+// Rationale: docs/job-board-index-notes.md#n670
 const detailCache = new Map<string, { at: number; text: string; pay: string | null }>();
 const DETAIL_TTL_MS = 60 * 60_000;
 
-// Rationale: docs/job-board-index-notes.md#n178-embed-per-hop
+// Rationale: docs/job-board-index-notes.md#n178
 const EMBED_PER_HOP = 6;
 const EMBED_HOP_WALL_MS = 1_100; // inference is synchronous CPU, so wall ~ CPU here
-// Rationale: docs/job-board-index-notes.md#n179-embed-hop-pause-ms
+// Rationale: docs/job-board-index-notes.md#n179
 const EMBED_HOP_PAUSE_MS = 4_000;
 let aiSession: { run: (input: string, opts: Record<string, unknown>) => Promise<unknown> } | null = null;
 async function embedText(text: string): Promise<number[] | null> {
@@ -5837,9 +5837,9 @@ async function embedText(text: string): Promise<number[] | null> {
   }
 }
 
-// Rationale: docs/job-board-index-notes.md#n180-liveboardmemo
+// Rationale: docs/job-board-index-notes.md#n180
 const liveBoardMemo = new Map<string, { ids: Set<string>; windowed: boolean }>();
-// Rationale: docs/job-board-index-notes.md#n181-checklive
+// Rationale: docs/job-board-index-notes.md#n181
 async function checkLive(src: JobSource, externalId: string, applyUrl?: string | null, note?: { pageCapped: boolean }): Promise<boolean | null> {
   try {
     if (src.source === "greenhouse") {
@@ -5857,7 +5857,7 @@ async function checkLive(src: JobSource, externalId: string, applyUrl?: string |
       return res.status === 404 ? false : res.ok ? true : null;
     }
     if (src.source === "oracle") {
-      // Rationale: docs/job-board-index-notes.md#n671-const-tenant-region-site-src-token
+      // Rationale: docs/job-board-index-notes.md#n671
       const site = src.token.split("~")[2], host = oracleHost(src.token);
       if (!host) return null;
       const finder = `ById;Id=${externalId},siteNumber=${site}`;
@@ -5871,7 +5871,7 @@ async function checkLive(src: JobSource, externalId: string, applyUrl?: string |
       return Array.isArray(items) ? items.length > 0 : null;
     }
     if (src.source === "workday") {
-      // Rationale: docs/job-board-index-notes.md#n182-const-tenant-dc-site-src-token-split
+      // Rationale: docs/job-board-index-notes.md#n182
       const [tenant, dc, site] = src.token.split("~");
       if (!tenant || !dc || !site) return null;
       const search = async (q: string): Promise<Array<{ externalPath?: string; bulletFields?: string[] }> | null> => {
@@ -5897,7 +5897,7 @@ async function checkLive(src: JobSource, externalId: string, applyUrl?: string |
         if (second === null) return null;
         if (second.some((j) => String(j.externalPath ?? "").includes(externalId))) return true;
       }
-      // Rationale: docs/job-board-index-notes.md#n672-const-cxs-applyurl-workdaycxsurl-applyur
+      // Rationale: docs/job-board-index-notes.md#n672
       const cxs = applyUrl ? workdayCxsUrl(applyUrl) : null;
       if (cxs) {
         const det = await fetchWithTimeout(cxs);
@@ -5917,7 +5917,7 @@ async function checkLive(src: JobSource, externalId: string, applyUrl?: string |
       // refused is remembered across ids and requests by the reader instead.
       const r = await readBoardForDetail(src);
       if (!r) return null;
-      // Rationale: docs/job-board-index-notes.md#n1847-const-ids-new-set-string
+      // Rationale: docs/job-board-index-notes.md#n1847
       const ids = new Set<string>();
       if (src.source === "ashby") for (const j of ((r.raw as { jobs?: Array<{ id: string }> }).jobs ?? [])) ids.add(String(j.id));
       else for (const j of r.jobs) ids.add(j.id.split(":").slice(2).join(":")); // `source:token:externalId` — strip our prefix
@@ -5925,7 +5925,7 @@ async function checkLive(src: JobSource, externalId: string, applyUrl?: string |
       liveBoardMemo.set(memoKey, memo);
     }
     // ── WINDOWED-ABSENCE RULE ────────────────────────────────────────────────
-    // Rationale: docs/job-board-index-notes.md#n1481-const-truncatedfetch-memo-windowed-true
+    // Rationale: docs/job-board-index-notes.md#n1481
     const truncatedFetch = memo.windowed === true;
     if (memo.ids.has(externalId)) return true;
     if (truncatedFetch) { if (note) note.pageCapped = true; return null; }
@@ -5935,7 +5935,7 @@ async function checkLive(src: JobSource, externalId: string, applyUrl?: string |
   }
 }
 
-// Rationale: docs/job-board-index-notes.md#n1182-async-function-getdescription-src-jobsou
+// Rationale: docs/job-board-index-notes.md#n1182
 async function getDescription(src: JobSource, id: string, externalId: string, applyUrl?: string | null): Promise<{ text: string | null; pay: string | null }> {
   const hit = detailCache.get(id);
   if (hit && Date.now() - hit.at < DETAIL_TTL_MS) return { text: hit.text, pay: hit.pay };
@@ -5947,7 +5947,7 @@ async function getDescription(src: JobSource, id: string, externalId: string, ap
   return { text, pay };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1183-function-listpayloaddescriptions-s-jobso
+// Rationale: docs/job-board-index-notes.md#n1183
 function listPayloadDescriptions(s: JobSource, raw: unknown): Map<string, string> {
   const out = new Map<string, string>();
   if (s.source === "workable") {
@@ -6023,7 +6023,7 @@ async function fillWorkableDetails<R>(
   return { asked, filled };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1184-async-function-fetchvendordetail
+// Rationale: docs/job-board-index-notes.md#n1184
 async function fetchVendorDetail(
   src: JobSource,
   id: string,
@@ -6037,20 +6037,20 @@ async function fetchVendorDetail(
   location: string | null;
   /** Sites the requisition lists BESIDES `location`. 0 means the place is the whole answer. */
   additionalSites: number;
-  // Rationale: docs/job-board-index-notes.md#n1185-pay-string-null
+  // Rationale: docs/job-board-index-notes.md#n1185
   pay: string | null;
   /** Paylocity/UKG: the posting page's first date (n1833). */
   firstPosted?: string | null;
 }> {
   let firstPosted: string | null = null;
   let text: string | null = null;
-  // Rationale: docs/job-board-index-notes.md#n183-country
+  // Rationale: docs/job-board-index-notes.md#n183
   let country: string | null = null;
   let location: string | null = null;
   let additionalSites = 0;
-  // Rationale: docs/job-board-index-notes.md#n673-let-workmode-remote-hybrid-onsite-null
+  // Rationale: docs/job-board-index-notes.md#n673
   let workMode: "remote" | "hybrid" | "onsite" | null = null;
-  // Rationale: docs/job-board-index-notes.md#n674-let-postedat-string-null-null
+  // Rationale: docs/job-board-index-notes.md#n674
   let postedAt: string | null = null;
   // The employer's own stated pay, formatted and gated. Populated only by the
   // two vendors whose page carries the structured node (see the return type).
@@ -6094,7 +6094,7 @@ async function fetchVendorDetail(
       }
     }
   } else if (src.source === "workday") {
-    // Rationale: docs/job-board-index-notes.md#n675-const-cxs-applyurl-workdaycxsurl-applyur
+    // Rationale: docs/job-board-index-notes.md#n675
     const cxs = applyUrl ? workdayCxsUrl(applyUrl) : null;
     if (cxs) {
       const res = await fetchWithTimeout(cxs);
@@ -6103,9 +6103,9 @@ async function fetchVendorDetail(
         const html = j?.jobPostingInfo?.jobDescription ?? "";
         text = html ? htmlToText(String(html)).slice(0, DESC_CAP) || null : null;
         postedAt = isoDateOnly(j?.jobPostingInfo?.startDate);
-        // Rationale: docs/job-board-index-notes.md#n676-country-location-additionalcount-additio
+        // Rationale: docs/job-board-index-notes.md#n676
         ({ country, location, additionalCount: additionalSites } = workdayDetailPlace(j));
-        // Rationale: docs/job-board-index-notes.md#n184-rt
+        // Rationale: docs/job-board-index-notes.md#n184
         const rt = String(j?.jobPostingInfo?.remoteType ?? "").toLowerCase().trim();
         workMode = !rt ? null
           : /\bnon[-\s]?remote\b|\bnot remote\b|\bno remote\b|\bnon[-\s]?rem\b/.test(rt) ? "onsite"
@@ -6119,7 +6119,7 @@ async function fetchVendorDetail(
       }
     }
   } else if (src.source === "bamboohr") {
-    // Rationale: docs/job-board-index-notes.md#n677-const-res-await-fetchwithtimeout-https-s
+    // Rationale: docs/job-board-index-notes.md#n677
     const res = await fetchWithTimeout(`https://${src.token}.bamboohr.com/careers/${externalId}/detail`);
     if (res.ok) {
       const j = await res.json().catch(() => null) as { result?: { jobOpening?: { description?: string; datePosted?: string } } } | null;
@@ -6137,7 +6137,7 @@ async function fetchVendorDetail(
       pay = ldBaseSalaryText(ld.pay);
     }
   } else if (src.source === "jazzhr") {
-    // Rationale: docs/job-board-index-notes.md#n678-const-res-await-fetchwithtimeout-applyur
+    // Rationale: docs/job-board-index-notes.md#n678
     const res = await fetchWithTimeout(applyUrl || jazzhrPostingUrl(src, externalId));
     if (res.ok) {
       const d = parseJazzhrDetail(await res.text());
@@ -6146,7 +6146,7 @@ async function fetchVendorDetail(
       workMode = d.workMode;
     }
   } else if (src.source === "ukg") {
-    // Rationale: docs/job-board-index-notes.md#n679-const-parts-ukgboardparams-src-token
+    // Rationale: docs/job-board-index-notes.md#n679
     const parts = ukgBoardParams(src.token);
     if (parts) {
       const res = await fetchWithTimeout(
@@ -6163,18 +6163,18 @@ async function fetchVendorDetail(
       }
     }
   } else if (src.source === "paylocity") {
-    // Rationale: docs/job-board-index-notes.md#n680-const-res-await-fetchwithtimeout-https-r
+    // Rationale: docs/job-board-index-notes.md#n680
     const res = await fetchWithTimeout(`https://recruiting.paylocity.com/recruiting/jobs/Details/${externalId}`);
     if (res.ok) {
       const html = await res.text();
       const ld = jobPostingLd(html);
-      // Rationale: docs/job-board-index-notes.md#n1427-a-paylocity-page-with-no-structured-data
+      // Rationale: docs/job-board-index-notes.md#n1427
       text = (ld.description ? htmlToText(ld.description) : paylocityPageText(html)).slice(0, DESC_CAP) || null;
       pay = ldBaseSalaryText(ld.pay);
       firstPosted = ld.posted;
     }
   } else if (src.source === "adp") {
-    // Rationale: docs/job-board-index-notes.md#n681-const-cid-ccid-adpboardparams-src-token
+    // Rationale: docs/job-board-index-notes.md#n681
     const { cid, ccId } = adpBoardParams(src.token);
     const res = await fetchWithTimeout(
       `https://workforcenow.adp.com/mascsr/default/careercenter/public/events/staffing/v1/job-requisitions/${externalId}?cid=${cid}&ccId=${ccId}&timeStamp=${Date.now()}&lang=en_US&locale=en_US`,
@@ -6185,7 +6185,7 @@ async function fetchVendorDetail(
       text = html ? htmlToText(String(html)).slice(0, DESC_CAP) || null : null;
     }
   } else if (src.source === "rippling") {
-    // Rationale: docs/job-board-index-notes.md#n682-const-res-await-fetchwithtimeout-https-a
+    // Rationale: docs/job-board-index-notes.md#n682
     const res = await fetchWithTimeout(`https://api.rippling.com/platform/api/ats/v1/board/${src.token}/jobs/${externalId}`);
     if (res.ok) {
       const body = await res.json() as { description?: { company?: string; role?: string } };
@@ -6211,7 +6211,7 @@ async function fetchVendorDetail(
       text = htmlToText(String(j.content ?? "")).slice(0, DESC_CAP) || null;
     }
   } else if (src.source === "lever" || src.source === "ashby") {
-    // Rationale: docs/job-board-index-notes.md#n683-const-r-await-readboardfordetail-src
+    // Rationale: docs/job-board-index-notes.md#n683
     const r = await readBoardForDetail(src);
     if (r) {
       if (src.source === "lever") {
@@ -6225,7 +6225,7 @@ async function fetchVendorDetail(
       }
     }
   } else if (src.source === "personio") {
-    // Rationale: docs/job-board-index-notes.md#n1423-a-personio-posting-in-another-language
+    // Rationale: docs/job-board-index-notes.md#n1423
     const xml = await fetchPersonio(src).then((r) => r.xml, () => "");
     const block = xmlBlocks(xml, "position").find((b) => xmlValue(b, "id") === externalId);
     if (block) text = htmlToText(xmlBlocks(block, "jobDescription").map((d) => xmlValue(d, "value") ?? "").join("\n").slice(0, RAW_HTML_CAP)).slice(0, DESC_CAP) || null;
@@ -6235,7 +6235,7 @@ async function fetchVendorDetail(
   return { text, postedAt, workMode, country, location, additionalSites, pay, firstPosted };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1186-function-placewrite
+// Rationale: docs/job-board-index-notes.md#n1186
 function placeWrite(
   row: { location: string | null; country: string | null },
   vendorCountry: string | null,
@@ -6263,7 +6263,7 @@ function payUnderPlace(row: { salary?: string | null; country: string | null; ti
   return p ? { salary_min_annual: p.annualMin, salary_max_annual: p.annualMax, salary_period: p.period, salary_currency: p.currency } : {};
 }
 
-// Rationale: docs/job-board-index-notes.md#n1187-function-isodateonly-v-unknown-string-nu
+// Rationale: docs/job-board-index-notes.md#n1187
 function isoDateOnly(v: unknown): string | null {
   if (typeof v !== "string" || !v.trim()) return null;
   const t = Date.parse(v.length <= 10 ? `${v}T00:00:00Z` : v);
@@ -6278,7 +6278,7 @@ function isoDateOnly(v: unknown): string | null {
 
 // Rationale: docs/job-board-index-notes.md#n185-
 
-// Rationale: docs/job-board-index-notes.md#n1188-const-query_filler-new-set
+// Rationale: docs/job-board-index-notes.md#n1188
 const QUERY_FILLER = new Set([
   // the search itself
   "job", "jobs", "career", "careers", "vacancy", "vacancies", "opening",
@@ -6291,12 +6291,12 @@ const QUERY_FILLER = new Set([
 ]);
 
 
-// Rationale: docs/job-board-index-notes.md#n1189-const-intent_filters-array-re-regexp-lab
-// Rationale: docs/job-board-index-notes.md#n1190-const-intent_filters-array-re-regexp-lab
-// Rationale: docs/job-board-index-notes.md#n1191-const-intent_filters-array-re-regexp-lab
-// Rationale: docs/job-board-index-notes.md#n1192-const-intent_filters-array-re-regexp-lab
+// Rationale: docs/job-board-index-notes.md#n1189
+// Rationale: docs/job-board-index-notes.md#n1190
+// Rationale: docs/job-board-index-notes.md#n1191
+// Rationale: docs/job-board-index-notes.md#n1192
 const INTENT_FILTERS: Array<{ re: RegExp; label: string; patch: Record<string, unknown> }> = [
-  // Rationale: docs/job-board-index-notes.md#n186-re-new-regexp-negated-remote-source-i-la
+  // Rationale: docs/job-board-index-notes.md#n186
   { re: new RegExp(NEGATED_REMOTE_SOURCE, "i"), label: "not remote", patch: {} },
   // Phrases first: a bare word below must never shred a longer phrase above it.
   { re: /\bwork(?:ing)? from home\b/i, label: "work from home", patch: { workMode: "remote" } },
@@ -6313,7 +6313,7 @@ const INTENT_FILTERS: Array<{ re: RegExp; label: string; patch: Record<string, u
   { re: /\bno experience(?: (?:required|needed|necessary))?\b/i, label: "no experience", patch: { experience: ["entry"] } },
   { re: /\bentry[- ]level\b/i, label: "entry level", patch: { experience: ["entry"] } },
   { re: /\bgraduate scheme\b/i, label: "graduate scheme", patch: { experience: ["entry"] } },
-  // Rationale: docs/job-board-index-notes.md#n187-re-bpart-time-b-i-label-part-time
+  // Rationale: docs/job-board-index-notes.md#n187
   { re: /\bpart[- ]?time\b/i, label: "part time", patch: { employmentType: "part_time" } },
   { re: /\bfull[- ]?time\b/i, label: "full time", patch: { employmentType: "full_time" } },
   { re: /\binternships?\b/i, label: "internship", patch: { employmentType: "internship" } },
@@ -6326,7 +6326,7 @@ const INTENT_FILTERS: Array<{ re: RegExp; label: string; patch: Record<string, u
   { re: /\bposted today\b/i, label: "posted today", patch: { maxAgeDays: 1 } },
 ];
 
-// Rationale: docs/job-board-index-notes.md#n1193-const-intent_conflicts-record-string-str
+// Rationale: docs/job-board-index-notes.md#n1193
 const INTENT_CONFLICTS: Record<string, string[]> = {
   remote: ["remote", "workMode"],
   workMode: ["remote", "workMode"],
@@ -6335,7 +6335,7 @@ const INTENT_CONFLICTS: Record<string, string[]> = {
   employmentType: ["employmentType"],
 };
 
-// Rationale: docs/job-board-index-notes.md#n1194-function-liftintentfilters
+// Rationale: docs/job-board-index-notes.md#n1194
 function liftIntentFilters(
   rawQ: unknown,
   body: Record<string, unknown>,
@@ -6353,9 +6353,9 @@ function liftIntentFilters(
     if (!re.test(residual)) continue;
     // S13-013: the one empty patch is the negated remote; it yields to a caller's work mode as a remote lift does (n1411).
     const negation = Object.keys(p).length === 0;
-    // Rationale: docs/job-board-index-notes.md#n684-if-object-keys-p-some-k
+    // Rationale: docs/job-board-index-notes.md#n684
     if ((negation ? ["workMode"] : Object.keys(p)).some((k) => (INTENT_CONFLICTS[k] ?? [k]).some((f) => body[f] !== undefined && body[f] !== null))) continue;
-    // Rationale: docs/job-board-index-notes.md#n188-clash
+    // Rationale: docs/job-board-index-notes.md#n188
     const clash = Object.keys(p).find((k) => k in patch && patch[k] !== p[k]);
     if (clash) continue;
     // S13-077: "remote-first" is lifted whole, never left as a "-first" NOT, unless another rule starts there (n1412).
@@ -6367,7 +6367,7 @@ function liftIntentFilters(
     if (/[^\s-]-$/.test(residual.slice(0, start))) start -= 1; // "coder-remote": the word stays, the hyphen goes
     residual = `${residual.slice(0, start)} ${residual.slice(end)}`;
     if (negation) notRemote = true;
-    // Rationale: docs/job-board-index-notes.md#n685-const-restates-object-keys-p-every
+    // Rationale: docs/job-board-index-notes.md#n685
     const restates = Object.keys(p).every((k) => k in patch && patch[k] === p[k]);
     Object.assign(patch, p);
     if (!restates) labels.push(label);
@@ -6388,15 +6388,15 @@ function liftIntentFilters(
   return { patch, labels, residualQ: residual, ...(notPlace ? { placeExclusion: true as const } : {}), ...(notRemote ? { notRemote: true as const } : {}) };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1195-function-ftssafe-t-string-string
+// Rationale: docs/job-board-index-notes.md#n1195
 function ftsSafe(t: string): string {
   if (((t.match(/"/g) ?? []).length & 1) === 1) t = t.replace(/"/g, " ");
-  // Rationale: docs/job-board-index-notes.md#n189-t-t-replace-s-s-g
+  // Rationale: docs/job-board-index-notes.md#n189
   t = t.replace(/(^|\s)[-&/–—]+(\s|$)/g, " ");
   return t.replace(/[(),.'\\:]/g, " ").replace(/\s+/g, " ").trim();
 }
 
-// Rationale: docs/job-board-index-notes.md#n1196-function-ftsquery-raw-string-string
+// Rationale: docs/job-board-index-notes.md#n1196
 function ftsQuery(raw: string): string {
   const safe = ftsSafe(raw);
   // Length floor keeps it off short plurals where the split half is noise.
@@ -6407,7 +6407,7 @@ function ftsQuery(raw: string): string {
   return safe;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1197-function-titlestemmed-t-extends-textsear
+// Rationale: docs/job-board-index-notes.md#n1197
 // deno-lint-ignore no-explicit-any
 function titleStemmed<T extends { textSearch: (...a: any[]) => T }>(qb: T, q: string): T {
   return qb.textSearch("title_tsv", q, { type: "websearch", config: "english" })
@@ -6424,29 +6424,29 @@ function titleFilters<T extends { textSearch: (...a: any[]) => T; or: (f: string
     : b.textSearch(f.column, f.query, { type: "websearch", config: f.config }), qb);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1198-function-queryterms-raw-unknown-terms-st
+// Rationale: docs/job-board-index-notes.md#n1198
 function queryTerms(raw: unknown): { terms: string[]; dropped: string[]; liftedSalary: boolean } {
   const all = (String(raw ?? "").toLowerCase().match(/"[^"]*"|\S+/g) ?? [])
     .map((t) => t.length >= 2 && t.startsWith('"') && t.endsWith('"')
       ? t.slice(1, -1).split(/\s+/).map(sanitizeTerm).filter(Boolean).join(" ")
       : sanitizeTerm(t))
-    // Rationale: docs/job-board-index-notes.md#n686-filter-x-a-z0-i-test
+    // Rationale: docs/job-board-index-notes.md#n686
     .filter((x) => /[a-z0-9]/i.test(x));
-  // Rationale: docs/job-board-index-notes.md#n687-const-money-salarytokeninquery-raw-token
+  // Rationale: docs/job-board-index-notes.md#n687
   const money = salaryTokenInQuery(raw)?.token ?? null;
   // "or" between two real words is the searcher's OR, not filler: "welder or fabricator" (L8-07).
   const real = (t: string | undefined) => t !== undefined && !QUERY_FILLER.has(t) && t !== money;
   const isOr = (t: string, i: number) => t === "or" && real(all[i - 1]) && real(all[i + 1]);
   const kept = all.filter((t, i) => (!QUERY_FILLER.has(t) && t !== money) || isOr(t, i));
   if (kept.length === 0) {
-    // Rationale: docs/job-board-index-notes.md#n190-money-null-return-terms-drop
+    // Rationale: docs/job-board-index-notes.md#n190
     if (money !== null) return { terms: [], dropped: all.filter((t) => QUERY_FILLER.has(t)), liftedSalary: true };
     return { terms: all, dropped: [], liftedSalary: false };
   }
   return { terms: kept, dropped: all.filter((t, i) => QUERY_FILLER.has(t) && !isOr(t, i)), liftedSalary: money !== null };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1414-a-zip-is-dropped-and-named
+// Rationale: docs/job-board-index-notes.md#n1414
 async function withoutZips(client: SupabaseClient, body: Record<string, unknown>): Promise<Record<string, unknown>> {
   const q = String(body.q ?? "");
   const w = q.replace(/"[^"]*"/g, " \u0001 ").toLowerCase().split(/\s+/).filter(Boolean);
@@ -6460,7 +6460,7 @@ async function withoutZips(client: SupabaseClient, body: Record<string, unknown>
   return gone.length ? { ...body, q: q.split(/\s+/).filter((t) => !gone.includes(t)).join(" "), zipDropped: gone } : body;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1199-const-place_qualifiers-readonlyset-strin
+// Rationale: docs/job-board-index-notes.md#n1199
 const PLACE_QUALIFIERS: ReadonlySet<string> = new Set([
   "united", "states", "state", "kingdom", "county", "remote", "republic", "city", "north", "south",
   "east", "west", "new", "greater", "central", "area", "region", "metro", "district", "province",
@@ -6476,13 +6476,13 @@ function orGroups(terms: readonly string[]): string[][] {
   return groups.filter((g) => g.length > 0);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1200-function-phrasetext-terms-readonly-strin
+// Rationale: docs/job-board-index-notes.md#n1200
 function phraseText(terms: readonly string[]): string {
   return terms.map((t) => (/\s/.test(t) ? `"${t}"` : t)).join(" ");
 }
 
-// Rationale: docs/job-board-index-notes.md#n1201-function-within2edits-a-string-b-string
-// Rationale: docs/job-board-index-notes.md#n191-bounded-levenshtein-true-when-edit-distance
+// Rationale: docs/job-board-index-notes.md#n1201
+// Rationale: docs/job-board-index-notes.md#n191
 /** Bounded Levenshtein: true when edit distance <= 2. Early-exits on length
  *  gap; the full matrix on two short words is ~100 cells, nothing more. */
 function within2Edits(a: string, b: string): boolean {
@@ -6503,9 +6503,9 @@ function within2Edits(a: string, b: string): boolean {
 }
 
 const DID_YOU_MEAN: Record<string, string> = {
-  // Rationale: docs/job-board-index-notes.md#n688-krankenschwester-pflegefachkraft
+  // Rationale: docs/job-board-index-notes.md#n688
   "krankenschwester": "pflegefachkraft",
-  // Rationale: docs/job-board-index-notes.md#n689-manger-manager
+  // Rationale: docs/job-board-index-notes.md#n689
   "manger": "manager",
 };
 
@@ -6514,7 +6514,7 @@ function droppedTermsOf(body: Record<string, unknown>, englishDropped: readonly 
   return [...new Set([...queryTerms(body.q).dropped, ...((body.zipDropped as string[] | undefined) ?? []), ...englishDropped])];
 }
 
-// Rationale: docs/job-board-index-notes.md#n1202-function-englishdropdisclosure-body-reco
+// Rationale: docs/job-board-index-notes.md#n1202
 function englishDropDisclosure(body: Record<string, unknown>, englishDropped: readonly string[]): Record<string, unknown> {
   return englishDropped.length ? { droppedTerms: droppedTermsOf(body, englishDropped) } : {};
 }
@@ -6529,51 +6529,51 @@ function searchDisclosures(
   // "me"). Reported rather than silently swallowed.
   const dropped = droppedTermsOf(body);
   if (dropped.length) out.droppedTerms = dropped;
-  // Rationale: docs/job-board-index-notes.md#n690-const-fromquery-salaryfromquerytext-body
+  // Rationale: docs/job-board-index-notes.md#n690
   const fromQuery = salaryFromQueryText(body.q);
   if (fromQuery !== null && applied.salaryFloor === fromQuery) out.salaryFromQuery = fromQuery;
-  // Rationale: docs/job-board-index-notes.md#n691-const-l-locationterms-body-location
+  // Rationale: docs/job-board-index-notes.md#n691
   const l = locationTerms(body.location);
   if (l.expandedFrom) { out.locationExpandedFrom = l.expandedFrom; out.locationSearched = l.terms.map((t) => t.replace(ANCHOR, "")); }
-  // Rationale: docs/job-board-index-notes.md#n692-if-maxageclamped-out-maxageclampedto
+  // Rationale: docs/job-board-index-notes.md#n692
   if (maxAgeClamped) out.maxAgeClampedTo = 30;
-  // Rationale: docs/job-board-index-notes.md#n693-if-applied-postedafter-out-postedafterus
+  // Rationale: docs/job-board-index-notes.md#n693
   if (applied.postedAfter) out.postedAfterUsesStatedDate = true;
   // The digest's window, echoed: send-search-digest refuses an answer without it.
   if (applied.newSince) out.newSince = applied.newSince;
-  // Rationale: docs/job-board-index-notes.md#n694-if-applied-excludeagencies-out-agenciese
+  // Rationale: docs/job-board-index-notes.md#n694
   if (applied.excludeAgencies) out.agenciesExcluded = true;
-  // Rationale: docs/job-board-index-notes.md#n1848-const-dym-did_you_mean-string-body-q
+  // Rationale: docs/job-board-index-notes.md#n1848
   const dym = DID_YOU_MEAN[String(body.q ?? "").trim().toLowerCase()];
   if (dym) out.didYouMean = dym;
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1203-function-intentdisclosure-r-labels-strin
+// Rationale: docs/job-board-index-notes.md#n1203
 function intentDisclosure(r: { labels: string[] } | null): Record<string, unknown> {
   return r && r.labels.length ? { intentFilters: r.labels } : {};
 }
 
-// Rationale: docs/job-board-index-notes.md#n1204-function-exclusiondisclosure-excluded-re
+// Rationale: docs/job-board-index-notes.md#n1204
 function exclusionDisclosure(excluded: readonly string[]): Record<string, unknown> {
   return excluded.length ? { excludedTerms: [...excluded] } : {};
 }
 
-// Rationale: docs/job-board-index-notes.md#n1205-function-exclusioncountscaveat-excluded
+// Rationale: docs/job-board-index-notes.md#n1205
 function exclusionCountsCaveat(excluded: readonly string[]): Record<string, unknown> {
   return excluded.length
     ? { total: null, countUnavailable: true, totalAtLeast: undefined, relatedTotal: undefined }
     : {};
 }
 
-// Rationale: docs/job-board-index-notes.md#n1206-function-exclusionceiling-excluded-reado
+// Rationale: docs/job-board-index-notes.md#n1206
 function exclusionCeiling(excluded: readonly string[], ceiling: number | null): Record<string, unknown> {
   return excluded.length && typeof ceiling === "number" && Number.isFinite(ceiling) && ceiling >= 0
     ? { totalBeforeExclusions: ceiling }
     : {};
 }
 
-// Rationale: docs/job-board-index-notes.md#n1207-const-measured_coverage
+// Rationale: docs/job-board-index-notes.md#n1207
 const MEASURED_COVERAGE = {
   payBasis: 0.106,
   // The verbatim pay field, 2026-09-27 — NOT the 0.201 annualised reading above.
@@ -6583,7 +6583,7 @@ const MEASURED_COVERAGE = {
   vendor: 1,
 } as const;
 
-// Rationale: docs/job-board-index-notes.md#n1208-function-coveragedisclosure
+// Rationale: docs/job-board-index-notes.md#n1208
 function coverageDisclosure(
   applied: {
     salaryFloor?: number | null;
@@ -6609,20 +6609,20 @@ function coverageDisclosure(
       country?: number | null;
       payBasis?: number | null;
       hasStatedPay?: number | null;
-      // Rationale: docs/job-board-index-notes.md#n192-salarytext-number-null
+      // Rationale: docs/job-board-index-notes.md#n192
       salaryText?: number | null;
       maxYears?: number | null;
       department?: number | null;
       employmentType?: number | null;
     }
     | undefined;
-  // Rationale: docs/job-board-index-notes.md#n193-cov-return
+  // Rationale: docs/job-board-index-notes.md#n193
   if (!cov) return {};
-  // Rationale: docs/job-board-index-notes.md#n194-covat
+  // Rationale: docs/job-board-index-notes.md#n194
   const covAt = (cov as { at?: unknown }).at;
   if (typeof covAt !== "string" || !covAt) return {};
   const out: Record<string, number> = {};
-  // Rationale: docs/job-board-index-notes.md#n195-pinnedused
+  // Rationale: docs/job-board-index-notes.md#n195
   let pinnedUsed = false;
   const liveOr = (live: unknown, pinned: number) => {
     if (typeof live === "number") return live;
@@ -6630,7 +6630,7 @@ function coverageDisclosure(
     return pinned;
   };
   if (applied.payBasis) out.payBasis = liveOr(cov.payBasis, MEASURED_COVERAGE.payBasis);
-  // Rationale: docs/job-board-index-notes.md#n196-applied-hasstatedpay-out-hasstatedpay
+  // Rationale: docs/job-board-index-notes.md#n196
   if (applied.hasStatedPay) out.hasStatedPay = liveOr(cov.salaryText, MEASURED_COVERAGE.hasStatedPay);
   if (applied.maxYears != null) out.maxYears = liveOr(cov.maxYears, MEASURED_COVERAGE.maxYears);
   if (applied.department) out.department = liveOr(cov.department, MEASURED_COVERAGE.department);
@@ -6639,14 +6639,14 @@ function coverageDisclosure(
   // for a filter that has never shipped would be an invented number.
   if (applied.employmentType && typeof cov.employmentType === "number") out.employmentType = cov.employmentType;
   if (applied.salaryFloor != null && typeof cov.salaryFloor === "number") out.salaryFloor = cov.salaryFloor;
-  // Rationale: docs/job-board-index-notes.md#n695-if-applied-salaryceiling-null-typeof-cov
+  // Rationale: docs/job-board-index-notes.md#n695
   if (applied.salaryCeiling != null && typeof cov.salaryFloor === "number") out.salaryCeiling = cov.salaryFloor;
-  // Rationale: docs/job-board-index-notes.md#n696-if-applied-workmode-null-applied-remote
+  // Rationale: docs/job-board-index-notes.md#n696
   if ((applied.workMode != null || applied.remote === true) && typeof cov.workMode === "number") out.workMode = cov.workMode;
   if (applied.experience?.length && typeof cov.experience === "number") out.experience = cov.experience;
-  // Rationale: docs/job-board-index-notes.md#n197-applied-country-typeof-cov-country
+  // Rationale: docs/job-board-index-notes.md#n197
   if (applied.country && typeof cov.country === "number") out.country = cov.country;
-  // Rationale: docs/job-board-index-notes.md#n697-if-object-keys-out-length-return
+  // Rationale: docs/job-board-index-notes.md#n697
   if (!Object.keys(out).length) return {};
   return pinnedUsed ? { filterCoverage: out } : { filterCoverage: out, filterCoverageAt: covAt };
 }
@@ -6655,10 +6655,10 @@ function coverageDisclosure(
 async function handleRequest(req: Request): Promise<Response> {
   // The preflight names the deployed bundle, so a deploy is provable without a read or a write.
   if (req.method === "OPTIONS") return new Response(null, { headers: { ...corsHeaders, "x-fn-build": `job-board.${BUILD_VERSION}` } });
-  // Rationale: docs/job-board-index-notes.md#n198-req-method-get
+  // Rationale: docs/job-board-index-notes.md#n198
   if (req.method === "GET") {
     const u = new URL(req.url);
-    // Rationale: docs/job-board-index-notes.md#n1482-if-u-searchparams-get-action-sitemap
+    // Rationale: docs/job-board-index-notes.md#n1482
     if (u.searchParams.get("action") === "sitemap") {
       return new Response(
         "Gone. Individual openings have their own pages; the sitemap that lists "
@@ -6678,10 +6678,10 @@ async function handleRequest(req: Request): Promise<Response> {
 
   let body: Record<string, unknown>;
   try {
-    // Rationale: docs/job-board-index-notes.md#n698-body-await-boundbody-req-max_request_byt
+    // Rationale: docs/job-board-index-notes.md#n698
     body = await boundBody(req, MAX_REQUEST_BYTES).json();
   } catch (e) {
-    // Rationale: docs/job-board-index-notes.md#n699-if-string-e-as-error-message
+    // Rationale: docs/job-board-index-notes.md#n699
     if (String((e as Error)?.message ?? e).includes(OVERSIZE_MARKER)) {
       return json({ error: `Request body too large (limit ${MAX_REQUEST_BYTES} bytes)` }, 413);
     }
@@ -6700,7 +6700,7 @@ async function handleRequest(req: Request): Promise<Response> {
   if (action === "status" && !statusFresh && statusMemo && Date.now() - statusMemo.at < STATUS_MEMO_MS) {
     return new Response(statusMemo.text, { headers: { ...corsHeaders, "Content-Type": "application/json", "x-status-age-ms": String(Date.now() - statusMemo.at) } });
   }
-  // Rationale: docs/job-board-index-notes.md#n700-if-budgeted_actions-has-action
+  // Rationale: docs/job-board-index-notes.md#n700
   if (METERED_ACTIONS.has(action) && !statusFresh) {
     const refused = await anonBudgetGate(req, action, {
       rpc: (args, signal) => client.rpc("job_board_anon_check", args).abortSignal(signal),
@@ -6725,12 +6725,12 @@ async function handleRequest(req: Request): Promise<Response> {
   }
 
   try {
-    // Rationale: docs/job-board-index-notes.md#n776-body-nolog-body-nolog-true-await
+    // Rationale: docs/job-board-index-notes.md#n776
     body.noLog = body.noLog === true && (await exemptKind(req.headers, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "")) === "reader" ? true : undefined;
     if (action === "searchQuality") {
-      // Rationale: docs/job-board-index-notes.md#n701-if-await-ismaintenance-req-body-return
+      // Rationale: docs/job-board-index-notes.md#n701
       if (!(await isMaintenance(req, body))) return json({ error: "searchQuality is a maintenance action" }, 403);
-      // Rationale: docs/job-board-index-notes.md#n199-days
+      // Rationale: docs/job-board-index-notes.md#n199
       const days = Math.min(Math.max(Number(body.days) || 7, 1), 90);
       const { data, error } = await client.rpc("get_search_quality", { p_days: days });
       if (error) return json({ error: error.message, code: error.code ?? null }, 500);
@@ -6745,16 +6745,16 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "host_sweep") {
-      // Rationale: docs/job-board-index-notes.md#n200-slice
+      // Rationale: docs/job-board-index-notes.md#n200
       const SLICE = 200;
       const state = await client.from("job_board_meta").select("v, updated_at").eq("k", "host_sweep").maybeSingle();
-      // Rationale: docs/job-board-index-notes.md#n1483-const-lockage-state-data-updated_at-date
+      // Rationale: docs/job-board-index-notes.md#n1483
       const lockAge = state.data?.updated_at ? Date.now() - new Date(state.data.updated_at).getTime() : Infinity;
       if (lockAge < 5 * 60_000) return json({ skipped: "a sweep ran moments ago" });
       const arrivedMs = Date.parse(String((state.data?.v as { lastArrivedAt?: unknown } | null)?.lastArrivedAt ?? ""));
       const sinceArrival = Number.isFinite(arrivedMs) ? Date.now() - arrivedMs : lockAge;
       if (sinceArrival < HOST_SWEEP_ANON_GAP_MS && !(await isMaintenance(req, body))) return json({ skipped: "a sweep ran moments ago" });
-      // Rationale: docs/job-board-index-notes.md#n1484-const-svarrive-state-data-v-as
+      // Rationale: docs/job-board-index-notes.md#n1484
       const svArrive = { ...(state.data?.v as Record<string, unknown> ?? {}), lastArrivedAt: new Date().toISOString() };
       const arriveAt = new Date().toISOString();
       if (state.data?.updated_at) {
@@ -6770,7 +6770,7 @@ async function handleRequest(req: Request): Promise<Response> {
       let cursor = Number(sv.cursor) || 0;
       const hosts = sv.hosts ?? {};
       if (cursor === 0 || list.length === 0) {
-        // Rationale: docs/job-board-index-notes.md#n201-seen
+        // Rationale: docs/job-board-index-notes.md#n201
         const seen = new Map<string, { host: string; postings: number }>();
         for (let from = 0; from < 20_000; from += 1_000) {
           const { data: page, error: cErr } = await client.rpc("get_apply_hosts").range(from, from + 999);
@@ -6796,7 +6796,7 @@ async function handleRequest(req: Request): Promise<Response> {
           prev.postings = postings;
           prev.lastAt = new Date().toISOString();
           try {
-            // Rationale: docs/job-board-index-notes.md#n702-const-ctrl-new-abortcontroller
+            // Rationale: docs/job-board-index-notes.md#n702
             const ctrl = new AbortController();
             const t = setTimeout(() => ctrl.abort(), 6_000);
             try {
@@ -6816,12 +6816,12 @@ async function handleRequest(req: Request): Promise<Response> {
       cursor += slice.length;
       const wrapped = cursor >= list.length;
       if (wrapped) {
-        // Rationale: docs/job-board-index-notes.md#n703-const-incensus-new-set-list-map
+        // Rationale: docs/job-board-index-notes.md#n703
         const inCensus = new Set(list.map((l) => l.host));
         for (const h of Object.keys(hosts)) if (!inCensus.has(h)) delete hosts[h]; // census churn, not death
         const failing = Object.entries(hosts).filter(([, v]) => v.fails >= 2);
         const postingsOnFailing = failing.reduce((n, [, v]) => n + (v.postings || 0), 0);
-        // Rationale: docs/job-board-index-notes.md#n704-await-client-from-job_board_stats_rollup
+        // Rationale: docs/job-board-index-notes.md#n704
         await client.from("job_board_stats_rollup").upsert({
           k: "reachability",
           v: {
@@ -6836,7 +6836,7 @@ async function handleRequest(req: Request): Promise<Response> {
           .map(([h, v]) => `${h} (${v.postings} postings, ${v.lastErr ?? "?"})`).join("; ");
         console.log(`[JOB-BOARD] host sweep cycle complete: ${list.length} hosts, ${failing.length} failing (${postingsOnFailing} postings)${worst ? " — worst: " + worst : ""}`);
       }
-      // Rationale: docs/job-board-index-notes.md#n705-const-error-persisterr-await-client-from
+      // Rationale: docs/job-board-index-notes.md#n705
       const { error: persistErr } = await client.from("job_board_meta").upsert(
         { k: "host_sweep", v: { cursor: wrapped ? 0 : cursor, hosts, list: wrapped ? [] : list, cycleAt: wrapped ? new Date().toISOString() : sv.cycleAt ?? null, lastArrivedAt: svArrive.lastArrivedAt, lastTick: { at: new Date().toISOString(), swept: slice.length, wrapped } }, updated_at: new Date().toISOString() },
         { onConflict: "k" },
@@ -6848,13 +6848,13 @@ async function handleRequest(req: Request): Promise<Response> {
     if (action === "status") {
       // Rationale: docs/job-board-index-notes.md#n202-try
       try {
-      // Rationale: docs/job-board-index-notes.md#n706-const-anonbudgetread-promise-resolve
+      // Rationale: docs/job-board-index-notes.md#n706
       const anonBudgetRead = Promise.resolve(
         client.from("job_board_meta").select("v").eq("k", "anon_board_budget").maybeSingle(),
       ).catch(() => null);
       // .88: the demand lane's use, as counts (abuse-guards.ts demandLaneStatus).
       const demandRead = readDemand(client).catch(() => ({ queue: null, served: null }));
-      // Rationale: docs/job-board-index-notes.md#n707-const-passendread-promise-resolve
+      // Rationale: docs/job-board-index-notes.md#n707
       const passEndRead = Promise.resolve(
         client.from("job_board_meta").select("v").eq("k", "pass_end").maybeSingle(),
       ).catch(() => null);
@@ -6873,60 +6873,60 @@ async function handleRequest(req: Request): Promise<Response> {
         client.from("job_board_meta").select("v, updated_at").eq("k", "refresh_progress").maybeSingle(),
         client.from("job_board_meta").select("v, updated_at").eq("k", "posted_backfill").maybeSingle(),
         client.from("job_board_meta").select("v, updated_at").eq("k", "cold_rotation").maybeSingle(),
-        // Rationale: docs/job-board-index-notes.md#n708-client-from-job_board_meta-select-total
+        // Rationale: docs/job-board-index-notes.md#n708
         client.from("job_board_meta").select("total:v->total, updated_at").eq("k", "refresh").maybeSingle(),
         client.from("job_board_meta").select("v").eq("k", "board_failures").maybeSingle(),
         client.from("job_board_meta").select("v").eq("k", "hot_tokens").maybeSingle(),
-        // Rationale: docs/job-board-index-notes.md#n203-withdeadline-client-rpc-get-freshness-stats
+        // Rationale: docs/job-board-index-notes.md#n203
         withDeadline(client.rpc("get_freshness_stats"), 2_500),
         client.from("job_board_meta").select("v").eq("k", "vendor_breaker").maybeSingle(),
-        // Rationale: docs/job-board-index-notes.md#n204-withdeadline-client-rpc-get-date-coverage-2
+        // Rationale: docs/job-board-index-notes.md#n204
         withDeadline(client.rpc("get_date_coverage"), 2_500),
-        // Rationale: docs/job-board-index-notes.md#n205-client-from-job-board-meta-select-v-updated
+        // Rationale: docs/job-board-index-notes.md#n205
         client.from("job_board_meta").select("v, updated_at").eq("k", "board_flow_cache").maybeSingle(),
-        // Rationale: docs/job-board-index-notes.md#n709-client-from-job_board_meta-select-v-upda
+        // Rationale: docs/job-board-index-notes.md#n709
         client.from("job_board_meta").select("v, updated_at").eq("k", "ingest_paused").maybeSingle(),
         client.from("job_board_meta").select("v").eq("k", "bootstrap").maybeSingle(),
         client.from("job_board_meta").select("v, updated_at").eq("k", "desc_sweep").maybeSingle(),
         client.from("job_board_meta").select("v, updated_at").eq("k", "structured_sweep").maybeSingle(),
         client.from("job_board_meta").select("v, updated_at").eq("k", "embed_sweep").maybeSingle(),
-              // Rationale: docs/job-board-index-notes.md#n710-client-from-job_board_meta-select-v-upda
+              // Rationale: docs/job-board-index-notes.md#n710
         client.from("job_board_meta").select("v, updated_at").eq("k", "filter_integrity_ok").maybeSingle(),
         client.from("job_board_meta").select("k, v, updated_at").like("k", "filter_integrity_incident.%").limit(40),
         client.from("job_board_meta").select("v, updated_at").eq("k", "filter_audit").maybeSingle(),
-        // Rationale: docs/job-board-index-notes.md#n711-client-from-job_board_meta-select-v-upda
+        // Rationale: docs/job-board-index-notes.md#n711
         client.from("job_board_meta").select("v, updated_at").eq("k", "apply_agent_run").maybeSingle(),
-        // Rationale: docs/job-board-index-notes.md#n712-client-from-job_board_meta-select-v-upda
+        // Rationale: docs/job-board-index-notes.md#n712
         client.from("job_board_meta").select("v, updated_at").eq("k", "agent_runner_run").maybeSingle(),
-        // Rationale: docs/job-board-index-notes.md#n713-client-from-job_board_meta-select-v-upda
+        // Rationale: docs/job-board-index-notes.md#n713
         client.from("job_board_meta").select("v, updated_at").eq("k", "reconcile_stripe_run").maybeSingle(),
         client.from("job_board_meta").select("v, updated_at").eq("k", "reconcile_stripe_cron").maybeSingle(),
-        // Rationale: docs/job-board-index-notes.md#n714-client-from-job_board_meta-select-v-upda
+        // Rationale: docs/job-board-index-notes.md#n714
         client.from("job_board_meta").select("v, updated_at").eq("k", "host_sweep").maybeSingle(),
         client.from("job_board_meta").select("v, updated_at").eq("k", "recategorize_progress").maybeSingle(),
         client.from("job_board_meta").select("v, updated_at").eq("k", "category_rules_version").maybeSingle(),
-        // Rationale: docs/job-board-index-notes.md#n206-client-from-job-board-meta-select-v-eq-k
+        // Rationale: docs/job-board-index-notes.md#n206
         client.from("job_board_meta").select("v").eq("k", "catalog_highwater").maybeSingle(),
-        // Rationale: docs/job-board-index-notes.md#n715-client-from-job_board_meta-select-v-upda
+        // Rationale: docs/job-board-index-notes.md#n715
         client.from("job_board_meta").select("v, updated_at").eq("k", "deep_cursor").maybeSingle(),
-        // Rationale: docs/job-board-index-notes.md#n716-client-from-job_board_meta-select-v-upda
+        // Rationale: docs/job-board-index-notes.md#n716
         client.from("job_board_meta").select("v, updated_at").eq("k", "chain_kick").maybeSingle(),
         client.from("job_board_meta").select("v").eq("k", "slice_stats").maybeSingle(),
-        // Rationale: docs/job-board-index-notes.md#n207-client-from-job-board-stats-rollup-select-v
+        // Rationale: docs/job-board-index-notes.md#n207
         client.from("job_board_stats_rollup").select("v, computed_at").eq("k", "desc_coverage").maybeSingle(),
         client.from("job_board_meta").select("v").eq("k", "slice_trace").maybeSingle(),
-        // Rationale: docs/job-board-index-notes.md#n717-client-from-job_board_meta-select-v-upda
+        // Rationale: docs/job-board-index-notes.md#n717
         client.from("job_board_meta").select("v, updated_at").eq("k", "oversize_boards").maybeSingle(),
-        // Rationale: docs/job-board-index-notes.md#n208-client-rpc-get-closure-population-maybesingle
+        // Rationale: docs/job-board-index-notes.md#n208
         client.rpc("get_closure_population").maybeSingle(),
-        // Rationale: docs/job-board-index-notes.md#n718-client-from-job_board_meta-select-v-upda
+        // Rationale: docs/job-board-index-notes.md#n718
         client.from("job_board_meta").select("v, updated_at").eq("k", "oracle_subsite_repair").maybeSingle(),
-        // Rationale: docs/job-board-index-notes.md#n719-client-from-job_board_meta-select-v-upda
+        // Rationale: docs/job-board-index-notes.md#n719
         client.from("job_board_meta").select("v, updated_at").eq("k", "stale_lane").maybeSingle(),
-        // Rationale: docs/job-board-index-notes.md#n720-client-from-job_board_stats_rollup-selec
+        // Rationale: docs/job-board-index-notes.md#n720
         client.from("job_board_stats_rollup").select("v, computed_at").eq("k", "freshness").maybeSingle(),
       ]);
-      // Rationale: docs/job-board-index-notes.md#n721-const-anonbudgetrow-await-anonbudgetread
+      // Rationale: docs/job-board-index-notes.md#n721
       const anonBudgetRow = await anonBudgetRead;
       const demandRow = await demandRead;
       const passEndRow = await passEndRead;
@@ -6939,7 +6939,7 @@ async function handleRequest(req: Request): Promise<Response> {
       const now = Date.now();
       const ageMin = (ts?: string | null) => (ts ? Math.round((now - new Date(ts).getTime()) / 60000) : null);
 
-      // Rationale: docs/job-board-index-notes.md#n722-const-pbbacklognow-await-undatedbacklog
+      // Rationale: docs/job-board-index-notes.md#n722
       const pbBacklogNow = await undatedBacklog(client);
       // S13-114: every caller reads the verdict; only a credential may act on it. The minute kick (20261107100000) restarts a dead chain.
       const chainWatchdog = await maybeRekickDeadChain(client, { readOnly: !statusFresh });
@@ -6951,9 +6951,9 @@ async function handleRequest(req: Request): Promise<Response> {
         // The anonymous budget's setting row and the code's default caps.
         anonBudget: anonBudgetStatus((anonBudgetRow as { data?: { v?: unknown } | null } | null)?.data?.v ?? null, { passConfigured: !!Deno.env.get("TURNSTILE_SECRET_KEY") }),
         demandLane: demandLaneStatus(demandRow.queue, demandRow.served, now),
-        // Rationale: docs/job-board-index-notes.md#n211-questionvendors-realquestionvendors
+        // Rationale: docs/job-board-index-notes.md#n211
         questionVendors: realQuestionVendors().filter((v) => !Object.hasOwn(QUESTIONS_NOT_READ, v)),
-        // Rationale: docs/job-board-index-notes.md#n212-applyagent-aameta-data-v
+        // Rationale: docs/job-board-index-notes.md#n212
         applyAgent: aaMeta.data?.v
           ? (() => {
               const v = aaMeta.data.v as Record<string, unknown>;
@@ -6966,17 +6966,17 @@ async function handleRequest(req: Request): Promise<Response> {
                 buildVersion: v.buildVersion ?? null,
                 senderOnline: v.senderOnline ?? null,
                 resumesBucket: v.resumesBucket ?? null,
-                // Rationale: docs/job-board-index-notes.md#n723-wakeconfig-v-wakeconfig-null
+                // Rationale: docs/job-board-index-notes.md#n723
                 wakeConfig: v.wakeConfig ?? null,
                 mandates: v.mandates ?? null,
                 prepared: v.prepared ?? null,
                 released: v.released ?? null,
-                // Rationale: docs/job-board-index-notes.md#n724-scheduleproven-cronat-null-agemin-cronat
+                // Rationale: docs/job-board-index-notes.md#n724
                 scheduleProven: cronAt !== null && (ageMin(cronAt) ?? 1e9) < 120,
               };
             })()
           : null,
-        // Rationale: docs/job-board-index-notes.md#n213-agentrunner-armeta-data-v
+        // Rationale: docs/job-board-index-notes.md#n213
         agentRunner: arMeta.data?.v
           ? (() => {
               const v = arMeta.data.v as {
@@ -6999,7 +6999,7 @@ async function handleRequest(req: Request): Promise<Response> {
               };
             })()
           : null,
-        // Rationale: docs/job-board-index-notes.md#n214-paymentreconcile
+        // Rationale: docs/job-board-index-notes.md#n214
         paymentReconcile: (() => {
           const run = (rsRun.data?.v ?? {}) as {
             at?: string; buildVersion?: string; checkedPaid?: number;
@@ -7010,19 +7010,19 @@ async function handleRequest(req: Request): Promise<Response> {
           return {
             lastRunAt: run.at ?? null,
             buildVersion: run.buildVersion ?? null,
-            // Rationale: docs/job-board-index-notes.md#n215-lastcronat-cronat
+            // Rationale: docs/job-board-index-notes.md#n215
             lastCronAt: cronAt,
             cronAgeMin: ageMin(cronAt),
             checkedPaid: run.checkedPaid ?? null,
             // The number that matters: paid sessions with no delivery marker.
             orphans: run.orphans ?? null,
-            // Rationale: docs/job-board-index-notes.md#n725-alerted-run-alerted-null
+            // Rationale: docs/job-board-index-notes.md#n725
             alerted: run.alerted ?? null,
-            // Rationale: docs/job-board-index-notes.md#n726-scheduleproven-cronat-null-agemin-cronat
+            // Rationale: docs/job-board-index-notes.md#n726
             scheduleProven: cronAt !== null && (ageMin(cronAt) ?? 1e9) < 1500,
           };
         })(),
-        // Rationale: docs/job-board-index-notes.md#n216-sendable
+        // Rationale: docs/job-board-index-notes.md#n216
         sendable: (() => {
           const cov = Array.isArray((dateCov as { data?: unknown }).data)
             ? (dateCov as { data: Array<{ source: string; total: number }> }).data
@@ -7045,7 +7045,7 @@ async function handleRequest(req: Request): Promise<Response> {
         orphanPruneBlocked: JOB_SOURCES.length < (Number((hwMeta.data?.v as { size?: number } | null)?.size) || 0),
         categorizeVersion: CATEGORIZE_VERSION,
         hotTier: Array.isArray(hotTokens) && hotTokens.length >= 50 ? hotTokens.length : HOT_SIZE,
-        // Rationale: docs/job-board-index-notes.md#n727-descsweep
+        // Rationale: docs/job-board-index-notes.md#n727
         descSweep: {
           vendor: ((dsMeta.data?.v ?? {}) as { vendor?: string }).vendor ?? null,
           doneAt: ((dsMeta.data?.v ?? {}) as { doneAt?: string }).doneAt ?? null,
@@ -7053,7 +7053,7 @@ async function handleRequest(req: Request): Promise<Response> {
           floor: ((dsMeta.data?.v ?? {}) as { floor?: string }).floor ?? null,
           ageMin: dsMeta.data?.updated_at ? Math.round((Date.now() - new Date(dsMeta.data.updated_at).getTime()) / 60000) : null,
         },
-        // Rationale: docs/job-board-index-notes.md#n217-slicestats-slicestatsrow-data-v-null
+        // Rationale: docs/job-board-index-notes.md#n217
         sliceStats: (sliceStatsRow?.data?.v ?? null),
         deepCursor: (() => {
           const v = (deepCur.data?.v ?? {}) as Record<string, number>;
@@ -7067,12 +7067,12 @@ async function handleRequest(req: Request): Promise<Response> {
             // The deepest few, so a stuck cursor is visible as an offset that
             // does not move between two reads of this field.
             top: entries.slice(0, 8).map(([token, offset]) => ({ token, offset })),
-            // Rationale: docs/job-board-index-notes.md#n728-lane
+            // Rationale: docs/job-board-index-notes.md#n728
             lane: (() => {
               const l = (deepCur.data?.v as Record<string, unknown> | null | undefined)?.__lane;
               return l && typeof l === "object" && !Array.isArray(l) ? l as Record<string, unknown> : null;
             })(),
-            // Rationale: docs/job-board-index-notes.md#n218-laps
+            // Rationale: docs/job-board-index-notes.md#n218
             laps: (() => {
               const raw = (deepCur.data?.v as Record<string, unknown> | null | undefined)?.__laps;
               if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { tracking: 0, proven: 0, disarmed: 0, lastProvenAt: null as string | null, firstLapAt: null as string | null };
@@ -7082,16 +7082,16 @@ async function handleRequest(req: Request): Promise<Response> {
                 if (!rec || typeof rec !== "object") continue;
                 if (rec.f === 1) disarmed++;
                 if (typeof rec.w === "string") { proven++; if (!last || rec.w > last) last = rec.w; }
-                // Rationale: docs/job-board-index-notes.md#n729-if-typeof-rec-w0-string-first
+                // Rationale: docs/job-board-index-notes.md#n729
                 if (typeof rec.w0 === "string" && (!first || rec.w0 < first)) first = rec.w0;
               }
               return { tracking: recs.length, proven, disarmed, lastProvenAt: last, firstLapAt: first, workdayClosedShare: lapClosedShare(raw), partitioned: readParts((deepCur.data?.v as Record<string, unknown> | null)?.__wdpart).size };
             })(),
           };
         })(),
-        // Rationale: docs/job-board-index-notes.md#n730-closurepopulation-closurepop-error-null
+        // Rationale: docs/job-board-index-notes.md#n730
         closurePopulation: (closurePop.error ? null : (closurePop.data ?? null)),
-        // Rationale: docs/job-board-index-notes.md#n731-oraclesubsiterepair-oraclerepair-error
+        // Rationale: docs/job-board-index-notes.md#n731
         oracleSubsiteRepair: oracleRepair.error
           ? null
           : (oracleRepair.data ? { ...(oracleRepair.data.v as Record<string, unknown>), updatedAt: oracleRepair.data.updated_at } : null),
@@ -7125,19 +7125,19 @@ async function handleRequest(req: Request): Promise<Response> {
           pageLen: ((ssMeta.data?.v ?? {}) as { pageLen?: number }).pageLen ?? null,
           ageMin: ssMeta.data?.updated_at ? Math.round((Date.now() - new Date(ssMeta.data.updated_at).getTime()) / 60000) : null,
         },
-        // Rationale: docs/job-board-index-notes.md#n732-embedsweep
+        // Rationale: docs/job-board-index-notes.md#n732
         embedSweep: {
           doneAt: ((esMeta.data?.v ?? {}) as { doneAt?: string }).doneAt ?? null,
           note: ((esMeta.data?.v ?? {}) as { note?: string }).note ?? null,
           ageMin: esMeta.data?.updated_at ? Math.round((Date.now() - new Date(esMeta.data.updated_at).getTime()) / 60000) : null,
         },
-        // Rationale: docs/job-board-index-notes.md#n219-filtercontract
+        // Rationale: docs/job-board-index-notes.md#n219
         filterContract: (() => {
           const okAt = fiOk.data?.updated_at ? new Date(fiOk.data.updated_at).getTime() : null;
           // .88: per-field rows; the last incident is the newest stamp across them.
           const bad = summariseIncidents(Array.isArray(fiBad.data) ? fiBad.data : null, Date.now());
           return {
-            // Rationale: docs/job-board-index-notes.md#n733-okagemin-okat-null-null-math-round
+            // Rationale: docs/job-board-index-notes.md#n733
             okAgeMin: okAt === null ? null : Math.round((Date.now() - okAt) / 60000),
             ...bad,
             // An incident row is a tombstone, not a live state — it persists
@@ -7175,7 +7175,7 @@ async function handleRequest(req: Request): Promise<Response> {
             note: v.note ?? null,
             scannedTotal: v.scannedTotal ?? null,
             ageMin: pbMeta.data?.updated_at ? Math.round((Date.now() - new Date(pbMeta.data.updated_at).getTime()) / 60000) : null,
-            // Rationale: docs/job-board-index-notes.md#n734-backlog-pbbacklognow
+            // Rationale: docs/job-board-index-notes.md#n734
             backlog: pbBacklogNow,
             backlogAtSweep: v.backlogAtSweep ?? null,
             backlogGrowth: typeof pbBacklogNow === "number" && typeof v.backlogAtSweep === "number"
@@ -7191,7 +7191,7 @@ async function handleRequest(req: Request): Promise<Response> {
         // Boards whose feed reads but whose rows our database would not read or
         // store, DB_FAIL_ALARM_VISITS visits running or more (S11-023).
         dbFailingBoards: dbFailingBoards(((bf.data?.v ?? {}) as { dbStreaks?: Record<string, number> }).dbStreaks).slice(0, 20),
-        // Rationale: docs/job-board-index-notes.md#n220-chainkick
+        // Rationale: docs/job-board-index-notes.md#n220
         chainKick: (() => {
           const v = (chainKick.data?.v ?? {}) as Record<string, unknown>;
           const at = chainKick.data?.updated_at ?? null;
@@ -7239,7 +7239,7 @@ async function handleRequest(req: Request): Promise<Response> {
             ? ((fresh as { data: unknown[] }).data)[0] as Record<string, unknown>
             : null;
           if (!row) return null;
-          // Rationale: docs/job-board-index-notes.md#n735-const-v-freshrow-data-v-as
+          // Rationale: docs/job-board-index-notes.md#n735
           const v = (freshRow.data?.v ?? {}) as { dark_boards?: unknown; dark_max_min?: unknown; population?: unknown };
           return {
             ...row,
@@ -7248,7 +7248,7 @@ async function handleRequest(req: Request): Promise<Response> {
               : {}),
           };
         })(),
-        // Rationale: docs/job-board-index-notes.md#n736-stalelane
+        // Rationale: docs/job-board-index-notes.md#n736
         staleLane: (() => {
           const v = (staleMeta.data?.v ?? null) as (Partial<StaleLaneRun> & { tries?: unknown }) | null;
           if (!v) return null;
@@ -7261,7 +7261,7 @@ async function handleRequest(req: Request): Promise<Response> {
             asked: Number(v.asked) || 0,
             // Rationale: docs/job-board-index-notes.md#t105-110
             windowFull: typeof v.windowFull === "boolean" ? v.windowFull : null,
-            // Rationale: docs/job-board-index-notes.md#n737-excluded-typeof-v-excluded-number-v
+            // Rationale: docs/job-board-index-notes.md#n737
             excluded: typeof v.excluded === "number" ? v.excluded : null,
             classes: v.classes ?? null,
             selected: Array.isArray(v.selected) ? v.selected : [],
@@ -7269,18 +7269,18 @@ async function handleRequest(req: Request): Promise<Response> {
             resolved: Number(v.resolved) || 0,
             unresolved: Array.isArray(v.unresolved) ? v.unresolved : [],
             prototypeNames: Array.isArray(v.prototypeNames) ? v.prototypeNames : [],
-            // Rationale: docs/job-board-index-notes.md#n738-excludedunresolved-unresolvedtokens-read
+            // Rationale: docs/job-board-index-notes.md#n738
             excludedUnresolved: unresolvedTokens(readStaleTries(v)),
             triesPending: tries,
             lastSlice: ss.staleTries !== undefined ? { tries: ss.staleTries, resolved: ss.staleResolved ?? null } : null,
           };
         })(),
-        // Rationale: docs/job-board-index-notes.md#n739-chainwatchdog
+        // Rationale: docs/job-board-index-notes.md#n739
         chainWatchdog,
         quarantinedVendors: (((breaker.data?.v ?? {}) as { quarantined?: string[] }).quarantined ?? []),
         // BREAKER-1219: vendors OUT (every read failing the same way), since when, how, and the owner's pending hide rule.
         vendorOutage: outageStatus(readOutageState(breaker.data?.v), Date.now()),
-        // Rationale: docs/job-board-index-notes.md#n221-boardflow
+        // Rationale: docs/job-board-index-notes.md#n221
         boardFlow: (() => {
           const r = (boardFlow as { data?: { v?: unknown } } | null)?.data?.v;
           const row = Array.isArray(r) ? r[0] : r;
@@ -7290,7 +7290,7 @@ async function handleRequest(req: Request): Promise<Response> {
         boardFlowAgeMin: ageMin(
           (boardFlow as { data?: { updated_at?: string } } | null)?.data?.updated_at ?? null,
         ),
-        // Rationale: docs/job-board-index-notes.md#n740-ingestpaused-ingestpaused-as-data-v-paus
+        // Rationale: docs/job-board-index-notes.md#n740
         ingestPaused: ((ingestPaused as { data?: { v?: { paused?: boolean } } } | null)?.data?.v?.paused === true) || false,
         ingestPausedAgeMin: ageMin(
           (ingestPaused as { data?: { updated_at?: string } } | null)?.data?.updated_at ?? null,
@@ -7316,7 +7316,7 @@ async function handleRequest(req: Request): Promise<Response> {
           return { startedAt: at.get("audit_run") ?? null, doneAt: at.get("audit") ?? null };
         }),
         dbBand: dbBandOf(((await ringRead) as { data?: { head?: unknown } } | null)?.data?.head),
-        // Rationale: docs/job-board-index-notes.md#n741-oversizeboards-oversizestatusrows-overme
+        // Rationale: docs/job-board-index-notes.md#n741
         oversizeBoards: oversizeStatusRows((overMeta as { data?: { v?: { boards?: unknown } } } | null)?.data?.v?.boards).map((e) => {
           const rd = ((overMeta as { data?: { v?: { reads?: Record<string, { got?: unknown; inWindow?: unknown }> } } } | null)?.data?.v?.reads ?? {})[e.key];
           // WB-INST: an entry not marked bare is a board no read has reached, so it states 0 and 0 (n1605).
@@ -7345,7 +7345,7 @@ async function handleRequest(req: Request): Promise<Response> {
       statusMemo = { at: Date.now(), text: statusText };
       return new Response(statusText, { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       } catch (statusErr) {
-        // Rationale: docs/job-board-index-notes.md#n743-console-error-job-board-status-degraded
+        // Rationale: docs/job-board-index-notes.md#n743
         console.error("[JOB-BOARD] status degraded:", statusErr);
         return json({
           version: BUILD_VERSION,
@@ -7358,7 +7358,7 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "vendor-health") {
-      // Rationale: docs/job-board-index-notes.md#n744-const-ttl_ms-_000
+      // Rationale: docs/job-board-index-notes.md#n744
       const TTL_MS = 30 * 60_000;
       const { data: cached } = await client.from("job_board_meta").select("v, updated_at").eq("k", "vendor_health").maybeSingle();
       // Rationale: docs/job-board-index-notes.md#t105-111
@@ -7389,17 +7389,17 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "filter-audit") {
-      // Rationale: docs/job-board-index-notes.md#n222-typeof-body-chainkey-string-bod
+      // Rationale: docs/job-board-index-notes.md#n222
       if (typeof body.chainKey !== "string" || body.chainKey !== await chainKey()) {
         return json({ error: "filter-audit is a maintenance action" }, 403);
       }
       const self = `${Deno.env.get("SUPABASE_URL")}/functions/v1/job-board`;
       const svc = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-      // Rationale: docs/job-board-index-notes.md#n223-probe
+      // Rationale: docs/job-board-index-notes.md#n223
       const probe = async (payload: Record<string, unknown>) => {
         const started = Date.now();
         try {
-          // Rationale: docs/job-board-index-notes.md#n745-const-body-json-stringify-action-list
+          // Rationale: docs/job-board-index-notes.md#n745
           const body = JSON.stringify({ action: "list", limit: 60, groupSimilar: false, caller: "maintenance", ...payload });
           // Rationale: docs/job-board-index-notes.md#t105-112
           const send = () => handleRequest(new Request(self, {
@@ -7451,7 +7451,7 @@ async function handleRequest(req: Request): Promise<Response> {
         { name: "category=Design (case)", body: { category: "Design" }, col: "category", val: "design" },
         { name: "workMode=HYBRID (case)", body: { workMode: "HYBRID" }, col: "work_mode", val: "hybrid" },
         { name: "combo DE+design", body: { country: "DE", category: "design" } },
-        // Rationale: docs/job-board-index-notes.md#n746-name-excludeagencies-true-body-excludeag
+        // Rationale: docs/job-board-index-notes.md#n746
         { name: "excludeAgencies=true", body: { excludeAgencies: true } },
       ];
       // Filter values we must NEVER honour silently. The fence is that a filter
@@ -7466,7 +7466,7 @@ async function handleRequest(req: Request): Promise<Response> {
         // Rationale: docs/job-board-index-notes.md#t105-114
         { name: 'excludeAgencies="true"', body: { excludeAgencies: "true" }, expect: "excludeAgencies" },
       ];
-      // Rationale: docs/job-board-index-notes.md#n747-const-query_cases-array-q-string-mintota
+      // Rationale: docs/job-board-index-notes.md#n747
       const QUERY_CASES: Array<{ q: string; minTotal: number; note: string }> = [
         { q: "registered nurse", minTotal: 200, note: "common clinical" },
         { q: "software engineer", minTotal: 200, note: "common technical" },
@@ -7483,12 +7483,12 @@ async function handleRequest(req: Request): Promise<Response> {
       const findings: Array<{ case: string; kind: string; detail: string }> = [];
       const timings: Array<{ case: string; ms: number }> = [];
 
-      // Rationale: docs/job-board-index-notes.md#n748-const-inbatches-async-t-r-items
+      // Rationale: docs/job-board-index-notes.md#n748
       const inBatches = async <T, R>(items: T[], size: number, fn: (t: T) => Promise<R>): Promise<R[]> => {
         const out: R[] = [];
         for (let i = 0; i < items.length; i += size) {
           out.push(...await Promise.all(items.slice(i, i + size).map(fn)));
-          // Rationale: docs/job-board-index-notes.md#n749-if-i-size-items-length-await
+          // Rationale: docs/job-board-index-notes.md#n749
           if (i + size < items.length) await new Promise((r) => setTimeout(r, 500));
         }
         return out;
@@ -7514,7 +7514,7 @@ async function handleRequest(req: Request): Promise<Response> {
         if (r.body.filterIntegrity) {
           findings.push({ case: c.name, kind: "self-check-fired", detail: JSON.stringify(r.body.filterIntegrity).slice(0, 90) });
         }
-        // Rationale: docs/job-board-index-notes.md#n224-c-col-c-val-r-body-countcapped
+        // Rationale: docs/job-board-index-notes.md#n224
         if (c.col && c.val && r.body.countCapped === true) {
           const truth = await exactCount(c.col, c.val);
           if (truth !== null && truth < 10_000) {
@@ -7558,14 +7558,14 @@ async function handleRequest(req: Request): Promise<Response> {
         }
       });
 
-      // Rationale: docs/job-board-index-notes.md#n750-for-const-shape-of-category-design
+      // Rationale: docs/job-board-index-notes.md#n750
       for (const shape of [{}, { category: "design" }, { q: "nurse" }] as Array<Record<string, unknown>>) {
         const seen: string[] = [];
         const label = Object.keys(shape).length ? JSON.stringify(shape) : "no-filter";
         for (let off = 0; off < 240; off += 60) {
           if (off > 0 || seen.length > 0) await new Promise((r) => setTimeout(r, 500));
           const r = await probe({ ...shape, offset: off });
-          // Rationale: docs/job-board-index-notes.md#n751-if-r-ok
+          // Rationale: docs/job-board-index-notes.md#n751
           if (!r.ok) {
             findings.push({ case: `paging ${label}`, kind: r.throttled ? "throttled" : "request-failed", detail: `offset ${off}: ${String(r.body.error ?? "").slice(0, 60)}` });
             break;
@@ -7585,7 +7585,7 @@ async function handleRequest(req: Request): Promise<Response> {
         cases: FILTER_CASES.length + IGNORE_CASES.length + QUERY_CASES.length + 3,
         findings,
         clean: findings.length === 0,
-        // Rationale: docs/job-board-index-notes.md#n752-throttledcases-findings-filter-f-f-kind
+        // Rationale: docs/job-board-index-notes.md#n752
         throttledCases: findings.filter((f) => f.kind === "throttled").length,
         // Nothing measured broken, something not measured: the audit did not finish (L1-07).
         incomplete: findings.length > 0 && findings.every((f) => f.kind === "throttled"),
@@ -7605,17 +7605,17 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "recategorize") {
-      // Rationale: docs/job-board-index-notes.md#n753-if-typeof-body-chainkey-string-body
+      // Rationale: docs/job-board-index-notes.md#n753
       if (typeof body.chainKey !== "string" || body.chainKey !== await chainKey()) {
         return json({ error: "recategorize is a maintenance action" }, 403);
       }
       let cursor = typeof body.cursor === "string" ? body.cursor : "";
-      // Rationale: docs/job-board-index-notes.md#n225-hopversion
+      // Rationale: docs/job-board-index-notes.md#n225
       const hopVersion = Number(body.rulesVersion);
       if ((Number.isFinite(hopVersion) && hopVersion !== CATEGORIZE_VERSION) || (!Number.isFinite(hopVersion) && cursor)) {
         return json({ ok: false, superseded: true, current: CATEGORIZE_VERSION });
       }
-      // Rationale: docs/job-board-index-notes.md#n226-await-client-from-job-board-meta-upsert
+      // Rationale: docs/job-board-index-notes.md#n226
       await client.from("job_board_meta").upsert(
         { k: "recategorize_progress", v: { cursor, version: CATEGORIZE_VERSION, startedUnder: CATEGORIZE_VERSION, at: new Date().toISOString() }, updated_at: new Date().toISOString() },
         { onConflict: "k" },
@@ -7672,7 +7672,7 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "backfill-experience") {
-      // Rationale: docs/job-board-index-notes.md#n754-if-typeof-body-chainkey-string-body
+      // Rationale: docs/job-board-index-notes.md#n754
       if (typeof body.chainKey !== "string" || body.chainKey !== await chainKey()) {
         return json({ error: "backfill-experience is a maintenance action" }, 403);
       }
@@ -7748,21 +7748,21 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "backfill-posted") {
-      // Rationale: docs/job-board-index-notes.md#n227-typeof-body-chainkey-string-bod
+      // Rationale: docs/job-board-index-notes.md#n227
       if (typeof body.chainKey !== "string" || body.chainKey !== await chainKey()) {
         return json({ error: "backfill-posted is a maintenance action" }, 403);
       }
-      // Rationale: docs/job-board-index-notes.md#n228-phase
+      // Rationale: docs/job-board-index-notes.md#n228
       const phase = ["greenhouse", "rippling", "pinpoint"].includes(String(body.phase))
         ? String(body.phase) as "greenhouse" | "rippling" | "pinpoint"
         : "bamboohr";
-      // Rationale: docs/job-board-index-notes.md#n755-const-perposting-phase-bamboohr-phase-ri
+      // Rationale: docs/job-board-index-notes.md#n755
       const perPosting = phase === "bamboohr" || phase === "rippling";
       const BOARDS_PER_HOP = 40; // workday (the 8-board case) is retired
       const IDS_PER_HOP = 120;
-      // Rationale: docs/job-board-index-notes.md#n229-cursor
+      // Rationale: docs/job-board-index-notes.md#n229
       let cursor = typeof body.cursor === "string" && body.cursor.startsWith(`${phase}:`) ? body.cursor : `${phase}:`;
-      // Rationale: docs/job-board-index-notes.md#n756-const-data-pbprev-await-client-from
+      // Rationale: docs/job-board-index-notes.md#n756
       const { data: pbPrev } = await client.from("job_board_meta").select("v").eq("k", "posted_backfill").maybeSingle();
       const pbDone = (pbPrev?.v as { version?: number } | null)?.version;
       await client.from("job_board_meta").upsert(
@@ -7772,9 +7772,9 @@ async function handleRequest(req: Request): Promise<Response> {
       const byBoard = new Map<string, { company: string; ids: string[] }>();
       let scanned = 0;
       let exhausted = false;
-      // Rationale: docs/job-board-index-notes.md#n757-let-drawfailed-false
+      // Rationale: docs/job-board-index-notes.md#n757
       let drawFailed = false;
-      // Rationale: docs/job-board-index-notes.md#n230-lastcursor
+      // Rationale: docs/job-board-index-notes.md#n230
       let lastCursor = "";
       while ((perPosting ? scanned < IDS_PER_HOP : byBoard.size < BOARDS_PER_HOP) && !exhausted) {
         let q = client
@@ -7787,11 +7787,11 @@ async function handleRequest(req: Request): Promise<Response> {
         if (cursor) q = q.gt("id", cursor);
         const { data: rows, error } = await q;
         if (error) {
-          // Rationale: docs/job-board-index-notes.md#n231-await-client-from-job-board-meta-upsert
+          // Rationale: docs/job-board-index-notes.md#n231
           await client.from("job_board_meta").upsert(
             { k: "posted_backfill", v: { resumeVersion: POSTED_BACKFILL_VERSION, phase, cursor, note: `draw: ${error.message ?? error}`.slice(0, 200), at: new Date().toISOString() }, updated_at: new Date().toISOString() },
           { onConflict: "k" });
-          // Rationale: docs/job-board-index-notes.md#n232-drawfailed-true
+          // Rationale: docs/job-board-index-notes.md#n232
           drawFailed = true;
           exhausted = true;
           break;
@@ -7815,7 +7815,7 @@ async function handleRequest(req: Request): Promise<Response> {
       }
       let dated = 0;
       let lastBoardError = "";
-      // Rationale: docs/job-board-index-notes.md#n233-beacon
+      // Rationale: docs/job-board-index-notes.md#n233
       const beacon = async (n: string) => {
         await client.from("job_board_meta").upsert(
           { k: "posted_backfill", v: {
@@ -7841,7 +7841,7 @@ async function handleRequest(req: Request): Promise<Response> {
               if (j.id != null && iso) dates.set(`greenhouse:${tk}:${j.id}`, iso);
             }
           } else if (phase === "pinpoint") {
-            // Rationale: docs/job-board-index-notes.md#n234-psrc
+            // Rationale: docs/job-board-index-notes.md#n234
             const psrc = JOB_SOURCES.find((s) => s.source === "pinpoint" && s.token === tk);
             if (!psrc) continue;
             const r = await fetchBoard(psrc);
@@ -7859,7 +7859,7 @@ async function handleRequest(req: Request): Promise<Response> {
                   const pr = await fetchWithTimeout(url);
                   if (!pr.ok) { await pr.body?.cancel(); return; }
                   const html = await pr.text();
-                  // Rationale: docs/job-board-index-notes.md#n758-const-m-dateposted-s-s-exec
+                  // Rationale: docs/job-board-index-notes.md#n758
                   const m = /"datePosted"\s*:\s*"([^"]+)"/.exec(html);
                   const iso = sanePostedAt(m?.[1] ?? null);
                   if (iso) dates.set(rowId, iso);
@@ -7867,7 +7867,7 @@ async function handleRequest(req: Request): Promise<Response> {
               }));
             }
           } else if (phase === "bamboohr" || phase === "rippling") {
-            // Rationale: docs/job-board-index-notes.md#n759-const-pool
+            // Rationale: docs/job-board-index-notes.md#n759
             const pool = 5;
             for (let i = 0; i < ids.length; i += pool) {
               await Promise.all(ids.slice(i, i + pool).map(async (rowId) => {
@@ -7886,7 +7886,7 @@ async function handleRequest(req: Request): Promise<Response> {
               }));
             }
           } else {
-            // Rationale: docs/job-board-index-notes.md#n760-const-jobpostings-await-fetchworkday-nam
+            // Rationale: docs/job-board-index-notes.md#n760
             const { jobPostings } = await fetchWorkday({ name: company, source: "workday", token: tk } as JobSource);
             for (const p of normalizeWorkday(jobPostings as never, company, tk)) {
               if (p.postedAt) dates.set(p.id, p.postedAt);
@@ -7896,7 +7896,7 @@ async function handleRequest(req: Request): Promise<Response> {
             const iso = dates.get(id);
             if (!iso) continue;
             const { error } = await client.from("job_board_postings").update({ posted_at: iso }).eq("id", id);
-            // Rationale: docs/job-board-index-notes.md#n761-if-error-dated
+            // Rationale: docs/job-board-index-notes.md#n761
             if (!error) dated++;
             else if (!lastBoardError) lastBoardError = `update ${id.slice(0, 40)}: ${error.message ?? error}`.slice(0, 160);
           }
@@ -7905,14 +7905,14 @@ async function handleRequest(req: Request): Promise<Response> {
             await beacon(`boards ${boardsDone}/${byBoard.size} dated=${dated}${lastBoardError ? ` last=${lastBoardError}` : ""}`);
           }
         } catch (e) {
-          // Rationale: docs/job-board-index-notes.md#n762-lastboarderror-tk-e-instanceof-error-e
+          // Rationale: docs/job-board-index-notes.md#n762
           lastBoardError = `${tk}: ${e instanceof Error ? e.message : String(e)}`.slice(0, 160);
         }
       }
-      // Rationale: docs/job-board-index-notes.md#n763-const-datedtotal-typeof-body-datedtotal
+      // Rationale: docs/job-board-index-notes.md#n763
       const datedTotal = (typeof body.datedTotal === "number" ? body.datedTotal : 0) + dated;
       const scannedTotal = (typeof body.scannedTotal === "number" ? body.scannedTotal : 0) + scanned;
-      // Rationale: docs/job-board-index-notes.md#n235-await-client-from-job-board-meta-upsert
+      // Rationale: docs/job-board-index-notes.md#n235
       await client.from("job_board_meta").upsert(
         { k: "posted_backfill", v: {
             resumeVersion: POSTED_BACKFILL_VERSION, phase, cursor, datedTotal, scannedTotal,
@@ -7941,7 +7941,7 @@ async function handleRequest(req: Request): Promise<Response> {
         chain({ phase: NEXT_PHASE[phase], datedTotal, scannedTotal, note: lastBoardError ? `board ${lastBoardError}` : `phase done: ${datedTotal}/${scannedTotal}` }); // fresh cursor for the next source
         return json({ ok: true, phase, scanned, dated, datedTotal, scannedTotal, next: NEXT_PHASE[phase] });
       }
-      // Rationale: docs/job-board-index-notes.md#n236-drawfailed-scannedtotal-0
+      // Rationale: docs/job-board-index-notes.md#n236
       if (drawFailed || scannedTotal <= 0) {
         await client.from("job_board_meta").upsert(
           { k: "posted_backfill", v: {
@@ -7965,19 +7965,19 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "backfill-salary") {
-      // Rationale: docs/job-board-index-notes.md#n764-if-typeof-body-chainkey-string-body
+      // Rationale: docs/job-board-index-notes.md#n764
       if (typeof body.chainKey !== "string" || body.chainKey !== await chainKey()) {
         return json({ error: "backfill-salary is a maintenance action" }, 403);
       }
       let cursor = typeof body.cursor === "string" ? body.cursor : "";
       let scanned = 0;
-      // Rationale: docs/job-board-index-notes.md#n765-const-groups-new-map-string-annualmin
+      // Rationale: docs/job-board-index-notes.md#n765
       const groups = new Map<string, { annualMin: number | null; annualMax: number | null; period: string | null; currency: string | null; ids: string[] }>();
       const PAGES = 6;
       for (let page = 0; page < PAGES; page++) {
         let q = client
           .from("job_board_postings")
-          // Rationale: docs/job-board-index-notes.md#n766-select-id-source-salary-country-title
+          // Rationale: docs/job-board-index-notes.md#n766
           .select("id,source,salary,country,title,description,employment_type,salary_min_annual,salary_max_annual,salary_period,salary_currency")
           .not("salary", "is", null)
           .order("id")
@@ -7988,7 +7988,7 @@ async function handleRequest(req: Request): Promise<Response> {
         for (const r of rows ?? []) {
           scanned++;
           const row = r as { id: string; source?: string | null; salary?: string | null; country?: string | null; employment_type?: string | null; salary_min_annual?: number | string | null; salary_max_annual?: number | string | null; salary_period?: string | null; salary_currency?: string | null };
-          // Rationale: docs/job-board-index-notes.md#n768-const-p-parsesalarystructured-row-salary
+          // Rationale: docs/job-board-index-notes.md#n768
           const p = parseSalaryStructured(row.salary, row.country, { title: (row as { title?: string | null }).title ?? null, description: (row as { description?: string | null }).description ?? null, employmentType: row.employment_type ?? null });
           const nextMin = p?.annualMin ?? null;
           const nextMax = p?.annualMax ?? null;
@@ -7999,7 +7999,7 @@ async function handleRequest(req: Request): Promise<Response> {
           const curPer = row.salary_period ?? null;
           const curCur = row.salary_currency ?? null;
           if (nextMin === curMin && nextMax === curMax && nextPer === curPer && nextCur === curCur) continue; // already correct — no write
-          // Rationale: docs/job-board-index-notes.md#n769-if-sweeprefusesannual-row-source-curmin
+          // Rationale: docs/job-board-index-notes.md#n769
           if (sweepRefusesAnnual(row.source, curMin, nextMin, nextPer)) continue;
           const key = `${nextMin ?? ""}|${nextMax ?? ""}|${nextPer ?? ""}|${nextCur ?? ""}`;
           const g = groups.get(key) ?? { annualMin: nextMin, annualMax: nextMax, period: nextPer, currency: nextCur, ids: [] };
@@ -8039,7 +8039,7 @@ async function handleRequest(req: Request): Promise<Response> {
     if (action === "refresh") {
       const hop = Number.isFinite(Number(body.chain)) ? Math.max(0, Number(body.chain)) : 0;
       const keyOk = typeof body.chainKey === "string" && body.chainKey === await chainKey();
-      // Rationale: docs/job-board-index-notes.md#n770-if-body-resetcataloghighwater-true
+      // Rationale: docs/job-board-index-notes.md#n770
       if (body.resetCatalogHighwater === true) {
         if (!keyOk) return json({ error: "resetCatalogHighwater is a maintenance action" }, 403);
         await client.from("job_board_meta").upsert(
@@ -8060,7 +8060,7 @@ async function handleRequest(req: Request): Promise<Response> {
       return json(r, r.ok ? 200 : 502);
     }
 
-    // Rationale: docs/job-board-index-notes.md#n1209-if-action-facets
+    // Rationale: docs/job-board-index-notes.md#n1209
     if (action === "facets") {
       const { data: fRow } = await client
         .from("job_board_meta").select("v").eq("k", "refresh_head").maybeSingle();
@@ -8069,10 +8069,10 @@ async function handleRequest(req: Request): Promise<Response> {
       return json({
         categories: visibleCategories(fv.categoriesFacet as Record<string, number> | undefined, true, null),
         refreshedAt: (fv.refreshedAt as string) ?? null,
-        // Rationale: docs/job-board-index-notes.md#n771-fv-facetscarried-facetscarried-true-face
+        // Rationale: docs/job-board-index-notes.md#n771
         ...(fv.facetsCarried ? { facetsCarried: true, facetsCarriedAt: (fv.facetsCarriedAt as string) ?? null } : {}),
         totalAllCompanies: ((fv.coverage as { open?: number } | undefined)?.open ?? null),
-        // Rationale: docs/job-board-index-notes.md#n237-sources-fv-sourcesfacet-typeof-fv-sourcesfa
+        // Rationale: docs/job-board-index-notes.md#n237
         sources: (fv.sourcesFacet && typeof fv.sourcesFacet === "object" && !Array.isArray(fv.sourcesFacet))
           ? (fv.sourcesFacet as Record<string, number>)
           : null,
@@ -8081,7 +8081,7 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "list") {
-      // Rationale: docs/job-board-index-notes.md#n238-t-entry
+      // Rationale: docs/job-board-index-notes.md#n238
       const t_entry = Date.now();
       // An employer asked for by NAME resolves to its boards, or is named as
       // unresolved with candidates (company-names.ts); only a name costs a read.
@@ -8102,12 +8102,12 @@ async function handleRequest(req: Request): Promise<Response> {
       // as an employer with no openings (uncarried.ts, sweep S11-020).
       const uncarried = uncarriedCompanies(normalizeFilters(body, JOB_SOURCES.length).applied.companies, CATALOGUE_TOKENS);
       if (uncarried) return json({ ...uncarriedListReply(uncarried), ...(named ? companyNameNotes(named) : {}) });
-      // Rationale: docs/job-board-index-notes.md#n239-meta-deadline-ms
+      // Rationale: docs/job-board-index-notes.md#n239
       const META_DEADLINE_MS = 3_000;
       const t_meta = Date.now();
-      // Rationale: docs/job-board-index-notes.md#n772-const-meta_timeout-symbol-meta-timeout
+      // Rationale: docs/job-board-index-notes.md#n772
       const META_TIMEOUT = Symbol("meta-timeout");
-      // Rationale: docs/job-board-index-notes.md#n773-const-racemeta-async-q-promiselike-data
+      // Rationale: docs/job-board-index-notes.md#n773
       const raceMeta = async (q: PromiseLike<{ data: unknown; error?: unknown }>): Promise<{ data: unknown } | typeof META_TIMEOUT> =>
         await Promise.race([
           Promise.resolve(q).then(
@@ -8135,7 +8135,7 @@ async function handleRequest(req: Request): Promise<Response> {
         : null) as { v: Record<string, unknown>; updated_at: string } | null;
       if (meta && !heldRow) holdHead(meta);
       if (!meta && !metaTimedOut) {
-        // Rationale: docs/job-board-index-notes.md#n774-const-fatres-await-racemeta
+        // Rationale: docs/job-board-index-notes.md#n774
         const fatRes = await raceMeta(
           client.from("job_board_meta").select("v, updated_at").eq("k", "refresh").maybeSingle(),
         );
@@ -8146,7 +8146,7 @@ async function handleRequest(req: Request): Promise<Response> {
       }
       const preMs: Record<string, number> = { meta_read: Date.now() - t_meta };
 
-      // Rationale: docs/job-board-index-notes.md#n775-body-caller-resolvecaller-req-body-undef
+      // Rationale: docs/job-board-index-notes.md#n775
       body.caller = resolveCaller(req, body) ?? undefined;
       // .88: no more rows a call than the page holds -- 60, whatever limit is
       // sent, for anyone without a secret (anon-budget.ts pageCeiling).
@@ -8163,7 +8163,7 @@ async function handleRequest(req: Request): Promise<Response> {
       }
 
       if (!meta) {
-        // Rationale: docs/job-board-index-notes.md#n240-metatimedout-waituntil-runrefresh-clie
+        // Rationale: docs/job-board-index-notes.md#n240
         if (!metaTimedOut) waitUntil(runRefresh(client, true));
         else console.warn(`[JOB-BOARD] meta read expired after ${Date.now() - t_meta}ms — serving without the headline, NOT seeding`);
         return withCompanyNames(await serveListReadingBarePlace(client, body, undefined, t_entry, preMs), named);
@@ -8175,7 +8175,7 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "fit-terms") {
-      // Rationale: docs/job-board-index-notes.md#n241-resumetext
+      // Rationale: docs/job-board-index-notes.md#n241
       const resumeText = typeof body.resumeText === "string" ? body.resumeText.slice(0, 50000) : "";
       if (resumeText.trim().length < 100) {
         return json({ error: "resumeText (100+ chars) is required" }, 400);
@@ -8185,10 +8185,10 @@ async function handleRequest(req: Request): Promise<Response> {
       return json({ terms: resumeRoleTerms(resumeText, 4) });
     }
 
-    // Rationale: docs/job-board-index-notes.md#n777-if-action-fit-batch
+    // Rationale: docs/job-board-index-notes.md#n777
     if (action === "fit-batch") {
       const resumeText = typeof body.resumeText === "string" ? body.resumeText.slice(0, 50000) : "";
-      // Rationale: docs/job-board-index-notes.md#n778-const-ids-array-isarray-body-ids
+      // Rationale: docs/job-board-index-notes.md#n778
       const ids = Array.isArray(body.ids) ? body.ids.filter((x): x is string => typeof x === "string").slice(0, FIT_BATCH_MAX) : [];
       if (resumeText.trim().length < 100 || ids.length === 0) {
         return json({ error: "resumeText (100+ chars) and ids are required" }, 400);
@@ -8210,11 +8210,11 @@ async function handleRequest(req: Request): Promise<Response> {
       // Rationale: docs/job-board-index-notes.md#t105-121
       const matched: Record<string, string[]> = {};
       let scored = 0;
-      // Rationale: docs/job-board-index-notes.md#n779-const-resumescan-scanresume-resumetext
+      // Rationale: docs/job-board-index-notes.md#n779
       const resumeScan = scanResume(resumeText);
       for (const r of rows ?? []) {
         if (r.description && r.description.length > 150) {
-          // Rationale: docs/job-board-index-notes.md#n242-minyears
+          // Rationale: docs/job-board-index-notes.md#n242
           const minYears = typeof (r as { min_years?: unknown }).min_years === "number" ? (r as { min_years: number }).min_years : null;
           const f = computeFit(r.description.slice(0, FIT_DESC_CHARS), resumeScan, 40, minYears);
           fits[r.id] = f.pct;
@@ -8230,12 +8230,12 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "backfill-desc") {
-      // Rationale: docs/job-board-index-notes.md#n243-typeof-body-chainkey-string-bod
+      // Rationale: docs/job-board-index-notes.md#n243
       if (typeof body.chainKey !== "string" || body.chainKey !== await chainKey()) {
         return json({ error: "backfill-desc is a maintenance action" }, 403);
       }
       await loadDynamicLight(client); // fresh invocation — auto-enrolled boards need their descs filled too
-      // Rationale: docs/job-board-index-notes.md#n780-const-boards-descbackfillboards
+      // Rationale: docs/job-board-index-notes.md#n780
       const BOARDS = descBackfillBoards();
       const PER_HOP = 50; // small per-job fetches; keeps each invocation light
       let ti = Math.max(0, Number(body.ti) || 0);
@@ -8245,7 +8245,7 @@ async function handleRequest(req: Request): Promise<Response> {
         { onConflict: "k" },
       );
       if (ti >= BOARDS.length) {
-        // Rationale: docs/job-board-index-notes.md#n781-let-remaining
+        // Rationale: docs/job-board-index-notes.md#n781
         let remaining = 0;
         for (const b of BOARDS) {
           const { count } = await client.from("job_board_postings").select("id", { count: "exact", head: true }).eq("company_token", b.token).eq("source", b.source).is("description", null);
@@ -8262,7 +8262,7 @@ async function handleRequest(req: Request): Promise<Response> {
       // Next PER_HOP postings for this board that still lack a description.
       const { data: rows, error: readErr } = await client
         .from("job_board_postings")
-        // Rationale: docs/job-board-index-notes.md#n782-select-id-country-title
+        // Rationale: docs/job-board-index-notes.md#n782
         .select("id, country, title, salary")
         .eq("company_token", s.token)
         .eq("source", s.source)
@@ -8282,7 +8282,7 @@ async function handleRequest(req: Request): Promise<Response> {
           const job = (await res.json()) as { content?: string };
           const text = job.content ? clean(htmlToText(String(job.content).slice(0, RAW_HTML_CAP)).trim()).slice(0, STORED_DESC_CAP) : "";
           if (text) {
-            // Rationale: docs/job-board-index-notes.md#n783-const-minedsalary-extractsalary-text
+            // Rationale: docs/job-board-index-notes.md#n783
             // The board's stated pay (a refresh read it with pay_transparency) outranks the miner, as at refresh.
             const minedSalary = (row as { salary?: string | null }).salary ? null : extractSalary(text);
             const minedParse = minedSalary ? parseSalaryStructured(minedSalary, (row as { country?: string | null }).country ?? undefined, { title: (row as { title?: string | null }).title ?? null, description: text }) : null;
@@ -8302,7 +8302,7 @@ async function handleRequest(req: Request): Promise<Response> {
           }
         } catch { /* transient — row stays null, retried next run */ }
       }
-      // Rationale: docs/job-board-index-notes.md#n784-if-rows-rows-length-per_hop-updated
+      // Rationale: docs/job-board-index-notes.md#n784
       if (!rows || rows.length < PER_HOP || updated === 0) ti += 1;
       const url = `${Deno.env.get("SUPABASE_URL")}/functions/v1/job-board`;
       waitUntil(chainKey().then((key) => fetch(url, {
@@ -8314,7 +8314,7 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "embed-sweep") {
-      // Rationale: docs/job-board-index-notes.md#n785-if-typeof-body-chainkey-string-body
+      // Rationale: docs/job-board-index-notes.md#n785
       if (typeof body.chainKey !== "string" || body.chainKey !== await chainKey()) {
         return json({ error: "embed-sweep is a maintenance action" }, 403);
       }
@@ -8323,7 +8323,7 @@ async function handleRequest(req: Request): Promise<Response> {
         { k: "embed_sweep", v: { at: new Date().toISOString() }, updated_at: new Date().toISOString() },
         { onConflict: "k" },
       );
-      // Rationale: docs/job-board-index-notes.md#n244-const-data-seedmeta-await-client-from-jo
+      // Rationale: docs/job-board-index-notes.md#n244
       const { data: seedMeta } = await client.from("job_board_meta").select("v").eq("k", "embed_seed").maybeSingle();
       const seedV = (seedMeta?.v ?? {}) as { cursor?: string; done?: boolean };
       let seeded = 0;
@@ -8351,7 +8351,7 @@ async function handleRequest(req: Request): Promise<Response> {
                 { onConflict: "id", ignoreDuplicates: true },
               );
               if (!insErr) seeded = missing.length;
-              // Rationale: docs/job-board-index-notes.md#n786-if-inserr-console-warn-job-board
+              // Rationale: docs/job-board-index-notes.md#n786
               if (insErr) console.warn(`[JOB-BOARD] embed seed insert failed: ${insErr.message?.slice(0, 100)}`);
             }
             if (!(missing.length > 0) || seeded > 0) {
@@ -8366,7 +8366,7 @@ async function handleRequest(req: Request): Promise<Response> {
 
       const { data: batch, error: bErr } = await client.rpc("get_embed_batch", { p_limit: EMBED_PER_HOP });
       if (bErr) {
-        // Rationale: docs/job-board-index-notes.md#n787-if-seedv-done-seeded
+        // Rationale: docs/job-board-index-notes.md#n787
         if (!seedV.done && seeded > 0) {
           const url0 = `${Deno.env.get("SUPABASE_URL")}/functions/v1/job-board`;
           waitUntil(new Promise((r) => setTimeout(r, EMBED_HOP_PAUSE_MS))
@@ -8407,7 +8407,7 @@ async function handleRequest(req: Request): Promise<Response> {
       let embedded = 0;
       const hopStart = Date.now();
       for (const r of rows) {
-        // Rationale: docs/job-board-index-notes.md#n788-if-date-now-hopstart-embed_hop_wall_ms-b
+        // Rationale: docs/job-board-index-notes.md#n788
         if (Date.now() - hopStart > EMBED_HOP_WALL_MS) break;
         const input = buildEmbedInput(r.title, r.company, r.location, r.descr);
         if (!input) continue;
@@ -8429,7 +8429,7 @@ async function handleRequest(req: Request): Promise<Response> {
         return json({ ok: false, embedded: 0, note: "inference unavailable" });
       }
       const url = `${Deno.env.get("SUPABASE_URL")}/functions/v1/job-board`;
-      // Rationale: docs/job-board-index-notes.md#n789-waituntil-new-promise-r-settimeout-r
+      // Rationale: docs/job-board-index-notes.md#n789
       waitUntil(new Promise((r) => setTimeout(r, EMBED_HOP_PAUSE_MS))
         .then(() => chainKey())
         .then((key) => fetch(url, {
@@ -8441,7 +8441,7 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "backfill-country") {
-      // Rationale: docs/job-board-index-notes.md#n790-if-typeof-body-chainkey-string-body
+      // Rationale: docs/job-board-index-notes.md#n790
       if (typeof body.chainKey !== "string" || body.chainKey !== await chainKey()) {
         return json({ error: "backfill-country is a maintenance action" }, 403);
       }
@@ -8493,7 +8493,7 @@ async function handleRequest(req: Request): Promise<Response> {
         { k: "country_backfill", v: { doneAt: new Date().toISOString(), mapVersion: COUNTRY_MAP_VERSION }, updated_at: new Date().toISOString() },
         { onConflict: "k" },
       );
-      // Rationale: docs/job-board-index-notes.md#n791-await-client-from-job_board_meta-upsert
+      // Rationale: docs/job-board-index-notes.md#n791
       await client.from("job_board_meta").upsert(
         { k: "country_version", v: { version: COUNTRY_VERSION, sweptAt: new Date().toISOString() }, updated_at: new Date().toISOString() },
         { onConflict: "k" },
@@ -8504,19 +8504,19 @@ async function handleRequest(req: Request): Promise<Response> {
 
     if (action === "desc-sweep") {
       const sweepStart = Date.now();
-      // Rationale: docs/job-board-index-notes.md#n245-typeof-body-chainkey-string-bod
+      // Rationale: docs/job-board-index-notes.md#n245
       if (typeof body.chainKey !== "string" || body.chainKey !== await chainKey()) {
         return json({ error: "desc-sweep is a maintenance action" }, 403);
       }
       let vi = Math.max(0, Number(body.vi) || 0);
       const vstart = Math.max(0, Number(body.vstart) || 0) % DETAIL_DESC_SOURCES.length;
-      // Rationale: docs/job-board-index-notes.md#n792-const-desccursor-typeof-body-cursor-stri
+      // Rationale: docs/job-board-index-notes.md#n792
       const descCursor = typeof body.cursor === "string" && body.cursor ? body.cursor : null;
-      // Rationale: docs/job-board-index-notes.md#n1441-desc-sweep-floor
+      // Rationale: docs/job-board-index-notes.md#n1441
       const descFloor = typeof body.floor === "string" ? body.floor : "";
       let descTop = typeof body.top === "string" ? body.top : "";
       if (vi >= DETAIL_DESC_SOURCES.length) {
-        // Rationale: docs/job-board-index-notes.md#n793-const-boards-job_sources-filter-s-board_
+        // Rationale: docs/job-board-index-notes.md#n793
         const BOARDS = JOB_SOURCES.filter((s) => (BOARD_DESC_SOURCES as readonly string[]).includes(s.source));
         let bi = Math.max(0, Number(body.bi) || 0);
         if (bi >= BOARDS.length) {
@@ -8531,7 +8531,7 @@ async function handleRequest(req: Request): Promise<Response> {
           { k: "desc_sweep", v: { phase: "boards", bi, token: b.token }, updated_at: new Date().toISOString() },
           { onConflict: "k" },
         );
-        // Rationale: docs/job-board-index-notes.md#n794-const-data-nullrows-await-client
+        // Rationale: docs/job-board-index-notes.md#n794
         const { data: nullRows } = await client
           .from("job_board_postings")
           .select("id, country, title") // country → correct bare-$ currency (see backfill-desc)
@@ -8594,10 +8594,10 @@ async function handleRequest(req: Request): Promise<Response> {
         { k: "desc_sweep", v: { runningVi: vi, vendor, cursor: descCursor, floor: descFloor || null }, updated_at: new Date().toISOString() },
         { onConflict: "k" },
       );
-      // Rationale: docs/job-board-index-notes.md#n246-sel
+      // Rationale: docs/job-board-index-notes.md#n246
       let sel = client
         .from("job_board_postings")
-        // Rationale: docs/job-board-index-notes.md#n795-select-id-source-company_token-apply_url
+        // Rationale: docs/job-board-index-notes.md#n795
         .select("id, source, company_token, apply_url, title, location, country, posted_at, work_mode, first_seen, salary")
         .in("source", [...DETAIL_DESC_SOURCES])
         .is("description", null)
@@ -8632,14 +8632,14 @@ async function handleRequest(req: Request): Promise<Response> {
               await fetchVendorDetail(src, row.id, externalId, row.apply_url);
             const fp = firstPosted ? firstPostedPatch(row.source, firstPosted, row.posted_at) : null;
             if (fp) await client.from("job_board_postings").update(fp).eq("id", row.id); // before 20261208120000 the error is ignored
-            // Rationale: docs/job-board-index-notes.md#n796-const-placepatch-placewrite-row-vcountry
+            // Rationale: docs/job-board-index-notes.md#n796
             const placePatch = placeWrite(row, vCountry, vLocation, additionalSites);
             if (!text) {
-              // Rationale: docs/job-board-index-notes.md#n247-salv
+              // Rationale: docs/job-board-index-notes.md#n247
               const salv: Record<string, unknown> = { ...placePatch, ...payUnderPlace(row, placePatch) };
               if (wmVendor && row.work_mode === null) { salv.work_mode = wmVendor; salv.remote = wmVendor === "remote"; }
               if (postedAt && (row.source === "workday" || !row.posted_at)) salv.posted_at = postedAt;
-              // Rationale: docs/job-board-index-notes.md#n248-vendorpay-row-salary
+              // Rationale: docs/job-board-index-notes.md#n248
               if (vendorPay && !row.salary) {
                 const salvParse = parseSalaryStructured(vendorPay, (placePatch.country as string | null) ?? row.country, { title: row.title ?? null, description: null });
                 salv.salary = vendorPay;
@@ -8649,7 +8649,7 @@ async function handleRequest(req: Request): Promise<Response> {
                 salv.salary_currency = salvParse?.currency ?? null;
               }
               if (Object.keys(salv).length) {
-                // Rationale: docs/job-board-index-notes.md#n797-const-q0-client-from-job_board_postings
+                // Rationale: docs/job-board-index-notes.md#n797
                 const q0 = client.from("job_board_postings").update(salv).eq("id", row.id);
                 const q = salv.salary ? q0.is("salary", null) : q0;
                 await (salv.work_mode ? q.is("work_mode", null) : q);
@@ -8658,26 +8658,26 @@ async function handleRequest(req: Request): Promise<Response> {
             }
             const clean = text.replace(/\u0000/g, "").slice(0, STORED_DESC_CAP);
             if (!clean) continue;
-            // Rationale: docs/job-board-index-notes.md#n798-const-minedsalary-extractsalary-clean
+            // Rationale: docs/job-board-index-notes.md#n798
             const minedSalary = extractSalary(clean);
-            // Rationale: docs/job-board-index-notes.md#n249-salarycountry
+            // Rationale: docs/job-board-index-notes.md#n249
             const salaryCountry = (placePatch.country as string | null) ?? (row as { country?: string | null }).country;
-            // Rationale: docs/job-board-index-notes.md#n250-statedpay
+            // Rationale: docs/job-board-index-notes.md#n250
             const statedPay = minedSalary ?? (row.salary ? null : vendorPay);
-            // Rationale: docs/job-board-index-notes.md#n251-statedparse
+            // Rationale: docs/job-board-index-notes.md#n251
             const statedParse = statedPay ? parseSalaryStructured(statedPay, salaryCountry, { title: (row as { title?: string | null }).title ?? null, description: clean }) : null;
-            // Rationale: docs/job-board-index-notes.md#n799-const-exp-detectexperience-row-title-cle
+            // Rationale: docs/job-board-index-notes.md#n799
             const exp = detectExperience(row.title ?? "", clean);
-            // Rationale: docs/job-board-index-notes.md#n252-wm
+            // Rationale: docs/job-board-index-notes.md#n252
             const wm = wmVendor ?? (row.work_mode ? null : detectWorkMode((placePatch.location as string | undefined) ?? row.location, row.title));
-            // Rationale: docs/job-board-index-notes.md#n800-const-betterdate-postedat-row-source-wor
+            // Rationale: docs/job-board-index-notes.md#n800
             const betterDate = postedAt && (row.source === "workday" || !row.posted_at) ? postedAt : null;
             const { error } = await client.from("job_board_postings")
               .update({
                 description: clean,
                 ...placePatch,
                 ...(exp.band ? { experience_band: exp.band, min_years: exp.minYears } : {}),
-                // Rationale: docs/job-board-index-notes.md#n253-wm-work-mode-wm-remote-wm-remote
+                // Rationale: docs/job-board-index-notes.md#n253
                 ...(wm ? { work_mode: wm, remote: wm === "remote" } : {}),
                 ...(betterDate ? { posted_at: betterDate } : {}),
                 ...(statedPay ? {
@@ -8694,14 +8694,14 @@ async function handleRequest(req: Request): Promise<Response> {
           } catch { /* transient — the row stays null and is retried next sweep */ }
         }
       }));
-      // Rationale: docs/job-board-index-notes.md#n801-const-exhausted-queue-length-desc_sweep_
+      // Rationale: docs/job-board-index-notes.md#n801
       const exhausted = queue.length < DESC_SWEEP_PER_HOP;
       const tail = queue[queue.length - 1];
       const nextCursor = exhausted || !tail?.first_seen ? null : `${tail.first_seen}|${tail.id}`;
       if (!descCursor && queue[0]?.first_seen) descTop = queue[0].first_seen;
       let floor = descFloor;
       if (exhausted) {
-        // Rationale: docs/job-board-index-notes.md#n802-const-next-vi-detail_desc_sources-length
+        // Rationale: docs/job-board-index-notes.md#n802
         const next = (vi + 1) % DETAIL_DESC_SOURCES.length;
         vi = next === vstart ? DETAIL_DESC_SOURCES.length : next;
         floor = descTop || descFloor;
@@ -8717,16 +8717,16 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "structured-sweep") {
-      // Rationale: docs/job-board-index-notes.md#n254-typeof-body-chainkey-string-bod
+      // Rationale: docs/job-board-index-notes.md#n254
       if (typeof body.chainKey !== "string" || body.chainKey !== await chainKey()) {
         return json({ error: "structured-sweep is a maintenance action" }, 403);
       }
       let vi = Math.max(0, Number(body.vi) || 0);
-      // Rationale: docs/job-board-index-notes.md#n255-passscanned
+      // Rationale: docs/job-board-index-notes.md#n255
       const passScanned = Math.max(0, Number(body.passScanned) || 0);
       const passFilled = Math.max(0, Number(body.passFilled) || 0);
       if (vi >= STRUCTURED_SWEEP_SOURCES.length) {
-        // Rationale: docs/job-board-index-notes.md#n256-prevzero
+        // Rationale: docs/job-board-index-notes.md#n256
         const prevZero = ((await client.from("job_board_meta").select("v").eq("k", "structured_sweep").maybeSingle())
           .data?.v as { zeroFilledPasses?: number } | null)?.zeroFilledPasses ?? 0;
         await client.from("job_board_meta").upsert(
@@ -8746,14 +8746,14 @@ async function handleRequest(req: Request): Promise<Response> {
         return json({ ok: true, done: true, scanned: passScanned, filled: passFilled });
       }
       const sVendor = STRUCTURED_SWEEP_SOURCES[vi];
-      // Rationale: docs/job-board-index-notes.md#n257-cursor
+      // Rationale: docs/job-board-index-notes.md#n257
       const cursor = String(body.cursor ?? "") || `${sVendor}:`;
-      // Rationale: docs/job-board-index-notes.md#n803-await-client-from-job_board_meta-upsert
+      // Rationale: docs/job-board-index-notes.md#n803
       await client.from("job_board_meta").upsert(
         { k: "structured_sweep", v: { vendor: sVendor, running: true, cursor, at: new Date().toISOString() }, updated_at: new Date().toISOString() },
         { onConflict: "k" },
       );
-      // Rationale: docs/job-board-index-notes.md#n804-let-sel-client
+      // Rationale: docs/job-board-index-notes.md#n804
       let sel = client
         .from("job_board_postings")
         .select("id, company_token, apply_url, posted_at, work_mode, location, country, salary, title")
@@ -8761,7 +8761,7 @@ async function handleRequest(req: Request): Promise<Response> {
         .not("description", "is", null)
         .is("work_mode", null)
         .order("id", { ascending: true })
-        // Rationale: docs/job-board-index-notes.md#n258-lt-id-svendor
+        // Rationale: docs/job-board-index-notes.md#n258
         .lt("id", `${sVendor}~`)
         .limit(STRUCTURED_SWEEP_PER_HOP);
       if (cursor) sel = sel.gt("id", cursor);
@@ -8787,28 +8787,28 @@ async function handleRequest(req: Request): Promise<Response> {
           try {
             const { postedAt, workMode, country: vCountry, location: vLocation, additionalSites } =
               await fetchVendorDetail(src, row.id, externalId, row.apply_url);
-            // Rationale: docs/job-board-index-notes.md#n805-const-patch-record-string-unknown
+            // Rationale: docs/job-board-index-notes.md#n805
             const patch: Record<string, unknown> = {};
-            // Rationale: docs/job-board-index-notes.md#n806-if-workmode-patch-work_mode-workmode-pat
+            // Rationale: docs/job-board-index-notes.md#n806
             if (workMode) { patch.work_mode = workMode; patch.remote = workMode === "remote"; }
-            // Rationale: docs/job-board-index-notes.md#n807-if-postedat-row-posted_at-patch-posted_a
+            // Rationale: docs/job-board-index-notes.md#n807
             if (postedAt && !row.posted_at) patch.posted_at = postedAt;
-            // Rationale: docs/job-board-index-notes.md#n259-object-assign-patch-placewrite-row-vcountry-v
+            // Rationale: docs/job-board-index-notes.md#n259
             const place = placeWrite(row, vCountry, vLocation, additionalSites);
             Object.assign(patch, place, payUnderPlace(row, place));
             if (!Object.keys(patch).length) continue;
-            // Rationale: docs/job-board-index-notes.md#n260-upd
+            // Rationale: docs/job-board-index-notes.md#n260
             const upd = client.from("job_board_postings").update(patch).eq("id", row.id);
             const { data: wrote, error } = await (patch.work_mode ? upd.is("work_mode", null) : upd).select("id");
             if (!error) sFilled += (wrote?.length ?? 0);
           } catch { /* transient — the row keeps its place in the cursor order */ }
         }
       }));
-      // Rationale: docs/job-board-index-notes.md#n808-const-nextcursor-squeue-length-squeue-sq
+      // Rationale: docs/job-board-index-notes.md#n808
       const nextCursor = sQueue.length ? sQueue[sQueue.length - 1].id : "";
       const sDone = sQueue.length < STRUCTURED_SWEEP_PER_HOP;
       if (sDone) vi += 1;
-      // Rationale: docs/job-board-index-notes.md#n809-const-cumscanned-passscanned-sseen
+      // Rationale: docs/job-board-index-notes.md#n809
       const cumScanned = passScanned + sSeen;
       const cumFilled = passFilled + sFilled;
       await client.from("job_board_meta").upsert({
@@ -8816,7 +8816,7 @@ async function handleRequest(req: Request): Promise<Response> {
         v: {
           vendor: sVendor, cursor: sDone ? "" : nextCursor,
           scanned: cumScanned, filled: cumFilled, at: new Date().toISOString(),
-          // Rationale: docs/job-board-index-notes.md#n810-firstid-squeue-id-null-lastid-nextcursor
+          // Rationale: docs/job-board-index-notes.md#n810
           firstId: sQueue[0]?.id ?? null, lastId: nextCursor || null,
           pageLen: sQueue.length,
         },
@@ -8836,7 +8836,7 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "report") {
-      // Rationale: docs/job-board-index-notes.md#n811-const-id-string-body-id-slice
+      // Rationale: docs/job-board-index-notes.md#n811
       const id = String(body.id ?? "").slice(0, 200);
       const reason = String(body.reason ?? "");
       if (!id || !["gone", "misleading", "other"].includes(reason)) {
@@ -8862,14 +8862,14 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "click") {
-      // Rationale: docs/job-board-index-notes.md#n261-postingid
+      // Rationale: docs/job-board-index-notes.md#n261
       const postingId = String(body.postingId ?? "").slice(0, 200);
       if (!postingId) return json({ ok: false, reason: "postingId required" }, 400);
       const rawSid = String(body.searchId ?? "");
-      // Rationale: docs/job-board-index-notes.md#n812-const-sid-a-f-a-f
+      // Rationale: docs/job-board-index-notes.md#n812
       const sid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSid) ? rawSid : null;
       const posN = Number(body.position);
-      // Rationale: docs/job-board-index-notes.md#n262-clickcore
+      // Rationale: docs/job-board-index-notes.md#n262
       const clickCore = {
         search_id: sid,
         posting_id: postingId,
@@ -8877,7 +8877,7 @@ async function handleRequest(req: Request): Promise<Response> {
         position: Number.isFinite(posN) && posN > 0 ? Math.min(Math.trunc(posN), 100000) : null,
         kind: body.kind === "apply" ? "apply" : "open",
       };
-      // Rationale: docs/job-board-index-notes.md#n813-const-clickstamps-promise-resolve
+      // Rationale: docs/job-board-index-notes.md#n813
       const clickStamps = Promise.resolve(
         client
           .from("job_board_postings")
@@ -8889,7 +8889,7 @@ async function handleRequest(req: Request): Promise<Response> {
           ? {
             company_token: (p.company_token as string | null) ?? null,
             category: (p.category as string | null) ?? null,
-            // Rationale: docs/job-board-index-notes.md#n263-salary-present-p-salary-min-annual-null
+            // Rationale: docs/job-board-index-notes.md#n263
             salary_present: p.salary_min_annual != null,
           }
           : { company_token: null, category: null, salary_present: null }
@@ -8911,24 +8911,24 @@ async function handleRequest(req: Request): Promise<Response> {
           console.warn("[JOB-BOARD] click insert failed:", error.message);
         })
       ).catch(() => {}));
-      // Rationale: docs/job-board-index-notes.md#n814-return-json-ok-true
+      // Rationale: docs/job-board-index-notes.md#n814
       return json({ ok: true });
     }
 
     if (action === "verify") {
-      // Rationale: docs/job-board-index-notes.md#n815-const-ids-array-isarray-body-ids
+      // Rationale: docs/job-board-index-notes.md#n815
       const ids = Array.isArray(body.ids) ? body.ids.filter((x): x is string => typeof x === "string").slice(0, VERIFY_MAX_IDS) : [];
       if (ids.length === 0) return json({ live: {} });
       // Rationale: docs/job-board-index-notes.md#t105-126
       if (!(await addressAllowance((n, a) => client.rpc(n, a), req.headers, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", "job-board-verify", VERIFY_PER_ADDRESS_HOUR))) {
         return json({ error: "Too many live checks from this address; try again within the hour.", rateLimited: true }, 429);
       }
-      // Rationale: docs/job-board-index-notes.md#n264-livemap
+      // Rationale: docs/job-board-index-notes.md#n264
       const liveMap: Record<string, boolean | null> = {};
       const deadIds: string[] = [];
       const demandTokens = new Set<string>();
       liveBoardMemo.clear();
-      // Rationale: docs/job-board-index-notes.md#n816-const-data-applyrows-await-client
+      // Rationale: docs/job-board-index-notes.md#n816
       const { data: applyRows } = await client
         .from("job_board_postings").select("id, apply_url").in("id", ids);
       const applyBy = new Map((applyRows ?? []).map((r) => [String(r.id), (r.apply_url as string | null) ?? null]));
@@ -8946,7 +8946,7 @@ async function handleRequest(req: Request): Promise<Response> {
         if (live === false) { liveMap[id] = false; deadIds.push(id); }
         else liveMap[id] = live; // true = confirmed at the source; null = undecidable (page-capped feed). Both keep showing; only one is a confirmation.
       }
-      // Rationale: docs/job-board-index-notes.md#n265-deadids-length-0
+      // Rationale: docs/job-board-index-notes.md#n265
       // Verify stamps and never deletes (n418): only the refresh, which writes the ledger, removes a row.
       if (deadIds.length > 0) {
         const { data: stamps } = await client
@@ -8958,7 +8958,7 @@ async function handleRequest(req: Request): Promise<Response> {
             .update({ missing_since: stampIso }).in("id", firstMiss.slice(i, i + 50));
         }
       }
-      // Rationale: docs/job-board-index-notes.md#n817-if-demandtokens-size
+      // Rationale: docs/job-board-index-notes.md#n817
       if (demandTokens.size > 0) {
         const demand = await readDemand(client);
         const next = admitDemand(demand.queue, demand.served, [...demandTokens], Date.now());
@@ -8968,7 +8968,7 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "audit") {
-      // Rationale: docs/job-board-index-notes.md#n266-audit-sample
+      // Rationale: docs/job-board-index-notes.md#n266
       const AUDIT_SAMPLE = 100;
       const { data: prevAudit } = await client.from("job_board_meta").select("v, updated_at").eq("k", "audit").maybeSingle();
       const prevAge = prevAudit ? Date.now() - new Date(prevAudit.updated_at).getTime() : Infinity;
@@ -8985,18 +8985,18 @@ async function handleRequest(req: Request): Promise<Response> {
       if (!auditForced && !(await claimRun(client, "audit_run", 30 * 60_000))) {
         return json({ ...((prevAudit?.v ?? {}) as Record<string, unknown>), cached: true, running: true });
       }
-      // Rationale: docs/job-board-index-notes.md#n267-const-count-totalrows-await-client-from
+      // Rationale: docs/job-board-index-notes.md#n267
       const { count: totalRows } = await client.from("job_board_postings").select("id", { count: "planned", head: true });
       const corpus = totalRows ?? 0;
       const VENDORS = [...new Set(JOB_SOURCES.map((s) => s.source))];
       const PER_VENDOR = Math.max(4, Math.floor(AUDIT_SAMPLE / Math.max(1, VENDORS.length)));
       const sampleIds: string[] = [];
-      // Rationale: docs/job-board-index-notes.md#n818-const-applyby-new-map-string-string
+      // Rationale: docs/job-board-index-notes.md#n818
       const applyBy = new Map<string, string | null>();
-      // Rationale: docs/job-board-index-notes.md#n819-const-vendorrows-record-string-number-nu
+      // Rationale: docs/job-board-index-notes.md#n819
       const vendorRows: Record<string, number | null> = {};
       const drawErrors: Record<string, string> = {};
-      // Rationale: docs/job-board-index-notes.md#n268-drawids
+      // Rationale: docs/job-board-index-notes.md#n268
       const drawIds = async (v: string, want: number): Promise<string[]> => {
         const drawn: string[] = [];
         const pages = want > 4 ? 2 : 1;
@@ -9026,15 +9026,15 @@ async function handleRequest(req: Request): Promise<Response> {
         if (cErr) drawErrors[v] = `count: ${cErr.message}`;
         const n = typeof count === "number" ? count : null;
         vendorRows[v] = n;
-        // Rationale: docs/job-board-index-notes.md#n820-if-n-continue
+        // Rationale: docs/job-board-index-notes.md#n820
         if (n === 0) continue;
         sampleIds.push(...await drawIds(v, Math.min(PER_VENDOR, n ?? PER_VENDOR)));
       }
-      // Rationale: docs/job-board-index-notes.md#n821-let-live-gone-unknown-pagecappedunknown
+      // Rationale: docs/job-board-index-notes.md#n821
       let live = 0, gone = 0, unknown = 0, pageCappedUnknown = 0;
       const byVendor: Record<string, { sampled: number; live: number; gone: number; unknown: number; pageCapped: number; accuracyPct: number | null; deepened?: boolean }> = {};
       liveBoardMemo.clear();
-      // Rationale: docs/job-board-index-notes.md#n822-const-probeall-async-ids-string-headline
+      // Rationale: docs/job-board-index-notes.md#n822
       const probeAll = async (ids: string[], headline: boolean) => {
         // Small parallel batches: bounded fan-out, memoized board fetches.
         for (let i = 0; i < ids.length; i += 8) {
@@ -9064,7 +9064,7 @@ async function handleRequest(req: Request): Promise<Response> {
       await probeAll(sampleIds, true);
       const headlineSampled = sampleIds.length;
 
-      // Rationale: docs/job-board-index-notes.md#n269-suspect-pct
+      // Rationale: docs/job-board-index-notes.md#n269
       const SUSPECT_PCT = 90;
       const DEEPEN_TO = 30;
       const deepened: Array<{ source: string; firstPassPct: number; added: number }> = [];
@@ -9093,7 +9093,7 @@ async function handleRequest(req: Request): Promise<Response> {
       const decided = live + gone;
       const accuracyPct = decided > 0 ? Math.round((live / decided) * 1000) / 10 : null;
 
-      // Rationale: docs/job-board-index-notes.md#n823-const-labelaudit-sampled-entrychecked-en
+      // Rationale: docs/job-board-index-notes.md#n823
       const labelAudit = { sampled: 0, entryChecked: 0, entryContradicted: 0, remoteChecked: 0, remoteContradicted: 0, categoryChecked: 0, categoryMismatched: 0, demoted: 0 };
       try {
         const LABEL_PAGES = 3;
@@ -9143,7 +9143,7 @@ async function handleRequest(req: Request): Promise<Response> {
       }
 
       const prevHistory = ((prevAudit?.v as { history?: Array<Record<string, unknown>> } | null)?.history ?? []).slice(-29);
-      // Rationale: docs/job-board-index-notes.md#n270-sampledsources
+      // Rationale: docs/job-board-index-notes.md#n270
       const sampledSources = new Set(Object.keys(byVendor));
       // Rationale: docs/job-board-index-notes.md#t105-128
       const missingSources = Object.entries(vendorRows)
@@ -9168,7 +9168,7 @@ async function handleRequest(req: Request): Promise<Response> {
         missingSources,
         countsUnavailable,
       };
-      // Rationale: docs/job-board-index-notes.md#n271-decidedpct
+      // Rationale: docs/job-board-index-notes.md#n271
       const decidedPct = headlineSampled > 0 ? Math.round((decided / headlineSampled) * 1000) / 10 : null;
       const result = { at: new Date().toISOString(), sampled: headlineSampled, probed: sampleIds.length, live, gone, unknown, pageCapped: pageCappedUnknown, unreachable: unknown - pageCappedUnknown, decided, decidedPct, accuracyPct, corpus, byVendor, coverage, deepened, labelAudit };
       await client.from("job_board_meta").upsert(
@@ -9183,7 +9183,7 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "company-suggest") {
-      // Rationale: docs/job-board-index-notes.md#n272-q
+      // Rationale: docs/job-board-index-notes.md#n272
       const q = String(body.q ?? "").trim().toLowerCase().slice(0, 80);
       if (q.length < 2) return json({ companies: [] });
       const merged = await suggestEmployers(client);
@@ -9191,14 +9191,14 @@ async function handleRequest(req: Request): Promise<Response> {
       const fq = foldTypeahead(q);
       if (!fq) return json({ companies: [] });
       const hit = merged.filter((c) => foldTypeahead(String(c.name ?? "")).includes(fq));
-      // Rationale: docs/job-board-index-notes.md#n824-hit-sort-a-b
+      // Rationale: docs/job-board-index-notes.md#n824
       hit.sort((a, b) => {
         const ap = foldTypeahead(String(a.name ?? "")).startsWith(fq) ? 0 : 1;
         const bp = foldTypeahead(String(b.name ?? "")).startsWith(fq) ? 0 : 1;
         return ap - bp || (b.open ?? b.count ?? 0) - (a.open ?? a.count ?? 0);
       });
       return json({
-        // Rationale: docs/job-board-index-notes.md#n825-companies-hit-slice-map-c
+        // Rationale: docs/job-board-index-notes.md#n825
         companies: hit.slice(0, 12).map((c) => ({
           token: c.token,
           name: c.name,
@@ -9209,7 +9209,7 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "exists") {
-      // Rationale: docs/job-board-index-notes.md#n826-const-asked-array-isarray-body-ids
+      // Rationale: docs/job-board-index-notes.md#n826
       const asked = Array.isArray(body.ids) ? body.ids.filter((x): x is string => typeof x === "string").slice(0, 200) : [];
       if (asked.length === 0) return json({ open: {}, rowTest: "served", unknown: [] });
       const openMap: Record<string, boolean> = {};
@@ -9256,7 +9256,7 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "resolve") {
-      // Rationale: docs/job-board-index-notes.md#n1857-const-refs-array-isarray-body-refs
+      // Rationale: docs/job-board-index-notes.md#n1857
       const refs = Array.isArray(body.refs) ? [...new Set(body.refs.filter((x): x is string => typeof x === "string" && x.trim() !== ""))].slice(0, 10) : [];
       const resolved: Record<string, { id: string | null; candidates?: string[] }> = {};
       const byIds = async (ids: string[]): Promise<Array<{ id: string; apply_url: string | null }>> => {
@@ -9291,7 +9291,7 @@ async function handleRequest(req: Request): Promise<Response> {
     }
 
     if (action === "semantic-search") {
-      // Rationale: docs/job-board-index-notes.md#n827-const-q-string-body-q-trim
+      // Rationale: docs/job-board-index-notes.md#n827
       const q = String(body.q ?? "").trim().slice(0, 200);
       if (q.length < 3) return json({ error: "q too short" }, 400);
       const qVec = await embedText(q);
@@ -9318,9 +9318,9 @@ async function handleRequest(req: Request): Promise<Response> {
       // Allowlist gate — the token must be one of ours (no SSRF via crafted ids).
       const src = JOB_SOURCES.find((s) => s.source === source && s.token === token);
       if (!src || !externalId) return json({ error: "Unknown job id" }, 404);
-      // Rationale: docs/job-board-index-notes.md#n828-const-data-jobrow-await-client-from
+      // Rationale: docs/job-board-index-notes.md#n828
       const { data: jobRow } = await client.from("job_board_postings").select("*").eq("id", id).is("missing_since", null).maybeSingle();
-      // Rationale: docs/job-board-index-notes.md#n274-detailcutoffms
+      // Rationale: docs/job-board-index-notes.md#n274
       const detailCutoffMs = Date.now() - FRESH_WINDOW_DAYS * 86_400_000;
       if (jobRow) {
         const eff = (jobRow as Record<string, unknown>).effective_posted
@@ -9346,7 +9346,7 @@ async function handleRequest(req: Request): Promise<Response> {
       const description = stored ?? fetched?.text ?? null;
       const vendorPay = fetched?.pay ?? null;
       if (!description && !jobRow) {
-        // Rationale: docs/job-board-index-notes.md#n1485-const-data-closure-await-client
+        // Rationale: docs/job-board-index-notes.md#n1485
         const { data: closure } = await client
           .from("job_board_closures")
           .select("title, company, closed_at")
@@ -9363,13 +9363,13 @@ async function handleRequest(req: Request): Promise<Response> {
         }
         return json({ error: "Posting not found (it may have closed)" }, 404);
       }
-      // Rationale: docs/job-board-index-notes.md#n829-if-stored-description-jobrow
+      // Rationale: docs/job-board-index-notes.md#n829
       if (!stored && description && jobRow) {
         const minedSalary = jobRow.salary ? null : extractSalary(description);
-        // Rationale: docs/job-board-index-notes.md#n830-const-statedpay-minedsalary-jobrow-salar
+        // Rationale: docs/job-board-index-notes.md#n830
         const statedPay = minedSalary ?? (jobRow.salary ? null : vendorPay);
         const statedParse = statedPay ? parseSalaryStructured(statedPay, jobRow.country as string | null, { title: jobRow.title as string | null, description }) : null;
-        // Rationale: docs/job-board-index-notes.md#n831-const-expread-detectexperience-string-jo
+        // Rationale: docs/job-board-index-notes.md#n831
         const expRead = detectExperience(String(jobRow.title ?? ""), description);
         // Rationale: docs/job-board-index-notes.md#t105-130
         const wmRead = jobRow.work_mode ? null : detectWorkMode(jobRow.location as string | null, jobRow.title as string | null);
@@ -9391,27 +9391,27 @@ async function handleRequest(req: Request): Promise<Response> {
           } catch { /* best effort - a failed write must never break the read */ }
         })());
       }
-      // Rationale: docs/job-board-index-notes.md#n832-const-detailjobs-jobrow-await-attachrech
+      // Rationale: docs/job-board-index-notes.md#n832
       const detailJobs = jobRow ? await attachRecheckedAt(client, [rowToJob(jobRow) as unknown as Record<string, unknown>]) : [];
       return json({ job: detailJobs[0] ?? null, description });
     }
 
     if (action === "application-questions") {
-      // Rationale: docs/job-board-index-notes.md#n275-id
+      // Rationale: docs/job-board-index-notes.md#n275
       const id = String(body.id ?? "");
       const [source, token, ...rest] = id.split(":");
       const externalId = rest.join(":");
       const src = JOB_SOURCES.find((s) => s.source === source && s.token === token);
       if (!src || !externalId) return json({ error: "Unknown job id" }, 404);
       const unsupported = () => json({ vendor: source, supported: false, questions: [] });
-      // Rationale: docs/job-board-index-notes.md#n1603-a-form-the-owner-stopped-reading
+      // Rationale: docs/job-board-index-notes.md#n1603
       if (Object.hasOwn(QUESTIONS_NOT_READ, source)) return json({ vendor: source, supported: false, questions: [], notReadReason: QUESTIONS_NOT_READ[source] });
       type Q = { label: string; required: boolean; type: string; class: string };
       const docsFrom = (questions: Q[]) =>
         questions.filter((q) => q.class === "file").map((q) => `${q.label}${q.required ? " (required)" : " (optional)"}`);
 
       if (source === "greenhouse") {
-        // Rationale: docs/job-board-index-notes.md#n833-const-api-greenhouseapi-token
+        // Rationale: docs/job-board-index-notes.md#n833
         const api = greenhouseApi(token);
         const res = await fetchWithTimeout(`https://${api.host}/v1/boards/${api.token}/jobs/${externalId}?questions=true`);
         if (!res.ok) return unsupported();
@@ -9451,9 +9451,9 @@ async function handleRequest(req: Request): Promise<Response> {
         return json({ vendor: source, supported: true, questions, requirements });
       }
 
-      // Rationale: docs/job-board-index-notes.md#n276-source-breezy-source-pinpo
+      // Rationale: docs/job-board-index-notes.md#n276
       if (source === "breezy" || source === "pinpoint") {
-        // Rationale: docs/job-board-index-notes.md#n834-const-data-row-await-client
+        // Rationale: docs/job-board-index-notes.md#n834
         const { data: row } = await client
           .from("job_board_postings").select("apply_url").eq("id", id).maybeSingle();
         const postingUrl = String((row as { apply_url?: string } | null)?.apply_url ?? "");
@@ -9463,7 +9463,7 @@ async function handleRequest(req: Request): Promise<Response> {
         if (!res.ok) return unsupported();
         const html = await res.text();
         const raw = source === "breezy" ? parseBreezyQuestions(html) : parsePinpointQuestions(html);
-        // Rationale: docs/job-board-index-notes.md#n835-if-raw-length-return-unsupported
+        // Rationale: docs/job-board-index-notes.md#n835
         if (raw.length === 0) return unsupported();
         const questions: Q[] = raw.map((q) => ({
           label: q.label,
@@ -9485,13 +9485,13 @@ async function handleRequest(req: Request): Promise<Response> {
 }
 Deno.serve(handleRequest);
 
-// Rationale: docs/job-board-index-notes.md#n277-attachmsaccum
+// Rationale: docs/job-board-index-notes.md#n277
 let attachMsAccum = 0;
 
 async function attachRecheckedAt(
   client: SupabaseClient,
   jobs: Array<Record<string, unknown>>,
-  // Rationale: docs/job-board-index-notes.md#n1210-excluded-readonly-string
+  // Rationale: docs/job-board-index-notes.md#n1210
   excluded: readonly string[] = [],
 ): Promise<Array<Record<string, unknown>>> {
   const tAttach = Date.now();
@@ -9518,11 +9518,11 @@ async function attachRecheckedAtInner(
   client: SupabaseClient,
   jobs: Array<Record<string, unknown>>,
 ): Promise<Array<Record<string, unknown>>> {
-  // Rationale: docs/job-board-index-notes.md#n278-tokens
+  // Rationale: docs/job-board-index-notes.md#n278
   // By board key: a shared token's job reads its own board's stamp, never its twin's (n428).
   const keys = [...new Set(jobs.map((j) => stampKeyOfJob(j, SHARED_TOKENS)).filter(Boolean))].slice(0, 80);
   if (keys.length === 0) return jobs;
-  // Rationale: docs/job-board-index-notes.md#n279-const-data-error-await-withdeadline
+  // Rationale: docs/job-board-index-notes.md#n279
   const { data, error } = await withDeadline(
     client.from("job_board_verifications").select("company_token,verified_at").in("company_token", keys),
     1_500,
@@ -9543,7 +9543,7 @@ async function attachRecheckedAtInner(
   return jobs;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1211-function-prefermatchedlocation
+// Rationale: docs/job-board-index-notes.md#n1211
 function preferMatchedLocation(
   all: Array<Record<string, unknown>>,
   place: unknown,
@@ -9576,7 +9576,7 @@ const rowToJob = (r: any) => ({
   remote: r.remote,
   workMode: r.work_mode ?? null,
   employmentType: r.employment_type ?? null,
-  // Rationale: docs/job-board-index-notes.md#n836-country-r-country-null
+  // Rationale: docs/job-board-index-notes.md#n836
   country: r.country ?? null,
   department: r.department,
   category: r.category,
@@ -9591,9 +9591,9 @@ const rowToJob = (r: any) => ({
   experienceBand: r.experience_band && r.experience_band !== "unspecified" ? r.experience_band : null,
   minYears: typeof r.min_years === "number" ? r.min_years : null,
   lastSeen: r.last_seen ?? null,
-  // Rationale: docs/job-board-index-notes.md#n837-missingsince-r-missing_since-null
+  // Rationale: docs/job-board-index-notes.md#n837
   missingSince: r.missing_since ?? null,
-  // Rationale: docs/job-board-index-notes.md#n838-typeof-r-agency-boolean
+  // Rationale: docs/job-board-index-notes.md#n838
   ...(typeof r.agency === "boolean"
     ? {
       agency: r.agency,
@@ -9601,7 +9601,7 @@ const rowToJob = (r: any) => ({
     : {}),
   // Rationale: docs/job-board-index-notes.md#t105-133
   ...(typeof r.snippet === "string" && r.snippet.includes("[[") ? { snippet: r.snippet } : {}),
-  // Rationale: docs/job-board-index-notes.md#n839-typeof-r-title_match-boolean
+  // Rationale: docs/job-board-index-notes.md#n839
   ...(typeof r.title_match === "boolean"
     ? { matchScope: r.title_match ? ("title" as const) : ("description" as const) }
     : {}),
@@ -9633,7 +9633,7 @@ async function withCompanyNames(res: Response, n: CompanyScope | null): Promise<
   }, res.status);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1849-async-function-servelistreadingbareplace
+// Rationale: docs/job-board-index-notes.md#n1849
 async function serveListReadingBarePlace(
   client: SupabaseClient,
   body: Record<string, unknown>,
@@ -9692,19 +9692,19 @@ async function serveList(
     body = { ...body, location: "" };
     if (!textShape.ignored.includes("location")) textShape.ignored.push("location");
   }
-  // Rationale: docs/job-board-index-notes.md#n280-limitraw
+  // Rationale: docs/job-board-index-notes.md#n280
   const limitRaw = Number(body.limit);
   const limit = Number.isFinite(limitRaw) && limitRaw >= 1 ? Math.min(Math.floor(limitRaw), 200) : 60;
   const offsetRaw = Number(body.offset);
   const offset = Number.isFinite(offsetRaw) && offsetRaw > 0 ? Math.floor(offsetRaw) : 0;
   const countOnly = body.countOnly === true;
-  // Rationale: docs/job-board-index-notes.md#n281-cursor
+  // Rationale: docs/job-board-index-notes.md#n281
   const cursor = (() => {
     const c = body.cursor as { ep?: unknown; id?: unknown; k?: unknown } | undefined;
     if (!c || typeof c !== "object") return null;
     const ep = typeof c.ep === "string" ? c.ep : "";
     const id = typeof c.id === "string" ? c.id : "";
-    // Rationale: docs/job-board-index-notes.md#n282-wantk
+    // Rationale: docs/job-board-index-notes.md#n282
     const wantK = body.sort === "newest" ? "pa" : "ep";
     // Rationale: docs/job-board-index-notes.md#t105-135
     const k = c.k === undefined ? "ep" : typeof c.k === "string" ? c.k : "";
@@ -9714,21 +9714,21 @@ async function serveList(
     if (/[",()\\]/.test(id)) return null;
     return { ep, id, k };
   })();
-  // Rationale: docs/job-board-index-notes.md#n840-const-groupsimilar-body-groupsimilar-fal
+  // Rationale: docs/job-board-index-notes.md#n840
   const groupSimilar = body.groupSimilar !== false && !countOnly;
   const fetchLimit = groupSimilar ? Math.min(limit * GROUP_OVERFETCH, 200) : limit;
 
-  // Rationale: docs/job-board-index-notes.md#n283-freshcutoffiso
+  // Rationale: docs/job-board-index-notes.md#n283
   const freshCutoffIso = new Date(Date.now() - FRESH_WINDOW_DAYS * 86_400_000).toISOString();
-  // Rationale: docs/job-board-index-notes.md#n284-metatotal
+  // Rationale: docs/job-board-index-notes.md#n284
   const metaTotal = Number((meta?.v as Record<string, unknown> | undefined)?.total);
-  // Rationale: docs/job-board-index-notes.md#n285-prefilters
+  // Rationale: docs/job-board-index-notes.md#n285
   const preFilters = normalizeFilters(body, JOB_SOURCES.length);
-  // Rationale: docs/job-board-index-notes.md#n286-exclusion
+  // Rationale: docs/job-board-index-notes.md#n286
   const exclusion = splitExclusions(String(body.q ?? ""));
   const excludedTerms = exclusion.excluded;
   if (excludedTerms.length) body = { ...body, q: exclusion.positive };
-  // Rationale: docs/job-board-index-notes.md#n287-etcovraw
+  // Rationale: docs/job-board-index-notes.md#n287
   const etCovRaw = ((meta?.v as Record<string, unknown> | undefined)?.coverage as { employmentType?: unknown } | undefined)?.employmentType;
   const etLiftArmed = typeof etCovRaw === "number" && etCovRaw >= 0.25;
   const liftView = etLiftArmed || (body.employmentType != null && body.employmentType !== "") ? body : { ...body, employmentType: "__uncovered" };
@@ -9750,7 +9750,7 @@ async function serveList(
     if (!intentLift?.labels.length && !ignoredFilters.includes("q")) ignoredFilters.push("q");
   }
   if (intentLift?.placeExclusion && !ignoredFilters.includes("placeExclusion")) ignoredFilters.push("placeExclusion");
-  // Rationale: docs/job-board-index-notes.md#n841-const-agecutoff-applied-maxagedays-null
+  // Rationale: docs/job-board-index-notes.md#n841
   const ageCutoff = applied.maxAgeDays === null ? null : ageCutoffMs(applied.maxAgeDays, Date.now(), body.tzOffset);
   const ageCutoffIso = ageCutoff === null ? null : new Date(ageCutoff).toISOString();
   const postedAfterBound = ((): string | null => {
@@ -9760,15 +9760,15 @@ async function serveList(
     return Date.parse(applied.postedAfter) > Date.parse(age) ? applied.postedAfter : age;
   })();
 
-  // Rationale: docs/job-board-index-notes.md#n842-const-searchid-crypto-randomuuid
+  // Rationale: docs/job-board-index-notes.md#n842
   const searchId = crypto.randomUUID();
-  // Rationale: docs/job-board-index-notes.md#n843-const-rawcaller-string-body-as-record
+  // Rationale: docs/job-board-index-notes.md#n843
   const rawCaller = String((body as Record<string, unknown>).caller ?? "").toLowerCase();
   const caller = SEARCH_CALLERS.has(rawCaller) ? rawCaller : null;
   // Set only by the list dispatch, after the reader proof: nothing below writes the query.
   const noLog = body.noLog === true;
-  // Rationale: docs/job-board-index-notes.md#n1212-const-shown_n
-  // Rationale: docs/job-board-index-notes.md#n1213-const-shown_n
+  // Rationale: docs/job-board-index-notes.md#n1212
+  // Rationale: docs/job-board-index-notes.md#n1213
   const SHOWN_N = 20;
   const shownSet = (jobs?: Array<Record<string, unknown>>) =>
     jobs ? jobs.slice(0, SHOWN_N).map((j) => String(j.id ?? "").slice(0, 200)) : null;
@@ -9804,13 +9804,13 @@ async function serveList(
     waitUntil(Promise.resolve(
       client.from("job_board_search_events").insert({
         ...core,
-        // Rationale: docs/job-board-index-notes.md#n844-caller-caller
+        // Rationale: docs/job-board-index-notes.md#n844
         ...(caller ? { caller } : {}),
         // Rationale: docs/job-board-index-notes.md#t105-136
         ...(caller === "mcp" ? {} : { shown: shownSet(shownJobs) }),
       }).then(({ error }) => {
         if (!error) return;
-        // Rationale: docs/job-board-index-notes.md#n845-const-msg-string-error-message
+        // Rationale: docs/job-board-index-notes.md#n845
         const msg = String(error.message ?? "");
         if (msg.includes("caller") || msg.includes("shown")) {
           return client.from("job_board_search_events").insert(core).then(({ error: e2 }) => {
@@ -9821,20 +9821,20 @@ async function serveList(
       }),
     ));
   };
-  // Rationale: docs/job-board-index-notes.md#n288-reqstart
+  // Rationale: docs/job-board-index-notes.md#n288
   const reqStart = entryAt ?? Date.now();
   const budgetStart = Date.now();
-  // Rationale: docs/job-board-index-notes.md#n289-phase
+  // Rationale: docs/job-board-index-notes.md#n289
   const phase: Record<string, number> = { ...(pre ?? {}) };
   attachMsAccum = 0;
-  // Rationale: docs/job-board-index-notes.md#n846-const-phaseoutcome-record-string-string
+  // Rationale: docs/job-board-index-notes.md#n846
   const phaseOutcome: Record<string, string> = {};
   const markFrom = (name: string, t0: number, outcome?: "ok" | "deadline" | "error" | "declined") => {
     phase[name] = (phase[name] ?? 0) + (Date.now() - t0);
     if (outcome) phaseOutcome[name] = outcome;
   };
 
-  // Rationale: docs/job-board-index-notes.md#n290-request-budget-ms
+  // Rationale: docs/job-board-index-notes.md#n290
   const REQUEST_BUDGET_MS = 9_000;
   const budgetLeft = () => Math.max(300, REQUEST_BUDGET_MS - (Date.now() - budgetStart));
   const honesty = (jobs: Array<Record<string, unknown>>): Record<string, unknown> => {
@@ -9845,7 +9845,7 @@ async function serveList(
           `— ${JSON.stringify(noLog ? v.slice(0, 3).map((x) => x.field) : v.slice(0, 3))}`,
       );
     }
-    // Rationale: docs/job-board-index-notes.md#n1486-if-v-length
+    // Rationale: docs/job-board-index-notes.md#n1486
     if (v.length) {
       waitUntil(writeIncidents(client, incidentRows(v, jobs.length, new Date().toISOString())).catch(() => {}));
     } else if (Math.random() < 0.02) {
@@ -9854,7 +9854,7 @@ async function serveList(
         client.from("job_board_meta").upsert({ k: "filter_integrity_ok", v: { at: stamp, rows: jobs.length }, updated_at: stamp }, { onConflict: "k" }),
       ).then(() => {}).catch(() => {}));
     }
-    // Rationale: docs/job-board-index-notes.md#n291-paycontrolactive
+    // Rationale: docs/job-board-index-notes.md#n291
     const payControlActive = applied.hasStatedPay === true
       || applied.salaryFloor !== null
       || applied.salaryCeiling !== null
@@ -9868,57 +9868,57 @@ async function serveList(
         ? { filterIntegrity: { violations: v.length, rows: jobs.length, fields: [...new Set(v.map((x) => x.field))] } }
         : {}),
       ...(notAnnualised > 0 ? { payTextWithoutAnnual: { rows: notAnnualised, of: jobs.length } } : {}),
-      // Rationale: docs/job-board-index-notes.md#n847-tookms-date-now-reqstart
+      // Rationale: docs/job-board-index-notes.md#n847
       tookMs: Date.now() - reqStart,
       phaseMs: { ...phase, attachRecheckedAt: attachMsAccum },
       ...(Object.keys(phaseOutcome).length ? { phaseOutcome: { ...phaseOutcome } } : {}),
     };
   };
   const unfiltered = isUnfiltered(applied);
-  // Rationale: docs/job-board-index-notes.md#n292-wantcount
+  // Rationale: docs/job-board-index-notes.md#n292
   const wantCount = !unfiltered;
-  // Rationale: docs/job-board-index-notes.md#n293-opentotal
+  // Rationale: docs/job-board-index-notes.md#n293
   const openTotal = (() => {
     const cov = (meta?.v as Record<string, unknown> | undefined)?.coverage as { open?: unknown } | undefined;
     const n = Number(cov?.open);
     return Number.isFinite(n) && n > 0 ? n : null;
   })();
   const safeMetaTotal = openTotal ?? (Number.isFinite(metaTotal) && metaTotal > 0 ? metaTotal : null);
-  // Rationale: docs/job-board-index-notes.md#n294-trackedtotal
+  // Rationale: docs/job-board-index-notes.md#n294
   const trackedTotal = (() => {
     const cov = (meta?.v as Record<string, unknown> | undefined)?.coverage as { tracked?: unknown } | undefined;
     const n = Number(cov?.tracked);
     return Number.isFinite(n) && n > 0 ? n : null;
   })();
 
-  // Rationale: docs/job-board-index-notes.md#n295-offset-ceiling
+  // Rationale: docs/job-board-index-notes.md#n295
   const OFFSET_CEILING = 1_000_000;
   if (!countOnly && (offset >= OFFSET_CEILING || (safeMetaTotal !== null && offset >= safeMetaTotal))) {
     return json({
-      // Rationale: docs/job-board-index-notes.md#n848-jobs-total-unfiltered-safemetatotal-null
+      // Rationale: docs/job-board-index-notes.md#n848
       jobs: [], total: unfiltered ? safeMetaTotal : null, hasMore: false, nextOffset: offset,
       ...(!unfiltered || safeMetaTotal === null ? { countUnavailable: true } : {}),
       ...(ignoredFilters.length ? { ignoredFilters } : {}),
       ...(maxAgeClamped ? { maxAgeClampedTo: 30 } : {}),
       ...exclusionDisclosure(excludedTerms),
       ...exclusionCountsCaveat(excludedTerms),
-      // Rationale: docs/job-board-index-notes.md#n849-searchid-totalallcompanies-safemetatotal
+      // Rationale: docs/job-board-index-notes.md#n849
       searchId, totalAllCompanies: safeMetaTotal ?? 0,
           ...(trackedTotal !== null ? { trackedTotal } : {}),
       companies: [], companiesCount: 0, categories: {}, failedSources: [], failedCount: 0,
       refreshedAt: null,
-      // Rationale: docs/job-board-index-notes.md#n850-tookms-date-now-reqstart
+      // Rationale: docs/job-board-index-notes.md#n850
       tookMs: Date.now() - reqStart,
       phaseMs: { ...phase },
       ...(Object.keys(phaseOutcome).length ? { phaseOutcome: { ...phaseOutcome } } : {}),
     });
   }
-  // Rationale: docs/job-board-index-notes.md#n296-buildquery
+  // Rationale: docs/job-board-index-notes.md#n296
   const buildQuery = (
     dateCol: string,
     withCount = wantCount,
     categoryOverride?: string,
-    // Rationale: docs/job-board-index-notes.md#n851-opts-skipterms-boolean
+    // Rationale: docs/job-board-index-notes.md#n851
     opts?: { skipTerms?: boolean },
   ) => {
     let q = client
@@ -9928,34 +9928,34 @@ async function serveList(
         withCount ? { count: "exact" } : {},
       )
       .gte(dateCol, freshCutoffIso)
-      // Rationale: docs/job-board-index-notes.md#n297-is-missing-since-null
+      // Rationale: docs/job-board-index-notes.md#n297
       .is("missing_since", null);
     const terms = queryTerms(body.q).terms.slice(0, 8);
-    // Rationale: docs/job-board-index-notes.md#n298-opts-skipterms-for-const-t-of-terms
+    // Rationale: docs/job-board-index-notes.md#n298
     const termOr = (t: string) => `title.ilike."%${t}%",company.ilike."%${t}%",department.ilike."%${t}%"`;
     const groups = orGroups(terms);
     // One group: every term ANDed, as always. Several: the searcher's OR (L8-07).
     if (!opts?.skipTerms && groups.length === 1) for (const t of groups[0]) q = q.or(termOr(t));
     else if (!opts?.skipTerms && groups.length > 1) q = q.or(groups.map((g) => g.length === 1 ? termOr(g[0]) : `and(${g.map((t) => `or(${termOr(t)})`).join(",")})`).join(","));
-    // Rationale: docs/job-board-index-notes.md#n852-const-locterms-locationterms-body-locati
+    // Rationale: docs/job-board-index-notes.md#n852
     const locTerms = locationTerms(body.location).terms;
     // A state code binds at a boundary, on a US/CA/unplaced row (n429).
     if (locTerms.length === 1 && !isStateCodeAlias(locTerms[0])) q = q.ilike("location", `%${locTerms[0]}%`);
-    // Rationale: docs/job-board-index-notes.md#n853-else-if-locterms-length-q-q
+    // Rationale: docs/job-board-index-notes.md#n853
     else if (locTerms.length > 0) q = q.or(locTerms.map(locationBranch).join(","));
-    // Rationale: docs/job-board-index-notes.md#n299-applied-remote
+    // Rationale: docs/job-board-index-notes.md#n299
     if (applied.remote) {
       q = q.eq("remote", true);
     }
     // Rationale: docs/job-board-index-notes.md#n300-applied-workmode-q-q-in-work-mode
     if (applied.workMode) q = q.in("work_mode", applied.workMode.split(","));
     if (applied.employmentType) q = q.in("employment_type", applied.employmentType.split(","));
-    // Rationale: docs/job-board-index-notes.md#n854-if-applied-country
+    // Rationale: docs/job-board-index-notes.md#n854
     if (applied.country) {
       const cs = applied.country.split(",").filter(Boolean);
       q = cs.length > 1 ? q.in("country", cs) : q.eq("country", cs[0]);
     }
-    // Rationale: docs/job-board-index-notes.md#n301-categoryoverride
+    // Rationale: docs/job-board-index-notes.md#n301
     if (categoryOverride) {
       const ov = categoryOverride.split(",").filter(Boolean);
       q = ov.length > 1 ? q.in("category", ov) : q.eq("category", ov[0]);
@@ -9964,57 +9964,57 @@ async function serveList(
       const wanted = applied.includeUncategorised ? [...cats, "other"] : cats;
       q = wanted.length > 1 ? q.in("category", wanted) : q.eq("category", wanted[0]);
     }
-    // Rationale: docs/job-board-index-notes.md#n855-if-applied-sendableonly-q-q-in
-    // Rationale: docs/job-board-index-notes.md#n856-if-applied-experience-length-q-q
+    // Rationale: docs/job-board-index-notes.md#n855
+    // Rationale: docs/job-board-index-notes.md#n856
     if (applied.experience.length === 1) q = q.eq("experience_band", applied.experience[0]);
     else if (applied.experience.length > 1) q = q.in("experience_band", applied.experience);
-    // Rationale: docs/job-board-index-notes.md#n302-applied-salaryfloor-null
+    // Rationale: docs/job-board-index-notes.md#n302
     if (applied.salaryFloor !== null) {
-      // Rationale: docs/job-board-index-notes.md#n857-q-applied-includeunstatedpay
+      // Rationale: docs/job-board-index-notes.md#n857
       q = applied.includeUnstatedPay
         ? q.or(`salary_rank_usd.gte.${applied.salaryFloor},salary_rank_usd.is.null`)
         : q.gte("salary_rank_usd", applied.salaryFloor);
     }
-    // Rationale: docs/job-board-index-notes.md#n303-applied-salaryceiling-null
+    // Rationale: docs/job-board-index-notes.md#n303
     if (applied.salaryCeiling !== null) {
       q = applied.includeUnstatedPay
         ? q.or(`salary_rank_usd.lte.${applied.salaryCeiling},salary_rank_usd.is.null`)
         : q.lte("salary_rank_usd", applied.salaryCeiling);
     }
-    // Rationale: docs/job-board-index-notes.md#n304-applied-hasstatedpay-q-q-not-salary
+    // Rationale: docs/job-board-index-notes.md#n304
     if (applied.hasStatedPay) q = q.not("salary", "is", null);
-    // Rationale: docs/job-board-index-notes.md#n858-if-applied-hasdescription-q-q-not
+    // Rationale: docs/job-board-index-notes.md#n858
     if (applied.hasDescription) q = q.not("description", "is", null);
-    // Rationale: docs/job-board-index-notes.md#n859-if-applied-paybasis-hourly-q-q
+    // Rationale: docs/job-board-index-notes.md#n859
     if (applied.payBasis === "hourly") q = q.eq("salary_period", "hour");
     else if (applied.payBasis === "salaried") q = q.in("salary_period", [...SALARIED_PERIODS]);
-    // Rationale: docs/job-board-index-notes.md#n860-if-applied-maxyears-null-q-q
+    // Rationale: docs/job-board-index-notes.md#n860
     if (applied.maxYears !== null) q = q.lte("min_years", applied.maxYears);
-    // Rationale: docs/job-board-index-notes.md#n861-if-applied-department-q-q-ilike
+    // Rationale: docs/job-board-index-notes.md#n861
     if (applied.department) q = q.ilike("department", `%${applied.department}%`);
-    // Rationale: docs/job-board-index-notes.md#n862-if-applied-vendors-length-q-q
+    // Rationale: docs/job-board-index-notes.md#n862
     if (applied.vendors.length) q = q.in("source", applied.vendors);
     if (applied.companies.length) q = q.in("company_token", applied.companies);
-    // Rationale: docs/job-board-index-notes.md#n305-applied-excludeagencies-q-q-eq-agenc
+    // Rationale: docs/job-board-index-notes.md#n305
     if (applied.excludeAgencies) q = q.eq("agency", false);
-    // Rationale: docs/job-board-index-notes.md#n306-applied-postedafter-q-q-gt-posted-at
+    // Rationale: docs/job-board-index-notes.md#n306
     if (applied.postedAfter) q = q.gt("posted_at", applied.postedAfter);
     // Rationale: docs/job-board-index-notes.md#n306b-applied-newsince
     if (applied.newSince) q = q.or(`posted_at.gt."${applied.newSince}",first_seen.gt."${applied.newSince}"`);
-    // Rationale: docs/job-board-index-notes.md#n863-if-agecutoffiso-null-q-q-gte
+    // Rationale: docs/job-board-index-notes.md#n863
     if (ageCutoffIso !== null) q = q.gte("posted_at", ageCutoffIso);
     return q;
   };
   const missingColumn = (e: { message?: string } | null) => !!e?.message?.includes("effective_posted");
 
-  // Rationale: docs/job-board-index-notes.md#n864-const-count_cap-_000
+  // Rationale: docs/job-board-index-notes.md#n864
   const COUNT_CAP = 10_000;
   const cappedCount = async (): Promise<{ n: number; capped: boolean } | null> => {
-    // Rationale: docs/job-board-index-notes.md#n307-applied-country-applied-country-inclu
+    // Rationale: docs/job-board-index-notes.md#n307
     if (applied.country && applied.country.includes(",")) return null;
-    // Rationale: docs/job-board-index-notes.md#n308-rpcblindfilters-applied-length-return
+    // Rationale: docs/job-board-index-notes.md#n308
     if (rpcBlindFilters(applied).length) return null;
-    // Rationale: docs/job-board-index-notes.md#n309-qterms
+    // Rationale: docs/job-board-index-notes.md#n309
     const qTerms = queryTerms(body.q).terms;
     if (qTerms.length > 1) return null;
     try {
@@ -10055,7 +10055,7 @@ async function serveList(
 
   // Rationale: docs/job-board-index-notes.md#n311-qt
   const qt = queryTerms(body.q);
-  // Rationale: docs/job-board-index-notes.md#n1850-const-qtext-joincompoundrolewords-phrase
+  // Rationale: docs/job-board-index-notes.md#n1850
   const qText = joinCompoundRoleWords(phraseText(qt.terms).slice(0, 200) || (qt.liftedSalary ? "" : String(body.q ?? "").trim().slice(0, 200)));
   // S13-104: a search our servers ask not to log reaches no log line, its words or an error's text, which can quote them.
   const qLog = noLog ? "(not logged)" : JSON.stringify(qText);
@@ -10066,7 +10066,7 @@ async function serveList(
   const simpleSplit = (q: string) => simpleRouteFilters(ftsSafe(q), roleAliasesFor(q), routeAliases);
 
   if (body.facetCounts === true) {
-    // Rationale: docs/job-board-index-notes.md#n865-const-facetroute-qtext-pickroute-qtext-r
+    // Rationale: docs/job-board-index-notes.md#n865
     const facetRoute = qText ? pickRoute(qText, routeAliases, QUERY_FILLER) : null;
     const facetTokens = facetRoute?.route === "EMPLOYER" && facetRoute.tokens?.length ? facetRoute.tokens : null;
     if (!facetTokens && qText) {
@@ -10077,9 +10077,9 @@ async function serveList(
         ...(ignoredFilters.length ? { ignoredFilters } : {}),
       });
     }
-    // Rationale: docs/job-board-index-notes.md#n312-facet-chunk
+    // Rationale: docs/job-board-index-notes.md#n312
     const FACET_CHUNK = 6;
-    // Rationale: docs/job-board-index-notes.md#n313-facet-deadline
+    // Rationale: docs/job-board-index-notes.md#n313
     const FACET_DEADLINE = Date.now() + (qText ? 1_500 : 4_000);
     const counts: Record<string, number> = {};
     let facetCapped = false;
@@ -10087,7 +10087,7 @@ async function serveList(
     for (let i = 0; i < cats.length; i += FACET_CHUNK) {
       if (Date.now() > FACET_DEADLINE) break;
       const chunk = cats.slice(i, i + FACET_CHUNK);
-      // Rationale: docs/job-board-index-notes.md#n314-chunkbudget
+      // Rationale: docs/job-board-index-notes.md#n314
       const chunkBudget = Math.max(250, FACET_DEADLINE - Date.now());
       const chunkWork = Promise.all(chunk.map(async (c) => {
         try {
@@ -10104,7 +10104,7 @@ async function serveList(
           return [c, null, false] as const;
         }
       }));
-      // Rationale: docs/job-board-index-notes.md#n866-const-raced-await-withdeadline-chunkwork
+      // Rationale: docs/job-board-index-notes.md#n866
       const raced = await withDeadline(chunkWork, chunkBudget);
       const settled = Array.isArray(raced) ? raced : [];
       for (const [c, n, capped] of settled) {
@@ -10119,46 +10119,46 @@ async function serveList(
       ...(facetCapped ? { countCapped: true } : {}),
       // Which matcher produced these: the employer's tokens (the list's own), or the filters alone.
       facetSource: facetTokens ? "employer" : "filters",
-      // Rationale: docs/job-board-index-notes.md#n867-appliedsignature-json-stringify-applied
+      // Rationale: docs/job-board-index-notes.md#n867
       appliedSignature: JSON.stringify(applied),
       ...(ignoredFilters.length ? { ignoredFilters } : {}),
     });
   }
 
-  // Rationale: docs/job-board-index-notes.md#n318-qclass
+  // Rationale: docs/job-board-index-notes.md#n318
   const qClass = qText ? pickRoute(qText, routeAliases, QUERY_FILLER) : null;
   const qClassRetriever = qClass ? RETRIEVER_FOR[qClass.route] : null;
   const onlyQuery = isUnfiltered({ ...applied, q: "" });
-  // Rationale: docs/job-board-index-notes.md#n868-const-routedecision-qtext-qclass
+  // Rationale: docs/job-board-index-notes.md#n868
   const routeDecision = qText && qClass
     ? qClass
     : { route: "BROWSE" as const, reason: "not routable", tokens: undefined as string[] | undefined, matchedName: undefined as string | undefined };
   const routedRetriever = RETRIEVER_FOR[routeDecision.route];
-  // Rationale: docs/job-board-index-notes.md#n869-const-route_window
+  // Rationale: docs/job-board-index-notes.md#n869
   const ROUTE_WINDOW = 400;
-  // Rationale: docs/job-board-index-notes.md#n319-routedquerytokens
+  // Rationale: docs/job-board-index-notes.md#n319
   const routedQueryTokens = qText.split(/\s+/).filter(Boolean).length;
   const ROUTED_DEADLINE_MS = routedQueryTokens >= 3 ? 2_500 : 7_000;
 
   if (countOnly) {
-    // Rationale: docs/job-board-index-notes.md#n320-counthonesty
+    // Rationale: docs/job-board-index-notes.md#n320
     const countHonesty = {
       ...(ignoredFilters.length ? { ignoredFilters } : {}),
       ...(applied.newSince ? { newSince: applied.newSince } : {}),
       ...(maxAgeClamped ? { maxAgeClampedTo: 30 } : {}),
-      // Rationale: docs/job-board-index-notes.md#n870-exclusiondisclosure-excludedterms
+      // Rationale: docs/job-board-index-notes.md#n870
       ...exclusionDisclosure(excludedTerms),
       ...exclusionCountsCaveat(excludedTerms),
     };
     if (!wantCount) return json({ total: safeMetaTotal, ...(safeMetaTotal === null ? { countUnavailable: true } : {}), ...countHonesty }); // unfiltered — the maintained catalog total, degraded to null when the cache is unreadable
-    // Rationale: docs/job-board-index-notes.md#n321-qtext-body-sort-salary-rout
+    // Rationale: docs/job-board-index-notes.md#n321
     // The pay-ordered list publishes no total (stated pay only), so neither does its count;
     // it fell to the substring count, which the list no longer uses (L8-01).
     if (body.sort === "salary" && qText) return json({ total: null, countUnavailable: true, ...countHonesty });
     if (qText && body.sort !== "salary" && (routedRetriever === "company" || routedRetriever === "simple")) {
       try {
         let rqC = buildQuery("effective_posted", false, undefined, { skipTerms: true });
-        // Rationale: docs/job-board-index-notes.md#n871-const-rcexpand-routedretriever-company-q
+        // Rationale: docs/job-board-index-notes.md#n871
         const rcExpand = routedRetriever === "company" ? { q: qText, expansions: [] as string[] } : expandQuery(qText);
         // The list's own split title match (S11-004, n481), or its whole-query one.
         const rcSplit = routedRetriever === "simple" ? simpleSplit(qText) : null;
@@ -10185,15 +10185,15 @@ async function serveList(
         // window too — matching its behaviour is the whole point of this block.
         if (!rcErr && Array.isArray(rcRows) && rcRows.length > 0) {
           const rcCapped = rcRows.length >= ROUTE_WINDOW;
-          // Rationale: docs/job-board-index-notes.md#n872-return-json-total-rccapped-null-rcrows
+          // Rationale: docs/job-board-index-notes.md#n872
           return json({ total: rcCapped ? null : rcRows.length, ...(rcCapped ? { countUnavailable: true, totalAtLeast: rcRows.length } : {}), ...countHonesty });
         }
       } catch { /* fall through to the search_jobs count below — the same path the list falls through to */ }
     }
-    // Rationale: docs/job-board-index-notes.md#n322-qtc
+    // Rationale: docs/job-board-index-notes.md#n322
     const qtC = queryTerms(body.q);
     const qTextC = joinCompoundRoleWords(phraseText(qtC.terms).slice(0, 200) || (qtC.liftedSalary ? "" : String(body.q ?? "").trim().slice(0, 200)));
-    // Rationale: docs/job-board-index-notes.md#n323-qtextc-body-sort-salary-rpc
+    // Rationale: docs/job-board-index-notes.md#n323
     if (qTextC && body.sort !== "salary" && !rpcBlindFilters(applied).length) {
       try {
         const { q: expQC } = expandQuery(qTextC);
@@ -10224,21 +10224,21 @@ async function serveList(
         const { data: rc, error: ec } = rcAnswer;
         markFrom("search_jobs", t_search_jobs_4);
         if (!ec && Array.isArray(rc)) {
-          // Rationale: docs/job-board-index-notes.md#n324-trc
+          // Rationale: docs/job-board-index-notes.md#n324
           const trC = Number((rc[0] as { total_rows?: number } | undefined)?.total_rows);
           const tC = rc.length ? (Number.isFinite(trC) ? trC : rc.length) : 0;
-          // Rationale: docs/job-board-index-notes.md#n325-rrc
+          // Rationale: docs/job-board-index-notes.md#n325
           const rrC = Number((rc[0] as { related_rows?: number | null } | undefined)?.related_rows);
           const relC = rc.length && Number.isFinite(rrC) ? rrC : null;
           const tier2C = (rc as Array<{ snippet?: unknown }>).some((r) => typeof r.snippet === "string");
-          // Rationale: docs/job-board-index-notes.md#n873-const-cappedc-relc-null-tc-tier2c
+          // Rationale: docs/job-board-index-notes.md#n873
           const cappedC = relC === null ? tC >= (tier2C ? 3_000 : 10_000) : tC >= 10_000;
           // "c#" and "c++" parse to the bare letter: that count is not this query's (L8-17, n430).
           if (qClass?.route === "SYMBOL") return json({ total: null, countUnavailable: true, ...countHonesty });
           return json({
             total: tC,
             ...(cappedC ? { countCapped: true } : {}),
-            // Rationale: docs/job-board-index-notes.md#n874-relc-null-relc
+            // Rationale: docs/job-board-index-notes.md#n874
             ...(relC === null || relC === 0
               ? {}
               : { relatedTotal: relC, ...(tC + relC >= 3_000 ? { relatedCapped: true } : {}) }),
@@ -10255,31 +10255,31 @@ async function serveList(
     if (capped) return json({ total: capped.n, ...(capped.capped ? { countCapped: true } : {}), ...countHonesty });
     let { count, error } = await buildQuery("effective_posted").range(0, 0);
     if (missingColumn(error)) ({ count, error } = await buildQuery("posted_at").range(0, 0));
-    // Rationale: docs/job-board-index-notes.md#n875-if-error-return-json-total-null
+    // Rationale: docs/job-board-index-notes.md#n875
     if (error) return json({ total: null, countUnavailable: true, ...countHonesty });
     return json({ total: count ?? 0, ...countHonesty });
   }
 
-  // Rationale: docs/job-board-index-notes.md#n326-newestfirst
+  // Rationale: docs/job-board-index-notes.md#n326
   const newestFirst = body.sort === "newest";
-  // Rationale: docs/job-board-index-notes.md#n876-const-scoreranked-newestfirst-body-sort
+  // Rationale: docs/job-board-index-notes.md#n876
   const scoreRanked = !newestFirst && body.sort !== "salary" && !countOnly;
-  // Rationale: docs/job-board-index-notes.md#n877-const-headtermring
+  // Rationale: docs/job-board-index-notes.md#n877
   const headTermRing = (() => {
     const toks = qText.trim().split(/\s+/).filter(Boolean);
     return toks.length >= 1 && toks.length <= 2 && qText.trim().length >= 3;
   })();
-  // Rationale: docs/job-board-index-notes.md#n327-deeppageable
+  // Rationale: docs/job-board-index-notes.md#n327
   const deepPageable = scoreRanked
     && routedRetriever !== "company" && routedRetriever !== "simple"
     && routeDecision.route !== "SYMBOL";
-  // Rationale: docs/job-board-index-notes.md#n328-ringmerged
+  // Rationale: docs/job-board-index-notes.md#n328
   const ringMerged = scoreRanked && headTermRing && deepPageable;
   const pagePlan = planRankedPage({ offset, fetchLimit, scoreRanked, newestFirst, deepPageable, ringMerged });
   const deepPage = pagePlan.deepPage;
   const metaV = (meta?.v ?? {}) as Record<string, unknown>;
 
-  // Rationale: docs/job-board-index-notes.md#n329-body-explain-true
+  // Rationale: docs/job-board-index-notes.md#n329
   if (body.explain === true) {
     const { expansions } = expandQuery(qText);
     return json({
@@ -10298,7 +10298,7 @@ async function serveList(
       filters: {
         applied,
         ignored: ignoredFilters,
-        // Rationale: docs/job-board-index-notes.md#n878-rpcblind-rpcblindfilters-applied
+        // Rationale: docs/job-board-index-notes.md#n878
         rpcBlind: rpcBlindFilters(applied),
         unfiltered: isUnfiltered(applied),
         maxAgeClamped,
@@ -10331,7 +10331,7 @@ async function serveList(
     });
   }
 
-  // Rationale: docs/job-board-index-notes.md#n330-salarytextsort
+  // Rationale: docs/job-board-index-notes.md#n330
   // Every text query under the pay order, filtered or not: the recency path's
   // ILIKE served "rn" as NorthwesteRN (L8-01). An employer route binds its
   // tokens, never the name as title text (L8-02); the title match takes the
@@ -10398,15 +10398,15 @@ async function serveList(
         // Said out loud: this page deliberately shows only postings that state
         // pay, which is about an eighth of the board.
         salaryStatedOnly: true,
-        // Rationale: docs/job-board-index-notes.md#n879-exclusioncountscaveat-excludedterms
+        // Rationale: docs/job-board-index-notes.md#n879
         ...exclusionCountsCaveat(excludedTerms),
         totalAllCompanies: safeMetaTotal ?? 0,
           ...(trackedTotal !== null ? { trackedTotal } : {}),
         companies: [],
         companiesCount: ((metaV.companiesCount as number | undefined) ?? ((metaV.companiesFacet as unknown[]) ?? []).length),
-        // Rationale: docs/job-board-index-notes.md#n331-typeof-metav-companiesopencount-number
+        // Rationale: docs/job-board-index-notes.md#n331
         ...(typeof metaV.companiesOpenCount === "number" ? { companiesOpenCount: metaV.companiesOpenCount } : {}),
-        // Rationale: docs/job-board-index-notes.md#n332-categories
+        // Rationale: docs/job-board-index-notes.md#n332
         categories: {},
         failedSources: [], failedCount: 0,
         refreshedAt: (metaV.refreshedAt as string) ?? null,
@@ -10433,10 +10433,10 @@ async function serveList(
           newestExpand.expansions.length ? ftsSafe(newestExpand.q) : ftsQuery(qText),
           { type: "websearch", config: "simple" },
         ))
-        // Rationale: docs/job-board-index-notes.md#n880-order-posted_at-ascending-false-nullsfir
+        // Rationale: docs/job-board-index-notes.md#n880
         .order("posted_at", { ascending: false, nullsFirst: false })
         .order("id", { ascending: true })
-        // Rationale: docs/job-board-index-notes.md#n881-range-offset-offset-fetchlimit
+        // Rationale: docs/job-board-index-notes.md#n881
         .range(offset, offset + fetchLimit - 1),
       Math.min(7_000, budgetLeft()),
     ) as { data: unknown[] | null; error?: unknown };
@@ -10446,7 +10446,7 @@ async function serveList(
       const newJobs = (newRows as unknown[]).map(rowToJob) as Array<Record<string, unknown>>;
       const newGrouped = collapseClusters(newJobs, limit, groupSimilar);
       const newServed = preferMatchedLocation(await attachRecheckedAt(client, newGrouped.jobs, excludedTerms), body.location);
-      // Rationale: docs/job-board-index-notes.md#n334-logsearch-ranked-newgrouped-jobs-length-null
+      // Rationale: docs/job-board-index-notes.md#n334
       logSearch("ranked", newGrouped.jobs.length, null, null, newServed);
       return json({
         jobs: newServed,
@@ -10456,7 +10456,7 @@ async function serveList(
         ...exclusionDisclosure(excludedTerms),
         ...coverageDisclosure(applied, meta),
         ...honesty(newGrouped.jobs),
-        // Rationale: docs/job-board-index-notes.md#n335-sortscope-matchset
+        // Rationale: docs/job-board-index-notes.md#n335
         sortScope: "matchSet",
         sortMatcher: "title",
         // The alias expansion is part of what was matched, so it is disclosed
@@ -10464,7 +10464,7 @@ async function serveList(
         ...(newestExpand.expansions.length ? { aliases: newestExpand.expansions } : {}),
         // The split match binds its own alias phrases, and only those (n481).
         ...(newestSplit ? { aliases: newestSplit.expansions.length ? newestSplit.expansions : undefined } : {}),
-        // Rationale: docs/job-board-index-notes.md#n336-total-null
+        // Rationale: docs/job-board-index-notes.md#n336
         total: null,
         countUnavailable: true,
         // Raw rows left over the page could not fold, or a full read: either
@@ -10480,7 +10480,7 @@ async function serveList(
         companies: [],
         companiesCount: ((metaV.companiesCount as number | undefined) ?? ((metaV.companiesFacet as unknown[]) ?? []).length),
         ...(typeof metaV.companiesOpenCount === "number" ? { companiesOpenCount: metaV.companiesOpenCount } : {}),
-        // Rationale: docs/job-board-index-notes.md#n337-categories-visiblecategories-metav-categoriesfa
+        // Rationale: docs/job-board-index-notes.md#n337
         categories: visibleCategories(metaV.categoriesFacet as Record<string, number> | undefined, unfiltered, applied.category),
         failedSources: (metaV.failedSources as string[]) ?? [],
         failedCount: (metaV.failedCount as number | undefined) ?? 0,
@@ -10489,10 +10489,10 @@ async function serveList(
     }
   } catch { /* fall through to the ranked path, which owns the description tier and the rescue ladder */ }
 
-  // Rationale: docs/job-board-index-notes.md#n338-routedservesthisorder
+  // Rationale: docs/job-board-index-notes.md#n338
   const routedServesThisOrder = body.sort !== "salary" && (routedRetriever === "company" || !newestFirst);
   if (!countOnly && routedServesThisOrder && (routedRetriever === "company" || routedRetriever === "simple")) try {
-    // Rationale: docs/job-board-index-notes.md#n339-blockstart
+    // Rationale: docs/job-board-index-notes.md#n339
     const blockStart = Math.floor(offset / ROUTE_WINDOW) * ROUTE_WINDOW;
     const routedExpand = routedRetriever === "company" ? { q: qText, expansions: [] as string[] } : expandQuery(qText);
     // Short and stop tokens literal, the rest stemmed (S11-004, n481); null keeps the whole-query match.
@@ -10509,14 +10509,14 @@ async function serveList(
         { type: "websearch", config: "simple" },
       );
     const t_routed_retriever = Date.now();
-    // Rationale: docs/job-board-index-notes.md#n340-routedread
+    // Rationale: docs/job-board-index-notes.md#n340
     const routedRead = newestFirst && routedRetriever === "company"
       ? rq.order("posted_at", { ascending: false, nullsFirst: false })
       : rq.order("effective_posted", { ascending: false });
     const { data: routedRows, error: rErr } = await withDeadline(
       routedRead.order("id", { ascending: true })
         .range(blockStart, blockStart + ROUTE_WINDOW - 1),
-      // Rationale: docs/job-board-index-notes.md#n882-math-min-routed_deadline_ms-budgetleft
+      // Rationale: docs/job-board-index-notes.md#n882
       Math.min(ROUTED_DEADLINE_MS, budgetLeft()),
     ) as { data: unknown[] | null; error?: unknown };
     markFrom("routed_retriever", t_routed_retriever);
@@ -10525,7 +10525,7 @@ async function serveList(
     }
     if (!rErr && Array.isArray(routedRows) && routedRows.length > 0) {
       const mapped = (routedRows as unknown[]).map(rowToJob) as Array<Record<string, unknown>>;
-      // Rationale: docs/job-board-index-notes.md#n883-const-orderreadings-qtext-routedsplit-si
+      // Rationale: docs/job-board-index-notes.md#n883
       const orderReadings = [qText, ...(routedSplit ? [singularReading(qText)] : []), ...routedAliases];
       const ordered = routedRetriever === "company" ? mapped : rerankWindow(mapped, orderReadings);
       // Rationale: docs/job-board-index-notes.md#t105-138
@@ -10547,24 +10547,24 @@ async function serveList(
           ...exclusionDisclosure(excludedTerms),
           ...coverageDisclosure(applied, meta),
           ...honesty(routedGrouped.jobs),
-          // Rationale: docs/job-board-index-notes.md#n884-total-knowntotal
+          // Rationale: docs/job-board-index-notes.md#n884
           total: knownTotal,
-          // Rationale: docs/job-board-index-notes.md#n341-blockfull-countunavailable-true-totala
+          // Rationale: docs/job-board-index-notes.md#n341
           ...(blockFull ? { countUnavailable: true, totalAtLeast: blockStart + ordered.length } : {}),
           hasMore: blockFull || inBlock + limit < ordered.length,
-          // Rationale: docs/job-board-index-notes.md#n342-nextoffset-blockfull
+          // Rationale: docs/job-board-index-notes.md#n342
           nextOffset: blockFull
             ? Math.min(offset + limit, blockStart + ROUTE_WINDOW)
             : Math.min(offset + limit, blockStart + ordered.length),
           searchRoute: routeDecision.route,
           searchRouteReason: routeDecision.reason,
-          // Rationale: docs/job-board-index-notes.md#n885-routedretriever-company-ranked-true
+          // Rationale: docs/job-board-index-notes.md#n885
           ...(routedRetriever === "company" ? {} : { ranked: true }),
-          // Rationale: docs/job-board-index-notes.md#n343-newestfirst-routedretriever-company
+          // Rationale: docs/job-board-index-notes.md#n343
           ...(newestFirst && routedRetriever === "company"
             ? { sortScope: "matchSet", sortMatcher: "company" }
             : {}),
-          // Rationale: docs/job-board-index-notes.md#n886-routedexpand-expansions-length-aliases-r
+          // Rationale: docs/job-board-index-notes.md#n886
           ...(routedExpand.expansions.length ? { aliases: routedExpand.expansions } : {}),
           // The split match binds its own alias phrases, and only those (n481).
           ...(routedSplit ? { aliases: routedSplit.expansions.length ? routedSplit.expansions : undefined } : {}),
@@ -10586,17 +10586,17 @@ async function serveList(
     }
   } catch { /* fall through to the path this query would have taken anyway */ }
 
-  // Rationale: docs/job-board-index-notes.md#n887-let-rankedfellback-string-null-null
+  // Rationale: docs/job-board-index-notes.md#n887
   let rankedFellBack: string | null = null;
-  // Rationale: docs/job-board-index-notes.md#n344-semanticdegraded
+  // Rationale: docs/job-board-index-notes.md#n344
   let semanticDegraded: "embed" | "ann_deadline" | "ann_error" | "refilter_deadline" | null = null;
-  // Rationale: docs/job-board-index-notes.md#n345-facet-company-limit
+  // Rationale: docs/job-board-index-notes.md#n345
   const FACET_COMPANY_LIMIT = 150;
-  // Rationale: docs/job-board-index-notes.md#n346-facetopen
+  // Rationale: docs/job-board-index-notes.md#n346
   const facetOpen = (metaV as { companiesOpen?: Record<string, number> }).companiesOpen;
   const facetOpenMap = facetOpen && typeof facetOpen === "object" ? facetOpen : null;
   function facetHead(list: Array<{ token?: string; name?: string; count?: number; open?: number; tokens?: string[] }>) {
-    // Rationale: docs/job-board-index-notes.md#n888-const-withopen-list-map-c
+    // Rationale: docs/job-board-index-notes.md#n888
     const withOpen = list.map((c) =>
       typeof c.open === "number"
         ? c
@@ -10612,7 +10612,7 @@ async function serveList(
         if (applied.companies.includes(String(c.token)) && !have.has(c.token)) head.push(c);
       }
     }
-    // Rationale: docs/job-board-index-notes.md#n347-return-head-map-c
+    // Rationale: docs/job-board-index-notes.md#n347
     return head.map((c) => ({
       token: c.token,
       name: c.name,
@@ -10624,10 +10624,10 @@ async function serveList(
   // answered by search_jobs. buildQuery binds all six.
   if (qText && body.sort !== "salary" && !countOnly && !rpcBlindFilters(applied).length) {
     try {
-      // Rationale: docs/job-board-index-notes.md#n889-const-q-expandedq-expansions-expandquery
+      // Rationale: docs/job-board-index-notes.md#n889
       const { q: expandedQ, expansions } = expandQuery(qText);
 
-      // Rationale: docs/job-board-index-notes.md#n348-headringp
+      // Rationale: docs/job-board-index-notes.md#n348
       const headRingP: Promise<{ data: unknown[] | null }> | null =
         (scoreRanked && headTermRing && (!deepPage || ringMerged))
           ? (withDeadline(
@@ -10663,7 +10663,7 @@ async function serveList(
         p_max_age_days: null,
         ...payParams(applied),
         ...extraFilterParams(applied),
-        // Rationale: docs/job-board-index-notes.md#n349-applied-workmode-p-work-mode-applied-wo
+        // Rationale: docs/job-board-index-notes.md#n349
         ...(applied.workMode ? { p_work_mode: applied.workMode } : {}),
         ...(applied.employmentType ? { p_employment_type: applied.employmentType } : {}),
         ...(applied.excludeAgencies ? { p_exclude_agencies: true } : {}),
@@ -10671,7 +10671,7 @@ async function serveList(
         ...(titleOnly ? { p_title_only: true } : {}),
       });
       const rankedAnswer = await rankedWithDeadline(async (titleOnly) => await rankedCall({
-        // Rationale: docs/job-board-index-notes.md#n350-p-limit-pageplan-plimit
+        // Rationale: docs/job-board-index-notes.md#n350
         p_limit: pagePlan.pLimit,
         p_offset: pagePlan.pOffset,
       }, titleOnly), budgetLeft);
@@ -10681,30 +10681,30 @@ async function serveList(
         rankedFellBack = "deadline: search_jobs answered neither the full call nor the title tier in time";
         console.error(`[JOB-BOARD] ranked search missed both clocks for q=${qLog}`);
       }
-      // Rationale: docs/job-board-index-notes.md#n890-if-rankerr
+      // Rationale: docs/job-board-index-notes.md#n890
       if (rankErr) {
         rankedFellBack = (rankErr.code ? `${rankErr.code}: ` : "") +
           String(rankErr.message ?? rankErr).slice(0, 160);
         console.error(`[JOB-BOARD] ranked search failed for q=${qLog}: ${errLog(rankedFellBack)}`);
       }
       if (!rankErr && Array.isArray(ranked)) {
-        // Rationale: docs/job-board-index-notes.md#n891-const-trr-number-ranked-as-total_rows
+        // Rationale: docs/job-board-index-notes.md#n891
         const trR = Number((ranked[0] as { total_rows?: number } | undefined)?.total_rows);
         const total = ranked.length ? (Number.isFinite(trR) ? trR : ranked.length) : (offset > 0 ? null : 0);
-        // Rationale: docs/job-board-index-notes.md#n892-const-rrr-number-ranked-as-related_rows
+        // Rationale: docs/job-board-index-notes.md#n892
         const rrR = Number((ranked[0] as { related_rows?: number | null } | undefined)?.related_rows);
         const related = ranked.length && Number.isFinite(rrR) ? rrR : null;
-        // Rationale: docs/job-board-index-notes.md#n893-const-pagetotal-total-null-null-total
+        // Rationale: docs/job-board-index-notes.md#n893
         const pageTotal = total === null ? null : total + (related ?? 0);
-        // Rationale: docs/job-board-index-notes.md#n351-rankedtier2
+        // Rationale: docs/job-board-index-notes.md#n351
         const rankedTier2 = (ranked as Array<{ snippet?: unknown }>).some((r) => typeof r.snippet === "string");
         const rankedCapped = related === null
           ? (total ?? 0) >= (rankedTier2 ? 3_000 : 10_000)
           : (total ?? 0) >= 10_000;
-        // Rationale: docs/job-board-index-notes.md#n894-const-relatedcapped-related-null-total-r
+        // Rationale: docs/job-board-index-notes.md#n894
         const relatedCapped = related !== null && (total ?? 0) + related >= 3_000;
         const v0 = (meta?.v ?? {}) as Record<string, unknown>;
-        // Rationale: docs/job-board-index-notes.md#n352-non-narrowing
+        // Rationale: docs/job-board-index-notes.md#n352
         const NON_NARROWING = new Set([...WIDENING_FILTERS, "sort", "q"]);
         const filtersActive =
           !!sanitizeTerm(String(body.location ?? "")) ||
@@ -10715,13 +10715,13 @@ async function serveList(
             if (Array.isArray(v)) return v.length > 0;
             return true;
           });
-        // Rationale: docs/job-board-index-notes.md#n353-semanticrows
+        // Rationale: docs/job-board-index-notes.md#n353
         const semanticRows = async (
           want: number,
           embedBudgetMs: number,
           exclude?: { ids: Set<string>; keys: Set<string> },
         ): Promise<Array<Record<string, unknown>>> => {
-          // Rationale: docs/job-board-index-notes.md#n354-qtokens
+          // Rationale: docs/job-board-index-notes.md#n354
           const qTokens = qText.toLowerCase().split(/[^a-z0-9]+/i).filter((w) => w.length >= 3);
           if (qTokens.length === 0) return [];
 
@@ -10741,7 +10741,7 @@ async function serveList(
             annMs,
           ) as { data: unknown; error: { code?: string; message?: string } | null | undefined };
           markFrom("semantic", t_semantic);
-          // Rationale: docs/job-board-index-notes.md#n355-sem-null-serr
+          // Rationale: docs/job-board-index-notes.md#n355
           if (sem === null && !sErr) {
             semanticDegraded = "ann_deadline";
             markFrom("semantic", t_semantic, "deadline");
@@ -10756,7 +10756,7 @@ async function serveList(
           }
 
           let semSource = Array.isArray(sem) ? (sem as Array<Record<string, unknown>>) : [];
-          // Rationale: docs/job-board-index-notes.md#n356-semsource-length-0
+          // Rationale: docs/job-board-index-notes.md#n356
           if (semSource.length > 0) {
             const semIds = semSource.map((r) => String(r.id ?? "")).filter(Boolean);
             const semRank = new Map(semIds.map((id, i) => [id, i]));
@@ -10768,7 +10768,7 @@ async function serveList(
               Math.min(4_000, budgetLeft()),
             ) as { data: unknown[] | null };
             markFrom("semantic_filtered", t_semantic_filtered);
-            // Rationale: docs/job-board-index-notes.md#n895-if-semfiltered-null
+            // Rationale: docs/job-board-index-notes.md#n895
             if (semFiltered === null) {
               semanticDegraded = "refilter_deadline";
               console.warn(`[JOB-BOARD] semantic re-filter exceeded its deadline for q=${qLog}`);
@@ -10793,7 +10793,7 @@ async function serveList(
         };
 
         const rescueFilterParams = (): Record<string, unknown> => filtersActive ? {
-          // Rationale: docs/job-board-index-notes.md#n357-applied-excludeagencies-p-exclude-agenci
+          // Rationale: docs/job-board-index-notes.md#n357
           ...(applied.excludeAgencies ? { p_exclude_agencies: true } : {}),
           p_location: rankedLocationParam(applied.location),
           p_remote: applied.remote ? true : null,
@@ -10811,7 +10811,7 @@ async function serveList(
           // Rationale: docs/job-board-index-notes.md#t105-140
           ...rescueVendorsParam(applied),
         } : {};
-        // Rationale: docs/job-board-index-notes.md#n358-if
+        // Rationale: docs/job-board-index-notes.md#n358
         if (
           total !== null && total < 30 && ranked.length > 0 && offset === 0 && !countOnly &&
           !applied.location && !newestFirst && body.noRescue !== true
@@ -10822,7 +10822,7 @@ async function serveList(
             for (const n of [2, 1]) {
               if (words.length <= n) continue;
               const place = words.slice(-n).join(" ");
-              // Rationale: docs/job-board-index-notes.md#n896-if-p-l-p-l-s
+              // Rationale: docs/job-board-index-notes.md#n896
               if (!/^[\p{L}][\p{L}\s.'-]*$/u.test(place)) continue;
               // A word that qualifies a place never names one: "pilot united" became pilots anywhere "United" appears (L8-09).
               if (n === 1 && PLACE_QUALIFIERS.has(place.toLowerCase())) continue;
@@ -10853,19 +10853,19 @@ async function serveList(
                     p_limit: Math.max(limit * 2, 40),
                     p_offset: 0,
                   }),
-                  // Rationale: docs/job-board-index-notes.md#n897-math-min-_500-budgetleft
+                  // Rationale: docs/job-board-index-notes.md#n897
                   Math.min(3_500, budgetLeft()),
                 ) as Promise<{ data: unknown[] | null }>)
                   .catch(() => ({ data: null }))
               ));
               markFrom("location_split", t_location_split);
-              // Rationale: docs/job-board-index-notes.md#n898-let-won-rows-array-record-string
+              // Rationale: docs/job-board-index-notes.md#n898
               let won: { rows: Array<Record<string, unknown>>; head: string; place: string; hits: number } | null = null;
               for (let i = 0; i < splits.length && !won; i++) {
                 const rows = probes[i]?.data;
                 if (!Array.isArray(rows) || rows.length === 0) continue;
                 const hits = Number((rows[0] as { total_rows?: number } | undefined)?.total_rows);
-                // Rationale: docs/job-board-index-notes.md#n359-number-isfinite-hits-hits-math-ma
+                // Rationale: docs/job-board-index-notes.md#n359
                 if (!Number.isFinite(hits) || hits < Math.max(2 * total, 15)) continue;
                 won = {
                   rows: (rows as unknown[]).map(rowToJob) as Array<Record<string, unknown>>,
@@ -10875,7 +10875,7 @@ async function serveList(
                 };
               }
               if (won) {
-                // Rationale: docs/job-board-index-notes.md#n899-const-splitjobs-excludedterms-length
+                // Rationale: docs/job-board-index-notes.md#n899
                 const splitJobs = excludedTerms.length
                   ? won.rows.filter((r) => !titleExcluded(String(r.title ?? ""), excludedTerms))
                   : won.rows;
@@ -10896,13 +10896,13 @@ async function serveList(
                     ...exclusionDisclosure(excludedTerms),
                     ...coverageDisclosure(applied, meta),
                     ...honesty(splitGrouped.jobs),
-                    // Rationale: docs/job-board-index-notes.md#n900-locationsplit-q-won-head-location-won
+                    // Rationale: docs/job-board-index-notes.md#n900
                     locationSplit: { q: won.head, location: won.place },
                     ranked: true,
-                    // Rationale: docs/job-board-index-notes.md#n901-total-won-hits
+                    // Rationale: docs/job-board-index-notes.md#n901
                     total: won.hits,
                     ...(won.hits >= 10_000 ? { countCapped: true } : {}),
-                    // Rationale: docs/job-board-index-notes.md#n902-hasmore-false
+                    // Rationale: docs/job-board-index-notes.md#n902
                     hasMore: false,
                     nextOffset: offset + splitGrouped.rawConsumed,
                     ...exclusionCountsCaveat(excludedTerms),
@@ -10921,9 +10921,9 @@ async function serveList(
           } catch { /* the description-only page below is still a page */ }
         }
 
-        // Rationale: docs/job-board-index-notes.md#n360-ranked-length-0-offset-0
+        // Rationale: docs/job-board-index-notes.md#n360
         if (ranked.length === 0 && offset === 0 && !countOnly) {
-          // Rationale: docs/job-board-index-notes.md#n361-logmiss
+          // Rationale: docs/job-board-index-notes.md#n361
           const logMiss = (rescued: "none" | "fuzzy" | "semantic" | "degraded") => {
             const missQ0 = qText.slice(0, 120);
             const missLoc0 = sanitizeTerm(String(body.location ?? "")).slice(0, 120);
@@ -10944,32 +10944,32 @@ async function serveList(
               }),
             ).then(() => {}).catch(() => {}));
           };
-          // Rationale: docs/job-board-index-notes.md#n362-simpletierprovedempty
+          // Rationale: docs/job-board-index-notes.md#n362
           let simpleTierProvedEmpty = false;
           let fuzzyTierProvedEmpty = false;
-          // Rationale: docs/job-board-index-notes.md#n363-qtext-length-2-try
+          // Rationale: docs/job-board-index-notes.md#n363
           if (qText.length >= 2) try {
-            // Rationale: docs/job-board-index-notes.md#n903-const-t_simple_config-date-now
+            // Rationale: docs/job-board-index-notes.md#n903
             const t_simple_config = Date.now();
             const { data: simpleRows, error: sErr2 } = await withDeadline(
-              // Rationale: docs/job-board-index-notes.md#n364-promise-allsettled
+              // Rationale: docs/job-board-index-notes.md#n364
               Promise.allSettled([
                 buildQuery("effective_posted", false, undefined, { skipTerms: true })
                   .textSearch("title", ftsQuery(qText), { type: "websearch", config: "simple" })
                   .order("effective_posted", { ascending: false, nullsFirst: false })
                   .order("id", { ascending: true })
                   .range(0, Math.max(limit * 2 - 1, 0)),
-                // Rationale: docs/job-board-index-notes.md#n365-buildquery-effective-posted-false-undefined
+                // Rationale: docs/job-board-index-notes.md#n365
                 buildQuery("effective_posted", false, undefined, { skipTerms: true })
                   .textSearch("company", ftsQuery(qText), { type: "websearch", config: "simple" })
                   .order("effective_posted", { ascending: false })
                   .order("id", { ascending: true })
                   .range(0, Math.max(limit * 2 - 1, 0)),
               ]).then((settled) => {
-                // Rationale: docs/job-board-index-notes.md#n904-const-halves-settled-map-r
+                // Rationale: docs/job-board-index-notes.md#n904
                 const halves = settled.map((r) =>
                   r.status === "fulfilled" ? r.value as { data?: unknown[] | null; error?: unknown } : null);
-                // Rationale: docs/job-board-index-notes.md#n366-simpletierprovedempty-halves-every-h
+                // Rationale: docs/job-board-index-notes.md#n366
                 simpleTierProvedEmpty = halves.every((h) =>
                   h && !h.error && Array.isArray(h.data) && h.data.length === 0);
                 return {
@@ -10977,16 +10977,16 @@ async function serveList(
                   error: null,
                 };
               }),
-              // Rationale: docs/job-board-index-notes.md#n367-math-min-7-000-budgetleft
+              // Rationale: docs/job-board-index-notes.md#n367
               Math.min(7_000, budgetLeft()),
             ) as { data: unknown[] | null; error?: unknown };
             markFrom("simple_config", t_simple_config);
-            // Rationale: docs/job-board-index-notes.md#n905-if-simplerows-null
+            // Rationale: docs/job-board-index-notes.md#n905
             if (simpleRows === null) {
               console.warn(`[JOB-BOARD] exact-word tier exceeded its deadline for q=${qLog}`);
             }
             if (!sErr2 && Array.isArray(simpleRows) && simpleRows.length > 0) {
-              // Rationale: docs/job-board-index-notes.md#n906-const-seensimple-new-set-string
+              // Rationale: docs/job-board-index-notes.md#n906
               const seenSimple = new Set<string>();
               const simpleJobs = ((simpleRows as unknown[]).map(rowToJob) as Array<Record<string, unknown>>)
                 .filter((r) => {
@@ -11007,15 +11007,15 @@ async function serveList(
           ...exclusionDisclosure(excludedTerms),
                 ...coverageDisclosure(applied, meta),
                 ...honesty(simpleGrouped.jobs),
-                // Rationale: docs/job-board-index-notes.md#n907-total-null
+                // Rationale: docs/job-board-index-notes.md#n907
                 total: null,
                 countUnavailable: true,
                 hasMore: false,
-                // Rationale: docs/job-board-index-notes.md#n908-nextoffset-offset-simplegrouped-jobs-len
+                // Rationale: docs/job-board-index-notes.md#n908
                 nextOffset: offset + simpleGrouped.jobs.length,
-                // Rationale: docs/job-board-index-notes.md#n909-exactwordmatch-qtext
+                // Rationale: docs/job-board-index-notes.md#n909
                 exactWordMatch: qText,
-                // Rationale: docs/job-board-index-notes.md#n368-exclusioncountscaveat-excludedterms
+                // Rationale: docs/job-board-index-notes.md#n368
                 ...exclusionCountsCaveat(excludedTerms),
                 totalAllCompanies: safeMetaTotal ?? 0,
           ...(trackedTotal !== null ? { trackedTotal } : {}),
@@ -11029,10 +11029,10 @@ async function serveList(
             }
           } catch { /* the empty page the visitor already had */ }
 
-          // Rationale: docs/job-board-index-notes.md#n369-qtext-length-3-try
+          // Rationale: docs/job-board-index-notes.md#n369
           if (qText.length >= 3) try {
             const t_fuzzy_title_search_2 = Date.now();
-            // Rationale: docs/job-board-index-notes.md#n910-const-data-fuzzy-error-ferr-await
+            // Rationale: docs/job-board-index-notes.md#n910
             const { data: fuzzy, error: fErr } = await withDeadline(
               client.rpc("fuzzy_title_search", {
                 p_q: qText, p_fresh_cutoff: freshCutoffIso, p_limit: limit,
@@ -11041,14 +11041,14 @@ async function serveList(
               Math.min(4_000, budgetLeft()),
             ) as { data: unknown[] | null; error?: unknown };
             markFrom("fuzzy_title_search", t_fuzzy_title_search_2);
-            // Rationale: docs/job-board-index-notes.md#n911-if-ferr-array-isarray-fuzzy-fuzzytierpro
+            // Rationale: docs/job-board-index-notes.md#n911
             if (!fErr && Array.isArray(fuzzy)) fuzzyTierProvedEmpty = fuzzy.length === 0;
             if (!fErr && Array.isArray(fuzzy) && fuzzy.length > 0) {
-              // Rationale: docs/job-board-index-notes.md#n912-const-fuzzyrows-fuzzy-as-unknown-map
+              // Rationale: docs/job-board-index-notes.md#n912
               const fuzzyRows = (fuzzy as unknown[]).map(rowToJob) as Array<Record<string, unknown>>;
               const fuzzyGrouped = collapseClusters(fuzzyRows, limit, groupSimilar);
               logMiss("fuzzy");
-              // Rationale: docs/job-board-index-notes.md#n370-fuzzy-rpc-cap
+              // Rationale: docs/job-board-index-notes.md#n370
               const FUZZY_RPC_CAP = 60;
               const fzCap = Math.min(limit, FUZZY_RPC_CAP);
               const fzTotal = Number((fuzzy[0] as { total_rows?: number }).total_rows);
@@ -11063,12 +11063,12 @@ async function serveList(
           ...exclusionDisclosure(excludedTerms),
                 ...coverageDisclosure(applied, meta),
                 ...honesty(fuzzyGrouped.jobs),
-                // Rationale: docs/job-board-index-notes.md#n371-hasmore-false
+                // Rationale: docs/job-board-index-notes.md#n371
                 hasMore: false,
-                // Rationale: docs/job-board-index-notes.md#n913-nextoffset-offset-fuzzygrouped-jobs-leng
+                // Rationale: docs/job-board-index-notes.md#n913
                 nextOffset: offset + fuzzyGrouped.jobs.length,
                 total: fzKnown ? fzTotal : null,
-                // Rationale: docs/job-board-index-notes.md#n914-fzknown
+                // Rationale: docs/job-board-index-notes.md#n914
                 ...(fzKnown ? {} : {
                   countUnavailable: true,
                   totalAtLeast: Number.isFinite(fzTotal) && fzTotal >= fzCap ? fzTotal : fuzzyGrouped.jobs.length,
@@ -11079,7 +11079,7 @@ async function serveList(
                 companies: [],
                 companiesCount: ((v0.companiesCount as number | undefined) ?? ((v0.companiesFacet as unknown[]) ?? []).length),
                 ...(typeof v0.companiesOpenCount === "number" ? { companiesOpenCount: v0.companiesOpenCount } : {}),
-                // Rationale: docs/job-board-index-notes.md#n915-categories-visiblecategories-v0-categori
+                // Rationale: docs/job-board-index-notes.md#n915
           categories: visibleCategories(v0.categoriesFacet as Record<string, number> | undefined, unfiltered, applied.category),
                 failedSources: (v0.failedSources as string[]) ?? [],
           failedCount: (v0.failedCount as number | undefined) ?? 0,
@@ -11092,10 +11092,10 @@ async function serveList(
           const qTokenCount = qText.trim().split(/\s+/).filter(Boolean).length;
           if (qText.length >= 3 && !(simpleTierProvedEmpty && fuzzyTierProvedEmpty && qTokenCount <= 1)) {
             try {
-              // Rationale: docs/job-board-index-notes.md#n916-const-semsource-await-semanticrows-fetch
+              // Rationale: docs/job-board-index-notes.md#n916
               const semSource = await semanticRows(fetchLimit, 2_500);
                 if (semSource.length > 0) {
-                  // Rationale: docs/job-board-index-notes.md#n917-const-semrows-semsource-as-unknown-map
+                  // Rationale: docs/job-board-index-notes.md#n917
                   const semRows = (semSource as unknown[]).map(rowToJob) as Array<Record<string, unknown>>;
                   const semGrouped = collapseClusters(semRows, limit, groupSimilar);
                   logMiss("semantic");
@@ -11111,7 +11111,7 @@ async function serveList(
                     ...honesty(semGrouped.jobs),
                     total: semGrouped.jobs.length,
                     hasMore: false,
-                    // Rationale: docs/job-board-index-notes.md#n918-nextoffset-offset-semgrouped-jobs-length
+                    // Rationale: docs/job-board-index-notes.md#n918
                     nextOffset: offset + semGrouped.jobs.length,
                     ...exclusionCountsCaveat(excludedTerms),
                     totalAllCompanies: safeMetaTotal ?? 0,
@@ -11119,7 +11119,7 @@ async function serveList(
                     companies: [],
                     companiesCount: ((v0.companiesCount as number | undefined) ?? ((v0.companiesFacet as unknown[]) ?? []).length),
                     ...(typeof v0.companiesOpenCount === "number" ? { companiesOpenCount: v0.companiesOpenCount } : {}),
-                    // Rationale: docs/job-board-index-notes.md#n919-categories-visiblecategories-v0-categori
+                    // Rationale: docs/job-board-index-notes.md#n919
           categories: visibleCategories(v0.categoriesFacet as Record<string, number> | undefined, unfiltered, applied.category),
                     failedSources: (v0.failedSources as string[]) ?? [],
           failedCount: (v0.failedCount as number | undefined) ?? 0,
@@ -11136,7 +11136,7 @@ async function serveList(
         const includeFacets0 = (body as { includeFacets?: boolean }).includeFacets !== false;
         const fullCompanies0 = (v0.companiesFacet as Array<{ count?: number }>) ?? [];
         const rankedRows = (ranked as unknown[]).map(rowToJob) as Array<Record<string, unknown>>;
-        // Rationale: docs/job-board-index-notes.md#n373-newestfirst
+        // Rationale: docs/job-board-index-notes.md#n373
         if (newestFirst) {
           rankedRows.sort((a, b) => {
             const da = Date.parse(String(a.postedAt ?? "")) || 0;
@@ -11144,13 +11144,13 @@ async function serveList(
             return db - da;
           });
         }
-        // Rationale: docs/job-board-index-notes.md#n374-headrows
+        // Rationale: docs/job-board-index-notes.md#n374
         let headRows: Array<Record<string, unknown>> = [];
-        // Rationale: docs/job-board-index-notes.md#n375-ringresolved
+        // Rationale: docs/job-board-index-notes.md#n375
         let ringResolved = headRingP === null; // no ring wanted == trivially "known: nothing"
         if (headRingP) {
           try {
-            // Rationale: docs/job-board-index-notes.md#n920-const-data-hr-await-headringp
+            // Rationale: docs/job-board-index-notes.md#n920
             const { data: hr } = await headRingP;
             markFrom("head_ring", t_head_ring_started);
             if (Array.isArray(hr)) {
@@ -11161,13 +11161,13 @@ async function serveList(
             }
           } catch { /* the ranked window alone is still a valid page */ }
         }
-        // Rationale: docs/job-board-index-notes.md#n921-const-mergedseen-new-set-string
+        // Rationale: docs/job-board-index-notes.md#n921
         const mergedSeen = new Set<string>();
         let mergedRows: Array<Record<string, unknown>>;
-        // Rationale: docs/job-board-index-notes.md#n922-let-deepringrawused-consumedsurvivors-nu
+        // Rationale: docs/job-board-index-notes.md#n922
         let deepRingRawUsed: ((consumedSurvivors: number) => number) | null = null;
         if (deepPage && ringMerged) {
-          // Rationale: docs/job-board-index-notes.md#n376-ringids
+          // Rationale: docs/job-board-index-notes.md#n376
           const ringIds = ringResolved
             ? new Set(headRows.map((r) => String((r as Record<string, unknown>).id ?? "")).filter(Boolean))
             : null;
@@ -11183,7 +11183,7 @@ async function serveList(
             return keep;
           });
           deepRingRawUsed = (n) =>
-            // Rationale: docs/job-board-index-notes.md#n923-n
+            // Rationale: docs/job-board-index-notes.md#n923
             n <= 0
               ? (mergedRows.length === 0 ? rankedRows.length : 0)
               : n >= rawIndexOfSurvivor.length
@@ -11197,9 +11197,9 @@ async function serveList(
             return true;
           });
         }
-        // Rationale: docs/job-board-index-notes.md#n377-rankedscored
+        // Rationale: docs/job-board-index-notes.md#n377
         const rankedScored = pagePlan.rerank ? rerankWindow(mergedRows, [qText, ...expansions]) : mergedRows;
-        // Rationale: docs/job-board-index-notes.md#n378-rankedwindow
+        // Rationale: docs/job-board-index-notes.md#n378
         const rankedWindow = rankedScored.slice(pagePlan.sliceStart, pagePlan.sliceEnd);
         const rankedSequence = rankedWindow;
         let rankedGrouped = collapseClusters(rankedWindow, limit, groupSimilar);
@@ -11207,7 +11207,7 @@ async function serveList(
         if (deepRingRawUsed) {
           rankedGrouped = { ...rankedGrouped, rawConsumed: deepRingRawUsed(rankedGrouped.rawConsumed) };
         }
-        // Rationale: docs/job-board-index-notes.md#n379-poolexhausted
+        // Rationale: docs/job-board-index-notes.md#n379
         const poolExhausted = ringMerged && !deepPage && (
           ringResolved
             ? offset + rankedGrouped.rawConsumed >= rankedScored.length
@@ -11225,17 +11225,17 @@ async function serveList(
             if (past) ({ grouped: rankedGrouped, raw: seamRaw } = past);
           } catch { /* the short page is still correct */ }
         }
-        // Rationale: docs/job-board-index-notes.md#n380-deeppage-scoreranked-rankedgrouped
+        // Rationale: docs/job-board-index-notes.md#n380
         if (deepPage && scoreRanked && rankedGrouped.jobs.length > 1) {
           rankedGrouped = { ...rankedGrouped, jobs: rerankWindow(rankedGrouped.jobs, [qText, ...expansions]) };
         }
 
-        // Rationale: docs/job-board-index-notes.md#n381-fuzzy-augment-below
+        // Rationale: docs/job-board-index-notes.md#n381
         const FUZZY_AUGMENT_BELOW = 20;
         let fuzzyTitlesForDym: string[] | null = null;
         let fuzzyExtraOut: { q: string; count: number } | null = null;
         let semanticExtraOut: { q: string; count: number } | null = null;
-        // Rationale: docs/job-board-index-notes.md#n382-pagetotal-null-pagetotal-0-p
+        // Rationale: docs/job-board-index-notes.md#n382
         if (pageTotal !== null && pageTotal > 0 && pageTotal < FUZZY_AUGMENT_BELOW && offset === 0 && !countOnly && !newestFirst && qText.length >= 3 && budgetLeft() > 2_000) {
           try {
             const t_fuzzy_title_search_0 = Date.now();
@@ -11247,24 +11247,24 @@ async function serveList(
               Math.min(2_000, budgetLeft()),
             ) as { data: unknown[] | null; error?: unknown };
             markFrom("fuzzy_title_search", t_fuzzy_title_search_0);
-            // Rationale: docs/job-board-index-notes.md#n924-if-fzerr-array-isarray-fz-fuzzytitlesfor
+            // Rationale: docs/job-board-index-notes.md#n924
             if (!fzErr && Array.isArray(fz)) fuzzyTitlesForDym = (fz as Array<{ title?: unknown }>).map((r) => String(r.title ?? ""));
             if (!fzErr && Array.isArray(fz) && fz.length > 0) {
-              // Rationale: docs/job-board-index-notes.md#n925-const-havekeys-new-set-rankedgrouped-job
+              // Rationale: docs/job-board-index-notes.md#n925
               const haveKeys = new Set(rankedGrouped.jobs.map((j) => {
                 const r = j as Record<string, unknown>;
                 return rowClusterKey(r);
               }));
               const fuzzyRows = (fz as unknown[]).map(rowToJob) as Array<Record<string, unknown>>;
               const room = Math.max(0, limit - rankedGrouped.jobs.length);
-              // Rationale: docs/job-board-index-notes.md#n926-const-novel-fuzzyrows-filter-r
+              // Rationale: docs/job-board-index-notes.md#n926
               const novel = fuzzyRows.filter((r) =>
                 !haveKeys.has(rowClusterKey(r)) &&
                 !(excludedTerms.length && titleExcluded(String(r.title ?? ""), excludedTerms)));
               const extra = collapseClusters(novel, room, groupSimilar).jobs
                 .map((j) => ({ ...(j as Record<string, unknown>), closeMatch: true }));
               if (extra.length > 0) {
-                // Rationale: docs/job-board-index-notes.md#n383-terms
+                // Rationale: docs/job-board-index-notes.md#n383
                 const terms = queryTerms(qText).terms.map((t) => t.toLowerCase()).filter((t) => t && t !== "or");
                 const inTitle = (r: unknown) => {
                   const t = String((r as Record<string, unknown>).title ?? "").toLowerCase();
@@ -11278,23 +11278,23 @@ async function serveList(
             }
           } catch { /* augmentation is a bonus — exact matches alone stand */ }
         }
-        // Rationale: docs/job-board-index-notes.md#n384-if
+        // Rationale: docs/job-board-index-notes.md#n384
         if (
           semanticExtraOut === null &&
           pageTotal !== null && pageTotal > 0 && pageTotal < FUZZY_AUGMENT_BELOW &&
-          // Rationale: docs/job-board-index-notes.md#n927-offset-countonly-newestfirst-qtext-lengt
+          // Rationale: docs/job-board-index-notes.md#n927
           offset === 0 && !countOnly && !newestFirst && qText.length >= 3 &&
           rankedGrouped.jobs.length < limit && budgetLeft() > 3_000
         ) {
           try {
             const room = Math.max(0, limit - rankedGrouped.jobs.length);
-            // Rationale: docs/job-board-index-notes.md#n928-const-haveids-new-set-rankedgrouped-jobs
+            // Rationale: docs/job-board-index-notes.md#n928
             const haveIds = new Set(rankedGrouped.jobs.map((j) => String((j as Record<string, unknown>).id ?? "")));
             const haveKeys2 = new Set(rankedGrouped.jobs.map((j) =>
               rowClusterKey(j as Record<string, unknown>)));
             const semSource = await semanticRows(Math.min(room * 3, 60), 1_500, { ids: haveIds, keys: haveKeys2 });
             if (semSource.length > 0) {
-              // Rationale: docs/job-board-index-notes.md#n929-const-novelsem-semsource-as-unknown-map
+              // Rationale: docs/job-board-index-notes.md#n929
               const novelSem = ((semSource as unknown[]).map(rowToJob) as Array<Record<string, unknown>>)
                 .filter((r) => !(excludedTerms.length && titleExcluded(String(r.title ?? ""), excludedTerms)));
               const semExtra = collapseClusters(novelSem, room, groupSimilar).jobs
@@ -11306,9 +11306,9 @@ async function serveList(
             }
           } catch { /* an augmentation is a bonus — the page it already has is correct */ }
         }
-        // Rationale: docs/job-board-index-notes.md#n930-const-augmented-fuzzyextraout-null-seman
+        // Rationale: docs/job-board-index-notes.md#n930
         const augmented = fuzzyExtraOut !== null || semanticExtraOut !== null;
-        // Rationale: docs/job-board-index-notes.md#n931-const-countedreached-rowsreached
+        // Rationale: docs/job-board-index-notes.md#n931
         const countedReached = rowsReached({
           deepPage, pOffset: pagePlan.pOffset, offset, rawConsumed: rankedGrouped.rawConsumed,
           poolLength: rankedScored.length, sqlRowsOnPage: rankedRows.length,
@@ -11318,7 +11318,7 @@ async function serveList(
         const symbolQuery = qClass?.route === "SYMBOL";
         const symbolFloor = symbolQuery ? symbolLiteralRows(rankedScored, qText) : 0;
         const countWithheld = augmented || totalUnderstated || symbolQuery;
-        // Rationale: docs/job-board-index-notes.md#n385-earneddym
+        // Rationale: docs/job-board-index-notes.md#n385
         let earnedDym: string | null = null;
         if (
           fuzzyTitlesForDym && fuzzyTitlesForDym.length >= 5 && !newestFirst &&
@@ -11332,14 +11332,14 @@ async function serveList(
             const allWords = new Set(titleWords.flatMap((ws) => [...ws]));
             const tokens = qText.toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length >= 4);
             for (const tok of tokens) {
-              // Rationale: docs/job-board-index-notes.md#n386-toksupport
+              // Rationale: docs/job-board-index-notes.md#n386
               const tokSupport = titleWords.filter((ws) => ws.has(tok)).length;
               for (const w of allWords) {
                 if (w === tok || !within2Edits(tok, w)) continue;
-                // Rationale: docs/job-board-index-notes.md#n932-const-support-titlewords-filter-ws-ws
+                // Rationale: docs/job-board-index-notes.md#n932
                 const support = titleWords.filter((ws) => ws.has(w)).length;
                 if (support >= 3 && support >= tokSupport * 3) {
-                  // Rationale: docs/job-board-index-notes.md#n933-earneddym-qtext-tolowercase-replace-new
+                  // Rationale: docs/job-board-index-notes.md#n933
                   earnedDym = qText.toLowerCase().replace(new RegExp(`(?<=^|[^\\p{L}])${tok}(?=$|[^\\p{L}])`, "u"), w);
                   break;
                 }
@@ -11349,7 +11349,7 @@ async function serveList(
           } catch { /* a suggestion is a bonus — the thin page stands */ }
         }
 
-        // Rationale: docs/job-board-index-notes.md#n387-rankedserved
+        // Rationale: docs/job-board-index-notes.md#n387
         const rankedServed = preferMatchedLocation(await attachRecheckedAt(client, rankedGrouped.jobs, excludedTerms), body.location);
         logSearch("ranked", rankedGrouped.jobs.length, countWithheld ? null : total, null, rankedServed);
         return json({
@@ -11364,13 +11364,13 @@ async function serveList(
           ...honesty(rankedGrouped.jobs),
           ...(augmented || symbolQuery ? { countUnavailable: true } : {}),
           ...(symbolQuery && !totalUnderstated && symbolFloor > 0 ? { totalAtLeast: symbolFloor } : {}),
-          // Rationale: docs/job-board-index-notes.md#n388-newestfirst
+          // Rationale: docs/job-board-index-notes.md#n388
           ...(newestFirst
             ? { sortScope: "relevanceWindow", sortScopeRows: ringMerged ? RING_WINDOW : RANKED_WINDOW }
             : {}),
-          // Rationale: docs/job-board-index-notes.md#n934-nextoffset-poolexhausted-ring_window-off
+          // Rationale: docs/job-board-index-notes.md#n934
           nextOffset: poolExhausted ? RING_WINDOW + seamRaw : seamRaw ? RANKED_WINDOW + seamRaw : offset + rankedGrouped.rawConsumed,
-          // Rationale: docs/job-board-index-notes.md#n389-hasmore-deeppage
+          // Rationale: docs/job-board-index-notes.md#n389
           hasMore: deepPage
             ? (rankedSequence.length > rankedGrouped.rawConsumed || rankedRows.length >= fetchLimit)
             : ringMerged
@@ -11380,10 +11380,10 @@ async function serveList(
             ? (rankedSequence.length > rankedGrouped.rawConsumed
               || (deepPageable && pageTotal !== null && offset + rankedGrouped.rawConsumed < pageTotal))
             : (rankedSequence.length > rankedGrouped.rawConsumed || rankedSequence.length >= fetchLimit),
-          // Rationale: docs/job-board-index-notes.md#n390-total-augmented-totalunderstated-null-to
+          // Rationale: docs/job-board-index-notes.md#n390
           total: countWithheld ? null : total,
           ...(totalUnderstated ? { countUnavailable: true, totalAtLeast: countedReached } : {}),
-          // Rationale: docs/job-board-index-notes.md#n391-augmented-totalunderstated-related
+          // Rationale: docs/job-board-index-notes.md#n391
           ...(countWithheld || related === null || related === 0
             ? {}
             : { relatedTotal: related, ...(relatedCapped ? { relatedCapped: true } : {}) }),
@@ -11391,46 +11391,46 @@ async function serveList(
           ...(rankedAnswer.cut ? { relatedUnavailable: true } : {}),
           ...(rankedCapped && !symbolQuery ? { countCapped: true } : {}),
           ...exclusionCountsCaveat(excludedTerms),
-          // Rationale: docs/job-board-index-notes.md#n392-augmented-totalunderstated-exclusi
+          // Rationale: docs/job-board-index-notes.md#n392
           ...(countWithheld ? {} : exclusionCeiling(excludedTerms, total)),
           totalAllCompanies: safeMetaTotal ?? total,
           ...(trackedTotal !== null ? { trackedTotal } : {}),
           companies: includeFacets0
-            // Rationale: docs/job-board-index-notes.md#n935-facethead-fullcompanies0-as-array-token
+            // Rationale: docs/job-board-index-notes.md#n935
             ? facetHead(fullCompanies0 as Array<{ token?: string; name?: string; count?: number; open?: number }>)
                 .sort((a, b) => (b.open ?? 0) - (a.open ?? 0))
             : [],
-          // Rationale: docs/job-board-index-notes.md#n936-companiescount-v0-companiescount-as-numb
+          // Rationale: docs/job-board-index-notes.md#n936
           companiesCount: ((v0.companiesCount as number | undefined) ?? fullCompanies0.length),
           ...(typeof v0.companiesOpenCount === "number" ? { companiesOpenCount: v0.companiesOpenCount } : {}),
-          // Rationale: docs/job-board-index-notes.md#n937-categories-visiblecategories-v0-categori
+          // Rationale: docs/job-board-index-notes.md#n937
           categories: visibleCategories(v0.categoriesFacet as Record<string, number> | undefined, unfiltered, applied.category),
           failedSources: (v0.failedSources as string[]) ?? [],
           failedCount: (v0.failedCount as number | undefined) ?? 0,
           refreshedAt: (v0.refreshedAt as string) ?? null,
           ranked: true,
-          // Rationale: docs/job-board-index-notes.md#n938-semanticdegraded-semanticdegraded
+          // Rationale: docs/job-board-index-notes.md#n938
           ...(semanticDegraded ? { semanticDegraded } : {}),
           ...(expansions.length ? { aliases: expansions } : {}),
           ...(fuzzyExtraOut ? { fuzzyExtra: fuzzyExtraOut } : {}),
-          // Rationale: docs/job-board-index-notes.md#n939-semanticextraout-semanticextra-semantice
+          // Rationale: docs/job-board-index-notes.md#n939
           ...(semanticExtraOut ? { semanticExtra: semanticExtraOut } : {}),
         });
       }
     } catch (e) {
-      // Rationale: docs/job-board-index-notes.md#n940-console-error-job-board-ranked-path
+      // Rationale: docs/job-board-index-notes.md#n940
       console.error(`[JOB-BOARD] ranked path failed, serving recency instead: ${errLog(e instanceof Error ? `${e.name}: ${e.message}` : String(e))}`);
       rankedFellBack = e instanceof Error ? `${e.name}: ${e.message}`.slice(0, 160) : String(e).slice(0, 160);
     }
   }
   const sortSalary = body.sort === "salary";
-  // Rationale: docs/job-board-index-notes.md#n393-twosubset
+  // Rationale: docs/job-board-index-notes.md#n393
   const twoSubset = !!applied.category && applied.includeUncategorised;
-  // Rationale: docs/job-board-index-notes.md#n394-twosubsetlimit
+  // Rationale: docs/job-board-index-notes.md#n394
   const twoSubsetLimit = Math.min(fetchLimit, limit);
   const fetchUsed = twoSubset ? twoSubsetLimit : fetchLimit;
 
-  // Rationale: docs/job-board-index-notes.md#n395-ordered
+  // Rationale: docs/job-board-index-notes.md#n395
   const ordered = (q: any, dateCol: string, salaryCol: string) =>
     (sortSalary
       ? q.order(salaryCol, { ascending: false, nullsFirst: false })
@@ -11439,7 +11439,7 @@ async function serveList(
         : q.order(dateCol, { ascending: false, nullsFirst: false })
     ).order("id", { ascending: true });
 
-  // Rationale: docs/job-board-index-notes.md#n396-pagewith
+  // Rationale: docs/job-board-index-notes.md#n396
   const pageWith = async (dateCol: string, salaryCol: string, withCount: boolean) => {
     const t0 = Date.now();
     try { return await pageWithInner(dateCol, salaryCol, withCount); }
@@ -11447,13 +11447,13 @@ async function serveList(
   };
   const pageWithInner = async (dateCol: string, salaryCol: string, withCount: boolean) => {
     if (!twoSubset) {
-      // Rationale: docs/job-board-index-notes.md#n397-cursor-sortsalary-newestfirst
+      // Rationale: docs/job-board-index-notes.md#n397
       if (cursor && !sortSalary && !newestFirst) {
         return await ordered(buildQuery(dateCol, withCount), dateCol, salaryCol)
           .or(`${dateCol}.lt."${cursor.ep}",and(${dateCol}.eq."${cursor.ep}",id.gt."${cursor.id}")`)
           .limit(fetchLimit);
       }
-      // Rationale: docs/job-board-index-notes.md#n398-cursor-cursor-k-pa-sortsala
+      // Rationale: docs/job-board-index-notes.md#n398
       if (cursor && cursor.k === "pa" && !sortSalary && newestFirst) {
         const seek = await ordered(buildQuery(dateCol, withCount), dateCol, salaryCol)
           .or(`posted_at.lt."${cursor.ep}",and(posted_at.eq."${cursor.ep}",id.gt."${cursor.id}")`)
@@ -11465,11 +11465,11 @@ async function serveList(
       return await ordered(buildQuery(dateCol, withCount), dateCol, salaryCol)
         .range(offset, offset + fetchLimit - 1);
     }
-    // Rationale: docs/job-board-index-notes.md#n941-const-acount-await-buildquery-datecol-tr
+    // Rationale: docs/job-board-index-notes.md#n941
     const aCount = await buildQuery(dateCol, true, applied.category!).range(0, 0);
     if (aCount.error) return aCount;
     const countA = aCount.count ?? 0;
-    // Rationale: docs/job-board-index-notes.md#n1851-const-s-splitpage-offset-twosubsetlimit
+    // Rationale: docs/job-board-index-notes.md#n1851
     const s = splitPage(offset, twoSubsetLimit, countA);
 
     const [ra, rb] = await Promise.all([
@@ -11485,7 +11485,7 @@ async function serveList(
     if (ra.error) return ra;
     if (rb.error) return rb;
 
-    // Rationale: docs/job-board-index-notes.md#n942-let-count-number-null-null
+    // Rationale: docs/job-board-index-notes.md#n942
     let count: number | null = null;
     if (withCount) {
       const bCount = await buildQuery(dateCol, true, "other").range(0, 0);
@@ -11494,12 +11494,12 @@ async function serveList(
     return { data: [...(ra.data ?? []), ...(rb.data ?? [])], error: null, count };
   };
 
-  // Rationale: docs/job-board-index-notes.md#n399-count-deadline-ms
+  // Rationale: docs/job-board-index-notes.md#n399
   const COUNT_DEADLINE_MS = 1_500;
-  // Rationale: docs/job-board-index-notes.md#n400-counttimedout
+  // Rationale: docs/job-board-index-notes.md#n400
   let countTimedOut = false;
   const t_count_raced = Date.now();
-  // Rationale: docs/job-board-index-notes.md#n943-const-racedcount-promise-n-number-capped
+  // Rationale: docs/job-board-index-notes.md#n943
   const racedCount: Promise<{ n: number; capped?: boolean } | null> = wantCount
     ? Promise.race([
       (cappedCount() as unknown as PromiseLike<{ n: number; capped?: boolean } | null>)
@@ -11508,7 +11508,7 @@ async function serveList(
     ]).then((outcome) => {
       const r = outcome.kind === "settled" ? outcome.r : null;
       if (outcome.kind === "timeout") countTimedOut = true;
-      // Rationale: docs/job-board-index-notes.md#n944-markfrom-count_jobs_capped-t_count_raced
+      // Rationale: docs/job-board-index-notes.md#n944
       markFrom("count_jobs_capped", t_count_raced);
       return r && typeof (r as { n?: number }).n === "number" ? r as { n: number; capped?: boolean } : null;
     })
@@ -11517,10 +11517,10 @@ async function serveList(
     pageWith("effective_posted", "salary_rank_usd", false),
     racedCount,
   ]);
-  // Rationale: docs/job-board-index-notes.md#n945-const-needinlinecount-wantcount-cappedre
+  // Rationale: docs/job-board-index-notes.md#n945
   const needInlineCount = wantCount && !cappedRes && !countTimedOut;
   if (countTimedOut) {
-    // Rationale: docs/job-board-index-notes.md#n946-console-warn-job-board-capped-count
+    // Rationale: docs/job-board-index-notes.md#n946
     console.warn(`[JOB-BOARD] capped count exceeded ${COUNT_DEADLINE_MS}ms — serving the page without a total`);
   }
   const page = (dateCol: string, salaryCol: string) => pageWith(dateCol, salaryCol, needInlineCount);
@@ -11534,10 +11534,10 @@ async function serveList(
     ({ data, error, count } = await page("effective_posted", "salary_min_annual"));
   }
   if (missingColumn(error)) ({ data, error, count } = await page("posted_at", "salary_min_annual"));
-  // Rationale: docs/job-board-index-notes.md#n401-countunavailable
+  // Rationale: docs/job-board-index-notes.md#n401
   let countUnavailable = countTimedOut || (wantCount && count === null);
   if (error && wantCount) {
-    // Rationale: docs/job-board-index-notes.md#n947-const-nocount-datecol-string-salarycol-s
+    // Rationale: docs/job-board-index-notes.md#n947
     const noCount = (dateCol: string, salaryCol: string) => pageWith(dateCol, salaryCol, false);
     let retry = await noCount("effective_posted", "salary_rank_usd");
     if (sortSalary && retry.error?.message?.includes("salary_rank_usd")) retry = await noCount("effective_posted", "salary_min_annual");
@@ -11552,10 +11552,10 @@ async function serveList(
   }
   if (error) throw error;
 
-  // Rationale: docs/job-board-index-notes.md#n948-const-missq-string-body-q-slice
+  // Rationale: docs/job-board-index-notes.md#n948
   const missQ = String(body.q ?? "").slice(0, 120).trim();
   const missLoc = String(body.location ?? "").slice(0, 120).trim();
-  // Rationale: docs/job-board-index-notes.md#n949-if-count-offset-missq-missloc-nolog
+  // Rationale: docs/job-board-index-notes.md#n949
   if (count === 0 && offset === 0 && (missQ || missLoc) && !noLog) {
     waitUntil(Promise.resolve(
       client.from("job_board_search_misses").insert({
@@ -11572,12 +11572,12 @@ async function serveList(
     ));
   }
 
-  // Rationale: docs/job-board-index-notes.md#n950-const-v-meta-v-as-record
+  // Rationale: docs/job-board-index-notes.md#n950
 
   const v = (meta?.v ?? {}) as Record<string, unknown>;
-  // Rationale: docs/job-board-index-notes.md#n951-const-includefacets-body-as-includefacet
+  // Rationale: docs/job-board-index-notes.md#n951
   const includeFacets = (body as { includeFacets?: boolean }).includeFacets !== false;
-  // Rationale: docs/job-board-index-notes.md#n952-const-fullcompanies-v-companiesfacet-as
+  // Rationale: docs/job-board-index-notes.md#n952
   const fullCompanies = (v.companiesFacet as Array<{ count?: number }>) ?? [];
   const servedCompanies = includeFacets
     // Ordered by the SERVABLE count — see facetHead; `count` never reaches
@@ -11586,25 +11586,25 @@ async function serveList(
         .sort((a, b) => (b.open ?? 0) - (a.open ?? 0))
     : [];
   const mappedRows = (data ?? []).map(rowToJob) as Array<Record<string, unknown>>;
-  // Rationale: docs/job-board-index-notes.md#n953-let-rawsequence-mappedrows
+  // Rationale: docs/job-board-index-notes.md#n953
   let rawSequence = mappedRows;
-  // Rationale: docs/job-board-index-notes.md#n402-rawkeys
+  // Rationale: docs/job-board-index-notes.md#n402
   let rawKeys = (data ?? []) as Array<{ effective_posted?: string; id?: string }>;
   let grouped = collapseClusters(mappedRows, limit, groupSimilar);
 
-  // Rationale: docs/job-board-index-notes.md#n403-if
+  // Rationale: docs/job-board-index-notes.md#n403
   if (
     groupSimilar && !twoSubset && !sortSalary && !countOnly &&
     grouped.jobs.length < limit &&
     mappedRows.length >= fetchLimit          // the buffer was exhausted, not just short
   ) {
-    // Rationale: docs/job-board-index-notes.md#n404-anchorcol
+    // Rationale: docs/job-board-index-notes.md#n404
     const anchorCol = newestFirst ? "posted_at" : "effective_posted";
     const lastRaw = rawKeys[rawKeys.length - 1] as { effective_posted?: string; posted_at?: string; id?: string } | undefined;
     const anchorVal = newestFirst ? lastRaw?.posted_at : lastRaw?.effective_posted;
     if (anchorVal && lastRaw?.id) {
       try {
-        // Rationale: docs/job-board-index-notes.md#n405-t-topup
+        // Rationale: docs/job-board-index-notes.md#n405
         const t_topup = Date.now();
         const topUp = await withDeadline(
           ordered(
@@ -11624,32 +11624,32 @@ async function serveList(
           // from the first fetch while the page ended inside the second.
           rawKeys = [...rawKeys, ...((topUp.data ?? []) as typeof rawKeys)];
           const merged = collapseClusters(rawSequence, limit);
-          // Rationale: docs/job-board-index-notes.md#n954-grouped-merged
+          // Rationale: docs/job-board-index-notes.md#n954
           grouped = merged;
         }
       } catch { /* the page we already have is still correct — serve it */ }
     }
   }
-  // Rationale: docs/job-board-index-notes.md#n406-sortsalary-grouped-jobs-interleaveby
+  // Rationale: docs/job-board-index-notes.md#n406
   if (!sortSalary) grouped.jobs = interleaveByCompany(grouped.jobs);
-  // Rationale: docs/job-board-index-notes.md#n407-recencyserved
+  // Rationale: docs/job-board-index-notes.md#n407
   const recencyServed = preferMatchedLocation(await attachRecheckedAt(client, grouped.jobs, excludedTerms), body.location);
   logSearch("recency", grouped.jobs.length, countUnavailable ? null : (wantCount ? (count ?? 0) : safeMetaTotal), null, recencyServed);
   return json({
     jobs: recencyServed,
     searchId,
     ...honesty(grouped.jobs),
-    // Rationale: docs/job-board-index-notes.md#n955-nextoffset-offset-grouped-rawconsumed
+    // Rationale: docs/job-board-index-notes.md#n955
     nextOffset: offset + grouped.rawConsumed,
     ...searchDisclosures(body, applied, maxAgeClamped),
     ...intentDisclosure(intentLift),
           ...exclusionDisclosure(excludedTerms),
     ...coverageDisclosure(applied, meta),
-    // Rationale: docs/job-board-index-notes.md#n408-rankedfellback-rankedfellback
+    // Rationale: docs/job-board-index-notes.md#n408
     ...(rankedFellBack ? { rankedFellBack } : {}),
     ...(semanticDegraded ? { semanticDegraded } : {}),
     nextCursor: (() => {
-      // Rationale: docs/job-board-index-notes.md#n409-twosubset-sortsalary-newestfirst
+      // Rationale: docs/job-board-index-notes.md#n409
       if (!twoSubset && !sortSalary && newestFirst) {
         const rp = rawKeys[Math.max(0, grouped.rawConsumed - 1)] as { posted_at?: string; id?: string } | undefined;
         return rp?.posted_at && rp?.id ? { ep: rp.posted_at, id: rp.id, k: "pa" } : null;
@@ -11665,9 +11665,9 @@ async function serveList(
     ...(countUnavailable || (!wantCount && safeMetaTotal === null) ? { countUnavailable: true } : {}),
     // Rationale: docs/job-board-index-notes.md#t105-143
     ...(cappedRes?.capped ? { countCapped: true } : {}),
-    // Rationale: docs/job-board-index-notes.md#n956-hasmore-data-length-grouped-rawconsumed
+    // Rationale: docs/job-board-index-notes.md#n956
     hasMore: (data ?? []).length > grouped.rawConsumed || (data ?? []).length === fetchUsed,
-    // Rationale: docs/job-board-index-notes.md#n410-twosubset-bucketedorder-true
+    // Rationale: docs/job-board-index-notes.md#n410
     ...(twoSubset ? { bucketedOrder: true } : {}),
     ...exclusionCountsCaveat(excludedTerms),
     totalAllCompanies: safeMetaTotal ?? count ?? 0,
@@ -11676,7 +11676,7 @@ async function serveList(
     // Same rule as the ranked sites: the head row's facet is a 200-row slice.
     companiesCount: ((v.companiesCount as number | undefined) ?? fullCompanies.length),
     ...(typeof v.companiesOpenCount === "number" ? { companiesOpenCount: v.companiesOpenCount } : {}),
-    // Rationale: docs/job-board-index-notes.md#n957-categories-visiblecategories-v-categorie
+    // Rationale: docs/job-board-index-notes.md#n957
     categories: visibleCategories(v.categoriesFacet as Record<string, number> | undefined, unfiltered, applied.category),
     failedSources: (v.failedSources as string[]) ?? [],
     failedCount: (v.failedCount as number | undefined) ?? 0,

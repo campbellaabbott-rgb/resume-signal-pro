@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1853-import-type-jobsource-from-sources-ts
+// Rationale: docs/job-board-index-notes.md#n1853
 
 import type { JobSource } from "./sources.ts";
 
@@ -97,7 +97,7 @@ export function comparableUrl(raw: string): string {
   }
 }
 
-// Rationale: docs/job-board-index-notes.md#n1854-export-function-keysofurl-u-url-string
+// Rationale: docs/job-board-index-notes.md#n1854
 export function keysOfUrl(u: URL): string[] {
   const out: string[] = [];
   const seg = u.pathname.split("/").filter(Boolean).map(decode);
@@ -168,7 +168,7 @@ function idsFor(boards: readonly JobSource[], keys: readonly string[], cap: numb
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1855-export-function-planresolve-ref-string-c
+// Rationale: docs/job-board-index-notes.md#n1855
 export function planResolve(ref: string, catalog: readonly JobSource[]): ResolvePlan {
   const empty: ResolvePlan = { ids: [], wideIds: [], tokens: [], urls: [] };
   let s = String(ref ?? "").trim();
@@ -203,7 +203,7 @@ export function planResolve(ref: string, catalog: readonly JobSource[]): Resolve
   return empty;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1856-export-function-pickresolved-ref-string
+// Rationale: docs/job-board-index-notes.md#n1856
 export function pickResolved(ref: string, plan: ResolvePlan, rows: ReadonlyArray<{ id: string; apply_url?: string | null }>): { id: string | null; candidates?: string[] } {
   const ids = uniq(rows.map((r) => r.id));
   if (!ids.length) return { id: null };

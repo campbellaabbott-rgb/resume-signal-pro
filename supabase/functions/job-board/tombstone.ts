@@ -2,10 +2,10 @@
 // job_board_aged_out and hands the rows here.
 // Rationale: docs/job-board-index-notes.md#n412-redated-past-tombstone, #n427-a-tombstone-a-readmission-wrote
 
-// Rationale: docs/job-board-index-notes.md#n2017-export-const-redate_margin_ms-_400_000
+// Rationale: docs/job-board-index-notes.md#n2017
 export const REDATE_MARGIN_MS = 3 * 86_400_000;
 
-// Rationale: docs/job-board-index-notes.md#n2018-export-const-date_moves_after_insert-rea
+// Rationale: docs/job-board-index-notes.md#n2018
 export const DATE_MOVES_AFTER_INSERT: ReadonlySet<string> = new Set(["workday"]);
 
 export interface Tombstone { id: string; posted_at: string | null; aged_at?: string | null }
@@ -20,7 +20,7 @@ export function redatedPastTombstone(feedPostedAt: unknown, tombPostedAt: unknow
 
 const ms = (v: unknown): number => (typeof v === "string" ? Date.parse(v) : NaN);
 
-// Rationale: docs/job-board-index-notes.md#n2020-function-undatedorreadmittedletsin
+// Rationale: docs/job-board-index-notes.md#n2020
 function undatedOrReadmittedLetsIn(
   row: { id?: unknown; source?: unknown; posted_at?: unknown },
   t: Tombstone,
@@ -39,7 +39,7 @@ function undatedOrReadmittedLetsIn(
   return !DATE_MOVES_AFTER_INSERT.has(source);
 }
 
-// Rationale: docs/job-board-index-notes.md#n2021-export-function-splittombstoned-r-extend
+// Rationale: docs/job-board-index-notes.md#n2021
 export function splitTombstoned<R extends { id?: unknown; source?: unknown; posted_at?: unknown }>(
   rows: readonly R[],
   tombs: readonly Tombstone[],

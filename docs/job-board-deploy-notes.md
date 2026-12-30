@@ -8,6 +8,17 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.122
+
+Free jobs, round 4, 2026-12-30 (feat/1230-free-jobs-r4), on .121. No migration.
+- Room step, no code change: 1,544 `// Rationale: docs/job-board-index-notes.md#nNNN-long-slug` pointers in job-board
+  and _shared now name only the section id (`#nNNN`); the notes doc is unchanged and each id starts exactly one heading.
+  Pointers whose slug a test, script or doc quotes (132) and the two whose id two headings share (n1222) keep their
+  whole slug. Proof: every changed file is identical to .121 once the TypeScript parser's comments are stripped and
+  whitespace collapsed (the trim script's own check), and the upload-tally guard resolves a short pointer by its id.
+  scripts/trim-job-board-comments.mjs now writes the short form.
+- Upload tally (git ls-tree -r -l): 4,439,675 -> 4,393,493 bytes (-46,182), 46,507 under the 4,440,000 trigger.
+
 ## 2026-09-09.121
 
 Free jobs, round 2, 2026-12-30 (feat/1229-free-jobs-r2), on .120 (merged, not yet deployed: deploying .121 deploys .120's

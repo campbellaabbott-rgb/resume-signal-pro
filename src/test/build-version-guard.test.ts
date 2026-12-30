@@ -1679,7 +1679,9 @@ const PINNED = {
   // location that says Remote (normalize.ts detectWorkMode). sources.ts and the catalog unchanged.
   // 2026-09-09.121 (freejobs1229, feat/1229-free-jobs-r2): 4 boards appended; sources.ts CHANGED
   // (catalogSize 44,627, above). No other job-board file changed.
-  buildVersion: "2026-09-09.121",
+  // 2026-09-09.122 (free-jobs round 4, feat/1230-free-jobs-r4): 1,544 comment pointers name only their
+  // notes section id (-46,182 bytes, code identical once comments are stripped). sources.ts unchanged.
+  buildVersion: "2026-09-09.122",
 };
 
 /**

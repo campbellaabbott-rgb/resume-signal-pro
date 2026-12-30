@@ -179,6 +179,18 @@ function noteSections(): Map<string, string> {
   return out;
 }
 
+/**
+ * The section a pointer names. Since free-jobs round 4 (2026-12-30) a pointer may carry only the section's
+ * id (#n1931) instead of the whole heading slug (#n1931-u-fortinet-...): it resolves to the one heading that
+ * starts with that id. An id two headings share resolves to nothing, so such a pointer must keep its slug.
+ */
+function sectionFor(sections: Map<string, string>, ref: string): string | undefined {
+  const exact = sections.get(ref);
+  if (exact !== undefined || !/^n\d+$/.test(ref)) return exact;
+  const hits = [...sections.keys()].filter((k) => k.startsWith(`${ref}-`) || k === ref);
+  return hits.length === 1 ? sections.get(hits[0]) : undefined;
+}
+
 /** A pointer from a _shared file into docs/shared-notes.md; the section's `## sN` heading is its anchor. */
 const SHARED_POINTER = /docs\/shared-notes\.md#([A-Za-z0-9_-]+)/g;
 
@@ -292,7 +304,7 @@ describe("the job-board upload, tallied the deploy's way", () => {
       const src = readFileSync(f, "utf8");
       for (const m of src.matchAll(POINTER)) {
         pointers++;
-        const body = sections.get(m[2]);
+        const body = sectionFor(sections, m[2]);
         if (body === undefined) { dangling.push(`${relative(ROOT, f)} #${m[2]}`); continue; }
         // A lower bound on the run that stood there: each line back under "// ", no indent.
         const lines = body.split("\n");
@@ -305,6 +317,16 @@ describe("the job-board upload, tallied the deploy's way", () => {
       total + restored,
       `with the ${pointers} moved runs back beside their code the upload would be ${(total + restored).toLocaleString("en-US")} bytes, under the line: the notes doc is not what keeps the deploy serving, and this test no longer proves anything about it`,
     ).toBeGreaterThan(DEPLOY_LINE_BYTES);
+  });
+
+  it("TEETH: a short pointer resolves to the one section its id starts, and an id two sections share resolves to none", () => {
+    const secs = new Map([["n7-alpha", "why alpha"], ["n8-beta", "why beta"], ["n8-gamma", "why gamma"], ["n80-delta", "why delta"]]);
+    expect(sectionFor(secs, "n7-alpha")).toBe("why alpha");
+    expect(sectionFor(secs, "n7")).toBe("why alpha");
+    expect(sectionFor(secs, "n80")).toBe("why delta");
+    expect(sectionFor(secs, "n8"), "two sections start n8-: ambiguous").toBeUndefined();
+    expect(sectionFor(secs, "n9"), "no section starts n9-").toBeUndefined();
+    expect(sectionFor(secs, "n7-alph"), "a slug resolves only exactly").toBeUndefined();
   });
 
   it("every docs/shared-notes.md pointer in _shared names a section that names its file, and every section has a pointer", () => {
