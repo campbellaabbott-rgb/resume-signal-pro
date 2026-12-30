@@ -195,7 +195,7 @@ import {
 } from "./protocol.ts";
 // A tool's arguments read as the caller meant them, or answered without and
 // said first (owner D3); a value left empty is not sent (items 2, 11 and 12).
-import { BACKSTOPPED_FILTERS, companyNamesOf, dropUnsent, employerArgOf, foldName, isLegalForm, isSent, pageLimit, readFilterValues, readToolArgs, splitIds, type ArgNotes, type ArgOutcome, type DeclaredArg } from "./tool-args.ts";
+import { BACKSTOPPED_FILTERS, companyNamesOf, dropUnsent, employerArgOf, foldName, isLegalForm, isSent, pageLimit, readFilterValues, readLenientSearchValues, readToolArgs, splitIds, type ArgNotes, type ArgOutcome, type DeclaredArg } from "./tool-args.ts";
 // A country given by name, read as its code from a fixed table (item 3). A
 // byte-identical copy of public-api's module.
 import { COUNTRY_FIX, countryArg } from "./country-names.ts";
@@ -404,7 +404,8 @@ const SUPPORTED_METHODS = ["initialize", "ping", "logging/setLevel", "tools/list
 // 2026-12-21.1 (bug sweep, 2026-12-21): the link to the free tracker opens Applications (/account#pipeline); plain /account now opens on Today.
 // 2026-12-22.1 (MCP debug round, fix/1222-mcp): an unknown tool's answer lists only the tools this caller is listed (a keyless one no longer reads fit_resume and key_status there); "nurse Austin TX" goes to the board as "Austin, TX", the Austin metro without Austin, MN's rows (job-board .117).
 // 2026-12-22.2 (Check fit round 2, fix/1222-checkfit-r2): carries _shared/fit-score.ts: a résumé's years read month ranges and merge overlapping roles; nothing of its own changed.
-const FN_BUILD = "agent-mcp.2026-12-22.2";
+// 2026-12-29.1 (lane feat/1229-mcp-lenient-args, demand-led round, 69 of 505 calls in a week refused for their arguments): the search tools read a near-miss value as the nearest real one and say so in valuesNote, up top and in structuredContent: experience lead, staff and principal as senior and director, VP, head and executive as expert (the board's own title rule), seasonal as temporary, plain category words (nursing, warehouse, hr, tech, accounting, customer service and about 80 more) as the board's slug, a fraction of maxAgeDays or maxYears rounded up and of offset down, a U.S. state sent as country as country US with the state as location, remote as remote true, worldwide as no country filter, and North America, DACH, Benelux, Nordics and Scandinavia as their countries; Europe and the other wide regions are refused naming five countries to send; what has no honest nearest value (manager, per diem, Atlantis, Georgia) is refused as before, listing what is taken.
+const FN_BUILD = "agent-mcp.2026-12-29.1";
 /** Where a free key is minted — the page every refusal in this file points at. */
 const MINT_URL = "https://resumebooster.work/data-api";
 /** Where a pass is bought, signed in — the fix every pass refusal names. */
@@ -2489,7 +2490,7 @@ function guideText(edition: Edition, keyed: boolean): string {
     `- \`total\` counts postings whose title, employer name or department matched the words; \`relatedTotal\` counts those matched only in their description. A row's \`matchScope\` says where it matched (\`title\`, \`employer\` or \`description\`; many rows carry none), and \`titleTotal\` and \`employerTotal\` split \`total\` when the board gives them. \`matchNote\` means every row on the page says it matched somewhere other than its title. Say which you mean.`,
     `- \`withheldTotal\` is how many of the board's matches this server may not hand on, already taken out of \`total\`; \`totalIncludesWithheld\` means \`total\` still counts them. \`refillReads\` counts the extra board reads that topped a page up after rows were withheld, and \`pageShortBecause\` says why a page holds fewer rows than its limit; page on with \`nextOffset\` as given.`,
     `- \`feedFreshness\` is how recently the employer feeds behind live postings were re-read (half within \`p50Minutes\`, 95% within \`p95Minutes\`, measured at \`asOf\`): our re-check cadence, never a posting's age.`,
-    `- \`notApplied\` opens an answer that was sent a name the tool does not take (or a filter it cannot apply): that name was not applied, so tell the person what the results do not reflect, and resend it under the name \`argumentDidYouMean\` offers for it when there is one (\`didYouMean\` is the board's own spelling suggestion for the search words). \`argumentsRead\` says which argument was read as which (a \`keyword\` as \`query\`), and \`ignoredArguments\` names any not used. \`countryRead\` and \`valuesRead\` say how a country name or a value was read (USA as US, full-time as full_time, remote "yes" as true, sort "date" as newest), and \`countryNote\` adds what a name stood for. \`limitAsked\`, \`limitApplied\` and \`limitNote\` mean the page was cut to its cap: ask for the next one with \`nextOffset\`.`,
+    `- \`notApplied\` opens an answer that was sent a name the tool does not take (or a filter it cannot apply): that name was not applied, so tell the person what the results do not reflect, and resend it under the name \`argumentDidYouMean\` offers for it when there is one (\`didYouMean\` is the board's own spelling suggestion for the search words). \`argumentsRead\` says which argument was read as which (a \`keyword\` as \`query\`), and \`ignoredArguments\` names any not used. \`countryRead\` and \`valuesRead\` say how a country name or a value was read (USA as US, full-time as full_time, remote "yes" as true, sort "date" as newest), and \`countryNote\` adds what a name stood for. \`valuesNote\` says in words a value read as the nearest one the board takes (experience lead as senior, maxAgeDays 1.5 as 2, country Texas as US with location Texas). \`limitAsked\`, \`limitApplied\` and \`limitNote\` mean the page was cut to its cap: ask for the next one with \`nextOffset\`.`,
     `- \`postedAt\` is the date the employer's own hiring system gives for the posting, not when this board first saw it; it is absent when the feed states none, which does not make a posting old.`,
     `- \`locationInterpreted\` says what was read out of the query into a filter (a place, remote, a date window, an employer) and \`from\` the words as typed; \`sponsorshipNote\` means this board cannot filter by visa sponsorship, so never say a posting sponsors unless its own text does. \`notSearched\` means the search named nothing the board can look for (only sponsorship words): ask the person for a role or a place.`,
     `- \`federal\` on a card marks a U.S. federal announcement from USAJOBS: the agency is the employer, \`whoMayApply\` is the agency's own statement of who may apply (some are only for current federal staff, veterans or another group: say so before suggesting it), it is open until the agency's closing date (\`closesAt\`), and it has no \`postedAt\` because USAJOBS moves that date when it reposts an announcement; \`onBoardSince\` is when it reached this board, never its age. Apply only through the announcement's own instructions at \`officialUrl\`, and pass on \`notice\`: this is not an official copy.`,
@@ -5964,7 +5965,9 @@ function withArgNotes(rpc: unknown, notes: Record<string, unknown>, toolName: st
   const { notApplied, valuesRead, toolNameRead, ...rest } = notes as { notApplied?: unknown; valuesRead?: unknown; toolNameRead?: { sent: string; read: string; line: string } } & Record<string, unknown>;
   const lines = Array.isArray(notApplied) ? notApplied.map(String) : [];
   if (toolNameRead) rest.toolNameRead = { sent: toolNameRead.sent, read: toolNameRead.read };
-  const firstLines = [...(toolNameRead ? [toolNameRead.line] : []), ...lines];
+  // A value read as the nearest one the board takes is said up top too (valuesNote).
+  const valueLines = Array.isArray(rest.valuesNote) ? rest.valuesNote.map(String) : [];
+  const firstLines = [...(toolNameRead ? [toolNameRead.line] : []), ...lines, ...valueLines];
   const own = sc.valuesRead && typeof sc.valuesRead === "object" ? sc.valuesRead as Record<string, unknown> : {};
   const read = { ...own, ...(valuesRead && typeof valuesRead === "object" ? valuesRead as Record<string, unknown> : {}) };
   const added = Object.fromEntries(Object.entries(rest).filter(([k]) => !Object.prototype.hasOwnProperty.call(sc, k)));
@@ -6532,6 +6535,22 @@ Deno.serve(browserGated(async function answer(req: Request, element?: { message:
       toolArgs = reading.args;
       argNotes = reading.notes;
       argOutcome = reading.outcome;
+      // THE NEAREST REAL VALUE (lane feat/1229-mcp-lenient-args): a fraction
+      // of a day, a state or region sent as country, a title word sent as
+      // experience, read as the nearest value the board takes and said in
+      // valuesNote; what has none is refused here, before anything is counted.
+      if (toolName === "search_jobs" || toolName === "debug_search" || toolName === "fit_resume") {
+        const lenient = readLenientSearchValues(toolArgs);
+        if (!lenient.ok) {
+          countRefusal(client, req, params, bearer ? "key" : "keyless", toolName);
+          return json(rpcResult(id, toolErr(namedFirst(lenient.message), lenient.fix)));
+        }
+        if (lenient.lines.length) {
+          toolArgs = lenient.args;
+          argNotes = { ...argNotes, valuesNote: lenient.lines };
+          if (argOutcome === "ok") argOutcome = "corrected";
+        }
+      }
     }
     if (nameRead) {
       argNotes = { ...argNotes, toolNameRead: { sent: sentToolName.slice(0, 60), read: toolName, line: toolNameLine(sentToolName, nameRead) } };
