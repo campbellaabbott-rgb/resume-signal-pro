@@ -93,7 +93,10 @@ describe("a phone shows a job before it shows a conversion surface", () => {
     // yet know whether a résumé exists, that slot holds its place invisibly.
     expect(SRC).not.toMatch(/resumeDropPanel\([^)]*"hidden lg:flex/);
     expect(SRC).toMatch(/\{gi === mobileDropAt && resumeAvailable !== true && !fitRanking && \(\s*<li>\{resumeDropPanel\(resumeAvailable === null \? "flex invisible" : "flex"\)\}<\/li>/);
-    expect((SRC.match(/resumeDropPanel\(/g) ?? []).length, "one call site, so the strip cannot appear twice").toBe(1);
+    // Two call sites that cannot both render: the in-list slot needs a posting
+    // (gi), and the other stands only over an empty list (no posting to follow).
+    expect((SRC.match(/resumeDropPanel\(/g) ?? []).length, "the in-list slot and the empty-list one, never both").toBe(2);
+    expect(SRC).toMatch(/\{!loading && jobs\.length === 0 && resumeAvailable !== true && !fitRanking && \(\s*<div className="mb-3">\{resumeDropPanel\(/);
   });
 
   it("a short result page still gets the panel", () => {
