@@ -83,7 +83,7 @@ describe("a member's email alerts", () => {
     await flush();
     expect(h.calls).toEqual([]);
     fireEvent.change(screen.getByLabelText("How long to pause email for Alert 1"), { target: { value: "7" } });
-    fireEvent.click(screen.getByLabelText("Pause the alert Alert 1"));
+    fireEvent.click(screen.getByLabelText("Pause email for the alert Alert 1"));
     await flush();
     expect(h.calls.at(-1)).toEqual({ action: "job_alert", id: a.id, op: "pause", days: 7 });
     expect(within(rowOf(a)).getByText(/^Email paused until /)).toBeTruthy();
@@ -105,11 +105,11 @@ describe("a member's email alerts", () => {
     expect((screen.getByLabelText("How often the alert Alert 1 emails you") as HTMLSelectElement).value).toBe("daily");
     expect(h.errors.at(-1)).toMatch(/Couldn't change that alert/);
     h.answer = () => refusal(404);
-    fireEvent.click(screen.getByLabelText("Pause the alert Alert 2"));
+    fireEvent.click(screen.getByLabelText("Pause email for the alert Alert 2"));
     await flush();
     expect(rowOf(b)).toBeNull();
     h.answer = () => refusal(409, "not_ready");
-    fireEvent.click(screen.getByLabelText("Pause the alert Alert 1"));
+    fireEvent.click(screen.getByLabelText("Pause email for the alert Alert 1"));
     await flush();
     expect(document.querySelector("[data-alert-pause]")).toBeNull();
     expect(document.querySelector("[data-alert-cadence]")).toBeNull();

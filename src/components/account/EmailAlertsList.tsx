@@ -326,7 +326,7 @@ export function EmailAlertsList({ alerts, controls, failed, onRetry }: {
                       name={a.label}
                       busy={busy}
                       onPause={(d) => void pause(a, d)}
-                      buttonAria={t("accountView.alertPauseAria", "Pause the alert {{name}}", { name: a.label })}
+                      buttonAria={t("accountView.alertPauseAria", "Pause email for the alert {{name}}", { name: a.label })}
                       data="alert"
                     />
                   ))}

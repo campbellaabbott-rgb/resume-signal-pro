@@ -509,7 +509,7 @@
     "alertLastSent": "Last emailed {{date}}",
     "alertNotSentYet": "Not emailed yet: it writes on a day new roles match",
     "alertResumeAria": "Resume the alert {{name}}",
-    "alertPauseAria": "Pause the alert {{name}}",
+    "alertPauseAria": "Pause email for the alert {{name}}",
     "alertsCapped": "These are your {{n}} newest alerts. Each older one's email has its own stop link.",
     "alertsOtherLine": "listed above under Email alerts once this page can check that the address is yours. Each one's email also has a one-click unsubscribe link.",
     "ssPauseLengthAria": "How long to pause email for {{name}}",

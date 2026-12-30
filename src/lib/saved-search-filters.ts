@@ -48,7 +48,7 @@ export function describeSearchFilters(raw: unknown, t: TFunction): FilterChip[] 
     add("workMode", t("accountView.ssFMode", "Work: {{v}}", { v: modes.map(name).join(", ") }));
   }
   const boards = companiesOf(p) ?? [];
-  if (boards.length === 1) add("companies", t("accountView.ssFEmployer", "Employer: {{v}}", { v: boards[0] }));
+  if (boards.length === 1) add("companies", t("accountView.ssFEmployer", "Employer: {{v}}", { v: boards[0].slice(boards[0].indexOf(":") + 1) }));
   else if (boards.length > 1) add("companies", t("accountView.ssFEmployers", "{{count}} employers", { count: boards.length }));
   const bands = words(p.experience);
   if (bands.length) add("experience", t("accountView.ssFLevel", "Level: {{v}}", { v: bands.map((b) => t(`jobsPage.experience.${b}`, b)).join(", ") }));
