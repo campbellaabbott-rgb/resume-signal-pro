@@ -53,6 +53,8 @@ import { CompanyCard } from "@/components/companies/CompanyCard";
 import { CompanySearch, DirectoryControls } from "@/components/companies/DirectoryControls";
 import { DirectoryInsights } from "@/components/companies/DirectoryInsights";
 import { KnownEmployers } from "@/components/companies/KnownEmployers";
+import { CategoryRails } from "@/components/companies/CategoryRails";
+import { buildRails, railCandidates } from "@/components/companies/category-rails";
 import { WELL_KNOWN, type KnownCategory } from "@/components/companies/well-known";
 import { DirectoryGlance } from "@/components/companies/DirectoryGlance";
 import { DirectoryTable } from "@/components/companies/DirectoryTable";
@@ -228,7 +230,13 @@ export default function Companies() {
   const knownCandidates = searching
     ? WELL_KNOWN.filter((e) => fold(e.name).includes(fold(query)))
     : knownPool.slice(0, knownLimit + KNOWN_SPARE);
-  const knownTokens = companies.length > 0 && !field ? knownCandidates.flatMap((e) => e.tokens.slice(0, COMPANY_SCOPE_MAX)) : [];
+  // THE CATEGORY RAILS (round 10, category-rails.ts) ask about each editorial
+  // rail's first entries too, only while the rails are shown.
+  const railEntries = useMemo(() => railCandidates(WELL_KNOWN), []);
+  const railAsk = companies.length > 0 && showKnown ? railEntries : [];
+  const knownTokens = companies.length > 0 && !field
+    ? [...knownCandidates, ...railAsk].flatMap((e) => e.tokens.slice(0, COMPANY_SCOPE_MAX))
+    : [];
 
   // Only a name search looks past the boards read so far: it needs no fact.
   const nameOnly = searching && !factFiltersActive(filters) && !filters.growing;
@@ -244,7 +252,7 @@ export default function Companies() {
   // fill the window whichever tiles end up shown (the window can only move
   // down the list by as many rows as there are tiles).
   const askRows = field ? [] : nameOnly ? listRows : listRows.slice(0, limit + knownLimit);
-  const openTokens = companies.length > 0 && !field ? openCountTokens(knownCandidates, listRows, COMPANY_SCOPE_MAX) : [];
+  const openTokens = companies.length > 0 && !field ? openCountTokens([...knownCandidates, ...railAsk], listRows, COMPANY_SCOPE_MAX) : [];
   const facts = useDirectoryFacts(
     [...knownTokens, ...askRows.filter((r) => !r.collided).flatMap((r) => r.scope)],
     !field,
@@ -277,6 +285,13 @@ export default function Companies() {
     }));
   };
   const knownAll = resolveKnown(knownCandidates, listRows, countFor, { scopeMax: COMPANY_SCOPE_MAX, collided: isCollidedToken });
+  // The rails' tiles: the same resolution (an entry counted 0, or that no
+  // reader counts, is skipped), over the rails' entries.
+  const railTiles = new Map(resolveKnown(railAsk, listRows, countFor, { scopeMax: COMPANY_SCOPE_MAX, collided: isCollidedToken }).map((k) => [k.name, k] as const));
+  for (const k of knownAll) if (!railTiles.has(k.name)) railTiles.set(k.name, k);
+  const rails = showKnown && companies.length > 0
+    ? buildRails({ entries: WELL_KNOWN, tileFor: (e) => railTiles.get(e.name), listRows, factsFor })
+    : [];
   // WHAT IS SHOWN decides everything below it: the tiles on screen (a spare
   // promoted into a slot included, a placeholder included) leave the list,
   // and only they feed the insight lists and the glance.
@@ -437,6 +452,7 @@ export default function Companies() {
           ) : null}
           {companies.length > 0 && (
             <>
+              {showKnown ? <CategoryRails rails={rails} featured /> : null}
               {showKnown ? (
                 <KnownEmployers
                   tiles={knownTiles}
@@ -448,6 +464,7 @@ export default function Companies() {
                   onMore={() => { focusFrom.current = { list: "known", index: knownTiles.length }; setKnownLimit((n) => n + KNOWN_STEP); }}
                 />
               ) : null}
+              {showKnown ? <CategoryRails rails={rails} featured={false} /> : null}
               {showKnown ? <DirectoryInsights views={insightViews} growthDays={GROWTH_WINDOW_DAYS} /> : null}
               {showKnown ? <DirectoryGlance glance={glance} growthDays={GROWTH_WINDOW_DAYS} /> : null}
 

@@ -58,21 +58,28 @@ export interface WellKnownEntry {
   name: string;
   category: KnownCategory;
   tier: 1 | 2;
+  /** STARTUP (round 10's "Startups hiring" rail): marked by hand, true only for a company that is
+   *  privately held (not listed on any stock exchange), venture-backed, founded in STARTUP_FOUNDED_FROM
+   *  (category-rails.ts) or later, and not a subsidiary of another company. Checked on STARTUP_CHECKED (category-rails.ts); a company that lists,
+   *  is acquired or becomes a subsidiary loses the mark (left out on that day: SpaceX and Epic Games,
+   *  founded before 2010; Brex, agreed to be acquired; Discord, reported to be preparing a listing;
+   *  Waymo and Zoox, subsidiaries; Figma, Chime and Wise, listed). */
+  startup?: true;
   tokens: string[];
 }
 
 export const WELL_KNOWN: readonly WellKnownEntry[] = [
   // Tier 1
   { name: "NVIDIA", category: "tech", tier: 1, tokens: ["nvidia~wd5~NVIDIAExternalCareerSite"] },
-  { name: "OpenAI", category: "ai", tier: 1, tokens: ["openai"] },
-  { name: "Anthropic", category: "ai", tier: 1, tokens: ["anthropic"] },
+  { name: "OpenAI", category: "ai", tier: 1, startup: true, tokens: ["openai"] },
+  { name: "Anthropic", category: "ai", tier: 1, startup: true, tokens: ["anthropic"] },
   { name: "SpaceX", category: "industry", tier: 1, tokens: ["spacex"] },
   { name: "Salesforce", category: "tech", tier: 1, tokens: ["salesforce~wd12~External_Career_Site", "salesforce~wd12~Slack", "salesforce~wd12~Mulesoft_Careersite"] },
   { name: "Oracle", category: "tech", tier: 1, tokens: ["eeho~us2~CX_1"] },
   { name: "Intel", category: "tech", tier: 1, tokens: ["intel~wd1~External"] },
   { name: "Adobe", category: "tech", tier: 1, tokens: ["adobe~wd5~external_experienced"] },
   { name: "Uber", category: "tech", tier: 1, tokens: ["iaziqy~ocs~CX_1"] },
-  { name: "Stripe", category: "finance", tier: 1, tokens: ["stripe"] },
+  { name: "Stripe", category: "finance", tier: 1, startup: true, tokens: ["stripe"] },
   { name: "Airbnb", category: "consumer", tier: 1, tokens: ["airbnb"] },
   { name: "Nike", category: "retail", tier: 1, tokens: ["nike~wd1~nke"] },
   // Disney: both carried boards; the tile prints the real count, small as it is (owner 2026-12-27).
@@ -188,16 +195,16 @@ export const WELL_KNOWN: readonly WellKnownEntry[] = [
   { name: "Centene", category: "health", tier: 1, tokens: ["centene~wd5~Centene_External"] },
   { name: "Mass General Brigham", category: "health", tier: 1, tokens: ["massgeneralbrigham~wd1~MGBExternal"] },
   // Tier 2
-  { name: "Databricks", category: "ai", tier: 2, tokens: ["databricks"] },
+  { name: "Databricks", category: "ai", tier: 2, startup: true, tokens: ["databricks"] },
   { name: "Snowflake", category: "tech", tier: 2, tokens: ["snowflake"] },
   { name: "Cloudflare", category: "tech", tier: 2, tokens: ["cloudflare"] },
   { name: "Datadog", category: "tech", tier: 2, tokens: ["datadog"] },
   { name: "MongoDB", category: "tech", tier: 2, tokens: ["mongodb"] },
-  { name: "Mistral AI", category: "ai", tier: 2, tokens: ["mistral.ai"] },
-  { name: "Cohere", category: "ai", tier: 2, tokens: ["cohere"] },
-  { name: "Perplexity", category: "ai", tier: 2, tokens: ["perplexity"] },
-  { name: "Scale AI", category: "ai", tier: 2, tokens: ["scaleai"] },
-  { name: "Anduril Industries", category: "government", tier: 2, tokens: ["andurilindustries"] },
+  { name: "Mistral AI", category: "ai", tier: 2, startup: true, tokens: ["mistral.ai"] },
+  { name: "Cohere", category: "ai", tier: 2, startup: true, tokens: ["cohere"] },
+  { name: "Perplexity", category: "ai", tier: 2, startup: true, tokens: ["perplexity"] },
+  { name: "Scale AI", category: "ai", tier: 2, startup: true, tokens: ["scaleai"] },
+  { name: "Anduril Industries", category: "government", tier: 2, startup: true, tokens: ["andurilindustries"] },
   { name: "Waymo", category: "ai", tier: 2, tokens: ["waymo"] },
   { name: "Palantir", category: "tech", tier: 2, tokens: ["palantir"] },
   { name: "Coinbase", category: "finance", tier: 2, tokens: ["coinbase"] },
@@ -206,21 +213,21 @@ export const WELL_KNOWN: readonly WellKnownEntry[] = [
   { name: "Pinterest", category: "tech", tier: 2, tokens: ["pinterest"] },
   { name: "Lyft", category: "tech", tier: 2, tokens: ["lyft"] },
   { name: "Figma", category: "tech", tier: 2, tokens: ["figma"] },
-  { name: "Notion", category: "tech", tier: 2, tokens: ["notion"] },
+  { name: "Notion", category: "tech", tier: 2, startup: true, tokens: ["notion"] },
   { name: "Dropbox", category: "tech", tier: 2, tokens: ["dropbox"] },
   { name: "GitLab", category: "tech", tier: 2, tokens: ["gitlab"] },
   { name: "Snapchat", category: "tech", tier: 2, tokens: ["snapchat~wd1~snap"] },
   { name: "Zoom", category: "tech", tier: 2, tokens: ["zoom~wd5~Zoom"] },
   { name: "Twilio", category: "tech", tier: 2, tokens: ["twilio"] },
   { name: "Brex", category: "finance", tier: 2, tokens: ["brex"] },
-  { name: "Plaid", category: "finance", tier: 2, tokens: ["plaid"] },
+  { name: "Plaid", category: "finance", tier: 2, startup: true, tokens: ["plaid"] },
   // Duolingo: the token is in board-collisions (Greenhouse + Breezy). Both are Duolingo's own,
   // checked 2026-12-27: Greenhouse roles say "Duolingo" and apply on careers.duolingo.com;
   // Breezy roles (contractor, localization) say "Duolingo" on duolingo.breezy.hr. The tile
   // scopes the token, the same scope /jobs shows (both sources); as a collided token it
   // prints no employer-level facts.
   { name: "Duolingo", category: "tech", tier: 2, tokens: ["duolingo"] },
-  { name: "ElevenLabs", category: "ai", tier: 2, tokens: ["elevenlabs"] },
+  { name: "ElevenLabs", category: "ai", tier: 2, startup: true, tokens: ["elevenlabs"] },
   { name: "Zoox", category: "ai", tier: 2, tokens: ["zoox"] },
   { name: "Lucid Motors", category: "industry", tier: 2, tokens: ["lucidmotors"] },
   { name: "HPE", category: "tech", tier: 2, tokens: ["hpe~wd5~acjobsite", "hpe~wd5~Jobsathpe"] },
@@ -244,23 +251,23 @@ export const WELL_KNOWN: readonly WellKnownEntry[] = [
   { name: "Marsh", category: "finance", tier: 2, tokens: ["mmc~wd1~MMC"] },
   { name: "Providence", category: "health", tier: 2, tokens: ["evac~us2~CX_1"] },
   { name: "BMO", category: "finance", tier: 2, tokens: ["bmo~wd3~External"] },
-  { name: "Harvey", category: "ai", tier: 2, tokens: ["harvey"] },
-  { name: "Glean", category: "ai", tier: 2, tokens: ["gleanwork"] },
-  { name: "Ramp", category: "finance", tier: 2, tokens: ["ramp"] },
-  { name: "Gusto", category: "finance", tier: 2, tokens: ["gusto"] },
+  { name: "Harvey", category: "ai", tier: 2, startup: true, tokens: ["harvey"] },
+  { name: "Glean", category: "ai", tier: 2, startup: true, tokens: ["gleanwork"] },
+  { name: "Ramp", category: "finance", tier: 2, startup: true, tokens: ["ramp"] },
+  { name: "Gusto", category: "finance", tier: 2, startup: true, tokens: ["gusto"] },
   { name: "Chime", category: "finance", tier: 2, tokens: ["chime"] },
   { name: "SoFi", category: "finance", tier: 2, tokens: ["sofi"] },
   { name: "Affirm", category: "finance", tier: 2, tokens: ["affirm"] },
   { name: "Wise", category: "finance", tier: 2, tokens: ["Wise"] },
-  { name: "Monzo", category: "finance", tier: 2, tokens: ["monzo"] },
-  { name: "Canva", category: "tech", tier: 2, tokens: ["Canva"] },
+  { name: "Monzo", category: "finance", tier: 2, startup: true, tokens: ["monzo"] },
+  { name: "Canva", category: "tech", tier: 2, startup: true, tokens: ["Canva"] },
   { name: "Peloton", category: "tech", tier: 2, tokens: ["peloton"] },
   { name: "Roblox", category: "tech", tier: 2, tokens: ["roblox"] },
   { name: "Riot Games", category: "tech", tier: 2, tokens: ["riotgames"] },
   { name: "Epic Games", category: "tech", tier: 2, tokens: ["epicgames"] },
   { name: "HubSpot", category: "tech", tier: 2, tokens: ["hubspotjobs"] },
   { name: "Discord", category: "tech", tier: 2, tokens: ["discord"] },
-  { name: "Vercel", category: "tech", tier: 2, tokens: ["vercel"] },
-  { name: "Replit", category: "ai", tier: 2, tokens: ["replit"] },
+  { name: "Vercel", category: "tech", tier: 2, startup: true, tokens: ["vercel"] },
+  { name: "Replit", category: "ai", tier: 2, startup: true, tokens: ["replit"] },
   { name: "Walmart", category: "retail", tier: 2, tokens: ["Walmart30"] },
 ];
