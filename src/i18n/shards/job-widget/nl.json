@@ -60,8 +60,34 @@
       "readyTitle": "Kant-en-klare vacaturebanken: kopiëren, plakken, klaar",
       "readyLead": "Zoek de vacaturebank die je wilt, klik op Kopiëren en plak de code in je site waar hij moet verschijnen. Verder hoef je niets in te stellen.",
       "customTitle": "Of stel er zelf een samen",
-      "customLead": "Beperk een vacaturebank tot een functie of plaats, toon alleen vacatures op afstand, verander de grootte of kleuren, of zet een vacaturebank voor elk van meerdere specialismen op één pagina."
+      "customLead": "Beperk een vacaturebank tot een functie of plaats, toon alleen vacatures op afstand, verander de grootte of kleuren, of zet een vacaturebank voor elk van meerdere specialismen op één pagina.",
+      "readyList": "Werkgevers die een tweede kans geven ({{list}})",
+      "employers": "Werkgevers",
+      "employersAll": "Alle werkgevers",
+      "employersListNote": "Alleen werkgevers die lid zijn van de {{list}}, zoals de eigen pagina ze vermeldt: wij hebben er {{carried}} van. De vacaturebank laat altijd zien welke lijst het is en dat er nog steeds een antecedentenonderzoek kan plaatsvinden. De links dragen een neutrale bron, nooit de naam van je site.",
+      "csp": "Stuurt je site een Content-Security-Policy, sta dan https://resumebooster.work toe in script-src en frame-src, anders verschijnt de vacaturebank niet.",
+      "employersListLimits": "Deze vacaturebank toont alleen vacatures in de VS. Hij bladert met ‘Meer vacatures tonen’ tot {{max}} vacatures en heeft geen e-mailmeldingen. Voeg data-source=\"your-tag\" toe aan de div om je eigen neutrale tag in te stellen."
     },
-    "nav": "Vacaturebank voor je site"
+    "nav": "Vacaturebank voor je site",
+    "list": {
+      "heading": "Vacatures bij leden van de {{list}}",
+      "basis": "Lid van de {{list}}, een toezegging van het bedrijf. Geen uitspraak over deze vacature.",
+      "notice": "De werkgevers hier zijn leden van de {{list}}, waarvan de leden zich inzetten om meer werkkansen te bieden aan mensen met een strafblad. Dit gaat over het bedrijf, niet over één vacature: er kan nog steeds een antecedentenonderzoek plaatsvinden, en volgens de Amerikaanse federale wet mogen banken en verzekeraars mensen met bepaalde veroordelingen alleen met toestemming van een toezichthouder in dienst nemen. Lijst gecontroleerd op {{date}}.",
+      "tag": "Lid van de {{list}}",
+      "retry": "Opnieuw proberen",
+      "emptyPlace": "Geen van deze werkgevers heeft nu een openstaande vacature in {{place}}.",
+      "anywhere": "Toon hun vacatures overal",
+      "more": "Meer vacatures tonen",
+      "moreError": "Er konden geen extra vacatures worden geladen. Opnieuw proberen",
+      "unknown": "Deze vacaturebank gebruikt een werkgeverslijst die we niet kennen en toont daarom geen vacatures.",
+      "back": "Terug naar vacatures in {{place}}",
+      "tagNote": "Vacatures met het label ‘{{tag}}’ zijn bij aangesloten werkgevers: een toezegging van het bedrijf, geen uitspraak over de vacature.",
+      "headingUnknown": "Vacatures",
+      "moreCount_one": "Nog {{count}} vacature",
+      "moreCount_other": "Nog {{count}} vacatures",
+      "none": "Geen vacatures gevonden",
+      "endAll": "Dit zijn alle vacatures die we voor deze zoekopdracht hebben.",
+      "endCap": "Dit zijn de {{max}} nieuwste vacatures. Voeg functiewoorden toe om te verfijnen."
+    }
   }
 }

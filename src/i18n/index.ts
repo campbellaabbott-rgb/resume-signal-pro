@@ -8,6 +8,7 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 // every visitor to download all 9 locale files regardless of which one they use.
 import en from './locales/en.json';
 import { mergeShards, shardsFor, type Bundle } from './merge-shards';
+import { embedLang } from './embed-langs';
 
 // STRING SHARDS (see merge-shards.ts). English shards ride in the bundle with
 // en.json; every other language's shards load in the same Promise.all as that
@@ -69,6 +70,29 @@ const customLanguageDetector = {
   }
 };
 
+// A JOB BOARD WIDGET'S FRAME (/embed/) NEVER READS OR WRITES THE STORED
+// LANGUAGE (review round 4 on the second-chance widget, 2026-12-29). The frame
+// sits on a partner's page but shares this site's storage, so a board asked
+// for Spanish (data-lang="es") that remembered it turned the visitor's other
+// boards, and this site, Spanish on the next visit; and a language the
+// visitor once picked here overrode the one the partner's board asked for.
+// In the frame the language is the address's lang, else the browser's, and
+// nothing is cached. Checked at call time (the path is the page's own, and
+// tests move it), case-insensitively like main.tsx (/Embed/jobs).
+export function isEmbedFrame(): boolean {
+  return typeof window !== 'undefined' && /^\/embed\//i.test(window.location?.pathname ?? '');
+}
+
+
+/** The interface language a frame's address asks for, or undefined (the browser's then). */
+export function embedFrameLanguage(search: string): string | undefined {
+  let lang = '';
+  try { lang = (new URLSearchParams(search).get('lang') ?? '').trim().toLowerCase(); } catch { /* none */ }
+  return embedLang(lang);
+}
+
+const embedFrameAtInit = isEmbedFrame();
+
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
@@ -76,17 +100,21 @@ i18n
     resources: {
       en: { translation: enTranslation },
     },
+    // In a widget's frame: the address's language if it names one (detection is skipped then).
+    ...(embedFrameAtInit && embedFrameLanguage(window.location.search) ? { lng: embedFrameLanguage(window.location.search) } : {}),
     fallbackLng: 'en',
     supportedLngs: supportedLanguages,
     load: 'currentOnly', // Don't load region variants automatically
     interpolation: {
       escapeValue: false,
     },
-    detection: {
-      order: ['localStorage', 'navigator'],
-      caches: ['localStorage'],
-      lookupLocalStorage: 'i18nextLng',
-    },
+    detection: embedFrameAtInit
+      ? { order: ['navigator'], caches: [] }
+      : {
+        order: ['localStorage', 'navigator'],
+        caches: ['localStorage'],
+        lookupLocalStorage: 'i18nextLng',
+      },
   });
 
 // Lazy loaders for every locale besides English. fr-CA reuses the fr translations
@@ -176,7 +204,8 @@ if (import.meta.env.DEV) {
 // Listen for language changes and persist + lazy-load the bundle if needed
 // (covers the user explicitly switching languages via the language picker).
 i18n.on('languageChanged', (lng) => {
-  localStorage.setItem('i18nextLng', lng);
+  // Never from a widget's frame: the partner's board must not choose this site's language.
+  if (!isEmbedFrame()) localStorage.setItem('i18nextLng', lng);
   loadLocale(lng);
   syncDocumentLang(lng);
   if (import.meta.env.DEV) {

@@ -9,9 +9,27 @@
  * Each div becomes its own board, so a page can carry a general board and one
  * per specialty. Settings (all optional): data-field (a board field such as
  * engineering, healthcare, sales), data-q (role words), data-location,
- * data-remote="1", data-limit (3-25), data-theme="dark", data-title, data-lang.
+ * data-remote="1", data-limit (3-25), data-theme="dark", data-title, data-lang,
+ * data-list (a named employer list we hold, e.g. "scbc": the Second Chance
+ * Business Coalition's members) and data-source (a short a-z, 0-9, dash tag
+ * for the links' utm_source). With either set, the board is never told the
+ * page's hostname and the frame sends no referrer.
+ * A data-list that is there but empty names no list we hold: that board shows
+ * no jobs (it never widens to every employer) and is quiet too.
  * The board sizes itself to its rows; the div's own content (a link to the
- * same jobs) is what a reader without scripts sees.
+ * same jobs) is what a reader without scripts sees, and what every reader sees
+ * until the board has drawn itself: the frame stays hidden until its first
+ * height message, then takes the link's place. The link is hidden then, not
+ * removed (hidden attribute: not read aloud), so a copied board still carries
+ * it. A frame that has not spoken in 12 seconds (slow, blocked, offline, a
+ * strict policy) leaves the link in view and stays in place, hidden and flat:
+ * a slow one that speaks later still takes the link's place, and a blocked
+ * one never shows. A frame that fails to load at all (its error event) is
+ * taken away, and the link stays.
+ * A browser too old for the board (no module scripts) keeps the link. A div added to the page
+ * later (a page builder, a tab that renders on click), a div that gains the
+ * class later, and a copy of a mounted div (a page builder's clone) become
+ * boards too. A board taken off the page is forgotten.
  */
 (function () {
   "use strict";
@@ -24,11 +42,18 @@
   } catch (e) { /* keep the default */ }
   var CLASS = "resumebooster-jobs";
   var MESSAGE = "resumebooster-jobs:height";
-  var ATTRS = ["field", "q", "location", "remote", "limit", "theme", "title", "lang"];
+  var ATTRS = ["field", "q", "location", "remote", "limit", "theme", "title", "lang", "list", "source"];
   var w = window;
   if (w.__resumeboosterJobs) { w.__resumeboosterJobs.scan(); return; }
+  // The board is a module-script app: a browser that cannot run one would show a blank frame. It keeps the link.
+  try { if (!("noModule" in document.createElement("script"))) return; } catch (e) { return; }
+  /** The tallest a frame may grow: a list board pages to 100 rows, about 11,500 px on a phone. */
+  var MAX_HEIGHT = 20000;
+  /** How long a frame has to draw itself before the board is marked slow (the link stays; the frame may still speak). */
+  var FIRST_WORD_MS = 12000;
 
-  var frames = {};
+  // No prototype: an id from a message or an attribute ("__proto__") can only name a frame we made.
+  var frames = Object.create(null);
   var seq = 0;
 
   function host() {
@@ -36,26 +61,106 @@
   }
 
   function mount(div) {
-    if (div.getAttribute("data-rb-mounted")) return;
-    div.setAttribute("data-rb-mounted", "1");
+    // Mounted already: its own frame is still its child. A copy of a mounted div carries the mark but not
+    // the frame we made (a clone's iframe is a new one, or none), so it is mounted again.
+    var was = frames[div.getAttribute("data-rb-mounted") || ""];
+    if (was && was.parentNode === div) return;
     var id = "rbj-" + (++seq) + "-" + Math.random().toString(36).slice(2, 8);
+    div.setAttribute("data-rb-mounted", id);
     var qs = [];
     for (var i = 0; i < ATTRS.length; i++) {
+      if (ATTRS[i] === "theme") continue;
       var v = div.getAttribute("data-" + ATTRS[i]);
-      if (v !== null && v !== "") qs.push(encodeURIComponent(ATTRS[i]) + "=" + encodeURIComponent(v.slice(0, 80)));
+      // An empty data-list still travels: the board must know a list was asked for, so it shows none.
+      if (v !== null && (v !== "" || ATTRS[i] === "list")) qs.push(encodeURIComponent(ATTRS[i]) + "=" + encodeURIComponent(v.slice(0, 80)));
     }
-    var h = host();
+    // A board on a named list (even an empty one), or with its own source tag, never names the page it sits on.
+    var listed = div.hasAttribute("data-list");
+    var quiet = listed || !!div.getAttribute("data-source");
+    var h = quiet ? "" : host();
+    // The theme is always said, so the frame's first paint is already in it (the site's own default is dark).
+    qs.push("theme=" + (String(div.getAttribute("data-theme") || "").toLowerCase() === "dark" ? "dark" : "light"));
     if (h) qs.push("host=" + encodeURIComponent(h));
     qs.push("wid=" + id);
     var f = document.createElement("iframe");
     f.src = ORIGIN + "/embed/jobs?" + qs.join("&");
-    f.title = div.getAttribute("data-title") || "Jobs";
+    var named = String(div.getAttribute("data-list") || "").replace(/^\s+|\s+$/g, "").toLowerCase() === "scbc";
+    f.title = div.getAttribute("data-title") || (named ? "Second Chance Business Coalition employers' jobs" : "Jobs");
     f.loading = "lazy";
+    if (quiet) f.setAttribute("referrerpolicy", "no-referrer");
     f.setAttribute("scrolling", "no");
-    f.style.cssText = "display:block;width:100%;min-width:260px;height:360px;border:0;overflow:hidden;background:transparent;color-scheme:normal";
+    // Hidden and flat until it has drawn itself: the div's own link stays in view meanwhile.
+    f.style.cssText = "display:block;width:100%;min-width:260px;height:0;border:0;overflow:hidden;background:transparent;color-scheme:normal;visibility:hidden";
     frames[id] = f;
-    while (div.firstChild) div.removeChild(div.firstChild);
+    // A frame from an earlier mount of this div (a clone's copy of it) goes; the link stays until the new one speaks.
+    var old = div.getElementsByTagName("iframe");
+    for (var o = old.length - 1; o >= 0; o--) if (old[o].parentNode === div) div.removeChild(old[o]);
+    // A copy of a board that had shown carries its link hidden: it is in view again until this frame speaks.
+    div.removeAttribute("data-rb-slow");
+    for (var c = div.firstChild; c; c = c.nextSibling) {
+      if (c.nodeType === 1 && c.hasAttribute("data-rb-fallback")) { c.removeAttribute("hidden"); c.style.display = ""; c.removeAttribute("data-rb-fallback"); }
+    }
     div.appendChild(f);
+    wait(div, f, id);
+  }
+
+  function unobserve(f) {
+    if (f.__rbIo) { f.__rbIo.disconnect(); f.__rbIo = null; }
+  }
+
+  // The 12 seconds start once the board is near the screen (a lazy frame further down has not begun to load).
+  // At 12 s nothing is taken away: the link is still in view and the hidden frame keeps listening, so a slow
+  // board that speaks later still takes the link's place. The div is marked slow, for the page's own styles.
+  function wait(div, f, id) {
+    var start = function () {
+      unobserve(f);
+      if (f.__rbTimer || f.__rbShown) return;
+      f.__rbTimer = setTimeout(function () {
+        f.__rbTimer = null;
+        unobserve(f);
+        if (f.__rbShown) return;
+        if (div.getAttribute("data-rb-mounted") === id) div.setAttribute("data-rb-slow", "");
+      }, FIRST_WORD_MS);
+    };
+    // A frame that could not load at all (its error event): taken away, the link stays, a later scan may retry.
+    f.addEventListener("error", function () {
+      if (f.__rbShown) return;
+      if (f.__rbTimer) { clearTimeout(f.__rbTimer); f.__rbTimer = null; }
+      unobserve(f);
+      if (frames[id] === f) delete frames[id];
+      if (f.parentNode) f.parentNode.removeChild(f);
+      if (div.getAttribute("data-rb-mounted") === id) div.setAttribute("data-rb-mounted", "failed");
+    });
+    if (typeof IntersectionObserver === "undefined") { start(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) if (entries[i].isIntersecting) { start(); return; }
+    }, { rootMargin: "200px" });
+    f.__rbIo = io;
+    io.observe(div);
+  }
+
+  // The first height message: the frame has drawn itself, so it takes the link's place. The link is hidden,
+  // not removed (the hidden attribute: out of view and not read aloud), so a copy of the board still carries it.
+  function show(f) {
+    if (f.__rbShown) return;
+    f.__rbShown = true;
+    if (f.__rbTimer) { clearTimeout(f.__rbTimer); f.__rbTimer = null; }
+    unobserve(f);
+    var div = f.parentNode;
+    if (div) {
+      div.removeAttribute("data-rb-slow");
+      for (var c = div.firstChild; c; c = c.nextSibling) {
+        if (c === f) continue;
+        if (c.nodeType === 1) { c.setAttribute("hidden", ""); c.style.display = "none"; c.setAttribute("data-rb-fallback", ""); }
+        else if (c.nodeType === 3 && /\S/.test(c.nodeValue || "")) {
+          // Bare text (no element to hide) goes into one, hidden the same way.
+          var span = document.createElement("span");
+          span.setAttribute("hidden", ""); span.style.display = "none"; span.setAttribute("data-rb-fallback", "");
+          div.insertBefore(span, c); span.appendChild(c); c = span;
+        }
+      }
+    }
+    f.style.visibility = "visible";
   }
 
   function scan() {
@@ -68,11 +173,57 @@
     var d = e.data;
     if (!d || d.type !== MESSAGE || typeof d.height !== "number") return;
     var f = frames[d.id];
-    if (!f || f.contentWindow !== e.source) return;
-    f.style.height = Math.max(80, Math.min(4000, Math.ceil(d.height))) + "px";
+    if (!f || f.nodeType !== 1) return;
+    if (!document.documentElement.contains(f)) { delete frames[d.id]; return; }
+    if (f.contentWindow !== e.source) return;
+    f.style.height = Math.max(80, Math.min(MAX_HEIGHT, Math.ceil(d.height))) + "px";
+    show(f);
   });
 
-  w.__resumeboosterJobs = { scan: scan };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan);
-  else scan();
+  // Frames no longer on the page are forgotten.
+  function prune() {
+    for (var id in frames) {
+      if (!document.documentElement.contains(frames[id])) delete frames[id];
+    }
+  }
+
+  // Divs added after load, or given the class later: look only at what changed, never the whole page again.
+  function added(records) {
+    var removed = false;
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      if (r.type === "attributes") {
+        if (r.target.classList && r.target.classList.contains(CLASS)) mount(r.target);
+        continue;
+      }
+      if (r.removedNodes && r.removedNodes.length) removed = true;
+      var nodes = r.addedNodes;
+      for (var j = 0; j < nodes.length; j++) {
+        var n = nodes[j];
+        if (n.nodeType !== 1) continue;
+        if (n.classList && n.classList.contains(CLASS)) mount(n);
+        else if (n.getElementsByClassName && n.firstElementChild) {
+          var inner = n.getElementsByClassName(CLASS);
+          for (var k = 0; k < inner.length; k++) mount(inner[k]);
+        }
+      }
+    }
+    if (removed) prune();
+  }
+  var watcher = null;
+  function watch() {
+    if (watcher || typeof MutationObserver === "undefined" || !document.documentElement) return;
+    watcher = new MutationObserver(added);
+    watcher.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  }
+
+  w.__resumeboosterJobs = {
+    scan: scan,
+    // For tests and debugging: how many boards it is sizing now.
+    count: function () { var n = 0; for (var id in frames) n++; return n; },
+    stop: function () { if (watcher) { watcher.disconnect(); watcher = null; } },
+  };
+  function start() { scan(); watch(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
 })();

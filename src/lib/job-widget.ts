@@ -16,11 +16,20 @@
  * utm_medium=widget with the host site, so the funnel can tell a widget visit
  * from any other), and the code the builder page (/job-board-widget) prints.
  *
+ * A board may also be limited to a named employer list held in our code
+ * (src/lib/second-chance-list.ts), by id only: data-list="scbc". A host page
+ * can never add employers or labels, and a list id we do not hold fails
+ * closed: no rows, never the general board. Such a board, or one given an opaque
+ * data-source tag, tags its links with that tag instead of the host's name:
+ * a visit tagged with a second-chance site's name would say something
+ * sensitive about the person who made it (2026-12-28).
+ *
  * Pure: no React, no I/O. public/embed.js cannot import it, so the attribute
  * names it reads are pinned against WIDGET_ATTRS by the widget's test.
  */
 import { BOARD_CATEGORY_SLUGS, type BoardCategorySlug } from "@/lib/job-board-categories";
 import { HOME_BOARD_FRESH_WINDOW_DAYS, homePostingPath } from "@/lib/home/posting-href";
+import { employerList, listCountries, listTokens, type EmployerList } from "@/lib/second-chance-list";
 
 /** Where the widget's pages are served from: the address a pasted snippet names. */
 export const WIDGET_ORIGIN = "https://resumebooster.work";
@@ -37,6 +46,15 @@ export const WIDGET_LIMIT_MIN = 3;
 export const WIDGET_LIMIT_MAX = 25;
 export const WIDGET_LIMIT_DEFAULT = 10;
 const TEXT_MAX = 80;
+/**
+ * How many rows a list board asks for at a time: more than it shows, so it can
+ * take turns between employers (interleaveByEmployer) instead of showing one
+ * employer's newest twenty. Inside the 60 the job board serves anyone without
+ * a secret (job-board/anon-budget.ts pageCeiling).
+ */
+export const WIDGET_LIST_PAGE = 50;
+/** How far a list board pages within itself ("Show more"), then says it has shown the newest this many. */
+export const WIDGET_LIST_ROWS_MAX = 100;
 
 export type WidgetTheme = "light" | "dark";
 
@@ -52,16 +70,47 @@ export interface WidgetConfig {
   theme: WidgetTheme;
   /** A heading the site owner chose; empty prints the default. */
   title: string;
+  /** A named employer list's id (src/lib/second-chance-list.ts), or null for every employer. */
+  list: string | null;
+  /** An opaque tag for the links' utm_source ([a-z0-9-], at most 32); empty: the list's tag, else the host. */
+  source: string;
 }
 
 export const DEFAULT_WIDGET: WidgetConfig = {
-  field: null, q: "", location: "", remote: false, limit: WIDGET_LIMIT_DEFAULT, theme: "light", title: "",
+  field: null, q: "", location: "", remote: false, limit: WIDGET_LIMIT_DEFAULT, theme: "light", title: "", list: null, source: "",
 };
 
 /** The data- attribute (and address parameter) each setting travels under. */
-export const WIDGET_ATTRS = ["field", "q", "location", "remote", "limit", "theme", "title", "lang"] as const;
+export const WIDGET_ATTRS = ["field", "q", "location", "remote", "limit", "theme", "title", "lang", "list", "source"] as const;
+
+/** The shape an opaque source tag must have; anything else is dropped. */
+const SOURCE_SHAPE = /^[a-z0-9-]{1,32}$/;
+const cleanSource = (v: unknown): string => {
+  const s = typeof v === "string" ? v.trim().toLowerCase() : "";
+  return SOURCE_SHAPE.test(s) ? s : "";
+};
+const cleanList = (v: unknown): string | null => employerList(typeof v === "string" ? v.trim().toLowerCase() : v)?.id ?? null;
+
+/** The named employer list a board is limited to, or null. */
+export function widgetList(c: Pick<WidgetConfig, "list">): EmployerList | null {
+  return employerList(c.list);
+}
+
+/**
+ * The utm_source a board's links carry: the owner's opaque tag, else its
+ * list's own tag, else the host site's name. A board on a list never names
+ * its host.
+ */
+export function widgetUtmSource(c: Pick<WidgetConfig, "list" | "source">, host: string): string {
+  const source = cleanSource(c.source);
+  if (source) return source;
+  const list = widgetList(c);
+  if (list) return list.utmSource;
+  return host || "widget";
+}
 
 const cleanText = (v: unknown): string =>
+  // eslint-disable-next-line no-control-regex -- the control characters an address can carry are what this removes
   typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, TEXT_MAX) : "";
 
 const isField = (v: string): v is BoardCategorySlug => (WIDGET_FIELDS as readonly string[]).includes(v);
@@ -74,7 +123,9 @@ export function clampLimit(v: unknown): number {
 }
 
 /** The settings an embed address carries. Anything unknown or malformed falls back to the default. */
-export function parseWidgetParams(sp: URLSearchParams): WidgetConfig & { host: string; lang: string } {
+export function parseWidgetParams(sp: URLSearchParams): WidgetConfig & { host: string; lang: string; listUnknown: boolean } {
+  const listRaw = cleanText(sp.get("list"));
+  const list = cleanList(listRaw);
   const field = cleanText(sp.get("field")).toLowerCase();
   const host = cleanText(sp.get("host")).toLowerCase();
   const lang = cleanText(sp.get("lang")).toLowerCase();
@@ -86,6 +137,11 @@ export function parseWidgetParams(sp: URLSearchParams): WidgetConfig & { host: s
     limit: clampLimit(sp.get("limit")),
     theme: sp.get("theme") === "dark" ? "dark" : "light",
     title: cleanText(sp.get("title")),
+    list,
+    // A list was asked for and is not one we hold (or was left empty or blank): the board fails closed,
+    // it never widens to every employer.
+    listUnknown: sp.has("list") && !list,
+    source: cleanSource(sp.get("source")),
     // A hostname only (letters, digits, dots, dashes): it names the site in a link's utm_source, nothing else.
     host: /^[a-z0-9.-]{1,253}$/.test(host) ? host : "",
     lang: /^[a-z]{2}(-[a-z]{2})?$/.test(lang) ? lang : "",
@@ -103,6 +159,10 @@ export function widgetParams(c: WidgetConfig): URLSearchParams {
   if (limit !== WIDGET_LIMIT_DEFAULT) sp.set("limit", String(limit));
   if (c.theme === "dark") sp.set("theme", "dark");
   if (c.title.trim()) sp.set("title", cleanText(c.title));
+  const list = cleanList(c.list);
+  if (list) sp.set("list", list);
+  const source = cleanSource(c.source);
+  if (source) sp.set("source", source);
   return sp;
 }
 
@@ -124,13 +184,68 @@ export function widgetListBody(c: WidgetConfig): Record<string, unknown> {
   if (c.location.trim()) body.location = cleanText(c.location);
   if (c.field) body.category = c.field;
   if (c.remote) body.workMode = "remote";
+  // A list asks for its employers' boards only, in the list's country; field, words, place and remote
+  // still narrow it. It asks for a wider page than it shows, so it can take turns between employers.
+  const list = widgetList(c);
+  if (list) {
+    body.companies = listTokens(list);
+    body.country = listCountries(list).join(",");
+    body.limit = WIDGET_LIST_PAGE;
+  }
   return body;
 }
 
-/** utm tags on every link out of a widget: the host site is the source. */
-function tagged(path: string, host: string): string {
+/**
+ * What the owner's analytics record of a widget's board call: the body sent,
+ * except that a board on a named list records the list's id (list: "scbc")
+ * in place of its employers' board tokens. The event is kept, and still says
+ * what was asked (words, place, field, the list); it just does not carry the
+ * list's whole membership on every search.
+ */
+export function widgetObservedBody(c: WidgetConfig, body: Record<string, unknown>): Record<string, unknown> {
+  const list = widgetList(c);
+  if (!list) return body;
+  const rest: Record<string, unknown> = { ...body };
+  delete rest.companies;
+  return { ...rest, list: list.id };
+}
+
+/** The tallest a framed board may grow (public/embed.js MAX_HEIGHT): a list board's hundred rows on a phone are about 11,500 px. */
+export const WIDGET_MAX_HEIGHT = 20000;
+
+/** How long the framed board waits for the board's answer before it says it could not load. */
+export const WIDGET_BOARD_TIMEOUT_MS = 15000;
+
+/** The employer a row belongs to, for taking turns: its board token, else its company name. */
+export function rowEmployerKey(r: { token?: unknown; company?: unknown }): string {
+  if (typeof r.token === "string" && r.token) return `t:${r.token}`;
+  if (typeof r.company === "string" && r.company.trim()) return `c:${r.company.trim().toLowerCase()}`;
+  return "";
+}
+
+/**
+ * Rows in turns by employer: each employer's first row, then each one's second,
+ * and so on, every employer in the order it first appears and its own rows in
+ * the order given (newest first). One employer posting forty jobs in a day
+ * cannot fill the whole board.
+ */
+export function interleaveByEmployer<T extends { token?: unknown; company?: unknown }>(rows: readonly T[]): T[] {
+  const groups = new Map<string, T[]>();
+  rows.forEach((r, i) => {
+    const k = rowEmployerKey(r) || `row:${i}`;
+    const g = groups.get(k);
+    if (g) g.push(r); else groups.set(k, [r]);
+  });
+  const lanes = [...groups.values()];
+  const out: T[] = [];
+  for (let i = 0; out.length < rows.length; i++) for (const g of lanes) if (i < g.length) out.push(g[i]);
+  return out;
+}
+
+/** utm tags on every link out of a widget: `source` is what widgetUtmSource chose (the host site, or an opaque tag). */
+function tagged(path: string, source: string): string {
   const url = new URL(path, WIDGET_ORIGIN);
-  url.searchParams.set("utm_source", host || "widget");
+  url.searchParams.set("utm_source", source || "widget");
   url.searchParams.set("utm_medium", "widget");
   url.searchParams.set("utm_campaign", "job_board_widget");
   return url.toString();
@@ -144,7 +259,7 @@ export function widgetBoardHref(c: WidgetConfig, host: string): string {
   if (c.field) sp.set("category", c.field);
   if (c.remote) sp.set("mode", "remote");
   const qs = sp.toString();
-  return tagged(`/jobs${qs ? `?${qs}` : ""}`, host);
+  return tagged(`/jobs${qs ? `?${qs}` : ""}`, widgetUtmSource(c, host));
 }
 
 /**
@@ -159,12 +274,21 @@ export function widgetAlertsHref(c: WidgetConfig, host: string): string {
   if (c.field) sp.set("field", c.field);
   if (c.remote) sp.set("remote", "1");
   const qs = sp.toString();
-  return tagged(`/job-alerts${qs ? `?${qs}` : ""}`, host);
+  return tagged(`/job-alerts${qs ? `?${qs}` : ""}`, widgetUtmSource(c, host));
 }
 
-/** A row's link: the posting's own page here, else the board opened on it. */
-export function widgetPostingHref(id: string, host: string): string {
-  return tagged(homePostingPath(id) ?? `/jobs?job=${encodeURIComponent(id)}`, host);
+/** A row's link: the posting's own page here, else the board opened on it. `source` is widgetUtmSource's answer. */
+export function widgetPostingHref(id: string, source: string): string {
+  return tagged(homePostingPath(id) ?? `/jobs?job=${encodeURIComponent(id)}`, source);
+}
+
+/** The "job board by Resume Booster" link, tagged as every other link out. */
+export function widgetPoweredByHref(source: string): string {
+  const url = new URL("/job-board-widget", WIDGET_ORIGIN);
+  url.searchParams.set("utm_source", source || "widget");
+  url.searchParams.set("utm_medium", "widget");
+  url.searchParams.set("utm_campaign", "powered_by");
+  return url.toString();
 }
 
 /** The iframe address embed.js builds for one div. */
