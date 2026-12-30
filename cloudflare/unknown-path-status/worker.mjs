@@ -42,7 +42,7 @@ export const ROUTES = [
   "/terms", "/jobs", "/jobs/field/:category", "/jobs/company/:companyToken",
   "/jobs/posting/:source/:token/:key", "/jobs/posting/:id", "/explore", "/ghost-job-index",
   "/entry-level-index", "/hiring-trends", "/data-api", "/agents", "/agents/pass", "/oauth/consent",
-  "/mcp", "/pay-transparency", "/privacy", "/pricing", "/methodology", "/about", "/v1",
+  "/mcp", "/docs", "/docs/mcp", "/pay-transparency", "/privacy", "/pricing", "/methodology", "/about", "/v1",
   "/companies", "/affiliates", "/market-pulse/confirm", "/fix-plan/confirm", "/email/unsubscribe",
   "/job-alerts", "/job-board-widget", "/embed/jobs", "/alerts/confirm", "/r/:code",
   "/dev/checkout-test", "/analytics", "/errors", "/admin/claims", "/admin/analytics",
