@@ -18,14 +18,14 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   WIDGET_FIELD_NAMES, WIDGET_FIELD_SLUGS, boardPreviewUrl, readField, readWidgetArgs, widgetAnswer, widgetCode, type WidgetBoard,
 } from "../../supabase/functions/agent-mcp/widget-tool";
-import { DEFAULT_WIDGET, widgetEmbedSrc, widgetSnippet, widgetScriptTag, type WidgetConfig } from "@/lib/job-widget";
+import { DEFAULT_WIDGET, widgetCredit, widgetEmbedSrc, widgetSnippet, widgetScriptTag, type WidgetConfig } from "@/lib/job-widget";
 import { BOARD_CATEGORY_SLUGS } from "@/lib/job-board-categories";
 import { BOARD_CATEGORY_LABELS } from "@/lib/board-category-labels";
 import { bootKeylessMcp, type KeylessMcp } from "./helpers/keyless-mcp";
 
 /** What the site's builder prints (JobWidgetPage snippetFor, English link text). */
 const siteCode = (boards: WidgetConfig[]) =>
-  [...boards.map((c) => widgetSnippet(c, c.field ? `${BOARD_CATEGORY_LABELS[c.field]} jobs on Resume Booster` : "Jobs on Resume Booster", false)), widgetScriptTag()].join("\n\n");
+  [...boards.map((c) => widgetSnippet(c, c.field ? `${BOARD_CATEGORY_LABELS[c.field]} jobs on Resume Booster` : "Jobs on Resume Booster", false)), widgetCredit(DEFAULT_WIDGET), widgetScriptTag()].join("\n\n");
 
 const boardsOf = (args: Record<string, unknown>): WidgetBoard[] => {
   const r = readWidgetArgs(args);

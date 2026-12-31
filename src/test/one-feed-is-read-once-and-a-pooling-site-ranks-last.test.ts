@@ -27,6 +27,7 @@ import { JOB_SOURCES, ORACLE_CANONICAL_SITES, ORACLE_POOL_SITES } from "../../su
 import { JOB_SOURCES as COPY } from "../../supabase/functions/layoff-filings/board-sources";
 import { as122 } from "./board-1230/as122";
 import { as123 } from "./board-1230/as123";
+import { as124 } from "./board-1230/as124";
 import { icimsOrgRefusal, icimsOrgScope, oracleReqKey, planOracleSubsiteVisit, rankOracleSites } from "../../supabase/functions/job-board/normalize";
 import { codeOf } from "./helpers/strip-comments";
 import * as L from "../../scripts/deploy-ledger.mjs";
@@ -36,7 +37,7 @@ vi.setConfig({ hookTimeout: 120_000, testTimeout: 60_000 });
 const ROOT = resolve(__dirname, "../..");
 type Src = (typeof JOB_SOURCES)[number] & { brand?: string; org?: string };
 /** The places are .122's: .123 prunes eleven boards ahead of some of them (board-1230/as122.ts undoes that round). */
-const AT122 = as122(as123(JOB_SOURCES));
+const AT122 = as122(as123(as124(JOB_SOURCES)));
 const at = (t: string) => AT122.findIndex((s) => s.token === t);
 const entry = (t: string) => JOB_SOURCES.find((s) => s.token === t) as Src | undefined;
 
