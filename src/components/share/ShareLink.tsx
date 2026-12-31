@@ -12,7 +12,11 @@
  *
  * THE LINK is the page's canonical (page-address.ts: what its head wrote),
  * clean (share-url.ts: no query, no tag), plus a study's edition anchor when
- * the page names one. A page whose head is noindex draws no control.
+ * the page names one. A page whose head is noindex, or not its own page
+ * (a stub or duplicate the bake wrote, SEO.tsx), or that its page marks
+ * `hidden` (a lander whose read has not landed, a company with no written
+ * page) offers no control: an empty row of the same height stands in, so the
+ * page never moves when that is learned.
  *
  * NO LAYOUT SHIFT: both buttons are drawn on the first render (no baked HTML
  * is hydrated: main.tsx uses createRoot), their height is fixed, and the
@@ -44,6 +48,12 @@ export interface ShareLinkProps {
   /** Records one share; the default counts it as job_board page_share. */
   onShared?: (method: ShareMethod) => void;
   className?: string;
+  /**
+   * Draw no buttons, only the row's space: the page does not know yet, or knows
+   * not, that its address is one to pass on (a lander still reading, or below
+   * its bar; a company page the bake did not write).
+   */
+  hidden?: boolean;
 }
 
 /** How long the button reads "Copied". */
@@ -73,7 +83,9 @@ export function sharedLinkHere(hash?: string | null): string {
 const BUTTON =
   "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-11";
 
-export default function ShareLink({ hash, title, onShared, className }: ShareLinkProps) {
+const ROW = "flex flex-wrap items-center gap-2";
+
+export default function ShareLink({ hash, title, onShared, className, hidden }: ShareLinkProps) {
   const { t } = useTranslation();
   const address = useSyncExternalStore(subscribePageAddress, currentPageAddress, () => null);
   const [copied, setCopied] = useState(false);
@@ -82,9 +94,22 @@ export default function ShareLink({ hash, title, onShared, className }: ShareLin
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const box = useRef<HTMLInputElement | null>(null);
   const boxId = useId();
+  const alive = useRef(true);
   const record = onShared ?? recordPageShare;
+  // A repeated message must still change the live region's text to be read again.
+  const say = (m: string) => setSaid((prev) => (m && prev === m ? `${m}\u200b` : m));
 
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(() => {
+    alive.current = true;
+    return () => { alive.current = false; if (timer.current) clearTimeout(timer.current); };
+  }, []);
+  // A new address (one page instance across two field pages): nothing of the last one stays.
+  const linkNow = address?.url ?? "";
+  useEffect(() => {
+    setCopied(false);
+    setManual(null);
+    setSaid("");
+  }, [linkNow]);
   useEffect(() => {
     if (manual && box.current) {
       box.current.focus();
@@ -92,23 +117,26 @@ export default function ShareLink({ hash, title, onShared, className }: ShareLin
     }
   }, [manual]);
 
-  if (address?.noIndex) return null;
+  if (hidden || address?.noIndex) {
+    return <div aria-hidden="true" data-share-control-placeholder="" className={`${ROW} h-9 coarse:h-11 ${className ?? ""}`.trim()} />;
+  }
 
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   const copy = async (url: string) => {
     const ok = await copyToClipboard(url);
     record(ok ? "copy" : "manual");
+    if (!alive.current) return;
     if (ok) {
       setManual(null);
       setCopied(true);
-      setSaid(t("siteShell.share.copiedSaid", "Link copied"));
+      say(t("siteShell.share.copiedSaid", "Link copied"));
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => { setCopied(false); setSaid(""); }, COPIED_FOR_MS);
     } else {
       setCopied(false);
       setManual(url);
-      setSaid(t("siteShell.share.failed", "Couldn't copy the link. It is selected in the box below: copy it from there."));
+      say(t("siteShell.share.failed", "Couldn't copy the link. It is selected in the box below: copy it from there."));
     }
   };
 
@@ -133,7 +161,7 @@ export default function ShareLink({ hash, title, onShared, className }: ShareLin
       role="group"
       aria-label={t("siteShell.share.group", "Share this page")}
       data-share-control=""
-      className={`flex flex-wrap items-center gap-2 ${className ?? ""}`.trim()}
+      className={`${ROW} ${className ?? ""}`.trim()}
     >
       <button type="button" onClick={onCopy} className={BUTTON} data-share-copy="">
         {copied

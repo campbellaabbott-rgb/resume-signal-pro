@@ -137,6 +137,51 @@ describe("the head publishes its canonical", () => {
   });
 });
 
+describe("a page that is not its own page (review H1)", () => {
+  let baked: Element[] = [];
+  const bake = (robots: string, canonical: string) => {
+    const tpl = document.createElement("template");
+    tpl.innerHTML = `<meta name="x-prerendered" content="1"><title>Baked</title><link rel="canonical" href="https://resumebooster.work${canonical}">${robots ? `<meta name="robots" content="${robots}">` : ""}`;
+    baked = Array.from(tpl.content.children);
+    for (const n of baked) document.head.appendChild(n);
+    resetBakedHeadForTests();
+  };
+  afterEach(() => { for (const n of baked) n.remove(); baked = []; resetBakedHeadForTests(); });
+
+  it("a stub the bake wrote noindex offers no control, though React passed no noIndex", async () => {
+    window.history.replaceState(null, "", "/jobs/posting/greenhouse/acme/1");
+    bake("noindex, follow", "/jobs/posting/greenhouse/acme/1");
+    render(<HelmetProvider><SEO title="T" description="D." path="/jobs/posting/greenhouse/acme/1" canonicalPath="/jobs/posting/greenhouse/acme/1" /><ShareLink /></HelmetProvider>);
+    expect(currentPageAddress()?.noIndex).toBe(true);
+    expect(screen.queryByRole("button", { name: /copy link/i })).toBeNull();
+    expect(document.querySelector("[data-share-control-placeholder]")).not.toBeNull();
+  });
+
+  it("a duplicate whose page names its twin shares the twin", async () => {
+    window.history.replaceState(null, "", "/jobs/posting/greenhouse/acme/2");
+    bake("", "/jobs/posting/greenhouse/acme/1");
+    render(<HelmetProvider><SEO title="T" description="D." path="/jobs/posting/greenhouse/acme/2" canonicalPath="/jobs/posting/greenhouse/acme/1" /><ShareLink /></HelmetProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+    await waitFor(() => expect(writes).toEqual(["https://resumebooster.work/jobs/posting/greenhouse/acme/1"]));
+  });
+
+  it("the head's entry is filled before paint and follows a new address under the same canonical (review M3)", () => {
+    const { rerender } = render(<HelmetProvider><SEO title="T" description="D." path="/jobs/field/healthcare" /></HelmetProvider>);
+    expect(currentPageAddress()?.pathname).toBe("/jobs/field/healthcare");
+    window.history.replaceState(null, "", "/jobs/field/healthcare/");
+    rerender(<HelmetProvider><SEO title="T" description="D." path="/jobs/field/healthcare" /></HelmetProvider>);
+    expect(currentPageAddress()?.pathname).toBe("/jobs/field/healthcare/");
+  });
+
+  it("a page that marks it hidden keeps only the row's space", () => {
+    render(<ShareLink hidden className="mb-4" />);
+    expect(screen.queryByRole("button")).toBeNull();
+    const ph = document.querySelector("[data-share-control-placeholder]")!;
+    expect(ph.getAttribute("aria-hidden")).toBe("true");
+    expect(ph.className).toMatch(/h-9 coarse:h-11 mb-4/);
+  });
+});
+
 describe("Copy link", () => {
   it("is a labelled button in a labelled group, copies, shows Copied and says it, then reads Copy link again", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -152,6 +197,15 @@ describe("Copy link", () => {
     await act(async () => { vi.advanceTimersByTime(COPIED_FOR_MS + 10); });
     expect(screen.getByRole("button", { name: "Copy link" })).toBeTruthy();
     expect(screen.getByRole("status").textContent).toBe("");
+  });
+
+  it("a second copy is said again (the live region's text changes)", async () => {
+    render(<ShareLink />);
+    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Link copied"));
+    fireEvent.click(screen.getByRole("button", { name: "Copied" }));
+    await waitFor(() => expect(writes).toHaveLength(2));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Link copied\u200b"));
   });
 
   it("draws both labels in one grid cell, so the button keeps its width", () => {
@@ -263,6 +317,13 @@ describe("a company page", () => {
     const src = read("src/components/jobs/company/CompanyLander.tsx");
     expect(src).toMatch(/<CompanyLanderHeaderOf \{\.\.\.p\} onCopyLink=\{p\.onCopyLink \?\? copyCanonical\} \/>/);
     expect(src).toMatch(/const url = sharedLinkHere\(\);\s*void copyToClipboard\(url\)/);
+  });
+
+  it("a board the bake wrote no page for keeps only the row's space", () => {
+    setLanderManifestForTests({});
+    header(buildLanderModel(input()));
+    expect(document.querySelector("[data-share-control]")).toBeNull();
+    expect(document.querySelector("[data-company-header] + [data-share-control-placeholder]")).not.toBeNull();
   });
 
   it("an uncarried name (a noindex page) draws no share control", () => {

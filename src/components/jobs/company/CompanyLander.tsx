@@ -41,6 +41,7 @@ import { UsajobsHubHeader } from "./UsajobsHubHeader";
 import ShareLink, { sharedLinkHere } from "@/components/share/ShareLink";
 import { copyToClipboard } from "@/components/share/share-url";
 import { toast } from "@/hooks/use-toast";
+import { landerManifestSettled, useCompanyBoardHref } from "@/lib/seo/lander-manifest";
 import { CompanyEmptyState } from "./CompanyEmptyState";
 import { AboutEmployerAccordion, AboutEmployerRail, type AboutEmployerProps, type CompanyProfileData } from "./AboutEmployer";
 import type { HiringRecordInput } from "./HiringRecordCard";
@@ -85,8 +86,8 @@ export interface CompanyLanderHeaderProps {
 
 /**
  * The header region: the variant's own header, then the site's share control
- * (get found round 30), the same as on every page people pass on. A page whose
- * head is noindex (an uncarried name) draws no control.
+ * (get found round 30), the same as on every page people pass on. An uncarried
+ * name draws no control; a board the bake wrote no page for keeps only its space.
  *
  * THE ⋯ MENU'S "Copy link" COPIES THE SAME LINK. Its fallback copied
  * window.location.href: the address bar, with a search (?q=), an open posting
@@ -102,12 +103,17 @@ export function CompanyLanderHeader(p: CompanyLanderHeaderProps) {
       ? { title: t("companyProfile.actions.copied", "Link copied") }
       : { title: t("siteShell.share.failedShort", "Couldn't copy the link"), description: <span className="select-all break-all font-mono text-xs">{url}</span> }));
   };
+  // Only a company page the bake wrote is passed on: an unbaked board's address
+  // serves crawlers and link previews the homepage. Until the landers manifest
+  // answers, the row's space stands in (no shift either way).
+  const boardHref = useCompanyBoardHref();
+  const written = landerManifestSettled() && boardHref(p.token).startsWith("/jobs/company/");
   const header = <CompanyLanderHeaderOf {...p} onCopyLink={p.onCopyLink ?? copyCanonical} />;
   if (p.model.variant === "uncarried") return header;
   return (
     <>
       {header}
-      <ShareLink className="mb-4" />
+      <ShareLink className="mb-4" hidden={!written} />
     </>
   );
 }
