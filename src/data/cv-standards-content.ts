@@ -133,7 +133,7 @@ const ES_T: CvTemplateStrings = {
 const FR_T: CvTemplateStrings = {
   title: "Normes de CV en {name} : photo, longueur, format",
   metaDescription:
-    "Photo, longueur et données personnelles pour un {docTerm} en {name} — les normes réelles qu'applique notre scanner.",
+    "Photo, longueur et données personnelles pour un {docTerm} en {name} — les normes réelles qu'applique notre scanner. Scan gratuit de votre CV.",
   h1: "Normes de CV en {name}",
   intro:
     "Ce sont les données réelles que notre scanner applique quand un CV vise {name} — pas un article d'opinion. Le document local est le {docTerm} ; voici ce que les employeurs attendent.",
@@ -166,7 +166,7 @@ const FR_T: CvTemplateStrings = {
 const DE_T: CvTemplateStrings = {
   title: "Lebenslauf in {name}: Foto, Länge, Format",
   metaDescription:
-    "Foto-Normen, Länge und persönliche Daten für einen {docTerm} in {name} — die realen Standards unseres Scanners.",
+    "Foto-Normen, Länge und persönliche Daten für einen {docTerm} in {name} — die realen Standards unseres Scanners. Jetzt kostenlos scannen.",
   h1: "Lebenslauf-Standards in {name}",
   intro:
     "Das sind die echten Marktdaten, die unser Scanner anwendet, wenn ein Lebenslauf auf {name} zielt — kein Meinungsartikel. Das lokale Dokument ist der {docTerm}; das erwarten Arbeitgeber dort.",
@@ -199,7 +199,7 @@ const DE_T: CvTemplateStrings = {
 const PT_T: CvTemplateStrings = {
   title: "Currículo em {name}: foto, extensão e formato",
   metaDescription:
-    "Normas de foto, extensão e dados pessoais para um {docTerm} em {name} — os padrões reais do nosso scanner.",
+    "Normas de foto, extensão e dados pessoais para um {docTerm} em {name} — os padrões reais do nosso scanner. Escaneie seu currículo grátis.",
   h1: "Padrões de currículo em {name}",
   intro:
     "Estes são os dados reais que nosso scanner aplica quando um currículo mira {name} — não é um artigo de opinião. O documento local é o {docTerm}; isto é o que os empregadores esperam.",
@@ -232,7 +232,7 @@ const PT_T: CvTemplateStrings = {
 const NL_T: CvTemplateStrings = {
   title: "CV-normen in {name}: foto, lengte, format",
   metaDescription:
-    "Fotonormen, lengte en persoonsgegevens voor een {docTerm} in {name} — de echte standaarden van onze scanner.",
+    "Fotonormen, lengte en persoonsgegevens voor een {docTerm} in {name} — de echte standaarden van onze scanner. Scan je cv gratis.",
   h1: "CV-normen in {name}",
   intro:
     "Dit zijn de echte marktgegevens die onze scanner toepast wanneer een cv op {name} mikt — geen opinieartikel. Het lokale document is het {docTerm}; dit verwachten werkgevers daar.",
