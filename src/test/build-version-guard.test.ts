@@ -339,7 +339,14 @@ const PINNED = {
   // employers' names, and 29 boards are appended after row A (the five
   // Workable recruitment firms back as agencies, Lyzr, Opplane and Sharegain
   // with a Teamtailor host). layoff-filings carries the copy as 2026-11-19.1.
-  sourcesHash: "94195af387a94ef0",
+  // 2026-09-09.126: sources.ts REPACKED A FOURTH TIME, FORM ONLY. The 451 packed literals are template literals,
+  // one board a line: a raw line break ends a record and a raw U+000B ends a field, where .125 wrote the
+  // escapes \n and \v (131,758 bytes less source; src/test/board-1230/the-catalogue-packs-its-separators-raw.test.ts),
+  // and `u` refuses a record that is not three fields. catalogSize and catalogHash below are UNCHANGED from .125's
+  // (c30d951302ced3b2 was .125's sourcesHash), the proof no board moved.
+  // 2026-09-09.127: 356 boards appended in that form (free jobs search R6; 4211cc34c797066e was .126's sourcesHash).
+  // 2026-09-09.128: JobSource gains `board` and 16 boards are appended (free jobs search R7; 654a550bb68b43fd was .127's).
+  sourcesHash: "07bde8138d93e80d",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -408,8 +415,26 @@ const PINNED = {
   // Appended after .119's last board; no board's place moves.
   // 44,628 since 2026-09-09.122, UP 1: free jobs round 4, Parkland Health on its own career site (vendor appvault;
   // src/test/board-1230/). Appended after .121's last board; no board's place moves.
-  catalogSize: 44_628,
-  catalogHash: "a8318d5eb928ca8f",
+  // 44,634 since 2026-09-09.123, UP 6: startup + corporate R2 (src/test/fixtures/board-1230-startup-corporate.json).
+  // 11 dead boards leave (each board after the first of them moves up at most 11 places), five boards follow their employer in place,
+  // three namesakes are renamed, and 17 boards are appended after Parkland Health.
+  // 44,775 since 2026-09-09.124, UP 141: startup + corporate R3 (src/test/fixtures/board-1230-startup-corporate-r3.json).
+  // Squire Technologies follows its employer in place (lever -> ashby getsquire) and 141 boards are appended after
+  // .123's last; no board's place moves.
+  // 44,823 since 2026-09-09.125, UP 48: free jobs search R3 (src/test/fixtures/board-1230-free-jobs-search-r3.json).
+  // 48 boards from the UK register of licensed sponsors are appended after EAB (Metric Search last, with the agency
+  // label); no board's place moves. Essensys takes its feed's name (f34d2b73b) before .125 ships.
+  // 44,823 still at 2026-09-09.126 (free jobs search R4): the same boards re-spelled with raw separators.
+  // 45,179 since 2026-09-09.127, UP 356: free jobs search R6 (src/test/fixtures/board-1230-free-jobs-search-r6.json).
+  // 356 boards of H-1B LCA / PERM filers on cleared vendors are appended after Metric Search (E-gineering and Techstra
+  // Solutions last, with the agency label); no board's place moves (4be904129e963e68 was .125/.126's catalogHash).
+  // 45,195 since 2026-09-09.128, UP 16: free jobs search R7 (src/test/fixtures/board-1230-free-jobs-search-r7.json).
+  // 12 boards whose vendor name another entry carries join under source-scoped company keys (`${board}-${source}`, with
+  // `board` as an object row) and 4 spaced Ashby boards as a new packed literal, all after Techstra Solutions; no board's
+  // place, token or field moves (b49f9f81d1022129 was .127's catalogHash; this fingerprint does not read `board`, which
+  // src/test/board-1230/a-board-another-system-names-joins-under-its-own-company-key.test.ts pins).
+  catalogSize: 45_195,
+  catalogHash: "0a7831ed750db61d",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
@@ -1684,7 +1709,21 @@ const PINNED = {
   // 2026-09-09.122 (free-jobs round 4, feat/1230-free-jobs-r4): 1,544 comment pointers name only their
   // notes section id (-46,182 bytes, code identical once comments are stripped); then Parkland Health appended on the
   // new appvault reader (vendors/appvault.ts); sources.ts CHANGED (catalogSize 44,628, above).
-  buildVersion: "2026-09-09.122",
+  // 2026-09-09.123 (startup + corporate R2, feat/1230-startup-corporate-r2): catalogue only (sources.ts CHANGED,
+  // catalogSize 44,634, above); index.ts adds three RETIRED_TWIN_KEYS, three RENAMED_TOKENS and NAME_SYNC_VERSION 9.
+  // 2026-09-09.124 (startup + corporate R3, feat/1230-startup-corporate-r3): catalogue only (sources.ts CHANGED,
+  // catalogSize 44,775, above); index.ts adds one RETIRED_TWIN_KEYS key (lever:getsquire).
+  // 2026-09-09.125 (free jobs search R3, feat/1230-free-jobs-search-r3): catalogue only (sources.ts CHANGED,
+  // catalogSize 44,823, above); index.ts changes only this constant.
+  // 2026-09-09.126 (free jobs search R4, feat/1230-free-jobs-search-r4): room only. sources.ts CHANGED in form (raw
+  // separators, above; `u` refuses a record that is not three fields); catalogSize 44,823 and catalogHash hold; index.ts
+  // changes this constant and adds status's catalogDigest (sha256 of the decoded catalogue, once an isolate).
+  // 2026-09-09.127 (free jobs search R6, feat/1230-free-jobs-search-r6): catalogue only (sources.ts CHANGED,
+  // catalogSize 45,179, above); index.ts changes only this constant.
+  // 2026-09-09.128 (free jobs search R7, feat/1230-free-jobs-search-r7): source-scoped company keys. sources.ts CHANGED
+  // (catalogSize 45,195, above); index.ts asks Greenhouse, Lever, Ashby and BambooHR for vendorBoard(s) (normalize.ts),
+  // vendors/jazzhr.ts and id-resolve.ts read `board`; no carried board has one, so every carried read is as it was.
+  buildVersion: "2026-09-09.128",
 };
 
 /**

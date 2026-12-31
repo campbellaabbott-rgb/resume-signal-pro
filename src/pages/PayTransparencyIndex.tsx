@@ -23,6 +23,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BadgeDollarSign, Scale, MapPin } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
+import ShareLink from "@/components/share/ShareLink";
+import { PAY_STUDY_LATEST, payStudyAnchor } from "@/lib/studies/pay-transparency-study";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,6 +35,8 @@ import { useCompanyBoardHref } from "@/lib/seo/lander-manifest";
 import { employerName } from "@/lib/company-display";
 import { systemLabel } from "@/lib/listing/apply-url";
 import { foldToBoardCategories } from "@/lib/board-category-labels";
+// The dated study edition (get found round 21): the same section the bake prints.
+import { PayTransparencyStudy } from "@/components/studies/PayTransparencyStudy";
 
 const rpc = (fn: string, args?: Record<string, unknown>) =>
   (supabase as unknown as { rpc: (f: string, a?: Record<string, unknown>) => Promise<{ data: unknown }> }).rpc(fn, args);
@@ -112,6 +116,8 @@ export default function PayTransparencyIndex() {
               <span className="text-sm font-medium text-primary">Pay Transparency Index</span>
             </div>
             <h1 className="text-4xl md:text-5xl font-bold mb-4">Who actually states salaries?</h1>
+            {/* The site's share control (get found round 30): the page's canonical with the study edition's anchor. */}
+            <ShareLink className="mb-6" hash={payStudyAnchor(PAY_STUDY_LATEST)} />
             <p className="text-lg text-muted-foreground mb-6 max-w-3xl">
               Counted from job postings' own text and the employers' ATS fields — never estimated, never modeled.
               {pay?.overall && (
@@ -250,6 +256,8 @@ export default function PayTransparencyIndex() {
             </div>
           </div>
         </section>
+
+        <PayTransparencyStudy />
       </main>
       <Footer />
     </>

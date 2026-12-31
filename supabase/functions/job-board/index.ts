@@ -52,6 +52,7 @@ import {
   townRefilePatches,
   greenhouseApi,
   leverApi,
+  vendorBoard,
   ldBaseSalaryText,
   statesTheSameMoney,
   payToReparse,
@@ -157,11 +158,11 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002
-const BUILD_VERSION = "2026-09-09.122"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.128"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003
 
 // Rationale: docs/job-board-index-notes.md#n483
-const NAME_SYNC_VERSION = 8;
+const NAME_SYNC_VERSION = 9;
 // Rationale: docs/job-board-index-notes.md#n1840
 // Rationale: docs/job-board-index-notes.md#n484
 
@@ -277,6 +278,9 @@ const RENAMED_TOKENS: readonly string[] = [
   "harmattan-ai",
   "deag-deutsche-entertainment-ag",
   "americaatwork",
+  "fa-ewlx-saasfaprod1~ocs~CX_2",
+  "pylon",
+  "idex~wd3~toutes-nos-offres-demploi",
 ];
 
 const STALE_MS = 12 * 60_000; // SWR threshold — cron target is 10 min
@@ -523,6 +527,12 @@ const RETRY_PER_SLICE = 5;
 // Rationale: docs/job-board-index-notes.md#n016
 const STALE_RPC_LIMIT = 60;
 const STALE_RPC_DEADLINE_MS = 4_000;
+/** sha256 of JSON.stringify(JOB_SOURCES), 16 hex, once an isolate and only on a status read: lets a deploy show it decodes
+ * the catalogue byte for byte (board .126 spells its separators raw; src/test/board-1230/the-catalogue-packs-its-separators-raw.test.ts). */
+let catalogDigestMemo: Promise<string | null> | null = null;
+const catalogDigest = (): Promise<string | null> => catalogDigestMemo ??= crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(JOB_SOURCES)))
+  .then((b) => [...new Uint8Array(b)].slice(0, 8).map((x) => x.toString(16).padStart(2, "0")).join(""))
+  .catch(() => { catalogDigestMemo = null; return null; });
 /** Every catalogued token, once: the demand lane's test. A Set, so a token named 'constructor' is a real member. */
 const CATALOGUE_TOKENS: ReadonlySet<string> = new Set(JOB_SOURCES.map((s) => s.token));
 /** Tokens carried by more than one vendor (139 on 2026-10-05): their boards are failure-tracked by `source:token` (n417). */
@@ -542,8 +552,8 @@ const boardByKey = (key: string): JobSource | undefined => {
 };
 /** Every catalogued board's key, once: the stale lane's 'uncatalogued' test (n428). */
 const CATALOGUE_KEYS: ReadonlySet<string> = new Set(JOB_SOURCES.map(boardKeyOf));
-/** Retired vendor:token boards whose token another vendor still carries, so the token-keyed orphan prune never reaches them (.102; .103, .104, .111 and .113 add the keys their repoints and retirements left). */
-const RETIRED_TWIN_KEYS: readonly string[] = ["pinpoint:helsing", "greenhouse:wayve", "greenhouse:clickhouse", "lever:swordhealth", "greenhouse:lovable", "greenhouse:kalshi", "greenhouse:webflow", "greenhouse:worldlabs", "ashby:stay22", "bamboohr:everstand", "bamboohr:couriernewsroom", "rippling:droneshield", "greenhouse:amplitude", "lever:ledger", "greenhouse:outschool", "greenhouse:7shifts", "greenhouse:alt", "greenhouse:hivewatch", "greenhouse:inspiren", "greenhouse:companycam", "greenhouse:1uphealth", "greenhouse:cardflight", "greenhouse:inovalon", "greenhouse:toogoodtogo", "greenhouse:neighborsbank", "greenhouse:shelf", "greenhouse:philo", "greenhouse:regscale", "greenhouse:whop", "greenhouse:rockbot", "greenhouse:ferocia", "greenhouse:sisense", "greenhouse:amenitiz", "greenhouse:radixark", "personio:egym", "personio:vaeridion", "rippling:plenful", "greenhouse:capitalize", "greenhouse:evermore", "greenhouse:simply", "personio:futrue", "rippling:ujv", "lever:whoop", "lever:qonto", "workable:afg", "lever:arrivelogistics", "greenhouse:drivewealth", "greenhouse:upgrade", "lever:patsnap", "lever:remofirst", "lever:frontify"];
+/** Retired vendor:token boards whose token another vendor still carries, so the token-keyed orphan prune never reaches them (.102; .103, .104, .111, .113, .123 and .124 add the keys their repoints and retirements left). */
+const RETIRED_TWIN_KEYS: readonly string[] = ["pinpoint:helsing", "greenhouse:wayve", "greenhouse:clickhouse", "lever:swordhealth", "greenhouse:lovable", "greenhouse:kalshi", "greenhouse:webflow", "greenhouse:worldlabs", "ashby:stay22", "bamboohr:everstand", "bamboohr:couriernewsroom", "rippling:droneshield", "greenhouse:amplitude", "lever:ledger", "greenhouse:outschool", "greenhouse:7shifts", "greenhouse:alt", "greenhouse:hivewatch", "greenhouse:inspiren", "greenhouse:companycam", "greenhouse:1uphealth", "greenhouse:cardflight", "greenhouse:inovalon", "greenhouse:toogoodtogo", "greenhouse:neighborsbank", "greenhouse:shelf", "greenhouse:philo", "greenhouse:regscale", "greenhouse:whop", "greenhouse:rockbot", "greenhouse:ferocia", "greenhouse:sisense", "greenhouse:amenitiz", "greenhouse:radixark", "personio:egym", "personio:vaeridion", "rippling:plenful", "greenhouse:capitalize", "greenhouse:evermore", "greenhouse:simply", "personio:futrue", "rippling:ujv", "lever:whoop", "lever:qonto", "workable:afg", "lever:arrivelogistics", "greenhouse:drivewealth", "greenhouse:upgrade", "lever:patsnap", "lever:remofirst", "lever:frontify", "greenhouse:doctolib", "lever:captivateiq", "greenhouse:gigs", "lever:getsquire"];
 /** OD14-ASHBY: vendors whose application form is not read, with what a caller is told (n1603). */
 const QUESTIONS_NOT_READ: Readonly<Record<string, string>> = {
   ashby: "Not read: Ashby's robots file disallows the request that returns an application form. The posting's own page shows its questions.",
@@ -776,12 +786,12 @@ async function enrolDynamicLight(client: SupabaseClient, board: Pick<JobSource, 
 const listUrl = (s: JobSource, startOffset = 0, details = !isLight(s)) =>
   s.source === "greenhouse"
     // Rationale: docs/job-board-index-notes.md#t105-73
-    ? (({ host, token }) => `https://${host}/v1/boards/${token}/jobs?${isLight(s) ? "" : "content=true&"}pay_transparency=true`)(greenhouseApi(s.token))
+    ? (({ host, token }) => `https://${host}/v1/boards/${token}/jobs?${isLight(s) ? "" : "content=true&"}pay_transparency=true`)(greenhouseApi(vendorBoard(s)))
     : s.source === "lever"
-      ? (({ host, token }) => `https://${host}/v0/postings/${token}?mode=json`)(leverApi(s.token))
+      ? (({ host, token }) => `https://${host}/v0/postings/${token}?mode=json`)(leverApi(vendorBoard(s)))
       : s.source === "ashby"
         // A board name with a space ("Hippocratic AI") is sent URL-encoded (n1604).
-        ? `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(s.token)}?includeCompensation=true`
+        ? `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(vendorBoard(s))}?includeCompensation=true`
         : s.source === "smartrecruiters"
           ? `https://api.smartrecruiters.com/v1/companies/${s.token}/postings?limit=100${startOffset ? `&offset=${startOffset}` : ""}`
           : s.source === "workable"
@@ -797,7 +807,7 @@ const listUrl = (s: JobSource, startOffset = 0, details = !isLight(s)) =>
                   : s.source === "pinpoint"
                     // Rationale: docs/job-board-index-notes.md#n036
                     ? `https://${s.token.includes(".") ? s.token : `${s.token}.pinpointhq.com`}/postings.json`
-                    : `https://${s.token}.bamboohr.com/careers/list`;
+                    : `https://${vendorBoard(s)}.bamboohr.com/careers/list`;
 
 // Rationale: docs/job-board-index-notes.md#n022
 const SR_PAGE = 100;
@@ -1718,7 +1728,7 @@ async function readOversizeBoard(s: JobSource, deadlineAt: number, freshCutoffMs
     });
     const jobs = s.source === "lever" ? normalizeLever(raw as never, s.name, s.token)
       : s.source === "ashby" ? normalizeAshby(raw as never, s.name, s.token)
-      : s.source === "greenhouse" ? normalizeGreenhouse(raw as never, s.name, s.token)
+      : s.source === "greenhouse" ? normalizeGreenhouse(raw as never, s.name, s.token, vendorBoard(s))
       : s.source === "recruitee" ? normalizeRecruitee(raw as never, s.name, s.token)
       : s.source === "pinpoint" ? normalizePinpoint((raw as { data: never }).data, s.name, s.token)
       : null;
@@ -1831,7 +1841,7 @@ async function fetchBoard(
     })();
     const jobs =
       s.source === "greenhouse"
-        ? normalizeGreenhouse(raw, s.name, s.token)
+        ? normalizeGreenhouse(raw, s.name, s.token, vendorBoard(s))
         : s.source === "lever"
           ? normalizeLever(raw, s.name, s.token)
           : s.source === "ashby"
@@ -1844,7 +1854,7 @@ async function fetchBoard(
                   ? normalizeRecruitee(raw, s.name, s.token)
                   : s.source === "breezy"
                     ? normalizeBreezy(raw, s.name, s.token)
-                    : normalizeBambooHR(raw, s.name, s.token);
+                    : normalizeBambooHR(raw, s.name, s.token, vendorBoard(s));
     // Rationale: docs/job-board-index-notes.md#n524
     if (s.source === "smartrecruiters") {
       const sr = raw as { windowed?: boolean; feedTotal?: number; nextOffset?: number; feedEnded?: boolean; endOffset?: number };
@@ -5845,12 +5855,12 @@ const liveBoardMemo = new Map<string, { ids: Set<string>; windowed: boolean }>()
 async function checkLive(src: JobSource, externalId: string, applyUrl?: string | null, note?: { pageCapped: boolean }): Promise<boolean | null> {
   try {
     if (src.source === "greenhouse") {
-      const gh = greenhouseApi(src.token);
+      const gh = greenhouseApi(vendorBoard(src));
       const res = await fetchWithTimeout(`https://${gh.host}/v1/boards/${gh.token}/jobs/${externalId}?questions=false`);
       return res.status === 404 ? false : res.ok ? true : null;
     }
     if (src.source === "lever") {
-      const lv = leverApi(src.token);
+      const lv = leverApi(vendorBoard(src));
       const res = await fetchWithTimeout(`https://${lv.host}/v0/postings/${lv.token}/${externalId}?mode=json`);
       return res.status === 404 ? false : res.ok ? true : null;
     }
@@ -6122,7 +6132,7 @@ async function fetchVendorDetail(
     }
   } else if (src.source === "bamboohr") {
     // Rationale: docs/job-board-index-notes.md#n677
-    const res = await fetchWithTimeout(`https://${src.token}.bamboohr.com/careers/${externalId}/detail`);
+    const res = await fetchWithTimeout(`https://${vendorBoard(src)}.bamboohr.com/careers/${externalId}/detail`);
     if (res.ok) {
       const j = await res.json().catch(() => null) as { result?: { jobOpening?: { description?: string; datePosted?: string } } } | null;
       const html = j?.result?.jobOpening?.description ?? "";
@@ -6206,7 +6216,7 @@ async function fetchVendorDetail(
       text = htmlToText(html).slice(0, DESC_CAP) || null;
     }
   } else if (src.source === "greenhouse") {
-    const gh = greenhouseApi(src.token);
+    const gh = greenhouseApi(vendorBoard(src));
     const res = await fetchWithTimeout(`https://${gh.host}/v1/boards/${gh.token}/jobs/${externalId}?questions=false`);
     if (res.ok) {
       const j = await res.json();
@@ -7041,6 +7051,7 @@ async function handleRequest(req: Request): Promise<Response> {
           };
         })(),
         catalogSize: JOB_SOURCES.length,
+        catalogDigest: await catalogDigest(),
         catalogHighwater: Number((hwMeta.data?.v as { size?: number } | null)?.size) || null,
         // true = every refresh pass is skipping the orphan prune, so a board
         // removed from the catalog keeps serving its postings.
@@ -7831,10 +7842,11 @@ async function handleRequest(req: Request): Promise<Response> {
       await beacon(`drew ${scanned} ids across ${byBoard.size} boards`);
       let boardsDone = 0;
       for (const [tk, { company, ids }] of byBoard) {
+        const vb = vendorBoard(JOB_SOURCES.find((x) => x.source === phase && x.token === tk) ?? { token: tk });
         try {
           const dates = new Map<string, string>();
           if (phase === "greenhouse") {
-            const gh = greenhouseApi(tk);
+            const gh = greenhouseApi(vb);
             const res = await fetchWithTimeout(`https://${gh.host}/v1/boards/${encodeURIComponent(gh.token)}/jobs`);
             if (!res.ok) { await res.body?.cancel(); continue; }
             const feed = await res.json() as { jobs?: Array<{ id?: number | string; first_published?: string }> };
@@ -7877,7 +7889,7 @@ async function handleRequest(req: Request): Promise<Response> {
                 if (!pid) return;
                 try {
                   const url = phase === "bamboohr"
-                    ? `https://${tk}.bamboohr.com/careers/${encodeURIComponent(pid)}/detail`
+                    ? `https://${vb}.bamboohr.com/careers/${encodeURIComponent(pid)}/detail`
                     : `https://api.rippling.com/platform/api/ats/v1/board/${encodeURIComponent(tk)}/jobs/${encodeURIComponent(pid)}`;
                   const res = await fetchWithTimeout(url);
                   if (!res.ok) { await res.body?.cancel(); return; }
@@ -8278,7 +8290,7 @@ async function handleRequest(req: Request): Promise<Response> {
         const ghId = String(row.id).split(":")[2] ?? "";
         if (!ghId) continue;
         try {
-          const gh = greenhouseApi(s.token); // eu~ boards live on a different host under a stripped token
+          const gh = greenhouseApi(vendorBoard(s)); // eu~ boards live on a different host under a stripped token
           const res = await fetchWithTimeout(`https://${gh.host}/v1/boards/${gh.token}/jobs/${ghId}?questions=false`);
           if (!res.ok) continue;
           const job = (await res.json()) as { content?: string };
@@ -9414,7 +9426,7 @@ async function handleRequest(req: Request): Promise<Response> {
 
       if (source === "greenhouse") {
         // Rationale: docs/job-board-index-notes.md#n833
-        const api = greenhouseApi(token);
+        const api = greenhouseApi(vendorBoard(src));
         const res = await fetchWithTimeout(`https://${api.host}/v1/boards/${api.token}/jobs/${externalId}?questions=true`);
         if (!res.ok) return unsupported();
         const gh = await res.json() as { questions?: Array<{ label?: string; required?: boolean; fields?: Array<{ type?: string }> }> };

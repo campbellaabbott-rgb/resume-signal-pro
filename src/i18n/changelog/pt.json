@@ -1879,6 +1879,70 @@
     "todayListsEveryFollowUpToSendAndGreetsTheRecruiterYourNotesName": {
       "title": "Hoje lista cada acompanhamento para enviar e cumprimenta pelo nome a pessoa citada nas suas notas",
       "description": "Hoje agora tem uma lista Acompanhamentos para enviar: cada candidatura sem resposta há uma semana ou mais, além das que o Próximo passo já mostra, cada uma com o rascunho pronto para copiar no seu próprio e-mail, Ler o rascunho e Marcar follow-up feito. Quando as suas notas sobre uma vaga citam o contato numa linha como Contato: Ana Souza, o rascunho cumprimenta essa pessoa pelo nome em vez da equipe, nesta lista, no Próximo passo e no rascunho de acompanhamento da própria vaga. Nada é enviado por você. Quando você move uma vaga para Entrevista, a pergunta sobre a data da entrevista agora também pede o horário, e salva os dois quando você toca em Salvar. As contagens por etapa do seu acompanhamento e a contagem de Encerradas agora incluem todas as suas candidaturas, não só as primeiras 100 da página, e Encerradas avisa quando algumas estão entre as suas candidaturas mais antigas. Uma busca salva que não conseguimos verificar agora diz isso, em vez de parecer que não há nada novo. O Próximo passo agora aponta para uma vaga salva que está pronta para você se candidatar, e uma vaga pronta sem link para o anúncio oferece Já me candidatei: marcar. Empresas que você segue tenta mais uma vez sozinha antes de dizer que não conseguiu carregar, e cada botão Deixar de seguir agora se chama Deixar de seguir e o nome da empresa, para leitores de tela e controle por voz."
+    },
+    "theSiteHasANewLookAndTheJobBoardShowsJobsSooner": {
+      "title": "Um visual novo, e o quadro de vagas mostra vagas mais cedo",
+      "description": "Todo o site tem um design novo, com cores verificadas para um contraste legível nos modos claro e escuro. No quadro de vagas, a primeira vaga agora fica bem mais alta na tela, para você ver resultados sem rolar. Se você não entrou na conta, Salvar busca, Acompanhar e Avise-me agora abrem o formulário gratuito de alerta por e-mail em vez de mandar você entrar, e as vagas que você salvou neste aparelho passam para a sua conta quando você entra."
+    },
+    "theCompaniesPageLeadsWithWellKnownEmployersAndShowsWhatEachIsHiring": {
+      "title": "A página Empresas começa por empregadores conhecidos e mostra o que cada um está contratando",
+      "description": "A página Empresas agora começa por empregadores conhecidos como LinkedIn, Disney e Duolingo, com o logotipo real quando o próprio site tem um. Cada cartão mostra as vagas abertas, quantas das vagas mais novas são para início de carreira e se as vagas abertas subiram ou caíram nos últimos 30 dias, ou nada quando esse número não é confiável. Fileiras agrupam os empregadores por tipo, começando por Startups contratando e Grandes empregadores contratando, cada uma com a regra que usa, e você pode buscar na lista, filtrar por setor ou ordenar como tabela."
+    },
+    "oneHundredSixtyThreeMoreEmployersOwnJobBoardsAndElevenClosedOnesGone": {
+      "title": "Mais 163 quadros de vagas próprios de empregadores, e 11 fechados saíram",
+      "description": "Adicionamos 163 empregadores que publicam vagas nos próprios sites de carreira, de startups e grandes empresas a empregadores encontrados em registros públicos abertos, como o Parkland Health, em Dallas. Cinco empregadores que mudaram de sistema de contratação agora são lidos do novo, 11 quadros que tinham fechado foram removidos, e três que tinham o mesmo nome de outra empresa agora levam o próprio nome. Como sempre, cada vaga vem direto do site do próprio empregador, e as agências de recrutamento aparecem marcadas como agências."
+    },
+    "downloadOrEraseYourDataSeeYourOwnActivityAndSetRemindersOnSavedJobs": {
+      "title": "Baixe ou apague seus dados, veja sua própria atividade e crie lembretes",
+      "description": "Sua conta agora permite baixar tudo o que guardamos sobre você, ou apagar a conta e os dados dela. Um cartão Minha atividade mostra o que você fez no site, lido apenas dos seus próprios registros. Você pode criar um lembrete em uma vaga salva e ele aparece no app; nenhum e-mail de lembrete é enviado. Hoje agora lê até 2.000 vagas salvas e avisa quando você tem mais, e uma nota ou uma exclusão feita logo antes de fechar a aba continua salva."
+    },
+    "theFreeScanSaysWhatStoppedItKeepsYourResumeAndDownloadsAsMarkdown": {
+      "title": "A análise gratuita diz o que a parou, mantém seu currículo e baixa em Markdown",
+      "description": "Quando a análise gratuita do currículo não consegue rodar, agora ela diz por quê: se está ocupada, pede que você tente de novo em um minuto, e se você chega a um limite, diz quando ele reinicia e o que continua grátis enquanto isso. Se um arquivo não pode ser lido, o currículo que você já tinha fica na caixa em vez de ser apagado. Agora você pode baixar seu relatório como arquivo Markdown ou copiá-lo como texto simples, e os dois são feitos no seu próprio aparelho."
+    },
+    "newDocsShowHowToAddOurJobSearchToYourAiAssistant": {
+      "title": "Nova documentação mostra como adicionar nossa busca de vagas ao seu assistente de IA",
+      "description": "Uma nova seção de Documentação, com uma página própria para o nosso conector, mostra passo a passo como adicionar nossa busca de vagas ao assistente de IA que você já usa. Ela explica o que a busca pode fazer por você, os limites de uso, a mensagem que ela dá quando não consegue responder e exemplos resolvidos de buscas reais. A lista de ferramentas vem do próprio conector, então a página muda sempre que o conector muda."
+    },
+    "partnerSitesCanShowABoardOfSecondChanceEmployersJobs": {
+      "title": "Sites parceiros podem mostrar um quadro de vagas de empregadores de segunda chance",
+      "description": "Qualquer site agora pode mostrar, com duas linhas de código, um quadro de vagas nos EUA de membros da Second Chance Business Coalition, empregadores que se comprometeram a abrir mais vagas para pessoas com antecedentes criminais. As vagas vêm do site de carreiras de cada empregador, como todo o resto no nosso quadro. O quadro fala dos empregadores, não promete nada sobre uma vaga específica: ainda pode haver verificação de antecedentes."
+    },
+    "aiAssistantSearchesNoLongerFailOnANearlyRightValue": {
+      "title": "As buscas do seu assistente de IA não falham mais por um valor quase certo",
+      "description": "Quando o seu assistente de IA busca no nosso quadro de vagas com um valor parecido com um que conhecemos, como um estado dos EUA dado como país, uma região em vez de um país ou outra palavra para um nível de experiência ou um tipo de vaga, a busca agora usa o valor real mais próximo e diz qual usou, em vez de recusar. Em uma semana antes desta mudança, 69 de 505 buscas feitas assim foram recusadas por um valor desse tipo."
+    },
+    "jobPagesForFiftyEightUsCitiesAndTwelveTownsNearThem": {
+      "title": "Páginas de vagas para 58 cidades dos EUA e 12 localidades próximas",
+      "description": "Novas páginas mostram as vagas de 58 grandes cidades dos EUA, como Chicago, Austin e Washington DC, e de 12 localidades próximas, como Arlington, Scottsdale e Palo Alto. Cada página informa quantas vagas abertas o lugar tem e o dia em que foram contadas, lista as principais áreas e os empregadores com mais vagas recentes, e mostra essas vagas mais recentes, cada uma vinda do próprio site do empregador. Uma página de cidade ou localidade só aparece quando tem pelo menos 500 vagas abertas, e uma nova linha Vagas por cidade no rodapé de cada página leva às cidades com mais vagas."
+    },
+    "jobsByFieldInTwelveCitiesAndPagesForRemoteEntryLevelPartTimeAndSecondChanceJobs": {
+      "title": "Vagas por área em 12 cidades, e páginas de vagas remotas, de nível inicial, de meio período e de segunda chance",
+      "description": "Novas páginas mostram até seis áreas procuradas, como saúde, engenharia e operações, em 12 grandes cidades dos EUA, onde quer que uma área tenha pelo menos 50 vagas abertas, por exemplo vagas de saúde em Chicago, com o número de vagas abertas, as vagas mais recentes e um link para ver todas no quadro de vagas. Outras quatro páginas reúnem vagas remotas, de nível inicial e de meio período nos EUA, e vagas em empregadores de segunda chance. Cada uma explica o que o seu filtro quer dizer: uma vaga que não diz se é remota, de nível inicial ou de meio período fica de fora, nunca é adivinhada. A página de segunda chance fala dos empregadores e não promete nada sobre uma vaga específica: uma verificação de antecedentes ainda pode ser feita."
+    },
+    "browseCompaniesFromAToZWithAPageForEachLetter": {
+      "title": "Navegue pelas empresas de A a Z, com uma página para cada letra",
+      "description": "A página Empresas agora tem uma linha Empresas de A a Z. Cada letra com pelo menos 10 páginas de empresa ganha uma página própria, que lista todas as empresas com página daquela letra, com o número de vagas abertas, e leva à página de cada empresa, às outras letras e de volta à página Empresas. Uma letra com menos não tem página própria, e as suas empresas continuam listados na página Empresas. Como em todo o quadro de vagas, cada vaga é lida do próprio sistema de recrutamento do empregador."
+    },
+    "thePayTransparencyIndexHasADatedStudyAndATableOfPayLaws": {
+      "title": "O Índice de transparência salarial tem um estudo datado e uma tabela de leis salariais",
+      "description": "O Índice de transparência salarial agora traz um estudo de dezembro de 2026: das 794.783 vagas contadas, 32,9% informam o salário, mostrado por área e por sistema de recrutamento com gráficos e uma tabela de todas as linhas. Abaixo, uma tabela de 21 leis de transparência salarial nos EUA, no Canadá e na UE explica em palavras simples o que cada uma exige dos empregadores sobre o salário e se está em vigor, leva à página oficial de onde foi lida e avisa que não é aconselhamento jurídico. Os dois vêm com um download CSV gratuito e uma citação pronta, e quando uma edição mais nova é adicionada, as anteriores continuam listadas com os seus próprios downloads."
+    },
+    "theGhostJobAndEntryLevelIndexesHaveDatedStudiesAndAFairerMedianAge": {
+      "title": "Estudos datados sobre a idade dos anúncios e as vagas de nível inicial, e uma mediana mais justa",
+      "description": "O Índice de vagas fantasmas agora traz um estudo de dezembro de 2026 sobre os 773.631 anúncios contados: mostra que tipo de data cada sistema de recrutamento informa, da data de publicação do próprio empregador até datas que mudam quando uma vaga é republicada, e diz com clareza que um anúncio antigo não prova que a vaga seja falsa. A sua mediana de idade dos anúncios agora deixa de fora os sistemas cujas datas mudam quando uma vaga é editada ou republicada, e os nomeia. O Índice de vagas de nível inicial tem o seu próprio estudo: 13,1% das vagas são de nível inicial pela nossa classificação; entre as áreas maiores, a parcela vai de 17,4% em ciência e pesquisa a 8,2% em hotelaria e varejo. Cada estudo tem um download CSV gratuito e uma citação pronta."
+    },
+    "copyShareOrEmailAJobOrCompanyPageToAFriend": {
+      "title": "Copie, compartilhe ou envie por e-mail uma vaga ou a página de uma empresa a um amigo",
+      "description": "As páginas de vaga, as páginas de empresa e os parâmetros de pontuação ATS agora têm um botão Copiar link, um botão Enviar por e-mail e, em celulares e navegadores que oferecem isso, um botão Compartilhar. Enviar por e-mail abre o seu próprio aplicativo de e-mail com o título da página, um recado curto e o link já prontos; nada é enviado do nosso lado, e você escolhe quem recebe. Quando você compartilha um link para a página inicial, o quadro de vagas, uma área, uma empresa, uma vaga ou um dos nossos estudos de dados, ele agora mostra uma imagem de prévia feita para esse tipo de página em vez de uma imagem geral."
+    },
+    "partnerSitesCanCopyAReadyMadeCityJobBoardWithAVisibleCredit": {
+      "title": "Sites parceiros podem copiar um quadro de vagas pronto para uma cidade, com um crédito visível",
+      "description": "A página do widget de vagas agora oferece quadros prontos para 12 grandes cidades dos EUA: um com todas as áreas da cidade, e um para cada área procurada com pelo menos 50 vagas ali, como vagas de saúde em Chicago, cada um com um botão Copiar e uma prévia. O código de cada quadro agora termina com uma linha visível, Vagas de Resume Booster, que o site pode manter ou remover, para que os visitantes vejam de onde vêm as vagas; antes, o único link ficava oculto assim que o quadro aparecia. Um quadro de vagas de empregadores de segunda chance aponta essa linha para a nossa página de vagas de segunda chance, e os quadros adicionados antes continuam funcionando como estão."
+    },
+    "fortyEightMoreEmployersOwnJobBoardsFoundInTheUkRegisterOfLicensedSponsors": {
+      "title": "Mais 48 sites de vagas próprios de empregadores, encontrados no registro britânico de patrocinadores licenciados",
+      "description": "Adicionamos 48 empregadores que publicam vagas nos seus próprios sites de carreira, encontrados no registro público do governo britânico de empregadores licenciados para patrocinar trabalhadores, como Virgin Active e Nesta. Juntos, eles tinham 783 vagas abertas no dia em que os adicionamos, das quais cerca de 400 eram recentes o bastante para aparecer no quadro. Um deles é uma agência de recrutamento e está marcado como tal. Como com todo empregador do quadro, cada vaga vem direto do próprio site do empregador, e você se candidata lá."
     }
   }
 }

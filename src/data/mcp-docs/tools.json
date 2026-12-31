@@ -1,6 +1,6 @@
 {
   "source": "The shipped supabase/functions/agent-mcp handler's own answers (src/test/mcp-docs-1227/docs-extract.ts). Do not edit by hand: run MCP_DOCS_WRITE=1 npx vitest run src/test/mcp-docs-1227/the-mcp-docs-are-the-servers-own-answers.test.ts",
-  "fnBuild": "agent-mcp.2026-12-29.1",
+  "fnBuild": "agent-mcp.2026-12-31.2",
   "serverInfo": {
     "name": "resumebooster-job-board",
     "version": "2026-09-04.11",

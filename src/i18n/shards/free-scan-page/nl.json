@@ -355,6 +355,100 @@
     "detection": {
       "title": "Sector automatisch herkend: klopt dit?",
       "body": "We hebben dit cv op basis van weinig signalen gelezen als {{industry}}. Klopt dat niet, kies dan je vakgebied in de sectorkeuze hierboven: de trefwoordlijsten, de tips en de sollicitatietraining in dit rapport volgen je keuze meteen. De score, de bevindingen en het opmaakadvies zijn van deze scan en geschreven voor {{industry}}; scan opnieuw en ze worden geschreven voor het vakgebied dat je koos."
+    },
+    "refusal": {
+      "kept": "Je cv staat nog op de pagina.",
+      "stillFree": "Intussen blijven de vacaturebank en vacature-alerts gratis.",
+      "dailyUsed": "Je hebt vandaag alle {{limit}} gratis scans gebruikt.",
+      "dailyReset": "Ze komen over ongeveer {{hours}} uur terug.",
+      "dailyResetUnknown": "Ze komen binnen 24 uur terug.",
+      "dailySignIn": "Een gratis account krijgt {{limit}} scans per dag.",
+      "dailyUnproven": "Pro of scantegoed onder het adres van dit account wordt gebruikt zodra het adres bevestigd is: log in met Google via dat adres.",
+      "tooShortTitle": "Dat lijkt te kort voor een volledig cv",
+      "tooShortBody": "Een scan heeft minstens {{min}} tekens nodig, en deze tekst heeft er {{count}}. Plak je hele cv of upload het bestand.",
+      "tooLongBody": "Plak alleen je cv, zonder sollicitatiebrieven of vacatureteksten, en scan opnieuw.",
+      "regionTitle": "De gratis scan is niet beschikbaar in jouw regio",
+      "regionBody": "Vanaf je huidige locatie kunnen nu geen scans worden gedaan.",
+      "timeoutTitle": "De scan duurde te lang",
+      "timeoutBody": "Probeer het opnieuw: een tweede poging lukt meestal.",
+      "networkTitle": "De verbinding viel weg",
+      "networkBody": "We konden de scanner niet bereiken. Controleer je verbinding en probeer het opnieuw.",
+      "outageTitle": "De scanner liep tegen een probleem aan",
+      "outageBody": "Er ging iets mis aan onze kant, niet met je cv. Probeer het over een minuut opnieuw.",
+      "tryAgain": "Opnieuw proberen",
+      "pasteShort": "Een scan heeft minstens {{min}} tekens nodig; deze tekst heeft er {{count}}. Plak je hele cv."
+    },
+    "upload": {
+      "noTextTitle": "We vonden geen tekst in dat bestand",
+      "noTextBody": "Is het een scan of foto, plak dan de tekst van je cv, of sla het in je editor opnieuw op als .docx of pdf.",
+      "timeoutTitle": "Het lezen van het bestand duurde te lang",
+      "timeoutBody": "Probeer het bestand opnieuw, of plak de tekst van je cv.",
+      "networkTitle": "De upload kwam niet aan",
+      "networkBody": "Controleer je verbinding en probeer het bestand opnieuw, of plak de tekst van je cv.",
+      "busyTitle": "De bestandslezer is druk bezet",
+      "busyBody": "Probeer het over een minuut opnieuw. De tekst van je cv plakken werkt nu wel.",
+      "failedTitle": "We konden dat bestand niet lezen",
+      "failedBody": "Er ging iets mis aan onze kant. Probeer het opnieuw, of plak de tekst van je cv.",
+      "keptPrevious": "Je vorige cv staat nog op de pagina.",
+      "linkedinNotPdfTitle": "Dat is geen pdf",
+      "linkedinNotPdfBody": "Sla je LinkedIn-profiel op als pdf (Meer, dan Opslaan als pdf) en upload dat bestand, of plak de profieltekst.",
+      "linkedinFailedTitle": "We konden die LinkedIn-pdf niet lezen",
+      "linkedinFailedBody": "Er is niets veranderd. Probeer het bestand opnieuw, of plak je profieltekst.",
+      "sheetWrongTypeTitle": "Dat is geen spreadsheet",
+      "sheetWrongTypeBody": "Upload een .xlsx-, .xls- of .csv-bestand, of plak één vacaturetekst in het vak.",
+      "sheetFailedTitle": "We konden daar geen vacatures uit lezen",
+      "sheetFailedBody": "Er is niets aan de functieomschrijving toegevoegd. Controleer of het bestand een kolom met functieomschrijvingen heeft, of plak één vacature in het vak.",
+      "sheetNoJobsTitle": "Geen vacatures gevonden",
+      "sheetNoJobsBody": "We vonden geen rijen met een functieomschrijving. Plak in plaats daarvan één vacature in het vak.",
+      "sheetLimitTitle": "Te veel spreadsheet-imports dit uur",
+      "sheetLimitBody": "Imports vanaf je verbinding hebben de uurlimiet bereikt. Probeer het over ongeveer een uur opnieuw, of plak nu één vacature in het vak."
+    },
+    "limitDialog": {
+      "stillFreeTitle": "Nog steeds gratis terwijl je wacht",
+      "jobs": "Zoek in de vacaturebank",
+      "alerts": "Ontvang vacature-alerts per e-mail"
+    },
+    "validation": {
+      "title": "We konden dat cv niet controleren"
+    },
+    "download": {
+      "button": "Downloaden als Markdown",
+      "copy": "Kopiëren als tekst",
+      "hint": "Bewaar het, of open het in Claude of ChatGPT om de verbeteringen door te werken.",
+      "saved": "Opgeslagen als {{name}}.",
+      "failed": "Deze browser heeft het bestand niet opgeslagen. Probeer in plaats daarvan 'Kopiëren als tekst'.",
+      "copied": "Gekopieerd. Plak het waar je wilt.",
+      "copyFailed": "Deze browser blokkeerde het kopiëren. Gebruik in plaats daarvan 'Downloaden als Markdown'.",
+      "md": {
+        "title": "Rapport van de cv-scan",
+        "partial": "Een deel van dit rapport ontbreekt omdat de scan vroeg stopte. Scan opnieuw voor het hele rapport.",
+        "scoreHeading": "Score",
+        "score": "ATS-score: {{score}}/100",
+        "band": "(waarschijnlijk bereik {{low}}–{{high}})",
+        "projected": "Na de verbeteringen hieronder: ongeveer {{score}}",
+        "format": "Opmaakcijfer: {{grade}}",
+        "strength": "Grootste sterke punt",
+        "fixFirst": "Verbeter dit eerst",
+        "plan": "Verbeterplan",
+        "planMinutes": "Verbeterplan (ongeveer {{minutes}} min)",
+        "minutes": "~{{minutes}} min",
+        "points": "+{{points}} pt",
+        "after": "daarna ongeveer {{score}}",
+        "quickWins": "Snelle verbeteringen",
+        "keywords": "Trefwoorden om toe te voegen",
+        "weakPhrases": "Zwakke formuleringen",
+        "rewrites": "Herschreven opsommingspunten",
+        "before": "Voor",
+        "afterLabel": "Na",
+        "missing": "Ontbrekende secties",
+        "more": "…en nog {{count}}",
+        "empty": "De scan vond niets om op te sommen.",
+        "footer": "Uit de gratis cv-scan op {{site}}. Open dit bestand in Claude of ChatGPT en vraag om hulp bij de verbeteringen.",
+        "reportId": "Rapport {{id}}"
+      }
+    },
+    "landing": {
+      "faqTitle": "Veelgestelde vragen"
     }
   }
 }

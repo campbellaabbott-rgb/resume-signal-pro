@@ -357,6 +357,100 @@
     "detection": {
       "title": "Sector detectado automáticamente: ¿es correcto?",
       "body": "Leímos este currículum como {{industry}} a partir de pocas señales. Si no es así, elige tu campo en el selector de sector de arriba: las listas de palabras clave, los consejos y la práctica de entrevista de este informe lo siguen al instante. La puntuación, los hallazgos y la recomendación de formato son de este análisis, escritos para {{industry}}; analiza de nuevo y se escribirán para el campo que elegiste."
+    },
+    "refusal": {
+      "kept": "Tu currículum sigue en la página.",
+      "stillFree": "Mientras tanto, la bolsa de empleo y las alertas de empleo siguen siendo gratis.",
+      "dailyUsed": "Has usado los {{limit}} escaneos gratis de hoy.",
+      "dailyReset": "Vuelven en unas {{hours}} h.",
+      "dailyResetUnknown": "Vuelven en menos de 24 horas.",
+      "dailySignIn": "Una cuenta gratis tiene {{limit}} escaneos al día.",
+      "dailyUnproven": "Pro o los créditos de escaneo con la dirección de esta cuenta se usan cuando la dirección está confirmada: inicia sesión con Google usando esa dirección.",
+      "tooShortTitle": "Parece demasiado corto para un currículum completo",
+      "tooShortBody": "Un escaneo necesita al menos {{min}} caracteres y este tiene {{count}}. Pega tu currículum completo o sube el archivo.",
+      "tooLongBody": "Pega solo tu currículum, sin cartas de presentación ni ofertas de empleo, y vuelve a escanear.",
+      "regionTitle": "El escaneo gratis no está disponible en tu región",
+      "regionBody": "Ahora mismo no se pueden hacer escaneos desde donde estás.",
+      "timeoutTitle": "El escaneo tardó demasiado",
+      "timeoutBody": "Vuelve a intentarlo: el segundo intento suele funcionar.",
+      "networkTitle": "Se cortó la conexión",
+      "networkBody": "No pudimos llegar al escáner. Revisa tu conexión y vuelve a intentarlo.",
+      "outageTitle": "El escáner tuvo un problema",
+      "outageBody": "Algo falló de nuestro lado, no en tu currículum. Vuelve a intentarlo en un minuto.",
+      "tryAgain": "Reintentar",
+      "pasteShort": "Un escaneo necesita al menos {{min}} caracteres; este tiene {{count}}. Pega tu currículum completo."
+    },
+    "upload": {
+      "noTextTitle": "No encontramos texto en ese archivo",
+      "noTextBody": "Si es un escaneo o una foto, pega el texto de tu currículum o vuelve a guardarlo como .docx o PDF desde tu editor.",
+      "timeoutTitle": "Leer el archivo tardó demasiado",
+      "timeoutBody": "Vuelve a probar con el archivo o pega el texto de tu currículum.",
+      "networkTitle": "La subida no llegó",
+      "networkBody": "Revisa tu conexión y vuelve a probar con el archivo, o pega el texto de tu currículum.",
+      "busyTitle": "El lector de archivos está ocupado",
+      "busyBody": "Vuelve a intentarlo en un minuto. Pegar el texto de tu currículum funciona ahora.",
+      "failedTitle": "No pudimos leer ese archivo",
+      "failedBody": "Algo falló de nuestro lado. Vuelve a intentarlo o pega el texto de tu currículum.",
+      "keptPrevious": "Tu currículum anterior sigue en la página.",
+      "linkedinNotPdfTitle": "Eso no es un PDF",
+      "linkedinNotPdfBody": "Guarda tu perfil de LinkedIn como PDF (Más y luego Guardar como PDF) y sube ese archivo, o pega el texto del perfil.",
+      "linkedinFailedTitle": "No pudimos leer ese PDF de LinkedIn",
+      "linkedinFailedBody": "No se cambió nada. Vuelve a probar con el archivo o pega el texto de tu perfil.",
+      "sheetWrongTypeTitle": "Eso no es una hoja de cálculo",
+      "sheetWrongTypeBody": "Sube un archivo .xlsx, .xls o .csv, o pega una oferta de empleo en el cuadro.",
+      "sheetFailedTitle": "No pudimos leer ofertas de empleo de ahí",
+      "sheetFailedBody": "No se añadió nada a la descripción del puesto. Comprueba que el archivo tenga una columna con descripciones de puestos o pega una oferta en el cuadro.",
+      "sheetNoJobsTitle": "No se encontraron ofertas de empleo",
+      "sheetNoJobsBody": "No encontramos filas con una descripción de puesto. Pega una oferta en el cuadro.",
+      "sheetLimitTitle": "Demasiadas importaciones de hojas de cálculo en esta hora",
+      "sheetLimitBody": "Las importaciones desde tu conexión llegaron al límite por hora. Vuelve a intentarlo en una hora más o menos, o pega ahora una oferta de empleo en el cuadro."
+    },
+    "limitDialog": {
+      "stillFreeTitle": "Sigue siendo gratis mientras esperas",
+      "jobs": "Buscar en la bolsa de empleo",
+      "alerts": "Recibir alertas de empleo por correo"
+    },
+    "validation": {
+      "title": "No pudimos revisar ese currículum"
+    },
+    "download": {
+      "button": "Descargar en Markdown",
+      "copy": "Copiar como texto",
+      "hint": "Guárdalo o ábrelo en Claude o ChatGPT para trabajar las correcciones.",
+      "saved": "Guardado como {{name}}.",
+      "failed": "Este navegador no guardó el archivo. Prueba con «Copiar como texto».",
+      "copied": "Copiado. Pégalo donde quieras.",
+      "copyFailed": "Este navegador bloqueó la copia. Usa «Descargar en Markdown».",
+      "md": {
+        "title": "Informe del escaneo de currículum",
+        "partial": "Falta parte de este informe porque el escaneo terminó antes. Vuelve a escanear para ver el informe completo.",
+        "scoreHeading": "Puntuación",
+        "score": "Puntuación ATS: {{score}}/100",
+        "band": "(rango probable {{low}}–{{high}})",
+        "projected": "Tras las correcciones de abajo: unos {{score}}",
+        "format": "Nota de formato: {{grade}}",
+        "strength": "Mayor fortaleza",
+        "fixFirst": "Corrige esto primero",
+        "plan": "Plan de correcciones",
+        "planMinutes": "Plan de correcciones (unos {{minutes}} min)",
+        "minutes": "~{{minutes}} min",
+        "points": "+{{points}} pts",
+        "after": "luego unos {{score}}",
+        "quickWins": "Mejoras rápidas",
+        "keywords": "Palabras clave que añadir",
+        "weakPhrases": "Frases débiles",
+        "rewrites": "Viñetas reescritas",
+        "before": "Antes",
+        "afterLabel": "Después",
+        "missing": "Secciones que faltan",
+        "more": "…y {{count}} más",
+        "empty": "El escaneo no encontró nada que listar.",
+        "footer": "Del escaneo gratis de currículum en {{site}}. Abre este archivo en Claude o ChatGPT y pide ayuda con las correcciones.",
+        "reportId": "Informe {{id}}"
+      }
+    },
+    "landing": {
+      "faqTitle": "Preguntas frecuentes"
     }
   }
 }

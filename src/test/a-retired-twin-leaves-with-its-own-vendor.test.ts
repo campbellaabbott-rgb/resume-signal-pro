@@ -35,8 +35,8 @@ if (a < 0 || z < 0) throw new Error("the orphan prune moved; re-point this test"
 const SPAN = FN.slice(a, FN.indexOf("\n  }\n", z) + "\n  }\n".length);
 const REPOINTED_103 = (JSON.parse(readFileSync(resolve(__dirname, "fixtures/board-103-catalogue-2026-11-17.json"), "utf8")) as { repointed: Array<{ from: string }> }).repointed.map((r) => r.from);
 const TWINS_104 = (JSON.parse(readFileSync(resolve(__dirname, "fixtures/board-104-manifest.json"), "utf8")) as { retiredTwinKeysAdded: string[] }).retiredTwinKeysAdded;
-/** .111's and .113's repoints add theirs after .104's (board-1219-demand-adds.json, board-1219-more-employers.json). */
-const TWINS_LATER = ["fixtures/board-1219-demand-adds.json", "fixtures/board-1219-more-employers.json"]
+/** .111's, .113's, .123's and .124's repoints add theirs after .104's (board-1219-demand-adds.json, board-1219-more-employers.json, board-1230-startup-corporate.json, board-1230-startup-corporate-r3.json). */
+const TWINS_LATER = ["fixtures/board-1219-demand-adds.json", "fixtures/board-1219-more-employers.json", "fixtures/board-1230-startup-corporate.json", "fixtures/board-1230-startup-corporate-r3.json"]
   .flatMap((f) => (JSON.parse(readFileSync(resolve(__dirname, f), "utf8")) as { retiredTwinKeysAdded: string[] }).retiredTwinKeysAdded);
 const KEYS = JSON.parse(`[${/const RETIRED_TWIN_KEYS: readonly string\[\] = \[([^\]]*)\];/.exec(FN)![1]}]`) as string[];
 

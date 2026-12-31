@@ -115,7 +115,10 @@ const PRIVATE_PREFIXES = ["/dev/", "/admin/", "/r/"];
 // /about (SEO-011b) left this list in the SEO round's integration
 // (2026-10-24): the React route and the bake's write({ path: "/about" })
 // landed together, and the honesty test below asked for it.
-const KNOWN_FALLBACK_ROUTES = ["/privacy", "/terms"];
+// /jobs/no-degree (get-found round 6): the bake writes it only once the
+// no-degree filter's client wiring (src/lib/no-degree-filter.ts) is in the
+// tree; until then the host's fallback answers it, noindex (round 2's worker).
+const KNOWN_FALLBACK_ROUTES = ["/privacy", "/terms", "/jobs/no-degree"];
 
 const PRERENDERED_PATHS = (): Set<string> => {
   const src = readFileSync(resolve(ROOT, "scripts/prerender-seo.mjs"), "utf8")
@@ -137,7 +140,13 @@ const PRERENDERED_PATHS = (): Set<string> => {
   const apiPages = /for \(const \[path, what\] of \[\s*\["\/v1", /.test(src)
     ? [...src.matchAll(/\["(\/v1(?:\/[a-z]+)?)", "/g)].map((m) => m[1])
     : [];
-  return new Set([...literal, ...landings, ...apiPages]);
+  // The demand hubs (get-found round 6) are written from their data module
+  // (`path: hub.path`), so they count only where the bake iterates them; a
+  // hub that waits on a filter not yet live is not written.
+  const hubs = /for \(const hub of armedHubs\)/.test(src) && /write\(\{\s*path: hub\.path,/.test(src)
+    ? [...readFileSync(resolve(ROOT, "src/data/demand-hubs.ts"), "utf8").matchAll(/hub\(\{ slug: "([a-z-]+)"([^\n]*)/g)].filter((m) => !m[2].includes("waitsOn")).map((m) => `/jobs/${m[1]}`)
+    : [];
+  return new Set([...literal, ...landings, ...apiPages, ...hubs]);
 };
 
 describe("every public route in the router has a prerendered page", () => {

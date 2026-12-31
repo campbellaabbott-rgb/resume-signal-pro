@@ -4,7 +4,7 @@
  * Paste a board where it should appear, and this script once per page:
  *
  *   <div class="resumebooster-jobs" data-field="healthcare" data-location="Austin, TX"></div>
- *   <script src="https://resumebooster.work/embed.js" async></script>
+ *   <script src="https://resumebooster.work/embed.js" async referrerpolicy="no-referrer"></script>
  *
  * Each div becomes its own board, so a page can carry a general board and one
  * per specialty. Settings (all optional): data-field (a board field such as
@@ -30,6 +30,30 @@
  * later (a page builder, a tab that renders on click), a div that gains the
  * class later, and a copy of a mounted div (a page builder's clone) become
  * boards too. A board taken off the page is forgotten.
+ *
+ * Version 2 (2026-12-31, get-found round 26). Code copied from the builder now
+ * ends with a credit line on the host's own page, outside the div:
+ *   <p class="resumebooster-credit" data-rb-credit="">Jobs from <a href="https://resumebooster.work/jobs?utm_source=widget&amp;utm_medium=widget&amp;utm_campaign=credit" rel="nofollow">Resume Booster</a></p>
+ * This script never hides it: an element marked data-rb-credit (or with that
+ * class) inside a div stays in view when the board takes the link's place.
+ * Every board pasted before version 2 works as it did. Two small things are
+ * added to every board, old or new, because the board's own links live in the
+ * frame and the div's links are ours: a link hidden behind a drawn board is
+ * marked nofollow (a hidden link asks for no ranking credit), and on a quiet
+ * board (a list, or a source tag) the div's links send no referrer.
+ *
+ * Version 3 (2026-12-31, get-found round 28). The copied credit's link carries
+ * a campaign tag, so a click on it is counted apart from the board's links:
+ *   https://resumebooster.work/jobs?utm_source=widget&utm_medium=widget&utm_campaign=credit
+ * (a second-chance board's: /jobs/second-chance?utm_source=partner-sc&...).
+ * A credit copied before version 3 links the bare address; this script adds
+ * the credit tags to it (utm_source "widget" for /jobs, "partner-sc" for the
+ * second-chance hub: a board's own data-source tag is not carried back onto an
+ * old credit), and only to a credit link whose address is exactly
+ * https://resumebooster.work/jobs or https://resumebooster.work/jobs/second-chance.
+ * A credit the site owner pointed elsewhere, or gave its own query, is left
+ * as written. The tag never names the page: the source is "widget" or the
+ * second-chance list's own tag, never the hostname.
  */
 (function () {
   "use strict";
@@ -56,6 +80,74 @@
   var frames = Object.create(null);
   var seq = 0;
 
+  /** Adds one token to a link's rel, keeping what is there. */
+  function addRel(a, token) {
+    try {
+      var rel = String(a.getAttribute("rel") || "").toLowerCase().split(/\s+/);
+      for (var i = 0; i < rel.length; i++) if (rel[i] === token) return;
+      a.setAttribute("rel", (a.getAttribute("rel") ? a.getAttribute("rel") + " " : "") + token);
+    } catch (e) { /* leave it */ }
+  }
+  /** The element and the links in it. */
+  function linksIn(el) {
+    var out = [];
+    if (el.tagName === "A") out.push(el);
+    var inner = el.getElementsByTagName ? el.getElementsByTagName("a") : [];
+    for (var i = 0; i < inner.length; i++) out.push(inner[i]);
+    return out;
+  }
+  /** The credit line: never hidden by this script. */
+  function isCredit(el) {
+    return el.nodeType === 1 && (el.hasAttribute("data-rb-credit") || (el.classList && el.classList.contains("resumebooster-credit")));
+  }
+
+  // Set once a quiet board mounts: from then on every credit on the page, including one drawn later, sends no referrer.
+  var anyQuiet = false;
+  function quietCredits() {
+    if (!anyQuiet || !document.querySelectorAll) return;
+    var cr = document.querySelectorAll(".resumebooster-credit, [data-rb-credit]");
+    for (var ci = 0; ci < cr.length; ci++) { var cl = linksIn(cr[ci]); for (var cj = 0; cj < cl.length; cj++) addRel(cl[cj], "noreferrer"); }
+  }
+
+  // A credit copied before version 3 links one of these addresses bare: it gets the tags the builder now copies.
+  var CREDIT_TAGS = "utm_medium=widget&utm_campaign=credit";
+  var UNTAGGED = { "/jobs": "widget", "/jobs/second-chance": "partner-sc" };
+  function tagCredits() {
+    if (!document.querySelectorAll) return;
+    var cr = document.querySelectorAll(".resumebooster-credit, [data-rb-credit]");
+    for (var ci = 0; ci < cr.length; ci++) {
+      var cl = linksIn(cr[ci]);
+      for (var cj = 0; cj < cl.length; cj++) {
+        try {
+          var href = String(cl[cj].getAttribute("href") || "");
+          var bases = ["https://resumebooster.work", ORIGIN];
+          for (var b = 0; b < bases.length; b++) {
+            var path = href.indexOf(bases[b]) === 0 ? href.slice(bases[b].length) : null;
+            if (path !== null && Object.prototype.hasOwnProperty.call(UNTAGGED, path)) {
+              cl[cj].setAttribute("href", bases[b] + path + "?utm_source=" + UNTAGGED[path] + "&" + CREDIT_TAGS);
+              break;
+            }
+          }
+        } catch (e) { /* leave it */ }
+      }
+    }
+  }
+
+  /** Whether a mutation batch added a credit (or something holding one): only then is the page looked at again. */
+  function creditAdded(records) {
+    for (var i = 0; i < records.length; i++) {
+      var nodes = records[i].addedNodes || [];
+      for (var j = 0; j < nodes.length; j++) {
+        var n = nodes[j];
+        if (n.nodeType !== 1) continue;
+        if (isCredit(n) || (n.querySelector && n.querySelector(".resumebooster-credit, [data-rb-credit]"))) return true;
+        // A link put into a credit that was already there (a page builder filling it in later).
+        if (n.closest && n.closest(".resumebooster-credit, [data-rb-credit]")) return true;
+      }
+    }
+    return false;
+  }
+
   function host() {
     try { return String(w.location.hostname || "").toLowerCase().slice(0, 253); } catch (e) { return ""; }
   }
@@ -78,6 +170,15 @@
     var listed = div.hasAttribute("data-list");
     var quiet = listed || !!div.getAttribute("data-source");
     var h = quiet ? "" : host();
+    // A quiet board's own links (the fallback, a credit moved inside) send no referrer either.
+    // So does every credit line on the page (it sits outside the div): a board made quiet by hand after copying
+    // a general board's code would otherwise keep a credit that names the page when clicked.
+    if (quiet) {
+      var ql = div.getElementsByTagName("a");
+      for (var qi = 0; qi < ql.length; qi++) addRel(ql[qi], "noreferrer");
+      anyQuiet = true;
+      quietCredits();
+    }
     // The theme is always said, so the frame's first paint is already in it (the site's own default is dark).
     qs.push("theme=" + (String(div.getAttribute("data-theme") || "").toLowerCase() === "dark" ? "dark" : "light"));
     if (h) qs.push("host=" + encodeURIComponent(h));
@@ -150,8 +251,13 @@
     if (div) {
       div.removeAttribute("data-rb-slow");
       for (var c = div.firstChild; c; c = c.nextSibling) {
-        if (c === f) continue;
-        if (c.nodeType === 1) { c.setAttribute("hidden", ""); c.style.display = "none"; c.setAttribute("data-rb-fallback", ""); }
+        if (c === f || isCredit(c)) continue;
+        if (c.nodeType === 1) {
+          c.setAttribute("hidden", ""); c.style.display = "none"; c.setAttribute("data-rb-fallback", "");
+          // Out of view now: a link here asks for no ranking credit.
+          var hl = linksIn(c);
+          for (var li = 0; li < hl.length; li++) addRel(hl[li], "nofollow");
+        }
         else if (c.nodeType === 3 && /\S/.test(c.nodeValue || "")) {
           // Bare text (no element to hide) goes into one, hidden the same way.
           var span = document.createElement("span");
@@ -166,6 +272,8 @@
   function scan() {
     var list = document.getElementsByClassName(CLASS);
     for (var i = 0; i < list.length; i++) mount(list[i]);
+    quietCredits();
+    tagCredits();
   }
 
   w.addEventListener("message", function (e) {
@@ -209,6 +317,8 @@
       }
     }
     if (removed) prune();
+    quietCredits();
+    if (creditAdded(records)) tagCredits();
   }
   var watcher = null;
   function watch() {

@@ -8,6 +8,209 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.128
+
+Free jobs search, round 7, 2026-12-31 (feat/1230-free-jobs-search-r7), on .127. No migration. Plan row 6 (BUILD):
+"Ashby tokens with spaces + company-page key = source+token".
+- New JobSource field `board`: the board's own name on its hiring system, set only when another entry already carries
+  that name as a token. Such a board is catalogued under the source-scoped company key `${board}-${source}` (its posting
+  ids, company page /jobs/company/<key>, dedupe and orphan prune), and every Greenhouse, Lever, Ashby, BambooHR and
+  JazzHR reader asks the vendor for vendorBoard(s) (normalize.ts; n2069): listUrl, both normalizers' apply links, the
+  live check, the detail read, the description hop, the posted backfill, application questions, jazzhrHost and
+  id-resolve's link index. No carried board has `board`, so every carried read, token and company URL is as it was
+  (.128 with its 16 appends undone is .127 byte for byte; src/test/board-1230/as127.ts). The collision list
+  (src/lib/board-collisions.ts) stays the same 137 tokens: a scoped board never makes the carried employer's page a
+  collision page.
+- 16 boards appended after Techstra Solutions (.127's last), 313 open / 79 in the 30-day window at the re-read: the 12
+  held only for a token collision (REGENT Craft, Modus Digital, System1 Group, Pivotal Life Sciences, RPM Freight Systems,
+  Apollo.io, Forvis Mazars Germany, Momentic, Weave Communications, Greenpeace USA, Motion Applied, Verto Education) as
+  object rows with `board`, and the 4 Ashby boards named with a space (Protex AI, Trexo Robotics, Kobalt Labs, Ricursive
+  Intelligence) as a new packed literal (the list request has sent the space URL-encoded since .104). 45,179 -> 45,195
+  boards (src/test/fixtures/board-1230-free-jobs-search-r7.json).
+- Each was re-read once live on 2026-12-31 (one reader per vendor host, >= 1.5 s apart, 22 reads 200, 1 404, no 429 or
+  challenge). Left out for the owner: ashby:nectar (it is the carried Nectar Social's board under a new name; the old name
+  answered 404), to be carried as `board: "nectar"` on the existing ashby:nectar-social row.
+- layoff-filings ships the byte-identical copy as 2026-12-30.7. board-collisions and the Workday multi-site list
+  regenerate unchanged, so agent-mcp does not move. Known gap (review M1/L1, not in this build: the fix moves
+  _shared/application-form.ts and agent-mcp/job-link.ts, so agent-mcp's FN_BUILD in agent-mcp/index.ts, which another
+  claim holds): the shared application-form reader asks Greenhouse/BambooHR for the scoped key, so for the 2 Greenhouse
+  and 4 BambooHR scoped boards public-api /v1 and agent-mcp apply_myself say no form could be read; agent-mcp's
+  job-link turns a pasted Ashby/Greenhouse link of a scoped board into the unscoped id (not found). Seekers still
+  apply through each posting's own link; no carried board is affected. scripts/discovery/ats-move-detector.mjs reads
+  `board ?? token`; scripts/verify-all.mjs (held by another claim) still dedupes on the token.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzzz-freejobs1230r7.sh (FJ7-0..FJ7-6, FJ7-x); set
+  VDFJ7_DEPLOYED_AT to the paste time. FJ7-4 checks status's catalogDigest is .128's (7519a1e69c38323c); FJ7-6 checks no
+  scoped board's rows appear on the bare token's page.
+- Upload tally (job-board/** + _shared/**): 4,284,556 -> 4,286,788 bytes (+2,232), 153,212 under the 4,440,000 trigger.
+
+## 2026-09-09.127
+
+Free jobs search, round 6, 2026-12-31 (feat/1230-free-jobs-search-r6), on .126. No migration. Owner 2026-12-30: add every
+board readable without permission ("I want jobs added assume you have space").
+- 356 boards appended after Metric Search (.126's last), so no board's place moves: H-1B LCA (FY2024-FY2025) and PERM
+  filers' own boards found by round 5 (US Department of Labor disclosure files, public domain), on cleared vendors only:
+  Greenhouse 88 (944 open / 349 in the 30-day window), Ashby 43 (391 / 170), Lever 34 (217 / 57), JazzHR 107 (1,208
+  open, undated) and BambooHR 84 (441, undated). 3,201 open, 576 in the window at the re-read; 45 dated boards had none
+  in the window and serve nothing until they post. 44,823 -> 45,179 boards (src/test/fixtures/board-1230-free-jobs-search-r6.json).
+- Packed in .126's raw-separator form; E-gineering and Techstra Solutions (staffing firms) last as object rows with the
+  agency label (catalogue agencies 168 -> 170). Sahaj Software and The Behavioural Insights Team ride Greenhouse's EU host
+  (eu~ tokens), as Virgin Active and Nesta do.
+- Each board was re-read once live on 2026-12-31 (one reader per vendor host, >= 1.1 s apart, every list read 200, no 429 or
+  challenge; two first tries at a mistyped Greenhouse EU API host did not resolve, the retries on boards.eu.greenhouse.io
+  read 200); the same-day-share and no-real-roles checks passed again and none went dark. Left out for the owner:
+  Warner Music Group's Lever board (lever:wmg; the employer of the carried Workday WMG sites), Iron Bow Technologies
+  (greenhouse:ironbowtechnologies; every apply link is on a HubSpot sandbox site) and round 5's 25 bulk re-publish boards. Nothing repointed, renamed or removed; RETIRED_TWIN_KEYS unchanged.
+- layoff-filings ships the byte-identical copy as 2026-12-30.6. board-collisions and the Workday multi-site list
+  regenerate unchanged, so agent-mcp does not move.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzz-freejobs1230r6.sh (FJ6-0..FJ6-5, FJ6-x); set
+  VDFJ6_DEPLOYED_AT to the paste time. FJ6-4 checks status's catalogDigest is .127's (924be033da6eb7d3); FJ6-3 refuses sandbox/staging apply hosts.
+- Upload tally (job-board/** + _shared/**): 4,273,946 -> 4,284,556 bytes (+10,610, ~30 B a board), 155,444 under the
+  4,440,000 trigger.
+
+## 2026-09-09.126
+
+Free jobs search, round 4, 2026-12-31 (feat/1230-free-jobs-search-r4), on .125. No migration. Room, not boards: the owner
+asked for every permission-free board ("I want jobs added assume you have space") and the upload stood 34,994 B under the
+4,440,000 trigger after .125.
+- sources.ts REPACKED A FOURTH TIME, FORM ONLY: the 451 packed literals (44,272 boards) are template literals, one board
+  a line, a raw line break ending a record and a raw U+000B ending a field, where .125 wrote the escapes `\n` and `\v`.
+  3 bytes a board: sources.ts 1,888,596 -> 1,756,838 B (-131,758). The `u` decoder is unchanged and runs once at module load, as
+  before (about 21 ms under Deno for both spellings). Characters an editor or a line tool could change are escaped: tabs,
+  NBSP, C1 controls, a space ending a line, a line opening with `*` or `/`. `u` now throws at module load on a record that
+  is not name, vendor index, token, so a bundle whose raw separators were altered cannot boot (it would otherwise read
+  every token as an orphan and prune). eslint.config.js skips templates for no-irregular-whitespace in the two files.
+- The catalogue is .125's byte for byte: JSON.stringify(JOB_SOURCES) hashes to .125's dump (sha256 4560086d...), the
+  shared text reader (src/test/helpers/catalog.ts) reads every board and field as the module builds them, and
+  build-version-guard's catalogSize 44,823 and catalogHash 4be904129e963e68 (.125 as amended by f34d2b73b, Essensys) are unchanged
+  (src/test/board-1230/the-catalogue-packs-its-separators-raw.test.ts).
+- status gains catalogDigest (the first 16 hex of that sha256, once an isolate, on status reads only), so a deploy can
+  show it decoded the raw separators to the same boards.
+- layoff-filings ships the byte-identical copy as 2026-12-30.5. agent-mcp unchanged (board-collisions regenerates the same).
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzz-freejobs1230r4.sh (FJ4-0..FJ4-3). FJ4-2 FAIL = the platform
+  changed the raw characters: redeploy .125 and stop.
+- Upload tally (job-board/** + _shared/**): 4,273,946 bytes (-131,060 against .125's 4,405,006), 166,054 under the 4,440,000 trigger. layoff-filings local graph 2,336,897 -> 2,205,354 B.
+
+## 2026-09-09.125
+
+Free jobs search, round 3, 2026-12-31 (feat/1230-free-jobs-search-r3), on .124. No migration. Owner 2026-12-30: add every
+board readable without permission, "I want jobs added assume you have space". Round 2
+(~/.config/resumebooster/free-jobs-search-1230/round2/round2.md) worked 6,183 more names of the UK register of licensed
+sponsors (OGL v3) to 48 uncarried boards on cleared vendors; round 3 re-read each once live on 2026-12-31
+(src/test/fixtures/board-1230-free-jobs-search-r3.json; vendor public APIs and the vendors' public board pages, Virgin
+Active and Nesta on both Greenhouse hosts; no 429 or challenge) and ships all 48.
+Catalogue only: sources.ts and this constant. 44,775 -> 44,823 boards.
+- 48 boards appended after EAB: 9 Greenhouse, 12 Ashby, 4 Lever, 10 JazzHR, 13 BambooHR. 783 open at the read; 214 in the
+  30-day window on the dated feeds (592 open there); 191 open on the undated JazzHR and BambooHR lists, which serve on
+  their first-seen date. 3 dated boards (Hyperscience, Fnatic, LionTree) had no role in the window: they serve nothing
+  until they post again. Largest: Virgin Active (155 open / 67 in window), JFrog, Kaluza, Global Relay, Sitecore, Tekion.
+- Virgin Active and Nesta live on Greenhouse's EU host (job-boards.eu.greenhouse.io): they are carried as
+  greenhouse:eu~virginactivelimited and greenhouse:eu~nesta, like the catalogue's other EU boards (the US API answered
+  with the same posting ids, but the eu~ form is the one the reader and the posting-page fallback expect).
+- Metric Search is a recruitment agency: it is the one object-literal row, with agency: true, and comes last (the
+  catalogue's agencies: 167 -> 168). 2 of its 9 postings are stale 'Summer 2024' roles; its BambooHR list is undated, so
+  they serve on their first-seen date until the agency takes them down.
+- Round 2's two new checks ran on every dated board: no add is a bulk re-publish (no day holds more than half of a board
+  of 3+ postings; each board's largest same-day share is in the fixture) and none is general/speculative applications
+  only. Round 2's two bulk re-publishes, Noventiq and Consilio, are NOT added and wait for the owner (EAB was added in
+  .124 on the owner's word; that is not extended without asking).
+- Names hand-checked: legal suffixes dropped (STARLIMS, Tait & Associates, Panterra Global, Guaranty Trust Bank (UK),
+  Torrent Pharma UK), casing (EquiLend, JERA Nex, essensys), namesakes (Columbus Global, not the carried Columbus State/Hospice;
+  Tait & Associates is the US firm, not the register's Tait Europe; Retail Insight is not greenhouse:retailinsights;
+  JERA Nex is not recruitee:jeranexbp, the JERA Nex bp joint venture).
+- Nothing repointed, renamed or removed; RETIRED_TWIN_KEYS unchanged. board-collisions.ts regenerates unchanged (no new
+  shared token), so agent-mcp needs nothing. employer-aliases unchanged. Older catalogue tests see .124 through
+  src/test/board-1230/as124.ts (cuts the 48 appends; the new test checks .124's catalogue fingerprint).
+- layoff-filings ships the catalogue copy as 2026-12-30.4.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzz-freejobs1230r3.sh (FJ3-0..FJ3-3); set VDFJ3_DEPLOYED_AT to
+  the paste time so FJ3-2 judges after 48 h.
+- Upload tally: 4,405,006 bytes (+1,565 over .124's 4,403,441), 34,994 under the 4,440,000 trigger.
+
+## 2026-09-09.124
+
+Startup + corporate jobs, round 3, 2026-12-30 (feat/1230-startup-corporate-r3), on .123. No migration. Owner 2026-12-30:
+"We need to add more startup and corporate jobs", only jobs that don't need permission, and "I want jobs added assume
+you have space". Round 2b (~/.config/resumebooster/startup-corporate-1230/round2b/round2b.md) resolved three open
+registers (the YC directory, the DOL LCA disclosure FY26 Q4, the UK register of licensed sponsors) to 165 uncarried
+boards; round 3 ships the ones on cleared vendors after one live re-read each on 2026-12-30
+(src/test/fixtures/board-1230-startup-corporate-r3.json; vendor public APIs only, no 429 or challenge). Catalogue only:
+sources.ts, one RETIRED_TWIN_KEYS key and this constant. 44,634 -> 44,775 boards.
+- 141 boards appended after Instinct Science: 33 Greenhouse, 93 Ashby, 9 Lever, 4 JazzHR, 2 BambooHR. 1,758 open at the
+  read; 523 in the 30-day window on the dated feeds (1,679 open there); 79 open on the undated JazzHR and BambooHR lists,
+  which serve on their first-seen date as every carried board on those vendors does. 55 dated boards had no role in the
+  window at the read: they serve nothing until they post again (the board drops roles past FRESH_WINDOW_DAYS). Largest:
+  BTG Pactual (its main board; the catalogue had only its LA and Chile boards, no title overlaps), SolarWinds, DDN,
+  Relling, Tria Federal, OpenArt AI, Viridian Therapeutics, QuinStreet, E Tech Group, Atlas Air, FNS, Microsoft AI.
+  Names hand-checked: legal suffixes dropped (Viridian Therapeutics, OCMI, CelLink, JITX, ...), DDN (its own name), Luciq
+  (the register row was cut mid-name), Tau Motors, ActiveOps, Cibo Vita, Courtyard.io, Vega Claims (vegaclaims.com;
+  ashby:vega is a different Vega) and Luminate (greenhouse:luminate is Luminate the music-data company, luminatedata.com,
+  not the Luminate Medical the register named). Forge Critical (ashby:forge) is Forge Critical's board; the register's
+  Lever AI Inc. dba Forge only embeds it, so no register filing belongs to it.
+- One board follows its employer in place: Squire Technologies (lever:getsquire, a 404 board page with no postings ->
+  ashby:getsquire, which getsquire.com links). The token stays, so lever:getsquire joins RETIRED_TWIN_KEYS.
+- Not added, each with its reason in the fixture's notAdded (no board was left out for bytes): the 14 UKG and 4 Breezy
+  boards (AT RISK in the 2026-11-16 legal ledger; owner rule 2026-12-30); 4 Ashby tokens with a space (round-6 reader
+  fix); Forvis Mazars and Momentic (their tokens are other employers' on another vendor; company pages are keyed by
+  token, round 6).
+- EAB (greenhouse:eab, the last append; 35 open, 35 in the window) is added WITH A NOTE (owner 2026-12-30): on
+  2026-12-30, 29 of its 35 postings carried one first_published day (2026-12-08), which looks like a bulk re-publish, so
+  their dates may be the re-publish day, not the original posting day. The catalogue has no per-board re-dated flag
+  (AGE_UNDATED_VENDORS is vendor-wide and only sizes age bands), so the note lives in sources.ts's comment, the fixture's
+  datesNote and round3.md; the board serves those roles on first_published and they leave the window together ~2027-01-07.
+  The Weave repoint is NOT made: greenhouse:weave still lists two roles first published 2026-12-26, likely a different
+  Weave, so ashby:weave would share its token (round 6).
+- board-collisions.ts regenerates unchanged (no new shared token), so agent-mcp needs nothing. employer-aliases unchanged.
+- layoff-filings ships the catalogue copy as 2026-12-30.3.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzz-startup1230r3.sh (SC3-0..SC3-4); set VDSC3_DEPLOYED_AT to the
+  paste time so SC3-2/SC3-4 judge after 48 h.
+- Upload tally: 4,403,441 bytes (+4,127 over .123's 4,399,314), 36,559 under the 4,440,000 trigger.
+
+## 2026-09-09.123
+
+Startup + corporate jobs, round 2, 2026-12-30 (feat/1230-startup-corporate-r2), on .122. No migration. Owner 2026-12-30:
+"We need to add more startup and corporate jobs". Round 1 (~/.config/resumebooster/startup-corporate-1230/round1.md)
+resolved 1,303 listed employers to the board their own careers page links; every change here was re-read once on
+2026-12-30 (src/test/fixtures/board-1230-startup-corporate.json). Catalogue only: sources.ts, and in index.ts the twin
+keys, the renamed tokens, NAME_SYNC_VERSION 9 and this constant. 44,628 -> 44,634 boards.
+- 17 boards appended after Parkland Health: NinjaOne, Amwins, Emplifi (main board; the catalogue had only Emplifi FR),
+  Meru Health (Greenhouse); Letter AI, Within (within.ai; greenhouse:agencywithin is a different firm), Vitable Health,
+  Freshpaint, Nous Research, Ineffable Intelligence, Verge Labs, Wabi (Ashby); Kavak (its Lever engineering board; its
+  main board is Workday, not read), VergeSense (Lever); Align Technology (Pinpoint, jobs.aligntech.com); Healthpeak
+  Properties, Instinct Science (JazzHR). 567 open: 320 on the dated feeds, 124 of them in the 30-day window, and 247 on
+  the undated Pinpoint and JazzHR lists, which serve on their first-seen date as every carried board on those vendors does.
+- Not added: Rentokil Initial and Wynn Resorts on SmartRecruiters (317 open, 167 in the window). SmartRecruiters is AT RISK
+  in the 2026-11-16 legal ledger (counsel), the owner excluded it on 2026-12-19, and the owner's rule of 2026-12-30 is jobs
+  that don't need permission.
+- Personio's own board is NOT added: 50 of its 69 postings carry createdAt 2026-12-03 (a bulk re-date), and the
+  Personio reader stores createdAt as the posting date, so older roles would be served as new and age out together.
+- Five boards follow their employer in place (the employer's own careers page links the new board): Doctolib
+  (Greenhouse 404 -> Ashby), CaptivateIQ (Lever empty -> Ashby), Gigs (Greenhouse 404 -> Ashby), Noom US -> Noom
+  (Greenhouse noomgrowth empty -> Ashby noom-inc) and Snyk (Workday snyk~wd103~External -> Ashby snyk; snyk.io's job list
+  links only jobs.ashbyhq.com/Snyk, Workday not read). 188 open, 78 in the window. greenhouse:doctolib,
+  lever:captivateiq and greenhouse:gigs keep their token, so they join RETIRED_TWIN_KEYS (the bootstrap lane seeds them
+  first); Noom's and Snyk's tokens change, so the orphan prune takes the old tokens' rows. New ids, so no tombstone or
+  re-date interaction (Ashby re-dates only under its own ids).
+- Eleven dead boards leave: Cursor, Seismic (Ashby 404), Abnormal, Apollo.io, Aiven, Automattic Careers (Greenhouse
+  404), MetLife, Bolt (Lever 404), and the iCIMS hosts of Aon (redirects to aon.com), Constellation Energy (a
+  site-update page) and PPL (an error page). No other entry carries their tokens, so the pass-end orphan prune closes
+  their rows (logged as untracked). The catalogue still grows, so the high-water never blocks that prune. CURSOR
+  SHIFT: each board after the first pruned one (index 882) moves up at most 11 places, so the lap in flight skips or
+  repeats at most 11 boards once.
+- Three namesakes are renamed (RENAMED_TOKENS, NAME_SYNC_VERSION 8 -> 9, so the name lane renames stored rows):
+  oracle fa-ewlx-saasfaprod1~ocs~CX_2 "Vodafone" -> "Vodafone Australia" (all its roles are Australian stores),
+  ashby pylon "Pylon" -> "Pylon Lending" (its board's website is pylonlending.com), workday idex~wd3 "Idex" ->
+  "Idex (France)" (the French energy group, not IDEX Corporation). workday american~wd1~AU "American" is not AIG but
+  its employer was not confirmed (Workday not read; american.edu answered 403), so it keeps its name.
+- Apollo.io's dead Greenhouse board is pruned, not repointed: it now posts on Ashby "apollo" (28 open, 10 in the window),
+  but pinpoint:apollo, a different employer, already carries that token and company pages are keyed by token alone.
+  It waits for the source+token company scope.
+- employer-aliases.ts: the aoncorporation alias (to the pruned jobs.aon.com) is removed, so "Aon Corporation" no longer
+  routes to a board with no rows; the idex alias is named "Idex (France)".
+- layoff-filings ships both copies (catalogue and aliases) as 2026-12-30.2. No vendor is new, so nl-search, public-api, agent-mcp and
+  job-fit need nothing.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzz-startup1230.sh (SC2-0..SC2-5); set VDSC2_DEPLOYED_AT to the
+  paste time so SC2-4/SC2-5 judge after 48 h.
+- Upload tally: 4,399,314 bytes (+337), 40,686 under the 4,440,000 trigger.
+
 ## 2026-09-09.122
 
 Free jobs, round 4, 2026-12-30 (feat/1230-free-jobs-r4), on .121. No migration.
@@ -504,7 +707,7 @@ Ships:
 - Through _shared/model-spend-gate.ts only, one S9-001 line: analyze-linkedin-profile, application-fit, free-keyword-scan, free-keyword-scan-stream, generate-application-answers, generate-apply-package, generate-ats-defense, generate-career-path, generate-career-snapshot, generate-cover-letter, generate-cover-letter-stream, generate-elevator-pitch, generate-freelance-boost, generate-graduate-gameplan, generate-interview-coach, generate-keyword-fix, generate-premium-package, generate-premium-package-stream, generate-product-preview, generate-recruiter-view, generate-resume-roast, generate-summary, generate-tailored-resume, import-freelance-profile, job-fit, nl-search, parse-resume-structured, test-ai-fallback.
 - Fourteen migrations, 20261103100000 to 20261103240000.
 - A frontend publish, which the merge into main makes by itself.
-- Generate the deploy message over the whole branch at the merge commit (scripts/deploy-ledger.mjs --message). On the merge day src/config/seller.ts PRIVACY_LAST_UPDATED must read that day (UTC), or the ledger refuses the message; it reads 2026-12-30 now. Plan the merge and the paste for that UTC day: past it, another date commit must land before the message can be made, while the pages are already public.
+- Generate the deploy message over the whole branch at the merge commit (scripts/deploy-ledger.mjs --message). On the merge day src/config/seller.ts PRIVACY_LAST_UPDATED must read that day (UTC), or the ledger refuses the message; it reads 2026-12-31 now. Plan the merge and the paste for that UTC day: past it, another date commit must land before the message can be made, while the pages are already public.
 
 APPLY ORDER. All fourteen go in step 1, before the functions, in filename order. None waits for a function.
 - 20261103100000 an affiliate buying under an alias of their own address earns nothing.

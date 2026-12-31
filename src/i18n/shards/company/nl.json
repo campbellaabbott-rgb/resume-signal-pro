@@ -369,6 +369,28 @@
       "showAll_one": "De {{n}} oudere vacature tonen",
       "showAll_other": "Alle {{n}} oudere vacatures tonen",
       "linkTitle": "Opent de vacature op de site van de werkgever"
+    },
+    "letterPage": {
+      "otherLabel": "{{digits}} en overige",
+      "title": "Bedrijven met {{letter}}: {{n}} met openstaande vacatures",
+      "description": "De {{n}} bedrijven waarvan de naam met {{letter}} begint, elk met een eigen pagina met de vacatures uit hun eigen sollicitatiesysteem.",
+      "descriptionOther": "De {{n}} bedrijven waarvan de naam met een cijfer of ander teken begint, elk met een eigen pagina met de vacatures uit hun eigen sollicitatiesysteem.",
+      "h1": "Bedrijven met {{letter}}",
+      "intro": "{{n}} bedrijven met een eigen pagina staan onder {{letter}}. Elke pagina toont de openstaande vacatures van de werkgever, gelezen uit het sollicitatiesysteem dat ze publiceerde; getoonde aantallen zijn geteld op {{day}}.",
+      "introUndated": "{{n}} bedrijven met een eigen pagina staan onder {{letter}}. Elke pagina toont de openstaande vacatures van de werkgever, gelezen uit het sollicitatiesysteem dat ze publiceerde.",
+      "crumbHome": "Home",
+      "crumbCompanies": "Bedrijven",
+      "otherLetters": "Andere letters",
+      "back": "Elk bedrijf met een eigen pagina, in de bedrijvenindex",
+      "kindAgency": "een uitzendbureau",
+      "kindFederal": "de federale vacaturesite",
+      "openRoles_one": "{{figure}} vacature",
+      "openRoles_other": "{{figure}} vacatures",
+      "loading": "De lijst wordt gelezen…",
+      "noPage": "Er staan te weinig bedrijven onder {{letter}} voor een eigen pagina; ze staan in de bedrijvenindex.",
+      "seeAll": "Alle {{figure}} bedrijven onder {{letter}}",
+      "navLabel": "Bedrijven A–Z",
+      "readFailed": "De lijst kon nu niet worden gelezen; elk bedrijf met een eigen pagina staat in de bedrijvenindex."
     }
   }
 }

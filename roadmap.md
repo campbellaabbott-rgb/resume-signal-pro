@@ -1,3 +1,12 @@
+# Deployment checklist 1cc38f146 — 2026-12-31
+- [x] Checkout started exactly at 1cc38f1461b2ee5a509fa0386f7058dcbb37a475; no ledger re-run needed.
+- [x] Applied all fifteen initial migrations individually in the requested order as drizzle 0308–0322. Applied the gated remote-title migration as 0323 only after verifying job-board.2026-09-09.126. All sixteen copies are byte-identical to their source files. Never-apply files untouched.
+- [x] Deployed all twenty-eight requested functions; each live OPTIONS returned the exact requested x-fn-build. Stripe webhook returned 405 with its correct marker; the other twenty-seven returned 200.
+- [x] Fresh security scan completed with five warnings, two informational findings, and no critical findings in that scan. Publishing separately reports the older critical paid pitch-writing finding, left unchanged.
+- [x] Frontend publishing requested for resumebooster.work.
+- [x] Published homepage answers HTTP 200 and data-commit-sha 1cc38f1461b2ee5a509fa0386f7058dcbb37a475. /build.json remains HTTP 200 with sha null. Private analytics tables deny anon/member reads; analytics-dashboard and get-account-data refuse unauthenticated requests with 401. Latest preview build OK.
+- [x] Selected existing regression checks passed: 237 tests across 22 files, covering analytics accuracy, landing paths and weekly comparisons, account activity privacy and deletion, degree requirements, employer outlook, and bundled catalogue parity.
+
 # Deployment checklist 98f6c2d29 — 2026-12-27
 - [x] Checkout is exactly 98f6c2d294f092258be9dd47918101508d0be64c and clean; no ledger re-run needed. No migrations applied; all never-apply files untouched.
 - [x] Fresh security scan completed at 18:59:08 UTC with five warnings and two informational findings, and no critical findings in that scan. Publishing still reports the older critical paid pitch-writing finding, left open and unchanged.

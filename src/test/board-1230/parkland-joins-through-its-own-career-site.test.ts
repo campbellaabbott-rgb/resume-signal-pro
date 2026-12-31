@@ -23,6 +23,11 @@ import { JOB_SOURCES } from "../../../supabase/functions/job-board/sources";
 import { JOB_SOURCES as COPY } from "../../../supabase/functions/layoff-filings/board-sources";
 import { BOARD_VENDORS } from "../../../supabase/functions/_shared/board-domains";
 import { rawItemCount } from "../../../supabase/functions/job-board/vendor-canary";
+import { as122 } from "./as122";
+import { as123 } from "./as123";
+import { as124 } from "./as124";
+import { as126 } from "./as126";
+import { as127 } from "./as127";
 
 type Page = { page: number; pageSize: number; totalCount: number; results: AppvaultJob[] };
 const FX = JSON.parse(readFileSync(resolve(__dirname, "../fixtures/appvault-parkland-2026-12-30.json"), "utf8")) as {
@@ -51,8 +56,9 @@ describe("the catalogue carries Parkland Health once, on its own host", () => {
   it("appends one board after .121's last, in both copies, on a vendor the board's filters know", () => {
     expect(BOARD).toBeDefined();
     expect(BOARD.name).toBe("Parkland Health");
-    expect(JOB_SOURCES.at(-1)).toBe(BOARD);
-    expect(JOB_SOURCES.at(-2)?.token).toBe("townncountryvet");
+    // .123 and .124 append after it (as122 and as123 undo those rounds), so it is the last board of the catalogue .122 describes.
+    expect(as122(as123(as124(as126(as127(JOB_SOURCES))))).at(-1)).toEqual(BOARD);
+    expect(as122(as123(as124(as126(as127(JOB_SOURCES))))).at(-2)?.token).toBe("townncountryvet");
     expect(JOB_SOURCES.filter((s) => s.source === "appvault")).toHaveLength(1);
     expect(JOB_SOURCES.filter((s) => /^parkland\b/i.test(s.name))).toHaveLength(1);
     expect(COPY.map((s) => `${s.source}:${s.token}`)).toEqual(JOB_SOURCES.map((s) => `${s.source}:${s.token}`));

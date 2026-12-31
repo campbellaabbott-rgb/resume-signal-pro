@@ -39,11 +39,13 @@
 /** Every path pattern in src/App.tsx's router, "*" excluded. */
 export const ROUTES = [
   "/", "/auth", "/account", "/agent", "/shortlist", "/success", "/product-success", "/payment-failed",
-  "/terms", "/jobs", "/jobs/field/:category", "/jobs/company/:companyToken",
+  "/terms", "/jobs", "/jobs/remote", "/jobs/entry-level", "/jobs/part-time", "/jobs/second-chance", "/jobs/no-degree",
+  "/jobs/remote/:city", "/jobs/entry-level/:city", "/jobs/part-time/:city", "/jobs/second-chance/:city",
+  "/jobs/field/:category", "/jobs/field/:category/:city", "/jobs/in/:city", "/jobs/in/:city/:town", "/jobs/company/:companyToken",
   "/jobs/posting/:source/:token/:key", "/jobs/posting/:id", "/explore", "/ghost-job-index",
   "/entry-level-index", "/hiring-trends", "/data-api", "/agents", "/agents/pass", "/oauth/consent",
   "/mcp", "/docs", "/docs/mcp", "/pay-transparency", "/privacy", "/pricing", "/methodology", "/about", "/v1",
-  "/companies", "/affiliates", "/market-pulse/confirm", "/fix-plan/confirm", "/email/unsubscribe",
+  "/companies", "/companies/:letter", "/affiliates", "/market-pulse/confirm", "/fix-plan/confirm", "/email/unsubscribe",
   "/job-alerts", "/job-board-widget", "/embed/jobs", "/alerts/confirm", "/r/:code",
   "/dev/checkout-test", "/analytics", "/errors", "/admin/claims", "/admin/analytics",
   "/health-check", "/scan-metrics", "/trust", "/builder", "/changelog", "/freelance-boost",
@@ -68,6 +70,72 @@ export const FIELD_SLUGS = [
   "security", "admin",
 ];
 
+/**
+ * The "<field> jobs in <city>" pages /jobs/field/:category/:city draws
+ * (get-found round 5): FIELD_CITY_FIELDS x FIELD_CITY_METROS slugs of
+ * src/data/field-city-landers.ts, mirrored (the unknown-addresses test holds
+ * them equal). FieldCityJobs draws the not-found page at any other pair.
+ */
+export const FIELD_CITY_FIELDS = ["healthcare", "engineering", "operations", "finance", "data_ai", "design"];
+export const FIELD_CITY_METRO_SLUGS = [
+  "new-york-ny", "los-angeles-ca", "chicago-il", "houston-tx", "phoenix-az", "dallas-tx",
+  "atlanta-ga", "boston-ma", "seattle-wa", "austin-tx", "denver-co", "san-francisco-ca",
+];
+
+/**
+ * The city pages /jobs/in/:city draws (get-found rounds 16-17, 58): CITY_PAGE_SLUGS of
+ * src/data/city-pages.ts, mirrored (the unknown-addresses test holds them
+ * equal). CityJobs draws the not-found page at any other city.
+ */
+export const CITY_PAGE_SLUGS = [
+  "new-york-ny", "los-angeles-ca", "chicago-il", "houston-tx", "phoenix-az", "dallas-tx",
+  "atlanta-ga", "boston-ma", "seattle-wa", "austin-tx", "denver-co", "san-francisco-ca",
+  "nashville-tn", "charlotte-nc", "san-diego-ca", "miami-fl", "philadelphia-pa", "pittsburgh-pa",
+  "san-jose-ca", "raleigh-nc", "minneapolis-mn", "detroit-mi",
+  // get-found round 17
+  "washington-dc", "las-vegas-nv", "san-antonio-tx", "columbus-oh", "indianapolis-in", "tampa-fl",
+  "cincinnati-oh", "orlando-fl", "louisville-ky", "richmond-va", "fort-worth-tx", "jacksonville-fl",
+  "portland-or", "tucson-az", "omaha-ne", "salt-lake-city-ut", "st-louis-mo", "memphis-tn",
+  "oklahoma-city-ok", "santa-clara-ca", "kansas-city-mo", "albuquerque-nm", "milwaukee-wi", "plano-tx",
+  "baltimore-md", "boise-id", "birmingham-al", "sacramento-ca", "irving-tx", "cleveland-oh",
+  "irvine-ca", "sunnyvale-ca", "hartford-ct", "new-orleans-la", "durham-nc", "buffalo-ny",
+];
+
+/**
+ * The town pages /jobs/in/:city/:town draws (get-found round 19, 12): TOWN_PAGE_SLUGS
+ * of src/data/town-pages.ts ("<metro slug>/<town slug>"), mirrored (the round 19 test
+ * holds them equal). TownJobs draws the not-found page at any other pair.
+ */
+export const TOWN_PAGE_SLUGS = [
+  "washington-dc/arlington-va", "washington-dc/mclean-va", "phoenix-az/scottsdale-az", "boston-ma/cambridge-ma",
+  "phoenix-az/tempe-az", "washington-dc/reston-va", "denver-co/aurora-co", "washington-dc/bethesda-md",
+  "san-jose-ca/palo-alto-ca", "los-angeles-ca/long-beach-ca", "phoenix-az/chandler-az", "seattle-wa/bellevue-wa",
+];
+
+/**
+ * The city x hub pages /jobs/<hub>/:city draws (get-found round 20, 26): CITY_HUB_PAGE_SLUGS
+ * of src/data/city-hub-pages.ts ("<hub>/<city slug>"), mirrored (the round 20 test holds
+ * them equal). CityHubJobs draws the not-found page at any other pair.
+ */
+export const CITY_HUB_PAGE_SLUGS = [
+  "remote/chicago-il", "remote/new-york-ny", "remote/dallas-tx", "remote/atlanta-ga",
+  "remote/austin-tx", "remote/san-francisco-ca", "remote/washington-dc", "remote/houston-tx",
+  "remote/denver-co", "entry-level/chicago-il", "entry-level/new-york-ny", "entry-level/austin-tx",
+  "entry-level/houston-tx", "entry-level/denver-co", "entry-level/dallas-tx", "entry-level/atlanta-ga",
+  "entry-level/san-francisco-ca", "entry-level/washington-dc", "part-time/chicago-il", "part-time/austin-tx",
+  "second-chance/new-york-ny", "second-chance/chicago-il", "second-chance/houston-tx", "second-chance/dallas-tx",
+  "second-chance/austin-tx", "second-chance/atlanta-ga",
+];
+
+/**
+ * The letters /companies/:letter draws (get-found round 14): COMPANY_LETTER_SLUGS
+ * of src/lib/company/letters.ts, mirrored (the round 14 test holds them
+ * equal). CompaniesLetter draws the not-found page at any other value; a real
+ * letter too small for a page of its own has no baked file and answers 200
+ * noindex, as an unbaked real route does.
+ */
+export const COMPANY_LETTER_SLUGS = [..."abcdefghijklmnopqrstuvwxyz", "0-9"];
+
 /** Only the fallback document carries the bake's fallback script (composeHtml, isFallback). */
 export const FALLBACK_MARKER = '<script>if(location.pathname!=="/"';
 
@@ -87,6 +155,11 @@ export const hasRoute = (pathname) => {
     if (parts.length !== segs.length) continue;
     if (parts.every((part, i) => part.startsWith(":") || part === segs[i])) {
       if (route === "/jobs/field/:category" && !FIELD_SLUGS.includes(segs[2])) continue;
+      if (route === "/jobs/field/:category/:city" && !(FIELD_CITY_FIELDS.includes(segs[2]) && FIELD_CITY_METRO_SLUGS.includes(segs[3]))) continue;
+      if (route === "/jobs/in/:city" && !CITY_PAGE_SLUGS.includes(segs[2])) continue;
+      if (route === "/jobs/in/:city/:town" && !TOWN_PAGE_SLUGS.includes(`${segs[2]}/${segs[3]}`)) continue;
+      if (/^\/jobs\/(?:remote|entry-level|part-time|second-chance)\/:city$/.test(route) && !CITY_HUB_PAGE_SLUGS.includes(`${segs[1]}/${segs[2]}`)) continue;
+      if (route === "/companies/:letter" && !COMPANY_LETTER_SLUGS.includes(segs[1])) continue;
       return true;
     }
   }

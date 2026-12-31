@@ -1,0 +1,113 @@
+{
+ "edition": "2026-12",
+ "source": "get_stats_cache",
+ "captured_at": "2026-12-31T02:57:07Z",
+ "note": "date_coverage verbatim (computed by refresh_job_board_stats over postings with missing_since IS NULL); of ghost_stats only open_window_days and its computed_at are kept. The other ghost_stats keys (takedown counts among them) are deliberately not stored: the study does not print them.",
+ "reading": {
+  "cache_computed_at": "2026-12-31T02:27:00.021428+00:00",
+  "stale_parts": [],
+  "date_coverage_computed_at": "2026-12-31T02:00:00.076737+00:00",
+  "date_coverage": [
+   {
+    "source": "workday",
+    "total": 347326,
+    "dated": 346535
+   },
+   {
+    "source": "oracle",
+    "total": 107830,
+    "dated": 107830
+   },
+   {
+    "source": "smartrecruiters",
+    "total": 65039,
+    "dated": 65039
+   },
+   {
+    "source": "greenhouse",
+    "total": 50093,
+    "dated": 50093
+   },
+   {
+    "source": "paylocity",
+    "total": 47879,
+    "dated": 47879
+   },
+   {
+    "source": "ukg",
+    "total": 26694,
+    "dated": 26694
+   },
+   {
+    "source": "workable",
+    "total": 20010,
+    "dated": 20010
+   },
+   {
+    "source": "ashby",
+    "total": 16780,
+    "dated": 16780
+   },
+   {
+    "source": "teamtailor",
+    "total": 12759,
+    "dated": 12759
+   },
+   {
+    "source": "jazzhr",
+    "total": 12662,
+    "dated": 7405
+   },
+   {
+    "source": "breezy",
+    "total": 11815,
+    "dated": 11815
+   },
+   {
+    "source": "adp",
+    "total": 10475,
+    "dated": 10475
+   },
+   {
+    "source": "lever",
+    "total": 9613,
+    "dated": 9613
+   },
+   {
+    "source": "bamboohr",
+    "total": 8709,
+    "dated": 8587
+   },
+   {
+    "source": "recruitee",
+    "total": 8170,
+    "dated": 8170
+   },
+   {
+    "source": "usajobs",
+    "total": 8037,
+    "dated": 8037
+   },
+   {
+    "source": "pinpoint",
+    "total": 5629,
+    "dated": 793
+   },
+   {
+    "source": "personio",
+    "total": 4105,
+    "dated": 4105
+   },
+   {
+    "source": "rippling",
+    "total": 6,
+    "dated": 0
+   }
+  ],
+  "ghost_stats": {
+   "computed_at": "2026-12-31T02:15:00.055001+00:00",
+   "open_window_days": 30,
+   "stale_parts": []
+  }
+ }
+}

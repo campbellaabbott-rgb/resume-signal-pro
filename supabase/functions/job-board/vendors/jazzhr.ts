@@ -27,11 +27,11 @@ export interface JazzhrDetail {
 }
 
 // Rationale: docs/job-board-index-notes.md#n2023
-export function jazzhrHost(s: Pick<JobSource, "token" | "host">): string {
-  return s.host ?? `${s.token}.applytojob.com`;
+export function jazzhrHost(s: Pick<JobSource, "token" | "host" | "board">): string {
+  return s.host ?? `${s.board ?? s.token}.applytojob.com`;
 }
-export const jazzhrListUrl = (s: Pick<JobSource, "token" | "host">): string => `https://${jazzhrHost(s)}/apply/`;
-export const jazzhrPostingUrl = (s: Pick<JobSource, "token" | "host">, externalId: string): string =>
+export const jazzhrListUrl = (s: Pick<JobSource, "token" | "host" | "board">): string => `https://${jazzhrHost(s)}/apply/`;
+export const jazzhrPostingUrl = (s: Pick<JobSource, "token" | "host" | "board">, externalId: string): string =>
   `https://${jazzhrHost(s)}/apply/${externalId}`;
 
 const unescapeEntities = (s: string): string =>

@@ -2,6 +2,21 @@
   "source": "git log --first-parent HEAD of supabase/functions/agent-mcp/index.ts's FN_BUILD line (src/data/mcp-docs/versions-from-git.mjs)",
   "builds": [
     {
+      "build": "agent-mcp.2026-12-31.2",
+      "date": "2026-12-31",
+      "commit": "912b4c158"
+    },
+    {
+      "build": "agent-mcp.2026-12-31.1",
+      "date": "2026-12-31",
+      "commit": "ccb2e1359"
+    },
+    {
+      "build": "agent-mcp.2026-12-30.1",
+      "date": "2026-12-30",
+      "commit": "7ae13c90d"
+    },
+    {
       "build": "agent-mcp.2026-12-29.1",
       "date": "2026-12-30",
       "commit": "e475c132e"
