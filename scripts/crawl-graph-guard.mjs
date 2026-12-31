@@ -320,8 +320,12 @@ const PUBLIC_DIR = (() => {
 export const staticFileExists = (path, dist, publicDir = PUBLIC_DIR) => {
   const p = String(path ?? "");
   if (!/^\/[^?#]*\.[a-z0-9]{1,8}$/i.test(p) || /\.html?$/i.test(p) || p.includes("..")) return false;
-  const rel = decodeURIComponent(p.slice(1));
-  return existsSync(join(dist, rel)) || (!!publicDir && existsSync(join(publicDir, rel)));
+  let rel;
+  try { rel = decodeURIComponent(p.slice(1)); } catch { return false; }
+  // A file, never a folder: a dotted company token's folder exists when a
+  // deeper page was written under it (review L1).
+  const isFile = (f) => !!statSync(f, { throwIfNoEntry: false })?.isFile();
+  return isFile(join(dist, rel)) || (!!publicDir && isFile(join(publicDir, rel)));
 };
 
 export function judgeBake(dist, opts = {}) {

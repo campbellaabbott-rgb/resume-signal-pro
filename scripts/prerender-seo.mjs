@@ -1057,7 +1057,15 @@ export { PAY_LAWS_LATEST, PAY_PLACE_READINGS, payLawsHtml, payLawsDatasetLd } fr
   }
   // The listing cache is packed in the ledger (round 15): expand it once here,
   // so every reader below sees the rows the bake read.
-  if (ledgerIn && typeof ledgerIn === "object" && ledgerIn.openings && typeof ledgerIn.openings === "object") ledgerIn = { ...ledgerIn, openings: unpackOpeningsCache(ledgerIn.openings) };
+  // It is written under its own key, `openingsPacked`, so a bake on older
+  // code (a revert, a branch cut before round 15) finds no `openings` and
+  // re-reads, rather than misreading packed rows (review M1). No bake
+  // writes both; a seeded `openings` (the tests' fixtures) wins.
+  if (ledgerIn && typeof ledgerIn === "object") {
+    const packed = ledgerIn.openingsPacked && typeof ledgerIn.openingsPacked === "object" ? ledgerIn.openingsPacked : null;
+    const plain = ledgerIn.openings && typeof ledgerIn.openings === "object" ? ledgerIn.openings : null;
+    if (packed || plain) ledgerIn = { ...ledgerIn, openings: unpackOpeningsCache(plain ?? packed) };
+  }
   const ledgerSource = liveLedgerText && ledgerIn ? "live" : ledgerIn ? "committed" : "none";
   const priorPages = ledgerIn && ledgerIn.pages && typeof ledgerIn.pages === "object" ? ledgerIn.pages : {};
   // THE FREE KEY'S TWO NUMBERS, SPELLED ONCE. The rate and the quota were
@@ -6958,7 +6966,7 @@ export { PAY_LAWS_LATEST, PAY_PLACE_READINGS, payLawsHtml, payLawsDatasetLd } fr
       // What the employers answered this bake (B01): counts only, by vendor.
       ...(employerResults.size ? { employerReads: { at: TODAY, ...summarizeEmployerReads(employerResults) } } : {}),
       postings: postingLedger,
-      openings: packOpeningsCache(landerOpeningsCache),
+      openingsPacked: packOpeningsCache(landerOpeningsCache),
       fieldCities: fieldCityCache,
       demandHubs: demandHubCache,
       companies: companyLedger,

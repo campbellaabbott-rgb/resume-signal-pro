@@ -40,7 +40,7 @@ const isFixturePath = (path: string) => { const t = tokenOf(path); return t !== 
 const norm = (path: string) => path.replace(/^https?:\/\/[^/]+/, "").replace(/\/+$/, "") || "/";
 
 type LedgerEntry = { state?: string; seed?: boolean; token?: string } | null;
-type Ledger = { postings?: Record<string, LedgerEntry>; companies?: Record<string, LedgerEntry>; openings?: Record<string, unknown>; pages?: Record<string, unknown>; fieldCities?: Record<string, { rows?: Array<{ id?: string; token?: string | null }> } | null> };
+type Ledger = { postings?: Record<string, LedgerEntry>; companies?: Record<string, LedgerEntry>; openings?: Record<string, unknown>; openingsPacked?: Record<string, unknown>; pages?: Record<string, unknown>; fieldCities?: Record<string, { rows?: Array<{ id?: string; token?: string | null }> } | null> };
 
 /** Every fixture address the files carry that is not a once-published, seeded, non-live stub. */
 function fixtureLeaks({ sitemapXml, ledger, oncePublished }: { sitemapXml: string; ledger: Ledger; oncePublished: Set<string> }): string[] {
@@ -63,7 +63,7 @@ function fixtureLeaks({ sitemapXml, ledger, oncePublished }: { sitemapXml: strin
       if (token && isFixtureToken(token)) leaks.push(`ledger fieldCities ${path} carries a row from ${token}`);
     }
   }
-  for (const section of ["openings", "pages"] as const) {
+  for (const section of ["openings", "openingsPacked", "pages"] as const) {
     for (const path of Object.keys(ledger[section] ?? {})) {
       if (isFixturePath(path) && !oncePublished.has(norm(path))) leaks.push(`ledger ${section} names ${path}, which was never published`);
     }

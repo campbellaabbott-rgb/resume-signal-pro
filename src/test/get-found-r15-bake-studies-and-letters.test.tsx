@@ -114,6 +114,22 @@ describe("the ledger's listing cache, packed", () => {
   });
 });
 
+describe("the crawl guard's static files", () => {
+  it("counts a file dist or public/ holds, never a folder, and survives a bad escape", async () => {
+    const { staticFileExists } = await import("../../scripts/crawl-graph-guard.mjs");
+    const dist = mkdtempSync(join(tmpdir(), "r15-guard-"));
+    mkdirSync(join(dist, "jobs/company/foo.com"), { recursive: true });
+    writeFileSync(join(dist, "a.json"), "{}");
+    expect(staticFileExists("/a.json", dist, null)).toBe(true);
+    expect(staticFileExists("/data/pay-transparency-2026-12.csv", dist), "public/ holds it").toBe(true);
+    expect(staticFileExists("/data/none-such.csv", dist)).toBe(false);
+    expect(staticFileExists("/jobs/company/foo.com", dist, null), "a folder is no file").toBe(false);
+    expect(staticFileExists("/data/100%.csv", dist)).toBe(false);
+    expect(staticFileExists("/jobs", dist)).toBe(false);
+    rmSync(dist, { recursive: true, force: true });
+  });
+});
+
 describe("a company page's date ignores a count that only moved", () => {
   const fmt = (n: number) => n.toLocaleString("en-US");
   const fieldLabel = (s: string) => (s === "other" ? null : s[0].toUpperCase() + s.slice(1));
@@ -217,10 +233,11 @@ describe("the bake's letters index and packed ledger", () => {
   it("writes the listing cache packed, and a bake reading it writes the same company pages", () => {
     const la = JSON.parse(readFileSync(join(distA(), "prerender-ledger.json"), "utf8"));
     const lb = JSON.parse(readFileSync(join(B, "dist", "prerender-ledger.json"), "utf8"));
-    const packedEntries = Object.values(la.openings as Record<string, { p?: string; rows: unknown[] }>).filter((e) => e.rows.length);
+    expect(la.openings, "packed rows are never under the key older code reads").toBeUndefined();
+    const packedEntries = Object.values(la.openingsPacked as Record<string, { p?: string; rows: unknown[] }>).filter((e) => e.rows.length);
     expect(packedEntries.length).toBeGreaterThan(100);
     expect(packedEntries.every((e) => typeof e.p === "string" && e.rows.every(Array.isArray))).toBe(true);
-    expect(unpackOpeningsCache(lb.openings)).toEqual(unpackOpeningsCache(la.openings));
+    expect(unpackOpeningsCache(lb.openingsPacked)).toEqual(unpackOpeningsCache(la.openingsPacked));
     const company = (l: { pages: Record<string, { fp: string }> }) => Object.fromEntries(Object.entries(l.pages).filter(([p]) => p.startsWith("/jobs/company/")).map(([p, e]) => [p, e.fp]));
     expect(Object.keys(company(la)).length).toBeGreaterThan(400);
     expect(company(lb)).toEqual(company(la));
