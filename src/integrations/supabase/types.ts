@@ -3107,6 +3107,7 @@ export type Database = {
           email: string
           id: string
           ip_hash: string | null
+          kind: string
           label: string
           last_attempted_at: string | null
           last_sent_at: string | null
@@ -3129,6 +3130,7 @@ export type Database = {
           email: string
           id?: string
           ip_hash?: string | null
+          kind?: string
           label: string
           last_attempted_at?: string | null
           last_sent_at?: string | null
@@ -3150,6 +3152,7 @@ export type Database = {
           email?: string
           id?: string
           ip_hash?: string | null
+          kind?: string
           label?: string
           last_attempted_at?: string | null
           last_sent_at?: string | null
@@ -3510,6 +3513,7 @@ export type Database = {
           batch_removed: number | null
           category: string
           closed_at: string
+          closure_kind: string | null
           company: string
           company_token: string
           country: string | null
@@ -3539,6 +3543,7 @@ export type Database = {
           batch_removed?: number | null
           category?: string
           closed_at?: string
+          closure_kind?: string | null
           company?: string
           company_token: string
           country?: string | null
@@ -3567,6 +3572,7 @@ export type Database = {
           batch_removed?: number | null
           category?: string
           closed_at?: string
+          closure_kind?: string | null
           company?: string
           company_token?: string
           country?: string | null
@@ -5655,6 +5661,120 @@ export type Database = {
         }
         Relationships: []
       }
+      rb_projects: {
+        Row: {
+          budget_bonus: boolean
+          budget_currency: string
+          budget_max: number
+          budget_min: number
+          budget_note: string | null
+          budget_period: string
+          city: string | null
+          country: string | null
+          description: string
+          display_name: string
+          domain: string | null
+          duration: string
+          expires_at: string
+          first_posted_at: string
+          hours_per_week: number | null
+          id: string
+          key: string
+          posted_at: string
+          poster_kind: string
+          profile_url: string | null
+          renewals: number
+          respond_by: string
+          respond_url: string | null
+          skills: string[]
+          start_date: string | null
+          timezone_overlap: string | null
+          title: string
+          token: string
+          updated_at: string
+          work_kind: string
+          work_mode: string
+          work_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          budget_bonus?: boolean
+          budget_currency: string
+          budget_max: number
+          budget_min: number
+          budget_note?: string | null
+          budget_period: string
+          city?: string | null
+          country?: string | null
+          description: string
+          display_name: string
+          domain?: string | null
+          duration: string
+          expires_at: string
+          first_posted_at: string
+          hours_per_week?: number | null
+          id: string
+          key: string
+          posted_at: string
+          poster_kind: string
+          profile_url?: string | null
+          renewals?: number
+          respond_by: string
+          respond_url?: string | null
+          skills: string[]
+          start_date?: string | null
+          timezone_overlap?: string | null
+          title: string
+          token: string
+          updated_at?: string
+          work_kind: string
+          work_mode: string
+          work_type: string
+        }
+        Update: {
+          budget_bonus?: boolean
+          budget_currency?: string
+          budget_max?: number
+          budget_min?: number
+          budget_note?: string | null
+          budget_period?: string
+          city?: string | null
+          country?: string | null
+          description?: string
+          display_name?: string
+          domain?: string | null
+          duration?: string
+          expires_at?: string
+          first_posted_at?: string
+          hours_per_week?: number | null
+          id?: string
+          key?: string
+          posted_at?: string
+          poster_kind?: string
+          profile_url?: string | null
+          renewals?: number
+          respond_by?: string
+          respond_url?: string | null
+          skills?: string[]
+          start_date?: string | null
+          timezone_overlap?: string | null
+          title?: string
+          token?: string
+          updated_at?: string
+          work_kind?: string
+          work_mode?: string
+          work_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rb_projects_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "self_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       resume_analyses: {
         Row: {
           analysis_result: NonNullable<Json>
@@ -5924,6 +6044,487 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "user_job_searches"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      self_post_domains: {
+        Row: {
+          anonymised_at: string | null
+          code_expires_at: string | null
+          code_hash: string | null
+          code_tries: number
+          created_at: string
+          domain: string
+          id: string
+          last_sent_at: string | null
+          requested_display_name: string | null
+          requested_is_agency: boolean | null
+          status: string
+          updated_at: string
+          user_id: string
+          verified_at: string | null
+          verified_by: string | null
+          work_email: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          anonymised_at?: string | null
+          code_expires_at?: string | null
+          code_hash?: string | null
+          code_tries?: number
+          created_at?: string
+          domain: string
+          id?: string
+          last_sent_at?: string | null
+          requested_display_name?: string | null
+          requested_is_agency?: boolean | null
+          status?: string
+          updated_at?: string
+          user_id: string
+          verified_at?: string | null
+          verified_by?: string | null
+          work_email?: string | null
+        }
+        Update: {
+          anonymised_at?: string | null
+          code_expires_at?: string | null
+          code_hash?: string | null
+          code_tries?: number
+          created_at?: string
+          domain?: string
+          id?: string
+          last_sent_at?: string | null
+          requested_display_name?: string | null
+          requested_is_agency?: boolean | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          work_email?: string | null
+        }
+        Relationships: []
+      }
+      self_post_employers: {
+        Row: {
+          agency_basis: string
+          banned_reason: string | null
+          carried_tokens: string[]
+          created_at: string
+          display_name: string
+          domain: string
+          is_agency: boolean
+          mx_ok: boolean | null
+          proposed_display_name: string | null
+          rdap_checked_at: string | null
+          rdap_created: string | null
+          status: string
+          token: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          agency_basis?: string
+          banned_reason?: string | null
+          carried_tokens?: string[]
+          created_at?: string
+          display_name: string
+          domain: string
+          is_agency: boolean
+          mx_ok?: boolean | null
+          proposed_display_name?: string | null
+          rdap_checked_at?: string | null
+          rdap_created?: string | null
+          status?: string
+          token: string
+          updated_at?: string
+        }
+        Update: {
+          agency_basis?: string
+          banned_reason?: string | null
+          carried_tokens?: string[]
+          created_at?: string
+          display_name?: string
+          domain?: string
+          is_agency?: boolean
+          mx_ok?: boolean | null
+          proposed_display_name?: string | null
+          rdap_checked_at?: string | null
+          rdap_created?: string | null
+          status?: string
+          token?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      self_post_events: {
+        Row: {
+          action: string
+          actor: string
+          created_at: string
+          domain: string | null
+          from_status: string | null
+          id: number
+          note: string | null
+          owner_key_fp: string | null
+          post_id: string | null
+          reason_code: string | null
+          to_status: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor: string
+          created_at?: string
+          domain?: string | null
+          from_status?: string | null
+          id?: never
+          note?: string | null
+          owner_key_fp?: string | null
+          post_id?: string | null
+          reason_code?: string | null
+          to_status?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor?: string
+          created_at?: string
+          domain?: string | null
+          from_status?: string | null
+          id?: never
+          note?: string | null
+          owner_key_fp?: string | null
+          post_id?: string | null
+          reason_code?: string | null
+          to_status?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      self_post_posters: {
+        Row: {
+          anonymised_at: string | null
+          created_at: string
+          individual_email_proven_at: string | null
+          individual_name: string | null
+          individual_profile_url: string | null
+          individual_token: string | null
+          locale: string | null
+          status: string
+          suspended_reason: string | null
+          terms_accepted_at: string
+          terms_version: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          anonymised_at?: string | null
+          created_at?: string
+          individual_email_proven_at?: string | null
+          individual_name?: string | null
+          individual_profile_url?: string | null
+          individual_token?: string | null
+          locale?: string | null
+          status?: string
+          suspended_reason?: string | null
+          terms_accepted_at: string
+          terms_version: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          anonymised_at?: string | null
+          created_at?: string
+          individual_email_proven_at?: string | null
+          individual_name?: string | null
+          individual_profile_url?: string | null
+          individual_token?: string | null
+          locale?: string | null
+          status?: string
+          suspended_reason?: string | null
+          terms_accepted_at?: string
+          terms_version?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      self_post_reports: {
+        Row: {
+          anonymised_at: string | null
+          created_at: string
+          details: string | null
+          handled_at: string | null
+          id: string
+          post_id: string
+          reason: string
+          reporter_email: string | null
+          reporter_email_proven_at: string | null
+          reporter_network: string
+          reporter_user_id: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          anonymised_at?: string | null
+          created_at?: string
+          details?: string | null
+          handled_at?: string | null
+          id?: string
+          post_id: string
+          reason: string
+          reporter_email?: string | null
+          reporter_email_proven_at?: string | null
+          reporter_network: string
+          reporter_user_id?: string | null
+          status?: string
+        }
+        Update: {
+          anonymised_at?: string | null
+          created_at?: string
+          details?: string | null
+          handled_at?: string | null
+          id?: string
+          post_id?: string
+          reason?: string
+          reporter_email?: string | null
+          reporter_email_proven_at?: string | null
+          reporter_network?: string
+          reporter_user_id?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "self_post_reports_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "self_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      self_post_revisions: {
+        Row: {
+          anonymised_at: string | null
+          apply_final_host: string | null
+          checks: NonNullable<Json>
+          checks_version: number | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision: string | null
+          decision_reason: string | null
+          fields: NonNullable<Json>
+          kind: string
+          outcome: string
+          pay_currency: string | null
+          pay_max: number | null
+          pay_min: number | null
+          pay_period: string | null
+          post_id: string
+          rev: number
+          review_note: string | null
+          submitted_as: string | null
+          submitted_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          anonymised_at?: string | null
+          apply_final_host?: string | null
+          checks?: NonNullable<Json>
+          checks_version?: number | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision?: string | null
+          decision_reason?: string | null
+          fields: NonNullable<Json>
+          kind: string
+          outcome: string
+          pay_currency?: string | null
+          pay_max?: number | null
+          pay_min?: number | null
+          pay_period?: string | null
+          post_id: string
+          rev: number
+          review_note?: string | null
+          submitted_as?: string | null
+          submitted_by?: string | null
+        }
+        Update: {
+          anonymised_at?: string | null
+          apply_final_host?: string | null
+          checks?: NonNullable<Json>
+          checks_version?: number | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision?: string | null
+          decision_reason?: string | null
+          fields?: NonNullable<Json>
+          kind?: string
+          outcome?: string
+          pay_currency?: string | null
+          pay_max?: number | null
+          pay_min?: number | null
+          pay_period?: string | null
+          post_id?: string
+          rev?: number
+          review_note?: string | null
+          submitted_as?: string | null
+          submitted_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "self_post_revisions_of_a_post_of_its_kind"
+            columns: ["post_id", "kind"]
+            isOneToOne: false
+            referencedRelation: "self_posts"
+            referencedColumns: ["id", "kind"]
+          },
+        ]
+      }
+      self_post_rules: {
+        Row: {
+          added_at: string
+          added_by: string | null
+          effect: string
+          id: string
+          kind: string
+          locale: string | null
+          note: string | null
+          removed_at: string | null
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          added_by?: string | null
+          effect: string
+          id?: string
+          kind: string
+          locale?: string | null
+          note?: string | null
+          removed_at?: string | null
+          value: string
+        }
+        Update: {
+          added_at?: string
+          added_by?: string | null
+          effect?: string
+          id?: string
+          kind?: string
+          locale?: string | null
+          note?: string | null
+          removed_at?: string | null
+          value?: string
+        }
+        Relationships: []
+      }
+      self_posts: {
+        Row: {
+          author_user_id: string
+          close_reason: string | null
+          closed_at: string | null
+          created_at: string
+          created_network: string | null
+          domain: string | null
+          draft: NonNullable<Json>
+          expires_at: string | null
+          first_posted_at: string | null
+          first_seen: string | null
+          id: string
+          key: string
+          kind: string
+          live_rev: number | null
+          locale: string | null
+          pending_rev: number | null
+          placement: string
+          posted_at: string | null
+          poster_kind: string
+          removed_reason: string | null
+          renewals: number
+          status: string
+          terms_version: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_user_id: string
+          close_reason?: string | null
+          closed_at?: string | null
+          created_at?: string
+          created_network?: string | null
+          domain?: string | null
+          draft?: NonNullable<Json>
+          expires_at?: string | null
+          first_posted_at?: string | null
+          first_seen?: string | null
+          id?: string
+          key: string
+          kind: string
+          live_rev?: number | null
+          locale?: string | null
+          pending_rev?: number | null
+          placement?: string
+          posted_at?: string | null
+          poster_kind: string
+          removed_reason?: string | null
+          renewals?: number
+          status?: string
+          terms_version: string
+          updated_at?: string
+        }
+        Update: {
+          author_user_id?: string
+          close_reason?: string | null
+          closed_at?: string | null
+          created_at?: string
+          created_network?: string | null
+          domain?: string | null
+          draft?: NonNullable<Json>
+          expires_at?: string | null
+          first_posted_at?: string | null
+          first_seen?: string | null
+          id?: string
+          key?: string
+          kind?: string
+          live_rev?: number | null
+          locale?: string | null
+          pending_rev?: number | null
+          placement?: string
+          posted_at?: string | null
+          poster_kind?: string
+          removed_reason?: string | null
+          renewals?: number
+          status?: string
+          terms_version?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "self_posts_domain_fkey"
+            columns: ["domain"]
+            isOneToOne: false
+            referencedRelation: "self_post_employers"
+            referencedColumns: ["domain"]
+          },
+          {
+            foreignKeyName: "self_posts_live_rev_exists"
+            columns: ["id", "live_rev"]
+            isOneToOne: false
+            referencedRelation: "self_post_revisions"
+            referencedColumns: ["post_id", "rev"]
+          },
+          {
+            foreignKeyName: "self_posts_pending_rev_exists"
+            columns: ["id", "pending_rev"]
+            isOneToOne: false
+            referencedRelation: "self_post_revisions"
+            referencedColumns: ["post_id", "rev"]
           },
         ]
       }
