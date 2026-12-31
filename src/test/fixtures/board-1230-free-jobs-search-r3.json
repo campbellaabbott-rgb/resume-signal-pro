@@ -1,0 +1,664 @@
+{
+ "build": "2026-09-09.125",
+ "readOn": "2026-12-31",
+ "base": {
+  "ref": "origin/main",
+  "commit": "f779beda7",
+  "catalogSize": 44775,
+  "appendedAfter": "greenhouse:eab"
+ },
+ "why": "Owner, 2026-12-30: add every board readable without permission (\"I want jobs added assume you have space\"). Free jobs search round 2 (~/.config/resumebooster/free-jobs-search-1230/round2/round2.md) worked 6,183 more names of the UK Home Office register of licensed sponsors (OGL v3) to 48 uncarried boards on Greenhouse, Ashby, Lever, JazzHR and BambooHR. Round 3 re-read each once live on 2026-12-31 (vendor public APIs only, one reader per host, no 429 or challenge), applied round 2's two new checks (same-day share, no real roles) to every board, and ships all 48.",
+ "requests": {
+  "greenhouse.io 200": 26,
+  "ashbyhq.com 200": 24,
+  "applytojob.com 200": 10,
+  "recruitee.com 200": 1,
+  "lever.co 200": 8,
+  "bamboohr.com 200": 28
+ },
+ "readAt": {
+  "from": "2026-12-31T03:02:38.900Z",
+  "to": "2026-12-31T03:03:39.846Z"
+ },
+ "inWindowBasis": "The date in the feed, as the readers store it: Greenhouse first_published, Lever createdAt, Ashby publishedAt, within the 30 days before the read. JazzHR and BambooHR lists carry no date (inWindow null). The board serves only roles first published inside the window (FRESH_WINDOW_DAYS), so a dated board with inWindow 0 (3 of the 48) serves nothing until it posts again; it is carried so its next postings are read.",
+ "checksApplied": {
+  "sameDayShare": "a dated board of 3 or more postings where more than half share one first-published day is a bulk re-publish and is left out (unless the owner said otherwise for that board, as for EAB in .124). No add tripped it; the largest share is recorded per board as sameDayShare.",
+  "noRealRoles": "a board of 3 or fewer postings whose titles are all general / speculative / test / expression-of-interest applications is left out. No add tripped it (Panterra Global lists one speculative application beside two real roles)."
+ },
+ "catalogue": {
+  "before": 44775,
+  "appended": 48,
+  "after": 44823
+ },
+ "repointed": [],
+ "retiredTwinKeysAdded": [],
+ "appended": [
+  {
+   "key": "greenhouse:eu~virginactivelimited",
+   "name": "Virgin Active",
+   "total": 155,
+   "inWindow": 67,
+   "list": "uk",
+   "applyHosts": [
+    "job-boards.eu.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'Virgin Active & KAUAI'; register domain virginactive.co.uk; linked from own site (virginactive.co.uk, domain high); name: the feed calls itself 'Virgin Active & KAUAI' (KAUAI is its in-club cafe brand); the employer is Virgin Active; EU host: the board lives on job-boards.eu.greenhouse.io; boards.eu.greenhouse.io returns the same postings (ids equal), so it is carried as eu~ like the catalogue's other EU Greenhouse boards; https://boards-api.greenhouse.io/v1/boards/virginactivelimited/jobs",
+   "sameDayShare": "14/155 on 2026-12-15"
+  },
+  {
+   "key": "greenhouse:jfrog",
+   "name": "JFrog",
+   "total": 97,
+   "inWindow": 42,
+   "list": "uk",
+   "applyHosts": [
+    "join.jfrog.com"
+   ],
+   "nameEvidence": "feed name 'JFrog'; exact-name on a short name; identity hand-checked live by the round-2 reviewer; https://boards-api.greenhouse.io/v1/boards/jfrog/jobs",
+   "sameDayShare": "7/97 on 2026-12-07"
+  },
+  {
+   "key": "ashby:kaluza",
+   "name": "Kaluza",
+   "total": 48,
+   "inWindow": 18,
+   "list": "uk",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Kaluza'; website https://www.kaluza.com/; register domain kaluza.com; linked from own site (kaluza.com, domain low-title); https://api.ashbyhq.com/posting-api/job-board/kaluza",
+   "sameDayShare": "5/48 on 2026-11-17"
+  },
+  {
+   "key": "greenhouse:globalrelay",
+   "name": "Global Relay",
+   "total": 39,
+   "inWindow": 15,
+   "list": "uk",
+   "applyHosts": [
+    "www.globalrelay.com"
+   ],
+   "nameEvidence": "feed name 'Global Relay'; register domain globalrelay.com; slug guess verified by website (globalrelay.com, domain low-title); https://boards-api.greenhouse.io/v1/boards/globalrelay/jobs",
+   "sameDayShare": "4/39 on 2026-12-17"
+  },
+  {
+   "key": "ashby:sitecore",
+   "name": "Sitecore",
+   "total": 30,
+   "inWindow": 15,
+   "list": "uk",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Sitecore'; website https://www.sitecore.com/; slug guess verified by exact-name (feed 'Sitecore'), no resolved domain; https://api.ashbyhq.com/posting-api/job-board/sitecore",
+   "sameDayShare": "4/30 on 2026-12-11"
+  },
+  {
+   "key": "ashby:tekion",
+   "name": "Tekion",
+   "total": 44,
+   "inWindow": 13,
+   "list": "uk",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Tekion'; website https://tekion.com/; register domain tekion.com; slug guess verified by website (tekion.com, domain low-title); https://api.ashbyhq.com/posting-api/job-board/tekion",
+   "sameDayShare": "3/44 on 2026-12-15"
+  },
+  {
+   "key": "ashby:sievo",
+   "name": "Sievo",
+   "total": 13,
+   "inWindow": 9,
+   "list": "uk",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Sievo'; exact-name on a short name; identity hand-checked live by the round-2 reviewer; https://api.ashbyhq.com/posting-api/job-board/sievo",
+   "sameDayShare": "5/13 on 2026-12-22"
+  },
+  {
+   "key": "greenhouse:logicmonitor",
+   "name": "LogicMonitor",
+   "total": 31,
+   "inWindow": 6,
+   "list": "uk",
+   "applyHosts": [
+    "www.logicmonitor.com"
+   ],
+   "nameEvidence": "feed name 'LogicMonitor'; slug guess verified by exact-name (feed 'LogicMonitor'), no resolved domain; https://boards-api.greenhouse.io/v1/boards/logicmonitor/jobs",
+   "sameDayShare": "3/31 on 2026-12-08"
+  },
+  {
+   "key": "greenhouse:eu~nesta",
+   "name": "Nesta",
+   "total": 6,
+   "inWindow": 6,
+   "list": "uk",
+   "applyHosts": [
+    "job-boards.eu.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'Nesta'; register domain nesta.org.uk; linked from own site (nesta.org.uk, domain low-title); EU host: the board lives on job-boards.eu.greenhouse.io; boards.eu.greenhouse.io returns the same postings (ids equal), so it is carried as eu~ like the catalogue's other EU Greenhouse boards; https://boards-api.greenhouse.io/v1/boards/nesta/jobs",
+   "sameDayShare": "2/6 on 2026-12-17"
+  },
+  {
+   "key": "ashby:planhat",
+   "name": "Planhat",
+   "total": 42,
+   "inWindow": 4,
+   "list": "uk",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Planhat'; website https://www.planhat.com/; register domain planhat.com; slug guess verified by website (planhat.com, domain low-title); https://api.ashbyhq.com/posting-api/job-board/planhat",
+   "sameDayShare": "14/42 on 2026-06-04"
+  },
+  {
+   "key": "ashby:microagi",
+   "name": "microagi",
+   "total": 16,
+   "inWindow": 3,
+   "list": "uk",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'microagi'; website https://www.microagi.ai/; slug guess verified by exact-name (feed 'microagi'), no resolved domain; https://api.ashbyhq.com/posting-api/job-board/microagi",
+   "sameDayShare": "4/16 on 2026-10-27"
+  },
+  {
+   "key": "greenhouse:simpplr",
+   "name": "Simpplr",
+   "total": 5,
+   "inWindow": 3,
+   "list": "uk",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'Simpplr'; register domain simpplr.com; exact-name on a short name; identity hand-checked live by the round-2 reviewer; https://boards-api.greenhouse.io/v1/boards/simpplr/jobs",
+   "sameDayShare": "1/5 on 2026-11-25"
+  },
+  {
+   "key": "lever:haywardtyler",
+   "name": "Hayward Tyler",
+   "total": 18,
+   "inWindow": 2,
+   "list": "uk",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "nameEvidence": "feed name 'Hayward Tyler'; register domain haywardtyler.com; slug guess verified by exact-name (feed 'Hayward Tyler'); https://api.lever.co/v0/postings/haywardtyler?mode=json",
+   "sameDayShare": "3/18 on 2026-04-24"
+  },
+  {
+   "key": "greenhouse:equilend",
+   "name": "EquiLend",
+   "total": 5,
+   "inWindow": 2,
+   "list": "uk",
+   "applyHosts": [
+    "equilend.com"
+   ],
+   "nameEvidence": "feed name 'Equilend'; register domain equilend.com; slug guess verified by website (equilend.com, domain low-title); name: the company's own casing (feed 'Equilend'); https://boards-api.greenhouse.io/v1/boards/equilend/jobs",
+   "sameDayShare": "2/5 on 2026-11-20"
+  },
+  {
+   "key": "ashby:morse-micro",
+   "name": "Morse Micro",
+   "total": 5,
+   "inWindow": 2,
+   "list": "uk",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Morse Micro'; website https://www.morsemicro.com/; register domain morsemicro.com; linked from own site (morsemicro.com, domain high); https://api.ashbyhq.com/posting-api/job-board/morse-micro",
+   "sameDayShare": "2/5 on 2026-12-11"
+  },
+  {
+   "key": "lever:freebalance.com",
+   "name": "FreeBalance",
+   "total": 19,
+   "inWindow": 1,
+   "list": "uk",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "nameEvidence": "feed name 'FreeBalance'; register domain freebalance.com; linked from own site (freebalance.com, domain low-title); https://api.lever.co/v0/postings/freebalance.com?mode=json",
+   "sameDayShare": "1/19 on 2026-07-15"
+  },
+  {
+   "key": "ashby:thredd",
+   "name": "Thredd",
+   "total": 5,
+   "inWindow": 1,
+   "list": "uk",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Thredd'; website https://www.thredd.ai/; exact-name on a short name; identity hand-checked live by the round-2 reviewer; https://api.ashbyhq.com/posting-api/job-board/thredd",
+   "sameDayShare": "1/5 on 2026-10-23"
+  },
+  {
+   "key": "lever:lucidworks",
+   "name": "Lucidworks",
+   "total": 4,
+   "inWindow": 1,
+   "list": "uk",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "nameEvidence": "feed name 'Lucidworks'; register domain lucidworks.co.uk; slug guess verified by exact-name (feed 'Lucidworks'); https://api.lever.co/v0/postings/lucidworks?mode=json",
+   "sameDayShare": "1/4 on 2026-12-11"
+  },
+  {
+   "key": "ashby:plotly",
+   "name": "Plotly",
+   "total": 2,
+   "inWindow": 1,
+   "list": "uk",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Plotly'; website https://plotly.com/; register domain plotly.com; linked from own site (plotly.com, domain high); https://api.ashbyhq.com/posting-api/job-board/plotly",
+   "sameDayShare": "1/2 on 2026-09-11"
+  },
+  {
+   "key": "lever:quiq",
+   "name": "Quiq",
+   "total": 2,
+   "inWindow": 1,
+   "list": "uk",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "nameEvidence": "feed name 'Quiq'; register domain quiq.com; linked from own site (quiq.com, domain low-title); https://api.lever.co/v0/postings/quiq?mode=json",
+   "sameDayShare": "1/2 on 2026-12-10"
+  },
+  {
+   "key": "greenhouse:lookout",
+   "name": "Lookout",
+   "total": 1,
+   "inWindow": 1,
+   "list": "uk",
+   "applyHosts": [
+    "www.lookout.com"
+   ],
+   "nameEvidence": "feed name 'Lookout'; register domain lookout.com; slug guess verified by website (lookout.com, domain low-title); https://boards-api.greenhouse.io/v1/boards/lookout/jobs",
+   "sameDayShare": "1/1 on 2026-12-04"
+  },
+  {
+   "key": "ashby:tasman",
+   "name": "Tasman Analytics",
+   "total": 1,
+   "inWindow": 1,
+   "list": "uk",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Tasman Analytics'; website https://www.tasman.ai/; slug guess; held by a conservative rule, then identity hand-checked live by the round-2 reviewer; https://api.ashbyhq.com/posting-api/job-board/tasman",
+   "sameDayShare": "1/1 on 2026-12-03"
+  },
+  {
+   "key": "jazzhr:tait",
+   "name": "Tait & Associates",
+   "total": 63,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "tait.applytojob.com"
+   ],
+   "nameEvidence": "feed name 'Tait & Associates, Inc. - Career Page'; register domain tait.com; linked from own site (tait.com, domain low-title); name: the US firm TAIT & Associates (its board's own name, 'Tait & Associates, Inc.'), not Tait Europe Limited, the register's row; no UK-register attribution; https://tait.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "jazzhr:crossboundary",
+   "name": "CrossBoundary",
+   "total": 28,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "crossboundary.applytojob.com"
+   ],
+   "nameEvidence": "feed name 'CrossBoundary - Career Page'; register domain crossboundary.com; linked from own site (crossboundary.com, domain low-title); https://crossboundary.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "jazzhr:starlims",
+   "name": "STARLIMS",
+   "total": 20,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "starlims.applytojob.com"
+   ],
+   "nameEvidence": "feed name 'STARLIMS Corporation - Career Page'; slug guess verified by exact-name (feed 'STARLIMS Corporation'), no resolved domain; name: legal suffix dropped (feed 'STARLIMS Corporation'); https://starlims.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "bamboohr:simplehuman",
+   "name": "simplehuman",
+   "total": 8,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "simplehuman.bamboohr.com"
+   ],
+   "nameEvidence": "feed name 'BambooHR'; register domain simplehuman.co.uk; slug guess verified by exact-name (feed 'Simplehuman'); https://simplehuman.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "jazzhr:monexusa",
+   "name": "Monex USA",
+   "total": 8,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "monexusa.applytojob.com"
+   ],
+   "nameEvidence": "feed name 'Monex USA - Career Page'; register domain monexglobal.com; linked from own site (monexglobal.com, domain high); https://monexusa.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "bamboohr:columbusglobal",
+   "name": "Columbus Global",
+   "total": 7,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "columbusglobal.bamboohr.com"
+   ],
+   "nameEvidence": "feed name 'BambooHR'; register domain columbusglobal.com; slug guess verified by name-prefix (feed 'Columbus' + generic suffix); name: the feed's 'Columbus' is a namesake of many carried employers (Columbus State Community College, Columbus Hospice, ...); Columbus A/S trades from columbusglobal.com, its BambooHR token; https://columbusglobal.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "jazzhr:forensicriskalliance",
+   "name": "Forensic Risk Alliance",
+   "total": 6,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "forensicriskalliance.applytojob.com"
+   ],
+   "nameEvidence": "feed name 'Forensic Risk Alliance - Career Page'; slug guess verified by exact-name (feed 'Forensic Risk Alliance'), no resolved domain; https://forensicriskalliance.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "bamboohr:prinovaeurope",
+   "name": "Prinova Europe",
+   "total": 5,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "prinovaeurope.bamboohr.com"
+   ],
+   "nameEvidence": "feed name 'BambooHR'; slug guess verified by exact-name (feed 'Prinova Europe'), no resolved domain; https://prinovaeurope.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "jazzhr:onefootball",
+   "name": "OneFootball",
+   "total": 5,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "onefootball.applytojob.com"
+   ],
+   "nameEvidence": "feed name 'OneFootball - Career Page'; register domain onefootball.com; linked from own site (onefootball.com, domain medium); https://onefootball.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "jazzhr:wolferesearch",
+   "name": "Wolfe Research",
+   "total": 5,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "wolferesearch.applytojob.com"
+   ],
+   "nameEvidence": "feed name 'Wolfe Research - Career Page'; register domain wolferesearch.com; linked from own site (wolferesearch.com, domain low-title); https://wolferesearch.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "jazzhr:lumivero",
+   "name": "Lumivero",
+   "total": 4,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "lumivero.applytojob.com"
+   ],
+   "nameEvidence": "feed name 'Lumivero - Career Page'; register domain lumivero.com; slug guess verified by exact-name (feed 'Lumivero'); https://lumivero.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "jazzhr:piercewashington",
+   "name": "Pierce Washington",
+   "total": 4,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "piercewashington.applytojob.com"
+   ],
+   "nameEvidence": "feed name 'Pierce Washington - Career Page'; slug guess verified by exact-name (feed 'Pierce Washington'), no resolved domain; https://piercewashington.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "bamboohr:guarantytrustbank",
+   "name": "Guaranty Trust Bank (UK)",
+   "total": 3,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "guarantytrustbank.bamboohr.com"
+   ],
+   "nameEvidence": "feed name 'BambooHR'; slug guess verified by exact-name (feed 'Guaranty Trust Bank (UK) Ltd'), no resolved domain; name: legal suffix dropped (feed 'Guaranty Trust Bank (UK) Ltd'); https://guarantytrustbank.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "bamboohr:omnibridgeway",
+   "name": "Omni Bridgeway",
+   "total": 3,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "omnibridgeway.bamboohr.com"
+   ],
+   "nameEvidence": "feed name 'BambooHR'; register domain omnibridgeway.com; linked from own site (omnibridgeway.com, domain low-title); https://omnibridgeway.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "jazzhr:datatheorem",
+   "name": "Data Theorem",
+   "total": 3,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "datatheorem.applytojob.com"
+   ],
+   "nameEvidence": "feed name 'Data Theorem - Career Page'; register domain datatheorem.com; linked from own site (datatheorem.com, domain low-title); https://datatheorem.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "bamboohr:panterra",
+   "name": "Panterra Global",
+   "total": 3,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "panterra.bamboohr.com"
+   ],
+   "nameEvidence": "feed name 'BambooHR'; register domain panterra.global; linked from own site (panterra.global, domain medium); name: legal suffix dropped (feed 'Panterra Global Ltd'); https://panterra.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "bamboohr:peermusic",
+   "name": "peermusic",
+   "total": 2,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "peermusic.bamboohr.com"
+   ],
+   "nameEvidence": "feed name 'BambooHR'; register domain peermusic.co.uk; slug guess verified by exact-name (feed 'peermusic'); https://peermusic.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "ashby:hyperscience",
+   "name": "Hyperscience",
+   "total": 2,
+   "inWindow": 0,
+   "list": "uk",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Hyperscience'; website https://www.hyperscience.ai/; register domain hyperscience.ai; slug guess verified by website (hyperscience.ai, domain low-title); https://api.ashbyhq.com/posting-api/job-board/hyperscience",
+   "sameDayShare": "1/2 on 2026-11-03"
+  },
+  {
+   "key": "bamboohr:torrentpharma",
+   "name": "Torrent Pharma UK",
+   "total": 1,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "torrentpharma.bamboohr.com"
+   ],
+   "nameEvidence": "feed name 'BambooHR'; register domain torrentpharma.co.uk; linked from own site (torrentpharma.co.uk, domain high); name: legal suffix dropped (feed 'Torrent Pharma UK Ltd'); the UK arm keeps its UK, as Sonovision UK and Guaranty Trust Bank (UK) do; https://torrentpharma.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "bamboohr:essensys",
+   "name": "Essensys",
+   "total": 1,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "essensys.bamboohr.com"
+   ],
+   "nameEvidence": "feed name 'BambooHR'; slug guess verified by exact-name (feed 'Essensys'), no resolved domain; https://essensys.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "bamboohr:jeranex",
+   "name": "JERA Nex",
+   "total": 1,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "jeranex.bamboohr.com"
+   ],
+   "nameEvidence": "feed name 'BambooHR'; register domain jeranex.com; slug guess verified by exact-name (feed 'Jera Nex Limited'); name: the company's own casing (feed 'Jera Nex Limited'); recruitee:jeranexbp is JERA Nex bp, the separate joint venture with bp; https://jeranex.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "bamboohr:retailinsight",
+   "name": "Retail Insight",
+   "total": 1,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "retailinsight.bamboohr.com"
+   ],
+   "nameEvidence": "feed name 'BambooHR'; slug guess verified by exact-name (feed 'Retail Insight'), no resolved domain; name: greenhouse:retailinsights is Retail Insights, a different London firm; https://retailinsight.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "bamboohr:sonovision",
+   "name": "Sonovision UK",
+   "total": 1,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "sonovision.bamboohr.com"
+   ],
+   "nameEvidence": "feed name 'BambooHR'; register domain sonovision.com; slug guess verified by exact-name (feed 'Sonovision UK'); https://sonovision.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "ashby:fnatic",
+   "name": "Fnatic",
+   "total": 1,
+   "inWindow": 0,
+   "list": "uk",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Fnatic'; website https://fnatic.com; register domain fnatic.com; linked from own site (fnatic.com, domain high); https://api.ashbyhq.com/posting-api/job-board/fnatic",
+   "sameDayShare": "1/1 on 2026-09-11"
+  },
+  {
+   "key": "greenhouse:liontree",
+   "name": "LionTree",
+   "total": 1,
+   "inWindow": 0,
+   "list": "uk",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'LionTree'; register domain liontree.com; slug guess verified by name-prefix (feed 'LionTree' + generic suffix); https://boards-api.greenhouse.io/v1/boards/liontree/jobs",
+   "sameDayShare": "1/1 on 2026-10-09"
+  },
+  {
+   "key": "bamboohr:metricsearch",
+   "name": "Metric Search",
+   "total": 9,
+   "inWindow": null,
+   "list": "uk",
+   "applyHosts": [
+    "metricsearch.bamboohr.com"
+   ],
+   "nameEvidence": "feed name 'BambooHR'; slug guess verified by exact-name (feed 'Metric Search'), no resolved domain; name: a recruitment agency (its board lists its own consultant roles); carried with the agency label; https://metricsearch.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "agency": true
+  }
+ ],
+ "notAdded": [
+  {
+   "key": "greenhouse:noventiq",
+   "why": "Noventiq (76 open / 74 in window at the 2026-12-31 re-read): 35 of its postings carry first_published 2026-12-20, and round 2's reviewer found their post ids 4-5 weeks older: a bulk re-publish, so its dates are not the posting dates. Held for the owner (EAB was added with a note on the owner's word; that is not extended to other boards without asking)"
+  },
+  {
+   "key": "greenhouse:consilio",
+   "why": "Consilio (31 open / 31 in window at the 2026-12-31 re-read): 25 of 31 postings carry first_published 2026-12-23, post ids spanning a long period: a bulk re-publish. Held for the owner, as Noventiq"
+  },
+  {
+   "key": "bamboohr:epochcapital",
+   "why": "Epoch Capital: no real roles (every posting a general or speculative application), round 2's rule"
+  },
+  {
+   "key": "greenhouse:epochcapital",
+   "why": "Epoch Capital: no real roles (general application only), round 2's rule"
+  },
+  {
+   "key": "bamboohr:griddynamics",
+   "why": "Grid Dynamics: no real roles (test postings), round 2's rule"
+  },
+  {
+   "key": "bamboohr:selectequity",
+   "why": "Select Equity: no real roles (general application only), round 2's rule"
+  },
+  {
+   "key": "lever:oliverwyman",
+   "why": "Oliver Wyman: dead, only 2 postings created 2016-12-01 (round 2 reviewer)"
+  },
+  {
+   "key": "greenhouse:tetra",
+   "why": "TETRA: stale, the only posting a 2025-03 role, and a namesake of the register's employer (round 2 reviewer)"
+  },
+  {
+   "key": "greenhouse:greenpeace",
+   "why": "Greenpeace: its token is bamboohr:greenpeace's (GREENPEACE SEA FOUNDATION); token-keyed company pages would merge them. Waits for the source+token company scope (round 6)"
+  },
+  {
+   "key": "bamboohr:applied",
+   "why": "Motion Applied: its token is ashby:applied's (Applied Intuition). Waits for round 6"
+  },
+  {
+   "key": "bamboohr:verto",
+   "why": "Verto Education: its token is ashby:verto's (Verto). Waits for round 6"
+  }
+ ],
+ "ownerDecides": [
+  "greenhouse:noventiq",
+  "greenhouse:consilio"
+ ]
+}

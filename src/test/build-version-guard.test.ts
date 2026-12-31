@@ -339,7 +339,7 @@ const PINNED = {
   // employers' names, and 29 boards are appended after row A (the five
   // Workable recruitment firms back as agencies, Lyzr, Opplane and Sharegain
   // with a Teamtailor host). layoff-filings carries the copy as 2026-11-19.1.
-  sourcesHash: "77cfe32e0f4546fc",
+  sourcesHash: "c30d951302ced3b2",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -414,8 +414,11 @@ const PINNED = {
   // 44,775 since 2026-09-09.124, UP 141: startup + corporate R3 (src/test/fixtures/board-1230-startup-corporate-r3.json).
   // Squire Technologies follows its employer in place (lever -> ashby getsquire) and 141 boards are appended after
   // .123's last; no board's place moves.
-  catalogSize: 44_775,
-  catalogHash: "2ed463a1dcd93e41",
+  // 44,823 since 2026-09-09.125, UP 48: free jobs search R3 (src/test/fixtures/board-1230-free-jobs-search-r3.json).
+  // 48 boards from the UK register of licensed sponsors are appended after EAB (Metric Search last, with the agency
+  // label); no board's place moves.
+  catalogSize: 44_823,
+  catalogHash: "4be904129e963e68",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
@@ -1694,7 +1697,9 @@ const PINNED = {
   // catalogSize 44,634, above); index.ts adds three RETIRED_TWIN_KEYS, three RENAMED_TOKENS and NAME_SYNC_VERSION 9.
   // 2026-09-09.124 (startup + corporate R3, feat/1230-startup-corporate-r3): catalogue only (sources.ts CHANGED,
   // catalogSize 44,775, above); index.ts adds one RETIRED_TWIN_KEYS key (lever:getsquire).
-  buildVersion: "2026-09-09.124",
+  // 2026-09-09.125 (free jobs search R3, feat/1230-free-jobs-search-r3): catalogue only (sources.ts CHANGED,
+  // catalogSize 44,823, above); index.ts changes only this constant.
+  buildVersion: "2026-09-09.125",
 };
 
 /**
