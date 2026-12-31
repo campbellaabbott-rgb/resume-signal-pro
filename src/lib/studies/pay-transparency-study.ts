@@ -148,7 +148,7 @@ export function studyFormat(lang = "en-US") {
 // that did would make 22% look like nothing.
 const W = 680, LABEL_W = 210, PLOT_W = 400, ROW = 26, BAR = 16, TOP = 28, BOTTOM = 26;
 
-export function payStudyChartSvg(id: string, rows: StudyRow[], overallPct: number, title: string, desc: string, S: StudyStrings, lang = "en-US"): string {
+export function payStudyChartSvg(id: string, rows: StudyRow[], overallPct: number | null, title: string, desc: string, S: StudyStrings, lang = "en-US"): string {
   const { fmt, pct, num } = studyFormat(lang);
   const h = TOP + rows.length * ROW + BOTTOM;
   const x = (p: number) => LABEL_W + (Math.max(0, Math.min(100, p)) / 100) * PLOT_W;
@@ -171,8 +171,9 @@ export function payStudyChartSvg(id: string, rows: StudyRow[], overallPct: numbe
     const y = TOP + i * ROW + (ROW - BAR) / 2;
     return `<text x="${x(r.payPct) + 6}" y="${y + BAR / 2 + 4}" font-size="12" fill="currentColor" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="stroke:hsl(var(--background,0 0% 100%))">${esc(pct(r.payPct))}</text>`;
   }).join("");
-  const rx = x(overallPct);
-  const ref = `<line x1="${rx}" x2="${rx}" y1="${TOP - 6}" y2="${h - BOTTOM}" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="6 4"/>` +
+  // A part-to-whole chart (round 23's date classes) has no reference share: null draws no line.
+  const rx = overallPct === null ? 0 : x(overallPct);
+  const ref = overallPct === null ? "" : `<line x1="${rx}" x2="${rx}" y1="${TOP - 6}" y2="${h - BOTTOM}" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="6 4"/>` +
     `<text x="${rx}" y="${TOP - 10}" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity="0.8">${esc(fill(S.refLabel, { pct: num(overallPct) }))}</text>`;
   // On a narrow screen the chart scrolls sideways instead of shrinking its
   // 12px labels to 6px (review L6); the table under it carries every value.

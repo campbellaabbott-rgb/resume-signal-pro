@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PAY_STUDY_EDITIONS, payStudyCsv, payStudyCsvPath } from "../src/lib/studies/pay-transparency-study.ts";
+import { LISTING_AGE_EDITIONS, LISTING_AGE_BAND_READINGS, listingAgeCsv, listingAgeCsvPath, listingAgeBandsCsv, listingAgeBandsCsvPath } from "../src/lib/studies/listing-age-study.ts";
 import { PAY_LAWS_EDITIONS, PAY_PLACE_READINGS, lawsFor, payLawsCsv, payLawsCsvPath, payPlaceCsv, payPlaceCsvPath } from "../src/lib/studies/pay-laws-study.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -24,6 +25,9 @@ const files = [
     if (!laws) throw new Error(`[data-study-csv] ${r.edition} names laws edition ${r.laws_edition}, which is not in PAY_LAWS_EDITIONS`);
     return [payPlaceCsvPath(r), payPlaceCsv(r, laws)];
   }),
+  // The listing-age editions and, once stored, their age bands (round 23).
+  ...LISTING_AGE_EDITIONS.map((e) => [listingAgeCsvPath(e), listingAgeCsv(e)]),
+  ...LISTING_AGE_BAND_READINGS.map((r) => [listingAgeBandsCsvPath(r), listingAgeBandsCsv(r)]),
 ];
 for (const [path, want] of files) {
   const file = join(root, "public", path);
