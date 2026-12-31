@@ -15,7 +15,8 @@
 //
 // Every number this module prints comes from one of those files (or is a
 // count of their rows): nothing is typed here. Pure: no DOM, no network.
-import laws202612 from "@/data/studies/pay-laws-2026-12.json";
+import { PAY_BY_PLACE_FILES, PAY_LAWS_FILES } from "@/data/studies/editions";
+import { editionsBlockHtml, olderEditions } from "@/lib/studies/study-editions";
 // The place readings are aggregate figures: the study's licence default (SEO-F24).
 import {
   PAY_STUDY_LICENCE, PAY_STUDY_PATH, payStudyChartSvg, studyFormat,
@@ -49,14 +50,17 @@ export interface PayPlaceReading {
   coverage: { total: number; pay_n: number; pay_pct: number; us_total: number; us_with_region: number; ca_total: number; ca_with_region: number };
 }
 
-export const PAY_LAWS_EDITIONS: readonly PayLawsEdition[] = [laws202612 as PayLawsEdition];
+/** The laws tables, newest first, from the generated registry (round 25): each month's re-read is a stored file. */
+export const PAY_LAWS_EDITIONS: readonly PayLawsEdition[] = PAY_LAWS_FILES as readonly PayLawsEdition[];
 export const PAY_LAWS_LATEST: PayLawsEdition = PAY_LAWS_EDITIONS[0];
 /**
  * The place readings, newest first. Empty until the owner runs round 22's SQL
  * and its answer is stored as src/data/studies/pay-by-place-<YYYY-MM>.json
  * and imported here.
  */
-export const PAY_PLACE_READINGS: readonly PayPlaceReading[] = [];
+export const PAY_PLACE_READINGS: readonly PayPlaceReading[] = PAY_BY_PLACE_FILES as readonly PayPlaceReading[];
+/** The place reading judged against this laws table, if any (the capture stores at most one per table). */
+export const payPlaceFor = (e: { edition: string }, all: readonly PayPlaceReading[] = PAY_PLACE_READINGS) => all.find((r) => r.laws_edition === e.edition) ?? null;
 
 /**
  * The laws table's reuse licence: NOT SET. Owner decision SEO-F24 (CC BY 4.0)
@@ -253,7 +257,7 @@ ${table}
  * was read. `place` is the newest stored place reading, if any; without one
  * the section says the split is not measured rather than drawing anything.
  */
-export function payLawsHtml(e: PayLawsEdition, S: StudyStrings, opts: { site?: string; lang?: string; place?: PayPlaceReading | null } = {}): string {
+export function payLawsHtml(e: PayLawsEdition, S: StudyStrings, opts: { site?: string; lang?: string; place?: PayPlaceReading | null; editions?: readonly PayLawsEdition[] } = {}): string {
   const rows = payLawRows(e);
   if (rows.length < 1 || !S.lawsHeading) return "";
   const site = opts.site ?? "https://resumebooster.work";
@@ -276,7 +280,8 @@ export function payLawsHtml(e: PayLawsEdition, S: StudyStrings, opts: { site?: s
     `<td class="py-2">${l.sources.map((s) => `<a href="${esc(s.url)}" class="text-primary underline" lang="en">${esc(s.title)}</a> <span class="text-xs text-muted-foreground">(${esc(fill(S.lawRead, { date: dateText(s.read, lang) }))})</span>`).join("<br>")}</td></tr>`).join("");
   const notListed = e.not_listed.map((x) => x.jurisdiction).join(", ");
   // A place reading is judged against the laws edition it names, and printed only beside that edition.
-  const place = opts.place && opts.place.laws_edition === e.edition ? payPlaceHtml(opts.place, e, S, { lang }) : "";
+  const placeR = opts.place === undefined ? payPlaceFor(e) : opts.place;
+  const place = placeR && placeR.laws_edition === e.edition ? payPlaceHtml(placeR, e, S, { lang }) : "";
   return `<section id="${esc(anchor)}" class="py-12 border-t border-border" data-laws="${esc(e.edition)}">
 <div class="container max-w-5xl">
 <h2 class="text-2xl font-bold mb-2">${esc(S.lawsHeading)}</h2>
@@ -302,9 +307,52 @@ ${place}
 <p class="text-sm mb-2"><a href="${esc(payLawsCsvPath(e))}" download class="text-primary underline font-semibold">${esc(S.lawsDownload)}</a> <span class="text-muted-foreground">(CSV, ${esc(fill(S.rows, { n: fmt(rows.length) }))})</span></p>
 <p class="text-sm text-muted-foreground mb-2">${esc(S.lawsDatasetNote)}</p>
 <h3 class="text-lg font-semibold mt-6 mb-2">${esc(S.citeHeading)}</h3>
-<p class="text-sm" data-cite="laws-${esc(e.edition)}">${esc(fill(S.lawsCite, { asOf: e.as_of, url: `${site}${PAY_STUDY_PATH}#${anchor}` }))}</p>
+<p class="text-sm" data-cite="laws-${esc(e.edition)}">${esc(fill(S.lawsCite, { asOf: e.as_of, url: `${site}${PAY_STUDY_PATH}#${anchor}` }))}</p>${payLawsEditionsHtml(e, S, { site, lang, editions: opts.editions })}
 </div>
 </section>`;
+}
+
+// ---- Earlier tables (round 25) ----
+/** A row's status as the change list compares it: its type, status and start date. */
+const lawKey = (l: PayLawRow) => `${l.type}|${l.status}|${l.in_force_from ?? ""}`;
+
+/** Rows added, gone, and changed (type, status or start date) since `prev`, by jurisdiction name. */
+export function payLawsChanges(prev: PayLawsEdition, e: PayLawsEdition): { added: string[]; removed: string[]; changed: string[] } {
+  const before = new Map(prev.laws.map((l) => [l.id, l]));
+  const now = new Map(e.laws.map((l) => [l.id, l]));
+  const name = (l: PayLawRow) => l.jurisdiction;
+  return {
+    added: payLawRows(e).filter((l) => !before.has(l.id)).map(name),
+    removed: payLawRows(prev).filter((l) => !now.has(l.id)).map(name),
+    changed: payLawRows(e).filter((l) => before.has(l.id) && lawKey(before.get(l.id)!) !== lawKey(l)).map(name),
+  };
+}
+
+/** The earlier-tables block under table `e` ("" when it has none). A list of rows is always comparable: nothing is a share. */
+export function payLawsEditionsHtml(e: PayLawsEdition, S: StudyStrings, opts: { site?: string; lang?: string; editions?: readonly PayLawsEdition[] } = {}): string {
+  const older = olderEditions(e, opts.editions ?? PAY_LAWS_EDITIONS);
+  if (!older.length) return "";
+  const site = opts.site ?? "https://resumebooster.work";
+  const lang = opts.lang ?? "en-US";
+  const { fmt } = studyFormat(lang);
+  const prev = older[0];
+  const prevAsOf = dateText(prev.as_of, lang);
+  const c = payLawsChanges(prev, e);
+  const lines = [
+    ...(c.added.length ? [fill(S.lawsChangeAdded, { list: c.added.join(", ") })] : []),
+    ...(c.removed.length ? [fill(S.lawsChangeRemoved, { list: c.removed.join(", ") })] : []),
+    ...(c.changed.length ? [fill(S.lawsChangeStatus, { list: c.changed.join(", ") })] : []),
+  ];
+  const stubs = older.map((x) => ({
+    anchor: payLawsAnchor(x), edition: x.edition, citeKey: `laws-${x.edition}`, csvPath: payLawsCsvPath(x), csvLabel: S.editionCsv,
+    extras: (() => { const r = payPlaceFor(x); return r ? [{ anchor: payPlaceAnchor(r), csvPath: payPlaceCsvPath(r), label: S.placeDownload }] : []; })(),
+    headline: fill(S.lawsEditionHeadline, { asOf: dateText(x.as_of, lang), n: fmt(x.laws.length), inForce: fmt(payLawCounts(x).postingInForce) }),
+    cite: fill(S.lawsCite, { asOf: x.as_of, url: `${site}${PAY_STUDY_PATH}#${payLawsAnchor(x)}` }),
+  }));
+  return editionsBlockHtml({
+    key: `laws-${e.edition}`, heading: S.lawsEditionsHeading, intro: S.editionsIntro, stubs,
+    changes: { kind: "compared", heading: fill(S.lawsChangesHeading, { prev: prevAsOf }), lines: lines.length ? lines : [S.lawsChangeNone], note: S.lawsChangesNote },
+  });
 }
 
 /** The laws table as its own schema.org Dataset (fixed to its as-of day). */

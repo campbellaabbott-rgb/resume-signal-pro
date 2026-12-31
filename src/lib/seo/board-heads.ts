@@ -82,6 +82,19 @@ export function companyBoardHead(o: {
   t: HeadT;
   usajobsH1?: string;
   capLine?: string;
+  /**
+   * An employer's own board only (get-found round 11): the fields and
+   * countries one get_company_intel read ranks first (display labels, in
+   * order), whether it holds roles in fields it does not name, the day `n`
+   * was counted and the day the read was made (YYYY-MM-DD; the description is
+   * dated only when they are one day). Pass it only when the bake's sameScope
+   * test passes (a board that is its own hiring system, the read's fields
+   * holding no more roles than `n`); `fieldsMore` false only when those fields
+   * hold every role (fieldsTotal === n). The bake passes the read
+   * it printed; React's SPA call passes nothing and gets the count-only head
+   * (on a baked file it keeps the baked head).
+   */
+  facts?: { fields: readonly string[]; fieldsMore: boolean; exact?: boolean; countries?: readonly string[]; countedOn: string | null; readOn?: string | null } | null;
 }): BoardHead {
   const { kind, name: company, possessive: companyPossessive, n, t } = o;
   const v = { company, companyPossessive, n };
@@ -111,9 +124,27 @@ export function companyBoardHead(o: {
       })(),
     };
   }
+  const f = kind === "employer" && n && o.facts?.fields?.length ? o.facts : null;
+  const field = f ? f.fields[0] : null;
+  const fieldTitle = f
+    ? [f.fieldsMore || f.fields.length > 1 || f.exact !== true
+        ? t("jobsPage.companySeoTitleCountFieldMore", "{{company}} jobs: {{n}} open roles in {{field}} and more", { ...v, field })
+        : t("jobsPage.companySeoTitleCountField", "{{company}} jobs: {{n}} open roles in {{field}}", { ...v, field })]
+    : [];
+  const day = f && typeof f.countedOn === "string" && /^\d{4}-\d{2}-\d{2}$/.test(f.countedOn) && f.countedOn === f.readOn ? f.countedOn : null;
+  const countries = f?.countries ?? [];
+  const factDescriptions = f && day
+    ? [
+        ...(countries.length
+          ? [t("jobsPage.companySeoDescriptionFactsCountries", "{{n}} open roles at {{company}}, counted {{day}}. Top fields: {{fields}}. Top countries: {{countries}}. Read from {{companyPossessive}} own hiring system.", { ...v, day, fields: f.fields.join(", "), countries: countries.join(", ") })]
+          : []),
+        t("jobsPage.companySeoDescriptionFacts", "{{n}} open roles at {{company}}, counted {{day}}. Top fields: {{fields}}. Read from {{companyPossessive}} own hiring system.", { ...v, day, fields: f.fields.join(", ") }),
+      ]
+    : [];
   return {
     title: n
       ? fit(
+          ...fieldTitle,
           t("jobsPage.companySeoTitleCount", "{{company}} jobs: {{n}} open roles from their own hiring system", v),
           t("jobsPage.companySeoTitleCountShort", "{{company}} jobs: {{n}} open roles", v),
           t("jobsPage.companySeoTitleShort", "{{company}} jobs", v),
@@ -128,7 +159,7 @@ export function companyBoardHead(o: {
       const its = n
         ? t("jobsPage.companySeoDescriptionCount", "{{n}} open roles at {{company}}, read from {{companyPossessive}} own hiring system. Check your resume's fit free before you apply.", vIts)
         : t("jobsPage.companySeoDescription", "Open roles at {{company}}, read from {{companyPossessive}} own hiring system. Check your resume's fit free before you apply.", vIts);
-      return snip(full, firstSentence(full, company), firstSentence(its, company), clauseBefore(full, company, ", "));
+      return snip(...factDescriptions, full, firstSentence(full, company), firstSentence(its, company), clauseBefore(full, company, ", "));
     })(),
   };
 }
