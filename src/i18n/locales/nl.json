@@ -4767,6 +4767,8 @@
       "countLine": "{{exact}} live vacatures in {{place}}, geteld op {{day}}. Elke vacature wordt gelezen uit het wervingssysteem dat hem publiceerde, en je solliciteert op de eigen site van de werkgever.",
       "floor": "Het bord stopte met tellen bij {{exact}}, dus dat is een ondergrens, geen telling.",
       "towns": "Gematcht op de opgegeven plaats van elke vacature: {{city}} en de nabije plaatsen die het bord ermee telt ({{towns}}).",
+      "places": "Waar de nieuwste {{sampled}} vacatures zijn",
+      "placeItem": "{{town}}: {{n}}",
       "fields": "Grootste vakgebieden in {{place}}",
       "fieldsNote": "Vacatures per vakgebied, geteld op {{day}} met het eigen vakgebiedfilter van het bord voor {{place}}. Een vacature die het bord onder geen vakgebied indeelt, zit in het totaal, niet hier.",
       "fieldItem": "{{category}}: {{exact}}",

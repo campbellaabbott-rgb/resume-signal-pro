@@ -82,7 +82,7 @@ export const FIELD_CITY_METRO_SLUGS = [
 ];
 
 /**
- * The city pages /jobs/in/:city draws (get-found round 16): CITY_PAGE_SLUGS of
+ * The city pages /jobs/in/:city draws (get-found rounds 16-17, 58): CITY_PAGE_SLUGS of
  * src/data/city-pages.ts, mirrored (the unknown-addresses test holds them
  * equal). CityJobs draws the not-found page at any other city.
  */
@@ -91,6 +91,13 @@ export const CITY_PAGE_SLUGS = [
   "atlanta-ga", "boston-ma", "seattle-wa", "austin-tx", "denver-co", "san-francisco-ca",
   "nashville-tn", "charlotte-nc", "san-diego-ca", "miami-fl", "philadelphia-pa", "pittsburgh-pa",
   "san-jose-ca", "raleigh-nc", "minneapolis-mn", "detroit-mi",
+  // get-found round 17
+  "washington-dc", "las-vegas-nv", "san-antonio-tx", "columbus-oh", "indianapolis-in", "tampa-fl",
+  "cincinnati-oh", "orlando-fl", "louisville-ky", "richmond-va", "fort-worth-tx", "jacksonville-fl",
+  "portland-or", "tucson-az", "omaha-ne", "salt-lake-city-ut", "st-louis-mo", "memphis-tn",
+  "oklahoma-city-ok", "santa-clara-ca", "kansas-city-mo", "albuquerque-nm", "milwaukee-wi", "plano-tx",
+  "baltimore-md", "boise-id", "birmingham-al", "sacramento-ca", "irving-tx", "cleveland-oh",
+  "irvine-ca", "sunnyvale-ca", "hartford-ct", "new-orleans-la", "durham-nc", "buffalo-ny",
 ];
 
 /**

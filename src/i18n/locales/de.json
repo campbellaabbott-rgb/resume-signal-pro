@@ -4767,6 +4767,8 @@
       "countLine": "{{exact}} aktuelle Stellen in {{place}}, gezählt am {{day}}. Jede wird aus dem Bewerbersystem gelesen, das sie veröffentlicht hat, und du bewirbst dich auf der eigenen Website des Arbeitgebers.",
       "floor": "Das Board hat bei {{exact}} aufgehört zu zählen; das ist eine Untergrenze, keine Zählung.",
       "towns": "Abgeglichen mit dem angegebenen Ort jeder Stelle: {{city}} und die nahen Orte, die das Board mitzählt ({{towns}}).",
+      "places": "Wo die neuesten {{sampled}} Stellen sind",
+      "placeItem": "{{town}}: {{n}}",
       "fields": "Die größten Berufsfelder in {{place}}",
       "fieldsNote": "Stellen je Berufsfeld, gezählt am {{day}} mit dem eigenen Berufsfeld-Filter des Boards für {{place}}. Eine Stelle, die das Board keinem Berufsfeld zuordnet, steckt in der Gesamtzahl, nicht hier.",
       "fieldItem": "{{category}}: {{exact}}",

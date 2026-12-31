@@ -4813,6 +4813,8 @@
       "countLine": "{{exact}} vacantes en vivo en {{place}}, contadas el {{day}}. Cada una se lee del sistema de contratación que la publicó, y te postulas en el sitio del propio empleador.",
       "floor": "El tablón dejó de contar en {{exact}}, así que es un mínimo, no un recuento.",
       "towns": "Coincidencia con el lugar indicado en cada vacante: {{city}} y las localidades cercanas que el tablón cuenta con ella ({{towns}}).",
+      "places": "Dónde están las {{sampled}} vacantes más recientes",
+      "placeItem": "{{town}}: {{n}}",
       "fields": "Áreas principales en {{place}}",
       "fieldsNote": "Vacantes en cada área, contadas el {{day}} con el propio filtro de área del tablón para {{place}}. Una vacante que el tablón no clasifica en ningún área está en el total, no aquí.",
       "fieldItem": "{{category}}: {{exact}}",

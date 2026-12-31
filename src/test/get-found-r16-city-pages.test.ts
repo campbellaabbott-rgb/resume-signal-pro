@@ -53,16 +53,16 @@ const sig = (location: string, more: Record<string, unknown> = {}) => JSON.strin
 const facetBody = (cats: Record<string, number>, extra: Record<string, unknown> = {}) => ({ categories: cats, facetSource: "filters", appliedSignature: sig("Chicago, IL"), ...extra });
 
 describe("the metros, the route and the address", () => {
-  it("are round 5's twelve with their slugs, then ten more, every slug unique and mirrored by the worker", () => {
-    expect(CITY_PAGE_METROS).toHaveLength(22);
+  it("are round 5's twelve with their slugs, then ten more (round 17 adds 36 more), every slug unique and mirrored by the worker", () => {
+    expect(CITY_PAGE_METROS).toHaveLength(58);
     expect(CITY_PAGE_METROS.slice(0, 12).map((m) => m.slug)).toEqual(FIELD_CITY_METROS.map((m) => m.slug));
-    expect(new Set(CITY_PAGE_SLUGS).size).toBe(22);
+    expect(new Set(CITY_PAGE_SLUGS).size).toBe(58);
     expect([...WORKER_CITY_SLUGS]).toEqual([...CITY_PAGE_SLUGS]);
     for (const m of CITY_PAGE_METROS) {
       expect(m.location).toBe(`${m.city}, ${m.state}`);
       expect(m.slug).toMatch(/^[a-z0-9-]+-[a-z]{2}$/);
-      // Round 5's ambiguous places stay out.
-      expect(m.city).not.toMatch(/^(?:Washington|Portland|Springfield|Columbus)$/);
+      // Springfield stays out; round 17 admitted Washington, Portland and Columbus on reads that search only their own state's spellings.
+      expect(m.city).not.toMatch(/^Springfield$/);
     }
   });
 
@@ -204,18 +204,18 @@ describe("the bar, the states and the rotation", () => {
     expect(cityPageState({ ...entry(5000, 25, today), unfilteredAt: "2026-12-30" }, today)).toBe("indexed");
   });
 
-  it("reads 8 cities a bake, never asked first, then the longest since asked; all 22 within three bakes", () => {
-    expect(CITY_PAGE_READS / CITY_PAGE_READS_PER_CITY).toBe(8);
+  it("reads 20 cities a bake (round 17), never asked first, then the longest since asked; all 58 within three bakes", () => {
+    expect(CITY_PAGE_READS / CITY_PAGE_READS_PER_CITY).toBe(20);
     const seen = new Set<string>();
     let cache: Record<string, unknown> = {};
     for (const day of ["2026-12-29", "2026-12-30", "2026-12-31"]) {
       const order = cityReadOrder(cache as never);
-      expect(order).toHaveLength(8);
+      expect(order).toHaveLength(20);
       const reads = new Map<string, CityRead>(order.map((c) => [c.path, entry(1000, 25, day) as unknown as CityRead]));
       order.forEach((c) => seen.add(c.path));
       cache = nextCityCache(cache as never, reads, day);
     }
-    expect(seen.size).toBe(22);
+    expect(seen.size).toBe(58);
     // An ask with no count waits behind the rest.
     const tried = nextCityCache(cache as never, new Map(), "2026-12-31", new Set([CHICAGO.path]));
     expect(cityReadOrder(tried).map((c) => c.path)).not.toContain(CHICAGO.path);
@@ -293,14 +293,14 @@ describe("the words, in nine languages", () => {
 });
 
 describe("the call budget", () => {
-  it("is 16 a bake, its own counted share, under the unchanged 750, read before any posting page is written", () => {
+  it("is 40 a bake (round 17), its own counted share, under the unchanged 750, read before any posting page is written", () => {
     const bake = readFileSync(join(ROOT, "scripts/prerender-seo.mjs"), "utf8");
     expect(bake).toMatch(/const BAKE_BOARD_CALL_BUDGET = 750;/);
     expect(bake).toMatch(/const cityPageBudget = callBudget\(D\.CITY_PAGE_READS\);/);
     const at = bake.indexOf("const askBoard = async (body) => {");
     expect(at).toBeGreaterThan(0);
     const fn = bake.slice(at, bake.indexOf("};", at));
-    expect(fn).toMatch(/if \(refused \|\| !cityPageBudget\.take\(\)\) return null;[\s\S]*fetch\(/);
+    expect(fn).toMatch(/if \(refused \|\| boardRefusal\.by \|\| !cityPageBudget\.take\(\)\) return null;[\s\S]*fetch\(/);
     expect(fn).toMatch(/"x-rb-budget": "build"/);
     expect(bake.indexOf("const cityPageRun = await")).toBeLessThan(bake.indexOf("const lander = landerFor(job.token);"));
   });
@@ -335,6 +335,8 @@ beforeAll(() => {
     const place = `${c.metro.city}, ${c.metro.state}`;
     cityPages[c.path] = {
       at: TODAY, total: c.path === THIN ? 300 : 2000, atLeast: false, rows: fixtureRows(25, place), towns: c.path === CHICAGO.path ? ["Naperville"] : [],
+      // Round 17: where the rows are (Chicago only: the others were searched alone).
+      places: c.path === CHICAGO.path ? [{ name: "Chicago", n: 40 }, { name: "Naperville", n: 12 }] : [],
       employers: [{ token: "acme3", name: "Acme Fixture", n: 25 }], sampled: 60,
       fields: [{ slug: "healthcare", n: 600 }, { slug: "sales", n: 300 }, { slug: "design", n: 40 }], fieldsOn: TODAY,
     };
@@ -355,7 +357,7 @@ afterAll(() => {
 
 describe("the offline bake, seeded", () => {
   it("wrote every city page in the state its read put it in, and made no read offline", () => {
-    expect(LOG).toMatch(/city pages: 22 written, 19 indexed \(at least 500 openings and 20 rows\), 1 below the bar, 0 stale, 1 never counted, 1 place not confirmed \(noindex, off the sitemap\); read 0 of 0 asked in 0 board call\(s\) of 16/);
+    expect(LOG).toMatch(/city pages: 58 written, 55 indexed \(at least 500 openings and 20 rows\), 1 below the bar, 0 stale, 1 never counted, 1 place not confirmed \(noindex, off the sitemap\); read 0 of 0 asked in 0 board call\(s\) of 40/);
     for (const c of CITY_PAGES) expect(robotsOf(c.path), c.path).toBe(OFF.includes(c.path) ? "noindex, follow" : "index, follow");
   });
 
@@ -365,6 +367,10 @@ describe("the offline bake, seeded", () => {
     expect(html).toContain("<h1>Jobs in Chicago, IL</h1>");
     expect(html).toContain(`2,000 live openings in Chicago, IL, counted ${TODAY}.`);
     expect(html).toContain("Naperville");
+    // Round 17: where the newest rows are, by the towns the board searched with the city.
+    expect(html).toContain("<h2>Where the newest 60 openings are</h2>");
+    expect(html).toContain("<li>Chicago: 40</li><li>Naperville: 12</li>");
+    expect(htmlOf("/jobs/in/dallas-tx")).not.toContain("Where the newest");
     expect(html).toMatch(/<link rel="canonical" href="https:\/\/resumebooster\.work\/jobs\/in\/chicago-il"/);
     expect(html).toMatch(/<title>[^<]*Jobs in Chicago, IL[^<]*<\/title>/);
     const sm = readFileSync(dist("sitemap.xml"), "utf8");
@@ -386,8 +392,9 @@ describe("the offline bake, seeded", () => {
     const b = parseCityPageBaked(script, CHICAGO.path)!;
     expect(b.state).toBe("indexed");
     expect(b.read!.total).toBe(2000);
+    expect(b.read!.places).toEqual([{ name: "Chicago", n: 40 }, { name: "Naperville", n: 12 }]);
     expect(b.pairs).toEqual(cityFieldPairs(CHICAGO).filter((p) => p.field !== "design").map((p) => p.path));
-    expect(b.cities).toHaveLength(18);
+    expect(b.cities).toHaveLength(54);
     expect(b.employers).toEqual([{ name: "Acme Fixture", n: 25, href: "/jobs?company=acme3", follow: false }]);
   });
 
@@ -415,7 +422,7 @@ describe("the offline bake, seeded", () => {
     expect(hub).toContain('<a href="/jobs/in/nashville-tn">Jobs in Nashville, TN</a>');
     for (const p of OFF) expect(hub, p).not.toContain(`href="${p}"`);
     const hubRead = parseDemandHubBaked(/<script type="application\/json" id="rb-demand-hub-read">([\s\S]*?)<\/script>/.exec(hub)![1], "/jobs/remote")!;
-    expect(hubRead.cities).toHaveLength(19);
+    expect(hubRead.cities).toHaveLength(55);
   });
 
   it("the crawl graph is clean: no orphan, nothing past 3 clicks, no link to a noindex page; every indexed city page is reached", () => {

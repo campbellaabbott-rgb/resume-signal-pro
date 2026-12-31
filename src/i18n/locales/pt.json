@@ -4813,6 +4813,8 @@
       "countLine": "{{exact}} vagas ao vivo em {{place}}, contadas em {{day}}. Cada uma é lida do sistema de recrutamento que a publicou, e você se candidata no site do próprio empregador.",
       "floor": "O quadro parou de contar em {{exact}}, então isso é um mínimo, não uma contagem.",
       "towns": "Correspondência com o local informado em cada vaga: {{city}} e as cidades próximas que o quadro conta com ela ({{towns}}).",
+      "places": "Onde estão as {{sampled}} vagas mais recentes",
+      "placeItem": "{{town}}: {{n}}",
       "fields": "Principais áreas em {{place}}",
       "fieldsNote": "Vagas em cada área, contadas em {{day}} com o próprio filtro de área do quadro para {{place}}. Uma vaga que o quadro não classifica em nenhuma área está no total, não aqui.",
       "fieldItem": "{{category}}: {{exact}}",

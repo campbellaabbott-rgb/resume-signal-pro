@@ -1023,7 +1023,8 @@ export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareData
   // THE CITY PAGES' SHARE (get-found round 16): CITY_PAGE_READS (16: 8 cities
   // a bake, each one list read and one field-count read, src/data/
   // city-pages.ts), taken from the posting block's share (621 -> 605), so the
-  // ceiling stays 750.
+  // ceiling stays 750. Round 17 widened the cities to 58 and the share to 40
+  // (20 cities a bake, every city within three bakes): 605 -> 581.
   const BAKE_BOARD_CALL_BUDGET = 750;
   const boardBudget = callBudget(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS - D.FIELD_CITY_READS - D.DEMAND_HUB_READS - D.CITY_PAGE_READS);
   const fieldCityBudget = callBudget(D.FIELD_CITY_READS);
@@ -1036,6 +1037,13 @@ export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareData
   // already gone holds none, and every page then prints no growth sentence.
   const growthBudget = callBudget(boardBudget.take() ? 1 : 0);
   const TODAY = new Date().toISOString().slice(0, 10);
+  // A 429 FROM THE BOARD IN ANY BLOCK IS HEARD BY THE BLOCKS AFTER IT (get-found
+  // round 17): the board said no to this build address, and no later block
+  // asks again in the same bake (no client is switched). Each block that reads
+  // the board before the city pages marks it; the city block asks nothing once
+  // it is marked.
+  const boardRefusal = { by: null };
+  const noteBoardStatus = (status, by) => { if (status === 429 && !boardRefusal.by) boardRefusal.by = by; };
 
   // ---- What the LIVE site published last time ----
   //
@@ -1200,6 +1208,7 @@ export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareData
         body: JSON.stringify({ action: "list", limit: 1, includeFacets: true }),
         signal: AbortSignal.timeout(15000),
       });
+      noteBoardStatus(fr.status, "the board facets read");
       if (fr.ok) {
         const j = await fr.json();
         // A HEAD THAT CARRIES NO NUMBER AT ALL IS NOT A USABLE RUNG.
@@ -3561,6 +3570,7 @@ export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareData
           });
           // A refusal stops the rest: the board said no, and no client is switched.
           if (r.status === 429) refused = true;
+          noteBoardStatus(r.status, "the field x city reads");
           let j = null;
           try { j = await r.json(); } catch { j = null; }
           const read = D.fieldCityReadFrom(r.status, j, pair.metro.city);
@@ -3604,11 +3614,14 @@ export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareData
     const unfiltered = new Set();
     let unread = 0;
     let calls = 0;
-    let refused = false;
+    // A 429 earlier in this bake (the facets read, the field x city reads)
+    // stops this block before its first ask (round 17).
+    const refusedBefore = boardRefusal.by;
+    let refused = refusedBefore !== null;
     // One board call, counted: null when the budget refuses it or the board
     // refuses (a 429 stops every later ask: the board said no, and no client is switched).
     const askBoard = async (body) => {
-      if (refused || !cityPageBudget.take()) return null;
+      if (refused || boardRefusal.by || !cityPageBudget.take()) return null;
       calls++;
       const r = await fetch(`${supaUrl9}/functions/v1/job-board`, {
         method: "POST",
@@ -3617,12 +3630,13 @@ export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareData
         signal: AbortSignal.timeout(20000),
       });
       if (r.status === 429) refused = true;
+      noteBoardStatus(r.status, "the city page reads");
       let j = null;
       try { j = await r.json(); } catch { j = null; }
       return { status: r.status, body: j };
     };
     const order = armed && supaUrl9 && supaKey9 ? D.cityReadOrder(cityPageCache) : [];
-    // One city at a time, its two reads in turn: 8 cities, and a refusal stops the rest.
+    // One city at a time, its two reads in turn: 20 cities, and a refusal (here or earlier in the bake) stops the rest.
     for (const city of order) {
       if (refused) { unread++; continue; }
       try {
@@ -3644,7 +3658,7 @@ export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareData
       states[state]++;
       if (state === "indexed") cityIndexedPaths.add(city.path);
     }
-    return { armed, reads, order, unread, calls, refused, states, unfiltered };
+    return { armed, reads, order, unread, calls, refused, refusedBefore, states, unfiltered };
   })();
   // ---- WHICH COMPANY PAGES ARE INDEXED, DECIDED BEFORE ANY POSTING IS WRITTEN (get-found round 11) ----
   //
@@ -5425,7 +5439,7 @@ export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareData
     // live board's, rel=nofollow. The words are the main locale's
     // jobsPage.cityPage.* keys, the ones the React page prints.
     {
-      const { armed, reads, order, unread, calls, refused, states, unfiltered } = cityPageRun;
+      const { armed, reads, order, unread, calls, refused, refusedBefore, states, unfiltered } = cityPageRun;
       const fmtC = (n) => Number(n).toLocaleString("en-US");
       const labelOf = (slug) => CATEGORY_LANDERS.find(([s]) => s === slug)?.[1] ?? slug;
       const cW = (leaf, vars = {}) => enT(D.cityPageKey(leaf), D.CITY_PAGE_EN[leaf], vars);
@@ -5487,6 +5501,13 @@ export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareData
         const towns = printable && Array.isArray(entry.towns) && entry.towns.length
           ? `<p>${esc(cW("towns", { ...v, towns: entry.towns.join(", ") }))}</p>`
           : "";
+        // Round 17, the first suburb step: how the read's rows split between the
+        // city and the towns the board searched with it (cityPlacesFrom).
+        const places = printable && Array.isArray(entry.places) ? entry.places.filter((x) => x && typeof x.name === "string" && typeof x.n === "number") : [];
+        const placesHtml = places.length >= 2
+          ? `<h2>${esc(cW("places", { sampled: fmtC(typeof entry.sampled === "number" ? entry.sampled : rows.length) }))}</h2>
+          <ul>${places.map((x) => `<li>${esc(cW("placeItem", { town: x.name, n: fmtC(x.n) }))}</li>`).join("")}</ul>`
+          : "";
         const pairOf = (slug) => pairs.find((p) => p.field === slug) ?? null;
         const fieldsHtml = fields.length
           ? `<h2>${esc(cW("fields", v))}</h2>
@@ -5527,7 +5548,7 @@ export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareData
             path: city.path,
             state,
             at: printable ? entry.at : null,
-            read: printable ? { total: entry.total, atLeast: entry.atLeast === true, rows: entry.rows, towns: Array.isArray(entry.towns) ? entry.towns : [], employers: [], sampled: typeof entry.sampled === "number" ? entry.sampled : rows.length, fields: fields.length ? fields : null, fieldsOn } : null,
+            read: printable ? { total: entry.total, atLeast: entry.atLeast === true, rows: entry.rows, towns: Array.isArray(entry.towns) ? entry.towns : [], places: places.length >= 2 ? places : [], employers: [], sampled: typeof entry.sampled === "number" ? entry.sampled : rows.length, fields: fields.length ? fields : null, fieldsOn } : null,
             pairs: pairs.map((p) => p.path),
             cities: cities.map((c) => c.path),
             employers,
@@ -5538,6 +5559,7 @@ export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareData
           <p>${esc(lead)}</p>
           ${floorP}
           ${towns}
+          ${placesHtml}
           ${fieldsHtml}
           ${employersHtml}
           ${list}
@@ -5560,7 +5582,7 @@ export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareData
       const neverCounted = armed ? D.CITY_PAGES.filter((c) => cityPageCache[c.path]?.triedAt && typeof cityPageCache[c.path]?.total !== "number").map((c) => c.path) : [];
       if (neverCounted.length) console.warn(`[prerender-seo] WARN city pages: ${neverCounted.length} asked and given no count (withheld, refused or timed out), so noindex: ${neverCounted.join(", ")}`);
       if (unfiltered.size) console.warn(`[prerender-seo] WARN city pages: the board did not confirm the place for ${[...unfiltered].join(", ")}, so those pages list nothing and are noindex`);
-      console.log(`[prerender-seo] city pages: ${armed ? `${D.CITY_PAGES.length} written, ${states.indexed} indexed (at least ${D.CITY_PAGE_MIN_OPENINGS} openings and ${D.CITY_PAGE_MIN_ROWS} rows), ${states.thin} below the bar, ${states.stale} stale, ${states.uncounted} never counted, ${states.unfiltered} place not confirmed (noindex, off the sitemap); read ${reads.size} of ${order.length} asked in ${calls} board call(s) of ${D.CITY_PAGE_READS} (${unread} unread${refused ? ", the board refused with 429 and the rest were not asked" : ""})` : "NOT WRITTEN: src/App.tsx does not route CityJobs at /jobs/in/:city yet, so no read was made and the ledger's counts are carried unchanged"}`);
+      console.log(`[prerender-seo] city pages: ${armed ? `${D.CITY_PAGES.length} written, ${states.indexed} indexed (at least ${D.CITY_PAGE_MIN_OPENINGS} openings and ${D.CITY_PAGE_MIN_ROWS} rows), ${states.thin} below the bar, ${states.stale} stale, ${states.uncounted} never counted, ${states.unfiltered} place not confirmed (noindex, off the sitemap); read ${reads.size} of ${order.length} asked in ${calls} board call(s) of ${D.CITY_PAGE_READS} (${unread} unread${refusedBefore ? `, the board refused ${refusedBefore} with 429 earlier in this bake, so none was asked` : refused ? ", the board refused with 429 and the rest were not asked" : ""})` : "NOT WRITTEN: src/App.tsx does not route CityJobs at /jobs/in/:city yet, so no read was made and the ledger's counts are carried unchanged"}`);
     }
 
     // The field pages, now that the employer pages and the posting pages are known.

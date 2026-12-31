@@ -4767,6 +4767,8 @@
       "countLine": "{{exact}} live openings in {{place}}, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
       "floor": "The board stopped counting at {{exact}}, so that is a floor, not a count.",
       "towns": "Matched on each posting's stated place: {{city}} and the nearby towns the board counts with it ({{towns}}).",
+      "places": "Where the newest {{sampled}} openings are",
+      "placeItem": "{{town}}: {{n}}",
       "fields": "Top fields in {{place}}",
       "fieldsNote": "Openings in each field, counted {{day}} with the board's own field filter for {{place}}. A posting the board files under no field is in the total, not here.",
       "fieldItem": "{{category}}: {{exact}}",

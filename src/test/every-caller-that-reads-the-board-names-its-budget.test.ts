@@ -138,7 +138,8 @@ describe("every caller that reads the board names its budget", () => {
     expect(bake).toMatch(/const cityPageBudget = callBudget\(D\.CITY_PAGE_READS\);/);
     expect(CITY_PAGE_READS % CITY_PAGE_READS_PER_CITY, "whole cities a bake").toBe(0);
     expect((CITY_PAGE_READS / CITY_PAGE_READS_PER_CITY) * 3, "every city re-read within three bakes").toBeGreaterThanOrEqual(CITY_PAGES.length);
-    expect(750 - 100 - FIELD_CITY_READS - DEMAND_HUB_READS - CITY_PAGE_READS, "the posting block's share").toBe(605);
+    // Round 17 widened the cities to 58 and their share to 40 (605 -> 581).
+    expect(750 - 100 - FIELD_CITY_READS - DEMAND_HUB_READS - CITY_PAGE_READS, "the posting block's share").toBe(581);
     expect(bake).toMatch(/const demandHubBudget = callBudget\(D\.DEMAND_HUB_READS\);/);
     expect(bake).toMatch(/const openingsBudget = callBudget\(LANDER_OPENINGS_READS\);/);
     expect(bake).toMatch(/const fieldCityBudget = callBudget\(D\.FIELD_CITY_READS\);/);
