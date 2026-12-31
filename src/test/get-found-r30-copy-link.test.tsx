@@ -316,7 +316,14 @@ describe("a company page", () => {
     // The menu item itself is a Radix item (no pointer events in jsdom); the wiring is held in the source.
     const src = read("src/components/jobs/company/CompanyLander.tsx");
     expect(src).toMatch(/<CompanyLanderHeaderOf \{\.\.\.p\} onCopyLink=\{p\.onCopyLink \?\? copyCanonical\} \/>/);
-    expect(src).toMatch(/const url = sharedLinkHere\(\);\s*void copyToClipboard\(url\)/);
+    expect(src).toMatch(/const url = sharedLinkHere\(null, pageUrl\);\s*void copyToClipboard\(url\)/);
+  });
+
+  it("a secondary board shares the primary's page the manifest names, also with no baked head (re-review M)", async () => {
+    setLanderManifestForTests({ acme: "/jobs/company/acme-primary" });
+    header(buildLanderModel(input()));
+    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+    await waitFor(() => expect(writes).toEqual(["https://resumebooster.work/jobs/company/acme-primary"]));
   });
 
   it("a board the bake wrote no page for keeps only the row's space", () => {

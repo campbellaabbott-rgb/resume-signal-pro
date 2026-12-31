@@ -97,23 +97,27 @@ export interface CompanyLanderHeaderProps {
  */
 export function CompanyLanderHeader(p: CompanyLanderHeaderProps) {
   const { t } = useTranslation();
+  // Only a company page the bake wrote is passed on: an unbaked board's address
+  // serves crawlers and link previews the homepage. Until the landers manifest
+  // answers, the row's space stands in (no shift either way). The page passed
+  // on is the one the manifest names: a secondary board's is its primary's,
+  // the canonical the bake wrote, also after an in-app navigation.
+  const boardHref = useCompanyBoardHref();
+  const writtenPage = landerManifestSettled() ? boardHref(p.token) : "";
+  const written = writtenPage.startsWith("/jobs/company/");
+  const pageUrl = written ? writtenPage : null;
   const copyCanonical = () => {
-    const url = sharedLinkHere();
+    const url = sharedLinkHere(null, pageUrl);
     void copyToClipboard(url).then((ok) => toast(ok
       ? { title: t("companyProfile.actions.copied", "Link copied") }
       : { title: t("siteShell.share.failedShort", "Couldn't copy the link"), description: <span className="select-all break-all font-mono text-xs">{url}</span> }));
   };
-  // Only a company page the bake wrote is passed on: an unbaked board's address
-  // serves crawlers and link previews the homepage. Until the landers manifest
-  // answers, the row's space stands in (no shift either way).
-  const boardHref = useCompanyBoardHref();
-  const written = landerManifestSettled() && boardHref(p.token).startsWith("/jobs/company/");
   const header = <CompanyLanderHeaderOf {...p} onCopyLink={p.onCopyLink ?? copyCanonical} />;
   if (p.model.variant === "uncarried") return header;
   return (
     <>
       {header}
-      <ShareLink className="mb-4" hidden={!written} />
+      <ShareLink className="mb-4" hidden={!written} url={pageUrl} />
     </>
   );
 }

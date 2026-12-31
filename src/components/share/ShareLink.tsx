@@ -43,6 +43,13 @@ export type ShareMethod = "native" | "copy" | "manual";
 export interface ShareLinkProps {
   /** A study's dated edition anchor (an element id on the page), e.g. "study-2026-12". */
   hash?: string | null;
+  /**
+   * The page's canonical when the page knows it better than its head can (a
+   * secondary board's company page after an in-app navigation: the landers
+   * manifest names the primary's page, the head only its own path). Cleaned
+   * like any other.
+   */
+  url?: string | null;
   /** The title the share sheet shows; the head's own title when omitted. */
   title?: string;
   /** Records one share; the default counts it as job_board page_share. */
@@ -75,7 +82,8 @@ function recordPageShare(method: ShareMethod): void {
 }
 
 /** The link this page shares now: its head's canonical, else this address's path. */
-export function sharedLinkHere(hash?: string | null): string {
+export function sharedLinkHere(hash?: string | null, url?: string | null): string {
+  if (url) return shareUrlFor(url, hash);
   const a = currentPageAddress();
   return shareUrlFor(a ? a.url : `${SHARE_SITE}${here()}`, hash);
 }
@@ -85,7 +93,7 @@ const BUTTON =
 
 const ROW = "flex flex-wrap items-center gap-2";
 
-export default function ShareLink({ hash, title, onShared, className, hidden }: ShareLinkProps) {
+export default function ShareLink({ hash, url: pageUrl, title, onShared, className, hidden }: ShareLinkProps) {
   const { t } = useTranslation();
   const address = useSyncExternalStore(subscribePageAddress, currentPageAddress, () => null);
   const [copied, setCopied] = useState(false);
@@ -104,7 +112,7 @@ export default function ShareLink({ hash, title, onShared, className, hidden }: 
     return () => { alive.current = false; if (timer.current) clearTimeout(timer.current); };
   }, []);
   // A new address (one page instance across two field pages): nothing of the last one stays.
-  const linkNow = address?.url ?? "";
+  const linkNow = pageUrl ?? address?.url ?? "";
   useEffect(() => {
     setCopied(false);
     setManual(null);
@@ -140,10 +148,10 @@ export default function ShareLink({ hash, title, onShared, className, hidden }: 
     }
   };
 
-  const onCopy = () => void copy(sharedLinkHere(hash));
+  const onCopy = () => void copy(sharedLinkHere(hash, pageUrl));
 
   const onShare = async () => {
-    const url = sharedLinkHere(hash);
+    const url = sharedLinkHere(hash, pageUrl);
     const shownTitle = title ?? currentPageAddress()?.title ?? (typeof document !== "undefined" ? document.title : "");
     try {
       await navigator.share({ title: shownTitle, url });
