@@ -35,3 +35,8 @@ SELECT win AS "window", "row",
 -- SELECT public.analytics_get_found(now() - interval '7 days', now(), '{}'::jsonb, 50) AS answer
 -- UNION ALL SELECT public.analytics_get_found(now() - interval '14 days', now() - interval '7 days', '{}'::jsonb, 50)
 -- UNION ALL SELECT public.analytics_get_found(now() - interval '28 days', now(), '{}'::jsonb, 50);
+--
+-- Round 43 (migration 20261231060000): the last 7 days against the 7 before,
+-- per source and per landing page, and the referring hosts new this week; its
+-- answer is the script's fourth --json file:
+-- SELECT public.analytics_get_found_week(now(), '{}'::jsonb) AS answer;

@@ -30,7 +30,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { freshDb, one, plain, sqlOf } from "../analytics-v2-data/db";
 
@@ -158,22 +158,37 @@ describe("the normalisation", () => {
   });
 
   it("knows every route the site serves (src/App.tsx): a new route is listed in the helper, or it reads as unrouted", async () => {
-    const app = readFileSync(resolve(__dirname, "../../App.tsx"), "utf8");
-    const routes = [...new Set([...app.matchAll(/path="([^"]+)"/g)].map((m) => m[1]))].filter((r) => r !== "*");
-    expect(routes.length).toBeGreaterThan(40);
-    const unrouted: string[] = [];
-    for (const r of routes) {
-      const sample = r.replace(/:[A-Za-z]+/g, "sample-slug");
-      const out = await path(sample);
-      if (out === "(unrouted page)") unrouted.push(r);
-      // A typed address in any route's parameter never survives.
-      if (/:/.test(r)) {
-        const typed = await path(r.replace(/:[A-Za-z]+/g, "jane@example.com"));
-        expect([r, typed?.includes("@") || typed?.includes("example")]).toEqual([r, false]);
+    // The site's routes move on after round 42 (round 19's town pages), and a
+    // later migration re-issues the helper to know them; so this is held
+    // against the NEWEST helper: round 41, round 42, then every later
+    // migration that re-issues analytics_landing_path, in order (on round
+    // 42's own branch that is round 42 alone).
+    const dir = resolve(__dirname, "../../../supabase/migrations");
+    const later = readdirSync(dir).filter((f) => f.endsWith(".sql") && f > R42).sort()
+      .filter((f) => /^CREATE OR REPLACE FUNCTION public\.analytics_landing_path\(/m.test(sqlOf(f)));
+    const latest = await freshDb();
+    try {
+      for (const f of [R41, R42, ...later]) await latest.exec(sqlOf(f));
+      const newest = (p: string) => one<string | null>(latest, "SELECT public.analytics_landing_path($1) AS x", [p]);
+      const app = readFileSync(resolve(__dirname, "../../App.tsx"), "utf8");
+      const routes = [...new Set([...app.matchAll(/path="([^"]+)"/g)].map((m) => m[1]))].filter((r) => r !== "*");
+      expect(routes.length).toBeGreaterThan(40);
+      const unrouted: string[] = [];
+      for (const r of routes) {
+        const sample = r.replace(/:[A-Za-z]+/g, "sample-slug");
+        const out = await newest(sample);
+        if (out === "(unrouted page)") unrouted.push(r);
+        // A typed address in any route's parameter never survives.
+        if (/:/.test(r)) {
+          const typed = await newest(r.replace(/:[A-Za-z]+/g, "jane@example.com"));
+          expect([r, typed?.includes("@") || typed?.includes("example")]).toEqual([r, false]);
+        }
       }
+      expect(unrouted).toEqual([]);
+    } finally {
+      await latest.close();
     }
-    expect(unrouted).toEqual([]);
-  });
+  }, 60_000);
 });
 
 describe("the drill on the fixture", () => {
