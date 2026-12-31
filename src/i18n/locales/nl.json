@@ -4789,6 +4789,16 @@
       "byCity": "Vacatures per stad",
       "allInCity": "Alle vacatures in {{place}}",
       "loading": "De vacatures worden gelezen…"
+    },
+    "townPage": {
+      "seoTitle": "Vacatures in {{place}}",
+      "seoTitleCount": "{{n}} vacatures in {{place}}",
+      "seoTitleFields": "{{n}} vacatures in {{place}}: {{fields}} en meer",
+      "seoDescription": "Live vacatures in {{place}}, bij {{metro}}, uit de eigen wervingssystemen van werkgevers: de nieuwste, de grootste vakgebieden en wie het meest aanneemt.",
+      "seoDescriptionCount": "{{exact}} live vacatures in {{place}}, bij {{metro}}, {{countsDay}}: de nieuwste, de grootste vakgebieden en wie het meest aanneemt.",
+      "nearbyTowns": "Plaatsen bij {{city}}",
+      "otherTowns": "Andere plaatsen bij {{city}}",
+      "zipNote": "{{n}} daarvan noemen alleen een postcode (ZIP): elk wordt in {{place}} geplaatst volgens de ZIP-plaatstabel 2020 van het Amerikaanse Census Bureau."
     }
   },
   "accountPage": {

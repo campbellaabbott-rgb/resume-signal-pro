@@ -4835,6 +4835,16 @@
       "byCity": "Emplois par ville",
       "allInCity": "Tous les emplois à {{place}}",
       "loading": "Lecture des offres…"
+    },
+    "townPage": {
+      "seoTitle": "Emplois à {{place}}",
+      "seoTitleCount": "{{n}} emplois à {{place}}",
+      "seoTitleFields": "{{n}} emplois à {{place}} : {{fields}} et plus",
+      "seoDescription": "Offres en direct à {{place}}, près de {{metro}}, lues dans les systèmes de recrutement des employeurs : les plus récentes, les principaux domaines et qui recrute le plus.",
+      "seoDescriptionCount": "{{exact}} offres en direct à {{place}}, près de {{metro}}, {{countsDay}} : les plus récentes, les principaux domaines et qui recrute le plus.",
+      "nearbyTowns": "Communes près de {{city}}",
+      "otherTowns": "Autres communes près de {{city}}",
+      "zipNote": "{{n}} d'entre elles n'indiquent qu'un code postal (ZIP) : chacune est placée à {{place}} selon la table ZIP-commune 2020 du Bureau du recensement des États-Unis."
     }
   },
   "accountPage": {
