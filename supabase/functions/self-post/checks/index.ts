@@ -61,7 +61,7 @@ export function runChecks(fields: PostFields, facts: CheckFacts): CheckOutput {
   // A9 page content: the apply page's text goes through M1-M5 (the off-site half of a clean-looking post).
   if (applyUrl && facts.applyFetch?.pageText) {
     const page = textRules({ kind: f.kind, text: facts.applyFetch.pageText, description: facts.applyFetch.pageText, payInBaitBand: false, reviewRequested: () => false })
-      .filter((r) => ["M1", "M2", "M3", "M4", "M5"].includes(r.rule) && r.outcome !== "pass");
+      .filter((r) => ["M1", "M2", "M3", "M4", "M5", "M6", "PJ3", "PJ7", "PJ8"].includes(r.rule) && r.outcome !== "pass");
     if (page.length) {
       const a9 = results.find((r) => r.rule === "A9")!;
       a9.outcome = "flag";

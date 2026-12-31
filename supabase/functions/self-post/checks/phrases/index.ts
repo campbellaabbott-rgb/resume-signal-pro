@@ -46,6 +46,9 @@ const CTX: Record<ContextKey, RegExp[]> = {
   permitted: LOCALES.flatMap((l) => l.permitted),
   onTop: LOCALES.flatMap((l) => l.onTop),
 };
+export function contextList(key: ContextKey): readonly RegExp[] {
+  return CTX[key];
+}
 export function context(key: ContextKey, text: string): boolean {
   return CTX[key].some((re) => re.test(text));
 }

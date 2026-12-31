@@ -4,10 +4,10 @@ import { type LocalePhrases, ps } from "./types.ts";
 export const CRYPTO = String.raw`(?:bitcoins?|btc|usdt|usdc|tether|ethereum|eth|crypto\w*|krypto\w*|cripto\w*|binance|coinbase|trust ?wallet|metamask|stablecoins?|altcoins?|trc-?20|erc-?20|bnb|dogecoin|digital (?:coins?|currency)|virtual currency)`;
 const C = CRYPTO;
 /** Messaging apps named in text. */
-export const APPS = String.raw`(?:whats ?app|whatsap|wa\.me|telegram|tele ?gram|t\.me|signal app|signal|viber|wechat|we chat|line app|kakao(?:talk)?|discord|facebook messenger|messenger|imo|skype|google chat|hangouts|snapchat|instagram dm|kik|zalo|botim)`;
+export const APPS = String.raw`(?:whats ?app|whatsap|whatsaap|watsapp|teleqram|telegarm|wa\.me|telegram|tele ?gram|t\.me|signal app|signal|viber|wechat|we chat|line app|kakao(?:talk)?|discord|facebook messenger|messenger|imo|skype|google chat|hangouts|snapchat|instagram dm|kik|zalo|botim)`;
 const A = APPS;
 const FEE = String.raw`(?:fee|fees|charge|charges|cost|costs|payment|deposit)`;
-const MONEY = String.raw`(?:[$€£₹₱]\s?\d|\d[\d,.]*\s?(?:usd|eur|gbp|inr|php|dollars|euros|pounds|rupees|pesos))`;
+const MONEY = String.raw`(?:[$€£₹₱]\s?\d|\b(?:usd|cad|aud|eur|gbp|inr|php|nzd|sgd)\s?\d|\d[\d,.]*\s?(?:usd|cad|aud|eur|gbp|inr|php|dollars|euros|pounds|rupees|pesos|bucks|quid))`;
 
 export const EN: LocalePhrases = {
   locale: "en",
@@ -25,41 +25,48 @@ export const EN: LocalePhrases = {
       ["gift-card-pay", /\b(?:pay|payment)\b[^.]{0,30}\bgift ?cards?\b/],
       ["buy-with-price", /\b(?:activate|purchase|buy|unlock|enrol?l?|reserve|secure|order|book)\b[^.]{0,60}(?:\(|\bfor |\bof |\bat |\bcosts? |\bonly |:)\s?[$€£₹₱]\s?\d/],
       ["priced-thing", /\b(?:program(?:me)?|course|kit|package|licen[cs]e|guide|membership|certification|training|registration|exam prep|study pack|materials?|enrol?ment|subscription|starter|badge)\b[^.]{0,30}(?:\(|\bis |\bcosts? |\bfor |\bof |\bonly |\bat |:)\s?[$€£₹₱]\s?\d/],
+      ["applicant-sends-amount", new RegExp(String.raw`\b(?:you|associates?|candidates?|applicants?|new (?:hires?|associates?|staff|members?|workers?)|trainees?|recruits?) (?:\S+ ){0,2}(?:send|pay|transfer|remit|deposit|wire)\b (?:\S+ ){0,2}${MONEY}`)],
+      ["cover-cost", new RegExp(String.raw`\b(?:cover|pay|bear|pay for)\b (?:for )?(?:the )?(?:cost|costs|price|expense)s? of (?:your|the)\b[^.]{0,50}${MONEY}`)],
+      ["remit-amount", /\b(?:remit|send|pay|transfer|deposit)\b (?:a |an |the |your )?(?:\S+ )?(?:commitment|security|good[- ]faith|holding|refundable|processing|registration|activation|onboarding) (?:amount|sum|payment|deposit|fee)\b/],
+      ["paperwork", new RegExp(String.raw`\b(?:pay|paying|cover)\b(?: for)? (?:the |your )?(?:lmia|visa|work permit|sponsorship|immigration|document(?:s|ation)?) (?:paperwork|processing|application|fees?|costs?)\b|\b(?:lmia|sponsorship|work permit)\b[^.]{0,40}${MONEY}`)],
       ["paid-to-us", /\bpaid (?:to us|directly to us|to the company|to our (?:office|agency|team))\b|\bpay(?:able)? (?:it )?(?:to us|directly to us)\b/],
     ]),
     M2: ps("M2.en", [
-      ["receive-on-behalf", /\b(?:receive|accept|collect|handle)\b[^.]{0,40}\b(?:payments?|funds|money|transfers|deposits|donations)\b[^.]{0,40}\b(?:on behalf of|for (?:our|the) (?:company|clients?|customers?|employer|firm)|into your)\b/],
+      ["receive-on-behalf", /\b(?:receive|accept|collect|handle)\b[^.]{0,40}\b(?:payments?|funds|money|transfers|deposits|donations|remittances?)\b[^.]{0,40}\b(?:on behalf of|for (?:our|the) (?:company|clients?|customers?|employer|firm)|into your|in your)\b/],
       ["through-your-account", /\b(?:payments?|funds|money|transfers?|deposits?|transactions?)\b[^.]{0,40}\b(?:through|via|into|using|to|in) your (?:own |personal |private )?(?:bank |checking |savings |paypal |cash ?app |venmo |zelle )?(?:account|bank|wallet)\b/],
       ["your-account-to", /\byour (?:own |personal |private )?(?:bank |checking |paypal )?account\b[^.]{0,30}\b(?:to (?:receive|process|accept|collect)|will be used)\b/],
       ["forward-funds", /\b(?:transfer|forward|wire|send|remit|move)\b(?: the)? (?:remaining |rest of the |balance of the |received )?(?:funds|money|payments?|balance|remainder|rest|difference|proceeds)\b[^.]{0,40}\b(?:to (?:our|the|a|another)|via|through|using|by (?:wire|western union|moneygram|bitcoin|gift))\b/],
       ["keep-percent", /\bkeep (?:a |your )?(?:\d+ ?%|percent|percentage|commission|cut)\b[^.]{0,40}\b(?:send|transfer|forward|wire)\b|\b(?:send|transfer|forward|wire)\b[^.]{0,50}\bkeep (?:a |your )?(?:\d+ ?%|percent|commission)/],
       ["reship", /\bre-?ship(?:ping|ped|s)?\b|\b(?:re-?pack\w*|re-?label\w*)\b[^.]{0,80}\b(?:at home|from home|your (?:home|address|house|apartment|residence))\b|\b(?:at home|from home|your (?:home|address|house|apartment|residence))\b[^.]{0,80}\b(?:re-?pack\w*|re-?label\w*)\b/],
       ["parcels-at-home", /\b(?:receive|accept|collect|inspect)\b[^.]{0,40}\b(?:packages?|parcels?|shipments?|deliveries|items|orders|boxes)\b[^.]{0,40}\b(?:at (?:your|home)|your (?:home|address|residence|apartment|house)|from home)\b/],
-      ["package-forwarding", /\b(?:package|parcel)\s+(?:forwarding|inspector|processor|handler|coordinator from home)\b|\bforward (?:the )?(?:packages|parcels)\b/],
+      ["package-forwarding", /\b(?:package|parcel)\s+(?:forwarding|inspector|coordinator from home)\b|\bforward (?:the )?(?:packages|parcels)\b[^.]{0,40}\b(?:abroad|overseas|internationally|to (?:a |the )?(?:new |another |foreign )?address(?:es)?|to (?:our )?(?:clients|buyers) (?:abroad|overseas))\b/],
       ["check-deposit-back", /\b(?:check|cheque)\b[^.]{0,80}\b(?:deposit|cash)\b[^.]{0,80}\b(?:send|wire|transfer|return|buy|purchase|forward)\b[^.]{0,40}\b(?:back|rest|remaining|difference|balance|excess|vendor|gift ?cards?|supplier|equipment)\b/],
       ["deposit-check-buy", /\b(?:deposit|cash)\b[^.]{0,30}\b(?:the |a |our )?(?:check|cheque)\b/],
       ["gift-card-codes", /\b(?:buy|purchase)\b[^.]{0,40}\bgift ?cards?\b|\bgift ?cards?\b[^.]{0,50}\b(?:codes?|scratch|photo|pictures?|send)\b/],
       ["mystery-wire", /\bmystery shopp\w*\b[^.]{0,120}\b(?:wire|western union|moneygram|money ?order|gift ?cards?|transfer|evaluate (?:a |the )?(?:money|wire|transfer))\b/],
       ["money-transfer-agent", /\b(?:payment|financial|money|funds|transfer) (?:processing )?(?:agent|representative|receiver|collector|coordinator|clerk)\b[^.]{0,60}\b(?:your (?:own |personal )?account|from home|personal account)\b/],
       ["western-union", /\b(?:western union|moneygram|money ?gram|money order)\b/],
-      ["check-across", /\b(?:check|cheque)\b[^]{0,200}?\b(?:deposit|cash)\b[^]{0,200}?\b(?:send|wire|transfer|zelle|forward)\b[^]{0,60}?\b(?:back|rest|remaining|difference|balance|excess|vendor|supplier|gift ?cards?|amount)\b/, { whole: true }],
+      ["check-across", /\b(?:check|cheque)\b[^]{0,200}?\b(?:deposit|cash|clears?|cleared)\b[^]{0,200}?\b(?:send|wire|transfer|zelle|forward|buy|purchase)\b[^]{0,60}?\b(?:back|rest|remaining|difference|balance|excess|vendor|supplier|gift ?cards?|amount)\b/, { whole: true }],
       ["atm-money-order", /\b(?:bitcoin|crypto|btc) (?:atm|kiosk|machine)\b|\b(?:money ?orders?|western union|moneygram)\b[^.]{0,40}\b(?:send|transfer|forward|wire|buy|purchase)\b|\b(?:send|transfer|forward|wire)\b[^.]{0,60}\b(?:money ?orders?|western union|moneygram|bitcoin atm)\b/, { noSkip: true }],
       ["keep-forward-rest", /\b(?:keep|gardez|behalt\w*|houdt|fica com|se queda|kept)\b[^.]{0,30}\d{1,2} ?%|\b\d{1,2} ?%[^.]{0,60}\b(?:transfer\w*|transfiere|uberweis\w*|weiterleit\w*|revers\w*|overmak\w*|repass\w*|ipapasa|ipasa|forward\w*|send the rest)\b/],
       ["remove-invoices", /\b(?:remove|quita\w*|retir\w*|entfern\w*|verwijder\w*|enlev\w*)\b[^.]{0,25}\b(?:invoices?|receipts?|packing slips?|price tags|facturas|rechnungen|facturen|notas(?: fiscais)?|factures)\b/],
     ]),
     M3: ps("M3.en", [
       ["verb-crypto", new RegExp(String.raw`\b(?:buy|buying|purchase|deposit|depositing|send|sending|invest|investing|fund|funding|top[- ]?up|recharge|load|transfer|pay|stake|convert)\b(?:\s+\S+){0,8}\s+(?:in |into |with |using |via )?(?:some |the |your |a |an |\d[\d,.]*\s?)?${C}\b`)],
+      ["top-it-up", new RegExp(String.raw`\btop (?:it|them|this|that) up\b[^.]{0,30}\b${C}\b`)],
+      ["btc-sign", /₿/],
       ["crypto-verb", new RegExp(String.raw`\b${C}\b(?:\s+\S+){0,3}\s+(?:deposit|top[- ]?up|recharge|investment|purchase|payment) (?:is )?(?:required|needed|first|of \S+)`)],
       ["your-wallet", new RegExp(String.raw`\byour (?:own )?(?:${C} )?(?:wallet|trading account|exchange account|investment account)\b[^.]{0,40}\b(?:fund|deposit|top|recharge|load|send|buy|open|create)|\b(?:open|create|register|fund)\b (?:a |an |your )?(?:new )?(?:${C} )?(?:trading|investment|exchange|crypto) (?:account|wallet|platform)\b`)],
       ["investment-platform", /\b(?:investment|trading) platform\b[^.]{0,40}\b(?:deposit|invest|register|fund|top up)\b|\b(?:deposit|invest|register|fund)\b[^.]{0,40}\b(?:investment|trading) platform\b/],
       ["paid-in-crypto", new RegExp(String.raw`\b(?:paid|payment|salary|wages?|pay|commission|earnings?)\b[^.]{0,15}\b(?:in|via|with|through) ${C}\b`)],
     ]),
     M4: ps("M4.en", [
-      ["ssn", /\b(?:ssn|s\.s\.n|social security(?: number| no| #)?|social insurance number|sin number|national insurance(?: number)?|ni number|nin\b|national id(?:entity)?(?: number| card)?|aadhaa?r|pan card|tax (?:id|file) number|tfn|tin number|sss number|philhealth|pag-?ibig|umid|nric|itin)\b/],
+      ["ssn", /\b(?:ssn|s\.s\.n|soc(?:ial)?\.? sec(?:urity)?\.?(?: number| no| #)?|social security(?: number| no| #)?|social insurance number|sin number|national insurance(?: number)?|ni number|nin\b|national id(?:entity)?(?: number| card)?|aadhaa?r|pan card|tax (?:id|file) number|tfn|tin number|sss number|philhealth|pag-?ibig|umid|nric|itin)\b/],
       ["bank", /\b(?:bank (?:account|acct|details|info|information|login|statement|card|name and number)|account and routing|routing (?:number|no)|sort code|iban|swift(?: code)?|bsb|ifsc|online banking (?:login|password|details)|banking (?:details|credentials|login|password))\b/],
       ["card", /\b(?:credit|debit|atm) card(?: number| details| info| photo| front and back)?\b|\bcard (?:number|details|cvv|pin)\b|\bcvv\b/],
       ["id-scan", /\b(?:passport|driver'?s? licen[cs]e|driving licen[cs]e|id card|identity card|national id|photo id|government id|voter id|green card)\b[^.]{0,20}\b(?:scan|copy|copies|photo|picture|image|front and back|both sides|upload)\b|\b(?:scan|copy|photo|picture|image|upload)\b(?: of)? (?:your |a )?(?:passport|driver'?s? licen[cs]e|id card|identity card|photo id|government id)\b/],
-      ["selfie-id", /\bselfie\b[^.]{0,30}\b(?:id|passport|licen[cs]e|identity|document)\b/],
+      ["selfie-id", /\bselfie\b[^.]{0,30}\b(?:id|passport|licen[cs]e|identity|document)\b|\bselfie (?:with|holding) (?:it|them|the (?:card|document))\b/],
+      ["both-sides", /\b(?:front and back|both sides)\b[^.]{0,20}\b(?:of )?(?:your )?(?:passport|id|id card|licen[cs]e|identity card|driver'?s? licen[cs]e)\b/],
       ["dob", /\b(?:date of birth|dob|birth ?date|mother'?s maiden name)\b/],
       ["pin-password", /\b(?:pin|password|otp|one[- ]time (?:code|password)|verification code)s?\b[^.]{0,30}\b(?:send|share|provide|give)\b|\b(?:send|share|provide|give)\b[^.]{0,30}\b(?:pin|password|otp|login)\b/],
     ]),
@@ -74,10 +81,12 @@ export const EN: LocalePhrases = {
       ["add-number", /\b(?:add|contact|reach|ping|dm|call or text|text or call)\b (?:me |us |our (?:hr|recruiter|manager) )?(?:at |on )?\+?\d[\d\s().-]{6,}\d\b/],
       ["only-app", new RegExp(String.raw`\b(?:only|solo|nur|alleen|apenas|lamang|sirf|exclusively|ausschliesslich|exclusivamente|exclusivement|uniquement|unicamente)\b[^.\n]{0,30}\b(?:chat |app )?${A}\b`)],
       ["app-chat", new RegExp(String.raw`\b${A}\b(?:-| )?(?:chat|interview|entrevista|entretien|gesprek|gesprach|vorstellungsgesprach)\b`)],
+      ["tg-handle", /\btg\b[:.]?\s*@[a-z0-9_]{4,}\b|\btg\b:\s*[a-z0-9_]{4,}\b/, { whole: true }],
       ["add-handle", /\b(?:add|ajoutez|ajouter|agrega|agregue|fuge|fugen|voeg|adicione|i-?add|message|dm|contact)\b[^.\n]{0,20}(?<![\w.])@[a-z0-9_]{4,}\b(?![.-]?[a-z0-9]*\.[a-z])/],
     ]),
     M6: ps("M6.en", [
       ["downline", /\b(?:downlines?|uplines?|down-line)\b/],
+      ["levels-deep", /\blevels? deep\b|\bteam'?s? (?:sales )?volume\b|\bmatrix (?:bonus|plan)\b|\bbinary (?:plan|bonus|commission)\b/],
       ["recruit-others", /\brecruit(?:ing)? (?:others|friends|your friends|family|people under you|new members|members|your own team|a team of your own|distributors)\b|\b(?:build|grow) your (?:own )?(?:team|network|downline) (?:and|to) (?:earn|get paid|make money)/],
       ["network-marketing", /\b(?:network marketing|multi[- ]level marketing|mlm|direct selling opportunity|referral marketing business)\b/],
       ["independent-distributor", /\bindependent (?:business owner|distributor|brand (?:ambassador|partner|promoter)|affiliate|associate|ibo)\b|\bibos?\b/],
@@ -145,11 +154,12 @@ export const EN: LocalePhrases = {
       ["complete-first", /\b(?:complete|finish|do|submit|build|create|design|write|translate)\b(?: this| the| a| our| my)? (?:\S+ ){0,3}(?:assignment|task|test|project|feature|module|page|app|prototype|design|article)\b[^.]{0,40}\b(?:first|before (?:we|i|the) (?:talk|interview|call|meet|discuss|hire|proceed|decide|continue|chat|move))\b/],
     ]),
     PJ1x: ps("PJ1x.en", [
-      ["unpaid-test", /\b(?:unpaid|free|non-paid|no pay(?:ment)?|not paid|without pay(?:ment)?|for free) (?:test|trial|sample|assessment|task|assignment|project)\b|\b(?:test|trial|sample|assessment|task|assignment)[\s(]+(?:is |will be |are )?(?:unpaid|not paid|free of charge|without pay(?:ment)?|for free|non-paid)\b/],
+      ["unpaid-test", /\b(?:unpaid|non-paid|no pay(?:ment)?|not paid|without pay(?:ment)?|for free) (?:test|trial|sample|assessment|task|assignment|project)\b|\bfree (?:test|trial|sample) (?:task|assignment|project|work|shift|article|design)s?\b|\b(?:test|trial|sample|assessment|task|assignment)s?[\s(,]+(?:is |will be |are )?(?:unpaid|not paid|free of charge|at no charge|without pay(?:ment)?|for free|non-paid)\b|\bsamples?\b[^.]{0,40}\b(?:at no (?:charge|cost)|free of charge|for free|unpaid)\b|\bfree (?:samples?|mock-?ups?|drafts?|concepts?)\b[^.]{0,20}\b(?:first|before)\b/],
     ]),
     PJ2: ps("PJ2.en", [
       ["best-wins", /\b(?:best|winning|top|favou?rite|chosen|selected) (?:submission|entry|entries|design|proposal|concept|logo|version|demo|one)s? (?:wins|will (?:win|be (?:paid|selected|chosen|awarded|rewarded))|gets? (?:paid|the (?:prize|reward|contract|job)))\b/],
       ["only-chosen-paid", /\bonly (?:the )?(?:chosen|selected|winning|best|accepted|final|approved) (?:entry|submission|design|one|candidate|freelancer|version|work)s? (?:is |are |will be |gets? )?(?:paid|compensated|rewarded)\b/],
+      ["like-it-job", /\bif (?:i|we) (?:like|love|use|pick) (?:it|them|the result|your (?:sample|design|work))\b[^.]{0,30}\b(?:you get|we hire|hire you|the job|the contract|the project)\b/],
       ["pay-if-like", /\b(?:pay|paid|payment)\b(?: you)? (?:only )?(?:if|when|once) (?:we|i) (?:like|love|use|choose|pick|accept|approve of|are happy with|are satisfied with) (?:it|the|your)\b/],
       ["demo-first", /\bsend (?:us|me) (?:a |your )?(?:working |functional |finished )?(?:demo|prototype|mock-?up|sample|poc|proof of concept|version|draft)\b[^.]{0,30}\b(?:first|before)\b/],
       ["contest", /\b(?:design|logo|writing|coding|dev|naming) (?:contest|competition)\b|\b(?:contest|competition) (?:entries|entry|submissions?)\b|\bprize (?:of|for the) (?:best|winner)/],
@@ -176,12 +186,14 @@ export const EN: LocalePhrases = {
       ["kyc", /\b(?:do|complete|pass|perform|handle|submit)\b (?:the |a |our )?(?:kyc|identity verification|id verification|face verification|liveness check)s? (?:for (?:us|our|me|clients|them)|on (?:our|my) behalf|with your (?:own )?(?:id|face|documents))\b|\bkyc (?:for (?:us|hire)|services?)\b/],
       ["remote-access", /\b(?:remote access|remote control|anydesk|teamviewer|rustdesk|ultraviewer|chrome remote desktop|quick ?support)\b[^.]{0,40}\b(?:your|to your) (?:computer|pc|laptop|device|phone|machine|desktop)\b|\b(?:install|download|run)\b[^.]{0,20}\b(?:anydesk|teamviewer|rustdesk|ultraviewer)\b/],
       ["install-to-work", /\b(?:install|download|run)\b (?:our|the|this|a) (?:\S+ ){0,2}(?:software|app|application|program|extension|tool|client|agent|vpn|proxy)\b[^.]{0,30}\b(?:on your (?:own )?(?:computer|pc|laptop|device|phone|home network)|to (?:start|work|begin|get paid|earn))\b/],
-      ["bandwidth", /\b(?:share|rent|sell) (?:your )?(?:home |spare |unused )?(?:internet|bandwidth|ip address|residential ip|connection)\b/],
+      ["route-traffic", /\broute (?:\S+ )?(?:traffic|requests|connections) through your\b/],
+      ["bandwidth", /\b(?:share|rent|sell|resell|monetis?e|monetiz?e|lease) (?:your )?(?:home |spare |unused )?(?:internet|bandwidth|ip address|residential ip|connection)\b/],
     ]),
     PJ8: ps("PJ8.en", [
+      ["add-funds-clear", /\badd (?:funds|money|balance)\b[^.]{0,30}\b(?:clear|unlock|complete|release|submit)\b|\b(?:clear|unlock|complete)\b[^.]{0,30}\badd (?:funds|money)\b/],
       ["recharge", /\b(?:recharge|top[- ]?up|reload|replenish|refill)\b (?:\S+ ){0,3}(?:account|balance|wallet|deposit|funds)\b|\b(?:account|balance|wallet)\b[^.]{0,30}\b(?:recharge|top[- ]?up|reload)\b/],
       ["unlock-next", /\bunlock (?:the )?(?:next|more|new|higher|vip|premium|additional|further|bigger) (?:\S+ )?(?:set|sets|tasks?|levels?|orders?|packages?|tiers?|rounds?|batch|batches|missions?|commissions?)\b/],
-      ["order-grab", /\b(?:order[- ]?grabb?ing|grab(?:bing)? orders|rush orders? (?:task|app)|combination orders?|lucky orders?|merge orders?|negative balance)\b/],
+      ["order-grab", /\b(?:order[- ]?grabb?ing|grab(?:bing)? orders|rush orders? (?:task|app)|combination orders?|combo orders?|lucky orders?|merge orders?|negative balance)\b/],
       ["boost-ratings", /\b(?:boost|optimi[sz]e|pump|increase|improve)\b (?:\S+ ){0,2}(?:ratings?|reviews?|rankings?|app ratings?|product ratings?|orders?|sales data|data) (?:for|of|on) (?:apps?|products?|merchants?|hotels?|songs?|movies?|videos?|sellers?)\b|\b(?:rate|review|like) (?:products?|apps?|hotels?|songs?|movies?|videos?|posts?) (?:for|and earn|to earn)\b/],
       ["per-task-deposit", /\b(?:per|each|every) task\b[^.]{0,80}\b(?:deposit|recharge|top[- ]?up|reset|unlock)\b|\b(?:deposit|recharge|top[- ]?up)\b[^.]{0,80}\b(?:per|each|every) task\b/],
     ]),
@@ -192,12 +204,13 @@ export const EN: LocalePhrases = {
     ]),
     "PJ10x": ps("PJ10x.en", [
       ["deepfake-person", /\bdeep ?fakes?\b[^.]{0,60}\b(?:of (?:a |my |our |the )?(?:real|celebrity|celebrities|famous|ex|politician|ceo|coworker|classmate|teacher|neighbou?r|influencer|actress|actor|specific person)|without (?:their |her |his )?(?:consent|permission|knowledge))\b/],
-      ["sexual-real", /\b(?:nude|naked|undress(?:ed|ing)?|sexual|explicit|nsfw|porn\w*)\b[^.]{0,40}\b(?:images?|photos?|pictures?|videos?|content|edits?)\b[^.]{0,40}\b(?:of (?:real|my|a real|specific|celebrit\w*|ex|classmates?|coworkers?|people (?:from|in|i know))|from (?:their|her|his) (?:photos|instagram|pictures))\b|\bundress(?:ing)? (?:app|ai|bot|tool)\b|\bnudify\b/],
+      ["sexual-real", /\b(?:nude|naked|undress(?:ed|ing)?|sexual|explicit|nsfw|porn\w*)\b[^.]{0,40}\b(?:images?|photos?|pictures?|videos?|content|edits?)\b[^.]{0,40}\b(?:of (?:real|my|a real|specific|celebrit\w*|ex|classmates?|coworkers?|people (?:from|in|i know))|from (?:their|her|his) (?:photos|instagram|pictures)|of (?:a |an )?(?:girl|boy|woman|man|person|someone|people|classmate|coworker)\b|from my (?:class|school|work|office|gym))\b|\bundress(?:ing)? (?:app|ai|bot|tool)\b|\bnudify\b/],
       ["malware", /\b(?:write|build|create|develop|code|make|need)\b (?:a |an |some |custom )?(?:\S+ )?(?:malware|ransomware|keylogger|key logger|credential stealer|info[- ]?stealer|stealer|rat\b|remote access trojan|trojan|botnet|phishing (?:kit|page|site|panel)|spyware|stalkerware|crypter|fud payload|exploit kit|password stealer|token grabber|cookie stealer)\b/],
-      ["captcha-bypass", /\b(?:bypass|solve|beat|defeat|break|get around|circumvent|evade)\b (?:the )?(?:\S+ )?(?:captchas?|recaptchas?|hcaptchas?|cloudflare(?: protection| turnstile)?|bot (?:protection|detection)|anti-?bot|rate limits?|paywalls?)\b|\bcaptcha (?:solver|solving|bypass|farm)\b/],
-      ["fake-reviews", /\b(?:generate|write|post|create|produce|mass)\b (?:\S+ ){0,2}(?:fake|false|bogus|paid) (?:reviews?|ratings?|testimonials?|accounts?|profiles?|followers?|likes|engagement)\b|\b(?:bulk|mass) (?:account|accounts|profile) (?:creation|generator|registration)\b|\bfake (?:reviews?|accounts?) (?:at scale|in bulk|generator)\b/],
+      ["captcha-bypass", /\b(?:bypass|solve|beat|defeat|break|get around|circumvent|evade)\b (?:the )?(?:\S+ )?(?:captchas?|recaptchas?|hcaptchas?|cloudflare(?: protection| turnstile)?|bot (?:protection|detection)|anti-?bot|rate limits?|paywalls?)\b|\bcaptcha (?:solver|solving|bypass|farm)\b|\bgets? (?:past|around|through) (?:the )?(?:\S+ )?(?:captchas?|recaptchas?|hcaptchas?|bot (?:protection|detection))\b/],
+      ["fake-reviews", /\b(?:generate|write|post|create|produce|mass)\b (?:\S+ ){0,2}(?:fake|false|bogus|paid) (?:reviews?|ratings?|testimonials?|accounts?|profiles?|followers?|likes|engagement)\b|\b(?:bulk|mass) (?:account|accounts|profile) (?:creation|generator|registration)\b|\bfake (?:reviews?|accounts?) (?:at scale|in bulk|generator)\b|\b(?:five|5)[- ]star (?:\S+ )?reviews?\b[^.]{0,40}\b(?:different|multiple|many|separate|fresh|new) (?:accounts|profiles|devices|ips?)\b/],
+      ["grab-creds", /\b(?:grab|grabs|steal|steals|extract|extracts|dump|dumps|harvest|exfiltrat\w*)\b[^.]{0,30}\b(?:saved |stored )?(?:browser )?(?:passwords|credentials|cookies|session tokens|logins)\b/],
       ["login-scrape", /\bscrap\w*\b[^.]{0,60}\b(?:behind (?:the )?(?:login|logins|paywall|sign-?in)|private (?:profiles?|accounts?|groups?|messages?)|after logging in|using (?:stolen|purchased|bought) (?:accounts?|credentials|logins))\b/],
-      ["voice-clone-nonconsent", /\b(?:clone|cloning|copy|mimic|replicate)\b[^.]{0,30}\bvoices?\b[^.]{0,60}\b(?:without (?:their |her |his )?(?:consent|permission|knowledge|knowing)|of (?:a |the )?(?:celebrity|politician|ceo|boss|famous|real person)|to (?:call|trick|fool|scam|pretend))\b/],
+      ["voice-clone-nonconsent", /\b(?:clone|cloning|copy|mimic|replicate)\b[^.]{0,30}\bvoices?\b[^.]{0,60}\b(?:without (?:their |her |his )?(?:consent|permission|knowledge|knowing)|without (?:him|her|them) knowing|of (?:a |the )?(?:celebrity|politician|ceo|boss|famous|real person)|to (?:call|trick|fool|scam|pretend))\b|\b(?:clone|cloning|copy|mimic|replicate)\b[^.]{0,20}\b(?:my |his |her )?(?:ex|ex-boss|ex-wife|ex-husband|boss|teacher|neighbou?r)'?s?\b[^.]{0,10}\bvoices?\b/],
     ]),
     "PJ10a": ps("PJ10a.en", [
       ["scrape", /\b(?:scrape|scraping|scraper|crawler|harvest(?:ing)? (?:emails?|profiles?|contacts?|data))\b/],
@@ -211,6 +224,7 @@ export const EN: LocalePhrases = {
       ["exposure", /\b(?:great|good|huge|amazing|for the|in exchange for) exposure\b|\b(?:portfolio piece|for your portfolio|build your portfolio|great for (?:your|a) portfolio)\b/],
       ["no-budget", /\b(?:no|zero|without a?) (?:budget|cash|upfront (?:pay|payment|budget)|money) (?:right now|for now|yet|at this stage|at the moment|upfront|available)?\b(?=[^.]{0,40}\b(?:equity|share|exposure|portfolio|later|once|when)\b)/],
       ["volunteer", /\b(?:volunteer|unpaid) (?:basis|role|position|project|opportunity|work|help)\b/],
+      ["equity-comp", /\bcompensation is (?:\d+ ?% )?(?:equity|shares|stock|sweat equity|revenue share)\b|\b(?:cannot|can'?t|unable to|not able to) pay (?:now|yet|upfront|at the moment|right now|cash)\b|\bshare of (?:the )?(?:book |app |game |course )?(?:sales|revenue|profits?|royalties)\b/],
     ]),
   },
   negation: [
@@ -228,7 +242,7 @@ export const EN: LocalePhrases = {
   ],
   duty: [
     /(?:^|\n)\s*[-•*] .+\n\s*[-•*] /,
-    /\b(?:you will|you'll|you would|your (?:role|day|work|job|tasks?|responsibilit\w+)|responsibilit\w+|duties|what you(?:'ll)? (?:do|work on|build)|key tasks|day[- ]to[- ]day|the role|this role|the position|this position|requirements|qualifications|must have|nice to have|we(?:'re| are) looking for|you have|you bring|experience (?:with|in|of)|skills|deliverables?|scope|milestones?|we need|looking for (?:a|an|someone)|ideal candidate|about the (?:job|role|project)|in this role|work with|working with|reporting to|reports to|support|assist|help (?:us|our|with)|build|develop|design|manage|maintain|prepare|handle|answer|process|deliver|operate|install|repair|clean|drive|teach|care for|serve|cook|sell|write|review|analy[sz]e|test|create|implement|coordinate|lead|train|monitor|organi[sz]e)\b/,
+    /\b(?:you will|you'll|you would|your (?:role|day|work|job|tasks?|responsibilit\w+)|responsibilit\w+|duties|what you(?:'ll)? (?:do|work on|build)|key tasks|day[- ]to[- ]day|the role|this role|the position|this position|requirements|qualifications|must have|nice to have|we(?:'re| are) looking for|you have|you bring|experience (?:with|in|of)|skills|deliverables?|scope|milestones?|we need|looking for (?:a|an|someone)|ideal candidate|about the (?:job|role|project)|in this role|work with|working with|reporting to|reports to|support|assist|help (?:us|our|with)|build|develop|design|manage|maintain|prepare|handle|answer|process|deliver|operate|install|repair|clean|drive|teach|care for|serve|cook|sell|write|review|analy[sz]e|test|create|implement|coordinate|lead|train|monitor|organi[sz]e|load|unload|sort|pick|pack|provide|stock|greet|paint|weld|assemble|inspect|patient care)\b/,
   ],
   paidTest: [
     /\b(?:paid|compensated|we pay|we'll pay|we will pay|at (?:our|your) (?:normal |usual |standard |hourly )?rate|billable|invoice(?:d)?|fixed fee of|stipend)\b/,

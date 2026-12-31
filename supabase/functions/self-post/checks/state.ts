@@ -28,8 +28,9 @@ export type PostEvent =
   | { type: "submit"; rev: number; verdict: CheckVerdict; now: string }
   | { type: "edit"; rev: number; verdict: CheckVerdict; now: string }
   | { type: "withdraw" }
-  | { type: "approve"; now: string }
-  | { type: "reject" }
+  /** The owner approves / rejects the revision they READ: a different pending revision is refused. */
+  | { type: "approve"; rev: number; now: string }
+  | { type: "reject"; rev: number }
   | { type: "close"; reason: "filled" | "no_longer" | "mistake" }
   | { type: "expire"; now: string }
   | { type: "remove" }
@@ -89,6 +90,7 @@ export function nextState(s: PostState, e: PostEvent): Transition {
         return done({ ...s, pendingRev: e.rev, pendingKind: "submit" });
       }
       if (s.status === "live") {
+        if (s.pendingKind === "renewal") return no("a renewal is waiting for review");
         if (e.verdict === "refused") return no("refused: the live revision stays");
         if (e.verdict === "clean") return done({ ...s, liveRev: e.rev, pendingRev: null, pendingKind: null });
         // Flagged: the old revision stays live; the edit waits (bait-and-switch stop).
@@ -105,6 +107,7 @@ export function nextState(s: PostState, e: PostEvent): Transition {
     }
     case "approve": {
       if (s.pendingRev === null) return no("nothing waiting");
+      if (e.rev !== s.pendingRev) return no("pending revision changed since it was reviewed");
       if (s.status === "waiting_review") {
         if (s.pendingKind === "renewal") return done(renewed(s, s.pendingRev, e.now));
         return done(goLive(s, s.pendingRev, e.now));
@@ -116,13 +119,16 @@ export function nextState(s: PostState, e: PostEvent): Transition {
       return no(`approve from ${s.status}`);
     }
     case "reject": {
+      if (s.pendingRev === null) return no("nothing waiting");
+      if (e.rev !== s.pendingRev) return no("pending revision changed since it was reviewed");
       if (s.status === "waiting_review" && s.pendingKind === "renewal") return done({ ...s, status: "expired", pendingRev: null, pendingKind: null });
       if (s.status === "waiting_review") return done({ ...s, status: "rejected", pendingRev: null, pendingKind: null });
       if (s.status === "live" && s.pendingRev !== null) return done({ ...s, pendingRev: null, pendingKind: null });
       return no(`reject from ${s.status}`);
     }
     case "close": {
-      if (s.status !== "live" && s.status !== "waiting_review" && s.status !== "suspended") return no(`close from ${s.status}`);
+      // A suspended post waits for the owner's dismiss/uphold; closing it would erase the report.
+      if (s.status !== "live" && s.status !== "waiting_review") return no(`close from ${s.status}`);
       return done({ ...s, status: "closed", pendingRev: null, pendingKind: null, closeReason: e.reason });
     }
     case "expire": {

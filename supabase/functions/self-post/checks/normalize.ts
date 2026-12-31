@@ -29,7 +29,17 @@ const HOMOGLYPHS: Record<string, string> = {
   "ψ": "w", "ω": "w", "ά": "a", "έ": "e", "ή": "n", "ί": "i", "ό": "o", "ύ": "u", "ώ": "w",
   // Latin oddities NFKC keeps
   "ß": "ss", "ı": "i", "ł": "l", "ø": "o", "đ": "d", "æ": "ae", "œ": "oe", "ŀ": "l",
+  // Latin small capitals (NFKC keeps them)
+  "ᴀ": "a", "ʙ": "b", "ᴄ": "c", "ᴅ": "d", "ᴇ": "e", "ꜰ": "f", "ɢ": "g", "ʜ": "h", "ɪ": "i", "ᴊ": "j", "ᴋ": "k", "ʟ": "l",
+  "ᴍ": "m", "ɴ": "n", "ᴏ": "o", "ᴘ": "p", "ʀ": "r", "ꜱ": "s", "ᴛ": "t", "ᴜ": "u", "ᴠ": "v", "ᴡ": "w", "ʏ": "y", "ᴢ": "z",
+  // Armenian lower-case look-alikes
+  "օ": "o", "ս": "u", "հ": "h", "ո": "n", "ց": "g", "զ": "q",
 };
+// Cherokee capitals that read as Latin, and their lower-case forms (toLowerCase maps U+13A0.. to U+AB70..).
+for (const [ch, lat] of Object.entries({ "Ꭺ": "a", "Ᏼ": "b", "Ꮯ": "c", "Ꭼ": "e", "Ꮐ": "g", "Ꮋ": "h", "Ꭵ": "i", "Ꭻ": "j", "Ꮶ": "k", "Ꮮ": "l", "Ꮇ": "m", "Ꮎ": "o", "Ꮲ": "p", "Ꮪ": "s", "Ꭲ": "t", "Ꮩ": "v", "Ꮃ": "w", "Ꮓ": "z" })) {
+  HOMOGLYPHS[ch] = lat;
+  HOMOGLYPHS[String.fromCodePoint(ch.codePointAt(0)! + 0x97d0)] = lat;
+}
 const HOMOGLYPH_RE = new RegExp(`[${Object.keys(HOMOGLYPHS).join("")}]`, "gu");
 
 /** Lower-case, NFKC, zero-width removal, homoglyph folding, Latin accents stripped, spaces collapsed. */
@@ -70,7 +80,9 @@ export interface TextViews {
 
 export function textViews(input: string): TextViews {
   const plain = foldText(input);
-  const squashed = squashSpacedLetters(plain);
+  // Also join letters split by in-word punctuation: "Tele-gram", "Te.le.gr.am", "Tel_egram", "Whats|App".
+  // An email address keeps its dots (its domain is evidence of its own).
+  const squashed = squashSpacedLetters(plain).replace(/\S+/g, (tok) => tok.includes("@") ? tok.replace(/(?<=\p{L})[-_|*·]+(?=\p{L})/gu, "") : tok.replace(/(?<=\p{L})[-._|*/·]+(?=\p{L})/gu, ""));
   return { plain, squashed, leetA: leet(squashed, "i", "t"), leetB: leet(squashed, "l", "y") };
 }
 

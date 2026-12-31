@@ -37,7 +37,7 @@ export const HI: LocalePhrases = {
       ["looks", /\b(?:smart aur sundar|gori|fair complexion)\b|सुंदर|गोरी/],
     ]),
     PJ1: ps("PJ1.hi", [["test", /\b(?:test task|trial task|sample kaam)\b|टेस्ट टास्क/]]),
-    PJ1x: ps("PJ1x.hi", [["unpaid", /\b(?:free (?:test|trial)|unpaid (?:test|trial)|test ka paisa nahi)\b/]]),
+    PJ1x: ps("PJ1x.hi", [["unpaid", /\b(?:free (?:test|trial) (?:task|kaam|project|assignment)|unpaid (?:test|trial)|test ka paisa nahi)\b/]]),
     PJ3: ps("PJ3.hi", [["access", /\b(?:membership (?:fees?|lena hoga)|joining fees?|id activation)\b/]]),
     PJ7: ps("PJ7.hi", [["rent", /\b(?:apna account (?:kiraye|rent) par|account rent par do)\b|खाता किराए पर/]]),
     PJ8: ps("PJ8.hi", [["recharge", /\b(?:recharge|top up) (?:karein|karo|karna hoga)\b[^.]{0,40}\b(?:task|unlock|agla)\b|\b(?:task|unlock|agla)\b[^.]{0,40}\b(?:recharge|top up)\b/]]),

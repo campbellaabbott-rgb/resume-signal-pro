@@ -52,9 +52,17 @@ export function rolePayRules(f: PostFields): RuleResult[] {
 
 /** M10: jurisdiction rows (CO/WA/IL benefits line; Ontario spread cap, vacancy + AI answers, "Canadian experience"). */
 export function payLawRules(f: PostFields, foldedText: string): RuleResult {
-  if (f.kind !== "role" || f.workMode === "remote") return ok("M10");
+  if (f.kind !== "role") return ok("M10");
   const country = (f.country ?? "").toUpperCase();
   const region = (f.regionCode ?? "").toUpperCase().replace(/^[A-Z]{2}-/, "");
+  if (f.workMode === "remote") {
+    // Colorado, Washington and Illinois pay-transparency rules reach remote roles that could be filled there.
+    const usRemote = (f.applicantCountries ?? []).map((c) => String(c).toUpperCase()).includes("US");
+    if (usRemote && !(f.benefitsLine ?? "").trim()) return { rule: "M10", outcome: "flag", evidence: [{ detail: "remote role open to US applicants: CO/WA/IL ask for a benefits line" }] };
+    return ok("M10");
+  }
+  // Where the law differs by state/province, a missing region cannot be judged (fail closed).
+  if ((country === "US" || country === "CA") && !region) return { rule: "M10", outcome: "flag", evidence: [{ detail: `no state/province given for a ${country} role (pay-law rows cannot be checked)` }] };
   const row = PAY_LAW.find((r) => r.country === country && r.region === region);
   if (!row) return ok("M10");
   const refuse: Evidence[] = [];
@@ -87,7 +95,8 @@ export function projectTotalUsd(f: PostFields): number | null {
   const b = f.budget;
   if (!b || !knownCurrency(b.currency) || !num(b.max)) return null;
   if (b.type === "fixed") return toUsd(b.max, b.currency);
-  const hours = num(f.hoursPerWeek) && f.hoursPerWeek! > 0 ? f.hoursPerWeek! : 40;
+  // Hours outside 1-80 are refused by Q1; here they are clamped so the total is never shrunk.
+  const hours = num(f.hoursPerWeek) && f.hoursPerWeek! >= 1 ? Math.min(f.hoursPerWeek!, 80) : 40;
   return rateHourlyUsd(b, b.max) * hours * (DURATION_WEEKS[f.duration ?? "gt_3m"] ?? 26);
 }
 
@@ -121,6 +130,7 @@ export function projectBudgetRules(f: PostFields, poster: { kind: PosterKind; pr
     const total = projectTotalUsd(f) ?? 0;
     const fixedMaxUsd = b.type === "fixed" ? toUsd(b.max, b.currency)! : 0;
     if (b.type === "fixed" && fixedMaxUsd > cap) out.push({ rule: "PJ11", outcome: "refuse", evidence: [{ detail: `an individual's fixed budget over USD ${cap.toLocaleString("en-US")} (owner can raise it for the account)` }] });
+    else if (b.type === "rate" && total > cap) out.push({ rule: "PJ11", outcome: "refuse", evidence: [{ detail: `an individual's rate budget totals ≈ USD ${Math.round(total).toLocaleString("en-US")}, over ${cap.toLocaleString("en-US")} (owner can raise it for the account)` }] });
     else {
       const f11: Evidence[] = [];
       if ((poster.priorProjects ?? 0) < 2) f11.push({ detail: "one of an individual's first 2 projects (N1i)" });

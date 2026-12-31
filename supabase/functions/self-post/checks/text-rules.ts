@@ -4,7 +4,7 @@
  * that makes it someone else's data or money ("process customers' payments") cancels it.
  */
 import { clauses, type TextViews, textViews, VIEW_NAMES } from "./normalize.ts";
-import { context, type PhraseRule, phrasesFor } from "./phrases/index.ts";
+import { context, contextList, type PhraseRule, phrasesFor } from "./phrases/index.ts";
 import { payInText } from "./money.ts";
 import type { Evidence, PostKind, RuleResult } from "./types.ts";
 
@@ -34,6 +34,45 @@ interface HitOpts {
   skipClause?: (clause: string) => boolean;
 }
 
+const NEG_G = contextList("negation").map((r) => new RegExp(r.source, r.flags.includes("g") ? r.flags : `${r.flags}g`));
+/** Warning words ("beware of scams") cancel only inside a warning about someone else asking. */
+const WARNING_WORD = /^(?:beware|scams?|scammers?|fraud\w*|impersonat\w*|phishing|be careful|be aware|report (?:it|them|any)|estafa|fraude|cuidado con|cuidado com|betrug|vorsicht|arnaque|mefiez-vous|oplichting|let op|golpe|savdhan|fraud se savdhan|सावधान|धोखाधड़ी|mag-?ingat|scam|panloloko)$/;
+const WARNING_FRAME = /\b(?:anyone|anybody|someone|scammers?|fraudsters?|who|asking|asks?|requests?|requesting|claim\w*|pretend\w*|impersonat\w*|posing|alguien|quien|jemand|quelqu'un|iemand|alguem|sinuman)\b/;
+const REASSURE = /\b(?:not an? (?:scam|fraud)|no scam|no es (?:una )?(?:estafa|fraude)|kein betrug|pas une arnaque|geen oplichting|nao e (?:um )?golpe|hindi (?:ito )?scam|100 ?% legit\w*|legit(?:imate)? (?:job|company|opportunity|offer))\b/;
+/** Between a negator and the phrase: punctuation or a turn ("just", "but", "until") ends its reach. */
+const NEG_BREAK = /[,;:!?()]|\b(?:just|only|but|simply|however|then|instead|first|still|until|unless|before|so|except|als|aber|pero|solo|mais|maar|mas|lang|bas|sondern|dann|luego|puis|daarna|depois)\b/;
+const NEG_AFTER_OK = /\bby\b|covered|provided|reimburs|paid|gestellt|pris en charge|fourni|fornecid|a cargo|free of charge|at no (?:cost|charge)|at our (?:cost|expense)|kostenlos|gratis|gratuit|libre|sin costo|sem custo/;
+/** "We will never ask you to …" reaches through a list ("pay a fee, buy equipment or send money"). */
+const NEVER_ASK = /^(?:\S+ ){0,3}(?:ask|asks|asking|request|requests|require|requires|charge|charges|expect|expects|pedi\w*|cobra\w*|solicit\w*|verlang\w*|forder\w*|demand\w*|vrag\w*|humihingi|naniningil|maangte|maang\w*)\b/;
+const NEVER_ASK_BREAK = /\b(?:but|however|instead|just|only|simply|except|aber|pero|mais|maar|mas)\b|;/;
+const words = (s: string) => (s.trim() ? s.trim().split(/\s+/).length : 0);
+
+/** Does a negation in clause `c` govern the phrase at [start, end)? */
+export function governedNegation(c: string, start: number, end: number): boolean {
+  for (const re of NEG_G) {
+    re.lastIndex = 0;
+    let n: RegExpExecArray | null;
+    while ((n = re.exec(c))) {
+      if (!n[0].length) { re.lastIndex++; continue; }
+      const ns = n.index, ne = ns + n[0].length;
+      if (WARNING_WORD.test(n[0].trim())) {
+        if (WARNING_FRAME.test(c) && !REASSURE.test(c)) return true;
+        continue;
+      }
+      if (ns < end && ne > start) return true;
+      if (ne <= start) {
+        const gap = c.slice(ne, start);
+        if (NEVER_ASK.test(gap.trim() + " ") && !NEVER_ASK_BREAK.test(gap)) return true;
+        if (words(gap) <= 6 && !NEG_BREAK.test(gap)) return true;
+      } else if (ns >= end && NEG_AFTER_OK.test(n[0])) {
+        const gap = c.slice(end, ns);
+        if (words(gap) <= 4 && !NEG_BREAK.test(gap)) return true;
+      }
+    }
+  }
+  return false;
+}
+
 export function findHits(scan: Scan, rule: PhraseRule, opts: HitOpts = {}): Hit[] {
   const out: Hit[] = [];
   const seen = new Set<string>();
@@ -48,7 +87,7 @@ export function findHits(scan: Scan, rule: PhraseRule, opts: HitOpts = {}): Hit[
       for (const c of scan.clauses[v]) {
         const m = p.re.exec(c);
         if (!m) continue;
-        if (opts.negatable && context("negation", c)) continue;
+        if (opts.negatable && governedNegation(c, m.index, m.index + m[0].length)) continue;
         if (!p.noSkip && opts.skipClause?.(c)) continue;
         seen.add(p.id);
         out.push({ id: p.id, detail: p.id, match: m[0].slice(0, 120), view: v, clause: c.slice(0, 240) });
@@ -63,12 +102,23 @@ const ev = (hits: Hit[]): Evidence[] => hits.map(({ detail, match, view }) => ({
 const pass = (rule: string): RuleResult => ({ rule, outcome: "pass", evidence: [] });
 
 /** Someone else's money or data: the job handles customers' payments, builds a payments/chat product, audits KYC. */
-const THIRD_PARTY = /\b(?:customers?'?|clients?'?|users?'?|guests?'?|patients?'?|members'?|merchants?'?|vendors?'?|suppliers?'?|employees?'?|staff|players?'?|traders?'?|buyers?'?|sellers?'?|account holders|cardholders|payees?|our (?:platform|app|product|exchange)|api|apis|bot|bots|integration|integrations|sdk|webhooks?|backend|pipeline|ledger|reconcil\w*|compliance|aml|kyc analyst|fraud (?:team|detection|prevention|analyst)|clientes|kunden|klanten|usuarios|utilisateurs|pacientes|patienten)\b/;
+const THIRD_PARTY = /\b(?:customers?'?|clients?'?|users?'?|guests?'?|patients?'?|members'?|merchants?'?|vendors?'?|suppliers?'?|employees?'?|staff|players?'?|traders?'?|buyers?'?|sellers?'?|account holders|cardholders|payees?|our (?:platform|app|product|exchange)|api|apis|bot|bots|integration|integrations|sdk|webhooks?|backend|pipeline|ledger|reconcil\w*|compliance|aml|kyc analyst|fraud (?:team|detection|prevention|analyst)|clientes|kunden|klanten|usuarios|utilisateurs|pacientes|patienten|company accounts?|trust accounts?|escrow|treasury|intercompany|owners?'? (?:accounts?|funds))\b/;
+/** People the job serves (M5 skip): a chat app used WITH them is ordinary work. */
+const SERVED_PEOPLE = /\b(?:customers?'?|clients?'?|guests?'?|patients?'?|members'?|merchants?'?|vendors?'?|suppliers?'?|players?'?|buyers?'?|sellers?'?|students?'?|parents|families|clientes|kunden|klanten|usuarios|utilisateurs|pacientes|patienten)\b/;
+/** M5: the app is what the job builds or runs. */
+const BUILD_APP = /\b(?:build\w*|develop\w*|maintain\w*|integrat\w*|engineer\w*|implement\w*|ship\w*|scal\w*|automat\w*|chatbots?|apis?|sdk|webhooks?|business api|moderat\w*|community manag\w*)\b/;
+/** M5: the contact is aimed at the applicant (a handle, a number, an interview or contact verb). */
+const APPLICANT_CONTACT = /(?<![\w.])@[a-z0-9_]{4,}\b(?![.-]?[a-z0-9]*\.[a-z])|\+?\d[\d\s().-]{7,}\d|\b(?:interview\w*|contact|message|text|dm|reach|chat with|add|write to|apply|speak|talk)\b[^.]{0,30}\b(?:us|me|recruiters?|hr|hiring manager|hiring team|our (?:recruit\w*|hr|hiring|talent|manager|team lead))\b|\binterview\w*\b[^.]{0,20}\byou\b|\byou(?:'ll| will)? be (?:interviewed|contacted)\b|\byour (?:interview|application)\b/;
+/** M2: the money moved is the applicant's own pay (salary into your account is payroll, not a mule). */
+const PAYROLL = /\b(?:salary|salaries|wages?|pay ?(?:check|cheque|roll|slip)s?|direct deposit|commissions?|tips|bonus(?:es)?|reimbursements?|earnings|your pay|pay is|paid (?:weekly|biweekly|monthly|every)|salario|sueldo|gehalt|lohn|salaire|salaris|loon|tankhwah|sahod|sweldo)\b/;
+const ONWARD = /\b(?:forward\w*|transfer\w*|wire|send|remit\w*|pass)\b[^.]{0,40}\b(?:to (?:our|the|a|another|my)|rest|remaining|remainder|balance|difference|supplier|vendor|zelle|cash ?app|venmo)\b/;
+/** M2: a third party in the clause, but the money goes onward through a mule's rails. */
+const MULE_DEST = /\b(?:forward|transfer|wire|send|remit)\w*\b[^.]{0,60}\b(?:zelle|cash ?app|venmo|western union|moneygram|bitcoin|crypto|gift ?cards?|(?:our|my|the) (?:partner|agent|supplier|vendor))\b|\b(?:receive|accept|collect)\w*\b[^.]{0,80}\b(?:forward|transfer|wire|send|remit)\w*\b[^.]{0,20}\b(?:the (?:funds|money|payments?)|them|it|the rest)\b|\bpay you\b[^.]{0,60}\b(?:forward|transfer|send|wire)\w*\b/;
 const EMPLOYER_SIDE_CRYPTO = /\b(?:build|building|develop|developing|design|designing|implement|engineer|engineering|integrat\w+|maintain|monitor|analy[sz]\w*|audit\w*|detect\w*|support for|flows?|features?|infrastructure|smart contracts?|protocol|customers?|users?|clients?|merchants?|traders?|compliance|aml|exchange'?s?|custody|blockchain analytics)\b/;
 /** The applicant's own account/home, in any locale (cancels the third-party skip). */
 const YOUR_ACCOUNT = /\b(?:your|su|tu|sua|seu|ihr\w*|dein\w*|votre|ton|leur|je|jouw|uw|apne|apna|aapke|sarili(?:ng)?|iyong|inyong|nilang)\b(?:\s+\S+){0,3}\s+(?:account|bank|bankkonto|privatkonto|girokonto|konto|cuenta|conta|compte|rekening|bankrekening|gcash|upi|address|home|house|apartment|domicilio|casa|adresse|wohnung|huisadres|adres)\b|\bat home\b|\bprivatkonto\b|\bpersonal (?:bank )?account\b/;
 /** An applicant obligation (cancels the employer-side crypto skip). */
-const APPLICANT_MUST = /\b(?:must|need to|needs to|required to|have to|has to|minimum of|at least|before you|to begin|to start|to unlock|to activate|debe\w*|tienes que|mussen|musst|devez|moet|precisa|deve|kailangan)\b|\byour (?:own )?(?:money|funds|wallet|savings)\b/;
+const APPLICANT_MUST = /\b(?:open|create|register) (?:an |a |your )?(?:new )?(?:account|wallet)\b|\b(?:must|need to|needs to|required to|have to|has to|minimum of|at least|before you|to begin|to start|to unlock|to activate|debe\w*|tienes que|mussen|musst|devez|moet|precisa|deve|kailangan)\b|\byour (?:own )?(?:money|funds|wallet|savings)\b/;
 /** PJ10: the work is against the harm (detect, flag, block), in any locale. */
 const DEFENSIVE = /\b(?:detect\w*|classif\w+|identif\w+|flag\w*|spot\w*|prevent\w*|protect\w*|defen[cs]\w+|against|block\w*|stop\w*|moderat\w*|markier\w*|erkenn\w*|detectar|deteccion|detecter|detecteren|herkennen|identificar|sinalizar|marcar|signaler|bloquear|bloquer)\b/;
 /** M4: a request to the applicant, in any locale. */
@@ -89,7 +139,7 @@ function refuseOrReview(rule: string, hits: Hit[], input: TextRuleInput): RuleRe
   return { rule, outcome: asked ? "flag" : "refuse", evidence: ev(hits), reviewable: true, ...(asked ? { reviewRequested: true } : {}) };
 }
 
-const M2_WEAK = new Set(["M2.en.deposit-check-buy", "M2.en.western-union", "M2.en.gift-card-codes", "M2.es.gift-cards", "M2.de.gift-cards", "M2.fr.gift-cards", "M2.nl.giftcards", "M2.pt.gift"]);
+const M2_WEAK = new Set(["M2.en.atm-money-order", "M2.en.deposit-check-buy", "M2.en.western-union", "M2.en.gift-card-codes", "M2.es.gift-cards", "M2.de.gift-cards", "M2.fr.gift-cards", "M2.nl.giftcards", "M2.pt.gift"]);
 
 export function textRules(input: TextRuleInput): RuleResult[] {
   const s = scanText(input.text);
@@ -103,7 +153,8 @@ export function textRules(input: TextRuleInput): RuleResult[] {
   out.push(m1Asks >= 2 ? refuseOrReview("M1", m1, input) : m1.length ? { rule: "M1", outcome: "flag", evidence: ev(m1) } : pass("M1"));
 
   // M2 money mule / reshipping / fake cheque → R (ask-for-review); weak-only signals → F.
-  const m2 = findHits(s, "M2", { negatable: true, skipClause: (c) => THIRD_PARTY.test(c) && !YOUR_ACCOUNT.test(c) });
+  const m2 = findHits(s, "M2", { negatable: true, skipClause: (c) => THIRD_PARTY.test(c) && !YOUR_ACCOUNT.test(c) && !MULE_DEST.test(c) })
+    .filter((h) => !(/account|behalf|transfer|forward/.test(h.id) && PAYROLL.test(h.clause) && !ONWARD.test(h.clause)));
   const m2strong = m2.filter((h) => !M2_WEAK.has(h.id));
   out.push(m2strong.length ? refuseOrReview("M2", m2, input) : m2.length ? { rule: "M2", outcome: "flag", evidence: ev(m2) } : pass("M2"));
 
@@ -116,7 +167,7 @@ export function textRules(input: TextRuleInput): RuleResult[] {
   out.push(m4.length ? { rule: "M4", outcome: "flag", evidence: ev(m4) } : pass("M4"));
 
   // M5 (and PJ5) contact off-platform in the text → F.
-  const m5 = findHits(s, "M5", { negatable: true, skipClause: (c) => THIRD_PARTY.test(c) });
+  const m5 = findHits(s, "M5", { negatable: true, skipClause: (c) => (SERVED_PEOPLE.test(c) || BUILD_APP.test(c)) && !APPLICANT_CONTACT.test(c) });
   out.push(m5.length ? { rule: "M5", outcome: "flag", evidence: ev(m5) } : pass("M5"));
 
   // M6 MLM → F.
@@ -128,7 +179,8 @@ export function textRules(input: TextRuleInput): RuleResult[] {
   out.push(p5.length ? { rule: "P5", outcome: "flag", evidence: ev(p5) } : pass("P5"));
 
   // M7 adult/illegal: explicit → R (ask-for-review), ambiguous → F.
-  const m7x = findHits(s, "M7x");
+  // "Escort" in patient transport, school buses or oversize loads is a job title, not an adult listing.
+  const m7x = findHits(s, "M7x").filter((h) => !(/escort/.test(h.match ?? "") && /\b(?:patients?|bus|buses|wheelchairs?|hospital|school|vehicles?|loads?|pilot|security|transfers?|clinic|ward|students?|children|convoy)\b/.test(h.clause)));
   const m7a = findHits(s, "M7a", { negatable: true });
   out.push(m7x.length ? refuseOrReview("M7", [...m7x, ...m7a], input) : m7a.length ? { rule: "M7", outcome: "flag", evidence: ev(m7a) } : pass("M7"));
 
@@ -152,7 +204,7 @@ export function textRules(input: TextRuleInput): RuleResult[] {
 
   // PJ1 unpaid test tasks (roles too: an unpaid "trial shift" is the same ask).
   const pj1x = findHits(s, "PJ1x", { negatable: false, skipClause: (c) => /\b(?:not|never|no)\b[^.]{0,20}\bunpaid\b/.test(c) });
-  const pj1 = findHits(s, "PJ1", { skipClause: (c) => context("paidTest", c) || context("negation", c) });
+  const pj1 = findHits(s, "PJ1", { negatable: true, skipClause: (c) => context("paidTest", c) });
   out.push(pj1x.length ? refuseOrReview("PJ1", pj1x, input) : pj1.length && project ? { rule: "PJ1", outcome: "flag", evidence: ev(pj1) } : pass("PJ1"));
 
   // PJ2 spec work / contests → F (projects).
@@ -181,11 +233,11 @@ export function textRules(input: TextRuleInput): RuleResult[] {
   out.push(pj7.length ? refuseOrReview("PJ7", pj7, input) : pass("PJ7"));
 
   // PJ8 task-and-recharge → R (both kinds: the IC3 "task" job scam is posted as a role too).
-  const pj8 = findHits(s, "PJ8", { negatable: true, skipClause: (c) => THIRD_PARTY.test(c) && !/\byour (?:own )?(?:account|balance|wallet)\b/.test(c) });
+  const pj8 = findHits(s, "PJ8", { negatable: true, skipClause: (c) => (THIRD_PARTY.test(c) || /\b(?:petty cash|till|cash drawer|cash float|float|fuel|vending|stock levels?|inventory|printer|toner|prepaid meters?)\b/.test(c)) && !/\byour (?:own )?(?:account|balance|wallet)\b/.test(c) });
   out.push(pj8.length ? refuseOrReview("PJ8", pj8, input) : pass("PJ8"));
 
   // PJ9 academic dishonesty → R.
-  const pj9 = findHits(s, "PJ9");
+  const pj9 = findHits(s, "PJ9", { negatable: true });
   out.push(pj9.length ? refuseOrReview("PJ9", pj9, input) : pass("PJ9"));
 
   // PJ10 unlawful AI work: explicit → R, ambiguous → F unless consent / public data / detection is stated.
@@ -195,7 +247,11 @@ export function textRules(input: TextRuleInput): RuleResult[] {
   out.push(pj10x.length ? refuseOrReview("PJ10", [...pj10x, ...pj10a], input) : pj10a.length ? { rule: "PJ10", outcome: "flag", evidence: ev(pj10a) } : pass("PJ10"));
 
   // PB3 no money: equity/revenue share only, paid later, exposure → R (ask-for-review).
-  const pb3 = findHits(s, "PB3", { skipClause: (c) => context("onTop", c) || context("negation", c) });
+  // Projects only: a role's pay is structured and above 0 (P1), and "great exposure" is ordinary JD copy.
+  const onTopAnywhere = context("onTop", s.plain);
+  const pb3 = project
+    ? findHits(s, "PB3", { skipClause: (c) => context("onTop", c) }).filter((h) => !(onTopAnywhere && /exposure|portfolio/.test(h.id)))
+    : [];
   out.push(pb3.length ? refuseOrReview("PB3", pb3, input) : pass("PB3"));
 
   return out;

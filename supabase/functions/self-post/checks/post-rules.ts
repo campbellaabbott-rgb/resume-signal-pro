@@ -46,6 +46,9 @@ export function structureRules(f: PostFields, linkCount: number, posterKind: str
   if (dlen < lim.min || dlen > lim.max) q1.push({ detail: `description must be ${lim.min}-${lim.max.toLocaleString("en-US")} characters (now ${dlen})` });
   if (linkCount > LIMITS.maxLinks) q1.push({ detail: `at most ${LIMITS.maxLinks} links (found ${linkCount})` });
   if (!LIMITS.expiryDays.includes(f.expiryDays)) q1.push({ detail: "expiry must be 7, 14 or 30 days" });
+  // Hours a week drive the project total (PJ11); an absurd figure would shrink it under the review line.
+  if (f.kind === "project" && f.hoursPerWeek !== undefined && !(typeof f.hoursPerWeek === "number" && f.hoursPerWeek >= 1 && f.hoursPerWeek <= 80)) q1.push({ detail: "hours a week must be 1-80" });
+  if (f.kind === "project" && f.budget?.type === "rate" && f.hoursPerWeek === undefined) q1.push({ detail: "a rate budget needs hours a week" });
   if (f.kind === "role" && !LIMITS.employmentTypes.includes(String(f.employmentType))) q1.push({ detail: "employment type missing or unknown" });
   const hasUrl = typeof f.apply?.url === "string" && f.apply.url.trim() !== "";
   const hasEmail = typeof f.apply?.email === "string" && f.apply.email.trim() !== "";
@@ -133,7 +136,8 @@ export function trustRules({ facts, hosts, applyEmail }: TrustInput): RuleResult
   else if (typeof e.rdapCreated === "string" && Number.isFinite(Date.parse(e.rdapCreated))) {
     const days = (now - Date.parse(e.rdapCreated)) / 86_400_000;
     out.push(days < 180 ? res("T1", [], [{ detail: `domain registered ${Math.max(0, Math.floor(days))} days ago`, match: e.rdapCreated }]) : ok("T1"));
-  } else out.push(e.priorPosts === 0 ? res("T1", [], [{ detail: "domain age unknown on its first post" }]) : ok("T1"));
+  } else if (e.rdapCreated === undefined) out.push(res("T1", [], [{ detail: "domain age not looked up (fail closed)" }]));
+  else out.push(e.priorPosts === 0 ? res("T1", [], [{ detail: "domain age unknown on its first post" }]) : ok("T1"));
 
   // T2: lookalike of a carried employer's domain; punycode.
   const t2: Evidence[] = [];
@@ -147,6 +151,7 @@ export function trustRules({ facts, hosts, applyEmail }: TrustInput): RuleResult
 
   // T3: the display name is a carried employer's, from another domain.
   const t3: Evidence[] = [];
+  if (!facts.carriedNameMatches) t3.push({ detail: "carried-name matches not provided (fail closed)" });
   for (const m of facts.carriedNameMatches ?? []) {
     if (nameKey(m.name) !== nameKey(p.displayName)) continue;
     if (!m.domains.map((x) => x.toLowerCase()).includes(domain)) t3.push({ detail: `"${m.name}" is carried (${m.token}) at ${m.domains.join(", ") || "no known domain"}`, match: domain });
