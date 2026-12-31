@@ -65,7 +65,7 @@ describe("a demand hub in React", () => {
     expect(invoke).toHaveBeenCalledWith({ body: demandHubBoardBody(demandHubOf("remote")!) });
     await screen.findByText(/^10,000\+ live openings in the US say they are remote, counted \d{4}-\d{2}-\d{2}\./);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Remote jobs in the US");
-    expect(screen.getByText("The board stops counting at 10,000, so 10,000+ is a floor, not a count.")).toBeTruthy();
+    expect(screen.getByText("The board stopped counting at 10,000, so 10,000+ is a floor, not a count.")).toBeTruthy();
     expect(screen.getByText(/^Remote here means the posting itself says so/)).toBeTruthy();
     expect(screen.getByText(/^27\.1% of the board's postings state this at all \(measured 2026-12-31\)/)).toBeTruthy();
     expect(screen.getByRole("heading", { name: "The newest 25, taking turns between employers" })).toBeTruthy();

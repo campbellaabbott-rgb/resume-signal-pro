@@ -4692,7 +4692,7 @@
     "cityLanderCounted": "counted {{day}}",
     "cityLanderLoading": "Reading the openings…",
     "hubs": {
-      "floor": "The board stops counting at {{cap}}, so {{exact}} is a floor, not a count.",
+      "floor": "The board stopped counting at {{cap}}, so {{exact}} is a floor, not a count.",
       "coverage": "{{share}} of the board's postings state this at all (measured {{day}}); the rest are left out, never guessed.",
       "newest": "The newest {{shown}}, taking turns between employers",
       "thin": "Openings that matched when this page was counted ({{day}}): {{exact}}. The live board has every opening.",

@@ -4692,7 +4692,7 @@
     "cityLanderCounted": "binilang noong {{day}}",
     "cityLanderLoading": "Binabasa ang mga bakante…",
     "hubs": {
-      "floor": "Humihinto ang board sa pagbilang sa {{cap}}, kaya ang {{exact}} ay pinakamababa, hindi eksaktong bilang.",
+      "floor": "Huminto ang board sa pagbilang sa {{cap}}, kaya ang {{exact}} ay pinakamababa, hindi eksaktong bilang.",
       "coverage": "{{share}} lang ng mga posting sa board ang nagsasabi nito (sinukat noong {{day}}); ang iba ay hindi isinama, hindi kailanman hinuhulaan.",
       "newest": "Ang pinakabagong {{shown}}, nagpapalitan ang mga employer",
       "thin": "Mga posting na tumugma nang bilangin ang pahinang ito ({{day}}): {{exact}}. Nasa live board ang lahat ng posting.",
@@ -4731,8 +4731,8 @@
         "means": "Ang part-time dito ay nangangahulugang itinatala ng sariling hiring system ng employer ang trabaho bilang part-time o casual. Wala rito ang itinalang full-time, contract o pansamantala, at wala rin ang walang uri: walang hinuhulaan."
       },
       "secondChance": {
-        "seoTitle": "Mga trabaho sa mga miyembro ng Second Chance Business Coalition",
-        "seoTitleCount": "{{n}} trabaho, Second Chance Business Coalition",
+        "seoTitle": "Mga trabaho sa mga miyembro ng Second Chance Coalition",
+        "seoTitleCount": "{{n}} trabaho sa mga miyembro ng SCBC",
         "seoDescription": "Mga bukas na trabaho sa US sa mga miyembro ng Second Chance Business Coalition. Pangako ng kumpanya, hindi pangako tungkol sa isang trabaho.",
         "seoDescriptionCount": "{{exact}} aktibong posting sa US sa mga miyembro ng Second Chance Business Coalition, {{countsDay}}. Pangako ng kumpanya.",
         "h1": "Mga trabaho sa mga miyembro ng Second Chance Business Coalition",

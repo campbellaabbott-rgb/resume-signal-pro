@@ -143,7 +143,12 @@ export function demandHubFilterHonoured(h: DemandHub, body: unknown): boolean {
 
 /** A 200 answer with rows whose filter the board did not apply: printed as "not applied", never as a list. */
 export function demandHubAnswerUnfiltered(h: DemandHub, status: number, body: unknown): boolean {
-  return status === 200 && !!body && typeof body === "object" && Array.isArray((body as Record<string, unknown>).jobs) && !demandHubFilterHonoured(h, body);
+  if (status !== 200 || !body || typeof body !== "object") return false;
+  const b = body as Record<string, unknown>;
+  const ignored = Array.isArray(b.ignoredFilters) ? (b.ignoredFilters as unknown[]) : [];
+  // A board that says it dropped the filter is unfiltered with or without rows; a silent one only when it answered with rows.
+  if (ignored.includes(h.filterKey) || ignored.includes("country")) return true;
+  return Array.isArray(b.jobs) && !demandHubFilterHonoured(h, body);
 }
 
 export interface DemandHubRow {
@@ -412,7 +417,7 @@ export const DEMAND_HUB_EN: Readonly<Record<string, DemandHubWords>> = {
 
 /** The sentences every hub shares, in English (jobsPage.hubs.*). */
 export const DEMAND_HUB_COMMON_EN = {
-  floor: "The board stops counting at {{cap}}, so {{exact}} is a floor, not a count.",
+  floor: "The board stopped counting at {{cap}}, so {{exact}} is a floor, not a count.",
   coverage: "{{share}} of the board's postings state this at all (measured {{day}}); the rest are left out, never guessed.",
   newest: "The newest {{shown}}, taking turns between employers",
   thin: "Openings that matched when this page was counted ({{day}}): {{exact}}. The live board has every opening.",

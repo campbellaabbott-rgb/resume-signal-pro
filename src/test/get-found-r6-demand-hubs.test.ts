@@ -18,7 +18,7 @@
  *     from round 5's, and a 429 stops the rest.
  */
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   DEMAND_HUBS, DEMAND_HUBS_LINKED, DEMAND_HUB_COMMON_EN, DEMAND_HUB_DATA_ID, DEMAND_HUB_EN, DEMAND_HUB_MAX_AGE_DAYS, DEMAND_HUB_MIN_OPENINGS, DEMAND_HUB_MIN_ROWS,
@@ -125,10 +125,10 @@ describe("the filters are the board's own", () => {
 
   it("the no-degree filter is not in the board yet, so its hub waits on the wiring and needs the board's echo", () => {
     const nd = H("no-degree");
-    if (!filters.includes("noDegree")) {
-      expect(nd.waitsOn).toBe("src/lib/no-degree-filter.ts");
-      expect(nd.echo).toEqual({ field: "degreeFilter", value: "no_degree" });
-    }
+    // Gated twice, unconditionally: by the wiring file and by the board's echo.
+    expect(nd.waitsOn).toBe("src/lib/no-degree-filter.ts");
+    expect(nd.echo).toEqual({ field: "degreeFilter", value: "no_degree" });
+    if (!filters.includes("degreeFilter")) expect(existsSync(resolve(ROOT, nd.waitsOn!)), "the wiring file is here but the board does not echo the filter").toBe(false);
     const bake = read("scripts/prerender-seo.mjs");
     expect(bake).toMatch(/\(!h\.waitsOn \|\| existsSync\(join\(root, h\.waitsOn\)\)\)/);
   });
@@ -181,6 +181,7 @@ describe("an answer is printed only when the board applied the filter", () => {
       expect(demandHubAnswerUnfiltered(h, 200, answer(20, { ignoredFilters: ["salaryFloor"] })), h.slug).toBe(false);
     }
     expect(demandHubAnswerUnfiltered(H("remote"), 429, answer(20, { ignoredFilters: ["workMode"] })), "a refusal is not an unfiltered answer").toBe(false);
+    expect(demandHubAnswerUnfiltered(H("remote"), 200, { ignoredFilters: ["workMode"], total: null }), "a dropped filter with no rows still is").toBe(true);
   });
 
   it("no degree: an answer without the board's echo is unfiltered, as the live board answers today (12-31: no echo, no ignoredFilters)", () => {
@@ -300,7 +301,10 @@ describe("the head of every hub", () => {
         const tpl = typeof found === "string" ? found : def;
         return tpl.replace(/\{\{\s*(\w+)\s*\}\}/g, (all, name) => (vars[name] !== undefined && vars[name] !== null ? String(vars[name]) : all));
       };
-      for (const h of DEMAND_HUBS) expect(page(h, 10000, true, t).head.title.length, `${l} ${h.slug}`).toBeLessThanOrEqual(SERP_TITLE_MAX);
+      for (const h of DEMAND_HUBS) {
+        expect(page(h, 10000, true, t).head.title.length, `${l} ${h.slug}`).toBeLessThanOrEqual(SERP_TITLE_MAX);
+        expect(demandHubBoardHead({ key: h.key, t, defaults: DEMAND_HUB_EN[h.key] }).title.length, `${l} ${h.slug} bare`).toBeLessThanOrEqual(SERP_TITLE_MAX);
+      }
     }
   });
 });

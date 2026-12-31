@@ -4692,7 +4692,7 @@
     "cityLanderCounted": "{{day}} को गिने गए",
     "cityLanderLoading": "पद पढ़े जा रहे हैं…",
     "hubs": {
-      "floor": "बोर्ड {{cap}} पर गिनना बंद कर देता है, इसलिए {{exact}} न्यूनतम है, गिनती नहीं।",
+      "floor": "बोर्ड ने {{cap}} पर गिनना रोक दिया, इसलिए {{exact}} न्यूनतम है, गिनती नहीं।",
       "coverage": "बोर्ड की {{share}} पोस्टिंग ही यह बताती हैं ({{day}} को मापा गया); बाकी छोड़ दी जाती हैं, कभी अनुमान से नहीं।",
       "newest": "सबसे नई {{shown}}, नियोक्ताओं के बीच बारी-बारी से",
       "thin": "जब यह पेज गिना गया ({{day}}) तब मेल खाने वाली पोस्टिंग: {{exact}}। लाइव बोर्ड पर हर पोस्टिंग है।",
@@ -4732,7 +4732,7 @@
       },
       "secondChance": {
         "seoTitle": "Second Chance Business Coalition सदस्यों की नौकरियाँ",
-        "seoTitleCount": "Second Chance Business Coalition की {{n}} नौकरियाँ",
+        "seoTitleCount": "SCBC सदस्यों की {{n}} नौकरियाँ",
         "seoDescription": "Second Chance Business Coalition के सदस्यों की अमेरिका में खुली नौकरियाँ। यह कंपनी की प्रतिबद्धता है, किसी एक नौकरी का वादा नहीं।",
         "seoDescriptionCount": "Second Chance Business Coalition सदस्यों की अमेरिका में {{exact}} सक्रिय नौकरियाँ, {{countsDay}}। कंपनी की प्रतिबद्धता।",
         "h1": "Second Chance Business Coalition सदस्यों की नौकरियाँ",

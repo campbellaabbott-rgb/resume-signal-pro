@@ -187,7 +187,7 @@
       "remoteJobs": "Remote-Jobs",
       "entryLevelJobs": "Einstiegsjobs",
       "partTimeJobs": "Teilzeitjobs",
-      "secondChanceJobs": "Arbeitgeber mit zweiter Chance"
+      "secondChanceJobs": "Arbeitgeber, die zweite Chancen geben"
     },
     "jobsByType": "Jobs nach Art"
   },
@@ -4692,7 +4692,7 @@
     "cityLanderCounted": "gezählt am {{day}}",
     "cityLanderLoading": "Die Stellen werden gelesen …",
     "hubs": {
-      "floor": "Das Board zählt nur bis {{cap}}, also ist {{exact}} eine Untergrenze, keine Zählung.",
+      "floor": "Das Board hat bei {{cap}} aufgehört zu zählen, also ist {{exact}} eine Untergrenze, keine Zählung.",
       "coverage": "{{share}} der Stellen auf dem Board machen dazu überhaupt eine Angabe (gemessen am {{day}}); die übrigen bleiben außen vor und werden nie geraten.",
       "newest": "Die neuesten {{shown}}, abwechselnd nach Arbeitgeber",
       "thin": "Passende Stellen bei der Zählung dieser Seite ({{day}}): {{exact}}. Das Live-Board zeigt alle Stellen.",
@@ -4732,7 +4732,7 @@
       },
       "secondChance": {
         "seoTitle": "Jobs bei Mitgliedern der Second Chance Business Coalition",
-        "seoTitleCount": "{{n}} Jobs bei Second Chance Business Coalition",
+        "seoTitleCount": "{{n}} Jobs bei SCBC-Mitgliedern",
         "seoDescription": "Offene US-Stellen bei Mitgliedern der Second Chance Business Coalition. Eine Zusage des Unternehmens, kein Versprechen zu einer einzelnen Stelle.",
         "seoDescriptionCount": "{{exact}} aktuelle US-Stellen bei Mitgliedern der Second Chance Business Coalition, {{countsDay}}. Eine Zusage des Unternehmens.",
         "h1": "Jobs bei Mitgliedern der Second Chance Business Coalition",

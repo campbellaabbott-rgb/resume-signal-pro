@@ -4738,7 +4738,7 @@
     "cityLanderCounted": "comptées le {{day}}",
     "cityLanderLoading": "Lecture des offres…",
     "hubs": {
-      "floor": "Le tableau arrête de compter à {{cap}}, donc {{exact}} est un minimum, pas un décompte.",
+      "floor": "Le tableau a arrêté de compter à {{cap}}, donc {{exact}} est un minimum, pas un décompte.",
       "coverage": "{{share}} des offres du tableau l'indiquent (mesuré le {{day}}) ; les autres sont laissées de côté, jamais devinées.",
       "newest": "Les {{shown}} plus récentes, à tour de rôle par employeur",
       "thin": "Offres correspondantes lors du décompte de cette page ({{day}}) : {{exact}}. Le tableau en direct a toutes les offres.",
@@ -4777,8 +4777,8 @@
         "means": "Temps partiel signifie ici que le système de recrutement de l'employeur indique le poste à temps partiel ou occasionnel. Un poste indiqué à temps plein, en contrat ou temporaire n'y figure pas, ni un poste sans type : rien n'est deviné."
       },
       "secondChance": {
-        "seoTitle": "Emplois chez les membres de la Second Chance Business Coalition",
-        "seoTitleCount": "{{n}} emplois, Second Chance Business Coalition",
+        "seoTitle": "Emplois chez les membres de la Second Chance Coalition",
+        "seoTitleCount": "{{n}} emplois chez des membres de la SCBC",
         "seoDescription": "Offres ouvertes aux États-Unis chez les membres de la Second Chance Business Coalition. Un engagement de l'entreprise, pas une promesse sur un poste.",
         "seoDescriptionCount": "{{exact}} offres actives aux États-Unis chez les membres de la Second Chance Business Coalition, {{countsDay}}. Un engagement de l'entreprise.",
         "h1": "Emplois chez les membres de la Second Chance Business Coalition",

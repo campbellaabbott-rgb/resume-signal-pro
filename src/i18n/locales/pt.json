@@ -4738,7 +4738,7 @@
     "cityLanderCounted": "contadas em {{day}}",
     "cityLanderLoading": "Lendo as vagas…",
     "hubs": {
-      "floor": "O quadro para de contar em {{cap}}, então {{exact}} é um mínimo, não uma contagem.",
+      "floor": "O quadro parou de contar em {{cap}}, então {{exact}} é um mínimo, não uma contagem.",
       "coverage": "{{share}} das vagas do quadro informam isso (medido em {{day}}); as demais ficam de fora, nunca são adivinhadas.",
       "newest": "As {{shown}} mais recentes, alternando entre empregadores",
       "thin": "Vagas que correspondiam quando esta página foi contada ({{day}}): {{exact}}. O quadro ao vivo tem todas as vagas.",
@@ -4778,7 +4778,7 @@
       },
       "secondChance": {
         "seoTitle": "Vagas em membros da Second Chance Business Coalition",
-        "seoTitleCount": "{{n}} vagas na Second Chance Business Coalition",
+        "seoTitleCount": "{{n}} vagas em membros da SCBC",
         "seoDescription": "Vagas abertas nos EUA em membros da Second Chance Business Coalition. Um compromisso da empresa, não uma promessa sobre uma vaga.",
         "seoDescriptionCount": "{{exact}} vagas ativas nos EUA em membros da Second Chance Business Coalition, {{countsDay}}. Um compromisso da empresa.",
         "h1": "Vagas em membros da Second Chance Business Coalition",
