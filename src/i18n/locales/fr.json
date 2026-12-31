@@ -4813,6 +4813,8 @@
       "countLine": "{{exact}} offres en direct à {{place}}, comptées le {{day}}. Chacune est lue dans le système de recrutement qui l'a publiée, et vous postulez sur le site de l'employeur.",
       "floor": "Le tableau a cessé de compter à {{exact}} : c'est un minimum, pas un décompte.",
       "towns": "Correspondance avec le lieu indiqué par chaque offre : {{city}} et les communes voisines que le tableau compte avec elle ({{towns}}).",
+      "places": "Où se trouvent les {{sampled}} offres les plus récentes",
+      "placeItem": "{{town}} : {{n}}",
       "fields": "Principaux domaines à {{place}}",
       "fieldsNote": "Offres par domaine, comptées le {{day}} avec le filtre de domaine du tableau pour {{place}}. Une offre que le tableau ne classe dans aucun domaine est dans le total, pas ici.",
       "fieldItem": "{{category}} : {{exact}}",

@@ -77,6 +77,22 @@ describe("the city page in React", () => {
     expect(robots()).toBeNull();
   });
 
+  it("names where the rows are when the board searched towns with the city (round 17), and nothing for one place", async () => {
+    await i18n.changeLanguage("en");
+    const mixed = rows(30).map((r, i) => ({ ...r, location: i % 3 ? "Chicago, IL" : "Naperville, IL 60540" }));
+    invoke.mockImplementation(answer({ total: 7766, jobs: mixed, locationSearched: ["Chicago", "Naperville"] }));
+    mount("/jobs/in/chicago-il");
+    await screen.findByRole("heading", { name: "Where the newest 30 openings are" });
+    expect(screen.getByText("Chicago: 20")).toBeTruthy();
+    expect(screen.getByText("Naperville: 10")).toBeTruthy();
+    cleanup();
+    invoke.mockReset();
+    invoke.mockImplementation(answer(list(7766, 30)));
+    mount("/jobs/in/chicago-il");
+    await screen.findByText(/^7,766 live openings in Chicago, IL/);
+    expect(screen.queryByRole("heading", { name: /Where the newest/ })).toBeNull();
+  });
+
   it("an answer that did not confirm the place lists nothing and is noindex", async () => {
     invoke.mockImplementation(answer(list(7766, 30, { ignoredFilters: ["location"] })));
     mount("/jobs/in/chicago-il");

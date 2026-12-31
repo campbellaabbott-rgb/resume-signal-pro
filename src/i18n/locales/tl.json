@@ -4767,6 +4767,8 @@
       "countLine": "{{exact}} live na bakante sa {{place}}, binilang noong {{day}}. Bawat isa ay binabasa mula sa hiring system na naglathala nito, at nag-a-apply ka sa sariling site ng employer.",
       "floor": "Huminto ang board sa pagbilang sa {{exact}}, kaya pinakamababang bilang iyon, hindi eksaktong bilang.",
       "towns": "Itinugma sa nakasaad na lugar ng bawat bakante: {{city}} at ang mga kalapit na bayang ibinibilang ng board kasama nito ({{towns}}).",
+      "places": "Nasaan ang {{sampled}} pinakabagong bakante",
+      "placeItem": "{{town}}: {{n}}",
       "fields": "Pinakamalalaking larangan sa {{place}}",
       "fieldsNote": "Mga bakante sa bawat larangan, binilang noong {{day}} gamit ang sariling filter ng larangan ng board para sa {{place}}. Ang bakanteng hindi inilagay ng board sa anumang larangan ay nasa kabuuan, wala rito.",
       "fieldItem": "{{category}}: {{exact}}",

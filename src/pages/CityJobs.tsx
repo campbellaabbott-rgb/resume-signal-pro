@@ -16,6 +16,9 @@
  * does it ask the board, and then only a definite count under the bar, or an
  * answer that did not confirm the place, marks the page noindex.
  *
+ * Round 17 (2026-12-31): 58 cities, and the first suburb step (where the
+ * read's rows are, by the towns the board searched with the city).
+ *
  * An address that names no city page is the not-found page.
  */
 import { useEffect, useMemo, useState } from "react";
@@ -134,6 +137,8 @@ export default function CityJobs() {
   const rows = printable && read ? read.rows : [];
   const exact = printable && read ? cityCountText(read, fmt) : null;
   const fields = printable && read && read.fields ? read.fields : [];
+  // Round 17: how the rows split between the city and the towns the board searched with it.
+  const places = printable && read && Array.isArray(read.places) ? read.places : [];
   // On a load of the baked file, the pages the bake linked (each cleared its own bar there); in the app, every one.
   const pairPaths = new Set(loaded.state === "baked" ? loaded.pairs : cityFieldPairs(page).map((p) => p.path));
   const pairs = cityFieldPairs(page).filter((p) => pairPaths.has(p.path));
@@ -181,6 +186,14 @@ export default function CityJobs() {
           {printable && read && read.atLeast ? <p>{w("floor", { exact })}</p> : null}
           {printable && read && read.towns.length ? (
             <p className="text-sm text-muted-foreground">{w("towns", { ...v, towns: read.towns.join(", ") })}</p>
+          ) : null}
+          {places.length >= 2 && read ? (
+            <>
+              <h2 className="text-xl font-semibold">{w("places", { sampled: fmt(read.sampled) })}</h2>
+              <ul>
+                {places.map((x) => <li key={x.name} className="py-1">{w("placeItem", { town: x.name, n: fmt(x.n) })}</li>)}
+              </ul>
+            </>
           ) : null}
           {fields.length ? (
             <>

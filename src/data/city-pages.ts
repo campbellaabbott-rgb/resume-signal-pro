@@ -9,11 +9,19 @@
 // the "<field> jobs in <city>" pages) and ten more the board itself carries
 // well, each counted with this page's own request on 2026-12-31 (22 reads,
 // get-found-1230/r16/reads.jsonl): the smallest, Detroit, MI, counted 723
-// openings, every one over the bar below. Each is spelled as the board's place
-// filter reads it ("Chicago, IL"). Washington and Portland stay out for
-// round 5's reason (each names more than one place); Springfield and Columbus
-// too. There is no search log in this tree to rank places by (it is unread,
-// and the production database is not queried for it), so inventory decides.
+// openings, every one over the bar below. Round 17 (2026-12-31) asked the
+// board for 37 more US metros with the same request (37 reads,
+// get-found-1230/r17/reads.jsonl) and kept the 36 that clear the bar today
+// (Jersey City, NJ counted 445 and stays out); the smallest kept, Buffalo, NY,
+// counted 590. Each is spelled as the board's place filter reads it
+// ("Chicago, IL"). Washington, DC, Portland, OR and Columbus, OH were held out
+// in round 5 as names of more than one place; the 12-31 reads show the board
+// searches each only under its own state's spellings ("Columbus, OH",
+// "Columbus, Ohio", "OH - Columbus", ...), and a row is printed only in the
+// metro's state, so their namesakes cannot leak in. Springfield stays out (no
+// one Springfield). There is no search log in this tree to rank places by (it
+// is unread, and the production database is not queried for it), so
+// inventory decides.
 //
 // A PAGE NEVER CLAIMS A PLACE THE BOARD DID NOT SEARCH. The board names the
 // places it matched in `locationSearched` (Chicago's suburbs, New York's other
@@ -41,6 +49,7 @@
 import { BOARD_CATEGORY_SLUGS } from "../lib/job-board-categories";
 import { searchToQuery } from "../lib/job-search-params";
 import { FIELD_CITY_METROS, FIELD_CITY_PAIRS, fieldCityTowns, type FieldCityMetro, type FieldCityPair } from "./field-city-landers";
+import { zipState } from "../../supabase/functions/agent-mcp/zip-state";
 
 /** The React route these pages render at; the bake writes none until src/App.tsx routes it. */
 export const CITY_PAGE_ROUTE = "/jobs/in/:city";
@@ -55,7 +64,7 @@ const metro = (city: string, state: string): FieldCityMetro => ({
   location: `${city}, ${state}`,
 });
 
-/** Round 5's twelve, then the ten more, largest count first (12-31 reads). */
+/** Round 5's twelve, then round 16's ten (12-31 reads), then round 17's 36, largest count first (12-31 reads). */
 export const CITY_PAGE_METROS: readonly FieldCityMetro[] = [
   ...FIELD_CITY_METROS,
   metro("Nashville", "TN"),
@@ -68,6 +77,43 @@ export const CITY_PAGE_METROS: readonly FieldCityMetro[] = [
   metro("Raleigh", "NC"),
   metro("Minneapolis", "MN"),
   metro("Detroit", "MI"),
+  // Round 17: each counted 2026-12-31 (get-found-1230/r17/reads.jsonl), at least 500 openings and 25 printable rows.
+  metro("Washington", "DC"),
+  metro("Las Vegas", "NV"),
+  metro("San Antonio", "TX"),
+  metro("Columbus", "OH"),
+  metro("Indianapolis", "IN"),
+  metro("Tampa", "FL"),
+  metro("Cincinnati", "OH"),
+  metro("Orlando", "FL"),
+  metro("Louisville", "KY"),
+  metro("Richmond", "VA"),
+  metro("Fort Worth", "TX"),
+  metro("Jacksonville", "FL"),
+  metro("Portland", "OR"),
+  metro("Tucson", "AZ"),
+  metro("Omaha", "NE"),
+  metro("Salt Lake City", "UT"),
+  metro("St. Louis", "MO"),
+  metro("Memphis", "TN"),
+  metro("Oklahoma City", "OK"),
+  metro("Santa Clara", "CA"),
+  metro("Kansas City", "MO"),
+  metro("Albuquerque", "NM"),
+  metro("Milwaukee", "WI"),
+  metro("Plano", "TX"),
+  metro("Baltimore", "MD"),
+  metro("Boise", "ID"),
+  metro("Birmingham", "AL"),
+  metro("Sacramento", "CA"),
+  metro("Irving", "TX"),
+  metro("Cleveland", "OH"),
+  metro("Irvine", "CA"),
+  metro("Sunnyvale", "CA"),
+  metro("Hartford", "CT"),
+  metro("New Orleans", "LA"),
+  metro("Durham", "NC"),
+  metro("Buffalo", "NY"),
 ];
 
 /** At least this many openings in the city's last count, or no indexed page. */
@@ -84,6 +130,9 @@ export const CITY_PAGE_EMPLOYERS_SHOWN = 10;
 /** A field is listed only with at least this many openings; an employer only with this many of the read's rows. */
 export const CITY_PAGE_FIELD_MIN = 10;
 export const CITY_PAGE_EMPLOYER_MIN_ROWS = 2;
+/** The most towns the "where the newest openings are" line names, and the fewest of the read's rows a town needs (round 17). */
+export const CITY_PAGE_PLACES_SHOWN = 8;
+export const CITY_PAGE_PLACE_MIN_ROWS = 2;
 /** A count older than this is not printed on an indexed page. */
 export const CITY_PAGE_MAX_AGE_DAYS = 7;
 /** Board reads per city per bake: its list, then its field counts. */
@@ -91,10 +140,12 @@ export const CITY_PAGE_READS_PER_CITY = 2;
 /**
  * The board reads one bake spends on these pages: its own share of the bake's
  * call ceiling (scripts/prerender-seo.mjs BAKE_BOARD_CALL_BUDGET, 750, which
- * does not move), taken from the posting block's share. 16 = 8 cities a bake,
- * the longest since read first, so the 22 cities are re-read every third bake.
+ * does not move), taken from the posting block's share. Round 16: 16 = 8
+ * cities a bake for 22. Round 17: 40 = 20 cities a bake for 58, the longest
+ * since read first, so every city is still re-read every third bake (the
+ * posting block's share 605 -> 581).
  */
-export const CITY_PAGE_READS = 16;
+export const CITY_PAGE_READS = 40;
 
 export interface CityPage {
   metro: FieldCityMetro;
@@ -168,6 +219,12 @@ export interface CityField {
   n: number;
 }
 
+/** A town the board searched with the city, and how many of the read's rows state it (round 17). */
+export interface CityPlace {
+  name: string;
+  n: number;
+}
+
 export interface CityRead {
   /** The board's count for the place; a floor when `atLeast`. */
   total: number;
@@ -176,6 +233,12 @@ export interface CityRead {
   rows: CityRow[];
   /** The nearby towns the board says it counted with the city. */
   towns: string[];
+  /**
+   * How the read's rows split between the city and those towns (round 17, the
+   * first suburb step): only towns the board searched, each with at least
+   * CITY_PAGE_PLACE_MIN_ROWS rows; empty unless at least two places qualify.
+   */
+  places: CityPlace[];
   /** The employers with the most of the read's rows (agencies left out). */
   employers: CityEmployer[];
   /** How many rows the employer list was counted over (the rows kept, at most 60). */
@@ -232,22 +295,70 @@ const US_STATES: Readonly<Record<string, string>> = {
  * is exactly a state is read as one.)
  */
 export function cityRowInState(place: string, state: string): boolean {
-  const parts = place.split(/[,;\u2013\u2014|/()-]|\s+(?:or|and)\s+/i).map((p) => p.trim()).filter(Boolean);
+  const parts = place.split(/[,;\u2013\u2014\u00b7\u2022|/()-]|\s+(?:or|and)\s+/i).map((p) => p.trim()).filter(Boolean);
   const own = state.toUpperCase();
-  let named = false;
-  let ours = false;
-  for (const part of parts.slice(1)) {
-    const code = part.toUpperCase();
-    const byName = Object.keys(US_STATES).find((k) => US_STATES[k].toLowerCase() === part.toLowerCase());
-    const hit = /^[A-Z]{2}$/.test(part) && US_STATES[code] ? code : byName ?? null;
-    if (!hit) continue;
-    named = true;
-    if (hit === own) ours = true;
+  const hits = parts.flatMap((part, i) => statesInPart(part, i, parts.length));
+  return hits.length === 0 || hits.includes(own);
+}
+
+/** A state's code from its name ("Nevada" -> "NV"), or null. */
+const codeOfStateName = (name: string): string | null => {
+  const n = name.trim().toLowerCase();
+  if (n === "washington, dc" || n === "district of columbia") return "DC";
+  return Object.keys(US_STATES).find((k) => US_STATES[k].toLowerCase() === n) ?? null;
+};
+
+/** A ZIP (or ZIP+4) at the end of one part of a stated place: "Boulder City NV 89005", "CO 80202". */
+const ZIP_AT_END = /(?:^|\s)(\d{5})(?:-\d{4})?$/;
+/** A five-digit number after one of these words is a job, store or room number, not a ZIP (review 1, L3). */
+const NOT_A_ZIP_BEFORE = /(?:^|\s)(?:job|req|requisition|id|store|location|loc|site|building|bldg|suite|ste|unit|room|no|number|#)\.?\s*#?\s*$/i;
+const zipAtEnd = (part: string) => {
+  const m = ZIP_AT_END.exec(part);
+  if (!m) return null;
+  const before = part.slice(0, m.index);
+  // A state's capital code before the number is a state, not a label ("Meridian, ID 83642", review 2).
+  // ("Req ID 51234" stays a label: "ID" after job/req is the label's own word.)
+  const code = /(?:^|\s)([A-Z]{2})\s*$/.exec(before);
+  if (code && US_STATES[code[1]] && !/(?:^|\s)(?:job|req|requisition|posting)\.?\s*$/i.test(before.slice(0, code.index + 1))) return m;
+  return NOT_A_ZIP_BEFORE.test(before) ? null : m;
+};
+
+/**
+ * The states one part of a row's stated place names (get-found round 17):
+ *   - a ZIP at its end, read as its state by the USPS prefix allocation the MCP
+ *     and the board's location box already use (zip-state.ts), so "Boulder City
+ *     NV 89005" and "Lone Tree 51755" are Nevada and Iowa, not Colorado;
+ *   - the part itself, when it is exactly a capital code ("NV", "D.C.") or a
+ *     state's full name, after the first part; the first part only when more
+ *     follow ("TX - Dallas", "Texas - Dallas"), so a bare "Washington" or
+ *     "New York" stays a place, not a state;
+ *   - a capital code closing a part of several words ("Dallas TX", "Boulder City NV").
+ * A part can name a state as a town too ("Washington, PA", "Indiana, PA"): the
+ * row is kept when ANY part names the metro's state, so those stay in.
+ */
+function statesInPart(raw: string, i: number, count: number): string[] {
+  const out: string[] = [];
+  let part = raw.trim();
+  const zip = zipAtEnd(part);
+  if (zip) {
+    const st = zipState(zip[1]);
+    const code = st ? codeOfStateName(st.state) : null;
+    if (code) out.push(code);
+    part = part.slice(0, zip.index).trim();
   }
-  // A leading "TX - Dallas" spells the state first.
-  const lead = parts[0] && /^[A-Z]{2}$/.test(parts[0]) && US_STATES[parts[0].toUpperCase()] ? parts[0].toUpperCase() : null;
-  if (lead) { named = true; if (lead === own) ours = true; }
-  return !named || ours;
+  if (!part) return out;
+  const undotted = part.replace(/\./g, "");
+  const exactCode = /^[A-Z]{2}$/.test(undotted) && US_STATES[undotted] ? undotted : null;
+  const exactName = codeOfStateName(part);
+  if (i > 0 || count > 1) {
+    if (exactCode) out.push(exactCode);
+    else if (exactName) out.push(exactName);
+  }
+  if (!exactCode && !exactName) {
+    const tail = /\s([A-Z]{2})$/.exec(part);
+    if (tail && US_STATES[tail[1]]) out.push(tail[1]);
+  }
+  return out;
 }
 
 const isStateName = (x: string) => (/^[A-Za-z]{2}$/.test(x) && !!US_STATES[x.toUpperCase()]) || Object.values(US_STATES).some((n) => n.toLowerCase() === x.toLowerCase());
@@ -377,16 +488,86 @@ export function cityReadFrom(c: CityPage, status: number, body: unknown, facet?:
     .slice(0, CITY_PAGE_EMPLOYERS_SHOWN)
     .map(({ token, name, n }) => ({ token, name, n }));
   const fields = facet ? cityFieldsFrom(c, facet.status, facet.body) : null;
+  const towns = cityTownNames(fieldCityTowns(b.locationSearched, c.metro.city));
   return {
     total,
     atLeast,
     rows,
-    towns: cityTownNames(fieldCityTowns(b.locationSearched, c.metro.city)),
+    towns,
+    places: cityPlacesFrom(c, kept, towns),
     employers,
     sampled: kept.length,
     fields,
     fieldsOn: fields ? facet!.on : null,
   };
+}
+
+const isStatePart = (x: string) => {
+  const u = x.replace(/\./g, "").trim();
+  return (/^[A-Z]{2}$/.test(u) && !!US_STATES[u]) || codeOfStateName(x) !== null || /^(?:us|usa|united states(?: of america)?)$/i.test(u);
+};
+
+/**
+ * The town one stated place names: its first part that is not a state, a
+ * country or a ZIP, without a closing ZIP or state code ("Naperville, IL",
+ * "TX - Round Rock", "Boulder CO 80301" -> "Naperville", "Round Rock", "Boulder").
+ */
+export function cityTownOfPlace(place: string): string | null {
+  return cityTownsOfPlace(place)[0] ?? null;
+}
+
+/**
+ * Every part of one stated place that could be its town, in order (review 1,
+ * L1/L2): "Remote - Naperville, IL" -> ["Remote", "Naperville"], and a code
+ * glued on by a dash ("Naperville-IL", "TX-Round Rock") is split off.
+ */
+export function cityTownsOfPlace(place: string): string[] {
+  const parts = place
+    .replace(/^([A-Z]{2})-(?=\S)/, "$1 - ")
+    .replace(/(\S)-([A-Z]{2})(?=$|[\s,;)])/g, (m, before: string, code: string) => (US_STATES[code] ? `${before} - ${code}` : m))
+    .split(/,|\s+[-\u2013\u2014]\s*|\s*[-\u2013\u2014]\s+|[()]/);
+  const out: string[] = [];
+  for (const raw of parts) {
+    const t = raw.trim();
+    const z = zipAtEnd(t);
+    const p = (z ? t.slice(0, z.index) : t).trim().replace(/\s+([A-Z]{2})$/, (m, code: string) => (US_STATES[code] ? "" : m)).trim();
+    if (!p || /^\d+$/.test(p) || isStatePart(p)) continue;
+    out.push(p);
+  }
+  return out;
+}
+
+/**
+ * How the kept rows split between the city and the towns the board searched
+ * with it (round 17). A row counts for the first place it states that is the
+ * city or one of those towns, by the board's own spelling; a row naming none
+ * is not counted. Only towns with at least CITY_PAGE_PLACE_MIN_ROWS rows are
+ * named, largest first, and the list is empty unless at least two places
+ * qualify: a city the board searched alone has no towns to name.
+ */
+export function cityPlacesFrom(c: CityPage, rows: ReadonlyArray<Record<string, unknown>>, towns: readonly string[]): CityPlace[] {
+  if (!towns.length) return [];
+  const names = [c.metro.city, ...towns];
+  const counts = new Map<string, number>();
+  for (const r of rows) {
+    const stated = typeof r.location === "string" ? r.location : "";
+    let hit: string | null = null;
+    for (const piece of stated.split(/[;\u00b7\u2022|/]|\s+or\s+/i)) {
+      for (const town of cityTownsOfPlace(piece)) {
+        const t = town.toLowerCase();
+        hit = names.find((n) => n.toLowerCase() === t) ?? null;
+        if (hit) break;
+      }
+      if (hit) break;
+    }
+    if (hit) counts.set(hit, (counts.get(hit) ?? 0) + 1);
+  }
+  const out = [...counts.entries()]
+    .map(([name, n]) => ({ name, n }))
+    .filter((p) => p.n >= CITY_PAGE_PLACE_MIN_ROWS)
+    .sort((a, b) => (b.n === a.n ? names.indexOf(a.name) - names.indexOf(b.name) : b.n - a.n))
+    .slice(0, CITY_PAGE_PLACES_SHOWN);
+  return out.length >= 2 ? out : [];
 }
 
 /** Whole days from `from` to `to` (both YYYY-MM-DD), or null. */
@@ -462,6 +643,7 @@ export function nextCityCache(prior: Record<string, CityCacheEntry | undefined> 
         atLeast: e.atLeast === true,
         rows: e.rows,
         towns: Array.isArray(e.towns) ? e.towns : [],
+        places: Array.isArray(e.places) ? e.places : [],
         employers: Array.isArray(e.employers) ? e.employers : [],
         sampled: typeof e.sampled === "number" ? e.sampled : e.rows.length,
         fields: Array.isArray(e.fields) ? e.fields : null,
@@ -550,6 +732,9 @@ export function parseCityPageBaked(text: string | null | undefined, path: string
       atLeast: r.atLeast === true,
       rows,
       towns: Array.isArray(r.towns) ? (r.towns as unknown[]).filter((t): t is string => typeof t === "string") : [],
+      places: Array.isArray(r.places)
+        ? (r.places as unknown[]).filter((x): x is CityPlace => !!x && typeof (x as CityPlace).name === "string" && typeof (x as CityPlace).n === "number").map((x) => ({ name: x.name, n: x.n }))
+        : [],
       employers: [],
       sampled: typeof r.sampled === "number" ? r.sampled : rows.length,
       fields,
@@ -592,6 +777,8 @@ export const CITY_PAGE_EN = {
   countLine: "{{exact}} live openings in {{place}}, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
   floor: "The board stopped counting at {{exact}}, so that is a floor, not a count.",
   towns: "Matched on each posting's stated place: {{city}} and the nearby towns the board counts with it ({{towns}}).",
+  places: "Where the newest {{sampled}} openings are",
+  placeItem: "{{town}}: {{n}}",
   fields: "Top fields in {{place}}",
   fieldsNote: "Openings in each field, counted {{day}} with the board's own field filter for {{place}}. A posting the board files under no field is in the total, not here.",
   fieldItem: "{{category}}: {{exact}}",
