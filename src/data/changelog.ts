@@ -23,6 +23,22 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  { id: "theSiteHasANewLookAndTheJobBoardShowsJobsSooner", date: "2026-12-31", tags: ["new", "improved"] },
+  { id: "theCompaniesPageLeadsWithWellKnownEmployersAndShowsWhatEachIsHiring", date: "2026-12-31", tags: ["new", "improved"] },
+  { id: "oneHundredSixtyThreeMoreEmployersOwnJobBoardsAndElevenClosedOnesGone", date: "2026-12-31", tags: ["new", "improved"] },
+  { id: "downloadOrEraseYourDataSeeYourOwnActivityAndSetRemindersOnSavedJobs", date: "2026-12-31", tags: ["new", "improved"] },
+  { id: "theFreeScanSaysWhatStoppedItKeepsYourResumeAndDownloadsAsMarkdown", date: "2026-12-31", tags: ["improved", "fixed"] },
+  { id: "newDocsShowHowToAddOurJobSearchToYourAiAssistant", date: "2026-12-31", tags: ["new"] },
+  { id: "partnerSitesCanShowABoardOfSecondChanceEmployersJobs", date: "2026-12-31", tags: ["new"] },
+  { id: "aiAssistantSearchesNoLongerFailOnANearlyRightValue", date: "2026-12-31", tags: ["improved"] },
+  { id: "jobPagesForFiftyEightUsCitiesAndTwelveTownsNearThem", date: "2026-12-31", tags: ["new"] },
+  { id: "jobsByFieldInTwelveCitiesAndPagesForRemoteEntryLevelPartTimeAndSecondChanceJobs", date: "2026-12-31", tags: ["new"] },
+  { id: "browseCompaniesFromAToZWithAPageForEachLetter", date: "2026-12-31", tags: ["new"] },
+  { id: "thePayTransparencyIndexHasADatedStudyAndATableOfPayLaws", date: "2026-12-31", tags: ["new"] },
+  { id: "theGhostJobAndEntryLevelIndexesHaveDatedStudiesAndAFairerMedianAge", date: "2026-12-31", tags: ["new", "fixed"] },
+  { id: "copyShareOrEmailAJobOrCompanyPageToAFriend", date: "2026-12-31", tags: ["new", "improved"] },
+  { id: "partnerSitesCanCopyAReadyMadeCityJobBoardWithAVisibleCredit", date: "2026-12-31", tags: ["new", "improved"] },
+  { id: "fortyEightMoreEmployersOwnJobBoardsFoundInTheUkRegisterOfLicensedSponsors", date: "2026-12-31", tags: ["new"] },
   { id: "thirtyOneMoreEmployersOnTheBoardChosenFromSearchesThatFoundFewJobs", date: "2026-12-27", tags: ["new"] },
   { id: "todayListsEveryFollowUpToSendAndGreetsTheRecruiterYourNotesName", date: "2026-12-27", tags: ["new", "improved"] },
   { id: "jobAlertEmailsShowUpTo10JobsNewMatchesStillOpenOnesAndSimilarRoles", date: "2026-12-26", tags: ["new", "improved"] },

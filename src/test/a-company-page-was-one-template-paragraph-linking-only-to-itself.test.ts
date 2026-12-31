@@ -224,7 +224,7 @@ describe("the bake reads the listings inside the build cap and keeps them for th
     // 721 plus the "<field> jobs in <city>" pages' own 29 (get-found round 5),
     // 5 of which are the demand hubs' since round 6.
     expect(bake).toMatch(/const BAKE_BOARD_CALL_BUDGET = 750;/);
-    expect(bake).toMatch(/callBudget\(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS - D\.FIELD_CITY_READS - D\.DEMAND_HUB_READS - D\.CITY_PAGE_READS\)/);
+    expect(bake).toMatch(/callBudget\(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS - D\.FIELD_CITY_READS - D\.DEMAND_HUB_READS - D\.CITY_PAGE_READS - D\.TOWN_PAGE_READS\)/); // get-found round 19: the town pages
     expect(bake).toMatch(/openingsBudget\.take\(\)/);
     // Get-found round 13: the chosen pages' order (openingsToRead's, inside
     // listingReadOrder) with the growth candidates' share between.

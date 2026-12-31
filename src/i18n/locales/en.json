@@ -4789,6 +4789,16 @@
       "byCity": "Jobs by city",
       "allInCity": "All jobs in {{place}}",
       "loading": "Reading the openings…"
+    },
+    "townPage": {
+      "seoTitle": "Jobs in {{place}}",
+      "seoTitleCount": "{{n}} Jobs in {{place}}",
+      "seoTitleFields": "{{n}} Jobs in {{place}}: {{fields}} & More",
+      "seoDescription": "Live openings in {{place}}, near {{metro}}, from employers' own hiring systems: the newest postings, the top fields and who is hiring most. Apply on the employer's site.",
+      "seoDescriptionCount": "{{exact}} live openings in {{place}}, near {{metro}}, {{countsDay}}: the newest, the top fields and who is hiring most, from employers' own hiring systems.",
+      "nearbyTowns": "Towns near {{city}}",
+      "otherTowns": "Other towns near {{city}}",
+      "zipNote": "{{n}} of these state only a ZIP code: each is placed in {{place}} by the US Census Bureau's 2020 ZIP-to-place table."
     }
   },
   "accountPage": {
