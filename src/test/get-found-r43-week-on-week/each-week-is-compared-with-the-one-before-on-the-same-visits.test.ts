@@ -13,7 +13,8 @@
  *
  * The fixture, worked out by hand:
  *   lookback only  11-20 google.com (organic, /jobs); 11-25 a BOT from
- *                  botsite.example (a host seen, even by a bot, is not new)
+ *                  botsite.example (a host seen, even by a bot, is not new);
+ *                  11-26 "https://bob@sneaky.example/" (seen as sneaky.example)
  *   week before    25 google.com on /jobs/field/healthcare, 2 alert sign-ups;
  *                  3 chatgpt.com (ai) on /; one google.com visit on /jobs begun
  *                  12-07T23:00 whose reload (12-08T01:00) and apply click
@@ -24,8 +25,8 @@
  *   this week      30 google.com on /jobs/field/healthcare, 3 sign-ups;
  *                  6 chatgpt.com on /; 2 from newblog.example (a path, a query)
  *                  on /jobs/field/jane-doe (typed: :other); 1 from
- *                  "https://user@sneaky.example/" (a user part: its host is not
- *                  read); 1 from botsite.example (human now, seen before by a
+ *                  " https://jane.doe@sneaky.example/" (leading space, a user
+ *                  part: read as sneaky.example, seen before, never jane.doe); 1 from botsite.example (human now, seen before by a
  *                  bot); 1 direct at exactly 12-08T00:00 on /jobs/in/buffalo-ny
  *                  (the boundary is this week's); a BOT from botonly.example
  *                  -> 41 visits: search 30, ai 6, other_site 4, direct 1;
@@ -76,6 +77,8 @@ const at = (d: string, i: number) => new Date(Date.parse(d) + i * 600_000).toISO
 // The lookback only.
 visit("2026-11-20T10:00:00Z", "/jobs", "organic", G);
 visit("2026-11-25T10:00:00Z", "/", "referral", "https://botsite.example/", [], true);
+// A user part in the lookback hides nothing: sneaky.example was seen, under its own host.
+visit("2026-11-26T10:00:00Z", "/", "referral", "https://bob@sneaky.example/");
 // The week before.
 for (let i = 0; i < 25; i++) visit(at("2026-12-02T00:00:00Z", i), "/jobs/field/healthcare", "organic", G, i < 2 ? [SENT] : []);
 for (let i = 0; i < 3; i++) visit(at("2026-12-03T00:00:00Z", i), "/", "ai", AI);
@@ -87,7 +90,7 @@ for (let i = 0; i < 30; i++) visit(at("2026-12-09T00:00:00Z", i), "/jobs/field/h
 for (let i = 0; i < 6; i++) visit(at("2026-12-10T00:00:00Z", i), "/", "ai", AI);
 visit("2026-12-11T00:00:00Z", "/jobs/field/jane-doe", "referral", "https://newblog.example/post/jane?ref=x");
 visit("2026-12-11T01:00:00Z", "/jobs/field/jane-doe", "referral", "https://www.newblog.example/");
-visit("2026-12-11T02:00:00Z", "/jobs/field/healthcare", "referral", "https://user@sneaky.example/");
+visit("2026-12-11T02:00:00Z", "/jobs/field/healthcare", "referral", " https://jane.doe@sneaky.example/");
 visit("2026-12-11T03:00:00Z", "/", "referral", "https://botsite.example/");
 visit("2026-12-08T00:00:00Z", "/jobs/in/buffalo-ny", "direct", null);
 visit("2026-12-12T00:00:00Z", "/", "referral", "https://botonly.example/", [], true);
@@ -125,11 +128,11 @@ describe("who can call it", () => {
       SELECT p.oid::regprocedure::text AS f, has_function_privilege('anon', p.oid, 'EXECUTE') AS anon,
              has_function_privilege('authenticated', p.oid, 'EXECUTE') AS auth, has_function_privilege('service_role', p.oid, 'EXECUTE') AS svc, p.prosecdef AS def
         FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-       WHERE n.nspname = 'public' AND p.proname IN ('analytics_get_found_week', 'analytics_week_change', 'analytics_landing_path', 'analytics_get_found')
+       WHERE n.nspname = 'public' AND p.proname IN ('analytics_get_found_week', 'analytics_week_change', 'analytics_landing_path', 'analytics_get_found', 'analytics_referrer_host')
        ORDER BY 1`)).rows);
     expect(r.map((x) => x.f)).toEqual([
       "analytics_get_found(timestamp with time zone,timestamp with time zone,jsonb,integer)", "analytics_get_found_week(timestamp with time zone,jsonb)",
-      "analytics_landing_path(text)", "analytics_week_change(bigint,bigint)",
+      "analytics_landing_path(text)", "analytics_referrer_host(text)", "analytics_week_change(bigint,bigint)",
     ]);
     for (const x of r) expect([x.f, x.anon, x.auth, x.svc]).toEqual([x.f, false, false, true]);
     expect(r.find((x) => x.f.startsWith("analytics_get_found_week"))!.def).toBe(true);
@@ -141,7 +144,7 @@ describe("who can call it", () => {
     expect(sql).not.toMatch(/cron\.schedule/);
     expect(sql).not.toMatch(/^\s*(DROP|ALTER|CREATE TABLE|CREATE INDEX|INSERT|UPDATE|DELETE)\b/im);
     expect(sql.match(/^CREATE (?!OR REPLACE)/gm)).toBeNull();
-    for (const f of ["analytics_landing_path\\(text\\)", "analytics_week_change\\(bigint, bigint\\)", "analytics_get_found_week\\(timestamp with time zone, jsonb\\)"]) {
+    for (const f of ["analytics_landing_path\\(text\\)", "analytics_referrer_host\\(text\\)", "analytics_week_change\\(bigint, bigint\\)", "analytics_get_found_week\\(timestamp with time zone, jsonb\\)"]) {
       expect(sql).toMatch(new RegExp(`^REVOKE ALL ON FUNCTION public\\.${f} FROM PUBLIC, anon, authenticated;$`, "m"));
       expect(sql).toMatch(new RegExp(`^GRANT EXECUTE ON FUNCTION public\\.${f} TO service_role;$`, "m"));
     }
@@ -179,6 +182,17 @@ describe("the catalogue", () => {
     for (const f of FIELD_CITY_FIELDS) expect(BOARD_CATEGORY_SLUGS as readonly string[]).toContain(f);
   });
 
+  it("reads a referrer's host after its user part, never the user part", async () => {
+    const host = (r: string | null) => one<string | null>(db, "SELECT public.analytics_referrer_host($1) AS x", [r]);
+    expect(await host("https://jane.doe@example.org/x")).toBe("example.org");
+    expect(await host("  https://a:b@WWW.Example.org:8080/p?q=1")).toBe("example.org");
+    expect(await host("https://WWW.Google.co.uk/search")).toBe("google.co.uk");
+    expect(await host("android-app://com.google.android.gm/")).toBe("com.google.android.gm");
+    expect(await host("https://@/")).toBeNull();
+    expect(await host("not a url")).toBeNull();
+    expect(await host(null)).toBeNull();
+  });
+
   it("keeps a field or city the catalogue names, and makes anything typed :other", async () => {
     const cases: Array<[string | null, string | null]> = [
       ["/jobs/field/healthcare", "/jobs/field/healthcare"], ["/jobs/field/Data_AI/", "/jobs/field/data_ai"],
@@ -206,6 +220,8 @@ describe("the catalogue", () => {
     }
     const app = readFileSync(resolve(__dirname, "../../App.tsx"), "utf8");
     const routes = [...new Set([...app.matchAll(/path="([^"]+)"/g)].map((m) => m[1]))].filter((r) => r !== "*");
+    expect(routes.length).toBeGreaterThan(50);
+    expect(routes).toEqual(expect.arrayContaining(["/jobs/field/:category", "/jobs/field/:category/:city", "/jobs/in/:city"]));
     const unrouted: string[] = [];
     for (const r of routes) {
       if ((await path(r.replace(/:[A-Za-z]+/g, "sample-slug"))) === "(unrouted page)") unrouted.push(r);
@@ -277,7 +293,7 @@ describe("the week on the fixture", () => {
     expect(r.new_hosts).toEqual([{ host: "newblog.example", group: "other_site", group_label: "Other sites", visits: 2 }]);
     expect([r.new_hosts_count, r.new_host_rows, r.new_host_visits, r.new_hosts_listed_max]).toEqual([1, 1, 2, 50]);
     const text = JSON.stringify(r);
-    for (const leak of ["sneaky", "user@", "jane", "post/", "?ref", "search?q", "botsite", "botonly"]) expect([leak, text.includes(leak)]).toEqual([leak, false]);
+    for (const leak of ["sneaky", "jane.doe", "bob", "@", "jane", "post/", "?ref", "search?q", "botsite", "botonly"]) expect([leak, text.includes(leak)]).toEqual([leak, false]);
     expect(r.new_host_visits).toBeLessThanOrEqual(r.totals.visits.this);
   });
 

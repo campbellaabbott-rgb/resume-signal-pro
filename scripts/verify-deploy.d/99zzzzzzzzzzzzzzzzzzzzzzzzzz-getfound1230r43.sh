@@ -7,7 +7,8 @@
 # THE CLAIMS, one line each:
 #   GF43-0  analytics-dashboard serves analytics-dashboard.2026-12-31.2 or
 #           later and refuses get_found_week with no admin password (401);
-#   GF43-1  analytics_get_found_week and analytics_week_change are closed to
+#   GF43-1  analytics_get_found_week, analytics_week_change and the re-issued
+#           analytics_referrer_host are closed to
 #           the public key (42501 to a GET probe; PGRST202 = the migration is
 #           not applied);
 #   GF43-2  WITH THE OWNER'S PASSWORD ONLY (RB_ADMIN_KEY in the environment of
@@ -37,6 +38,7 @@ fi
 
 probe analytics_get_found_week '{"p_to":"2026-12-08T00:00:00Z","p_filter":{}}'
 probe analytics_week_change '{"p_this":1,"p_prev":1}'
+probe analytics_referrer_host '{"p_referrer":"https://example.org/"}'
 
 if [ -n "${RB_ADMIN_KEY:-}" ] && build_ge analytics-dashboard "${VGF43_AD:-none}" 2026-12-31 2; then
   rm -f /tmp/vd_gf43.json
@@ -62,6 +64,7 @@ const odd=hosts.filter((h)=>typeof h.host!=="string"||/[\/?#@%\s]/.test(h.host))
 if(odd)bad.push(odd+" new host(s) that are not a bare host");
 if(Number(d.new_host_visits)>Number(d.totals.visits.this))bad.push("new-host visits "+d.new_host_visits+" over this week'"'"'s "+d.totals.visits.this);
 console.log((bad.length?"FAIL":"PASS")+"  GF43-2 this week "+d.totals.visits.this+" visits vs "+d.totals.visits.prev+"; "+d.new_hosts_count+" new referring host(s)"+(bad.length?"; "+bad.join("; "):"; sources and landing pages sum to the totals on both weeks, no percent on a small base, every new host is a bare host"));'
+  rm -f /tmp/vd_gf43.json
 else
   echo "INFO  GF43-2 needs RB_ADMIN_KEY in this shell and analytics-dashboard.2026-12-31.2 or later"
 fi

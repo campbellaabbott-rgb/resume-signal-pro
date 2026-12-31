@@ -1,4 +1,4 @@
--- lovable-cron-fallback-reviewed: no cron; this file schedules no job and changes none: it replaces the service-role-only path helper analytics_landing_path (field and city slugs checked against the site's catalogue) and adds two service-role-only readers, analytics_week_change and analytics_get_found_week (reviewed 2026-12-31, feat/1230-get-found-r43).
+-- lovable-cron-fallback-reviewed: no cron; this file schedules no job and changes none: it replaces two service-role-only helpers, analytics_landing_path (field and city slugs checked against the site's catalogue) and analytics_referrer_host (the host after a user part, never the user part) and adds two service-role-only readers, analytics_week_change and analytics_get_found_week (reviewed 2026-12-31, feat/1230-get-found-r43).
 -- GET FOUND ROUND 43: THE WEEKLY REPORT COMPARES EACH WEEK WITH THE ONE BEFORE
 -- (plan ~/.config/resumebooster/get-found-50-rounds-2026-12-30.md, rounds
 -- 41-43: measurement; round 41's "next": week on week per family and per
@@ -23,6 +23,12 @@
 --       source files: a field or metro the site adds is added here, or its
 --       visits read :other. analytics_get_found calls the helper by name, so
 --       its by_path picks this up with no change of its own.
+--   analytics_referrer_host(referrer)   round 41's helper, fixed: for
+--       scheme://name@host/ it returned "name" (the user part), so a referrer
+--       carrying one showed a person's name as a "referring site" in round
+--       41's by_host and could hide a host from new_hosts' lookback. It now
+--       returns the host after the user part, lower case, no www.; still host
+--       only, never a path or query. Every caller reads it by name.
 --   analytics_week_change(this, prev)   one compared number: this, prev, change
 --       (this - prev), and pct only when prev is at least 20 (else null, and
 --       small_base true): a percent on a tiny base is never given.
@@ -113,6 +119,16 @@ AS $$
   FROM q, c
 $$;
 
+-- ── the referrer's host, never its user part ─────────────────────────────────
+CREATE OR REPLACE FUNCTION public.analytics_referrer_host(p_referrer text)
+RETURNS text
+LANGUAGE sql
+IMMUTABLE
+SET search_path = public
+AS $$
+  SELECT nullif(regexp_replace(lower(substring(btrim(coalesce(p_referrer, '')) FROM '^[A-Za-z][A-Za-z0-9+.-]*://(?:[^/?#@]*@)?([^/:?#@]+)')), '^www\.', ''), '')
+$$;
+
 -- ── one compared number ─────────────────────────────────────────────────────
 -- The base is the week before. Under 20 the change is given as a count only:
 -- 3 -> 6 is "+3", never "+100%".
@@ -179,11 +195,9 @@ BEGIN
      ORDER BY e.session_id, e.at, coalesce(e.seq, 0), e.event_id
   ), starts AS (
     -- The week's visits (begun in it, kept by the filters, read on the first
-    -- row), each with its referrer's host. A referrer with a user part
-    -- (scheme://name@host) is not read; a host is letters, digits, dashes and dots.
+    -- row), each with its referrer's host (the helper skips a user part).
     SELECT f.session_id, public.analytics_referrer_group(f.cls, f.us, f.um) AS grp,
-           CASE WHEN f.ref ~ '^[A-Za-z][A-Za-z0-9+.-]*://[^/?#]*@' THEN NULL
-                ELSE public.analytics_referrer_host(f.ref) END AS host
+           public.analytics_referrer_host(f.ref) AS host
       FROM firsts f
      WHERE NOT EXISTS (SELECT 1 FROM public.analytics_events x
                         WHERE x.session_id = f.session_id AND x.name = 'session_start' AND x.at < v_mid)
@@ -200,7 +214,8 @@ BEGIN
   ), fresh AS (
     SELECT s.host, s.grp, count(*) AS visits
       FROM starts s
-     WHERE s.host IS NOT NULL AND length(s.host) <= 253 AND s.host ~ '^[a-z0-9-]+(\.[a-z0-9-]+)+$'
+     -- A host is letters, digits, dashes and dots; a bare IP address is not listed.
+     WHERE s.host IS NOT NULL AND length(s.host) <= 253 AND s.host ~ '^[a-z0-9-]+(\.[a-z0-9-]+)+$' AND s.host !~ '^[0-9.]+$'
        AND NOT EXISTS (SELECT 1 FROM seen x WHERE x.host = s.host)
      GROUP BY s.host, s.grp
   ), labels AS (
@@ -243,13 +258,15 @@ BEGIN
       'confirmed', 'a sign-up late in this week may be confirmed after it ends, so this week''s Confirmed reads low beside the week before''s',
       'people', 'compared per row, never summed; one person can be several visits',
       'humans', CASE WHEN v_humans THEN 'bots left out' ELSE 'bots included' END,
-      'new_hosts', 'the referrer''s host (lower case, no www., host only) of this week''s visits that no session_start of the 28 days before this week came from (bots and every filter included there); per source group, this week''s visits; up to new_hosts_listed_max rows, most visits first'));
+      'new_hosts', 'the referrer''s host (lower case, no www., host only, never a user part; a bare IP address is not listed) of this week''s visits that no session_start of the 28 days before this week came from (bots and every filter included there); per source group, this week''s visits; up to new_hosts_listed_max rows, most visits first'));
 END;
 $$;
 
 -- ── grants: the service role only ───────────────────────────────────────────
 REVOKE ALL ON FUNCTION public.analytics_landing_path(text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.analytics_landing_path(text) TO service_role;
+REVOKE ALL ON FUNCTION public.analytics_referrer_host(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_referrer_host(text) TO service_role;
 REVOKE ALL ON FUNCTION public.analytics_week_change(bigint, bigint) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.analytics_week_change(bigint, bigint) TO service_role;
 REVOKE ALL ON FUNCTION public.analytics_get_found_week(timestamp with time zone, jsonb) FROM PUBLIC, anon, authenticated;
@@ -261,7 +278,7 @@ DECLARE
   f text;
   r jsonb;
 BEGIN
-  FOREACH f IN ARRAY ARRAY['public.analytics_landing_path(text)', 'public.analytics_week_change(bigint,bigint)',
+  FOREACH f IN ARRAY ARRAY['public.analytics_landing_path(text)', 'public.analytics_referrer_host(text)', 'public.analytics_week_change(bigint,bigint)',
                            'public.analytics_get_found_week(timestamp with time zone,jsonb)',
                            'public.analytics_get_found(timestamp with time zone,timestamp with time zone,jsonb,integer)'] LOOP
     IF to_regprocedure(f) IS NULL THEN
@@ -292,6 +309,12 @@ BEGIN
      OR public.analytics_landing_path('/someone@example.com') <> '(unrouted page)'
      OR public.analytics_landing_path(NULL) IS NOT NULL THEN
     RAISE EXCEPTION 'end state: analytics_landing_path normalises a path wrongly';
+  END IF;
+  IF public.analytics_referrer_host('https://jane.doe@example.org/x') IS DISTINCT FROM 'example.org'
+     OR public.analytics_referrer_host('  https://a:b@WWW.Example.org:8080/p?q=1') IS DISTINCT FROM 'example.org'
+     OR public.analytics_referrer_host('https://www.google.co.uk/search') IS DISTINCT FROM 'google.co.uk'
+     OR public.analytics_referrer_host('https://@/') IS NOT NULL OR public.analytics_referrer_host(NULL) IS NOT NULL THEN
+    RAISE EXCEPTION 'end state: analytics_referrer_host returns a user part or a wrong host';
   END IF;
   IF public.analytics_week_change(6, 3) <> '{"this": 6, "prev": 3, "change": 3, "pct": null, "small_base": true}'::jsonb
      OR (public.analytics_week_change(30, 20)->>'pct')::numeric <> 50.0 THEN

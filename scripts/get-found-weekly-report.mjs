@@ -105,7 +105,7 @@ export function pathLabelOf(r) {
 export const MIN_BASE = 20;
 const signed = (n, digits = 0) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: digits, minimumFractionDigits: digits })}`;
 /** Two counts: a percent on a base of MIN_BASE or more, else the change as a count ("+3", never "+100%"). */
-export const change = (a, b) => (typeof a !== "number" || typeof b !== "number" ? "—" : b >= MIN_BASE ? `${a >= b ? "+" : "−"}${Math.abs(((a - b) / b) * 100).toFixed(0)}%` : signed(a - b));
+export const change = (a, b) => (typeof a !== "number" || typeof b !== "number" ? "—" : b >= MIN_BASE ? a === b ? "0%" : `${a > b ? "+" : "−"}${Math.abs(((a - b) / b) * 100).toFixed(0)}%` : signed(a - b));
 /** One of get_found_week's compared numbers: the change as a count, then the server's percent when it gave one. */
 export function changeOf(c) {
   if (!c || typeof c !== "object" || typeof c.change !== "number") return "—";
@@ -120,7 +120,7 @@ export function weekAnswerOf(raw) {
   if (x && typeof x === "object" && x.data && typeof x.data === "object" && x.data.this_week) x = x.data;
   if (x && typeof x === "object" && !x.this_week) {
     const inner = Object.values(x).find((v) => v && typeof v === "object" && v.this_week) ?? Object.values(x).find((v) => typeof v === "string" && v.includes('"this_week"'));
-    if (inner) x = typeof inner === "string" ? JSON.parse(inner) : inner;
+    try { if (inner) x = typeof inner === "string" ? JSON.parse(inner) : inner; } catch { return null; }
   }
   return x && typeof x === "object" && x.this_week && x.totals ? x : null;
 }

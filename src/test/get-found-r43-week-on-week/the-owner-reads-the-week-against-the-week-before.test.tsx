@@ -172,12 +172,13 @@ describe("the weekly report", () => {
     expect(formatReport({ week: GF, wowError: "analytics-dashboard answered 400: view must be one of …" })).toContain("not compared yet: analytics-dashboard answered 400");
     expect(weekAnswerOf({ error: "Unauthorized" })).toBeNull();
     expect(weekAnswerOf("not json")).toBeNull();
+    expect(weekAnswerOf({ x: '{"this_week": broken' })).toBeNull();
     expect(weekAnswerOf([{ analytics_get_found_week: JSON.stringify(WEEK) }])).toMatchObject({ min_base: 20 });
   });
 
   it("keeps the totals' change column to the same rule", () => {
     expect(MIN_BASE).toBe(20);
-    expect([change(6, 3), change(0, 0), change(3, 19), change(30, 20), change(10, 40)]).toEqual(["+3", "0", "−16", "+50%", "−75%"]);
+    expect([change(6, 3), change(0, 0), change(3, 19), change(30, 20), change(10, 40), change(25, 25)]).toEqual(["+3", "0", "−16", "+50%", "−75%", "0%"]);
     expect([changeOf(c(6, 3)), changeOf(c(30, 20)), changeOf(null)]).toEqual(["+3", "+10 (+50.0%)", "—"]);
     const src = readFileSync(resolve(ROOT, "scripts/get-found-weekly-report.mjs"), "utf8");
     expect(src).toContain('"get_found_week"');
