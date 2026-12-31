@@ -311,6 +311,11 @@ export interface DemandHubBaked {
    * before round 16. The page checks each against the city list.
    */
   cities?: string[];
+  /**
+   * This hub's "<hub> jobs in <city>" pages (/jobs/<hub>/<city>, get-found
+   * round 20) that cleared their bar in the same bake; absent before round 20.
+   */
+  cityHubs?: string[];
 }
 
 export const demandHubBakedScript = (b: DemandHubBaked) =>
@@ -327,7 +332,11 @@ export function parseDemandHubBaked(text: string | null | undefined, path: strin
   const o = b as Record<string, unknown>;
   if (o.path !== path || !STATES.includes(o.state as DemandHubState)) return null;
   const state = o.state as DemandHubState;
-  const cities = Array.isArray(o.cities) ? { cities: (o.cities as unknown[]).filter((x): x is string => typeof x === "string" && /^\/jobs\/in\/[a-z0-9-]+$/.test(x)) } : {};
+  const cities = {
+    ...(Array.isArray(o.cities) ? { cities: (o.cities as unknown[]).filter((x): x is string => typeof x === "string" && /^\/jobs\/in\/[a-z0-9-]+$/.test(x)) } : {}),
+    // Only this hub's own pairs: /jobs/<this hub>/<city slug>.
+    ...(Array.isArray(o.cityHubs) ? { cityHubs: (o.cityHubs as unknown[]).filter((x): x is string => typeof x === "string" && x.startsWith(`${path}/`) && /^[a-z0-9-]+$/.test(x.slice(path.length + 1))) } : {}),
+  };
   if (state !== "indexed" && state !== "thin") return { path, state, at: null, read: null, ...cities };
   const r = o.read as Record<string, unknown> | null;
   if (typeof o.at !== "string" || !r || typeof r.total !== "number" || !Array.isArray(r.rows)) return null;

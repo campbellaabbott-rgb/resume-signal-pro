@@ -412,8 +412,8 @@ export function cityBoardHead(o: {
   exact?: string | null;
   countsDay?: string | null;
   fields?: readonly string[] | null;
-  /** The key group the five lines are read from: the city pages' own, or a town page's (get-found round 19, "jobsPage.townPage"). */
-  keys?: "jobsPage.cityPage" | "jobsPage.townPage";
+  /** The key group the five lines are read from: the city pages' own, a town page's (get-found round 19, "jobsPage.townPage"), or a city x hub page's (round 20, "jobsPage.cityHubPage.<hub key>"). */
+  keys?: "jobsPage.cityPage" | "jobsPage.townPage" | `jobsPage.cityHubPage.${string}`;
   /** More values the lines may name (a town page's {{metro}}). */
   vars?: Record<string, string>;
 }): BoardHead {

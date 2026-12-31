@@ -4845,6 +4845,47 @@
       "nearbyTowns": "Cidades perto de {{city}}",
       "otherTowns": "Outras cidades perto de {{city}}",
       "zipNote": "{{n}} delas informam só um código postal (ZIP): cada uma é situada em {{place}} pela tabela ZIP-localidade de 2020 do Census Bureau dos EUA."
+    },
+    "cityHubPage": {
+      "remote": {
+        "seoTitle": "Vagas remotas em {{place}}",
+        "seoTitleCount": "{{n}} vagas remotas em {{place}}",
+        "seoDescription": "Vagas remotas em empregadores de {{place}}, cada uma um anúncio que se diz remoto, lido no sistema de recrutamento que o publicou.",
+        "seoDescriptionCount": "{{exact}} vagas remotas ativas em empregadores de {{place}}, {{countsDay}}, cada uma um anúncio que se diz remoto.",
+        "h1": "Vagas remotas em {{place}}",
+        "countLine": "{{exact}} vagas ativas em {{place}} se dizem remotas, contadas em {{day}}. Cada uma é lida no sistema de recrutamento que a publicou, e você se candidata no site do empregador.",
+        "byCity": "Vagas remotas por cidade"
+      },
+      "entryLevel": {
+        "seoTitle": "Vagas de nível inicial em {{place}}",
+        "seoTitleCount": "{{n}} vagas de nível inicial em {{place}}",
+        "seoDescription": "Vagas de nível inicial em {{place}}: anúncios que pedem dois anos de experiência ou menos, ou intitulados júnior, recém-formado ou estágio.",
+        "seoDescriptionCount": "{{exact}} vagas de nível inicial ativas em {{place}}, {{countsDay}}: dois anos de experiência ou menos, ou intituladas júnior ou estágio.",
+        "h1": "Vagas de nível inicial em {{place}}",
+        "countLine": "{{exact}} vagas de nível inicial ativas em {{place}}, contadas em {{day}}. Cada uma é lida no sistema de recrutamento que a publicou, e você se candidata no site do empregador.",
+        "byCity": "Vagas de nível inicial por cidade"
+      },
+      "partTime": {
+        "seoTitle": "Vagas de meio período em {{place}}",
+        "seoTitleCount": "{{n}} vagas de meio período em {{place}}",
+        "seoDescription": "Vagas de meio período em {{place}}, cada uma um anúncio que o sistema de recrutamento do empregador lista como meio período.",
+        "seoDescriptionCount": "{{exact}} vagas de meio período ativas em {{place}}, {{countsDay}}, cada uma listada como meio período pelo sistema do empregador.",
+        "h1": "Vagas de meio período em {{place}}",
+        "countLine": "{{exact}} vagas de meio período ativas em {{place}}, contadas em {{day}}. Cada uma é lida no sistema de recrutamento que a publicou, e você se candidata no site do empregador.",
+        "byCity": "Vagas de meio período por cidade"
+      },
+      "secondChance": {
+        "seoTitle": "Vagas em membros da Second Chance Coalition em {{place}}",
+        "seoTitleCount": "{{n}} vagas em membros da Second Chance Coalition em {{place}}",
+        "seoDescription": "Vagas em {{place}} de membros da Second Chance Business Coalition. Um compromisso da empresa, não uma promessa sobre uma vaga específica.",
+        "seoDescriptionCount": "{{exact}} vagas ativas em {{place}} de membros da Second Chance Business Coalition, {{countsDay}}. Um compromisso da empresa, não uma promessa sobre uma vaga.",
+        "h1": "Vagas em membros da Second Chance Business Coalition em {{place}}",
+        "countLine": "{{exact}} vagas ativas em {{place}} dos membros da coalizão que acompanhamos, contadas em {{day}}. Cada uma é lida no sistema de recrutamento que a publicou, e você se candidata no site do empregador.",
+        "byCity": "Vagas em membros da Second Chance Business Coalition por cidade"
+      },
+      "waysIn": "Mais formas de buscar vagas em {{city}}",
+      "allHub": "Todas nos EUA: {{hub}}",
+      "thin": "Vagas que correspondiam a {{place}} e ao filtro desta página na contagem ({{day}}): {{exact}}. O quadro ao vivo tem todas as vagas."
     }
   },
   "accountPage": {
