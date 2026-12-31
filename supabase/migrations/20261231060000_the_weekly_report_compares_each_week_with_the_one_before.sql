@@ -27,8 +27,12 @@
 --       scheme://name@host/ it returned "name" (the user part), so a referrer
 --       carrying one showed a person's name as a "referring site" in round
 --       41's by_host and could hide a host from new_hosts' lookback. It now
---       returns the host after the user part, lower case, no www.; still host
---       only, never a path or query. Every caller reads it by name.
+--       returns the host after the user part (after its LAST @, as browsers
+--       read it), lower case, no www.; the host must end the authority, so a
+--       referrer with nothing valid after its @ (or an IPv6 literal) is NULL,
+--       never its user part. Still host only, never a path or query. Every
+--       caller reads it by name. This migration owns the helper from here on:
+--       re-applying 20261231040000 would bring back the old body.
 --   analytics_week_change(this, prev)   one compared number: this, prev, change
 --       (this - prev), and pct only when prev is at least 20 (else null, and
 --       small_base true): a percent on a tiny base is never given.
@@ -54,7 +58,8 @@
 -- WHO CAN CALL. The service role only: PUBLIC, anon and authenticated are
 -- revoked on all three by name below.
 --
--- UNDO: re-run 20261231050000 (round 42's helper), then
+-- UNDO: re-run 20261231050000 (round 42's path helper; the fixed referrer
+-- helper stays, which is the safe body), then
 -- DROP FUNCTION analytics_get_found_week(timestamptz, jsonb) and
 -- DROP FUNCTION analytics_week_change(bigint, bigint).
 
@@ -126,7 +131,7 @@ LANGUAGE sql
 IMMUTABLE
 SET search_path = public
 AS $$
-  SELECT nullif(regexp_replace(lower(substring(btrim(coalesce(p_referrer, '')) FROM '^[A-Za-z][A-Za-z0-9+.-]*://(?:[^/?#@]*@)?([^/:?#@]+)')), '^www\.', ''), '')
+  SELECT nullif(regexp_replace(lower(substring(btrim(coalesce(p_referrer, '')) FROM '^[A-Za-z][A-Za-z0-9+.-]*://(?:[^/?#]*@)?([^/:?#@\[\]]+)(?:[:/?#]|$)')), '^www\.', ''), '')
 $$;
 
 -- ── one compared number ─────────────────────────────────────────────────────
@@ -313,6 +318,11 @@ BEGIN
   IF public.analytics_referrer_host('https://jane.doe@example.org/x') IS DISTINCT FROM 'example.org'
      OR public.analytics_referrer_host('  https://a:b@WWW.Example.org:8080/p?q=1') IS DISTINCT FROM 'example.org'
      OR public.analytics_referrer_host('https://www.google.co.uk/search') IS DISTINCT FROM 'google.co.uk'
+     OR public.analytics_referrer_host('https://jane.doe@/') IS NOT NULL
+     OR public.analytics_referrer_host('https://jane.doe@:80/') IS NOT NULL
+     OR public.analytics_referrer_host('https://a@b@c.example/') IS DISTINCT FROM 'c.example'
+     OR public.analytics_referrer_host('https://x@jane.doe@evil.example/') IS DISTINCT FROM 'evil.example'
+     OR public.analytics_referrer_host('https://[2001:db8::1]:8080/') IS NOT NULL
      OR public.analytics_referrer_host('https://@/') IS NOT NULL OR public.analytics_referrer_host(NULL) IS NOT NULL THEN
     RAISE EXCEPTION 'end state: analytics_referrer_host returns a user part or a wrong host';
   END IF;

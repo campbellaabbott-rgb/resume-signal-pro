@@ -189,6 +189,14 @@ describe("the catalogue", () => {
     expect(await host("https://WWW.Google.co.uk/search")).toBe("google.co.uk");
     expect(await host("android-app://com.google.android.gm/")).toBe("com.google.android.gm");
     expect(await host("https://@/")).toBeNull();
+    // Nothing valid after the @ is no host, never the user part; several @ read as a browser does (the last).
+    expect(await host("https://jane.doe@/")).toBeNull();
+    expect(await host("https://jane.doe@:80/")).toBeNull();
+    expect(await host("https://jane.doe@?x")).toBeNull();
+    expect(await host("https://a@b@c.example/")).toBe("c.example");
+    expect(await host("https://x@jane.doe@evil.example/")).toBe("evil.example");
+    expect(await host("https://[2001:db8::1]:8080/")).toBeNull();
+    expect(await host("https://example.org")).toBe("example.org");
     expect(await host("not a url")).toBeNull();
     expect(await host(null)).toBeNull();
   });
