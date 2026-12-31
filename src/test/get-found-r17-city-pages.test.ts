@@ -20,7 +20,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
   CITY_PAGES, CITY_PAGE_EN, CITY_PAGE_METROS, CITY_PAGE_PLACE_MIN_ROWS, CITY_PAGE_READS, CITY_PAGE_READS_PER_CITY, CITY_PAGE_SLUGS,
-  cityPageBakedScript, cityPageOf, cityPlacesFrom, cityReadFrom, cityRowInState, cityTownOfPlace, nextCityCache, parseCityPageBaked, type CityRead,
+  cityPageBakedScript, cityPageOf, cityPlacesFrom, cityReadFrom, cityRowInState, cityTownOfPlace, cityTownsOfPlace, nextCityCache, parseCityPageBaked, type CityRead,
 } from "@/data/city-pages";
 import { CITY_PAGE_SLUGS as WORKER_CITY_SLUGS, hasRoute } from "../../cloudflare/unknown-path-status/worker.mjs";
 
@@ -121,6 +121,16 @@ describe("the first suburb step: where the rows are", () => {
     expect(cityTownOfPlace("Winston-Salem, NC")).toBe("Winston-Salem");
     expect(cityTownOfPlace("Illinois")).toBeNull();
     expect(cityTownOfPlace("60601")).toBeNull();
+    // Review 1: a label before the town, a code glued on by a dash, a job or store number that is not a ZIP.
+    expect(cityTownsOfPlace("Remote - Naperville, IL")).toEqual(["Remote", "Naperville"]);
+    expect(cityTownOfPlace("Naperville-IL")).toBe("Naperville");
+    expect(cityTownOfPlace("Round Rock-TX")).toBe("Round Rock");
+    expect(cityTownOfPlace("Winston-Salem, NC")).toBe("Winston-Salem");
+    expect(cityRowInState("Boulder (Job 51234)", "CO")).toBe(true);
+    expect(cityRowInState("Store 12345 - Boulder", "CO")).toBe(true);
+    expect(cityRowInState("Boulder #51234", "CO")).toBe(true);
+    expect(cityRowInState("Lone Tree 51755", "CO")).toBe(false);
+    expect(cityPlacesFrom(cityPageOf("chicago-il")!, [r("Hybrid - Naperville"), r("Naperville-IL"), r("Chicago, IL"), r("Chicago-IL")], ["Naperville"])).toEqual([{ name: "Chicago", n: 2 }, { name: "Naperville", n: 2 }]);
   });
 
   it("counts the rows by the board's searched towns, at least two each, at least two places, largest first", () => {

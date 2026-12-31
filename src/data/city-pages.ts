@@ -310,6 +310,12 @@ const codeOfStateName = (name: string): string | null => {
 
 /** A ZIP (or ZIP+4) at the end of one part of a stated place: "Boulder City NV 89005", "CO 80202". */
 const ZIP_AT_END = /(?:^|\s)(\d{5})(?:-\d{4})?$/;
+/** A five-digit number after one of these words is a job, store or room number, not a ZIP (review 1, L3). */
+const NOT_A_ZIP_BEFORE = /(?:^|\s)(?:job|req|requisition|id|store|location|loc|site|building|bldg|suite|ste|unit|room|no|number|#)\.?\s*#?\s*$/i;
+const zipAtEnd = (part: string) => {
+  const m = ZIP_AT_END.exec(part);
+  return m && !NOT_A_ZIP_BEFORE.test(part.slice(0, m.index)) ? m : null;
+};
 
 /**
  * The states one part of a row's stated place names (get-found round 17):
@@ -327,7 +333,7 @@ const ZIP_AT_END = /(?:^|\s)(\d{5})(?:-\d{4})?$/;
 function statesInPart(raw: string, i: number, count: number): string[] {
   const out: string[] = [];
   let part = raw.trim();
-  const zip = ZIP_AT_END.exec(part);
+  const zip = zipAtEnd(part);
   if (zip) {
     const st = zipState(zip[1]);
     const code = st ? codeOfStateName(st.state) : null;
@@ -501,13 +507,28 @@ const isStatePart = (x: string) => {
  * "TX - Round Rock", "Boulder CO 80301" -> "Naperville", "Round Rock", "Boulder").
  */
 export function cityTownOfPlace(place: string): string | null {
-  const parts = place.replace(/^([A-Z]{2})-(?=\S)/, "$1 - ").split(/,|\s+[-\u2013\u2014]\s*|\s*[-\u2013\u2014]\s+|[()]/);
+  return cityTownsOfPlace(place)[0] ?? null;
+}
+
+/**
+ * Every part of one stated place that could be its town, in order (review 1,
+ * L1/L2): "Remote - Naperville, IL" -> ["Remote", "Naperville"], and a code
+ * glued on by a dash ("Naperville-IL", "TX-Round Rock") is split off.
+ */
+export function cityTownsOfPlace(place: string): string[] {
+  const parts = place
+    .replace(/^([A-Z]{2})-(?=\S)/, "$1 - ")
+    .replace(/(\S)-([A-Z]{2})(?=$|[\s,;)])/g, (m, before: string, code: string) => (US_STATES[code] ? `${before} - ${code}` : m))
+    .split(/,|\s+[-\u2013\u2014]\s*|\s*[-\u2013\u2014]\s+|[()]/);
+  const out: string[] = [];
   for (const raw of parts) {
-    const p = raw.trim().replace(ZIP_AT_END, "").trim().replace(/\s+([A-Z]{2})$/, (m, code: string) => (US_STATES[code] ? "" : m)).trim();
+    const t = raw.trim();
+    const z = zipAtEnd(t);
+    const p = (z ? t.slice(0, z.index) : t).trim().replace(/\s+([A-Z]{2})$/, (m, code: string) => (US_STATES[code] ? "" : m)).trim();
     if (!p || /^\d+$/.test(p) || isStatePart(p)) continue;
-    return p;
+    out.push(p);
   }
-  return null;
+  return out;
 }
 
 /**
@@ -526,8 +547,11 @@ export function cityPlacesFrom(c: CityPage, rows: ReadonlyArray<Record<string, u
     const stated = typeof r.location === "string" ? r.location : "";
     let hit: string | null = null;
     for (const piece of stated.split(/[;\u00b7\u2022|/]|\s+or\s+/i)) {
-      const t = cityTownOfPlace(piece)?.toLowerCase();
-      hit = t ? names.find((n) => n.toLowerCase() === t) ?? null : null;
+      for (const town of cityTownsOfPlace(piece)) {
+        const t = town.toLowerCase();
+        hit = names.find((n) => n.toLowerCase() === t) ?? null;
+        if (hit) break;
+      }
       if (hit) break;
     }
     if (hit) counts.set(hit, (counts.get(hit) ?? 0) + 1);
