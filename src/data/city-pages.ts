@@ -314,7 +314,13 @@ const ZIP_AT_END = /(?:^|\s)(\d{5})(?:-\d{4})?$/;
 const NOT_A_ZIP_BEFORE = /(?:^|\s)(?:job|req|requisition|id|store|location|loc|site|building|bldg|suite|ste|unit|room|no|number|#)\.?\s*#?\s*$/i;
 const zipAtEnd = (part: string) => {
   const m = ZIP_AT_END.exec(part);
-  return m && !NOT_A_ZIP_BEFORE.test(part.slice(0, m.index)) ? m : null;
+  if (!m) return null;
+  const before = part.slice(0, m.index);
+  // A state's capital code before the number is a state, not a label ("Meridian, ID 83642", review 2).
+  // ("Req ID 51234" stays a label: "ID" after job/req is the label's own word.)
+  const code = /(?:^|\s)([A-Z]{2})\s*$/.exec(before);
+  if (code && US_STATES[code[1]] && !/(?:^|\s)(?:job|req|requisition|posting)\.?\s*$/i.test(before.slice(0, code.index + 1))) return m;
+  return NOT_A_ZIP_BEFORE.test(before) ? null : m;
 };
 
 /**

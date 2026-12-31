@@ -130,6 +130,10 @@ describe("the first suburb step: where the rows are", () => {
     expect(cityRowInState("Store 12345 - Boulder", "CO")).toBe(true);
     expect(cityRowInState("Boulder #51234", "CO")).toBe(true);
     expect(cityRowInState("Lone Tree 51755", "CO")).toBe(false);
+    // Review 2: Idaho's code before its ZIP is a state, not an "id" label.
+    expect(cityRowInState("Meridian, ID 83642", "CO")).toBe(false);
+    expect(cityRowInState("Meridian ID 83642", "ID")).toBe(true);
+    expect(cityRowInState("Boulder (Req ID 51234)", "CO")).toBe(true);
     expect(cityPlacesFrom(cityPageOf("chicago-il")!, [r("Hybrid - Naperville"), r("Naperville-IL"), r("Chicago, IL"), r("Chicago-IL")], ["Naperville"])).toEqual([{ name: "Chicago", n: 2 }, { name: "Naperville", n: 2 }]);
   });
 
