@@ -178,9 +178,15 @@ export function payPlaceCsv(r: PayPlaceReading, laws: PayLawsEdition, site = "ht
  * in force. "not_assessed": a place the table lists as unread (review M3).
  */
 export function lawStateOf(code: string, laws: PayLawsEdition, on: string): "yes" | "no" | "not_assessed" {
-  if (laws.not_listed.some((x) => x.region === code)) return "not_assessed";
-  return laws.laws.some((l) => l.region === code && l.type === "posting" && lawAppliesOn(l, on)) ? "yes" : "no";
+  // Only the US states, DC and the Canadian provinces are in the table's scope (review 2, L2).
+  if (!IN_SCOPE.test(code) || laws.not_listed.some((x) => x.region === code)) return "not_assessed";
+  const rows = laws.laws.filter((l) => l.region === code && l.type === "posting");
+  if (rows.some((l) => lawAppliesOn(l, on))) return "yes";
+  // An in-force row with no confirmed start, measured before its page was read: unknown, not "no" (review 2, M1).
+  if (rows.some((l) => l.status === "in_force" && l.in_force_from === null)) return "not_assessed";
+  return "no";
 }
+const IN_SCOPE = /^(US-(?!PR$)[A-Z]{2}|CA-(AB|BC|MB|NB|NL|NS|ON|PE|QC|SK))$/;
 
 // ---- The place charts (only when a reading is stored) ----
 export interface PlaceSplit { measuredDay: string; withLaw: StudyRow[]; without: StudyRow[]; us: StudyRow | null; pooledWith: number | null; pooledWithout: number | null }
@@ -315,7 +321,7 @@ export function payLawsDatasetLd(e: PayLawsEdition, site: string, orgId: string)
     ...(PAY_LAWS_LICENCE ? { license: PAY_LAWS_LICENCE } : {}),
     dateCreated: e.read_on,
     temporalCoverage: e.as_of,
-    variableMeasured: ["jurisdiction", "requirement type", "in force from", "official source"],
+    variableMeasured: ["jurisdiction", "requirement type", "status", "date in force or deadline", "official source"],
     distribution: [{ "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: `${site}${payLawsCsvPath(e)}` }],
   };
 }

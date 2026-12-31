@@ -92,7 +92,6 @@ describe("the section", () => {
     for (const m of words.match(/\d+(\.\d+)?/g) ?? []) { allowed.add(m); allowed.add(m.replace(/^0+(?=\d)/, "")); }
     const n = payLawCounts(L);
     for (const v of [n.postingInForce, n.postingUs, n.postingCa, n.notYet, n.onRequest, L.laws.length]) allowed.add(String(v));
-    allowed.add("4.0"); // CC BY 4.0
     // dates print as "Dec 31, 2026": the day and year are parts of stored dates
     const nums = text(html).replace(/https?:\/\/\S+/g, " ").match(/\d[\d,]*(\.\d+)?/g) ?? [];
     const strays = nums.map((x) => x.replace(/,$/, "").replace(/,/g, "")).filter((x) => !allowed.has(x));
@@ -180,6 +179,10 @@ describe("the place split (once a reading is stored)", () => {
     // Nevada is unread: in neither group, and "not_assessed" in the CSV
     expect(h).not.toContain(">Nevada<");
     expect(payPlaceCsv(PLACE, L)).toContain(",region,US-NV,700,70,10,not_assessed,");
+    // a place outside the table's scope, or a no-start-date law measured before its page was read, is never "no"
+    expect(payPlaceCsv({ ...PLACE, regions: [{ region_code: "US-PR", total: 900, pay_n: 9, pay_pct: 1 }, { region_code: "CA-YT", total: 900, pay_n: 9, pay_pct: 1 }] }, L)).not.toMatch(/,no,/);
+    const early = { ...PLACE, computed_at: "2026-06-01T00:00:00Z", regions: [{ region_code: "US-CA", total: 900, pay_n: 450, pay_pct: 50 }] };
+    expect(payPlaceCsv(early, L)).toContain(",region,US-CA,900,450,50,not_assessed,");
     expect(text(h)).toContain("Taken together (states with at least 500 postings), postings in the 2 states where a posting-pay law in this table applied on the day stated pay 72.5% of the time; postings in the other 3 states, with no such law in this table, 22.1%.");
     expect(text(h)).toContain("does not show that the laws caused it");
     expect(payPlaceCsv(PLACE, L)).toContain(",region,US-CO,1000,800,80,yes,");
