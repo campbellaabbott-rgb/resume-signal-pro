@@ -4745,7 +4745,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           ${employers.length ? `<h2>Employers with the most ${label} roles</h2>
           <p>Among the employers with a page of their own on this site whose three largest fields include ${label}, the ones whose boards carry the most ${label} roles (counted when this page was built; fields are our own sorting of each posting's title):</p>
           <ul>${employers.map((e) => `<li><a href="${e.href}">${esc(e.name)}</a> — ${fmt(e.n)} ${label} roles</li>`).join("")}</ul>
-          <p>${allEmployers.length > employers.length ? `The ${fmt(employers.length)} of ${fmt(allEmployers.length)} such employers with the most. All of them, with every other employer` : "These, with every other employer"} with a page of its own, are on <a href="/companies">the companies index</a>.</p>` : ""}
+          <p>${allEmployers.length > employers.length ? `The ${fmt(employers.length)} of ${fmt(allEmployers.length)} such employers with the most. All of them, with every other employer` : "These, with every other employer"} with a page of its own, are on <a href="/companies">the companies index</a> and its letter pages.</p>` : ""}
           ${newest.length ? `<h2>Newest ${label} openings with a page of their own</h2>
           <ul>${newest.map((p) => `<li><a href="${p.path}">${esc(p.title)}</a> — ${esc(p.company ?? "")}${p.place ? `, ${esc(p.place)}` : ""}</li>`).join("")}</ul>` : ""}
           <p>The largest boards are re-read most often, and how far behind the rotation is right now is published on the <a href="/ghost-job-index">Ghost Job Index</a> as a measurement, not a promise. A posting a company takes down leaves the board when the rotation next re-reads that company's feed, and the live board ${RECHECK_CLAUSE}. The counts on this page were ${esc(COUNTS_BASIS)}; the board's own count refreshes through the day.</p>
@@ -4979,7 +4979,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         const letterLabelOf = (slug) => D.companyLetterLabel(slug, tCompany);
         const letterId = (slug) => `companies-${slug === "0-9" ? "other" : slug}`;
         const letterNav = byLetter.size > 1
-          ? `<p class="text-sm mb-6" data-companies-letters="">Jump to a letter: ${[...byLetter.entries()].map(([slug, cs]) => `<a href="#${letterId(slug)}" class="text-primary hover:underline">${slug === "0-9" ? "0–9" : esc(letterLabelOf(slug))}</a> <span class="text-muted-foreground">(${fmt(cs.length)})</span>`).join(" · ")}</p>`
+          ? `<p class="text-sm mb-6" data-companies-letters="">Jump to a letter: ${[...byLetter.entries()].map(([slug, cs]) => `<a href="#${letterId(slug)}" class="text-primary hover:underline">${esc(letterLabelOf(slug))}</a> <span class="text-muted-foreground">(${fmt(cs.length)})</span>`).join(" · ")}</p>`
           : "";
         const fieldRows = CATEGORY_LANDERS.map(([slug, label]) => ({ slug, label, list: fieldEmployers.get(slug) ?? [] }));
         const fieldsListed = fieldRows.filter((r) => r.list.length);
@@ -4996,7 +4996,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           const paged = letterPaged.has(slug);
           const shown = inline || !paged ? cs : [...cs].sort(byOpen).slice(0, D.COMPANIES_LETTER_PREVIEW).sort((a, b) => a.name.localeCompare(b.name));
           return `
-          <h2 class="text-lg font-semibold mt-8 mb-3" id="${letterId(slug)}">${slug === "0-9" ? "#" : esc(letterLabelOf(slug))}</h2>${paged ? `
+          <h2 class="text-lg font-semibold mt-8 mb-3" id="${letterId(slug)}">${esc(letterLabelOf(slug))}</h2>${paged ? `
           <p class="text-sm mb-2" data-companies-letter-link=""><a href="${D.companyLetterPath(slug)}" class="text-primary hover:underline">${esc(D.companyLetterCopy({ slug, n: fmt(cs.length), day: null, t: tCompany }).seeAll(fmt(cs.length)))}</a></p>` : ""}
           <ul class="grid gap-x-6 gap-y-1 sm:grid-cols-2 text-sm">
             ${shown.map(rowLi).join("\n            ")}

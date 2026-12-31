@@ -102,10 +102,18 @@ describe("the letter page in React", () => {
     await waitFor(() => expect(robots()).toMatch(/noindex/));
   });
 
-  it("an unread letters file is no page: noindex", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+  it("an unread letters file is no page: noindex, says so, and the next visit reads again (review M1)", async () => {
+    const fetcher = vi.fn().mockRejectedValue(new Error("offline"));
+    vi.stubGlobal("fetch", fetcher);
     mount("/companies/b");
+    await screen.findByText(/The list could not be read just now/);
+    expect(screen.queryByText(/Too few companies/)).toBeNull();
     await waitFor(() => expect(robots()).toMatch(/noindex/));
+    cleanup();
+    fetcher.mockResolvedValue({ ok: true, json: async () => ({ at: null, letters, rows: { a: rows, b: rows.map((r) => ({ ...r, href: `${r.href}b`, name: `B${r.name}` })), q: [] } }) });
+    mount("/companies/b");
+    await screen.findByRole("link", { name: "BAcme 0" });
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
   it("an address that names no letter is the not-found page", () => {

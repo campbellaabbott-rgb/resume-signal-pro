@@ -102,6 +102,8 @@ export default function CompaniesLetter() {
           <h1 className="text-2xl font-bold mb-3">{words.h1}</h1>
           {loaded.state === "loading" ? (
             <p className="text-muted-foreground">{words.loading}</p>
+          ) : loaded.state === "failed" ? (
+            <p className="text-muted-foreground mb-6">{words.readFailed}</p>
           ) : isPage ? (
             <p className="text-muted-foreground mb-6">{words.intro}</p>
           ) : (

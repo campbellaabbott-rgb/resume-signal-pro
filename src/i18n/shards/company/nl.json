@@ -388,7 +388,8 @@
       "loading": "De lijst wordt gelezen…",
       "noPage": "Er staan te weinig bedrijven onder {{letter}} voor een eigen pagina; ze staan in de bedrijvenindex.",
       "seeAll": "Alle {{figure}} bedrijven onder {{letter}}",
-      "navLabel": "Bedrijven A–Z"
+      "navLabel": "Bedrijven A–Z",
+      "readFailed": "De lijst kon nu niet worden gelezen; elk bedrijf met een eigen pagina staat in de bedrijvenindex."
     }
   }
 }

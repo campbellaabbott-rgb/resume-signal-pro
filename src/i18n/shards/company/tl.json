@@ -388,7 +388,8 @@
       "loading": "Binabasa ang listahan…",
       "noPage": "Kaunti lang ang kompanya sa ilalim ng {{letter}} para sa sariling pahina; nakalista sila sa index ng mga kompanya.",
       "seeAll": "Lahat ng {{figure}} kompanya sa {{letter}}",
-      "navLabel": "Mga Kompanya A–Z"
+      "navLabel": "Mga Kompanya A–Z",
+      "readFailed": "Hindi mabasa ang listahan ngayon; nasa index ng mga kompanya ang bawat kompanyang may sariling pahina."
     }
   }
 }

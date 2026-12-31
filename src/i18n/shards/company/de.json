@@ -388,7 +388,8 @@
       "loading": "Liste wird gelesen…",
       "noPage": "Unter {{letter}} stehen zu wenige Unternehmen für eine eigene Seite; sie sind im Unternehmensverzeichnis aufgeführt.",
       "seeAll": "Alle {{figure}} Unternehmen unter {{letter}}",
-      "navLabel": "Unternehmen A–Z"
+      "navLabel": "Unternehmen A–Z",
+      "readFailed": "Die Liste konnte gerade nicht gelesen werden; jedes Unternehmen mit eigener Seite steht im Unternehmensverzeichnis."
     }
   }
 }

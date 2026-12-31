@@ -416,7 +416,8 @@
       "loading": "Lendo a lista…",
       "noPage": "Há poucas empresas sob a letra {{letter}} para uma página própria; elas estão no índice de empresas.",
       "seeAll": "Todas as {{figure}} empresas sob {{letter}}",
-      "navLabel": "Empresas A–Z"
+      "navLabel": "Empresas A–Z",
+      "readFailed": "Não foi possível ler a lista agora; todas as empresas com página própria estão no índice de empresas."
     }
   }
 }

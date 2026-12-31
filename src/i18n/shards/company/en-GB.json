@@ -388,7 +388,8 @@
       "loading": "Reading the list…",
       "noPage": "Too few companies file under {{letter}} for a page of their own; they are listed on the companies index.",
       "seeAll": "All {{figure}} companies under {{letter}}",
-      "navLabel": "Companies A–Z"
+      "navLabel": "Companies A–Z",
+      "readFailed": "The list could not be read just now; every company with a page is on the companies index."
     }
   }
 }

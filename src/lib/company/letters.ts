@@ -107,6 +107,7 @@ export function companyLetterCopy({ slug, n, day, t }: { slug: string; n: string
     kindFederal: t("companyProfile.letterPage.kindFederal", "the federal listing site"),
     openRoles: (figure: string) => t("companyProfile.letterPage.openRoles", "{{figure}} open roles", { figure }),
     loading: t("companyProfile.letterPage.loading", "Reading the list…"),
+    readFailed: t("companyProfile.letterPage.readFailed", "The list could not be read just now; every company with a page is on the companies index.", v),
     noPage: t("companyProfile.letterPage.noPage", "Too few companies file under {{letter}} for a page of their own; they are listed on the companies index.", v),
     seeAll: (figure: string) => t("companyProfile.letterPage.seeAll", "All {{figure}} companies under {{letter}}", { figure, letter }),
   };
@@ -175,7 +176,9 @@ export function loadCompanyLetters(fetcher: typeof fetch = fetch): Promise<Compa
     lettersFile = fetcher(COMPANIES_LETTERS_JSON)
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => parseCompanyLettersFile(j))
-      .catch(() => null);
+      .catch(() => null)
+      // A failed read is not kept: the next page that asks reads again (review M1).
+      .then((f) => { if (!f) lettersFile = null; return f; });
   }
   return lettersFile;
 }
