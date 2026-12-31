@@ -1,11 +1,11 @@
 {
   "edition": "2026-12",
-  "as_of": "2026-12-31",
+  "as_of": "2026-12-30",
   "read_on": "2026-12-30",
   "note": "Each row was written from the official page in its sources list, read on the date given. A row with in_force_from null had no start date on any official page we could read; date_note says what we know. Plain-words summaries, not legal advice: the linked text governs.",
   "not_listed": [
-    { "jurisdiction": "Ontario", "why": "official pages could not be read by our reader" },
-    { "jurisdiction": "Nevada", "why": "official pages could not be read by our reader" }
+    { "jurisdiction": "Ontario", "region": "CA-ON", "why": "official pages could not be read by our reader" },
+    { "jurisdiction": "Nevada", "region": "US-NV", "why": "official pages could not be read by our reader" }
   ],
   "laws": [
     {
@@ -18,8 +18,8 @@
     {
       "id": "US-CO", "jurisdiction": "Colorado", "country": "US", "region": "US-CO", "type": "posting", "status": "in_force",
       "law": "Equal Pay for Equal Work Act, C.R.S. § 8-5-201 (SB 19-085; amended by SB 23-105)",
-      "requires": "Each posting for each job opening must disclose the hourly or salary compensation, or a range of it, and a general description of all benefits and other compensation for the person hired.",
-      "in_force_from": "2021-01-01", "date_note": "as enacted in 2019; amended by SB 23-105 from 2024-01-01 (the amended text was not read)",
+      "requires": "As the 2019 act was signed: each posting for each job opening must disclose the hourly or salary compensation, or a range of it, and a general description of all benefits and other compensation for the person hired. SB 23-105 amended these duties from 2024-01-01; the amended text was not read for this table.",
+      "in_force_from": "2021-01-01", "date_note": "the date the 2019 act took effect",
       "sources": [
         { "url": "https://content.leg.colorado.gov/sites/default/files/2019a_085_signed.pdf", "title": "Senate Bill 19-085, signed act (Colorado General Assembly)", "read": "2026-12-30" },
         { "url": "https://leg.colorado.gov/bills/sb23-105", "title": "SB23-105 Ensure Equal Pay for Equal Work (Colorado General Assembly)", "read": "2026-12-30" }
@@ -123,7 +123,7 @@
     {
       "id": "US-RI", "jurisdiction": "Rhode Island", "country": "US", "region": "US-RI", "type": "on_request", "status": "in_force",
       "law": "R.I. Gen. Laws § 28-6-22",
-      "requires": "Employers must give an applicant the wage range for the position when the applicant asks. Nothing requires pay in the posting.",
+      "requires": "Employers must give an applicant the wage range for the position when the applicant asks. This section does not require pay in the posting.",
       "in_force_from": "2023-01-01", "date_note": null,
       "sources": [{ "url": "https://webserver.rilegislature.gov/Statutes/TITLE28/28-6/28-6-22.htm", "title": "§ 28-6-22, Rhode Island General Laws", "read": "2026-12-30" }]
     },

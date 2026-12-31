@@ -10,9 +10,8 @@ import { createElement } from "react";
 import { render } from "@testing-library/react";
 import {
   PAY_LAWS_LATEST, PAY_PLACE_READINGS, lawAppliesOn, payLawCounts, payLawRows, payLawsCsv, payLawsCsvPath,
-  payLawsHtml, payLawsDatasetLd, payPlaceHtml, payPlaceSplit, payPlaceCsv, type PayPlaceReading,
+  payLawsHtml, payLawsDatasetLd, payPlaceHtml, payPlaceSplit, payPlaceCsv, PAY_LAWS_LICENCE, type PayPlaceReading,
 } from "@/lib/studies/pay-laws-study";
-import { PAY_STUDY_LICENCE } from "@/lib/studies/pay-transparency-study";
 import { PayTransparencyStudy } from "@/components/studies/PayTransparencyStudy";
 
 const root = join(__dirname, "..", "..");
@@ -38,7 +37,7 @@ describe("the laws file", () => {
         expect(OFFICIAL.some((re) => re.test(u.hostname)), s.url).toBe(true);
         expect(s.title.length, s.url).toBeGreaterThan(5);
         expect(s.read, s.url).toMatch(ISO);
-        expect(s.read <= L.as_of, s.url).toBe(true);
+        expect(s.read <= L.read_on, s.url).toBe(true);
       }
     }
   });
@@ -53,6 +52,16 @@ describe("the laws file", () => {
     expect(de.status).toBe("enacted_not_in_force");
     // a start after the as-of day is not in force on it
     expect(lawAppliesOn({ ...L.laws[0], status: "in_force", in_force_from: "2027-01-01" }, L.as_of)).toBe(false);
+  });
+  it("is dated no later than the day its sources were read", () => {
+    expect(L.as_of).toMatch(ISO);
+    expect(L.as_of <= L.read_on).toBe(true);
+  });
+  it("a row with no confirmed start applies only from the day its official page was read", () => {
+    const ca = L.laws.find((l) => l.id === "US-CA")!;
+    expect(ca.in_force_from).toBeNull();
+    expect(lawAppliesOn(ca, "2026-01-01")).toBe(false);
+    expect(lawAppliesOn(ca, ca.sources[0].read)).toBe(true);
   });
   it("ids are unique and region codes are country-prefixed ISO 3166-2", () => {
     expect(new Set(L.laws.map((l) => l.id)).size).toBe(L.laws.length);
@@ -77,9 +86,10 @@ describe("the section", () => {
     expect(text(html)).toContain(`Pay required in the posting itself: ${n.postingInForce} jurisdictions (${n.postingUs} in the US`);
   });
   it("prints no number that is not in the stored laws file, a count of its rows, or a date part", () => {
+    // Only the rows' own words and dates (never their URLs), and counts of rows.
     const allowed = new Set<string>();
-    const raw = JSON.stringify(L);
-    for (const m of raw.match(/\d+(\.\d+)?/g) ?? []) { allowed.add(m); allowed.add(m.replace(/^0+(?=\d)/, "")); }
+    const words = L.laws.flatMap((l) => [l.law, l.requires, l.date_note ?? "", l.in_force_from ?? "", ...l.sources.flatMap((s) => [s.title, s.read])]).concat(L.as_of, L.read_on).join(" ");
+    for (const m of words.match(/\d+(\.\d+)?/g) ?? []) { allowed.add(m); allowed.add(m.replace(/^0+(?=\d)/, "")); }
     const n = payLawCounts(L);
     for (const v of [n.postingInForce, n.postingUs, n.postingCa, n.notYet, n.onRequest, L.laws.length]) allowed.add(String(v));
     allowed.add("4.0"); // CC BY 4.0
@@ -116,9 +126,16 @@ describe("the laws CSV and Dataset", () => {
     expect(readFileSync(file, "utf8")).toBe(payLawsCsv(L));
     expect(payLawsCsv(L).trim().split("\n").length).toBe(1 + L.laws.length);
   });
-  it("the Dataset names the CSV, the licence and the as-of day", () => {
+  it("states no licence until the owner sets one: no Dataset licence, blank CSV cells, and the page says so", () => {
+    expect(PAY_LAWS_LICENCE).toBeNull();
+    const ld = payLawsDatasetLd(L, "https://resumebooster.work", "https://resumebooster.work/#organization") as Record<string, unknown>;
+    expect("license" in ld).toBe(false);
+    expect(payLawsCsv(L).trim().split("\n").slice(1).every((l) => l.endsWith(","))).toBe(true);
+    expect(html).not.toContain('rel="license"');
+    expect(text(html)).toContain("A reuse licence for this table has not been set yet.");
+  });
+  it("the Dataset names the CSV and the as-of day", () => {
     const ld = payLawsDatasetLd(L, "https://resumebooster.work", "https://resumebooster.work/#organization");
-    expect(ld.license).toBe(PAY_STUDY_LICENCE);
     expect(ld.temporalCoverage).toBe(L.as_of);
     expect(ld.distribution[0].contentUrl).toBe(`https://resumebooster.work${payLawsCsvPath(L)}`);
   });
@@ -126,7 +143,7 @@ describe("the laws CSV and Dataset", () => {
 
 // A made-up reading, only to prove the place charts once one is stored. Never committed as data.
 const PLACE: PayPlaceReading = {
-  edition: "2027-01", computed_at: "2027-01-05T03:00:00Z", min_postings: 500,
+  edition: "2027-01", laws_edition: "2026-12", computed_at: "2027-01-05T03:00:00Z", min_postings: 500,
   regions: [
     { region_code: "US-CO", total: 1000, pay_n: 800, pay_pct: 80 },
     { region_code: "US-WA", total: 3000, pay_n: 2100, pay_pct: 70 },
@@ -134,10 +151,11 @@ const PLACE: PayPlaceReading = {
     { region_code: "US-FL", total: 2000, pay_n: 600, pay_pct: 30 },
     { region_code: "US-AK", total: 100, pay_n: 10, pay_pct: 10 },
     { region_code: "US-DE", total: 600, pay_n: 60, pay_pct: 10 },
+    { region_code: "US-NV", total: 700, pay_n: 70, pay_pct: 10 },
     { region_code: "CA-BC", total: 900, pay_n: 700, pay_pct: 77.8 },
   ],
   countries: [{ country: "US", total: 12000, pay_n: 5000, pay_pct: 41.7 }, { country: "CA", total: 3000, pay_n: 1500, pay_pct: 50 }],
-  coverage: { total: 20000, us_total: 12000, us_with_region: 10700, ca_total: 3000, ca_with_region: 900 },
+  coverage: { total: 20000, pay_n: 8000, pay_pct: 40, us_total: 12000, us_with_region: 10700, ca_total: 3000, ca_with_region: 900 },
 };
 
 describe("the place split (once a reading is stored)", () => {
@@ -155,7 +173,14 @@ describe("the place split (once a reading is stored)", () => {
     expect(svgs.length).toBe(3);
     for (const s of svgs) expect(s).toContain('role="img"');
     expect(h).toContain("All US 41.7%");
-    expect(text(h)).toContain("postings in the 2 states where a posting-pay law applied on the day stated pay 72.5% of the time; postings in the other 3 states, 22.1%");
+    // the country chart's reference is all postings, and its rows are named, never "CA"
+    expect(svgs[2]).toContain("All postings 40%");
+    expect(svgs[2]).toContain(">Canada<");
+    expect(svgs[1]).toContain(">Texas<");
+    // Nevada is unread: in neither group, and "not_assessed" in the CSV
+    expect(h).not.toContain(">Nevada<");
+    expect(payPlaceCsv(PLACE, L)).toContain(",region,US-NV,700,70,10,not_assessed,");
+    expect(text(h)).toContain("Taken together (states with at least 500 postings), postings in the 2 states where a posting-pay law in this table applied on the day stated pay 72.5% of the time; postings in the other 3 states, with no such law in this table, 22.1%.");
     expect(text(h)).toContain("does not show that the laws caused it");
     expect(payPlaceCsv(PLACE, L)).toContain(",region,US-CO,1000,800,80,yes,");
     expect(payPlaceCsv(PLACE, L)).toContain(",region,US-DE,600,60,10,no,");
@@ -166,6 +191,9 @@ describe("the place split (once a reading is stored)", () => {
   });
   it("prints nothing when the reading has no US total", () => {
     expect(payPlaceHtml({ ...PLACE, countries: [] }, L, EN)).toBe("");
+    expect(payPlaceHtml({ ...PLACE, computed_at: "not a date" }, L, EN)).toBe("");
+    // a reading judged against another laws edition is not printed beside this one
+    expect(payLawsHtml(L, EN, { place: { ...PLACE, laws_edition: "2099-01" } })).not.toContain('id="place-');
   });
 });
 

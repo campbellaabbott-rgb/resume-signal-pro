@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PAY_STUDY_EDITIONS, payStudyCsv, payStudyCsvPath } from "../src/lib/studies/pay-transparency-study.ts";
-import { PAY_LAWS_EDITIONS, PAY_LAWS_LATEST, PAY_PLACE_READINGS, payLawsCsv, payLawsCsvPath, payPlaceCsv, payPlaceCsvPath } from "../src/lib/studies/pay-laws-study.ts";
+import { PAY_LAWS_EDITIONS, PAY_PLACE_READINGS, lawsFor, payLawsCsv, payLawsCsvPath, payPlaceCsv, payPlaceCsvPath } from "../src/lib/studies/pay-laws-study.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const check = process.argv.includes("--check");
@@ -18,7 +18,12 @@ let stale = 0;
 const files = [
   ...PAY_STUDY_EDITIONS.map((e) => [payStudyCsvPath(e), payStudyCsv(e)]),
   ...PAY_LAWS_EDITIONS.map((e) => [payLawsCsvPath(e), payLawsCsv(e)]),
-  ...PAY_PLACE_READINGS.map((r) => [payPlaceCsvPath(r), payPlaceCsv(r, PAY_LAWS_LATEST)]),
+  // A place reading is judged against the laws edition it names, never a later one.
+  ...PAY_PLACE_READINGS.map((r) => {
+    const laws = lawsFor(r);
+    if (!laws) throw new Error(`[data-study-csv] ${r.edition} names laws edition ${r.laws_edition}, which is not in PAY_LAWS_EDITIONS`);
+    return [payPlaceCsvPath(r), payPlaceCsv(r, laws)];
+  }),
 ];
 for (const [path, want] of files) {
   const file = join(root, "public", path);

@@ -16,6 +16,7 @@
 // Every number this module prints comes from one of those files (or is a
 // count of their rows): nothing is typed here. Pure: no DOM, no network.
 import laws202612 from "@/data/studies/pay-laws-2026-12.json";
+// The place readings are aggregate figures: the study's licence default (SEO-F24).
 import {
   PAY_STUDY_LICENCE, PAY_STUDY_PATH, payStudyChartSvg, studyFormat,
   type StudyRow, type StudyStrings,
@@ -31,18 +32,21 @@ export interface PayLawRow {
 }
 export interface PayLawsEdition {
   edition: string; as_of: string; read_on: string; note: string;
-  not_listed: Array<{ jurisdiction: string; why: string }>;
+  /** Places whose rule we could not read: never counted as having no law. */
+  not_listed: Array<{ jurisdiction: string; region?: string; why: string }>;
   laws: PayLawRow[];
 }
 
 /** A stored answer of the owner's read-only SQL (round22.md). Counts only; the share is the reading's own. */
 export interface PayPlaceReading {
   edition: string;
+  /** The laws edition this reading is judged against (the one current on computed_at), so a later laws table never rewrites it. */
+  laws_edition: string;
   computed_at: string;
   min_postings: number;
   regions: Array<{ region_code: string; total: number; pay_n: number; pay_pct: number }>;
   countries: Array<{ country: string; total: number; pay_n: number; pay_pct: number }>;
-  coverage: { total: number; us_total: number; us_with_region: number; ca_total: number; ca_with_region: number };
+  coverage: { total: number; pay_n: number; pay_pct: number; us_total: number; us_with_region: number; ca_total: number; ca_with_region: number };
 }
 
 export const PAY_LAWS_EDITIONS: readonly PayLawsEdition[] = [laws202612 as PayLawsEdition];
@@ -54,6 +58,18 @@ export const PAY_LAWS_LATEST: PayLawsEdition = PAY_LAWS_EDITIONS[0];
  */
 export const PAY_PLACE_READINGS: readonly PayPlaceReading[] = [];
 
+/**
+ * The laws table's reuse licence: NOT SET. Owner decision SEO-F24 (CC BY 4.0)
+ * covers the data pages' aggregate figures; this table is written summaries,
+ * so it waits for the owner (round 22 review, H1). While null the page says no
+ * licence is set, the CSV's licence cells are blank and the Dataset names none.
+ * Setting it means also rewording dataStudy.lawsDatasetNote in 9 languages.
+ */
+export const PAY_LAWS_LICENCE: string | null = null;
+
+/** The laws edition a place reading names, if this build carries it. */
+export const lawsFor = (r: PayPlaceReading): PayLawsEdition | undefined => PAY_LAWS_EDITIONS.find((e) => e.edition === r.laws_edition);
+
 export const payLawsAnchor = (e: PayLawsEdition) => `laws-${e.edition}`;
 export const payLawsCsvPath = (e: PayLawsEdition) => `/data/pay-transparency-laws-${e.edition}.csv`;
 export const payPlaceCsvPath = (r: PayPlaceReading) => `/data/pay-transparency-by-place-${r.edition}.csv`;
@@ -63,12 +79,40 @@ const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFin
 const esc = (s: unknown) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const fill = (s: string | undefined, vars: Record<string, string | number>) =>
   String(s ?? "").replace(/\{\{(\w+)\}\}/g, (_, k) => String(vars[k] ?? ""));
-const day = (iso: string) => new Date(iso).toISOString().slice(0, 10);
+const validIso = (iso: unknown): iso is string => typeof iso === "string" && Number.isFinite(Date.parse(iso));
+const day = (iso: string) => (validIso(iso) ? new Date(iso).toISOString().slice(0, 10) : "");
 
-/** True when the row's posting rule applied on `on` (YYYY-MM-DD). A null start on an in-force row is a present-tense official page. */
+/** Names for the region codes a reading can carry (ISO 3166-2), so a chart never prints "US-TX". */
+const REGION_NAMES: Record<string, string> = {
+  "US-AL": "Alabama", "US-AK": "Alaska", "US-AZ": "Arizona", "US-AR": "Arkansas", "US-CA": "California", "US-CO": "Colorado",
+  "US-CT": "Connecticut", "US-DE": "Delaware", "US-DC": "District of Columbia", "US-FL": "Florida", "US-GA": "Georgia",
+  "US-HI": "Hawaii", "US-ID": "Idaho", "US-IL": "Illinois", "US-IN": "Indiana", "US-IA": "Iowa", "US-KS": "Kansas",
+  "US-KY": "Kentucky", "US-LA": "Louisiana", "US-ME": "Maine", "US-MD": "Maryland", "US-MA": "Massachusetts",
+  "US-MI": "Michigan", "US-MN": "Minnesota", "US-MS": "Mississippi", "US-MO": "Missouri", "US-MT": "Montana",
+  "US-NE": "Nebraska", "US-NV": "Nevada", "US-NH": "New Hampshire", "US-NJ": "New Jersey", "US-NM": "New Mexico",
+  "US-NY": "New York State", "US-NC": "North Carolina", "US-ND": "North Dakota", "US-OH": "Ohio", "US-OK": "Oklahoma",
+  "US-OR": "Oregon", "US-PA": "Pennsylvania", "US-RI": "Rhode Island", "US-SC": "South Carolina", "US-SD": "South Dakota",
+  "US-TN": "Tennessee", "US-TX": "Texas", "US-UT": "Utah", "US-VT": "Vermont", "US-VA": "Virginia", "US-WA": "Washington",
+  "US-WV": "West Virginia", "US-WI": "Wisconsin", "US-WY": "Wyoming", "US-PR": "Puerto Rico",
+  "CA-AB": "Alberta", "CA-BC": "British Columbia", "CA-MB": "Manitoba", "CA-NB": "New Brunswick", "CA-NL": "Newfoundland and Labrador",
+  "CA-NS": "Nova Scotia", "CA-NT": "Northwest Territories", "CA-NU": "Nunavut", "CA-ON": "Ontario", "CA-PE": "Prince Edward Island",
+  "CA-QC": "Quebec", "CA-SK": "Saskatchewan", "CA-YT": "Yukon",
+};
+export const regionName = (code: string) => REGION_NAMES[code] ?? code;
+const countryName = (code: string, lang: string) => {
+  try { return new Intl.DisplayNames([lang], { type: "region" }).of(code) ?? code; } catch { return code; }
+};
+
+/**
+ * True when the row's rule applied on `on` (YYYY-MM-DD). A row with no
+ * confirmed start date is known to apply only from the day its present-tense
+ * official page was read, never earlier (review L13).
+ */
 export function lawAppliesOn(l: PayLawRow, on: string): boolean {
-  if (l.status !== "in_force") return false;
-  return l.in_force_from === null || l.in_force_from <= on;
+  if (l.status !== "in_force" || !on) return false;
+  if (l.in_force_from !== null) return l.in_force_from <= on;
+  const firstRead = l.sources.map((s) => s.read).sort()[0];
+  return !!firstRead && firstRead <= on;
 }
 
 /** Rows in table order: country (US, CA, then the rest), then jurisdiction name. */
@@ -100,7 +144,7 @@ const dateText = (iso: string, lang: string) => {
 const csvCell = (v: string | number | null) => {
   if (v === null) return "";
   const s = String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 export const PAY_LAWS_CSV_HEADER = ["edition", "as_of", "jurisdiction", "country", "region", "law", "requirement_type", "status", "in_force_from", "date_note", "requires", "source_urls", "read_on", "page_url", "licence"];
 
@@ -110,7 +154,7 @@ export function payLawsCsv(e: PayLawsEdition, site = "https://resumebooster.work
     PAY_LAWS_CSV_HEADER.join(","),
     ...payLawRows(e).map((l) => [
       e.edition, e.as_of, l.jurisdiction, l.country, l.region, l.law, l.type, l.status, l.in_force_from, l.date_note, l.requires,
-      l.sources.map((s) => s.url).join(" "), [...new Set(l.sources.map((s) => s.read))].join(" "), url, PAY_STUDY_LICENCE,
+      l.sources.map((s) => s.url).join(" "), [...new Set(l.sources.map((s) => s.read))].join(" "), url, PAY_LAWS_LICENCE,
     ].map(csvCell).join(",")),
   ].join("\n") + "\n";
 }
@@ -121,15 +165,21 @@ export function payPlaceCsv(r: PayPlaceReading, laws: PayLawsEdition, site = "ht
   const at = new Date(r.computed_at).toISOString().replace(/\.\d{3}Z$/, "Z");
   const url = `${site}${PAY_STUDY_PATH}#${payPlaceAnchor(r)}`;
   const on = day(r.computed_at);
-  const lawFor = (code: string) => laws.laws.find((l) => l.region === code && l.type === "posting");
   return [
     PAY_PLACE_CSV_HEADER.join(","),
     ...r.countries.map((c) => [r.edition, at, "country", c.country, c.total, c.pay_n, c.pay_pct, null, url, PAY_STUDY_LICENCE].map(csvCell).join(",")),
-    ...r.regions.map((g) => {
-      const l = lawFor(g.region_code);
-      return [r.edition, at, "region", g.region_code, g.total, g.pay_n, g.pay_pct, l ? (lawAppliesOn(l, on) ? "yes" : "no") : "no", url, PAY_STUDY_LICENCE].map(csvCell).join(",");
-    }),
+    ...r.regions.map((g) => [r.edition, at, "region", g.region_code, g.total, g.pay_n, g.pay_pct, lawStateOf(g.region_code, laws, on), url, PAY_STUDY_LICENCE].map(csvCell).join(",")),
   ].join("\n") + "\n";
+}
+
+/**
+ * "yes": a posting-pay row of the laws table applied on the day. "no": the
+ * place is a US state or Canadian province the table covers with no such rule
+ * in force. "not_assessed": a place the table lists as unread (review M3).
+ */
+export function lawStateOf(code: string, laws: PayLawsEdition, on: string): "yes" | "no" | "not_assessed" {
+  if (laws.not_listed.some((x) => x.region === code)) return "not_assessed";
+  return laws.laws.some((l) => l.region === code && l.type === "posting" && lawAppliesOn(l, on)) ? "yes" : "no";
 }
 
 // ---- The place charts (only when a reading is stored) ----
@@ -138,13 +188,12 @@ export interface PlaceSplit { measuredDay: string; withLaw: StudyRow[]; without:
 /** US states split by whether a posting-pay rule applied on the measured day; shares are the reading's own. */
 export function payPlaceSplit(r: PayPlaceReading, laws: PayLawsEdition): PlaceSplit {
   const on = day(r.computed_at);
-  const name = new Map(laws.laws.filter((l) => l.region).map((l) => [l.region as string, l.jurisdiction]));
-  const applies = (code: string) => laws.laws.some((l) => l.region === code && l.type === "posting" && lawAppliesOn(l, on));
-  const toRow = (g: PayPlaceReading["regions"][number]): StudyRow => ({ key: g.region_code, label: name.get(g.region_code) ?? g.region_code, total: g.total, payPct: g.pay_pct, payN: g.pay_n, modePct: null, modeN: null });
+  const toRow = (g: PayPlaceReading["regions"][number]): StudyRow => ({ key: g.region_code, label: regionName(g.region_code), total: g.total, payPct: g.pay_pct, payN: g.pay_n, modePct: null, modeN: null });
   const us = r.regions.filter((g) => g.region_code.startsWith("US-") && isNum(g.total) && isNum(g.pay_pct) && g.total >= r.min_postings);
   const sort = (a: StudyRow, b: StudyRow) => b.payPct - a.payPct || b.total - a.total;
-  const withLaw = us.filter((g) => applies(g.region_code)).map(toRow).sort(sort);
-  const without = us.filter((g) => !applies(g.region_code)).map(toRow).sort(sort);
+  // A state the table could not read (not_listed) is in neither group.
+  const withLaw = us.filter((g) => lawStateOf(g.region_code, laws, on) === "yes").map(toRow).sort(sort);
+  const without = us.filter((g) => lawStateOf(g.region_code, laws, on) === "no").map(toRow).sort(sort);
   const pool = (rows: StudyRow[]) => {
     const t = rows.reduce((s, x) => s + x.total, 0), p = rows.reduce((s, x) => s + (x.payN ?? 0), 0);
     return t > 0 && rows.every((x) => x.payN !== null) ? Math.round((1000 * p) / t) / 10 : null;
@@ -160,29 +209,33 @@ export function payPlaceSplit(r: PayPlaceReading, laws: PayLawsEdition): PlaceSp
 export function payPlaceHtml(r: PayPlaceReading, laws: PayLawsEdition, S: StudyStrings, opts: { lang?: string } = {}): string {
   const lang = opts.lang ?? "en-US";
   const { fmt, pct, num } = studyFormat(lang);
+  if (!validIso(r.computed_at)) return "";
   const sp = payPlaceSplit(r, laws);
   if (!sp.us || sp.withLaw.length < 1 || sp.without.length < 1) return "";
   const anchor = payPlaceAnchor(r);
   const measured = `${sp.measuredDay} ${new Date(r.computed_at).toISOString().slice(11, 16)} UTC`;
   const countries = r.countries.filter((c) => isNum(c.total) && isNum(c.pay_pct) && c.total >= r.min_postings)
-    .map((c): StudyRow => ({ key: c.country, label: c.country, total: c.total, payPct: c.pay_pct, payN: c.pay_n, modePct: null, modeN: null }))
+    .map((c): StudyRow => ({ key: c.country, label: countryName(c.country, lang), total: c.total, payPct: c.pay_pct, payN: c.pay_n, modePct: null, modeN: null }))
     .sort((a, b) => b.total - a.total);
-  const fig = (id: string, rows: StudyRow[], title: string) =>
-    `<figure class="mt-6"><figcaption class="text-base font-semibold mb-2">${esc(title)}</figcaption>` +
-    payStudyChartSvg(`${anchor}-${id}`, rows, sp.us!.payPct, title, fill(S.placeFigDesc, { pct: num(sp.us!.payPct), measured, min: fmt(r.min_postings) }), { ...S, refLabel: S.placeRefLabel }, lang) +
-    `</figure>`;
-  const table = `<details class="mt-2"><summary class="text-sm cursor-pointer">${esc(S.tableSummary)}</summary><table class="w-full text-sm mt-2"><thead><tr>` +
-    [S.placeColPlace, S.colStatePay, S.colPostings].map((h, i) => `<th scope="col" class="py-1 pr-4 font-medium ${i ? "text-right" : "text-left"}">${esc(h)}</th>`).join("") +
-    `</tr></thead><tbody>${[...sp.withLaw, ...sp.without, ...countries].map((x) => `<tr><td class="py-1 pr-4">${esc(x.label)}</td><td class="py-1 pr-4 text-right tabular-nums">${esc(pct(x.payPct))}</td><td class="py-1 pr-4 text-right tabular-nums">${esc(fmt(x.total))}</td></tr>`).join("")}</tbody></table></details>`;
+  // The state charts' reference is the all-US share; the country chart's is all postings (review L6).
   const cov = r.coverage;
+  const fig = (id: string, rows: StudyRow[], title: string, ref: number, desc: string, refLabel: string) =>
+    `<figure class="mt-6"><figcaption class="text-base font-semibold mb-2">${esc(title)}</figcaption>` +
+    payStudyChartSvg(`${anchor}-${id}`, rows, ref, title, fill(desc, { pct: num(ref), measured, min: fmt(r.min_postings) }), { ...S, refLabel }, lang) +
+    `</figure>`;
+  const usFig = (id: string, rows: StudyRow[], title: string) => fig(id, rows, title, sp.us!.payPct, S.placeFigDesc, S.placeRefLabel);
+  const group = (rows: StudyRow[], g: string) => rows.map((x) => `<tr><td class="py-1 pr-4">${esc(x.label)}</td><td class="py-1 pr-4">${esc(g)}</td><td class="py-1 pr-4 text-right tabular-nums">${esc(pct(x.payPct))}</td><td class="py-1 pr-4 text-right tabular-nums">${esc(fmt(x.total))}</td></tr>`).join("");
+  const table = `<details class="mt-2"><summary class="text-sm cursor-pointer">${esc(S.tableSummary)}</summary><table class="w-full text-sm mt-2"><caption class="sr-only">${esc(fill(S.placeTableCaption, { measured }))}</caption><thead><tr>` +
+    [S.placeColPlace, S.placeColGroup, S.colStatePay, S.colPostings].map((h, i) => `<th scope="col" class="py-1 pr-4 font-medium ${i > 1 ? "text-right" : "text-left"}">${esc(h)}</th>`).join("") +
+    `</tr></thead><tbody>${group(sp.withLaw, S.placeGroupLaw)}${group(sp.without, S.placeGroupNoLaw)}${group(countries, S.placeGroupCountry)}</tbody></table></details>`;
   return `<div id="${esc(anchor)}" data-place="${esc(r.edition)}">
 <h3 class="text-lg font-semibold mt-8 mb-2">${esc(S.placeHeading)}</h3>
 <p class="text-sm text-muted-foreground mb-2">${esc(fill(S.placeIntro, { measured, min: fmt(r.min_postings), us: fmt(cov.us_total), withRegion: fmt(cov.us_with_region) }))}</p>
-${sp.pooledWith !== null && sp.pooledWithout !== null ? `<p class="text-sm mb-2">${esc(fill(S.placeFinding, { withPct: num(sp.pooledWith), withN: fmt(sp.withLaw.length), withoutPct: num(sp.pooledWithout), withoutN: fmt(sp.without.length) }))}</p>` : ""}
+${sp.pooledWith !== null && sp.pooledWithout !== null ? `<p class="text-sm mb-2">${esc(fill(S.placeFinding, { min: fmt(r.min_postings), withPct: num(sp.pooledWith), withN: fmt(sp.withLaw.length), withoutPct: num(sp.pooledWithout), withoutN: fmt(sp.without.length) }))}</p>` : ""}
 <p class="text-sm text-muted-foreground mb-2">${esc(S.placeCaveat)}</p>
-${fig("law", sp.withLaw, S.placeFigLaw)}
-${fig("nolaw", sp.without, S.placeFigNoLaw)}
-${countries.length >= 2 ? fig("country", countries, S.placeFigCountry) : ""}
+${usFig("law", sp.withLaw, S.placeFigLaw)}
+${usFig("nolaw", sp.without, S.placeFigNoLaw)}
+${countries.length >= 2 && isNum(cov.pay_pct) ? fig("country", countries, S.placeFigCountry, cov.pay_pct, S.placeFigCountryDesc, S.placeRefAll) : ""}
 ${table}
 <p class="text-sm mt-2"><a href="${esc(payPlaceCsvPath(r))}" download class="text-primary underline">${esc(S.placeDownload)}</a></p>
 </div>`;
@@ -214,9 +267,10 @@ export function payLawsHtml(e: PayLawsEdition, S: StudyStrings, opts: { site?: s
     `<td class="py-2 pr-3">${esc(typeLabel(l.type))}</td>` +
     `<td class="py-2 pr-3" lang="en">${esc(l.requires)}</td>` +
     `<td class="py-2 pr-3">${when(l)}</td>` +
-    `<td class="py-2">${l.sources.map((s) => `<a href="${esc(s.url)}" rel="noopener" class="text-primary underline" lang="en">${esc(s.title)}</a> <span class="text-xs text-muted-foreground">(${esc(fill(S.lawRead, { date: dateText(s.read, lang) }))})</span>`).join("<br>")}</td></tr>`).join("");
+    `<td class="py-2">${l.sources.map((s) => `<a href="${esc(s.url)}" class="text-primary underline" lang="en">${esc(s.title)}</a> <span class="text-xs text-muted-foreground">(${esc(fill(S.lawRead, { date: dateText(s.read, lang) }))})</span>`).join("<br>")}</td></tr>`).join("");
   const notListed = e.not_listed.map((x) => x.jurisdiction).join(", ");
-  const place = opts.place ? payPlaceHtml(opts.place, e, S, { lang }) : "";
+  // A place reading is judged against the laws edition it names, and printed only beside that edition.
+  const place = opts.place && opts.place.laws_edition === e.edition ? payPlaceHtml(opts.place, e, S, { lang }) : "";
   return `<section id="${esc(anchor)}" class="py-12 border-t border-border" data-laws="${esc(e.edition)}">
 <div class="container max-w-5xl">
 <h2 class="text-2xl font-bold mb-2">${esc(S.lawsHeading)}</h2>
@@ -224,7 +278,7 @@ export function payLawsHtml(e: PayLawsEdition, S: StudyStrings, opts: { site?: s
 <p class="text-sm mb-2">${esc(fill(S.lawsSummary, { asOf, n: fmt(n.postingInForce), us: fmt(n.postingUs), ca: fmt(n.postingCa), notYet: fmt(n.notYet), onRequest: fmt(n.onRequest) }))}</p>
 <p class="text-sm rounded-lg border border-border p-3 my-3"><strong>${esc(S.lawsNotAdviceLead)}</strong> ${esc(S.lawsNotAdvice)}</p>
 <p class="text-xs text-muted-foreground mb-2">${esc(S.lawsLanguageNote)}</p>
-<div class="overflow-x-auto"><table class="w-full text-sm mt-2" style="min-width:720px">
+<div class="overflow-x-auto" tabindex="0" role="region" aria-label="${esc(S.tableRegionLabel)}"><table class="w-full text-sm mt-2" style="min-width:720px">
 <caption class="text-left text-sm text-muted-foreground mb-2">${esc(fill(S.lawsCaption, { asOf }))}</caption>
 <thead><tr>${[S.lawColPlace, S.lawColType, S.lawColRequires, S.lawColInForce, S.lawColSource].map((h) => `<th scope="col" class="py-1 pr-3 text-left font-medium">${esc(h)}</th>`).join("")}</tr></thead>
 <tbody>${body}</tbody></table></div>
@@ -233,14 +287,14 @@ ${notListed ? `<p class="text-xs text-muted-foreground mt-2">${esc(fill(S.lawsNo
 <ul class="list-disc pl-5 text-sm space-y-1">
 <li>${esc(S.lm1)}</li><li>${esc(S.lm2)}</li><li>${esc(S.lm3)}</li>
 </ul>
-<h3 class="text-lg font-semibold mt-6 mb-2">${esc(S.limitsHeading)}</h3>
+<h3 class="text-lg font-semibold mt-6 mb-2">${esc(S.lawsLimitsHeading)}</h3>
 <ul class="list-disc pl-5 text-sm space-y-1">
 <li>${esc(S.ll1)}</li><li>${esc(S.ll2)}</li>${place ? "" : `<li>${esc(S.ll3)}</li>`}<li>${esc(S.ll4)}</li>
 </ul>
 ${place}
 <h3 class="text-lg font-semibold mt-6 mb-2">${esc(S.datasetHeading)}</h3>
 <p class="text-sm mb-2"><a href="${esc(payLawsCsvPath(e))}" download class="text-primary underline font-semibold">${esc(S.lawsDownload)}</a> <span class="text-muted-foreground">(CSV, ${esc(fill(S.rows, { n: fmt(rows.length) }))})</span></p>
-<p class="text-sm text-muted-foreground mb-2">${esc(S.lawsDatasetNote)} <a href="${PAY_STUDY_LICENCE}" rel="license" class="text-primary underline">CC BY 4.0</a>.</p>
+<p class="text-sm text-muted-foreground mb-2">${esc(S.lawsDatasetNote)}</p>
 <h3 class="text-lg font-semibold mt-6 mb-2">${esc(S.citeHeading)}</h3>
 <p class="text-sm" data-cite="laws-${esc(e.edition)}">${esc(fill(S.lawsCite, { asOf: e.as_of, url: `${site}${PAY_STUDY_PATH}#${anchor}` }))}</p>
 </div>
@@ -258,7 +312,7 @@ export function payLawsDatasetLd(e: PayLawsEdition, site: string, orgId: string)
     url: `${site}${PAY_STUDY_PATH}#${payLawsAnchor(e)}`,
     isAccessibleForFree: true,
     creator: { "@id": orgId },
-    license: PAY_STUDY_LICENCE,
+    ...(PAY_LAWS_LICENCE ? { license: PAY_LAWS_LICENCE } : {}),
     dateCreated: e.read_on,
     temporalCoverage: e.as_of,
     variableMeasured: ["jurisdiction", "requirement type", "in force from", "official source"],
