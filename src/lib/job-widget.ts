@@ -318,14 +318,16 @@ const attr = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").rep
  *   - it carries rel="nofollow": one line copied onto many sites is a
  *     credit, not an editorial vote, so it asks for no ranking credit. It is
  *     still a normal <a> people click and crawlers can find;
- *   - it is the site owner's to keep or delete: the board works without it.
+ *   - it is the site owner's to keep or delete: the board works without it;
+ *   - its link carries a campaign tag (round 28, widgetCreditHref) and never
+ *     the host's name.
  * A board on a named list (or with its own source tag) is quiet: its credit
  * also carries noreferrer, so a click from, say, a re-entry organisation's
  * page tells our visit record nothing about where the person came from.
  */
 export const WIDGET_CREDIT_CLASS = "resumebooster-credit";
 export const WIDGET_BRAND = "Resume Booster";
-/** Where the credit points: the job board every widget's jobs come from. */
+/** The page the credit points at: the job board every widget's jobs come from (its link adds the tags of widgetCreditHref). */
 export const WIDGET_CREDIT_HREF = `${WIDGET_ORIGIN}/jobs`;
 
 /**
@@ -343,9 +345,45 @@ export const SECOND_CHANCE_HUB_ROUTED = true;
 /** The list whose own page the hub is. */
 const SECOND_CHANCE_HUB_LIST = SCBC_LIST.id;
 
-/** Where a board's credit points: the second-chance hub for a second-chance board once it is routed, else the job board. */
-export function widgetCreditHref(c: Pick<WidgetConfig, "list">, hubRouted: boolean = SECOND_CHANCE_HUB_ROUTED): string {
+/** The page a board's credit points at: the second-chance hub for a second-chance board once it is routed, else the job board. */
+export function widgetCreditTarget(c: Pick<WidgetConfig, "list">, hubRouted: boolean = SECOND_CHANCE_HUB_ROUTED): string {
   return hubRouted && cleanList(c.list) === SECOND_CHANCE_HUB_LIST ? `${WIDGET_ORIGIN}${SECOND_CHANCE_HUB_PATH}` : WIDGET_CREDIT_HREF;
+}
+
+/**
+ * THE CREDIT'S CAMPAIGN TAG (get-found round 28; owner 2026-12-31: "Carry a
+ * campaign tag"). The credit's link carries utm tags so every click on it is
+ * counted apart from the board's own links:
+ *   utm_source   what the board's other links carry when the page is unknown
+ *                (widgetUtmSource with no host): the owner's opaque tag, else
+ *                the list's tag (partner-sc), else "widget". NEVER the host:
+ *                the code is copied before any page exists, and a
+ *                second-chance page must never be named.
+ *   utm_medium   widget, as every link out of a widget, so the dashboard's
+ *                "Partner sites (job widget links)" group
+ *                (analytics_referrer_group, utm_medium = widget) holds it.
+ *   utm_campaign credit (the board's links say job_board_widget, the frame's
+ *                own line powered_by), so a credit click is told apart.
+ * The rel is unchanged (nofollow; noreferrer too on a quiet board).
+ */
+export const WIDGET_CREDIT_CAMPAIGN = "credit";
+/** utm_content the builder page's own preview of the credit adds, so a click on our own page is not counted as a partner's. */
+export const WIDGET_CREDIT_PREVIEW_CONTENT = "builder_preview";
+
+/** Where a board's credit links: its page (widgetCreditTarget), tagged as above. */
+export function widgetCreditHref(c: Pick<WidgetConfig, "list"> & Partial<Pick<WidgetConfig, "source">>, hubRouted: boolean = SECOND_CHANCE_HUB_ROUTED): string {
+  const url = new URL(widgetCreditTarget(c, hubRouted));
+  url.searchParams.set("utm_source", widgetUtmSource({ list: c.list, source: c.source ?? "" }, ""));
+  url.searchParams.set("utm_medium", "widget");
+  url.searchParams.set("utm_campaign", WIDGET_CREDIT_CAMPAIGN);
+  return url.toString();
+}
+
+/** The credit's link as the builder page previews it: the same address plus utm_content=builder_preview. */
+export function widgetCreditPreviewHref(c: Pick<WidgetConfig, "list"> & Partial<Pick<WidgetConfig, "source">>): string {
+  const url = new URL(widgetCreditHref(c));
+  url.searchParams.set("utm_content", WIDGET_CREDIT_PREVIEW_CONTENT);
+  return url.toString();
 }
 export const WIDGET_CREDIT_DEFAULT = `Jobs from ${WIDGET_BRAND}`;
 
