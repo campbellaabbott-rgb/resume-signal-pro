@@ -28667,3 +28667,23 @@ S12-015, S12-084: WHERE THE LANE RESUMES. name_sync_progress holds the last
 token a hop finished (`after`, in sorted order) and the tokens whose rename
 failed (`retry`). A hop of the same NAME_SYNC_VERSION takes the retries
 first, then every token after `after`; any other version starts over.
+
+## n2069-export-const-vendorboard
+
+In `supabase/functions/job-board/normalize.ts`, above: `export const vendorBoard = (s: { token: string; board?: string }): string => s.board ?? s.token;`
+
+Board .128 (free jobs search R7, plan row 6). A company page lives at
+/jobs/company/<token> and every per-employer reader keys on the token, so a
+second employer whose board has the same name on another hiring system
+(Apollo.io on Ashby "apollo" beside pinpoint:apollo) could only join as a
+two-board collision page (src/lib/board-collisions.ts) that hides the carried
+employer's facts. Such a board is now catalogued under the source-scoped
+company key `${board}-${source}` with `board` set to the vendor's own name:
+the token stays the identity (posting ids, company page, dedupe, orphan
+prune), and every reader of Greenhouse, Lever, Ashby, BambooHR and JazzHR asks
+the vendor for vendorBoard(s): listUrl, the streamed and plain normalizers'
+apply links, the live check, the detail read, the description hop, the posted
+backfill, application questions, jazzhrHost and id-resolve's link index. No
+carried board has `board`, so every carried board's read and URL are as they
+were. src/test/board-1230/a-board-another-system-names-joins-under-its-own-company-key.test.ts
+holds the rule.
