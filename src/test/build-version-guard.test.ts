@@ -1723,7 +1723,10 @@ const PINNED = {
   // 2026-09-09.128 (free jobs search R7, feat/1230-free-jobs-search-r7): source-scoped company keys. sources.ts CHANGED
   // (catalogSize 45,195, above); index.ts asks Greenhouse, Lever, Ashby and BambooHR for vendorBoard(s) (normalize.ts),
   // vendors/jazzhr.ts and id-resolve.ts read `board`; no carried board has one, so every carried read is as it was.
-  buildVersion: "2026-09-09.128",
+  // 2026-09-09.130 (free jobs search R9-A, feat/1231-free-jobs-search-r9): Recruitee's career-site path (recruitee-page.ts),
+  // the keyless API kept until 2027-02-03 or its first 401/410. sources.ts and the catalog unchanged. .129 is held by the
+  // full-debug D1 patch (fix/1231-debug-d1-search); whichever lands second takes the next free number.
+  buildVersion: "2026-09-09.130",
 };
 
 /**
