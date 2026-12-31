@@ -81,7 +81,7 @@ export default function CompaniesLetter() {
   // Only a letter the bake gave a page is indexable; anything else (too few
   // companies, an unread file) is marked noindex for the reader's renderer.
   const isPage = loaded.state === "read" && entry?.page === true && rows.length > 0;
-  const words = companyLetterCopy({ slug, n: fmtCount(rows.length, lng), day: loaded.state === "read" ? loaded.at : null, t: tx });
+  const words = companyLetterCopy({ slug, n: fmtCount(rows.length, lng), day: loaded.state === "read" ? loaded.at : null, t: tx, lang: i18n?.language || "en" });
   const path = companyLetterPath(slug);
   const kindLabel = (r: CompanyLetterRow) => (r.kind === "agency" ? words.kindAgency : r.kind === "usajobs" ? words.kindFederal : null);
   const others = letters.filter((l) => l.page && l.slug !== slug);
@@ -117,7 +117,7 @@ export default function CompaniesLetter() {
                   <li key={r.href}>
                     <Link to={r.href} className="text-primary hover:underline">{r.name}</Link>
                     {kind ? <span className="text-muted-foreground"> ({kind})</span> : null}
-                    {typeof r.open === "number" ? <span className="text-muted-foreground"> — {words.openRoles(fmtCount(r.open, lng))}</span> : null}
+                    {typeof r.open === "number" ? <span className="text-muted-foreground"> — {words.openRoles(fmtCount(r.open, lng), r.open)}</span> : null}
                   </li>
                 );
               })}

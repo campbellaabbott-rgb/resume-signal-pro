@@ -27,7 +27,7 @@ import { tmpdir } from "node:os";
 import {
   PRERENDER_LEDGER_PATH, POSTING_STUB_KEEP_DAYS, callBudget, companyLanderPage, contentFingerprint, landerFacts, LANDER_MIN_OPENINGS, landerHasOwnContent, landerRobots, landerThinBreaker,
   bakeLanders, D7_TRUSTED_COMPANY_TOKENS, employerBoardsOf, employerPageOf, pooledMembersOf, carrySitemaps, pageLastmod, postingCarryBase, postingCheckState, postingFreshBudget, freshPoolOrder, postingFreshNameReason, postingPoolWalksOn, postingRowEligible, postingStubEntry, postingStubPage, keptPostingStub, postingStubPageBasis, withRetiredMark,
-  LANDER_OPENINGS_READS, LANDER_OPENINGS_SHOWN, LLMS_TXT_COMPANIES, landerFieldCounts, listedCountry, companiesLlmsLine, readCompanyIntel, readLanderGrowth, llmsTxtCompaniesCount, duplicateSkeletons, landerBreakers, landerOpenings, landerSkeleton, nextOpeningsCache, openingsFromList, openingsToRead,
+  LANDER_OPENINGS_READS, LANDER_OPENINGS_SHOWN, LLMS_TXT_COMPANIES, landerFieldCounts, listedCountry, companiesLlmsLine, readCompanyIntel, readLanderGrowth, llmsTxtCompaniesCount, duplicateSkeletons, landerBreakers, landerOpenings, landerSkeleton, nextOpeningsCache, openingsFromList, openingsToRead, packOpeningsCache, unpackOpeningsCache,
   breadcrumbNavHtml,
   LANDER_GROWTH_MAX, LANDER_GROWTH_LIVE, LANDER_GROWTH_READS, COMPANIES_DIRECTORY_MAX, growthCandidatesOf, listingReadOrder, companyDirectoryOverflow,
 } from "./prerender-pages.mjs";
@@ -983,6 +983,9 @@ export { studyBasisLine, studyFaqs } from "../src/lib/score-study";
 export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCAN_SIGNED_IN_PER_DAY } from "../src/config/scan-allowance";
 export { fieldWeeks } from "../src/lib/field-weeks";
 export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
+export { PAY_STUDY_LATEST, payStudyHtml, payStudyDatasetLd } from "../src/lib/studies/pay-transparency-study";
+export { default as DATA_STUDY_EN } from "../src/i18n/shards/data-study/en.json";
+export { PAY_LAWS_LATEST, PAY_PLACE_READINGS, payLawsHtml, payLawsDatasetLd } from "../src/lib/studies/pay-laws-study";
 `));
   const bundle = OUT ? join(OUT, ".prerender-data.mjs") : join(root, "scripts", ".prerender-data.mjs");
   execSync(`npx esbuild "${entry}" --bundle --format=esm --outfile="${bundle}" --log-level=error`, { cwd: root, stdio: "inherit" });
@@ -1052,6 +1055,9 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     const seeded = OFFLINE && process.env.PRERENDER_LEDGER_IN ? resolve(process.env.PRERENDER_LEDGER_IN) : null;
     try { ledgerIn = JSON.parse(readFileSync(seeded ?? join(root, "public", PRERENDER_LEDGER_PATH.slice(1)), "utf8")); } catch { ledgerIn = null; }
   }
+  // The listing cache is packed in the ledger (round 15): expand it once here,
+  // so every reader below sees the rows the bake read.
+  if (ledgerIn && typeof ledgerIn === "object" && ledgerIn.openings && typeof ledgerIn.openings === "object") ledgerIn = { ...ledgerIn, openings: unpackOpeningsCache(ledgerIn.openings) };
   const ledgerSource = liveLedgerText && ledgerIn ? "live" : ledgerIn ? "committed" : "none";
   const priorPages = ledgerIn && ledgerIn.pages && typeof ledgerIn.pages === "object" ? ledgerIn.pages : {};
   // THE FREE KEY'S TWO NUMBERS, SPELLED ONCE. The rate and the quota were
@@ -4965,7 +4971,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           const kind = landerKindOf(c.token);
           return { href: landerPath(c.token), name: c.name, kind: kind === "employer" ? null : kind, open: typeof o === "number" ? (pooledRow ? pooledRow.open : o) : null };
         };
-        const rowLi = (r) => `<li><a href="${r.href}" class="text-primary hover:underline">${esc(r.name)}</a>${r.kind ? ` <span class="text-muted-foreground">(${esc(KIND_LABEL[r.kind])})</span>` : ""}${typeof r.open === "number" ? ` <span class="text-muted-foreground">— ${esc(letterWords.openRoles(fmt(r.open)))}</span>` : ""}</li>`;
+        const rowLi = (r) => `<li><a href="${r.href}" class="text-primary hover:underline">${esc(r.name)}</a>${r.kind ? ` <span class="text-muted-foreground">(${esc(KIND_LABEL[r.kind])})</span>` : ""}${typeof r.open === "number" ? ` <span class="text-muted-foreground">— ${esc(letterWords.openRoles(fmt(r.open), r.open))}</span>` : ""}</li>`;
         const { letters: letterList, bySlug } = D.groupCompaniesByLetter(primaries.map((c) => ({ ...letterRowOf(c), name: c.name })));
         const byLetter = new Map(letterList.map((l) => [l.slug, bySlug.get(l.slug)]));
         const letterPaged = new Set(letterList.filter((l) => l.page).map((l) => l.slug));
@@ -5055,6 +5061,9 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           });
         }
         writeFileSync(join(dist, "companies-letters.json"), JSON.stringify({ at: COUNTED_ON || null, letters: letterEntries, rows: Object.fromEntries(letterList.map((l) => [l.slug, bySlug.get(l.slug)])) }));
+        // The letters alone, for the /companies letter nav (round 15): it
+        // needs no rows, and the file above is ~190 KB at 2,000 pages.
+        writeFileSync(join(dist, "companies-letters-index.json"), JSON.stringify({ at: COUNTED_ON || null, letters: letterEntries }));
         console.log(`[prerender-seo] /companies: ${fmt(primaries.length)} indexed company page(s), ${inline ? "every one listed inline" : `past ${fmt(inlineMax)}: ${D.COMPANIES_LETTER_PREVIEW} per letter page, every one on its letter's page`}; ${pagedLetters.length} letter page(s) (${D.COMPANY_LETTER_PAGE_MIN}+ companies each)${letterList.length > pagedLetters.length ? `, ${letterList.length - pagedLetters.length} letter(s) too small for a page, listed on /companies: ${letterList.filter((l) => !l.page).map((l) => `${letterLabelOf(l.slug)} (${l.n})`).join(", ")}` : ""}`);
       }
     }
@@ -5494,6 +5503,8 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           ${DATA_FIGURES.pay.html}
           ${howToCite("Pay Transparency Index", "/pay-transparency", DATA_FIGURES.pay.modified)}
           <p>Placement on this page cannot be bought. Browse <a href="/jobs?mode=remote">remote roles</a>, check the <a href="/ghost-job-index">Ghost Job Index</a>, or license bulk data through the API at <a href="/data-api">Hiring Data &amp; API</a>.</p>
+          ${D.payStudyHtml(D.PAY_STUDY_LATEST, D.DATA_STUDY_EN.dataStudy, { site: SITE })}
+          ${D.payLawsHtml(D.PAY_LAWS_LATEST, D.DATA_STUDY_EN.dataStudy, { site: SITE, place: D.PAY_PLACE_READINGS[0] ?? null })}
         `,
         jsonLd: [datasetLd({
           name: "Resume Booster Pay Transparency Index",
@@ -5502,7 +5513,13 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           description: "The share of job postings that state pay, by field, by hiring system and across large job boards (one row per board), counted from the employers' own posting text and applicant-tracking fields; nothing estimated or modelled.",
           path: "/pay-transparency",
           modified: DATA_FIGURES.pay.modified,
-        }), dataPageCrumbsLd("Pay Transparency Index", "/pay-transparency")],
+        }),
+        // The dated study edition (get found round 21): its own Dataset, fixed
+        // to its stored reading, with the CSV as a free DataDownload.
+        D.payStudyDatasetLd(D.PAY_STUDY_LATEST, SITE, ORG_ID(SITE)),
+        // The laws table (get found round 22): its own Dataset, fixed to its as-of day.
+        D.payLawsDatasetLd(D.PAY_LAWS_LATEST, SITE, ORG_ID(SITE)),
+        dataPageCrumbsLd("Pay Transparency Index", "/pay-transparency")],
       });
     }
 
@@ -6941,7 +6958,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       // What the employers answered this bake (B01): counts only, by vendor.
       ...(employerResults.size ? { employerReads: { at: TODAY, ...summarizeEmployerReads(employerResults) } } : {}),
       postings: postingLedger,
-      openings: landerOpeningsCache,
+      openings: packOpeningsCache(landerOpeningsCache),
       fieldCities: fieldCityCache,
       demandHubs: demandHubCache,
       companies: companyLedger,

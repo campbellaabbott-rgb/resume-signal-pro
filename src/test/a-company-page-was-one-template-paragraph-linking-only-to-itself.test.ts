@@ -229,7 +229,8 @@ describe("the bake reads the listings inside the build cap and keeps them for th
     // Get-found round 13: the chosen pages' order (openingsToRead's, inside
     // listingReadOrder) with the growth candidates' share between.
     expect(bake).toMatch(/listingReadOrder\(\{ chosen: listedTokens, candidates: GROWTH_CANDIDATES, cache: landerOpeningsCache, today: TODAY, candidateMax: GROWTH_LIVE \? LANDER_GROWTH_READS : Math\.floor\(LANDER_GROWTH_READS \/ 3\) \}\)/);
-    expect(bake).toMatch(/openings: landerOpeningsCache,/);
+    // Packed for the ledger since get-found round 15 (unpackOpeningsCache expands it on the next read).
+    expect(bake).toMatch(/openings: packOpeningsCache\(landerOpeningsCache\),/);
   });
 });
 
