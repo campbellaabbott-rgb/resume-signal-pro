@@ -444,6 +444,11 @@
       "navLabel": "Companies A–Z",
       "readFailed": "The list could not be read just now; every company with a page is on the companies index."
     },
-    "railLoading": "Loading what we know about this employer"
+    "railLoading": "Loading what we know about this employer",
+    "hiringState": {
+      "noGrowth": "No rise past our bar: its board did not serve both {{minNet}}+ more roles and {{minRate}}%+ more than {{days}} days earlier, and we saw no pattern of roles taken down and left down.",
+      "unknown": "No hiring reading yet: {{reason}}. A gap in our record, not a reading of their hiring.",
+      "closesUnread": "we cannot yet read a pattern of its roles coming down and staying down"
+    }
   }
 }

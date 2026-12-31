@@ -39,6 +39,7 @@ import { SERVING_SOURCE_LIST } from "@/config/ats-vendors";
 import { MultiSelectFilter } from "@/components/board/MultiSelectFilter";
 import { markDeadForRobots, clearDeadForRobots } from "@/lib/seo-robots";
 import { writeWithDigestLocale } from "@/lib/saved-search-locale";
+import { alreadyFollowing } from "@/lib/follow-company";
 import { BOARD_BUDGET_ERROR, boardBudgetRefusal, httpStatusOf, liftBoardPassRefusal, markBoardBudgetRefused, readBoardBudgetRefusal, useBoardBudgetRefusal } from "@/lib/board-budget";
 import { BoardBudgetNotice } from "@/components/jobs/BoardBudgetNotice";
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router-dom";
@@ -69,7 +70,7 @@ import { SavedSearchPills } from "@/components/jobs/SavedSearchPills";
 import { LayoffFilingChip, LayoffFilingLine, layoffHidesForCountry, useEmployerLayoffFilings, useEmployerLayoffFilingsAll } from "@/components/jobs/LayoffFilingLine";
 import { CompanyLanderAccordion, CompanyLanderEmpty, CompanyLanderHeader, CompanyLanderRail, CompanyResultsLine, CompanySimilarAfterFirstPage, useCompanyProfile, useRailSettled } from "@/components/jobs/company/CompanyLander";
 import type { HiringRecordInput } from "@/components/jobs/company/HiringRecordCard";
-import { buildLanderModel, isUsajobsBoard, FEDERAL_LISTING_RESULT_CAP, type OpenRolesValue as LanderOpenRoles } from "@/lib/company/lander-model";
+import { buildLanderModel, headerHiringState, isUsajobsBoard, FEDERAL_LISTING_RESULT_CAP, type OpenRolesValue as LanderOpenRoles } from "@/lib/company/lander-model";
 import { companyBoardHead, fieldBoardHead, jobsBoardHead, type HeadT } from "@/lib/seo/board-heads";
 import { count as fmtCount } from "@/lib/format";
 import { readTextFile } from "@/lib/resumeText";
@@ -77,7 +78,7 @@ import { VERIFY_ON_VIEW_AFTER_HOURS } from "@/lib/seo/source-copy";
 import { keyBelongsToALayer } from "@/lib/board-keys";
 import { tPlural } from "@/lib/company/plural";
 import { bakedLanderName, cachedLanderName, rememberLanderName } from "@/lib/display-name";
-import { zeroPageHead } from "@/components/jobs/company/CompanyHeader";
+import { zeroPageHead, type HeaderHiringStateLine } from "@/components/jobs/company/CompanyHeader";
 import { JobCard, type UnscoredFitReason } from "@/components/jobs/listing/JobCard";
 import { PostingDetail } from "@/components/jobs/listing/PostingDetail";
 import { PostingSheet } from "@/components/jobs/listing/PostingSheet";
@@ -3919,6 +3920,9 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // The company page's growth row (get_company_growth, one token), beside the
   // curve: the health panel prints the rate with its window and both dates.
   const [landerGrowth, setLanderGrowth] = useState<GrowthRow | null>(null);
+  // Whether that growth read has answered (or failed): the header's hiring
+  // state waits for it, so an "unread" row in flight never prints as a state.
+  const [growthSettled, setGrowthSettled] = useState(false);
   // THE EMPLOYER PAGE'S RECORD, THROUGH THE SHARED GATE (src/lib/hiring-record-
   // gate.ts, the same module the profile bake, MCP and /v1 will print through).
   // It refuses the fourteen-day share and the median on a lap_proven board, the
@@ -5903,6 +5907,21 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // The employer's boards (S12-021) ride as `companies`; `company` stays the
     // page's own board, which is all a digest older than the list reads.
     const params = landerScope ? { company: landerCompany, companies: landerScope } : { company: landerCompany };
+    // ONE WATCH PER EMPLOYER, WHATEVER IT IS NAMED (companies round 11 review M2):
+    // /companies names its watch for the tile's name ("NVIDIA"), this page for
+    // the lander's ("NVIDIA Corporation"), so the (user_id, name) key alone let
+    // both exist and mail twice. A held plain watch over these boards that
+    // already mails answers "already watching" here too.
+    try {
+      const { data: held } = await searchesTable().select("name, params, digest_opt_in").eq("user_id", session.user.id).limit(500);
+      const rows = (Array.isArray(held) ? held : []) as Array<{ params?: unknown; digest_opt_in?: unknown }>;
+      if (alreadyFollowing(rows.filter((r) => r.digest_opt_in === true), landerScope ?? [landerCompany])) {
+        toast({ title: boardsNamed
+          ? t("jobsPage.watchExistsBoards", "You're already watching boards named “{{token}}”.", { token: landerCompany })
+          : t("jobsPage.watchExists", "You're already watching {{company}}.", { company: landerCompanyName }) });
+        return;
+      }
+    } catch { /* an unread list never blocks the watch; the unique name still holds */ }
     // digest_opt_in was never set here, so "watching" fed the account counts
     // but produced NO email, ever — the watch list had no outbound consumer.
     // A watch click is an explicit ask to hear about new roles: opt the
@@ -7805,6 +7824,9 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       lastUnfiltered: lastUnfilteredRoles.current?.token === landerCompany ? lastUnfilteredRoles.current.value : null,
       relatedTotal: typeof data?.relatedTotal === "number" ? data.relatedTotal : null,
       listAnsweredAt,
+      // This board's read stamp comes only with the hiring record (feedReadStatable):
+      // until it settles, the list's figure waits rather than flip its basis.
+      boardReadSettled: curveSettled,
       boardTotal: curveAnsweredAt === null ? undefined : hiringCurve
         ? { total: hiringCurve.feed_total, readAt: hiringCurve.feed_read_at, state: hiringCurve.feed_state, capped: hiringCurve.feed_capped, bucket: hiringCurve.observability_bucket, trackingDays: hiringCurve.tracking_days }
         : null,
@@ -7815,8 +7837,26 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     });
   }, [landerCompany, landerStoredName, data, hiringCurve, landerFeedTotal, curveAnsweredAt, landerBoardReadAt, landerSource, jobs,
     landerCollision, loading, error, budgetRefusal, landerRecord, landerGrowthVerdict, landerLayoffFilings, landerVisitorFilters, listAnsweredAt,
-    landerReplyCurrent, landerUncarried, landerScope]);
+    landerReplyCurrent, landerUncarried, landerScope, curveSettled]);
   const onCompanyPage = !!landerCompany && !!landerModel;
+  // THE HEADER'S HIRING STATE, THE OTHER TWO OF THREE (companies round 14).
+  // The yes is the chip; a read board that did not clear the bar and a board
+  // we could not read are each said as a fact with its reason, never "not
+  // hiring". Held until both readers settled (headerHiringState).
+  const landerHiringState = useMemo((): HeaderHiringStateLine | null => {
+    const st = headerHiringState({
+      settled: curveSettled && growthSettled,
+      actively: activelyHiringVerdict(landerRecord, landerGrowthVerdict),
+      growth: landerGrowthVerdict,
+    });
+    if (!st) return null;
+    if (st.kind === "negative") {
+      return { kind: st.kind, bars: { minNet: GROWTH_MIN_NET_ADD, minRatePct: Math.round(GROWTH_MIN_RATE * 100), days: GROWTH_WINDOW_DAYS } };
+    }
+    // The growth half's reason in the reader's language; the takedown half's
+    // is the header's own sentence (null).
+    return { kind: st.kind, reason: st.half === "growth" ? growthWhy(growthUnknownReason(landerGrowth)) : null };
+  }, [curveSettled, growthSettled, landerRecord, landerGrowthVerdict, landerGrowth, growthWhy]);
   // THE CLICK A SIGN-IN INTERRUPTED, DONE ONCE (NB-3). A watch waits for the
   // page's model (its name and variant), a Prepare for its posting to be on
   // the page; a kept click for another page, or past its hour, is dropped.
@@ -7914,7 +7954,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // A token two hiring systems carry has no one employer's record to read.
     setCurveAnsweredAt(null);
     setCurveSettled(false);
-    if (!landerCompany || landerCollision) { setHiringCurve(null); setLanderFeedTotal(null); setLanderGrowth(null); setCurveSettled(true); return; }
+    setGrowthSettled(false);
+    if (!landerCompany || landerCollision) { setHiringCurve(null); setLanderFeedTotal(null); setLanderGrowth(null); setCurveSettled(true); setGrowthSettled(true); return; }
     let cancelled = false;
     (async () => {
       try {
@@ -7954,9 +7995,9 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
         }).rpc("get_company_growth", { p_tokens: [landerCompany] });
         const row = error || !Array.isArray(rows) ? undefined : (rows[0] as GrowthRow | undefined);
-        if (!cancelled) setLanderGrowth(row ? normaliseGrowth(row) : null);
+        if (!cancelled) { setLanderGrowth(row ? normaliseGrowth(row) : null); setGrowthSettled(true); }
       } catch {
-        if (!cancelled) setLanderGrowth(null);
+        if (!cancelled) { setLanderGrowth(null); setGrowthSettled(true); }
       }
     })();
     return () => { cancelled = true; };
@@ -9899,7 +9940,9 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   const boardAlert = (): { params: JobAlertParams; label: string } => {
     const qText = q.trim();
     const one = (v: string, re: RegExp) => (re.test(v) ? v : undefined);
-    const companies = company ? company.split(",").map((c) => c.trim()).filter(Boolean) : [];
+    // A company lander alerts on the employer's whole scope, the same boards
+    // /companies' Follow sends, so both keys match (companies round 11 review M3).
+    const companies = landerCompany && landerScope?.length ? landerScope : company ? company.split(",").map((c) => c.trim()).filter(Boolean) : [];
     const params: JobAlertParams = {
       q: qText || undefined,
       category: category || undefined,
@@ -10023,6 +10066,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               source={landerSource}
               profile={landerProfile}
               employerChipTip={hiringCurve ? hiringBadgeTip(landerRecord, landerGrowthVerdict, hiringCurve, landerGrowth) : undefined}
+              hiringState={landerHiringState}
               boardReadAt={landerBoardReadAt}
               onWatch={() => { void watchCompany(landerModel.watchPromise); }}
               onShowOnly={(s) => setVendor(s)}
@@ -10191,7 +10235,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                     what closed, not just what is open. */}
                 {!!data?.trackedTotal && t("jobsPage.trackedCorpus", "{{n}} postings tracked including closed roles", { n: fmtCount(data.trackedTotal) })}
                 {!!data?.trackedTotal && (takedownsToday !== null || recheckP50Min !== null) && " · "}
-                {takedownsToday !== null && t("jobsPage.takedownsLast24h", "{{n}} roles filled or closed in the last 24 hours", { n: fmtCount(takedownsToday) })}
+                {takedownsToday !== null && t("jobsPage.takedownsLast24h", "{{n}} postings taken down by their employers in the last 24 hours, cleared to keep the board fresh", { n: fmtCount(takedownsToday) })}
                 {takedownsToday !== null && recheckP50Min !== null && " · "}
                 {recheckP50Min !== null && t("jobsPage.recheckLine", "median feed re-checked {{m}} min ago", { m: recheckP50Min })}
               </span>
