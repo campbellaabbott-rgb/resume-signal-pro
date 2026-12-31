@@ -22,7 +22,8 @@
 // The walk goes through indexed pages only: a noindex page is not a step.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { decodeEntities } from "./seo-head-guard.mjs";
 
 export const SITE = "https://resumebooster.work";
@@ -46,7 +47,9 @@ export const VISIBLE_TRAIL_OPEN = '<nav class="text-xs text-muted-foreground mb-
 export function sitePath(href) {
   let h = decodeEntities(String(href ?? "")).trim();
   if (!h) return null;
-  if (h.startsWith(SITE)) h = h.slice(SITE.length) || "/";
+  // This site under any scheme or the www name is this site.
+  const own = /^(?:https?:)?\/\/(?:www\.)?resumebooster\.work(?=[/?#]|$)/i.exec(h);
+  if (own) h = h.slice(own[0].length) || "/";
   if (!h.startsWith("/") || h.startsWith("//")) return null;
   h = h.replace(/[?#].*$/, "");
   if (h.length > 1) h = h.replace(/\/+$/, "");
@@ -128,17 +131,25 @@ export function trailProblems(path, html) {
 /** One page's facts: robots, canonical path, its followed and nofollow site links. */
 export function pageFacts(html) {
   const s = String(html ?? "");
-  const robots = /<meta\s+name="robots"\s+content="([^"]*)"/i.exec(s)?.[1] ?? null;
-  const canonicalHref = /<link\s+rel="canonical"\s+href="([^"]*)"/i.exec(s)?.[1] ?? null;
+  // Any attribute order; a googlebot directive counts as robots does.
+  const metas = [...s.matchAll(/<meta\b[^>]*>/gi)].map((m) => m[0]).filter((t) => /^(robots|googlebot)$/i.test(attr(t, "name") ?? ""));
+  const robots = metas.length ? metas.map((t) => attr(t, "content") ?? "").join(", ") : null;
+  const canonTag = [...s.matchAll(/<link\b[^>]*>/gi)].map((m) => m[0]).find((t) => (attr(t, "rel") ?? "").toLowerCase() === "canonical");
+  const canonicalHref = canonTag ? attr(canonTag, "href") : null;
   const followed = new Set();
   const nofollow = new Set();
+  /** Company and posting links whose last segment holds a dot and no trailing slash: the host 404s those (SEO-030, publicHref). */
+  const dottedBare = new Set();
   for (const m of bodyOf(s).matchAll(/<a\b[^>]*>/gi)) {
     const p = sitePath(attr(m[0], "href"));
     if (!p) continue;
     const rel = (attr(m[0], "rel") ?? "").toLowerCase();
-    (rel.split(/\s+/).includes("nofollow") ? nofollow : followed).add(p);
+    const isNofollow = rel.split(/\s+/).includes("nofollow");
+    (isNofollow ? nofollow : followed).add(p);
+    const raw = decodeEntities(attr(m[0], "href") ?? "").replace(/[?#].*$/, "");
+    if (!isNofollow && /^\/jobs\/(?:company|posting)\//.test(p) && /\.[^/]*$/.test(raw)) dottedBare.add(p);
   }
-  return { robots, canonical: canonicalHref ? sitePath(canonicalHref) : null, followed, nofollow };
+  return { robots, canonical: canonicalHref ? sitePath(canonicalHref) : null, followed, nofollow, dottedBare };
 }
 
 /** Indexable: no noindex, and no canonical naming another page. */
@@ -182,8 +193,10 @@ export function crawlGraph({ pages, sitemap, home = "/", maxDepth = MAX_DEPTH, l
   /** Followed links to a page whose canonical names another: allowed (the page exists for people), counted. */
   const toCanonicalised = [];
   const linkHeavy = [];
+  const toDottedBare = [];
   for (const [from, f] of pages) {
     if (!indexed(from)) continue;
+    for (const to of f.dottedBare ?? []) toDottedBare.push({ from, to });
     if (f.followed.size > (DIRECTORY_PATHS.has(from) ? DIRECTORY_LINK_CEILING : linkCeiling)) linkHeavy.push({ path: from, links: f.followed.size });
     for (const to of f.followed) {
       if (!pages.has(to)) toUnwritten.push({ from, to });
@@ -197,13 +210,18 @@ export function crawlGraph({ pages, sitemap, home = "/", maxDepth = MAX_DEPTH, l
     histogram[d] = (histogram[d] ?? 0) + 1;
   }
   const maxSeen = Math.max(0, ...sm.filter((p) => depth.has(p)).map((p) => depth.get(p)));
-  return { depth, inlinks, histogram, maxDepth: maxSeen, sitemapCount: sm.length, unwritten, sitemapNoindex, orphans, unreachable, tooDeep, toNoindex, toUnwritten, toCanonicalised, linkHeavy };
+  return { depth, inlinks, histogram, maxDepth: maxSeen, sitemapCount: sm.length, unwritten, sitemapNoindex, orphans, unreachable, tooDeep, toNoindex, toUnwritten, toCanonicalised, toDottedBare, linkHeavy };
 }
 
 /** Every page a bake wrote under `dist` (the <path>.html layout, and "/" from index.html), and its sitemap's paths. */
 export function readBake(dist, { withHtml = false } = {}) {
   const pages = new Map();
   const html = new Map();
+  const xmlAt = join(dist, "sitemap.xml");
+  const xml = existsSync(xmlAt) ? readFileSync(xmlAt, "utf8") : "";
+  const sitemap = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => sitePath(m[1].trim())).filter(Boolean);
+  // Only the sitemap's pages' text is kept (their trails are judged); every page's links are.
+  const keep = new Set(sitemap);
   const walk = (dir) => {
     for (const name of readdirSync(dir)) {
       const full = join(dir, name);
@@ -216,13 +234,10 @@ export function readBake(dist, { withHtml = false } = {}) {
       const path = rel === "index.html" ? "/" : `/${rel.slice(0, -5)}`;
       const text = readFileSync(full, "utf8");
       pages.set(path, pageFacts(text));
-      if (withHtml) html.set(path, text);
+      if (withHtml && keep.has(path)) html.set(path, text);
     }
   };
   walk(dist);
-  const xmlAt = join(dist, "sitemap.xml");
-  const xml = existsSync(xmlAt) ? readFileSync(xmlAt, "utf8") : "";
-  const sitemap = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => sitePath(m[1].trim())).filter(Boolean);
   return { pages, sitemap, html };
 }
 
@@ -241,6 +256,7 @@ export function judgeBake(dist, opts = {}) {
     ...g.toNoindex.map((x) => `${x.from} links ${x.to}, which is noindex`),
     // No baked file: the host answers the address with the noindex fallback (round 2's worker).
     ...g.toUnwritten.map((x) => `${x.from} links ${x.to}, which the bake did not write (a noindex fallback)`),
+    ...g.toDottedBare.map((x) => `${x.from} links ${x.to} without its trailing slash, which the host answers 404`),
     ...g.linkHeavy.map((x) => `${x.path} carries ${x.links} followed links (ceiling ${DIRECTORY_PATHS.has(x.path) ? DIRECTORY_LINK_CEILING : opts.linkCeiling ?? LINK_CEILING})`),
     ...trails,
   ];
@@ -254,7 +270,7 @@ export function summaryLine(v) {
 }
 
 // CLI: node scripts/crawl-graph-guard.mjs <dist> [--json]; exit 1 on any failure.
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const dist = process.argv[2] ?? "dist";
   const v = judgeBake(dist);
   if (process.argv.includes("--json")) {

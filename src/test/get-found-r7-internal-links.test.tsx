@@ -8,9 +8,8 @@
  *   - a posting links its "<field> jobs in <city>" page exactly when its baked
  *     file says the pair cleared the bar (the rb-posting-field-city head
  *     script), and never on a navigation inside the app, where nothing says;
- *   - a posting's trail is Jobs / the employer / the posting, the employer a
- *     step only when it has a page of its own, as the bake's trail and its
- *     BreadcrumbList state it;
+ *   - a posting's trail is Job board / its field / the posting, as the
+ *     bake's trail and its BreadcrumbList state it;
  *   - a field x city page links only the sibling pairs its baked read names
  *     (`linked`: those over the bar), and drops a heading with none under it.
  */
@@ -103,23 +102,24 @@ describe("a posting links its field x city page as its baked file says", () => {
 });
 
 describe("a posting's trail", () => {
-  it("names the employer when it has a page of its own: Jobs / employer / posting", async () => {
+  const steps = () => [...screen.getByRole("navigation", { name: "Breadcrumb" }).querySelectorAll("li")].map((li) => li.textContent).filter(Boolean);
+  it("is Job board / its field / the posting, as the baked trail and its BreadcrumbList are", async () => {
     setLanderManifestForTests("*");
     invoke.mockResolvedValue({ data: { job: row(), description: DESC }, error: null });
     posting();
     await screen.findByRole("heading", { level: 1, name: "Registered Nurse" });
+    expect(steps()).toEqual(["Job board", "Healthcare & Clinical jobs", "Registered Nurse"]);
     const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
-    expect([...crumbs.querySelectorAll("li")].map((li) => li.textContent).filter(Boolean)).toEqual(["Jobs", "Acme Fixture", "Registered Nurse"]);
-    expect(within(crumbs).getByRole("link", { name: "Acme Fixture" }).getAttribute("rel")).toBeNull();
+    expect(within(crumbs).getByRole("link", { name: "Healthcare & Clinical jobs" }).getAttribute("href")).toBe("/jobs/field/healthcare");
+    // Never the employer: whether its page stays indexable is the bake's to decide after the postings.
+    expect(within(crumbs).queryByRole("link", { name: "Acme Fixture" })).toBeNull();
   });
 
-  it("leaves the employer out when it has none (its profile link is nofollow): Jobs / posting", async () => {
-    setLanderManifestForTests({});
-    invoke.mockResolvedValue({ data: { job: row(), description: DESC }, error: null });
+  it("a posting with no field page: Job board / the posting", async () => {
+    invoke.mockResolvedValue({ data: { job: row({ category: "other" }), description: DESC }, error: null });
     posting();
     await screen.findByRole("heading", { level: 1, name: "Registered Nurse" });
-    const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
-    expect([...crumbs.querySelectorAll("li")].map((li) => li.textContent).filter(Boolean)).toEqual(["Jobs", "Registered Nurse"]);
+    expect(steps()).toEqual(["Job board", "Registered Nurse"]);
   });
 
   it("prints the title as the bake's heading does (a title typed in capitals in title case)", async () => {

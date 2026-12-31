@@ -607,24 +607,24 @@ export default function JobPosting() {
       <Header />
       <main id="main-content" tabIndex={-1} className="min-h-screen pb-20 pt-24 focus:outline-none">
         <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
-          {/* Jobs › {Employer} › {Title}: where this posting sits, each step a
-              link but the last. The employer is a step only when it has a page
-              of its own, the trail the baked page prints and its BreadcrumbList
-              states (get-found round 7); the employer's name still links its
+          {/* Job board › {Field} jobs › {Title}: where this posting sits, each
+              step a link but the last; the trail the baked page prints and its
+              BreadcrumbList states (get-found round 7), and the one the field
+              and field x city pages print. The employer's name links its
               profile from the posting itself. */}
           <nav aria-label={t("listing.page.breadcrumb", "Breadcrumb")} className="mb-6 text-sm">
             <ol className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-muted-foreground">
               <li>
                 <Link to="/jobs" className="text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary">
-                  {t("listing.page.jobs", "Jobs")}
+                  {t("jobsPage.cityLanderCrumbBoard", "Job board")}
                 </Link>
               </li>
-              {live && shown && company && shown.token && !profileLink(shown.token).rel && (
+              {live && shown && isBoardCategory(shown.category ?? undefined) && (
                 <>
                   <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
                   <li className="min-w-0">
-                    <Link to={profileLink(shown.token).href} rel={profileLink(shown.token).rel} className="break-words text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary">
-                      {company}
+                    <Link to={`/jobs/field/${shown.category}`} className="break-words text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary">
+                      {t("jobsPage.cityLanderCrumbField", { defaultValue: "{{category}} jobs", category: t(`jobsPage.categories.${shown.category}`) })}
                     </Link>
                   </li>
                 </>

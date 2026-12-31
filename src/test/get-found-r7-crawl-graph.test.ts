@@ -57,6 +57,27 @@ describe("the guard's rules", () => {
     for (const h of ["https://example.com/jobs", "//cdn.example.com/x", "mailto:a@b.c", "#top", ""]) expect(sitePath(h), h).toBeNull();
   });
 
+  it("reads this site under http, https and www alike", () => {
+    for (const h of ["http://resumebooster.work/jobs", "https://www.resumebooster.work/jobs", "//resumebooster.work/jobs"]) expect(sitePath(h), h).toBe("/jobs");
+    expect(sitePath("https://resumebooster.work.example.com/jobs")).toBeNull();
+  });
+
+  it("reads robots and canonical in any attribute order, googlebot as robots", () => {
+    const f = pageFacts(`<head><meta content="noindex, follow" name="robots"><link href="${SITE}/b" rel="canonical"></head><body><div id="root"></div></body>`);
+    expect(f.robots).toBe("noindex, follow");
+    expect(f.canonical).toBe("/b");
+    expect(pageFacts(`<head><meta name="googlebot" content="noindex"></head>`).robots).toBe("noindex");
+  });
+
+  it("a company or posting link with a dot in its last segment and no trailing slash is a dead link", () => {
+    const pages = new Map([
+      ["/", pageFacts(page({ body: links("/jobs/company/careers.ulta.com", "/jobs/company/jobs.jcp.com/", "/llms.txt") }))],
+      ["/jobs/company/careers.ulta.com", pageFacts(page())],
+      ["/jobs/company/jobs.jcp.com", pageFacts(page())],
+    ]);
+    expect(crawlGraph({ pages, sitemap: ["/"] }).toDottedBare).toEqual([{ from: "/", to: "/jobs/company/careers.ulta.com" }]);
+  });
+
   it("counts only followed links inside #root", () => {
     const f = pageFacts(`<head><link rel="canonical" href="${SITE}/a"><a href="/head-only">x</a></head><body><div id="root"><a href="/b">b</a><a href="/c" rel="nofollow">c</a><a href="https://other.example/d">d</a></div></body>`);
     expect([...f.followed]).toEqual(["/b"]);
@@ -170,6 +191,9 @@ describe("the posting template's half (no posting page is written offline)", () 
   });
   it("links its employer, its field, and its pair only when the pair cleared the bar this bake", () => {
     expect(block).toMatch(/companyLinkHtml\(job\.token, nm\)/);
+    // The trail names the field, never the employer (its page's robots are decided after the postings).
+    expect(block).not.toMatch(/name: nm, href: lander\.href/);
+    expect(block).toMatch(/\.\.\.\(cityLinked && fieldLabel \? \{ headData: D\.postingFieldCityScript\(path, cityLinked\.path\) \} : \{\}\)/);
     expect(block).toMatch(/href="\/jobs\/field\/\$\{f\[0\]\}"/);
     expect(block).toMatch(/const cityLinked = cityPair && fieldCityIndexedPaths\.has\(cityPair\.path\) \? cityPair : null;/);
     // The states are decided before the first posting is written.

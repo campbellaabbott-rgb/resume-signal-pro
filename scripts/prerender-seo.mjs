@@ -3952,12 +3952,16 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         const cityPair = typeof job.category === "string" ? D.fieldCityPairForPosting(job.category, job.location) : null;
         const cityLinked = cityPair && fieldCityIndexedPaths.has(cityPair.path) ? cityPair : null;
         const fieldLabel = typeof job.category === "string" ? CATEGORY_LANDERS.find(([s]) => s === job.category)?.[1] ?? null : null;
-        // ONE TRAIL, ON THE PAGE AND IN ITS MARKUP (get-found round 7): Jobs /
-        // the employer (only when it has a page of its own) / the posting, the
-        // trail the React page prints over this one.
+        // ONE TRAIL, ON THE PAGE AND IN ITS MARKUP (get-found round 7): Job
+        // board / the field's page (every field page is indexed) / the
+        // posting, the trail the React page prints over this one and the one
+        // the field and field x city pages print. Not the employer: whether its
+        // page stays indexable is decided after the postings are written, and
+        // whether its name may be printed differs between the two runtimes.
+        // The employer is linked from the body (companyLinkHtml).
         const trail = [
-          { name: enT("listing.page.jobs", "Jobs", {}), href: "/jobs", path: "/jobs" },
-          ...(lander && !nameRefused ? [{ name: nm, href: lander.href, path: lander.href }] : []),
+          { name: enT("jobsPage.cityLanderCrumbBoard", "Job board", {}), href: "/jobs", path: "/jobs" },
+          ...(fieldLabel ? [{ name: enT("jobsPage.cityLanderCrumbField", "{{category}} jobs", { category: fieldLabel }), href: `/jobs/field/${job.category}`, path: `/jobs/field/${job.category}` }] : []),
           { name: title, path },
         ];
         // The page says Remote where the row is remote and names no place
@@ -4005,7 +4009,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
             postingDescriptionsTaken.add(d);
             return d;
           })(),
-          ...(cityLinked ? { headData: D.postingFieldCityScript(path, cityLinked.path) } : {}),
+          ...(cityLinked && fieldLabel ? { headData: D.postingFieldCityScript(path, cityLinked.path) } : {}),
           content: `
             ${breadcrumbNav(trail)}
             <h1>${esc(title)}</h1>
@@ -5888,7 +5892,6 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         title: `${L.title} — Resume Booster`,
         description,
         content: `
-          ${breadcrumbNav([{ name: "Home", href: "/" }, { name: L.title }])}
           <h1 class="text-3xl font-bold mb-3">${esc(L.title)}</h1>
           <p class="text-sm text-muted-foreground mb-4">Last updated: ${esc(updated)}</p>
           ${partyLine ? `<p class="text-sm text-muted-foreground mb-4">${partyLine}</p>` : ""}
@@ -5898,7 +5901,10 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
             : `<p class="text-sm text-muted-foreground mb-6">The full text renders at this address in your browser. Its sections:</p>
           <ol class="text-sm space-y-1">${heads.map((h) => `<li>${esc(h)}</li>`).join("")}</ol>`}
           <p class="text-sm text-muted-foreground mt-6">Questions: <a href="mailto:${D.PRIVACY_EMAIL}">${D.PRIVACY_EMAIL}</a>.</p>`,
-        jsonLd: [breadcrumbLd([{ name: "Home", path: "/" }, { name: L.title, path }])],
+        // NO BreadcrumbList (get-found round 7): the page React renders over
+        // this one shows no trail (a "Back to home" link), and markup must
+        // describe a trail the page shows.
+        jsonLd: [],
       });
     };
     legal("/terms", "terms", D.TERMS_LAST_UPDATED, SELLER_PARTY ? `These Terms are an agreement between you and ${partyTail(SELLER_PARTY)}` : "", "src/pages/Terms.tsx");
