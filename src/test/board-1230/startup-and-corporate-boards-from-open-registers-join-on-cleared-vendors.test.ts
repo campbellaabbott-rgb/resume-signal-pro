@@ -18,9 +18,10 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
-import { JOB_SOURCES } from "../../../supabase/functions/job-board/sources";
-import { JOB_SOURCES as COPY } from "../../../supabase/functions/layoff-filings/board-sources";
+import { JOB_SOURCES as LIVE_SOURCES } from "../../../supabase/functions/job-board/sources";
+import { JOB_SOURCES as LIVE_COPY } from "../../../supabase/functions/layoff-filings/board-sources";
 import { APPENDED_124, REPOINTED_124, TWINS_124, as123, twins123 } from "./as123";
+import { as124 } from "./as124";
 import { as122 } from "./as122";
 import { ashbyGate } from "../helpers/ashby-gate";
 import { EMPLOYER_ALIASES } from "../../../supabase/functions/job-board/employer-aliases";
@@ -37,6 +38,9 @@ type Fx = {
   notAdded: Array<{ key: string; why: string }>;
 };
 const FX = JSON.parse(readFileSync(resolve(__dirname, "../fixtures/board-1230-startup-corporate-r3.json"), "utf8")) as Fx;
+/** The catalogue as .124 left it: .125 (free jobs search R3, board-1230/as124.ts) is undone first. */
+const JOB_SOURCES = as124(LIVE_SOURCES);
+const COPY = as124(LIVE_COPY);
 const INDEX = readFileSync(resolve(__dirname, "../../../supabase/functions/job-board/index.ts"), "utf8");
 const listOf = (name: string) => [...(new RegExp(`const ${name}: readonly string\\[\\] = \\[([\\s\\S]*?)\\];`).exec(INDEX)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
@@ -67,7 +71,8 @@ describe(".124 is .123 with the fixture's changes and nothing else", () => {
 
   it("the sizes add up, the catalogue grows, and no key is carried twice", () => {
     expect(FX.build).toBe("2026-09-09.124");
-    expect(/const BUILD_VERSION = "([^"]+)"/.exec(INDEX)?.[1]).toBe(FX.build);
+    // .125 (free jobs search R3) builds on this one.
+    expect(/const BUILD_VERSION = "([^"]+)"/.exec(INDEX)?.[1]! >= FX.build).toBe(true);
     expect(JOB_SOURCES.length).toBe(FX.catalogue.after);
     expect(FX.catalogue.before + FX.catalogue.appended).toBe(FX.catalogue.after);
     expect(FX.appended.length).toBe(FX.catalogue.appended);

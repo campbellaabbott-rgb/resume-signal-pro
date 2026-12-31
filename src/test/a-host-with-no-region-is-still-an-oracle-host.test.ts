@@ -40,6 +40,7 @@ import { JOB_SOURCES as LAYOFF_COPY } from "../../supabase/functions/layoff-fili
 import { as121 } from "./board-1230/as121";
 import { as122 } from "./board-1230/as122";
 import { as123 } from "./board-1230/as123";
+import { as124 } from "./board-1230/as124";
 
 const ROOT = resolve(__dirname, "../..");
 const RAW = readFileSync(resolve(ROOT, "supabase/functions/job-board/index.ts"), "utf8");
@@ -300,7 +301,7 @@ describe("the catalogue", () => {
     const asEntry = (k: string) => ({ source: k.slice(0, k.indexOf(":")), token: k.slice(k.indexOf(":") + 1) });
     // job-board .104 removed two boards before JPMorgan (lever:kraken123 and workable:afg) and moved thirty-two
     // in place onto Ashby; helpers/board-104-manifest.ts undoes that first, which rebuilds .103's order exactly.
-    const cat103 = as103(as121(as122(as123(CATALOG))).map((e) => ({ key: `${e.source}:${e.token}`, name: e.name })));
+    const cat103 = as103(as121(as122(as123(as124(CATALOG)))).map((e) => ({ key: `${e.source}:${e.token}`, name: e.name })));
     const at103 = cat103.slice(0, cat103.findIndex((b) => b.key === `oracle:${REGIONLESS}`)).map((b) => asEntry(b.key));
     const JPMC_102 = 44_519 - RETIRED_102.length;
     const left = F103.left102.filter(([i]) => i < JPMC_102);

@@ -42,15 +42,23 @@
 # models. Every group carries Cloudflare's Content-Signal line saying so, and
 # the crawlers that exist only to collect training data (GPTBot, ClaudeBot,
 # anthropic-ai, CCBot, Applebot-Extended) may read nothing. The search and
-# answer agents (OAI-SearchBot, ChatGPT-User, PerplexityBot, Googlebot, Bingbot)
-# stay welcome.
+# answer agents (OAI-SearchBot, ChatGPT-User, PerplexityBot, Googlebot, Bingbot,
+# Claude-SearchBot, Claude-User, Perplexity-User) stay welcome; meta-externalagent
+# is a training crawler too and reads nothing. Google-Extended stays allowed (owner, 2026-12-30: being found
+# first; it also governs grounding in Google's AI answers).
 # AI AGENTS MUST USE THE CONNECTOR (owner's rule, 2026-11-28): an AI agent or
 # automated program that wants job data (a search, a posting, whether a job is
 # still open) MUST use the AI connector described at /agents or the API at
 # /data-api, never the pages: no crawling, scraping or automated or headless
 # browsers on the job pages, and no calls to the addresses the site's own pages
-# call. The one exception is a single page a person hands their AI. The full
-# rules are under "Rules for AI agents" in /llms.txt.
+# call. The exception (owner, 2026-12-30): an assistant fetching for a person
+# who gave it a link or asked a question (ChatGPT-User, Claude-User,
+# Perplexity-User) may read the page that answers it -- one /jobs search, a
+# field page (or a city page under one), a company or a posting page -- one
+# page for each thing the person asks, never paging through results. Each of those agents, and the search crawler Claude-SearchBot, is
+# named in its own group below, which disallows only the private routes. The
+# full rules are under "Rules for AI agents" in /llms.txt, and
+# src/test/get-found-r9-ai-agent-rules.test.ts holds the two files to one list.
 
 User-agent: Googlebot
 Content-Signal: search=yes, ai-input=yes, ai-train=no
@@ -148,6 +156,72 @@ Disallow: /email/unsubscribe
 Disallow: /admin/
 
 User-agent: ChatGPT-User
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /auth
+Disallow: /account
+Disallow: /success
+Disallow: /product-success
+Disallow: /payment-failed
+Disallow: /analytics
+Disallow: /errors
+Disallow: /health-check
+Disallow: /scan-metrics
+Disallow: /agents/pass
+Disallow: /oauth/consent
+Disallow: /market-pulse/confirm
+Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
+Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
+Disallow: /email/unsubscribe
+Disallow: /admin/
+
+User-agent: Claude-User
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /auth
+Disallow: /account
+Disallow: /success
+Disallow: /product-success
+Disallow: /payment-failed
+Disallow: /analytics
+Disallow: /errors
+Disallow: /health-check
+Disallow: /scan-metrics
+Disallow: /agents/pass
+Disallow: /oauth/consent
+Disallow: /market-pulse/confirm
+Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
+Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
+Disallow: /email/unsubscribe
+Disallow: /admin/
+
+User-agent: Claude-SearchBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /auth
+Disallow: /account
+Disallow: /success
+Disallow: /product-success
+Disallow: /payment-failed
+Disallow: /analytics
+Disallow: /errors
+Disallow: /health-check
+Disallow: /scan-metrics
+Disallow: /agents/pass
+Disallow: /oauth/consent
+Disallow: /market-pulse/confirm
+Disallow: /fix-plan/confirm
+Disallow: /alerts/confirm
+Disallow: /job-alerts
+Disallow: /job-board-widget
+Disallow: /embed/jobs
+Disallow: /email/unsubscribe
+Disallow: /admin/
+
+User-agent: Perplexity-User
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 Disallow: /auth
 Disallow: /account

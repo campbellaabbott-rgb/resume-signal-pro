@@ -94,8 +94,11 @@ describe("every surface prints the same name", () => {
       </MemoryRouter>,
     );
     await screen.findByRole("heading", { level: 1, name: "Analyst" });
+    // Since get-found round 7 the trail is Job board / field / posting (the baked trail and its
+    // BreadcrumbList); the employer's name links its page from the posting itself.
     const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
-    expect(within(crumbs).getByRole("link", { name: NAME }).getAttribute("href")).toBe("/jobs/company/ms~wd5~external");
+    expect(crumbs.textContent).not.toMatch(/\bMs\b/);
+    expect(within(document.querySelector("[data-posting-detail='page']") as HTMLElement).getByRole("link", { name: NAME }).getAttribute("href")).toBe("/jobs/company/ms~wd5~external");
     const article = document.querySelector("[data-posting-detail='page']") as HTMLElement;
     expect(within(article).getByRole("link", { name: NAME })).toBeTruthy();
     expect(within(article).getByRole("link", { name: /Apply on Morgan Stanley's site/ })).toBeTruthy();

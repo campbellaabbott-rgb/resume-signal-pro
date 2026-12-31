@@ -82,6 +82,19 @@ export function companyBoardHead(o: {
   t: HeadT;
   usajobsH1?: string;
   capLine?: string;
+  /**
+   * An employer's own board only (get-found round 11): the fields and
+   * countries one get_company_intel read ranks first (display labels, in
+   * order), whether it holds roles in fields it does not name, the day `n`
+   * was counted and the day the read was made (YYYY-MM-DD; the description is
+   * dated only when they are one day). Pass it only when the bake's sameScope
+   * test passes (a board that is its own hiring system, the read's fields
+   * holding no more roles than `n`); `fieldsMore` false only when those fields
+   * hold every role (fieldsTotal === n). The bake passes the read
+   * it printed; React's SPA call passes nothing and gets the count-only head
+   * (on a baked file it keeps the baked head).
+   */
+  facts?: { fields: readonly string[]; fieldsMore: boolean; exact?: boolean; countries?: readonly string[]; countedOn: string | null; readOn?: string | null } | null;
 }): BoardHead {
   const { kind, name: company, possessive: companyPossessive, n, t } = o;
   const v = { company, companyPossessive, n };
@@ -111,9 +124,27 @@ export function companyBoardHead(o: {
       })(),
     };
   }
+  const f = kind === "employer" && n && o.facts?.fields?.length ? o.facts : null;
+  const field = f ? f.fields[0] : null;
+  const fieldTitle = f
+    ? [f.fieldsMore || f.fields.length > 1 || f.exact !== true
+        ? t("jobsPage.companySeoTitleCountFieldMore", "{{company}} jobs: {{n}} open roles in {{field}} and more", { ...v, field })
+        : t("jobsPage.companySeoTitleCountField", "{{company}} jobs: {{n}} open roles in {{field}}", { ...v, field })]
+    : [];
+  const day = f && typeof f.countedOn === "string" && /^\d{4}-\d{2}-\d{2}$/.test(f.countedOn) && f.countedOn === f.readOn ? f.countedOn : null;
+  const countries = f?.countries ?? [];
+  const factDescriptions = f && day
+    ? [
+        ...(countries.length
+          ? [t("jobsPage.companySeoDescriptionFactsCountries", "{{n}} open roles at {{company}}, counted {{day}}. Top fields: {{fields}}. Top countries: {{countries}}. Read from {{companyPossessive}} own hiring system.", { ...v, day, fields: f.fields.join(", "), countries: countries.join(", ") })]
+          : []),
+        t("jobsPage.companySeoDescriptionFacts", "{{n}} open roles at {{company}}, counted {{day}}. Top fields: {{fields}}. Read from {{companyPossessive}} own hiring system.", { ...v, day, fields: f.fields.join(", ") }),
+      ]
+    : [];
   return {
     title: n
       ? fit(
+          ...fieldTitle,
           t("jobsPage.companySeoTitleCount", "{{company}} jobs: {{n}} open roles from their own hiring system", v),
           t("jobsPage.companySeoTitleCountShort", "{{company}} jobs: {{n}} open roles", v),
           t("jobsPage.companySeoTitleShort", "{{company}} jobs", v),
@@ -128,7 +159,7 @@ export function companyBoardHead(o: {
       const its = n
         ? t("jobsPage.companySeoDescriptionCount", "{{n}} open roles at {{company}}, read from {{companyPossessive}} own hiring system. Check your resume's fit free before you apply.", vIts)
         : t("jobsPage.companySeoDescription", "Open roles at {{company}}, read from {{companyPossessive}} own hiring system. Check your resume's fit free before you apply.", vIts);
-      return snip(full, firstSentence(full, company), firstSentence(its, company), clauseBefore(full, company, ", "));
+      return snip(...factDescriptions, full, firstSentence(full, company), firstSentence(its, company), clauseBefore(full, company, ", "));
     })(),
   };
 }
@@ -273,4 +304,65 @@ export function jobsBoardPhrase(o: { t: HeadT; n?: string | null; boards?: strin
       ? t("jobsPage.seoPhraseCount", "{{n}} live openings", { n })
       : t("jobsPage.seoPhrase", "live openings from companies' own job boards", {});
   return n && o.asOf ? t("jobsPage.seoPhraseAsOf", "{{phrase}} ({{asOf}})", { phrase: base, asOf: o.asOf }) : base;
+}
+
+/**
+ * A "<field> jobs in <city>" page (/jobs/field/<slug>/<city-st>, get-found
+ * round 5). `place` is "Chicago, IL". `n` is the margined claim for the title
+ * ("1,100+"), `exact` the formatted count and `countsDay` the dated clause
+ * ("counted 2026-12-30") for the description, the same figures the body
+ * prints. `roles` are FIELD_ROLES names a row ON THIS PAGE names, most
+ * searched first (fieldHeadRoles), so the title never promises a role the
+ * page does not list. Built up to SERP_TITLE_MAX and BOARD_DESCRIPTION_MAX,
+ * never cut. React passes the live read's own figures, or none.
+ */
+export function fieldCityBoardHead(o: { label: string; place: string; t: HeadT; n?: string | null; exact?: string | null; countsDay?: string | null; roles?: readonly string[] | null }): BoardHead {
+  const { label: category, place, t } = o;
+  const v = { category, place, n: o.n, exact: o.exact, countsDay: o.countsDay };
+  const roles = (o.roles ?? []).filter((r) => typeof r === "string" && r.trim()).slice(0, 2);
+  const titleRoles = (k: number) => (roles.length >= k && k > 0
+    ? [t("jobsPage.cityLanderSeoTitleRoles", "{{category}} Jobs in {{place}}: {{roles}} & More", { ...v, roles: roles.slice(0, k).map(roleTitleCase).join(", ") })]
+    : []);
+  const countTitle = o.n ? t("jobsPage.cityLanderSeoTitleCount", "{{n}} {{category}} Jobs in {{place}}", v) : "";
+  const bareTitle = t("jobsPage.cityLanderSeoTitle", "{{category}} Jobs in {{place}}", v);
+  const counted = o.exact && o.countsDay
+    ? t("jobsPage.cityLanderSeoDescriptionCount", "{{exact}} live {{category}} openings in {{place}}, {{countsDay}}, each read from the hiring system that published it.", v)
+    : "";
+  const bare = t("jobsPage.cityLanderSeoDescription", "Live {{category}} openings in {{place}}, each read from the hiring system that published it. Check your resume's fit free before you apply.", v);
+  return {
+    // The role a searcher typed first, then the count, then the field and place alone.
+    title: fitTo(SERP_TITLE_MAX, ...titleRoles(2), ...titleRoles(1), countTitle, bareTitle),
+    description: snip(counted, bare, firstSentence(bare, place)),
+  };
+}
+
+/**
+ * A demand hub's head (/jobs/remote, /jobs/entry-level, /jobs/part-time,
+ * /jobs/second-chance, /jobs/no-degree; get-found round 6). `key` is the
+ * hub's locale stem (jobsPage.hubs.<key>.*), `defaults` its English. `n` is
+ * the title's claim ("10,000+" for a floor the board capped, "1,100+" for a
+ * margined exact count), `exact` the count as the body prints it and
+ * `countsDay` the dated clause, the same figures the body prints. React
+ * passes the live read's own figures, or none. Built up to SERP_TITLE_MAX and
+ * BOARD_DESCRIPTION_MAX, never cut.
+ */
+export function demandHubBoardHead(o: {
+  key: string;
+  t: HeadT;
+  defaults: { seoTitle: string; seoTitleCount: string; seoDescription: string; seoDescriptionCount: string };
+  n?: string | null;
+  exact?: string | null;
+  countsDay?: string | null;
+}): BoardHead {
+  const { t, key, defaults } = o;
+  const v = { n: o.n, exact: o.exact, countsDay: o.countsDay };
+  const k = (leaf: string) => `jobsPage.hubs.${key}.${leaf}`;
+  const countTitle = o.n ? t(k("seoTitleCount"), defaults.seoTitleCount, v) : "";
+  const bareTitle = t(k("seoTitle"), defaults.seoTitle, v);
+  const counted = o.exact && o.countsDay ? t(k("seoDescriptionCount"), defaults.seoDescriptionCount, v) : "";
+  const bare = t(k("seoDescription"), defaults.seoDescription, v);
+  return {
+    title: fitTo(SERP_TITLE_MAX, countTitle, bareTitle),
+    description: snip(counted, bare, firstSentence(bare, "")),
+  };
 }

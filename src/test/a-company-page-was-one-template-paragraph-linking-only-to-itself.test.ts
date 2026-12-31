@@ -90,7 +90,8 @@ describe("a company page carries what the board knows about that employer and no
 
   it("drops the catch-all bucket and empty rows from the facts", () => {
     const f = factsOf({ countries: [{ n: 0, country: "FR" }], categories: [{ n: 9, category: "other" }] });
-    expect(f).toEqual({ countries: [], fields: [], pay: null });
+    // get-found round 11: the read's own field total rides along ("other" counted, never named).
+    expect(f).toEqual({ countries: [], fields: [], fieldsMore: true, fieldsTotal: 9, pay: null });
     expect(landerHasOwnContent({ openings: [] })).toBe(false);
   });
 });
@@ -215,9 +216,11 @@ describe("a company page lists the employer's own openings, not just a place and
 
 describe("the bake reads the listings inside the build cap and keeps them for the next bake", () => {
   const bake = codeOf(readFileSync(resolve(__dirname, "../../scripts/prerender-seo.mjs"), "utf8"));
-  it("the listings have their own share of the 721 reads, so the posting pages cannot spend it", () => {
-    expect(bake).toMatch(/const BAKE_BOARD_CALL_BUDGET = 721;/);
-    expect(bake).toMatch(/callBudget\(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS\)/);
+  it("the listings have their own share of the 750 reads, so the posting pages cannot spend it", () => {
+    // 721 plus the "<field> jobs in <city>" pages' own 29 (get-found round 5),
+    // 5 of which are the demand hubs' since round 6.
+    expect(bake).toMatch(/const BAKE_BOARD_CALL_BUDGET = 750;/);
+    expect(bake).toMatch(/callBudget\(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS - D\.FIELD_CITY_READS - D\.DEMAND_HUB_READS\)/);
     expect(bake).toMatch(/openingsBudget\.take\(\)/);
     expect(bake).toMatch(/openingsToRead\(\{ tokens: listedTokens, cache: landerOpeningsCache, today: TODAY \}\)/);
     expect(bake).toMatch(/openings: landerOpeningsCache,/);

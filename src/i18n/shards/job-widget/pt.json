@@ -66,7 +66,13 @@
       "employersAll": "Todos os empregadores",
       "employersListNote": "Apenas empregadores que são membros da {{list}}, conforme a própria página a lista: temos {{carried}} dos seus membros. O quadro sempre mostra qual é a lista e que ainda pode haver verificação de antecedentes. Os links levam uma fonte neutra, nunca o nome do seu site.",
       "csp": "Se o seu site envia uma Content-Security-Policy, permita https://resumebooster.work em script-src e frame-src, ou o quadro não vai aparecer.",
-      "employersListLimits": "Este quadro mostra só vagas nos EUA. Ele avança com “Ver mais vagas” até {{max}} vagas e não tem alertas por e-mail. Adicione data-source=\"your-tag\" ao div para definir sua própria etiqueta neutra."
+      "employersListLimits": "Este quadro mostra só vagas nos EUA. Ele avança com “Ver mais vagas” até {{max}} vagas e não tem alertas por e-mail. Adicione data-source=\"your-tag\" ao div para definir sua própria etiqueta neutra.",
+      "credit": "Vagas de {{brand}}",
+      "creditNote": "O código termina com uma linha simples na sua página, “{{credit}}”, com link para o nosso quadro de vagas. Ela tem rel=\"nofollow\": um crédito, não um voto que pedimos ao seu site. Mantenha ou apague; o quadro funciona do mesmo jeito.",
+      "partnersTitle": "Para centros de emprego, bibliotecas, faculdades e programas de reintegração",
+      "partnersLead": "Coloque no seu site um quadro para as pessoas que você atende: todos os empregadores, uma área, um lugar, ou só os membros da {{list}}. Escolha abaixo, veja a prévia, copie o código. Grátis, sem conta, nada para assinar.",
+      "partnersBasis": "Um quadro de segunda chance lista empregadores que são membros da {{list}}, como a própria página de membros os nomeia. É o compromisso do empregador, não a promessa de nenhuma vaga: ainda pode haver verificação de antecedentes, e algumas funções têm limites legais.",
+      "partnersPrivacy": "Cada vaga abre no nosso site em uma nova aba, onde a pessoa se candidata na página do próprio empregador. Um quadro de segunda chance nunca nos diz o nome do site em que está."
     },
     "nav": "Quadro de vagas para o seu site",
     "list": {
