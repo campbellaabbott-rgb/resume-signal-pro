@@ -76,7 +76,7 @@ function useCityRead(c: CityPage | null): Loaded {
       .then(([list, facet]) => {
         if (!live) return;
         if (!list.error && cityAnswerUnfiltered(c, 200, list.data)) { setLoaded({ state: "unfiltered" }); return; }
-        const read = list.error ? null : cityReadFrom(c, 200, list.data, facet.error ? null : { status: 200, body: facet.data, on: day });
+        const read = list.error ? null : cityReadFrom(c, 200, list.data, facet.error ? null : { status: 200, body: facet.data, on: day }, postingPagePath);
         setLoaded(read ? { state: "read", read, on: day } : { state: "failed" });
       })
       .catch(() => { if (live) setLoaded({ state: "failed" }); });
@@ -103,7 +103,8 @@ function RowItem({ row, posted }: { row: CityRow; posted: (day: string) => strin
 const liveEmployers = (read: CityRead): CityEmployerShown[] =>
   read.employers
     .filter((e): e is typeof e & { token: string } => !!e.token && !!e.name && !isUnreviewedTenantName(e.token, e.name))
-    .map((e) => ({ name: e.name, n: e.n, href: `/jobs/company/${encodeURIComponent(e.token)}`, follow: true }));
+    // The app cannot know which company pages are indexed, so the live board's filter, unfollowed, as the bake does for those.
+    .map((e) => ({ name: e.name, n: e.n, href: `/jobs?company=${encodeURIComponent(e.token)}`, follow: false }));
 
 export default function CityJobs() {
   const { city } = useParams<{ city?: string }>();

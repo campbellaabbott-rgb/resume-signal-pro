@@ -26,7 +26,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
   CITY_PAGES, CITY_PAGE_EN, CITY_PAGE_METROS, CITY_PAGE_MIN_OPENINGS, CITY_PAGE_MIN_ROWS, CITY_PAGE_READS, CITY_PAGE_READS_PER_CITY, CITY_PAGE_ROUTE,
-  CITY_PAGE_SLUGS, cityAnswerUnfiltered, cityFieldPairs, cityFieldsFrom, cityPageBakedScript, cityPageFacetBody, cityPageListBody, cityPageOf,
+  CITY_PAGE_SLUGS, cityAnswerUnfiltered, cityRowInState, cityTownNames, cityFieldPairs, cityFieldsFrom, cityPageBakedScript, cityPageFacetBody, cityPageListBody, cityPageOf,
   cityPageRouteArmed, cityPageState, cityReadFrom, cityReadOrder, nextCityCache, parseCityPageBaked, type CityRead,
 } from "@/data/city-pages";
 import { FIELD_CITY_METROS, FIELD_CITY_PAIRS, parseFieldCityBaked } from "@/data/field-city-landers";
@@ -117,6 +117,29 @@ describe("a read is printed only for the places the board says it searched", () 
     // "other" and a field under 10 are not listed.
     expect(read.fields).toEqual([{ slug: "healthcare", n: 1210 }, { slug: "operations", n: 1036 }]);
     expect(read.fieldsOn).toBe("2026-12-31");
+  });
+
+  it("a bare searched name never admits a namesake in another state, and a row with no posting page is not printed (review M1, L4)", () => {
+    const denver = cityPageOf("denver-co")!;
+    const body = { total: 4422, locationSearched: ["Denver", "Boulder", "Lone Tree"], jobs: [
+      listRow(1, { location: "Boulder City, NV" }), listRow(2, { location: "Lone Tree, Iowa" }), listRow(3, { location: "Denver, NC" }),
+      listRow(4, { location: "Boulder, CO" }), listRow(5, { location: "Denver, Colorado, United States" }), listRow(6, { location: "CO - Denver" }), listRow(7, { location: "Denver" }),
+      listRow(8, { location: "Denver, CO", id: "not-a-posting-id" }),
+    ] };
+    const read = cityReadFrom(denver, 200, body, null, (id) => (id.split(":").length === 3 ? `/jobs/posting/${id.replace(/:/g, "/")}` : null))!;
+    expect(read.rows.map((r) => r.place).sort()).toEqual(["Boulder, CO", "CO - Denver", "Denver", "Denver, Colorado, United States"]);
+    expect(cityRowInState("Brooklyn, New York", "NY")).toBe(true);
+    expect(cityRowInState("TX - Dallas", "TX")).toBe(true);
+    expect(cityRowInState("Winston-Salem, NC", "NC")).toBe(true);
+    expect(cityRowInState("Charlotte, MI", "NC")).toBe(false);
+  });
+
+  it("confirms a city only by its whole name, and names each nearby town once (review L8, L6)", () => {
+    const charlotte = cityPageOf("charlotte-nc")!;
+    const jobs = [listRow(1, { location: "Charlotte, NC" })];
+    expect(cityAnswerUnfiltered(charlotte, 200, { total: 9, jobs, locationSearched: ["Charlottesville"] })).toBe(true);
+    expect(cityAnswerUnfiltered(charlotte, 200, { total: 9, jobs, locationSearched: ["NC - Charlotte", "Charlotte, NC"] })).toBe(false);
+    expect(cityTownNames(["Round Rock", "Bastrop, TX", "Bastrop, Texas", "TX - Bastrop", "Winston-Salem", "Highlands Ranch"])).toEqual(["Round Rock", "Bastrop", "Winston-Salem", "Highlands Ranch"]);
   });
 
   it("an ignored filter, or searched places that do not name the city, is unfiltered: no read", () => {
@@ -212,7 +235,7 @@ describe("the baked read", () => {
       path: CHICAGO.path, state: "indexed", at: "2026-12-31", read,
       pairs: ["/jobs/field/healthcare/chicago-il", "/jobs/field/healthcare/dallas-tx", "/evil"],
       cities: ["/jobs/in/dallas-tx", CHICAGO.path, "/jobs/in/gotham-ny"],
-      employers: [{ name: "Acme Health", n: 30, href: "/jobs/company/acmehealth", follow: true }, { name: "X", n: 2, href: "https://evil.example/", follow: true }, { name: "Y", n: 2, href: "/jobs?company=yco", follow: false }],
+      employers: [{ name: "Acme Health", n: 30, href: "/jobs/company/acmehealth", follow: true }, { name: "Dotted", n: 3, href: "/jobs/company/acme.io/", follow: true }, { name: "X", n: 2, href: "https://evil.example/", follow: true }, { name: "Y", n: 2, href: "/jobs?company=yco", follow: false }],
     });
     expect(html).not.toContain("</script><b>");
     const text = /<script[^>]*>([\s\S]*)<\/script>/.exec(html)![1];
@@ -221,7 +244,8 @@ describe("the baked read", () => {
     expect(b.read!.fields).toEqual([{ slug: "healthcare", n: 1210 }]);
     expect(b.pairs).toEqual(["/jobs/field/healthcare/chicago-il"]);
     expect(b.cities).toEqual(["/jobs/in/dallas-tx"]);
-    expect(b.employers.map((e) => e.href)).toEqual(["/jobs/company/acmehealth", "/jobs?company=yco"]);
+    // A dotted token's company page keeps the slash the host needs (review M2).
+    expect(b.employers.map((e) => e.href)).toEqual(["/jobs/company/acmehealth", "/jobs/company/acme.io/", "/jobs?company=yco"]);
     expect(parseCityPageBaked(text, DALLAS.path)).toBeNull();
     expect(parseCityPageBaked("{", CHICAGO.path)).toBeNull();
   });

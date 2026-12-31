@@ -3629,10 +3629,10 @@ export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareData
         const list = await askBoard(D.cityPageListBody(city));
         if (!list) { unread++; continue; }
         if (D.cityAnswerUnfiltered(city, list.status, list.body)) { unfiltered.add(city.path); continue; }
-        if (list.status !== 200) { unread++; tried.add(city.path); continue; }
+        if (list.status !== 200 || !Array.isArray(list.body?.jobs)) { unread++; tried.add(city.path); continue; }
         let facet = null;
         try { facet = await askBoard(D.cityPageFacetBody(city)); } catch { facet = null; }
-        const read = D.cityReadFrom(city, list.status, list.body, facet ? { ...facet, on: TODAY } : null);
+        const read = D.cityReadFrom(city, list.status, list.body, facet ? { ...facet, on: TODAY } : null, D.postingPagePath);
         if (read) reads.set(city.path, read);
         else { unread++; tried.add(city.path); }
       } catch { unread++; tried.add(city.path); }

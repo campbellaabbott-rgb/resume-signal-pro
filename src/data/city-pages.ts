@@ -197,13 +197,72 @@ export function citySearchedNames(searched: unknown): string[] {
     .filter((s) => s.length > 0);
 }
 
-/** Whether the board's answer searched this city: no ignored filter, and its searched places name the city. */
+const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Whether the board's answer searched this city: no ignored filter, and one of
+ * its searched places IS the city (the city's name as a whole word, so
+ * "Charlottesville" or "Detroit Lakes" never confirms Charlotte or Detroit).
+ */
 export function cityPlaceConfirmed(c: CityPage, body: unknown): boolean {
   if (!body || typeof body !== "object") return false;
   const b = body as Record<string, unknown>;
   if (Array.isArray(b.ignoredFilters) && b.ignoredFilters.length > 0) return false;
-  const own = c.metro.city.toLowerCase();
-  return citySearchedNames(b.locationSearched).some((n) => n.includes(own));
+  const own = new RegExp(`(?:^|[\\s,-])${escRe(c.metro.city.toLowerCase())}(?:$|[\\s,-])`);
+  return citySearchedNames(b.locationSearched).some((n) => own.test(n));
+}
+
+/** The US states, code to name, so a row's stated state can be read whichever way it is written. */
+const US_STATES: Readonly<Record<string, string>> = {
+  AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware",
+  DC: "District of Columbia", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa",
+  KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota",
+  MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico",
+  NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island",
+  SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington",
+  WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
+};
+
+/**
+ * Whether a row's stated place is in the metro's state, or names no state at
+ * all: the board echoes bare town names for its widened metros ("Boulder",
+ * "Lone Tree"), so "Boulder City, NV" or "Lone Tree, IA" would match a name
+ * and still be in another state. A part that is another state's code or name
+ * rules the row out. ("New York" is both a city and a state: only a part that
+ * is exactly a state is read as one.)
+ */
+export function cityRowInState(place: string, state: string): boolean {
+  const parts = place.split(/[,\u2013\u2014|/()-]/).map((p) => p.trim()).filter(Boolean);
+  const own = state.toUpperCase();
+  let named = false;
+  let ours = false;
+  for (const part of parts.slice(1)) {
+    const code = part.toUpperCase();
+    const byName = Object.keys(US_STATES).find((k) => US_STATES[k].toLowerCase() === part.toLowerCase());
+    const hit = /^[A-Za-z]{2}$/.test(part) && US_STATES[code] ? code : byName ?? null;
+    if (!hit) continue;
+    named = true;
+    if (hit === own) ours = true;
+  }
+  // A leading "TX - Dallas" spells the state first.
+  const lead = parts[0] && /^[A-Za-z]{2}$/.test(parts[0]) && US_STATES[parts[0].toUpperCase()] ? parts[0].toUpperCase() : null;
+  if (lead) { named = true; if (lead === own) ours = true; }
+  return !named || ours;
+}
+
+const isStateName = (x: string) => (/^[A-Za-z]{2}$/.test(x) && !!US_STATES[x.toUpperCase()]) || Object.values(US_STATES).some((n) => n.toLowerCase() === x.toLowerCase());
+
+/** The towns as a page names them: each once, without the state spellings the board searched it under ("Bastrop, TX", "TX - Bastrop"). */
+export function cityTownNames(towns: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const t of towns) {
+    const bare = t.trim()
+      .replace(/^([A-Za-z]{2})\s*[-,]\s*/, (m, code: string) => (US_STATES[code.toUpperCase()] ? "" : m))
+      .replace(/\s*[-,]\s*([A-Za-z .]+)$/, (m, tail: string) => (isStateName(tail.trim()) ? "" : m))
+      .trim();
+    if (bare && !out.some((o) => o.toLowerCase() === bare.toLowerCase())) out.push(bare);
+  }
+  return out;
 }
 
 /** A 200 answer with rows whose place the board did not confirm: "unfiltered", printed as nothing, never as a list. */
@@ -264,7 +323,7 @@ export function cityFieldsFrom(c: CityPage, status: number, body: unknown): City
  * error, no rows, a place the board did not confirm, or no count (withheld or
  * timed out). A capped count is a floor (`atLeast`).
  */
-export function cityReadFrom(c: CityPage, status: number, body: unknown, facet?: { status: number; body: unknown; on: string } | null): CityRead | null {
+export function cityReadFrom(c: CityPage, status: number, body: unknown, facet?: { status: number; body: unknown; on: string } | null, pagePathOf?: (id: string) => string | null): CityRead | null {
   if (status !== 200 || !body || typeof body !== "object") return null;
   const b = body as Record<string, unknown>;
   if (!Array.isArray(b.jobs) || !cityPlaceConfirmed(c, b)) return null;
@@ -287,7 +346,9 @@ export function cityReadFrom(c: CityPage, status: number, body: unknown, facet?:
     if (typeof r.title !== "string" || !r.title.trim()) continue;
     if (r.country !== undefined && r.country !== null && r.country !== "US") continue;
     const place = typeof r.location === "string" ? r.location.toLowerCase() : "";
-    if (!place || !names.some((n) => place.includes(n))) continue;
+    if (!place || !names.some((n) => place.includes(n)) || !cityRowInState(r.location as string, c.metro.state)) continue;
+    // A row with no posting page of its own is not printed (both runtimes link every row to its page).
+    if (pagePathOf && !pagePathOf(r.id)) continue;
     seen.add(r.id);
     kept.push(r);
   }
@@ -320,7 +381,7 @@ export function cityReadFrom(c: CityPage, status: number, body: unknown, facet?:
     total,
     atLeast,
     rows,
-    towns: fieldCityTowns(b.locationSearched, c.metro.city),
+    towns: cityTownNames(fieldCityTowns(b.locationSearched, c.metro.city)),
     employers,
     sampled: kept.length,
     fields,
@@ -455,7 +516,7 @@ const STATES: readonly CityPageState[] = ["indexed", "thin", "stale", "uncounted
 const isPairPath = (x: unknown): x is string => typeof x === "string" && FIELD_CITY_PAIRS.some((p) => p.path === x);
 const isCityPath = (x: unknown): x is string => typeof x === "string" && CITY_PAGES.some((c) => c.path === x);
 /** An address the page may link an employer at: a company page, or the live board filtered to it. */
-const isEmployerHref = (x: unknown): x is string => typeof x === "string" && (/^\/jobs\/company\/[A-Za-z0-9._~%-]+$/.test(x) || /^\/jobs\?company=[A-Za-z0-9._~%-]+$/.test(x));
+const isEmployerHref = (x: unknown): x is string => typeof x === "string" && (/^\/jobs\/company\/[A-Za-z0-9._~%-]+\/?$/.test(x) || /^\/jobs\?company=[A-Za-z0-9._~%-]+$/.test(x));
 
 /** The baked read in `text`, when it is one and was written for `path`; else null. */
 export function parseCityPageBaked(text: string | null | undefined, path: string): CityPageBaked | null {

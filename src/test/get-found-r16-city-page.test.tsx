@@ -66,7 +66,10 @@ describe("the city page in React", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Jobs in Chicago, IL");
     expect(screen.getByText(/nearby towns the board counts with it \(Naperville\)/)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Healthcare & Clinical: 1,210" }).getAttribute("href")).toBe("/jobs/field/healthcare/chicago-il");
-    expect(screen.getByRole("link", { name: "Acme Health: 30 of them" }).getAttribute("href")).toBe("/jobs/company/acmehealth");
+    // Live, the app cannot know which company pages are indexed: the board's filter, unfollowed (review L3).
+    const live = screen.getByRole("link", { name: "Acme Health: 30 of them" });
+    expect(live.getAttribute("href")).toBe("/jobs?company=acmehealth");
+    expect(live.getAttribute("rel")).toBe("nofollow");
     expect(screen.getByRole("heading", { name: "The newest 25, taking turns between employers" })).toBeTruthy();
     const first = screen.getByRole("link", { name: "Registered Nurse 0" });
     expect(first.getAttribute("rel")).toBe("nofollow");
