@@ -331,10 +331,10 @@ describe("a company page", () => {
   });
 
   it("a secondary board shares the primary's page the manifest names, also with no baked head (re-review M)", async () => {
-    setLanderManifestForTests({ acme: "/jobs/company/acme-primary" });
+    setLanderManifestForTests({ acme: "/jobs/company/acme2" });
     header(buildLanderModel(input()));
     fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
-    await waitFor(() => expect(writes).toEqual(["https://resumebooster.work/jobs/company/acme-primary"]));
+    await waitFor(() => expect(writes).toEqual(["https://resumebooster.work/jobs/company/acme2"]));
   });
 
   it("a board the bake wrote no page for keeps only the row's space", () => {
