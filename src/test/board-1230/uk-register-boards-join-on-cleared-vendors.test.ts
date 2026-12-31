@@ -200,7 +200,7 @@ describe("the appends", () => {
     expect(name("bamboohr:retailinsight")).toBe("Retail Insight");
     expect(name("greenhouse:retailinsights")).toBe("Retail Insights");
     expect(name("greenhouse:equilend")).toBe("EquiLend");
-    expect(name("bamboohr:essensys")).toBe("essensys");
+    expect(name("bamboohr:essensys")).toBe("Essensys");
     for (const a of FX.appended) expect(a.name, a.key).not.toMatch(/\b(Inc|LLC|Ltd|Limited|Corporation|Corp|GmbH|plc)\.?$/i);
   });
 

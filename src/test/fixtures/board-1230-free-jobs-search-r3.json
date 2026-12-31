@@ -527,14 +527,14 @@
   },
   {
    "key": "bamboohr:essensys",
-   "name": "essensys",
+   "name": "Essensys",
    "total": 1,
    "inWindow": null,
    "list": "uk",
    "applyHosts": [
     "essensys.bamboohr.com"
    ],
-   "nameEvidence": "feed name 'BambooHR'; slug guess verified by exact-name (feed 'Essensys'), no resolved domain; name: the company's own lower-case styling (essensys.tech; register row 'Essensys (UK) Limited T/A essensys'); its one role is in Bucharest, so the identity rests on the token and the exact name; https://essensys.bamboohr.com/careers/list",
+   "nameEvidence": "feed name 'BambooHR'; slug guess verified by exact-name (feed 'Essensys'), no resolved domain; name as the feed gives it, Essensys (the company styles itself essensys, but the catalogue never carries an all-lowercase name equal to its token; register row 'Essensys (UK) Limited T/A essensys'); its one role is in Bucharest, so the identity rests on the token and the exact name; https://essensys.bamboohr.com/careers/list",
    "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
   },
   {
