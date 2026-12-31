@@ -247,7 +247,15 @@ export interface CityRead {
   fields: CityField[] | null;
   /** The day the field counts were read (a carried facet read keeps its own day). */
   fieldsOn: string | null;
+  /**
+   * How many of the printed rows state only a ZIP code, placed here by the
+   * Census ZIP-to-place table (round 19, cityZipOnlyPlace); absent or 0 when none.
+   */
+  zipNamed?: number;
 }
+
+/** A ZIP code's Census place as "Town, ST", or null: the ZCTA-to-place table's lookup, handed in by each runtime (round 19). */
+export type ZipPlaceOf = (zip: string) => string | null;
 
 const dayOf = (s: unknown) => (typeof s === "string" && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null);
 
@@ -312,15 +320,19 @@ const codeOfStateName = (name: string): string | null => {
 const ZIP_AT_END = /(?:^|\s)(\d{5})(?:-\d{4})?$/;
 /** A five-digit number after one of these words is a job, store or room number, not a ZIP (review 1, L3). */
 const NOT_A_ZIP_BEFORE = /(?:^|\s)(?:job|req|requisition|id|store|location|loc|site|building|bldg|suite|ste|unit|room|no|number|#)\.?\s*#?\s*$/i;
+/** Whether a five-digit number after `before` is a ZIP, not a job, store or room number. */
+const zipAfter = (before: string, glued = false) => {
+  // A state's capital code before the number is a state, not a label ("Meridian, ID 83642", review 2).
+  // ("Req ID 51234" stays a label: "ID" after job/req is the label's own word.)
+  // (`glued`: also "US-IL-60540" and "IL, 60540", for a piece read whole by cityZipOnlyPlace.)
+  const code = (glued ? /(?:^|[\s,-])([A-Z]{2})\s*[-,]?\s*$/ : /(?:^|\s)([A-Z]{2})\s*$/).exec(before);
+  if (code && US_STATES[code[1]] && !/(?:^|\s)(?:job|req|requisition|posting)\.?\s*$/i.test(before.slice(0, code.index + 1))) return true;
+  return !NOT_A_ZIP_BEFORE.test(before);
+};
 const zipAtEnd = (part: string) => {
   const m = ZIP_AT_END.exec(part);
   if (!m) return null;
-  const before = part.slice(0, m.index);
-  // A state's capital code before the number is a state, not a label ("Meridian, ID 83642", review 2).
-  // ("Req ID 51234" stays a label: "ID" after job/req is the label's own word.)
-  const code = /(?:^|\s)([A-Z]{2})\s*$/.exec(before);
-  if (code && US_STATES[code[1]] && !/(?:^|\s)(?:job|req|requisition|posting)\.?\s*$/i.test(before.slice(0, code.index + 1))) return m;
-  return NOT_A_ZIP_BEFORE.test(before) ? null : m;
+  return zipAfter(part.slice(0, m.index)) ? m : null;
 };
 
 /**
@@ -434,7 +446,7 @@ export function cityFieldsFrom(c: CityPage, status: number, body: unknown): City
  * error, no rows, a place the board did not confirm, or no count (withheld or
  * timed out). A capped count is a floor (`atLeast`).
  */
-export function cityReadFrom(c: CityPage, status: number, body: unknown, facet?: { status: number; body: unknown; on: string } | null, pagePathOf?: (id: string) => string | null): CityRead | null {
+export function cityReadFrom(c: CityPage, status: number, body: unknown, facet?: { status: number; body: unknown; on: string } | null, pagePathOf?: (id: string) => string | null, zipPlaceOf?: ZipPlaceOf | null): CityRead | null {
   if (status !== 200 || !body || typeof body !== "object") return null;
   const b = body as Record<string, unknown>;
   if (!Array.isArray(b.jobs) || !cityPlaceConfirmed(c, b)) return null;
@@ -450,18 +462,31 @@ export function cityReadFrom(c: CityPage, status: number, body: unknown, facet?:
     total = b.total;
   } else return null;
   const names = citySearchedNames(b.locationSearched);
+  const towns = cityTownNames(fieldCityTowns(b.locationSearched, c.metro.city));
+  // Round 19: a row that states only a ZIP code ("IL 60540", "Store 12 - 60540")
+  // names no searched place, so the Census table names its town; it is kept only
+  // when that town, in the page's own state, is the city or a town the board searched.
+  const here = [c.metro.city, ...towns].map((n) => n.toLowerCase());
+  const zipHere = (stated: string) => {
+    const p = zipPlaceOf ? cityZipOnlyPlace(stated, zipPlaceOf) : null;
+    return !!p && p.state === c.metro.state.toUpperCase() && here.includes(p.town.toLowerCase());
+  };
   const seen = new Set<string>();
   const kept: Array<Record<string, unknown>> = [];
+  const byZip = new Set<string>();
   for (const r of b.jobs as Array<Record<string, unknown>>) {
     if (!r || typeof r.id !== "string" || !r.id || seen.has(r.id)) continue;
     if (typeof r.title !== "string" || !r.title.trim()) continue;
     if (r.country !== undefined && r.country !== null && r.country !== "US") continue;
     const place = typeof r.location === "string" ? r.location.toLowerCase() : "";
-    if (!place || !names.some((n) => place.includes(n)) || !cityRowInState(r.location as string, c.metro.state)) continue;
+    if (!place || !cityRowInState(r.location as string, c.metro.state)) continue;
+    const named = names.some((n) => place.includes(n));
+    if (!named && !zipHere(r.location as string)) continue;
     // A row with no posting page of its own is not printed (both runtimes link every row to its page).
     if (pagePathOf && !pagePathOf(r.id)) continue;
     seen.add(r.id);
     kept.push(r);
+    if (!named) byZip.add(r.id);
   }
   const rows: CityRow[] = cityRowsInTurns(kept).slice(0, CITY_PAGE_ROWS_SHOWN).map((r) => ({
     id: r.id as string,
@@ -488,17 +513,18 @@ export function cityReadFrom(c: CityPage, status: number, body: unknown, facet?:
     .slice(0, CITY_PAGE_EMPLOYERS_SHOWN)
     .map(({ token, name, n }) => ({ token, name, n }));
   const fields = facet ? cityFieldsFrom(c, facet.status, facet.body) : null;
-  const towns = cityTownNames(fieldCityTowns(b.locationSearched, c.metro.city));
+  const zipNamed = rows.filter((r) => byZip.has(r.id)).length;
   return {
     total,
     atLeast,
     rows,
     towns,
-    places: cityPlacesFrom(c, kept, towns),
+    places: cityPlacesFrom(c, kept, towns, zipPlaceOf),
     employers,
     sampled: kept.length,
     fields,
     fieldsOn: fields ? facet!.on : null,
+    ...(zipNamed ? { zipNamed } : {}),
   };
 }
 
@@ -545,18 +571,23 @@ export function cityTownsOfPlace(place: string): string[] {
  * named, largest first, and the list is empty unless at least two places
  * qualify: a city the board searched alone has no towns to name.
  */
-export function cityPlacesFrom(c: CityPage, rows: ReadonlyArray<Record<string, unknown>>, towns: readonly string[]): CityPlace[] {
+export function cityPlacesFrom(c: CityPage, rows: ReadonlyArray<Record<string, unknown>>, towns: readonly string[], zipPlaceOf?: ZipPlaceOf | null): CityPlace[] {
   if (!towns.length) return [];
   const names = [c.metro.city, ...towns];
   const counts = new Map<string, number>();
   for (const r of rows) {
     const stated = typeof r.location === "string" ? r.location : "";
     let hit: string | null = null;
-    for (const piece of stated.split(/[;\u00b7\u2022|/]|\s+or\s+/i)) {
+    for (const piece of statedPieces(stated)) {
       for (const town of cityTownsOfPlace(piece)) {
         const t = town.toLowerCase();
         hit = names.find((n) => n.toLowerCase() === t) ?? null;
         if (hit) break;
+      }
+      // Round 19: a piece that states only a ZIP is named by the Census table, in the city's state.
+      if (!hit && zipPlaceOf) {
+        const z = cityZipOnlyPlace(piece, zipPlaceOf);
+        if (z && z.state === c.metro.state.toUpperCase()) hit = names.find((n) => n.toLowerCase() === z.town.toLowerCase()) ?? null;
       }
       if (hit) break;
     }
@@ -568,6 +599,40 @@ export function cityPlacesFrom(c: CityPage, rows: ReadonlyArray<Record<string, u
     .sort((a, b) => (b.n === a.n ? names.indexOf(a.name) - names.indexOf(b.name) : b.n - a.n))
     .slice(0, CITY_PAGE_PLACES_SHOWN);
   return out.length >= 2 ? out : [];
+}
+
+/** The pieces of a stated place that names several ("Chicago, IL; Naperville, IL", "A · B"). */
+// ("or" in lower case only: "Hillsboro, OR 97123" is Oregon, not two places.)
+const statedPieces = (stated: string) => stated.split(/[;\u00b7\u2022|/]|\s+or\s+/);
+
+/**
+ * THE TOWN OF A ROW THAT STATES ONLY A ZIP CODE (get-found round 19): the
+ * first piece of the stated place that names no town (only a ZIP, a state, a
+ * country or a numbered label: "60540", "IL 60540", "Store 12 - 60540") and
+ * ends a part with a ZIP, looked up in the Census 2020 ZCTA-to-place table
+ * (src/lib/zip-place/us-zip-places.ts, public domain), as { town, state }.
+ * A piece that names a town is read by its name, never by its ZIP: the
+ * Census place of a ZIP is often not the town the employer wrote (a mailing
+ * name covers several places), so the table never overrides a stated town.
+ */
+export function cityZipOnlyPlace(stated: string, zipPlaceOf: ZipPlaceOf): { town: string; state: string } | null {
+  for (const piece of statedPieces(String(stated ?? ""))) {
+    // What is left once the ZIPs, numbered labels and numbers are taken out must be only states, countries or work modes.
+    const rest = piece
+      .replace(/(?:^|\s)(?:store|location|loc|site|building|bldg|branch|office|job|req|requisition|suite|ste|unit|room|no|number)\.?\s*#?\s*\d+[a-z]?/gi, " ")
+      .replace(/#\s*\d+/g, " ")
+      .replace(/\d+(?:-\d+)?/g, " ");
+    const words = rest.split(/[,()\-\u2013\u2014\n]/).map((x) => x.trim()).filter(Boolean);
+    // ("Remote - 98004" names no town to be in: a remote opening is not placed by its ZIP.)
+    if (words.some((w) => !isStatePart(w))) continue;
+    for (const z of piece.matchAll(/(?:^|[\s,(-])(\d{5})(?:-\d{4})?(?=$|[\s,)])/g)) {
+      if (!zipAfter(piece.slice(0, z.index), true)) continue;
+      const place = zipPlaceOf(z[1]);
+      const m = place ? /^(.+), ([A-Z]{2})$/.exec(place) : null;
+      if (m) return { town: m[1], state: m[2] };
+    }
+  }
+  return null;
 }
 
 /** Whole days from `from` to `to` (both YYYY-MM-DD), or null. */
@@ -608,9 +673,9 @@ export function cityPageState(entry: CityCacheEntry | null | undefined, today: s
 const askedOn = (e: CityCacheEntry | undefined) => [e?.at, e?.triedAt, e?.unfilteredAt].filter((x): x is string => typeof x === "string").sort().pop() ?? "";
 
 /** The cities this bake reads: never asked first, then the longest since asked, in list order; at most `max`. */
-export function cityReadOrder(cache: Record<string, CityCacheEntry | undefined> | null | undefined, max: number = Math.floor(CITY_PAGE_READS / CITY_PAGE_READS_PER_CITY)): CityPage[] {
+export function cityReadOrder<P extends CityPage = CityPage>(cache: Record<string, CityCacheEntry | undefined> | null | undefined, max: number = Math.floor(CITY_PAGE_READS / CITY_PAGE_READS_PER_CITY), pages: readonly P[] = CITY_PAGES as unknown as readonly P[]): P[] {
   const c = cache && typeof cache === "object" ? cache : {};
-  return CITY_PAGES
+  return pages
     .map((p, i) => ({ p, i, at: askedOn(c[p.path]) }))
     .sort((a, b) => (a.at === b.at ? a.i - b.i : a.at < b.at ? -1 : 1))
     .slice(0, Math.max(0, max))
@@ -624,9 +689,9 @@ export function cityReadOrder(cache: Record<string, CityCacheEntry | undefined> 
  * while it is young enough to print, stamped `triedAt` when this bake asked
  * and got no count.
  */
-export function nextCityCache(prior: Record<string, CityCacheEntry | undefined> | null | undefined, reads: Map<string, CityRead>, today: string, tried: ReadonlySet<string> = new Set(), unfiltered: ReadonlySet<string> = new Set()): Record<string, CityCacheEntry> {
+export function nextCityCache(prior: Record<string, CityCacheEntry | undefined> | null | undefined, reads: Map<string, CityRead>, today: string, tried: ReadonlySet<string> = new Set(), unfiltered: ReadonlySet<string> = new Set(), pages: readonly CityPage[] = CITY_PAGES): Record<string, CityCacheEntry> {
   const out: Record<string, CityCacheEntry> = {};
-  for (const c of CITY_PAGES) {
+  for (const c of pages) {
     const e = prior?.[c.path];
     const fresh = reads.get(c.path);
     if (fresh) {
@@ -648,6 +713,7 @@ export function nextCityCache(prior: Record<string, CityCacheEntry | undefined> 
         sampled: typeof e.sampled === "number" ? e.sampled : e.rows.length,
         fields: Array.isArray(e.fields) ? e.fields : null,
         fieldsOn: typeof e.fieldsOn === "string" ? e.fieldsOn : null,
+        ...(typeof e.zipNamed === "number" && e.zipNamed > 0 ? { zipNamed: e.zipNamed } : {}),
         ...(triedAt ? { triedAt } : {}),
         ...(typeof e.unfilteredAt === "string" ? { unfilteredAt: e.unfilteredAt } : {}),
       };
@@ -689,6 +755,8 @@ export interface CityPageBaked {
   cities: string[];
   /** The employers as the bake printed them. */
   employers: CityEmployerShown[];
+  /** This metro's town pages that cleared their bar in the same bake (round 19, src/data/town-pages.ts); absent before round 19. */
+  townPages?: string[];
 }
 
 export const cityPageBakedScript = (b: CityPageBaked) =>
@@ -716,7 +784,9 @@ export function parseCityPageBaked(text: string | null | undefined, path: string
   const employers = Array.isArray(o.employers)
     ? (o.employers as unknown[]).filter((e): e is CityEmployerShown => !!e && typeof (e as CityEmployerShown).name === "string" && typeof (e as CityEmployerShown).n === "number" && isEmployerHref((e as CityEmployerShown).href)).map((e) => ({ name: e.name, n: e.n, href: e.href, follow: e.follow === true }))
     : [];
-  if (state !== "indexed" && state !== "thin") return { path, state, at: null, read: null, pairs, cities, employers: [] };
+  // Only this metro's own town pages (round 19): /jobs/in/<this city>/<town>.
+  const townPages = Array.isArray(o.townPages) ? (o.townPages as unknown[]).filter((x): x is string => typeof x === "string" && x.startsWith(`${path}/`) && /^[a-z0-9-]+$/.test(x.slice(path.length + 1))) : [];
+  if (state !== "indexed" && state !== "thin") return { path, state, at: null, read: null, pairs, cities, employers: [], townPages };
   const r = o.read as Record<string, unknown> | null;
   if (typeof o.at !== "string" || !r || typeof r.total !== "number" || !Array.isArray(r.rows)) return null;
   const rows = (r.rows as unknown[]).filter((x): x is CityRow => !!x && typeof (x as CityRow).id === "string" && typeof (x as CityRow).title === "string");
@@ -739,10 +809,12 @@ export function parseCityPageBaked(text: string | null | undefined, path: string
       sampled: typeof r.sampled === "number" ? r.sampled : rows.length,
       fields,
       fieldsOn: fields && typeof r.fieldsOn === "string" ? r.fieldsOn : null,
+      ...(typeof r.zipNamed === "number" && r.zipNamed > 0 ? { zipNamed: r.zipNamed } : {}),
     },
     pairs,
     cities,
     employers,
+    townPages,
   };
 }
 
