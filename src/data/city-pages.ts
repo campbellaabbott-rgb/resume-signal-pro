@@ -801,6 +801,8 @@ export interface CityPageBaked {
   employers: CityEmployerShown[];
   /** This metro's town pages that cleared their bar in the same bake (round 19, src/data/town-pages.ts); absent before round 19. */
   townPages?: string[];
+  /** This metro's "<hub> jobs in <city>" pages that cleared their bar in the same bake (round 20, src/data/city-hub-pages.ts); absent before round 20. */
+  hubPages?: string[];
 }
 
 export const cityPageBakedScript = (b: CityPageBaked) =>
@@ -830,7 +832,9 @@ export function parseCityPageBaked(text: string | null | undefined, path: string
     : [];
   // Only this metro's own town pages (round 19): /jobs/in/<this city>/<town>.
   const townPages = Array.isArray(o.townPages) ? (o.townPages as unknown[]).filter((x): x is string => typeof x === "string" && x.startsWith(`${path}/`) && /^[a-z0-9-]+$/.test(x.slice(path.length + 1))) : [];
-  if (state !== "indexed" && state !== "thin") return { path, state, at: null, read: null, pairs, cities, employers: [], townPages };
+  // Only this metro's own city x hub pages (round 20): /jobs/<live hub>/<this city's slug>.
+  const hubPages = own && Array.isArray(o.hubPages) ? (o.hubPages as unknown[]).filter((x): x is string => typeof x === "string" && new RegExp(`^/jobs/(?:remote|entry-level|part-time|second-chance)/${own.metro.slug}$`).test(x)) : [];
+  if (state !== "indexed" && state !== "thin") return { path, state, at: null, read: null, pairs, cities, employers: [], townPages, hubPages };
   const r = o.read as Record<string, unknown> | null;
   if (typeof o.at !== "string" || !r || typeof r.total !== "number" || !Array.isArray(r.rows)) return null;
   const rows = (r.rows as unknown[]).filter((x): x is CityRow => !!x && typeof (x as CityRow).id === "string" && typeof (x as CityRow).title === "string");
@@ -859,6 +863,7 @@ export function parseCityPageBaked(text: string | null | undefined, path: string
     cities,
     employers,
     townPages,
+    hubPages,
   };
 }
 

@@ -4845,6 +4845,46 @@
       "nearbyTowns": "Communes près de {{city}}",
       "otherTowns": "Autres communes près de {{city}}",
       "zipNote": "{{n}} d'entre elles n'indiquent qu'un code postal (ZIP) : chacune est placée à {{place}} selon la table ZIP-commune 2020 du Bureau du recensement des États-Unis."
+    },
+    "cityHubPage": {
+      "remote": {
+        "seoTitle": "Emplois en télétravail à {{place}}",
+        "seoTitleCount": "{{n}} emplois en télétravail à {{place}}",
+        "seoDescription": "Emplois en télétravail chez des employeurs de {{place}}, chacun une offre qui se dit à distance, lue dans le système de recrutement qui l'a publiée.",
+        "seoDescriptionCount": "{{exact}} offres en télétravail actives chez des employeurs de {{place}}, {{countsDay}}, chacune une offre qui se dit à distance.",
+        "h1": "Emplois en télétravail à {{place}}",
+        "countLine": "{{exact}} offres actives à {{place}} se disent en télétravail, comptées le {{day}}. Chacune est lue dans le système de recrutement qui l'a publiée, et vous postulez sur le site de l'employeur.",
+        "byCity": "Emplois en télétravail par ville"
+      },
+      "entryLevel": {
+        "seoTitle": "Emplois débutants à {{place}}",
+        "seoTitleCount": "{{n}} emplois débutants à {{place}}",
+        "seoDescription": "Emplois débutants à {{place}} : offres qui demandent deux ans d'expérience ou moins, ou intitulées débutant, junior, jeune diplômé ou stage.",
+        "seoDescriptionCount": "{{exact}} offres débutants actives à {{place}}, {{countsDay}} : deux ans d'expérience ou moins, ou intitulées junior, jeune diplômé ou stage.",
+        "h1": "Emplois débutants à {{place}}",
+        "countLine": "{{exact}} offres débutants actives à {{place}}, comptées le {{day}}. Chacune est lue dans le système de recrutement qui l'a publiée, et vous postulez sur le site de l'employeur.",
+        "byCity": "Emplois débutants par ville"
+      },
+      "partTime": {
+        "seoTitle": "Emplois à temps partiel à {{place}}",
+        "seoTitleCount": "{{n}} emplois à temps partiel à {{place}}",
+        "seoDescription": "Emplois à temps partiel à {{place}}, chacun une offre que le système de recrutement de l'employeur indique à temps partiel.",
+        "seoDescriptionCount": "{{exact}} offres à temps partiel actives à {{place}}, {{countsDay}}, chacune indiquée à temps partiel par le système de l'employeur.",
+        "h1": "Emplois à temps partiel à {{place}}",
+        "countLine": "{{exact}} offres à temps partiel actives à {{place}}, comptées le {{day}}. Chacune est lue dans le système de recrutement qui l'a publiée, et vous postulez sur le site de l'employeur.",
+        "byCity": "Emplois à temps partiel par ville"
+      },
+      "secondChance": {
+        "seoTitle": "Emplois chez les membres de la Second Chance Coalition à {{place}}",
+        "seoTitleCount": "{{n}} emplois chez les membres de la Second Chance Coalition à {{place}}",
+        "seoDescription": "Offres à {{place}} chez des membres de la Second Chance Business Coalition. Un engagement de l'entreprise, pas une promesse sur un poste précis.",
+        "seoDescriptionCount": "{{exact}} offres actives à {{place}} chez des membres de la Second Chance Business Coalition, {{countsDay}}. Un engagement de l'entreprise, pas une promesse sur un poste.",
+        "h1": "Emplois chez les membres de la Second Chance Business Coalition à {{place}}",
+        "countLine": "{{exact}} offres actives à {{place}} chez les membres de la coalition que nous suivons, comptées le {{day}}. Chacune est lue dans le système de recrutement qui l'a publiée, et vous postulez sur le site de l'employeur.",
+        "byCity": "Emplois chez les membres de la Second Chance Business Coalition par ville"
+      },
+      "waysIn": "Autres façons de chercher un emploi à {{city}}",
+      "allHub": "Toutes aux États-Unis : {{hub}}"
     }
   },
   "accountPage": {

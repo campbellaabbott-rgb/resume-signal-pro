@@ -42,13 +42,14 @@ import { postingEmployer, postingPagePath, postingPathParts, postingText } from 
 import { isUnreviewedTenantName } from "@/lib/company-display";
 import { count as fmtCount } from "@/lib/format";
 import LanderAlert from "@/components/jobs/LanderAlert";
+import { CITY_HUB_COMMON_EN, CITY_HUB_EN, cityHubCommonKey, cityHubKey, cityHubPagesOfCity } from "@/data/city-hub-pages";
 
 type Loaded =
   | { state: "loading" }
   | { state: "read"; read: CityRead; on: string }
   | { state: "unfiltered" }
   | { state: "failed" }
-  | { state: "baked"; page: CityPageState; read: CityRead | null; on: string | null; pairs: string[]; cities: string[]; employers: CityEmployerShown[]; townPages: string[] };
+  | { state: "baked"; page: CityPageState; read: CityRead | null; on: string | null; pairs: string[]; cities: string[]; employers: CityEmployerShown[]; townPages: string[]; hubPages: string[] };
 
 const todayUtc = () => new Date().toISOString().slice(0, 10);
 
@@ -63,7 +64,7 @@ export const resetCityPageBakedForTests = () => { bakedText = undefined; };
 
 const bakedFor = (c: CityPage | null): Loaded | null => {
   const b = c ? parseCityPageBaked(bakedScriptText(), c.path) : null;
-  return b ? { state: "baked", page: b.state, read: b.read, on: b.at, pairs: b.pairs, cities: b.cities, employers: b.employers, townPages: b.townPages ?? [] } : null;
+  return b ? { state: "baked", page: b.state, read: b.read, on: b.at, pairs: b.pairs, cities: b.cities, employers: b.employers, townPages: b.townPages ?? [], hubPages: b.hubPages ?? [] } : null;
 };
 
 function useCityRead(c: CityPage | null): Loaded {
@@ -159,6 +160,9 @@ export default function CityJobs() {
   // Round 19: this metro's town pages (on a baked load, those the bake indexed; in the app, every one).
   const townPaths = new Set(loaded.state === "baked" ? loaded.townPages : townPagesOf(page).map((x) => x.path));
   const towns = townPagesOf(page).filter((x) => townPaths.has(x.path));
+  // Round 20: this city's "<hub> jobs in <city>" pages, by the same rule.
+  const hubPaths = new Set(loaded.state === "baked" ? loaded.hubPages : cityHubPagesOfCity(page).map((x) => x.path));
+  const hubPairs = cityHubPagesOfCity(page).filter((x) => hubPaths.has(x.path));
   const head = cityBoardHead({
     place,
     t: tx,
@@ -264,6 +268,17 @@ export default function CityJobs() {
           ) : null}
           {/* NEW JOBS HERE, BY EMAIL (get-found round 32): this page's own board request, once it has answered. */}
           {state && state !== "unfiltered" ? <LanderAlert body={cityPageListBody(page)} page={page.path} fieldLabel={labelOf} className="my-6" /> : null}
+          {hubPairs.length ? (
+            <>
+              <h2 className="text-xl font-semibold">{tx(cityHubCommonKey("waysIn"), CITY_HUB_COMMON_EN.waysIn, v)}</h2>
+              <p className="text-sm">
+                {hubPairs.flatMap((x, i) => {
+                  const link = <Link key={x.path} to={x.path} className="text-primary hover:underline">{tx(cityHubKey(x.hub, "h1"), CITY_HUB_EN[x.hub.key].h1, v)}</Link>;
+                  return i ? [<span key={`s${x.path}`}> · </span>, link] : [link];
+                })}
+              </p>
+            </>
+          ) : null}
           {towns.length ? (
             <>
               <h2 className="text-xl font-semibold">{String(t(townPageKey("nearbyTowns"), { defaultValue: TOWN_PAGE_EN.nearbyTowns, ...v }))}</h2>

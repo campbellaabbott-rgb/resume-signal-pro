@@ -35,13 +35,14 @@ import { isUnreviewedTenantName } from "@/lib/company-display";
 import { count as fmtCount } from "@/lib/format";
 import LanderAlert from "@/components/jobs/LanderAlert";
 import { CITY_PAGES, CITY_PAGE_EN, cityPageKey } from "@/data/city-pages";
+import { CITY_HUB_EN, cityHubKey, cityHubPagesOfHub } from "@/data/city-hub-pages";
 
 type Loaded =
   | { state: "loading" }
   | { state: "read"; read: DemandHubRead; on: string }
   | { state: "unfiltered" }
   | { state: "failed" }
-  | { state: "baked"; page: DemandHubState; read: DemandHubRead | null; on: string | null; cities?: string[] };
+  | { state: "baked"; page: DemandHubState; read: DemandHubRead | null; on: string | null; cities?: string[]; cityHubs?: string[] };
 
 const todayUtc = () => new Date().toISOString().slice(0, 10);
 
@@ -56,7 +57,7 @@ export const resetDemandHubBakedForTests = () => { bakedText = undefined; };
 
 const bakedFor = (hub: DemandHub | null): Loaded | null => {
   const b = hub ? parseDemandHubBaked(bakedScriptText(), hub.path) : null;
-  return b ? { state: "baked", page: b.state, read: b.read, on: b.at, ...(b.cities ? { cities: b.cities } : {}) } : null;
+  return b ? { state: "baked", page: b.state, read: b.read, on: b.at, ...(b.cities ? { cities: b.cities } : {}), ...(b.cityHubs ? { cityHubs: b.cityHubs } : {}) } : null;
 };
 
 function useDemandHubRead(hub: DemandHub | null): Loaded {
@@ -139,6 +140,10 @@ export default function DemandHubJobs({ slug }: { slug: string }) {
   // carries no list and links none; in the app, every one.
   const cityKeep = loaded.state === "baked" ? new Set(loaded.cities ?? []) : null;
   const cities = CITY_PAGES.filter((cp) => !cityKeep || cityKeep.has(cp.path));
+  // This hub's "<hub> jobs in <city>" pages (get-found round 20), by the same rule.
+  const pairKeep = loaded.state === "baked" ? new Set(loaded.cityHubs ?? []) : null;
+  const pairs = cityHubPagesOfHub(hub).filter((p) => !pairKeep || pairKeep.has(p.path));
+  const pairWords = CITY_HUB_EN[hub.key];
   const checked = SECOND_CHANCE_LIST.checked;
 
   return (
@@ -197,6 +202,17 @@ export default function DemandHubJobs({ slug }: { slug: string }) {
               return i ? [<span key={`s${h.path}`}> · </span>, link] : [link];
             })}
           </p>
+          {pairs.length && pairWords ? (
+            <>
+              <h2 className="text-xl font-semibold">{tx(cityHubKey(hub, "byCity"), pairWords.byCity)}</h2>
+              <p className="text-sm">
+                {pairs.flatMap((p, i) => {
+                  const link = <Link key={p.path} to={p.path} className="text-primary hover:underline">{tx(cityHubKey(hub, "h1"), pairWords.h1, { place: `${p.metro.city}, ${p.metro.state}` })}</Link>;
+                  return i ? [<span key={`s${p.path}`}> · </span>, link] : [link];
+                })}
+              </p>
+            </>
+          ) : null}
           {cities.length ? (
             <>
               <h2 className="text-xl font-semibold">{tx(cityPageKey("byCity"), CITY_PAGE_EN.byCity)}</h2>

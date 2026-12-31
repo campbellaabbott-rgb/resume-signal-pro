@@ -4799,6 +4799,46 @@
       "nearbyTowns": "Orte bei {{city}}",
       "otherTowns": "Weitere Orte bei {{city}}",
       "zipNote": "{{n}} davon nennen nur eine Postleitzahl (ZIP): Jede wird nach der ZIP-Orts-Tabelle 2020 des US Census Bureau {{place}} zugeordnet."
+    },
+    "cityHubPage": {
+      "remote": {
+        "seoTitle": "Remote-Jobs in {{place}}",
+        "seoTitleCount": "{{n}} Remote-Jobs in {{place}}",
+        "seoDescription": "Remote-Jobs bei Arbeitgebern in {{place}}, jede eine Stellenanzeige, die sich als remote ausweist, gelesen aus dem Bewerbersystem, das sie veröffentlicht hat.",
+        "seoDescriptionCount": "{{exact}} aktive Remote-Stellen bei Arbeitgebern in {{place}}, {{countsDay}}, jede eine Anzeige, die sich als remote ausweist.",
+        "h1": "Remote-Jobs in {{place}}",
+        "countLine": "{{exact}} aktive Stellen in {{place}} weisen sich als remote aus, gezählt am {{day}}. Jede wird aus dem Bewerbersystem gelesen, das sie veröffentlicht hat, und Sie bewerben sich auf der Seite des Arbeitgebers.",
+        "byCity": "Remote-Jobs nach Stadt"
+      },
+      "entryLevel": {
+        "seoTitle": "Einstiegsjobs in {{place}}",
+        "seoTitleCount": "{{n}} Einstiegsjobs in {{place}}",
+        "seoDescription": "Einstiegsjobs in {{place}}: Anzeigen, die zwei Jahre Erfahrung oder weniger verlangen oder als Einstieg, Junior, Absolvent oder Praktikum betitelt sind.",
+        "seoDescriptionCount": "{{exact}} aktive Einstiegsstellen in {{place}}, {{countsDay}}: zwei Jahre Erfahrung oder weniger, oder als Junior, Absolvent oder Praktikum betitelt.",
+        "h1": "Einstiegsjobs in {{place}}",
+        "countLine": "{{exact}} aktive Einstiegsstellen in {{place}}, gezählt am {{day}}. Jede wird aus dem Bewerbersystem gelesen, das sie veröffentlicht hat, und Sie bewerben sich auf der Seite des Arbeitgebers.",
+        "byCity": "Einstiegsjobs nach Stadt"
+      },
+      "partTime": {
+        "seoTitle": "Teilzeitjobs in {{place}}",
+        "seoTitleCount": "{{n}} Teilzeitjobs in {{place}}",
+        "seoDescription": "Teilzeitjobs in {{place}}, jede eine Anzeige, die das Bewerbersystem des Arbeitgebers als Teilzeit führt. Bewerbung auf der Seite des Arbeitgebers.",
+        "seoDescriptionCount": "{{exact}} aktive Teilzeitstellen in {{place}}, {{countsDay}}, jede vom Bewerbersystem des Arbeitgebers als Teilzeit geführt.",
+        "h1": "Teilzeitjobs in {{place}}",
+        "countLine": "{{exact}} aktive Teilzeitstellen in {{place}}, gezählt am {{day}}. Jede wird aus dem Bewerbersystem gelesen, das sie veröffentlicht hat, und Sie bewerben sich auf der Seite des Arbeitgebers.",
+        "byCity": "Teilzeitjobs nach Stadt"
+      },
+      "secondChance": {
+        "seoTitle": "Jobs bei Mitgliedern der Second Chance Coalition in {{place}}",
+        "seoTitleCount": "{{n}} Jobs bei Mitgliedern der Second Chance Coalition in {{place}}",
+        "seoDescription": "Offene Stellen in {{place}} bei Mitgliedern der Second Chance Business Coalition. Eine Verpflichtung des Unternehmens, kein Versprechen zu einer einzelnen Stelle.",
+        "seoDescriptionCount": "{{exact}} aktive Stellen in {{place}} bei Mitgliedern der Second Chance Business Coalition, {{countsDay}}. Eine Unternehmensverpflichtung, kein Versprechen zu einer Stelle.",
+        "h1": "Jobs bei Mitgliedern der Second Chance Business Coalition in {{place}}",
+        "countLine": "{{exact}} aktive Stellen in {{place}} bei den Mitgliedern der Koalition, die wir führen, gezählt am {{day}}. Jede wird aus dem Bewerbersystem gelesen, das sie veröffentlicht hat, und Sie bewerben sich auf der Seite des Arbeitgebers.",
+        "byCity": "Jobs bei Mitgliedern der Second Chance Business Coalition nach Stadt"
+      },
+      "waysIn": "Weitere Wege, Jobs in {{city}} zu suchen",
+      "allHub": "Alle in den USA: {{hub}}"
     }
   },
   "accountPage": {

@@ -4799,6 +4799,46 @@
       "nearbyTowns": "Mga bayan malapit sa {{city}}",
       "otherTowns": "Iba pang bayan malapit sa {{city}}",
       "zipNote": "{{n}} sa mga ito ay ZIP code lang ang nakasaad: bawat isa ay inilagay sa {{place}} ayon sa 2020 ZIP-to-place table ng US Census Bureau."
+    },
+    "cityHubPage": {
+      "remote": {
+        "seoTitle": "Mga remote na trabaho sa {{place}}",
+        "seoTitleCount": "{{n}} remote na trabaho sa {{place}}",
+        "seoDescription": "Mga remote na trabaho sa mga employer sa {{place}}, bawat isa ay posting na nagsasabing remote ito, binasa mula sa hiring system na naglathala nito.",
+        "seoDescriptionCount": "{{exact}} aktibong remote na posting sa mga employer sa {{place}}, {{countsDay}}, bawat isa ay nagsasabing remote ito.",
+        "h1": "Mga remote na trabaho sa {{place}}",
+        "countLine": "{{exact}} aktibong posting sa {{place}} ang nagsasabing remote sila, binilang noong {{day}}. Bawat isa ay binasa mula sa hiring system na naglathala nito, at mag-a-apply ka sa sariling site ng employer.",
+        "byCity": "Mga remote na trabaho ayon sa lungsod"
+      },
+      "entryLevel": {
+        "seoTitle": "Mga entry-level na trabaho sa {{place}}",
+        "seoTitleCount": "{{n}} entry-level na trabaho sa {{place}}",
+        "seoDescription": "Mga entry-level na trabaho sa {{place}}: mga posting na humihingi ng dalawang taong karanasan o mas kaunti, o may titulong entry level, junior, graduate o intern.",
+        "seoDescriptionCount": "{{exact}} aktibong entry-level na posting sa {{place}}, {{countsDay}}: dalawang taong karanasan o mas kaunti, o junior, graduate o intern.",
+        "h1": "Mga entry-level na trabaho sa {{place}}",
+        "countLine": "{{exact}} aktibong entry-level na posting sa {{place}}, binilang noong {{day}}. Bawat isa ay binasa mula sa hiring system na naglathala nito, at mag-a-apply ka sa sariling site ng employer.",
+        "byCity": "Mga entry-level na trabaho ayon sa lungsod"
+      },
+      "partTime": {
+        "seoTitle": "Mga part-time na trabaho sa {{place}}",
+        "seoTitleCount": "{{n}} part-time na trabaho sa {{place}}",
+        "seoDescription": "Mga part-time na trabaho sa {{place}}, bawat isa ay posting na nakalista bilang part-time sa sariling hiring system ng employer.",
+        "seoDescriptionCount": "{{exact}} aktibong part-time na posting sa {{place}}, {{countsDay}}, bawat isa ay part-time ayon sa sariling hiring system ng employer.",
+        "h1": "Mga part-time na trabaho sa {{place}}",
+        "countLine": "{{exact}} aktibong part-time na posting sa {{place}}, binilang noong {{day}}. Bawat isa ay binasa mula sa hiring system na naglathala nito, at mag-a-apply ka sa sariling site ng employer.",
+        "byCity": "Mga part-time na trabaho ayon sa lungsod"
+      },
+      "secondChance": {
+        "seoTitle": "Mga trabaho sa mga miyembro ng Second Chance Coalition sa {{place}}",
+        "seoTitleCount": "{{n}} trabaho sa mga miyembro ng Second Chance Coalition sa {{place}}",
+        "seoDescription": "Mga bukas na trabaho sa {{place}} sa mga miyembro ng Second Chance Business Coalition. Pangako ng kumpanya, hindi pangako tungkol sa isang trabaho.",
+        "seoDescriptionCount": "{{exact}} aktibong posting sa {{place}} sa mga miyembro ng Second Chance Business Coalition, {{countsDay}}. Pangako ng kumpanya, hindi tungkol sa isang trabaho.",
+        "h1": "Mga trabaho sa mga miyembro ng Second Chance Business Coalition sa {{place}}",
+        "countLine": "{{exact}} aktibong posting sa {{place}} sa mga miyembro ng koalisyon na dala namin, binilang noong {{day}}. Bawat isa ay binasa mula sa hiring system na naglathala nito, at mag-a-apply ka sa sariling site ng employer.",
+        "byCity": "Mga trabaho sa mga miyembro ng Second Chance Business Coalition ayon sa lungsod"
+      },
+      "waysIn": "Iba pang paraan ng paghahanap ng trabaho sa {{city}}",
+      "allHub": "Lahat sa US: {{hub}}"
     }
   },
   "accountPage": {

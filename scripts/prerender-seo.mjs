@@ -931,6 +931,7 @@ export { cityBoardHead, demandHubBoardHead, fieldBoardHead, fieldCityBoardHead, 
 export { CITY_PAGES, CITY_PAGE_EN, CITY_PAGE_READS, CITY_PAGE_READS_PER_CITY, CITY_PAGE_MIN_OPENINGS, CITY_PAGE_MIN_ROWS, cityAnswerUnfiltered, cityCountText, cityFieldPairs, cityFieldSearchHref, cityPageBakedScript, cityPageFacetBody, cityPageForMetro, cityPageKey, cityPageListBody, cityPageRouteArmed, cityPageSearchHref, cityPageSiblings, cityPageState, cityReadFrom, cityReadOrder, nextCityCache } from "../src/data/city-pages";
 export { CITY_PAGE_MAX_AGE_DAYS, cityZipOnlyPlace } from "../src/data/city-pages";
 export { TOWN_PAGES, TOWN_PAGE_EN, TOWN_PAGE_READS, TOWN_PAGE_READS_PER_TOWN, TOWN_PAGE_MAX_SHARED, townPageBakedScript, townPageKey, townPageRouteArmed, townPageSiblings, townPageState, townPagePrintable, townPagesOf, townSharedWithMetro } from "../src/data/town-pages";
+export { CITY_HUB_PAGES, CITY_HUB_HUBS, CITY_HUB_EN, CITY_HUB_COMMON_EN, CITY_HUB_READS, CITY_HUB_READS_PER_PAGE, CITY_HUB_MIN_OPENINGS, CITY_HUB_MIN_ROWS, CITY_HUB_MIN_EMPLOYERS, CITY_HUB_MAX_SHARED, cityHubAnswerUnfiltered, cityHubCommonKey, cityHubKey, cityHubListBody, cityHubPageBakedScript, cityHubPagePrintable, cityHubPagesOfCity, cityHubPagesOfHub, cityHubReadFrom, cityHubRouteArmed, cityHubSameCity, cityHubSameHub, cityHubStates } from "../src/data/city-hub-pages";
 export { parseZipTable } from "../src/lib/zip-place/index";
 export { PLACES as ZIP_PLACE_NAMES, ZIPS as ZIP_PLACE_ZIPS } from "../src/lib/zip-place/us-zip-places";
 export { FIELD_CITY_PAIRS, FIELD_CITY_READS, FIELD_CITY_MIN_OPENINGS, FIELD_CITY_MIN_ROWS, fieldCityBoardBody, fieldCityPairForPosting, fieldCityPlace, postingFieldCityScript, fieldCityReadFrom, fieldCityBakedScript, fieldCityReadOrder, fieldCityRouteArmed, fieldCitySearchHref, fieldCitySiblings, fieldCityState, nextFieldCityCache } from "../src/data/field-city-landers";
@@ -1060,12 +1061,18 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
   // a bake, each one list read and one field-count read, src/data/
   // town-pages.ts; all 12 towns within two bakes), taken from the posting
   // block's share (581 -> 569), so the ceiling stays 750.
+  //
+  // THE CITY x HUB PAGES' SHARE (get-found round 20): CITY_HUB_READS (13: half
+  // the 26 pairs a bake, each one list read, src/data/city-hub-pages.ts; every
+  // pair within two bakes), taken from the posting block's share (569 -> 556),
+  // so the ceiling stays 750.
   const BAKE_BOARD_CALL_BUDGET = 750;
-  const boardBudget = callBudget(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS - D.FIELD_CITY_READS - D.DEMAND_HUB_READS - D.CITY_PAGE_READS - D.TOWN_PAGE_READS);
+  const boardBudget = callBudget(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS - D.FIELD_CITY_READS - D.DEMAND_HUB_READS - D.CITY_PAGE_READS - D.TOWN_PAGE_READS - D.CITY_HUB_READS);
   const fieldCityBudget = callBudget(D.FIELD_CITY_READS);
   const demandHubBudget = callBudget(D.DEMAND_HUB_READS);
   const cityPageBudget = callBudget(D.CITY_PAGE_READS);
   const townPageBudget = callBudget(D.TOWN_PAGE_READS);
+  const cityHubBudget = callBudget(D.CITY_HUB_READS);
   const openingsBudget = callBudget(LANDER_OPENINGS_READS);
   // The employer pages' one batched growth read (readLanderGrowth) is taken
   // from boardBudget HERE, before the posting block can spend it, so it is
@@ -3707,6 +3714,12 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
   let fieldCityCache = ledgerIn && ledgerIn.fieldCities && typeof ledgerIn.fieldCities === "object" ? ledgerIn.fieldCities : {};
   /** Each demand hub's last board read, carried in the ledger (get-found round 6). */
   let demandHubCache = ledgerIn && ledgerIn.demandHubs && typeof ledgerIn.demandHubs === "object" ? ledgerIn.demandHubs : {};
+  /** Each city x hub page's last board read, carried in the ledger (get-found round 20). */
+  let cityHubCache = ledgerIn && ledgerIn.cityHubPages && typeof ledgerIn.cityHubPages === "object" ? ledgerIn.cityHubPages : {};
+  /** Every city x hub page path that clears its bar this bake: the only pairs any page links. */
+  const cityHubIndexedPaths = new Set();
+  /** The city x hub reads and states, made in the demand hubs block (it reads them after the national hubs). */
+  let cityHubRun = { armedPairs: [], reads: new Map(), order: [], unread: 0, calls: 0, refused: false, refusedBefore: null, states: { indexed: 0, thin: 0, stale: 0, uncounted: 0, unfiltered: 0, duplicate: 0, unlinked: 0 }, unfiltered: new Set(), stateOf: new Map() };
   // (cityPageCache, each city page's last board read, is declared with the city reads above the shell: get-found round 18.)
   /** Every posting path this bake accounted for and its state, published as the ledger. */
   const postingLedger = {};
@@ -5514,6 +5527,68 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
         } catch { unread++; }
       }
       if (armedHubs.length) demandHubCache = D.nextDemandHubCache(demandHubCache, reads, unfiltered, TODAY);
+      // "<HUB> JOBS IN <CITY>" (get-found round 20): THE READS AND THE STATES,
+      // here, after the national hubs' reads and before any hub page or city
+      // page is written, because each national hub lists its indexed city
+      // pairs, each metro page lists its own, and a pair is indexed only while
+      // both of those pages are indexed in this bake and at most
+      // CITY_HUB_MAX_SHARED of its rows are on either (cityHubStates). Each pair
+      // is one board read: the city page's own list request with the hub's
+      // filter (cityHubListBody), at most CITY_HUB_READS a bake from
+      // cityHubBudget, the longest since read first, the rest carried in the
+      // ledger. A 429 anywhere earlier in this bake asks nothing here, and a
+      // 429 here stops every later block. A hub's pairs are read and written
+      // only once src/App.tsx routes CityHubJobs at "/jobs/<hub>/:city", the
+      // national hub is written and the city pages are armed.
+      cityHubRun = await (async () => {
+        const armedPairs = cityPageRun.armed ? D.CITY_HUB_PAGES.filter((p) => armedHubs.includes(p.hub) && D.cityHubRouteArmed(appSourceH, p.hub)) : [];
+        const readsP = new Map();
+        const triedP = new Set();
+        const unfilteredP = new Set();
+        let unreadP = 0;
+        let callsP = 0;
+        const refusedBeforeP = boardRefusal.by;
+        let refusedP = refusedBeforeP !== null;
+        // One board call, counted: null when the budget refuses it or the board
+        // refuses (a 429 stops every later ask: the board said no, and no client is switched).
+        const askPair = async (body) => {
+          if (refusedP || boardRefusal.by || !cityHubBudget.take()) return null;
+          callsP++;
+          const r = await fetch(`${supaUrl8}/functions/v1/job-board`, {
+            method: "POST",
+            headers: { apikey: supaKey8, Authorization: `Bearer ${supaKey8}`, "Content-Type": "application/json", "x-rb-budget": "build" },
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(20000),
+          });
+          if (r.status === 429) refusedP = true;
+          noteBoardStatus(r.status, "the city x hub page reads");
+          let j = null;
+          try { j = await r.json(); } catch { j = null; }
+          return { status: r.status, body: j };
+        };
+        const orderP = armedPairs.length && supaUrl8 && supaKey8 ? D.cityReadOrder(cityHubCache, Math.floor(D.CITY_HUB_READS / D.CITY_HUB_READS_PER_PAGE), armedPairs) : [];
+        for (const pair of orderP) {
+          if (refusedP || boardRefusal.by) { unreadP++; continue; }
+          try {
+            const list = await askPair(D.cityHubListBody(pair));
+            if (!list) { unreadP++; continue; }
+            if (D.cityHubAnswerUnfiltered(pair, list.status, list.body)) { unfilteredP.add(pair.path); continue; }
+            if (list.status !== 200 || !Array.isArray(list.body?.jobs)) { unreadP++; triedP.add(pair.path); continue; }
+            const read = D.cityHubReadFrom(pair, list.status, list.body, D.postingPagePath, zipPlaceOf);
+            if (read) readsP.set(pair.path, read);
+            else { unreadP++; triedP.add(pair.path); }
+          } catch { unreadP++; triedP.add(pair.path); }
+        }
+        if (armedPairs.length) cityHubCache = D.nextCityCache(cityHubCache, readsP, TODAY, triedP, unfilteredP, D.CITY_HUB_PAGES);
+        const hubIndexed = (h) => armedHubs.includes(h) && D.demandHubState(demandHubCache[h.path] ?? null, TODAY) === "indexed";
+        const rowsOf = (e) => (Array.isArray(e?.rows) ? e.rows : []);
+        const stateOfP = armedPairs.length
+          ? D.cityHubStates(cityHubCache, TODAY, (p) => ({ cityIndexed: cityIndexedPaths.has(p.city.path), hubIndexed: hubIndexed(p.hub), cityRows: rowsOf(cityPageCache[p.city.path]), hubRows: rowsOf(demandHubCache[p.hub.path]) }), armedPairs)
+          : new Map();
+        const statesP = { indexed: 0, thin: 0, stale: 0, uncounted: 0, unfiltered: 0, duplicate: 0, unlinked: 0 };
+        for (const [path, st] of stateOfP) { statesP[st]++; if (st === "indexed") cityHubIndexedPaths.add(path); }
+        return { armedPairs, reads: readsP, order: orderP, unread: unreadP, calls: callsP, refused: refusedP, refusedBefore: refusedBeforeP, states: statesP, unfiltered: unfilteredP, stateOf: stateOfP };
+      })();
       const fmtH = (n) => Number(n).toLocaleString("en-US");
       const statesH = { indexed: 0, thin: 0, stale: 0, uncounted: 0, unfiltered: 0 };
       const crumbBoard = enT("jobsPage.cityLanderCrumbBoard", "Job board", {});
@@ -5579,13 +5654,19 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
           ? `<h2>${esc(enT(D.cityPageKey("byCity"), D.CITY_PAGE_EN.byCity, {}))}</h2>
           <p>${hubCities.map((c) => `<a href="${c.path}">${esc(enT(D.cityPageKey("h1"), D.CITY_PAGE_EN.h1, { place: `${c.metro.city}, ${c.metro.state}` }))}</a>`).join(" · ")}</p>`
           : "";
+        // Round 20: this hub's city pairs that cleared their bar in this bake.
+        const hubPairs = D.cityHubPagesOfHub(hub).filter((p) => cityHubIndexedPaths.has(p.path));
+        const hubPairsHtml = hubPairs.length
+          ? `<h2>${esc(enT(D.cityHubKey(hub, "byCity"), D.CITY_HUB_EN[hub.key].byCity, {}))}</h2>
+          <p>${hubPairs.map((p) => `<a href="${p.path}">${esc(enT(D.cityHubKey(hub, "h1"), D.CITY_HUB_EN[hub.key].h1, { place: `${p.metro.city}, ${p.metro.state}` }))}</a>`).join(" · ")}</p>`
+          : "";
         const h1 = wT("h1");
         write({
           path: hub.path,
           title: head.title,
           description: head.description,
           ...(state === "indexed" ? {} : { robots: "noindex, follow" }),
-          headData: D.demandHubBakedScript({ path: hub.path, state, at: printable ? entry.at : null, read: printable ? { total: entry.total, atLeast: entry.atLeast === true, rows: entry.rows, coverage: typeof entry.coverage === "number" ? entry.coverage : null, coverageOn: typeof entry.coverageOn === "string" ? entry.coverageOn : null } : null, cities: hubCities.map((c) => c.path) }),
+          headData: D.demandHubBakedScript({ path: hub.path, state, at: printable ? entry.at : null, read: printable ? { total: entry.total, atLeast: entry.atLeast === true, rows: entry.rows, coverage: typeof entry.coverage === "number" ? entry.coverage : null, coverageOn: typeof entry.coverageOn === "string" ? entry.coverageOn : null } : null, cities: hubCities.map((c) => c.path), cityHubs: hubPairs.map((p) => p.path) }),
           content: `
           ${breadcrumbNav([{ name: crumbBoard, href: "/jobs" }, { name: h1 }])}
           <h1>${esc(h1)}</h1>
@@ -5599,6 +5680,7 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
           ${extraP}
           <h2>${esc(cT("other"))}</h2>
           <p>${sib}</p>
+          ${hubPairsHtml}
           ${hubCitiesHtml}
         `,
           jsonLd: [
@@ -5729,6 +5811,12 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
           ? `<h2>${esc(enT(D.townPageKey("nearbyTowns"), D.TOWN_PAGE_EN.nearbyTowns, v))}</h2>
           <p>${townsHere.map((t) => `<a href="${t.path}">${esc(cW("h1", { place: `${t.metro.city}, ${t.metro.state}` }))}</a>`).join(" · ")}</p>`
           : "";
+        // Round 20: this city's "<hub> jobs in <city>" pages that cleared their bar in this bake.
+        const hubPairsHere = D.cityHubPagesOfCity(city).filter((p) => cityHubIndexedPaths.has(p.path));
+        const hubPairsHtml = hubPairsHere.length
+          ? `<h2>${esc(enT(D.cityHubCommonKey("waysIn"), D.CITY_HUB_COMMON_EN.waysIn, v))}</h2>
+          <p>${hubPairsHere.map((p) => `<a href="${p.path}">${esc(enT(D.cityHubKey(p.hub, "h1"), D.CITY_HUB_EN[p.hub.key].h1, v))}</a>`).join(" · ")}</p>`
+          : "";
         const citiesHtml = cities.length
           ? `<h2>${esc(cW("otherCities"))}</h2>
           <p>${cities.map((c) => `<a href="${c.path}">${esc(cW("h1", { place: `${c.metro.city}, ${c.metro.state}` }))}</a>`).join(" · ")}</p>`
@@ -5751,6 +5839,7 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
             cities: cities.map((c) => c.path),
             employers,
             townPages: townsHere.map((t) => t.path),
+            hubPages: hubPairsHere.map((p) => p.path),
           }),
           content: `
           ${breadcrumbNav([{ name: crumbBoard, href: "/jobs" }, { name: crumb }])}
@@ -5763,6 +5852,7 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
           ${employersHtml}
           ${list}
           ${searchP}
+          ${hubPairsHtml}
           ${townsHtml}
           ${citiesHtml}
         `,
@@ -5922,6 +6012,156 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
       }
       if (unfiltered.size) console.warn(`[prerender-seo] WARN town pages: the board did not confirm the place for ${[...unfiltered].join(", ")}, so those pages list nothing and are noindex`);
       console.log(`[prerender-seo] town pages: ${armed ? `${D.TOWN_PAGES.length} written, ${states.indexed} indexed (the city bar on the town's own read, its metro's page indexed, at most ${Math.round(D.TOWN_PAGE_MAX_SHARED * 100)}% of its rows on that page), ${states.thin} below the bar, ${states.duplicate} too like their metro, ${states.unlinked} with their metro not indexed, ${states.stale} stale, ${states.uncounted} never counted, ${states.unfiltered} place not confirmed (noindex, off the sitemap); read ${reads.size} of ${order.length} asked in ${calls} board call(s) of ${D.TOWN_PAGE_READS} (${unread} unread${refusedBefore ? `, the board refused ${refusedBefore} with 429 earlier in this bake, so none was asked` : refused ? ", the board refused with 429 and the rest were not asked" : ""})` : "NOT WRITTEN: src/App.tsx does not route TownJobs at /jobs/in/:city/:town (or CityJobs at /jobs/in/:city) yet, so no read was made and the ledger's counts are carried unchanged"}`);
+    }
+
+    // "<HUB> JOBS IN <CITY>" (get-found round 20, 2026-12-31): /jobs/<hub>/<city>
+    // for each pair of src/data/city-hub-pages.ts, from the reads made in the
+    // demand hubs block (cityHubRun) and carried in the ledger for 7 days.
+    // Indexed only when its own read clears its bar, its metro's city page and
+    // its national hub are indexed in this bake and at most
+    // CITY_HUB_MAX_SHARED of its rows are on either, or on a bigger pair of the
+    // same city (cityHubStates); otherwise noindex, off the sitemap and linked
+    // from no page. It links up to both, to the same city's other pairs and to
+    // the same hub's other cities. The words are the city pages'
+    // jobsPage.cityPage.* keys, the hub's jobsPage.hubs.<key>.means and its
+    // own jobsPage.cityHubPage.<key>.* keys, the ones the React page prints.
+    {
+      const { armedPairs, reads, order, unread, calls, refused, refusedBefore, states, unfiltered, stateOf } = cityHubRun;
+      const fmtP = (n) => Number(n).toLocaleString("en-US");
+      const cW = (leaf, vars = {}) => enT(D.cityPageKey(leaf), D.CITY_PAGE_EN[leaf], vars);
+      const crumbBoard = enT("jobsPage.cityLanderCrumbBoard", "Job board", {});
+      for (const pair of armedPairs) {
+        const hub = pair.hub;
+        const en = D.CITY_HUB_EN[hub.key];
+        const pW = (leaf, vars = {}) => enT(D.cityHubKey(hub, leaf), en[leaf], vars);
+        const hW = (leaf, vars = {}) => enT(D.demandHubKey(hub, leaf), D.DEMAND_HUB_EN[hub.key][leaf], vars);
+        const entry = cityHubCache[pair.path] ?? null;
+        const state = stateOf.get(pair.path) ?? "uncounted";
+        const place = `${pair.metro.city}, ${pair.metro.state}`;
+        const v = { place, city: pair.metro.city };
+        const printable = D.cityHubPagePrintable(state);
+        const rows = printable ? entry.rows : [];
+        const exact = printable ? D.cityCountText({ total: entry.total, atLeast: entry.atLeast === true }, fmtP) : null;
+        const day = printable ? entry.at : null;
+        // Up to its metro and its national hub (each only when indexed in this bake), across to the indexed pairs.
+        const cityLinked = cityIndexedPaths.has(pair.city.path) ? pair.city : null;
+        const hubLinked = D.demandHubState(demandHubCache[hub.path] ?? null, TODAY) === "indexed" ? hub : null;
+        const sameCity = D.cityHubSameCity(pair).filter((x) => cityHubIndexedPaths.has(x.path));
+        const sameHub = D.cityHubSameHub(pair).filter((x) => cityHubIndexedPaths.has(x.path));
+        const employers = printable && Array.isArray(entry.employers)
+          ? entry.employers.flatMap((e) => {
+            if (!e || typeof e.token !== "string" || !e.token || typeof e.n !== "number") return [];
+            const l = landerFor(e.token);
+            const name = l?.name ?? (typeof e.name === "string" ? e.name : "");
+            if (!name || D.isUnreviewedTenantName(e.token, name)) return [];
+            return [{ name, n: e.n, href: l ? l.href : `/jobs?company=${encodeURIComponent(e.token)}`, follow: !!l }];
+          })
+          : [];
+        const margined = state === "indexed" && !entry.atLeast ? plusClaim(entry.total, entry.total >= 1000 ? 100 : 10) : null;
+        const head = D.cityBoardHead({
+          place,
+          t: enT,
+          keys: `jobsPage.cityHubPage.${hub.key}`,
+          defaults: { ...en, seoTitleFields: en.seoTitleCount },
+          n: state === "indexed" ? (entry.atLeast ? exact : margined && !margined.startsWith("0+") ? margined : null) : null,
+          exact: state === "indexed" ? exact : null,
+          countsDay: state === "indexed" ? cW("counted", { day }) : null,
+          fields: null,
+        });
+        const rowLi = (r) => {
+          const nm = D.postingEmployer({ id: r.id, token: r.token ?? null, company: r.company });
+          const tok = r.token ?? D.postingPathParts(r.id)?.token ?? null;
+          const employer = nm && !D.isUnreviewedTenantName(tok, nm) ? nm : "";
+          const placeText = r.place ? D.postingText(r.place) : "";
+          const tail = [employer, placeText].filter(Boolean).join(", ");
+          const posted = r.postedOn ? ` · ${esc(cW("posted", { day: r.postedOn }))}` : "";
+          return `<li><a href="${D.postingPagePath(r.id)}" rel="nofollow">${esc(D.postingText(r.title))}</a>${tail ? ` — ${esc(tail)}` : ""}${posted}</li>`;
+        };
+        const lead = state === "unfiltered"
+          ? enT(D.demandHubCommonKey("unfiltered"), D.DEMAND_HUB_COMMON_EN.unfiltered, {})
+          : state === "indexed"
+            ? pW("countLine", { ...v, exact, day })
+            : printable
+              ? cW("thin", { ...v, exact, day })
+              : cW("uncounted", v);
+        const floorP = printable && entry.atLeast ? `<p>${esc(cW("floor", { exact }))}</p>` : "";
+        const towns = printable && Array.isArray(entry.towns) && entry.towns.length
+          ? `<p>${esc(cW("towns", { ...v, towns: entry.towns.join(", ") }))}</p>`
+          : "";
+        // The hub's own sentence of what its filter means (second chance: the company's commitment, never a promise about one job).
+        const meansP = `<p>${esc(hW("means", { checked: D.SECOND_CHANCE_LIST.checked }))}</p>`;
+        const membersP = hub.slug === "second-chance" ? `<p>${esc(enT(D.demandHubCommonKey("employers"), D.DEMAND_HUB_COMMON_EN.employers, { names: D.SECOND_CHANCE_EMPLOYER_NAMES.join(", ") }))}</p>` : "";
+        const sampled = printable ? (typeof entry.sampled === "number" ? entry.sampled : rows.length) : 0;
+        const employersHtml = employers.length
+          ? `<h2>${esc(cW("employers", { sampled: fmtP(sampled) }))}</h2>
+          <ul>${employers.map((e) => `<li><a href="${esc(e.href)}"${e.follow ? "" : ' rel="nofollow"'}>${esc(cW("employerItem", { name: e.name, n: fmtP(e.n) }))}</a></li>`).join("")}</ul>`
+          : "";
+        const list = rows.length
+          ? `<h2>${esc(state === "indexed" ? cW("newest", { shown: fmtP(rows.length) }) : cW("matched"))}</h2>
+          <ul>${rows.map(rowLi).join("")}</ul>`
+          : "";
+        const ups = [
+          ...(cityLinked ? [`<a href="${cityLinked.path}">${esc(cW("allInCity", { place }))}</a>`] : []),
+          ...(hubLinked ? [`<a href="${hubLinked.path}">${esc(enT(D.cityHubCommonKey("allHub"), D.CITY_HUB_COMMON_EN.allHub, { hub: hW("h1") }))}</a>`] : []),
+        ];
+        const upsP = ups.length ? `<p>${ups.join(" · ")}</p>` : "";
+        const sameCityHtml = sameCity.length
+          ? `<h2>${esc(enT(D.cityHubCommonKey("waysIn"), D.CITY_HUB_COMMON_EN.waysIn, v))}</h2>
+          <p>${sameCity.map((x) => `<a href="${x.path}">${esc(enT(D.cityHubKey(x.hub, "h1"), D.CITY_HUB_EN[x.hub.key].h1, v))}</a>`).join(" · ")}</p>`
+          : "";
+        const sameHubHtml = sameHub.length
+          ? `<h2>${esc(pW("byCity"))}</h2>
+          <p>${sameHub.map((x) => `<a href="${x.path}">${esc(pW("h1", { place: `${x.metro.city}, ${x.metro.state}` }))}</a>`).join(" · ")}</p>`
+          : "";
+        const h1 = pW("h1", v);
+        const cityCrumb = cW("crumb", v);
+        const trail = [{ name: crumbBoard, href: "/jobs" }, ...(cityLinked ? [{ name: cityCrumb, href: cityLinked.path }] : []), { name: h1 }];
+        write({
+          path: pair.path,
+          title: head.title,
+          description: head.description,
+          ...(state === "indexed" ? {} : { robots: "noindex, follow" }),
+          headData: D.cityHubPageBakedScript({
+            path: pair.path,
+            state,
+            at: printable ? entry.at : null,
+            read: printable ? { total: entry.total, atLeast: entry.atLeast === true, rows: entry.rows, towns: Array.isArray(entry.towns) ? entry.towns : [], places: [], employers: [], sampled, fields: null, fieldsOn: null } : null,
+            city: cityLinked ? cityLinked.path : null,
+            hub: hubLinked ? hubLinked.path : null,
+            sameCity: sameCity.map((x) => x.path),
+            sameHub: sameHub.map((x) => x.path),
+            employers,
+          }),
+          content: `
+          ${breadcrumbNav(trail)}
+          <h1>${esc(h1)}</h1>
+          <p>${esc(lead)}</p>
+          ${floorP}
+          ${meansP}
+          ${membersP}
+          ${towns}
+          ${employersHtml}
+          ${list}
+          ${upsP}
+          ${sameCityHtml}
+          ${sameHubHtml}
+        `,
+          jsonLd: [
+            ...(state === "indexed" ? [{
+              "@context": "https://schema.org",
+              "@type": "CollectionPage",
+              name: h1,
+              description: head.description,
+              url: `${SITE}${pair.path}`,
+              isPartOf: websiteRef(SITE),
+            }] : []),
+            breadcrumbLd([{ name: crumbBoard, path: "/jobs" }, ...(cityLinked ? [{ name: cityCrumb, path: cityLinked.path }] : []), { name: h1, path: pair.path }]),
+          ],
+        });
+      }
+      const waitingP = D.CITY_HUB_HUBS.filter((h) => !armedPairs.some((p) => p.hub === h)).map((h) => h.path);
+      if (unfiltered.size) console.warn(`[prerender-seo] WARN city x hub pages: the board did not confirm the place or apply the filter for ${[...unfiltered].join(", ")}, so those pages list nothing and are noindex`);
+      console.log(`[prerender-seo] city x hub pages: ${armedPairs.length} written, ${states.indexed} indexed (at least ${D.CITY_HUB_MIN_OPENINGS} openings here, ${D.CITY_HUB_MIN_ROWS} rows from ${D.CITY_HUB_MIN_EMPLOYERS} employers, the city page and the national hub indexed, at most ${Math.round(D.CITY_HUB_MAX_SHARED * 100)}% of rows on either or on a bigger pair of the city), ${states.thin} below the bar, ${states.duplicate} too like a page they sit under, ${states.unlinked} with their city or hub not indexed, ${states.stale} stale, ${states.uncounted} never counted, ${states.unfiltered} place or filter not confirmed (noindex, off the sitemap); read ${reads.size} of ${order.length} asked in ${calls} board call(s) of ${D.CITY_HUB_READS} (${unread} unread${refusedBefore ? `, the board refused ${refusedBefore} with 429 earlier in this bake, so none was asked` : refused ? ", the board refused with 429 and the rest were not asked" : ""})${waitingP.length ? `; NOT WRITTEN: ${waitingP.join(", ")} (no CityHubJobs route in src/App.tsx, the national hub or the city pages not written)` : ""}`);
     }
 
     // The field pages, now that the employer pages and the posting pages are known.
@@ -7584,6 +7824,7 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
       demandHubs: demandHubCache,
       cityPages: cityPageCache,
       townPages: townPageCache,
+      cityHubPages: cityHubCache,
       companies: companyLedger,
       pages: Object.fromEntries([...pageFingerprints.keys()].map((path) => {
         const d = pageDatesOf(path);
@@ -7663,8 +7904,9 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
       // Nor the "<field> jobs in <city>" pages (get-found round 5): they enter
       // and leave as their counts cross the bar, and have their own rule.
       // Nor the demand hubs (round 6), for the same reason.
-      // Nor the city pages (round 16), nor the town pages under them (round 19).
-      const standing = (u) => !u.includes(`${D.POSTING_PATH_PREFIX}/`) && !/\/jobs\/field\/[^/]+\/[^/<]+\/?$/.test(u) && !/\/jobs\/in\/[^/<]+(?:\/[^/<]+)?\/?$/.test(u) && !D.DEMAND_HUBS.some((h) => u.endsWith(h.path));
+      // Nor the city pages (round 16), nor the town pages under them (round 19),
+      // nor the city x hub pages (round 20).
+      const standing = (u) => !u.includes(`${D.POSTING_PATH_PREFIX}/`) && !/\/jobs\/field\/[^/]+\/[^/<]+\/?$/.test(u) && !/\/jobs\/in\/[^/<]+(?:\/[^/<]+)?\/?$/.test(u) && !D.DEMAND_HUBS.some((h) => u.endsWith(h.path)) && !D.CITY_HUB_PAGES.some((p) => u.endsWith(p.path));
       const prevCount = [...prev.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter(standing).length;
       const nowCount = entries.map((e) => e.path).filter(standing).length;
       if (prevCount > 0 && nowCount < prevCount * 0.8) {

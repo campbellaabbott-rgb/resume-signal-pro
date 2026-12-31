@@ -4845,6 +4845,46 @@
       "nearbyTowns": "Localidades cerca de {{city}}",
       "otherTowns": "Otras localidades cerca de {{city}}",
       "zipNote": "{{n}} de ellas indican solo un código postal (ZIP): cada una se ubica en {{place}} según la tabla de códigos ZIP y localidades de 2020 de la Oficina del Censo de EE. UU."
+    },
+    "cityHubPage": {
+      "remote": {
+        "seoTitle": "Empleos remotos en {{place}}",
+        "seoTitleCount": "{{n}} empleos remotos en {{place}}",
+        "seoDescription": "Empleos remotos en empleadores de {{place}}, cada uno una oferta que dice ser remota, leída del sistema de selección que la publicó.",
+        "seoDescriptionCount": "{{exact}} ofertas remotas activas en empleadores de {{place}}, {{countsDay}}, cada una una oferta que dice ser remota.",
+        "h1": "Empleos remotos en {{place}}",
+        "countLine": "{{exact}} ofertas activas en {{place}} dicen ser remotas, contadas el {{day}}. Cada una se lee del sistema de selección que la publicó, y usted postula en el sitio del empleador.",
+        "byCity": "Empleos remotos por ciudad"
+      },
+      "entryLevel": {
+        "seoTitle": "Empleos para principiantes en {{place}}",
+        "seoTitleCount": "{{n}} empleos para principiantes en {{place}}",
+        "seoDescription": "Empleos para principiantes en {{place}}: ofertas que piden dos años de experiencia o menos, o tituladas junior, recién graduado o prácticas.",
+        "seoDescriptionCount": "{{exact}} ofertas para principiantes activas en {{place}}, {{countsDay}}: dos años de experiencia o menos, o tituladas junior o prácticas.",
+        "h1": "Empleos para principiantes en {{place}}",
+        "countLine": "{{exact}} ofertas para principiantes activas en {{place}}, contadas el {{day}}. Cada una se lee del sistema de selección que la publicó, y usted postula en el sitio del empleador.",
+        "byCity": "Empleos para principiantes por ciudad"
+      },
+      "partTime": {
+        "seoTitle": "Empleos a tiempo parcial en {{place}}",
+        "seoTitleCount": "{{n}} empleos a tiempo parcial en {{place}}",
+        "seoDescription": "Empleos a tiempo parcial en {{place}}, cada uno una oferta que el sistema de selección del empleador indica como tiempo parcial.",
+        "seoDescriptionCount": "{{exact}} ofertas a tiempo parcial activas en {{place}}, {{countsDay}}, cada una indicada como tiempo parcial por el sistema del empleador.",
+        "h1": "Empleos a tiempo parcial en {{place}}",
+        "countLine": "{{exact}} ofertas a tiempo parcial activas en {{place}}, contadas el {{day}}. Cada una se lee del sistema de selección que la publicó, y usted postula en el sitio del empleador.",
+        "byCity": "Empleos a tiempo parcial por ciudad"
+      },
+      "secondChance": {
+        "seoTitle": "Empleos en miembros de la Second Chance Coalition en {{place}}",
+        "seoTitleCount": "{{n}} empleos en miembros de la Second Chance Coalition en {{place}}",
+        "seoDescription": "Ofertas en {{place}} de miembros de la Second Chance Business Coalition. Un compromiso de la empresa, no una promesa sobre un empleo concreto.",
+        "seoDescriptionCount": "{{exact}} ofertas activas en {{place}} de miembros de la Second Chance Business Coalition, {{countsDay}}. Un compromiso de la empresa, no una promesa sobre un empleo.",
+        "h1": "Empleos en miembros de la Second Chance Business Coalition en {{place}}",
+        "countLine": "{{exact}} ofertas activas en {{place}} de los miembros de la coalición que seguimos, contadas el {{day}}. Cada una se lee del sistema de selección que la publicó, y usted postula en el sitio del empleador.",
+        "byCity": "Empleos en miembros de la Second Chance Business Coalition por ciudad"
+      },
+      "waysIn": "Más formas de buscar empleo en {{city}}",
+      "allHub": "Todas en EE. UU.: {{hub}}"
     }
   },
   "accountPage": {

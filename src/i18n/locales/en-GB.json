@@ -4799,6 +4799,46 @@
       "nearbyTowns": "Towns near {{city}}",
       "otherTowns": "Other towns near {{city}}",
       "zipNote": "{{n}} of these state only a ZIP code: each is placed in {{place}} by the US Census Bureau's 2020 ZIP-to-place table."
+    },
+    "cityHubPage": {
+      "remote": {
+        "seoTitle": "Remote Jobs in {{place}}",
+        "seoTitleCount": "{{n}} Remote Jobs in {{place}}",
+        "seoDescription": "Remote jobs at employers in {{place}}, each a posting that says it is remote, read from the hiring system that published it. Apply on the employer's site.",
+        "seoDescriptionCount": "{{exact}} live remote openings at employers in {{place}}, {{countsDay}}, each a posting that says it is remote, from its own hiring system.",
+        "h1": "Remote jobs in {{place}}",
+        "countLine": "{{exact}} live openings in {{place}} say they are remote, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "byCity": "Remote jobs by city"
+      },
+      "entryLevel": {
+        "seoTitle": "Entry-Level Jobs in {{place}}",
+        "seoTitleCount": "{{n}} Entry-Level Jobs in {{place}}",
+        "seoDescription": "Entry-level jobs in {{place}}: postings that ask for two years' experience or less, or are titled entry level, junior, graduate or intern.",
+        "seoDescriptionCount": "{{exact}} live entry-level openings in {{place}}, {{countsDay}}: two years' experience or less, or titled junior, graduate or intern.",
+        "h1": "Entry-level jobs in {{place}}",
+        "countLine": "{{exact}} live entry-level openings in {{place}}, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "byCity": "Entry-level jobs by city"
+      },
+      "partTime": {
+        "seoTitle": "Part-Time Jobs in {{place}}",
+        "seoTitleCount": "{{n}} Part-Time Jobs in {{place}}",
+        "seoDescription": "Part-time jobs in {{place}}, each a posting the employer's own hiring system lists as part-time. Apply on the employer's own site.",
+        "seoDescriptionCount": "{{exact}} live part-time openings in {{place}}, {{countsDay}}, each listed as part-time by the employer's own hiring system.",
+        "h1": "Part-time jobs in {{place}}",
+        "countLine": "{{exact}} live part-time openings in {{place}}, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "byCity": "Part-time jobs by city"
+      },
+      "secondChance": {
+        "seoTitle": "Second Chance Coalition Member Jobs in {{place}}",
+        "seoTitleCount": "{{n}} Second Chance Coalition Member Jobs in {{place}}",
+        "seoDescription": "Open jobs in {{place}} at members of the Second Chance Business Coalition. A commitment by the company, not a promise about any one job.",
+        "seoDescriptionCount": "{{exact}} live openings in {{place}} at Second Chance Business Coalition members, {{countsDay}}. A company commitment, not a promise about one job.",
+        "h1": "Jobs at Second Chance Business Coalition members in {{place}}",
+        "countLine": "{{exact}} live openings in {{place}} at the coalition's members we carry, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "byCity": "Second Chance Business Coalition member jobs by city"
+      },
+      "waysIn": "More ways to search jobs in {{city}}",
+      "allHub": "All of them in the US: {{hub}}"
     }
   },
   "accountPage": {
