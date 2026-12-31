@@ -230,7 +230,7 @@ describe("the build", () => {
   });
 });
 
-const DIST = join(ROOT, "dist");
+const DIST = resolve(ROOT, "dist");
 describe.skipIf(skipWithoutDist(existsSync(join(DIST, "llms.txt"))))("the built fact files", () => {
   it("agree with the baked pages, list only baked pages and name only the three AI tools", () => {
     // An offline bake keeps the committed floor headline by design, so the
