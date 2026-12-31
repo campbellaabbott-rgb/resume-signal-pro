@@ -74,6 +74,7 @@
       "employersListLimits": "This board is US-only. It pages with “Show more jobs” up to {{max}} jobs and has no email alerts. Add data-source=\"your-tag\" to the div to set your own neutral tag.",
       "credit": "Jobs from {{brand}}",
       "creditNote": "The code ends with one plain line on your page, “{{credit}}”, linking to our job board. It is marked rel=\"nofollow\": a credit, not a vote we ask your site for. Keep it or delete it; the board works either way.",
+      "creditTag": "The link in that line carries a tag (utm_campaign=credit), so we can count the visits it sends. The tag never holds your site's address.",
       "partnersTitle": "For job centres, libraries, colleges and re-entry programmes",
       "partnersLead": "Put a board on your site for the people you serve: every employer, one field, one place, or only the members of the {{list}}. Pick it below, see the preview, copy the code. Free, no account, nothing to sign.",
       "partnersBasis": "A second-chance board lists employers that are members of the {{list}}, as its own member page names them. That is the employer's commitment, not a promise of any job: a background check may still apply, and some roles have legal limits.",

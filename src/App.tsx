@@ -54,6 +54,7 @@ const FieldCityJobs = lazy(() => import("./pages/FieldCityJobs"));
 const DemandHubJobs = lazy(() => import("./pages/DemandHubJobs"));
 const CityJobs = lazy(() => import("./pages/CityJobs"));
 const TownJobs = lazy(() => import("./pages/TownJobs"));
+const CityHubJobs = lazy(() => import("./pages/CityHubJobs"));
 const JobPosting = lazy(() => import("./pages/JobPosting"));
 const GhostJobIndex = lazy(() => import("./pages/GhostJobIndex"));
 const EntryLevelIndex = lazy(() => import("./pages/EntryLevelIndex"));
@@ -171,6 +172,11 @@ const App = () => (
           <Route path="/jobs/part-time" element={<DemandHubJobs slug="part-time" />} />
           <Route path="/jobs/second-chance" element={<DemandHubJobs slug="second-chance" />} />
           <Route path="/jobs/no-degree" element={<DemandHubJobs slug="no-degree" />} />
+          {/* A demand hub on a city page's place (get-found round 20, src/data/city-hub-pages.ts): /jobs/<hub>/<city-st>. */}
+          <Route path="/jobs/remote/:city" element={<CityHubJobs hub="remote" />} />
+          <Route path="/jobs/entry-level/:city" element={<CityHubJobs hub="entry-level" />} />
+          <Route path="/jobs/part-time/:city" element={<CityHubJobs hub="part-time" />} />
+          <Route path="/jobs/second-chance/:city" element={<CityHubJobs hub="second-chance" />} />
           <Route path="/jobs/field/:category" element={<Jobs />} />
           <Route path="/jobs/field/:category/:city" element={<FieldCityJobs />} />
           <Route path="/jobs/in/:city" element={<CityJobs />} />

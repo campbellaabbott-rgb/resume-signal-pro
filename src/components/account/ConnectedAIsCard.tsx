@@ -27,6 +27,7 @@ import { MAILBOX_PROOF_LIVE } from "@/components/account/CreditsAndPurchases";
 import { date as fmtDate } from "@/lib/format";
 import { CardBoundary } from "@/components/account-settings/CardBoundary";
 import { NotificationsPanel } from "@/components/account/NotificationsPanel";
+import { EmailAlertsList, type JobAlertRow } from "@/components/account/EmailAlertsList";
 import { failureOf, failureText, withTimeout, type CallFailure } from "@/lib/settings-call";
 
 export type Connector = { id: string; prefix: string; name: string; createdAt: string; lastUsedAt: string | null };
@@ -38,6 +39,15 @@ export type AccountSettings = {
   mail: { marketPulse: PulseRow[] } | null;
   mailboxProven: boolean;
   mailStopped?: MailStopped | null;
+  /**
+   * The email-only job alerts under the proven address (round 4); null while
+   * unproven or when the read failed (jobAlertsFailed); absent from a server
+   * that predates account-settings 2026-12-30.1, which then shows none.
+   */
+  jobAlerts?: JobAlertRow[] | null;
+  jobAlertsFailed?: boolean;
+  /** Pause and daily/weekly work (20261230130000 applied). */
+  jobAlertControls?: boolean;
 };
 
 async function errorText(error: unknown): Promise<string | undefined> {
@@ -105,7 +115,12 @@ export function ConnectedAIsCard({ connectors, busy, onRevoke }: { connectors: C
   );
 }
 
-export function EmailPreferencesCard({ mail, mailboxProven, mailStopped, busy, onPulseOff }: { mail: AccountSettings["mail"]; mailboxProven: boolean; mailStopped?: MailStopped | null; busy: boolean; onPulseOff: () => void }) {
+export function EmailPreferencesCard({ mail, mailboxProven, mailStopped, busy, onPulseOff, alerts, onRetry }: {
+  mail: AccountSettings["mail"]; mailboxProven: boolean; mailStopped?: MailStopped | null; busy: boolean; onPulseOff: () => void;
+  /** Round 4: the email alerts part of the read; absent from an older server. */
+  alerts?: Pick<AccountSettings, "jobAlerts" | "jobAlertsFailed" | "jobAlertControls">;
+  onRetry?: () => void;
+}) {
   const { t } = useTranslation();
   // WHY NO MAIL REACHES THIS ADDRESS (S14X-107). An address on the
   // do-not-mail list gets no saved-search alert, scan report or pulse, and
@@ -143,6 +158,14 @@ export function EmailPreferencesCard({ mail, mailboxProven, mailStopped, busy, o
             <p className="text-xs text-foreground mb-2" data-mail-stopped={mailStopped.reason}>
               {stoppedSentence}
             </p>
+          )}
+          {alerts && (alerts.jobAlerts !== undefined || alerts.jobAlertsFailed) && (
+            <EmailAlertsList
+              alerts={alerts.jobAlerts}
+              controls={alerts.jobAlertControls === true}
+              failed={alerts.jobAlertsFailed === true}
+              onRetry={onRetry}
+            />
           )}
           <div className="text-xs flex flex-wrap items-center gap-2" data-pulse>
             <span className="text-foreground font-medium">{t("accountMail.pulse", "Market pulse")}</span>
@@ -245,6 +268,8 @@ function AccountSettingsCardsBody() {
           mailStopped={settings.mailStopped ?? null}
           busy={busy}
           onPulseOff={() => void act({ action: "pulse_off" }, t("accountMail.pulseStopped", "The market pulse is stopped."))}
+          alerts={{ jobAlerts: settings.jobAlerts, jobAlertsFailed: settings.jobAlertsFailed, jobAlertControls: settings.jobAlertControls }}
+          onRetry={() => void load()}
         />
       ))} />
       {!failed && settings ? (

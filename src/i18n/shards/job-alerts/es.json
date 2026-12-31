@@ -58,6 +58,8 @@
     },
     "posting": {
       "goneLink": "Recibe alertas gratis por correo de puestos como este"
-    }
+    },
+    "sentTo": "Enviado a {{email}}.",
+    "wrongAddress": "¿Dirección equivocada?"
   }
 }
