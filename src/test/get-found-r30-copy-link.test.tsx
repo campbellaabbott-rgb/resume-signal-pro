@@ -360,7 +360,7 @@ describe("the contracts it keeps", () => {
   });
 
   it("the control's strings exist in all nine languages, translated", () => {
-    const keys = ["group", "copy", "copied", "copiedSaid", "native", "failed", "failedShort", "manualLabel"];
+    const keys = ["group", "copy", "copied", "copiedSaid", "native", "failed", "failedShort", "manualLabel", "email", "emailHint", "emailBody", "emailBodyPosting"];
     const en = JSON.parse(read("src/i18n/shards/site-shell/en.json")).siteShell.share;
     for (const lng of ["en", "en-GB", "de", "es", "fr", "hi", "nl", "pt", "tl"]) {
       const s = JSON.parse(read(`src/i18n/shards/site-shell/${lng}.json`)).siteShell.share;
