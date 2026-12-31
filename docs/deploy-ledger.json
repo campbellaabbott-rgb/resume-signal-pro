@@ -639,6 +639,7 @@
     },
     "20261231081000": {
       "before": [],
+      "note": "Waits at most 5 seconds for the brief lock on job_board_closures and job_alerts (SET LOCAL lock_timeout); if it stops with 55P03 (lock not available), apply it again: every statement is safe to repeat.",
       "afterMigrations": ["20261208100000"],
       "why": "feat/1231-self-post-r1 (self-post round R1, schema): adds job_board_closures.closure_kind (nullable; a self-post kind rb_filled|rb_no_longer|rb_mistake|rb_expired|rb_removed|rb_suspended, refused on a row whose source is not rb) and job_alerts.kind (NOT NULL DEFAULT job; job|project), each CHECK added NOT VALID so no existing row is scanned; grants nothing. Every current reader and writer of both tables ignores the new columns; job-board (R4) and job-alerts (P2) start writing them later"
     }

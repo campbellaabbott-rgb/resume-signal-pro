@@ -42,6 +42,7 @@ const CLOSED = [
   "self_post_revisions", "self_post_events", "self_post_reports", "self_post_rules",
 ];
 const FUNCTIONS = [
+  "self_post_events_dated_now", "self_post_posters_unlist_when_gone",
   "self_post_events_stay_as_written", "self_posts_keep_their_shape", "self_post_revisions_keep_what_was_checked",
   "self_post_employers_label_their_posts", "rb_projects_list_only_live_projects", "self_posts_unlist_a_project",
 ];
@@ -68,12 +69,17 @@ async function fresh(): Promise<PGlite> {
 
 /** The error code a statement raises as `role`, or "ok". */
 async function as(db: PGlite, role: string, sql: string): Promise<string> {
+  return (await asWhy(db, role, sql)).code;
+}
+/** The error code and message a statement raises as `role` ("ok" and "" when it runs). */
+async function asWhy(db: PGlite, role: string, sql: string): Promise<{ code: string; message: string }> {
   await db.exec(`SET ROLE ${role}`);
   try {
     await db.exec(sql);
-    return "ok";
+    return { code: "ok", message: "" };
   } catch (e) {
-    return String((e as { code?: string }).code ?? e);
+    const err = e as { code?: string; message?: string };
+    return { code: String(err.code ?? e), message: String(err.message ?? e) };
   } finally {
     await db.exec("RESET ROLE");
   }
@@ -83,6 +89,7 @@ const asService = (db: PGlite, sql: string) => as(db, "service_role", sql);
 const P1 = "00000000-0000-4000-8000-000000000001";
 const P2 = "00000000-0000-4000-8000-000000000002";
 const USER = "00000000-0000-4000-8000-0000000000aa";
+const STRANGER = "00000000-0000-4000-8000-0000000000cc";
 const SOLO = "00000000-0000-4000-8000-0000000000bb";
 const TERMS = "2026-12-31";
 
@@ -90,7 +97,10 @@ let db: PGlite;
 
 const seed = `
   INSERT INTO public.self_post_employers (domain, token, display_name, is_agency) VALUES ('acme.com', 'rb~acme-com', 'Acme Robotics', false);
+  INSERT INTO public.self_post_domains (user_id, domain, work_email, status, verified_at, verified_by)
+    VALUES ('${USER}', 'acme.com', 'jo@acme.com', 'verified', now(), 'code');
   INSERT INTO public.self_post_posters (user_id, terms_version, terms_accepted_at) VALUES ('${USER}', '${TERMS}', now());
+  INSERT INTO public.self_post_posters (user_id, terms_version, terms_accepted_at) VALUES ('${STRANGER}', '${TERMS}', now());
   INSERT INTO public.self_post_posters (user_id, terms_version, terms_accepted_at, individual_token, individual_name)
     VALUES ('${SOLO}', '${TERMS}', now(), 'rb~u-k3m9q2zx', 'Sam T.');
 `;
@@ -143,6 +153,10 @@ describe("client roles", () => {
       expect(await as(db, role, `INSERT INTO public.rb_projects (id) VALUES ('${P2}')`)).toBe("42501");
     }
     expect(await asService(db, "SELECT * FROM public.rb_projects")).toBe("ok");
+    for (const t of [...CLOSED, "rb_projects"]) {
+      expect(await asService(db, `TRUNCATE public.${t}`), `service_role TRUNCATE ${t}`).toBe("42501");
+    }
+    expect((await asWhy(db, "service_role", "DELETE FROM public.self_post_revisions")).message).toMatch(/permission denied/);
   });
 
   it("no client role or PUBLIC may call a self-post function", async () => {
@@ -168,16 +182,20 @@ describe("client roles", () => {
     const { rows } = await db.query<{ conrelid: string; confrelid: string }>(
       `SELECT conrelid::regclass::text, confrelid::regclass::text FROM pg_constraint
         WHERE contype = 'f' AND conrelid::regclass::text = ANY($1)`, [[...CLOSED, "rb_projects"]]);
+    expect(rows.length, "the set's own keys are read").toBeGreaterThan(3);
     for (const r of rows) expect([...CLOSED, "rb_projects"], `${r.conrelid} → ${r.confrelid}`).toContain(r.confrelid);
   });
 });
 
 describe("the audit trail", () => {
-  it("takes an insert from the service role and refuses every change after", async () => {
-    expect(await asService(db, `INSERT INTO public.self_post_events (actor, action, owner_key_fp) VALUES ('owner', 'approve', 'deadbeef')`)).toBe("ok");
-    expect(await asService(db, "UPDATE public.self_post_events SET note = 'x'")).toBe("42501");
-    expect(await asService(db, "DELETE FROM public.self_post_events")).toBe("42501");
-    expect(await asService(db, "TRUNCATE public.self_post_events")).toBe("42501");
+  it("takes an insert from the service role, dated by the database, and refuses every change after", async () => {
+    expect(await asService(db, `INSERT INTO public.self_post_events (actor, action, owner_key_fp, created_at) VALUES ('owner', 'approve', 'deadbeef', '2020-01-01')`)).toBe("ok");
+    const { rows: dated } = await db.query<{ old: boolean }>("SELECT created_at < now() - interval '1 day' AS old FROM public.self_post_events");
+    expect(dated[0].old, "a writer cannot back-date an event").toBe(false);
+    // The service role holds no such privilege: refused before any trigger runs.
+    for (const sql of ["UPDATE public.self_post_events SET note = 'x'", "DELETE FROM public.self_post_events", "TRUNCATE public.self_post_events"]) {
+      expect((await asWhy(db, "service_role", sql)).message, sql).toMatch(/permission denied/);
+    }
     // The owner of the table holds every privilege: the trigger still refuses.
     await expect(db.exec("UPDATE public.self_post_events SET note = 'x'")).rejects.toThrow(/append-only/);
     await expect(db.exec("DELETE FROM public.self_post_events")).rejects.toThrow(/append-only/);
@@ -186,6 +204,8 @@ describe("the audit trail", () => {
     expect(rows[0].n).toBe(1);
   });
 });
+
+const LIVE_NOW = "status = 'live', posted_at = now(), first_posted_at = now(), first_seen = now(), expires_at = now() + interval '30 days'";
 
 describe("constraints", () => {
   beforeAll(async () => {
@@ -205,8 +225,25 @@ describe("constraints", () => {
     expect(await asService(db, postSql({ ...solo, kind: "'role'" }))).toBe("23514");
     expect(await asService(db, postSql({ ...solo, kind: "'project'", domain: "'acme.com'" }))).toBe("23514");
     expect(await asService(db, postSql({ ...solo, kind: "'project'", poster_kind: "'company'" })), "a company post needs its domain").toBe("23514");
+    expect(await asService(db, postSql({ ...solo, kind: "'project'", author_user_id: `'${STRANGER}'` })), "an account with no individual token").toBe("23514");
     expect(await asService(db, postSql({ ...solo, kind: "'project'" }))).toBe("ok");
     await db.exec(`DELETE FROM public.self_posts WHERE id = '${P2}'`);
+  });
+
+  it("a company post is made by an account with a verified claim, and goes live only while one exists", async () => {
+    const r = await asWhy(db, "service_role", postSql({ id: `'${P2}'`, key: "'abcdefghjk'", author_user_id: `'${STRANGER}'` }));
+    expect(r.code).toBe("23514");
+    expect(r.message).toMatch(/no verified claim/);
+    // The owner's test employer is made by the admin path, under no claim.
+    expect(await asService(db, `INSERT INTO public.self_post_employers (domain, token, display_name, is_agency) VALUES ('rb-test.invalid', 'rb~test', 'Test employer', false)`)).toBe("ok");
+    expect(await asService(db, postSql({ id: `'${P2}'`, key: "'abcdefghjk'", author_user_id: `'${STRANGER}'`, domain: "'rb-test.invalid'", status: "'test'" }))).toBe("ok");
+    await db.exec(`DELETE FROM public.self_posts WHERE id = '${P2}'`);
+    // With the only claim revoked, the post cannot go live.
+    expect(await asService(db, revSql({ rev: "1" }))).toBe("ok");
+    await db.exec(`UPDATE public.self_post_domains SET status = 'revoked' WHERE user_id = '${USER}'`);
+    const live = await asWhy(db, "service_role", `UPDATE public.self_posts SET ${LIVE_NOW}, live_rev = 1 WHERE id = '${P1}'`);
+    expect(live.message).toMatch(/no account holds a verified claim/);
+    await db.exec(`UPDATE public.self_post_domains SET status = 'verified' WHERE user_id = '${USER}'`);
   });
 
   it("a submitted revision always states a sane pay range", async () => {
@@ -220,60 +257,85 @@ describe("constraints", () => {
       [{ pay_min: "-5" }, "negative min"],
       [{ pay_min: "120000" }, "min above max"],
       [{ pay_min: "'NaN'", pay_max: "'NaN'" }, "NaN"],
+      [{ pay_min: "1", pay_max: "'NaN'" }, "NaN max"],
+      [{ pay_max: "'Infinity'" }, "infinite max"],
+      [{ pay_min: "'-Infinity'" }, "minus infinity"],
       [{ pay_max: "2000000000" }, "absurd max"],
       [{ pay_currency: "'usd'" }, "lower-case currency"],
       [{ pay_currency: "'DOLLARS'" }, "not a currency code"],
       [{ pay_period: "'fixed'" }, "a fixed budget on a role"],
       [{ pay_period: "'fortnight'" }, "unknown period"],
     ];
-    for (const [o, why] of cases) expect(await asService(db, revSql(o)), why).toBe("23514");
-    expect(await asService(db, revSql({ outcome: "'refused'", pay_min: "NULL", pay_max: "NULL", pay_currency: "NULL", pay_period: "NULL" })),
+    for (const [o, why] of cases) expect(await asService(db, revSql({ rev: "9", ...o })), why).toBe("23514");
+    expect(await asService(db, revSql({ rev: "2", outcome: "'refused'", pay_min: "NULL", pay_max: "NULL", pay_currency: "NULL", pay_period: "NULL" })),
       "a refused revision may lack pay (P1 refused it)").toBe("ok");
-    expect(await asService(db, revSql({ rev: "2" }))).toBe("ok");
-    expect(await asService(db, revSql({ rev: "3", kind: "'project'", pay_period: "'fixed'" })), "a revision is of its post's kind").toBe("23503");
+    expect(await asService(db, revSql({ rev: "3" }))).toBe("ok");
+    expect(await asService(db, revSql({ rev: "4", kind: "'project'", pay_period: "'fixed'" })), "a revision is of its post's kind").toBe("23503");
   });
 
-  it("a revision, once checked, is never rewritten, and is decided once", async () => {
-    expect(await asService(db, `UPDATE public.self_post_revisions SET pay_max = 999999 WHERE post_id = '${P1}' AND rev = 2`)).toBe("42501");
-    expect(await asService(db, `UPDATE public.self_post_revisions SET fields = '{"title":"x"}' WHERE post_id = '${P1}' AND rev = 2`)).toBe("42501");
-    expect(await asService(db, `UPDATE public.self_post_revisions SET outcome = 'flagged' WHERE post_id = '${P1}' AND rev = 1`)).toBe("42501");
-    expect(await asService(db, revSql({ rev: "3", outcome: "'flagged'" }))).toBe("ok");
-    expect(await asService(db, `UPDATE public.self_post_revisions SET decision = 'approved', decided_at = now(), decided_by = 'deadbeef' WHERE post_id = '${P1}' AND rev = 2`)).toBe("23514");
-    expect(await asService(db, `UPDATE public.self_post_revisions SET decision = 'rejected', decided_at = now(), decided_by = 'deadbeef' WHERE post_id = '${P1}' AND rev = 3`)).toBe("ok");
-    expect(await asService(db, `UPDATE public.self_post_revisions SET decision = 'approved' WHERE post_id = '${P1}' AND rev = 3`)).toBe("42501");
+  it("a revision, once checked, is never rewritten or deleted, and is decided once", async () => {
+    const at = (rev: number) => `WHERE post_id = '${P1}' AND rev = ${rev}`;
+    expect(await asService(db, `UPDATE public.self_post_revisions SET pay_max = 999999 ${at(3)}`)).toBe("42501");
+    expect(await asService(db, `UPDATE public.self_post_revisions SET fields = '{"title":"x"}' ${at(3)}`)).toBe("42501");
+    expect(await asService(db, `UPDATE public.self_post_revisions SET outcome = 'flagged' ${at(2)}`)).toBe("42501");
+    await expect(db.exec(`DELETE FROM public.self_post_revisions ${at(2)}`), "not even by the owner").rejects.toThrow(/is kept/);
+    await expect(db.exec("TRUNCATE public.self_post_revisions CASCADE")).rejects.toThrow(/is kept/);
+    expect(await asService(db, revSql({ rev: "4", outcome: "'flagged'" }))).toBe("ok");
+    expect(await asService(db, `UPDATE public.self_post_revisions SET decision = 'approved', decided_at = now(), decided_by = 'deadbeef' ${at(3)}`)).toBe("23514");
+    expect(await asService(db, `UPDATE public.self_post_revisions SET decision = 'rejected', decided_at = now(), decided_by = 'deadbeef' ${at(4)}`)).toBe("ok");
+    expect(await asService(db, `UPDATE public.self_post_revisions SET decision = 'approved' ${at(4)}`)).toBe("42501");
   });
 
   it("only a clean or approved revision goes live, and a flagged one waits", async () => {
-    const live = "status = 'live', posted_at = now(), first_posted_at = now(), expires_at = now() + interval '30 days'";
-    expect(await asService(db, `UPDATE public.self_posts SET ${live}, live_rev = 1 WHERE id = '${P1}'`), "refused rev").toBe("23514");
-    expect(await asService(db, `UPDATE public.self_posts SET ${live}, live_rev = 3 WHERE id = '${P1}'`), "rejected rev").toBe("23514");
-    expect(await asService(db, `UPDATE public.self_posts SET ${live}, live_rev = 9 WHERE id = '${P1}'`), "no such rev").toBe("23514");
-    expect(await asService(db, `UPDATE public.self_posts SET ${live} WHERE id = '${P1}'`), "live with no revision").toBe("23514");
-    expect(await asService(db, `UPDATE public.self_posts SET status = 'waiting_review' WHERE id = '${P1}'`), "waiting with nothing pending").toBe("23514");
-    expect(await asService(db, `UPDATE public.self_posts SET status = 'waiting_review', pending_rev = 2 WHERE id = '${P1}'`), "a clean rev never waits").toBe("23514");
-    expect(await asService(db, `UPDATE public.self_posts SET ${live}, live_rev = 2 WHERE id = '${P1}'`)).toBe("ok");
-    expect(await asService(db, `UPDATE public.self_posts SET status = 'closed', pending_rev = NULL WHERE id = '${P1}'`)).toBe("ok");
-    expect(await asService(db, `UPDATE public.self_posts SET status = 'closed', pending_rev = 2 WHERE id = '${P1}'`), "pending only on live or waiting").toBe("23514");
+    const go = (s: string) => asService(db, `UPDATE public.self_posts SET ${s} WHERE id = '${P1}'`);
+    expect(await go(`${LIVE_NOW}, live_rev = 2`), "refused rev").toBe("23514");
+    expect(await go(`${LIVE_NOW}, live_rev = 4`), "rejected rev").toBe("23514");
+    expect(await go(`${LIVE_NOW}, live_rev = 9`), "no such rev").toBe("23514");
+    expect(await go(LIVE_NOW), "live with no revision").toBe("23514");
+    expect(await go("status = 'waiting_review'"), "waiting with nothing pending").toBe("23514");
+    expect(await go("status = 'waiting_review', pending_rev = 3"), "a clean rev never waits").toBe("23514");
+    expect(await asService(db, revSql({ rev: "5", outcome: "'flagged'" }))).toBe("ok");
+    expect(await go("status = 'waiting_review', pending_rev = 5")).toBe("ok");
+    expect(await go(`${LIVE_NOW}, live_rev = 3, pending_rev = NULL`)).toBe("ok");
+    expect(await go("status = 'closed', pending_rev = 5"), "pending only on live or waiting").toBe("23514");
+    expect(await go("status = 'closed'")).toBe("ok");
   });
 
   it("an expiry is at most 30 days after posting, and a post renews at most twice", async () => {
-    const back = (s: string) => asService(db, `UPDATE public.self_posts SET status = 'live', ${s} WHERE id = '${P1}'`);
-    expect(await back("posted_at = now(), first_posted_at = now(), expires_at = now() + interval '30 days 1 second'")).toBe("23514");
-    expect(await back("posted_at = now(), first_posted_at = now(), expires_at = now() - interval '1 second'")).toBe("23514");
-    expect(await back("posted_at = now(), first_posted_at = now() + interval '1 day', expires_at = now() + interval '7 days'")).toBe("23514");
-    expect(await back("posted_at = now(), first_posted_at = now() - interval '40 days', expires_at = now() + interval '30 days', renewals = 2")).toBe("ok");
-    expect(await back("renewals = 3")).toBe("23514");
-    expect(await back("posted_at = NULL")).toBe("23514");
+    const P5 = "00000000-0000-4000-8000-000000000005";
+    expect(await asService(db, postSql({ id: `'${P5}'`, key: "'5555555555'" }))).toBe("ok");
+    expect(await asService(db, revSql({ post_id: `'${P5}'` }))).toBe("ok");
+    const go = (s: string) => asService(db, `UPDATE public.self_posts SET ${s} WHERE id = '${P5}'`);
+    const dates = (posted: string, expires: string) =>
+      `status = 'live', live_rev = 1, posted_at = now() - interval '${posted}', first_posted_at = now() - interval '80 days', first_seen = now() - interval '80 days', expires_at = now() + interval '${expires}'`;
+    expect(await go(dates("80 days", "-49 days 23 hours")), "31 days").toBe("23514");
+    expect(await go(dates("80 days", "-81 days")), "before posting").toBe("23514");
+    expect(await go(dates("80 days", "-50 days"))).toBe("ok");
+    expect(await go("posted_at = now() - interval '45 days', expires_at = now() - interval '15 days'"), "posted again without a renewal").toBe("23514");
+    expect(await go("posted_at = now() - interval '45 days', expires_at = now() - interval '15 days', renewals = 1")).toBe("ok");
+    expect(await go("renewals = 0"), "renewals never go down").toBe("23514");
+    expect(await go("posted_at = now() - interval '8 days', expires_at = now() + interval '22 days', renewals = 2")).toBe("ok");
+    expect(await go("renewals = 3")).toBe("23514");
+    expect(await go("first_seen = now()"), "first_seen is kept").toBe("23514");
+    expect(await go("posted_at = now() + interval '1 day', expires_at = now() + interval '20 days', renewals = 2"), "posted in the future").toBe("23514");
+    expect(await go("posted_at = NULL")).toBe("23514");
+    // Two renewals reach at most 30 + 2 x 37 days past the first go-live.
+    const P6 = "00000000-0000-4000-8000-000000000006";
+    expect(await asService(db, postSql({ id: `'${P6}'`, key: "'6666666666'" }))).toBe("ok");
+    expect(await asService(db, revSql({ post_id: `'${P6}'` }))).toBe("ok");
+    expect(await asService(db, `UPDATE public.self_posts SET status = 'live', live_rev = 1, posted_at = now() - interval '1 day',
+      first_posted_at = now() - interval '10 days', first_seen = now() - interval '10 days', expires_at = now() + interval '25 days' WHERE id = '${P6}'`),
+      "a counter of 0 cannot carry a renewed expiry").toBe("23514");
   });
 
   it("an employer's agency label follows onto its posts", async () => {
-    await db.exec(`UPDATE public.self_post_employers SET is_agency = true, agency_basis = 'owner' WHERE domain = 'acme.com'`);
+    expect(await asService(db, `UPDATE public.self_post_employers SET is_agency = true, agency_basis = 'owner' WHERE domain = 'acme.com'`)).toBe("ok");
     let { rows } = await db.query<{ poster_kind: string }>(`SELECT poster_kind FROM public.self_posts WHERE id = '${P1}'`);
     expect(rows[0].poster_kind).toBe("agency");
     expect(await asService(db, `UPDATE public.self_posts SET poster_kind = 'company' WHERE id = '${P1}'`)).toBe("ok");
     ({ rows } = await db.query<{ poster_kind: string }>(`SELECT poster_kind FROM public.self_posts WHERE id = '${P1}'`));
     expect(rows[0].poster_kind, "a post cannot shed its employer's agency label").toBe("agency");
-    await db.exec(`UPDATE public.self_post_employers SET is_agency = false, agency_basis = 'declared' WHERE domain = 'acme.com'`);
+    expect(await asService(db, `UPDATE public.self_post_employers SET is_agency = false, agency_basis = 'declared' WHERE domain = 'acme.com'`)).toBe("ok");
   });
 
   it("a work address must be at exactly the domain it proves", async () => {
@@ -301,24 +363,29 @@ describe("constraints", () => {
 describe("rb_projects", () => {
   const PJ = "00000000-0000-4000-8000-000000000003";
   const RL = "00000000-0000-4000-8000-000000000004";
-  const live = "status = 'live', posted_at = now() - interval '20 days', first_posted_at = now() - interval '20 days', expires_at = now() + interval '9 days', live_rev = 1";
+  const PC = "00000000-0000-4000-8000-000000000007";
+  const TITLE = "Build a RAG search over our docs";
+  const DESC = "Index 2,000 PDFs and ship a search page.";
+  const FIELDS = `'${JSON.stringify({ title: TITLE, description: DESC })}'`;
+  const live = "status = 'live', posted_at = now() - interval '20 days', first_posted_at = now() - interval '20 days', first_seen = now() - interval '20 days', expires_at = now() + interval '9 days', live_rev = 1";
   // The post's own dates (each statement has its own now()).
-  const of = (col: string, plus = "") => `(SELECT ${col}${plus} FROM public.self_posts WHERE id = '${PJ}')`;
-  const projectRow = (o: Record<string, string> = {}) => {
+  const of = (col: string, plus = "", id = PJ) => `(SELECT ${col}${plus} FROM public.self_posts WHERE id = '${id}')`;
+  const projectRow = (o: Record<string, string> = {}, id = PJ) => {
     const row: Record<string, string> = {
-      id: `'${PJ}'`, key: "'pjpjpjpjpj'", token: "'rb~u-k3m9q2zx'", poster_kind: "'individual'", display_name: "'Sam T.'",
-      title: "'Build a RAG search over our docs'", description: "'Index 2,000 PDFs and ship a search page.'",
+      id: `'${id}'`, key: "'pjpjpjpjpj'", token: "'rb~u-k3m9q2zx'", poster_kind: "'individual'", display_name: "'Sam T.'",
+      title: `'${TITLE}'`, description: `'${DESC}'`,
       work_kind: "'ai'", work_type: "'rag_search'", skills: "ARRAY['rag','python']",
       budget_min: "2000", budget_max: "3000", budget_currency: "'USD'", budget_period: "'fixed'",
       duration: "'1_to_4_weeks'", work_mode: "'remote'", respond_by: "'url'", respond_url: "'https://example.org/apply'",
-      posted_at: of("posted_at"), first_posted_at: of("first_posted_at"), expires_at: of("expires_at"), ...o,
+      posted_at: of("posted_at", "", id), first_posted_at: of("first_posted_at", "", id), expires_at: of("expires_at", "", id), ...o,
     };
     return `INSERT INTO public.rb_projects (${Object.keys(row).join(", ")}) VALUES (${Object.values(row).join(", ")})`;
   };
+  const listed = async () => (await db.query<{ key: string }>("SELECT key FROM public.rb_projects ORDER BY key")).rows.map((r) => r.key);
 
   beforeAll(async () => {
     expect(await asService(db, postSql({ id: `'${PJ}'`, key: "'pjpjpjpjpj'", kind: "'project'", poster_kind: "'individual'", domain: "NULL", author_user_id: `'${SOLO}'` }))).toBe("ok");
-    expect(await asService(db, revSql({ post_id: `'${PJ}'`, kind: "'project'", pay_min: "2000", pay_max: "3000", pay_period: "'fixed'" }))).toBe("ok");
+    expect(await asService(db, revSql({ post_id: `'${PJ}'`, kind: "'project'", fields: FIELDS, pay_min: "2000", pay_max: "3000", pay_period: "'fixed'" }))).toBe("ok");
     expect(await asService(db, postSql({ id: `'${RL}'`, key: "'rmrmrmrmrm'" }))).toBe("ok");
     expect(await asService(db, revSql({ post_id: `'${RL}'` }))).toBe("ok");
     expect(await asService(db, `UPDATE public.self_posts SET ${live} WHERE id = '${RL}'`)).toBe("ok");
@@ -339,34 +406,70 @@ describe("rb_projects", () => {
     expect(await asService(db, projectRow()), "a draft project").toBe("23514");
     expect(await asService(db, `UPDATE public.self_posts SET ${live} WHERE id = '${PJ}'`)).toBe("ok");
     expect(await asService(db, projectRow({ id: `'${RL}'`, key: "'rmrmrmrmrm'" })), "a role").toBe("23514");
-    expect(await asService(db, projectRow({ token: "'rb~u-zzzzzzzz'" })), "another poster's token").toBe("23514");
-    expect(await asService(db, projectRow({ expires_at: of("expires_at", " + interval '1 second'") })), "past its post's expiry").toBe("23514");
-    expect(await asService(db, projectRow({ budget_min: "4000" })), "min above max").toBe("23514");
-    expect(await asService(db, projectRow({ budget_period: "'year'" })), "a yearly budget").toBe("23514");
-    expect(await asService(db, projectRow({ work_type: "'web'" })), "an AI kind with an other type").toBe("23514");
-    expect(await asService(db, projectRow({ respond_by: "'email'" })), "email with a url").toBe("23514");
-    expect(await asService(db, projectRow({ respond_url: "'javascript:alert(1)'" }))).toBe("23514");
+    const bad: [Record<string, string>, string][] = [
+      [{ token: "'rb~u-zzzzzzzz'" }, "another poster's token"],
+      [{ display_name: "'Somebody Else'" }, "another name"],
+      [{ profile_url: "'https://example.org/me'" }, "a profile link the poster never gave"],
+      [{ expires_at: of("expires_at", " + interval '1 second'") }, "past its post's expiry"],
+      [{ posted_at: of("posted_at", " + interval '1 second'") }, "another posting date"],
+      [{ budget_max: "3500" }, "a budget that is not the live revision's"],
+      [{ budget_currency: "'EUR'" }, "a currency that is not the live revision's"],
+      [{ title: "'Something else entirely'" }, "a title that is not the live revision's"],
+      [{ budget_min: "4000" }, "min above max"],
+      [{ budget_period: "'year'" }, "a yearly budget"],
+      [{ work_type: "'web'" }, "an AI kind with an other type"],
+      [{ respond_by: "'email'" }, "email with a url"],
+      [{ respond_url: "'javascript:alert(1)'" }, "a script url"],
+    ];
+    for (const [o, why] of bad) expect(await asService(db, projectRow(o)), why).toBe("23514");
     expect(await asService(db, projectRow())).toBe("ok");
+  });
+
+  it("refuses an update that makes a listed row stop matching its post", async () => {
+    const set = (s: string) => asService(db, `UPDATE public.rb_projects SET ${s} WHERE id = '${PJ}'`);
+    expect(await set("token = 'rb~u-zzzzzzzz'")).toBe("23514");
+    expect(await set("budget_min = 1000")).toBe("23514");
+    expect(await set(`expires_at = ${of("expires_at", " + interval '1 day'")}`)).toBe("23514");
+    expect(await set("key = 'rmrmrmrmrm'")).toBe("23514");
+    expect(await set("skills = ARRAY['rag','python','llm']")).toBe("ok");
   });
 
   it("shows a client only unexpired rows", async () => {
     const read = async (role: string) => {
       await db.exec(`SET ROLE ${role}`);
-      try { return (await db.query<{ key: string }>("SELECT key FROM public.rb_projects")).rows.map((r) => r.key); }
-      finally { await db.exec("RESET ROLE"); }
+      try { return await listed(); } finally { await db.exec("RESET ROLE"); }
     };
     expect(await read("anon")).toEqual(["pjpjpjpjpj"]);
-    await db.exec(`UPDATE public.rb_projects SET expires_at = now() - interval '1 minute' WHERE id = '${PJ}'`);
+    expect(await asService(db, `UPDATE public.rb_projects SET expires_at = now() - interval '1 minute' WHERE id = '${PJ}'`)).toBe("ok");
     expect(await read("anon")).toEqual([]);
     expect(await read("authenticated")).toEqual([]);
     expect(await read("service_role")).toEqual(["pjpjpjpjpj"]);
   });
 
-  it("drops a project the moment it stops being live", async () => {
+  it("drops a project whose expiry is shortened, whose poster is suspended, or that stops being live", async () => {
+    expect(await asService(db, `UPDATE public.self_posts SET expires_at = expires_at - interval '1 day' WHERE id = '${PJ}'`)).toBe("ok");
+    expect(await listed()).toEqual([]);
+    expect(await asService(db, projectRow())).toBe("ok");
+    expect(await asService(db, `UPDATE public.self_post_posters SET status = 'suspended' WHERE user_id = '${SOLO}'`)).toBe("ok");
+    expect(await listed()).toEqual([]);
+    expect(await asService(db, projectRow()), "a suspended individual cannot be listed").toBe("23514");
+    expect(await asService(db, `UPDATE public.self_post_posters SET status = 'active' WHERE user_id = '${SOLO}'`)).toBe("ok");
+    expect(await asService(db, projectRow())).toBe("ok");
     expect(await asService(db, `UPDATE public.self_posts SET status = 'expired' WHERE id = '${PJ}'`)).toBe("ok");
-    const { rows } = await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM public.rb_projects WHERE id = '${PJ}'`);
-    expect(rows[0].n).toBe(0);
+    expect(await listed()).toEqual([]);
     expect(await asService(db, projectRow()), "an expired project cannot come back").toBe("23514");
+  });
+
+  it("a company project carries its employer's name and follows its agency label, as the service role", async () => {
+    expect(await asService(db, postSql({ id: `'${PC}'`, key: "'pcpcpcpcpc'", kind: "'project'" }))).toBe("ok");
+    expect(await asService(db, revSql({ post_id: `'${PC}'`, kind: "'project'", fields: FIELDS, pay_min: "2000", pay_max: "3000", pay_period: "'fixed'" }))).toBe("ok");
+    expect(await asService(db, `UPDATE public.self_posts SET ${live} WHERE id = '${PC}'`)).toBe("ok");
+    const company = { key: "'pcpcpcpcpc'", token: "'rb~acme-com'", poster_kind: "'company'", domain: "'acme.com'", display_name: "'Acme Robotics'" };
+    expect(await asService(db, projectRow({ ...company, display_name: "'Google'" }, PC)), "a name not the employer's").toBe("23514");
+    expect(await asService(db, projectRow(company, PC))).toBe("ok");
+    expect(await asService(db, `UPDATE public.self_post_employers SET is_agency = true, agency_basis = 'name_screen' WHERE domain = 'acme.com'`)).toBe("ok");
+    const { rows } = await db.query<{ poster_kind: string }>(`SELECT poster_kind FROM public.rb_projects WHERE id = '${PC}'`);
+    expect(rows[0].poster_kind).toBe("agency");
   });
 });
 
@@ -413,5 +516,11 @@ describe("the self-checks can fail", () => {
       "GRANT SELECT, INSERT, DELETE ON TABLE public.self_post_events TO service_role;");
     expect(opened).not.toBe(TABLES_SQL);
     await expect(d.exec(opened)).rejects.toThrow(/service role holds DELETE on the append-only/);
+  });
+
+  it("refuse the kinds file when job_alerts has been opened to anon", async () => {
+    const d = await fresh();
+    await d.exec("GRANT SELECT ON TABLE public.job_alerts TO anon");
+    await expect(d.exec(KINDS_SQL)).rejects.toThrow(/end state: anon holds SELECT on job_alerts/);
   });
 });

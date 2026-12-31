@@ -16,6 +16,11 @@
 -- NULL, kind is 'job'). Neither table's grants change: job_alerts stays closed
 -- to client roles, and job_board_closures keeps its own. Safe to run again.
 
+-- job_board_closures is written all the time: wait at most 5 seconds for the
+-- brief exclusive lock each ALTER takes, rather than queue every collector
+-- write behind it. A timeout fails the file whole; apply it again.
+SET LOCAL lock_timeout = '5s';
+
 ALTER TABLE public.job_board_closures ADD COLUMN IF NOT EXISTS closure_kind text;
 ALTER TABLE public.job_alerts ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'job';
 

@@ -14,7 +14,8 @@
 --   self_posts           one row per role or project: kind, poster kind,
 --                        state, live/pending revision, dates, renewals
 --   self_post_revisions  every submission, its pay or budget as checked
---                        columns, its rule results, the owner's decision
+--                        columns, its rule results, the owner's decision;
+--                        never rewritten or deleted (a trigger refuses both)
 --   self_post_events     the audit trail: append-only (a trigger refuses
 --                        UPDATE, DELETE and TRUNCATE; service_role is granted
 --                        only SELECT and INSERT)
@@ -37,7 +38,13 @@
 --     that is not an undecided flagged one, a revision whose content changes
 --     after it was checked, a decision taken twice;
 --   * an expiry more than 30 days after posted_at, more than 2 renewals;
---   * a work address whose mail host is not exactly the claimed domain.
+--   * a work address whose mail host is not exactly the claimed domain;
+--   * a company or agency post by an account with no verified claim on its
+--     domain, an individual post by an account with no individual token;
+--   * an rb_projects row whose budget, title, description, dates, name or
+--     token is not its post's live revision's and poster's.
+-- What it cannot refuse: the table owner can still disable or drop a trigger;
+-- the append-only promise holds for every role that writes through the API.
 --
 -- WHAT IT DOES NOT DO: no foreign key to auth.users anywhere (delete-account's
 -- auth.admin.deleteUser must keep working: review H3); no RPC is callable by a
@@ -160,9 +167,15 @@ CREATE TABLE IF NOT EXISTS public.self_posts (
   CONSTRAINT self_posts_expiry_within_30_days CHECK (
     expires_at IS NULL OR (posted_at IS NOT NULL AND expires_at > posted_at AND expires_at <= posted_at + interval '30 days')),
   CONSTRAINT self_posts_first_posted_first CHECK (first_posted_at IS NULL OR posted_at IS NULL OR first_posted_at <= posted_at),
+  -- At most 2 renewals in fact, not only in the counter: each renewal adds at
+  -- most 37 days (renewed up to 7 days after expiry, for up to 30 days) to this
+  -- post's own first go-live (first_seen; a repost may carry an older
+  -- first_posted_at, review L2).
+  CONSTRAINT self_posts_expiry_within_its_renewals CHECK (
+    expires_at IS NULL OR first_seen IS NULL OR expires_at <= first_seen + interval '30 days' + renewals * interval '37 days'),
   CONSTRAINT self_posts_shown_has_dates CHECK (
     status NOT IN ('live', 'expired', 'suspended')
-    OR (live_rev IS NOT NULL AND posted_at IS NOT NULL AND first_posted_at IS NOT NULL AND expires_at IS NOT NULL)),
+    OR (live_rev IS NOT NULL AND posted_at IS NOT NULL AND first_posted_at IS NOT NULL AND first_seen IS NOT NULL AND expires_at IS NOT NULL)),
   CONSTRAINT self_posts_waiting_has_pending CHECK (status <> 'waiting_review' OR pending_rev IS NOT NULL),
   CONSTRAINT self_posts_pending_only_live_or_waiting CHECK (pending_rev IS NULL OR status IN ('live', 'waiting_review')),
   CONSTRAINT self_posts_pending_is_not_live CHECK (pending_rev IS NULL OR live_rev IS NULL OR pending_rev <> live_rev)
@@ -213,6 +226,20 @@ CREATE TABLE IF NOT EXISTS public.self_post_revisions (
   CONSTRAINT self_post_revisions_only_flags_are_decided CHECK (decision IS NULL OR outcome = 'flagged'),
   CONSTRAINT self_post_revisions_decision_dated CHECK ((decision IS NULL) = (decided_at IS NULL))
 );
+
+-- A post's live and pending revisions exist (MATCH SIMPLE: a NULL passes).
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.self_posts'::regclass AND conname = 'self_posts_live_rev_exists') THEN
+    ALTER TABLE public.self_posts ADD CONSTRAINT self_posts_live_rev_exists
+      FOREIGN KEY (id, live_rev) REFERENCES public.self_post_revisions (post_id, rev);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.self_posts'::regclass AND conname = 'self_posts_pending_rev_exists') THEN
+    ALTER TABLE public.self_posts ADD CONSTRAINT self_posts_pending_rev_exists
+      FOREIGN KEY (id, pending_rev) REFERENCES public.self_post_revisions (post_id, rev);
+  END IF;
+END;
+$$;
 
 -- ----------------------------------------------------------------- events
 CREATE TABLE IF NOT EXISTS public.self_post_events (
@@ -331,6 +358,23 @@ DROP TRIGGER IF EXISTS self_post_events_no_update_or_delete ON public.self_post_
 CREATE TRIGGER self_post_events_no_update_or_delete
   BEFORE UPDATE OR DELETE ON public.self_post_events
   FOR EACH ROW EXECUTE FUNCTION public.self_post_events_stay_as_written();
+-- An event is dated by the database, never by its writer.
+CREATE OR REPLACE FUNCTION public.self_post_events_dated_now()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = public
+AS $$
+BEGIN
+  NEW.created_at := now();
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS self_post_events_dated_now ON public.self_post_events;
+CREATE TRIGGER self_post_events_dated_now
+  BEFORE INSERT ON public.self_post_events
+  FOR EACH ROW EXECUTE FUNCTION public.self_post_events_dated_now();
 DROP TRIGGER IF EXISTS self_post_events_no_truncate ON public.self_post_events;
 CREATE TRIGGER self_post_events_no_truncate
   BEFORE TRUNCATE ON public.self_post_events
@@ -346,9 +390,54 @@ SET search_path = public
 AS $$
 DECLARE
   v_agency boolean;
+  v_token text;
   v_outcome text;
   v_decision text;
 BEGIN
+  -- Who may stand behind a post. A company or agency post is made by an account
+  -- holding a verified claim on its domain, and goes live only while some
+  -- account does (any current poster at the domain may renew: review L3); an
+  -- individual's post by an account holding an individual token. The owner's
+  -- test employer rb~test is made by the admin path, under no account's claim.
+  IF NEW.domain IS NOT NULL THEN
+    SELECT e.token INTO v_token FROM public.self_post_employers e WHERE e.domain = NEW.domain;
+  END IF;
+  IF NEW.poster_kind = 'individual' THEN
+    IF TG_OP = 'INSERT' AND NOT EXISTS (
+      SELECT 1 FROM public.self_post_posters o
+       WHERE o.user_id = NEW.author_user_id AND o.individual_token IS NOT NULL AND o.anonymised_at IS NULL) THEN
+      RAISE EXCEPTION 'self_posts: % holds no individual poster token', NEW.author_user_id USING ERRCODE = '23514';
+    END IF;
+  ELSIF NEW.domain IS NOT NULL AND v_token IS DISTINCT FROM 'rb~test' THEN
+    IF TG_OP = 'INSERT' AND NOT EXISTS (
+      SELECT 1 FROM public.self_post_domains d
+       WHERE d.user_id = NEW.author_user_id AND d.domain = NEW.domain AND d.status = 'verified') THEN
+      RAISE EXCEPTION 'self_posts: % holds no verified claim on %', NEW.author_user_id, NEW.domain USING ERRCODE = '23514';
+    END IF;
+    IF NEW.status = 'live' AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'live' OR OLD.domain IS DISTINCT FROM NEW.domain)
+       AND NOT EXISTS (SELECT 1 FROM public.self_post_domains d WHERE d.domain = NEW.domain AND d.status = 'verified') THEN
+      RAISE EXCEPTION 'self_posts %: no account holds a verified claim on %', NEW.id, NEW.domain USING ERRCODE = '23514';
+    END IF;
+  END IF;
+
+  -- Dates only move the way the state machine moves them: never posted in the
+  -- future, the renewal count never goes down, first_seen never changes once
+  -- set, and posted_at moves forward only with a renewal.
+  IF NEW.posted_at IS NOT NULL AND NEW.posted_at > now() + interval '5 minutes' THEN
+    RAISE EXCEPTION 'self_posts %: posted_at is in the future', NEW.id USING ERRCODE = '23514';
+  END IF;
+  IF TG_OP = 'UPDATE' THEN
+    IF NEW.renewals < OLD.renewals THEN
+      RAISE EXCEPTION 'self_posts %: renewals never go down', NEW.id USING ERRCODE = '23514';
+    END IF;
+    IF OLD.first_seen IS NOT NULL AND NEW.first_seen IS DISTINCT FROM OLD.first_seen THEN
+      RAISE EXCEPTION 'self_posts %: first_seen is kept from the first go-live', NEW.id USING ERRCODE = '23514';
+    END IF;
+    IF OLD.posted_at IS NOT NULL AND (NEW.posted_at IS NULL OR (NEW.posted_at > OLD.posted_at AND NEW.renewals = OLD.renewals)) THEN
+      RAISE EXCEPTION 'self_posts %: posted_at moves only with a renewal', NEW.id USING ERRCODE = '23514';
+    END IF;
+  END IF;
+
   -- company <-> agency only: any other value (an individual's post under a
   -- domain, a kind that does not exist) is left as it is, for the checks to refuse.
   IF NEW.domain IS NOT NULL AND NEW.poster_kind IN ('company', 'agency') THEN
@@ -393,6 +482,9 @@ SECURITY INVOKER
 SET search_path = public
 AS $$
 BEGIN
+  IF TG_OP IN ('DELETE', 'TRUNCATE') THEN
+    RAISE EXCEPTION 'self_post_revisions: a checked revision is kept: % refused', TG_OP USING ERRCODE = '42501';
+  END IF;
   IF NEW.post_id IS DISTINCT FROM OLD.post_id OR NEW.rev IS DISTINCT FROM OLD.rev OR NEW.kind IS DISTINCT FROM OLD.kind
      OR NEW.fields IS DISTINCT FROM OLD.fields OR NEW.outcome IS DISTINCT FROM OLD.outcome
      OR NEW.checks IS DISTINCT FROM OLD.checks OR NEW.checks_version IS DISTINCT FROM OLD.checks_version
@@ -410,8 +502,12 @@ $$;
 
 DROP TRIGGER IF EXISTS self_post_revisions_keep_what_was_checked ON public.self_post_revisions;
 CREATE TRIGGER self_post_revisions_keep_what_was_checked
-  BEFORE UPDATE ON public.self_post_revisions
+  BEFORE UPDATE OR DELETE ON public.self_post_revisions
   FOR EACH ROW EXECUTE FUNCTION public.self_post_revisions_keep_what_was_checked();
+DROP TRIGGER IF EXISTS self_post_revisions_no_truncate ON public.self_post_revisions;
+CREATE TRIGGER self_post_revisions_no_truncate
+  BEFORE TRUNCATE ON public.self_post_revisions
+  FOR EACH STATEMENT EXECUTE FUNCTION public.self_post_revisions_keep_what_was_checked();
 
 -- An employer's agency label is carried onto its posts and its listed projects
 -- (a forced flip: catalogue, name screen or owner).
@@ -448,24 +544,43 @@ SET search_path = public
 AS $$
 DECLARE
   p record;
+  r record;
   v_token text;
+  v_name text;
+  v_profile text;
 BEGIN
-  SELECT s.kind, s.status, s.key, s.domain, s.poster_kind, s.author_user_id, s.expires_at INTO p
-    FROM public.self_posts s WHERE s.id = NEW.id;
+  -- FOR SHARE: a concurrent status change commits first and is then seen, so a
+  -- post being taken down cannot be listed by a write racing it.
+  SELECT s.kind, s.status, s.key, s.domain, s.poster_kind, s.author_user_id, s.expires_at,
+         s.posted_at, s.first_posted_at, s.renewals, s.live_rev INTO p
+    FROM public.self_posts s WHERE s.id = NEW.id FOR SHARE;
   IF NOT FOUND OR p.kind <> 'project' OR p.status <> 'live' THEN
     RAISE EXCEPTION 'rb_projects %: not a live project', NEW.id USING ERRCODE = '23514';
   END IF;
   IF NEW.key <> p.key OR NEW.domain IS DISTINCT FROM p.domain OR NEW.poster_kind <> p.poster_kind
-     OR NEW.expires_at > p.expires_at THEN
-    RAISE EXCEPTION 'rb_projects %: key, domain, poster kind or expiry differs from its post', NEW.id USING ERRCODE = '23514';
+     OR NEW.expires_at > p.expires_at OR NEW.posted_at <> p.posted_at OR NEW.first_posted_at <> p.first_posted_at
+     OR NEW.renewals <> p.renewals THEN
+    RAISE EXCEPTION 'rb_projects %: key, domain, poster kind or dates differ from its post', NEW.id USING ERRCODE = '23514';
+  END IF;
+  -- What is shown is the live revision as checked: its budget columns, and
+  -- fields.title / fields.description (the names R2 writes them under).
+  SELECT v.pay_min, v.pay_max, v.pay_currency, v.pay_period, v.fields INTO r
+    FROM public.self_post_revisions v WHERE v.post_id = NEW.id AND v.rev = p.live_rev;
+  IF NOT FOUND OR NEW.budget_min IS DISTINCT FROM r.pay_min OR NEW.budget_max IS DISTINCT FROM r.pay_max
+     OR NEW.budget_currency IS DISTINCT FROM r.pay_currency OR NEW.budget_period IS DISTINCT FROM r.pay_period
+     OR NEW.title IS DISTINCT FROM r.fields->>'title' OR NEW.description IS DISTINCT FROM r.fields->>'description' THEN
+    RAISE EXCEPTION 'rb_projects %: budget, title or description is not its live revision''s', NEW.id USING ERRCODE = '23514';
   END IF;
   IF p.domain IS NOT NULL THEN
-    SELECT e.token INTO v_token FROM public.self_post_employers e WHERE e.domain = p.domain;
+    SELECT e.token, e.display_name, NULL::text INTO v_token, v_name, v_profile
+      FROM public.self_post_employers e WHERE e.domain = p.domain;
   ELSE
-    SELECT o.individual_token INTO v_token FROM public.self_post_posters o WHERE o.user_id = p.author_user_id;
+    SELECT o.individual_token, o.individual_name, o.individual_profile_url INTO v_token, v_name, v_profile
+      FROM public.self_post_posters o WHERE o.user_id = p.author_user_id AND o.anonymised_at IS NULL AND o.status = 'active';
   END IF;
-  IF v_token IS NULL OR NEW.token <> v_token THEN
-    RAISE EXCEPTION 'rb_projects %: token is not its poster''s', NEW.id USING ERRCODE = '23514';
+  IF v_token IS NULL OR NEW.token <> v_token OR NEW.display_name IS DISTINCT FROM v_name
+     OR NEW.profile_url IS DISTINCT FROM v_profile THEN
+    RAISE EXCEPTION 'rb_projects %: token, name or profile link is not its poster''s', NEW.id USING ERRCODE = '23514';
   END IF;
   RETURN NEW;
 END;
@@ -476,7 +591,8 @@ CREATE TRIGGER rb_projects_list_only_live_projects
   BEFORE INSERT OR UPDATE ON public.rb_projects
   FOR EACH ROW EXECUTE FUNCTION public.rb_projects_list_only_live_projects();
 
--- A project that stops being live leaves rb_projects in the same statement.
+-- A project that stops being live leaves rb_projects in the same statement (a
+-- shortened expiry too: the function lists it again under the new date).
 CREATE OR REPLACE FUNCTION public.self_posts_unlist_a_project()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -491,9 +607,33 @@ $$;
 
 DROP TRIGGER IF EXISTS self_posts_unlist_a_project ON public.self_posts;
 CREATE TRIGGER self_posts_unlist_a_project
-  AFTER UPDATE OF status, kind ON public.self_posts
-  FOR EACH ROW WHEN (NEW.status <> 'live' OR NEW.kind <> 'project')
+  AFTER UPDATE OF status, kind, expires_at ON public.self_posts
+  FOR EACH ROW WHEN (NEW.status <> 'live' OR NEW.kind <> 'project' OR NEW.expires_at < OLD.expires_at)
   EXECUTE FUNCTION public.self_posts_unlist_a_project();
+
+-- An individual who is suspended or anonymised (delete-account) is unlisted at once.
+CREATE OR REPLACE FUNCTION public.self_post_posters_unlist_when_gone()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = public
+AS $$
+BEGIN
+  DELETE FROM public.rb_projects r
+   WHERE r.poster_kind = 'individual' AND r.token = coalesce(OLD.individual_token, NEW.individual_token);
+  RETURN NULL;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS self_post_posters_unlist_when_gone ON public.self_post_posters;
+CREATE TRIGGER self_post_posters_unlist_when_gone
+  AFTER UPDATE OF status, anonymised_at, individual_token, individual_name, individual_profile_url ON public.self_post_posters
+  FOR EACH ROW WHEN (OLD.individual_token IS NOT NULL AND (
+    NEW.status <> 'active' OR NEW.anonymised_at IS NOT NULL
+    OR NEW.individual_token IS DISTINCT FROM OLD.individual_token
+    OR NEW.individual_name IS DISTINCT FROM OLD.individual_name
+    OR NEW.individual_profile_url IS DISTINCT FROM OLD.individual_profile_url))
+  EXECUTE FUNCTION public.self_post_posters_unlist_when_gone();
 
 -- ---------------------------------------------------------------- grants
 ALTER TABLE public.self_post_posters ENABLE ROW LEVEL SECURITY;
@@ -516,17 +656,22 @@ REVOKE ALL ON TABLE public.self_post_reports FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON TABLE public.self_post_rules FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON TABLE public.rb_projects FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON SEQUENCE public.self_post_events_id_seq FROM PUBLIC, anon, authenticated;
+-- The service role gets exactly what the function needs: never TRUNCATE,
+-- TRIGGER or REFERENCES, which Supabase's defaults would have given it.
+REVOKE ALL ON TABLE public.self_post_posters, public.self_post_employers, public.self_post_domains, public.self_posts,
+  public.self_post_revisions, public.self_post_events, public.self_post_reports, public.self_post_rules, public.rb_projects
+  FROM service_role;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.self_post_posters TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.self_post_employers TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.self_post_domains TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.self_posts TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.self_post_revisions TO service_role;
+-- Revisions are kept: no DELETE (a trigger refuses it for the owner too).
+GRANT SELECT, INSERT, UPDATE ON TABLE public.self_post_revisions TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.self_post_reports TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.self_post_rules TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.rb_projects TO service_role;
 -- The audit trail: read and append, nothing else, even for the service role.
-REVOKE UPDATE, DELETE, TRUNCATE ON TABLE public.self_post_events FROM service_role;
 GRANT SELECT, INSERT ON TABLE public.self_post_events TO service_role;
 GRANT USAGE, SELECT ON SEQUENCE public.self_post_events_id_seq TO service_role;
 
@@ -543,12 +688,16 @@ REVOKE ALL ON FUNCTION public.self_post_revisions_keep_what_was_checked() FROM P
 REVOKE ALL ON FUNCTION public.self_post_employers_label_their_posts() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.rb_projects_list_only_live_projects() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.self_posts_unlist_a_project() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.self_post_posters_unlist_when_gone() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.self_post_events_dated_now() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.self_post_events_stay_as_written() TO service_role;
 GRANT EXECUTE ON FUNCTION public.self_posts_keep_their_shape() TO service_role;
 GRANT EXECUTE ON FUNCTION public.self_post_revisions_keep_what_was_checked() TO service_role;
 GRANT EXECUTE ON FUNCTION public.self_post_employers_label_their_posts() TO service_role;
 GRANT EXECUTE ON FUNCTION public.rb_projects_list_only_live_projects() TO service_role;
 GRANT EXECUTE ON FUNCTION public.self_posts_unlist_a_project() TO service_role;
+GRANT EXECUTE ON FUNCTION public.self_post_posters_unlist_when_gone() TO service_role;
+GRANT EXECUTE ON FUNCTION public.self_post_events_dated_now() TO service_role;
 
 COMMENT ON TABLE public.self_posts IS 'Self-posted roles and projects (design self-post-1231). Written only by the self-post function (service role). An individual posts projects only.';
 COMMENT ON TABLE public.self_post_events IS 'Self-post audit trail: append-only (a trigger refuses UPDATE, DELETE and TRUNCATE; the service role holds SELECT and INSERT only).';
@@ -568,7 +717,8 @@ DECLARE
                            'self_post_revisions', 'self_post_events', 'self_post_reports', 'self_post_rules'];
   v_fns text[] := ARRAY['self_post_events_stay_as_written', 'self_posts_keep_their_shape',
                         'self_post_revisions_keep_what_was_checked', 'self_post_employers_label_their_posts',
-                        'rb_projects_list_only_live_projects', 'self_posts_unlist_a_project'];
+                        'rb_projects_list_only_live_projects', 'self_posts_unlist_a_project',
+                        'self_post_events_dated_now', 'self_post_posters_unlist_when_gone'];
 BEGIN
   FOREACH t IN ARRAY v_closed || ARRAY['rb_projects'] LOOP
     IF to_regclass('public.' || t) IS NULL THEN
@@ -609,16 +759,26 @@ BEGIN
     END IF;
   END LOOP;
 
-  FOREACH p IN ARRAY ARRAY['UPDATE', 'DELETE', 'TRUNCATE'] LOOP
+  FOREACH t IN ARRAY v_closed || ARRAY['rb_projects'] LOOP
+    FOREACH p IN ARRAY ARRAY['TRUNCATE', 'REFERENCES', 'TRIGGER'] LOOP
+      IF has_table_privilege('service_role', 'public.' || t, p) THEN
+        RAISE EXCEPTION 'end state: the service role holds % on public.%', p, t;
+      END IF;
+    END LOOP;
+  END LOOP;
+  FOREACH p IN ARRAY ARRAY['UPDATE', 'DELETE'] LOOP
     IF has_table_privilege('service_role', 'public.self_post_events', p) THEN
       RAISE EXCEPTION 'end state: the service role holds % on the append-only self_post_events', p;
     END IF;
   END LOOP;
+  IF has_table_privilege('service_role', 'public.self_post_revisions', 'DELETE') THEN
+    RAISE EXCEPTION 'end state: the service role can delete a checked revision';
+  END IF;
   SELECT count(*) INTO v_n FROM pg_trigger
    WHERE tgrelid = 'public.self_post_events'::regclass AND NOT tgisinternal
-     AND tgname IN ('self_post_events_no_update_or_delete', 'self_post_events_no_truncate');
-  IF v_n <> 2 THEN
-    RAISE EXCEPTION 'end state: self_post_events has % of its 2 append-only triggers', v_n;
+     AND tgname IN ('self_post_events_no_update_or_delete', 'self_post_events_no_truncate', 'self_post_events_dated_now');
+  IF v_n <> 3 THEN
+    RAISE EXCEPTION 'end state: self_post_events has % of its 3 append-only triggers', v_n;
   END IF;
   FOREACH r IN ARRAY ARRAY['anon', 'authenticated'] LOOP
     IF has_sequence_privilege(r, 'public.self_post_events_id_seq', 'USAGE')
