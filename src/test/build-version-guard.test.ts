@@ -339,7 +339,12 @@ const PINNED = {
   // employers' names, and 29 boards are appended after row A (the five
   // Workable recruitment firms back as agencies, Lyzr, Opplane and Sharegain
   // with a Teamtailor host). layoff-filings carries the copy as 2026-11-19.1.
-  sourcesHash: "c30d951302ced3b2",
+  // 2026-09-09.126: sources.ts REPACKED A FOURTH TIME, FORM ONLY. The 451 packed literals are template literals,
+  // one board a line: a raw line break ends a record and a raw U+000B ends a field, where .125 wrote the
+  // escapes \n and \v (131,758 bytes less source; src/test/board-1230/the-catalogue-packs-its-separators-raw.test.ts),
+  // and `u` refuses a record that is not three fields. catalogSize and catalogHash below are UNCHANGED from .125's
+  // (c30d951302ced3b2 was .125's sourcesHash), the proof no board moved.
+  sourcesHash: "4211cc34c797066e",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -1699,7 +1704,10 @@ const PINNED = {
   // catalogSize 44,775, above); index.ts adds one RETIRED_TWIN_KEYS key (lever:getsquire).
   // 2026-09-09.125 (free jobs search R3, feat/1230-free-jobs-search-r3): catalogue only (sources.ts CHANGED,
   // catalogSize 44,823, above); index.ts changes only this constant.
-  buildVersion: "2026-09-09.125",
+  // 2026-09-09.126 (free jobs search R4, feat/1230-free-jobs-search-r4): room only. sources.ts CHANGED in form (raw
+  // separators, above; `u` refuses a record that is not three fields); catalogSize 44,823 and catalogHash hold; index.ts
+  // changes this constant and adds status's catalogDigest (sha256 of the decoded catalogue, once an isolate).
+  buildVersion: "2026-09-09.126",
 };
 
 /**

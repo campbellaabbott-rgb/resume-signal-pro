@@ -70,7 +70,10 @@ describe(".125 is .124 with the fixture's appends and nothing else", () => {
 
   it("the sizes add up, the catalogue grows, and no key is carried twice", () => {
     expect(FX.build).toBe("2026-09-09.125");
-    expect(/const BUILD_VERSION = "([^"]+)"/.exec(INDEX)?.[1]).toBe(FX.build);
+    // .126 (free jobs search R4, room: the same catalogue re-spelled) builds on this one.
+    const seq = (b: string) => Number(/\.(\d+)$/.exec(b)?.[1]);
+    const built = /const BUILD_VERSION = "([^"]+)"/.exec(INDEX)?.[1] ?? "";
+    expect(built.startsWith("2026-09-09.") && seq(built) >= seq(FX.build), built).toBe(true);
     expect(JOB_SOURCES.length).toBe(FX.catalogue.after);
     expect(FX.catalogue.before + FX.catalogue.appended).toBe(FX.catalogue.after);
     expect(FX.appended.length).toBe(FX.catalogue.appended);

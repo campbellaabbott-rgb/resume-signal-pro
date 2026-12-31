@@ -8,6 +8,29 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.126
+
+Free jobs search, round 4, 2026-12-31 (feat/1230-free-jobs-search-r4), on .125. No migration. Room, not boards: the owner
+asked for every permission-free board ("I want jobs added assume you have space") and the upload stood 34,994 B under the
+4,440,000 trigger after .125.
+- sources.ts REPACKED A FOURTH TIME, FORM ONLY: the 451 packed literals (44,272 boards) are template literals, one board
+  a line, a raw line break ending a record and a raw U+000B ending a field, where .125 wrote the escapes `\n` and `\v`.
+  3 bytes a board: sources.ts 1,888,596 -> 1,756,838 B (-131,758). The `u` decoder is unchanged and runs once at module load, as
+  before (about 21 ms under Deno for both spellings). Characters an editor or a line tool could change are escaped: tabs,
+  NBSP, C1 controls, a space ending a line, a line opening with `*` or `/`. `u` now throws at module load on a record that
+  is not name, vendor index, token, so a bundle whose raw separators were altered cannot boot (it would otherwise read
+  every token as an orphan and prune). eslint.config.js skips templates for no-irregular-whitespace in the two files.
+- The catalogue is .125's byte for byte: JSON.stringify(JOB_SOURCES) hashes to .125's dump (sha256 4560086d...), the
+  shared text reader (src/test/helpers/catalog.ts) reads every board and field as the module builds them, and
+  build-version-guard's catalogSize 44,823 and catalogHash 4be904129e963e68 (.125 as amended by f34d2b73b, Essensys) are unchanged
+  (src/test/board-1230/the-catalogue-packs-its-separators-raw.test.ts).
+- status gains catalogDigest (the first 16 hex of that sha256, once an isolate, on status reads only), so a deploy can
+  show it decoded the raw separators to the same boards.
+- layoff-filings ships the byte-identical copy as 2026-12-30.5. agent-mcp unchanged (board-collisions regenerates the same).
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzz-freejobs1230r4.sh (FJ4-0..FJ4-3). FJ4-2 FAIL = the platform
+  changed the raw characters: redeploy .125 and stop.
+- Upload tally (job-board/** + _shared/**): 4,273,946 bytes (-131,060 against .125's 4,405,006), 166,054 under the 4,440,000 trigger. layoff-filings local graph 2,336,897 -> 2,205,354 B.
+
 ## 2026-09-09.125
 
 Free jobs search, round 3, 2026-12-31 (feat/1230-free-jobs-search-r3), on .124. No migration. Owner 2026-12-30: add every
