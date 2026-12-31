@@ -203,7 +203,11 @@ export const NL_FILTERS: readonly NlFilter[] = [
   },
   {
     key: "category",
-    prompt: `up to ${CAPS.category}, comma-separated, from [${CATEGORIES.join(", ")}]. The posting's FIELD. Map only when it is unambiguous.`,
+    // ONLY WITHOUT ROLE WORDS (full debug D1, 2026-12-31). Live on job-board .126, "data analyst" found 1,516
+    // and the same q with category data_ai 879: a field filter beside the role's own words hides every analyst
+    // filed under another field and the quarter of the board filed under none, and it switched off the
+    // description-match segment ("remote entry-level data analyst, this week": 23 rows, 2 with the field).
+    prompt: `up to ${CAPS.category}, comma-separated, from [${CATEGORIES.join(", ")}]. The posting's FIELD, ONLY when the user names a field and no role, title or skill ("healthcare jobs in Leeds"). When q has role words, leave category out: q already finds the role, and a field beside it hides the same roles filed under another field. "manager jobs in finance" is q "finance manager", no category.`,
     type: "string",
     schema: `Comma-separated, max ${CAPS.category}, from: ${CATEGORIES.join(", ")}`,
     take: list(CATEGORIES, CAPS.category),
@@ -523,6 +527,18 @@ export function validateParse(parsed: Record<string, unknown>): NlParse {
     else filters[f.key] = v;
   }
 
+  // A field beside role words narrows past the role (the category prompt above): refused here too, and named,
+  // so the page builds its chips from what was applied rather than from a chip for a field that was not.
+  if (filters.q !== undefined && filters.category !== undefined) {
+    const { category: _field, ...rest } = filters;
+    void _field;
+    dropped.push("category");
+    return finish(rest, dropped, parsed);
+  }
+  return finish(filters, dropped, parsed);
+}
+
+function finish(filters: Record<string, NlValue>, dropped: string[], parsed: Record<string, unknown>): NlParse {
   const strings = (v: unknown, n: number): string[] =>
     Array.isArray(v)
       ? v.filter((x): x is string => typeof x === "string").map((s) => s.trim()).filter(Boolean).slice(0, n)
