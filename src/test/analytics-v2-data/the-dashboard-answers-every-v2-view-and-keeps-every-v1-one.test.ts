@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { FN_BUILD, VIEWS, daysOf, makeHandler, type RpcResult } from "../../../supabase/functions/analytics-dashboard/handler";
-import { V1, V2, sqlOf } from "./db";
+import { R6, V1, V2, sqlOf } from "./db";
 
 const NOW = Date.parse("2026-12-27T12:00:00Z");
 function harness() {
@@ -23,14 +23,15 @@ const NEW: Record<string, string> = {
   series: "analytics_series", cohorts: "analytics_cohorts", zero_searches: "analytics_zero_searches", pages: "analytics_pages",
   session_lengths: "analytics_session_lengths", sessions: "analytics_sessions", conversion: "analytics_conversion", journeys: "analytics_journeys",
   freshness: "analytics_freshness", raw_page: "analytics_raw_page", capture: "analytics_capture",
+  outcomes: "analytics_outcomes_reconcile",
 };
 const R = { from: "2026-03-01T05:00:00.000Z", to: "2026-03-08T05:00:00.000Z" };
 
 describe("the views", () => {
-  it("keeps every v1 view and adds the v2 ones; the build is 2026-12-29.1 (round 2: capture) in both files", () => {
+  it("keeps every v1 view and adds the v2 ones; the build is 2026-12-30.1 (round 6: outcomes) in both files", () => {
     for (const v of V1_VIEWS) expect(VIEWS as readonly string[]).toContain(v);
     for (const v of Object.keys(NEW)) expect(VIEWS as readonly string[]).toContain(v);
-    expect(FN_BUILD).toBe("analytics-dashboard.2026-12-29.2");
+    expect(FN_BUILD).toBe("analytics-dashboard.2026-12-30.1");
     const index = readFileSync(resolve(__dirname, "../../../supabase/functions/analytics-dashboard/index.ts"), "utf8");
     expect(index).toContain(`if (FN_BUILD !== "${FN_BUILD}")`);
   });
@@ -41,7 +42,7 @@ describe("the views", () => {
       const r = await h.post({ view, ...R });
       expect(r.status).toBe(200);
       expect(h.calls.map((c) => c.fn)).toEqual([fn]);
-      const sql = sqlOf(V2);
+      const sql = sqlOf(V2) + sqlOf(R6);
       const decl = new RegExp(`CREATE OR REPLACE FUNCTION public\\.${fn}\\(([^)]*)\\)`).exec(sql);
       expect(decl, fn).toBeTruthy();
       for (const k of Object.keys(h.calls[0].args)) expect(decl![1], `${fn} ${k}`).toMatch(new RegExp(`\\b${k}\\b`));
@@ -68,6 +69,8 @@ describe("the views", () => {
     const h = harness();
     const body = (await (await h.post({ view: "all", ...R })).json()) as { data: Record<string, unknown> };
     for (const k of ["overview", "routes", "previous", "previous_existing", "series", "sessions", "pages", "zero_searches", "cohorts", "conversion", "freshness", "capture"]) expect(body.data, k).toHaveProperty(k);
+    // Round 6: the outcomes check reads the overview and existing readers again, so the Data quality panel asks for it on its own.
+    expect(body.data).not.toHaveProperty("outcomes");
   });
 });
 
@@ -85,9 +88,9 @@ describe("the overview's rollup trend (A-13)", () => {
 });
 
 describe("every reader the function calls exists", () => {
-  it("each analytics_* name in handler.ts is created by v1 or v2", () => {
+  it("each analytics_* name in handler.ts is created by v1, v2 or round 6", () => {
     const handler = readFileSync(resolve(__dirname, "../../../supabase/functions/analytics-dashboard/handler.ts"), "utf8");
-    const sql = sqlOf(V1) + sqlOf(V2);
+    const sql = sqlOf(V1) + sqlOf(V2) + sqlOf(R6);
     for (const [, fn] of handler.matchAll(/call\("(analytics_[a-z_]+)"/g)) expect(sql, fn).toContain(`FUNCTION public.${fn}(`);
   });
 });
