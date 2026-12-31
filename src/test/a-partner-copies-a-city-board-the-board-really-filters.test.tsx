@@ -65,6 +65,12 @@ describe("the ready-made city boards", () => {
     for (const bad of ["Washington", "Portland", "Columbus", "Springfield"]) {
       expect(READY_METROS.some((m) => m.city === bad), bad).toBe(false);
     }
+    // Round 5's list (get-found-1230/round5.md, feat/1230-get-found-r5 src/data/field-city-landers.ts), pinned here.
+    expect(READY_METROS.map((m) => m.location)).toEqual([
+      "New York, NY", "Los Angeles, CA", "Chicago, IL", "Houston, TX", "Phoenix, AZ", "Dallas, TX",
+      "Atlanta, GA", "Boston, MA", "Seattle, WA", "Austin, TX", "Denver, CO", "San Francisco, CA",
+    ]);
+    expect([...READY_CITY_FIELDS]).toEqual(["healthcare", "engineering", "operations", "finance", "data_ai", "design"]);
     // Once round 5's landers are on this branch, the two lists are the same list.
     const r5 = resolve(ROOT, "src/data/field-city-landers.ts");
     if (existsSync(r5)) {
@@ -90,6 +96,10 @@ describe("the ready-made city boards", () => {
     }
     // 12-31: the four big fields everywhere but finance in Seattle (79 clears too), data in 3 metros, design in 2.
     expect(offered).toBe(53);
+    // The 12-31 reads (r27/reads.jsonl), pinned: the counts the bar was judged on.
+    expect(READY_CITY_COUNTS["seattle-wa"]).toEqual({ healthcare: 268, engineering: 236, operations: 257, finance: 79, data_ai: 19, design: 16 });
+    expect(READY_CITY_COUNTS["chicago-il"]).toEqual({ healthcare: 1101, engineering: 551, operations: 993, finance: 551, data_ai: 101, design: 59 });
+    expect(READY_CITY_COUNTS["san-francisco-ca"].data_ai).toBe(55);
     expect(readyCityFields("los-angeles-ca")).not.toContain("data_ai");
     expect(readyCityFields("chicago-il")).toContain("design");
     expect(readyCityFields("nowhere-zz")).toEqual([]);
@@ -145,7 +155,8 @@ describe("the ready-made city boards", () => {
 
 describe("the second-chance board's credit", () => {
   const app = readFileSync(resolve(ROOT, "src/App.tsx"), "utf8");
-  const hubRouted = new RegExp(`<Route\\s+path="${SECOND_CHANCE_HUB_PATH}"`).test(app);
+  // A route written out ("/jobs/second-chance") or by the constant's name both count as routed.
+  const hubRouted = new RegExp(`<Route\\s+path=(?:"${SECOND_CHANCE_HUB_PATH}"|\\{SECOND_CHANCE_HUB_PATH\\})`).test(app);
 
   it("points at the second-chance hub exactly when src/App.tsx routes it", () => {
     expect(SECOND_CHANCE_HUB_ROUTED, `App.tsx ${hubRouted ? "routes" : "does not route"} ${SECOND_CHANCE_HUB_PATH}: set SECOND_CHANCE_HUB_ROUTED to match`).toBe(hubRouted);

@@ -62,7 +62,7 @@
       "customTitle": "Ou créez le vôtre",
       "customLead": "Limitez un tableau à un poste ou un lieu, n’affichez que le télétravail, changez sa taille ou ses couleurs, ou placez un tableau pour chacune de plusieurs spécialités sur une page.",
       "readyList": "Employeurs de la seconde chance ({{list}})",
-      "readyCityTitle": "Offres prêtes à l’emploi pour votre ville",
+      "readyCityTitle": "Tableaux d’offres tout prêts pour votre ville",
       "readyCityLead": "Choisissez votre ville, puis copiez son tableau d’offres : tous les domaines, ou un seul. Un domaine n’est proposé pour une ville que si le tableau y a compté au moins {{min}} offres dans ce domaine au cours des 30 derniers jours (compté le {{date}}).",
       "readyCityPick": "Ville",
       "readyCityAll": "Offres d’emploi à {{city}} (tous domaines)",

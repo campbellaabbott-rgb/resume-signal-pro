@@ -63,7 +63,7 @@
       "customLead": "Limitahan ang board sa isang tungkulin o lugar, ipakita lang ang remote na trabaho, baguhin ang laki o kulay, o maglagay ng board para sa bawat isa sa ilang specialty sa iisang page.",
       "readyList": "Mga employer na nagbibigay ng pangalawang pagkakataon ({{list}})",
       "readyCityTitle": "Mga handang job board para sa iyong lungsod",
-      "readyCityLead": "Piliin ang iyong lungsod, saka kopyahin ang board nito: lahat ng larangan doon, o isang larangan. Nakalista lang ang isang larangan para sa isang lungsod kapag nabilang ng board ang hindi bababa sa {{min}} na bakanteng trabaho roon sa nakaraang 30 araw (binilang noong {{date}}).",
+      "readyCityLead": "Piliin ang iyong lungsod, saka kopyahin ang board nito: lahat ng larangan doon, o isang larangan. Nakalista lang ang isang larangan para sa isang lungsod kapag nabilang ng board ang hindi bababa sa {{min}} na bakanteng trabaho sa larangang iyon doon sa nakaraang 30 araw (binilang noong {{date}}).",
       "readyCityPick": "Lungsod",
       "readyCityAll": "Job board ng {{city}} (lahat ng larangan)",
       "readyCityField": "Mga trabaho sa {{field}} sa {{city}}",

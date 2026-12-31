@@ -166,7 +166,8 @@ export default function JobWidgetPage() {
 
   const previewRef = useRef<HTMLElement>(null);
   const previewBoard = (field: BoardCategorySlug | null, onList: string | null = null, place = "") => {
-    setQ(""); setLocation(place); setRemote(false); setList(onList);
+    // The preview shows the board the card's code makes: default size and colors.
+    setQ(""); setLocation(place); setRemote(false); setList(onList); setLimit(WIDGET_LIMIT_DEFAULT); setTheme("light");
     if (field) { setMode("one"); setOne(field); } else setMode("all");
     previewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -229,7 +230,7 @@ export default function JobWidgetPage() {
               </button>
             ))}
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
+          <ul aria-live="polite" aria-label={cityMetro.location} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
             {readyCityBoards(cityMetro).map((c) => (
               <ReadyBoard key={`${cityMetro.slug}:${c.field ?? "all"}`} name={cityName(c)} code={widgetSnippet(c, linkText(c), true, creditText)} onPreview={() => previewBoard(c.field, null, c.location)} />
             ))}
