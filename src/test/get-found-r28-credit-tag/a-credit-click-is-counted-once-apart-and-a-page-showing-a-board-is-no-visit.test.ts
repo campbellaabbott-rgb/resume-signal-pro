@@ -126,7 +126,7 @@ describe("who can call it and how it is written", () => {
     expect(r).toEqual([{ anon: false, auth: false, svc: true, def: true }]);
   });
 
-  it("starts with the lovable reviewed line, only replaces, revokes by name, and splices one ledger entry after round 42", () => {
+  it("starts with the lovable reviewed line, only replaces, revokes by name, and splices one ledger entry after round 43 (which follows round 42)", () => {
     const sql = sqlOf(R28);
     expect(sql.split("\n")[0]).toMatch(/^-- lovable-cron-fallback-reviewed: \S/);
     expect(sql).not.toMatch(/cron\.schedule/);
@@ -137,7 +137,7 @@ describe("who can call it and how it is written", () => {
     expect(sql).toMatch(/DO \$check\$[\s\S]*end state/);
     const text = readFileSync(resolve(__dirname, "../../../docs/deploy-ledger.json"), "utf8");
     const ledger = JSON.parse(text);
-    expect(ledger.migrationOrder["20261231070000"].afterMigrations).toEqual(["20261231050000"]);
+    expect(ledger.migrationOrder["20261231070000"].afterMigrations).toEqual(["20261231060000"]);
     expect(text.match(/"20261231070000": \{/g)).toHaveLength(1);
   });
 
