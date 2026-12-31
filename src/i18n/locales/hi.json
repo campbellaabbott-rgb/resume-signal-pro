@@ -191,7 +191,8 @@
       "secondChanceJobs": "सेकंड-चांस नियोक्ता",
       "esResumeChecker": "Revisar currículum gratis (en español)"
     },
-    "jobsByType": "प्रकार के अनुसार नौकरियाँ"
+    "jobsByType": "प्रकार के अनुसार नौकरियाँ",
+    "jobsByCity": "शहर के अनुसार नौकरियां"
   },
   "howItWorks": {
     "badge": "AI-संचालित विश्लेषण",

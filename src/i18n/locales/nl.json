@@ -191,7 +191,8 @@
       "secondChanceJobs": "Werkgevers die een tweede kans geven",
       "esResumeChecker": "Revisar currículum gratis (en español)"
     },
-    "jobsByType": "Banen per soort"
+    "jobsByType": "Banen per soort",
+    "jobsByCity": "Vacatures per stad"
   },
   "howItWorks": {
     "badge": "AI-gestuurde Analyse",

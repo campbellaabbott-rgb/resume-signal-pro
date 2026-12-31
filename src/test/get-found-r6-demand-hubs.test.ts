@@ -379,7 +379,8 @@ describe("the budget and the bake", () => {
   });
 
   it("each read is counted, a 429 stops the rest, an unfiltered answer is recorded, and the cache rides the ledger", () => {
-    expect(bake).toMatch(/if \(refused \|\| !demandHubBudget\.take\(\)\) \{ unread\+\+; continue; \}/);
+    // Round 18: a 429 earlier in the bake (boardRefusal) stops it too.
+    expect(bake).toMatch(/if \(refused \|\| boardRefusal\.by \|\| !demandHubBudget\.take\(\)\) \{ unread\+\+; continue; \}/);
     expect(bake).toMatch(/if \(r\.status === 429\) refused = true;/);
     expect(bake).toMatch(/if \(D\.demandHubAnswerUnfiltered\(hub, r\.status, j\)\) \{ unfiltered\.add\(hub\.path\); continue; \}/);
     expect(bake).toMatch(/demandHubs: demandHubCache,/);

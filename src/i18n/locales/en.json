@@ -191,7 +191,8 @@
       "secondChanceJobs": "Second-chance employers",
       "esResumeChecker": "Revisar currículum gratis (en español)"
     },
-    "jobsByType": "Jobs by type"
+    "jobsByType": "Jobs by type",
+    "jobsByCity": "Jobs by city"
   },
   "howItWorks": {
     "badge": "AI-Powered Analysis",

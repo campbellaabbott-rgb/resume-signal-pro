@@ -191,7 +191,8 @@
       "secondChanceJobs": "Arbeitgeber, die zweite Chancen geben",
       "esResumeChecker": "Revisar currículum gratis (en español)"
     },
-    "jobsByType": "Jobs nach Art"
+    "jobsByType": "Jobs nach Art",
+    "jobsByCity": "Jobs nach Stadt"
   },
   "howItWorks": {
     "badge": "KI-gestützte Analyse",
