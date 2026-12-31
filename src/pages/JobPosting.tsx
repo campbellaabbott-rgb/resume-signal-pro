@@ -43,7 +43,6 @@
 
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
 import { VERIFY_ON_VIEW_AFTER_HOURS } from "@/lib/seo/source-copy";
 import { useTranslation } from "react-i18next";
 import { ChevronRight, Loader2 } from "lucide-react";
@@ -169,9 +168,6 @@ function clearJobMarkup(): void {
 
 export default function JobPosting() {
   const { t, i18n } = useTranslation();
-  // The employer's name opens its profile: the written page, or the profile
-  // address with rel="nofollow" when the bake wrote none (SEO-010).
-  const profileLink = useCompanyProfileLink();
   const navigate = useNavigate();
   const params = useParams<{ source?: string; token?: string; key?: string; id?: string }>();
 
@@ -610,8 +606,8 @@ export default function JobPosting() {
           {/* Job board › {Field} jobs › {Title}: where this posting sits, each
               step a link but the last; the trail the baked page prints and its
               BreadcrumbList states (get-found round 7), and the one the field
-              and field x city pages print. The employer's name links its
-              profile from the posting itself. */}
+              and field x city pages print. No employer step: whether its
+              page stays indexable is decided by the bake after the postings. */}
           <nav aria-label={t("listing.page.breadcrumb", "Breadcrumb")} className="mb-6 text-sm">
             <ol className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-muted-foreground">
               <li>

@@ -96,7 +96,8 @@ export function markupTrails(html) {
     try { j = JSON.parse(m[1]); } catch { continue; }
     const nodes = Array.isArray(j) ? j : Array.isArray(j?.["@graph"]) ? j["@graph"] : [j];
     for (const n of nodes) {
-      if (n && n["@type"] === "BreadcrumbList" && Array.isArray(n.itemListElement)) {
+      const type = n ? (Array.isArray(n["@type"]) ? n["@type"] : [n["@type"]]) : [];
+      if (type.includes("BreadcrumbList") && Array.isArray(n.itemListElement)) {
         out.push([...n.itemListElement].sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map((it) => ({ name: String(it.name ?? "").trim(), path: sitePath(typeof it.item === "string" ? it.item : it.item?.["@id"]) })));
       }
     }
@@ -153,7 +154,7 @@ export function pageFacts(html) {
 }
 
 /** Indexable: no noindex, and no canonical naming another page. */
-export const isIndexed = (path, f) => !!f && !/noindex/i.test(f.robots ?? "") && (!f.canonical || f.canonical === path);
+export const isIndexed = (path, f) => !!f && !/\b(?:noindex|none)\b/i.test(f.robots ?? "") && (!f.canonical || f.canonical === path);
 
 /**
  * The walk. `pages`: Map(path -> pageFacts); `sitemap`: the paths it submits.
@@ -200,7 +201,7 @@ export function crawlGraph({ pages, sitemap, home = "/", maxDepth = MAX_DEPTH, l
     if (f.followed.size > (DIRECTORY_PATHS.has(from) ? DIRECTORY_LINK_CEILING : linkCeiling)) linkHeavy.push({ path: from, links: f.followed.size });
     for (const to of f.followed) {
       if (!pages.has(to)) toUnwritten.push({ from, to });
-      else if (/noindex/i.test(pages.get(to).robots ?? "")) toNoindex.push({ from, to });
+      else if (/\b(?:noindex|none)\b/i.test(pages.get(to).robots ?? "")) toNoindex.push({ from, to });
       else if (!indexed(to)) toCanonicalised.push({ from, to });
     }
   }

@@ -61,6 +61,10 @@ export const FOOTER_RESOURCES: readonly SiteLink[] = [
   // get-found round 7: /docs and /docs/mcp were linked only from each other
   // and from the noindex /mcp page, so no crawl from "/" reached them.
   { to: "/docs", key: "footer.links.docs", fallback: "Developer docs" },
+  // get-found round 7: the Spanish resume check sat four clicks from "/"
+  // (linked only from the Spanish industry pages), in both footers so the
+  // page a crawler renders links it too.
+  { to: "/es/revisar-curriculum", key: "footer.links.esResumeChecker", fallback: "Revisar currículum gratis (en español)" },
 ];
 
 /**
@@ -120,10 +124,6 @@ export const BAKED_FOOTER_EXTRA: readonly SiteLink[] = [
   { to: "/cv-standards", key: "footer.links.cvStandards", fallback: "CV standards by country" },
   { to: "/affiliates", key: "footer.links.affiliates", fallback: "Affiliates" },
   { to: "/about", key: "footer.links.about", fallback: "About" },
-  // get-found round 7: the Spanish resume check sat four clicks from "/"
-  // (linked only from the Spanish industry pages). The app reaches it from
-  // the language switch; a crawler reads this link.
-  { to: "/es/revisar-curriculum", key: "footer.links.esResumeChecker", fallback: "Revisar currículum gratis (en español)" },
 ];
 
 /** Every link the app's footer renders, in its order. */
