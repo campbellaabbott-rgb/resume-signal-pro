@@ -4,7 +4,9 @@
  *
  * Held here:
  *   - the link: the site's own origin, the canonical's path in the bake's
- *     spelling, no query, no tag (SHARE_TAGS is empty until the owner chooses
+ *     spelling, no query, no tag but its family's (SHARE_TAGS: only the posting
+ *     page's pre-round-30 utm_source=share&utm_medium=posting_link; every other
+ *     family none),
  *     tagging), no fragment but a plain element id the page names;
  *   - the head publishes its canonical and noindex for the control; a noindex
  *     head draws no control; an entry published under another address is
@@ -74,11 +76,20 @@ afterEach(() => {
 
 describe("the link a share passes on", () => {
   it("is the canonical's path on the site's origin, with no query, tag or stray fragment", () => {
-    expect(SHARE_TAGS).toEqual({});
+    expect(SHARE_TAGS).toEqual({ posting: { utm_source: "share", utm_medium: "posting_link" } });
     expect(shareUrlFor("https://resumebooster.work/jobs/company/acme?q=nurse&utm_source=x#top")).toBe("https://resumebooster.work/jobs/company/acme");
     expect(shareUrlFor("http://localhost:8080/jobs/remote")).toBe("https://resumebooster.work/jobs/remote");
     expect(shareUrlFor("https://preview--x.lovable.app/hiring-trends?ref=1")).toBe("https://resumebooster.work/hiring-trends");
     expect(shareUrlFor("/jobs/field/healthcare/boston-ma")).toBe("https://resumebooster.work/jobs/field/healthcare/boston-ma");
+  });
+
+  it("the posting family carries exactly its two tags; no other family carries any", () => {
+    const posting = new URL(shareUrlFor("https://resumebooster.work/jobs/posting/greenhouse/acme/1?q=x&utm_source=y#top", "frag", "posting"));
+    expect(posting.origin + posting.pathname).toBe("https://resumebooster.work/jobs/posting/greenhouse/acme/1");
+    expect([...posting.searchParams.entries()]).toEqual([["utm_source", "share"], ["utm_medium", "posting_link"]]);
+    for (const path of ["/jobs/company/acme", "/jobs/field/healthcare", "/jobs/field/healthcare/boston-ma", "/jobs/remote", "/jobs/second-chance", "/pay-transparency", "/research/ats-score-benchmarks", "/jobs/posting/greenhouse/acme/1"]) {
+      expect(new URL(shareUrlFor(`https://resumebooster.work${path}?utm_source=x&q=y`)).search, path).toBe("");
+    }
   });
 
   it("keeps the bake's spelling of a dotted last segment", () => {

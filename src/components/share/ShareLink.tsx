@@ -11,7 +11,8 @@
  *     refusal copies the link instead.
  *
  * THE LINK is the page's canonical (page-address.ts: what its head wrote),
- * clean (share-url.ts: no query, no tag), plus a study's edition anchor when
+ * with no query but its family's tag (share-url.ts SHARE_TAGS: the posting
+ * page's existing one, nothing elsewhere), plus a study's edition anchor when
  * the page names one. A page whose head is noindex, or not its own page
  * (a stub or duplicate the bake wrote, SEO.tsx), or that its page marks
  * `hidden` (a lander whose read has not landed, a company with no written
@@ -36,7 +37,7 @@ import { Check, Link2, Share2 } from "lucide-react";
 import { getVisitorId, postTrackEvent } from "@/lib/track-transport";
 import { shareCardIdFor } from "../../../scripts/share-cards.mjs";
 import { currentPageAddress, subscribePageAddress } from "./page-address";
-import { copyToClipboard, shareUrlFor, SHARE_SITE } from "./share-url";
+import { copyToClipboard, shareUrlFor, SHARE_SITE, type ShareFamily } from "./share-url";
 
 export type ShareMethod = "native" | "copy" | "manual";
 
@@ -50,6 +51,8 @@ export interface ShareLinkProps {
    * like any other.
    */
   url?: string | null;
+  /** The family whose SHARE_TAGS the link carries (share-url.ts); none: the clean canonical. */
+  family?: ShareFamily;
   /** The title the share sheet shows; the head's own title when omitted. */
   title?: string;
   /** Records one share; the default counts it as job_board page_share. */
@@ -82,10 +85,10 @@ function recordPageShare(method: ShareMethod): void {
 }
 
 /** The link this page shares now: its head's canonical, else this address's path. */
-export function sharedLinkHere(hash?: string | null, url?: string | null): string {
-  if (url) return shareUrlFor(url, hash);
+export function sharedLinkHere(hash?: string | null, url?: string | null, family?: ShareFamily | null): string {
+  if (url) return shareUrlFor(url, hash, family);
   const a = currentPageAddress();
-  return shareUrlFor(a ? a.url : `${SHARE_SITE}${here()}`, hash);
+  return shareUrlFor(a ? a.url : `${SHARE_SITE}${here()}`, hash, family);
 }
 
 const BUTTON =
@@ -93,7 +96,7 @@ const BUTTON =
 
 const ROW = "flex flex-wrap items-center gap-2";
 
-export default function ShareLink({ hash, url: pageUrl, title, onShared, className, hidden }: ShareLinkProps) {
+export default function ShareLink({ hash, url: pageUrl, family, title, onShared, className, hidden }: ShareLinkProps) {
   const { t } = useTranslation();
   const address = useSyncExternalStore(subscribePageAddress, currentPageAddress, () => null);
   const [copied, setCopied] = useState(false);
@@ -148,10 +151,10 @@ export default function ShareLink({ hash, url: pageUrl, title, onShared, classNa
     }
   };
 
-  const onCopy = () => void copy(sharedLinkHere(hash, pageUrl));
+  const onCopy = () => void copy(sharedLinkHere(hash, pageUrl, family));
 
   const onShare = async () => {
-    const url = sharedLinkHere(hash, pageUrl);
+    const url = sharedLinkHere(hash, pageUrl, family);
     const shownTitle = title ?? currentPageAddress()?.title ?? (typeof document !== "undefined" ? document.title : "");
     try {
       await navigator.share({ title: shownTitle, url });

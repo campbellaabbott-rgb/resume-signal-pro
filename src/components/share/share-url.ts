@@ -7,29 +7,34 @@
  * Never a preview host's or a local address: the copied link is what the
  * head's canonical says.
  *
- * NO TRACKING TAGS (round 30 brief, 2026-12-31: the owner has not chosen
- * tagging yet). SHARE_TAGS is the one place a tag would be added
- * (get found rounds 38-40, UTM tagging); until the owner chooses, it is empty
- * and a shared link is the canonical as it is. The posting page's earlier
- * utm_source=share&utm_medium=posting_link tag is dropped with it: a copied
- * link with a tag is a second address for the same page.
+ * TAGS, ONE ENTRY PER PAGE FAMILY (coordinator, 2026-12-31: keep what exists,
+ * add nothing the owner has not decided). SHARE_TAGS is the one place a shared
+ * link's tag is set (get found rounds 38-40, UTM tagging, are the owner's
+ * choice). Today only the posting page carries one, the
+ * utm_source=share&utm_medium=posting_link it has added since 2026-12-12;
+ * every other family's link is the canonical as it is.
  */
 import { publicPath } from "@/lib/public-href";
 
 export const SHARE_SITE = "https://resumebooster.work";
 
-/** Query tags a shared link carries: none until the owner chooses tagging. */
-export const SHARE_TAGS: Readonly<Record<string, string>> = Object.freeze({});
+/** A family a share control names (ShareLink's `family`). */
+export type ShareFamily = "posting";
+
+/** Query tags a shared link carries, per family: the posting page's existing tag, nothing else. */
+export const SHARE_TAGS: Readonly<Record<ShareFamily, Readonly<Record<string, string>>>> = Object.freeze({
+  posting: Object.freeze({ utm_source: "share", utm_medium: "posting_link" }),
+});
 
 /** A fragment a page may name: an element id, letters, digits, - and _. */
 const FRAGMENT = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
 
 /**
  * The shared link for a canonical URL (or path): the site's origin, the
- * canonical's path in the bake's spelling, SHARE_TAGS, and `hash` when it is
- * a plain element id.
+ * canonical's path in the bake's spelling, the family's SHARE_TAGS (none when
+ * no family is named), and `hash` when it is a plain element id.
  */
-export function shareUrlFor(canonical: string, hash?: string | null): string {
+export function shareUrlFor(canonical: string, hash?: string | null, family?: ShareFamily | null): string {
   let path = "/";
   try {
     path = new URL(canonical, SHARE_SITE).pathname || "/";
@@ -37,7 +42,8 @@ export function shareUrlFor(canonical: string, hash?: string | null): string {
     path = "/";
   }
   const u = new URL(publicPath(path), SHARE_SITE);
-  for (const [k, v] of Object.entries(SHARE_TAGS)) u.searchParams.set(k, v);
+  const tags: Readonly<Record<string, string>> = (family && SHARE_TAGS[family]) || {};
+  for (const [k, v] of Object.entries(tags)) u.searchParams.set(k, v);
   const h = String(hash ?? "").replace(/^#/, "");
   u.hash = FRAGMENT.test(h) ? h : "";
   return u.toString();

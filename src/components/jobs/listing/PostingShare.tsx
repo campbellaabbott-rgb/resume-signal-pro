@@ -12,9 +12,10 @@
  * one, the link in a selected box when the clipboard refuses.
  *
  * The link is the posting's canonical as its head wrote it (a duplicate the
- * bake pointed at its twin shares the twin), with no query, hash or tag: the
- * owner has not chosen share tagging yet (share-url.ts SHARE_TAGS), so the
- * utm_source=share&utm_medium=posting_link tag this page used to add is gone.
+ * bake pointed at its twin shares the twin), with no query or hash of its own
+ * and the tag this page has always added, utm_source=share&utm_medium=
+ * posting_link (share-url.ts SHARE_TAGS.posting), so a visit it brings is
+ * counted apart from search.
  *
  * Counted as before: job_board views posting_share (method native, copy or
  * manual; the posting's id; surface page).
@@ -23,14 +24,14 @@ import ShareLink, { type ShareMethod } from "@/components/share/ShareLink";
 import { shareUrlFor } from "@/components/share/share-url";
 import { getVisitorId, postTrackEvent } from "@/lib/track-transport";
 
-/** A posting's shared link: its canonical path on the site, clean. */
+/** A posting's shared link: its canonical path on the site, with the posting share tag. */
 export function sharedPostingUrl(origin: string, pathname: string): string {
-  return shareUrlFor(new URL(pathname, origin).toString());
+  return shareUrlFor(new URL(pathname, origin).toString(), null, "posting");
 }
 
 const track = (method: ShareMethod, id: string) =>
   postTrackEvent({ testName: "job_board", variant: "posting_share", eventType: "view", visitorId: getVisitorId(), metadata: { method, id, surface: "page" } });
 
 export default function PostingShare({ id, title }: { id: string; title: string }) {
-  return <ShareLink title={title} onShared={(m) => track(m, id)} />;
+  return <ShareLink family="posting" title={title} onShared={(m) => track(m, id)} />;
 }

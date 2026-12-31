@@ -7,8 +7,9 @@
  * share control, src/components/share/ShareLink.tsx): Copy link everywhere,
  * the device's share sheet where the browser has one, the link in a selected
  * box to copy by hand when the clipboard refuses. The link is the posting's
- * canonical, never its query or hash and, until the owner chooses share
- * tagging, no utm tag; each share is counted as job_board views posting_share
+ * canonical, never its query or hash, tagged exactly as before round 30
+ * (utm_source=share&utm_medium=posting_link, SHARE_TAGS.posting) and with no
+ * other parameter; each share is counted as job_board views posting_share
  * with its method.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,11 +34,21 @@ beforeEach(() => { copyOk = true; setPointer(false); window.history.replaceState
 afterEach(() => { cleanup(); __resetPageAddressForTests(); posted.length = 0; copied.length = 0; delete (navigator as { share?: unknown }).share; });
 
 describe("the shared link", () => {
-  it("is the posting's canonical path on the site, with no query, hash or tag", () => {
+  it("is the posting's canonical path on the site with exactly the posting share tag, never its own query or hash", () => {
     expect(sharedPostingUrl("https://resumebooster.work", "/jobs/acme/staff-nurse/123"))
-      .toBe("https://resumebooster.work/jobs/acme/staff-nurse/123");
+      .toBe("https://resumebooster.work/jobs/acme/staff-nurse/123?utm_source=share&utm_medium=posting_link");
     expect(sharedPostingUrl("http://localhost:8080", "/jobs/acme/staff-nurse/123?utm_source=x#top"))
-      .toBe("https://resumebooster.work/jobs/acme/staff-nurse/123");
+      .toBe("https://resumebooster.work/jobs/acme/staff-nurse/123?utm_source=share&utm_medium=posting_link");
+    const u = new URL(sharedPostingUrl("http://localhost:8080", "/jobs/acme/staff-nurse/123?q=nurse&job=x&utm_campaign=y#top"));
+    expect([...u.searchParams.keys()]).toEqual(["utm_source", "utm_medium"]);
+    expect(u.hash).toBe("");
+  });
+
+  it("a noindex stub shares nothing, tag or not", async () => {
+    publishPageAddress({ url: "https://resumebooster.work/jobs/acme/staff-nurse/123", noIndex: true, title: "Gone", pathname: window.location.pathname });
+    render(<PostingShare id={ID} title="Staff Nurse at Acme" />);
+    expect(screen.queryByRole("button", { name: /copy link/i })).toBeNull();
+    expect(copied).toHaveLength(0);
   });
 });
 
@@ -46,7 +57,7 @@ describe("the button", () => {
     render(<PostingShare id={ID} title="Staff Nurse at Acme" />);
     fireEvent.click(screen.getByRole("button", { name: /copy link/i }));
     await waitFor(() => expect(copied).toHaveLength(1));
-    expect(copied[0]).toBe("https://resumebooster.work/jobs/acme/staff-nurse/123");
+    expect(copied[0]).toBe("https://resumebooster.work/jobs/acme/staff-nurse/123?utm_source=share&utm_medium=posting_link");
     await waitFor(() => expect(posted).toHaveLength(1));
     expect(posted[0]).toEqual(expect.objectContaining({ testName: "job_board", variant: "posting_share", eventType: "view", metadata: expect.objectContaining({ method: "copy", id: ID, surface: "page" }) }));
     await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/copied/i));
@@ -56,7 +67,7 @@ describe("the button", () => {
     publishPageAddress({ url: "https://resumebooster.work/jobs/acme/staff-nurse/99", noIndex: false, title: "Staff Nurse at Acme", pathname: window.location.pathname });
     render(<PostingShare id={ID} title="Staff Nurse at Acme" />);
     fireEvent.click(screen.getByRole("button", { name: /copy link/i }));
-    await waitFor(() => expect(copied).toEqual(["https://resumebooster.work/jobs/acme/staff-nurse/99"]));
+    await waitFor(() => expect(copied).toEqual(["https://resumebooster.work/jobs/acme/staff-nurse/99?utm_source=share&utm_medium=posting_link"]));
   });
 
   it("puts the link in a selected box to copy by hand when the clipboard refuses", async () => {
@@ -64,7 +75,7 @@ describe("the button", () => {
     render(<PostingShare id={ID} title="Staff Nurse at Acme" />);
     fireEvent.click(screen.getByRole("button", { name: /copy link/i }));
     const box = await screen.findByRole("textbox", { name: /link to this page/i });
-    expect((box as HTMLInputElement).value).toBe("https://resumebooster.work/jobs/acme/staff-nurse/123");
+    expect((box as HTMLInputElement).value).toBe("https://resumebooster.work/jobs/acme/staff-nurse/123?utm_source=share&utm_medium=posting_link");
     expect(screen.getByRole("status").textContent).toMatch(/couldn't copy/i);
     expect(posted[0]).toEqual(expect.objectContaining({ metadata: expect.objectContaining({ method: "manual" }) }));
   });
@@ -76,7 +87,7 @@ describe("the button", () => {
     render(<PostingShare id={ID} title="Staff Nurse at Acme" />);
     fireEvent.click(screen.getByRole("button", { name: /^share/i }));
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
-    expect(share).toHaveBeenCalledWith({ title: "Staff Nurse at Acme", url: "https://resumebooster.work/jobs/acme/staff-nurse/123" });
+    expect(share).toHaveBeenCalledWith({ title: "Staff Nurse at Acme", url: "https://resumebooster.work/jobs/acme/staff-nurse/123?utm_source=share&utm_medium=posting_link" });
     await waitFor(() => expect(posted).toHaveLength(1));
     expect(posted[0]).toEqual(expect.objectContaining({ metadata: expect.objectContaining({ method: "native" }) }));
     expect(copied).toHaveLength(0);
