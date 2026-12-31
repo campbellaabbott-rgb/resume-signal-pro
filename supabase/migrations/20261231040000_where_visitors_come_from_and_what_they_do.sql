@@ -49,8 +49,8 @@
 -- other filters (source, country, device, signed in) are read on the visit's
 -- first session_start, not on each event (see the reader).
 --   shared is recorded on postings (posting_share); other pages record
---   page_share only once their share control is published, so by_family says
---   shared_recorded per family and the panel prints "not recorded", not 0.
+--   page_share only once their share control is published: shares_recorded
+--   says whether the window holds one, and the panel says so once.
 --
 -- WHO CAN CALL. The service role only (the analytics-dashboard function,
 -- behind the owner's admin key). PUBLIC, anon and authenticated are revoked on
@@ -121,8 +121,8 @@ $$;
 -- is made in another visit (the mail's link: an email visit), and a reload
 -- restamps the rest of a visit with its own source, so an event-by-event
 -- filter would drop them. Bots (humans_only) are left out event by event, as
--- everywhere. Only session_start and the stage events are read, with the
--- columns used, so the (name, at) index carries the read.
+-- everywhere. Only session_start and the stage events (each named) are read,
+-- with the columns used.
 CREATE OR REPLACE FUNCTION public.analytics_get_found(p_from timestamptz, p_to timestamptz,
   p_filter jsonb DEFAULT '{}'::jsonb, p_limit integer DEFAULT 50)
 RETURNS jsonb
@@ -157,9 +157,13 @@ BEGIN
       FROM public.analytics_events e
      WHERE e.at >= p_from AND e.at < p_to
        AND (NOT v_humans OR NOT e.is_bot)
-       AND (e.name IN ('session_start', 'board_search', 'apply_click', 'sign_up', 'funnel:job_board.posting_share',
-                       'funnel:job_board.page_share', 'funnel:job_board.alert_confirmed')
-            OR e.name LIKE 'funnel:job\_board.alert\_sent\_%')
+       -- Every name listed, so each arm can use the (name, at) index; the alert
+       -- surfaces are JobAlertSignup's (board, scan, page, posting, dialog) and
+       -- round 32's lander. A new surface is added here.
+       AND e.name IN ('session_start', 'board_search', 'apply_click', 'sign_up', 'funnel:job_board.posting_share',
+                      'funnel:job_board.page_share', 'funnel:job_board.alert_confirmed',
+                      'funnel:job_board.alert_sent_board', 'funnel:job_board.alert_sent_scan', 'funnel:job_board.alert_sent_page',
+                      'funnel:job_board.alert_sent_posting', 'funnel:job_board.alert_sent_dialog', 'funnel:job_board.alert_sent_lander')
   ), firsts AS (
     SELECT DISTINCT ON (e.session_id) e.*
       FROM ev e
@@ -255,13 +259,14 @@ BEGIN
                  count(*) FILTER (WHERE shared) AS shared, count(*) FILTER (WHERE applied) AS applied,
                  count(*) FILTER (WHERE signed_up) AS signed_up
             FROM vis GROUP BY grp) a ON a.grp = g.key),
-    -- shared_recorded: a posting records its share (posting_share); every
-    -- other page only once its share control sends page_share, which this
-    -- window shows by holding one. Where it is false, Shared is "not recorded", never 0.
+    -- Shared is per visit, whatever page the share was made on: a posting
+    -- records its share (posting_share), other pages only once their share
+    -- control sends page_share (shares_recorded.page_share says whether this
+    -- window holds one). The gap is the same for every row, so it is said once.
     'by_family', (SELECT coalesce(jsonb_agg(jsonb_build_object(
         'key', f.key, 'label', f.label, 'visits', coalesce(a.visits, 0), 'people', coalesce(a.people, 0),
         'searched', coalesce(a.searched, 0), 'alert_signups', coalesce(a.alerted, 0), 'alert_confirmed', coalesce(a.confirmed, 0),
-        'shared', coalesce(a.shared, 0), 'shared_recorded', f.key = 'posting' OR (SELECT seen FROM page_shares),
+        'shared', coalesce(a.shared, 0),
         'applied', coalesce(a.applied, 0), 'signed_up', coalesce(a.signed_up, 0)) ORDER BY f.ord), '[]'::jsonb)
         FROM families f LEFT JOIN (
           SELECT family, count(*) AS visits, count(DISTINCT actor) AS people, count(*) FILTER (WHERE searched) AS searched,

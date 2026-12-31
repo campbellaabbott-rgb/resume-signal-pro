@@ -38,18 +38,15 @@ const STAGES: Array<{ key: string; label: string; def: string }> = [
   { key: "searched", label: "Searched", def: "visits with a board search the visitor ran" },
   { key: "alert_signups", label: "Alert sign-ups", def: "visits in which the server accepted a job-alert sign-up" },
   { key: "alert_confirmed", label: "Confirmed", def: "of those, visits whose sign-up a confirmation in the same browser followed" },
-  { key: "shared", label: "Shared", def: "visits with a Copy link, Share or Email it; recorded on postings, and on other pages once their share control records (else \"not recorded\")" },
+  { key: "shared", label: "Shared", def: "visits with a Copy link, Share or Email it; whatever page it was made on; a share is recorded on postings, and on other pages once their share control records" },
   { key: "applied", label: "Apply clicks", def: "visits with a click out to an employer's application" },
   { key: "signed_up", label: "Account sign-ups", def: "visits with an account sign-up" },
 ];
 
-/** A family whose pages do not record a share says so; a 0 is only ever a count. */
-export const sharedCell = (r: Row): string => (r.shared_recorded === false ? "not recorded" : fmt(r.shared));
-
 const stageCols = (): Column[] => [
   { key: "visits", label: "Visits", numeric: true },
   { key: "people", label: "People", numeric: true },
-  ...STAGES.map((s) => (s.key === "shared" ? { key: s.key, label: s.label, numeric: true, render: sharedCell } : { key: s.key, label: s.label, numeric: true })),
+  ...STAGES.map((s) => ({ key: s.key, label: s.label, numeric: true })),
   { key: "signup_rate", label: "Sign-ups ÷ visits", numeric: true, render: (r: Row) => pct(r.alert_signups, r.visits) },
   { key: "confirm_rate", label: "Confirmed ÷ sign-ups", numeric: true, render: (r: Row) => pct(r.alert_confirmed, r.alert_signups) },
 ];
@@ -103,7 +100,7 @@ export function GetFound({ v, days, onDays, tz, q }: { v: ViewState; days: GetFo
           </div>
           {visits === 0 ? <Empty text="No visit began in this window: every visit row below is 0." /> : null}
           {d.segmented === true ? <p className="text-xs text-muted-foreground" data-gf-segmented>The dashboard's filters are read on each visit's first page: a confirmation made from the mail, or a step after a reload, stays with its visit.</p> : null}
-          {obj(d.shares_recorded).page_share === false ? <p className="text-xs text-muted-foreground" data-gf-shares-note>Shared counts postings only in this window: no other page recorded a share, so their Shared reads "not recorded".</p> : null}
+          {obj(d.shares_recorded).page_share === false ? <p className="text-xs text-muted-foreground" data-gf-shares-note>Shared counts shares made on postings only: no other page recorded a share in this window (their share control is not recording yet), in every row alike.</p> : null}
           <section aria-label="By where they came from">
             <h4 className="text-xs font-semibold text-foreground mb-1">By where they came from</h4>
             <DataTable name="get_found_by_group" data={rows(d.by_group)} filterable={false}

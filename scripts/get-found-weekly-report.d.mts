@@ -12,3 +12,5 @@ export function windowsAt(now: number): ReportWindow[];
 export function table(head: string[], body: Array<Array<string | number>>): string;
 /** The report's text. */
 export function formatReport(parts: { week: unknown; prev?: unknown; month?: unknown }, opts?: { tz?: string; hostRows?: number }): string;
+/** A postgres:// URL as libpq's PG* variables. */
+export function pgEnvOf(url: string): Record<string, string>;

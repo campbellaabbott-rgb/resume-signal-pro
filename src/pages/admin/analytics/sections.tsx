@@ -942,7 +942,8 @@ export function Sources({ all, loading, at, q, invoke, tz, now }: SectionProps) 
   // The window ends when it is asked: a new window, new filters or Try again ask up to now.
   const [gfDays, setGfDays] = useState<GetFoundWindow>(7);
   const [gfTo, setGfTo] = useState(() => now());
-  useEffect(() => { setGfTo(now()); }, [q, now]);
+  const gfMounted = useRef(false);
+  useEffect(() => { if (gfMounted.current) setGfTo(now()); else gfMounted.current = true; }, [q, now]);
   const gfQ = useMemo(() => getFoundQuery(q, gfDays, gfTo), [q, gfDays, gfTo]);
   const gfView = useView(invoke, "get_found", gfQ, {});
   const gf = { ...gfView, reload: () => { setGfTo(now()); gfView.reload(); } };

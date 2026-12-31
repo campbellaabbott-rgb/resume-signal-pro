@@ -13,7 +13,7 @@ import { FN_BUILD, VIEWS, makeHandler, type RpcResult } from "../../../supabase/
 import { DashboardError, type Row } from "@/pages/admin/analytics/api";
 import { GET_FOUND_WINDOWS, getFoundQuery, notApplied } from "@/pages/admin/analytics/getfound";
 import { NOW_MS, RO, renderAt, server } from "../analytics-v2-ui/fixture";
-import { answerOf, formatReport, table, windowsAt } from "../../../scripts/get-found-weekly-report.mjs";
+import { answerOf, formatReport, pgEnvOf, table, windowsAt } from "../../../scripts/get-found-weekly-report.mjs";
 
 const ROOT = resolve(__dirname, "../../..");
 const MIGRATION = readFileSync(resolve(ROOT, "supabase/migrations/20261231040000_where_visitors_come_from_and_what_they_do.sql"), "utf8");
@@ -34,10 +34,11 @@ const ANSWER: Row = {
   by_family: [
     { key: "field_city", label: "Field × city pages", ...stage(1234000, { alert_signups: 79, alert_confirmed: 40 }) },
     { key: "posting", label: "Postings", ...stage(567, { alert_signups: 1, alert_confirmed: 1 }) },
-    { key: "city", label: "City pages", ...stage(0), shared_recorded: false },
+    { key: "city", label: "City pages", ...stage(0) },
   ],
   by_host: [{ group: "search", group_label: "Search engines", host: "google.com", visits: 999, people: 990, alert_signups: 3, alert_confirmed: 2, shared: 0, applied: 9 }],
   hosts: 12,
+  shares_recorded: { posting_share: true, page_share: false },
   unattributed: { searched: 4, alert_signups: 1, shared: 0, applied: 6, signed_up: 0, confirmations: 3, confirmations_joined: 41 },
   alerts_table: { available: true, created: 95, created_then_confirmed: 50, confirmed_in_range: 48, by_page_family: [{ family: "field_city", created: 90, created_then_confirmed: 47 }] },
   alert_surfaces: [{ surface: "lander", visits: 70 }, { surface: "board", visits: 11 }],
@@ -112,7 +113,8 @@ describe("the panel in Sources", () => {
     expect(fam).toContain("Field × city pages");
     expect(fam).toContain("1,234,000");
     expect(fam).toContain("50.6%"); // 40 confirmed of 79 sign-ups
-    expect(fam).toContain("not recorded"); // City pages record no share
+    expect(fam).not.toContain("not recorded");
+    expect(text(p.querySelector("[data-gf-shares-note]"))).toContain("Shared counts shares made on postings only");
     expect(text(p.querySelector("[data-gf-hosts]"))).toContain("the 1 with the most visits of 12");
     expect(text(p.querySelector('[data-table="get_found_by_host"]'))).toContain("google.com");
     expect(text(p.querySelector('[data-gf-un="confirmations"]'))).toBe("Confirmations not joined: 3");
@@ -180,7 +182,10 @@ describe("the weekly report", () => {
     expect(out).toContain("Field × city pages: 90 created, 47 confirmed");
     expect(out).toContain("sign-ups by the box they came from (visits): lander 70 · board 11");
     expect(out).toContain("Dec 27, 2026");
-    expect(out).toMatch(/City pages\s+0\s+0\s+0\s+0\s+0\s+not recorded/);
+    expect(out).toMatch(/City pages\s+0\s+0\s+0\s+0\s+0\s+0\s+0\s+0/);
+    expect(out).toContain("Shared counts shares made on postings only");
+    expect(pgEnvOf("postgresql://postgres.abc:p%40ss@db.example.test:6543/postgres?sslmode=require")).toEqual({
+      PGHOST: "db.example.test", PGPORT: "6543", PGUSER: "postgres.abc", PGPASSWORD: "p@ss", PGDATABASE: "postgres", PGSSLMODE: "require" });
   });
 
   it("says what is missing instead of printing a zero for it", () => {

@@ -179,9 +179,9 @@ describe("the reader on the fixture", () => {
     const hosts = Object.fromEntries((r.by_host as Array<Record<string, unknown>>).map((h) => [`${h.group}:${h.host}`, h.visits]));
     expect(hosts).toEqual({ "search:google.com": 2, "ai:chatgpt.com": 1, "shared_link:(none)": 1, "partner:partner.org": 1, "email:(none)": 1 });
     expect(r.hosts).toBe(5);
-    // A share is recorded on postings; no page_share in the window, so every other family says it is not recorded.
-    expect([f.posting.shared_recorded, f.field_city.shared_recorded, f.home.shared_recorded]).toEqual([true, false, false]);
+    // No page_share in the window: said once for the window; every family keeps its count.
     expect(r.shares_recorded).toEqual({ posting_share: true, page_share: false });
+    expect(f.field_city).not.toHaveProperty("shared_recorded");
   });
 
   it("gives a confirmation to the latest sign-up before it, once, and counts what it cannot join", async () => {

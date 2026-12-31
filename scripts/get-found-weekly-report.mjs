@@ -96,7 +96,7 @@ export function formatReport({ week, prev = null, month = null }, { tz = "Americ
   if (p) out.push(`The 7 before: ${when(p.range?.from, tz)} to ${when(p.range?.to, tz)}`);
   if (m) out.push(`Last 28 days: ${when(m.range?.from, tz)} to ${when(m.range?.to, tz)}`);
   out.push(`Each number is a visit counted once (its first page in the window), ${w.basis?.humans ?? "bots left out"}. Read ${when(w.as_of, tz)}.`);
-  if (w.shares_recorded && w.shares_recorded.page_share === false) out.push("Shared counts postings only: no other page recorded a share in the last 7 days (their Shared reads \"not recorded\").");
+  if (w.shares_recorded && w.shares_recorded.page_share === false) out.push("Shared counts shares made on postings only: no other page recorded a share in the last 7 days, in every row alike.");
   out.push("");
 
   out.push("TOTALS");
@@ -111,7 +111,7 @@ export function formatReport({ week, prev = null, month = null }, { tz = "Americ
       const r = Array.isArray(a[key]) ? a[key] : null;
       if (!r) { out.push("  the server sent no rows for this part"); out.push(""); continue; }
       out.push(table([label, ...STAGES.map(([, l]) => l), "Sign-ups ÷ visits"],
-        r.map((x) => [x.label ?? x.key, ...STAGES.map(([k]) => (k === "shared" && x.shared_recorded === false ? "not recorded" : fmt(x[k]))), pct(x.alert_signups, x.visits)])));
+        r.map((x) => [x.label ?? x.key, ...STAGES.map(([k]) => fmt(x[k])), pct(x.alert_signups, x.visits)])));
       out.push("");
     }
   };
@@ -169,14 +169,28 @@ async function viaFunction(win, filter, root) {
   return body;
 }
 
+/** A postgres:// URL as libpq's PG* variables (host, port, user, password, database, sslmode). */
+export function pgEnvOf(url) {
+  const u = new URL(url);
+  if (u.protocol !== "postgres:" && u.protocol !== "postgresql:") throw new Error("SUPABASE_DB_URL must be a postgres:// URL");
+  const env = { PGHOST: decodeURIComponent(u.hostname), PGDATABASE: decodeURIComponent(u.pathname.replace(/^\//, "")) || "postgres" };
+  if (u.port) env.PGPORT = u.port;
+  if (u.username) env.PGUSER = decodeURIComponent(u.username);
+  if (u.password) env.PGPASSWORD = decodeURIComponent(u.password);
+  const ssl = u.searchParams.get("sslmode");
+  env.PGSSLMODE = ssl || "require";
+  return env;
+}
+
 function viaDb(win, filter) {
   const url = process.env.SUPABASE_DB_URL;
   if (!url) throw new Error("set SUPABASE_DB_URL for --db");
   const sql = `SELECT public.analytics_get_found('${win.from}'::timestamptz, '${win.to}'::timestamptz, '${JSON.stringify(filter).replace(/'/g, "''")}'::jsonb, 50)`;
-  // Three -c in one session: only the SELECT prints a row (-q -t), on every psql version. The
-  // address is read by psql from PGDATABASE, so its password is never on the command line.
+  // Three -c in one session: only the SELECT prints a row (-q -t), on psql 9.6 and later. libpq
+  // expands a URL only as a dbname argument, so it is split into the PG* variables here and its
+  // password is never on the command line.
   return execFileSync("psql", ["-X", "-q", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c", "BEGIN READ ONLY", "-c", sql, "-c", "ROLLBACK"],
-    { encoding: "utf8", env: { ...process.env, PGDATABASE: url } }).trim();
+    { encoding: "utf8", env: { ...process.env, ...pgEnvOf(url) } }).trim();
 }
 
 async function main(argv) {
