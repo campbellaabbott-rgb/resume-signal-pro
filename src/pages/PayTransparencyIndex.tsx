@@ -33,6 +33,8 @@ import { useCompanyBoardHref } from "@/lib/seo/lander-manifest";
 import { employerName } from "@/lib/company-display";
 import { systemLabel } from "@/lib/listing/apply-url";
 import { foldToBoardCategories } from "@/lib/board-category-labels";
+// The dated study edition (get found round 21): the same section the bake prints.
+import { PayTransparencyStudy } from "@/components/studies/PayTransparencyStudy";
 
 const rpc = (fn: string, args?: Record<string, unknown>) =>
   (supabase as unknown as { rpc: (f: string, a?: Record<string, unknown>) => Promise<{ data: unknown }> }).rpc(fn, args);
@@ -250,6 +252,8 @@ export default function PayTransparencyIndex() {
             </div>
           </div>
         </section>
+
+        <PayTransparencyStudy />
       </main>
       <Footer />
     </>

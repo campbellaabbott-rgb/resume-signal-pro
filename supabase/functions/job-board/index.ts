@@ -157,7 +157,7 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002
-const BUILD_VERSION = "2026-09-09.124"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.126"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003
 
 // Rationale: docs/job-board-index-notes.md#n483
@@ -526,6 +526,12 @@ const RETRY_PER_SLICE = 5;
 // Rationale: docs/job-board-index-notes.md#n016
 const STALE_RPC_LIMIT = 60;
 const STALE_RPC_DEADLINE_MS = 4_000;
+/** sha256 of JSON.stringify(JOB_SOURCES), 16 hex, once an isolate and only on a status read: lets a deploy show it decodes
+ * the catalogue byte for byte (board .126 spells its separators raw; src/test/board-1230/the-catalogue-packs-its-separators-raw.test.ts). */
+let catalogDigestMemo: Promise<string | null> | null = null;
+const catalogDigest = (): Promise<string | null> => catalogDigestMemo ??= crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(JOB_SOURCES)))
+  .then((b) => [...new Uint8Array(b)].slice(0, 8).map((x) => x.toString(16).padStart(2, "0")).join(""))
+  .catch(() => { catalogDigestMemo = null; return null; });
 /** Every catalogued token, once: the demand lane's test. A Set, so a token named 'constructor' is a real member. */
 const CATALOGUE_TOKENS: ReadonlySet<string> = new Set(JOB_SOURCES.map((s) => s.token));
 /** Tokens carried by more than one vendor (139 on 2026-10-05): their boards are failure-tracked by `source:token` (n417). */
@@ -7044,6 +7050,7 @@ async function handleRequest(req: Request): Promise<Response> {
           };
         })(),
         catalogSize: JOB_SOURCES.length,
+        catalogDigest: await catalogDigest(),
         catalogHighwater: Number((hwMeta.data?.v as { size?: number } | null)?.size) || null,
         // true = every refresh pass is skipping the orphan prune, so a board
         // removed from the catalog keeps serving its postings.

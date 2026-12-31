@@ -27,13 +27,14 @@ import { M111 } from "./helpers/board-111-demand";
 import { as121 } from "./board-1230/as121";
 import { as122, twins122 } from "./board-1230/as122";
 import { as123, twins123 } from "./board-1230/as123";
+import { as124 } from "./board-1230/as124";
 
 const ROOT = resolve(__dirname, "../..");
 const INDEX = codeOf(readFileSync(resolve(ROOT, "supabase/functions/job-board/index.ts"), "utf8"));
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 /** The catalogue .113 describes: .115's appends (helpers/board-115-more.ts) are undone. */
-const JOB_SOURCES = as113(as121(as122(as123(LIVE_SOURCES))));
-const COPY = as113(as121(as122(as123(LIVE_COPY))));
+const JOB_SOURCES = as113(as121(as122(as123(as124(LIVE_SOURCES)))));
+const COPY = as113(as121(as122(as123(as124(LIVE_COPY)))));
 const KEYS = JOB_SOURCES.map(key);
 const HAS = new Set(KEYS);
 /** RETIRED_TWIN_KEYS as .113 left it: .123's keys (board-1230/as122.ts) are cut from the end. */
