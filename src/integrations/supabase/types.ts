@@ -3098,8 +3098,10 @@ export type Database = {
       job_alerts: {
         Row: {
           alert_key: string
+          cadence: string
           confirm_sent_at: string | null
           confirm_token_hash: string | null
+          confirm_token_hash_prev: string | null
           confirmed_at: string | null
           created_at: string
           email: string
@@ -3111,14 +3113,17 @@ export type Database = {
           locale: string | null
           page: string | null
           params: NonNullable<Json>
+          paused_until: string | null
           status: string
           unsubscribed_at: string | null
         }
         ComputedFields: never
         Insert: {
           alert_key: string
+          cadence?: string
           confirm_sent_at?: string | null
           confirm_token_hash?: string | null
+          confirm_token_hash_prev?: string | null
           confirmed_at?: string | null
           created_at?: string
           email: string
@@ -3130,13 +3135,16 @@ export type Database = {
           locale?: string | null
           page?: string | null
           params?: NonNullable<Json>
+          paused_until?: string | null
           status?: string
           unsubscribed_at?: string | null
         }
         Update: {
           alert_key?: string
+          cadence?: string
           confirm_sent_at?: string | null
           confirm_token_hash?: string | null
+          confirm_token_hash_prev?: string | null
           confirmed_at?: string | null
           created_at?: string
           email?: string
@@ -3148,6 +3156,7 @@ export type Database = {
           locale?: string | null
           page?: string | null
           params?: NonNullable<Json>
+          paused_until?: string | null
           status?: string
           unsubscribed_at?: string | null
         }
@@ -6446,6 +6455,7 @@ export type Database = {
           digest_cadence: string
           digest_last_sent_at: string | null
           digest_opt_in: boolean
+          digest_paused_until: string | null
           fit_threshold: number
           id: string
           last_seen_at: string
@@ -6461,6 +6471,7 @@ export type Database = {
           digest_cadence?: string
           digest_last_sent_at?: string | null
           digest_opt_in?: boolean
+          digest_paused_until?: string | null
           fit_threshold?: number
           id?: string
           last_seen_at?: string
@@ -6475,6 +6486,7 @@ export type Database = {
           digest_cadence?: string
           digest_last_sent_at?: string | null
           digest_opt_in?: boolean
+          digest_paused_until?: string | null
           fit_threshold?: number
           id?: string
           last_seen_at?: string
