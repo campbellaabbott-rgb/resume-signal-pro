@@ -374,7 +374,7 @@ describe("the budget and the bake", () => {
     expect(FIELD_CITY_READS + DEMAND_HUB_READS).toBe(29);
     expect(DEMAND_HUB_READS).toBeGreaterThanOrEqual(DEMAND_HUBS.length);
     expect(Math.ceil(FIELD_CITY_PAIRS.length / FIELD_CITY_READS)).toBeLessThanOrEqual(3);
-    expect(bake).toMatch(/const boardBudget = callBudget\(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS - D\.FIELD_CITY_READS - D\.DEMAND_HUB_READS - D\.CITY_PAGE_READS - D\.TOWN_PAGE_READS\);/);  // round 19: the town pages too
+    expect(bake).toMatch(/const boardBudget = callBudget\(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS - D\.FIELD_CITY_READS - D\.DEMAND_HUB_READS - D\.CITY_PAGE_READS - D\.TOWN_PAGE_READS - D\.CITY_HUB_READS\);/);  // rounds 19-20: the town and city x hub pages too
     expect(bake).toMatch(/const demandHubBudget = callBudget\(D\.DEMAND_HUB_READS\);/);
   });
 
