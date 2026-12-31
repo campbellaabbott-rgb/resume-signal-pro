@@ -23,4 +23,9 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+  {
+    // The catalogue (and its byte copy) spells packed separators as raw U+000B inside template literals (board .126).
+    files: ["supabase/functions/job-board/sources.ts", "supabase/functions/layoff-filings/board-sources.ts"],
+    rules: { "no-irregular-whitespace": ["error", { skipTemplates: true }] },
+  },
 );
