@@ -85,11 +85,11 @@ function useTownRead(t: TownPage | null): Loaded {
       .then(([list, facet]) => {
         if (!live) return;
         if (!list.error && cityAnswerUnfiltered(t, 200, list.data)) { setLoaded({ state: "unfiltered" }); return; }
-        const readWith = (zipPlaceOf: ZipPlaceOf | null) => (list.error ? null : cityReadFrom(t, 200, list.data, facet.error ? null : { status: 200, body: facet.data, on: day }, postingPagePath, zipPlaceOf, { ownTownOnly: true }));
+        const readWith = (zipPlaceOf: ZipPlaceOf | null) => (list.error ? null : cityReadFrom(t, 200, list.data, facet.error ? null : { status: 200, body: facet.data, on: day }, postingPagePath, zipPlaceOf, { ownTownOnly: true, neighbours: t.neighbours }));
         const read = readWith(null);
         setLoaded(read ? { state: "read", read, on: day } : { state: "failed" });
         // A row that states only a ZIP is placed once the Census table is in, as the bake places it.
-        if (read) loadZipTable().then((table) => { const z = lookupOf(table); const again = z && live ? readWith(z) : null; if (again && again.zipNamed) setLoaded({ state: "read", read: again, on: day }); }).catch(() => undefined);
+        if (read) loadZipTable().then((table) => { const z = lookupOf(table); const again = z && live ? readWith(z) : null; if (again && (again.zipNamed || again.sampled !== read.sampled)) setLoaded({ state: "read", read: again, on: day }); }).catch(() => undefined);
       })
       .catch(() => { if (live) setLoaded({ state: "failed" }); });
     return () => { live = false; };

@@ -51,6 +51,9 @@ describe("the towns, the route and the address", () => {
     expect([...WORKER_TOWN_SLUGS]).toEqual([...TOWN_PAGE_SLUGS]);
     for (const t of TOWN_PAGES) {
       expect(TABLE.places, t.path).toContain(`${t.metro.city}, ${t.metro.state}`);
+      // Every Census place in the table whose name ends with the town's is listed as a neighbour.
+      const suffix = ` ${t.metro.city}, ${t.metro.state}`.toLowerCase();
+      for (const p of new Set(TABLE.places.filter((x) => x.toLowerCase().endsWith(suffix)))) expect(t.neighbours, t.path).toContain(p.split(",")[0]);
       expect(CITY_PAGES).toContain(t.parent);
       expect(townPathOk(t), t.path).toBe(true);
       expect(STRICT_TITLE_PATHS.test(t.path), t.path).toBe(true);
@@ -120,14 +123,20 @@ describe("a town is read as a city page is", () => {
   });
 
   it("a town page keeps only rows naming the town as its own: not North Bethesda, East Palo Alto or a glued name (review M2)", () => {
-    expect(ownTownIn("north bethesda, md", "bethesda, md")).toBe(false);
-    expect(ownTownIn("east palo alto, ca", "palo alto, ca")).toBe(false);
+    expect(ownTownIn("north bethesda, md", "bethesda, md", ["North Bethesda"])).toBe(false);
+    expect(ownTownIn("east palo alto, ca", "palo alto, ca", ["East Palo Alto"])).toBe(false);
+    // A neighbourhood inside the town, or a street word, is the town's own (review 2).
+    expect(ownTownIn("north scottsdale, az", "scottsdale, az")).toBe(true);
+    expect(ownTownIn("123 main st bellevue, wa", "bellevue, wa")).toBe(true);
+    expect(ownTownIn("north bethesda, md; bethesda, md", "bethesda, md", ["North Bethesda"])).toBe(true);
     expect(ownTownIn("bethesda, md 20814", "bethesda, md")).toBe(true);
     expect(ownTownIn("store 1139-bellevue square-ann-bellevue, wa 98004", "bellevue, wa")).toBe(true);
     expect(ownTownIn("remote - bethesda, md", "bethesda, md")).toBe(true);
     const bethesda = townPageOf("washington-dc", "bethesda-md")!;
     const body = { total: 564, locationSearched: ["Bethesda, MD", "Bethesda, Maryland"], jobs: [row(1, "Bethesda, MD"), row(2, "North Bethesda, MD"), row(3, "Bethesda, Maryland")] };
-    const read = cityReadFrom(bethesda, 200, body, null, null, null, { ownTownOnly: true })!;
+    const read = cityReadFrom(bethesda, 200, body, null, null, null, { ownTownOnly: true, neighbours: bethesda.neighbours })!;
+    // A searched name that is a neighbour, not the town, admits nothing.
+    expect(cityReadFrom(bethesda, 200, { total: 564, locationSearched: ["Bethesda, MD", "Rockville, MD"], jobs: [row(1, "Rockville, MD")] }, null, null, null, { ownTownOnly: true })!.rows).toEqual([]);
     expect(read.rows.map((r) => r.place)).toEqual(["Bethesda, MD", "Bethesda, Maryland"]);
     expect(read.asked).toBe(3);
     // A city page keeps its round 16 rule.
@@ -160,7 +169,7 @@ describe("the states, the rotation and the budget", () => {
   const today = "2026-12-31";
   const rows = (n: number, from = 0) => Array.from({ length: n }, (_, i) => ({ id: `greenhouse:acme4:${from + i}`, title: "x", company: "", token: null, place: "Aurora, CO", postedOn: null }));
   it("the city bar first, then unlinked, then duplicate", () => {
-    const e = { at: today, total: 572, rows: rows(25) };
+    const e = { at: today, total: 572, rows: rows(25), sampled: 60, asked: 60 };
     expect(townPageState(e, today, { indexed: true, rows: rows(25, 100) })).toBe("indexed");
     expect(townPageState({ ...e, total: 400 }, today, { indexed: true, rows: [] })).toBe("thin");
     expect(townPageState(e, today, { indexed: false, rows: [] })).toBe("unlinked");
@@ -172,6 +181,7 @@ describe("the states, the rotation and the budget", () => {
     expect(townPageState(null, today, { indexed: true })).toBe("uncounted");
     // The bar is on the town's own share of the board's count (review M1): 564 x 50/60 = 470.
     expect(townOpeningsHere({ total: 564, sampled: 50, asked: 60 })).toBe(470);
+    expect(townOpeningsHere({ total: 564, sampled: 50 })).toBe(0);
     expect(townPageState({ ...e, total: 564, sampled: 50, asked: 60 }, today, { indexed: true, rows: [] })).toBe("thin");
     expect(townPageState({ ...e, total: 564, sampled: 56, asked: 60 }, today, { indexed: true, rows: [] })).toBe("indexed");
     // A copy of a sibling indexed before it is a duplicate too.
@@ -278,7 +288,7 @@ beforeAll(() => {
     townPages[t.path] = {
       at: TODAY, total: t.path === THIN ? 300 : 700, atLeast: false,
       rows: t.path === DUPLICATE ? phoenixRows : fixtureRows(25, place, 800300 + k * 100),
-      towns: [], places: [], employers: [{ token: "acme3", name: "Acme Fixture", n: 25 }], sampled: 60,
+      towns: [], places: [], employers: [{ token: "acme3", name: "Acme Fixture", n: 25 }], sampled: 60, asked: 60,
       fields: [{ slug: "healthcare", n: 120 }], fieldsOn: TODAY, ...(t.path === AURORA.path ? { zipNamed: 2 } : {}),
     };
   });

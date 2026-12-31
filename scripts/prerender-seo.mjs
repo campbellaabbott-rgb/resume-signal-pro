@@ -2416,7 +2416,7 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
         if (list.status !== 200 || !Array.isArray(list.body?.jobs)) { unread++; tried.add(town.path); continue; }
         let facet = null;
         try { facet = await askTown(D.cityPageFacetBody(town)); } catch { facet = null; }
-        const read = D.cityReadFrom(town, list.status, list.body, facet ? { ...facet, on: TODAY } : null, D.postingPagePath, zipPlaceOf, { ownTownOnly: true });
+        const read = D.cityReadFrom(town, list.status, list.body, facet ? { ...facet, on: TODAY } : null, D.postingPagePath, zipPlaceOf, { ownTownOnly: true, neighbours: town.neighbours });
         if (read) reads.set(town.path, read);
         else { unread++; tried.add(town.path); }
       } catch { unread++; tried.add(town.path); }

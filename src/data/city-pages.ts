@@ -453,7 +453,7 @@ export function cityFieldsFrom(c: CityPage, status: number, body: unknown): City
  * error, no rows, a place the board did not confirm, or no count (withheld or
  * timed out). A capped count is a floor (`atLeast`).
  */
-export function cityReadFrom(c: CityPage, status: number, body: unknown, facet?: { status: number; body: unknown; on: string } | null, pagePathOf?: (id: string) => string | null, zipPlaceOf?: ZipPlaceOf | null, opts?: { ownTownOnly?: boolean }): CityRead | null {
+export function cityReadFrom(c: CityPage, status: number, body: unknown, facet?: { status: number; body: unknown; on: string } | null, pagePathOf?: (id: string) => string | null, zipPlaceOf?: ZipPlaceOf | null, opts?: { ownTownOnly?: boolean; neighbours?: readonly string[] }): CityRead | null {
   if (status !== 200 || !body || typeof body !== "object") return null;
   const b = body as Record<string, unknown>;
   if (!Array.isArray(b.jobs) || !cityPlaceConfirmed(c, b)) return null;
@@ -489,7 +489,10 @@ export function cityReadFrom(c: CityPage, status: number, body: unknown, facet?:
     if (!place || !cityRowInState(r.location as string, c.metro.state)) continue;
     // A town page (round 19 review M2) keeps a row only where the name stands as the town's
     // own: not "North Bethesda" or "East Palo Alto" for Bethesda or Palo Alto.
-    const named = opts?.ownTownOnly ? names.some((n) => ownTownIn(place, n)) : names.some((n) => place.includes(n));
+    // (Only the searched names that are the town's own: a neighbour the board might search with it is not, review 2.)
+    const named = opts?.ownTownOnly
+      ? names.some((n) => ownTownIn(n, c.metro.city.toLowerCase()) && ownTownIn(place, n, opts.neighbours))
+      : names.some((n) => place.includes(n));
     if (!named && !zipHere(r.location as string)) continue;
     // A row with no posting page of its own is not printed (both runtimes link every row to its page).
     if (pagePathOf && !pagePathOf(r.id)) continue;
@@ -614,17 +617,24 @@ export function cityPlacesFrom(c: CityPage, rows: ReadonlyArray<Record<string, u
 /** The pieces of a stated place that names several ("Chicago, IL; Naperville, IL", "A · B"). */
 // ("or" in lower case only: "Hillsboro, OR 97123" is Oregon, not two places.)
 // ("OR" in capitals splits only before a town's name: "Austin, TX OR Dallas, TX", never "Hillsboro, OR 97123".)
-const statedPieces = (stated: string) => stated.split(/[;\u00b7\u2022|/]|\s+(?:or|Or)\s+|\s+OR\s+(?=[A-Z][a-z])/);
+const statedPieces = (stated: string) => stated.split(/[;\u00b7\u2022|/]|\s+or\s+|\s+OR\s+(?=[A-Z][a-z]+(?:\s[A-Z][a-z]+)*,\s*[A-Z]{2}\b)/);
 
-/** Words that make another place of a town's name when they stand before it ("North Bethesda", "East Palo Alto", "Fort Worth"). */
-const NAME_MAKERS = /(?:^|[^a-z])(?:north|south|east|west|n|s|e|w|upper|lower|new|old|lake|port|fort|mount|mt|little|great|greater|south\s+san|el|la|los|las|san|santa|st|saint)\.?\s+$/;
-/** Whether `name` (lower case) stands in `place` (lower case) as a town of its own: no letter right before it, and no word that makes another place of it. */
-export function ownTownIn(place: string, name: string): boolean {
+/**
+ * Whether `name` (lower case) stands in `place` (lower case) as a town of its
+ * own: no letter right before or after it, and not the end of a neighbouring
+ * place's name (`neighbours`, e.g. "North Bethesda" for Bethesda: each a Census
+ * place of its own in the town's state, src/data/town-pages.ts). A
+ * neighbourhood inside the town ("North Scottsdale") is the town's own.
+ */
+export function ownTownIn(place: string, name: string, neighbours: readonly string[] = []): boolean {
+  const town = name.split(",")[0].trim();
+  const prefixes = neighbours.map((n) => n.toLowerCase()).filter((n) => n.endsWith(` ${town}`)).map((n) => n.slice(0, -town.length));
   let at = place.indexOf(name);
   while (at >= 0) {
     const before = place.slice(0, at);
     const after = place.charAt(at + name.length);
-    if (!/[a-z]$/.test(before) && !/[a-z]/.test(after) && !NAME_MAKERS.test(before)) return true;
+    const neighbour = prefixes.some((p) => before.endsWith(p) && !/[a-z]$/.test(before.slice(0, before.length - p.length)));
+    if (!/[a-z]$/.test(before) && !/[a-z]/.test(after) && !neighbour) return true;
     at = place.indexOf(name, at + 1);
   }
   return false;

@@ -48,15 +48,17 @@ export const TOWN_PAGE_COMPONENT = "TownJobs";
 export interface TownPage extends CityPage {
   /** The metro's city page this town sits under: its address's first segment, the page it links up to. */
   parent: CityPage;
+  /** Census places of their own in the town's state whose name ends with the town's ("North Bethesda"): their rows are not the town's (review 2). */
+  neighbours: readonly string[];
 }
 
 const slugOf = (name: string, state: string) => `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${state.toLowerCase()}`;
 
-const town = (name: string, state: string, metroSlug: string): TownPage => {
+const town = (name: string, state: string, metroSlug: string, neighbours: readonly string[] = []): TownPage => {
   const parent = CITY_PAGES.find((c) => c.metro.slug === metroSlug);
   if (!parent) throw new Error(`town-pages: no city page ${metroSlug}`);
   const metro: FieldCityMetro = { slug: slugOf(name, state), city: name, state, location: `${name}, ${state}` };
-  return { metro, path: `${parent.path}/${metro.slug}`, parent };
+  return { metro, path: `${parent.path}/${metro.slug}`, parent, neighbours };
 };
 
 /**
@@ -72,8 +74,8 @@ export const TOWN_PAGES: readonly TownPage[] = [
   town("Tempe", "AZ", "phoenix-az"), // 632
   town("Reston", "VA", "washington-dc"), // 579
   town("Aurora", "CO", "denver-co"), // 572
-  town("Bethesda", "MD", "washington-dc"), // 564
-  town("Palo Alto", "CA", "san-jose-ca"), // 519
+  town("Bethesda", "MD", "washington-dc", ["North Bethesda"]), // 564
+  town("Palo Alto", "CA", "san-jose-ca", ["East Palo Alto"]), // 519
   town("Long Beach", "CA", "los-angeles-ca"), // 515
   town("Chandler", "AZ", "phoenix-az"), // 502
   town("Bellevue", "WA", "seattle-wa"), // 501
@@ -143,7 +145,8 @@ export function townOpeningsHere(entry: Pick<CityCacheEntry, "total" | "sampled"
   const total = typeof entry.total === "number" ? entry.total : 0;
   const asked = typeof entry.asked === "number" && entry.asked > 0 ? entry.asked : null;
   const kept = typeof entry.sampled === "number" ? entry.sampled : null;
-  return asked && kept !== null ? Math.floor((total * Math.min(kept, asked)) / asked) : total;
+  // A read that does not say how many rows it was given is not counted for a town (review 2): 0, so "thin" until re-read.
+  return asked && kept !== null ? Math.floor((total * Math.min(kept, asked)) / asked) : 0;
 }
 
 /** A state whose read is printed: the bar cleared, or a count under it, or one kept off the index by the metro. */
