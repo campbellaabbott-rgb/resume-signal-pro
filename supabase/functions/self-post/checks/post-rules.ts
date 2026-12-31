@@ -113,6 +113,8 @@ export function trustRules({ facts, hosts, applyEmail }: TrustInput): RuleResult
   if (org && !e) t4f.push({ detail: "employer facts missing (fail closed)" });
   if (e?.status === "banned") t4r.push({ detail: "the employer domain is banned" });
   if (e?.status === "held") t4f.push({ detail: "the employer domain is held by the owner" });
+  if (!Array.isArray(facts.ownerRules)) t4f.push({ detail: "owner rules not provided (fail closed)" });
+  if (org && e && !["active", "held", "banned"].includes(String(e.status))) t4f.push({ detail: `employer status ${String(e.status)} unknown (fail closed)` });
   for (const r of facts.ownerRules ?? []) {
     const v = r.value.trim().toLowerCase();
     if (!v) continue;
@@ -169,11 +171,13 @@ export function trustRules({ facts, hosts, applyEmail }: TrustInput): RuleResult
   out.push(ok("T5", p.firstPostByAccount ? [{ detail: "first post by this account" }] : []));
 
   // T6: shared-mailbox domain.
-  out.push(e?.sharedMailbox ? res("T6", [], [{ detail: "a shared-mailbox domain (school, ISP, alumni): every post is reviewed" }]) : ok("T6"));
+  out.push(e?.sharedMailbox === true ? res("T6", [], [{ detail: "a shared-mailbox domain (school, ISP, alumni): every post is reviewed" }])
+    : typeof e?.sharedMailbox !== "boolean" ? res("T6", [], [{ detail: "shared-mailbox check not run (fail closed)" }]) : ok("T6"));
 
   // N1: a new employer (no carried board, no approved post) is reviewed until the owner approves one.
   const n1: Evidence[] = [];
-  if (e && e.carriedTokens.length === 0 && e.approvedPosts === 0) {
+  // Missing counts read as none (a new employer), never as established.
+  if (e && (e.carriedTokens ?? []).length === 0 && (e.approvedPosts ?? 0) === 0) {
     n1.push({ detail: `new employer: post ${e.priorPosts + 1} with no carried board and no approved post` });
     if (!e.homepage) n1.push({ detail: "homepage not fetched" });
     else if (!e.homepage.resolved) n1.push({ detail: "homepage does not resolve" });

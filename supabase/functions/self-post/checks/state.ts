@@ -42,6 +42,8 @@ export type PostEvent =
 export type Transition = { ok: true; state: PostState; projected: boolean } | { ok: false; reason: string };
 
 export const MAX_RENEWALS = 2;
+/** Days past the renewal window after which a waiting renewal can no longer be approved. */
+export const STALE_RENEWAL_DAYS = 14;
 export const RENEW_BEFORE_DAYS = 3;
 export const RENEW_AFTER_DAYS = 7;
 export const RENEW_EXTENDS_DAYS = 30;
@@ -108,6 +110,8 @@ export function nextState(s: PostState, e: PostEvent): Transition {
     case "approve": {
       if (s.pendingRev === null) return no("nothing waiting");
       if (e.rev !== s.pendingRev) return no("pending revision changed since it was reviewed");
+      // A renewal approved long after its window would hand out 30 fresh days to a stale post.
+      if (s.pendingKind === "renewal" && s.expiresAt && Date.parse(e.now) > Date.parse(s.expiresAt) + (RENEW_AFTER_DAYS + STALE_RENEWAL_DAYS) * DAY) return no("renewal request is stale: the poster renews again");
       if (s.status === "waiting_review") {
         if (s.pendingKind === "renewal") return done(renewed(s, s.pendingRev, e.now));
         return done(goLive(s, s.pendingRev, e.now));
@@ -134,6 +138,8 @@ export function nextState(s: PostState, e: PostEvent): Transition {
     case "expire": {
       if (s.status !== "live") return no(`expire from ${s.status}`);
       if (!s.expiresAt || Date.parse(e.now) < Date.parse(s.expiresAt)) return no("not yet expired");
+      // A renewal already waiting for the owner keeps waiting; the post leaves the board meanwhile.
+      if (s.pendingKind === "renewal") return done({ ...s, status: "waiting_review" });
       return done({ ...s, status: "expired", pendingRev: null, pendingKind: null });
     }
     case "remove": {

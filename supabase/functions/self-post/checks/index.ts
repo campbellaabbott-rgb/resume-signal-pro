@@ -50,7 +50,9 @@ export function runChecks(fields: PostFields, facts: CheckFacts): CheckOutput {
   // Links.
   const applyUrl = typeof f.apply?.url === "string" && f.apply.url.trim() ? f.apply.url.trim() : undefined;
   const applyEmail = typeof f.apply?.email === "string" && f.apply.email.trim() ? f.apply.email.trim() : undefined;
-  const links = linkRules({ applyUrl, description: f.description ?? "", domain: facts.poster.domain, displayName: facts.poster.displayName, fetch: applyUrl ? facts.applyFetch : undefined });
+  // Links are read in every free-text field (pay note, budget note, benefits line too), not only the description.
+  const freeText = [f.description, f.pay?.note, f.budget?.note, f.benefitsLine].filter((x) => typeof x === "string" && x.trim()).join("\n");
+  const links = linkRules({ applyUrl, description: freeText, domain: facts.poster.domain, displayName: facts.poster.displayName, fetch: applyUrl ? facts.applyFetch : undefined });
   results.push(...links.results);
   results.push(emailRule({ email: applyEmail, posterKind: facts.poster.kind, domain: facts.poster.domain, provenEmail: facts.poster.provenEmail, facts: facts.applyEmail }));
 
@@ -59,7 +61,7 @@ export function runChecks(fields: PostFields, facts: CheckFacts): CheckOutput {
   results.push(...textResults);
 
   // A9 page content: the apply page's text goes through M1-M5 (the off-site half of a clean-looking post).
-  if (applyUrl && facts.applyFetch?.pageText) {
+  if (applyUrl && typeof facts.applyFetch?.pageText === "string" && facts.applyFetch.pageText.trim()) {
     const page = textRules({ kind: f.kind, text: facts.applyFetch.pageText, description: facts.applyFetch.pageText, payInBaitBand: false, reviewRequested: () => false })
       .filter((r) => ["M1", "M2", "M3", "M4", "M5", "M6", "PJ3", "PJ7", "PJ8"].includes(r.rule) && r.outcome !== "pass");
     if (page.length) {
@@ -79,7 +81,7 @@ export function runChecks(fields: PostFields, facts: CheckFacts): CheckOutput {
   else results.push({ rule: "OWNER", outcome: "pass", evidence: [] });
 
   // Trust and duplicates.
-  const { links: descLinks } = linksInText(f.description ?? "");
+  const { links: descLinks } = linksInText(freeText);
   const hosts = touchedHosts([...(applyUrl ? [applyUrl] : []), ...(facts.applyFetch?.chain ?? []), ...descLinks]);
   results.push(...trustRules({ fields: f, facts, hosts, applyEmail }));
   const simhash = simhash64(f.description ?? "");

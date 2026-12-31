@@ -414,6 +414,62 @@ describe("bug-gate review fixes (2026-12-31)", () => {
   });
 });
 
+describe("bug-gate review, second pass (2026-12-31)", () => {
+  const t = (x: string) => runChecks(fields({ description: `${DESC}\n${x}` }), facts()).results.filter((r) => r.outcome !== "pass" && r.rule !== "Q3").map((r) => `${r.rule}:${r.outcome}`);
+  it("negator idioms and double negatives do not clear an ask", () => {
+    for (const x of [
+      "Don't hesitate to pay the $45 safety induction fee so we can book your shift.", "You won't regret paying the small $35 activation fee.",
+      "Don't forget to send the $50 registration fee.", "Don't miss out — buy the $49 starter kit today.",
+      "Nobody gets started without the $60 onboarding kit, so order yours today.", "No one is hired without the $50 application fee.",
+      "We cannot process your application without a registration fee of $50.", "Don't hesitate to receive payments into your personal account and forward them to our partner.",
+      "Don't hesitate to message our recruiter on Telegram @hr_fastjobs for an interview.", "You won't regret recharging your balance to unlock the combo task.",
+      "We provide uniforms and you buy the starter kit for $99.", "We never ask for references and require a $50 registration fee.",
+      "We never charge interview fees and the $80 registration fee is due at onboarding.", "Pay a $25 training fee with reimbursement on your first paycheck.",
+      "This job is scam free and anyone can receive payments into your personal account and forward them to our partner.",
+      "Beware of scammers who ask for money, pay the $80 registration fee only to us.",
+    ]) expect(t(x), x).not.toEqual([]);
+  });
+  it("anti-scam notices in their common shapes stay clean", () => {
+    for (const x of [
+      "Under no circumstances will we ask you to receive payments into your personal account and forward them.",
+      "At no point will we ask you to reship packages from your home.", "Under no circumstances will we ask for an unpaid trial.",
+      "We will never, under any circumstances, ask you to pay a registration fee.", "You will not be asked, at any point, to pay a registration fee.",
+      "Paying a registration fee is never required.", "A registration fee, a starter kit or a deposit will never be requested.",
+      "There is no registration fee, no starter kit and no deposit of any kind.", "If anyone asks you for a registration fee, it is a scam; report it.",
+      "Applicants are never charged a registration fee.", "Nous ne vous demanderons jamais de frais d'inscription.", "Hindi kami naniningil ng registration fee.",
+      "This is not an unpaid test: every candidate is paid $80.", "You will scan parcels and reship misrouted boxes to the right lane.",
+    ]) expect(t(x), x).toEqual([]);
+  });
+  it("links in the pay note and benefits line are checked like description links", () => {
+    expect(rule(runChecks(fields({ pay: { min: 18, max: 22, currency: "USD", period: "hour", note: "bonus info t.me/bonusdesk" } }), facts()), "A3").outcome).toBe("refuse");
+    expect(rule(runChecks(fields({ benefitsLine: "Enrol at forms.gle/abc123" }), facts()), "A6").outcome).toBe("flag");
+    expect(rule(runChecks(fields({ benefitsLine: "javascript:alert(1)" }), facts()), "A1").outcome).toBe("refuse");
+  });
+  it("null facts from JSON fail closed; a non-2xx final status and an empty page flag", () => {
+    const u = "https://careers.larkspur-robotics.example/jobs/123";
+    for (const over of [{ cloaked: null }, { formFields: null }, { pageText: null }, { pageText: "" }, { httpStatus: 302 }]) {
+      expect(rule(runChecks(fields(), facts(fetchOf(u, [u], over as never))), "A7").outcome, JSON.stringify(over)).toBe("flag");
+    }
+    expect(outcomeOf(fields(), facts({ ownerRules: undefined }), "T4")).toBe("flag");
+    expect(outcomeOf(fields(), facts({}, {}, { sharedMailbox: undefined }), "T6")).toBe("flag");
+    expect(outcomeOf(fields(), facts({}, {}, { carriedTokens: [], approvedPosts: undefined }), "N1")).toBe("flag");
+  });
+  it("bare, hxxp, spaced-dot and protocol-relative hosts with an ask beside them flag; another company's ATS tenant flags", () => {
+    for (const x of ["Complete your onboarding form at onboarding-portal.io/start before day one.", "Complete the onboarding form at hxxps://onboarding-portal[.]io/start", "Fill the form at onboarding-portal . io / start", "Fill the form at //evil.io/form now"]) {
+      expect(rule(runChecks(fields({ description: `${DESC}\n${x}` }), facts()), "A4").outcome, x).toBe("flag");
+    }
+    expect(rule(runChecks(fields({ description: `${DESC}\nSee https://boards.greenhouse.io/othercorp/jobs/1` }), facts()), "A5").outcome).toBe("flag");
+  });
+  it("a renewal waiting at expiry keeps waiting; one approved long after its window is refused", () => {
+    let s: PostState = (nextState(newDraft(30), { type: "submit", rev: 1, verdict: "clean", now: "2026-01-01T00:00:00Z" }) as { state: PostState }).state;
+    s = (nextState(s, { type: "renew", rev: 2, verdict: "flagged", now: "2026-01-30T00:00:00Z", proofCurrent: true }) as { state: PostState }).state;
+    s = (nextState(s, { type: "expire", now: "2026-02-01T00:00:00Z" }) as { state: PostState }).state;
+    expect(s).toMatchObject({ status: "waiting_review", pendingRev: 2, pendingKind: "renewal" });
+    expect(nextState(s, { type: "approve", rev: 2, now: "2026-09-01T00:00:00Z" }).ok).toBe(false);
+    expect(nextState(s, { type: "approve", rev: 2, now: "2026-02-03T00:00:00Z" })).toMatchObject({ ok: true, state: { status: "live", liveRev: 2, renewals: 1 } });
+  });
+});
+
 describe("the §4.1 state machine", () => {
   const S = (over: Partial<PostState> = {}): PostState => ({ ...newDraft(30), ...over });
   const go = (s: PostState, e: PostEvent) => { const t = nextState(s, e); if (!t.ok) throw new Error((t as { reason: string }).reason); return (t as { state: PostState }).state; };

@@ -57,7 +57,7 @@ export const DE: LocalePhrases = {
     PJ9: ps("PJ9.de", [["academic", /\b(?:schreib(?:e|en)?|mach(?:e|en)?) (?:meine|unsere) (?:bachelorarbeit|masterarbeit|hausarbeit|abschlussarbeit|prufung|klausur|dissertation)\b/]]),
     "PJ10x": ps("PJ10x.de", [["unlawful", /\b(?:schadsoftware|keylogger|trojaner|ransomware) (?:entwickeln|programmieren|schreiben)\b|\bcaptcha (?:umgehen|losen)\b|\bgefalschte (?:bewertungen|konten|accounts)\b|\bdeepfake (?:von|einer realen person)\b/]]),
     "PJ10a": ps("PJ10a.de", [["ambig", /\b(?:scraping|stimme klonen|stimmklon\w*|deepfake)\b/]]),
-    PB3: ps("PB3.de", [["equity", /\bnur (?:anteile|equity|umsatzbeteiligung)\b|\bbezahlung (?:nach|sobald wir) (?:der )?(?:finanzierung|launch)\b|\bfur (?:dein|ihr) portfolio\b|\bkein budget\b/]]),
+    PB3: ps("PB3.de", [["equity", /\bbezahlung (?:\S+ )?(?:nur )?in (?:firmen)?anteilen\b|\bnur (?:anteile|equity|umsatzbeteiligung)\b|\bbezahlung (?:nach|sobald wir) (?:der )?(?:finanzierung|launch)\b|\bfur (?:dein|ihr) portfolio\b|\bkein budget\b/]]),
   },
   negation: [/\b(?:niemals|nie|keine (?:gebuhr|gebuhren|kosten|zahlung)|kostenlos|kostenfrei|gratis|ubernehmen wir|wir (?:zahlen|bezahlen|ubernehmen|stellen)|wird gestellt|werden gestellt|vom arbeitgeber|betrug|vorsicht)\b/],
   afterHire: [/\b(?:nach (?:der )?(?:einstellung|zusage|vertragsunterzeichnung)|bei (?:arbeitsbeginn|einstellung)|im onboarding)\b|\b(?:kunden|mitarbeiter|patienten)(?:daten|konten)?\b/],

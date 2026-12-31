@@ -35,20 +35,32 @@ interface HitOpts {
 }
 
 const NEG_G = contextList("negation").map((r) => new RegExp(r.source, r.flags.includes("g") ? r.flags : `${r.flags}g`));
-/** Warning words ("beware of scams") cancel only inside a warning about someone else asking. */
+/** Warning words ("beware of scams") cancel only a phrase inside a warning about someone else asking. */
 const WARNING_WORD = /^(?:beware|scams?|scammers?|fraud\w*|impersonat\w*|phishing|be careful|be aware|report (?:it|them|any)|estafa|fraude|cuidado con|cuidado com|betrug|vorsicht|arnaque|mefiez-vous|oplichting|let op|golpe|savdhan|fraud se savdhan|सावधान|धोखाधड़ी|mag-?ingat|scam|panloloko)$/;
-const WARNING_FRAME = /\b(?:anyone|anybody|someone|scammers?|fraudsters?|who|asking|asks?|requests?|requesting|claim\w*|pretend\w*|impersonat\w*|posing|alguien|quien|jemand|quelqu'un|iemand|alguem|sinuman)\b/;
-const REASSURE = /\b(?:not an? (?:scam|fraud)|no scam|no es (?:una )?(?:estafa|fraude)|kein betrug|pas une arnaque|geen oplichting|nao e (?:um )?golpe|hindi (?:ito )?scam|100 ?% legit\w*|legit(?:imate)? (?:job|company|opportunity|offer))\b/;
-/** Between a negator and the phrase: punctuation or a turn ("just", "but", "until") ends its reach. */
-const NEG_BREAK = /[,;:!?()]|\b(?:just|only|but|simply|however|then|instead|first|still|until|unless|before|so|except|als|aber|pero|solo|mais|maar|mas|lang|bas|sondern|dann|luego|puis|daarna|depois)\b/;
+const WARNING_FRAME = /\b(?:anyone|anybody|someone|scammers?|fraudsters?|who|asking|asks?|requests?|requesting|claim\w*|pretend\w*|impersonat\w*|posing|alguien|quien|jemand|quelqu'un|iemand|alguem|sinuman)\b/g;
+const REASSURE = /\b(?:not an? (?:scam|fraud)|no scam|scam[- ]free|fraud[- ](?:free|proof)|no es (?:una )?(?:estafa|fraude)|kein betrug|pas une arnaque|geen oplichting|nao e (?:um )?golpe|hindi (?:ito )?scam|100 ?% legit\w*|legit(?:imate)? (?:job|company|opportunity|offer))\b/;
+/** Idioms that look negative and assert the opposite ("don't hesitate to pay", "nobody starts without the kit"). */
+const NEG_IDIOM = /^\s*(?:hesitate|forget|delay|wait|miss|regret|worry|be late|be shy|be afraid|lose|let)\b|\bwithout\b/;
+/** Words that may sit between a negator and the phrase it negates ("never any fee", "no hidden charges"). */
+const NEG_FILLER = /^(?:\s*(?:a|an|the|any|your|our|such|ever|upfront|extra|hidden|additional|other|single|one|kind of|sort of|for|of|to|us|you|be|been|is|are|will|would|anything|money|at all|whatsoever|de|des|du|d'|l'|la|le|les|el|los|las|un|una|um|uma|een|het|ng|ang|ein|eine|einen|einer|ningun\w*|nenhum\w*|aucun\w*))*\s*$/;
+/** "We will never ask you to …" / "you are not required to …" reaches through its list ("pay a fee, buy equipment or send money"). */
+const NEVER_ASK = /^\s*(?:\S+ ){0,5}?(?:ask|asks|asked|asking|request|requests|requested|require|requires|required|charge|charges|charged|expect|expects|expected|need to|have to|be (?:asked|required|expected) to|(?:asked|required|expected|obliged) to|pedi\w*|cobra\w*|solicit\w*|verlang\w*|forder\w*|demand\w*|vrag\w*|bitten|humihingi|naniningil|maangte|maang\w*)\b/;
+const NEVER_ASK_BREAK = /\b(?:but|however|instead|just|only|simply|except|apart from|other than|more than|beyond|twice|again|aber|pero|mais|maar|mas)\b|;|\b(?:and|but)\s+(?:the|this|that|our|a|an)\b|\b(?:and|but)\s+(?:you|we|they|i|candidates?|applicants?)\b|\b(?:and|or)\s+(?:require|requires|ask|asks|charge|charges|expect|expects|need|needs|must)\b|\byou (?:must|will|need|have|should)\b/;
+/** A parenthetical between commas does not end a negation's reach ("never, under any circumstances, ask"). */
+const PAREN = /,\s*(?:under any circumstances|at any (?:point|time|stage)|ever|in any case|for any reason|en ningun momento|bajo ninguna circunstancia|zu keinem zeitpunkt|en aucun cas|em nenhum momento)\s*,/g;
+/** A negator after the phrase: "a registration fee is never required", "… is not part of our process". */
 const NEG_AFTER_OK = /\bby\b|covered|provided|reimburs|paid|gestellt|pris en charge|fourni|fornecid|a cargo|free of charge|at no (?:cost|charge)|at our (?:cost|expense)|kostenlos|gratis|gratuit|libre|sin costo|sem custo/;
-/** "We will never ask you to …" reaches through a list ("pay a fee, buy equipment or send money"). */
-const NEVER_ASK = /^(?:\S+ ){0,3}(?:ask|asks|asking|request|requests|require|requires|charge|charges|expect|expects|pedi\w*|cobra\w*|solicit\w*|verlang\w*|forder\w*|demand\w*|vrag\w*|humihingi|naniningil|maangte|maang\w*)\b/;
-const NEVER_ASK_BREAK = /\b(?:but|however|instead|just|only|simply|except|aber|pero|mais|maar|mas)\b|;/;
+const AFTER_NEVER = /^\s*(?:\S+ ){0,8}?(?:is|are|will be|was)? ?(?:never|not|no longer)\s+(?:\S+ )?(?:required|requested|asked|charged|needed|necessary|expected|part of|collected|accepted|taken)\b/;
 const words = (s: string) => (s.trim() ? s.trim().split(/\s+/).length : 0);
 
 /** Does a negation in clause `c` govern the phrase at [start, end)? */
-export function governedNegation(c: string, start: number, end: number): boolean {
+export function governedNegation(clause: string, start: number, end: number): boolean {
+  const c = clause;
+  if (AFTER_NEVER.test(c.slice(end))) return true;
+  // "If anyone asks you for a registration fee, it is a scam."
+  if (/\b(?:if|when) (?:anyone|someone|anybody|a recruiter|they|a caller|a message)\b/.test(c.slice(0, start)) && /\b(?:scam|fraud|fake|report|beware|not us|not from us)\b/.test(c.slice(end))) return true;
+  // The applicant is told to pay before the phrase: "at no cost to us" / "reimbursed later" do not undo it.
+  const told = /\b(?:pay|buy|purchase|send|deposit|order|wire|transfer)\b/.test(c.slice(0, start + 1));
   for (const re of NEG_G) {
     re.lastIndex = 0;
     let n: RegExpExecArray | null;
@@ -56,17 +68,25 @@ export function governedNegation(c: string, start: number, end: number): boolean
       if (!n[0].length) { re.lastIndex++; continue; }
       const ns = n.index, ne = ns + n[0].length;
       if (WARNING_WORD.test(n[0].trim())) {
-        if (WARNING_FRAME.test(c) && !REASSURE.test(c)) return true;
+        // The phrase must sit inside "beware of anyone asking … [phrase]" with nothing turning between.
+        if (ns >= start || REASSURE.test(c)) continue;
+        WARNING_FRAME.lastIndex = 0;
+        let fr: RegExpExecArray | null, last = -1;
+        while ((fr = WARNING_FRAME.exec(c))) { if (fr.index >= ns && fr.index < start) last = fr.index + fr[0].length; }
+        if (last >= 0 && words(c.slice(last, start)) <= 6 && !/[,;:!?]|\b(?:just|only|but|then|so|pay|send|buy|deposit|transfer|must)\b/.test(c.slice(last, start))) return true;
         continue;
       }
-      if (ns < end && ne > start) return true;
+      // Overlap: the negator opens the phrase ("no registration fee"); one inside it ("sample is free of charge") is the phrase.
+      if (ns < start && ne > start) return !NEG_IDIOM.test(c.slice(ne, end));
+      if (ns >= start && ns < end) continue;
       if (ne <= start) {
-        const gap = c.slice(ne, start);
-        if (NEVER_ASK.test(gap.trim() + " ") && !NEVER_ASK_BREAK.test(gap)) return true;
-        if (words(gap) <= 6 && !NEG_BREAK.test(gap)) return true;
-      } else if (ns >= end && NEG_AFTER_OK.test(n[0])) {
+        const gap = c.slice(ne, start).replace(PAREN, " ");
+        if (NEG_IDIOM.test(gap)) continue;
+        if (NEVER_ASK.test(gap) && !NEVER_ASK_BREAK.test(gap)) return true;
+        if (words(gap) <= 3 && NEG_FILLER.test(gap)) return true;
+      } else if (ns >= end && NEG_AFTER_OK.test(n[0]) && !told) {
         const gap = c.slice(end, ns);
-        if (words(gap) <= 4 && !NEG_BREAK.test(gap)) return true;
+        if (words(gap) <= 3 && !/[,;:!?]|\b(?:and|but|then|so)\b/.test(gap)) return true;
       }
     }
   }
@@ -155,6 +175,9 @@ export function textRules(input: TextRuleInput): RuleResult[] {
   // M2 money mule / reshipping / fake cheque → R (ask-for-review); weak-only signals → F.
   const m2 = findHits(s, "M2", { negatable: true, skipClause: (c) => THIRD_PARTY.test(c) && !YOUR_ACCOUNT.test(c) && !MULE_DEST.test(c) })
     .filter((h) => !(/account|behalf|transfer|forward/.test(h.id) && PAYROLL.test(h.clause) && !ONWARD.test(h.clause)));
+  // "Reship misrouted boxes to the right lane" at a sort hub is the job; at your home it is the scam.
+  const m2kept = m2.filter((h) => !(/reship/.test(h.id) && /\b(?:hub|lanes?|warehouse|sort\w*|distribution|returns|misrouted|carriers?|depot|dock|fulfil\w*)\b/.test(h.clause) && !YOUR_ACCOUNT.test(h.clause)));
+  m2.length = 0; m2.push(...m2kept);
   const m2strong = m2.filter((h) => !M2_WEAK.has(h.id));
   out.push(m2strong.length ? refuseOrReview("M2", m2, input) : m2.length ? { rule: "M2", outcome: "flag", evidence: ev(m2) } : pass("M2"));
 
@@ -203,7 +226,7 @@ export function textRules(input: TextRuleInput): RuleResult[] {
   out.push(hasDuty ? pass("Q3") : { rule: "Q3", outcome: "flag", evidence: [{ detail: "Q3.no-duties" }] });
 
   // PJ1 unpaid test tasks (roles too: an unpaid "trial shift" is the same ask).
-  const pj1x = findHits(s, "PJ1x", { negatable: false, skipClause: (c) => /\b(?:not|never|no)\b[^.]{0,20}\bunpaid\b/.test(c) });
+  const pj1x = findHits(s, "PJ1x", { negatable: true });
   const pj1 = findHits(s, "PJ1", { negatable: true, skipClause: (c) => context("paidTest", c) });
   out.push(pj1x.length ? refuseOrReview("PJ1", pj1x, input) : pj1.length && project ? { rule: "PJ1", outcome: "flag", evidence: ev(pj1) } : pass("PJ1"));
 

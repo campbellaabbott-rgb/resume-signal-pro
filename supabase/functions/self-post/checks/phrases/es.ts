@@ -38,7 +38,7 @@ export const ES: LocalePhrases = {
       ["app-interview", new RegExp(String.raw`\b(?:entrevista|reclutador|recursos humanos|gerente)\b(?:\s+\S+){0,5}\s+(?:por|via|en)\s+${A}\b`)],
     ]),
     M6: ps("M6.es", [
-      ["mlm", /\b(?:marketing multinivel|mercadeo en red|multinivel|red de distribuidores|tu propia red|recluta(?:r)? (?:a )?(?:otros|amigos|familiares|personas)|ingresos (?:residuales|pasivos)|libertad financiera|se tu propio jefe|distribuidor independiente|empresario independiente)\b/],
+      ["mlm", /\b(?:marketing multinivel|mercadeo en red|multinivel|red de distribuidores|tu propia red|recluta(?:r)? (?:a )?(?:otros|amigos|familiares|personas|tu red|tu equipo)|(?:cada|por) nivel(?:es)? (?:de|en) tu (?:red|equipo)|ingresos (?:residuales|pasivos)|libertad financiera|se tu propio jefe|distribuidor independiente|empresario independiente)\b/],
     ]),
     P5: ps("P5.es", [
       ["commission", /\b(?:solo comision|solamente comision|100 ?% comision|unicamente comisiones|sin (?:sueldo|salario) (?:base|fijo)|ganancias ilimitadas|ingresos ilimitados)\b/],
@@ -64,10 +64,10 @@ export const ES: LocalePhrases = {
     PJ4: ps("PJ4.es", [["crypto-pay", new RegExp(String.raw`\b(?:pago|pagamos|pagado)\b[^.]{0,15}\ben (?:${C}|tokens)\b|\bairdrop\b|\bpreventa de tokens\b`)]]),
     PJ7: ps("PJ7.es", [["rent", /\b(?:alquila|alquilar|presta|prestar|vender|vende) (?:tu|su) cuenta\b|\busar (?:tu|su) (?:identidad|cuenta bancaria|nombre) para\b|\bacceso remoto a (?:tu|su) (?:computadora|ordenador|pc)\b|\binstala(?:r)? (?:nuestro|el) (?:programa|software|app)\b[^.]{0,30}\b(?:en tu|para trabajar)\b/]]),
     PJ8: ps("PJ8.es", [["recharge", /\b(?:recarga|recargar|recargue)\b (?:\S+ ){0,3}(?:cuenta|saldo)\b|\bdesbloquea(?:r)? (?:el siguiente|mas|nuevas?) (?:conjunto|tareas|nivel|pedidos)\b|\bsaldo negativo\b|\bcalificar productos\b/]]),
-    PJ9: ps("PJ9.es", [["academic", /\b(?:hacer|haz|realizar|escribir|presentar) (?:mi|mis|nuestra) (?:tesis|examen(?:es)?|tarea|tareas|trabajo final|clase en linea)\b/]]),
+    PJ9: ps("PJ9.es", [["academic", /\b(?:hacer|haz|haga|hagas|realizar|realice|escribir|escriba|presentar|tomar|tome) (?:mi|mis|nuestra) (?:tesis|examen(?:es)?|tarea|tareas|trabajo final|clase en linea|curso)\b|\b(?:examen|tesis|tarea|clase)\b[^.]{0,40}\bpor mi\b/]]),
     "PJ10x": ps("PJ10x.es", [["unlawful", /\bdeepfake de (?:una persona real|un famoso|mi ex)\b|\bsin (?:su )?consentimiento\b(?=[^.]{0,40}(?:voz|cara|imagen|deepfake))|\b(?:crear|desarrollar) (?:un )?(?:malware|keylogger|ransomware|troyano)\b|\b(?:saltar|evadir|resolver) (?:el )?captcha\b|\bresenas falsas\b|\bcuentas falsas\b/]]),
     "PJ10a": ps("PJ10a.es", [["ambig", /\b(?:scraping|clonar (?:la |una )?voz|clonacion de voz|deepfake)\b/]]),
-    PB3: ps("PB3.es", [["equity", /\b(?:solo|unicamente) (?:acciones|equity|participacion)\b|\bpago cuando (?:lancemos|consigamos inversion|tengamos ingresos)\b|\b(?:para tu portafolio|buena exposicion)\b|\bsin presupuesto\b/]]),
+    PB3: ps("PB3.es", [["equity", /\b(?:pago|pagado|pagamos) (?:solo |unicamente )?en acciones\b|\b(?:solo|unicamente) (?:acciones|equity|participacion)\b|\bpago cuando (?:lancemos|consigamos inversion|tengamos ingresos)\b|\b(?:para tu portafolio|buena exposicion)\b|\bsin presupuesto\b/]]),
   },
   negation: [/\b(?:nunca|jamas|no (?:te |le )?(?:pediremos|cobramos|solicitamos|pedimos)|sin costo|sin cargo|gratis|gratuit[oa]|cubrimos|pagamos (?:nosotros|el|la|tu)|a cargo de la empresa|la empresa (?:paga|cubre)|estafa|fraude|cuidado con)\b/],
   afterHire: [/\b(?:tras|despues de|una vez) (?:la )?(?:contratacion|oferta|incorporacion|contratad[oa])\b|\bde (?:los )?(?:clientes|empleados|pacientes)\b/],
