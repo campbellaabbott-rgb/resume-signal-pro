@@ -176,6 +176,7 @@
       "methodology": "Methodology",
       "dataApi": "Hiring Data & API",
       "agents": "Connect your agent",
+      "docs": "Developer docs",
       "payTransparency": "Pay Transparency Index",
       "ghostJobIndex": "Ghost Job Index",
       "hiringTrends": "Weekly Hiring Trends",
@@ -187,7 +188,8 @@
       "remoteJobs": "Remote jobs",
       "entryLevelJobs": "Entry-level jobs",
       "partTimeJobs": "Part-time jobs",
-      "secondChanceJobs": "Second-chance employers"
+      "secondChanceJobs": "Second-chance employers",
+      "esResumeChecker": "Revisar currículum gratis (en español)"
     },
     "jobsByType": "Jobs by type"
   },
