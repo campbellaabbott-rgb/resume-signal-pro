@@ -129,6 +129,13 @@ describe("a town is read as a city page is", () => {
     expect(ownTownIn("north scottsdale, az", "scottsdale, az")).toBe(true);
     expect(ownTownIn("123 main st bellevue, wa", "bellevue, wa")).toBe(true);
     expect(ownTownIn("north bethesda, md; bethesda, md", "bethesda, md", ["North Bethesda"])).toBe(true);
+    // Every searched spelling, and every spelling of the neighbour (review 3).
+    expect(ownTownIn("north bethesda md 20852", "bethesda md", ["North Bethesda"])).toBe(false);
+    expect(ownTownIn("east palo alto-ca", "palo alto-ca", ["East Palo Alto"])).toBe(false);
+    expect(ownTownIn("n. bethesda, md", "bethesda, md", ["North Bethesda"])).toBe(false);
+    expect(ownTownIn("north-bethesda, md", "bethesda, md", ["North Bethesda"])).toBe(false);
+    expect(ownTownIn("md - bethesda", "md - bethesda", ["North Bethesda"])).toBe(true);
+    expect(ownTownIn("md - north bethesda", "md - bethesda", ["North Bethesda"])).toBe(false);
     expect(ownTownIn("bethesda, md 20814", "bethesda, md")).toBe(true);
     expect(ownTownIn("store 1139-bellevue square-ann-bellevue, wa 98004", "bellevue, wa")).toBe(true);
     expect(ownTownIn("remote - bethesda, md", "bethesda, md")).toBe(true);

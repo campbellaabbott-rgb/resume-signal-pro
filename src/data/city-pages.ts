@@ -491,7 +491,7 @@ export function cityReadFrom(c: CityPage, status: number, body: unknown, facet?:
     // own: not "North Bethesda" or "East Palo Alto" for Bethesda or Palo Alto.
     // (Only the searched names that are the town's own: a neighbour the board might search with it is not, review 2.)
     const named = opts?.ownTownOnly
-      ? names.some((n) => ownTownIn(n, c.metro.city.toLowerCase()) && ownTownIn(place, n, opts.neighbours))
+      ? names.some((n) => ownTownIn(n, c.metro.city.toLowerCase(), opts.neighbours) && ownTownIn(place, n, opts.neighbours))
       : names.some((n) => place.includes(n));
     if (!named && !zipHere(r.location as string)) continue;
     // A row with no posting page of its own is not printed (both runtimes link every row to its page).
@@ -616,8 +616,8 @@ export function cityPlacesFrom(c: CityPage, rows: ReadonlyArray<Record<string, u
 
 /** The pieces of a stated place that names several ("Chicago, IL; Naperville, IL", "A · B"). */
 // ("or" in lower case only: "Hillsboro, OR 97123" is Oregon, not two places.)
-// ("OR" in capitals splits only before a town's name: "Austin, TX OR Dallas, TX", never "Hillsboro, OR 97123".)
-const statedPieces = (stated: string) => stated.split(/[;\u00b7\u2022|/]|\s+or\s+|\s+OR\s+(?=[A-Z][a-z]+(?:\s[A-Z][a-z]+)*,\s*[A-Z]{2}\b)/);
+// ("OR"/"Or" split only before "<Town>, <State>": "Austin, TX OR Dallas, Texas", never "Hillsboro, OR 97123".)
+const statedPieces = (stated: string) => stated.split(/[;\u00b7\u2022|/]|\s+or\s+|\s+O[Rr]\s+(?=[A-Z][A-Za-z.'\- ]*,\s*[A-Z])/);
 
 /**
  * Whether `name` (lower case) stands in `place` (lower case) as a town of its
@@ -627,18 +627,26 @@ const statedPieces = (stated: string) => stated.split(/[;\u00b7\u2022|/]|\s+or\s
  * neighbourhood inside the town ("North Scottsdale") is the town's own.
  */
 export function ownTownIn(place: string, name: string, neighbours: readonly string[] = []): boolean {
-  const town = name.split(",")[0].trim();
-  const prefixes = neighbours.map((n) => n.toLowerCase()).filter((n) => n.endsWith(` ${town}`)).map((n) => n.slice(0, -town.length));
-  let at = place.indexOf(name);
+  // Each neighbour's name, however it is spelled ("North Bethesda", "N. Bethesda", "North-Bethesda"),
+  // is taken out of the place first (review 3), so no spelling of the town's searched name can match inside it.
+  let p = place;
+  if (neighbours.length) {
+    p = spacedForNeighbours(place);
+    for (const n of neighbours) p = p.replace(new RegExp(`(?<![a-z])${escRe(spacedForNeighbours(n))}(?![a-z])`, "g"), " \u00a7 ");
+  }
+  const own = neighbours.length ? spacedForNeighbours(name) : name;
+  let at = p.indexOf(own);
   while (at >= 0) {
-    const before = place.slice(0, at);
-    const after = place.charAt(at + name.length);
-    const neighbour = prefixes.some((p) => before.endsWith(p) && !/[a-z]$/.test(before.slice(0, before.length - p.length)));
-    if (!/[a-z]$/.test(before) && !/[a-z]/.test(after) && !neighbour) return true;
-    at = place.indexOf(name, at + 1);
+    if (!/[a-z]$/.test(p.slice(0, at)) && !/[a-z]/.test(p.charAt(at + own.length))) return true;
+    at = p.indexOf(own, at + 1);
   }
   return false;
 }
+
+/** Lower case, runs of spaces and hyphens as one space, "N."/"N" before a word as "north" (and s/e/w), for the neighbour check. */
+const spacedForNeighbours = (s: string) => s.toLowerCase()
+  .replace(/[\s-]+/g, " ")
+  .replace(/(^|[^a-z])([nsew])\.? (?=[a-z]{3})/g, (_m, a: string, d: string) => `${a}${({ n: "north", s: "south", e: "east", w: "west" } as Record<string, string>)[d]} `);
 
 /**
  * THE TOWN OF A ROW THAT STATES ONLY A ZIP CODE (get-found round 19): the
