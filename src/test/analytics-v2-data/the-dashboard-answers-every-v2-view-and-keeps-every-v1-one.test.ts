@@ -28,10 +28,10 @@ const NEW: Record<string, string> = {
 const R = { from: "2026-03-01T05:00:00.000Z", to: "2026-03-08T05:00:00.000Z" };
 
 describe("the views", () => {
-  it("keeps every v1 view and adds the v2 ones; the build is 2026-12-30.1 (round 6: outcomes) in both files", () => {
+  it("keeps every v1 view and adds the v2 ones; the build is 2026-12-31.1 (get-found round 41: get_found) in both files", () => {
     for (const v of V1_VIEWS) expect(VIEWS as readonly string[]).toContain(v);
     for (const v of Object.keys(NEW)) expect(VIEWS as readonly string[]).toContain(v);
-    expect(FN_BUILD).toBe("analytics-dashboard.2026-12-30.1");
+    expect(FN_BUILD).toBe("analytics-dashboard.2026-12-31.1");
     const index = readFileSync(resolve(__dirname, "../../../supabase/functions/analytics-dashboard/index.ts"), "utf8");
     expect(index).toContain(`if (FN_BUILD !== "${FN_BUILD}")`);
   });
@@ -88,9 +88,9 @@ describe("the overview's rollup trend (A-13)", () => {
 });
 
 describe("every reader the function calls exists", () => {
-  it("each analytics_* name in handler.ts is created by v1, v2 or round 6", () => {
+  it("each analytics_* name in handler.ts is created by v1, v2, round 6 or get-found round 41", () => {
     const handler = readFileSync(resolve(__dirname, "../../../supabase/functions/analytics-dashboard/handler.ts"), "utf8");
-    const sql = sqlOf(V1) + sqlOf(V2) + sqlOf(R6);
+    const sql = sqlOf(V1) + sqlOf(V2) + sqlOf(R6) + sqlOf("20261231040000_where_visitors_come_from_and_what_they_do.sql");
     for (const [, fn] of handler.matchAll(/call\("(analytics_[a-z_]+)"/g)) expect(sql, fn).toContain(`FUNCTION public.${fn}(`);
   });
 });
