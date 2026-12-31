@@ -36,7 +36,8 @@ import { BOARD_CATEGORY_SLUGS } from "@/lib/job-board-categories";
 import { CITY_PAGE_SLUGS as WORKER_CITY_SLUGS, hasRoute } from "../../cloudflare/unknown-path-status/worker.mjs";
 import { STRICT_TITLE_MAX, STRICT_TITLE_PATHS } from "../../scripts/seo-head-guard.mjs";
 import { routeChunkPrefix } from "../../scripts/prerender-preload.mjs";
-import { judgeBake } from "../../scripts/crawl-graph-guard.mjs";
+import { judgeBake, pageFacts } from "../../scripts/crawl-graph-guard.mjs";
+import { FOOTER_CITY_DATA_ID, FOOTER_CITY_MAX, parseFooterCities } from "@/lib/footer-cities";
 
 const ROOT = resolve(__dirname, "../..");
 const LOCALES = ["en", "en-GB", "es", "de", "fr", "pt", "nl", "hi", "tl"];
@@ -430,6 +431,51 @@ describe("the offline bake, seeded", () => {
     expect(v.failures).toEqual([]);
     for (const c of CITY_PAGES.filter((x) => !OFF.includes(x.path))) expect(v.depth.get(c.path), c.path).toBeLessThanOrEqual(3);
     for (const p of OFF) expect(v.inlinks.get(p)?.size ?? 0, p).toBe(0);
+  });
+
+  // Round 18: the footer's "Jobs by city" row and the field pages' city list.
+  const footerOf = (html: string) => /<footer[\s\S]*?<\/footer>/.exec(html)![0];
+  const footerCityHrefs = (html: string) => [...footerOf(html).matchAll(/<a href="(\/jobs\/in\/[^"]+)"/g)].map((m) => m[1]);
+  const headCities = (html: string) => parseFooterCities(new RegExp(`<script type="application/json" id="${FOOTER_CITY_DATA_ID}">([\\s\\S]*?)</script>`).exec(html)?.[1]);
+  it("every page's footer links the indexed city pages, the first FOOTER_CITY_MAX, never a noindex one, and its head carries the same row for the app (round 18)", () => {
+    const indexed = CITY_PAGES.filter((c) => !OFF.includes(c.path)).map((c) => c.path);
+    const want = indexed.slice(0, FOOTER_CITY_MAX);
+    expect(FOOTER_CITY_MAX).toBe(15);
+    for (const path of ["/jobs", "/jobs/remote", "/jobs/field/healthcare", CHICAGO.path, "/companies", "/resume-checker"]) {
+      const html = htmlOf(path);
+      expect(footerCityHrefs(html), path).toEqual(want);
+      expect(footerOf(html), path).toContain('<nav aria-label="Jobs by city"');
+      expect(footerOf(html), path).toContain('<a href="/jobs/in/chicago-il" class="hover:text-foreground">Chicago, IL</a>');
+      for (const p of OFF) expect(footerOf(html), p).not.toContain(`href="${p}"`);
+      // The head's row is the footer's row, label for label: what the app renders over it.
+      expect(headCities(html).map((c) => c.to), path).toEqual(want);
+      expect(headCities(html)[0], path).toEqual({ to: "/jobs/in/new-york-ny", label: "New York, NY" });
+    }
+    // The fallback shell (every address the app serves without a baked file) carries the row too.
+    const shell = readFileSync(dist("index.html"), "utf8");
+    expect(headCities(shell).map((c) => c.to)).toEqual(want);
+    // A translated page's footer names the row in its own language.
+    const fr = readFileSync(dist("fr/normes-cv/france.html"), "utf8");
+    const frLoc = JSON.parse(readFileSync(join(ROOT, "src/i18n/locales/fr.json"), "utf8"));
+    expect(footerOf(fr)).toContain(`<span>${frLoc.footer.jobsByCity}</span>`);
+  });
+
+  it("every field page lists every indexed city page, and none that is noindex (round 18)", () => {
+    const indexed = CITY_PAGES.filter((c) => !OFF.includes(c.path));
+    for (const slug of BOARD_CATEGORY_SLUGS) {
+      const html = htmlOf(`/jobs/field/${slug}`);
+      const main = /<main[\s\S]*?<\/main>/.exec(html)![0];
+      expect(main, slug).toContain("<h2>Jobs by city</h2>");
+      for (const c of indexed) expect(main, `${slug} ${c.path}`).toContain(`<a href="${c.path}">Jobs in ${c.metro.city}, ${c.metro.state}</a>`);
+      for (const p of OFF) expect(html, `${slug} ${p}`).not.toContain(`href="${p}"`);
+    }
+  });
+
+  it("no page carries more followed links than its ceiling with the city rows added (round 18)", () => {
+    const v = judgeBake(join(OUT, "dist"));
+    expect(v.failures.filter((f: string) => /followed links/.test(f)), "pages over the link ceiling").toEqual([]);
+    const field = pageFacts(htmlOf("/jobs/field/healthcare"));
+    expect(field.followed.size).toBeLessThanOrEqual(250);
   });
 
   it("carries the city reads in the ledger it writes", () => {

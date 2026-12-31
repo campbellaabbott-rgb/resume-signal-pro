@@ -186,8 +186,10 @@ describe("a 429 earlier in the bake stops the city block (round 16's open LOW)",
     const cityAt = bake.indexOf("const cityPageRun = await");
     const before = bake.slice(0, cityAt);
     // Every job-board fetch before the city block is followed by its mark.
+    // Round 18 moved the city block above the shell (the footer's city row),
+    // so the facets read is now the only board read before it.
     const fetches = [...before.matchAll(/await fetch\(`\$\{(\w+)\}\/functions\/v1\/job-board`/g)];
-    expect(fetches.length).toBe(2);
+    expect(fetches.length).toBe(1);
     for (const f of fetches) {
       const tail = before.slice(f.index!, f.index! + 1200);
       expect(tail, f[1]).toMatch(/noteBoardStatus\((?:fr|r)\.status, "/);
@@ -200,21 +202,22 @@ describe("a 429 earlier in the bake stops the city block (round 16's open LOW)",
   });
 });
 
-describe("the real bake, with a board that refuses the field x city reads", () => {
+describe("the real bake, with a board that refuses the facets read", () => {
   it("asks the city pages nothing after that 429, and says why", () => {
     const out = mkdtempSync(join(tmpdir(), "city-429-"));
     try {
       mkdirSync(join(out, "dist"), { recursive: true });
       copyFileSync(join(ROOT, "index.html"), join(out, "dist", "index.html"));
-      // A stand-in for the network: the board answers the facets read empty,
-      // refuses every field x city read with 429, and counts every city read
-      // (there must be none); every other address is a 404.
+      // A stand-in for the network: the board refuses the facets read with
+      // 429 (round 18: the city block now reads before the field x city
+      // pairs, so the facets read is the read before it), and counts every
+      // city read (there must be none); every other address is a 404.
       const mock = join(out, "mock-fetch.mjs");
       writeFileSync(mock, `globalThis.fetch = async (url, opts = {}) => {
   const u = String(url);
   if (!u.includes("/functions/v1/job-board")) return new Response("no", { status: 404 });
   let b = null; try { b = JSON.parse(opts.body || "null"); } catch {}
-  if (b && b.category && b.location) return new Response("{}", { status: 429 });
+  if (b && b.includeFacets === true && b.limit === 1 && !b.location) return new Response("{}", { status: 429 });
   if (b && b.location && !b.category) process.stderr.write("[mock] CITY READ " + b.location + "\\n");
   return new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
 };
@@ -226,8 +229,8 @@ describe("the real bake, with a board that refuses the field x city reads", () =
         stdio: ["ignore", "pipe", "pipe"],
         maxBuffer: 64 * 1024 * 1024,
       });
-      expect(log).toMatch(/field x city pages: [\s\S]*the board refused with 429/);
-      expect(log).toMatch(/city pages: 58 written, 0 indexed [\s\S]*read 0 of 20 asked in 0 board call\(s\) of 40 \(20 unread, the board refused the field x city reads with 429 earlier in this bake, so none was asked\)/);
+      expect(log).toMatch(/city pages: 58 written, 0 indexed [\s\S]*read 0 of 20 asked in 0 board call\(s\) of 40 \(20 unread, the board refused the board facets read with 429 earlier in this bake, so none was asked\)/);
+      expect(log).toMatch(/field x city pages: [\s\S]*the board refused the board facets read with 429 earlier in this bake, so none was asked/);
     } finally {
       rmSync(out, { recursive: true, force: true });
     }

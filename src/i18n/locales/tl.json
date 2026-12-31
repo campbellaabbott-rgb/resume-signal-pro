@@ -191,7 +191,8 @@
       "secondChanceJobs": "Mga second-chance na employer",
       "esResumeChecker": "Revisar currículum gratis (en español)"
     },
-    "jobsByType": "Mga trabaho ayon sa uri"
+    "jobsByType": "Mga trabaho ayon sa uri",
+    "jobsByCity": "Mga trabaho ayon sa lungsod"
   },
   "howItWorks": {
     "badge": "AI-Powered Analysis",
