@@ -39,7 +39,8 @@
 /** Every path pattern in src/App.tsx's router, "*" excluded. */
 export const ROUTES = [
   "/", "/auth", "/account", "/agent", "/shortlist", "/success", "/product-success", "/payment-failed",
-  "/terms", "/jobs", "/jobs/field/:category", "/jobs/company/:companyToken",
+  "/terms", "/jobs", "/jobs/remote", "/jobs/entry-level", "/jobs/part-time", "/jobs/second-chance", "/jobs/no-degree",
+  "/jobs/field/:category", "/jobs/field/:category/:city", "/jobs/company/:companyToken",
   "/jobs/posting/:source/:token/:key", "/jobs/posting/:id", "/explore", "/ghost-job-index",
   "/entry-level-index", "/hiring-trends", "/data-api", "/agents", "/agents/pass", "/oauth/consent",
   "/mcp", "/docs", "/docs/mcp", "/pay-transparency", "/privacy", "/pricing", "/methodology", "/about", "/v1",
@@ -68,6 +69,18 @@ export const FIELD_SLUGS = [
   "security", "admin",
 ];
 
+/**
+ * The "<field> jobs in <city>" pages /jobs/field/:category/:city draws
+ * (get-found round 5): FIELD_CITY_FIELDS x FIELD_CITY_METROS slugs of
+ * src/data/field-city-landers.ts, mirrored (the unknown-addresses test holds
+ * them equal). FieldCityJobs draws the not-found page at any other pair.
+ */
+export const FIELD_CITY_FIELDS = ["healthcare", "engineering", "operations", "finance", "data_ai", "design"];
+export const FIELD_CITY_METRO_SLUGS = [
+  "new-york-ny", "los-angeles-ca", "chicago-il", "houston-tx", "phoenix-az", "dallas-tx",
+  "atlanta-ga", "boston-ma", "seattle-wa", "austin-tx", "denver-co", "san-francisco-ca",
+];
+
 /** Only the fallback document carries the bake's fallback script (composeHtml, isFallback). */
 export const FALLBACK_MARKER = '<script>if(location.pathname!=="/"';
 
@@ -87,6 +100,7 @@ export const hasRoute = (pathname) => {
     if (parts.length !== segs.length) continue;
     if (parts.every((part, i) => part.startsWith(":") || part === segs[i])) {
       if (route === "/jobs/field/:category" && !FIELD_SLUGS.includes(segs[2])) continue;
+      if (route === "/jobs/field/:category/:city" && !(FIELD_CITY_FIELDS.includes(segs[2]) && FIELD_CITY_METRO_SLUGS.includes(segs[3]))) continue;
       return true;
     }
   }

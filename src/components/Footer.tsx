@@ -3,7 +3,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Mail } from "lucide-react";
 import { SellerIdentity } from "@/components/SellerIdentity";
 import { ThemeSwitch } from "@/components/ui/theme-switch";
-import { FIELD_PAGE_LINKS, FOOTER_BOTTOM, FOOTER_RESOURCES } from "@/lib/site-links";
+import { FIELD_PAGE_LINKS, FOOTER_BOTTOM, FOOTER_RESOURCES, JOB_HUB_LINKS } from "@/lib/site-links";
 import { useSiteShellT } from "@/lib/locale-from-path";
 
 /**
@@ -57,6 +57,19 @@ export function Footer() {
         >
           <span className="type-eyebrow">{t("footer.jobsByField", "Jobs by field")}</span>
           {FIELD_PAGE_LINKS.map((r) => (
+            <Link key={r.to} to={r.to} className={linkClass}>
+              {t(r.key, r.fallback)}
+            </Link>
+          ))}
+        </nav>
+
+        {/* The demand hubs (get-found round 6), so each is linked from every page. */}
+        <nav
+          aria-label={t("footer.jobsByType", "Jobs by type")}
+          className="mb-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 border-b border-border pb-8 text-sm"
+        >
+          <span className="type-eyebrow">{t("footer.jobsByType", "Jobs by type")}</span>
+          {JOB_HUB_LINKS.map((r) => (
             <Link key={r.to} to={r.to} className={linkClass}>
               {t(r.key, r.fallback)}
             </Link>

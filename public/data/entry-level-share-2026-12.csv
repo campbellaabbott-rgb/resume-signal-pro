@@ -1,0 +1,21 @@
+edition,dimension,key,label,postings,postings_counted_at,classified_entry_level_postings,entry_level_counted_at,classified_entry_level_pct,source_url,licence
+2026-12,all,all,All open postings,774423,2026-12-31T03:24:12Z,101602,2026-12-31T03:27:00Z,13.1,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,science,Science & Research,7664,2026-12-31T03:24:12Z,1336,2026-12-31T03:27:00Z,17.4,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,healthcare,Healthcare & Clinical,120892,2026-12-31T03:24:12Z,20093,2026-12-31T03:27:00Z,16.6,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,finance,Finance & Accounting,35018,2026-12-31T03:24:12Z,5387,2026-12-31T03:27:00Z,15.4,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,operations,Operations & Logistics,130344,2026-12-31T03:24:12Z,19496,2026-12-31T03:27:00Z,15,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,people_hr,HR & Recruiting,9631,2026-12-31T03:24:12Z,1394,2026-12-31T03:27:00Z,14.5,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,marketing,Marketing & Comms,14808,2026-12-31T03:24:12Z,2113,2026-12-31T03:27:00Z,14.3,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,sales,Sales & Partnerships,73042,2026-12-31T03:24:12Z,9337,2026-12-31T03:27:00Z,12.8,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,education,Education,10123,2026-12-31T03:24:12Z,1189,2026-12-31T03:27:00Z,11.7,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,engineering,Engineering & IT,69124,2026-12-31T03:24:12Z,7273,2026-12-31T03:27:00Z,10.5,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,customer,Customer Service & Support,30792,2026-12-31T03:24:12Z,2590,2026-12-31T03:27:00Z,8.4,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,hospitality_retail,Hospitality & Retail,63750,2026-12-31T03:24:12Z,5209,2026-12-31T03:27:00Z,8.2,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,other,Other,169568,2026-12-31T03:24:12Z,21883,2026-12-31T03:27:00Z,12.9,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,legal,Legal & Compliance,8163,2026-12-31T03:24:12Z,,,,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,data_ai,Data & AI,7695,2026-12-31T03:24:12Z,,,,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,product,Product,7387,2026-12-31T03:24:12Z,,,,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,security,Security & Cybersecurity,7289,2026-12-31T03:24:12Z,,,,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,admin,Administrative,5681,2026-12-31T03:24:12Z,,,,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,field,design,Design,3452,2026-12-31T03:24:12Z,,,,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,fields_not_split,not_split,Legal & Compliance; Data & AI; Product; Security & Cybersecurity; Administrative; Design,39667,2026-12-31T03:24:12Z,4302,2026-12-31T03:27:00Z,10.8,https://resumebooster.work/entry-level-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
