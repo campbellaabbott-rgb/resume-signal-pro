@@ -323,7 +323,8 @@
       "read": "nabasa noong {{date}}",
       "stated": "May sahod sa {{k}} sa {{n}} posting",
       "title": "Sahod",
-      "statedNewest": "May nakasaad na sahod sa {{k}} sa {{n}} pinakabagong may-petsang bukas na role nito, binasa {{ago}}."
+      "statedNewest": "May nakasaad na sahod sa {{k}} sa {{n}} pinakabagong may-petsang bukas na role nito, binasa {{ago}}.",
+      "statedNewestBoards": "May nakasaad na sahod sa {{k}} sa {{n}} pinakabagong may-petsang bukas na role sa {{boards}} board nito, binasa {{ago}}."
     },
     "perks": {
       "basis": "Binasa mula sa teksto ng sarili nilang bukas na posting na nakasulat sa English; hindi pa binabasa ang mga posting sa ibang wika. Ang check ay nangangahulugang hindi bababa sa {{strongPct}}% ng mga posting na nabasa namin sa bansang iyon ang nagsasaad nito; ang tuldok ay nangangahulugang hindi bababa sa {{minK}} sa hindi bababa sa {{minN}} posting, at hindi bababa sa {{minPct}}%, ang nagsasaad nito. Ipinapakita lang namin ang mga benepisyong nasuri na ang pagbasa. \"Hindi bababa\" dahil maaaring makaligtaan ng aming reader ang isang banggit.",

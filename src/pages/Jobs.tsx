@@ -5945,7 +5945,11 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       // A silent watch over these boards, under any name: switched on, no second row.
       const silent = rows.find((r) => typeof r.name === "string" && alreadyFollowing([r], watchBoardsHere));
       if (silent) {
-        if (await switchOn(silent.name as string)) sayWatching();
+        // A throw here must not fall through to the insert below: that is the
+        // second row this path exists to prevent (review L5).
+        let ok = false;
+        try { ok = await switchOn(silent.name as string); } catch { ok = false; }
+        if (ok) sayWatching();
         else toast({ title: t("jobsPage.saveFailed", "Couldn't save — try again.") });
         return;
       }
@@ -7992,6 +7996,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // The settled flags are this company's: a new company is unsettled from its
     // first render, and an answer below settles only the company it was asked for.
     const settledKey = landerCompany ?? "";
+    // Forget an answer for a company left behind: back to it before the next
+    // one answered starts unsettled too (round 15 review L4).
+    settleCurveFor(null);
+    settleGrowthFor(null);
     const setCurveSettled = () => settleCurveFor(settledKey);
     const setGrowthSettled = () => settleGrowthFor(settledKey);
     if (!landerCompany || landerCollision) { setHiringCurve(null); setLanderFeedTotal(null); setLanderGrowth(null); setCurveSettled(); setGrowthSettled(); return; }

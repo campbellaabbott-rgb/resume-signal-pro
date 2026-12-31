@@ -84,7 +84,8 @@ const row = (token: string, n: number) => ({
   postedAt: readAt, lastSeen: readAt, recheckedAt: readAt, applyUrl: `https://apply.example/${token}/${n}`, remote: false,
 });
 function mountEmployersPage(pool = true) {
-  if (pool) setLanderManifestForTests(POOL);
+  // A settled manifest either way: the pay reading waits for it (review L6).
+  setLanderManifestForTests(pool ? POOL : {});
   const path = `/jobs/company/${A}`;
   window.history.replaceState({}, "", path);
   return render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/jobs/company/:companyToken" element={<Jobs />} /></Routes></MemoryRouter>);
@@ -214,6 +215,11 @@ describe("a board instance reused for another company never shows the last one's
     expect(result.current[0]).toBe(false);
     act(() => result.current[1]("bolt"));
     expect(result.current[0]).toBe(true);
+    // Review L4: back to the first company before the second answered starts unsettled too.
+    act(() => result.current[1](null));
+    seen.length = 0;
+    rerender({ k: "acme" });
+    expect(seen.every((v) => v === false)).toBe(true);
   });
 
   it("useRailSettled: a timed-out wait for one company is not the next one's", () => {
@@ -228,6 +234,12 @@ describe("a board instance reused for another company never shows the last one's
     expect(seen.every((v) => v === false), "the new company's first render read the old company's timeout").toBe(true);
     act(() => { vi.advanceTimersByTime(RAIL_SETTLE_MAX_MS + 1); });
     expect(result.current).toBe(true);
+    // Review L4: back to the first company at once: its old timeout is not its new wait's.
+    rerender({ s: false, k: "acme" });
+    seen.length = 0;
+    rerender({ s: false, k: "bolt" });
+    rerender({ s: false, k: "acme" });
+    expect(seen.every((v) => v === false), "an old timeout came back with its company").toBe(true);
   });
 });
 
@@ -253,6 +265,8 @@ describe("the company page's pay, from the newest dated roles", () => {
     expect(payStatedFromFacts(F({ read: 9, pay: 9 }))).toBeNull();
     expect(payStatedFromFacts(F({ pay: null }))).toBeNull();
     expect(payStatedFromFacts(null)).toBeNull();
+    // Review L2: a reading with no read time is not printed (every figure carries its time).
+    expect(payStatedFromFacts(F({ readAt: null }))).toBeNull();
     // A range over fewer than five roles, or a broken one, is not printed; the share still is.
     expect(payStatedFromFacts(F({ payRange: { currency: "USD", n: 4, lo: 1, hi: 2 } }))!.range).toBeNull();
     expect(payStatedFromFacts(F({ payRange: { currency: "USD", n: 50, lo: 300000, hi: 200000 } }))!.range).toBeNull();
@@ -265,6 +279,15 @@ describe("the company page's pay, from the newest dated roles", () => {
     expect(both!.floor).toBeNull();
     const floorOnly = payFacts(intel, minsAgo(10), payStatedFromFacts(F({ payRange: null })));
     expect(floorOnly!.floor).not.toBeNull();
+  });
+
+  it("the figure never says 0% beside a role that states pay, nor 100% beside one that does not (review L3)", () => {
+    const one = render(createElement(PaySummary, { facts: payFacts(null, null, payStatedFromFacts(F({ read: 400, pay: 1, payRange: null }))) }));
+    expect(one.container.querySelector("[data-pay-share-value]")!.textContent).toBe("1%");
+    cleanup();
+    const most = render(createElement(PaySummary, { facts: payFacts(null, null, payStatedFromFacts(F({ read: 400, pay: 399, payRange: null }))) }));
+    expect(most.container.querySelector("[data-pay-share-value]")!.textContent).toBe("99%");
+    expect(((most.container.querySelector("[data-pay-meter]") as HTMLElement).firstElementChild as HTMLElement).style.width).toBe("99%");
   });
 
   it("draws the share as a figure and a meter, the sentence with its count and time, and the range with its basis", () => {
@@ -295,7 +318,7 @@ describe("the company page's pay, from the newest dated roles", () => {
       : { data: [], error: null });
     const { container } = mountEmployersPage(true);
     await waitFor(() => expect(container.querySelector("[data-pay-stated]")).not.toBeNull(), SLOW);
-    expect(container.querySelector("[data-pay-stated]")!.textContent).toMatch(/^Pay stated on 90 of its 120 newest dated open roles/);
+    expect(container.querySelector("[data-pay-stated]")!.textContent).toMatch(/^Pay stated on 90 of the 120 newest dated open roles across its 3 boards/);
     expect(container.querySelector("[data-pay-range]")).toBeNull();
   });
 });

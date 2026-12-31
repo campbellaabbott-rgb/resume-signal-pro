@@ -323,7 +323,8 @@
       "read": "gelesen am {{date}}",
       "stated": "Gehalt angegeben in {{k}} von {{n}} Anzeigen",
       "title": "Gehalt",
-      "statedNewest": "Gehalt genannt bei {{k}} seiner {{n}} neuesten datierten offenen Stellen, gelesen {{ago}}."
+      "statedNewest": "Gehalt genannt bei {{k}} seiner {{n}} neuesten datierten offenen Stellen, gelesen {{ago}}.",
+      "statedNewestBoards": "Gehalt genannt bei {{k}} der {{n}} neuesten datierten offenen Stellen auf seinen {{boards}} Boards, gelesen {{ago}}."
     },
     "perks": {
       "basis": "Aus dem Text ihrer eigenen offenen Anzeigen auf Englisch gelesen; Anzeigen in anderen Sprachen lesen wir noch nicht. Ein Häkchen heißt, dass mindestens {{strongPct}} % der Anzeigen, die wir in diesem Land lesen konnten, sie nennen; ein Punkt heißt, dass es mindestens {{minK}} von mindestens {{minN}} Anzeigen und mindestens {{minPct}} % tun. Wir zeigen nur Zusatzleistungen, deren Erkennung wir geprüft haben. „Mindestens“, weil unser Lesesystem eine Nennung übersehen kann.",

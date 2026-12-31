@@ -74,9 +74,16 @@ export function useCompanyProfile(token: string | null | undefined, model: Lande
  */
 function useBoardPayRead(token: string | null | undefined, scope: readonly string[] | null | undefined, enabled: boolean): PayStated | null {
   const boards = useMemo(() => (!token ? [] : scope && scope.length > 0 ? [...new Set(scope.filter(Boolean))] : [token]), [token, scope]);
-  const on = enabled && boards.length > 0;
+  // A group page's scope comes with the landers manifest: until it settles the
+  // page knows only its route board, and one board's figure must not stand for
+  // the employer's (round 15 review L6).
+  const on = enabled && boards.length > 0 && landerManifestSettled();
   const facts = useDirectoryFacts(on ? boards : NO_BOARDS, on);
-  return useMemo(() => (on ? payStatedFromFacts(sumFacts(boards.map((b) => facts.byToken[b] ?? undefined))) : null), [on, boards, facts.byToken]);
+  return useMemo(() => {
+    if (!on) return null;
+    const read = payStatedFromFacts(sumFacts(boards.map((b) => facts.byToken[b] ?? undefined)));
+    return read && boards.length > 1 ? { ...read, boards: boards.length } : read;
+  }, [on, boards, facts.byToken]);
 }
 const NO_BOARDS: readonly string[] = [];
 
@@ -353,6 +360,9 @@ export function useRailSettled(settled: boolean, token: string): boolean {
   // that paint showed the last company's rail as settled.
   const [timedOutFor, setTimedOutFor] = useState<string | null>(null);
   useEffect(() => {
+    // A wait that ran out for a company left behind is forgotten: coming back
+    // to it starts a new wait (round 15 review L4).
+    setTimedOutFor(null);
     const h = setTimeout(() => setTimedOutFor(token), RAIL_SETTLE_MAX_MS);
     return () => clearTimeout(h);
   }, [token]);
@@ -368,7 +378,7 @@ export function useRailSettled(settled: boolean, token: string): boolean {
  * from its first render, and a late answer for the company left behind
  * settles nothing.
  */
-export function useSettledFor(key: string): [boolean, (forKey: string) => void] {
+export function useSettledFor(key: string): [boolean, (forKey: string | null) => void] {
   const [settledFor, setSettledFor] = useState<string | null>(null);
   return [settledFor === key, setSettledFor];
 }

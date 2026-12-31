@@ -343,7 +343,8 @@
       "read": "lu le {{date}}",
       "stated": "Salaire indiqué dans {{k}} offres sur {{n}}",
       "title": "Salaire",
-      "statedNewest": "Salaire indiqué sur {{k}} de ses {{n}} postes ouverts datés les plus récents, lu {{ago}}."
+      "statedNewest": "Salaire indiqué sur {{k}} de ses {{n}} postes ouverts datés les plus récents, lu {{ago}}.",
+      "statedNewestBoards": "Salaire indiqué sur {{k}} des {{n}} postes ouverts datés les plus récents de ses {{boards}} sites d'offres, lu {{ago}}."
     },
     "perks": {
       "basis": "Lu dans le texte de leurs propres offres ouvertes rédigées en anglais ; les offres dans d'autres langues ne sont pas encore lues. Une coche signifie qu'au moins {{strongPct}} % des offres que nous avons pu lire dans ce pays le mentionnent ; un point signifie qu'au moins {{minK}} offres sur au moins {{minN}}, et au moins {{minPct}} %, le mentionnent. Nous n'affichons que les avantages dont nous avons contrôlé la lecture. « Au moins » car notre lecteur peut manquer une mention.",

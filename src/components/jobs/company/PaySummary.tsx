@@ -45,7 +45,11 @@ export const PAY_MEDIAN_MIN_POSTINGS = 5;
 export interface PayRange { currency: string; n: number; lo: number; hi: number }
 
 /** A measured "pay stated on k of n" (of the newest dated open roles), when the page has one. */
-export interface PayStated { k: number; n: number; asOf: string | null; range?: PayRange | null }
+export interface PayStated {
+  k: number; n: number; asOf: string | null; range?: PayRange | null;
+  /** Summed over this many boards (each read to its own newest roles), when more than one. */
+  boards?: number;
+}
 
 export interface PayFacts {
   stated: PayStated | null;
@@ -60,7 +64,7 @@ const goodRange = (r: PayRange | null | undefined, k: number): PayRange | null =
 
 /** The facts reader's answer for the page's boards (summed: sumFacts), as a pay reading, or null. */
 export function payStatedFromFacts(f: BoardFacts | null | undefined): PayStated | null {
-  if (!f || typeof f.pay !== "number" || !Number.isFinite(f.read) || f.read < TILE_MIN_READ || f.pay < 0 || f.pay > f.read) return null;
+  if (!f || !f.readAt || typeof f.pay !== "number" || !Number.isFinite(f.read) || f.read < TILE_MIN_READ || f.pay < 0 || f.pay > f.read) return null;
   return { k: f.pay, n: f.read, asOf: f.readAt, range: goodRange(f.payRange, f.pay) };
 }
 
@@ -85,8 +89,11 @@ export function PaySummary({ facts, headingLevel = 2 }: { facts: PayFacts | null
   const st = facts.stated;
   const n = st ? fmtCount(st.n, { lng: lang }) : "";
   const ago = st?.asOf ? fmtAgo(st.asOf, { lng: lang }) : "";
-  // The meter's width and the figure are one rounded percent, so they never disagree.
-  const pct = st ? Math.round((st.k / st.n) * 100) : 0;
+  // The meter's width and the figure are one rounded percent, so they never
+  // disagree; and never 0% beside a role that states pay, nor 100% beside one
+  // that does not (review L3).
+  const raw = st ? Math.round((st.k / st.n) * 100) : 0;
+  const pct = st && st.k > 0 && raw === 0 ? 1 : st && st.k < st.n && raw === 100 ? 99 : raw;
   const range = facts.range;
   return (
     <ProfileSection title={t("companyProfile.pay.title", "Pay")} headingLevel={headingLevel} data-company-pay="">
@@ -101,7 +108,10 @@ export function PaySummary({ facts, headingLevel = 2 }: { facts: PayFacts | null
             <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
           </div>
           <p className="mt-2 text-meta text-muted-foreground" data-pay-stated="">
-            {t("companyProfile.pay.statedNewest", "Pay stated on {{k}} of its {{n}} newest dated open roles, read {{ago}}.", { k: fmtCount(st.k, { lng: lang }), n, ago })}
+            {st.boards && st.boards > 1
+              // Each board is read to its own newest roles: the sum is not the employer's n newest (review M1).
+              ? t("companyProfile.pay.statedNewestBoards", "Pay stated on {{k}} of the {{n}} newest dated open roles across its {{boards}} boards, read {{ago}}.", { k: fmtCount(st.k, { lng: lang }), n, boards: fmtCount(st.boards, { lng: lang }), ago })
+              : t("companyProfile.pay.statedNewest", "Pay stated on {{k}} of its {{n}} newest dated open roles, read {{ago}}.", { k: fmtCount(st.k, { lng: lang }), n, ago })}
           </p>
         </div>
       )}
