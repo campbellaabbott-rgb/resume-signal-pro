@@ -66,7 +66,13 @@
       "employersAll": "Tous les employeurs",
       "employersListNote": "Uniquement les employeurs membres de la {{list}}, tels que sa propre page les liste : nous en couvrons {{carried}}. Le tableau indique toujours de quelle liste il s'agit et qu'une vérification des antécédents peut quand même avoir lieu. Ses liens portent une source neutre, jamais le nom de votre site.",
       "csp": "Si votre site envoie une Content-Security-Policy, autorisez https://resumebooster.work dans script-src et frame-src, sinon le tableau ne s’affichera pas.",
-      "employersListLimits": "Ce tableau ne montre que des offres aux États-Unis. Il se poursuit avec « Voir plus d’offres » jusqu’à {{max}} offres et n’a pas d’alertes par e-mail. Ajoutez data-source=\"your-tag\" au div pour définir votre propre étiquette neutre."
+      "employersListLimits": "Ce tableau ne montre que des offres aux États-Unis. Il se poursuit avec « Voir plus d’offres » jusqu’à {{max}} offres et n’a pas d’alertes par e-mail. Ajoutez data-source=\"your-tag\" au div pour définir votre propre étiquette neutre.",
+      "credit": "Offres d'emploi de {{brand}}",
+      "creditNote": "Le code se termine par une simple ligne sur votre page, « {{credit}} », avec un lien vers notre site d'emploi. Elle porte rel=\"nofollow\" : un crédit, pas un vote que nous demandons à votre site. Gardez-la ou supprimez-la ; le tableau fonctionne dans les deux cas.",
+      "partnersTitle": "Pour les agences pour l'emploi, bibliothèques, collèges et programmes de réinsertion",
+      "partnersLead": "Mettez sur votre site un tableau pour les personnes que vous accompagnez : tous les employeurs, un domaine, un lieu, ou seulement les membres de la {{list}}. Choisissez-le ci-dessous, regardez l'aperçu, copiez le code. Gratuit, sans compte, rien à signer.",
+      "partnersBasis": "Un tableau « seconde chance » liste les employeurs membres de la {{list}}, tels que sa propre page des membres les nomme. C'est l'engagement de l'employeur, pas la promesse d'un emploi : une vérification des antécédents peut toujours s'appliquer, et certains postes ont des limites légales.",
+      "partnersPrivacy": "Chaque offre s'ouvre sur notre site dans un nouvel onglet, où la personne postule sur la page de l'employeur lui-même. Un tableau « seconde chance » ne nous dit jamais le nom du site où il se trouve."
     },
     "nav": "Offres d’emploi pour votre site",
     "list": {

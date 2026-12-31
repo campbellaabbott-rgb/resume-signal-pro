@@ -166,14 +166,22 @@ export const boardLinkText = (c: WidgetBoard): string =>
 export function boardDiv(c: WidgetBoard): string {
   const attrs = [`class="${WIDGET_CLASS}"`];
   for (const [k, v] of boardParams(c)) attrs.push(`data-${k}="${attr(v)}"`);
-  return `<div ${attrs.join(" ")}>\n  <a href="${attr(boardHref(c))}">${attr(boardLinkText(c))}</a>\n</div>`;
+  return `<div ${attrs.join(" ")}>\n  <a href="${attr(boardHref(c))}" rel="nofollow">${attr(boardLinkText(c))}</a>\n</div>`;
 }
+
+/**
+ * The credit line every pasted code carries once, on the host's own page (src/lib/job-widget.ts widgetCredit,
+ * English words): the brand linking to the job board, visible, rel="nofollow". A board from here is never on a
+ * named list, so it never needs noreferrer.
+ */
+export const WIDGET_CREDIT_LINE =
+  `<p class="resumebooster-credit" data-rb-credit="">Jobs from <a href="${WIDGET_ORIGIN}/jobs" rel="nofollow">Resume Booster</a></p>`;
 
 export const WIDGET_SCRIPT_TAG = `<script src="${WIDGET_ORIGIN}/embed.js" async></script>`;
 
-/** The whole code to paste: every board's div, then the script once (the builder page's snippetFor). */
+/** The whole code to paste: every board's div, the credit line once, then the script once (the builder page's snippetFor). */
 export function widgetCode(boards: WidgetBoard[]): string {
-  return [...boards.map(boardDiv), WIDGET_SCRIPT_TAG].join("\n\n");
+  return [...boards.map(boardDiv), WIDGET_CREDIT_LINE, WIDGET_SCRIPT_TAG].join("\n\n");
 }
 
 export const WIDGET_TOOL_DESCRIPTION =
@@ -192,6 +200,7 @@ export function widgetAnswer(boards: WidgetBoard[]): Record<string, unknown> {
     howToInstall:
       "Paste the code where the jobs should appear: in WordPress a Custom HTML block, in Squarespace a Code block, in Wix an Embed HTML element, " +
       "in Webflow an Embed element, or straight into the page's HTML. The <script> line is needed once per page however many boards it carries. " +
+      "The code ends with one plain credit line, \"Jobs from Resume Booster\" (rel=\"nofollow\"); they may keep it or delete it, and the board works either way. " +
       "Each board shows the newest matching roles from employers' own job boards, sizes itself, and updates on its own; " +
       "every role opens on resumebooster.work in a new tab, where the person applies on the employer's site.",
     tellThePerson: `Show them the code in a code block to copy, and the preview link${boards.length > 1 ? "s" : ""} to see ${boards.length > 1 ? "each board" : "the board"} first.`,

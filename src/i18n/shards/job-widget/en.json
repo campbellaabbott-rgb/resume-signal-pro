@@ -66,7 +66,13 @@
       "employersAll": "Every employer",
       "employersListNote": "Only employers that are members of the {{list}}, as its own page lists them: we carry {{carried}} of its members. The board always shows what the list is and that a background check may still apply. Its links are tagged with a neutral source, never your site's name.",
       "csp": "If your site sends a Content-Security-Policy, allow https://resumebooster.work in its script-src and frame-src, or the board will not appear.",
-      "employersListLimits": "This board is US-only. It pages with “Show more jobs” up to {{max}} jobs and has no email alerts. Add data-source=\"your-tag\" to the div to set your own neutral tag."
+      "employersListLimits": "This board is US-only. It pages with “Show more jobs” up to {{max}} jobs and has no email alerts. Add data-source=\"your-tag\" to the div to set your own neutral tag.",
+      "credit": "Jobs from {{brand}}",
+      "creditNote": "The code ends with one plain line on your page, “{{credit}}”, linking to our job board. It is marked rel=\"nofollow\": a credit, not a vote we ask your site for. Keep it or delete it; the board works either way.",
+      "partnersTitle": "For job centres, libraries, colleges and re-entry programmes",
+      "partnersLead": "Put a board on your site for the people you serve: every employer, one field, one place, or only the members of the {{list}}. Pick it below, see the preview, copy the code. Free, no account, nothing to sign.",
+      "partnersBasis": "A second-chance board lists employers that are members of the {{list}}, as its own member page names them. That is the employer's commitment, not a promise of any job: a background check may still apply, and some roles have legal limits.",
+      "partnersPrivacy": "Every job opens on our site in a new tab, where the person applies on the employer's own page. A second-chance board never tells us the name of the site it sits on."
     },
     "nav": "Job board for your site",
     "list": {

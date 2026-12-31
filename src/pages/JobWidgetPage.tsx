@@ -23,21 +23,22 @@ import { BOARD_CATEGORY_LABELS } from "@/lib/board-category-labels";
 import type { BoardCategorySlug } from "@/lib/job-board-categories";
 import {
   DEFAULT_WIDGET, EMBED_PATH, WIDGET_FIELDS, WIDGET_HEIGHT_MESSAGE, WIDGET_LIMIT_DEFAULT, WIDGET_LIST_ROWS_MAX, WIDGET_MAX_HEIGHT,
-  widgetParams, widgetScriptTag, widgetSnippet, type WidgetConfig,
+  WIDGET_BRAND, WIDGET_CREDIT_CLASS, WIDGET_CREDIT_DEFAULT, WIDGET_CREDIT_HREF,
+  widgetCredit, widgetCreditRel, widgetParams, widgetScriptTag, widgetSnippet, type WidgetConfig,
 } from "@/lib/job-widget";
 
 type Mode = "all" | "one" | "each";
 const SIZES = [5, 10, 15, 20, 25];
 
-/** The code for every board the owner asked for: one div each, the script once. */
-export function snippetFor(mode: Mode, base: WidgetConfig, one: BoardCategorySlug, each: readonly BoardCategorySlug[], linkText: (c: WidgetConfig) => string): string {
+/** The code for every board the owner asked for: one div each, the credit line once, the script once. */
+export function snippetFor(mode: Mode, base: WidgetConfig, one: BoardCategorySlug, each: readonly BoardCategorySlug[], linkText: (c: WidgetConfig) => string, creditText = WIDGET_CREDIT_DEFAULT): string {
   const boards: WidgetConfig[] = mode === "all"
     ? [{ ...base, field: null }]
     : mode === "one"
       ? [{ ...base, field: one }]
       : (each.length ? each : [one]).map((f) => ({ ...base, field: f }));
   const divs = boards.map((c) => widgetSnippet(c, linkText(c), false));
-  return [...divs, widgetScriptTag()].join("\n\n");
+  return [...divs, widgetCredit(base, creditText), widgetScriptTag()].join("\n\n");
 }
 
 /** Copy text: the clipboard API, else the selected field and the old copy command. */
@@ -123,7 +124,12 @@ export default function JobWidgetPage() {
   const linkText = (c: WidgetConfig) => c.field && !c.list
     ? t("jobWidget.page.linkField", "{{field}} jobs on Resume Booster", { field: fieldName(c.field) })
     : t("jobWidget.page.linkAll", "Jobs on Resume Booster");
-  const code = snippetFor(mode, base, one, each, linkText);
+  // The credit's words in the reader's language; widgetCredit keeps only the brand as the link.
+  const creditText = t("jobWidget.page.credit", "Jobs from {{brand}}", { brand: WIDGET_BRAND });
+  const code = snippetFor(mode, base, one, each, linkText, creditText);
+  const creditAt = creditText.indexOf(WIDGET_BRAND);
+  const creditWords = creditAt >= 0 ? creditText : WIDGET_CREDIT_DEFAULT;
+  const creditSplit = creditWords.indexOf(WIDGET_BRAND);
 
   const previewSrc = useMemo(() => {
     const sp = widgetParams(preview);
@@ -190,16 +196,23 @@ export default function JobWidgetPage() {
           <h2 id={`${id}-ready`} className="text-xl font-semibold">{t("jobWidget.page.readyTitle", "Ready-made boards: copy, paste, done")}</h2>
           <p className="mb-4 mt-1 max-w-2xl text-sm text-muted-foreground">{t("jobWidget.page.readyLead", "Find the board you want, press its Copy button, and paste the code into your site where the board should appear. Nothing else to set up.")}</p>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
-            <ReadyBoard featured name={readyName(null)} code={widgetSnippet(DEFAULT_WIDGET, linkText(DEFAULT_WIDGET))} onPreview={() => previewBoard(null)} />
+            <ReadyBoard featured name={readyName(null)} code={widgetSnippet(DEFAULT_WIDGET, linkText(DEFAULT_WIDGET), true, creditText)} onPreview={() => previewBoard(null)} />
             {(() => {
               const c = { ...DEFAULT_WIDGET, list: SCBC_LIST.id };
-              return <ReadyBoard featured name={t("jobWidget.page.readyList", "Second-chance employers ({{list}})", { list: SCBC_LIST.name })} code={widgetSnippet(c, linkText(c))} onPreview={() => previewBoard(null, SCBC_LIST.id)} />;
+              return <ReadyBoard featured name={t("jobWidget.page.readyList", "Second-chance employers ({{list}})", { list: SCBC_LIST.name })} code={widgetSnippet(c, linkText(c), true, creditText)} onPreview={() => previewBoard(null, SCBC_LIST.id)} />;
             })()}
             {WIDGET_FIELDS.map((f) => {
               const c = { ...DEFAULT_WIDGET, field: f };
-              return <ReadyBoard key={f} name={readyName(f)} code={widgetSnippet(c, linkText(c))} onPreview={() => previewBoard(f)} />;
+              return <ReadyBoard key={f} name={readyName(f)} code={widgetSnippet(c, linkText(c), true, creditText)} onPreview={() => previewBoard(f)} />;
             })}
           </ul>
+        </section>
+
+        <section id="partners" aria-labelledby={`${id}-partners`} className="mb-12 max-w-2xl scroll-mt-20 rounded-lg border border-border bg-card p-4" data-widget-partners="">
+          <h2 id={`${id}-partners`} className="text-xl font-semibold">{t("jobWidget.page.partnersTitle", "For job centres, libraries, colleges and re-entry programmes")}</h2>
+          <p className="mt-2 text-sm text-muted-foreground">{t("jobWidget.page.partnersLead", "Put a board on your site for the people you serve: every employer, one field, one place, or only the members of the {{list}}. Pick it below, see the preview, copy the code. Free, no account, nothing to sign.", { list: SCBC_LIST.name })}</p>
+          <p className="mt-2 text-sm text-muted-foreground" data-widget-partners-basis="">{t("jobWidget.page.partnersBasis", "A second-chance board lists employers that are members of the {{list}}, as its own member page names them. That is the employer's commitment, not a promise of any job: a background check may still apply, and some roles have legal limits.", { list: SCBC_LIST.name })}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{t("jobWidget.page.partnersPrivacy", "Every job opens on our site in a new tab, where the person applies on the employer's own page. A second-chance board never tells us the name of the site it sits on.")}</p>
         </section>
 
         <h2 className="mb-1 text-xl font-semibold">{t("jobWidget.page.customTitle", "Or make your own")}</h2>
@@ -309,6 +322,7 @@ export default function JobWidgetPage() {
               </button>
             </div>
             <p className="text-xs text-muted-foreground">{t("jobWidget.page.works", "Works on any site that lets you add HTML: WordPress (a Custom HTML block), Squarespace (a Code block), Wix (Embed code), Webflow (Embed), or your own pages.")}</p>
+            <p className="text-xs text-muted-foreground" data-widget-credit-note="">{t("jobWidget.page.creditNote", "The code ends with one plain line on your page, “{{credit}}”, linking to our job board. It is marked rel=\"nofollow\": a credit, not a vote we ask your site for. Keep it or delete it; the board works either way.", { credit: creditWords })}</p>
             <p className="text-xs text-muted-foreground" data-widget-csp="">{t("jobWidget.page.csp", "If your site sends a Content-Security-Policy, allow https://resumebooster.work in its script-src and frame-src, or the board will not appear.")}</p>
           </section>
 
@@ -319,6 +333,12 @@ export default function JobWidgetPage() {
             )}
             <div className="rounded-lg border border-dashed border-border p-2">
               <iframe ref={frame} key={previewSrc} src={previewSrc} title={t("jobWidget.page.previewTitle", "Widget preview")} className="block w-full border-0" style={{ height: 360 }} scrolling="no" data-widget-preview="" />
+              {/* The credit line as it lands on the partner's page: their own text, under the board. */}
+              <p className={`${WIDGET_CREDIT_CLASS} mt-2 px-1 text-xs text-muted-foreground`} data-widget-preview-credit="">
+                {creditWords.slice(0, creditSplit)}
+                <a href={WIDGET_CREDIT_HREF} rel={`${widgetCreditRel(base)} noopener`} target="_blank" className="underline underline-offset-2">{WIDGET_BRAND}</a>
+                {creditWords.slice(creditSplit + WIDGET_BRAND.length)}
+              </p>
             </div>
           </section>
         </div>
