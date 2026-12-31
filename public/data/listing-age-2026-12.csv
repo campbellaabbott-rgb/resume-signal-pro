@@ -23,4 +23,4 @@ edition,measured_at,dimension,key,label,date_class,postings,dated_postings,dated
 2026-12,2026-12-31T02:00:00Z,hiring_system,usajobs,USAJOBS,feed_date_moves_on_edit,8037,8037,100,1,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
 2026-12,2026-12-31T02:00:00Z,hiring_system,pinpoint,Pinpoint,employer,5629,793,14.1,0.7,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
 2026-12,2026-12-31T02:00:00Z,hiring_system,personio,Personio,employer,4105,4105,100,0.5,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
-2026-12,2026-12-31T02:00:00Z,hiring_system,rippling,Rippling,employer,6,0,0,0,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,rippling,Rippling,none,6,0,0,0,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/

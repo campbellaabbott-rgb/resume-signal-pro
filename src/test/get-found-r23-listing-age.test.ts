@@ -80,9 +80,16 @@ describe("the date classes are the board's own listing rule", () => {
   it("the CSV's English class names are the page's", () => {
     for (const k of DATE_CLASS_ORDER) expect(DATE_CLASS_LABEL_EN[k]).toBe(EN[`ageClass_${k}`]);
   });
-  it("Workday's days-ago cap is the one the check answer documents", () => {
-    const src = readFileSync(join(root, "supabase", "functions", "public-api", "date-classes.ts"), "utf8");
-    expect(src).toContain(`"${EMPLOYER_RELATIVE_CAP_DAYS}+ days"`);
+  it("Workday's days-ago cap is the one the collector drops at (its code, not a comment)", () => {
+    const src = readFileSync(join(root, "supabase", "functions", "job-board", "normalize.ts"), "utf8");
+    const m = src.match(/^\s*const stale = days !== null && days > (\d+);/m);
+    expect(m?.[1]).toBe(String(EMPLOYER_RELATIVE_CAP_DAYS));
+  });
+  it("a system with no dated posting is printed as having no date, not as its system's kind", () => {
+    const rows = listingAgeSystems(E).filter((r) => r.dated === 0);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) expect(r.dateClass).toBe("none");
+    expect(listingAgeCsv(E)).toMatch(/,hiring_system,rippling,Rippling,none,/);
   });
 });
 
@@ -101,15 +108,29 @@ describe("the CSV", () => {
   });
 });
 
+// Per locale (review M3). Prose is checked with the SVG removed (axis ticks live only there) and the
+// measured stamps removed; the only date part allowed in prose is the edition's year.
+const LANGS = ["en", "en-GB", "de", "es", "fr", "hi", "nl", "pt", "tl"];
+const allowed = (lang: string, nums: number[]) => {
+  const tag = lang === "en" ? "en-US" : lang;
+  const f0 = new Intl.NumberFormat(tag);
+  const f1 = new Intl.NumberFormat(tag, { maximumFractionDigits: 1 });
+  const set = new Set<string>();
+  // grouping marks as Intl prints them (a no-break space in fr, a dot in de)
+  for (const n of nums) for (const v of [String(n), f0.format(n), f1.format(n)]) set.add(v);
+  return set;
+};
+// Tags become cell breaks (never a plain space a grouping mark could be confused with); no-break spaces are kept.
+const strip = (h: string) => h.replace(/<style[\s\S]*?<\/style>/g, " | ").replace(/<svg[\s\S]*?<\/svg>/g, " | ").replace(/<[^>]+>/g, " | ").replace(/&amp;/g, "&").replace(/https?:\/\/[^\s|]+/g, " ").replace(/\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?( UTC)?/g, " ").replace(/CC BY 4\.0/g, " ");
+const numsIn = (t: string) => t.match(/\d{1,3}(?:[\u00a0\u202f.,]\d{2,3})+(?:[.,]\d)?(?!\d)|\d+(?:[.,]\d+)?/g) ?? ([] as string[]);
+
 describe("every number printed comes from the edition", () => {
-  it("each figure is a reading value, a share computed from it, a declared threshold, an axis tick, a date part or the row count", () => {
+  it("each figure in every language is a reading value, a share computed from it, a declared constant or the row count", () => {
     const r = E.reading;
-    const vals = new Set<string>();
-    const add = (n: number) => { vals.add(String(n)); vals.add(n.toLocaleString("en-US")); };
     const total = r.date_coverage.reduce((s, x) => s + x.total, 0);
     const dated = r.date_coverage.reduce((s, x) => s + x.dated, 0);
-    add(total); add(dated); add(r1(dated, total));
-    for (const x of r.date_coverage) { add(x.total); add(x.dated); add(r1(x.dated, x.total)); }
+    const nums: number[] = [total, dated, r1(dated, total)];
+    for (const x of r.date_coverage) nums.push(x.total, x.dated, r1(x.dated, x.total));
     // class totals, recomputed here from the reading and the check answer's own classifier
     const byClass = new Map<string, number>();
     for (const x of r.date_coverage) {
@@ -117,15 +138,19 @@ describe("every number printed comes from the edition", () => {
       byClass.set(c, (byClass.get(c) ?? 0) + x.dated);
       byClass.set("none", (byClass.get("none") ?? 0) + x.total - x.dated);
     }
-    for (const n of byClass.values()) { add(n); add(r1(n, total)); }
-    add(r.ghost_stats.open_window_days as number); add(EMPLOYER_RELATIVE_CAP_DAYS);
-    for (const n of [0, 25, 50, 75, 100, 4.0]) add(n);
-    add(1 + DATE_CLASS_ORDER.length + listingAgeSystems(E).length);
-    const d = new Date(r.date_coverage_computed_at).toISOString();
-    for (const part of [d.slice(0, 4), d.slice(5, 7), d.slice(8, 10), d.slice(11, 13), d.slice(14, 16)]) vals.add(part);
-    const nums = text(html).replace(/https?:\/\/\S+/g, " ").replace(/\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?/g, " ").match(/\d[\d,]*(\.\d+)?/g) ?? ([] as string[]);
-    const strays = nums.filter((n) => !vals.has(n) && !vals.has(n.replace(/\.0$/, "")));
-    expect(strays).toEqual([]);
+    for (const n of byClass.values()) nums.push(n, r1(n, total));
+    nums.push(r.ghost_stats.open_window_days as number, EMPLOYER_RELATIVE_CAP_DAYS, 1 + DATE_CLASS_ORDER.length + listingAgeSystems(E).length, Number(r.date_coverage_computed_at.slice(0, 4)));
+    for (const lang of LANGS) {
+      const S = JSON.parse(readFileSync(join(shardDir, `${lang}.json`), "utf8")).dataStudy;
+      const ok = allowed(lang, nums);
+      const strays = numsIn(strip(listingAgeHtml(E, S, { lang: lang === "en" ? "en-US" : lang }))).filter((n) => !ok.has(n));
+      expect(strays, lang).toEqual([]);
+    }
+  });
+  it("the chart's axis carries only its fixed ticks", () => {
+    const svg = (html.match(/<svg[\s\S]*?<\/svg>/) ?? [""])[0];
+    const ticks = [...svg.matchAll(/text-anchor="middle" font-size="11" fill="currentColor" fill-opacity="0.7">([^<]+)</g)].map((m) => m[1]);
+    expect(ticks).toEqual(["0%", "25%", "50%", "75%", "100%"]);
   });
   it("names the employer-date share and the Workday share from the rows", () => {
     const t = text(html);
@@ -188,6 +213,7 @@ describe("the age bands wait for the owner's reading", () => {
   const reading = (over: Partial<ListingAgeBandReading> = {}): ListingAgeBandReading => ({
     edition: "2027-01", computed_at: "2027-01-05T10:00:00Z", max_days: 90, window_days: 30, min_postings: 500,
     long_open_last_write: "2027-01-05T09:00:00Z",
+    board_read_max_days: 3, stale_rows_in_postings: 0,
     systems: [
       { source: "greenhouse", dated: 2000, d0_30: 1400, d31_60: 400, d61_90: 200 },
       { source: "workable", dated: 1000, d0_30: 900, d31_60: 60, d61_90: 40 },
@@ -209,6 +235,11 @@ describe("the age bands wait for the owner's reading", () => {
     expect(t).not.toContain("Personio");
     expect(listingAgeBands(reading())!.map((r) => r.key)).toEqual(["greenhouse", "ashby", "workable"]);
     expect(t).toContain("a long-listed role is not a fake one");
+    expect(t).toContain("leaves out talent-pool and open-application listings");
+    // every number in the bands part is a fixture value, a share of it, an edge or a date part
+    const ok = allowed("en", [700, 3000, 23.3, 2000, 1400, 400, 200, 600, 30, 1000, 900, 60, 40, 100, 10, 800, 700, 80, 20, 12.5, 0, 31, 61, 90, 2027]);
+    const strays = numsIn(strip(b)).filter((n) => !ok.has(n));
+    expect(strays).toEqual([]);
     expect(listingAgeBandsCsv(reading()).trim().split("\n").length).toBe(4);
     expect(LISTING_AGE_BAND_MIN).toBe(500);
   });
@@ -218,6 +249,9 @@ describe("the age bands wait for the owner's reading", () => {
     expect(listingAgeBandsHtml(reading({ long_open_last_write: null }), EN)).toBe("");
     expect(listingAgeBandsHtml(reading({ window_days: 45 }), EN)).toBe("");
     expect(listingAgeBandsHtml(reading({ max_days: 120 }), EN)).toBe("");
+    // counted without the board's per-board read gate, or with a large unswept backlog: refused
+    expect(listingAgeBandsHtml(reading({ board_read_max_days: 7 }), EN)).toBe("");
+    expect(listingAgeBandsHtml(reading({ stale_rows_in_postings: 100 }), EN)).toBe("");
     const bad = reading({ systems: [{ source: "greenhouse", dated: 2000, d0_30: 1400, d31_60: 400, d61_90: 100 }, { source: "workable", dated: 1000, d0_30: 900, d31_60: 60, d61_90: 40 }] });
     expect(listingAgeBandsHtml(bad, EN)).toBe("");
     expect([...LISTING_AGE_BAND_EDGES]).toEqual([30, 60, 90]);

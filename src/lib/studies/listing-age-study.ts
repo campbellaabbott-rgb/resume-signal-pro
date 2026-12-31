@@ -55,6 +55,10 @@ export interface ListingAgeBandReading {
   min_postings: number;
   /** When the older-roles table was last written: a stale writer means the 31-90 band is not known. */
   long_open_last_write: string | null;
+  /** Both bands count only boards wholly read within this many days (long-open.ts LONG_OPEN_READ_MS, the board's own rule). */
+  board_read_max_days: number;
+  /** Postings dated past the window still awaiting the freshness sweep: they fall in no band. */
+  stale_rows_in_postings: number;
   systems: Array<{ source: string; dated: number; d0_30: number; d31_60: number; d61_90: number }>;
 }
 
@@ -72,6 +76,10 @@ export const LISTING_AGE_LICENCE = PAY_STUDY_LICENCE;
 
 /** A band reading is drawn only when the older-roles writer wrote within this many days of the reading. */
 export const LISTING_AGE_WRITER_MAX_DAYS = 3;
+/** The board shows an older role only when its board was wholly read within this many days (long-open.ts LONG_OPEN_READ_MS). */
+export const LISTING_AGE_BOARD_READ_MAX_DAYS = 3;
+/** A band reading is refused when rows awaiting the freshness sweep exceed this share of its dated listings. */
+export const LISTING_AGE_MAX_UNSWEPT_SHARE = 0.01;
 /** A system is named in a band finding only with at least this many dated listings. */
 export const LISTING_AGE_BAND_MIN = 500;
 /** The bands' upper edges in days, as the SQL counts them: the search window, then to the oldest date kept. */
@@ -113,13 +121,13 @@ const fill = (s: string | undefined, vars: Record<string, string | number>) =>
 /** A share to one decimal, as the reading's own shares are stated. */
 export const share1 = (n: number, of: number) => (of > 0 ? Math.round((1000 * n) / of) / 10 : 0);
 
-export interface AgeSystemRow { key: string; label: string; total: number; dated: number; datedPct: number; dateClass: Exclude<DateClass, "none"> }
+export interface AgeSystemRow { key: string; label: string; total: number; dated: number; datedPct: number; dateClass: DateClass }
 export interface AgeClassRow { key: DateClass; total: number; pct: number; systems: string[] }
 
 export function listingAgeSystems(e: ListingAgeEdition): AgeSystemRow[] {
   return e.reading.date_coverage
     .filter((r) => typeof r.source === "string" && isNum(r.total) && isNum(r.dated) && r.total > 0 && r.dated >= 0 && r.dated <= r.total)
-    .map((r) => ({ key: r.source, label: systemLabel(r.source) ?? r.source, total: r.total, dated: r.dated, datedPct: share1(r.dated, r.total), dateClass: systemDateClass(r.source) }))
+    .map((r) => ({ key: r.source, label: systemLabel(r.source) ?? r.source, total: r.total, dated: r.dated, datedPct: share1(r.dated, r.total), dateClass: r.dated > 0 ? systemDateClass(r.source) : ("none" as const) }))
     .sort((a, b) => b.total - a.total || a.key.localeCompare(b.key));
 }
 
@@ -165,6 +173,8 @@ export function listingAgeBands(r: ListingAgeBandReading | null | undefined): Ag
   if (!r || !Number.isFinite(Date.parse(r.computed_at)) || !isNum(r.min_postings)) return null;
   // The reading must count the bands this module labels (a different window would mislabel every column).
   if (r.window_days !== LISTING_AGE_BAND_EDGES[0] || r.max_days !== LISTING_AGE_BAND_EDGES[2]) return null;
+  // Counted with the board's own freshness gate per board, or not at all (review H3).
+  if (r.board_read_max_days !== LISTING_AGE_BOARD_READ_MAX_DAYS || !isNum(r.stale_rows_in_postings)) return null;
   const floor = Math.max(r.min_postings, LISTING_AGE_BAND_MIN);
   const last = r.long_open_last_write ? Date.parse(r.long_open_last_write) : NaN;
   if (!Number.isFinite(last) || Date.parse(r.computed_at) - last > LISTING_AGE_WRITER_MAX_DAYS * 86_400_000) return null;
@@ -175,6 +185,8 @@ export function listingAgeBands(r: ListingAgeBandReading | null | undefined): Ag
       return { key: s.source, label: systemLabel(s.source) ?? s.source, dated: s.dated, d0_30: s.d0_30, d31_60: s.d31_60, d61_90: s.d61_90, older, olderPct: share1(older, s.dated), dateClass: systemDateClass(s.source) };
     })
     .sort((a, b) => b.olderPct - a.olderPct || b.dated - a.dated);
+  const datedAll = rows.reduce((s, b) => s + b.dated, 0);
+  if (r.stale_rows_in_postings > LISTING_AGE_MAX_UNSWEPT_SHARE * datedAll) return null;
   return rows.length >= 2 ? rows : null;
 }
 
